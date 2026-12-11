@@ -89,6 +89,15 @@ def hosts(l=Lane()):
     return f"127.0.0.1 localhost\n{l.vault_ip} {l.vault_name}\n"
 
 
+def client_policy(nsh_enrol, key, fleet, serial, authority, releases, out, l=Lane()):
+    """nsh-enrol client-policy for the lane: vault by name at its lane address
+    and port, so a client given `--policy` dials it with no hosts file and no
+    name lookup (docs/nsh/nsh-v1-client-policy.md)."""
+    return [nsh_enrol, "client-policy", "--key", key, "--fleet", fleet, "--serial", str(serial),
+            "--authority", authority, "--releases", releases,
+            "--host", f"{l.vault_name}={l.vault_ip}@{l.port}", "--out", out]
+
+
 def vault_extra(l=Lane()):
     """NONOS_QEMU_EXTRA for vault, booted with --net off: its one NIC, on the
     tap, with the MAC the DHCP server knows. No user network exists."""

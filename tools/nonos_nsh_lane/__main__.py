@@ -55,6 +55,9 @@ def main(argv):
         for c in plan.up(l) + [plan.dhcp(l)] + list(check.probes(l).values()) + plan.down(l):
             print(" ".join(c))
         print(f"NONOS_QEMU_EXTRA={plan.vault_extra(l)!r}")
+        policy = plan.client_policy("nsh-enrol", "KEY", "FLEET", "SERIAL", "AUTHORITY",
+                                    "RELEASES", "OUT", l)
+        print(" ".join(policy))
         return 0
     if what == "up":
         os.makedirs(f"/etc/netns/{l.netns}", exist_ok=True)

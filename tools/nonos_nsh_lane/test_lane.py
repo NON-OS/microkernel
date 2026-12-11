@@ -85,6 +85,19 @@ class Isolation(unittest.TestCase):
         self.assertEqual(c[5:9], ["--connect", "vault.lane:2222", "--host", "vault.lane"])
         self.assertIn("python3", check.probes(L)["outside"])
 
+    def test_with_a_signed_policy_the_client_names_no_address(self):
+        flags = ["--policy", "p", "--anchor", "a" * 64, "--state", "s", "--key", "k"]
+        c = check.client("nsh", flags, L)
+        self.assertNotIn("--connect", c)
+        self.assertEqual(c[5:7], ["--host", "vault.lane"])
+        self.assertEqual(c[-len(flags):], flags)
+
+    def test_the_lane_policy_names_vault_at_its_lane_address(self):
+        c = plan.client_policy("nsh-enrol", "k", "f1", 3, "a", "r", "out", L)
+        self.assertEqual(c[:2], ["nsh-enrol", "client-policy"])
+        self.assertEqual(c[c.index("--host") + 1], "vault.lane=10.77.0.2@2222")
+        self.assertEqual(c[c.index("--serial") + 1], "3")
+
 
 class Verdicts(unittest.TestCase):
     def test_an_honest_vault_is_refused_at_pcr14_or_turned_away_unenrolled(self):
