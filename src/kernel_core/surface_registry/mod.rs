@@ -28,6 +28,7 @@ pub mod share;
 mod space;
 pub mod table;
 pub mod types;
+mod types_layout;
 pub mod vsync;
 
 pub use attach_map::lookup as lookup_attached_va;

@@ -29,39 +29,39 @@ pub enum SurfaceFormat {
     Argb8888 = FMT_ARGB8888,
 }
 
-crate::plain_struct! {
-    #[repr(C)]
-    #[derive(Clone, Copy, Default)]
-    pub struct SurfaceDescriptor {
-        pub width: u32,
-        pub height: u32,
-        pub stride: u32,
-        pub format: u32,
-        pub byte_len: u64,
-        pub base_va: u64,
-        pub flags: u64,
-        /// Filled by an attach: the process that registered the surface and
-        /// answers for it: its owner, or for one pinned from a guest
-        /// (MkPeerPin) the supervisor of the guest (share/answerable.rs).
-        pub owner_pid: u32,
-        /// Filled by an attach: 1 when this view of the frames is writable.
-        pub writable: u32,
-    }
+/// Crosses the typed user copies: `Plain`, with its size checked against
+/// its fields, in types_layout.rs.
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+pub struct SurfaceDescriptor {
+    pub width: u32,
+    pub height: u32,
+    pub stride: u32,
+    pub format: u32,
+    pub byte_len: u64,
+    pub base_va: u64,
+    pub flags: u64,
+    /// Filled by an attach: the process that registered the surface and
+    /// answers for it: its owner, or for one pinned from a guest
+    /// (MkPeerPin) the supervisor of the guest (share/answerable.rs).
+    pub owner_pid: u32,
+    /// Filled by an attach: 1 when this view of the frames is writable.
+    pub writable: u32,
 }
 
-crate::plain_struct! {
-    #[repr(C)]
-    #[derive(Clone, Copy, Default)]
-    pub struct InputEvent {
-        pub kind: u16,
-        pub flags: u16,
-        pub code: u32,
-        pub x: i32,
-        pub y: i32,
-        pub delta_x: i32,
-        pub delta_y: i32,
-        pub timestamp_ns: u64,
-    }
+/// Crosses the typed user copies: `Plain`, with its size checked against
+/// its fields, in types_layout.rs.
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+pub struct InputEvent {
+    pub kind: u16,
+    pub flags: u16,
+    pub code: u32,
+    pub x: i32,
+    pub y: i32,
+    pub delta_x: i32,
+    pub delta_y: i32,
+    pub timestamp_ns: u64,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
