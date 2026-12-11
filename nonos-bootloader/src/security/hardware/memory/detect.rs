@@ -21,9 +21,7 @@ use super::types::MemoryProtection;
 pub fn detect_memory_protection() -> MemoryProtection {
     let mut prot = MemoryProtection::default();
     #[cfg(target_arch = "x86_64")]
-    unsafe {
-        detect_x86(&mut prot);
-    }
+    detect_x86(&mut prot);
     #[cfg(target_arch = "aarch64")]
     detect_arm(&mut prot);
     prot
@@ -41,7 +39,7 @@ fn detect_arm(p: &mut MemoryProtection) {
 }
 
 #[cfg(target_arch = "x86_64")]
-unsafe fn detect_x86(p: &mut MemoryProtection) {
+fn detect_x86(p: &mut MemoryProtection) {
     let (eax, _) = cpuid_mem_encrypt();
     let addr = cpuid_addr_sizes();
     p.sme_available = (eax & 1) != 0;

@@ -20,6 +20,8 @@ use core::sync::atomic::{compiler_fence, Ordering};
 #[inline(never)]
 pub fn zeroize_slice(data: &mut [u8]) {
     for b in data.iter_mut() {
+        // SAFETY: `b` is a `&mut u8` into the buffer of the caller, valid and
+        // unaliased for the write; volatile so the store is not elided.
         unsafe {
             ptr::write_volatile(b, 0);
         }
@@ -30,6 +32,8 @@ pub fn zeroize_slice(data: &mut [u8]) {
 #[inline(never)]
 pub fn zeroize_32(data: &mut [u8; 32]) {
     for b in data.iter_mut() {
+        // SAFETY: `b` is a `&mut u8` into the buffer of the caller, valid and
+        // unaliased for the write; volatile so the store is not elided.
         unsafe {
             ptr::write_volatile(b, 0);
         }
@@ -40,6 +44,8 @@ pub fn zeroize_32(data: &mut [u8; 32]) {
 #[inline(never)]
 pub fn zeroize_64(data: &mut [u8; 64]) {
     for b in data.iter_mut() {
+        // SAFETY: `b` is a `&mut u8` into the buffer of the caller, valid and
+        // unaliased for the write; volatile so the store is not elided.
         unsafe {
             ptr::write_volatile(b, 0);
         }
@@ -50,6 +56,8 @@ pub fn zeroize_64(data: &mut [u8; 64]) {
 #[inline(never)]
 pub fn zeroize_128(data: &mut [u8; 128]) {
     for b in data.iter_mut() {
+        // SAFETY: `b` is a `&mut u8` into the buffer of the caller, valid and
+        // unaliased for the write; volatile so the store is not elided.
         unsafe {
             ptr::write_volatile(b, 0);
         }

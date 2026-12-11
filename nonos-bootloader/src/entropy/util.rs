@@ -20,6 +20,8 @@ use core::sync::atomic::{compiler_fence, Ordering};
 pub fn scrub(b: &mut [u8]) {
     for x in b.iter_mut() {
         compiler_fence(Ordering::SeqCst);
+        // SAFETY: `x` is a `&mut u8` into the buffer of the caller, valid and
+        // unaliased for the write; volatile so the store is not elided.
         unsafe {
             core::ptr::write_volatile(x, 0);
         }

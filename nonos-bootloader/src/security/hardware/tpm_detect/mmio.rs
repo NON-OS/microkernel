@@ -19,10 +19,16 @@ pub const TPM_DID_VID_OFFSET: u64 = 0xF00;
 pub const TPM_RID_OFFSET: u64 = 0xF04;
 pub const TPM_INTF_CAP_OFFSET: u64 = 0x14;
 
+/// # Safety
+/// `addr` is a 4-byte-aligned register of MMIO the firmware maps.
 pub unsafe fn read_mmio_u32(addr: u64) -> u32 {
-    core::ptr::read_volatile(addr as *const u32)
+    // SAFETY: the caller passes a mapped MMIO register (this fn contract).
+    unsafe { core::ptr::read_volatile(addr as *const u32) }
 }
 
+/// # Safety
+/// `addr` is a register of MMIO the firmware maps.
 pub unsafe fn read_mmio_u8(addr: u64) -> u8 {
-    core::ptr::read_volatile(addr as *const u8)
+    // SAFETY: the caller passes a mapped MMIO register (this fn contract).
+    unsafe { core::ptr::read_volatile(addr as *const u8) }
 }

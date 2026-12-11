@@ -16,19 +16,8 @@
 
 #[cfg(target_arch = "x86_64")]
 pub fn cpu_rng_supported() -> bool {
-    unsafe {
-        let (_, _, ecx, _) = cpuid(1);
-        let rdrand = (ecx & (1 << 30)) != 0;
-        let (_, ebx, _, _) = cpuid(7);
-        let rdseed = (ebx & (1 << 18)) != 0;
-        rdrand || rdseed
-    }
-}
-
-#[cfg(target_arch = "x86_64")]
-pub unsafe fn cpuid(leaf: u32) -> (u32, u32, u32, u32) {
-    // The intrinsic keeps RBX, which LLVM reserves, as the asm push/pop it
-    // replaces did while claiming `nostack`.
-    let r = core::arch::x86_64::__cpuid(leaf);
-    (r.eax, r.ebx, r.ecx, r.edx)
+    let rdrand = (core::arch::x86_64::__cpuid(1).ecx & (1 << 30)) != 0;
+    // Leaf 7 is read at subleaf 0, as the bit of RDSEED is defined there.
+    let rdseed = (core::arch::x86_64::__cpuid_count(7, 0).ebx & (1 << 18)) != 0;
+    rdrand || rdseed
 }

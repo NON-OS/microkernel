@@ -32,7 +32,8 @@ const MAX_BOOT_STAGES: usize = 16;
 
 static CURRENT_STAGE: AtomicU32 = AtomicU32::new(0);
 static STAGE_START: AtomicU64 = AtomicU64::new(0);
-static mut STAGE_TIMESTAMPS: [u64; MAX_BOOT_STAGES] = [0; MAX_BOOT_STAGES];
+static STAGE_TIMESTAMPS: [AtomicU64; MAX_BOOT_STAGES] =
+    [const { AtomicU64::new(0) }; MAX_BOOT_STAGES];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u32)]
@@ -60,9 +61,7 @@ pub fn enter_stage(stage: BootStage) {
     STAGE_START.store(ts, Ordering::SeqCst);
 
     if (stage_num as usize) < MAX_BOOT_STAGES {
-        unsafe {
-            STAGE_TIMESTAMPS[stage_num as usize] = ts;
-        }
+        STAGE_TIMESTAMPS[stage_num as usize].store(ts, Ordering::SeqCst);
     }
 }
 
@@ -76,15 +75,12 @@ pub fn get_stage_duration(stage: BootStage) -> Option<u64> {
         return None;
     }
 
-    unsafe {
-        let start = STAGE_TIMESTAMPS[stage_num];
-        let end = STAGE_TIMESTAMPS[stage_num + 1];
-
-        if start == 0 || end == 0 {
-            None
-        } else {
-            Some(end.saturating_sub(start))
-        }
+    let start = STAGE_TIMESTAMPS[stage_num].load(Ordering::SeqCst);
+    let end = STAGE_TIMESTAMPS[stage_num + 1].load(Ordering::SeqCst);
+    if start == 0 || end == 0 {
+        None
+    } else {
+        Some(end.saturating_sub(start))
     }
 }
 

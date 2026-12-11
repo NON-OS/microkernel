@@ -14,25 +14,23 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+// Through the intrinsic, which keeps RBX (those of LLVM) itself: no asm, no unsafe.
+
+/// Leaf 0x8000_001F (AMD memory encryption): EAX, EBX.
 #[cfg(target_arch = "x86_64")]
-pub unsafe fn cpuid_mem_encrypt() -> (u32, u32) {
-    let (eax, ebx): (u32, u32);
-    core::arch::asm!("push rbx", "cpuid", "mov {ebx_out:e}, ebx", "pop rbx", in("eax") 0x8000001Fu32, lateout("eax") eax, ebx_out = out(reg) ebx, lateout("ecx") _, lateout("edx") _, options(preserves_flags));
-    (eax, ebx)
+pub fn cpuid_mem_encrypt() -> (u32, u32) {
+    let r = core::arch::x86_64::__cpuid(0x8000_001F);
+    (r.eax, r.ebx)
 }
 
+/// Leaf 0x8000_0008: EAX, the physical and linear address widths.
 #[cfg(target_arch = "x86_64")]
-pub unsafe fn cpuid_addr_sizes() -> u32 {
-    let eax: u32;
-    core::arch::asm!("push rbx", "cpuid", "pop rbx", in("eax") 0x80000008u32, lateout("eax") eax, lateout("ecx") _, lateout("edx") _, options(preserves_flags));
-    eax
+pub fn cpuid_addr_sizes() -> u32 {
+    core::arch::x86_64::__cpuid(0x8000_0008).eax
 }
 
+/// Leaf 7 subleaf 0, ECX bit 13: total memory encryption.
 #[cfg(target_arch = "x86_64")]
 pub fn check_tme() -> bool {
-    let ecx: u32;
-    unsafe {
-        core::arch::asm!("push rbx", "cpuid", "pop rbx", in("eax") 7u32, in("ecx") 0u32, lateout("ecx") ecx, lateout("eax") _, lateout("edx") _, options(preserves_flags));
-    }
-    (ecx & (1 << 13)) != 0
+    (core::arch::x86_64::__cpuid_count(7, 0).ecx & (1 << 13)) != 0
 }

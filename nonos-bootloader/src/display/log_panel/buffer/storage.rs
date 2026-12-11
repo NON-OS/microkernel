@@ -26,6 +26,9 @@ pub fn push_entry(level: LogLevel, msg: &[u8]) -> usize {
     let count = LOG_COUNT.load(Ordering::Relaxed);
     let idx = count % MAX_LOG_LINES;
     let ts = boot_timestamp();
+    // SAFETY: the loader runs on one CPU, registers no UEFI event or timer
+    // and starts no other processor, so this is the one access to
+    // LOG_BUFFER live; `idx` is reduced modulo its length.
     unsafe {
         LOG_BUFFER[idx].set(level, msg, ts);
     }
@@ -41,6 +44,8 @@ pub fn get_entry(idx: usize) -> Option<LogEntry> {
     if idx >= MAX_LOG_LINES {
         return None;
     }
+    // SAFETY: as push_entry: the one access live, the index checked above;
+    // the entry is copied out.
     unsafe { Some(LOG_BUFFER[idx]) }
 }
 

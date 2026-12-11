@@ -21,9 +21,7 @@ use super::types::CpuSecurityFeatures;
 pub fn detect_cpu_security_features() -> CpuSecurityFeatures {
     let mut f = CpuSecurityFeatures::default();
     #[cfg(target_arch = "x86_64")]
-    unsafe {
-        detect_x86(&mut f);
-    }
+    detect_x86(&mut f);
     #[cfg(target_arch = "aarch64")]
     detect_arm(&mut f);
     f
@@ -46,7 +44,7 @@ fn detect_arm(f: &mut CpuSecurityFeatures) {
 }
 
 #[cfg(target_arch = "x86_64")]
-unsafe fn detect_x86(f: &mut CpuSecurityFeatures) {
+fn detect_x86(f: &mut CpuSecurityFeatures) {
     let (ebx7, ecx7, edx7) = cpuid_leaf_7();
     let (ecx1, _) = cpuid_leaf_1();
     let edx_ext = cpuid_extended_leaf();
