@@ -53,6 +53,8 @@ mod serve_tests;
 #[cfg(test)]
 mod deadline_tests;
 #[cfg(test)]
+mod route_store_tests;
+#[cfg(test)]
 mod not_ready_tests;
 #[cfg(test)]
 mod stage_tests;
