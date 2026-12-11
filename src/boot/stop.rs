@@ -16,8 +16,8 @@
 
 //! Where a boot that cannot go on stops. It says the step on serial, as
 //! `[FATAL] <step>: <detail>`, and on the panel as a notice band, because
-//! most laptops have no serial port and a photo of the screen is all the
-//! owner gets back. The band is drawn through whichever framebuffer exists
+//! most laptops have no serial port and the screen is all the owner
+//! sees. The band is drawn through whichever framebuffer exists
 //! by then (sys::boot_log screen.rs), so this works from the first stage on.
 
 use crate::sys::{boot_log, serial};
@@ -26,16 +26,28 @@ const TITLE: &[u8] = b"NONOS BOOT STOPPED";
 const HINT: &[u8] = b"The log on this panel, or the serial log, has the rest.";
 
 pub fn stop(step: &str, detail: &str) -> ! {
+    stop_with(step, detail, b"")
+}
+
+/// A stop whose band carries one more line, `more`, the facts that say why
+/// (the DART bring-up on an Apple machine), so they never depend on what
+/// the log above still shows.
+pub fn stop_with(step: &str, detail: &str, more: &[u8]) -> ! {
     let mut l = serial::Line::new();
     l.str(b"[FATAL] ").str(step.as_bytes());
     if !detail.is_empty() {
         l.str(b": ").str(detail.as_bytes());
     }
     l.end_fatal();
-    if detail.is_empty() {
-        boot_log::show_notice(TITLE, &[step.as_bytes(), HINT]);
-    } else {
-        boot_log::show_notice(TITLE, &[step.as_bytes(), detail.as_bytes(), HINT]);
+    let mut lines: [&[u8]; 4] = [step.as_bytes(), HINT, HINT, HINT];
+    let mut n = 1;
+    for extra in [detail.as_bytes(), more] {
+        if !extra.is_empty() {
+            lines[n] = extra;
+            n += 1;
+        }
     }
+    lines[n] = HINT;
+    boot_log::show_notice(TITLE, &lines[..=n]);
     crate::arch::halt_loop()
 }

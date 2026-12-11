@@ -94,6 +94,8 @@ impl Tally {
     }
 
     fn say(&self, described: usize, kept: usize) {
+        let counts = [described as u64, kept as u64, self.locked, self.geometry, self.unmapped];
+        super::summary::keep(counts, self.first[0]);
         let mut l = Line::new();
         l.str(b"[DART] ").dec(described as u64).str(b" described, ").dec(kept as u64);
         l.str(b" usable; locked ").dec(self.locked).str(b", geometry refused ");

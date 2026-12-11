@@ -33,4 +33,4 @@ pub use handoff::{BootHandoffV1, HandoffError, HANDOFF_MAGIC, HANDOFF_VERSION};
 pub use panic::{
     disable_interrupts, enable_interrupts, halt, halt_loop, interrupts_enabled, without_interrupts,
 };
-pub use stop::stop;
+pub use stop::{stop, stop_with};
