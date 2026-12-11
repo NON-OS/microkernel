@@ -24,8 +24,8 @@ pub fn timer_mask() {
         let val = rdmsr(IA32_X2APIC_LVT_TIMER) as u32 | LVT_MASKED;
         wrmsr(IA32_X2APIC_LVT_TIMER, val as u64);
     } else {
-        let val = mmio_r32(LAPIC_LVT_TIMER) | LVT_MASKED;
-        mmio_w32(LAPIC_LVT_TIMER, val);
+        let val = mmio_r32::<LAPIC_LVT_TIMER>() | LVT_MASKED;
+        mmio_w32::<LAPIC_LVT_TIMER>(val);
     }
 }
 
@@ -34,7 +34,7 @@ pub fn timer_unmask() {
         let val = rdmsr(IA32_X2APIC_LVT_TIMER) as u32 & !LVT_MASKED;
         wrmsr(IA32_X2APIC_LVT_TIMER, val as u64);
     } else {
-        let val = mmio_r32(LAPIC_LVT_TIMER) & !LVT_MASKED;
-        mmio_w32(LAPIC_LVT_TIMER, val);
+        let val = mmio_r32::<LAPIC_LVT_TIMER>() & !LVT_MASKED;
+        mmio_w32::<LAPIC_LVT_TIMER>(val);
     }
 }

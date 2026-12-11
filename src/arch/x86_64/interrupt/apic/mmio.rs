@@ -15,25 +15,58 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::memory::addr::{PhysAddr, VirtAddr};
-use core::sync::atomic::Ordering;
+use core::sync::atomic::{AtomicU64, Ordering};
 
 use super::error::{ApicError, ApicResult};
 use super::state::MMIO_BASE;
 use crate::memory::layout::PAGE_SIZE;
+
+/// Register accesses refused because no LAPIC page was mapped yet: each
+/// one is a caller on the xAPIC path ahead of `init_xapic` or
+/// `adopt_bsp_state`, the bug that once wrote offset 0x300 of a null base.
+pub static UNMAPPED_ACCESSES: AtomicU64 = AtomicU64::new(0);
 
 #[inline(always)]
 pub fn mmio_base() -> VirtAddr {
     VirtAddr::new((MMIO_BASE.load(Ordering::Acquire) as u64) & !(PAGE_SIZE as u64 - 1))
 }
 
+/// The register `OFF` of the LAPIC page of this cpu, or None, counted, when no
+/// page is mapped. `OFF` is checked at compile time to lie in the page and
+/// on a 16-byte boundary, as every xAPIC register does.
 #[inline(always)]
-pub fn mmio_r32(offset: u32) -> u32 {
-    unsafe { core::ptr::read_volatile((mmio_base().as_u64() + offset as u64) as *const u32) }
+fn register<const OFF: u32>() -> Option<u64> {
+    const { assert!(OFF < PAGE_SIZE as u32 && OFF % 16 == 0) };
+    let base = mmio_base().as_u64();
+    if base == 0 {
+        UNMAPPED_ACCESSES.fetch_add(1, Ordering::Relaxed);
+        return None;
+    }
+    Some(base + OFF as u64)
 }
 
+/// Read LAPIC register `OFF`; 0 when no LAPIC page is mapped.
 #[inline(always)]
-pub fn mmio_w32(offset: u32, val: u32) {
-    unsafe { core::ptr::write_volatile((mmio_base().as_u64() + offset as u64) as *mut u32, val) }
+pub fn mmio_r32<const OFF: u32>() -> u32 {
+    let Some(at) = register::<OFF>() else { return 0 };
+    // SAFETY: MMIO_BASE is nonzero only once init_xapic stored the page
+    // map_apic_mmio mapped with device attributes, or adopt_bsp_state
+    // (secondary-cpu start) the base of copied sys::apic, which memory init
+    // already republished as its permanent UC kernel-half mapping
+    // (memory/unified/init/run.rs, before the low identity map goes).
+    // Neither page is unmapped. OFF is inside the page and 16-byte aligned
+    // (checked at compile time), so the dword is mapped and aligned.
+    unsafe { core::ptr::read_volatile(at as *const u32) }
+}
+
+/// Write LAPIC register `OFF`; dropped, and counted, when no LAPIC page is
+/// mapped.
+#[inline(always)]
+pub fn mmio_w32<const OFF: u32>(val: u32) {
+    let Some(at) = register::<OFF>() else { return };
+    // SAFETY: as in mmio_r32: a mapped device page that stays mapped, and
+    // an aligned register offset inside it.
+    unsafe { core::ptr::write_volatile(at as *mut u32, val) }
 }
 
 pub unsafe fn map_apic_mmio(pa: PhysAddr) -> ApicResult<VirtAddr> {

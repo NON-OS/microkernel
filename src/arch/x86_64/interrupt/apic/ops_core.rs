@@ -45,7 +45,7 @@ pub fn read_id_internal() -> u32 {
     if X2APIC_MODE.load(Ordering::Acquire) {
         (rdmsr(IA32_X2APIC_APICID) & 0xFFFF_FFFF) as u32
     } else {
-        (mmio_r32(LAPIC_ID) >> 24) & 0xFF
+        (mmio_r32::<LAPIC_ID>() >> 24) & 0xFF
     }
 }
 
@@ -54,7 +54,7 @@ pub fn set_tpr(priority: u8) {
     if X2APIC_MODE.load(Ordering::Acquire) {
         wrmsr(IA32_X2APIC_TPR, priority as u64);
     } else {
-        mmio_w32(LAPIC_TPR, priority as u32);
+        mmio_w32::<LAPIC_TPR>(priority as u32);
     }
 }
 
@@ -68,7 +68,7 @@ pub fn eoi() {
     if X2APIC_MODE.load(Ordering::Acquire) {
         wrmsr(IA32_X2APIC_EOI, 0);
     } else {
-        mmio_w32(LAPIC_EOI, 0);
+        mmio_w32::<LAPIC_EOI>(0);
     }
 }
 
@@ -80,7 +80,7 @@ pub fn version() -> u32 {
     if X2APIC_MODE.load(Ordering::Acquire) {
         (rdmsr(0x803) & 0xFF) as u32
     } else {
-        mmio_r32(LAPIC_VER) & 0xFF
+        mmio_r32::<LAPIC_VER>() & 0xFF
     }
 }
 
@@ -88,6 +88,6 @@ pub fn max_lvt() -> u8 {
     if X2APIC_MODE.load(Ordering::Acquire) {
         ((rdmsr(0x803) >> 16) & 0xFF) as u8
     } else {
-        ((mmio_r32(LAPIC_VER) >> 16) & 0xFF) as u8
+        ((mmio_r32::<LAPIC_VER>() >> 16) & 0xFF) as u8
     }
 }

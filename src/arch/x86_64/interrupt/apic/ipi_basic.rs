@@ -79,8 +79,8 @@ pub(super) fn icr_write(dest: u32, low: u32) -> bool {
         if !wait_icr_idle() {
             return false;
         }
-        mmio_w32(LAPIC_ICR_HIGH, high);
-        mmio_w32(LAPIC_ICR_LOW, low);
+        mmio_w32::<LAPIC_ICR_HIGH>(high);
+        mmio_w32::<LAPIC_ICR_LOW>(low);
         true
     })
 }
@@ -105,13 +105,13 @@ pub fn ipi_others(vec: u8) -> bool {
 /// time rather than in loop turns, whose length depends on the part. True
 /// when the ICR is free. Meaningless in x2APIC mode, where it is not called.
 pub(super) fn wait_icr_idle() -> bool {
-    if mmio_r32(LAPIC_ICR_LOW) & ICR_BUSY == 0 {
+    if mmio_r32::<LAPIC_ICR_LOW>() & ICR_BUSY == 0 {
         return true;
     }
     let hz = crate::sys::timer::tsc::tsc_frequency();
     if hz == 0 {
         for _ in 0..ICR_IDLE_FALLBACK_POLLS {
-            if mmio_r32(LAPIC_ICR_LOW) & ICR_BUSY == 0 {
+            if mmio_r32::<LAPIC_ICR_LOW>() & ICR_BUSY == 0 {
                 return true;
             }
             core::hint::spin_loop();
@@ -120,7 +120,7 @@ pub(super) fn wait_icr_idle() -> bool {
     }
     let budget = (hz as u128 * ICR_IDLE_TIMEOUT_US as u128 / 1_000_000) as u64;
     let start = crate::sys::timer::tsc::rdtsc();
-    while mmio_r32(LAPIC_ICR_LOW) & ICR_BUSY != 0 {
+    while mmio_r32::<LAPIC_ICR_LOW>() & ICR_BUSY != 0 {
         if crate::sys::timer::tsc::rdtsc().wrapping_sub(start) > budget {
             return false;
         }

@@ -93,7 +93,7 @@ fn clear_esr() {
     if X2APIC_MODE.load(Ordering::Acquire) {
         wrmsr(IA32_X2APIC_ESR, 0);
     } else {
-        mmio_w32(LAPIC_ESR, 0);
+        mmio_w32::<LAPIC_ESR>(0);
     }
 }
 
@@ -103,7 +103,7 @@ fn take_esr() -> u32 {
     if X2APIC_MODE.load(Ordering::Acquire) {
         rdmsr(IA32_X2APIC_ESR) as u32
     } else {
-        mmio_r32(LAPIC_ESR)
+        mmio_r32::<LAPIC_ESR>()
     }
 }
 
