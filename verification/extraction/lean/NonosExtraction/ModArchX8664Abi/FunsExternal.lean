@@ -19,21 +19,21 @@ set_option maxRecDepth 2048
 open nonos_m_arch_x86_64_abi
 
 /-- [nonos_m_arch_x86_64_abi::arch::x86_64::abi::{impl nonos_m_arch_x86_64_abi::arch::abi::ArchOps for nonos_m_arch_x86_64_abi::arch::x86_64::abi::X86_64}::switch_address_space]:
-    Source: 'src/arch/x86_64/../../../../../../../src/arch/x86_64/abi.rs', lines 103:4-105:5
+    Source: 'src/arch/x86_64/../../../../../../../src/arch/x86_64/abi.rs', lines 107:4-109:5
     Visibility: public -/
 axiom
   arch.x86_64.abi.X86_64.Insts.Nonos_m_arch_x86_64_abiArchAbiArchOps.switch_address_space
   : memory.addr.phys.PhysAddr → Result Unit
 
 /-- [nonos_m_arch_x86_64_abi::arch::x86_64::abi::{impl nonos_m_arch_x86_64_abi::arch::abi::ArchOps for nonos_m_arch_x86_64_abi::arch::x86_64::abi::X86_64}::flush_tlb_one]:
-    Source: 'src/arch/x86_64/../../../../../../../src/arch/x86_64/abi.rs', lines 98:4-100:5
+    Source: 'src/arch/x86_64/../../../../../../../src/arch/x86_64/abi.rs', lines 102:4-104:5
     Visibility: public -/
 axiom
   arch.x86_64.abi.X86_64.Insts.Nonos_m_arch_x86_64_abiArchAbiArchOps.flush_tlb_one
   : memory.addr.virt.VirtAddr → Result Unit
 
 /-- [nonos_m_arch_x86_64_abi::arch::x86_64::abi::{impl nonos_m_arch_x86_64_abi::arch::abi::ArchOps for nonos_m_arch_x86_64_abi::arch::x86_64::abi::X86_64}::read_time_counter]:
-    Source: 'src/arch/x86_64/../../../../../../../src/arch/x86_64/abi.rs', lines 85:4-95:5
+    Source: 'src/arch/x86_64/../../../../../../../src/arch/x86_64/abi.rs', lines 87:4-99:5
     Visibility: public -/
 axiom
   arch.x86_64.abi.X86_64.Insts.Nonos_m_arch_x86_64_abiArchAbiArchOps.read_time_counter
@@ -46,7 +46,7 @@ axiom arch.x86_64.time.tsc.cpuid_ops.cpuid
   : Std.U32 → Std.U32 → Result (Std.U32 × Std.U32 × Std.U32 × Std.U32)
 
 /-- [nonos_m_arch_x86_64_abi::arch::x86_64::abi::{impl nonos_m_arch_x86_64_abi::arch::abi::ArchOps for nonos_m_arch_x86_64_abi::arch::x86_64::abi::X86_64}::interrupts_enabled]:
-    Source: 'src/arch/x86_64/../../../../../../../src/arch/x86_64/abi.rs', lines 50:4-59:5
+    Source: 'src/arch/x86_64/../../../../../../../src/arch/x86_64/abi.rs', lines 52:4-61:5
     Visibility: public -/
 axiom
   arch.x86_64.abi.X86_64.Insts.Nonos_m_arch_x86_64_abiArchAbiArchOps.interrupts_enabled
@@ -63,7 +63,7 @@ axiom arch.x86_64.interrupt.irq_flag.cli : Result Unit
 axiom arch.x86_64.interrupt.irq_flag.sti : Result Unit
 
 /-- [nonos_m_arch_x86_64_abi::arch::x86_64::abi::{impl nonos_m_arch_x86_64_abi::arch::abi::ArchOps for nonos_m_arch_x86_64_abi::arch::x86_64::abi::X86_64}::halt]:
-    Source: 'src/arch/x86_64/../../../../../../../src/arch/x86_64/abi.rs', lines 30:4-37:5
+    Source: 'src/arch/x86_64/../../../../../../../src/arch/x86_64/abi.rs', lines 30:4-39:5
     Visibility: public -/
 axiom arch.x86_64.abi.X86_64.Insts.Nonos_m_arch_x86_64_abiArchAbiArchOps.halt
   : Result Never

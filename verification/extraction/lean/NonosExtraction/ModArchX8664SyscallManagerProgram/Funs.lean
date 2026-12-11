@@ -56,7 +56,7 @@ def arch.x86_64.gdt.constants.SEL_USER_DATA_RAW : Std.U16 := 24#u16
 def arch.x86_64.syscall.msr_regs.IA32_LSTAR : Std.U32 := 3221225602#u32
 
 /-- [nonos_m_arch_x86_64_syscall_manager_program::arch::x86_64::syscall::msr::setup_lstar]:
-    Source: 'src/arch/x86_64/syscall/../../../../../../../../src/arch/x86_64/syscall/msr.rs', lines 51:0-53:1
+    Source: 'src/arch/x86_64/syscall/../../../../../../../../src/arch/x86_64/syscall/msr.rs', lines 60:0-63:1
     Visibility: public -/
 def arch.x86_64.syscall.msr.setup_lstar
   (entry_point : Std.U64) : Result Unit := do
@@ -115,7 +115,7 @@ def arch.x86_64.syscall.msr_regs.SYSCALL_FMASK : Result Std.U64 := do
 def arch.x86_64.syscall.msr_regs.IA32_FMASK : Std.U32 := 3221225604#u32
 
 /-- [nonos_m_arch_x86_64_syscall_manager_program::arch::x86_64::syscall::msr::setup_fmask]:
-    Source: 'src/arch/x86_64/syscall/../../../../../../../../src/arch/x86_64/syscall/msr.rs', lines 55:0-57:1
+    Source: 'src/arch/x86_64/syscall/../../../../../../../../src/arch/x86_64/syscall/msr.rs', lines 65:0-69:1
     Visibility: public -/
 def arch.x86_64.syscall.msr.setup_fmask : Result Unit := do
   let i ← arch.x86_64.syscall.msr_regs.SYSCALL_FMASK
@@ -134,7 +134,7 @@ def arch.x86_64.syscall.msr_regs.EFER_SCE : Result Std.U64 := 1#u64 <<< 0#i32
 def arch.x86_64.syscall.msr_regs.IA32_EFER : Std.U32 := 3221225600#u32
 
 /-- [nonos_m_arch_x86_64_syscall_manager_program::arch::x86_64::syscall::msr::enable_sce]:
-    Source: 'src/arch/x86_64/syscall/../../../../../../../../src/arch/x86_64/syscall/msr.rs', lines 59:0-63:1
+    Source: 'src/arch/x86_64/syscall/../../../../../../../../src/arch/x86_64/syscall/msr.rs', lines 71:0-77:1
     Visibility: public -/
 def arch.x86_64.syscall.msr.enable_sce : Result Unit := do
   let efer ←
@@ -145,7 +145,7 @@ def arch.x86_64.syscall.msr.enable_sce : Result Unit := do
     efer1
 
 /-- [nonos_m_arch_x86_64_syscall_manager_program::arch::x86_64::syscall::msr::is_sce_enabled]:
-    Source: 'src/arch/x86_64/syscall/../../../../../../../../src/arch/x86_64/syscall/msr.rs', lines 65:0-68:1
+    Source: 'src/arch/x86_64/syscall/../../../../../../../../src/arch/x86_64/syscall/msr.rs', lines 79:0-82:1
     Visibility: public -/
 def arch.x86_64.syscall.msr.is_sce_enabled : Result Bool := do
   let efer ←
@@ -161,7 +161,7 @@ def arch.x86_64.syscall.msr.is_sce_enabled : Result Bool := do
 def arch.x86_64.syscall.msr_regs.IA32_STAR : Std.U32 := 3221225601#u32
 
 /-- [nonos_m_arch_x86_64_syscall_manager_program::arch::x86_64::syscall::msr_star::setup_star]:
-    Source: 'src/arch/x86_64/syscall/../../../../../../../../src/arch/x86_64/syscall/msr_star.rs', lines 39:0-55:1
+    Source: 'src/arch/x86_64/syscall/../../../../../../../../src/arch/x86_64/syscall/msr_star.rs', lines 39:0-58:1
     Visibility: public -/
 def arch.x86_64.syscall.msr_star.setup_star
   (kernel_code_raw : Std.U16) (user_data_raw : Std.U16) :
@@ -170,7 +170,7 @@ def arch.x86_64.syscall.msr_star.setup_star
   sorry
 
 /-- [nonos_m_arch_x86_64_syscall_manager_program::arch::x86_64::syscall::manager::program::program_this_cpu]:
-    Source: 'src/arch/x86_64/syscall/manager/../../../../../../../../../src/arch/x86_64/syscall/manager/program.rs', lines 24:0-47:1 -/
+    Source: 'src/arch/x86_64/syscall/manager/../../../../../../../../../src/arch/x86_64/syscall/manager/program.rs', lines 24:0-48:1 -/
 def arch.x86_64.syscall.manager.program.program_this_cpu
   : Result (core.result.Result Unit Str) := do
   sorry
