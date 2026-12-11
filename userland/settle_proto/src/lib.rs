@@ -41,6 +41,7 @@ mod intent;
 mod intent_check;
 mod kinds;
 mod listing;
+pub mod market;
 mod opened;
 mod opened_log;
 mod ops;
