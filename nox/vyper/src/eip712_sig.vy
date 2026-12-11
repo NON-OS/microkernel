@@ -14,8 +14,10 @@
 DOMAIN_TYPEHASH: constant(bytes32) = keccak256(
     "EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"
 )
-NAME_HASH: constant(bytes32) = keccak256("NONOS Settlement")
-VERSION_HASH: constant(bytes32) = keccak256("1")
+NAME: constant(String[16]) = "NONOS Settlement"
+VERSION: constant(String[1]) = "1"
+NAME_HASH: constant(bytes32) = keccak256(NAME)
+VERSION_HASH: constant(bytes32) = keccak256(VERSION)
 # secp256k1 order / 2: the largest s accepted.
 HALF_N: constant(uint256) = 57896044618658097711785492504343953926418782139537452191302581570759080747168
 

@@ -253,3 +253,17 @@ def pendingRewards(machineId: bytes32) -> uint256:
     """
     m: bond_state.Machine = bond_state.machines[machineId]
     return bond_reward._pending(m.bond, m.rewardDebt, m.status == bond_state.ACTIVE)
+
+
+@external
+@view
+def eip712Domain() -> (bytes1, String[10], String[1], uint256, address, bytes32,
+                       DynArray[uint256, 1]):
+    """
+    @notice Returns the EIP-712 domain statements are signed under (EIP-5267):
+            its name, version, this chain and this contract, with no salt
+            and no extensions.
+    @return The fields bitmap 0x0f, name, version, chain id, verifying
+            contract, salt and extensions.
+    """
+    return (0x0f, bond_slash.NAME, bond_slash.VERSION, chain.id, self, empty(bytes32), [])

@@ -26,8 +26,10 @@ TYPEHASH: constant(bytes32) = keccak256(
 DOMAIN_TYPEHASH: constant(bytes32) = keccak256(
     "EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"
 )
-NAME_HASH: constant(bytes32) = keccak256("NONOS Bond")
-VERSION_HASH: constant(bytes32) = keccak256("1")
+NAME: constant(String[10]) = "NONOS Bond"
+VERSION: constant(String[1]) = "1"
+NAME_HASH: constant(bytes32) = keccak256(NAME)
+VERSION_HASH: constant(bytes32) = keccak256(VERSION)
 HALF_N: constant(uint256) = 57896044618658097711785492504343953926418782139537452191302581570759080747168
 
 struct Statement:

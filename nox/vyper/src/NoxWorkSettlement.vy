@@ -22,6 +22,7 @@ import settle_channel_views
 import settle_disputes
 import settle_bounties
 import settle_bounty_close
+import eip712_sig
 from . import INoxMachineBond
 from . import INoxJuryOpen
 
@@ -97,3 +98,28 @@ def __init__(token: IERC20, bond_: INoxMachineBond, jury_: INoxJuryOpen, team: a
     settle_ledger.__init__(team, cap_start, cap_ceiling)
     settle_listings.__init__(bond_)
     settle_disputes.__init__(jury_, jury_fee)
+
+
+@external
+@pure
+def GRACE() -> uint256:
+    """
+    @notice Returns how long after the expiry of a channel its payee may still
+            settle vouchers before anyone may close it.
+    @return The grace period in seconds.
+    """
+    return settle_channels.GRACE
+
+
+@external
+@view
+def eip712Domain() -> (bytes1, String[16], String[1], uint256, address, bytes32,
+                       DynArray[uint256, 1]):
+    """
+    @notice Returns the EIP-712 domain vouchers are signed under (EIP-5267):
+            its name, version, this chain and this contract, with no salt
+            and no extensions.
+    @return The fields bitmap 0x0f, name, version, chain id, verifying
+            contract, salt and extensions.
+    """
+    return (0x0f, eip712_sig.NAME, eip712_sig.VERSION, chain.id, self, empty(bytes32), [])
