@@ -183,6 +183,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos_ed25519"
+version = "0.1.0"
+dependencies = [
+ "nonos_hash",
+ "spin",
+]
+
+[[package]]
 name = "nonos_hash"
 version = "0.1.0"
 
@@ -192,10 +200,12 @@ version = "0.1.0"
 dependencies = [
  "blake3",
  "nonos_app_skeleton",
+ "nonos_ed25519",
  "nonos_market_proto",
  "nonos_marketplace_abi",
  "nonos_nox_config",
  "nonos_payment_proto",
+ "nonos_review",
  "nonos_secp256k1",
  "nonos_terminal_start",
  "nonos_toolkit",
@@ -232,6 +242,14 @@ dependencies = [
 [[package]]
 name = "nonos_policy_proto"
 version = "0.3.0"
+
+[[package]]
+name = "nonos_review"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "nonos_ed25519",
+]
 
 [[package]]
 name = "nonos_secp256k1"

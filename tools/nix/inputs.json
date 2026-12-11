@@ -4667,6 +4667,7 @@
   "exclude": [
    "userland/market_proto/fuzz",
    "userland/nonos_eth_rpc/fuzz",
+   "userland/nonos_review/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -4686,6 +4687,7 @@
    "userland/nonos_eth_rpc",
    "userland/nonos_hash",
    "userland/nonos_nox_config",
+   "userland/nonos_review",
    "userland/nonos_secp256k1",
    "userland/nonos_surface/src/present.rs",
    "userland/nonos_surface/src/swap_driver.rs",
@@ -9116,6 +9118,7 @@
   "exclude": [
    "userland/market_proto/fuzz",
    "userland/nonos_dev/templates/rust",
+   "userland/nonos_review/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -9223,6 +9226,9 @@
    "userland/capsule_market/src/logos/table.rs",
    "userland/capsule_market/src/protocol/decode.rs",
    "userland/capsule_market/src/protocol/header.rs",
+   "userland/capsule_market/src/reviews/book.rs",
+   "userland/capsule_market/src/reviews/fit.rs",
+   "userland/capsule_market/src/reviews/status.rs",
    "userland/capsule_market/src/server/handlers/get_commerce/encode.rs",
    "userland/capsule_market/src/server/handlers/get_linux_policy/answer.rs",
    "userland/capsule_market/src/server/handlers/get_linux_policy/encode.rs",
@@ -9266,6 +9272,7 @@
    "userland/nonos_nox_meter/src/state/meter.rs",
    "userland/nonos_receipt",
    "userland/nonos_receipt_check",
+   "userland/nonos_review",
    "userland/nonos_seal",
    "userland/nonos_secp256k1",
    "userland/nonos_surface/src/present.rs",

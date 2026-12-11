@@ -55,6 +55,9 @@ mod release_anchors;
 pub mod release_escrow;
 pub mod reply;
 pub mod request;
+mod reviews;
+#[cfg(test)]
+mod reviews_tests;
 pub mod status;
 
 pub use app::{parse_app, App};
@@ -75,4 +78,5 @@ pub use release_anchors::MAX_PROOF_ANCHORS;
 pub use release_escrow::{parse_release_escrow, ReleaseEscrow};
 pub use reply::{reply_body, ReplyError};
 pub use request::request;
+pub use reviews::{parse_reviews, reviews_body};
 pub use status::{status_name, SERVICE};

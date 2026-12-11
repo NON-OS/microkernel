@@ -33,6 +33,13 @@ pub const OP_PUBLISH_LOCAL: u16 = 10;
 /// The person trusts a local developer key: its 32 bytes. Taken only from
 /// the desktop shell, which asks the person first.
 pub const OP_TRUST_LOCAL: u16 = 11;
+/// An NRV1 review read from another machine (abi/review.md). Taken only
+/// from the City, which carries reviews between machines over the Agora.
+pub const OP_PUT_REVIEW: u16 = 12;
+/// The reviews kept for a listing, newest first, as `reviews_body` lays out.
+pub const OP_GET_REVIEWS: u16 = 13;
+/// The one service that may put a review read from another machine.
+pub const REVIEW_PEER: &[u8] = b"app.city";
 /// The validator a release of a trusted local key names: the person, on this
 /// machine, not the marketplace operator.
 pub const LOCAL_VALIDATOR: &str = "this machine";

@@ -19,6 +19,7 @@ mod empty;
 mod holding;
 mod install;
 mod last_serial;
+mod lists_release;
 mod local;
 mod publisher_signature_verified;
 mod restore;

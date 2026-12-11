@@ -37,6 +37,7 @@ mod install_ready;
 mod local_keep;
 mod logos;
 mod protocol;
+mod reviews;
 mod server;
 mod store;
 mod verify;

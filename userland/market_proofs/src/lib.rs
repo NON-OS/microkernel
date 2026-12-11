@@ -54,6 +54,17 @@ pub mod bootstrap_trust;
 pub mod ingest;
 #[path = "../../capsule_market/src/store/mod.rs"]
 pub mod market_store;
+// The reviews the market keeps, their pure parts (reviews/).
+#[path = "../../capsule_market/src/reviews/book.rs"]
+pub mod reviews_book;
+#[path = "../../capsule_market/src/reviews/fit.rs"]
+pub mod reviews_fit;
+#[path = "../../capsule_market/src/reviews/status.rs"]
+pub mod reviews_status;
+// The put rules name the book as the capsule does, beside them.
+use reviews_book as book;
+#[cfg(test)]
+mod review_book_tests;
 // What the market keeps of local listings on disk, its pure part (local_keep/).
 #[path = "../../capsule_market/src/local_keep/plain/mod.rs"]
 pub mod local_keep;
