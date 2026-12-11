@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod der_fuzz;
+mod json_reader;
 mod snp_accept;
 mod snp_fields;
 mod snp_refuse;
@@ -24,4 +25,6 @@ mod tdx_accept;
 mod tdx_fields;
 mod tdx_refuse;
 mod tdx_revoke;
+mod tdx_tcb_grade;
+mod tdx_tcb_info;
 mod x509_crl;
