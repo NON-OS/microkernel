@@ -16,7 +16,8 @@
 
 //! Each way a person asks reaches the same tier and its pinned model.
 
-use super::kernel_tier::{argv, package, parse};
+use super::tier::parse;
+use super::tier_words::{argv, package};
 use crate::models::apps::app;
 
 /*

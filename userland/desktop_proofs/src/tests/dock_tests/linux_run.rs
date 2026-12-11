@@ -48,8 +48,10 @@ fn every_tier_package_names_the_qwen_tile() {
 fn the_personalitys_own_tiers_name_the_qwen_tile() {
     const TIERS: &str = include_str!("../../../../../src/userspace/capsule_linux/terminal/tier.rs");
     let list = TIERS.split("const TIERS").nth(1).expect("the tier list");
-    let list = &list[..list.find("];").expect("its end")];
-    let words: Vec<&str> = list.split('"').skip(1).step_by(2).collect();
+    let list = &list[..list.find("\n];").expect("its end")];
+    // Each entry is a byte string padded with `\0` to one length.
+    let words: Vec<&str> =
+        list.split('"').skip(1).step_by(2).map(|w| w.trim_end_matches("\\0")).collect();
     assert_eq!(words.len(), 20);
     for word in words {
         let package = format!("qwen-{word}");

@@ -22,6 +22,7 @@
 use super::super::embed::LINUX_ELF;
 use super::super::run_owner::run_busy;
 use super::tier;
+use super::tier_words;
 use crate::syscall::microkernel::errnos::{ERRNO_BUSY, ERRNO_INVAL, ERRNO_NOENT};
 
 /// The leading word of a window request.
@@ -56,7 +57,7 @@ fn open_window(word: &[u8]) -> Result<u32, i64> {
         crate::sys::serial::print(b"[LINUX-WINDOW] refused: unknown tier\n");
         return Err(ERRNO_INVAL);
     };
-    let package = tier::package(index).ok_or(ERRNO_INVAL)?;
+    let package = tier_words::package(index).ok_or(ERRNO_INVAL)?;
     if LINUX_ELF.is_empty() {
         return Err(ERRNO_NOENT);
     }

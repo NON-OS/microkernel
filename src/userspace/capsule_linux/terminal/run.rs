@@ -19,7 +19,7 @@
 
 use super::super::role_spawn::spawn_role;
 use super::roles::TERMINAL;
-use super::{slots, tier};
+use super::{slots, tier, tier_words};
 use crate::kernel_core::process_spawn::capsule_spawn::SpawnError;
 use crate::process::signal::SIGKILL;
 use crate::process::ProcessState;
@@ -35,7 +35,7 @@ pub(super) fn run_tier_for_caller(word: &[u8]) -> Result<u32, i64> {
         crate::sys::serial::print(b"[LINUX-TERM] refused: unknown tier\n");
         return Err(ERRNO_INVAL);
     };
-    let argv = tier::argv(index).ok_or(ERRNO_INVAL)?;
+    let argv = tier_words::argv(index).ok_or(ERRNO_INVAL)?;
     let parent = crate::process::current_pid().ok_or(ERRNO_PERM)?;
     let Some(slot) = slots::reserve(parent, argv) else {
         crate::sys::serial::print(b"[LINUX-TERM] refused: every slot is busy\n");

@@ -20,10 +20,13 @@
 //! admits never reaches `run` as a name nothing answers to.
 
 /*
- * Compiled from the file of the kernel, not a copy of its table.
+ * Compiled from the files of the kernel, not a copy of its table.
  */
 #[path = "../../../../../../src/userspace/capsule_linux/terminal/tier.rs"]
-mod kernel_tier;
+mod tier;
+#[path = "../../../../../../src/userspace/capsule_linux/terminal/tier_words.rs"]
+mod tier_words;
 
+mod oracle;
 mod ways;
 mod words;

@@ -39,11 +39,15 @@ pub mod space;
 
 /*
  * The allowlist of the kernel, the one a request is checked against before
- * anything is spawned, so the tests hold the words of the terminal to it.
+ * anything is spawned, and the names built from it, so the tests hold the
+ * terminal words to them.
  */
 #[cfg(test)]
 #[path = "../../../src/userspace/capsule_linux/terminal/tier.rs"]
-mod kernel_tier;
+mod tier;
+#[cfg(test)]
+#[path = "../../../src/userspace/capsule_linux/terminal/tier_words.rs"]
+mod tier_words;
 
 #[cfg(test)]
 #[path = "qwen_tests.rs"]

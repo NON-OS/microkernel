@@ -27,6 +27,7 @@ mod roles;
 mod run;
 mod slots;
 mod tier;
+mod tier_words;
 mod window;
 
 pub use admit::{admit_terminal_run, is_private_run};

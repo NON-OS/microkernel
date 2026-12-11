@@ -5,7 +5,8 @@
 
 use super::ask::parse as ask;
 use super::complete::words;
-use super::kernel_tier::{argv, package, parse as kernel_parse};
+use super::tier::parse as kernel_parse;
+use super::tier_words::{argv, package};
 use super::tiers::TIERS;
 use super::window::{parse, request, Window, WORD};
 

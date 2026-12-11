@@ -19,77 +19,201 @@ noncomputable section
 
 namespace nonos_m_userspace_capsule_linux_terminal_tier
 
-/-- Trait implementation: [core::fmt::{impl core::fmt::Display for &'_0 T}]
-    Source: '/rustc/library/core/src/fmt/mod.rs', lines 2871:8-2871:46
-    Name pattern: [core::fmt::Display<&'0 @T>] -/
-@[reducible, rust_trait_impl "core::fmt::Display<&'0 @T>"]
-def Shared0T.Insts.CoreFmtDisplay {T : Type} (DisplayInst : core.fmt.Display T)
-  : core.fmt.Display T := {
-  fmt := Shared0T.Insts.CoreFmtDisplay.fmt DisplayInst
-}
-
-/-- Trait implementation: [core::fmt::{impl core::fmt::Display for str}]
-    Source: '/rustc/library/core/src/fmt/mod.rs', lines 2965:0-2965:20
-    Name pattern: [core::fmt::Display<str>] -/
-@[reducible, rust_trait_impl "core::fmt::Display<str>"]
-def Str.Insts.CoreFmtDisplay : core.fmt.Display Str := {
-  fmt := Str.Insts.CoreFmtDisplay.fmt
-}
-
-/-- Trait implementation: [core::slice::cmp::{impl core::cmp::PartialEq<[U]> for [T]}]
-    Source: '/rustc/library/core/src/slice/cmp.rs', lines 14:0-16:28
-    Name pattern: [core::cmp::PartialEq<[@T], [@U]>] -/
-@[reducible, rust_trait_impl "core::cmp::PartialEq<[@T], [@U]>"]
-def Slice.Insts.CoreCmpPartialEqSlice {T : Type} {U : Type} (cmpPartialEqInst :
-  core.cmp.PartialEq T U) : core.cmp.PartialEq (Slice T) (Slice U) := {
-  eq := core.slice.cmp.PartialEqSlice.eq cmpPartialEqInst
-}
+/-- [nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::LONGEST]
+    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 23:0-23:37 -/
+@[global_simps, irreducible]
+def userspace.capsule_linux.terminal.tier.LONGEST : Std.Usize := 13#usize
 
 /-- [nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::TIERS]
-    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 28:0-49:2 -/
+    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 30:0-51:2 -/
 @[global_simps, irreducible]
-def userspace.capsule_linux.terminal.tier.TIERS : Array Str 20#usize :=
+def userspace.capsule_linux.terminal.tier.TIERS
+  : Array (Array Std.U8 13#usize) 20#usize :=
   Array.make 20#usize [
-    toStr "small", toStr "medium", toStr "large", toStr "xlarge", toStr "xxl",
-    toStr "max", toStr "qwen3-0.6b", toStr "qwen3-1.7b", toStr "qwen3-4b",
-    toStr "qwen3-8b", toStr "qwen3-14b", toStr "qwen3-30b-a3b", toStr
-    "qwen3-32b", toStr "qwen3.5-0.8b", toStr "qwen3.6-27b", toStr "vl-2b",
-    toStr "coder-1.5b", toStr "coder-7b", toStr "coder-14b", toStr "coder-32b"
+    Array.make 13#usize [
+      115#u8, 109#u8, 97#u8, 108#u8, 108#u8, 0#u8, 0#u8, 0#u8, 0#u8, 0#u8,
+      0#u8, 0#u8, 0#u8
+      ],
+    Array.make 13#usize [
+      109#u8, 101#u8, 100#u8, 105#u8, 117#u8, 109#u8, 0#u8, 0#u8, 0#u8, 0#u8,
+      0#u8, 0#u8, 0#u8
+      ],
+    Array.make 13#usize [
+      108#u8, 97#u8, 114#u8, 103#u8, 101#u8, 0#u8, 0#u8, 0#u8, 0#u8, 0#u8,
+      0#u8, 0#u8, 0#u8
+      ],
+    Array.make 13#usize [
+      120#u8, 108#u8, 97#u8, 114#u8, 103#u8, 101#u8, 0#u8, 0#u8, 0#u8, 0#u8,
+      0#u8, 0#u8, 0#u8
+      ],
+    Array.make 13#usize [
+      120#u8, 120#u8, 108#u8, 0#u8, 0#u8, 0#u8, 0#u8, 0#u8, 0#u8, 0#u8, 0#u8,
+      0#u8, 0#u8
+      ],
+    Array.make 13#usize [
+      109#u8, 97#u8, 120#u8, 0#u8, 0#u8, 0#u8, 0#u8, 0#u8, 0#u8, 0#u8, 0#u8,
+      0#u8, 0#u8
+      ],
+    Array.make 13#usize [
+      113#u8, 119#u8, 101#u8, 110#u8, 51#u8, 45#u8, 48#u8, 46#u8, 54#u8, 98#u8,
+      0#u8, 0#u8, 0#u8
+      ],
+    Array.make 13#usize [
+      113#u8, 119#u8, 101#u8, 110#u8, 51#u8, 45#u8, 49#u8, 46#u8, 55#u8, 98#u8,
+      0#u8, 0#u8, 0#u8
+      ],
+    Array.make 13#usize [
+      113#u8, 119#u8, 101#u8, 110#u8, 51#u8, 45#u8, 52#u8, 98#u8, 0#u8, 0#u8,
+      0#u8, 0#u8, 0#u8
+      ],
+    Array.make 13#usize [
+      113#u8, 119#u8, 101#u8, 110#u8, 51#u8, 45#u8, 56#u8, 98#u8, 0#u8, 0#u8,
+      0#u8, 0#u8, 0#u8
+      ],
+    Array.make 13#usize [
+      113#u8, 119#u8, 101#u8, 110#u8, 51#u8, 45#u8, 49#u8, 52#u8, 98#u8, 0#u8,
+      0#u8, 0#u8, 0#u8
+      ],
+    Array.make 13#usize [
+      113#u8, 119#u8, 101#u8, 110#u8, 51#u8, 45#u8, 51#u8, 48#u8, 98#u8, 45#u8,
+      97#u8, 51#u8, 98#u8
+      ],
+    Array.make 13#usize [
+      113#u8, 119#u8, 101#u8, 110#u8, 51#u8, 45#u8, 51#u8, 50#u8, 98#u8, 0#u8,
+      0#u8, 0#u8, 0#u8
+      ],
+    Array.make 13#usize [
+      113#u8, 119#u8, 101#u8, 110#u8, 51#u8, 46#u8, 53#u8, 45#u8, 48#u8, 46#u8,
+      56#u8, 98#u8, 0#u8
+      ],
+    Array.make 13#usize [
+      113#u8, 119#u8, 101#u8, 110#u8, 51#u8, 46#u8, 54#u8, 45#u8, 50#u8, 55#u8,
+      98#u8, 0#u8, 0#u8
+      ],
+    Array.make 13#usize [
+      118#u8, 108#u8, 45#u8, 50#u8, 98#u8, 0#u8, 0#u8, 0#u8, 0#u8, 0#u8, 0#u8,
+      0#u8, 0#u8
+      ],
+    Array.make 13#usize [
+      99#u8, 111#u8, 100#u8, 101#u8, 114#u8, 45#u8, 49#u8, 46#u8, 53#u8, 98#u8,
+      0#u8, 0#u8, 0#u8
+      ],
+    Array.make 13#usize [
+      99#u8, 111#u8, 100#u8, 101#u8, 114#u8, 45#u8, 55#u8, 98#u8, 0#u8, 0#u8,
+      0#u8, 0#u8, 0#u8
+      ],
+    Array.make 13#usize [
+      99#u8, 111#u8, 100#u8, 101#u8, 114#u8, 45#u8, 49#u8, 52#u8, 98#u8, 0#u8,
+      0#u8, 0#u8, 0#u8
+      ],
+    Array.make 13#usize [
+      99#u8, 111#u8, 100#u8, 101#u8, 114#u8, 45#u8, 51#u8, 50#u8, 98#u8, 0#u8,
+      0#u8, 0#u8, 0#u8
+      ]
     ]
 
+/-- [nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::names]: loop body 0:
+    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 89:4-95:5 -/
+@[rust_loop_body]
+def userspace.capsule_linux.terminal.tier.names_loop.body
+  (entry : Array Std.U8 13#usize) (word : Slice Std.U8) (j : Std.Usize)
+  (same : Bool) :
+  Result (ControlFlow (Std.Usize × Bool) Bool)
+  := do
+  if j < userspace.capsule_linux.terminal.tier.LONGEST
+  then
+    let i := Slice.len word
+    let b ← if j < i
+              then Slice.index_usize word j
+              else ok 0#u8
+    let i1 ← Array.index_usize entry j
+    let same1 ← if i1 != b
+                  then ok false
+                  else ok same
+    let j1 ← j + 1#usize
+    ok (cont (j1, same1))
+  else ok (done same)
+
+/-- [nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::names]: loop 0:
+    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 89:4-95:5 -/
+@[rust_loop]
+def userspace.capsule_linux.terminal.tier.names_loop
+  (entry : Array Std.U8 13#usize) (word : Slice Std.U8) (j : Std.Usize)
+  (same : Bool) :
+  Result Bool
+  := do
+  loop
+    (fun (j1, same1) => userspace.capsule_linux.terminal.tier.names_loop.body
+      entry word j1 same1)
+    (j, same)
+
+/-- [nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::names]:
+    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 83:0-97:1 -/
+def userspace.capsule_linux.terminal.tier.names
+  (entry : Array Std.U8 13#usize) (word : Slice Std.U8) : Result Bool := do
+  let i := Slice.len word
+  if i > userspace.capsule_linux.terminal.tier.LONGEST
+  then ok false
+  else userspace.capsule_linux.terminal.tier.names_loop entry word 0#usize true
+
+/-- [nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::find]:
+    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 70:0-78:1 -/
+def userspace.capsule_linux.terminal.tier.find
+  (word : Slice Std.U8) (i : Std.Usize) : Result (Option Std.U8) := do
+  let s ← lift (Array.to_slice userspace.capsule_linux.terminal.tier.TIERS)
+  let i1 := Slice.len s
+  if i >= i1
+  then ok none
+  else
+    let a ← Array.index_usize userspace.capsule_linux.terminal.tier.TIERS i
+    let b ← userspace.capsule_linux.terminal.tier.names a word
+    if b
+    then
+      let r ← U8.Insts.CoreConvertTryFromUsizeTryFromIntError.try_from i
+      core.result.Result.ok r
+    else
+      let i2 ← i + 1#usize
+      userspace.capsule_linux.terminal.tier.find word i2
+partial_fixpoint
+
+/-- [nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::parse]: loop body 0:
+    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 57:4-59:5 -/
+@[rust_loop_body]
+def userspace.capsule_linux.terminal.tier.parse_loop.body
+  (word : Slice Std.U8) (end1 : Std.Usize) :
+  Result (ControlFlow Std.Usize Std.Usize)
+  := do
+  if end1 > 0#usize
+  then
+    let i ← end1 - 1#usize
+    let i1 ← Slice.index_usize word i
+    if i1 = 0#u8
+    then ok (cont i)
+    else ok (done end1)
+  else ok (done end1)
+
+/-- [nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::parse]: loop 0:
+    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 57:4-59:5 -/
+@[rust_loop]
+def userspace.capsule_linux.terminal.tier.parse_loop
+  (word : Slice Std.U8) (end1 : Std.Usize) : Result Std.Usize := do
+  loop
+    (fun end2 => userspace.capsule_linux.terminal.tier.parse_loop.body word
+      end2)
+    end1
+
 /-- [nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::parse]:
-    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 53:0-70:1 -/
+    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 55:0-65:1 -/
 def userspace.capsule_linux.terminal.tier.parse
   (word : Slice Std.U8) : Result (Option Std.U8) := do
-  sorry
-
-/-- [nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::package]:
-    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 81:0-83:1 -/
-def userspace.capsule_linux.terminal.tier.package
-  (index : Std.U8) : Result (Option String) := do
-  sorry
-
-/-- [nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::argv]:
-    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 76:0-78:1 -/
-def userspace.capsule_linux.terminal.tier.argv
-  (index : Std.U8) : Result (Option (alloc.vec.Vec String)) := do
-  let mu ← alloc.boxed.Box.new_uninit (Array String 3#usize)
-  let s ←
-    alloc.string.String.Insts.CoreConvertFromShared0Str.from (toStr "run")
-  let o ← userspace.capsule_linux.terminal.tier.package index
-  let cf ← core.option.Option.Insts.CoreOpsTry_traitTry.branch o
-  match cf with
-  | core.ops.control_flow.ControlFlow.Continue val =>
-    let s1 ←
-      alloc.string.String.Insts.CoreConvertFromShared0Str.from (toStr "cli")
-    let x ←
-      alloc.boxed.BoxMaybeUninit.write Global mu
-        (Array.make 3#usize [ s, val, s1 ] : Array String 3#usize)
-    let y ← lift (Std.Array.to_slice x)
-    let ret := alloc.slice.Slice.into_vec y
-    ok (some ret)
-  | core.ops.control_flow.ControlFlow.Break residual =>
-    core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual
-      (alloc.vec.Vec String) residual
+  let end1 := Slice.len word
+  let end2 ← userspace.capsule_linux.terminal.tier.parse_loop word end1
+  let word1 ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      Std.U8) word { «end» := end2 }
+  let b ← core.slice.Slice.is_empty word1
+  if b
+  then ok (some 0#u8)
+  else userspace.capsule_linux.terminal.tier.find word1 0#usize
 
 end nonos_m_userspace_capsule_linux_terminal_tier

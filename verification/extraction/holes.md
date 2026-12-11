@@ -24,7 +24,7 @@ every entry in it, in the same order.
   pointer, an atomic or a mutable global. These stay holes. Each is part of
   the trusted base, listed here so that no claim leans on it unawares.
 
-Totals: 21 trusted and stated, 2 awaiting Aeneas support, none awaiting a
+Totals: 21 trusted and stated, 0 awaiting Aeneas support, none awaiting a
 subsystem rewrite. `program_this_cpu` and `setup_star` appear twice because two
 modules include them.
 
@@ -64,7 +64,10 @@ text: the reason of a row is a `Why` code, and the reason of the device table
 stays in its `Count` for `why_text` to print. Inside `census` the
 branches of the state of the battery, the thermal row and the display row did
 not join (`Interp.ml`, line 609), so each is a function of its own:
-`charge`, `thermal`, `display`.
+`charge`, `thermal`, `display`. A table of borrowed slices is
+unimplemented, so the tier words of the terminal are NUL-padded byte arrays
+read by value, and `tier::find` recurses over them, at most twenty deep,
+as `served` does.
 
 ## Not extracted
 
@@ -80,6 +83,8 @@ translate that no module includes.
 | `hardware::boot_census::rule_words::class_name` | `src/hardware/boot_census/rule_words.rs:23` | string; display only, the census row carries its `Class` |
 | `hardware::boot_census::rule_words::seen_word` | `src/hardware/boot_census/rule_words.rs:39` | string; display only, the census row carries its `Seen` |
 | `hardware::boot_census::rule_words::why_text` | `src/hardware/boot_census/rule_words.rs:50` | string; display only, the census carries each row `Why` |
+| `userspace::capsule_linux::terminal::tier_words::package` | `src/userspace/capsule_linux/terminal/tier_words.rs:37` | `format!`; display only, `tier::parse` returns the index it names |
+| `userspace::capsule_linux::terminal::tier_words::argv` | `src/userspace/capsule_linux/terminal/tier_words.rs:32` | calls `package`; builds the run request from the index |
 
 A display-only function holds the text for a code an extracted type
 carries, in a file of its own that no module includes, so the extracted
@@ -113,5 +118,3 @@ the match it replaced by a host test in the proofs crate that mounts it.
 | `smp.ticket_guard.TicketGuard.Insts.CoreOpsDerefDeref.deref` | `src/smp/ticket_guard.rs:42` | raw pointer | trusted, stated |
 | `smp.ticket_guard.TicketGuard.Insts.CoreOpsDerefDerefMut.deref_mut` | `src/smp/ticket_guard.rs:49` | raw pointer | trusted, stated |
 | `sys.policy.hostname.names_clear.clear` | `src/sys/policy/hostname/names_clear.rs:23` | raw pointer | trusted, stated |
-| `userspace.capsule_linux.terminal.tier.package` | `src/userspace/capsule_linux/terminal/tier.rs:72` | string | Aeneas support |
-| `userspace.capsule_linux.terminal.tier.parse` | `src/userspace/capsule_linux/terminal/tier.rs:53` | static slice | Aeneas support |

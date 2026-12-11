@@ -23,5 +23,3 @@ ModSmpTicket/Funs smp.ticket.TicketMutex.try_lock.closure.Insts.CoreOpsFunctionF
 ModSmpTicketGuard/Funs smp.ticket_guard.TicketGuard.Insts.CoreOpsDerefDeref.deref
 ModSmpTicketGuard/Funs smp.ticket_guard.TicketGuard.Insts.CoreOpsDerefDerefMut.deref_mut
 ModSysPolicyHostnameNamesClear/Funs sys.policy.hostname.names_clear.clear
-ModUserspaceCapsuleLinuxTerminalTier/Funs userspace.capsule_linux.terminal.tier.package
-ModUserspaceCapsuleLinuxTerminalTier/Funs userspace.capsule_linux.terminal.tier.parse

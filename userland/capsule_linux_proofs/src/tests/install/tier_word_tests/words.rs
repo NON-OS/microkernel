@@ -16,7 +16,8 @@
 
 //! Every word the kernel takes names a shipped tier.
 
-use super::kernel_tier::{argv, package, parse};
+use super::tier::parse;
+use super::tier_words::{argv, package};
 use crate::models::apps::{all as apps, app};
 
 #[test]
