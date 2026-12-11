@@ -19,7 +19,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_ipc_call, slice::service::service_lookup_into};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 use nonos_raw_wire::*;
 
 use crate::io::pause;
@@ -49,7 +49,7 @@ impl Raw {
         let mut req = vec![0u8; MAX_REQUEST];
         let Some(len) = request(&mut req, op, self.rid, body) else { return (E_BAD, vec![]) };
         let mut resp = vec![0u8; MAX_REPLY];
-        let n = mk_ipc_call(self.port, req.as_ptr(), len, resp.as_mut_ptr(), resp.len());
+        let n = ipc_call(self.port, &req[..len], &mut resp[..], 0);
         let got = usize::try_from(n).ok().and_then(|n| resp.get(..n));
         match got.and_then(|r| answer(r, op, self.rid)) {
             Some((status, body)) => (status, body.to_vec()),
