@@ -29,3 +29,5 @@ pub mod budget;
 mod tests;
 #[cfg(test)]
 mod floor_tests;
+#[cfg(test)]
+mod group_glue_tests;
