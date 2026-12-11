@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+#[path = "../../../../../../../src/capabilities/core/create.rs"]
+pub mod create;
+
 #[path = "../../../../../../../src/capabilities/core/derive.rs"]
 pub mod derive;
 

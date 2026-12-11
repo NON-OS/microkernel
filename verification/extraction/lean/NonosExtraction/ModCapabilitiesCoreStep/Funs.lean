@@ -37,18 +37,6 @@ def core.option.Option.Insts.CoreMarkerCopy {T : Type} (markerCopyInst :
   cloneInst := core.option.Option.Insts.CoreCloneClone markerCopyInst.cloneInst
 }
 
-/-- [nonos_m_capabilities_core_step::capabilities::core::types::KIND_NOTIFICATION]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 34:0-34:36
-    Visibility: public -/
-@[global_simps, irreducible]
-def capabilities.core.types.KIND_NOTIFICATION : Std.U8 := 4#u8
-
-/-- [nonos_m_capabilities_core_step::capabilities::core::types::KIND_ENDPOINT]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 33:0-33:32
-    Visibility: public -/
-@[global_simps, irreducible]
-def capabilities.core.types.KIND_ENDPOINT : Std.U8 := 3#u8
-
 /-- [nonos_m_capabilities_core_step::capabilities::core::slot::live]:
     Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 33:0-35:1 -/
 def capabilities.core.slot.live
@@ -83,6 +71,73 @@ def capabilities.core.slot.handle_ok
       ok (i < i2)
     else ok false
   else ok false
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::slot::get]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 43:0-48:1 -/
+def capabilities.core.slot.get
+  (tables : Slice capabilities.core.types.Table)
+  (s : capabilities.core.types.SlotRef) :
+  Result (Option capabilities.core.types.Cap)
+  := do
+  let b ← capabilities.core.slot.handle_ok tables s.pid s.handle
+  if b
+  then
+    let i ← lift (UScalar.cast .Usize s.pid)
+    let t ← Slice.index_usize tables i
+    let i1 ← lift (UScalar.cast .Usize s.handle)
+    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (Option
+      capabilities.core.types.Cap)) t.slots i1
+  else ok none
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::slot::admits]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 38:0-40:1 -/
+def capabilities.core.slot.admits
+  (tables : Slice capabilities.core.types.Table) (pid : Std.U32)
+  (class1 : Std.U8) :
+  Result Bool
+  := do
+  let b ← capabilities.core.slot.live tables pid
+  if b
+  then
+    if class1 < 64#u8
+    then
+      let i ← lift (UScalar.cast .Usize pid)
+      let t ← Slice.index_usize tables i
+      let i1 ← t.mask >>> class1
+      let i2 ← lift (i1 &&& 1#u64)
+      ok (i2 = 1#u64)
+    else ok false
+  else ok false
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::create::lands]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/create.rs', lines 27:0-41:1
+    Visibility: public -/
+def capabilities.core.create.lands
+  (tables : Slice capabilities.core.types.Table) (caller : Std.U32)
+  (dst : Std.U32) (class1 : Std.U8) :
+  Result (core.result.Result Unit capabilities.core.types.CapError)
+  := do
+  let b ← capabilities.core.slot.live tables caller
+  if b
+  then
+    let b1 ← capabilities.core.slot.handle_ok tables caller dst
+    if b1
+    then
+      let o ←
+        capabilities.core.slot.get tables { pid := caller, handle := dst }
+      let b2 := core.option.Option.is_some o
+      if b2
+      then
+        ok (core.result.Result.Err capabilities.core.types.CapError.Occupied)
+      else
+        let b3 ← capabilities.core.slot.admits tables caller class1
+        if b3
+        then ok (core.result.Result.Ok ())
+        else
+          ok (core.result.Result.Err
+            capabilities.core.types.CapError.ClassDenied)
+    else ok (core.result.Result.Err capabilities.core.types.CapError.BadHandle)
+  else ok (core.result.Result.Err capabilities.core.types.CapError.NoCaller)
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::types::{impl core::cmp::PartialEq<nonos_m_capabilities_core_step::capabilities::core::types::SlotRef> for nonos_m_capabilities_core_step::capabilities::core::types::SlotRef}::eq]:
     Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 43:29-43:38
@@ -335,42 +390,56 @@ def capabilities.core.slot.put
       ok (index_mut_back { t1 with slots := v1 })
   else ok tables
 
-/-- [nonos_m_capabilities_core_step::capabilities::core::slot::get]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 43:0-48:1 -/
-def capabilities.core.slot.get
-  (tables : Slice capabilities.core.types.Table)
-  (s : capabilities.core.types.SlotRef) :
-  Result (Option capabilities.core.types.Cap)
+/-- [nonos_m_capabilities_core_step::capabilities::core::create::create]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/create.rs', lines 46:0-65:1
+    Visibility: public -/
+def capabilities.core.create.create
+  (tables : Slice capabilities.core.types.Table) (clock : Std.U64)
+  (caller : Std.U32) (dst : Std.U32) (object : Std.U64) (kind : Std.U8)
+  (class1 : Std.U8) (rights : Std.U16) :
+  Result ((core.result.Result Unit capabilities.core.types.CapError) × (Slice
+    capabilities.core.types.Table) × Std.U64)
   := do
-  let b ← capabilities.core.slot.handle_ok tables s.pid s.handle
-  if b
-  then
-    let i ← lift (UScalar.cast .Usize s.pid)
-    let t ← Slice.index_usize tables i
-    let i1 ← lift (UScalar.cast .Usize s.handle)
-    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (Option
-      capabilities.core.types.Cap)) t.slots i1
-  else ok none
+  let r ← capabilities.core.create.lands tables caller dst class1
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue _ =>
+    let o ← lift (U64.checked_add clock 1#u64)
+    match o with
+    | none =>
+      ok (core.result.Result.Err
+        capabilities.core.types.CapError.ClockExhausted, tables, clock)
+    | some n =>
+      let tables1 ←
+        capabilities.core.slot.put tables { pid := caller, handle := dst }
+          (some
+          {
+            object,
+            kind,
+            «class» := class1,
+            rights,
+            badge := 0#u64,
+            parent := none,
+            born := clock
+          })
+      ok (core.result.Result.Ok (), tables1, n)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    let r1 ←
+      core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+        Unit (core.convert.FromSame capabilities.core.types.CapError) residual
+    ok (r1, tables, clock)
 
-/-- [nonos_m_capabilities_core_step::capabilities::core::slot::admits]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 38:0-40:1 -/
-def capabilities.core.slot.admits
-  (tables : Slice capabilities.core.types.Table) (pid : Std.U32)
-  (class1 : Std.U8) :
-  Result Bool
-  := do
-  let b ← capabilities.core.slot.live tables pid
-  if b
-  then
-    if class1 < 64#u8
-    then
-      let i ← lift (UScalar.cast .Usize pid)
-      let t ← Slice.index_usize tables i
-      let i1 ← t.mask >>> class1
-      let i2 ← lift (i1 &&& 1#u64)
-      ok (i2 = 1#u64)
-    else ok false
-  else ok false
+/-- [nonos_m_capabilities_core_step::capabilities::core::types::KIND_NOTIFICATION]
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 34:0-34:36
+    Visibility: public -/
+@[global_simps, irreducible]
+def capabilities.core.types.KIND_NOTIFICATION : Std.U8 := 4#u8
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::types::KIND_ENDPOINT]
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 33:0-33:32
+    Visibility: public -/
+@[global_simps, irreducible]
+def capabilities.core.types.KIND_ENDPOINT : Std.U8 := 3#u8
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::derive::derive]:
     Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/derive.rs', lines 28:0-75:1 -/
