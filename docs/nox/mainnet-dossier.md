@@ -17,7 +17,8 @@ decision.
 |---|---|
 | `deployer`, `nonce` | the account that sends the twelve transactions and its next nonce; every address follows from these two |
 | `token` | $NOX, `0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA` |
-| `treasury`, `team` | the receive-only addresses the constructors name for fees and the team share |
+| `team` | the receive-only address the settlement and escrow name for the team share |
+| no `treasury` | pending owner decision: the set burns what a treasury received (review T1, `burn` on $NOX) and `deploy_plan.py` refuses a configuration that names one; if the owner names a treasury instead, the bond, registry and bounty constructors take it again and it must be a contract with no owner |
 | `enrol_roots` | the TPM enrolment roots the bond admits machines under |
 | `genesis_images` | the release images whose ids count for the first 180 days |
 | `min_bond`, `bond_cap_start`, `bond_cap_ceiling` | the bond floor and cap schedule |
@@ -80,11 +81,13 @@ schedule that starts at the deploy block and moves by a fixed rule.
 | escrow | constant | delivery at most 7 days after funding, dispute window 3 days |
 | settlement | constant | escrowed order window 3 days, channel grace 1 day, 64 vouchers a batch |
 | bounties | constant | at most 8 claims, reveal at least 1 day |
-| `minBond`, `treasury`, `team`, enrolment roots, genesis releases | immutable | the configuration values above |
+| `minBond`, `team`, enrolment roots, genesis releases | immutable | the configuration values above |
+| burns | constant rule | a failed release jury burns its fee (review R1); the bond pot with no active bond, split and share remainders, and the fee of a failed jury on an unsealed bounty burn too (review T1, pending owner decision); each with `burn` on $NOX, only for a non-zero amount, with an event |
+| challenges | constant | each release claim and listing score takes up to 2^32 challenges, each on a jury of its own, one open at a time (reviews R2, S1) |
 | jury fees, registry stake | immutable | the configuration values above |
 | bond cap, settlement cap, escrow cap | schedule from the deploy block | `min(ceiling, start * 2^years)`: doubles each year to the ceiling |
 
-## Eligible machine minimum: a recommendation for the owner
+## Eligible machine minimum: owner decision, NOX recommends 25
 
 A jury draw seats five distinct machines that are active, not excluded,
 and have free bond of at least the seat lock, within 64 samples weighted
@@ -101,7 +104,7 @@ bond per machine (200,000 runs each):
 | release appeal | 20 | 14 | 1.6% |
 | release appeal | 25 | 14 | under 0.001% |
 
-Recommendation: a minimum of 25 eligible machines, none holding more
+Not decided. NOX recommends a minimum of 25 eligible machines, none holding more
 than a fifth of the draw weight. Below it the OS offers no sale whose
 remedy is a jury (Work `buyEscrowed`, score challenges, release
 challenges); chunk-escrow sales (disputes proven on chain, no jury) and
@@ -109,6 +112,20 @@ paid Work sales stay offered. An order already contested below the
 minimum resolves as the contract says: a failed jury refunds the buyer.
 The OS reads the count from the bond (active machines with free bond of
 at least `seatLock()`).
+
+## The token the set holds
+
+Every burn calls `burn` on the final $NOX, so a burn that reverted would
+stop the flow it is in (verdicts, juror pay, slashing, unlock). Read on a
+fork of mainnet at block 26,578,595, nothing sent: the proxy
+`0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA` runs implementation
+`0x961df76e76c4455fb7580a5e0330f03e4c07d409`, which matches the pinned
+code hash (`final_ok`); the EIP-1967 admin slot is zero;
+`upgradeToAndCall` and `grantRole` revert even from the project Safe;
+`paused()` is false and the code holds no pause, unpause or blacklist
+selector; a transfer to address zero is refused and `burn` lowers the
+balance and the total supply by the amount
+(`nox/vyper/tests/test_fork_burn.py`). The threat model records it.
 
 ## Steps, in order
 
@@ -141,15 +158,37 @@ The dossier and its test make no network call. Every step that sends to
 mainnet waits for the explicit decision of row E-10 taken at that time.
 
 The fork dry run reads mainnet state and sends nothing:
-`python3 -I nox/vyper/tools/fork_dry_run.py RPC_URL 26582000` ran at block
-26,582,000 with the stand-in configuration (devnet values, a fresh
-deployer): the final checks of $NOX passed against the live token, the
-twelve contracts landed at their planned addresses, and
-`deploy_plan.self_check` passed. Its output has sha256
-`bf741d5d4292cb97ce7c2f3bc3e1162f2e493e5243e808ef7db7a286e80310b5`. It
-runs again with the mainnet configuration once the owner gives it.
+`python3 -I nox/vyper/tools/fork_dry_run.py RPC_URL 26586733` ran at block
+26,586,733, reading from mainnet.gateway.tenderly.co into a local
+titanoboa EVM, with the stand-in configuration (devnet values, a fresh
+deployer, no treasury): the final checks of $NOX passed against the live
+token, the twelve contracts landed at their planned addresses, and
+`deploy_plan.self_check` passed. Each creation was measured as a
+transaction of its own (review G1), under Prague rules; creation calls no
+MODEXP, so Osaka prices it the same. Its output has sha256
+`0c813d747b1edcd25a6ee383d42b76e9ade6bab89a70ba0c7fcfa1635576859e`.
+
+| Order | Contract | Runtime bytes | Creation gas |
+|---|---|---:|---:|
+| 0 | NoxV4Openings | 10,644 | 2,347,388 |
+| 1 | NoxV4Verifier | 19,834 | 4,327,588 |
+| 2 | NoxQuoteCheck | 7,984 | 1,775,444 |
+| 3 | NoxMachineBond | 22,926 | 5,024,482 |
+| 4 | NoxWorkSettlement | 24,264 | 5,304,869 |
+| 5 | NoxJury | 16,804 | 3,703,182 |
+| 6 | NoxReleaseRegistry | 9,659 | 2,147,640 |
+| 7 | NoxProofBounty | 14,364 | 3,171,573 |
+| 8 | NoxDepositForwarder | 517 | 167,683 |
+| 9 | NoxChunkEscrow | 13,738 | 3,033,105 |
+| 10 | NoxListingRegistry | 2,443 | 581,694 |
+| 11 | NoxProofAnchor | 587 | 180,520 |
+
+The twelve creations take 31,765,168 gas in all. It runs again with
+the mainnet configuration once the owner gives it.
 
 - The mainnet configuration values.
 - The fork dry run with the mainnet configuration (done with the stand-in
-  configuration at block 26,582,000).
+  configuration at block 26,586,733).
 - The three `after deploy` pins, read once deployed.
+- The owner decisions: a burn or a named treasury, and the eligible
+  machine minimum.

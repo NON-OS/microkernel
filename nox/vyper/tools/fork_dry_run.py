@@ -10,9 +10,11 @@ deployer, every contract must land at its planned address, and
 deploy_plan.self_check() must pass on the result.
 
 Without CONFIG.json the configuration is the devnet one with a fresh
-stand-in deployer, treasury and team: the mainnet values are owner
-decisions (docs/nox/mainnet-dossier.md), and the addresses then differ
-from the mainnet ones. The node must serve state at BLOCK.
+stand-in deployer and team (no treasury, review T1): the mainnet values
+are owner decisions (docs/nox/mainnet-dossier.md), and the addresses then
+differ from the mainnet ones. The node must serve state at BLOCK. Each
+creation is measured as a transaction of its own (review G1) and its gas
+reported under EIP-7623.
 
   python3 -I tools/fork_dry_run.py RPC_URL BLOCK [CONFIG.json]   prints JSON"""
 
@@ -28,29 +30,48 @@ import deploy_plan  # noqa: E402
 import devnet  # noqa: E402
 
 
+def creation_gas(initcode, execution):
+    """The gas a creation transaction pays under EIP-7623 (Prague and later):
+    21,000, then the larger of 4 per zero and 16 per nonzero initcode byte,
+    32,000, 2 per initcode word and the execution, or the calldata floor of
+    10 per zero and 40 per nonzero byte."""
+    tokens = sum(4 if b else 1 for b in initcode)
+    words = (len(initcode) + 31) // 32
+    return 21000 + max(4 * tokens + 32000 + 2 * words + execution, 10 * tokens)
+
+
 def dry_run(rpc, block, cfg=None):
     boa.fork(rpc, block_identifier=block, allow_dirty=True)
     stand_in = cfg is None
     if stand_in:
         cfg = devnet.config()
         me = str(boa.env.generate_address("stand-in deployer"))
-        cfg.update({"deployer": me, "nonce": 0, "treasury": me, "team": me})
+        cfg.update({"deployer": me, "nonce": 0, "team": me})
     me = cfg["deployer"]
     boa.env.set_balance(me, 10**20)
     p = deploy_plan.plan(cfg)
     rows = []
     for tx in p["transactions"]:
-        with boa.env.prank(me):
-            addr, _ = boa.env.deploy_code(bytecode=bytes.fromhex(tx["data"][2:]))
+        initcode = bytes.fromhex(tx["data"][2:])
+        # Each creation as a transaction of its own (review G1): earlier
+        # writes committed and the access sets empty.
+        boa.env.evm.vm.state.lock_changes()
+        boa.env.evm.reset_access_counters()
+        addr, computation = boa.env.deploy(sender=me, bytecode=initcode)
+        if computation.is_error:
+            raise SystemExit(f"{tx['contract']} reverted at deploy: {computation.error}")
         if str(addr) != tx["address"]:
             raise SystemExit(f"{tx['contract']} landed at {addr}, planned {tx['address']}")
         code = bytes(boa.env.evm.get_code(addr))
         rows.append({"nonce": tx["nonce"], "contract": tx["contract"], "address": tx["address"],
                      "initcode_keccak": "0x" + keccak(bytes.fromhex(tx["data"][2:])).hex(),
                      "compiled_runtime_keccak": p["runtime_hashes"][tx["contract"]],
-                     "deployed_runtime_keccak": "0x" + keccak(code).hex(), "bytes": len(code)})
+                     "deployed_runtime_keccak": "0x" + keccak(code).hex(), "bytes": len(code),
+                     "gas": creation_gas(initcode, computation.get_gas_used())})
     deploy_plan.self_check(p)
-    return {"block": block, "chain_id": boa.env.evm.patch.chain_id, "stand_in_config": stand_in,
+    return {"block": block, "rpc_host": rpc.split("/")[2], "chain_id": boa.env.evm.patch.chain_id,
+            "stand_in_config": stand_in, "total_gas": sum(r["gas"] for r in rows),
+            "gas_rules": "Prague (titanoboa); creation calls no MODEXP, so Osaka prices it the same",
             "deployer": p["deployer"], "rows": rows, "self_check": "passed"}
 
 
