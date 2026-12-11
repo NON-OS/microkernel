@@ -240,7 +240,8 @@ def audit_one(root, capsule, kernel, wrappers, cache):
         status = next((STATUS[s] for s in sorted(strengths, key=RANK.get)), "no evidence")
         bits_out.append({
             "name": name, "bit": f"0x{kernel.bits[name]:X}",
-            "source": "required" if capsule.required & kernel.bits[name] else "optional",
+            "source": ("required" if capsule.required & kernel.bits[name] else
+                       "optional" if capsule.optional & kernel.bits[name] else "dev optional"),
             "status": status, "evidence_count": len(found),
             "evidence": [f.as_dict() for f in found[:KEEP]]})
     grouped = {}
@@ -294,7 +295,7 @@ def audit_one(root, capsule, kernel, wrappers, cache):
     if declared is not None and declared != capsule.required:
         notes.append(f".nonos.caps declares 0x{declared:X} at {where}, the manifest "
                      f"requires 0x{capsule.required:X}")
-    if capsule.ceiling is not None and capsule.granted & ~capsule.ceiling:
+    if capsule.ceiling is not None and (capsule.required | capsule.optional) & ~capsule.ceiling:
         notes.append(f"required or optional caps exceed the ceiling 0x{capsule.ceiling:X}")
     return {
         "capsule": capsule.slug, "handle": capsule.handle, "dir": str(capsule.dir),
