@@ -78,8 +78,13 @@ appeal gives a second window (`specification-tpm-challenge.md`). Since
 B10 the key of a machine slashed this way may register again under a
 fresh id, so an honest machine that was down loses its bond, not its
 place. What is left is the duty of any bonded validator to stay
-reachable. The juror side of `userland/nsh_ek` must implement the
-retries.
+reachable. The juror side implements the retries
+(`userland/nsh_ek/src/juror.rs`): a send that fails is never a vote, the
+next try follows after 60 seconds doubling to 3,600, and silence is voted
+only 169,200 seconds after the draw, the last 3,600 of the window being
+kept to commit the vote. `userland/nsh_ek_proofs` holds a machine down
+for a day and a half to a genuine verdict and an unreachable one to at
+least 48 tries before the silent vote.
 
 ### T3 (Low) The owner of a drawn fake can audit it and keep half
 
@@ -172,7 +177,10 @@ would close this.
 
 ## Open
 
-- The retries of T2 in the juror side of `userland/nsh_ek`.
+- The transport of T2: how a juror reaches the endpoint the operator
+  publishes, and how the evidence a machine shows is authenticated on the
+  way, are not written; `userland/nsh_ek/src/juror.rs` takes both from
+  its caller. No OS component drives it yet.
 
 ## Residual assumptions
 

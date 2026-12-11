@@ -53,8 +53,10 @@ pub fn ak_public(area: &[u8]) -> Result<AkPublic, Error> {
     let mut point = [0u8; 64];
     point[..32].copy_from_slice(x);
     point[32..].copy_from_slice(y);
-    let mut name = [0u8; 34];
-    name[..2].copy_from_slice(&[0x00, 0x0b]);
-    name[2..].copy_from_slice(&nonos_hash::sha256(tpmt));
+    // The shape above is all of the area but the point, so the name a
+    // juror computes from the point alone (nsh_ek::ak_name) is this one.
+    let x: &[u8; 32] = x.try_into().map_err(|_| bad.clone())?;
+    let name = nsh_ek::ak_name(x, y);
+    debug_assert_eq!(name[2..], nonos_hash::sha256(tpmt));
     Ok(AkPublic { name, point })
 }
