@@ -20,7 +20,7 @@ namespace nonos_x_runner_secret_log
 def secret_log.DEBUG : Result Std.U64 := 1#u64 <<< 8#i32
 
 /-- [nonos_x_runner_secret_log::secret_log::SECRETS]
-    Source: 'src/../../../../../src/kernel_core/process_spawn/capsule_spawn/runner/secret_log.rs', lines 30:0-30:70 -/
+    Source: 'src/../../../../../src/kernel_core/process_spawn/capsule_spawn/runner/secret_log.rs', lines 30:0-30:80 -/
 @[global_simps, irreducible]
 def secret_log.SECRETS : Result Std.U64 := do
   let i ← 1#u64 <<< 21#i32
@@ -29,7 +29,9 @@ def secret_log.SECRETS : Result Std.U64 := do
   let i3 ← 1#u64 <<< 35#i32
   let i4 ← lift (i2 ||| i3)
   let i5 ← 1#u64 <<< 36#i32
-  ok (i4 ||| i5)
+  let i6 ← lift (i4 ||| i5)
+  let i7 ← 1#u64 <<< 51#i32
+  ok (i6 ||| i7)
 
 /-- [nonos_x_runner_secret_log::secret_log::unlogged]:
     Source: 'src/../../../../../src/kernel_core/process_spawn/capsule_spawn/runner/secret_log.rs', lines 33:0-39:1 -/

@@ -70,5 +70,6 @@ inductive capabilities.types.defs.Capability where
 | DrivePackages : capabilities.types.defs.Capability
 | DriveModels : capabilities.types.defs.Capability
 | ThreadRedirect : capabilities.types.defs.Capability
+| Enrol : capabilities.types.defs.Capability
 
 end nonos_m_capabilities_bits

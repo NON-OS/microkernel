@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The two holder checks, About's and the attest service's, against the
+//! The two holder checks, About and those of the attest service, against the
 //! model over seeded tables, and one list of Admin holders in both.
 
 use super::model::kernel_bits;
@@ -22,7 +22,8 @@ const NAMES: [&[u8]; 9] = [
 #[test]
 fn both_checks_count_what_the_model_forbids() {
     let k = kernel_bits();
-    let secret = k["InputSource"] | k["InputConsumer"] | k["Keyring"] | k["DeviceSecret"];
+    let secret =
+        k["InputSource"] | k["InputConsumer"] | k["Keyring"] | k["DeviceSecret"] | k["Enrol"];
     assert_eq!((DEBUG, ADMIN, SECRETS), (k["Debug"], k["Admin"], secret));
     assert_eq!(
         (attest::CAP_DEBUG, attest::CAP_ADMIN, attest::CAP_SECRETS),

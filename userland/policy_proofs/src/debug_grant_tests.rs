@@ -78,7 +78,7 @@ fn the_kernel_asks_for_debug_on_a_serial_debug_build() {
 #[test]
 fn policy_holds_no_secret_so_debug_is_not_withheld() {
     let s = secrets();
-    assert_eq!(s.count_ones(), 4, "{s:#x}");
+    assert_eq!(s.count_ones(), 5, "{s:#x}");
     assert_eq!((mask("CAPSULE_REQUIRED_CAPS") | mask("CAPSULE_OPTIONAL_CAPS")) & s, 0);
 }
 

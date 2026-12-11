@@ -84,3 +84,4 @@ checks it instead.
 | 48 | `0x1000000000000` | `DrivePackages` | `DRIVE_PACKAGES` | Read the packages data drive (`MkDriveRead` role 1). For the vfs. | |
 | 49 | `0x2000000000000` | `DriveModels` | `DRIVE_MODELS` | Read the models data drive (`MkDriveRead` role 2). For engine.tide. | |
 | 50 | `0x4000000000000` | `ThreadRedirect` | `THREAD_REDIRECT` | Redirect a thread of its own process at its next return to user mode (`MkThreadRedirect`, ADR 0002). Optional; held by no capsule yet. Never ambient. | |
+| 51 | `0x8000000000000` | `Enrol` | `ENROL` | Read the TPM endorsement key, its certificate and the attestation key, and activate a registrar credential, for nsh/1 enrolment; never the device secret, the boot slots or an AK signature. nsh.attest alone. Never ambient. | `MENR` |

@@ -18,13 +18,15 @@ and enrolment are in the [runbook](../../docs/nsh/nsh-server-runbook.md).
 ## Microkernel contract
 
 ```text
-CAPSULE_REQUIRED_CAPS = 0x80000079
+CAPSULE_REQUIRED_CAPS = 0x8000080000079
 service    nsh.attest                    (service:4486)
 reply      endpoint.nsh.attest.reply     (reply:4487)
 ```
 
-The manifest grants `CoreExec`, `IPC`, `Memory`, `Crypto`, `FileSystem` and
-`AttestRead`. It does not grant `Network`: the capsule has no way to reach the
+The manifest grants `CoreExec`, `IPC`, `Memory`, `Crypto`, `FileSystem`,
+`AttestRead` and `Enrol`: the TPM endorsement key, its certificate, the
+attestation key and credential activation for enrolment, never the device
+secret or an AK signature. It does not grant `Network`: the capsule has no way to reach the
 network, so a fault in the code that faces it cannot carry the keys away.
 `Debug` is granted only to a build that compiles `capsule-serial-debug`.
 

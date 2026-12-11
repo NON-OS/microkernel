@@ -14,18 +14,20 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `MkEnroll(op, kind, in_ptr, in_len, out_ptr, out_len)`: the TPM's half of
+//! `MkEnroll(op, kind, in_ptr, in_len, out_ptr, out_len)`: the TPM half of
 //! registering this device, for the capsule that proves. Five operations
-//! (`codec`), each through `machine_key::run`. The answer's length, or ENOMEM
-//! with nothing written when `out_len` is shorter. Needs DeviceSecret: the EK
-//! and the AK identify this machine for as long as its TPM lives.
+//! (`codec`), each through `machine_key::run`. The answer length, or ENOMEM
+//! with nothing written when `out_len` is shorter. Needs DeviceSecret, or Enrol
+//! for every operation but AkSign: the EK and the AK identify this machine for
+//! as long as its TPM lives, and an AK signature answers for it.
 
 use alloc::vec::Vec;
 
 use super::answer::answer;
 use super::codec::INPUT_MAX;
 use super::errors::errno;
-use super::request::request;
+use super::request::{permitted, request};
+use crate::syscall::microkernel::device_proof::gate;
 use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOMEM, ERRNO_PERM};
 
 pub(in crate::syscall::microkernel) fn sys_enroll(
@@ -36,7 +38,8 @@ pub(in crate::syscall::microkernel) fn sys_enroll(
     out_ptr: u64,
     out_len: u64,
 ) -> i64 {
-    if !super::super::gate::device_secret_caller() {
+    let (full, enrol) = (gate::device_secret_caller(), gate::enrol_caller());
+    if !full && !enrol {
         return ERRNO_PERM;
     }
     if in_len > INPUT_MAX as u64 {
@@ -52,6 +55,9 @@ pub(in crate::syscall::microkernel) fn sys_enroll(
     let Some(req) = request(op, kind, &input) else {
         return ERRNO_INVAL;
     };
+    if !permitted(full, enrol, &req) {
+        return ERRNO_PERM;
+    }
     let answer = match answer(req) {
         Ok(a) => a,
         Err(e) => return errno(e),

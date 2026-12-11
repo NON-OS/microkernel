@@ -136,7 +136,10 @@ only the credential prints the AK).
 - No genuine vendor-issued EK certificate is among the vectors: the
   chain to the vendor roots is proved on genuine manufacturing CAs, and
   the EK end of it on a software TPM certificate.
-- nsh.attest does not yet send the EK public area, the EK certificate
-  and the AK public area, nor return the activated credential; the
-  operator moves those files. `body` takes the AK as `--ak` and does not
-  itself require the `activated` step.
+- nsh.attest writes `ek.public`, `ek.cert` (when the TPM holds one) and
+  `ak.public` beside the enrolment request under `/nonos/nsh`
+  (`userland/capsule_nsh_attest/src/tpm_keys.rs`), through `MkEnroll`
+  under the `Enrol` capability: every operation but `AkSign`
+  (`src/syscall/microkernel/device_proof/enroll/request.rs`, `permitted`).
+  It does not yet activate a credential the operator returns, and `body`
+  takes the AK as `--ak` without requiring the `activated` step.

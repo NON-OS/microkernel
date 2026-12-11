@@ -25,7 +25,7 @@ impl CapabilityToken {
     pub fn can_admin(&self) -> bool {
         self.grants(Capability::Admin) && self.is_valid()
     }
-    /// The ACPI owner's calls: the firmware's tables, regions, ports and
+    /// The ACPI owner calls: the firmware tables, regions, ports and
     /// configuration space, its events, and the late PCI probe. Admin does
     /// not stand in for it.
     #[inline]
@@ -85,15 +85,21 @@ impl CapabilityToken {
     pub fn can_stream_import(&self) -> bool {
         self.grants(Capability::StreamImport) && self.is_valid()
     }
-    /// The right to the person's files' objects on the data volume, held by
+    /// The right to the person files' objects on the data volume, held by
     /// the user-files broker alone.
     #[inline]
     pub fn can_user_files(&self) -> bool {
         self.grants(Capability::UserFiles) && self.is_valid()
     }
-    /// The right to receive this machine's device secret, held by nonos.prove alone.
+    /// The right to receive the device secret of this machine, held by nonos.prove alone.
     #[inline]
     pub fn can_device_secret(&self) -> bool {
         self.grants(Capability::DeviceSecret) && self.is_valid()
+    }
+    /// The right to the TPM identity keys and to credential activation,
+    /// without the device secret or AK signing, held by nsh.attest alone.
+    #[inline]
+    pub fn can_enrol(&self) -> bool {
+        self.grants(Capability::Enrol) && self.is_valid()
     }
 }

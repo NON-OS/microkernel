@@ -30,7 +30,7 @@ pub const INVARIANTS: &[Invariant] = &[
     Invariant {
         name: b"SECRETS NOT LOGGED",
         claim: b"no capsule that takes keys or input, or holds a secret, can write a log",
-        mechanism: b"MkDebug needs Debug; a standard image grants it to capsules that ask (capsule-serial-debug) and the Linux personality holds it on every image, so no holder of InputSource, InputConsumer, Keyring or DeviceSecret may also hold Debug",
+        mechanism: b"MkDebug needs Debug; a standard image grants it to capsules that ask (capsule-serial-debug) and the Linux personality holds it on every image, so no holder of InputSource, InputConsumer, Keyring, DeviceSecret or Enrol may also hold Debug",
         probe: Probe::NotBoth(CAP_DEBUG, CAP_SECRETS),
     },
     Invariant {

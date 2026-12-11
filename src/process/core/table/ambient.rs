@@ -59,10 +59,11 @@ const FORBIDDEN_AMBIENT: u64 = Capability::Admin.bit()
     | Capability::RawNetCapture.bit()
     | Capability::DrivePackages.bit()
     | Capability::DriveModels.bit()
-    | Capability::ThreadRedirect.bit();
+    | Capability::ThreadRedirect.bit()
+    | Capability::Enrol.bit();
 
 const _: () = assert!(
     AMBIENT_CAPS & FORBIDDEN_AMBIENT == 0,
     "AMBIENT_CAPS holds a FORBIDDEN_AMBIENT bit: hardware, Admin, Debug, graphics, SpawnBroker, \
-     DeviceSecret, InputConsumer, a capture bit, UserFiles, Workbench or a slice of Admin"
+     DeviceSecret, Enrol, InputConsumer, a capture bit, UserFiles, Workbench or a slice of Admin"
 );

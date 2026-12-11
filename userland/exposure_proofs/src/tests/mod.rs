@@ -1,15 +1,15 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The model, stated apart from the code, from the kernel's own gates:
+//! The model, stated apart from the code, from the gates of the kernel:
 //! - a capsule reaches the network only through `Network`; storage only
 //!   through `FileSystem`, `StoreWrite` or `StreamImport`; devices only
 //!   through `Driver`, `Mmio`, `Irq`, `Dma` or `Pio`. `Admin`, `Hardware`
 //!   and `DeviceEnum` reach none (`src/syscall/caps/checks`,
 //!   `src/capabilities/token/types/authority_broker.rs`);
 //! - every process the kernel lists, and every registry entry, is one row,
-//!   ordered by pid; pid 0 is the kernel's; a row with no registry entry
+//!   ordered by pid; pid 0 is that of the kernel; a row with no registry entry
 //!   has no signed ceiling and claims no reach;
 //! - Admin is held by init alone; no holder of Debug also holds InputSource,
-//!   InputConsumer, Keyring or DeviceSecret.
+//!   InputConsumer, Keyring, DeviceSecret or Enrol.
 
 mod format_tests;
 mod fuzz_tests;

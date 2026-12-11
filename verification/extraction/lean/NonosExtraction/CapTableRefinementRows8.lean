@@ -80,7 +80,7 @@ theorem row_MkBootSlots (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
 theorem row_MkEnroll (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkEnroll l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkEnroll)) := by
-  have e : Formal.lookupReq (tag .MkEnroll) = some ((.and (.has 35) .valid) : Formal.Req) := rfl
+  have e : Formal.lookupReq (tag .MkEnroll) = some ((.or (.and (.has 35) .valid) (.and (.has 51) .valid)) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

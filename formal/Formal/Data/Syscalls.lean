@@ -343,7 +343,7 @@ def capTable : List (Nat × Req) := [
   (1096041037, .valid), -- MkBootAttest (mk)
   (1398162509, (.and (.has 35) .valid)), -- MkDeviceSecret (mk)
   (1280524877, (.and (.has 35) .valid)), -- MkBootSlots (mk)
-  (1380861261, (.and (.has 35) .valid)), -- MkEnroll (mk)
+  (1380861261, (.or (.and (.has 35) .valid) (.and (.has 51) .valid))), -- MkEnroll (mk)
   (1381189965, (.and (.has 15) .valid)), -- MkInstallSource (mk)
   (1364345933, (.has 27)), -- MkDevRootRequest (mk_proc)
   (1129464909, (.has 27)), -- MkDevRootConfirm (mk_proc)

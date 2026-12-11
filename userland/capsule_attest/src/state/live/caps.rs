@@ -22,9 +22,9 @@
 
 pub const CAP_DEBUG: u64 = 1 << 8;
 pub const CAP_ADMIN: u64 = 1 << 9;
-/// InputSource, Keyring, DeviceSecret and InputConsumer: what a capsule that
-/// can log must not also see.
-pub const CAP_SECRETS: u64 = 1 << 21 | 1 << 28 | 1 << 35 | 1 << 36;
+/// InputSource, Keyring, DeviceSecret, InputConsumer and Enrol: what a
+/// capsule that can log must not also see.
+pub const CAP_SECRETS: u64 = 1 << 21 | 1 << 28 | 1 << 35 | 1 << 36 | 1 << 51;
 
 /// The process names the kernel gives the Admin holders: init alone. Policy
 /// push, ACPI and power take PolicyPush, AcpiOwner and PowerControl, and the

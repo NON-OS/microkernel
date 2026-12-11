@@ -96,4 +96,7 @@ capability_table! {
     /// Redirect a thread of its own process at its next return to user mode
     /// (MkThreadRedirect, ADR 0002). Optional, and never ambient.
     ThreadRedirect = 1 << 50,
+    /// Read the TPM endorsement key, its certificate and the attestation key, and
+    /// activate a registrar credential (MkEnroll without AkSign): held by nsh.attest alone.
+    Enrol = 1 << 51,
 }

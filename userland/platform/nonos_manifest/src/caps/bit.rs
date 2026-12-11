@@ -72,6 +72,7 @@ pub fn cap_bit(name: &str) -> Option<u64> {
         "DrivePackages" => 281474976710656,
         "DriveModels" => 562949953421312,
         "ThreadRedirect" => 1125899906842624,
+        "Enrol" => 2251799813685248,
         _ => return None,
     };
     Some(bit)

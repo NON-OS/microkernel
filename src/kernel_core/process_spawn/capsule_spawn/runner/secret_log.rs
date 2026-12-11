@@ -19,15 +19,15 @@
 //! Debug to every capsule whose signed manifest asks for it
 //! (`capsule-serial-debug`), and an input driver or the prover that holds
 //! the device secret could then copy what it sees to a line anyone with a
-//! cable can read. The manifest's optional Debug stays its ceiling; the
-//! kernel withholds it here, where every verified capsule's caps are set,
+//! cable can read. The optional Debug of the manifest stays its ceiling; the
+//! kernel withholds it here, where the caps of every verified capsule are set,
 //! so a capsule added later is held to the same rule. Pure: `kernel_proofs`
 //! mounts it.
 
 /// `Capability::Debug`, restated so the rule stays pure.
 pub(crate) const DEBUG: u64 = 1 << 8;
-/// `InputSource`, `Keyring`, `DeviceSecret` and `InputConsumer`.
-pub(crate) const SECRETS: u64 = 1 << 21 | 1 << 28 | 1 << 35 | 1 << 36;
+/// `InputSource`, `Keyring`, `DeviceSecret`, `InputConsumer` and `Enrol`.
+pub(crate) const SECRETS: u64 = 1 << 21 | 1 << 28 | 1 << 35 | 1 << 36 | 1 << 51;
 
 /// `caps` with Debug withheld when they also hold a secret, unless `dev`.
 pub(crate) const fn unlogged(caps: u64, dev: bool) -> u64 {

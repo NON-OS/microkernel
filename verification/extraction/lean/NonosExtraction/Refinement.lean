@@ -82,6 +82,7 @@ def idx : capabilities.types.defs.Capability → Nat
   | .DrivePackages => 48
   | .DriveModels => 49
   | .ThreadRedirect => 50
+  | .Enrol => 51
 
 theorem idx_lt_64 (cap : capabilities.types.defs.Capability) : idx cap < 64 := by
   cases cap <;> decide

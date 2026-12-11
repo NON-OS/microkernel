@@ -70,6 +70,7 @@ inductive capabilities.types.defs.Capability where
 | DrivePackages : capabilities.types.defs.Capability
 | DriveModels : capabilities.types.defs.Capability
 | ThreadRedirect : capabilities.types.defs.Capability
+| Enrol : capabilities.types.defs.Capability
 
 /-- [nonos_caps::capabilities::types::defs::{nonos_caps::capabilities::types::defs::Capability}::bit]:
     Source: 'src/capabilities/../../../../../src/capabilities/types/table.rs', lines 28:12-32:13 -/
@@ -128,6 +129,7 @@ def capabilities.types.defs.Capability.bit
   | capabilities.types.defs.Capability.DrivePackages => 1#u64 <<< 48#i32
   | capabilities.types.defs.Capability.DriveModels => 1#u64 <<< 49#i32
   | capabilities.types.defs.Capability.ThreadRedirect => 1#u64 <<< 50#i32
+  | capabilities.types.defs.Capability.Enrol => 1#u64 <<< 51#i32
 
 /-- [nonos_caps::capabilities::bits::fold_caps]: loop body 0:
     Source: 'src/capabilities/../../../../../src/capabilities/bits.rs', lines 35:4-38:5 -/

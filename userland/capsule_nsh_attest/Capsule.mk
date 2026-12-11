@@ -16,11 +16,12 @@ CAPSULE_FEATURE          := nonos-capsule-nsh-attest
 CAPSULE_NAMESPACE        := systems.nonos.nsh.attest
 CAPSULE_SERVICE_ENDPOINT := service:4486:nsh.attest
 CAPSULE_REPLY_ENDPOINT   := reply:4487:endpoint.nsh.attest.reply
-# CoreExec | IPC | Memory | Crypto | FileSystem | AttestRead
-# = 0x01 | 0x08 | 0x10 | 0x20 | 0x40 | 0x80000000. Crypto for the TPM
-# machine key and the generator, FileSystem for the sealed keys and the
-# records. No Network, by the MkAttestDoc rule of the kernel.
-CAPSULE_REQUIRED_CAPS    := 0x80000079
+# CoreExec | IPC | Memory | Crypto | FileSystem | AttestRead | Enrol
+# = 0x01 | 0x08 | 0x10 | 0x20 | 0x40 | 0x80000000 | 1 << 51. Crypto for the
+# TPM machine key and the generator, FileSystem for the sealed keys and the
+# records, Enrol for the EK, its certificate, the AK and credential
+# activation at enrolment. No Network, by the kernel MkAttestDoc rule.
+CAPSULE_REQUIRED_CAPS    := 0x8000080000079
 # Debug, granted only by a build that compiles `capsule-serial-debug` (a
 # development twin): the kernel mirror folds it in through serial_debug_cap(),
 # so the first boot key creation and every key fault are said on the

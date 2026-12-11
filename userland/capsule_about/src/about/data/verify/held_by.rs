@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Who may hold the two capabilities that reach past a capsule's own work,
+//! Who may hold the two capabilities that reach past the work of a capsule,
 //! stated as what is true on every image rather than as a wish (U3).
 //!
 //! Admin: the kernel asks for it on a capability grant or revoke alone.
 //! Reboot, shutdown, the policy push and the ACPI calls take bits of their
-//! own (PowerControl, PolicyPush, AcpiOwner), so no capsule's signed
+//! own (PowerControl, PolicyPush, AcpiOwner), so no capsule signed
 //! manifest names Admin. The claim names init alone, and any other holder,
 //! the policy, ACPI and power capsules among them, is a red.
 //!
@@ -36,8 +36,9 @@ pub const INPUT_SOURCE: u64 = 1 << 21;
 pub const KEYRING: u64 = 1 << 28;
 pub const DEVICE_SECRET: u64 = 1 << 35;
 pub const INPUT_CONSUMER: u64 = 1 << 36;
+pub const ENROL: u64 = 1 << 51;
 /// What a logging capsule must not also see.
-pub const SECRETS: u64 = INPUT_SOURCE | KEYRING | DEVICE_SECRET | INPUT_CONSUMER;
+pub const SECRETS: u64 = INPUT_SOURCE | KEYRING | DEVICE_SECRET | INPUT_CONSUMER | ENROL;
 
 /// The process names the kernel gives the Admin holders.
 pub const ADMIN_HOLDERS: &[&[u8]] = &[b"init"];

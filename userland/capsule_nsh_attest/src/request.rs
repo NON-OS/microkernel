@@ -17,9 +17,10 @@
 //! The enrolment request the machine makes for its operator, once its host
 //! keys are kept and while it holds no enrolment certificate for them (none
 //! at all, or one for keys it set aside after a new boot state). Three files
-//! under /nonos/nsh, in the forms `nsh-enrol body` takes: `host.public`,
+//! under /nonos/nsh, in the forms `nsh-enrol body` takes, beside the TPM
+//! keys `nsh-enrol credential` takes (`tpm_keys`): `host.public`,
 //! the host keys (Ed25519, then ML-DSA-65); `enrol.nonce`, the nonce in
-//! hex; and `enrol.doc`, the kernel's NONOSATT document quoted over the
+//! hex; and `enrol.doc`, the NONOSATT document of the kernel quoted over the
 //! enrolment challenge for that nonce and those keys. So one image enrols
 //! on any number of machines: each makes its own request, and the
 //! operator signs a certificate for each with nsh-enrol, off the machine.
@@ -69,7 +70,8 @@ pub fn write(held: &Held) -> Made {
     let Some(doc) = quote(&challenge(&nonce, held.public())) else {
         return Made::NotNow;
     };
-    let written = store::put(PUBLIC_PATH, &held.public()[..])
+    let written = crate::tpm_keys::write()
+        && store::put(PUBLIC_PATH, &held.public()[..])
         && store::put(NONCE_PATH, &nonce_text(&nonce))
         && store::put(DOC_PATH, &doc);
     if written {
