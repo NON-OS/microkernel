@@ -40,6 +40,8 @@ mod consent_glue_tests;
 #[cfg(test)]
 mod decide_tests;
 #[cfg(test)]
+mod attest_confined_tests;
+#[cfg(test)]
 mod interrupt_tests;
 #[cfg(test)]
 mod port_only_glue_tests;
