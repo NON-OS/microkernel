@@ -37,7 +37,7 @@ impl<'a> Writer<'a> {
         self.at == 0
     }
 
-    fn put(&mut self, bytes: &[u8]) -> Result<(), WireError> {
+    pub fn bytes(&mut self, bytes: &[u8]) -> Result<(), WireError> {
         let end = self.at.checked_add(bytes.len()).ok_or(WireError::TooBig)?;
         self.buf.get_mut(self.at..end).ok_or(WireError::TooBig)?.copy_from_slice(bytes);
         self.at = end;
@@ -45,23 +45,23 @@ impl<'a> Writer<'a> {
     }
 
     pub fn u16(&mut self, v: u16) -> Result<(), WireError> {
-        self.put(&v.to_le_bytes())
+        self.bytes(&v.to_le_bytes())
     }
 
     pub fn u32(&mut self, v: u32) -> Result<(), WireError> {
-        self.put(&v.to_le_bytes())
+        self.bytes(&v.to_le_bytes())
     }
 
     pub fn i32(&mut self, v: i32) -> Result<(), WireError> {
-        self.put(&v.to_le_bytes())
+        self.bytes(&v.to_le_bytes())
     }
 
     pub fn u64(&mut self, v: u64) -> Result<(), WireError> {
-        self.put(&v.to_le_bytes())
+        self.bytes(&v.to_le_bytes())
     }
 
     pub fn digest(&mut self, v: &[u8; 32]) -> Result<(), WireError> {
-        self.put(v)
+        self.bytes(v)
     }
 
     pub fn tokens(&mut self, tokens: &[u32]) -> Result<(), WireError> {

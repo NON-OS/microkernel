@@ -19,18 +19,18 @@ use crate::receipt::RECEIPT_FORMAT;
 use crate::{Body, CpuClass, EndState, KvBits, Mode, Reader, Receipt, WireError, Writer};
 
 impl Receipt {
-    /// Writes the sealed part; the slice of the caller is exactly SEALED bytes.
-    pub(crate) fn fill(&self, out: &mut [u8]) {
-        let mut w = Writer::new(out);
-        self.put_sealed(&mut w).expect("a receipt's sealed bytes fill exactly Receipt::SEALED");
-    }
-
-    fn put_sealed(&self, w: &mut Writer) -> Result<(), WireError> {
-        w.u32(RECEIPT_FORMAT)?;
-        w.u32(self.mode as u32)?;
-        w.u32(self.cpu_class as u32)?;
-        w.u32(self.engine_version)?;
-        [
+    /// The bytes of the sealed part, the ones the digest covers.
+    pub(crate) fn sealed_bytes(&self) -> [u8; Receipt::SEALED] {
+        let mut out = [0u8; Receipt::SEALED];
+        let mut at = 0;
+        let mut put = |b: &[u8]| {
+            out[at..at + b.len()].copy_from_slice(b);
+            at += b.len();
+        };
+        for v in [RECEIPT_FORMAT, self.mode as u32, self.cpu_class as u32, self.engine_version] {
+            put(&v.to_le_bytes());
+        }
+        for d in [
             &self.model_sha256,
             &self.fitted_sha256,
             &self.adapter_sha256,
@@ -38,19 +38,24 @@ impl Receipt {
             &self.prefix,
             &self.input_sha256,
             &self.output_sha256,
-        ]
-        .into_iter()
-        .try_for_each(|d| w.digest(d))?;
-        w.u64(self.seed)?;
-        w.u32(self.temperature_16)?;
-        w.u32(self.top_k)?;
-        w.u32(self.top_p_16)?;
-        w.u32(self.kv_bits as u32)?;
-        w.u32(self.n_input)?;
-        w.u32(self.n_output)?;
-        w.u64(self.start_position)?;
-        w.u32(self.end_state as u32)?;
-        w.u32(self.draft_k)
+        ] {
+            put(d);
+        }
+        put(&self.seed.to_le_bytes());
+        for v in [
+            self.temperature_16,
+            self.top_k,
+            self.top_p_16,
+            self.kv_bits as u32,
+            self.n_input,
+            self.n_output,
+        ] {
+            put(&v.to_le_bytes());
+        }
+        put(&self.start_position.to_le_bytes());
+        put(&(self.end_state as u32).to_le_bytes());
+        put(&self.draft_k.to_le_bytes());
+        out
     }
 }
 
@@ -58,8 +63,7 @@ impl Body for Receipt {
     const SIZE: usize = Receipt::SIZE;
 
     fn put(&self, w: &mut Writer) -> Result<(), WireError> {
-        self.put_sealed(w)?;
-        w.digest(&self.digest())
+        w.bytes(&self.sealed())
     }
 
     /// Reads a receipt and refuses one whose digest is not its bytes', or

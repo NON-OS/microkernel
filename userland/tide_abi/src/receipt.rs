@@ -53,16 +53,14 @@ impl Receipt {
 
     /// The bytes of the receipt with its digest.
     pub fn sealed(&self) -> [u8; Receipt::SIZE] {
+        let sealed = self.sealed_bytes();
         let mut out = [0; Receipt::SIZE];
-        self.fill(&mut out[..Receipt::SEALED]);
-        let digest = sha256(&out[..Receipt::SEALED]);
-        out[Receipt::SEALED..].copy_from_slice(&digest);
+        out[..Receipt::SEALED].copy_from_slice(&sealed);
+        out[Receipt::SEALED..].copy_from_slice(&sha256(&sealed));
         out
     }
 
     pub fn digest(&self) -> [u8; 32] {
-        let mut out = [0; Receipt::SEALED];
-        self.fill(&mut out);
-        sha256(&out)
+        sha256(&self.sealed_bytes())
     }
 }
