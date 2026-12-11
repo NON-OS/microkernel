@@ -39,6 +39,13 @@ pub(crate) const TOOLS: &[(&[u8], &[u8], &[u8])] = &[
         b"the conformance suite of the C library, one line per test; resume goes on after the last",
     ),
     (b"cpython", b"cpython [script.py] [args...]", b"CPython 3.14 on the NONOS C library"),
+    (b"wasm", b"wasm [--dir H[::G]]... module.wasm [args...]", b"run a WebAssembly module"),
+    (b"test262", b"test262 [options]", b"QuickJS run-test262 over the test262 suite"),
+    (b"libcxx-test", b"libcxx-test [resume]", b"the libc++ tests, one line per test"),
+    (b"zig-test", b"zig-test", b"seven Zig programs over the NONOS C library"),
+    (b"zig-std", b"zig-std [N | resume]", b"the Zig std test suite, one line per test"),
+    (b"lua-test", b"lua-test [N | resume]", b"the Lua test suite, one line per file"),
+    (b"ruby-test", b"ruby-test [N | resume]", b"the CRuby tests, one line per case"),
     (
         b"recon-probe",
         b"recon-probe --scope FILE [--esegui] [--conferma] [--json] TARGET...",
