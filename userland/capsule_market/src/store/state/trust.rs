@@ -33,6 +33,7 @@ pub const TRUSTED_MAX: usize = 16;
 /// Marks `a` as vouched for by the person.
 pub(super) fn vouch(a: &mut Accepted) {
     a.signature_verified = true;
+    a.built_here = true;
     for release in a.index.entries.iter_mut().flat_map(|e| e.releases.iter_mut()) {
         release.validation = ValidationReport {
             status: ValidationStatus::Validated,

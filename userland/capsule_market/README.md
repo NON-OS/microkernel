@@ -75,7 +75,11 @@ keys are kept (`src/store/state/trust.rs`). Each local index of a trusted
 key, kept before or after the trust, then counts as signed and its releases
 as validated by `this machine` (`LOCAL_VALIDATOR` in `nonos_market_proto`),
 the person and not the operator; the package, publisher signature,
-architecture and proof gates still decide.
+architecture and proof gates still decide. Its proof gate passes on this
+machine only when its proof anchor 1 is set, the BLAKE3 of the start tag
+of the build (anchor 0 is the recipe digest): proved by this machine at
+build, not portable, since the kernel checks that tag at every start. No
+catalogue release passes the gate that way.
 
 a request whose declared `payload_len` runs past the received bytes is
 refused with `E_MSGSIZE` before any handler runs; an unknown op gets

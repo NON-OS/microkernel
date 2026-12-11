@@ -57,7 +57,13 @@ fn encode_source(body: &mut Vec<u8>, accepted: &Accepted) -> Option<()> {
     for (entry_index, entry) in accepted.index.entries.iter().enumerate() {
         let any_ready = entry.releases.iter().enumerate().any(|(release_index, rel)| {
             let publisher_ok = accepted.publisher_signature_verified(entry_index, release_index);
-            install_ready::ready(accepted.signature_verified, entry, rel, publisher_ok)
+            install_ready::ready(
+                accepted.signature_verified,
+                entry,
+                rel,
+                publisher_ok,
+                accepted.built_here,
+            )
         });
         write_lp(body, entry.listing_id.as_bytes())?;
         body.extend_from_slice(&entry.capsule_id);

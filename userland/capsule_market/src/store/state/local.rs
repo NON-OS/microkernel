@@ -58,6 +58,7 @@ impl Store {
             index: v.index,
             signature_verified: v.signature_verified,
             publisher_signature_verified: v.publisher_signature_verified,
+            built_here: false,
         };
         if self.trusts(&key) {
             super::trust::vouch(&mut kept);

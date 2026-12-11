@@ -28,6 +28,11 @@ impl Store {
         signature_verified: bool,
         publisher_signature_verified: Vec<bool>,
     ) {
-        self.accepted = Some(Accepted { index, signature_verified, publisher_signature_verified });
+        self.accepted = Some(Accepted {
+            index,
+            signature_verified,
+            publisher_signature_verified,
+            built_here: false,
+        });
     }
 }

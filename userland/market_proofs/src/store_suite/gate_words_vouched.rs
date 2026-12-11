@@ -29,9 +29,10 @@ use crate::store::gate_words::{said, FAILED, PASSED, VOUCHED};
 use crate::store::ui::metrics::metrics;
 use crate::store::vouched::vouched;
 
-const LOCAL: [(usize, &str); 2] = [
+const LOCAL: [(usize, &str); 3] = [
     (0, "Published and signed on this machine"),
     (3, "You trusted this developer key on this machine"),
+    (5, "Proved by this machine at build, not portable"),
 ];
 
 fn words(gate: usize, pass: bool, local: bool) -> &'static str {

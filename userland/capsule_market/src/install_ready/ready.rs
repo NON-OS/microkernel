@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One release's whole verdict: the six gates and schema 3's three. The
+//! The whole verdict of one release: the six gates and schema 3 three. The
 //! listing and the readiness ops both answer with it, so they cannot differ.
 
 use nonos_marketplace_abi::{CapsuleRelease, MarketplaceEntry};
@@ -28,7 +28,10 @@ pub fn ready(
     entry: &MarketplaceEntry,
     rel: &CapsuleRelease,
     publisher_signed: bool,
+    built_here: bool,
 ) -> bool {
-    evaluate(signed_index, &entry.listing_id, rel, publisher_signed, escrow(entry)).install_ready
+    let escrow = escrow(entry);
+    evaluate(signed_index, &entry.listing_id, rel, publisher_signed, escrow, built_here)
+        .install_ready
         && market_gates(&Host, entry, rel, publisher_signed).all()
 }
