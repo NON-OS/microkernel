@@ -18,8 +18,10 @@
 
 pub fn wipe(bytes: &mut [u8]) {
     for byte in bytes.iter_mut() {
-        /* SAFETY: eKisNonos <ekisanon@proton.me>. `byte` is a valid, exclusive reference;
-         * the volatile store is what keeps a key from outliving its use. */
+        /* SAFETY: `byte` comes from `iter_mut` over the caller `&mut [u8]`,
+         * so it is valid, aligned and exclusive for this one-byte store.
+         * Volatile so the optimiser cannot drop a store to memory that is
+         * not read again: that is what keeps a key from outliving its use. */
         unsafe { core::ptr::write_volatile(byte, 0) };
     }
     core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
