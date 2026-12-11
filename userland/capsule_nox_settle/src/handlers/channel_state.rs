@@ -23,11 +23,9 @@
 use alloc::vec::Vec;
 
 use nonos_nox_config::Contract;
-use nonos_settle_proto::{
-    parse_chain_hash, view, view_calldata, ChannelState, EINVAL, EIO, EPROTO,
-};
+use nonos_settle_proto::{parse_chain_hash, view, view_calldata, EINVAL};
 
-use crate::chain::{eth_calls, eth_calls_at, word_bool, word_u128, word_u64};
+use crate::chain::{channel_of, eth_calls, eth_calls_at};
 use crate::settle::Settle;
 
 pub fn channel_state(s: &mut Settle, body: &[u8]) -> Result<Vec<u8>, i32> {
@@ -36,17 +34,7 @@ pub fn channel_state(s: &mut Settle, body: &[u8]) -> Result<Vec<u8>, i32> {
     let data = |v| view(v).and_then(|x| view_calldata(x, &[ch.id])).ok_or(EINVAL);
     let calls = [(at, data(10)?), (at, data(11)?), (at, data(12)?), (at, data(13)?)];
     let r = eth_calls(&mut s.rpc, ch.chain_id, &calls)?;
-    let [deposited, settled, expiry, closed] = r.as_slice() else { return Err(EPROTO) };
     let again = eth_calls_at(&mut s.rpc, ch.chain_id, &calls[1..2], true)?;
-    let [again] = again.as_slice() else { return Err(EPROTO) };
-    if again != settled {
-        return Err(EIO);
-    }
-    let state = ChannelState {
-        deposited: word_u128(deposited).ok_or(EPROTO)?,
-        settled: word_u128(settled).ok_or(EPROTO)?,
-        expiry: word_u64(expiry).ok_or(EPROTO)?,
-        closed: word_bool(closed).ok_or(EPROTO)?,
-    };
+    let state = channel_of(&r, &again)?;
     Ok(state.encode().to_vec())
 }
