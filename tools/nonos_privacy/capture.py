@@ -23,17 +23,26 @@ no direct connection is made (the same judge, without --expect-silence).
 The capture is QEMU filter-dump on the NIC of the guest, so nothing the guest
 does can hide a frame from it."""
 
+import math
 import os
 import subprocess
 
 from . import evidence
 
 
-def boot_cmd(image, out, seconds):
-    return ["nix", "run", ".#qemu", "--", "--image", image, "--fresh", "--headless", "--net", "nat",
-            "--capture", os.path.join(out, "egress.pcap"), "--serial", os.path.join(out, "serial.log"),
-            "--timeout", str(seconds)]
+BOOT_READY = r"\[INIT\] Capsules spawned"
+BOOT_TIMEOUT = 300
+IDLE_SECONDS = 24 * 3600
 
+
+def boot_cmd(image, out, seconds, idle=False):
+    """Build the timed boot command. Idle capture waits for boot readiness."""
+    cmd = ["nix", "run", ".#qemu", "--", "--image", image, "--fresh", "--headless", "--net", "nat",
+           "--lane", "iommu=intel", "--capture", os.path.join(out, "egress.pcap"), "--serial", os.path.join(out, "serial.log")]
+    if idle:
+        return cmd + ["--stick", "--timeout", str(BOOT_TIMEOUT),
+                      "--expect", BOOT_READY, "--capture-seconds", str(seconds)]
+    return cmd + ["--timeout", str(seconds)]
 
 def judge_cmd(out, idle):
     egress = os.path.join(out, "egress.pcap")
@@ -43,7 +52,7 @@ def judge_cmd(out, idle):
 
 
 def add(sub):
-    for name, idle, hours, what in (("pv1", True, 24.0, "an idle boot sends nothing"),
+    for name, idle, hours, what in (("pv1", True, IDLE_SECONDS / 3600, "an idle boot sends nothing"),
                                     ("pv2", False, 1.0, "every frame goes to a pinned relay")):
         p = sub.add_parser(name, help=what)
         p.add_argument("--image", required=True, help="the sealed USB image to boot")
@@ -55,28 +64,40 @@ def add(sub):
 
 def run(a):
     """Record a capture verdict only after the timed boot succeeds."""
-    if not os.path.isfile(a.image):
+    image, out = os.path.abspath(a.image), os.path.abspath(a.out)
+    if not os.path.isfile(image):
         print(f"[{a.row.lower()}] no image at {a.image}")
         return 2
-    seconds = max(1, int(a.hours * 3600))
-    boot, judge = boot_cmd(a.image, a.out, seconds), judge_cmd(a.out, a.idle)
+    duration = a.hours * 3600
+    if not math.isfinite(duration) or duration <= 0:
+        print(f"[{a.row.lower()}] duration must be positive and finite")
+        return 2
+    if a.idle and duration < IDLE_SECONDS:
+        print(f"[{a.row.lower()}] the idle capture requires at least 24 hours after boot")
+        return 2
+    seconds = math.ceil(duration)
+    boot, judge = boot_cmd(image, out, seconds, a.idle), judge_cmd(out, a.idle)
     if a.dry_run:
         print(" ".join(boot))
         print(" ".join(judge))
         return 0
-    os.makedirs(a.out, exist_ok=True)
-    image_sha = evidence.sha256(a.image)
-    egress = os.path.join(a.out, "egress.pcap")
-    serial = os.path.join(a.out, "serial.log")
+    try:
+        os.makedirs(out)
+    except FileExistsError:
+        print(f"[{a.row.lower()}] choose a fresh capture directory: {a.out}")
+        return 2
+    image_sha = evidence.sha256(image)
+    egress = os.path.join(out, "egress.pcap")
+    serial = os.path.join(out, "serial.log")
     boot_exit = subprocess.run(boot, cwd=evidence.ROOT, check=False).returncode
     if boot_exit:
-        evidence.record(a.out, a.row, "FAIL", image_sha256=image_sha, boot_exit=boot_exit, serial=serial)
+        evidence.record(out, a.row, "FAIL", image_sha256=image_sha, boot_exit=boot_exit, serial=serial)
         return 1
     if not os.path.isfile(egress):
         print(f"[{a.row.lower()}] the boot left no capture in {a.out}")
         return 2
     rc = subprocess.run(judge, cwd=evidence.ROOT, check=False).returncode
     verdict = "PASS" if rc == 0 else "FAIL"
-    evidence.record(a.out, a.row, verdict, image_sha256=image_sha, seconds=seconds, judge_exit=rc,
+    evidence.record(out, a.row, verdict, image_sha256=image_sha, seconds=seconds, judge_exit=rc,
                     capture=egress, serial=serial, boot_exit=boot_exit)
     return 0 if rc == 0 else 1

@@ -77,4 +77,11 @@ def parse(description, target_dir):
     ap.add_argument("--serial", default=f"{target_dir}/serial.log")
     ap.add_argument("--timeout", type=int, default=0, help="seconds before a headless or shown boot is stopped")
     ap.add_argument("--expect", action="append", default=[], help="a pattern the serial console must show")
-    return ap.parse_args()
+    ap.add_argument("--capture-seconds", type=int, help="capture for this long after the boot markers appear")
+    a = ap.parse_args()
+    if a.capture_seconds is not None and (a.capture_seconds <= 0 or a.arch != "x86_64" or not a.capture
+                                         or not a.expect or a.timeout <= 0
+                                         or not (a.headless or a.shown or a.vnc is not None)):
+        ap.error("--capture-seconds needs a positive duration, x86_64, --capture, --expect, "
+                 "a positive --timeout and serial output to a file")
+    return a

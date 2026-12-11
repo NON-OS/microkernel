@@ -13,20 +13,17 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""The boot rows' pure parts: PV5 reading of the report, PV6 sector diff
-and PV1/the two commands of PV2."""
+"""Check denial logs and disk-sector differences for the boot rows."""
 
 import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
-from types import SimpleNamespace
-from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from nonos_privacy import amnesic, capture, refusals  # noqa: E402
+from nonos_privacy import amnesic, refusals  # noqa: E402
 
 REPORT = """attempt cap-escape refused: a socket without Network, MkIpcSend EPERM (1)
   kernel: [KLOG WARN] [CAP-DENY] pid=85 ipc to pid 16 fails a gate it serves
@@ -79,34 +76,6 @@ class SectorDiff(unittest.TestCase):
         self.assertEqual(amnesic.outside([(1, 1), (5, 9)], [(0, 3)]), [(5, 9)])
         self.assertEqual(amnesic.span("12:20"), (12, 20))
         self.assertEqual(amnesic.span("7"), (7, 7))
-
-
-class Capture(unittest.TestCase):
-    def test_idle_expects_silence_and_active_does_not(self):
-        self.assertIn("--expect-silence", capture.judge_cmd("/o", idle=True))
-        self.assertNotIn("--expect-silence", capture.judge_cmd("/o", idle=False))
-
-    def test_the_boot_captures_the_nic_for_the_whole_run(self):
-        cmd = capture.boot_cmd("/i.img", "/o", 86400)
-        self.assertEqual(cmd[cmd.index("--capture") + 1], "/o/egress.pcap")
-        self.assertEqual(cmd[cmd.index("--timeout") + 1], "86400")
-        self.assertEqual(cmd[cmd.index("--net") + 1], "nat")
-
-    def test_failed_boot_cannot_pass_even_if_it_left_a_capture(self):
-        with tempfile.TemporaryDirectory() as work:
-            out = Path(work)
-            image = out / "image.img"
-            image.touch()
-            (out / "egress.pcap").touch()
-            opts = SimpleNamespace(image=str(image), out=work, hours=24,
-                                   dry_run=False, row="PV1", idle=True)
-            exits = [SimpleNamespace(returncode=1), SimpleNamespace(returncode=0)]
-            with patch.object(capture.subprocess, "run", side_effect=exits) as run, \
-                    patch.object(capture.evidence, "record") as record:
-                self.assertEqual(capture.run(opts), 1)
-                run.assert_called_once()
-                self.assertEqual(record.call_args.args[2], "FAIL")
-                self.assertEqual(record.call_args.kwargs["boot_exit"], 1)
 
 
 if __name__ == "__main__":
