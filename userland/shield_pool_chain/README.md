@@ -1,7 +1,7 @@
 # shield_pool_chain
 
 The depth 26 shielded pool (NON-OS/shielded-pool, core at
-f8a5194824d6c1929d3ca02a4cb6dae55ab1c21b, the commit `shield_pool_proofs`
+8adf644b7076b244bceae7941d6d67dedc8e3e27, the commit `shield_pool_proofs`
 holds to its vectors) as the chain shows it.
 
 The pool emits two events, and each carries its bytes whole:

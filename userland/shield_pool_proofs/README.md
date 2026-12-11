@@ -1,7 +1,7 @@
 # shield_pool_proofs
 
 Host proofs for the wallet core the shield capsule moves onto: `shielded-pool-core` of
-NON-OS/shielded-pool at `f8a5194824d6c1929d3ca02a4cb6dae55ab1c21b`, the pool with its note tree at
+NON-OS/shielded-pool at `8adf644b7076b244bceae7941d6d67dedc8e3e27`, the pool with its note tree at
 depth 26. Nothing here ships; the crate pins the core and holds it to the vectors of its own
 commit before any capsule calls it.
 
