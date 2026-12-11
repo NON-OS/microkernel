@@ -119,6 +119,8 @@ checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
 name = "nonos-drive-pack"
 version = "0.1.0"
 dependencies = [
+ "nonos-mldsa65",
+ "nonos_ed25519",
  "nonos_pkg_drive",
  "sha2",
 ]
