@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The payments the answer of an agent asks for, each put to the keyring and
-//! recorded as a `spend` event, granted or refused. The keyring decides; the
+//! The payments the answer of an agent asks for, put to the keyring only once
+//! the change it gave with them has passed its sealed tests and review and
+//! is about to merge, each recorded as a `spend` event, granted or refused. The keyring decides; the
 //! replay holds a granted spend to the NOX limit of the task as well.
 
 use agent_graph::encode::graph_hash;

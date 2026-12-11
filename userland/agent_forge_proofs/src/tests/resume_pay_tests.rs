@@ -18,13 +18,39 @@
 
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
-use agent_forge::purse::HostKeyring;
+use agent_forge::purse::{HostKeyring, Keyring, Machine, Signed, Statement};
 use agent_graph::event::Event;
 use agent_graph::Unit;
+use nonos_allowance::{Allowance, Ask, Refusal};
 
-use super::resume_tests::{go_paying, Crash};
-use crate::project::{config, log, script, BAD, GOOD};
+use super::resume_tests::go_paying;
+use crate::project::{config, log, script, GOOD};
 use crate::scratch::Scratch;
+
+/// A keyring whose machine goes down when asked to pay again after it has
+/// paid: the first payment is made and in the log, the change it paid for
+/// not yet merged.
+struct DownAfterPaying(HostKeyring, bool);
+
+impl Keyring for DownAfterPaying {
+    fn allow(&mut self, a: Allowance, for_ms: u64) -> Result<(), Refusal> {
+        self.0.allow(a, for_ms)
+    }
+    fn revoke(&mut self, agent: &[u8; 32]) -> Result<(), Refusal> {
+        self.0.revoke(agent)
+    }
+    fn spend(&mut self, agent: &[u8; 32], ask: &Ask) -> Result<(), Refusal> {
+        if self.1 {
+            panic!("the machine went down");
+        }
+        let paid = self.0.spend(agent, ask);
+        self.1 = paid.is_ok();
+        paid
+    }
+    fn sign_statement(&mut self, m: &Machine, s: &Statement) -> Result<Signed, String> {
+        self.0.sign_statement(m, s)
+    }
+}
 
 #[test]
 fn a_resumed_agent_may_pay_only_what_its_log_left_it() {
@@ -33,17 +59,10 @@ fn a_resumed_agent_may_pay_only_what_its_log_left_it() {
     cfg.limit.set(Unit::Nox, 40);
     cfg.pay = vec![[0xA1; 20]];
     let shop = "a1".repeat(20);
-    let pays = |n: u32| format!("SPEND {n} {shop}\n{BAD}");
-    let mut first = script(&[&pays(30), GOOD]);
-    let crashed = catch_unwind(AssertUnwindSafe(|| {
-        go_paying(
-            &mut Crash { inner: &mut first, left: 3 },
-            s.path(),
-            false,
-            &cfg,
-            &mut HostKeyring::default(),
-        )
-    }));
+    let mut first = script(&[&format!("SPEND 30 {shop}\nSPEND 1 {shop}\n{GOOD}")]);
+    let mut down = DownAfterPaying(HostKeyring::default(), false);
+    let crashed =
+        catch_unwind(AssertUnwindSafe(|| go_paying(&mut first, s.path(), false, &cfg, &mut down)));
     assert!(crashed.is_err());
     // A new forge process: its keyring has never heard of the 30 paid.
     let mut second = script(&[&format!("SPEND 20 {shop}\nSPEND 10 {shop}\n{GOOD}")]);

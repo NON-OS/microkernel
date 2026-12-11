@@ -25,7 +25,7 @@ use agent_graph::replay::Project;
 use agent_graph::{parse, Unit};
 use nonos_allowance::Refusal;
 
-use crate::project::{config, log, run_paying, script, GOOD};
+use crate::project::{config, log, run_paying, script, BAD, GOOD};
 
 const SHOP: &str = "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1";
 const ELSEWHERE: &str = "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2";
@@ -83,4 +83,25 @@ fn only_an_exact_spend_line_asks_for_anything() {
         Asked { amount: 8, recipient: shop },
     ];
     assert_eq!(asked(&answer), want);
+}
+
+#[test]
+fn an_attempt_that_does_not_merge_pays_nothing() {
+    let mut cfg = config(false);
+    cfg.limit.set(Unit::Nox, 40);
+    cfg.pay = vec![[0xA1; 20]];
+    let red = format!("SPEND 30 {SHOP}\n{BAD}");
+    let green = format!("SPEND 5 {SHOP}\n{GOOD}");
+    let mut engine = script(&[&red, &green]);
+    let mut keyring = HostKeyring::default();
+    let (outcome, dir) = run_paying(&mut engine, &cfg, &mut keyring);
+    assert!(outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
+    let spends: Vec<(u16, u64, bool)> = log(dir.path())
+        .iter()
+        .filter_map(|r| match r.event {
+            Event::Spend { amount, granted, .. } => Some((r.attempt, amount, granted)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(spends, [(2, 5, true)], "only the merged attempt's payment is made");
 }

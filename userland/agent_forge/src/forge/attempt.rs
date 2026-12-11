@@ -71,7 +71,6 @@ pub fn attempt<E: Engine>(
     };
     let asked = coder(&brief);
     let Step::Go(answer) = w.ask(i, n, Role::Coder, &asked)? else { return Ok(Next::Ended) };
-    pay(w, i, n, &answer)?;
     let refused = apply(w, i, n, &wt, &answer)?;
     let after = Tree::read(&wt)?;
     let change = changes(&w.green, &after);
@@ -111,6 +110,8 @@ pub fn attempt<E: Engine>(
         failed.push((base, diff));
         return rewind(w, (i, n, base), Why::Red, written(&change));
     }
+    // What the coder asked to pay is paid only for a change that merges.
+    pay(w, i, n, &answer)?;
     stage_green(&w.dir, &after)?;
     landed(w, (i, n), &change, diff, tree)?;
     settle_green(&w.dir)?;

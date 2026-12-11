@@ -27,7 +27,7 @@ use std::path::Path;
 
 use agent_forge::engine::{Answer, Ask, Engine, EngineError};
 use agent_forge::forge::{resume_project, run_project, Config, ForgeError, Order, Outcome};
-use agent_forge::purse::HostKeyring;
+use agent_forge::purse::{HostKeyring, Keyring};
 use agent_forge::tree::Tree;
 use agent_graph::event::{Event, Why};
 
@@ -63,7 +63,7 @@ pub(super) fn go_paying<E: Engine>(
     dir: &Path,
     resume: bool,
     cfg: &Config,
-    keyring: &mut HostKeyring,
+    keyring: &mut dyn Keyring,
 ) -> Result<Outcome, ForgeError> {
     let seals = vec![(SEALED.to_string(), TEST.to_string())];
     let base = Tree::default();
