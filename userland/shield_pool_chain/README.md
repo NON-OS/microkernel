@@ -1,7 +1,7 @@
 # shield_pool_chain
 
 The depth 26 shielded pool (NON-OS/shielded-pool, core at
-a34169137cc6a090f3427d0a72e961328aab0d20, the commit `shield_pool_proofs`
+146af890e6f1b697993052f390c164a24db68b7d, the commit `shield_pool_proofs`
 holds to its vectors) as the chain shows it.
 
 The pool emits two events. `Pay(index, cm, payment)` queues a public payment:

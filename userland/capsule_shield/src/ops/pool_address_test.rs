@@ -29,12 +29,12 @@ const WORDS: &str = "abandon abandon abandon abandon abandon abandon abandon aba
 fn the_words_give_one_pool_address_that_parses_back() {
     let v = pool_address(&[WORDS]).expect("an address");
     let text = field(v.text(), "address").expect("address field");
-    assert!(text.starts_with("nonos1"), "{text}");
-    // Pinned at shielded-pool a341691: the text is 2,011 characters (the
+    assert!(text.starts_with("nox1"), "{text}");
+    // Pinned at shielded-pool 146af89: the text is 2,009 characters (the
     // X-Wing encapsulation key is in it), so its SHA-256 stands for it.
-    assert_eq!((text.len(), field(v.text(), "fingerprint")), (2011, Some("lymj7htytp")));
+    assert_eq!((text.len(), field(v.text(), "fingerprint")), (2009, Some("lymj7htytp")));
     let digest: String = Sha256::digest(text).iter().map(|b| format!("{b:02x}")).collect();
-    assert_eq!(digest, "33dde2a4a10640798a11fe7547b42276d73765e032e0d063af0a21a5773eef14");
+    assert_eq!(digest, "d84f9d07d932ebfcf4ae66b06041d3f4c09afbc1b753919f8ec44f273fbcfa3a");
     let parsed = Address::parse(text).expect("parses");
     assert_eq!(parsed.text(), text);
     assert_eq!(field(v.text(), "fingerprint"), Some(parsed.fingerprint().as_str()));
