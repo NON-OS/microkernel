@@ -118,7 +118,7 @@ A capsule ships three files beside its ELF: a NONOS ID certificate signed by the
 
 The certificate `verify` refuses a certificate whose trust-anchor epoch is below the epoch of the policy (`EpochStale`), whose serial or NONOS id is revoked, or which is outside its validity window when the caller passes a time ([`src/security/nonos_id_cert/verify/checks.rs:32-49`](../../src/security/nonos_id_cert/verify/checks.rs#L32-L49 "EpochStale")). For each required algorithm the certificate must then carry a trust-anchor signature, or the result is `TrustAnchorPolicy`, and that signature must verify under a policy key of the same algorithm, or the result is `TrustAnchorBadSig`; a policy key outside its own validity window is skipped when the caller passes a time ([`src/security/nonos_id_cert/verify/dispatch.rs:48-49`](../../src/security/nonos_id_cert/verify/dispatch.rs#L48-L49 "TrustAnchorBadSig")).
 
-`verify_with_publisher` checks the manifest in this order ([`src/security/capsule_manifest/verify/mod.rs:41-67`](../../src/security/capsule_manifest/verify/mod.rs#L41-L67 "verify_with_publisher")):
+`verify_with_publisher` checks the manifest in this order ([`src/security/capsule_manifest/verify/publisher.rs:32-84`](../../src/security/capsule_manifest/verify/publisher.rs#L32-L84 "verify_with_publisher")):
 
 | Check | Refusal |
 |---|---|

@@ -46,7 +46,7 @@ bootloader.
 
 | Layer | What enforces it |
 |---|---|
-| Capsule admission | `verify_with_publisher` checks the certificate binding, namespace, capability ceiling, signatures, payload hash, target triple and declared [endpoints](../overview/glossary-dma-pool.md#endpoint), in that order, then that the grant fits the manifest ([`src/security/capsule_manifest/verify/mod.rs:41-67`](../../src/security/capsule_manifest/verify/mod.rs#L41-L67 "verify_with_publisher")) |
+| Capsule admission | `verify_with_publisher` checks the certificate binding, namespace, capability ceiling, signatures, payload hash, target triple and declared [endpoints](../overview/glossary-dma-pool.md#endpoint), in that order, then that the grant fits the manifest ([`src/security/capsule_manifest/verify/publisher.rs:32-84`](../../src/security/capsule_manifest/verify/publisher.rs#L32-L84 "verify_with_publisher")) |
 | System calls | `resolve` checks the MAC of the token, the boot it was minted in, the address space, the revocation epoch, then the call itself ([`src/syscall/contract/resolver/resolve.rs:34-46`](../../src/syscall/contract/resolver/resolve.rs#L34-L46 "resolve")) |
 | IPC | `caller_satisfies_endpoint` refuses a send unless the sender holds every bit the endpoint requires ([`src/syscall/microkernel/ipc/send_caps.rs:40-67`](../../src/syscall/microkernel/ipc/send_caps.rs#L40-L67 "caller_satisfies_endpoint")) |
 | Devices | `claim` refuses a device that a remapping unit in service could not confine ([`src/hardware/broker/claim/claim.rs:26-48`](../../src/hardware/broker/claim/claim.rs#L26-L48 "claim")) |
