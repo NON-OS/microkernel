@@ -24,6 +24,7 @@ pub const PROGRAM: &[u8] = b"\x7fELF a program nonos dev build wrote";
 pub const TAG: &[u8] = b"the start tag of this machine";
 pub const TRAILER: &[u8] = b"the v5 trailer of the program";
 pub const ROOT: [u8; 32] = [5; 32];
+pub const RECEIPT: &[u8] = b"NONOSRCP the receipt of the build";
 
 pub fn built(m: &nonos_dev::Manifest) -> Built<'_> {
     Built {
@@ -34,6 +35,7 @@ pub fn built(m: &nonos_dev::Manifest) -> Built<'_> {
         tag: TAG,
         trailer: TRAILER,
         root: ROOT,
+        receipt: RECEIPT,
         publisher_name: "this machine",
         description: "a first app",
     }

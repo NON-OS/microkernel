@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! What `nonos dev publish` reads of a built app: its manifest, as text and
 //! as nonos dev holds it, the program, its start tag and the recipe
-//! digest, each refusal said as the command line.
+//! digest, the trailer, root and receipt, each refusal said as the command
+//! line.
 
 use alloc::format;
 use alloc::string::String;
@@ -33,7 +34,11 @@ pub(super) struct Read {
     pub tag: Vec<u8>,
     pub trailer: Vec<u8>,
     pub root: [u8; 32],
+    pub receipt: Vec<u8>,
 }
+
+/// More than a receipt nonos dev build writes, which carries no quote.
+const RECEIPT_MAX: u32 = 64 * 1024;
 
 fn recipe(hex: &[u8]) -> Option<[u8; 32]> {
     let text = core::str::from_utf8(hex).ok()?.trim();
@@ -61,8 +66,10 @@ pub(super) fn read(state: &mut State, name: &str) -> Result<Read, String> {
         file(state, &layout::start_tag(name), nonos_libc::DEV_TAG_LEN as u32 + 1),
         file(state, &layout::trailer(name), 4096),
         file(state, &layout::root(name), 33),
+        file(state, &layout::receipt(name), RECEIPT_MAX),
     );
-    let (Ok(text), Ok(program), Ok(hex), Ok(tag), Ok(trailer), Ok(root)) = built else {
+    let (Ok(text), Ok(program), Ok(hex), Ok(tag), Ok(trailer), Ok(root), Ok(receipt)) = built
+    else {
         return Err(format!("nonos dev publish: {name} is not built; run nonos dev build {name}"));
     };
     let recipe = recipe(&hex).ok_or_else(|| {
@@ -71,5 +78,5 @@ pub(super) fn read(state: &mut State, name: &str) -> Result<Read, String> {
     let root = <[u8; 32]>::try_from(root.as_slice()).map_err(|_| {
         format!("nonos dev publish: {name}/out/{name}.root does not read; build it again")
     })?;
-    Ok(Read { manifest, text, program, recipe, tag, trailer, root })
+    Ok(Read { manifest, text, program, recipe, tag, trailer, root, receipt })
 }

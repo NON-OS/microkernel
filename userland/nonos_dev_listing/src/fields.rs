@@ -16,9 +16,9 @@
 //! The entry and its one release for an app built on this machine. The id
 //! is `community.` and the name, which puts it under Community; the hashes
 //! are BLAKE3-256 of the program and of the manifest file; its trailer
-//! hash is BLAKE3-256 of the v5 trailer of nonos_dev_root; its proof
-//! anchors are the recipe digest (0), BLAKE3-256 of the start tag (1) and
-//! the developer root the trailer folds to (2); and it is free.
+//! hash is BLAKE3-256 of the v5 trailer of nonos_dev_root; its proof anchors
+//! are the recipe digest (0), BLAKE3-256 of the start tag (1), the developer
+//! root the trailer folds to (2) and BLAKE3-256 of the receipt (3); it is free.
 
 use alloc::format;
 use alloc::string::String;
@@ -45,10 +45,11 @@ pub struct Built<'a> {
     /// The start tag `nonos dev build` wrote, which the kernel checks at
     /// every start on this machine.
     pub tag: &'a [u8],
-    /// The v5 trailer and developer root nonos dev build wrote for the
-    /// program and its required capabilities (nonos_dev_root).
+    /// The v5 trailer, developer root (nonos_dev_root) and receipt
+    /// (abi/receipt_chain.md) nonos dev build wrote for the program.
     pub trailer: &'a [u8],
     pub root: [u8; 32],
+    pub receipt: &'a [u8],
     pub publisher_name: &'a str,
     pub description: &'a str,
 }
@@ -73,7 +74,7 @@ pub fn release(p: &Parts) -> CapsuleRelease {
             guest_policy: Vec::new(),
             chunk_root: [0; 32],
             content_len: 0,
-            proof_anchors: vec![p.recipe, p.tag_hash, p.root],
+            proof_anchors: vec![p.recipe, p.tag_hash, p.root, p.receipt_hash],
             release_attest_sig: [0; 65],
         }),
         validation: ValidationReport {

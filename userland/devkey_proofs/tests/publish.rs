@@ -35,6 +35,7 @@ fn doc(key: [u8; 32]) -> Vec<u8> {
         tag: b"the start tag of this machine",
         trailer: b"the v5 trailer of the program",
         root: [5; 32],
+        receipt: b"the receipt of the build",
         publisher_name: "this machine",
         description: "a first app",
     };

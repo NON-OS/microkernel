@@ -469,6 +469,8 @@ name = "nonos_dev"
 version = "0.1.0"
 dependencies = [
  "blake3",
+ "nonos_hash",
+ "nonos_receipt",
 ]
 
 [[package]]
@@ -558,6 +560,13 @@ dependencies = [
 [[package]]
 name = "nonos_policy_proto"
 version = "0.3.0"
+
+[[package]]
+name = "nonos_receipt"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+]
 
 [[package]]
 name = "nonos_route_choice"

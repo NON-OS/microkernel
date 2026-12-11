@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! What varies between two listings of apps built here: the name, the
 //! digests, the capabilities in the manifest words, the trailer hash and
-//! the three proof anchors, and the free text. Everything else in a listing follows from these
+//! the four proof anchors, and the free text. Everything else in a listing follows from these
 //! (fields.rs), so a key holder rebuilds the listing from them and signs
 //! only bytes that rebuild exactly (seal.rs).
 
@@ -39,6 +39,7 @@ pub struct Parts {
     pub tag_hash: [u8; 32],
     pub trailer_hash: [u8; 32],
     pub root: [u8; 32],
+    pub receipt_hash: [u8; 32],
     pub publisher_name: String,
     pub description: String,
 }
@@ -61,6 +62,7 @@ pub fn parts(b: &Built<'_>) -> Parts {
         tag_hash: *blake3::hash(b.tag).as_bytes(),
         trailer_hash: *blake3::hash(b.trailer).as_bytes(),
         root: b.root,
+        receipt_hash: *blake3::hash(b.receipt).as_bytes(),
         publisher_name: String::from(b.publisher_name),
         description: String::from(b.description),
     }
@@ -72,7 +74,7 @@ fn printable(text: &str) -> bool {
 
 /// Whether the parts could have come from a build here: a name a manifest
 /// may carry, phrases of the table in its order with none twice, plain
-/// printable text within its bound, and a trailer and root. The key holder
+/// printable text within its bound, and a trailer, root and receipt. The key holder
 /// does not see the program, so it cannot fold the trailer; the market,
 /// which has the package hash and the phrases, checks the root it names.
 pub fn plausible(p: &Parts) -> bool {
@@ -88,6 +90,6 @@ pub fn plausible(p: &Parts) -> bool {
             None => false,
         }
     });
-    let proved = p.trailer_hash != [0; 32] && p.root != [0; 32];
+    let proved = [p.trailer_hash, p.root, p.receipt_hash].iter().all(|h| *h != [0; 32]);
     name_ok && words_ok && proved && printable(&p.publisher_name) && printable(&p.description)
 }

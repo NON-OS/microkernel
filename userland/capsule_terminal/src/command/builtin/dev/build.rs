@@ -64,12 +64,12 @@ fn prepare(state: &mut State, args: &[&[u8]]) -> Result<Plan, String> {
             "nonos dev build: a {lang} app is not built on this machine yet; a rust one is"
         ));
     };
-    let archive = super::sources::archive(state, name)?;
+    let (archive, tree) = super::sources::archive(state, name)?;
     let dir = abspath(state, name.as_bytes());
     let required = manifest.required;
     Ok(Plan {
         archive,
         script: run,
-        after: Box::new(Built { dir, name: name.into(), required, ceiling, recipe }),
+        after: Box::new(Built { dir, name: name.into(), required, ceiling, recipe, tree }),
     })
 }

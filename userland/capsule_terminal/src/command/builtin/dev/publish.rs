@@ -62,6 +62,7 @@ pub fn prepare(state: &mut State, args: &[&[u8]]) -> Option<PublishJob> {
         tag: &r.tag,
         trailer: &r.trailer,
         root: r.root,
+        receipt: &r.receipt,
         publisher_name: "this machine",
         description: &description,
     };

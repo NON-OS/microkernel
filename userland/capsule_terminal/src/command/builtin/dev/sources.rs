@@ -21,18 +21,20 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use nonos_app_skeleton::clients::vfs::{list_paths, read_file};
-use nonos_dev::{is_source, tar, SOURCES_MAX};
+use nonos_dev::{is_source, over, tar, SOURCES_MAX, TREE_DOMAIN};
 
 use super::super::fs::{abspath, pid};
 use crate::term::state::State;
 
-/// The app sources as one archive, or the line saying why not.
-pub(super) fn archive(state: &mut State, name: &str) -> Result<Vec<u8>, String> {
+/// The sources of the app as one archive, and their tree hash for the receipt
+/// (nonos_dev::over), or the line saying why not.
+pub(super) fn archive(state: &mut State, name: &str) -> Result<(Vec<u8>, [u8; 32]), String> {
     let files = sources(state, name)?;
     let refs: Vec<(&str, &[u8])> = files.iter().map(|(p, b)| (p.as_str(), b.as_slice())).collect();
-    tar(&refs).map_err(|_| {
-        alloc::format!("nonos dev build: a file in {name}/ has a name an archive cannot carry")
-    })
+    let unnamed =
+        || alloc::format!("nonos dev build: a file in {name}/ has a name an archive cannot carry");
+    let tree = over(TREE_DOMAIN, &refs).ok_or_else(unnamed)?;
+    Ok((tar(&refs).map_err(|_| unnamed())?, tree))
 }
 
 /// Every source in the folder of the app, by its path there, in name order.
