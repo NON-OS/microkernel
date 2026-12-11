@@ -46,6 +46,17 @@ impl Renderer {
     /// layer a frame this size needs. The old layer is let go before the new
     /// one is asked for, so a resize never holds two.
     pub fn render(&mut self, city: &City, now: u64, f: &mut Frame) -> Result<Camera, NoRoom> {
+        self.render_with(city, now, now, f)
+    }
+
+    /// As `render`, with decoration on its own clock (`scene::render_with`).
+    pub fn render_with(
+        &mut self,
+        city: &City,
+        now: u64,
+        deco: u64,
+        f: &mut Frame,
+    ) -> Result<Camera, NoRoom> {
         let (w, h) = (f.width(), f.height());
         let cam = Camera::fit(blocks(city), w, h);
         let key = (w, h, blocks(city));
@@ -61,7 +72,7 @@ impl Renderer {
             self.drawn_for = Some(key);
         }
         f.copy_rows(&self.layer);
-        objects(city, now, f, &cam);
+        objects(city, (now, deco), f, &cam);
         Ok(cam)
     }
 }

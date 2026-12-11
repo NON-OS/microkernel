@@ -49,4 +49,4 @@ mod water;
 pub use cached::{NoRoom, Renderer};
 pub use frame::Frame;
 pub use iso::Camera;
-pub use scene::{render, BROWNOUT_LIGHT};
+pub use scene::{render, render_with, BROWNOUT_LIGHT};

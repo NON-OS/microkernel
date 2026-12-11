@@ -24,6 +24,7 @@ mod app;
 mod app_look;
 mod clock;
 mod command;
+mod deco;
 mod fault;
 mod grade;
 mod feet;

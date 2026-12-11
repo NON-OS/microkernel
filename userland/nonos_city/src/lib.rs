@@ -27,6 +27,6 @@ mod stats;
 pub mod world;
 
 pub use recorder::Tape;
-pub use render::{render, Frame, NoRoom, Renderer};
+pub use render::{render, render_with, Frame, NoRoom, Renderer};
 pub use stats::Stats;
 pub use world::City;

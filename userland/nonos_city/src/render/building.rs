@@ -78,7 +78,7 @@ pub fn draw(
     cam: &Camera,
     city: &City,
     id: usize,
-    now: u64,
+    (now, deco): (u64, u64),
     (light, haze): (u32, u32),
 ) {
     let b = &city.buildings[id];
@@ -102,14 +102,14 @@ pub fn draw(
     let p = Prism { cx, cy, a, h, top: 0, left: 0, right: 0 };
     if task.is_some_and(|t| t.failed > 0) {
         super::damage::cracks(f, &p, id as u32);
-        super::damage::smoke(f, &p, now, id as u32);
+        super::damage::smoke(f, &p, deco, id as u32);
     }
     let on_it = |a: &&Agent| a.building == Some(id) && !a.halted;
     let worked = city.agents.iter().any(|a| on_it(&a));
     if worked || now.saturating_sub(b.edited_ms) < SCAFFOLD_MS {
         super::scaffold::scaffold(f, &p);
         for (k, a) in city.agents.iter().filter(on_it).enumerate() {
-            let climb = ((now / 90) as i32 + a.id as i32 * 7 + k as i32 * 5) % p.h.max(1);
+            let climb = ((deco / 90) as i32 + a.id as i32 * 7 + k as i32 * 5) % p.h.max(1);
             let x = cx - p.a - 2 + k as i32 * 3;
             super::figure::figure(f, x, eave(&p, -p.a) + p.h - climb, cam.hw, agent(a.id));
         }

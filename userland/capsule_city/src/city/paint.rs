@@ -36,6 +36,8 @@ use super::mode::Mode;
 pub fn paint(app: &mut CityApp, fb: &mut PaintBuffer) {
     let (w, h, stride) = (fb.width, fb.height, fb.stride_words as usize);
     let now = app.now;
+    app.deco = super::deco::advance(app.deco, nonos_toolkit::animation::enabled());
+    let deco = app.deco;
     let visiting = match app.hud.mode {
         Mode::Spectate => app.square.agora.peers.get(app.square.picked).map(|p| p.log_id),
         _ => None,
@@ -76,7 +78,7 @@ pub fn paint(app: &mut CityApp, fb: &mut PaintBuffer) {
         let (scene, owner) = (&mut app.scene, &app.feet.owner);
         marks = Some(street(scene, owner, city, at, fb.pixels, stride, (w as usize, h as usize)));
     } else {
-        match app.looks.draw(app.look, city, at, (fb.pixels, stride), (w, h)) {
+        match app.looks.draw(app.look, city, (at, deco), (fb.pixels, stride), (w, h)) {
             Ok(()) => super::look_lines::painted(&mut app.look_said, app.look, (w, h)),
             Err(why) => app.hud.faults.raise(now, Fault::Paint(why)),
         }

@@ -63,11 +63,20 @@ pub fn blocks(city: &City) -> u32 {
 }
 
 /// Draws `city` as it stands at `now` (the replay clock, in log time) and
-/// returns the camera it used, for whatever is drawn over it.
+/// returns the camera it used, for whatever is drawn over it. Decoration
+/// moves with `now` too, as a replay draws it.
 pub fn render(city: &City, now: u64, f: &mut Frame) -> Camera {
+    render_with(city, now, now, f)
+}
+
+/// As `render`, with decoration (smoke, steam, a climbing figure) drawn at
+/// `deco`, a clock of its own: what the records say is drawn at `now`, and
+/// nothing decorative moves with it. A `deco` that stands still draws a city
+/// in which nothing moves but what the records changed.
+pub fn render_with(city: &City, now: u64, deco: u64, f: &mut Frame) -> Camera {
     let cam = Camera::fit(blocks(city), f.width(), f.height());
     backdrop(f, &cam, blocks(city));
-    objects(city, now, f, &cam);
+    objects(city, (now, deco), f, &cam);
     cam
 }
 
@@ -83,7 +92,7 @@ pub fn backdrop(f: &mut Frame, cam: &Camera, blocks: u32) {
 
 /// Everything the records put on the backdrop: shadows, then buildings and
 /// landmarks back to front, the brownout, the sparks.
-pub fn objects(city: &City, now: u64, f: &mut Frame, cam: &Camera) {
+pub fn objects(city: &City, (now, deco): (u64, u64), f: &mut Frame, cam: &Camera) {
     let cam = *cam;
     for id in 0..city.buildings.len() {
         let (cx, cy, a) = building::base(&cam, city, id);
@@ -104,13 +113,13 @@ pub fn objects(city: &City, now: u64, f: &mut Frame, cam: &Camera) {
     for item in items {
         match item {
             Item::Landmark(HALL_BLOCK) => hall::draw(f, &cam, city),
-            Item::Landmark(PLANT_BLOCK) => plant::draw(f, &cam, city, now),
+            Item::Landmark(PLANT_BLOCK) => plant::draw(f, &cam, city, deco),
             Item::Landmark(KERNEL_BLOCK) => kernel::draw(f, &cam, city, now),
             Item::Landmark(HARBOUR_BLOCK) => harbour::draw(f, &cam, city, now),
             Item::Landmark(_) => agora::draw(f, &cam, city, now),
             Item::Building(i) => {
                 let haze = ((near - depth(city, item)) * HAZE_FAR / (near - far).max(1)) as u32;
-                building::draw(f, &cam, city, i, now, (light, haze))
+                building::draw(f, &cam, city, i, (now, deco), (light, haze))
             }
         }
     }

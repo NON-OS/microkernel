@@ -95,7 +95,7 @@ impl Looks {
         &mut self,
         look: Look,
         city: &City,
-        at: u64,
+        (at, deco): (u64, u64),
         (px, stride): (&mut [u32], usize),
         (w, h): (u32, u32),
     ) -> Result<(), &'static str> {
@@ -116,7 +116,7 @@ impl Looks {
         }
         let mut f = Frame::new(px, stride, w, h).ok_or(TOO_FEW_PIXELS)?;
         if look == Look::Model {
-            return self.model.render(city, at, &mut f).map(|_| ()).map_err(|_| NO_ROOM);
+            return self.model.render_with(city, at, deco, &mut f).map(|_| ()).map_err(|_| NO_ROOM);
         }
         let cam = Camera::fit(city.next_block.max(FIRST_DISTRICT), w as i32, h as i32);
         blueprint::draw(city, at, &mut f, &cam);

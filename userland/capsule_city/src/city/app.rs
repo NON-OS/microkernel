@@ -64,6 +64,8 @@ pub struct CityApp {
     pub(super) clock: Clock,
     pub(super) last_look: Option<u64>,
     pub(super) now: u64,
+    /// The clock decoration is drawn at (deco.rs).
+    pub(super) deco: u64,
 }
 
 pub fn new_id() -> [u8; 16] {
@@ -95,6 +97,7 @@ impl CityApp {
             clock,
             last_look: None,
             now: 0,
+            deco: 0,
         };
         app.hud.look = app.look.name();
         match super::frametime::recorded() {
