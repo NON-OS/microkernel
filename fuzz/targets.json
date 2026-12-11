@@ -669,6 +669,10 @@
     {
       "crate": "nonos-proof-bundle",
       "target": "parse"
+    },
+    {
+      "crate": "userland/nsh_attest_proofs",
+      "target": "attest_client_policy"
     }
   ],
   "not_in_ci": [
