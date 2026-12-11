@@ -228,5 +228,7 @@ it; none won, so none is in the engine.
   AMX classes, three pairs each, with and without closures. The row
   kernel prefetches 0x700 bytes ahead of the row it reads; four rows
   864 bytes apart put that inside rows already being read, so the
-  prefetch no longer runs ahead. A later attempt has to prefetch for
-  the group, not the row.
+  prefetch no longer runs ahead. Prefetching the next four rows' block
+  in its place narrowed the loss but kept it: VNNI 18.78 to 17.58 and
+  AMX 18.73 to 17.10 tok/s, no pair of six faster. One row at a time
+  stays, for Q6_K too.
