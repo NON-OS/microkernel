@@ -5,6 +5,9 @@ edition = "2021"
 license = "AGPL-3.0"
 description = "Enroll capsule, kernel and bootloader measurements and emit the v4 trailers the attestation gates check"
 
+[package.metadata.nonos]
+test-lane = true
+
 [[bin]]
 name = "nonos-stark-enroll"
 path = "src/main.rs"
