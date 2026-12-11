@@ -11,7 +11,7 @@ build = "build.rs"
 # lane it would read a tree with no ELFs in it.
 [package.metadata.nonos]
 test-lane = true
-test-args = "--lib --bins --test host_trust --test release"
+test-args = "--lib --bins --test host_trust --test release --test release_vectors"
 
 [lib]
 name = "nonos_capsule_sign"
@@ -38,6 +38,12 @@ path = "tests/artifacts.rs"
 [[test]]
 name = "release"
 path = "tests/release.rs"
+
+# The real 0.9.4 release signatures and forgeries of them, each with the
+# verdict the verifier must give (tests/vectors).
+[[test]]
+name = "release_vectors"
+path = "tests/release_vectors.rs"
 
 # uninlined_format_args is a purely stylistic lint whose default level has
 # moved between clippy versions, so pin it here to keep CI deterministic
