@@ -329,7 +329,7 @@ let
     dontConfigure = true;
     buildPhase = ''
       export HOME=$TMPDIR
-      CC=clang MUSL_TARBALL=${pkgs.musl.src} bash userland/nonos_musl/build.sh $TMPDIR/musl
+      MUSL_CC=clang MUSL_TARBALL=${pkgs.musl.src} bash userland/nonos_musl/build.sh $TMPDIR/musl
       export NONOS_RT=${linuxBuiltins}/lib/libclang_rt.builtins-x86_64.a
       NONOS_CC=$TMPDIR/musl/nonos-cc HOST_PYTHON=${pkgs.python314}/bin/python3.14 JOBS=$NIX_BUILD_CORES \
         bash userland/nonos_cpython/build.sh $TMPDIR/py
