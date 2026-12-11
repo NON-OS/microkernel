@@ -23,6 +23,7 @@ use agent_graph::rules::{loop_ended, repeats};
 use super::applied::Applied;
 use super::error::ForgeError;
 use super::steps::Work;
+use crate::agents::AGAIN;
 use crate::engine::Engine;
 use crate::tree::Change;
 
@@ -98,10 +99,6 @@ pub fn rewind<E: Engine>(
     w.rec.emit(i, n, Event::Rewound { tree: base, why })?;
     Ok(Next::Retry(told))
 }
-
-/// What a second attempt in a row that changed nothing adds.
-const AGAIN: &str = "\nTwice now an answer changed nothing. Write each file the failure \
-                     is in again with FILE:, in full, changed where the failure shows.";
 
 /// The line that opens what an attempt that changed nothing passes on.
 const STANDS: &str = "\n\nWhat the attempt before was told still stands:\n";

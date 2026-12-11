@@ -19,7 +19,10 @@
 //! one, and told to write the file in full, and the loop guard ends a task
 //! that keeps on, so its attempts are not spent on answers that do nothing.
 
+use agent_forge::agents::{MEND, WHOLE};
 use agent_graph::Unit;
+
+use super::close_tests::NEAR;
 
 use crate::project::{config, run, script, BAD, GOOD};
 use crate::script::Script;
@@ -57,4 +60,18 @@ fn the_loop_guard_ends_a_task_that_keeps_answering_nothing() {
     let (outcome, _s) = run(&mut engine, &cfg);
     assert!(!outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
     assert_eq!(coders(&engine).len(), 4, "the third empty answer in a row ends it");
+}
+
+#[test]
+fn a_coder_asked_for_the_whole_file_is_not_also_asked_for_an_edit() {
+    let mut cfg = config(false);
+    cfg.limit.set(Unit::Attempts, 4);
+    let mut engine = script(&[NEAR, EMPTY, EMPTY, GOOD]);
+    let (outcome, _s) = run(&mut engine, &cfg);
+    assert!(outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
+    let shown = engine.shown("coder");
+    assert!(shown[1].contains(MEND) && !shown[1].contains(TWICE), "{}", shown[1]);
+    let twice = &shown[3];
+    assert!(twice.contains(TWICE) && twice.contains(WHOLE), "{twice}");
+    assert!(!twice.contains(MEND), "two asks that disagree: {twice}");
 }

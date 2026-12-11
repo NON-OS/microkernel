@@ -30,7 +30,7 @@ mod verdict;
 mod view;
 mod written;
 
-pub use close::{close, MEND, TESTS_FAILED, WHOLE};
+pub use close::{close, AGAIN, MEND, TESTS_FAILED, WHOLE};
 pub use coder::{coder, titled, CoderBrief};
 pub use edits::{edits, Edit};
 pub use lang::Lang;
