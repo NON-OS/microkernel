@@ -12,15 +12,15 @@ use super::spec::ToolCapsule;
 
 /// Add the development tools this build enables. A release build, or a kernel
 /// without the feature of the tool, adds none.
-#[allow(unused_variables)]
+#[cfg(not(all(feature = "nonos-dev-attest", feature = "nonos-capsule-wasm")))]
+pub(super) fn push(_tools: &mut Vec<ToolCapsule>) {}
+
+/// wasm, the WebAssembly runtime (userland/nonos_wasm): a development image
+/// alone. Its signed artifacts exist only where a development seal signed the
+/// dev set, so neither a release build nor a kernel without
+/// nonos-capsule-wasm names them.
+#[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-wasm"))]
 pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
-    /*
-     * wasm, the WebAssembly runtime (userland/nonos_wasm): a development
-     * image alone. Its signed artifacts exist only where a development seal
-     * signed the dev set, so neither a release build nor a kernel without
-     * nonos-capsule-wasm names them.
-     */
-    #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-wasm"))]
     tools.push(tool_capsule!(
         "tool.wasm",
         5218,
