@@ -49,6 +49,7 @@ mod declared;
 mod fold;
 mod gate;
 pub(crate) mod plain;
+pub(crate) mod plain_low;
 mod scalar;
 mod set;
 mod tiles;

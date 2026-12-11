@@ -49,6 +49,7 @@ mod prefix;
 mod prune;
 mod quant_golden;
 mod quant_k;
+mod quant_low;
 mod quant_q5;
 mod quant_q5_more;
 mod quant_q8;

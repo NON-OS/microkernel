@@ -53,7 +53,7 @@ impl Act {
                 q8_0::quantize(x, &mut d, &mut qs);
                 Act::Q8_0 { ty, d, qs }
             }
-            GgmlType::Q4K | GgmlType::Q5K | GgmlType::Q6K => {
+            GgmlType::Q2K | GgmlType::Q3K | GgmlType::Q4K | GgmlType::Q5K | GgmlType::Q6K => {
                 let n = x.len() / q8_k::QK;
                 let (mut d, mut qs, mut bsums) =
                     (vec![0f32; n], vec![0i8; x.len()], vec![0i16; n * 16]);

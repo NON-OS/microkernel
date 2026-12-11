@@ -16,8 +16,8 @@
 //! One weight row against an activation, and a row widened to f32.
 
 use super::f16::f16_to_f32;
-use super::{q4_0, q4_k, q5_0, q5_1, q5_k, q6_k, q8_0, Act, GgmlType};
-use crate::kernels::{plain, Kernels};
+use super::{q2_k, q3_k, q4_0, q4_k, q5_0, q5_1, q5_k, q6_k, q8_0, Act, GgmlType};
+use crate::kernels::{plain, plain_low, Kernels};
 
 impl Act {
     /// The dot product of one row of the weight type this was quantized for.
@@ -29,6 +29,8 @@ impl Act {
             Act::Q8_0 { d, qs, .. } => k.q8_0(row, d, qs),
             Act::Q8K { ty: GgmlType::Q4K, d, qs, bsums } => k.q4_k(row, d, qs, bsums),
             Act::Q8K { ty: GgmlType::Q5K, d, qs, bsums } => plain::q5_k_row(row, d, qs, bsums),
+            Act::Q8K { ty: GgmlType::Q2K, d, qs, bsums } => plain_low::q2_k_row(row, d, qs, bsums),
+            Act::Q8K { ty: GgmlType::Q3K, d, qs, .. } => plain_low::q3_k_row(row, d, qs),
             Act::Q8K { d, qs, bsums, .. } => k.q6_k(row, d, qs, bsums),
             Act::F16(x) => {
                 let w = row.chunks_exact(2).map(|b| f16_to_f32(u16::from_le_bytes([b[0], b[1]])));
@@ -54,6 +56,8 @@ pub fn dequantize_row(ty: GgmlType, row: &[u8], out: &mut [f32]) {
         GgmlType::Q4_0 => q4_0::dequantize(row, out),
         GgmlType::Q5_0 => q5_0::dequantize(row, out),
         GgmlType::Q5_1 => q5_1::dequantize(row, out),
+        GgmlType::Q2K => q2_k::dequantize(row, out),
+        GgmlType::Q3K => q3_k::dequantize(row, out),
         GgmlType::Q4K => q4_k::dequantize(row, out),
         GgmlType::Q5K => q5_k::dequantize(row, out),
         GgmlType::Q6K => q6_k::dequantize(row, out),

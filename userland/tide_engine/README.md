@@ -21,7 +21,7 @@ memory and sizes.
 | Module | What it holds |
 |---|---|
 | `gguf` | The header parsed from the first bytes of the file; strings, arrays and tensors stay ranges into it |
-| `quant` | f16, Q8_0, Q4_0, Q5_0, Q5_1, Q4_K, Q5_K, Q6_K weights (the formats stock K_M and K_S files mix), each read as llama.cpp reads it (tide_engine_proofs `golden/`); Q8_0 and Q8_K activations; one dot product per row |
+| `quant` | f16, Q8_0, Q4_0, Q5_0, Q5_1, Q4_K, Q5_K, Q6_K weights (the formats stock K_M and K_S files mix) and Q2_K and Q3_K (the low-bit mixes of the largest models), each read as llama.cpp reads it (tide_engine_proofs `golden/`); Q8_0 and Q8_K activations; one dot product per row |
 | `model` | the shape of the model, every layer tensors and the file span a layer covers, and where bytes live (`Store`) |
 | `forward` | RMS norm, RoPE, batched matmul, causal attention, a layer, logits |
 | `kv` | A session KV cache at 16, 8 or 4 bits a value, alone or on a shared prefix; truncation for refused drafts |

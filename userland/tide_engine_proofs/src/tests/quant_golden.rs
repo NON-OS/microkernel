@@ -16,7 +16,8 @@
 //! Every weight format Tide reads dequantizes as llama.cpp reference
 //! does, bit for bit, on the blocks of golden/ (golden/make_quants.py made
 //! them with gguf-py reference dequantizers): the formats stock K_M and
-//! K_S files mix, Q4_0, Q5_0, Q5_1, Q8_0, Q4_K, Q5_K and Q6_K.
+//! K_S files mix, Q4_0, Q5_0, Q5_1, Q8_0, Q4_K, Q5_K and Q6_K, and the
+//! low-bit Q2_K and Q3_K the largest models' mixes use.
 
 use tide_engine::quant::{dequantize_row, GgmlType};
 
@@ -61,6 +62,8 @@ fn the_new_formats_read_as_llama_cpp_reads_them() {
     check(GgmlType::Q4_0, include_str!("../../golden/q4_0.txt"));
     check(GgmlType::Q5_1, include_str!("../../golden/q5_1.txt"));
     check(GgmlType::Q5K, include_str!("../../golden/q5_k.txt"));
+    check(GgmlType::Q2K, include_str!("../../golden/q2_k.txt"));
+    check(GgmlType::Q3K, include_str!("../../golden/q3_k.txt"));
 }
 
 #[test]
@@ -73,9 +76,13 @@ fn the_formats_already_read_still_read_as_llama_cpp_reads_them() {
 
 #[test]
 fn ggml_numbers_and_sizes() {
-    for (code, ty, per, bytes) in
-        [(2, GgmlType::Q4_0, 32, 18), (7, GgmlType::Q5_1, 32, 24), (13, GgmlType::Q5K, 256, 176)]
-    {
+    for (code, ty, per, bytes) in [
+        (2, GgmlType::Q4_0, 32, 18),
+        (7, GgmlType::Q5_1, 32, 24),
+        (13, GgmlType::Q5K, 256, 176),
+        (10, GgmlType::Q2K, 256, 84),
+        (11, GgmlType::Q3K, 256, 110),
+    ] {
         assert_eq!(GgmlType::from_u32(code), Some(ty));
         assert_eq!((ty.code(), ty.block()), (code, (per, bytes)));
     }
