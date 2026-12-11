@@ -22,7 +22,7 @@ use alloc::vec;
 use alloc::vec::Vec;
 use core::sync::atomic::{AtomicU32, Ordering};
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 pub const MAGIC: u32 = 0x4E53_5049;
 pub const HDR_LEN: usize = 20;
@@ -50,10 +50,9 @@ pub fn call(port: u32, op: u16, body: &[u8]) -> Result<Vec<u8>, i32> {
     req[16..20].copy_from_slice(&(body.len() as u32).to_le_bytes());
     req[HDR_LEN..].copy_from_slice(body);
     let mut resp = vec![0u8; HDR_LEN + 4 + 16 + TRANSFER_MAX];
-    let (rp, rl) = (resp.as_mut_ptr(), resp.len());
-    let n = mk_ipc_call_timeout(port as u64, req.as_ptr(), req.len(), rp, rl, CALL_MS);
+    let n = ipc_call(port as u64, &req, &mut resp, CALL_MS);
     let n = usize::try_from(n).map_err(|_| E_IO)?;
-    reply(&resp[..n.min(rl)])
+    reply(&resp[..n.min(resp.len())])
 }
 
 /// A reply data when its status is 0; a reply shorter than its own
