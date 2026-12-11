@@ -13,8 +13,8 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""The showcase: the desktop, each base app opened from the Terminal by its
-name, then the City with its Agora and receipt panels, one screendump each.
+"""The showcase: the desktop, the City with its Agora and receipt panels,
+then each base app opened from the Terminal by its name, one screendump each.
 Every shot is judged non-uniform (shots.judge) and carries the mean frame
 time of the line that advanced while it was up (showcase_lines). With
 --frame-trace the frame trace of the compositor is turned on first (its chord,
@@ -33,17 +33,19 @@ from .showcase_lines import frame_time, spread
 
 # (screen, steps): a step is ("key", chord), ("open", label) typed in a
 # Terminal brought up with Ctrl+`, or ("city",) to wait for its first frame.
+# The City opens first, from the desktop, as the frame-rate gate opens it
+# (run.py): opened after other apps, its Terminal keys went to them.
 SCREENS = [
     ("desktop", []),
+    ("city", [("open", "city"), ("city",)]),
+    ("agora", [("key", "a")]),
+    ("receipt", [("key", "a"), ("key", "k")]),
     ("terminal", [("key", "ctrl+grave_accent")]),
     ("files", [("open", "files")]),
     ("browser", [("open", "browser")]),
     ("settings", [("open", "settings")]),
     ("processes", [("open", "processes")]),
     ("wallet", [("open", "wallet")]),
-    ("city", [("open", "city"), ("city",)]),
-    ("agora", [("key", "a")]),
-    ("receipt", [("key", "a"), ("key", "k")]),
 ]
 
 
@@ -101,13 +103,14 @@ def shoot(desk, args, out_dir, screen, steps):
     """One screen: its steps, a shot and its verdict. A step that does not
     come about (a frame never reached) is the failure of the shot, said and kept,
     and the next screen is still shot."""
-    try:
-        for s in steps:
+    for s in steps:
+        try:
             step(desk, s)
-    except RuntimeError as e:
-        print(f"[SHOWCASE] {args.size} {screen}: FAILED: {e}", flush=True)
-        return {"size": args.size, "screen": screen, "file": "", "source": None, "ms": None,
-                "p50": None, "p99": None, "verdict": f"FAILED: {e}"}
+        except RuntimeError as e:
+            why = f"FAILED: step {' '.join(s)}: {e}"
+            print(f"[SHOWCASE] {args.size} {screen}: {why}", flush=True)
+            return {"size": args.size, "screen": screen, "file": "", "source": None, "ms": None,
+                    "p50": None, "p99": None, "verdict": why}
     time.sleep(args.warm)
     before = desk.serial.text()
     time.sleep(args.window)

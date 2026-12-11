@@ -43,6 +43,11 @@ class Showcase(unittest.TestCase):
         for name in opened:
             self.assertIn(name, labels)
 
+    def test_the_city_opens_first_from_the_desktop_as_the_gate_opens_it(self):
+        names = [n for n, _ in SCREENS]
+        self.assertEqual(names[:2], ["desktop", "city"])
+        self.assertEqual(dict(SCREENS)["city"], [("open", "city"), ("city",)])
+
     def test_the_city_panels_come_after_the_city(self):
         names = [n for n, _ in SCREENS]
         self.assertLess(names.index("city"), names.index("agora"))
@@ -108,7 +113,7 @@ class Showcase(unittest.TestCase):
 
         args = type("A", (), {"size": "1920x1080"})()
         shot = shoot(Desk(), args, "/nonexistent", "city", [("city",)])
-        self.assertTrue(shot["verdict"].startswith("FAILED: the City's first [CITY-FT] line"))
+        self.assertTrue(shot["verdict"].startswith("FAILED: step city: the City's first [CITY-FT] line"))
 
     def test_an_index_with_nothing_judged_is_refused(self):
         with tempfile.TemporaryDirectory() as d:
