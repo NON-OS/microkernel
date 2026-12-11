@@ -2,6 +2,7 @@
 // NONOS Operating System
 // Copyright (C) 2026 NONOS Contributors
 pragma solidity 0.8.31;
+import {EvenSplit} from "../lib/EvenSplit.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {Guarded} from "../common/Guarded.sol";
@@ -86,12 +87,10 @@ abstract contract RegistryState is INoxReleaseRegistry, Guarded, ReentrancyGuard
     /// is empty.
     function _split(uint256 amount, address[] memory to) internal {
         held -= amount;
-        uint256 n = to.length;
-        if (n == 0) return _credit(treasury, amount);
-        uint256 share = amount / n;
-        for (uint256 i; i < n; ++i) {
+        (uint256 share, uint256 rest) = EvenSplit.split(amount, to.length);
+        for (uint256 i; i < to.length; ++i) {
             _credit(to[i], share);
         }
-        _credit(treasury, amount - share * n);
+        _credit(treasury, rest);
     }
 }

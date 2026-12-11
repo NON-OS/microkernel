@@ -3,6 +3,7 @@
 // Copyright (C) 2026 NONOS Contributors
 pragma solidity 0.8.31;
 import {IVerdictSink} from "../interfaces/INoxJury.sol";
+import {EvenSplit} from "../lib/EvenSplit.sol";
 import {Ids} from "../lib/Ids.sol";
 import {NoxFlow} from "../lib/NoxFlow.sol";
 import {JurySeats} from "./JurySeats.sol";
@@ -81,11 +82,11 @@ abstract contract JuryAppeal is JurySeats {
         if (failed || reversed || winners.length == 0) {
             _credit(d.appellant, d.deposit);
         } else {
-            uint256 share = d.deposit / winners.length;
+            (uint256 share, uint256 rest) = EvenSplit.split(d.deposit, winners.length);
             for (uint256 i; i < winners.length; ++i) {
                 _credit(winners[i], share);
             }
-            _credit(winners[0], d.deposit - share * winners.length);
+            _credit(winners[0], rest);
         }
         if (reversed) (d.outcome, d.winners) = (outcome, winners);
         _settleSeats(juryId, panels[juryId], true, d.outcome);

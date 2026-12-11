@@ -2,6 +2,7 @@
 // NONOS Operating System
 // Copyright (C) 2026 NONOS Contributors
 pragma solidity 0.8.31;
+import {EvenSplit} from "../lib/EvenSplit.sol";
 import {ProofState} from "./ProofState.sol";
 
 /// @notice Judging a proof bounty after its reveal window. A jury of five
@@ -75,24 +76,22 @@ abstract contract ProofJudging is ProofState {
         for (uint256 i; i < b.claims; ++i) {
             if (b.revealed & (1 << i) != 0) ++n;
         }
-        uint256 share = b.reward / n;
+        (uint256 share, uint256 rest) = EvenSplit.split(b.reward, n);
         for (uint256 i; i < b.claims; ++i) {
             if (b.revealed & (1 << i) != 0) _credit(bond.ownerOf(b.claimants[i]), share);
         }
         held -= b.reward;
-        _credit(treasury, b.reward - share * n);
+        _credit(treasury, rest);
         _close(b, treasury, 0);
         emit Defaulted(bountyId, n);
     }
 
     function _payJurors(uint256 fee, address[] calldata winners) private {
         held -= fee;
-        uint256 n = winners.length;
-        if (n == 0) return _credit(treasury, fee);
-        uint256 share = fee / n;
-        for (uint256 i; i < n; ++i) {
+        (uint256 share, uint256 rest) = EvenSplit.split(fee, winners.length);
+        for (uint256 i; i < winners.length; ++i) {
             _credit(winners[i], share);
         }
-        _credit(treasury, fee - share * n);
+        _credit(treasury, rest);
     }
 }

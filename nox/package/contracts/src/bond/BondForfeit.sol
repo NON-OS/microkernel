@@ -4,6 +4,7 @@
 pragma solidity 0.8.31;
 import {BondState} from "./BondState.sol";
 import {DrawTree} from "../lib/DrawTree.sol";
+import {EvenSplit} from "../lib/EvenSplit.sol";
 
 /// @notice The price of a jury seat badly kept: a juror that did not reveal,
 /// or revealed other than the verdict, loses part of its bond to the jurors
@@ -25,11 +26,11 @@ abstract contract BondForfeit is BondState {
             taken += _take(losers[i], each);
         }
         if (taken == 0) return 0;
-        uint256 share = winners.length == 0 ? 0 : taken / winners.length;
+        (uint256 share, uint256 rest) = EvenSplit.split(taken, winners.length);
         for (uint256 i; i < winners.length; ++i) {
             credit[winners[i]] += share;
         }
-        _distribute(taken - share * winners.length);
+        _distribute(rest);
     }
 
     function _take(bytes32 machineId, uint256 want) private returns (uint256 amount) {
