@@ -15,8 +15,9 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 #
 # Fuzz targets for the browser document, address, response and cookie
-# parsers, its stylesheet parser and cascade, its web font path and its image
-# decoders, mounted by capsule_browser_proofs. Run one with:
+# parsers, its regular expression engine, its stylesheet parser and cascade,
+# its web font path and its image decoders, mounted by
+# capsule_browser_proofs. Run one with:
 # cargo +nightly-2026-01-16 fuzz run <target>
 
 [package]
@@ -80,6 +81,13 @@ bench = false
 [[bin]]
 name = "cookie"
 path = "fuzz_targets/cookie.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "regex"
+path = "fuzz_targets/regex.rs"
 test = false
 doc = false
 bench = false

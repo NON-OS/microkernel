@@ -346,6 +346,10 @@
     },
     {
       "crate": "userland/capsule_browser_proofs",
+      "target": "regex"
+    },
+    {
+      "crate": "userland/capsule_browser_proofs",
       "target": "page_image"
     },
     {
