@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use core::sync::atomic::Ordering;
+use core::sync::atomic::Ordering::{self, Relaxed};
 
 use super::super::types::{InputEvent, RegistryError};
 use super::posted_at::posted_ns;
@@ -37,7 +37,10 @@ pub fn post_input_from(pid: u32, ev: InputEvent) -> Result<(), RegistryError> {
 /// `poster` is the thread group of the posting process, 0 for the kernel.
 fn post_stamped(mut ev: InputEvent, source: u8, poster: u32) -> Result<(), RegistryError> {
     ev.flags = stamp(ev.flags, source);
-    ev.timestamp_ns = posted_ns(crate::sys::clock::since_boot_ms());
+    let (boot, hz) =
+        (crate::sys::clock::BOOT_TSC.load(Relaxed), crate::sys::clock::TSC_HZ.load(Relaxed));
+    let ticks = crate::sys::clock::rdtsc().saturating_sub(boot);
+    ev.timestamp_ns = posted_ns(ticks, hz, crate::sys::clock::since_boot_ms());
     if ev.kind >= KIND_DIAG_BASE {
         let slot = (ev.kind - KIND_DIAG_BASE) as usize;
         if let Some(c) = DIAG.get(slot) {
@@ -61,7 +64,10 @@ fn post_stamped(mut ev: InputEvent, source: u8, poster: u32) -> Result<(), Regis
 /// code holds it. The caller keeps the event and tries again next tick.
 pub fn try_post_input(mut ev: InputEvent) -> Option<Result<(), RegistryError>> {
     ev.flags = stamp(ev.flags, KERNEL);
-    ev.timestamp_ns = posted_ns(crate::sys::clock::since_boot_ms());
+    let (boot, hz) =
+        (crate::sys::clock::BOOT_TSC.load(Relaxed), crate::sys::clock::TSC_HZ.load(Relaxed));
+    let ticks = crate::sys::clock::rdtsc().saturating_sub(boot);
+    ev.timestamp_ns = posted_ns(ticks, hz, crate::sys::clock::since_boot_ms());
     let mut ring = RING.try_lock()?;
     let r = push(&mut ring, ev);
     drop(ring);

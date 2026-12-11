@@ -19,11 +19,18 @@
 //! two presses (a double click on a title bar, a word picked in the Terminal)
 //! measures when they came, not when it got round to reading them, and no
 //! poster can date an event. Nanoseconds since boot on the clock
-//! `mk_uptime_ms` reads, at its millisecond grain, so an app can compare an
-//! the time of the event with its own clock. Proven in kernel_proofs::input_posted_at.
+//! `mk_uptime_ms` reads: the cycle counter ticks past the clock zero at
+//! its rate, the two the clock page gives user code (BOOT_TSC, TSC_HZ), so
+//! the compositor dates the frame that shows the event on the same clock to
+//! the nanosecond. With no rate known, the milliseconds since boot. Proven in
+//! kernel_proofs::input_posted_at.
 
-/// `since_boot_ms` as the nanoseconds put on an event; the last
-/// representable nanosecond for a time past it, never a wrapped one.
-pub(crate) fn posted_ns(since_boot_ms: u64) -> u64 {
-    since_boot_ms.saturating_mul(1_000_000)
+/// The nanoseconds put on an event: `ticks` of a counter at `hz` past the
+/// clock zero, or `since_boot_ms` when `hz` is 0; the last representable
+/// nanosecond for a time past it, never a wrapped one.
+pub(crate) fn posted_ns(ticks: u64, hz: u64, since_boot_ms: u64) -> u64 {
+    if hz == 0 {
+        return since_boot_ms.saturating_mul(1_000_000);
+    }
+    u64::try_from(ticks as u128 * 1_000_000_000 / hz as u128).unwrap_or(u64::MAX)
 }
