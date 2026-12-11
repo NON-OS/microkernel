@@ -56,6 +56,7 @@ pub(super) fn publish(state: &mut State, args: &[&[u8]]) -> bool {
         manifest_bytes: &r.text,
         program: &r.program,
         recipe: r.recipe,
+        tag: &r.tag,
         package_path: &r.path,
         publisher_name: "this machine",
         description: &description,

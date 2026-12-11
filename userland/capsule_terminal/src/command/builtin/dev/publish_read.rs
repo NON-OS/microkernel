@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! What `nonos dev publish` reads of a built app: its manifest, as text and
-//! as nonos dev holds it, the program, the recipe digest and where the
-//! program lies, each refusal said as the command line.
+//! as nonos dev holds it, the program, its start tag, the recipe digest
+//! and where the program lies, each refusal said as the command line.
 
 use alloc::format;
 use alloc::string::String;
@@ -30,6 +30,7 @@ pub(super) struct Read {
     pub text: Vec<u8>,
     pub program: Vec<u8>,
     pub recipe: [u8; 32],
+    pub tag: Vec<u8>,
     pub path: String,
 }
 
@@ -51,8 +52,9 @@ pub(super) fn read(state: &mut State, name: &str) -> Result<Read, String> {
         file(state, "app.manifest", nonos_dev::MAX_MANIFEST as u32),
         file(state, &layout::program(name), super::app::PROGRAM_MAX),
         file(state, &format!("{}/{name}.recipe", layout::OUT), 130),
+        file(state, &layout::start_tag(name), nonos_libc::DEV_TAG_LEN as u32 + 1),
     );
-    let (Ok(text), Ok(program), Ok(hex)) = built else {
+    let (Ok(text), Ok(program), Ok(hex), Ok(tag)) = built else {
         return Err(format!("nonos dev publish: {name} is not built; run nonos dev build {name}"));
     };
     let recipe = recipe(&hex).ok_or_else(|| {
@@ -61,5 +63,5 @@ pub(super) fn read(state: &mut State, name: &str) -> Result<Read, String> {
     let at = format!("{name}/{}", layout::program(name));
     let path =
         String::from_utf8_lossy(&super::super::fs::abspath(state, at.as_bytes())).into_owned();
-    Ok(Read { manifest, text, program, recipe, path })
+    Ok(Read { manifest, text, program, recipe, tag, path })
 }
