@@ -83,27 +83,27 @@ fn chain(len: u32) -> BTreeMap<u32, u32> {
 fn depth_counts_ancestors_to_the_root() {
     let parents = chain(5);
     let of = |p: u32| parents.get(&p).copied();
-    assert_eq!(depth(&of, 1), 0);
-    assert_eq!(depth(&of, 5), 4);
+    assert_eq!(depth(of, 1), 0);
+    assert_eq!(depth(of, 5), 4);
 }
 
 #[test]
 fn a_process_sixteen_deep_is_refused_a_child() {
     let parents = chain(40);
     let of = |p: u32| parents.get(&p).copied();
-    assert_eq!(depth(&of, 16), 15);
-    assert!(!refused(0, depth(&of, 16)));
-    assert_eq!(depth(&of, 17), 16);
-    assert!(refused(0, depth(&of, 17)));
+    assert_eq!(depth(of, 16), 15);
+    assert!(!refused(0, depth(of, 16)));
+    assert_eq!(depth(of, 17), 16);
+    assert!(refused(0, depth(of, 17)));
     // The walk stops at the bound, however deep the chain goes.
-    assert_eq!(depth(&of, 40), MAX_DEPTH);
+    assert_eq!(depth(of, 40), MAX_DEPTH);
 }
 
 #[test]
 fn a_loop_in_the_parent_links_ends_the_walk() {
     let parents: BTreeMap<u32, u32> = [(5, 6), (6, 5)].into_iter().collect();
     let of = |p: u32| parents.get(&p).copied();
-    assert_eq!(depth(&of, 5), MAX_DEPTH);
+    assert_eq!(depth(of, 5), MAX_DEPTH);
     let own: BTreeMap<u32, u32> = [(9, 9)].into_iter().collect();
     assert_eq!(depth(|p| own.get(&p).copied(), 9), 0);
 }
@@ -114,5 +114,5 @@ fn a_reparented_chain_is_counted_as_it_now_stands() {
     let mut parents = chain(10);
     parents.insert(6, 1);
     let of = |p: u32| parents.get(&p).copied();
-    assert_eq!(depth(&of, 10), 5);
+    assert_eq!(depth(of, 10), 5);
 }
