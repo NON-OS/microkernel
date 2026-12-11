@@ -211,6 +211,7 @@ theorem badge_step {P : Plat} {s s' : St} (I : Inv P s) (B : BadgeInv s) (st : S
   | exit p _ hempty => exact badge_exit B hempty
   | send | sendBlock | recv | recvBlock | reply | signal | wait | asMap | asUnmap | memSeal
     | setPrio | threadJoin | threadLeave => exact badge_same B (fun x => rfl)
+  | maskSet q m0 => exact badge_same B (fun x => lookup_maskSetPost s q m0 x)
 
 theorem badge_reachable {P : Plat} {s : St} (h : Reachable P s) : BadgeInv s := by
   induction h with

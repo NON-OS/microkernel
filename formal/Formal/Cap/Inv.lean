@@ -521,6 +521,44 @@ theorem inv_of_agree {P : Plat} {s s' : St} (I : Inv P s) (hp : s'.procs = s.pro
     obtain ⟨h1, h2⟩ := I.pobj o p h
     exact ⟨by rw [M]; exact h1, by rw [hc]; exact h2⟩
 
+/-- A mask set within the ceiling that admits every held capability keeps
+    the invariant: no capability, object or link changes. -/
+theorem inv_maskSet {P : Plat} {s : St} {p : Pid} {m : Caps} (I : Inv P s)
+    (hp : s.maskOf p ≠ none) (hw : Within m P.ceiling)
+    (hk : ∀ h k, s.lookup ⟨p, h⟩ = some k → has m (P.classOf k.obj k.kind) = true) :
+    Inv P (maskSetPost s p m) := by
+  have L : ∀ x, (maskSetPost s p m).lookup x = s.lookup x := lookup_maskSetPost s p m
+  constructor
+  · intro q m' h
+    rw [maskOf_maskSetPost] at h
+    split at h
+    · cases e : s.maskOf q <;> rw [e] at h <;> simp at h; subst h; exact hw
+    · exact I.ceil q m' h
+  · intro x k h
+    rw [L] at h
+    rw [maskOf_maskSetPost]
+    split
+    · rename_i e
+      obtain ⟨m0, hm0, -⟩ := I.cls x k h
+      refine ⟨m, by rw [hm0]; rfl, ?_⟩
+      have : x = ⟨p, x.handle⟩ := by cases x; simp_all
+      rw [this] at h
+      exact hk _ _ h
+    · exact I.cls x k h
+  · intro x k h; rw [L] at h; exact I.origin x k h
+  · intro x k y h hp'
+    rw [L] at h
+    obtain ⟨k', h1, h2⟩ := I.link x k y h hp'
+    exact ⟨k', by rw [L]; exact h1, h2⟩
+  · intro x k h; rw [L] at h; exact I.born x k h
+  · intro x k h; rw [L] at h; exact I.valid x k h
+  · intro o q h
+    obtain ⟨h1, h2⟩ := I.pobj o q h
+    refine ⟨?_, h2⟩
+    rw [maskOf_maskSetPost]; split
+    · cases e : s.maskOf q <;> simp_all
+    · exact h1
+
 /-! ### every step, every reachable state -/
 
 theorem inv_step {P : Plat} {s s' : St} (I : Inv P s) (st : Step P s s') : Inv P s' := by
@@ -548,6 +586,7 @@ theorem inv_step {P : Plat} {s s' : St} (I : Inv P s) (st : Step P s s') : Inv P
   | asUnmap => exact inv_of_same_caps I rfl rfl rfl rfl
   | memSeal => exact inv_of_same_caps I rfl rfl rfl rfl
   | setPrio => exact inv_of_same_caps I rfl rfl rfl rfl
+  | maskSet p m hp hw hk => exact inv_maskSet I hp hw hk
   | threadJoin => exact inv_of_same_caps I rfl rfl rfl rfl
   | threadLeave => exact inv_of_same_caps I rfl rfl rfl rfl
 

@@ -78,10 +78,16 @@ theorem ceiling_respected {P : Plat} {s : St} (hr : Reachable P s) {p : Pid} {m 
   rw [hm] at hm'; cases hm'
   exact ⟨hc, has_of_within (I.ceil p m hm) hc⟩
 
-/-- **Class masks never grow.** A step leaves the mask of every live process as it
-    was, or ends the process. -/
+/-- **A class mask changes only by a mask set, within the ceiling.** A step
+    leaves the mask of every live process as it was, ends the process, or is the
+    mask-set step (`core::mask::set_mask`, following a change of the
+    process capability word): that step gives a mask inside the ceiling
+    that admits every capability the table holds, and changes nothing else. -/
 theorem class_mask_fixed {P : Plat} {s s' : St} (st : Step P s s') {p : Pid} {m : Caps}
-    (hm : s.maskOf p = some m) : s'.maskOf p = some m ∨ s'.maskOf p = none := by
+    (hm : s.maskOf p = some m) :
+    s'.maskOf p = some m ∨ s'.maskOf p = none ∨
+      ∃ m', s' = maskSetPost s p m' ∧ s'.maskOf p = some m' ∧ Within m' P.ceiling ∧
+        ∀ h k, s'.lookup ⟨p, h⟩ = some k → has m' (P.classOf k.obj k.kind) = true := by
   cases st with
   | create c o kind r h => left; rw [maskOf_create]; exact hm
   | copy c hs k hd r => left; rw [maskOf_derive]; exact hm
@@ -97,7 +103,7 @@ theorem class_mask_fixed {P : Plat} {s s' : St} (st : Step P s s') {p : Pid} {m 
   | exit q =>
     rw [maskOf_exit]
     split
-    · right; rfl
+    · right; left; rfl
     · left; exact hm
   | send => left; exact hm
   | sendBlock => left; exact hm
@@ -112,6 +118,13 @@ theorem class_mask_fixed {P : Plat} {s s' : St} (st : Step P s s') {p : Pid} {m 
   | asUnmap => left; exact hm
   | memSeal => left; exact hm
   | setPrio => left; exact hm
+  | maskSet q m' hq hw hk =>
+    by_cases e : p = q
+    · subst e
+      right; right
+      refine ⟨m', rfl, ?_, hw, fun h k hk' => hk h k (by rw [lookup_maskSetPost] at hk'; exact hk')⟩
+      rw [maskOf_maskSetPost, if_pos rfl, hm]; rfl
+    · left; rw [maskOf_maskSetPost, if_neg e]; exact hm
   | threadJoin => left; exact hm
   | threadLeave => left; exact hm
 
@@ -149,6 +162,9 @@ theorem new_mask_bounded {P : Plat} {s s' : St} (st : Step P s s') {p : Pid} {m'
   | asUnmap => change s.maskOf p = _ at hm'; rw [hn] at hm'; cases hm'
   | memSeal => change s.maskOf p = _ at hm'; rw [hn] at hm'; cases hm'
   | setPrio => change s.maskOf p = _ at hm'; rw [hn] at hm'; cases hm'
+  | maskSet q m0 =>
+    rw [maskOf_maskSetPost] at hm'
+    split at hm' <;> (try rw [hn] at hm') <;> cases hm'
   | threadJoin => change s.maskOf p = _ at hm'; rw [hn] at hm'; cases hm'
   | threadLeave => change s.maskOf p = _ at hm'; rw [hn] at hm'; cases hm'
 
@@ -306,6 +322,7 @@ theorem authority_from_authority {P : Plat} {s s' : St} (st : Step P s s')
   | asUnmap => change s.lookup x = _ at hk'; exact same hk'
   | memSeal => change s.lookup x = _ at hk'; exact same hk'
   | setPrio => change s.lookup x = _ at hk'; exact same hk'
+  | maskSet q m0 => rw [lookup_maskSetPost] at hk'; exact same hk'
   | threadJoin => change s.lookup x = _ at hk'; exact same hk'
   | threadLeave => change s.lookup x = _ at hk'; exact same hk'
 
@@ -400,6 +417,7 @@ theorem badge_origin {P : Plat} {s s' : St} (st : Step P s s')
   | asUnmap => change s.lookup x = _ at hk'; exact same hk'
   | memSeal => change s.lookup x = _ at hk'; exact same hk'
   | setPrio => change s.lookup x = _ at hk'; exact same hk'
+  | maskSet q m0 => rw [lookup_maskSetPost] at hk'; exact same hk'
   | threadJoin => change s.lookup x = _ at hk'; exact same hk'
   | threadLeave => change s.lookup x = _ at hk'; exact same hk'
 

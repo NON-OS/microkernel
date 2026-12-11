@@ -737,6 +737,13 @@ theorem ipcinv_step {P : Plat} {s s' : St} (_I : Inv P s) (J : IpcInv P s) (st :
   | asUnmap => exact ipcinv_of_same J rfl rfl rfl rfl
   | memSeal => exact ipcinv_of_same J rfl rfl rfl rfl
   | setPrio => exact ipcinv_of_same J rfl rfl rfl rfl
+  | maskSet q m0 =>
+    refine ipcinv_of_keeps J rfl rfl rfl
+      (keeps_of_eq fun x k h => by rw [lookup_maskSetPost]; exact h) (fun p hp => ?_)
+    rw [maskOf_maskSetPost] at hp
+    split at hp
+    · cases e : s.maskOf p <;> simp_all
+    · exact hp
   | threadJoin c t hc hfr => exact ipcinv_threadJoin J hc hfr
   | threadLeave t _ => exact ipcinv_threadLeave J
 
@@ -803,7 +810,7 @@ theorem delivery_authorized {P : Plat} {s s' : St} (J : IpcInv P s) (st : Step P
     have : s'.ipc.inbox = s.ipc.inbox := by rw [R.ipc]; rfl
     rw [this] at hnew; exact absurd hnew hold
   | create | copy | mint | transfer | move | delete | spawn | exit | sendBlock | recvBlock
-    | signal | wait | memCreate | asMap | asUnmap | memSeal | setPrio =>
+    | signal | wait | memCreate | asMap | asUnmap | memSeal | setPrio | maskSet =>
     change s.ipc.inbox r = _ at hnew; exact absurd hnew hold
   | threadJoin c t =>
     change setF s.ipc.inbox t none r = _ at hnew
@@ -839,7 +846,7 @@ theorem notification_authorized {P : Plat} {s s' : St} (st : Step P s s') {o : O
     rw [this, hold] at hnew; cases hnew
   | create | copy | mint | transfer | move | delete | spawn | exit | send | sendBlock | recv
     | recvBlock | reply | memCreate | asMap | asUnmap | memSeal | setPrio | threadJoin
-    | threadLeave =>
+    | threadLeave | maskSet =>
     change has (s.ipc.notif o) i = true at hnew; rw [hold] at hnew; cases hnew
 
 end Formal.Cap

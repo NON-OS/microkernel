@@ -42,6 +42,13 @@ theorem spaceinv_step {P : Plat} {s s' : St} (K : SpaceInv s) (st : Step P s s')
   | move c hs k hd => exact spaceinv_of K rfl (fun p => by rw [maskOf_move])
   | delete c h k => exact spaceinv_of K rfl (fun p => by rw [maskOf_delete])
   | revoke s' c h k _ R => exact spaceinv_of K (by rw [R.ipc]; rfl) R.mask
+  | maskSet p m hp =>
+    intro t ht
+    change s.ipc.space t ≠ t at ht
+    change (maskSetPost s p m).maskOf (s.ipc.space t) ≠ none ∧ (maskSetPost s p m).maskOf t = none
+    obtain ⟨a, b⟩ := K t ht
+    rw [maskOf_maskSetPost, maskOf_maskSetPost]
+    refine ⟨?_, ?_⟩ <;> split <;> simp_all
   | spawn c m child verified o r h _ _ hfr =>
     intro t ht
     change s.ipc.space t ≠ t at ht

@@ -218,6 +218,7 @@ theorem slot_integrity {P : Plat} {s s' : St} (I : Inv P s) (st : Step P s s') {
     · rfl
   | send | sendBlock | recv | recvBlock | reply | signal | wait | asMap | asUnmap | memSeal
     | setPrio | threadJoin | threadLeave => exact (changed_same (fun x => rfl) hc).elim
+  | maskSet q m0 => exact (changed_same (fun x => lookup_maskSetPost s q m0 x) hc).elim
 
 /-- Every change to a slot naming an existing object is allowed by any policy
     that contains the authority graph. -/
@@ -288,7 +289,7 @@ theorem obj_integrity {P : Plat} {s s' : St} (st : Step P s s') {o : ObjRef}
     exact (unchanged (by rw [R.ipc]; rfl) (by rw [R.sched]) (by rw [R.mem]) (by rw [R.mem])
       hc).elim
   | create | copy | mint | transfer | move | delete | spawn | exit | send | sendBlock | recv
-    | recvBlock | reply | asMap | asUnmap | threadJoin | threadLeave =>
+    | recvBlock | reply | asMap | asUnmap | threadJoin | threadLeave | maskSet =>
     exact (unchanged rfl rfl rfl rfl hc).elim
 
 /-- **Integrity over mappings.** A step that changes address space `o`
@@ -321,7 +322,7 @@ theorem maps_integrity {P : Plat} {s s' : St} (st : Step P s s') {o : ObjRef}
       · exact Or.inl (by simp [hw])
   | revoke _ c h k _ R _ => exact (hc (by rw [R.mem])).elim
   | create | copy | mint | transfer | move | delete | spawn | exit | send | sendBlock | recv
-    | recvBlock | reply | signal | wait | memCreate | setPrio | threadJoin | threadLeave =>
+    | recvBlock | reply | signal | wait | memCreate | setPrio | threadJoin | threadLeave | maskSet =>
     exact (hc rfl).elim
 
 end Formal.Cap

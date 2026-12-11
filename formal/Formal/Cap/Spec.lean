@@ -216,6 +216,40 @@ def sealPost (s : St) (mo : ObjRef) : St :=
         | some e => if e.mo = mo ∧ e.write = true then none else some e
         | none => none } }.tick
 
+/-- The class mask of a process set to `m` (`core::mask::set_mask`), after the
+    capabilities of a class `m` leaves out have been deleted one by one, each
+    a `delete` step. Nothing else changes: no capability, object or thread. -/
+def maskSetPost (s : St) (p : Pid) (m : Caps) : St :=
+  { s with procs := fun q => if q = p then (s.procs q).map (fun Q => { Q with mask := m })
+      else s.procs q }
+
+theorem lookup_maskSetPost (s : St) (p : Pid) (m : Caps) (x : Slot) :
+    (maskSetPost s p m).lookup x = s.lookup x := by
+  unfold maskSetPost St.lookup
+  by_cases h : x.pid = p
+  · subst h; simp only [if_true]; cases s.procs x.pid <;> rfl
+  · simp only [if_neg h]
+
+theorem maskOf_maskSetPost (s : St) (p : Pid) (m : Caps) (q : Pid) :
+    (maskSetPost s p m).maskOf q = if q = p then (s.maskOf q).map (fun _ => m) else s.maskOf q := by
+  unfold maskSetPost St.maskOf
+  by_cases h : q = p
+  · subst h; simp only [if_true]; cases s.procs q <;> rfl
+  · simp only [if_neg h]
+
+@[simp] theorem created_maskSetPost (s : St) (p : Pid) (m : Caps) :
+    (maskSetPost s p m).created = s.created := rfl
+@[simp] theorem procObj_maskSetPost (s : St) (p : Pid) (m : Caps) :
+    (maskSetPost s p m).procObj = s.procObj := rfl
+@[simp] theorem clock_maskSetPost (s : St) (p : Pid) (m : Caps) :
+    (maskSetPost s p m).clock = s.clock := rfl
+@[simp] theorem ipc_maskSetPost (s : St) (p : Pid) (m : Caps) :
+    (maskSetPost s p m).ipc = s.ipc := rfl
+@[simp] theorem mem_maskSetPost (s : St) (p : Pid) (m : Caps) :
+    (maskSetPost s p m).mem = s.mem := rfl
+@[simp] theorem sched_maskSetPost (s : St) (p : Pid) (m : Caps) :
+    (maskSetPost s p m).sched = s.sched := rfl
+
 /-- `x` is derived from `a`: following parent links from `x` reaches `a`. -/
 inductive Desc (s : St) : Slot → Slot → Prop
   | child {x a : Slot} {k : Cap} : s.lookup x = some k → k.parent = some a → Desc s x a
@@ -402,6 +436,15 @@ inductive Step (P : Plat) : St → St → Prop
       Acts s c →
       s.lookup ⟨c, hm⟩ = some km → km.kind = .memoryObject → has km.rights P.sealRight = true →
       Step P s (sealPost s km.obj)
+
+  /-- The capability word changes of a process (`caps::apply`, `install_spawn`)
+      and the class mask of its table follows it (`core::mask::set_mask`). The new
+      mask stays within the ceiling and admits every capability the table
+      still holds: a narrowing first deletes the rest, as `delete` steps. -/
+  | maskSet (s : St) (p : Pid) (m : Caps) :
+      s.maskOf p ≠ none → Within m P.ceiling →
+      (∀ h k, s.lookup ⟨p, h⟩ = some k → has m (P.classOf k.obj k.kind) = true) →
+      Step P s (maskSetPost s p m)
 
   /-- `thread_set_priority(t, lvl)`: through a Thread capability with the
       Priority right, and only up to the maximum of the caller. -/
