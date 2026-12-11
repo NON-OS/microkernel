@@ -2,6 +2,7 @@
  "nonos-attest-path": "",
  "nonos-boot-measure": "",
  "nonos-bootloader/boot_proofs": "",
+ "nonos-bootloader/tools/sign-kernel": "",
  "nonos-harden": "",
  "nonos-mk": "",
  "nonos-proof-verify": "",

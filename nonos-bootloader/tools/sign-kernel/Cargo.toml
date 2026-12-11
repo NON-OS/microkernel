@@ -22,3 +22,6 @@ clap = { version = "4", features = ["derive", "env"] }
 anyhow = "1"
 hex = "0.4"
 nonos_capsule_sign = { package = "nonos-sign", path = "../../../nonos-sign" }
+
+[package.metadata.nonos]
+test-lane = true
