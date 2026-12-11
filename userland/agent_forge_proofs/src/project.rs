@@ -23,6 +23,7 @@ use std::path::Path;
 
 use agent_forge::forge::{run_project, Config, ForgeError, Order, Outcome};
 use agent_forge::purse::HostKeyring;
+use agent_forge::tree::Tree;
 use agent_graph::event::{read_log, Record};
 use agent_graph::{parse, Unit};
 
@@ -72,7 +73,13 @@ pub fn run_paying(
 ) -> (Result<Outcome, ForgeError>, Scratch) {
     let scratch = Scratch::new("run");
     let seals = vec![(SEALED.to_string(), TEST.to_string())];
-    let order = Order { project: "adder", prompt: PROMPT, seals: &seals, approver: KEY };
+    let order = Order {
+        project: "adder",
+        prompt: PROMPT,
+        seals: &seals,
+        approver: KEY,
+        base: &Tree::default(),
+    };
     let outcome = run_project(engine, keyring, cfg, &scratch.path().join("run"), &order);
     (outcome, scratch)
 }

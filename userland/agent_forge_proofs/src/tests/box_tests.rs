@@ -34,7 +34,10 @@ fn in_box(scratch: &Scratch, script: &str, limit: Duration) -> Ran {
     });
     fs::write(wt.join("tests/sealed/test.sh"), "true\n").unwrap_or_else(|e| panic!("{e}"));
     let writes = ["src".to_string()];
-    let b = Boxed { stage: &stage, worktree: &wt, writes: &writes, added: None };
+    let tools = [scratch.path().join("tool")];
+    fs::create_dir_all(&tools[0]).unwrap_or_else(|e| panic!("{e}"));
+    fs::write(tools[0].join("cc"), "echo compiled\n").unwrap_or_else(|e| panic!("{e}"));
+    let b = Boxed { stage: &stage, worktree: &wt, writes: &writes, added: None, tools: &tools };
     run(&b, &["sh", "-c", script], limit).unwrap_or_else(|e| panic!("unshare: {e}"))
 }
 
@@ -64,11 +67,18 @@ fn the_box_holds_the_worktree_alone() {
     let s = Scratch::new("box-alone");
     let host = s.path().display().to_string();
     let script = format!(
-        "test ! -e /home && test ! -e /root && test ! -e '{host}' && test ! -e /tmp/wt/../stage \
+        "test ! -e /home && test ! -e /root && test ! -e '{host}/wt' && test ! -e '{host}/stage' && test -e '{host}/tool' && test ! -e /tmp/wt/../stage \
          && ls /tmp && echo x > /usr/forge-x"
     );
     let ran = in_box(&s, &script, Duration::from_secs(20));
-    assert!(ran.output.contains("added\nwt\n"), "{}", ran.output);
+    // /tmp holds the worktree, the added tests, and the way down to the
+    // toolchain when the scratch folder itself sits under /tmp.
+    let mut want = vec!["added".to_string(), "wt".to_string()];
+    want.extend(host.strip_prefix("/tmp/").and_then(|r| r.split('/').next()).map(String::from));
+    want.sort();
+    let listed: Vec<String> =
+        ran.output.lines().filter(|l| !l.contains(':')).map(String::from).collect();
+    assert_eq!(listed, want, "{}", ran.output);
     assert!(ran.output.contains("Read-only file system"), "{}", ran.output);
 }
 
@@ -89,4 +99,21 @@ fn a_program_past_its_time_is_ended() {
     let s = Scratch::new("box-time");
     let ran = in_box(&s, "sleep 30 & sleep 30", Duration::from_millis(500));
     assert!(ran.timed_out && ran.status.is_none());
+}
+
+#[test]
+fn a_toolchain_named_for_the_run_is_there_read_only() {
+    let s = Scratch::new("box-tool");
+    let tool = s.path().join("tool").display().to_string();
+    let ran =
+        in_box(&s, &format!("sh '{tool}/cc' && echo x > '{tool}/cc'"), Duration::from_secs(20));
+    assert!(
+        ran.output.contains("compiled") && ran.output.contains("Read-only file system"),
+        "{}",
+        ran.output
+    );
+    assert_eq!(
+        fs::read_to_string(s.path().join("tool/cc")).ok().as_deref(),
+        Some("echo compiled\n")
+    );
 }

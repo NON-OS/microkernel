@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+mod base_tests;
 mod box_tests;
 mod edit_tests;
 mod example_tests;
