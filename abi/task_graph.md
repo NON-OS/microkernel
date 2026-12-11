@@ -140,6 +140,27 @@ any `seq` is a pure function of the graph and the records up to it.
 `approved` must follow `sealed`, and no task event comes before `approved`:
 nothing runs until the owner has approved the sealed tests.
 
+`tested` counts the sealed tests that bind the attempt: the ones its task
+proves and every one that passed on its base tree. An attempt is green when
+none of them and none of the testers' tests failed. Since every sealed test is
+some task to prove, and each merge keeps every test that passed before it,
+the tree is green on every sealed test once every task merged.
+
+A fold refuses a record that claims what the state of the run does not bear out:
+
+- an `attempt` that is not the task next, not from the green tree of the project,
+  not in the box hash of the task, or past its `attempts` limit;
+- a `reviewed` of an attempt that is not green, a `merged` of any tree but the
+  tested one or of one the reviewer rejected;
+- a `rewound` whose tree is not the base of the attempt, or whose cause the run does
+  not show (`red` needs a red `tested`, `rejected` a rejection);
+- an `exhausted` naming a unit the task has not used up, or the loop guard
+  before the second `repeat`; once a task has gone past its `nox`, `tokens` or
+  `wall` limit, `exhausted` is the only move left to it;
+- a granted `spend` that would take the task past its `nox` limit;
+- a `blocked` naming anything but a dependency that ended without merging;
+- `shipped` before every task merged, or of any tree but the green one.
+
 ## 6. What this does not claim
 
 The graph is not signed: the approval of the owner is the `approved` event, whose
