@@ -18,21 +18,18 @@
 //! held in memory when they fit what is left of the heap, or streamed.
 
 use super::keep::keep;
+use super::runner::runner;
 use super::Opened;
-use crate::fitted::Asked;
 use crate::volume::{self, Volume};
-use crate::workers::Hands;
-use alloc::boxed::Box;
-use alloc::vec;
 use alloc::vec::Vec;
 use nonos_hash::Sha256;
-use tide_abi::{errno, ModelInfo, OpenModel, ALLOW_FITTED};
+use tide_abi::{errno, ModelInfo, OpenModel};
 use tide_engine::catalogue;
-use tide_engine::engine::{Engine, Held, ModelId, Riding};
+use tide_engine::engine::{Engine, ModelId};
 use tide_engine::gguf::Gguf;
 use tide_engine::kernels;
 use tide_engine::model::{Config, ModelRefs};
-use tide_engine::tide::{Parts, Plan};
+use tide_engine::tide::Parts;
 use tide_engine::tiers::Class;
 
 fn vocab_digest(g: &Gguf) -> [u8; 32] {
@@ -44,16 +41,6 @@ fn vocab_digest(g: &Gguf) -> [u8; 32] {
         }
     }
     h.finalize()
-}
-
-fn asked<'a>(req: &'a OpenModel, cfg: &Config) -> Asked<'a> {
-    Asked {
-        model: &req.model_sha256,
-        fitted: &req.fitted_sha256,
-        allowed: req.flags & ALLOW_FITTED != 0,
-        layers: cfg.n_layer,
-        experts: cfg.experts.map_or(0, |x| x.count),
-    }
 }
 
 /// The model, its info and its engine; `room` is the bytes still free for
@@ -112,29 +99,11 @@ pub fn open(
         streamed: false,
         cpu_class: kernels.class,
     };
-    let (runner, held, mib): (Box<dyn tide_engine::engine::Runner>, u64, u32) = if keep.holds(span)
-    {
-        let mut file = vec![0u8; span as usize];
-        parts.read_into(0, &mut file).map_err(|_| errno::EIO)?;
-        (Box::new(Held { pool: Hands, kernels, file, cfg, refs, head: None }), span, (span >> 20) as u32)
-    } else {
-        let plan = Plan::new(&refs, &mut parts).map_err(|_| errno::EIO)?;
-        // The window of the class for it holds two of its largest units, or the
-        // model is refused rather than paged.
-        if !keep.window_fits(plan.max_unit) {
-            return Err(errno::ENOMEM);
-        }
-        info.layer_bytes_max = plan.max_unit;
-        (info.resident_bytes, info.streamed) = (0, true);
-        let mib = (plan.max_unit >> 20) as u32;
-        let experts = super::fit::kept(&asked(req, &cfg), &cfg, &refs, &mut parts, room);
-        let kept = experts.as_ref().map_or(0, |c| c.bytes());
-        if kept > 0 {
-            fitted = req.fitted_sha256;
-        }
-        let riding = Riding { pool: Hands, kernels, cfg, refs, plan, io: parts, experts };
-        (Box::new(riding), kept, mib)
-    };
+    let (runner, held, mib) = runner(&keep, parts, kernels, cfg, refs, req, room, &mut info)?;
+    // A streamed mixture holding experts in memory serves the fitted model.
+    if held > 0 && info.streamed {
+        fitted = req.fitted_sha256;
+    }
     let id = ModelId { sha256: req.model_sha256, cpu_class: kernels.class, engine_version: 1 };
     let mut engine = Engine::new(cfg, id);
     engine.set_fitted(fitted);
