@@ -18,7 +18,7 @@
 use tide_engine::kernels::{self, Kernels};
 use tide_engine::CpuClass;
 
-const NAMES: [(&str, CpuClass); 7] = [
+const NAMES: [(&str, CpuClass); 8] = [
     ("scalar", CpuClass::Scalar),
     ("avx2", CpuClass::X86V3),
     ("avx512", CpuClass::X86Avx512),
@@ -26,6 +26,7 @@ const NAMES: [(&str, CpuClass); 7] = [
     ("amx", CpuClass::X86Amx),
     ("neon", CpuClass::ArmNeon),
     ("dot", CpuClass::ArmDot),
+    ("sme", CpuClass::ArmSme),
 ];
 
 pub fn class_named(name: &str) -> Option<CpuClass> {
@@ -41,6 +42,8 @@ fn declare() {
     if std::arch::is_aarch64_feature_detected!("dotprod") {
         kernels::declare(CpuClass::ArmDot);
     }
+    #[cfg(target_arch = "aarch64")]
+    grant_sme();
 }
 
 pub fn table(class: CpuClass) -> Option<&'static Kernels> {
@@ -76,4 +79,22 @@ fn grant_amx() {
             kernels::declare(CpuClass::X86Amx);
         }
     });
+}
+
+/// Declares SME when the hwcaps of Linux (AT_HWCAP2, read from the process
+/// auxiliary vector) report the unit and its int8 outer products.
+#[cfg(target_arch = "aarch64")]
+fn grant_sme() {
+    const AT_HWCAP2: u64 = 26;
+    const SME: u64 = 1 << 23;
+    const SME_I8I32: u64 = 1 << 26;
+    let Ok(auxv) = std::fs::read("/proc/self/auxv") else { return };
+    let caps = auxv.chunks_exact(16).find_map(|e| {
+        let (key, value) = e.split_at(8);
+        let key = u64::from_le_bytes(key.try_into().ok()?);
+        (key == AT_HWCAP2).then(|| value.try_into().ok().map(u64::from_le_bytes))?
+    });
+    if caps.is_some_and(|c| c & (SME | SME_I8I32) == SME | SME_I8I32) {
+        kernels::declare(CpuClass::ArmSme);
+    }
 }

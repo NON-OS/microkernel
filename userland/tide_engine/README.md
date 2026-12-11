@@ -135,7 +135,8 @@ The machine is shared and the figures move by up to a third between runs;
 the order does not. On this host the 512-bit classes are slower than AVX2
 for one row at a time, so AVX2 is the default (`kernels::best`); their
 place is the batched kernels a wave runs. What remains for a hardware run:
-the same tables on a desktop CPU without frequency limits, and SME.
+the same tables on a desktop CPU without frequency limits, and SME on a
+core that has it (below).
 
 AMX (`x86_amx*`): TDPBSSD forms the exact integer sums of one block for
 sixteen weight rows against sixteen activations in one instruction; the
@@ -174,6 +175,26 @@ the proofs pass on both tables, the preferred table is dot exactly when the
 CPU has it, and `tide-det` prints the outputs every x86 class prints (gate
 M11). QEMU translates the instructions, so its timings say nothing about a
 real core; NEON and dot throughput on an Arm machine are pending hardware.
+
+SME (`arm_sme*`): SMOPA adds four byte products into each 32-bit element
+of a ZA tile, so with the vectors predicated to 64 bytes one instruction
+serves sixteen weight rows and sixteen activations, as the tile of AMX does,
+and the same packed batch (`kernels::pack`) feeds it. Streaming mode
+forbids the NEON code the compiler emits, so each run of products is one
+assembly block between SMSTART and SMSTOP that writes its sums to memory;
+the fold is the shared one, so the bits of SME prints dot. A streaming vector
+shorter than 64 bytes leaves the class off. The host declares SME from
+The hwcaps of Linux (HWCAP2_SME and SME_I8I32). Under QEMU 9.2 (`-cpu max`,
+streaming vectors of 64 and 32 bytes) the proofs pass, the tile proof
+running SME at 64 and leaving it off at 32, and `tide-det` on Qwen3-0.6B
+(4 sessions, 24 tokens) prints outputs dcea91cd on sme as on every other
+class, its receipts 84a14453 the same resident and streamed. QEMU 8.2.2, those of Ubuntu, writes
+the 4-way the sums of outer product to the wrong tile elements, which a probe
+against the reference shows and 9.2 corrects, so the SME runs here use a
+9.2 built from source. Dot stays the preferred Arm class
+(`kernels::best`) until a core with SME, such as the M4 of Apple, measures
+where the tiles of SME pay; those numbers and the `tile_from` thresholds for
+SME are pending hardware.
 
 ## Gate M3: a model larger than memory, a wave at a time
 

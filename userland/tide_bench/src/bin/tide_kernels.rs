@@ -99,7 +99,7 @@ fn time_wave(k: &Kernels, ty: GgmlType) -> f64 {
     (ROWS * COLS * WAVE) as f64 / best / 1e6
 }
 
-const CLASSES: [&str; 7] = ["scalar", "avx2", "avx512", "vnni", "amx", "neon", "dot"];
+const CLASSES: [&str; 8] = ["scalar", "avx2", "avx512", "vnni", "amx", "neon", "dot", "sme"];
 const TYPES: [GgmlType; 3] = [GgmlType::Q8_0, GgmlType::Q4K, GgmlType::Q6K];
 
 fn table(head: &str, f: fn(&Kernels, GgmlType) -> f64) {
