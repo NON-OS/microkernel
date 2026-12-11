@@ -1,0 +1,136 @@
+# The DART of the M5: confining a device DMA
+
+This page is for someone changing how NØNOS confines DMA on the MacBook
+Air M5. Each DMA master there sits behind its own DART, an IOMMU of
+Apple: 29 nodes `dart,t8110` in the M5 device tree
+([m5-map.md](m5-map.md), A-DART). The driver is in
+`src/arch/aarch64/iommu/dart/`, from the layout of Linux driver
+(`drivers/iommu/apple-dart.c` and `drivers/iommu/io-pgtable-dart.c`,
+torvalds/linux master). Its host tests and fuzz targets are in
+`userland/apple_proofs/`.
+
+## The parts
+
+| File | What it does |
+|---|---|
+| `regs.rs` | The registers, as a type only this file can make |
+| `geometry.rs` | Widths, stream count and table levels, from PARAMS3 and PARAMS4 |
+| `pte.rs` | Page and table entries |
+| `table.rs`, `table_types.rs` | One address space: map, unmap, walk |
+| `unit.rs`, `unit_types.rs`, `unit_fault.rs` | One DART: reset, attach, detach, flush, retire, faults |
+| `window.rs` | The registers over a device-memory mapping |
+
+All but `window.rs` only compute.
+
+```mermaid
+flowchart LR
+    dev[DMA master] -->|stream id, device address| dart[DART unit]
+    dart -->|TTBR: root| root[root table]
+    root -->|table entry| leaf[leaf table]
+    leaf -->|page entry| ram[physical page]
+    space[table.rs: Space] -->|map, unmap| root
+    unit[unit.rs: Dart] -->|attach: TTBR then TCR| dart
+    unit -->|flush, retire| dart
+```
+
+## Geometry and entries
+
+PARAMS3 gives the physical width in bits 29:24 and the device address width
+in 21:16; PARAMS4 gives the stream count in 8:0. `from_params` refuses:
+
+- a physical width other than 36 or 42;
+- a device width wider than the physical one, or no wider than one page;
+- no streams, or more than 256.
+
+Pages are 16 KiB, and a table is 2048 eight-byte entries. A walk reads two
+levels for a 36-bit device address and three past it. The TCR
+four-level bit is set past 36 bits, as Linux sets it.
+
+| Entry bits | Meaning |
+|---|---|
+| 0 | valid |
+| 1, 2, 3 | no cache, no write, no read |
+| 37:10 | the physical address bits 41:14 |
+| 51:40, 63:52 | the sub-page window, 0 to 0xfff: the whole page |
+
+A table entry carries its table address the same way and nothing else.
+`page` refuses an address off a 16 KiB page or past bit 41, and an access
+of neither read nor write.
+
+## One address space
+
+`Space::map` refuses:
+
+- a device or physical address off a page;
+- a device address past what the tables reach;
+- a page already mapped;
+- running out of tables.
+
+A refused mapping writes nothing, and a mapping that runs out of tables part
+way leaves every earlier one as it was. `translate` answers for an address
+past the reach with nothing, never with an alias of a lower address.
+
+`unmap` returns a `Stale` token, not the page. The token carries the space
+root and keeps the physical address private. The DART reads the tables
+coherently: Linux `io-pgtable-dart` refuses a non-coherent walk, so table
+stores need a store barrier, not cache maintenance.
+
+## One unit
+
+`Dart::reset` reads the geometry, then the PROTECT register. If firmware
+locked the TTBRs and TCRs (bit 0), it refuses and writes nothing.
+Otherwise, as Linux does, it:
+
+1. writes every stream TCR and TTBR to 0;
+2. enables every stream word;
+3. clears and unmasks errors;
+4. flushes every stream.
+
+```mermaid
+sequenceDiagram
+    participant K as Kernel
+    participant D as DART
+    K->>D: store barrier (dsb st)
+    K->>D: TTBR(sid) = valid | root >> 14 << 2
+    K->>D: TCR(sid) = translate | four-level when wide
+    K->>D: store barrier
+    K->>D: TLB_CMD = flush sid
+    D-->>K: TLB_CMD busy bit clears
+```
+
+A stream is either translated or off; none is ever in bypass. `detach`
+writes its TCR and TTBR to 0 and flushes it. A flush waits on the busy bit
+for at most 100,000 reads (`FLUSH_READS`), then reports `FlushStuck`. Linux
+allows 100 µs, polling each microsecond, and a register read is shorter.
+
+`retire(stale)` is the only way an unmapped page comes back. It flushes
+every stream the unit attached to the space of the token, then returns the
+physical address. A flush that sticks returns the token instead, and the
+page stays out of use. A stream detached since was flushed by its detach.
+
+## What is shown, and what is not
+
+| Property | Shown by |
+|---|---|
+| Every register the driver can name is aligned and inside the 0x1800-byte window | `dart_tests.rs` |
+| Geometry and entries as Linux reads and writes them; refusals | `dart_tests.rs`; fuzz target `dart_entries` |
+| The tables say exactly what was mapped, never alias, never lose a mapping | `dart_table_tests.rs`; fuzz target `dart_table` |
+| Reset, TTBR before TCR, a barrier before each TLB command, retire flushes every stream on the space | `dart_unit_tests.rs`; fuzz target `dart_unit` |
+
+Fuzz runs on the build host with `cargo fuzz run <target> --
+-max_total_time=60` in `userland/apple_proofs/fuzz`, at the commit that
+last changed each target: `dart_entries` 15.2 million inputs, `dart_table`
+0.96 million and `dart_unit` 3.1 million, none failing.
+
+Not yet shown:
+
+- the driver on the M5;
+- PARAMS1 and PARAMS2, which the driver does not read: the page size is
+  required to be 16 KiB, which the device map records, and bypass is never
+  used;
+- the driver behind `memory::iommu`, so the broker can give a device
+  stream to a domain. That waits on how a DART device is named in the
+  IOMMU contract and how the stage hands the DART nodes to the kernel.
+
+ANS has no DART: its DMA is bounded by a SART (`sart,coastguard`), whose
+layout is not sourced (release row A-SART). ANS DMA stays off until it is.
