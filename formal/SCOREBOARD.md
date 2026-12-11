@@ -6,10 +6,10 @@ Image: x86_64, the dev profile with release codegen (`opt-level 3`, fat LTO, one
 
 ## The image
 
-- Function symbols in the ELF: **2173**
-  - `nonos_kernel`: 1393
-  - `alloc`: 317
-  - `(not a Rust path)`: 223
+- Function symbols in the ELF: **2208**
+  - `nonos_kernel`: 1416
+  - `alloc`: 330
+  - `(not a Rust path)`: 222
   - `core`: 107
   - `spin`: 36
   - `nonos_stark`: 35
@@ -19,30 +19,30 @@ Image: x86_64, the dev profile with release codegen (`opt-level 3`, fat LTO, one
   - `__rustc`: 4
   - `nonos_attest_path`: 4
   - `linked_list_allocator`: 2
-- Distinct NØNOS functions (file, name) with an out-of-line symbol: **1342**
-- Counting inlined copies (DWARF of the post-LTO object of the rustc, same commit, kept only where the containing function survives the link): **7879** NØNOS functions, 30802 subprograms in all. The tiers below range over the union, **7999** functions.
-- Source files compiled into it: **5886**
+- Distinct NØNOS functions (file, name) with an out-of-line symbol: **1365**
+- Counting inlined copies (DWARF of the post-LTO object of the rustc, same commit, kept only where the containing function survives the link): **7952** NØNOS functions, 31232 subprograms in all. The tiers below range over the union, **8080** functions.
+- Source files compiled into it: **5925**
 
 ## NØNOS functions in the image, by the strongest evidence
 
 | Tier | Functions | Share |
 |---|---:|---:|
 | Refined to a whole-kernel abstract specification | 0 | 0.0% |
-| Extracted, tied by a theorem to the formal/ model | 28 | 0.4% |
-| Extracted, with a property theorem | 679 | 8.5% |
-| Extracted, no property theorem yet | 346 | 4.3% |
-| Not extracted; its file is in a test or Kani crate | 1300 | 16.3% |
-| No evidence | 5646 | 70.6% |
+| Extracted, tied by a theorem to the formal/ model | 28 | 0.3% |
+| Extracted, with a property theorem | 678 | 8.4% |
+| Extracted, no property theorem yet | 348 | 4.3% |
+| Not extracted; its file is in a test or Kani crate | 1300 | 16.1% |
+| No evidence | 5726 | 70.9% |
 
 A whole-kernel specification does not exist yet. `formal/Formal/Cap` specifies the target capability core, which is not in the image.
 
 ## Extracted functions against the image
 
-- Distinct extracted kernel functions (file, name): **2829**
-- In a file compiled into this image: **2694**
-  - with code in the image (out-of-line, or inlined into a function that survives the link): **1053**
-  - with no code in the image: **1641**. Nothing reachable calls them, or the optimiser folded every call to nothing. Either way, no instruction in this image is covered by their proofs.
-- Functions a theorem states something about but with no code in this image: **933**. They are not counted in any tier above. Each is dead code here, a derived method the compiler erased, or code of another architecture; the list is `proved_not_in_image` in scoreboard.json. 72 of them have no caller anywhere in the kernel `src/`, in any build (a test outside `src/` may still call one): kernel code with nothing to run it, to remove.
+- Distinct extracted kernel functions (file, name): **2836**
+- In a file compiled into this image: **2701**
+  - with code in the image (out-of-line, or inlined into a function that survives the link): **1054**
+  - with no code in the image: **1647**. Nothing reachable calls them, or the optimiser folded every call to nothing. Either way, no instruction in this image is covered by their proofs.
+- Functions a theorem states something about but with no code in this image: **934**. They are not counted in any tier above. Each is dead code here, a derived method the compiler erased, or code of another architecture; the list is `proved_not_in_image` in scoreboard.json. 72 of them have no caller anywhere in the kernel `src/`, in any build (a test outside `src/` may still call one): kernel code with nothing to run it, to remove.
 - In a file not compiled into this image: **135**. Of these, 114 are aarch64 or riscv64 code, 21 are in files another feature set or architecture compiles instead (`*_absent.rs`, `unsupported.rs`, benches), and 0 name a module the matcher could not place in `src/`. Whether any of them runs in no image at all is decided only by building every target and profile; until then none is counted as running.
 
 | File not compiled in | Extracted functions |
@@ -78,14 +78,14 @@ A whole-kernel specification does not exist yet. `formal/Formal/Cap` specifies t
 
 | Kind | Sites |
 |---|---:|
-| `unsafe block` | 989 |
-| `unsafe fn` | 303 |
+| `unsafe block` | 990 |
+| `unsafe fn` | 304 |
 | `unsafe impl` | 13 |
 | `asm!` | 230 |
 | `global_asm!` | 2 |
 | `naked_asm!` | 16 |
 
-By status: assumed 1553. A site is `assumed` until `formal/scoreboard-status.json` names the theorem or model that covers it.
+By status: assumed 1555. A site is `assumed` until `formal/scoreboard-status.json` names the theorem or model that covers it.
 
 Assembly files: `src/arch/x86_64/asm/exceptions.S`, `src/arch/x86_64/asm/interrupt_common.S`, `src/arch/x86_64/asm/scrub/scrub.S`, `src/arch/x86_64/asm/start.S`, `src/arch/x86_64/asm/syscall.S`, `src/arch/x86_64/asm/vectors.S`, `src/arch/x86_64/asm/vectors_irqs.S`, `src/smp/trampoline/asm/source/directives.S`, `src/smp/trampoline/asm/source/long_mode.S`, `src/smp/trampoline/asm/source/protected_mode.S`, `src/smp/trampoline/asm/source/real_mode.S`, `src/smp/trampoline/asm/source/tables.S`
 
