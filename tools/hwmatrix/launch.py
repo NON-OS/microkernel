@@ -41,8 +41,14 @@ def firmware_paths(name, root=None):
     return os.path.join(base, code), os.path.join(base, store)
 
 
-def extra_words(row, sata_disk):
+def extra_words(row, sata_disk, ram_file=None):
+    """The words NONOS_QEMU_EXTRA carries for `row`. With `ram_file`, the
+    the memory of the guest is that file, sparse and shared, so the page of the host cache
+    can write it back to disk (feasible.backing)."""
     words = []
+    if ram_file:
+        words += ["-object", f"memory-backend-file,id=hwm-ram,size={row.mem_gb}G,mem-path={ram_file},share=on",
+                  "-machine", "memory-backend=hwm-ram"]
     if row.cpu:
         # QEMU keeps the last -cpu it is given: this one, after those of the launcher.
         words += ["-cpu", row.cpu]
@@ -68,10 +74,10 @@ def argv(row, image, serial, timeout, python="python3"):
     return args
 
 
-def environment(row, sata_disk, base=None):
+def environment(row, sata_disk, base=None, ram_file=None):
     env = dict(os.environ if base is None else base)
     env["OVMF"], env["OVMF_VARS"] = firmware_paths(row.firmware)
-    env["NONOS_QEMU_EXTRA"] = shlex.join(extra_words(row, sata_disk))
+    env["NONOS_QEMU_EXTRA"] = shlex.join(extra_words(row, sata_disk, ram_file))
     return env
 
 

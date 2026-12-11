@@ -39,7 +39,9 @@ is not a hardware result, and no speed is taken from it. A record is shaped
 as a receipt (`abi/receipt_chain.md`): its id is the BLAKE3 of its fields.
 No TPM quotes it.
 
-Rows that need KVM name the features TCG lacks; they were not booted.
+Rows that need KVM name the features TCG lacks; they were not booted. A row
+asking for more memory than the runner has runs on file-backed memory when
+the runner's disk can hold it, and says so; past both, it is a runner limit.
 Failures are listed with their codes in [failures.md](failures.md).
 
 {totals}
@@ -57,8 +59,9 @@ def config_words(c):
 
 
 def line(rec):
+    memory = ", file-backed memory" if rec["qemu"].get("memory") == "file" else ""
     codes = ", ".join(sorted({f["code"] for f in rec["failures"]})) or rec["decision"]["reason"] or "-"
-    return (f"| `{rec['row']}` | {rec['axis']} | {config_words(rec['config'])} | {rec['status']} | {codes} "
+    return (f"| `{rec['row']}` | {rec['axis']} | {config_words(rec['config'])}{memory} | {rec['status']} | {codes} "
             f"| [`{rec['id'][:16]}`]({LINK}/{rec['row']}.json) |")
 
 

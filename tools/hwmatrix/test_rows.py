@@ -64,6 +64,9 @@ class Table(unittest.TestCase):
             words = shlex.split(launch.environment(row, "sata.img", base={})["NONOS_QEMU_EXTRA"])
             self.assertEqual("-cpu" in words, bool(row.cpu))
             self.assertEqual("ide-hd,bus=ide.0,drive=hwm-sata" in words, row.sata)
+            backed = shlex.split(launch.environment(row, "s.img", base={}, ram_file="r.ram")["NONOS_QEMU_EXTRA"])
+            self.assertIn(f"memory-backend-file,id=hwm-ram,size={row.mem_gb}G,mem-path=r.ram,share=on", backed)
+            self.assertEqual(backed[backed.index("memory-backend=hwm-ram") - 1], "-machine")
 
     def test_select(self):
         self.assertEqual(select([]), ROWS)

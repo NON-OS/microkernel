@@ -22,8 +22,8 @@ import unittest
 
 from hwmatrix import feasible, tcg
 from hwmatrix.feasible import MISSING_TOOL, NEEDS_KVM, RUN, RUNNER_LIMIT, Runner, decide, needs_kvm
-from hwmatrix.row import ARCHES
-from hwmatrix.rows import ROWS
+from hwmatrix.row import ARCHES, vary
+from hwmatrix.rows import BASELINE, ROWS
 
 AVX512 = ("pcid", "avx512f", "x2apic")
 PLAIN = ("pcid", "x2apic")
@@ -37,7 +37,7 @@ def oracle(row, r):
         return MISSING_TOOL
     if row.tpm and not r.swtpm:
         return MISSING_TOOL
-    if row.mem_gb > r.mem_gb:
+    if row.mem_gb > r.mem_gb and row.mem_gb > r.disk_gb:
         return RUNNER_LIMIT
     if not r.kvm and any(f.startswith(("avx512", "amx-")) for f in r.dropped.get(row.cpu, ())):
         return NEEDS_KVM
@@ -49,10 +49,10 @@ class Decide(unittest.TestCase):
         firmware_names = sorted({r.firmware for r in ROWS})
         cpus = sorted({r.cpu for r in ROWS})
         cases = 0
-        for kvm, mem, emu, fw, swtpm, drops in itertools.product(
-                (False, True), (1, 2, 15, 64), (False, True), (False, True), (False, True),
+        for kvm, mem, disk, emu, fw, swtpm, drops in itertools.product(
+                (False, True), (1, 2, 15, 64), (0, 16, 26, 100), (False, True), (False, True), (False, True),
                 (PLAIN, AVX512, ())):
-            runner = Runner(kvm, mem, {a: emu for a in ARCHES}, {f: fw for f in firmware_names},
+            runner = Runner(kvm, mem, disk, {a: emu for a in ARCHES}, {f: fw for f in firmware_names},
                             swtpm, {c: drops for c in cpus})
             for row in ROWS:
                 kind, reason = decide(row, runner)
@@ -62,8 +62,17 @@ class Decide(unittest.TestCase):
         self.assertGreater(cases, 1000)
 
     def test_kinds_are_closed(self):
-        r = Runner(False, 1, {}, {}, False, {})
+        r = Runner(False, 1, 0, {}, {}, False, {})
         self.assertIn(decide(ROWS[0], r)[0], feasible.KINDS)
+
+    def test_backing_every_size_on_every_runner(self):
+        rows = {g: vary(BASELINE, f"m{g}", "memory", mem_gb=g) for g in range(1, 70)}
+        for mem in range(0, 70):
+            for disk in range(0, 70):
+                runner = Runner(False, mem, disk, {}, {}, False, {})
+                for g, row in rows.items():
+                    want = feasible.RAM if g <= mem else feasible.FILE if g <= disk else None
+                    self.assertEqual(feasible.backing(row, runner), want, (g, mem, disk))
 
     def test_needs_kvm_keeps_qemu_order(self):
         self.assertEqual(needs_kvm(("pcid", "amx-tile", "avx512f", "avx-vnni")), ("amx-tile", "avx512f"))

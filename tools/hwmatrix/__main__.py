@@ -60,7 +60,7 @@ def main():
     if a.list:
         print("\n".join(f"{r.name}\t{r.axis}" for r in rows))
         return 0
-    runner = facts.runner(rows)
+    runner = facts.runner(rows, a.scratch)
     if a.plan:
         for r in rows:
             kind, reason = feasible.decide(r, runner)

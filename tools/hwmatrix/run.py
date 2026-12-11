@@ -40,6 +40,8 @@ def selftest(root, log, out):
 def boot(row, ctx, scratch):
     """(launcher rc, launcher output, qemu line, seconds, serial log path)."""
     sata = os.path.join(scratch, f"{row.name}.sata.img")
+    on_disk = feasible.backing(row, ctx.runner) == feasible.FILE
+    ram = os.path.join(scratch, f"{row.name}.ram") if on_disk else None
     if row.sata:
         with open(sata, "wb") as f:
             f.truncate(SATA_BYTES)
@@ -49,14 +51,15 @@ def boot(row, ctx, scratch):
     argv = launch.argv(row, ctx.image, serial, ctx.timeout, sys.executable)
     started = time.monotonic()
     try:
-        proc = subprocess.run(argv, cwd=ctx.root, env=launch.environment(row, sata),
+        proc = subprocess.run(argv, cwd=ctx.root, env=launch.environment(row, sata, ram_file=ram),
                               capture_output=True, text=True, timeout=ctx.timeout + GRACE)
         rc, out = proc.returncode, proc.stdout + proc.stderr
     except subprocess.TimeoutExpired as e:
         rc, out = -1, f"{e.stdout or ''}{e.stderr or ''}\nnot on the serial console after {ctx.timeout}s (launcher hung)"
     finally:
-        if os.path.exists(sata):
-            os.unlink(sata)
+        for path in (sata, ram):
+            if path and os.path.exists(path):
+                os.unlink(path)
     return rc, out, launch.qemu_line(out), time.monotonic() - started, serial
 
 
@@ -65,7 +68,8 @@ def row_record(row, ctx):
     base = dict(row=row.name, axis=row.axis, config=row.describe(), commit=ctx.commit,
                 image=ctx.image_fact, runner=ctx.host, decision={"kind": kind, "reason": reason},
                 date=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"))
-    qemu = {"version": ctx.qemu_version, "accel": "kvm" if ctx.runner.kvm else "tcg"}
+    qemu = {"version": ctx.qemu_version, "accel": "kvm" if ctx.runner.kvm else "tcg",
+            "memory": feasible.backing(row, ctx.runner) or "none"}
     if kind != feasible.RUN:
         qemu.update(command="", tcg_dropped=list(ctx.runner.dropped.get(row.cpu, ())))
         return record.build(**base, qemu=qemu, selftest={"outcome": "not-run", "exit": None},

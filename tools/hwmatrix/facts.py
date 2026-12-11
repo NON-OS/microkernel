@@ -38,6 +38,13 @@ def mem_gib():
     raise RuntimeError("/proc/meminfo has no MemTotal")
 
 
+def disk_gib(path):
+    """Free space where row memory files go, in whole GiB, rounded down."""
+    os.makedirs(path, exist_ok=True)
+    st = os.statvfs(path)
+    return (st.f_bavail * st.f_frsize) // (1 << 30)
+
+
 def kvm():
     return os.access("/dev/kvm", os.R_OK | os.W_OK)
 
@@ -46,12 +53,12 @@ def firmware():
     return {name: all(os.path.isfile(p) for p in launch.firmware_paths(name)) for name in launch.FIRMWARE}
 
 
-def runner(rows):
+def runner(rows, scratch):
     emulators = {arch: shutil.which(binary) is not None for arch, binary in EMULATORS.items()}
     have_x86 = emulators["x86_64"]
     cpus = sorted({r.cpu for r in rows if r.cpu and r.arch == "x86_64"})
     dropped = {c: tcg.probe(EMULATORS["x86_64"], c) for c in cpus} if have_x86 else {}
-    return Runner(kvm(), mem_gib(), emulators, firmware(), shutil.which("swtpm") is not None, dropped)
+    return Runner(kvm(), mem_gib(), disk_gib(scratch), emulators, firmware(), shutil.which("swtpm") is not None, dropped)
 
 
 def qemu_version(binary):
@@ -70,5 +77,6 @@ def commit(root):
 
 
 def host(rows_runner):
-    return {"cpus": os.cpu_count() or 0, "mem_gb": rows_runner.mem_gb, "kvm": rows_runner.kvm,
+    return {"cpus": os.cpu_count() or 0, "mem_gb": rows_runner.mem_gb, "disk_gb": rows_runner.disk_gb,
+            "kvm": rows_runner.kvm,
             "kernel": platform.release(), "machine": platform.machine()}
