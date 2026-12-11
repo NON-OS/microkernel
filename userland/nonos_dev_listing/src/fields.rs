@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The entry and its one release for an app built on this machine. The id
 //! is `community.` and the name, which puts it under Community; the hashes
-//! are BLAKE3-256 of the program and of the manifest file; the recipe
-//! digest is its one proof anchor; it has no trailer, since no prover has
-//! measured it, and it is free.
+//! are BLAKE3-256 of the program and of the manifest file; its proof
+//! anchors are the recipe digest (0) and BLAKE3-256 of the start tag (1);
+//! it has no trailer, since no prover has measured it, and it is free.
 
 use alloc::format;
 use alloc::string::String;
@@ -39,6 +39,9 @@ pub struct Built<'a> {
     pub manifest_bytes: &'a [u8],
     pub program: &'a [u8],
     pub recipe: [u8; 32],
+    /// The start tag `nonos dev build` wrote, which the kernel checks at
+    /// every start on this machine.
+    pub tag: &'a [u8],
     pub package_path: &'a str,
     pub publisher_name: &'a str,
     pub description: &'a str,
@@ -70,7 +73,7 @@ pub fn release(b: &Built<'_>) -> CapsuleRelease {
             guest_policy: Vec::new(),
             chunk_root: [0; 32],
             content_len: 0,
-            proof_anchors: vec![b.recipe],
+            proof_anchors: vec![b.recipe, *blake3::hash(b.tag).as_bytes()],
             release_attest_sig: [0; 65],
         }),
         validation: ValidationReport {
