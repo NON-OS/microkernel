@@ -118,10 +118,53 @@ nonos dev confirm 123456
 Terminal, shows a six-digit code; typing it with `confirm` grants the
 phrase, so a program cannot grant itself anything by typing.
 
+## Publish it
+
+```
+nonos dev publish hello a first app
+```
+
+This lists the program `nonos dev build` made in the Agora, under
+Community, as built on this machine. The words after the name are its
+description. The Terminal answers:
+
+```
+nonos dev publish: approve on the screen strip: Publish hello to the Agora (Ctrl+C stops)
+```
+
+The consent strip, which the kernel draws and no app can, then shows the
+app, its release and the first bytes of its digest, with a code to type
+back. Nothing is signed before that code is typed: the
+keyring of this machine holds the developer key, asks the kernel to show the
+strip, and signs only the listing it kept for that ask, once the kernel
+answers that the person approved exactly that digest
+(`userland/capsule_keyring/src/devkey/flow.rs`). The kernel writes one
+audit record for every answer. Approved, the Terminal prints:
+
+```
+published community.hello under Community, key 1a2b3c4d5e6f7a8b...; approve the key in the Marketplace window to install it
+```
+
+The key shown is the first bytes of the BLAKE3-256 digest of the developer
+public key, the same id the Marketplace window shows. A decline, an ask
+left unanswered for a minute, or Ctrl+C ends with the line that nothing of
+`hello` was signed.
+
+What the listing carries is in `userland/nonos_dev_listing`: the digests of
+the program and the manifest, the capabilities in the words of the
+manifest, the recipe digest of the build and the digest of its start tag.
+It has no proof trailer, because no prover has measured the program; the
+Marketplace window lists it but does not install it until the key is
+trusted there and the proof step for local builds is settled. Starting an
+installed local app from the window goes through the Terminal
+(`userland/nonos_terminal_start`), so the kernel checks the start tag as it
+does for `nonos dev run`.
+
 ## On a release image
 
 A release image Terminal holds neither the right to tag a program nor the
 right to start one. `nonos dev build` builds, keeps nothing and says that
 the Terminal holds no LocalSign; `nonos dev run` says that it holds no
 ProcessSpawn. Building on a release image waits on a signer for local
-builds, which is not there yet.
+builds, which is not there yet. A release keyring holds no developer key,
+so `nonos dev publish` says there is none.

@@ -56,3 +56,27 @@ fn the_local_phrases_are_the_local_ceiling() {
     assert_eq!(named, inside);
     assert_eq!(said, LOCAL_CEILING);
 }
+
+const PUBLISH: &str = include_str!("../../capsule_terminal/src/command/builtin/dev/publish.rs");
+const PUBLISH_JOB: &str =
+    include_str!("../../capsule_terminal/src/command/builtin/dev/publish_job.rs");
+
+/*
+ * The lines the guide quotes for `nonos dev publish` are the ones the
+ * Terminal writes: the ask, and the line of a listing kept.
+ */
+#[test]
+fn the_publish_lines_are_what_the_terminal_says() {
+    let at = GUIDE.find("## Publish it").expect("the publish section");
+    let section = &GUIDE[at..at + GUIDE[at..].find("## On a release image").expect("its end")];
+    assert!(
+        section.contains("approve on the screen strip: Publish hello to the Agora (Ctrl+C stops)")
+    );
+    assert!(
+        PUBLISH.contains("approve on the screen strip: Publish {name} to the Agora (Ctrl+C stops)")
+    );
+    assert!(section.contains("published community.hello under Community, key "));
+    assert!(PUBLISH_JOB.contains("\"published {APP_PREFIX}{name} under Community, key {id}...; \\"));
+    assert!(section.contains("approve the key in the Marketplace window to install it"));
+    assert!(PUBLISH_JOB.contains("approve the key in the Marketplace window to install it"));
+}
