@@ -1,0 +1,21 @@
+# NØNOS userland: agent_tokens
+#
+# Text to tokens and back for the models an agent asks the engine for: the
+# byte-level BPE vocabulary a GGUF file carries, read with the engine
+# GGUF reader, the Qwen2 pre-tokenizer, the model special tokens and its
+# chat format. The engine ABI (abi/engine.toml) speaks tokens; this is how an
+# the words of the agent become them.
+
+[package]
+name = "agent_tokens"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+# The GGUF reader the engine itself loads models with.
+tide_engine = { path = "../tide_engine" }
