@@ -63,6 +63,8 @@ pub mod sntp;
 pub use nonos_htp_time as htp;
 #[cfg(test)]
 mod htp_tests;
+#[cfg(test)]
+mod htp_date_tests;
 
 #[cfg(test)]
 mod arp_learn_tests;
