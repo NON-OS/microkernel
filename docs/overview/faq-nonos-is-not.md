@@ -62,7 +62,7 @@ touchpad on the Intel LPSS I2C controller (PCI `8086:31ac` to `8086:31ba`, even
 device ids only); the PS/2 keyboard with its layouts; Intel HD Audio (PCI class
 `0x0403`, or `0x0401` on an Intel controller that is not an SST engine); the
 power button and the volume keys. Works on an x86_64 laptop (Intel Gemini Lake,
-8 GB), maintainer hardware report, 6 October 2026; the image commit was not
+8 GB), hardware report of 6 October 2026; the image commit was not
 recorded.
 
 To add a machine of your own, see [Report a machine](../hardware/report.md).

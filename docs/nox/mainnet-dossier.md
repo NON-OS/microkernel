@@ -228,8 +228,8 @@ MODEXP, so Osaka prices it the same. Its output has sha256
 | 10 | NoxListingRegistry | 2,443 | 581,694 |
 | 11 | NoxProofAnchor | 587 | 180,520 |
 
-The twelve creations take 32,425,163 gas in all. It runs again with the mainnet
-configuration once the owner gives it. Each runtime is at most the EIP-170 limit of
+The twelve creations take 32,425,163 gas in all. The mainnet configuration is
+not in the tree yet; the same run repeats with it. Each runtime is at most the EIP-170 limit of
 24,576 bytes (NoxWorkSettlement is closest, 24,527 bytes, a margin of 49; NoxMachineBond
 24,512, a margin of 64) and each creation is under the Osaka per-transaction gas cap of 2^24 =
 16,777,216 (EIP-7825; the largest, NoxMachineBond, takes 5,367,502);
