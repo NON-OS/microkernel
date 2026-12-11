@@ -1,6 +1,6 @@
 # Realtek RTL8822CE
 
-The RTL8822CE driver [capsule](../../overview/glossary-boot-root-record.md#capsule) (`driver.rtl8822ce0`) runs the Wi-Fi function of the Realtek RTL8822CE PCIe card on 2.4 GHz, the same way the [RTL8821CE driver](rtl8821ce.md) does: it is that driver with the parts of the chip replaced, and shares its scanning, joining, security and link code file for file.
+The RTL8822CE driver [capsule](../../overview/glossary-boot-root-record.md#capsule) (`driver.rtl8822ce0`) runs the Wi-Fi function of the Realtek RTL8822CE PCIe card on 2.4 GHz, the same way the [RTL8821CE driver](rtl8821ce.md) does: it is that driver with the parts of the chip itself replaced, and shares its scanning, joining, security and link code file for file.
 
 ## What works
 
@@ -12,7 +12,7 @@ The driver takes one PCI function: vendor 0x10EC, device 0xC822 or 0xC82F, the t
 
 ## Authority
 
-The same mask as the RTL8821CE, 0xB8018 (IPC, Memory, Driver, DeviceEnum, Mmio, Dma), Debug optional; no Irq, no FileSystem, no Network. The station address is drawn at random each boot; the efuse address is never read out.
+The same mask as that of the RTL8821CE, 0xB8018 (IPC, Memory, Driver, DeviceEnum, Mmio, Dma), Debug optional; no Irq, no FileSystem, no Network. The station address is drawn at random each boot; the efuse address is never read out.
 
 ## What it does not do yet
 

@@ -4,7 +4,7 @@ NONOS carries wired traffic through one driver [capsule](../../overview/glossary
 
 ## Drivers at a glance
 
-The states are the [support matrix](../../hardware/MATRIX.md#how-to-read-it):
+The states are those of the [support matrix](../../hardware/MATRIX.md#how-to-read-it):
 
 - Works: the image carries the whole path for the card.
 - Partial: part of the path is there; the row says what is missing.
@@ -37,7 +37,7 @@ Fixed in code on this commit, from both sides; not yet booted:
 
 Booted on 27 October 2026: The QEMU e1000, e1000e, igb, rtl8139, pcnet, vmxnet3 and tulip models each got a DHCP lease through their driver with net.core reading them in batches ([evidence](../../release-evidence/0.9.3/drivers/), one folder per card, with the lane command and the serial log). QEMU has no RTL8169 model: the RTL8111/8168 and RTL8125 fix is proven on the host and waits for a real board.
 
-What a boot must show to say a card receives: the link line of the driver (`igb: link up 1000 full`, for one), then the one line of `net.dhcp.client` for the lease it bound, `[DHCP] lease 10.0.2.15/24 gw 10.0.2.2 from 10.0.2.2` over the user net of QEMU (`userland/capsule_net_dhcp/src/dora/lease_line.rs`, `lease_line`). A lease binds only once the server offer and its ack came in through the card, so the line is the receive path seen end to end. Each card is booted alone, with no virtio-net beside it, through `nix run .#qemu -- --lane nic=igb` (or `nic=e1000`, `nic=e1000e`, `nic=rtl8139`; QEMU has no RTL8169 model), plain and with `--lane iommu=intel`.
+What a boot must show to say a card receives: the link line of the driver itself (`igb: link up 1000 full`, for one), then the one line of `net.dhcp.client` for the lease it bound, `[DHCP] lease 10.0.2.15/24 gw 10.0.2.2 from 10.0.2.2` over the QEMU user net (`userland/capsule_net_dhcp/src/dora/lease_line.rs`, `lease_line`). A lease binds only once the offer of the server and its ack came in through the card, so the line is the receive path seen end to end. Each card is booted alone, with no virtio-net beside it, through `nix run .#qemu -- --lane nic=igb` (or `nic=e1000`, `nic=e1000e`, `nic=rtl8139`; QEMU has no RTL8169 model), plain and with `--lane iommu=intel`.
 
 ## Behaviour every PCI driver shares
 

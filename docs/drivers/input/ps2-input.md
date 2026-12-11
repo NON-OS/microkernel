@@ -16,7 +16,7 @@ and AltGr, and posted to the kernel input ring (`publish`,
 kept once it is posted but the code of a key still held.
 
 - Pause (E1 1D 45 E1 9D C5) is one press and one release of Pause, never
-  Ctrl+Num Lock. The keyboard ACK (0xFA) and RESEND (0xFE) are answers to a
+  Ctrl+Num Lock. The ACK (0xFA) and RESEND (0xFE) of the keyboard are answers to a
   command wherever they land, even between the bytes of Pause, and never keys
   (`take`, [`userland/capsule_driver_ps2_input/src/poll/prefix.rs:53-56`](../../../userland/capsule_driver_ps2_input/src/poll/prefix.rs#L53-L56 "take")).
 - A release carries the code its press went down with. Shift+A released after

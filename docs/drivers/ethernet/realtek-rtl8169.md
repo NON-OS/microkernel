@@ -15,7 +15,7 @@ The driver takes vendor 0x10EC, PCI class network, subclass Ethernet, with a dev
 | 8125 | RTL8125, 2.5 GbE |
 | 3000 | a part built on the RTL8125 |
 
-Left out on purpose: 8126 (RTL8126A, 5 GbE) and 8127 (RTL8127A, 10 GbE), whose start differs from those of the RTL8125; 8129, which Linux 8139too also claims; and 5000 and 0e10, whose parts Linux does not name.
+Left out on purpose: 8126 (RTL8126A, 5 GbE) and 8127 (RTL8127A, 10 GbE), whose start differs from that of the RTL8125; 8129, which the Linux 8139too also claims; and 5000 and 0e10, whose parts Linux does not name.
 
 ## Identifying the chip
 

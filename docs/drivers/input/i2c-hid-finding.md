@@ -7,7 +7,7 @@ Which controllers are driven: [controllers](i2c-hid-controllers.md).
 ## Finding the touchpad
 
 The kernel walks the ACPI tables for HID-over-I2C devices: a `_HID` or `_CID` of
-PNP0C50 or ACPI0C50, or a `_HID` that starts with a touchpad vendor prefix
+PNP0C50 or ACPI0C50, or a `_HID` that starts with the prefix of a touchpad vendor
 (`parse_hid_devices`, [`src/arch/x86_64/acpi/devices/i2c/parse.rs:36`](../../../src/arch/x86_64/acpi/devices/i2c/parse.rs#L36 "parse_hid_devices")). It
 registers touchpads first and leaves touchscreens out (`register_acpi_i2c`,
 [`src/hardware/broker/acpi_i2c/register.rs:41-56`](../../../src/hardware/broker/acpi_i2c/register.rs#L41-L56 "register_acpi_i2c")). Known touchpad and
@@ -61,7 +61,7 @@ The bus runs in fast mode unless a device on it declared a lower speed
 [`userland/capsule_driver_i2c_pci/src/server/handlers/acpi_hid.rs:35-48`](../../../userland/capsule_driver_i2c_pci/src/server/handlers/acpi_hid.rs#L35-L48 "handle")) and
 probes it (`reprobe`, [`userland/capsule_driver_i2c_hid/src/setup/run.rs:45-53`](../../../userland/capsule_driver_i2c_hid/src/setup/run.rs#L45-L53 "reprobe")).
 When there is none, or no descriptor answers there, it scans the addresses in
-reach ([a pad with no address](i2c-hid-sweep.md#the-hid-drivers-scan)).
+reach ([a pad with no address](i2c-hid-sweep.md#the-scan-of-the-hid-driver)).
 
 ## See also
 

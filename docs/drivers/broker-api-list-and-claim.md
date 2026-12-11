@@ -8,7 +8,7 @@ Part of [Broker API](broker-api.md).
 class 0, through `list_by_class` ([`src/hardware/broker/table/list.rs:35-40`](../../src/hardware/broker/table/list.rs#L35-L40 "list_by_class")).
 `sys_device_list` returns the number of records when `count` is 0 and copies at
 most `count` records otherwise ([`src/syscall/microkernel/device_list.rs:28-53`](../../src/syscall/microkernel/device_list.rs#L28-L53 "sys_device_list")). Most
-drivers in the tree pass a buffer of 128 records, as virtio-rng `MAX_DEVICES`
+drivers in the tree pass a buffer of 128 records, as the virtio-rng `MAX_DEVICES`
 does; the device list holds ACPI and fabricated records as well as PCI functions
 (`userland/capsule_driver_virtio_rng/src/discover/find.rs:22-24`).
 

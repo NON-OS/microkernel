@@ -41,7 +41,7 @@ in the input ring (`power_button/deliver.rs`).
 The QEMU PM1 latches `PWRBTN_STS` only while `PWRBTN_EN` is set
 (`acpi_pm1_evt_power_down`, QEMU `hw/acpi/core.c`), where ACPI 6.5 4.8.1.1 has
 a status bit latch whatever its enable says. So once device interrupt routing
-is up, `arm` masks the SCI IO-APIC line and then sets `PWRBTN_EN`, keeping
+is up, `arm` masks the IO-APIC line of the SCI and then sets `PWRBTN_EN`, keeping
 every enable firmware set, and logs `[ACPI] power button: SCI line masked,
 PM1_EN=…` (`power_button/arm.rs`, the rule in `hw/power_button_arm.rs`, called
 from `src/arch/init_broker_irq_routing.rs`). It refuses, with a line saying
@@ -62,7 +62,7 @@ The shell answers the Power key, and that menu item, with "Power off and wipe
 memory?" (`userland/capsule_desktop_shell/src/server/handlers/system_keys.rs:40`).
 Power Off goes to `power.off`, which the kernel registers for `capsule_power`
 at spawn ([`src/userspace/capsule_power/power_off.rs:30`](../../src/userspace/capsule_power/power_off.rs#L30 "register")); it checks the sender
-is the shell, then calls `AdminShutdown`, zerostate `terminate`
+is the shell, then calls `AdminShutdown`, the zerostate `terminate`
 (`userland/capsule_power/src/off/mod.rs:43`). Booted:
 [the walk](../security/privacy-evidence/2026-10-25/merge/walk/README.md),
 and with capsule_acpi present, both the Power key and its own button path
@@ -70,12 +70,12 @@ and with capsule_acpi present, both the Power key and its own button path
 
 ### The volume keys
 
-The volume keys are not ACPI events. The keyboard drivers post them, and a
-the power key of keyboard, as key codes: the PS/2 driver maps the extended
+The volume keys are not ACPI events. The keyboard drivers post them, and
+the power key on a keyboard too, as key codes: the PS/2 driver maps the extended
 scancodes 0x20, 0x2E and 0x30 to `KEYCODE_MUTE`, `KEYCODE_VOLUME_DOWN` and
 `KEYCODE_VOLUME_UP`, and 0x5E to `KEYCODE_POWER`
 ([`userland/capsule_driver_ps2_input/src/keymap/set1_e0.rs:18-36`](../../userland/capsule_driver_ps2_input/src/keymap/set1_e0.rs#L18-L36 "KEYCODE_POWER")), and the USB
-HID driver maps the usage 0x66 of the keyboard page to Power
+HID driver maps usage 0x66 of the keyboard page to Power
 (`userland/hid_decode/src/usage_keycode/map.rs:57`,
 `KEYCODE_POWER`). The input router sends all four keys to the desktop shell
 whatever has focus, through `is_shell_key`

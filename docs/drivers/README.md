@@ -92,7 +92,7 @@ A driver serves its device raw, so the kernel makes most driver endpoints [held 
 |---|---|
 | `driver.virtio_net0`, `driver.e1000_0`, `driver.rtl8169_0`, `driver.rtl8139_0` | `net.core`, `net.l2` |
 | `driver.iwlwifi0`, `driver.rtl8821ce0` | `net.core`, `app.settings` and its two later windows, `app.setup_wizard` |
-| `driver.ps2_kbd0`, `driver.usb_hid0`, `driver.i2c_hid0`, `driver.usb_msc0`, `driver.virtio_rng` | no capsule; only the kernel sends |
+| `driver.ps2_kbd0`, `driver.usb_hid0`, `driver.i2c_hid0`, `driver.usb_msc0`, `driver.virtio_rng` | no capsule; only the kernel itself sends |
 | `driver.xhci0` | `driver.usb_hid0`, `driver.usb_msc0` |
 | `driver.i2c_pci0` | `driver.i2c_hid0` |
 | `driver.virtio_gpu0` | `compositor` |

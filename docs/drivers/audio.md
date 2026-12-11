@@ -62,14 +62,14 @@ A machine whose audio the driver cannot play on is not an error. The driver give
 
 | Code | Case | What the person reads |
 |---|---|---|
-| 0 | plays | Sound plays through the speakers and headphone jack of this computer |
-| 1 | no `driver.hda0` service for the server to send to | No sound hardware was found on this computer |
-| 2 | Intel DSP machine | the audio of this laptop needs the DSP firmware of Intel (SOF), which NONOS does not support |
-| 3 | controller with no codec | The sound controller answered, but no sound chip (codec) is connected to it |
-| 4 | HDMI or DisplayPort codecs only | Only HDMI or DisplayPort audio was found; NONOS plays through speakers, headphones and line out only |
-| 5 | codec with no output the driver can route | The sound chip has no speaker, headphone or line output NONOS can drive |
-| 6 | AMD audio coprocessor | This computer audio runs through the audio coprocessor of AMD (ACP), which NONOS does not support |
-| 7 | driver not answering | The sound driver is not answering |
+| 0 | plays | `Sound plays through the speakers of this computer and headphone jack` |
+| 1 | no `driver.hda0` service for the server to send to | `No sound hardware was found on this computer` |
+| 2 | Intel DSP machine | `This laptop audio needs the DSP firmware of Intel (SOF), which NONOS does not support` |
+| 3 | controller with no codec | `The sound controller answered, but no sound chip (codec) is connected to it` |
+| 4 | HDMI or DisplayPort codecs only | `Only HDMI or DisplayPort audio was found; NONOS plays through speakers, headphones and line out only` |
+| 5 | codec with no output the driver can route | `The sound chip has no speaker, headphone or line output NONOS can drive` |
+| 6 | AMD audio coprocessor | `This computer audio runs through the audio coprocessor of AMD (ACP), which NONOS does not support` |
+| 7 | driver not answering | `The sound driver is not answering` |
 
 ## Intel SST and SOF are not supported
 

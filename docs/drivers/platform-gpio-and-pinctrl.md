@@ -18,7 +18,7 @@ The kernel registers each GPIO controller ACPI declares with
 `src/hardware/broker/class.rs:39-42`). When no fixed window can be read from
 `_CRS`, as on Sunrise Point and later where firmware patches the windows in at
 run time, `register_acpi_gpio` computes them with `community_window` from
-SBREG_BAR and the port of each community id
+SBREG_BAR and the port id of each community
 (`src/hardware/broker/acpi_gpio/register.rs:36-47`,
 [`src/hardware/broker/acpi_gpio/p2sb.rs:40-44`](../../src/hardware/broker/acpi_gpio/p2sb.rs#L40-L44 "sbreg_bar")). `sbreg_bar` reads
 it from the P2SB bridge at 00:1f.1, unhiding the bridge and hiding it again,
@@ -36,8 +36,8 @@ included: `driver.gpio0` holds such a controller and refuses every pin on it
 ([`userland/capsule_driver_gpio/src/ctl.rs:37-48`](../../userland/capsule_driver_gpio/src/ctl.rs#L37-L48 "unplaced")).
 
 The Intel pad layouts from Sunrise Point on were dropped in the originality
-audit (F 46): every table had been transcribed from another operating system
-source rather than from a published datasheet. `LAYOUTS` is empty until a
+audit (F 46): every table had been transcribed from the
+source of another operating system rather than from a published datasheet. `LAYOUTS` is empty until a
 layout is derived from the Intel PCH datasheet and cited by section
 (`userland/nonos_pinctrl/src/layouts.rs`), so on those chipsets a firmware pin
 is refused, never guessed, and the touchpad driver reads on a timer. `AMD_IDS`

@@ -102,7 +102,7 @@ The kernel starts a storage driver only when its inventory has seen that kind of
 
 The NVMe, SATA and virtio-blk drivers share one bring-up schedule. A driver that finds no controller exits with code 2 before claiming anything. A driver whose controller fails to come up tries 7 times, sleeping 100 ms after the first failure and doubling up to 3200 ms, then exits with code 6 ([`userland/libc/src/bringup/policy.rs:31-42`](../../../userland/libc/src/bringup/policy.rs#L31-L42 "EXIT_ABSENT"), `BRINGUP_ATTEMPTS`, `EXIT_ABSENT`, `EXIT_GAVE_UP`). Each failed try releases what it claimed, so the next one can claim the controller again. A controller that comes up with no disk behind it is given back and the driver exits with code 3, `EXIT_EMPTY`, not 2: the SATA driver once no attempt found a disk (`userland/capsule_driver_ahci/src/exit_code.rs`, `exit_code`), and the virtio-scsi, PVSCSI, BusLogic, MPT, PIIX IDE and Hyper-V storvsc drivers when their scan found none ([`userland/capsule_driver_virtio_scsi/src/main.rs:61`](../../../userland/capsule_driver_virtio_scsi/src/main.rs#L61 "EXIT_EMPTY"), [`userland/capsule_driver_pvscsi/src/main.rs:63`](../../../userland/capsule_driver_pvscsi/src/main.rs#L63 "EXIT_EMPTY"), [`userland/capsule_driver_buslogic/src/main.rs:65`](../../../userland/capsule_driver_buslogic/src/main.rs#L65 "EXIT_EMPTY"), [`userland/capsule_driver_mpt/src/main.rs:67`](../../../userland/capsule_driver_mpt/src/main.rs#L67 "EXIT_EMPTY"), [`userland/capsule_driver_piix_ide/src/main.rs:60`](../../../userland/capsule_driver_piix_ide/src/main.rs#L60 "EXIT_EMPTY"), [`userland/capsule_driver_storvsc/src/main.rs:62`](../../../userland/capsule_driver_storvsc/src/main.rs#L62 "EXIT_EMPTY")).
 
-## The installer disk list
+## The disk list of the installer
 
 The installer reaches disks through `nonos_blk_client`, which knows three drivers: NVMe, SATA and virtio-blk ([`userland/nonos_blk_client/src/driver/table.rs:25-32`](../../../userland/nonos_blk_client/src/driver/table.rs#L25-L32 "Driver"), `Driver`). It also looks up `driver.nvme1` to `driver.nvme3` and `driver.ahci1` to `driver.ahci3`, but each driver registers only its `0` name in this release ([`userland/nonos_blk_client/src/driver/table.rs:25-41`](../../../userland/nonos_blk_client/src/driver/table.rs#L25-L41 "Driver"), `service`). USB disks are never offered as install targets.
 
@@ -115,7 +115,7 @@ Each [proof crate](../../overview/glossary-peer-list.md#proof-crate) runs the so
 | Driver | Host proofs | QEMU | Real hardware |
 |---|---|---|---|
 | `driver.nvme0` | `userland/nvme_proofs`, 81 tests pass | blank `nvme` install target | see below |
-| `driver.ahci0`, SATA | `userland/ahci_link_proofs`, 99 tests pass | the AHCI controller of the q35 machine, see [AHCI and Intel RST](ahci-and-rst.md#how-it-was-verified) | not tested in this release |
+| `driver.ahci0`, SATA | `userland/ahci_link_proofs`, 99 tests pass | the AHCI controller of the q35 machine itself, see [AHCI and Intel RST](ahci-and-rst.md#how-it-was-verified) | not tested in this release |
 | `driver.sdhci0`, eMMC | `userland/emmc_proofs`, 90 tests pass | none | not tested in this release |
 | VMD bring-up | `userland/kernel_proofs`, 388 tests pass for the crate | none | not tested in this release |
 | `driver.rtsx0` | `userland/rtsx_proofs`, 26 tests pass | none | not tested in this release |

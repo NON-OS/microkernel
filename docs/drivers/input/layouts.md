@@ -44,11 +44,11 @@ keyboard.
 - I2C touchscreens are left out of the device table the kernel builds from the
   ACPI tables (`register_acpi_i2c`,
   [`src/hardware/broker/acpi_i2c/register.rs:41-56`](../../../src/hardware/broker/acpi_i2c/register.rs#L41-L56 "register_acpi_i2c")).
-- A touchpad on the PS/2 aux port works as a plain PS/2 mouse, without its
-  the protocol of the vendor. See [PS/2 pointer](ps2-pointer.md).
+- A touchpad on the PS/2 aux port works as a plain PS/2 mouse, without the
+  protocol of its vendor. See [PS/2 pointer](ps2-pointer.md).
 - An I2C touchpad in touchpad mode gives no right click. See [I2C-HID
   touchpads](i2c-hid.md).
-- A USB keyboard Mute and volume keys are read from the keyboard usage page
+- The Mute and volume keys of a USB keyboard are read from the keyboard usage page
   only (`KEYCODE_MUTE`,
   [`userland/hid_decode/src/usage_keycode/map.rs:61-66`](../../../userland/hid_decode/src/usage_keycode/map.rs#L61-L66 "KEYCODE_MUTE")). Media
   keys sent on a consumer control interface are not read, since the USB HID

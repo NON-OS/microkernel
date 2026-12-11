@@ -6,7 +6,7 @@ A [driver capsule](../overview/glossary-dma-pool.md#driver-capsule) from scratch
 
 The example drives the virtio entropy device: PCI vendor 0x1AF4, device 0x1005 (transitional) or 0x1044 (modern), as `VIRTIO_RNG_TRANSITIONAL` and `VIRTIO_RNG_MODERN` say ([`userland/capsule_driver_virtio_rng/src/constants/pci.rs:24`](../../userland/capsule_driver_virtio_rng/src/constants/pci.rs#L24 "VIRTIO_RNG_MODERN")). It is small, it maps registers by MMIO or port I/O, it takes two DMA buffers, and it answers two requests, a fill and a health check. It polls and binds no interrupt, so the interrupt step below borrows the virtio-blk code. Read [Broker API](broker-api.md) first for what each call checks.
 
-A new driver adds these pieces. Every path is the copy of virtio-rng.
+A new driver adds these pieces. Every path is a copy of the virtio-rng one.
 
 | Piece | Where | What it is |
 |---|---|---|
@@ -15,7 +15,7 @@ A new driver adds these pieces. Every path is the copy of virtio-rng.
 | Contract | `userland/capsule_driver_virtio_rng/README.md` | the sections the static checks require |
 | [Kernel mirror](../overview/glossary-hardware-broker.md#kernel-mirror) | `src/hardware/virtio_rng_capsule/` | embed, spawn and the kernel client |
 | Spawn | `src/userspace/init/spawn_plan/drivers_virtio_io.rs` | when the kernel starts it |
-| Who may send | `src/services/registry/held_table.rs` | the [endpoint](../overview/glossary-dma-pool.md#endpoint) allowed callers |
+| Who may send | `src/services/registry/held_table.rs` | the allowed callers of the [endpoint](../overview/glossary-dma-pool.md#endpoint) |
 | Proof crate | `userland/virtio_rng_proofs/` | host tests on the shipping source |
 
 ```mermaid
@@ -36,7 +36,7 @@ The crate is a `no_std`, `no_main` binary named `driver_virtio_rng` with `_start
 
 ## 2. The manifest
 
-`Capsule.mk` declares who the capsule is. This is the whole of virtio-rng below its four-line header comment, as the build reads it to fill `CAPSULE_SLUG` and the rest:
+`Capsule.mk` declares who the capsule is. This is the whole of the virtio-rng one below its four-line header comment, as the build reads it to fill `CAPSULE_SLUG` and the rest:
 
 ```make
 CAPSULE_SLUG             := driver-virtio-rng
