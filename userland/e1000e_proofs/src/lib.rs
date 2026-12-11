@@ -49,8 +49,14 @@ pub mod init;
 pub mod server;
 pub mod setup;
 
+#[cfg(any(test, feature = "fuzzing"))]
+#[path = "model/memory.rs"]
+pub mod memory;
 #[cfg(test)]
 mod model;
+#[cfg(any(test, feature = "fuzzing"))]
+#[path = "tests/net_reader.rs"]
+pub mod net_reader;
 #[cfg(test)]
 mod tests;
 

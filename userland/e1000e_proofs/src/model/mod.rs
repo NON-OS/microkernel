@@ -18,7 +18,7 @@
 
 pub mod live;
 mod mdic;
-pub mod memory;
+pub use crate::memory;
 pub mod part;
 pub mod phy;
 pub mod window;

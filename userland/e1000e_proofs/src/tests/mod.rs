@@ -33,7 +33,7 @@ mod interconnect_tests;
 mod interconnect_toggle_tests;
 mod log_tests;
 mod mdic_tests;
-mod net_reader;
+use crate::net_reader;
 mod order;
 mod phy_access_tests;
 mod predecessor_tests;

@@ -1,0 +1,26 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Fuzz target for the e1000e receive path: the RX descriptors and buffers the
+# part writes back, read by the consume of the driver and take_batch.
+[package]
+name = "e1000e_proofs-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+e1000e_proofs = { path = "..", features = ["fuzzing"] }
+
+[[bin]]
+name = "e1000e_rx"
+path = "fuzz_targets/e1000e_rx.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]

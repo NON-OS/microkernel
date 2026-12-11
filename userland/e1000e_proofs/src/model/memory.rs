@@ -50,6 +50,11 @@ impl Memory {
         }
     }
 
+    /// The RX ring over these descriptors and buffers, head at slot 0.
+    pub fn rx_ring(&mut self) -> RxRing {
+        RxRing::new(self.rx.as_mut_ptr() as u64, self.rx_buf.as_mut_ptr() as u64, RX_BUF_PHYS)
+    }
+
     /// The live state as the setup sequence leaves it, before bring-up.
     pub fn driver(&mut self, bar: &FakeBar, family: Family, pci_device: u16) -> Driver {
         let (rx, rx_buf) = (self.rx.as_mut_ptr() as u64, self.rx_buf.as_mut_ptr() as u64);
