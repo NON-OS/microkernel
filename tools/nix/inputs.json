@@ -619,6 +619,7 @@
    "userland/capsule_linux/policies.txt",
    "userland/capsule_linux/src/linux/boxed",
    "userland/capsule_linux/src/linux/install/chat_pick.rs",
+   "userland/nonos_agentfeed",
    "userland/nonos_allowance",
    "userland/nonos_hash",
    "userland/nonos_linux_policy",
@@ -631,6 +632,8 @@
    "userland/tide_engine_proofs/src/quants.rs",
    "userland/tide_engine_proofs/src/rng.rs",
    "userland/tide_engine_proofs/src/tiny.rs",
+   "userland/tide_engine_proofs/src/tiny_ds.rs",
+   "userland/tide_engine_proofs/src/tiny_layer.rs",
    "userland/tide_text"
   ],
   "md": [],
