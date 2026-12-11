@@ -32,6 +32,7 @@ mod config;
 mod copy;
 mod deepseek;
 mod direct;
+mod draft_context;
 mod engine;
 mod engine_waves;
 mod exp_bound;
