@@ -38,6 +38,12 @@ pub fn init_after_fb(_cursor_y: u32) {
     DISPLAY_ENABLED.store(false, Ordering::Release);
 }
 
+/// Whether the boot log is being drawn on the framebuffer: only in a
+/// NONOS_FBCONSOLE=1 bring-up build, and not once the display was handed on.
+pub fn on_screen() -> bool {
+    DISPLAY_ENABLED.load(Ordering::Acquire)
+}
+
 pub fn disable_display() {
     DISPLAY_ENABLED.store(false, Ordering::Release);
 }

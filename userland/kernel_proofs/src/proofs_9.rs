@@ -123,3 +123,7 @@ pub mod glob_parity;
 /// munmap books only the pages it unmapped (NKA-2026-163).
 #[path = "munmap_books/mod.rs"]
 pub mod munmap_books;
+
+/// The boot hold runs only with the log on screen (NKA-2026-164).
+#[path = "boot_hold/mod.rs"]
+pub mod boot_hold;

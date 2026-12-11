@@ -30,14 +30,19 @@ pub fn microkernel_main() -> ! {
     // bring-up diagnostics silenced:
     // log_acpi_touchpad_onscreen();
     // crate::hardware::broker::device_census();
-    boot_log::ok("NONOS", "boot log held; starting userspace");
-    let start = clock::uptime_ms();
-    let mut guard: u64 = 0;
-    while clock::uptime_ms().wrapping_sub(start) < 2500 {
-        core::hint::spin_loop();
-        guard = guard.wrapping_add(1);
-        if guard > 3_000_000_000 {
-            break;
+    // The hold keeps the on-screen log readable before userspace paints over
+    // it. Only a bring-up build draws one; every other boot spun 2.5 s here
+    // holding nothing (NKA-2026-164).
+    if boot_log::on_screen() {
+        boot_log::ok("NONOS", "boot log held; starting userspace");
+        let start = clock::uptime_ms();
+        let mut guard: u64 = 0;
+        while clock::uptime_ms().wrapping_sub(start) < 2500 {
+            core::hint::spin_loop();
+            guard = guard.wrapping_add(1);
+            if guard > 3_000_000_000 {
+                break;
+            }
         }
     }
     boot_log::ok("UKERNEL", "Creating init");
