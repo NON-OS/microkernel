@@ -75,6 +75,15 @@ run_baseline 'CURRENT_PID writers outside scheduler/core' "${baselines_dir}/curr
 virt_count="$( { grep -rn 'memory::virt' src --include='*.rs' || true; } | { grep -v '^src/memory/virt/' || true; } | { grep -v '^src/memory/mod.rs' || true; } | wc -l | tr -d '[:space:]')"
 run_baseline 'memory::virt deprecated-shim use sites' "${baselines_dir}/memory-virt-uses.txt" "${virt_count}"
 
+# The design system: colours come from nonos_toolkit::design, not literals.
+# Each app the design system covers holds its count of eight-digit hex
+# literals (how an ARGB colour is written) at or under its baseline, which
+# only falls (design-colour-literals.notes.md).
+for app in capsule_setup_wizard capsule_desktop_shell capsule_terminal capsule_city; do
+    design_count="$( { grep -rnoE '0x[0-9A-Fa-f]{2}_?[0-9A-Fa-f]{2}_?[0-9A-Fa-f]{2}_?[0-9A-Fa-f]{2}\b' "userland/${app}/src" --include='*.rs' || true; } | wc -l | tr -d '[:space:]')"
+    run_baseline "${app} colour literals outside the design system" "${baselines_dir}/design-colour-literals-${app}.txt" "${design_count}"
+done
+
 # Deleted Linux-shape syscall surfaces. Any reintroduction fails the
 # gate.
 for path in \
