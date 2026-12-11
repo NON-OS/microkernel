@@ -12,10 +12,14 @@ any later version. See <https://www.gnu.org/licenses/>.
 * `run_view_out`: with `D` separated, a successful call by a process outside
   `D` that takes no free pid of `D` leaves the state the same to `D`
   (`Formal.Cap.View`), whatever state `s0` it was the same as before.
+* `run_paired_left`, `run_paired_right`: such a call is a step outside `D`
+  of the runs `Formal.Cap.noninterference` is stated over (`Paired`), in
+  either run. A call by a member is not: the refinement names its caller
+  but not its label (`Formal.Cap.Does`).
 -/
 
 import NonosExtraction.CapCoreLifeActorRefinement
-import Formal.Cap.ViewOut
+import Formal.Cap.Noninterference
 
 open Aeneas Aeneas.Std Result ControlFlow
 open nonos_m_capabilities_core_step
@@ -52,8 +56,32 @@ theorem run_view_out (D : Formal.Cap.Pid → Prop) (s0 : Formal.Cap.St)
     Formal.Cap.View D s0 (absI kd base (tabs h') h'.ipc h'.clock) := by
   obtain ⟨st, hb⟩ := run_by P kd base h pid key call h' G h64 hslots hkd hacts S hL hpast hblk e
   exact Formal.Cap.view_out V I J K hb hout hsep M O N
+
+include G h64 hslots hkd hacts S hL hpast hblk e in
+/-- **A `life::run` outside `D` extends the first of two paired runs.** -/
+theorem run_paired_left (D : Formal.Cap.Pid → Prop) (s0 t0 t1 : Formal.Cap.St)
+    (r : Formal.Cap.Paired P D s0 t0 (absI kd base (tabs h) h.ipc h.clock) t1)
+    (hout : ¬ D pid.val)
+    (N : ∀ q, D q → Formal.Cap.Fresh (absI kd base (tabs h) h.ipc h.clock) q →
+      Formal.Cap.Fresh (absI kd base (tabs h') h'.ipc h'.clock) q) :
+    Formal.Cap.Paired P D s0 t0 (absI kd base (tabs h') h'.ipc h'.clock) t1 := by
+  obtain ⟨st, hb⟩ := run_by P kd base h pid key call h' G h64 hslots hkd hacts S hL hpast hblk e
+  exact Formal.Cap.Paired.left r hb hout N
+
+include G h64 hslots hkd hacts S hL hpast hblk e in
+/-- **A `life::run` outside `D` extends the second of two paired runs.** -/
+theorem run_paired_right (D : Formal.Cap.Pid → Prop) (s0 t0 s1 : Formal.Cap.St)
+    (r : Formal.Cap.Paired P D s0 t0 s1 (absI kd base (tabs h) h.ipc h.clock))
+    (hout : ¬ D pid.val)
+    (N : ∀ q, D q → Formal.Cap.Fresh (absI kd base (tabs h) h.ipc h.clock) q →
+      Formal.Cap.Fresh (absI kd base (tabs h') h'.ipc h'.clock) q) :
+    Formal.Cap.Paired P D s0 t0 s1 (absI kd base (tabs h') h'.ipc h'.clock) := by
+  obtain ⟨st, hb⟩ := run_by P kd base h pid key call h' G h64 hslots hkd hacts S hL hpast hblk e
+  exact Formal.Cap.Paired.right r hb hout N
 end
 
 #print axioms run_view_out
+#print axioms run_paired_left
+#print axioms run_paired_right
 
 end NonosExtraction.CapCoreView

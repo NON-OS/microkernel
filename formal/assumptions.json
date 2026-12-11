@@ -1332,6 +1332,68 @@
   ]
  },
  {
+  "theorem": "Formal.Cap.blank_step",
+  "file": "Formal/Cap/Blank.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Blank",
+   "Inv"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.step_consistent",
+  "file": "Formal/Cap/StepCons.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.mapsep_step",
+  "file": "Formal/Cap/MapSepStep.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Blank",
+   "Inv",
+   "MapSep"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.noninterference",
+  "file": "Formal/Cap/Noninterference.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "MapSep",
+   "Owned",
+   "Paired"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
   "theorem": "Formal.Cap.fresh_unique",
   "file": "Formal/Cap/Label.lean",
   "tier": "model",

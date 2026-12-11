@@ -18,6 +18,7 @@ the inputs it runs; it is a test, not a proof.
 | `Formal/Boot/Spawn.lean` | 6 | model | `caps_bits.rs`, `publisher.rs`, `src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs` | the code computes what the model does; assumed, not checked |
 | `Formal/Boot/SpawnChecks.lean` | 1 | model | `caps_bits.rs`, `publisher.rs`, `src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs` | the code computes what the model does; assumed, not checked |
 | `Formal/Cap/Badge.lean` | 3 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Formal/Cap/Blank.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Cap/Confine.lean` | 3 | spec | the state model | a statement for code that does not exist on main |
 | `Formal/Cap/DemandGroup.lean` | 4 | model | `src/memory/paging/manager/faults/demand_book.rs` | the code computes what the model does; assumed, not checked |
 | `Formal/Cap/DmaConsent.lean` | 11 | model | `src/memory/iommu/no_iommu_rule.rs` | the code computes what the model does; assumed, not checked |
@@ -34,7 +35,9 @@ the inputs it runs; it is a test, not a proof.
 | `Formal/Cap/Job.lean` | 7 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Cap/Label.lean` | 4 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Cap/LocalRespect.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Formal/Cap/MapSepStep.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Cap/Mem.lean` | 5 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Formal/Cap/Noninterference.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Cap/ObjBy.lean` | 2 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Cap/OutRun.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Cap/ProcBy.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
@@ -46,6 +49,7 @@ the inputs it runs; it is a test, not a proof.
 | `Formal/Cap/Sched.lean` | 4 | model | `src/process/scheduler` | the code computes what the model does; assumed, not checked |
 | `Formal/Cap/SendToPid.lean` | 5 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Cap/SepStep.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Formal/Cap/StepCons.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Cap/TableBy.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Cap/ThreadBy.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Cap/ViewOut.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |

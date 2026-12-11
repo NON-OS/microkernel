@@ -100,6 +100,10 @@ import Formal
 #print axioms Formal.Cap.sep_step
 #print axioms Formal.Cap.outside_run_kept
 #print axioms Formal.Cap.view_out
+#print axioms Formal.Cap.blank_step
+#print axioms Formal.Cap.step_consistent
+#print axioms Formal.Cap.mapsep_step
+#print axioms Formal.Cap.noninterference
 #print axioms Formal.Cap.fresh_unique
 #print axioms Formal.Cap.fresh_one_holder
 #print axioms Formal.Cap.label_confinement
