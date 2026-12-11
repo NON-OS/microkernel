@@ -42,6 +42,8 @@ pub struct Deployment {
     pub shield_pool: Option<Deployed>,
     pub amount_policy: Option<Deployed>,
     pub jury: Option<Deployed>,
+    pub release_registry: Option<Deployed>,
+    pub proof_bounty: Option<Deployed>,
 }
 
 impl Deployment {
@@ -56,6 +58,8 @@ impl Deployment {
             Contract::ShieldPool => self.shield_pool,
             Contract::AmountPolicy => self.amount_policy,
             Contract::Jury => self.jury,
+            Contract::ReleaseRegistry => self.release_registry,
+            Contract::ProofBounty => self.proof_bounty,
         }
     }
 

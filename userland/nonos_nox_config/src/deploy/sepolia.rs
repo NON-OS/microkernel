@@ -35,4 +35,6 @@ pub const SEPOLIA: Deployment = Deployment {
     shield_pool: at(hex20("aee51e82965ec1ded870f3f4c248ad4addc3e1cb"), 0),
     amount_policy: at(hex20("660f66ab31ca9919d9e1770fedc88ff2dd29ce59"), 0),
     jury: None,
+    release_registry: None,
+    proof_bounty: None,
 };

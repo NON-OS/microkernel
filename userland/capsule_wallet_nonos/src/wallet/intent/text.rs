@@ -51,5 +51,7 @@ pub fn contract_name(c: Contract) -> &'static str {
         Contract::ShieldPool => "the Shield pool",
         Contract::AmountPolicy => "the Shield pool's amount policy",
         Contract::Jury => "NONOS Jury",
+        Contract::ReleaseRegistry => "NONOS Release registry",
+        Contract::ProofBounty => "NONOS Proof bounty",
     }
 }

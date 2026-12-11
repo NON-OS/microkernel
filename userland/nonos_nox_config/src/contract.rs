@@ -17,7 +17,8 @@
 //! The contracts the OS calls, reads or signs for. NOX is the kept token; the
 //! rest are the new marketplace set of the project, the Shield pool a
 //! meter is funded from, that pool AmountPolicy (v1.4.17), and the work
-//! contracts' jury, which holds no funds (abi/NOX_WORK_V1.md).
+//! contracts' jury, which holds appeal deposits (abi/NOX_WORK_V1.md), and its
+//! two clients, the release registry and the proof bounty (abi/NOX_WORK_V1_2.md).
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Contract {
@@ -30,10 +31,12 @@ pub enum Contract {
     ShieldPool,
     AmountPolicy,
     Jury,
+    ReleaseRegistry,
+    ProofBounty,
 }
 
 /// Every contract, in the order settle checks them at start.
-pub const CONTRACTS: [Contract; 9] = [
+pub const CONTRACTS: [Contract; 11] = [
     Contract::NoxToken,
     Contract::Settlement,
     Contract::Escrow,
@@ -43,4 +46,6 @@ pub const CONTRACTS: [Contract; 9] = [
     Contract::ShieldPool,
     Contract::AmountPolicy,
     Contract::Jury,
+    Contract::ReleaseRegistry,
+    Contract::ProofBounty,
 ];

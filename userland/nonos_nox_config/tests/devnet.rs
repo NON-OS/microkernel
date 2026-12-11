@@ -47,6 +47,12 @@ fn a_devnet_build_knows_it_and_the_work_contracts_there() {
     assert_eq!(at(Contract::NoxToken), address(1, Contract::NoxToken).unwrap(), "the forked NOX");
     assert_ne!(at(Contract::Settlement), at(Contract::PublisherBond));
     assert_ne!(at(Contract::Jury), at(Contract::Settlement));
+    // tools/devnet.sh fourth and fifth deployments, the clients of the jury.
+    let hex = |s: &str| -> [u8; 20] {
+        core::array::from_fn(|i| u8::from_str_radix(&s[2 * i..2 * i + 2], 16).unwrap())
+    };
+    assert_eq!(at(Contract::ReleaseRegistry), hex("cf7ed3acca5a467e9e704c703e8d87f634fb0fc9"));
+    assert_eq!(at(Contract::ProofBounty), hex("dc64a140aa3e981100a9beca4e685f962f0cf6c9"));
     let rest = [
         Contract::Escrow,
         Contract::ListingRegistry,
