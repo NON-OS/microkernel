@@ -64,6 +64,10 @@ impl DeadlineParams {
         if self.period == 0 {
             return 0;
         }
-        (self.runtime << 20) / self.period
+        // In u128: a runtime of 2^44 ns or more shifted in u64 drops its high
+        // bits, and the admission sum would then take a whole-CPU task as
+        // nearly free.
+        let share = ((self.runtime as u128) << 20) / self.period as u128;
+        u64::try_from(share).unwrap_or(u64::MAX)
     }
 }

@@ -21,7 +21,7 @@ use alloc::sync::Arc;
 use alloc::vec::Vec;
 use core::sync::atomic::Ordering;
 
-use super::core::{current_process, ProcessControlBlock, ProcessState, PROCESS_TABLE};
+use super::core::{current_process, ProcessControlBlock, ProcessState};
 
 pub fn exec_process(
     _path: &str,
@@ -46,29 +46,6 @@ pub fn set_umask(mask: u32) -> u32 {
     let old_mask = *umask;
     *umask = mask;
     old_mask
-}
-
-pub fn update_memory_usage(process_id: u64, delta: i64) {
-    if let Some(pcb) = PROCESS_TABLE.find_by_pid(process_id as u32) {
-        let memory = pcb.memory_state();
-        let pages = ((delta.unsigned_abs() + 4095) / 4096) as u64;
-
-        if delta > 0 {
-            memory.resident_pages.fetch_add(pages, Ordering::Relaxed);
-        } else if delta < 0 {
-            memory.resident_pages.fetch_sub(pages, Ordering::Relaxed);
-        }
-
-        let current_pages = memory.resident_pages.load(Ordering::Relaxed);
-        if delta.abs() > 1024 * 1024 {
-            crate::log::info!(
-                "Process {} memory usage: {} pages (delta: {} bytes)",
-                process_id,
-                current_pages,
-                delta
-            );
-        }
-    }
 }
 
 pub fn exit_current_process(status: i32) -> ! {

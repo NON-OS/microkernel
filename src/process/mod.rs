@@ -59,7 +59,6 @@ pub use manager::{
 pub use operations_exec::{
     enumerate_all_processes, exec_fn, exec_process, exit_current_process, exit_thread,
     get_all_processes, get_current_process, get_thread_count, get_thread_ids, set_umask,
-    update_memory_usage,
 };
 pub use types::Process;
 

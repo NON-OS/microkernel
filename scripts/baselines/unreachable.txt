@@ -1598,7 +1598,6 @@ src/process/operations_exec.rs:127 get_current_process
 src/process/operations_exec.rs:35 exec_fn
 src/process/operations_exec.rs:39 set_umask
 src/process/operations_exec.rs:51 set_root
-src/process/operations_exec.rs:63 update_memory_usage
 src/process/operations_exec.rs:86 exit_current_process
 src/process/operations_exec.rs:93 exit_thread
 src/process/scheduler/deadline/admission.rs:36 bandwidth_utilization
