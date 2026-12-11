@@ -48,6 +48,7 @@ pub fn resume_project<E: Engine>(
 ) -> Result<Outcome, ForgeError> {
     let text = fs::read(dir.join("graph.txt"))?;
     let graph = parse(&text).map_err(|e| ForgeError::Resume(format!("graph.txt: {}", e.why)))?;
+    let (tokens, planned) = plan_of(dir)?;
     let mut rec = Recorder::resume(&graph, dir, order.project)?;
     if rec.project().seal_root != seal_root_of(order.seals) {
         return Err(ForgeError::Resume("the project's sealed tests are not the run's".into()));
@@ -67,14 +68,22 @@ pub fn resume_project<E: Engine>(
         rec.emit(i, n, Event::Rewound { tree, why: Why::Stuck })?;
     }
     let green = green(dir, rec.project().green, start(order))?;
-    let plan = fs::read_to_string(dir.join("plan.txt")).unwrap_or_default();
-    let field = |k: &str| plan.lines().find_map(|l| l.strip_prefix(k)?.trim().parse::<u64>().ok());
-    let planned = plan.lines().any(|l| l == "planned true");
-    finish(
-        work(engine, keyring, cfg, dir, order, rec, green)?,
-        field("tokens").unwrap_or(0),
-        planned,
-    )
+    finish(work(engine, keyring, cfg, dir, order, rec, green)?, tokens, planned)
+}
+
+/// What `plan.txt` kept of the planning: its tokens, and whether the planner
+/// made the graph or the forge fell back on one task.
+fn plan_of(dir: &Path) -> Result<(u64, bool), ForgeError> {
+    let bad = |why: &str| ForgeError::Resume(format!("plan.txt {why}"));
+    let text = fs::read_to_string(dir.join("plan.txt")).map_err(|e| bad(&e.to_string()))?;
+    let value = |k: &str| text.lines().find_map(|l| l.strip_prefix(k)).map(str::trim);
+    let tokens = value("tokens ").and_then(|t| t.parse().ok()).ok_or(bad("has no tokens line"))?;
+    let planned = match value("planned ") {
+        Some("true") => true,
+        Some("false") => false,
+        _ => return Err(bad("has no planned line")),
+    };
+    Ok((tokens, planned))
 }
 
 /// The tree the log names green: the start, or the last tree kept to merge.

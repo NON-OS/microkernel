@@ -119,3 +119,15 @@ fn a_log_that_does_not_replay_is_not_resumed() {
     let refused = go(&mut script(&[GOOD]), s.path(), true);
     assert!(matches!(refused, Err(ForgeError::Refused(_))), "{refused:?}");
 }
+
+#[test]
+fn a_run_without_its_plan_record_is_not_resumed() {
+    let s = Scratch::new("resume-noplan");
+    let _ = go(&mut script(&[BAD, BAD, BAD]), s.path(), false);
+    fs::remove_file(s.path().join("run/plan.txt")).unwrap_or_else(|e| panic!("{e}"));
+    let refused = go(&mut script(&[GOOD]), s.path(), true);
+    assert!(
+        matches!(&refused, Err(ForgeError::Resume(w)) if w.starts_with("plan.txt")),
+        "{refused:?}"
+    );
+}
