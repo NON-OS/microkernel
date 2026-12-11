@@ -31,8 +31,9 @@ pub const MAX_MAP_ENTRIES: u32 = 1 << 16;
 /// The direct-map address of a map of `count` entries of `entry_size`
 /// bytes at physical `ptr`, and its entry count, given the direct map at
 /// `base` covering `size` bytes of physical memory. `None` for an empty
-/// map, a count past `MAX_MAP_ENTRIES`, a misaligned pointer, or a map that
-/// runs past the direct map.
+/// map, a count past `MAX_MAP_ENTRIES`, a misaligned pointer, a map that
+/// runs past the direct map, or a direct-map address past the top of the
+/// address space.
 pub const fn map_window(
     ptr: u64,
     entry_size: u32,
@@ -45,7 +46,10 @@ pub const fn map_window(
     }
     let bytes = entry_size as u64 * count as u64;
     match ptr.checked_add(bytes) {
-        Some(end) if end <= size => Some((base + ptr, count as usize)),
+        Some(end) if end <= size => match base.checked_add(ptr) {
+            Some(virt) => Some((virt, count as usize)),
+            None => None,
+        },
         _ => None,
     }
 }

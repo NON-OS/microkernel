@@ -15,7 +15,9 @@ entry count. The kernel reads every entry through the window `map_window`
 returns, so a window that ran past the region would read whatever follows it
 as memory descriptors. The theorem: a window `map_window` returns starts at a
 nonzero, 8-byte aligned offset, holds between 1 and 65536 entries, ends
-within the size of the region, and is placed at the region base plus the offset.
+within the size of the region, and is placed at the region base plus the offset;
+and `map_window` never fails, so a loader that hands a base too high for the
+window gets no map rather than a panic.
 -/
 
 import NonosExtraction.ModBootHandoffTypesMapWindow.Funs
@@ -78,17 +80,45 @@ theorem map_window_inside (ptr : Std.U64) (entry_size count : Std.U32) (base siz
     obtain ⟨-, hev, -⟩ := s0
     simp only [he] at h
     split_ifs at h with hs
-    · obtain ⟨a1, ha1, h⟩ := bind_ok h
-      simp only [ok.injEq, Option.some.injEq, Prod.mk.injEq] at h
-      obtain ⟨h1, h2⟩ := h
-      subst h1; subst h2
-      have hadd := UScalar.add_equiv base ptr
-      rw [ha1] at hadd
-      simp only at hadd
-      have hs' : e.val ≤ size.val := (UScalar.le_equiv _ _).1 hs
-      refine ⟨h0', ha, by omega, hle, by omega, hadd.2.1, by simp [UScalarTy.numBits]⟩
+    · have s1 := U64.checked_add_bv_spec base ptr
+      cases hv : U64.checked_add base ptr with
+      | none => simp [hv] at h
+      | some virt =>
+        rw [hv] at s1
+        obtain ⟨-, hvv, -⟩ := s1
+        simp only [hv, ok.injEq, Option.some.injEq, Prod.mk.injEq] at h
+        obtain ⟨h1, h2⟩ := h
+        subst h1; subst h2
+        have hs' : e.val ≤ size.val := (UScalar.le_equiv _ _).1 hs
+        refine ⟨h0', ha, by omega, hle, by omega, hvv, by simp [UScalarTy.numBits]⟩
     · simp at h
 
+/-- **No input makes `map_window` panic.** -/
+theorem map_window_total (ptr : Std.U64) (entry_size count : Std.U32) (base size : Std.U64) :
+    ∃ r, boot.handoff.types.map_window.map_window ptr entry_size count base size = ok r := by
+  have hM : boot.handoff.types.map_window.MAX_MAP_ENTRIES = ok 65536#u32 := by
+    unfold boot.handoff.types.map_window.MAX_MAP_ENTRIES
+    show UScalar.shiftLeft_IScalar _ 16#i32 = _
+    unfold UScalar.shiftLeft_IScalar UScalar.shiftLeft
+    rfl
+  unfold boot.handoff.types.map_window.map_window
+  simp only [hM, bind_tc_ok, core.num.U64.is_multiple_of, UScalar.is_multiple_of, lift]
+  split_ifs with h0 hc hgt hm
+  all_goals try exact ⟨_, rfl⟩
+  have hle : count.val ≤ 65536 := by
+    have := mt (UScalar.lt_equiv _ _).2 hgt; simpa using this
+  obtain ⟨z, hz, -⟩ := WP.spec_imp_exists (UScalar.mul_spec
+    (x := UScalar.cast .U64 entry_size) (y := UScalar.cast .U64 count) (by scalar_tac))
+  simp only [hz, bind_tc_ok]
+  cases U64.checked_add ptr z with
+  | none => exact ⟨_, rfl⟩
+  | some e =>
+    simp only
+    split_ifs
+    · cases U64.checked_add base ptr <;> exact ⟨_, rfl⟩
+    · exact ⟨_, rfl⟩
+
 #print axioms NonosExtraction.HandoffMapWindow.map_window_inside
+#print axioms NonosExtraction.HandoffMapWindow.map_window_total
 
 end NonosExtraction.HandoffMapWindow

@@ -23,7 +23,7 @@ def boot.handoff.types.map_window.MAX_MAP_ENTRIES : Result Std.U32 :=
   1#u32 <<< 16#i32
 
 /-- [nonos_m_boot_handoff_types_map_window::boot::handoff::types::map_window::map_window]:
-    Source: 'src/boot/handoff/types/../../../../../../../../src/boot/handoff/types/map_window.rs', lines 36:0-51:1
+    Source: 'src/boot/handoff/types/../../../../../../../../src/boot/handoff/types/map_window.rs', lines 37:0-55:1
     Visibility: public -/
 def boot.handoff.types.map_window.map_window
   (ptr : Std.U64) (entry_size : Std.U32) (count : Std.U32) (base : Std.U64)
@@ -52,9 +52,12 @@ def boot.handoff.types.map_window.map_window
           | some end1 =>
             if end1 <= size
             then
-              let i3 ← base + ptr
-              let i4 ← lift (UScalar.cast .Usize count)
-              ok (some (i3, i4))
+              let o1 ← lift (U64.checked_add base ptr)
+              match o1 with
+              | none => ok none
+              | some virt =>
+                let i3 ← lift (UScalar.cast .Usize count)
+                ok (some (virt, i3))
             else ok none
         else ok none
 

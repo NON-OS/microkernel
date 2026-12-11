@@ -59,3 +59,10 @@ fn no_window_reaches_outside_the_direct_map() {
         }
     }
 }
+
+#[test]
+fn a_direct_map_base_too_high_to_hold_the_map_is_none() {
+    let high = u64::MAX - 0xFFF;
+    assert_eq!(map_window(0x1000, ENTRY, 1, high, SIZE), None, "base + ptr overflows");
+    assert_eq!(map_window(0x800, ENTRY, 1, high, SIZE), Some((high + 0x800, 1)), "still fits");
+}
