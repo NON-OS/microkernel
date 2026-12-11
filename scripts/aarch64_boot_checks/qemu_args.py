@@ -64,28 +64,32 @@ def kernel_args(elf, cell):
 CONFINED = ",disable-legacy=on,iommu_platform=on"
 
 
+def confined_machine():
+    """virt as nonos-qemu --arch aarch64 boots it: the device tree from the
+    firmware (acpi=off), an SMMUv3 in front of the RNG, no network card."""
+    machine = {"virt,gic-version=3": "virt,gic-version=3,acpi=off,iommu=smmuv3",
+               "512": "1024", "virtio-rng-pci": "virtio-rng-pci" + CONFINED}
+    return [machine.get(f, f) for f in QEMU_FLAGS] + ["-smp", "4", "-nic", "none"]
+
+
+def esp_disk(esp):
+    """The ESP directory as a virtio disk behind the SMMU."""
+    return ["-drive", f"if=none,id=esp,format=raw,file=fat:rw:{esp}",
+            "-device", "virtio-blk-pci,drive=esp" + CONFINED]
+
+
 def esp_args(esp, firmware, varstore):
-    """edk2 booting the ESP, with acpi=off so it publishes the device tree the
-    loader needs, on virt with an SMMUv3 in front of the RNG and of the ESP
-    disk, as nonos-qemu --arch aarch64 boots it (tools/nonos_qemu/arm.py).
+    """edk2 booting the ESP on the confined machine (tools/nonos_qemu/arm.py).
     The variable store is a copy, and leaves the firmware file intact."""
     vars_copy = Path(tempfile.mkdtemp()) / "vars.fd"
     vars_copy.write_bytes(Path(varstore).read_bytes())
-    machine = {"virt,gic-version=3": "virt,gic-version=3,acpi=off,iommu=smmuv3",
-               "512": "1024", "virtio-rng-pci": "virtio-rng-pci" + CONFINED}
-    flags = [machine.get(f, f) for f in QEMU_FLAGS]
-    return flags + ["-smp", "4", "-nic", "none",
-                    "-drive", f"if=pflash,format=raw,readonly=on,file={firmware}",
-                    "-drive", f"if=pflash,format=raw,file={vars_copy}",
-                    "-drive", f"if=none,id=esp,format=raw,file=fat:rw:{esp}",
-                    "-device", "virtio-blk-pci,drive=esp" + CONFINED]
+    return confined_machine() + [
+        "-drive", f"if=pflash,format=raw,readonly=on,file={firmware}",
+        "-drive", f"if=pflash,format=raw,file={vars_copy}"] + esp_disk(esp)
 
 
 def uboot_args(esp, uboot):
-    """The U-Boot qemu_arm64 build as the firmware, finding the ESP on a
-    virtio disk as its distro boot does, with no variable store: U-Boot keeps
-    none on virt, on virt without an SMMU."""
-    flags = [f if f != "512" else "1024" for f in QEMU_FLAGS]
-    return flags + ["-smp", "4", "-bios", str(uboot),
-                    "-drive", f"if=none,id=esp,format=raw,file=fat:rw:{esp}",
-                    "-device", "virtio-blk-pci,drive=esp"]
+    """The U-Boot qemu_arm64 build as the firmware, on the machine esp_args
+    boots, finding the ESP on its virtio disk as its distro boot does, with
+    no variable store: U-Boot keeps none on virt."""
+    return confined_machine() + ["-bios", str(uboot)] + esp_disk(esp)
