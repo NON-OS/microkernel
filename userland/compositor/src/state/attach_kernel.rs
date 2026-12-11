@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_surface_attach, mk_surface_release, mk_syscall_raw, SurfaceDescriptor};
+use nonos_libc::{slice::into::surface_attach_into, mk_surface_release, mk_syscall_raw, SurfaceDescriptor};
 
 use super::answer_rule::Owners;
 use super::attach::SurfaceKernel;
@@ -29,7 +29,7 @@ pub struct Kernel;
 impl SurfaceKernel for Kernel {
     fn attach(&mut self, handle: u64) -> Option<Surface> {
         let mut desc = SurfaceDescriptor::default();
-        let rc = mk_surface_attach(handle, &mut desc);
+        let rc = surface_attach_into(handle, &mut desc);
         if rc <= 0 {
             return None;
         }
@@ -53,7 +53,7 @@ impl Owners for Kernel {
     /// already is answered from the record of the kernel, with no new mapping.
     fn owner(&mut self, handle: u64) -> Option<u32> {
         let mut desc = SurfaceDescriptor::default();
-        (mk_surface_attach(handle, &mut desc) > 0).then_some(desc.owner_pid)
+        (surface_attach_into(handle, &mut desc) > 0).then_some(desc.owner_pid)
     }
 
     fn release(&mut self, handle: u64) {

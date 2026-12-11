@@ -17,12 +17,12 @@
 //! Whether a request came from desktop_shell, looked up by name on every
 //! request so a restarted shell is known by its new pid.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 const SHELL: &[u8] = b"desktop_shell";
 
 pub fn from_shell(sender: u32) -> bool {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(SHELL.as_ptr(), SHELL.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(SHELL.as_ref(), Some(&mut port), Some(&mut pid));
     sender != 0 && rc >= 0 && pid == sender
 }

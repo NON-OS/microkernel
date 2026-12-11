@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 use crate::protocol::{Request, E_INVAL, E_PERM};
 use crate::server::respond;
@@ -26,7 +26,7 @@ const WM_SERVICE: &[u8] = b"wm";
 /// window manager is recognised at once.
 pub(super) fn wm_pid() -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(WM_SERVICE.as_ptr(), WM_SERVICE.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(WM_SERVICE.as_ref(), Some(&mut port), Some(&mut pid));
     (rc >= 0 && pid != 0).then_some(pid)
 }
 

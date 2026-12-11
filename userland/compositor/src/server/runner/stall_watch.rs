@@ -20,7 +20,7 @@
 //! on its stack, not the heap, whose lock the stuck loop may hold. Silence
 //! from it while callers go unanswered means the process is not running.
 
-use nonos_libc::{mk_debug, mk_idle_ms, mk_uptime_ms, WorkerSeat};
+use nonos_libc::{slice::bytes::debug_line, mk_idle_ms, mk_uptime_ms, WorkerSeat};
 
 use super::breadcrumb::read;
 use super::stall_line::line;
@@ -34,7 +34,7 @@ static SEAT: WorkerSeat = WorkerSeat::new();
 pub fn start() {
     if SEAT.spawn(watch, 0).is_err() {
         let line = b"[DISPLAY] stall watch: no thread, the loop runs unwatched\n";
-        let _ = mk_debug(line.as_ptr(), line.len());
+        let _ = debug_line(line.as_ref());
     }
 }
 
@@ -44,7 +44,7 @@ fn watch(_: usize) {
         let _ = mk_idle_ms(WATCH_MS);
         if let Some(say) = rule.check(read(), mk_uptime_ms()) {
             let (buf, len) = line(say);
-            let _ = mk_debug(buf.as_ptr(), len);
+            let _ = debug_line(&buf[..len]);
         }
     }
 }

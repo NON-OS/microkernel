@@ -22,7 +22,7 @@
 //! laid out again at once otherwise. The u32 of the answer says what is shown
 //! now: 0 mirrored or one output, 1 extended.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 use crate::protocol::{Request, E_INVAL, E_PERM};
 use crate::server::respond;
@@ -32,7 +32,7 @@ const SHELL: &[u8] = b"desktop_shell";
 
 fn shell_pid() -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(SHELL.as_ptr(), SHELL.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(SHELL.as_ref(), Some(&mut port), Some(&mut pid));
     (rc >= 0 && pid != 0).then_some(pid)
 }
 

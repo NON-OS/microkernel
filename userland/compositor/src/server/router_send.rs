@@ -20,7 +20,7 @@
 
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_ipc_send, mk_service_lookup};
+use nonos_libc::{ipc_send, slice::service::service_lookup_into};
 
 const ROUTER: &[u8] = b"input_router";
 const NIRS_MAGIC: u32 = 0x4E49_5253;
@@ -29,7 +29,7 @@ const NIRS_VERSION: u16 = 1;
 /// Send op `op` with `body`; true when it went.
 pub fn send(op: u16, body: &[u8]) -> bool {
     let (mut port, mut owner) = (0u32, 0u32);
-    if mk_service_lookup(ROUTER.as_ptr(), ROUTER.len(), &mut port, &mut owner) < 0 || port == 0 {
+    if service_lookup_into(ROUTER.as_ref(), Some(&mut port), Some(&mut owner)) < 0 || port == 0 {
         return false;
     }
     let Ok(len) = u32::try_from(body.len()) else { return false };
@@ -41,5 +41,5 @@ pub fn send(op: u16, body: &[u8]) -> bool {
     f.extend_from_slice(&0u32.to_le_bytes());
     f.extend_from_slice(&len.to_le_bytes());
     f.extend_from_slice(body);
-    mk_ipc_send(port as u64, f.as_ptr(), f.len()) >= 0
+    ipc_send(port as u64, f.as_ref()) >= 0
 }

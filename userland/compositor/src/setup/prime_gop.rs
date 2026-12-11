@@ -20,7 +20,7 @@
 //! that surface to the UEFI linear framebuffer the bootloader handed off,
 //! so the desktop renders on any UEFI machine with no display driver.
 
-use nonos_libc::{mk_service_lookup, mk_surface_share};
+use nonos_libc::{slice::service::service_lookup_into, mk_surface_share};
 
 use super::gop_backing::{display_dimensions, register_backing};
 use super::prime_gop_handle::own_handle;
@@ -38,6 +38,6 @@ pub fn run_gop_once() -> Result<Context, &'static str> {
 /// The pid the registry of the kernel holds `name` for, or None.
 fn registered_pid(name: &[u8]) -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid));
     (rc >= 0 && pid != 0).then_some(pid)
 }

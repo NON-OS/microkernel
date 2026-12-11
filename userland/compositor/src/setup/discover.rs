@@ -17,7 +17,7 @@
 use alloc::format;
 use core::sync::atomic::AtomicUsize;
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 use crate::say::say;
 
@@ -63,6 +63,6 @@ pub fn lookup_at(index: usize) -> Option<GfxEndpoint> {
 pub fn lookup(name: &'static str) -> Option<GfxEndpoint> {
     let mut pid: u32 = 0;
     let mut port: u32 = 0;
-    let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port as *mut u32, &mut pid);
+    let rc = service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid));
     (rc >= 0 && pid != 0 && port != 0).then_some(GfxEndpoint { name, port, pid })
 }

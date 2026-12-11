@@ -18,13 +18,13 @@
 //! draws: ARGB8888, a row at least four bytes a pixel, every row inside the
 //! mapping. The word of a driver is not trusted for any of it.
 
-use nonos_libc::{mk_surface_attach, SurfaceDescriptor, SURFACE_FORMAT_ARGB8888};
+use nonos_libc::{slice::into::surface_attach_into, SurfaceDescriptor, SURFACE_FORMAT_ARGB8888};
 
 use crate::state::Primary;
 
 pub fn attach_primary(handle: u64) -> Result<Primary, &'static str> {
     let mut desc = SurfaceDescriptor::default();
-    let rc = mk_surface_attach(handle, &mut desc);
+    let rc = surface_attach_into(handle, &mut desc);
     if rc <= 0 || desc.format != SURFACE_FORMAT_ARGB8888 {
         return Err("surface attach rejected");
     }

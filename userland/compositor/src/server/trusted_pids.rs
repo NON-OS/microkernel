@@ -17,14 +17,14 @@
 //! The trusted sources' pids now (`trusted_rule::TRUSTED_SOURCES`), looked
 //! up on every ask so a restarted shell is recognised at once.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 use crate::state::trusted_rule::TRUSTED_SOURCES;
 
 pub fn trusted_pids() -> [Option<u32>; TRUSTED_SOURCES.len()] {
     TRUSTED_SOURCES.map(|name| {
         let (mut port, mut pid) = (0u32, 0u32);
-        let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);
+        let rc = service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid));
         (rc >= 0 && pid != 0).then_some(pid)
     })
 }

@@ -171,6 +171,6 @@ impl Tracer {
 
 fn emit(text: &str) {
     for l in text.split_inclusive('\n') {
-        let _ = nonos_libc::mk_debug(l.as_ptr(), l.len());
+        let _ = nonos_libc::slice::bytes::debug_line(l.as_ref());
     }
 }

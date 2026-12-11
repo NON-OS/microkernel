@@ -32,7 +32,7 @@ mod sw_blitter;
 mod wait_for_setup;
 mod waiting_line;
 
-use nonos_libc::{heap_init, mk_exit, mk_service_register};
+use nonos_libc::{heap_init, mk_exit, slice::service::service_register};
 
 const SERVICE_NAME: &[u8] = b"compositor";
 const SERVICE_PORT: u32 = 4310;
@@ -45,7 +45,7 @@ pub unsafe extern "C" fn _start() -> ! {
         mk_exit(1);
     }
     let ctx = wait_for_setup::wait_for_setup();
-    if mk_service_register(SERVICE_NAME.as_ptr(), SERVICE_NAME.len(), SERVICE_PORT) < 0 {
+    if service_register(SERVICE_NAME.as_ref(), SERVICE_PORT) < 0 {
         mk_exit(1);
     }
     server::run(ctx);

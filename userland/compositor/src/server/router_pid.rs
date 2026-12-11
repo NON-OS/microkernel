@@ -17,12 +17,12 @@
 //! The pid of the input router now (state/router_rule.rs), looked up on every
 //! ask so a restarted router is recognised at once.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 use crate::state::router_rule::ROUTER;
 
 pub fn router_pid() -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(ROUTER.as_ptr(), ROUTER.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(ROUTER.as_ref(), Some(&mut port), Some(&mut pid));
     (rc >= 0 && pid != 0).then_some(pid)
 }

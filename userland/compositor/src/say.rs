@@ -24,7 +24,7 @@ use crate::state::Context;
 
 pub fn say(line: &str) {
     let line = format!("[DISPLAY] {}\n", line);
-    let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+    let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
 }
 
 /// Which output the desktop went to, the screen size and the canvas the

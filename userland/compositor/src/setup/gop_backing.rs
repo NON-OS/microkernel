@@ -18,7 +18,7 @@
 //! an anonymous mapping of its own, registered as a surface and attached
 //! back so the present path of the kernel resolves it.
 
-use nonos_libc::{mk_mmap, mk_surface_attach, mk_surface_register, nonos_display_dimensions};
+use nonos_libc::{mk_mmap, slice::into::surface_attach_into, mk_surface_register, nonos_display_dimensions};
 use nonos_libc::{SurfaceDescriptor, SURFACE_FORMAT_ARGB8888};
 
 use crate::state::Primary;
@@ -67,7 +67,7 @@ pub fn register_backing(
     }
     let handle = handle_of(sid)?;
     let mut attached = SurfaceDescriptor::default();
-    let va = mk_surface_attach(handle, &mut attached);
+    let va = surface_attach_into(handle, &mut attached);
     if va <= 0 || attached.format != SURFACE_FORMAT_ARGB8888 {
         return Err("gop: surface attach rejected");
     }

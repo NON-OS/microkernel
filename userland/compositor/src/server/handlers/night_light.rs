@@ -20,7 +20,7 @@
 //! compositor looks every composed pixel up through the ramps and repaints
 //! the whole canvas. Only desktop_shell may send it (E_PERM otherwise).
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 use crate::display::night_rule::{active, ramps};
 use crate::protocol::{Request, E_INVAL, E_PERM};
@@ -31,7 +31,7 @@ const SHELL: &[u8] = b"desktop_shell";
 
 fn shell_pid() -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(SHELL.as_ptr(), SHELL.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(SHELL.as_ref(), Some(&mut port), Some(&mut pid));
     (rc >= 0 && pid != 0).then_some(pid)
 }
 
