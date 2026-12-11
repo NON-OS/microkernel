@@ -1,6 +1,6 @@
 # Migration, round 2
 
-Round 1 put the colours of every app on the theme, and moved Settings, App Store and Process
+Round 1 put every app colours on the theme, and moved Settings, App Store and Process
 Manager onto shared widgets. Round 2 moves every remaining app onto shared widgets, as
 [App inventory](app-inventory.md) lists them, and adds hover, press, focus and scale.
 
@@ -15,12 +15,12 @@ Manager onto shared widgets. Round 2 moves every remaining app onto shared widge
 | 5 | desktop shell: dock, menus, prompts, toasts | its own loop and glass; needs a boot |
 | 6 | Terminal, Text Editor, then Browser in six parts | largest; Browser last |
 | 7 | Login and Input probe, and the shared helpers | the last screens outside the theme |
-| 8 | scale on ([Display scale](../scaling.md)) | needs the metrics of every app logical first |
-| 9 | the dead parts of the toolkit retired | each its own decision |
+| 8 | scale on ([Display scale](../scaling.md)) | needs every app metrics logical first |
+| 9 | the toolkit dead parts retired | each its own decision |
 
 Each app moves as round 1 did: one commit per app, its proofs crate passing, its private widget
 files deleted, and its UI folder added to `scripts/check_ui_literals.py` `SCOPES` once it is
-clean. Hover and press come with the move of each app, not as a separate pass.
+clean. Hover and press come with each app move, not as a separate pass.
 
 ## Screens still outside the theme
 
@@ -39,11 +39,12 @@ clean. Hover and press come with the move of each app, not as a separate pass.
   and step back, undoing the click; a release should count as a swipe only when it ends a drag.
   Leaving the window mid-drag also pans by `-1 - drag_x`.
 - File manager: below about 968 px wide the columns of the list overlap, and at the default 860 by
-  560 the name column is zero wide, so list-view names are cut to nothing; the grid column
+  560 the name column is zero wide, so list-view names are cut to nothing; the column of the grid
   count comes from the width of the manifest, not those of the window; below about 762 px the selection
   the last action of band runs past the band. `header_nav::can_fwd` and `paint_toolbar` still say
   there is no forward stack, though there is one.
-- App Store: the highlight of each tab was drawn 4 pixels narrower than its click area; fixed.
+- App Store: the highlight of each tab was drawn 4 pixels narrower than its click area; fixed in
+  a later change.
 - Process Manager: the protected-process note was a disabled button with no contrast floor; it is
   a muted Label now. Clicks and hover still pass through the open help overlay to the table under
   it, and below a 560 px pane the fixed columns of the table squeeze the name column to nothing. Its
@@ -61,7 +62,7 @@ clean. Hover and press come with the move of each app, not as a separate pass.
   `toolkit/src/design/color.rs`.
 - The toolkit service `TOOLKIT_OP_THEME_GET` and `TOOLKIT_OP_THEME_APPLY`, which nothing calls.
   Removing them is a wire change.
-- `app_skeleton` `component_render`, which had no caller before this migration.
+- `app_skeleton` `component_render`, which had no caller before this branch.
 - Apps still look the toolkit service up at start and wait for it. Ending that wait changes boot
   order, so it is the maintainers' call.
 - 13 icon files under `capsule_desktop_shell/src/render/icons/` that are not in the module tree.
@@ -72,7 +73,7 @@ clean. Hover and press come with the move of each app, not as a separate pass.
 - No app outside the maintainers' kept list draws a widget by hand. `app-inventory.md` middle column
   is empty.
 - Every app shows hover, press and focus where it has controls.
-- Every app on the skeleton draws at the scale of the display, and its window grows to fit.
+- Every app on the skeleton draws at the display scale, and its window grows to fit.
 - Every migrated UI folder is in `check_ui_literals.py` `SCOPES` with no baseline entries.
 - Every version 2 widget passes its bounds, hit and readability proofs.
 - A boot on a 1× and a large panel shows it, after two `make nonos-mk-run` runs and a check of

@@ -40,7 +40,7 @@ To build a screen with all of it, start with [Building an app](building-an-app.m
 
 - An app writes no ARGB literal. Its colours come from `roles()`, through the widgets. `scripts/check_ui_literals.py` fails on a new one.
 - Every widget lives in `nonos_toolkit::widgets`. An app keeps no private widget.
-- A widget painter and its hit test call the same geometry function, so a click lands on what was drawn.
+- The painter of a widget and its hit test call the same geometry function, so a click lands on what was drawn.
 - Every size is logical until it goes through `scale().px` or `scale().font`.
 - Text is measured with the TrueType metrics. Nothing is sized by counting characters.
 - Toolkit code follows the rules of the repository: `no_std`, `mod.rs` holds declarations only, no comments inside function bodies, and no file grows by more than 75 lines in one change.
@@ -48,7 +48,7 @@ To build a screen with all of it, start with [Building an app](building-an-app.m
 ## What it proves
 
 - `theme_proofs`: 283 tests, every theme and high contrast, every widget at 4, 5 and 8 quarters, the contrast floors read back from drawn pixels, and the refusal of the retired service ops.
-- `apps_proofs` and `desktop_proofs`: 314 and 244 tests, among them the geometry of each app at four scales and the skeleton scale and start-up.
+- `apps_proofs` and `desktop_proofs`: 314 and 244 tests, among them each app geometry at four scales and the scale of the skeleton and start-up.
 - `capsule_browser_proofs`: pages laid out in CSS pixels and drawn at the display scale.
 
 All passed, with 11 more crates that depend on the toolkit.

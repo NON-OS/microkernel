@@ -25,7 +25,7 @@ setup wizard keeps its own constants: it runs before any choice exists.
    widget. The commit carries the mapping table.
 2. Replace each hand-drawn widget with the shared one, and delete the private file.
 3. Delete the `theme.rs` and `metrics.rs` entries left unused.
-4. Run `cargo check` for the user target. The proofs crate of the app must still pass.
+4. Run `cargo check` for the user target. The app proofs crate must still pass.
 5. Record the UI line count before and after.
 
 ## Settings, mapped
@@ -58,7 +58,7 @@ setup wizard keeps its own constants: it runs before any choice exists.
 ## Keeping it clean
 
 - `scripts/check_ui_literals.py`, beside `check_allows.py`, fails on a new ARGB literal under
-  `toolkit/src/widgets/` and in the UI folder of each migrated app, against
+  `toolkit/src/widgets/` and in each migrated app UI folder, against
   `scripts/baselines/ui-literals.txt`. An app joins its `SCOPES` as it moves.
 - `theme_proofs` and the check are proposed for CI in a separate change, since that binds everyone.
 

@@ -54,7 +54,7 @@ flowchart LR
 - A deterministic mode whose tokens depend only on the model, the input,
   the seed and the settings, and a receipt and inference record that a
   second machine re-runs to check them (`tide-replay`).
-- Hibernation: the cache of an idle session moves to the volume with its
+- Hibernation: an idle session cache moves to the volume with its
   SHA-256 and comes back byte for byte.
 - Speculative waves with a draft model, which change the number of waves
   and never the tokens.

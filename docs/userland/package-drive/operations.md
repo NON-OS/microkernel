@@ -2,7 +2,7 @@
 
 ## Pack a drive
 
-A toolchain, from the Rust of the host sysroot:
+A toolchain, from the host Rust sysroot:
 
 ```
 cargo build --release --manifest-path tools/nonos-drive-pack/Cargo.toml

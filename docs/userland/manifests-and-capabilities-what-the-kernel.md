@@ -19,7 +19,7 @@ refuses the capsule ([`src/security/capsule_manifest/verify/publisher.rs:32-84`]
    ([`src/security/nonos_id_cert/policy.rs:28-29`](../../src/security/nonos_id_cert/policy.rs#L28-L29 "NONOS_PRODUCTION_POLICY"), `NONOS_PRODUCTION_POLICY`).
 6. The payload hash equals the BLAKE3 of the ELF being loaded.
 7. The target triple equals the one the spawn site names. A capsule in the
-   kernel image is held to the user target of the kernel; a capsule loaded from the
+   kernel image is held to the kernel user target; a capsule loaded from the
    [file store](../overview/glossary-dma-pool.md#file-store) names its own, so
    for it this check adds nothing
    (`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/spawn.rs:65`,
@@ -50,7 +50,7 @@ capsule meets most:
 | 2 | `0x4` | Network | the eleven network services |
 | 3 | `0x8` | IPC | sending to a service at all |
 | 4 | `0x10` | Memory | `MkMmap` and `MkMunmap` |
-| 5 | `0x20` | Crypto | the hash of the kernel, cipher and random calls |
+| 5 | `0x20` | Crypto | the kernel hash, cipher and random calls |
 | 6 | `0x40` | FileSystem | being served by `vfs_pool` |
 | 8 | `0x100` | Debug | lines on the kernel log |
 | 15 | `0x8000` | DeviceEnum | listing devices |

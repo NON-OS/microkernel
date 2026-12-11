@@ -13,7 +13,7 @@ the defects table follows the work since.
   those of toolkit, in two integer types.
 - Apps paint at a fixed 1x (`capsule_settings/src/settings/ui/metrics.rs:19`). Only the installer
   scales, through `nonos_brand::scale`.
-- Hover is tracked only by the audio player, the shell menus and the link bubble of the browser. No
+- Hover is tracked only by the audio player, the shell menus and the browser link bubble. No
   app draws a pressed state. A selected row is drawn three different ways.
 
 ## Widgets apps build for themselves
@@ -51,14 +51,14 @@ ellipsis), word wrap in 5. The toolkit has none of them.
 The policy store keeps `Field::Theme` (0x0106, a u8 over the 8 `THEME_LABELS`) and
 `Field::HighContrast` (0x0111, a bool). Settings shows neither, and nothing reads them. Apart
 from that, every full paint in `app_skeleton` asks the toolkit service for its revision and, when
-it moves, for 5 colours. Nothing ever changes the theme of the service, and the apps paint with their
+it moves, for 5 colours. Nothing ever changes the service theme, and the apps paint with their
 own constants anyway.
 
 ## Defects found
 
 | Where | Defect | Now |
 |---|---|---|
-| `app_skeleton/src/clients/toolkit/theme.rs:46` | `mk_ipc_call` with no timeout: a silent toolkit stalls the app for the 5 s default of the kernel | gone with the handshake |
+| `app_skeleton/src/clients/toolkit/theme.rs:46` | `mk_ipc_call` with no timeout: a silent toolkit stalls the app for the kernel 5 s default | gone with the handshake |
 | `app_skeleton/src/runner/paint_frame.rs` | the damage path skips the theme check, so a new theme waits for a full paint | handshake removed; `theme_follow` forces a full paint |
 | `toolkit/src/theme/schemes/mod.rs` | holds a struct, a const and a function; its comment names `schemes_match_the_labels`, which is `every_theme_name_has_a_scheme` in `theme_proofs` | fixed |
 | `toolkit/src/theme/legible.rs:22-23` | the doc comment on `MUTED_TARGET` stops mid-sentence | fixed |
@@ -67,4 +67,4 @@ own constants anyway.
 | desktop shell top bar and `LINE` | translucent colours written with `fill_rect`, which does not blend | blended |
 | `capsule_desktop_shell/src/render/consent.rs:22` | a private opaque `PANEL` shadows `palette::PANEL` | roles |
 | Process Manager `WARNING` | a grey, used as muted text | roles |
-| the wire of the toolkit service | not described in `docs/userland/ipc-services.md` or `abi/` | in `ipc-services.md` |
+| the toolkit service wire | not described in `docs/userland/ipc-services.md` or `abi/` | in `ipc-services.md` |

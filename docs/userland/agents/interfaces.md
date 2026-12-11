@@ -13,7 +13,7 @@ the full use of command, with its flags, is in the person guide
 | `forge check <project> <scratch>` | The sealed tests, run on the code the project starts from |
 | `forge seal <project>` | The seal root: the hash of exactly these tests |
 | `forge run <project> <run> --approve <root> ...` | A run, after the one approval of the user |
-| `forge replay <run> [--events on]` | the log of the run, checked and folded |
+| `forge replay <run> [--events on]` | The log of the run, checked and folded |
 | `forge verify <run>` | A shipped run and its receipt, checked from its files |
 | `forge bench <suite> <runs>` | Every project of a benchmark, graded on its own, and the summary |
 | `forge bench-check <suite> <scratch>` | the sealed tests of each benchmark project fail on its starting code |
@@ -37,7 +37,7 @@ pub trait Engine {
 `engine/abi.rs`. `engine/tide.rs` serves it from Tide in process, one
 deterministic session per question, each answer with its engine receipt;
 `engine/llama.rs` from the server of llama.cpp on the loopback. The models file
-names each role model and its engine (`<name> tide <gguf>` for Tide);
+names the model of each role and its engine (`<name> tide <gguf>` for Tide);
 `models.lock` in the run pins the SHA-256 of each one.
 
 ## What a run writes
@@ -57,5 +57,5 @@ flowchart LR
 | `graph.txt` | `nonos-taskgraph 1` (`abi/task_graph.md`, section 2) |
 | `log.ntge` | Task graph events, each linked to the one before (section 5) |
 | `log.nevl` | NEVL v1 (`abi/event_log.md`), read by the City and the jury |
-| `models.lock` | Each role model, engine and file digests |
+| `models.lock` | The model of each role, engine and file digests |
 | `package/` | The tree, a manifest naming the graph, seal root, tree and logs by hash, and `RECEIPT_LINKS.json` (`abi/receipt_chain.md`) |

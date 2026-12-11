@@ -22,11 +22,11 @@ Every program NONOS runs outside the kernel runs in ring 3, as a [capsule](../ov
 A capsule is an ELF and three files that vouch for it, and the kernel reads the four together. The build writes the three into `nonos-data/trust/capsules/` as `<bin>.nonos_id_cert.bin`, `<bin>.manifest.bin` and `<bin>.zk_trailer.bin` ([`nonos-mk/capsule.mk:106-108`](../../nonos-mk/capsule.mk#L106-L108 "CAPSULE_BIN_NAME"), `CAPSULE_BIN_NAME`).
 
 - The ELF is a static, position independent executable for the `x86_64-nonos-user` target, whose `vendor` is `nonos` and whose linker runs with `-nostdlib -pie` ([`userland/x86_64-nonos-user.json:4-33`](../../userland/x86_64-nonos-user.json#L4-L33 "nonos")).
-- The [NONOS ID certificate](../overview/glossary-linux-personality.md#nonos-id-certificate) names the two public keys of the [publisher](../overview/glossary-peer-list.md#publisher), the namespaces the publisher may sign for and a ceiling on capabilities.
+- The [NONOS ID certificate](../overview/glossary-linux-personality.md#nonos-id-certificate) names the [publisher](../overview/glossary-peer-list.md#publisher) two public keys, the namespaces the publisher may sign for and a ceiling on capabilities.
 - The [manifest](../overview/glossary-linux-personality.md#manifest) binds the BLAKE3 hash of the ELF, its namespace, its IPC endpoints and the capabilities it asks for, signed by the publisher.
 - The [attestation trailer](../overview/glossary-amnesic-boot.md#attestation-trailer) comes from one STARK [enrollment](../overview/glossary-dma-pool.md#enrollment) of the whole capsule set.
 
-The kernel does not take the word of a capsule for anything. It computes a [capability word](../overview/glossary-boot-root-record.md#capability-word) from the verified manifest. Every system call the kernel knows passes a gate, most of them a bit in that word, and every IPC send is checked against it. [Manifests and capabilities](manifests-and-capabilities.md) has the rules.
+The kernel does not take a capsule word for anything. It computes a [capability word](../overview/glossary-boot-root-record.md#capability-word) from the verified manifest. Every system call the kernel knows passes a gate, most of them a bit in that word, and every IPC send is checked against it. [Manifests and capabilities](manifests-and-capabilities.md) has the rules.
 
 ## From source to a running process
 

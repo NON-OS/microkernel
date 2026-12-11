@@ -15,9 +15,9 @@ request. It names, by SHA-256:
 |---|---|
 | `model_sha256`, `fitted_sha256`, `adapter_sha256`, `draft_sha256` | The models and adapter that made the tokens; zero where none |
 | `prefix` | The shared prefix the session opened on |
-| `input_sha256` | the whole context of the session with the new input, prefix included |
+| `input_sha256` | The session whole context with the new input, prefix included |
 | `output_sha256` | The tokens produced, as u32 little-endian |
-| `digest` | SHA-256 of the first 288 bytes of the receipt |
+| `digest` | SHA-256 of the receipt first 288 bytes |
 
 It also holds the CPU class, the engine version, the seed, the sampling
 settings, the cache width, the token counts, the start position and how
@@ -64,7 +64,7 @@ This is proof by re-execution, not a zero-knowledge proof of inference.
 
 ## Why a record re-runs on another machine
 
-The tokens of a deterministic session depend only on the model, the context,
+A deterministic session tokens depend only on the model, the context,
 the seed and the sampling settings ([design.md](design.md)):
 
 - every kernel class forms the same bits as the scalar one, because
@@ -92,7 +92,7 @@ re-ran them:
 | x86-64, VNNI, streamed through the tide | 8 of 8 |
 | aarch64 under QEMU 9.2 user mode, dot | 8 of 8 |
 
-`tide_engine_proofs` re-runs records of the second request of a session,
+`tide_engine_proofs` re-runs records of a session second request,
 sampled, at the f16 and 4-bit widths; shows that a changed output token
 diverges at that token; and refuses fast-mode and other-kernel-set
 records.

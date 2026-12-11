@@ -12,7 +12,7 @@ This page is for someone building, testing or measuring the forge.
 
 `agent_forge_proofs` covers the box (escapes, submounts, terminals),
 refused writes, the loop guard, resume after a crash, receipts and their
-signatures, spending limits, the benchmark summary and the NEVL log.
+signatures, spending limits, the summary of the benchmark and the NEVL log.
 
 ## The benchmark
 

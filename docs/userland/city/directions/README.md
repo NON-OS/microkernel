@@ -4,7 +4,7 @@ Rendered on the host from the shipped renderer, not a booted capture.
 
 Each picture is the 16-agent recorded run (`userland/city_proofs/vectors/terminal16.nevl`)
 drawn by the renderers the City ships, with no HUD, then graded in one art
-direction by the grade of the City (`userland/capsule_city/src/city/grade.rs`,
+direction by the grade of the City itself (`userland/capsule_city/src/city/grade.rs`,
 tokens in `userland/toolkit/src/design/city_theme.rs`):
 
 - `overview-ascii`: the overview set in type, the look the City opens in
@@ -17,14 +17,14 @@ tokens in `userland/toolkit/src/design/city_theme.rs`):
 - `street`: a street frame (`city_scene`), its picture scaled 4x at 1080p
   and 9x at 4K, as the City scales Street.
 
-The street of the terminal (`nonos_scene`) is rendered the same way, at
+The terminal street (`nonos_scene`) is rendered the same way, at
 1920x1080, by `userland/city_proofs/examples/terminal_street.rs`: the world
-in 5 by 10 cells, the cell of the terminal at its default font size there, each
+in 5 by 10 cells, the terminal cell at its default font size there, each
 cell its two square pixels and any glyph over them:
 
 - `terminal-glacier-street-1920x1080.png`: in glacier, the terminal
   default look.
-- `terminal-street-1920x1080.png`: in the colours of the street, the
+- `terminal-street-1920x1080.png`: in the colours of the street itself, the
   palette "Change Street Look".
 
 The terminal draws glyphs in its monospace face; these renders use the
@@ -35,7 +35,7 @@ the 3x5 pixel of the scene font instead.
 | Direction | Palette | Motion |
 |---|---|---|
 | `glacier` | Ice-white light on black; only refusals and warnings carry colour. The City opens in it. | A faint trail; no scanline. |
-| `neon-noir` | the neon of the city over a deep night: cyan for healthy, magenta for agents at work, red and amber for refusals and warnings. | A short persistence on whatever moves; bloom on lit tubes. |
+| `neon-noir` | The neon of the city itself over a deep night: cyan for healthy, magenta for agents at work, red and amber for refusals and warnings. | A short persistence on whatever moves; bloom on lit tubes. |
 | `phosphor` | One green at the brightness of each record; refusals stay red and warnings amber. | A long phosphor trail behind moving agents and IPC; a fine scanline. |
 
 The trail is motion across frames, so a single still shows a direction
