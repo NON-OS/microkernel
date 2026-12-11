@@ -15,13 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The stage memory, caching on: the identity map over RAM, and the arena
-//! the kernel checks allocate from, clear of everything the stage still
-//! reads or draws on.
+//! the kernel checks allocate from, clear of what the stage reads or draws.
 
 use core::ptr::{addr_of, addr_of_mut};
 
 use super::boot::Booted;
-use super::report::{show, status, stop};
+use super::report::{status, stop};
 use super::stop::Stop;
 use crate::boot_args;
 use crate::carry::Carried;
@@ -51,30 +50,34 @@ pub(super) fn cache_on(b: &mut Booted, base: u64, args_at: u64) {
     // Tables built with the MMU off; every range read later is invalidated.
     // SAFETY: only the booting core touches the tables, before they are live.
     let tables = unsafe { &mut *addr_of_mut!(TABLES) };
-    let l1_base = addr_of!(tables.l1) as u64;
-    let ram = b.m.dram_base;
+    let (l1, ram) = (addr_of!(tables.l1) as u64, b.m.dram_base);
     let end = ((b.args.phys_base + b.args.mem_size) & !(mmu::GIB - 1)).min(ram + b.m.dram_size);
     let normal = end.max(ram + mmu::GIB);
-    let at = |i: usize| l1_base + (i * ENTRIES * 8) as u64;
-    let built = mmu::build(ram, normal.saturating_sub(ram), &mut tables.l0, &mut tables.l1, at);
-    if built.is_err() {
+    let at = |i: usize| l1 + (i * ENTRIES * 8) as u64;
+    if mmu::build(ram, normal - ram, &mut tables.l0, &mut tables.l1, at).is_err() {
         stop(&mut b.con, Stop::BadMap);
     }
-    cpu::invalidate(base, b.kept_end);
-    cpu::invalidate(args_at, args_at + boot_args::HEADER_LEN as u64);
-    cpu::invalidate(b.args.devtree, b.args.devtree + b.args.devtree_size);
-    let (l0, tcr) = (addr_of!(tables.l0) as u64, mmu::tcr(cpu::e2h(), cpu::pa_range()));
-    super::regs::map_line(&mut b.con, normal, base, b.kept_end, l0, tcr);
-    // SAFETY: the tables map one to one the RAM holding the stage, its stack,
-    // its kernel, the arguments and the tree, each range just invalidated.
-    // The MMU goes on alone first, then the caches, each step said.
+    // Lines another core or iBoot left must not be hit once caches are on.
+    let fresh = |b: &Booted| {
+        cpu::invalidate(base, b.kept_end);
+        cpu::invalidate(args_at, args_at + boot_args::HEADER_LEN as u64);
+        cpu::invalidate(b.args.devtree, b.args.devtree + b.args.devtree_size);
+    };
+    fresh(b);
+    let four = (addr_of!(tables.l0) as u64, mmu::tcr(cpu::e2h(), cpu::pa_range()));
+    super::regs::map_line(&mut b.con, normal, base, b.kept_end, four.0, four.1);
+    let Some((l0, tcr)) = super::probe::pick(&mut b.con, four, ram, normal) else {
+        stop(&mut b.con, Stop::NoMmu)
+    };
+    fresh(b);
+    // SAFETY: the tables map one to one the stage, its stack, its kernel, the
+    // arguments and the tree, each invalidated; the MMU first, then caches.
     unsafe { cpu::on(l0, tcr, mmu::MAIR, cpu::SCTLR_M) };
     super::regs::step(&mut b.con, b"MMU on, ");
     // SAFETY: as above, the same tables, now live.
     unsafe { cpu::on(l0, tcr, mmu::MAIR, cpu::SCTLR_M | cpu::SCTLR_C | cpu::SCTLR_I) };
     status(3);
     super::regs::step(&mut b.con, b"caches on\n");
-    show(&b.con);
 }
 
 /// Place the arena and hand it to the allocator; its base and length.

@@ -26,6 +26,8 @@ pub enum Stop {
     BadMachine = 0x30,
     /// RAM the identity map cannot describe in whole gigabytes.
     BadMap = 0x35,
+    /// No MMU setting tried on a spare core came back with the caches on.
+    NoMmu = 0x36,
     /// No room in the RAM of the payload for the arena.
     NoArena = 0x38,
     TreeTooLarge = 0x40,
@@ -69,6 +71,7 @@ impl Stop {
             Stop::BadAdt => b"the Apple device tree could not be read",
             Stop::BadMachine => b"the device tree does not describe a machine this stage boots",
             Stop::BadMap => b"RAM is not in whole gigabytes the stage can map",
+            Stop::NoMmu => b"no MMU setting a spare core tried came back",
             Stop::NoArena => b"no room for the stage's arena",
             Stop::TreeTooLarge => b"the kernel's device tree did not fit",
             Stop::NoKernel => b"no kernel is carried; stopped here",
