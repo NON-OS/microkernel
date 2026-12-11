@@ -6,10 +6,11 @@ import {INoxMachineBondTypes} from "../../src/interfaces/INoxMachineBondTypes.so
 import {WorkFixture} from "../helpers/WorkFixture.sol";
 import {WorkHandler} from "./WorkHandler.sol";
 
-/// @notice INVARIANTS.md I1, I2, I8, I11 and I13 under random sequences of
+/// @notice INVARIANTS.md I1, I2, I3, I8, I11 and I13 under random sequences of
 /// purchases, escrow, channels, bounties, withdrawals and time.
 contract WorkInvariants is WorkFixture {
     WorkHandler internal handler;
+    uint256 internal supply;
 
     function setUp() public override {
         super.setUp();
@@ -22,6 +23,12 @@ contract WorkInvariants is WorkFixture {
         escrowed[1] = listed(city[0], listing(2, 3, 1 ether, makeAddr("creator a"), bytes32(0)));
         handler = new WorkHandler(work, nox, paid, escrowed);
         targetContract(address(handler));
+        supply = nox.totalSupply();
+    }
+
+    /// I3: no call sequence raises or lowers the NOX supply.
+    function invariant_noMint() public view {
+        assertEq(nox.totalSupply(), supply);
     }
 
     /// I2: every NOX the settlement holds is credit, held or pooled.
