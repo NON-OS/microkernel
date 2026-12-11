@@ -1,0 +1,20 @@
+{
+ "about": "The development image on a small machine (tools/nonos_build_budget). {store} is a nix store of the budget's own, empty for the clean phase and kept for the rest; {checkout} is the checkout built.",
+ "phases": {
+  "clean": {
+   "run": ["env", "NIX_CONFIG=store = {store}", "python3", "{checkout}/tools/nonos-dev-image", "--offline"]
+  },
+  "warm": {
+   "run": ["env", "NIX_CONFIG=store = {store}", "python3", "{checkout}/tools/nonos-dev-image", "--offline"]
+  },
+  "incremental": {
+   "touch": "{checkout}/userland/capsule_vfs/src/main.rs",
+   "run": ["env", "NIX_CONFIG=store = {store}", "python3", "{checkout}/tools/nonos-dev-image", "--offline"]
+  }
+ },
+ "limits": {
+  "clean": {"seconds": 3600, "peak_gib": 6},
+  "warm": {"seconds": 300, "peak_gib": 6},
+  "incremental": {"seconds": 120, "peak_gib": 6}
+ }
+}

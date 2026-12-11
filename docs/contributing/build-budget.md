@@ -1,0 +1,47 @@
+# The build budget
+
+How long NØNOS takes to build, and how much memory, on a small machine: 4
+CPUs and 8 GiB. The targets are a development image from a clean checkout
+in well under an hour and from a warm cache in minutes, a rebuild after a
+one-file change to one capsule in under 2 minutes, and a peak below 6 GiB.
+
+## Measure it
+
+```
+tools/build-budget.py run --out record.json --set store=$HOME/budget-store --set checkout=.
+tools/build-budget.py check record.json
+tools/build-budget.py table before.json after.json
+```
+
+`run` builds the development image three times, as
+`tools/nonos_build_budget/budget.json` says:
+
+| Phase | What it builds |
+|---|---|
+| clean | the image into an empty nix store of its own |
+| warm | the same again, every input already in that store |
+| incremental | the same after a one-line change to the source of one capsule, put back afterwards |
+
+Each build runs on 4 CPUs only (`--cores`), and is stopped once its
+processes together hold more than 8 GiB (`--mem-gib`), as the small machine
+would run out. The record keeps the wall time of each phase, the peak memory of
+all its processes together, and how it ended. `check` exits 1 when a phase
+passes its limit in `budget.json`, failed, or was not measured.
+
+The store must be a directory no other user can write to, not under
+`/tmp`; nix refuses a store below a world-writable directory. A new
+directory is a clean store, so the store of the host is never collected.
+
+## Where the time goes
+
+Every capsule is a nix derivation of its own (`tools/nix/capsules.nix`),
+182 of them, and each one compiles `core` and `alloc` (and `std`, for ten)
+with `-Zbuild-std`, sharing nothing with the others. For `capsule_vfs` on 4
+CPUs, the clean build takes 22.1 s, and 22.8 of its 36.2 CPU-seconds are
+the standard library (core alone 15 s). Built against a sysroot made once
+from those same libraries, the capsule takes 4.6 s. Its bytes are then the
+same on every build of that sysroot, but not the bytes of the
+`-Zbuild-std` build: one more 24-byte entry in `.data.rel.ro`.
+
+121 capsules build with one release profile (core and alloc, opt-level 2,
+no LTO, 16 codegen units, panic abort); nine profiles cover all of them.

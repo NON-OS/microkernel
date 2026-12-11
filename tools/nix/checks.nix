@@ -304,6 +304,7 @@ let
       "-m unittest discover -s tools/nonos_rust_musl -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_rust_sysroot -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_libc_compare -t tools -p 'test_*.py'"
+      "-m unittest discover -s tools/nonos_build_budget -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_libcxx_tests -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_go_compare -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_test262 -t tools -p 'test_*.py'"

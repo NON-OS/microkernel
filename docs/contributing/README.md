@@ -7,5 +7,6 @@ review.
 
 - [Set up; Before you start](contributing-set-up.md)
 - [Make a change](contributing-make-a-change.md)
+- [The build budget](build-budget.md): build time and memory on a small machine
 - [Where code goes; Pages in this section; See
   also](contributing-where-code-goes.md)
