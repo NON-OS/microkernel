@@ -50,4 +50,8 @@ vl="$(dirname "$0")/../../verification/lean"
 vl_profile="$(cd "$vl" && lake env lean AxiomProfile.lean)"
 python3 "$(dirname "$0")/assumptions.py" <(printf '%s\n' "$vl_profile") --check \
   --tree "$vl" --src Nonos --axioms "$vl/AxiomProfile.lean"
+# The extraction tier: its table lists exactly the theorems its sources
+# print (cheap, no build; regenerate from a build log with
+# assumptions_extraction.py LOG).
+python3 "$(dirname "$0")/assumptions_extraction.py" --names
 echo "check_axioms: ok" >&2
