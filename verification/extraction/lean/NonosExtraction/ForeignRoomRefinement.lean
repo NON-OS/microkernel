@@ -35,8 +35,18 @@ namespace NonosExtraction.ForeignRoom
 theorem the_has_room_wrapper_is_its_method (a : Std.Usize) :
     has_room a = room.has_room a := rfl
 
+/-! ### Guests per supervisor
+
+A spawn, fork or thread under a supervisor is allowed exactly when it holds
+fewer than 1024 guests, so no supervisor makes a 1025th. -/
+
+theorem has_room_is_below_1024 (held : Std.Usize) :
+    room.has_room held = ok (decide (held.val < 1024)) := by
+  simp [room.has_room, room.MAX_GUESTS, UScalar.lt_equiv]
+
 /-! ### Axiom profile -/
 
 #print axioms NonosExtraction.ForeignRoom.the_has_room_wrapper_is_its_method
+#print axioms NonosExtraction.ForeignRoom.has_room_is_below_1024
 
 end NonosExtraction.ForeignRoom

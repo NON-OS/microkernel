@@ -35,8 +35,32 @@ namespace NonosExtraction.TableThreadStart
 theorem the_start_in_user_half_wrapper_is_its_method (a : Std.U64) (b : Std.U64) :
     start_in_user_half a b = thread_start.start_in_user_half a b := rfl
 
+/-! ### Where a thread may start
+
+The thread calls ask this before anything is built. A start is accepted
+exactly when the entry and the stack top are both non-zero and inside the
+user half, `[1, 2^47)`: a thread can never be started at a kernel address. -/
+
+theorem start_in_user_half_is_the_rule (entry stack : Std.U64) :
+    thread_start.start_in_user_half entry stack =
+      ok (decide (0 < entry.val ∧ entry.val < 2 ^ 47 ∧ 0 < stack.val ∧ stack.val < 2 ^ 47)) := by
+  unfold thread_start.start_in_user_half
+  simp only [thread_start.USER_VA_MAX]
+  by_cases he : entry.val = 0
+  · have : entry = 0#u64 := UScalar.eq_of_val_eq (by simpa using he)
+    simp [this]
+  · have h1 : entry ≠ 0#u64 := fun e => he (by rw [e]; rfl)
+    by_cases hs : stack.val = 0
+    · have : stack = 0#u64 := UScalar.eq_of_val_eq (by simpa using hs)
+      simp [h1, this, UScalar.le_equiv]
+    · have h2 : stack ≠ 0#u64 := fun e => hs (by rw [e]; rfl)
+      simp [h1, h2, UScalar.le_equiv]
+      by_cases a : entry.val ≤ 140737488355327 <;> by_cases b : stack.val ≤ 140737488355327 <;>
+        simp [a, b] <;> omega
+
 /-! ### Axiom profile -/
 
 #print axioms NonosExtraction.TableThreadStart.the_start_in_user_half_wrapper_is_its_method
+#print axioms NonosExtraction.TableThreadStart.start_in_user_half_is_the_rule
 
 end NonosExtraction.TableThreadStart
