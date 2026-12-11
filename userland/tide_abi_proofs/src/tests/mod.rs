@@ -13,6 +13,8 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The tests of the ABI: enums, frames and the layout of every call against
+//! abi/engine.toml.
 mod enums;
 mod frames;
 mod layout;

@@ -13,6 +13,8 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The capsule text: heap sizes, sleep and volume names, its stats and
+//! workers lines, and the model catalogue it serves.
 use super::text::{
     heap_sizes, sleep_name, stats_line, steps_down, volume_name, workers_line, HEAP_MAX, HEAP_MIN,
 };

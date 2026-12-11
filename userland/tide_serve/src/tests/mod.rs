@@ -13,6 +13,8 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The tests of the server: its arguments, the chat routes and the HTTP it
+//! speaks.
 mod args;
 mod chat;
 mod http;

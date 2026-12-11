@@ -41,7 +41,7 @@ right gets the same bits as the scalar one. The attention f32 dot product
 has one fixed order too (`forward::dot8`: eight running sums, multiply then
 add, never fused, added pairwise), which an eight-lane register reproduces.
 This is what deterministic waves rest on, and `tide_engine_proofs` shows it:
-a row computed beside the row of another session, or by 1, 2, 3 or 8 threads,
+a row computed beside rows of other sessions, or by 1, 2, 3 or 8 threads,
 has the same bits as the row alone, and a prompt run as one batch equals the
 prompt run a token at a time.
 

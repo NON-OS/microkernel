@@ -13,6 +13,8 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The tests of the engine, one module a subject: kernels on every class,
+//! batches, attention, the forward pass, waves, agents and the formats.
 mod adapt;
 mod adapt_night;
 mod adapt_waves;
