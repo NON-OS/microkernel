@@ -66,12 +66,19 @@ fn short(name: &str) -> String {
     last.chars().filter(|c| c.is_ascii_alphanumeric()).take(LONGEST).map(|c| c.to_ascii_uppercase()).collect()
 }
 
-/// Every landmark and district name, where the view puts it.
+/// Every landmark and district name, where the view puts it; a name
+/// shared by districts is numbered from its second.
 pub fn names(city: &City, view: &View) -> Vec<Mark> {
     let mut out: Vec<Mark> =
         LANDMARKS.iter().map(|&(b, n)| Mark { at: corner(view, b), text: String::from(n) }).collect();
+    let mut seen: Vec<String> = Vec::new();
     for d in &city.districts {
-        let text = short(&d.name);
+        // A full district opens another block under its name: the second
+        // and later are numbered, so each block is told apart.
+        let one = short(&d.name);
+        let n = seen.iter().filter(|s| **s == one).count();
+        seen.push(one.clone());
+        let text = if n == 0 { one } else { alloc::format!("{one} {}", n + 1) };
         if !text.is_empty() {
             out.push(Mark { at: corner(view, d.block), text });
         }

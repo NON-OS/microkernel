@@ -67,3 +67,19 @@ fn a_name_sits_one_cell_below_centred_and_moved_in_from_the_edge() {
     assert!(!word(&g, ROWS - 1).contains("LOW"), "nor one whose band would fall below it");
     assert!(g.iter().filter(|t| t.ground == BAND).all(|t| t.ink == NAME_INK));
 }
+
+/// The landmarks are named, and districts that share a name, a full one
+/// and the blocks opened after it, are numbered from the second.
+#[test]
+fn the_landmarks_are_named_and_shared_district_names_are_numbered() {
+    let city = city_proofs::replay(city_proofs::TERMINAL16).expect("the recorded log reads");
+    let view = city_neon::iso::View::centred(0, 0, (480, 270), 1);
+    let names: Vec<String> = city_neon::marks::names(&city, &view).into_iter().map(|m| m.text).collect();
+    for n in ["HALL", "PLANT", "KERNEL", "HARBOUR", "AGORA", "COMMAND", "COMMAND 2", "COMMAND 9", "TERM 4", "WORLD 2"] {
+        assert!(names.iter().any(|m| m == n), "{n} in {names:?}");
+    }
+    let mut once = names.clone();
+    once.sort();
+    once.dedup();
+    assert_eq!(once.len(), names.len(), "every name tells its block apart");
+}
