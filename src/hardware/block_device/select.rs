@@ -44,7 +44,8 @@ pub fn selected() -> Result<Backend, BlockDeviceError> {
     let boot = booted::partition();
     let (mut other, mut refused, mut pass) = (None, None, Pass::default());
     for backend in order() {
-        if pass.skips(endpoint_of(&backend)) {
+        // A data drive is never the NONOS disk, whatever its sectors hold.
+        if pass.skips(endpoint_of(&backend)) || super::data_drive::is_data_drive(backend) {
             continue;
         }
         let (found, seen) = identify(backend, boot.as_ref());

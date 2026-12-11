@@ -18,6 +18,7 @@ mod announce;
 mod backend;
 mod booted;
 mod capacity;
+pub mod data_drive;
 mod disk;
 mod error;
 mod fit;
