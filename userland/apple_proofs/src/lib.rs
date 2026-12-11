@@ -37,6 +37,8 @@ mod firmware_tests;
 #[cfg(test)]
 mod hid_relay_tests;
 #[cfg(test)]
+mod hwcap_tests;
+#[cfg(test)]
 mod mtp_bring_up_tests;
 #[cfg(test)]
 mod rtkit_boot_tests;
@@ -49,8 +51,8 @@ mod smc_power_tests;
 #[cfg(test)]
 mod smc_probe_tests;
 #[cfg(test)]
-mod sme_layout_tests;
-#[cfg(test)]
 mod smc_tests;
+#[cfg(test)]
+mod sme_layout_tests;
 #[cfg(test)]
 mod wdt_tests;

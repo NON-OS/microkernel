@@ -174,3 +174,10 @@ path = "fuzz_targets/smc_probe.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "hwcap"
+path = "fuzz_targets/hwcap.rs"
+test = false
+doc = false
+bench = false

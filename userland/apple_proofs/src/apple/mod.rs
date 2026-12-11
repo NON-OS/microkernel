@@ -38,6 +38,10 @@ pub mod firmware_manifest;
 pub mod firmware_manifest_types;
 #[path = "../../../../src/arch/aarch64/apple/hid_relay.rs"]
 pub mod hid_relay;
+#[path = "../../../../src/arch/aarch64/cpu/hwcap.rs"]
+pub mod hwcap;
+#[path = "../../../../src/arch/aarch64/cpu/hwcap_rules.rs"]
+mod hwcap_rules;
 #[path = "../../../../src/arch/aarch64/apple/mtp_bring_up.rs"]
 pub mod mtp_bring_up;
 #[path = "../../../../src/arch/aarch64/apple/rtkit.rs"]
@@ -60,17 +64,17 @@ pub mod rtkit_session_types;
 pub mod rtkit_system;
 #[path = "../../../../src/arch/aarch64/apple/smc.rs"]
 pub mod smc;
-#[path = "../../../../src/arch/aarch64/apple/smc_probe.rs"]
-pub mod smc_probe;
-#[path = "../../../../src/arch/aarch64/apple/smc_sram.rs"]
-pub mod smc_sram;
 #[path = "../../../../src/arch/aarch64/apple/smc_power.rs"]
 pub mod smc_power;
 #[path = "../../../../src/arch/aarch64/apple/smc_power_types.rs"]
 pub mod smc_power_types;
+#[path = "../../../../src/arch/aarch64/apple/smc_probe.rs"]
+pub mod smc_probe;
+#[path = "../../../../src/arch/aarch64/apple/smc_sram.rs"]
+pub mod smc_sram;
 #[path = "../../../../src/arch/aarch64/apple/smc_types.rs"]
 pub mod smc_types;
-#[path = "../../../../src/arch/aarch64/apple/wdt.rs"]
-pub mod wdt;
 #[path = "../../../../src/arch/aarch64/fpu/sme_layout.rs"]
 pub mod sme_layout;
+#[path = "../../../../src/arch/aarch64/apple/wdt.rs"]
+pub mod wdt;

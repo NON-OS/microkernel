@@ -601,6 +601,10 @@
       "target": "smc_probe"
     },
     {
+      "crate": "userland/apple_proofs",
+      "target": "hwcap"
+    },
+    {
       "crate": "userland/nonos_pkg_drive",
       "target": "pkg_header"
     },
