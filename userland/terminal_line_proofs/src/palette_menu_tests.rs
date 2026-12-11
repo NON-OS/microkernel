@@ -69,3 +69,24 @@ fn palette_leaves_pixels_outside_its_controls_untouched() {
     }
     set_scale(4);
 }
+
+#[test]
+fn no_matches_are_visible_without_a_selectable_row() {
+    let _g = serial();
+    let all = entries();
+    for q in [4, 8] {
+        set_scale(q);
+        let body = crate::palette_boxes::BODIES[0];
+        let query = typed("jjjjj");
+        let matches = matches(&all, query.needle());
+        assert!(matches.is_empty());
+        let v = view(body, &[]);
+        assert_eq!(v.rows, 0);
+        let canvas = paint(body, &query, &all);
+        let x = v.at.x + v.at.w / 2;
+        let y = v.at.y + v.at.h / 2;
+        assert!(v.at.h > 0 && canvas[(y * crate::palette_boxes::W + x) as usize] != 0);
+        assert_eq!(v.menu.hit(v.at, x as i32, y as i32), None);
+    }
+    set_scale(4);
+}

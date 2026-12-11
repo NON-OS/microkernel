@@ -25,6 +25,7 @@ use nonos_toolkit::widgets::{Field, Item, Menu, Pointer, Rect};
 use crate::palette::{filter, Entry, MAX_ROWS};
 
 const PALETTE_WIDTH: u32 = 560;
+const NO_MATCHES: [Item<'static>; 1] = [Item::heading("No matches")];
 
 /// The entries `needle` keeps, in index order. Row `i` of the menu is entry
 /// `i` here, for the painter, the pointer and the pick alike.
@@ -65,7 +66,8 @@ pub fn view<'a>(body: Rect, items: &'a [Item<'a>]) -> View<'a> {
     let top = (y + h).saturating_add(s.px(u32::from(SPACE.xs))).min(bottom);
     let fit = |m: Menu| Rect { y: top, h: m.size().1.min(bottom - top), ..field };
     let rows = Menu::new(items).shown(fit(Menu::new(items)));
-    let menu = Menu::new(&items[..rows]).width(w);
+    let shown = if items.is_empty() { &NO_MATCHES } else { &items[..rows] };
+    let menu = Menu::new(shown).width(w);
     View { field, menu, at: fit(menu), rows }
 }
 

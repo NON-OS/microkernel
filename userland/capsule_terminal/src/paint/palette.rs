@@ -31,7 +31,7 @@ pub fn draw(fb: &mut PaintBuffer, body: Rect, pal: &Palette, entries: &[Entry]) 
     let focused = State { focused: true, ..State::default() };
     let field = Field::new(text).placeholder(PLACEHOLDER).caret(Some(text.len()));
     field.state(focused).draw(fb, v.field);
-    if rows.is_empty() {
+    if v.at.h == 0 {
         return;
     }
     let (hovered, pressed) = lit(&v, &pal.ptr, pal.sel);
