@@ -27,9 +27,9 @@ fn sh(text: &str) -> String {
 }
 
 /// One line of bash for each rule, and a word of what it must be told.
-const BASH: [(&str, &str); 19] = [
+const BASH: [(&str, &str); 21] = [
     ("if [[ $a == b* ]]; then echo y; fi", "`[[ ]]` is bash"),
-    ("for ((i = 0; i < 3; i++)); do echo $i; done", "`(( ))` and `for ((...))` are bash"),
+    ("for ((i = 0; i < 3; i++)); do : $i; done", "`(( ))` and `for ((...))` are bash"),
     ("((count++))", "`(( ))` and `for ((...))` are bash"),
     ("c=\"${line:$i:1}\"", "`${var:offset:length}` is bash"),
     ("words=(a b c)", "arrays are bash"),
@@ -42,11 +42,13 @@ const BASH: [(&str, &str); 19] = [
     ("cmd &> /dev/null", "`&>` is bash"),
     ("echo \"${name^^}\"", "`${var^^}` and `${var,,}` are bash"),
     ("echo \"${name//a/b}\"", "`${var/a/b}` is bash"),
-    ("for i in {1..5}; do echo $i; done", "`{1..5}` is bash"),
+    ("for i in {1..5}; do : $i; done", "`{1..5}` is bash"),
     ("source ./lib.sh", "`source` is bash"),
     ("declare -i n=0", "`declare`, `typeset` and `let` are bash"),
     ("IFS=$'\\n'", "`$'...'` is bash"),
-    ("while read line; do echo \"$line\"; done", "this `while read` loop can lose input"),
+    ("while read line; do : \"$line\"; done", "this `while read` loop can lose input"),
+    ("if [ -n \"$a\" ]; then echo \"$best\"; fi", "`echo \"$var\"` can change the text"),
+    ("echo ${line}", "`echo \"$var\"` can change the text"),
 ];
 
 #[test]
@@ -69,7 +71,8 @@ fn posix_forms_that_look_alike_say_nothing() {
         if [ \"$a\" = \"$b\" ] && [ \"$n\" -lt 5 ]; then echo \"$@\" >&2; fi\n\
         echo -n no newline; cmd > /dev/null 2>&1; . ./lib.sh\n\
         usage() { echo usage; }\n\
-        letter=a; sourced=b; echo \"$letter $sourced\"\n";
+        letter=a; sourced=b; echo \"$letter $sourced\"\n\
+        echo \"total: $n\"; echo $((n + 1)); echo \"$why\" >&2\n";
     assert_eq!(sh(posix), "");
 }
 
