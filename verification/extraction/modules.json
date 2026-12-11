@@ -440,6 +440,7 @@
   "src/syscall/dispatch/router/microkernel_ops/ops1.rs",
   "src/syscall/dispatch/router/surface_handlers/cap.rs",
   "src/syscall/microkernel/app_launch_rule.rs",
+  "src/syscall/microkernel/capability/decide.rs",
   "src/syscall/microkernel/capability/grant_rule.rs",
   "src/syscall/microkernel/caps_of/rule.rs",
   "src/syscall/microkernel/data/feed_piece.rs",
