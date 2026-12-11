@@ -98,6 +98,7 @@ mod service_refusals;
 mod service_wire;
 mod speculative;
 mod split;
+mod split_load;
 mod split_refusals;
 mod stats;
 mod tide;

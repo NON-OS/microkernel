@@ -16,6 +16,7 @@
 //! A whole GGUF model read into memory and opened.
 
 use crate::parts::paths;
+use std::io::Read;
 use std::path::Path;
 use tide_engine::gguf::Gguf;
 use tide_engine::model::{Config, ModelRefs};
@@ -36,11 +37,17 @@ impl Loaded {
             lens.push(std::fs::metadata(p).map_err(|e| format!("{}: {e}", p.display()))?.len());
         }
         let starts = Gguf::part_starts(&lens);
-        let mut file = Vec::new();
+        // One buffer of the whole size, each part read straight into its
+        // place: reading a part whole and then copying it in held two of it
+        // at once, 16 GB for the 8 GB first part of a 9 GB model.
+        let size = starts.last().zip(lens.last()).map_or(0, |(s, l)| s + l);
+        let mut file = vec![0u8; usize::try_from(size).map_err(|e| e.to_string())?];
         let mut heads = Vec::new();
         for ((p, start), len) in paths.iter().zip(&starts).zip(&lens) {
-            file.resize(*start as usize, 0);
-            file.extend(std::fs::read(p).map_err(|e| format!("{}: {e}", p.display()))?);
+            let at = *start as usize..(*start + *len) as usize;
+            std::fs::File::open(p)
+                .and_then(|mut f| f.read_exact(&mut file[at]))
+                .map_err(|e| format!("{}: {e}", p.display()))?;
             let g = Gguf::parse(&file[*start as usize..])
                 .map_err(|e| format!("{}: {e:?}", p.display()))?;
             heads.push((g, *len));
