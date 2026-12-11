@@ -17,8 +17,13 @@
 //! The records the boot asks about first lead the walk and are handed over
 //! as soon as they verify, before the rest of the store is read.
 
+use nonos_libc::disk;
+
+use super::blk::error::BlkError;
 use super::blk::load::{Load, Step};
+use super::blk::status;
 use super::fixture::{bytes, image, install, refs, Layout};
+use super::run::status_turn;
 
 /// A store with the setup and settings records behind a program large enough
 /// to take many read chunks, as a Linux tree is.
@@ -83,4 +88,43 @@ fn every_file_still_loads_whatever_the_order() {
     let mut want = files.clone();
     want.sort();
     assert_eq!(got, want);
+}
+
+/// The records come out, then the device faults before the rest is read: the
+/// records stay handed over, each having passed its own digest, and the store
+/// as a whole is still not settled, so nothing takes them for all of it.
+#[test]
+fn a_load_that_fails_after_the_records_keeps_them_and_stays_unsettled() {
+    let _turn = status_turn();
+    status::clear();
+    install(&image(&refs(&records_last()), Layout::Installer));
+    let mut load = Load::begin().expect("the store loads");
+    let early = loop {
+        if let Some(early) = load.take_early() {
+            break early;
+        }
+        assert!(matches!(load.step_for(0), Step::More));
+    };
+    status::settle_early();
+
+    disk::fail_reads(-110);
+    let failed = loop {
+        match load.step_for(8) {
+            Step::More => {}
+            Step::Done(..) => panic!("a faulting device finished the load"),
+            Step::Failed(e) => break e,
+        }
+    };
+    assert_eq!(failed, BlkError::Transport(-110));
+    status::record(&failed);
+
+    let kept = names(&early);
+    assert!(kept.contains(&"/nonos/setup/done") && kept.contains(&"/nonos/settings/values"));
+    for entry in &early {
+        let want = records_last().into_iter().find(|(n, _)| *n == entry.name).expect("known");
+        assert_eq!(entry.data, want.1, "{} is not what the store holds", entry.name);
+    }
+    assert!(status::early_settled(), "the records are there to read");
+    assert!(!status::settled(), "a failed load must not read as the whole store");
+    assert_ne!(status::current(), 0, "the fault is on the status word");
 }

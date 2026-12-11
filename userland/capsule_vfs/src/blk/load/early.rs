@@ -24,6 +24,12 @@
 //! those answers waited on the last font of the tree. These records lead the
 //! walk instead, and once they are all through the reader is told they are
 //! all there is of them.
+//!
+//! A load that fails or is given up on after that keeps them: each passed
+//! its own digest, as every entry adopted at the end does. A later attempt
+//! walks them again, and adoption skips a name already held. The store as a
+//! whole is still not settled until a load finishes or is given up on, so a
+//! reader of `settled` never takes the early records for the whole store.
 
 use alloc::vec::Vec;
 
