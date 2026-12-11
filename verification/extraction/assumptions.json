@@ -5929,6 +5929,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.set_mask_ready",
+  "file": "NonosExtraction/CapCoreMaskReadyRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.signal_refines",
   "file": "NonosExtraction/CapCoreNotifyRefinement.lean",
   "area": "Cap",
