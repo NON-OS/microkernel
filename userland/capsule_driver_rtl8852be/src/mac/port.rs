@@ -21,13 +21,18 @@ const RX_BSSID_FIT_EN: u32 = 0x10;
 const TSF_UDT_EN: u32 = 0x8;
 const TBTT_PROHIB: u32 = 0xc404;
 
+/// The longest wait for one beacon period, in ms: the longest interval the
+/// association keeps (nonos_wifi_core beacon_interval), so an interval a
+/// beacon named past it can never hold the driver longer (NKA-2026-112).
+const MAX_BEACON_WAIT_MS: u16 = 1000;
+
 /// `rtw89_mac_port_cfg_func_sw`: an enabled port is stopped a beacon
 /// interval (plus 1 ms) after its last use and its TSF reset.
 fn func_sw(r: &impl Mmio, beacon_int: u16) {
     if r.read32(PORT_CFG) & FUNC_EN == 0 {
         return;
     }
-    delay_ms(beacon_int as u64 + 1);
+    delay_ms(u64::from(beacon_int.clamp(1, MAX_BEACON_WAIT_MS)) + 1);
     r.clr32(PORT_CFG, FUNC_EN | BRK_SETUP);
     r.set32(PORT_CFG, 0x20); // TSFTR_RST
     r.write32(0xc434, 0); // BCN_CNT_TMR

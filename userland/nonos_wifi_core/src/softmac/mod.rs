@@ -23,7 +23,7 @@ pub mod roam;
 pub mod scanner;
 pub mod session;
 pub mod stats;
-pub use assoc::Association;
+pub use assoc::{beacon_interval, Association};
 pub use engine::SoftStation;
 pub use radio::{ChipKey, Crypto, Env, Radio, RxInfo};
 pub use stats::LinkStats;

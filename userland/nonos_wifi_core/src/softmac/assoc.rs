@@ -41,6 +41,17 @@ pub struct Association {
     pub cipher: Cipher,
 }
 
+/// The beacon interval a station keeps, in time units: the one advertised
+/// when it is 1 to 1000, otherwise the usual 100. A driver waits a beacon
+/// interval when it stops a port, and an advertised 65535 stalled it over a
+/// minute on every join and leave (NKA-2026-112).
+pub fn beacon_interval(advertised: u16) -> u16 {
+    match advertised {
+        1..=1000 => advertised,
+        _ => 100,
+    }
+}
+
 impl Association {
     pub fn parse(resp: &[u8], beacon: &[u8], cipher: Cipher) -> Option<Self> {
         let fixed = resp.get(HDR..HDR + 6)?;
@@ -49,7 +60,7 @@ impl Association {
             bssid: resp.get(16..22)?.try_into().ok()?,
             aid: le(fixed, 4) & 0x3fff,
             capability: le(fixed, 0),
-            beacon_int: beacon.get(HDR + 8..HDR + 10).map_or(0, |b| le(b, 0)),
+            beacon_int: beacon_interval(beacon.get(HDR + 8..HDR + 10).map_or(0, |b| le(b, 0))),
             rates: [0; 16],
             n_rates: 0,
             cipher,
