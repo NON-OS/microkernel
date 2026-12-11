@@ -5633,6 +5633,8 @@
    "src/userspace/init/app_choice/bits.rs",
    "userland/app_skeleton",
    "userland/assets/icons",
+   "userland/capsule_city/src/city/hud",
+   "userland/capsule_city/src/city/mode.rs",
    "userland/capsule_install/brand/src/scale_rule.rs",
    "userland/city_proofs",
    "userland/demo_screen_proofs/tests/screens/png.rs",

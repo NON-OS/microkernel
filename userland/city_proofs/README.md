@@ -18,6 +18,9 @@ The city drawn on the host through the shipping code (`nonos_city`).
 - `tests/frames/shots.rs`: writes PNGs when `DEMO_SHOTS` names a directory.
   It uses `demo_screen_proofs`' `png.rs`. One shot shows the fixture with
   the trace proofs' records applied, so every landmark appears at work.
+- `tests/hud`: the capsule modes and heads-up display, mounted whole and
+  painted over the fixture in Watch, Command and Spectate and with the
+  legend. The keys are tested, and so is the pick staying among the agents.
 - `examples/bench.rs`: frame cost at the 16-agent fixture. Run it with
   `cargo run --release --example bench [WxH]`.
 

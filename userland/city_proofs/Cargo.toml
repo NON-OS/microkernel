@@ -20,3 +20,6 @@ path = "src/lib.rs"
 nonos_city = { path = "../nonos_city" }
 nonos_eventlog = { path = "../nonos_eventlog" }
 nonos_hash = { path = "../nonos_hash" }
+# The display of the capsule, mounted by tests/hud as capsule_city links it.
+nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
+nonos_toolkit = { path = "../toolkit", default-features = false }
