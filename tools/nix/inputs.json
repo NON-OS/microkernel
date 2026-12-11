@@ -8664,6 +8664,7 @@
    "userland/nonos_blk_wire/src/limits.rs",
    "userland/nonos_blk_wire/src/ops.rs",
    "userland/nonos_dev/src/words.rs",
+   "userland/nonos_pkg_drive/src/layout.rs",
    "userland/tool_install/Capsule.mk",
    "userland/toolkit/Capsule.mk"
   ],
