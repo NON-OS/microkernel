@@ -72,6 +72,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos_user_agent"
+version = "0.1.0"
+
+[[package]]
 name = "nonos_userland_libc"
 version = "0.3.0"
 
@@ -108,6 +112,7 @@ dependencies = [
  "nonos_inflate",
  "nonos_policy_proto",
  "nonos_toolkit",
+ "nonos_user_agent",
 ]
 
 [[package]]

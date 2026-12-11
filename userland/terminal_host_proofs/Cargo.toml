@@ -33,3 +33,5 @@ nonos_git = { path = "../nonos_git" }
 # keeps, as the capsule links them, so the layout and palette state are
 # mounted whole rather than mirrored.
 nonos_toolkit = { path = "../toolkit", default-features = false }
+# The one product token a pull sends, as the capsule links it.
+nonos_user_agent = { path = "../nonos_user_agent" }

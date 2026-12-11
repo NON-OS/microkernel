@@ -12289,6 +12289,7 @@
    "userland/nonos_dev/templates/rust",
    "userland/nonos_git",
    "userland/nonos_shell/src/flags",
+   "userland/nonos_user_agent",
    "userland/policy_proto",
    "userland/terminal_host_proofs",
    "userland/toolkit"
