@@ -23,8 +23,11 @@ abstract contract RegistryChallenges is RegistryState {
         Claim storage c = claims[claimId];
         if (c.state != ClaimState.Open) revert WrongClaimState(c.state);
         if (c.attesters.length == 0) revert NoAttesters();
+        uint256 n = challenges[claimId];
+        if (n >= 2 ** 32) revert TooManyChallenges();
+        challenges[claimId] = n + 1;
         (uint256 fee, uint256 s) = (juryFee, stake);
-        juryId = jury.open(SUBJECT_RELEASE, claimId, c.attesters);
+        juryId = jury.open(SUBJECT_RELEASE, keccak256(abi.encode(claimId, n)), c.attesters);
         (c.state, c.challenger, c.fee, c.stake, c.juryId) =
         (ClaimState.Challenged, msg.sender, fee, s, juryId);
         claimOfJury[juryId] = claimId;

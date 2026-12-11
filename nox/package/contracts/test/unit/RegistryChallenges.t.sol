@@ -5,11 +5,16 @@ pragma solidity 0.8.31;
 import {INoxJury} from "../../src/interfaces/INoxJury.sol";
 import {INoxReleaseRegistry as R} from "../../src/interfaces/INoxReleaseRegistry.sol";
 import {INoxMachineBondTypes} from "../../src/interfaces/INoxMachineBondTypes.sol";
+import {Ids} from "../../src/lib/Ids.sol";
 import {RegistryFixture} from "../helpers/RegistryFixture.sol";
+import {stdStorage, StdStorage} from "forge-std/Test.sol";
 
 /// @notice RELEASE-REGISTRY.md R6 to R11: a challenged digest, rebuilt by a
 /// jury none of its attesters sits on, and what each verdict pays.
 contract RegistryChallengesTest is RegistryFixture {
+    using stdStorage for StdStorage;
+
+    StdStorage private store;
     uint256 internal constant ABSENT = type(uint256).max;
 
     function _challengeBad() private returns (bytes32 juryId) {
@@ -83,6 +88,31 @@ contract RegistryChallengesTest is RegistryFixture {
         assertEq(registry.credit(challenger), JURY_FEE + ANCHOR_STAKE);
         assertEq(registry.held(), 0);
         assertTrue(registrySheet());
+    }
+
+    function test_aClaimWhoseJuryFailedIsChallengedAgainOnAJuryOfItsOwn() public {
+        bytes32 first = _challengeBad();
+        judge(first, [uint256(1), 1, ABSENT, ABSENT, ABSENT]);
+        judge(first, [uint256(0), ABSENT, ABSENT, ABSENT, ABSENT]);
+        assertEq(uint8(jury.panelOf(first).state), uint8(INoxJury.PanelState.Failed));
+        vm.prank(challenger);
+        bytes32 second = registry.challenge(anchorId, BAD);
+        bytes32 subject = keccak256(abi.encode(claimId(BAD), uint256(1)));
+        assertEq(second, Ids.jury(address(jury), registry.SUBJECT_RELEASE(), subject, 0));
+        assertEq(registry.challenges(claimId(BAD)), 2);
+        assertEq(uint8(jury.panelOf(second).state), uint8(INoxJury.PanelState.Open));
+        assertTrue(registrySheet());
+    }
+
+    function test_aClaimTakesAtMostTwoToTheThirtyTwoChallenges() public {
+        attestBy(0, BAD);
+        store.target(address(registry))
+            .sig("challenges(bytes32)")
+            .with_key(claimId(BAD))
+            .checked_write(2 ** 32);
+        vm.prank(challenger);
+        vm.expectRevert(R.TooManyChallenges.selector);
+        registry.challenge(anchorId, BAD);
     }
 
     function test_locksStayWhileChallengedAndCreditLeavesOnlyByPull() public {

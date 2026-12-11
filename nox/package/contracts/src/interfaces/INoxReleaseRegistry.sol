@@ -71,6 +71,7 @@ interface INoxReleaseRegistry {
     error NotAttested(bytes32 machineId);
     error AlreadyReleased(bytes32 machineId);
     error TooManyAttesters();
+    error TooManyChallenges();
     error WrongClaimState(ClaimState state);
     error NoAttesters();
     error StillLocked(uint64 until);

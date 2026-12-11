@@ -253,6 +253,25 @@
     "inputs": [
       {
         "internalType": "bytes32",
+        "name": "",
+        "type": "bytes32"
+      }
+    ],
+    "name": "challenges",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
         "name": "claimId",
         "type": "bytes32"
       }
@@ -1043,6 +1062,11 @@
   {
     "inputs": [],
     "name": "TooManyAttesters",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "TooManyChallenges",
     "type": "error"
   },
   {
