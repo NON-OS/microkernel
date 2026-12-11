@@ -31,16 +31,18 @@ START = re.compile(r"\[ATTACK-START\] [a-z-]+ pid (\d+)")
 CAP_DENY = re.compile(r"\[CAP-DENY\] pid=(\d+)")
 # The tags the kernel and the Linux personality print on the serial line.
 KERNEL = re.compile(r"\[(?:CAP-DENY|LINUX[A-Z-]*|PERSONALITY|IOMMU|SPAWN[A-Z-]*|ATTEST[A-Z-]*|TRAP [A-Z]+)\]")
-# Attacks whose line the kernel prints itself.
-KERNEL_PRINTED = ("trailer-",)
+# Attacks whose line the kernel prints itself, and what printed it.
+KERNEL_PRINTED = (("trailer-", "(printed by the kernel's spawn gate)"),
+                  ("elf-", "(printed by the kernel's loader test)"))
 CAPSULE = ("cap-escape", "foreign-memory", "service-squat", "held-escape", "deputy-escape", "reply-twice",
            "raw-absent", "raw-escape")
 
 
 def kernel_line(lines, i, name, attacker):
     """The kernel line for the attempt reported at lines[i], or None."""
-    if name.startswith(KERNEL_PRINTED):
-        return "(printed by the kernel's spawn gate)"
+    for prefix, printer in KERNEL_PRINTED:
+        if name.startswith(prefix):
+            return printer
     j = i - 1
     while j >= 0 and not ATTEMPT.search(lines[j]):
         j -= 1

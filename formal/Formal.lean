@@ -32,3 +32,4 @@ import Formal.Cap.DemandGroup
 import Formal.RawNet
 import Formal.Cap.DmaConsent
 import Formal.Cap.FileRoot
+import Formal.Cap.RelocPlace

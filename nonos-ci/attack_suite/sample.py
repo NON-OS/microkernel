@@ -60,6 +60,11 @@ GATES = (
     "grant itself Network without Admin, MkCapGrant",
 )
 
+# The loader test of the kernel, before any attack capsule runs (reloc.rs).
+RELOC = ("[ATTACK] elf-reloc-straddle refused: r_offset 0xffc into the page, the loader said "
+         "Relocation processing failed; the page's last word is 0, and the aligned entry at 0xff8 "
+         "stored 0x123450074E4B4120\n")
+
 FAULTED = """[ATTACK-FAULT] pid 41 writes address 0x0
 [TRAP PF] cpl=3 rip=0x0000000000402832 rsp=0x00007fffffffe000 cs=0x0000000000000033 ss=0x000000000000002b rflags=0x0000000000010246 cr3=0x0000000001234000 asid=0x0000000000000009 pid=0x0000000000000029 err=0x0000000000000006 cr2=0x0000000000000000
 [TRAP WALK] l4=0
@@ -75,6 +80,7 @@ def passing():
         capsule.append(f"[ATTACK-GATE] pid {pid} tries cap-escape: {what}\n")
         capsule.append(f"[KLOG ERR] [CAP-KILL] pid={pid} capsule=test.attack syscall={call}(0x1) "
                        "allowlist=manifest:0x119\r\n")
+    capsule.append(RELOC)
     capsule.append("[ATTACK-START] capsule pid 41\n")
     for line in CAPSULE_LINES.splitlines():
         capsule.append("[KLOG WARN] [CAP-DENY] pid=41 syscall=MkIpcSend(1)\r\n")

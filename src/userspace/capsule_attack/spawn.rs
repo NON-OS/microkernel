@@ -40,8 +40,10 @@ const TARGET_TRIPLE: &str = env!("NONOS_USER_TARGET");
 /// the serial line whether it ran: a suite that never started fails the
 /// checker as "never attempted", and this line says why.
 pub fn run() {
-    // First the attempts the kernel ends the capsule for, one process each,
-    // then the main run with every other attempt (gates.rs).
+    // The attack of the loader first, in the kernel, before any capsule runs
+    // (reloc.rs); then the attempts the kernel ends the capsule for, one
+    // process each, then the main run with every other attempt (gates.rs).
+    super::reloc::run();
     super::gates::run();
     match spawn(None) {
         Ok(_) => boot_log::ok("SELFTEST", "attack capsule spawned"),

@@ -22,3 +22,5 @@ mod writable;
 mod writable_ranges;
 
 pub use loader::ElfLoader;
+#[cfg(feature = "nonos-capsule-attack")]
+pub(crate) use relocate::R_NATIVE_RELATIVE;

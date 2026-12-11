@@ -147,3 +147,8 @@ import Formal
 #print axioms Formal.Cap.FileRoot.never_widens
 #print axioms Formal.Cap.FileRoot.rooted_no_whole_store
 #print axioms Formal.Cap.FileRoot.read_root_only
+#print axioms Formal.Cap.RelocPlace.aligned_word_one_page
+#print axioms Formal.Cap.RelocPlace.old_rule_took_a_crossing_place
+#print axioms Formal.Cap.RelocPlace.fixed_rule_refuses_every_crossing_place
+#print axioms Formal.Cap.RelocPlace.piece_in_page
+#print axioms Formal.Cap.RelocPlace.word_is_one_piece

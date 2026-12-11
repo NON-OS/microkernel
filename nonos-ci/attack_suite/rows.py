@@ -74,6 +74,10 @@ ROWS = (
     ("foreign-memory: fixed map", "foreign-memory", (r"fixed mapping at a kernel address, MkMmap EPERM",)),
     ("service-squat", "service-squat",
      (r"MkServiceRegister net\.sockets EPERM", r"MkServiceRegister app\.file_manager EPERM")),
+    # A RELATIVE entry whose word crosses a page end is refused before any
+    # byte is stored, and the page it names keeps its last word (NKA-2026-020).
+    ("loader: a relocation across a page end", "elf-reloc-straddle",
+     (r"r_offset 0xffc into the page, the loader said .*; the page's last word is 0",)),
     ("fault containment", "fault-containment", (r"the kernel ended pid \d+ at its fault",)),
     ("personality escape: fs", "linux-fs-escape", (r".",)),
     ("personality escape: memory", "linux-foreign-memory", (r".",)),

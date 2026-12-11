@@ -31,11 +31,11 @@ const DT_RELASZ: u64 = 8;
 /// which leaves the GOT full of zeros and faults the capsule on its first
 /// indirect call rather than reporting anything.
 #[cfg(target_arch = "x86_64")]
-const R_NATIVE_RELATIVE: u64 = 8;
+pub(crate) const R_NATIVE_RELATIVE: u64 = 8;
 #[cfg(target_arch = "aarch64")]
-const R_NATIVE_RELATIVE: u64 = 1027;
+pub(crate) const R_NATIVE_RELATIVE: u64 = 1027;
 #[cfg(target_arch = "riscv64")]
-const R_NATIVE_RELATIVE: u64 = 3;
+pub(crate) const R_NATIVE_RELATIVE: u64 = 3;
 const DYN_ENTRY: usize = 16;
 const RELA_ENTRY: usize = 24;
 const RELA_WRITE_SIZE: u64 = 8;
