@@ -22,5 +22,6 @@
 
 #[cfg(target_arch = "x86_64")]
 pub use super::x86_64::guest::{
-    capture, fresh, from_words, resume, resume_pc, sane, to_words, EntryFrame, FRAME_WORDS, WORDS,
+    capture, fresh, from_words, resume, resume_pc, sane, set_pc, set_return, set_sp, to_words,
+    EntryFrame, FRAME_WORDS, WORDS,
 };

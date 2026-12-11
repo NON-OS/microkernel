@@ -18,11 +18,13 @@
 //! user stack pointer the entry saved, and Linux `struct sigcontext`
 //! order for the words a supervisor reads and writes.
 
+mod fields;
 mod frame_cpu;
 mod frame_snapshot;
 mod signal_regs;
 mod start;
 
+pub use fields::{set_pc, set_return, set_sp};
 pub use frame_snapshot::{capture, resume_pc, EntryFrame, FRAME_WORDS};
 pub use signal_regs::{from_words, to_words, WORDS};
 pub use start::{fresh, resume, sane};

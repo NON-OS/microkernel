@@ -18,6 +18,7 @@
 
 use super::peer_guard::{in_user_half, pid_arg};
 use crate::arch::context::SavedUser;
+use crate::arch::guest::{set_pc, set_return, set_sp};
 use crate::process::core::{admit_thread, spawn_thread_parked};
 use crate::syscall::microkernel::errnos::{
     ERRNO_AGAIN, ERRNO_INVAL, ERRNO_NOENT, ERRNO_NOMEM, ERRNO_PERM,
@@ -75,9 +76,9 @@ pub fn sys_foreign_thread(pid: u64, entry: u64, rsp: u64, tls: u64, from: u64) -
         crate::process::with_process(tid, |pcb| pcb.set_tls_base(tls));
     }
     if let Some((mut regs, _)) = parent {
-        regs.rax = 0;
-        regs.rip = entry;
-        regs.rsp = rsp;
+        set_return(&mut regs, 0);
+        set_pc(&mut regs, entry);
+        set_sp(&mut regs, rsp);
         /*
          * A saved context is what the switch resumes when no first entry is
          * pending, which is how a forked child starts; the fresh entry the

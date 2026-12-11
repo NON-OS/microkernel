@@ -17,6 +17,7 @@
 //! Duplicating a guest.
 
 use super::peer_guard::pid_arg;
+use crate::arch::guest::{set_return, set_sp};
 use crate::process::core::ProcessState;
 use crate::syscall::microkernel::errnos::{ERRNO_INVAL, ERRNO_NOENT, ERRNO_PERM};
 
@@ -51,9 +52,9 @@ pub fn sys_foreign_fork(pid: u64, rsp: u64) -> i64 {
         Ok(pid) => pid,
         Err(e) => return e,
     };
-    frame.rax = 0;
+    set_return(&mut frame, 0);
     if rsp != 0 {
-        frame.rsp = rsp;
+        set_sp(&mut frame, rsp);
     }
     /*
      * The thread pointer is a register the frame does not carry, so the child
