@@ -17,8 +17,8 @@
 //! What the OS sends to the NOX work contracts (abi/NOX_WORK_V1.md), built
 //! once and shared by the wallet, app.store and the agents: the ids, the
 //! words of a Listing, a Registration and a Statement (the last signed
-//! through the keyring typed-data entry 4), and the calldata of the calls
-//! a machine and a buyer make. Pure and no_std; hashes are injected.
+//! through the keyring typed-data entry 4), the calldata of the calls a
+//! machine and a buyer make, and the NEVL wallet record of each. Pure and no_std; hashes are injected.
 
 #![cfg_attr(not(test), no_std)]
 
@@ -27,10 +27,12 @@ extern crate alloc;
 pub mod abi;
 pub mod calls;
 pub mod listing;
+pub mod nevl;
 pub mod registration;
 pub mod statement;
 
 pub use calls::{buy, buy_escrowed, claim_bounty, list, register};
 pub use listing::Listing;
+pub use nevl::{wallet_body, WalletOp};
 pub use registration::Registration;
 pub use statement::Statement;
