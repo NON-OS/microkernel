@@ -80,15 +80,13 @@ fn only_non_empty_buckets_come_back_and_they_keep_the_declared_order() {
         entry(NOW, "/new.txt"),
         entry(NOW - 3 * DAY_MS, "/mid.txt"),
     ];
-    assert_eq!(
-        labels(&group(NOW, &shown(&entries, None))),
-        ["TODAY", "EARLIER THIS WEEK", "LAST WEEK"]
-    );
+    assert_eq!(labels(&group(NOW, &shown(&entries, None))), ["TODAY", "EARLIER THIS WEEK", "LAST WEEK"]);
 }
 
 #[test]
 fn every_entry_lands_in_exactly_one_bucket() {
-    let entries: Vec<(u64, String)> = (0..30).map(|d| entry(NOW - d * DAY_MS, "/f.txt")).collect();
+    let entries: Vec<(u64, String)> =
+        (0..30).map(|d| entry(NOW - d * DAY_MS, "/f.txt")).collect();
     let total: usize = group(NOW, &shown(&entries, None)).iter().map(|(_, r)| r.len()).sum();
     assert_eq!(total, entries.len());
 }

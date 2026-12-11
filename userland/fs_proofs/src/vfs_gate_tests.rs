@@ -19,7 +19,7 @@
 //! the store, decided nothing. It now serves the kernel-internal client
 //! (sender pid 0) and a sender the kernel says holds FileSystem, asking on
 //! every request. The decision is the shipping rule, included by path, with
-//! the answer of the kernel played by a closure.
+//! the kernel's answer played by a closure.
 
 use std::cell::{Cell, RefCell};
 
@@ -64,7 +64,7 @@ fn the_kernel_is_asked_about_the_sender_itself() {
 #[test]
 fn each_request_asks_once_and_no_verdict_outlives_it() {
     // pid 9 holds FileSystem, exits, and the pid is handed to a process
-    // without it: the verdict follows the answer of the kernel, not the past one.
+    // without it: the verdict follows the kernel's answer, not the past one.
     let answers = RefCell::new(vec![true, true, false, false, true].into_iter());
     let asked = Cell::new(0);
     let verdicts: Vec<bool> = (0..5)
@@ -83,8 +83,7 @@ fn each_request_asks_once_and_no_verdict_outlives_it() {
 fn dispatch_asks_the_gate_before_anything_else() {
     let start = DISPATCH.find("pub fn dispatch(").expect("vfs dispatch moved");
     let body = &DISPATCH[start..];
-    let gate =
-        body.find("fs_gate::refusal(&req, sender_pid)").expect("dispatch no longer asks the gate");
+    let gate = body.find("fs_gate::refusal(&req, sender_pid)").expect("dispatch no longer asks the gate");
     let refused = body[gate..].find("return refused;").expect("a refusal is not returned");
     for later in ["generation::bump", "match req.op", "handlers::"] {
         let at = body.find(later).expect(later);

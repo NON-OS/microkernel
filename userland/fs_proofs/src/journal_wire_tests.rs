@@ -31,7 +31,8 @@ fn list_reply(store: &mut Store, max: u32) -> Vec<u8> {
     let mut payload = Vec::new();
     payload.extend_from_slice(&PID.to_le_bytes());
     payload.extend_from_slice(&max.to_le_bytes());
-    let req = Request { op: OP_JOURNAL_LIST, flags: 0, request_id: 1, payload: &payload };
+    let req =
+        Request { op: OP_JOURNAL_LIST, flags: 0, request_id: 1, payload: &payload };
     journal_list(store, req, PID)
 }
 

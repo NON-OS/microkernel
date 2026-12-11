@@ -68,7 +68,10 @@ fn search_matches_directory_names_with_their_own_kind() {
     s.mkdir("/reports", 1).unwrap();
     put(&mut s, "/reports/q1.txt", b"x");
     let hits = s.search("report", SEARCH_NAMES, 512);
-    assert_eq!(hits, alloc::vec![(2, 0, "/reports"), (0, 0, "/reports/q1.txt")]);
+    assert_eq!(
+        hits,
+        alloc::vec![(2, 0, "/reports"), (0, 0, "/reports/q1.txt")]
+    );
 }
 
 #[test]
