@@ -11,8 +11,12 @@ pub mod adt;
 pub mod adt_dart;
 #[path = "../../../nonos-apple-stage1/src/adt_dart_types.rs"]
 pub mod adt_dart_types;
+#[path = "../../../nonos-apple-stage1/src/adt_lineage.rs"]
+pub mod adt_lineage;
 #[path = "../../../nonos-apple-stage1/src/adt_mtp.rs"]
 pub mod adt_mtp;
+#[path = "../../../nonos-apple-stage1/src/adt_node.rs"]
+pub mod adt_node;
 #[path = "../../../nonos-apple-stage1/src/boot_args.rs"]
 pub mod boot_args;
 #[path = "../../../nonos-apple-stage1/src/carry.rs"]
