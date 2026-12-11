@@ -119,7 +119,9 @@ pub fn verify_pss(msg: &[u8], sig: &[u8], key: &RsaPublicKey) -> bool {
     // Check top bits (constant-time)
     let top_bits = 8 * em_len - em_bits;
     if top_bits > 0 {
-        let mask = 0xFFu8 >> (8 - top_bits);
+        // The leftmost top_bits of the first octet must be zero (RFC 8017
+        // 9.1.2 step 6): the high bits, not the low ones (NKA-2026-074).
+        let mask = !(0xFFu8 >> top_bits);
         let top_ok = ct_eq_u8(masked_db[0] & mask, 0);
         valid &= top_ok;
     }
@@ -227,7 +229,9 @@ pub fn verify_pss_sha384(msg: &[u8], sig: &[u8], key: &RsaPublicKey) -> bool {
 
     let top_bits = 8 * em_len - em_bits;
     if top_bits > 0 {
-        let mask = 0xFFu8 >> (8 - top_bits);
+        // The leftmost top_bits of the first octet must be zero (RFC 8017
+        // 9.1.2 step 6): the high bits, not the low ones (NKA-2026-074).
+        let mask = !(0xFFu8 >> top_bits);
         let top_ok = ct_eq_u8(masked_db[0] & mask, 0);
         valid &= top_ok;
     }
