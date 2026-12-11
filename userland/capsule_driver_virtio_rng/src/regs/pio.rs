@@ -13,10 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-use nonos_libc::{mk_pio_read, mk_pio_write};
+use nonos_libc::{slice::into::pio_read_into, mk_pio_write};
 pub fn read(grant: u64, offset: usize, width: u8) -> u32 {
     let mut value = 0u32;
-    if mk_pio_read(grant, offset as u16, width, &mut value) < 0 {
+    if pio_read_into(grant, offset as u16, width, &mut value) < 0 {
         return 0;
     }
     value

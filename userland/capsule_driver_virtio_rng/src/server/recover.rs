@@ -19,7 +19,7 @@
 //! on fresh grants. Its buffer is never read, and no request is posted over
 //! it. Drivers are not restarted by init, so the capsule does it.
 
-use nonos_libc::{bring_up, mk_debug, mk_exit, EXIT_GAVE_UP};
+use nonos_libc::{bring_up, slice::bytes::debug_line, mk_exit, EXIT_GAVE_UP};
 
 use crate::setup::{self, Driver};
 
@@ -28,7 +28,7 @@ const SAY: &[u8] = b"driver.virtio_rng: request stalled; resetting the device\n"
 /// Reset the device, give it back, and bring it up again. The capsule
 /// leaves, as when it never came up, if it does not come back.
 pub fn recover(driver: &mut Driver) {
-    let _ = mk_debug(SAY.as_ptr(), SAY.len());
+    let _ = debug_line(&SAY);
     let _ = driver.quiesce();
     let Ok(fresh) = bring_up(b"driver.virtio_rng", setup::run) else {
         mk_exit(EXIT_GAVE_UP);

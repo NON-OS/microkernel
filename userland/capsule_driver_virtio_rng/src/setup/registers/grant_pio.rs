@@ -16,11 +16,11 @@
 
 use crate::discover::Found;
 use crate::regs::Regs;
-use nonos_libc::{mk_pio_grant, PioGrantOut};
+use nonos_libc::{slice::into::pio_grant_into, PioGrantOut};
 
 pub(super) fn grant_pio(dev: Found, epoch: u64) -> Result<Regs, &'static str> {
     let mut out = PioGrantOut { port_base: 0, port_count: 0, _pad: 0, grant_id: 0 };
-    if mk_pio_grant(dev.device_id, epoch, dev.register_bar, 0, &mut out) < 0 {
+    if pio_grant_into(dev.device_id, epoch, dev.register_bar, 0, &mut out) < 0 {
         return Err("pio grant failed");
     }
     Ok(Regs::pio(out.grant_id))

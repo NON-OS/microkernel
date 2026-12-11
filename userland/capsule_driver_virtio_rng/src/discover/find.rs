@@ -17,7 +17,7 @@ use super::bars::bars;
 use super::first_register_bar::first_register_bar;
 use super::found::Found;
 use super::is_match::is_match;
-use nonos_libc::{mk_device_list, DeviceRecord};
+use nonos_libc::{slice::broker::device_list, DeviceRecord};
 
 /// The device list holds ACPI and fabricated records beside PCI functions;
 /// at 32 a machine with more stopped short of the device behind a root port.
@@ -25,7 +25,7 @@ const MAX_DEVICES: usize = 128;
 
 pub fn find_virtio_rng() -> Option<Found> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = mk_device_list(0, buf.as_mut_ptr(), MAX_DEVICES as u64);
+    let n = device_list(0, &mut buf[..MAX_DEVICES as usize]);
     if n <= 0 {
         return None;
     }

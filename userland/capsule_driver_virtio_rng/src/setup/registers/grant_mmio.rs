@@ -16,7 +16,7 @@
 
 use crate::discover::Found;
 use crate::regs::Regs;
-use nonos_libc::{mk_mmio_map, MmioMapOut};
+use nonos_libc::{slice::into::mmio_map_into, MmioMapOut};
 use nonos_virtio::Mmio;
 
 const PAGE_MASK: u64 = 0xFFF;
@@ -24,7 +24,7 @@ const PAGE_MASK: u64 = 0xFFF;
 pub(super) fn grant_mmio(dev: Found, epoch: u64) -> Result<Regs, &'static str> {
     let length = dev.register_size.checked_add(PAGE_MASK).ok_or("mmio map failed")? & !PAGE_MASK;
     let mut out = MmioMapOut { user_va: 0, length: 0, grant_id: 0 };
-    let r = mk_mmio_map(dev.device_id, epoch, dev.register_bar as u32, 0, 0, length, &mut out);
+    let r = mmio_map_into(dev.device_id, epoch, dev.register_bar as u32, 0, 0, length, &mut out);
     let base = usize::try_from(out.user_va).map_err(|_| "mmio map failed")?;
     let len = usize::try_from(out.length).map_err(|_| "mmio map failed")?;
     if r < 0 || base == 0 {

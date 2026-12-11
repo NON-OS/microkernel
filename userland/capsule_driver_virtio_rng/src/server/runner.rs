@@ -20,7 +20,7 @@
 
 use alloc::vec;
 
-use nonos_libc::mk_ipc_recv;
+use nonos_libc::ipc_recv;
 
 use crate::protocol::{
     decode_request, E_INVAL, HDR_LEN, MAX_FILL_BYTES, OP_FILL_RANDOM, OP_HEALTHCHECK, RESP_HDR_LEN,
@@ -38,7 +38,7 @@ pub fn run(driver: &mut Driver) -> ! {
     let mut rx = vec![0u8; RX_BUF_LEN];
     let mut tx = vec![0u8; TX_BUF_LEN];
     loop {
-        let n = mk_ipc_recv(0, rx.as_mut_ptr(), RX_BUF_LEN, 0);
+        let n = ipc_recv(0, &mut rx[..RX_BUF_LEN], 0);
         if !nonos_libc::recv_ready(n) {
             continue;
         }

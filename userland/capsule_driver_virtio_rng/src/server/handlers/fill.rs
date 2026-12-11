@@ -18,7 +18,7 @@
 //! virtqueue round trip straight into the response buffer, and emits the
 //! response. The bytes are wiped from it once sent.
 
-use nonos_libc::mk_ipc_send;
+use nonos_libc::ipc_send;
 
 use crate::clock::expired_after;
 use crate::constants::FILL_MS;
@@ -50,6 +50,6 @@ pub fn handle(driver: &mut Driver, req: &Request, tx: &mut [u8]) {
     };
     encode_response_header(tx, req, (STATUS_LEN + take) as u32);
     write_status(&mut tx[RESP_HDR_LEN..], 0);
-    let _ = mk_ipc_send(KERNEL_REPLY_ENDPOINT, tx.as_ptr(), BODY + take);
+    let _ = ipc_send(KERNEL_REPLY_ENDPOINT, &tx[..BODY + take]);
     scrub(&mut tx[BODY..]);
 }

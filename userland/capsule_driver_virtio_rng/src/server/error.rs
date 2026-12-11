@@ -18,7 +18,7 @@
 //! the response shape stays uniform: a 20-byte header echoing the
 //! request op/flags/request_id followed by a four-byte status.
 
-use nonos_libc::mk_ipc_send;
+use nonos_libc::ipc_send;
 
 use crate::protocol::{
     encode_response_header, write_status, Request, KERNEL_REPLY_ENDPOINT, RESP_HDR_LEN, STATUS_LEN,
@@ -27,7 +27,7 @@ use crate::protocol::{
 pub fn reply_with_status(tx: &mut [u8], req: &Request, status: i32) {
     encode_response_header(tx, req, STATUS_LEN as u32);
     write_status(&mut tx[RESP_HDR_LEN..], status);
-    let _ = mk_ipc_send(KERNEL_REPLY_ENDPOINT, tx.as_ptr(), RESP_HDR_LEN + STATUS_LEN);
+    let _ = ipc_send(KERNEL_REPLY_ENDPOINT, &tx[..RESP_HDR_LEN + STATUS_LEN]);
 }
 
 pub fn reply_decode_failed(tx: &mut [u8], status: i32) {
