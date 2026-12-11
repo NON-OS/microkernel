@@ -47,10 +47,13 @@ pub fn init() -> Result<(), CpuError> {
 
 // Load this AP GDT/TSS before publishing AP_DATA; an exception
 // taken with a stale TSS targets the ISTs of the BSP.
+/// # Safety
+/// On AP `cpu_id` itself, once, with interrupts off, at its bring-up.
 pub unsafe fn init_ap(cpu_id: u16, apic_id: u32) -> Result<(), CpuError> {
     if cpu_id == 0 || (cpu_id as usize) >= MAX_CPUS {
         return Err(CpuError::InvalidCpuId);
     }
+    // SAFETY: the contract of gdt::init_ap is that of this fn: on AP `cpu_id`, once.
     unsafe {
         super::super::gdt::init_ap(cpu_id as u32).map_err(|_| CpuError::InvalidCpuId)?;
     }

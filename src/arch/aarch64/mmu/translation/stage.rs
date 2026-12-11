@@ -36,6 +36,9 @@ pub fn translate_user_write(virt: u64) -> Result<u64, TranslationFault> {
 
 fn translate(virt: u64, mode: &str) -> Result<u64, TranslationFault> {
     let par: u64;
+    // SAFETY: AT asks the MMU to translate `virt` and writes the result to
+    // PAR_EL1, which is read straight back after the ISB; a failed walk is
+    // reported in PAR, not raised, and no memory is touched.
     unsafe {
         match mode {
             "s1e1w" => {

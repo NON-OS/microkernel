@@ -21,6 +21,10 @@ fn detect_qemu_fw_cfg() -> bool {
     const FW_CFG_CTL: u16 = 0x510;
     const FW_CFG_DATA: u16 = 0x511;
     const QEMU_SIGNATURE: u32 = 0x51454D55;
+    // SAFETY: 0x510/0x511 are QEMU fw_cfg selector and data ports, probed
+    // only once CPUID reported a hypervisor; selecting key 0 and reading the
+    // signature bytes changes nothing. Where no fw_cfg answers the reads
+    // come back as all ones. Port I/O touches no memory.
     unsafe {
         x86_64::instructions::port::Port::<u16>::new(FW_CFG_CTL).write(0x0000);
         let mut sig: u32 = 0;

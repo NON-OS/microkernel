@@ -35,8 +35,13 @@ pub struct WatchdogStatus {
 }
 
 pub fn get_status() -> WatchdogStatus {
-    let (tco1_sts, tco2_sts) =
-        if detect_tco_watchdog() { unsafe { (inw(TCO1_STS), inw(TCO2_STS)) } } else { (0, 0) };
+    let (tco1_sts, tco2_sts) = if detect_tco_watchdog() {
+        // SAFETY: the TCO status ports of the block detect_tco_watchdog
+        // found; reading them has no side effect and touches no memory.
+        unsafe { (inw(TCO1_STS), inw(TCO2_STS)) }
+    } else {
+        (0, 0)
+    };
     WatchdogStatus {
         enabled: is_enabled(),
         timeout_ms: TIMEOUT_MS.load(Ordering::Relaxed),

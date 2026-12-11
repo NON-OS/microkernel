@@ -46,6 +46,11 @@ pub fn clear_low_half() -> Result<(), &'static str> {
         return Err("clear_low_half: PML4 phys outside directmap window");
     }
     let pml4_virt = DIRECTMAP_BASE + pml4_phys;
+    // SAFETY: the live PML4 is in the directmap (checked above), its 512
+    // u64 entries aligned; only the low-half slots are cleared, which hold
+    // the boot identity map the kernel no longer runs through (text, stack
+    // and directmap are all in the upper half), and reloading CR3 with its
+    // own value drops their cached translations.
     unsafe {
         let pml4 = pml4_virt as *mut u64;
         for idx in PML4_INDEX_LOW_IDENTITY..PML4_INDEX_KERNEL_HALF {

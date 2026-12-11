@@ -40,10 +40,13 @@ fn addr(sym: &u8) -> u64 {
     sym as *const u8 as u64
 }
 
-fn pages(start: u64, end: u64, attrs: PageAttributes) {
+/// # Safety
+/// As map_page, for every page in `[start, end)`, identity mapped.
+unsafe fn pages(start: u64, end: u64, attrs: PageAttributes) {
     let mut at = start & !(PAGE - 1);
     while at < end {
-        map_page(at, at, attrs);
+        // SAFETY: the contract of this fn, for the page at `at`.
+        unsafe { map_page(at, at, attrs) };
         at += PAGE;
     }
 }
@@ -61,15 +64,23 @@ pub(super) unsafe fn map_image_and_devices(info: &BootInfo) {
             addr(&__kernel_image_end),
         )
     };
-    pages(text, text_end, PageAttributes::kernel_code());
-    pages(ro, ro_end, PageAttributes::kernel_rodata());
-    // From the first page after read-only data: rodata need not end on a
-    // page, and starting at its last page would map that page writable.
-    pages(ro_end.next_multiple_of(PAGE), end, PageAttributes::kernel_data());
+    // SAFETY: the boot hart builds these tables before satp names them (this
+    // fn contract), so no code runs through the pages yet; each range is
+    // the image section of the kernel or a device the boot info names.
+    unsafe {
+        pages(text, text_end, PageAttributes::kernel_code());
+        pages(ro, ro_end, PageAttributes::kernel_rodata());
+        // From the first page after read-only data: rodata need not end on a
+        // page, and starting at its last page would map that page writable.
+        pages(ro_end.next_multiple_of(PAGE), end, PageAttributes::kernel_data());
+    }
     if info.uart_base != 0 {
-        pages(info.uart_base, info.uart_base + PAGE, PageAttributes::kernel_data());
+        // SAFETY: as above, for the register page of the UART.
+        unsafe { pages(info.uart_base, info.uart_base + PAGE, PageAttributes::kernel_data()) };
     }
     if info.plic_base != 0 {
-        pages(info.plic_base, info.plic_base + PLIC_WINDOW, PageAttributes::kernel_data());
+        let end = info.plic_base + PLIC_WINDOW;
+        // SAFETY: as above, for the register window of the PLIC.
+        unsafe { pages(info.plic_base, end, PageAttributes::kernel_data()) };
     }
 }

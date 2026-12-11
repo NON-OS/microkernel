@@ -18,8 +18,11 @@ use super::l2_pool::existing_l2;
 use super::map::PageIndex;
 use super::{state, tlb};
 
-pub fn unmap_page(virt: u64) {
+/// # Safety
+/// No code still uses `virt`: the page is the caller to take away.
+pub unsafe fn unmap_page(virt: u64) {
     let index = PageIndex::new(virt);
+    // SAFETY: the contract of this fn; the TLB entry is dropped after the write.
     unsafe {
         if unmap_inner(index) {
             tlb::flush_tlb_page(virt);

@@ -22,7 +22,15 @@ use crate::arch::x86_64::gdt::table::GdtPtr;
 use core::arch::asm;
 
 impl PerCpuGdt {
+    /// Loads this GDT and its TSS on the calling CPU.
+    ///
+    /// # Safety
+    /// `self` stays where it is for as long as the CPU runs (a static), as
+    /// GDTR and TR keep pointing into it, and its TSS stacks are mapped.
     pub unsafe fn load(&self) -> Result<(), GdtError> {
+        // SAFETY: the contract of this fn. LGDT reads the descriptor from a live
+        // local; the segment reload follows straight after, and LTR marks
+        // the TSS descriptor busy, touching only the GDT this CPU now uses.
         unsafe {
             if !self.initialized {
                 return Err(GdtError::NotInitialized);

@@ -83,6 +83,8 @@ fn region_attrs(kind: MemoryType) -> PageAttributes {
 }
 
 unsafe fn map_mega(va: usize, phys: u64, attrs: &PageAttributes) {
+    // SAFETY: the caller of this fn is the boot map, editing the boot tables
+    // before any other hart runs.
     if let Some(l1) = unsafe { walk_to(va, 1) } {
         l1.set_leaf(Sv48::vpn(va, 1), phys >> 12, attrs);
     }

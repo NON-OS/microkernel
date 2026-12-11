@@ -27,6 +27,9 @@ pub fn init() -> Result<(), GdtError> {
         }
         return Err(GdtError::AlreadyInitialized);
     }
+    // SAFETY: the compare-exchange above makes this the one path to BSP_GDT
+    // and BSP_STACKS, statics that live for the whole run; load points GDTR
+    // and TR at the static, which never moves.
     unsafe {
         let gdt = addr_of_mut!(BSP_GDT);
         // SAFETY: `BSP_STACKS` is a static that lives for
@@ -44,10 +47,15 @@ pub fn init() -> Result<(), GdtError> {
 }
 
 // cpu_id 0 is the BSP slot (held by `init()`); reject it here.
+/// # Safety
+/// Runs on AP `cpu_id` itself, once, at its bring-up.
 pub unsafe fn init_ap(cpu_id: u32) -> Result<(), GdtError> {
     if cpu_id == 0 || cpu_id as usize >= MAX_CPUS {
         return Err(GdtError::InvalidCpuId);
     }
+    // SAFETY: the caller runs of this fn on AP `cpu_id`, whose slot of AP_GDTS and
+    // AP_STACKS (statics, idx < MAX_CPUS - 1) no other CPU touches; load
+    // points GDTR and TR at that static slot.
     unsafe {
         let idx = cpu_id as usize - 1;
         let gdts = addr_of_mut!(AP_GDTS);

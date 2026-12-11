@@ -18,8 +18,14 @@ use super::l2_pool::l2_under;
 use super::state;
 use super::{tlb, PageAttributes};
 
-pub fn map_page(virt: u64, phys: u64, attrs: PageAttributes) {
+/// # Safety
+/// The new mapping takes nothing the kernel relies on: `virt` is not part of
+/// a live kernel mapping some other code uses, and `phys` is memory or a
+/// device the caller owns, mapped with attributes that suit it.
+pub unsafe fn map_page(virt: u64, phys: u64, attrs: PageAttributes) {
     let index = PageIndex::new(virt);
+    // SAFETY: the contract of this fn; map_inner refuses a page outside the
+    // level-3 tables, and the TLB entry is dropped after the write.
     unsafe {
         if map_inner(index, phys, &attrs) {
             tlb::flush_tlb_page(virt);

@@ -21,6 +21,8 @@ use super::state::TSC_FREQUENCY;
 pub(crate) fn rdtsc() -> u64 {
     let mut hi: u32;
     let mut lo: u32;
+    // SAFETY: LFENCE and RDTSC read the counter and touch no memory; the
+    // kernel never sets CR4.TSD.
     unsafe {
         core::arch::asm!(
             "lfence",
@@ -38,6 +40,9 @@ pub fn rdtscp() -> (u64, u32) {
     let mut hi: u32;
     let mut lo: u32;
     let mut aux: u32;
+    // SAFETY: RDTSCP reads the counter and IA32_TSC_AUX and touches no
+    // memory; on a CPU without it, it raises #UD, a fault and not undefined
+    // behaviour.
     unsafe {
         core::arch::asm!(
             "rdtscp",

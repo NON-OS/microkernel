@@ -31,6 +31,8 @@ use super::platform_features::init_platform_features;
 /// # Safety
 /// Must be called early in boot with valid multiboot2 magic and info address.
 pub unsafe fn init_with_info(magic: u32, info_addr: VirtAddr) -> Result<(), MultibootError> {
+    // SAFETY: the contract of this fn: `info_addr` is the loader multiboot2
+    // information, mapped, which initialize parses after checking `magic`.
     unsafe {
         MULTIBOOT_MANAGER.initialize(magic, info_addr)?;
 

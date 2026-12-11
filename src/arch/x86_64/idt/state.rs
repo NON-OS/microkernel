@@ -94,6 +94,9 @@ pub(crate) fn get_other_handler(vec: u8) -> Option<fn(&mut InterruptFrame)> {
     if ptr.is_null() {
         None
     } else {
+        // SAFETY: only set_other_handler stores here (the slots are
+        // private), and it stores a `fn(&mut InterruptFrame)` cast to a
+        // pointer; non-null, so this turns it back into that fn pointer.
         Some(unsafe { core::mem::transmute::<*mut (), fn(&mut InterruptFrame)>(ptr) })
     }
 }

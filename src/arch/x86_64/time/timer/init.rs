@@ -63,6 +63,9 @@ fn calibrate_tsc_frequency() -> u64 {
 
 pub fn init_with_freq(freq_hz: u32) {
     BOOT_TIME.store(rdtsc(), Ordering::SeqCst);
+    // SAFETY: ports 0x43 and 0x40 are the PIT command and channel 0 data;
+    // mode 3 with this divisor only sets its tick rate. Port I/O touches no
+    // memory.
     unsafe {
         let divisor = 1193182 / freq_hz;
         crate::arch::x86_64::port::outb(0x43, 0x36);

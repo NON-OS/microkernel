@@ -39,6 +39,7 @@ pub(super) unsafe fn run_on(top: u64, arg: *const (), f: extern "C" fn(*const ()
 
 pub(super) fn current_stack_pointer() -> u64 {
     let sp: u64;
+    // SAFETY: copies SP into a register; nothing is written.
     unsafe {
         asm!("mov {}, sp", out(reg) sp, options(nostack));
     }

@@ -21,8 +21,11 @@ use super::sv48::Sv48;
 use super::table::PageTable;
 use super::tlb;
 
-pub fn unmap_page(virt: u64) {
+/// # Safety
+/// No code still uses `virt`: the page is the caller to take away.
+pub unsafe fn unmap_page(virt: u64) {
     let va = virt as usize;
+    // SAFETY: the contract of this fn; the TLB entry is dropped after the write.
     unsafe {
         if unmap_from(root_table(), va, TOP_LEVEL) {
             tlb::flush_tlb_page(va);

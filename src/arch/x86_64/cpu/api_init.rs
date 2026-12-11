@@ -22,8 +22,11 @@ pub fn init() -> Result<(), CpuError> {
     state::init()
 }
 
+/// # Safety
+/// As state::init_ap: on AP `cpu_id` itself, once, interrupts off.
 #[inline]
 pub unsafe fn init_ap(cpu_id: u16, apic_id: u32) -> Result<(), CpuError> {
+    // SAFETY: the contract of this fn, passed on.
     let r = unsafe { state::init_ap(cpu_id, apic_id) };
     // Whatever became of the per-CPU record, this CPU must see the
     // framebuffer through the same table as the boot CPU before it runs a

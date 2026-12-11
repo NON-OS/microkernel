@@ -21,8 +21,13 @@ use super::sv48::Sv48;
 use super::table::PageTable;
 use super::{tlb, PageAttributes};
 
-pub fn map_page(virt: u64, phys: u64, attrs: PageAttributes) {
+/// # Safety
+/// The new mapping takes nothing the kernel relies on: `virt` is not part of
+/// a live kernel mapping some other code uses, and `phys` is memory or a
+/// device the caller owns, mapped with attributes that suit it.
+pub unsafe fn map_page(virt: u64, phys: u64, attrs: PageAttributes) {
     let va = virt as usize;
+    // SAFETY: the contract of this fn; the TLB entry is dropped after the write.
     unsafe {
         if map_page_inner(va, phys, &attrs) {
             tlb::flush_tlb_page(va);
@@ -31,6 +36,8 @@ pub fn map_page(virt: u64, phys: u64, attrs: PageAttributes) {
 }
 
 unsafe fn map_page_inner(va: usize, phys: u64, attrs: &PageAttributes) -> bool {
+    // SAFETY: the contract of walk_to is this fn caller: the boot tables are
+    // the live ones and nothing else edits them meanwhile.
     let Some(table) = (unsafe { walk_to(va, 0) }) else {
         return false;
     };

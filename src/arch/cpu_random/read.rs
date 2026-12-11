@@ -34,6 +34,7 @@ pub(crate) fn random_u64() -> Option<u64> {
     // which is the only precondition of the backend.
     #[cfg(target_arch = "x86_64")]
     return unsafe { crate::arch::x86_64::cpu_random::rdrand_u64() };
+    // SAFETY: as above, FEAT_RNG confirmed.
     #[cfg(target_arch = "aarch64")]
     return unsafe { crate::arch::aarch64::cpu_random::rndr_u64() };
     #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
@@ -50,8 +51,10 @@ pub(crate) fn entropy_u64() -> Option<u64> {
     // instruction, which is the only precondition of the backend.
     #[cfg(target_arch = "x86_64")]
     return unsafe { crate::arch::x86_64::cpu_random::rdseed_u64() };
+    // SAFETY: as above, FEAT_RNG confirmed.
     #[cfg(target_arch = "aarch64")]
     return unsafe { crate::arch::aarch64::cpu_random::rndrrs_u64() };
+    // SAFETY: as above, Zkr with SSEED confirmed.
     #[cfg(target_arch = "riscv64")]
     return unsafe { crate::arch::riscv64::cpu_random::seed_u64() };
     #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64", target_arch = "riscv64")))]
