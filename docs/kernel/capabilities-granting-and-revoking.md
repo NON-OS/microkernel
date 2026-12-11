@@ -42,9 +42,13 @@ Part of [Capabilities](capabilities.md).
   revocation epoch and mints a token without the bits, so any copy of the old
   token fails `check_revocation_epoch` (`src/process/caps.rs:99-108`).
 - `MkCapCheck(pid, mask)`, served by `sys_cap_check`, returns 1 when that pid
-  holds every bit of the mask and 0 otherwise; it needs only a valid token, so
-  any capsule may ask about any pid
-  (`src/syscall/microkernel/capability/handlers.rs:68-74`).
+  holds every bit of the mask and 0 otherwise. It answers a caller only about
+  its own thread group, about a process it has taken a message from (a server
+  gating the sender of a request), or when the caller holds AttestRead or
+  ProcessControl, as ProcStat does; any other caller gets `ERRNO_PERM`
+  ([`src/syscall/microkernel/capability/handlers.rs:96-116`](../../src/syscall/microkernel/capability/handlers.rs#L96-L116 "sys_cap_check"),
+  `src/syscall/microkernel/capability/check_gate.rs`,
+  `src/syscall/microkernel/capability/heard.rs`).
 
 ## Groups and delegation in the ABI file
 

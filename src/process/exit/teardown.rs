@@ -60,6 +60,7 @@ pub fn teardown(pid: Pid, exit_code: i32, by_signal: bool) {
     super::devices::stop_then_release(pid, current);
     super::finalize::release_names(pid, &pcb);
     crate::syscall::microkernel::ipc::release_pending_replies_for_pid(pid);
+    crate::syscall::microkernel::capability::forget_heard(pid);
     /*
      * Queued only once the process is a zombie. A CPU that claimed it just
      * before then checks for a zombie after naming it as its own, and the

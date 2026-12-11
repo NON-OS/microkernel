@@ -93,7 +93,21 @@ pub fn sys_cap_revoke(target_pid: u32, caps_mask: u64) -> i64 {
     0
 }
 
+/// Whether `target_pid` holds every bit of `caps_mask`, answered only to a
+/// caller `check_gate` admits; ERRNO_PERM to any other.
 pub fn sys_cap_check(target_pid: u32, caps_mask: u64) -> i64 {
+    let Some(caller) = current_pid() else {
+        return ERRNO_PERM;
+    };
+    let group = |p| crate::process::with_process(p, |pcb| pcb.thread_group_id());
+    let facts = super::check_gate::Facts {
+        same_group: group(caller).is_some() && group(caller) == group(target_pid),
+        heard_from: super::heard_table::heard(caller, target_pid),
+        unredacted: super::super::procstat_redact::sees_all(),
+    };
+    if !super::check_gate::may_check(&facts) {
+        return ERRNO_PERM;
+    }
     if caps::has(target_pid, caps_mask) {
         1
     } else {
