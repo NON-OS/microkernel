@@ -17,7 +17,7 @@
 //! Moving the output of a running program to the screen, bounded a tick. Its
 //! stdin goes the other way through `stdin_queue`.
 
-use nonos_libc::mk_proc_output;
+use nonos_libc::slice::bytes::proc_output_into;
 
 use super::box_hold::BoxHold;
 use super::capture::Capture;
@@ -46,7 +46,7 @@ pub(super) fn drain_remaining(
     let budget = if all { DISCARD_MAX * buf.len() } else { TICK_BUDGET };
     let mut taken = 0;
     while taken < budget {
-        let m = mk_proc_output(pid, buf.as_mut_ptr(), buf.len());
+        let m = proc_output_into(pid, &mut buf[..]);
         if m <= 0 {
             break;
         }
@@ -63,7 +63,7 @@ pub(super) fn drain_remaining(
 pub(super) fn discard_output(pid: u32, mut boxed: Option<&mut BoxHold>) {
     let mut buf = [0u8; 256];
     for _ in 0..DISCARD_MAX {
-        let n = mk_proc_output(pid, buf.as_mut_ptr(), buf.len());
+        let n = proc_output_into(pid, &mut buf[..]);
         if n <= 0 {
             break;
         }

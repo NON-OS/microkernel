@@ -16,7 +16,7 @@
 
 //! Queueing input as messages, and handing them to the program a tick at a time.
 
-use nonos_libc::mk_proc_input;
+use nonos_libc::slice::bytes::proc_input;
 
 use super::{StdinQueue, QUEUE_MAX};
 use crate::jobs::stdin_cut::cut_at;
@@ -49,7 +49,7 @@ impl StdinQueue {
             // An empty message is the end of input (stdin_end.rs).
             let taken = match msg.is_empty() {
                 true => super::stdin_end::hand_end(pid),
-                false => mk_proc_input(pid as u64, msg.as_ptr(), msg.len() as u64) > 0,
+                false => proc_input(pid as u64, &msg) > 0,
             };
             if !taken {
                 return;

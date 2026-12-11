@@ -16,7 +16,7 @@
 
 //! The drain side of an install job: the stdout of the loaded capsule into the window, a read a slice.
 
-use nonos_libc::{mk_pid_alive, mk_proc_output, mk_time_millis, mk_yield};
+use nonos_libc::{mk_pid_alive, slice::bytes::proc_output_into, mk_time_millis, mk_yield};
 
 use super::super::run::debug_marker;
 use super::InstallJob;
@@ -37,7 +37,7 @@ impl InstallJob {
             return JobProgress::Done(0);
         }
         let mut buf = [0u8; 256];
-        let n = mk_proc_output(self.pid, buf.as_mut_ptr(), buf.len());
+        let n = proc_output_into(self.pid, &mut buf[..]);
         if n > 0 {
             out.feed_raw(&buf[..(n as usize).min(buf.len())]);
             self.mark_output_drained();
@@ -45,7 +45,7 @@ impl InstallJob {
         }
         if !mk_pid_alive(self.pid) {
             loop {
-                let m = mk_proc_output(self.pid, buf.as_mut_ptr(), buf.len());
+                let m = proc_output_into(self.pid, &mut buf[..]);
                 if m <= 0 {
                     break;
                 }

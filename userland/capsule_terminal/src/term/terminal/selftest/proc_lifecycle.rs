@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_kill, mk_pid_alive, mk_proc_input, mk_wait, mk_yield};
+use nonos_libc::{mk_kill, mk_pid_alive, slice::bytes::proc_input, mk_wait, mk_yield};
 
 use crate::command::builtin::nox::install::call_installer;
 
@@ -49,7 +49,7 @@ fn kill_ok() {
 fn stdin_ok() {
     let Some(child) = spawn(b"hello") else { return mark(b"stdin", false) };
     let buf = [0u8; 8];
-    let accepted = mk_proc_input(child as u64, buf.as_ptr(), buf.len() as u64) == buf.len() as i64;
+    let accepted = proc_input(child as u64, &buf) == buf.len() as i64;
     mark(b"stdin", accepted);
     let _ = mk_kill(child as u64, SIGTERM);
 }

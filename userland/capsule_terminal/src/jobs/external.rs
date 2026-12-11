@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_proc_output, mk_wait};
+use nonos_libc::{slice::bytes::proc_output_into, mk_wait};
 
 use super::external_io::{drain_remaining, TICK_BUDGET};
 use super::{box_hold::BoxHold, capture::Capture, external_route::route, stdin_queue::StdinQueue};
@@ -37,7 +37,7 @@ pub fn step_external(
     let mut buf = [0u8; 256];
     let mut taken = 0;
     while taken < TICK_BUDGET {
-        let n = mk_proc_output(pid, buf.as_mut_ptr(), buf.len());
+        let n = proc_output_into(pid, &mut buf[..]);
         if n <= 0 {
             break;
         }
