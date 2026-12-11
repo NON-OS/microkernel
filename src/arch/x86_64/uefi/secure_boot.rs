@@ -19,7 +19,6 @@
 //! and the PK, KEK, db and dbx status record.
 
 pub use super::secure_boot_ops::{
-    authorize_hash, get_authorized_hashes, get_revoked_hashes, get_status, is_enabled,
-    is_setup_mode, revoke_hash, revoke_signature, verify_hash,
+    authorize_hash, get_status, is_enabled, is_setup_mode, revoke_hash, verify_hash,
 };
 pub use super::secure_boot_status::SecureBootStatus;

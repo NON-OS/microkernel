@@ -35,9 +35,6 @@ pub fn verify_hash(hash: &[u8]) -> Result<(), UefiError> {
 pub fn authorize_hash(hash: &[u8]) -> Result<(), UefiError> {
     UEFI_MANAGER.authorize_hash(hash)
 }
-pub fn revoke_signature(signature: &[u8; 32]) -> Result<(), UefiError> {
-    UEFI_MANAGER.revoke_hash(signature)
-}
 pub fn revoke_hash(hash: &[u8]) -> Result<(), UefiError> {
     UEFI_MANAGER.revoke_hash(hash)
 }
@@ -63,14 +60,4 @@ pub fn get_status() -> SecureBootStatus {
         db_entry_count: db_count,
         dbx_entry_count: dbx_count,
     }
-}
-
-pub fn get_authorized_hashes() -> Result<usize, UefiError> {
-    let lists = UEFI_MANAGER.get_signature_database()?;
-    Ok(lists.iter().map(|l| l.entry_count()).sum())
-}
-
-pub fn get_revoked_hashes() -> Result<usize, UefiError> {
-    let lists = UEFI_MANAGER.get_revoked_database()?;
-    Ok(lists.iter().map(|l| l.entry_count()).sum())
 }

@@ -16,7 +16,7 @@
 
 //! `UefiManager` operations: firmware info, boot-verification and setup
 //! mode queries, `get_time` and `reset_system` through the runtime
-//! services table, cache invalidation and statistics.
+//! services table, and the statistics snapshot and reset.
 
 extern crate alloc;
 
@@ -77,10 +77,6 @@ impl UefiManager {
             let reset_system = (*rt_ptr).reset_system;
             reset_system(reset_type.as_u32(), 0, 0, ptr::null());
         }
-    }
-
-    pub fn invalidate_cache(&self) {
-        self.variables_cache.write().clear();
     }
 
     pub fn get_stats(&self) -> UefiStats {
