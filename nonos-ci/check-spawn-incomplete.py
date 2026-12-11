@@ -16,7 +16,7 @@ INCOMPLETE = ("[NONOS] Handoff OK\n[ERROR] RAMFS: capsule ZK attestation failed\
               "[INIT] capsule spawn incomplete: 1 failed\n")
 MUTANTS = [("scripts/qemu_boot_evidence.sh", "|\\[INIT\\] capsule spawn incomplete", ""),
            ("scripts/bootmatrix/verdict.py", ',\n         "[INIT] capsule spawn incomplete"', ""),
-           ("tools/nonos_qemu/__main__.py", '"[INIT] capsule spawn incomplete" in text', "False")]
+           ("tools/nonos_qemu/watch.py", '"[INIT] capsule spawn incomplete" in text', "False")]
 
 
 def evidence(root, log, tmp):
@@ -33,7 +33,7 @@ def failures(root):
     for k in [m for m in sys.modules if m.split(".")[0] in ("bootmatrix", "nonos_qemu")]:
         del sys.modules[k]
     verdict, cell = (importlib.import_module(f"bootmatrix.{m}") for m in ("verdict", "cell"))
-    watch = importlib.import_module("nonos_qemu.__main__").watch
+    watch = importlib.import_module("nonos_qemu.watch").watch
     proc = type("Running", (), {"poll": lambda self: None, "returncode": None})()
     for name, text, want in (("complete", COMPLETE, 0), ("incomplete", INCOMPLETE, 1)):
         log = f"{tmp}/{name}.log"

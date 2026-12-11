@@ -48,7 +48,7 @@ class Extra(unittest.TestCase):
             del os.environ[extra.VAR]
 
     def test_the_launcher_puts_the_words_on_the_line(self):
-        with open(os.path.join(HERE, "__main__.py")) as f:
+        with open(os.path.join(HERE, "x86.py")) as f:
             self.assertIn('"-no-reboot", *extra.words()]', f.read())
 
 
