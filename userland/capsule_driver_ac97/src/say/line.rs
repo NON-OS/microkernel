@@ -17,7 +17,7 @@
 //! One console line built without allocating, cut to fit and always ending
 //! in a newline so the next line on the serial console starts on its own.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 pub struct Line {
     buf: [u8; 96],
@@ -61,6 +61,6 @@ impl Line {
 
     pub fn say(&mut self) {
         self.buf[self.len] = b'\n';
-        let _ = mk_debug(self.buf.as_ptr(), self.len + 1);
+        let _ = debug_line(&self.buf[..self.len + 1]);
     }
 }

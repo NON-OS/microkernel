@@ -23,7 +23,7 @@
 
 use alloc::vec;
 
-use nonos_libc::mk_ipc_recv_from;
+use nonos_libc::ipc_recv_from;
 
 use super::{dispatch::serve, refill::refill, stream::Stream};
 use crate::protocol::{HDR_LEN, MAX_PCM_CHUNK, OUTPUT_STATUS_LEN, STATUS_LEN};
@@ -46,7 +46,7 @@ pub fn run(d: &mut Driver) -> ! {
         let mut wait = RECV_TIMEOUT_MS;
         for _ in 0..DRAIN_MAX {
             let mut sender = 0u32;
-            let n = mk_ipc_recv_from(0, rx.as_mut_ptr(), RX_LEN, wait, &mut sender);
+            let n = ipc_recv_from(0, &mut rx[..RX_LEN], wait, &mut sender, None);
             if !nonos_libc::recv_ready(n) {
                 break;
             }

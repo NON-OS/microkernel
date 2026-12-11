@@ -18,7 +18,7 @@
 //! comes back as zero, which every wait below reads as "not yet", and a
 //! refused write is dropped.
 
-use nonos_libc::{mk_pio_read, mk_pio_write};
+use nonos_libc::{slice::into::pio_read_into, mk_pio_write};
 
 #[derive(Clone, Copy)]
 pub struct Port {
@@ -32,7 +32,7 @@ impl Port {
 
     fn read(&self, off: u16, width: u8) -> u32 {
         let mut v = 0u32;
-        if mk_pio_read(self.grant, off, width, &mut v) < 0 {
+        if pio_read_into(self.grant, off, width, &mut v) < 0 {
             return 0;
         }
         v

@@ -17,7 +17,7 @@
 //! Replies go to the call of the sender; only the audio server can call here
 //! (the kernel holds the endpoint to it).
 
-use nonos_libc::mk_ipc_reply;
+use nonos_libc::ipc_reply;
 
 use crate::codec::Ident;
 use crate::protocol::{
@@ -28,7 +28,7 @@ use crate::protocol::{
 pub fn status(sender: u32, req: &Request, errno: i32, tx: &mut [u8]) {
     response_header(tx, req, STATUS_LEN as u32);
     write_status(tx, errno);
-    let _ = mk_ipc_reply(sender, tx.as_ptr(), HDR_LEN + STATUS_LEN);
+    let _ = ipc_reply(sender, &tx[..HDR_LEN + STATUS_LEN]);
 }
 
 pub fn output(sender: u32, req: &Request, id: &Ident, tx: &mut [u8]) {
@@ -36,5 +36,5 @@ pub fn output(sender: u32, req: &Request, id: &Ident, tx: &mut [u8]) {
     response_header(tx, req, body as u32);
     write_status(tx, 0);
     write_output_status(&mut tx[HDR_LEN + STATUS_LEN..], id);
-    let _ = mk_ipc_reply(sender, tx.as_ptr(), HDR_LEN + body);
+    let _ = ipc_reply(sender, &tx[..HDR_LEN + body]);
 }
