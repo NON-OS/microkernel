@@ -13,29 +13,47 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The look of the display: glass panels over the night, set in the city
-//! palette, with type in three sizes.
+//! The look of the display: glass panels over the night in the NØNOS design
+//! the colours of system, spacing and corners (nonos_toolkit::design), so the
+//! City looks like the rest of the system. The panels are the brand Ink
+//! surface seen through; the accent is NØNOS Cyan.
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::design::roles::INK as R;
+use nonos_toolkit::design::size::{CARD_RADIUS, PILL_H};
+use nonos_toolkit::design::spacing::SPACE;
 
-pub const GLASS: u32 = 0xB80C_1022;
-pub const EDGE: u32 = 0x40A0_B8FF;
-pub const INK: u32 = 0xFFEC_EEF6;
-pub const MUTED: u32 = 0xFF9A_A2B8;
-pub const ACCENT: u32 = 0xFF4F_D8E8;
-pub const WARM: u32 = 0xFFFF_C46A;
-pub const EMBER: u32 = 0xFFFF_5A36;
-pub const SEALED: u32 = 0xFF5E_E0A0;
-pub const GOLD: u32 = 0xFFE8_C060;
+/// `c` seen through, at `alpha` of 255.
+pub const fn through(c: u32, alpha: u32) -> u32 {
+    (alpha << 24) | (c & 0x00FF_FFFF)
+}
+
+pub const GLASS: u32 = through(R.surface, 0xB8);
+pub const EDGE: u32 = R.rule;
+pub const INK: u32 = R.text;
+pub const MUTED: u32 = R.text2;
+pub const ACCENT: u32 = R.accent;
+pub const WARM: u32 = R.warn;
+pub const EMBER: u32 = R.bad;
+pub const SEALED: u32 = R.ok;
+/// What waits on the owner: the warning role, as the amber of the city is.
+pub const GOLD: u32 = R.warn;
+/// A picked row fill, and the empty track of the slider.
+pub const SELECT: u32 = R.select;
+pub const TRACK: u32 = R.rule;
+/// Dark type on a filled chip or banner.
+pub const ON_FILL: u32 = R.on_accent;
+/// The districts of the map, alternating between the raised and the plain surface.
+pub const DISTRICTS: [u32; 2] = [R.raised, R.surface];
 
 pub const SMALL: f32 = 12.0;
 pub const BODY: f32 = 14.0;
 pub const TITLE: f32 = 22.0;
 
 /// Space between the screen edge and a panel, and inside a panel.
-pub const MARGIN: u32 = 18;
-pub const PAD: u32 = 14;
-pub const RADIUS: u32 = 12;
+pub const MARGIN: u32 = SPACE[3] as u32;
+pub const PAD: u32 = SPACE[3] as u32;
+pub const RADIUS: u32 = CARD_RADIUS;
 
 pub fn glass(fb: &mut PaintBuffer, x: u32, y: u32, w: u32, h: u32) {
     fb.fill_round(x, y, w, h, RADIUS, GLASS);
@@ -48,8 +66,8 @@ pub fn chip(fb: &mut PaintBuffer, x: u32, y: u32, label: &str, on: bool) -> u32 
     if on {
         chip_filled(fb, x, y, label, ACCENT);
     } else {
-        fb.stroke_round(x, y, w, 24, 12, 1, 0x60A0_B8FF);
-        fb.text_ttf(x as i32 + 10, y as i32 + 5, label, MUTED, SMALL);
+        fb.stroke_round(x, y, w, PILL_H, PILL_H / 2, 1, R.edge);
+        fb.text_ttf(x as i32 + 10, y as i32 + 6, label, MUTED, SMALL);
     }
     w
 }
@@ -62,7 +80,7 @@ pub fn dot(fb: &mut PaintBuffer, x: u32, y: u32, c: u32) {
 /// A filled chip in colour `c`, its label dark on it; its width.
 pub fn chip_filled(fb: &mut PaintBuffer, x: u32, y: u32, label: &str, c: u32) -> u32 {
     let w = fb.measure_ttf(label, SMALL).max(0) as u32 + 20;
-    fb.fill_round(x, y, w, 24, 12, c);
-    fb.text_ttf(x as i32 + 10, y as i32 + 5, label, 0xFF06_1018, SMALL);
+    fb.fill_round(x, y, w, PILL_H, PILL_H / 2, c);
+    fb.text_ttf(x as i32 + 10, y as i32 + 6, label, R.on_accent, SMALL);
     w
 }

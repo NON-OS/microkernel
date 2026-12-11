@@ -46,7 +46,7 @@ pub fn paint(fb: &mut PaintBuffer, city: &City, scene: &Scene, owner: &Owner, pi
     fb.fill_rect(at(0), mid - 2, at(SQUARE) - at(0), 4, GOLD);
     for (i, &from) in scene.street.districts.iter().enumerate() {
         let to = scene.street.districts.get(i + 1).copied().unwrap_or(len);
-        let shade = if i % 2 == 0 { 0xFF3A_4866 } else { 0xFF2A_3450 };
+        let shade = DISTRICTS[i % 2];
         fb.fill_rect(at(from), mid - 1, (at(to) - at(from)).max(1), 2, shade);
     }
     let (from, to) = (at(scene.cam), at(scene.cam + scene.canvas.w as i64));

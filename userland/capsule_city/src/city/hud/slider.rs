@@ -53,7 +53,7 @@ pub fn paint(fb: &mut PaintBuffer, playhead: Playhead, b: Bounds, label: &str) {
     let track_x = x + PAD + 120;
     let track_w = w.saturating_sub(PAD * 2 + 120 + 170);
     let mid = y + HEIGHT / 2;
-    fb.fill_round(track_x, mid - 2, track_w, 4, 2, 0x50A0_B8FF);
+    fb.fill_round(track_x, mid - 2, track_w, 4, 2, TRACK);
     let span = b.end.saturating_sub(b.first).max(1);
     let filled = ((at - b.first.min(at)) as u128 * track_w as u128 / span as u128) as u32;
     fb.fill_round(track_x, mid - 2, filled.max(4), 4, 2, ACCENT);

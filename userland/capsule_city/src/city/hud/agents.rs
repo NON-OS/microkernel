@@ -77,7 +77,7 @@ pub fn paint(fb: &mut PaintBuffer, city: &City, picked: usize) {
     for (i, a) in city.agents.iter().enumerate().skip(first).take(shown) {
         let ry = y + PAD + 44 + (i - first) as u32 * ROW;
         if i == picked {
-            fb.fill_round(x + 6, ry - 3, WIDTH - 12, ROW - 2, 6, 0x404F_D8E8);
+            fb.fill_round(x + 6, ry - 3, WIDTH - 12, ROW - 2, 6, SELECT);
         }
         dot(fb, x + PAD, ry + 4, nonos_city::render::palette::agent(a.id));
         let name = format!("agent {}", a.id);

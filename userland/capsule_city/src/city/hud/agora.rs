@@ -85,7 +85,7 @@ pub fn paint(fb: &mut PaintBuffer, v: &AgoraView) {
     for (i, p) in v.peers.iter().enumerate().take(shown) {
         let ry = ly + i as i32 * ROW as i32;
         if i == v.picked {
-            fb.fill_round(x + 6, ry as u32 - 3, WIDTH - 12, ROW - 2, 6, 0x404F_D8E8);
+            fb.fill_round(x + 6, ry as u32 - 3, WIDTH - 12, ROW - 2, 6, SELECT);
         }
         fb.text_ttf(lx, ry, &peer_line(p), INK, SMALL);
     }

@@ -57,7 +57,7 @@ pub fn list(fb: &mut PaintBuffer, names: &[alloc::string::String], picked: usize
     for (i, name) in names.iter().enumerate().skip(first).take(shown) {
         let ry = y + PAD + 44 + (i - first) as u32 * ROW;
         if i == picked {
-            fb.fill_round(x + 6, ry - 3, WIDTH - 12, ROW - 2, 6, 0x404F_D8E8);
+            fb.fill_round(x + 6, ry - 3, WIDTH - 12, ROW - 2, 6, SELECT);
         }
         let label = alloc::format!("log {}", short(name));
         fb.text_ttf((x + PAD) as i32, ry as i32, &label, INK, SMALL);
@@ -68,6 +68,6 @@ pub fn banner(fb: &mut PaintBuffer, name: &str) {
     let text = alloc::format!("Replaying log {}   Esc returns to the live city", short(name));
     let w = fb.measure_ttf(&text, SMALL).max(0) as u32 + PAD * 2;
     let x = (fb.width.saturating_sub(w)) / 2;
-    fb.fill_round(x, MARGIN, w, 30, 15, 0xE0FF_C46A);
-    fb.text_ttf((x + PAD) as i32, (MARGIN + 8) as i32, &text, 0xFF14_1008, SMALL);
+    fb.fill_round(x, MARGIN, w, 30, 15, through(WARM, 0xE0));
+    fb.text_ttf((x + PAD) as i32, (MARGIN + 8) as i32, &text, ON_FILL, SMALL);
 }
