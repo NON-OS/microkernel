@@ -21,6 +21,7 @@
 //! selection passes a data drive over (select.rs), so no store or plan
 //! write can reach one.
 
+mod floor;
 pub(crate) mod generation;
 pub(crate) mod walk;
 pub(crate) mod header_rule;
@@ -46,9 +47,6 @@ pub(super) static HEADERS: Mutex<[Option<Box<[u8; HEADER_BYTES]>>; 2]> = Mutex::
 /// When the disk of each role last had its first sector compared with the kept
 /// header: a device swapped behind a backend is noticed within a second.
 pub(super) static CHECKED_MS: [AtomicU64; 2] = [AtomicU64::new(0), AtomicU64::new(0)];
-/// The serial below which no drive is kept. No floor is recorded across
-/// boots yet; until one is, every signed serial is admitted.
-pub(super) const SERIAL_FLOOR: u64 = 0;
 /// When the last pass ran: a role with no drive is looked for again at
 /// most once a second, so a reader asking in a loop does not ask every
 /// disk each time.

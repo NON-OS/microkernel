@@ -64,9 +64,17 @@ fn read(index: u32) -> Result<Option<u64>, KeyError> {
 /// The floor: 0 for a counter never incremented. A counter without its base,
 /// or a base above it, is no floor this loader keeps, and reads as an error.
 pub fn rollback_floor() -> Result<u64, KeyError> {
-    let Some(counter) = read(ROLLBACK_INDEX)? else {
+    pair_floor(ROLLBACK_INDEX, BASE_INDEX)
+}
+
+/// The floor of a floor pair, as `rollback_floor` reads those of the boot pair: 0 for a
+/// counter never incremented, an error for one without its base or below it.
+/// The data drives' pairs (H-55) are read through this too
+/// (block_device/data_drive/floor.rs).
+pub fn pair_floor(counter_index: u32, base_index: u32) -> Result<u64, KeyError> {
+    let Some(counter) = read(counter_index)? else {
         return Ok(0);
     };
-    let base = read(BASE_INDEX)?.ok_or(TpmError::InvalidResponse)?;
+    let base = read(base_index)?.ok_or(TpmError::InvalidResponse)?;
     Ok(counter.checked_sub(base).ok_or(TpmError::InvalidResponse)?)
 }

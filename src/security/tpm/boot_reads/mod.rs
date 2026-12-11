@@ -24,6 +24,6 @@ mod pcr4;
 mod pcrs;
 mod pcrs_round;
 
-pub use floor::rollback_floor;
+pub use floor::{pair_floor, rollback_floor};
 pub use pcr4::pcr4;
 pub use pcrs::read_pcrs;

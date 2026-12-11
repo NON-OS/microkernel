@@ -88,7 +88,7 @@ fn flat(s: &str) -> String {
 #[test]
 fn only_a_verified_header_keeps_a_drive_and_a_changed_disk_is_dropped() {
     let p = flat(PASS);
-    assert!(p.contains("Ok((role,_))ifverify::signed_by_anchor(&block)=>role,"));
+    assert!(p.contains("Ok((role,serial))ifverify::signed_by_anchor(&block)=>{ifserial<super::floor::floor(role){refused(b,Refused::Rollback);continue;}role}"));
     let offer = p.find(".offer(role,b,sectors,nonos)").expect("offer");
     assert!(p.find("signed_by_anchor").unwrap() < offer, "verified before it is offered");
     let v = flat(VERIFY);

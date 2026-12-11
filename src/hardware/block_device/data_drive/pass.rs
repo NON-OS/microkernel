@@ -26,7 +26,7 @@ use super::super::order::order;
 use super::super::read::read_on;
 use super::header_rule::{shape, Refused, HEADER_BYTES};
 use super::rule::Offer;
-use super::{verify, CHECKED_MS, DRIVES, HEADERS, SERIAL_FLOOR};
+use super::{verify, CHECKED_MS, DRIVES, HEADERS};
 
 /// Ask every backend but the NONOS disk for a header, and keep each drive
 /// whose header verifies. One that does not is said and passed over, and
@@ -38,8 +38,15 @@ pub(super) fn pass() {
         if Some(b) == nonos || read_on(b, 0, &mut block[..]).is_err() {
             continue;
         }
-        let role = match shape(&block, SERIAL_FLOOR) {
-            Ok((role, _)) if verify::signed_by_anchor(&block) => role,
+        // Signed first, then held to the floor of the role (floor.rs, H-55).
+        let role = match shape(&block, 0) {
+            Ok((role, serial)) if verify::signed_by_anchor(&block) => {
+                if serial < super::floor::floor(role) {
+                    refused(b, Refused::Rollback);
+                    continue;
+                }
+                role
+            }
             Ok(_) => {
                 refused(b, Refused::Signature);
                 continue;

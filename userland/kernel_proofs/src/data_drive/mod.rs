@@ -38,3 +38,5 @@ mod walk_tests;
 mod seal_kind_tests;
 #[cfg(test)]
 mod linux_exec_tests;
+#[cfg(test)]
+mod floor_tests;
