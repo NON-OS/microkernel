@@ -8,19 +8,41 @@
         its attestation key must be enrolled under one of the roots fixed at
         deployment, and its quote must answer a fresh challenge bound to a
         recent block, this chain, this bond, the machine and its operator,
-        while running a release the registry reports reproduced. The bond
+        folded with the capsule registry root and the DMA posture as a NØNOS
+        kernel folds them, while running a release the registry reports
+        reproduced. The bond
         must reach the minimum and stay under the cap.
 """
 
 uses: (bond_state, nox_flow)
 import bond_state
 import bond_tpm
+import bond_blake3
 import nox_flow
 
 MACHINE_TAG: constant(bytes32) = keccak256("NONOS.nox.machine.v1")
 ENROL_TAG: constant(bytes32) = keccak256("NONOS.nox.enrol.v1")
 QUOTE_TAG: constant(bytes32) = keccak256("NONOS.nox.quote.v1")
 MAX_PROOF: constant(uint256) = 32
+
+# the domain separator of binding.rs, before the challenge, root and posture.
+BIND_CONTEXT: constant(Bytes[20]) = b"nonos.attest.bind.v3"
+
+struct Posture:
+    registryRoot: bytes32
+    dmaVendor: uint8
+    dmaEnforcing: bool
+    unconfinedGrants: uint32
+    identityDevices: uint32
+
+event PostureAttested:
+    machineId: indexed(bytes32)
+    attestation: uint32
+    registryRoot: bytes32
+    dmaVendor: uint8
+    dmaEnforcing: bool
+    unconfinedGrants: uint32
+    identityDevices: uint32
 
 struct Registration:
     ekHash: bytes32
@@ -70,16 +92,40 @@ def _enrolled(r: Registration, proof: DynArray[bytes32, MAX_PROOF]) -> bool:
 
 
 @internal
+@pure
+def _bound(challenge: bytes32, p: Posture) -> bytes32:
+    """The qualifyingData a NØNOS kernel hands its TPM: BLAKE3 over the
+    context, the challenge, the capsule registry root and the DMA posture,
+    exactly as src/security/attest_doc/binding.rs folds it."""
+    e: uint8 = 0
+    if p.dmaEnforcing:
+        e = 1
+    return bond_blake3._hash(concat(BIND_CONTEXT, challenge, p.registryRoot,
+                                    convert(p.dmaVendor, bytes1), convert(e, bytes1),
+                                    convert(p.unconfinedGrants, bytes4),
+                                    convert(p.identityDevices, bytes4)))
+
+
+@internal
 @view
 def _quote(mid: bytes32, ak_x: bytes32, ak_y: bytes32, operator: address, release: bytes32,
-           anchor: bytes32, ref_block: uint64, q: Bytes[256], r: bytes32, s: bytes32):
+           anchor: bytes32, ref_block: uint64, p: Posture, q: Bytes[256], r: bytes32, s: bytes32):
     assert staticcall bond_state.registry.reproduced(anchor, release), "release not live"
-    bond_tpm._check(ak_x, ak_y, release, self._challenge(mid, operator, ref_block), q, r, s)
+    extra: bytes32 = self._bound(self._challenge(mid, operator, ref_block), p)
+    bond_tpm._check(ak_x, ak_y, release, extra, q, r, s)
+
+
+@internal
+def _posture(mid: bytes32, n: uint32, p: Posture):
+    """Recorded for buyers and juries to read; not judged."""
+    log PostureAttested(machineId=mid, attestation=n, registryRoot=p.registryRoot,
+                        dmaVendor=p.dmaVendor, dmaEnforcing=p.dmaEnforcing,
+                        unconfinedGrants=p.unconfinedGrants, identityDevices=p.identityDevices)
 
 
 @external
 @nonreentrant
-def register(r: Registration, quote: Bytes[256], sigR: bytes32, sigS: bytes32,
+def register(r: Registration, posture: Posture, quote: Bytes[256], sigR: bytes32, sigS: bytes32,
              enrolProof: DynArray[bytes32, MAX_PROOF], amount: uint256) -> bytes32:
     assert r.operator != empty(address) and r.owner != empty(address), "zero address"
     mid: bytes32 = keccak256(abi_encode(MACHINE_TAG, r.ekHash))
@@ -87,7 +133,8 @@ def register(r: Registration, quote: Bytes[256], sigR: bytes32, sigS: bytes32,
     assert self._enrolled(r, enrolProof), "not enrolled"
     assert amount >= bond_state.minBond, "bond too small"
     bond_state._within_cap(amount)
-    self._quote(mid, r.akX, r.akY, r.operator, r.release, r.anchorId, r.refBlock, quote, sigR, sigS)
+    self._quote(mid, r.akX, r.akY, r.operator, r.release, r.anchorId, r.refBlock, posture, quote,
+                sigR, sigS)
     bond_state.slots += 1
     slot: uint32 = bond_state.slots
     bond_state.machines[mid] = bond_state.Machine(
@@ -101,19 +148,22 @@ def register(r: Registration, quote: Bytes[256], sigR: bytes32, sigS: bytes32,
     bond_state._rebase(mid)
     nox_flow.pull(msg.sender, amount)
     log Registered(machineId=mid, operator=r.operator, owner=r.owner, release=r.release, bond=amount)
+    self._posture(mid, 0, posture)
     return mid
 
 
 @external
 def reattest(machineId: bytes32, release: bytes32, anchorId: bytes32, refBlock: uint64,
-             quote: Bytes[256], sigR: bytes32, sigS: bytes32):
+             posture: Posture, quote: Bytes[256], sigR: bytes32, sigS: bytes32):
     m: bond_state.Machine = bond_state._machine(machineId)
     assert msg.sender == m.operator, "not operator"
     assert m.status == bond_state.ACTIVE, "not active"
-    self._quote(machineId, m.akX, m.akY, m.operator, release, anchorId, refBlock, quote, sigR, sigS)
+    self._quote(machineId, m.akX, m.akY, m.operator, release, anchorId, refBlock, posture, quote,
+                sigR, sigS)
     n: uint32 = m.attestations
     bond_state.machines[machineId].attestations = n + 1
     bond_state.machines[machineId].release = release
     bond_state.attestedRelease[machineId][n] = release
     bond_state.anchorOf[machineId][n] = anchorId
     log Reattested(machineId=machineId, attestation=n, release=release)
+    self._posture(machineId, n, posture)

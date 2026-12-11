@@ -2,3 +2,5 @@
 titanoboa==0.2.8
 hypothesis==6.170.29
 pytest==9.1.1
+cryptography==50.0.1
+blake3==1.0.11

@@ -8,6 +8,9 @@ statements signed under the EIP-712 domain of the bond."""
 
 import hashlib
 import os
+import struct
+
+import blake3
 
 import boa
 from eth_abi import encode
@@ -25,6 +28,19 @@ TAG = {k: keccak(f"NONOS.nox.{k}.v1".encode()) for k in ("machine", "enrol", "qu
 STATEMENT_T = ["bytes32", "uint8", "bytes32", "uint64", "bytes32", "bytes32", "uint32"]
 TYPEHASH = keccak(b"Statement(bytes32 machineId,uint8 kind,bytes32 subject,uint64 seq,"
                   b"bytes32 body,bytes32 release,uint32 attestation)")
+
+
+POSTURE = (b"\xb0" * 32, 2, True, 0, 3)
+
+
+def bound(challenge, posture):
+    """binding.rs qualifying_data: BLAKE3 over the context, the challenge,
+    the registry root, the vendor and enforcing bytes, then the two counts
+    big endian."""
+    root, vendor, enforcing, grants, devices = posture
+    return blake3.blake3(b"nonos.attest.bind.v3" + challenge + root
+                         + bytes([vendor, int(enforcing)])
+                         + struct.pack(">II", grants, devices)).digest()
 
 
 def leaf(ek, x, y):
@@ -89,12 +105,12 @@ class Kit:
     def mid(self, i):
         return keccak(encode(["bytes32", "bytes32"], [TAG["machine"], self.eks[i]]))
 
-    def signed_quote(self, i, operator, ref, release=None):
+    def signed_quote(self, i, operator, ref, posture=POSTURE):
         challenge = hashlib.sha256(encode(
             ["bytes32", "uint256", "address", "bytes32", "address", "uint64", "bytes32"],
             [TAG["quote"], boa.env.evm.patch.chain_id, self.b.address, self.mid(i), operator, ref,
              blockhash(ref)])).digest()
-        q = quote(challenge)
+        q = quote(bound(challenge, posture))
         r, s = p256.sign(self.keys[i][0], hashlib.sha256(q).digest())
         return q, r, s
 
@@ -111,7 +127,7 @@ class Kit:
         ref = boa.env.evm.patch.block_number - 1
         q, r, s = self.signed_quote(i, op, ref)
         with boa.env.prank(owner):
-            return self.b.register(self.registration(i, op, owner, ref), q, r, s,
+            return self.b.register(self.registration(i, op, owner, ref), POSTURE, q, r, s,
                                    proof(self.levels, i), amount)
 
     def statement(self, i, kind=1, subject=b"\x05" * 32, seq=0, body=b"\x06" * 32,

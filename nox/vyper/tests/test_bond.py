@@ -11,7 +11,7 @@ import pytest
 from eth_hash.auto import keccak
 
 import p256
-from bond_kit import ANCHOR, CAP_START, MIN_BOND, Kit, proof
+from bond_kit import ANCHOR, CAP_START, MIN_BOND, POSTURE, Kit, proof
 from conftest import load
 
 DAY = 86400
@@ -31,27 +31,27 @@ def test_a_machine_registers_and_every_refusal_holds(k):
     with boa.env.prank(op):
         k.token.approve(k.b.address, 10 * MIN_BOND)
         with boa.reverts("not enrolled"):
-            k.b.register(reg, q, r, s, proof(k.levels, 1), MIN_BOND)
+            k.b.register(reg, POSTURE, q, r, s, proof(k.levels, 1), MIN_BOND)
         with boa.reverts("bond too small"):
-            k.b.register(reg, q, r, s, proof(k.levels, 0), MIN_BOND - 1)
+            k.b.register(reg, POSTURE, q, r, s, proof(k.levels, 0), MIN_BOND - 1)
         with boa.reverts("quote signature"):
-            k.b.register(reg, q, s, r, proof(k.levels, 0), MIN_BOND)
+            k.b.register(reg, POSTURE, q, s, r, proof(k.levels, 0), MIN_BOND)
         bad = reg[:3] + (k.ops[1].public_key.to_checksum_address(),) + reg[4:]
         with boa.reverts("quote"):
-            k.b.register(bad, q, r, s, proof(k.levels, 0), MIN_BOND)
+            k.b.register(bad, POSTURE, q, r, s, proof(k.levels, 0), MIN_BOND)
         k.reg.set_live(ANCHOR, k.release, False)
         with boa.reverts("release not live"):
-            k.b.register(reg, q, r, s, proof(k.levels, 0), MIN_BOND)
+            k.b.register(reg, POSTURE, q, r, s, proof(k.levels, 0), MIN_BOND)
         k.reg.set_live(ANCHOR, k.release, True)
-        mid = k.b.register(reg, q, r, s, proof(k.levels, 0), MIN_BOND)
+        mid = k.b.register(reg, POSTURE, q, r, s, proof(k.levels, 0), MIN_BOND)
         with boa.reverts("already registered"):
-            k.b.register(reg, q, r, s, proof(k.levels, 0), MIN_BOND)
+            k.b.register(reg, POSTURE, q, r, s, proof(k.levels, 0), MIN_BOND)
     assert mid == k.mid(0) and k.b.machineOf(mid)[3] == 1
     # A reference block that is the current one or older than 256 is
     # refused before the quote is read.
     for stale in (boa.env.evm.patch.block_number, boa.env.evm.patch.block_number - 257):
         with boa.env.prank(op), boa.reverts("stale ref block"):
-            k.b.register(k.registration(1, op, op, stale), q, r, s, proof(k.levels, 1), MIN_BOND)
+            k.b.register(k.registration(1, op, op, stale), POSTURE, q, r, s, proof(k.levels, 1), MIN_BOND)
 
 
 def test_exit_takes_21_days_and_nothing_locked(k):
@@ -123,3 +123,22 @@ def test_the_cap_holds(k):
     k.register(0, CAP_START)
     with boa.reverts("over cap"):
         k.register(1, MIN_BOND)
+
+
+def test_the_quote_must_bind_the_posture_the_kernel_folds(k):
+    """A quote whose qualifyingData binds another posture, or the bare
+    challenge, is refused; re-attestation binds it the same way."""
+    op = k.ops[0].public_key.to_checksum_address()
+    ref = boa.env.evm.patch.block_number - 1
+    q, r, s = k.signed_quote(0, op, ref)
+    k.token.mint(op, MIN_BOND)
+    other = (POSTURE[0], POSTURE[1], False, POSTURE[3], POSTURE[4])
+    with boa.env.prank(op):
+        k.token.approve(k.b.address, MIN_BOND)
+        with boa.reverts("quote"):
+            k.b.register(k.registration(0, op, op, ref), other, q, r, s, proof(k.levels, 0), MIN_BOND)
+        mid = k.b.register(k.registration(0, op, op, ref), POSTURE, q, r, s, proof(k.levels, 0),
+                           MIN_BOND)
+        q2, r2, s2 = k.signed_quote(0, op, ref)
+        k.b.reattest(mid, k.release, ANCHOR, ref, POSTURE, q2, r2, s2)
+    assert k.b.machineOf(mid)[2] == 2
