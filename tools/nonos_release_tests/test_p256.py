@@ -17,6 +17,7 @@
 key and one digest give one (r, s), which verifies; another digest or another
 key gives another; and the boot-root record signs to the same bytes twice."""
 
+import hashlib
 import os
 import sys
 import unittest
@@ -50,6 +51,32 @@ class P256(unittest.TestCase):
     def test_the_boot_root_record_signs_to_the_same_bytes_twice(self):
         root = bytes(8) * 4
         self.assertEqual(boot_root.sign(self.key, root, 7), boot_root.sign(self.key, root, 7))
+
+
+# RFC 6979 appendix A.2.5, P-256 with SHA-256: the private key, its public
+# point, and (r, s) for the messages "sample" and "test".
+RFC_X = 0xC9AFA9D845BA75166B5C215767B1D6934E50C3DB36E89B127B8A622B120F6721
+RFC_U = (0x60FED4BA255A9D31C961EB74C6356D68C049B8923B61FA6CE669622E60F29FB6,
+         0x7903FE1008B8BC99A41AE9E95628BC64F2F1B20C2D7E9F5177A3C294D4462299)
+RFC_SIGS = {
+    b"sample": ("EFD48B2AACB6A8FD1140DD9CD45E81D69D2C877B56AAF991C34D0EA84EAF3716",
+                "F7CB1C942D657C41D436C7A1B6E29F65F3E900DBB9AFF4064DC4AB2F843ACDA8"),
+    b"test": ("F1ABB023518351CD71D881567B1EA663ED3EFCF6C5132B354F28D3B0B7D38367",
+              "019F4113742A2B14BD25926B49C649155F267E60D3814B4C0CC84250E46F0083"),
+}
+
+
+class Rfc6979(unittest.TestCase):
+    """The nonce is that of RFC 6979, not only a repeatable one: the published
+    known answers come back byte for byte."""
+
+    def test_the_rfc_known_answers_for_p256_sha256(self):
+        key = ec.derive_private_key(RFC_X, ec.SECP256R1())
+        pub = key.public_key().public_numbers()
+        self.assertEqual((pub.x, pub.y), RFC_U)
+        for msg, (r, s) in RFC_SIGS.items():
+            got = sign_prehashed(key, hashlib.sha256(msg).digest())
+            self.assertEqual(got, (bytes.fromhex(r), bytes.fromhex(s)), msg)
 
 
 if __name__ == "__main__":
