@@ -47,6 +47,7 @@ then its v3 manifests are refused at spawn. The boot menu `Air-Gapped`,
 | `capsule_prove_fetch` | Fetches for the app store and market index, in no desktop build | no | `net.anon`, `net.dns`, `net.sockets`, `net.socks5` |
 | `capsule_spawn_proof` | The std::process test: the timeouts of a UDP socket, and TCP streams from the host of a peer QEMU runs at `10.0.2.2`, which it skips when no peer answers. Only a development seal enrolls it | no | `net.dns`, `net.sockets` |
 | `capsule_go_tests` | Runs the tests of the Go standard library, its net packages' among them. Only a development seal enrolls it | no | `net.dns`, `net.sockets` |
+| `capsule_city` | the Agora of the City: greetings, visits and messages to other cities, over `net.nym`. Its code names no other network service, which a host test holds it to (`city_proofs/tests/frames/egress.rs`), and the kernel holds it to the list here. Only a development seal enrolls it | no | `net.dns`, `net.nym`, `net.sockets` |
 | `capsule_go_proof` | The Go port bring-up proof: its socket and lookup checks talk to an echo server QEMU host runs. Only a development seal enrolls it | no | `net.dns`, `net.sockets` |
 | `capsule_recon_probe` | Sends one HTTP GET to each address a signed scope file allows, for authorised testing; built only with `nonos-capsule-recon-probe`, which no standard image turns on | no | `net.dns`, `net.sockets` |
 | `capsule_tokio_smoke` | A runtime test for one test build | no | `net.dns`, `net.sockets` |
