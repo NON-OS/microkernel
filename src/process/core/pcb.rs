@@ -151,6 +151,9 @@ pub struct ProcessControlBlock {
     pub clear_child_tid: AtomicU64,
     pub set_child_tid: AtomicU64,
     pub tls_base: AtomicU64,
+    /// The name the program gave this thread (thread_label.rs); never a
+    /// process name.
+    pub label: Mutex<super::thread_label::ThreadLabel>,
     pub stack_base: AtomicU64,
     pub clone_flags: AtomicU64,
     pub start_time_ms: AtomicU64,

@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkMmioMap (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkMmioMap l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkMmioMap)) := by
+  have e : Formal.lookupReq (tag .MkMmioMap) = some ((.has 17) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkMmioUnmap (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkMmioUnmap l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkMmioUnmap)) := by
@@ -81,13 +88,6 @@ theorem row_MkDmaImportSurface (t : Token) (h : t.expires_at_ms = none) (l : Boo
     syscall.contract.is_allowed t .MkDmaImportSurface l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkDmaImportSurface)) := by
   have e : Formal.lookupReq (tag .MkDmaImportSurface) = some ((.and (.has 19) (.and (.has 13) .valid)) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkDmaUnimportSurface (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkDmaUnimportSurface l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkDmaUnimportSurface)) := by
-  have e : Formal.lookupReq (tag .MkDmaUnimportSurface) = some ((.and (.has 19) (.and (.has 13) .valid)) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

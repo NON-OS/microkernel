@@ -29,6 +29,7 @@ const N_MK_GETPID: i64 = tag4(b"MGPD");
 const N_MK_PROC_STAT: i64 = tag4(b"MPST");
 const N_MK_MMAP: i64 = tag4(b"MMAP");
 const N_MK_MUNMAP: i64 = tag4(b"MUMP");
+const N_MK_THREAD_NAME: i64 = tag4(b"MTNM");
 
 // Read and write, and MAP_GUARDED: the kernel keeps an unmapped page on each
 // side of the stack, so an overflow faults instead of running into whatever
@@ -264,7 +265,20 @@ pub fn yield_now() {
     raw_yield();
 }
 
-pub fn set_name(_name: &CStr) {}
+// The label of the calling thread (MkThreadName op 0), which a process list
+// shows beside its pid; the kernel keeps its first 16 bytes, cut at a whole
+// character. the set_name of std has no way to answer an error: a name the kernel
+// refuses (not UTF-8, or holding a control character) leaves the thread with
+// the label it had, as the refusal of pthread_setname_np does on Linux.
+pub fn set_name(name: &CStr) {
+    let name = name.to_bytes();
+    // SAFETY: op 0 reads at most `name.len()` bytes from `name`, which is
+    // the readable memory of this thread, and writes nothing of those of the caller.
+    unsafe {
+        let (ptr, len) = (name.as_ptr() as u64, name.len() as u64);
+        crate::sys::pal::trap::trap(N_MK_THREAD_NAME, 0, 0, ptr, len, 0, 0);
+    }
+}
 
 pub fn sleep(dur: Duration) {
     let ms = dur.as_millis().min(u64::MAX as u128) as u64;

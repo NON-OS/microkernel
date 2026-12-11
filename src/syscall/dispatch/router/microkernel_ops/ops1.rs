@@ -48,6 +48,7 @@ pub(super) fn matches(nr: SyscallNumber) -> bool {
             | MkArgs
             | MkThreadSpawn
             | MkSetTls
+            | MkThreadName
             | MkYield
             | MkTimeMillis
             | MkTimeMonotonic

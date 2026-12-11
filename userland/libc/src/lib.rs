@@ -169,7 +169,10 @@ pub use surface_registry::{
     SURFACE_FORMAT_ARGB8888,
 };
 pub use syscall::call_raw as mk_syscall_raw;
-pub use thread::{mk_thread_spawn, Handoff, Look, WorkerSeat, WORKER_STACK};
+pub use thread::{
+    mk_thread_name_get, mk_thread_name_set, mk_thread_spawn, Handoff, Look, WorkerSeat,
+    THREAD_LABEL_LEN, WORKER_STACK,
+};
 pub use time::{mk_time_adjust, mk_time_millis, mk_time_rtc, mk_uptime_ms, Deadline, RtcTime};
 pub use tool_run::mk_tool_run;
 pub use tty::{

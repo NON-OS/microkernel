@@ -21,11 +21,13 @@ mod alive;
 mod args;
 mod file_root;
 mod thread;
+mod thread_name;
 
 pub use alive::sys_pid_alive;
 pub use args::sys_args;
 pub use file_root::sys_file_root;
 pub use thread::{sys_set_tls, sys_thread_spawn};
+pub use thread_name::sys_thread_name;
 
 pub fn sys_exit(code: i32) -> i64 {
     let Some(pid) = current_pid() else {

@@ -56,7 +56,7 @@ returns `Unsupported` loudly; nothing pretends.
 | `Mutex`/`RwLock`/`Condvar`/`Once`/parking | real | std futex backends over the kernel wait queue (`MFTW`/`MFTK`): a waiter sleeps and a waker wakes it directly, so contention no longer spins a core. Each wait is capped so a raced wakeup self-heals |
 | mpsc channels | real | thread parking above |
 | `available_parallelism` | real | the cores online from the `MPST` (MkProcStat) header; one when the kernel refuses or answers out of range |
-| thread names | no-op | nowhere to put them yet |
+| thread names | real | `MkThreadName` (`MTNM`): `thread::Builder::name` and the name of the main thread label the thread of the kernel, cut to 16 bytes at a whole character, for a process list to show beside its pid. A label is readable only within its own process, by its supervisor, or by a holder of `AttestRead` or `ProcessControl`, so it carries nothing between processes. A name that is not UTF-8 or holds a control character leaves the label as it was: std `set_name` has no error to answer |
 | detached thread stacks | freed | join frees at once; the stack of a detached thread is kept until a later spawn or join finds the thread gone (`MPAL`) and frees it |
 | net `TcpStream` connect/read/write | real | `net.sockets` IPC through the userland stack, always a direct socket: this layer does not read the chosen network of the system (Nym, Tor or Direct) |
 | net `TcpListener`, `UdpSocket` core | real | same service; IPv4 only. A bind to port 0 takes a free port of the dynamic range (49152-65535), tried from a random point, and `local_addr` names it |

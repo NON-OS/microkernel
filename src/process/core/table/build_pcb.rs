@@ -102,6 +102,7 @@ pub(super) fn build_pcb(
         clear_child_tid: AtomicU64::new(0),
         set_child_tid: AtomicU64::new(0),
         tls_base: AtomicU64::new(0),
+        label: spin::Mutex::new(crate::process::core::ThreadLabel::EMPTY),
         stack_base: AtomicU64::new(0),
         clone_flags: AtomicU64::new(0),
         start_time_ms: AtomicU64::new(crate::time::timestamp_millis()),

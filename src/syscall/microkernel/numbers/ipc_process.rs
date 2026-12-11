@@ -46,6 +46,7 @@ pub const SYS_GETPID: u64 = tag4(b"MGPD");
 pub const SYS_ARGS: u64 = tag4(b"MKAR");
 pub const SYS_THREAD_SPAWN: u64 = tag4(b"MTSP");
 pub const SYS_SET_TLS: u64 = tag4(b"MSTB");
+pub const SYS_THREAD_NAME: u64 = tag4(b"MTNM");
 pub const SYS_YIELD: u64 = tag4(b"MYLD");
 pub const SYS_FUTEX_WAIT: u64 = tag4(b"MFTW");
 pub const SYS_FUTEX_WAKE: u64 = tag4(b"MFTK");

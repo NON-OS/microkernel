@@ -16,7 +16,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_syscall_dispatch_router_microkernel_ops_ops1
 
 /-- [nonos_m_syscall_dispatch_router_microkernel_ops_ops1::syscall::dispatch::router::microkernel_ops::ops1::matches]:
-    Source: 'src/syscall/dispatch/router/microkernel_ops/../../../../../../../../../src/syscall/dispatch/router/microkernel_ops/ops1.rs', lines 22:0-71:1 -/
+    Source: 'src/syscall/dispatch/router/microkernel_ops/../../../../../../../../../src/syscall/dispatch/router/microkernel_ops/ops1.rs', lines 22:0-72:1 -/
 def syscall.dispatch.router.microkernel_ops.ops1.matches
   (nr : syscall.numbers.defs.SyscallNumber) : Result Bool := do
   match nr with
@@ -62,6 +62,7 @@ def syscall.dispatch.router.microkernel_ops.ops1.matches
   | syscall.numbers.defs.SyscallNumber.MkArgs => ok true
   | syscall.numbers.defs.SyscallNumber.MkThreadSpawn => ok true
   | syscall.numbers.defs.SyscallNumber.MkSetTls => ok true
+  | syscall.numbers.defs.SyscallNumber.MkThreadName => ok true
   | syscall.numbers.defs.SyscallNumber.MkYield => ok true
   | syscall.numbers.defs.SyscallNumber.MkFutexWait => ok true
   | syscall.numbers.defs.SyscallNumber.MkFutexWake => ok true
@@ -182,6 +183,7 @@ def syscall.dispatch.router.microkernel_ops.ops1.matches
   | syscall.numbers.defs.SyscallNumber.MkSealDrop => ok false
   | syscall.numbers.defs.SyscallNumber.MkProveJob => ok false
   | syscall.numbers.defs.SyscallNumber.MkLocalSign => ok false
+  | syscall.numbers.defs.SyscallNumber.MkDevGrant => ok false
   | syscall.numbers.defs.SyscallNumber.MkLocalVerify => ok false
   | syscall.numbers.defs.SyscallNumber.MkAppInstall => ok false
   | syscall.numbers.defs.SyscallNumber.MkDevRootLocal => ok false

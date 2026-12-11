@@ -155,6 +155,7 @@ MSVR = 0x5256534D
 MSWR = 0x5257534D
 MTAD = 0x4441544D
 MTMS = 0x534D544D
+MTNM = 0x4D4E544D
 MTRN = 0x4E52544D
 MTRT = 0x5452544D
 MTSP = 0x5053544D
@@ -1150,6 +1151,11 @@ ret  = {type="i64"}
 nr   = 0x534D544D
 caps = ["valid_token"]
 args = []
+ret  = {type="i64"}
+[desc.MTNM]
+nr   = 0x4D4E544D
+caps = ["valid_token"]
+args = [{name="op",type="u64",dir="in"},{name="pid",type="u32",dir="in"},{name="buf_ptr",type="u64",dir="inout"},{name="buf_len",type="usize",dir="in"}]
 ret  = {type="i64"}
 [desc.MTRN]
 nr   = 0x4E52544D

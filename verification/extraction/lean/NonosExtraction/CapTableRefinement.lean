@@ -92,6 +92,7 @@ theorem is_allowed_is_the_model (t : Token) (h : t.expires_at_ms = none) (n : Sy
   | .MkArgs => row_MkArgs t h l
   | .MkThreadSpawn => row_MkThreadSpawn t h l
   | .MkSetTls => row_MkSetTls t h l
+  | .MkThreadName => row_MkThreadName t h l
   | .MkYield => row_MkYield t h l
   | .MkFutexWait => row_MkFutexWait t h l
   | .MkFutexWake => row_MkFutexWake t h l

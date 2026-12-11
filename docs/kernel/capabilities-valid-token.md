@@ -11,7 +11,7 @@ and time reads, `MkBatteryStatus`, `MkProcStat`, `MkAttestStatus`,
 that has not expired and grants at least one capability, as `is_valid` reads
 (`src/capabilities/token/types/query.rs:44-47`). `MkSetTls` needs the same,
 since it changes nothing outside the caller
-(`src/syscall/contract/cap_table/mk_ipc.rs:27-31`). `MkTtyQuery` admits every
+(`src/syscall/contract/cap_table/mk_ipc.rs:27-31`). `MkThreadName` needs it too: a thread sets only its own label, and reads one only in its own process, as its supervisor, or holding `AttestRead` or `ProcessControl` (`src/process/core/thread_label.rs`, `may_read`), so a label is never a channel between processes (`src/syscall/contract/cap_table/mk_ipc.rs:80`). `MkTtyQuery` admits every
 caller whose token passed the resolver
 (`src/syscall/contract/cap_table/mk_surface.rs:51`). `MkProcStat` shows a caller
 without `AttestRead` or `ProcessControl` only the identity and state of other

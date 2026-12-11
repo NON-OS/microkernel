@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkPeerTls (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkPeerTls l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkPeerTls)) := by
+  have e : Formal.lookupReq (tag .MkPeerTls) = some ((.and (.has 32) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkForeignFork (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkForeignFork l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkForeignFork)) := by
@@ -81,13 +88,6 @@ theorem row_MkSealPeek (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkSealPeek l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSealPeek)) := by
   have e : Formal.lookupReq (tag .MkSealPeek) = some ((.and (.has 35) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkSealDrop (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkSealDrop l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSealDrop)) := by
-  have e : Formal.lookupReq (tag .MkSealDrop) = some ((.and (.has 35) .valid) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

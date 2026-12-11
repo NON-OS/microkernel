@@ -24,9 +24,11 @@
 
 mod entry;
 mod handoff;
+mod name;
 mod seat;
 mod spawn;
 
 pub use handoff::{Handoff, Look};
+pub use name::{mk_thread_name_get, mk_thread_name_set, THREAD_LABEL_LEN};
 pub use seat::{WorkerSeat, WORKER_STACK};
 pub use spawn::mk_thread_spawn;

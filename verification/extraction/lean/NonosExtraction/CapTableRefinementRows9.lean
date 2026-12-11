@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkCapsOf (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkCapsOf l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkCapsOf)) := by
+  have e : Formal.lookupReq (tag .MkCapsOf) = some ((.and .valid (.has 23)) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkTtySet (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkTtySet l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkTtySet)) := by
@@ -81,13 +88,6 @@ theorem row_MkBootFramebuffer (t : Token) (h : t.expires_at_ms = none) (l : Bool
     syscall.contract.is_allowed t .MkBootFramebuffer l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkBootFramebuffer)) := by
   have e : Formal.lookupReq (tag .MkBootFramebuffer) = some ((.has 17) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkMmioMap (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkMmioMap l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkMmioMap)) := by
-  have e : Formal.lookupReq (tag .MkMmioMap) = some ((.has 17) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

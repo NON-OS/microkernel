@@ -41,6 +41,7 @@ the ports.
 | `MKAR` | `0x52414B4D` | `MkArgs` | CoreExec | `can_getpid` `src/syscall/contract/cap_table/mk_ipc.rs:25` | Copy the arguments of the caller, NUL separated. |
 | `MTSP` | `0x5053544D` | `MkThreadSpawn` | IPC | `can_ipc` `src/syscall/contract/cap_table/mk_ipc.rs:26` | Start a thread in the address space of the caller; returns its id. |
 | `MSTB` | `0x4254534D` | `MkSetTls` | valid token | `is_valid` `src/syscall/contract/cap_table/mk_ipc.rs:31` | Set the thread pointer base of the caller. |
+| `MTNM` | `0x4D4E544D` | `MkThreadName` | valid token | `is_valid` `src/syscall/contract/cap_table/mk_ipc.rs:80` | Op 0 sets the label of the calling thread, up to 16 bytes of text cut at a whole character; op 1 copies the label of a thread out and returns its length, for its own process, its supervisor, or a holder of AttestRead or ProcessControl (any other caller is answered ESRCH). The label is for a person to read: nothing looks a process up by it. |
 | `MYLD` | `0x444C594D` | `MkYield` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:40` | Give up the CPU. |
 | `MFTW` | `0x5754464D` | `MkFutexWait` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:40` | Sleep while a 32-bit word holds an expected value. |
 | `MFTK` | `0x4B54464D` | `MkFutexWake` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:40` | Wake waiters on a word. |

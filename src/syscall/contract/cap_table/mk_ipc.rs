@@ -72,6 +72,12 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
          * processes registered as those fronts (family_fact/front.rs).
          */
         SyscallNumber::MkFamilyFact => caps.can_network(),
+        /*
+         * The label of a thread is set on itself alone and read under the rule in
+         * thread_name.rs; it is a name for a person to read, so a valid
+         * token is the whole requirement.
+         */
+        SyscallNumber::MkThreadName => caps.is_valid(),
 
         _ => return None,
     })

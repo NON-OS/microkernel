@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkDmaUnimportSurface (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkDmaUnimportSurface l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkDmaUnimportSurface)) := by
+  have e : Formal.lookupReq (tag .MkDmaUnimportSurface) = some ((.and (.has 19) (.and (.has 13) .valid)) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkPciConfigRead (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkPciConfigRead l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkPciConfigRead)) := by
@@ -81,13 +88,6 @@ theorem row_MkHvRecv (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkHvRecv l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkHvRecv)) := by
   have e : Formal.lookupReq (tag .MkHvRecv) = some ((.has 16) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkHvEvents (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkHvEvents l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkHvEvents)) := by
-  have e : Formal.lookupReq (tag .MkHvEvents) = some ((.has 16) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

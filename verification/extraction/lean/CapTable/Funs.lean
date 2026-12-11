@@ -760,6 +760,7 @@ def syscall.contract.cap_table.admin.check
   | syscall.numbers.defs.SyscallNumber.MkArgs => ok none
   | syscall.numbers.defs.SyscallNumber.MkThreadSpawn => ok none
   | syscall.numbers.defs.SyscallNumber.MkSetTls => ok none
+  | syscall.numbers.defs.SyscallNumber.MkThreadName => ok none
   | syscall.numbers.defs.SyscallNumber.MkYield => ok none
   | syscall.numbers.defs.SyscallNumber.MkFutexWait => ok none
   | syscall.numbers.defs.SyscallNumber.MkFutexWake => ok none
@@ -997,6 +998,7 @@ def syscall.contract.cap_table.crypto.check
   | syscall.numbers.defs.SyscallNumber.MkArgs => ok none
   | syscall.numbers.defs.SyscallNumber.MkThreadSpawn => ok none
   | syscall.numbers.defs.SyscallNumber.MkSetTls => ok none
+  | syscall.numbers.defs.SyscallNumber.MkThreadName => ok none
   | syscall.numbers.defs.SyscallNumber.MkYield => ok none
   | syscall.numbers.defs.SyscallNumber.MkFutexWait => ok none
   | syscall.numbers.defs.SyscallNumber.MkFutexWake => ok none
@@ -1219,6 +1221,7 @@ def syscall.contract.cap_table.graphics.check
     | syscall.numbers.defs.SyscallNumber.MkArgs => ok none
     | syscall.numbers.defs.SyscallNumber.MkThreadSpawn => ok none
     | syscall.numbers.defs.SyscallNumber.MkSetTls => ok none
+    | syscall.numbers.defs.SyscallNumber.MkThreadName => ok none
     | syscall.numbers.defs.SyscallNumber.MkYield => ok none
     | syscall.numbers.defs.SyscallNumber.MkFutexWait => ok none
     | syscall.numbers.defs.SyscallNumber.MkFutexWake => ok none
@@ -1439,6 +1442,7 @@ def syscall.contract.cap_table.mk.check
   | syscall.numbers.defs.SyscallNumber.MkArgs => ok none
   | syscall.numbers.defs.SyscallNumber.MkThreadSpawn => ok none
   | syscall.numbers.defs.SyscallNumber.MkSetTls => ok none
+  | syscall.numbers.defs.SyscallNumber.MkThreadName => ok none
   | syscall.numbers.defs.SyscallNumber.MkYield =>
     let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
     ok (some b)
@@ -1701,6 +1705,7 @@ def syscall.contract.cap_table.mk_device.check
   | syscall.numbers.defs.SyscallNumber.MkArgs => ok none
   | syscall.numbers.defs.SyscallNumber.MkThreadSpawn => ok none
   | syscall.numbers.defs.SyscallNumber.MkSetTls => ok none
+  | syscall.numbers.defs.SyscallNumber.MkThreadName => ok none
   | syscall.numbers.defs.SyscallNumber.MkYield => ok none
   | syscall.numbers.defs.SyscallNumber.MkFutexWait => ok none
   | syscall.numbers.defs.SyscallNumber.MkFutexWake => ok none
@@ -2045,7 +2050,7 @@ def syscall.contract.cap_table.mk_device.check
   | syscall.numbers.defs.SyscallNumber.MkAcpiThermalLimit => ok none
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk_ipc::check]:
-    Source: 'src/../../../../../src/syscall/contract/cap_table/mk_ipc.rs', lines 22:0-78:1 -/
+    Source: 'src/../../../../../src/syscall/contract/cap_table/mk_ipc.rs', lines 22:0-84:1 -/
 def syscall.contract.cap_table.mk_ipc.check
   (caps : capabilities.token.types.defs.CapabilityToken)
   (number : syscall.numbers.defs.SyscallNumber) :
@@ -2128,6 +2133,9 @@ def syscall.contract.cap_table.mk_ipc.check
     let b ← syscall.caps.checks.ipc.CapabilityToken.can_ipc caps
     ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkSetTls =>
+    let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
+    ok (some b)
+  | syscall.numbers.defs.SyscallNumber.MkThreadName =>
     let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
     ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkYield => ok none
@@ -2359,6 +2367,7 @@ def syscall.contract.cap_table.mk_platform.check
   | syscall.numbers.defs.SyscallNumber.MkArgs => ok none
   | syscall.numbers.defs.SyscallNumber.MkThreadSpawn => ok none
   | syscall.numbers.defs.SyscallNumber.MkSetTls => ok none
+  | syscall.numbers.defs.SyscallNumber.MkThreadName => ok none
   | syscall.numbers.defs.SyscallNumber.MkYield => ok none
   | syscall.numbers.defs.SyscallNumber.MkFutexWait => ok none
   | syscall.numbers.defs.SyscallNumber.MkFutexWake => ok none
@@ -2723,6 +2732,7 @@ def syscall.contract.cap_table.mk_proc.check
   | syscall.numbers.defs.SyscallNumber.MkArgs => ok none
   | syscall.numbers.defs.SyscallNumber.MkThreadSpawn => ok none
   | syscall.numbers.defs.SyscallNumber.MkSetTls => ok none
+  | syscall.numbers.defs.SyscallNumber.MkThreadName => ok none
   | syscall.numbers.defs.SyscallNumber.MkYield => ok none
   | syscall.numbers.defs.SyscallNumber.MkFutexWait => ok none
   | syscall.numbers.defs.SyscallNumber.MkFutexWake => ok none
@@ -2976,6 +2986,7 @@ def syscall.contract.cap_table.mk_surface.check
   | syscall.numbers.defs.SyscallNumber.MkArgs => ok none
   | syscall.numbers.defs.SyscallNumber.MkThreadSpawn => ok none
   | syscall.numbers.defs.SyscallNumber.MkSetTls => ok none
+  | syscall.numbers.defs.SyscallNumber.MkThreadName => ok none
   | syscall.numbers.defs.SyscallNumber.MkYield => ok none
   | syscall.numbers.defs.SyscallNumber.MkFutexWait => ok none
   | syscall.numbers.defs.SyscallNumber.MkFutexWake => ok none
@@ -3234,6 +3245,7 @@ def syscall.contract.cap_table.mk_trust.check
   | syscall.numbers.defs.SyscallNumber.MkArgs => ok none
   | syscall.numbers.defs.SyscallNumber.MkThreadSpawn => ok none
   | syscall.numbers.defs.SyscallNumber.MkSetTls => ok none
+  | syscall.numbers.defs.SyscallNumber.MkThreadName => ok none
   | syscall.numbers.defs.SyscallNumber.MkYield => ok none
   | syscall.numbers.defs.SyscallNumber.MkFutexWait => ok none
   | syscall.numbers.defs.SyscallNumber.MkFutexWake => ok none

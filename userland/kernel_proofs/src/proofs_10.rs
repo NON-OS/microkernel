@@ -26,6 +26,12 @@ mod syscall_frame_tests;
 /// The MMIO window of the TPM, kept from every driver.
 #[path = "tpm_window_tests.rs"]
 mod tpm_window_tests;
+/// The label of a thread: its text, and who may read it.
+#[path = "thread_label_tests.rs"]
+mod thread_label_tests;
+/// `nonos dev grant`: one capability at a time, never past the ceiling.
+#[path = "dev_grant_tests.rs"]
+mod dev_grant_tests;
 /// The slot of a tool ends with the program that started it (NKA-2026-139).
 #[path = "tool_slot/mod.rs"]
 pub mod tool_slot;

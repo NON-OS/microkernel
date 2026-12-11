@@ -62,6 +62,7 @@ def abiSyscalls : List (Nat × String × String) := [
   (1380010829, "MKAR", "MkArgs"),
   (1347638349, "MTSP", "MkThreadSpawn"),
   (1112822605, "MSTB", "MkSetTls"),
+  (1296979021, "MTNM", "MkThreadName"),
   (1145854285, "MYLD", "MkYield"),
   (1465140813, "MFTW", "MkFutexWait"),
   (1263814221, "MFTK", "MkFutexWake"),
@@ -274,6 +275,7 @@ def capTable : List (Nat × Req) := [
   (1380010829, (.and (.has 0) .valid)), -- MkArgs (mk_ipc)
   (1347638349, (.and (.has 3) .valid)), -- MkThreadSpawn (mk_ipc)
   (1112822605, .valid), -- MkSetTls (mk_ipc)
+  (1296979021, .valid), -- MkThreadName (mk_ipc)
   (1145854285, .valid), -- MkYield (mk)
   (1465140813, .valid), -- MkFutexWait (mk)
   (1263814221, .valid), -- MkFutexWake (mk)
@@ -483,6 +485,7 @@ def sysMkGetPid : Nat := 1146111821 -- MGPD
 def sysMkArgs : Nat := 1380010829 -- MKAR
 def sysMkThreadSpawn : Nat := 1347638349 -- MTSP
 def sysMkSetTls : Nat := 1112822605 -- MSTB
+def sysMkThreadName : Nat := 1296979021 -- MTNM
 def sysMkYield : Nat := 1145854285 -- MYLD
 def sysMkFutexWait : Nat := 1465140813 -- MFTW
 def sysMkFutexWake : Nat := 1263814221 -- MFTK

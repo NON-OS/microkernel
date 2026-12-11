@@ -83,6 +83,7 @@ fn the_member_list_is_exactly_these_calls() {
         "MkStdinRead",
         "MkStdoutWrite",
         "MkThreadGroup",
+        "MkThreadName",
         "MkThreadSpawn",
         "MkTimeMillis",
         "MkTimeMonotonic",
@@ -165,6 +166,10 @@ const HANDLERS: &[(&str, &[&str])] = &[
     ("MkArgs", &[include_str!("../../../../../src/syscall/microkernel/process/args.rs")]),
     ("MkThreadSpawn", &[include_str!("../../../../../src/syscall/microkernel/process/thread.rs")]),
     ("MkSetTls", &[include_str!("../../../../../src/syscall/microkernel/process/thread.rs")]),
+    (
+        "MkThreadName",
+        &[include_str!("../../../../../src/syscall/microkernel/process/thread_name.rs")],
+    ),
     ("MkYield", &[include_str!("../../../../../src/syscall/microkernel/process.rs")]),
     ("MkFutexWait", &[include_str!("../../../../../src/syscall/microkernel/futex/wait.rs")]),
     ("MkFutexWake", &[include_str!("../../../../../src/syscall/microkernel/futex/wake.rs")]),

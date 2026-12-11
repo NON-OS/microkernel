@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkSurfaceFenceRelease (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkSurfaceFenceRelease l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSurfaceFenceRelease)) := by
+  have e : Formal.lookupReq (tag .MkSurfaceFenceRelease) = some ((.and (.has 13) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkSurfaceFenceWait (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkSurfaceFenceWait l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSurfaceFenceWait)) := by
@@ -81,13 +88,6 @@ theorem row_MkForeignReply (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkForeignReply l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkForeignReply)) := by
   have e : Formal.lookupReq (tag .MkForeignReply) = some ((.and (.has 32) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkForeignContext (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkForeignContext l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkForeignContext)) := by
-  have e : Formal.lookupReq (tag .MkForeignContext) = some ((.and (.has 32) .valid) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

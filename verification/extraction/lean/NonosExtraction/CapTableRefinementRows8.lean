@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkBootCensus (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkBootCensus l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkBootCensus)) := by
+  have e : Formal.lookupReq (tag .MkBootCensus) = some ((.and (.has 31) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkAttestPolicy (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkAttestPolicy l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAttestPolicy)) := by
@@ -81,13 +88,6 @@ theorem row_MkToolRun (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkToolRun l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkToolRun)) := by
   have e : Formal.lookupReq (tag .MkToolRun) = some ((.and (.has 3) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkCapsOf (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkCapsOf l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkCapsOf)) := by
-  have e : Formal.lookupReq (tag .MkCapsOf) = some ((.and .valid (.has 23)) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

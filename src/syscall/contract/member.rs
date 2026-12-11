@@ -67,6 +67,7 @@ pub(crate) const fn member_may_call(n: N) -> bool {
             | N::MkArgs
             | N::MkThreadSpawn
             | N::MkSetTls
+            | N::MkThreadName
             | N::MkYield
             | N::MkFutexWait
             | N::MkFutexWake

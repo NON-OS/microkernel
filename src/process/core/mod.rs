@@ -32,6 +32,7 @@ pub(crate) mod spawn_tier;
 pub mod suspend;
 pub mod table;
 pub mod thread_group;
+pub mod thread_label;
 pub mod types;
 
 pub use api::*;
@@ -44,4 +45,5 @@ pub use pcb::ProcessControlBlock;
 pub use suspend::*;
 pub use table::*;
 pub use thread_group::ThreadGroup;
+pub use thread_label::ThreadLabel;
 pub use types::*;

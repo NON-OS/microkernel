@@ -62,3 +62,4 @@ pub(crate) const N_MK_JOB: i64 = tag4(b"MJOB");
 pub(crate) const N_MK_PROC_INPUT: i64 = tag4(b"MPIN");
 pub(crate) const N_MK_STDIN_READ: i64 = tag4(b"MSRD");
 pub(crate) const N_MK_THREAD_SPAWN: i64 = tag4(b"MTSP");
+pub(crate) const N_MK_THREAD_NAME: i64 = tag4(b"MTNM");

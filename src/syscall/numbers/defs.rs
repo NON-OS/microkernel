@@ -46,6 +46,7 @@ pub enum SyscallNumber {
     MkArgs = crate::syscall::abi::tag4(b"MKAR"),
     MkThreadSpawn = crate::syscall::abi::tag4(b"MTSP"),
     MkSetTls = crate::syscall::abi::tag4(b"MSTB"),
+    MkThreadName = crate::syscall::abi::tag4(b"MTNM"),
     MkYield = crate::syscall::abi::tag4(b"MYLD"),
     MkFutexWait = crate::syscall::abi::tag4(b"MFTW"),
     MkFutexWake = crate::syscall::abi::tag4(b"MFTK"),

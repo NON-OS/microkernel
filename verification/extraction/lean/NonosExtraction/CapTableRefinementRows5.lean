@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkTimeAdjust (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkTimeAdjust l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkTimeAdjust)) := by
+  have e : Formal.lookupReq (tag .MkTimeAdjust) = some ((.has 22) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkBatteryStatus (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkBatteryStatus l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkBatteryStatus)) := by
@@ -81,13 +88,6 @@ theorem row_MkPrivateWrite (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkPrivateWrite l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkPrivateWrite)) := by
   have e : Formal.lookupReq (tag .MkPrivateWrite) = some ((.and (.has 3) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkStoreWrite (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkStoreWrite l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkStoreWrite)) := by
-  have e : Formal.lookupReq (tag .MkStoreWrite) = some ((.and (.has 26) .valid) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

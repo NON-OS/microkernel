@@ -41,6 +41,7 @@ pub(super) const ENTRIES: &[AbiEntry] = &[
     e(b"MKAR", SyscallNumber::MkArgs, "MkArgs"),
     e(b"MTSP", SyscallNumber::MkThreadSpawn, "MkThreadSpawn"),
     e(b"MSTB", SyscallNumber::MkSetTls, "MkSetTls"),
+    e(b"MTNM", SyscallNumber::MkThreadName, "MkThreadName"),
     e(b"MYLD", SyscallNumber::MkYield, "MkYield"),
     e(b"MFTW", SyscallNumber::MkFutexWait, "MkFutexWait"),
     e(b"MFTK", SyscallNumber::MkFutexWake, "MkFutexWake"),
