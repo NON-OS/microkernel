@@ -211,6 +211,10 @@
       "seed": true
     },
     {
+      "crate": "userland/ax88179_proofs",
+      "target": "ax88179_status"
+    },
+    {
       "crate": "userland/usbnet_proofs",
       "target": "usbnet_bulk_in"
     },

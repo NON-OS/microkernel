@@ -1,8 +1,9 @@
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
 #
-# Fuzz target for the AX88179 receive path: a bulk IN transfer as the chip
-# frames it, read by the rx_header parser of the driver and recv.
+# Fuzz targets for the AX88179 receive path: a bulk IN transfer as the chip
+# frames it, read by the rx_header parser of the driver and recv, and the
+# link reports on its status endpoint, read by its link_hint and watch.
 [package]
 name = "ax88179_proofs-fuzz"
 version = "0.0.0"
@@ -20,6 +21,13 @@ nonos_usbnet = { package = "usbnet_proofs", path = "../../usbnet_proofs" }
 [[bin]]
 name = "ax88179_rx"
 path = "fuzz_targets/ax88179_rx.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ax88179_status"
+path = "fuzz_targets/ax88179_status.rs"
 test = false
 doc = false
 bench = false
