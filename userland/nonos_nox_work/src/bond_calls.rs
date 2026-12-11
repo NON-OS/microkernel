@@ -34,9 +34,6 @@ use crate::abi::{addr_word, encode, u128_word, u64_word, word, Arg};
 /// register((bytes32,bytes32,bytes32,address,address,bytes32,bytes32,uint64),
 /// (bytes32,bytes32,uint8,bool,uint32,uint32),bytes,bytes32,bytes32,bytes32[],uint256).
 pub const BOND_REGISTER: [u8; 4] = [0x66, 0xab, 0x16, 0x5a];
-/// reattest(bytes32,bytes32,bytes32,uint64,(bytes32,bytes32,uint8,bool,uint32,uint32),
-/// bytes,bytes32,bytes32).
-pub const BOND_REATTEST: [u8; 4] = [0x12, 0x22, 0x8a, 0x9f];
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct BondRegistration {
@@ -98,7 +95,7 @@ impl BondPosture {
     }
 }
 
-fn each<'a>(ws: &'a [[u8; 32]]) -> impl Iterator<Item = Arg<'a>> + 'a {
+pub(crate) fn each<'a>(ws: &'a [[u8; 32]]) -> impl Iterator<Item = Arg<'a>> + 'a {
     ws.iter().map(|w| Arg::Word(*w))
 }
 
@@ -120,32 +117,4 @@ pub fn bond_register(
     ];
     let args: Vec<Arg> = each(&rw).chain(each(&pw)).chain(tail).collect();
     encode(BOND_REGISTER, &args)
-}
-
-/// Which bonded machine re-attests, onto which image and release anchor,
-/// against which reference block: the first four words of reattest.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub struct BondReattest {
-    pub machine_id: [u8; 32],
-    pub image: [u8; 32],
-    pub anchor_id: [u8; 32],
-    pub ref_block: u64,
-}
-
-impl BondReattest {
-    pub fn words(&self) -> [[u8; 32]; 4] {
-        [self.machine_id, self.image, self.anchor_id, u64_word(self.ref_block)]
-    }
-}
-
-pub fn bond_reattest(
-    r: &BondReattest,
-    p: &BondPosture,
-    quote: &[u8],
-    sig: (&[u8; 32], &[u8; 32]),
-) -> Vec<u8> {
-    let (rw, pw) = (r.words(), p.words());
-    let tail = [Arg::Bytes(quote), Arg::Word(*sig.0), Arg::Word(*sig.1)];
-    let args: Vec<Arg> = each(&rw).chain(each(&pw)).chain(tail).collect();
-    encode(BOND_REATTEST, &args)
 }

@@ -49,33 +49,17 @@ fn the_bond_calls_are_the_fixtures() {
         anchor_id: [0x44; 32],
         ref_block: 21_000_123,
     };
-    let quote = [0xc0u8; 145];
+    let m = BondReattest {
+        machine_id: [0x55; 32],
+        image: [0x66; 32],
+        anchor_id: [0x00; 32],
+        ref_block: 21_000_456,
+    };
+    let (quote, sig) = ([0xc0u8; 145], (&[0x12; 32], &[0x34; 32]));
+    let proof = [[0xab; 32], [0xcd; 32]];
     let lines = [
-        (
-            "register",
-            bond_register(
-                &r,
-                &posture(),
-                &quote,
-                (&[0x12; 32], &[0x34; 32]),
-                &[[0xab; 32], [0xcd; 32]],
-                1_000_000_000_000_000_000_000,
-            ),
-        ),
-        (
-            "reattest",
-            bond_reattest(
-                &BondReattest {
-                    machine_id: [0x55; 32],
-                    image: [0x66; 32],
-                    anchor_id: [0x00; 32],
-                    ref_block: 21_000_456,
-                },
-                &posture(),
-                &quote,
-                (&[0x12; 32], &[0x34; 32]),
-            ),
-        ),
+        ("register", bond_register(&r, &posture(), &quote, sig, &proof, 10u128.pow(21))),
+        ("reattest", bond_reattest(&m, &posture(), &quote, sig)),
     ];
     let want: String = lines.iter().map(|(n, b)| format!("{n} {}\n", hex(b))).collect();
     assert_eq!(FIXTURE, want, "regenerate the fixture from this output:\n{want}");
