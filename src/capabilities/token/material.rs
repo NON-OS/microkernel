@@ -16,7 +16,8 @@
 
 //! `token_material`: lays the holder module of a capability token, rights bits,
 //! expiry, nonce and authority fields into 128 bytes, and `mac64` makes
-//! the two keyed BLAKE3 halves of its 64-byte tag.
+//! the two keyed BLAKE3 halves of its 64-byte tag. `expiry_has_word`
+//! says whether the expiry of a token is written apart from no expiry.
 
 use crate::crypto::Blake3Hasher;
 
@@ -26,6 +27,16 @@ use super::types::CapabilityToken;
 // 8+4+4+32+16+8+1 new authority material = 105 bytes, padded to 128.
 pub(super) const TOKEN_MATERIAL_SIZE: usize = 128;
 
+/// True when the material writes the expiry of `tok` apart from no expiry.
+/// No expiry is written as 0, so a token that expires at 0 would share its
+/// tag with the same token without expiry: such a token is never signed
+/// and never verifies (NKA-2026-141).
+pub(super) fn expiry_has_word(tok: &CapabilityToken) -> bool {
+    tok.expires_at_ms != Some(0)
+}
+
+/// The 128-byte material a token tag covers; `bits` is the rights word.
+/// Callers ask `expiry_has_word` first.
 pub fn token_material(tok: &CapabilityToken, bits: u64) -> [u8; TOKEN_MATERIAL_SIZE] {
     let mut out = [0u8; TOKEN_MATERIAL_SIZE];
     out[0..8].copy_from_slice(&tok.owner_module.to_le_bytes());
