@@ -24,7 +24,7 @@ mod wire;
 
 use alloc::vec::Vec;
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 const NAME: &[u8] = b"driver.virtio_net1";
 const HDR: usize = 20;
@@ -46,7 +46,7 @@ impl Card {
     /// The driver of the lab card, when it is running and says its address.
     pub fn find() -> Option<Card> {
         let (mut port, mut pid) = (0u32, 0u32);
-        if mk_service_lookup(NAME.as_ptr(), NAME.len(), &mut port, &mut pid) < 0 || port == 0 {
+        if service_lookup_into(NAME.as_ref(), Some(&mut port), Some(&mut pid)) < 0 || port == 0 {
             return None;
         }
         let mut card = Card { port: u64::from(port), rid: 0, seq: 1, mac: [0; 6] };

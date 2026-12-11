@@ -17,7 +17,7 @@
 //! What the ops share: the lab, the clock, the band, the bits of a caller.
 
 use alloc::vec;
-use nonos_libc::{mk_args, mk_cap_check, slice::bytes::debug_line, mk_ipc_call, mk_service_lookup, mk_time_millis};
+use nonos_libc::{slice::bytes::args_into, mk_cap_check, slice::bytes::debug_line, mk_ipc_call, slice::service::service_lookup_into, mk_time_millis};
 use nonos_raw_packet::admit::Refusal;
 use nonos_raw_wire::*;
 
@@ -28,7 +28,7 @@ use crate::lab::{self, Config};
 /// The lab this net.raw was spawned to serve, from its arguments.
 pub(super) fn spawned_lab() -> Option<Config> {
     let mut raw = vec![0u8; 256];
-    let n = usize::try_from(mk_args(raw.as_mut_ptr(), raw.len())).ok()?;
+    let n = usize::try_from(args_into(&mut raw[..])).ok()?;
     lab::from_args(raw.get(..n)?)
 }
 
@@ -41,7 +41,7 @@ pub(super) fn now() -> u64 {
 pub(super) fn band(on: bool) -> bool {
     let name = b"compositor";
     let (mut port, mut pid) = (0u32, 0u32);
-    let found = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid) >= 0 && port != 0;
+    let found = service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid)) >= 0 && port != 0;
     let req = notice(KIND_RAW_NET, on);
     let mut resp = [0u8; 32];
     let rc = if found {
