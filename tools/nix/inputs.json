@@ -1902,6 +1902,7 @@
    "src/arch/aarch64/mmu/image_bounds.rs",
    "src/arch/iommu_backend",
    "src/arch/x86_64/iommu/backend",
+   "src/interrupts/handlers/exceptions/page_fault.rs",
    "src/memory",
    "userland/boot_memory_proofs"
   ],

@@ -31,6 +31,8 @@ mod clip_tests;
 #[cfg(test)]
 mod efi_runs_tests;
 #[cfg(test)]
+mod fault_diagnostic_tests;
+#[cfg(test)]
 mod high_half_tests;
 #[cfg(test)]
 mod layout_tests;

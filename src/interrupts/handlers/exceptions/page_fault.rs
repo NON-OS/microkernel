@@ -25,13 +25,11 @@ use crate::memory::hardening;
 use crate::memory::paging::manager::api as paging;
 use crate::security::observability::redact::redact_address;
 
-/// # Safety
-/// Page fault handler. Sets interrupt context for safe nesting detection.
+/// Handle a page fault in interrupt context, or report and terminate an unresolved fault.
 pub fn handle(frame: InterruptStackFrame, error_code: u64) {
     let guard = set_interrupt_context();
 
     let Some(accessed_address) = super::fault_address::unfilled(error_code) else { return };
-    crate::arch::x86_64::diag::dump_trap(b"PF", &frame, Some(error_code), Some(accessed_address));
     let exception = ExceptionContext::from_frame(&frame);
     let error = PageFaultErrorCode::from_bits(error_code);
 
@@ -41,9 +39,9 @@ pub fn handle(frame: InterruptStackFrame, error_code: u64) {
         return;
     }
 
+    crate::arch::x86_64::diag::dump_trap(b"PF", &frame, Some(error_code), Some(accessed_address));
     if exception.is_user_mode() {
-        // Only a fault left unresolved is logged, at ERR: it is the program
-        // error, and the entry allocates, which a kernel fault must not do.
+        // Log the user fault after recovery refuses it. This logger allocates.
         log_page_fault(&ctx);
         // terminate_user_process does not return, so the guard would never
         // drop and the interrupt depth of this CPU would only grow (NKA-2026-152).
@@ -74,12 +72,7 @@ fn try_handle_fault(ctx: &PageFaultContext, error_code: u64) -> bool {
         return false;
     }
 
-    if let Ok(()) = paging::handle_page_fault(virt_addr, error_code) {
-        crate::log::logger::log_debug!("Page fault handled successfully");
-        return true;
-    }
-
-    false
+    paging::handle_page_fault(virt_addr, error_code).is_ok()
 }
 
 fn terminate_user_process(ctx: &PageFaultContext) -> ! {
@@ -93,8 +86,7 @@ fn terminate_user_process(ctx: &PageFaultContext) -> ! {
 fn kernel_panic(ctx: &PageFaultContext) {
     emit_fatal_notice(b"PF", ctx.exception.instruction_pointer);
     report_stack_overflow(ctx.accessed_address);
-    // What was attempted, as one fatal line with nothing allocated: the fault
-    // may have come while this CPU held the heap or the lock of the port.
+    // Report the attempted access without allocating or taking the serial lock.
     let what: &[u8] = if ctx.error_code.is_instruction_fetch() {
         b"[PANIC PF] attempted to execute from a non-executable page"
     } else if ctx.error_code.is_write() {
