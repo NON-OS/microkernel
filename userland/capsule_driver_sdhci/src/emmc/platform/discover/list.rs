@@ -19,7 +19,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_device_list, DeviceRecord};
+use nonos_libc::{mk_device_list, slice::broker::device_list, DeviceRecord};
 
 use super::super::super::pci::host;
 use super::Found;
@@ -42,7 +42,7 @@ pub fn discover() -> Vec<Found> {
     }
     let room = core::cmp::min(total as usize, MAX_RECORDS);
     let mut buf = vec![DeviceRecord::empty(); room];
-    let n = mk_device_list(0, buf.as_mut_ptr(), room as u64);
+    let n = device_list(0, &mut buf[..room as usize]);
     if n <= 0 {
         return Vec::new();
     }

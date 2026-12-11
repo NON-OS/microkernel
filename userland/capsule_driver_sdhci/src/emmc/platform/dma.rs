@@ -20,7 +20,7 @@
 //! reach, since the driver "off" write changes nothing until the
 //! broker stores Command words as written.
 
-use nonos_libc::{mk_dma_map, DmaMapOut, MK_DMA_MAP_DMA32};
+use nonos_libc::{slice::into::dma_map_into, DmaMapOut, MK_DMA_MAP_DMA32};
 
 use super::super::env::DmaBuf;
 use super::super::error::{EmmcError, EmmcResult};
@@ -39,7 +39,7 @@ const SHORT_GRANT: i64 = -12;
 pub fn map(device_id: u64, claim_epoch: u64, length: u64, dma64: bool) -> EmmcResult<DmaBuf> {
     let flags = if dma64 { 0 } else { MK_DMA_MAP_DMA32 };
     let mut out = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
-    let r = mk_dma_map(device_id, claim_epoch, length, flags, &mut out);
+    let r = dma_map_into(device_id, claim_epoch, length, flags, &mut out);
     if r < 0 {
         return Err(EmmcError::Broker(r));
     }

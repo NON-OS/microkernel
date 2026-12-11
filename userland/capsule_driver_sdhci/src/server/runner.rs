@@ -18,7 +18,7 @@
 
 use alloc::vec;
 
-use nonos_libc::mk_ipc_recv_from;
+use nonos_libc::ipc_recv_from;
 
 use super::dispatch::dispatch;
 use super::error;
@@ -36,7 +36,7 @@ pub fn run(opened: &mut Opened) -> ! {
 
     loop {
         let mut sender_pid = 0u32;
-        let n = mk_ipc_recv_from(0, rx.as_mut_ptr(), rx_len, 0, &mut sender_pid);
+        let n = ipc_recv_from(0, &mut rx[..rx_len], 0, &mut sender_pid, None);
         if !nonos_libc::recv_ready(n) {
             continue;
         }

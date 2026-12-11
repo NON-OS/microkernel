@@ -16,7 +16,7 @@
 
 //! Finding the slot BAR and mapping its register window.
 
-use nonos_libc::{mk_mmio_map, mk_pci_config_read, MmioMapOut, BAR_KIND_MMIO};
+use nonos_libc::{slice::into::mmio_map_into, mk_pci_config_read, MmioMapOut, BAR_KIND_MMIO};
 
 use super::super::super::env::Log;
 use super::super::super::error::{EmmcError, EmmcResult};
@@ -55,7 +55,7 @@ pub(super) fn map_slot(
         return Err(EmmcError::Window);
     };
     let mut out = MmioMapOut { user_va: 0, length: 0, grant_id: 0 };
-    let r = mk_mmio_map(dev.device_id, epoch, bar as u32, 0, 0, length, &mut out);
+    let r = mmio_map_into(dev.device_id, epoch, bar as u32, 0, 0, length, &mut out);
     if r < 0 {
         log.line(Line::new().s(b"MMIO map refused (").dec(r.unsigned_abs()).s(b")").as_bytes());
         return Err(EmmcError::Broker(r));
