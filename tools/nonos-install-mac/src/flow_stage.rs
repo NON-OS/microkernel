@@ -12,6 +12,9 @@ use crate::record::render;
 use crate::recovery::{script, Target};
 use crate::verify::{check, sha256_hex, Keys};
 
+#[path = "macho.rs"]
+pub(crate) mod macho;
+
 fn info_of<M: Mac>(mac: &mut M, dev: &str) -> Result<Info, Stop> {
     let raw = plist(mac, &["info", "-plist", dev], "diskutil info")?;
     info(&raw).map_err(|e| Stop::Unreadable(e.0))
@@ -80,12 +83,22 @@ pub fn stage<M: Mac>(
         return Err(Stop::Refused(Refusal::NotOurs(data.clone())));
     }
     let at = d.mount.ok_or(Stop::Command("mounting the NONOS data volume"))?;
+    // M4-class and later SoCs enter only the Mach-O; it is made from the
+    // verified boot.bin, which stays beside it.
+    let chip = mac.run("sysctl", &["-n", "machdep.cpu.brand_string"]);
+    let wrapped = macho::needed(&String::from_utf8_lossy(&chip.out)).then(|| macho::wrap(object));
+    let wrapped = wrapped.map(|w| w.ok_or(Stop::Script)).transpose()?;
+    let sha = wrapped.as_deref().map_or(digest.clone(), sha256_hex);
+    let (macho, sha256) = (wrapped.is_some(), sha.as_str());
     let t =
-        Target { group: &group, system: &system_uuid, data: &data_uuid, sha256: &digest, dir: DIR };
+        Target { group: &group, system: &system_uuid, data: &data_uuid, sha256, dir: DIR, macho };
     let text = script(&t, made_by).ok_or(Stop::Script)?;
     let dir = format!("{at}/{DIR}");
+    let put_macho =
+        |mac: &mut M, w: &[u8]| mac.write_on(&data, &format!("{dir}/stage1.macho"), w, false);
     if !mac.make_dir(&dir)
         || !mac.write_on(&data, &format!("{dir}/boot.bin"), object, false)
+        || !wrapped.as_deref().is_none_or(|w| put_macho(mac, w))
         || !mac.write_on(&data, &format!("{dir}/recovery.sh"), text.as_bytes(), true)
         || !mac.write_on(
             &data,
