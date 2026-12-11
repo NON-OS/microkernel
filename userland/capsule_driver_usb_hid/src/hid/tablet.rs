@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_input_event_post, InputEvent, INPUT_KIND_POINTER_ABS, INPUT_KIND_WHEEL};
+use nonos_libc::{slice::surface::input_event_post, InputEvent, INPUT_KIND_POINTER_ABS, INPUT_KIND_WHEEL};
 
 use super::post_failures::count_pointer;
 use super::post_mouse::publish_buttons;
@@ -67,5 +67,5 @@ impl Tablet {
 fn send_abs(x: i32, y: i32) -> bool {
     let kind = INPUT_KIND_POINTER_ABS;
     let ev = InputEvent { kind, flags: 0, code: 0, x, y, delta_x: 0, delta_y: 0, timestamp_ns: 0 };
-    mk_input_event_post(&ev) >= 0
+    input_event_post(&ev) >= 0
 }

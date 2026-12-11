@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_input_event_post, InputEvent};
+use nonos_libc::{slice::surface::input_event_post, InputEvent};
 
 pub fn send(kind: u16, flags: u16, code: u32, dx: i32, dy: i32) -> bool {
     let ev =
         InputEvent { kind, flags, code, x: 0, y: 0, delta_x: dx, delta_y: dy, timestamp_ns: 0 };
-    mk_input_event_post(&ev) >= 0
+    input_event_post(&ev) >= 0
 }

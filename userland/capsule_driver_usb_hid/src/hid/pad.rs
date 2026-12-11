@@ -22,7 +22,7 @@
 use core::sync::atomic::{AtomicI32, Ordering};
 
 use nonos_libc::{
-    mk_input_event_post, InputEvent, INPUT_KIND_PAD_AXIS, INPUT_KIND_PAD_BUTTON_DOWN,
+    slice::surface::input_event_post, InputEvent, INPUT_KIND_PAD_AXIS, INPUT_KIND_PAD_BUTTON_DOWN,
     INPUT_KIND_PAD_BUTTON_UP,
 };
 
@@ -59,5 +59,5 @@ fn post(id: i32, e: PadEvent) {
     };
     let code = code as u32;
     let ev = InputEvent { kind, flags: 0, code, x, y: id, delta_x: 0, delta_y: 0, timestamp_ns: 0 };
-    let _ = mk_input_event_post(&ev);
+    let _ = input_event_post(&ev);
 }

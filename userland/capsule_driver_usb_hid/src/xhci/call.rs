@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_call;
+use nonos_libc::ipc_call;
 
 use super::seq;
 use super::wire::{parse_response, read_i32, write_request, HDR_LEN, STATUS_LEN};
@@ -44,7 +44,7 @@ pub fn call(
         return Err(XhciClientError::BufferTooSmall);
     }
     req[HDR_LEN..total_req].copy_from_slice(body);
-    let n = mk_ipc_call(port as u64, req.as_ptr(), total_req, resp.as_mut_ptr(), resp.len());
+    let n = ipc_call(port as u64, &req[..total_req], &mut resp[..], 0);
     if n < 0 {
         return Err(XhciClientError::SendFailed);
     }
