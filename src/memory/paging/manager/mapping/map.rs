@@ -83,7 +83,7 @@ impl PagingManager {
 
         let mapping = PageMapping::new(virtual_addr, physical_addr, size, permissions);
         let page_addr = page_align_down(virtual_addr.as_u64());
-        self.mappings.insert(page_addr, mapping);
+        self.mappings.insert(super::super::core::record_key(page_addr), mapping);
 
         stats.record_mapping(permissions, size);
 

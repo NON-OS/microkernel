@@ -36,7 +36,8 @@ impl PagingManager {
 
         let page_addr = page_align_down(virtual_addr.as_u64());
 
-        let mapping = self.mappings.get_mut(&page_addr).ok_or(PagingError::PageNotMapped)?;
+        let key = super::super::core::record_key(page_addr);
+        let mapping = self.mappings.get_mut(&key).ok_or(PagingError::PageNotMapped)?;
 
         // A protection change is not a memory-type change. Rebuilt from the
         // caller permissions alone, a register page loses DEVICE and NO_CACHE

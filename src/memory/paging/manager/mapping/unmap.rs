@@ -27,13 +27,15 @@ impl PagingManager {
     pub(in crate::memory::paging::manager) fn unmap_page(
         &mut self,
         virtual_addr: VirtAddr,
-    ) -> PagingResult<(PhysAddr, PagePermissions, PageSize, PendingFlush)> {
+    ) -> PagingResult<(PhysAddr, Option<(PagePermissions, PageSize)>, PendingFlush)> {
         if !self.initialized {
             return Err(PagingError::NotInitialized);
         }
-        let page_addr = page_align_down(virtual_addr.as_u64());
-        let mapping = self.mappings.remove(&page_addr).ok_or(PagingError::PageNotMapped)?;
+        // The tables first of the caller: a leaf this call does not clear
+        // keeps its record, and the record goes only with the leaf.
         let (physical_addr, flush) = self.remove_mapping(virtual_addr)?;
-        Ok((physical_addr, mapping.permissions, mapping.size, flush))
+        let page_addr = page_align_down(virtual_addr.as_u64());
+        let record = self.mappings.remove(&super::super::core::record_key(page_addr));
+        Ok((physical_addr, record.map(|m| (m.permissions, m.size)), flush))
     }
 }

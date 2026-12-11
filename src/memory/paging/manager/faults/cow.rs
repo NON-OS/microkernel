@@ -44,7 +44,10 @@ impl PagingManager {
             return Ok(PendingFlush::none());
         }
         let original =
-            self.mappings.get(&page_addr).ok_or(PagingError::UnhandledPageFault)?.permissions;
+            self.mappings
+                .get(&super::super::core::record_key(page_addr))
+                .ok_or(PagingError::UnhandledPageFault)?
+                .permissions;
         if !original.contains(PagePermissions::COW) {
             return Err(PagingError::UnhandledPageFault);
         }

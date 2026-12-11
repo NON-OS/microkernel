@@ -40,8 +40,10 @@ pub fn unmap_range(virtual_addr: VirtAddr, size: usize) -> PagingResult<()> {
         for i in 0..count {
             let va = VirtAddr::new(virtual_addr.as_u64() + (i * PAGE_SIZE_4K) as u64);
             match mgr.unmap_page(va) {
-                Ok((_, perms, page_size, page_flush)) => {
-                    PAGING_STATS.record_unmapping(perms, page_size);
+                Ok((_, record, page_flush)) => {
+                    if let Some((perms, page_size)) = record {
+                        PAGING_STATS.record_unmapping(perms, page_size);
+                    }
                     match flush.as_mut() {
                         Some(f) => f.absorb(page_flush),
                         None => flush = Some(page_flush),

@@ -46,6 +46,12 @@ impl PagingManager {
             return Err(PagingError::KernelSpaceViolation);
         }
         let taken = self.address_spaces.remove(&asid).map(|space| space.cr3_value);
+        // Its records go with it; they were never removed before, and the
+        // kernel heap held one per page every process had ever mapped.
+        if let Some(root) = taken {
+            let root = root.as_u64() & !0xFFF;
+            self.mappings.retain(|&(owner, _), _| owner != root);
+        }
         directory::withdraw(asid);
         Ok(taken)
     }

@@ -23,6 +23,6 @@ use crate::memory::paging::types::PageMapping;
 impl PagingManager {
     pub fn get_mapping_info(&self, virtual_addr: VirtAddr) -> Option<&PageMapping> {
         let page_addr = page_align_down(virtual_addr.as_u64());
-        self.mappings.get(&page_addr)
+        self.mappings.get(&super::core::record_key(page_addr))
     }
 }

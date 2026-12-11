@@ -16,6 +16,8 @@
 
 mod init;
 mod query;
+mod record_key;
 mod types;
 
+pub(in crate::memory::paging::manager) use record_key::record_key;
 pub use types::PagingManager;
