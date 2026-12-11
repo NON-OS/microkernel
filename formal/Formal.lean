@@ -48,6 +48,7 @@ import Formal.Nox.BondPair
 import Formal.Nox.Jury
 import Formal.Nox.Anon
 import Formal.Nox.V4
+import Formal.Nox.AttestSlot
 import Formal.Nox.Reward
 import Formal.Nox.Deploy
 import Formal.Nox.Token
