@@ -75,4 +75,4 @@ crate::arch::acpi_only! {
 pub(super) use import_map::map_import;
 pub(super) use map::{map, NoAddress};
 pub(super) use refuse::Refusal;
-pub(super) use unmap::unmap;
+pub(super) use unmap::{unmap, unmap_held};

@@ -28,7 +28,7 @@ use super::records::{allocate_id, RECORDS};
 use super::runs::{runs, PAGE};
 use super::table_rule::{take_one, Import};
 use crate::hardware::broker::claim;
-use crate::hardware::broker::confine::{map_import, NoAddress};
+use crate::hardware::broker::confine::{map_import, unmap_held, NoAddress};
 use crate::kernel_core::surface_registry::pin::import_view::with_attached;
 use crate::kernel_core::surface_registry::share::may_write;
 
@@ -89,5 +89,17 @@ pub(crate) fn lend_surface(
 pub(crate) fn give_back(driver: u32, id: u64) {
     if let Ok(gone) = take_one(&mut RECORDS.lock(), driver, id) {
         super::drop::take_out(&gone);
+    }
+}
+
+/// The lend `id` out of the domain of the driver after a read the driver did not
+/// answer: the frames leave it, the IOTLB invalidation waited on, and the
+/// IOVA run stays held until the driver restarts, so a write still in the
+/// the queue lands of the drive on no later lend.
+pub(crate) fn hold_back(driver: u32, id: u64) {
+    if let Ok(gone) = take_one(&mut RECORDS.lock(), driver, id) {
+        if !unmap_held(gone.pid, gone.iova, gone.length) {
+            super::drop::quarantine(&gone.runs);
+        }
     }
 }

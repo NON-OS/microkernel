@@ -18,7 +18,8 @@
 //! at its edges.
 
 use super::rule::{
-    admit, admit_surface, lent_pages, LendRefusal, DEVICE_READS, DEVICE_WRITES, LEND_PAGES_MAX,
+    admit, admit_surface, after_read, lent_pages, AfterRead, LendRefusal, DEVICE_READS,
+    DEVICE_WRITES, LEND_PAGES_MAX,
 };
 
 #[test]
@@ -102,4 +103,14 @@ fn a_map_the_unit_refused_is_its_own_refusal() {
     for (i, a) in every.iter().enumerate() {
         assert!(every[i + 1..].iter().all(|b| a != b), "{a:?} named twice");
     }
+}
+
+#[test]
+fn a_read_the_driver_did_not_answer_keeps_its_range_out_of_reuse() {
+    // A read that timed out or came back garbled may still be in the
+    // the queue of the drive: its range is held from the next lend until the driver
+    // restarts, so a late write can only fault. One the driver answered is
+    // finished and its range goes back.
+    assert_eq!(after_read::<()>(&Ok(())), AfterRead::GiveBack);
+    assert_eq!(after_read(&Err(())), AfterRead::Hold);
 }

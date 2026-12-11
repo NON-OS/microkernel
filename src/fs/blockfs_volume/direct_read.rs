@@ -22,14 +22,19 @@
 //! kernel vouches for nothing of its bytes, which the reader checks against
 //! the digests it pins. The drive is reached only inside the volume
 //! I/O and only for sectors of that import (the bounds rule), and the lend
-//! is given back on every path out.
+//! leaves the domain of the driver on every path out. Its IOVA run goes back only
+//! after a read the driver answered; after one that timed out or failed the
+//! run is held until the driver restarts, so a write still queued on the
+//! drive cannot land in the frames of a later lend.
 
 use super::direct_pick::one_of_length;
 use super::error::VolumeError;
 use super::plan_read::read_plan;
 use crate::hardware::block_device::import_read_rule::{plan, Ask, Extent, Refusal, PAGE, SECTOR};
 use crate::hardware::block_device::{lent_reader, BlockDeviceError};
-use crate::hardware::broker::dma::import::{give_back, lend_surface, LendRefusal, LEND_PAGES_MAX};
+use crate::hardware::broker::dma::import::{
+    after_read, give_back, hold_back, lend_surface, AfterRead, LendRefusal, LEND_PAGES_MAX,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum DirectError {
@@ -67,6 +72,10 @@ pub(crate) fn direct_read(
     let pages = usize::try_from(r.pages).map_err(|_| DirectError::Bounds(Refusal::Overflow))?;
     let lent = lend_surface(lender, handle, driver, pages).map_err(DirectError::Lend)?;
     let done = (lent_read.read)(r.lba, span, lent.iova).map_err(DirectError::Device);
-    give_back(driver, lent.id);
+    // A read the driver did not answer may still land: its run is held.
+    match after_read(&done) {
+        AfterRead::GiveBack => give_back(driver, lent.id),
+        AfterRead::Hold => hold_back(driver, lent.id),
+    }
     done.map(|()| len)
 }

@@ -91,3 +91,22 @@ pub(crate) fn admit_surface(
 pub(crate) fn lent_pages(held: usize, wanted: usize) -> usize {
     wanted.min(held)
 }
+
+/// What becomes of the IOVA of a lend run once its read returns.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum AfterRead {
+    /// The driver answered the read: it is finished, the run goes back.
+    GiveBack,
+    /// The read failed, timed out or came back garbled, and may still be
+    /// in the queue of the drive: the frames leave the domain, but the run is
+    /// held from every later lend until the domain of the driver goes with it.
+    Hold,
+}
+
+/// A run goes back only after a read the driver answered.
+pub(crate) fn after_read<E>(done: &Result<(), E>) -> AfterRead {
+    match done {
+        Ok(()) => AfterRead::GiveBack,
+        Err(_) => AfterRead::Hold,
+    }
+}

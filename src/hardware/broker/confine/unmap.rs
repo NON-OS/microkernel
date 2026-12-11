@@ -36,3 +36,15 @@ pub(in crate::hardware::broker) fn unmap(pid: u32, iova: u64, length: u64, confi
     iova::give_back(c, iova, length);
     true
 }
+
+/// As `unmap`, for a run a device may still write: the mapping goes, the
+/// invalidation waited on, so a late write faults; the run is not given
+/// back, so no later mapping lies under that write. It returns to use only
+/// with the domain of the capsule, when the driver restarts.
+pub(in crate::hardware::broker) fn unmap_held(pid: u32, iova: u64, length: u64) -> bool {
+    let mut all = CAPSULES.lock();
+    let Some(c) = all.iter_mut().find(|c| c.pid == pid) else {
+        return true;
+    };
+    c.domain.unmap(iova, length as usize).is_ok()
+}
