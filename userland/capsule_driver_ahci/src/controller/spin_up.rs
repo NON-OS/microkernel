@@ -35,8 +35,10 @@ pub fn spin_up(regs: Regs, cap: u32, pi: u32, count: u8) {
     for i in (0..core::cmp::min(count as usize, MAX_PORTS)).filter(|i| pi & (1u32 << i) != 0) {
         let at = PORT_BASE + i as u32 * PORT_STRIDE + PORT_CMD;
         /*
-         * SAFETY: eKisNonos <ekisanon@proton.me> - `regs` maps the ABAR of this controller and
-         * `pi` holds only ports whose registers lie inside the window.
+         * SAFETY: `regs` is the ABAR mapping open() made, still held by its
+         * BrokerHandles, and `pi` is masked by ports_in_window(mmio.length)
+         * there (setup/open.rs), so port `i` whole register block, PxCMD
+         * included, lies inside the mapped window.
          */
         unsafe {
             regs.w32(at, regs.r32(at) | bits);

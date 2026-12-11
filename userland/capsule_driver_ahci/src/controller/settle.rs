@@ -48,8 +48,10 @@ fn any_detecting(regs: Regs, pi: u32, max_ports: u8) -> bool {
     let count = core::cmp::min(max_ports as usize, MAX_PORTS);
     (0..count).filter(|i| pi & (1u32 << i) != 0).any(|i| {
         /*
-         * SAFETY: eKisNonos <ekisanon@proton.me> - `regs` maps the ABAR of this controller and
-         * PxSSTS of an implemented port lies inside it.
+         * SAFETY: `regs` is the ABAR mapping open() made, still held by its
+         * BrokerHandles, and `pi` is masked by ports_in_window(mmio.length)
+         * there (setup/open.rs), the whole register block of so port `i`, PxSSTS
+         * included, lies inside the mapped window.
          */
         let ssts = unsafe { regs.r32(PORT_BASE + i as u32 * PORT_STRIDE + PORT_SSTS) };
         ssts & SSTS_DET_MASK == SSTS_DET_DETECTING
