@@ -40,7 +40,7 @@ mod typed;
 use alloc::vec;
 
 use nonos_libc::procstat_header as ph;
-use nonos_libc::{heap_init_sized, mk_args, mk_exit, mk_tty_query, ARGV_BYTES_MAX};
+use nonos_libc::{heap_init_sized, slice::bytes::args_into, mk_exit, mk_tty_query, ARGV_BYTES_MAX};
 
 use failed::Failed;
 use pure::args::{ask, Ask};
@@ -64,7 +64,7 @@ const HEAP: usize = read::bench::BYTES + (16 << 20);
 
 fn run() -> Result<(), Failed> {
     let mut argv = vec![0u8; ARGV_BYTES_MAX];
-    let rc = mk_args(argv.as_mut_ptr(), argv.len());
+    let rc = args_into(&mut argv[..]);
     let n = usize::try_from(rc).map_err(|_| Failed::Argv(rc))?;
     let wanted = ask(argv.get(..n).unwrap_or(&[])).map_err(Failed::Args)?;
     if wanted == Ask::Seal && mk_tty_query(1).is_some() {

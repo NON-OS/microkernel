@@ -20,7 +20,7 @@ use alloc::vec;
 use alloc::vec::Vec;
 
 use nonos_hwreport::pci::Function;
-use nonos_libc::{mk_device_list, DeviceRecord};
+use nonos_libc::{mk_device_list, slice::broker::device_list, DeviceRecord};
 
 use crate::pure::pci::{function, Record};
 
@@ -30,7 +30,7 @@ pub fn pci() -> Result<Vec<Function>, i64> {
     let total = mk_device_list(0, core::ptr::null_mut(), 0);
     let total = usize::try_from(total).map_err(|_| total)?;
     let mut buf = vec![DeviceRecord::empty(); total];
-    let n = mk_device_list(0, buf.as_mut_ptr(), total as u64);
+    let n = device_list(0, &mut buf[..total as usize]);
     let n = usize::try_from(n).map_err(|_| n)?;
     Ok(buf.iter().take(n).filter_map(|d| function(&record(d))).collect())
 }

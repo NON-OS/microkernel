@@ -19,7 +19,7 @@
 
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_idle_ms, mk_stdin_read, Deadline};
+use nonos_libc::{mk_idle_ms, slice::bytes::stdin_read, Deadline};
 
 use crate::failed_send::SendFailed;
 use crate::pure::code::{line_done, LINE_MAX};
@@ -33,7 +33,7 @@ pub fn line() -> Result<Vec<u8>, SendFailed> {
     let (mut got, mut buf) = (Vec::new(), [0u8; LINE_MAX]);
     while !line_done(&got) {
         let room = LINE_MAX - got.len();
-        let n = mk_stdin_read(buf.as_mut_ptr(), room as u64);
+        let n = stdin_read(&mut buf[..room as usize]);
         match usize::try_from(n) {
             Ok(0) if deadline.expired() => return Err(SendFailed::NoCode(ETIMEDOUT)),
             Ok(0) => {
