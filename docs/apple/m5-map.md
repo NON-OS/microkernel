@@ -113,7 +113,14 @@ arm, feed, disarm and restart on its second timer at 24 MHz) is tested on
 the host; the stage hands its window to the kernel as `apple,wdt`, and a
 reboot goes through it (an Apple machine has no PSCI), falling back to
 The stranded line of PSCI if the machine is still up 150 ms later. Missing: a
-reboot on the machine. Missing: power domains, SMC keys
+reboot on the machine. The protocol of the SMC (`smc.rs`, Asahi Linux
+`macsmc.c` at 201be96: endpoint 0x20, its shared buffer checked to lie
+wholly in the SRAM of the SMC, one command out at a time, an answer taken only
+with the id of that command, notifications told apart) is tested and fuzzed on
+the host; Linux takes any answer as those of the outstanding command, here one of
+another id or with nothing out is set aside. Missing: the SMC started on
+the machine, which of its windows is SRAM on the M5, and the keys
+(battery, lid, power button, power off). Missing: power domains, SMC keys
 (battery, thermals, lid, power button) through RTKit, sleep, and the
 watchdog.
 

@@ -152,4 +152,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "smc"
+path = "fuzz_targets/smc.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]

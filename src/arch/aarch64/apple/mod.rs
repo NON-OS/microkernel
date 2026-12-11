@@ -54,6 +54,8 @@ pub mod rtkit_session;
 mod rtkit_session_system;
 pub mod rtkit_session_types;
 pub mod rtkit_system;
+pub mod smc;
+pub mod smc_types;
 pub mod sysregs;
 pub mod wdt;
 pub mod wdt_window;
