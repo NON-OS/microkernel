@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};
+use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
 
 const WM_MAGIC: u32 = 0x4E57_4D50;
 const WM_VERSION: u16 = 1;
@@ -29,7 +29,7 @@ const TIMEOUT_MS: u64 = 150;
 pub fn focused_owner() -> Option<u32> {
     let name = b"wm";
     let (mut port, mut pid) = (0u32, 0u32);
-    if mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid) < 0 || port == 0 {
+    if service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid)) < 0 || port == 0 {
         return None;
     }
     let mut tx = [0u8; HDR_LEN];
