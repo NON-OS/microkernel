@@ -13,7 +13,7 @@ linux --box allow:/tmp/out,/home/work python3 build.py
 linux --box allow:/tmp/out,net:api.example.com:443 python3 agent.py
 ```
 
-The Terminal keeps eight words of a line, so after `linux --box <box>` a program has five words for itself and its arguments; give a script with `sh -c '...'` as one word.
+The Terminal takes at most 64 words on a line, so after `linux --box <box>` a program has 61 words for itself and its arguments ([`userland/nonos_shell/src/parse/types.rs:19`](../../userland/nonos_shell/src/parse/types.rs#L19 "MAX_ARGS")).
 
 ## The boxes
 

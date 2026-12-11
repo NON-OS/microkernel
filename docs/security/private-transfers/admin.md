@@ -4,8 +4,8 @@
 deployment, how anyone checks it, and what that costs.
 
 The pool has no owner, guardian, pause, upgrade proxy, `delegatecall`,
-`selfdestruct` or setter. `tools/check_no_privilege.py` and
-`tools/check_reentrancy.py` pass every source with 0 findings, in CI.
+`selfdestruct` or setter. `nox/vyper/tools/check_no_privilege.py` and
+`nox/vyper/tools/check_reentrancy.py` pass every source with 0 findings, in CI.
 
 | Fixed at deployment | How anyone checks it |
 |---|---|

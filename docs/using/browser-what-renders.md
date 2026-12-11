@@ -87,7 +87,7 @@ The real-hardware report for this path covers browser traffic over Wi-Fi on the 
 ## Where this comes from
 
 - Open the Browser
-  - Launcher entries: `LAUNCHER_APPS` in `userland/capsule_desktop_shell/src/state/apps.rs`; home page shortcuts: `SHORTCUTS` in `userland/capsule_browser/src/browser/paint/home_page/shortcut_data.rs`.
+  - Launcher entries: `LAUNCHER_APPS` in [`userland/capsule_desktop_shell/src/state/apps/table.rs:23-56`](../../userland/capsule_desktop_shell/src/state/apps/table.rs#L23-L56 "LAUNCHER_APPS"); home page shortcuts: `SHORTCUTS` in [`userland/capsule_browser/src/browser/paint/start/shortcut_data.rs:23-28`](../../userland/capsule_browser/src/browser/paint/start/shortcut_data.rs#L23-L28 "SHORTCUTS").
   - Optional at setup: `OPTIONAL` in `userland/policy_proto/src/apps/table.rs`; off on three boot profiles: `withheld` in [`src/userspace/init/app_choice/profile.rs:36-42`](../../src/userspace/init/app_choice/profile.rs#L36-L42 "withheld").
   - Left out of airgapped images: `networkFeatures` in [`tools/nix/config.nix:50-58`](../../tools/nix/config.nix#L50-L58 "networkFeatures"); the toolbar: `on_toolbar` in `userland/capsule_browser/src/browser/event/on_toolbar.rs`.
 - Open a page or search
@@ -111,7 +111,7 @@ The real-hardware report for this path covers browser traffic over Wi-Fi on the 
   - The `.onion` names: `is_onion` and `for_host` in [`userland/nonos_route_link/src/pick.rs:103-126`](../../userland/nonos_route_link/src/pick.rs#L103-L126 "for_host"); everything a `.onion` page loads: `for_page` in [`userland/capsule_browser/src/browser/net/mixnet/way.rs:95-98`](../../userland/capsule_browser/src/browser/net/mixnet/way.rs#L95-L98 "for_page").
   - No fallback: `absent` in [`userland/capsule_browser/src/browser/net/mixnet/refusal.rs:58-71`](../../userland/capsule_browser/src/browser/net/mixnet/refusal.rs#L58-L71 "direct"), `direct` in [`userland/capsule_browser/src/browser/net/mixnet/way.rs:120-122`](../../userland/capsule_browser/src/browser/net/mixnet/way.rs#L120-L122 "direct"); the switch to Tor: `SWITCH` in [`userland/capsule_browser/src/browser/fetch/exits/rule.rs:55`](../../userland/capsule_browser/src/browser/fetch/exits/rule.rs#L55 "SWITCH"), `switch_to_anyone` in [`userland/capsule_browser/src/browser/fetch/exits/offer.rs:54-63`](../../userland/capsule_browser/src/browser/fetch/exits/offer.rs#L54-L63 "SWITCH").
 - Your own SOCKS5 proxy
-  - The address bar line: `network_line` in `userland/capsule_browser/src/browser/settings/panel.rs:30-37`; no password: `hello` in [`userland/capsule_browser/src/browser/fetch/socks/hello.rs:20-26`](../../userland/capsule_browser/src/browser/fetch/socks/hello.rs#L20-L26 "hello").
+  - The address bar line: `network_line` in [`userland/capsule_browser/src/browser/settings/network_line.rs:33-40`](../../userland/capsule_browser/src/browser/settings/network_line.rs#L33-L40 "network_line"); no password: `hello` in [`userland/capsule_browser/src/browser/fetch/socks/hello.rs:20-26`](../../userland/capsule_browser/src/browser/fetch/socks/hello.rs#L20-L26 "hello").
   - Host and port rules: `parse_socks5` in [`userland/capsule_browser/src/browser/proxy/parse_socks5.rs:21-34`](../../userland/capsule_browser/src/browser/proxy/parse_socks5.rs#L21-L34 "parse_socks5"); the name sent to the proxy: `request` in `userland/capsule_browser/src/browser/fetch/socks/request.rs`.
 - How long a page may wait
   - The waits: `budget` in [`userland/capsule_browser/src/browser/fetch/budget.rs:68-74`](../../userland/capsule_browser/src/browser/fetch/budget.rs#L68-L74 "budget"); a response shown as far as it got: `expire` in [`userland/capsule_browser/src/browser/fetch/expire.rs:24-37`](../../userland/capsule_browser/src/browser/fetch/expire.rs#L24-L37 "expire"); asking again every second: `HOLD_MS` in [`userland/capsule_browser/src/browser/fetch/socks/hold.rs:38`](../../userland/capsule_browser/src/browser/fetch/socks/hold.rs#L38 "HOLD_MS").
@@ -140,7 +140,7 @@ The real-hardware report for this path covers browser traffic over Wi-Fi on the 
 - When a page does not load
   - The error page: `render_error` in [`userland/capsule_browser/src/browser/fetch/render_error.rs:26-41`](../../userland/capsule_browser/src/browser/fetch/render_error.rs#L26-L41 "render_error"); the reasons: `words` in `userland/capsule_browser/src/browser/fetch/words.rs` and `reason` in `userland/capsule_browser/src/browser/fetch/tls_reason.rs`.
 - What is tested
-  - The PCI ID of the Wi-Fi chip: `PCI_DEVICE_RTL8821CE` in `userland/capsule_driver_rtl8821ce/src/constants/mod.rs:25-26`.
+  - The PCI IDs of the Wi-Fi chip: `PCI_VENDOR_REALTEK` and `RTL8821CE_DEVICE_IDS` in [`userland/capsule_driver_rtl8821ce/src/constants/pci.rs:21-25`](../../userland/capsule_driver_rtl8821ce/src/constants/pci.rs#L21-L25 "PCI_VENDOR_REALTEK").
 
 ## See also
 

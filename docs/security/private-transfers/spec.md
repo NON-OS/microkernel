@@ -7,7 +7,7 @@ words, and what `settle` checks and does.
 
 A transfer is a fixed 1,506-byte record: a 272-byte header of fourteen
 big-endian fields packed with no padding, then 1,234 bytes of note
-ciphertext (`src/shield_record.vy`).
+ciphertext (`nox/vyper/src/shield_record.vy`).
 
 | Bytes | Field | Rule |
 |---|---|---|
@@ -31,7 +31,7 @@ recipient (1,186 bytes) and the outgoing seal of the sender (48 bytes); see
 ## The public words
 
 The proof is checked against 66 words, each below p, which the pool builds
-from the record and its own state (`src/shield_statement.vy`), in order:
+from the record and its own state (`nox/vyper/src/shield_statement.vy`), in order:
 
 chain id (1) · pool address (5) · payee (5) · current root `R_old` (4) ·
 membership root `R_mem` (4) · `R'` (4) · `n` (1) · `nf0`, `nf1`, `cm0`,
@@ -72,7 +72,7 @@ In this order; any failure reverts the whole transaction:
 ## Roots
 
 `root_0` is the root of the empty Poseidon2 tree, a constant in
-`src/shield_ring.vy`: Poseidon2 over Goldilocks, width 8, x^7, node(l, r)
+`nox/vyper/src/shield_ring.vy`: Poseidon2 over Goldilocks, width 8, x^7, node(l, r)
 the first four lanes of perm(l || r), the zero leaf [0, 0, 0, 0], height 32
 (NON-OS/STARKs `spec/poseidon2`; `tests/vectors/poseidon2`). The proof of each transfer shows its own insertion of the
 subtree `[cm0, cm1, cm2, 0]` at position `n` takes `R_old` to `R'`; the pool

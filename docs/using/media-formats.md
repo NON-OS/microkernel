@@ -19,7 +19,7 @@ GIF animation is not played: the first frame is shown
 | App | Formats | Limits | Where |
 |---|---|---|---|
 | Music (`audio_player`) | MP3 (the vendored minimp3 decoder) | | `userland/capsule_audio_player/src/decode/minimp3_sys.rs` |
-| Music | WAV, integer PCM, 8, 16 or 24 bits, any channel count | 8,000 to 384,000 samples a second, resampled to 48 kHz | `userland/capsule_audio_player/src/decode/wav_pcm.rs`, `src/resample.rs` |
+| Music | WAV, integer PCM, 8, 16 or 24 bits, any channel count | 8,000 to 384,000 samples a second, resampled to 48 kHz | `userland/capsule_audio_player/src/decode/wav_pcm.rs`, `userland/capsule_audio_player/src/resample.rs` |
 
 FLAC, Ogg Vorbis, Opus and AAC are not read. Floating-point WAV is refused.
 

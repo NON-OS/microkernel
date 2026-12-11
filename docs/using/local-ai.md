@@ -152,7 +152,7 @@ The code behind each section, at the commit in the footer.
 
 - Start a chat
   - The `qwen` rules: `HELP` in [`userland/capsule_terminal/src/command/builtin/qwen/help.rs:20-53`](../../userland/capsule_terminal/src/command/builtin/qwen/help.rs#L20-L53 "HELP").
-  - The dock and Launchpad window: `open` in `userland/capsule_desktop_shell/src/apps_off/qwen.rs`.
+  - The dock and Launchpad window: `open` in [`userland/capsule_desktop_shell/src/apps_off/qwen/run.rs:36-65`](../../userland/capsule_desktop_shell/src/apps_off/qwen/run.rs#L36-L65 "open").
   - The default tier order: `resolve` in [`userland/capsule_model_fetch/src/default_tier.rs:68-70`](../../userland/capsule_model_fetch/src/default_tier.rs#L68-L70 "resolve"), the rule itself `resolve_in` in [`userland/capsule_model_fetch/src/default_tier/rule.rs:23-46`](../../userland/capsule_model_fetch/src/default_tier/rule.rs#L23-L46 "resolve_in").
 - How it runs, and why it is offline
   - The three `qwenchat` builds: `userland/linux_userland/Userland.mk`.

@@ -16,9 +16,9 @@ The code behind each section, at the commit in the footer.
   - Setup starts on no network: `NO_NETWORK` in [`userland/capsule_setup_wizard/src/render/screens/network.rs:10`](../../../userland/capsule_setup_wizard/src/render/screens/network.rs#L10 "NO_NETWORK"), and the wired-card line is in `userland/capsule_setup_wizard/src/render/screens/network_lines.rs`.
 - Which networks can be joined
   - The join engine `nonos_wifi_core` and its WPA2, WPA3 and CCMP-128 choice: `select` in [`userland/nonos_wifi_core/src/rsn/select/choose.rs:23-40`](../../../userland/nonos_wifi_core/src/rsn/select/choose.rs#L23-L40 "select").
-  - Open networks refused: `OpenNetwork` in `userland/nonos_wifi_core/src/mlme/beacon.rs:50-52`.
-  - Access points for 802.11n stations only refused: `NeedsHt` in `userland/nonos_wifi_core/src/mlme/beacon.rs:58-60`.
-  - WPA2 retry after a WPA3 join that did not finish: `retry_with_psk` in `userland/capsule_driver_rtl8821ce/src/serve/connect.rs:156-165`.
+  - Open networks refused: `OpenNetwork` in [`userland/nonos_wifi_core/src/mlme/judge.rs:50`](../../../userland/nonos_wifi_core/src/mlme/judge.rs#L50 "OpenNetwork").
+  - Access points for 802.11n stations only refused: `NeedsHt` in [`userland/nonos_wifi_core/src/mlme/judge.rs:57-58`](../../../userland/nonos_wifi_core/src/mlme/judge.rs#L57-L58 "requires_ht").
+  - WPA2 retry after a WPA3 join that did not finish: `retry_with_psk` in [`userland/nonos_wifi_core/src/softmac/join/attempt.rs:68-72`](../../../userland/nonos_wifi_core/src/softmac/join/attempt.rs#L68-L72 "retry_with_psk").
 - Remember networks
   - Four saved networks: `SLOTS` in [`userland/nonos_wifi_client/src/saved/list.rs:20-21`](../../../userland/nonos_wifi_client/src/saved/list.rs#L20-L21 "SLOTS").
   - Saved only on a boot that keeps data: `commit` in [`userland/capsule_setup_wizard/src/render/screens/commit.rs:21-52`](../../../userland/capsule_setup_wizard/src/render/screens/commit.rs#L21-L52 "commit") and `apply` in [`userland/capsule_policy/src/restore/apply.rs:31-33`](../../../userland/capsule_policy/src/restore/apply.rs#L31-L33 "apply").
@@ -28,7 +28,7 @@ The code behind each section, at the commit in the footer.
   - Eight empty scans at boot: `EMPTY_PASSES_MAX` in [`userland/capsule_net_core/src/autojoin/machine.rs:41`](../../../userland/capsule_net_core/src/autojoin/machine.rs#L41 "due").
 - What the status shows
   - The `Status` lines: `link` in [`userland/capsule_settings/src/settings/ui/live_no_driver.rs:21-42`](../../../userland/capsule_settings/src/settings/ui/live_no_driver.rs#L21-L42 "no_driver") and `no_driver` in [`userland/capsule_settings/src/settings/ui/live_no_driver.rs:21-36`](../../../userland/capsule_settings/src/settings/ui/live_no_driver.rs#L21-L36 "no_driver").
-  - Driver stages: `DriverStage` in `userland/nonos_wifi_client/src/driver/stage.rs:19-63`.
+  - Driver stages: `DriverStage` in [`userland/nonos_wifi_client/src/driver/stage_kind.rs:17-32`](../../../userland/nonos_wifi_client/src/driver/stage_kind.rs#L17-L32 "DriverStage").
   - The `ifconfig` line: `run` in [`userland/capsule_terminal/src/command/builtin/nox/ifconfig.rs:33-54`](../../../userland/capsule_terminal/src/command/builtin/nox/ifconfig.rs#L33-L54 "run").
 - Join errors
   - The `Last join` texts: `join_text` in [`userland/nonos_wifi_client/src/driver/join_text.rs:18-39`](../../../userland/nonos_wifi_client/src/driver/join_text.rs#L18-L39 "join_text").
