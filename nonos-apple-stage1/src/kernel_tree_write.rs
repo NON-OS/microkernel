@@ -48,6 +48,12 @@ pub fn write(
     if let Some((path, _, _)) = &uart {
         w.prop_strings("stdout-path", &[path.as_str()])?;
     }
+    let mut cuts = [0u8; 96];
+    let live = plan.cuts.iter().filter(|c| **c != 0).zip(cuts.chunks_exact_mut(8));
+    let n = live.map(|(c, out)| out.copy_from_slice(&c.to_be_bytes())).count();
+    if n > 0 {
+        w.prop("nonos,mmu-cuts", &cuts[..n * 8])?;
+    }
     w.end_node()?;
 
     w.begin_node(Name::new("memory", Some(m.dram_base)).as_str())?;
@@ -63,6 +69,15 @@ pub fn write(
     w.prop_cells("reg", &reg2(plan.reserved.0, plan.reserved.1))?;
     w.prop("no-map", &[])?;
     w.end_node()?;
+    // CTRR C, read only to the secondary cores: no kernel write may land
+    // there (m1n1 reserves it too). Its upper bound is its last page.
+    let [lwr, upr, ..] = plan.cuts;
+    if lwr != 0 && upr >= lwr {
+        w.begin_node(Name::new("apple-ctrr", Some(lwr)).as_str())?;
+        w.prop_cells("reg", &reg2(lwr, upr + 0x1000 - lwr))?;
+        w.prop("no-map", &[])?;
+        w.end_node()?;
+    }
     w.end_node()?;
 
     crate::kernel_tree_cpus::write(&mut w, m, plan)?;

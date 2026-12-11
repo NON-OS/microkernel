@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel's direct map: every physical page of RAM reachable at its
+//! The direct map of the kernel: every physical page of RAM reachable at its
 //! address plus `KERNEL_SPACE_START`.
 //!
 //! Shared code turns a physical address into a pointer by adding that constant,
@@ -27,7 +27,7 @@ use core::sync::atomic::{AtomicU64, Ordering};
 
 use super::geometry::{BLOCK_2M, ENTRIES, GIB};
 use super::l1_span::{l2_for, Half};
-use super::{image_map, kernel_va, PageAttributes};
+use super::{cut_l3, image_map, kernel_va, PageAttributes};
 
 /// The first physical address the direct map could not reach, or `u64::MAX`.
 static DIRECT_END: AtomicU64 = AtomicU64::new(u64::MAX);
@@ -59,11 +59,15 @@ pub(super) unsafe fn map_direct_range(base: u64, size: u64) {
             return;
         };
         let l2_idx = ((phys / BLOCK_2M) % ENTRIES as u64) as usize;
-        // The image's blocks keep the page-by-page permissions they have one
+        // The blocks of the image keep the page-by-page permissions they have one
         // to one: the kernel runs from here once it moves, so text must stay
         // executable and read only, and nothing else of it executable.
         if !image_map::overlaps_image(phys) {
-            l2.set_block(l2_idx, phys, &attrs);
+            let cut = cut_l3::cut_inside(phys)
+                && cut_l3::map_cut_block(l2, l2_idx, phys, Half::Direct, &attrs);
+            if !cut {
+                l2.set_block(l2_idx, phys, &attrs);
+            }
         } else if !image_map::map_image_block(l2, l1_idx, l2_idx, phys, &attrs) {
             l2.set_block(l2_idx, phys, &attrs);
             kernel_va::high_short();

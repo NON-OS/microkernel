@@ -14,10 +14,10 @@ use crate::arch::fdt::find::iommus::{iommus as kernel_iommus, Iommus};
 use crate::arch::fdt::find::mtp::{find as kernel_mtp, MtpInfo};
 use crate::arch::fdt::parser::Fdt;
 use crate::fixture::*;
-use crate::kernel_tree::{self, Plan};
+use crate::kernel_tree;
 use crate::machine;
 
-const PLAN: Plan = Plan { reserved: (0x100_0000_0000, 0x40_0000), spin_table: 0x100_0010_0000 };
+use super::kernel_tree_tests::PLAN;
 /// Where arm-io child address 0 lands in the fixture.
 const IO: u64 = 0x2_1000_0000;
 const OFFSETS: [u64; 6] = [0, 0x14000, 0x30000, 0x34000, 0x28000, 0x2c000];

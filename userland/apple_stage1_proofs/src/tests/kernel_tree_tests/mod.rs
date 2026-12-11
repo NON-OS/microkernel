@@ -1,8 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The tree the stage hands the kernel, read back by the kernel's own
+//! The tree the stage hands the kernel, read back by the kernel
 //! finders from what `machine::read` took out of an M5-shaped ADT: RAM from
-//! 1 TiB, the AIC3 and its event register, every core's MPIDR and its own
-//! spin-table slot, the tick on line 18, the stage's pages reserved and the
+//! 1 TiB, the AIC3 and its event register, every core MPIDR and its own
+//! spin-table slot, the tick on line 18, the stage pages reserved and the
 //! console named.
 
 use crate::adt::Adt;
@@ -14,7 +14,8 @@ use crate::fixture::*;
 use crate::kernel_tree::{self, Plan};
 use crate::machine::{self, Machine};
 
-const PLAN: Plan = Plan { reserved: (0x100_0000_0000, 0x40_0000), spin_table: 0x100_0010_0000 };
+pub(crate) const PLAN: Plan =
+    Plan { reserved: (0x100_0000_0000, 0x40_0000), spin_table: 0x100_0010_0000, cuts: [0; 12] };
 
 fn machine_of(blob: &[u8]) -> Machine {
     machine::read(&Adt::new(blob).unwrap()).unwrap()

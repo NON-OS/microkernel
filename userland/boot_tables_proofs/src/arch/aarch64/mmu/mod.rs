@@ -20,6 +20,8 @@ pub mod attributes {
 }
 #[path = "../../../../../../src/arch/aarch64/mmu/boot_devices.rs"]
 mod boot_devices;
+#[path = "../../../../../../src/arch/aarch64/mmu/cut_l3.rs"]
+mod cut_l3;
 #[path = "../../../../../../src/arch/aarch64/mmu/direct_map.rs"]
 mod direct_map;
 #[path = "../../../../../../src/arch/aarch64/mmu/geometry.rs"]

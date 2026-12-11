@@ -2027,6 +2027,7 @@
    "src/arch/aarch64/boot/stack/types.rs",
    "src/arch/aarch64/mmu/attributes",
    "src/arch/aarch64/mmu/boot_devices.rs",
+   "src/arch/aarch64/mmu/cut_l3.rs",
    "src/arch/aarch64/mmu/direct_map.rs",
    "src/arch/aarch64/mmu/geometry.rs",
    "src/arch/aarch64/mmu/granule",
