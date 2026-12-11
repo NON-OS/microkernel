@@ -18,9 +18,18 @@
 use crate::body_step::{step, Step};
 
 #[test]
-fn bytes_are_always_kept() {
+fn bytes_are_kept_until_the_deadline() {
     assert_eq!(step(1, false, false), Step::Keep);
-    assert_eq!(step(16_384, true, true), Step::Keep, "a full chunk outranks both flags");
+    assert_eq!(step(16_384, true, false), Step::Keep, "a full chunk outranks the close");
+}
+
+/// A peer that keeps sending past the deadline is cut, however steadily it
+/// sends (NKA-2026-123).
+#[test]
+fn bytes_past_the_deadline_end_the_fetch() {
+    assert_ne!(step(1, false, true), Step::Keep);
+    assert_eq!(step(1, false, true), Step::Late);
+    assert_eq!(step(16_384, true, true), Step::Late);
 }
 /*
  * The failure this exists for. A 370 kB consensus arrives in segments with gaps

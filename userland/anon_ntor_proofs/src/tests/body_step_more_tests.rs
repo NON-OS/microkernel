@@ -33,7 +33,7 @@ fn the_decision_table_is_complete_and_ends_only_where_it_should() {
             for expired in [false, true] {
                 let decision = step(read, closed, expired);
                 if read > 0 {
-                    assert_eq!(decision, Step::Keep);
+                    assert_eq!(decision, if expired { Step::Late } else { Step::Keep });
                     continue;
                 }
                 if matches!(decision, Step::Drain | Step::Stop) {

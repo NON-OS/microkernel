@@ -58,6 +58,11 @@ impl Job {
             let closed = read == 0 && finished(tcp_port, self.handle);
             match step(read, closed, now >= self.deadline) {
                 Step::Keep => self.raw.extend_from_slice(&chunk[..read]),
+                Step::Late => {
+                    let line = b"dir answer still arriving past its deadline";
+                    trace::say_addr(line, self.address, self.dir_port);
+                    return Progress::Fail;
+                }
                 /*
                  * A peer that has sent its FIN may still have bytes queued
                  * here, so the close is drained, and what it yields is kept.

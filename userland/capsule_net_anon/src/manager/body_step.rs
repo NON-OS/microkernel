@@ -20,6 +20,10 @@
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Step {
     Keep,
+    /// Bytes still arriving once the deadline has passed: a peer trickling
+    /// its answer is cut there, not kept for as long as it sends
+    /// (NKA-2026-123).
+    Late,
     Drain,
     Stop,
     Wait,
@@ -41,7 +45,7 @@ pub enum Step {
 ///
 pub fn step(read: usize, closed: bool, expired: bool) -> Step {
     if read > 0 {
-        return Step::Keep;
+        return if expired { Step::Late } else { Step::Keep };
     }
     if closed {
         return Step::Drain;
