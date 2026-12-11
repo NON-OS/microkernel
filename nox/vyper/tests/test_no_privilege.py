@@ -1,0 +1,79 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+"""E10: the privilege check passes every source in src/ and refuses each
+privileged or upgrade pattern, including with fuzzed identifiers."""
+
+import glob
+import os
+import sys
+
+import pytest
+from hypothesis import given, settings, strategies as st
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+from check_no_privilege import findings  # noqa: E402
+
+HEAD = "# pragma version 0.4.3\n"
+REFUSED = {
+    "owner gate": "keeper: address\n@external\ndef f():\n    assert msg.sender == self.keeper\n",
+    "immutable gate": "k: immutable(address)\n@deploy\ndef __init__():\n    k = msg.sender\n"
+                      "@external\ndef f():\n    assert k == msg.sender\n",
+    "module gate": "import m\n@external\ndef f():\n    assert msg.sender != m.boss\n",
+    "member gate": "ks: DynArray[address, 3]\n@external\ndef f():\n    assert msg.sender in self.ks\n",
+    "selfdestruct": "@external\ndef f():\n    selfdestruct(msg.sender)\n",
+    "delegate": "@external\ndef f(t: address):\n    raw_call(t, b'', is_delegate_call=True)\n",
+    "proxy": "@external\ndef f(t: address):\n    x: address = create_minimal_proxy_to(t)\n",
+    "blueprint": "@external\ndef f(t: address):\n    x: address = create_from_blueprint(t)\n",
+    "origin": "@external\ndef f() -> address:\n    return tx.origin\n",
+    "setter": "x: uint256\n@external\ndef set_fee(v: uint256):\n    self.x = v\n",
+    "pause var": "paused: public(bool)\n",
+    "upgrade": "@external\ndef upgrade_to(v: address):\n    pass\n",
+    "admins": "admins: HashMap[address, bool]\n",
+}
+ALLOWED = {
+    "object role": "struct O:\n    buyer: address\nos: HashMap[uint256, O]\n"
+                   "@external\ndef f(i: uint256):\n    assert msg.sender == self.os[i].buyer\n",
+    "own credit": "credit: HashMap[address, uint256]\n@external\ndef f():\n"
+                  "    self.credit[msg.sender] = 0\n",
+    "local": "@external\ndef f(who: address):\n    assert msg.sender == who\n",
+}
+
+
+def test_sources_clean():
+    paths = sorted(glob.glob(os.path.join(HERE, "..", "src", "*.vy")))
+    assert paths
+    for p in paths:
+        with open(p) as f:
+            assert findings(f.read(), p) == []
+
+
+@pytest.mark.parametrize("case", sorted(REFUSED))
+def test_refused(case):
+    assert findings(HEAD + REFUSED[case]), case
+
+
+@pytest.mark.parametrize("case", sorted(ALLOWED))
+def test_allowed(case):
+    assert findings(HEAD + ALLOWED[case]) == [], case
+
+
+IDENT = st.from_regex(r"\A[a-z][a-z0-9]{0,11}\Z", fullmatch=True).filter(
+    lambda s: s not in {"def", "if", "in", "is", "or", "and", "not", "for", "pass",
+                        "self", "msg", "log", "assert", "return", "raise", "else"})
+
+
+@settings(max_examples=500, deadline=None)
+@given(var=IDENT, fn=IDENT)
+def test_any_stored_gate_refused(var, fn):
+    src = f"{HEAD}{var}x: address\n@external\ndef {fn}y():\n    assert msg.sender == self.{var}x\n"
+    assert any("msg.sender" in f for f in findings(src))
+
+
+@settings(max_examples=500, deadline=None)
+@given(var=IDENT, fn=IDENT)
+def test_any_object_role_allowed(var, fn):
+    src = (f"{HEAD}struct Q:\n    who: address\n{var}x: HashMap[uint256, Q]\n"
+           f"@external\ndef {fn}y(i: uint256):\n    assert msg.sender == self.{var}x[i].who\n")
+    assert not any("msg.sender" in f for f in findings(src))

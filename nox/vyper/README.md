@@ -28,6 +28,7 @@ Nothing here is deployed on any network, and nothing here has been audited.
 | `src/nox_flow.vy` | token pulls that must arrive whole, and sends |
 | `src/settle_ledger.vy` | credit, held funds, pools, the cap schedule |
 | `src/settle_pools.vy` | credit withdrawal, pool claims and rolls |
+| `tools/check_no_privilege.py` | fails on any privileged or upgrade path |
 | `tests/harness/` | test-only contracts: the modules initialised, a token |
 | `tests/spec.py` | the Lean specification as a Python oracle |
 
@@ -37,8 +38,11 @@ Nothing here is deployed on any network, and nothing here has been audited.
 cd nox/vyper
 pip install --require-hashes -r compiler.lock
 pip install -r tests/requirements.txt
+python3 -I tools/check_no_privilege.py src/*.vy
 python3 -m pytest -q -p no:cacheprovider tests
 ```
+
+CI runs the same steps in `.github/workflows/nox-vyper.yml`.
 
 ## What the tests show
 
@@ -46,4 +50,5 @@ python3 -m pytest -q -p no:cacheprovider tests
 |---|---|---|
 | `test_fee_split.py` | the split equals the spec on 7,000 fuzzed amounts over all of `uint256` and 12 boundaries | `split_sum`, `team_bounds`, `creators_bounds`, `work_bounds`, `split_exact` |
 | `test_ledger.py` | cap schedule, exact settlement credits, pull payouts, exact pool shares, rolls, fee tokens refused | `capAt_eq`, `settle_pays`, `withdraw_own` |
+| `test_no_privilege.py` | the check passes `src/` and refuses 13 privileged patterns and 500 fuzzed stored-address gates; allows per-object roles | `caller_irrelevant`, `team_no_power` |
 | `test_ledger_invariant.py` | 300 random sequences of 40 calls: balance equals credit plus held plus pooled, held under the cap, team credit falls only on its own withdrawal | `reachable_solvent`, `reachable_held_le_cap`, `team_only_receives` |

@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+"""Fails on any privileged or upgrade path in the NOX Vyper sources (E10).
+
+Each file is parsed by the parser of the pinned compiler and refused when:
+- it calls selfdestruct, raw_call (the only route to a delegate call) or a
+  builtin that deploys code (create_minimal_proxy_to, create_forwarder_to,
+  create_copy_of, create_from_blueprint);
+- it reads tx.origin;
+- it compares msg.sender with a contract-wide value (a storage variable,
+  immutable or constant, its own or those of a module). Comparing msg.sender with a
+  field of one stored object (the buyer of one order) is a role in that
+  object, not a privilege, and passes;
+- an external function or a contract-wide variable carries a governance
+  name (owner, admin, guardian, timelock, pause, upgrade, set_..., ...).
+Usage: check_no_privilege.py FILE.vy... ; exit 1 on any finding."""
+
+import re
+import sys
+
+import vyper.ast as va
+from vyper.ast import nodes
+
+BANNED_CALLS = {
+    "selfdestruct", "raw_call", "create_minimal_proxy_to", "create_forwarder_to",
+    "create_copy_of", "create_from_blueprint",
+}
+GOVERNANCE = re.compile(
+    r"(^|_)(owner|admin|governor|governance|guardian|timelock|operator|pause|"
+    r"unpause|paused|upgrade|implementation|migrate|kill|destroy|whitelist|"
+    r"allowlist|blacklist|denylist)(_|$|s$)|^set_|^set[A-Z]|^renounce|^transfer_own",
+    re.IGNORECASE,
+)
+
+
+def _is_sender(n):
+    return isinstance(n, nodes.Attribute) and n.attr == "sender" \
+        and isinstance(n.value, nodes.Name) and n.value.id == "msg"
+
+
+def _is_global(n, globals_, modules):
+    """A contract-wide value: self.x, an immutable or constant name, or a
+    module variable (mod.x)."""
+    if isinstance(n, nodes.Name):
+        return n.id in globals_
+    if isinstance(n, nodes.Attribute) and isinstance(n.value, nodes.Name):
+        return n.value.id == "self" or n.value.id in modules
+    return False
+
+
+def findings(source, name="<source>"):
+    """Every privileged or upgrade path in one Vyper source, as messages."""
+    tree = va.parse_to_ast(source)
+    out = []
+    globals_ = {d.target.id for d in tree.get_children(nodes.VariableDecl)}
+    modules = set()
+    for imp in tree.get_children((nodes.Import, nodes.ImportFrom)):
+        modules.add(imp.alias or imp.name.split(".")[-1])
+    for d in tree.get_children(nodes.VariableDecl):
+        if GOVERNANCE.search(d.target.id):
+            out.append(f"{name}:{d.lineno}: governance variable {d.target.id}")
+    for fn in tree.get_children(nodes.FunctionDef):
+        external = any(isinstance(x, nodes.Name) and x.id == "external"
+                       for x in fn.decorator_list)
+        if external and GOVERNANCE.search(fn.name):
+            out.append(f"{name}:{fn.lineno}: governance function {fn.name}")
+    for c in tree.get_descendants(nodes.Call):
+        if isinstance(c.func, nodes.Name) and c.func.id in BANNED_CALLS:
+            out.append(f"{name}:{c.lineno}: banned call {c.func.id}")
+    for a in tree.get_descendants(nodes.Attribute):
+        if a.attr == "origin" and isinstance(a.value, nodes.Name) and a.value.id == "tx":
+            out.append(f"{name}:{a.lineno}: tx.origin")
+    for cmp in tree.get_descendants(nodes.Compare):
+        pair = (cmp.left, cmp.right)
+        for x, y in (pair, pair[::-1]):
+            if _is_sender(x) and _is_global(y, globals_, modules):
+                out.append(f"{name}:{cmp.lineno}: msg.sender compared with a contract-wide value")
+    return out
+
+
+def main(paths):
+    bad = []
+    for p in paths:
+        with open(p) as f:
+            bad += findings(f.read(), p)
+    for line in bad:
+        print(line, file=sys.stderr)
+    print(f"check_no_privilege: {len(paths)} files, {len(bad)} findings")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

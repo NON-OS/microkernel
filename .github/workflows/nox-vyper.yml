@@ -1,0 +1,41 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Builds and tests the NOX Vyper contracts in nox/vyper. The compiler is
+# installed only by the wheel hash in nox/vyper/compiler.lock. The privilege
+# check fails the run on any owner, admin, pause, upgrade, delegate call or
+# self-destruct path (roadmap row E10); the suite compares the fee split with
+# the Lean specification and fuzzes the invariants of the ledger (E11).
+name: nox-vyper
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+    working-directory: nox/vyper
+
+jobs:
+  vyper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
+      - name: Install the pinned compiler and test tools
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/venv"
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/venv/bin/pip" install --require-hashes -r compiler.lock
+          "$RUNNER_TEMP/venv/bin/pip" install -r tests/requirements.txt
+          "$RUNNER_TEMP/venv/bin/vyper" --version
+      - name: No privileged or upgrade function
+        run: python3 -I tools/check_no_privilege.py src/*.vy
+      - name: Tests
+        run: python3 -m pytest -q -p no:cacheprovider tests
