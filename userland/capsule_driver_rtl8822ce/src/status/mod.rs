@@ -28,7 +28,7 @@ pub fn line(msg: &[u8]) {
     }
     let mut l = Line::resume(buf, HELD_LEN.load(Ordering::Relaxed));
     l.push(msg, |whole| {
-        let _ = nonos_libc::mk_debug(whole.as_ptr(), whole.len());
+        let _ = nonos_libc::slice::bytes::debug_line(&whole);
     });
     let (buf, len) = l.held();
     for (b, held) in buf.iter().zip(HELD.iter()) {
