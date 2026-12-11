@@ -60,18 +60,20 @@ impl Engine {
         (s.spec.draft_k as usize).min(wanted).min(context)
     }
 
-    /// Runs the draft for the sessions in `chosen` that use it, up to each
-    /// the room of one, filling their proposals.
+    /// Propose only for sessions with a row allowance in the target wave.
     pub(super) fn propose(
         &mut self,
         draft: &mut dyn Runner,
-        chosen: &[usize],
+        chosen: &[(usize, usize)],
     ) -> Result<(), IoError> {
         if self.draft.is_none() {
             return Ok(());
         }
-        let k: Vec<(usize, usize)> =
-            chosen.iter().map(|i| (*i, self.room(*i))).filter(|(_, k)| *k > 0).collect();
+        let k: Vec<(usize, usize)> = chosen
+            .iter()
+            .map(|&(i, cap)| (i, self.room(i).min(cap)))
+            .filter(|(_, k)| *k > 0)
+            .collect();
         let longest = k.iter().map(|(_, k)| *k).max().unwrap_or(0);
         for step in 0..longest {
             let (mut rows, mut tokens, mut last, mut who) =

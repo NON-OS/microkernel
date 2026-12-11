@@ -98,6 +98,9 @@ fn capped(cap: usize, drafted: bool) -> Vec<Receipt> {
         let d: Option<&mut dyn tide_engine::engine::Runner> =
             if drafted { Some(&mut draft) } else { None };
         let made = e.step(&mut Resident::new(cx), d, 8).unwrap();
+        if let Some(wave) = e.take_wave() {
+            assert!(wave.rows as usize <= cap, "{} rows in a {cap}-row wave", wave.rows);
+        }
         if made == 0 && e.status(0).sessions_active == 0 {
             break;
         }
