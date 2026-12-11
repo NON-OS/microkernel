@@ -5636,7 +5636,14 @@
  },
  "userland/city_neon": {
   "exclude": [],
-  "include": [],
+  "include": [
+   ".cargo",
+   "abi/event_log.toml",
+   "userland/city_neon",
+   "userland/nonos_city",
+   "userland/nonos_eventlog",
+   "userland/nonos_hash"
+  ],
   "md": [],
   "signed": []
  },
@@ -5656,6 +5663,7 @@
    "userland/capsule_city/src/city/mode.rs",
    "userland/capsule_city/src/city/timeline.rs",
    "userland/capsule_install/brand/src/scale_rule.rs",
+   "userland/city_neon",
    "userland/city_proofs",
    "userland/city_scene",
    "userland/demo_screen_proofs/tests/screens/png.rs",

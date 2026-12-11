@@ -33,7 +33,8 @@ use nonos_eventlog::{Edit, Event};
 const FRAMES: usize = 240;
 
 fn busiest(city: &City) -> (i64, i64) {
-    let d = (0..city.districts.len()).max_by_key(|&d| city.districts[d].buildings).expect("districts");
+    let d =
+        (0..city.districts.len()).max_by_key(|&d| city.districts[d].buildings).expect("districts");
     let (bx, by) = block_origin(city.districts[d].block);
     (bx as i64 * TILE + TILE * 7 / 2, by as i64 * TILE + TILE * 7 / 2)
 }
@@ -43,7 +44,17 @@ fn crowded(mut city: City) -> City {
     let t = city.t_ms;
     for k in 16..64u16 {
         let path = city.buildings[(k as usize * 13) % n].path.clone();
-        city.apply_event(t, &Event::Edit(Edit { task: 900 + k as u32, agent: k, added: 1, removed: 0, size: 9, path: &path }));
+        city.apply_event(
+            t,
+            &Event::Edit(Edit {
+                task: 900 + k as u32,
+                agent: k,
+                added: 1,
+                removed: 0,
+                size: 9,
+                path: &path,
+            }),
+        );
     }
     city
 }
@@ -55,7 +66,7 @@ fn run(name: &str, city: &City, (w, h): (usize, usize)) {
     for i in 0..FRAMES {
         let now = city.t_ms + 60_000 + i as u64 * 16;
         let begun = Instant::now();
-        n.render(city, now, centre, w, h);
+        n.render(city, now, centre, 0, w, h);
         times.push(begun.elapsed().as_micros() as u64);
     }
     times.sort_unstable();
