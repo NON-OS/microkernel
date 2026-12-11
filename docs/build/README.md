@@ -33,11 +33,11 @@ Not tested in this release.
 
 - `make` runs the `build` target: `nix build` for the profile `nonos.toml` names, then the build receipt (`build`, `Makefile:53-56`). The receipt ends with a verdict, `REPRODUCED` when every artifact has the bytes of the receipt committed for that profile and `CHANGED` when other sources built it (`compare`, `tools/nonos-receipt:167-183`). It is written to `receipts/<profile>.json`, a committed file, so `git status` can show that file changed after a build.
 - `make dev-image` builds the development twin of the qemu profile and seals it with throwaway keys, in a copy of the checkout under `target/dev/tree` (`TREE`, `tools/nonos-dev-image:43`). It runs its own build there through the seal and never reads `result/`, so it does not need the `make` before it (`main`, `tools/nonos-dev-image:146-160`). It prints the path of the image and `boot it: make dev-boot` when it is done.
-- `make dev-boot` boots that image under QEMU with a software [TPM](../overview/glossary-stark-proof.md#tpm); `BOOT_DISK` and `QEMU_ARGS` pass more options (`Makefile:77-78`). It opens a QEMU window, GTK on Linux and Cocoa on macOS (`display`, `tools/nonos_qemu/machine.py:49-53`), and prints the serial console in the terminal you ran it from (`serial`, `tools/nonos_qemu/__main__.py:142`). The window shows the NONOS boot menu, which starts `Standard` after a 10 second countdown ([Boot modes](../install/boot-modes.md)); a first boot then runs setup ([First boot](../install/first-boot.md)).
+- `make dev-boot` boots that image under QEMU with a software [TPM](../overview/glossary-stark-proof.md#tpm); `BOOT_DISK` and `QEMU_ARGS` pass more options (`Makefile:77-78`). It opens a QEMU window, GTK on Linux and Cocoa on macOS (`display`, [`tools/nonos_qemu/machine.py:56-60`](../../tools/nonos_qemu/machine.py#L56-L60 "display")), and prints the serial console in the terminal you ran it from (`serial`, [`tools/nonos_qemu/__main__.py:148`](../../tools/nonos_qemu/__main__.py#L148 "serial")). The window shows the NONOS boot menu, which starts `Standard` after a 10 second countdown ([Boot modes](../install/boot-modes.md)); a first boot then runs setup ([First boot](../install/first-boot.md)).
 
-The first build fetches every pinned source. Every [seal](../overview/glossary-rollback-index.md#seal), a development one included, lays the `qwen3-0.6b` Qwen tier on the stick and downloads its pinned files unless they are already in `target/models/files` and match their pins (`STICK_TIER`, `tools/nonos_seal/media.py:36-42`). Both steps need a network the first time ([seal.md](seal.md)).
+The first build fetches every pinned source. Every [seal](../overview/glossary-rollback-index.md#seal), a development one included, lays the `qwen3-0.6b` Qwen tier on the stick and downloads its pinned files unless they are already in `target/models/files` and match their pins (`STICK_TIER`, [`tools/nonos_seal/media.py:44-50`](../../tools/nonos_seal/media.py#L44-L50 "STICK_TIER")). Both steps need a network the first time ([seal.md](seal.md)).
 
-A [development image](../overview/glossary-claim-epoch.md#development-image) is for testing. Its gates admit a [capsule](../overview/glossary-boot-root-record.md#capsule) on its path alone, without the [STARK proof](../overview/glossary-stark-proof.md#stark-proof), and its loader runs the development policy (`dev`, `tools/nix/config.nix:122-126`). The seal refuses it for a release (`release`, `tools/nonos_seal/__main__.py:119-120`). A release image needs the release keys, which the maintainers hold: see [seal.md](seal.md).
+A [development image](../overview/glossary-claim-epoch.md#development-image) is for testing. Its gates admit a [capsule](../overview/glossary-boot-root-record.md#capsule) on its path alone, without the [STARK proof](../overview/glossary-stark-proof.md#stark-proof), and its loader runs the development policy (`dev`, [`tools/nix/config.nix:124-128`](../../tools/nix/config.nix#L124-L128 "drop")). The seal refuses it for a release (`release`, `tools/nonos_seal/__main__.py:119-120`). A release image needs the release keys, which the maintainers hold: see [seal.md](seal.md).
 
 ## Build, seal, boot
 
@@ -54,9 +54,9 @@ flowchart LR
 
 The work splits in two, and NONOS keeps the halves apart.
 
-The build turns the source tree into unsigned artifacts with `nix build`: the kernel, every capsule, the Linux userland and the bootloader. It needs no key. The build script of the kernel signs a legacy manifest section that nothing reads, so the flake hands it a published placeholder that is the same on every machine (`placeholder`, `tools/nix/image.nix:37-46`). The flake is designed so that two builds of one commit and one `nonos.toml` give the same bytes; [reproducible-builds.md](reproducible-builds.md) says how to check that, and what has not been checked.
+The build turns the source tree into unsigned artifacts with `nix build`: the kernel, every capsule, the Linux userland and the bootloader. It needs no key. The kernel build script signs a legacy manifest section that nothing reads, so the flake hands it a published placeholder that is the same on every machine (`placeholder`, [`tools/nix/image.nix:53-62`](../../tools/nix/image.nix#L53-L62 "placeholder")). The flake is designed so that two builds of one commit and one `nonos.toml` give the same bytes; [reproducible-builds.md](reproducible-builds.md) says how to check that, and what has not been checked.
 
-The seal adds what only signing keys can add. It [enrolls](../overview/glossary-dma-pool.md#enrollment) every capsule, the kernel and the loader under STARK roots, signs the kernel, signs the loader for [Secure Boot](../overview/glossary-rollback-index.md#secure-boot) when the Secure Boot db key is present (`secure_boot`, `tools/nonos_seal/chain.py:97-105`), and writes a sealed image: a disk image for a USB stick and an ISO. You boot the sealed image under QEMU or write it to a USB stick. The seal signs with keys the build never sees, so its output sits outside the reproducibility boundary of the build (`BOUNDARY`, `tools/nix/manifest.py:25-29`); with the same keys and inputs it is deterministic too: ML-DSA-65 and P-256 sign deterministically and the draws of the enrollment are derived under the enroll key ([Deterministic signing and enrollment](../security/signing-determinism.md)), and two clean seals of one commit give the same ESP.
+The seal adds what only signing keys can add. It [enrolls](../overview/glossary-dma-pool.md#enrollment) every capsule, the kernel and the loader under STARK roots, signs the kernel, signs the loader for [Secure Boot](../overview/glossary-rollback-index.md#secure-boot) when the Secure Boot db key is present (`secure_boot`, [`tools/nonos_seal/chain.py:97-105`](../../tools/nonos_seal/chain.py#L97-L105 "secure_boot")), and writes a sealed image: a disk image for a USB stick and an ISO. You boot the sealed image under QEMU or write it to a USB stick. The seal signs with keys the build never sees, so its output sits outside the reproducibility boundary of the build (`BOUNDARY`, [`tools/nix/manifest.py:25-29`](../../tools/nix/manifest.py#L25-L29 "BOUNDARY")); with the same keys and inputs it is deterministic too: ML-DSA-65 and P-256 sign deterministically and the draws of the enrollment are derived under the enroll key ([Deterministic signing and enrollment](../security/signing-determinism.md)), and two clean seals of one commit give the same ESP.
 
 | | the build | the seal |
 |---|---|---|
@@ -68,7 +68,7 @@ The seal adds what only signing keys can add. It [enrolls](../overview/glossary-
 
 ## What `make` leaves in `result/`
 
-The flake `artifacts` function writes one tree per build (`tools/nix/artifacts.nix:1-15`):
+The flake `artifacts` function writes one tree per build ([`tools/nix/artifacts.nix:1-15`](../../tools/nix/artifacts.nix#L1-L15 "artifacts")):
 
 | path in `result/` | what it is |
 |---|---|
@@ -79,7 +79,7 @@ The flake `artifacts` function writes one tree per build (`tools/nix/artifacts.n
 | `linux/` | the Linux userland and its data files |
 | `nonos.cdx.json` | the bill of materials ([sbom.md](sbom.md)) |
 
-The kernel embeds the certificate, manifest and STARK trailer of every capsule it ships, read from the [trust set](../overview/glossary-stark-proof.md#trust-set) committed under `nonos-data/trust`. When the tree lacks them for a capsule, the flake writes `kernel/README` naming the capsules instead of building the kernel (`kernelNote`, `tools/nix/artifacts.nix:24-26`). The loader compiles in the public keys of the kernel; without them the flake writes `bootloader/README` (`loaderNote`, `tools/nix/artifacts.nix:21-22`).
+The kernel embeds the certificate, manifest and STARK trailer of every capsule it ships, read from the [trust set](../overview/glossary-stark-proof.md#trust-set) committed under `nonos-data/trust`. When the tree lacks them for a capsule, the flake writes `kernel/README` naming the capsules instead of building the kernel (`kernelNote`, [`tools/nix/artifacts.nix:28-30`](../../tools/nix/artifacts.nix#L28-L30 "kernelNote")). The loader compiles in the kernel public keys; without them the flake writes `bootloader/README` (`loaderNote`, [`tools/nix/artifacts.nix:25-26`](../../tools/nix/artifacts.nix#L25-L26 "loaderNote")).
 
 Nothing in `result/` is an image. It holds no [ESP](../overview/glossary-dma-pool.md#esp), no signature and no trailer of the kernel or the loader. Of the steps of the flake, only the seal writes an image; the older make build in `mk/` writes its own, signed with local development keys ([make-targets.md](make-targets.md)).
 
@@ -98,8 +98,8 @@ Both build the `hardened` profile with the rest of `nonos.toml` unchanged (`ATTR
 
 ## Figures
 
-The checks a change runs before an image, on a 4-core cloud container at
-2993ee9d1b, with `CARGO_TARGET_DIR` empty for the first run:
+The checks a change runs before an image, on a 4-core cloud container,
+with `CARGO_TARGET_DIR` empty for the first run:
 
 | What | Command | First run | Again, unchanged |
 |---|---|---:|---:|
