@@ -17,7 +17,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_interrupts_safety_context
 
 /-- [nonos_m_interrupts_safety_context::interrupts::safety::context::InterruptContext]
-    Source: 'src/interrupts/safety/../../../../../../../src/interrupts/safety/context.rs', lines 63:0-66:1
+    Source: 'src/interrupts/safety/../../../../../../../src/interrupts/safety/context.rs', lines 65:0-68:1
     Visibility: public -/
 structure interrupts.safety.context.InterruptContext where
   cpu : Std.Usize

@@ -19,6 +19,6 @@ set_option maxRecDepth 2048
 open nonos_m_interrupts_safety_context
 
 /-- [nonos_m_interrupts_safety_context::interrupts::safety::context::cpu_id]:
-    Source: 'src/interrupts/safety/../../../../../../../src/interrupts/safety/context.rs', lines 41:0-59:1 -/
+    Source: 'src/interrupts/safety/../../../../../../../src/interrupts/safety/context.rs', lines 41:0-61:1 -/
 axiom interrupts.safety.context.cpu_id : Result Std.Usize
 

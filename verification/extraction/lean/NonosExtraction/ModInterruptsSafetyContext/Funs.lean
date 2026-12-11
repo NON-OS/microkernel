@@ -67,7 +67,7 @@ def interrupts.safety.context.INTERRUPT_DEPTH
   ok (Array.repeat 256#usize a)
 
 /-- [nonos_m_interrupts_safety_context::interrupts::safety::context::{impl core::ops::drop::Drop for nonos_m_interrupts_safety_context::interrupts::safety::context::InterruptContext}::drop]:
-    Source: 'src/interrupts/safety/../../../../../../../src/interrupts/safety/context.rs', lines 69:4-74:5
+    Source: 'src/interrupts/safety/../../../../../../../src/interrupts/safety/context.rs', lines 71:4-76:5
     Visibility: public -/
 def interrupts.safety.context.InterruptContext.Insts.CoreOpsDropDrop.drop
   (self : interrupts.safety.context.InterruptContext) :
@@ -88,7 +88,7 @@ def interrupts.safety.context.InterruptContext.Insts.CoreOpsDropDrop.drop
   else ok self
 
 /-- Trait implementation: [nonos_m_interrupts_safety_context::interrupts::safety::context::{impl core::ops::drop::Drop for nonos_m_interrupts_safety_context::interrupts::safety::context::InterruptContext}]
-    Source: 'src/interrupts/safety/../../../../../../../src/interrupts/safety/context.rs', lines 68:0-75:1 -/
+    Source: 'src/interrupts/safety/../../../../../../../src/interrupts/safety/context.rs', lines 70:0-77:1 -/
 @[reducible]
 def interrupts.safety.context.InterruptContext.Insts.CoreOpsDropDrop :
   core.ops.drop.Drop interrupts.safety.context.InterruptContext := {
@@ -96,7 +96,7 @@ def interrupts.safety.context.InterruptContext.Insts.CoreOpsDropDrop :
 }
 
 /-- [nonos_m_interrupts_safety_context::interrupts::safety::context::set_interrupt_context]:
-    Source: 'src/interrupts/safety/../../../../../../../src/interrupts/safety/context.rs', lines 79:0-84:1
+    Source: 'src/interrupts/safety/../../../../../../../src/interrupts/safety/context.rs', lines 81:0-86:1
     Visibility: public -/
 def interrupts.safety.context.set_interrupt_context
   : Result interrupts.safety.context.InterruptContext := do
@@ -113,7 +113,7 @@ def interrupts.safety.context.set_interrupt_context
   ok { cpu, _prev_depth := prev_depth }
 
 /-- [nonos_m_interrupts_safety_context::interrupts::safety::context::in_interrupt_context]:
-    Source: 'src/interrupts/safety/../../../../../../../src/interrupts/safety/context.rs', lines 88:0-90:1
+    Source: 'src/interrupts/safety/../../../../../../../src/interrupts/safety/context.rs', lines 90:0-92:1
     Visibility: public -/
 def interrupts.safety.context.in_interrupt_context : Result Bool := do
   let a ← interrupts.safety.context.IN_INTERRUPT
@@ -122,7 +122,7 @@ def interrupts.safety.context.in_interrupt_context : Result Bool := do
   core.sync.atomic.AtomicBoolAlign1U8.load a1 core.sync.atomic.Ordering.Acquire
 
 /-- [nonos_m_interrupts_safety_context::interrupts::safety::context::depth_of]:
-    Source: 'src/interrupts/safety/../../../../../../../src/interrupts/safety/context.rs', lines 98:0-103:1
+    Source: 'src/interrupts/safety/../../../../../../../src/interrupts/safety/context.rs', lines 100:0-105:1
     Visibility: public -/
 def interrupts.safety.context.depth_of (cpu : Std.Usize) : Result Std.U8 := do
   if cpu >= interrupts.safety.context.MAX_CPUS
