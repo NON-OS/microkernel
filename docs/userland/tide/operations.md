@@ -47,33 +47,38 @@ and `tide-replay` (deterministic receipts and their jury), `tide-agents`
 
 ## Measure against llama.cpp
 
-Machine: a 4-vCPU cloud Xeon at 2.1 GHz (AVX-512, VNNI and AMX, 4 cores,
-1 thread each), Linux 6.18, nothing else running in the container. Model:
-`qwen2.5-coder-1.5b-instruct-q4_k_m.gguf`, SHA-256 `cc324af0...` as
-`userland/tide_engine/MODELS.md` pins it. llama.cpp at commit `00af635`,
-built with `GGML_NATIVE`.
+Machine: an x86-64 KVM guest, Xeon at 2.1 GHz with AVX-512, VNNI and AMX,
+4 vCPUs, Linux 6.18. Model: `qwen2.5-coder-1.5b-instruct-q4_k_m.gguf`,
+SHA-256 `cc324af0...` as `userland/tide_engine/MODELS.md` pins it.
+llama.cpp at commit `00af635`, built three ways so each Tide class meets
+the build for the same instructions: AVX2 alone (`GGML_NATIVE=OFF`, AVX,
+AVX2, FMA, F16C), AVX-512 with VNNI and no AMX, and native with AMX.
 
 | Commands | |
 |---|---|
-| Tide decode | `tide-run MODEL 100,...,115 65 THREADS`, 64 decoded tokens |
-| Tide prefill | `tide-run MODEL 100,...,227 1 THREADS`, 128 prompt tokens |
-| llama.cpp | `llama-bench -m MODEL -t 1,4 -p 0 -n 64 -r 3`, and `-p 128 -n 0` |
+| Tide prefill and first token | `tide-run MODEL TOKENS 2 4 CLASS`, TOKENS N comma-separated ids |
+| Tide decode | `tide-run MODEL 100,200,300,400 128 4 CLASS` |
+| llama.cpp prefill | `llama-bench -m MODEL -p N -n 0 -t 4 -r 1` |
+| llama.cpp decode | `llama-bench -m MODEL -p 0 -n 128 -t 4 -r 1` |
 
-Decode, three runs each, class `best` (AMX):
+Every figure is from interleaved pairs, Tide then llama.cpp in one loop,
+three pairs at least, so drift on the host falls on both. A speed change
+is kept only on a mean win over the code before it, with the same bits;
+[measured.md](measured.md) lists each, kept or set aside.
 
-| Threads | Tide tok/s | llama.cpp tok/s |
-|---|---|---|
-| 1 | 6.2 to 6.9 | 6.57 |
-| 4 | 16.0 to 17.5 | 19.10 |
+Time to first token is `tide-run` prefill time: the prompt forward
+pass, the last row logits and the greedy sample. `llama-bench` prompt
+pass computes the last row logits alone, so its time for N tokens is
+the same span. Seconds at commit 15dcc97671, Tide against llama.cpp:
 
-On the `avx2` class at commit f3593776a, Tide decodes 5.0 to 5.7 tok/s on
-one thread and 14.5 to 15.4 on four.
+| Class | 128 tokens | 512 tokens | 2048 tokens |
+|---|---|---|---|
+| avx2 | 1.364 / 1.339 | 4.987 / 5.446 | 20.94 / 24.44 |
+| vnni | 0.885 / 1.038 | 3.414 / 3.790 | 14.31 / 15.59 |
+| amx | 0.595 / 0.603 | 2.231 / 2.176 | 10.93 / 11.04 |
 
-Prefill of 128 tokens at commit 63fb01428, four threads: Tide about
-100 tok/s, llama.cpp 247. On this host prefill is bound by the per-row
-scaling around the AMX tile products and by attention, not by the tile
-unit: from their count at the unit rate of 512 byte products a cycle,
-the tile products of a 384-token prefill take about 0.1 s of its 3.5 s.
+Prefill and decode against llama.cpp, class by class, are in
+[docs/release/0.9.4/ai.md](../../release/0.9.4/ai.md) (B-1, B-2, B-3).
 
 Bits do not change with speed work: the outputs of every class are held to
 scalar by `tide_engine_proofs`, so a faster kernel prints the same tokens.
@@ -88,7 +93,7 @@ are those of the ladder, listed in `docs/release/0.9.4-tide-ladder.md`.
 
 ## Not yet shown
 
-- Decode at four threads reaching the figure of llama.cpp on this host.
-- Prefill at the figure of llama.cpp on any class.
+- Time to first token below llama.cpp on AVX2 at 128 tokens and AMX at
+  512, each now within noise of it.
 - ARM speeds: NEON, dot and SME are measured only under QEMU, which says
   nothing of the speed of a real core.
