@@ -3,7 +3,7 @@
 # Copyright (C) 2026 NONOS Contributors
 """Every test a spec page names as evidence must exist under test/.
 
-INVARIANTS.md and THREAT-MODEL.md cite tests by name; a rename or a
+INVARIANTS.md, THREAT-MODEL.md and ECONOMICS.md cite tests by name; a rename or a
 deletion that leaves a page naming a test nobody runs fails here.
 """
 import pathlib
@@ -11,7 +11,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PAGES = ["spec/INVARIANTS.md", "spec/THREAT-MODEL.md"]
+PAGES = ["spec/INVARIANTS.md", "spec/THREAT-MODEL.md", "spec/ECONOMICS.md"]
 NAMED = re.compile(r"`((?:test|testFuzz|check|invariant)_\w+)`")
 DEFINED = re.compile(r"function ((?:test|testFuzz|check|invariant)_\w+)\(")
 

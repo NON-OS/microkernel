@@ -19,7 +19,7 @@ the live NOX V3_1 token bytecode; the owner runs the deploy scripts.
 | Invariants, each with its test | `contracts/spec/INVARIANTS.md` | EXISTS |
 | Threat model, attacker first, a test per attack | `contracts/spec/THREAT-MODEL.md`, `contracts/test/attack/` | EXISTS; hidden tests encrypted to jurors DESIGNED |
 | Gas of every call, code size margins | `contracts/spec/GAS.md`, written by `contracts/tools/gas_table.py` | EXISTS, measured |
-| Economics | `contracts/spec/ECONOMICS.md` | EXISTS; to be extended |
+| Economics: why NOX, where it is held, team revenue, capture cost | `contracts/spec/ECONOMICS.md`, `contracts/tools/capture_sim.py` | EXISTS; simulation inputs labelled |
 | Governance, pause and upgrade policy | `contracts/spec/GOVERNANCE.md` | EXISTS |
 | Deploy script the owner runs, with its refusals | `contracts/script/Deploy.s.sol`, `contracts/spec/DEPLOY.md`, `contracts/tools/rehearse_deploy.sh` | EXISTS, rehearsed on a local mainnet fork; never run on a network |
 
