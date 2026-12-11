@@ -20,18 +20,19 @@ use super::Pill;
 use crate::design::scale::scale;
 use crate::design::size::{DOT, ICON, PILL_H, PILL_PAD, SPACE};
 use crate::design::text_role::TextRole;
+use crate::font::ttf::band;
 use crate::widgets::text;
 
 impl Pill<'_> {
     /// The label width plus `PILL_PAD` each side, plus the icon or dot and
     /// a `SPACE.xs` gap when there is one, plus any count and the `SPACE.sm`
-    /// gap before it, by `PILL_H`.
+    /// gap before it, by `PILL_H`, or the label line and air when taller.
     pub fn size(&self) -> (u32, u32) {
         let s = scale();
         let pad = s.px(PILL_PAD).saturating_mul(2);
         let w = text::width(self.label, Self::px()).saturating_add(pad);
         let w = w.saturating_add(self.lead()).saturating_add(self.count_w());
-        (w, s.px(PILL_H))
+        (w, band(s.px(PILL_H), Self::px(), 1, s.px(6)))
     }
 
     /// The body text size the label is drawn at.

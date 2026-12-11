@@ -21,6 +21,7 @@ use crate::decorations::Rect;
 use crate::design::scale::scale;
 use crate::design::size::{CONTROL_H, CONTROL_RADIUS, SPACE};
 use crate::design::text_role::TextRole;
+use crate::font::ttf::band;
 use crate::widgets::text;
 
 /// The placed parts of a button, in drawing pixels.
@@ -35,11 +36,20 @@ pub(super) struct Parts {
 
 impl Button<'_> {
     /// The label width, and any icon side and gap, plus `SPACE.lg` each
-    /// side, by `CONTROL_H`.
+    /// side, by `CONTROL_H` or the label line and air when the chosen text
+    /// size draws it taller.
     pub fn size(&self) -> (u32, u32) {
         let s = scale();
         let pad = s.px(u32::from(SPACE.lg)).saturating_mul(2);
-        (self.content_w(Self::px()).saturating_add(pad), s.px(CONTROL_H))
+        (self.content_w(Self::px()).saturating_add(pad), Self::height())
+    }
+
+    /// The height of a button: `CONTROL_H`, or its label line and air when the
+    /// chosen text size draws it taller. Dialogs and toasts keep a button
+    /// row this tall.
+    pub fn height() -> u32 {
+        let s = scale();
+        band(s.px(CONTROL_H), Self::px(), 1, s.px(8))
     }
 
     /// The body text size the label is drawn at.

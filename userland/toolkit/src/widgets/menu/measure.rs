@@ -20,6 +20,7 @@ use super::{Item, Menu};
 use crate::design::scale::scale;
 use crate::design::size::{ICON, MENU_MAX_W, MENU_ROW_H, SPACE};
 use crate::design::text_role::TextRole;
+use crate::font::ttf::band;
 use crate::widgets::text;
 
 impl Menu<'_> {
@@ -28,8 +29,8 @@ impl Menu<'_> {
     /// widest label with its indent and, when any item has a shortcut,
     /// `SPACE.xl` and the widest shortcut, capped at `MENU_MAX_W`, or the
     /// width set with `.width`. Down: `SPACE.xs` above and below the rows,
-    /// `MENU_ROW_H` per item and `SPACE.sm` per separator, and the drop of
-    /// the shadow.
+    /// each item row (`row_h`) and `SPACE.sm` per separator, and the drop
+    /// of the shadow.
     pub fn size(&self) -> (u32, u32) {
         let s = scale();
         let sp = |d: u16| s.px(u32::from(d));
@@ -53,9 +54,15 @@ impl Menu<'_> {
         scale().hair().saturating_mul(2)
     }
 
-    /// How tall the row of `item` is: `SPACE.sm` for a separator, else `MENU_ROW_H`.
+    /// How tall the row of `item` is: `SPACE.sm` for a separator, else
+    /// `MENU_ROW_H`, or its line and air when the chosen text size draws it
+    /// taller.
     pub(super) fn row_h(item: &Item) -> u32 {
-        scale().px(if item.separator { u32::from(SPACE.sm) } else { MENU_ROW_H })
+        let s = scale();
+        if item.separator {
+            return s.px(u32::from(SPACE.sm));
+        }
+        band(s.px(MENU_ROW_H), Self::px(), 1, s.px(8))
     }
 
     /// The room at the left of every row for a tick, `ICON` and `SPACE.sm`

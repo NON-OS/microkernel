@@ -21,6 +21,7 @@ use crate::decorations::Rect;
 use crate::design::scale::scale;
 use crate::design::size::{CONTROL_H, SPACE};
 use crate::design::text_role::TextRole;
+use crate::font::ttf::band;
 use crate::widgets::rect::{centre, split_left};
 use crate::widgets::text;
 
@@ -35,13 +36,15 @@ pub(super) struct Parts {
 
 impl IconButton<'_> {
     /// A `CONTROL_H` square with no label. With one, `SPACE.md`, the icon
-    /// square, `SPACE.sm`, the label width and `SPACE.lg`, by `CONTROL_H`.
+    /// square, `SPACE.sm`, the label width and `SPACE.lg`, by `CONTROL_H`
+    /// or the label line and air when the chosen text size draws it taller.
     pub fn size(&self) -> (u32, u32) {
         let s = scale();
-        let (h, px) = (s.px(CONTROL_H), s.font(TextRole::Body.px()));
+        let (side, px) = (s.px(CONTROL_H), s.font(TextRole::Body.px()));
         if self.label.is_empty() {
-            return (h, h);
+            return (side, side);
         }
+        let h = band(side, px, 1, s.px(8));
         let room = [SPACE.md, SPACE.sm, SPACE.lg].map(|d| s.px(u32::from(d)));
         let w = room.iter().fold(s.px(self.side), |w, d| w.saturating_add(*d));
         (w.saturating_add(text::width(self.label, px)), h)

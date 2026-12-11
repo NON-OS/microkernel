@@ -18,16 +18,16 @@
 
 use super::Toast;
 use crate::design::scale::scale;
-use crate::design::size::{CONTROL_H, LINE_GAP, SPACE};
+use crate::design::size::{LINE_GAP, SPACE};
 use crate::design::text_role::TextRole;
 use crate::font::ttf::line_height;
-use crate::widgets::text;
+use crate::widgets::{text, Button};
 
 impl Toast<'_> {
     /// `SPACE.sm` each side, the bar, `SPACE.md`, the text on one line and
     /// the room of the action, capped at `TOAST_W` or `max_width`. By the text
     /// lines at that width, at most `TOAST_LINES` or `text_lines`, or
-    /// `CONTROL_H` with an action if that is taller,
+    /// the height of a button with an action if that is taller,
     /// plus `SPACE.sm` above and below and the drop of the shadow.
     pub fn size(&self) -> (u32, u32) {
         let s = scale();
@@ -41,7 +41,7 @@ impl Toast<'_> {
         let n = self.lines(self.across(w.saturating_sub(edges)).0, most).len().max(1) as u32;
         let lh = line_height(Self::px()).max(0) as u32;
         let text_h = n * lh + (n - 1) * s.px(LINE_GAP);
-        let control = if self.action.is_empty() { 0 } else { s.px(CONTROL_H) };
+        let control = if self.action.is_empty() { 0 } else { Button::height() };
         let pads = sp(SPACE.sm).saturating_mul(2).saturating_add(Self::drop());
         (w, text_h.max(control).saturating_add(pads))
     }

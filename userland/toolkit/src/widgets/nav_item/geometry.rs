@@ -22,6 +22,7 @@ use crate::decorations::Rect;
 use crate::design::scale::scale;
 use crate::design::size::{CONTROL_RADIUS, ICON, NAV_H, SPACE};
 use crate::design::text_role::TextRole;
+use crate::font::ttf::band;
 use crate::widgets::rect::{centre, split_left};
 use crate::widgets::text;
 
@@ -39,7 +40,8 @@ pub(super) struct Parts {
 impl NavItem<'_> {
     /// The label width plus `SPACE.md` each side, and any `ICON` square
     /// with `SPACE.md` after it, and any count with `SPACE.md` before it, by
-    /// `NAV_H`. A compact item is a `NAV_H` square. An item fills the width
+    /// `NAV_H`, or the label line and air when the chosen text size draws it
+    /// taller. A compact item is a `NAV_H` square. An item fills the width
     /// it is given, so this is only the least it wants.
     pub fn size(&self) -> (u32, u32) {
         let s = scale();
@@ -50,7 +52,8 @@ impl NavItem<'_> {
         let icon = self.icon.map_or(0, |_| s.px(ICON).saturating_add(pad));
         let w = text::width(self.label, Self::px()).saturating_add(pad.saturating_mul(2));
         let count = self.count_w(Self::px());
-        (w.saturating_add(icon).saturating_add(count), s.px(NAV_H))
+        let h = band(s.px(NAV_H), Self::px(), 1, s.px(8));
+        (w.saturating_add(icon).saturating_add(count), h)
     }
 
     /// The body text size the label is drawn at.

@@ -16,6 +16,7 @@
 
 //! The natural widths of a tab strip, which its size and its layout share.
 
+use crate::font::ttf::band;
 use alloc::vec::Vec;
 
 use super::Tabs;
@@ -26,9 +27,11 @@ use crate::widgets::text;
 
 impl Tabs<'_> {
     /// Every tab at its natural width with `SPACE.xs` between them, by
-    /// `TABS_H`.
+    /// `TABS_H`, or the labels' line and air when the chosen text size draws
+    /// it taller.
     pub fn size(&self) -> (u32, u32) {
-        (self.span(&self.widths()), scale().px(TABS_H))
+        let s = scale();
+        (self.span(&self.widths()), band(s.px(TABS_H), Self::px(), 1, s.px(8)))
     }
 
     /// The body text size the labels are drawn at.

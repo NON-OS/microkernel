@@ -21,8 +21,6 @@ use alloc::vec::Vec;
 
 use super::Dialog;
 use crate::decorations::Rect;
-use crate::design::scale::scale;
-use crate::design::size::CONTROL_H;
 use crate::widgets::Button;
 
 impl<'a> Dialog<'a> {
@@ -39,13 +37,13 @@ impl<'a> Dialog<'a> {
     }
 
     /// Splits `inner` into the room above the buttons and the buttons'
-    /// rects. The row is `CONTROL_H` tall at the bottom, `SPACE.xl` under
+    /// rects. The row is a button tall at the bottom, `SPACE.xl` under
     /// the room, and holds each button at its own width, right-aligned.
     /// When they do not fit across, each takes an equal share and the gaps
     /// shrink to leave half the row at least. With no button, or no room
     /// for the row, the room is all of `inner` and there is no button.
     pub(super) fn row(&self, inner: Rect) -> (Rect, Vec<Rect>) {
-        let ch = scale().px(CONTROL_H);
+        let ch = Button::height();
         if self.buttons.is_empty() || inner.h < ch {
             return (inner, Vec::new());
         }

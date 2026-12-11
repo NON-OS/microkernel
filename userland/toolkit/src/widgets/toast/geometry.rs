@@ -23,9 +23,10 @@ use alloc::vec::Vec;
 use super::Toast;
 use crate::decorations::Rect;
 use crate::design::scale::scale;
-use crate::design::size::{CONTROL_H, CONTROL_RADIUS, LINE_GAP, SPACE};
+use crate::design::size::{CONTROL_RADIUS, LINE_GAP, SPACE};
 use crate::font::ttf::line_height;
 use crate::widgets::rect::{centre, inset, split_left};
+use crate::widgets::Button;
 
 /// The placed parts of a toast, in drawing pixels. `room` holds the `lines`,
 /// one every `step` rows from its top.
@@ -44,7 +45,7 @@ impl Toast<'_> {
     /// The panel fills `at` but the bottom rows the shadow drops into, and the
     /// shadow is the panel moved down by its drop. Inside `SPACE.sm` of the
     /// the edge of panel, the bar runs its full height at the left, then after
-    /// `SPACE.md` the room of the text, then the action, `CONTROL_H` tall, at the
+    /// `SPACE.md` the room of the text, then the action, a button tall, at the
     /// right, both centred vertically. As many lines are drawn as fit, up to
     /// `TOAST_LINES` or `text_lines`; with no room for a line the action is
     /// left out too, since its label would spill out of the panel.
@@ -68,7 +69,7 @@ impl Toast<'_> {
         let room = centre(Rect { w: room_w, ..rest }, room_w, block);
         let slot = Rect { x: rest.x.saturating_add(rest.w - button_w), w: button_w, ..rest };
         let shown = !self.action.is_empty() && lh <= inner.h;
-        let action = shown.then(|| centre(slot, button_w, s.px(CONTROL_H)));
+        let action = shown.then(|| centre(slot, button_w, Button::height()));
         Parts { body, shadow, radius, bar, room, lines, step: lh + gap, action }
     }
 }
