@@ -28,15 +28,15 @@ pub(super) const FACS_HEADER: usize = 8;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TableError {
     Absent,
-    /// The table's address is outside the kernel's direct map.
+    /// The address of the table is outside the direct map of the kernel.
     Unmapped,
-    /// Some of the table's range is not firmware's memory (`rule::table`).
+    /// Some of the range of the table is not the memory of the firmware (`rule::table`).
     Memory,
     /// The length field is smaller than the header or larger than any table.
     Length,
     /// The bytes at the address carry another signature.
     Signature,
-    /// The bytes do not sum to zero (5.2.6), so firmware's table is not what
+    /// The bytes do not sum to zero (5.2.6), so the table of the firmware is not what
     /// firmware wrote; the capsule would run AML no one wrote.
     Checksum,
 }
@@ -61,7 +61,7 @@ pub(super) fn declared_length(head: &[u8], sig: [u8; 4]) -> Result<usize, TableE
 
 /// A whole table, checked: the signature asked for, its own length, and,
 /// for every table but the FACS, a checksum byte that makes the sum zero.
-pub(super) fn verify(bytes: &[u8], sig: [u8; 4]) -> Result<(), TableError> {
+pub(crate) fn verify(bytes: &[u8], sig: [u8; 4]) -> Result<(), TableError> {
     if declared_length(bytes, sig)? != bytes.len() {
         return Err(TableError::Length);
     }

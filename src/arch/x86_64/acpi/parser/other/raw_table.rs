@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A table's bytes by signature, for the parsers that check the header,
-//! length and checksum themselves (the ones shared with aarch64).
+//! The bytes of a table by signature, refused unless they carry the
+//! signature asked for, their own length and a checksum that sums to zero,
+//! so no parser reads a table firmware did not write as it is.
 
 use super::super::state::TableRegistry;
 use crate::arch::x86_64::acpi::tables::{SdtHeader, MAX_TABLE_BYTES};
@@ -23,11 +24,19 @@ use crate::arch::x86_64::acpi::tables::{SdtHeader, MAX_TABLE_BYTES};
 pub(super) fn bytes(registry: &TableRegistry, sig: &[u8; 4]) -> Option<&'static [u8]> {
     let phys = *registry.tables.get(&u32::from_le_bytes(*sig))?;
     let addr = super::super::phys::directmap(phys)?;
-    // SAFETY: the directmap covers what firmware published; the parsers
-    // check the length against these bytes and the checksum themselves.
-    unsafe {
+    // SAFETY: the directmap covers what firmware published, and the slice
+    // reaches no further than the length its header declares, bounded.
+    let table = unsafe {
         let len = core::ptr::read_volatile(addr as *const SdtHeader).length;
         let len = u64::from(len).min(MAX_TABLE_BYTES) as usize;
-        Some(core::slice::from_raw_parts(addr as *const u8, len))
+        core::slice::from_raw_parts(addr as *const u8, len)
+    };
+    match crate::hardware::broker::acpi::verify_table(table, *sig) {
+        Ok(()) => Some(table),
+        Err(e) => {
+            let name = core::str::from_utf8(sig).unwrap_or("????");
+            crate::log_warn!("[ACPI] {} refused, not read: {:?}", name, e);
+            None
+        }
     }
 }

@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The ACPI capsule's grants: the tables it reads and the OperationRegion
+//! The grants of the ACPI capsule: the tables it reads and the OperationRegion
 //! windows its interpreter may reach. `rule`, `table_check` and
 //! `table_allow` are pure and proven in `kernel_proofs`; the rest supplies
-//! them this machine's facts and does what they allow.
+//! them the facts of this machine and does what they allow.
 
 pub mod battery_watch;
-pub mod button_owner;
 mod bridge_log;
+pub mod button_owner;
 pub mod claim_holder;
 pub mod cpu_layout;
 pub mod cpu_record;
@@ -32,13 +32,13 @@ pub mod cpu_wire;
 pub mod critical_watch;
 pub mod depart;
 pub mod depart_record;
-pub mod first_pass;
-pub mod first_pass_rule;
-pub mod dgon_wire;
 pub mod device_holder;
+pub mod dgon_wire;
 mod ecam_note;
 mod error;
 pub mod external_port;
+pub mod first_pass;
+pub mod first_pass_rule;
 mod gone_notice;
 mod granting;
 pub mod hw_errors;
@@ -49,9 +49,9 @@ pub mod late_bars;
 pub mod leave;
 pub mod leave_rule;
 pub mod lid_state;
+pub mod loaded_rule;
 pub mod lpi_record;
 pub mod lpi_wire;
-pub mod loaded_rule;
 pub mod lpit_store;
 mod memory_grant;
 mod memory_record;
@@ -71,8 +71,6 @@ pub mod platform_record;
 pub mod platform_rule;
 pub mod platform_table;
 pub mod platform_wire;
-pub mod same_group;
-pub mod sdev_posture;
 mod port_access;
 pub mod power_key;
 pub mod power_report;
@@ -81,8 +79,10 @@ mod probe_say;
 mod report;
 pub mod reserved_publish;
 pub mod rule;
-mod sci;
 pub mod s5_choice;
+pub mod same_group;
+mod sci;
+pub mod sdev_posture;
 pub mod sleep_adopt;
 pub mod sleep_request;
 pub mod slot_access;
@@ -98,8 +98,8 @@ mod table_check;
 pub mod table_loaded;
 pub mod table_measure;
 pub mod table_measured;
-mod table_sweep;
 mod table_report;
+mod table_sweep;
 mod tables;
 pub mod thermal_watch;
 pub mod usb_port_wire;
@@ -112,5 +112,6 @@ pub use memory_record::{MemoryGrant, ACPI_DEVICE};
 pub use pci_access::{pci_read, pci_write};
 pub use port_access::{port_read, port_write};
 pub use sci::{arm_power_button, register_sci, PNP_DEVICE_ACPI, PNP_VENDOR};
+pub(crate) use table_check::verify as verify_table;
 pub use table_check::TableError;
 pub use table_report::table_for_capsule;
