@@ -21,3 +21,18 @@ pub mod tokens;
 mod validate;
 #[path = "../../../../../src/arch/fdt/walker/mod.rs"]
 pub mod walker;
+
+/// The `riscv,isa` string parse, and Zkr `seed` status, from the kernel.
+/// parse.rs names its flags as `super::flags`, so both sit here.
+#[path = "../../../../../src/arch/fdt/find/isa/flags.rs"]
+pub mod flags;
+#[path = "../../../../../src/arch/fdt/find/isa/parse.rs"]
+pub mod isa_parse;
+#[path = "../../../../../src/arch/riscv64/cpu_random/opst.rs"]
+pub mod riscv_seed;
+#[cfg(test)]
+mod isa_seed_tests;
+#[path = "../../../../../src/arch/fdt/find/plic/mod.rs"]
+pub mod plic;
+#[cfg(test)]
+mod plic_tests;
