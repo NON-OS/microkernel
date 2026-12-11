@@ -68,4 +68,10 @@ contract RegistryInvariants is RegistryFixture {
         assertEq(bonds, bond.totalBonded());
         assertGe(nox.balanceOf(address(bond)), bonds);
     }
+
+    /// I21 where registry verdicts are appealed: the jury holds exactly its
+    /// appeal deposits and its credit.
+    function invariant_juryHoldsItsDepositsAndCreditUnderAppeals() public view {
+        assertEq(nox.balanceOf(address(jury)), jury.held() + jury.totalCredit());
+    }
 }

@@ -9,9 +9,11 @@ import {NoxReleaseRegistry} from "../../src/NoxReleaseRegistry.sol";
 import {INoxJury} from "../../src/interfaces/INoxJury.sol";
 import {Ids} from "../../src/lib/Ids.sol";
 import {AppealWait} from "../helpers/AppealWait.sol";
+import {MockNox} from "../helpers/MockNox.sol";
 
-/// @notice Random attestations, challenges, jury votes, lock releases,
-/// withdrawals and time against one anchored release with two digests.
+/// @notice Random attestations, challenges, jury votes, appeals with their
+/// own random votes, lock releases, withdrawals and time against one
+/// anchored release with two digests. The handler is its own appellant.
 contract RegistryHandler is AppealWait {
     NoxReleaseRegistry internal registry;
     NoxJury internal jury;
@@ -32,6 +34,9 @@ contract RegistryHandler is AppealWait {
         address c
     ) {
         (registry, jury, bond, anchorId, machines, challenger) = (r, j, b, a, m, c);
+        MockNox nox = MockNox(address(b.nox()));
+        nox.mint(address(this), 1e30);
+        nox.approve(address(j), type(uint256).max);
     }
 
     function attest(uint256 who, uint256 which) external {
@@ -47,7 +52,7 @@ contract RegistryHandler is AppealWait {
         } catch {}
     }
 
-    function judge(uint8 votes, uint8 present) external {
+    function judge(uint8 votes, uint8 present, uint8 second, bool appeal) external {
         if (pending.length == 0) return;
         bytes32 id = pending[pending.length - 1];
         INoxJury.Panel memory p = jury.panelOf(id);
@@ -57,6 +62,27 @@ contract RegistryHandler is AppealWait {
             p = jury.panelOf(id);
         }
         if (p.state != INoxJury.PanelState.Drawn) return pending.pop();
+        _vote(id, p, votes, present);
+        if (appeal && jury.decisionOf(id).state == INoxJury.DecisionState.Appealable) {
+            bytes32 a = jury.appeal(id);
+            INoxJury.Panel memory ap = jury.panelOf(a);
+            vm.roll(uint256(ap.drawBlock) + 1);
+            jury.draw(a);
+            ap = jury.panelOf(a);
+            if (ap.state == INoxJury.PanelState.Drawn) _vote(a, ap, second, 0x1f);
+        } else {
+            settleAppeal(jury, id);
+        }
+        INoxJury.PanelState s = jury.panelOf(id).state;
+        if (s == INoxJury.PanelState.Resolved || s == INoxJury.PanelState.Failed) {
+            pending.pop();
+            ++resolved;
+        }
+    }
+
+    /// @dev Juror i votes bit i of `votes` and reveals when bit i of
+    /// `present` is set; then the panel resolves.
+    function _vote(bytes32 id, INoxJury.Panel memory p, uint8 votes, uint8 present) private {
         for (uint256 i; i < 5; ++i) {
             if ((present >> i) & 1 == 0) continue;
             vm.prank(bond.operatorOf(p.jurors[i]));
@@ -71,12 +97,10 @@ contract RegistryHandler is AppealWait {
         }
         vm.warp(p.revealEnd);
         jury.resolve(id);
-        settleAppeal(jury, id);
-        INoxJury.PanelState s = jury.panelOf(id).state;
-        if (s == INoxJury.PanelState.Resolved || s == INoxJury.PanelState.Failed) {
-            pending.pop();
-            ++resolved;
-        }
+    }
+
+    function withdrawJury() external {
+        try jury.withdrawCredit(address(this)) {} catch {}
     }
 
     function release(uint256 who, uint32 later) external {
