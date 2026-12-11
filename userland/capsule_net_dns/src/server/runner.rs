@@ -26,6 +26,7 @@ use crate::protocol::{
 use super::handlers;
 use super::parse_req::{parse, refused, HDR_LEN};
 use super::respond::respond;
+use super::route_chosen::lookup_allowed;
 
 const SERVICE_INBOX: u64 = 0;
 
@@ -46,6 +47,10 @@ pub fn run() -> ! {
                 continue;
             }
         };
+        if let Err(errno) = lookup_allowed(req.op) {
+            let _ = respond(sender_pid, req.op, errno, req.request_id, 0, &mut tx);
+            continue;
+        }
         match req.op {
             OP_HEALTHCHECK => handlers::health::handle(sender_pid, &req, &mut tx),
             OP_RESOLVE_A => handlers::resolve_a::handle(sender_pid, &req, body, &mut tx),

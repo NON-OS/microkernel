@@ -14,5 +14,5 @@ CAPSULE_REPLY_ENDPOINT   := reply:4451:endpoint.net.dns.reply
 CAPSULE_REQUIRED_CAPS    := 0x0001c
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_net_dns
 
-CAPSULE_IPC_PEERS        := app.browser app.terminal net.dhcp.client net.sockets net.udp power tool.tokei vfs_pool
+CAPSULE_IPC_PEERS        := app.* net.dhcp.client net.sockets net.udp policy power tool.tokei vfs_pool
 include nonos-mk/capsule.mk

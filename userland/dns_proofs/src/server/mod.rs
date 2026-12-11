@@ -21,6 +21,8 @@
 pub mod authz;
 #[path = "../../../capsule_net_dns/src/server/handlers/mod.rs"]
 pub mod handlers;
+#[path = "../../../capsule_net_dns/src/server/lookup_route.rs"]
+pub mod lookup_route;
 #[path = "../../../capsule_net_dns/src/server/parse_req.rs"]
 pub mod parse_req;
 #[path = "../../../capsule_net_dns/src/server/respond.rs"]

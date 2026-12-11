@@ -18,5 +18,6 @@
 
 mod cache_ttl;
 mod exchange;
+mod lookup_route;
 mod refusal;
 mod status;

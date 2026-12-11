@@ -16,8 +16,10 @@
 
 pub mod handlers;
 mod authz;
+pub mod lookup_route;
 mod parse_req;
 mod respond;
+mod route_chosen;
 mod runner;
 
 pub use runner::run;

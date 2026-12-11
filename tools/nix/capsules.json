@@ -4813,7 +4813,7 @@
   "service_endpoint": "service:4450:net.dns",
   "reply_endpoint": "reply:4451:endpoint.net.dns.reply",
   "instance_endpoints": "",
-  "ipc_peers": "app.browser app.terminal net.dhcp.client net.sockets net.udp power tool.tokei vfs_pool",
+  "ipc_peers": "app.* net.dhcp.client net.sockets net.udp policy power tool.tokei vfs_pool",
   "required_caps": "0x0001c",
   "optional_caps": "0x0",
   "caps_ceiling": "0x1C",
