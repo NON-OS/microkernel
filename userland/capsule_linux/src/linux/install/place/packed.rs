@@ -47,7 +47,8 @@ pub(super) fn place(entries: &[Entry], name: &str, held: bool) -> Result<Put, Wh
     let mut files: BTreeMap<Vec<u8>, &Entry> = BTreeMap::new();
     let mut loose = Vec::new();
     for e in entries.iter().filter(|e| matches!(e.kind, Kind::File)) {
-        match held && elf(e) {
+        // A piece is no program on its own: it goes in the pack whatever is held.
+        match held && elf(e) && e.piece.is_none() {
             true => loose.push(e),
             false if allowed(&e.name) => drop(files.insert(visible(b"/", &e.name), e)),
             false => {}
