@@ -80,5 +80,6 @@ pub fn work<'g, 'e, E: Engine>(
         talks,
         keyring,
         agents,
+        stopped: Vec::new(),
     })
 }

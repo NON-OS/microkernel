@@ -30,7 +30,7 @@ use super::approver::approver;
 use super::args::Args;
 use super::config::config;
 use super::machine::keyring;
-use super::pins::{keep_pins, pins};
+use super::pins::{keep_pins, locked};
 use super::project::{read_project, seal_root_of};
 use super::run::engine;
 use super::watch::watched;
@@ -49,8 +49,7 @@ pub fn new(
             folder.display()
         ));
     }
-    let (cfg, key) = (watched(a, config(a)?), approver(a)?);
-    let lock = pins(a, &cfg.models, cfg.coder_up.as_deref())?;
+    let ((cfg, lock), key) = (locked(a, watched(a, config(a)?))?, approver(a)?);
     let mut engine = engine(a)?;
     keep_pins(&folder.join(HALL), &lock)?;
     let mut ask = |shown: &str| asked(shown, answers);
@@ -70,8 +69,7 @@ pub fn rebuild(a: &Args, folder: &Path, answers: &mut dyn BufRead) -> Result<Str
             return told(folder, None, "");
         }
     }
-    let (cfg, key) = (watched(a, config(a)?), approver(a)?);
-    let lock = pins(a, &cfg.models, cfg.coder_up.as_deref())?;
+    let ((cfg, lock), key) = (locked(a, watched(a, config(a)?))?, approver(a)?);
     let built = build_folder(&mut engine(a)?, &mut keyring(a)?, &cfg, folder, key)?;
     told(folder, Some(built), &lock)
 }

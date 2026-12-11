@@ -34,11 +34,7 @@ pub fn keep(
 ) -> std::io::Result<u32> {
     let talk = dir.join("talk");
     fs::create_dir_all(&talk)?;
-    let mut text = String::new();
-    for m in asked {
-        text.push_str(&format!("=== {}\n{}\n", m.speaker.word(), m.text));
-    }
-    text.push_str(&format!("=== answer\n{answer}\n"));
+    let mut text = format!("{}{answer}\n", question(asked));
     if let Some(r) = receipt {
         let hex: String = r.iter().map(|b| format!("{b:02x}")).collect();
         text.push_str(&format!("=== engine receipt\n{hex}\n"));
@@ -48,6 +44,13 @@ pub fn keep(
 }
 
 /// The number after the last exchange `dir` keeps, or 0.
+/// A question as its file opens: each message, then the line that opens
+/// the answer.
+pub fn question(asked: &[Message]) -> String {
+    let said = |m: &Message| format!("=== {}\n{}\n", m.speaker.word(), m.text);
+    asked.iter().map(said).collect::<String>() + "=== answer\n"
+}
+
 pub fn next_talk(dir: &Path) -> u32 {
     let numbers = fs::read_dir(dir.join("talk")).into_iter().flatten().flatten();
     let seq = |n: String| n.split('-').next().and_then(|s| s.parse::<u32>().ok());

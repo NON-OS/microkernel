@@ -22,13 +22,10 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use agent_graph::hash::seal_root;
-use agent_graph::parse;
-
 use super::config::Config;
-use super::folder::{code_of, keep_approved, lay_out, next_run};
-use super::hall::{run_shown, HALL};
-use super::run::{run_project, Order, Outcome};
+use super::folder::{code_of, keep_approved, lay_out};
+use super::left::run_folder;
+use super::run::{Order, Outcome};
 use super::setup::start;
 use crate::check::run_tests;
 use crate::cli::{read_project, seal_root_of};
@@ -77,16 +74,7 @@ pub fn build_folder<E: Engine>(
     if green(folder, &order, cfg)? {
         return Ok(Built::Green);
     }
-    let run = next_run(folder);
-    // The plan the hall showed is built when it was made for these tests;
-    // tests the user changed since are planned for afresh.
-    let shown = fs::read(folder.join(HALL).join("graph.txt")).ok();
-    let same = shown.and_then(|g| parse(&g).ok()).map(|g| seal_root(&g.seals));
-    let outcome = match same == Some(seal_root_of(&seals)) {
-        true => run_shown(engine, keyring, cfg, (folder, &run), &order),
-        false => run_project(engine, keyring, cfg, &run, &order),
-    }
-    .map_err(|e| e.to_string())?;
+    let (outcome, run) = run_folder(engine, keyring, cfg, folder, &order)?;
     let wrote = match outcome.shipped {
         true => lay_out(folder, &start(&order), &run).map_err(|e| e.to_string())?,
         false => Vec::new(),
