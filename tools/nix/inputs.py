@@ -368,11 +368,16 @@ class Inputs:
                 d = norm(os.path.dirname(d))
 
     def collapse(self):
-        """A directory whose every file is named already is named instead."""
+        """A directory whose every file is named already is named instead.
+
+        Not one holding a nested crate the build excludes: named whole, the
+        exclusion would take back the files named inside that crate, and the
+        build would not be given them (the terminal Rust template)."""
         while True:
             parents = {norm(os.path.dirname(p)) for p in self.include}
             full = [d for d in parents if d != "." and d not in self.include
                     and not any(under(c, d) for c in self.crates)
+                    and not any(under(x, d) for x in self.exclude)
                     and all(self.covered(f) for f in FILES if under(f, d))]
             if not full:
                 return

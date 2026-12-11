@@ -22,17 +22,32 @@ use nonos_dev::Language;
 
 type Files = &'static [(&'static str, &'static str)];
 
+// Each template named whole, not put together by concat!, so the path is a
+// literal tools/nix/inputs.py finds and the build of the capsule is given the file.
 macro_rules! file {
-    ($lang:literal, $path:literal) => {
-        ($path, include_str!(concat!("../../../../../nonos_dev/templates/", $lang, "/", $path)))
+    ($path:literal, $from:literal) => {
+        ($path, include_str!($from))
     };
 }
 
-const RUST: Files =
-    &[file!("rust", "app.manifest"), file!("rust", "Cargo.toml"), file!("rust", "src/main.rs")];
-const C: Files = &[file!("c", "app.manifest"), file!("c", "main.c")];
-const GO: Files = &[file!("go", "app.manifest"), file!("go", "go.mod"), file!("go", "main.go")];
-const PYTHON: Files = &[file!("python", "app.manifest"), file!("python", "main.py")];
+const RUST: Files = &[
+    file!("app.manifest", "../../../../../nonos_dev/templates/rust/app.manifest"),
+    file!("Cargo.toml", "../../../../../nonos_dev/templates/rust/Cargo.toml"),
+    file!("src/main.rs", "../../../../../nonos_dev/templates/rust/src/main.rs"),
+];
+const C: Files = &[
+    file!("app.manifest", "../../../../../nonos_dev/templates/c/app.manifest"),
+    file!("main.c", "../../../../../nonos_dev/templates/c/main.c"),
+];
+const GO: Files = &[
+    file!("app.manifest", "../../../../../nonos_dev/templates/go/app.manifest"),
+    file!("go.mod", "../../../../../nonos_dev/templates/go/go.mod"),
+    file!("main.go", "../../../../../nonos_dev/templates/go/main.go"),
+];
+const PYTHON: Files = &[
+    file!("app.manifest", "../../../../../nonos_dev/templates/python/app.manifest"),
+    file!("main.py", "../../../../../nonos_dev/templates/python/main.py"),
+];
 
 /// The placeholder each template writes where the name of the app goes.
 pub(super) const PLACEHOLDER: &str = "app-name";
