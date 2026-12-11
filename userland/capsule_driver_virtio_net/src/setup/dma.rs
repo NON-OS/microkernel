@@ -16,7 +16,7 @@
 
 //! One DMA grant, mapped and checked, as a bounds-checked region.
 
-use nonos_libc::{mk_dma_map, DmaMapOut};
+use nonos_libc::{slice::into::dma_map_into, DmaMapOut};
 use nonos_virtio::Mmio;
 
 use super::grant::usable;
@@ -40,7 +40,7 @@ pub fn map(
     what: &'static str,
 ) -> Result<Grant, &'static str> {
     let mut out = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
-    let rc = mk_dma_map(device_id, claim_epoch, len as u64, flags, &mut out);
+    let rc = dma_map_into(device_id, claim_epoch, len as u64, flags, &mut out);
     if rc < 0 || !usable(out.user_va, out.device_addr, out.length, len) {
         return Err(what);
     }

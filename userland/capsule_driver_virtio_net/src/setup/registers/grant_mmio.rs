@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_device_release, mk_mmio_map, MmioMapOut};
+use nonos_libc::{mk_device_release, slice::into::mmio_map_into, MmioMapOut};
 
 use super::constants::PAGE_MASK;
 use super::register_grant::RegisterGrant;
@@ -24,7 +24,7 @@ pub(super) fn grant_mmio(dev: Found, claim_epoch: u64) -> Result<RegisterGrant, 
     let mut out = MmioMapOut { user_va: 0, length: 0, grant_id: 0 };
     let length = (dev.register_size + PAGE_MASK) & !PAGE_MASK;
     let r =
-        mk_mmio_map(dev.device_id, claim_epoch, dev.register_bar as u32, 0, 0, length, &mut out);
+        mmio_map_into(dev.device_id, claim_epoch, dev.register_bar as u32, 0, 0, length, &mut out);
     if r < 0 {
         let _ = mk_device_release(dev.device_id);
         return Err("mmio map failed");

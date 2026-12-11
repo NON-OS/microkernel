@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 pub(super) fn stage(s: &str) {
-    mk_debug(s.as_ptr(), s.len());
+    debug_line(s.as_ref());
 }

@@ -24,7 +24,7 @@ use nonos_mac::{apply, MAC_LEN};
 /// the identifier this avoids.
 pub fn draw() -> Result<[u8; MAC_LEN], &'static str> {
     let mut mac = [0u8; MAC_LEN];
-    let rc = nonos_libc::crypto_random(mac.as_mut_ptr(), MAC_LEN);
+    let rc = nonos_libc::random_fill(&mut mac[..MAC_LEN]);
     if rc < 0 || (rc as usize) != MAC_LEN {
         return Err("virtio-net: no entropy for a station address");
     }

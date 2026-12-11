@@ -19,7 +19,7 @@
 //! stuck slot. Drivers are not restarted by init, so the capsule does it,
 //! as often as `backoff` allows.
 
-use nonos_libc::{bring_up, mk_debug, mk_exit, EXIT_GAVE_UP};
+use nonos_libc::{bring_up, slice::bytes::debug_line, mk_exit, EXIT_GAVE_UP};
 
 use crate::clock::now_ms;
 use crate::server::backoff::{Backoff, Step};
@@ -36,7 +36,7 @@ pub fn recover(driver: &mut Driver, backoff: &mut Backoff) {
         return;
     };
     if log {
-        let _ = mk_debug(SAY.as_ptr(), SAY.len());
+        let _ = debug_line(SAY.as_ref());
     }
     let mac = driver.mac;
     let _ = driver.quiesce();

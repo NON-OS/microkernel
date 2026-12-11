@@ -18,7 +18,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_ipc_recv_from, recv_ready};
+use nonos_libc::{ipc_recv_from, recv_ready};
 
 use crate::protocol::{REPLY_MAX, REQUEST_MAX};
 use crate::scrub::scrub;
@@ -35,7 +35,7 @@ pub fn run(driver: &mut Driver) -> ! {
 
     loop {
         let mut sender_pid: u32 = 0;
-        let n = mk_ipc_recv_from(0, rx.as_mut_ptr(), rx.len(), 0, &mut sender_pid);
+        let n = ipc_recv_from(0, &mut rx[..], 0, &mut sender_pid, None);
         if !recv_ready(n) || sender_pid == 0 {
             continue;
         }

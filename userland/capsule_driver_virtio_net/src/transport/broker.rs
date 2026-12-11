@@ -17,7 +17,7 @@
 //! The claimed function as the shared transport reaches it: the kernel
 //! hardware broker, one call each.
 
-use nonos_libc::{mk_mmio_map, mk_mmio_unmap, mk_pci_config_read, MmioMapOut};
+use nonos_libc::{slice::into::mmio_map_into, mk_mmio_unmap, mk_pci_config_read, MmioMapOut};
 use nonos_virtio::{Broker, MmioGrant};
 
 pub struct LibcBroker {
@@ -46,7 +46,7 @@ unsafe impl Broker for LibcBroker {
     fn mmio_map(&mut self, bar: u8, offset: u64, length: u64) -> Result<MmioGrant, i64> {
         let mut out = MmioMapOut { user_va: 0, length: 0, grant_id: 0 };
         let rc =
-            mk_mmio_map(self.device_id, self.claim_epoch, bar as u32, 0, offset, length, &mut out);
+            mmio_map_into(self.device_id, self.claim_epoch, bar as u32, 0, offset, length, &mut out);
         if rc < 0 {
             return Err(rc);
         }
