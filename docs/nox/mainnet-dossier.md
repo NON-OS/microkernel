@@ -46,7 +46,7 @@ time of its deploy block and is reported `after deploy`.
 | 2 | NoxQuoteCheck | yes |
 | 3 | NoxMachineBond | no: genesis time |
 | 4 | NoxWorkSettlement | no: cap schedule starts at its deploy time |
-| 5 | NoxJury | yes |
+| 5 | NoxJury | no: holds the genesis end of the bond, set at its deploy time |
 | 6 | NoxReleaseRegistry | yes |
 | 7 | NoxProofBounty | yes |
 | 8 | NoxDepositForwarder | yes |
@@ -242,8 +242,9 @@ holds for a fresh deployment only, which is the only kind the set has: no
 contract upgrades.
 
 - The mainnet configuration values.
-- The fork dry run with the mainnet configuration (done with the stand-in
-  configuration at block 26,586,733).
+- The fork dry run and the rehearsal (`mainnet-deploy.md`, "Rehearsed")
+  with the mainnet configuration; both are done with the stand-in
+  configuration.
 - The four `after deploy` pins, read once deployed.
 - The eligible machine minimum and the draw weight cap in the contracts
   (owner decision: fully autonomous, 25 by constant; unit J2).

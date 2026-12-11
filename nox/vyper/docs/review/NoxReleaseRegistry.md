@@ -74,7 +74,7 @@ bond of each attester that still has one. Tests:
 `test_a_release_counts_after_quorum_and_window_and_locks_then_release`,
 `test_a_refuted_release_slashes_its_attesters_and_returns_the_stake`,
 `test_an_upheld_release_pays_the_stake_to_its_attesters_and_a_failed_jury_returns_the_stake`.
-A split remainder is burned, since `710382629`.
+A split remainder is burned (review T1).
 
 ### R5 (Note) Pairing, reentry and fixed parameters
 

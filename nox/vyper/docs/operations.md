@@ -48,15 +48,17 @@ runs on a fork of the target chain (`boa.fork(RPC)`), as
    `"nonos.attest.release-set.v1"`, the count and the distinct capsule
    measurements in ascending order). Anyone can recompute it from the
    published image.
-3. Predicts every address from the nonces of the deployer and builds the thirteen
-   creation transactions in order: openings, verifier, quote check, bond,
-   settlement, jury, registry, proof bounty, deposit forwarder, chunk
-   escrow, listing registry, proof anchor. The bond names the proof bounty
-   as its client and the jury names the registry and the proof bounty,
-   each by predicted address; the forwarder names those of the escrow; the
-   listing registry names those of the bond. The three after the registry leave
-   the first seven nonces as they were, and the listing registry and
-   proof anchor leave those of the first ten. Neither takes a configuration key.
+3. Predicts every address from the nonces of the deployer and builds
+   the thirteen creation transactions in order: openings, verifier,
+   quote check, bond, settlement, jury, registry, proof bounty, deposit
+   forwarder, chunk escrow, listing registry, proof anchor, TPM
+   challenge. The bond names the proof bounty as its client and the TPM
+   challenge as its `tpmChallenge`, and the jury names the registry, the
+   proof bounty and the TPM challenge, each by predicted address; the
+   forwarder names that of the escrow; the listing registry names that
+   of the bond; the TPM challenge names the bond and the jury. Each
+   later contract leaves the nonces before it as they were. The listing
+   registry and the proof anchor take no configuration key.
 4. Where the token has code, checks it (below).
 5. Sends the thirteen transactions in a local EVM from the same deployer and
    nonces, the pairing check of every constructor included, and runs the
@@ -84,9 +86,9 @@ The deployer sends the thirteen transactions as planned, from that address
 and those nonces, and runs `deploy_plan.self_check(PLAN)` read-only on a
 fork of the chain. It confirms that each address holds the planned runtime
 code followed only by immutable data, repeats the token checks, and reads
-back 42 pairings and parameters (`grep -c '^        ("'
+back 45 pairings and parameters (`grep -c '^        ("'
 tools/deploy_plan.py`), among them the verifier `RELEASES_FUNDS` False,
-the registry and the proof bounty as the clients of the bond, the two clients of the jury, the escrow and forwarder naming each other, the escrow deposit
+the registry and the proof bounty as the clients of the bond, the three clients of the jury and its fourth slot empty, the bond naming the TPM challenge without making it a client, the escrow and forwarder naming each other, the escrow deposit
 initcode hash, and the escrow `MAX_DELIVERY` and `DISPUTE_WINDOW` equal
 to those of the OS, the bond of the listing registry, that the registry is no client
 of the bond, its `MAX_URI` equal to the OS `MAX_URL` (256), its EIP-712

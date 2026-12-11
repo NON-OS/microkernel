@@ -95,9 +95,7 @@ the address from `PLAN.json`, the block from its receipt, the hash from
 | `escrow` | NoxChunkEscrow |
 | `listing_registry` | NoxListingRegistry |
 | `proof_anchor` | NoxProofAnchor |
-
-NoxTpmChallenge has no slot yet: the software that challenges a machine
-reads its address from `PLAN.json` until the registry carries one.
+| `tpm_challenge` | NoxTpmChallenge |
 
 The build refuses a slot whose code is not pinned (`all_read`), and the
 wallet and settlement refuse other code at runtime.
@@ -111,14 +109,27 @@ the tree with the pinned compiler and compare with `DOSSIER.txt`.
 
 ## Rehearsed
 
-On a fork of mainnet at block 26,601,144, nothing sent, with the devnet
-values and a fresh stand-in deployer: `plan` passed against the live
-$NOX; `before` found the deployer at nonce 0 and the thirteen addresses
-empty; the thirteen creations from `deploy_commands.py` order landed at
-their planned addresses; `after` passed its 45 checks and returned the
-thirteen pins. `nox/vyper/tools/fork_dry_run.py` at the same block passed, with the
-sizes and creation gas the dossier records (33,318,297 gas for the
-thirteen).
+`nox/vyper/tools/deploy_rehearsal.py` runs this page whole against a
+local anvil fork: the commands above as written, the thirteen lines of
+`send/COMMANDS.sh` with the deployer impersonated on the node
+(`--unlocked` in place of `SIGNER`, so no key and no signed transaction
+exists), and the checks on each side. It refuses any node that is not
+anvil at 127.0.0.1.
+
+```sh
+anvil --port 8547 --chain-id 31337 --fork-url "$RPC_URL"
+python3 -I tools/deploy_rehearsal.py http://127.0.0.1:8547 rehearsal/ [CONFIG.json]
+```
+
+Run on 2026-12-11 on a fork of mainnet at block 26,607,545, with the
+devnet values and a stand-in deployer and team: `plan` passed against the
+live $NOX; `before` found the deployer at nonce 0 and the thirteen
+addresses empty; the thirteen creations landed at their planned
+addresses, one a block, for 33,308,371 gas; `after` passed its 45 checks
+and returned thirteen pins, each the keccak-256 of the code the node
+returns. With the mainnet `CONFIG.json` the same run gives the mainnet
+addresses before anything is sent. `nox/vyper/tests/test_deploy_rehearsal.py`
+repeats it at the devnet fork block (`nox/vyper/docs/release-check.md`).
 
 ## Checklist
 
@@ -126,6 +137,7 @@ thirteen).
 - [ ] `CONFIG.json` holds the decided values; no treasury.
 - [ ] Fresh deployer, funded for about 34 million gas.
 - [ ] `plan` passed; `PLAN.json`, `DOSSIER.txt` and `send/` kept with the commit.
+- [ ] The rehearsal passed with `CONFIG.json` on a fork of that day; its addresses are those of `PLAN.json`.
 - [ ] `before` passed within the hour before sending.
 - [ ] Thirteen transactions sent in order; each receipt status 1 at its planned address.
 - [ ] `after` passed; `AFTER.json` kept.
