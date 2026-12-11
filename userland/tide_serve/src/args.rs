@@ -14,11 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The command line the server of llama.cpp takes, as much of it as the agents
-//! pass: `-m MODEL --host HOST --port PORT -t THREADS -c CONTEXT -np 1`.
+//! pass: `-m MODEL --host HOST --port PORT -t THREADS -c CONTEXT -np N`,
+//! N the requests that ride the waves together (at most `MOST_PARALLEL`).
 //! `--streamed` and `--resident` choose where the weights live; without
 //! either, a model larger than half the memory of the machine rides the tide.
+//! `--records DIR` keeps the inference record of every request there.
 
 use std::path::PathBuf;
+
+/// The most requests one server carries in a wave.
+pub const MOST_PARALLEL: usize = 64;
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct Args {
@@ -28,6 +33,8 @@ pub struct Args {
     pub threads: usize,
     pub context: usize,
     pub streamed: Option<bool>,
+    pub parallel: usize,
+    pub records: Option<PathBuf>,
 }
 
 pub fn parse(words: &[String]) -> Result<Args, String> {
@@ -38,6 +45,8 @@ pub fn parse(words: &[String]) -> Result<Args, String> {
         threads: 4,
         context: 4096,
         streamed: None,
+        parallel: 1,
+        records: None,
     };
     let mut it = words.iter();
     while let Some(w) = it.next() {
@@ -54,10 +63,12 @@ pub fn parse(words: &[String]) -> Result<Args, String> {
             "-t" | "--threads" => a.threads = number(value(w)?, w)?.max(1),
             "-c" | "--ctx-size" => a.context = number(value(w)?, w)?,
             "-np" | "--parallel" => {
-                if number(value(w)?, w)? != 1 {
-                    return Err("-np: one request at a time".into());
+                a.parallel = number(value(w)?, w)?;
+                if !(1..=MOST_PARALLEL).contains(&a.parallel) {
+                    return Err(format!("-np: 1 to {MOST_PARALLEL} requests"));
                 }
             }
+            "--records" => a.records = Some(value(w)?.into()),
             "--streamed" => a.streamed = Some(true),
             "--resident" => a.streamed = Some(false),
             "--lora" => return Err("--lora: adapters are not taken".into()),

@@ -32,8 +32,15 @@ fn the_agents_command_line() {
         threads: 6,
         context: 8192,
         streamed: None,
+        parallel: 1,
+        records: None,
     };
     assert_eq!(a, want);
+    let b = parse(&words("-m x -np 16 --records /tmp/r")).unwrap();
+    assert_eq!((b.parallel, b.records), (16, Some("/tmp/r".into())));
+    for bad in ["-m x -np 0", "-m x -np 65", "-m x --records"] {
+        assert!(parse(&words(bad)).is_err(), "{bad}");
+    }
     assert_eq!(parse(&words("-m x --streamed")).unwrap().streamed, Some(true));
     assert_eq!(parse(&words("-m x --resident")).unwrap().streamed, Some(false));
 }
@@ -43,7 +50,7 @@ fn refusals() {
     for bad in [
         "",
         "-m",
-        "-m x -np 2",
+        "-m x -np 2x",
         "-m x --lora a.gguf",
         "-m x --port 70000",
         "-m x -t many",

@@ -57,8 +57,10 @@ fn the_answer() {
         prompt_tokens: 12,
         completion_tokens: 3,
         finish: "stop",
+        record: None,
     };
     let v: Value = serde_json::from_slice(&answer(&r, "m.gguf")).unwrap();
+    assert!(v.get("inference_record").is_none(), "no record kept, none named");
     assert_eq!(v["choices"][0]["message"]["content"], "Hello \"you\"");
     assert_eq!(v["choices"][0]["finish_reason"], "stop");
     assert_eq!(
@@ -80,7 +82,9 @@ fn thinking_apart_from_the_answer() {
         prompt_tokens: 1,
         completion_tokens: 1,
         finish: "stop",
+        record: Some("ab".repeat(32)),
     };
     let v: Value = serde_json::from_slice(&answer(&r, "m")).unwrap();
     assert_eq!(v["choices"][0]["message"]["reasoning_content"], "sum it");
+    assert_eq!(v["inference_record"], "ab".repeat(32));
 }

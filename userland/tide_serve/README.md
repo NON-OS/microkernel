@@ -26,7 +26,45 @@ answers and memory.
 - A `<think>` block opening the answer is returned apart, as
   `reasoning_content`, the way llama.cpp server parts Qwen3 and R1
   thinking from their answers.
-- One request at a time, as `-np 1` asks; LoRA adapters are refused.
+- `-np N` lets N requests (at most 64) ride the waves together, each a
+  session of its own; `-np 1`, the agents' default, takes one at a time.
+  A thread reads the connections, so a request waits only for the waves.
+  In deterministic mode the answer of a request is the same alone or beside
+  others. LoRA adapters are refused.
+- The receipts and records name the model by the SHA-256 of its file (the first part of a split
+  model), computed at start; a file not in the signed set
+  (`tide_engine/MODELS.md`) is served with a warning on the log.
+- `--records DIR` keeps the inference record of every request in DIR as
+  `<digest>.bin` and returns the digest in the answer as
+  `inference_record` (BLAKE3, hex). `tide-replay MODEL DIR/*.bin` re-runs
+  them: proof by re-execution of each answer, not a zero-knowledge proof.
+
+## The prover endpoint
+
+For the proof-agent pilot the prover is DeepSeek-Prover-V2-7B
+(`prover-7b` in the model set; qwen3-8b is its fallback). It is installed
+only by an explicit action, which keeps the file only at its pinned
+digest:
+
+    tide-install https://huggingface.co/unsloth/DeepSeek-Prover-V2-7B-GGUF/resolve/main/DeepSeek-Prover-V2-7B-Q4_K_M.gguf MODELS_DIR
+
+and served as any model is, with records kept:
+
+    tide-serve -m MODELS_DIR/DeepSeek-Prover-V2-7B-Q4_K_M.gguf --port P -np N --records RECORDS_DIR
+
+A proof attempt is one `POST /v1/chat/completions`: the goal as the user
+message ("Complete the following Lean 4 code: ..."), `temperature`
+and `seed` choosing the attempt, `max_tokens` its length. Every session
+is deterministic, so the answer `inference_record` names the record of
+how the attempt was found, and a proof Lean accepts carries it.
+
+On the bench host: the first 64 greedy tokens of the prover on a Lean goal
+equal those of llama.cpp, with and without flash attention; four attempts sent
+at once with `-np 4` gave the same answers and record digests as each
+sent alone; and `tide-replay` re-ran all five records written, on the
+scalar class, byte for byte (5 of 5). Attempts per hour and tokens per
+second at 1, 8 and 16 parallel attempts are speeds, withheld until
+hardware runs measure them.
 
 ## Gate: the agents' client against Tide
 
@@ -35,7 +73,7 @@ the 4-vCPU Xeon bench host:
 
 | Request | Result |
 |---|---|
-| The ChatML conversation of the coder check of gate M1, 64 tokens at temperature 0 | 32 prompt tokens, 64 answer tokens, exactly llama.cpp 64 greedy tokens |
+| The ChatML conversation of the coder check of gate M1, 64 tokens at temperature 0 | 32 prompt tokens, 64 answer tokens, exactly the 64 greedy tokens of llama.cpp |
 | "What is the capital of France?", one word asked | "Paris", finish `stop`, 2 answer tokens |
 | "Say hi.", temperature 0.7, seed 3 | "Hi there! How can I help you today?", finish `stop` |
 | An unknown path; a body that is not JSON | 404; 400 with the reason |

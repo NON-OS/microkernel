@@ -14,11 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! the parts of tide-serve: its command line, just enough HTTP, the chat
-//! request and answer as JSON, and one request run on the engine.
+//! request and answer as JSON, the two halves of a request on the engine, and
+//! the loop that carries many through the waves.
 
 pub mod args;
 pub mod ask;
 pub mod chat;
 pub mod http;
+pub mod serve;
 #[cfg(test)]
 mod tests;

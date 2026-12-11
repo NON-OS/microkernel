@@ -14,19 +14,23 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! tide-serve -m MODEL [--host H] [--port P] [-t THREADS] [-c CONTEXT]
-//! [-np 1] [--streamed | --resident]: the Tide engine on MODEL (its first
-//! part, if split) behind llama.cpp server endpoints, GET /health and
-//! POST /v1/chat/completions, one request at a time.
+//! [-np N] [--streamed | --resident] [--records DIR]: the Tide engine on
+//! MODEL (its first part, if split) behind llama.cpp server endpoints,
+//! GET /health and POST /v1/chat/completions, N requests riding the waves
+//! together. A thread reads the request of each connection and hands the engine
+//! the chat requests; the engine answers each when its tokens are done.
 
-use std::net::TcpListener;
+use std::net::{TcpListener, TcpStream};
 use std::path::Path;
-use tide_bench::{best, header, parts, Loaded, Streamed as Open, Threads};
+use std::sync::mpsc::{channel, Sender};
+use tide_bench::{best, header, parts, records, Loaded, Streamed as Open, Threads};
 use tide_engine::engine::{Engine, ModelId, Resident, Runner, Streamed};
 use tide_engine::forward::Ctx;
 use tide_engine::model::Resident as Whole;
 use tide_engine::tide::{Hooks, Tide};
 use tide_serve::args::{parse, Args};
 use tide_serve::ask::Model;
+use tide_serve::serve::{self, Job};
 use tide_serve::{chat, http};
 use tide_text::{Template, Tokenizer};
 
@@ -54,7 +58,9 @@ fn too_large(model: &Path) -> bool {
     }
 }
 
-fn serve(listener: &TcpListener, m: &mut Model, name: &str) {
+/// The reading thread: the request of each connection read and parsed; health
+/// and refusals answered here, chat requests handed to the engine.
+fn read_requests(listener: TcpListener, jobs: Sender<Job<TcpStream>>) {
     for stream in listener.incoming() {
         let stream = match stream {
             Ok(s) => s,
@@ -69,15 +75,14 @@ fn serve(listener: &TcpListener, m: &mut Model, name: &str) {
                 ("GET", "/health") => (200, br#"{"status":"ok"}"#.to_vec()),
                 ("POST", "/v1/chat/completions") => match chat::parse(&r.body) {
                     Err(why) => (400, chat::error(&why)),
-                    Ok(ask) => match m.chat(&ask) {
-                        Ok(reply) => (200, chat::answer(&reply, name)),
-                        Err(why) => (500, chat::error(&why)),
+                    Ok(ask) => match jobs.send(Job { ask, out: stream }) {
+                        Ok(()) => continue,
+                        Err(_) => return,
                     },
                 },
                 _ => (404, chat::error("no such endpoint")),
             },
         };
-        // A client gone before its answer loses only that answer.
         if let Err(e) = http::write(&stream, status, &body) {
             eprintln!("tide-serve: an answer could not be sent: {e}");
         }
@@ -95,13 +100,24 @@ fn main() {
         .unwrap_or_else(|e| fail(format!("template: {e:?}")));
     let pool = Threads::new(a.threads).unwrap_or_else(|e| fail(e));
     let k = best();
-    let id = ModelId { sha256: [0; 32], cpu_class: k.class, engine_version: 1 };
+    // The receipts and records name the model by its (first part) SHA-256.
+    let sha256 = records::file_sha256(&a.model).unwrap_or_else(|e| fail(e));
+    if tide_engine::catalogue::files(&sha256).is_none() {
+        eprintln!("tide-serve: this model is not in the signed set (MODELS.md)");
+    }
+    if let Some(dir) = &a.records {
+        std::fs::create_dir_all(dir).unwrap_or_else(|e| fail(format!("{}: {e}", dir.display())));
+    }
+    let id = ModelId { sha256, cpu_class: k.class, engine_version: 1 };
     let name = a.model.file_name().map_or(String::new(), |n| n.to_string_lossy().into_owned());
     let listener = TcpListener::bind((a.host.as_str(), a.port))
         .unwrap_or_else(|e| fail(format!("{}:{}: {e}", a.host, a.port)));
+    let (jobs, inbox) = channel();
+    std::thread::spawn(move || read_requests(listener, jobs));
+    let (records, parallel) = (a.records.clone(), a.parallel);
     let model = |engine: Engine, runner: &mut dyn Runner| {
-        let mut m = Model { engine, runner, tokenizer, template, context: a.context };
-        serve(&listener, &mut m, &name)
+        let mut m = Model { engine, runner, tokenizer, template, context: a.context, records };
+        serve::run(&mut m, &inbox, parallel, &name)
     };
     if a.streamed.unwrap_or_else(|| too_large(&a.model)) {
         let (cfg, refs, plan, mut io) = Open::open(&a.model).unwrap_or_else(|e| fail(e));

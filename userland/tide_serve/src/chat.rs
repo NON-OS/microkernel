@@ -86,6 +86,9 @@ pub struct Reply {
     /// "stop" when the model ended its turn or met a stop text, "length"
     /// when it ran out of tokens.
     pub finish: &'static str,
+    /// The BLAKE3 digest, in hex, of the inference record of the request, when
+    /// the server keeps records: proof by re-execution of this answer.
+    pub record: Option<String>,
 }
 
 /// The answer and the thinking before it, as llama.cpp server parts
@@ -106,7 +109,7 @@ pub fn answer(r: &Reply, model: &str) -> Vec<u8> {
     if !r.reasoning.is_empty() {
         message["reasoning_content"] = json!(r.reasoning);
     }
-    json!({
+    let mut answer = json!({
         "object": "chat.completion",
         "model": model,
         "choices": [{
@@ -119,9 +122,11 @@ pub fn answer(r: &Reply, model: &str) -> Vec<u8> {
             "completion_tokens": r.completion_tokens,
             "total_tokens": r.prompt_tokens + r.completion_tokens,
         },
-    })
-    .to_string()
-    .into_bytes()
+    });
+    if let Some(d) = &r.record {
+        answer["inference_record"] = json!(d);
+    }
+    answer.to_string().into_bytes()
 }
 
 pub fn error(why: &str) -> Vec<u8> {
