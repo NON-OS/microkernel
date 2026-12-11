@@ -20,7 +20,7 @@
  */
 
 use nonos_app_skeleton::clients::compositor::{display_info, scene_submit};
-use nonos_libc::{mk_mmap, mk_surface_register, mk_surface_release, mk_surface_share};
+use nonos_libc::{mk_mmap, slice::surface::surface_register, mk_surface_release, mk_surface_share};
 use nonos_libc::{SurfaceDescriptor, SURFACE_FORMAT_ARGB8888};
 
 const OVERLAY_Z: u32 = 1;
@@ -57,7 +57,7 @@ pub(super) fn open() -> Result<Surface, &'static str> {
         base_va,
         ..Default::default()
     };
-    let sid = mk_surface_register(&desc);
+    let sid = surface_register(&desc);
     let handle = if sid < 0 { -1 } else { mk_surface_share(sid as u64, compositor_pid, 0) };
     if handle <= 0 {
         return Err("surface refused");
