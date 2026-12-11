@@ -23,6 +23,7 @@ mod reviewer;
 mod spec;
 mod tester;
 mod verdict;
+mod view;
 
 pub use coder::{coder, written, CoderBrief};
 pub use edits::{edits, Edit};

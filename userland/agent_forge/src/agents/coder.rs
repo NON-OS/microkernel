@@ -15,14 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What a coder is told: the project, its one task, the sealed tests it must
-//! turn green (read-only), the files of its own worktree and nothing else,
-//! and why its last attempt failed.
+//! turn green (read-only), what of its own worktree fits (view.rs) and
+//! nothing else, and why its last attempt failed.
 
+use super::view::view;
 use crate::engine::Message;
 use crate::tree::{Change, Tree};
-
-/// Files longer than this are shown by name only: the context is small.
-const SHOW_MAX: usize = 6000;
 
 const RULES: &str = "You are a coding agent working alone in a worktree, offline. \
 You change the project only by writing whole files. You may write only inside the folders \
@@ -55,19 +53,8 @@ pub fn coder(b: &CoderBrief) -> Vec<Message> {
         u.push_str(&format!("\nSealed test you must make pass, {path}:\n```\n{text}```\n"));
     }
     let sealed: Vec<&str> = b.proves.iter().map(|(p, _)| p.as_str()).collect();
-    let others: Vec<(&String, &Vec<u8>)> =
-        b.tree.files.iter().filter(|(p, _)| !sealed.contains(&p.as_str())).collect();
-    if !others.is_empty() {
-        u.push_str("\nThe worktree now holds:\n");
-    }
-    for (path, bytes) in others {
-        match bytes.len() <= SHOW_MAX {
-            true => {
-                u.push_str(&format!("\nFILE: {path}\n```\n{}```\n", String::from_utf8_lossy(bytes)))
-            }
-            false => u.push_str(&format!("\n{path} ({} bytes, not shown)\n", bytes.len())),
-        }
-    }
+    let names = format!("{} {} {}", b.prompt, b.task, b.failure.unwrap_or_default());
+    u.push_str(&view(b.tree, b.writes, &sealed, &names));
     if let Some(p) = b.pay {
         u.push_str(&format!("\n{p}\n"));
     }
