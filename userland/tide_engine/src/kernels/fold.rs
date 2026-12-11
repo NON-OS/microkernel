@@ -31,6 +31,16 @@ macro_rules! fold_q8_0 {
 }
 
 /// Q4_K: the scaled sum, then the minimums, per 256 values, in block order.
+macro_rules! fold_q5_0 {
+    ($row:expr, $d:expr, $qs:expr, |$w:ident, $a:ident| $isum:expr) => {{
+        let mut acc = 0f32;
+        for (($w, da), $a) in $row.chunks_exact(22).zip($d).zip($qs.chunks_exact(32)) {
+            acc += $crate::kernels::fold::q8_0_term($isum, $crate::quant::q5_0::scale($w), *da);
+        }
+        acc
+    }};
+}
+
 macro_rules! fold_q4_k {
     ($row:expr, $d:expr, $qs:expr, $bsums:expr, |$w:ident, $a:ident, $s:ident| $isums:expr) => {{
         let mut acc = 0f32;
@@ -88,4 +98,4 @@ pub fn pairwise(l: [f32; 8]) -> f32 {
     ((l[0] + l[1]) + (l[2] + l[3])) + ((l[4] + l[5]) + (l[6] + l[7]))
 }
 
-pub(crate) use {fold_q4_k, fold_q6_k, fold_q8_0};
+pub(crate) use {fold_q4_k, fold_q5_0, fold_q6_k, fold_q8_0};

@@ -85,7 +85,7 @@ fn q6_k(row: &[u8], acts: &[ActRow], out: &mut [f32]) {
 /// eight-block reduction is cheaper than reducing a block at a time.
 pub fn batch(k: &super::Kernels, kind: BatchKind, row: &[u8], acts: &[ActRow], out: &mut [f32]) {
     match kind {
-        BatchKind::Q8_0 => one_by_one(k, kind, row, acts, out),
+        BatchKind::Q8_0 | BatchKind::Q5_0 => one_by_one(k, kind, row, acts, out),
         // SAFETY: only the AVX2 and 512-bit tables name this function, and
         // `kernels` hands those out after CPUID shows AVX2 and F16C.
         BatchKind::Q4K => unsafe { q4_k(row, acts, out) },

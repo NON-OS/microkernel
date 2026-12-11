@@ -16,7 +16,7 @@
 //! A batched kernel gives every activation the bits the single-row kernel
 //! gives it, on every class this CPU runs, for any batch size.
 
-use crate::quants::{k_blocks, q8_0};
+use crate::quants::{k_blocks, q5_0, q8_0};
 use crate::rng::Rng;
 use tide_engine::kernels::SCALAR;
 use tide_engine::quant::{Act, GgmlType};
@@ -28,6 +28,7 @@ fn batched_equals_one_by_one() {
     let n = 512;
     let rows = [
         (GgmlType::Q8_0, q8_0(&r.floats(n, 0.6))),
+        (GgmlType::Q5_0, q5_0(&r.bytes(n).iter().map(|b| b % 32).collect::<Vec<_>>(), 0.01)),
         (GgmlType::Q4K, k_blocks(&mut r, n, 144, &[0, 2])),
         (GgmlType::Q6K, k_blocks(&mut r, n, 210, &[208])),
     ];

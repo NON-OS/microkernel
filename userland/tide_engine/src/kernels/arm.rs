@@ -46,6 +46,25 @@ pub fn q4_k_values(w: &[u8]) -> [int8x16_t; 16] {
     })
 }
 
+/// The 32 values of a Q5_0 block, less 16: values 0..16, then 16..32.
+#[target_feature(enable = "neon")]
+pub fn q5_0_values(w: &[u8]) -> [int8x16_t; 2] {
+    let nibbles = load(&w[6..]);
+    let qh = u32::from_le_bytes([w[2], w[3], w[4], w[5]]);
+    let bits: [u8; 8] = [1, 2, 4, 8, 16, 32, 64, 128];
+    // SAFETY: `bits` is eight readable bytes.
+    let bit = vcombine_u8(unsafe { vld1_u8(bits.as_ptr()) }, unsafe { vld1_u8(bits.as_ptr()) });
+    let fifth = |half: u32| {
+        let b = ((qh >> (16 * half)) & 0xffff) as u16;
+        let bytes = vcombine_u8(vdup_n_u8(b as u8), vdup_n_u8((b >> 8) as u8));
+        vandq_u8(vtstq_u8(bytes, bit), vdupq_n_u8(0x10))
+    };
+    let low = vorrq_u8(vandq_u8(nibbles, vdupq_n_u8(0x0f)), fifth(0));
+    let high = vorrq_u8(vshrq_n_u8::<4>(nibbles), fifth(1));
+    let bias = vdupq_n_s8(16);
+    [vsubq_s8(vreinterpretq_s8_u8(low), bias), vsubq_s8(vreinterpretq_s8_u8(high), bias)]
+}
+
 /// The 256 values of a Q6_K block, less 32, vector g the values of scale g.
 #[target_feature(enable = "neon")]
 pub fn q6_k_values(w: &[u8]) -> [int8x16_t; 16] {

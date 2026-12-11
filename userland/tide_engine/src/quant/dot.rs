@@ -16,14 +16,15 @@
 //! One weight row against an activation, and a row widened to f32.
 
 use super::f16::f16_to_f32;
-use super::{q4_k, q6_k, q8_0, Act, GgmlType};
+use super::{q4_k, q5_0, q6_k, q8_0, Act, GgmlType};
 use crate::kernels::Kernels;
 
 impl Act {
     /// The dot product of one row of the weight type this was quantized for.
     pub fn dot(&self, k: &Kernels, row: &[u8]) -> f32 {
         match self {
-            Act::Q8_0 { d, qs } => k.q8_0(row, d, qs),
+            Act::Q8_0 { five: false, d, qs } => k.q8_0(row, d, qs),
+            Act::Q8_0 { five: true, d, qs } => k.q5_0(row, d, qs),
             Act::Q8K { q4k: true, d, qs, bsums } => k.q4_k(row, d, qs, bsums),
             Act::Q8K { q4k: false, d, qs, bsums } => k.q6_k(row, d, qs, bsums),
             Act::F16(x) => {
@@ -47,6 +48,7 @@ fn sum_f64<'a>(pairs: impl Iterator<Item = (f32, &'a f32)>) -> f32 {
 pub fn dequantize_row(ty: GgmlType, row: &[u8], out: &mut [f32]) {
     match ty {
         GgmlType::Q8_0 => q8_0::dequantize(row, out),
+        GgmlType::Q5_0 => q5_0::dequantize(row, out),
         GgmlType::Q4K => q4_k::dequantize(row, out),
         GgmlType::Q6K => q6_k::dequantize(row, out),
         GgmlType::F16 => {

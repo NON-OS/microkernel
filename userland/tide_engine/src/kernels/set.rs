@@ -27,6 +27,7 @@ type Batch = fn(&Kernels, BatchKind, &[u8], &[ActRow], &mut [f32]);
 pub struct Kernels {
     pub class: CpuClass,
     pub(super) q8_0: fn(&[u8], &[f32], &[i8]) -> f32,
+    pub(super) q5_0: fn(&[u8], &[f32], &[i8]) -> f32,
     pub(super) q4_k: KRow,
     pub(super) q6_k: KRow,
     pub(super) dot8: fn(&[f32], &[f32]) -> f32,
@@ -38,6 +39,11 @@ impl Kernels {
     /// A Q8_0 row against a Q8_0 activation scales and values.
     pub fn q8_0(&self, row: &[u8], d: &[f32], qs: &[i8]) -> f32 {
         (self.q8_0)(row, d, qs)
+    }
+
+    /// A Q5_0 row against a Q8_0 activation scales and values.
+    pub fn q5_0(&self, row: &[u8], d: &[f32], qs: &[i8]) -> f32 {
+        (self.q5_0)(row, d, qs)
     }
 
     /// A Q4_K row against a Q8_K activation.

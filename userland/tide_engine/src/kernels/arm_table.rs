@@ -19,9 +19,9 @@
 
 macro_rules! arm_table {
     ($name:ident, $class:expr, $feat:literal, $dot:ident) => {
-        use super::arm::{load, load_i8, q4_k_values, q6_k_values};
+        use super::arm::{load, load_i8, q4_k_values, q5_0_values, q6_k_values};
         use super::batch::{one_by_one, ActRow, BatchKind};
-        use super::fold::{fold_q8_0, q4_k_step, q6_k_step};
+        use super::fold::{fold_q5_0, fold_q8_0, q4_k_step, q6_k_step};
         use super::Kernels;
         use crate::quant::{q4_k, q6_k};
         use core::arch::aarch64::*;
@@ -35,6 +35,15 @@ macro_rules! arm_table {
         #[target_feature(enable = $feat)]
         fn q8_0_simd(row: &[u8], d: &[f32], qs: &[i8]) -> f32 {
             fold_q8_0!(row, d, qs, |w, a| q8_0_block(w, a))
+        }
+
+        #[target_feature(enable = $feat)]
+        fn q5_0_simd(row: &[u8], d: &[f32], qs: &[i8]) -> f32 {
+            fold_q5_0!(row, d, qs, |w, a| {
+                let [lo, hi] = q5_0_values(w);
+                let acc = $dot(vdupq_n_s32(0), lo, load_i8(a));
+                vaddvq_s32($dot(acc, hi, load_i8(&a[16..])))
+            })
         }
 
         #[target_feature(enable = $feat)]
@@ -84,6 +93,11 @@ macro_rules! arm_table {
             unsafe { q8_0_simd(row, d, qs) }
         }
 
+        fn q5_0_row(row: &[u8], d: &[f32], qs: &[i8]) -> f32 {
+            // SAFETY: as q8_0_row.
+            unsafe { q5_0_simd(row, d, qs) }
+        }
+
         fn q4_k_row(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
             let mut out = [0f32];
             // SAFETY: as q8_0_row.
@@ -100,7 +114,7 @@ macro_rules! arm_table {
 
         fn batch(k: &Kernels, kind: BatchKind, row: &[u8], acts: &[ActRow], out: &mut [f32]) {
             match kind {
-                BatchKind::Q8_0 => one_by_one(k, kind, row, acts, out),
+                BatchKind::Q8_0 | BatchKind::Q5_0 => one_by_one(k, kind, row, acts, out),
                 // SAFETY: as q8_0_row.
                 BatchKind::Q4K => unsafe { q4_k_batch(row, acts, out) },
                 // SAFETY: as q8_0_row.
@@ -111,6 +125,7 @@ macro_rules! arm_table {
         pub static $name: Kernels = Kernels {
             class: $class,
             q8_0: q8_0_row,
+            q5_0: q5_0_row,
             q4_k: q4_k_row,
             q6_k: q6_k_row,
             dot8: super::arm_float::dot8,

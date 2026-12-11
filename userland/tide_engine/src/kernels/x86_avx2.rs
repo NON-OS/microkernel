@@ -93,6 +93,7 @@ pub(super) fn widen(h: &[u16], out: &mut [f32]) {
 pub static AVX2: Kernels = Kernels {
     class: CpuClass::X86V3,
     q8_0: q8_0_row,
+    q5_0: super::x86_q5::q5_0_row,
     q4_k: q4_k_row,
     q6_k: q6_k_row,
     dot8,

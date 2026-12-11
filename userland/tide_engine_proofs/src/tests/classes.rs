@@ -16,7 +16,7 @@
 //! Every class this CPU runs gives the bits of the scalar class, kernel by
 //! kernel, on random rows whose block counts leave every kind of tail.
 
-use crate::quants::{k_blocks, q8_0};
+use crate::quants::{k_blocks, q5_0, q8_0};
 use crate::rng::Rng;
 use tide_engine::kernels::{Kernels, SCALAR};
 use tide_engine::quant::{f32_to_f16, Act, GgmlType};
@@ -43,6 +43,11 @@ fn quantized_rows() {
         let act = Act::quantize(GgmlType::Q8_0, &x);
         let want = act.dot(&SCALAR, &row).to_bits();
         each_class(|k| assert_eq!(act.dot(k, &row).to_bits(), want, "{:?} Q8_0 {blocks}", k.class));
+        let five: Vec<u8> = r.bytes(n).iter().map(|b| b % 32).collect();
+        let row = q5_0(&five, 0.003);
+        let act = Act::quantize(GgmlType::Q5_0, &x);
+        let want = act.dot(&SCALAR, &row).to_bits();
+        each_class(|k| assert_eq!(act.dot(k, &row).to_bits(), want, "{:?} Q5_0 {blocks}", k.class));
     }
     for (ty, block, d_at) in
         [(GgmlType::Q4K, 144, &[0usize, 2][..]), (GgmlType::Q6K, 210, &[208][..])]
@@ -69,6 +74,12 @@ fn extreme_weights_do_not_saturate() {
     let act = Act::quantize(GgmlType::Q8_0, &x);
     let want = act.dot(&SCALAR, &row).to_bits();
     each_class(|k| assert_eq!(act.dot(k, &row).to_bits(), want, "{:?}", k.class));
+    // Q5_0 extremes, -16 and 15, every fifth bit set and clear.
+    let five: Vec<u8> = (0..128).map(|i| if i % 2 == 0 { 0 } else { 31 }).collect();
+    let row = q5_0(&five, 0.01);
+    let act = Act::quantize(GgmlType::Q5_0, &x);
+    let want = act.dot(&SCALAR, &row).to_bits();
+    each_class(|k| assert_eq!(act.dot(k, &row).to_bits(), want, "{:?} Q5_0", k.class));
 }
 
 #[test]

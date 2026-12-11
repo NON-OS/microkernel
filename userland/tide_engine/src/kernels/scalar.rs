@@ -15,13 +15,17 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The scalar class: the reference every other class must equal.
 
-use super::fold::{fold_q4_k, fold_q6_k, fold_q8_0, pairwise};
+use super::fold::{fold_q4_k, fold_q5_0, fold_q6_k, fold_q8_0, pairwise};
 use super::Kernels;
-use crate::quant::{f16_to_f32, q4_k, q6_k, q8_0};
+use crate::quant::{f16_to_f32, q4_k, q5_0, q6_k, q8_0};
 use tide_abi::CpuClass;
 
 fn q8_0_row(row: &[u8], d: &[f32], qs: &[i8]) -> f32 {
     fold_q8_0!(row, d, qs, |w, a| q8_0::block_isum(w, a))
+}
+
+fn q5_0_row(row: &[u8], d: &[f32], qs: &[i8]) -> f32 {
+    fold_q5_0!(row, d, qs, |w, a| q5_0::block_isum(w, a))
 }
 
 fn q4_k_row(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
@@ -48,6 +52,7 @@ fn widen(h: &[u16], out: &mut [f32]) {
 pub static SCALAR: Kernels = Kernels {
     class: CpuClass::Scalar,
     q8_0: q8_0_row,
+    q5_0: q5_0_row,
     q4_k: q4_k_row,
     q6_k: q6_k_row,
     dot8,

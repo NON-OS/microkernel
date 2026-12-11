@@ -25,7 +25,7 @@ use tide_engine::quant::{f16_to_f32, f32_to_f16, Act, GgmlType};
 #[test]
 fn q8_0_activations_follow_the_reference() {
     let x = Rng(1).floats(96, 3.0);
-    let Act::Q8_0 { d, qs } = Act::quantize(GgmlType::Q8_0, &x) else {
+    let Act::Q8_0 { d, qs, .. } = Act::quantize(GgmlType::Q8_0, &x) else {
         panic!("a Q8_0 activation")
     };
     for (b, xb) in x.chunks(32).enumerate() {
@@ -35,7 +35,7 @@ fn q8_0_activations_follow_the_reference() {
             assert_eq!(qs[b * 32 + j], (v * (1.0 / scale)).round() as i8);
         }
     }
-    let Act::Q8_0 { d, qs } = Act::quantize(GgmlType::Q8_0, &[0.0; 32]) else { unreachable!() };
+    let Act::Q8_0 { d, qs, .. } = Act::quantize(GgmlType::Q8_0, &[0.0; 32]) else { unreachable!() };
     assert_eq!((d[0], qs.iter().all(|q| *q == 0)), (0.0, true), "an all-zero block");
 }
 
@@ -64,7 +64,7 @@ fn q8_0_dot_is_exact_integer_blocks() {
     let x = r.floats(256, 2.0);
     let row = q8_0(&w);
     let act = Act::quantize(GgmlType::Q8_0, &x);
-    let Act::Q8_0 { d, qs } = &act else { unreachable!() };
+    let Act::Q8_0 { d, qs, .. } = &act else { unreachable!() };
     let mut want = 0f32;
     for (b, blk) in row.chunks(34).enumerate() {
         let dw = f16_to_f32(u16::from_le_bytes([blk[0], blk[1]]));

@@ -24,8 +24,10 @@ use alloc::vec;
 use alloc::vec::Vec;
 
 pub enum Act {
-    /// For Q8_0 weights: per-32 scales (the stored f16, widened) and values.
+    /// For Q8_0 and Q5_0 weights: per-32 scales (the stored f16, widened)
+    /// and values, and whether the rows it meets are Q5_0.
     Q8_0 {
+        five: bool,
         d: Vec<f32>,
         qs: Vec<i8>,
     },
@@ -46,10 +48,10 @@ impl Act {
     /// `x` in the form `ty` rows multiply; `x.len()` must be whole blocks.
     pub fn quantize(ty: GgmlType, x: &[f32]) -> Act {
         match ty {
-            GgmlType::Q8_0 => {
+            GgmlType::Q8_0 | GgmlType::Q5_0 => {
                 let (mut d, mut qs) = (vec![0f32; x.len() / q8_0::QK], vec![0i8; x.len()]);
                 q8_0::quantize(x, &mut d, &mut qs);
-                Act::Q8_0 { d, qs }
+                Act::Q8_0 { five: ty == GgmlType::Q5_0, d, qs }
             }
             GgmlType::Q4K | GgmlType::Q6K => {
                 let n = x.len() / q8_k::QK;
@@ -67,7 +69,8 @@ impl Act {
     /// are one quantized kind; None for float activations.
     pub fn rows(acts: &[Act]) -> Option<(BatchKind, Vec<ActRow<'_>>)> {
         let kind = match acts.first()? {
-            Act::Q8_0 { .. } => BatchKind::Q8_0,
+            Act::Q8_0 { five: false, .. } => BatchKind::Q8_0,
+            Act::Q8_0 { five: true, .. } => BatchKind::Q5_0,
             Act::Q8K { q4k: true, .. } => BatchKind::Q4K,
             Act::Q8K { q4k: false, .. } => BatchKind::Q6K,
             Act::F16(_) | Act::F32(_) => return None,
@@ -75,7 +78,7 @@ impl Act {
         let rows = acts
             .iter()
             .map(|a| match a {
-                Act::Q8_0 { d, qs } => Some(ActRow { d, qs, bsums: &[] }),
+                Act::Q8_0 { d, qs, .. } => Some(ActRow { d, qs, bsums: &[] }),
                 Act::Q8K { d, qs, bsums, .. } => Some(ActRow { d, qs, bsums }),
                 Act::F16(_) | Act::F32(_) => None,
             })

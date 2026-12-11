@@ -30,6 +30,7 @@ pub struct ActRow<'a> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BatchKind {
     Q8_0,
+    Q5_0,
     Q4K,
     Q6K,
 }
@@ -45,6 +46,7 @@ pub fn one_by_one(
     for (o, a) in out.iter_mut().zip(acts) {
         *o = match kind {
             BatchKind::Q8_0 => k.q8_0(row, a.d, a.qs),
+            BatchKind::Q5_0 => k.q5_0(row, a.d, a.qs),
             BatchKind::Q4K => k.q4_k(row, a.d, a.qs, a.bsums),
             BatchKind::Q6K => k.q6_k(row, a.d, a.qs, a.bsums),
         };
