@@ -28,7 +28,8 @@ fn save<M: Mac>(mac: &mut M, at: &str, record: &mut Record, next: Record) -> Res
     Err(Stop::Command("writing the install record"))
 }
 
-fn is_nonos(p: &Partition) -> bool {
+/// Whether `p` is of a NONOS partition type, boot or data.
+pub fn is_nonos(p: &Partition) -> bool {
     p.content.eq_ignore_ascii_case(BOOT_TYPE) || p.content.eq_ignore_ascii_case(DATA_TYPE)
 }
 

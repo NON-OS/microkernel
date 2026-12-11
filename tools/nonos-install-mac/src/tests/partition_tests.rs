@@ -284,3 +284,20 @@ fn a_partition_made_but_not_seen_is_found_by_type_and_recorded() {
     assert_eq!(uninstall(&mut mac, REC), Ok(()));
     assert_eq!((mac.parts.clone(), mac.vols.clone()), (before, vols));
 }
+
+/// A NONOS-type partition on the disk that no record names (left by an
+/// earlier install whose record is gone) stops partition before anything
+/// runs: it could not be told from one this run adds.
+#[test]
+fn an_unrecorded_nonos_partition_stops_partition_before_anything_runs() {
+    let mut mac = Recorded::m5();
+    mac.foreign_after("disk0s2");
+    let at = mac.parts.iter().position(|p| p.device == "disk0s3").unwrap();
+    mac.parts[at].content = DATA_TYPE.into();
+    let before = mac.parts.clone();
+    let r = partition(&mut mac, 0, REC, NOW);
+    assert_eq!(r, Err(Stop::Refused(Refusal::AlreadyThere("disk0s3".into()))));
+    assert_eq!(mac.parts, before);
+    assert!(!mac.ran.iter().any(|c| c.contains("resizeContainer") || c.contains("addPartition")));
+    assert!(!mac.files.contains_key(REC), "nothing recorded");
+}

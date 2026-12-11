@@ -10,9 +10,9 @@
 //! partition is recorded by its GPT UUID as soon as it exists, and the
 //! the size of store before any of it. flow_areas.rs adds the areas; flow_unpartition.rs undoes it.
 
-use crate::disks::plan;
+use crate::disks::{plan, whole};
 use crate::flow::{default_view, list, running, Stop};
-use crate::flow_areas::{areas, disks, settle};
+use crate::flow_areas::{areas, disks, is_nonos, settle};
 use crate::guard::{Refusal, MIN_FREE};
 use crate::mac::Mac;
 use crate::record::Record;
@@ -56,10 +56,20 @@ pub fn partition<M: Mac>(
         .ok_or(Stop::Unreadable("macOS's container"))?;
     let store_dev =
         c.store.clone().ok_or(Stop::Unreadable("macOS's container's physical store"))?;
-    let store = disks(mac)?
-        .into_iter()
-        .find(|p| p.device == store_dev)
-        .ok_or(Stop::Unreadable("the store"))?;
+    let parts = disks(mac)?;
+    let store =
+        parts.iter().find(|p| p.device == store_dev).ok_or(Stop::Unreadable("the store"))?.clone();
+    // A NONOS-type partition already there, with nothing on record, is not
+    // this run: settle could not tell it from one this run adds.
+    let left = parts.iter().find(|p| whole(&p.device) == whole(&store.device) && is_nonos(p));
+    if let Some(p) = left {
+        mac.log(&format!(
+            "{} is a NONOS partition no record names: erase it with \
+             `sudo diskutil eraseVolume free free {}` before partitioning",
+            p.device, p.device
+        ));
+        return Err(Stop::Refused(Refusal::AlreadyThere(p.device.clone())));
+    }
     let new_size = plan(&store, c.free, data, MIN_FREE)
         .ok_or(Stop::Refused(Refusal::TooLittleFree { free: c.free }))?;
     let view = default_view(mac, &cs)?;
