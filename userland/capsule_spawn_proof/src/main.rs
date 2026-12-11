@@ -24,8 +24,9 @@ mod by_name;
 mod child;
 mod flood;
 mod job_stop;
-mod local_peer;
+mod latency;
 mod local_build;
+mod local_peer;
 mod overflow;
 mod parent;
 mod raw;
@@ -66,4 +67,5 @@ fn main() {
         std::process::exit(overflow::run());
     }
     parent::run();
+    latency::run();
 }

@@ -59,6 +59,24 @@ The `ipc` table is the last one printed. A change to the rendezvous of the core,
 the gate or the clock path records its new figures here, with the commit
 measured at and the machine.
 
+## Booted figures
+
+`userland/capsule_spawn_proof/latency.sh` builds a development image with
+`spawn_proof`, boots it under KVM and prints the figures of the booted kernel, trap
+and switch included: an endpoint call and its reply between two threads of one
+process, and MkGetPid through the whole gate, p50 and p90 over 2,000 rounds
+each, every round timed alone on the TSC
+(`userland/capsule_spawn_proof/src/latency`).
+
+```
+userland/capsule_spawn_proof/latency.sh
+```
+
+It stops without a writable `/dev/kvm`: figures under emulation say nothing
+about the kernel. The lines land in `target/latency/latency.log`; a run
+figures are recorded here with the machine and the commit, as the host ones
+are.
+
 ## Limits
 
 - The trap and return, the context switch and the copies to and from user

@@ -26,6 +26,17 @@ It waits for the file store, then checks:
 When `capsule_std_tests` is in the store it then starts it with
 `--test-threads=1`; the summary line of libtest is that result.
 
+Last it times the booted kernel (`src/latency`): an endpoint call and its
+reply between two of its threads (MkObjNew, then KCAL against a thread in
+KRCV and KRPY), and MkGetPid through the whole syscall gate, 2,000 rounds
+each after as many untimed, each round alone on the TSC (the virtual counter
+on aarch64) scaled against the clock of std. It prints
+`NONOS latency <what>: p50=<ns> p90=<ns> n=2000 clock=<source>`, or `FAIL`
+with the result of the call, and then `NONOS LATENCY DONE`. `latency.sh` builds a
+development image with this capsule, boots it under KVM and keeps those lines
+in `target/latency/latency.log`; [the record](../../docs/kernel/ipc-latency.md)
+carries them.
+
 ## Authority
 
 `CAPSULE_REQUIRED_CAPS` is `0x59` (CoreExec, IPC, Memory, FileSystem).
