@@ -6,13 +6,19 @@ any other directory, or short of a tag or a commit, skips nothing."""
 
 import importlib.util
 import os
+import subprocess
+import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPEC = importlib.util.spec_from_file_location("apos", os.path.join(HERE, "check-apostrophe-s.py"))
 apos = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(apos)
+with patch.object(sys, "path", [HERE, *sys.path]):
+    SPEC.loader.exec_module(apos)
+
+source = sys.modules["apostrophe_source"]
 
 RECORD = """# Engine, as vendored
 
@@ -34,7 +40,7 @@ class Upstream(unittest.TestCase):
         os.makedirs(os.path.join(root, "lib/vendor/sub/deep"))
         with open(os.path.join(root, "lib/vendor/UPSTREAM.md"), "w") as f:
             f.write(record)
-        apos.listed.cache_clear()
+        source.listed.cache_clear()
         return root
 
     def found(self, root, paths, vendored=("lib/vendor",)):
@@ -52,7 +58,7 @@ class Upstream(unittest.TestCase):
         root = self.tree(RECORD.format(commit=COMMIT))
         paths = ["lib/vendor/engine.c", "lib/vendor/table.h"]
         self.assertEqual(self.found(root, paths, vendored=("userland/nonos_qjs/vendor",)), paths)
-        self.assertEqual(apos.VENDORED, ("userland/nonos_qjs/vendor",))
+        self.assertEqual(source.VENDORED, ("userland/nonos_qjs/vendor",))
 
     def test_a_record_without_a_tag_or_a_commit_skips_nothing(self):
         paths = ["lib/vendor/engine.c", "lib/vendor/table.h"]
@@ -64,6 +70,29 @@ class Upstream(unittest.TestCase):
         line = [("lib/vendor/UPSTREAM.md", "the engine\x27s tag")]
         got = list(apos.findings([], line, root, ("lib/vendor",)))
         self.assertEqual(len(got), 1)
+
+
+class PythonStrings(unittest.TestCase):
+    def test_literal_quote_marks_do_not_hide_a_multiline_string(self):
+        src = b"marker = '\x22\x22\x22'\n\x22\x22\x22\n    the capsule\x27s word.\n\x22\x22\x22\n"
+        self.assertEqual(source.quoted(src), {2, 3, 4})
+
+    def test_addition_with_two_plus_signs_keeps_the_hunk_open(self):
+        src = b"++ value\n\x22\x22\x22\n    the capsule\x27s word.\n\x22\x22\x22\n"
+        diff = ("diff --git a/input.py b/input.py\n+++ b/input.py\n@@ -0,0 +1,4 @@\n"
+                + "\n".join("+" + line for line in src.decode().splitlines()) + "\n")
+        with patch.object(source.subprocess, "run", side_effect=[
+            subprocess.CompletedProcess([], 0, stdout=diff),
+            subprocess.CompletedProcess([], 0, stdout=src),
+        ]):
+            result = list(apos.findings([], apos.added_lines("base")))
+        self.assertEqual(result, ["input.py: the capsule\x27s word."])
+
+    def test_unreadable_python_head_fails_closed(self):
+        src = b"\x22\x22\x22unterminated"
+        with patch.object(source.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, stdout=src)):
+            with self.assertRaisesRegex(ValueError, "input.py: cannot read Python string ranges"):
+                source.head_strings("input.py")
 
 
 if __name__ == "__main__":
