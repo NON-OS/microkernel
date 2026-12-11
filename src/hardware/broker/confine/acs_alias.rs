@@ -33,14 +33,51 @@ const MAX_HOPS: usize = 32;
 pub(crate) fn aliases(at: Bdf, all: &[Func]) -> Vec<Bdf> {
     let mut found: Vec<Bdf> = Vec::new();
     let mut below = at;
-    for _ in 0..MAX_HOPS {
-        let Some(bridge) = all.iter().find(|f| f.buses.is_some_and(|(s, _)| s == below.0)) else {
-            break;
-        };
-        if let Some(alias) = bridge.alias.filter(|a| *a != at && !found.contains(a)) {
-            found.push(alias);
+    // Indexed loops and a flag in place of `break`; the iterator forms and an
+    // exit from the middle are outside the fragment the extraction translates.
+    let mut hops = 0;
+    let mut top = false;
+    while !top && hops < MAX_HOPS {
+        match bridge_over(all, below.0) {
+            None => top = true,
+            Some(bridge) => {
+                if let Some(alias) = bridge.alias {
+                    if alias != at && !holds(&found, alias) {
+                        found.push(alias);
+                    }
+                }
+                below = bridge.at;
+            }
         }
-        below = bridge.at;
+        hops += 1;
     }
     found
+}
+
+/// The first function whose secondary bus is `bus`.
+fn bridge_over(all: &[Func], bus: u8) -> Option<Func> {
+    let mut hit = None;
+    let mut i = 0;
+    while i < all.len() {
+        let f = all[i];
+        let under = match f.buses {
+            Some((s, _)) => s == bus,
+            None => false,
+        };
+        if hit.is_none() && under {
+            hit = Some(f);
+        }
+        i += 1;
+    }
+    hit
+}
+
+fn holds(found: &[Bdf], b: Bdf) -> bool {
+    let mut yes = false;
+    let mut i = 0;
+    while i < found.len() {
+        yes = yes || found[i] == b;
+        i += 1;
+    }
+    yes
 }

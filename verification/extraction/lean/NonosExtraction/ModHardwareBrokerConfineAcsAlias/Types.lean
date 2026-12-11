@@ -22,19 +22,4 @@ structure hardware.broker.confine.acs_tree.Func where
   conventional : Bool
   «alias» : Option (Std.U8 × Std.U8 × Std.U8)
 
-/-- [nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_alias::aliases::closure#1]
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/acs_alias.rs', lines 40:49-40:83 -/
-def hardware.broker.confine.acs_alias.aliases.closure_1 :=
-  (Std.U8 × Std.U8 × Std.U8) × alloc.vec.Vec (Std.U8 × Std.U8 × Std.U8)
-
-/-- [nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_alias::aliases::closure::closure]
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/acs_alias.rs', lines 37:67-37:88 -/
-@[reducible]
-def hardware.broker.confine.acs_alias.aliases.closure.closure := Std.U8
-
-/-- [nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_alias::aliases::closure]
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/acs_alias.rs', lines 37:43-37:89 -/
-@[reducible]
-def hardware.broker.confine.acs_alias.aliases.closure := Std.U8
-
 end nonos_m_hardware_broker_confine_acs_alias

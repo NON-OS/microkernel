@@ -19,141 +19,178 @@ noncomputable section
 
 namespace nonos_m_hardware_broker_confine_acs_alias
 
-/-- Trait implementation: [core::tuple::{impl core::cmp::PartialEq<(V, U, T)> for (V, U, T)}]
-    Source: '/rustc/library/core/src/tuple.rs', lines 28:12-28:74
-    Name pattern: [core::cmp::PartialEq<(@V, @U, @T), (@V, @U, @T)>] -/
-@[reducible, rust_trait_impl
-  "core::cmp::PartialEq<(@V, @U, @T), (@V, @U, @T)>"]
-def TupleVUT.Insts.CoreCmpPartialEqTupleVUT {V : Type} {U : Type} {T : Type}
-  (cmpPartialEqInst : core.cmp.PartialEq V V) (cmpPartialEqInst1 :
-  core.cmp.PartialEq U U) (cmpPartialEqInst2 : core.cmp.PartialEq T T) :
-  core.cmp.PartialEq (V × U × T) (V × U × T) := {
-  eq := TupleVUT.Insts.CoreCmpPartialEqTupleVUT.eq cmpPartialEqInst
-    cmpPartialEqInst1 cmpPartialEqInst2
-  ne := TupleVUT.Insts.CoreCmpPartialEqTupleVUT.ne cmpPartialEqInst
-    cmpPartialEqInst1 cmpPartialEqInst2
-}
-
 /-- [nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_alias::MAX_HOPS]
     Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/acs_alias.rs', lines 30:0-30:27 -/
 @[global_simps, irreducible]
 def hardware.broker.confine.acs_alias.MAX_HOPS : Std.Usize := 32#usize
 
-/-- [nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_alias::aliases::{impl core::ops::function::FnOnce<(&'_ (u8, u8, u8),), bool> for nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_alias::aliases::closure#1<'_0, '_1>}::call_once]:
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/acs_alias.rs', lines 40:49-40:83 -/
-def
-  hardware.broker.confine.acs_alias.aliases.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedTupleU8U8U8Bool.call_once
-  (c : hardware.broker.confine.acs_alias.aliases.closure_1)
-  (tupled_args : (Std.U8 × Std.U8 × Std.U8)) :
-  Result Bool
+/-- [nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_alias::holds]: loop body 0:
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/acs_alias.rs', lines 78:4-81:5 -/
+@[rust_loop_body]
+def hardware.broker.confine.acs_alias.holds_loop.body
+  (found : Slice (Std.U8 × Std.U8 × Std.U8))
+  (b : (Std.U8 × Std.U8 × Std.U8)) (yes : Bool) (i : Std.Usize) :
+  Result (ControlFlow (Bool × Std.Usize) Bool)
   := do
-  let (t, v) := c
-  let b ←
-    TupleVUT.Insts.CoreCmpPartialEqTupleVUT.ne core.cmp.PartialEqU8
-      core.cmp.PartialEqU8 core.cmp.PartialEqU8 tupled_args t
-  if b
+  let i1 := Slice.len found
+  if i < i1
   then
-    let s := alloc.vec.Vec.deref v
-    let b1 ←
-      core.slice.Slice.contains (TupleVUT.Insts.CoreCmpPartialEqTupleVUT
-        core.cmp.PartialEqU8 core.cmp.PartialEqU8 core.cmp.PartialEqU8) s
-        tupled_args
-    ok (¬ b1)
-  else ok false
+    let yes1 ←
+      if yes
+      then ok true
+      else
+        do
+        let t ← Slice.index_usize found i
+        TupleVUT.Insts.CoreCmpPartialEqTupleVUT.eq core.cmp.PartialEqU8
+          core.cmp.PartialEqU8 core.cmp.PartialEqU8 t b
+    let i2 ← i + 1#usize
+    ok (cont (yes1, i2))
+  else ok (done yes)
 
-/-- Trait implementation: [nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_alias::aliases::{impl core::ops::function::FnOnce<(&'_ (u8, u8, u8),), bool> for nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_alias::aliases::closure#1<'_0, '_1>}]
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/acs_alias.rs', lines 40:49-40:83 -/
-@[reducible]
-def
-  hardware.broker.confine.acs_alias.aliases.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedTupleU8U8U8Bool
-  : core.ops.function.FnOnce
-  hardware.broker.confine.acs_alias.aliases.closure_1 (Std.U8 × Std.U8 ×
-  Std.U8) Bool := {
-  call_once :=
-    hardware.broker.confine.acs_alias.aliases.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedTupleU8U8U8Bool.call_once
-}
-
-/-- [nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_alias::aliases::closure::{impl core::ops::function::FnOnce<((u8, u8),), bool> for nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_alias::aliases::closure::closure<'_0>}::call_once]:
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/acs_alias.rs', lines 37:67-37:88 -/
-def
-  hardware.broker.confine.acs_alias.aliases.closure.closure.Insts.CoreOpsFunctionFnOnceTuplePairU8U8Bool.call_once
-  (c : hardware.broker.confine.acs_alias.aliases.closure.closure)
-  (tupled_args : (Std.U8 × Std.U8)) :
+/-- [nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_alias::holds]: loop 0:
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/acs_alias.rs', lines 78:4-81:5 -/
+@[rust_loop]
+def hardware.broker.confine.acs_alias.holds_loop
+  (found : Slice (Std.U8 × Std.U8 × Std.U8))
+  (b : (Std.U8 × Std.U8 × Std.U8)) (yes : Bool) (i : Std.Usize) :
   Result Bool
   := do
-  let (s, _) := tupled_args
-  ok (s = c)
+  loop
+    (fun (yes1, i1) => hardware.broker.confine.acs_alias.holds_loop.body found
+      b yes1 i1)
+    (yes, i)
 
-/-- Trait implementation: [nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_alias::aliases::closure::{impl core::ops::function::FnOnce<((u8, u8),), bool> for nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_alias::aliases::closure::closure<'_0>}]
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/acs_alias.rs', lines 37:67-37:88 -/
+/-- [nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_alias::holds]:
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/acs_alias.rs', lines 75:0-83:1 -/
 @[reducible]
-def
-  hardware.broker.confine.acs_alias.aliases.closure.closure.Insts.CoreOpsFunctionFnOnceTuplePairU8U8Bool
-  : core.ops.function.FnOnce
-  hardware.broker.confine.acs_alias.aliases.closure.closure (Std.U8 × Std.U8)
-  Bool := {
-  call_once :=
-    hardware.broker.confine.acs_alias.aliases.closure.closure.Insts.CoreOpsFunctionFnOnceTuplePairU8U8Bool.call_once
-}
-
-/-- [nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_alias::aliases::{impl core::ops::function::FnMut<(&'_ &'_ nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_tree::Func,), bool> for nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_alias::aliases::closure<'_0>}::call_mut]:
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/acs_alias.rs', lines 37:43-37:89 -/
-def
-  hardware.broker.confine.acs_alias.aliases.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedFuncBool.call_mut
-  (c : hardware.broker.confine.acs_alias.aliases.closure)
-  (tupled_args : hardware.broker.confine.acs_tree.Func) :
-  Result (Bool × hardware.broker.confine.acs_alias.aliases.closure)
-  := do
-  let b ←
-    core.option.Option.is_some_and
-      hardware.broker.confine.acs_alias.aliases.closure.closure.Insts.CoreOpsFunctionFnOnceTuplePairU8U8Bool
-      tupled_args.buses c
-  ok (b, c)
-
-/-- [nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_alias::aliases::{impl core::ops::function::FnOnce<(&'_ &'_ nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_tree::Func,), bool> for nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_alias::aliases::closure<'_0>}::call_once]:
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/acs_alias.rs', lines 37:43-37:89 -/
-def
-  hardware.broker.confine.acs_alias.aliases.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedFuncBool.call_once
-  (c : hardware.broker.confine.acs_alias.aliases.closure)
-  (f : hardware.broker.confine.acs_tree.Func) :
+def hardware.broker.confine.acs_alias.holds
+  (found : Slice (Std.U8 × Std.U8 × Std.U8))
+  (b : (Std.U8 × Std.U8 × Std.U8)) :
   Result Bool
   := do
-  let (b, _) ←
-    hardware.broker.confine.acs_alias.aliases.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedFuncBool.call_mut
-      c f
-  ok b
+  hardware.broker.confine.acs_alias.holds_loop found b false 0#usize
 
-/-- Trait implementation: [nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_alias::aliases::{impl core::ops::function::FnOnce<(&'_ &'_ nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_tree::Func,), bool> for nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_alias::aliases::closure<'_0>}]
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/acs_alias.rs', lines 37:43-37:89 -/
-@[reducible]
-def
-  hardware.broker.confine.acs_alias.aliases.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedFuncBool
-  : core.ops.function.FnOnce hardware.broker.confine.acs_alias.aliases.closure
-  hardware.broker.confine.acs_tree.Func Bool := {
-  call_once :=
-    hardware.broker.confine.acs_alias.aliases.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedFuncBool.call_once
-}
+/-- [nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_alias::bridge_over]: loop body 0:
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/acs_alias.rs', lines 61:4-71:5 -/
+@[rust_loop_body]
+def hardware.broker.confine.acs_alias.bridge_over_loop.body
+  (all : Slice hardware.broker.confine.acs_tree.Func) (bus : Std.U8)
+  (hit : Option hardware.broker.confine.acs_tree.Func) (i : Std.Usize) :
+  Result (ControlFlow ((Option hardware.broker.confine.acs_tree.Func) ×
+    Std.Usize) (Option hardware.broker.confine.acs_tree.Func))
+  := do
+  let i1 := Slice.len all
+  if i < i1
+  then
+    let f ← Slice.index_usize all i
+    let (o, under) ←
+      match f.buses with
+      | none => ok (none, false)
+      | some p => let (s, _) := p
+                  ok (f.buses, s = bus)
+    let b := core.option.Option.is_none hit
+    let hit1 ←
+      if b
+      then if under
+           then ok (some { f with buses := o })
+           else ok hit
+      else ok hit
+    let i2 ← i + 1#usize
+    ok (cont (hit1, i2))
+  else ok (done hit)
 
-/-- Trait implementation: [nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_alias::aliases::{impl core::ops::function::FnMut<(&'_ &'_ nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_tree::Func,), bool> for nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_alias::aliases::closure<'_0>}]
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/acs_alias.rs', lines 37:43-37:89 -/
+/-- [nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_alias::bridge_over]: loop 0:
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/acs_alias.rs', lines 61:4-71:5 -/
+@[rust_loop]
+def hardware.broker.confine.acs_alias.bridge_over_loop
+  (all : Slice hardware.broker.confine.acs_tree.Func) (bus : Std.U8)
+  (hit : Option hardware.broker.confine.acs_tree.Func) (i : Std.Usize) :
+  Result (Option hardware.broker.confine.acs_tree.Func)
+  := do
+  loop
+    (fun (hit1, i1) => hardware.broker.confine.acs_alias.bridge_over_loop.body
+      all bus hit1 i1)
+    (hit, i)
+
+/-- [nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_alias::bridge_over]:
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/acs_alias.rs', lines 58:0-73:1 -/
 @[reducible]
-def
-  hardware.broker.confine.acs_alias.aliases.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedFuncBool
-  : core.ops.function.FnMut hardware.broker.confine.acs_alias.aliases.closure
-  hardware.broker.confine.acs_tree.Func Bool := {
-  FnOnceInst :=
-    hardware.broker.confine.acs_alias.aliases.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedFuncBool
-  call_mut :=
-    hardware.broker.confine.acs_alias.aliases.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedFuncBool.call_mut
-}
+def hardware.broker.confine.acs_alias.bridge_over
+  (all : Slice hardware.broker.confine.acs_tree.Func) (bus : Std.U8) :
+  Result (Option hardware.broker.confine.acs_tree.Func)
+  := do
+  hardware.broker.confine.acs_alias.bridge_over_loop all bus none 0#usize
+
+/-- [nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_alias::aliases]: loop body 0:
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/acs_alias.rs', lines 40:4-53:5 -/
+@[rust_loop_body]
+def hardware.broker.confine.acs_alias.aliases_loop.body
+  (at1 : (Std.U8 × Std.U8 × Std.U8))
+  (all : Slice hardware.broker.confine.acs_tree.Func)
+  (found : alloc.vec.Vec (Std.U8 × Std.U8 × Std.U8))
+  (below : (Std.U8 × Std.U8 × Std.U8)) (hops : Std.Usize) (top : Bool) :
+  Result (ControlFlow ((alloc.vec.Vec (Std.U8 × Std.U8 × Std.U8)) × (Std.U8
+    × Std.U8 × Std.U8) × Std.Usize × Bool) (alloc.vec.Vec (Std.U8 × Std.U8
+    × Std.U8)))
+  := do
+  if top
+  then ok (done found)
+  else
+    if hops < hardware.broker.confine.acs_alias.MAX_HOPS
+    then
+      let (i, _, _) := below
+      let o ← hardware.broker.confine.acs_alias.bridge_over all i
+      let (found1, below1, top1) ←
+        match o with
+        | none => ok (found, below, true)
+        | some bridge =>
+          do
+          let v ←
+            match bridge.«alias» with
+            | none => ok found
+            | some alias1 =>
+              do
+              let b ←
+                TupleVUT.Insts.CoreCmpPartialEqTupleVUT.ne core.cmp.PartialEqU8
+                  core.cmp.PartialEqU8 core.cmp.PartialEqU8 alias1 at1
+              if b
+              then
+                let s := alloc.vec.Vec.deref found
+                let b1 ← hardware.broker.confine.acs_alias.holds s alias1
+                if b1
+                then ok found
+                else alloc.vec.Vec.push found alias1
+              else ok found
+          ok (v, bridge.«at», false)
+      let hops1 ← hops + 1#usize
+      ok (cont (found1, below1, hops1, top1))
+    else ok (done found)
+
+/-- [nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_alias::aliases]: loop 0:
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/acs_alias.rs', lines 40:4-53:5 -/
+@[rust_loop]
+def hardware.broker.confine.acs_alias.aliases_loop
+  (at1 : (Std.U8 × Std.U8 × Std.U8))
+  (all : Slice hardware.broker.confine.acs_tree.Func)
+  (found : alloc.vec.Vec (Std.U8 × Std.U8 × Std.U8))
+  (below : (Std.U8 × Std.U8 × Std.U8)) (hops : Std.Usize) (top : Bool) :
+  Result (alloc.vec.Vec (Std.U8 × Std.U8 × Std.U8))
+  := do
+  loop
+    (fun (found1, below1, hops1, top1) =>
+      hardware.broker.confine.acs_alias.aliases_loop.body at1 all found1 below1
+      hops1 top1)
+    (found, below, hops, top)
 
 /-- [nonos_m_hardware_broker_confine_acs_alias::hardware::broker::confine::acs_alias::aliases]:
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/acs_alias.rs', lines 33:0-46:1 -/
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/acs_alias.rs', lines 33:0-55:1 -/
+@[reducible]
 def hardware.broker.confine.acs_alias.aliases
   (at1 : (Std.U8 × Std.U8 × Std.U8))
   (all : Slice hardware.broker.confine.acs_tree.Func) :
   Result (alloc.vec.Vec (Std.U8 × Std.U8 × Std.U8))
   := do
-  sorry
+  hardware.broker.confine.acs_alias.aliases_loop at1 all (alloc.vec.Vec.new
+    (Std.U8 × Std.U8 × Std.U8)) at1 0#usize false
 
 end nonos_m_hardware_broker_confine_acs_alias

@@ -65,7 +65,6 @@ ModHardwareBootCensusRule/Funs hardware.boot_census.rule.battery
 ModHardwareBootCensusRule/Funs hardware.boot_census.rule.rows
 ModHardwareBrokerAcpiCpuStore/Funs hardware.broker.acpi.cpu_store.thermal_limit.set
 ModHardwareBrokerAcpiTableMeasure/Funs hardware.broker.acpi.table_measure.digest
-ModHardwareBrokerConfineAcsAlias/Funs hardware.broker.confine.acs_alias.aliases
 ModHardwareBrokerConfinePortOnly/Funs hardware.broker.confine.port_only.blocked_by.closure_2.Insts.CoreOpsFunctionFnMutTupleSharedU64OptionBlocked.call_mut
 ModInterruptsTimerHooks/Funs interrupts.timer.hooks.clear_tick_hook
 ModInterruptsTimerHooks/Funs interrupts.timer.hooks.invoke_hook

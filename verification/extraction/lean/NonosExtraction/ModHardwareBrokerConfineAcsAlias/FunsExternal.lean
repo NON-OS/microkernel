@@ -18,14 +18,3 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_hardware_broker_confine_acs_alias
 
-/-- [core::iter::traits::iterator::Iterator::find]:
-    Source: '/rustc/library/core/src/iter/traits/iterator.rs', lines 2959:4-2962:38
-    Name pattern: [core::iter::traits::iterator::Iterator::find]
-    Visibility: public -/
-@[rust_fun "core::iter::traits::iterator::Iterator::find"]
-axiom core.iter.traits.iterator.Iterator.find.default
-  {Self : Type} {P : Type} {Clause0_Item : Type} (IteratorInst :
-  core.iter.traits.iterator.Iterator Self Clause0_Item)
-  (opsfunctionFnMutPTupleShared0Clause0_ItemBoolInst : core.ops.function.FnMut
-  P Clause0_Item Bool) :
-  Self → P → Result ((Option Clause0_Item) × Self)
