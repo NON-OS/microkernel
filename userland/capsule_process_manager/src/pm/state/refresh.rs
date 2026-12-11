@@ -51,8 +51,11 @@ impl State {
             return;
         }
         let count = (written as usize).min(MAX_PROCS);
-        // SAFETY: eKisNonos <ekisanon@proton.me> - the kernel wrote HEADER_LEN bytes of the
-        // repr(C) header at the start of a buffer this call sized for it.
+        // SAFETY: `buf` is a zero-filled Vec of HEADER_LEN + MAX_PROCS *
+        // ENTRY_LEN bytes, and HEADER_LEN is size_of::<ProcStatHeader>(), so
+        // the read stays inside it; read_unaligned needs no alignment, and the
+        // header is repr(C) with integer fields only, so any bytes, the
+        // kernel or the zeros it did not overwrite, are a valid value.
         let header: ProcStatHeader =
             unsafe { core::ptr::read_unaligned(buf.as_ptr() as *const ProcStatHeader) };
         let dt = header.total_ticks.saturating_sub(self.last_total_ticks);

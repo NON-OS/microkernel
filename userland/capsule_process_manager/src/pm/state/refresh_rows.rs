@@ -41,8 +41,11 @@ pub(super) fn build(
         if off + ENTRY_LEN > buf.len() {
             break;
         }
-        // SAFETY: eKisNonos <ekisanon@proton.me> - `off + ENTRY_LEN` is inside the buffer the
-        // kernel filled with `count` repr(C) entries.
+        // SAFETY: the check above keeps `off + ENTRY_LEN` within `buf`, and
+        // ENTRY_LEN is size_of::<ProcStatEntry>(), so the read stays inside
+        // the slice; read_unaligned needs no alignment, and the entry is
+        // repr(C) with integer and byte-array fields only, so any bytes are a
+        // valid value.
         let e: ProcStatEntry =
             unsafe { core::ptr::read_unaligned(buf.as_ptr().add(off) as *const ProcStatEntry) };
         let last = state.prev.iter().find(|p| p.pid == e.pid).copied();
