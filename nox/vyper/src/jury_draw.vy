@@ -27,15 +27,16 @@ def open(kind: uint8, subject: bytes32, exclude: DynArray[bytes32, 9]) -> bytes3
     jid: bytes32 = jury_state._jury_id(kind, subject, 0)
     assert jury_state.panels[jid].state == 0, "wrong state"
     jury_state.clientOf[jid] = msg.sender
-    p: jury_state.Panel = empty(jury_state.Panel)
-    p.subjectKind = kind
-    p.subjectId = subject
-    p.state = jury_state.OPEN
-    p.drawBlock = convert(block.number + jury_state.DRAW_DELAY, uint64)
+    # A panel never opened is all zero (state 0 is asserted above), so only
+    # the fields that become non-zero are written, not the whole record.
+    draw_block: uint64 = convert(block.number + jury_state.DRAW_DELAY, uint64)
+    jury_state.panels[jid].subjectKind = kind
+    jury_state.panels[jid].subjectId = subject
+    jury_state.panels[jid].state = jury_state.OPEN
+    jury_state.panels[jid].drawBlock = draw_block
     for m: bytes32 in exclude:
-        p.exclude.append(m)
-    jury_state.panels[jid] = p
-    log jury_state.JuryOpened(juryId=jid, subjectKind=kind, subjectId=subject, drawBlock=p.drawBlock)
+        jury_state.panels[jid].exclude.append(m)
+    log jury_state.JuryOpened(juryId=jid, subjectKind=kind, subjectId=subject, drawBlock=draw_block)
     return jid
 
 
