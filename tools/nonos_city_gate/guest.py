@@ -44,7 +44,7 @@ class Serial:
         # A boot that never paints names the stage it stopped at, and why.
         text = self.text()
         print("\n".join(trail(text)), flush=True)
-        raise stopped(text, every * tries) from TimeoutError(f"{what} did not come")
+        raise stopped(text, every * tries, what) from TimeoutError(f"{what} did not come")
 
     def until(self, mark, seconds):
         """Wait up to `seconds` for `mark`; whether it came."""

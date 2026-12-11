@@ -61,10 +61,13 @@ def trail(log):
     return lines
 
 
-def stopped(log, waited_s):
-    """The error a gate raises when the next stage did not come in `waited_s`."""
+def stopped(log, waited_s, what=None):
+    """The error a gate raises when `what` did not come in `waited_s`: the
+    stage it stopped before, or, past every stage, the step itself."""
     done = reached(log)
-    at = STAGES[len(done)][0] if len(done) < len(STAGES) else "after the first frame"
     why = faults(log)
     cause = why[-1] if why else "no fault line on the serial log"
-    return Stopped(f"stopped before {at} after {waited_s} s: {cause}")
+    if len(done) < len(STAGES):
+        return Stopped(f"stopped before {STAGES[len(done)][0]} after {waited_s} s: {cause}")
+    step = what or "the next step"
+    return Stopped(f"{step} did not come within {waited_s} s, every stage reached: {cause}")

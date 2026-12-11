@@ -74,7 +74,8 @@ def show(city, look):
             return
         seen = log.count("[CITY-LOOK] ")
         city.qmp.key("d", 1)
-        city.serial.wait(lambda t: t.count("[CITY-LOOK] ") > seen, 2, 90, "the City's next [CITY-LOOK] line")
+        what = f"the look after D, on the way to the {NAMES[look]} look"
+        city.serial.wait(lambda t: t.count("[CITY-LOOK] ") > seen, 2, 90, what)
     if shown(city.serial.text()) != look:
         raise RuntimeError(f"the City never painted the {NAMES[look]} look")
 

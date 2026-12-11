@@ -51,6 +51,12 @@ class Stages(unittest.TestCase):
         self.assertIn("missing 0x40", str(e))
         self.assertIn("no fault line", str(stopped("", 10)))
 
+    def test_past_every_stage_the_stop_names_the_step_that_timed_out(self):
+        e = str(stopped(PAINTED, 180, "the look after D, on the way to the Model city look"))
+        self.assertIn("the look after D, on the way to the Model city look did not come within 180 s", e)
+        self.assertNotIn("stopped before", e)
+        self.assertIn("the next step did not come", str(stopped(PAINTED, 5)))
+
 
 if __name__ == "__main__":
     unittest.main()
