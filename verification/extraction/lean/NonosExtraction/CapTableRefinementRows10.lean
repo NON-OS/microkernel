@@ -21,6 +21,48 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkObjRevoke (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkObjRevoke l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkObjRevoke)) := by
+  have e : Formal.lookupReq (tag .MkObjRevoke) = some (.valid : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
+theorem row_MkObjIdentify (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkObjIdentify l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkObjIdentify)) := by
+  have e : Formal.lookupReq (tag .MkObjIdentify) = some (.valid : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
+theorem row_MkDeviceList (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkDeviceList l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkDeviceList)) := by
+  have e : Formal.lookupReq (tag .MkDeviceList) = some ((.has 15) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
+theorem row_MkDeviceClaim (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkDeviceClaim l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkDeviceClaim)) := by
+  have e : Formal.lookupReq (tag .MkDeviceClaim) = some ((.has 16) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
+theorem row_MkDeviceRelease (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkDeviceRelease l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkDeviceRelease)) := by
+  have e : Formal.lookupReq (tag .MkDeviceRelease) = some ((.has 16) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
+theorem row_MkBootFramebuffer (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkBootFramebuffer l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkBootFramebuffer)) := by
+  have e : Formal.lookupReq (tag .MkBootFramebuffer) = some ((.has 17) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkMmioMap (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkMmioMap l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkMmioMap)) := by
@@ -46,48 +88,6 @@ theorem row_MkIrqUnbind (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkIrqUnbind l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkIrqUnbind)) := by
   have e : Formal.lookupReq (tag .MkIrqUnbind) = some ((.has 18) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkIrqAck (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkIrqAck l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkIrqAck)) := by
-  have e : Formal.lookupReq (tag .MkIrqAck) = some ((.has 18) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkIrqPoll (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkIrqPoll l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkIrqPoll)) := by
-  have e : Formal.lookupReq (tag .MkIrqPoll) = some ((.has 18) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkIrqWait (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkIrqWait l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkIrqWait)) := by
-  have e : Formal.lookupReq (tag .MkIrqWait) = some ((.has 18) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkDmaMap (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkDmaMap l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkDmaMap)) := by
-  have e : Formal.lookupReq (tag .MkDmaMap) = some ((.has 19) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkDmaUnmap (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkDmaUnmap l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkDmaUnmap)) := by
-  have e : Formal.lookupReq (tag .MkDmaUnmap) = some ((.has 19) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkDmaImportSurface (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkDmaImportSurface l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkDmaImportSurface)) := by
-  have e : Formal.lookupReq (tag .MkDmaImportSurface) = some ((.and (.has 19) (.and (.has 13) .valid)) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

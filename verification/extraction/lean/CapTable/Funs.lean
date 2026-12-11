@@ -814,6 +814,12 @@ def syscall.contract.cap_table.admin.check
   | syscall.numbers.defs.SyscallNumber.MkCapGrant => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapRevoke => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapCheck => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjCopy => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjMint => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjMove => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjDelete => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjRevoke => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjIdentify => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceList => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceClaim => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceRelease => ok none
@@ -1057,6 +1063,12 @@ def syscall.contract.cap_table.crypto.check
   | syscall.numbers.defs.SyscallNumber.MkCapGrant => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapRevoke => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapCheck => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjCopy => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjMint => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjMove => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjDelete => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjRevoke => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjIdentify => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceList => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceClaim => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceRelease => ok none
@@ -1285,6 +1297,12 @@ def syscall.contract.cap_table.graphics.check
     | syscall.numbers.defs.SyscallNumber.MkCapGrant => ok none
     | syscall.numbers.defs.SyscallNumber.MkCapRevoke => ok none
     | syscall.numbers.defs.SyscallNumber.MkCapCheck => ok none
+    | syscall.numbers.defs.SyscallNumber.MkObjCopy => ok none
+    | syscall.numbers.defs.SyscallNumber.MkObjMint => ok none
+    | syscall.numbers.defs.SyscallNumber.MkObjMove => ok none
+    | syscall.numbers.defs.SyscallNumber.MkObjDelete => ok none
+    | syscall.numbers.defs.SyscallNumber.MkObjRevoke => ok none
+    | syscall.numbers.defs.SyscallNumber.MkObjIdentify => ok none
     | syscall.numbers.defs.SyscallNumber.MkDeviceList => ok none
     | syscall.numbers.defs.SyscallNumber.MkDeviceClaim => ok none
     | syscall.numbers.defs.SyscallNumber.MkDeviceRelease => ok none
@@ -1404,7 +1422,7 @@ def syscall.contract.cap_table.graphics.check
   else ok (some false)
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk::check]:
-    Source: 'src/../../../../../src/syscall/contract/cap_table/mk.rs', lines 23:0-82:1 -/
+    Source: 'src/../../../../../src/syscall/contract/cap_table/mk.rs', lines 23:0-88:1 -/
 def syscall.contract.cap_table.mk.check
   (caps : capabilities.token.types.defs.CapabilityToken)
   (number : syscall.numbers.defs.SyscallNumber) :
@@ -1554,6 +1572,24 @@ def syscall.contract.cap_table.mk.check
   | syscall.numbers.defs.SyscallNumber.MkCapGrant => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapRevoke => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapCheck =>
+    let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
+    ok (some b)
+  | syscall.numbers.defs.SyscallNumber.MkObjCopy =>
+    let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
+    ok (some b)
+  | syscall.numbers.defs.SyscallNumber.MkObjMint =>
+    let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
+    ok (some b)
+  | syscall.numbers.defs.SyscallNumber.MkObjMove =>
+    let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
+    ok (some b)
+  | syscall.numbers.defs.SyscallNumber.MkObjDelete =>
+    let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
+    ok (some b)
+  | syscall.numbers.defs.SyscallNumber.MkObjRevoke =>
+    let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
+    ok (some b)
+  | syscall.numbers.defs.SyscallNumber.MkObjIdentify =>
     let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
     ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkDeviceList => ok none
@@ -1839,6 +1875,12 @@ def syscall.contract.cap_table.mk_device.check
   | syscall.numbers.defs.SyscallNumber.MkCapGrant => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapRevoke => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapCheck => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjCopy => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjMint => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjMove => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjDelete => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjRevoke => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjIdentify => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceList =>
     let b ←
       capabilities.token.types.authority_admin.CapabilityToken.can_device_enum
@@ -2236,6 +2278,12 @@ def syscall.contract.cap_table.mk_ipc.check
     let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
     ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkCapCheck => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjCopy => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjMint => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjMove => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjDelete => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjRevoke => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjIdentify => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceList => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceClaim => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceRelease => ok none
@@ -2459,6 +2507,12 @@ def syscall.contract.cap_table.mk_platform.check
   | syscall.numbers.defs.SyscallNumber.MkCapGrant => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapRevoke => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapCheck => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjCopy => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjMint => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjMove => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjDelete => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjRevoke => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjIdentify => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceList => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceClaim => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceRelease => ok none
@@ -2849,6 +2903,12 @@ def syscall.contract.cap_table.mk_proc.check
   | syscall.numbers.defs.SyscallNumber.MkCapGrant => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapRevoke => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapCheck => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjCopy => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjMint => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjMove => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjDelete => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjRevoke => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjIdentify => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceList => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceClaim => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceRelease => ok none
@@ -3092,6 +3152,12 @@ def syscall.contract.cap_table.mk_surface.check
   | syscall.numbers.defs.SyscallNumber.MkCapGrant => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapRevoke => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapCheck => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjCopy => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjMint => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjMove => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjDelete => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjRevoke => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjIdentify => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceList => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceClaim => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceRelease => ok none
@@ -3352,6 +3418,12 @@ def syscall.contract.cap_table.mk_trust.check
   | syscall.numbers.defs.SyscallNumber.MkCapGrant => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapRevoke => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapCheck => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjCopy => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjMint => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjMove => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjDelete => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjRevoke => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjIdentify => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceList => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceClaim => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceRelease => ok none

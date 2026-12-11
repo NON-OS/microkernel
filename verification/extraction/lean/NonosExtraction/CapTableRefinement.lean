@@ -40,6 +40,7 @@ import NonosExtraction.CapTableRefinementRows17
 import NonosExtraction.CapTableRefinementRows18
 import NonosExtraction.CapTableRefinementRows19
 import NonosExtraction.CapTableRefinementRows20
+import NonosExtraction.CapTableRefinementRows21
 open Aeneas Aeneas.Std Result
 
 namespace NonosExtraction.CapTable
@@ -146,6 +147,12 @@ theorem is_allowed_is_the_model (t : Token) (h : t.expires_at_ms = none) (n : Sy
   | .MkCapGrant => row_MkCapGrant t h l
   | .MkCapRevoke => row_MkCapRevoke t h l
   | .MkCapCheck => row_MkCapCheck t h l
+  | .MkObjCopy => row_MkObjCopy t h l
+  | .MkObjMint => row_MkObjMint t h l
+  | .MkObjMove => row_MkObjMove t h l
+  | .MkObjDelete => row_MkObjDelete t h l
+  | .MkObjRevoke => row_MkObjRevoke t h l
+  | .MkObjIdentify => row_MkObjIdentify t h l
   | .MkDeviceList => row_MkDeviceList t h l
   | .MkDeviceClaim => row_MkDeviceClaim t h l
   | .MkDeviceRelease => row_MkDeviceRelease t h l

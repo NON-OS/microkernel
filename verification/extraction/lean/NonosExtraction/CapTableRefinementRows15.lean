@@ -21,6 +21,48 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkPeerCopy (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkPeerCopy l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkPeerCopy)) := by
+  have e : Formal.lookupReq (tag .MkPeerCopy) = some ((.and (.has 32) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
+theorem row_MkPeerProtect (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkPeerProtect l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkPeerProtect)) := by
+  have e : Formal.lookupReq (tag .MkPeerProtect) = some ((.and (.has 32) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
+theorem row_MkPeerReadRows (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkPeerReadRows l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkPeerReadRows)) := by
+  have e : Formal.lookupReq (tag .MkPeerReadRows) = some ((.and (.has 32) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
+theorem row_MkPeerPin (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkPeerPin l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkPeerPin)) := by
+  have e : Formal.lookupReq (tag .MkPeerPin) = some ((.and (.and (.has 32) .valid) (.and (.has 12) .valid)) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
+theorem row_MkPeerUnpin (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkPeerUnpin l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkPeerUnpin)) := by
+  have e : Formal.lookupReq (tag .MkPeerUnpin) = some ((.and (.and (.has 32) .valid) (.and (.has 12) .valid)) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
+theorem row_MkForeignThread (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkForeignThread l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkForeignThread)) := by
+  have e : Formal.lookupReq (tag .MkForeignThread) = some ((.and (.has 32) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkPeerTls (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkPeerTls l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkPeerTls)) := by
@@ -46,48 +88,6 @@ theorem row_MkForeignExec (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkForeignExec l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkForeignExec)) := by
   have e : Formal.lookupReq (tag .MkForeignExec) = some ((.and (.has 32) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkLinuxRunNet (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkLinuxRunNet l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkLinuxRunNet)) := by
-  have e : Formal.lookupReq (tag .MkLinuxRunNet) = some (.valid : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkFamilyFact (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkFamilyFact l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkFamilyFact)) := by
-  have e : Formal.lookupReq (tag .MkFamilyFact) = some ((.and (.has 2) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkServeOne (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkServeOne l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkServeOne)) := by
-  have e : Formal.lookupReq (tag .MkServeOne) = some ((.and (.has 32) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkSealRead (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkSealRead l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSealRead)) := by
-  have e : Formal.lookupReq (tag .MkSealRead) = some ((.and (.has 35) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkSealNote (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkSealNote l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSealNote)) := by
-  have e : Formal.lookupReq (tag .MkSealNote) = some ((.and (.has 32) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkSealPeek (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkSealPeek l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSealPeek)) := by
-  have e : Formal.lookupReq (tag .MkSealPeek) = some ((.and (.has 35) .valid) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 
