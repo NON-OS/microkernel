@@ -20,6 +20,8 @@
 //! path. The JSON form is what publishers and operators edit by
 //! hand; the binary form is what the OS verifies.
 
+#[cfg(test)]
+mod commerce_tests;
 mod decode_commerce;
 mod decode_entry;
 mod decode_enums;

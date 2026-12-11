@@ -40,6 +40,7 @@ pub(crate) fn settle_mode(s: &str) -> Result<SettleMode, CliError> {
         "free" => Ok(SettleMode::Free),
         "voucher" => Ok(SettleMode::Voucher),
         "escrow" => Ok(SettleMode::Escrow),
+        "work" => Ok(SettleMode::Work),
         other => Err(CliError::UnknownEnum { field: "commerce.settle_mode", value: other.into() }),
     }
 }
@@ -49,5 +50,6 @@ pub(crate) fn settle_mode_str(m: SettleMode) -> &'static str {
         SettleMode::Free => "free",
         SettleMode::Voucher => "voucher",
         SettleMode::Escrow => "escrow",
+        SettleMode::Work => "work",
     }
 }

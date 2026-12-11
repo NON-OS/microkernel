@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_marketplace_abi::{bond_id, Commerce, ProofReq, ReleaseExt};
+use nonos_marketplace_abi::{bond_id, Commerce, ProofReq, ReleaseExt, SettleMode};
 
 use crate::error::CliError;
 use crate::hosts::Host;
@@ -26,11 +26,22 @@ use super::units::{settle_mode, unit_word};
 
 pub(super) fn to_commerce(c: &CommerceJson, publisher: &[u8; 32]) -> Result<Commerce, CliError> {
     let payee = hex20(&c.payee, "commerce.payee")?;
-    let derived = bond_id(&Host, &payee, publisher);
+    let mode = settle_mode(&c.settle_mode)?;
     let given = hex_n::<32>(&c.bond_id, "commerce.bond_id")?;
-    if given != [0; 32] && given != derived {
-        return Err(CliError::Json("commerce.bond_id: not this payee's bond".into()));
-    }
+    let bond_id = match mode {
+        // A work sale names its listing on NoxWorkSettlement, which no key derives.
+        SettleMode::Work if given == [0; 32] => {
+            return Err(CliError::Json("commerce.bond_id: a work sale names its listing".into()))
+        }
+        SettleMode::Work => given,
+        _ => {
+            let derived = bond_id(&Host, &payee, publisher);
+            if given != [0; 32] && given != derived {
+                return Err(CliError::Json("commerce.bond_id: not this payee's bond".into()));
+            }
+            derived
+        }
+    };
     let proof_reqs = c
         .proof_reqs
         .iter()
@@ -38,11 +49,11 @@ pub(super) fn to_commerce(c: &CommerceJson, publisher: &[u8; 32]) -> Result<Comm
         .collect::<Result<_, CliError>>()?;
     Ok(Commerce {
         payee,
-        bond_id: derived,
+        bond_id,
         unit: unit_word(&c.unit)?,
         unit_price: decimal(&c.unit_price, "commerce.unit_price")?,
         min_charge: decimal(&c.min_charge, "commerce.min_charge")?,
-        settle_mode: settle_mode(&c.settle_mode)?,
+        settle_mode: mode,
         proof_reqs,
         binding_sig: hex_n(&c.binding_sig, "commerce.binding_sig")?,
     })

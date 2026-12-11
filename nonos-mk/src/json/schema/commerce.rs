@@ -15,8 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The schema 3 additions as a publisher writes them by hand. Empty hex
-//! means zero, and an empty `bond_id` is derived from the payee and the
-//! publisher key, which is the only value it may hold.
+//! means zero. Under "work" the `bond_id` is the NoxWorkSettlement listing
+//! id and must be given; otherwise an empty one is derived from the payee
+//! and the publisher key, which is the only value it may hold.
 
 use serde::{Deserialize, Serialize};
 
@@ -30,7 +31,7 @@ pub struct CommerceJson {
     pub unit_price: String,
     #[serde(default)]
     pub min_charge: String,
-    /// "free", "voucher" or "escrow".
+    /// "free", "voucher", "escrow" or "work".
     pub settle_mode: String,
     #[serde(default)]
     pub proof_reqs: Vec<ProofReqJson>,
