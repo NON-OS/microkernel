@@ -1,0 +1,54 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The timed runs of a class, after its counts so they do not carry their
+//! sessions: each member alone (`[TIDE-SPEED]`), then each member with each
+//! of the drafts of the class (`[TIDE-DRAFT]`), then the line that ends the
+//! ladder boot of the class, written whatever came before it.
+
+use crate::gate_draft::draft;
+use crate::gate_speed::speed;
+use crate::host::TideHost;
+use crate::stats::note;
+use alloc::format;
+use tide_abi::ModelInfo;
+use tide_engine::service::Service;
+
+pub fn run(
+    host: &mut TideHost,
+    s: &mut Service,
+    class: &str,
+    members: &[(&str, ModelInfo)],
+    drafts: &[(&str, ModelInfo)],
+) {
+    for (tier, info) in members {
+        let label = format!("class {class} {tier}");
+        if let Err((step, e)) = speed(host, s, &label, info) {
+            note(format!("[TIDE-SPEED] {label}: failed at {step}: errno {e}\n").as_bytes());
+        }
+    }
+    for (d, dinfo) in drafts {
+        for (tier, info) in members {
+            let label = format!("class {class} {tier}");
+            if let Err((step, e)) = draft(host, s, &label, info, (d, dinfo)) {
+                note(
+                    format!("[TIDE-DRAFT] {label} with {d}: failed at {step}: errno {e}\n")
+                        .as_bytes(),
+                );
+            }
+        }
+    }
+    note(format!("[TIDE-GATE] class {class}: timed runs done\n").as_bytes());
+}
