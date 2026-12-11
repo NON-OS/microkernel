@@ -22,6 +22,7 @@ mod flags;
 mod head;
 mod live;
 mod live_fresh;
+mod read_pins;
 mod times;
 mod words;
 
