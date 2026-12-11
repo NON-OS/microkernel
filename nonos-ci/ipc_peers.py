@@ -23,8 +23,9 @@ name (src/services/registry/system_names.txt) that appears as a string
 literal in the capsule crate or a crate it reaches by path dependency, and
 the platform layer of the names nonos-std uses for a capsule built with std. A
 root with more than WILD_AT names, or any root once a list would pass
-MAX_PEERS, is written as `root.*`, except the network services' (NAMED_ROOTS), which the kernel matches as the root and
-every name below it.
+MAX_PEERS, is written as `root.*` (which the kernel matches as the root and
+every name below it), except the network services and the drivers
+(NAMED_ROOTS), which are always named one by one.
 
     python3 nonos-ci/ipc_peers.py --check   every Capsule.mk list covers its code
     python3 nonos-ci/ipc_peers.py --write   rewrite the lists from the code
@@ -38,11 +39,11 @@ import tomllib
 NAMES_FILE = "src/services/registry/system_names.txt"
 CATALOGUE = "tools/nix/capsules.json"
 STD_DIR = "toolchain/nonos-std"
-MAX_PEERS = 32
+MAX_PEERS = 64
 WILD_AT = 2
-# Never written as root.*: the network services are what the list is for, so
-# each one a capsule may reach is named.
-NAMED_ROOTS = {"net"}
+# Never written as root.*: the network services and the drivers are what the
+# list is for, so each one a capsule may reach is named.
+NAMED_ROOTS = {"net", "driver"}
 LITERAL = re.compile(rb'"([a-z][a-z0-9_.-]*)"')
 MOUNT = re.compile(rb'#\[path\s*=\s*"([^"]+\.rs)"\]')
 LINE = re.compile(r"^CAPSULE_IPC_PEERS\s*:=(.*)$", re.M)
