@@ -18,14 +18,18 @@
 //! going up, each tier walls from the facade and its top a roof, and
 //! its gear on the highest.
 
-use super::building::{Spec, FLOOR};
+use super::building::{spec, Spec, FLOOR, MOST};
+use super::chunks::{key, Chunks, Key};
 use super::facade::{wall, Spot};
 use super::gbuf::{Gbuf, Texel};
 use super::iso::View;
 use super::palette::*;
 use super::prism::{block, Block, Face};
+use super::render::plot;
 use super::roof::{gear, roof};
 use super::style::STYLES;
+use alloc::collections::BTreeSet;
+use nonos_city::City;
 
 /// Draws `s` with the middle of its footprint at (cu, cv).
 pub fn tower(g: &mut Gbuf, view: &View, s: &Spec, (cu, cv): (i64, i64), now: u64) {
@@ -73,5 +77,20 @@ pub fn tower(g: &mut Gbuf, view: &View, s: &Spec, (cu, cv): (i64, i64), now: u64
     }
     if let Some((u, v, z, w)) = top.filter(|_| s.state.risen >= s.floors) {
         gear(g, view, s, (u, v, z), w, now);
+    }
+}
+
+/// Every building on the chunks the view can see, drawn where it stands.
+pub fn towers(g: &mut Gbuf, view: &View, city: &City, chunks: &Chunks, now: u64) {
+    let (w, h) = (g.w as i64, g.h as i64);
+    let tall = (MOST * FLOOR + 40) >> view.out;
+    let near: BTreeSet<Key> = view.tiles(w, h, MOST * FLOOR).map(|(x, y)| key(x, y)).collect();
+    for &id in near.iter().filter_map(|k| chunks.buildings.get(k)).flatten() {
+        let (u, v) = plot(city, id);
+        let (x, y) = view.at(u, v, 0);
+        if x < -40 || x > w + 40 || y < -20 || y > h + tall {
+            continue;
+        }
+        tower(g, view, &spec(city, id, now, STYLES.len()), (u, v), now);
     }
 }

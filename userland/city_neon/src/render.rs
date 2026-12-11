@@ -24,8 +24,7 @@ use nonos_city::world::layout::block_origin;
 use nonos_city::City;
 
 use super::bloom::bloom;
-use super::building::{spec, FLOOR, MOST};
-use super::chunks::{key, Chunks, Key};
+use super::chunks::Chunks;
 use super::crowd::crowd;
 use super::furniture::furniture;
 use super::gbuf::Gbuf;
@@ -34,10 +33,7 @@ use super::iso::{View, TILE};
 use super::lamps::street_lights;
 use super::light::compose;
 use super::rain::rain;
-use super::style::STYLES;
-use super::tower::tower;
 use super::wet::reflect;
-use alloc::collections::BTreeSet;
 
 pub struct Neon {
     pub g: Gbuf,
@@ -45,6 +41,8 @@ pub struct Neon {
     /// The lit picture, 0xFFRRGGBB.
     pub out: Vec<u32>,
     pub rain: bool,
+    /// Whether the picture softens toward its top and bottom.
+    pub focus: bool,
 }
 
 /// Where building `id` stands: its plot middle, in units.
@@ -56,7 +54,13 @@ pub fn plot(city: &City, id: usize) -> (i64, i64) {
 
 impl Neon {
     pub fn new() -> Neon {
-        Neon { g: Gbuf::new(1, 1), chunks: Chunks::default(), out: Vec::new(), rain: true }
+        Neon {
+            g: Gbuf::new(1, 1),
+            chunks: Chunks::default(),
+            out: Vec::new(),
+            rain: true,
+            focus: true,
+        }
     }
 
     /// Draws `city` at `now` into a `w` by `h` picture with world point
@@ -83,19 +87,7 @@ impl Neon {
         for &t in &tiles {
             tile(&mut self.g, &view, t);
         }
-        let tall = (MOST * FLOOR + 40) >> view.out;
-        let near: BTreeSet<Key> =
-            view.tiles(w as i64, h as i64, MOST * FLOOR).map(|(x, y)| key(x, y)).collect();
-        let ids = near.iter().filter_map(|k| self.chunks.buildings.get(k)).flatten().copied();
-        for id in ids {
-            let (u, v) = plot(city, id);
-            let (x, y) = view.at(u, v, 0);
-            if x < -40 || x > w as i64 + 40 || y < -20 || y > h as i64 + tall {
-                continue;
-            }
-            let s = spec(city, id, now, STYLES.len());
-            tower(&mut self.g, &view, &s, (u, v), now);
-        }
+        super::tower::towers(&mut self.g, &view, city, &self.chunks, now);
         furniture(&mut self.g, &view, &tiles, city.power.load_permille, now);
         super::hall::draw(&mut self.g, &view, city, now);
         super::plant::draw(&mut self.g, &view, city.power.load_permille, now);
@@ -108,6 +100,9 @@ impl Neon {
         compose(&self.g, &b, &wet, &mut self.out);
         if self.rain {
             rain(&mut self.out, w, h, now);
+        }
+        if self.focus {
+            super::focus::focus(&mut self.out, w, h);
         }
     }
 }

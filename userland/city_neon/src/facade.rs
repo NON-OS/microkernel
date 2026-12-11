@@ -40,10 +40,7 @@ pub struct Spot {
     pub out: u32,
 }
 
-/// Light from a window lit by passing tests, and from one where an agent
-/// works.
-pub const TESTED: u32 = mix(LAMP, CYAN, 120);
-pub const WORKED: u32 = LAMP;
+pub use super::rooms::{TESTED, WORKED};
 
 pub fn wall(s: &Spec, st: &Style, p: Spot) -> Texel {
     if let Some(t) = p.front.then(|| super::sign::sign(s, p)).flatten() {
@@ -97,23 +94,12 @@ pub fn wall(s: &Spec, st: &Style, p: Spot) -> Texel {
     if st.curtain && (col == 0 || row == 1 + wh) {
         return Texel { albedo: mix(MIST, base, 120), emit: 0 };
     }
-    let cell = scramble(s.seed, (p.across / st.pitch) as u32, floor as u32);
-    let worked = s.state.busy && floor == (s.seed >> 5) as i64 % s.state.risen.max(1);
-    let light = if worked {
-        WORKED
-    } else if floor < s.state.lit && !cell.is_multiple_of(7) {
-        TESTED
-    } else if s.state.failing && floor >= s.state.lit && cell.is_multiple_of(3) {
-        ramp(RED).glow
-    } else if cell % 256 < s.state.warm * 3 / 5
-        && !(cell.is_multiple_of(19) && (s.state.tick + cell).is_multiple_of(7))
-    {
-        // Rooms still lit from recent work, warm, some a little cooler.
-        mix(WORKED, INK, cell % 90)
-    } else {
-        // Dark glass holds a little of the sky, brightest at the top of the pane.
-        let sky = mix(DUSK, STEEL, (2 + wh - row).max(0) as u32 * 70 + cell % 40);
-        return Texel { albedo: sky, emit: 0 };
-    };
-    Texel { albedo: light, emit: scale(light, 200 + cell % 56) }
+    match super::rooms::room(s, floor, p.across / st.pitch, row) {
+        Some((light, k)) => Texel { albedo: light, emit: scale(light, k) },
+        None => {
+            // Dark glass holds a little of the sky, brightest at the top of the pane.
+            let g = scramble(s.seed, (p.across / st.pitch) as u32, floor as u32) % 40;
+            Texel { albedo: mix(DUSK, STEEL, (2 + wh - row).max(0) as u32 * 70 + g), emit: 0 }
+        }
+    }
 }

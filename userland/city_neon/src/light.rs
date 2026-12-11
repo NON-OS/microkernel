@@ -46,7 +46,10 @@ pub fn compose(g: &Gbuf, b: &Bloom, wet: &[u32], out: &mut [u32]) {
             let i = y * g.w + x;
             let k = g.kind[i];
             let mut c = if k == kind::SKY {
-                mix(VOID, DUSK, (y * 200 / g.h) as u32)
+                // The night overhead, and low down the light of the city
+                // thrown back by the haze.
+                let t = (y * 256 / g.h) as u32;
+                add(mix(VOID, DUSK, t * 200 / 256), scale(mix(MAGENTA, AMBER, 110), t * t / 2600))
             } else {
                 let a = g.albedo[i];
                 let spill = b.wide.at(x, y, 4);
