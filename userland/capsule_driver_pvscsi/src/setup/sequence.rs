@@ -20,7 +20,7 @@
 //! interrupt is masked and the driver polls the completion ring.
 
 use nonos_libc::{
-    mk_device_claim, mk_device_release, mk_dma_map, mk_dma_unmap, mk_mmio_map, mk_mmio_unmap,
+    mk_device_claim, mk_device_release, slice::into::dma_map_into, mk_dma_unmap, slice::into::mmio_map_into, mk_mmio_unmap,
     mk_pci_config_write, DmaMapOut, MmioMapOut, MK_DMA_MAP_COHERENT, MK_PCI_CFG_COMMAND,
     MK_PCI_CMD_BUS_MASTER, MK_PCI_CMD_INTX_DISABLE, MK_PCI_CMD_MEMORY_SPACE,
 };
@@ -51,7 +51,7 @@ pub fn run(dev: Found) -> Result<Driver, &'static str> {
         return Err(release("pci command setup failed"));
     }
     let mut win = MmioMapOut { user_va: 0, length: 0, grant_id: 0 };
-    if mk_mmio_map(dev.device_id, epoch, dev.bar as u32, 0, 0, MEM_SPACE, &mut win) < 0 {
+    if mmio_map_into(dev.device_id, epoch, dev.bar as u32, 0, 0, MEM_SPACE, &mut win) < 0 {
         return Err(release("mmio map failed"));
     }
     if win.length < MEM_SPACE {
@@ -60,7 +60,7 @@ pub fn run(dev: Found) -> Result<Driver, &'static str> {
     }
     let regs = Mmio::new(win.user_va, win.length as usize);
     let mut dma = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
-    if mk_dma_map(dev.device_id, epoch, GRANT_BYTES, MK_DMA_MAP_COHERENT, &mut dma) < 0 {
+    if dma_map_into(dev.device_id, epoch, GRANT_BYTES, MK_DMA_MAP_COHERENT, &mut dma) < 0 {
         abandon(&regs, dev.device_id, win.grant_id, None);
         return Err("dma map failed");
     }
