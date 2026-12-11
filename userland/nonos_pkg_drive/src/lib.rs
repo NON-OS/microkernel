@@ -56,6 +56,9 @@ pub mod table_find;
 #[cfg(feature = "pack")]
 pub mod pack;
 
+#[cfg(feature = "testing")]
+pub mod testing;
+
 pub use entry::{Entry, Kind};
 pub use error::Error;
 pub use groups::Groups;

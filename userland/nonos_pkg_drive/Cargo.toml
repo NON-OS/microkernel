@@ -15,14 +15,16 @@ description = "The read-only package drive's format, checks and packer"
 
 [package.metadata.nonos]
 test-lane = true
-# The tests pack their images, so they run with the packer on.
-feature-lanes = ["pack"]
+# The tests pack and sign their images, so they run with the testing helpers.
+feature-lanes = ["testing"]
 
 [lib]
 
 [features]
 pack = ["std"]
 std = []
+# For other crates' tests: a throwaway anchor, signed images, a device in memory.
+testing = ["pack"]
 
 [dependencies]
 blake3 = { version = "1", default-features = false, features = ["pure"] }
@@ -31,24 +33,24 @@ nonos-mldsa65 = { path = "../../nonos-mldsa65" }
 
 [[test]]
 name = "roundtrip"
-required-features = ["pack"]
+required-features = ["testing"]
 
 [[test]]
 name = "refusals"
-required-features = ["pack"]
+required-features = ["testing"]
 
 [[test]]
 name = "groups"
-required-features = ["pack"]
+required-features = ["testing"]
 
 [[test]]
 name = "short"
-required-features = ["pack"]
+required-features = ["testing"]
 
 [[test]]
 name = "sig"
-required-features = ["pack"]
+required-features = ["testing"]
 
 [[test]]
 name = "reader"
-required-features = ["pack"]
+required-features = ["testing"]

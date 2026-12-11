@@ -21,11 +21,9 @@
 
 pub mod dev;
 
-use std::io::Cursor;
-
 use nonos_pkg_drive::groups::Group;
 use nonos_pkg_drive::layout::{CHUNK_BYTES, HEADER_BYTES};
-use nonos_pkg_drive::pack::{pack, Item, Source};
+use nonos_pkg_drive::pack::{Item, Source};
 use nonos_pkg_drive::{Entry, Error, Groups, Header, Role, Table};
 
 pub fn file(bytes: &[u8]) -> Item {
@@ -37,10 +35,7 @@ pub fn dir() -> Item {
 }
 
 pub fn image(items: &[(&str, Item)]) -> Vec<u8> {
-    let items: Vec<(Vec<u8>, Item)> = items.iter().map(|(p, i)| (p.as_bytes().to_vec(), i.clone())).collect();
-    let mut out = Cursor::new(Vec::new());
-    pack(&items, Role::Packages, "test", 1, &mut out).expect("pack");
-    out.into_inner()
+    nonos_pkg_drive::testing::packed(items, Role::Packages, 1)
 }
 
 pub struct Drive {

@@ -14,52 +14,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A device in memory that counts its reads and caps each at 32 KiB, as the
-//! the drive read of kernel does, holding a signed image; and the throwaway
-//! anchor that signs it.
+//! The reader tests' drive: a tree with a five-chunk library and a small
+//! file, signed by the throwaway anchor of crate::testing.
 
-use std::cell::{Cell, RefCell};
+pub use nonos_pkg_drive::testing::{Anchor, Mem};
+use nonos_pkg_drive::layout::CHUNK_BYTES;
+use nonos_pkg_drive::reader::Drive;
+use nonos_pkg_drive::{Error, Role};
 
-use nonos_pkg_drive::layout::{CHUNK_BYTES, HEADER_BYTES};
-use nonos_pkg_drive::pack::sign::sign;
-use nonos_pkg_drive::reader::{Drive, Sectors};
-use nonos_pkg_drive::sig::Keys;
-use nonos_pkg_drive::Error;
-
-use super::{dir, file, image};
-
-pub struct Mem {
-    pub img: RefCell<Vec<u8>>,
-    pub reads: Cell<usize>,
-}
-
-impl Sectors for &Mem {
-    const MAX_BYTES: usize = 32 * 1024;
-    fn read(&self, lba: u64, out: &mut [u8]) -> Result<(), Error> {
-        assert!(out.len().is_multiple_of(512) && out.len() <= Self::MAX_BYTES, "a read of {}", out.len());
-        self.reads.set(self.reads.get() + 1);
-        let img = self.img.borrow();
-        let at = lba as usize * 512;
-        out.copy_from_slice(img.get(at..at + out.len()).ok_or(Error::Range)?);
-        Ok(())
-    }
-}
-
-pub fn fill(mut n: u8) -> impl FnMut(&mut [u8]) -> bool {
-    move |o| {
-        o.iter_mut().for_each(|b| {
-            n = n.wrapping_mul(29).wrapping_add(3);
-            *b = n
-        });
-        true
-    }
-}
-
-pub struct Anchor(pub nonos_ed25519::KeyPair, pub [u8; nonos_mldsa65::PUBLIC_LEN], pub nonos_mldsa65::SecretKey);
+use super::{dir, file};
 
 pub fn anchor() -> Anchor {
-    let (p, s) = nonos_mldsa65::keypair(&mut fill(5)).unwrap();
-    Anchor(nonos_ed25519::KeyPair::from_seed([5; 32]), p, s)
+    Anchor::new(5)
 }
 
 pub fn big() -> Vec<u8> {
@@ -67,12 +33,12 @@ pub fn big() -> Vec<u8> {
 }
 
 pub fn device(a: &Anchor) -> Mem {
-    let mut img = image(&[("lib", dir()), ("lib/librustc_driver.so", file(&big())), ("rustc", file(b"rustc"))]);
+    let items = [("lib", dir()), ("lib/librustc_driver.so", file(&big())), ("rustc", file(b"rustc"))];
+    let img = a.image(&items, Role::Packages, 1);
     assert_eq!(img.len() % 4096, 0, "the image ends on a whole 4096 bytes");
-    sign(&mut img[..HEADER_BYTES], &a.0, &a.2, &mut fill(1)).unwrap();
-    Mem { img: RefCell::new(img), reads: Cell::new(0) }
+    Mem::new(img)
 }
 
 pub fn open<'m>(m: &'m Mem, a: &Anchor, floor: u64, cache: usize) -> Result<Drive<&'m Mem>, Error> {
-    Drive::open(m, m.img.borrow().len() as u64, &Keys { ed25519: &a.0.public, mldsa65: &a.1 }, floor, cache)
+    m.open(a, floor, cache)
 }

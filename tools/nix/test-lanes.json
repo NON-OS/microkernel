@@ -65,7 +65,7 @@
  "userland/nonos_nox_receipt": "",
  "userland/nonos_nox_work": "",
  "userland/nonos_pkg_drive": "",
- "userland/nonos_pkg_drive+pack": "--features pack",
+ "userland/nonos_pkg_drive+testing": "--features testing",
  "userland/nonos_qr": "",
  "userland/nonos_receipt": "",
  "userland/nonos_receipt_check": "",
