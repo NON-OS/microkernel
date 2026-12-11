@@ -196,10 +196,19 @@ def final_ok(token, t):
     path, and only then the version string. Refuses with what it observed."""
     impl = to_checksum_address(boa.env.evm.get_storage(Address(token), IMPL_SLOT).to_bytes(32, "big")[12:])
     code = bytearray(boa.env.evm.get_code(Address(impl)))
-    for start, length in FINAL_PIN["immutable_spans"]:
+    if len(code) != FINAL_PIN["runtime_length"]:
+        raise SystemExit(f"{token}: implementation {impl} has code of {len(code)} bytes, expected the "
+                         f"final implementation's {FINAL_PIN['runtime_length']}")
+    for imm in FINAL_PIN["immutables"]:
+        start, length = imm["span"]
+        word = bytes(code[start:start + length])
+        # Both words are OpenZeppelin UUPSUpgradeable.__self: address(this) at construction.
+        if word != bytes(12) + bytes.fromhex(impl[2:]):
+            raise SystemExit(f"{token}: immutable {imm['name']} at byte {start} holds 0x{word.hex()}, "
+                             f"expected {imm['expected']} {impl}")
         code[start:start + length] = bytes(length)
     got = "0x" + keccak(bytes(code)).hex()
-    if len(code) != FINAL_PIN["runtime_length"] or got != FINAL_PIN["runtime_keccak_masked"]:
+    if got != FINAL_PIN["runtime_keccak_masked"]:
         raise SystemExit(f"{token}: implementation {impl} has code {got} ({len(code)} bytes), expected the "
                          f"final implementation {FINAL_PIN['runtime_keccak_masked']} "
                          f"({FINAL_PIN['runtime_length']} bytes)")

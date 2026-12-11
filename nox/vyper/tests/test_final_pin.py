@@ -5,9 +5,10 @@
 on a fork of Ethereum mainnet (run only with NOX_FORK_RPC; every write goes
 to the local EVM over the fork).
 
-Each refusal is shown: the implementation of the today is refused by its code hash;
+Each refusal is shown: the implementation of the today is refused by its code;
 a fake implementation that returns the right version string is refused by
-its code hash; the final implementation with a non-zero EIP-1967 admin slot
+its code; the code of the final at an address that is not its own __self is
+refused by that immutable; the final implementation with a non-zero EIP-1967 admin slot
 is refused by the slot. With NOX_FINAL_BIN, the final implementation behind
 the proxy, upgraded as batch 2 does, is accepted. An open upgrade path with
 the pinned code cannot be built: the pinned code has none, which is why the
@@ -52,10 +53,10 @@ def refused(match):
     return str(e.value)
 
 
-def test_todays_implementation_is_refused_by_its_code_hash():
+def test_todays_implementation_is_refused_by_its_code():
     fork()
     msg = refused("expected the final implementation")
-    assert deploy_plan.FINAL_PIN["runtime_keccak_masked"] in msg
+    assert str(deploy_plan.FINAL_PIN["runtime_length"]) in msg
 
 
 def test_a_fake_with_the_right_version_string_is_refused():
@@ -65,6 +66,20 @@ def test_a_fake_with_the_right_version_string_is_refused():
     boa.env.evm.set_storage(Address(NOX), deploy_plan.IMPL_SLOT, int(str(fake.address), 16))
     msg = refused("has code")
     assert str(fake.address).lower() in msg.lower()
+
+
+@pytest.mark.skipif(not os.environ.get("NOX_FINAL_BIN"), reason="NOX_FINAL_BIN not set")
+def test_the_final_code_at_another_address_is_refused_by_its_immutable():
+    """The runtime of the final copied to an address that is not its own __self:
+    the masked words would match, so the immutable check is what refuses it."""
+    fork()
+    code = bytes.fromhex(open(os.environ["NOX_FINAL_BIN"]).read().strip().removeprefix("0x"))
+    impl, _ = boa.env.deploy_code(bytecode=code)
+    other = "0x00000000000000000000000000000000000F1A11"
+    boa.env.set_code(other, boa.env.evm.get_code(Address(str(impl))))
+    boa.env.evm.set_storage(Address(NOX), deploy_plan.IMPL_SLOT, int(other, 16))
+    msg = refused("UUPSUpgradeable.__self")
+    assert str(impl)[2:].lower() in msg.lower()
 
 
 @pytest.mark.skipif(not os.environ.get("NOX_FINAL_BIN"), reason="NOX_FINAL_BIN not set")
