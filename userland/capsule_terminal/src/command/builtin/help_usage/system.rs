@@ -23,7 +23,7 @@ pub(crate) const SYSTEM: &[(&[u8], &[u8], &[u8])] = &[
         b"every capsule running, by name, with the capabilities the kernel granted it",
     ),
     (b"service", b"service <name>", b"the port and pid answering a service name"),
-    (b"ps", b"ps", b"every process in the kernel's table, with its parent and state"),
+    (b"ps", b"ps", b"every process in the kernel process table, with its parent and state"),
     (
         b"kill",
         b"kill <pid|name> [signal]",
@@ -51,7 +51,7 @@ pub(crate) const SYSTEM: &[(&[u8], &[u8], &[u8])] = &[
     (
         b"log",
         b"log [word ...]",
-        b"the kernel's console lines, newest last; with words, only the lines naming one",
+        b"the kernel console lines, newest last; with words, only the lines naming one",
     ),
     (b"id", b"id", b"the same as whoami"),
     (b"whoami", b"whoami", b"the user name, then this capsule and who the kernel says signed it"),

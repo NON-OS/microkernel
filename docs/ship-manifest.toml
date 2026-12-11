@@ -64,6 +64,12 @@ ship = true
 reason = "The system call, IPC and broker contract an app on the image is built against."
 
 [[section]]
+dir = "reference"
+title = "Reference"
+ship = true
+reason = "Every system call, capability bit, capsule and Terminal command, generated from the sources the image is built from."
+
+[[section]]
 dir = "kernel"
 title = "Kernel"
 ship = true

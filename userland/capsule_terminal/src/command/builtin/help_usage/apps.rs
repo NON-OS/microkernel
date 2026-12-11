@@ -36,13 +36,13 @@ pub(crate) const APPS: &[(&[u8], &[u8], &[u8])] = &[
     (
         b"run",
         b"run <app>",
-        b"bring an app's window forward: files editor settings calc about procs term",
+        b"bring the window of an app forward: files editor settings calc about procs term",
     ),
     (b"open", b"open <app>", b"the same as run"),
     (
         b"exec",
         b"exec <name> [argv...]",
-        b"load a store capsule as this terminal's child and run it in the foreground",
+        b"load a store capsule as a child of this terminal and run it in the foreground",
     ),
     (b"exit", b"exit", b"close this terminal; quit is the same"),
     (b"qwen", b"qwen [tier] [question]", b"chat with a Qwen model on this machine, offline"),

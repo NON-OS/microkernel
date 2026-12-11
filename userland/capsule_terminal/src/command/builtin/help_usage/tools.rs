@@ -20,7 +20,7 @@ pub(crate) const TOOLS: &[(&[u8], &[u8], &[u8])] = &[
     (
         b"linux",
         b"linux <program> [args...]",
-        b"run a Linux program: BusyBox's built in (sh, ls, dd, sleep...), or one in the store",
+        b"run a Linux program: a BusyBox built-in (sh, ls, dd, sleep...), or one in the store",
     ),
     (b"grex", b"grex <string>...", b"a regular expression that matches every string given"),
     (b"tokei", b"tokei [path...]", b"lines of code, comments and blanks, by language"),
@@ -36,7 +36,7 @@ pub(crate) const TOOLS: &[(&[u8], &[u8], &[u8])] = &[
     (
         b"libc-test",
         b"libc-test [resume]",
-        b"the C library's conformance suite, one line per test; resume goes on after the last",
+        b"the conformance suite of the C library, one line per test; resume goes on after the last",
     ),
     (b"cpython", b"cpython [script.py] [args...]", b"CPython 3.14 on the NONOS C library"),
     (
