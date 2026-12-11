@@ -22,7 +22,7 @@ Direct."""
 
 import unittest
 
-from nonos_preflight import checks, lanes
+from nonos_preflight import checks, lanes, store_groups
 
 MB = 1024 * 1024
 
@@ -99,6 +99,23 @@ class Checks(unittest.TestCase):
         ok = lanes.lanes(images, {"sp"}, cat, {"std_tests": [{"path": "/capsules/std_tests.elf"}]}, lane)
         self.assertEqual(ok, [])
         self.assertIn("no feature sp", lanes.lanes(images, set(), cat, {}, lane)[0])
+
+    def test_a_lane_that_starts_the_launcher_needs_its_files_in_the_store(self):
+        images = {"dev": {"enabled": [], "release": False}}
+        feature, group = store_groups.LAUNCHER_FEATURE, store_groups.LAUNCHER_GROUP
+        cat = [cap("spawn-proof", 1, 0, 1, feature)]
+        lane = (("std", "run.sh", "dev", (feature,), (), ("spawn-proof",), lanes.LAUNCHER),)
+        self.assertEqual(lanes.lanes(images, {feature}, cat, {}, lane),
+                         [f"lane std (run.sh): the store carries no {p}" for p in lanes.LAUNCHER])
+        store_json = {group: [{"path": p} for p in lanes.LAUNCHER]}
+        self.assertEqual(lanes.lanes(images, {feature}, cat, store_json, lane), [])
+        # The group is packed only where the kernel starts the launcher.
+        idle = (("other", "x.sh", "dev", (), (), (), lanes.LAUNCHER[:1]),)
+        self.assertEqual(lanes.lanes(images, {feature}, cat, store_json, idle),
+                         [f"lane other (x.sh): the store carries no {lanes.LAUNCHER[0]}"])
+        self.assertEqual(store_groups.packed({"release": False, "store": {"demo": False, "media": False,
+                                                                           "linux": False}}, {feature}),
+                         ["dev", group])
 
 
 if __name__ == "__main__":

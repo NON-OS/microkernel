@@ -18,6 +18,21 @@ pub mod thread_regs;
 mod search;
 
 #[cfg(test)]
+#[path = "../../../toolchain/nonos-std/sys/process/nonos/refusal.rs"]
+mod refusal;
+#[cfg(test)]
+mod refusal_arms_tests;
+#[cfg(test)]
+mod refusal_tests;
+
+// The store wait of spawn_proof, the capsule that starts the std suite.
+#[cfg(test)]
+#[path = "../../capsule_spawn_proof/src/parent/store.rs"]
+mod launcher_store;
+#[cfg(test)]
+mod launcher_store_tests;
+
+#[cfg(test)]
 mod enter;
 #[cfg(test)]
 #[path = "../../libc/src/thread/entry.rs"]

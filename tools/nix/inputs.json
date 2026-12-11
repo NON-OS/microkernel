@@ -12613,6 +12613,10 @@
   "exclude": [],
   "include": [
    ".cargo",
+   "src/syscall/microkernel/capsule_load/copy.rs",
+   "src/syscall/microkernel/capsule_load/hold.rs",
+   "src/syscall/microkernel/errnos.rs",
+   "src/syscall/microkernel/proc_spawn",
    "toolchain/nonos-std/sys/fs/nonos/file/open.rs",
    "toolchain/nonos-std/sys/fs/nonos/file/read.rs",
    "toolchain/nonos-std/sys/fs/nonos/file/write.rs",
@@ -12623,6 +12627,7 @@
    "toolchain/nonos-std/sys/net/connection/nonos/name_map.rs",
    "toolchain/nonos-std/sys/pal/nonos/thread_regs.rs",
    "toolchain/nonos-std/sys/process/nonos",
+   "userland/capsule_spawn_proof/src/parent/store.rs",
    "userland/capsule_vfs/src/protocol/encode.rs",
    "userland/capsule_vfs/src/server/handlers/stat.rs",
    "userland/libc/src/thread/entry.rs",

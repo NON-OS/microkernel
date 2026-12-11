@@ -5,7 +5,14 @@ NONOS. Init starts it holding ProcessSpawn; it runs itself as a child through
 std `Command` (MkProcSpawn) and prints one `NONOS spawn proof PASS` or
 `FAIL` line per check on the serial console, then `NONOS SPAWN PROOF DONE`.
 
-It waits for the file store, then checks:
+It waits up to 120 s for its own image, `/capsules/spawn_proof.elf`, in the
+file store (`src/parent/store.rs`, `wait`), because each copy of itself it
+starts is read from the store. A wait that ends without the image prints one
+`NONOS spawn proof FAIL store` line that names what is missing: the image,
+when the store answers and holds none, or the file service, when nothing
+answers. No check runs then; the suites below still start when the store
+answers, since each is read by its own name, from the state the checks start
+from (`src/parent/store.rs`, `enter`). With the image there, it checks:
 
 - a round trip to a child: argv, cwd, environment, piped stdin to end of
   input, piped stdout and the exit code; a fourth copy refused while three
@@ -48,7 +55,13 @@ refused. Its Network row is in
 
 ## Where it runs
 
-`CAPSULE_DEV_ONLY := 1`: only a development seal enrolls it, and its files
-reach the store of only a development image (`NONOS_STORE_DEV_ENTRIES`). No
-release image carries it. The kernel copy of its grant is
-`src/userspace/capsule_spawn_proof`.
+`CAPSULE_DEV_ONLY := 1`: only a development seal enrolls it. Its four files
+(image, certificate, manifest and trailer) are the `spawn_proof` group of the
+store (`NONOS_STORE_SPAWN_PROOF_ENTRIES` in `mk/41-store-launcher.mk`), which a
+development seal packs when the kernel of the image is built with
+`nonos-capsule-spawn-proof`, the feature that starts this capsule
+(`tools/nonos_seal/store.py`, `LAUNCHER_FEATURE`); a release seal refuses that
+feature. `tools/nonos-preflight` fails a lane that starts this capsule from an
+image whose store lacks one of the four (`tools/nonos_preflight/lanes.py`,
+`LAUNCHER`). No release image carries it. The copy of its grant in the kernel
+is `src/userspace/capsule_spawn_proof`.

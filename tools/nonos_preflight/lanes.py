@@ -17,11 +17,19 @@
 A lane is its command, the image it builds, the kernel features it adds
 and what its run needs from the catalogue, the store and the kernel."""
 
+from . import store_groups
+
+# What spawn_proof reads of itself before it starts a suite: its image, which
+# it waits for (userland/capsule_spawn_proof/src/parent/run.rs BASE), and the
+# three files beside it for each copy of itself it starts.
+LAUNCHER = tuple(f"/capsules/spawn_proof.{ext}"
+                 for ext in ("elf", "nonos_id_cert.bin", "manifest.bin", "zk_trailer.bin"))
+
 # (lane, command, image label, features it adds, store groups it asks for,
 #  capsule slugs it needs in the catalogue, store paths it needs)
 LANES = (
     ("std", "userland/capsule_std_tests/run.sh", "dev", ("nonos-capsule-spawn-proof",),
-     ("std_tests",), ("spawn-proof", "std-tests"), ("/capsules/std_tests.elf",)),
+     ("std_tests",), ("spawn-proof", "std-tests"), ("/capsules/std_tests.elf",) + LAUNCHER),
     ("selftest", "tools/nonos-selftest", "selftest-dev", (), (), ("attack",), ("/capsules/attack.elf",)),
     ("attest", "tools/nonos-selftest --only attest", None, ("nonos-attest-refusal-smoketest",), (),
      ("proof-io",), ()),
@@ -29,7 +37,7 @@ LANES = (
     ("wasm", "nonos-dev-image --with-feature nonos-capsule-wasm", "dev", ("nonos-capsule-wasm",), (), ("wasm",), ()),
     ("wasm-spec", "userland/capsule_wasm_spec/run.sh", "dev",
      ("nonos-capsule-spawn-proof", "nonos-capsule-wasm"), ("wasm_spec",), ("spawn-proof", "wasm", "wasm-spec"),
-     ("/capsules/wasm_spec.elf", "/capsules/wasm.elf", "/usr/share/wasm-spec/core.bundle")),
+     ("/capsules/wasm_spec.elf", "/capsules/wasm.elf", "/usr/share/wasm-spec/core.bundle") + LAUNCHER),
 )
 
 
@@ -51,8 +59,10 @@ def lanes(images, cargo_features, catalogue, store_json, lanes=LANES):
                 out.append(f"{where}: no capsule {slug} in tools/nix/capsules.json")
             elif label and e["feature"] not in enabled and e["feature"] in cargo_features:
                 out.append(f"{where}: {slug} needs {e['feature']}, which image {label} does not enable")
-        held = {x["path"] for g in groups for x in store_json.get(g, [])}
-        held |= {x["path"] for x in store_json.get("dev", [])}
+        # The groups the seal packs for the lane: those it asks for, the
+        # development tests, and the launcher where the kernel starts it.
+        packed = list(groups) + ["dev"] + store_groups.launcher(enabled)
+        held = {x["path"] for g in packed for x in store_json.get(g, [])}
         for p in paths:
             if p not in held:
                 out.append(f"{where}: the store carries no {p}")
