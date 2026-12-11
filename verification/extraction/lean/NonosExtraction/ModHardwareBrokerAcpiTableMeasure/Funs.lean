@@ -221,13 +221,68 @@ def hardware.broker.acpi.table_measure.note
                 else alloc.vec.Vec.push list m
   ok (¬ seen, list1)
 
+/-- [nonos_m_hardware_broker_acpi_table_measure::hardware::broker::acpi::table_measure::feed]: loop body 0:
+    Source: 'src/hardware/broker/acpi/../../../../../../../../src/hardware/broker/acpi/table_measure.rs', lines 74:4-77:5 -/
+@[rust_loop_body]
+def hardware.broker.acpi.table_measure.feed_loop.body
+  (list : Slice hardware.broker.acpi.table_measure.Measured)
+  (h : blake3.Hasher) (i : Std.Usize) :
+  Result (ControlFlow (blake3.Hasher × Std.Usize) blake3.Hasher)
+  := do
+  let i1 := Slice.len list
+  if i < i1
+  then
+    let m ← Slice.index_usize list i
+    let a ← hardware.broker.acpi.table_measure.Measured.encode m
+    let s ← lift (Array.to_slice a)
+    let (h1, update_back) ← blake3.Hasher.update h s
+    let i2 ← i + 1#usize
+    let h2 := update_back h1
+    ok (cont (h2, i2))
+  else ok (done h)
+
+/-- [nonos_m_hardware_broker_acpi_table_measure::hardware::broker::acpi::table_measure::feed]: loop 0:
+    Source: 'src/hardware/broker/acpi/../../../../../../../../src/hardware/broker/acpi/table_measure.rs', lines 74:4-77:5 -/
+@[rust_loop]
+def hardware.broker.acpi.table_measure.feed_loop
+  (h : blake3.Hasher)
+  (list : Slice hardware.broker.acpi.table_measure.Measured) (i : Std.Usize) :
+  Result blake3.Hasher
+  := do
+  loop
+    (fun (h1, i1) => hardware.broker.acpi.table_measure.feed_loop.body list h1
+      i1)
+    (h, i)
+
+/-- [nonos_m_hardware_broker_acpi_table_measure::hardware::broker::acpi::table_measure::feed]:
+    Source: 'src/hardware/broker/acpi/../../../../../../../../src/hardware/broker/acpi/table_measure.rs', lines 72:0-78:1 -/
+@[reducible]
+def hardware.broker.acpi.table_measure.feed
+  (h : blake3.Hasher)
+  (list : Slice hardware.broker.acpi.table_measure.Measured) :
+  Result blake3.Hasher
+  := do
+  hardware.broker.acpi.table_measure.feed_loop h list 0#usize
+
 /-- [nonos_m_hardware_broker_acpi_table_measure::hardware::broker::acpi::table_measure::digest]:
-    Source: 'src/hardware/broker/acpi/../../../../../../../../src/hardware/broker/acpi/table_measure.rs', lines 62:0-72:1
+    Source: 'src/hardware/broker/acpi/../../../../../../../../src/hardware/broker/acpi/table_measure.rs', lines 62:0-68:1
     Visibility: public -/
 def hardware.broker.acpi.table_measure.digest
   (list : Slice hardware.broker.acpi.table_measure.Measured) :
   Result (Array Std.U8 32#usize)
   := do
-  sorry
+  let h ← blake3.Hasher.new
+  let (h1, update_back) ←
+    blake3.Hasher.update h hardware.broker.acpi.table_measure.DOMAIN
+  let h2 := update_back h1
+  let i := Slice.len list
+  let i1 ← lift (UScalar.cast .U32 i)
+  let a ← lift (core.num.U32.to_be_bytes i1)
+  let s ← lift (Array.to_slice a)
+  let (h3, update_back1) ← blake3.Hasher.update h2 s
+  let h4 := update_back1 h3
+  let h5 ← hardware.broker.acpi.table_measure.feed h4 list
+  let h6 ← blake3.Hasher.finalize h5
+  blake3.Hash.as_bytes h6
 
 end nonos_m_hardware_broker_acpi_table_measure

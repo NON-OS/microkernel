@@ -24,7 +24,7 @@ every entry in it, in the same order.
   pointer, an atomic or a mutable global. These stay holes. Each is part of
   the trusted base, listed here so that no claim leans on it unawares.
 
-Totals: 21 trusted and stated, 15 awaiting Aeneas support, 2 awaiting a
+Totals: 21 trusted and stated, 15 awaiting Aeneas support, 1 awaiting a
 subsystem rewrite. `program_this_cpu` and `setup_star` appear twice because two
 modules include them.
 
@@ -32,6 +32,11 @@ The derived `Debug`, `PartialEq` and `Eq` impls of the census `Census`,
 `Count` and `Facts` are left out of the extraction (the `exclude` map in
 modules.json): no kernel code compares or prints them, so their bodies
 were holes nothing read, and an excluded impl yields no body and no axiom.
+
+`table_measure::digest` left the hole list when its loop moved into a
+function of its own, `feed`, with the hasher borrowed: Aeneas could not
+find a fixed point for the loop with `blake3::Hasher::update` returned
+reference live in `digest` frame.
 
 `Capability::all`, a borrow of a constant slice, left the hole list without
 being translated: `bits_to_caps` walks the 64 bits through `from_bit` now,
@@ -60,7 +65,6 @@ so no extracted module reaches `all` and nothing about it is proved.
 | `hardware.boot_census.rule.census` | `src/hardware/boot_census/rule.rs:215` | string | Aeneas support |
 | `hardware.boot_census.rule.census.closure_1` | `src/hardware/boot_census/rule.rs:215` | closure, string | Aeneas support |
 | `hardware.broker.acpi.cpu_store.thermal_limit.set` | `src/hardware/broker/acpi/thermal_limit.rs:33` | static, atomic | trusted, stated |
-| `hardware.broker.acpi.table_measure.digest` | `src/hardware/broker/acpi/table_measure.rs:62` | iterator | subsystem rewrite |
 | `interrupts.timer.hooks.clear_tick_hook` | `src/interrupts/timer/hooks.rs:33` | static | trusted, stated |
 | `interrupts.timer.hooks.invoke_hook` | `src/interrupts/timer/hooks.rs:39` | fn pointer | trusted, stated |
 | `log.backend.ram_buffer.RamBufferBackend.get_entries` | `src/log/backend/ram_buffer.rs:33` | borrow into an array element | Aeneas support |
