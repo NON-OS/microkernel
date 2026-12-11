@@ -78,6 +78,7 @@ mod spec_tests;
 mod spend_tests;
 mod split_tests;
 mod standing_tests;
+mod stuck_tests;
 mod syntax_tests;
 mod tester_kept_tests;
 mod tester_tests;

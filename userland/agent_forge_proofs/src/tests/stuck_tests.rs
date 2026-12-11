@@ -1,0 +1,60 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! A coder that answers with nothing to change twice in a row repeats the
+//! same empty change, as a coder that writes a failed change again does:
+//! the next attempt is asked warmer, of the larger coder where there is
+//! one, and told to write the file in full, and the loop guard ends a task
+//! that keeps on, so its attempts are not spent on answers that do nothing.
+
+use agent_graph::Unit;
+
+use crate::project::{config, run, script, BAD, GOOD};
+use crate::script::Script;
+
+const EMPTY: &str = "I am not sure what to change.";
+const TWICE: &str = "Twice now an answer changed nothing.";
+
+fn coders(engine: &Script) -> Vec<String> {
+    engine.asked.iter().map(|(m, _)| m.clone()).filter(|m| m.starts_with("coder")).collect()
+}
+
+#[test]
+fn a_second_empty_answer_asks_the_larger_coder_warmer() {
+    let mut cfg = config(false);
+    cfg.coder_up = Some("coder-up".into());
+    cfg.limit.set(Unit::Attempts, 4);
+    let mut engine = script(&[BAD, EMPTY, EMPTY]).answer("coder-up", GOOD);
+    let (outcome, _s) = run(&mut engine, &cfg);
+    assert!(outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
+    assert_eq!(coders(&engine), ["coder", "coder", "coder", "coder-up"]);
+    let up = &engine.shown("coder-up")[0];
+    assert!(up.contains(TWICE) && up.contains("The tests failed:"), "{up}");
+    let warm: Vec<u32> =
+        engine.warmth.iter().filter(|(m, _)| m == "coder-up").map(|w| w.1).collect();
+    assert_eq!(warm, [1000], "a repeat is asked at the hottest warmth");
+    let once = &engine.shown("coder")[2];
+    assert!(!once.contains(TWICE), "one empty answer is no repeat: {once}");
+}
+
+#[test]
+fn the_loop_guard_ends_a_task_that_keeps_answering_nothing() {
+    let mut cfg = config(false);
+    cfg.limit.set(Unit::Attempts, 6);
+    let mut engine = script(&[BAD, EMPTY, EMPTY, EMPTY, EMPTY, GOOD]);
+    let (outcome, _s) = run(&mut engine, &cfg);
+    assert!(!outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
+    assert_eq!(coders(&engine).len(), 4, "the third empty answer in a row ends it");
+}
