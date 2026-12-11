@@ -159,3 +159,13 @@ fn a_testers_file_that_does_not_parse_is_no_evidence() {
     assert_eq!(tested(&s), [(0, 0)]);
     assert!(!engine.shown("reviewer")[0].contains("A tester's extra tests failed"));
 }
+
+#[test]
+fn a_tester_test_that_never_reaches_the_code_is_not_held_against_it() {
+    use agent_forge::check::unreached;
+    assert!(unreached("E       NameError: name 'slugify' is not defined"));
+    assert!(unreached("E   ModuleNotFoundError: No module named 'slugs'"));
+    assert!(unreached("ERROR collecting added/test_extra.py"));
+    assert!(!unreached("E       AssertionError: assert 'a-b' == 'ab'"));
+    assert!(!unreached("FAIL - hello world\n  expected: [3]\n  actual:   []"));
+}

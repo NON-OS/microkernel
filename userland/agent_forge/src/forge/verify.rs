@@ -27,7 +27,7 @@ use agent_graph::Role;
 use super::error::ForgeError;
 use super::steps::{Step, Work};
 use crate::agents::{edits, tester};
-use crate::check::{failures, parses, run_tests, Score};
+use crate::check::{failures, parses, run_tests, unreached, Score};
 use crate::engine::Engine;
 use crate::jail::Boxed;
 use crate::tree::Tree;
@@ -92,11 +92,15 @@ pub fn test<E: Engine>(
                 tools: &w.cfg.tools,
             };
             let since = Instant::now();
-            // A file the answer of the tester cut off or garbled tests nothing: it
-            // is no evidence about the change, for the reviewer or the coder.
+            // A file the answer of the tester cut off or garbled tests nothing, and
+            // one that cannot reach the code tests nothing either: neither is
+            // evidence about the change, for the reviewer or the coder.
             let path = format!("{ADDED}/{name}");
             if parses(&boxed, &path) {
                 added = run_tests(&boxed, &[path]);
+                // A test that cannot reach the code, when the sealed tests
+                // already did, is the mistake of the tester, not those of the change.
+                added.retain(|o| o.passed || !unreached(&o.output));
             }
             w.spent(i, n, 0, since)?;
         }

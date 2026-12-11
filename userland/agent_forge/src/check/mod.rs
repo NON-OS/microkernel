@@ -20,5 +20,5 @@
 mod outcome;
 mod runner;
 
-pub use outcome::{failures, Outcome, Score};
+pub use outcome::{failures, unreached, Outcome, Score};
 pub use runner::{command, parses, run_tests, TEST_TIME};
