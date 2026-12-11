@@ -21,7 +21,7 @@ import io
 import json
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 from nonos_go_compare import __main__ as cli, compare, read
@@ -54,6 +54,17 @@ class Compare(unittest.TestCase):
         self.assertEqual(lin["os"]["fail"], set())
         self.assertEqual(lin["net"]["status"], "ok")
 
+    def test_started_packages_without_a_verdict_remain_unfinished(self):
+        started = [
+            {"Action": "start", "Package": "fmt"},
+            {"Action": "start", "Package": "strings"},
+        ]
+        linux = read.linux(LINUX + "\n".join(json.dumps(e) for e in started))
+        self.assertEqual(linux["fmt"]["status"], "unfinished")
+        self.assertEqual(linux["strings"]["status"], "unfinished")
+        self.assertEqual(linux["strings"]["pass"], set())
+        self.assertEqual(linux["os"]["status"], "ok")
+
     def test_nonos_is_held_against_linux(self):
         r = compare.compare(read.linux(LINUX), read.nonos(REPORT))
         self.assertEqual(r["ok"], {"nonos": 1, "linux": 3})
@@ -74,6 +85,17 @@ class Compare(unittest.TestCase):
                 self.assertEqual(cli.main([str(rep), str(ev)]), 0)
             self.assertIn("test os TestLink", out.getvalue())
             self.assertEqual(cli.main([str(rep), str(empty)]), 1)
+
+    def test_the_command_refuses_a_truncated_linux_run(self):
+        with tempfile.TemporaryDirectory() as d:
+            rep, ev = (Path(d) / n for n in ("report.json", "events.json"))
+            rep.write_text(json.dumps(REPORT))
+            ev.write_text(LINUX + json.dumps({"Action": "start", "Package": "fmt"}))
+            out, err = io.StringIO(), io.StringIO()
+            with redirect_stdout(out), redirect_stderr(err):
+                self.assertEqual(cli.main([str(rep), str(ev)]), 1)
+            self.assertEqual(out.getvalue(), "")
+            self.assertIn("Linux packages without a verdict: fmt", err.getvalue())
 
 
 if __name__ == "__main__":

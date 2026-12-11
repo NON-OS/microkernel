@@ -21,10 +21,11 @@ import json
 
 
 def linux(text):
-    """`go test -json` events: the status of a package is its last package-level
-    pass (ok), fail (FAIL) or skip; a test is its last pass, fail or skip.
-    Subtests (names with /) are left to their parent, as NONOS runner
-    reports top-level tests."""
+    """Read terminal verdicts for packages and top-level tests.
+
+    A package start opens an unfinished run and clears any prior verdict.
+    Subtests are left to their parent.
+    """
     pkgs = {}
     for line in text.splitlines():
         line = line.strip()
@@ -35,7 +36,12 @@ def linux(text):
         except ValueError:
             continue
         pkg, act, test = e.get("Package"), e.get("Action"), e.get("Test")
-        if not pkg or act not in ("pass", "fail", "skip"):
+        if not pkg:
+            continue
+        if act == "start" and test is None:
+            pkgs[pkg] = {"status": "unfinished", "pass": set(), "fail": set(), "skip": set()}
+            continue
+        if act not in ("pass", "fail", "skip"):
             continue
         p = pkgs.setdefault(pkg, {"status": "unfinished", "pass": set(), "fail": set(), "skip": set()})
         if test is None:
