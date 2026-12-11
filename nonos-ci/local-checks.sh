@@ -11,8 +11,8 @@
 # every lock naming the STARKs commit flake.lock pins, the host signer kept
 # on the host, the documentation standard on every changed page, the demo
 # screens built when the change touches an app or libc, every proof crate
-# the change reaches built and tested, and the extraction families current.
-# It changes nothing.
+# the change reaches built and tested, the extraction families current, and
+# every fuzz target of the tree named in fuzz/targets.json. It changes nothing.
 #
 #   nonos-ci/local-checks.sh [base]   (default: origin/main)
 set -uo pipefail
@@ -122,6 +122,10 @@ step "demo screens build" screens
 step "proof crates" proofs
 step "extraction family readmes" families
 step "extracted modules current" extracted
+# The nightly fuzz workflow plans from fuzz/targets.json and stops when a
+# fuzz/Cargo.toml has a target the list does not name; the same check here
+# fails the change that adds the target, not the night after it.
+step "fuzz target list" python3 nonos-ci/fuzz_targets.py --check
 
 # Where documentation and module size fall short, tree-wide; reported, never failed on.
 python3 tools/doc_audit/doc_audit.py --summary 2>/dev/null | sed 's/^/local-checks: note /' || true
