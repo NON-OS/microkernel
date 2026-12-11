@@ -48,10 +48,16 @@ fn a_sealed_suite_waits_for_the_owner_until_approved_or_refused() {
     c.apply_event(1, &sealed(1, "wire"));
     c.apply_event(2, &sealed(2, "parser"));
     assert_eq!(c.hall.pending.len(), 2);
-    let decide = |n: u8, approved| Event::SealedApproval(SealedApproval { approved, digest: [n; 32], suite: "" });
+    let decide = |n: u8, approved| {
+        Event::SealedApproval(SealedApproval { approved, digest: [n; 32], suite: "" })
+    };
     c.apply_event(3, &decide(1, true));
     c.apply_event(4, &decide(2, false));
     c.apply_event(5, &decide(9, true));
     assert!(c.hall.pending.is_empty());
-    assert_eq!((c.hall.approvals, c.hall.rejections), (2, 1), "an approval of no pending suite still counts");
+    assert_eq!(
+        (c.hall.approvals, c.hall.rejections),
+        (2, 1),
+        "an approval of no pending suite still counts"
+    );
 }
