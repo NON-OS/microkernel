@@ -31,7 +31,7 @@ pub fn apply_security_policy(
         SecurityPolicy::Maximum => {
             if !security.secure_boot_enabled
                 || !security.measured_boot_active
-                || !security.platform_key_verified
+                || !security.platform_key_present
             {
                 log_error("config", "Maximum security policy requirements not met");
                 return false;

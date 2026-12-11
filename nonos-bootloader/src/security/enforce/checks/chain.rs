@@ -30,7 +30,7 @@ pub fn verify_secure_boot_chain(
         log_warn("enforce", "SecureBoot bypass detected");
         return false;
     }
-    if !ctx.platform_key_verified {
+    if !ctx.platform_key_present {
         log_warn("enforce", "PlatformKey not verified");
         return false;
     }

@@ -62,7 +62,7 @@ pub(super) fn missing(s: &SecurityContext, policy: SecurityPolicy) -> Missing {
     m.add(!s.hardware_rng_available, b"hardware RNG");
     if policy == SecurityPolicy::Hardened {
         m.add(!s.secure_boot_enabled, b"Secure Boot");
-        m.add(!s.platform_key_verified, b"PK");
+        m.add(!s.platform_key_present, b"PK");
         m.add(!s.signature_database_valid, b"db");
         m.add(!s.measured_boot_active, b"TPM 2.0");
     }

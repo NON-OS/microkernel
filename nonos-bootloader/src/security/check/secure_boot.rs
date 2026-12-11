@@ -21,6 +21,8 @@ use alloc::format;
 use uefi::cstr16;
 use uefi::prelude::*;
 
+use super::pk_rule::{present, PkRead};
+
 pub fn check_secure_boot(st: &mut SystemTable<Boot>) -> bool {
     let rt = st.runtime_services();
     let mut buf = [0u8; 1];
@@ -41,21 +43,25 @@ pub fn check_secure_boot(st: &mut SystemTable<Boot>) -> bool {
     }
 }
 
+/// Whether a Platform Key is present (pk_rule.rs). It is not verified:
+/// the firmware enforces it, and this only says one is enrolled.
 pub fn check_platform_key(st: &mut SystemTable<Boot>) -> bool {
     let rt = st.runtime_services();
     let mut buf = [0u8; 2048];
-    match rt.get_variable(
+    let on = match rt.get_variable(
         cstr16!("PK"),
         &uefi::table::runtime::VariableVendor::GLOBAL_VARIABLE,
         &mut buf,
     ) {
-        Ok(_) => {
-            log_info("security", "Platform Key present");
-            buf.iter().any(|&b| b != 0)
-        }
+        Ok((data, _)) => present(PkRead::Read(data)),
+        Err(e) if e.status() == Status::BUFFER_TOO_SMALL => present(PkRead::TooLarge),
         Err(e) => {
             log_error("security", &format!("Platform Key missing: {:?}", e.status()));
-            false
+            present(PkRead::Missing)
         }
+    };
+    if on {
+        log_info("security", "Platform Key present");
     }
+    on
 }

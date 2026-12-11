@@ -17,7 +17,7 @@
 #[derive(Debug, Default, Clone)]
 pub struct SecurityContext {
     pub secure_boot_enabled: bool,
-    pub platform_key_verified: bool,
+    pub platform_key_present: bool,
     pub signature_database_valid: bool,
     pub hardware_rng_available: bool,
     pub ed25519_health_ok: bool,
@@ -32,7 +32,7 @@ impl SecurityContext {
     pub const fn new() -> Self {
         Self {
             secure_boot_enabled: false,
-            platform_key_verified: false,
+            platform_key_present: false,
             signature_database_valid: false,
             hardware_rng_available: false,
             ed25519_health_ok: false,

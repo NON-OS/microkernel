@@ -23,7 +23,7 @@ pub fn display_security_status(ctx: &SecurityContext, st: &mut SystemTable<Boot>
     let _ = st.stdout().output_string(cstr16!("=== Security Status ===\r\n"));
     output_status(st, "Production Keys", ctx.production_keys_loaded);
     output_status(st, "SecureBoot", ctx.secure_boot_enabled);
-    output_status(st, "PlatformKey", ctx.platform_key_verified);
+    output_status(st, "PlatformKey", ctx.platform_key_present);
     output_status(st, "SignatureDB", ctx.signature_database_valid);
     output_status(st, "HW RNG", ctx.hardware_rng_available);
     output_status(st, "Measured Boot", ctx.measured_boot_active);

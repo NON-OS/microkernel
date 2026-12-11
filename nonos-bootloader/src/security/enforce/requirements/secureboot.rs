@@ -26,7 +26,7 @@ pub fn enforce_secure_boot(ctx: &SecurityContext, result: &mut EnforcementResult
 }
 
 pub fn enforce_platform_key(ctx: &SecurityContext, result: &mut EnforcementResult) {
-    if !ctx.platform_key_verified {
+    if !ctx.platform_key_present {
         result.deny("PlatformKey required");
         log_error("enforce", "BLOCKED: PlatformKey required");
     }

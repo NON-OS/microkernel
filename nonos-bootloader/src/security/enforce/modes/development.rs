@@ -33,7 +33,7 @@ pub fn enforce_development(ctx: &SecurityContext, result: &mut EnforcementResult
         result.warn("HW RNG not available");
     }
 
-    if !ctx.platform_key_verified {
+    if !ctx.platform_key_present {
         result.warn("PlatformKey not verified");
     }
 }

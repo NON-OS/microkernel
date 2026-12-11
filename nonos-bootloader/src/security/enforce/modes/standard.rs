@@ -34,7 +34,7 @@ pub fn enforce_standard(ctx: &SecurityContext, result: &mut EnforcementResult) {
         log_warn("enforce", "TPM not available");
     }
 
-    if !ctx.platform_key_verified {
+    if !ctx.platform_key_present {
         result.warn("PlatformKey not verified");
     }
 }

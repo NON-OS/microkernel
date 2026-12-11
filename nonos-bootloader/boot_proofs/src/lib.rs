@@ -35,6 +35,8 @@ mod boot_device_tests;
 #[cfg(test)]
 mod boot_entry_tests;
 #[cfg(test)]
+mod pk_rule_tests;
+#[cfg(test)]
 mod display_mode_tests;
 #[cfg(test)]
 mod display_order_tests;

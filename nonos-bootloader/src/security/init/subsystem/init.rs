@@ -29,7 +29,7 @@ pub fn initialize_security_subsystem(st: &mut SystemTable<Boot>) -> SecurityCont
     let mut ctx = SecurityContext::new();
     ctx.production_keys_loaded = load_production_keys(&mut ctx);
     ctx.secure_boot_enabled = check_secure_boot(st);
-    ctx.platform_key_verified = check_platform_key(st);
+    ctx.platform_key_present = check_platform_key(st);
     ctx.signature_database_valid = check_signature_db(st);
     ctx.hardware_rng_available = check_hardware_rng(st);
     ctx.blake3_health_ok = blake3_health_check();

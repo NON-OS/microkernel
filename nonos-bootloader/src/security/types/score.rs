@@ -24,7 +24,7 @@ impl SecurityContext {
     pub fn is_fully_secure(&self) -> bool {
         self.is_secure()
             && self.secure_boot_enabled
-            && self.platform_key_verified
+            && self.platform_key_present
             && self.signature_database_valid
     }
 
@@ -39,7 +39,7 @@ impl SecurityContext {
         if self.secure_boot_enabled {
             score += 15;
         }
-        if self.platform_key_verified {
+        if self.platform_key_present {
             score += 10;
         }
         if self.signature_database_valid {
