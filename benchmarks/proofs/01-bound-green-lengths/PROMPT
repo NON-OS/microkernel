@@ -1,0 +1,6 @@
+Write src/Proof.lean, a Lean 4 file that imports NonosExtraction.AgentRules (the extracted agent rules, namespace nonos_x_agent_rules, opened with `open Aeneas Aeneas.Std Result`) and proves, in namespace Proof, the theorem
+
+theorem goal : ∀ (p f n : Slice Bool), f.length ≠ p.length →
+    nonos_x_agent_rules.rules.bound_green p f n = ok false
+
+that is: when the list of tests that passed before has a different length from the list of tests the task proves, the merge rule's bound_green answers false. Use no sorry, no admit and no axiom.
