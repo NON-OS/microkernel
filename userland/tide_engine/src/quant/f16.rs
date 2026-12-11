@@ -16,6 +16,7 @@
 //! IEEE half precision, converted in software so every machine rounds the
 //! same way.
 
+#[inline]
 pub fn f16_to_f32(h: u16) -> f32 {
     let sign = ((h as u32) & 0x8000) << 16;
     let exp = ((h >> 10) & 0x1f) as u32;

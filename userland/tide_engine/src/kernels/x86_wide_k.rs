@@ -57,6 +57,21 @@ pub(super) fn load512_i8(a: &[i8]) -> __m512i {
     unsafe { _mm512_loadu_si512(a.as_ptr().cast()) }
 }
 
+/// Asks for the blocks two and four ahead of the one at `w`, so a row
+/// weights are on their way from memory while this block computes: a
+/// decoding step reads every weight once, and one thread does not keep
+/// enough loads in flight to read at the rate of the memory on its own. A
+/// prefetch past the end of the row reads nothing it is not given.
+#[target_feature(enable = "avx512f,avx512bw,avx2,f16c")]
+pub(super) fn ahead(w: &[u8]) {
+    for far in [2 * w.len(), 4 * w.len()] {
+        // SAFETY: a prefetch is a hint: it neither faults nor reads into
+        // the program, whatever the address; wrapping_add makes no claim
+        // the address is in the slice.
+        unsafe { _mm_prefetch::<_MM_HINT_T0>(w.as_ptr().wrapping_add(far).cast()) };
+    }
+}
+
 /// The four steps of a block summed as a tree, so no step waits on the one
 /// before it.
 #[target_feature(enable = "avx512f,avx512bw,avx2,f16c")]
@@ -71,6 +86,7 @@ pub(super) fn tree(s: [__m512i; 4]) -> __m512i {
 /// shifted down under a mask, so no step shuffles across lanes.
 #[target_feature(enable = "avx512f,avx512bw,avx2,f16c")]
 fn q4_k_isums(w: &[u8], a: &[i8], bsums: &[i16]) -> (i32, i32) {
+    ahead(w);
     let (sc, mn) = q4_k::scales_mins(&w[4..16]);
     // SAFETY: `sc` is eight readable bytes, as the 64-bit load reads.
     let eight = unsafe { _mm_loadl_epi64(sc.as_ptr().cast()) };
@@ -83,7 +99,15 @@ fn q4_k_isums(w: &[u8], a: &[i8], bsums: &[i16]) -> (i32, i32) {
         let q = _mm512_and_si512(both, mask);
         *step = scaled(q, load512_i8(&a[64 * c..]), spread::q4_k(scales, c));
     }
-    let imin = (0..16).map(|g| bsums[g] as i32 * mn[g / 2] as i32).sum();
+    // The minimums' sum in one multiply: each minimum widened twice over,
+    // group g beside its activation sum, the pairs summed in i32 lanes.
+    // SAFETY: `mn` is eight readable bytes and `bsums[..16]` sixteen
+    // readable i16; neither load has an alignment rule.
+    let (mins, sums) = unsafe {
+        (_mm_loadl_epi64(mn.as_ptr().cast()), _mm256_loadu_si256(bsums[..16].as_ptr().cast()))
+    };
+    let mins = _mm256_cvtepu8_epi16(_mm_unpacklo_epi8(mins, mins));
+    let imin = super::x86::hsum256(_mm256_madd_epi16(sums, mins));
     (_mm512_reduce_add_epi32(tree(steps)), imin)
 }
 

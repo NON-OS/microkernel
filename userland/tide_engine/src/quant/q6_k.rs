@@ -42,6 +42,7 @@ pub fn scales(w: &[u8]) -> impl Iterator<Item = i32> + '_ {
     w[192..208].iter().map(|s| *s as i8 as i32)
 }
 
+#[inline(always)]
 pub fn multiplier(w: &[u8]) -> f32 {
     f16_to_f32(u16::from_le_bytes([w[208], w[209]]))
 }

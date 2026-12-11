@@ -29,6 +29,7 @@ use core::arch::x86_64::*;
 /// high bytes, then the high nibbles with pairs 2 and 3.
 #[target_feature(enable = "avx512f,avx512bw,avx2,f16c")]
 fn q6_k_isum(w: &[u8], a: &[i8], bsums: &[i16]) -> i32 {
+    super::x86_wide_k::ahead(w);
     // SAFETY: `w[192..208]` is sixteen readable bytes; no alignment rule.
     let sixteen = unsafe { _mm_loadu_si128(w[192..208].as_ptr().cast()) };
     let scales = _mm512_castsi256_si512(_mm256_cvtepi8_epi16(sixteen));

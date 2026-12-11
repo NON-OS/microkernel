@@ -23,6 +23,7 @@ pub const QK: usize = 256;
 pub const BLOCK: usize = 144;
 
 /// The eight scales of the block and eight minimums, unpacked from 12 bytes.
+#[inline]
 pub fn scales_mins(s: &[u8]) -> ([u8; 8], [u8; 8]) {
     let (mut sc, mut mn) = ([0u8; 8], [0u8; 8]);
     for j in 0..8 {
@@ -50,6 +51,7 @@ pub fn unpack(w: &[u8]) -> [u8; QK] {
     q
 }
 
+#[inline(always)]
 pub fn multipliers(w: &[u8]) -> (f32, f32) {
     (f16_to_f32(u16::from_le_bytes([w[0], w[1]])), f16_to_f32(u16::from_le_bytes([w[2], w[3]])))
 }
