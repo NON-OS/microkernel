@@ -41,3 +41,11 @@ nonos_libc_compare --suite regrtest LINUX_LOG NONOS_LOG` holds the two module by
 first line is the count of the row, and each module that passes on Linux and not on NONOS follows by
 name with its NONOS result.
 
+The whole run is 60 rounds of about 8 minutes after setup, in one boot. Where a boot must be
+shorter, the run goes in boots of fewer rounds, each from a new disk: `cd tools && python3 -m
+nonos_libc_compare.rounds steps --suite regrtest --from N --rounds R` writes the steps of one
+boot, whose first round writes `N n 0 0 0 0 0` to `/tmp/regrtest.at`, the place
+`nonos_regrtest.py` keeps, and resumes from module N; `python3 -m nonos_libc_compare.rounds next
+SERIAL...` reads the boots so far and prints the N of the next boot, or `done`. The serial logs
+of all the boots, joined in order, are the NONOS log the comparison reads.
+

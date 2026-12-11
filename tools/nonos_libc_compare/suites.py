@@ -1,0 +1,51 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""The suites that run in bounded boots (rounds.py): the steps file of a
+whole run in one boot, the line that resumes the runner inside a boot,
+the name its screenshots carry, and the lines that start it at a given
+test on a new disk. libc-test takes the index as its argument
+(userland/nonos_musl/test/runner.c). CPython regrtest keeps its place in
+/tmp/regrtest.at (userland/nonos_cpython/nonos_regrtest.py), so a boot
+writes that place, next test and no counts, then resumes from it."""
+
+from pathlib import Path
+from typing import Callable, NamedTuple
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class Suite(NamedTuple):
+    steps: Path
+    resume: str
+    shot: str
+    start: Callable[[int], list]
+
+
+SUITES = {
+    "libc-test": Suite(
+        ROOT / "userland/nonos_musl/test/libc-test.steps",
+        "type:libc-test resume",
+        "run",
+        lambda n: [f"type:libc-test {n}"],
+    ),
+    "regrtest": Suite(
+        ROOT / "userland/nonos_cpython/test/regrtest.steps",
+        "type:cpython /usr/lib/nonos_regrtest.py resume",
+        "round",
+        lambda n: [f"type:echo {n} n 0 0 0 0 0 > /tmp/regrtest.at", "key:ret", "wait:3",
+                   "type:cpython /usr/lib/nonos_regrtest.py resume"],
+    ),
+}
