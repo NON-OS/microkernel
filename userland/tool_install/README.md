@@ -68,7 +68,7 @@ Service `service:4934:tool.install`, reply `reply:4935:endpoint.tool.install.rep
 `make nonos-mk-install-cli` builds the ELF; `make nonos-mk-install-cli-sign` makes the
 certificate, manifest and trailer. The kernel embeds them under the feature
 `nonos-capsule-install-cli` and registers the program by hand in
-`src/userspace/tool_capsules/registry.rs` as `tool.install`, rather than through
+`src/userspace/tool_capsules/apps.rs` as `tool.install`, rather than through
 `userland/apps.list`, since it is not a crates.io tool.
 
 ## Not done yet

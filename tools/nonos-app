@@ -17,7 +17,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APPS="$ROOT/userland/apps.list"
-REGISTRY="$ROOT/src/userspace/tool_capsules/registry.rs"
+REGISTRY="$ROOT/src/userspace/tool_capsules/apps.rs"
 BUILDMK="$ROOT/mk/20-build.mk"
 TARGET="$ROOT/userland/x86_64-nonos-user.json"
 RTOBJ="$ROOT/target/nonos_rt.o"

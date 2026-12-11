@@ -16,8 +16,11 @@
 ))]
 #[macro_use]
 mod embed_macro;
+#[cfg(feature = "nonos-tool-capsules")]
+mod apps;
 mod bound;
 mod dev_tools;
+mod first_party;
 mod linux_terminal;
 mod model_fetch;
 mod registry;

@@ -101,7 +101,7 @@ x86_64 and aarch64 today. The release signer steps are:
 2. Add `include userland/capsule_wasm/Capsule.mk` to `mk/20-build.mk`, and
    `tool.wasm` with `endpoint.tool.wasm.reply` to
    `src/services/registry/system_names.txt`, the generated block of
-   `src/userspace/tool_capsules/registry.rs` (5218, 5219, caps 0x159) and
+   `src/userspace/tool_capsules/apps.rs` (5218, 5219, caps 0x159) and
    `baked_apps.rs`; regenerate `tools/nix/capsules.json` with
    `python3 tools/nix/catalogues.py`.
 3. `make nonos-mk-wasm-sign`, then `make nonos-mk-host-trust-test`, and
