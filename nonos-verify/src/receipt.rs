@@ -90,6 +90,7 @@ pub fn render(r: &Report) -> String {
     }
     let id = r.receipt_id.map_or("none: the receipt does not frame".into(), |i| hex(&i));
     let _ = writeln!(out, "receipt id {id}");
+    let _ = writeln!(out, "this shows it happened once, not that it is current (no nonce)");
     out
 }
 
