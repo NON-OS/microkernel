@@ -22,6 +22,7 @@ development build alone, said in one line and left absent."""
 
 import io
 import json
+import os
 import subprocess
 import tarfile
 import tempfile
@@ -52,8 +53,11 @@ def pin_of(tar: bytes, package: str) -> tuple:
 
 
 def git(repo: Path, *args):
+    """The git of the fixture, apart from the config of this machine: a global
+    commit.gpgsign with a signer the test cannot reach failed every commit."""
+    env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
     subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t", *args],
-                   check=True, capture_output=True)
+                   check=True, capture_output=True, env=env)
 
 
 class World:
