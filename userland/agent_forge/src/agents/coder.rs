@@ -20,7 +20,7 @@
 
 use super::view::view;
 use crate::engine::Message;
-use crate::tree::{Change, Tree};
+use crate::tree::Tree;
 
 const RULES: &str = "You are a coding agent working alone in a worktree, offline. \
 You change the project only by writing files and editing them. You may write only inside the folders \
@@ -94,18 +94,4 @@ fn layout(writes: &[String]) -> String {
         .filter_map(|f| f.strip_prefix("src/").filter(|m| !m.contains('/')))
         .map(|m| format!("(The Python package `{m}` is the file src/{m}/__init__.py.)\n"))
         .collect()
-}
-
-/// What an attempt wrote, for the next attempt to read beside its failure.
-pub fn written(changes: &[Change]) -> String {
-    let mut out = String::from("It wrote:\n");
-    for c in changes {
-        match &c.after {
-            Some(b) => {
-                out.push_str(&format!("FILE: {}\n```\n{}```\n", c.path, String::from_utf8_lossy(b)))
-            }
-            None => out.push_str(&format!("(removed {})\n", c.path)),
-        }
-    }
-    out
 }

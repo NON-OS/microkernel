@@ -75,10 +75,12 @@ pub fn guard<E: Engine>(
         w.rec.emit(i, n, Event::Exhausted { spent: Spent::Loop })?;
         return Ok(Some(Next::Ended));
     }
-    let mut told =
-        "You made the same change as an attempt that failed. Try another way.".to_string();
+    let mut told = "You made the same change as an attempt that failed. Try another way: \
+         write the files again from the start, not from the code that failed."
+        .to_string();
     if let Some(before) = before {
-        told.push_str(&format!("\n\nThat attempt failed so:\n{before}"));
+        let failure = crate::agents::without_written(before);
+        told.push_str(&format!("\n\nThat attempt failed so:\n{failure}"));
     }
     rewind(w, (i, n, base), Why::Stuck, told).map(Some)
 }
