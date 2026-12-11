@@ -45,10 +45,15 @@ mod macos;
 pub mod parts;
 #[cfg(test)]
 mod parts_tests;
+#[cfg(target_arch = "x86_64")]
+pub mod peak;
+#[cfg(target_arch = "x86_64")]
+pub mod peak_amx;
 pub mod pieces;
 pub mod prompts;
 pub mod records;
 mod rss;
+pub mod stream;
 mod streamed;
 mod threads;
 pub mod vault;

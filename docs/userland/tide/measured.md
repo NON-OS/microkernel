@@ -46,3 +46,52 @@ Seconds, Tide / llama.cpp:
 | avx512 | 0.964 / 1.036 | 3.626 / 4.241 | 15.642 / 17.178 |
 | vnni | 0.643 / 0.898 | 2.634 / 3.629 | 12.300 / 15.800 |
 | amx | 0.553 / 0.691 | 1.812 / 2.164 | 10.721 / 11.541 |
+
+## Against the machine limits
+
+The rate of each kernel as a share of the limit its work meets, on the same
+machine, every figure the best of four runs. The tile kernels of Prefill meet
+the core byte multiplier: `tide-peak` runs each class multiplier back
+to back with no dependence between results (vpmaddubsw for avx2 and
+avx512, vpdpbusd for vnni, tdpbusd for amx) on one core at 2.9 GHz, and
+`tide-kernels` runs the kernel on one thread against 128 activations, a
+1024 x 3072 matrix in cache. Decode one-row kernels meet memory:
+`tide-roofline` reads a 512 MiB buffer on 4 threads (a stream test, best
+49.6 GB/s) and runs each kernel over 512 MiB of weights on 4 threads.
+
+Billions of byte products a second, and the share of the limit of the class:
+
+| Class | Limit | Q8_0 | Q4_K | Q6_K |
+|---|---|---|---|---|
+| avx2 | 188.6 (64 a cycle) | 16.3 (9%) | 76.5 (41%) | 70.8 (38%) |
+| avx512 | 367.7 (128 a cycle) | 16.6 (5%) | 104.6 (28%) | 72.5 (20%) |
+| vnni | 368.8 (128 a cycle) | 17.1 (5%) | 155.3 (42%) | 114.9 (31%) |
+| amx | 2242.0 (1024 a cycle at the clock of the unit) | 83.8 (4%) | 185.4 (8%) | 201.6 (9%) |
+
+Decode, GB/s of weights read, and the share of 49.6 GB/s:
+
+| Class | Q8_0 | Q4_K | Q6_K |
+|---|---|---|---|
+| avx2 | 24.8 (50%) | 28.7 (58%) | 31.9 (64%) |
+| avx512 | 24.2 (49%) | 36.9 (74%) | 39.4 (79%) |
+| vnni | 23.4 (47%) | 36.0 (73%) | 39.6 (80%) |
+| amx | 21.3 (43%) | 36.1 (73%) | 38.9 (78%) |
+
+The three largest gaps, and what closes each:
+
+- The tile kernels of AMX reach 8% to 9% of the unit. Each 16 x 16 product
+  loads its two tiles, multiplies once and stores its sums for vector code
+  to scale by the sub-block scale, so the unit waits on loads and stores
+  between multiplies. Keeping several products in flight across the four
+  sum tiles before any store, and loading the activation tile once for
+  every weight tile that meets it, closes most of it.
+- Q8_0 has no tile pass on avx2, avx512 and vnni: against 128 activations
+  it runs the batched row kernel, each row against 32 activations at a
+  time, 5% to 9% of the multiplier. A Q8_0 tile pass as Q4_K (eight or sixteen rows a
+  register, the packed batch broadcast four bytes at a time) closes it.
+- Q8_0 decode reads at 43% to 50% of memory on every class. Its blocks
+  are 34 bytes, a scale and 32 values, so the kernel converts a scale and
+  reduces a sum every 32 products. Summing several blocks in f32 lanes
+  before one reduction a row, and converting eight scales at once,
+  closes it.
+
