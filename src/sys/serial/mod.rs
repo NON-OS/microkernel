@@ -22,6 +22,7 @@ pub mod core;
 pub mod fatal;
 pub mod line;
 mod line_who;
+mod lock_phase;
 pub mod print;
 
 pub mod tail;

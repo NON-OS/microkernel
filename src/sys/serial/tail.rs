@@ -24,6 +24,9 @@
 
 use spin::Mutex;
 
+#[path = "early_head.rs"]
+mod early_head;
+
 pub const CAPACITY: usize = 64 * 1024;
 /// The first bytes of the boot, kept for good: drivers say how they came up once,
 /// early, and the later lines of a long boot must not push that out of the tail.
@@ -52,6 +55,15 @@ pub(super) fn keep(b: u8) {
     if !cfg!(any(feature = "nonos-log-tail", feature = "capsule-serial-debug")) {
         return;
     }
+    if !super::lock_phase::lock_usable() {
+        early_head::keep(b);
+        return;
+    }
+    early_head::finish_boot(keep_translated);
+    keep_translated(b);
+}
+
+fn keep_translated(b: u8) {
     if let Some(mut h) = FIRST.try_lock() {
         if h.len < HEAD {
             let at = h.len;
@@ -70,8 +82,7 @@ pub(super) fn keep(b: u8) {
     }
 }
 
-/// The first bytes of the boot, then the latest ones, as many as fit in `out`,
-/// oldest first; how many. The tail gets the room the head leaves.
+/// Copy the boot head, then the latest bytes, oldest first, and return the count.
 pub fn latest(out: &mut [u8]) -> usize {
     crate::arch::run_without_interrupts(|| {
         let head = {
@@ -97,10 +108,8 @@ fn tail_into(out: &mut [u8]) -> usize {
     }
 }
 
-//those of / The shutdown wipe: zero both buffers and forget what they held. It never
-/// waits for a lock, as a holder may be the CPU that is shutting down; false
-/// when either was held, and that buffer keeps its bytes until power goes
-/// (NKA-2026-044).
+/// Zero both buffers without waiting for a lock. Return false if a held
+/// buffer keeps its bytes until power goes (NKA-2026-044).
 pub fn wipe() -> bool {
     let first = FIRST.try_lock().map(|mut h| {
         h.bytes.fill(0);
