@@ -16,17 +16,24 @@
 
 use alloc::vec::Vec;
 
+use nonos_libc::mk_cap_check;
+
 use super::util::split_caller;
+use crate::server::fs_gate::CAP_FOREIGN_EXEC;
 use crate::protocol::{encode_response, Request, OP_USAGE};
 use crate::store::Store;
 
 // Payload: u32 caller_pid. Reply body: u32 file_count, u64 bytes_used,
 // u32 max_files.
 pub fn usage(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
-    if let Err(s) = split_caller(req.payload, sender_pid) {
-        return encode_response(OP_USAGE, req.flags, req.request_id, s, &[]);
-    }
-    let (files, bytes, max) = store.usage();
+    let caller = match split_caller(req.payload, sender_pid) {
+        Ok((caller, _)) => caller,
+        Err(s) => return encode_response(OP_USAGE, req.flags, req.request_id, s, &[]),
+    };
+    // The hidden trees' own caller, and the kernel, are told the exact
+    // totals; anyone else their share rounded up (store/fdtable/usage.rs).
+    let own = caller == 0 || mk_cap_check(caller, CAP_FOREIGN_EXEC);
+    let (files, bytes, max) = if own { store.usage() } else { store.usage_seen() };
     let mut body = Vec::with_capacity(16);
     body.extend_from_slice(&files.to_le_bytes());
     body.extend_from_slice(&bytes.to_le_bytes());

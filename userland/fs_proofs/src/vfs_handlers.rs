@@ -48,6 +48,9 @@ pub mod owned;
 #[cfg(test)]
 #[path = "vfs_owned_tests.rs"]
 mod owned_tests;
+#[cfg(test)]
+#[path = "vfs_usage_seen_tests.rs"]
+mod usage_seen_tests;
 #[path = "../../capsule_vfs/src/server/fs_gate/paths.rs"]
 pub mod paths;
 #[path = "../../capsule_vfs/src/server/fs_gate/reach.rs"]

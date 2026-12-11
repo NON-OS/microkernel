@@ -16,20 +16,42 @@
 
 use super::types::{Store, MAX_FILES};
 
+/// The steps a caller other than the hidden trees' own sees their share
+/// rounded up to: never less than they hold, so free space reads low, never
+/// high, and their size is told to that step only.
+pub const HIDDEN_FILES_STEP: u64 = 256;
+pub const HIDDEN_BYTES_STEP: u64 = 16 << 20;
+
 impl Store {
     // Store occupancy: current entry count, total bytes held, and the entry
-    // ceiling, so a caller can show how full the filesystem is.
-    //
-    // Known residual (NKA-2026-049): this walks every node, the guarded
-    // trees included, as capacity must. So usage minus the visible dirstat of
-    // "/" gives the number and total size of the Linux personality private
-    // files to any FileSystem holder, though never their names or content.
-    // Leaving them out here would make free space wrong for every capsule.
-    // The structural fix is a separate store for the guarded trees, with a
-    // capacity drawn from the volume once; until then
-    // `usage_still_counts_the_guarded_trees` in fs_proofs pins this.
+    // ceiling, exactly, as the hidden trees' own caller and capacity need it.
+    // It walks every node, the guarded and owned trees included, as capacity
+    // must; `usage_seen` is what any other caller is told.
     pub fn usage(&self) -> (u32, u64, u32) {
         let bytes = self.files.iter().map(|f| f.data.len() as u64).sum();
         (self.files.len() as u32, bytes, MAX_FILES as u32)
+    }
+
+    // Occupancy as a caller outside the hidden trees sees it: the visible
+    // part exactly, and the hidden trees' files and bytes each rounded up to
+    // its step. Usage less the visible totals of "/" then says how large the
+    // The trees of Linux personality are only to 256 names and 16 MiB, never to
+    // the name or byte, and never what they hold. The count stays within the
+    // ceiling, and never below the true total.
+    pub fn usage_seen(&self) -> (u32, u64, u32) {
+        let hidden = |f: &&super::types::File| crate::store::owned::hidden(&f.name);
+        let (mut files, mut bytes, mut h_files, mut h_bytes) = (0u64, 0u64, 0u64, 0u64);
+        for f in &self.files {
+            let len = f.data.len() as u64;
+            if hidden(&f) {
+                (h_files, h_bytes) = (h_files + 1, h_bytes + len);
+            } else {
+                (files, bytes) = (files + 1, bytes + len);
+            }
+        }
+        let up = |n: u64, step: u64| n.div_ceil(step).saturating_mul(step);
+        let max = MAX_FILES as u64;
+        let seen = (files + up(h_files, HIDDEN_FILES_STEP)).min(max).max(files + h_files);
+        (seen as u32, bytes.saturating_add(up(h_bytes, HIDDEN_BYTES_STEP)), MAX_FILES as u32)
     }
 }

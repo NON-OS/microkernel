@@ -77,7 +77,7 @@ mod types;
 #[path = "../../../capsule_vfs/src/store/fdtable/unlink.rs"]
 mod unlink;
 #[path = "../../../capsule_vfs/src/store/fdtable/usage.rs"]
-mod usage;
+pub mod usage;
 #[path = "../../../capsule_vfs/src/store/fdtable/write.rs"]
 mod write;
 #[path = "../../../capsule_vfs/src/store/fdtable/zeroize.rs"]
