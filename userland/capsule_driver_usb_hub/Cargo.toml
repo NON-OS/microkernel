@@ -1,8 +1,8 @@
 # NONOS userland: capsule_driver_usb_hub
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # The USB hub walker, driver.usb_hub0. One walker for every hub: it brings
-# up hubs on every host's root ports and below them, and parks each other
+# up hubs on the root ports of every host and below them, and parks each other
 # device it finds below a hub with the host, which lists it as a virtual
 # port for the class drivers. IPC and Memory only; no MMIO, DMA, IRQ or
 # PIO: the hosts touch the hardware.
@@ -13,7 +13,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland USB hub walker capsule"
 
 [[bin]]

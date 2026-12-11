@@ -1,5 +1,5 @@
 # NØNOS runtime example: GUI surface
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # A GUI capsule: create a surface, map it, paint a solid frame, and
 # present it. Declares CoreExec, Memory, and the Graphics caps for
@@ -11,7 +11,7 @@ version = "0.2.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NØNOS runtime example: GUI surface capsule"
 
 [[bin]]

@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "Test 5: the four pinned production wallet vectors proved on the machine, development images only"
 
 [[bin]]
@@ -15,8 +15,8 @@ path = "src/main.rs"
 # The prover nonos.shield links through shield_core, unchanged, at the same commit.
 nox_prover = { git = "https://github.com/NON-OS/STARKs.git", branch = "main", features = ["not_before", "parallel"] }
 rayon = "=1.12.0"
-# The prover's BLAKE3, portable Rust only. Left to itself blake3 assembles its
-# SIMD kernels with the build host's assembler, which encodes them differently
+# The prover BLAKE3, portable Rust only. Left to itself blake3 assembles its
+# SIMD kernels with the assembler of the build host, which encodes them differently
 # on macOS than on Linux, and this capsule came out different on each host.
 # shield_core pins the same for nonos.shield.
 blake3 = { version = "=1.8.7", default-features = false, features = ["pure"] }

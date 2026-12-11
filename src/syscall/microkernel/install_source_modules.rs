@@ -30,7 +30,7 @@ use crate::memory::addr::PhysAddr;
 use crate::memory::unified::phys_to_virt;
 
 /// The first recorded module of `kind` with a non-empty image, by value.
-/* A boot media record of any other length is not the loader's layout, and
+/* A boot media record of any other length is not the layout of the loader, and
  * is not handed to the installer to be misread. */
 pub fn find(kind: u64) -> Option<Module> {
     let handoff = get_handoff()?;
@@ -43,7 +43,7 @@ pub fn find(kind: u64) -> Option<Module> {
     let last = first.checked_add(bytes - 1)?;
     phys_to_virt(PhysAddr::new(last))?;
     let virt = phys_to_virt(PhysAddr::new(first))?;
-    // SAFETY: eK@nonos.systems - the loader wrote this array into loader
+    // SAFETY: eKisNonos <ekisanon@proton.me> - the loader wrote this array into loader
     // memory before the jump, the kernel never frees loader memory, and both
     // ends of the array were just checked to lie under the directmap.
     let modules = unsafe { core::slice::from_raw_parts(virt.as_u64() as *const Module, count) };

@@ -1,5 +1,5 @@
 # NONOS userland: capsule_net_nym
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # NYM/mixnet privacy transport capsule. Owns mix-session state,
 # fixed-size cell framing, cover traffic, and TCP gateway transport.
@@ -10,7 +10,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland NYM mixnet capsule"
 
 [[bin]]
@@ -22,7 +22,7 @@ nonos_ed25519 = { path = "../nonos_ed25519" }
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 spin = { version = "0.9", default-features = false, features = ["mutex", "spin_mutex"] }
 nonos_tls = { path = "../nonos_tls" }
-# The route report this transport posts to the attest service's board.
+# The route report this transport posts to the board of the attest service.
 nonos_route_proof = { path = "../route_proof" }
 
 [profile.release]

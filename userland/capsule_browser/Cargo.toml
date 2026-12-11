@@ -1,5 +1,5 @@
 # NONOS userland: capsule_browser
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Minimal real graphical web browser capsule. Owned state, no globals.
 # Built on `nonos_app_skeleton`.
@@ -10,7 +10,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS browser capsule"
 
 [[bin]]
@@ -34,7 +34,7 @@ nonos_inflate = { path = "../inflate" }
 nonos_brotli = { path = "../nonos_brotli" }
 nonos_base64 = { path = "../base64" }
 nonos_qjs = { path = "../nonos_qjs" }
-# The route link's rule for a .onion host (for_host, is_onion) and its words
+# The route link rule for a .onion host (for_host, is_onion) and its words
 # for a refused one (Proxy).
 nonos_route_link = { path = "../nonos_route_link" }
 spin = { version = "0.9", default-features = false, features = ["mutex", "spin_mutex"] }

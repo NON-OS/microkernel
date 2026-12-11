@@ -1,6 +1,6 @@
 # NONOS userland: capsule_driver_virtio_input
 #
-# Userland virtio-input (1af4:1052) driver capsule: QEMU's virtio-tablet,
+# Userland virtio-input (1af4:1052) driver capsule: QEMU virtio-tablet,
 # virtio-keyboard and virtio-mouse. Every function found is driven over the
 # modern virtio transport (nonos_virtio) through the kernel hardware broker;
 # events go onto the kernel input ring, absolute positions scaled into the
@@ -12,7 +12,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland virtio-input driver capsule"
 
 [[bin]]

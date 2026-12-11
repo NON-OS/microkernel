@@ -1,5 +1,5 @@
 # NONOS userland: capsule_install
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Install NONOS onto a disk. A desktop app on nonos_app_skeleton: lists the
 # disks the block driver capsules are serving, shows what this boot verified,
@@ -7,8 +7,8 @@
 # then writes a whole NONOS disk: the image the machine is running (the
 # bootloader and the attested kernel image, from the memory the bootloader
 # left them in) on an EFI system partition, a package store carrying this
-# boot's setup answers and signed programs, the disk plan, and the data
-# volume's cleared key header and blank ring. It reads every sector it wrote
+# boot setup answers and signed programs, the disk plan, and the data
+# volume cleared key header and blank ring. It reads every sector it wrote
 # back before it says done.
 
 [package]
@@ -17,7 +17,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS installer capsule"
 
 [[bin]]

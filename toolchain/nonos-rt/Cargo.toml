@@ -12,7 +12,7 @@ version = "0.2.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS std startup runtime (_start)"
 
 [lib]

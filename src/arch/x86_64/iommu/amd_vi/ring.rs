@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Each unit's command buffer: one page of commands, and a page whose first
+//! The command buffer of each unit: one page of commands, and a page whose first
 //! quadword a completion wait stores into.
 
 use spin::Mutex;
@@ -51,7 +51,7 @@ pub(super) unsafe fn attach_ring(index: usize, unit: &Unit) -> Result<(), AmdViE
         ring.store_phys = allocate_table().map_err(|_| AmdViError::NoFrames)?;
     }
     ring.tail = 0;
-    // SAFETY: eK@nonos.systems - the unit is stopped, so it fetches nothing
+    // SAFETY: eKisNonos <ekisanon@proton.me> - the unit is stopped, so it fetches nothing
     // while the base and pointers change; the page lives as long as the kernel.
     unsafe {
         unit.write64(regs::CMD_BUF_BASE, regs::ring_base(ring.phys));

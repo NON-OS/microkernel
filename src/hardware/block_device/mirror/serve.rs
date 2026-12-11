@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Reads and the disk's size, answered from the copy.
+//! Reads and the size of the disk, answered from the copy.
 
 use super::find::mirror;
 
-/// The boot disk's size in 512-byte sectors, when the loader copied from it.
+/// The size of the boot disk in 512-byte sectors, when the loader copied from it.
 pub(in crate::hardware::block_device) fn capacity() -> Option<u64> {
     mirror().map(|m| m.capacity)
 }
@@ -32,7 +32,7 @@ pub(in crate::hardware::block_device) fn read(lba: u64, out: &mut [u8]) -> bool 
     let held = m.extents[..m.count].iter().find(|(e, _)| lba >= e.lba && end <= e.lba + e.sectors);
     let Some((e, virt)) = held else { return false };
     let from = (lba - e.lba) as usize * 512;
-    // SAFETY: eK@nonos.systems - the range lies inside an extent the loader
+    // SAFETY: eKisNonos <ekisanon@proton.me> - the range lies inside an extent the loader
     // filled, checked under the directmap when the record was found, and
     // nothing writes to it after the loader.
     let bytes =

@@ -19,7 +19,7 @@
 //! Setting PxCMD.SUD starts link initialization on each port, and a real
 //! drive can take a moment to finish the out-of-band exchange. A port read in
 //! that window shows DET = 1 (device seen, no communication yet). The walk
-//! resets every implemented port's link itself, so this wait only lets the
+//! resets every implemented port link itself, so this wait only lets the
 //! port list and the serial log show the links as they settle.
 
 use crate::clock::{pause_ms, Deadline, Pace};
@@ -48,7 +48,7 @@ fn any_detecting(regs: Regs, pi: u32, max_ports: u8) -> bool {
     let count = core::cmp::min(max_ports as usize, MAX_PORTS);
     (0..count).filter(|i| pi & (1u32 << i) != 0).any(|i| {
         /*
-         * SAFETY: eK@nonos.systems - `regs` maps this controller's ABAR and
+         * SAFETY: eKisNonos <ekisanon@proton.me> - `regs` maps the ABAR of this controller and
          * PxSSTS of an implemented port lies inside it.
          */
         let ssts = unsafe { regs.r32(PORT_BASE + i as u32 * PORT_STRIDE + PORT_SSTS) };

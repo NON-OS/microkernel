@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The physical ranges forbidden.rs refuses, gathered once: RAM from the
-//! boot memory map, the kernel image as it is mapped, each IOMMU's
-//! registers, the TPM's, and on x86_64 the platform's own windows (the
+//! boot memory map, the kernel image as it is mapped, each IOMMU
+//! registers, those of the TPM, and on x86_64 the windows of the platform (the
 //! interrupt range, the local APIC, the IOAPICs, the HPET, every ECAM
 //! segment). None when the memory map is missing or malformed, and every
 //! MMIO grant is then refused: without it no BAR can be shown not to be RAM.
@@ -33,7 +33,7 @@ use super::types::MmioMapError;
 use crate::boot::handoff::{get_handoff, MemoryMapEntry};
 use crate::memory::addr::PhysAddr;
 
-/// The bootloader's own bound (prepare/constants.rs MAX_MMAP_ENTRIES).
+/// The bootloader bound (prepare/constants.rs MAX_MMAP_ENTRIES).
 const MAX_ENTRIES: usize = 1024;
 
 static RANGES: Once<Option<Vec<(u64, u64)>>> = Once::new();
@@ -70,10 +70,10 @@ pub(crate) fn ram() -> Option<Vec<(u64, u64)>> {
         return None;
     }
     let base = crate::memory::unified::phys_to_virt(PhysAddr::new(map.ptr))?.as_u64();
-    // SAFETY: eK@nonos.systems - init_handoff checked ptr below the 48-bit
-    // ceiling, and entry_size is MemoryMapEntry's; the bootloader put the
+    // SAFETY: eKisNonos <ekisanon@proton.me> - init_handoff checked ptr below the 48-bit
+    // ceiling, and entry_size is that of MemoryMapEntry; the bootloader put the
     // map in LOADER_DATA, which the kernel never takes back, and the
-    // directmap covers it; count is within the bootloader's bound.
+    // directmap covers it; count is within the bootloader bound.
     let entries = unsafe { core::slice::from_raw_parts(base as *const MemoryMapEntry, count) };
     let ram = entries.iter().filter(|e| is_ram(e.memory_type));
     ram.map(|e| page_span(e.physical_start, e.page_count)).collect()

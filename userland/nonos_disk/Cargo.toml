@@ -1,14 +1,14 @@
 # NONOS userland: nonos_disk
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Writes a whole NONOS disk: a protective MBR and a GPT naming four
 # partitions; the package store at LBA 256 with what the installer carries
 # over; the disk plan at 245760 and a cleared key header after it; the data
-# volume's header ring zeroed at 262144; and a FAT32 EFI system partition at
+# the header ring of the volume zeroed at 262144; and a FAT32 EFI system partition at
 # the end of the disk with the bootloader and the attested kernel image.
 # Pure layout code over a sector sink, so both installers and the host tests
 # drive the same bytes; the host tests read the result back through the
-# kernel's own plan and key-header parsers and the vfs's own store decoder.
+# the plan of kernel and key-header parsers and the store decoder of the vfs.
 
 [package]
 name = "nonos_disk"
@@ -16,7 +16,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "Disk writer for the NONOS installer"
 
 [package.metadata.nonos]

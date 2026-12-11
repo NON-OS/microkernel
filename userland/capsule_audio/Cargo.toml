@@ -1,5 +1,5 @@
 # NONOS userland: capsule_audio
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # audio.server: the system audio service. Accepts play/PCM requests
 # from client capsules, mixes them additively (S16 + clamp), and
@@ -12,7 +12,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland system audio mixing service capsule"
 
 [[bin]]

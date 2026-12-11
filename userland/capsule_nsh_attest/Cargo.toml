@@ -16,11 +16,11 @@
 #
 # nsh.attest: holds AttestRead, Crypto and FileSystem, and NOT Network. It
 # answers one measured caller, nsh.front, over IPC: a 32-byte handshake
-# challenge is turned into the kernel's NONOSATT v5 document
+# challenge is turned into the kernel NONOSATT v5 document
 # (sys_attest_doc), bound to that challenge, and the attestation registry
 # (sys_attest_entries) is returned for the verifier to recompute the signed
-# root. It also holds the host's hybrid keys, made on the machine at first
-# boot and sealed to its TPM, signs for nsh.front, and reads the machine's
+# root. It also holds the hybrid keys of the host, made on the machine at first
+# boot and sealed to its TPM, signs for nsh.front, and reads the machine
 # own enrolment, role table and revocation list from the store. The quote
 # and the keys never leave through this capsule: it has no network.
 
@@ -30,7 +30,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS nsh.attest capsule: per-handshake attestation over IPC"
 
 [[bin]]
@@ -40,12 +40,12 @@ path = "src/main.rs"
 [dependencies]
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nsh_front_wire = { path = "../nsh_front_wire" }
-# The vfs client, for the sealed host keys and the machine's records.
+# The vfs client, for the sealed host keys and the records of the machine.
 nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
-# The host's signing key and its hybrid signature, as nsh.front once held it.
+# The host signing key and its hybrid signature, as nsh.front once held it.
 nsh_server = { path = "../nsh_server" }
 nsh_crypto = { path = "../nsh_crypto" }
-# To tell whether the machine's enrolment names the keys it holds.
+# To tell whether the machine enrolment names the keys it holds.
 nsh_wire = { path = "../nsh_wire" }
 nonos_hash = { path = "../nonos_hash" }
 nonos_vault = { path = "../nonos_vault" }

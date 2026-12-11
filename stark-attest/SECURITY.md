@@ -22,7 +22,7 @@ In scope, in decreasing order of severity:
    a context or epoch that verifies for bytes it does not bind, a padding
    slot reachable by a real artifact.
 2. **Parameter integrity**: any path by which prover-supplied data influences
-   the verifier's effective soundness parameters, or by which the compiled
+   the verifier effective soundness parameters, or by which the compiled
    parameters can disagree with `attest_params` without a build failure.
 3. **Verifier robustness**: any byte string that panics, loops, or reads out
    of bounds in the verifier or any deserializer. The parse is proven total
@@ -31,8 +31,8 @@ In scope, in decreasing order of severity:
 4. **Measurement collisions**: two admissible artifacts measuring to the same
    leaf under either measurement scheme, or one artifact measuring to the
    same leaf under both schemes despite the domain separation.
-5. **The wasm boundary**: memory unsafety in `verifier-wasm`'s exports, or a
-   divergence between the wasm gate's verdict and the native gate's verdict
+5. **The wasm boundary**: memory unsafety in `verifier-wasm` exports, or a
+   divergence between the wasm gate verdict and the native gate verdict
    on any input.
 
 Out of scope: the throughput of the prover, denial of service by handing the

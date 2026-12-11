@@ -1,5 +1,5 @@
 # NØNOS SDK window
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # A window is a registered NØNOS surface: created in the surface
 # registry, attached to read back its mapped framebuffer, presented to
@@ -12,7 +12,7 @@ version = "0.2.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NØNOS SDK surface-backed window"
 
 [lib]

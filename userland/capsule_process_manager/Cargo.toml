@@ -1,5 +1,5 @@
 # NONOS userland: capsule_process_manager
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Observability surface honestly reporting the kernel debug syscall as
 # E_NOSYS plus an input-driven refresh counter. Owned state, no
@@ -11,7 +11,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS process manager capsule"
 
 [[bin]]

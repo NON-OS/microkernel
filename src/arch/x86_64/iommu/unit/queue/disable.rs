@@ -26,18 +26,18 @@ use crate::arch::x86_64::iommu::unit::clock::wait_ms;
 use crate::sys::serial::Line;
 
 /// # Safety
-/// The caller owns the unit's queue; nothing may submit while it is off.
+/// The caller owns the queue of the unit; nothing may submit while it is off.
 pub(super) unsafe fn disable(unit: &RemapUnit) -> Result<(), VtdError> {
     // A refused descriptor firmware left stops the queue until its error
     // is cleared (write one to clear), and a stopped queue never drains.
     let stale =
         unit.read32(offsets::FSTS) & (offsets::FSTS_IQE | offsets::FSTS_ICE | offsets::FSTS_ITE);
     if stale != 0 {
-        // SAFETY: eK@nonos.systems - clears status bits only.
+        // SAFETY: eKisNonos <ekisanon@proton.me> - clears status bits only.
         unsafe { unit.write32(offsets::FSTS, stale) };
     }
     // Cleared even with the queue off: a stale IQE would read as a refusal
-    // of the kernel's first batch.
+    // of the first batch of the kernel.
     if unit.read32(offsets::GSTS) & offsets::GSTS_QIES == 0 {
         return Ok(());
     }
@@ -53,7 +53,7 @@ pub(super) unsafe fn disable(unit: &RemapUnit) -> Result<(), VtdError> {
         line.hex(stale as u64).end();
     }
     let command = offsets::gcmd_with(unit.read32(offsets::GSTS), 0) & !offsets::GCMD_QIE;
-    // SAFETY: eK@nonos.systems - turning the queue off maps and unmaps
+    // SAFETY: eKisNonos <ekisanon@proton.me> - turning the queue off maps and unmaps
     // nothing; the caller holds it, so nothing of ours is pending.
     unsafe { unit.write32(offsets::GCMD, command) };
     if wait_ms(offsets::COMMAND_MS, || unit.read32(offsets::GSTS) & offsets::GSTS_QIES == 0) {

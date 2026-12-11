@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What this CPU's local APIC says about itself, read back from the part.
+//! What the local APIC of this CPU says about itself, read back from the part.
 //!
 //! Arming a timer is a write, and a write tells you what was asked for. On the
 //! boot CPU the difference never mattered, because a timer that did not arm
@@ -44,7 +44,7 @@ use crate::sys::serial;
 /// interrupts at 0x40 and no timer at 0x20 looks exactly like that.
 fn in_service() -> Option<u32> {
     for word in 0..LAPIC_ISR_WORDS {
-        // SAFETY: eK@nonos.systems - reads of this CPU's own in-service
+        // SAFETY: eKisNonos <ekisanon@proton.me> - reads of this CPU in-service
         // register, which has no side effects. EOI is the only write that
         // changes it and nothing here writes.
         let bits = unsafe { lapic_read_raw(LAPIC_ISR_BASE + word * 0x10) };
@@ -67,21 +67,21 @@ fn in_service() -> Option<u32> {
 /// deadline this report exists to explain. A diagnostic that runs longer than
 /// the timeout it is diagnosing measures itself.
 ///
-/// The timer's divider makes a few thousand cycles plenty: the count moves
+/// The divider of the timer makes a few thousand cycles plenty: the count moves
 /// once per sixteen bus cycles and any decrement at all answers the question.
 fn counter_moves() -> bool {
-    // SAFETY: eK@nonos.systems - a read of this CPU's own LAPIC current-count
+    // SAFETY: eKisNonos <ekisanon@proton.me> - a read of the LAPIC current-count of this CPU
     // register, which has no side effects.
     let first = unsafe { lapic_read_raw(LAPIC_TIMER_CURRENT) };
     for _ in 0..2_000 {
         core::hint::spin_loop();
     }
-    // SAFETY: eK@nonos.systems - as above.
+    // SAFETY: eKisNonos <ekisanon@proton.me> - as above.
     let second = unsafe { lapic_read_raw(LAPIC_TIMER_CURRENT) };
     first != second
 }
 
-/// Print this CPU's timer state. Called from an AP once its own LAPIC has been
+/// Print the timer state of this CPU. Called from an AP once its own LAPIC has been
 /// programmed, before it enters the idle loop.
 pub fn report_local_timer(cpu_id: u32) {
     if !LAPIC_INIT.load(Ordering::Relaxed) {
@@ -90,7 +90,7 @@ pub fn report_local_timer(cpu_id: u32) {
         l.end();
         return;
     }
-    // SAFETY: eK@nonos.systems - reads of this CPU's own LAPIC registers.
+    // SAFETY: eKisNonos <ekisanon@proton.me> - reads of the LAPIC registers of this CPU.
     let (svr, lvt, init) = unsafe {
         (
             lapic_read_raw(LAPIC_SVR),
@@ -122,7 +122,7 @@ pub fn report_local_timer(cpu_id: u32) {
     l.str(b" lvt_timer=").hex(lvt as u64);
     l.str(b" init=").dec(init as u64);
     l.str(b" counting=").dec(u64::from(counting));
-    // SAFETY: eK@nonos.systems - a read of this CPU's own priority register.
+    // SAFETY: eKisNonos <ekisanon@proton.me> - a read of the priority register of this CPU.
     l.str(b" ppr=").hex(unsafe { lapic_read_raw(LAPIC_PPR) } as u64);
     match isr {
         Some(v) => l.str(b" in_service=").hex(v as u64),

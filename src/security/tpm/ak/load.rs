@@ -41,7 +41,7 @@ pub fn load_ak() -> Result<u32, TpmError> {
     }
     let cmd = build_create_primary();
     let mut buf = [0u8; RESPONSE_MAX];
-    // SAFETY: eK@nonos.systems - deriving a primary key creates a transient
+    // SAFETY: eKisNonos <ekisanon@proton.me> - deriving a primary key creates a transient
     // object. It writes no NV state and cannot displace an existing key.
     let len = unsafe { transact(&cmd, &mut buf) }?;
     let handle = parse_handle(&buf[..len])?;
@@ -49,7 +49,7 @@ pub fn load_ak() -> Result<u32, TpmError> {
     match AK_HANDLE.compare_exchange(0, handle, Ordering::AcqRel, Ordering::Acquire) {
         Ok(_) => Ok(handle),
         Err(winner) => {
-            /* Another caller loaded it first: give this copy's slot back. */
+            /* Another caller loaded it first: give the slot of this copy back. */
             let _ = run(&build_flush(handle));
             Ok(winner)
         }

@@ -20,7 +20,7 @@ use core::sync::atomic::{compiler_fence, Ordering};
 use super::super::types::BootHandoffV1;
 use super::query::BOOT_HANDOFF;
 
-/// Clear the bootloader's entropy contribution once the kernel CSPRNG has
+/// Clear the entropy contribution of the bootloader once the kernel CSPRNG has
 /// taken it.
 ///
 /// Only the seed. The measurements and the ZK attestation in the handoff are
@@ -34,7 +34,7 @@ pub fn wipe_boot_seed() {
         if ptr.is_null() {
             return;
         }
-        // SAFETY: eK@nonos.systems - `BOOT_HANDOFF` holds the bootloader's
+        // SAFETY: eKisNonos <ekisanon@proton.me> - `BOOT_HANDOFF` holds the bootloader
         // handoff page, mapped for the life of the kernel, and this is the
         // only writer of the seed field after the CSPRNG has consumed it.
         unsafe {
@@ -48,7 +48,7 @@ pub fn wipe_boot_seed() {
 /// read again.
 fn wipe_seed(seed: &mut [u8; 32]) {
     for b in seed.iter_mut() {
-        // SAFETY: eK@nonos.systems - `b` is a live byte of the handoff seed
+        // SAFETY: eKisNonos <ekisanon@proton.me> - `b` is a live byte of the handoff seed
         // array borrowed mutably above.
         unsafe {
             ptr::write_volatile(b, 0);

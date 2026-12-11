@@ -1,11 +1,11 @@
 # NONOS userland: nonos_uas
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
-# USB Attached SCSI, pure: a UAS interface's four pipes read from its
+# USB Attached SCSI, pure: the four pipes of a UAS interface read from its
 # configuration, the information units on them, the tags that tell
-# commands apart, and one command's exchange step by step. The SCSI
+# commands apart, and the exchange step of one command by step. The SCSI
 # command itself comes through a small trait, so the SCSI crate it runs on
-# is the caller's.
+# is that of the caller.
 
 [package]
 name = "nonos_uas"
@@ -13,7 +13,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland USB Attached SCSI core"
 
 [dependencies]

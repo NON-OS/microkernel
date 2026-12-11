@@ -1,5 +1,5 @@
 # NONOS userland: capsule_market
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Read-only marketplace index capsule. Parses a signed
 # `MarketplaceIndex` blob, refuses unsigned indexes by default,
@@ -14,7 +14,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS marketplace capsule, userland index authority"
 
 [[bin]]
@@ -26,7 +26,7 @@ nonos_ed25519 = { path = "../nonos_ed25519" }
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nonos_marketplace_abi = { path = "../marketplace_abi" }
 nonos_market_proto = { path = "../market_proto" }
-# The bond cache's ASYNC READs through capsule_nox_settle (v1.4.23).
+# The bond cache ASYNC READs through capsule_nox_settle (v1.4.23).
 nonos_settle_proto = { path = "../settle_proto" }
 nonos_app_skeleton = { path = "../app_skeleton" }
 # OP_GET_COMMERCE checks commerce and binding in this process, from pure

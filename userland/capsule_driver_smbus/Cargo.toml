@@ -1,5 +1,5 @@
 # NONOS userland: capsule_driver_smbus
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Intel i801 SMBus host capsule: the SMBus controller of every Intel ICH and
 # PCH, reached through its I/O BAR. It serves SMBus transfers on
@@ -11,7 +11,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland Intel i801 SMBus host controller capsule"
 
 [[bin]]

@@ -8,9 +8,9 @@ Items marked **proposed** are suggestions, not commitments the project has made.
 - NØNOS is pre-1.0 (`VERSION` 0.9.2). Fixes land on `main`. There is no long-term-support branch.
 - **What is not yet shown to work.** Several protections exist in code but have no committed
  evidence of running on a booted system:
- - the bootloader's STARK check of the kernel at boot;
- - the kernel's spawn gate refusing bad capsules on `main`;
- - the kernel's check of the bootloader;
+ - the bootloader STARK check of the kernel at boot;
+ - the spawn gate of the kernel refusing bad capsules on `main`;
+ - the kernel check of the bootloader;
  - LocalSign;
  - the Linux personality.
 
@@ -58,7 +58,7 @@ Test against the latest `main`, on QEMU or your own hardware. Build with scratch
 
 ## 3. Out of scope
 
-- **The project's stated assumptions** (`verification/ASSUMPTIONS.md`). Examples:
+- **The project stated assumptions** (`verification/ASSUMPTIONS.md`). Examples:
  - `stated:physical`: bus, JTAG or cold-boot access;
  - `stated:firmware`: firmware that is dishonest before ExitBootServices;
  - `stated:dma-no-iommu`: DMA reach by a driver capsule on a machine without an IOMMU;
@@ -75,9 +75,9 @@ Test against the latest `main`, on QEMU or your own hardware. Build with scratch
 
  A report that turns a known gap into a concrete attack the gap does not obviously imply is in
  scope.
-- **The loader's `dev-mode`.** It accepts an unsigned kernel on purpose; the kernel's STARK is
+- **The loader `dev-mode`.** It accepts an unsigned kernel on purpose; the STARK of the kernel is
  still required. Showing that a production build can reach it is in scope and critical. The
- kernel has no such mode: every capsule's STARK is checked in every build.
+ kernel has no such mode: the STARK of every capsule is checked in every build.
 - **Denial of service** through a capability the operator explicitly granted.
 - Applications outside the trust path: browser rendering, wallet UI, desktop, media players,
  market front end, the local model. A capability or isolation break reached through one of them
@@ -116,14 +116,14 @@ Code runs that the trust chain should have refused, or ring 0 is taken.
 A boundary between capsules, or between a capsule and a secret, fails.
 
 - A capsule calls a syscall its capability word does not grant.
-- One capsule reads or writes another capsule's memory, or maps a device window without a broker
+- One capsule reads or writes the memory of another capsule, or maps a device window without a broker
  claim.
 - A Linux guest binary leaves the Linux personality capsule, or uses capabilities the capsule was
  not granted.
 - TPM-bound secrets leave the TPM policy: the machine key, the device secret, or a PCR 9 binding
  that does not change with the kernel.
 - A LocalSign tag is minted without consent, survives a reboot, or verifies on another machine.
-- The kernel's loader check reports "measured" for a loader that was not measured. (A "refused"
+- The loader check of the kernel reports "measured" for a loader that was not measured. (A "refused"
  that the boot ignores is a known gap.)
 
 ### Medium
@@ -171,7 +171,7 @@ No reward. Credit at the maintainers' choice: best-practice notes, style, code t
  duplicate, unless it shows impact the listing does not.
 - **Chains:** one reward per root cause, at the severity of the full chain.
 - **Quality:** a working proof of concept on scratch keys moves a report up within its tier. A
- committed failing test in the style of the project's proof crates moves it further.
+ committed failing test in the style of the proof crates of the project moves it further.
 - **Eligibility:** current project members and their contractors are not eligible. The maintainers may set
  further limits.
 
@@ -188,7 +188,7 @@ When you research in good faith under this policy:
 Good faith means:
 
 - you test only on machines and images you own or have permission to use, with keys you made;
-- you do not access, change or delete other people's data;
+- you do not access, change or delete the data of other people;
 - you do not degrade a service anyone else relies on;
 - you stop and tell us as soon as you reach data or keys that are not yours;
 - you give us the time in section 7 before you publish.
@@ -200,7 +200,7 @@ If you are unsure whether something is allowed, ask first at the address below.
 **Where to report.** `SECURITY.md` says:
 
 > Report suspected vulnerabilities privately to team@nonos.systems (or
-> ek@nonos.systems). Please do not open a public issue for a security bug before
+> ekisanon@proton.me). Please do not open a public issue for a security bug before
 > it has been fixed.
 
 `SECURITY.md` points to the full policy at

@@ -13,7 +13,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS proof relay carrier: kind-1 containers over Nym or Tor"
 
 [[bin]]
@@ -23,7 +23,7 @@ path = "src/main.rs"
 [dependencies]
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nonos_cap = { package = "nonos-cap", path = "../nonos_cap" }
-# The wire, the container and its anchor. STARKs at the lock's commit.
+# The wire, the container and its anchor. STARKs at the commit of the lock.
 nonos_proof_abi = { path = "../nonos_proof_abi" }
 # The network the person chose, and TLS with the chain checked.
 nonos_route_link = { path = "../nonos_route_link" }

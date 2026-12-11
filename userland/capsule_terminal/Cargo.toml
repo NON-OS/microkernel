@@ -1,5 +1,5 @@
 # NONOS userland: capsule_terminal
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Line buffer with a fixed scrollback ring. Owned state, no globals.
 # Keyboard input (printable, Backspace, Enter, Esc). Real production
@@ -11,7 +11,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS terminal capsule"
 
 [[bin]]
@@ -29,7 +29,7 @@ nonos-autorun-selftest = []
 # fails any committed build that names it.
 agentproof-headless = []
 # What only terminal_line_proofs reads (the route tables' name lists, the
-# last box report's policy); never on in the capsule.
+# last box report policy); never on in the capsule.
 line-proofs = []
 
 [dependencies]
@@ -51,10 +51,10 @@ nonos_policy_proto = { path = "../policy_proto" }
 nonos_policy_client = { path = "../policy_client" }
 nonos_launch_proto = { path = "../launch_proto" }
 nonos_market_proto = { path = "../market_proto" }
-# The chain INSTALL_READY reads a sold listing's bond on (v1.4.23).
+# The chain INSTALL_READY reads the bond of a sold listing on (v1.4.23).
 nonos_nox_config = { path = "../nonos_nox_config" }
 nonos_socket = { path = "../nonos_socket" }
-# Every TLS public-key operation in the terminal's own process, never in
+# Every TLS public-key operation in the process of the terminal, never in
 # crypto_pool: native git runs inside workbenches, whose members never reach
 # the pool, and the same binary serves in and out of one.
 nonos_tls = { path = "../nonos_tls", features = ["inproc-crypto"] }

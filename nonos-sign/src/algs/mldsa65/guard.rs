@@ -28,14 +28,14 @@ pub(super) static PQ: Mutex<()> = Mutex::new(());
 /// its result if any draw failed. The mode is always off afterwards.
 fn guarded(reproducible: bool, call: impl FnOnce() -> i32) -> Result<i32, SignError> {
     let _turn = PQ.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
-    // SAFETY: eK@nonos.systems - the switches and the note are plain ints
+    // SAFETY: eKisNonos <ekisanon@proton.me> - the switches and the note are plain ints
     // in the C, touched only while PQ is held.
     unsafe {
         ffi::NONOS_mldsa65_take_random_failure();
         ffi::NONOS_mldsa65_deterministic_random(i32::from(reproducible));
     }
     let rc = call();
-    // SAFETY: eK@nonos.systems - as above.
+    // SAFETY: eKisNonos <ekisanon@proton.me> - as above.
     let failed = unsafe {
         ffi::NONOS_mldsa65_deterministic_random(0);
         ffi::NONOS_mldsa65_take_random_failure()
@@ -48,7 +48,7 @@ fn guarded(reproducible: bool, call: impl FnOnce() -> i32) -> Result<i32, SignEr
 
 /// A key pair, never in the zero mode.
 pub(super) fn keypair(pk: &mut [u8], sk: &mut [u8]) -> Result<i32, SignError> {
-    // SAFETY: eK@nonos.systems - the callers size both buffers to the C's.
+    // SAFETY: eKisNonos <ekisanon@proton.me> - the callers size both buffers to those of the C.
     guarded(false, || unsafe {
         ffi::PQCLEAN_MLDSA65_CLEAN_crypto_sign_keypair(pk.as_mut_ptr(), sk.as_mut_ptr())
     })
@@ -61,7 +61,7 @@ pub(super) fn signature(
     msg: &[u8],
     sk: &[u8],
 ) -> Result<i32, SignError> {
-    // SAFETY: eK@nonos.systems - `sig` is SIGNATURE_BYTES, `sk` checked.
+    // SAFETY: eKisNonos <ekisanon@proton.me> - `sig` is SIGNATURE_BYTES, `sk` checked.
     guarded(reproducible, || unsafe {
         let (m, n) = (msg.as_ptr(), msg.len());
         ffi::PQCLEAN_MLDSA65_CLEAN_crypto_sign_signature(

@@ -1,9 +1,9 @@
 # NONOS userland: capsule_payment
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # The meter: cumulative NOX vouchers on prefunded channels, under
-# the project's budget. The keyring signs with the meter's own key; the
-# accounting is nonos_nox_meter's, and the state file is tagged so a file
+# the budget of the project. The keyring signs with the key of the meter; the
+# accounting is that of nonos_nox_meter, and the state file is tagged so a file
 # the meter did not write is refused.
 
 [package]
@@ -12,7 +12,7 @@ version = "0.4.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS meter: NOX vouchers on prefunded channels"
 
 [[bin]]
@@ -30,7 +30,7 @@ nonos_market_proto = { path = "../market_proto" }
 nonos_marketplace_abi = { path = "../marketplace_abi" }
 nonos_nox_config = { path = "../nonos_nox_config" }
 nonos_nox_meter = { path = "../nonos_nox_meter" }
-# ORDER_OFFER: the answer's seal, the proof of work, the buyer key.
+# ORDER_OFFER: the seal of the answer, the proof of work, the buyer key.
 nonos_nox_chunks = { path = "../nonos_nox_chunks" }
 nonos_equix = { path = "../nonos_equix" }
 x25519-dalek = { version = "=3.0.0", default-features = false, features = ["static_secrets", "zeroize"] }

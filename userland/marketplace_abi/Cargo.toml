@@ -1,5 +1,5 @@
 # NONOS userland: marketplace_abi
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Shared wire-form structs and codec for the NONOS marketplace
 # pipeline. Used by capsule_market, the future capsule_installer,
@@ -14,7 +14,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS marketplace ABI: shared wire-form types and codec"
 
 [package.metadata.nonos]
@@ -29,7 +29,7 @@ crate-type = ["rlib"]
 nonos_nox_config = { path = "../nonos_nox_config" }
 
 [dev-dependencies]
-# A host keccak for the tests of address_text against EIP-55's examples.
+# A host keccak for the tests of address_text against the examples of EIP-55.
 sha3 = { version = "=0.10.9", default-features = false }
 
 [features]

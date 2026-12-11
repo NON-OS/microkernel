@@ -1,8 +1,8 @@
 # NONOS userland: nonos_usb_hub
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
-# The USB hub class, shared: a hub's descriptor and ports, a port reset,
-# where a device below a hub sits, and the walk over a hub's ports. It
+# The USB hub class, shared: a hub descriptor and ports, a port reset,
+# where a device below a hub sits, and the walk over the ports of a hub. It
 # reaches the controller and the clock only through the Host trait, so a
 # capsule brings its own host client and the proofs a fake hub.
 
@@ -12,7 +12,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland USB hub class"
 
 [dependencies]

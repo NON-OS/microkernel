@@ -1,9 +1,9 @@
 # NONOS userland: capsule_driver_vmmouse
 #
 # Userland driver capsule for the VMware absolute pointer (vmmouse):
-# VMware's, and QEMU's under its vmport device. It reaches the pointer
+# those of VMware, and QEMU under its vmport device. It reaches the pointer
 # through the backdoor calls the kernel allows for it alone, and posts
-# the host pointer's position, buttons and wheel onto the kernel input
+# the host pointer position, buttons and wheel onto the kernel input
 # ring. No RPC, no clipboard, no host time, no guest info: the host
 # learns only that the guest takes absolute positions.
 
@@ -13,7 +13,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland VMware absolute pointer driver capsule"
 
 [[bin]]

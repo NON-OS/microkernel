@@ -57,7 +57,7 @@ fn drain_unit(info: &UnitInfo, budget: &mut Budget) -> usize {
             drained += 1;
         }
     }
-    // SAFETY: eK@nonos.systems - every record was taken above, so no pending
+    // SAFETY: eKisNonos <ekisanon@proton.me> - every record was taken above, so no pending
     // record is left with nothing advertising it.
     unsafe {
         clear_status(&info.unit);

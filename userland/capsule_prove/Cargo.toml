@@ -5,7 +5,7 @@
 # bootloader and kernel and is an enrolled device, without naming it. The
 # statement and witness are assembled by the pure half under src/assemble,
 # which userland/prove_proofs runs on the host as it ships; the proof is
-# nonos-device-attest's, built without std and proven on one core.
+# those of nonos-device-attest, built without std and proven on one core.
 
 [package]
 name = "nonos_prove"
@@ -13,7 +13,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS anonymous device proof capsule"
 
 [[bin]]
@@ -27,7 +27,7 @@ nonos_toolkit = { path = "../toolkit", default-features = false }
 # The prover without its host modules and without rayon: no_std, one core.
 nonos-device-attest = { path = "../../nonos-device-attest", default-features = false }
 # The market path: the record, container and pins, and the
-# isolation statement's prover, both no_std. STARKs at the lock's commit.
+# the prover of isolation statement, both no_std. STARKs at the commit of the lock.
 nonos_proof_abi = { path = "../nonos_proof_abi" }
 # The receipt (letter agent-02): its writer without the verifier, the box
 # rule capsule_linux holds, and the policy an app_id is made from.

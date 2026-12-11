@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Each unit's event log: one page of 16-byte events the unit appends at
+//! The event log of each unit: one page of 16-byte events the unit appends at
 //! its tail and the kernel consumes from its head (spec 48882, 2.5).
 
 use core::sync::atomic::{AtomicU64, Ordering};
@@ -33,7 +33,7 @@ const NONE: AtomicU64 = AtomicU64::new(0);
 pub(super) static LOGS: [AtomicU64; MAX_AMD_IOMMUS] = [NONE; MAX_AMD_IOMMUS];
 
 /// Point the unit at a fresh event log with head and tail at zero before
-/// EVENT_LOG_EN, so the unit's first entry and the kernel's first read meet.
+/// EVENT_LOG_EN, so the first entry of the unit and the first read meet of the kernel.
 ///
 /// # Safety
 /// The unit must be stopped.
@@ -44,7 +44,7 @@ pub(super) unsafe fn attach_log(index: usize, unit: &Unit) -> Result<(), AmdViEr
         phys = allocate_table().map_err(|_| AmdViError::NoFrames)?;
         slot.store(phys, Ordering::Release);
     }
-    // SAFETY: eK@nonos.systems - the unit is stopped, so nothing is appended
+    // SAFETY: eKisNonos <ekisanon@proton.me> - the unit is stopped, so nothing is appended
     // while the base and pointers change; the page lives as long as the kernel.
     unsafe {
         unit.write64(regs::EVENT_LOG_BASE, regs::ring_base(phys));
@@ -63,8 +63,8 @@ pub(super) fn restart_log(index: usize, unit: &Unit) {
     if let Ok(words) = Frame::at(slot.load(Ordering::Acquire)) {
         words.zero();
     }
-    // SAFETY: eK@nonos.systems - logging is off while the pointers move, and
-    // the page stays the kernel's; nothing here maps or translates.
+    // SAFETY: eKisNonos <ekisanon@proton.me> - logging is off while the pointers move, and
+    // the page stays those of the kernel; nothing here maps or translates.
     unsafe {
         unit.write64(CONTROL, control & !EVENT_LOG_EN);
         unit.write64(regs::STATUS, regs::STATUS_EVENT_OVERFLOW);

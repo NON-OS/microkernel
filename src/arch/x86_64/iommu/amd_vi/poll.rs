@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Reading each unit's event log into the console. The VT-d fault poll calls
+//! Reading the event of each unit log into the console. The VT-d fault poll calls
 //! this on the same timer pace, with the same per-poll budget.
 
 use super::event::{self, Event};
@@ -59,7 +59,7 @@ pub fn drain_events() {
             }
             head = regs::ring_next(head);
         }
-        // SAFETY: eK@nonos.systems - the head only hands consumed slots back
+        // SAFETY: eKisNonos <ekisanon@proton.me> - the head only hands consumed slots back
         // to the unit; it maps nothing.
         unsafe { unit.write64(regs::EVENT_HEAD, regs::ring_offset(head)) };
         if unit.read64(regs::STATUS).unwrap_or(0) & regs::STATUS_EVENT_OVERFLOW != 0 {

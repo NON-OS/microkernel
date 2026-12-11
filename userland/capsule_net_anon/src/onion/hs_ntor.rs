@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The client half of hs-ntor (Tor's src/core/crypto/hs_ntor.c).
+//! The client half of hs-ntor (Tor src/core/crypto/hs_ntor.c).
 //!
 //! Pure: the two X25519 results are computed by the caller with the
 //! ephemeral key it holds, so this file never sees a secret scalar.
@@ -32,7 +32,7 @@ const M_HSEXPAND: &[u8] = b"tor-hs-ntor-curve25519-sha3-256-1:hs_key_expand";
 /// AES-256 keys (HS_NTOR_KEY_EXPANSION_KDF_OUT_LEN).
 pub const HOP_KEY_BYTES: usize = 128;
 
-/// The keys INTRODUCE1's encrypted part is sealed with.
+/// The keys the encrypted part of INTRODUCE1 is sealed with.
 pub struct IntroKeys {
     pub enc: [u8; 32],
     pub mac: [u8; 32],
@@ -46,7 +46,7 @@ impl Drop for IntroKeys {
 }
 
 /// hs_ntor_client_get_introduce1_keys, given `dh_bx` = EXP(B, x). `auth` is
-/// the introduction point's auth key, `client` our X, `enc` the service's
+/// the auth key of the introduction point, `client` our X, `enc` the service
 /// B at that point.
 pub fn intro_keys(
     dh_bx: &[u8; 32],
@@ -66,7 +66,7 @@ pub fn intro_keys(
 }
 
 /// hs_ntor_client_get_rendezvous1_keys and the key expansion: the hop keys
-/// when the service's `server_auth` from RENDEZVOUS2 matches, `None` when
+/// when the service `server_auth` from RENDEZVOUS2 matches, `None` when
 /// it does not or either X25519 result is all zero.
 pub fn rend_keys(
     dh_yx: &[u8; 32],
@@ -111,7 +111,7 @@ pub fn rend_keys(
 
 fn wipe(bytes: &mut [u8]) {
     for byte in bytes.iter_mut() {
-        /* SAFETY: eK@nonos.systems. Handshake secrets, wiped with a store
+        /* SAFETY: eKisNonos <ekisanon@proton.me>. Handshake secrets, wiped with a store
          * the optimiser may not remove. */
         unsafe { core::ptr::write_volatile(byte, 0) };
     }

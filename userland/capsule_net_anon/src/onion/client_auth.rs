@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Client authorization: reaching a service that encrypts its descriptor's
+//! Client authorization: reaching a service that encrypts its descriptor
 //! inner layer to a list of clients (rend-spec-v3 section 2.5.1.2, the
-//! fork's build_descriptor_cookie_keys and decrypt_descriptor_cookie).
+//! fork build_descriptor_cookie_keys and decrypt_descriptor_cookie).
 //!
 //! The service puts one `auth-client` line per authorized client in the
 //! middle layer, each holding the descriptor cookie encrypted to that
@@ -42,7 +42,7 @@ pub const COOKIE_BYTES: usize = 16;
 /// past that is not a descriptor anybody would publish.
 const AUTH_CLIENTS_MAX: usize = 1024;
 
-/// One client's key for one service, from a line in Tor's
+/// The key of one client for one service, from a line in Tor
 /// `.auth_private` format: `<address>:descriptor:x25519:<base32 secret>`.
 pub struct ClientKey {
     pub identity: [u8; 32],
@@ -86,7 +86,7 @@ pub fn parse_key(line: &[u8]) -> Option<ClientKey> {
     Some(ClientKey { identity, secret })
 }
 
-/// The middle layer's client list: the service's ephemeral key and every
+/// The client list of the middle layer: the service ephemeral key and every
 /// `auth-client` entry (client id, IV, encrypted cookie).
 pub struct AuthLayer {
     pub ephemeral: [u8; 32],
@@ -124,7 +124,7 @@ pub fn auth_layer(middle: &[u8]) -> Option<AuthLayer> {
     Some(AuthLayer { ephemeral: ephemeral?, clients })
 }
 
-/// The descriptor cookie, given `seed` = X25519(client secret, the layer's
+/// The descriptor cookie, given `seed` = X25519(client secret, the layer
 /// ephemeral key). Every entry is compared, in constant time, so the time
 /// taken does not say which line is ours. `None` when no entry is.
 pub fn cookie(
@@ -185,7 +185,7 @@ fn base32_key(text: &[u8]) -> Option<[u8; 32]> {
 
 pub(crate) fn wipe(bytes: &mut [u8]) {
     for byte in bytes.iter_mut() {
-        /* SAFETY: eK@nonos.systems. Client secrets and cookie keys, wiped
+        /* SAFETY: eKisNonos <ekisanon@proton.me>. Client secrets and cookie keys, wiped
          * with a store the optimiser may not remove. */
         unsafe { core::ptr::write_volatile(byte, 0) };
     }

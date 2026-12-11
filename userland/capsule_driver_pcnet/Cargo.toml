@@ -1,7 +1,7 @@
 # NONOS userland: capsule_driver_pcnet
 #
 # Userland AMD PCnet (Am79C970A / Am79C973, 1022:2000) driver capsule:
-# VirtualBox's default NIC and QEMU's `pcnet`. Drives the part through the
+# VirtualBox default NIC and QEMU `pcnet`. Drives the part through the
 # kernel hardware broker (MkDeviceList / MkDeviceClaim / MkMmioMap /
 # MkDmaMap) over its memory-mapped register window. Frames only; the wire
 # protocol is the one net.core speaks to every wired card.
@@ -12,7 +12,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland AMD PCnet driver capsule"
 
 [[bin]]

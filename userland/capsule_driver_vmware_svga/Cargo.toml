@@ -1,8 +1,8 @@
 # NONOS userland: capsule_driver_vmware_svga
 #
-# Userland SVGA II (15ad:0405) display driver capsule: VMware's adapter,
-# VirtualBox's VMSVGA and QEMU's vmware-svga. It sets the mode, keeps the
-# compositor's surface in its own memory, copies damaged rectangles into the
+# Userland SVGA II (15ad:0405) display driver capsule: The adapter of VMware,
+# VirtualBox VMSVGA and QEMU vmware-svga. It sets the mode, keeps the
+# the surface of the compositor in its own memory, copies damaged rectangles into the
 # framebuffer and asks the host to redraw them through the FIFO. It serves
 # the compositor the display wire (nonos_gfx_serve), as bga and virtio-gpu do.
 
@@ -12,7 +12,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland VMware SVGA II display driver capsule"
 
 [[bin]]

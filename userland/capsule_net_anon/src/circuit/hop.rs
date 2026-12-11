@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One hop's keystreams, digests and windows.
+//! One hop keystreams, digests and windows.
 
 use nonos_aes::{Ctr128Be, Ctr256Be};
 
@@ -24,7 +24,7 @@ use crate::ntor::KEY_MATERIAL_BYTES;
 
 use super::hop_crypto::{Keystream, RunningDigest};
 
-/// One hop's crypto: a keystream and a running digest in each direction.
+/// The crypto of one hop: a keystream and a running digest in each direction.
 pub struct Hop {
     pub forward: Keystream,
     pub backward: Keystream,
@@ -69,7 +69,7 @@ impl Hop {
     }
 
     /*
-     * The onion service's own hop, from the 128 bytes hs-ntor expands to:
+     * The hop of the onion service, from the 128 bytes hs-ntor expands to:
      * `Df || Db` as 32 byte seeds of SHA3-256 digests, then `Kf || Kb` as
      * AES-256 keys. The client side keeps them in that order; only the
      * service reverses them (relay_crypto_init, reverse = is_service_side).
@@ -90,8 +90,8 @@ impl Hop {
             RunningDigest::Sha3(backward_digest),
         );
         for byte in forward_key.iter_mut().chain(backward_key.iter_mut()) {
-            /* SAFETY: eK@nonos.systems. Copies of hop keys, now in the
-             * cipher's schedule; the stack copies are wiped. */
+            /* SAFETY: eKisNonos <ekisanon@proton.me>. Copies of hop keys, now in the
+             * the schedule of cipher; the stack copies are wiped. */
             unsafe { core::ptr::write_volatile(byte, 0) };
         }
         hop

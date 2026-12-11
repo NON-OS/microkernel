@@ -41,7 +41,7 @@ pub(super) fn build(
         if off + ENTRY_LEN > buf.len() {
             break;
         }
-        // SAFETY: eK@nonos.systems - `off + ENTRY_LEN` is inside the buffer the
+        // SAFETY: eKisNonos <ekisanon@proton.me> - `off + ENTRY_LEN` is inside the buffer the
         // kernel filled with `count` repr(C) entries.
         let e: ProcStatEntry =
             unsafe { core::ptr::read_unaligned(buf.as_ptr().add(off) as *const ProcStatEntry) };

@@ -1,10 +1,10 @@
 # NØNOS userland: capsule_linux
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # The Linux personality. ForeignExec is the whole point of this capsule
 # and no other capsule holds it: it is the right to create a process the
 # kernel has not verified, build its address space, and answer the calls
-# it makes. Crypto is there for getrandom, Debug for the guest's console
+# it makes. Crypto is there for getrandom, Debug for the guest console
 # until the file layer carries it, and the rest is the ordinary capsule
 # floor.
 #
@@ -13,16 +13,16 @@
 # Without it MkLocalSign is refused, every package goes into the store
 # with no trailer, and the exec gate then refuses all of them: the
 # marketplace installs software that can never run. It is a narrow
-# right. The trailer is made against the machine's own root, and that
+# right. The trailer is made against the root of the machine, and that
 # root verifies nothing until a human confirms a code on the console,
 # which lapses at the next boot.
 #
 # = CoreExec 0x1 | IPC 0x8 | Memory 0x10 | Crypto 0x20 | FileSystem 0x40
 #   | Debug 0x100 | GfxQuery 0x800 | GfxCreate 0x1000 | StoreWrite 0x4000000
 #   | ForeignExec 0x100000000 = 0x104001979
-# FileSystem and StoreWrite are the data volume's: a guest reads a model
+# FileSystem and StoreWrite are those of the data volume: a guest reads a model
 # under /models, and the personality imports a model it pins.
-# GfxQuery and GfxCreate are what any windowed app holds, for a guest's
+# GfxQuery and GfxCreate are what any windowed app holds, for a guest
 # Wayland surface; it presents through the compositor, so no GfxPresent.
 
 CAPSULE_SLUG             := linux
@@ -42,7 +42,7 @@ CAPSULE_REPLY_ENDPOINT   := reply:4937:endpoint.app.linux.reply
 # terminal runs a Qwen tier in, as its own child
 # (src/userspace/capsule_linux/terminal/roles.rs); 4944/4945 belong to a Linux
 # guest (Guests.mk), so they start at 4946. No role but install holds
-# Network: a run's guests reach the anonymity network on the grant their
+# Network: the guests of a run reach the anonymity network on the grant their
 # front makes (design/network-grant.md).
 CAPSULE_INSTANCE_ENDPOINTS := service:4938:app.linux.install reply:4939:endpoint.app.linux.install.reply service:4942:app.linux.run reply:4943:endpoint.app.linux.run.reply service:5100:app.linux.term reply:5101:endpoint.app.linux.term.reply service:4946:app.linux.term.1 reply:4947:endpoint.app.linux.term.1.reply service:4948:app.linux.term.2 reply:4949:endpoint.app.linux.term.2.reply
 CAPSULE_REQUIRED_CAPS    := 0x104001979
@@ -56,8 +56,8 @@ CAPSULE_REQUIRED_CAPS    := 0x104001979
 CAPSULE_OPTIONAL_CAPS    := 0x600000004
 CAPSULE_CAPS_CEILING     := 0x70400197D
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_linux
-# Development images only (tools/nix/capsules-dev.json): Alpine's mirror is
-# the host's relay at 10.0.2.2:8080, dialled directly (docs/build/dev-mirror.md).
+# Development images only (tools/nix/capsules-dev.json): The mirror of Alpine is
+# the relay of the host at 10.0.2.2:8080, dialled directly (docs/build/dev-mirror.md).
 CAPSULE_DEV_CARGO_FEATURES := dev-mirror
 
 include nonos-mk/capsule.mk

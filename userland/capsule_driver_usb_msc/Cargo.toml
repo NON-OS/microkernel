@@ -1,5 +1,5 @@
 # NONOS userland: capsule_driver_usb_msc
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # USB Mass Storage class capsule. It sits above driver.xhci0 and owns
 # USB BOT/SCSI command framing plus MSC descriptor classification. It
@@ -11,7 +11,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland USB Mass Storage class driver capsule"
 
 [[bin]]

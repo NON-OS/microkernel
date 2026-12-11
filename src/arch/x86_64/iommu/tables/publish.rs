@@ -24,8 +24,8 @@ use crate::memory::unified::phys_to_virt;
 const LINE: usize = 64;
 const PAGE: usize = 4096;
 
-/// Flush the table page at `table_phys` when the unit's walks are not
-/// coherent. Without it a unit reading memory directly sees the entry's
+/// Flush the table page at `table_phys` when the walks of the unit are not
+/// coherent. Without it a unit reading memory directly sees the entry
 /// previous value: a mapping that never appears, or an unmap that never
 /// happens while the frame behind it is reused.
 pub fn publish(table_phys: u64) {
@@ -40,14 +40,14 @@ pub fn publish(table_phys: u64) {
     };
     for offset in (0..PAGE).step_by(LINE) {
         let line = virt.as_u64() as usize + offset;
-        // SAFETY: eK@nonos.systems - `line` lies inside the directmap view of a
+        // SAFETY: eKisNonos <ekisanon@proton.me> - `line` lies inside the directmap view of a
         // table frame this module owns; clflush writes back and drops the line
         // and changes no memory contents.
         unsafe {
             core::arch::asm!("clflush [{}]", in(reg) line, options(nostack, preserves_flags));
         }
     }
-    // SAFETY: eK@nonos.systems - a fence has no memory operands; it orders the
+    // SAFETY: eKisNonos <ekisanon@proton.me> - a fence has no memory operands; it orders the
     // flushes above before whatever invalidation the caller issues next.
     unsafe {
         core::arch::asm!("mfence", options(nostack, preserves_flags));

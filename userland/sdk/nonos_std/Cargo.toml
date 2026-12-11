@@ -1,8 +1,8 @@
 # NØNOS sovereign standard library
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # A std-shaped standard library implemented entirely on NØNOS primitives.
-# NØNOS depends on no external std: this crate is the platform's own. Crates
+# NØNOS depends on no external std: this crate is the platform. Crates
 # are ported to it by using `nonos_std` in place of `std`.
 
 [package]
@@ -11,7 +11,7 @@ version = "0.2.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NØNOS sovereign standard library"
 
 [lib]
@@ -22,5 +22,5 @@ path = "src/lib.rs"
 nonos_libc = { package = "nonos_userland_libc", path = "../../libc" }
 hashbrown = { version = "0.14", default-features = false }
 # The network the person chose, read the way every capsule holding Network
-# reads it: an app's connection follows it (src/net/way.rs).
+# reads it: the connection of an app follows it (src/net/way.rs).
 nonos_route_link = { path = "../../nonos_route_link" }

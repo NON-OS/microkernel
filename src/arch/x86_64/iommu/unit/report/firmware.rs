@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Firmware's protection let go at probe: under the development opt-in
+//! The protection of Firmware let go at probe: under the development opt-in
 //! alone, and never against the DMAR platform opt-in (iommu::handover).
 //! Otherwise bring-up lets the protected regions go once its tables are live.
 
@@ -31,7 +31,7 @@ pub(super) fn release_at_probe(units: &[UnitInfo]) {
         return;
     }
     for info in units {
-        // SAFETY: eK@nonos.systems - the development opt-in alone, which
+        // SAFETY: eKisNonos <ekisanon@proton.me> - the development opt-in alone, which
         // accepts unrestricted DMA; the posture line names it.
         match unsafe { release_from_firmware(&info.unit) } {
             Ok(r) if r.protected_regions || r.translation => {

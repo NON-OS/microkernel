@@ -1,8 +1,8 @@
 # NONOS userland: capsule_driver_fido
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # USB FIDO2 security key capsule, driver.fido0: a CTAPHID
-# key on any USB host's port (root or virtual), its CTAP2 requests
+# key on the port of any USB host (root or virtual), its CTAP2 requests
 # passed through for one client at a time.
 
 [package]
@@ -11,7 +11,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland USB FIDO2 security key capsule"
 
 [[bin]]

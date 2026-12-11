@@ -26,14 +26,14 @@ use crate::process::userspace::types::UserContext;
 /// FXSAVE area the trampoline reloads the FPU from on the way out.
 ///
 /// When the trap originated from CPL=3, this function snapshots the
-/// frame onto the current PCB's `saved_user_context` so the scheduler
+/// frame onto the current PCB `saved_user_context` so the scheduler
 /// resume hook can iretq back into the capsule via
 /// `restore_user_context_iretq`. Replaces any prior snapshot: a
 /// later context write overwrites earlier ones, and the scheduler
 /// `take()`s the most recent one.
 #[no_mangle]
 pub(crate) extern "C" fn timer_trap_handler(ctx: *mut UserContext, fx: *mut u8) {
-    // SAFETY: eK@nonos.systems: `ctx` was produced by the trampoline
+    // SAFETY: eKisNonos <ekisanon@proton.me>: `ctx` was produced by the trampoline
     // above and points at 160 bytes of valid stack memory laid out as
     // the leading fields of `UserContext`. We read those fields here;
     // `fs_base` and `gs_base` (the trailing 16 bytes of the full

@@ -24,7 +24,7 @@
 //! exact image that was verified and booted, not a copy read back off the
 //! medium it came from. That is what lets an install need no source disk
 //! and no USB storage driver. Beside the two images go the records the
-//! kernel checks the loader against and the release's approval of the
+//! kernel checks the loader against and the release approval of the
 //! kernel, without which an installed disk would not boot as this one did.
 
 use super::errnos::{ERRNO_FAULT, ERRNO_NOENT};
@@ -32,8 +32,8 @@ use super::{install_source_modules, install_source_records, install_source_windo
 
 pub use super::install_source_kinds::*;
 
-/* The modules an installer is given, beside the firmware package's files.
- * The TCG log is not among them: it records this machine's firmware, which
+/* The modules an installer is given, beside the files of the firmware package.
+ * The TCG log is not among them: it records the firmware of this machine, which
  * an installed disk measures afresh. */
 const SERVED: [u32; 6] = [
     KIND_LOADER_IMAGE,
@@ -64,7 +64,7 @@ pub fn sys_install_source(kind: u64, offset: u64, out_ptr: u64, out_len: u64) ->
     if want == 0 {
         return 0;
     }
-    // SAFETY: eK@nonos.systems - `base..base+size` was recorded by the loader
+    // SAFETY: eKisNonos <ekisanon@proton.me> - `base..base+size` was recorded by the loader
     // from an allocation it owned, `offset + want <= size` is checked above,
     // and the directmap covers every physical address the loader can hand us.
     let src = unsafe { core::slice::from_raw_parts(virt.as_u64() as *const u8, want as usize) };

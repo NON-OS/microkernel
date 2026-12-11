@@ -1,5 +1,5 @@
 # NONOS userland: capsule_vfs
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # VFS authority as a userland capsule. Owns path resolution, the fd
 # table, and per-fd backing routing. State is capsule-bounded;
@@ -11,7 +11,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS VFS capsule, userland filesystem authority"
 
 [[bin]]

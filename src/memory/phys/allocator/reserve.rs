@@ -11,8 +11,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Taking frames out of the allocator's hands for good: the holes between
-//! the firmware's usable regions, and pools other allocators own.
+//! Taking frames out of the hands of the allocator for good: the holes between
+//! the firmware usable regions, and pools other allocators own.
 
 use super::super::bitmap;
 use super::super::constants::PAGE_SIZE_U64;
@@ -20,7 +20,7 @@ use super::super::types::AllocatorState;
 use super::super::usable_span::walk_usable;
 
 /// Mark every frame that overlaps `[start, end)` and lies in the managed
-/// span as in use. Frames outside the span are not the allocator's anyway.
+/// span as in use. Frames outside the span are not the allocator anyway.
 pub fn reserve_range(state: &mut AllocatorState, start: u64, end: u64) {
     if !state.is_initialized() || end <= start {
         return;
@@ -34,7 +34,7 @@ pub fn reserve_range(state: &mut AllocatorState, start: u64, end: u64) {
     let from = ((first - state.frame_start) / PAGE_SIZE_U64) as usize;
     let count = (last - first).div_ceil(PAGE_SIZE_U64) as usize;
     /*
-     * SAFETY: eK@nonos.systems - `from + count` frames lie inside the managed
+     * SAFETY: eKisNonos <ekisanon@proton.me> - `from + count` frames lie inside the managed
      * span, so every bit is inside the bitmap sized for that span.
      */
     unsafe {
@@ -49,8 +49,8 @@ pub fn phys_reserve(start: u64, end: u64) {
 
 /*
  * Reserve every frame of the managed span that no usable region of the boot
- * map covers, and count the rest as the machine's RAM, before anything is
- * allocated or reserved for the kernel's own use. `sorted` is the map's
+ * map covers, and count the rest as the RAM of the machine, before anything is
+ * allocated or reserved for the use of the kernel. `sorted` is the map
  * usable regions, ordered by start.
  */
 pub fn phys_keep_usable(sorted: &[(u64, u64)]) {

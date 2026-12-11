@@ -1,5 +1,5 @@
 # NONOS userland: capsule_power
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Power management capsule. Exposes reboot and shutdown to other
 # capsules via IPC. Reboot lands real on every x86 (ACPI reset reg,
@@ -13,7 +13,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS power-management capsule"
 
 [[bin]]

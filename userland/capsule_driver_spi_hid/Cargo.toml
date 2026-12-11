@@ -1,8 +1,8 @@
 # NONOS userland: capsule_driver_spi_hid
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
-# HID over SPI: a touchpad or keyboard on driver.spi0's bus, as the
-# firmware's serial-bus record names it, its reports decoded and posted by
+# HID over SPI: a touchpad or keyboard on the bus of driver.spi0, as the
+# firmware serial-bus record names it, its reports decoded and posted by
 # the same code as HID over I2C.
 
 [package]
@@ -11,7 +11,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland HID-over-SPI class capsule"
 
 [[bin]]

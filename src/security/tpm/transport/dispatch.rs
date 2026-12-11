@@ -28,7 +28,7 @@ use crate::security::tpm::{crb, fifo};
 /// logged again on every command. The lock also makes one command at a time
 /// the rule. Two callers interleaving bytes in one FIFO, or one ringing the
 /// CRB doorbell while the other is still writing, would each get the
-/// other's response.
+/// the response of other.
 static PART: Mutex<Option<Result<Interface, TpmError>>> = Mutex::new(None);
 
 /// Run one command and copy the response into `out`.
@@ -40,10 +40,10 @@ pub unsafe fn transact(cmd: &[u8], out: &mut [u8]) -> Result<usize, TpmError> {
     let found = *part.get_or_insert_with(detect);
     let interface = found?;
     match interface {
-        // SAFETY: eK@nonos.systems - the caller accepted the command's
+        // SAFETY: eKisNonos <ekisanon@proton.me> - the caller accepted the command
         // meaning; the lock held here makes this the only transaction.
         Interface::Fifo => unsafe { fifo::transact(cmd, out) },
-        // SAFETY: eK@nonos.systems - as above.
+        // SAFETY: eKisNonos <ekisanon@proton.me> - as above.
         Interface::Crb => unsafe { crb::transact(cmd, out) },
     }
 }

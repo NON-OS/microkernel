@@ -16,7 +16,7 @@
 
 //! The two calls that draw randomness: a key pair, and a hedged signature.
 //! Each refuses its result when any draw it made failed, since the C never
-//! checks. A refused key pair's secret key is wiped as it drops; a refused
+//! checks. A refused the secret key of key pair is wiped as it drops; a refused
 //! signature is wiped before the error is returned.
 
 use super::constants::{PUBLICKEY_BYTES, SECRETKEY_BYTES, SIGNATURE_BYTES};
@@ -29,7 +29,7 @@ use crate::crypto::pqclean_support::drew_cleanly;
 pub fn ml_dsa_65_keypair() -> Result<MlDsa65KeyPair, MlDsa65Error> {
     let mut pk = MlDsa65PublicKey { bytes: [0u8; PUBLICKEY_BYTES] };
     let mut sk = MlDsa65SecretKey { bytes: [0u8; SECRETKEY_BYTES] };
-    // SAFETY: eK@nonos.systems - both buffers are the sizes the C writes.
+    // SAFETY: eKisNonos <ekisanon@proton.me> - both buffers are the sizes the C writes.
     let (rc, clean) =
         drew_cleanly(|| unsafe { ffi::keypair(pk.bytes.as_mut_ptr(), sk.bytes.as_mut_ptr()) });
     match (clean, rc) {
@@ -42,7 +42,7 @@ pub fn ml_dsa_65_keypair() -> Result<MlDsa65KeyPair, MlDsa65Error> {
 pub fn ml_dsa_65_sign(sk: &MlDsa65SecretKey, msg: &[u8]) -> Result<MlDsa65Signature, MlDsa65Error> {
     let mut sig = MlDsa65Signature { bytes: [0u8; SIGNATURE_BYTES] };
     let mut siglen: usize = 0;
-    // SAFETY: eK@nonos.systems - `sig` holds SIGNATURE_BYTES, the most the
+    // SAFETY: eKisNonos <ekisanon@proton.me> - `sig` holds SIGNATURE_BYTES, the most the
     // C writes; `sk` is a whole secret key.
     let (rc, clean) = drew_cleanly(|| unsafe {
         let (m, n) = (msg.as_ptr(), msg.len());
@@ -54,7 +54,7 @@ pub fn ml_dsa_65_sign(sk: &MlDsa65SecretKey, msg: &[u8]) -> Result<MlDsa65Signat
         _ => MlDsa65Error::FfiError,
     };
     for b in &mut sig.bytes {
-        // SAFETY: eK@nonos.systems - a volatile store to a byte we own, so
+        // SAFETY: eKisNonos <ekisanon@proton.me> - a volatile store to a byte we own, so
         // the wipe is not dropped as dead.
         unsafe { core::ptr::write_volatile(b, 0) };
     }

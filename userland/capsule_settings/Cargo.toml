@@ -1,7 +1,7 @@
 # NONOS userland: capsule_settings
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
-# The Settings window: the policy store's editor, the Wi-Fi panel and what
+# The Settings window: the editor of the policy store, the Wi-Fi panel and what
 # this image and machine report, on `nonos_app_skeleton`. README.md has
 # each section and the keys.
 
@@ -11,7 +11,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 build = "build.rs"
 description = "NONOS settings capsule"
 
@@ -22,7 +22,7 @@ path = "src/main.rs"
 [dependencies]
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nonos_app_skeleton = { path = "../app_skeleton" }
-# The audio service's wire format, for the Sound page's output device row.
+# The wire format of the audio service, for the output device row of the Sound page.
 nonos_audio_proto = { path = "../audio_proto" }
 # NBTC v1, for the Bluetooth page: what driver.bt_usb0 answers.
 nonos_bt_proto = { path = "../bt_proto" }

@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Starting every port's link after the HBA reset.
+//! Starting the link of every port after the HBA reset.
 //!
 //! On an HBA with staggered spin-up (CAP.SSS, which most laptop PCHs set,
-//! Gemini Lake's among them), the reset leaves PxCMD.SUD clear on every port.
+//! Gemini Lake among them), the reset leaves PxCMD.SUD clear on every port.
 //! With SUD clear the port sends no COMRESET, so its link never starts and
 //! PxSSTS.DET reads 0 whether a disk is there or not. A walk that brought up
 //! only ports whose DET already read 3 found no disk at all. Linux sets SUD
@@ -35,7 +35,7 @@ pub fn spin_up(regs: Regs, cap: u32, pi: u32, count: u8) {
     for i in (0..core::cmp::min(count as usize, MAX_PORTS)).filter(|i| pi & (1u32 << i) != 0) {
         let at = PORT_BASE + i as u32 * PORT_STRIDE + PORT_CMD;
         /*
-         * SAFETY: eK@nonos.systems - `regs` maps this controller's ABAR and
+         * SAFETY: eKisNonos <ekisanon@proton.me> - `regs` maps the ABAR of this controller and
          * `pi` holds only ports whose registers lie inside the window.
          */
         unsafe {

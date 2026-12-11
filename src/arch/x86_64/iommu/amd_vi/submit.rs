@@ -29,7 +29,7 @@ use crate::arch::x86_64::iommu::regs::offsets::COMMAND_MS;
 use crate::arch::x86_64::iommu::tables::view::Frame;
 use crate::arch::x86_64::iommu::unit::clock::wait_ms;
 
-/// Returns once unit `index` stored this batch's sequence, which it does
+/// Returns once unit `index` stored the sequence of this batch, which it does
 /// only after every command before the wait completed.
 pub(super) fn submit(index: usize, batch: &[Command]) -> Result<(), AmdViError> {
     let unit = units().get(index).ok_or(AmdViError::NotPresent)?;
@@ -55,7 +55,7 @@ pub(super) fn submit(index: usize, batch: &[Command]) -> Result<(), AmdViError> 
     }
     ring.tail = tail;
     compiler_fence(Ordering::SeqCst);
-    // SAFETY: eK@nonos.systems - every slot below the new tail holds a command
+    // SAFETY: eKisNonos <ekisanon@proton.me> - every slot below the new tail holds a command
     // written above; the commands only invalidate caches.
     unsafe { unit.write64(regs::CMD_TAIL, regs::ring_offset(ring.tail)) };
     let store = Frame::at(ring.store_phys).map_err(|_| AmdViError::TableUnreachable)?;

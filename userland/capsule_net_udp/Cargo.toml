@@ -1,5 +1,5 @@
 # NONOS userland: capsule_net_udp
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # UDP transport capsule. Talks to `capsule_net_ip` for L3, exposes
 # the `net.udp` endpoint to caller capsules and to the
@@ -12,7 +12,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland UDP transport capsule"
 
 [[bin]]

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The PCRs read and quoted together. The values are read first, then
-//! quoted, then the quote's digest is checked against them: a value the
+//! quoted, then the digest of the quote is checked against them: a value the
 //! document carries is one the TPM signed. A PCR extended between the read
 //! and the quote moves the digest; the pair is taken once more, and a
 //! second disagreement is refused rather than handed out.
@@ -42,13 +42,13 @@ pub(super) struct Quoted {
 pub(super) fn quote_pcrs(ak: u32, qualifying: &[u8]) -> Result<Quoted, AttestDocError> {
     let read = || read_pcrs(&QUOTED_PCRS).map_err(|_| AttestDocError::PcrRead);
     let cmd = build_quote(ak, qualifying, &QUOTED_PCRS);
-    // SAFETY: eK@nonos.systems - a quote reads PCR state and signs it. It
+    // SAFETY: eKisNonos <ekisanon@proton.me> - a quote reads PCR state and signs it. It
     // creates no objects and changes no key material.
     let quote = |buf: &mut [u8]| unsafe { transact_resending(&cmd, buf) };
     quote_with(qualifying, read, |buf| quote(buf).map_err(AttestDocError::Tpm))
 }
 
-/// The same over any read and quote: the TPM's, or a test's.
+/// The same over any read and quote: those of the TPM, or those of a test.
 pub(super) fn quote_with(
     qualifying: &[u8],
     mut read: impl FnMut() -> Result<[[u8; 32]; QUOTED_PCRS.len()], AttestDocError>,

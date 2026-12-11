@@ -1,5 +1,5 @@
 # NONOS userland: capsule_driver_e1000
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Userland Intel 8254x ("e1000") gigabit driver capsule. Drives a
 # real e1000-class NIC (vendor 0x8086, device 0x100E in QEMU) through
@@ -15,7 +15,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland Intel e1000 driver capsule"
 
 [[bin]]

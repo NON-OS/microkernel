@@ -1,5 +1,5 @@
 # NØNOS runtime example: service
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # A service capsule: register a named endpoint, then loop receiving
 # requests and replying with the same bytes (echo). Declares CoreExec,
@@ -11,7 +11,7 @@ version = "0.2.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NØNOS runtime example: service capsule"
 
 [[bin]]

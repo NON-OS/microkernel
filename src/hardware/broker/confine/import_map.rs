@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! An imported surface's runs into its importer's domain, read only, at one
+//! An imported surface runs into the domain of its importer, read only, at one
 //! IOVA run (dma/import). Never a physical address: a device no domain
 //! confines is refused, whatever the posture.
 
@@ -30,11 +30,11 @@ struct InDomain<'a>(&'a IommuDomain);
 
 impl Space for InDomain<'_> {
     fn map(&mut self, iova: u64, phys: u64, len: u64) -> Step {
-        // SAFETY: eK@nonos.systems - `[phys, phys+len)` is a run of a surface's
-        // frames, which the importer's attach keeps allocated until the import
+        // SAFETY: eKisNonos <ekisanon@proton.me> - `[phys, phys+len)` is a run of a surface
+        // frames, which the attach of the importer keeps allocated until the import
         // is taken out (dma/import drops it before the attach goes), and which
         // are quarantined if that unmap fails. `[iova, iova+len)` is fresh from
-        // this domain's allocator; both are page aligned. The device reads only.
+        // the allocator of this domain; both are page aligned. The device reads only.
         let access = IommuProtection { read: DEVICE_READS, write: DEVICE_WRITES, mmio: false };
         match unsafe { self.0.map(iova, PhysAddr::new(phys), len as usize, access) } {
             Ok(()) => Step::Mapped,

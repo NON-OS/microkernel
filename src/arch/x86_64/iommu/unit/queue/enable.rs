@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Putting a unit's invalidations on its queue (VT-d 3.4, 6.5.2): tail to
+//! Putting the invalidations of a unit on its queue (VT-d 3.4, 6.5.2): tail to
 //! zero, the queue address, then QIE, then wait for QIES, since the address
 //! may only change while the queue is off.
 
@@ -26,7 +26,7 @@ use crate::arch::x86_64::iommu::types::VtdError;
 use crate::arch::x86_64::iommu::unit::access::RemapUnit;
 use crate::arch::x86_64::iommu::unit::clock::wait_ms;
 
-/// Start the unit's queue. `Ok(false)` when the unit has none (ECAP.QI
+/// Start the queue of the unit. `Ok(false)` when the unit has none (ECAP.QI
 /// clear), which leaves it on register-based invalidation.
 ///
 /// # Safety
@@ -38,7 +38,7 @@ pub unsafe fn enable(unit: &RemapUnit) -> Result<bool, VtdError> {
     let slot = slot_of(unit).ok_or(VtdError::NotPresent)?;
     let mut queue = slot.lock();
     queue.live = false;
-    // SAFETY: eK@nonos.systems - the lock is held, so nothing submits.
+    // SAFETY: eKisNonos <ekisanon@proton.me> - the lock is held, so nothing submits.
     unsafe { disable(unit)? };
     if queue.ring_phys == 0 {
         // Kept across a second enable: a page the unit was pointed at is
@@ -47,7 +47,7 @@ pub unsafe fn enable(unit: &RemapUnit) -> Result<bool, VtdError> {
         queue.status_phys = allocate_table()?;
     }
     queue.tail = 0;
-    // SAFETY: eK@nonos.systems - the ring is a page this module owns for the
+    // SAFETY: eKisNonos <ekisanon@proton.me> - the ring is a page this module owns for the
     // life of the kernel, and with the tail at zero the unit fetches nothing.
     unsafe {
         unit.write64(offsets::IQT, 0);

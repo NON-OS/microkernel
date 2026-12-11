@@ -1,5 +1,5 @@
 # NONOS userland: capsule_driver_xhci
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # xHCI USB host controller driver as a CPL=3 capsule. Drives a
 # PCI xHCI device (class 0x0C subclass 0x03 prog-if 0x30) through
@@ -14,7 +14,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland xHCI host controller driver capsule"
 
 [[bin]]

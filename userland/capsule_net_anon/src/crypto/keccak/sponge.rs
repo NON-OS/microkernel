@@ -76,7 +76,7 @@ impl Drop for Sponge {
     fn drop(&mut self) {
         for lane in self.state.iter_mut() {
             /*
-             * SAFETY: eK@nonos.systems. The state has absorbed key material
+             * SAFETY: eKisNonos <ekisanon@proton.me>. The state has absorbed key material
              * (descriptor secrets, hs-ntor inputs), so it is wiped with a
              * store the optimiser may not remove.
              */

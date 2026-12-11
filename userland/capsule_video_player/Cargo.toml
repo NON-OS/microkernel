@@ -1,5 +1,5 @@
 # NONOS userland: capsule_video_player
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Motion-JPEG AVI playback. Streams frames from the VFS through a
 # bounded window, decodes with `zune-jpeg`, letterboxes to the surface.
@@ -11,7 +11,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS video player capsule"
 
 [[bin]]

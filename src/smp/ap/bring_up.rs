@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! An AP's own CPU state, set up with interrupts masked, from its LAPIC to
+//! The CPU state of an AP, set up with interrupts masked, from its LAPIC to
 //! its per-CPU base; `bring_up_late` goes on from there to its timer.
 
 use super::park::checkpoint;
@@ -26,11 +26,11 @@ use crate::smp::state::CPU_DESCRIPTORS;
 /// # Safety
 /// Once per AP from `ap_entry`, its claim passed, interrupts masked.
 pub(super) unsafe fn bring_up(cpu_id: u32) -> super::user_setup::Prepared {
-    // This AP's LAPIC comes out of INIT/SIPI software-disabled. The mode and
+    // The LAPIC of this AP comes out of INIT/SIPI software-disabled. The mode and
     // MMIO mapping were adopted from the BSP before the SIPI, so only the
     // per-CPU register programming runs here.
-    // SAFETY: eK@nonos.systems - runs once on this AP before any interrupt is
-    // enabled, and touches only this CPU's own LAPIC registers.
+    // SAFETY: eKisNonos <ekisanon@proton.me> - runs once on this AP before any interrupt is
+    // enabled, and touches the LAPIC registers of only this CPU.
     CPU_DESCRIPTORS[cpu_id as usize].set_stage(crate::smp::Stage::ApEntered);
     checkpoint(cpu_id);
     #[cfg(any(feature = "nonos-smp-park-proof", feature = "nonos-smp-stuck-proof"))]
@@ -43,14 +43,14 @@ pub(super) unsafe fn bring_up(cpu_id: u32) -> super::user_setup::Prepared {
     // Before anything else that could ask which CPU it is running on. The
     // answer comes out of this block through the per-CPU register, and that
     // register is installed here; until it is, this AP would be answered with
-    // the boot CPU's number and would read and write the boot CPU's state.
-    // `cpu_id` is the index the BSP wrote into this AP's boot context, so it
+    // the boot the number of CPU and would read and write the boot the state of CPU.
+    // `cpu_id` is the index the BSP wrote into the boot context of this AP, so it
     // is known without having to look it up.
     crate::smp::percpu::init_ap(cpu_id as usize);
     checkpoint(cpu_id);
 
-    // SAFETY: eK@nonos.systems - GDT and TSS must be loaded before anything
-    // that can fault. `cpu_id` indexes this AP's own per-CPU structures, which
+    // SAFETY: eKisNonos <ekisanon@proton.me> - GDT and TSS must be loaded before anything
+    // that can fault. `cpu_id` indexes the per-CPU structures of this AP, which
     // the BSP allocated before releasing it.
     unsafe {
         let _ = crate::arch::x86_64::cpu::init_ap(cpu_id as u16, apic_id);
@@ -59,7 +59,7 @@ pub(super) unsafe fn bring_up(cpu_id: u32) -> super::user_setup::Prepared {
     crate::arch::set_percpu_base(crate::smp::percpu::current().self_ptr);
     checkpoint(cpu_id);
 
-    // SAFETY: eK@nonos.systems - same AP, same claim, interrupts still masked.
+    // SAFETY: eKisNonos <ekisanon@proton.me> - same AP, same claim, interrupts still masked.
     let user = unsafe { super::bring_up_late::finish(cpu_id) };
     checkpoint(cpu_id);
 

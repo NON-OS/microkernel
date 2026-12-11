@@ -18,7 +18,7 @@
 //! One encrypted layer of a descriptor (decrypt_desc_layer in the fork).
 //!
 //! A layer is SALT (16) | ENCRYPTED | MAC (32). SHAKE-256 over the secret
-//! data, the subcredential, the revision counter, the salt and the layer's
+//! data, the subcredential, the revision counter, the salt and the layer
 //! constant gives a 32 byte AES-256 key, a 16 byte IV and a 32 byte MAC key.
 //! The MAC is checked before anything is decrypted.
 
@@ -76,7 +76,7 @@ pub fn open(blob: &[u8], secret: &[u8], subcredential: &[u8; 32], revision: u64,
 
 fn wipe(bytes: &mut [u8]) {
     for byte in bytes.iter_mut() {
-        /* SAFETY: eK@nonos.systems. Layer keys, wiped with a store the
+        /* SAFETY: eKisNonos <ekisanon@proton.me>. Layer keys, wiped with a store the
          * optimiser may not remove. */
         unsafe { core::ptr::write_volatile(byte, 0) };
     }

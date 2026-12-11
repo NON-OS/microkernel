@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The floor shadow recorded after the machine's data volume opened
+//! The floor shadow recorded after the data volume of the machine opened
 //! (NKA-2026-006): the rollback index the loader accepted on this boot,
 //! kept in the key header when it is higher than the shadow there. The
 //! loader holds its floor at the larger of the TPM floor and this shadow,
@@ -39,14 +39,14 @@ fn accepted() -> Option<u64> {
     }
     phys_to_virt(PhysAddr::new(m.base.checked_add(m.size - 1)?))?;
     let virt = phys_to_virt(PhysAddr::new(m.base))?;
-    // SAFETY: eK@nonos.systems - the loader wrote this record into loader
+    // SAFETY: eKisNonos <ekisanon@proton.me> - the loader wrote this record into loader
     // memory before the jump, the kernel never frees loader memory, both ends
     // were just checked to lie under the directmap, and the read is unaligned.
     let r = unsafe { core::ptr::read_unaligned(virt.as_u64() as *const RollbackRecord) };
     Some(r.index)
 }
 
-/// Raise the shadow to this boot's accepted index, if it is higher.
+/// Raise the shadow to the accepted index of this boot, if it is higher.
 pub(super) fn record() {
     let Some(index) = accepted() else {
         return;

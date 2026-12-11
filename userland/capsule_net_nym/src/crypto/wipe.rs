@@ -19,7 +19,7 @@
 
 pub fn wipe(bytes: &mut [u8]) {
     for byte in bytes.iter_mut() {
-        /* SAFETY: eK@nonos.systems. `byte` is a valid, exclusive reference;
+        /* SAFETY: eKisNonos <ekisanon@proton.me>. `byte` is a valid, exclusive reference;
          * the volatile store is what keeps a key from outliving its use. */
         unsafe { core::ptr::write_volatile(byte, 0) };
     }

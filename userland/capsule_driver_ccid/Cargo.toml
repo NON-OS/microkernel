@@ -1,8 +1,8 @@
 # NONOS userland: capsule_driver_ccid
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # USB CCID smart-card reader capsule, driver.ccid0: an APDU-level
-# reader on any USB host's port (root or virtual), its cards' APDUs
+# reader on the port of any USB host (root or virtual), its cards' APDUs
 # passed through for one client at a time.
 
 [package]
@@ -11,7 +11,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland USB CCID smart-card reader capsule"
 
 [[bin]]

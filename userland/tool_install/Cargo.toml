@@ -1,5 +1,5 @@
 # NONOS userland: tool_install
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # `install` at the terminal prompt. Lists the disks the block drivers serve,
 # writes a whole NONOS disk to the one named (the running image, a store with
@@ -13,7 +13,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS installer, command line"
 
 [[bin]]

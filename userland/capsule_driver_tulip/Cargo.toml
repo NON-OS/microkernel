@@ -1,7 +1,7 @@
 # NONOS userland: capsule_driver_tulip
 #
-# Userland DEC 21140 / 21143 ("tulip") driver capsule: Hyper-V's legacy
-# network adapter (a 21140A) and QEMU's `tulip` (a 21143). Drives the part
+# Userland DEC 21140 / 21143 ("tulip") driver capsule: Hyper-V legacy
+# network adapter (a 21140A) and QEMU `tulip` (a 21143). Drives the part
 # through the kernel hardware broker (MkDeviceList / MkDeviceClaim /
 # MkMmioMap / MkDmaMap) over its memory-mapped CSR window. Frames only; the
 # wire protocol is the one net.core speaks to every wired card.
@@ -12,7 +12,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland DEC 21140/21143 (tulip) driver capsule"
 
 [[bin]]

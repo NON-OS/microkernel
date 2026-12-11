@@ -16,14 +16,14 @@
 use crate::process::userspace::types::UserContext;
 
 /// A guest thread its supervisor asked to stop is parked here, running no
-/// code, until it is answered. It resumes from the trampoline's frame `ctx`,
+/// code, until it is answered. It resumes from the frame of the trampoline `ctx`,
 /// which a signal answer rewrites to enter the handler, with the FPU loaded
-/// from `fx`, which the same answer rewrites to the handler's clean state.
+/// from `fx`, which the same answer rewrites to the clean state of the handler.
 pub(super) fn on_user_tick(ctx: *mut UserContext, fx: *mut u8) {
     let words = ctx.cast::<[u64; crate::process::foreign::TICK_FRAME_WORDS]>();
     /*
-     * SAFETY: eK@nonos.systems - the trampoline's 160-byte frame, still on
-     * this thread's kernel stack and restored from on the way out; the 20
+     * SAFETY: eKisNonos <ekisanon@proton.me> - the trampoline 160-byte frame, still on
+     * this thread kernel stack and restored from on the way out; the 20
      * words are exactly that frame, nothing past it.
      */
     crate::process::foreign::on_user_tick(unsafe { &mut *words }, fx);

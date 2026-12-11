@@ -1,5 +1,5 @@
 # NØNOS userland libc
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Userspace libc for NØNOS capsules. Exposes only the Mk syscall ABI:
 # Mk{IpcSend,IpcRecv,IpcCall}, MkMmap, MkMunmap, MkExit, MkYield, the
@@ -14,7 +14,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NØNOS userspace libc: Mk syscall ABI for CPL=3 capsules"
 
 [lib]
@@ -28,7 +28,7 @@ name = "nonos_libc"
 crate-type = ["rlib"]
 
 [features]
-# `heap` registers the crate's linked-list #[global_allocator] and
+# `heap` registers the crate linked-list #[global_allocator] and
 # `panic-handler` the CPL=3 panic hook. no_std capsules keep both
 # (default). std capsules built through the NONOS PAL disable both so
 # the std allocator and std panic runtime stay the single program truth.

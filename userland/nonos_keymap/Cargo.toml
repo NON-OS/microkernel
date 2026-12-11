@@ -1,5 +1,5 @@
 # NONOS userland: nonos_keymap
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Keyboard layout resolution shared by every keyboard driver (PS/2, USB
 # HID). Drivers translate hardware scancodes to the US base character for
@@ -14,7 +14,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS keyboard layout tables and resolver"
 
 [package.metadata.nonos]

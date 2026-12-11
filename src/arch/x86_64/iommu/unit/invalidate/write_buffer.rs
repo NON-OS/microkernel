@@ -21,7 +21,7 @@ use crate::arch::x86_64::iommu::regs::offsets;
 use crate::arch::x86_64::iommu::types::VtdError;
 use crate::arch::x86_64::iommu::unit::access::RemapUnit;
 
-/// Drain the unit's write buffer when CAP.RWBF says it has one. Such a unit may
+/// Drain the write buffer of the unit when CAP.RWBF says it has one. Such a unit may
 /// hold a table write the CPU already made where its walks cannot see it, so an
 /// invalidation that follows can refill from the old entry: a mapping that
 /// never appears, or an unmap that never happens while the frame is reused.
@@ -33,7 +33,7 @@ pub(super) fn flush_write_buffer(unit: &RemapUnit) -> Result<(), VtdError> {
     }
     compiler_fence(Ordering::SeqCst);
     let command = offsets::gcmd_with(unit.read32(offsets::GSTS), offsets::GCMD_WBF);
-    // SAFETY: eK@nonos.systems - a write buffer flush moves writes already made
+    // SAFETY: eKisNonos <ekisanon@proton.me> - a write buffer flush moves writes already made
     // to where the unit reads them; it maps and unmaps nothing.
     unsafe {
         unit.write32(offsets::GCMD, command);

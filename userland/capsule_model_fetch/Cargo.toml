@@ -1,5 +1,5 @@
 # NONOS userland: capsule_model_fetch
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # `qwen get` and `qwen tiers` in the Terminal. Downloads the Qwen tiers a
 # person picks, as the signed model catalogue lists them (none in a build
@@ -16,7 +16,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS model fetcher: Qwen tiers from the signed model catalogue"
 
 [[bin]]
@@ -32,7 +32,7 @@ nonos_socket = { path = "../nonos_socket" }
 nonos_tls = { path = "../nonos_tls" }
 # The network a download leaves through, decided as every capsule decides it.
 nonos_route_link = { path = "../nonos_route_link" }
-# Whether this boot is live, for need.rs's rule of which tiers fit.
+# Whether this boot is live, for the rule of need.rs of which tiers fit.
 nonos_policy_client = { path = "../policy_client" }
 nonos_policy_proto = { path = "../policy_proto" }
 

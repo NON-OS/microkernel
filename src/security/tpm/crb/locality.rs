@@ -28,7 +28,7 @@ use crate::security::tpm::mmio::{init_window, read32, write32};
 /// The transport already chose CRB; this re-reads the identity because the
 /// two register files overlap, and driving a FIFO part through CRB offsets
 /// writes command bytes into control registers and produces a garbled
-/// response rather than an error. A control area outside the window (AMD's
+/// response rather than an error. A control area outside the window (AMD
 /// firmware TPM) has no window and no identity register to read.
 pub(super) fn probe() -> Result<(), TpmError> {
     if !in_register_window()? {
@@ -55,7 +55,7 @@ pub(super) fn acquire() -> Result<(), TpmError> {
     if read32(TPM_LOC_STS)? & TPM_LOC_STS_GRANTED != 0 {
         return Ok(());
     }
-    // SAFETY: eK@nonos.systems - a locality request changes no key state and
+    // SAFETY: eKisNonos <ekisanon@proton.me> - a locality request changes no key state and
     // is the documented way to begin using the part.
     unsafe { write32(TPM_LOC_CTRL, TPM_LOC_CTRL_REQUEST)? };
     until(LOCALITY_MS, || Ok(read32(TPM_LOC_STS)? & TPM_LOC_STS_GRANTED != 0))
@@ -67,7 +67,7 @@ pub(super) fn release() {
     if !matches!(in_register_window(), Ok(true)) {
         return;
     }
-    // SAFETY: eK@nonos.systems - relinquishing only narrows what this driver
+    // SAFETY: eKisNonos <ekisanon@proton.me> - relinquishing only narrows what this driver
     // may do next.
     let _ = unsafe { write32(TPM_LOC_CTRL, TPM_LOC_CTRL_RELINQUISH) };
 }

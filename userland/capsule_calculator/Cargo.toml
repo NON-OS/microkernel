@@ -1,5 +1,5 @@
 # NONOS userland: capsule_calculator
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Integer arithmetic with two-decimal-place scaling. Owned state, no
 # globals. Keyboard input (0-9, +, -, *, /, =, Enter, ., AC, Esc).
@@ -11,7 +11,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS calculator capsule"
 
 [[bin]]

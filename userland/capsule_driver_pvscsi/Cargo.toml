@@ -1,7 +1,7 @@
 # NONOS userland: capsule_driver_pvscsi
 #
-# Userland VMware paravirtual SCSI (15ad:07c0) driver capsule: VMware's
-# PVSCSI and QEMU's pvscsi. One MMIO register window, one coherent DMA grant
+# Userland VMware paravirtual SCSI (15ad:07c0) driver capsule: VMware
+# PVSCSI and the pvscsi of QEMU. One MMIO register window, one coherent DMA grant
 # for the rings state, the request and completion rings, the sense buffer
 # and the 64 KiB buffer, polled. The disks and CD drives on its targets are
 # served on the block wire (NBW1) through nonos_scsi and nonos_scsi_serve.
@@ -12,7 +12,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland VMware PVSCSI driver capsule"
 
 [[bin]]

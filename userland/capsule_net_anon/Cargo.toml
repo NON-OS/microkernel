@@ -1,5 +1,5 @@
 # NONOS userland: capsule_net_anon
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Tor onion routing transport capsule. Owns relay link
 # sessions, ntor circuit crypto, stream multiplexing and the directory
@@ -11,7 +11,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland Tor onion routing capsule"
 
 [[bin]]
@@ -19,15 +19,15 @@ name = "net_anon"
 path = "src/main.rs"
 
 [features]
-# The link's ClientHello names a random tor-shaped host instead of the
-# relay's IP literal (src/link/sni_random.rs). On by default, signed off by
+# The ClientHello of the link names a random tor-shaped host instead of the
+# the IP literal of the relay (src/link/sni_random.rs). On by default, signed off by
 # the project.
 default = ["random-sni"]
 random-sni = []
 
 [dependencies]
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
-# The grant a Linux guest family's streams are admitted on (server/grant.rs).
+# The grant the streams of a Linux guest family are admitted on (server/grant.rs).
 linux_net_grant = { path = "../linux_net_grant", features = ["kernel"] }
 nonos_inflate = { path = "../inflate" }
 nonos_aes = { path = "../nonos_aes" }

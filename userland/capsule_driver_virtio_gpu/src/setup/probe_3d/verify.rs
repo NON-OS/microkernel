@@ -24,7 +24,7 @@ pub fn readback(q: &ControlQueue, fences: &FenceCounter, user_va: u64) -> Result
     let region = Box3d::whole_2d(PROBE_WIDTH, PROBE_HEIGHT);
     transfer_from_host_3d(q, RENDER_CTX_ID, fences.issue(), PROBE_RESOURCE_ID, &region, 0)?;
 
-    // SAFETY: eK@nonos.systems - user_va is the start of the DMA region the
+    // SAFETY: eKisNonos <ekisanon@proton.me> - user_va is the start of the DMA region the
     // kernel granted for this probe, at least PROBE_BYTES long, and the
     // transfer above completed before this read.
     let first = unsafe { core::slice::from_raw_parts(user_va as *const u8, 4) };

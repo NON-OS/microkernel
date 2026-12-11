@@ -32,10 +32,10 @@ impl PagingManager {
         let va_val = va.as_u64();
         let (l4_idx, l3_idx, l2_idx, l1_idx) =
             (pml4_index(va_val), pdpt_index(va_val), pd_index(va_val), pt_index(va_val));
-        // The live per-cpu root, not the manager's cached one.
+        // The live per-cpu root, not the manager cached one.
         let cr3 = PhysAddr::new(crate::arch::paging::root_for(va_val) & !0xFFF);
         /*
-         * SAFETY: eK@nonos.systems - cr3 is the running root, and every
+         * SAFETY: eKisNonos <ekisanon@proton.me> - cr3 is the running root, and every
          * level is checked present before the next is dereferenced.
          */
         unsafe {

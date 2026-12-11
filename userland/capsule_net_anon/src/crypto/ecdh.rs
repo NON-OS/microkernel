@@ -74,7 +74,7 @@ impl Drop for Ephemeral {
     fn drop(&mut self) {
         for byte in self.secret.iter_mut() {
             /*
-             * SAFETY: eK@nonos.systems. The scalar must be gone when the hop
+             * SAFETY: eKisNonos <ekisanon@proton.me>. The scalar must be gone when the hop
              * is, and a plain store into a value being dropped is removable.
              */
             unsafe { core::ptr::write_volatile(byte, 0) };

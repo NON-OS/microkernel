@@ -19,9 +19,9 @@ argued hard for, saying so is not a loss.
 
 ## What is not
 
-Harassment, personal attacks, or making someone's identity the subject.
+Harassment, personal attacks, or making another identity the subject.
 Sustained hostility toward a person rather than their work. Publishing private
-information. Deliberately wasting people's time.
+information. Deliberately wasting the time of people.
 
 None of that becomes acceptable because the technical point underneath it was
 correct.
@@ -37,7 +37,7 @@ Mail **ekisanon@proton.me**. Reports are read by the maintainers and kept
 private. Say what happened and where; a link is usually enough.
 
 Depending on what is found, the response ranges from a private word to removal
-from the project's spaces. Reports about a maintainer are handled by the other
+from the spaces of the project. Reports about a maintainer are handled by the other
 maintainers, and that maintainer is not part of deciding the outcome.
 
 ## Security reports are a different channel

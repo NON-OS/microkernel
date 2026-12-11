@@ -1,5 +1,5 @@
 # NØNOS runtime panic handler
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # The single #[panic_handler] for capsules built on the native
 # runtime. An unrecoverable fault becomes a clean MkExit with the
@@ -12,7 +12,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NØNOS runtime panic handler"
 
 [lib]

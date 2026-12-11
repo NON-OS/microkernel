@@ -1,5 +1,5 @@
 # NØNOS userland: capsule_linux_proofs
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Host proofs for the parts of the Linux personality that are pure: the
 # Wayland wire codec, path resolution, directory entries, the stat
@@ -13,16 +13,16 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 
 [lib]
 path = "src/lib.rs"
 
 [features]
-# Mirrors capsule_linux's, so the mounted selftest_panic.rs is proved both
+# those of Mirrors capsule_linux, so the mounted selftest_panic.rs is proved both
 # ways: `cargo test` (off) and `cargo test --features selftest-panic` (on).
 selftest-panic = []
-# capsule_linux's own feature, named so the files it gates compile here as in
+# the feature of capsule_linux, named so the files it gates compile here as in
 # a release build: off.
 dev-mirror = []
 
@@ -33,22 +33,22 @@ nonos_hash = { path = "../nonos_hash" }
 nonos_xz = { path = "../xz" }
 nonos_zstd = { path = "../zstd" }
 sha1 = { version = "0.10", default-features = false }
-# What the installer pins a shipped tier's program by (file/hash_windows.rs).
+# What the installer pins the program of a shipped tier by (file/hash_windows.rs).
 blake3 = { version = "1", default-features = false, features = ["pure"] }
-# The route values the policy store holds, for nonos_route_link's pick,
-# compiled by path: the network a guest's stream leaves through.
+# The route values the policy store holds, for the pick of nonos_route_link,
+# compiled by path: the network the stream of a guest leaves through.
 nonos_policy_proto = { path = "../policy_proto" }
-# The fronts' box rule, which terminal_run_tests holds the personality's own
+# The fronts' box rule, which terminal_run_tests holds the personality
 # reading of a box to.
 linux_net_grant = { path = "../linux_net_grant" }
 # The box a guest runs in, which the mounted app files bind and narrow.
 nonos_linux_policy = { path = "../nonos_linux_policy" }
-# The NØNOS frame a guest's window is drawn in (wayland/present/frame).
+# The NØNOS frame the window of a guest is drawn in (wayland/present/frame).
 nonos_toolkit = { path = "../toolkit", default-features = false }
 nonos_pixel_rows = { path = "../nonos_pixel_rows" }
 # The SERVE_ONE wire the mounted server answers (net/serve_one).
 nonos_serve_wire = { path = "../nonos_serve_wire" }
-# The pack format a packed file's pages are read from (file/store/pages.rs).
+# The pack format the pages of a packed file are read from (file/store/pages.rs).
 nonos_linux_pack = { path = "../nonos_linux_pack" }
 
 [dev-dependencies]

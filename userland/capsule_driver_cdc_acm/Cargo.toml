@@ -1,8 +1,8 @@
 # NONOS userland: capsule_driver_cdc_acm
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # USB CDC Abstract Control Model capsule, driver.cdc_acm0: a serial line,
-# or a modem's AT command port, on any USB host's port (root or virtual),
+# or the AT command port of a modem, on the port of any USB host (root or virtual),
 # held by one client at a time.
 
 [package]
@@ -11,7 +11,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland USB CDC ACM serial capsule"
 
 [[bin]]

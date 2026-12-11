@@ -16,11 +16,11 @@
 #
 # nsh.front: the Network capsule that serves nsh/1. It listens on a
 # net.sockets stream socket, drives the sans-IO nsh_server state machine for
-# each connection, relays every handshake's attestation challenge to
+# each connection, relays the attestation of every handshake challenge to
 # nsh.attest over IPC (it holds Network, so the kernel will not quote to it),
 # and runs a minimal in-guest shell behind the sealed session. It holds no
 # host secret: nsh.attest keeps the host keys, made on the machine at first
-# boot and sealed to its TPM, signs for it, and reads the machine's own
+# boot and sealed to its TPM, signs for it, and reads the machine
 # enrolment, role table and revocation list for each connection.
 
 [package]
@@ -29,7 +29,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS nsh.front capsule: the in-guest nsh/1 server"
 
 [[bin]]
@@ -39,7 +39,7 @@ path = "src/main.rs"
 [dependencies]
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nonos_shell = { path = "../nonos_shell" }
-# The chosen network, read for the session's Direct-only lookup and echo.
+# The chosen network, read for the session Direct-only lookup and echo.
 nonos_route_link = { path = "../nonos_route_link" }
 nsh_front_wire = { path = "../nsh_front_wire" }
 nsh_server = { path = "../nsh_server" }

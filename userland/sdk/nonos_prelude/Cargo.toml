@@ -1,5 +1,5 @@
 # NØNOS SDK prelude
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # The common surface a NØNOS application reaches for: the App builder,
 # windows, the UI canvas and primitives, and the runtime essentials
@@ -12,7 +12,7 @@ version = "0.2.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NØNOS SDK prelude"
 
 [lib]

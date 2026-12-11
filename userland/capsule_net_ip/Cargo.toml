@@ -1,12 +1,12 @@
 # NONOS userland: capsule_net_ip
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # IPv4 network layer capsule. Sits on top of `capsule_net_l2` and
 # serves the `net.ip` endpoint. Decodes inbound IPv4 packets,
 # dispatches by protocol number to UDP/TCP/ICMP capsules, builds
 # outbound packets with valid header checksum, resolves the next
 # hop, and asks L2 to wrap-and-send the frame. No fragmentation,
-# no IP options on this branch; both are rejected with EINVAL.
+# no IP options; both are rejected with EINVAL.
 
 [package]
 name = "nonos_capsule_net_ip"
@@ -14,7 +14,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland IPv4 network layer capsule"
 
 [[bin]]

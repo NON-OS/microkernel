@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 
-//! The CPU's own AES instructions, when it has them.
+//! The AES instructions of the CPU, when it has them.
 //!
 //! AES-NI runs a round in one instruction, in constant time, with no table
 //! for a cache to leak, and is a hundred times faster than the computed
@@ -24,7 +24,7 @@
 //! use and the kernel saves. Support is read from CPUID once.
 //!
 //! The round keys are the same bytes the software key schedule writes: the
-//! instructions take FIPS 197's expanded key in its own byte order.
+//! instructions take FIPS 197 expanded key in its own byte order.
 
 use core::sync::atomic::{AtomicU8, Ordering};
 
@@ -35,7 +35,7 @@ const FORCED_OFF: u8 = 3;
 
 static STATE: AtomicU8 = AtomicU8::new(UNKNOWN);
 
-/// Whether blocks are encrypted with the CPU's instructions.
+/// Whether blocks are encrypted with the instructions of the CPU.
 pub fn in_use() -> bool {
     match STATE.load(Ordering::Relaxed) {
         PRESENT => true,
@@ -75,7 +75,7 @@ pub(crate) fn encrypt(round_keys: &[u8], rounds: usize, block: &mut [u8; 16]) ->
     if rounds == 0 || round_keys.len() < (rounds + 1) * 16 {
         return false;
     }
-    // SAFETY: eK@nonos.systems. `in_use` read CPUID and found AES-NI, so the
+    // SAFETY: eKisNonos <ekisanon@proton.me>. `in_use` read CPUID and found AES-NI, so the
     // instructions exist; every load and store is unaligned and within the
     // slices checked above.
     unsafe { encrypt_aesni(round_keys, rounds, block) };

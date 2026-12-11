@@ -24,7 +24,7 @@ pub(super) struct Forced;
 
 impl Forced {
     pub(super) fn on() -> Self {
-        // SAFETY: eK@nonos.systems - a thread-local int in the C.
+        // SAFETY: eKisNonos <ekisanon@proton.me> - a thread-local int in the C.
         unsafe { ffi::NONOS_mldsa65_force_random_failure(1) };
         Forced
     }
@@ -32,7 +32,7 @@ impl Forced {
 
 impl Drop for Forced {
     fn drop(&mut self) {
-        // SAFETY: eK@nonos.systems - as above.
+        // SAFETY: eKisNonos <ekisanon@proton.me> - as above.
         unsafe { ffi::NONOS_mldsa65_force_random_failure(0) };
     }
 }

@@ -20,7 +20,7 @@ use crate::smp::state::CPU_DESCRIPTORS;
 ///
 /// # Safety
 /// Called exactly once per AP, by the trampoline, with `cpu_id` the index the
-/// BSP wrote into that AP's boot context and a descriptor already published.
+/// BSP wrote into that AP boot context and a descriptor already published.
 #[no_mangle]
 pub unsafe extern "C" fn ap_entry(cpu_id: u32) {
     /*
@@ -33,13 +33,13 @@ pub unsafe extern "C" fn ap_entry(cpu_id: u32) {
      */
     if !CPU_DESCRIPTORS[cpu_id as usize].boot_claim.ap_enter() {
         loop {
-            // SAFETY: eK@nonos.systems - masks and halts this CPU only.
+            // SAFETY: eKisNonos <ekisanon@proton.me> - masks and halts this CPU only.
             unsafe { core::arch::asm!("cli", "hlt", options(nostack)) };
         }
     }
     // Before anything on this AP reads the time.
     super::tsc_adjust::align(cpu_id);
-    // SAFETY: eK@nonos.systems - once, on this AP, interrupts still masked,
+    // SAFETY: eKisNonos <ekisanon@proton.me> - once, on this AP, interrupts still masked,
     // with the claim above passed.
     let user = unsafe { super::bring_up::bring_up(cpu_id) };
     super::go_live::go_live(cpu_id, user)

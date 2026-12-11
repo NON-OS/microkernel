@@ -1,14 +1,14 @@
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
 #
-# The attack suite's capsule: test only, never in a production image.
+# The capsule of the attack suite: test only, never in a production image.
 [package]
 name = "nonos_attack"
 version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS attack suite capsule: tries what an attacker would, logs each refusal"
 
 [[bin]]

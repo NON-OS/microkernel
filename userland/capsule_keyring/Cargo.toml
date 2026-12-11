@@ -1,5 +1,5 @@
 # NONOS userland: capsule_keyring
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Real keyring as a userland capsule. Owns per-key storage with owner
 # enforcement, type tagging, and lock/unlock semantics. State is
@@ -11,7 +11,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS keyring capsule, userland key store"
 
 [[bin]]
@@ -23,11 +23,11 @@ nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nonos_secp256k1 = { path = "../nonos_secp256k1" }
 nonos_seal = { path = "../nonos_seal" }
 nonos_vault = { path = "../nonos_vault" }
-# The lock screen's verifier, its record and the wire (src/lock/).
+# The verifier of the lock screen, its record and the wire (src/lock/).
 nonos_lock = { path = "../nonos_lock" }
 nonos_gitcred = { path = "../nonos_gitcred" }
 nonos_hd = { path = "../nonos_hd" }
-# The typed-data table's structs, domains and verifying contracts (D12).
+# The typed-data table structs, domains and verifying contracts (D12).
 nonos_nox_config = { path = "../nonos_nox_config" }
 
 [profile.release]

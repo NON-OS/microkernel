@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where the CRB control area is, and the part's buffers, as uncached device
+//! Where the CRB control area is, and the buffers of the part, as uncached device
 //! mappings.
 //!
-//! The control area is where the TPM2 table says. On Intel's firmware TPM
+//! The control area is where the TPM2 table says. On Intel firmware TPM
 //! that is 0xFED40040, inside the register window, with the locality
-//! registers beside it. On AMD's it is memory of its own and there is no
+//! registers beside it. On AMD it is memory of its own and there is no
 //! window. The command and response buffers are device memory too, so they
 //! are mapped uncached like the window, never reached through the directmap:
-//! the directmap's large cacheable pages span the MMIO hole, which leaves the
+//! the large cacheable pages of the directmap span the MMIO hole, which leaves the
 //! memory type of a buffer there undefined on real hardware.
 
 use core::sync::atomic::{AtomicU64, Ordering};
@@ -33,18 +33,18 @@ use crate::security::tpm::error::TpmError;
 use crate::security::tpm::mmio::{init_window, tpm_mmio_base};
 use crate::security::tpm::transport::acpi::control_area;
 
-/// The control area's offset inside the register window.
+/// The offset of the control area inside the register window.
 const WINDOW_CONTROL: u64 = 0x40;
 const WINDOW_SIZE: u64 = 0x5000;
-/// The control area's registers reach 0x30 past its start.
+/// The registers of the control area reach 0x30 past its start.
 const CONTROL_SPAN: u64 = 0x30;
 
-/// The control area's virtual address once resolved, and whether it sits in
+/// The control area virtual address once resolved, and whether it sits in
 /// the register window (and so has locality registers beside it).
 static CONTROL: AtomicU64 = AtomicU64::new(0);
 static IN_WINDOW: AtomicU64 = AtomicU64::new(0);
 
-/// The control area's mapping.
+/// The mapping of the control area.
 pub(super) fn control() -> Result<u64, TpmError> {
     let va = CONTROL.load(Ordering::Acquire);
     if va != 0 {
@@ -62,7 +62,7 @@ pub(super) fn control() -> Result<u64, TpmError> {
     Ok(va)
 }
 
-/// Whether the control area is the register window's, with locality registers.
+/// Whether the control area is that of the register window, with locality registers.
 pub(super) fn in_register_window() -> Result<bool, TpmError> {
     control()?;
     Ok(IN_WINDOW.load(Ordering::Acquire) == 1)
@@ -98,10 +98,10 @@ fn map(phys: u64, size: u64) -> Result<u64, TpmError> {
     crate::security::tpm::mmio::map_region(phys, size)
 }
 
-/// One control register, at `offset` from the control area's start.
+/// One control register, at `offset` from the start of the control area.
 pub(super) fn read(offset: u32) -> Result<u32, TpmError> {
     let at = control()? + offset as u64;
-    // SAFETY: eK@nonos.systems - inside the uncached control area mapping,
+    // SAFETY: eKisNonos <ekisanon@proton.me> - inside the uncached control area mapping,
     // whose span covers every register offset this driver names.
     Ok(unsafe { core::ptr::read_volatile(at as *const u32) })
 }
@@ -111,7 +111,7 @@ pub(super) fn read(offset: u32) -> Result<u32, TpmError> {
 /// the sequence.
 pub(super) unsafe fn write(offset: u32, value: u32) -> Result<(), TpmError> {
     let at = control()? + offset as u64;
-    // SAFETY: eK@nonos.systems - as `read`; the caller owns the sequence.
+    // SAFETY: eKisNonos <ekisanon@proton.me> - as `read`; the caller owns the sequence.
     unsafe { core::ptr::write_volatile(at as *mut u32, value) };
     Ok(())
 }

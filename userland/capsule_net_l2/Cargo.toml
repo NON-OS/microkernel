@@ -1,5 +1,5 @@
 # NONOS userland: capsule_net_l2
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Userland L2 networking capsule. Sits on top of a NIC capsule
 # (capsule_driver_virtio_net0 / e1000_0 / rtl8139_0 / rtl8169_0)
@@ -13,7 +13,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland L2 networking capsule (ethernet + ARP)"
 
 [[bin]]

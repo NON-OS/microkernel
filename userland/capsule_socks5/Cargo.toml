@@ -1,5 +1,5 @@
 # NONOS userland: capsule_socks5
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # SOCKS5 front end for the mixnet. Speaks RFC 1928 to local clients and
 # carries their streams to a Nym network requester over `net.nym`, so an
@@ -12,7 +12,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland SOCKS5 to mixnet bridge capsule"
 
 [[bin]]
@@ -21,6 +21,6 @@ path = "src/main.rs"
 
 [dependencies]
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
-# The grant a Linux guest family's streams are admitted on (server/grant.rs).
+# The grant the streams of a Linux guest family are admitted on (server/grant.rs).
 linux_net_grant = { path = "../linux_net_grant", features = ["kernel"] }
 spin = { version = "0.9", default-features = false, features = ["mutex", "spin_mutex"] }

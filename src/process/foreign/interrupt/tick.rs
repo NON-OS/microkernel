@@ -49,10 +49,10 @@ pub fn on_user_tick(frame: &mut [u64; WORDS], fx: *mut u8) {
     if let Answer::Deliver(to) = trap_wait::wait_raw(pid) {
         signal_fpu::enter_fpu(pid);
         /*
-         * SAFETY: eK@nonos.systems - `fx` is the trampoline's 16-aligned,
+         * SAFETY: eKisNonos <ekisanon@proton.me> - `fx` is the trampoline 16-aligned,
          * 512-byte area on this kernel stack. It held the interrupted state,
          * which enter_fpu has kept; the clean state goes over it, or the
-         * trampoline's reload would hand that state to the handler.
+         * trampoline reload would hand that state to the handler.
          */
         unsafe { core::arch::asm!("fxsave64 [{}]", in(reg) fx, options(nostack, preserves_flags)) };
         crate::arch::context::set_user_tls(to.fs_base);

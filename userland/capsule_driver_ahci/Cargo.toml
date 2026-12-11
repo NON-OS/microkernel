@@ -1,5 +1,5 @@
 # NONOS userland: capsule_driver_ahci
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # AHCI controller capsule. The capsule uses only the Mk syscall ABI:
 # broker device discovery/claim, MMIO map, IRQ bind, PCI config bus
@@ -12,7 +12,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland AHCI SATA controller driver capsule"
 
 [[bin]]

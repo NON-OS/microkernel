@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Every AP's IA32_TSC_ADJUST set to the boot CPU's, so its TSC carries the
-//! boot CPU's offset (SDM Vol. 3B, Time-Stamp Counter Adjustment).
+//! Every AP IA32_TSC_ADJUST set to those of the boot CPU, so its TSC carries the
+//! boot CPU offset (SDM Vol. 3B, Time-Stamp Counter Adjustment).
 //!
 //! Uptime is the TSC of whichever CPU asks, less an anchor read on the boot
 //! CPU. Firmware that leaves TSC_ADJUST different on an AP offsets its TSC,
 //! so a process reads a different uptime on each CPU and a sleep or timeout
 //! measured across a move ends early or very late. Only the APs are set: the
-//! boot CPU's clock is already anchored.
+//! the clock of boot CPU is already anchored.
 
 use crate::arch::x86_64::boot::cpu_ops::{cpuid_count, rdmsr, wrmsr};
 use crate::smp::MAX_CPUS;
@@ -34,7 +34,7 @@ const LEAF7_EBX_TSC_ADJUST: u32 = 1 << 1;
 
 pub(super) static BOOT_VALUE: AtomicU64 = AtomicU64::new(0);
 static BOOT_KNOWN: AtomicBool = AtomicBool::new(false);
-/// What an AP's register held before it was set; reported once it can print.
+/// What the register of an AP held before it was set; reported once it can print.
 pub(super) static WAS: [AtomicU64; MAX_CPUS] = [const { AtomicU64::new(0) }; MAX_CPUS];
 pub(super) static SET: [AtomicBool; MAX_CPUS] = [const { AtomicBool::new(false) }; MAX_CPUS];
 
@@ -45,7 +45,7 @@ fn supported() -> bool {
 /// On the boot CPU, before any AP is started.
 pub(crate) fn record_boot_cpu() {
     if supported() {
-        // SAFETY: eK@nonos.systems - the MSR exists when CPUID says so, and
+        // SAFETY: eKisNonos <ekisanon@proton.me> - the MSR exists when CPUID says so, and
         // reading it changes nothing.
         BOOT_VALUE.store(unsafe { rdmsr(IA32_TSC_ADJUST) }, Ordering::Release);
         BOOT_KNOWN.store(true, Ordering::Release);
@@ -59,11 +59,11 @@ pub(super) fn align(cpu_id: u32) {
         return;
     }
     let want = BOOT_VALUE.load(Ordering::Acquire);
-    // SAFETY: eK@nonos.systems - the MSR exists when CPUID says so, and
+    // SAFETY: eKisNonos <ekisanon@proton.me> - the MSR exists when CPUID says so, and
     // reading it changes nothing.
     let was = unsafe { rdmsr(IA32_TSC_ADJUST) };
     if was != want {
-        // SAFETY: eK@nonos.systems - writing it moves only this CPU's TSC, by
+        // SAFETY: eKisNonos <ekisanon@proton.me> - writing it moves the TSC of only this CPU, by
         // the difference, and nothing on this CPU has read the time yet.
         unsafe { wrmsr(IA32_TSC_ADJUST, want) };
         WAS[cpu].store(was, Ordering::Relaxed);

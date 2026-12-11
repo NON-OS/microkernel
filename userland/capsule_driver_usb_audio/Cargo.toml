@@ -1,8 +1,8 @@
 # NONOS userland: capsule_driver_usb_audio
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # USB Audio 1.0 playback class capsule. It sits above driver.xhci0 through
-# nonos_usbnet's port scanner and xHCI client, and serves audio.server the
+# nonos_usbnet port scanner and xHCI client, and serves audio.server the
 # NHDA PCM wire driver.hda0 serves. It has no controller, MMIO, IRQ or DMA
 # authority.
 
@@ -12,7 +12,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland USB Audio Class 1.0 playback driver capsule"
 
 [[bin]]

@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A claimed device's reserved regions in its capsule's domain. Each
+//! A claimed the reserved regions of the device in the domain of its capsule. Each
 //! RMRR that names the device is mapped one to one before the device enters
 //! the domain, so the DMA firmware said it keeps doing (integrated graphics'
 //! stolen memory, USB legacy buffers) still lands. A region that fails a
 //! check is left out and said: mapping too little only denies the device,
-//! which is how every claim stood before. The device tree's ranges are not
+//! which is how every claim stood before. The ranges of the device tree are not
 //! these: they go in all or nothing (`reserve`, C-40).
 
 use super::reserved_rule::{verdict, Held, Verdict};
@@ -28,7 +28,7 @@ use super::table::Capsule;
 use crate::memory::addr::PhysAddr;
 use crate::memory::iommu::{DeviceAddress, IommuProtection};
 
-/// `others`: every region another capsule's domain holds, never shared.
+/// `others`: every region the domain holds of another capsule, never shared.
 pub(super) fn map_reserved(
     c: &mut Capsule,
     device_id: u64,
@@ -51,8 +51,8 @@ pub(super) fn map_reserved(
             Verdict::Held => c.rmrr.push(Held { base, end, device: device_id }),
             Verdict::Map => {
                 let len = (end - base) as usize;
-                // SAFETY: eK@nonos.systems - `[base, end)` is a region firmware
-                // reserved for this device's DMA, outside every usable RAM run
+                // SAFETY: eKisNonos <ekisanon@proton.me> - `[base, end)` is a region firmware
+                // reserved for the DMA of this device, outside every usable RAM run
                 // the allocator was given, so no frame of it is ever handed
                 // out; its IOVA overlaps no grant and no other region here.
                 let map = |c: &Capsule| unsafe {

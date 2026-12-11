@@ -27,7 +27,7 @@ use crate::sys::serial::{self, Line};
 
 /// Clear a queue error and say what it was. On IQE the descriptor at the
 /// head is the one refused (VT-d 6.5.2.10); it is overwritten with this
-/// batch's wait, so the queue moves on and the wait still reports. The
+/// the wait of the batch, so the queue moves on and the wait still reports. The
 /// refused batch is then an error to the caller.
 pub(super) fn take_error(
     unit: &RemapUnit,
@@ -50,7 +50,7 @@ pub(super) fn take_error(
             ring.write(head * 2, replacement[0]).ok()?;
             Some(low)
         });
-        // SAFETY: eK@nonos.systems - write-one-to-clear on a status bit; the
+        // SAFETY: eKisNonos <ekisanon@proton.me> - write-one-to-clear on a status bit; the
         // refused slot was replaced above, so the unit resumes on a wait.
         unsafe { unit.write32(offsets::FSTS, offsets::FSTS_IQE) };
         let mut line = Line::new();
@@ -63,7 +63,7 @@ pub(super) fn take_error(
     // so the queue keeps running.
     let other = status & (offsets::FSTS_ICE | offsets::FSTS_ITE);
     if other != 0 {
-        // SAFETY: eK@nonos.systems - write-one-to-clear on status bits.
+        // SAFETY: eKisNonos <ekisanon@proton.me> - write-one-to-clear on status bits.
         unsafe { unit.write32(offsets::FSTS, other) };
         let mut line = Line::new();
         line.str(b"[VT-D] IOMMU queue completion error fsts=").hex(other as u64).end();

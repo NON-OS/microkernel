@@ -1,5 +1,5 @@
 # NONOS userland: capsule_net_dns
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # DNS resolver capsule. Sends queries over `capsule_net_udp` to a
 # configured upstream resolver, caches answers, exposes the
@@ -12,7 +12,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland DNS resolver capsule"
 
 [[bin]]

@@ -1,5 +1,5 @@
 # NONOS userland: capsule_driver_cdc_ecm
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # CDC-ECM (USB Ethernet Control Model) class capsule. It sits above
 # driver.xhci0 through nonos_usbnet and serves Ethernet frames to net.core
@@ -11,7 +11,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland USB CDC-ECM network class driver capsule"
 
 [[bin]]

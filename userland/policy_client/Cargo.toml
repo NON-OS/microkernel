@@ -10,7 +10,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS policy store client"
 
 [lib]
@@ -18,7 +18,7 @@ path = "src/lib.rs"
 
 [dependencies]
 # Two syscalls and nothing else: a service lookup and an IPC call. Taking the
-# libc's default features would drag in its heap and its CPL=3 panic handler,
+# the default features of libc would drag in its heap and its CPL=3 panic handler,
 # and a std capsule reaching this crate through the app skeleton then carries
 # two #[panic_handler] definitions and does not link. Not a theoretical
 # objection: it broke mdview, qrgen and egui_proof the first time this crate

@@ -3,7 +3,7 @@ name = "embed-trailer"
 version = "0.2.0"
 edition = "2021"
 publish = false
-authors = ["eK <team@nonos.systems>"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "Embed the kernel self-attestation path trailer into a signed NONOS kernel image"
 license = "AGPL-3.0"
 

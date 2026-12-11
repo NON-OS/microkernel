@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Key pairs and secret keys. The `SecretKey` a caller holds is wiped when
-//! it is dropped. That is all that is wiped: the C leaves the key's seed and
+//! it is dropped. That is all that is wiped: the C leaves the seed of the key and
 //! working values on its own stack, and a value that moves may leave a copy
 //! behind. A caller that needs more keeps the key in one place for its whole
 //! life and signs there, as nsh.keys does.
@@ -41,7 +41,7 @@ pub(crate) type Source<'a> = &'a mut dyn FnMut(&mut [u8]) -> bool;
 pub fn keypair(rand: Source<'_>) -> Result<([u8; PUBLIC_LEN], SecretKey), Error> {
     let mut pk = [0u8; PUBLIC_LEN];
     let mut sk = SecretKey([0u8; SECRET_LEN]);
-    // SAFETY: eK@nonos.systems - both buffers are the sizes the C writes.
+    // SAFETY: eKisNonos <ekisanon@proton.me> - both buffers are the sizes the C writes.
     let rc = with_source(rand, || unsafe {
         PQCLEAN_MLDSA65_CLEAN_crypto_sign_keypair(pk.as_mut_ptr(), sk.0.as_mut_ptr())
     });

@@ -13,10 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Kernel bytes into a guest: what `MkPeerCopy` does from a supervisor's
+//! Kernel bytes into a guest: what `MkPeerCopy` does from a supervisor
 //! buffer, for bytes the kernel holds itself, such as a range of a data
 //! volume file opened for the guest. Nothing passes through the
-//! supervisor's own memory.
+//! the memory of supervisor.
 
 use crate::memory::addr::PhysAddr;
 use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL};
@@ -43,7 +43,7 @@ pub fn fill_guest(caller: u32, pid: u64, guest_addr: u64, bytes: &[u8]) -> Resul
         let virt = crate::memory::unified::phys_to_virt(at).ok_or(ERRNO_FAULT)?;
         let from = &bytes[done as usize..(done + chunk) as usize];
         /*
-         * SAFETY: eK@nonos.systems - `phys` came from the guest's own page
+         * SAFETY: eKisNonos <ekisanon@proton.me> - `phys` came from the page of the guest
          * tables under the peer lock, and `offset + chunk` stays inside that
          * one frame, so the destination is a mapped page of the guest and
          * nothing else; `from` is a kernel slice of exactly `chunk` bytes.

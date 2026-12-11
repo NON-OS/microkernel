@@ -1,5 +1,5 @@
 # NØNOS runtime service registry client
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Resolve and announce named services. A capsule registers the port it
 # owns so peers can find it, and looks peers up by name instead of
@@ -12,7 +12,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NØNOS runtime service lookup and register"
 
 [lib]

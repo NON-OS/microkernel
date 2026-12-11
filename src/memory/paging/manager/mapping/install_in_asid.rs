@@ -42,7 +42,7 @@ impl PagingManager {
         let (l4_idx, l3_idx, l2_idx, l1_idx) =
             (pml4_index(va_val), pdpt_index(va_val), pd_index(va_val), pt_index(va_val));
 
-        // SAFETY: eK@nonos.systems - cr3 is one of ours, page tables
+        // SAFETY: eKisNonos <ekisanon@proton.me> - cr3 is one of ours, page tables
         // go through the directmap.
         let replaced = unsafe {
             let l4 = &mut *table_at(cr3);

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! One refresh: read the whole live table in a single syscall, then rebuild
-//! the rows and the machine figures from it. Every field is the kernel's
+//! the rows and the machine figures from it. Every field is the kernel
 //! own count; a rate is the difference between two reads over the time
 //! between them.
 
@@ -51,7 +51,7 @@ impl State {
             return;
         }
         let count = (written as usize).min(MAX_PROCS);
-        // SAFETY: eK@nonos.systems - the kernel wrote HEADER_LEN bytes of the
+        // SAFETY: eKisNonos <ekisanon@proton.me> - the kernel wrote HEADER_LEN bytes of the
         // repr(C) header at the start of a buffer this call sized for it.
         let header: ProcStatHeader =
             unsafe { core::ptr::read_unaligned(buf.as_ptr() as *const ProcStatHeader) };

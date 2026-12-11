@@ -29,7 +29,7 @@ pub(in crate::hardware::broker) enum NoAddress {
     Stranded,
 }
 
-/// A grant's device address, and whether it is an IOVA in the capsule's
+/// A grant device address, and whether it is an IOVA in the capsule
 /// domain. Under the development opt-in alone, an unconfined device gets its
 /// physical address, marked so its teardown knows there is nothing to unmap.
 pub(in crate::hardware::broker) fn map(
@@ -46,11 +46,11 @@ pub(in crate::hardware::broker) fn map(
         return if physical { Ok((phys, false)) } else { Err(NoAddress::Unconfined) };
     };
     let iova = iova::take(c, length).ok_or(NoAddress::Failed)?;
-    // SAFETY: eK@nonos.systems - `[phys, phys+length)` is a zeroed run the broker
+    // SAFETY: eKisNonos <ekisanon@proton.me> - `[phys, phys+length)` is a zeroed run the broker
     // frees only after `unmap` returns true or a refused map is known to have
     // left it unmapped; or, with `DOORBELL`, an MSI doorbell page whose one
     // register takes a message and reads as zero. `[iova, iova+length)` is fresh
-    // from this domain's allocator; both are page aligned.
+    // from the allocator of this domain; both are page aligned.
     match unsafe { c.domain.map(iova, PhysAddr::new(phys), length as usize, access) } {
         Ok(()) => Ok((iova, true)),
         // Entries written but not confirmed, or a map the unit may still

@@ -1,8 +1,8 @@
 # NONOS userland: capsule_driver_usb_mic
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # USB Audio capture capsule, driver.usb_mic0: a microphone on any USB
-# host's port (root or virtual), heard only by a peer holding
+# the port of the host (root or virtual), heard only by a peer holding
 # MicrophoneCapture, while the compositor shows its indicator.
 
 [package]
@@ -11,7 +11,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland USB microphone capsule"
 
 [[bin]]

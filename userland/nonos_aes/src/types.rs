@@ -29,7 +29,7 @@ impl Drop for Aes128 {
     fn drop(&mut self) {
         for byte in self.round_keys.iter_mut() {
             /*
-             * SAFETY: eK@nonos.systems. A plain assignment to a field of a
+             * SAFETY: eKisNonos <ekisanon@proton.me>. A plain assignment to a field of a
              * value being dropped is dead code the optimiser may remove, and
              * this is a key schedule. The write must survive, so it goes
              * through a volatile store to an address that is live here.

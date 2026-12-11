@@ -1,8 +1,8 @@
 # NONOS userland: capsule_driver_uhci
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # UHCI host controller capsule: the USB 1.1 host of Intel and VIA chipsets
-# and of QEMU's and VMware's virtual machines. It serves the host wire of
+# and of QEMU and the virtual machines of VMware. It serves the host wire of
 # driver.xhci0 on driver.uhci0, so the class drivers use it unchanged.
 
 [package]
@@ -11,7 +11,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland UHCI USB host controller capsule"
 
 [[bin]]

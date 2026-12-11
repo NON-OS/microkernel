@@ -1,5 +1,5 @@
 # NONOS userland: capsule_net_dhcp
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # DHCPv4 client capsule. Talks directly to `capsule_net_l2` for
 # raw broadcast frames (DISCOVER/REQUEST/RELEASE) because BOOTP
@@ -15,7 +15,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland DHCPv4 client capsule"
 
 [[bin]]

@@ -26,7 +26,7 @@ use crate::security::tpm::error::TpmError;
 /// Run one command and copy the response back.
 ///
 /// # Safety
-/// Executing a TPM command changes the part's state. The caller owns what the
+/// Executing a TPM command changes the state of the part. The caller owns what the
 /// command means; this guarantees only the transport.
 pub(super) unsafe fn execute(cmd: &[u8], out: &mut [u8]) -> Result<usize, TpmError> {
     let buffer = command_buffer()?;
@@ -34,7 +34,7 @@ pub(super) unsafe fn execute(cmd: &[u8], out: &mut [u8]) -> Result<usize, TpmErr
         return Err(TpmError::InvalidResponse);
     }
 
-    // SAFETY: eK@nonos.systems - asking the part to become ready is the
+    // SAFETY: eKisNonos <ekisanon@proton.me> - asking the part to become ready is the
     // documented first step and cancels nothing already in flight.
     unsafe { write(TPM_CRB_CTRL_REQ, TPM_CRB_REQ_COMMAND_READY)? };
     wait_ready()?;
@@ -43,7 +43,7 @@ pub(super) unsafe fn execute(cmd: &[u8], out: &mut [u8]) -> Result<usize, TpmErr
     // memcpy is free to widen into SSE, `movups` against device memory is not
     // a defined access, and a hypervisor decoding the trap aborts the guest.
     //
-    // SAFETY: eK@nonos.systems - `buffer.virt` is the directmap view of the
+    // SAFETY: eKisNonos <ekisanon@proton.me> - `buffer.virt` is the directmap view of the
     // buffer the part published, its length was checked above, and this module
     // is the only writer between readiness and the doorbell.
     for (offset, byte) in cmd.iter().enumerate() {
@@ -55,7 +55,7 @@ pub(super) unsafe fn execute(cmd: &[u8], out: &mut [u8]) -> Result<usize, TpmErr
     // The command must be entirely visible before the doorbell: the part may
     // begin reading the instant start is set.
     fence(Ordering::SeqCst);
-    // SAFETY: eK@nonos.systems - the command is fully written above.
+    // SAFETY: eKisNonos <ekisanon@proton.me> - the command is fully written above.
     unsafe { write(TPM_CRB_CTRL_START, TPM_CRB_START_GO)? };
 
     wait_complete()?;

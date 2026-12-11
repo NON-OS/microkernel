@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The machine's side of [`FifoBus`]: the uncached register window and the
+//! The machine side of [`FifoBus`]: the uncached register window and the
 //! kernel clock. Every refusal is logged here by name, once, as it happens.
 
 use super::bus::FifoBus;
@@ -23,7 +23,7 @@ use crate::security::tpm::error::TpmError;
 use crate::security::tpm::mmio::{init_window, read32, read8, write8};
 
 /// Only constructed inside [`transact`], whose caller has accepted what
-/// writing the part's registers means; that is what lets `write8` below be
+/// writing the registers of the part means; that is what lets `write8` below be
 /// a safe trait method.
 struct MmioBus;
 
@@ -40,7 +40,7 @@ impl FifoBus for MmioBus {
     }
 
     fn write8(&mut self, offset: u32, value: u8) {
-        // SAFETY: eK@nonos.systems - reachable only from `transact`, whose
+        // SAFETY: eKisNonos <ekisanon@proton.me> - reachable only from `transact`, whose
         // caller owns the command; `run_command` owns the register sequence.
         let _ = unsafe { write8(offset, value) };
     }

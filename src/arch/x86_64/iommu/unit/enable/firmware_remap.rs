@@ -17,8 +17,8 @@
 //! Interrupt remapping firmware left on. Before the queue change, setting the
 //! root pointer wrote GCMD with SRTP alone, which also cleared IRE; now that
 //! GCMD keeps every persistent control, IRE must be turned off by name
-//! before the kernel's table goes in (VT-d 10.4.4). Left on
-//! with firmware's table and CFI clear, every compatibility format MSI and
+//! before the table of the kernel goes in (VT-d 10.4.4). Left on
+//! with firmware table and CFI clear, every compatibility format MSI and
 //! I/O APIC interrupt the kernel programs is blocked (fault reason 0x25).
 
 use crate::arch::x86_64::iommu::regs::offsets;
@@ -40,7 +40,7 @@ pub(super) unsafe fn release_remapping(unit: &RemapUnit) {
         return;
     }
     let command = offsets::gcmd_with(status, 0) & !offsets::GCMD_IRE;
-    // SAFETY: eK@nonos.systems - with IRE off the unit passes interrupts as
+    // SAFETY: eKisNonos <ekisanon@proton.me> - with IRE off the unit passes interrupts as
     // the kernel programs them, which is how the photographed image ran.
     unsafe { unit.write32(offsets::GCMD, command) };
     let off = wait_ms(offsets::COMMAND_MS, || unit.read32(offsets::GSTS) & offsets::GSTS_IRES == 0);

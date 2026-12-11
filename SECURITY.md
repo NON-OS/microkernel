@@ -1,7 +1,7 @@
 # Security Policy
 
 Report suspected vulnerabilities privately to team@nonos.systems (or
-ek@nonos.systems). Please do not open a public issue for a security bug before
+ekisanon@proton.me). Please do not open a public issue for a security bug before
 it has been fixed.
 
 The full policy, the scope, and what to include in a report live in the

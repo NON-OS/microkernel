@@ -1,5 +1,5 @@
 # NONOS userland: capsule_driver_igb
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Userland Intel 82575/82576/82580/I350/I210/I211 ("igb") GbE driver capsule.
 # Drives a copper port through the kernel hardware broker (MkDeviceList /
@@ -13,7 +13,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland Intel igb (82575 to I211) driver capsule"
 
 [[bin]]

@@ -1,5 +1,5 @@
 # NØNOS userland: capsule_linux
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # The Linux personality. Hosts unmodified Linux binaries in processes
 # that hold no NONOS capabilities, and answers every syscall they make.
@@ -13,7 +13,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS Linux personality: hosts Linux binaries outside the trusted computing base"
 
 [[bin]]
@@ -21,25 +21,25 @@ name = "linux"
 path = "src/main.rs"
 
 [features]
-# The self-test's deliberate panic (src/linux/selftest_panic.rs). Never on by
+# The deliberate panic of the self-test (src/linux/selftest_panic.rs). Never on by
 # default: only the selftest development image turns it on, in its own copy
 # of the tree (tools/nonos-dev-image), and scripts/check_copy_only_features.py
 # fails any committed build that names it.
 selftest-panic = []
-# A development image's Linux personality (docs/build/dev-mirror.md): a mirror
+# The Linux personality of a development image (docs/build/dev-mirror.md): a mirror
 # on the local network, dialled directly by address, which no release build
 # carries. Every other build sends every download over nonos_route_link.
 dev-mirror = []
-# An app image's chunks straight from the mirror's address, off the mixnet,
+# An app image chunks straight from the address of the mirror, off the mixnet,
 # when the person turns it on (src/linux/install/image/route_pick.rs). No
-# profile builds it: it waits for the project's sign-off
+# profile builds it: it waits for the project sign-off
 #.
 install-fast-route = []
 
 [dependencies]
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
-# The NØNOS window frame drawn around a guest's window (src/linux/wayland/present/frame).
+# The NØNOS window frame drawn around the window of a guest (src/linux/wayland/present/frame).
 nonos_toolkit = { path = "../toolkit", default-features = false }
 nonos_pixel_rows = { path = "../nonos_pixel_rows" }
 nonos_inflate = { path = "../inflate" }
@@ -50,7 +50,7 @@ nonos_ed25519 = { path = "../nonos_ed25519" }
 nonos_zstd = { path = "../zstd" }
 nonos_xz = { path = "../xz" }
 # The network the person chose, read the way every capsule holding Network
-# reads it: a guest's stream follows it (src/linux/net/guest_route.rs).
+# reads it: the stream of a guest follows it (src/linux/net/guest_route.rs).
 nonos_route_link = { path = "../nonos_route_link" }
 sha1 = { version = "0.10", default-features = false }
 blake3 = { version = "1", default-features = false, features = ["pure"] }
@@ -61,10 +61,10 @@ linux_net_grant = { path = "../linux_net_grant" }
 # A package as one store object (src/linux/file/store/pack).
 nonos_linux_pack = { path = "../nonos_linux_pack" }
 nonos_app_image = { path = "../nonos_app_image" }
-# The frames between a box's SERVE_ONE listener and its one capsule
+# The frames between a box SERVE_ONE listener and its one capsule
 # (src/linux/net/serve_one), which that capsule imports too.
 nonos_serve_wire = { path = "../nonos_serve_wire" }
-# The person's Documents and Downloads, asked of the user-files broker
+# The person Documents and Downloads, asked of the user-files broker
 # (src/linux/file/user).
 nonos_user_files = { path = "../nonos_user_files" }
 

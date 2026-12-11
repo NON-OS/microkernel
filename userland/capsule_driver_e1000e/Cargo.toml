@@ -1,5 +1,5 @@
 # NONOS userland: capsule_driver_e1000e
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Userland Intel e1000e gigabit driver capsule: the 82574 and 82583 and the
 # I217, I218 and I219 PHYs behind Intel PCH MACs. Claims the NIC through the
@@ -13,7 +13,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland Intel e1000e driver capsule"
 
 [[bin]]

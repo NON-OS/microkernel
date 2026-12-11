@@ -24,7 +24,7 @@ use crate::memory::addr::PhysAddr;
 use crate::memory::unified::phys_to_virt;
 use crate::syscall::microkernel::install_source_modules::find;
 
-/* The disk's size in sectors and each range, with its virtual address. */
+/* The disk size in sectors and each range, with its virtual address. */
 pub(super) struct Mirror {
     pub(super) capacity: u64,
     pub(super) count: usize,
@@ -40,7 +40,7 @@ pub(super) fn mirror() -> Option<&'static Mirror> {
 fn load() -> Option<Mirror> {
     let m = find(MODULE_KIND_DISK_MIRROR as u64).filter(|m| m.size == LEN as u64)?;
     let at = mapped(m.base, LEN as u64)?;
-    // SAFETY: eK@nonos.systems - the loader wrote the record into loader
+    // SAFETY: eKisNonos <ekisanon@proton.me> - the loader wrote the record into loader
     // memory, which the kernel never frees, and both its ends were just
     // checked to lie under the directmap.
     let r = unsafe { core::ptr::read_unaligned(at as *const Record) };

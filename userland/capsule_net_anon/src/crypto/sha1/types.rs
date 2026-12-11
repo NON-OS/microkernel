@@ -40,7 +40,7 @@ pub struct Sha1 {
 impl Drop for Sha1 {
     fn drop(&mut self) {
         for word in self.state.iter_mut() {
-            /* SAFETY: eK@nonos.systems. A live field of a value being
+            /* SAFETY: eKisNonos <ekisanon@proton.me>. A live field of a value being
              * dropped; the volatile store keeps the wipe. */
             unsafe { core::ptr::write_volatile(word, 0) };
         }

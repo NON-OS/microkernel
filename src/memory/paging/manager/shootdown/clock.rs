@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The wait's clock: the counter, and a deadline in its ticks.
+//! The clock of the wait: the counter, and a deadline in its ticks.
 
 /// `ms` as counter ticks, or `fallback` when the counter is not calibrated.
 pub(super) fn budget(ms: u64, fallback: u64) -> u64 {
@@ -26,7 +26,7 @@ pub(super) fn budget(ms: u64, fallback: u64) -> u64 {
 
 #[inline]
 pub(super) fn read_tsc() -> u64 {
-    // SAFETY: eK@nonos.systems: rdtsc has no side effects and is
+    // SAFETY: eKisNonos <ekisanon@proton.me>: rdtsc has no side effects and is
     // unconditionally available on every x86_64 CPU NØNOS supports.
     crate::arch::read_time_counter()
 }

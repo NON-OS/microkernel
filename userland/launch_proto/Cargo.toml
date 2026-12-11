@@ -1,7 +1,7 @@
 # NONOS shared launch wire format.
 # The two requests a Terminal makes of the desktop shell to open an app by its
 # name: the list of what can be launched, and the launch itself. The shell
-# answers them and the shell's command engine (nonos_shell, for the Terminal
+# answers them and the command engine of the shell (nonos_shell, for the Terminal
 # and its console) asks them; both read the layout from here, so neither end
 # writes the bytes out by hand.
 
@@ -11,7 +11,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS desktop launch wire format"
 
 [package.metadata.nonos]

@@ -1,5 +1,5 @@
 # NØNOS App Kit example: appkit_demo
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # A graphical capsule that paints App Kit widgets (a themed label and
 # button with rendered text) into a window surface and presents it.
@@ -10,7 +10,7 @@ version = "0.2.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NØNOS App Kit example application"
 
 [[bin]]

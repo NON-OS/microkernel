@@ -1,8 +1,8 @@
 # NONOS userland: capsule_driver_storvsc
 #
 # Userland Hyper-V synthetic SCSI (storvsc) driver capsule. It runs on the
-# SCSI controller's VMBus channel, which the VMBus core gives it, with one
-# coherent DMA grant for the channel's two rings and the 64 KiB buffer,
+# The VMBus channel of SCSI controller, which the VMBus core gives it, with one
+# coherent DMA grant for the two rings of the channel and the 64 KiB buffer,
 # polled. The disks and CD drives on its targets are served on the block
 # wire (NBW1) through nonos_scsi and nonos_scsi_serve.
 
@@ -12,7 +12,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland Hyper-V storvsc driver capsule"
 
 [[bin]]

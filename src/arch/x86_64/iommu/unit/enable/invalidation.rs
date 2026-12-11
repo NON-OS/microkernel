@@ -26,11 +26,11 @@ use crate::sys::serial::Line;
 /// the queue.
 ///
 /// # Safety
-/// Bring-up only, before the unit translates with this kernel's tables.
+/// Bring-up only, before the unit translates with the tables of this kernel.
 pub(super) unsafe fn start_invalidation(unit: &RemapUnit) {
     let mut line = Line::new();
     line.str(b"[VT-D] IOMMU unit base=").hex(unit.base_pa());
-    // SAFETY: eK@nonos.systems - the caller's promise; nothing else submits
+    // SAFETY: eKisNonos <ekisanon@proton.me> - the promise of the caller; nothing else submits
     // to a unit that is not yet in service.
     line.str(match unsafe { queue::enable(unit) } {
         Ok(true) => b" invalidation=queue",

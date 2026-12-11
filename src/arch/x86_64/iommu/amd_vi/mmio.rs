@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One AMD IOMMU's register window, mapped uncached over the base IVRS gave.
+//! One the register window of AMD IOMMU, mapped uncached over the base IVRS gave.
 
 use super::regs::WINDOW;
 use crate::memory::addr::PhysAddr;
@@ -26,7 +26,7 @@ pub struct Unit {
 }
 
 impl Unit {
-    /// Map the unit's `WINDOW` bytes. `None` when the mapper refuses.
+    /// Map the unit `WINDOW` bytes. `None` when the mapper refuses.
     pub fn map(base_pa: u64) -> Option<Self> {
         let va = crate::memory::mmio::map_device_memory(PhysAddr::new(base_pa), WINDOW).ok()?;
         Some(Self { base_va: va.as_u64(), base_pa })
@@ -43,8 +43,8 @@ impl Unit {
         if offset > WINDOW - 8 {
             return None;
         }
-        // SAFETY: eK@nonos.systems - the offset is inside the uncached window
-        // `map` made over this unit's registers, which is never unmapped.
+        // SAFETY: eKisNonos <ekisanon@proton.me> - the offset is inside the uncached window
+        // `map` made over the registers of this unit, which is never unmapped.
         Some(unsafe { core::ptr::read_volatile((self.base_va as usize + offset) as *const u64) })
     }
 
@@ -55,7 +55,7 @@ impl Unit {
         if offset > WINDOW - 8 {
             return;
         }
-        // SAFETY: eK@nonos.systems - inside the mapped window; the caller owns
+        // SAFETY: eKisNonos <ekisanon@proton.me> - inside the mapped window; the caller owns
         // what the write means.
         unsafe { core::ptr::write_volatile((self.base_va as usize + offset) as *mut u64, value) }
     }

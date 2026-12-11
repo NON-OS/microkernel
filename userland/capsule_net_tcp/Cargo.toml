@@ -1,5 +1,5 @@
 # NONOS userland: capsule_net_tcp
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # TCP transport capsule. Talks to `capsule_net_ip`, exposes the
 # `net.tcp` endpoint to the socket multiplexer. Stateful: each
@@ -13,7 +13,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland TCP transport capsule"
 
 [[bin]]

@@ -1,5 +1,5 @@
 # NØNOS capsule installer
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Verify-before-install into the capsule store. Verification is
 # delegated to the audited hybrid verifier (capsule-sign
@@ -13,7 +13,7 @@ version = "0.2.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NØNOS verify-before-install into the capsule store"
 
 [lib]

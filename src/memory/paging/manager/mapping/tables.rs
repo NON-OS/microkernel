@@ -33,7 +33,7 @@ pub(super) fn alloc_table(entry: &mut u64) -> PagingResult<()> {
     // The intermediate levels impose no restriction; the leaf decides.
     *entry = descriptor::table(new.as_u64(), true);
     /*
-     * SAFETY: eK@nonos.systems - the frame came from the allocator a
+     * SAFETY: eKisNonos <ekisanon@proton.me> - the frame came from the allocator a
      * moment ago, is 4 KiB, and is reachable through the directmap.
      */
     unsafe {

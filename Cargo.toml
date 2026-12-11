@@ -1,5 +1,5 @@
 # NØNOS kernel, upper-half microkernel.
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Static ET_EXEC kernel handed off by the UEFI bootloader. The kernel
 # is mapped at PML4[511] (`0xffff_ffff_8000_0000`); the 256 GiB
@@ -29,7 +29,7 @@ version     = "0.9.2"
 edition     = "2021"
 publish     = false
 license     = "AGPL-3.0"
-authors     = ["eK@nonos.systems", "senseix21 <mahdix2118@protonmail.com>"]
+authors     = ["eKisNonos <ekisanon@proton.me>", "senseix21 <mahdix2118@protonmail.com>"]
 description = "NØNOS upper-half microkernel, RAM-resident, capability-enforced, signed CPL=3 capsules"
 repository  = "https://github.com/NON-OS/nonos-micro-kernel"
 build       = "build.rs"
@@ -51,7 +51,7 @@ harness = false
 default = ["microkernel-core"]
 
 # Bring up a non-x86_64 arch tree: aarch64 boots under QEMU, riscv64 up to its
-# unported VM layer. Neither is a release target; see lib.rs's guard.
+# unported VM layer. Neither is a release target; see the guard of lib.rs.
 nonos-arch-preview = []
 
 # Run the in-kernel microbenchmarks at boot and print them on the serial
@@ -71,7 +71,7 @@ nonos-launch-trace = []
 # without it the hooks compile to nothing.
 nonos-bringup-trace = []
 
-# Check a process token's MAC on every syscall as well. Without it the MAC is
+# Check a process the MAC of token on every syscall as well. Without it the MAC is
 # checked once, when the token is installed (a token that fails it permits
 # nothing), and expiry, revocation, boot session, ASID and revocation epoch
 # are checked per call; the project signed that default off
@@ -99,7 +99,7 @@ nonos-proof-timer-fiq = []
 # sets it, as firmware may, so a boot shows every CPU ending with the same pge.
 # `nonos-smp-shootdown-proof` runs, once the APs are up, a full-flush round and
 # a user-asid round that must reach only the AP holding that asid; built with
-# `nonos-shootdown-trace` so each round's line is printed too.
+# `nonos-shootdown-trace` so the line of each round is printed too.
 nonos-shootdown-trace = []
 nonos-smp-park-proof = []
 nonos-smp-stuck-proof = []
@@ -135,12 +135,12 @@ nonos-capsule-shield            = []
 # Test 5, the pinned wallet vectors proved on the machine: development images
 # only (tools/nix/config.nix refuses it beside any other loader policy).
 nonos-capsule-shield-vectors    = []
-# The attack suite's capsule: development images only, as above. The
-# selftest profile turns it on; it also echoes the kernel's warnings to the
-# serial line, so the report shows each refusal from the kernel's side.
+# The capsule of the attack suite: development images only, as above. The
+# selftest profile turns it on; it also echoes the warnings of the kernel to the
+# serial line, so the report shows each refusal from the side of the kernel.
 nonos-capsule-attack            = []
 # nsh.front / nsh.attest: the in-guest nsh/1 host, in two capsules split by the
-# kernel's own rule (a quote never goes to a Network holder). nsh.attest holds
+# the rule of kernel (a quote never goes to a Network holder). nsh.attest holds
 # the host keys the machine makes at its first boot, sealed to its TPM; nsh.front
 # holds none. Release capsules, signed and enrolled with the rest; a kernel
 # carries them through nonos-server (the server profile), or in a development
@@ -151,7 +151,7 @@ nonos-capsule-nsh-front         = []
 nonos-capsule-ripgrep           = []
 nonos-capsule-recon-probe       = []
 # Test builds only: run the recon probe once at boot against the lab server on
-# QEMU's host address, with the lab scope that vfs's seed-recon-lab seeds.
+# The host address of QEMU, with the lab scope that vfs seed-recon-lab seeds.
 nonos-recon-probe-lab           = ["nonos-capsule-recon-probe"]
 nonos-capsule-sd                = []
 nonos-capsule-tokio-smoke       = []
@@ -214,7 +214,7 @@ nonos-capsule-installer         = []
 # payment: the meter, which signs NOX vouchers with its own key.
 nonos-capsule-payment           = []
 # nox_settle: reads the chain and broadcasts for the meter and the wallet,
-# over the wallet's route only; in networkFeatures.
+# over the route of the wallet only; in networkFeatures.
 nonos-capsule-nox-settle        = []
 nonos-capsule-driver-virtio-rng = []
 nonos-capsule-driver-virtio-blk = []
@@ -291,11 +291,11 @@ nonos-capsule-net-udp           = []
 nonos-capsule-net-dhcp          = []
 nonos-capsule-net-tcp           = []
 nonos-capsule-net-dns           = []
-# net.raw, a lab build's raw sockets on the lab card. It pulls in
+# net.raw, the raw sockets of a lab build on the lab card. It pulls in
 # nonos-lab-raw-net, which no release can carry (src/profile_guards.rs), so
 # neither can it.
 nonos-capsule-net-raw           = ["nonos-lab-raw-net"]
-# lab.probe, a lab build's check of net.raw: it scans the lab's host through
+# lab.probe, a lab build check of net.raw: it scans the host of the lab through
 # it at boot and says what it found on the serial line.
 nonos-capsule-lab-probe         = ["nonos-capsule-net-raw"]
 nonos-capsule-net-ntp           = []
@@ -316,7 +316,7 @@ dbg-ring = []
 
 # Live-allocation tracking in the kernel heap. Records every allocated
 # pointer in a fixed 8192-entry `FnvIndexSet` so `verify_heap_integrity`
-# can sweep every live block's header, redzone and timestamp. Costs a
+# can sweep every live block header, redzone and timestamp. Costs a
 # spin-lock plus a hash insert/remove on every kernel alloc and free, so
 # it is off by default; the always-compiled per-free header and redzone
 # checks in `dealloc_impl` are unaffected either way.
@@ -343,29 +343,29 @@ nonos-terminal-smoketest = ["nonos-capsule-terminal", "nonos-user-entry-proof"]
 nonos-image-viewer-smoketest = ["nonos-capsule-image-viewer", "nonos-user-entry-proof"]
 nonos-video-player-smoketest = ["nonos-capsule-video-player", "nonos-user-entry-proof"]
 
-# The smoke run is read from net.ntp's `[NTP]` serial markers, which need
+# The smoke run is read from net.ntp `[NTP]` serial markers, which need
 # Debug, granted only by a kernel built with capsule-serial-debug.
 nonos-ntp-smoketest = ["microkernel-net-ntp", "nonos-user-entry-proof", "capsule-serial-debug"]
 # The booted spawn gate against four broken capsules and one honest one. Test
 # only: lib.rs refuses it beside nonos-production.
 nonos-attest-refusal-smoketest = ["microkernel-core", "nonos-capsule-proof-io"]
-# Init panics once the spawn plan has run, so a boot shows the panic path's
+# Init panics once the spawn plan has run, so a boot shows the panic path
 # halt, wipe and power-off (src/userspace/init/injected.rs). Test only: it
 # refuses to compile beside nonos-production or nonos-release.
 nonos-panic-proof = []
 # Init raises a kernel #UD once the spawn plan has run, so a boot shows a CPU
-# exception's kernel branch wiping and powering off. Test only, refused
+# exception kernel branch wiping and powering off. Test only, refused
 # beside nonos-production or nonos-release (src/userspace/init/injected.rs).
 nonos-fault-proof = []
 # A development image: the gates admit a capsule, the kernel and the loader on
 # their Merkle path alone, with no STARK proof, so a test image is enrolled in
-# seconds. Only the dev profile turns it on, beside the loader's development
+# seconds. Only the dev profile turns it on, beside the loader development
 # policy, and tools/nix/config.nix refuses it with any other loader.
 # nonos-release refuses it at compile time (src/lib.rs). nonos-production takes
 # it only beside nonos-dev-twin, so a production kernel that admits capsules on
 # their path says so in its feature list.
 nonos-dev-attest = ["nonos-boot-measure/dev-attest"]
-# The development twin's marker: a kernel with nonos-dev-attest, as every
+# The marker of the development twin: a kernel with nonos-dev-attest, as every
 # development image has it (tools/nix/config.nix) and the twin built to test
 # the nsh capsules (mk/56-nsh-release.mk). nonos-production beside
 # nonos-dev-attest without it does not compile (src/lib.rs), so the pairing
@@ -374,15 +374,15 @@ nonos-dev-twin = []
 # Lets a capsule keep RawNetInject and RawNetCapture, which every other build
 # withholds at spawn (src/kernel_core/process_spawn/capsule_spawn/runner/
 # lab_net.rs): hand-built packets on the wire and every frame the card hears,
-# a scanner's and a sniffer's reach. Never in a release: src/profile_guards.rs
+# a scanner and the reach of a sniffer. Never in a release: src/profile_guards.rs
 # refuses it beside nonos-release or nonos-production.
 nonos-lab-raw-net = []
-# the project's development opt-in to unconfined DMA: a device no
+# the project development opt-in to unconfined DMA: a device no
 # IOMMU domain confines may still be claimed and handed its physical address.
 # Never in a release: lib.rs refuses it beside nonos-production or
 # nonos-release, and the IOMMU posture line says it is on.
 nonos-dev-unconfined-dma = []
-# the project's development opt-in to interrupts without remapping: a PCI
+# the project development opt-in to interrupts without remapping: a PCI
 # device is claimed, and its MSI bound in compatibility format, where no unit
 # remaps. Never in a release (src/memory/iommu/dev_unremapped.rs refuses it
 # beside nonos-production or nonos-release); the posture line says it is on.
@@ -410,9 +410,9 @@ nonos-shared-group-posture = []
 # images, whose host sees everything anyway, keep the posture whole.
 nonos-unconfined-storage-only = []
 # The kernel keeps the last of its own console lines in memory
-# (src/sys/serial/tail.rs) for the Terminal's `log`, on a laptop with no
+# (src/sys/serial/tail.rs) for the Terminal `log`, on a laptop with no
 # serial port: the lines a serial cable would show, which name no app and
-# carry no capsule's bytes. It rides microkernel-desktop-gui, as the posture
+# carry the bytes of no capsule. It rides microkernel-desktop-gui, as the posture
 # above does, so the hardened and airgapped profiles drop it and keep nothing.
 nonos-log-tail = []
 # An AgentProof build (the gauntlet profile, tools/nix/config.nix): with no
@@ -423,10 +423,10 @@ nonos-agentproof = []
 # for each profile whose loader is not the development one. A kernel built
 # with it refuses to compile nonos-dev-attest (src/profile_guards.rs).
 nonos-release = []
-# The server profile's marker: the nsh/1 host (nsh.front on TCP 2222, Direct
+# The marker of the server profile: the nsh/1 host (nsh.front on TCP 2222, Direct
 # route only, and nsh.attest). The only way a release kernel carries the nsh
 # capsules (src/lib.rs), so the choice is made at build time and is in the
-# kernel's measured bytes.
+# the measured bytes of kernel.
 nonos-server = ["nonos-capsule-nsh-attest", "nonos-capsule-nsh-front"]
 
 # Brutal-minimum kernel profile. Each entry closes a real boundary:
@@ -1171,7 +1171,7 @@ microkernel-desktop-gui = [
 ]
 
 # The desktop plus the async runtime gate. `capsule_tokio_smoke` races a timer
-# against an idle accept to prove the mio backend's self-wake, and it never
+# against an idle accept to prove the mio backend self-wake, and it never
 # finishes doing it: in the desktop image it held about a sixth of a core for
 # the life of the session, starving the services a desktop actually needs. It
 # is a test, and it belongs in a build whose job is testing.
@@ -1193,7 +1193,7 @@ microkernel-full-gui = [
   "microkernel-desktop-gui",
   "nonos-capsule-nox-settle",
   "nonos-capsule-prove-fetch",
-  # The platform's AML in its own capsule, built power-only (its Capsule.mk):
+  # The AML of the platform in its own capsule, built power-only (its Capsule.mk):
   # batteries, AC, lids and buttons for the bar, nothing that acts beyond them.
   # No network, so hardened and airgapped keep it.
   "nonos-capsule-acpi",
@@ -1497,7 +1497,7 @@ mlkem512  = []
 mlkem768  = []
 mlkem1024 = []
 # SPHINCS+, NTRU and Classic McEliece: built only under this feature. Each
-# of the kernel's own implementations fails its first full run, so none is
+# of the implementations of the kernel fails its first full run, so none is
 # shipped until it passes its published vectors. No default or release
 # profile may enable it (nonos-ci/check-pqc-unvetted.sh).
 pqc-unvetted = []
@@ -1514,7 +1514,7 @@ nonos_bench_core = { path = "nonos-bench", version = "0.1.0" }
 # The attestation path check, shared with the bootloader and secops.
 nonos-attest-path = { path = "nonos-attest-path" }
 nonos-boot-measure = { path = "nonos-boot-measure" }
-# The STARK project's gate verifier, no_std. Every capsule is admitted only when
+# The gate verifier of the STARK project, no_std. Every capsule is admitted only when
 # its path and its STARK proof over the same slot both check. Pinned by rev.
 nox_verify = { version = "0.1", git = "https://github.com/NON-OS/STARKs.git", branch = "main" }
 # Synchronization. spin is the kernel-wide lock primitive (no_std,
@@ -1538,7 +1538,7 @@ sha3             = { version = "0.12",  default-features = false, optional = tru
 
 # Hashing.
 # Portable only: the SSE and AVX assembly would use vector registers in the
-# kernel, which runs before a thread's are saved.
+# kernel, which runs before a thread are saved.
 blake3 = { version = "1.0",  default-features = false, features = ["pure"] }
 sha2   = { version = "0.10", default-features = false, features = ["force-soft", "compress"] }
 
@@ -1657,7 +1657,7 @@ max_size  = "16MiB"
 # to lto="fat" + codegen-units=1.
 [profile.release]
 opt-level       = 3
-# Fat, not thin: ThinLTO promotes a module's local symbols with a .llvm.<n>
+# Fat, not thin: ThinLTO promotes the local symbols of a module with a .llvm.<n>
 # suffix hashed from module identity, and that hash came out different on a
 # macOS and a Linux host, so the kernel differed in its symbol table alone.
 # Fat LTO merges into one module and promotes nothing.

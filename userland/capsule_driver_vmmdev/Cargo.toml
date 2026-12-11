@@ -1,9 +1,9 @@
 # NONOS userland: capsule_driver_vmmdev
 #
 # Userland VirtualBox guest device (80ee:cafe) driver capsule: mouse
-# integration. It introduces the guest to the host, narrows the host's
-# events to the mouse's, offers no capability, and posts the host
-# pointer's absolute position onto the kernel input ring. No shared
+# integration. It introduces the guest to the host, narrows the host
+# events to those of the mouse, offers no capability, and posts the host
+# the absolute position of the pointer onto the kernel input ring. No shared
 # clipboard, folders, properties or display hints: the host learns only
 # that the guest takes absolute positions.
 
@@ -13,7 +13,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland VirtualBox guest device driver capsule"
 
 [[bin]]

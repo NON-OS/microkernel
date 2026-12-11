@@ -1,9 +1,9 @@
 # NONOS userland: capsule_driver_rtl8822ce
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Realtek RTL8822CE (rtw88 8822C, 2x2 802.11ac PCIe). The chip files are
 # its own; the files that are the same for every rtw88 11ac PCIe chip are
-# capsule_driver_rtl8821ce's, mounted by #[path] (README.md, "Shared").
+# those of capsule_driver_rtl8821ce, mounted by #[path] (README.md, "Shared").
 
 [package]
 name = "nonos_capsule_driver_rtl8822ce"
@@ -11,7 +11,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland Realtek RTL8822CE wifi driver capsule"
 
 [[bin]]

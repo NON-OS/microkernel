@@ -1,5 +1,5 @@
 # NONOS userland: capsule_clock
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Windowed clock app: digital + analog clock, stopwatch, timer. Reads the
 # NTP-corrected system time. Real production capsule on `nonos_app_skeleton`.
@@ -10,7 +10,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS clock capsule"
 
 [[bin]]

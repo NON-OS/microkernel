@@ -3,7 +3,7 @@ name = "nonos_boot"
 version = "1.1.0"
 edition = "2021"
 publish = false
-authors = ["eK <team@nonos.systems>"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS Bootloader UEFI stage-0 loader for zero-trust capsule execution"
 license = "AGPL-3.0"
 repository = "https://github.com/NON-OS/nonos-micro-kernel/tree/main/nonos-bootloader"
@@ -20,7 +20,7 @@ name = "nonos_boot"
 path = "src/main.rs"
 
 [dependencies]
-# The attestation path check, shared with the kernel, and the STARK project's gate
+# The attestation path check, shared with the kernel, and the STARK project gate
 # verifier. The kernel is admitted only when its path and its STARK proof over
 # the same slot both check. Pinned by rev.
 nonos-attest-path = { path = "../nonos-attest-path" }

@@ -1,5 +1,5 @@
 # NØNOS SDK application builder
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # The App builder: name a capsule, request a window, paint a
 # background, and show it. show() creates a surface-backed window,
@@ -12,7 +12,7 @@ version = "0.2.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NØNOS SDK application builder"
 
 [lib]

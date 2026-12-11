@@ -4,7 +4,7 @@ version = "0.3.0"
 edition = "2021"
 license = "AGPL-3.0-or-later"
 publish = false
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland x86 GPIO controller capsule"
 
 [[bin]]

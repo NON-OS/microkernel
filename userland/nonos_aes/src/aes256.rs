@@ -17,7 +17,7 @@
 
 //! AES-256, for the onion service layer.
 //!
-//! An onion service's virtual hop, its INTRODUCE1 payload and both layers of
+//! The virtual hop of an onion service, its INTRODUCE1 payload and both layers of
 //! its descriptor are AES-256 in counter mode (rend-spec-v3, and
 //! relay_crypto_init with is_hs_v3 in the fork), where every other relay hop
 //! is AES-128. Same block function, a longer schedule and four more rounds.
@@ -74,7 +74,7 @@ impl Drop for Aes256 {
     fn drop(&mut self) {
         for byte in self.round_keys.iter_mut() {
             /*
-             * SAFETY: eK@nonos.systems. A key schedule, wiped as Aes128's is:
+             * SAFETY: eKisNonos <ekisanon@proton.me>. A key schedule, wiped as Aes128 is:
              * a plain store into a value being dropped may be optimised away.
              */
             unsafe { core::ptr::write_volatile(byte, 0) };

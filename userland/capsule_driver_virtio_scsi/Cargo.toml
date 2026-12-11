@@ -1,7 +1,7 @@
 # NONOS userland: capsule_driver_virtio_scsi
 #
 # Userland virtio-scsi (1af4:1048, 1af4:1004 with the modern transport)
-# driver capsule: QEMU's virtio-scsi-pci and every host that offers it.
+# driver capsule: QEMU virtio-scsi-pci and every host that offers it.
 # The modern transport through nonos_virtio, one request queue, one
 # coherent DMA grant for the ring, the request and the 64 KiB buffer,
 # polled. The disks and CD drives on its targets are served on the block
@@ -13,7 +13,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland virtio-scsi driver capsule"
 
 [[bin]]

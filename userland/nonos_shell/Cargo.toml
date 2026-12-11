@@ -1,7 +1,7 @@
 # NONOS userland: nonos_shell
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
-# The NONOS terminal's command LANGUAGE, extracted as a host-agnostic
+# The command LANGUAGE of the NONOS terminal, extracted as a host-agnostic
 # library so a headless nsh session and the local GUI terminal run the
 # same parser, the same statement/redirect grammar, the same route
 # tables and the same pipe filters. No GUI, no scrollback, no syscalls:
@@ -14,7 +14,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS shell: the terminal command language (parse, expand, route, filters) as a host-agnostic library"
 
 [lib]
@@ -30,7 +30,7 @@ nonos_hash = { path = "../nonos_hash" }
 # What only terminal_line_proofs reads: the route tables' full name list
 # (`route::find::names`). Never on in the capsule, mirroring capsule_terminal.
 line-proofs = []
-# The terminal's headless agent build; never on here, declared so its cfg is a
+# The terminal headless agent build; never on here, declared so its cfg is a
 # known one, mirroring capsule_terminal and terminal_line_proofs.
 agentproof-headless = []
 

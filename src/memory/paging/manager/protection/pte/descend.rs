@@ -36,7 +36,7 @@ impl PagingManager {
         self.active_page_table.ok_or(PagingError::NoActivePageTable)?;
         let cr3 = PhysAddr::new(crate::arch::paging::root_for(v) & !0xFFF);
         /*
-         * SAFETY: eK@nonos.systems - cr3 is the running root, and every
+         * SAFETY: eKisNonos <ekisanon@proton.me> - cr3 is the running root, and every
          * level is checked present before the next is dereferenced.
          */
         unsafe {

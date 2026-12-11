@@ -1,5 +1,5 @@
 # NØNOS userland: capsule_proof_io
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # First proof capsule. Real user binary against the NØNOS userspace
 # libc. _start emits one MkDebug marker on the boot serial, then
@@ -14,7 +14,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NØNOS proof_io capsule: first CPL=3 user binary, drives MkDebug + MkExit round trip"
 
 [[bin]]

@@ -24,18 +24,18 @@ use crate::security::tpm_types::Tcg2Protocol;
 /// `EFI_TCG2_EVENT_LOG_FORMAT_TCG_2`.
 const FORMAT_TCG_2: u32 = 2;
 
-/// The log's start and its last entry's start, from `GetEventLog`.
+/// The log start and the start of its last entry, from `GetEventLog`.
 pub(super) fn locate(bs: &BootServices) -> Option<(u64, u64)> {
     let handles = bs.locate_handle_buffer(SearchType::ByProtocol(&Tcg2Protocol::GUID)).ok()?;
     let handle = *handles.first()?;
     let params = OpenProtocolParams { handle, agent: bs.image_handle(), controller: None };
-    /* SAFETY: eK@nonos.systems - GetProtocol opens without taking ownership. */
+    /* SAFETY: eKisNonos <ekisanon@proton.me> - GetProtocol opens without taking ownership. */
     let proto =
         unsafe { bs.open_protocol::<Tcg2Protocol>(params, OpenProtocolAttributes::GetProtocol) }
             .ok()?;
     let tcg2 = &*proto as *const Tcg2Protocol as *mut Tcg2Protocol;
     let (mut start, mut last, mut truncated) = (0u64, 0u64, false);
-    /* SAFETY: eK@nonos.systems - an open protocol and three live out-pointers. */
+    /* SAFETY: eKisNonos <ekisanon@proton.me> - an open protocol and three live out-pointers. */
     let status = unsafe {
         ((*tcg2).get_event_log)(tcg2, FORMAT_TCG_2, &mut start, &mut last, &mut truncated)
     };

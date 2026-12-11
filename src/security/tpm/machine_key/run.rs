@@ -52,13 +52,13 @@ impl Drop for Response {
 pub(in crate::security::tpm) fn run(cmd: &[u8]) -> Result<Response, KeyError> {
     let mut buf = [0u8; RESPONSE_MAX];
     /*
-     * SAFETY: eK@nonos.systems - every command built under security::tpm
+     * SAFETY: eKisNonos <ekisanon@proton.me> - every command built under security::tpm
      * creates or flushes a transient object, starts a session, signs, hashes,
      * or reads: PCRs, the rollback counter, and the EK certificate indices
      * 0x01C00002 and 0x01C0000A; or extends PCR 14, which the next reset
      * clears. None writes NV storage or makes an object persistent, so a
      * failure here cannot leave the TPM in a state that outlives the boot.
-     * Three commands are the exception, all sent by MkTpmOwner's SEAL once
+     * Three commands are the exception, all sent by the SEAL of MkTpmOwner once
      * per machine (owner/seal.rs): SetPrimaryPolicy on the owner, then
      * HierarchyChangeAuth on the owner and on the lockout. Each changes the
      * TPM for good by design, and SEAL reports exactly which of them ran.

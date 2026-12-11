@@ -18,7 +18,7 @@ use super::buffer::response_buffer;
 use crate::security::tpm::error::TpmError;
 
 /// Copy out only what the response header claims, after checking that claim
-/// against both the published buffer and the caller's slice. A part reporting
+/// against both the published buffer and the slice of the caller. A part reporting
 /// a longer response than it was given room for would otherwise read past the
 /// end of the buffer.
 pub(super) fn read_response(out: &mut [u8]) -> Result<usize, TpmError> {
@@ -28,7 +28,7 @@ pub(super) fn read_response(out: &mut [u8]) -> Result<usize, TpmError> {
     }
     let mut header = [0u8; 10];
     for (i, b) in header.iter_mut().enumerate() {
-        // SAFETY: eK@nonos.systems - the first ten bytes of the response
+        // SAFETY: eKisNonos <ekisanon@proton.me> - the first ten bytes of the response
         // buffer the part published, whose size was checked above.
         *b = unsafe { core::ptr::read_volatile((buffer.virt as *const u8).add(i)) };
     }
@@ -37,8 +37,8 @@ pub(super) fn read_response(out: &mut [u8]) -> Result<usize, TpmError> {
         return Err(TpmError::InvalidResponse);
     }
     for (i, slot) in out.iter_mut().enumerate().take(size) {
-        // SAFETY: eK@nonos.systems - bounded by `size`, itself bounded by the
-        // published buffer size and the caller's slice.
+        // SAFETY: eKisNonos <ekisanon@proton.me> - bounded by `size`, itself bounded by the
+        // published buffer size and the slice of the caller.
         *slot = unsafe { core::ptr::read_volatile((buffer.virt as *const u8).add(i)) };
     }
     Ok(size)

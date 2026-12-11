@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The package store as the loader read it, through the firmware's own disk
+//! The package store as the loader read it, through the disk of the firmware
 //! driver.
 //!
-//! A machine whose USB stick, controller or disk the kernel's drivers do not
+//! A machine whose USB stick, controller or disk the drivers of the kernel do not
 //! bring up still has its store: the loader read it whole into memory the
 //! kernel never reclaims, and `MkStoreRead` answers from that copy. Store
 //! writes land in the copy as well as on the disk, so the two agree for the
@@ -37,7 +37,7 @@ mod span;
 
 use self::span::{held, offset, SECTOR, STORE_BASE_LBA};
 
-/* The header and the table of contents, compared with a kept disk's. */
+/* The header and the table of contents, compared with those of a kept disk. */
 const HEAD_SECTORS: u64 = 128;
 const MAGIC: &[u8; 8] = b"NONOSTR1";
 
@@ -70,7 +70,7 @@ fn copy() -> Option<&'static Copy> {
         let last = m.base.checked_add(len as u64 - 1)?;
         phys_to_virt(PhysAddr::new(last))?;
         let at = phys_to_virt(PhysAddr::new(m.base))?.as_u64();
-        // SAFETY: eK@nonos.systems - the loader read whole pages into loader
+        // SAFETY: eKisNonos <ekisanon@proton.me> - the loader read whole pages into loader
         // memory, which the kernel never frees, so the bytes up to the end of
         // the last sector are there; both ends were just checked to lie under
         // the directmap.
@@ -85,7 +85,7 @@ fn copy() -> Option<&'static Copy> {
     .as_ref()
 }
 
-/* The copy's bytes for sectors `lba..` of length `len`, when it holds all
+/* The copy bytes for sectors `lba..` of length `len`, when it holds all
  * of them and has not been set aside. */
 fn span(lba: u64, len: usize) -> Option<&'static mut [u8]> {
     if STATE.load(Ordering::Acquire) == SET_ASIDE {
@@ -93,13 +93,13 @@ fn span(lba: u64, len: usize) -> Option<&'static mut [u8]> {
     }
     let c = copy()?;
     let off = offset(lba, len, c.len)?;
-    // SAFETY: eK@nonos.systems - in bounds of the loader's copy, checked
+    // SAFETY: eKisNonos <ekisanon@proton.me> - in bounds of the copy of the loader, checked
     // above; every access to it holds LOCK.
     Some(unsafe { core::slice::from_raw_parts_mut((c.at as usize + off) as *mut u8, len) })
 }
 
 /// Whether the loader handed over a copy of the store: this boot came from a
-/// NONOS disk, whether or not a driver of the kernel's drives it.
+/// NONOS disk, whether or not a driver of the kernel drives it.
 pub fn present() -> bool {
     copy().is_some()
 }
@@ -149,7 +149,7 @@ fn compare() {
     for (i, chunk) in disk.chunks_mut(64 * SECTOR).enumerate() {
         let lba = STORE_BASE_LBA + (i * 64) as u64;
         if crate::hardware::block_device::read_store(lba, chunk).is_err() {
-            // A killed caller's read failed for its own end, never the disk's (L81c).
+            // A the read of killed caller failed for its own end, never the disk (L81c).
             let n = u8::from(!super::wait::caller_gone());
             if FAILED_CHECKS.fetch_add(n, Ordering::AcqRel) + n >= MAX_FAILED_CHECKS {
                 STATE.store(GAVE_UP, Ordering::Release);

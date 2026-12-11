@@ -1,5 +1,5 @@
 # NONOS userland: nonos_aes
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # One AES-128 for the system, with the counter modes the two onion
 # transports are each defined in. No dependencies: the block cipher is
@@ -11,7 +11,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "AES-128 and counter mode for NONOS userland, no_std"
 
 [lib]

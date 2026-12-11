@@ -35,9 +35,9 @@ pub(super) fn sigreturn(pid: u32, ctx: SavedUser) -> ! {
 fn resume(ctx: SavedUser) -> ! {
     crate::arch::context::set_user_tls(ctx.fs_base);
     /*
-     * SAFETY: eK@nonos.systems - `ctx` came through `from_words`: user
-     * selectors, rip and rsp in the low half, flags masked to the program's
-     * own. The address space is this pid's, already on cr3, as in exec_enter.
+     * SAFETY: eKisNonos <ekisanon@proton.me> - `ctx` came through `from_words`: user
+     * selectors, rip and rsp in the low half, flags masked to the program
+     * own. The address space is that of this pid, already on cr3, as in exec_enter.
      */
     unsafe { restore_user_context_iretq(&ctx) }
 }

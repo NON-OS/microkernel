@@ -36,7 +36,7 @@ impl PagingManager {
         let own = self.address_spaces.get(&asid)?.cr3_value.as_u64();
         let cr3 = PhysAddr::new(crate::arch::paging::root_in(own, v));
         /*
-         * SAFETY: eK@nonos.systems - cr3 is one of ours; every table
+         * SAFETY: eKisNonos <ekisanon@proton.me> - cr3 is one of ours; every table
          * is reached through the directmap and only read here.
          */
         unsafe {

@@ -31,7 +31,7 @@ impl PagingManager {
         new_flags: u64,
     ) -> PagingResult<PendingFlush> {
         let (entry, size_bit) = self.leaf_for(va)?;
-        // SAFETY: eK@nonos.systems - `leaf_for` hands back a pointer to
+        // SAFETY: eKisNonos <ekisanon@proton.me> - `leaf_for` hands back a pointer to
         // a present entry in a live table, reached through the directmap.
         unsafe {
             *entry = descriptor::leaf(pte_address(*entry), new_flags | size_bit);

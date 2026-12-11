@@ -1,5 +1,5 @@
 # NONOS userland: capsule_driver_bga
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Bochs/QEMU standard-VGA (BGA) display capsule. Drives a real PCI
 # display device through the Mk syscall ABI only: broker device
@@ -13,7 +13,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland Bochs/QEMU stdvga (BGA) display driver capsule"
 
 [[bin]]

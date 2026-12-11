@@ -1,5 +1,5 @@
 # NØNOS SDK example: hello_nonos
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # The smallest graphical NØNOS application written against the SDK.
 # It names itself, asks for a window, and shows it. The SDK supplies
@@ -11,7 +11,7 @@ version = "0.2.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NØNOS SDK example application"
 
 [[bin]]

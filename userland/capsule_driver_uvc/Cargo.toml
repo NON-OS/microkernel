@@ -1,8 +1,8 @@
 # NONOS userland: capsule_driver_uvc
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # USB Video Class camera capsule, driver.uvc0. It finds a camera on any
-# USB host's ports (root or virtual), and streams it only to a peer that
+# USB host ports (root or virtual), and streams it only to a peer that
 # holds CameraCapture, asked of the kernel when the peer opens the camera
 # and again whenever it starts a stream; the compositor is told whenever
 # streaming starts and stops. No capsule holds that bit until the maintainers
@@ -14,7 +14,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland USB Video Class camera capsule"
 
 [[bin]]

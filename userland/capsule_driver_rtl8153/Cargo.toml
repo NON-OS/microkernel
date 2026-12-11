@@ -1,10 +1,10 @@
 # NONOS userland: capsule_driver_rtl8153
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Realtek RTL8153 and RTL8153B USB 3.0 gigabit Ethernet in their vendor
 # configuration. It sits above driver.xhci0 through nonos_usbnet and serves
 # Ethernet frames to net.core over NNET. It has no controller, MMIO, IRQ or
-# DMA authority: the chip's registers are reached by vendor control
+# DMA authority: the registers of the chip are reached by vendor control
 # transfers on endpoint 0.
 
 [package]
@@ -13,7 +13,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland Realtek RTL8153/RTL8153B USB Ethernet driver capsule"
 
 [[bin]]

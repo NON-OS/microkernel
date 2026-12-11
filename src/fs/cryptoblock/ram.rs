@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The session volume's sectors, held in RAM, on a boot whose disk carries
+//! The sectors of the session volume, held in RAM, on a boot whose disk carries
 //! the NONOS store but no data plan: a live stick. Nothing of it reaches a
 //! disk, and it is gone at power off. What it holds is sealed like any
-//! other volume's sectors, under a key made for this boot alone.
+//! the sectors of other volume, under a key made for this boot alone.
 //!
 //! Frames are taken as sectors are first written, never all at once, and a
-//! sector never written reads as zeros, as a blank disk's does. A frame
+//! sector never written reads as zeros, as the does of a blank disk. A frame
 //! holds 8 sectors; a leaf frame holds the addresses of 512 of them, so 2
 //! MiB of sectors; the top table names the leaves.
 
@@ -39,14 +39,14 @@ const PER_LEAF: u64 = PER_FRAME * (PAGE_SIZE_U64 / 8);
 
 struct Ram {
     sectors: u64,
-    /// Each leaf frame's physical address, 0 for none yet.
+    /// The physical address of each leaf frame, 0 for none yet.
     leaves: Vec<u64>,
 }
 
 static RAM: Mutex<Option<Ram>> = Mutex::new(None);
 static ON: AtomicBool = AtomicBool::new(false);
 
-/// Whether the volume's sectors are in RAM this boot.
+/// Whether the sectors of the volume are in RAM this boot.
 pub fn on() -> bool {
     ON.load(Ordering::SeqCst)
 }
@@ -154,7 +154,7 @@ fn base(frame: u64) -> Option<*mut u8> {
 }
 
 /*
- * SAFETY for every access below: eK@nonos.systems - each frame was taken by
+ * SAFETY for every access below: eKisNonos <ekisanon@proton.me> - each frame was taken by
  * this module, checked to be in the direct map, is given back only by `stop`
  * once zeroed, and is touched only under the RAM lock; offsets stay in 4 KiB.
  */

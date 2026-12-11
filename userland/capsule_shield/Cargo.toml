@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "nonos.shield: the NOX Shield wallet service, 1:1 with the phone apps"
 
 [package.metadata.nonos]
@@ -19,14 +19,14 @@ path = "src/main.rs"
 nox_shield_core = { package = "nonos_shield_core", path = "../shield_core" }
 # The same nox_prover shield_core links, to check the periodic cache it ships.
 nox_prover = { git = "https://github.com/NON-OS/STARKs.git", branch = "main", features = ["not_before", "parallel"] }
-# The pool the prover's parallel phases run on, sized and stacked here.
+# The pool the parallel phases of the prover run on, sized and stacked here.
 rayon = "=1.12.0"
 shield_wire = { path = "../shield_wire" }
 nonos_vault = { path = "../nonos_vault" }
-# Keys and words are wiped through zeroize's volatile writes, with no unsafe here.
+# Keys and words are wiped through the volatile writes of the zeroize, with no unsafe here.
 zeroize = "=1.8.2"
 nonos_libc = { package = "nonos_userland_libc", path = "../libc", default-features = false }
-# The randomness every crate below asks for comes from the kernel's CSPRNG.
+# The randomness every crate below asks for comes from the CSPRNG of the kernel.
 getrandom02 = { package = "getrandom", version = "=0.2.17", features = ["custom"] }
 
 [profile.release]

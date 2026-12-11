@@ -1,5 +1,5 @@
 # NØNOS App Kit
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # First-party widget toolkit for NØNOS applications. Widgets paint
 # through the UI canvas into a window surface; the compositor composites
@@ -12,7 +12,7 @@ version = "0.2.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NØNOS first-party App Kit widgets"
 
 [lib]

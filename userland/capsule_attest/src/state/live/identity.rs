@@ -27,7 +27,7 @@ const ENTRY_LEN: usize = size_of::<ProcStatEntry>();
 
 /// The spawn name and capability mask of `pid`, or `None` when the kernel does
 /// not answer or the pid is not running. This capsule holds AttestRead, so the
-/// kernel shows it every process's mask rather than the redacted zero.
+/// kernel shows it every process mask rather than the redacted zero.
 pub fn identity(pid: u32) -> Option<([u8; PROC_NAME_LEN], usize, u64)> {
     if pid == 0 {
         return None;
@@ -43,7 +43,7 @@ pub fn identity(pid: u32) -> Option<([u8; PROC_NAME_LEN], usize, u64)> {
         if off + ENTRY_LEN > buf.len() {
             break;
         }
-        // SAFETY: eK@nonos.systems - `off + ENTRY_LEN` is inside `buf`, checked
+        // SAFETY: eKisNonos <ekisanon@proton.me> - `off + ENTRY_LEN` is inside `buf`, checked
         // above, and the entry is plain data read unaligned.
         let e: ProcStatEntry =
             unsafe { core::ptr::read_unaligned(buf.as_ptr().add(off) as *const ProcStatEntry) };

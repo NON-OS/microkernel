@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where a family's pid numbers are kept. A personality hosts one family, so
+//! Where the pid numbers of a family are kept. A personality hosts one family, so
 //! they live in one static any handler can reach without the family at hand.
 
 use alloc::vec::Vec;
 use core::cell::RefCell;
 
 pub(super) struct Space(pub(super) RefCell<(Vec<(u32, u32)>, u32)>);
-/* SAFETY: eK@nonos.systems - only the personality's single serve loop touches it. */
+/* SAFETY: eKisNonos <ekisanon@proton.me> - the single serve loop of only the personality touches it. */
 unsafe impl Sync for Space {}
 pub(super) static SPACE: Space = Space(RefCell::new((Vec::new(), 0)));
 

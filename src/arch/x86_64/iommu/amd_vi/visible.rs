@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A table write made visible to a unit that reads memory without snooping
-//! the CPU's caches. Control.Coherent asks the unit to snoop its
+//! the caches of the CPU. Control.Coherent asks the unit to snoop its
 //! device table fetches; the line is flushed after every write as well, so
 //! a unit that ignores the bit still reads the entry just written.
 
@@ -42,7 +42,7 @@ pub(crate) fn flush(table: u64, index: usize) -> Result<(), AmdViError> {
     }
     let base = phys_to_virt(PhysAddr::new(table)).ok_or(AmdViError::TableUnreachable)?;
     let at = (base.as_u64() + index as u64 * 8) as *const u8;
-    // SAFETY: eK@nonos.systems - `at` is inside the directmapped table frame
+    // SAFETY: eKisNonos <ekisanon@proton.me> - `at` is inside the directmapped table frame
     // (index checked above), mapped for the life of the kernel; CLFLUSH only
     // writes the line back and MFENCE only orders, and both are in every
     // x86_64 CPU (SSE2).

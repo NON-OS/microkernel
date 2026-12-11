@@ -28,7 +28,7 @@ use crate::arch::x86_64::iommu::tables::view::Frame;
 use crate::arch::x86_64::iommu::types::VtdError;
 use crate::arch::x86_64::iommu::unit::access::RemapUnit;
 
-/// Returns once the unit wrote this batch's status, which it does only after
+/// Returns once the unit wrote the status of this batch, which it does only after
 /// every descriptor in the batch completed. The lock is held throughout, so
 /// batches on one unit never interleave.
 pub fn submit(unit: &RemapUnit, batch: &[Descriptor]) -> Result<(), VtdError> {
@@ -61,7 +61,7 @@ pub fn submit(unit: &RemapUnit, batch: &[Descriptor]) -> Result<(), VtdError> {
     queue.tail = tail;
     // Descriptors in memory before the tail that lets the unit fetch them.
     compiler_fence(Ordering::SeqCst);
-    // SAFETY: eK@nonos.systems - every slot below the new tail holds a
+    // SAFETY: eKisNonos <ekisanon@proton.me> - every slot below the new tail holds a
     // descriptor written above; invalidations only narrow what devices reach.
     unsafe { unit.write64(offsets::IQT, offsets::queue_offset(queue.tail)) };
 

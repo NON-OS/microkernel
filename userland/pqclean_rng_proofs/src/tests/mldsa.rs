@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel's ML-DSA-65 key pair and signature, over the pinned C, with
+//! The kernel ML-DSA-65 key pair and signature, over the pinned C, with
 //! the seeded RNG made to fail: nothing made from a failed draw is handed
 //! back, the C hook itself reports the failure, and a later draw that
 //! works is used as normal.
@@ -59,7 +59,7 @@ fn the_c_hook_returns_failure_and_hands_over_zeros() {
     let _t = turn();
     fail_draws(Some((1, false)));
     let mut buf = [0xAAu8; 48];
-    // SAFETY: eK@nonos.systems - `buf` is 48 writable bytes.
+    // SAFETY: eKisNonos <ekisanon@proton.me> - `buf` is 48 writable bytes.
     assert_eq!(unsafe { randombytes(buf.as_mut_ptr(), buf.len()) }, -1);
     assert_eq!(buf, [0; 48]);
     // SAFETY: as above.

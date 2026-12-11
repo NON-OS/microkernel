@@ -1,5 +1,5 @@
 # NØNOS capsule CLI
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # The Cargo-to-Capsule front end. `nonos-capsule new|build|manifest|sign`
 # turns a Rust crate into a signed capsule package; `nonos
@@ -13,7 +13,7 @@ version = "0.2.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NØNOS Cargo-to-Capsule CLI"
 
 [lib]

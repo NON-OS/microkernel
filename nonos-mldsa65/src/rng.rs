@@ -30,7 +30,7 @@ type Lent = *mut (dyn FnMut(&mut [u8]) -> bool + 'static);
 
 static mut LENT: Option<Lent> = None;
 
-/// Run `f` with `source` answering the C's randomness; `None` when any
+/// Run `f` with `source` answering the randomness of the C; `None` when any
 /// draw inside `f` could not be filled. Calls from several threads take
 /// turns. A source must not call back into this crate, or it waits on
 /// itself; and must not panic, since the panic cannot cross the C and ends
@@ -40,14 +40,14 @@ pub(crate) fn with_source<T>(source: Source<'_>, f: impl FnOnce() -> T) -> Optio
         core::hint::spin_loop();
     }
     FAILED.store(false, Ordering::Relaxed);
-    // SAFETY: eK@nonos.systems - BUSY makes this the only writer and reader
-    // of LENT; the pointer is dropped before `source`'s borrow ends.
+    // SAFETY: eKisNonos <ekisanon@proton.me> - BUSY makes this the only writer and reader
+    // of LENT; the pointer is dropped before `source` borrow ends.
     unsafe {
         let p: *mut (dyn FnMut(&mut [u8]) -> bool + '_) = source;
         LENT = Some(core::mem::transmute::<*mut (dyn FnMut(&mut [u8]) -> bool + '_), Lent>(p));
     }
     let out = f();
-    // SAFETY: eK@nonos.systems - as above.
+    // SAFETY: eKisNonos <ekisanon@proton.me> - as above.
     unsafe { LENT = None };
     let failed = FAILED.load(Ordering::Relaxed);
     BUSY.store(false, Ordering::Release);
@@ -56,7 +56,7 @@ pub(crate) fn with_source<T>(source: Source<'_>, f: impl FnOnce() -> T) -> Optio
 
 #[no_mangle]
 extern "C" fn nonos_mldsa65_randombytes(buf: *mut u8, n: usize) -> i32 {
-    // SAFETY: eK@nonos.systems - only reached from inside `with_source`,
+    // SAFETY: eKisNonos <ekisanon@proton.me> - only reached from inside `with_source`,
     // which holds BUSY; `buf` is `n` writable bytes the C owns.
     unsafe {
         let out = core::slice::from_raw_parts_mut(buf, n);

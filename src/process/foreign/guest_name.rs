@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A guest's name in the process table follows the program it runs: the last
+//! The name of a guest in the process table follows the program it runs: the last
 //! part of argv[0], at most 15 bytes of printable ASCII, behind a "foreign:"
-//! the guest cannot remove, 23 bytes in all and so whole in MkProcStat's 24.
+//! the guest cannot remove, 23 bytes in all and so whole in MkProcStat 24.
 
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -26,7 +26,7 @@ use crate::memory::paging::manager::translate_in_asid;
 
 use super::peer_guard::{in_user_half, PAGE};
 
-/// A Linux guest's own name length (recalled, unverified), so both agree.
+/// A Linux guest name length (recalled, unverified), so both agree.
 const COMM: usize = 15;
 /// How far into argv[0] its terminator is looked for.
 const LOOK: u64 = 256;
@@ -60,7 +60,7 @@ fn read(asid: u32, va: u64, len: u64, string: bool) -> Option<Vec<u8>> {
         }
         let phys = translate_in_asid(asid, VirtAddr::new(page))?;
         let virt = crate::memory::unified::phys_to_virt(PhysAddr::new(phys.as_u64() + at - page))?;
-        // SAFETY: eK@nonos.systems - `phys` came from the guest's own page
+        // SAFETY: eKisNonos <ekisanon@proton.me> - `phys` came from the page of the guest
         // tables for an address in its own half, and `take` stays inside
         // that one frame, which the held peer lock keeps mapped.
         out.extend_from_slice(unsafe {

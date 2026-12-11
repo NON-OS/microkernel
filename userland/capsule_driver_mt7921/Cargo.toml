@@ -1,5 +1,5 @@
 # NONOS userland: capsule_driver_mt7921
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 
 [package]
 name = "nonos_capsule_driver_mt7921"
@@ -7,7 +7,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland MediaTek MT7921/MT7922 PCIe Wi-Fi driver capsule"
 
 [[bin]]

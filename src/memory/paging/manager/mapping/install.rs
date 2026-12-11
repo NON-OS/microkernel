@@ -37,9 +37,9 @@ impl PagingManager {
         let va_val = va.as_u64();
         let (l4_idx, l3_idx, l2_idx, l1_idx) =
             (pml4_index(va_val), pdpt_index(va_val), pd_index(va_val), pt_index(va_val));
-        // The live per-cpu cr3, not the manager's cached field.
+        // The live per-cpu cr3, not the cached field of the manager.
         let cr3 = PhysAddr::new(crate::arch::paging::root_for(va_val) & CR3_FRAME_MASK);
-        // SAFETY: eK@nonos.systems - cr3 is the running root, and page
+        // SAFETY: eKisNonos <ekisanon@proton.me> - cr3 is the running root, and page
         // tables are reached through the directmap.
         let replaced = unsafe {
             let l4 = &mut *table_at(cr3);

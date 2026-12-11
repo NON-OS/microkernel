@@ -1,5 +1,5 @@
 # NONOS userland: capsule_driver_iwlwifi
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Intel Wi-Fi hardware capsule. Owns PCI discovery, brokered
 # MMIO/IRQ/DMA grants, firmware selection, and early APM bring-up.
@@ -11,7 +11,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland Intel iwlwifi driver capsule"
 
 [[bin]]

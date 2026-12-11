@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `prctl`, for what glibc and runtimes ask of it: a thread's name, and the
+//! `prctl`, for what glibc and runtimes ask of it: a thread name, and the
 //! two flags whose honest answer this machine already gives.
 
 use alloc::collections::BTreeMap;
@@ -31,10 +31,10 @@ const PR_GET_DUMPABLE: u64 = 3;
 const PR_SET_DUMPABLE: u64 = 4;
 const NAME_LEN: usize = 16;
 
-// Per thread in this family, so a name set on one thread is not another's.
+// Per thread in this family, so a name set on one thread is not another.
 // The personality answers one trap at a time on one thread, so a RefCell.
 struct Names(RefCell<BTreeMap<u32, [u8; NAME_LEN]>>);
-// SAFETY: eK@nonos.systems - only the personality's single serve loop touches it.
+// SAFETY: eKisNonos <ekisanon@proton.me> - the single serve loop of only the personality touches it.
 unsafe impl Sync for Names {}
 static NAMES: Names = Names(RefCell::new(BTreeMap::new()));
 

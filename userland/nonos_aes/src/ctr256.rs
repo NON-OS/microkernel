@@ -22,7 +22,7 @@ use crate::types::BLOCK_BYTES;
 
 /*
  * The same counter as Ctr128Be: the whole block, big endian, carried on
- * mid block from one call to the next. An onion service's virtual hop and
+ * mid block from one call to the next. An onion service virtual hop and
  * its INTRODUCE1 payload start it at zero; a descriptor layer starts it at
  * the IV its key derivation produced.
  */
@@ -67,7 +67,7 @@ impl Ctr256Be {
 impl Drop for Ctr256Be {
     fn drop(&mut self) {
         for byte in self.held.iter_mut() {
-            /* SAFETY: eK@nonos.systems. Keystream, wiped like the key. */
+            /* SAFETY: eKisNonos <ekisanon@proton.me>. Keystream, wiped like the key. */
             unsafe { core::ptr::write_volatile(byte, 0) };
         }
         core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);

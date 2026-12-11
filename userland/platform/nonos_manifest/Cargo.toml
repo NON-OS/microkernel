@@ -1,7 +1,7 @@
 # NØNOS capsule manifest model
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
-# Host-side model for a capsule's declared identity and authority:
+# Host-side model for a capsule declared identity and authority:
 # namespace, version, target, publisher cert, capabilities (by name),
 # service endpoints, and hybrid signing seeds. Resolves capability
 # names to the kernel bit layout and renders the exact flag vector the
@@ -14,7 +14,7 @@ version = "0.2.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NØNOS capsule manifest model and signer-argument builder"
 
 [lib]

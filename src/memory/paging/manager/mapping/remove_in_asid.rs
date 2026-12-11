@@ -37,7 +37,7 @@ impl PagingManager {
         let (l4_idx, l3_idx, l2_idx, l1_idx) =
             (pml4_index(va_val), pdpt_index(va_val), pd_index(va_val), pt_index(va_val));
 
-        // SAFETY: eK@nonos.systems - cr3 is one of ours, and every
+        // SAFETY: eKisNonos <ekisanon@proton.me> - cr3 is one of ours, and every
         // level is checked present before the next is dereferenced.
         let pa = unsafe {
             let l4 = &*table_at(cr3);
@@ -65,7 +65,7 @@ impl PagingManager {
          * Unconditional, and skipping it costs most here: the caller frees the
          * frame this returns, so a core still running the guest reads and
          * writes it after the allocator has handed it to somebody else, one
-         * process silently editing another's memory with nothing in either of
+         * process silently editing the memory of another with nothing in either of
          * them wrong. Owed, not paid: the api entry commits it after the
          * manager lock is released and before it hands the frame back.
          */

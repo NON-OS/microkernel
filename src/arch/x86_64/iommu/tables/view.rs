@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! A frame a remapping unit reads or writes behind the compiler's back: a
+//! A frame a remapping unit reads or writes behind the compiler back: a
 //! table it walks, a ring it fetches from, a word it stores a status into.
 
 use crate::memory::addr::PhysAddr;
@@ -45,7 +45,7 @@ impl Frame {
         if index >= ENTRIES {
             return Err(OutOfFrame);
         }
-        // SAFETY: eK@nonos.systems - `base` is the directmap view of a page
+        // SAFETY: eKisNonos <ekisanon@proton.me> - `base` is the directmap view of a page
         // aligned frame this module owns, mapped for the life of the kernel,
         // and `index` is inside its 512 quadwords.
         Ok(unsafe { self.base.add(index).read_volatile() })
@@ -55,7 +55,7 @@ impl Frame {
         if index >= ENTRIES {
             return Err(OutOfFrame);
         }
-        // SAFETY: eK@nonos.systems - as in `read`.
+        // SAFETY: eKisNonos <ekisanon@proton.me> - as in `read`.
         unsafe { self.base.add(index).write_volatile(value) };
         Ok(())
     }
@@ -63,7 +63,7 @@ impl Frame {
     /// The state a fresh table must have before anything points at it.
     pub fn zero(self) {
         for index in 0..ENTRIES {
-            // SAFETY: eK@nonos.systems - as in `read`; `index` < ENTRIES.
+            // SAFETY: eKisNonos <ekisanon@proton.me> - as in `read`; `index` < ENTRIES.
             unsafe { self.base.add(index).write_volatile(0) };
         }
     }

@@ -1,8 +1,8 @@
 # NONOS userland: nonos_route_link
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
-# The network a capsule's own connections leave through, and a byte stream
-# over it. The network is the system's default, which setup asks for and
+# The network the connections of a capsule leave through, and a byte stream
+# over it. The network is the default of the system, which setup asks for and
 # Settings changes, read from the policy store: the Nym mixnet when the store
 # holds nothing this build knows or cannot be asked, Tor,
 # or a direct connection only when the default says so. A default whose
@@ -20,19 +20,19 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS chosen network route: the pick, the policy read, and a stream over Nym, Tor or Direct"
 
 [lib]
 path = "src/lib.rs"
 
 [features]
-# The local test chain's RPC, dialled directly (P5): development images only.
+# The RPC of the local test chain, dialled directly (P5): development images only.
 devnet = []
 
 [dependencies]
 # Three syscalls: an IPC call with a bound, the uptime clock and a timed
-# sleep. The heap and the panic handler are the capsule's own business.
+# sleep. The heap and the panic handler are the business of the capsule.
 nonos_libc = { package = "nonos_userland_libc", path = "../libc", default-features = false }
 nonos_socket = { path = "../nonos_socket" }
 nonos_policy_client = { path = "../policy_client" }

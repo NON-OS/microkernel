@@ -1,7 +1,7 @@
 # NONOS userland: capsule_driver_vmxnet3
 #
-# Userland VMware vmxnet3 (15ad:07b0) driver capsule: VMware Workstation's
-# and ESXi's paravirtual NIC, and QEMU's `vmxnet3`. Drives the device through
+# Userland VMware vmxnet3 (15ad:07b0) driver capsule: VMware Workstation
+# and ESXi paravirtual NIC, and QEMU `vmxnet3`. Drives the device through
 # the kernel hardware broker (MkDeviceList / MkDeviceClaim / MkMmioMap /
 # MkDmaMap) over its two register pages and one shared control area. Frames
 # only; the wire protocol is the one net.core speaks to every wired card.
@@ -12,7 +12,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland VMware vmxnet3 driver capsule"
 
 [[bin]]

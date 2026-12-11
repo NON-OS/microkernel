@@ -1,5 +1,5 @@
 # NONOS userland: capsule_about
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Real GUI capsule built on `nonos_app_skeleton`: registers a 480x320
 # ARGB8888 surface with the compositor, opens a Normal window on the
@@ -12,7 +12,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS about capsule"
 
 build = "build.rs"

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Config space of a function behind a VMD: an ECAM-shaped window in the
-//! VMD's CFGBAR, relative to the domain's first bus.
+//! The CFGBAR of VMD, relative to the first bus of the domain.
 
 use super::super::error::{PciError, Result};
 use super::super::types::PciAddress;
@@ -49,7 +49,7 @@ macro_rules! access {
     ($read:ident, $write:ident, $ty:ty, $width:expr) => {
         pub fn $read(address: PciAddress, offset: u16) -> Result<$ty> {
             let va = locate(address, offset, $width)?;
-            // SAFETY: eK@nonos.systems - `va` lies inside the CFGBAR mapping
+            // SAFETY: eKisNonos <ekisanon@proton.me> - `va` lies inside the CFGBAR mapping
             // the domain was registered with (cfg_offset bounds bus, device,
             // function and register), which is uncached device memory mapped
             // for the life of the kernel.
@@ -58,7 +58,7 @@ macro_rules! access {
 
         pub fn $write(address: PciAddress, offset: u16, value: $ty) -> Result<()> {
             let va = locate(address, offset, $width)?;
-            // SAFETY: eK@nonos.systems - as the read: inside the mapped CFGBAR.
+            // SAFETY: eKisNonos <ekisanon@proton.me> - as the read: inside the mapped CFGBAR.
             unsafe { core::ptr::write_volatile(va as *mut $ty, value) };
             Ok(())
         }

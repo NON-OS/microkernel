@@ -19,7 +19,7 @@
 
 use crate::memory::addr::PhysAddr;
 
-/// Check the caller's own buffer for the direction being copied.
+/// Check the buffer of the caller for the direction being copied.
 pub(super) fn validate(buf: u64, len: u64, writing: bool) -> Result<(), ()> {
     let check = if writing {
         crate::usercopy::validate_user_read(buf, len as usize)
@@ -39,9 +39,9 @@ pub(super) fn chunk_copy(
 ) -> Result<(), ()> {
     let at = PhysAddr::new(phys.as_u64() + offset);
     let virt = crate::memory::unified::phys_to_virt(at).ok_or(())?;
-    // SAFETY: eK@nonos.systems - `phys` came from the guest's own page
+    // SAFETY: eKisNonos <ekisanon@proton.me> - `phys` came from the page of the guest
     // tables and `offset + len` stays inside that one frame, so this slice
-    // is a mapped page of the guest and nothing else. The caller's buffer
+    // is a mapped page of the guest and nothing else. The caller buffer
     // is not part of this slice: copy_from_user and copy_to_user check it
     // themselves, for MkPeerCopy after its whole-buffer check and for
     // MkPeerReadRows after every row is checked before its first read.

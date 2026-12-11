@@ -31,8 +31,8 @@ use super::locate::locate;
 pub fn event_log(bs: &BootServices) -> Option<&'static [u8]> {
     let (start, last) = locate(bs)?;
     /*
-     * SAFETY: eK@nonos.systems - the firmware owns the log at `start` until
-     * ExitBootServices, and `grow` asks only for prefixes the log's own
+     * SAFETY: eKisNonos <ekisanon@proton.me> - the firmware owns the log at `start` until
+     * ExitBootServices, and `grow` asks only for prefixes the log
      * lengths name, never past MAX_LOG_BYTES from either address.
      */
     let view =

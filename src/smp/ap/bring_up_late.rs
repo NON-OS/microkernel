@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The second half of an AP's bring-up, after its per-CPU base: extended
+//! The second half of an AP bring-up, after its per-CPU base: extended
 //! state, stack guards, the IDT, the syscall registers and its timer.
 
 use super::park::checkpoint;
@@ -26,7 +26,7 @@ use super::park::checkpoint;
 pub(super) unsafe fn finish(cpu_id: u32) -> super::user_setup::Prepared {
     // The trampoline leaves CR4.OSXSAVE clear and XCR0 unset, so AVX code
     // faulted here and an area saved on the boot CPU could not be restored.
-    // SAFETY: eK@nonos.systems - once, during this AP's bring-up, interrupts off.
+    // SAFETY: eKisNonos <ekisanon@proton.me> - once, during this AP bring-up, interrupts off.
     unsafe { crate::arch::x86_64::cpu::xstate::mirror_on_ap() };
     checkpoint(cpu_id);
 

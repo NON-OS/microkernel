@@ -52,9 +52,9 @@ pub(in crate::security::tpm) fn start_method() -> Option<u32> {
     tpm2_table().map(|t| t.start_method)
 }
 
-/// The CRB control area's physical address as the TPM2 table gives it.
-/// Intel's firmware TPM puts it in the register window at 0xFED40040;
-/// AMD's puts it in memory of its own, with no register window at all.
+/// The physical address of the CRB control area as the TPM2 table gives it.
+/// The firmware of Intel TPM puts it in the register window at 0xFED40040;
+/// AMD puts it in memory of its own, with no register window at all.
 pub(in crate::security::tpm) fn control_area() -> Option<u64> {
     tpm2_table().map(|t| t.control_area).filter(|at| *at != 0)
 }
@@ -62,7 +62,7 @@ pub(in crate::security::tpm) fn control_area() -> Option<u64> {
 fn bytes<const N: usize>(base: *const u8, at: usize) -> [u8; N] {
     let mut out = [0u8; N];
     for (i, slot) in out.iter_mut().enumerate() {
-        // SAFETY: eK@nonos.systems - `base` is the directmap view of a table
+        // SAFETY: eKisNonos <ekisanon@proton.me> - `base` is the directmap view of a table
         // the ACPI parser found in the root table; every offset read is
         // below its length bounded to MAX_LEN, and the first read is inside
         // the fixed 36-byte header every table has.

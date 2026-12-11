@@ -1,5 +1,5 @@
 # NONOS userland: capsule_installer
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Install authority. Receives a verified install request (capsule id,
 # price, publisher Ethereum address) from the trusted market driver,
@@ -13,7 +13,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS install authority, payment-gated capsule installs"
 
 [[bin]]
@@ -26,7 +26,7 @@ nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nonos_app_skeleton = { path = "../app_skeleton" }
 nonos_nox_config = { path = "../nonos_nox_config" }
 nonos_payment_proto = { path = "../payment_proto" }
-# SETTLE (op 10): an install's voucher reaches the chain first (v1.4.7).
+# SETTLE (op 10): an install voucher reaches the chain first (v1.4.7).
 nonos_settle_proto = { path = "../settle_proto" }
 nonos_pack_core = { package = "nonos-pack-core", path = "../../tools/nonos-pack/core" }
 

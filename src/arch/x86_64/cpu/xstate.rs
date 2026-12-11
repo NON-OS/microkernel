@@ -22,7 +22,7 @@ use crate::arch::x86_64::boot::constants::{CR4_OSXSAVE, XCR0_AVX, XCR0_SSE, XCR0
 use crate::arch::x86_64::boot::cpu_ops::{cpuid_count, read_cr4, read_xcr0, write_cr4, write_xcr0};
 use core::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
-/// Bytes in every thread's area, 64-byte aligned by its owner.
+/// Bytes in the area of every thread, 64-byte aligned by its owner.
 pub const AREA: usize = 4096;
 static XSAVE: AtomicBool = AtomicBool::new(false);
 static XCR0: AtomicU64 = AtomicU64::new(0);
@@ -44,14 +44,14 @@ pub unsafe fn record_boot() {
         if needed() <= AREA {
             break;
         }
-        // SAFETY: eK@nonos.systems - OSXSAVE is set, checked above; both keep x87 and SSE.
+        // SAFETY: eKisNonos <ekisanon@proton.me> - OSXSAVE is set, checked above; both keep x87 and SSE.
         unsafe { write_xcr0(read_xcr0() & fallback) };
     }
     XCR0.store(read_xcr0(), Ordering::Release);
     XSAVE.store(needed() <= AREA, Ordering::Release);
 }
 
-/// On each AP before it runs a thread: the boot CPU's components.
+/// On each AP before it runs a thread: the components of the boot CPU.
 ///
 /// # Safety
 /// Runs once per AP during its bring-up, with interrupts off.
@@ -59,7 +59,7 @@ pub unsafe fn mirror_on_ap() {
     if !XSAVE.load(Ordering::Acquire) {
         return;
     }
-    // SAFETY: eK@nonos.systems - the boot CPU has XSAVE and every CPU the same features.
+    // SAFETY: eKisNonos <ekisanon@proton.me> - the boot CPU has XSAVE and every CPU the same features.
     unsafe {
         write_cr4(read_cr4() | CR4_OSXSAVE);
         write_xcr0(XCR0.load(Ordering::Acquire));

@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A capsule's line under interrupt remapping: a remapping entry for
-//! the IO-APIC's own requester id, and the IO-APIC entry in remappable
+//! The line of a capsule under interrupt remapping: a remapping entry for
+//! the requester of the IO-APIC id, and the IO-APIC entry in remappable
 //! format naming it, written masked. A compatibility format entry would be
 //! blocked with CFI clear.
 
@@ -26,7 +26,7 @@ use super::super::types::Rte;
 use crate::arch::x86_64::iommu::remap::{handle_of, release_msi, remappable, route_entry, Route};
 use crate::memory::proof::{self, CapTag};
 
-/// Returns the remapping entry; the broker's grant gives it back.
+/// Returns the remapping entry; the grant of the broker gives it back.
 pub(super) fn program_remapped(gsi: u32, rte: Rte) -> IoApicResult<u16> {
     let (chip, idx) = locate(gsi).ok_or(IoApicError::GsiNotFound)?;
     let source = source_of(chip.gsi_base).ok_or(IoApicError::NotRemapped)?;
@@ -35,7 +35,7 @@ pub(super) fn program_remapped(gsi: u32, rte: Rte) -> IoApicResult<u16> {
     let route = Route { vector: rte.vector, destination, source, level: rte.level_trigger };
     let handle = route_entry(route).map_err(|_| IoApicError::NotRemapped)?;
     let (low, high) = remappable(handle, rte.vector, rte.level_trigger, rte.active_low);
-    // SAFETY: eK@nonos.systems - the chip's registers were mapped at init and
+    // SAFETY: eKisNonos <ekisanon@proton.me> - the registers of the chip were mapped at init and
     // `idx` lies within its redirections; the entry is written masked.
     let (back_low, back_high) = unsafe {
         redtbl_write(chip.mmio, idx, low, high);

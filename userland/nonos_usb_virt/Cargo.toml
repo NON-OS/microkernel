@@ -1,5 +1,5 @@
 # NONOS userland: nonos_usb_virt
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # The devices below hubs as every USB host lists them: driver.usb_hub0
 # parks each child it addresses, the host shows it as a virtual port in
@@ -12,7 +12,7 @@ version = "0.3.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland USB virtual ports for devices below hubs"
 
 [dependencies]

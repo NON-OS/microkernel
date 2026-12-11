@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The one word of a guest's state that is not in the saved frame.
+//! The one word of a guest state that is not in the saved frame.
 
 /// The user stack pointer.
 #[inline]
 pub(super) fn user_rsp() -> u64 {
     let rsp: u64;
     /*
-     * SAFETY: eK@nonos.systems - reads `user_stack_saved` in PerCpuData
+     * SAFETY: eKisNonos <ekisanon@proton.me> - reads `user_stack_saved` in PerCpuData
      * at a compile-time offset. Kernel GS is still active on this path:
      * neither sysret nor iretq has run, which is the same condition the
      * sigreturn path relies on for the same read.

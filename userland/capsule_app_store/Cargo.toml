@@ -1,5 +1,5 @@
 # NONOS userland: capsule_app_store
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # The marketplace window. Reads the catalogue the market capsule serves
 # over `market.index`, groups it by the three namespaces the operator
@@ -8,7 +8,7 @@
 # refusal names what refused rather than greying out a button.
 #
 # Holds no install logic and no payment logic: this displays the index
-# authority's answers and does not form its own.
+# authority answers and does not form its own.
 
 [package]
 name = "nonos_app_store"
@@ -16,7 +16,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS marketplace window"
 
 build = "build.rs"
@@ -30,21 +30,21 @@ nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nonos_app_skeleton = { path = "../app_skeleton" }
 nonos_toolkit = { path = "../toolkit", default-features = false }
 nonos_market_proto = { path = "../market_proto" }
-# A listing's commerce block, decoded for its price line.
+# A the commerce block of the listing, decoded for its price line.
 nonos_marketplace_abi = { path = "../marketplace_abi" }
-# The chain INSTALL_READY reads a sold listing's bond on (v1.4.23).
+# The chain INSTALL_READY reads the bond of a sold listing on (v1.4.23).
 nonos_nox_config = { path = "../nonos_nox_config" }
 nonos_payment_proto = { path = "../payment_proto" }
-# NPRV frames to app.prove.job, for the proof of an app's run (I-B9a).
+# NPRV frames to app.prove.job, for the proof of the run of an app (I-B9a).
 nonos_proof_abi = { path = "../nonos_proof_abi" }
 # Whether this boot is live, for which Qwen tiers fit (Persistent).
 nonos_policy_client = { path = "../policy_client" }
 nonos_policy_proto = { path = "../policy_proto" }
-# The network a tier's download would leave by, said on its card.
+# The network the download of a tier would leave by, said on its card.
 nonos_route_link = { path = "../nonos_route_link" }
-# keccak for a payee's EIP-55 line, in process: public bytes need no Crypto.
+# keccak for the EIP-55 line of a payee, in process: public bytes need no Crypto.
 sha3 = { version = "=0.10.9", default-features = false }
-# A held proof is wiped through zeroize's volatile writes, as the wallet's secrets.
+# A held proof is wiped through the volatile writes of the zeroize, as the secrets of the wallet.
 zeroize = { version = "=1.9.0", default-features = false, features = ["alloc"] }
 
 [profile.release]

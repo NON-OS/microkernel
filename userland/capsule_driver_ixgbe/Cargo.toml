@@ -1,5 +1,5 @@
 # NONOS userland: capsule_driver_ixgbe
-# eK@nonos.systems
+# eKisNonos <ekisanon@proton.me>
 #
 # Userland Intel 82599/X540/X550 ("ixgbe") 10GbE driver capsule. Drives a
 # port through the kernel hardware broker (MkDeviceList / MkDeviceClaim /
@@ -13,7 +13,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-authors = ["eK@nonos.systems"]
+authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS userland Intel ixgbe (82599, X540, X550) driver capsule"
 
 [[bin]]

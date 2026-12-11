@@ -27,18 +27,18 @@ pub fn read_user_value<T: Copy>(user_ptr: u64) -> Result<T, UsercopyError> {
     }
     // Zeroed as bytes, not as a `T`.
     let mut value = MaybeUninit::<T>::uninit();
-    // SAFETY: eK@nonos.systems - the storage is exactly this many
+    // SAFETY: eKisNonos <ekisanon@proton.me> - the storage is exactly this many
     // bytes and holds no value yet, so writing over it drops nothing.
     unsafe { core::ptr::write_bytes(value.as_mut_ptr() as *mut u8, 0, size_of::<T>()) };
     /*
-     * SAFETY: eK@nonos.systems - the slice covers exactly the bytes
+     * SAFETY: eKisNonos <ekisanon@proton.me> - the slice covers exactly the bytes
      * of one `T`, at a pointer this frame owns, over storage the
      * write above initialised.
      */
     let dst =
         unsafe { core::slice::from_raw_parts_mut(value.as_mut_ptr() as *mut u8, size_of::<T>()) };
     copy_from_user(user_ptr, dst)?;
-    // SAFETY: eK@nonos.systems - the copy filled every byte or
+    // SAFETY: eKisNonos <ekisanon@proton.me> - the copy filled every byte or
     // returned, and `value_rules` binds what a `T` here may be.
     Ok(unsafe { value.assume_init() })
 }
@@ -47,8 +47,8 @@ pub fn write_user_value<T: Copy>(user_ptr: u64, value: &T) -> Result<(), Usercop
     if misaligned::<T>(user_ptr) {
         return Err(UsercopyError::MisalignedAddress);
     }
-    // SAFETY: eK@nonos.systems - the slice covers exactly the bytes of
-    // the caller's `T` and is only read.
+    // SAFETY: eKisNonos <ekisanon@proton.me> - the slice covers exactly the bytes of
+    // the caller `T` and is only read.
     let src =
         unsafe { core::slice::from_raw_parts(value as *const T as *const u8, size_of::<T>()) };
     copy_to_user(user_ptr, src)

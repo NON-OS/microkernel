@@ -33,16 +33,16 @@ pub(super) fn enter(pid: u32) -> ! {
 
 fn resume(ctx: SavedUser) -> ! {
     /*
-     * The scheduler installs the control block's base on every switch, and
+     * The scheduler installs the base of the control block on every switch, and
      * this path deliberately does not go through the scheduler, so the
      * register is written here as well.
      */
     crate::arch::context::set_user_tls(ctx.fs_base);
     /*
-     * SAFETY: eK@nonos.systems - `ctx` is a local, so it outlives the
+     * SAFETY: eKisNonos <ekisanon@proton.me> - `ctx` is a local, so it outlives the
      * five pushes the restore makes below rsp. Its selectors are the
      * user pair and rip/rsp are in the low half, checked above; the
-     * address space is this pid's own, which is already on cr3 because
+     * address space is this pid, which is already on cr3 because
      * this thread is the one running.
      */
     unsafe { restore_user_context_iretq(&ctx) }

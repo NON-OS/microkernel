@@ -26,7 +26,7 @@ pub fn invalidate_iotlb_global(unit: &RemapUnit, ecap: u64) -> Result<(), VtdErr
     invalidate_iotlb_with(unit, ecap, offsets::IOTLB_IIRG_GLOBAL)
 }
 
-/// Drop one domain's cached translations, after its leaf entries changed.
+/// Drop the cached translations of one domain, after its leaf entries changed.
 pub(super) fn invalidate_iotlb_domain_reg(
     unit: &RemapUnit,
     ecap: u64,
@@ -40,7 +40,7 @@ fn invalidate_iotlb_with(unit: &RemapUnit, ecap: u64, scope: u64) -> Result<(), 
     compiler_fence(Ordering::SeqCst);
     super::write_buffer::flush_write_buffer(unit)?;
     let reg = offsets::iotlb_offset(ecap);
-    // SAFETY: eK@nonos.systems - discarding cached translations can only
+    // SAFETY: eKisNonos <ekisanon@proton.me> - discarding cached translations can only
     // narrow what a device reaches.
     unsafe {
         unit.write64(reg, offsets::IOTLB_IVT | scope);
