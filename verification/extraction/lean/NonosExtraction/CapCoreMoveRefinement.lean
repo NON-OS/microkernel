@@ -86,7 +86,7 @@ theorem move_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
                 step with reparent_spec t ⟨c, hs⟩ (some ⟨c, hd⟩) O hto hsz
                 have hrows := b5_post3
                 have hoks := b5_post4
-                have hcells := b5_post5
+                have hcells := b5_post6
                 simp only [b5_post1, if_true]
                 simp only [put_spec, bind_tc_ok]
                 unfold capabilities.core.relink.tick

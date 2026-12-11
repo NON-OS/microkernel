@@ -76,26 +76,28 @@ def Moved (u0 u : Tables) (fr : SlotRef) (tp : Option SlotRef) : Prop :=
 theorem reparent_loop_spec (u0 : Tables) (fr : SlotRef) (tp : Option SlotRef) (u : Tables)
     (fuel : Std.Usize) (rebuilt : Bool)
     (O : IdxOk u) (hm : Moved u0 u fr tp) (hr : SameRows u0 u)
-    (hokr : ∀ pid h, okB u pid h = okB u0 pid h)
+    (hokr : ∀ pid h, okB u pid h = okB u0 pid h) (har : ∀ y, addrB u y = addrB u0 y)
     (hto : ∀ z, tp = some z → addrB u z = true ∧ z ≠ fr ∧ ¬ DescV u z fr)
     (hfuel : (Kids u0 u fr).card ≤ fuel.val) :
     capabilities.core.slot.reparent_loop u fr tp fuel rebuilt ⦃ r =>
       r.1 = true ∧ IdxOk r.2 ∧ Moved u0 r.2 fr tp ∧ SameRows u0 r.2 ∧
-      (∀ pid h, okB r.2 pid h = okB u0 pid h) ∧ (∀ y, parV r.2 y ≠ some fr) ⦄ := by
+      (∀ pid h, okB r.2 pid h = okB u0 pid h) ∧ (∀ y, addrB r.2 y = addrB u0 y) ∧
+      (∀ y, parV r.2 y ≠ some fr) ⦄ := by
   unfold capabilities.core.slot.reparent_loop
   apply loop.spec_decr_nat
     (measure := fun st : Tables × Std.Usize × Bool => st.2.1.val)
     (inv := fun st : Tables × Std.Usize × Bool => IdxOk st.1 ∧ Moved u0 st.1 fr tp ∧
       SameRows u0 st.1 ∧ (∀ pid h, okB st.1 pid h = okB u0 pid h) ∧
+      (∀ y, addrB st.1 y = addrB u0 y) ∧
       (∀ z, tp = some z → addrB st.1 z = true ∧ z ≠ fr ∧ ¬ DescV st.1 z fr) ∧
       (Kids u0 st.1 fr).card ≤ st.2.1.val)
-  · rintro ⟨st, f, rb⟩ ⟨Os, hms, hrs, hoks, htos, hcard⟩
-    simp only at Os hms hrs hoks htos hcard
+  · rintro ⟨st, f, rb⟩ ⟨Os, hms, hrs, hoks, hars, htos, hcard⟩
+    simp only at Os hms hrs hoks hars htos hcard
     dsimp only
     rcases hf : (lnk st fr).first with _ | c
     · unfold capabilities.core.slot.reparent_loop.body
       rw [at_spec]; simp only [bind_tc_ok, hf, WP.spec_ok]
-      exact ⟨trivial, Os, hms, hrs, hoks, fun y => first_none_leaf Os.inv hf y⟩
+      exact ⟨trivial, Os, hms, hrs, hoks, hars, fun y => first_none_leaf Os.inv hf y⟩
     · have hpc := first_child Os.inv hf
       obtain ⟨kc, hkc⟩ : ∃ kc, cell st c = some kc := Option.ne_none_iff_exists'.mp (cell_of_parV hpc)
       have hkp : kc.parent = some fr := by unfold parV at hpc; rw [hkc] at hpc; exact hpc
@@ -142,7 +144,8 @@ theorem reparent_loop_spec (u0 : Tables) (fr : SlotRef) (tp : Option SlotRef) (u
           · exact Finset.mem_filter.2 ⟨hq, w, hw, hwp⟩
       refine ⟨⟨idxOk_reparent_pass Os hpc hkc tp (fun z hz =>
           ⟨(htos z hz).1, (hzc z hz).1, (hzc z hz).2⟩), ?_, rows_trans hrs (rows_putV _ _ _),
-          fun pid h => by rw [okB_putV]; exact hoks pid h, ?_, by omega⟩, by omega⟩
+          fun pid h => by rw [okB_putV]; exact hoks pid h,
+          fun y => by rw [addrB_putV]; exact hars y, ?_, by omega⟩, by omega⟩
       · intro y
         rw [hcell]
         split
@@ -161,7 +164,7 @@ theorem reparent_loop_spec (u0 : Tables) (fr : SlotRef) (tp : Option SlotRef) (u
         · rcases h1 with e | h1
           · exact (hzc z hz).1 e
           · exact (hzc z hz).2 h1
-  · exact ⟨O, hm, hr, hokr, hto, hfuel⟩
+  · exact ⟨O, hm, hr, hokr, har, hto, hfuel⟩
 
 /-- **`reparent` over a well-formed index** succeeds, and re-points exactly the
     children of `fr`, when the tables' slots twice over fit in a `usize`. -/
@@ -170,7 +173,7 @@ theorem reparent_spec (u : Tables) (fr : SlotRef) (tp : Option SlotRef) (O : Idx
     (hsz : 2 * total u + 2 ≤ Usize.max) :
     capabilities.core.slot.reparent u fr tp ⦃ r =>
       r.1 = true ∧ IdxOk r.2 ∧ SameRows u r.2 ∧ (∀ pid h, okB r.2 pid h = okB u pid h) ∧
-      ∀ y, cell r.2 y = (cell u y).map (repoint fr tp) ⦄ := by
+      (∀ y, addrB r.2 y = addrB u y) ∧ ∀ y, cell r.2 y = (cell u y).map (repoint fr tp) ⦄ := by
   unfold capabilities.core.slot.reparent
   have hne : tp ≠ some fr := fun e => (hto fr e).2.1 rfl
   simp only [opt_eq, hne, decide_false, Bool.false_eq_true, if_false,
@@ -180,12 +183,12 @@ theorem reparent_spec (u : Tables) (fr : SlotRef) (tp : Option SlotRef) (O : Idx
   have hk : (Kids u u fr).card ≤ total u :=
     le_trans (Finset.card_filter_le _ _) (card_pos u)
   apply WP.spec_mono (reparent_loop_spec u fr tp u _ false O (fun _ => Or.inl rfl) (rows_refl u)
-    (fun _ _ => rfl) hto (by
+    (fun _ _ => rfl) (fun _ => rfl) hto (by
       rw [sat_add_val _ _ (by rw [sat_mul_val _ _ (by simp; omega)]; simp; omega),
         sat_mul_val _ _ (by simp; omega)]
       simp_all; omega))
-  rintro ⟨b, r⟩ ⟨hb, Or, hm, hrows, hoks, hno⟩
-  refine ⟨hb, Or, hrows, hoks, fun y => ?_⟩
+  rintro ⟨b, r⟩ ⟨hb, Or, hm, hrows, hoks, hars, hno⟩
+  refine ⟨hb, Or, hrows, hoks, hars, fun y => ?_⟩
   rcases hm y with h | ⟨k, h1, h2, h3⟩
   · rw [h]
     cases e : cell u y with
