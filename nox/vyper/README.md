@@ -39,7 +39,7 @@ implementation.
 | `NoxV4Openings` | Merkle openings and FRI folds of a v4 proof | 10,644 | 0 | 10,644 |
 | `NoxV4Verifier` | the `nox_verify` v4 attestation verifier; moves no funds | 19,802 | 32 | 19,834 |
 | `NoxQuoteCheck` | TPM quote, BLAKE3 binding, DMA posture, P-256 signature | 7,984 | 0 | 7,984 |
-| `NoxMachineBond` | machine bonds, slashes, slash shares, jury draw weights | 17,276 | 704 | 17,980 |
+| `NoxMachineBond` | machine bonds, slashes, slash shares, jury draw weights | 17,227 | 704 | 17,931 |
 | `NoxWorkSettlement` | listings, orders, channels, disputes, bounties, fee pools | 23,565 | 256 | 23,821 |
 | `NoxJury` | panels of five, commit-reveal votes, appeals | 15,954 | 224 | 16,178 |
 | `NoxReleaseRegistry` | release anchors, attestations, challenges | 8,466 | 192 | 8,658 |

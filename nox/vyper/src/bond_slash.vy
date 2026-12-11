@@ -186,7 +186,7 @@ def slashFor(machineId: bytes32, prover: address) -> uint256:
     @param machineId The machine slashed.
     @param prover The account credited with half the bond.
     @return The bond slashed.
-    @dev Reverts if the caller is not the settlement or a client, if the
+    @dev Reverts if the caller is not the settlement or the registry, if the
          machine is unknown or neither active nor exiting, or if `prover` is
          the zero address.
     """

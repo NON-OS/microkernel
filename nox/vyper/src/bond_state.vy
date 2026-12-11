@@ -5,8 +5,8 @@
 """
 @title The machine bond state
 @notice Everything the bond is told at deployment stays as it was: the
-        treasury, the settlement, the jury, the registry and up to four other
-        clients that may lock and slash, the TPM enrolment roots, the minimum
+        treasury, the settlement, the jury, the registry and up to three other
+        clients that may lock, the TPM enrolment roots, the minimum
         bond, and the cap on bonded NOX, which doubles each year from its
         start to its ceiling by time alone. A release counts while the
         registry reports it reproduced under the anchor the machine named;
@@ -78,7 +78,7 @@ event BondChanged:
 
 treasury: public(immutable(address))
 settlement: public(immutable(address))  # paired: the settlement that locks and slashes
-jury: public(immutable(address))  # paired: the jury that locks, slashes and forfeits
+jury: public(immutable(address))  # paired: the jury that locks and forfeits
 registry: public(immutable(Registry))  # paired: the release registry, also a client
 quoteCheck: public(immutable(QuoteCheck))
 clients: public(immutable(address[MAX_CLIENTS]))  # paired: the other clients that lock
@@ -152,10 +152,11 @@ def _locker(who: address) -> bool:
 @internal
 @view
 def _slasher(who: address) -> bool:
-    """Who may slash: the settlement, the registry and the other clients,
-    each on a verdict it received. Not the jury, which delivers verdicts and
-    never slashes; a permission no code exercises is not granted."""
-    return who != empty(address) and (who == settlement or who in clients)
+    """Who may slash: the settlement and the registry, each on a verdict it
+    received. Not the jury, which delivers verdicts, and not the other
+    clients, which lock and unlock only; a permission no code exercises is
+    not granted."""
+    return who != empty(address) and (who == settlement or who == registry.address)
 
 
 @internal

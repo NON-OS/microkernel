@@ -40,7 +40,7 @@ release and fewer than 180 days have passed since deployment.
 | `withdrawCredit(to)` | credit holder | Sends all of the credit of the caller. |
 | `proveEquivocation(a, sigA, b, sigB)` | anyone | Two signed statements with equal machine, kind, subject and seq and different bodies: slashes the machine, half to the caller. |
 | `proveContradiction(s, sig)` | anyone | A signed statement naming an attestation the machine never made, or a release other than the one that attestation recorded: slashes the machine, half to the caller. |
-| `slashFor(machineId, prover) -> uint256` | settlement or a client | Slashes on a verdict the caller received, half to `prover`. |
+| `slashFor(machineId, prover) -> uint256` | settlement or registry | Slashes on a verdict the caller received, half to `prover`. |
 | `forfeit(losers, each, winners) -> uint256` | jury | Takes up to `each` from the free bond of each loser, shares the total equally over `winners`, and distributes the remainder. |
 | `lock(machineId, amount)` | settlement, jury or a client | Locks more of the bond of an active machine; the locked total may not exceed the bond. |
 | `unlock(machineId, amount)` | settlement, jury or a client | Releases locked bond; does nothing for a slashed machine. |
