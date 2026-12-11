@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-driver-buslogic")]
-pub(super) const DRIVER_BUSLOGIC_ELF: &[u8] = include_bytes!(concat!(
+pub(super) const DRIVER_BUSLOGIC_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_driver_buslogic/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/driver_buslogic"
-));
+    "/release/driver_buslogic",
+    "driver_buslogic"
+);
 
 #[cfg(feature = "nonos-capsule-driver-buslogic")]
-pub(super) const DRIVER_BUSLOGIC_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_buslogic.nonos_id_cert.bin");
+pub(super) const DRIVER_BUSLOGIC_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_buslogic", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-driver-buslogic")]
-pub(super) const DRIVER_BUSLOGIC_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_buslogic.manifest.bin");
+pub(super) const DRIVER_BUSLOGIC_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_buslogic", "manifest");
 
 #[cfg(feature = "nonos-capsule-driver-buslogic")]
-pub(super) const DRIVER_BUSLOGIC_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_buslogic.zk_trailer.bin");
+pub(super) const DRIVER_BUSLOGIC_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_buslogic", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-driver-buslogic")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !DRIVER_BUSLOGIC_ELF.is_empty()
         && !DRIVER_BUSLOGIC_NONOS_ID_CERT_BYTES.is_empty()

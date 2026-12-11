@@ -21,26 +21,27 @@
 //! empty slice.
 
 #[cfg(feature = "nonos-capsule-driver-ps2-input")]
-pub(super) const DRIVER_PS2_INPUT_ELF: &[u8] = include_bytes!(concat!(
+pub(super) const DRIVER_PS2_INPUT_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_driver_ps2_input/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/driver_ps2_input"
-));
+    "/release/driver_ps2_input",
+    "driver_ps2_input"
+);
 
 #[cfg(feature = "nonos-capsule-driver-ps2-input")]
-pub(super) const DRIVER_PS2_INPUT_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_ps2_input.nonos_id_cert.bin");
+pub(super) const DRIVER_PS2_INPUT_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_ps2_input", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-driver-ps2-input")]
-pub(super) const DRIVER_PS2_INPUT_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_ps2_input.manifest.bin");
+pub(super) const DRIVER_PS2_INPUT_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_ps2_input", "manifest");
 
 #[cfg(feature = "nonos-capsule-driver-ps2-input")]
-pub(super) const DRIVER_PS2_INPUT_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_ps2_input.zk_trailer.bin");
+pub(super) const DRIVER_PS2_INPUT_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_ps2_input", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-driver-ps2-input")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !DRIVER_PS2_INPUT_ELF.is_empty()
         && !DRIVER_PS2_INPUT_NONOS_ID_CERT_BYTES.is_empty()

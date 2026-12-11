@@ -20,26 +20,27 @@
 //! release makes them at the release signing ceremony.
 
 #[cfg(feature = "nonos-capsule-nsh-attest")]
-pub(crate) const NSH_ATTEST_ELF: &[u8] = include_bytes!(concat!(
+pub(crate) const NSH_ATTEST_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_nsh_attest/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/nsh_attest"
-));
+    "/release/nsh_attest",
+    "nsh_attest"
+);
 
 #[cfg(feature = "nonos-capsule-nsh-attest")]
-pub(crate) const NSH_ATTEST_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/nsh_attest.nonos_id_cert.bin");
+pub(crate) const NSH_ATTEST_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("nsh_attest", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-nsh-attest")]
-pub(crate) const NSH_ATTEST_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/nsh_attest.manifest.bin");
+pub(crate) const NSH_ATTEST_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("nsh_attest", "manifest");
 
 #[cfg(feature = "nonos-capsule-nsh-attest")]
-pub(crate) const NSH_ATTEST_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/nsh_attest.zk_trailer.bin");
+pub(crate) const NSH_ATTEST_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("nsh_attest", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-nsh-attest")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !NSH_ATTEST_ELF.is_empty()
         && !NSH_ATTEST_NONOS_ID_CERT_BYTES.is_empty()

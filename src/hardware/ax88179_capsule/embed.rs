@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-driver-ax88179")]
-pub(super) const DRIVER_AX88179_ELF: &[u8] = include_bytes!(concat!(
+pub(super) const DRIVER_AX88179_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_driver_ax88179/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/driver_ax88179"
-));
+    "/release/driver_ax88179",
+    "driver_ax88179"
+);
 
 #[cfg(feature = "nonos-capsule-driver-ax88179")]
-pub(super) const DRIVER_AX88179_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_ax88179.nonos_id_cert.bin");
+pub(super) const DRIVER_AX88179_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_ax88179", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-driver-ax88179")]
-pub(super) const DRIVER_AX88179_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_ax88179.manifest.bin");
+pub(super) const DRIVER_AX88179_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_ax88179", "manifest");
 
 #[cfg(feature = "nonos-capsule-driver-ax88179")]
-pub(super) const DRIVER_AX88179_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_ax88179.zk_trailer.bin");
+pub(super) const DRIVER_AX88179_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_ax88179", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-driver-ax88179")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !DRIVER_AX88179_ELF.is_empty()
         && !DRIVER_AX88179_NONOS_ID_CERT_BYTES.is_empty()

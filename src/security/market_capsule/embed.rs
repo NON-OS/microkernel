@@ -21,25 +21,24 @@
 //! empty slice (no marketplace capsule available).
 
 #[cfg(feature = "nonos-capsule-market")]
-pub(super) const MARKET_ELF: &[u8] = include_bytes!(concat!(
-    "../../../userland/capsule_market/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/market"
-));
+pub(super) const MARKET_ELF: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_elf!("../../../userland/capsule_market/target/", "/release/market", "market");
 
 #[cfg(feature = "nonos-capsule-market")]
-pub(super) const MARKET_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/market.nonos_id_cert.bin");
+pub(super) const MARKET_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("market", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-market")]
-pub(super) const MARKET_MANIFEST_BYTES: &[u8] = crate::baked_trust!("capsules/market.manifest.bin");
+pub(super) const MARKET_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("market", "manifest");
 
 #[cfg(feature = "nonos-capsule-market")]
-pub(super) const MARKET_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/market.zk_trailer.bin");
+pub(super) const MARKET_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("market", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-market")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !MARKET_ELF.is_empty()
         && !MARKET_NONOS_ID_CERT_BYTES.is_empty()

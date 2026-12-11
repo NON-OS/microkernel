@@ -15,26 +15,24 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-city")]
-pub(crate) const CITY_ELF: &[u8] = include_bytes!(concat!(
-    "../../../userland/capsule_city/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/city"
-));
+pub(crate) const CITY_ELF: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_elf!("../../../userland/capsule_city/target/", "/release/city", "city");
 
 #[cfg(feature = "nonos-capsule-city")]
-pub(crate) const CITY_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/city.nonos_id_cert.bin");
+pub(crate) const CITY_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("city", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-city")]
-pub(crate) const CITY_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/city.manifest.bin");
+pub(crate) const CITY_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("city", "manifest");
 
 #[cfg(feature = "nonos-capsule-city")]
-pub(crate) const CITY_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/city.zk_trailer.bin");
+pub(crate) const CITY_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("city", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-city")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !CITY_ELF.is_empty()
         && !CITY_NONOS_ID_CERT_BYTES.is_empty()

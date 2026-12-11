@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-spawn-proof")]
-pub(crate) const SPAWN_PROOF_ELF: &[u8] = include_bytes!(concat!(
+pub(crate) const SPAWN_PROOF_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_spawn_proof/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/spawn_proof"
-));
+    "/release/spawn_proof",
+    "spawn_proof"
+);
 
 #[cfg(feature = "nonos-capsule-spawn-proof")]
-pub(crate) const SPAWN_PROOF_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/spawn_proof.nonos_id_cert.bin");
+pub(crate) const SPAWN_PROOF_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("spawn_proof", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-spawn-proof")]
-pub(crate) const SPAWN_PROOF_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/spawn_proof.manifest.bin");
+pub(crate) const SPAWN_PROOF_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("spawn_proof", "manifest");
 
 #[cfg(feature = "nonos-capsule-spawn-proof")]
-pub(crate) const SPAWN_PROOF_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/spawn_proof.zk_trailer.bin");
+pub(crate) const SPAWN_PROOF_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("spawn_proof", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-spawn-proof")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !SPAWN_PROOF_ELF.is_empty()
         && !SPAWN_PROOF_NONOS_ID_CERT_BYTES.is_empty()

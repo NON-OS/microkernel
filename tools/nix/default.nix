@@ -76,6 +76,11 @@ in
   // {
 
     kernel = image.kernel configured;
+    # The kernel with its capsule pieces linked, not compiled in
+    # (nonos-capsule-blobs, off by default), and the test that one left out
+    # fails the link naming it.
+    kernel-blobs = image.kernelBlobs configured;
+    kernel-blobs-drop-test = image.kernelBlobsDropTest configured;
     bootloader = image.bootloader configured;
     capsules = pkgs.linkFarm "nonos-capsules" (lib.mapAttrsToList (n: v: { name = n; path = v; }) releaseCapsules);
     # The development images' set (capsules.nix, bySlugDev): what the seal

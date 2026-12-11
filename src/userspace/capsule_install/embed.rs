@@ -19,26 +19,24 @@
 //! so the spawn plan compiles either way and admits nothing.
 
 #[cfg(feature = "nonos-capsule-install")]
-pub(crate) const INSTALL_ELF: &[u8] = include_bytes!(concat!(
-    "../../../userland/capsule_install/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/install"
-));
+pub(crate) const INSTALL_ELF: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_elf!("../../../userland/capsule_install/target/", "/release/install", "install");
 
 #[cfg(feature = "nonos-capsule-install")]
-pub(crate) const INSTALL_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/install.nonos_id_cert.bin");
+pub(crate) const INSTALL_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("install", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-install")]
-pub(crate) const INSTALL_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/install.manifest.bin");
+pub(crate) const INSTALL_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("install", "manifest");
 
 #[cfg(feature = "nonos-capsule-install")]
-pub(crate) const INSTALL_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/install.zk_trailer.bin");
+pub(crate) const INSTALL_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("install", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-install")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !INSTALL_ELF.is_empty()
         && !INSTALL_NONOS_ID_CERT_BYTES.is_empty()

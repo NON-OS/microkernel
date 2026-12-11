@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-driver-rtl8139")]
-pub(super) const DRIVER_RTL8139_ELF: &[u8] = include_bytes!(concat!(
+pub(super) const DRIVER_RTL8139_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_driver_rtl8139/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/driver_rtl8139"
-));
+    "/release/driver_rtl8139",
+    "driver_rtl8139"
+);
 
 #[cfg(feature = "nonos-capsule-driver-rtl8139")]
-pub(super) const DRIVER_RTL8139_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_rtl8139.nonos_id_cert.bin");
+pub(super) const DRIVER_RTL8139_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_rtl8139", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-driver-rtl8139")]
-pub(super) const DRIVER_RTL8139_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_rtl8139.manifest.bin");
+pub(super) const DRIVER_RTL8139_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_rtl8139", "manifest");
 
 #[cfg(feature = "nonos-capsule-driver-rtl8139")]
-pub(super) const DRIVER_RTL8139_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_rtl8139.zk_trailer.bin");
+pub(super) const DRIVER_RTL8139_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_rtl8139", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-driver-rtl8139")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !DRIVER_RTL8139_ELF.is_empty()
         && !DRIVER_RTL8139_NONOS_ID_CERT_BYTES.is_empty()

@@ -26,10 +26,10 @@ pub(super) struct ToolCapsule {
     pub(super) service_port: u32,
     pub(super) reply_inbox: &'static str,
     pub(super) reply_port: u32,
-    pub(super) elf: &'static [u8],
-    pub(super) cert: &'static [u8],
-    pub(super) manifest: &'static [u8],
-    pub(super) attestation: &'static [u8],
+    pub(super) elf: crate::kernel_core::capsule_piece::Piece,
+    pub(super) cert: crate::kernel_core::capsule_piece::Piece,
+    pub(super) manifest: crate::kernel_core::capsule_piece::Piece,
+    pub(super) attestation: crate::kernel_core::capsule_piece::Piece,
     /// What the tool is spawned with. Generated crates.io tools get the
     /// sandbox set; a first-party tool declares more at its registry entry,
     /// and the manifest it ships with has to agree or the spawn refuses.

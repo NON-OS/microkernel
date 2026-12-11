@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-driver-vmxnet3")]
-pub(super) const DRIVER_VMXNET3_ELF: &[u8] = include_bytes!(concat!(
+pub(super) const DRIVER_VMXNET3_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_driver_vmxnet3/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/driver_vmxnet3"
-));
+    "/release/driver_vmxnet3",
+    "driver_vmxnet3"
+);
 
 #[cfg(feature = "nonos-capsule-driver-vmxnet3")]
-pub(super) const DRIVER_VMXNET3_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_vmxnet3.nonos_id_cert.bin");
+pub(super) const DRIVER_VMXNET3_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_vmxnet3", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-driver-vmxnet3")]
-pub(super) const DRIVER_VMXNET3_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_vmxnet3.manifest.bin");
+pub(super) const DRIVER_VMXNET3_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_vmxnet3", "manifest");
 
 #[cfg(feature = "nonos-capsule-driver-vmxnet3")]
-pub(super) const DRIVER_VMXNET3_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_vmxnet3.zk_trailer.bin");
+pub(super) const DRIVER_VMXNET3_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_vmxnet3", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-driver-vmxnet3")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !DRIVER_VMXNET3_ELF.is_empty()
         && !DRIVER_VMXNET3_NONOS_ID_CERT_BYTES.is_empty()

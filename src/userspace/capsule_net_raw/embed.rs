@@ -15,26 +15,24 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-net-raw")]
-pub(super) const NET_RAW_ELF: &[u8] = include_bytes!(concat!(
-    "../../../userland/capsule_net_raw/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/net_raw"
-));
+pub(super) const NET_RAW_ELF: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_elf!("../../../userland/capsule_net_raw/target/", "/release/net_raw", "net_raw");
 
 #[cfg(feature = "nonos-capsule-net-raw")]
-pub(super) const NET_RAW_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/net_raw.nonos_id_cert.bin");
+pub(super) const NET_RAW_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("net_raw", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-net-raw")]
-pub(super) const NET_RAW_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/net_raw.manifest.bin");
+pub(super) const NET_RAW_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("net_raw", "manifest");
 
 #[cfg(feature = "nonos-capsule-net-raw")]
-pub(super) const NET_RAW_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/net_raw.zk_trailer.bin");
+pub(super) const NET_RAW_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("net_raw", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-net-raw")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !NET_RAW_ELF.is_empty()
         && !NET_RAW_NONOS_ID_CERT_BYTES.is_empty()

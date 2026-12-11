@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-setup-wizard")]
-pub(crate) const SETUP_WIZARD_ELF: &[u8] = include_bytes!(concat!(
+pub(crate) const SETUP_WIZARD_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_setup_wizard/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/setup_wizard"
-));
+    "/release/setup_wizard",
+    "setup_wizard"
+);
 
 #[cfg(feature = "nonos-capsule-setup-wizard")]
-pub(crate) const SETUP_WIZARD_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/setup_wizard.nonos_id_cert.bin");
+pub(crate) const SETUP_WIZARD_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("setup_wizard", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-setup-wizard")]
-pub(crate) const SETUP_WIZARD_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/setup_wizard.manifest.bin");
+pub(crate) const SETUP_WIZARD_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("setup_wizard", "manifest");
 
 #[cfg(feature = "nonos-capsule-setup-wizard")]
-pub(crate) const SETUP_WIZARD_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/setup_wizard.zk_trailer.bin");
+pub(crate) const SETUP_WIZARD_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("setup_wizard", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-setup-wizard")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !SETUP_WIZARD_ELF.is_empty()
         && !SETUP_WIZARD_NONOS_ID_CERT_BYTES.is_empty()

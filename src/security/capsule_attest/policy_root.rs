@@ -20,8 +20,18 @@
  * four instruction immediates and never appeared as 32 bytes. A root file of
  * any other length now fails the build instead of refusing every capsule.
  */
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 static ROOT: [u8; 32] = *crate::baked_trust!("policy/zk_capsule_policy_root.bin");
 
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 pub(super) fn root() -> Option<[u8; 32]> {
     Some(*core::hint::black_box(&ROOT))
+}
+
+/* Linked, the root changes with every seal and is read from its piece; one
+ * of any length but 32 bytes is no root, and every capsule is refused. */
+#[cfg(feature = "nonos-capsule-blobs")]
+pub(super) fn root() -> Option<[u8; 32]> {
+    let root: &[u8] = crate::capsule_link!("policy", "zk_capsule_policy_root");
+    root.try_into().ok()
 }

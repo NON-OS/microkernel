@@ -15,24 +15,24 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-sd")]
-pub(crate) const SD_ELF: &[u8] = include_bytes!(concat!(
-    "../../../userland/capsule_sd/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/sd"
-));
+pub(crate) const SD_ELF: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_elf!("../../../userland/capsule_sd/target/", "/release/sd", "sd");
 
 #[cfg(feature = "nonos-capsule-sd")]
-pub(crate) const SD_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/sd.nonos_id_cert.bin");
+pub(crate) const SD_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("sd", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-sd")]
-pub(crate) const SD_MANIFEST_BYTES: &[u8] = crate::baked_trust!("capsules/sd.manifest.bin");
+pub(crate) const SD_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("sd", "manifest");
 
 #[cfg(feature = "nonos-capsule-sd")]
-pub(crate) const SD_ATTESTATION_BYTES: &[u8] = crate::baked_trust!("capsules/sd.zk_trailer.bin");
+pub(crate) const SD_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("sd", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-sd")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !SD_ELF.is_empty()
         && !SD_NONOS_ID_CERT_BYTES.is_empty()

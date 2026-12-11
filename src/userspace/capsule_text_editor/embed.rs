@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-text-editor")]
-pub(crate) const TEXT_EDITOR_ELF: &[u8] = include_bytes!(concat!(
+pub(crate) const TEXT_EDITOR_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_text_editor/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/text_editor"
-));
+    "/release/text_editor",
+    "text_editor"
+);
 
 #[cfg(feature = "nonos-capsule-text-editor")]
-pub(crate) const TEXT_EDITOR_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/text_editor.nonos_id_cert.bin");
+pub(crate) const TEXT_EDITOR_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("text_editor", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-text-editor")]
-pub(crate) const TEXT_EDITOR_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/text_editor.manifest.bin");
+pub(crate) const TEXT_EDITOR_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("text_editor", "manifest");
 
 #[cfg(feature = "nonos-capsule-text-editor")]
-pub(crate) const TEXT_EDITOR_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/text_editor.zk_trailer.bin");
+pub(crate) const TEXT_EDITOR_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("text_editor", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-text-editor")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !TEXT_EDITOR_ELF.is_empty()
         && !TEXT_EDITOR_NONOS_ID_CERT_BYTES.is_empty()

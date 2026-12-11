@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-image-viewer")]
-pub(crate) const IMAGE_VIEWER_ELF: &[u8] = include_bytes!(concat!(
+pub(crate) const IMAGE_VIEWER_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_image_viewer/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/image_viewer"
-));
+    "/release/image_viewer",
+    "image_viewer"
+);
 
 #[cfg(feature = "nonos-capsule-image-viewer")]
-pub(crate) const IMAGE_VIEWER_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/image_viewer.nonos_id_cert.bin");
+pub(crate) const IMAGE_VIEWER_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("image_viewer", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-image-viewer")]
-pub(crate) const IMAGE_VIEWER_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/image_viewer.manifest.bin");
+pub(crate) const IMAGE_VIEWER_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("image_viewer", "manifest");
 
 #[cfg(feature = "nonos-capsule-image-viewer")]
-pub(crate) const IMAGE_VIEWER_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/image_viewer.zk_trailer.bin");
+pub(crate) const IMAGE_VIEWER_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("image_viewer", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-image-viewer")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !IMAGE_VIEWER_ELF.is_empty()
         && !IMAGE_VIEWER_NONOS_ID_CERT_BYTES.is_empty()

@@ -15,26 +15,24 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-tide")]
-pub(crate) const TIDE_ELF: &[u8] = include_bytes!(concat!(
-    "../../../userland/capsule_tide/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/tide"
-));
+pub(crate) const TIDE_ELF: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_elf!("../../../userland/capsule_tide/target/", "/release/tide", "tide");
 
 #[cfg(feature = "nonos-capsule-tide")]
-pub(crate) const TIDE_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/tide.nonos_id_cert.bin");
+pub(crate) const TIDE_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("tide", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-tide")]
-pub(crate) const TIDE_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/tide.manifest.bin");
+pub(crate) const TIDE_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("tide", "manifest");
 
 #[cfg(feature = "nonos-capsule-tide")]
-pub(crate) const TIDE_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/tide.zk_trailer.bin");
+pub(crate) const TIDE_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("tide", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-tide")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !TIDE_ELF.is_empty()
         && !TIDE_NONOS_ID_CERT_BYTES.is_empty()

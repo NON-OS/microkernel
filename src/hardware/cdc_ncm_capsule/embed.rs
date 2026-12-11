@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-driver-cdc-ncm")]
-pub(super) const DRIVER_CDC_NCM_ELF: &[u8] = include_bytes!(concat!(
+pub(super) const DRIVER_CDC_NCM_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_driver_cdc_ncm/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/driver_cdc_ncm"
-));
+    "/release/driver_cdc_ncm",
+    "driver_cdc_ncm"
+);
 
 #[cfg(feature = "nonos-capsule-driver-cdc-ncm")]
-pub(super) const DRIVER_CDC_NCM_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_cdc_ncm.nonos_id_cert.bin");
+pub(super) const DRIVER_CDC_NCM_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_cdc_ncm", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-driver-cdc-ncm")]
-pub(super) const DRIVER_CDC_NCM_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_cdc_ncm.manifest.bin");
+pub(super) const DRIVER_CDC_NCM_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_cdc_ncm", "manifest");
 
 #[cfg(feature = "nonos-capsule-driver-cdc-ncm")]
-pub(super) const DRIVER_CDC_NCM_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_cdc_ncm.zk_trailer.bin");
+pub(super) const DRIVER_CDC_NCM_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_cdc_ncm", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-driver-cdc-ncm")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !DRIVER_CDC_NCM_ELF.is_empty()
         && !DRIVER_CDC_NCM_NONOS_ID_CERT_BYTES.is_empty()

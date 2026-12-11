@@ -21,6 +21,7 @@ use std::path::PathBuf;
 mod build_baked_trust;
 mod build_branch_protection;
 mod build_c_target;
+mod build_capsule_blobs;
 mod build_cross_tools;
 mod build_info;
 mod build_lab_nic;
@@ -292,11 +293,10 @@ fn configure_kernel_target() {
     };
     let linker_script = format!("{}/{}", manifest_dir, script_name);
     println!("cargo:rustc-link-arg=--script={}", linker_script);
-    println!("cargo:rustc-link-arg=-nostdlib");
-    println!("cargo:rustc-link-arg=-static");
-    println!("cargo:rustc-link-arg=--gc-sections");
-    println!("cargo:rustc-link-arg=-z");
-    println!("cargo:rustc-link-arg=max-page-size=0x1000");
+    for arg in ["-nostdlib", "-static", "--gc-sections", "-z", "max-page-size=0x1000"] {
+        println!("cargo:rustc-link-arg={arg}");
+    }
+    build_capsule_blobs::link();
 }
 
 fn generate_manifest_and_signature() {

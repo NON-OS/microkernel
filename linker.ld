@@ -42,6 +42,12 @@ SECTIONS {
         __kernel_rodata_start = .;
         *(.rodata .rodata.*)
         *(.lrodata .lrodata.*)
+        /* Capsule pieces linked in (feature nonos-capsule-blobs), each its own
+         * section, in name order. PROVIDE: with no piece referenced the bounds
+         * are not defined, and the image is the one before them. */
+        PROVIDE(__nonos_capsules_start = .);
+        *(SORT_BY_NAME(.nonos.capsule.*))
+        PROVIDE(__nonos_capsules_end = .);
         __kernel_rodata_end = .;
     } :rodata
 

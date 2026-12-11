@@ -15,25 +15,24 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-login")]
-pub(crate) const LOGIN_ELF: &[u8] = include_bytes!(concat!(
-    "../../../userland/capsule_login/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/login"
-));
+pub(crate) const LOGIN_ELF: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_elf!("../../../userland/capsule_login/target/", "/release/login", "login");
 
 #[cfg(feature = "nonos-capsule-login")]
-pub(crate) const LOGIN_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/login.nonos_id_cert.bin");
+pub(crate) const LOGIN_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("login", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-login")]
-pub(crate) const LOGIN_MANIFEST_BYTES: &[u8] = crate::baked_trust!("capsules/login.manifest.bin");
+pub(crate) const LOGIN_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("login", "manifest");
 
 #[cfg(feature = "nonos-capsule-login")]
-pub(crate) const LOGIN_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/login.zk_trailer.bin");
+pub(crate) const LOGIN_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("login", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-login")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !LOGIN_ELF.is_empty()
         && !LOGIN_NONOS_ID_CERT_BYTES.is_empty()

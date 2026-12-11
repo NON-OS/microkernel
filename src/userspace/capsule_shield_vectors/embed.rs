@@ -14,22 +14,23 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-pub(crate) const SHIELD_VECTORS_ELF: &[u8] = include_bytes!(concat!(
+pub(crate) const SHIELD_VECTORS_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_shield_vectors/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/shield_vectors"
-));
+    "/release/shield_vectors",
+    "shield_vectors"
+);
 
-pub(crate) const SHIELD_VECTORS_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/shield_vectors.nonos_id_cert.bin");
+pub(crate) const SHIELD_VECTORS_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("shield_vectors", "nonos_id_cert");
 
-pub(crate) const SHIELD_VECTORS_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/shield_vectors.manifest.bin");
+pub(crate) const SHIELD_VECTORS_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("shield_vectors", "manifest");
 
-pub(crate) const SHIELD_VECTORS_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/shield_vectors.zk_trailer.bin");
+pub(crate) const SHIELD_VECTORS_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("shield_vectors", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !SHIELD_VECTORS_ELF.is_empty()
         && !SHIELD_VECTORS_NONOS_ID_CERT_BYTES.is_empty()

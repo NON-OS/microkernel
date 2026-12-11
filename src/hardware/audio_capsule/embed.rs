@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-audio")]
-pub(super) const AUDIO_ELF: &[u8] = include_bytes!(concat!(
+pub(super) const AUDIO_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_audio/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/audio_server"
-));
+    "/release/audio_server",
+    "audio_server"
+);
 
 #[cfg(feature = "nonos-capsule-audio")]
-pub(super) const AUDIO_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/audio_server.nonos_id_cert.bin");
+pub(super) const AUDIO_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("audio_server", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-audio")]
-pub(super) const AUDIO_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/audio_server.manifest.bin");
+pub(super) const AUDIO_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("audio_server", "manifest");
 
 #[cfg(feature = "nonos-capsule-audio")]
-pub(super) const AUDIO_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/audio_server.zk_trailer.bin");
+pub(super) const AUDIO_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("audio_server", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-audio")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !AUDIO_ELF.is_empty()
         && !AUDIO_NONOS_ID_CERT_BYTES.is_empty()

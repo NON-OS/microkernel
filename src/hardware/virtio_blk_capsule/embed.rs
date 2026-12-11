@@ -21,26 +21,27 @@
 //! replaced by an empty slice.
 
 #[cfg(feature = "nonos-capsule-driver-virtio-blk")]
-pub(super) const DRIVER_VIRTIO_BLK_ELF: &[u8] = include_bytes!(concat!(
+pub(super) const DRIVER_VIRTIO_BLK_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_driver_virtio_blk/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/driver_virtio_blk"
-));
+    "/release/driver_virtio_blk",
+    "driver_virtio_blk"
+);
 
 #[cfg(feature = "nonos-capsule-driver-virtio-blk")]
-pub(super) const DRIVER_VIRTIO_BLK_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_virtio_blk.nonos_id_cert.bin");
+pub(super) const DRIVER_VIRTIO_BLK_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_virtio_blk", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-driver-virtio-blk")]
-pub(super) const DRIVER_VIRTIO_BLK_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_virtio_blk.manifest.bin");
+pub(super) const DRIVER_VIRTIO_BLK_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_virtio_blk", "manifest");
 
 #[cfg(feature = "nonos-capsule-driver-virtio-blk")]
-pub(super) const DRIVER_VIRTIO_BLK_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_virtio_blk.zk_trailer.bin");
+pub(super) const DRIVER_VIRTIO_BLK_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_virtio_blk", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-driver-virtio-blk")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !DRIVER_VIRTIO_BLK_ELF.is_empty()
         && !DRIVER_VIRTIO_BLK_NONOS_ID_CERT_BYTES.is_empty()

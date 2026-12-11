@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-net-core")]
-pub(super) const NET_CORE_ELF: &[u8] = include_bytes!(concat!(
+pub(super) const NET_CORE_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_net_core/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/net_core"
-));
+    "/release/net_core",
+    "net_core"
+);
 
 #[cfg(feature = "nonos-capsule-net-core")]
-pub(super) const NET_CORE_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/net_core.nonos_id_cert.bin");
+pub(super) const NET_CORE_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("net_core", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-net-core")]
-pub(super) const NET_CORE_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/net_core.manifest.bin");
+pub(super) const NET_CORE_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("net_core", "manifest");
 
 #[cfg(feature = "nonos-capsule-net-core")]
-pub(super) const NET_CORE_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/net_core.zk_trailer.bin");
+pub(super) const NET_CORE_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("net_core", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-net-core")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !NET_CORE_ELF.is_empty()
         && !NET_CORE_NONOS_ID_CERT_BYTES.is_empty()

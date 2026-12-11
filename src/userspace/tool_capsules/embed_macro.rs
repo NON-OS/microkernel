@@ -13,12 +13,16 @@ macro_rules! tool_capsule {
         tool_capsule!($name, $port, $reply, $reply_port, $elf, $bin, super::spec::SANDBOX_CAPS)
     };
     ($name:literal, $port:expr, $reply:literal, $reply_port:expr, $elf:expr, $bin:literal, $caps:expr) => {{
-        const ELF: &[u8] = include_bytes!($elf);
-        const CERT: &[u8] = $crate::baked_trust!(concat!("capsules/", $bin, ".nonos_id_cert.bin"));
-        const MANIFEST: &[u8] = $crate::baked_trust!(concat!("capsules/", $bin, ".manifest.bin"));
-        const ATTESTATION: &[u8] =
-            $crate::baked_trust!(concat!("capsules/", $bin, ".zk_trailer.bin"));
+        use $crate::kernel_core::capsule_piece::Piece;
+        #[cfg(not(feature = "nonos-capsule-blobs"))]
+        const ELF: Piece = include_bytes!($elf);
+        #[cfg(feature = "nonos-capsule-blobs")]
+        const ELF: Piece = $crate::capsule_link!($bin, "elf");
+        const CERT: Piece = $crate::capsule_trust!($bin, "nonos_id_cert");
+        const MANIFEST: Piece = $crate::capsule_trust!($bin, "manifest");
+        const ATTESTATION: Piece = $crate::capsule_trust!($bin, "zk_trailer");
         // A tool built in with an empty file never compiles (B-02).
+        #[cfg(not(feature = "nonos-capsule-blobs"))]
         const _: () = assert!(
             !ELF.is_empty() && !CERT.is_empty() && !MANIFEST.is_empty() && !ATTESTATION.is_empty(),
             concat!("tool ", $bin, " built in with an empty image")

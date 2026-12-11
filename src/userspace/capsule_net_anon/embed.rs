@@ -17,26 +17,27 @@
 //! The signed net_anon artefacts baked into the image.
 
 #[cfg(feature = "nonos-capsule-net-anon")]
-pub(super) const NET_ANON_ELF: &[u8] = include_bytes!(concat!(
+pub(super) const NET_ANON_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_net_anon/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/net_anon"
-));
+    "/release/net_anon",
+    "net_anon"
+);
 
 #[cfg(feature = "nonos-capsule-net-anon")]
-pub(super) const NET_ANON_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/net_anon.nonos_id_cert.bin");
+pub(super) const NET_ANON_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("net_anon", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-net-anon")]
-pub(super) const NET_ANON_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/net_anon.manifest.bin");
+pub(super) const NET_ANON_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("net_anon", "manifest");
 
 #[cfg(feature = "nonos-capsule-net-anon")]
-pub(super) const NET_ANON_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/net_anon.zk_trailer.bin");
+pub(super) const NET_ANON_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("net_anon", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-net-anon")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !NET_ANON_ELF.is_empty()
         && !NET_ANON_NONOS_ID_CERT_BYTES.is_empty()

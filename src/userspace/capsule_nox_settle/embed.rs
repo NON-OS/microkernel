@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-nox-settle")]
-pub(crate) const NOX_SETTLE_ELF: &[u8] = include_bytes!(concat!(
+pub(crate) const NOX_SETTLE_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_nox_settle/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/nox_settle"
-));
+    "/release/nox_settle",
+    "nox_settle"
+);
 
 #[cfg(feature = "nonos-capsule-nox-settle")]
-pub(crate) const NOX_SETTLE_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/nox_settle.nonos_id_cert.bin");
+pub(crate) const NOX_SETTLE_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("nox_settle", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-nox-settle")]
-pub(crate) const NOX_SETTLE_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/nox_settle.manifest.bin");
+pub(crate) const NOX_SETTLE_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("nox_settle", "manifest");
 
 #[cfg(feature = "nonos-capsule-nox-settle")]
-pub(crate) const NOX_SETTLE_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/nox_settle.zk_trailer.bin");
+pub(crate) const NOX_SETTLE_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("nox_settle", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-nox-settle")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !NOX_SETTLE_ELF.is_empty()
         && !NOX_SETTLE_NONOS_ID_CERT_BYTES.is_empty()

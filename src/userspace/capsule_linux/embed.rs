@@ -19,25 +19,24 @@
 //! off, so the spawn plan compiles either way and admits nothing.
 
 #[cfg(feature = "nonos-capsule-linux")]
-pub(crate) const LINUX_ELF: &[u8] = include_bytes!(concat!(
-    "../../../userland/capsule_linux/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/linux"
-));
+pub(crate) const LINUX_ELF: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_elf!("../../../userland/capsule_linux/target/", "/release/linux", "linux");
 
 #[cfg(feature = "nonos-capsule-linux")]
-pub(crate) const LINUX_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/linux.nonos_id_cert.bin");
+pub(crate) const LINUX_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("linux", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-linux")]
-pub(crate) const LINUX_MANIFEST_BYTES: &[u8] = crate::baked_trust!("capsules/linux.manifest.bin");
+pub(crate) const LINUX_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("linux", "manifest");
 
 #[cfg(feature = "nonos-capsule-linux")]
-pub(crate) const LINUX_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/linux.zk_trailer.bin");
+pub(crate) const LINUX_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("linux", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-linux")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !LINUX_ELF.is_empty()
         && !LINUX_NONOS_ID_CERT_BYTES.is_empty()

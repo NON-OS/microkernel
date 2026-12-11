@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-file-manager")]
-pub(crate) const FILE_MANAGER_ELF: &[u8] = include_bytes!(concat!(
+pub(crate) const FILE_MANAGER_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_file_manager/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/file_manager"
-));
+    "/release/file_manager",
+    "file_manager"
+);
 
 #[cfg(feature = "nonos-capsule-file-manager")]
-pub(crate) const FILE_MANAGER_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/file_manager.nonos_id_cert.bin");
+pub(crate) const FILE_MANAGER_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("file_manager", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-file-manager")]
-pub(crate) const FILE_MANAGER_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/file_manager.manifest.bin");
+pub(crate) const FILE_MANAGER_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("file_manager", "manifest");
 
 #[cfg(feature = "nonos-capsule-file-manager")]
-pub(crate) const FILE_MANAGER_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/file_manager.zk_trailer.bin");
+pub(crate) const FILE_MANAGER_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("file_manager", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-file-manager")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !FILE_MANAGER_ELF.is_empty()
         && !FILE_MANAGER_NONOS_ID_CERT_BYTES.is_empty()

@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-recon-probe")]
-pub(crate) const RECON_PROBE_ELF: &[u8] = include_bytes!(concat!(
+pub(crate) const RECON_PROBE_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_recon_probe/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/recon_probe"
-));
+    "/release/recon_probe",
+    "recon_probe"
+);
 
 #[cfg(feature = "nonos-capsule-recon-probe")]
-pub(crate) const RECON_PROBE_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/recon_probe.nonos_id_cert.bin");
+pub(crate) const RECON_PROBE_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("recon_probe", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-recon-probe")]
-pub(crate) const RECON_PROBE_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/recon_probe.manifest.bin");
+pub(crate) const RECON_PROBE_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("recon_probe", "manifest");
 
 #[cfg(feature = "nonos-capsule-recon-probe")]
-pub(crate) const RECON_PROBE_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/recon_probe.zk_trailer.bin");
+pub(crate) const RECON_PROBE_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("recon_probe", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-recon-probe")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !RECON_PROBE_ELF.is_empty()
         && !RECON_PROBE_NONOS_ID_CERT_BYTES.is_empty()

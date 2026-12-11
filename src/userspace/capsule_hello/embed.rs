@@ -15,25 +15,24 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-hello")]
-pub(crate) const HELLO_ELF: &[u8] = include_bytes!(concat!(
-    "../../../userland/capsule_hello/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/hello"
-));
+pub(crate) const HELLO_ELF: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_elf!("../../../userland/capsule_hello/target/", "/release/hello", "hello");
 
 #[cfg(feature = "nonos-capsule-hello")]
-pub(crate) const HELLO_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/hello.nonos_id_cert.bin");
+pub(crate) const HELLO_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("hello", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-hello")]
-pub(crate) const HELLO_MANIFEST_BYTES: &[u8] = crate::baked_trust!("capsules/hello.manifest.bin");
+pub(crate) const HELLO_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("hello", "manifest");
 
 #[cfg(feature = "nonos-capsule-hello")]
-pub(crate) const HELLO_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/hello.zk_trailer.bin");
+pub(crate) const HELLO_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("hello", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-hello")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !HELLO_ELF.is_empty()
         && !HELLO_NONOS_ID_CERT_BYTES.is_empty()

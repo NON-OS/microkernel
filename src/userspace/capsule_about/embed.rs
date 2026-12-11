@@ -15,25 +15,24 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-about")]
-pub(crate) const ABOUT_ELF: &[u8] = include_bytes!(concat!(
-    "../../../userland/capsule_about/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/about"
-));
+pub(crate) const ABOUT_ELF: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_elf!("../../../userland/capsule_about/target/", "/release/about", "about");
 
 #[cfg(feature = "nonos-capsule-about")]
-pub(crate) const ABOUT_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/about.nonos_id_cert.bin");
+pub(crate) const ABOUT_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("about", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-about")]
-pub(crate) const ABOUT_MANIFEST_BYTES: &[u8] = crate::baked_trust!("capsules/about.manifest.bin");
+pub(crate) const ABOUT_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("about", "manifest");
 
 #[cfg(feature = "nonos-capsule-about")]
-pub(crate) const ABOUT_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/about.zk_trailer.bin");
+pub(crate) const ABOUT_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("about", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-about")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !ABOUT_ELF.is_empty()
         && !ABOUT_NONOS_ID_CERT_BYTES.is_empty()

@@ -50,6 +50,13 @@ harness = false
 [features]
 default = ["microkernel-core"]
 
+# Capsule pieces (ELF, certificate, manifest, trailer, the enrolled set
+# root) linked into the kernel from .nonos.capsules instead of compiled in
+# with include_bytes!, so a capsule change relinks the kernel and does not
+# recompile it (kernel_core/capsule_blobs, linker_capsules.ld). Off by
+# default until a runner round shows the linked image boots and reads back.
+nonos-capsule-blobs = []
+
 # Bring up a non-x86_64 arch tree: aarch64 boots under QEMU, riscv64 up to its
 # unported VM layer. Neither is a release target; see the guard of lib.rs.
 nonos-arch-preview = []

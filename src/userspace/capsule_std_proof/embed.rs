@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-std-proof")]
-pub(crate) const STD_PROOF_ELF: &[u8] = include_bytes!(concat!(
+pub(crate) const STD_PROOF_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_std_proof/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/std_proof"
-));
+    "/release/std_proof",
+    "std_proof"
+);
 
 #[cfg(feature = "nonos-capsule-std-proof")]
-pub(crate) const STD_PROOF_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/std_proof.nonos_id_cert.bin");
+pub(crate) const STD_PROOF_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("std_proof", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-std-proof")]
-pub(crate) const STD_PROOF_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/std_proof.manifest.bin");
+pub(crate) const STD_PROOF_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("std_proof", "manifest");
 
 #[cfg(feature = "nonos-capsule-std-proof")]
-pub(crate) const STD_PROOF_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/std_proof.zk_trailer.bin");
+pub(crate) const STD_PROOF_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("std_proof", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-std-proof")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !STD_PROOF_ELF.is_empty()
         && !STD_PROOF_NONOS_ID_CERT_BYTES.is_empty()

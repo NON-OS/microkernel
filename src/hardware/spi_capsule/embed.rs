@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-driver-spi")]
-pub(super) const DRIVER_SPI_ELF: &[u8] = include_bytes!(concat!(
+pub(super) const DRIVER_SPI_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_driver_spi/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/driver_spi"
-));
+    "/release/driver_spi",
+    "driver_spi"
+);
 
 #[cfg(feature = "nonos-capsule-driver-spi")]
-pub(super) const DRIVER_SPI_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_spi.nonos_id_cert.bin");
+pub(super) const DRIVER_SPI_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_spi", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-driver-spi")]
-pub(super) const DRIVER_SPI_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_spi.manifest.bin");
+pub(super) const DRIVER_SPI_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_spi", "manifest");
 
 #[cfg(feature = "nonos-capsule-driver-spi")]
-pub(super) const DRIVER_SPI_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_spi.zk_trailer.bin");
+pub(super) const DRIVER_SPI_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_spi", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-driver-spi")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !DRIVER_SPI_ELF.is_empty()
         && !DRIVER_SPI_NONOS_ID_CERT_BYTES.is_empty()

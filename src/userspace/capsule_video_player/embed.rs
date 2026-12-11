@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-video-player")]
-pub(crate) const VIDEO_PLAYER_ELF: &[u8] = include_bytes!(concat!(
+pub(crate) const VIDEO_PLAYER_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_video_player/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/video_player"
-));
+    "/release/video_player",
+    "video_player"
+);
 
 #[cfg(feature = "nonos-capsule-video-player")]
-pub(crate) const VIDEO_PLAYER_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/video_player.nonos_id_cert.bin");
+pub(crate) const VIDEO_PLAYER_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("video_player", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-video-player")]
-pub(crate) const VIDEO_PLAYER_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/video_player.manifest.bin");
+pub(crate) const VIDEO_PLAYER_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("video_player", "manifest");
 
 #[cfg(feature = "nonos-capsule-video-player")]
-pub(crate) const VIDEO_PLAYER_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/video_player.zk_trailer.bin");
+pub(crate) const VIDEO_PLAYER_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("video_player", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-video-player")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !VIDEO_PLAYER_ELF.is_empty()
         && !VIDEO_PLAYER_NONOS_ID_CERT_BYTES.is_empty()

@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-driver-vmmdev")]
-pub(super) const DRIVER_VMMDEV_ELF: &[u8] = include_bytes!(concat!(
+pub(super) const DRIVER_VMMDEV_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_driver_vmmdev/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/driver_vmmdev"
-));
+    "/release/driver_vmmdev",
+    "driver_vmmdev"
+);
 
 #[cfg(feature = "nonos-capsule-driver-vmmdev")]
-pub(super) const DRIVER_VMMDEV_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_vmmdev.nonos_id_cert.bin");
+pub(super) const DRIVER_VMMDEV_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_vmmdev", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-driver-vmmdev")]
-pub(super) const DRIVER_VMMDEV_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_vmmdev.manifest.bin");
+pub(super) const DRIVER_VMMDEV_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_vmmdev", "manifest");
 
 #[cfg(feature = "nonos-capsule-driver-vmmdev")]
-pub(super) const DRIVER_VMMDEV_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_vmmdev.zk_trailer.bin");
+pub(super) const DRIVER_VMMDEV_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_vmmdev", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-driver-vmmdev")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !DRIVER_VMMDEV_ELF.is_empty()
         && !DRIVER_VMMDEV_NONOS_ID_CERT_BYTES.is_empty()

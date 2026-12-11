@@ -14,21 +14,20 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-pub(crate) const ATTACK_ELF: &[u8] = include_bytes!(concat!(
-    "../../../userland/capsule_attack/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/attack"
-));
+pub(crate) const ATTACK_ELF: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_elf!("../../../userland/capsule_attack/target/", "/release/attack", "attack");
 
-pub(crate) const ATTACK_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/attack.nonos_id_cert.bin");
+pub(crate) const ATTACK_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("attack", "nonos_id_cert");
 
-pub(crate) const ATTACK_MANIFEST_BYTES: &[u8] = crate::baked_trust!("capsules/attack.manifest.bin");
+pub(crate) const ATTACK_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("attack", "manifest");
 
-pub(crate) const ATTACK_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/attack.zk_trailer.bin");
+pub(crate) const ATTACK_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("attack", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !ATTACK_ELF.is_empty()
         && !ATTACK_NONOS_ID_CERT_BYTES.is_empty()

@@ -18,21 +18,20 @@
 //! Capsule.mk) and sealed with the standard capsules. Only a build with
 //! `nonos-capsule-acpi` declares this module.
 
-pub(super) const ACPI_ELF: &[u8] = include_bytes!(concat!(
-    "../../../userland/capsule_acpi/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/acpi"
-));
+pub(super) const ACPI_ELF: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_elf!("../../../userland/capsule_acpi/target/", "/release/acpi", "acpi");
 
-pub(super) const ACPI_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/acpi.nonos_id_cert.bin");
+pub(super) const ACPI_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("acpi", "nonos_id_cert");
 
-pub(super) const ACPI_MANIFEST_BYTES: &[u8] = crate::baked_trust!("capsules/acpi.manifest.bin");
+pub(super) const ACPI_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("acpi", "manifest");
 
-pub(super) const ACPI_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/acpi.zk_trailer.bin");
+pub(super) const ACPI_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("acpi", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !ACPI_ELF.is_empty()
         && !ACPI_NONOS_ID_CERT_BYTES.is_empty()

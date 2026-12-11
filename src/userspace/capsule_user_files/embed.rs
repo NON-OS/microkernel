@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-user-files")]
-pub(crate) const USER_FILES_ELF: &[u8] = include_bytes!(concat!(
+pub(crate) const USER_FILES_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_user_files/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/user_files"
-));
+    "/release/user_files",
+    "user_files"
+);
 
 #[cfg(feature = "nonos-capsule-user-files")]
-pub(crate) const USER_FILES_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/user_files.nonos_id_cert.bin");
+pub(crate) const USER_FILES_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("user_files", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-user-files")]
-pub(crate) const USER_FILES_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/user_files.manifest.bin");
+pub(crate) const USER_FILES_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("user_files", "manifest");
 
 #[cfg(feature = "nonos-capsule-user-files")]
-pub(crate) const USER_FILES_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/user_files.zk_trailer.bin");
+pub(crate) const USER_FILES_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("user_files", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-user-files")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !USER_FILES_ELF.is_empty()
         && !USER_FILES_NONOS_ID_CERT_BYTES.is_empty()

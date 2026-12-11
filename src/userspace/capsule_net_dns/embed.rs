@@ -15,26 +15,24 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-net-dns")]
-pub(super) const NET_DNS_ELF: &[u8] = include_bytes!(concat!(
-    "../../../userland/capsule_net_dns/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/net_dns"
-));
+pub(super) const NET_DNS_ELF: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_elf!("../../../userland/capsule_net_dns/target/", "/release/net_dns", "net_dns");
 
 #[cfg(feature = "nonos-capsule-net-dns")]
-pub(super) const NET_DNS_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/net_dns.nonos_id_cert.bin");
+pub(super) const NET_DNS_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("net_dns", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-net-dns")]
-pub(super) const NET_DNS_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/net_dns.manifest.bin");
+pub(super) const NET_DNS_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("net_dns", "manifest");
 
 #[cfg(feature = "nonos-capsule-net-dns")]
-pub(super) const NET_DNS_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/net_dns.zk_trailer.bin");
+pub(super) const NET_DNS_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("net_dns", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-net-dns")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !NET_DNS_ELF.is_empty()
         && !NET_DNS_NONOS_ID_CERT_BYTES.is_empty()

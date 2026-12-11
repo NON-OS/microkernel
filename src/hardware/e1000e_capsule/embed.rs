@@ -18,26 +18,27 @@
 //! into the image or replaced by empty slices.
 
 #[cfg(feature = "nonos-capsule-driver-e1000e")]
-pub(super) const DRIVER_E1000E_ELF: &[u8] = include_bytes!(concat!(
+pub(super) const DRIVER_E1000E_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_driver_e1000e/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/driver_e1000e"
-));
+    "/release/driver_e1000e",
+    "driver_e1000e"
+);
 
 #[cfg(feature = "nonos-capsule-driver-e1000e")]
-pub(super) const DRIVER_E1000E_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_e1000e.nonos_id_cert.bin");
+pub(super) const DRIVER_E1000E_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_e1000e", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-driver-e1000e")]
-pub(super) const DRIVER_E1000E_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_e1000e.manifest.bin");
+pub(super) const DRIVER_E1000E_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_e1000e", "manifest");
 
 #[cfg(feature = "nonos-capsule-driver-e1000e")]
-pub(super) const DRIVER_E1000E_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_e1000e.zk_trailer.bin");
+pub(super) const DRIVER_E1000E_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_e1000e", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-driver-e1000e")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !DRIVER_E1000E_ELF.is_empty()
         && !DRIVER_E1000E_NONOS_ID_CERT_BYTES.is_empty()

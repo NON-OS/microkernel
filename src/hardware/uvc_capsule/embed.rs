@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-driver-uvc")]
-pub(super) const DRIVER_UVC_ELF: &[u8] = include_bytes!(concat!(
+pub(super) const DRIVER_UVC_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_driver_uvc/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/driver_uvc"
-));
+    "/release/driver_uvc",
+    "driver_uvc"
+);
 
 #[cfg(feature = "nonos-capsule-driver-uvc")]
-pub(super) const DRIVER_UVC_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_uvc.nonos_id_cert.bin");
+pub(super) const DRIVER_UVC_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_uvc", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-driver-uvc")]
-pub(super) const DRIVER_UVC_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_uvc.manifest.bin");
+pub(super) const DRIVER_UVC_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_uvc", "manifest");
 
 #[cfg(feature = "nonos-capsule-driver-uvc")]
-pub(super) const DRIVER_UVC_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_uvc.zk_trailer.bin");
+pub(super) const DRIVER_UVC_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_uvc", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-driver-uvc")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !DRIVER_UVC_ELF.is_empty()
         && !DRIVER_UVC_NONOS_ID_CERT_BYTES.is_empty()

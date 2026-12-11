@@ -258,7 +258,7 @@ let
     name: script:
     pkgs.runCommand "static-${name}" ({
       src = root;
-      nativeBuildInputs = [ python pkgs.git pkgs.jq pkgs.gnugrep pkgs.gawk pkgs.findutils pkgs.diffutils pkgs.bash pkgs.which pkgs.b3sum pkgs.gnupg pins.rust ];
+      nativeBuildInputs = [ python pkgs.git pkgs.jq pkgs.gnugrep pkgs.gawk pkgs.findutils pkgs.diffutils pkgs.bash pkgs.which pkgs.b3sum pkgs.gnupg pins.rust pkgs.binutils ];
     } // loopback) ''
       cp -r $src tree && chmod -R u+w tree && cd tree
       ${gitTree}
@@ -316,6 +316,7 @@ let
       # Flat modules (test_serves imports test_features), so no -t.
       "-m unittest discover -s tools/nonos_dev_image_tests -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_receipt_tests -p 'test_*.py'"
+      "-m unittest discover -s tools/nonos_capsule_blobs_tests -p 'test_*.py'"
       "scripts/check_tool_suites.py --self-test" "scripts/check_tool_suites.py"
     ]);
     # The mutants of the catalogue: the suite once a mutant, so a lane of its own.

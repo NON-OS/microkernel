@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-input-router")]
-pub(super) const INPUT_ROUTER_ELF: &[u8] = include_bytes!(concat!(
+pub(super) const INPUT_ROUTER_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_input_router/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/input_router"
-));
+    "/release/input_router",
+    "input_router"
+);
 
 #[cfg(feature = "nonos-capsule-input-router")]
-pub(super) const INPUT_ROUTER_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/input_router.nonos_id_cert.bin");
+pub(super) const INPUT_ROUTER_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("input_router", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-input-router")]
-pub(super) const INPUT_ROUTER_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/input_router.manifest.bin");
+pub(super) const INPUT_ROUTER_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("input_router", "manifest");
 
 #[cfg(feature = "nonos-capsule-input-router")]
-pub(super) const INPUT_ROUTER_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/input_router.zk_trailer.bin");
+pub(super) const INPUT_ROUTER_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("input_router", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-input-router")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !INPUT_ROUTER_ELF.is_empty()
         && !INPUT_ROUTER_NONOS_ID_CERT_BYTES.is_empty()

@@ -20,26 +20,24 @@
 //! baked trust anchor.
 
 #[cfg(feature = "nonos-capsule-net-ntp")]
-pub(super) const NET_NTP_ELF: &[u8] = include_bytes!(concat!(
-    "../../../userland/capsule_net_ntp/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/net_ntp"
-));
+pub(super) const NET_NTP_ELF: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_elf!("../../../userland/capsule_net_ntp/target/", "/release/net_ntp", "net_ntp");
 
 #[cfg(feature = "nonos-capsule-net-ntp")]
-pub(super) const NET_NTP_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/net_ntp.nonos_id_cert.bin");
+pub(super) const NET_NTP_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("net_ntp", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-net-ntp")]
-pub(super) const NET_NTP_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/net_ntp.manifest.bin");
+pub(super) const NET_NTP_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("net_ntp", "manifest");
 
 #[cfg(feature = "nonos-capsule-net-ntp")]
-pub(super) const NET_NTP_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/net_ntp.zk_trailer.bin");
+pub(super) const NET_NTP_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("net_ntp", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-net-ntp")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !NET_NTP_ELF.is_empty()
         && !NET_NTP_NONOS_ID_CERT_BYTES.is_empty()

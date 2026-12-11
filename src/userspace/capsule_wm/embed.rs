@@ -15,24 +15,24 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-wm")]
-pub(crate) const WM_ELF: &[u8] = include_bytes!(concat!(
-    "../../../userland/capsule_wm/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/wm"
-));
+pub(crate) const WM_ELF: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_elf!("../../../userland/capsule_wm/target/", "/release/wm", "wm");
 
 #[cfg(feature = "nonos-capsule-wm")]
-pub(crate) const WM_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/wm.nonos_id_cert.bin");
+pub(crate) const WM_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("wm", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-wm")]
-pub(crate) const WM_MANIFEST_BYTES: &[u8] = crate::baked_trust!("capsules/wm.manifest.bin");
+pub(crate) const WM_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("wm", "manifest");
 
 #[cfg(feature = "nonos-capsule-wm")]
-pub(crate) const WM_ATTESTATION_BYTES: &[u8] = crate::baked_trust!("capsules/wm.zk_trailer.bin");
+pub(crate) const WM_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("wm", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-wm")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !WM_ELF.is_empty()
         && !WM_NONOS_ID_CERT_BYTES.is_empty()

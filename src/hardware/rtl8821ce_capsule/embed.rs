@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-driver-rtl8821ce")]
-pub(super) const DRIVER_RTL8821CE_ELF: &[u8] = include_bytes!(concat!(
+pub(super) const DRIVER_RTL8821CE_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_driver_rtl8821ce/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/driver_rtl8821ce"
-));
+    "/release/driver_rtl8821ce",
+    "driver_rtl8821ce"
+);
 
 #[cfg(feature = "nonos-capsule-driver-rtl8821ce")]
-pub(super) const DRIVER_RTL8821CE_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_rtl8821ce.nonos_id_cert.bin");
+pub(super) const DRIVER_RTL8821CE_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_rtl8821ce", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-driver-rtl8821ce")]
-pub(super) const DRIVER_RTL8821CE_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_rtl8821ce.manifest.bin");
+pub(super) const DRIVER_RTL8821CE_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_rtl8821ce", "manifest");
 
 #[cfg(feature = "nonos-capsule-driver-rtl8821ce")]
-pub(super) const DRIVER_RTL8821CE_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_rtl8821ce.zk_trailer.bin");
+pub(super) const DRIVER_RTL8821CE_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_rtl8821ce", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-driver-rtl8821ce")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !DRIVER_RTL8821CE_ELF.is_empty()
         && !DRIVER_RTL8821CE_NONOS_ID_CERT_BYTES.is_empty()

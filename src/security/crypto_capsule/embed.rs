@@ -15,25 +15,24 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-crypto")]
-pub(super) const CRYPTO_ELF: &[u8] = include_bytes!(concat!(
-    "../../../userland/capsule_crypto/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/crypto"
-));
+pub(super) const CRYPTO_ELF: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_elf!("../../../userland/capsule_crypto/target/", "/release/crypto", "crypto");
 
 #[cfg(feature = "nonos-capsule-crypto")]
-pub(super) const CRYPTO_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/crypto.nonos_id_cert.bin");
+pub(super) const CRYPTO_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("crypto", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-crypto")]
-pub(super) const CRYPTO_MANIFEST_BYTES: &[u8] = crate::baked_trust!("capsules/crypto.manifest.bin");
+pub(super) const CRYPTO_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("crypto", "manifest");
 
 #[cfg(feature = "nonos-capsule-crypto")]
-pub(super) const CRYPTO_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/crypto.zk_trailer.bin");
+pub(super) const CRYPTO_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("crypto", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-crypto")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !CRYPTO_ELF.is_empty()
         && !CRYPTO_NONOS_ID_CERT_BYTES.is_empty()

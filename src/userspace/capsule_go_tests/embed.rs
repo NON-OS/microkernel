@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-go-tests")]
-pub(crate) const GO_TESTS_ELF: &[u8] = include_bytes!(concat!(
+pub(crate) const GO_TESTS_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_go_tests/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/go_tests"
-));
+    "/release/go_tests",
+    "go_tests"
+);
 
 #[cfg(feature = "nonos-capsule-go-tests")]
-pub(crate) const GO_TESTS_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/go_tests.nonos_id_cert.bin");
+pub(crate) const GO_TESTS_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("go_tests", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-go-tests")]
-pub(crate) const GO_TESTS_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/go_tests.manifest.bin");
+pub(crate) const GO_TESTS_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("go_tests", "manifest");
 
 #[cfg(feature = "nonos-capsule-go-tests")]
-pub(crate) const GO_TESTS_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/go_tests.zk_trailer.bin");
+pub(crate) const GO_TESTS_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("go_tests", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-go-tests")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !GO_TESTS_ELF.is_empty()
         && !GO_TESTS_NONOS_ID_CERT_BYTES.is_empty()

@@ -18,26 +18,27 @@
 //! into the image or replaced by empty slices.
 
 #[cfg(feature = "nonos-capsule-driver-igc")]
-pub(super) const DRIVER_IGC_ELF: &[u8] = include_bytes!(concat!(
+pub(super) const DRIVER_IGC_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_driver_igc/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/driver_igc"
-));
+    "/release/driver_igc",
+    "driver_igc"
+);
 
 #[cfg(feature = "nonos-capsule-driver-igc")]
-pub(super) const DRIVER_IGC_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_igc.nonos_id_cert.bin");
+pub(super) const DRIVER_IGC_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_igc", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-driver-igc")]
-pub(super) const DRIVER_IGC_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_igc.manifest.bin");
+pub(super) const DRIVER_IGC_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_igc", "manifest");
 
 #[cfg(feature = "nonos-capsule-driver-igc")]
-pub(super) const DRIVER_IGC_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_igc.zk_trailer.bin");
+pub(super) const DRIVER_IGC_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_igc", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-driver-igc")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !DRIVER_IGC_ELF.is_empty()
         && !DRIVER_IGC_NONOS_ID_CERT_BYTES.is_empty()

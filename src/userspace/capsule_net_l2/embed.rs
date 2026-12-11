@@ -21,25 +21,24 @@
 //! are pulled into the kernel image or replaced by an empty slice.
 
 #[cfg(feature = "nonos-capsule-net-l2")]
-pub(super) const NET_L2_ELF: &[u8] = include_bytes!(concat!(
-    "../../../userland/capsule_net_l2/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/net_l2"
-));
+pub(super) const NET_L2_ELF: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_elf!("../../../userland/capsule_net_l2/target/", "/release/net_l2", "net_l2");
 
 #[cfg(feature = "nonos-capsule-net-l2")]
-pub(super) const NET_L2_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/net_l2.nonos_id_cert.bin");
+pub(super) const NET_L2_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("net_l2", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-net-l2")]
-pub(super) const NET_L2_MANIFEST_BYTES: &[u8] = crate::baked_trust!("capsules/net_l2.manifest.bin");
+pub(super) const NET_L2_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("net_l2", "manifest");
 
 #[cfg(feature = "nonos-capsule-net-l2")]
-pub(super) const NET_L2_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/net_l2.zk_trailer.bin");
+pub(super) const NET_L2_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("net_l2", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-net-l2")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !NET_L2_ELF.is_empty()
         && !NET_L2_NONOS_ID_CERT_BYTES.is_empty()

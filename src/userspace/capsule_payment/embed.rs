@@ -15,26 +15,24 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-payment")]
-pub(crate) const PAYMENT_ELF: &[u8] = include_bytes!(concat!(
-    "../../../userland/capsule_payment/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/payment"
-));
+pub(crate) const PAYMENT_ELF: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_elf!("../../../userland/capsule_payment/target/", "/release/payment", "payment");
 
 #[cfg(feature = "nonos-capsule-payment")]
-pub(crate) const PAYMENT_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/payment.nonos_id_cert.bin");
+pub(crate) const PAYMENT_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("payment", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-payment")]
-pub(crate) const PAYMENT_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/payment.manifest.bin");
+pub(crate) const PAYMENT_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("payment", "manifest");
 
 #[cfg(feature = "nonos-capsule-payment")]
-pub(crate) const PAYMENT_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/payment.zk_trailer.bin");
+pub(crate) const PAYMENT_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("payment", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-payment")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !PAYMENT_ELF.is_empty()
         && !PAYMENT_NONOS_ID_CERT_BYTES.is_empty()

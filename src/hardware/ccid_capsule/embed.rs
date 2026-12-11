@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-driver-ccid")]
-pub(super) const DRIVER_CCID_ELF: &[u8] = include_bytes!(concat!(
+pub(super) const DRIVER_CCID_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_driver_ccid/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/driver_ccid"
-));
+    "/release/driver_ccid",
+    "driver_ccid"
+);
 
 #[cfg(feature = "nonos-capsule-driver-ccid")]
-pub(super) const DRIVER_CCID_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_ccid.nonos_id_cert.bin");
+pub(super) const DRIVER_CCID_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_ccid", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-driver-ccid")]
-pub(super) const DRIVER_CCID_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_ccid.manifest.bin");
+pub(super) const DRIVER_CCID_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_ccid", "manifest");
 
 #[cfg(feature = "nonos-capsule-driver-ccid")]
-pub(super) const DRIVER_CCID_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_ccid.zk_trailer.bin");
+pub(super) const DRIVER_CCID_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_ccid", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-driver-ccid")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !DRIVER_CCID_ELF.is_empty()
         && !DRIVER_CCID_NONOS_ID_CERT_BYTES.is_empty()

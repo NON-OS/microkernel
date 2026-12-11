@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-driver-netvsc")]
-pub(super) const DRIVER_NETVSC_ELF: &[u8] = include_bytes!(concat!(
+pub(super) const DRIVER_NETVSC_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_driver_netvsc/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/driver_netvsc"
-));
+    "/release/driver_netvsc",
+    "driver_netvsc"
+);
 
 #[cfg(feature = "nonos-capsule-driver-netvsc")]
-pub(super) const DRIVER_NETVSC_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_netvsc.nonos_id_cert.bin");
+pub(super) const DRIVER_NETVSC_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_netvsc", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-driver-netvsc")]
-pub(super) const DRIVER_NETVSC_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_netvsc.manifest.bin");
+pub(super) const DRIVER_NETVSC_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_netvsc", "manifest");
 
 #[cfg(feature = "nonos-capsule-driver-netvsc")]
-pub(super) const DRIVER_NETVSC_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_netvsc.zk_trailer.bin");
+pub(super) const DRIVER_NETVSC_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_netvsc", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-driver-netvsc")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !DRIVER_NETVSC_ELF.is_empty()
         && !DRIVER_NETVSC_NONOS_ID_CERT_BYTES.is_empty()

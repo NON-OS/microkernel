@@ -19,26 +19,27 @@
 //! so the spawn compiles either way and admits nothing.
 
 #[cfg(feature = "nonos-capsule-simplex-ui")]
-pub(crate) const SIMPLEX_UI_ELF: &[u8] = include_bytes!(concat!(
+pub(crate) const SIMPLEX_UI_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_simplex_ui/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/simplex_ui"
-));
+    "/release/simplex_ui",
+    "simplex_ui"
+);
 
 #[cfg(feature = "nonos-capsule-simplex-ui")]
-pub(crate) const SIMPLEX_UI_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/simplex_ui.nonos_id_cert.bin");
+pub(crate) const SIMPLEX_UI_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("simplex_ui", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-simplex-ui")]
-pub(crate) const SIMPLEX_UI_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/simplex_ui.manifest.bin");
+pub(crate) const SIMPLEX_UI_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("simplex_ui", "manifest");
 
 #[cfg(feature = "nonos-capsule-simplex-ui")]
-pub(crate) const SIMPLEX_UI_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/simplex_ui.zk_trailer.bin");
+pub(crate) const SIMPLEX_UI_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("simplex_ui", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-simplex-ui")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !SIMPLEX_UI_ELF.is_empty()
         && !SIMPLEX_UI_NONOS_ID_CERT_BYTES.is_empty()

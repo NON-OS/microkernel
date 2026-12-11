@@ -15,26 +15,24 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-net-nym")]
-pub(super) const NET_NYM_ELF: &[u8] = include_bytes!(concat!(
-    "../../../userland/capsule_net_nym/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/net_nym"
-));
+pub(super) const NET_NYM_ELF: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_elf!("../../../userland/capsule_net_nym/target/", "/release/net_nym", "net_nym");
 
 #[cfg(feature = "nonos-capsule-net-nym")]
-pub(super) const NET_NYM_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/net_nym.nonos_id_cert.bin");
+pub(super) const NET_NYM_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("net_nym", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-net-nym")]
-pub(super) const NET_NYM_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/net_nym.manifest.bin");
+pub(super) const NET_NYM_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("net_nym", "manifest");
 
 #[cfg(feature = "nonos-capsule-net-nym")]
-pub(super) const NET_NYM_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/net_nym.zk_trailer.bin");
+pub(super) const NET_NYM_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("net_nym", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-net-nym")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !NET_NYM_ELF.is_empty()
         && !NET_NYM_NONOS_ID_CERT_BYTES.is_empty()

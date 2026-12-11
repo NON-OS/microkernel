@@ -18,26 +18,27 @@
 //! into the image or replaced by empty slices.
 
 #[cfg(feature = "nonos-capsule-driver-ixgbe")]
-pub(super) const DRIVER_IXGBE_ELF: &[u8] = include_bytes!(concat!(
+pub(super) const DRIVER_IXGBE_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_driver_ixgbe/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/driver_ixgbe"
-));
+    "/release/driver_ixgbe",
+    "driver_ixgbe"
+);
 
 #[cfg(feature = "nonos-capsule-driver-ixgbe")]
-pub(super) const DRIVER_IXGBE_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_ixgbe.nonos_id_cert.bin");
+pub(super) const DRIVER_IXGBE_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_ixgbe", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-driver-ixgbe")]
-pub(super) const DRIVER_IXGBE_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_ixgbe.manifest.bin");
+pub(super) const DRIVER_IXGBE_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_ixgbe", "manifest");
 
 #[cfg(feature = "nonos-capsule-driver-ixgbe")]
-pub(super) const DRIVER_IXGBE_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_ixgbe.zk_trailer.bin");
+pub(super) const DRIVER_IXGBE_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_ixgbe", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-driver-ixgbe")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !DRIVER_IXGBE_ELF.is_empty()
         && !DRIVER_IXGBE_NONOS_ID_CERT_BYTES.is_empty()

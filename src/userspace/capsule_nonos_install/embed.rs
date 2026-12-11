@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-nonos-install")]
-pub(crate) const NONOS_INSTALL_ELF: &[u8] = include_bytes!(concat!(
+pub(crate) const NONOS_INSTALL_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_nonos_install/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/nonos_install"
-));
+    "/release/nonos_install",
+    "nonos_install"
+);
 
 #[cfg(feature = "nonos-capsule-nonos-install")]
-pub(crate) const NONOS_INSTALL_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/nonos_install.nonos_id_cert.bin");
+pub(crate) const NONOS_INSTALL_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("nonos_install", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-nonos-install")]
-pub(crate) const NONOS_INSTALL_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/nonos_install.manifest.bin");
+pub(crate) const NONOS_INSTALL_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("nonos_install", "manifest");
 
 #[cfg(feature = "nonos-capsule-nonos-install")]
-pub(crate) const NONOS_INSTALL_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/nonos_install.zk_trailer.bin");
+pub(crate) const NONOS_INSTALL_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("nonos_install", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-nonos-install")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !NONOS_INSTALL_ELF.is_empty()
         && !NONOS_INSTALL_NONOS_ID_CERT_BYTES.is_empty()

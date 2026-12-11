@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+#[cfg(feature = "nonos-capsule-blobs")]
+pub mod capsule_blobs;
+pub mod capsule_piece;
 pub mod init;
 pub mod process_spawn;
 pub mod surface_registry;

@@ -17,26 +17,27 @@
 // Build-time embed of the marketplace window.
 
 #[cfg(feature = "nonos-capsule-app-store")]
-pub(crate) const APP_STORE_ELF: &[u8] = include_bytes!(concat!(
+pub(crate) const APP_STORE_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_app_store/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/app_store"
-));
+    "/release/app_store",
+    "app_store"
+);
 
 #[cfg(feature = "nonos-capsule-app-store")]
-pub(crate) const APP_STORE_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/app_store.nonos_id_cert.bin");
+pub(crate) const APP_STORE_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("app_store", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-app-store")]
-pub(crate) const APP_STORE_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/app_store.manifest.bin");
+pub(crate) const APP_STORE_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("app_store", "manifest");
 
 #[cfg(feature = "nonos-capsule-app-store")]
-pub(crate) const APP_STORE_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/app_store.zk_trailer.bin");
+pub(crate) const APP_STORE_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("app_store", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-app-store")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !APP_STORE_ELF.is_empty()
         && !APP_STORE_NONOS_ID_CERT_BYTES.is_empty()

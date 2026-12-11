@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-driver-vmware-svga")]
-pub(super) const DRIVER_VMWARE_SVGA_ELF: &[u8] = include_bytes!(concat!(
+pub(super) const DRIVER_VMWARE_SVGA_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_driver_vmware_svga/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/driver_vmware_svga"
-));
+    "/release/driver_vmware_svga",
+    "driver_vmware_svga"
+);
 
 #[cfg(feature = "nonos-capsule-driver-vmware-svga")]
-pub(super) const DRIVER_VMWARE_SVGA_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_vmware_svga.nonos_id_cert.bin");
+pub(super) const DRIVER_VMWARE_SVGA_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_vmware_svga", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-driver-vmware-svga")]
-pub(super) const DRIVER_VMWARE_SVGA_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_vmware_svga.manifest.bin");
+pub(super) const DRIVER_VMWARE_SVGA_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_vmware_svga", "manifest");
 
 #[cfg(feature = "nonos-capsule-driver-vmware-svga")]
-pub(super) const DRIVER_VMWARE_SVGA_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_vmware_svga.zk_trailer.bin");
+pub(super) const DRIVER_VMWARE_SVGA_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_vmware_svga", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-driver-vmware-svga")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !DRIVER_VMWARE_SVGA_ELF.is_empty()
         && !DRIVER_VMWARE_SVGA_NONOS_ID_CERT_BYTES.is_empty()

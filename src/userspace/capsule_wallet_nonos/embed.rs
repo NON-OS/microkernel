@@ -15,23 +15,24 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-wallet-nonos")]
-pub(crate) const WALLET_NONOS_ELF: &[u8] = include_bytes!(concat!(
+pub(crate) const WALLET_NONOS_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_wallet_nonos/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/wallet_nonos"
-));
+    "/release/wallet_nonos",
+    "wallet_nonos"
+);
 #[cfg(feature = "nonos-capsule-wallet-nonos")]
-pub(crate) const WALLET_NONOS_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/wallet_nonos.nonos_id_cert.bin");
+pub(crate) const WALLET_NONOS_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("wallet_nonos", "nonos_id_cert");
 #[cfg(feature = "nonos-capsule-wallet-nonos")]
-pub(crate) const WALLET_NONOS_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/wallet_nonos.manifest.bin");
+pub(crate) const WALLET_NONOS_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("wallet_nonos", "manifest");
 #[cfg(feature = "nonos-capsule-wallet-nonos")]
-pub(crate) const WALLET_NONOS_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/wallet_nonos.zk_trailer.bin");
+pub(crate) const WALLET_NONOS_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("wallet_nonos", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-wallet-nonos")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !WALLET_NONOS_ELF.is_empty()
         && !WALLET_NONOS_NONOS_ID_CERT_BYTES.is_empty()

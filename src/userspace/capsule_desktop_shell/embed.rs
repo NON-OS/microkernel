@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-desktop-shell")]
-pub(crate) const DESKTOP_SHELL_ELF: &[u8] = include_bytes!(concat!(
+pub(crate) const DESKTOP_SHELL_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_desktop_shell/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/desktop_shell"
-));
+    "/release/desktop_shell",
+    "desktop_shell"
+);
 
 #[cfg(feature = "nonos-capsule-desktop-shell")]
-pub(crate) const DESKTOP_SHELL_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/desktop_shell.nonos_id_cert.bin");
+pub(crate) const DESKTOP_SHELL_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("desktop_shell", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-desktop-shell")]
-pub(crate) const DESKTOP_SHELL_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/desktop_shell.manifest.bin");
+pub(crate) const DESKTOP_SHELL_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("desktop_shell", "manifest");
 
 #[cfg(feature = "nonos-capsule-desktop-shell")]
-pub(crate) const DESKTOP_SHELL_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/desktop_shell.zk_trailer.bin");
+pub(crate) const DESKTOP_SHELL_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("desktop_shell", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-desktop-shell")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !DESKTOP_SHELL_ELF.is_empty()
         && !DESKTOP_SHELL_NONOS_ID_CERT_BYTES.is_empty()

@@ -22,6 +22,7 @@ let
     "scripts/unenforced_scan.py"
     "scripts/unreachable_mounts.py"
     "scripts/unreachable_scan.py"
+    "tools/nonos-capsule-blobs"
   ];
 
   # The build script of the kernel asks git for the commit it names in its build
@@ -103,7 +104,9 @@ let
       exit 1
     '';
 
-  kernel = cfg: if cfg.blocked != null then refuse cfg "kernel" else kernelFor cfg;
+  kernel = cfg: if cfg.blocked != null then refuse cfg "kernel" else kernelFor cfg { };
+  kernelBlobs = cfg: if cfg.blocked != null then refuse cfg "kernel" else kernelFor cfg { blobs = true; };
+  kernelBlobsDropTest = cfg: kernelFor cfg { blobs = true; drop = "vfs.manifest"; };
 
   # The kernel embeds each shipped capsule certificate, manifest and STARK
   # trailer from nonos-data/trust, which the seal writes and a maintainer commits. A
@@ -115,10 +118,23 @@ let
       (shipped enabled));
   kernelReady = cfg: unsealed cfg.enabled == [ ];
 
+  # With `blobs` (feature nonos-capsule-blobs, off by default) every capsule
+  # piece is linked from an object tools/nonos-capsule-blobs makes, and read
+  # back out of the linked kernel byte for byte; `drop` names one piece left
+  # out, and then the build succeeds only if the link fails naming it.
   kernelFor =
     cfg:
+    { blobs ? false, drop ? null }:
+    let
+      blobDir = "$TMPDIR/capsule-blobs";
+      features = cfg.features ++ lib.optional blobs "nonos-capsule-blobs";
+      cargoBuild = ''
+        cargo build --frozen --release --target x86_64-nonos.json \
+          -Zbuild-std=core,alloc -Zbuild-std-features=compiler-builtins-mem \
+          --no-default-features --features ${lib.concatStringsSep "," features}'';
+    in
     rustBuild {
-      name = "nonos-kernel-${cfg.name}";
+      name = "nonos-kernel-${cfg.name}${lib.optionalString blobs "-blobs"}${lib.optionalString (drop != null) "-drop-test"}";
       src = kernelSource;
       lockFiles = [ (src.root + "/Cargo.lock") ];
       buildStd = true;
@@ -143,12 +159,24 @@ let
           export NONOS_LAB_NIC_BDF=${lib.escapeShellArg cfg.lab.nic} NONOS_LAB_ADDR=${lib.escapeShellArg cfg.lab.addr} NONOS_LAB_NETS=${lib.escapeShellArg cfg.lab.nets}
         ''}
         export LLVM_AR=${llvm.llvm}/bin/llvm-ar LLVM_RANLIB=${llvm.llvm}/bin/llvm-ranlib
-        cargo build --frozen --release --target x86_64-nonos.json \
-          -Zbuild-std=core,alloc -Zbuild-std-features=compiler-builtins-mem \
-          --no-default-features --features ${lib.concatStringsSep "," cfg.features}
-        mkdir -p $out
-        cp target/x86_64-nonos/release/nonos-kernel $out/nonos-kernel
-        python3 scripts/check_unenforced.py --list > $out/unenforced.txt
+        ${lib.optionalString blobs ''
+          export OBJCOPY=${llvm.llvm}/bin/llvm-objcopy NONOS_CAPSULE_BLOBS=${blobDir}
+          python3 tools/nonos-capsule-blobs make ${blobDir} ${toString (map (e: e.slug) (shipped cfg.enabled))} \
+            ${lib.optionalString (drop != null) "--drop ${drop}"}
+        ''}
+        ${if drop != null then ''
+          if ${cargoBuild} 2> $TMPDIR/link.log; then
+            echo "the kernel linked without ${drop}" >&2; exit 1
+          fi
+          grep -F "undefined symbol: __nonos_capsule_${builtins.replaceStrings [ "." ] [ "_" ] drop}_start" $TMPDIR/link.log
+          mkdir -p $out && cp $TMPDIR/link.log $out/link.log
+        '' else ''
+          ${cargoBuild}
+          mkdir -p $out
+          cp target/x86_64-nonos/release/nonos-kernel $out/nonos-kernel
+          ${lib.optionalString blobs "python3 tools/nonos-capsule-blobs check $out/nonos-kernel ${blobDir} | tee $out/capsule-blobs.txt"}
+          python3 scripts/check_unenforced.py --list > $out/unenforced.txt
+        ''}
       '';
     };
 
@@ -225,5 +253,5 @@ let
   loaderReady = lib.all (f: builtins.pathExists (src.root + "/${f}")) (builtins.attrValues kernelKeys);
 in
 {
-  inherit kernel bootloader hostTools kernelKeys epoch rev loaderReady kernelReady unsealed shipped capsuleSet placeCapsules;
+  inherit kernel kernelBlobs kernelBlobsDropTest bootloader hostTools kernelKeys epoch rev loaderReady kernelReady unsealed shipped capsuleSet placeCapsules;
 }

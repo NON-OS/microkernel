@@ -15,25 +15,24 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-prove")]
-pub(super) const PROVE_ELF: &[u8] = include_bytes!(concat!(
-    "../../../userland/capsule_prove/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/prove"
-));
+pub(super) const PROVE_ELF: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_elf!("../../../userland/capsule_prove/target/", "/release/prove", "prove");
 
 #[cfg(feature = "nonos-capsule-prove")]
-pub(super) const PROVE_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/prove.nonos_id_cert.bin");
+pub(super) const PROVE_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("prove", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-prove")]
-pub(super) const PROVE_MANIFEST_BYTES: &[u8] = crate::baked_trust!("capsules/prove.manifest.bin");
+pub(super) const PROVE_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("prove", "manifest");
 
 #[cfg(feature = "nonos-capsule-prove")]
-pub(super) const PROVE_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/prove.zk_trailer.bin");
+pub(super) const PROVE_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("prove", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-prove")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !PROVE_ELF.is_empty()
         && !PROVE_NONOS_ID_CERT_BYTES.is_empty()

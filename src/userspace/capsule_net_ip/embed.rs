@@ -20,25 +20,24 @@
 //! shape as the `net.l2` embed.
 
 #[cfg(feature = "nonos-capsule-net-ip")]
-pub(super) const NET_IP_ELF: &[u8] = include_bytes!(concat!(
-    "../../../userland/capsule_net_ip/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/net_ip"
-));
+pub(super) const NET_IP_ELF: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_elf!("../../../userland/capsule_net_ip/target/", "/release/net_ip", "net_ip");
 
 #[cfg(feature = "nonos-capsule-net-ip")]
-pub(super) const NET_IP_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/net_ip.nonos_id_cert.bin");
+pub(super) const NET_IP_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("net_ip", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-net-ip")]
-pub(super) const NET_IP_MANIFEST_BYTES: &[u8] = crate::baked_trust!("capsules/net_ip.manifest.bin");
+pub(super) const NET_IP_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("net_ip", "manifest");
 
 #[cfg(feature = "nonos-capsule-net-ip")]
-pub(super) const NET_IP_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/net_ip.zk_trailer.bin");
+pub(super) const NET_IP_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("net_ip", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-net-ip")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !NET_IP_ELF.is_empty()
         && !NET_IP_NONOS_ID_CERT_BYTES.is_empty()

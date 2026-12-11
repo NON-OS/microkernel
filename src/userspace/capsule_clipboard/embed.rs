@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-clipboard")]
-pub(crate) const CLIPBOARD_ELF: &[u8] = include_bytes!(concat!(
+pub(crate) const CLIPBOARD_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_clipboard/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/clipboard"
-));
+    "/release/clipboard",
+    "clipboard"
+);
 
 #[cfg(feature = "nonos-capsule-clipboard")]
-pub(crate) const CLIPBOARD_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/clipboard.nonos_id_cert.bin");
+pub(crate) const CLIPBOARD_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("clipboard", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-clipboard")]
-pub(crate) const CLIPBOARD_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/clipboard.manifest.bin");
+pub(crate) const CLIPBOARD_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("clipboard", "manifest");
 
 #[cfg(feature = "nonos-capsule-clipboard")]
-pub(crate) const CLIPBOARD_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/clipboard.zk_trailer.bin");
+pub(crate) const CLIPBOARD_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("clipboard", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-clipboard")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !CLIPBOARD_ELF.is_empty()
         && !CLIPBOARD_NONOS_ID_CERT_BYTES.is_empty()

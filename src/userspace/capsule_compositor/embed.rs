@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-compositor")]
-pub(crate) const COMPOSITOR_ELF: &[u8] = include_bytes!(concat!(
+pub(crate) const COMPOSITOR_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/compositor/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/compositor"
-));
+    "/release/compositor",
+    "compositor"
+);
 
 #[cfg(feature = "nonos-capsule-compositor")]
-pub(crate) const COMPOSITOR_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/compositor.nonos_id_cert.bin");
+pub(crate) const COMPOSITOR_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("compositor", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-compositor")]
-pub(crate) const COMPOSITOR_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/compositor.manifest.bin");
+pub(crate) const COMPOSITOR_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("compositor", "manifest");
 
 #[cfg(feature = "nonos-capsule-compositor")]
-pub(crate) const COMPOSITOR_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/compositor.zk_trailer.bin");
+pub(crate) const COMPOSITOR_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("compositor", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-compositor")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !COMPOSITOR_ELF.is_empty()
         && !COMPOSITOR_NONOS_ID_CERT_BYTES.is_empty()

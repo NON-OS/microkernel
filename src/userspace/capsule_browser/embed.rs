@@ -15,26 +15,24 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-browser")]
-pub(crate) const BROWSER_ELF: &[u8] = include_bytes!(concat!(
-    "../../../userland/capsule_browser/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/browser"
-));
+pub(crate) const BROWSER_ELF: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_elf!("../../../userland/capsule_browser/target/", "/release/browser", "browser");
 
 #[cfg(feature = "nonos-capsule-browser")]
-pub(crate) const BROWSER_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/browser.nonos_id_cert.bin");
+pub(crate) const BROWSER_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("browser", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-browser")]
-pub(crate) const BROWSER_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/browser.manifest.bin");
+pub(crate) const BROWSER_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("browser", "manifest");
 
 #[cfg(feature = "nonos-capsule-browser")]
-pub(crate) const BROWSER_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/browser.zk_trailer.bin");
+pub(crate) const BROWSER_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("browser", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-browser")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !BROWSER_ELF.is_empty()
         && !BROWSER_NONOS_ID_CERT_BYTES.is_empty()

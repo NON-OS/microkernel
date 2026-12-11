@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-process-manager")]
-pub(crate) const PROCESS_MANAGER_ELF: &[u8] = include_bytes!(concat!(
+pub(crate) const PROCESS_MANAGER_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_process_manager/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/process_manager"
-));
+    "/release/process_manager",
+    "process_manager"
+);
 
 #[cfg(feature = "nonos-capsule-process-manager")]
-pub(crate) const PROCESS_MANAGER_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/process_manager.nonos_id_cert.bin");
+pub(crate) const PROCESS_MANAGER_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("process_manager", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-process-manager")]
-pub(crate) const PROCESS_MANAGER_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/process_manager.manifest.bin");
+pub(crate) const PROCESS_MANAGER_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("process_manager", "manifest");
 
 #[cfg(feature = "nonos-capsule-process-manager")]
-pub(crate) const PROCESS_MANAGER_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/process_manager.zk_trailer.bin");
+pub(crate) const PROCESS_MANAGER_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("process_manager", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-process-manager")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !PROCESS_MANAGER_ELF.is_empty()
         && !PROCESS_MANAGER_NONOS_ID_CERT_BYTES.is_empty()

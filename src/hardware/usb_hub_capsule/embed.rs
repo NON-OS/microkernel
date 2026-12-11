@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-driver-usb-hub")]
-pub(super) const DRIVER_USB_HUB_ELF: &[u8] = include_bytes!(concat!(
+pub(super) const DRIVER_USB_HUB_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_driver_usb_hub/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/driver_usb_hub"
-));
+    "/release/driver_usb_hub",
+    "driver_usb_hub"
+);
 
 #[cfg(feature = "nonos-capsule-driver-usb-hub")]
-pub(super) const DRIVER_USB_HUB_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_usb_hub.nonos_id_cert.bin");
+pub(super) const DRIVER_USB_HUB_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_usb_hub", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-driver-usb-hub")]
-pub(super) const DRIVER_USB_HUB_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_usb_hub.manifest.bin");
+pub(super) const DRIVER_USB_HUB_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_usb_hub", "manifest");
 
 #[cfg(feature = "nonos-capsule-driver-usb-hub")]
-pub(super) const DRIVER_USB_HUB_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_usb_hub.zk_trailer.bin");
+pub(super) const DRIVER_USB_HUB_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_usb_hub", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-driver-usb-hub")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !DRIVER_USB_HUB_ELF.is_empty()
         && !DRIVER_USB_HUB_NONOS_ID_CERT_BYTES.is_empty()

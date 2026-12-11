@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""Capsule pieces as link objects, and the check that the linked kernel holds
+them byte for byte (kernel_core/capsule_blobs, the nonos-capsule-blobs
+feature).
+
+    tools/nonos-capsule-blobs make OUT SLUG... [--drop STEM.PIECE]
+    tools/nonos-capsule-blobs check KERNEL OUT
+
+`make` writes, for each shipped capsule SLUG (tools/nix/capsules.json) and
+for the enrolled set's root, one object per piece: the ELF, the ID
+certificate, the signed manifest and the STARK trailer, each the file's bytes
+in a section .nonos.capsule.<stem>.<piece> between the symbols
+__nonos_capsule_<stem>_<piece>_start and _end. OUT/pieces.json lists every
+piece and its file's sha256. `--drop` leaves one out, for the test that a
+kernel missing a piece fails to link.
+
+`make` refuses an empty piece and a root of any length but 32 bytes, as the
+compiled-in form refused them at compile time. `check` reads every listed
+piece back out of the linked KERNEL by its symbols and fails, naming it,
+unless its bytes are the file's, it lies inside __nonos_capsules_start.._end
+in a read-only PT_LOAD (R, not W or X), and no two pieces overlap. It runs on
+every flag-on build.
+"""
+
+import hashlib
+import json
+import os
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PIECES = ("nonos_id_cert", "manifest", "zk_trailer")
+SET_ROOT = ("policy", "zk_capsule_policy_root", "nonos-data/trust/policy/zk_capsule_policy_root.bin")
+
+
+def pieces(slugs):
+    """(stem, piece, file) for every piece of the shipped capsules and the root."""
+    by_slug = {e["slug"]: e for e in json.loads((ROOT / "tools/nix/capsules.json").read_text())}
+    out = []
+    for slug in slugs:
+        e = by_slug[slug]
+        stem = Path(e["cert"]).name.split(".")[0]
+        elf = e["prebuilt"] or f"{e['dir']}/target/{e['target']}/release/{e['bin']}"
+        out.append((stem, "elf", elf))
+        out += [(stem, p, e[k]) for p, k in zip(PIECES, ("cert", "manifest", "trailer"))]
+    return out + [SET_ROOT]
+
+
+def objcopy():
+    return os.environ.get("OBJCOPY") or shutil.which("llvm-objcopy") or "objcopy"
+
+
+def make(out, slugs, drop=None):
+    out.mkdir(parents=True, exist_ok=True)
+    listed = []
+    for stem, piece, file in pieces(slugs):
+        if drop == f"{stem}.{piece}":
+            continue
+        data = (ROOT / file).read_bytes()
+        # What the compiled-in form held at compile time (B-02, policy_root):
+        # no piece is empty, and the root is 32 bytes.
+        if not data:
+            sys.exit(f"capsule-blobs: {stem}.{piece} ({file}) is empty")
+        if piece == SET_ROOT[1] and len(data) != 32:
+            sys.exit(f"capsule-blobs: the set root ({file}) is {len(data)} bytes, not 32")
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "blob").write_bytes(data)
+            sym = f"__nonos_capsule_{stem}_{piece}"
+            subprocess.run([objcopy(), "-I", "binary", "-O", "elf64-x86-64",
+                            "--rename-section", f".data=.nonos.capsule.{stem}.{piece},alloc,load,readonly,data,contents",
+                            "--redefine-sym", f"_binary_blob_start={sym}_start",
+                            "--redefine-sym", f"_binary_blob_end={sym}_end",
+                            "--strip-symbol", "_binary_blob_size",
+                            "blob", str((out / f"{stem}.{piece}.o").resolve())], cwd=tmp, check=True)
+        listed.append({"stem": stem, "piece": piece, "file": file, "sha256": hashlib.sha256(data).hexdigest()})
+    (out / "pieces.json").write_text(json.dumps(listed, indent=1) + "\n")
+    return listed
+
+
+def elf_symbols_and_loads(image):
+    """{name: value} from .symtab, and (vaddr, offset, filesz) of each PT_LOAD."""
+    if image[:4] != b"\x7fELF" or image[4] != 2:
+        sys.exit("capsule-blobs: the kernel is not a 64-bit ELF")
+    phoff, shoff = struct.unpack_from("<QQ", image, 0x20)
+    phentsize, phnum, shentsize, shnum = struct.unpack_from("<HHHH", image, 0x36)
+    loads = []
+    for i in range(phnum):
+        p_type, p_flags, p_offset, p_vaddr, _, p_filesz = struct.unpack_from("<IIQQQQ", image, phoff + i * phentsize)
+        if p_type == 1:
+            loads.append((p_vaddr, p_offset, p_filesz, p_flags))
+    sections = [struct.unpack_from("<IIQQQQIIQQ", image, shoff + i * shentsize) for i in range(shnum)]
+    symbols = {}
+    for s in sections:
+        if s[1] != 2:  # SHT_SYMTAB
+            continue
+        strtab = sections[s[6]]
+        for at in range(s[4], s[4] + s[5], 24):
+            st_name, _, _, _, st_value, _ = struct.unpack_from("<IBBHQQ", image, at)
+            end = image.index(b"\0", strtab[4] + st_name)
+            symbols[image[strtab[4] + st_name:end].decode()] = st_value
+    return symbols, loads
+
+
+PF_R = 4
+
+
+def read(image, loads, vaddr, size):
+    """The bytes at vaddr, from a PT_LOAD that is read-only (R, not W or X)."""
+    for base, offset, filesz, flags in loads:
+        if base <= vaddr and vaddr + size <= base + filesz:
+            if flags != PF_R:
+                return None
+            return image[offset + vaddr - base:offset + vaddr - base + size]
+    return None
+
+
+def check(kernel, out):
+    image = kernel.read_bytes()
+    symbols, loads = elf_symbols_and_loads(image)
+    lo, hi = symbols.get("__nonos_capsules_start"), symbols.get("__nonos_capsules_end")
+    if lo is None or hi is None:
+        sys.exit("capsule-blobs: the kernel has no .nonos.capsule pieces (__nonos_capsules_start missing)")
+    bad, spans = [], []
+    listed = json.loads((out / "pieces.json").read_text())
+    for p in listed:
+        name = f"{p['stem']}.{p['piece']}"
+        start = symbols.get(f"__nonos_capsule_{p['stem']}_{p['piece']}_start")
+        end = symbols.get(f"__nonos_capsule_{p['stem']}_{p['piece']}_end")
+        if start is None or end is None:
+            continue  # not referenced by this kernel's features, so not linked
+        data = (ROOT / p["file"]).read_bytes()
+        got = read(image, loads, start, end - start) if lo <= start <= end <= hi else None
+        if got is None:
+            bad.append(f"{name}: outside the capsules section or a read-only loaded segment")
+        elif got != data or hashlib.sha256(got).hexdigest() != p["sha256"]:
+            bad.append(f"{name}: the linked bytes are not {p['file']}")
+        spans.append((start, end, name))
+    spans.sort()
+    for (s1, e1, n1), (s2, _, n2) in zip(spans, spans[1:]):
+        if s2 < e1:
+            bad.append(f"{n1} and {n2} overlap")
+    if not spans:
+        bad.append("no listed piece is linked")
+    for b in bad:
+        print(f"capsule-blobs: {b}", file=sys.stderr)
+    if bad:
+        sys.exit(1)
+    print(f"capsule-blobs: {len(spans)} pieces read back byte for byte, {hi - lo} bytes in all")
+
+
+def main(argv):
+    if len(argv) >= 3 and argv[0] == "make":
+        drop = None
+        if "--drop" in argv:
+            i = argv.index("--drop")
+            drop, argv = argv[i + 1], argv[:i] + argv[i + 2:]
+        print(f"capsule-blobs: {len(make(Path(argv[1]), argv[2:], drop))} pieces made")
+    elif len(argv) == 3 and argv[0] == "check":
+        check(Path(argv[1]), Path(argv[2]))
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

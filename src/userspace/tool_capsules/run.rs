@@ -68,7 +68,10 @@ const INSTALL_CLI_TOOL: &[u8] = b"tool.install";
 
 /// The ELF of the embedded tool `name`, the bytes the spawn gate measures.
 pub fn embedded_elf(name: &[u8]) -> Option<&'static [u8]> {
-    embedded(name).ok().map(|t| t.elf)
+    embedded(name).ok().map(|t| {
+        let elf: &'static [u8] = t.elf;
+        elf
+    })
 }
 
 /// The kernel run of an embedded tool, for init boot self-test: the

@@ -20,26 +20,27 @@
 //! get pulled in or replaced by an empty slice.
 
 #[cfg(feature = "nonos-capsule-driver-xhci")]
-pub(super) const DRIVER_XHCI_ELF: &[u8] = include_bytes!(concat!(
+pub(super) const DRIVER_XHCI_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_driver_xhci/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/driver_xhci"
-));
+    "/release/driver_xhci",
+    "driver_xhci"
+);
 
 #[cfg(feature = "nonos-capsule-driver-xhci")]
-pub(super) const DRIVER_XHCI_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_xhci.nonos_id_cert.bin");
+pub(super) const DRIVER_XHCI_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_xhci", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-driver-xhci")]
-pub(super) const DRIVER_XHCI_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_xhci.manifest.bin");
+pub(super) const DRIVER_XHCI_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_xhci", "manifest");
 
 #[cfg(feature = "nonos-capsule-driver-xhci")]
-pub(super) const DRIVER_XHCI_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/driver_xhci.zk_trailer.bin");
+pub(super) const DRIVER_XHCI_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("driver_xhci", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-driver-xhci")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !DRIVER_XHCI_ELF.is_empty()
         && !DRIVER_XHCI_NONOS_ID_CERT_BYTES.is_empty()

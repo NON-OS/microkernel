@@ -15,26 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-wallpaper")]
-pub(crate) const WALLPAPER_ELF: &[u8] = include_bytes!(concat!(
+pub(crate) const WALLPAPER_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_wallpaper/target/",
-    env!("NONOS_USER_TARGET"),
-    "/release/wallpaper"
-));
+    "/release/wallpaper",
+    "wallpaper"
+);
 
 #[cfg(feature = "nonos-capsule-wallpaper")]
-pub(crate) const WALLPAPER_NONOS_ID_CERT_BYTES: &[u8] =
-    crate::baked_trust!("capsules/wallpaper.nonos_id_cert.bin");
+pub(crate) const WALLPAPER_NONOS_ID_CERT_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("wallpaper", "nonos_id_cert");
 
 #[cfg(feature = "nonos-capsule-wallpaper")]
-pub(crate) const WALLPAPER_MANIFEST_BYTES: &[u8] =
-    crate::baked_trust!("capsules/wallpaper.manifest.bin");
+pub(crate) const WALLPAPER_MANIFEST_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("wallpaper", "manifest");
 
 #[cfg(feature = "nonos-capsule-wallpaper")]
-pub(crate) const WALLPAPER_ATTESTATION_BYTES: &[u8] =
-    crate::baked_trust!("capsules/wallpaper.zk_trailer.bin");
+pub(crate) const WALLPAPER_ATTESTATION_BYTES: crate::kernel_core::capsule_piece::Piece =
+    crate::capsule_trust!("wallpaper", "zk_trailer");
 
 // A capsule built in with an empty file never compiles (B-02).
 #[cfg(feature = "nonos-capsule-wallpaper")]
+#[cfg(not(feature = "nonos-capsule-blobs"))]
 const _: () = assert!(
     !WALLPAPER_ELF.is_empty()
         && !WALLPAPER_NONOS_ID_CERT_BYTES.is_empty()
