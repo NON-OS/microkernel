@@ -20,8 +20,10 @@ pub enum LivePrompt {
 }
 
 /// Seconds to keep asking a policy store that does not answer. With no
-/// answer there is no telling, so nothing is shown.
-pub const ASK_TICKS: u8 = 10;
+/// answer there is no telling, so nothing is shown. The store answers only
+/// once its restore has finished, which on a booted image can take well
+/// past ten seconds; two minutes covers it.
+pub const ASK_TICKS: u8 = 120;
 
 impl Default for LivePrompt {
     fn default() -> Self {
