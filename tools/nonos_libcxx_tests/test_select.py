@@ -73,7 +73,7 @@ class Choose(unittest.TestCase):
             run, skip = select.choose(d)
         self.assertEqual([(n, t, f) for n, _, t, _, f in run],
                          [("std/x/flags", 1, ["-DX=1", "-fconstexpr-steps=9"]), ("std/x/plain", 0, [])])
-        self.assertEqual(run[1][1], "t_std_x_plain")
+        self.assertRegex(run[1][1], r"^t_std_x_plain_[a-f0-9]{64}$")
         why = dict(skip)
         self.assertEqual(why["std/x/old"], "unsupported: c++23")
         self.assertEqual(why["std/x/xfail"], "expected to fail: clang-21")
@@ -81,6 +81,20 @@ class Choose(unittest.TestCase):
         self.assertEqual(why["std/x/files"], "reads files beside it")
         self.assertTrue(why["std/x/subst"].startswith("a flag substitution not served"))
         self.assertNotIn("std/x/only", why)
+
+    def test_operator_tests_keep_distinct_link_symbols(self):
+        with tempfile.TemporaryDirectory() as work:
+            source = Path(work) / "test/std/time/time.duration/time.duration.arithmetic"
+            source.mkdir(parents=True)
+            for name in ("op_+", "op_-", "op_+=", "op_-=", "op_++", "op_--"):
+                (source / f"{name}.pass.cpp").write_text("int main(int, char**) {}\n")
+            selected, skipped = select.choose(work)
+            self.assertEqual(select.choose(work), (selected, skipped))
+            self.assertEqual(len(selected), 6)
+            self.assertEqual(len({entry[1] for entry in selected}), 6)
+            for _, ident, *_ in selected:
+                self.assertRegex(ident, r"^t_[a-z0-9_]+$")
+                self.assertLessEqual(len(ident), 115)
 
 
 if __name__ == "__main__":

@@ -9,6 +9,8 @@ import subprocess
 import tempfile
 import unittest
 
+from nonos_libcxx_tests import select
+
 ROOT = Path(__file__).resolve().parents[2]
 RUNNER = ROOT / "userland/nonos_libcxx/test/build-libcxx-test.sh"
 
@@ -45,7 +47,9 @@ class BuildFilter(unittest.TestCase):
                          "std/containers/vector build-failed\n")
 
     def test_only_does_not_match_an_internal_test_identifier(self):
-        run = self.run_filter("t_std_containers_vector")
+        entries, _ = select.choose(self.source)
+        internal = next(ident for name, ident, *_ in entries if name == "std/containers/vector")
+        run = self.run_filter(f"^{internal}$")
         self.assertNotEqual(run.returncode, 0)
         self.assertIn("ONLY matched no runnable test names", run.stderr)
         self.assertEqual((self.output / "build-failures.txt").read_text(), "")
