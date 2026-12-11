@@ -91,3 +91,14 @@ fn the_clean_context_has_fpcr_and_fpsr_zero() {
     assert!(c.q.iter().all(|&q| q == 0));
     assert_eq!(core::mem::size_of::<FpSimdContext>(), 528);
 }
+
+/// keep_into and give_back clone this context on the tick path: it owns no
+/// heap, so its clone is a copy and dropping the one it replaces frees nothing.
+#[test]
+fn the_context_clones_without_the_heap() {
+    assert!(!core::mem::needs_drop::<FpSimdContext>());
+    let mut c = FpSimdContext::zeroed();
+    c.q[31] = u128::MAX;
+    let (n, d) = allocs_during(|| c.clone());
+    assert_eq!((n, d.q[31]), (0, u128::MAX));
+}

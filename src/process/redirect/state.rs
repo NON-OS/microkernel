@@ -29,6 +29,8 @@ use crate::arch::context::SavedUser;
 use crate::arch::guest::HeldFpu;
 
 static HANDLERS: Mutex<BTreeMap<u32, u64>> = Mutex::new(BTreeMap::new());
+// Lock order: SLOTS, then a process-table read, then a thread FP slot
+// (aarch64 keep_into and give_back); never SLOTS under a table guard.
 static SLOTS: Mutex<Slots<SavedUser, HeldFpu>> = Mutex::new(Slots::new());
 /// Whether any thread is marked, read by every user tick without a lock.
 static ANY: AtomicBool = AtomicBool::new(false);
