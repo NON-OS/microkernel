@@ -128,7 +128,14 @@ that hold, settle, refund, pay a pool share and withdraw.
   after every call from deployment.
 - `capAt_mono`, `capAt_eq`, `reachable_held_le_cap`: the cap on held funds
   doubles every whole year up to a ceiling and never shrinks, the contract
-  overflow-free formula equals it, and held funds never exceed it.
+  overflow-free formula equals it, and held funds never exceed it. The
+  contract reads the clock from `block.timestamp`; the start (at least 1)
+  and the ceiling are immutables the deployer fixes at construction.
+- `shr_eq_div`, `shl_fits`, `capAt_le_ceiling`, `capAt_saturates`,
+  `capAt_saturates_by_256` (`Cap.lean`): the right shift of the EVM equals
+  division for every shift amount, the left shift runs only when its result
+  fits a word, and the cap stays at the ceiling once it reaches it, at the
+  latest 256 years after deployment.
 - `caller_irrelevant`, `team_no_power`, `withdraw_own`, `team_only_receives`,
   `settle_pays`: parameters are fixed at deployment and no call returns new
   ones; every call but a withdrawal has the same outcome whoever makes it; a

@@ -192,3 +192,8 @@ import Formal
 #print axioms Formal.Nox.withdraw_own
 #print axioms Formal.Nox.team_only_receives
 #print axioms Formal.Nox.settle_pays
+#print axioms Formal.Nox.shr_eq_div
+#print axioms Formal.Nox.shl_fits
+#print axioms Formal.Nox.capAt_le_ceiling
+#print axioms Formal.Nox.capAt_saturates
+#print axioms Formal.Nox.capAt_saturates_by_256
