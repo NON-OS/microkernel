@@ -57,6 +57,7 @@ pub mod kernel_core {
                 pub mod load {
                     pub mod asked;
                     pub mod bound;
+                    mod bound_rule;
                 }
             }
         }

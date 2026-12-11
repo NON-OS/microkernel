@@ -27,6 +27,7 @@
 //! is refused a child needing Network. It fails closed.
 
 use super::super::error::LoadError;
+use super::bound_rule::{beyond, installed_bits};
 use crate::capabilities::Capability;
 use crate::kernel_core::process_spawn::capsule_spawn::AttestedParent;
 use crate::process::core::AMBIENT_CAPS;
@@ -37,7 +38,7 @@ pub(crate) fn missing(child: u64, parent: u64) -> u64 {
     if parent & Capability::SpawnWindow.bit() != 0 {
         return 0;
     }
-    child & !(parent | AMBIENT_CAPS)
+    beyond(child, parent, AMBIENT_CAPS)
 }
 
 /// What the manifest installs for `requested`, as the verified spawn will.
@@ -45,11 +46,11 @@ pub(crate) fn missing(child: u64, parent: u64) -> u64 {
 /// and the ambient set. Unlike `missing`, holding `SpawnWindow` exempts nothing:
 /// a program that starts its own children never launches beyond itself.
 pub(crate) fn strict_missing(child: u64, parent: u64) -> u64 {
-    child & !(parent | AMBIENT_CAPS)
+    beyond(child, parent, AMBIENT_CAPS)
 }
 
 pub(crate) fn installed(manifest: &CapsuleManifest, requested: u64) -> u64 {
-    manifest.required_caps | (manifest.optional_caps & requested)
+    installed_bits(manifest.required_caps, manifest.optional_caps, requested)
 }
 
 /// Refuses the load, with one serial line, when it would exceed its parent.
