@@ -21,12 +21,18 @@
 use crate::sha512::{sha512, Sha512};
 use crate::wipe::wipe;
 
+#[cfg(test)]
+mod wipe_test;
+
+#[derive(Clone)]
+/// A keyed streaming HMAC state that wipes its fields on drop.
 pub struct HmacSha512 {
     inner: Sha512,
     opad: [u8; 128],
 }
 
 impl HmacSha512 {
+    /// Absorb the key and prepare both HMAC pads.
     pub fn new(key: &[u8]) -> Self {
         let mut k = [0u8; 128];
         if key.len() > 128 {
@@ -51,10 +57,12 @@ impl HmacSha512 {
         Self { inner, opad }
     }
 
+    /// Absorb more message bytes.
     pub fn update(&mut self, data: &[u8]) {
         self.inner.update(data);
     }
 
+    /// Return the tag and drop the keyed state.
     pub fn finalize(mut self) -> [u8; 64] {
         let inner = core::mem::take(&mut self.inner);
         let inner_hash = inner.finalize();
@@ -78,6 +86,7 @@ impl Drop for HmacSha512 {
     }
 }
 
+/// Compute a tag for one message.
 pub fn hmac_sha512(key: &[u8], message: &[u8]) -> [u8; 64] {
     let mut mac = HmacSha512::new(key);
     mac.update(message);

@@ -19,18 +19,23 @@
 // U1 = PRF(password, salt || 0x00000001). Allocation-free; every
 // intermediate U value is wiped before return.
 
-use nonos_hash::{hmac_sha512, HmacSha512};
 use nonos_hash::wipe;
+use nonos_hash::HmacSha512;
 
+/// Derive one 64-byte block. Zero iterations retains the one-round result.
 pub fn pbkdf2_hmac_sha512(password: &[u8], salt: &[u8], iterations: u32, out: &mut [u8; 64]) {
-    let mut mac = HmacSha512::new(password);
+    // Reuse the keyed state so the password is processed once.
+    let keyed = HmacSha512::new(password);
+    let mut mac = keyed.clone();
     mac.update(salt);
     mac.update(&1u32.to_be_bytes());
     let mut u = mac.finalize();
 
     out.copy_from_slice(&u);
     for _ in 1..iterations {
-        let next = hmac_sha512(password, &u);
+        let mut mac = keyed.clone();
+        mac.update(&u);
+        let next = mac.finalize();
         wipe(&mut u);
         u = next;
         for (o, n) in out.iter_mut().zip(u.iter()) {
