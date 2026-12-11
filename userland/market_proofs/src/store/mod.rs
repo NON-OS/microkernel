@@ -59,6 +59,11 @@ pub mod vouched;
 /* Which listings Enter starts through the Terminal, and its answers. */
 #[path = "../../../capsule_app_store/src/store/local_start.rs"]
 pub mod local_start;
+/* Which listings Enter asks the shell to trust, the body, and its answers. */
+#[path = "../../../capsule_app_store/src/store/trust_ask.rs"]
+pub mod trust_ask;
+#[path = "../../../capsule_app_store/src/store/trust_said.rs"]
+pub mod trust_said;
 
 /* What the store says after asking, and which listings the wallet buys. */
 #[path = "../../../capsule_app_store/src/store/asked.rs"]

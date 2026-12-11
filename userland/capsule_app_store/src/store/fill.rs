@@ -47,7 +47,7 @@ impl State {
             l.known.logo = kept(market::get_logo(port, l.source, &l.id), &mut silent).flatten();
             l.known.described = true;
         }
-        if selected && !l.known.judged {
+        if selected && (!l.known.judged || l.known.trusting) {
             let release = market::get_release(port, market::next_id(), &l.id);
             l.known.vouched = matches!(release, Ok((_, true)));
             l.known.release = kept(release.map(|(r, _)| r), &mut silent);

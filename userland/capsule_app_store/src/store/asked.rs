@@ -61,4 +61,6 @@ pub enum Asked {
     Terminal(i32),
     /// The Terminal was asked and did not answer in time.
     TerminalSilent,
+    /// The shell was asked to raise the prompt that trusts a developer key.
+    Trust(super::trust_said::Trust),
 }

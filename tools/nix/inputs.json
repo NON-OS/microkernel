@@ -9066,6 +9066,8 @@
    "userland/capsule_app_store/src/store/search_match.rs",
    "userland/capsule_app_store/src/store/source.rs",
    "userland/capsule_app_store/src/store/tab.rs",
+   "userland/capsule_app_store/src/store/trust_ask.rs",
+   "userland/capsule_app_store/src/store/trust_said.rs",
    "userland/capsule_app_store/src/store/ui/bytes.rs",
    "userland/capsule_app_store/src/store/ui/detail.rs",
    "userland/capsule_app_store/src/store/ui/gate_fit.rs",
