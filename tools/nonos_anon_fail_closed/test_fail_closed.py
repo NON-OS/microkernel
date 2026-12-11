@@ -45,15 +45,15 @@ class Planted(unittest.TestCase):
 
     def test_a_tor_default_that_becomes_nym_is_caught(self):
         self.planted("userland/nonos_route_link/src/pick.rs",
-                     "Some(route::TOR) => Route::Down(TOR_DOWN),",
-                     "Some(route::TOR) => Route::Nym(nym),",
-                     "an arm on route::TOR answers Route::Nym")
+                     "(Choice::Tor, _) => Route::Down(TOR_DOWN),",
+                     "(Choice::Tor, _) => Route::Nym(nym),",
+                     "an arm on Choice::Tor answers Route::Nym")
 
     def test_a_tor_default_that_becomes_direct_is_caught(self):
         self.planted("userland/nonos_route_link/src/pick.rs",
-                     "Some(route::TOR) => Route::Down(TOR_DOWN),",
-                     "Some(route::TOR) => Route::Direct,",
-                     "an arm on route::TOR answers Route::Direct")
+                     "(Choice::Tor, _) => Route::Down(TOR_DOWN),",
+                     "(Choice::Tor, _) => Route::Direct,",
+                     "an arm on Choice::Tor answers Route::Direct")
 
     def test_tor_not_running_that_waits_on_nym_is_caught(self):
         self.planted("userland/capsule_linux/src/linux/net/guest_route.rs",

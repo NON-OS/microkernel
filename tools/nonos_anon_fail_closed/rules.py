@@ -41,9 +41,10 @@ ELSEWHERE = re.compile(
     r"\b((Route|Way|Network|Path|Phase|Proxy|Rail)::(Direct|Nym)\b|"
     r"direct_connect|connect_direct|DIRECT_RELEASE)")
 
-# What a match arm can name to mean Tor, or no route at all.
+# What a match arm can name to mean Tor, or no route at all (Choice is the
+# the choice of the person as nonos_route_choice maps it).
 TOR_ARM = re.compile(
-    r"\b((Route|Network|Net|Path|Phase|Proxy|Rail)::(Tor|Anon|OnionService)\b|"
+    r"\b((Route|Network|Net|Path|Phase|Proxy|Rail|Choice)::(Tor|Anon|OnionService)\b|"
     r"route::TOR\b|TOR_DOWN\b|TOR_INSTALLS_DOWN\b|ONION_NEEDED\b|E_UNAVAILABLE\b|"
     r"REP_UNAVAILABLE\b|Route::Down\b|Way::Refused\b|Path::Wait\b)")
 
