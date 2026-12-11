@@ -3,8 +3,9 @@
 This page is for someone checking a claim: that the kernel attestation
 profile in `stark-attest` stays sound although its FRI low-degree test runs
 in a transcript of its own, separate from the STARK transcript that binds
-the context of the proof. It is a written argument, reviewed by hand, not a
-machine-checked proof; stating part (a) in Lean is open.
+the context of the proof. Parts (b) and (c) are written arguments, reviewed by
+hand. Part (a) is also stated and proved in Lean, with the hash as a
+parameter: `formal/Formal/Stark/Transcript.lean`.
 
 Code: `stark-attest/crates/stark-core/src/air/verify_ext.rs` (the STARK
 transcript, `"NONOS-STARK-EXT"`), `src/fri_ext/prove.rs` and
@@ -58,6 +59,15 @@ What this does not cover: if two different contexts could ever produce the
 same `D` (the same coefficients and `z`), FRI could not tell them apart.
 That needs a collision in keccak256, the hash of the transcript, and is the same
 assumption the single-transcript construction makes.
+
+In Lean: `context_bound` proves that two different contexts whose STARK
+transcripts reach one state, the state that fixes the coefficients, `z` and
+the DEEP codeword, give a keccak256 collision; `fri_root_bound` proves the
+same of two FRI runs with different first roots. `verify_ext` absorbs the
+context only when it is non-empty, so the transcript of the empty context is one
+step shorter; the theorem covers that case too, because the step after the
+trace root is a squeeze, not a digest. Not covered: different states can
+give one 8-byte challenge by chance, which is the event part (b) counts.
 
 ## (b) The soundness error with independent query sets
 
