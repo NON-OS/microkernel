@@ -22,8 +22,6 @@ import os
 from devnet_feature_scan import WORD
 
 LANES = "tools/nix/test-lanes.json"
-# What scripts/test_lanes writes for a manifest feature-lanes = ["devnet"].
-SUFFIX, ARGS = "+devnet", "--features devnet"
 
 
 def capsule_dirs(root):
@@ -41,7 +39,10 @@ def in_capsule(d, capsules):
 
 
 def lanes(path, text, capsules):
-    """A lane names devnet only as the devnet feature lane of a non-capsule crate."""
+    """A lane names a development-only feature only as a non-capsule crate
+    feature lane for it: "<crate>+<feature>", its arguments ending in
+    "--features <feature>", as scripts/test_lanes writes for a manifest
+    feature-lanes."""
     try:
         table = json.loads(text)
     except ValueError:
@@ -50,9 +51,11 @@ def lanes(path, text, capsules):
     for key, args in sorted(table.items()):
         if not (WORD.search(key) or WORD.search(str(args))):
             continue
-        crate = key[: -len(SUFFIX)] if key.endswith(SUFFIX) else None
-        rest = str(args)[: -len(ARGS)] if str(args).endswith(ARGS) else None
-        if crate is None or rest is None or WORD.search(crate) or WORD.search(rest):
+        crate, _, feature = key.rpartition("+")
+        ends = f"--features {feature}"
+        rest = str(args)[: -len(ends)] if str(args).endswith(ends) else None
+        lane = bool(crate) and WORD.fullmatch(feature) is not None and rest is not None
+        if not lane or WORD.search(crate) or WORD.search(rest):
             out.append(f"{path}: {key} names devnet outside a devnet feature lane")
         elif in_capsule(crate, capsules):
             out.append(f"{path}: {key} is a capsule's lane; only a library's tests take devnet")

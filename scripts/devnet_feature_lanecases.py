@@ -35,6 +35,9 @@ def lane_cases():
         (lane("userland/capsule_nox_settle/tests/x+devnet"), False),
         (lane("userland/nonos_nox_config"), False),
         (lane("userland/nonos_nox_config+devnet", "--features devnet --features devnet"), False),
+        (lane("userland/route_link_proofs+direct-route", "--features direct-route"), True),
+        (lane("userland/route_link_proofs+direct-route", "--features devnet"), False),
+        (lane("userland/capsule_nox_settle+direct-route", "--features direct-route"), False),
         (lanes.lanes(lanes.LANES, "{", CAPS), False),
         (scan.anywhere("tools/nix/capsules.nix", 'cargoFeatures = "--features devnet";'), False),
     ]
