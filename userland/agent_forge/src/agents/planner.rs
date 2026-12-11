@@ -31,16 +31,14 @@ is a relative path such as src or src/app; no task may write tests/sealed. Every
 proved by exactly one task. Python code goes under src/. A small project is one task.";
 
 /// A worked exchange shown before the real one: a model follows a format it
-/// has seen answered far more closely than one it has only been told of.
-const EXAMPLE_ASKED: &str = "Project: a key-value store module and an HTTP API over it.\n\n\
-Sealed tests: tests/sealed/test_store.py, tests/sealed/test_api.py";
-const EXAMPLE_ANSWER: &str = "task store the key-value store module\n\
-writes store src/store\n\
-proves store tests/sealed/test_store.py\n\
-task api the HTTP API over the store\n\
-after api store\n\
-writes api src/api\n\
-proves api tests/sealed/test_api.py";
+/// has seen answered far more closely than one it has only been told of. It
+/// is one task, as most projects are; a model copies the lines it is shown,
+/// and an `after` line shown here was copied into plans with no such task.
+const EXAMPLE_ASKED: &str = "Project: a Python module wordcount with count_words(text).\n\n\
+Sealed tests: tests/sealed/test_wordcount.py";
+const EXAMPLE_ANSWER: &str = "task wordcount the word counting module\n\
+writes wordcount src\n\
+proves wordcount tests/sealed/test_wordcount.py";
 
 /// The conversation of the planner; `refused` is its last answer and why the
 /// graph it made was refused, shown as the exchange it was.
