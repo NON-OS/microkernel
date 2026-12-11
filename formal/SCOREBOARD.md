@@ -28,19 +28,19 @@ Image: x86_64, the dev profile with release codegen (`opt-level 3`, fat LTO, one
 | Tier | Functions | Share |
 |---|---:|---:|
 | Refined to a whole-kernel abstract specification | 0 | 0.0% |
-| Extracted, tied by a theorem to the formal/ model | 37 | 0.4% |
-| Extracted, with a property theorem | 721 | 8.4% |
+| Extracted, tied by a theorem to the formal/ model | 41 | 0.5% |
+| Extracted, with a property theorem | 722 | 8.5% |
 | Extracted, no property theorem yet | 408 | 4.8% |
 | Not extracted; its file is in a test or Kani crate | 1348 | 15.8% |
-| No evidence | 6026 | 70.6% |
+| No evidence | 6021 | 70.5% |
 
 A whole-kernel specification does not exist yet. `formal/Formal/Cap` specifies the capability core; a core function whose theorem states it refines a `Formal.Cap` step is in the second row.
 
 ## Extracted functions against the image
 
-- Distinct extracted kernel functions (file, name): **2991**
-- In a file compiled into this image: **2828**
-  - with code in the image (out-of-line, or inlined into a function that survives the link): **1166**
+- Distinct extracted kernel functions (file, name): **2996**
+- In a file compiled into this image: **2833**
+  - with code in the image (out-of-line, or inlined into a function that survives the link): **1171**
   - with no code in the image: **1662**. Nothing reachable calls them, or the optimiser folded every call to nothing. Either way, no instruction in this image is covered by their proofs.
 - Functions a theorem states something about but with no code in this image: **952**. They are not counted in any tier above. Each is dead code here, a derived method the compiler erased, or code of another architecture; the list is `proved_not_in_image` in scoreboard.json. 78 of them have no caller anywhere in the kernel `src/`, in any build (a test outside `src/` may still call one): kernel code with nothing to run it, to remove.
 - In a file not compiled into this image: **163**. Of these, 114 are aarch64 or riscv64 code, 49 are in files another feature set or architecture compiles instead (`*_absent.rs`, `unsupported.rs`, benches), and 0 name a module the matcher could not place in `src/`. Whether any of them runs in no image at all is decided only by building every target and profile; until then none is counted as running.

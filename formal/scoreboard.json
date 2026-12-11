@@ -1979,7 +1979,7 @@
  },
  "commit": "",
  "extracted": {
-  "in_compiled_files": 2828,
+  "in_compiled_files": 2833,
   "in_files_not_compiled": 163,
   "not_compiled": [
    {
@@ -2798,7 +2798,7 @@
     "lean": "syscall.microkernel.pio.unsupported.sys_pio_write"
    }
   ],
-  "with_code_in_image": 1166
+  "with_code_in_image": 1171
  },
  "functions": [
   {
@@ -4154,7 +4154,7 @@
   {
    "file": "src/arch/x86_64/acpi/aml/crs.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::arch::x86_64::acpi::aml::crs::source_name_seg::{closure#0}",
+   "name": "nonos_kernel::arch::x86_64::acpi::aml::crs::scan_descriptors::{closure#0}",
    "tier": "tested"
   },
   {
@@ -4670,7 +4670,7 @@
   {
    "file": "src/arch/x86_64/acpi/devices/i2c/dsm.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::arch::x86_64::acpi::devices::i2c::dsm::find::{closure#0}",
+   "name": "nonos_kernel::arch::x86_64::acpi::devices::i2c::dsm::function_one::{closure#0}::{closure#0}",
    "tier": "tested"
   },
   {
@@ -4754,7 +4754,7 @@
   {
    "file": "src/arch/x86_64/acpi/devices/i2c/names.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::arch::x86_64::acpi::devices::i2c::names::integer::{closure#0}::{closure#0}",
+   "name": "nonos_kernel::arch::x86_64::acpi::devices::i2c::names::is_name_seg::{closure#0}",
    "tier": "tested"
   },
   {
@@ -5138,7 +5138,7 @@
   {
    "file": "src/arch/x86_64/acpi/hw/port_bus.rs",
    "fn": "{closure#0}",
-   "name": "<nonos_kernel::arch::x86_64::acpi::hw::port_bus::PortBus as nonos_kernel::arch::x86_64::acpi::hw::gas::RegisterBus>::write_mem::{closure#0}",
+   "name": "<nonos_kernel::arch::x86_64::acpi::hw::port_bus::PortBus as nonos_kernel::arch::x86_64::acpi::hw::gas::RegisterBus>::read_mem::{closure#0}",
    "tier": "none"
   },
   {
@@ -5348,7 +5348,7 @@
   {
    "file": "src/arch/x86_64/acpi/parser/getters_core.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::arch::x86_64::acpi::parser::getters_core::processors::{closure#0}",
+   "name": "nonos_kernel::arch::x86_64::acpi::parser::getters_core::ioapics::{closure#0}",
    "tier": "none"
   },
   {
@@ -5438,7 +5438,7 @@
   {
    "file": "src/arch/x86_64/acpi/parser/getters_table.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::arch::x86_64::acpi::parser::getters_table::table_address::{closure#0}",
+   "name": "nonos_kernel::arch::x86_64::acpi::parser::getters_table::has_table::{closure#0}",
    "tier": "none"
   },
   {
@@ -6182,7 +6182,7 @@
   {
    "file": "src/arch/x86_64/acpi/parser/other/hmat_decode.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::arch::x86_64::acpi::parser::other::hmat_decode::attributes::{closure#0}",
+   "name": "nonos_kernel::arch::x86_64::acpi::parser::other::hmat_decode::matrix::{closure#0}",
    "tier": "none"
   },
   {
@@ -6392,7 +6392,7 @@
   {
    "file": "src/arch/x86_64/acpi/parser/other/ivhd_special.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::arch::x86_64::acpi::parser::other::ivhd_special::special_entries::{closure#0}",
+   "name": "nonos_kernel::arch::x86_64::acpi::parser::other::ivhd_special::specials::{closure#0}",
    "tier": "tested"
   },
   {
@@ -7526,7 +7526,7 @@
   {
    "file": "src/arch/x86_64/gdt/guard_query.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::arch::x86_64::gdt::guard_query::block_holds::{closure#0}",
+   "name": "nonos_kernel::arch::x86_64::gdt::guard_query::is_stack_guard::{closure#0}",
    "tier": "none"
   },
   {
@@ -7778,7 +7778,7 @@
   {
    "file": "src/arch/x86_64/hypervisor/hv/channels.rs",
    "fn": "eq",
-   "name": "<nonos_kernel::arch::x86_64::hypervisor::hv::channels::Route as core::cmp::PartialEq>::eq",
+   "name": "<nonos_kernel::arch::x86_64::hypervisor::hv::channels::Retire as core::cmp::PartialEq>::eq",
    "tier": "tested"
   },
   {
@@ -7892,13 +7892,13 @@
   {
    "file": "src/arch/x86_64/hypervisor/hv/channels.rs",
    "fn": "{closure#0}",
-   "name": "<nonos_kernel::arch::x86_64::hypervisor::hv::channels::Channels>::take_driver_message::{closure#0}",
+   "name": "<nonos_kernel::arch::x86_64::hypervisor::hv::channels::Channels>::get_mut::{closure#0}",
    "tier": "tested"
   },
   {
    "file": "src/arch/x86_64/hypervisor/hv/channels.rs",
    "fn": "{closure#1}",
-   "name": "<nonos_kernel::arch::x86_64::hypervisor::hv::channels::Channels>::forget::{closure#1}",
+   "name": "<nonos_kernel::arch::x86_64::hypervisor::hv::channels::Channels>::owed::{closure#1}",
    "tier": "tested"
   },
   {
@@ -8102,7 +8102,7 @@
   {
    "file": "src/arch/x86_64/hypervisor/hv/synic.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::arch::x86_64::hypervisor::hv::synic::note::{closure#0}",
+   "name": "nonos_kernel::arch::x86_64::hypervisor::hv::synic::events::{closure#0}",
    "tier": "none"
   },
   {
@@ -9074,7 +9074,7 @@
   {
    "file": "src/arch/x86_64/interrupt/ioapic/mmio.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::arch::x86_64::interrupt::ioapic::mmio::redtbl_write::{closure#0}",
+   "name": "nonos_kernel::arch::x86_64::interrupt::ioapic::mmio::redtbl_read::{closure#0}",
    "tier": "none"
   },
   {
@@ -9104,7 +9104,7 @@
   {
    "file": "src/arch/x86_64/interrupt/ioapic/ops_helpers.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::arch::x86_64::interrupt::ioapic::ops_helpers::iso_flags_for::{closure#0}",
+   "name": "nonos_kernel::arch::x86_64::interrupt::ioapic::ops_helpers::gsi_for_irq::{closure#0}",
    "tier": "none"
   },
   {
@@ -10376,7 +10376,7 @@
   {
    "file": "src/arch/x86_64/iommu/backend/noted.rs",
    "fn": "{closure#0}<16>",
-   "name": "<nonos_kernel::memory::iommu::backend::inner::noted::Noted<16>>::take::{closure#0}",
+   "name": "<nonos_kernel::memory::iommu::backend::inner::noted::Noted<16>>::note::{closure#0}",
    "tier": "tested"
   },
   {
@@ -10466,7 +10466,7 @@
   {
    "file": "src/arch/x86_64/iommu/device/map_device.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::arch::x86_64::iommu::device::map_device::map_device::{closure#2}::{closure#0}",
+   "name": "nonos_kernel::arch::x86_64::iommu::device::map_device::map_device::{closure#3}::{closure#0}",
    "tier": "none"
   },
   {
@@ -10718,7 +10718,7 @@
   {
    "file": "src/arch/x86_64/iommu/own_id_read.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::arch::x86_64::iommu::own_id_read::is_root::{closure#0}",
+   "name": "nonos_kernel::arch::x86_64::iommu::own_id_read::parent_of::{closure#0}",
    "tier": "none"
   },
   {
@@ -10850,7 +10850,7 @@
   {
    "file": "src/arch/x86_64/iommu/regs/cap/shared.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::arch::x86_64::iommu::regs::cap::shared::shared_domain_count::{closure#0}",
+   "name": "nonos_kernel::arch::x86_64::iommu::regs::cap::shared::shared_address_width::{closure#0}",
    "tier": "tested"
   },
   {
@@ -11102,13 +11102,13 @@
   {
    "file": "src/arch/x86_64/iommu/tables/frames_of.rs",
    "fn": "table_frames<alloc::vec::Vec<u64, alloc::alloc::Global>, nonos_kernel::arch::x86_64::iommu::tables::free::all_readable::{closure_env#0}<fn(u64, u8) -> core::option::Option<u64>>, fn(u64, u8) -> core::option::Option<u64>>",
-   "name": "nonos_kernel::arch::x86_64::iommu::tables::frames_of::table_frames::<alloc::vec::Vec<u64>, nonos_kernel::arch::x86_64::iommu::tables::free::all_readable<nonos_kernel::arch::x86_64::iommu::amd_vi::pte_child::child_table>::{closure#0}, nonos_kernel::arch::x86_64::iommu::amd_vi::pte_child::child_table>",
+   "name": "nonos_kernel::arch::x86_64::iommu::tables::frames_of::table_frames::<alloc::vec::Vec<u64>, nonos_kernel::arch::x86_64::iommu::tables::free::all_readable<nonos_kernel::arch::x86_64::iommu::tables::release_walk::child_table>::{closure#0}, nonos_kernel::arch::x86_64::iommu::tables::release_walk::child_table>",
    "tier": "tested"
   },
   {
    "file": "src/arch/x86_64/iommu/tables/free.rs",
    "fn": "all_readable<fn(u64, u8) -> core::option::Option<u64>>",
-   "name": "nonos_kernel::arch::x86_64::iommu::tables::free::all_readable::<nonos_kernel::arch::x86_64::iommu::amd_vi::pte_child::child_table>",
+   "name": "nonos_kernel::arch::x86_64::iommu::tables::free::all_readable::<nonos_kernel::arch::x86_64::iommu::tables::release_walk::child_table>",
    "tier": "none"
   },
   {
@@ -11312,7 +11312,7 @@
   {
    "file": "src/arch/x86_64/iommu/types/ids.rs",
    "fn": "eq",
-   "name": "<nonos_kernel::arch::x86_64::iommu::types::ids::SourceId as core::cmp::PartialEq>::eq",
+   "name": "<nonos_kernel::arch::x86_64::iommu::types::ids::DomainId as core::cmp::PartialEq>::eq",
    "tier": "property"
   },
   {
@@ -11360,7 +11360,7 @@
   {
    "file": "src/arch/x86_64/iommu/unit/bringup/assign.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::arch::x86_64::iommu::unit::bringup::assign::assign_enumerated::{closure#0}",
+   "name": "nonos_kernel::arch::x86_64::iommu::unit::bringup::assign::bind::{closure#0}",
    "tier": "none"
   },
   {
@@ -11528,7 +11528,7 @@
   {
    "file": "src/arch/x86_64/iommu/unit/coverage.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::arch::x86_64::iommu::unit::coverage::unit_covers::{closure#0}",
+   "name": "nonos_kernel::arch::x86_64::iommu::unit::coverage::reserved_for::{closure#0}",
    "tier": "none"
   },
   {
@@ -11882,7 +11882,7 @@
   {
    "file": "src/arch/x86_64/iommu/unit/queue/state.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::arch::x86_64::iommu::unit::queue::state::slot_of::{closure#0}",
+   "name": "nonos_kernel::arch::x86_64::iommu::unit::queue::state::is_live::{closure#0}",
    "tier": "none"
   },
   {
@@ -12446,7 +12446,7 @@
   {
    "file": "src/boot/handoff/kernel_handoff/x86_64/builders.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::boot::handoff::kernel_handoff::x86_64::builders::memory::{closure#0}",
+   "name": "nonos_kernel::boot::handoff::kernel_handoff::x86_64::builders::framebuffer::{closure#0}",
    "tier": "none"
   },
   {
@@ -13004,7 +13004,7 @@
   {
    "file": "src/capabilities/calls.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::capabilities::calls::send::{closure#0}",
+   "name": "nonos_kernel::capabilities::calls::ended::{closure#0}",
    "tier": "none"
   },
   {
@@ -13029,13 +13029,13 @@
    "file": "src/capabilities/core/create.rs",
    "fn": "create",
    "name": "nonos_kernel::capabilities::core::create::create",
-   "tier": "none"
+   "tier": "formal"
   },
   {
    "file": "src/capabilities/core/create.rs",
    "fn": "lands",
    "name": "nonos_kernel::capabilities::core::create::lands",
-   "tier": "none"
+   "tier": "formal"
   },
   {
    "file": "src/capabilities/core/derive.rs",
@@ -13095,19 +13095,19 @@
    "file": "src/capabilities/core/ipc/notify.rs",
    "fn": "notification",
    "name": "nonos_kernel::capabilities::core::ipc::notify::notification",
-   "tier": "none"
+   "tier": "property"
   },
   {
    "file": "src/capabilities/core/ipc/notify.rs",
    "fn": "signal",
    "name": "nonos_kernel::capabilities::core::ipc::notify::signal",
-   "tier": "none"
+   "tier": "formal"
   },
   {
    "file": "src/capabilities/core/ipc/notify.rs",
    "fn": "wait",
    "name": "nonos_kernel::capabilities::core::ipc::notify::wait",
-   "tier": "none"
+   "tier": "formal"
   },
   {
    "file": "src/capabilities/core/ipc/reply.rs",
@@ -13142,7 +13142,7 @@
   {
    "file": "src/capabilities/core/ipc/types.rs",
    "fn": "eq",
-   "name": "<nonos_kernel::capabilities::core::ipc::types::TState as core::cmp::PartialEq>::eq",
+   "name": "<nonos_kernel::capabilities::core::ipc::types::Sent as core::cmp::PartialEq>::eq",
    "tier": "property"
   },
   {
@@ -13976,7 +13976,7 @@
   {
    "file": "src/capabilities/token/types/query.rs",
    "fn": "{closure#0}",
-   "name": "<nonos_kernel::capabilities::token::types::defs::CapabilityToken>::not_expired::{closure#0}",
+   "name": "<nonos_kernel::capabilities::token::types::defs::CapabilityToken>::grants::{closure#0}",
    "tier": "none"
   },
   {
@@ -14024,7 +14024,7 @@
   {
    "file": "src/capabilities/undelivered/mod.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::capabilities::undelivered::object::{closure#0}",
+   "name": "nonos_kernel::capabilities::undelivered::object::{closure#0}::{closure#0}",
    "tier": "none"
   },
   {
@@ -16904,7 +16904,7 @@
   {
    "file": "src/drivers/pci/vmd/ensure.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::drivers::pci::vmd::ensure::ensure::{closure#0}::{closure#0}",
+   "name": "nonos_kernel::drivers::pci::vmd::ensure::ensure::{closure#0}",
    "tier": "none"
   },
   {
@@ -17774,7 +17774,7 @@
   {
    "file": "src/fs/blockfs/reclaim/pool.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::fs::blockfs::reclaim::pool::room::{closure#1}::{closure#0}",
+   "name": "nonos_kernel::fs::blockfs::reclaim::pool::install::{closure#0}",
    "tier": "none"
   },
   {
@@ -17846,7 +17846,7 @@
   {
    "file": "src/fs/blockfs/reclaim/walk.rs",
    "fn": "{closure#0}<nonos_kernel::fs::blockfs_volume::reclaim::Sealed>",
-   "name": "<nonos_kernel::fs::blockfs::reclaim::walk::Walk<nonos_kernel::fs::blockfs_volume::reclaim::Sealed>>::file::{closure#0}",
+   "name": "<nonos_kernel::fs::blockfs::reclaim::walk::Walk<nonos_kernel::fs::blockfs_volume::reclaim::Sealed>>::dir::{closure#0}",
    "tier": "tested"
   },
   {
@@ -18278,7 +18278,7 @@
   {
    "file": "src/fs/blockfs_volume/import_feed/hash_save.rs",
    "fn": "{closure#0}",
-   "name": "<nonos_kernel::fs::blockfs_volume::import_feed::hash::PinHash>::save::{closure#0}",
+   "name": "<nonos_kernel::fs::blockfs_volume::import_feed::hash::PinHash>::load::{closure#0}",
    "tier": "tested"
   },
   {
@@ -19898,7 +19898,7 @@
   {
    "file": "src/hardware/block_device/kept.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::block_device::kept::keep::{closure#0}",
+   "name": "nonos_kernel::hardware::block_device::kept::places::{closure#0}",
    "tier": "none"
   },
   {
@@ -20108,7 +20108,7 @@
   {
    "file": "src/hardware/block_device/placed.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::block_device::placed::read_store::{closure#0}",
+   "name": "nonos_kernel::hardware::block_device::placed::read_plan_sector::{closure#0}",
    "tier": "none"
   },
   {
@@ -20840,7 +20840,7 @@
   {
    "file": "src/hardware/broker/acpi/claim_holder.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::acpi::claim_holder::holds::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::acpi::claim_holder::tgid::{closure#0}",
    "tier": "none"
   },
   {
@@ -20864,7 +20864,7 @@
   {
    "file": "src/hardware/broker/acpi/cpu_record.rs",
    "fn": "eq",
-   "name": "<nonos_kernel::hardware::broker::acpi::cpu_record::CState as core::cmp::PartialEq>::eq",
+   "name": "<nonos_kernel::hardware::broker::acpi::cpu_record::PState as core::cmp::PartialEq>::eq",
    "tier": "property"
   },
   {
@@ -21296,7 +21296,7 @@
   {
    "file": "src/hardware/broker/acpi/kernel/held.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::acpi::kernel::held::function::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::acpi::kernel::held::bar_held::{closure#0}::{closure#0}",
    "tier": "none"
   },
   {
@@ -21380,7 +21380,7 @@
   {
    "file": "src/hardware/broker/acpi/kernel/power_regs.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::acpi::kernel::power_regs::power_regs::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::acpi::kernel::power_regs::sets_sleep_enable::{closure#0}",
    "tier": "none"
   },
   {
@@ -21416,7 +21416,7 @@
   {
    "file": "src/hardware/broker/acpi/kernel/records.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::acpi::kernel::records::other_holds::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::acpi::kernel::records::holds::{closure#0}",
    "tier": "none"
   },
   {
@@ -21512,7 +21512,7 @@
   {
    "file": "src/hardware/broker/acpi/lpi_record.rs",
    "fn": "eq",
-   "name": "<nonos_kernel::hardware::broker::acpi::lpi_record::LpiState as core::cmp::PartialEq>::eq",
+   "name": "<nonos_kernel::hardware::broker::acpi::lpi_record::LpiLevel as core::cmp::PartialEq>::eq",
    "tier": "property"
   },
   {
@@ -21542,7 +21542,7 @@
   {
    "file": "src/hardware/broker/acpi/lpi_wire.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::acpi::lpi_wire::levels::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::acpi::lpi_wire::level::{closure#0}",
    "tier": "tested"
   },
   {
@@ -21656,7 +21656,7 @@
   {
    "file": "src/hardware/broker/acpi/numa_store.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::acpi::numa_store::device_domain::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::acpi::numa_store::publish::{closure#0}",
    "tier": "none"
   },
   {
@@ -22394,7 +22394,7 @@
   {
    "file": "src/hardware/broker/acpi/slot_ports.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::acpi::slot_ports::known::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::acpi::slot_ports::port_at::{closure#0}",
    "tier": "none"
   },
   {
@@ -22496,7 +22496,7 @@
   {
    "file": "src/hardware/broker/acpi/smbios_entry.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::acpi::smbios_entry::bits32::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::acpi::smbios_entry::bits64::{closure#0}",
    "tier": "tested"
   },
   {
@@ -23168,7 +23168,7 @@
   {
    "file": "src/hardware/broker/claim/hold.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::claim::hold::rule_for::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::claim::hold::untranslated::{closure#0}",
    "tier": "none"
   },
   {
@@ -23288,7 +23288,7 @@
   {
    "file": "src/hardware/broker/claim/lookup.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::claim::lookup::inside::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::claim::lookup::lookup_held::{closure#0}",
    "tier": "none"
   },
   {
@@ -23366,7 +23366,7 @@
   {
    "file": "src/hardware/broker/claim/quiesce.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::claim::quiesce::stop_bus_master::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::claim::quiesce::stop_bus_master_quietly::{closure#0}",
    "tier": "none"
   },
   {
@@ -23828,7 +23828,7 @@
   {
    "file": "src/hardware/broker/claim/wipe/ask.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::claim::wipe::ask::owe::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::claim::wipe::ask::rearm::{closure#0}",
    "tier": "none"
   },
   {
@@ -23882,7 +23882,7 @@
   {
    "file": "src/hardware/broker/claim/wipe/caps.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::claim::wipe::caps::reset_caps::{closure#0}::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::claim::wipe::caps::reset_caps::{closure#0}",
    "tier": "none"
   },
   {
@@ -23936,7 +23936,7 @@
   {
    "file": "src/hardware/broker/claim/wipe/check.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::claim::wipe::check::put_back::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::claim::wipe::check::unmark::{closure#0}",
    "tier": "none"
   },
   {
@@ -24128,7 +24128,7 @@
   {
    "file": "src/hardware/broker/claim/wipe/reset.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::claim::wipe::reset::save::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::claim::wipe::reset::save::{closure#0}::{closure#0}",
    "tier": "none"
   },
   {
@@ -24512,7 +24512,7 @@
   {
    "file": "src/hardware/broker/confine/acs_tree.rs",
    "fn": "{closure#0}<nonos_kernel::hardware::broker::confine::acs_walk::acs_path::path::{closure_env#4}>",
-   "name": "nonos_kernel::hardware::broker::confine::acs_walk::acs_tree::with_below::<nonos_kernel::hardware::broker::confine::acs_walk::acs_path::path::{closure#4}>::{closure#2}::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::confine::acs_walk::acs_tree::with_below::<nonos_kernel::hardware::broker::confine::acs_walk::acs_path::path::{closure#4}>::{closure#0}",
    "tier": "tested"
   },
   {
@@ -24614,7 +24614,7 @@
   {
    "file": "src/hardware/broker/confine/detach.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::confine::detach::detach_one::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::confine::detach::detach_held::{closure#0}",
    "tier": "none"
   },
   {
@@ -24662,7 +24662,7 @@
   {
    "file": "src/hardware/broker/confine/gates.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::confine::gates::admit::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::confine::gates::reach::{closure#0}",
    "tier": "none"
   },
   {
@@ -24680,7 +24680,7 @@
   {
    "file": "src/hardware/broker/confine/group_share.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::confine::group_share::holder_name::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::confine::group_share::shares::{closure#0}",
    "tier": "none"
   },
   {
@@ -24752,7 +24752,7 @@
   {
    "file": "src/hardware/broker/confine/import_map.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::confine::import_map::map_import::{closure#0}::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::confine::import_map::map_import::{closure#0}",
    "tier": "none"
   },
   {
@@ -24878,7 +24878,7 @@
   {
    "file": "src/hardware/broker/confine/join_group.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::confine::join_group::group_held::{closure#3}::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::confine::join_group::group_held::{closure#0}",
    "tier": "none"
   },
   {
@@ -24980,7 +24980,7 @@
   {
    "file": "src/hardware/broker/confine/port_only.rs",
    "fn": "{closure#0}<nonos_kernel::hardware::broker::confine::join_group::group_held::{closure_env#3}>",
-   "name": "nonos_kernel::hardware::broker::confine::port_only::blocked_by::<nonos_kernel::hardware::broker::confine::join_group::group_held::{closure#3}>::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::confine::port_only::blocked_by::<nonos_kernel::hardware::broker::confine::join_group::group_held::{closure#3}>::{closure#2}::{closure#0}",
    "tier": "tested"
   },
   {
@@ -25202,19 +25202,19 @@
   {
    "file": "src/hardware/broker/confine/virtio.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::confine::virtio::platform_bit::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::confine::virtio::may_confine::{closure#0}",
    "tier": "none"
   },
   {
    "file": "src/hardware/broker/confine/virtio.rs",
    "fn": "{closure#1}",
-   "name": "nonos_kernel::hardware::broker::confine::virtio::platform_bit::{closure#1}",
+   "name": "nonos_kernel::hardware::broker::confine::virtio::platform_bit::{closure#4}::{closure#1}",
    "tier": "none"
   },
   {
    "file": "src/hardware/broker/confine/virtio.rs",
    "fn": "{closure#2}",
-   "name": "nonos_kernel::hardware::broker::confine::virtio::platform_bit::{closure#2}",
+   "name": "nonos_kernel::hardware::broker::confine::virtio::platform_bit::{closure#4}::{closure#2}",
    "tier": "none"
   },
   {
@@ -25268,13 +25268,13 @@
   {
    "file": "src/hardware/broker/described/lookup.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::described::lookup::dma_window::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::described::lookup::iommus::{closure#0}",
    "tier": "none"
   },
   {
    "file": "src/hardware/broker/described/lookup.rs",
    "fn": "{closure#1}",
-   "name": "nonos_kernel::hardware::broker::described::lookup::iommus::{closure#1}",
+   "name": "nonos_kernel::hardware::broker::described::lookup::dma_window::{closure#1}",
    "tier": "none"
   },
   {
@@ -25340,7 +25340,7 @@
   {
    "file": "src/hardware/broker/described/stop_regs.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::described::stop_regs::reset_sdhci::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::described::stop_regs::halt_xhci::{closure#0}",
    "tier": "tested"
   },
   {
@@ -25580,7 +25580,7 @@
   {
    "file": "src/hardware/broker/dma/import/fence.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::dma::import::fence::answered::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::dma::import::fence::drain::{closure#0}",
    "tier": "none"
   },
   {
@@ -25616,7 +25616,7 @@
   {
    "file": "src/hardware/broker/dma/import/lend.rs",
    "fn": "{closure#1}",
-   "name": "nonos_kernel::hardware::broker::dma::import::lend::lend_surface::{closure#1}",
+   "name": "nonos_kernel::hardware::broker::dma::import::lend::lend_surface::{closure#1}::{closure#1}",
    "tier": "none"
   },
   {
@@ -25784,7 +25784,7 @@
   {
    "file": "src/hardware/broker/dma/kept.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::dma::kept::kept_bytes::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::dma::kept::defer::{closure#0}",
    "tier": "none"
   },
   {
@@ -25826,7 +25826,7 @@
   {
    "file": "src/hardware/broker/dma/kept_settle.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::dma::kept_settle::settle_kept_all::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::dma::kept_settle::settle_kept::{closure#0}",
    "tier": "none"
   },
   {
@@ -26378,7 +26378,7 @@
   {
    "file": "src/hardware/broker/grant/one.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::grant::one::remove::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::grant::one::find::{closure#0}",
    "tier": "none"
   },
   {
@@ -26810,7 +26810,7 @@
   {
    "file": "src/hardware/broker/irq/records/drain.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::irq::records::drain::drain_for_pid::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::irq::records::drain::drain_for_device::{closure#0}",
    "tier": "none"
   },
   {
@@ -26846,7 +26846,7 @@
   {
    "file": "src/hardware/broker/irq/records/query.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::irq::records::query::has_message_grant::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::irq::records::query::vectors_for_pid::{closure#0}",
    "tier": "none"
   },
   {
@@ -26888,7 +26888,7 @@
   {
    "file": "src/hardware/broker/irq/records/store.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::irq::records::store::remove::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::irq::records::store::lookup::{closure#0}",
    "tier": "none"
   },
   {
@@ -27338,7 +27338,7 @@
   {
    "file": "src/hardware/broker/mmio/map_notes.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::mmio::map_notes::note_shared_page::{closure#1}::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::mmio::map_notes::note_shared_page::{closure#0}",
    "tier": "none"
   },
   {
@@ -27452,7 +27452,7 @@
   {
    "file": "src/hardware/broker/mmio/release.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::mmio::release::unmap_grant::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::mmio::release::release_all_for_pid::{closure#0}",
    "tier": "none"
   },
   {
@@ -27626,7 +27626,7 @@
   {
    "file": "src/hardware/broker/pci/quirk_bits/listed.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::pci::quirk_bits::listed::in_listed::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::pci::quirk_bits::listed::in_listed::{closure#0}::{closure#0}",
    "tier": "none"
   },
   {
@@ -27908,7 +27908,7 @@
   {
    "file": "src/hardware/broker/pio/grant.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::pio::grant::lookup_for_holder::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::pio::grant::remove::{closure#0}",
    "tier": "none"
   },
   {
@@ -27926,7 +27926,7 @@
   {
    "file": "src/hardware/broker/pio/grant_drain.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::pio::grant_drain::drain_for_device::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::pio::grant_drain::drain_for_pid::{closure#0}",
    "tier": "none"
   },
   {
@@ -28130,7 +28130,7 @@
   {
    "file": "src/hardware/broker/reserved/wire.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::reserved::wire::decode::{closure#0}::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::reserved::wire::decode::{closure#0}",
    "tier": "tested"
   },
   {
@@ -28226,7 +28226,7 @@
   {
    "file": "src/hardware/broker/table/external/late.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::table::external::late::flag_for::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::table::external::late::mark::{closure#0}",
    "tier": "none"
   },
   {
@@ -28316,7 +28316,7 @@
   {
    "file": "src/hardware/broker/table/list.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::table::list::list_by_class::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::table::list::list_shown::{closure#0}",
    "tier": "none"
   },
   {
@@ -28514,7 +28514,7 @@
   {
    "file": "src/hardware/broker/vmbus.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::hardware::broker::vmbus::is_channel::{closure#0}",
+   "name": "nonos_kernel::hardware::broker::vmbus::retire_all_channels::{closure#0}",
    "tier": "none"
   },
   {
@@ -29720,7 +29720,7 @@
   {
    "file": "src/ipc/nonos_channel/wipe.rs",
    "fn": "drop",
-   "name": "<nonos_kernel::ipc::nonos_channel::message::IpcMessage as core::ops::drop::Drop>::drop",
+   "name": "<nonos_kernel::ipc::nonos_channel::wipe::Payload as core::ops::drop::Drop>::drop",
    "tier": "tested"
   },
   {
@@ -30038,7 +30038,7 @@
   {
    "file": "src/ipc/nonos_inbox/registry.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::ipc::nonos_inbox::registry::get_inbox_stats::{closure#0}",
+   "name": "nonos_kernel::ipc::nonos_inbox::registry::is_full::{closure#0}",
    "tier": "none"
   },
   {
@@ -30488,7 +30488,7 @@
   {
    "file": "src/kernel_core/init/memory/boot_ranges.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::kernel_core::init::memory::boot_ranges::ranges::{closure#0}",
+   "name": "nonos_kernel::kernel_core::init::memory::boot_ranges::ranges::{closure#0}::{closure#0}",
    "tier": "tested"
   },
   {
@@ -30974,7 +30974,7 @@
   {
    "file": "src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/name_rule.rs",
    "fn": "{closure#1}",
-   "name": "nonos_kernel::kernel_core::process_spawn::capsule_spawn::from_vfs::load::name_rule::admit_loaded::{closure#1}",
+   "name": "nonos_kernel::kernel_core::process_spawn::capsule_spawn::from_vfs::load::name_rule::stem::{closure#1}",
    "tier": "tested"
   },
   {
@@ -31130,7 +31130,7 @@
   {
    "file": "src/kernel_core/process_spawn/capsule_spawn/runner/install/load_elf_into_pid.rs",
    "fn": "{closure#1}",
-   "name": "nonos_kernel::kernel_core::process_spawn::capsule_spawn::runner::install::load_elf_into_pid::image_load_pages::{closure#1}",
+   "name": "nonos_kernel::kernel_core::process_spawn::capsule_spawn::runner::install::load_elf_into_pid::load_elf_into_pid::{closure#1}",
    "tier": "none"
   },
   {
@@ -31298,7 +31298,7 @@
   {
    "file": "src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::kernel_core::process_spawn::capsule_spawn::runner::profile_refuse::is_instance::{closure#0}",
+   "name": "nonos_kernel::kernel_core::process_spawn::capsule_spawn::runner::profile_refuse::refused::{closure#0}",
    "tier": "none"
   },
   {
@@ -31526,7 +31526,7 @@
   {
    "file": "src/kernel_core/surface_registry/attach_map/snapshot.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::kernel_core::surface_registry::attach_map::snapshot::records_of::{closure#0}",
+   "name": "nonos_kernel::kernel_core::surface_registry::attach_map::snapshot::has_foreign_holder::{closure#0}",
    "tier": "none"
   },
   {
@@ -31640,7 +31640,7 @@
   {
    "file": "src/kernel_core/surface_registry/fence/waiters_list.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::kernel_core::surface_registry::fence::waiters_list::disarm_in::{closure#0}",
+   "name": "nonos_kernel::kernel_core::surface_registry::fence::waiters_list::take_in::{closure#0}",
    "tier": "tested"
   },
   {
@@ -31754,7 +31754,7 @@
   {
    "file": "src/kernel_core/surface_registry/input_ring/sources.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::kernel_core::surface_registry::input_ring::sources::source_of::{closure#0}",
+   "name": "nonos_kernel::kernel_core::surface_registry::input_ring::sources::group_of::{closure#0}",
    "tier": "none"
   },
   {
@@ -31790,7 +31790,7 @@
   {
    "file": "src/kernel_core/surface_registry/pin/busy.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::kernel_core::surface_registry::pin::busy::busy_over::{closure#0}",
+   "name": "<nonos_kernel::kernel_core::surface_registry::pin::busy::Busy as core::ops::drop::Drop>::drop::{closure#0}",
    "tier": "none"
   },
   {
@@ -31844,7 +31844,7 @@
   {
    "file": "src/kernel_core/surface_registry/pin/closing_rule.rs",
    "fn": "{closure#0}<u64>",
-   "name": "nonos_kernel::kernel_core::surface_registry::pin::closing_rule::admits::<u64>::{closure#0}",
+   "name": "nonos_kernel::kernel_core::surface_registry::pin::closing_rule::forget::<u64>::{closure#0}",
    "tier": "tested"
   },
   {
@@ -31910,7 +31910,7 @@
   {
    "file": "src/kernel_core/surface_registry/pin/exit_owned.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::kernel_core::surface_registry::pin::exit_owned::owned_by::{closure#0}",
+   "name": "nonos_kernel::kernel_core::surface_registry::pin::exit_owned::hold_own_orphans::{closure#0}",
    "tier": "none"
   },
   {
@@ -32186,19 +32186,19 @@
   {
    "file": "src/kernel_core/surface_registry/pin/pin_guest.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::kernel_core::surface_registry::pin::pin_guest::alive::{closure#0}",
+   "name": "nonos_kernel::kernel_core::surface_registry::pin::pin_guest::owns::{closure#0}",
    "tier": "none"
   },
   {
    "file": "src/kernel_core/surface_registry/pin/pin_guest.rs",
    "fn": "{closure#1}",
-   "name": "nonos_kernel::kernel_core::surface_registry::pin::pin_guest::pin_guest::{closure#1}",
+   "name": "nonos_kernel::kernel_core::surface_registry::pin::pin_guest::pinned_by::{closure#1}",
    "tier": "none"
   },
   {
    "file": "src/kernel_core/surface_registry/pin/pin_guest.rs",
    "fn": "{closure#2}",
-   "name": "nonos_kernel::kernel_core::surface_registry::pin::pin_guest::pinned_by::{closure#2}",
+   "name": "nonos_kernel::kernel_core::surface_registry::pin::pin_guest::pin_guest::{closure#2}",
    "tier": "none"
   },
   {
@@ -33302,7 +33302,7 @@
   {
    "file": "src/memory/heap/types/region_alloc.rs",
    "fn": "{closure#0}",
-   "name": "<nonos_kernel::memory::heap::types::allocator::SecureHeapAllocator>::free_bytes::{closure#0}",
+   "name": "<nonos_kernel::memory::heap::types::allocator::SecureHeapAllocator>::raw_alloc::{closure#0}",
    "tier": "none"
   },
   {
@@ -33788,7 +33788,7 @@
   {
    "file": "src/memory/mmio/manager/core/va_ranges.rs",
    "fn": "{closure#0}",
-   "name": "<nonos_kernel::memory::mmio::manager::core::va_ranges::VaRanges>::take::{closure#0}",
+   "name": "<nonos_kernel::memory::mmio::manager::core::va_ranges::VaRanges>::give::{closure#0}",
    "tier": "tested"
   },
   {
@@ -34244,7 +34244,7 @@
   {
    "file": "src/memory/paging/manager/api/init.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::memory::paging::manager::api::init::init::{closure#0}",
+   "name": "nonos_kernel::memory::paging::manager::api::init::is_initialized::{closure#0}",
    "tier": "none"
   },
   {
@@ -34316,19 +34316,19 @@
   {
    "file": "src/memory/paging/manager/api/lookup.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::memory::paging::manager::api::lookup::get_process_cr3::{closure#0}",
+   "name": "nonos_kernel::memory::paging::manager::api::lookup::switch_to_process_address_space::{closure#0}",
    "tier": "none"
   },
   {
    "file": "src/memory/paging/manager/api/lookup.rs",
    "fn": "{closure#0}<nonos_kernel::memory::paging::manager::api::asid_lookup::lookup_asid_for_cr3::{closure_env#0}>",
-   "name": "nonos_kernel::memory::paging::manager::api::lookup::entry::<nonos_kernel::memory::paging::manager::api::asid_lookup::lookup_asid_for_cr3::{closure#0}>::{closure#0}",
+   "name": "nonos_kernel::memory::paging::manager::api::lookup::entry::<nonos_kernel::memory::paging::manager::api::asid_lookup::lookup_asid_for_cr3::{closure#0}>::{closure#0}::{closure#0}",
    "tier": "none"
   },
   {
    "file": "src/memory/paging/manager/api/lookup.rs",
    "fn": "{closure#0}<nonos_kernel::memory::paging::manager::api::lookup::get_process_cr3::{closure_env#0}>",
-   "name": "nonos_kernel::memory::paging::manager::api::lookup::entry::<nonos_kernel::memory::paging::manager::api::lookup::get_process_cr3::{closure#0}>::{closure#0}",
+   "name": "nonos_kernel::memory::paging::manager::api::lookup::entry::<nonos_kernel::memory::paging::manager::api::lookup::get_process_cr3::{closure#0}>::{closure#0}::{closure#0}",
    "tier": "none"
   },
   {
@@ -34514,7 +34514,7 @@
   {
    "file": "src/memory/paging/manager/api/mapping_in_asid.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::memory::paging::manager::api::mapping_in_asid::map_page_fresh_in_asid::{closure#0}",
+   "name": "nonos_kernel::memory::paging::manager::api::mapping_in_asid::unmap_page_in_asid::{closure#0}",
    "tier": "none"
   },
   {
@@ -34604,7 +34604,7 @@
   {
    "file": "src/memory/paging/manager/api/span_protect_in_asid.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::memory::paging::manager::api::span_protect_in_asid::protect_span_in_asid::{closure#0}",
+   "name": "nonos_kernel::memory::paging::manager::api::span_protect_in_asid::protect_span_in_asid::{closure#0}::{closure#0}",
    "tier": "none"
   },
   {
@@ -35462,7 +35462,7 @@
   {
    "file": "src/memory/phys/allocator/api.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::memory::phys::allocator::api::phys_total_memory::{closure#0}",
+   "name": "nonos_kernel::memory::phys::allocator::api::phys_free_zeroed::{closure#0}",
    "tier": "none"
   },
   {
@@ -35720,7 +35720,7 @@
   {
    "file": "src/memory/phys/bitmap/range.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::memory::phys::bitmap::range::clear_bit_range::{closure#0}",
+   "name": "nonos_kernel::memory::phys::bitmap::range::set_bit_range::{closure#0}",
    "tier": "tested"
   },
   {
@@ -37064,7 +37064,7 @@
   {
    "file": "src/process/caps/mod.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::process::caps::declare::{closure#0}",
+   "name": "nonos_kernel::process::caps::new_token::{closure#0}",
    "tier": "none"
   },
   {
@@ -37118,7 +37118,7 @@
   {
    "file": "src/process/caps_envelope.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::process::caps_envelope::record::{closure#0}",
+   "name": "nonos_kernel::process::caps_envelope::record::{closure#0}::{closure#0}",
    "tier": "none"
   },
   {
@@ -37250,7 +37250,7 @@
   {
    "file": "src/process/core/api.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::process::core::api::stderr_route::{closure#0}",
+   "name": "nonos_kernel::process::core::api::current_process_id::{closure#0}",
    "tier": "none"
   },
   {
@@ -37574,7 +37574,7 @@
   {
    "file": "src/process/core/spawn_tier.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::process::core::spawn_tier::mark_system::{closure#0}",
+   "name": "nonos_kernel::process::core::spawn_tier::is_system::{closure#0}",
    "tier": "none"
   },
   {
@@ -37670,7 +37670,7 @@
   {
    "file": "src/process/core/table/access.rs",
    "fn": "{closure#0}",
-   "name": "<nonos_kernel::process::core::table::types::ProcessTable>::has_group::{closure#0}",
+   "name": "<nonos_kernel::process::core::table::types::ProcessTable>::is_taken_pid::{closure#0}",
    "tier": "none"
   },
   {
@@ -38012,13 +38012,13 @@
   {
    "file": "src/process/exit/fault_group.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::process::exit::fault_group::alive::{closure#0}",
+   "name": "nonos_kernel::process::exit::fault_group::end_group_on_exception::{closure#0}",
    "tier": "none"
   },
   {
    "file": "src/process/exit/fault_group.rs",
    "fn": "{closure#1}",
-   "name": "nonos_kernel::process::exit::fault_group::claim::{closure#1}",
+   "name": "nonos_kernel::process::exit::fault_group::end_group_on_exception::{closure#1}",
    "tier": "none"
   },
   {
@@ -38336,7 +38336,7 @@
   {
    "file": "src/process/foreign/exec_swap.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::process::foreign::exec_swap::drop_tls::{closure#0}",
+   "name": "nonos_kernel::process::foreign::exec_swap::swap::{closure#0}",
    "tier": "none"
   },
   {
@@ -38408,7 +38408,7 @@
   {
    "file": "src/process/foreign/guest_stats.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::process::foreign::guest_stats::comm_of::{closure#0}",
+   "name": "nonos_kernel::process::foreign::guest_stats::rename::{closure#0}",
    "tier": "none"
   },
   {
@@ -38732,7 +38732,7 @@
   {
    "file": "src/process/foreign/peer_rows.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::process::foreign::peer_rows::rows_writable::{closure#0}::{closure#0}",
+   "name": "nonos_kernel::process::foreign::peer_rows::rows_writable::{closure#0}",
    "tier": "none"
   },
   {
@@ -38822,7 +38822,7 @@
   {
    "file": "src/process/foreign/registry.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::process::foreign::registry::guest_count::{closure#0}",
+   "name": "nonos_kernel::process::foreign::registry::is_foreign::{closure#0}",
    "tier": "tested"
   },
   {
@@ -38894,7 +38894,7 @@
   {
    "file": "src/process/foreign/seal/absorb.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::process::foreign::seal::absorb::answered::{closure#0}",
+   "name": "nonos_kernel::process::foreign::seal::absorb::measured::{closure#0}",
    "tier": "none"
   },
   {
@@ -38906,7 +38906,7 @@
   {
    "file": "src/process/foreign/seal/absorb.rs",
    "fn": "{closure#0}<nonos_kernel::process::foreign::seal::absorb::answered::{closure_env#0}>",
-   "name": "nonos_kernel::process::foreign::seal::absorb::with_call::<nonos_kernel::process::foreign::seal::absorb::answered::{closure#0}>::{closure#1}::{closure#0}",
+   "name": "nonos_kernel::process::foreign::seal::absorb::with_call::<nonos_kernel::process::foreign::seal::absorb::answered::{closure#0}>::{closure#0}",
    "tier": "none"
   },
   {
@@ -38978,7 +38978,7 @@
   {
    "file": "src/process/foreign/seal/family_calls.rs",
    "fn": "{closure#0}",
-   "name": "<nonos_kernel::process::foreign::seal::family::Family>::close::{closure#0}",
+   "name": "<nonos_kernel::process::foreign::seal::family::Family>::holds::{closure#0}",
    "tier": "tested"
   },
   {
@@ -39032,7 +39032,7 @@
   {
    "file": "src/process/foreign/seal/finish.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::process::foreign::seal::finish::drop_family::{closure#0}",
+   "name": "nonos_kernel::process::foreign::seal::finish::finish::{closure#0}",
    "tier": "tested"
   },
   {
@@ -39164,7 +39164,7 @@
   {
    "file": "src/process/foreign/seal/query.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::process::foreign::seal::query::holds::{closure#0}",
+   "name": "nonos_kernel::process::foreign::seal::query::holds::{closure#0}::{closure#1}::{closure#0}",
    "tier": "tested"
   },
   {
@@ -39206,7 +39206,7 @@
   {
    "file": "src/process/foreign/seal/sealed.rs",
    "fn": "{closure#0}",
-   "name": "<nonos_kernel::process::foreign::seal::sealed::Sealed>::witness_into::{closure#0}",
+   "name": "<nonos_kernel::process::foreign::seal::sealed::Sealed>::bytes::{closure#0}",
    "tier": "tested"
   },
   {
@@ -39248,7 +39248,7 @@
   {
    "file": "src/process/foreign/seal/sys_keep.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::process::foreign::seal::sys_keep::sys_seal_drop::{closure#0}",
+   "name": "nonos_kernel::process::foreign::seal::sys_keep::sys_seal_peek::{closure#0}",
    "tier": "tested"
   },
   {
@@ -39422,7 +39422,7 @@
   {
    "file": "src/process/foreign/seal/wipe.rs",
    "fn": "clear_witness",
-   "name": "<nonos_kernel::process::foreign::seal::family::Family>::clear_witness",
+   "name": "<nonos_kernel::process::foreign::seal::sealed::Sealed>::clear_witness",
    "tier": "tested"
   },
   {
@@ -39440,7 +39440,7 @@
   {
    "file": "src/process/foreign/seal/wipe.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::process::foreign::seal::wipe::clear::{closure#0}",
+   "name": "nonos_kernel::process::foreign::seal::wipe::wipe_bytes::{closure#0}",
    "tier": "tested"
   },
   {
@@ -39578,7 +39578,7 @@
   {
    "file": "src/process/foreign/thread.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::process::foreign::thread::parked_parent::{closure#0}",
+   "name": "nonos_kernel::process::foreign::thread::sys_foreign_thread::{closure#0}",
    "tier": "none"
   },
   {
@@ -39680,7 +39680,7 @@
   {
    "file": "src/process/foreign/trap_table.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::process::foreign::trap_table::take_answer::{closure#0}",
+   "name": "nonos_kernel::process::foreign::trap_table::parked_nr::{closure#0}",
    "tier": "tested"
   },
   {
@@ -40250,7 +40250,7 @@
   {
    "file": "src/process/scheduler/preemption/band_wake.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::process::scheduler::preemption::band_wake::give_way::{closure#0}",
+   "name": "nonos_kernel::process::scheduler::preemption::band_wake::note_ready::{closure#0}",
    "tier": "none"
   },
   {
@@ -40436,7 +40436,7 @@
   {
    "file": "src/process/scheduler/selection/band_choice.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::process::scheduler::selection::band_choice::choose::{closure#0}",
+   "name": "nonos_kernel::process::scheduler::selection::band_choice::prefer::{closure#0}",
    "tier": "tested"
   },
   {
@@ -40550,7 +40550,7 @@
   {
    "file": "src/process/stdio_route.rs",
    "fn": "from_bits",
-   "name": "<nonos_kernel::process::stdio_route::ErrRoute>::from_bits",
+   "name": "<nonos_kernel::process::stdio_route::Route>::from_bits",
    "tier": "tested"
   },
   {
@@ -41432,7 +41432,7 @@
   {
    "file": "src/security/capsule_measure/declared.rs",
    "fn": "{closure#0}<nonos_kernel::security::capsule_measure::banks::banks::{closure_env#0}>",
-   "name": "nonos_kernel::security::capsule_measure::declared::from_declared::<nonos_kernel::security::capsule_measure::banks::banks::{closure#0}>::{closure#0}",
+   "name": "nonos_kernel::security::capsule_measure::declared::from_declared::<nonos_kernel::security::capsule_measure::banks::banks::{closure#0}>::{closure#1}::{closure#0}",
    "tier": "none"
   },
   {
@@ -41456,7 +41456,7 @@
   {
    "file": "src/security/capsule_measure/event.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::security::capsule_measure::event::event::{closure#0}",
+   "name": "nonos_kernel::security::capsule_measure::event::event::{closure#0}::{closure#0}",
    "tier": "none"
   },
   {
@@ -41756,7 +41756,7 @@
   {
    "file": "src/security/dev_grants/table.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::security::dev_grants::table::granted::{closure#0}",
+   "name": "nonos_kernel::security::dev_grants::table::keep::{closure#0}",
    "tier": "none"
   },
   {
@@ -41834,7 +41834,7 @@
   {
    "file": "src/security/dev_roots/local.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::security::dev_roots::local::grant_local_root::{closure#0}",
+   "name": "nonos_kernel::security::dev_roots::local::restore_local_root::{closure#0}",
    "tier": "none"
   },
   {
@@ -41900,7 +41900,7 @@
   {
    "file": "src/security/dev_roots/table.rs",
    "fn": "{closure#0}",
-   "name": "<nonos_kernel::security::dev_roots::table::Table>::remove::{closure#0}",
+   "name": "<nonos_kernel::security::dev_roots::table::Table>::find::{closure#0}",
    "tier": "none"
   },
   {
@@ -42566,7 +42566,7 @@
   {
    "file": "src/security/nonos_id_cert/schema/cert.rs",
    "fn": "{closure#0}",
-   "name": "<nonos_kernel::security::nonos_id_cert::schema::cert::NonosIdCertificate>::namespace_matches::{closure#0}",
+   "name": "<nonos_kernel::security::nonos_id_cert::schema::cert::NonosIdCertificate>::publisher_key_by_id::{closure#0}",
    "tier": "none"
   },
   {
@@ -43040,7 +43040,7 @@
   {
    "file": "src/security/tpm/crb/wait.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::security::tpm::crb::wait::wait_ready::{closure#0}",
+   "name": "nonos_kernel::security::tpm::crb::wait::wait_complete::{closure#0}",
    "tier": "none"
   },
   {
@@ -44102,7 +44102,7 @@
   {
    "file": "src/security/tpm/vendor_parse.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::security::tpm::vendor_parse::parse::{closure#0}::{closure#0}",
+   "name": "nonos_kernel::security::tpm::vendor_parse::parse::{closure#0}",
    "tier": "tested"
   },
   {
@@ -44354,7 +44354,7 @@
   {
    "file": "src/security/workbench/registry.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::security::workbench::registry::grant::{closure#0}",
+   "name": "nonos_kernel::security::workbench::registry::allow::{closure#0}",
    "tier": "none"
   },
   {
@@ -44858,7 +44858,7 @@
   {
    "file": "src/services/lifecycle/transport_holder.rs",
    "fn": "{closure#1}",
-   "name": "nonos_kernel::services::lifecycle::transport_holder::forget::{closure#1}",
+   "name": "nonos_kernel::services::lifecycle::transport_holder::never_runs_again::{closure#1}",
    "tier": "none"
   },
   {
@@ -45314,7 +45314,7 @@
   {
    "file": "src/services/registry/peers_check.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::services::registry::peers_check::caller_may_reach::{closure#0}",
+   "name": "nonos_kernel::services::registry::peers_check::caller_name::{closure#0}",
    "tier": "none"
   },
   {
@@ -45338,7 +45338,7 @@
   {
    "file": "src/services/registry/peers_inbox.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::services::registry::peers_inbox::caller_may_write_inbox::{closure#0}",
+   "name": "nonos_kernel::services::registry::peers_inbox::caller_may_answer_pid::{closure#0}::{closure#0}",
    "tier": "none"
   },
   {
@@ -45566,7 +45566,7 @@
   {
    "file": "src/services/registry/system_names.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::services::registry::system_names::is_reserved_form::{closure#0}::{closure#0}",
+   "name": "nonos_kernel::services::registry::system_names::is_system_name::{closure#1}::{closure#0}",
    "tier": "tested"
   },
   {
@@ -45974,7 +45974,7 @@
   {
    "file": "src/smp/responsive_lock.rs",
    "fn": "{closure#0}<()>",
-   "name": "<spin::mutex::Mutex<()> as nonos_kernel::smp::responsive_lock::Responsive>::take_at::{closure#0}",
+   "name": "<nonos_kernel::smp::ticket::TicketMutex<()> as nonos_kernel::smp::responsive_lock::Responsive>::take_at::{closure#0}",
    "tier": "none"
   },
   {
@@ -46640,7 +46640,7 @@
   {
    "file": "src/sys/apic/ioapic/regs.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::sys::apic::ioapic::regs::ioapic_read::{closure#0}",
+   "name": "nonos_kernel::sys::apic::ioapic::regs::ioapic_write::{closure#0}",
    "tier": "none"
   },
   {
@@ -47384,7 +47384,7 @@
   {
    "file": "src/sys/serial/core.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::sys::serial::core::try_write_line::{closure#0}",
+   "name": "nonos_kernel::sys::serial::core::write_fatal_line::{closure#0}",
    "tier": "none"
   },
   {
@@ -47558,7 +47558,7 @@
   {
    "file": "src/sys/serial/tail.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::sys::serial::tail::wipe::{closure#0}",
+   "name": "nonos_kernel::sys::serial::tail::latest::{closure#0}",
    "tier": "none"
   },
   {
@@ -48692,7 +48692,7 @@
   {
    "file": "src/syscall/dispatch/router/surface_handlers/receiver.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::syscall::dispatch::router::surface_handlers::receiver::alive::{closure#0}",
+   "name": "nonos_kernel::syscall::dispatch::router::surface_handlers::receiver::group::{closure#0}",
    "tier": "none"
   },
   {
@@ -49406,7 +49406,7 @@
   {
    "file": "src/syscall/microkernel/capability/endpoint.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::syscall::microkernel::capability::endpoint::sys_ntf_signal::{closure#0}",
+   "name": "nonos_kernel::syscall::microkernel::capability::endpoint::sys_ep_reply_receive::{closure#0}::{closure#0}",
    "tier": "none"
   },
   {
@@ -49490,7 +49490,7 @@
   {
    "file": "src/syscall/microkernel/capability/kept_out.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::syscall::microkernel::capability::kept_out::waited::{closure#0}",
+   "name": "nonos_kernel::syscall::microkernel::capability::kept_out::hand_over::{closure#0}",
    "tier": "none"
   },
   {
@@ -49604,7 +49604,7 @@
   {
    "file": "src/syscall/microkernel/capability/objects.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::syscall::microkernel::capability::objects::sys_obj_delete::{closure#0}",
+   "name": "nonos_kernel::syscall::microkernel::capability::objects::caller::{closure#0}",
    "tier": "none"
   },
   {
@@ -49658,7 +49658,7 @@
   {
    "file": "src/syscall/microkernel/capability/revoke_target.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::syscall::microkernel::capability::revoke_target::group_of::{closure#0}",
+   "name": "nonos_kernel::syscall::microkernel::capability::revoke_target::protected::{closure#0}",
    "tier": "none"
   },
   {
@@ -49670,7 +49670,7 @@
   {
    "file": "src/syscall/microkernel/caps_of/mod.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::syscall::microkernel::caps_of::sys_caps_of::{closure#0}",
+   "name": "nonos_kernel::syscall::microkernel::caps_of::sys_caps_of::{closure#0}::{closure#0}",
    "tier": "none"
   },
   {
@@ -50456,7 +50456,7 @@
   {
    "file": "src/syscall/microkernel/futex/queue.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::syscall::microkernel::futex::queue::forget::{closure#0}::{closure#0}",
+   "name": "nonos_kernel::syscall::microkernel::futex::queue::forget::{closure#0}",
    "tier": "none"
   },
   {
@@ -50642,7 +50642,7 @@
   {
    "file": "src/syscall/microkernel/install_source_records.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::syscall::microkernel::install_source_records::record::{closure#0}",
+   "name": "nonos_kernel::syscall::microkernel::install_source_records::in_use::{closure#0}",
    "tier": "none"
   },
   {
@@ -50708,13 +50708,13 @@
   {
    "file": "src/syscall/microkernel/ipc/call/silence.rs",
    "fn": "{closure#0}",
-   "name": "<nonos_kernel::syscall::microkernel::ipc::call::silence::Silence>::late::{closure#1}::{closure#0}::{closure#0}",
+   "name": "<nonos_kernel::syscall::microkernel::ipc::call::silence::Silence>::answered::{closure#0}",
    "tier": "tested"
   },
   {
    "file": "src/syscall/microkernel/ipc/call/silence.rs",
    "fn": "{closure#1}",
-   "name": "<nonos_kernel::syscall::microkernel::ipc::call::silence::Silence>::replied::{closure#1}",
+   "name": "<nonos_kernel::syscall::microkernel::ipc::call::silence::Silence>::answered::{closure#1}",
    "tier": "tested"
   },
   {
@@ -50846,7 +50846,7 @@
   {
    "file": "src/syscall/microkernel/ipc/pending_reply/death.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::syscall::microkernel::ipc::pending_reply::death::on_death::{closure#0}",
+   "name": "nonos_kernel::syscall::microkernel::ipc::pending_reply::death::on_death::{closure#0}::{closure#0}",
    "tier": "tested"
   },
   {
@@ -51302,7 +51302,7 @@
   {
    "file": "src/syscall/microkernel/ipc/send_redirect.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::syscall::microkernel::ipc::send_redirect::redirect_reply::{closure#0}",
+   "name": "nonos_kernel::syscall::microkernel::ipc::send_redirect::resolve_send_target::{closure#0}",
    "tier": "none"
   },
   {
@@ -51716,7 +51716,7 @@
   {
    "file": "src/syscall/microkernel/memory/va/release_va.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::syscall::microkernel::memory::va::release_va::release_va::{closure#0}",
+   "name": "nonos_kernel::syscall::microkernel::memory::va::release_va::cuts_guarded::{closure#0}",
    "tier": "none"
   },
   {
@@ -51746,7 +51746,7 @@
   {
    "file": "src/syscall/microkernel/memory/va/reserve_va.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::syscall::microkernel::memory::va::reserve_va::reserve_fixed::{closure#0}",
+   "name": "nonos_kernel::syscall::microkernel::memory::va::reserve_va::asid_of::{closure#0}::{closure#0}",
    "tier": "none"
   },
   {
@@ -51902,7 +51902,7 @@
   {
    "file": "src/syscall/microkernel/proc_output.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::syscall::microkernel::proc_output::parent_of::{closure#0}",
+   "name": "nonos_kernel::syscall::microkernel::proc_output::drain::{closure#0}",
    "tier": "none"
   },
   {
@@ -52058,7 +52058,7 @@
   {
    "file": "src/syscall/microkernel/process/thread_name.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::syscall::microkernel::process::thread_name::get::{closure#0}",
+   "name": "nonos_kernel::syscall::microkernel::process::thread_name::set::{closure#0}",
    "tier": "none"
   },
   {
@@ -52088,7 +52088,7 @@
   {
    "file": "src/syscall/microkernel/procstat_fill.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::syscall::microkernel::procstat_fill::entry_for::{closure#0}",
+   "name": "nonos_kernel::syscall::microkernel::procstat_fill::entry_for::{closure#0}::{closure#0}",
    "tier": "none"
   },
   {
@@ -52208,7 +52208,7 @@
   {
    "file": "src/syscall/microkernel/stdout_write.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::syscall::microkernel::stdout_write::deliver_err::{closure#0}",
+   "name": "nonos_kernel::syscall::microkernel::stdout_write::sys_stdout_write::{closure#0}",
    "tier": "none"
   },
   {
@@ -52508,7 +52508,7 @@
   {
    "file": "src/usercopy/copy.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::usercopy::copy::copy_to_user::{closure#0}",
+   "name": "nonos_kernel::usercopy::copy::copy_from_user::{closure#0}",
    "tier": "none"
   },
   {
@@ -53108,7 +53108,7 @@
   {
    "file": "src/userspace/capsule_linux/terminal/admit.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::userspace::capsule_linux::terminal::admit::linux_command::{closure#0}",
+   "name": "nonos_kernel::userspace::capsule_linux::terminal::admit::admit_terminal_run::{closure#0}",
    "tier": "none"
   },
   {
@@ -53462,7 +53462,7 @@
   {
    "file": "src/userspace/init/linux_jobs/detail.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::userspace::init::linux_jobs::detail::bind::{closure#0}",
+   "name": "nonos_kernel::userspace::init::linux_jobs::detail::tell::{closure#0}",
    "tier": "none"
   },
   {
@@ -53696,7 +53696,7 @@
   {
    "file": "src/userspace/init/linux_jobs/status.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::userspace::init::linux_jobs::status::get::{closure#0}",
+   "name": "nonos_kernel::userspace::init::linux_jobs::status::one_moving::{closure#0}",
    "tier": "none"
   },
   {
@@ -54014,7 +54014,7 @@
   {
    "file": "src/userspace/tool_capsules/runs.rs",
    "fn": "{closure#0}",
-   "name": "nonos_kernel::userspace::tool_capsules::runs::stdin_fed::{closure#0}",
+   "name": "nonos_kernel::userspace::tool_capsules::runs::stdin_ended::{closure#0}",
    "tier": "none"
   },
   {
@@ -54075,9 +54075,9 @@
  },
  "kernel_functions_by_tier": {
   "extracted": 408,
-  "formal": 37,
-  "none": 6026,
-  "property": 721,
+  "formal": 41,
+  "none": 6021,
+  "property": 722,
   "tested": 1348
  },
  "not_extracted_holes": [
