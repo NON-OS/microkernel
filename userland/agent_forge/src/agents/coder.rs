@@ -43,6 +43,17 @@ pub struct CoderBrief<'a> {
     pub pay: Option<&'a str>,
 }
 
+/// The task as the coder is told it. A plan of one task names it after a
+/// part ("the lexer module") while its sealed tests are those of the whole project,
+/// and a coder took the name at its word; so a lone task says it is the whole.
+pub fn titled(title: &[u8], tasks: usize) -> String {
+    let t = String::from_utf8_lossy(title);
+    match tasks {
+        1 => format!("{t} (this is the project's only task: write all of the project)"),
+        _ => t.into_owned(),
+    }
+}
+
 pub fn coder(b: &CoderBrief) -> Vec<Message> {
     let mut u = format!(
         "Project: {}\n\nYour task: {}\n\nYou may write only in: {}\n{}",

@@ -48,6 +48,9 @@ fn a_broken_task_recovers_on_its_own() {
     // The retry starts from the green tree, and is told so: an answer with
     // only the file it changed would lose the rest.
     assert!(second.contains("nothing it wrote is kept") && second.contains("every file"));
+    // The plan has one task, so the coder is told it is the whole project.
+    assert!(second.contains("the project's only task: write all of the project"));
+    assert_eq!(agent_forge::agents::titled(b"the lexer", 2), "the lexer");
 }
 
 #[test]

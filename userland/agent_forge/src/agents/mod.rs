@@ -25,7 +25,7 @@ mod tester;
 mod verdict;
 mod view;
 
-pub use coder::{coder, written, CoderBrief};
+pub use coder::{coder, titled, written, CoderBrief};
 pub use edits::{edits, Edit};
 pub use planner::planner;
 pub use reviewer::reviewer;

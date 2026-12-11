@@ -35,7 +35,7 @@ use super::ship::example;
 use super::steps::{Step, Work};
 use super::trace::edits;
 use super::verify::{test, tested};
-use crate::agents::{coder, written, CoderBrief};
+use crate::agents::{coder, titled, written, CoderBrief};
 use crate::engine::Engine;
 use crate::tree::{changes, diff_hash, Tree};
 
@@ -57,7 +57,7 @@ pub fn attempt<E: Engine>(
     let box_hash = w.rec.project().boxes[usize::from(i)];
     w.rec.emit(i, n, Event::Attempt { base, box_hash })?;
 
-    let title = String::from_utf8_lossy(&task.title).into_owned();
+    let title = titled(&task.title, graph.tasks.len());
     let proves = w.proves(i);
     let how = paying(w.cfg, task.limit.get(Unit::Nox));
     let brief = CoderBrief {
