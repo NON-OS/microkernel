@@ -23,7 +23,7 @@
 
 use core::sync::atomic::{AtomicU32, Ordering};
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 /// Enough to show an attempt; a guest looping on it cannot flood the console.
 const LOGGED: u32 = 16;
@@ -40,5 +40,5 @@ pub(super) fn note(path: &[u8]) {
     let n = path.len().min(line.len() - head.len() - 1);
     line[head.len()..head.len() + n].copy_from_slice(&path[..n]);
     line[head.len() + n] = b'\n';
-    let _ = mk_debug(line.as_ptr(), head.len() + n + 1);
+    let _ = debug_line(&line[..(head.len() + n + 1)]);
 }

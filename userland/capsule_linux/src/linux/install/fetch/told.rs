@@ -17,7 +17,7 @@
 //! Which check a fetched package failed, told to init for the person who
 //! asked (refuse::tell), and the debug line get.rs says.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use super::super::index::Pkg;
 use super::super::refuse::tell;
@@ -46,5 +46,5 @@ pub(super) fn told(pkg: &Pkg, got: bool, check: Check) {
 }
 
 pub(super) fn say(line: &[u8]) {
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(line.as_ref());
 }

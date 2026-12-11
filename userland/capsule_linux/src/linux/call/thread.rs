@@ -50,7 +50,7 @@ pub fn getrandom(guest: &mut Guest, buf: u64, len: u64, flags: u64) -> u64 {
     }
     let take = len.min(256) as usize;
     let mut bytes = alloc::vec![0u8; take];
-    if nonos_libc::crypto_random(bytes.as_mut_ptr(), take) < 0 {
+    if nonos_libc::random_fill(&mut bytes[..take]) < 0 {
         return errno::fail(errno::EAGAIN);
     }
     if guest.write(buf, &bytes) < 0 {

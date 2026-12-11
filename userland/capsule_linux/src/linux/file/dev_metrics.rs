@@ -49,6 +49,6 @@ pub fn report(guest: &mut Guest, buf: u64, len: u64) -> u64 {
         let _ = write!(line, " {name}={value}");
     }
     line.push('\n');
-    let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+    let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
     errno::ok(len)
 }

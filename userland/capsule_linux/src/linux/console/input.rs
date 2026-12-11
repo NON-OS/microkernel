@@ -17,7 +17,7 @@
 //! A guest reading the terminal: what the person typed, taken from the
 //! the stdin inbox of the personality into the queue of the family as it is asked for.
 
-use nonos_libc::mk_stdin_read;
+use nonos_libc::slice::bytes::stdin_read;
 
 use super::queue_piece::Taken;
 use super::state::{attached, with};
@@ -34,7 +34,7 @@ const SCRATCH: usize = 4096;
 pub(super) fn pull() {
     let mut scratch = [0u8; SCRATCH];
     while !with(|c| c.queue.full()) {
-        let n = mk_stdin_read(scratch.as_mut_ptr(), SCRATCH as u64);
+        let n = stdin_read(&mut scratch[..SCRATCH as usize]);
         let Some(n) = usize::try_from(n).ok().filter(|&n| n > 0) else {
             break;
         };

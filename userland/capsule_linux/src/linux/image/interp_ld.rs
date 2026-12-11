@@ -44,7 +44,7 @@ pub(super) fn place(guest: &mut Guest, path: &[u8]) -> Result<u64, LoadError> {
         line.extend_from_slice(b": ");
         line.extend_from_slice(why.as_bytes());
         line.push(b'\n');
-        let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+        let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
         return Err(LoadError::Unproven);
     }
     let ld = load_at(guest, &raw, INTERP_BASE).map_err(|_| LoadError::Interp)?;

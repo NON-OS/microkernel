@@ -33,5 +33,5 @@ pub fn unserved(what: Option<Object>, opcode: u16) {
     line[m + 1] = b'0' + (opcode / 10) as u8 % 10;
     line[m + 2] = b'0' + (opcode % 10) as u8;
     line[m + 3] = b'\n';
-    let _ = nonos_libc::mk_debug(line.as_ptr(), m + 4);
+    let _ = nonos_libc::slice::bytes::debug_line(&line[..m + 4]);
 }

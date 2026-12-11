@@ -70,7 +70,7 @@ fn load_all(family: Family) -> Vec<Loaded> {
         }
     }
     for line in super::refused::lines(&refused) {
-        let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+        let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
     }
     loaded
 }

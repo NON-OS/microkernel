@@ -17,7 +17,7 @@
 //! A package that landed whole, kept: its record, and its program when it
 //! is the one asked for. Either refused takes all of it back out (`all.rs`).
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use super::super::auth::Verified;
 use super::super::manifest::Manifest;
@@ -51,6 +51,6 @@ pub(super) fn keep(
     // Nothing persists unless asked, and never in plaintext. The store at
     // rest is not encrypted, so an install lives until the next reboot.
     let line = b"[LINUX] unserved persist: install kept in RAM, store at rest unencrypted\n";
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(line.as_ref());
     Ok(kept.files.len())
 }

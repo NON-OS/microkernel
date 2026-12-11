@@ -51,7 +51,7 @@ pub fn uuid() -> Vec<u8> {
 /* Sixteen random bytes as a version 4, variant 1 uuid, as Linux makes one. */
 fn random() -> [u8; 16] {
     let mut b = [0u8; 16];
-    let _ = nonos_libc::crypto_random(b.as_mut_ptr(), b.len());
+    let _ = nonos_libc::random_fill(&mut b[..]);
     b[6] = (b[6] & 0x0f) | 0x40;
     b[8] = (b[8] & 0x3f) | 0x80;
     b

@@ -46,7 +46,7 @@ pub fn reopen(guest: &mut Guest, path: &[u8], to: &[u8], flags: u64) -> u64 {
     };
     if pid != view::with(|v| v.me) {
         let line = b"[LINUX] refused /proc/<pid>/fd of another process: a way into what it holds\n";
-        let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+        let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
         return errno::fail(errno::EACCES);
     }
     let Some(from) = guest.fds.get(n as usize).filter(|f| f.is_open()) else {

@@ -35,7 +35,7 @@ static INSTALLING: AtomicBool = AtomicBool::new(false);
 /// Draw the id of this family from the source of the kernel. False if it cannot.
 pub fn choose() -> bool {
     let mut id = [0u8; 8];
-    if nonos_libc::crypto_random(id.as_mut_ptr(), id.len()) < 0 {
+    if nonos_libc::random_fill(&mut id[..]) < 0 {
         return false;
     }
     ID.store(u64::from_le_bytes(id), Ordering::Relaxed);

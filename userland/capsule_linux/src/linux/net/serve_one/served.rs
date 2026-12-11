@@ -85,7 +85,7 @@ fn refused(rc: i64, capsule: &str) -> u64 {
         Refusal::NotPaired => {
             let line = super::refusal::not_paired(capsule);
             crate::linux::boxed::note(crate::linux::boxed::of_needs("SERVE_ONE"), b"listen");
-            let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+            let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
             errno::fail(errno::EACCES)
         }
         Refusal::Refused => crate::linux::app::refuse("listen", "SERVE_ONE", errno::EACCES),

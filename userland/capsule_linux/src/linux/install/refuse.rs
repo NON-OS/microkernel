@@ -19,7 +19,7 @@
 use super::Why;
 
 pub(super) fn refuse(line: &[u8], why: Why) -> Result<(), Why> {
-    let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+    let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
     Err(why)
 }
 

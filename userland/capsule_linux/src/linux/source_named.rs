@@ -18,7 +18,7 @@
 
 use alloc::vec::Vec;
 
-use nonos_libc::mk_args;
+use nonos_libc::slice::bytes::args_into;
 
 use crate::linux::file::{key, store_read, visible};
 
@@ -27,7 +27,7 @@ const MAX_ARGS: usize = 256;
 /// The program the first argument names, and its bytes, or None.
 pub fn named(max_image: u32) -> Option<(Vec<u8>, Vec<u8>)> {
     let mut buf = [0u8; MAX_ARGS];
-    let n = mk_args(buf.as_mut_ptr(), buf.len());
+    let n = args_into(&mut buf[..]);
     if n <= 0 {
         return None;
     }

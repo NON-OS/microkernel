@@ -55,6 +55,6 @@ impl Family {
         }
         // Whether the Ctrl+C reached anyone, so the log can say it did.
         let line = interrupt_line(name, fg, took);
-        let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+        let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
     }
 }

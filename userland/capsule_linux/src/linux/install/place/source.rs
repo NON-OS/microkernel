@@ -19,7 +19,7 @@
 
 use alloc::vec::Vec;
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 use nonos_linux_pack::{Kind, Source};
 
 use super::super::record::vouch::mint;
@@ -42,7 +42,7 @@ pub(super) fn vouched(body: &[u8]) -> Option<Vec<u8>> {
     let t = mint(body);
     if t.is_none() {
         let line = b"[LINUX] installed but unvouched: no enrolled root, or may not mint\n";
-        let _ = mk_debug(line.as_ptr(), line.len());
+        let _ = debug_line(line.as_ref());
     }
     t
 }

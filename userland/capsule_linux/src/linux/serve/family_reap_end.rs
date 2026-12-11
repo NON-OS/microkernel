@@ -48,7 +48,7 @@ impl Family {
                         "[LINUX] kill refused: pid {tid} outlives its process, errno {}\n",
                         -rc
                     );
-                    let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+                    let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
                 }
             }
             let (code, signo) = ((status >> 8) & 0xff, status & 0x7f);
@@ -57,7 +57,7 @@ impl Family {
                 0 => alloc::format!("[LINUX] process {shown} exited, status {code}\n"),
                 s => alloc::format!("[LINUX] process {shown} ended by signal {s}\n"),
             };
-            let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+            let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
             if crate::linux::recent_say::worth(code, signo) {
                 crate::linux::recent_say::say();
             }

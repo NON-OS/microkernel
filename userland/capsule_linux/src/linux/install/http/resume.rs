@@ -86,5 +86,5 @@ fn ranged(path: &str, host: &str, from: usize) -> String {
 
 fn resumed(at: &str, have: usize, total: usize) {
     let line = format!("[LINUX] mirror {at}: stopped at {have} of {total} bytes, asking on\n");
-    let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+    let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
 }

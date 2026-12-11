@@ -19,7 +19,7 @@
 
 use core::sync::atomic::Ordering::Relaxed;
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use super::line::{moved, spent};
 use super::{now, BYTES, GETS, N, NET_MS, PLACE_MS, START, VERIFY_MS};
@@ -48,5 +48,5 @@ fn end() {
 }
 
 fn say(line: &str) {
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(line.as_ref());
 }

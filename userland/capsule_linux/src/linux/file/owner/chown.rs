@@ -16,7 +16,7 @@
 
 /* chown and its forms: every file is that of root, and stays so. */
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use crate::linux::abi::errno;
 use crate::linux::guest::Guest;
@@ -51,6 +51,6 @@ pub fn fchown_ids(uid: u64, gid: u64) -> u64 {
 }
 
 pub(crate) fn refused(line: &[u8]) -> u64 {
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(line.as_ref());
     errno::fail(errno::EPERM)
 }

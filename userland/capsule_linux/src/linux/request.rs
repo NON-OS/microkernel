@@ -19,7 +19,7 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use nonos_libc::mk_args;
+use nonos_libc::{mk_args, slice::bytes::args_into};
 
 use super::run_mode::{parse, Mode};
 
@@ -54,7 +54,7 @@ pub fn run_word() -> Option<Vec<u8>> {
 pub(super) fn args() -> Option<Vec<u8>> {
     let len = usize::try_from(mk_args(core::ptr::null_mut(), 0)).ok()?;
     let mut buf = alloc::vec![0u8; len];
-    let n = usize::try_from(mk_args(buf.as_mut_ptr(), buf.len())).ok()?;
+    let n = usize::try_from(args_into(&mut buf[..])).ok()?;
     buf.truncate(n.min(len));
     Some(buf)
 }

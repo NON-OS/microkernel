@@ -37,7 +37,7 @@ pub fn clone_process(guest: &mut Guest, caller: u32, a: [u64; 6]) -> Answer {
         Err(Refused::Linux(e)) => return Answer::value(errno::fail(e)),
         Err(Refused::Unserved(why)) => {
             let line = alloc::format!("[LINUX] unserved {why}, flags {flags:#x}\n");
-            let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+            let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
             return Answer::value(errno::fail(errno::ENOSYS));
         }
     };

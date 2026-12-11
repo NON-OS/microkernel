@@ -18,7 +18,7 @@
 //! from the package: `pacman:` and `deb:` say so, and a bare name is that of Alpine.
 //! The name was split when the process started (`file::family::choose`).
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use super::apps::{wanted, Wanted};
 use crate::linux::file::family::{chosen, Family};
@@ -41,7 +41,7 @@ pub fn install(pkg: &str, pin: &[u8; 32], extras: &[&str]) -> Result<(), super::
         Wanted::Tier(app) => return super::tier::install::install(app, pin),
         Wanted::UnknownTier => {
             let line = alloc::format!("[LINUX] {pkg}: no shipped Qwen tier has this name\n");
-            let _ = mk_debug(line.as_ptr(), line.len());
+            let _ = debug_line(line.as_ref());
             return Err(super::Why::MODEL_UNKNOWN);
         }
         Wanted::Package => {}

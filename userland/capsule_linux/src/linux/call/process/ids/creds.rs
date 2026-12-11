@@ -68,7 +68,7 @@ pub fn personality(persona: u64) -> u64 {
         QUERY | PER_LINUX => errno::ok(PER_LINUX),
         _ => {
             let line = b"[LINUX] refused personality: every guest runs as PER_LINUX\n";
-            let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+            let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
             errno::fail(errno::EINVAL)
         }
     }

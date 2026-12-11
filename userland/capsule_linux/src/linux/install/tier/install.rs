@@ -27,7 +27,7 @@
 use alloc::format;
 use alloc::vec::Vec;
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use super::super::apps::App;
 use super::super::model_dep::needs_fetch;
@@ -63,5 +63,5 @@ pub(super) fn refused(app: &App, why: Why) {
 }
 
 pub(super) fn say(line: &str) {
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(line.as_ref());
 }

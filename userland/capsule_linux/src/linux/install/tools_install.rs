@@ -23,7 +23,7 @@
 //! it can be run and taken out again. Proof files are not part of it, so the
 //! trust it is run under is the same as that of any installed package.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use super::auth::Verified;
 use super::http::resume::whole;
@@ -60,5 +60,5 @@ pub fn install(tool: &str, pin: &[u8; 32]) -> Result<(), Why> {
 }
 
 fn say(line: &[u8]) {
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(line.as_ref());
 }

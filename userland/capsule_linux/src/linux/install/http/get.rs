@@ -72,5 +72,5 @@ pub fn said(at: &str, path: &str, got: Option<&[u8]>) {
         Some(b) => format!("[LINUX] mirror {at}: {path}, {} bytes\n", b.len()),
         None => format!("[LINUX] mirror {at}: GET {path} gave no whole 200 reply\n"),
     };
-    let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+    let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
 }

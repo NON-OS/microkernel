@@ -37,7 +37,7 @@ pub fn unserved(number: u64) -> u64 {
     line[n..m].copy_from_slice(&tag[..m - n]);
     let end = (m + 1).min(line.len());
     line[m..end].copy_from_slice(b"\n");
-    let _ = nonos_libc::mk_debug(line.as_ptr(), end);
+    let _ = nonos_libc::slice::bytes::debug_line(&line[..end]);
     errno::fail(errno::ENOSYS)
 }
 

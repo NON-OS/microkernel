@@ -56,6 +56,6 @@ pub fn refuse(what: &str, needs: &str, code: i64) -> u64 {
     let what: alloc::string::String =
         what.chars().map(|c| if c.is_ascii_graphic() || c == ' ' { c } else { '?' }).collect();
     let line = alloc::format!("[LINUX] refused {what}: its policy does not grant {needs}\n");
-    let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+    let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
     errno::fail(code)
 }

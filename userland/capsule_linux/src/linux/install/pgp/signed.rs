@@ -28,7 +28,7 @@ pub fn signed(ring: &[Key], sig: &[u8], data: &[u8]) -> bool {
         Ok(v) => (true, format!("[LINUX] signature Verified by {}\n", hex(&v.fingerprint))),
         Err(r) => (false, format!("[LINUX] signature refused: {}\n", r.why())),
     };
-    let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+    let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
     ok
 }
 

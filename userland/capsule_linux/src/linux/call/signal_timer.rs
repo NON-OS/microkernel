@@ -52,7 +52,7 @@ pub fn setitimer(guest: &mut Guest, which: u64, new: u64, old: u64) -> u64 {
         if value == 0 {
             return put(guest, old, 0, 0);
         }
-        let _ = nonos_libc::mk_debug(UNSERVED.as_ptr(), UNSERVED.len());
+        let _ = nonos_libc::slice::bytes::debug_line(UNSERVED.as_ref());
         return errno::fail(errno::ENOSYS);
     }
     let (was, every) = arm(guest, value, interval);

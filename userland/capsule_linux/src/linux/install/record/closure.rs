@@ -24,7 +24,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use nonos_app_skeleton::clients::vfs;
-use nonos_libc::{mk_debug, mk_getpid};
+use nonos_libc::{slice::bytes::debug_line, mk_getpid};
 
 use super::super::Why;
 use crate::linux::file::family::records;
@@ -43,7 +43,7 @@ pub(in crate::linux::install) fn keep(name: &str, names: &[String]) -> Result<()
         return Ok(());
     }
     let line = b"[LINUX] its closure was not kept, so its run loads every pack\n";
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(line.as_ref());
     forget(name).then_some(()).ok_or(Why::PARTIAL)
 }
 

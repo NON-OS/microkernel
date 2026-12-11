@@ -24,6 +24,6 @@ static SAID: AtomicBool = AtomicBool::new(false);
 pub fn say_second_connection() {
     if !SAID.swap(true, Ordering::Relaxed) {
         let line = b"[WAYLAND] a second display connection refused while one is open\n";
-        let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+        let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
     }
 }

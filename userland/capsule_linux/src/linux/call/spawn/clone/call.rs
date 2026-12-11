@@ -47,7 +47,7 @@ pub fn clone(guest: &mut Guest, frame: &ForeignFrame) -> Answer {
     if let Err(e) = clone_valid(flags).and_then(|()| thread_served(flags)) {
         if e == errno::ENOSYS {
             let line = alloc::format!("[LINUX] unserved clone: a thread with flags {flags:#x}\n");
-            let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+            let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
         }
         return Answer::value(errno::fail(e));
     }

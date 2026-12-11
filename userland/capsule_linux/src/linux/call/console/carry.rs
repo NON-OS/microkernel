@@ -53,7 +53,7 @@ pub fn carry(bytes: &[u8], stream: u8) -> u64 {
         };
         last = match private {
             true => nonos_libc::mk_private_write(msg),
-            false => nonos_libc::mk_debug(msg.as_ptr(), msg.len()),
+            false => nonos_libc::slice::bytes::debug_line(msg.as_ref()),
         };
         if last < 0 {
             break;

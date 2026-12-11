@@ -33,7 +33,7 @@ pub fn timer_create(guest: &mut Guest, clock: u64, sevp: u64, out: u64) -> u64 {
         0 | 1 | 7..=9 | 11 => {}
         2 | 3 => {
             let line = b"[LINUX] unserved timer_create: no CPU-time clock\n";
-            let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+            let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
             return errno::fail(errno::ENOTSUP);
         }
         4..=6 => return errno::fail(errno::ENOTSUP),

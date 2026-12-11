@@ -49,7 +49,7 @@ pub fn outside(guest: &Guest, number: u64) -> Option<u64> {
     let bit = 1u8 << (b % 8);
     if SAID[b / 8].fetch_or(bit, Ordering::Relaxed) & bit == 0 {
         let line = alloc::format!("[LINUX] refused call {number}: outside its declared calls\n");
-        let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+        let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
     }
     Some(errno::fail(errno::EPERM))
 }

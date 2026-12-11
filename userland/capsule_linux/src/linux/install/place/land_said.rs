@@ -20,7 +20,7 @@
 use alloc::format;
 
 use nonos_app_skeleton::clients::vfs;
-use nonos_libc::{mk_debug, mk_getpid};
+use nonos_libc::{slice::bytes::debug_line, mk_getpid};
 use nonos_linux_pack::Refused;
 
 use super::super::Why;
@@ -35,7 +35,7 @@ pub(super) fn landed(name: &str, files: usize, bytes: usize, before: u32) {
         "[LINUX] {name}: {files} file(s) in one pack of {bytes} bytes; store names {before} -> {}\n",
         names()
     );
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(line.as_ref());
 }
 
 pub(super) fn refused(name: &str, why: Refused) -> Why {
@@ -53,6 +53,6 @@ pub(super) fn refused(name: &str, why: Refused) -> Why {
 
 pub(super) fn say(name: &str, why: &str) {
     let line = format!("[LINUX] {name}: {why}; nothing of it is written\n");
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(line.as_ref());
     super::super::refuse::tell(name, "", why);
 }

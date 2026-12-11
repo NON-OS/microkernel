@@ -17,7 +17,7 @@
 //! How much memory this process takes, decided from its arguments before
 //! anything is allocated.
 
-use nonos_libc::{heap_init, heap_init_sized, mk_args};
+use nonos_libc::{heap_init, heap_init_sized, slice::bytes::args_into};
 
 use super::program_max::PROGRAM_MAX;
 
@@ -39,10 +39,10 @@ const SPARE_KB: u64 = 2 << 20;
 
 pub fn init() {
     let mut buf = [0u8; nonos_libc::ARGV_BYTES_MAX];
-    let n = mk_args(buf.as_mut_ptr(), buf.len());
+    let n = args_into(&mut buf[..]);
     if super::heap_choice::first_word(&buf, n).is_none() && n > 0 {
         let line = b"[LINUX] arguments longer than 4 KiB: taking the run heap\n";
-        let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+        let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
     }
     if super::heap_choice::is_install(&buf, n) {
         // Twice that with memory to spare: one package is placed at about
@@ -54,7 +54,7 @@ pub fn init() {
         // The index of Alpine still fits the default; a larger one fails where
         // it is read, with that reason, instead of here without one.
         let line = b"[LINUX] no room for a large index, installing in the default heap\n";
-        let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+        let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
     } else if spare() && heap_init_sized(LARGE_HEAP).is_ok() {
         return;
     }
@@ -62,7 +62,7 @@ pub fn init() {
         return;
     }
     let line = b"[LINUX] no room for a 40 MiB heap, running in the default 16 MiB\n";
-    let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+    let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
     let _ = heap_init();
 }
 

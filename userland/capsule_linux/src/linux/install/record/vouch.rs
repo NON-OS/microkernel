@@ -82,6 +82,6 @@ fn sign(bytes: &[u8]) -> Option<Vec<u8>> {
 pub(in crate::linux::install) fn vouch_elf(at: &[u8], body: &[u8]) {
     if body.starts_with(b"\x7fELF") && !vouch(at, body) {
         let line = b"[LINUX] installed but unvouched: no enrolled root, or may not mint\n";
-        let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+        let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
     }
 }

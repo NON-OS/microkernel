@@ -10,7 +10,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use nonos_app_image::{ChunkList, Head, Role};
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use super::super::auth::Verified;
 use super::super::place::all::unpack_member;
@@ -105,5 +105,5 @@ pub(super) fn refused(why: &str) -> Why {
 
 pub(super) fn say(line: &str) {
     let line = alloc::format!("[LINUX] image: {line}\n");
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(line.as_ref());
 }

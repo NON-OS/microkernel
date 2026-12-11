@@ -19,7 +19,7 @@
 use alloc::vec::Vec;
 
 use nonos_app_skeleton::clients::vfs;
-use nonos_libc::{mk_debug, mk_getpid};
+use nonos_libc::{slice::bytes::debug_line, mk_getpid};
 
 use super::super::manifest::{decode, encode, Manifest};
 use crate::linux::file::family::records;
@@ -48,7 +48,7 @@ pub(in super::super) fn write(name: &str, m: &Manifest) -> bool {
         super::held::kept(name, m);
     } else {
         let line = b"[LINUX] what it wrote could not be recorded, so it is taken out again\n";
-        let _ = mk_debug(line.as_ptr(), line.len());
+        let _ = debug_line(line.as_ref());
     }
     kept
 }

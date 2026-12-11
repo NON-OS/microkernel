@@ -111,7 +111,7 @@ pub fn kept(scene: &mut super::scene::Scene, id: u32) {
 
 /// A pool not made says why: else the client fails later, on no object.
 fn refused(line: &[u8]) {
-    let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+    let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
 }
 
 pub(super) fn take_fd(guest: &mut Guest) -> Option<u32> {

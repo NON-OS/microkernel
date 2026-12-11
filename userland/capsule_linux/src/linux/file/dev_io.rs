@@ -46,7 +46,7 @@ pub fn read(guest: &mut Guest, fd: u64, buf: u64, len: u64) -> u64 {
     let step = if random { KERNEL_RANDOM_MAX.min(MAX_SPAN) } else { MAX_SPAN };
     let fill = |n: usize| {
         let mut bytes = vec![0u8; n];
-        let given = !random || nonos_libc::crypto_random(bytes.as_mut_ptr(), n) >= 0;
+        let given = !random || nonos_libc::random_fill(&mut bytes[..n]) >= 0;
         given.then_some(bytes)
     };
     let mut put = |at: u64, bytes: &[u8]| guest.write(buf + at, bytes) >= bytes.len() as i64;

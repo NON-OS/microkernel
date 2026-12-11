@@ -33,7 +33,7 @@ pub fn reachable(at: &str) -> Result<(), Why> {
         None => Ok(()),
         Some(why) => {
             let line = format!("[LINUX] mirror {at}: not reachable now: {why}\n");
-            let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+            let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
             Err(Why::NO_NETWORK)
         }
     }

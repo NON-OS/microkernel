@@ -59,7 +59,7 @@ pub fn report(p: &Guest, w: &ChildWait, child: Option<(u32, i32)>, value: u64) -
 fn zero_rusage(p: &Guest, at: u64) -> bool {
     if !RUSAGE_SAID.swap(true, Ordering::Relaxed) {
         let line = b"[LINUX] rusage: no CPU time is reported for a guest, written as zero\n";
-        let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+        let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
     }
     p.write(at, &[0u8; RUSAGE_LEN]) > 0
 }

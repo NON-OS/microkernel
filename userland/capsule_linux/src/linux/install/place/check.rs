@@ -24,7 +24,7 @@
 use alloc::format;
 use alloc::vec::Vec;
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use super::super::member::image::shadows;
 use super::super::member::name::member_refused;
@@ -73,6 +73,6 @@ pub(super) fn check(entries: &[Entry], pkg: &str, pieces: bool) -> Result<(), Wh
 fn refuse(pkg: &str, member: &[u8], why: &str) -> Result<(), Why> {
     let member = alloc::string::String::from_utf8_lossy(member);
     let line = format!("[LINUX] {pkg}: refused member {member}: {why}; nothing of it is written\n");
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(line.as_ref());
     Err(Why::REFUSED)
 }

@@ -47,7 +47,7 @@ pub fn bind(path: &[u8], image: &[u8]) -> Result<AppIdentity, &'static str> {
     let policy = choose(&program, TABLE, file.as_deref())?;
     let app = AppIdentity::bound(policy, row.map(|r| r.dests));
     let line = bound_line(from, &policy.listing_id, policy.mask, app.mask);
-    let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+    let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
     Ok(app)
 }
 

@@ -26,7 +26,7 @@
 use alloc::format;
 use alloc::vec::Vec;
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use super::super::market::take::take_out;
 use super::super::Why;
@@ -47,7 +47,7 @@ pub(super) fn undo(name: &str, landed: &[Vec<u8>], why: &str) {
         landed.len() - left,
         landed.len()
     );
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(line.as_ref());
 }
 
 /// The failure of the install once `failed` files, or the link table, would not

@@ -22,7 +22,7 @@
 //! answer is kept for the input pump, which reads the inbox itself only
 //! when nothing is served, so neither takes and drops those of the other.
 
-use nonos_libc::ipc::{mk_ipc_recv_req, mk_ipc_reply_to, IpcReqMeta, MK_IPC_NO_WAIT};
+use nonos_libc::ipc::{mk_ipc_recv_req, ipc_reply_to, IpcReqMeta, MK_IPC_NO_WAIT};
 use nonos_libc::mk_uptime_ms;
 use nonos_serve_wire::EBADF;
 
@@ -83,5 +83,5 @@ fn next(buf: &mut [u8], meta: &mut IpcReqMeta) -> Option<usize> {
 }
 
 fn reply(request: u64, frame: &[u8]) {
-    let _ = mk_ipc_reply_to(request, frame.as_ptr(), frame.len());
+    let _ = ipc_reply_to(request, frame.as_ref());
 }

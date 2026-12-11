@@ -26,7 +26,7 @@ static NO_HEAP: AtomicBool = AtomicBool::new(false);
 pub(super) fn outgrown() {
     if !SAID.swap(true, Ordering::Relaxed) {
         let line = b"[WAYLAND] a frame outgrew its surface; a new one is made\n";
-        let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+        let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
     }
 }
 
@@ -35,6 +35,6 @@ pub(super) fn outgrown() {
 pub(in crate::linux::wayland::present) fn no_heap(bytes: usize) {
     if !NO_HEAP.swap(true, Ordering::Relaxed) {
         let line = alloc::format!("[WAYLAND] no room for a {bytes} byte frame, not shown\n");
-        let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+        let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
     }
 }

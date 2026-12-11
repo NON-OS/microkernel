@@ -29,7 +29,7 @@ pub fn open_stream_to(ip: &str) -> Option<u32> {
         true => {
             let line =
                 alloc::format!("[LINUX] mirror {ip} is on the local network: reached directly\n");
-            let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+            let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
             KIND_STREAM
         }
         false => KIND_MIXNET,
@@ -61,7 +61,7 @@ fn failed<T>(step: &str, to: &str, status: Option<u16>) -> Option<T> {
         Some(code) => alloc::format!("[LINUX] mirror {to}: {step} refused, status {code}\n"),
         None => alloc::format!("[LINUX] mirror {to}: {step} got no reply\n"),
     };
-    let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+    let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
     None
 }
 

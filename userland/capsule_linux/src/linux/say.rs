@@ -17,12 +17,12 @@
 //! What the personality says, through its debug channel: `say` for what went
 //! wrong and for what a guest prints, `note` for how a run is going.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 /// The kernel takes at most 256 bytes a call and drops a longer line whole.
 pub(super) fn say(line: &[u8]) {
     for piece in line.chunks(256) {
-        let _ = mk_debug(piece.as_ptr(), piece.len());
+        let _ = debug_line(piece.as_ref());
     }
 }
 

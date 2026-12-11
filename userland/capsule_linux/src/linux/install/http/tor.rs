@@ -38,7 +38,7 @@ pub(super) fn down() -> Option<&'static str> {
                 /* Each step once on the log, so a slow bootstrap is seen to move. */
                 if said != Some(h) {
                     let line = alloc::format!("[LINUX] waiting for Tor: {}\n", line(h));
-                    let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+                    let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
                     said = Some(h);
                 }
                 mk_idle_ms(GAP_MS as u64);
@@ -69,7 +69,7 @@ fn unavailable(why: u8) -> &'static str {
 fn anon_port() -> u32 {
     let (mut port, mut pid) = (0u32, 0u32);
     let name = b"net.anon";
-    let rc = nonos_libc::mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);
+    let rc = nonos_libc::slice::service::service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid));
     if rc < 0 || pid == 0 {
         0
     } else {

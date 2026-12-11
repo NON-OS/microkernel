@@ -21,7 +21,7 @@
 
 use alloc::vec::Vec;
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use super::super::record::program::forget;
 use super::super::{install, uninstall, Why};
@@ -57,5 +57,5 @@ pub(super) fn refused(why: &str) -> Why {
 }
 
 fn say(line: &str) {
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(line.as_ref());
 }

@@ -29,6 +29,6 @@ pub(super) fn made_file(path: &[u8], writing: bool, flags: u64) -> Fd {
 
 pub(super) fn refuse(why: &str) -> u64 {
     let line = alloc::format!("[LINUX] refused {why}\n");
-    let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+    let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
     errno::fail(errno::EACCES)
 }

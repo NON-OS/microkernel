@@ -48,6 +48,6 @@ pub fn refused(number: u64) -> Option<u64> {
     let name = why.split(':').next().unwrap_or(why);
     crate::linux::boxed::note(crate::linux::boxed::Kind::Barred, name.as_bytes());
     let line = alloc::format!("[LINUX] refused {why}\n");
-    let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+    let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
     Some(errno::fail(*code))
 }

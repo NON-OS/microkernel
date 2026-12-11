@@ -18,7 +18,7 @@
 
 use alloc::format;
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use super::super::model_remove::{remove_not_started, removed};
 use super::super::Why;
@@ -35,5 +35,5 @@ pub(super) fn tier(pkg: &str, tier: &str) -> Result<(), Why> {
 }
 
 pub(super) fn say(line: &str) {
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(line.as_ref());
 }

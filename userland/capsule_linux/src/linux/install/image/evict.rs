@@ -26,7 +26,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use nonos_app_skeleton::clients::vfs;
-use nonos_libc::{mk_debug, mk_getpid};
+use nonos_libc::{slice::bytes::debug_line, mk_getpid};
 
 use super::super::record::closure::closure;
 use super::super::timing;
@@ -59,7 +59,7 @@ pub fn prune(keep: &[u8; 32]) {
         let dir = [DIR, b"/", hex(&pin).as_bytes()].concat();
         if vfs::rmdir(pid, &dir, true).is_ok() {
             let line = alloc::format!("[LINUX] image: dropped a cached image, {}\n", hex(&pin));
-            let _ = mk_debug(line.as_ptr(), line.len());
+            let _ = debug_line(line.as_ref());
         }
     }
 }

@@ -20,7 +20,7 @@
 
 use alloc::format;
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 pub(super) fn say(files: usize, links: usize, linked: Option<usize>, dropped: u32) {
     let written = match linked {
@@ -30,5 +30,5 @@ pub(super) fn say(files: usize, links: usize, linked: Option<usize>, dropped: u3
     let line = format!(
         "[LINUX] unpacked files={files} links={links} linked={written} dropped={dropped}\n"
     );
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(line.as_ref());
 }

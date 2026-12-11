@@ -58,7 +58,7 @@ pub fn fetch(
 }
 
 fn refuse(line: &[u8]) {
-    let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+    let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
 }
 
 /// For the person who asked only (refuse::tell): never on the debug line.

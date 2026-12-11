@@ -22,7 +22,7 @@ use core::ptr::null_mut;
 use core::sync::atomic::AtomicPtr;
 use core::sync::atomic::Ordering::{AcqRel, Acquire};
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use crate::linux::file::{key, store_read};
 use crate::linux::whole::{ask, whole};
@@ -70,7 +70,7 @@ fn read() -> Option<Vec<u8>> {
         Ok(Some(bytes)) if !bytes.is_empty() => Some(with_extra(bytes)),
         _ => {
             let line = b"[WAYLAND] no keymap in the store, keys will carry no symbols\n";
-            let _ = mk_debug(line.as_ptr(), line.len());
+            let _ = debug_line(line.as_ref());
             None
         }
     }
@@ -81,7 +81,7 @@ fn read() -> Option<Vec<u8>> {
 fn with_extra(bytes: Vec<u8>) -> Vec<u8> {
     super::keymap_extra::extend(&bytes).unwrap_or_else(|| {
         let line = b"[WAYLAND] keymap not laid out as expected: no keys beyond US\n";
-        let _ = mk_debug(line.as_ptr(), line.len());
+        let _ = debug_line(line.as_ref());
         bytes
     })
 }

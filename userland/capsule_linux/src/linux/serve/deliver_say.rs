@@ -21,7 +21,7 @@
 /// thread of a process still, which it does not offer a supervisor.
 pub fn stop_unserved(signum: u8) {
     let line = alloc::format!("[LINUX] unserved stop: signal {signum} does not stop a guest\n");
-    let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+    let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
 }
 
 /// SIGURG: The runtime of Go sends it to its own threads to preempt a goroutine,

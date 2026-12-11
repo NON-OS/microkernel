@@ -24,7 +24,7 @@ pub const RANDOM_LEN: u64 = 16;
 /// predict is not a guard.
 pub fn random() -> Option<[u8; RANDOM_LEN as usize]> {
     let mut out = [0u8; RANDOM_LEN as usize];
-    match nonos_libc::crypto_random(out.as_mut_ptr(), out.len()) {
+    match nonos_libc::random_fill(&mut out[..]) {
         n if n < 0 => None,
         _ => Some(out),
     }
