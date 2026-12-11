@@ -20,5 +20,6 @@ use crate::memory::addr::PhysAddr;
 /// switch flushed nothing, so one process could hit the entries of another.
 #[inline(always)]
 pub(super) unsafe fn switch(root: PhysAddr) {
-    crate::arch::aarch64::mmu::asid::switch_root(root.as_u64());
+    // SAFETY: `root` per the contract of this fn, the same as those of switch_root.
+    unsafe { crate::arch::aarch64::mmu::asid::switch_root(root.as_u64()) }
 }

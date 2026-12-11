@@ -22,12 +22,15 @@ const CPACR_FPEN_MASK: u64 = 0b11 << 20;
 
 pub fn enable() {
     let mut cpacr: u64;
+    // SAFETY: EL1 reads its own CPACR_EL1; the read changes no state.
     unsafe {
         asm!("mrs {}, cpacr_el1", out(reg) cpacr, options(nomem, nostack));
     }
     cpacr = (cpacr & !CPACR_FPEN_MASK) | CPACR_FPEN_FULL;
     // No `nomem`: callers use the vector registers straight after, and a load
     // into one must not be moved above the write that stops it trapping.
+    // SAFETY: EL1 writes its own CPACR_EL1, changing only FPEN: FP and SIMD
+    // stop trapping, which no state depends on. The ISB orders it.
     unsafe {
         asm!("msr cpacr_el1, {}", "isb", in(reg) cpacr, options(nostack));
     }
@@ -35,10 +38,13 @@ pub fn enable() {
 
 pub fn disable() {
     let mut cpacr: u64;
+    // SAFETY: EL1 reads its own CPACR_EL1; the read changes no state.
     unsafe {
         asm!("mrs {}, cpacr_el1", out(reg) cpacr, options(nomem, nostack));
     }
     cpacr = (cpacr & !CPACR_FPEN_MASK) | CPACR_FPEN_TRAP;
+    // SAFETY: EL1 writes its own CPACR_EL1, changing only FPEN: later FP or
+    // SIMD use traps, which the trap handler takes as a lazy-FPU fault.
     unsafe {
         asm!("msr cpacr_el1, {}", "isb", in(reg) cpacr, options(nomem, nostack));
     }

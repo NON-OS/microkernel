@@ -26,6 +26,8 @@ pub fn try_enable_for_current_task() -> bool {
 
     enable();
 
+    // SAFETY: FP and SIMD were enabled just above, so the register loads
+    // do not trap, and `slot.ctx` is the saved state of the current task.
     unsafe { restore(&slot.ctx) };
     slot.enabled = true;
 

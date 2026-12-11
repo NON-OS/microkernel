@@ -56,7 +56,10 @@ pub(super) fn try_first_entry(pcb: Arc<ProcessControlBlock>, pid: u32) -> Option
         // A thread shares the inherited address space of its parent and has no
         // ASID entry of its own, so the per-pid lookup misses. Load the
         // inherited CR3 directly (single-core: no per-asid TLB scoping).
-        crate::memory::paging::tlb::set_cr3(crate::memory::PhysAddr::new(cr3v));
+        // SAFETY: `cr3v` is the root stored in the PCB when the process
+        // address space was built (kernel half mapped); the PCB is live, so
+        // the space it names has not been torn down.
+        unsafe { crate::memory::paging::tlb::set_cr3(crate::memory::PhysAddr::new(cr3v)) };
     }
 
     CURRENT_PID.store(pid, Ordering::SeqCst);

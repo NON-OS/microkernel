@@ -23,7 +23,15 @@ use super::mask::mask_all_internal;
 use super::state::*;
 use crate::memory::proof::{self, CapTag};
 
+/// # Safety
+/// Once, at boot, with interrupts off, and with IDT vectors installed for
+/// `master_offset..+8` and `slave_offset..+8`.
 pub unsafe fn init(master_offset: u8, slave_offset: u8) -> PicResult<()> {
+    // SAFETY: the 8259 ports are those of this driver, and the ICW sequence below
+    // is the one the 8259 takes after ICW1. ICW1 clears the mask, but
+    // interrupts are off (this fn contract), so nothing is taken before
+    // mask_all_internal masks every line again. The IMCR write routes
+    // legacy interrupts to the APIC. None of it touches memory.
     unsafe {
         if INITIALIZED.swap(true, Ordering::SeqCst) {
             return Err(PicError::AlreadyInitialized);
@@ -70,7 +78,10 @@ pub unsafe fn init(master_offset: u8, slave_offset: u8) -> PicResult<()> {
     }
 }
 
+/// # Safety
+/// As init, for vectors 0x20..0x30.
 pub unsafe fn init_default() -> PicResult<()> {
+    // SAFETY: the contract of the init, with the default offsets.
     unsafe { init(0x20, 0x28) }
 }
 
@@ -79,6 +90,8 @@ pub fn disable_hard() {
         return;
     }
 
+    // SAFETY: masking every line and selecting the IRR for reads only stop
+    // the 8259 raising interrupts; the ports are those of this driver.
     unsafe {
         mask_all_internal();
         outb(PIC1_CMD, OCW3_READ_IRR);
@@ -88,7 +101,11 @@ pub fn disable_hard() {
     proof::audit_phys_alloc(0x8259_0001, 0, CapTag::KERNEL);
 }
 
+/// # Safety
+/// At boot, with interrupts off: legacy lines move to the APIC.
 unsafe fn try_route_imcr_to_apic() {
+    // SAFETY: 0x22/0x23 are the IMCR index and data ports; on a machine
+    // without one the writes go nowhere. Neither touches memory.
     unsafe {
         outb(IMCR_INDEX, IMCR_SEL);
         outb(IMCR_DATA, IMCR_ROUTE_APIC);

@@ -42,8 +42,11 @@ pub fn get_current_cr3() -> PhysAddr {
     tlb::get_cr3()
 }
 
-pub fn set_cr3(page_table_pa: PhysAddr) {
-    tlb::set_cr3(page_table_pa);
+/// # Safety
+/// As tlb::set_cr3: `page_table_pa` is a live root mapping the kernel.
+pub unsafe fn set_cr3(page_table_pa: PhysAddr) {
+    // SAFETY: the root contract is this fn, passed on.
+    unsafe { tlb::set_cr3(page_table_pa) }
 }
 
 pub fn enable_write_protection() {

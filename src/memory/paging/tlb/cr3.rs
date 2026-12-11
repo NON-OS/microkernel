@@ -37,7 +37,12 @@ pub fn get_cr3() -> PhysAddr {
 /// tagged invalidation buys nothing on this path even once `enable_pcid` has
 /// turned it on. Wiring the id through is a behaviour change and wants a
 /// measurement, not a guess.
+///
+/// # Safety
+/// `page_table_pa` is the root of a live table that maps the running
+/// kernel and outlives its use on this CPU.
 #[inline]
-pub fn set_cr3(page_table_pa: PhysAddr) {
-    crate::arch::paging::write_root(page_table_pa.as_u64(), 0);
+pub unsafe fn set_cr3(page_table_pa: PhysAddr) {
+    // SAFETY: the root contract is this fn, passed on.
+    unsafe { crate::arch::paging::write_root(page_table_pa.as_u64(), 0) }
 }

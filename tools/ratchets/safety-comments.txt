@@ -89,8 +89,6 @@ bare 2 src/arch/aarch64/exceptions/handlers/serror.rs
 bare 2 src/arch/aarch64/exceptions/handlers/sync.rs
 bare 1 src/arch/aarch64/exceptions/install.rs
 bare 1 src/arch/aarch64/fpu/current.rs
-bare 4 src/arch/aarch64/fpu/enable.rs
-bare 1 src/arch/aarch64/fpu/lazy.rs
 bare 1 src/arch/aarch64/fpu/pcb_slot.rs
 bare 1 src/arch/aarch64/fpu/restore.rs
 bare 1 src/arch/aarch64/fpu/save.rs
@@ -110,7 +108,6 @@ bare 3 src/arch/aarch64/mmu/tlb.rs
 bare 1 src/arch/aarch64/mmu/trampoline/install.rs
 bare 3 src/arch/aarch64/mmu/translation/asid.rs
 bare 1 src/arch/aarch64/mmu/translation/stage.rs
-bare 4 src/arch/aarch64/mmu/ttbr.rs
 bare 1 src/arch/aarch64/mmu/unmap.rs
 bare 1 src/arch/aarch64/psci/calls/system.rs
 bare 2 src/arch/aarch64/security/mte/control.rs
@@ -202,7 +199,6 @@ bare 2 src/arch/x86_64/cpu/msr_core.rs
 bare 1 src/arch/x86_64/cpu/state_init.rs
 bare 3 src/arch/x86_64/cpu/tsc.rs
 bare 2 src/arch/x86_64/gdt/ops_init.rs
-bare 4 src/arch/x86_64/gdt/ops_stack.rs
 bare 1 src/arch/x86_64/gdt/percpu_load.rs
 bare 2 src/arch/x86_64/gdt/segments.rs
 bare 1 src/arch/x86_64/gdt/syscall.rs
@@ -219,7 +215,6 @@ bare 2 src/arch/x86_64/interrupt/ioapic/ops_query.rs
 bare 1 src/arch/x86_64/interrupt/ioapic/ops_route/mask.rs
 bare 1 src/arch/x86_64/interrupt/ioapic/ops_route/program_route.rs
 bare 1 src/arch/x86_64/interrupt/ioapic/ops_route/retarget.rs
-bare 4 src/arch/x86_64/interrupt/pic/init.rs
 bare 3 src/arch/x86_64/interrupt/pic/mask_bulk.rs
 bare 2 src/arch/x86_64/interrupt/pic/mask_ops.rs
 bare 2 src/arch/x86_64/interrupt/pic/ops_aeoi.rs

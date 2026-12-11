@@ -47,14 +47,20 @@ fn with_pool<T>(f: impl FnOnce(&mut Pool) -> T) -> T {
 /// loaded it. A root on the shared ASID drops that the entries of ASID from this
 /// CPU after the load: another root may have left them here. No other
 /// the entries of the root are touched, so nothing else pays for the switch.
-pub fn switch_root(root: u64) {
+///
+/// # Safety
+/// `root` is a live table that maps the running kernel and outlives its
+/// use on this CPU.
+pub unsafe fn switch_root(root: u64) {
     // SAFETY: the address of the kernel root, read only.
     let kernel = root == unsafe { state::l0_addr() };
     let tag = if kernel { Tag::Own(0) } else { with_pool(|p| p.tag(root)) };
     match tag {
-        Tag::Own(asid) => ttbr::set_ttbr0(root, asid),
+        // SAFETY: `root` per the contract of this fn.
+        Tag::Own(asid) => unsafe { ttbr::set_ttbr0(root, asid) },
         Tag::Shared(asid) => {
-            ttbr::set_ttbr0(root, asid);
+            // SAFETY: `root` per the contract of this fn.
+            unsafe { ttbr::set_ttbr0(root, asid) };
             // SAFETY: TLB maintenance for this CPU entries of one ASID.
             unsafe {
                 asm!("tlbi aside1, {}", "dsb nsh", "isb", in(reg) u64::from(asid) << 48, options(nostack));

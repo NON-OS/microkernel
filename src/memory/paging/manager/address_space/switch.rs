@@ -35,5 +35,7 @@ pub(in crate::memory::paging::manager) fn load_root(asid: u32, root: u64) {
     // store would skip a cpu already caching the entries it replaces.
     crate::smp::percpu::set_active_asid(asid);
     core::sync::atomic::fence(core::sync::atomic::Ordering::SeqCst);
-    crate::arch::paging::write_root(root, (root & 0xFFF) as u16);
+    // SAFETY: `root` comes from the directory, which names a root built by
+    // create_address_space (kernel half mapped) until cleanup takes it.
+    unsafe { crate::arch::paging::write_root(root, (root & 0xFFF) as u16) };
 }

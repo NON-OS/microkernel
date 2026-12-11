@@ -60,7 +60,10 @@ pub(super) fn try_resume(pcb: Arc<ProcessControlBlock>, pid: u32) -> Option<Arc<
 
     let cr3v = pcb.cr3.load(Ordering::Relaxed);
     if cr3v != 0 && switch_to_process_address_space(pid).is_err() {
-        crate::memory::paging::tlb::set_cr3(crate::memory::PhysAddr::new(cr3v));
+        // SAFETY: `cr3v` is the root stored in the PCB when the process
+        // address space was built (kernel half mapped); the PCB is live, so
+        // the space it names has not been torn down.
+        unsafe { crate::memory::paging::tlb::set_cr3(crate::memory::PhysAddr::new(cr3v)) };
     }
 
     CURRENT_PID.store(pid, Ordering::SeqCst);

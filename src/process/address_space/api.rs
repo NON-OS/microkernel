@@ -29,7 +29,9 @@ pub fn switch_address_space(space: &AddressSpace) {
     // identifies the space. Skipping the write when it already matches avoids
     // the flush that installing a root costs.
     if crate::arch::paging::read_root() != new_cr3 & !0xFFF {
-        crate::arch::paging::write_root(new_cr3, (new_cr3 & 0xFFF) as u16);
+        // SAFETY: an AddressSpace holds a root its constructor built with the
+        // kernel half mapped, and `space` is borrowed live for the call.
+        unsafe { crate::arch::paging::write_root(new_cr3, (new_cr3 & 0xFFF) as u16) };
         CURRENT_ADDRESS_SPACE.store(space.pml4_phys.as_u64(), Ordering::SeqCst);
     }
 }

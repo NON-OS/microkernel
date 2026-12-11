@@ -53,8 +53,12 @@ pub fn read_root() -> u64 {
 /// architecture carries the address-space id in the same register. On x86_64
 /// the id rides in CR3[11:0] as a PCID; passing 0 keeps the classic behaviour
 /// of flushing the non-global TLB entries on every write.
+///
+/// # Safety
+/// `root_pa` is the root of a live page table that maps the running kernel
+/// (its text, stack and directmap) and outlives its use on this CPU.
 #[inline]
-pub fn write_root(root_pa: u64, asid: u16) {
+pub unsafe fn write_root(root_pa: u64, asid: u16) {
     #[cfg(target_arch = "x86_64")]
     {
         let value = (root_pa & !0xFFF) | (asid as u64 & 0xFFF);
@@ -70,7 +74,8 @@ pub fn write_root(root_pa: u64, asid: u16) {
     #[cfg(target_arch = "aarch64")]
     {
         let _ = asid;
-        crate::arch::aarch64::mmu::asid::switch_root(root_pa & 0x0000_FFFF_FFFF_F000);
+        // SAFETY: the root contract is this fn, passed on.
+        unsafe { crate::arch::aarch64::mmu::asid::switch_root(root_pa & 0x0000_FFFF_FFFF_F000) };
     }
     // riscv64 runs every address space under ASID 0, for the reason aarch64
     // ignores `asid`: the ids of the manager are not hardware ASIDs. write_satp
