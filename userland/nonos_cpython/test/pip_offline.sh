@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# pip as NONOS ships it, run on this host: from the wheel CPython bundles,
+# under the pip.conf the image carries, with no network. With the shipped
+# configuration pip asks no index, so a package no wheelhouse holds fails
+# at once; one in a wheelhouse --find-links names installs. The device
+# own run is the gate of the booted image (test/cpython-smoke.steps).
+#   userland/nonos_cpython/test/pip_offline.sh OUT  (an OUT build.sh wrote)
+set -euo pipefail
+
+HERE="$(cd "$(dirname "$0")/.." && pwd)"
+OUT="$(cd "${1:?an OUT build.sh wrote}" && pwd)"
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+PIP="$(ls "$OUT"/lib/python3.*/wheels/pip-*-py3-none-any.whl)"
+cmp -s "$HERE/pip.conf" "$OUT/pip.conf" || { echo "pip_offline: OUT/pip.conf is not pip.conf" >&2; exit 1; }
+[ "$(cat "$OUT"/lib/python3.*/site-packages/pip.pth)" = "/usr/lib/${PIP#"$OUT/lib/"}" ] ||
+	{ echo "pip_offline: pip.pth does not name the wheel at its place on NONOS" >&2; exit 1; }
+
+# A wheel of one module, made here, in a wheelhouse of its own.
+mkdir -p "$WORK/house"
+python3 -I - "$WORK/house/nonos_demo-1.0-py3-none-any.whl" <<'PY'
+import base64, hashlib, sys, zipfile
+files = {"nonos_demo.py": b"VALUE = 42\n",
+         "nonos_demo-1.0.dist-info/METADATA": b"Metadata-Version: 2.1\nName: nonos-demo\nVersion: 1.0\n",
+         "nonos_demo-1.0.dist-info/WHEEL": b"Wheel-Version: 1.0\nGenerator: hand\nRoot-Is-Purelib: true\nTag: py3-none-any\n"}
+def digest(b):
+    return "sha256=" + base64.urlsafe_b64encode(hashlib.sha256(b).digest()).rstrip(b"=").decode()
+record = "".join(f"{n},{digest(b)},{len(b)}\n" for n, b in files.items()) + "nonos_demo-1.0.dist-info/RECORD,,\n"
+with zipfile.ZipFile(sys.argv[1], "w") as z:
+    for n, b in files.items():
+        z.writestr(n, b)
+    z.writestr("nonos_demo-1.0.dist-info/RECORD", record)
+PY
+
+run() { PIP_CONFIG_FILE="$OUT/pip.conf" python3 -I "$PIP/pip" "$@"; }
+# No index, no wheel: refused, and said so without a network attempt.
+if run install --target "$WORK/t1" nonos-demo > "$WORK/none.log" 2>&1; then
+	echo "pip_offline: installed with no wheel to install" >&2; exit 1
+fi
+grep -q "No matching distribution" "$WORK/none.log" || { cat "$WORK/none.log" >&2; exit 1; }
+if grep -qiE "https?://" "$WORK/none.log"; then
+	echo "pip_offline: pip named an index" >&2; exit 1
+fi
+run install --target "$WORK/t2" --find-links "$WORK/house" nonos-demo > "$WORK/one.log" 2>&1 ||
+	{ cat "$WORK/one.log" >&2; exit 1; }
+[ "$(PYTHONPATH="$WORK/t2" python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import nonos_demo; print(nonos_demo.VALUE)' "$WORK/t2")" = 42 ]
+echo "pip_offline: $(basename "$PIP") offline: no index asked, a wheelhouse installs"

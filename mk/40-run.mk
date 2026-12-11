@@ -106,12 +106,18 @@ NONOS_STORE_DEV_ENTRIES := \
 		--entry /capsules/attack.zk_trailer.bin=$(attack_ATTESTATION)
 
 # CPython standard library and the files getpath looks for under its /usr
-# prefix (userland/capsule_cpython), from the build beside the interpreter.
+# prefix (userland/capsule_cpython), from the build beside the interpreter,
+# and pip offline: the wheel CPython 3.14.10 bundles, the .pth putting it on
+# the path and the pip.conf keeping it to the wheelhouse.
+CPYTHON_PIP_WHEEL := pip-26.2.2-py3-none-any.whl
 NONOS_STORE_DEMO_ENTRIES += \
 		--entry /usr/lib/python314.zip=target/upstream-cpython/lib/python314.zip \
 		--entry /usr/lib/python3.14/os.py=target/upstream-cpython/lib/python3.14/os.py \
 		--entry /usr/lib/python3.14/lib-dynload/README=target/upstream-cpython/lib/python3.14/lib-dynload/README \
-		--entry /usr/lib/python3.14/build-details.json=target/upstream-cpython/lib/python3.14/build-details.json
+		--entry /usr/lib/python3.14/build-details.json=target/upstream-cpython/lib/python3.14/build-details.json \
+		--entry /usr/lib/python3.14/wheels/$(CPYTHON_PIP_WHEEL)=target/upstream-cpython/lib/python3.14/wheels/$(CPYTHON_PIP_WHEEL) \
+		--entry /usr/lib/python3.14/site-packages/pip.pth=target/upstream-cpython/lib/python3.14/site-packages/pip.pth \
+		--entry /usr/pip.conf=target/upstream-cpython/pip.conf
 
 # The test suite of CPython, one zip, and nonos_regrtest.py, which unpacks it under
 # /tmp and runs it a module at a time (userland/nonos_cpython). Some 10 MiB

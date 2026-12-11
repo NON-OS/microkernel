@@ -1,7 +1,9 @@
 # CPython's first run on a development image (tools/nonos-dev-image), driven
 # with tools/nonos-drive: first-boot setup as libc-test.steps walks it, then
-# the Terminal runs cpython on a few one-liners. Its output is on the
-# Terminal and, since the capsule holds Debug, in serial.log.
+# the Terminal runs cpython on a few one-liners, then pip from its wheel:
+# its version, and an install no wheelhouse holds, refused with no index
+# asked. Its output is on the Terminal and, since the capsule holds Debug,
+# in serial.log.
 until:[SETUP-WIZARD] capsule spawned:1800
 wait:360
 key:ret
@@ -66,3 +68,11 @@ type:cpython -c "import threading; t = threading.Thread(target=print, args=(7,))
 key:ret
 wait:60
 shot:py-05
+type:cpython -m pip --version
+key:ret
+wait:60
+shot:py-06
+type:cpython -m pip install nothing-installed-here
+key:ret
+wait:60
+shot:py-07
