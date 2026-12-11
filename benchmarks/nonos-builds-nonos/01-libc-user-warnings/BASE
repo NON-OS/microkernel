@@ -1,0 +1,7 @@
+# The crate, the kernel file it mounts by #[path], the two user targets it
+# is built for, and the toolchain pin.
+userland/libc
+userland/aarch64-nonos-user.json
+userland/x86_64-nonos-user.json
+rust-toolchain.toml
+src/hardware/broker/acpi/dgon_wire.rs
