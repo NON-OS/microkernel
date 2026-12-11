@@ -23,12 +23,19 @@ use crate::browser::dom::Dom;
 
 use super::ffi::{cdup, cstr, dom};
 
+/* The text under `node` in tree order. Walked with a stack of its own,
+ * each node once: it recursed with neither, so a cycle a script made, or a
+ * chain deep enough, overflowed the native stack (NKA-2026-106). */
 fn collect_text(d: &Dom, node: usize, out: &mut String) {
-    if let Some(n) = d.nodes.get(node) {
-        out.push_str(&n.text);
-        for &c in &n.children {
-            collect_text(d, c, out);
+    let mut seen = alloc::vec![false; d.nodes.len()];
+    let mut todo = alloc::vec![node];
+    while let Some(id) = todo.pop() {
+        let Some(n) = d.nodes.get(id) else { continue };
+        if core::mem::replace(&mut seen[id], true) {
+            continue;
         }
+        out.push_str(&n.text);
+        todo.extend(n.children.iter().rev());
     }
 }
 

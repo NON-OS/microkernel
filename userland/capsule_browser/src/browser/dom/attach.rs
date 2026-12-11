@@ -16,11 +16,12 @@
 
 use super::tree::Dom;
 
-const MAX_ANCESTRY: u32 = 512;
-
 impl Dom {
     // Reparent `child` under `parent`, refusing self- and cycle-creating
-    // moves (a node cannot adopt its own ancestor).
+    // moves (a node cannot adopt its own ancestor). The walk up from
+    // `parent` must reach the root: an acyclic chain is shorter than the
+    // node count, and a walk that is not was refused. It used to stop at
+    // 512 hops and accept, so a chain of 600 made a cycle (NKA-2026-106).
     pub fn attach(&mut self, parent: usize, child: usize) -> bool {
         if child == 0 || parent >= self.nodes.len() || child >= self.nodes.len() || parent == child
         {
@@ -28,8 +29,8 @@ impl Dom {
         }
         let mut cur = parent;
         let mut hops = 0;
-        while cur != 0 && hops < MAX_ANCESTRY {
-            if cur == child {
+        while cur != 0 {
+            if cur == child || hops >= self.nodes.len() {
                 return false;
             }
             cur = match self.nodes.get(cur) {
