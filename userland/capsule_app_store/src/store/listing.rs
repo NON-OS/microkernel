@@ -55,6 +55,9 @@ pub struct Known {
     /// The default release and the install gates, asked when the listing
     /// is first selected.
     pub release: Option<Release>,
+    /// The release names this machine as its validator: the person trusted
+    /// the developer key that signed it.
+    pub vouched: bool,
     pub readiness: Option<Readiness>,
     /// What the release sells and how, from OP_GET_COMMERCE.
     pub price: Option<Price>,

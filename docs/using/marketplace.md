@@ -85,6 +85,8 @@ Each release must then pass eleven gates. The first six hold for every release, 
 
 A bond that fails says why: it is for another payee or publisher key, not active, too small, too small for its escrow price, not bought yet, or its listing on chain differs from the one shown. When the pane is too short for every row, the failing gates come first and a last line counts the rest.
 
+A listing published on this machine, of a developer key the person trusted, names `this machine` as its validator, so its two operator gates read in its own words: `index signature` says `Published and signed on this machine` and `operator validation` says `You trusted this developer key on this machine`. Every other row, and every failing row, reads as above.
+
 Passing the gates in the window decides nothing on its own. The Marketplace window only queues a request with the kernel install queue. The kernel asks `market.index` for its verdict again, refuses the install when setup turned `Linux and Qwen` off, and hands the release package hash to the installer, `app.linux.install`. Then:
 
 - A Qwen tier: the chat program must be the one in the store, by the BLAKE3 the catalogue pins, and each model file must have its pinned SHA-256. The model fetcher, `tool.model-fetch`, streams the files to the kernel, which links a file on the data volume only when its SHA-256 is the pin.

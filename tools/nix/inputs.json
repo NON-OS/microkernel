@@ -8919,6 +8919,7 @@
    "userland/capsule_app_store/src/store/ui/tab_strip.rs",
    "userland/capsule_app_store/src/store/ui/target.rs",
    "userland/capsule_app_store/src/store/verdict.rs",
+   "userland/capsule_app_store/src/store/vouched.rs",
    "userland/capsule_install/brand/src/scale_rule.rs",
    "userland/capsule_linux/src/linux/app/home_key.rs",
    "userland/capsule_linux/src/linux/app/home_listings.rs",

@@ -45,6 +45,9 @@ pub mod reasons;
 /* Each install gate in words, as its row in the detail pane says it. */
 #[path = "../../../capsule_app_store/src/store/gate_words.rs"]
 pub mod gate_words;
+/* Whether the release shown names this machine as its validator. */
+#[path = "../../../capsule_app_store/src/store/vouched.rs"]
+pub mod vouched;
 
 /* What the store says after asking, and which listings the wallet buys. */
 #[path = "../../../capsule_app_store/src/store/asked.rs"]
