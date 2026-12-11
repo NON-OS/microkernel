@@ -19,23 +19,22 @@
  * by path: what an RTC reading of any content becomes (NKA-2026-083).
  */
 
-#[allow(dead_code)]
 #[path = "../../../../src/arch/x86_64/time/rtc/bcd.rs"]
 mod bcd;
-#[allow(dead_code)]
 #[path = "../../../../src/arch/x86_64/time/rtc/calendar.rs"]
 mod calendar;
-#[allow(dead_code)]
 #[path = "../../../../src/arch/x86_64/time/rtc/constants.rs"]
 mod constants;
-#[allow(unused_imports)]
 #[path = "../../../../src/arch/x86_64/time/rtc/conversion.rs"]
 mod conversion;
-#[allow(dead_code)]
+#[cfg(test)]
+mod conversion_tests;
 #[path = "../../../../src/arch/x86_64/time/rtc/error.rs"]
 mod error;
-#[path = "../../../../src/arch/x86_64/time/rtc/unix.rs"]
-mod unix;
-mod types;
+#[cfg(test)]
+mod register_tests;
 #[cfg(test)]
 mod tests;
+mod types;
+#[path = "../../../../src/arch/x86_64/time/rtc/unix.rs"]
+mod unix;
