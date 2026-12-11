@@ -33,10 +33,11 @@ pub enum Lock {
 /// Whether `want` must wait for what the other handles of the file hold: an
 /// exclusive lock for any lock at all, and any lock for an exclusive one.
 pub fn conflicts(want: Lock, others: impl IntoIterator<Item = Lock>) -> bool {
-    others.into_iter().any(|held| match (want, held) {
-        (Lock::Unlocked, _) | (_, Lock::Unlocked) => false,
-        (Lock::Shared, Lock::Shared) => false,
-        _ => true,
+    others.into_iter().any(|held| {
+        !matches!(
+            (want, held),
+            (Lock::Unlocked, _) | (_, Lock::Unlocked) | (Lock::Shared, Lock::Shared)
+        )
     })
 }
 

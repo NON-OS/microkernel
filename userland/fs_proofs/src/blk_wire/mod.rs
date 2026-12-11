@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The installer's client for the block wire (`nonos_blk_client`'s
-//! `Driver::Wire`), held to driver.sdhci0's own source: the dialect, the
+//! The client of the installer for the block wire (`nonos_blk_client`
+//! `Driver::Wire`), held to the source of driver.sdhci0: the dialect, the
 //! controllers it serves, the geometry it builds, the IDENTIFY parse, and
 //! the rows the survey shows for a host nothing serves.
 
@@ -23,6 +23,7 @@
 mod bus;
 #[path = "../../../nonos_blk_client/src/driver/dialect.rs"]
 mod dialect;
+#[allow(dead_code)]
 #[path = "../../../nonos_blk_client/src/driver/names.rs"]
 mod names;
 #[path = "../../../nonos_blk_client/src/driver/table.rs"]

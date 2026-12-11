@@ -60,11 +60,10 @@ fn write(
     let mut took: BTreeSet<u64> = v.given.difference(&before).copied().collect();
     took.remove(&node);
     // A record block a first write grew the directory by is that of the directory.
-    took.retain(|b| !v.blocks.get(b).is_some_and(|blk| blk[..8] == *b"NONOSDR1"));
-    match files.insert((dir, name.to_vec()), (node, size, seed, took)) {
-        Some((_, _, _, old)) => garbage.extend(old),
-        // A first write also made the node, and maybe a record block, both kept while named.
-        None => {}
+    took.retain(|b| v.blocks.get(b).is_none_or(|blk| blk[..8] != *b"NONOSDR1"));
+    // A first write also made the node, and maybe a record block, both kept while named.
+    if let Some((_, _, _, old)) = files.insert((dir, name.to_vec()), (node, size, seed, took)) {
+        garbage.extend(old);
     }
 }
 
@@ -97,7 +96,7 @@ fn exactly_what_rewrites_and_removals_left_is_freed_and_reused_safely() {
             let dir = dirs[(rng(&mut x) % 3) as usize];
             let name = format!("n{}", rng(&mut x) % 20).into_bytes();
             let size = [0, 100, 484, 3000, 40_000, 200_000][(rng(&mut x) % 6) as usize];
-            if rng(&mut x) % 5 == 0 {
+            if rng(&mut x).is_multiple_of(5) {
                 if let Some((node, _, _, blocks)) = files.remove(&(dir, name.clone())) {
                     v.unlink(dir, &name);
                     garbage.extend(blocks);
@@ -209,7 +208,7 @@ fn how_long_a_reclaim_takes_on_a_large_volume() {
     println!(
         "reclaim: {} blocks ({} MiB) on the volume, {} read, {} nodes, {:?} on the host's memory",
         blocks,
-        blocks * 484 >> 20,
+        (blocks * 484) >> 20,
         r.reads,
         r.nodes,
         took

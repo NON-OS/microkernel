@@ -14,13 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel's block reclaim (src/fs/blockfs/reclaim), walked over volumes
-//! the kernel's own index, tree and directory-record code laid out.
+//! The block reclaim of the kernel (src/fs/blockfs/reclaim), walked over volumes
+//! the index of the kernel, tree and directory-record code laid out.
 //!
 //! The walk and the run arithmetic are mounted as they ship, beside the
 //! layout files they read, so what is judged reached here is what ring 0
 //! judges reached.
 
+#[allow(dead_code)]
 #[path = "../../../../src/fs/blockfs/dir_block.rs"]
 pub mod dir_block;
 #[path = "../../../../src/fs/blockfs/dir_block_header.rs"]
@@ -28,8 +29,10 @@ pub mod dir_block_header;
 #[allow(dead_code)]
 #[path = "../../../../src/fs/blockfs/dir_consts.rs"]
 pub mod dir_consts;
+#[allow(dead_code)]
 #[path = "../../../../src/fs/blockfs/dir_name_match.rs"]
 pub mod dir_name_match;
+#[allow(dead_code)]
 #[path = "../../../../src/fs/blockfs/file_consts.rs"]
 pub mod file_consts;
 #[path = "../../../../src/fs/blockfs/index_block.rs"]
@@ -42,6 +45,7 @@ pub mod tree_ptrs;
 pub mod tree_reader;
 #[path = "../../../../src/fs/blockfs/tree_shape.rs"]
 pub mod tree_shape;
+#[allow(dead_code)]
 #[path = "../../../../src/fs/blockfs/tree_store.rs"]
 pub mod tree_store;
 #[path = "../../../../src/fs/blockfs/tree_writer.rs"]

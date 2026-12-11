@@ -125,7 +125,10 @@ pub mod crypto;
 #[cfg(test)]
 mod blockfs_tree;
 // The block reclaim of the kernel, walked over volumes laid out by its own code.
+// It compiles the kernel blockfs files again, as one tree of its own, the
+// way the kernel holds them: blockfs_dir and blockfs_tree each hold a part.
 #[cfg(test)]
+#[allow(clippy::duplicate_mod)]
 mod blockfs_reclaim;
 // The disk plan parser of the kernel.
 #[cfg(test)]

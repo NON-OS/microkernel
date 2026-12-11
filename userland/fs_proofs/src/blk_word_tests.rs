@@ -16,11 +16,12 @@
 
 //! The word that confirms erasing a disk, from the serial the device hands
 //! the installer (`nonos_blk_client/src/disks/word.rs`). The installer took
-//! the serial's last four bytes as a string slice, which panics when they
+//! the last four bytes of the serial as a string slice, which panics when they
 //! begin inside a multi-byte character, as in "1€€". Any serial now gives
 //! its last four characters in lower case, or no word when they are not
 //! four printable ASCII characters, and never stops the installer.
 
+#[allow(dead_code)]
 #[path = "../../nonos_blk_client/src/disks/word.rs"]
 mod word;
 

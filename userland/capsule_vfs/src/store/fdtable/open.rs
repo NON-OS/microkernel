@@ -23,6 +23,9 @@ use super::types::{
 };
 
 impl Store {
+    // The OPEN request fields one for one, as handlers/open.rs reads them
+    // and the tests of the store name them.
+    #[allow(clippy::too_many_arguments)]
     pub fn open(
         &mut self,
         path: &str,
