@@ -9940,6 +9940,34 @@
   "md": [],
   "signed": []
  },
+ "userland/nym_inbox_proofs": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "userland/capsule_net_nym/src/ack/types.rs",
+   "userland/capsule_net_nym/src/crypto/aes",
+   "userland/capsule_net_nym/src/crypto/hkdf_blake3",
+   "userland/capsule_net_nym/src/crypto/types.rs",
+   "userland/capsule_net_nym/src/crypto/wipe.rs",
+   "userland/capsule_net_nym/src/message/fragment.rs",
+   "userland/capsule_net_nym/src/message/fragment_parse.rs",
+   "userland/capsule_net_nym/src/message/plaintext.rs",
+   "userland/capsule_net_nym/src/message/prepare.rs",
+   "userland/capsule_net_nym/src/message/read.rs",
+   "userland/capsule_net_nym/src/message/repliable.rs",
+   "userland/capsule_net_nym/src/message/types.rs",
+   "userland/capsule_net_nym/src/payload/build.rs",
+   "userland/capsule_net_nym/src/payload/open.rs",
+   "userland/capsule_net_nym/src/payload/shared.rs",
+   "userland/capsule_net_nym/src/reply/assembly.rs",
+   "userland/capsule_net_nym/src/reply/reassemble.rs",
+   "userland/capsule_net_nym/src/reply/types.rs",
+   "userland/capsule_net_nym/src/sphinx/constants",
+   "userland/nym_inbox_proofs"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/nym_reply_proofs": {
   "exclude": [
    "userland/nym_reply_proofs/fuzz"

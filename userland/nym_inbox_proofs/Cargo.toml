@@ -1,0 +1,22 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Host proofs for a message another client seals to this net.nym client
+# address: the payload sealing of the capsule and opening, message reading
+# and reassembly, compiled in via `#[path]`, with x25519 from the reference
+# crate standing in for those of the kernel.
+[package]
+name = "nym_inbox_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+# The reference BLAKE3 the HKDF of the capsule stands on, as nym_reply_proofs uses.
+blake3 = "=1.8.7"
+# The x25519 the crypto of the kernel calls compute, as anon_onion_proofs uses it.
+x25519-dalek = { version = "2", default-features = false, features = ["static_secrets"] }
