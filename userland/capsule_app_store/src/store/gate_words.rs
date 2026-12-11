@@ -54,9 +54,10 @@ pub const FAILED: [&[u8]; 10] = [
 
 /// What a passing gate says in place of its `PASSED` sentence when the
 /// release names this machine as its validator, by gate.
-pub const VOUCHED: [(usize, &[u8]); 2] = [
+pub const VOUCHED: [(usize, &[u8]); 3] = [
     (0, b"Published and signed on this machine"),
     (3, b"You trusted this developer key on this machine"),
+    (5, b"Proved by this machine at build, not portable"),
 ];
 
 /// The sentence on a gate row. The bond row reads its code, so a bond not

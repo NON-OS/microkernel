@@ -34,7 +34,14 @@ fn local(id: &str, key: [u8; 32]) -> Verified {
 /// The operator signature and validation gates of the first release.
 fn gates(a: &Accepted) -> (bool, bool) {
     let entry = &a.index.entries[0];
-    let r = evaluate(a.signature_verified, &entry.listing_id, &entry.releases[0], true, false);
+    let r = evaluate(
+        a.signature_verified,
+        &entry.listing_id,
+        &entry.releases[0],
+        true,
+        false,
+        a.built_here,
+    );
     (r.index_signature_valid, r.validation_passed)
 }
 

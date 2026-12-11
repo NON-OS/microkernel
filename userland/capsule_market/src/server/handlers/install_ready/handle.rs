@@ -40,18 +40,18 @@ pub(crate) fn handle(store: &Store, bonds: &mut Bonds, body: &[u8], req: &Reques
             None => return reply_status(tx, req, E_NODATA),
         };
     let publisher_ok = accepted.publisher_signature_verified(entry_index, release_index);
+    let (signed, here) = (accepted.signature_verified, accepted.built_here);
     let Some(entry) = accepted.index.entries.get(entry_index) else {
         return reply_status(tx, req, E_NODATA);
     };
-    let base =
-        evaluate(accepted.signature_verified, listing_id, release, publisher_ok, escrow(entry));
+    let base = evaluate(signed, listing_id, release, publisher_ok, escrow(entry), here);
     let more = market_gates(&Host, entry, release, publisher_ok);
     let code = bond_gate(&mut bonds.cache, &mut bonds.work, entry, chain, now_ms() / 1000);
     let bond = code.passes();
     /* The layout of the row, typed to READINESS_LEN, so the build fails if the
      * proto length and this list ever disagree. */
     let row: [u8; READINESS_LEN] = [
-        (ready(accepted.signature_verified, entry, release, publisher_ok) && bond) as u8,
+        (ready(signed, entry, release, publisher_ok, here) && bond) as u8,
         base.index_signature_valid as u8,
         base.package_url_present as u8,
         base.publisher_signature_present as u8,

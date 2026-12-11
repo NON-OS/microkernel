@@ -31,8 +31,8 @@ use nonos_marketplace_abi::{CapsuleRelease, MarketplaceEntry, POLICY_LEN};
 use crate::chain_hosts::Host;
 use crate::install_ready::ready;
 
-/// Whether the index and this release's publisher signature verified: a
-/// policy nobody signed is not the publisher's box, and one for a release
+/// Whether the index and the publisher signature of this release verified: a
+/// policy nobody signed is not the box of the publisher, and one for a release
 /// readiness refuses is no box anything installs in.
 pub(super) fn encode(
     entry: &MarketplaceEntry,
@@ -42,14 +42,14 @@ pub(super) fn encode(
 ) -> LinuxPolicy {
     match policy_verdict(&Host, entry, rel) {
         PolicyVerdict::NotLinux | PolicyVerdict::Vendor => LinuxPolicy::NoPolicy,
-        PolicyVerdict::Valid if ready(index_signed, entry, rel, publisher_signed) => {
+        PolicyVerdict::Valid if ready(index_signed, entry, rel, publisher_signed, false) => {
             arg(entry, rel).unwrap_or(LinuxPolicy::Refused)
         }
         _ => LinuxPolicy::Refused,
     }
 }
 
-/// argv m's bytes, and the listed arguments after the policy, if any.
+/// argv m bytes, and the listed arguments after the policy, if any.
 fn arg(entry: &MarketplaceEntry, rel: &CapsuleRelease) -> Option<LinuxPolicy> {
     let (policy, args) = rel.ext.as_ref()?.guest_policy.split_first_chunk::<POLICY_LEN>()?;
     let listing = listing_id(&Host, &entry.publisher_pubkey, &entry.listing_id);

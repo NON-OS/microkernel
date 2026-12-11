@@ -23,4 +23,6 @@ pub struct Accepted {
     pub index: MarketplaceIndex,
     pub signature_verified: bool,
     pub publisher_signature_verified: Vec<bool>,
+    /* Published and trusted on this machine (trust.rs vouch). */
+    pub built_here: bool,
 }

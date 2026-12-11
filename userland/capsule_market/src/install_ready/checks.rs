@@ -22,7 +22,7 @@ pub const RUNNING_KERNEL_ABI: u32 = 1;
 
 /// Listings under this namespace are distribution packages. The store sends
 /// them to the Linux installer, which authenticates the bytes against the
-/// distribution's own signatures and has the machine mint their proof.
+/// the signatures of distribution and has the machine mint their proof.
 const HOSTED_NAMESPACE: &str = "linux.";
 
 pub fn evaluate(
@@ -31,6 +31,7 @@ pub fn evaluate(
     release: &CapsuleRelease,
     publisher_signature_verified: bool,
     escrow: bool,
+    built_here: bool,
 ) -> InstallReadiness {
     let index_signature_valid = signature_verified;
     let validation_passed = release.validation.status == ValidationStatus::Validated;
@@ -51,7 +52,7 @@ pub fn evaluate(
     let minted_locally = listing_id.starts_with(HOSTED_NAMESPACE)
         && release.supported_arches.iter().any(|a| a.as_str() == HOSTED_ARCH);
     let ships_proof = release.zk_trailer_hash.iter().any(|&b| b != 0);
-    let attestation_present = ships_proof || minted_locally;
+    let attestation_present = ships_proof || minted_locally || tagged_here(release, built_here);
 
     let install_ready = index_signature_valid
         && validation_passed
@@ -72,4 +73,13 @@ pub fn evaluate(
         arch_match: arch_match && kernel_abi_compatible,
         attestation_present,
     }
+}
+
+/// A release published and trusted on this machine is proved by its start
+/// tag at build, on this machine only: its proof anchor 1 is the BLAKE3 of
+/// out/NAME.tag (anchor 0 the recipe digest), and the kernel checks that tag
+/// at every start. Never portable, and never for a catalogue release.
+fn tagged_here(release: &CapsuleRelease, built_here: bool) -> bool {
+    let anchors = release.ext.as_ref().map(|e| e.proof_anchors.as_slice()).unwrap_or_default();
+    built_here && anchors.get(1).is_some_and(|a| a.iter().any(|&b| b != 0))
 }
