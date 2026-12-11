@@ -37434,6 +37434,50 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.SpaceMember.leave_last_confined",
+  "file": "NonosExtraction/LeaveLastConfineRefinement.lean",
+  "area": "Leave",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "alloc.vec.Vec.is_empty",
+   "alloc.collections.btree.map.BTreeMap",
+   "core.borrow.Borrow.Blanket.borrow",
+   "alloc.collections.btree.map.BTreeMap.remove"
+  ],
+  "externals": [
+   "alloc.collections.btree.map.BTreeMap",
+   "alloc.collections.btree.map.BTreeMap.remove",
+   "alloc.vec.Vec.is_empty",
+   "core.borrow.Borrow.Blanket.borrow"
+  ],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpaceMember.leave_last_holds_back",
+  "file": "NonosExtraction/LeaveLastConfineRefinement.lean",
+  "area": "Leave",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "alloc.vec.Vec.is_empty",
+   "alloc.collections.btree.map.BTreeMap",
+   "core.borrow.Borrow.Blanket.borrow",
+   "alloc.collections.btree.map.BTreeMap.remove"
+  ],
+  "externals": [
+   "alloc.collections.btree.map.BTreeMap",
+   "alloc.collections.btree.map.BTreeMap.remove",
+   "alloc.vec.Vec.is_empty",
+   "core.borrow.Borrow.Blanket.borrow"
+  ],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.SpaceMember.leave_last_len",
   "file": "NonosExtraction/LenLeaveRefinement.lean",
   "area": "Len",
