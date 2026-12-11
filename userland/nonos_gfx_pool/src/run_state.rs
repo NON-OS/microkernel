@@ -23,21 +23,21 @@ extern crate alloc;
 use alloc::vec;
 use core::mem::size_of;
 
-use nonos_libc::{mk_proc_stat, ProcStatEntry, ProcStatHeader};
+use nonos_libc::{slice::bytes::proc_stat_into, ProcStatEntry, ProcStatHeader};
 
 const HEADER: usize = size_of::<ProcStatHeader>();
 const ENTRY: usize = size_of::<ProcStatEntry>();
 
 /// True while `pid` has a row that lives and is older than `quiet_ms`.
 pub(super) fn lives(pid: u32, quiet_ms: u64) -> bool {
-    let count = mk_proc_stat(core::ptr::null_mut(), 0);
+    let count = proc_stat_into(&mut []);
     if count <= 0 {
         return false;
     }
     // Room for a few more, in case one starts between the two calls.
     let room = count as usize + 8;
     let mut buf = vec![0u8; HEADER + room * ENTRY];
-    let written = mk_proc_stat(buf.as_mut_ptr(), room as u32).clamp(0, room as i64) as usize;
+    let written = proc_stat_into(&mut buf[..]).clamp(0, room as i64) as usize;
     (0..written).any(|i| {
         let raw = &buf[HEADER + i * ENTRY..HEADER + (i + 1) * ENTRY];
         // SAFETY: `raw` holds ENTRY bytes, and every bit pattern is a valid

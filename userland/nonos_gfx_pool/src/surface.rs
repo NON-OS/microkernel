@@ -18,7 +18,7 @@ use nonos_gfx_wire::errno::EINVAL;
 use nonos_gfx_wire::Errno;
 use nonos_libc::surface_registry::SURFACE_SHARE_WRITE;
 use nonos_libc::{
-    mk_getpid, mk_surface_register, mk_surface_release, mk_surface_share, SurfaceDescriptor,
+    mk_getpid, slice::surface::surface_register, mk_surface_release, mk_surface_share, SurfaceDescriptor,
     SURFACE_FORMAT_ARGB8888,
 };
 
@@ -41,7 +41,7 @@ pub fn publish(r: Region, width: u32, height: u32, stride: u32) -> Result<(u64, 
         owner_pid: 0,
         writable: 0,
     };
-    let sid = mk_surface_register(&desc);
+    let sid = surface_register(&desc);
     if sid < 0 {
         return Err(EINVAL);
     }
