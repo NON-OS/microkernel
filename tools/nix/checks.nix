@@ -627,7 +627,7 @@ let
             export CARGO_TARGET_DIR="$root/target"
             export __CARGO_DEFAULT_LIB_METADATA="$fakehost"
             ( cd "$root/${dir}" &&
-              cargo build --frozen --release --target ../x86_64-nonos-user.json -Zbuild-std=core )
+              cargo build --frozen --release --target ../x86_64-nonos-user.json -Zbuild-std=core,alloc -Zbuild-std-features=compiler-builtins-mem )
             cp "$CARGO_TARGET_DIR/x86_64-nonos-user/release/proof_io" "$dest"
           }
 
