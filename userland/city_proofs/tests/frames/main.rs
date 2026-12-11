@@ -16,6 +16,7 @@
 //! The frames of the city: replayed logs drawn through nonos_city, written as
 //! pictures when DEMO_SHOTS names a directory (`png`).
 
+mod blueprint;
 mod bounds;
 mod egress;
 mod neon;

@@ -17,6 +17,7 @@
 //! any ARGB frame.
 
 mod agora;
+pub mod blueprint;
 mod boxes;
 pub mod building;
 mod cached;
