@@ -17,6 +17,7 @@
 mod call;
 mod call_one;
 mod check;
+mod final_pin;
 mod flags;
 mod head;
 mod live;

@@ -44,3 +44,5 @@ mod send_refusal_tests;
 mod send_tests;
 #[path = "sent_tests.rs"]
 mod sent_tests;
+#[path = "settle_final_tests.rs"]
+mod settle_final_tests;

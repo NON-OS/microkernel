@@ -52,6 +52,8 @@ pub mod publisher;
 pub mod review_gate;
 #[path = "../../capsule_wallet_nonos/src/wallet/send/sent.rs"]
 pub mod sent;
+#[path = "../../capsule_nox_settle/src/chain/final_pin.rs"]
+pub mod settle_final_pin;
 #[path = "../../capsule_wallet_nonos/src/wallet/settle/heard.rs"]
 pub mod settle_heard;
 #[path = "shield/mod.rs"]
