@@ -23,4 +23,6 @@ userland/capsule_libc_test riscv64-nonos-user
     thread and cancellation files for riscv64, as aarch64 has them.
 userland/capsule_nonos_install aarch64-nonos-user,riscv64-nonos-user
     The installer is written wholly in x86_64 assembly (src/arch/x86_64/asm), system calls and
-    all. A port is a rewrite: in Rust over libc, or in each architecture's assembly.
+    all. A port is a rewrite: in Rust over libc, or in each architecture's assembly. It is kept,
+    not retired, while it checks each capsule of the install set with MkCapsuleVerify before
+    anything is written and capsule_install does not (arch_reach_proofs installer_cover_tests).

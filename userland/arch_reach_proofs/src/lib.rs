@@ -16,6 +16,8 @@ mod check_tests;
 #[cfg(test)]
 mod form_tests;
 #[cfg(test)]
+mod installer_cover_tests;
+#[cfg(test)]
 mod ledger_tests;
 #[cfg(test)]
 mod scratch;
