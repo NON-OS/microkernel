@@ -5656,6 +5656,32 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.run_paired_left",
+  "file": "NonosExtraction/CapCoreLifeViewRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.run_paired_right",
+  "file": "NonosExtraction/CapCoreLifeViewRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.run_refines",
   "file": "NonosExtraction/CapCoreLifeRunRefinement.lean",
   "area": "Cap",

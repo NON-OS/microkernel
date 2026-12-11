@@ -141,7 +141,7 @@ above, bounded by the limit of the *current* mask, does not hold: a mask
 change can remove RegisterService from a process holding 1,024 objects.
 The kernel checks the limit at each make only, which is `create` premise.
 
-### F6. Noninterference between capsules, the frame half: proved
+### F6. Noninterference between capsules: proved over the specification
 
 The policy (`formal/Formal/Cap/Domain.lean`): process `a` may interfere with
 a set of processes `D` when it is a member, holds a capability to an object a
@@ -185,9 +185,27 @@ pid of `D` keeps it, under `Owned` (every pid of `D` acts on the table of a
 member) and `MapSep` (an address space a member holds maps only memory objects
 no outsider holds). On `life::run`: `run_view_out`.
 
-Open: step consistency (what a member does next depends on the part of `D`
-alone), and with it the theorem that purges outsider steps from a run with
-member steps in it. Which fresh object, pid and frame a step may take is
-global, so whether a call succeeds can depend on outsiders; the statement of
-step consistency has to leave that out. Outside the model: timing and
-scheduling channels, DMA (release row F-10) and multicore (F-8).
+```lean
+theorem step_consistent {P : Plat} {D : Pid → Prop} {s t s' t' : St} (B : Both P D s t)
+    {st1 : Step P s s'} {st2 : Step P t t'} {l : Act} (d1 : Does st1 l) (d2 : Does st2 l)
+    (hD : D (l.actor s)) : View D s' t'
+theorem noninterference {P : Plat} {D : Pid → Prop} {s t s' t' : St} (hs : Reachable P s)
+    (ht : Reachable P t) (Ss : Sep s D) (Ts : Sep t D) (Ms : MapSep s D) (Mt : MapSep t D)
+    (Os : Owned s D) (Ot : Owned t D) (V : View D s t) (r : Paired P D s t s' t') :
+    View D s' t'
+```
+
+Proved: `step_consistent` (`StepCons.lean`), the second unwinding condition.
+`Act` (`Act.lean`) labels a call with what the caller passes and what the
+kernel chooses for it; `Both` (`Seen.lean`) is `View` with the invariants and
+`Sep` of both states. `noninterference` (`Noninterference.lean`): in `Paired`
+runs outsiders take any steps that take no free pid of `D`, and members make
+the same calls in the same order. Axioms: propext, Classical.choice,
+Quot.sound.
+
+Open: the allocation channel. Which fresh object, pid, slot and frame a call
+is given is global; the theorem takes each member call as taken in both runs
+and says nothing of a call that succeeds in one and fails in the other. Over
+the code, the label of a `life::run` call is not named by the refinement.
+Outside the model: timing and scheduling channels, DMA (release row F-10) and
+multicore (F-8).
