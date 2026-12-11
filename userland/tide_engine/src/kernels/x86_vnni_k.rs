@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Sixteen Q4_K rows against a packed batch on AVX-512 VNNI: the AMX
 //! kernel split sums (`x86_vnni_tile`), then its fold and store, so each
-//! output has the bits of every other class. Q8_0 and Q6_K go row by row.
+//! output has the bits of every other class. Q6_K is `x86_vnni_q6`; Q8_0
+//! goes row by row.
 
 use super::batch::{ActRow, BatchKind};
 use super::tiles::TILE_ROWS as T;
@@ -75,6 +76,8 @@ pub(super) fn rows16(
         // SAFETY: reached only through the VNNI table, which `kernels`
         // hands out once CPUID shows AVX-512 VNNI, BW and VL.
         BatchKind::Q4K => unsafe { q4_k(w, row_bytes, acts, packed, out) },
+        // SAFETY: as Q4_K: the VNNI table alone reaches this.
+        BatchKind::Q6K => unsafe { super::x86_vnni_q6::q6_k(w, row_bytes, acts, packed, out) },
         _ => {
             let rows = w.chunks_exact(row_bytes).zip(out.chunks_exact_mut(acts.len().max(1)));
             for (row, o) in rows.take(T) {

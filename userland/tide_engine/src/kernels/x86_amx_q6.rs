@@ -34,7 +34,7 @@ use core::arch::x86_64::*;
 
 /// Sixteen rows' scaled values as hi and lo runs, 256 bytes a block each,
 /// row-major, and the row multipliers of each block, block-major.
-fn split(w: &[u8], row_bytes: usize) -> (Vec<i8>, Vec<i8>, Vec<f32>) {
+pub(super) fn split(w: &[u8], row_bytes: usize) -> (Vec<i8>, Vec<i8>, Vec<f32>) {
     let blocks = row_bytes / q6_k::BLOCK;
     let (mut hi, mut lo) = (vec![0i8; T * 256 * blocks], vec![0i8; T * 256 * blocks]);
     let mut dw = vec![0f32; T * blocks];
@@ -55,7 +55,13 @@ fn split(w: &[u8], row_bytes: usize) -> (Vec<i8>, Vec<i8>, Vec<f32>) {
 
 /// Adds block `b` of `group` into `acc` from its hi and lo sum tiles.
 #[target_feature(enable = "avx512f,avx512bw,avx512vl")]
-fn fold(acc: &mut Acc, c: (&[i32; 256], &[i32; 256]), dw: &[f32], group: &[ActRow], b: usize) {
+pub(super) fn fold(
+    acc: &mut Acc,
+    c: (&[i32; 256], &[i32; 256]),
+    dw: &[f32],
+    group: &[ActRow],
+    b: usize,
+) {
     let da = per_act(group, |a| a.d[b]);
     for (m, row) in acc.iter_mut().enumerate() {
         // SAFETY: m < 16 and each sum tile is 256 i32, so the sixteen

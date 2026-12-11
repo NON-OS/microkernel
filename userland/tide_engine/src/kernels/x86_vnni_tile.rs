@@ -13,15 +13,16 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The split Q4_K sums of the tile unit formed by VNNI, for CPUs with AVX-512
+//! The tile unit split K-quant sums formed by VNNI, for CPUs with AVX-512
 //! VNNI and no AMX. The packed batch puts sixteen activations' four bytes
 //! side by side, as one 512-bit register; the four bytes of a weight row,
 //! broadcast, meet all sixteen in one vpdpbusd, each lane summing four
-//! products into its own i32. The run values of a row are 0..=105
-//! (`x86_amx_split`), the same as unsigned bytes, so every product and
-//! sum is exact and each sum tile holds what `Tiles::hi_lo` forms. Four
-//! rows meet up to two groups at once: each broadcast serves both groups,
-//! and the sixteen sums run as independent chains in registers.
+//! products into its own i32. The runs given are unsigned bytes (Q4_K
+//! are 0..=105, `x86_amx_split`; Q6_K are made so, `x86_vnni_q6`), so
+//! every product and sum is exact and each sum tile holds what
+//! `Tiles::hi_lo` forms from the same runs. Four rows meet up to two
+//! groups at once: each broadcast serves both groups, and the sixteen sums
+//! run as independent chains in registers.
 
 use super::tiles::TILE_ROWS as T;
 use super::x86_wide_k::load512_i8;
