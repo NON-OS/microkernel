@@ -63,5 +63,22 @@ cargo test --release
 `.github/workflows/fuzz.yml` fuzzes the `dns` and `net_packets` targets in
 `fuzz/`.
 
-See [the network stack](../../docs/handbook/network/stack.md) and
-[proofs](../../docs/handbook/verification/proofs.md).
+See [the network stack](../../docs/using/wifi-and-networking.md) and
+[proofs](../../docs/overview/proving-the-kernel.md).
+
+## Figures
+
+On a 4-core cloud container at 8cac696ce2. Each test row is the second
+`cargo test --quiet --locked` run in the named crate, from a warm dependency
+build, at opt-level 1, with the env the proofs runner
+(`tools/nonos_proofs_affected`) sets:
+
+```sh
+CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 \
+CARGO_PROFILE_DEV_OPT_LEVEL=1 CARGO_PROFILE_TEST_OPT_LEVEL=1 \
+cargo test --quiet --locked
+```
+
+| What | Command | Result |
+|---|---|---|
+| `net_proofs` | `cd userland/net_proofs && cargo test --quiet --locked` | 83 passed, 0.47 s |

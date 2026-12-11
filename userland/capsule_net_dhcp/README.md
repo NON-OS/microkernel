@@ -178,4 +178,32 @@ kernel IPC surface the capsule touches (`mk_ipc_recv_from`, `mk_ipc_reply`,
 `mk_ipc_call`, `mk_service_lookup`, plus `mk_yield` and `mk_exit`), and the
 transaction id comes from `nonos_libc::crypto_random`. `dhcp_proofs` and
 `net_proofs` check the behavior end to end. see
-[the network stack](../../docs/handbook/network/stack.md).
+[the network stack](../../docs/using/wifi-and-networking.md).
+
+## Figures
+
+On a 4-core cloud container at 8cac696ce2. Each test row is the second
+`cargo test --quiet --locked` run in the named crate, from a warm dependency
+build, at opt-level 1, with the env the proofs runner
+(`tools/nonos_proofs_affected`) sets:
+
+```sh
+CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 \
+CARGO_PROFILE_DEV_OPT_LEVEL=1 CARGO_PROFILE_TEST_OPT_LEVEL=1 \
+cargo test --quiet --locked
+```
+
+The ELF row builds for x86_64-nonos-user with the cargo line
+`nonos-mk/capsule.mk` runs, from the capsule directory:
+
+```sh
+RUSTFLAGS=-Zlocation-detail=none cargo build --release \
+  --target ../x86_64-nonos-user.json \
+  -Zbuild-std=core,alloc -Zbuild-std-features=compiler-builtins-mem
+```
+
+| What | Command | Result |
+|---|---|---|
+| `dhcp_proofs` | `cd userland/dhcp_proofs && cargo test --quiet --locked` | 6 passed, 0.18 s |
+| `net_proofs` | `cd userland/net_proofs && cargo test --quiet --locked` | 83 passed, 0.47 s |
+| `net_dhcp` ELF, stripped | the cargo line above, then `stat -c %s target/x86_64-nonos-user/release/net_dhcp` | 28 072 bytes |

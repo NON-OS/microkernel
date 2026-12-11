@@ -37,3 +37,25 @@ fuzz targets for every reply it reads.
 
 No test reaches a USB controller; the device and the controller are played
 by the proofs.
+
+## Figures
+
+On a 4-core cloud container at 8cac696ce2. Each test row is the second
+`cargo test --quiet --locked` run in the named crate, from a warm dependency
+build, at opt-level 1, with the env the proofs runner
+(`tools/nonos_proofs_affected`) sets:
+
+```sh
+CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 \
+CARGO_PROFILE_DEV_OPT_LEVEL=1 CARGO_PROFILE_TEST_OPT_LEVEL=1 \
+cargo test --quiet --locked
+```
+
+The crate is a library the driver capsules link, so it has no ELF of its own.
+
+| What | Command | Result |
+|---|---|---|
+| `usbnet_proofs` | `cd userland/usbnet_proofs && cargo test --quiet --locked` | 57 passed, 1.38 s |
+| `xhci_proofs` | `cd userland/xhci_proofs && cargo test --quiet --locked` | 296 passed, 28.37 s |
+| `usb_msc_proofs` | `cd userland/usb_msc_proofs && cargo test --quiet --locked` | 136 passed, 0.34 s |
+| `capsule_settings_proofs` | `cd userland/capsule_settings_proofs && cargo test --quiet --locked` | 157 passed, 6.98 s |
