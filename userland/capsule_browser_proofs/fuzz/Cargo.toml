@@ -14,8 +14,10 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 #
-# Fuzz targets for the browser document and address parsers, its
-# stylesheet parser and cascade, its web font path and its image decoders, mounted by capsule_browser_proofs. Run one with: cargo +nightly-2026-01-16 fuzz run <target>
+# Fuzz targets for the browser document, address, response and cookie
+# parsers, its stylesheet parser and cascade, its web font path and its image
+# decoders, mounted by capsule_browser_proofs. Run one with:
+# cargo +nightly-2026-01-16 fuzz run <target>
 
 [package]
 name = "capsule_browser_proofs-fuzz"
@@ -64,6 +66,20 @@ bench = false
 [[bin]]
 name = "url"
 path = "fuzz_targets/url.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "http_response"
+path = "fuzz_targets/http_response.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "cookie"
+path = "fuzz_targets/cookie.rs"
 test = false
 doc = false
 bench = false

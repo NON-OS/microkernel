@@ -338,6 +338,14 @@
     },
     {
       "crate": "userland/capsule_browser_proofs",
+      "target": "http_response"
+    },
+    {
+      "crate": "userland/capsule_browser_proofs",
+      "target": "cookie"
+    },
+    {
+      "crate": "userland/capsule_browser_proofs",
       "target": "page_image"
     },
     {
