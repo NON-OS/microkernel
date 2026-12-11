@@ -27,8 +27,12 @@ impl Agora {
     /// A greeting to every peer: this city log and its length.
     pub fn hello(&mut self, log_id: [u8; 16], records: u64) -> Vec<Send> {
         let Some(me) = self.me else { return Vec::new() };
-        let name =
-            self.name.as_bytes().iter().copied().take(crate::frame::NAME_MAX).collect::<Vec<u8>>();
+        // Cut to the limit at the edge of a character, so the name stays text.
+        let mut end = self.name.len().min(crate::frame::NAME_MAX);
+        while !self.name.is_char_boundary(end) {
+            end -= 1;
+        }
+        let name = String::from(&self.name[..end]);
         let peers: Vec<Address> = self.peers.iter().map(|p| p.address).collect();
         let mut out = Vec::new();
         for to in peers {
@@ -46,7 +50,7 @@ impl Agora {
         }
         let frame = Frame {
             request: self.request(),
-            body: Body::Message { from: me, text: text.as_bytes().to_vec() },
+            body: Body::Message { from: me, text: String::from(text) },
         };
         let digest = nonos_hash::sha256(&frame.encode()?);
         let note =

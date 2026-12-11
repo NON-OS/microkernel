@@ -19,7 +19,6 @@
 //! recorded. A visit served, a visit completed and a message heard become
 //! notes for the log of the city.
 
-use alloc::string::String;
 use alloc::vec::Vec;
 
 use crate::agora::{Agora, Note, Send};
@@ -51,7 +50,7 @@ impl Agora {
                 let peer = self.meet(from, now);
                 peer.log_id = log_id;
                 peer.records = records;
-                peer.name = String::from_utf8(name).unwrap_or_default();
+                peer.name = name;
             }
             Body::VisitAsk { from, log_id, offset } => {
                 self.meet(from, now);
@@ -77,7 +76,6 @@ impl Agora {
             Body::Message { from, text } => {
                 self.meet(from, now);
                 let digest = nonos_hash::sha256(bytes);
-                let text = String::from_utf8(text).unwrap_or_default();
                 out.notes.push(Note::Message { inbound: true, peer: from.peer(), digest, text });
             }
         }

@@ -96,3 +96,19 @@ fn a_closed_city_refuses_and_nothing_is_recorded() {
         Outcome::default()
     );
 }
+
+#[test]
+fn a_long_name_is_cut_at_a_character_and_still_greets() {
+    let mut a = Agora::new(&format!("a{}", "ø".repeat(city_agora::frame::NAME_MAX)));
+    a.me = Some(address(10));
+    a.meet(address(20), 0);
+    let hello = a.hello([1; 16], 0);
+    let (_, frame) = &hello[0];
+    let bytes = frame.encode().expect("a name cut at a character's edge encodes");
+    match city_agora::decode(&bytes).expect("and reads back").body {
+        city_agora::Body::Hello { name, .. } => {
+            assert!(name.len() <= city_agora::frame::NAME_MAX && name.starts_with("aø"))
+        }
+        other => panic!("a hello, not {other:?}"),
+    }
+}

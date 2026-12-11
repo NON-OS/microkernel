@@ -29,13 +29,13 @@ impl Frame {
         out.extend_from_slice(&self.request.to_le_bytes());
         match &self.body {
             Body::Hello { from, log_id, records, name } => {
-                if name.len() > NAME_MAX || core::str::from_utf8(name).is_err() {
+                if name.len() > NAME_MAX {
                     return Err(FrameError::TooLong);
                 }
                 out.extend_from_slice(&from.bytes());
                 out.extend_from_slice(log_id);
                 out.extend_from_slice(&records.to_le_bytes());
-                out.extend_from_slice(name);
+                out.extend_from_slice(name.as_bytes());
             }
             Body::VisitAsk { from, log_id, offset } => {
                 out.extend_from_slice(&from.bytes());
@@ -50,11 +50,8 @@ impl Frame {
             }
             Body::VisitRefused { log_id } => out.extend_from_slice(log_id),
             Body::Message { from, text } => {
-                if core::str::from_utf8(text).is_err() {
-                    return Err(FrameError::NotUtf8);
-                }
                 out.extend_from_slice(&from.bytes());
-                out.extend_from_slice(text);
+                out.extend_from_slice(text.as_bytes());
             }
         }
         if out.len() > MAX_FRAME {

@@ -20,6 +20,7 @@
 //! then the body of the kind. A frame a peer must answer carries the sender
 //! address, which is the only way back: there is no account to look up.
 
+use alloc::string::String;
 use alloc::vec::Vec;
 
 use crate::address::{Address, ADDRESS_LEN};
@@ -41,7 +42,7 @@ pub enum Body {
         from: Address,
         log_id: [u8; 16],
         records: u64,
-        name: Vec<u8>,
+        name: String,
     },
     /// Asking to see the log of a city from `offset` on.
     VisitAsk {
@@ -62,7 +63,7 @@ pub enum Body {
     },
     Message {
         from: Address,
-        text: Vec<u8>,
+        text: String,
     },
 }
 

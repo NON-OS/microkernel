@@ -16,7 +16,7 @@
 //! Reading a frame back: the head, then the body of the kind read whole, or the
 //! reason it is not a frame.
 
-use alloc::vec::Vec;
+use alloc::string::String;
 
 use crate::address::{Address, ADDRESS_LEN};
 use crate::frame::{Body, Frame, FrameError, HEAD_LEN, MAGIC, MAX_FRAME, NAME_MAX, VERSION};
@@ -49,10 +49,9 @@ impl<'a> Take<'a> {
         Address::from_bytes(self.bytes(ADDRESS_LEN)?).ok_or(FrameError::Short)
     }
 
-    fn rest_utf8(&mut self) -> Result<Vec<u8>, FrameError> {
+    fn rest_text(&mut self) -> Result<String, FrameError> {
         let rest = core::mem::take(&mut self.0);
-        core::str::from_utf8(rest).map_err(|_| FrameError::NotUtf8)?;
-        Ok(rest.to_vec())
+        String::from_utf8(rest.to_vec()).map_err(|_| FrameError::NotUtf8)
     }
 
     fn done(&self) -> Result<(), FrameError> {
@@ -80,7 +79,7 @@ pub fn decode(bytes: &[u8]) -> Result<Frame, FrameError> {
     let body = match head[5] {
         1 => {
             let (from, log_id, records) = (t.address()?, t.id()?, t.u64()?);
-            let name = t.rest_utf8()?;
+            let name = t.rest_text()?;
             if name.len() > NAME_MAX {
                 return Err(FrameError::TooLong);
             }
@@ -92,7 +91,7 @@ pub fn decode(bytes: &[u8]) -> Result<Frame, FrameError> {
             Body::VisitPart { log_id, offset, total, data: core::mem::take(&mut t.0).to_vec() }
         }
         4 => Body::VisitRefused { log_id: t.id()? },
-        5 => Body::Message { from: t.address()?, text: t.rest_utf8()? },
+        5 => Body::Message { from: t.address()?, text: t.rest_text()? },
         _ => return Err(FrameError::UnknownKind),
     };
     t.done()?;

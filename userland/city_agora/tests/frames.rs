@@ -29,12 +29,12 @@ fn every_kind() -> Vec<Frame> {
             from: addr(1),
             log_id: [9; 16],
             records: 812,
-            name: b"harbour city".to_vec(),
+            name: String::from("harbour city"),
         },
         Body::VisitAsk { from: addr(4), log_id: [9; 16], offset: 4096 },
         Body::VisitPart { log_id: [9; 16], offset: 4096, total: 9000, data: vec![7; PART_MAX] },
         Body::VisitRefused { log_id: [9; 16] },
-        Body::Message { from: addr(7), text: "ni hao, from the harbour".as_bytes().to_vec() },
+        Body::Message { from: addr(7), text: String::from("ni hao, from the harbour") },
     ];
     bodies.into_iter().enumerate().map(|(i, body)| Frame { request: 40 + i as u32, body }).collect()
 }
@@ -54,7 +54,7 @@ fn every_kind_reads_back_and_fits_one_payload() {
 
 #[test]
 fn what_would_not_fit_is_refused_before_it_is_sent() {
-    let text = vec![b'a'; TEXT_MAX + 1];
+    let text = "a".repeat(TEXT_MAX + 1);
     assert_eq!(
         Frame { request: 1, body: Body::Message { from: addr(1), text } }.encode(),
         Err(FrameError::TooLong)
@@ -62,8 +62,11 @@ fn what_would_not_fit_is_refused_before_it_is_sent() {
     let data = vec![0; PART_MAX + 1];
     let part = Body::VisitPart { log_id: [0; 16], offset: 0, total: 1, data };
     assert_eq!(Frame { request: 1, body: part }.encode(), Err(FrameError::TooLong));
-    let bad = Body::Message { from: addr(1), text: vec![0xFF, 0xFE] };
-    assert_eq!(Frame { request: 1, body: bad }.encode(), Err(FrameError::NotUtf8));
+    let message = Frame { request: 1, body: Body::Message { from: addr(1), text: "ok".into() } };
+    let mut bad = message.encode().unwrap();
+    let n = bad.len();
+    bad[n - 2..].copy_from_slice(&[0xFF, 0xFE]);
+    assert_eq!(decode(&bad), Err(FrameError::NotUtf8), "text that is not UTF-8 is refused");
 }
 
 #[test]
