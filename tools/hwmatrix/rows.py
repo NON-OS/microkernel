@@ -19,6 +19,7 @@ that fails names the axis that broke it. The device lines are the kernel
 and the drivers' own, the ones scripts/bootmatrix/device_table.py reads."""
 
 from .row import Row, vary
+from .row_arch import ARCH_ROWS
 
 CPUS = ("qemu64", "Skylake-Client", "Icelake-Server", "SapphireRapids", "EPYC")
 MEMORY_GB = (2, 8, 16, 32)
@@ -73,7 +74,7 @@ X86_ROWS = [
     *[vary(BASELINE, f"x86-smp-{n}", "smp", smp=n, covers=()) for n in SMP],
 ]
 
-ROWS = list(X86_ROWS)
+ROWS = [*X86_ROWS, *ARCH_ROWS]
 
 
 def select(names):

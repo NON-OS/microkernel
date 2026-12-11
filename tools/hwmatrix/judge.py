@@ -34,7 +34,9 @@ TIMEOUT = "HWM-TIMEOUT"
 SELFTEST = "HWM-SELFTEST"
 DEVICE = "HWM-DEVICE"
 NOT_IN_IMAGE = "HWM-NOT-IN-IMAGE"
-CODES = (FIRMWARE_REFUSED, NO_LOADER, PANIC, SPAWN, QEMU_EXIT, TIMEOUT, SELFTEST, DEVICE, NOT_IN_IMAGE)
+NOT_PORTED = "HWM-NOT-PORTED"
+CODES = (FIRMWARE_REFUSED, NO_LOADER, PANIC, SPAWN, QEMU_EXIT, TIMEOUT, SELFTEST, DEVICE, NOT_IN_IMAGE,
+         NOT_PORTED)
 
 # The boot manager of OVMF, when the loader of the image fails its signature check.
 DENIED = re.compile(r"failed to load Boot\w+ .*: Access Denied")
@@ -42,6 +44,8 @@ DENIED = re.compile(r"failed to load Boot\w+ .*: Access Denied")
 LOADER = "NONOS"
 PANIC_LINE = re.compile(r"KERNEL PANIC|\[PANIC")
 SPAWN_LINE = "[INIT] capsule spawn incomplete"
+# Where the riscv64 port stops today (scripts/check_riscv64_boot.py).
+PORT_STOP = "[VM] riscv64: the VM layer is not ported"
 
 
 def launcher_ending(out):
@@ -81,6 +85,18 @@ def judge(launcher_rc, launcher_out, log, checker_rc, expect, spawn=()):
     # A driver the image never started: the row tested nothing of its device.
     bad += [(NOT_IN_IMAGE, f"{name} never spawned; the image does not carry it")
             for name in spawn if f"[SPAWN] name={name} " not in log]
+    return (FAIL if bad else PASS), bad
+
+
+def judge_arch(check_rc, check_out, log, expect):
+    """An aarch64 or riscv64 row: its boot check passed, every line it expects
+    is in the log, and the kernel did not stop where its port ends."""
+    bad = []
+    if check_rc != 0:
+        bad.append((SELFTEST, last_words(check_out)))
+    if PORT_STOP in log:
+        bad.append((NOT_PORTED, PORT_STOP))
+    bad += [(DEVICE, f"no line {line!r}") for line in expect if line not in log]
     return (FAIL if bad else PASS), bad
 
 

@@ -49,8 +49,16 @@ def kvm():
     return os.access("/dev/kvm", os.R_OK | os.W_OK)
 
 
+OPENSBI = "/usr/share/qemu/opensbi-riscv64-generic-fw_dynamic.bin"
+
+
 def firmware():
-    return {name: all(os.path.isfile(p) for p in launch.firmware_paths(name)) for name in launch.FIRMWARE}
+    """Which firmware this runner has: The builds of OVMF by their files, QEMU
+    own -kernel always, and OpenSBI where the -bios default of QEMU finds it."""
+    have = {name: all(os.path.isfile(p) for p in launch.firmware_paths(name)) for name in launch.FIRMWARE}
+    have["direct"] = True
+    have["opensbi"] = os.path.isfile(OPENSBI)
+    return have
 
 
 def runner(rows, scratch, images=()):

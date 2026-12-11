@@ -20,11 +20,13 @@ the baseline on one axis, and the lines its boot must show."""
 from dataclasses import dataclass, field, replace
 
 ARCHES = ("x86_64", "aarch64", "riscv64")
-FIRMWARE = ("ovmf", "ovmf-secboot-ms", "aavmf", "opensbi")
+FIRMWARE = ("ovmf", "ovmf-secboot-ms", "direct", "opensbi")
 AXES = ("baseline", "cpu", "firmware", "device", "memory", "smp", "arch")
 # The kernel features each image adds to the selftest profile, passed to
 # tools/nonos-dev-image --with-feature.
 IMAGE_FEATURES = {
+    "aarch64-core": (),
+    "riscv64-core": (),
     "selftest": (),
     "selftest-nic": ("microkernel-driver-e1000", "microkernel-driver-e1000e", "microkernel-driver-rtl8139"),
 }

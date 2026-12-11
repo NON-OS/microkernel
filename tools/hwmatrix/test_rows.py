@@ -20,14 +20,15 @@ the axes of mission are all there, and every row is a command the launcher takes
 import shlex
 import unittest
 
-from hwmatrix import launch
+from hwmatrix import arch, launch
 from hwmatrix.row import AXES
 from hwmatrix.rows import BASELINE, ROWS, select
 from nonos_qemu import lanes
 
 # Which Row fields each axis may change (expect and covers follow the axis).
 AXIS_FIELDS = {"cpu": {"cpu"}, "firmware": {"firmware"}, "memory": {"mem_gb"}, "smp": {"smp"},
-               "device": {"lanes", "tpm", "nvme", "sata", "image", "usb_data"}, "baseline": set()}
+               "device": {"lanes", "tpm", "nvme", "sata", "image", "usb_data"}, "baseline": set(),
+               "arch": {"arch", "machine", "cpu", "firmware", "mem_gb", "image"}}
 FREE = {"name", "axis", "expect", "covers", "spawn"}
 # usb-storage is not here: the selftest image never serves a disk over USB
 # (rows.py, failures.md HW-T1-002), so no row can claim it.
@@ -51,11 +52,24 @@ class Table(unittest.TestCase):
                         <= {r.cpu for r in ROWS})
         self.assertTrue({2, 4, 8, 16, 32} <= {r.mem_gb for r in ROWS})
         self.assertTrue({1, 2, 4, 8} <= {r.smp for r in ROWS})
+        self.assertTrue({"x86_64", "aarch64", "riscv64"} <= {r.arch for r in ROWS})
         self.assertTrue({"ovmf", "ovmf-secboot-ms"} <= {r.firmware for r in ROWS})
         self.assertTrue(DEVICES <= {d for r in ROWS for d in r.covers})
 
+    def test_arch_rows_run_their_boot_check(self):
+        arch_rows = [r for r in ROWS if r.arch != "x86_64"]
+        self.assertEqual({(r.arch, r.machine) for r in arch_rows},
+                         {("aarch64", "virt,gic-version=2"), ("aarch64", "virt,gic-version=3"), ("riscv64", "virt")})
+        for row in arch_rows:
+            argv = arch.argv(row, "k.elf", "s.log", 60)
+            self.assertEqual(argv[1], arch.CHECKS[row.arch])
+            self.assertEqual(argv[argv.index("--log") + 1], "s.log")
+            if row.arch == "aarch64":
+                self.assertEqual(argv[argv.index("--gic") + 1], row.machine[-1])
+                self.assertEqual(argv[argv.index("--cell") + 1], "core")
+
     def test_launcher_takes_every_row(self):
-        for row in ROWS:
+        for row in (r for r in ROWS if r.arch == "x86_64"):
             for lane in row.lanes:
                 self.assertIn(lane, lanes.NAMES, row.name)
             argv = launch.argv(row, "img", "serial.log", 60)

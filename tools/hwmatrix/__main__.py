@@ -44,6 +44,8 @@ def arguments():
     ap.add_argument("rows", nargs="*")
     ap.add_argument("--image", help="the selftest image (tools/nonos-dev-image --profile selftest)")
     ap.add_argument("--image-nic", help="the selftest image with the wired NIC drivers (row.IMAGE_FEATURES)")
+    ap.add_argument("--kernel-aarch64", help="the aarch64 core kernel ELF (make nonos-mk-arm)")
+    ap.add_argument("--kernel-riscv64", help="the riscv64 kernel ELF (make nonos-mk-riscv)")
     ap.add_argument("--out", default=RESULTS)
     ap.add_argument("--scratch", default=os.path.join(ROOT, "target/hwmatrix"))
     ap.add_argument("--timeout", type=int, default=1800, help="seconds for one boot")
@@ -70,7 +72,8 @@ def main():
     if a.list:
         print("\n".join(f"{r.name}\t{r.axis}" for r in rows))
         return 0
-    images = {"selftest": a.image, "selftest-nic": a.image_nic}
+    images = {"selftest": a.image, "selftest-nic": a.image_nic,
+              "aarch64-core": a.kernel_aarch64, "riscv64-core": a.kernel_riscv64}
     given = {k: os.path.abspath(v) for k, v in images.items() if v and os.path.isfile(v)}
     runner = facts.runner(rows, a.scratch, given)
     if a.plan:
@@ -78,8 +81,8 @@ def main():
             kind, reason = feasible.decide(r, runner)
             print(f"{r.name}\t{kind}\t{reason}")
         return 0
-    if not a.image or not os.path.isfile(a.image):
-        sys.exit("hwmatrix: --image must name the built selftest image")
+    if not given:
+        sys.exit("hwmatrix: give at least one built image (--image, --image-nic, --kernel-*)")
     os.makedirs(a.scratch, exist_ok=True)
     # SHA-256, as the build-receipt.json of the seal names the image, so the
     # two can be compared without hashing it again.
