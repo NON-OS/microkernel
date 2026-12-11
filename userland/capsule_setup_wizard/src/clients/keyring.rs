@@ -17,7 +17,7 @@
 //! OP_LOCK_SET to the keyring: the first passphrase, with no current one.
 //! The request is built in a buffer wiped when it is let go.
 
-use nonos_libc::{mk_getpid, ipc_call, slice::service::service_lookup_into};
+use nonos_libc::{ipc_call, mk_getpid, slice::service::service_lookup_into};
 use nonos_lock::wire::{answer, reply, set_request, Answer, REPLY_HDR_LEN};
 
 const SERVICE: &[u8] = b"keyring";
@@ -28,7 +28,7 @@ const SEQ: u32 = 1;
 /// Whether the keyring took `passphrase` as those of the lock screen.
 pub fn set(passphrase: &[u8]) -> bool {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = service_lookup_into(SERVICE.as_ref(), Some(&mut port), Some(&mut pid));
+    let rc = service_lookup_into(SERVICE, Some(&mut port), Some(&mut pid));
     if rc < 0 || port == 0 {
         return false;
     }
@@ -37,10 +37,7 @@ pub fn set(passphrase: &[u8]) -> bool {
     };
     let tx = request.as_slice();
     let mut rx = [0u8; REPLY_HDR_LEN + nonos_lock::blob::BLOB_MAX];
-    let n = ipc_call(port as u64, &tx, &mut rx[..], TIMEOUT_MS);
+    let n = ipc_call(port as u64, tx, &mut rx[..], TIMEOUT_MS);
     let Ok(n) = usize::try_from(n) else { return false };
-    matches!(
-        reply(&rx[..n.min(rx.len())], SEQ).map(|(s, b)| answer(s, b)),
-        Some(Answer::Done(_))
-    )
+    matches!(reply(&rx[..n.min(rx.len())], SEQ).map(|(s, b)| answer(s, b)), Some(Answer::Done(_)))
 }

@@ -1,11 +1,11 @@
 use nonos_libc::ipc_call;
 use nonos_policy_proto::{Header, HDR_LEN, IPC_PAYLOAD_MAX, KIND_BOOL, KIND_I8, KIND_STR};
-use nonos_policy_proto::{KIND_U64, KIND_U8};
 use nonos_policy_proto::{E_BAD_LEN, OP_SET, STR_MAX};
+use nonos_policy_proto::{KIND_U64, KIND_U8};
 
 fn finish(port: u32, tx: &[u8]) -> Result<(), i32> {
     let mut rx = [0u8; IPC_PAYLOAD_MAX];
-    let n = ipc_call(port as u64, &tx, &mut rx[..], 0);
+    let n = ipc_call(port as u64, tx, &mut rx[..], 0);
     if n < HDR_LEN as i64 {
         return Err(-11);
     }

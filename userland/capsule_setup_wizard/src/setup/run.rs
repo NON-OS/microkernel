@@ -1,8 +1,8 @@
 use super::mapped::{mapped, shape_ok};
 use super::{discover, fill};
 use nonos_libc::{
-    slice::service::mmap_fresh, slice::surface::surface_register, mk_surface_release, mk_surface_share, SurfaceDescriptor,
-    SURFACE_FORMAT_ARGB8888,
+    mk_surface_release, mk_surface_share, slice::service::mmap_fresh,
+    slice::surface::surface_register, SurfaceDescriptor, SURFACE_FORMAT_ARGB8888,
 };
 
 use crate::clients::compositor;
@@ -10,7 +10,6 @@ use crate::clients::display_info;
 use crate::state::Context;
 
 const PROT_READ_WRITE: i32 = 0x3;
-const MAP_PRIVATE_ANON: i32 = 0x22;
 const OVERLAY_Z: u32 = 1;
 const FILL_ARGB: u32 = 0xFF20_3040;
 

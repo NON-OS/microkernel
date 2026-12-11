@@ -14,15 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use alloc::vec;
-
 use nonos_libc::ipc_call;
 
 use super::constants::HDR_LEN;
 
 pub(super) fn call_status(port: u32, tx: &[u8]) -> Result<(), i32> {
-    let mut rx = vec![0u8; HDR_LEN + 4];
-    let rc = ipc_call(port as u64, &tx, &mut rx[..], 0);
+    let mut rx = [0u8; HDR_LEN + 4];
+    let rc = ipc_call(port as u64, tx, &mut rx[..], 0);
     if rc < (HDR_LEN + 4) as i64 {
         return Err(-11);
     }

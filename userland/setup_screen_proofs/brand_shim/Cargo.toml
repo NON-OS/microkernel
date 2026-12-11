@@ -1,0 +1,18 @@
+# capsule_install/brand, mounted by path, without the app_skeleton runtime
+# (its heap and panic handler) a host test cannot link twice.
+
+[package]
+name = "setup_screen_proofs_brand"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+name = "nonos_brand"
+path = "src/lib.rs"
+
+[dependencies]
+nonos-brand-spec = { path = "../../../nonos-brand-spec" }
+nonos_toolkit = { path = "../../toolkit", default-features = false }
+nonos_app_skeleton = { path = "../../app_skeleton", default-features = false }

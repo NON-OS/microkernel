@@ -1,0 +1,17 @@
+# The demo_screen_proofs libc shim, with the few calls setup makes that the
+# desktop does not.
+
+[package]
+name = "setup_screen_proofs_libc"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+name = "nonos_libc"
+path = "src/lib.rs"
+
+[dependencies]
+demo_libc = { package = "demo_screen_proofs_libc_shim", path = "../../demo_screen_proofs/libc_shim" }
+real_libc = { package = "nonos_userland_libc", path = "../../libc", default-features = false }

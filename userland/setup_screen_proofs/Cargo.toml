@@ -1,0 +1,38 @@
+# The setup wizard drawn on the host through its own render code, for the
+# goldens of every step (src/lib.rs).
+
+[package]
+name = "setup_screen_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+build = "../capsule_setup_wizard/build.rs"
+
+[lib]
+path = "src/lib.rs"
+test = false
+doctest = false
+
+[dependencies]
+nonos_libc = { package = "setup_screen_proofs_libc", path = "libc_shim" }
+nonos_policy_client = { package = "demo_screen_proofs_policy_shim", path = "../demo_screen_proofs/policy_shim" }
+nonos_toolkit = { path = "../toolkit", default-features = false }
+nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
+nonos_policy_proto = { path = "../policy_proto" }
+nonos_lock = { path = "../nonos_lock" }
+nonos_keymap = { path = "../nonos_keymap" }
+nonos_wifi_client = { path = "../nonos_wifi_client" }
+nonos_brand = { package = "setup_screen_proofs_brand", path = "brand_shim" }
+
+[[test]]
+name = "screens"
+path = "tests/screens/main.rs"
+
+[features]
+direct-route = []
+
+[workspace]
+
+[dev-dependencies]
+nonos_inflate = { path = "../inflate" }

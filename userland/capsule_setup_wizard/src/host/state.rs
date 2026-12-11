@@ -19,6 +19,12 @@ pub struct HostState {
     pub refused: Option<(u8, Refused)>,
 }
 
+impl Default for HostState {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl HostState {
     pub const fn new() -> Self {
         Self { line: [0; HOST_MAX], len: 0, refused: None }

@@ -36,6 +36,12 @@ pub struct NetState {
     pub polled_ms: i64,
 }
 
+impl Default for NetState {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl NetState {
     pub const fn new() -> Self {
         Self {
