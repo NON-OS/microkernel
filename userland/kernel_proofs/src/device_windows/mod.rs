@@ -22,4 +22,6 @@
 #[path = "../../../../src/hardware/broker/windows.rs"]
 pub mod windows;
 #[cfg(test)]
+mod backing_tests;
+#[cfg(test)]
 mod tests;

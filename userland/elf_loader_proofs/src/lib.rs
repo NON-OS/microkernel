@@ -15,6 +15,7 @@ extern crate alloc;
 mod arch;
 mod elf;
 mod elf_image;
+mod hardware;
 mod memory;
 mod phys;
 mod smp;

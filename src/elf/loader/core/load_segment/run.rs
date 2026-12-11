@@ -37,6 +37,12 @@ pub(in crate::elf::loader::core) fn load_segment(
         return Err(ElfError::WXViolation);
     }
     let plan = plan::build(elf_data, header, base_addr)?;
+    // No segment page in the device windows of the broker, which teardown leaves
+    // to the broker by address (NKA-2026-041).
+    let span = (plan.pages as u64).checked_mul(4096).ok_or(ElfError::AddressOverflow)?;
+    if crate::hardware::broker::touches_device_window(plan.aligned_start, span) {
+        return Err(ElfError::InvalidAddress);
+    }
     let perms = pte_perms_from_phdr(header);
     let file_bytes = &elf_data[plan.file_offset..plan.file_end];
     for page_index in 0..plan.pages {

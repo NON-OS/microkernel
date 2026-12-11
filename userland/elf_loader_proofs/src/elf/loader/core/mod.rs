@@ -35,3 +35,7 @@ mod map_image_tests;
 #[cfg(test)]
 #[path = "../../../relocate_tests.rs"]
 mod relocate_tests;
+
+#[cfg(test)]
+#[path = "../../../window_tests.rs"]
+mod window_tests;

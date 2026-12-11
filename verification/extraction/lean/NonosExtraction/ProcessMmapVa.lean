@@ -15,18 +15,18 @@ set_option maxRecDepth 2048
 namespace nonos_x_process_mmap_va
 
 /-- [nonos_x_process_mmap_va::mmap_va::USER_MMAP_BASE]
-    Source: 'src/../../../../../src/process/mmap_va.rs', lines 44:0-44:45 -/
+    Source: 'src/../../../../../src/process/mmap_va.rs', lines 51:0-51:45 -/
 @[global_simps, irreducible]
 def mmap_va.USER_MMAP_BASE : Std.U64 := 2147483648#u64
 
 /-- [nonos_x_process_mmap_va::mmap_va::Range]
-    Source: 'src/../../../../../src/process/mmap_va.rs', lines 48:0-51:1 -/
+    Source: 'src/../../../../../src/process/mmap_va.rs', lines 55:0-58:1 -/
 structure mmap_va.Range where
   base : Std.U64
   pages : Std.U64
 
 /-- [nonos_x_process_mmap_va::mmap_va::MmapVa]
-    Source: 'src/../../../../../src/process/mmap_va.rs', lines 53:0-59:1
+    Source: 'src/../../../../../src/process/mmap_va.rs', lines 60:0-66:1
     Visibility: public -/
 structure mmap_va.MmapVa where
   bump : Std.U64
@@ -35,7 +35,7 @@ structure mmap_va.MmapVa where
   guarded : alloc.vec.Vec Std.U64
 
 /-- [nonos_x_process_mmap_va::mmap_va::{nonos_x_process_mmap_va::mmap_va::MmapVa}::new]:
-    Source: 'src/../../../../../src/process/mmap_va.rs', lines 62:4-64:5
+    Source: 'src/../../../../../src/process/mmap_va.rs', lines 69:4-71:5
     Visibility: public -/
 def mmap_va.MmapVa.new : Result mmap_va.MmapVa := do
   ok

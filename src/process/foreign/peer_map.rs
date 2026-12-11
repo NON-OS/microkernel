@@ -25,8 +25,14 @@ use super::peer_guard::{in_user_half, supervised_asid, MAX_SPAN, PAGE};
 use super::peer_prot::wx_refused;
 use super::peer_protect::perms_of;
 
+/// A span a supervisor may back: never in the device windows of the broker, whose
+/// pages teardown leaves to the broker (NKA-2026-041).
 fn span_ok(addr: u64, len: u64) -> bool {
-    len != 0 && len <= MAX_SPAN && addr % PAGE == 0 && in_user_half(addr, len)
+    len != 0
+        && len <= MAX_SPAN
+        && addr % PAGE == 0
+        && in_user_half(addr, len)
+        && !crate::hardware::broker::touches_device_window(addr, len)
 }
 
 /// `MkPeerMap`: back `[addr, addr + len)` of a supervised guest, now or (LAZY) when touched.

@@ -26,6 +26,8 @@ pub mod mmap_va;
 
 #[cfg(test)]
 mod mmap_va_tests;
+#[cfg(test)]
+mod mmap_windows_tests;
 // The rows one strided peer read moves, checked before any guest page.
 #[path = "../../../../src/process/foreign/peer_rows_shape.rs"]
 pub mod peer_rows_shape;

@@ -41,6 +41,15 @@ pub(super) fn refused(addr: u64, pid: u32) -> bool {
         return true;
     }
     /*
+     * The device of the broker windows hold only what the broker granted. A page
+     * filled there on a fault is one teardown and scrub take for those of a device,
+     * by its address, and never zero or free (NKA-2026-041).
+     */
+    let page = addr & !(PAGE_SIZE_4K as u64 - 1);
+    if crate::hardware::broker::touches_device_window(page, PAGE_SIZE_4K as u64) {
+        return true;
+    }
+    /*
      * The pages of a foreign guest are exactly the ones its supervisor mapped for
      * it. Filling any other page would hand the guest memory nobody gave it:
      * a PROT_NONE reservation, a guard page, a hole. So the fault is refused,

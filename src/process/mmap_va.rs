@@ -36,6 +36,13 @@ extern crate alloc;
 
 use alloc::vec::Vec;
 
+// The two device windows of the broker, by path from this file, so the kernel,
+// its host proofs and the extraction crate all read the one definition.
+// Only the bounds are used here.
+#[allow(dead_code, unreachable_pub)]
+#[path = "../hardware/broker/windows.rs"]
+mod windows;
+
 const PAGE_SIZE: u64 = 4096;
 // Must sit above the PIE load window so an anonymous mmap never lands on
 // the image of a capsule: ELF bases span [DEFAULT_PIE_BASE, + EXEC range]
@@ -288,7 +295,7 @@ impl MmapVa {
     }
 
     fn take_from_bump(&mut self, bytes: u64) -> Option<u64> {
-        let base = self.bump;
+        let base = past_device_windows(self.bump, bytes)?;
         let end = base.checked_add(bytes)?;
         if end > USER_MMAP_END {
             return None;
@@ -343,4 +350,23 @@ impl MmapVa {
             }
         }
     }
+}
+
+/// The first base at or after `addr` whose `bytes` touch neither of the
+/// broker device windows, which lie inside the window of this allocator. A range
+/// handed out over one was a page teardown and scrub took for a device and
+/// never zeroed or freed (NKA-2026-041). The windows are in address order,
+/// so one pass steps past each in turn.
+fn past_device_windows(addr: u64, bytes: u64) -> Option<u64> {
+    let mut base = addr;
+    for (lo, hi) in [
+        (windows::USER_MMIO_BASE, windows::USER_MMIO_END),
+        (windows::USER_DMA_BASE, windows::USER_DMA_END),
+    ] {
+        let end = base.checked_add(bytes)?;
+        if base < hi && end > lo {
+            base = hi;
+        }
+    }
+    Some(base)
 }
