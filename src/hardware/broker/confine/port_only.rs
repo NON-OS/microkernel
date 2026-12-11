@@ -67,9 +67,22 @@ pub(super) fn blocked_by<'a>(
     if let Some(m) = blocker(group, holds, claim_port_only, holder_port_only) {
         return Some(Blocked::Reaches(m.at, m.hop));
     }
-    let me = |m: &&Member| m.id == claimed && blocks(claim_port_only, holder_port_only, m.shared);
-    held.iter().find_map(|&e| match peer(e)? {
-        (at, None) => Some(Blocked::Unreadable(at)),
-        (at, Some(g)) => g.iter().find(me).map(|m| Blocked::Reaches(at, m.hop)),
-    })
+    // The first held device, in order, that cannot be read or whose group
+    // reaches the claimed one.
+    let mut i = 0;
+    while i < held.len() {
+        if let Some((at, g)) = peer(held[i]) {
+            let Some(g) = g else { return Some(Blocked::Unreadable(at)) };
+            let mut j = 0;
+            while j < g.len() {
+                let m = &g[j];
+                if m.id == claimed && blocks(claim_port_only, holder_port_only, m.shared) {
+                    return Some(Blocked::Reaches(at, m.hop));
+                }
+                j += 1;
+            }
+        }
+        i += 1;
+    }
+    None
 }

@@ -52,3 +52,20 @@ fn an_unreadable_group_is_named() {
         "refused: the isolation group of 02:00.0, which driver.xhci0 holds, can't be read"
     );
 }
+
+#[test]
+fn the_first_held_device_in_order_that_blocks_is_the_one_named() {
+    const B: (u8, u8, u8) = (3, 0, 0);
+    let group = [Member { id: 1, at: (1, 0, 0), hop: (0, 1, 0), shared: true }];
+    let peer = |e: u64| match e {
+        7 => Some((B, Some(&group[..]))),
+        8 => None,
+        _ => Some((AT, None)),
+    };
+    let ports = (false, false);
+    // Off the PCI tree is passed over; then whichever comes first wins.
+    assert_eq!(blocked_by(1, &[], &[8, 9, 7], ports, peer), Some(Blocked::Unreadable(AT)));
+    assert_eq!(blocked_by(1, &[], &[8, 7, 9], ports, peer), Some(Blocked::Reaches(B, (0, 1, 0))));
+    // A group that does not hold the claimed device blocks nothing.
+    assert_eq!(blocked_by(2, &[], &[8, 7], ports, peer), None);
+}
