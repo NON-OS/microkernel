@@ -31,6 +31,16 @@ interface INoxMachineBondTypes {
         uint64 refBlock;
     }
 
+    /// What a NØNOS kernel folds beside the challenge into its quote's
+    /// qualifyingData (src/security/attest_doc/binding.rs).
+    struct Posture {
+        bytes32 registryRoot;
+        uint8 dmaVendor;
+        bool dmaEnforcing;
+        uint32 unconfinedGrants;
+        uint32 identityDevices;
+    }
+
     struct Machine {
         address operator;
         uint32 slot;
@@ -59,6 +69,15 @@ interface INoxMachineBondTypes {
         uint256 amount
     );
     event Reattested(bytes32 indexed machineId, uint32 attestation, bytes32 release);
+    event PostureAttested(
+        bytes32 indexed machineId,
+        uint32 attestation,
+        bytes32 registryRoot,
+        uint8 dmaVendor,
+        bool dmaEnforcing,
+        uint32 unconfinedGrants,
+        uint32 identityDevices
+    );
     event BondChanged(bytes32 indexed machineId, uint256 bond, uint256 locked);
     event ExitRequested(bytes32 indexed machineId, uint64 withdrawableAt);
     event BondWithdrawn(bytes32 indexed machineId, address indexed to, uint256 amount);

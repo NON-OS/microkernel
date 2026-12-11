@@ -23,6 +23,24 @@ interface INoxMachineBond is INoxMachineBondTypes {
         bytes32 sigR,
         bytes32 sigS
     ) external;
+    function registerBound(
+        Registration calldata r,
+        Posture calldata p,
+        bytes calldata quoteInfo,
+        bytes32 sigR,
+        bytes32 sigS,
+        bytes32[] calldata enrolProof,
+        uint256 amount
+    ) external returns (bytes32 machineId);
+    function reattestBound(
+        bytes32 machineId,
+        bytes32 release,
+        uint64 refBlock,
+        Posture calldata p,
+        bytes calldata quoteInfo,
+        bytes32 sigR,
+        bytes32 sigS
+    ) external;
     function topUpBond(bytes32 machineId, uint256 amount) external;
     function requestExit(bytes32 machineId) external;
     function withdrawBond(bytes32 machineId) external;

@@ -22,6 +22,30 @@ A registration says three things:
 That link comes from the enrolment root (below). A quote alone can come from
 a software TPM.
 
+## Two forms of extraData
+
+`register` and `reattest` take a quote whose `extraData` is `quoteNonce`
+itself, as a TPM tool quoting the nonce directly produces.
+
+A NØNOS kernel never quotes a raw challenge. `mk_attest_doc` folds it
+first (`src/security/attest_doc/binding.rs`):
+
+    qualifyingData = BLAKE3("nonos.attest.bind.v3" | challenge
+                            | registryRoot | dmaVendor u8 | enforcing u8
+                            | unconfinedGrants u32 BE | identityDevices u32 BE)
+
+That way the quote also signs which capsules were running and how the
+IOMMU confined device DMA. `registerBound` and `reattestBound` take that
+quote, with the registry root and DMA posture the attest document
+reports. They recompute the fold on chain:
+- BLAKE3 is in `src/lib/Blake3.sol`, one chunk, about 153,000 gas for the
+  94 bytes;
+- the result must equal `extraData`.
+
+The posture is emitted in `PostureAttested` for buyers and juries to read.
+Version 1 does not judge it. Whether to require an enforcing IOMMU is a
+governance question, recorded in THREAT-MODEL T2.
+
 ## Parsing `TPMS_ATTEST`
 
 The contract reads the structure field by field. It refuses anything that
@@ -33,7 +57,7 @@ big-endian (TPM 2.0 Library, Part 2, *TPMS_ATTEST* and *TPMS_QUOTE_INFO*).
 | magic | 4 | `0xff544347` |
 | type | 2 | `0x8018` (TPM_ST_ATTEST_QUOTE) |
 | qualifiedSigner | 2 + n | skipped, n ≤ 68 |
-| extraData | 2 + n | n = 32, equal to `quoteNonce` |
+| extraData | 2 + n | n = 32, equal to `quoteNonce`, or to its kernel fold above |
 | clockInfo | 17 | `safe` (last byte) must be 1 |
 | firmwareVersion | 8 | recorded in the event, not judged |
 | pcrSelect | 4 + Σ(3 + s) | count ≤ 4, each s ≤ 8; `sha256` of these bytes = release `pcrSelectHash` |

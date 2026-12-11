@@ -42,6 +42,12 @@ has not established.
 - The response is economic. Anything the machine signs that does not
   reproduce can be challenged, and a lost jury takes the whole bond.
 - What it cannot catch: work no one disputes.
+- A machine registered through `registerBound` has its capsule registry
+  root and DMA posture signed into the quote and published.
+  `unconfinedGrants > 0`, or an IOMMU not enforcing, means device DMA
+  could reach the kernel after the quote. Version 1 records this and does
+  not refuse it; requiring an enforcing IOMMU is a governance choice that
+  would shut out machines without one.
 
 **T3 Equivocation and replayed statements** (A2).
 - Statements are EIP-712 under the domain of the bond, so they bind the chain and
