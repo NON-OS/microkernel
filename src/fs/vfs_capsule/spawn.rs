@@ -36,6 +36,18 @@ const TARGET_TRIPLE: &str = env!("NONOS_USER_TARGET");
 /// The inbox the replies of the capsule are addressed to.
 const REPLY_INBOX: &str = "endpoint.4294967301";
 
+/// DrivePackages, the right to read the package drive mounted at /pkg, for
+/// a development kernel alone: only a development seal puts it in the vfs
+/// manifest (CAPSULE_DEV_OPTIONAL_CAPS), until the release trust set is
+/// sealed again with it.
+const fn dev_drive_packages() -> u64 {
+    if cfg!(feature = "nonos-dev-attest") {
+        Capability::DrivePackages.bit()
+    } else {
+        0
+    }
+}
+
 pub fn spawn_vfs_capsule() -> Result<(), SpawnError> {
     let trust_anchor = decode_trust_anchor(BAKED_TRUST_ANCHOR_POLICY)
         .map_err(|_| SpawnError::NonosIdCertRejected(IdCertVerifyError::TrustAnchorPolicy))?;
@@ -53,7 +65,8 @@ pub fn spawn_vfs_capsule() -> Result<(), SpawnError> {
         requested_caps: Capability::IPC.bit()
             | Capability::Memory.bit()
             | crate::capabilities::serial_debug_cap()
-            | Capability::StoreWrite.bit(),
+            | Capability::StoreWrite.bit()
+            | dev_drive_packages(),
         debug_tag: b"[VFS-DEBUG] load_elf_executable error:",
     };
     let pid = capsule_spawn::spawn_verified(&spec, &trust_anchor, None)?;

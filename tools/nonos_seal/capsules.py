@@ -63,7 +63,23 @@ class Variant:
 
 def catalogue():
     with open("tools/nix/capsules.json") as f:
-        return [e for e in json.load(f) if DEVELOPMENT or not e["dev_only"]]
+        entries = [e for e in json.load(f) if DEVELOPMENT or not e["dev_only"]]
+    return [dev_caps(e) for e in entries] if DEVELOPMENT else entries
+
+
+def dev_caps(entry):
+    """The entry of a development seal: its CAPSULE_DEV_OPTIONAL_CAPS added to its
+    optional caps and its ceiling (tools/nix/capsules-dev.json). A release
+    seal never reads them, so a capability a capsule takes there first stays
+    off every release image until the trust set is sealed again with it."""
+    with open("tools/nix/capsules-dev.json") as f:
+        rows = {r["slug"]: r.get("dev_optional_caps", "") for r in json.load(f)}
+    extra = rows.get(entry["slug"], "")
+    if not extra:
+        return entry
+    add = int(extra, 16)
+    return {**entry, "optional_caps": hex(int(entry["optional_caps"], 16) | add),
+            "caps_ceiling": hex(int(entry["caps_ceiling"], 16) | add)}
 
 
 def elf(capsules_out, entry):

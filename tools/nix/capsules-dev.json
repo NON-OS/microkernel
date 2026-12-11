@@ -1,34 +1,42 @@
 [
  {
   "slug": "recon-probe",
-  "dev_cargo_features": "traccia"
+  "dev_cargo_features": "traccia",
+  "dev_optional_caps": ""
  },
  {
   "slug": "linux",
-  "dev_cargo_features": "dev-mirror"
+  "dev_cargo_features": "dev-mirror",
+  "dev_optional_caps": ""
  },
  {
   "slug": "vfs",
-  "dev_cargo_features": "seed-recon-lab"
+  "dev_cargo_features": "seed-recon-lab",
+  "dev_optional_caps": "0x1000000000000"
  },
  {
   "slug": "payment",
-  "dev_cargo_features": "devnet"
+  "dev_cargo_features": "devnet",
+  "dev_optional_caps": ""
  },
  {
   "slug": "nox-settle",
-  "dev_cargo_features": "devnet"
+  "dev_cargo_features": "devnet",
+  "dev_optional_caps": ""
  },
  {
   "slug": "net-core",
-  "dev_cargo_features": "dev-mirror"
+  "dev_cargo_features": "dev-mirror",
+  "dev_optional_caps": ""
  },
  {
   "slug": "tide",
-  "dev_cargo_features": "gate"
+  "dev_cargo_features": "gate",
+  "dev_optional_caps": ""
  },
  {
   "slug": "city",
-  "dev_cargo_features": "city-frametime,city-recorder,city-agora"
+  "dev_cargo_features": "city-frametime,city-recorder,city-agora",
+  "dev_optional_caps": ""
  }
 ]

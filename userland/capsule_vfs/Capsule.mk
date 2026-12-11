@@ -24,6 +24,12 @@ CAPSULE_REQUIRED_CAPS    := 0x04000018
 # kernel mirror folds it in through serial_debug_cap().
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/fs/vfs_capsule
+# DrivePackages (1 << 48), the right to read the package drive mounted at
+# /pkg, for a development image alone until the release trust set is sealed
+# again with it (docs/release/0.9.4-gates.md). Only a development seal adds
+# it to the manifest optional caps and the ceiling, and only a development
+# kernel (nonos-dev-attest) asks for it when it spawns the vfs.
+CAPSULE_DEV_OPTIONAL_CAPS := 0x1000000000000
 
 # No audio ships in the image: The library of Music is the person, in
 # /home/nonos/music. Only the audio smoketest seeds /audio with its test tone,

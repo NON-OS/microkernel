@@ -168,6 +168,10 @@ $(CAPSULE_SLUG)_TEST_HARNESS     := $(strip $(CAPSULE_TEST_HARNESS))
 # lane builds with them; scripts/check_dev_capsule_set.py holds every release
 # path to the set make declares.
 $(CAPSULE_SLUG)_DEV_CARGO_FEATURES := $(strip $(CAPSULE_DEV_CARGO_FEATURES))
+# Optional caps for the development set alone (CAPSULE_DEV_OPTIONAL_CAPS): a
+# development seal adds them to the manifest and the ceiling, no make lane
+# and no release seal does (tools/nonos_seal/capsules.py, dev_caps).
+$(CAPSULE_SLUG)_DEV_OPTIONAL_CAPS := $(strip $(CAPSULE_DEV_OPTIONAL_CAPS))
 # The file that declared this capsule, so editing it re-signs. A directory
 # declaring several (userland/linux_guests) names its own file.
 $(CAPSULE_SLUG)_CAPSULE_MK       := $(or $(CAPSULE_MK_FILE),$(CAPSULE_DIR)/Capsule.mk)
@@ -392,6 +396,7 @@ undefine CAPSULE_PREBUILT_BIN
 undefine CAPSULE_KERNEL_MIRROR
 undefine CAPSULE_DEV_ONLY
 undefine CAPSULE_DEV_CARGO_FEATURES
+undefine CAPSULE_DEV_OPTIONAL_CAPS
 undefine CAPSULE_TEST_HARNESS
 undefine CAPSULE_NOT_IN_IMAGE
 undefine CAPSULE_EXTRA_DEPS

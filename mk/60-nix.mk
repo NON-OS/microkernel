@@ -55,11 +55,12 @@ nonos-mk-capsule-catalogue:
 	$(foreach s,$(NONOS_CATALOGUE_CAPSULES),$(call nonos_catalogue_print,$(s)))
 	@printf ']\n'
 
-# The cargo features of the development set (CAPSULE_DEV_CARGO_FEATURES), kept out
+# The development set cargo features (CAPSULE_DEV_CARGO_FEATURES) and
+# optional caps (CAPSULE_DEV_OPTIONAL_CAPS), kept out
 # of capsules.json: the kernel source and every image copy that file, so a
 # field there would change every release build. tools/nix/capsules-dev.json
 # keeps the rows that name some, and only capsules.nix bySlugDev reads it.
-nonos_dev_entry = {"slug":$(call nonos_json,$(1)),"dev_cargo_features":$(call nonos_json,$($(1)_DEV_CARGO_FEATURES))}
+nonos_dev_entry = {"slug":$(call nonos_json,$(1)),"dev_cargo_features":$(call nonos_json,$($(1)_DEV_CARGO_FEATURES)),"dev_optional_caps":$(call nonos_json,$($(1)_DEV_OPTIONAL_CAPS))}
 
 nonos-mk-capsule-dev-catalogue:
 	@printf '[\n'

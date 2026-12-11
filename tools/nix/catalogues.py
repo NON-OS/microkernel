@@ -54,7 +54,7 @@ def shape(which, raw):
         return raw
     # Only the capsules the development set builds again; most have no row.
     if which == "capsule-dev":
-        return [r for r in raw if r["dev_cargo_features"]]
+        return [r for r in raw if r["dev_cargo_features"] or r["dev_optional_caps"]]
     def files(entries):
         return [dict(zip(("path", "file"), e.split("=", 1))) for e in entries.split()]
     # The groups, then the Linux packages: one list of files per package.

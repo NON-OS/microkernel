@@ -481,7 +481,9 @@ let
       cargo_features = lib.concatStringsSep "," (builtins.filter (f: f != "") [ e.cargo_features devFeatures.${e.slug} ]);
       suffix = "-dev";
     };
-  withDev = builtins.filter (e: devFeatures ? ${e.slug}) catalogue;
+  # A row with dev optional caps alone (CAPSULE_DEV_OPTIONAL_CAPS) changes the
+  # the manifest of the seal, not the build: only rows with features are built again.
+  withDev = builtins.filter (e: (devFeatures.${e.slug} or "") != "") catalogue;
 in
 {
   inherit catalogue rustStd mkRustStd rt sysroot upstream bySlug goNonos goStdTests;
