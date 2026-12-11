@@ -82,6 +82,8 @@ mod rsa_tests;
 #[cfg(test)]
 mod secure_zero_tests;
 #[cfg(test)]
+mod keccak_kat_tests;
+#[cfg(test)]
 mod sha256_tests;
 #[cfg(test)]
 mod sha3_tests;

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod constants;
-mod keccak;
+pub(crate) mod keccak;
 mod keccak256;
 mod round;
 mod sha3_256;
