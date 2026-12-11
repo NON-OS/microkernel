@@ -26,16 +26,16 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 use nonos_hash::sha256;
 
 pub const SEAL_EVERY: u64 = 256;
-const CHAIN_DOMAIN: &[u8] = b"NONOS.eventlog.chain.v1";
-const SEAL: u16 = 0x0001;
+pub(super) const CHAIN_DOMAIN: &[u8] = b"NONOS.eventlog.chain.v1";
+pub(super) const SEAL: u16 = 0x0001;
 
 pub struct Nevl {
-    file: File,
-    chain: [u8; 32],
-    next_seq: u64,
-    last_t: u64,
-    since_seal: u64,
-    began: Instant,
+    pub(super) file: File,
+    pub(super) chain: [u8; 32],
+    pub(super) next_seq: u64,
+    pub(super) last_t: u64,
+    pub(super) since_seal: u64,
+    pub(super) began: Instant,
 }
 
 impl Nevl {

@@ -20,6 +20,7 @@
 
 mod body;
 mod mirror;
+mod reopen;
 mod writer;
 
 pub use body::Body;
