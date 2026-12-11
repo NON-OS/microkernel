@@ -1,0 +1,28 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Fuzz target for the xHCI event ring: whatever the controller writes into
+# it, read by the drain of the driver, interrupt-IN polls, bulk and control
+# waits and Enable Slot, against the producer written from the specification.
+[package]
+name = "xhci_proofs-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+xhci_proofs = { path = "..", features = ["fuzzing"] }
+nonos_libc = { package = "xhci_proofs_libc_shim", path = "../libc_shim" }
+
+[[bin]]
+name = "xhci_event_ring"
+path = "fuzz_targets/xhci_event_ring.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]

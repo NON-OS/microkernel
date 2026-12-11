@@ -227,6 +227,10 @@
       "target": "usbnet_xhci_replies"
     },
     {
+      "crate": "userland/xhci_proofs",
+      "target": "xhci_event_ring"
+    },
+    {
       "crate": "userland/mio_ready_proofs",
       "target": "mio_ready_parse"
     },

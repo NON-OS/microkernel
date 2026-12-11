@@ -84,7 +84,7 @@ valid under either cycle state, so a read past the segment shows.
   each through every wait it reaches.
 - Armed places (`armed_tests`, `parked_tests`, `armed_place/`, the
   `bulk_poll_*` and `isoch_*` files): an interrupt report, the polled bulk
-  IN and an isoch batch last TD each keep a place for their event, so a
+  IN and the last TD of an isoch batch each keep a place for their event, so a
   wait that reads it first parks it for them, and with every place taken
   nothing is queued. The polled IN answers at once while nothing came and
   consumes a command completion nobody waits for. An isoch batch is a TD per
@@ -96,6 +96,15 @@ valid under either cycle state, so a read past the segment shows.
   round nothing has panicked, the dequeue pointer and ERDP lie in the
   segment, no TRB from past the segment was read, every length is within its
   request and its buffer, and every slot id handed out fits the slot table.
+- libFuzzer (`fuzz/`, target `xhci_event_ring`, built with the `fuzzing`
+  feature, which mounts the producer and fixture without the tests): the
+  same consumers and a second slot armed on the same endpoint id, every
+  field of every event taken from the input. Each round is checked against
+  the log of what the producer wrote: nothing is read before it is written,
+  the dequeue pointer and ERDP follow the count read round the segment, the
+  drain hands up exactly what was written, a report comes only from the
+  first event naming its own TRB, slot and endpoint since it was armed, and
+  Enable Slot answers with the slot its own completion names.
 
 Each rule was checked by breaking it in the driver source (clearing read
 TRBs, wrapping late, not flipping the cycle, dropping EHB or DESI, ignoring
@@ -113,5 +122,5 @@ cargo test --release
 cargo kani                # all-input TRB algebra (requires Kani)
 ```
 
-See [drivers](../../docs/handbook/drivers.md) and
-[proofs](../../docs/handbook/verification/proofs.md).
+See [drivers](../../docs/drivers/README.md) and
+[proofs](../../docs/overview/proving-the-kernel.md).

@@ -13,6 +13,11 @@ edition = "2021"
 [lib]
 path = "src/lib.rs"
 
+[features]
+# Exposes the event ring producer and fixture (the controller side of the
+# ring, written from the specification) to the fuzz target in fuzz/.
+fuzzing = []
+
 [dependencies]
 nonos_devmodel = { path = "../nonos_devmodel" }
 # The virtual ports of the multiplexer, as the capsule builds them.

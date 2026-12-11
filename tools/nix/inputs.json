@@ -13727,7 +13727,9 @@
   "signed": []
  },
  "userland/xhci_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/xhci_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/capsule_driver_usb_hid/src/xhci/wire/constants.rs",
