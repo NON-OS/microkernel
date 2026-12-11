@@ -41,15 +41,15 @@ classDiagram
 
 Shared kernel code reaches the CPU in two ways.
 
-The first is the `ArchOps` trait: eight primitives every backend implements, `halt`, `enable_interrupts`, `disable_interrupts`, `interrupts_enabled`, `current_cpu_id`, `read_time_counter`, `flush_tlb_one` and `switch_address_space` (`src/arch/abi.rs:36-86`). `Arch` is a type alias that names `X86_64`, `Aarch64` or `Riscv64` by target architecture (`src/arch/mod.rs:64-69`). A backend that cannot implement a primitive is meant to have no `ArchOps` impl at all, so the build fails instead of running a wrong answer (`src/arch/abi.rs:31-36`).
+The first is the `ArchOps` trait: eight primitives every backend implements, `halt`, `enable_interrupts`, `disable_interrupts`, `interrupts_enabled`, `current_cpu_id`, `read_time_counter`, `flush_tlb_one` and `switch_address_space` ([`src/arch/abi.rs:85-86`](../../src/arch/abi.rs#L85-L86 "switch_address_space")). `Arch` is a type alias that names `X86_64`, `Aarch64` or `Riscv64` by target architecture ([`src/arch/mod.rs:104-109`](../../src/arch/mod.rs#L104-L109 "X86_64")). A backend that cannot implement a primitive is meant to have no `ArchOps` impl at all, so the build fails instead of running a wrong answer ([`src/arch/abi.rs:36-41`](../../src/arch/abi.rs#L36-L41 "ArchOps")).
 
-The second is a set of small modules in `src/arch` with one branch per architecture and a fallback for the rest. `time_counter_hz` answers 0 where the platform cannot say how fast its counter runs (`src/arch/time_counter.rs:39-52`), and `send_ipi` answers an error on an architecture with no interrupt controller backend (`src/arch/interrupt_controller/ipi.rs:28-38`). Each backend tree is compiled only for its own target (`riscv64`, `src/arch/mod.rs:42-49`) and its names are re-exported one level up (`riscv64`, `src/arch/mod.rs:72-77`).
+The second is a set of small modules in `src/arch` with one branch per architecture and a fallback for the rest. `time_counter_hz` answers 0 where the platform cannot say how fast its counter runs ([`src/arch/time_counter.rs:39-52`](../../src/arch/time_counter.rs#L39-L52 "time_counter_hz")), and `send_ipi` answers an error on an architecture with no interrupt controller backend ([`src/arch/interrupt_controller/ipi.rs:28-38`](../../src/arch/interrupt_controller/ipi.rs#L28-L38 "send_ipi")). Each backend tree is compiled only for its own target (`riscv64`, [`src/arch/mod.rs:22-29`](../../src/arch/mod.rs#L22-L29 "cache_flush")) and its names are re-exported one level up (`riscv64`, [`src/arch/mod.rs:60-65`](../../src/arch/mod.rs#L60-L65 "riscv64")).
 
 The build picks the rest by architecture:
 
 - `build.rs` chooses the linker script in `script_name` (`build.rs:312-317`).
 - `user_target` picks the capsule target that matches the kernel and panics when `NONOS_USER_TARGET` names another architecture, because the kernel would load binaries its CPU cannot run (`build.rs:549-560`).
-- The static checks count `cfg(target_arch` sites outside `src/arch` into `cfg_count` and fail when the count grows past its [baseline](../overview/glossary-amnesic-boot.md#baseline) (`nonos-ci/run-static-checks.sh:46-47`). At this commit it already has: 234 against 116, as [Code style](../contributing/code-style.md) says.
+- The static checks count `cfg(target_arch` sites outside `src/arch` into `cfg_count` and fail when the count grows past its [baseline](../overview/glossary-amnesic-boot.md#baseline) ([`nonos-ci/run-static-checks.sh:60-61`](../../nonos-ci/run-static-checks.sh#L60-L61 "cfg_count")). At this commit it already has: 234 against 116, as [Code style](../contributing/code-style.md) says.
 
 ## Starting work on a port
 
