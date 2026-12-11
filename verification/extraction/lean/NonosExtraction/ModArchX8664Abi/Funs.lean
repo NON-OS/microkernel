@@ -104,7 +104,7 @@ def arch.x86_64.interrupt.apic.plan.apic_id_from_cpuid
   else leaf1_ebx >>> 24#i32
 
 /-- [nonos_m_arch_x86_64_abi::arch::x86_64::abi::LEAF_0B]
-    Source: 'src/arch/x86_64/../../../../../../../src/arch/x86_64/abi.rs', lines 109:0-109:84 -/
+    Source: 'src/arch/x86_64/../../../../../../../src/arch/x86_64/abi.rs', lines 111:0-111:84 -/
 @[global_simps, irreducible]
 def arch.x86_64.abi.LEAF_0B
   :
@@ -114,7 +114,7 @@ def arch.x86_64.abi.LEAF_0B
   core.sync.atomic.AtomicU8Align1U8.new 0#u8
 
 /-- [nonos_m_arch_x86_64_abi::arch::x86_64::abi::cpuid_apic_id]:
-    Source: 'src/arch/x86_64/../../../../../../../src/arch/x86_64/abi.rs', lines 112:0-128:1 -/
+    Source: 'src/arch/x86_64/../../../../../../../src/arch/x86_64/abi.rs', lines 114:0-130:1 -/
 def arch.x86_64.abi.cpuid_apic_id : Result Std.U32 := do
   let a ← arch.x86_64.abi.LEAF_0B
   let i ←
@@ -151,7 +151,7 @@ def arch.x86_64.abi.cpuid_apic_id : Result Std.U32 := do
     arch.x86_64.interrupt.apic.plan.apic_id_from_cpuid max ebx_b edx_b leaf1
 
 /-- [nonos_m_arch_x86_64_abi::arch::x86_64::abi::{impl nonos_m_arch_x86_64_abi::arch::abi::ArchOps for nonos_m_arch_x86_64_abi::arch::x86_64::abi::X86_64}::current_cpu_id]:
-    Source: 'src/arch/x86_64/../../../../../../../src/arch/x86_64/abi.rs', lines 64:4-80:5
+    Source: 'src/arch/x86_64/../../../../../../../src/arch/x86_64/abi.rs', lines 66:4-82:5
     Visibility: public -/
 def
   arch.x86_64.abi.X86_64.Insts.Nonos_m_arch_x86_64_abiArchAbiArchOps.current_cpu_id
@@ -178,7 +178,7 @@ def
   arch.x86_64.interrupt.irq_flag.sti
 
 /-- Trait implementation: [nonos_m_arch_x86_64_abi::arch::x86_64::abi::{impl nonos_m_arch_x86_64_abi::arch::abi::ArchOps for nonos_m_arch_x86_64_abi::arch::x86_64::abi::X86_64}]
-    Source: 'src/arch/x86_64/../../../../../../../src/arch/x86_64/abi.rs', lines 28:0-104:1 -/
+    Source: 'src/arch/x86_64/../../../../../../../src/arch/x86_64/abi.rs', lines 28:0-106:1 -/
 @[reducible]
 def arch.x86_64.abi.X86_64.Insts.Nonos_m_arch_x86_64_abiArchAbiArchOps :
   arch.abi.ArchOps arch.x86_64.abi.X86_64 := {
