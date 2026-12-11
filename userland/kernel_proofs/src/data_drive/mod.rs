@@ -20,10 +20,8 @@
  * disks built here, and the select pass held to skipping such a disk.
  */
 
-#[allow(dead_code)]
 #[path = "../../../../src/hardware/block_device/data_drive/rule.rs"]
 pub mod rule;
-#[allow(dead_code)]
 #[path = "../../../../src/hardware/block_device/data_drive/header_rule.rs"]
 pub mod header_rule;
 #[cfg(test)]
@@ -40,3 +38,5 @@ mod seal_kind_tests;
 mod linux_exec_tests;
 #[cfg(test)]
 mod floor_tests;
+#[cfg(test)]
+mod layout_tests;
