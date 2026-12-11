@@ -50,7 +50,7 @@ pub fn address<H: Hc>(f: &mut Front<H>, req: &Request, body: &[u8], tx: &mut [u8
     hc.hold(slot);
     let n = hc.serve(req, own, tx);
     if i32::from_le_bytes([tx[HDR_LEN], tx[HDR_LEN + 1], tx[HDR_LEN + 2], tx[HDR_LEN + 3]]) == 0 {
-        (f.bound[at], tx[DATA_AT + 1]) = (Bind::On(k), port);
+        (f.bound[at], f.port[at], tx[DATA_AT + 1]) = (Bind::On(k), port, port);
     } else {
         hc.release(slot);
     }

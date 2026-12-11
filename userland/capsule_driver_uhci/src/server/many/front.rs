@@ -38,6 +38,9 @@ pub struct Front<H: Hc> {
     pub virt: Virt,
     /// The client that enabled each slot, its only user (owners.rs).
     pub owner: [u32; DEVS],
+    /// The root port, in the numbering of the front, each addressed slot
+    /// device is on; 0 until addressed (routed_gate.rs).
+    pub port: [u8; DEVS],
     /// Whether a client lives: the word of the kernel (mk_pid_alive) once
     /// setup gives it; until then every client does.
     pub alive: fn(u32) -> bool,
@@ -50,6 +53,7 @@ impl<H: Hc> Front<H> {
             bound: [Bind::Free; DEVS],
             virt: Virt::default(),
             owner: [0; DEVS],
+            port: [0; DEVS],
             alive: |_| true,
         }
     }

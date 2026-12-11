@@ -26,6 +26,7 @@ use super::give_back::disable;
 use super::hc::Hc;
 use super::park::park;
 use super::ports::ports;
+use super::routed_gate::routed_admits;
 use super::slots::{enable, forward};
 use crate::server::reply::status;
 use crate::wire::ops::*;
@@ -48,6 +49,7 @@ pub fn serve<H: Hc>(
         _ if body.first().is_some_and(|&s| !f.admits(s, pid)) => status(tx, req, E_PERM),
         OP_PARK => park(f, pid, req, body, tx),
         OP_DISABLE_SLOT => disable(f, req, body, tx),
+        OP_ADDRESS_ROUTED if !routed_admits(f, pid, body) => status(tx, req, E_PERM),
         OP_ADDRESS_DEVICE | OP_ADDRESS_ROUTED => address(f, req, body, tx),
         _ => forward(f, req, body, tx),
     }

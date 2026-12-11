@@ -27,7 +27,7 @@ use crate::wire::{Request, E_BUSY, E_INVAL, REQUEST_MAX};
 pub fn enable<H: Hc>(f: &mut Front<H>, pid: u32, req: &Request, tx: &mut [u8]) -> usize {
     match f.bound.iter().position(|b| *b == Bind::Free) {
         Some(i) => {
-            (f.bound[i], f.owner[i]) = (Bind::Enabled, pid);
+            (f.bound[i], f.owner[i], f.port[i]) = (Bind::Enabled, pid, 0);
             bytes(tx, req, &[i as u8 + 1, 0, 0, 0])
         }
         None => status(tx, req, E_BUSY),

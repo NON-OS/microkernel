@@ -29,6 +29,7 @@ mod numbering;
 mod owners;
 mod park;
 mod ports;
+mod routed_gate;
 mod serve;
 mod slots;
 

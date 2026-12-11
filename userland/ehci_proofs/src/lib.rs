@@ -59,6 +59,8 @@ mod interrupt_tests;
 #[cfg(test)]
 mod many_tests;
 #[cfg(test)]
+mod routed_owner_tests;
+#[cfg(test)]
 mod place_tests;
 #[cfg(test)]
 mod poll_share_tests;
