@@ -6,9 +6,9 @@ Part of [Tests and proofs](tests-and-proofs.md).
 
 `verification/lean` is a Lean 4 development with no mathlib. Its
 `defaultTargets` names one library, `Nonos`
-(`verification/lean/lakefile.toml:2-5`), and `verification/lean/lean-toolchain`
+([`verification/lean/lakefile.toml:2-5`](../../verification/lean/lakefile.toml#L2-L5 "Nonos")), and `verification/lean/lean-toolchain`
 pins Lean 4.15.0. At this commit it has 201 modules and 1604 `theorems`, and
-`sorry_count` is 0 (`verification/evidence/EVIDENCE.json:2786-2793`). The `lean`
+`sorry_count` is 0 ([`verification/evidence/EVIDENCE.json:7277-7284`](../../verification/evidence/EVIDENCE.json#L7277-L7284 "sorry_count")). The `lean`
 workflow runs `lake build`, then fails if the axiom profile shows `sorryAx`
 (`.github/workflows/lean.yml:49-60`).
 
@@ -23,7 +23,7 @@ The whole procedure, with every tool and pin, is on [Reproduce the proofs](../bu
 
 Charon and Aeneas lower Rust MIR into Lean. At this commit 1174 functions are
 extracted; 533 are counted `substantive` and 641 `trivial`
-(`verification/evidence/EVIDENCE.json:28-32`). The classes come from names,
+([`verification/evidence/EVIDENCE.json:31-35`](../../verification/evidence/EVIDENCE.json#L31-L35 "trivial")). The classes come from names,
 not from what a theorem states (`tools/ratchets/proven_classify.py`): a
 function is counted when a theorem in a file importing its module names it,
 and `substantive` when its name is in the statement of a theorem rather than only
@@ -35,7 +35,7 @@ floor that may only rise, except when the code a theorem named is deleted.
 permission encoding and IPC length guards as restated in its own spec functions.
 It mounts no kernel file, so a kernel change does not reach it;
 `verification/README.md` says so. It has 6 `source_files`
-(`verification/evidence/EVIDENCE.json:2798`).
+([`verification/evidence/EVIDENCE.json:7285`](../../verification/evidence/EVIDENCE.json#L7285 "source_files")).
 
 ## Fuzzing
 

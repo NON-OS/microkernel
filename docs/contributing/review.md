@@ -39,7 +39,7 @@ The project expects the following of every pull request. None of it is enforced 
 - A description that says what changed and why, what you ran with its results (the [proof crate](../overview/glossary-peer-list.md#proof-crate) and its test count, clippy, the static checks), and what you did not verify, such as a boot or real hardware. [Commits](commits.md) shows the same habit in commit bodies.
 - Evidence rather than assertion. The [Code of Conduct](../../CODE_OF_CONDUCT.md) names the kinds that count: a serial log, a failing proof, a diff.
 - For a driver change, the PCI or USB id of the device and the serial log of the boot you tested it on.
-- A number that grows, said out loud. The ring 0 size may not pass its `tcb` budget, and a pull request that raises the budget has to say why (`nonos-verify/src/build.rs:44-46`). A counting [baseline](../overview/glossary-amnesic-boot.md#baseline) that grows names the new value in `baseline_file`, in the same pull request (`nonos-ci/check-baseline.sh:39-42`).
+- A number that grows, said out loud. The ring 0 size may not pass its `tcb` budget, and a pull request that raises the budget has to say why (`nonos-verify/src/build.rs:44-46`). A counting [baseline](../overview/glossary-amnesic-boot.md#baseline) that grows names the new value in `baseline_file`, in the same pull request ([`nonos-ci/check-baseline.sh:14-17`](../../nonos-ci/check-baseline.sh#L14-L17 "baseline_file")).
 - The closest reading for the trusted path: kernel core, crypto, the syscall layer, the bootloader, and the signing and verification tools.
 
 ## Issues

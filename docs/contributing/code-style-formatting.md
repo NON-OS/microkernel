@@ -11,7 +11,7 @@ four-space indents and no trailing whitespace through `trim_trailing_whitespace`
 (`.editorconfig:1-8`).
 
 `make nonos-mk-fmt` runs `cargo fmt` over the kernel crate and then inside
-`BOOTLOADER_DIR` (`mk/50-ci.mk:103-105`). It formats whole crates. If that
+`BOOTLOADER_DIR` ([`mk/50-ci.mk:105-107`](../../mk/50-ci.mk#L105-L107 "BOOTLOADER_DIR")). It formats whole crates. If that
 touches files your change does not, leave those out of your commit;
 [Commits](commits.md) says where a formatting pass goes.
 
