@@ -70,6 +70,14 @@ its slot (`fpu/sme_tpidr2.rs`).
   in Linux AT_HWCAP2 bit layout: SME, SME2, SME2p1 and the sub-features
   ID_AA64SMFR0_EL1 reports (SME_I8I32, SME_F32F32 and the rest), named
   only once tasks are offered SME.
+- The Tide capsule is spawned on aarch64 with an empty start header for
+  those words (`src/userspace/capsule_tide/spawn.rs`), since EL0 cannot read the
+  ID registers. The argv is outside the attestation of the capsule, which
+  measures only the ELF: the header is a kernel constant, the words are
+  written by the kernel from its own ID register read inside the spawn
+  (any a parent passes are dropped), and they grant no capability, so a
+  wrong word could only make Tide pick a class the core lacks and fault
+  itself.
 
 ## CPU power-down
 
