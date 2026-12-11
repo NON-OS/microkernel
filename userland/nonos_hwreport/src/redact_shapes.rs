@@ -70,5 +70,6 @@ fn ipv4_at(line: &[u8], i: usize) -> usize {
 
 /// How many bytes from `i` a value to mask covers; 0 if none starts there.
 pub(crate) fn value_at(line: &[u8], i: usize) -> usize {
-    fixed_at(line, i).max(ipv4_at(line, i)).max(run_at(line, i))
+    let time = crate::redact_time::time_at(line, i);
+    fixed_at(line, i).max(ipv4_at(line, i)).max(run_at(line, i)).max(time)
 }
