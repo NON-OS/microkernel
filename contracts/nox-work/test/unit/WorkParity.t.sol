@@ -25,6 +25,15 @@ interface IWorkCalls {
         bytes32[] calldata,
         uint256
     ) external;
+    function registerBound(
+        INoxMachineBondTypes.Registration calldata,
+        INoxMachineBondTypes.Posture calldata,
+        bytes calldata,
+        bytes32,
+        bytes32,
+        bytes32[] calldata,
+        uint256
+    ) external;
 }
 
 /// @notice The contracts' own ids and abi.encodeCall against what the OS
@@ -112,5 +121,13 @@ contract WorkParityTest is Test {
             IWorkCalls.register, (_registration(), quote, _w(0x12), _w(0x34), proof, 1_000 ether)
         );
         assertEq(reg, want["register"]);
+        INoxMachineBondTypes.Posture memory posture =
+            INoxMachineBondTypes.Posture(_w(0x5a), 1, true, 0, 3);
+        bytes memory bound = abi.encodeCall(
+            IWorkCalls.registerBound,
+            (_registration(), posture, quote, _w(0x12), _w(0x34), proof, 1_000 ether)
+        );
+        assertEq(bound, want["register_bound"]);
+        assertEq(IWorkCalls.registerBound.selector, bytes4(0x27ca3f77), "the bond's own selector");
     }
 }
