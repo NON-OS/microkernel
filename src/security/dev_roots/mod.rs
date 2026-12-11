@@ -38,6 +38,7 @@ mod error;
 mod local;
 mod misses;
 mod pending;
+mod pending_rule;
 mod resolve;
 mod table;
 
