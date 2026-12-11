@@ -22,17 +22,23 @@ CF=(-DVFS_MAX_FILE=1048576UL -g -O1 -fsanitize=address,undefined -fno-sanitize-r
 # set with a non-zero pattern, so such a read shows as a wrong answer every
 # time instead of whatever the stack held (the error of sock_get, for one).
 
+sys_set() { # SRC-OVERLAY: SYS holds what sys_tests is built from, after the flags
+	SYS=(-DCANCEL_SLICE_MS=2000 -I"$here/sys_include" "$1/src/nonos/sys.c" "$1/src/nonos/futex2.c" "$1/src/nonos/futex_waitv.c" "$1/src/nonos/fd.c" "$1/src/nonos/sock.c" "$1/src/nonos/pipe.c" "$1/src/nonos/unix.c" "$1/src/nonos/poll.c" "$1/src/nonos/spawn.c" \
+		"$1/src/nonos/locks.c" "$1/src/nonos/names.c" "$1/src/nonos/timer.c" "$1/src/nonos/sig.c" "$1/src/nonos/statx.c" "$1/src/nonos/cancel_async.c" \
+		"$1/src/nonos/epoll.c" "$1/src/nonos/epoll_calls.c" "$1/src/nonos/epoll_wait.c" "$1/src/nonos/hints.c" "$1/src/nonos/memlock.c" "$1/src/nonos/sysinfo.c" \
+		"$1/src/signal/x86_64/__nonos_call_on_stack.s" "$here/fake.c" "$here/fake_futex.c" "$here/sys_tests.c" "$here/route_tests.c" "$here/futex2_tests.c" "$here/futex2_requeue_tests.c" "$here/futex_waitv_tests.c" "$here/futex_waitv_wake_tests.c" "$here/futex_waitv_gap_tests.c" "$here/futex_waitv_race_tests.c" \
+		"$here/futex_waitv_order_tests.c" "$here/futex_waitv_stay_tests.c")
+}
+
 build() { # SRC-OVERLAY OUT-DIR
 	"$CC" "${CF[@]}" "$1/src/nonos/fd.c" "$1/src/nonos/sock.c" "$1/src/nonos/pipe.c" "$1/src/nonos/unix.c" "$1/src/nonos/poll.c" "$1/src/nonos/spawn.c" "$1/src/nonos/locks.c" "$1/src/nonos/names.c" "$1/src/nonos/timer.c" "$1/src/nonos/sig.c" "$1/src/nonos/statx.c" \
 		"$1/src/nonos/epoll.c" "$1/src/nonos/epoll_calls.c" "$1/src/nonos/epoll_wait.c" "$1/src/nonos/hints.c" "$1/src/nonos/memlock.c" "$1/src/nonos/sysinfo.c" \
-		"$1/src/signal/x86_64/__nonos_call_on_stack.s" "$here/fake.c" "$here/tests.c" "$here/statx_tests.c" "$here/epoll_tests.c" "$here/epoll_refusal_tests.c" "$here/hint_tests.c" "$here/sig_tests.c" "$here/statfs_tests.c" "$here/utime_tests.c" "$here/sock_loop_tests.c" -lpthread -o "$2/tests"
-	"$CC" "${CF[@]}" -DCANCEL_SLICE_MS=2000 -I"$here/sys_include" "$1/src/nonos/sys.c" "$1/src/nonos/fd.c" "$1/src/nonos/sock.c" "$1/src/nonos/pipe.c" "$1/src/nonos/unix.c" "$1/src/nonos/poll.c" "$1/src/nonos/spawn.c" \
-		"$1/src/nonos/locks.c" "$1/src/nonos/names.c" "$1/src/nonos/timer.c" "$1/src/nonos/sig.c" "$1/src/nonos/statx.c" "$1/src/nonos/cancel_async.c" \
-		"$1/src/nonos/epoll.c" "$1/src/nonos/epoll_calls.c" "$1/src/nonos/epoll_wait.c" "$1/src/nonos/hints.c" "$1/src/nonos/memlock.c" "$1/src/nonos/sysinfo.c" \
-		"$1/src/signal/x86_64/__nonos_call_on_stack.s" "$here/fake.c" "$here/sys_tests.c" "$here/route_tests.c" "$here/futex2_tests.c" "$here/futex2_requeue_tests.c" -lpthread -o "$2/sys_tests"
+		"$1/src/signal/x86_64/__nonos_call_on_stack.s" "$here/fake.c" "$here/fake_futex.c" "$here/tests.c" "$here/statx_tests.c" "$here/epoll_tests.c" "$here/epoll_refusal_tests.c" "$here/hint_tests.c" "$here/sig_tests.c" "$here/statfs_tests.c" "$here/utime_tests.c" "$here/sock_loop_tests.c" -lpthread -o "$2/tests"
+	sys_set "$1"
+	"$CC" "${CF[@]}" "${SYS[@]}" -lpthread -o "$2/sys_tests"
 	"$CC" "${CF[@]}" -I"$here/sys_include" "$1/src/nonos/cancel_async.c" "$here/cancel_async_tests.c" -lpthread -o "$2/async_tests"
 	"$CC" "${CF[@]}" -D__libc_start_main=fake_libc_start_main "$1/crt/crt1.c" \
-		"$here/fake.c" "$here/crt_tests.c" "$here/crt_hwcap_tests.c" -lpthread -o "$2/crt_tests"
+		"$here/fake.c" "$here/fake_futex.c" "$here/crt_tests.c" "$here/crt_hwcap_tests.c" -lpthread -o "$2/crt_tests"
 }
 
 fails=0
@@ -74,44 +80,8 @@ while read -r name test binary; do
 	fi
 done < <(python3 "$here/reverts.py" --pending)
 
-echo "== under ThreadSanitizer: the threaded tests pass, each race fix taken out is reported"
-TF=(-g -O1 -fsanitize=thread -fno-omit-frame-pointer -ftrivial-auto-var-init=pattern
-    -include "$here/shim.h" -I"$here/include" -I"$here" -Werror)
-tbuild() { # SRC-OVERLAY OUT-DIR
-	"$CC" "${TF[@]}" "$1/src/nonos/fd.c" "$1/src/nonos/sock.c" "$1/src/nonos/pipe.c" "$1/src/nonos/unix.c" "$1/src/nonos/poll.c" "$1/src/nonos/spawn.c" "$1/src/nonos/locks.c" "$1/src/nonos/names.c" "$1/src/nonos/timer.c" "$1/src/nonos/sig.c" "$1/src/nonos/statx.c" \
-		"$1/src/nonos/epoll.c" "$1/src/nonos/epoll_calls.c" "$1/src/nonos/epoll_wait.c" "$1/src/nonos/hints.c" "$1/src/nonos/memlock.c" "$1/src/nonos/sysinfo.c" \
-		"$1/src/signal/x86_64/__nonos_call_on_stack.s" "$here/fake.c" "$here/tests.c" "$here/statx_tests.c" "$here/epoll_tests.c" "$here/epoll_refusal_tests.c" "$here/hint_tests.c" "$here/sig_tests.c" "$here/statfs_tests.c" "$here/utime_tests.c" "$here/sock_loop_tests.c" -lpthread -o "$2/tests"
-}
-export TSAN_OPTIONS="halt_on_error=1 exitcode=66"
-mkdir -p "$work/tsan-now"
-tbuild "$overlay" "$work/tsan-now"
-for test in l3_pwrite_race sock_state_race std_from_threads flags_race port_race tty_race pipe_threads poll_pipe socketpair_stream \
-		path_race poll_doorbell poll_doorbell_lost poll_doorbell_local poll_doorbell_shared lock_wait; do
-	if timeout "$LIMIT" "$work/tsan-now/tests" "$test" > "$work/tsan-now/$test.log" 2>&1; then
-		echo "PASS $test (tsan)"
-	else
-		echo "FAIL $test (tsan)"; grep -m3 -E "WARNING|  #0|^  " "$work/tsan-now/$test.log" | sed 's/^/    /'; fails=$((fails + 1))
-	fi
-done
-while read -r name test binary; do
-	python3 "$here/reverts.py" "$name" "$overlay" "$work/tsan-$name/src"
-	tbuild "$work/tsan-$name/src" "$work/tsan-$name"
-	# ThreadSanitizer sees a race only when both accesses are in its recent
-	# history, so one run can miss a real one: a report in any of TSAN_TRIES
-	# runs shows the race. The fixed code must pass every run above.
-	caught=0
-	for try in $(seq 1 "${TSAN_TRIES:-10}"); do
-		if ! timeout "$LIMIT" "$work/tsan-$name/tests" "$test" > "$work/tsan-$name/out.log" 2>&1; then
-			caught=$try; break
-		fi
-	done
-	if [ "$caught" = 0 ]; then
-		echo "NOT CAUGHT $name: $test passes under tsan without the fix, ${TSAN_TRIES:-10} runs"; fails=$((fails + 1))
-	else
-		why="$(grep -m1 -E 'WARNING: ThreadSanitizer|^  ' "$work/tsan-$name/out.log" | sed 's/^ *//' || true)"
-		echo "CAUGHT $name: $test fails (${why:0:110})"
-	fi
-done < <(python3 "$here/reverts.py" --tsan)
+# The threaded tests and the race fixes, under ThreadSanitizer.
+. "$here/run_tsan.sh"
 
 # The runner itself: a test that fills memory ends its batch (runner_fills.sh).
 bash "$here/runner_fills.sh" "$work/runner-fills" || fails=$((fails + 1))

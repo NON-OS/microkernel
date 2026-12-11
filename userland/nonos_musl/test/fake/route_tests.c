@@ -2,8 +2,8 @@
  * The calls the Zig std tests reach, through __nonos_syscall as a program
  * reaches them (sys.c dispatch): epoll, fadvise64, fallocate, the memory
  * locks and sysinfo reach their files; futex_wake (futex2) wakes through
- * the futex wake with the checks Linux makes; futex_waitv and io_uring_setup
- * answer ENOSYS, as a kernel without them.
+ * the futex wake with the checks Linux makes; futex_waitv reaches
+ * futex_waitv.c; io_uring_setup answers ENOSYS, as a kernel without it.
  */
 #define _GNU_SOURCE
 #include <errno.h>
@@ -41,7 +41,7 @@ int zig_calls_routed(void)
 	CHECK(sc(SYS_futex_wake, (long)word, 0, 1, 2) == -EINVAL, "an empty mask");
 	CHECK(sc(SYS_futex_wake, (long)word, 1L << 32, 1, 2) == -EINVAL, "a mask wider than the word");
 	CHECK(sc(SYS_futex_wake, (long)odd, 1, 1, 2) == -EINVAL, "an unaligned word");
-	CHECK(sc(SYS_futex_waitv, 0, 0, 0, 0) == -ENOSYS, "futex_waitv");
+	CHECK(sc(SYS_futex_waitv, 0, 0, 0, 0) == -EINVAL, "futex_waitv with no entry");
 	CHECK(sc(SYS_io_uring_setup, 1, 0, 0, 0) == -ENOSYS, "io_uring_setup");
 	return 0;
 }

@@ -126,8 +126,7 @@ void fake_sock_level(uint32_t handle, unsigned bits);
 extern long fake_doorbells, fake_dropped, fake_arms, fake_watch_calls, fake_inbox_waits;
 /* MK_PID_ALIVE answers 1 for this process threads too (sys_tests). */
 extern int fake_threads_alive;
-/* MK_FUTEX_WAIT calls: a wait woken at once makes one. */
-extern long fake_futex_waits;
+#include "fake_futex.h"
 /* When the at_watch-th WATCH (1 for the first) is served, socket handle
  * level becomes bits within that call: its doorbell lands while the caller
  * waits on the reply, and is lost. */

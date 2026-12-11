@@ -41,6 +41,7 @@
 #include "nonos.h"
 #include "spawn_nonos.h"
 #include "fd.h"
+#include "futex2.h"
 
 /* Resource limits: see do_prlimit. */
 static volatile int limits_lock[1];
@@ -196,13 +197,6 @@ static int cancel_pending(void)
 	return __pthread_self()->cancel && __pthread_self()->canceldisable != PTHREAD_CANCEL_DISABLE;
 }
 
-/* A sleep is a cancellation point: it is taken in slices of at most this,
- * so a cancelled thread wakes within one. The host tests make it longer,
- * to tell a wait the cancel woke from one its slice ended. */
-#ifndef CANCEL_SLICE_MS
-#define CANCEL_SLICE_MS 20
-#endif
-
 static long do_nanosleep(clockid_t clk, int flags, const struct timespec *req, struct timespec *rem)
 {
 	if (!req || req->tv_nsec < 0 || req->tv_nsec >= 1000000000 || req->tv_sec < 0) return -EINVAL;
@@ -311,12 +305,13 @@ hidden unsigned *__nonos_wake_slot(volatile int *uaddr)
 }
 
 /* Count a wake of the word of uaddr and wake whoever sleeps on its slot. */
-static long futex_wake(volatile int *uaddr, int n)
+hidden long __nonos_futex_wake(volatile int *uaddr, int n)
 {
 	unsigned *slot = wake_slot(uaddr);
-	__atomic_fetch_add(slot, 1, __ATOMIC_ACQ_REL);
+	__atomic_fetch_add(slot, 1, __ATOMIC_SEQ_CST);
 	long r = __nonos_trap(MK_FUTEX_WAKE, (long)slot, 0, 0, 0, 0, 0);
-	return r < 0 ? 0 : r < n ? r : n;
+	r = (r < 0 ? 0 : r) + __nonos_waitv_woken(slot);
+	return r < n ? r : n;
 }
 
 /* The slot each thread sleeps on in a cancellable wait, by thread id, so
@@ -345,7 +340,7 @@ static void cancel_wake(uint32_t tid)
 /* Sleep until a wake is counted in slot since seen was read from it: 0,
  * -ETIMEDOUT at deadline (a monotonic ms time; -1 for none), or -EINTR when
  * the thread is cancelled meanwhile and cancellable. */
-static long futex_wait_until(unsigned *slot, unsigned seen, long deadline, int cancellable)
+hidden long __nonos_futex_wait_until(unsigned *slot, unsigned seen, long deadline, int cancellable)
 {
 	uint32_t me = cancellable ? (uint32_t)__pthread_self()->tid : 0;
 	if (me) waiting_on(me, slot);
@@ -410,7 +405,7 @@ static long futex_lock_pi(volatile int *uaddr, const struct timespec *at)
 		}
 		int want = (int)(v | PI_WAITERS);
 		if (v != want && a_cas(uaddr, v, want) != v) continue;
-		long r = futex_wait_until(slot, seen, deadline, 0);
+		long r = __nonos_futex_wait_until(slot, seen, deadline, 0);
 		if (r == -ETIMEDOUT) return r;
 	}
 }
@@ -422,30 +417,11 @@ static long futex_unlock_pi(volatile int *uaddr)
 	if ((uint32_t)(v & PI_TID) != me) return -EPERM;
 	/* Free, and every waiter tries for it again. */
 	a_store(uaddr, 0);
-	if (v & PI_WAITERS) futex_wake(uaddr, INT_MAX);
+	if (v & PI_WAITERS) __nonos_futex_wake(uaddr, INT_MAX);
 	return 0;
 }
 
-/* futex_wake (futex2): only 32-bit words, a mask that fits the word and is
- * not empty, an aligned word, as Linux checks them. Every waiter here waits
- * with all mask bits set (do_futex refuses another WAIT_BITSET mask), so a
- * non-empty mask wakes any of them. FUTEX2_NUMA is refused, as on a kernel
- * before NUMA futexes. */
-#ifndef FUTEX2_SIZE_MASK
-#define FUTEX2_SIZE_MASK 3
-#define FUTEX2_SIZE_U32 2
-#define FUTEX2_NUMA 4
-#define FUTEX2_PRIVATE 128
-#endif
-static long futex2_wake(volatile int *uaddr, unsigned long mask, int nr, unsigned flags)
-{
-	if (flags & ~(FUTEX2_SIZE_MASK | FUTEX2_NUMA | FUTEX2_PRIVATE)) return -EINVAL;
-	if ((flags & FUTEX2_SIZE_MASK) != FUTEX2_SIZE_U32 || (flags & FUTEX2_NUMA)) return -EINVAL;
-	if (mask >> 32 || !mask || ((uintptr_t)uaddr & 3)) return -EINVAL;
-	return nr <= 0 ? 0 : futex_wake(uaddr, nr);
-}
-
-static long do_futex(volatile int *uaddr, int op, int val, const struct timespec *to,
+hidden long __nonos_do_futex(volatile int *uaddr, int op, int val, const struct timespec *to,
                      int *uaddr2, int val3)
 {
 	(void)uaddr2;
@@ -471,12 +447,12 @@ static long do_futex(volatile int *uaddr, int op, int val, const struct timespec
 			}
 			deadline = __nonos_now_mono_ms() + ms;
 		}
-		return futex_wait_until(slot, seen, deadline, 1);
+		return __nonos_futex_wait_until(slot, seen, deadline, 1);
 	}
 	case FUTEX_WAKE:
 	case FUTEX_WAKE_BITSET:
 		if (val <= 0) return 0;
-		return futex_wake(uaddr, val);
+		return __nonos_futex_wake(uaddr, val);
 	case FUTEX_REQUEUE:
 	case FUTEX_CMP_REQUEUE:
 		/* Wake val waiters and move up to val2 (passed where the time is)
@@ -488,7 +464,7 @@ static long do_futex(volatile int *uaddr, int op, int val, const struct timespec
 		 * (unlock_requeue). */
 		if ((op & FUTEX_CMD_MASK) == FUTEX_CMP_REQUEUE && *uaddr != val3) return -EAGAIN;
 		if (val < 0 || (long)to < 0) return -EINVAL;
-		return futex_wake(uaddr, INT_MAX);
+		return __nonos_futex_wake(uaddr, INT_MAX);
 	case FUTEX_LOCK_PI:
 		return futex_lock_pi(uaddr, to);
 	case FUTEX_UNLOCK_PI:
@@ -498,46 +474,6 @@ static long do_futex(volatile int *uaddr, int op, int val, const struct timespec
 		 * musl, and not made here. */
 		return -ENOSYS;
 	}
-}
-
-/* futex_wait (futex2): the futex2_wake checks, a value and mask that fit
- * the word, and an absolute time on CLOCK_MONOTONIC or CLOCK_REALTIME, in
- * Linux order; then the FUTEX_WAIT_BITSET wait above. A waiter here is woken
- * by any wake of its word, whatever its mask: a spurious return, which a
- * futex wait allows. */
-static long futex2_wait(volatile int *uaddr, unsigned long val, unsigned long mask,
-                        unsigned flags, const struct timespec *at, long clockid)
-{
-	if (flags & ~(FUTEX2_SIZE_MASK | FUTEX2_NUMA | FUTEX2_PRIVATE)) return -EINVAL;
-	if ((flags & FUTEX2_SIZE_MASK) != FUTEX2_SIZE_U32 || (flags & FUTEX2_NUMA)) return -EINVAL;
-	if (val >> 32 || mask >> 32) return -EINVAL;
-	if (at && clockid != CLOCK_REALTIME && clockid != CLOCK_MONOTONIC) return -EINVAL;
-	if (at && (at->tv_sec < 0 || at->tv_nsec < 0 || at->tv_nsec >= 1000000000)) return -EINVAL;
-	if (!mask || ((uintptr_t)uaddr & 3)) return -EINVAL;
-	int op = FUTEX_WAIT_BITSET | (at && clockid == CLOCK_REALTIME ? FUTEX_CLOCK_REALTIME : 0);
-	return do_futex(uaddr, op, (int)val, at, 0, -1);
-}
-
-/* futex_requeue (futex2): two futex_waitv entries, the word and the one to
- * move waiters onto, each a 32-bit word with no reserved bits, and flags 0.
- * The value is compared as FUTEX_CMP_REQUEUE does, then every waiter on the
- * word is woken, as that op is made above; the count answered is at most
- * nr_wake + nr_requeue. */
-struct nonos_waitv { uint64_t val, uaddr; uint32_t flags, reserved; };
-
-static long futex2_requeue(const struct nonos_waitv *v, unsigned flags, int nr_wake, int nr_requeue)
-{
-	if (flags || !v) return -EINVAL;
-	for (int i = 0; i < 2; i++) {
-		if ((v[i].flags & ~(FUTEX2_SIZE_MASK | FUTEX2_NUMA | FUTEX2_PRIVATE)) || v[i].reserved) return -EINVAL;
-		if ((v[i].flags & FUTEX2_SIZE_MASK) != FUTEX2_SIZE_U32 || (v[i].flags & FUTEX2_NUMA)) return -EINVAL;
-		if (v[i].val >> 32 || (v[i].uaddr & 3)) return -EINVAL;
-	}
-	if (nr_wake < 0 || nr_requeue < 0) return -EINVAL;
-	volatile int *word = (volatile int *)(uintptr_t)v[0].uaddr;
-	if ((uint32_t)*word != (uint32_t)v[0].val) return -EAGAIN;
-	long r = futex_wake(word, INT_MAX), most = (long)nr_wake + nr_requeue;
-	return r < most ? r : most;
 }
 
 /* ------------------------------------------------------------ threads */
@@ -649,7 +585,7 @@ static long do_kill(int pid, int sig)
  * flag. The flag is what cancels: the thread acts on it at its next
  * cancellation point. A futex wait it is blocked in is woken at once
  * (cancel_wake) and ends with EINTR, and a sleep ends within 20 ms
- * (do_futex, do_nanosleep). A wait inside the
+ * (__nonos_do_futex, do_nanosleep). A wait inside the
  * library calls (a pipe read, poll) is not ended early: the thread
  * is cancelled at its next cancellation point after it. A thread that
  * never calls the library is also marked to be sent, at its next timer
@@ -836,19 +772,18 @@ static long dispatch(long n, long a, long b, long c, long d, long e, long f)
 		}
 		return done;
 	}
-	case SYS_futex:       return do_futex((void *)a, b, c, (void *)d, (void *)e, f);
+	case SYS_futex:       return __nonos_do_futex((void *)a, b, c, (void *)d, (void *)e, f);
 #ifdef SYS_futex_wake
-	case SYS_futex_wake:  return futex2_wake((void *)a, b, c, d);
+	case SYS_futex_wake:  return __nonos_futex2_wake((void *)a, b, c, d);
 #endif
 #ifdef SYS_futex_wait
-	case SYS_futex_wait:  return futex2_wait((void *)a, b, c, d, (void *)e, f);
+	case SYS_futex_wait:  return __nonos_futex2_wait((void *)a, b, c, d, (void *)e, f);
 #endif
 #ifdef SYS_futex_requeue
-	case SYS_futex_requeue: return futex2_requeue((void *)a, b, c, d);
+	case SYS_futex_requeue: return __nonos_futex2_requeue((void *)a, b, c, d);
 #endif
 #ifdef SYS_futex_waitv
-	/* Waiting on several words at once: a waiter here sleeps on one. */
-	case SYS_futex_waitv: return -ENOSYS;
+	case SYS_futex_waitv: return __nonos_futex_waitv((void *)a, b, c, (void *)d, e);
 #endif
 #ifdef SYS_io_uring_setup
 	/* As a kernel built without io_uring: callers fall back to plain calls. */

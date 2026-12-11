@@ -17,14 +17,12 @@
 #include <time.h>
 #include "fake.h"
 #include "sys_include/pthread_impl.h"
+#include "futex_waitv_tests.h"
 
-#define CHECK(c, ...) do { if (!(c)) { printf("  " __VA_ARGS__); printf("\n"); return 1; } } while (0)
 #define MASKED 2   /* musl PTHREAD_CANCEL_MASKED */
 
 long __nonos_syscall(long, long, long, long, long, long, long);
 int zig_calls_routed(void);   /* route_tests.c */
-int futex2_wait_checks(void), futex2_wait_woken(void);         /* futex2_tests.c */
-int futex2_requeue_checks(void), futex2_requeue_wakes(void), futex2_requeue_capped(void);
 void __nonos_thread_started(uint32_t, uint32_t);
 
 /* The thread exit (svc.c), which these tests never reach. */
@@ -124,11 +122,8 @@ static const struct { const char *name; int (*fn)(void); } tests[] = {
 	{ "cancel_timed_slice", cancel_timed_slice },
 	{ "cancel_marks_thread", cancel_marks_thread },
 	{ "zig_calls_routed", zig_calls_routed },
-	{ "futex2_wait_checks", futex2_wait_checks },
-	{ "futex2_wait_woken", futex2_wait_woken },
-	{ "futex2_requeue_checks", futex2_requeue_checks },
-	{ "futex2_requeue_wakes", futex2_requeue_wakes },
-	{ "futex2_requeue_capped", futex2_requeue_capped },
+	FUTEX2_TESTS
+	WAITV_TESTS
 	{ 0, 0 },
 };
 
