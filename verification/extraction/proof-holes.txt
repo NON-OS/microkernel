@@ -14,7 +14,6 @@ ModCapabilitiesTokenSigningKey/Funs capabilities.token.signing_key.set_signing_k
 ModDriversPciTypesDevice/Funs drivers.pci.constants.helpers.class_name
 ModDriversPciTypesDevice/Funs drivers.pci.types.class_code.ClassCode.name
 ModDriversPciTypesDevice/Funs drivers.pci.types.device.PciDevice.Insts.CoreFmtDisplay.fmt
-ModElfErrorsTypesStrings/Funs elf.errors.types.strings.ElfError.as_str
 ModHardwareBootCensusRule/Funs hardware.boot_census.rule.Class.name
 ModHardwareBootCensusRule/Funs hardware.boot_census.rule.Seen.word
 ModHardwareBootCensusRule/Funs hardware.boot_census.rule.battery
@@ -27,7 +26,6 @@ ModLogBackendRamBuffer/Funs log.backend.ram_buffer.RamBufferBackend.wipe
 ModMemoryLayoutManagerState/Funs memory.layout.manager.state.kernel_end
 ModMemoryLayoutManagerState/Funs memory.layout.manager.state.kernel_sections
 ModMemoryLayoutManagerState/Funs memory.layout.manager.state.kernel_start
-ModProcessCoreInboxName/Funs process.core.inbox_name.InboxName.as_str
 ModSmpTicket/Funs smp.ticket.TicketMutex.served.closure.Insts.CoreOpsFunctionFnOnceTupleTicketGuard.call_once
 ModSmpTicket/Funs smp.ticket.TicketMutex.try_lock.closure.Insts.CoreOpsFunctionFnOnceTupleU32TicketGuard.call_once
 ModSmpTicketGuard/Funs smp.ticket_guard.TicketGuard.Insts.CoreOpsDerefDeref.deref

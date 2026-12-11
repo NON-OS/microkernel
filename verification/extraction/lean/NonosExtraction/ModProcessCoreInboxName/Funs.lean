@@ -20,13 +20,13 @@ noncomputable section
 namespace nonos_m_process_core_inbox_name
 
 /-- [nonos_m_process_core_inbox_name::process::core::inbox_name::MAX_INBOX_NAME]
-    Source: 'src/process/core/../../../../../../../src/process/core/inbox_name.rs', lines 33:0-33:37
+    Source: 'src/process/core/../../../../../../../src/process/core/inbox_name.rs', lines 29:0-29:37
     Visibility: public -/
 @[global_simps, irreducible]
 def process.core.inbox_name.MAX_INBOX_NAME : Std.Usize := 64#usize
 
 /-- [nonos_m_process_core_inbox_name::process::core::inbox_name::{impl core::clone::Clone for nonos_m_process_core_inbox_name::process::core::inbox_name::InboxName}::clone]:
-    Source: 'src/process/core/../../../../../../../src/process/core/inbox_name.rs', lines 35:9-35:14
+    Source: 'src/process/core/../../../../../../../src/process/core/inbox_name.rs', lines 31:9-31:14
     Visibility: public -/
 def process.core.inbox_name.InboxName.Insts.CoreCloneClone.clone
   (self : process.core.inbox_name.InboxName) :
@@ -35,7 +35,7 @@ def process.core.inbox_name.InboxName.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [nonos_m_process_core_inbox_name::process::core::inbox_name::{impl core::clone::Clone for nonos_m_process_core_inbox_name::process::core::inbox_name::InboxName}]
-    Source: 'src/process/core/../../../../../../../src/process/core/inbox_name.rs', lines 35:9-35:14 -/
+    Source: 'src/process/core/../../../../../../../src/process/core/inbox_name.rs', lines 31:9-31:14 -/
 @[reducible]
 def process.core.inbox_name.InboxName.Insts.CoreCloneClone : core.clone.Clone
   process.core.inbox_name.InboxName := {
@@ -43,7 +43,7 @@ def process.core.inbox_name.InboxName.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [nonos_m_process_core_inbox_name::process::core::inbox_name::{impl core::marker::Copy for nonos_m_process_core_inbox_name::process::core::inbox_name::InboxName}]
-    Source: 'src/process/core/../../../../../../../src/process/core/inbox_name.rs', lines 35:16-35:20 -/
+    Source: 'src/process/core/../../../../../../../src/process/core/inbox_name.rs', lines 31:16-31:20 -/
 @[reducible]
 def process.core.inbox_name.InboxName.Insts.CoreMarkerCopy : core.marker.Copy
   process.core.inbox_name.InboxName := {
@@ -51,7 +51,7 @@ def process.core.inbox_name.InboxName.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- [nonos_m_process_core_inbox_name::process::core::inbox_name::{nonos_m_process_core_inbox_name::process::core::inbox_name::InboxName}::new]:
-    Source: 'src/process/core/../../../../../../../src/process/core/inbox_name.rs', lines 44:4-52:5
+    Source: 'src/process/core/../../../../../../../src/process/core/inbox_name.rs', lines 40:4-48:5
     Visibility: public -/
 def process.core.inbox_name.InboxName.new
   (name1 : Str) : Result (Option process.core.inbox_name.InboxName) := do
@@ -76,11 +76,14 @@ def process.core.inbox_name.InboxName.new
       let i3 ← lift (UScalar.cast .U8 i2)
       ok (some { bytes := bytes1, len := i3 })
 
-/-- [nonos_m_process_core_inbox_name::process::core::inbox_name::{nonos_m_process_core_inbox_name::process::core::inbox_name::InboxName}::as_str]:
-    Source: 'src/process/core/../../../../../../../src/process/core/inbox_name.rs', lines 54:4-63:5
+/-- [nonos_m_process_core_inbox_name::process::core::inbox_name::{nonos_m_process_core_inbox_name::process::core::inbox_name::InboxName}::as_bytes]:
+    Source: 'src/process/core/../../../../../../../src/process/core/inbox_name.rs', lines 51:4-53:5
     Visibility: public -/
-def process.core.inbox_name.InboxName.as_str
-  (self : process.core.inbox_name.InboxName) : Result Str := do
-  sorry
+def process.core.inbox_name.InboxName.as_bytes
+  (self : process.core.inbox_name.InboxName) : Result (Slice Std.U8) := do
+  let i ← lift (UScalar.cast .Usize self.len)
+  core.array.Array.index (core.ops.index.IndexSlice
+    (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8)) self.bytes
+    { «end» := i }
 
 end nonos_m_process_core_inbox_name

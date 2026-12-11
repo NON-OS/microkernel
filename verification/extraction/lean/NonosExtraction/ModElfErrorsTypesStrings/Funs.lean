@@ -15,11 +15,51 @@ set_option maxRecDepth 2048
 
 namespace nonos_m_elf_errors_types_strings
 
-/-- [nonos_m_elf_errors_types_strings::elf::errors::types::strings::{nonos_m_elf_errors_types_strings::elf::errors::types::state::ElfError}::as_str]:
-    Source: 'src/elf/../../../../../../src/elf/errors/types/strings.rs', lines 20:4-63:5
+/-- [nonos_m_elf_errors_types_strings::elf::errors::types::strings::{nonos_m_elf_errors_types_strings::elf::errors::types::state::ElfError}::code]:
+    Source: 'src/elf/../../../../../../src/elf/errors/types/strings.rs', lines 25:4-68:5
     Visibility: public -/
-def elf.errors.types.strings.ElfError.as_str
-  (self : elf.errors.types.state.ElfError) : Result Str := do
-  sorry
+def elf.errors.types.strings.ElfError.code
+  (self : elf.errors.types.state.ElfError) : Result Std.U8 := do
+  match self with
+  | elf.errors.types.state.ElfError.InvalidMagic => ok 0#u8
+  | elf.errors.types.state.ElfError.InvalidClass => ok 1#u8
+  | elf.errors.types.state.ElfError.InvalidEndian => ok 2#u8
+  | elf.errors.types.state.ElfError.InvalidVersion => ok 3#u8
+  | elf.errors.types.state.ElfError.InvalidMachine => ok 4#u8
+  | elf.errors.types.state.ElfError.InvalidType => ok 5#u8
+  | elf.errors.types.state.ElfError.InvalidHeaderSize => ok 6#u8
+  | elf.errors.types.state.ElfError.InvalidProgramHeaderSize => ok 7#u8
+  | elf.errors.types.state.ElfError.InvalidSectionHeaderSize => ok 8#u8
+  | elf.errors.types.state.ElfError.FileTooSmall => ok 9#u8
+  | elf.errors.types.state.ElfError.ProgramHeadersOutOfBounds => ok 10#u8
+  | elf.errors.types.state.ElfError.SectionHeadersOutOfBounds => ok 11#u8
+  | elf.errors.types.state.ElfError.SegmentDataOutOfBounds => ok 12#u8
+  | elf.errors.types.state.ElfError.MemoryAllocationFailed => ok 13#u8
+  | elf.errors.types.state.ElfError.MemoryMappingFailed => ok 14#u8
+  | elf.errors.types.state.ElfError.RelocationFailed => ok 15#u8
+  | elf.errors.types.state.ElfError.UnsupportedRelocation _ => ok 16#u8
+  | elf.errors.types.state.ElfError.InterpreterNotFound => ok 17#u8
+  | elf.errors.types.state.ElfError.InterpreterInvalidUtf8 => ok 18#u8
+  | elf.errors.types.state.ElfError.TlsSectionError => ok 19#u8
+  | elf.errors.types.state.ElfError.DynamicSectionError => ok 20#u8
+  | elf.errors.types.state.ElfError.SymbolTableError => ok 21#u8
+  | elf.errors.types.state.ElfError.SymbolNotFound => ok 22#u8
+  | elf.errors.types.state.ElfError.StringTableError => ok 23#u8
+  | elf.errors.types.state.ElfError.StringTableOutOfBounds => ok 24#u8
+  | elf.errors.types.state.ElfError.UnknownFormat => ok 25#u8
+  | elf.errors.types.state.ElfError.NotInitialized => ok 26#u8
+  | elf.errors.types.state.ElfError.AddressOverflow => ok 27#u8
+  | elf.errors.types.state.ElfError.AlignmentError => ok 28#u8
+  | elf.errors.types.state.ElfError.InvalidIndex => ok 29#u8
+  | elf.errors.types.state.ElfError.InvalidHash => ok 30#u8
+  | elf.errors.types.state.ElfError.InvalidAddress => ok 31#u8
+  | elf.errors.types.state.ElfError.InvalidState => ok 32#u8
+  | elf.errors.types.state.ElfError.LibraryNotFound => ok 33#u8
+  | elf.errors.types.state.ElfError.LibraryAlreadyLoaded => ok 34#u8
+  | elf.errors.types.state.ElfError.CircularDependency => ok 35#u8
+  | elf.errors.types.state.ElfError.CacheFull => ok 36#u8
+  | elf.errors.types.state.ElfError.StackTooSmall => ok 37#u8
+  | elf.errors.types.state.ElfError.WXViolation => ok 38#u8
+  | elf.errors.types.state.ElfError.Other _ => ok 39#u8
 
 end nonos_m_elf_errors_types_strings
