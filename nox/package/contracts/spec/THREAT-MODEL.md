@@ -114,7 +114,11 @@ runs it. INVARIANTS.md has the invariant tests.
   before it exists. Past 256 blocks its hash is gone, and the draw moves to
   a block not yet made instead of using any later hash.
 - Tests: `test_attack_nobodyDrawsBeforeTheSeedBlockExists`,
-  `test_attack_waitingOutTheSeedMovesTheDrawForward`.
+  `test_attack_waitingOutTheSeedMovesTheDrawForward`,
+  `testFuzz_attack_noCallerOrMomentChangesTheSeats` (any caller, any block
+  the seed is readable at, any clock: the same five),
+  `test_attack_bondAddedAfterTheSeedChangesNoSeat` (bond added once the
+  seed is known is still warming, so it weighs nothing in the draw).
 - Left over: a proposer may withhold the seed block at the price of its
   block reward, one re-roll per block withheld. A beacon-root seed
   (EIP-4788) is a v2 candidate.
