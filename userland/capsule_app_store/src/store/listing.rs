@@ -65,6 +65,8 @@ pub struct Known {
     pub reviews: Option<super::reviews::Reviews>,
     /// What the release sells and how, from OP_GET_COMMERCE.
     pub price: Option<Price>,
+    /// Whether bonded machines rebuilt the release elsewhere (OP_GET_REBUILT).
+    pub rebuilt: Option<nonos_market_proto::Rebuilt>,
     pub judged: bool,
     /// When to ask the gates again while the market reads the bond, and
     /// how many times it has been asked so (fill_order::RECHECKS at most).

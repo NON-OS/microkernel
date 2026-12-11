@@ -31,6 +31,7 @@ Out of scope here: the kernel and the capability check (see
 | A local app posing as a system app | Local ids start with `community.`; an id the catalogue holds is `E_EXIST` | `userland/capsule_market/src/ingest/load/local.rs` | `userland/market_proofs/src/local_publish_tests/ingest.rs` |
 | A local index claiming the operator vouched for it | Refused, `E_INVAL` | same | same |
 | A local index signed by another key | Refused, `E_KEYREJECTED` | same | same |
+| A release shown as rebuilt elsewhere when it was not | Only `reproduced(anchor, package hash)` of the registry, read through settle, says so; a word that is no anchor reads false, and a refuted digest is read again within 30 minutes | `userland/capsule_market/src/work/rebuilt.rs` | `userland/market_proofs/src/work/tests/rebuilt.rs` |
 | A purchase sent to a chain other than the one the listing is sold on | The store names the chain of the listing, and the wallet refuses another | `userland/capsule_app_store/src/store/purchase_names.rs`, `userland/capsule_wallet_nonos/src/wallet/state/network.rs` | `userland/market_proofs/src/store_suite/purchase_chain.rs`, `userland/wallet_proofs/src/order_tests/network.rs` |
 
 ## Trusting a developer key

@@ -43,6 +43,7 @@ fn every_view_selector_is_its_signatures_and_ids_are_unique() {
     assert_eq!(view(80).unwrap().contract, Contract::Settlement, "the work listing");
     assert_eq!(view(81).unwrap().contract, Contract::PublisherBond, "the work machine");
     assert_eq!(view(82).unwrap().contract, Contract::Settlement, "the work order");
+    assert_eq!(view(90).unwrap().contract, Contract::ReleaseRegistry, "a release rebuilt");
     for (epoch, share, contract) in [(83, 84, Contract::Settlement), (85, 86, Contract::Escrow)] {
         let epoch = view(epoch).unwrap();
         let share = view(share).unwrap();

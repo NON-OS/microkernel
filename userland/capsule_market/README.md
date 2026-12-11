@@ -57,6 +57,7 @@ the Terminal cannot disagree on them.
 | 13 | `OP_GET_REVIEWS` | the reviews kept of one listing, from any sender |
 | 14 | `OP_WRITE_REVIEW` | status; `E_PERM` from any sender but the desktop shell; `E_INVAL`, `E_NODATA` for an app not installed, `E_STALE`, `E_IO` |
 | 15 | `OP_SHARE_REVIEWS` | one page of the reviews written here; `E_PERM` from any sender but the City, `E_INVAL`, `E_STALE` |
+| 16 | `OP_GET_REBUILT` | one byte: no anchor, unread, reproduced or not, as NoxReleaseRegistry view 90 says for each proof anchor word and the package hash (`src/work/rebuilt.rs`); `E_INVAL`, `E_NODATA` |
 
 `OP_PUBLISH_LOCAL` takes a one-entry index that a developer key signed on
 this machine (`nonos dev publish`), as both its operator and its publisher

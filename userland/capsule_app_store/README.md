@@ -15,6 +15,10 @@ When that release is vouched for, the card adds `Built on this machine`: a `Reci
 `Start tag` row, proof anchors 0 and 1 of the release as `OP_GET_RELEASE` now carries them, in the
 same groups of four, and the sentence that the kernel checks the start tag at every start
 (`src/store/built_here.rs`); an anchor absent or zero has no row.
+A release that names proof anchors gets one line on whether bonded machines rebuilt these exact
+bytes elsewhere, as `reproduced(anchor, package hash)` on NoxReleaseRegistry says through
+`OP_GET_REBUILT`: rebuilt, not rebuilt, or not read yet, asked again while unread
+(`src/store/rebuilt.rs`).
 
 ## Role
 

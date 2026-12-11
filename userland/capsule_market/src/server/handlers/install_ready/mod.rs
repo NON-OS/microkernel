@@ -17,6 +17,6 @@
 mod constants;
 pub(super) mod find_release;
 mod handle;
-mod parse_ready;
+pub(super) mod parse_ready;
 
 pub(crate) use handle::handle;

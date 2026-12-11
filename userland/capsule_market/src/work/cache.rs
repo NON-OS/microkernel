@@ -39,6 +39,8 @@ pub type WorkKey = (u64, [u8; 32]);
 pub enum Read {
     Listing(WorkKey),
     Order(WorkKey),
+    /// `reproduced(anchor, digest)` on the release registry (rebuilt.rs).
+    Rebuilt(super::rebuilt::RebuiltKey),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -55,6 +57,7 @@ pub struct WorkCache {
     pub(super) owned: Vec<OwnedRow>,
     pub(super) queue: Vec<Read>,
     pub(super) owned_queue: Vec<WorkKey>,
+    pub(super) rebuilt: Vec<super::rebuilt::RebuiltRow>,
     /// The read in flight and when it was sent, in ms.
     pub(super) step: Option<(Read, u64)>,
 }
