@@ -62,10 +62,14 @@ def path_deps(manifest: pathlib.Path, own_dev: bool) -> list:
 
 
 def lock_packages(lock: pathlib.Path) -> dict:
-    """Package name to the names its lock entry depends on."""
+    """Package name to the names its lock entry depends on, for the packages
+    of this tree only: a path package has no `source`. A registry or git
+    package of the same name (a crate a git dependency vendors under the
+    name of one here) is another package and never stands in for it."""
     pkgs = {}
     for p in tomllib.loads(lock.read_text()).get("package", []):
-        pkgs[p["name"]] = {d.split(" ")[0] for d in p.get("dependencies", [])}
+        if "source" not in p:
+            pkgs[p["name"]] = {d.split(" ")[0] for d in p.get("dependencies", [])}
     return pkgs
 
 
