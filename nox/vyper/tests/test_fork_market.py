@@ -5,7 +5,7 @@
 only when NOX_FORK_RPC names an RPC endpoint (read-only: every transaction
 here is executed in the local EVM over the fork, none is sent).
 
-The ten contracts are deployed exactly as tools/deploy_plan.py plans them,
+The twelve contracts are deployed exactly as tools/deploy_plan.py plans them,
 on the live $NOX token, and the plan self-check passes on the fork. The
 buyer and the operator of the machine are paid real $NOX from a holder (the
 listed the balance of the pair; nothing is minted). $NOX has run its final
@@ -22,7 +22,10 @@ seller withdraws the price less the 10% fee, and the supply is unchanged.
 The buyer then funds a chunk escrow order through its CREATE2 deposit
 address, the payee delivers the key and, after the dispute window, is paid
 the amount less the fee; and a proof bounty posted with $NOX and judged
-with nothing revealed returns the reward and the fee to its poster."""
+with nothing revealed returns the reward and the fee to its poster. The
+the operator of the machine publishes a release in the listing registry, which the
+log reader and releaseOf see, anchors its proof root, and withdraws it;
+no $NOX moves in either."""
 
 import hashlib
 import json
@@ -139,7 +142,7 @@ def test_a_listing_is_bought_and_paid_on_a_mainnet_fork(final):
         with boa.env.prank(p["deployer"]):
             addr, _ = boa.env.deploy_code(bytecode=bytes.fromhex(tx["data"][2:]))
         assert str(addr) == tx["address"]
-    assert len(deploy_plan.self_check(p)) == 37
+    assert len(deploy_plan.self_check(p)) == 42
     at = {tx["contract"]: tx["address"] for tx in p["transactions"]}
     assert nox.balanceOf(buyer) == 1000 * 10**18
 
@@ -191,4 +194,20 @@ def test_a_listing_is_bought_and_paid_on_a_mainnet_fork(final):
     assert q.judge(bid) == b"\x00" * 32
     assert withdrawn(k, q, buyer, "withdrawCredit") == reward + fee
     assert nox.balanceOf(q.address) == q.totalCredit() + q.held() == 0
+    assert nox.totalSupply() == supply
+
+    lr = deploy_plan._at("NoxListingRegistry", at["NoxListingRegistry"])
+    pa = deploy_plan._at("NoxProofAnchor", at["NoxProofAnchor"])
+    op = k.ops[0].public_key.to_checksum_address()
+    key, app = b"\x7e" * 32, keccak(b"org.nonos.fork")
+    lid = lr.listingIdOf(key, app)
+    rid, h, root = keccak(b"fork release"), keccak(b"fork release hash"), keccak(b"fork root")
+    with boa.env.prank(op):
+        assert lr.publish(key, app, rid, h, mid, "https://example.org/fork.json") == lid
+        pa.anchor(root, 1, lid)
+    assert tuple(lr.releaseOf(lid, rid))[:2] == (h, mid) and pa.anchoredAt(root, 1, lid) != 0
+    with boa.env.prank(op):
+        lr.withdraw(lid, rid)
+    assert lr.releaseOf(lid, rid)[3] is True
+    assert nox.balanceOf(lr.address) == nox.balanceOf(pa.address) == 0
     assert nox.totalSupply() == supply

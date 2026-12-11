@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
-"""tools/deploy_plan.py, on the local EVM only: the ten transactions of the plan, sent from the deployer at the planned nonces, deploy the set
+"""tools/deploy_plan.py, on the local EVM only: the twelve transactions of the plan, sent from the deployer at the planned nonces, deploy the set
 on an existing token (here the test ERC-20, on mainnet $NOX) at the planned addresses with the pairing check of every constructor passing,
 and the self-check confirms the code, the pairings and the parameters: the
 proof bounty named by the bond and the jury it pairs with, and the chunk
-escrow paired with its deposit forwarder. A nonce spent before the plan,
+escrow paired with its deposit forwarder, and the listing registry paired
+with the bond it reads, beside the proof anchor. A nonce spent before the plan,
 other code at a planned address, or a parameter other than the
 configuration fails the check. No transaction leaves the test EVM."""
 
@@ -55,7 +56,7 @@ def test_the_plan_deploys_and_checks_itself():
     assert len(deploy_plan.self_check(p)) == CHECKS
 
 
-CHECKS = 37
+CHECKS = 42
 
 
 def test_the_first_seven_keep_their_nonces():
@@ -71,6 +72,45 @@ def test_the_first_seven_keep_their_nonces():
         assert tx["address"] == deploy_plan.address_at(p["deployer"], c["nonce"] + i)
 
 
+def test_the_ten_before_the_registry_and_anchor_keep_their_nonces():
+    """The listing registry and the proof anchor come last, so the ten
+    contracts before them are at the addresses their nonces gave them
+    before the two were added, and the bond names no new client."""
+    c = config(load("token.vy", 0))
+    p = deploy_plan.plan(c)
+    assert deploy_plan.ORDER[10:] == ["NoxListingRegistry", "NoxProofAnchor"]
+    assert len(deploy_plan.ORDER) == 12
+    a = {tx["contract"]: tx for tx in p["transactions"]}
+    assert a["NoxListingRegistry"]["nonce"] == c["nonce"] + 10
+    assert a["NoxProofAnchor"]["nonce"] == c["nonce"] + 11
+
+
+def test_the_registry_and_anchor_serve_the_os_on_the_deployed_set():
+    """On the planned set: the registry asks the planned bond and refuses a
+    machine it does not know, reads a release never published as zero, and
+    the anchor records a triple once and keeps it. A publish by a
+    registered machine runs in tests/test_fork_market.py and
+    tests/test_listing_registry.py."""
+    from eth_utils import keccak
+    c = config(load("token.vy", 0))
+    p = deploy_plan.plan(c)
+    send(p)
+    a = {tx["contract"]: tx["address"] for tx in p["transactions"]}
+    lr = deploy_plan._at("NoxListingRegistry", a["NoxListingRegistry"])
+    pa = deploy_plan._at("NoxProofAnchor", a["NoxProofAnchor"])
+    stranger = boa.env.generate_address("stranger")
+    with boa.env.prank(stranger), boa.reverts():
+        lr.publish(b"\x01" * 32, b"\x02" * 32, b"\x03" * 32, b"\x04" * 32, b"\x05" * 32, "https://x")
+    lid = lr.listingIdOf(b"\x01" * 32, b"\x02" * 32)
+    assert lr.releaseOf(lid, b"\x03" * 32) == (b"\x00" * 32, b"\x00" * 32, 0, False)
+    with boa.env.prank(stranger):
+        pa.anchor(keccak(b"root"), 1, lid)
+    first = pa.anchoredAt(keccak(b"root"), 1, lid)
+    boa.env.time_travel(blocks=1)
+    pa.anchor(keccak(b"root"), 1, lid)
+    assert first != 0 and pa.anchoredAt(keccak(b"root"), 1, lid) == first
+
+
 def test_the_clients_are_paired_on_the_deployed_set():
     c = config(load("token.vy", 0))
     p = deploy_plan.plan(c)
@@ -79,6 +119,8 @@ def test_the_clients_are_paired_on_the_deployed_set():
     b, j = deploy_plan._at("NoxMachineBond", a["NoxMachineBond"]), deploy_plan._at("NoxJury", a["NoxJury"])
     q, e = deploy_plan._at("NoxProofBounty", a["NoxProofBounty"]), deploy_plan._at("NoxChunkEscrow", a["NoxChunkEscrow"])
     assert b.isClient(a["NoxProofBounty"]) and not b.isClient(a["NoxChunkEscrow"])
+    assert not b.isClient(a["NoxListingRegistry"]) and not b.isClient(a["NoxProofAnchor"])
+    assert deploy_plan._at("NoxListingRegistry", a["NoxListingRegistry"]).bond() == a["NoxMachineBond"]
     assert j.clients(1) == a["NoxProofBounty"] and q.jury() == a["NoxJury"]
     assert e.forwarder() == a["NoxDepositForwarder"]
     # The deposit address of the escrow is what the OS derives from the pinned

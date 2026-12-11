@@ -17,7 +17,8 @@ from conftest import SRC
 LIMIT = 24576
 CONTRACTS = ["NoxWorkSettlement", "NoxJury", "NoxV4Verifier", "NoxV4Openings",
              "NoxReleaseRegistry", "NoxMachineBond", "NoxQuoteCheck", "NoxShieldPool",
-             "NoxChunkEscrow", "NoxDepositForwarder", "NoxProofBounty"]
+             "NoxChunkEscrow", "NoxDepositForwarder", "NoxProofBounty",
+             "NoxListingRegistry", "NoxProofAnchor"]
 
 
 def vyper(fmt, name):

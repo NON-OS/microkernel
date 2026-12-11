@@ -19,7 +19,7 @@ nonce, it:
   hash and PCR digest), so anyone can recompute it;
 - predicts every address from the nonces of the deployer and builds each
   the arguments of the constructor, the pairings included;
-- sends the ten transactions in a local EVM from the same deployer and
+- sends the twelve transactions in a local EVM from the same deployer and
   nonces, the pairing check of every constructor included, and runs the
   self-check on the result.
 
@@ -29,8 +29,11 @@ the jury names it after the registry, and the bounty, deployed after both,
 refuses to deploy unless both name it. The chunk escrow is no client of
 either; its deposit forwarder is deployed first naming the escrow
 predicted address, and the escrow refuses any forwarder but that one, byte
-for byte. The new contracts come after the first seven, so the seven keep
-their nonces and addresses.
+for byte. The listing registry names the bond at construction and is no
+client of it (it only reads isActive and operatorOf); the proof anchor
+takes nothing. The bounty, forwarder and escrow come after the first
+seven, and the registry and anchor after those, so each earlier contract
+keeps the nonce and address it had before the later ones were added.
 
 The token must have 18 decimals and a total supply below 2**61 * 10**9 base
 units, the records of the bound NOX Shield need (values in units of 10**9, each
@@ -72,13 +75,18 @@ SRC = os.path.join(ROOT, "src")
 IMAGE_TAG = keccak(b"NONOS.nox.image.v1")
 ORDER = ["NoxV4Openings", "NoxV4Verifier", "NoxQuoteCheck",
          "NoxMachineBond", "NoxWorkSettlement", "NoxJury", "NoxReleaseRegistry",
-         "NoxProofBounty", "NoxDepositForwarder", "NoxChunkEscrow"]
+         "NoxProofBounty", "NoxDepositForwarder", "NoxChunkEscrow",
+         "NoxListingRegistry", "NoxProofAnchor"]
 # The create_minimal_proxy_to initcode of Vyper around the address of the forwarder:
 # what the deposit addresses of the escrow are CREATE2 of.
 CLONE_HEAD = bytes.fromhex("602d3d8160093d39f3363d3d373d3d3d363d73")
 CLONE_TAIL = bytes.fromhex("5af43d82803e903d91602b57fd5bf3")
 # The escrow constants of the OS (userland/nonos_nox_config/src/escrow.rs).
 OS_MAX_DELIVERY, OS_DISPUTE_WINDOW = 7 * 86400, 3 * 86400
+# The MAX_URL of the OS (userland/settle_proto/src/fetch/form.rs), its listing
+# domain name (nonos_nox_config domain/consts.rs LISTING) and its one anchor
+# kind (capsule_wallet_nonos intent/entry_release.rs).
+OS_MAX_URL, OS_LISTING_NAME, OS_ANCHOR_KIND = 256, "NONOS Listing", 1
 NOX_MAINNET = "0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA"
 SUPPLY_BOUND = 2**61 * 10**9
 FINAL_VERSION = "NONOS_NOX_FINAL"
@@ -174,6 +182,8 @@ def plan(cfg):
         "NoxChunkEscrow": (["address"] * 3 + ["uint256"] * 2,
                            [token, at["NoxDepositForwarder"], cfg["team"],
                             int(cfg["escrow_cap_start"]), int(cfg["escrow_cap_ceiling"])]),
+        "NoxListingRegistry": (["address"], [at["NoxMachineBond"]]),
+        "NoxProofAnchor": ([], []),
     }
     txs = []
     for i, name in enumerate(ORDER):
@@ -275,6 +285,8 @@ def self_check(p):
     r = _at("NoxReleaseRegistry", a["NoxReleaseRegistry"])
     q, e = _at("NoxProofBounty", a["NoxProofBounty"]), _at("NoxChunkEscrow", a["NoxChunkEscrow"])
     f = _at("NoxDepositForwarder", a["NoxDepositForwarder"])
+    lr, pa = _at("NoxListingRegistry", a["NoxListingRegistry"]), _at("NoxProofAnchor", a["NoxProofAnchor"])
+    dom = lr.eip712Domain()
     t = token_ok(c["token"], c.get("token_final_required", True))
     eq = lambda x, y: str(x).lower() == str(y).lower()
     checks = [
@@ -322,6 +334,13 @@ def self_check(p):
          == (int(c["escrow_cap_start"]), int(c["escrow_cap_ceiling"]))),
         ("escrow times are the OS's", (e.MAX_DELIVERY(), e.DISPUTE_WINDOW())
          == (OS_MAX_DELIVERY, OS_DISPUTE_WINDOW)),
+        ("listing registry bond", eq(lr.bond(), a["NoxMachineBond"])),
+        ("listing registry is no client of the bond", not b.isClient(a["NoxListingRegistry"])),
+        ("listing registry uri bound is the OS's", lr.MAX_URI() == OS_MAX_URL),
+        ("listing registry domain is the OS's", (dom[0], dom[1], dom[2], dom[3])
+         == (b"\x0f", OS_LISTING_NAME, "1", boa.env.evm.patch.chain_id)
+         and eq(dom[4], a["NoxListingRegistry"])),
+        ("proof anchor kind is the OS's", pa.RELEASE_PROOF() == OS_ANCHOR_KIND),
     ]
     bad = [n for n, ok in checks if not ok]
     assert not bad, f"self-check failed: {bad}"

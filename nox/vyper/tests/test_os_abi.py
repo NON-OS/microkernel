@@ -13,7 +13,10 @@ here, or is exempt with its reason; a slot in none of these fails, so a new
 one is classified. A call whose ABI type Vyper cannot declare is served by
 a twin of the same calldata and the fallback of the contract (DISPATCHED), and
 the Delivered log of the escrow, which settle_proto reads outside the market
-feed, is held to NoxChunkEscrow too. The bond of the Listing market shares the Bond slot with
+feed, is held to NoxChunkEscrow too, and the listing registry Published
+and Withdrawn logs (registry_log.rs) and its releaseOf and the anchor
+anchoredAt answers (the landed check of the wallet) to NoxListingRegistry and
+NoxProofAnchor. The bond of the Listing market shares the Bond slot with
 NoxMachineBond (capsule_wallet_nonos publisher/market.rs); its kinds and
 views are listed below and must stay absent from NoxMachineBond."""
 
@@ -39,16 +42,17 @@ SERVED = {
     "ReleaseRegistry": "NoxReleaseRegistry",
     "Escrow": "NoxChunkEscrow",
     "ProofBounty": "NoxProofBounty",
+    "ListingRegistry": "NoxListingRegistry",
+    "ProofAnchor": "NoxProofAnchor",
 }
 # Slots a contract here would serve whose OS entries follow another contract.
 EXEMPT = {
     "ShieldPool": "deployed Sepolia pool (Solidity); the Vyper NoxShieldPool ABI differs and "
                   "is aligned separately",
 }
-# The slots no contract in src/ serves: the deployed token, the Listing
-# market registry and anchors, and the Solidity pool amount policy
-# (docs/nox/os-contracts.md).
-NO_SOURCE = {"NoxToken", "ListingRegistry", "ProofAnchor", "AmountPolicy"}
+# The slots no contract in src/ serves: the deployed token and the Solidity
+# the amount policy of the pool (docs/nox/os-contracts.md).
+NO_SOURCE = {"NoxToken", "AmountPolicy"}
 # Calls whose ABI type Vyper has no form for, by the signature of the OS: the
 # contract, and the twin it declares instead, whose calldata is the same
 # bytes (a static array of dynamic values encodes as a tuple of them). The
@@ -225,7 +229,7 @@ def test_every_kind_is_a_call_its_contract_has(abis):
         assert full in fns, f"kind {kid} {sig}: {SERVED[slot]} has no {full}"
         assert fns[full]["stateMutability"] in ("nonpayable", "payable"), f"kind {kid} {sig}"
         checked += 1
-    assert checked >= 54, "the work, escrow and proof bounty calls are checked"
+    assert checked >= 57, "the work, escrow, proof bounty, registry and anchor calls are checked"
 
 
 def test_every_view_is_a_view_its_contract_has(abis):
@@ -243,7 +247,7 @@ def test_every_view_is_a_view_its_contract_has(abis):
         for form, t in zip(args, types):
             assert t in FORMS[form], f"view {vid} {sig}: a {t} read as {form}"
         checked += 1
-    assert checked >= 22, "the work and escrow views are checked"
+    assert checked >= 25, "the work, escrow, registry and anchor views are checked"
 
 
 def test_every_market_event_is_an_event_its_contract_emits(abis):
@@ -270,6 +274,37 @@ def test_the_escrows_delivered_log_is_what_settle_reads(abis):
     assert topic == keccak(sig.encode())
     ev = abis["NoxChunkEscrow"]["events"][sig]
     assert [p["indexed"] for p in ev["inputs"]] == [True, False]
+
+
+def test_the_registrys_logs_are_what_settle_reads(abis):
+    """settle_proto/src/registry_log.rs reads Published with listing id,
+    release id and bond id as topics 1 to 3 and the release hash and URI as
+    data, and Withdrawn with listing id and release id as topics and no
+    data; registry_topics.rs pins each topic0."""
+    source = read(PROTO, "registry_topics.rs")
+    sigs = string_consts(source)
+    evs = abis["NoxListingRegistry"]["events"]
+    for name, indexed in (("PUBLISHED", [True, True, False, True, False]),
+                          ("WITHDRAWN", [True, True])):
+        body = re.search(name + r"_TOPIC: \[u8; 32\] = \[(.*?)\];", source, re.S).group(1)
+        topic = bytes(int(b, 16) for b in re.findall(r"0x([0-9a-fA-F]{2})", body))
+        assert topic == keccak(sigs[name].encode()), name
+        assert sigs[name] in evs, f"NoxListingRegistry emits no {sigs[name]}"
+        assert [p["indexed"] for p in evs[sigs[name]]["inputs"]] == indexed, name
+    assert len(evs) == 2
+
+
+def test_the_landed_views_answer_the_words_the_wallet_reads(abis):
+    """capsule_wallet_nonos intent/landed.rs: releaseOf answers releaseHash,
+    bondId, publishedAt and withdrawn, four static words; anchoredAt one
+    uint64."""
+    source = read(USERLAND, "capsule_wallet_nonos", "src", "wallet", "intent", "landed.rs")
+    assert "releaseHash, bondId, publishedAt, withdrawn" in re.sub(r"\s+", " ", source)
+    assert "anchoredAt: one uint64" in source
+    out = abis["NoxListingRegistry"]["functions"]["releaseOf(bytes32,bytes32)"]["outputs"]
+    assert [canonical(c) for c in out[0]["components"]] == ["bytes32", "bytes32", "uint64", "bool"]
+    out = abis["NoxProofAnchor"]["functions"]["anchoredAt(bytes32,uint8,bytes32)"]["outputs"]
+    assert [canonical(o) for o in out] == ["uint64"]
 
 
 def test_the_listing_bonds_entries_are_not_the_machine_bonds(abis):
