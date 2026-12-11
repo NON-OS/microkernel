@@ -24,13 +24,14 @@ use crate::command::output::Output;
 use super::Capture;
 
 impl Capture {
-    /// One message of the output of the program: the screen when it is a tagged
-    /// stderr, else those of this file.
+    /// A split stream captures tagged stdout. Its stderr and untagged capsule
+    /// diagnostics go to the screen.
     pub fn route(&mut self, msg: &[u8], out: &mut Output<'_>) {
         match (self.split, msg.split_first()) {
             (true, Some((&TAG_STDERR, rest))) => out.feed_raw(rest),
             (true, Some((&TAG_STDOUT, rest))) => self.take(rest),
-            _ => self.take(msg),
+            (true, _) => out.feed_raw(msg),
+            (false, _) => self.take(msg),
         }
     }
 
