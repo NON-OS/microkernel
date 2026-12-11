@@ -35,6 +35,8 @@ jobs:
           "$RUNNER_TEMP/venv/bin/pip" install --require-hashes -r compiler.lock
           "$RUNNER_TEMP/venv/bin/pip" install -r tests/requirements.txt
           "$RUNNER_TEMP/venv/bin/vyper" --version
+      - name: The symbolic suite's bytecode matches the pinned compiler
+        run: python3 -I tools/gen_bytecode.py --check
       - name: No privileged or upgrade function
         run: python3 -I tools/check_no_privilege.py src/*.vy
       - name: Tests

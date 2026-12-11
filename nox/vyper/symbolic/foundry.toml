@@ -1,0 +1,11 @@
+# The symbolic suite: halmos runs test/*.t.sol against the creation
+# bytecode in src/VyperBytecode.sol, generated from the pinned vyper.
+[profile.default]
+src = "src"
+test = "test"
+out = "out"
+libs = []
+solc_version = "0.8.31"
+evm_version = "prague"
+optimizer = false
+bytecode_hash = "none"

@@ -36,6 +36,8 @@ Nothing here is deployed on any network, and nothing here has been audited.
 | `src/eip712_sig.vy` | EIP-712 domain and signature recovery, high s refused |
 | `src/INoxMachineBond.vyi` | the bond functions the settlement calls |
 | `src/NoxWorkSettlement.vy` | the settlement contract: the modules above, initialised once |
+| `tools/gen_bytecode.py` | writes the bytecode of the symbolic suite from the pinned compiler; `--check` in CI |
+| `symbolic/` | halmos checks of the compiled bytecode (forge project, no dependencies) |
 | `tools/check_no_privilege.py` | fails on any privileged or upgrade path |
 | `tests/harness/` | test-only contracts: the modules initialised, a token, a bond |
 | `tests/spec.py` | the Lean specification as a Python oracle |
@@ -58,6 +60,43 @@ python3 -m pytest -q -p no:cacheprovider tests
 yet.
 
 CI runs the same steps in `.github/workflows/nox-vyper.yml`.
+
+## Symbolic checks
+
+```sh
+cd nox/vyper/symbolic
+HALMOS_ALLOW_DOWNLOAD=1 halmos --solver bitwuzla --solver-timeout-assertion 0 \
+  --function check_split
+halmos --function check_cap
+halmos --function check_no_caller --storage-layout generic
+```
+
+Run with halmos 0.3.3, forge 1.8.6 and solc 0.8.31 on the bytecode in
+`symbolic/src/VyperBytecode.sol`. For every input:
+
+| Check | Result | Lean theorem |
+|---|---|---|
+| `check_split_sum` | passed, 4 paths | `split_sum` |
+| `check_split_team` | passed, 6 paths, 142 s | `team_bounds` |
+| `check_split_creators` | passed, 7 paths, 208 s | `creators_bounds` |
+| `check_split_work` | unfinished: stopped after 35 minutes of bitwuzla without an answer. The bound follows from the three above by arithmetic | `work_bounds` |
+| `check_cap_bounds` | passed, 4 paths | `capAt_le_ceiling` |
+| `check_cap_monotone` | passed, 20 paths | `capAt_mono` |
+| `check_cap_doubles` | passed, 16 paths | `capAt_eq` |
+| `check_no_caller_changes_parameters` | passed, 27 paths: every state-changing function and an unknown selector, from any caller with any arguments | `caller_irrelevant` |
+
+Two must-fail checks run during development (the cap is always its start;
+the fee is never 12345) each returned a counterexample, so the solver
+explores real inputs. Vyper dispatches through a jump table, so the last
+check enumerates selectors concretely and leaves the arguments symbolic;
+it needs `--storage-layout generic` because Vyper hashes mapping slots in a
+different order from Solidity. CI regenerates the bytecode and fails on any
+difference; it does not run halmos yet.
+
+The fuzzers echidna (2.2.7, 2.3.1) and medusa (1.3.1) do not run Vyper
+0.4.3 contracts here: echidna crashes on any immutable and medusa fails to
+compile Vyper. The invariant fuzzing is the stateful titanoboa suite until
+they do.
 
 ## What the tests show
 
