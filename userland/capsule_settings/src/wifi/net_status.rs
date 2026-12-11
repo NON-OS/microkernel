@@ -21,7 +21,7 @@ use super::lease::NetStatus;
 use super::lease_read::decode;
 use super::net_poll::LEASE_TIMEOUT_MS;
 use core::ptr;
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
 const NET_DHCP_SERVICE: &[u8] = b"net.dhcp.client";
 
@@ -35,12 +35,7 @@ const HDR_LEN: usize = 20;
 /// otherwise the bound port and any address it holds.
 pub fn net_status() -> NetStatus {
     let mut port: u32 = 0;
-    let rc = mk_service_lookup(
-        NET_DHCP_SERVICE.as_ptr(),
-        NET_DHCP_SERVICE.len(),
-        &mut port as *mut u32,
-        ptr::null_mut(),
-    );
+    let rc = service_lookup_into(&NET_DHCP_SERVICE, Some(&mut port), None);
     if rc != 0 || port == 0 {
         return NetStatus::NoService;
     }
@@ -49,14 +44,7 @@ pub fn net_status() -> NetStatus {
     req[4..6].copy_from_slice(&1u16.to_le_bytes());
     req[6..8].copy_from_slice(&OP_LEASE_STATUS.to_le_bytes());
     let mut resp = [0u8; HDR_LEN + 22];
-    let n = mk_ipc_call_timeout(
-        port as u64,
-        req.as_ptr(),
-        req.len(),
-        resp.as_mut_ptr(),
-        resp.len(),
-        LEASE_TIMEOUT_MS,
-    );
+    let n = ipc_call(port as u64, &req, &mut resp[..], LEASE_TIMEOUT_MS);
     if n < (HDR_LEN + 22) as i64 {
         return NetStatus::NoReply;
     }

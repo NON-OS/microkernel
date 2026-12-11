@@ -16,19 +16,14 @@
 
 use core::ptr;
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 use nonos_policy_proto::POLICY_SERVICE_NAME;
 
 use super::error::IpcError;
 
 pub fn lookup_policy_port() -> Result<u32, IpcError> {
     let mut port: u32 = 0;
-    let rc = mk_service_lookup(
-        POLICY_SERVICE_NAME.as_ptr(),
-        POLICY_SERVICE_NAME.len(),
-        &mut port as *mut u32,
-        ptr::null_mut(),
-    );
+    let rc = service_lookup_into(&POLICY_SERVICE_NAME, Some(&mut port), None);
     if rc != 0 || port == 0 {
         return Err(IpcError::NotFound);
     }

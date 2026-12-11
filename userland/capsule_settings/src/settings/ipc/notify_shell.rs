@@ -16,7 +16,7 @@
 
 use core::ptr;
 
-use nonos_libc::{ipc_send, mk_service_lookup};
+use nonos_libc::{ipc_send, slice::service::service_lookup_into};
 
 const SHELL_SERVICE: &[u8] = b"desktop_shell";
 const NDSH_MAGIC: u32 = 0x4E44_5348;
@@ -31,12 +31,7 @@ const _: () = assert!(TEXT.len() <= NOTIFY_BODY_MAX);
 
 pub fn notify_applied() {
     let mut port: u32 = 0;
-    let rc = mk_service_lookup(
-        SHELL_SERVICE.as_ptr(),
-        SHELL_SERVICE.len(),
-        &mut port as *mut u32,
-        ptr::null_mut(),
-    );
+    let rc = service_lookup_into(&SHELL_SERVICE, Some(&mut port), None);
     if rc != 0 || port == 0 {
         return;
     }

@@ -19,7 +19,7 @@
 
 use core::ptr;
 
-use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 use nonos_sent_ledger::ledger::CAP;
 use nonos_sent_ledger::wire::{HEAD, PAGE, RECORD};
 
@@ -42,14 +42,7 @@ pub fn probe_sent() -> Sent {
     // One page more than the ledger can hold bounds the asking.
     for _ in 0..=CAP / PAGE {
         let req = request(sent.count as u32);
-        let got = mk_ipc_call_timeout(
-            port as u64,
-            req.as_ptr(),
-            req.len(),
-            resp.as_mut_ptr(),
-            resp.len(),
-            CALL_TIMEOUT_MS,
-        );
+        let got = ipc_call(port as u64, &req, &mut resp[..], CALL_TIMEOUT_MS);
         let reply = if got > 0 { &resp[..(got as usize).min(resp.len())] } else { &[][..] };
         if take(&mut sent, reply) != Some(true) {
             break;

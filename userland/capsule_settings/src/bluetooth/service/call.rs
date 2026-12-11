@@ -19,7 +19,7 @@
 use core::ptr;
 
 use nonos_bt_proto::{read_reply, request, HDR_LEN, REPLY_MAX};
-use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
 use crate::bluetooth::panel::{Panel, Reach};
 
@@ -47,14 +47,7 @@ pub fn call(
     p.request_id = p.request_id.wrapping_add(1);
     let mut tx = [0u8; HDR_LEN + 8];
     let n = request(&mut tx, op, p.request_id, body).ok_or(Reach::NoAnswer)?;
-    let got = mk_ipc_call_timeout(
-        port as u64,
-        tx.as_ptr(),
-        n,
-        rx.as_mut_ptr(),
-        rx.len(),
-        CALL_TIMEOUT_MS,
-    );
+    let got = ipc_call(port as u64, &tx[..n], &mut rx[..], CALL_TIMEOUT_MS);
     let end = usize::try_from(got).ok().filter(|&g| g <= rx.len()).unwrap_or(0);
     match read_reply(&rx[..end], op, p.request_id) {
         Some((status, _)) => Ok((status, end)),

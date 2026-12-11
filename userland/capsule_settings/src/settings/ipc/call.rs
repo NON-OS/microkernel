@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 use nonos_policy_proto::{Header, E_OK, HDR_LEN, IPC_PAYLOAD_MAX, OP_SET};
 
 use super::error::IpcError;
@@ -41,14 +41,7 @@ pub fn call<'a>(
     hdr.encode(&mut tx[..HDR_LEN]);
     let total = HDR_LEN + req_payload.len();
     tx[HDR_LEN..total].copy_from_slice(req_payload);
-    let n = mk_ipc_call_timeout(
-        port as u64,
-        tx.as_ptr(),
-        total,
-        rx.as_mut_ptr(),
-        rx.len(),
-        REPLY_TIMEOUT_MS,
-    );
+    let n = ipc_call(port as u64, &tx[..total], &mut rx[..], REPLY_TIMEOUT_MS);
     if n <= 0 {
         return Err(IpcError::RecvTimeout);
     }
