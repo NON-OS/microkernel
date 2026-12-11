@@ -30,6 +30,8 @@ pub struct Release {
     pub version: Vec<u8>,
     /// The validation note of the operator, such as the size it hashed.
     pub note: Vec<u8>,
+    /// BLAKE3 of the package: what a review names the release it is of by.
+    pub package: [u8; 32],
     /// The proof anchors of a schema 3 release, empty for one without them.
     /// For an app built on this machine: the recipe digest (0), BLAKE3-256
     /// of the start tag (1) and the developer root (2).
@@ -45,13 +47,15 @@ impl Release {
 
 pub fn parse_release(body: &[u8]) -> Option<Release> {
     let (version, at) = lp(body, 0)?;
+    let at = skip(body, at, 32)?;
+    let package: [u8; 32] = body.get(at..at.checked_add(32)?)?.try_into().ok()?;
     // The url is provenance the installer checks; a client does not show it.
-    let at = skip(body, at, 64)?;
+    let at = skip(body, at, 32)?;
     let (_, at) = lp(body, at)?;
     let (_, at) = lp(body, at)?;
     let at = skip(body, skip_list(body, at)?, 4)?;
     let at = skip(body, skip_list(body, at)?, 1)?;
     let (note, at) = lp(body, at)?;
     let (_, proof_anchors) = tail(body, at)?;
-    Some(Release { version: version.to_vec(), note: note.to_vec(), proof_anchors })
+    Some(Release { version: version.to_vec(), note: note.to_vec(), package, proof_anchors })
 }

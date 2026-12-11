@@ -25,6 +25,7 @@ mod policy;
 mod price;
 mod ready;
 mod release;
+mod reviews;
 mod service;
 mod wire;
 
@@ -37,4 +38,5 @@ pub use policy::fetch as get_linux_policy;
 pub use price::fetch as get_price;
 pub use ready::{fetch as install_ready, Readiness, GATES};
 pub use release::{fetch as get_release, Release};
+pub use reviews::fetch as get_reviews;
 pub use service::{next_id, port};

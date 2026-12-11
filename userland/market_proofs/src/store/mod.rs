@@ -38,6 +38,10 @@ pub mod developer_key;
 #[path = "../../../capsule_app_store/src/store/built_here.rs"]
 pub mod built_here;
 
+/* The reviews a card shows, each read and checked again. */
+#[path = "../../../capsule_app_store/src/store/reviews.rs"]
+pub mod reviews;
+
 #[path = "../../../capsule_app_store/src/store/price.rs"]
 pub mod price;
 

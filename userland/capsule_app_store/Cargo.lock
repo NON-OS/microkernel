@@ -237,6 +237,7 @@ dependencies = [
  "nonos_policy_client",
  "nonos_policy_proto",
  "nonos_proof_abi",
+ "nonos_review",
  "nonos_route_link",
  "nonos_terminal_start",
  "nonos_toolkit",
@@ -244,6 +245,18 @@ dependencies = [
  "sha3",
  "zeroize",
 ]
+
+[[package]]
+name = "nonos_ed25519"
+version = "0.1.0"
+dependencies = [
+ "nonos_hash",
+ "spin",
+]
+
+[[package]]
+name = "nonos_hash"
+version = "0.1.0"
 
 [[package]]
 name = "nonos_market_proto"
@@ -285,6 +298,14 @@ dependencies = [
  "nonos-proof-bundle",
  "nonos-stark",
  "nox_verify",
+]
+
+[[package]]
+name = "nonos_review"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "nonos_ed25519",
 ]
 
 [[package]]

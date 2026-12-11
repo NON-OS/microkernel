@@ -30,6 +30,8 @@ nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nonos_app_skeleton = { path = "../app_skeleton" }
 nonos_toolkit = { path = "../toolkit", default-features = false }
 nonos_market_proto = { path = "../market_proto" }
+# Each review the market serves is read and checked again before it shows.
+nonos_review = { path = "../nonos_review" }
 # Starting an app built here: the frame to the Terminal and its answer.
 nonos_terminal_start = { path = "../nonos_terminal_start" }
 # A the commerce block of the listing, decoded for its price line.
