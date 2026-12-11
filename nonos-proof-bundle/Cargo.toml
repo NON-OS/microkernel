@@ -1,0 +1,28 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# NPSB1, the proof bundle "Prove this machine" writes and nonos-proof-verify
+# reads: one parser and one writer, no_std and allocation free, so the device
+# and the verifier frame the file the same way.
+
+[package]
+name = "nonos-proof-bundle"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+publish = false
+description = "NPSB1: the NONOS proof bundle, parsed and written without allocation"
+
+[package.metadata.nonos]
+test-lane = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+sha2 = { version = "0.10", default-features = false }
