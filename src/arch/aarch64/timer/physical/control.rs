@@ -18,28 +18,28 @@ use core::arch::asm;
 
 use super::PhysicalTimer;
 
+/// Writes `ctl` (ENABLE bit 0, IMASK bit 1) to CNTP_CTL_EL0.
+#[inline]
+fn write_ctl(ctl: u64) {
+    // SAFETY: the timer control register is this CPU, writable at
+    // EL1; it starts, stops or masks the timer and touches no memory.
+    unsafe { asm!("msr cntp_ctl_el0, {}", in(reg) ctl, options(nostack)) }
+}
+
 impl PhysicalTimer {
     pub fn enable() {
-        unsafe {
-            asm!("msr cntp_ctl_el0, {}", in(reg) 1u64);
-        }
+        write_ctl(1);
     }
 
     pub fn disable() {
-        unsafe {
-            asm!("msr cntp_ctl_el0, {}", in(reg) 0u64);
-        }
+        write_ctl(0);
     }
 
     pub fn mask_interrupt() {
-        unsafe {
-            asm!("msr cntp_ctl_el0, {}", in(reg) 0b11u64);
-        }
+        write_ctl(0b11);
     }
 
     pub fn unmask_interrupt() {
-        unsafe {
-            asm!("msr cntp_ctl_el0, {}", in(reg) 1u64);
-        }
+        write_ctl(1);
     }
 }

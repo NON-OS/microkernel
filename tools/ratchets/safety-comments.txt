@@ -122,11 +122,9 @@ bare 1 src/arch/aarch64/timer/control.rs
 bare 2 src/arch/aarch64/timer/generic/count.rs
 bare 1 src/arch/aarch64/timer/generic/offset.rs
 bare 2 src/arch/aarch64/timer/physical/compare.rs
-bare 4 src/arch/aarch64/timer/physical/control.rs
 bare 2 src/arch/aarch64/timer/physical/pending.rs
 bare 2 src/arch/aarch64/timer/physical/tval.rs
 bare 2 src/arch/aarch64/timer/virtual_timer/compare.rs
-bare 4 src/arch/aarch64/timer/virtual_timer/control.rs
 bare 1 src/arch/aarch64/timer/virtual_timer/pending.rs
 bare 2 src/arch/aarch64/timer/virtual_timer/tval.rs
 bare 2 src/arch/cache_line_ops.rs
@@ -191,7 +189,6 @@ bare 1 src/arch/x86_64/acpi/tables/rsdp_extended.rs
 bare 1 src/arch/x86_64/acpi/tables/slit/table.rs
 bare 3 src/arch/x86_64/boot/cpu_ops/control_regs_cr0.rs
 bare 2 src/arch/x86_64/boot/cpu_ops/control_regs_cr4.rs
-bare 4 src/arch/x86_64/boot/cpu_ops/intrinsics_fence.rs
 bare 2 src/arch/x86_64/boot/cpu_ops/intrinsics_interrupt.rs
 bare 2 src/arch/x86_64/context/switch/first_entry.rs
 bare 1 src/arch/x86_64/context/switch/kernel_thread.rs
@@ -246,7 +243,6 @@ bare 2 src/arch/x86_64/time/timer/hpet.rs
 bare 1 src/arch/x86_64/time/timer/init.rs
 bare 2 src/arch/x86_64/time/timer/sleep.rs
 bare 2 src/arch/x86_64/time/timer/tsc.rs
-bare 4 src/arch/x86_64/time/tsc/rdtsc.rs
 bare 1 src/arch/x86_64/uefi/manager/core.rs
 bare 3 src/arch/x86_64/watchdog/ops.rs
 bare 1 src/arch/x86_64/watchdog/status.rs

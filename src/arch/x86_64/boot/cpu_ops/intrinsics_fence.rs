@@ -16,30 +16,36 @@
 
 use core::arch::asm;
 
+/*
+ * The three fences order the memory of the CPU accesses and so must also stop
+ * the compiler moving its own across them: none claims `nomem`.
+ */
+
 #[inline]
 pub fn lfence() {
-    unsafe {
-        asm!("lfence", options(nomem, nostack, preserves_flags));
-    }
+    // SAFETY: LFENCE only orders loads and instruction issue; it reads and
+    // writes no memory and no allocated register.
+    unsafe { asm!("lfence", options(nostack, preserves_flags)) }
 }
 
 #[inline]
 pub fn mfence() {
-    unsafe {
-        asm!("mfence", options(nomem, nostack, preserves_flags));
-    }
+    // SAFETY: MFENCE only orders loads and stores; it reads and writes no
+    // memory and no allocated register.
+    unsafe { asm!("mfence", options(nostack, preserves_flags)) }
 }
 
 #[inline]
 pub fn sfence() {
-    unsafe {
-        asm!("sfence", options(nomem, nostack, preserves_flags));
-    }
+    // SAFETY: SFENCE only orders stores; it reads and writes no memory and
+    // no allocated register.
+    unsafe { asm!("sfence", options(nostack, preserves_flags)) }
 }
 
 #[inline]
 pub fn invlpg(addr: u64) {
-    unsafe {
-        asm!("invlpg [{}]", in(reg) addr, options(nostack, preserves_flags));
-    }
+    // SAFETY: INVLPG at ring 0 drops any cached translation for `addr`,
+    // and the CPU walks the page tables again; any address is a legal
+    // operand and a dropped entry only costs a walk.
+    unsafe { asm!("invlpg [{}]", in(reg) addr, options(nostack, preserves_flags)) }
 }

@@ -20,6 +20,9 @@ use core::sync::atomic::Ordering;
 #[inline(always)]
 pub fn rdtsc() -> u64 {
     let (hi, lo): (u32, u32);
+    // SAFETY: LFENCE and RDTSC read the time-stamp counter into EDX:EAX
+    // and touch no memory; RDTSC runs at any CPL unless CR4.TSD is set,
+    // which the kernel never sets.
     unsafe {
         core::arch::asm!("lfence", "rdtsc", "lfence", out("eax") lo, out("edx") hi, options(nostack, preserves_flags, nomem));
     }
@@ -30,6 +33,7 @@ pub fn rdtsc() -> u64 {
 #[inline(always)]
 pub fn rdtsc_unserialized() -> u64 {
     let (hi, lo): (u32, u32);
+    // SAFETY: as in rdtsc, without the fences.
     unsafe {
         core::arch::asm!("rdtsc", out("eax") lo, out("edx") hi, options(nostack, preserves_flags, nomem));
     }
@@ -39,6 +43,10 @@ pub fn rdtsc_unserialized() -> u64 {
 #[inline(always)]
 pub fn rdtscp() -> (u64, u32) {
     let (hi, lo, aux): (u32, u32, u32);
+    // SAFETY: RDTSCP reads the counter and IA32_TSC_AUX into EDX:EAX and
+    // ECX, touching no memory. Callers reach it only where CPUID reported
+    // it (read_tsc and read_tsc_cpu check FEATURES); elsewhere it raises
+    // #UD, a fault and not undefined behaviour.
     unsafe {
         core::arch::asm!("rdtscp", out("eax") lo, out("edx") hi, out("ecx") aux, options(nostack, preserves_flags, nomem));
     }
@@ -65,6 +73,8 @@ pub fn read_tsc_cpu() -> (u64, u32) {
 
 #[inline(always)]
 pub fn tsc_fence() {
+    // SAFETY: MFENCE only orders loads and stores; without `nomem` it is
+    // also a compiler barrier, which is its purpose here.
     unsafe {
         core::arch::asm!("mfence", options(nostack, preserves_flags));
     }
