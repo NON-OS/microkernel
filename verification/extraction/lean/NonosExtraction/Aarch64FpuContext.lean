@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_x_aarch64_fpu_context
 
 /-- [nonos_x_aarch64_fpu_context::context::FpSimdContext]
-    Source: 'src/../../../../../src/arch/aarch64/fpu/context.rs', lines 19:0-24:1
+    Source: 'src/../../../../../src/arch/aarch64/fpu/context.rs', lines 22:0-27:1
     Visibility: public -/
 structure context.FpSimdContext where
   q : Array Std.U128 32#usize
@@ -24,7 +24,7 @@ structure context.FpSimdContext where
   _pad : Array Std.U32 2#usize
 
 /-- [nonos_x_aarch64_fpu_context::context::{nonos_x_aarch64_fpu_context::context::FpSimdContext}::zeroed]:
-    Source: 'src/../../../../../src/arch/aarch64/fpu/context.rs', lines 27:4-29:5
+    Source: 'src/../../../../../src/arch/aarch64/fpu/context.rs', lines 30:4-32:5
     Visibility: public -/
 def context.FpSimdContext.zeroed : Result context.FpSimdContext := do
   let a := Array.repeat 32#usize 0#u128

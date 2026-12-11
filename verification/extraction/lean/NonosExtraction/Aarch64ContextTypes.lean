@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_x_aarch64_context_types
 
 /-- [nonos_x_aarch64_context_types::types::UserEntry]
-    Source: 'src/../../../../../src/arch/aarch64/context/types.rs', lines 19:0-29:1
+    Source: 'src/../../../../../src/arch/aarch64/context/types.rs', lines 22:0-32:1
     Visibility: public -/
 structure types.UserEntry where
   entry : Std.U64
@@ -25,7 +25,7 @@ structure types.UserEntry where
   args : Array Std.U64 8#usize
 
 /-- [nonos_x_aarch64_context_types::types::{nonos_x_aarch64_context_types::types::UserEntry}::zeroed]:
-    Source: 'src/../../../../../src/arch/aarch64/context/types.rs', lines 32:4-34:5
+    Source: 'src/../../../../../src/arch/aarch64/context/types.rs', lines 35:4-37:5
     Visibility: public -/
 def types.UserEntry.zeroed : Result types.UserEntry := do
   let a := Array.repeat 8#usize 0#u64
@@ -39,7 +39,7 @@ def types.UserEntry.zeroed : Result types.UserEntry := do
     }
 
 /-- [nonos_x_aarch64_context_types::types::SavedUser]
-    Source: 'src/../../../../../src/arch/aarch64/context/types.rs', lines 39:0-49:1
+    Source: 'src/../../../../../src/arch/aarch64/context/types.rs', lines 42:0-52:1
     Visibility: public -/
 structure types.SavedUser where
   gprs : Array Std.U64 31#usize
@@ -49,7 +49,7 @@ structure types.SavedUser where
   kernel_sp : Std.U64
 
 /-- [nonos_x_aarch64_context_types::types::{nonos_x_aarch64_context_types::types::SavedUser}::zeroed]:
-    Source: 'src/../../../../../src/arch/aarch64/context/types.rs', lines 52:4-54:5
+    Source: 'src/../../../../../src/arch/aarch64/context/types.rs', lines 55:4-57:5
     Visibility: public -/
 def types.SavedUser.zeroed : Result types.SavedUser := do
   let a := Array.repeat 31#usize 0#u64

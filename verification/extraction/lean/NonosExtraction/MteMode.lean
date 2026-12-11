@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_x_mte_mode
 
 /-- [nonos_x_mte_mode::mode::MteMode]
-    Source: 'src/../../../../../src/arch/aarch64/security/mte/mode.rs', lines 18:0-23:1
+    Source: 'src/../../../../../src/arch/aarch64/security/mte/mode.rs', lines 20:0-25:1
     Visibility: public -/
 @[discriminant isize]
 inductive mode.MteMode where
@@ -25,7 +25,7 @@ inductive mode.MteMode where
 | Asymmetric : mode.MteMode
 
 /-- [nonos_x_mte_mode::mode::{nonos_x_mte_mode::mode::MteMode}::tcf]:
-    Source: 'src/../../../../../src/arch/aarch64/security/mte/mode.rs', lines 26:4-33:5
+    Source: 'src/../../../../../src/arch/aarch64/security/mte/mode.rs', lines 28:4-35:5
     Visibility: public -/
 def mode.MteMode.tcf (self : mode.MteMode) : Result Std.U64 := do
   match self with

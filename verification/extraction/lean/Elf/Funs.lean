@@ -88,7 +88,7 @@ def elf.loader.core.writable.covers
     ok b
 
 /-- [nonos_elf::elf::loader::core::parse_header::bounds::program_header_bounds::{impl core::ops::function::FnOnce<(core::num::error::TryFromIntError,), nonos_elf::elf::errors::types::state::ElfError> for nonos_elf::elf::loader::core::parse_header::bounds::program_header_bounds::closure}::call_once]:
-    Source: 'src/elf/loader/core/parse_header/../../../../../../../../src/elf/loader/core/parse_header/bounds.rs', lines 23:48-23:87 -/
+    Source: 'src/elf/loader/core/parse_header/../../../../../../../../src/elf/loader/core/parse_header/bounds.rs', lines 26:48-26:87 -/
 def
   elf.loader.core.parse_header.bounds.program_header_bounds.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once
   (c : elf.loader.core.parse_header.bounds.program_header_bounds.closure)
@@ -98,7 +98,7 @@ def
   ok elf.errors.types.state.ElfError.ProgramHeadersOutOfBounds
 
 /-- Trait implementation: [nonos_elf::elf::loader::core::parse_header::bounds::program_header_bounds::{impl core::ops::function::FnOnce<(core::num::error::TryFromIntError,), nonos_elf::elf::errors::types::state::ElfError> for nonos_elf::elf::loader::core::parse_header::bounds::program_header_bounds::closure}]
-    Source: 'src/elf/loader/core/parse_header/../../../../../../../../src/elf/loader/core/parse_header/bounds.rs', lines 23:48-23:87 -/
+    Source: 'src/elf/loader/core/parse_header/../../../../../../../../src/elf/loader/core/parse_header/bounds.rs', lines 26:48-26:87 -/
 @[reducible]
 def
   elf.loader.core.parse_header.bounds.program_header_bounds.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError
@@ -110,7 +110,7 @@ def
 }
 
 /-- [nonos_elf::elf::loader::core::parse_header::bounds::program_header_bounds]:
-    Source: 'src/elf/loader/core/parse_header/../../../../../../../../src/elf/loader/core/parse_header/bounds.rs', lines 18:0-39:1 -/
+    Source: 'src/elf/loader/core/parse_header/../../../../../../../../src/elf/loader/core/parse_header/bounds.rs', lines 21:0-42:1 -/
 def elf.loader.core.parse_header.bounds.program_header_bounds
   (elf_data : Slice Std.U8) (header : elf.types.header.state.ElfHeader) :
   Result (core.result.Result (Std.Usize × Std.Usize × Std.Usize)

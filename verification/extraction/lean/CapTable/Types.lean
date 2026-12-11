@@ -71,12 +71,6 @@ inductive capabilities.types.defs.Capability where
 | DriveModels : capabilities.types.defs.Capability
 | ThreadRedirect : capabilities.types.defs.Capability
 
-/-- [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants::closure]
-    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 23:36-23:49 -/
-@[reducible]
-def capabilities.token.types.query.CapabilityToken.grants.closure :=
-  capabilities.types.defs.Capability
-
 /-- [nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken]
     Source: 'src/../../../../../src/capabilities/token/types/defs.rs', lines 23:0-39:1
     Visibility: public -/
@@ -95,7 +89,7 @@ structure capabilities.token.types.defs.CapabilityToken where
   delegation_depth : Std.U8
 
 /-- [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::not_expired::closure]
-    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 27:40-27:83 -/
+    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 27:38-27:81 -/
 @[reducible]
 def capabilities.token.types.query.CapabilityToken.not_expired.closure := Unit
 

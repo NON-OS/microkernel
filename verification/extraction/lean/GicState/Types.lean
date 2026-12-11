@@ -17,7 +17,7 @@ set_option maxRecDepth 2048
 namespace nonos_x_gic_state
 
 /-- [nonos_x_gic_state::version::GicVersion]
-    Source: 'src/../../../../../src/arch/aarch64/gic/version.rs', lines 21:0-24:1
+    Source: 'src/../../../../../src/arch/aarch64/gic/version.rs', lines 23:0-26:1
     Visibility: public -/
 @[discriminant isize]
 inductive version.GicVersion where

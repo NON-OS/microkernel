@@ -15,15 +15,15 @@ set_option maxRecDepth 2048
 namespace nonos_x_pending_reply_share
 
 /-- [nonos_x_pending_reply_share::share::MAX_PER_SERVICE]
-    Source: 'src/../../../../../src/syscall/microkernel/ipc/pending_reply/share.rs', lines 31:0-31:45 -/
+    Source: 'src/../../../../../src/syscall/microkernel/ipc/pending_reply/share.rs', lines 29:0-29:45 -/
 @[global_simps, irreducible] def share.MAX_PER_SERVICE : Std.Usize := 64#usize
 
 /-- [nonos_x_pending_reply_share::share::MAX_PER_CALLER]
-    Source: 'src/../../../../../src/syscall/microkernel/ipc/pending_reply/share.rs', lines 32:0-32:43 -/
+    Source: 'src/../../../../../src/syscall/microkernel/ipc/pending_reply/share.rs', lines 30:0-30:43 -/
 @[global_simps, irreducible] def share.MAX_PER_CALLER : Std.Usize := 8#usize
 
 /-- [nonos_x_pending_reply_share::share::admits]:
-    Source: 'src/../../../../../src/syscall/microkernel/ipc/pending_reply/share.rs', lines 36:0-38:1 -/
+    Source: 'src/../../../../../src/syscall/microkernel/ipc/pending_reply/share.rs', lines 34:0-36:1 -/
 def share.admits (queued : Std.Usize) (mine : Std.Usize) : Result Bool := do
   if queued < share.MAX_PER_SERVICE
   then ok (mine < share.MAX_PER_CALLER)

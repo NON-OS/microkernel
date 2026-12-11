@@ -4,8 +4,8 @@ Generated: do not edit. `tools/extraction/module_crate.py` writes every crate he
 
 | | |
 |---|---|
-| Crates | 475, listed in `verification/extraction/modules.json` |
-| With a refinement theorem | 108 |
+| Crates | 476, listed in `verification/extraction/modules.json` |
+| With a refinement theorem | 109 |
 | Add a crate | `python3 tools/extraction/module_crate.py src/PATH/FILE.rs` |
 | Drift check | `python3 tools/extraction/module_crate.py --check` |
 | This page | `python3 tools/extraction/family_readme.py` |
@@ -47,6 +47,7 @@ The drift check rebuilds each crate and fails when its Lean differs from the com
 | `crypto_util_rng_entropy_health` | `src/crypto/util/rng/entropy/health.rs` | `NonosExtraction.ModCryptoUtilRngEntropyHealth` | `EntropyHealthTestsRefinement` |
 | `drivers_pci_bar_slots` | `src/drivers/pci/bar/slots.rs` | `NonosExtraction.ModDriversPciBarSlots` | `PciBarSlotsRefinement` |
 | `drivers_pci_config_check` | `src/drivers/pci/config/check.rs` | `NonosExtraction.ModDriversPciConfigCheck` | `PciConfigCheckRefinement` |
+| `drivers_pci_error` | `src/drivers/pci/error.rs` | `NonosExtraction.ModDriversPciError` | `PciErrorRefinement` |
 | `drivers_pci_types_bar` | `src/drivers/pci/types/bar.rs` | `NonosExtraction.ModDriversPciTypesBar` | `PciBarPresentRefinement` |
 | `drivers_pci_vmd_domain_bus` | `src/drivers/pci/vmd/domain/bus.rs` | `NonosExtraction.ModDriversPciVmdDomainBus` | `VmdBusStartRefinement` |
 | `fs_blockfs_dir_block` | `src/fs/blockfs/dir_block.rs` | `NonosExtraction.ModFsBlockfsDirBlock` | `DirEntryAtRefinement` |

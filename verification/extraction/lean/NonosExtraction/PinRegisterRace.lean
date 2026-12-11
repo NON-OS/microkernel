@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_x_pin_register_race
 
 /-- [nonos_x_pin_register_race::register_race::ranges_meet]:
-    Source: 'src/../../../../../src/kernel_core/surface_registry/pin/register_race.rs', lines 26:0-28:1
+    Source: 'src/../../../../../src/kernel_core/surface_registry/pin/register_race.rs', lines 24:0-26:1
     Visibility: public -/
 def register_race.ranges_meet
   (a : Std.U64) (a_end : Std.U64) (b : Std.U64) (b_end : Std.U64) :

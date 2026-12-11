@@ -29,13 +29,13 @@ axiom core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.collect
   core.ops.range.Range A → Result B
 
 /-- [nonos_x_scheduler_task_types_affinity::process::scheduler::task::types::affinity::CpuAffinity]
-    Source: 'src/process/scheduler/task/types/../../../../../../../../../src/process/scheduler/task/types/affinity.rs', lines 18:0-20:1
+    Source: 'src/process/scheduler/task/types/../../../../../../../../../src/process/scheduler/task/types/affinity.rs', lines 20:0-22:1
     Visibility: public -/
 structure process.scheduler.task.types.affinity.CpuAffinity where
   allowed_cpus : alloc.vec.Vec Std.U32
 
 /-- [nonos_x_scheduler_task_types_affinity::process::scheduler::task::types::affinity::{nonos_x_scheduler_task_types_affinity::process::scheduler::task::types::affinity::CpuAffinity}::any]:
-    Source: 'src/process/scheduler/task/types/../../../../../../../../../src/process/scheduler/task/types/affinity.rs', lines 23:4-25:5
+    Source: 'src/process/scheduler/task/types/../../../../../../../../../src/process/scheduler/task/types/affinity.rs', lines 25:4-27:5
     Visibility: public -/
 def process.scheduler.task.types.affinity.CpuAffinity.any
   : Result process.scheduler.task.types.affinity.CpuAffinity := do
