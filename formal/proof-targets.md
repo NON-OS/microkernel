@@ -154,8 +154,11 @@ theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
   `choose_pid_fresh` (`PidFreshRefinement.lean`) proves that the id it
   returns has `maskOf t = none` in `absI` of the tables read, under the
   named premise `htaken` that the predicate answers true on a live table.
-  Open: the space half of `Fresh`, and the tables staying as read from
-  the allocation to the join.
+  `fresh_absI` (`JoinFreshRefinement.lean`) derives all of `Fresh` from
+  the kernel state: no live table at the id and a space slot that is
+  `NO_TABLE` or the id; `join_refines_held` is `join_refines` with
+  `hfresh` replaced by those two facts. Open: that thread create meets
+  them, with the tables staying as read from the allocation to the join.
 - `leave` of a thread that is not the last refines `Step.threadLeave`;
   of the last, `threadLeave` then `exit` (two steps). The kernel sets the
   the space of the leaver to `NO_TABLE` where `threadLeavePost` sets it to the thread
