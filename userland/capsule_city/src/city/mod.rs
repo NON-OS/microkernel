@@ -28,8 +28,8 @@ mod command;
 mod deco;
 mod fault;
 mod feet;
-#[cfg(feature = "city-frametime")]
 mod frame_slow;
+#[cfg(feature = "city-frametime")]
 mod frame_spread;
 mod frametime;
 mod grade;
