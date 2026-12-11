@@ -15,43 +15,43 @@ take a narrower field read it with `u32_arg` or one of its siblings, and the
 dispatch then refuses a value that does not fit with `EINVAL` rather than
 cutting it down (`src/syscall/microkernel/narrow.rs:17-35`). Three calls do not:
 `sys_mmap` gets its protection and flags words cast to 32 bits
-(`src/syscall/microkernel/dispatch/process.rs:65`), `sys_exit` its exit code
-(`src/syscall/microkernel/dispatch/process.rs:69`), and `sys_futex_wait` its
-expected value (`src/syscall/microkernel/dispatch/process.rs:78`).
+([`src/syscall/microkernel/dispatch/process.rs:78`](../../src/syscall/microkernel/dispatch/process.rs#L78 "handle")), `sys_exit` its exit code
+([`src/syscall/microkernel/dispatch/process.rs:82`](../../src/syscall/microkernel/dispatch/process.rs#L82 "SYS_CAPSULE_LOAD")), and `sys_futex_wait` its
+expected value ([`src/syscall/microkernel/dispatch/process.rs:78`](../../src/syscall/microkernel/dispatch/process.rs#L78 "handle")).
 
 On x86_64 the header of the entry stub gives the convention: `rax` holds the
 number and `r10` the fourth argument, because the CPU overwrites `rcx`
-(`src/arch/x86_64/asm/syscall.S:1-4`). The `syscall` instruction clobbers `rcx`
+([`src/arch/x86_64/asm/syscall.S:2-5`](../../src/arch/x86_64/asm/syscall.S#L2-L5 "rcx")). The `syscall` instruction clobbers `rcx`
 and `r11`, and the stub restores the caller `rdi`, `rsi` and `rdx` before it
-returns (`src/arch/x86_64/asm/syscall.S:109-116`). `setup_fmask` masks IF, TF,
-DF and AC on entry (`src/arch/x86_64/syscall/msr.rs:108-111`). `syscall_handler`
+returns ([`src/arch/x86_64/asm/syscall.S:109-116`](../../src/arch/x86_64/asm/syscall.S#L109-L116 "rdx")). `setup_fmask` masks IF, TF,
+DF and AC on entry ([`src/arch/x86_64/syscall/msr.rs:65-68`](../../src/arch/x86_64/syscall/msr.rs#L65-L68 "setup_fmask")). `syscall_handler`
 sends a number it does not know to `redirect`, which hands the call of a
 [foreign process](../overview/glossary-dma-pool.md#foreign-process) to its supervisor,
 and answers `ENOSYS` when there is no supervisor
-(`src/arch/x86_64/syscall/manager/entry.rs:47-61`).
+([`src/arch/x86_64/syscall/manager/entry.rs:59-73`](../../src/arch/x86_64/syscall/manager/entry.rs#L59-L73 "ENOSYS")).
 
 Vector 0x80 is not a syscall path in 0.9.2, though `abi/wire.toml` names `int80`
-as `gateway_default` (`abi/wire.toml:13`). The gate for `VECTOR_SYSCALL` leads
+as `gateway_default` ([`abi/wire.toml:13`](../../abi/wire.toml#L13 "gateway_default")). The gate for `VECTOR_SYSCALL` leads
 to `handle`, which only counts the interrupt with `increment_syscalls`
 (`src/interrupts/idt/table_irqs.rs:46-48`,
-`src/interrupts/handlers/irq/syscall.rs:19-21`).
+[`src/interrupts/handlers/irq/syscall.rs:19-21`](../../src/interrupts/handlers/irq/syscall.rs#L19-L21 "handle")).
 
 On aarch64 an `svc` from EL0 arrives with exception class `EC_SVC64`
-(`src/arch/aarch64/exceptions/handlers/sync.rs:32-39`); `dispatch` reads the
+([`src/arch/aarch64/exceptions/handlers/sync.rs:39-46`](../../src/arch/aarch64/exceptions/handlers/sync.rs#L39-L46 "EC_SVC64")); `dispatch` reads the
 number from `x8` and writes the result to `x0`
-(`src/arch/aarch64/exceptions/handlers/svc.rs:22-31`). On riscv64 a `UserEcall`
+([`src/arch/aarch64/exceptions/handlers/svc.rs:25-34`](../../src/arch/aarch64/exceptions/handlers/svc.rs#L25-L34 "dispatch")). On riscv64 a `UserEcall`
 reaches `dispatch_ecall`
 (`src/arch/riscv64/interrupts/handlers/dispatch.rs:30`), which reads `a7`,
 writes `a0` and steps the program counter past the `ecall`
-(`src/arch/riscv64/interrupts/handlers/syscall.rs:25-41`). Neither architecture
+([`src/arch/riscv64/interrupts/handlers/syscall.rs:25-41`](../../src/arch/riscv64/interrupts/handlers/syscall.rs#L25-L41 "dispatch_ecall")). Neither architecture
 has a foreign redirect.
 
 Only on x86_64 do both user-side paths trap. `raw_syscall` in `nonos_abi`
 returns -38 without trapping on any other architecture
 (`userland/nonos_abi/src/raw.rs:41-52`). The libc `raw` traps with `svc #0` on
-aarch64 (`userland/libc/src/syscall/raw/aarch64.rs:33-58`), and its fallback
+aarch64 ([`userland/libc/src/syscall/raw/aarch64.rs:33-58`](../../userland/libc/src/syscall/raw/aarch64.rs#L33-L58 "raw")), and its fallback
 `raw` returns -38 on riscv64
-(`userland/libc/src/syscall/raw/fallback.rs:16-27`). No user code in this tree
+([`userland/libc/src/syscall/raw/fallback.rs:17-27`](../../userland/libc/src/syscall/raw/fallback.rs#L17-L27 "raw")). No user code in this tree
 issues `ecall`, so on riscv64 the kernel side exists and nothing calls it.
 
 ## Return values
@@ -60,10 +60,10 @@ A call returns a signed 64-bit value. Zero or more is success, and its meaning
 depends on the call: a byte count, a pid, an address, a [claim
 epoch](../overview/glossary-claim-epoch.md#claim-epoch), or 0. A negative value is a negated
 errno, as `SyscallResult::error` stores it
-(`src/syscall/types/result.rs:38-40`). `abi/syscalls.toml` publishes
-`errno_range` as -4095 to -1 (`abi/syscalls.toml:17-19`). Some calls answer with
+([`src/syscall/types/result.rs:36-38`](../../src/syscall/types/result.rs#L36-L38 "error")). `abi/syscalls.toml` publishes
+`errno_range` as -4095 to -1 ([`abi/syscalls.toml:17-19`](../../abi/syscalls.toml#L17-L19 "errno_range")). Some calls answer with
 a flag rather than data: `sys_cap_check` returns 1 or 0
-(`src/syscall/microkernel/capability/handlers.rs:68-74`), and
+([`src/syscall/microkernel/capability/handlers.rs:96-102`](../../src/syscall/microkernel/capability/handlers.rs#L96-L102 "sys_cap_check")), and
 `IRQ_WAIT_TIMED_OUT`, 1, is what `MkIrqWait` returns when it slept out its whole
-timeout (`src/syscall/microkernel/irq/timeout.rs:19-25`). See
+timeout ([`src/syscall/microkernel/irq/timeout.rs:25-31`](../../src/syscall/microkernel/irq/timeout.rs#L25-L31 "IRQ_WAIT_TIMED_OUT")). See
 [Errors](errors.md) and [Broker](broker.md).

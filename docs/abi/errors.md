@@ -4,19 +4,19 @@ What a failed NONOS syscall returns, the codes the handlers use, and every errno
 
 ## How an error comes back
 
-A call returns a signed 64-bit value in the return register. Zero or more is success. A negative value is an errno with its sign flipped: `SyscallResult::error` stores `-errno` (`src/syscall/types/result.rs:38-40`). The microkernel handlers return negative `i64` constants directly, as the header of their errno file says (`src/syscall/microkernel/errnos.rs:17-20`). So `EINVAL` arrives as -22. `abi/syscalls.toml` publishes `errno_negative` and an `errno_range` of -4095 to -1 (`abi/syscalls.toml:15-19`).
+A call returns a signed 64-bit value in the return register. Zero or more is success. A negative value is an errno with its sign flipped: `SyscallResult::error` stores `-errno` ([`src/syscall/types/result.rs:36-38`](../../src/syscall/types/result.rs#L36-L38 "error")). The microkernel handlers return negative `i64` constants directly, as the header of their errno file says ([`src/syscall/microkernel/errnos.rs:18-21`](../../src/syscall/microkernel/errnos.rs#L18-L21 "i64")). So `EINVAL` arrives as -22. `abi/syscalls.toml` publishes `errno_negative` and an `errno_range` of -4095 to -1 ([`abi/syscalls.toml:17-21`](../../abi/syscalls.toml#L17-L21 "errno_range")).
 
 Two refusals come before any handler, and a third before most:
 
-- An unknown number is `ENOSYS`, -38 (`src/arch/x86_64/syscall/manager/entry.rs:47-61`). On x86_64 a [foreign process](../overview/glossary-dma-pool.md#foreign-process) is the exception: its unknown number goes to its supervisor, which chooses the answer.
-- A call the caller [capabilities](../overview/glossary-boot-root-record.md#capability) do not admit is `EPERM`, -1, from the contract `dispatch` (`src/syscall/contract/dispatch.rs:35-41`).
-- A register too wide for the field it carries is `EINVAL`, -22, where the dispatch reads it with `u32_arg` or one of its siblings and refuses rather than truncates (`src/syscall/microkernel/narrow.rs:17-35`). The IPC calls are the exception: there `resolve_for_recv` and the send path treat an endpoint number too wide for a port as one that names no endpoint, and the call fails as for any unknown endpoint (`src/syscall/microkernel/ipc/inbox_name.rs:32-44`).
+- An unknown number is `ENOSYS`, -38 ([`src/arch/x86_64/syscall/manager/entry.rs:59-73`](../../src/arch/x86_64/syscall/manager/entry.rs#L59-L73 "ENOSYS")). On x86_64 a [foreign process](../overview/glossary-dma-pool.md#foreign-process) is the exception: its unknown number goes to its supervisor, which chooses the answer.
+- A call that the [capabilities](../overview/glossary-boot-root-record.md#capability) of the caller do not admit is `EPERM`, -1, from the contract `dispatch` ([`src/syscall/contract/dispatch.rs:35-41`](../../src/syscall/contract/dispatch.rs#L35-L41 "dispatch")).
+- A register too wide for the field it carries is `EINVAL`, -22, where the dispatch reads it with `u32_arg` or one of its siblings and refuses rather than truncates ([`src/syscall/microkernel/narrow.rs:23-35`](../../src/syscall/microkernel/narrow.rs#L23-L35 "u32_arg")). The IPC calls are the exception: there `resolve_for_recv` and the send path treat an endpoint number too wide for a port as one that names no endpoint, and the call fails as for any unknown endpoint ([`src/syscall/microkernel/ipc/inbox_name.rs:32-44`](../../src/syscall/microkernel/ipc/inbox_name.rs#L32-L44 "resolve_for_recv")).
 
-The names and numbers are those of Linux on x86_64. `posix.rs` says it holds the standard POSIX errnos 1 to 40 and the aliases `EWOULDBLOCK` and `EDEADLOCK` (`src/syscall/types/errnos/posix.rs:20`). Every value in the three errno files of the kernel was compared with the errno table of a Linux x86_64 host and matches it.
+The names and numbers are those of Linux on x86_64. `posix.rs` says it holds the standard POSIX errnos 1 to 40 and the aliases `EWOULDBLOCK` and `EDEADLOCK` ([`src/syscall/types/errnos/posix.rs:62`](../../src/syscall/types/errnos/posix.rs#L62 "EDEADLOCK")). Every value in the three errno files of the kernel was compared with the errno table of a Linux x86_64 host and matches it.
 
 ## The codes handlers return
 
-The microkernel handlers return these 24 constants, `ERRNO_PERM` to `ERRNO_STALE` (`src/syscall/microkernel/errnos.rs:22-54`). Published says whether `abi/syscalls.toml` lists the code in its `[errors]` table, which runs from `EPERM` to `ENOTEMPTY`; 10 of its 25 entries are not in this set (`abi/syscalls.toml:21-46`). Where the source gives a reason beside a constant, the meaning here is that reason.
+The microkernel handlers return these 24 constants, `ERRNO_PERM` to `ERRNO_STALE` ([`src/syscall/microkernel/errnos.rs:22-54`](../../src/syscall/microkernel/errnos.rs#L22-L54 "ERRNO_PERM")). Published says whether `abi/syscalls.toml` lists the code in its `[errors]` table, which runs from `EPERM` to `ENOTEMPTY`; 10 of its 25 entries are not in this set ([`abi/syscalls.toml:22-47`](../../abi/syscalls.toml#L22-L47 "EPERM")). Where the source gives a reason beside a constant, the meaning here is that reason.
 
 | Constant | Name | Value | Published | Meaning |
 |---|---|---|---|---|
@@ -47,15 +47,15 @@ The microkernel handlers return these 24 constants, `ERRNO_PERM` to `ERRNO_STALE
 
 Some calls map their own failures onto these codes:
 
-- `store_errno` gives `MSWR` and `MSRR` one table: no disk is `ENODEV`, a refused caller `EACCES`, a driver not ready `ETIMEDOUT`, a request outside the disk `EINVAL`, and the rest `EFAULT` (`src/syscall/microkernel/store_errno.rs:29-41`). `kernel_proofs` mounts `store_errno` on the host (`userland/kernel_proofs/src/store_errno/mod.rs:24`); its 388 host tests passed in the flake check run on this commit.
-- The [broker](../overview/glossary-hardware-broker.md#broker) calls map a missing claim to `EPERM`, a stale claim epoch to `ESTALE`, an unknown device to `ENODEV`, and unsupported flags to `EOPNOTSUPP`; `errno_for` is the DMA map (`src/syscall/microkernel/dma.rs:99-112`). See [Broker](broker.md).
-- `map_capsule_error` turns a failure of the crypto [capsule](../overview/glossary-boot-root-record.md#capsule) into `EACCES`, `EINVAL`, `EBADMSG` for a failed authentication, `EIO`, `EMSGSIZE`, `EPROTO`, `ENODEV` or `ESTALE` (`src/syscall/dispatch/crypto/error.rs:30-47`).
-- `sys_time_rtc` and `sys_time_millis` return -61, `ENODATA`, written as a bare number, while the kernel has no wall-clock time yet (`src/syscall/microkernel/time.rs:33-36`, `src/syscall/microkernel/time.rs:55-58`).
-- The surface and input calls keep their own copies of a few values, among them `ESRCH`, 3, when there is no calling process (`src/syscall/dispatch/router/surface_ops.rs:27-32`).
+- `store_errno` gives `MSWR` and `MSRR` one table: no disk is `ENODEV`, a refused caller `EACCES`, a driver not ready `ETIMEDOUT`, a request outside the disk `EINVAL`, and the rest `EFAULT` ([`src/syscall/microkernel/store_errno.rs:29-41`](../../src/syscall/microkernel/store_errno.rs#L29-L41 "store_errno")). `kernel_proofs` mounts `store_errno` on the host ([`userland/kernel_proofs/src/store_errno/mod.rs:24`](../../userland/kernel_proofs/src/store_errno/mod.rs#L24 "store_errno")); its 388 host tests passed in the flake check run on this commit.
+- The [broker](../overview/glossary-hardware-broker.md#broker) calls map a missing claim to `EPERM`, a stale claim epoch to `ESTALE`, an unknown device to `ENODEV`, and unsupported flags to `EOPNOTSUPP`; `errno_for` is the DMA map ([`src/syscall/microkernel/dma/errno.rs:24-38`](../../src/syscall/microkernel/dma/errno.rs#L24-L38 "errno_for")). See [Broker](broker.md).
+- `map_capsule_error` turns a failure of the crypto [capsule](../overview/glossary-boot-root-record.md#capsule) into `EACCES`, `EINVAL`, `EBADMSG` for a failed authentication, `EIO`, `EMSGSIZE`, `EPROTO`, `ENODEV` or `ESTALE` ([`src/syscall/dispatch/crypto/error.rs:30-47`](../../src/syscall/dispatch/crypto/error.rs#L30-L47 "map_capsule_error")).
+- `sys_time_rtc` and `sys_time_millis` return -61, `ENODATA`, written as a bare number, while the kernel has no wall-clock time yet ([`src/syscall/microkernel/time/rtc.rs:35-38`](../../src/syscall/microkernel/time/rtc.rs#L35-L38 "sys_time_rtc"), [`src/syscall/microkernel/time/read.rs:24-27`](../../src/syscall/microkernel/time/read.rs#L24-L27 "sys_time_millis")).
+- The surface and input calls keep their own copies of a few values, among them `ESRCH`, 3, when there is no calling process ([`src/syscall/dispatch/router/surface_ops.rs:30-35`](../../src/syscall/dispatch/router/surface_ops.rs#L30-L35 "ESRCH")).
 
 ## Every errno the kernel defines
 
-`src/syscall/types/errnos/` names 131 values and two aliases, `EWOULDBLOCK` and `EDEADLOCK` (`src/syscall/types/errnos/posix.rs:61-62`). Most are never returned by a native handler. The kernel defines names and numbers only; the meaning column is the text a Linux C library prints for the number.
+`src/syscall/types/errnos/` names 131 values and two aliases, `EWOULDBLOCK` and `EDEADLOCK` ([`src/syscall/types/errnos/posix.rs:62`](../../src/syscall/types/errnos/posix.rs#L62 "EDEADLOCK")). Most are never returned by a native handler. The kernel defines names and numbers only; the meaning column is the text a Linux C library prints for the number.
 
 | Name | Value | Published | Meaning |
 |---|---|---|---|
@@ -197,7 +197,7 @@ Some calls map their own failures onto these codes:
 
 - `abi/syscalls.toml` publishes 25 codes and leaves out 9 of the 24 microkernel constants: `EFBIG`, `ENOSPC`, `EBADMSG`, `EOPNOTSUPP`, `ENETDOWN`, `ETIMEDOUT`, `EALREADY`, `EINPROGRESS` and `ESTALE`. It also leaves out `ENODATA`, `EPROTO` and `EMSGSIZE`, which the time and crypto calls return. A toolchain that reads only that file will not have names for them.
 - `abi/syscalls.toml` lists `errno_range` down to -4095, but no value the kernel defines is below -133.
-- When no microkernel group handles a number, `route_tail` returns -1, which reads as `EPERM`; no published number reaches that path at this commit (`src/syscall/microkernel/dispatch/route.rs:56-72`).
+- When no microkernel group handles a number, `route_tail` returns -1, which reads as `EPERM`; no published number reaches that path at this commit ([`src/syscall/microkernel/dispatch/route.rs:59-75`](../../src/syscall/microkernel/dispatch/route.rs#L59-L75 "route_tail")).
 
 ## See also
 

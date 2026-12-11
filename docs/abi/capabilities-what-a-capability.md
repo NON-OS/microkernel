@@ -8,16 +8,16 @@ A [capability](../overview/glossary-boot-root-record.md#capability) is one bit i
 the process [capability word](../overview/glossary-boot-root-record.md#capability-word).
 `capability_table!` is the one list of them, with the bit each occupies
 (`src/capabilities/types/defs.rs:19-83`), and `count` is derived from that list
-rather than written down (`src/capabilities/types/table.rs:39-43`). A capsule
-[capability token](../overview/glossary-boot-root-record.md#capability-token) carries the
+rather than written down ([`src/capabilities/types/table.rs:42-46`](../../src/capabilities/types/table.rs#L42-L46 "count")). The
+[capability token](../overview/glossary-boot-root-record.md#capability-token) of a capsule carries the
 capabilities it holds as `permissions`
-(`src/capabilities/token/types/defs.rs:22-25`), and the syscall gates ask the
+([`src/capabilities/token/types/defs.rs:25-28`](../../src/capabilities/token/types/defs.rs#L25-L28 "permissions")), and the syscall gates ask the
 token. The kernel installs the mask of a capsule when it starts it, with
 `install_caps`
-(`src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs:99-100`).
+([`src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs:115-116`](../../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L115-L116 "install_caps")).
 On a [boot profile](../overview/glossary-amnesic-boot.md#boot-profile) that runs no network,
 `caps` removes `Network` from every capsule mask
-(`src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs:48-55`).
+([`src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs:52-59`](../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs#L52-L59 "caps")).
 
 `abi/caps.toml` publishes the same bits under upper-case names for toolchains.
 `scripts/check_caps_abi.py` fails when a published bit disagrees with the
