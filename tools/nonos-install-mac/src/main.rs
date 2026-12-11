@@ -19,6 +19,7 @@
 
 mod apfs;
 mod boot_object;
+mod boot_policy;
 #[cfg(feature = "dev-trust")]
 mod dev_trust;
 mod disks;

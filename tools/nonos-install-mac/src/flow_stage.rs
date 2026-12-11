@@ -116,12 +116,17 @@ pub fn uninstall<M: Mac>(mac: &mut M, record_at: &str) -> Result<(), Stop> {
         let cs = list(mac, "before")?;
         let ms = groups(mac)?;
         let in_group = |v: &crate::apfs::Volume| group_of(&ms, &v.device);
-        let ran = match plan_remove(&record, &cs, &default, in_group).map_err(Stop::Refused)? {
-            Removal::Group(g) => mac.run("diskutil", &["apfs", "deleteVolumeGroup", &g]),
-            Removal::Volume(uuid) => mac.run("diskutil", &["apfs", "deleteVolume", &uuid]),
+        let removal = plan_remove(&record, &cs, &default, in_group).map_err(Stop::Refused)?;
+        let ran = match &removal {
+            Removal::Group(g) => mac.run("diskutil", &["apfs", "deleteVolumeGroup", g]),
+            Removal::Volume(uuid) => mac.run("diskutil", &["apfs", "deleteVolume", uuid]),
         };
         if !ran.ok {
             return Err(Stop::Command("diskutil apfs delete"));
+        }
+        // Only a group ever held a system recoveryOS made a policy for.
+        if let Removal::Group(g) = &removal {
+            crate::boot_policy::after_removal(mac, g);
         }
         (record.volume, record.group) = (None, None);
         if !mac.write(record_at, render(&record).as_bytes(), false) {

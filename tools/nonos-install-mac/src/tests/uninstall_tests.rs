@@ -29,6 +29,21 @@ fn the_recorded_group_is_removed_whole_and_the_decoy_stays() {
     never_names_default(&mac);
 }
 
+/// The owner is told, by the UUID of the removed group, that the picker stops
+/// offering NONOS and where its boot policy stays; nothing names those of macOS.
+#[test]
+fn removing_the_group_says_what_becomes_of_the_picker_entry_and_policy() {
+    let mut mac = Recorded::new(&[MACOS.as_slice(), &NONOS].concat(), MIN_FREE, true);
+    record(&mut mac, Some("disk3s7"), Some(NONOS_GROUP));
+    assert_eq!(uninstall(&mut mac, REC), Ok(()));
+    let said = mac.logged.join("\n");
+    assert!(said.contains(&format!("{NONOS_GROUP} is gone")), "{said}");
+    let folder = crate::boot_policy::policy_folder(NONOS_GROUP);
+    assert!(said.contains(&format!("boot policy stays in {folder}")), "{said}");
+    assert!(said.contains("bputil -d") && said.contains("Startup Disk"), "{said}");
+    assert!(!said.contains(&format!("iSCPreboot/{DEFAULT_GROUP}")), "{said}");
+}
+
 #[test]
 fn the_added_volume_alone_goes_before_macos_was_installed() {
     let vols =
@@ -38,6 +53,8 @@ fn the_added_volume_alone_goes_before_macos_was_installed() {
     assert_eq!(uninstall(&mut mac, REC), Ok(()));
     assert_eq!(deletes(&mac), [format!("diskutil apfs deleteVolume {}", uuid_of("disk3s7"))]);
     assert_eq!(mac.vols, [MACOS.as_slice(), &DECOY].concat());
+    // No system was installed, so recoveryOS never made a policy for it.
+    assert!(!mac.logged.iter().any(|l| l.contains("iSCPreboot")));
 }
 
 #[test]

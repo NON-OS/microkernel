@@ -124,4 +124,12 @@ it must show are in [a1-stage1-on-the-panel.md](a1-stage1-on-the-panel.md).
 
 From the default macOS: `sudo target/release/nonos-install-mac uninstall`.
 It removes exactly the volume group it recorded, and nothing if there is no
-record or the record names anything else.
+record or the record names anything else. The startup picker then stops
+offering NONOS, since it lists volume groups. The boot policy recoveryOS
+made for NONOS in step 6 stays in the iSC partition, at
+`/System/Volumes/iSCPreboot/<the removed group UUID>`: it names a group
+that no longer exists, so no boot reads it, and the installer does not
+write the iSC partition of Apple. The installer prints that folder, and
+`bputil -d` from macOS shows its own policy unchanged. If Startup Disk was
+ever set to NONOS, set it back to `Macintosh HD` (System Settings, General,
+Startup Disk).
