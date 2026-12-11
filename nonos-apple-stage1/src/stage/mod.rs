@@ -27,6 +27,7 @@
 mod admit;
 mod boot;
 mod cores;
+mod fault;
 mod hand_over;
 mod image;
 mod memory;

@@ -28,14 +28,22 @@ global_asm!(
     .balign 2048
     .global _vectors
 _vectors:
-    /* Entry 0 is where a secondary core leaves reset (RVBAR); it is also
-     * EL2's synchronous vector for SP_EL0, which the stage never uses. */
+    /* Entry 0 is a secondary core leaving reset (RVBAR); entries 4 to 7,
+     * EL2 with SP_EL2, say the exception on the screen (stage/fault.rs). */
     b       stage1_secondary
-    .rept 15
+    .rept 3
     .balign 0x80
     b       stage1_park
     .endr
+    .irp k, 0, 1, 2, 3
     .balign 0x80
+    mov     x0, #\k
+    b       stage1_fault
+    .endr
+    .rept 8
+    .balign 0x80
+    b       stage1_park
+    .endr
 
     .section .text.entry, "ax"
     .global _start
