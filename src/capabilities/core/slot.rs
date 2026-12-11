@@ -69,8 +69,8 @@ pub(super) fn put(tables: &mut [Table], s: SlotRef, v: Option<Cap>) {
 pub(super) fn reparent(tables: &mut [Table], from: SlotRef, to: Option<SlotRef>) {
     while let Some(c) = at(tables, from).first {
         unlink(tables, c);
-        if let Some(k) = tables[c.pid as usize].slots[c.handle as usize].as_mut() {
-            k.parent = to;
+        if let Some(k) = tables[c.pid as usize].slots[c.handle as usize] {
+            tables[c.pid as usize].slots[c.handle as usize] = Some(Cap { parent: to, ..k });
         }
         link(tables, c);
     }

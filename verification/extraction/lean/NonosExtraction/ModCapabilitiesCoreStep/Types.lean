@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_capabilities_core_step
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::types::CapError]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 94:0-104:1
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 111:0-124:1
     Visibility: public -/
 @[discriminant isize]
 inductive capabilities.core.types.CapError where
@@ -28,16 +28,17 @@ inductive capabilities.core.types.CapError where
 | NotMintable : capabilities.core.types.CapError
 | ClassDenied : capabilities.core.types.CapError
 | ClockExhausted : capabilities.core.types.CapError
+| IndexBroken : capabilities.core.types.CapError
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::types::SlotRef]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 41:0-44:1
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 44:0-47:1
     Visibility: public -/
 structure capabilities.core.types.SlotRef where
   pid : Std.U32
   handle : Std.U32
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::types::Cap]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 51:0-59:1
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 54:0-62:1
     Visibility: public -/
 structure capabilities.core.types.Cap where
   object : Std.U64
@@ -48,16 +49,25 @@ structure capabilities.core.types.Cap where
   parent : Option capabilities.core.types.SlotRef
   born : Std.U64
 
+/-- [nonos_m_capabilities_core_step::capabilities::core::links::Link]
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/links.rs', lines 29:0-33:1
+    Visibility: public -/
+structure capabilities.core.links.Link where
+  first : Option capabilities.core.types.SlotRef
+  next : Option capabilities.core.types.SlotRef
+  prev : Option capabilities.core.types.SlotRef
+
 /-- [nonos_m_capabilities_core_step::capabilities::core::types::Table]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 65:0-69:1
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 72:0-78:1
     Visibility: public -/
 structure capabilities.core.types.Table where
   live : Bool
   mask : Std.U64
-  slots : Array (Option capabilities.core.types.Cap) 4096#usize
+  slots : alloc.vec.Vec (Option capabilities.core.types.Cap)
+  links : alloc.vec.Vec capabilities.core.links.Link
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::types::Call]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 78:0-90:1
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 95:0-107:1
     Visibility: public -/
 @[discriminant isize]
 inductive capabilities.core.types.Call where
