@@ -19,7 +19,7 @@
 //! reached off Direct.
 
 use crate::protocol::{
-    E_PERM, OP_FLUSH_CACHE, OP_HEALTHCHECK, OP_RESOLVE_A, OP_RESOLVE_AAAA, OP_SET_UPSTREAM,
+    E_NOT_DIRECT, OP_FLUSH_CACHE, OP_HEALTHCHECK, OP_RESOLVE_A, OP_RESOLVE_AAAA, OP_SET_UPSTREAM,
 };
 use crate::server::lookup_route::lookup_route;
 
@@ -30,7 +30,7 @@ const CHOSEN: &str = include_str!("../../../capsule_net_dns/src/server/route_cho
 fn a_lookup_off_the_direct_route_is_refused() {
     for op in [OP_RESOLVE_A, OP_RESOLVE_AAAA] {
         assert_eq!(lookup_route(op, || true), Ok(()), "op {op}");
-        assert_eq!(lookup_route(op, || false), Err(E_PERM), "op {op}");
+        assert_eq!(lookup_route(op, || false), Err(E_NOT_DIRECT), "op {op}");
     }
 }
 

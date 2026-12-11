@@ -17,12 +17,12 @@
 //! over net.udp in the clear, so a lookup names the host to that server and
 //! to the network path. It is answered only while the person chosen
 //! network is Direct; under Nym or Tor, or with a policy store that does not
-//! answer, it is refused with E_PERM before the cache or the network is
+//! answer, it is refused with E_NOT_DIRECT before the cache or the network is
 //! touched. A program on those routes reaches a host by name through
 //! net.anon or net.nym, which resolve it at the exit. Every other op is not
 //! held here. Pure, so the host proofs hold it.
 
-use crate::protocol::{E_PERM, OP_RESOLVE_A, OP_RESOLVE_AAAA};
+use crate::protocol::{E_NOT_DIRECT, OP_RESOLVE_A, OP_RESOLVE_AAAA};
 
 /// Ok when a request with `op` may be served; `direct` says whether the
 /// chosen network is Direct and is asked only for a lookup.
@@ -33,6 +33,6 @@ pub fn lookup_route(op: u16, direct: impl FnOnce() -> bool) -> Result<(), u16> {
     if direct() {
         Ok(())
     } else {
-        Err(E_PERM)
+        Err(E_NOT_DIRECT)
     }
 }

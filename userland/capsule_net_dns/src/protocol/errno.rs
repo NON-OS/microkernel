@@ -24,3 +24,7 @@ pub const E_NXDOMAIN: u16 = 7;
 pub const E_SERVFAIL: u16 = 8;
 pub const E_NAME_INVALID: u16 = 9;
 pub const E_PERM: u16 = 10;
+/// A lookup refused because the chosen network of the person is not Direct: the
+/// name would go to the resolver in the clear (server/lookup_route.rs). A
+/// program on that route reaches the host by name through net.sockets.
+pub const E_NOT_DIRECT: u16 = 12;
