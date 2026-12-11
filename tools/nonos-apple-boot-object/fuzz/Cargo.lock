@@ -222,6 +222,7 @@ dependencies = [
  "blake3",
  "ed25519-dalek",
  "nonos-attest-path",
+ "nonos-boot-measure",
  "nonos-mldsa65",
  "nox_verify",
  "sha2",
@@ -240,6 +241,15 @@ name = "nonos-attest-path"
 version = "0.1.0"
 dependencies = [
  "blake3",
+]
+
+[[package]]
+name = "nonos-boot-measure"
+version = "0.1.0"
+dependencies = [
+ "nonos-attest-path",
+ "nox_verify",
+ "sha2",
 ]
 
 [[package]]
