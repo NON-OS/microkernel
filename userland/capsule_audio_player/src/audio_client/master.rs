@@ -23,7 +23,7 @@ use nonos_audio_proto::{
     read_volume_reply, volume_query, volume_request, MasterVolume, HDR_LEN, VOLUME_MSG_LEN,
     VOLUME_REPLY_LEN,
 };
-use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
 const SERVICE_NAME: &[u8] = b"audio.server";
 const REQUEST_ID: u32 = 3;
@@ -57,14 +57,7 @@ fn call(req: &[u8]) -> Option<MasterVolume> {
         return None;
     }
     let mut resp = [0u8; VOLUME_REPLY_LEN];
-    let got = mk_ipc_call_timeout(
-        port as u64,
-        req.as_ptr(),
-        req.len(),
-        resp.as_mut_ptr(),
-        resp.len(),
-        TIMEOUT_MS,
-    );
+    let got = ipc_call(port as u64, &req, &mut resp[..], TIMEOUT_MS);
     if got <= 0 {
         return None;
     }
