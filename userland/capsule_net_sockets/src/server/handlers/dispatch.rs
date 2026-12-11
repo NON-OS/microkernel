@@ -31,6 +31,7 @@ pub fn dispatch(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) -> bool {
         OP_CONNECT => connect::handle(pid, req, body, tx),
         OP_CONNECT_NB => connect::handle_nb(pid, req, body, tx),
         OP_CONNECT_HOST => connect::handle_host(pid, req, body, tx),
+        OP_CONNECT_HOST_NB => connect::handle_host_nb(pid, req, body, tx),
         OP_SEND => send::handle(pid, req, body, tx),
         OP_RECV => recv::handle(pid, req, body, tx),
         OP_PEEK => peek::handle(pid, req, body, tx),

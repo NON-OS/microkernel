@@ -15,24 +15,36 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::clients::nym;
-use crate::protocol::{E_NO_HANDLE, E_NO_TRANSPORT, E_OK, OP_CONNECT_HOST};
+use crate::protocol::{E_NO_HANDLE, E_NO_TRANSPORT, E_OK, OP_CONNECT_HOST_NB};
 use crate::server::parse_req::Request;
 use crate::sockets::{Kind, RemoteAddr4, SocketKey, SOCKETS};
 use crate::state;
 
-use super::{connect_nym, install_transport, pending, status_host};
+use super::{connect_nym, install_transport, pending, status_host, update_stream_nb};
 
-/// Connect the socket of the caller to an address its name resolved to. A stream
-/// is answered when its handshake resolves; the others are answered here.
-pub fn finish(pid: u32, req: &Request, key: SocketKey, ip: [u8; 4], port: u16, tx: &mut [u8]) {
+/// Connect the socket of the caller to an address its name resolved to, answering
+/// `op`. A blocking stream is answered when its handshake resolves, a
+/// non-blocking one once it has started; the others are answered here.
+pub fn finish(
+    pid: u32,
+    op: u16,
+    req: &Request,
+    key: SocketKey,
+    ip: [u8; 4],
+    port: u16,
+    tx: &mut [u8],
+) {
     let Some(sock) = SOCKETS.with(key, |s| *s) else {
-        return status_host::status(pid, req, E_NO_HANDLE, tx);
+        return status_host::status(pid, op, req, E_NO_HANDLE, tx);
     };
     let errno = match sock.kind {
         Kind::Datagram => SOCKETS
             .with(key, |s| s.remote = Some(RemoteAddr4 { ip, port }))
             .map_or(E_NO_HANDLE, |_| E_OK),
-        Kind::Stream => return pending::start(pid, OP_CONNECT_HOST, req, key, ip, port, tx),
+        Kind::Stream if op == OP_CONNECT_HOST_NB => {
+            return update_stream_nb::update_stream_nb(pid, op, req, key, ip, port, tx);
+        }
+        Kind::Stream => return pending::start(pid, op, req, key, ip, port, tx),
         Kind::Mixnet => match connect_nym::connect_nym() {
             Ok(h) => {
                 let e = install_transport::install_transport(key, Kind::Mixnet, ip, port, h);
@@ -44,5 +56,5 @@ pub fn finish(pid: u32, req: &Request, key: SocketKey, ip: [u8; 4], port: u16, t
             Err(_) => E_NO_TRANSPORT,
         },
     };
-    status_host::status(pid, req, errno, tx);
+    status_host::status(pid, op, req, errno, tx);
 }

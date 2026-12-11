@@ -47,3 +47,7 @@ pub const OP_ARM: u16 = 17;
 pub const OP_PEEK: u16 = 18;
 // Shut the read half of a stream, write half or both (server/handlers/shutdown.rs).
 pub const OP_SHUTDOWN: u16 = 19;
+// CONNECT_HOST without waiting, as CONNECT_NB is CONNECT without waiting: it
+// answers once the connect has started, and the writable bit of POLL says the
+// stream is up. Off Direct the name goes unresolved through the tunnel.
+pub const OP_CONNECT_HOST_NB: u16 = 20;

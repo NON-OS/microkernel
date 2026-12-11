@@ -65,8 +65,13 @@ fn every_connect_asks_before_it_reaches_a_transport() {
 
 #[test]
 fn a_tunnel_by_name_carries_the_name_and_never_asks_net_dns() {
-    let tunnel = at(CONNECT_HOST, "tunnel_connect(pid, OP_CONNECT_HOST, req, key, host,");
+    let tunnel =
+        at(CONNECT_HOST, "tunnel_connect(pid, op, req, key, host, ip, port, blocking, tx)");
     assert!(tunnel < at(CONNECT_HOST, "dns::resolve_a("));
+    // Both forms take the same path: the blocking one waits for the tunnel.
+    assert!(CONNECT_HOST.contains("connect_host(pid, OP_CONNECT_HOST, req, body, tx)"));
+    assert!(CONNECT_HOST.contains("connect_host(pid, OP_CONNECT_HOST_NB, req, body, tx)"));
+    assert!(CONNECT_HOST.contains("let blocking = op == OP_CONNECT_HOST;"));
 }
 
 #[test]

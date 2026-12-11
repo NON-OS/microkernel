@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::clients::tcp;
-use crate::protocol::{E_NO_TRANSPORT, E_OK, OP_CONNECT_NB};
+use crate::protocol::{E_NO_TRANSPORT, E_OK};
 use crate::server::parse_req::Request;
 use crate::server::respond::respond;
 use crate::sockets::{Kind, SocketKey};
@@ -23,7 +23,8 @@ use crate::state;
 
 use super::install_transport;
 
-// Non-blocking stream connect: initiate the transport handshake and install it
+// Non-blocking stream connect, answering `op` (CONNECT_NB, or CONNECT_HOST_NB
+// once a name has its address): initiate the transport handshake and install it
 // immediately, then reply without waiting for establishment. The three-way
 // completes in the background (net.core drives its interface from device RX);
 // the caller learns the socket is connected by seeing it become writable via
@@ -31,6 +32,7 @@ use super::install_transport;
 // the whole runtime of reactor-driven client for the round-trip time.
 pub fn update_stream_nb(
     pid: u32,
+    op: u16,
     req: &Request,
     key: SocketKey,
     ip: [u8; 4],
@@ -40,7 +42,7 @@ pub fn update_stream_nb(
     let transport = match tcp::connect(state::tcp(), ip, port) {
         Ok(h) => h,
         Err(_) => {
-            respond(pid, OP_CONNECT_NB, E_NO_TRANSPORT, req.request_id, 0, tx);
+            respond(pid, op, E_NO_TRANSPORT, req.request_id, 0, tx);
             return;
         }
     };
@@ -48,5 +50,5 @@ pub fn update_stream_nb(
     if errno != E_OK {
         let _ = tcp::close(state::tcp(), transport);
     }
-    respond(pid, OP_CONNECT_NB, errno, req.request_id, 0, tx);
+    respond(pid, op, errno, req.request_id, 0, tx);
 }

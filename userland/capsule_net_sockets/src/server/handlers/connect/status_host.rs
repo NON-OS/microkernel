@@ -14,10 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::protocol::OP_CONNECT_HOST;
 use crate::server::parse_req::Request;
 use crate::server::respond::respond;
 
-pub fn status(pid: u32, req: &Request, errno: u16, tx: &mut [u8]) {
-    respond(pid, OP_CONNECT_HOST, errno, req.request_id, 0, tx);
+/// The answer to a connect by name, `op` being CONNECT_HOST or its
+/// non-blocking twin.
+pub fn status(pid: u32, op: u16, req: &Request, errno: u16, tx: &mut [u8]) {
+    respond(pid, op, errno, req.request_id, 0, tx);
 }

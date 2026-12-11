@@ -205,11 +205,14 @@ SHUTDOWN = 19      # handle u32, how u8 (0 read, 1 write, 2 both)
                    # it is NO_TRANSPORT. A shut read half reads as the end at
                    # once (RECV and PEEK answer OK with no bytes, POLL bit0 and
                    # bit2), and what it had yet to read is dropped.
+CONNECT_HOST_NB = 20  # as CONNECT_HOST, answered once the connect has started;
+                   # The writable bit of POLL says the stream is up, as after CONNECT_NB
 
 # Where a connect leaves (capsule_net_sockets handlers/addr_route.rs). On
 # Direct every socket uses its own transport. Off Direct (the person
 # network is Tor or Nym, or the policy store does not answer):
-# - a STREAM CONNECT, CONNECT_NB and CONNECT_HOST go through a tunnel
+# - the CONNECT of a STREAM, CONNECT_NB, CONNECT_HOST and CONNECT_HOST_NB go
+#   through a tunnel
 #   net.sockets opens through net.anon (Tor) or net.socks5 (Nym), a .onion
 #   host always through net.anon. The socket is unchanged to its caller:
 #   SEND, RECV, POLL, WATCH and CLOSE behave as on a TCP stream. A SEND that

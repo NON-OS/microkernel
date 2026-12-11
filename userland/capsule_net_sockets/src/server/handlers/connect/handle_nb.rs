@@ -58,6 +58,8 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     match sock.kind {
         Kind::Datagram => update_datagram::update_datagram(pid, req, key, ip, port, tx),
         Kind::Mixnet => update_mixnet::update_mixnet(pid, req, key, ip, port, tx),
-        Kind::Stream => update_stream_nb::update_stream_nb(pid, req, key, ip, port, tx),
+        Kind::Stream => {
+            update_stream_nb::update_stream_nb(pid, OP_CONNECT_NB, req, key, ip, port, tx)
+        }
     }
 }
