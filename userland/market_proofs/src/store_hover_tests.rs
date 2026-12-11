@@ -35,7 +35,7 @@ pub(crate) fn window(scroll: usize) -> State {
     let one = |i: usize| {
         let mut l =
             Listing::new(format!("nonos.app{i}").into_bytes(), [0; 32], b"a".to_vec(), true);
-        l.progress = if i % 3 == 0 { Progress::Installed } else { Progress::Idle };
+        l.progress = if i.is_multiple_of(3) { Progress::Installed } else { Progress::Idle };
         l
     };
     let listings = (0..12).map(one).collect();
