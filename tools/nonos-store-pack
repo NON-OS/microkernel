@@ -66,6 +66,8 @@ STREAMED_FILES = ("/capsules/shield_vectors.elf",)
 def is_streamed(name):
     return name.startswith(STREAMED_PREFIX) or name in STREAMED_FILES
 MAX_STREAMED = 20 * 1024 * 1024
+# How many of the largest loaded entries a payload over its bound names.
+LARGEST = 25
 
 
 def main():
@@ -86,7 +88,13 @@ def main():
     if len(entries) > MAX_ENTRIES:
         die("%d entries; vfs reads at most %d" % (len(entries), MAX_ENTRIES))
     if payload > MAX_PAYLOAD:
-        die("%d payload bytes; vfs loads at most %d" % (payload, MAX_PAYLOAD))
+        # Say which entries hold the bytes, so the one that grew is named.
+        loaded = sorted(((len(d), r.decode("ascii")) for r, d in entries if not is_streamed(r.decode("ascii"))),
+                        reverse=True)
+        for n, name in loaded[:LARGEST]:
+            print("  %10d  %s" % (n, name), file=sys.stderr)
+        die("%d payload bytes, %d over; vfs loads at most %d (the %d largest above)"
+            % (payload, payload - MAX_PAYLOAD, MAX_PAYLOAD, min(LARGEST, len(loaded))))
     if streamed > MAX_STREAMED:
         die("%d streamed bytes; vfs streams at most %d" % (streamed, MAX_STREAMED))
     # Payloads start past a table of MAX_ENTRIES, where the installer puts them
