@@ -78,8 +78,13 @@ comes from the v2 prover, not from this page.
 | calldata at 16 gas per byte | 1.84M gas | 2.2M to 2.6M gas |
 | calldata at the EIP-7623 floor, 40 per byte | 4.60M gas | 5.6M to 6.6M gas |
 
-On-chain verification adds keccak256 for the shared paths and the field
-arithmetic of the composition, DEEP and fold checks, not yet measured. v4
+On-chain verification of v1 is measured. `nox/vyper` verifies the three
+attestation proofs v4 pins: `NoxV4Verifier` with `NoxV4Openings`, 19,732 and
+10,644 bytes. It costs 14,302,344 gas for the 115,024-byte proof with
+calldata excluded. Of that, about 4.0M is the Merkle openings, 4.3M the FRI
+folds, 2.5M DEEP, 1.4M the composition and 1.8M decoding. Fp4 adds field
+arithmetic to the DEEP, fold and composition checks, measured once the v2
+prover exists. v4
 `docs/verify.md` (section 5 at that commit) describes a pool verifier that
 pins a v4 statement image; its source is in neither repository this work can
 read, so its existence is not assumed here, and the Vyper verifier is
@@ -143,8 +148,9 @@ In this repository, once STARKs carries v2:
 
 ## Open
 
-- The exact v2 proof size and its on-chain verification gas, measured on a
-  build within 24,576 bytes with calldata included (SC-7).
+- The exact v2 proof size and its on-chain verification gas (v1 is
+  measured above), on a build within 24,576 bytes with calldata included
+  (SC-7).
 - The Fp4 round figures, restated and checked in Lean (FORMAL).
 - Whether the documentation of the pool verifier v4 describes exists, and where.
 - 26 or 27 queries.
