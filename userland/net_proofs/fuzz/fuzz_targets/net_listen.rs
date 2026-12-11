@@ -22,16 +22,17 @@
 
 extern crate alloc;
 use libfuzzer_sys::fuzz_target;
-use nonos_policy_proto::route;
 
 #[path = "../../../capsule_net_core/src/listeners/gate.rs"]
 mod gate;
 // The network choice of the person, mapped once, as the gate names it.
+#[path = "net_listen_gate.rs"]
+mod gate_check;
 #[path = "../../../route_choice/src/choice.rs"]
-#[allow(dead_code)]
 mod route_choice;
 #[path = "../../../capsule_net_core/src/listeners/table.rs"]
 mod table;
+use gate_check::gate_holds;
 use table::{Listeners, Refusal, LISTENER_BASE};
 
 const N: usize = 4;
@@ -93,27 +94,6 @@ fn check(t: &mut Listeners<u16, N, B>, m: &Model, ready: impl Fn(u16) -> bool) {
     }
 }
 
-fn gate_holds(b: &[u8]) {
-    let sender = u32::from(b[0] % 4);
-    let sockets = (b[1] % 5 != 0).then_some(u32::from(b[1] % 4));
-    let chosen = (b[2] % 5 != 0).then(|| b[2] % 5 - 1);
-    let direct = chosen == Some(route::DIRECT);
-    let want = direct && sockets.is_some_and(|p| p != 0 && p == sender);
-    let chosen = route_choice::choice(chosen).choice;
-    assert_eq!(gate::listen_allowed(sender, sockets, chosen), want);
-    assert_eq!(gate::listeners_may_stay(chosen), direct);
-    assert_eq!(gate::accept_allowed(chosen), direct);
-    assert_eq!(gate::passive_may_stay(chosen), direct);
-    // A connect: anyone on Direct, else only the transports named.
-    let transports = [sockets, None];
-    let via = sockets.is_some_and(|p| p != 0 && p == sender);
-    assert_eq!(gate::connect_allowed(sender, &transports, chosen), direct || via);
-    // Off the dev-mirror build, any address and port is the same connect.
-    let remote = smoltcp::wire::IpAddress::v4(b[0], b[1], b[2], b[0] ^ b[2]);
-    let port = u16::from_le_bytes([b[1], b[2]]);
-    assert_eq!(gate::connect_allowed_to(sender, &transports, chosen, remote, port), direct || via);
-}
-
 fuzz_target!(|data: &[u8]| {
     let mut t = Listeners::<u16, N, B>::new();
     let mut m: Model = Default::default();
@@ -173,14 +153,11 @@ fuzz_target!(|data: &[u8]| {
             5 => {
                 let dead = u32::from(op[1] % 4);
                 let mut got = t.take_ended(|o| o != dead);
-                let mut want = Vec::new();
-                for s in m.iter_mut() {
-                    if s.as_ref().is_some_and(|e| e.0 == dead) {
-                        let e = s.take().unwrap();
-                        want.push(e.2);
-                        want.extend(e.3);
-                    }
-                }
+                let gone = m.iter_mut().filter(|s| s.as_ref().is_some_and(|e| e.0 == dead));
+                let mut want: Vec<u16> = gone
+                    .flat_map(|s| s.take().map(|e| core::iter::once(e.2).chain(e.3)))
+                    .flatten()
+                    .collect();
                 got.sort_unstable();
                 want.sort_unstable();
                 assert_eq!(got, want);
