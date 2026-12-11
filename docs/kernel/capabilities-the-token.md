@@ -16,7 +16,7 @@ signs it ([`src/process/caps/locked.rs:54-75`](../../src/process/caps/locked.rs#
 returns `None` until the boot session nonce exists, so no token is bound to a
 zero nonce ([`src/process/caps/locked.rs:45-52`](../../src/process/caps/locked.rs#L45-L52 "binding")).
 
-The token `signature` field is a message authentication code, not a public key
+The `signature` field of the token is a message authentication code, not a public key
 signature: `mac64` over the 128 byte `token_material`, one keyed BLAKE3 hash of the
 material read to 64 bytes of extended output
 (`src/capabilities/token/material.rs:45-54`). Only the kernel holds the key, so

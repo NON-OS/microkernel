@@ -23,8 +23,8 @@ passthrough device table entry on AMD-Vi; bring-up leaves none, as every device
 starts blocked or in a domain of its reserved memory, and the line is printed
 again when a claim or a release changes the count
 (`src/memory/iommu/posture_line.rs`). Only `enforcing=1`, `unconfined grants=0`
-and `identity devices=0` together mean that no device reaches memory outside a
-capsule grants and its own reserved memory. On a machine with no remapping
+and `identity devices=0` together mean that no device reaches memory outside
+the grants of a capsule and its own reserved memory. On a machine with no remapping
 hardware the boot prints `[IOMMU] no DMAR remapping unit and no IVRS table;
 IOMMU domains refused; DMA is unrestricted` and selects `IommuVendor::Absent`
 ([`src/arch/x86_64/iommu/backend/select.rs:65-66`](../../src/arch/x86_64/iommu/backend/select.rs#L65-L66 "Absent")).
@@ -38,14 +38,14 @@ confine nothing. In that window:
 - PCI is enumerated and interrupts are on (`init_core_systems.rs:49-53`).
 - The boot pass clears Bus Master on every endpoint but a display
   (`src/bus/pci/assign/boot_command.rs`); a display keeps it, because the
-  firmware scanout the boot console draws on reads through it. Bridges are
+  scanout of the firmware that the boot console draws on reads through it. Bridges are
   skipped (`src/bus/pci/assign/run.rs`).
 - Bus Master is a request to a device. A function firmware left mastering,
   until the boot pass rewrites its Command register, and a display until the
   IOMMU blocks it or a capsule claims it, can reach memory. A hostile device
   ignores the bit at any time.
 
-What covers the window is the pre-boot DMA protection of the firmware: VT-d
+What covers the window is the pre-boot DMA protection of the firmware itself: VT-d
 protected memory regions or translation, or the tables of an AMD-Vi unit, kept
 until the kernel tables are live (`src/arch/x86_64/iommu/handover.rs`). On
 firmware that leaves none, the window is open to a device that masters on its
@@ -63,8 +63,8 @@ for a machine comes with the commit and the log it was read from.
 ## AMD-Vi
 
 `init` for AMD-Vi first takes every unit back from firmware, because a unit left
-enabled would translate every device through tables built for firmware
-drivers (`src/arch/x86_64/iommu/amd_vi/init.rs`). `microkernel-core` builds
+enabled would translate every device through tables built for the
+drivers of the firmware itself (`src/arch/x86_64/iommu/amd_vi/init.rs`). `microkernel-core` builds
 `nonos-iommu-amdvi`, so the kernel then drives the units through `bringup`:
 one shared device table in which every requester id starts blocked, IV set
 with no table so its interrupts are refused, a device with IVMD ranges keeping

@@ -19,7 +19,7 @@ Elapsed time is counter ticks since an anchor, divided by the rate of the counte
 
 `timestamp_millis` is `now_ns` in milliseconds, and it is the unit of every sleep deadline and timeout in the kernel, the [futex](futex.md) included ([`src/time/units.rs:21-26`](../../src/time/units.rs#L21-L26 "now_ns")).
 
-## Learning the counter rate
+## Learning the rate of the counter
 
 A PC has no register that states the TSC rate for every part. `time_counter_hz` tries CPUID, then the PIT ([`src/arch/time_counter.rs:39-52`](../../src/arch/time_counter.rs#L39-L52 "time_counter_hz")); the ACPI step adds a third source later, and a fixed guess is the last resort:
 

@@ -6,7 +6,7 @@ Part of [Capabilities](capabilities.md).
 
 - At spawn, `install_spawn` installs the mask from the verified manifest, once;
   a second call is refused ([`src/process/caps/calls.rs:100-112`](../../src/process/caps/calls.rs#L100-L112 "install_spawn")). The mask never comes
-  from the spawn site `requested_caps`, which is only an upper bound for
+  from the `requested_caps` of the spawn site, which is only an upper bound for
   optional bits
   (`src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs:25-27`). The
   word is every required bit plus the optional bits the spawn site asked for, as
@@ -23,23 +23,23 @@ Part of [Capabilities](capabilities.md).
   (`src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs:48-55`).
 - Every new process first inherits the bits of its parent limited to `AMBIENT_CAPS`,
   which is `CoreExec`, `IPC` and `Memory`
-  ([`src/process/core/table/ambient.rs:29-30`](../../src/process/core/table/ambient.rs#L29-L30 "Memory")); a verified capsule then gets its
-  manifest mask, and a Linux guest an empty one. A compile time assertion
+  ([`src/process/core/table/ambient.rs:29-30`](../../src/process/core/table/ambient.rs#L29-L30 "Memory")); a verified capsule then gets the
+  mask of its manifest, and a Linux guest an empty one. A compile time assertion
   keeps hardware, `Admin`, `Debug`, graphics, `SpawnBroker`, `DeviceSecret`,
   `InputConsumer`, `CameraCapture`, `MicrophoneCapture`, `ScreenCapture`,
   `UserFiles`, `AcpiOwner`, `PolicyPush` and `PowerControl` out of that set
   ([`src/process/core/table/ambient.rs:55-68`](../../src/process/core/table/ambient.rs#L55-L68 "PowerControl")).
 - `MkCapGrant(pid, mask)` needs `Admin`, the caller must hold every bit it
-  grants, and every bit must lie inside the envelope of the target, its manifest
-  required and optional bits under the image ceiling, recorded at spawn
+  grants, and every bit must lie inside the envelope of the target, the
+  required and optional bits of its manifest under the image ceiling, recorded at spawn
   (`grant_rule::grant_decision`, `src/process/caps_envelope.rs`); `grant` then
   mints a new token with the bits added ([`src/process/caps/calls.rs:41-48`](../../src/process/caps/calls.rs#L41-L48 "grant")).
 - `MkCapRevoke(pid, mask)` lets a process drop its own bits with a valid
   token alone. Revoking from another process needs `Admin` and being init or
   the parent of the target, and a process that owns the compositor, the input
   router, policy or a net stack service answers to init alone
-  (`grant_rule::revoke_decision`, `capability/revoke_target.rs`). `revoke` raises the target
-  revocation epoch and mints a token without the bits, so any copy of the old
+  (`grant_rule::revoke_decision`, `capability/revoke_target.rs`). `revoke` raises the
+  revocation epoch of the target and mints a token without the bits, so any copy of the old
   token fails `check_revocation_epoch` ([`src/process/caps/calls.rs:52-61`](../../src/process/caps/calls.rs#L52-L61 "revoke")).
 - `MkCapCheck(pid, mask)`, served by `sys_cap_check`, returns 1 when that pid
   holds every bit of the mask and 0 otherwise. It answers a caller only about

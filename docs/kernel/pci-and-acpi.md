@@ -27,7 +27,7 @@ flowchart TD
 |---|---|---|
 | FADT | PM profile, SCI interrupt, the 8042 flag, PM1 and GPE blocks, the PM timer, the reset register, the sleep registers | power button, reset, sleep, timer calibration |
 | MADT | local APIC address, the legacy PIC flag, entries of types 0, 1, 2, 4, 5, 9 and 10 | CPUs, IO-APIC routes, NMI lines |
-| MCFG | each segment ECAM base and bus range | read only access to the extended config space of segment 0, for AER reports |
+| MCFG | the ECAM base and bus range of each segment | read only access to the extended config space of segment 0, for AER reports |
 | DMAR | the register base and device scope of each segment 0 remapping unit | VT-d |
 | IVRS | the AMD IOMMU bases and the requester ids they cover | taking AMD-Vi units back from firmware |
 | HPET | the HPET base address | timers |

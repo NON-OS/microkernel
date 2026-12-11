@@ -53,7 +53,7 @@ a warning, the devices behind it are unrestricted, and the IOMMU then claims
 no enforcement at all (`src/arch/x86_64/acpi/parser/other/dmar_keep.rs`,
 `fn keep`; `src/arch/x86_64/iommu/backend/capabilities.rs`, `fn vtd`).
 
-DMAR flags and host address width are read. Without `INTR_REMAP` interrupt
+The flags and host address width of the DMAR are read. Without `INTR_REMAP` interrupt
 remapping stays off; the reported width is cut to the host address width; and
 ATSR and SATC structures are counted in an `[VT-D] ATS left off` line, since no
 context entry takes the translations of a device

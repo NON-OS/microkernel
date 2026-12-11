@@ -1,4 +1,4 @@
-# The direct reads of Tide: model weights from the drive by DMA (B2, design)
+# Tide direct reads: model weights from the drive by DMA (B2, design)
 
 Status: part of the Tide engine, landing stage by stage with its tests. Built: the
 bounds rule, the lend rule and the lend (a write-only surface import kind),
@@ -45,20 +45,20 @@ and their integrity comes from their digest.
    the read, and the wave that needed it fails as a read fails today
    (`IoError::Device`).
 3. **The kernel part.** A new call, `MkDataImportRead(handle,
-   import_bytes, offset, len)` (FileSystem), names the plan one import of
+   import_bytes, offset, len)` (FileSystem), names the one import in the plan of
    that length and the attached surface of the caller, checks the range against
    the extent of the import and the surface (the bounds rule below), and lends
-   the surface **write-only** to the driver of the drive through the broker
-   existing IOMMU path: an import into
+   the surface **write-only** to the driver of the drive through the
+   existing IOMMU path of the broker: an import into
    the device domain at one IOVA run, as `MkDmaImportSurface` lends a
    surface to a display, bounded by the ceiling of the block class (1024 pages
    a call). It asks the drive driver to read the sectors to that IOVA,
    waits, and takes the import out with the IOTLB invalidation waited on.
    The driver never maps the frames of the engine; it sees an IOVA the
    kernel lent for this one request. The IOVA run goes back to the
-   the domain of the driver only after a read the driver answered: after one that
+   domain of the driver only after a read the driver answered: after one that
    failed, timed out or came back garbled the command may still be queued
-   on the drive. Such a lend, and one the exit drains of the reader while its
+   on the drive. Such a lend, and one the exit of the reader drains while its
    read is still queued, is parked: it stays mapped, so a late write lands
    where it was aimed and never on an unmapped page, and its frames leave
    the allocator for good. The driver serves one request at a time and
@@ -86,14 +86,14 @@ on the extracted code in
 every sector the drive reads holds a byte of the import and its number does
 not wrap, every byte it writes lies in the buffer of the caller and the pages
 lent, which are within the ceiling, and a lend is made only to a confined
-drive of an attached surface of one to 1024 pages; on Lean standard
-axioms alone. It is also held by an exhaustive host test over small
+drive of an attached surface of one to 1024 pages; on the standard
+Lean axioms alone. It is also held by an exhaustive host test over small
 extents, offsets, lengths and buffers, as
 `src/security/local_build/rules.rs` is.
 
 ## The lend rule
 
-A second pure function decides which of the caller pages the kernel may
+A second pure function decides which pages of the caller the kernel may
 lend the drive (`src/hardware/broker/dma/import/lend_rule.rs`): a driver
 holds the drive and a remapping unit confines it, or nothing is lent; then
 every page of the buffer is mapped for the caller now, writable, not
@@ -103,18 +103,18 @@ never reads them. It is held exhaustively by `kernel_proofs::block_lend`
 (every run of up to four pages over every mix of the page bits).
 
 The lent frames must stay allocated while the drive writes them, though
-the threads of the caller may unmap the buffer meanwhile. So the buffer is
-not any page of those of the caller: it is a surface engine.tide holds attached,
-4 MiB, the ceiling of the class. The surface registry already keeps a surface
-frames allocated while an import of it is recorded, and every path that
+threads of the caller itself may unmap the buffer meanwhile. So the buffer is
+not any page of the caller: it is a surface engine.tide holds attached,
+4 MiB, the ceiling of the class. The surface registry already keeps the
+frames of a surface allocated while an import of it is recorded, and every path that
 drops the attach (a release, the exit of the holder) takes the import out
 first, with an unmap the unit does not confirm quarantining the frames;
 a lend whose read is unanswered is parked instead, as above.
 The lend is a second import kind beside scanout: write only, recorded for
 one call, to the drive the kernel names rather than a device the caller
 claims. A unit larger than the surface is read through it a slice at a
-time and copied once into the buffer of the unit: one copy in place of the current
-two, the IPC reply and the decryption of the volume.
+time and copied once into the buffer of the unit: one copy in place of the
+two of today, the IPC reply and the decryption of the volume.
 
 ## What it changes, and who else it touches
 

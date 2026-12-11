@@ -48,7 +48,7 @@ holds `Admin`.
 | 30 | `AppInstall` | `MkAppInstall`, `MkAppLaunch`, `MkAppInstallStatus`, `MkAppUninstall`. |
 | 31 | `AttestRead` | `MkAttestEntries`, `MkLogTail`, `MkBootCensus`, `MkTpmVendor`, `MkSendConsentAsk`, `MkSendConsentRedeem`, every field of other processes in `MkProcStat`; `MkAttestDoc` only without `Network`. |
 | 32 | `ForeignExec` | The 15 `MkForeign` and `MkPeer` calls that host a Linux guest, and `MkLocalVerify`. |
-| 33 | `LocalSign` | `MkLocalSign`; `MkAppInstallStatus` only to leave its the line of failed install. |
+| 33 | `LocalSign` | `MkLocalSign`; `MkAppInstallStatus` only to leave the line of its failed install. |
 | 34 | `StreamImport` | `MkDataFeedBegin`, `MkDataFeed`, `MkDataRemove`. |
 | 35 | `DeviceSecret` | `MkDeviceSecret`, `MkBootSlots`, `MkEnroll`. |
 | 36 | `InputConsumer` | `MkInputEventDrain`, `MkInputEventWait`; input_router alone holds it. |
@@ -63,6 +63,6 @@ holds `Admin`.
 | 45 | `Workbench` | Reserved for the personality of the developer workbench: sealing and admitting what a workbench built, for that workbench alone. No capsule holds it yet and no syscall is gated on it yet. Never ambient. |
 | 46 | `RawNetInject` | Nothing in the kernel: net.raw asks for it before it puts a hand-built IP packet on the lab card. Only a lab build lets a spawn keep it. Never ambient; no nsh role may hold it. `Admin` does not imply it. |
 | 47 | `RawNetCapture` | Nothing in the kernel: net.raw asks for it before it hands back the frames the lab card hears, other hosts' among them. Only a lab build lets a spawn keep it. Never ambient; no nsh role may hold it. `Admin` does not imply it. |
-| 48 | `DrivePackages` | `MkDriveRead` of role 1, the packages data drive (toolchain trees): those of the vfs. Never ambient. |
-| 49 | `DriveModels` | `MkDriveRead` of role 2, the models data drive: those of engine.tide. Never ambient. |
+| 48 | `DrivePackages` | `MkDriveRead` of role 1, the packages data drive (toolchain trees), for the vfs. Never ambient. |
+| 49 | `DriveModels` | `MkDriveRead` of role 2, the models data drive, for engine.tide. Never ambient. |
 | 50 | `ThreadRedirect` | Reserved for `MkThreadRedirect` (ADR 0002): redirect a thread of its own process at its next return to user mode, for asynchronous `pthread_cancel`. Optional: no capsule holds it yet and no syscall is gated on it yet. Never ambient. |
