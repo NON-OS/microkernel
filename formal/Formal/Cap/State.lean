@@ -231,7 +231,7 @@ theorem lookup_put_other (s : St) (x y : Slot) (v : Option Cap) (hy : y ≠ x) :
   cases h : s.procs y.pid with
   | none => simp [h]
   | some Q =>
-    simp only [h, Option.map_some', Option.some_bind]
+    simp only [h, Option.map, Option.bind]
     have : ¬ (y.pid = x.pid ∧ y.handle = x.handle) := by
       intro ⟨a, b⟩
       apply hy
