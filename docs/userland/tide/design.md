@@ -214,3 +214,10 @@ it; none won, so none is in the engine.
   gave AMX Q4_K 9.8% made Q6_K slower: pp2048 on the AMX class 143.5 to
   132.9 tok/s (no pair of three faster), so AMX Q6_K keeps taking a tile
   at a time.
+- **No zero hi tile in VNNI fold.** VNNI K-quant sums pass the AMX
+  fold a hi tile of zeros, so each row loads, shifts and adds nothing;
+  skipping that keeps the bits. Removing the whole Q4_K fold bounds the
+  gain at 6.7% (116.9 to 124.7 tok/s), but skipping the zero tile gave
+  pp2048 122.4 to 123.4 over six pairs (four faster): within the spread.
+  Written with a closure the loads lost their target features and it
+  was 7% slower, a trap for later folds.
