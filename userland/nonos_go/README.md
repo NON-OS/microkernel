@@ -1,6 +1,6 @@
 # nonos_go
 
-The Go port: Go 1.27.4 with seventeen patches that add `GOOS=nonos` for
+The Go port: Go 1.27.4 with eighteen patches that add `GOOS=nonos` for
 `amd64` and `arm64`. The result is an ordinary Go installation for the build
 machine that also targets NONOS:
 
@@ -24,6 +24,7 @@ In `patches/`, applied in order to the source of the release tarball:
 | 0003 | `syscall` and `os`: files, time and randomness over NONOS services |
 | 0004, 0005 | `net`: sockets and names over `net.sockets` and `net.dns`; an unconnected UDP socket has no destination |
 | 0006 | `syscall` and `os`: processes and pipes |
+| 0018 | `runtime`: `exit` ends the whole process with MkExitGroup, from any thread |
 | 0007 | building the tests of the standard library for NONOS |
 | 0008, 0010, 0013, 0014 | nil checks: on closure pointers, and on the pointer of each `sync/atomic` operation, inline and in its assembly body; a nil check `sigpanic` returns to its own frame |
 | 0015, 0016 | `runtime` and `runtime/debug`: `WriteHeapDump` gathers the dump in memory, at most 16 GiB, and writes it to the file after the world restarts; a dump without memory is reported on standard error and not written |
