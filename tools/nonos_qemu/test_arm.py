@@ -75,6 +75,16 @@ class Command(unittest.TestCase):
         self.assertIn(f"if=none,id=esp,format=raw,file=fat:rw:{os.path.abspath(self.esp)}", c)
         self.assertIn("virtio-blk-pci,drive=esp,disable-legacy=on,iommu_platform=on", c)
 
+    def test_a_store_disk_goes_behind_the_smmu_and_a_missing_one_is_refused(self):
+        store = os.path.join(self.esp, "store.img")
+        open(store, "wb").close()
+        self.assertEqual(arm.store_disk(store), [
+            "-drive", f"if=none,id=store,format=raw,file={os.path.abspath(store)}",
+            "-device", "virtio-blk-pci,drive=store,disable-legacy=on,iommu_platform=on"])
+        self.assertEqual(arm.store_disk(None), [])
+        with self.assertRaises(FileNotFoundError):
+            arm.store_disk(os.path.join(self.esp, "missing.img"))
+
     def test_an_image_that_is_not_a_directory_is_refused(self):
         with self.assertRaises(NotADirectoryError):
             arm.command(os.path.join(self.esp, "nonos.img"), self.esp, "2G", 4, (1920, 1080),

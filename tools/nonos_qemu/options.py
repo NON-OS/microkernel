@@ -56,6 +56,8 @@ def parse(description, target_dir):
                          "PCAP-in.pcap beside it (tools/nonos-pcap-egress reads both)")
     ap.add_argument("--package-drive", metavar="IMG", help="a packages drive image, read-only (/pkg)")
     ap.add_argument("--model-drive", metavar="IMG", help="a models drive image, read-only (engine.tide)")
+    ap.add_argument("--store-disk", metavar="IMG",
+                    help="with --arch aarch64, a raw disk with the NONOS store at LBA 256, behind the SMMU")
     ap.add_argument("--install-target", action="store_true", help="attach a blank NVMe disk to install to")
     ap.add_argument("--installed", action="store_true", help="boot the NVMe disk the installer wrote, alone")
     ap.add_argument("--lane", action="append", default=[], metavar="LANE",

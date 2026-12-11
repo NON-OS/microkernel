@@ -79,17 +79,30 @@ def devices(qmp, size):
             "-device", f"virtio-rng-pci{t}", "-nic", "none", "-qmp", f"unix:{qmp},server,nowait"]
 
 
-def command(esp, target, mem, smp, size, serial, to_file, display):
-    """The whole qemu-system-aarch64 command for the ESP directory `esp`.
-    acpi=off makes edk2 publish the device tree the loader boots from;
-    iommu=smmuv3 gives the kernel an SMMU to confine devices with."""
+def store_disk(store):
+    """The disk image `store` as a second virtio disk behind the SMMU: the
+    disk the kernel finds the NONOS store on, at LBA 256 (tools/nonos-store-pack).
+    None attaches nothing."""
+    if store is None:
+        return []
+    if not os.path.isfile(store):
+        raise FileNotFoundError(f"--store-disk names no file: {store}")
+    return ["-drive", f"if=none,id=store,format=raw,file={os.path.abspath(store)}",
+            "-device", f"virtio-blk-pci,drive=store{THROUGH}"]
+
+
+def command(esp, target, mem, smp, size, serial, to_file, display, store=None):
+    """The whole qemu-system-aarch64 command for the ESP directory `esp`,
+    with the store disk `store` when one is named. acpi=off makes edk2
+    publish the device tree the loader boots from; iommu=smmuv3 gives the
+    kernel an SMMU to confine devices with."""
     if not os.path.isdir(esp):
         raise NotADirectoryError(f"--image for --arch aarch64 is an ESP directory, such as "
                                  f"target/esp-aarch64 from make nonos-mk-arm-esp: {esp}")
     return ["qemu-system-aarch64", "-machine", "virt,gic-version=3,acpi=off,iommu=smmuv3", *accel(),
             "-m", mem, "-smp", str(smp), *firmware(target),
             "-drive", f"if=none,id=esp,format=raw,file=fat:rw:{os.path.abspath(esp)}",
-            "-device", f"virtio-blk-pci,drive=esp{THROUGH}",
+            "-device", f"virtio-blk-pci,drive=esp{THROUGH}", *store_disk(store),
             *devices(os.path.join(target, "qmp.sock"), size),
             *machine.serial(serial, to_file), *display, "-no-reboot"]
 
@@ -104,7 +117,8 @@ def run(a, target, size):
     display = machine.display(a.headless, a.shown, a.vnc)
     smp = machine.cpus(a.smp)
     try:
-        cmd = command(a.image or "target/esp-aarch64", target, a.mem, smp, size, a.serial, to_file, display)
+        cmd = command(a.image or "target/esp-aarch64", target, a.mem, smp, size, a.serial, to_file, display,
+                      a.store_disk)
     except (FileNotFoundError, NotADirectoryError) as e:
         return f"nonos-qemu: {e}"
     print(" ".join(cmd), flush=True)
