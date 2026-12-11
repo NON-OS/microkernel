@@ -33,12 +33,16 @@ fn report(cpus: usize, benches: &[Bench]) -> Vec<u8> {
 
 #[test]
 fn written_lines_parse_back() {
-    let all: Vec<Bench> = (0..KINDS.len()).map(|k| Bench { kind: k, value: 1000 + k as u64, runs: 5 }).collect();
+    let all: Vec<Bench> =
+        (0..KINDS.len()).map(|k| Bench { kind: k, value: 1000 + k as u64, runs: 5 }).collect();
     let text = report(1, &all);
     let s = check(&text).expect("a written report parses");
     assert_eq!((s.cpu, s.bench), (1, KINDS.len() as u32));
     let shown = String::from_utf8_lossy(&text);
-    assert!(shown.contains("cpu 47656e75696e65496e74656c 000906ea l1=7ffafbbf.bfebfbff"), "{shown}");
+    assert!(
+        shown.contains("cpu 47656e75696e65496e74656c 000906ea l1=7ffafbbf.bfebfbff"),
+        "{shown}"
+    );
     assert!(shown.contains("bench mem-read 1000 MB/s 5\n"), "{shown}");
     assert!(shown.contains("bench tide-wave 1003 tok/s 5\n"), "{shown}");
 }

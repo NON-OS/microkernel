@@ -24,7 +24,10 @@ fn sealed(r: usize, q: usize) -> Vec<u8> {
 
 #[test]
 fn the_challenge_matches_an_independent_blake3() {
-    assert_eq!(hex(&challenge(REPORT)), "e738161843a224bd84d125ebd80a08f37114a0fec0683e897d079103ed5e263d");
+    assert_eq!(
+        hex(&challenge(REPORT)),
+        "e738161843a224bd84d125ebd80a08f37114a0fec0683e897d079103ed5e263d"
+    );
 }
 
 #[test]
@@ -95,5 +98,8 @@ fn every_length_field_value_near_the_truth() {
 #[test]
 fn too_little_room_says_how_much() {
     let mut out = [0u8; 10];
-    assert_eq!(write(&Sealed { report: REPORT, quote: b"q" }, &mut out), Err(Refused::Room(28 + REPORT.len() + 1)));
+    assert_eq!(
+        write(&Sealed { report: REPORT, quote: b"q" }, &mut out),
+        Err(Refused::Room(28 + REPORT.len() + 1))
+    );
 }
