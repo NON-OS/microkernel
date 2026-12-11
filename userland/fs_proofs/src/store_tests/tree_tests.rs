@@ -22,7 +22,7 @@ use crate::vfs_store::{Store, StoreError};
 #[test]
 fn mkdir_p_creates_missing_ancestors() {
     let mut s = Store::new();
-    s.mkdir("/a/b/c", 1).unwrap();
+    s.mkdir_all("/a/b/c", 1).unwrap();
     assert!(s.stat("/a").unwrap().1);
     assert!(s.stat("/a/b").unwrap().1);
     assert!(s.stat("/a/b/c").unwrap().1);

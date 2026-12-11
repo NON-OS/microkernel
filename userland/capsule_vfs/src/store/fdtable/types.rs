@@ -66,7 +66,8 @@ pub(super) struct File {
     pub(super) atime: u64,
     pub(super) btime: u64,
     /*
-     * Unix-style permission bits; only the project-write bit (0o200) is enforced.
+     * Unix-style permission bits; only the owner-write bit (0o200) is
+     * enforced, at an open that asks to write and at a truncate by path.
      */
     pub(super) mode: u16,
     /*
@@ -81,6 +82,8 @@ pub(super) struct File {
      * file.
      */
     pub(super) streamed: Option<crate::blk::streamed::Extent>,
+    /// The inode number, fixed for the life of the file (ino.rs).
+    pub(super) ino: u64,
 }
 
 // Default permissions for a new file and a new directory.
@@ -95,8 +98,9 @@ impl File {
      */
     pub(super) fn new(name: String, data: Vec<u8>, is_dir: bool, owner: u32) -> Self {
         let mode = if is_dir { MODE_DIR } else { MODE_FILE };
-        let now = super::time::now_ms();
-        File { name, data, is_dir, mtime: now, atime: now, btime: now, mode, owner, streamed: None }
+        let (now, ino) = (super::time::now_ms(), super::ino::next());
+        let (mtime, atime, btime, streamed) = (now, now, now, None);
+        File { name, data, is_dir, mtime, atime, btime, mode, owner, streamed, ino }
     }
 }
 

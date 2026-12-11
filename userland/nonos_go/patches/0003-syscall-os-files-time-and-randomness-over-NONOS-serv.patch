@@ -13,8 +13,10 @@ Descriptors are the process's own table over vfs_pool handles, with
 dup counted by reference. Directories list as WASI preview 1 dirent
 records, so package os reads them as it does on wasip1.
 
-The store has no permissions, owners, times, links or pipes; those
-calls fail with ENOSYS, and readlink with EINVAL. There is no process
+The store has no owners, times, links or pipes; those calls fail with
+ENOSYS, and readlink with EINVAL. It keeps a file's permission bits,
+which chmod sets and an open for writing is held to, and an inode number
+fixed for the file's life, so os.SameFile holds. There is no process
 spawn yet: StartProcess fails with ENOSYS, os/exec finds a program by
 PATH and internal/testenv probes exec before a test relies on it.
 os.Executable is argument zero as the program's parent gave it, as on
@@ -34,11 +36,11 @@ The net package does not build for nonos yet.
  src/internal/poll/fd_poll_nonos.go            |   61 +
  src/internal/poll/fd_posix.go                 |   11 +-
  src/internal/poll/fd_posix_sock.go            |   18 +
- src/internal/poll/fd_unix.go                  |  354 +-----
- src/internal/poll/fd_unix_sock.go             |  367 ++++++
+ src/internal/poll/fd_unix.go                  |  354 +----
+ src/internal/poll/fd_unix_sock.go             |  367 +++++
  src/internal/poll/fstatat_unix.go             |    2 +-
  src/internal/poll/hook_nonos.go               |   10 +
- src/internal/syscall/unix/at_nonos.go         |  112 ++
+ src/internal/syscall/unix/at_nonos.go         |  116 ++
  src/internal/syscall/unix/constants.go        |    2 +-
  src/internal/syscall/unix/fcntl_nonos.go      |   17 +
  src/internal/syscall/unix/nofollow_posix.go   |    2 +-
@@ -51,7 +53,7 @@ The net package does not build for nonos yet.
  src/os/dir_unix.go                            |    2 +-
  src/os/dirent_nonos.go                        |   53 +
  src/os/eloop_other.go                         |    2 +-
- src/os/exec/lp_nonos.go                       |   71 ++
+ src/os/exec/lp_nonos.go                       |   71 +
  src/os/exec_posix.go                          |    2 +-
  src/os/exec_unix.go                           |    2 +-
  src/os/executable_nonos.go                    |   53 +
@@ -69,7 +71,7 @@ The net package does not build for nonos yet.
  src/os/root_openat.go                         |    2 +-
  src/os/root_unix.go                           |    2 +-
  src/os/signal/signal_unix.go                  |    2 +-
- src/os/stat_nonos.go                          |   49 +
+ src/os/stat_nonos.go                          |   43 +
  src/os/stat_unix.go                           |    2 +-
  src/os/statat_unix.go                         |    2 +-
  src/os/sticky_bsd.go                          |    2 +-
@@ -84,16 +86,16 @@ The net package does not build for nonos yet.
  src/syscall/asm_nonos_amd64.s                 |   21 +
  src/syscall/dirent.go                         |    2 +-
  src/syscall/env_unix.go                       |    2 +-
- src/syscall/fs_nonos.go                       | 1111 +++++++++++++++++
+ src/syscall/fs_nonos.go                       | 1183 +++++++++++++++++
  src/syscall/os_nonos.go                       |   12 +
- src/syscall/syscall_nonos.go                  |  508 ++++++++
+ src/syscall/syscall_nonos.go                  |  508 +++++++
  src/syscall/tables_nonos.go                   |  315 +++++
  src/syscall/timestruct.go                     |    2 +-
  src/testing/run_example.go                    |    2 +-
- src/testing/run_example_nonos.go              |   73 ++
+ src/testing/run_example_nonos.go              |   73 +
  src/time/sys_unix.go                          |    2 +-
  src/time/zoneinfo_nonos.go                    |   13 +
- 68 files changed, 3310 insertions(+), 405 deletions(-)
+ 68 files changed, 3380 insertions(+), 405 deletions(-)
  create mode 100644 src/crypto/internal/sysrand/rand_nonos.go
  create mode 100644 src/internal/poll/fd_nonos.go
  create mode 100644 src/internal/poll/fd_poll_nonos.go
@@ -1333,10 +1335,10 @@ index 00000000..765f4520
 +var CloseFunc func(int) error = syscall.Close
 diff --git a/src/internal/syscall/unix/at_nonos.go b/src/internal/syscall/unix/at_nonos.go
 new file mode 100644
-index 00000000..6a858b54
+index 00000000..7c95bc12
 --- /dev/null
 +++ b/src/internal/syscall/unix/at_nonos.go
-@@ -0,0 +1,112 @@
+@@ -0,0 +1,116 @@
 +// Copyright 2026 The Go Authors. All rights reserved.
 +// Use of this source code is governed by a BSD-style
 +// license that can be found in the LICENSE file.
@@ -1352,7 +1354,7 @@ index 00000000..6a858b54
 +
 +// The *at calls on NONOS resolve the directory descriptor to its path
 +// and make the path call: the vfs_pool service is path based (see
-+// package syscall). The store has no symlinks, permissions or owners.
++// package syscall). The store has no symlinks or owners.
 +
 +const (
 +	AT_FDCWD            = -0x2
@@ -1423,7 +1425,11 @@ index 00000000..6a858b54
 +}
 +
 +func Fchmodat(dirfd int, path string, mode uint32, flags int) error {
-+	return syscall.ENOSYS
++	p, err := at(dirfd, path)
++	if err != nil {
++		return err
++	}
++	return syscall.Chmod(p, mode)
 +}
 +
 +func Fchownat(dirfd int, path string, uid, gid int, flags int) error {
@@ -1705,7 +1711,7 @@ index aace57bd..00e0db67 100644
  
 diff --git a/src/os/exec/lp_nonos.go b/src/os/exec/lp_nonos.go
 new file mode 100644
-index 00000000..10d5e3b2
+index 00000000..e6f4d6c7
 --- /dev/null
 +++ b/src/os/exec/lp_nonos.go
 @@ -0,0 +1,71 @@
@@ -1727,9 +1733,9 @@ index 00000000..10d5e3b2
 +var ErrNotFound = errors.New("executable file not found in $PATH")
 +
 +// findExecutable reports whether file names a regular file. The NONOS
-+// store keeps no permission bits, so a file is a candidate whatever its
-+// mode; whether it may run is the spawn's decision, which checks its
-+// signature.
++// store keeps permission bits but no execute right, so a file is a
++// candidate whatever its mode; whether it may run is the spawn
++// decision, which checks its signature.
 +func findExecutable(file string) error {
 +	d, err := os.Stat(file)
 +	if err != nil {
@@ -2070,10 +2076,10 @@ index 21dfa416..8f0ae70b 100644
  
 diff --git a/src/os/stat_nonos.go b/src/os/stat_nonos.go
 new file mode 100644
-index 00000000..6b972815
+index 00000000..13e704be
 --- /dev/null
 +++ b/src/os/stat_nonos.go
-@@ -0,0 +1,49 @@
+@@ -0,0 +1,43 @@
 +// Copyright 2026 The Go Authors. All rights reserved.
 +// Use of this source code is governed by a BSD-style
 +// license that can be found in the LICENSE file.
@@ -2108,14 +2114,8 @@ index 00000000..6b972815
 +		fs.mode |= ModeSymlink
 +	}
 +
-+	// The NONOS store has no permission bits. Programs expect a file they
-+	// can open to show some, so report the owner's: rwx for a directory,
-+	// rw for a file.
-+	if fs.sys.Filetype == syscall.FILETYPE_DIRECTORY {
-+		fs.mode |= 0700
-+	} else {
-+		fs.mode |= 0600
-+	}
++	// The store keeps the permission bits of each file (syscall.Stat_t.Mode).
++	fs.mode |= FileMode(fs.sys.Mode) & ModePerm
 +}
 +
 +// For testing.
@@ -2325,10 +2325,10 @@ index e1d7e213..fa420e12 100644
  
 diff --git a/src/syscall/fs_nonos.go b/src/syscall/fs_nonos.go
 new file mode 100644
-index 00000000..0305854a
+index 00000000..4945799e
 --- /dev/null
 +++ b/src/syscall/fs_nonos.go
-@@ -0,0 +1,1111 @@
+@@ -0,0 +1,1183 @@
 +// Copyright 2026 The Go Authors. All rights reserved.
 +// Use of this source code is governed by a BSD-style
 +// license that can be found in the LICENSE file.
@@ -2340,9 +2340,11 @@ index 00000000..0305854a
 +// Files on NONOS are a service: vfs_pool, reached over IPC (MkIpcCall).
 +// Its protocol is path based. A file is opened by absolute path and
 +// answers a handle that reads, writes, seeks and closes; stat, list,
-+// mkdir, unlink, rmdir, rename and truncate take a path. The service has
-+// no file descriptors, no symlinks, no permissions and no times beyond
-+// a modification stamp; those calls answer ENOSYS here.
++// mkdir, unlink, rmdir, rename, truncate and chmod take a path. The
++// service has no file descriptors, no symlinks and no owners; those calls
++// answer ENOSYS here. The permission bits of a file are kept, and its write
++// bits are enforced at an open for writing; its inode number is fixed for
++// its life, on one device, so os.SameFile holds across stats and opens.
 +//
 +// So the descriptors are this package's: a table in the process, the
 +// lowest free number first, 0 standard input (MkStdinRead), 1 and 2
@@ -2463,6 +2465,7 @@ index 00000000..0305854a
 +	vfsOpRename   = 10
 +	vfsOpRmdir    = 11
 +	vfsOpTruncate = 13
++	vfsOpChmod    = 15
 +	vfsOpSeek     = 16
 +	vfsOpPread    = 29
 +	vfsOpPwrite   = 30
@@ -2470,6 +2473,7 @@ index 00000000..0305854a
 +	vfsOCreate = 1
 +	vfsOTrunc  = 1 << 1
 +	vfsOAppend = 1 << 2
++	vfsOWrite  = 1 << 4 // the handle is for writing: a read-only file is refused
 +
 +	// The longest path the protocol carries, and the most one read
 +	// answers and one write takes.
@@ -2483,8 +2487,15 @@ index 00000000..0305854a
 +	// How long one file call waits for the service.
 +	vfsCallMs = 30000
 +
-+	// stat flags: bit 0 says directory.
-+	vfsStatDir = 1
++	// stat flags: bit 0 says directory, bit 1 writable.
++	vfsStatDir      = 1
++	vfsStatWritable = 2
++
++	// The one device every file of the store is on, as the C library
++	// reports it.
++	vfsDev = 1
++	// The inode number of the root: the store keeps no entry for it.
++	vfsRootIno = 1
 +)
 +
 +var (
@@ -2764,37 +2775,67 @@ index 00000000..0305854a
 +	return err
 +}
 +
-+func stat(abs string) (size uint64, isDir bool, mtimeMs uint64, err error) {
-+	if abs == "/" {
-+		// The store holds no entry for its root; the root always is.
-+		return 0, true, 0, nil
-+	}
-+	rx, err := vfsCall(vfsOpStat, pathBody(abs, 0), 24)
-+	if err != nil {
-+		return 0, false, 0, err
-+	}
-+	if len(rx) < 12 {
-+		return 0, false, 0, EIO
-+	}
-+	size = byteorder.LEUint64(rx)
-+	isDir = byteorder.LEUint32(rx[8:])&vfsStatDir != 0
-+	if len(rx) >= 20 {
-+		mtimeMs = byteorder.LEUint64(rx[12:])
-+	}
-+	return size, isDir, mtimeMs, nil
++// vfsStat is a STAT reply: size, flags and the times, then the inode
++// number and the permission bits, each of which an older store leaves off.
++type vfsStat struct {
++	size     uint64
++	isDir    bool
++	writable bool
++	mtimeMs  uint64
++	ino      uint64
++	mode     uint32
++	hasMode  bool
 +}
 +
-+func fillStat(st *Stat_t, size uint64, isDir bool, mtimeMs uint64) {
-+	*st = Stat_t{Size: size, Nlink: 1}
-+	ns := mtimeMs * 1e6
++func statAll(abs string) (vfsStat, error) {
++	if abs == "/" {
++		// The store holds no entry for its root; the root always is.
++		return vfsStat{isDir: true, ino: vfsRootIno, mode: 0755, hasMode: true}, nil
++	}
++	rx, err := vfsCall(vfsOpStat, pathBody(abs, 0), 48)
++	if err != nil {
++		return vfsStat{}, err
++	}
++	if len(rx) < 12 {
++		return vfsStat{}, EIO
++	}
++	flags := byteorder.LEUint32(rx[8:])
++	st := vfsStat{size: byteorder.LEUint64(rx), isDir: flags&vfsStatDir != 0, writable: flags&vfsStatWritable != 0}
++	if len(rx) >= 20 {
++		st.mtimeMs = byteorder.LEUint64(rx[12:])
++	}
++	if len(rx) >= 44 {
++		st.ino = byteorder.LEUint64(rx[36:])
++	}
++	if len(rx) >= 48 {
++		st.mode, st.hasMode = byteorder.LEUint32(rx[44:]), true
++	}
++	return st, nil
++}
++
++func stat(abs string) (size uint64, isDir bool, mtimeMs uint64, err error) {
++	st, err := statAll(abs)
++	return st.size, st.isDir, st.mtimeMs, err
++}
++
++func fillStat(st *Stat_t, s vfsStat) {
++	*st = Stat_t{Dev: vfsDev, Ino: s.ino, Size: s.size, Nlink: 1}
++	ns := s.mtimeMs * 1e6
 +	st.Mtime, st.Atime, st.Ctime = ns, ns, ns
-+	// The store has no permissions; Go programs expect some bits set.
-+	if isDir {
++	if s.isDir {
 +		st.Filetype = FILETYPE_DIRECTORY
-+		st.Mode = 0700
 +	} else {
 +		st.Filetype = FILETYPE_REGULAR_FILE
-+		st.Mode = 0600
++	}
++	switch {
++	case s.hasMode:
++		st.Mode = int(s.mode & 0777)
++	case s.isDir:
++		st.Mode = 0755
++	case s.writable:
++		st.Mode = 0644
++	default:
++		st.Mode = 0444
 +	}
 +}
 +
@@ -2837,6 +2878,9 @@ index 00000000..0305854a
 +	if openmode&O_APPEND != 0 {
 +		flags |= vfsOAppend
 +	}
++	if f.write {
++		flags |= vfsOWrite
++	}
 +	b := pathBody(abs, 4)
 +	b = byteorder.LEAppendUint32(b, flags)
 +	rx, err := vfsCall(vfsOpOpen, b, 8)
@@ -2848,6 +2892,12 @@ index 00000000..0305854a
 +	}
 +	f.kind = kindFile
 +	f.handle = byteorder.LEUint32(rx)
++	// A file this open made takes perm less the usual umask, as open(2)
++	// has it; the handle keeps the access it was opened with. A mode the
++	// store would not keep leaves the file at its default.
++	if mode := perm & 0777 &^ 022; serr == ENOENT && mode != 0644 {
++		Chmod(abs, mode)
++	}
 +	return install(f), nil
 +}
 +
@@ -3131,11 +3181,11 @@ index 00000000..0305854a
 +	if err != nil {
 +		return err
 +	}
-+	size, isDir, mtime, err := stat(abs)
++	s, err := statAll(abs)
 +	if err != nil {
 +		return err
 +	}
-+	fillStat(st, size, isDir, mtime)
++	fillStat(st, s)
 +	return nil
 +}
 +
@@ -3428,10 +3478,32 @@ index 00000000..0305854a
 +	return nil
 +}
 +
-+// What the store does not model: permissions, owners, times, links and
-+// pipes.
-+func Chmod(path string, mode uint32) error                { return ENOSYS }
-+func Fchmod(fd int, mode uint32) error                    { return ENOSYS }
++// Chmod sets the permission bits of a file in the store, which enforces the
++// write bits at an open for writing.
++func Chmod(path string, mode uint32) error {
++	abs, err := absPath(path)
++	if err != nil {
++		return err
++	}
++	b := byteorder.LEAppendUint16(pathBody(abs, 2), uint16(mode&0777))
++	_, err = vfsCall(vfsOpChmod, b, 0)
++	return err
++}
++
++// Fchmod sets the bits of the file open at fd, by its path: the protocol
++// changes a mode by name only.
++func Fchmod(fd int, mode uint32) error {
++	f, err := lookup(fd)
++	if err != nil {
++		return err
++	}
++	if f.kind != kindFile && f.kind != kindDir {
++		return EINVAL
++	}
++	return Chmod(f.path, mode)
++}
++
++// What the store does not model: owners, times, links and pipes.
 +func Chown(path string, uid, gid int) error               { return ENOSYS }
 +func Fchown(fd int, uid, gid int) error                   { return ENOSYS }
 +func Lchown(path string, uid, gid int) error              { return ENOSYS }

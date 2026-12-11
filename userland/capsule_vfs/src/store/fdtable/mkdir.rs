@@ -20,28 +20,64 @@ use alloc::vec::Vec;
 use super::types::{File, Store, StoreError, StoreResult, MAX_FILES};
 
 impl Store {
-    /*
-     * Create `path` and any missing ancestor directories (mkdir -p), so a
-     * nested path never leaves an orphaned prefix in the flat namespace.
-     */
+    /// Create the directory `path`, as mkdir(2): its parent must be a
+    /// directory already (NotFound when it is missing, NotDir when it is a
+    /// file), so a typo in a parent name is an error and not a new tree.
     pub fn mkdir(&mut self, path: &str, owner: u32) -> StoreResult<()> {
         if self.find(path).is_some() {
             return Err(StoreError::Exists);
         }
+        self.parent_ready(path)?;
+        self.push_dir(path, owner)
+    }
+
+    /// Create `path` and every missing directory above it, as mkdir -p:
+    /// asked for by name on the wire (MKDIR_PARENTS), never implied. A
+    /// directory already there is not an error; a file on the way is NotDir.
+    pub fn mkdir_all(&mut self, path: &str, owner: u32) -> StoreResult<()> {
         let mut acc = String::new();
-        for comp in path.trim_start_matches('/').split('/') {
-            if comp.is_empty() {
-                continue;
-            }
+        for comp in path.split('/').filter(|c| !c.is_empty()) {
             acc.push('/');
             acc.push_str(comp);
-            if self.find(&acc).is_none() {
-                if self.files.len() >= MAX_FILES || !self.may_name(owner, 1) {
-                    return Err(StoreError::Full);
-                }
-                self.files.push(File::new(acc.clone(), Vec::new(), true, owner));
+            match self.find(&acc) {
+                Some(i) if self.files[i].is_dir => {}
+                Some(_) => return Err(StoreError::NotDir),
+                None => self.push_dir(&acc, owner)?,
             }
         }
+        Ok(())
+    }
+
+    /// Whether the directory `path` would go in is there: the root always
+    /// is; an entry must be a directory; a name with no entry of its own is
+    /// one when something is stored beneath it, as a listing reads it, which
+    /// is how a tree an earlier store kept without its directories reads.
+    pub(super) fn parent_ready(&self, path: &str) -> StoreResult<()> {
+        let parent = match path.rfind('/') {
+            Some(0) | None => return Ok(()),
+            Some(i) => &path[..i],
+        };
+        match self.find(parent) {
+            Some(i) if self.files[i].is_dir => Ok(()),
+            Some(_) => Err(StoreError::NotDir),
+            None => {
+                let below = |f: &File| {
+                    f.name.strip_prefix(parent).is_some_and(|rest| rest.starts_with('/'))
+                };
+                if self.files.iter().any(below) {
+                    Ok(())
+                } else {
+                    Err(StoreError::NotFound)
+                }
+            }
+        }
+    }
+
+    fn push_dir(&mut self, path: &str, owner: u32) -> StoreResult<()> {
+        if self.files.len() >= MAX_FILES || !self.may_name(owner, 1) {
+            return Err(StoreError::Full);
+        }
+        self.files.push(File::new(String::from(path), Vec::new(), true, owner));
         Ok(())
     }
 }

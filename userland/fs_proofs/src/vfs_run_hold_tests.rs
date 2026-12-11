@@ -28,6 +28,7 @@ const LARGEST_CLOSURE: usize = 160;
 fn one_run_holds_a_large_apps_packs_and_another_still_opens() {
     const { assert!(PER_OWNER_FDS >= 2 * LARGEST_CLOSURE, "two large apps run from one family") };
     let mut s = Store::new();
+    s.mkdir("/data", 0).expect("a file is made only in a directory that is there");
     for _ in 0..2 * LARGEST_CLOSURE {
         s.open("/data/f", 7, crate::store::OpenMode::CREATE).expect("within one run's share");
     }

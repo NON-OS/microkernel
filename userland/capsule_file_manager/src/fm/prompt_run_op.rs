@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_app_skeleton::clients::vfs::{mkdir, rename, rmdir, unlink, write_file};
+use nonos_app_skeleton::clients::vfs::{mkdir_one, rename, rmdir, unlink, write_file};
 
 use super::selection_acting::acting;
 use super::state::{PromptKind, State};
@@ -30,7 +30,9 @@ pub fn run_op(
         PromptKind::NewFile => {
             write_file(pid, target.as_bytes(), b"").map(|_| b"created".as_slice())
         }
-        PromptKind::MkDir => mkdir(pid, target.as_bytes()).map(|_| b"directory created".as_slice()),
+        PromptKind::MkDir => {
+            mkdir_one(pid, target.as_bytes()).map(|_| b"directory created".as_slice())
+        }
         PromptKind::Rename => {
             let old = state.entries.get(state.cursor).ok_or("no selection")?;
             rename(pid, old.full_path.trim_end_matches('/').as_bytes(), target.as_bytes())

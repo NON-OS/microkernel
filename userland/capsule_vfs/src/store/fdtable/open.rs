@@ -25,7 +25,7 @@ use super::types::{
 
 impl Store {
     pub fn open(&mut self, path: &str, owner_pid: u32, mode: OpenMode) -> Result<u32, StoreError> {
-        let OpenMode { create, exclusive, truncate, append, writable } = mode;
+        let OpenMode { create, exclusive, truncate, append, writable, demand } = mode;
         if let Some(rel) = crate::pkg::rel(path) {
             return self.pkg.open(rel, owner_pid);
         }
@@ -50,9 +50,14 @@ impl Store {
         /*
          * The handle is writable only if the caller was allowed to write, the
          * the permissions of the file permit it, and no other process holds it as
-         * a pack (held.rs). Truncating a read-only file is refused.
+         * a pack (held.rs). Truncating a read-only file is refused, and so
+         * is an open that demands a write (O_WRITE) of one, as open(2)
+         * refuses O_WRONLY on a file without its write bit.
          */
         let mode_writable = self.files[file_idx].mode & MODE_WRITE != 0;
+        if demand && !mode_writable {
+            return Err(StoreError::AccessDenied);
+        }
         let writable = writable && mode_writable && !self.held_by_another(path, owner_pid);
         if truncate {
             if !writable {
@@ -90,6 +95,8 @@ impl Store {
         if !create {
             return Err(StoreError::NotFound);
         }
+        // As open(2): no file is made in a directory that is not there.
+        self.parent_ready(path)?;
         if self.files.len() >= MAX_FILES || !self.may_name(owner, 1) {
             return Err(StoreError::Full);
         }

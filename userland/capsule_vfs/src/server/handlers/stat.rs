@@ -30,7 +30,9 @@ const MODE_WRITE: u16 = 0o200;
 
 // Payload: u32 caller_pid, u8 path_len, path bytes.
 // Reply body: u64 size, u32 flags, then u64 mtime, u64 atime and u64 birth
-// time in unix milliseconds; a reader that knows fewer stops where it knows.
+// time in unix milliseconds, then u64 inode number (fixed for the file
+// life, store/fdtable/ino.rs) and u32 permission bits; a reader that knows
+// fewer stops where it knows. The volume is one device to every reader.
 pub fn stat(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     let (_pid, rest) = match split_caller(req.payload, sender_pid) {
         Ok(v) => v,
@@ -53,8 +55,8 @@ pub fn stat(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     let Some(path) = normalize(path) else {
         return encode_response(OP_STAT, req.flags, req.request_id, EINVAL, &[]);
     };
-    match store.stat(&path).and_then(|s| Ok((s, store.times(&path)?))) {
-        Ok(((size, is_dir, mtime, mode), times)) => {
+    match store.stat(&path).and_then(|s| Ok((s, store.times(&path)?, store.ino(&path)?))) {
+        Ok(((size, is_dir, mtime, mode), times, ino)) => {
             let writable = mode & MODE_WRITE != 0 && !is_read_only(&path);
             let mut flags = 0u32;
             if is_dir {
@@ -63,12 +65,16 @@ pub fn stat(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
             if writable {
                 flags |= FLAG_WRITABLE;
             }
-            let mut body = Vec::with_capacity(36);
+            let mut body = Vec::with_capacity(48);
             body.extend_from_slice(&size.to_le_bytes());
             body.extend_from_slice(&flags.to_le_bytes());
             body.extend_from_slice(&mtime.to_le_bytes());
             body.extend_from_slice(&times.accessed.to_le_bytes());
             body.extend_from_slice(&times.born.to_le_bytes());
+            body.extend_from_slice(&ino.to_le_bytes());
+            // A read-only tree shows no write bits whatever the file itself holds.
+            let bits = if writable { mode & 0o777 } else { mode & 0o555 };
+            body.extend_from_slice(&u32::from(bits).to_le_bytes());
             encode_response(OP_STAT, req.flags, req.request_id, 0, &body)
         }
         Err(e) => encode_response(OP_STAT, req.flags, req.request_id, map_store_err(e), &[]),

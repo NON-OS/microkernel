@@ -42,7 +42,7 @@ pub(super) fn commit(entry: &SbEntry, owner_pid: u32) -> EntryOutcome {
         }
         EntryOp::NewFolder => {
             let path = join(&entry.base, name);
-            match vfs::mkdir(owner_pid, path.as_bytes()) {
+            match vfs::mkdir_one(owner_pid, path.as_bytes()) {
                 Ok(()) => EntryOutcome::Committed { renamed: None },
                 Err(e) => EntryOutcome::Failed(e),
             }

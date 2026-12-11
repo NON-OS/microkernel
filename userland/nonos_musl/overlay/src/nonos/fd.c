@@ -44,7 +44,7 @@ enum { OP_OPEN = 1, OP_CLOSE, OP_READ, OP_WRITE, OP_STAT, OP_LIST,
        OP_USAGE = 14, OP_SEEK = 16, OP_SETTIMES = 27 };
 /* In an OP_SETTIMES payload: leave this time as the store has it. */
 #define VFS_TIME_OMIT UINT64_MAX
-enum { VO_CREATE = 1, VO_TRUNC = 2, VO_APPEND = 4 };
+enum { VO_CREATE = 1, VO_TRUNC = 2, VO_APPEND = 4, VO_WRITE = 16 };
 
 #define MSOW_CHUNK 240
 
@@ -405,7 +405,7 @@ static size_t put_path(unsigned char *b, const char *path)
 	return 1 + l;
 }
 
-struct vstat { uint64_t size; uint32_t flags; uint64_t mtime_ms, atime_ms; };
+struct vstat { uint64_t size; uint32_t flags; uint64_t mtime_ms, atime_ms, ino; };
 /* The flag bits of STAT (capsule_vfs server/handlers/stat.rs). */
 #define VFS_DIR 1
 #define VFS_WRITABLE 2
@@ -431,13 +431,13 @@ static long implicit_dir(const char *path, struct vstat *st)
 	if (n <= 0) return n < 0 && n != -ENOENT ? n : -ENOENT;
 	st->size = 0;
 	st->flags = 1;
-	st->mtime_ms = st->atime_ms = 0;
+	st->mtime_ms = st->atime_ms = st->ino = 0;
 	return 0;
 }
 
 static long vfs_stat(const char *path, struct vstat *st)
 {
-	unsigned char body[1 + NONOS_PATH_MAX], out[36];
+	unsigned char body[1 + NONOS_PATH_MAX], out[44];
 	size_t bl = put_path(body, path);
 	long n = vfs_call(current_pid(), OP_STAT, body, bl, out, sizeof out);
 	if (n == -ENOENT) return implicit_dir(path, st);
@@ -447,9 +447,10 @@ static long vfs_stat(const char *path, struct vstat *st)
 	memcpy(&st->flags, out + 8, 4);
 	/* Modified, then accessed: a store that sends no access time has it
 	 * read as the modification, while a 0 that is sent is 1970, as set. */
-	st->mtime_ms = 0;
+	st->mtime_ms = st->ino = 0; /* and no inode number until the reply carries one */
 	if (n >= 20) memcpy(&st->mtime_ms, out + 12, 8);
 	if (n >= 28) memcpy(&st->atime_ms, out + 20, 8); else st->atime_ms = st->mtime_ms;
+	if (n >= 44) memcpy(&st->ino, out + 36, 8);
 	return 0;
 }
 
@@ -546,7 +547,7 @@ static long fill_kstat(struct kstat *k, const char *path, const struct vstat *v,
 	if (!isdir && v->size > INT64_MAX) return -EOVERFLOW;
 	memset(k, 0, sizeof *k);
 	k->st_dev = 1;
-	k->st_ino = path_ino(path);
+	k->st_ino = v->ino ? v->ino : path_ino(path);
 	k->st_nlink = isdir ? 2 : 1;
 	/* The store keeps a mode per file and enforces its owner-write bit
 	 * at open, but STAT reports only that bit (FLAG_WRITABLE): a file
@@ -914,9 +915,7 @@ static long do_open(int dirfd, const char *upath, int flags, mode_t mode)
 
 	int is_dir = !strcmp(path, "/");
 	int exists = is_dir;
-	/* A write needs the file owner-write bit, which the store checks
-	 * only when the handle writes (its OPEN carries no access mode): POSIX
-	 * refuses the open itself, so the library looks first. */
+	/* A write needs the owner-write bit of the file: looked at here, and asked of the store by VO_WRITE. */
 	if (!is_dir) {
 		rc = vfs_stat(path, &v);
 		if (rc == 0) { exists = 1; is_dir = v.flags & VFS_DIR; }
@@ -949,6 +948,7 @@ static long do_open(int dirfd, const char *upath, int flags, mode_t mode)
 	if (flags & O_CREAT) vflags |= VO_CREATE;
 	if ((flags & O_TRUNC) && acc != O_RDONLY) vflags |= VO_TRUNC;
 	if (flags & O_APPEND) vflags |= VO_APPEND;
+	if (acc != O_RDONLY) vflags |= VO_WRITE;
 	unsigned char body[1 + NONOS_PATH_MAX + 4];
 	size_t bl = put_path(body, path);
 	memcpy(body + bl, &vflags, 4);

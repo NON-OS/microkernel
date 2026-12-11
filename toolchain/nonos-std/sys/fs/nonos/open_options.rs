@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 // The open flags std collects before a File::open. The backend reads
-// create/create_new/truncate/append when it builds the OP_OPEN request;
-// read and write are kept for the Debug view and API completeness.
+// create/create_new/truncate/append/write when it builds the OP_OPEN
+// request; read is kept for the Debug view and API completeness.
 
 #[derive(Clone, Debug, Default)]
 pub struct OpenOptions {

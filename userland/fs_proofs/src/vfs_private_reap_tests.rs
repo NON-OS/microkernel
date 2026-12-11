@@ -43,10 +43,11 @@ fn exists(s: &Store, path: &str) -> bool {
 fn an_ended_runs_private_files_go_and_the_rest_stay() {
     let mut s = Store::new();
     // The mkdir of the first run -p made the shared parent too, as it does live.
-    s.mkdir("/linux-private/7", DEAD).expect("dead run");
+    s.mkdir_all("/linux-private/7", DEAD).expect("dead run");
     put(&mut s, "/linux-private/7/tmp.db", DEAD, b"secret");
     s.mkdir("/linux-private/8", LIVE).expect("live run");
     put(&mut s, "/linux-private/8/notes", LIVE, b"mine");
+    s.mkdir("/home", KERNEL).expect("home");
     put(&mut s, "/home/dead.txt", DEAD, b"kept");
     let dropped = s.drop_private_of_ended(alive);
     assert_eq!(dropped, 2);
@@ -61,10 +62,11 @@ fn an_ended_runs_private_files_go_and_the_rest_stay() {
 #[test]
 fn another_clients_handle_still_reads_its_own_file() {
     let mut s = Store::new();
-    s.mkdir("/linux-private/7", DEAD).expect("dead run");
+    s.mkdir_all("/linux-private/7", DEAD).expect("dead run");
     for i in 0..5 {
         put(&mut s, &format!("/linux-private/7/f{i}"), DEAD, b"gone");
     }
+    s.mkdir("/data", KERNEL).expect("data");
     let fd = put(&mut s, "/data/after", OTHER, b"0123456789");
     s.drop_private_of_ended(alive);
     assert!(s.seek(fd, OTHER, crate::vfs_store::SeekWhence::Set, 0).is_ok());
@@ -74,7 +76,7 @@ fn another_clients_handle_still_reads_its_own_file() {
 #[test]
 fn the_kernels_private_files_are_never_taken() {
     let mut s = Store::new();
-    s.mkdir("/linux-private/k", KERNEL).expect("kernel");
+    s.mkdir_all("/linux-private/k", KERNEL).expect("kernel");
     put(&mut s, "/linux-private/k/x", KERNEL, b"k");
     put(&mut s, "/linux-private/live", LIVE, b"l");
     assert_eq!(s.drop_private_of_ended(|_| false), 1);

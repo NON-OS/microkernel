@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_app_skeleton::clients::vfs::mkdir;
+use nonos_app_skeleton::clients::vfs::mkdir_one;
 
 use super::ensure_pid::ensure_pid;
 use crate::term::cwd::resolve;
@@ -27,7 +27,7 @@ pub fn run(state: &mut State, args: &[&[u8]]) -> bool {
     }
     let pid = ensure_pid(state);
     let path = resolve(state.cwd.as_bytes(), args[0]);
-    match mkdir(pid, &path) {
+    match mkdir_one(pid, &path) {
         Ok(()) => {
             state.scrollback.push_line(b"ok");
             true

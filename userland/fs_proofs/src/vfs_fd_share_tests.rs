@@ -25,6 +25,13 @@ const B: u32 = 41;
 const C: u32 = 42;
 const KERNEL: u32 = 0;
 
+/// A store with /data, made by the kernel so no share of a test owner counts it.
+fn store() -> Store {
+    let mut s = Store::new();
+    s.mkdir("/data", KERNEL).expect("data");
+    s
+}
+
 fn open(s: &mut Store, path: &str, pid: u32) -> Result<u32, StoreError> {
     s.open(path, pid, crate::store::OpenMode::CREATE)
 }
@@ -35,7 +42,7 @@ fn fill(s: &mut Store, pid: u32) -> Vec<u32> {
 
 #[test]
 fn an_owner_stops_at_its_share_and_another_still_opens() {
-    let mut s = Store::new();
+    let mut s = store();
     fill(&mut s, A);
     assert_eq!(s.held_by(A), PER_OWNER_FDS);
     assert_eq!(open(&mut s, "/data/f", A), Err(StoreError::Full), "past its share");
@@ -44,7 +51,7 @@ fn an_owner_stops_at_its_share_and_another_still_opens() {
 
 #[test]
 fn an_owner_at_its_share_creates_and_truncates_nothing() {
-    let mut s = Store::new();
+    let mut s = store();
     let fd = open(&mut s, "/data/keep", A).expect("open");
     s.write(fd, A, b"kept").expect("write");
     for _ in 1..PER_OWNER_FDS {
@@ -63,7 +70,7 @@ fn an_owner_at_its_share_creates_and_truncates_nothing() {
  */
 #[test]
 fn the_handles_of_an_ended_owner_are_closed_and_its_place_reused() {
-    let mut s = Store::new();
+    let mut s = store();
     let a = fill(&mut s, A);
     fill(&mut s, B);
     assert_eq!(open(&mut s, "/data/f", C), Err(StoreError::Full), "the table is full");
@@ -76,7 +83,7 @@ fn the_handles_of_an_ended_owner_are_closed_and_its_place_reused() {
 
 #[test]
 fn nobody_ended_closes_nothing() {
-    let mut s = Store::new();
+    let mut s = store();
     let fd = open(&mut s, "/data/f", A).expect("open");
     assert_eq!(s.close_ended(|_| true), 0);
     assert!(s.close(fd, A).is_ok(), "A's handle is still open");
@@ -88,7 +95,7 @@ fn nobody_ended_closes_nothing() {
  */
 #[test]
 fn the_kernel_s_own_handles_are_never_closed() {
-    let mut s = Store::new();
+    let mut s = store();
     let k = open(&mut s, "/data/f", KERNEL).expect("open");
     let a = open(&mut s, "/data/f", A).expect("open");
     assert_eq!(s.close_ended(|_| false), 1, "only A's handle");

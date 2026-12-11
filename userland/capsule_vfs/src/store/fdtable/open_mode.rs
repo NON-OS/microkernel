@@ -28,6 +28,9 @@ pub struct OpenMode {
     pub append: bool,
     /// The handle may write.
     pub writable: bool,
+    /// The caller means to write (O_WRITE): a file without its write bit is
+    /// refused at the open, not at the first write.
+    pub demand: bool,
 }
 
 impl OpenMode {
@@ -53,6 +56,11 @@ impl OpenMode {
         append: bool,
         writable: bool,
     ) -> Self {
-        OpenMode { create, exclusive, truncate, append, writable }
+        OpenMode { create, exclusive, truncate, append, writable, demand: false }
+    }
+
+    /// The same, from a caller that means to write.
+    pub const fn demanding(self) -> Self {
+        OpenMode { demand: true, ..self }
     }
 }

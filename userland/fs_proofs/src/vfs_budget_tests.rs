@@ -57,7 +57,7 @@ fn fill(s: &mut Store, path: &str, pid: u32, chunk: usize) -> usize {
 
 #[test]
 fn writes_stop_at_the_budget_and_the_store_goes_on() {
-    let mut s = Store::new();
+    let mut s = installs::store();
     let mut i = 0;
     loop {
         let wrote = fill(&mut s, &format!("/tmp/big{i}"), A, 4 * MIB);
@@ -80,7 +80,7 @@ fn writes_stop_at_the_budget_and_the_store_goes_on() {
 
 #[test]
 fn the_allocation_never_passes_the_budget_under_small_writes() {
-    let mut s = Store::new();
+    let mut s = installs::store();
     let mut i = 0;
     while fill(&mut s, &format!("/tmp/f{i}"), A, 4096) == FILE {
         i += 1;
@@ -93,7 +93,7 @@ fn the_allocation_never_passes_the_budget_under_small_writes() {
 
 #[test]
 fn a_copy_past_the_budget_is_refused_whole() {
-    let mut s = Store::new();
+    let mut s = installs::store();
     for i in 0..2 {
         assert_eq!(installs::put(&mut s, &format!("/tmp/c{i}"), 64 * MIB), 64 * MIB);
     }
@@ -104,7 +104,7 @@ fn a_copy_past_the_budget_is_refused_whole() {
 
 #[test]
 fn a_truncate_that_grows_past_the_budget_is_refused() {
-    let mut s = Store::new();
+    let mut s = installs::store();
     for i in 0..2 {
         assert_eq!(installs::put(&mut s, &format!("/tmp/t{i}"), 64 * MIB), 64 * MIB);
     }
@@ -115,7 +115,7 @@ fn a_truncate_that_grows_past_the_budget_is_refused() {
 
 #[test]
 fn one_owner_creates_at_most_its_names() {
-    let mut s = Store::new();
+    let mut s = installs::store();
     let base = s.names_of(A);
     let mut made = 0;
     while name(&mut s, &format!("/tmp/n{made}"), A).is_ok() {
@@ -131,7 +131,7 @@ fn one_owner_creates_at_most_its_names() {
 
 #[test]
 fn the_kernel_is_not_held_to_a_name_share() {
-    let mut s = Store::new();
+    let mut s = installs::store();
     for i in 0..NAMES_PER_OWNER + 8 {
         assert!(s.mkdir(&format!("/k{i}"), KERNEL).is_ok(), "kernel dir {i}");
     }
@@ -139,7 +139,7 @@ fn the_kernel_is_not_held_to_a_name_share() {
 
 #[test]
 fn a_tree_copy_past_the_name_share_adds_nothing() {
-    let mut s = Store::new();
+    let mut s = installs::store();
     assert!(s.mkdir("/src", B).is_ok());
     for i in 0..8 {
         name(&mut s, &format!("/src/f{i}"), B).expect("source");

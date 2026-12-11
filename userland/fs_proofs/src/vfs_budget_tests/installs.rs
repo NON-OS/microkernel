@@ -22,7 +22,7 @@ use crate::vfs_store::{Store, StoreError, DATA_BYTES_MAX};
 
 #[test]
 fn installing_bytes_is_held_to_the_budget_too() {
-    let mut s = Store::new();
+    let mut s = store();
     for i in 0..2 {
         assert_eq!(put(&mut s, &format!("/tmp/i{i}"), 64 * MIB), 64 * MIB);
     }
@@ -33,12 +33,20 @@ fn installing_bytes_is_held_to_the_budget_too() {
 
 #[test]
 fn the_kernels_staged_files_leave_clients_the_whole_budget() {
-    let mut s = Store::new();
+    let mut s = store();
     let staged = vec![1u8; 60 * MIB];
     assert!(s.install_bytes("/capsules/staged", 0, &staged, KERNEL).is_ok());
     let got: usize = (0..3).map(|i| fill(&mut s, &format!("/tmp/c{i}"), A, 8 * MIB)).sum();
     assert!(got >= 2 * 64 * MIB, "clients got {got} bytes beside the staged files");
     assert!(s.held_except(None) <= DATA_BYTES_MAX);
+}
+
+/// A store with /tmp, made by the kernel so no share of a test owner counts
+/// it: a file is made only in a directory that is there.
+pub(super) fn store() -> Store {
+    let mut s = Store::new();
+    s.mkdir("/tmp", KERNEL).expect("tmp");
+    s
 }
 
 /// Write `bytes` to a new file of A in 8 MiB pieces, stopping at a refusal.

@@ -22,6 +22,13 @@ use crate::vfs_store::{Store, StoreError};
 const MINE: u32 = 7;
 const THEIRS: u32 = 8;
 
+/// A store with /data, made by the kernel so no share of a test owner counts it.
+fn store() -> Store {
+    let mut s = Store::new();
+    s.mkdir("/data", 0).expect("data");
+    s
+}
+
 fn put(store: &mut Store, path: &str, pid: u32, data: &[u8]) {
     let fd = store.open(path, pid, crate::store::OpenMode::REPLACE).expect("open create");
     store.write(fd, pid, data).expect("write");
@@ -30,7 +37,7 @@ fn put(store: &mut Store, path: &str, pid: u32, data: &[u8]) {
 
 #[test]
 fn the_creator_may_persist_its_file_and_nobody_else_may() {
-    let mut s = Store::new();
+    let mut s = store();
     put(&mut s, "/data/wallet.vault", MINE, b"sealed");
     assert_eq!(s.persistable("/data/wallet.vault", MINE), Ok(b"sealed".to_vec()));
     assert_eq!(s.persistable("/data/wallet.vault", THEIRS), Err(StoreError::AccessDenied));
@@ -39,7 +46,7 @@ fn the_creator_may_persist_its_file_and_nobody_else_may() {
 
 #[test]
 fn a_copy_belongs_to_whoever_copied_it() {
-    let mut s = Store::new();
+    let mut s = store();
     put(&mut s, "/data/a", MINE, b"x");
     s.copy("/data/a", "/data/b", false, THEIRS).expect("copied");
     assert!(s.persistable("/data/b", THEIRS).is_ok());
@@ -49,7 +56,7 @@ fn a_copy_belongs_to_whoever_copied_it() {
 
 #[test]
 fn rewriting_a_file_does_not_change_who_owns_it() {
-    let mut s = Store::new();
+    let mut s = store();
     put(&mut s, "/data/a", MINE, b"one");
     put(&mut s, "/data/a", MINE, b"two");
     assert_eq!(s.persistable("/data/a", MINE), Ok(b"two".to_vec()));
