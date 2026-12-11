@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The ladder reads the classes the ABI names, lays each class set the
-way the launcher can, ends each boot at the rate of its last member, refuses
+way the launcher can, ends each boot at the timed run of its last member, refuses
 to start with the file of a member missing, and tabulates the lines of the gate."""
 
 import os
@@ -22,6 +22,7 @@ import tempfile
 import unittest
 
 from .plan import argv, expect, missing
+from .speed import failures, speed_table, speeds
 from .summary import records, rows, table, twice
 from .table import MEMORY, classes, files
 
@@ -46,7 +47,7 @@ class Ladder(unittest.TestCase):
         self.assertEqual(args[args.index("--model") + 1], "coder-7b")
         self.assertEqual(args[args.index("--with") + 1], "/m/DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf")
         self.assertEqual(args[args.index("--mem") + 1], "8192M")
-        self.assertEqual(args[-1], "class 8g r1-qwen-7b: determinism rate")
+        self.assertEqual(args[-1], "[TIDE-SPEED] class 8g r1-qwen-7b:")
         self.assertIn("--fresh", args)
         with self.assertRaises(ValueError):
             argv(c8, set(), set_files, "/m", "/img", "/s.log", 8, 600)
@@ -71,7 +72,17 @@ class Ladder(unittest.TestCase):
         self.assertIn("| 8g | 8192M | 8g (5619) | coder-7b | 4 | 8 | 4.00 | 4 of 4 | 0 |", out)
         self.assertIn("| 4g | 4096M | none | - | 0 | 0 | - | 0 of 0 | 1 |", out)
         self.assertEqual(expect("4g", [("coder-1.5b", "all", "streamed")]),
-                         "class 4g coder-1.5b: determinism rate")
+                         "[TIDE-SPEED] class 4g coder-1.5b:")
+
+    def test_the_timed_runs_become_their_table(self):
+        serial = ("[TIDE-SPEED] class 8g coder-7b: prompt 512 tokens, first token 2048 ms, "
+                  "250.00 tokens/s prompt; 128 tokens in 6400 ms, 20.00 tokens/s decode\n"
+                  "[TIDE-SPEED] class 8g r1-qwen-7b: failed at wave: errno -5\n")
+        self.assertEqual(speeds(serial), [("8g", "coder-7b", 512, 2048, "250.00", 128, 6400, "20.00")])
+        self.assertEqual(failures(serial), [("8g", "r1-qwen-7b", "wave", -5)])
+        out = speed_table([("8g", "8192M", 0, serial)])
+        self.assertIn("| 8g | 8192M | coder-7b | 512 | 2048 | 250.00 | 128 | 20.00 |", out)
+        self.assertIn("| 8g | 8192M | r1-qwen-7b | failed at wave, errno -5 |", out)
 
 
     def test_two_machines_agree_record_for_record(self):
