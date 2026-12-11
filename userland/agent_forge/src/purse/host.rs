@@ -16,17 +16,20 @@
 
 //! The keyring on the host: the allowance table of the keyring capsule and
 //! refusal log (nonos_allowance), held in process. It checks and counts a
-//! payment exactly as the capsule does; it signs nothing, since on the host
-//! no chain is paid.
+//! payment exactly as the capsule does; it pays no chain. It signs a
+//! Statement as op 30 does, with the operator key it was given, if any.
 
 use nonos_allowance::{Allowance, Log, Refusal, Table};
 
 use super::keyring::Keyring;
+use super::statement::{address, digest, Machine, Signed, Statement};
 
 #[derive(Default)]
 pub struct HostKeyring {
     pub table: Table,
     pub log: Log,
+    /// The machine operator key; none, and it signs nothing.
+    pub operator: Option<[u8; 32]>,
 }
 
 impl Keyring for HostKeyring {
@@ -50,5 +53,18 @@ impl Keyring for HostKeyring {
                 Err(why)
             }
         }
+    }
+
+    fn sign_statement(&mut self, machine: &Machine, s: &Statement) -> Result<Signed, String> {
+        let key = self.operator.as_ref().ok_or("the keyring holds no operator key")?;
+        let public = nonos_secp256k1::public_key_from_secret(key).ok_or("the key is not one")?;
+        let (domain_separator, struct_hash) = (machine.separator()?, s.struct_hash());
+        let digest = digest(&domain_separator, &struct_hash);
+        let sig = nonos_secp256k1::sign(key, &digest).ok_or("the key did not sign")?;
+        let mut signature = [0u8; 65];
+        signature[..32].copy_from_slice(&sig.r);
+        signature[32..64].copy_from_slice(&sig.s);
+        signature[64] = sig.recovery_id + 27;
+        Ok(Signed { signer: address(&public), domain_separator, struct_hash, digest, signature })
     }
 }

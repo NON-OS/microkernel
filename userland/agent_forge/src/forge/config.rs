@@ -20,6 +20,8 @@ use std::path::PathBuf;
 
 use agent_graph::{Allowance, Unit};
 
+use crate::purse::Machine;
+
 #[derive(Clone, Debug)]
 pub struct Config {
     /// The model of each role, in `Role::ALL` order.
@@ -38,6 +40,9 @@ pub struct Config {
     pub pay: Vec<[u8; 20]>,
     /// Toolchains the boxes may run, each bound read-only at its own path.
     pub tools: Vec<PathBuf>,
+    /// The bonded machine the receipt of a shipped run is signed for; none, and
+    /// the package ships with no signed receipt.
+    pub machine: Option<Machine>,
 }
 
 impl Config {
@@ -55,6 +60,7 @@ impl Config {
             seed: 1,
             pay: Vec::new(),
             tools: Vec::new(),
+            machine: None,
         }
     }
 }

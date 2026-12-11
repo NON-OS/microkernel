@@ -15,14 +15,16 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What an agent may pay: the keyring each run asks, and the payments its
-//! agents ask for.
+//! agents ask for; and the Statements the keyring signs for the machine.
 
 mod agent;
 mod asked;
 mod host;
 mod keyring;
+mod statement;
 
 pub use agent::agent_id;
 pub use asked::{asked, Asked};
 pub use host::HostKeyring;
 pub use keyring::Keyring;
+pub use statement::{address, digest, keccak, Machine, Signed, Statement, RECEIPT, STATEMENT_TYPE};

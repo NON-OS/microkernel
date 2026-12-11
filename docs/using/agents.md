@@ -38,6 +38,7 @@ forge run <project> <run> --approve <seal root> --approver <your key> \
 - An agent may pay only through the keyring, within the NOX limit and to the recipients its owner allowed; anything else is refused and kept in the refusal log of the keyring.
 - A run that was interrupted, by a crash or a power cut, goes on with `--resume on`: the forge replays its log, puts the attempt it stopped in back to its base, and carries on from there. A log that does not replay is not resumed.
 - When every task has merged, the project ships: `package/` holds the tree and a manifest naming the graph, the seal root, the tree and the logs by their hashes.
+- With `--machine <id> --release <imageId> --attestation <n> --chain <id> [--bond <address>]`, the ship is also asserted by your bonded machine: a RECEIPT Statement (`abi/NOX_WORK_V1.md` section 4) whose body is the package hash, signed by the keyring with the operator key of the machine (`--operator <key file>` on the host), in `package/RECEIPT.json`. If the keyring will not sign, the run does not ship.
 
 The models file names each model and its engine, one per line: `<name> <gguf>` for the server of llama.cpp, `<name> <gguf> <lora gguf>` with a fine-tuned adapter, `<name> tide <gguf>` for Tide, the NONOS engine. `--tools` binds toolchains such as Rust into every box, read-only.
 

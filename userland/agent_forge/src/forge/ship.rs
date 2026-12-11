@@ -16,7 +16,7 @@
 
 //! What a run leaves: a verified example for each merged task, and when
 //! every task merged, the package of the green tree with the hashes that
-//! name what it was built against.
+//! name what it was built against, and its signed receipt.
 
 use std::fs;
 
@@ -28,6 +28,7 @@ use nonos_hash::sha256;
 use serde_json::json;
 
 use super::error::ForgeError;
+use super::receipt::receipt;
 use super::steps::Work;
 use crate::engine::{Engine, Message};
 use crate::nevl::Body;
@@ -84,6 +85,7 @@ pub fn ship<E: Engine>(w: &mut Work<E>) -> Result<[u8; 32], ForgeError> {
     });
     let manifest = manifest.to_string();
     fs::write(dir.join("MANIFEST.json"), &manifest)?;
+    receipt(w, graph, package)?;
     w.rec.emit(PROJECT, 0, Event::Shipped { tree, package })?;
     // NEVL names an artifact and a receipt by their SHA-256: the manifest,
     // which names the package, and the NTGE log, which is the receipt of the run.

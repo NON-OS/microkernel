@@ -25,6 +25,7 @@ mod error;
 mod guard;
 mod pay;
 mod plan;
+mod receipt;
 mod recorder;
 mod resume;
 mod run;

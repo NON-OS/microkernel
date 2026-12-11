@@ -619,6 +619,8 @@
    "userland/nonos_allowance",
    "userland/nonos_hash",
    "userland/nonos_linux_policy",
+   "userland/nonos_nox_config",
+   "userland/nonos_secp256k1",
    "userland/tide_abi",
    "userland/tide_bench",
    "userland/tide_engine",

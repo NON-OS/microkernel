@@ -32,6 +32,8 @@ pub enum ForgeError {
     Plan(String),
     /// An interrupted run that cannot be taken up again, and why.
     Resume(String),
+    /// The keyring signed no receipt for the shipped run, and why.
+    Receipt(String),
 }
 
 impl fmt::Display for ForgeError {
@@ -41,6 +43,7 @@ impl fmt::Display for ForgeError {
             ForgeError::Refused(r) => write!(f, "the replay refused record {}: {}", r.seq, r.why),
             ForgeError::Engine(e) => write!(f, "{e}"),
             ForgeError::Plan(why) => write!(f, "no plan: {why}"),
+            ForgeError::Receipt(why) => write!(f, "no signed receipt: {why}"),
             ForgeError::Resume(why) => write!(f, "the run cannot be resumed: {why}"),
         }
     }

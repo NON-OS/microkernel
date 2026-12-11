@@ -23,6 +23,7 @@ use std::path::Path;
 use std::time::Instant;
 
 use super::args::Args;
+use super::machine::keyring;
 use super::run::{config, engine};
 use crate::bench::{grade, projects, summary, tokens, BenchProject, Entry};
 use crate::engine::Engines;
@@ -48,7 +49,10 @@ pub fn bench(a: &Args, suite: &Path, runs: &Path) -> Result<String, String> {
             .and_then(|v| Entry::from_json(&v))
         {
             Some(e) if a.get("resume") == Some("on") => e,
-            _ => one(&mut llama, &cfg, &p, &dir, approver, a.get("resume") == Some("on"))?,
+            _ => {
+                let resume = a.get("resume") == Some("on");
+                one(&mut llama, &cfg, &p, &dir, approver, resume, &mut keyring(a)?)?
+            }
         };
         eprintln!(
             "{} tier {} autonomous {} ({}/{} sealed)",
@@ -78,6 +82,7 @@ fn one(
     dir: &Path,
     approver: [u8; 32],
     resume: bool,
+    keyring: &mut HostKeyring,
 ) -> Result<Entry, String> {
     // A run an interrupted pass left is taken up when asked; otherwise it
     // is replaced whole.
@@ -93,7 +98,6 @@ fn one(
         approver,
         base: &Tree::default(),
     };
-    let keyring = &mut HostKeyring::default();
     let outcome = match resume {
         true => resume_project(llama, keyring, cfg, dir, &order),
         false => run_project(llama, keyring, cfg, dir, &order),

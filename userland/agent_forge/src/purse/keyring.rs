@@ -15,9 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The keyring as the forge sees it: the owner allows each agent, and each
-//! payment an agent asks for is granted or refused by the keyring alone.
+//! payment an agent asks for is granted or refused by the keyring alone. It
+//! also signs the Statements of the machine, so no key is ever in the forge.
 
 use nonos_allowance::{Allowance, Refusal};
+
+use super::statement::{Machine, Signed, Statement};
 
 pub trait Keyring {
     /// The allowance of the owner for one agent.
@@ -29,4 +32,6 @@ pub trait Keyring {
         recipient: &[u8; 20],
         amount: u128,
     ) -> Result<(), Refusal>;
+    /// Signs `s` with the operator key of `machine`, or says why not.
+    fn sign_statement(&mut self, machine: &Machine, s: &Statement) -> Result<Signed, String>;
 }

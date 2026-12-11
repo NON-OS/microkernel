@@ -22,6 +22,7 @@ mod nevl_tests;
 mod pack_tests;
 mod package_tests;
 mod plan_tests;
+mod receipt_tests;
 mod recover_tests;
 mod resume_tests;
 mod sealed_tests;
