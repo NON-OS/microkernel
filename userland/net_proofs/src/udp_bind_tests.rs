@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! net.udp's ports: one client's share of them, and the ports of clients
+//! the ports of the net.udp: one client share of them, and the ports of clients
 //! that ended without unbinding.
 
 use crate::udp_binds::bind::BindEntry;
@@ -24,11 +24,8 @@ fn bind(t: &mut BindTable, pid: u32, port: u16) -> Result<(), TableError> {
     t.insert(BindEntry::new(pid, port))
 }
 
-#[test]
-#[allow(clippy::assertions_on_constants)] // the relation is the point
-fn one_client_never_holds_every_port() {
-    assert!(BINDS_PER_PID < MAX_BINDS);
-}
+// One client never holds every port, checked when the tests build.
+const _: () = assert!(BINDS_PER_PID < MAX_BINDS);
 
 #[test]
 fn a_client_stops_at_its_share_and_others_still_bind() {

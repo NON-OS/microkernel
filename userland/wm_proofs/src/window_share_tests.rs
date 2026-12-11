@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One client's share of the window manager's table: it opens at most half
+//! One client share of the table of the window manager: it opens at most half
 //! the windows, so every other program can still open one.
 
 use crate::window::table::{MAX_WINDOWS, PER_OWNER};
@@ -36,14 +36,11 @@ fn window(owner_pid: u32, window_id: u32) -> Window {
     }
 }
 
-#[test]
-#[allow(clippy::assertions_on_constants)] // the relation is the point
-fn one_client_never_holds_every_window() {
-    assert!(PER_OWNER < MAX_WINDOWS);
-}
+// One client never holds every window, checked when the tests build.
+const _: () = assert!(PER_OWNER < MAX_WINDOWS);
 
 /*
- * Window ids are the client's own, so one client could open every place in
+ * Window ids are the client, so one client could open every place in
  * the table under ids of its choosing, and every later window on the machine
  * was refused while it ran.
  */

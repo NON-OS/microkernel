@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! net.nym's session table: one client holds at most half of it, and the
-//! sessions of a client that ended are closed while a living client's stay.
+//! the session table of the net.nym: one client holds at most half of it, and the
+//! sessions of a client that ended are closed while the stay of a living client.
 
 use crate::state::table::{Table, TableError, PER_OWNER, TABLE_CAP};
 use crate::state::{Gateway, Transport};
@@ -87,8 +87,5 @@ fn living_clients_keep_their_sessions_and_an_emptied_table_is_idle() {
     assert!(t.idle(), "the directory refresh may run again");
 }
 
-#[test]
-#[allow(clippy::assertions_on_constants)] // the relation is the point
-fn one_client_never_holds_every_session() {
-    assert!(PER_OWNER < TABLE_CAP);
-}
+// One client never holds every session, checked when the tests build.
+const _: () = assert!(PER_OWNER < TABLE_CAP);

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Half-open connections, a SYN answered and the handshake never finished,
-//! hold a listener's few places for a bounded time and never the machine's.
+//! hold the few places of a listener for a bounded time and those of never the machine.
 
 use crate::peer::{connect, fresh, request, sent, set_auto, state_of, Auto, Seg};
 use crate::peer::{inject, ACK, PEER_ISS, SYN};
@@ -43,7 +43,7 @@ fn syn_from(sport: u16) {
     while drain_one() {}
 }
 
-/// The ACK that finishes `sport`'s handshake, from the SYN-ACK it was sent.
+/// The ACK that finishes `sport` handshake, from the SYN-ACK it was sent.
 fn finish(sport: u16, synack_seq: u32) {
     let mut s =
         Seg::from_peer(PORT, PEER_ISS.wrapping_add(1), synack_seq.wrapping_add(1), ACK, &[]);
@@ -74,14 +74,12 @@ fn at(ms: u64) {
     nonos_libc::set_time(ms as i64);
 }
 
-#[test]
-#[allow(clippy::assertions_on_constants)] // the bound is the point
-fn the_half_open_bound_leaves_room_for_every_other_connection() {
+// The half open bound leaves room for every other connection, checked when the tests build.
+const _: () =
     assert!(HALF_OPEN_MAX + 1 < MAX_CONN_PER_PID, "a listener and its half-open entries fit");
-}
 
 /*
- * Every application's sockets reach net.tcp as one owner. Before, each SYN
+ * The sockets of every application reach net.tcp as one owner. Before, each SYN
  * left an entry that never ended, so at most thirty-one forged SYNs to any
  * listening port refused every later connection, outgoing ones included.
  */

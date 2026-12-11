@@ -23,7 +23,7 @@ const A: u32 = 30;
 const B: u32 = 31;
 
 /*
- * Ids are sequential, so any client could feed, pause or close another's
+ * Ids are sequential, so any client could feed, pause or close another
  * stream by guessing its id.
  */
 #[test]
@@ -62,8 +62,5 @@ fn an_ended_client_s_streams_are_closed_and_a_living_one_s_kept() {
     assert_eq!(t.reap(|_| true), 0);
 }
 
-#[test]
-#[allow(clippy::assertions_on_constants)] // the relation is the point
-fn one_client_never_holds_every_slot() {
-    assert!(PER_OWNER < MAX_STREAMS);
-}
+// One client never holds every slot, checked when the tests build.
+const _: () = assert!(PER_OWNER < MAX_STREAMS);
