@@ -20,12 +20,12 @@ use core::mem::size_of;
 
 use alloc::vec;
 
-use nonos_libc::{mk_proc_stat, ProcStatEntry, ProcStatHeader};
+use nonos_libc::{slice::bytes::proc_stat_into, ProcStatEntry, ProcStatHeader};
 
 /* Bytes of memory; `None` when the kernel would not say. */
 pub fn memory() -> Option<u64> {
     let mut buf = vec![0u8; size_of::<ProcStatHeader>() + size_of::<ProcStatEntry>()];
-    if mk_proc_stat(buf.as_mut_ptr(), 1) < 0 {
+    if proc_stat_into(&mut buf[..]) < 0 {
         return None;
     }
     // SAFETY: the kernel wrote a whole header at the start of the buffer,

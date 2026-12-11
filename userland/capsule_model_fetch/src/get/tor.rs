@@ -20,7 +20,7 @@
  * the Terminal and the card of the store say how far it has got.
  */
 
-use nonos_libc::{mk_idle_ms, mk_ipc_call_timeout, mk_uptime_ms};
+use nonos_libc::{mk_idle_ms, ipc_call, mk_uptime_ms};
 use nonos_socket::lookup;
 
 use super::tor_wait::{decide, line, read, Heard, Wait, GAP_MS, STATUS_ASK};
@@ -75,7 +75,7 @@ pub fn ready(total: u64, done: u64) -> Result<Route, Refusal> {
 /* Ask net.anon how far it has got: what it said, and whether it answered at all. */
 fn ask(port: u32) -> (Option<Heard>, bool) {
     let mut rx = [0u8; 16];
-    let n = mk_ipc_call_timeout(port as u64, [STATUS_ASK].as_ptr(), 1, rx.as_mut_ptr(), rx.len(), ASK_MS);
+    let n = ipc_call(port as u64, &[STATUS_ASK][..1], &mut rx[..], ASK_MS);
     match usize::try_from(n) {
         Ok(n) if n > 0 => (read(&rx[..n.min(rx.len())]), true),
         _ => (None, false),

@@ -23,7 +23,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 const MAGIC: u32 = 0x414E_4F31;
 const VERSION: u16 = 1;
@@ -52,14 +52,7 @@ pub fn call(port: u32, op: u16, body: &[u8]) -> Result<(u16, Vec<u8>), ()> {
     req.extend_from_slice(&(body.len() as u32).to_le_bytes());
     req.extend_from_slice(body);
     let mut rx = vec![0u8; HDR + PAYLOAD_MAX];
-    let n = mk_ipc_call_timeout(
-        port as u64,
-        req.as_ptr(),
-        req.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        CALL_MS,
-    );
+    let n = ipc_call(port as u64, &req, &mut rx[..], CALL_MS);
     if n < HDR as i64 || rx[..4] != MAGIC.to_le_bytes() {
         return Err(());
     }

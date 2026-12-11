@@ -19,15 +19,15 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::mk_args;
+use nonos_libc::slice::bytes::args_into;
 
 pub fn words() -> Vec<Vec<u8>> {
-    let need = mk_args(core::ptr::null_mut(), 0);
+    let need = args_into(&mut []);
     if need <= 0 {
         return Vec::new();
     }
     let mut blob = vec![0u8; need as usize];
-    let got = mk_args(blob.as_mut_ptr(), blob.len());
+    let got = args_into(&mut blob[..]);
     if got < 0 {
         return Vec::new();
     }

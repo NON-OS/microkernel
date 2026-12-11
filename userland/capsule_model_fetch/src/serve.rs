@@ -29,7 +29,7 @@
 
 use core::sync::atomic::{AtomicI64, AtomicU64, AtomicU8, Ordering::Relaxed};
 
-use nonos_libc::{mk_idle_ms, mk_ipc_recv_from, mk_ipc_reply, mk_uptime_ms};
+use nonos_libc::{mk_idle_ms, ipc_recv_from, ipc_reply, mk_uptime_ms};
 
 use crate::status_wire::{Status, ASK, BROKEN, FETCHING, STARTING};
 
@@ -113,7 +113,7 @@ pub fn answer() {
     let mut buf = [0u8; 16];
     for _ in 0..AT_ONCE {
         let mut from = 0u32;
-        let n = mk_ipc_recv_from(PORT, buf.as_mut_ptr(), buf.len(), 1, &mut from);
+        let n = ipc_recv_from(PORT, &mut buf[..], 1, &mut from, None);
         if n <= 0 || from == 0 {
             return;
         }
@@ -125,7 +125,7 @@ pub fn answer() {
                 s.stage = STARTING;
             }
             let out = s.encode();
-            let _ = mk_ipc_reply(from, out.as_ptr(), out.len());
+            let _ = ipc_reply(from, &out);
         }
     }
 }
