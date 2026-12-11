@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Linux x86_64 numbers for the scheduler calls and the other epoll forms.
+//! Linux x86_64 numbers for the scheduler and I/O priority calls and the
+//! other epoll forms.
 //! Same contract as `nr`, which re-exports them.
 
 pub const SCHED_SETPARAM: u64 = 142;
@@ -26,4 +27,6 @@ pub const SCHED_GET_PRIORITY_MIN: u64 = 147;
 pub const SCHED_RR_GET_INTERVAL: u64 = 148;
 pub const SCHED_SETAFFINITY: u64 = 203;
 pub const EPOLL_CREATE: u64 = 213;
+pub const IOPRIO_SET: u64 = 251;
+pub const IOPRIO_GET: u64 = 252;
 pub const EPOLL_PWAIT2: u64 = 441;

@@ -44,6 +44,10 @@ pub mod rlimit_same;
 
 #[path = "../../capsule_linux/src/linux/call/sched/interval_value.rs"]
 pub mod rr_interval;
+
+#[path = "../../capsule_linux/src/linux/call/process/ids/ioprio_word.rs"]
+pub mod ioprio_word;
+
 #[path = "../../capsule_linux/src/linux/file/owner/timeval.rs"]
 pub mod timeval;
 

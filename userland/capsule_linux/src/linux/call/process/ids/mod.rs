@@ -14,22 +14,26 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Process ids, groups, nice values and execution domain for the guest.
+//! Process ids, groups, nice values, I/O priority and execution domain for the guest.
 
 /*
  * Who the guest is beyond its uid: its three ids, its groups, its nice
- * value, and its execution domain.
+ * value and I/O priority, and its execution domain.
  *
  * Every id the personality reports is that of root, and a guest holds no
  * capability (capget is refused), so the rule of Linux for a process without
  * CAP_SETUID applies: it may set an id only to one it already has, which
- * here is 0. A nice value is kept and reported, not acted on: the
- * family threads are scheduled by NONOS, which does not read it.
+ * here is 0. A nice value and an I/O priority are kept and reported, not
+ * acted on: the threads of the family and their I/O are ordered by
+ * NONOS, which reads neither.
  */
 
 mod creds;
+mod ioprio;
+mod ioprio_word;
 mod nice;
 mod who;
 
 pub use creds::{getgroups, getres, personality, setfs, setgroups, setres};
+pub use ioprio::{ioprio_get, ioprio_set};
 pub use nice::{getpriority, nice_of, setpriority};

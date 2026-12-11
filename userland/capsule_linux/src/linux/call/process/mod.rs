@@ -25,6 +25,7 @@ pub(super) mod ids;
 pub(super) mod usage;
 
 pub use ids::{
-    getgroups, getpriority, getres, nice_of, personality, setfs, setgroups, setpriority, setres,
+    getgroups, getpriority, getres, ioprio_get, ioprio_set, nice_of, personality, setfs, setgroups,
+    setpriority, setres,
 };
 pub use usage::{getrusage, mine as usage_of, sysinfo, times};
