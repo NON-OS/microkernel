@@ -46,8 +46,7 @@ pub use context::{
 };
 #[cfg(target_arch = "x86_64")]
 pub use transitions::{
-    exec_process, jump_to_usermode, restore_user_context_iretq, return_to_usermode,
-    sysret_to_usermode,
+    jump_to_usermode, restore_user_context_iretq, return_to_usermode, sysret_to_usermode,
 };
 
 /// The window in which the kernel may touch user memory. Unlike everything
@@ -55,6 +54,6 @@ pub use transitions::{
 /// default and both need the same narrow, explicit opening.
 pub use crate::arch::user_access::with_user_access;
 pub use types::{
-    BlockReason, ExecContext, FpuState, InterruptFrame, KernelStack, ThreadControlBlock,
-    ThreadState, UserContext,
+    BlockReason, FpuState, InterruptFrame, KernelStack, ThreadControlBlock, ThreadState,
+    UserContext,
 };

@@ -41,20 +41,7 @@ impl ThreadGroup {
         }
     }
 
-    pub fn remove_thread(&self, tid: Pid) {
-        let mut threads = self.threads.write();
-        if let Some(pos) = threads.iter().position(|&t| t == tid) {
-            threads.remove(pos);
-            drop(threads);
-            self.active_threads.fetch_sub(1, Ordering::AcqRel);
-        }
-    }
-
     pub fn thread_count(&self) -> u32 {
         self.active_threads.load(Ordering::Acquire)
-    }
-
-    pub fn is_leader(&self, tid: Pid) -> bool {
-        tid == self.tgid
     }
 }

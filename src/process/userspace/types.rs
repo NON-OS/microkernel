@@ -19,7 +19,7 @@ use alloc::boxed::Box;
 
 pub use super::constants::*;
 pub use super::fpu::FpuState;
-pub use super::frames::{ExecContext, InterruptFrame, UserContext};
+pub use super::frames::{InterruptFrame, UserContext};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]

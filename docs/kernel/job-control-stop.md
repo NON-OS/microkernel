@@ -51,8 +51,6 @@ The stop also covers only the one pid, not the other threads in its group.
 
 So the call does not reuse these functions. Nothing calls them, either.
 
-- `ProcessManager::pause_process` (`src/process/manager.rs:50-52`) has no
-  caller.
 - `stop_process`, `resume_process` and `resume_process_by_pid`
   (`src/process/api.rs:76-86`) have no caller.
 - `resume_and_switch` (`src/process/core/suspend.rs:153`) has no caller.

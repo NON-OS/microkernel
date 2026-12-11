@@ -148,7 +148,6 @@ pub struct ProcessControlBlock {
     pub umask: Mutex<u32>,
     pub root_dir: Mutex<String>,
     pub cwd: Mutex<String>,
-    pub clear_child_tid: AtomicU64,
     pub set_child_tid: AtomicU64,
     pub tls_base: AtomicU64,
     /// The name the program gave this thread (thread_label.rs); never a
@@ -161,8 +160,6 @@ pub struct ProcessControlBlock {
     pub memory_info: Mutex<ProcessMemoryInfo>,
     pub creds: Mutex<ProcessCredentials>,
     pub io_stats: Mutex<ProcessIoStats>,
-    pub tty_nr: AtomicU32,
-    pub tty_pgrp: AtomicI32,
     pub flags: AtomicU64,
     pub nice: AtomicI32,
     pub thread_count: AtomicU32,
@@ -275,10 +272,5 @@ impl ProcessControlBlock {
     pub fn terminate(&self, code: i32) {
         self.exit_code.store(code, Ordering::Relaxed);
         *self.state.lock() = ProcessState::Terminated(code);
-    }
-
-    #[inline]
-    pub fn is_group_leader(&self) -> bool {
-        self.thread_group.as_ref().map(|tg| tg.is_leader(self.pid)).unwrap_or(true)
     }
 }

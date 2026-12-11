@@ -17,7 +17,6 @@
 use super::pcb::ProcessControlBlock;
 use core::sync::atomic::Ordering;
 
-
 impl ProcessControlBlock {
     pub fn capability_token(&self) -> crate::syscall::capabilities::CapabilityToken {
         (**self.capability_token.read()).clone()
@@ -41,17 +40,6 @@ impl ProcessControlBlock {
     #[inline]
     pub fn revocation_epoch(&self) -> u64 {
         self.revocation_epoch.load(Ordering::Acquire)
-    }
-
-
-    pub fn on_thread_exit(&self) {
-        let clear_tid_ptr = self.clear_child_tid.load(Ordering::Acquire);
-        if clear_tid_ptr != 0 {
-            let _ = crate::usercopy::write_user_value::<u32>(clear_tid_ptr, &0);
-        }
-        if let Some(ref tg) = self.thread_group {
-            tg.remove_thread(self.pid);
-        }
     }
 
     pub fn reply_inbox(&self) -> Option<super::inbox_name::InboxName> {

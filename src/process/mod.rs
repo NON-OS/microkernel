@@ -28,7 +28,6 @@ pub mod foreign;
 #[path = "foreign_absent.rs"]
 pub mod foreign;
 pub mod job;
-pub mod manager;
 pub mod mmap_va;
 pub mod operations_exec;
 #[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
@@ -58,17 +57,10 @@ pub use core::{
     ProcessTimeInfo, ThreadGroup, CURRENT_PID, INTERRUPT_SAVED_CONTEXTS,
     INTERRUPT_SAVED_FPU_STATES, PROCESS_TABLE,
 };
-pub use manager::{
-    get_process_manager, init_process_manager, is_manager_initialized, ProcessManager,
-};
-pub use operations_exec::{
-    enumerate_all_processes, exec_fn, exec_process, exit_current_process, exit_thread,
-    get_all_processes, get_current_process, get_thread_count, get_thread_ids, set_umask,
-};
+pub use operations_exec::enumerate_all_processes;
 pub use types::Process;
 
 pub use api::{
-    current_uid, exit_status, get_current_pty, get_parent_pid, get_process, get_tty_pgrp, get_uid,
-    list_all_pids, release_controlling_tty, set_controlling_tty, set_tty_pgrp,
+    current_uid, exit_status, get_parent_pid, get_process, list_all_pids,
     terminate_current_with_signal, terminate_process_on_fault, with_process, with_process_mut,
 };

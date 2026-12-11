@@ -61,15 +61,3 @@ pub struct UserContext {
     pub fs_base: u64,
     pub gs_base: u64,
 }
-
-#[repr(C)]
-pub struct ExecContext {
-    pub entry: u64,
-    pub stack: u64,
-    pub pid: u64,
-    pub tid: u64,
-    pub cr3: u64,
-    pub argc: u64,
-    pub argv: u64,
-    pub envp: u64,
-}
