@@ -210,3 +210,7 @@ it; none won, so none is in the engine.
   its running softmax changes the order of the sums and so every class
   bits. Attention runs near the issue rate for its operation count: a
   later attempt has to start from fewer operations and keep the bits.
+- **AMX Q6_K with every tile per pair of groups.** The restructure that
+  gave AMX Q4_K 9.8% made Q6_K slower: pp2048 on the AMX class 143.5 to
+  132.9 tok/s (no pair of three faster), so AMX Q6_K keeps taking a tile
+  at a time.
