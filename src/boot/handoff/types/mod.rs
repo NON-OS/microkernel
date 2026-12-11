@@ -19,17 +19,18 @@ pub mod boot_media;
 pub mod constants;
 pub mod firmware;
 pub mod flag_names;
+pub mod floor_approval;
 pub mod framebuffer;
 pub mod handoff;
 pub mod info;
-pub mod map_window;
 mod layout;
+pub mod loader_measurement;
+pub mod map_window;
 pub mod memory;
 mod memory_read;
 pub mod refusal;
-pub mod floor_approval;
-pub mod rollback;
 mod refusal_says;
+pub mod rollback;
 pub mod security;
 
 pub use boot_evidence::{
@@ -40,12 +41,13 @@ pub use boot_media::{BootMedia, BOOT_MEDIA_LEN, BOOT_MEDIA_USB, MODULE_KIND_BOOT
 pub use constants::{flags, pixel_format, HANDOFF_MAGIC, HANDOFF_VERSION};
 pub use constants::{truncate_cmdline, validate_cmdline_len};
 pub use firmware::{FirmwareEntry, FirmwareHandoff, FirmwareType, MAX_FIRMWARE_ENTRIES};
+pub use floor_approval::{floor_approval_shaped, MODULE_KIND_FLOOR_APPROVAL};
 pub use framebuffer::FramebufferInfo;
 pub use handoff::BootHandoffV1;
 pub use info::{AcpiInfo, Module, Modules, SmbiosInfo, Timing};
+pub use loader_measurement::MODULE_KIND_LOADER_MEASUREMENT;
 pub use memory::{memory_type, MemoryMap, MemoryMapEntry};
 pub use refusal::{refusal, FbRefusal};
-pub use floor_approval::{floor_approval_shaped, MODULE_KIND_FLOOR_APPROVAL};
 pub use rollback::{RollbackRecord, MODULE_KIND_ROLLBACK, ROLLBACK_LEN};
 pub use security::{AttestPolicy, Measurements, RngSeed, ZkAttestation};
 

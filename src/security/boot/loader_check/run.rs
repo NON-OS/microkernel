@@ -16,7 +16,7 @@
 
 //! The check, run once on the way to userspace, and its line on the log.
 
-use nonos_boot_measure::gate::{measured, self_reported};
+use nonos_boot_measure::gate::{measured, self_reported, self_reported_measurement};
 
 use super::evidence::{gather, Evidence};
 use super::key::signed;
@@ -45,10 +45,14 @@ fn decide(e: Evidence) -> Verdict {
             Err(err) => Verdict::Refused(err.code()),
         };
     }
-    let Some(loader) = e.loader else {
-        return Verdict::NoEvidence;
+    // The loader file to hash, or else the measurement a loader the kernel
+    // cannot hash took of itself: the same word, the same root and slot.
+    let admitted = match (e.loader, e.measurement) {
+        (Some(loader), _) => self_reported(loader, record, trailer, signed),
+        (None, Some(m)) => self_reported_measurement(&m, record, trailer, signed),
+        (None, None) => return Verdict::NoEvidence,
     };
-    match self_reported(loader, record, trailer, signed) {
+    match admitted {
         Ok(a) => Verdict::SelfReported(a),
         Err(err) => Verdict::Refused(err.code()),
     }
