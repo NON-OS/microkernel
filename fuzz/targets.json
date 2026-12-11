@@ -441,6 +441,10 @@
       "target": "e1000e_rx"
     },
     {
+      "crate": "userland/e1000e_proofs",
+      "target": "e1000e_rx_reply"
+    },
+    {
       "crate": "userland/igb_proofs",
       "target": "igb_rx"
     },

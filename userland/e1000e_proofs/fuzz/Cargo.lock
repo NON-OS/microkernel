@@ -40,7 +40,9 @@ name = "e1000e_proofs-fuzz"
 version = "0.0.0"
 dependencies = [
  "e1000e_proofs",
+ "e1000e_proofs_libc_shim",
  "libfuzzer-sys",
+ "nonos_devmodel",
 ]
 
 [[package]]
