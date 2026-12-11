@@ -28,8 +28,6 @@ impl IommuDomain {
     ///
     /// # Safety
     ///
-    /// ek@nonos.systems
-    ///
     /// `[phys, phys+size)` must be valid kernel memory the device is
     /// permitted to touch under `protection`. `[iova, iova+size)` must
     /// not already be mapped in this domain: duplicate mappings

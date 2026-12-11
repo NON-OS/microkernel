@@ -55,13 +55,15 @@ impl MmioRegion {
 
     /// Vend a typed accessor for a register at `offset` within this
     /// mapped region. Returns `None` if `offset + size_of::<T>()` would
-    /// fall outside the region.
+    /// fall outside the region, or the register would not be naturally
+    /// aligned for `T`.
     ///
     /// # Safety
     ///
-    /// ek@nonos.systems
-    ///
-    /// The caller asserts that the device exposes a register of width
+    /// `self` describes a device mapping the manager made (its fields are
+    /// public, so nothing here can tell), with device-memory attributes,
+    /// and it stays mapped while the returned accessor lives. The caller
+    /// also asserts that the device exposes a register of width
     /// `T` at exactly this offset, with the device-protocol semantics
     /// the caller intends. The bounds check confirms the bytes lie
     /// within the kernel-mapped region; it cannot confirm that the
@@ -73,11 +75,13 @@ impl MmioRegion {
             return None;
         }
         let va = VirtAddr::new(self.va.as_u64() + offset as u64);
-        // SAFETY: ek@nonos.systems: the manager mapped this region with
-        // device-memory page attributes when it produced `MmioRegion`;
-        // the bounds check above proves `size_of::<T>()` bytes at `va`
-        // fall inside the mapping. The width-and-protocol assertion is
-        // covered by the unsafe contract of the surrounding fn.
+        if va.as_u64() % core::mem::align_of::<T>() as u64 != 0 {
+            return None;
+        }
+        // SAFETY: the caller vouches that this region is a live device
+        // mapping that outlives the accessor; the bounds check above puts
+        // `size_of::<T>()` bytes at `va` inside it and the check just above
+        // aligns `va` for `T`, which is all from_addr asks beyond that.
         Some(unsafe { Mmio::<T>::from_addr(va) })
     }
 }

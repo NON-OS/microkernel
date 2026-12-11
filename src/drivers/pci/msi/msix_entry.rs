@@ -48,8 +48,18 @@ pub fn is_msix_vector_pending(msix: &MsixInfo, bars: &[PciBar; 6], vector: u16) 
         .ok_or(PciError::MsixTableAccessFailed)?;
     let pba = map_msix_window(bars, msix.pba_bar, pba_offset, 8)?;
 
-    let low = crate::memory::mmio::mmio_r32(pba.addr) as u64;
-    let high = crate::memory::mmio::mmio_r32(pba.addr + 4u64) as u64;
+    /*
+     * SAFETY: map_msix_window mapped the BAR page(s) holding the PBA qword, 8
+     * bytes with device attributes, and `pba` keeps them mapped until it drops
+     * at the end of this function. The address is 8-byte aligned, so both
+     * dwords are 4-byte aligned: the BAR is at least 16-byte aligned, and parse
+     * cleared the BIR bits that make the offset a qword multiple. Reading the
+     * PBA has no side effect.
+     */
+    let (low, high) = unsafe {
+        use crate::memory::mmio::mmio_r32;
+        (mmio_r32(pba.addr) as u64, mmio_r32(pba.addr + 4u64) as u64)
+    };
     let pending = (high << 32) | low;
 
     Ok((pending & (1u64 << bit_index)) != 0)
@@ -63,9 +73,21 @@ pub fn zero_msix_vector(msix: &MsixInfo, bars: &[PciBar; 6], vector: u16) -> Res
         crate::log::info!("[PCI] MSI-X vector {} pending at teardown; interrupt dropped", vector);
     }
     let entry = map_msix_table_entry(msix, bars, vector)?;
-    crate::memory::mmio::mmio_w32(entry.addr, 0);
-    crate::memory::mmio::mmio_w32(entry.addr + 4u64, 0);
-    crate::memory::mmio::mmio_w32(entry.addr + 8u64, 0);
-    crate::memory::mmio::mmio_w32(entry.addr + 12u64, MSIX_ENTRY_MASKED);
+    /*
+     * SAFETY: map_msix_window mapped the BAR page(s) holding the 16-byte entry
+     * with device attributes, and `entry` keeps them mapped until it drops at
+     * the end of this function. The entry is 8-byte aligned, so each dword in
+     * it is 4-byte aligned: the BAR is at least 16-byte aligned, parse cleared
+     * the BIR bits that make the table offset a qword multiple, and entries are
+     * 16 bytes. The four dwords are the entry address, upper address, data
+     * and vector control, each writable by the owner of the function.
+     */
+    unsafe {
+        use crate::memory::mmio::mmio_w32;
+        mmio_w32(entry.addr, 0);
+        mmio_w32(entry.addr + 4u64, 0);
+        mmio_w32(entry.addr + 8u64, 0);
+        mmio_w32(entry.addr + 12u64, MSIX_ENTRY_MASKED);
+    }
     Ok(())
 }

@@ -42,8 +42,18 @@ pub fn mask_msix_vector(msix: &MsixInfo, bars: &[PciBar; 6], vector: u16) -> Res
     let entry = map_msix_table_entry(msix, bars, vector)?;
     let ctrl_addr = entry.addr + MSIX_ENTRY_VECTOR_CTRL as u64;
 
-    let current = crate::memory::mmio::mmio_r32(ctrl_addr);
-    crate::memory::mmio::mmio_w32(ctrl_addr, current | MSIX_ENTRY_MASKED);
+    /*
+     * SAFETY: map_msix_window mapped the BAR page(s) holding the 16-byte entry
+     * with device attributes, and `entry` keeps them mapped until it drops at
+     * the end of this function. The entry is 8-byte aligned, so its vector
+     * control dword at +12 is 4-byte aligned: the BAR is at least 16-byte
+     * aligned, parse cleared the BIR bits that make the table offset a qword
+     * multiple, and entries are 16 bytes.
+     */
+    unsafe {
+        let current = crate::memory::mmio::mmio_r32(ctrl_addr);
+        crate::memory::mmio::mmio_w32(ctrl_addr, current | MSIX_ENTRY_MASKED);
+    }
 
     Ok(())
 }
@@ -52,8 +62,18 @@ pub fn unmask_msix_vector(msix: &MsixInfo, bars: &[PciBar; 6], vector: u16) -> R
     let entry = map_msix_table_entry(msix, bars, vector)?;
     let ctrl_addr = entry.addr + MSIX_ENTRY_VECTOR_CTRL as u64;
 
-    let current = crate::memory::mmio::mmio_r32(ctrl_addr);
-    crate::memory::mmio::mmio_w32(ctrl_addr, current & !MSIX_ENTRY_MASKED);
+    /*
+     * SAFETY: map_msix_window mapped the BAR page(s) holding the 16-byte entry
+     * with device attributes, and `entry` keeps them mapped until it drops at
+     * the end of this function. The entry is 8-byte aligned, so its vector
+     * control dword at +12 is 4-byte aligned: the BAR is at least 16-byte
+     * aligned, parse cleared the BIR bits that make the table offset a qword
+     * multiple, and entries are 16 bytes.
+     */
+    unsafe {
+        let current = crate::memory::mmio::mmio_r32(ctrl_addr);
+        crate::memory::mmio::mmio_w32(ctrl_addr, current & !MSIX_ENTRY_MASKED);
+    }
 
     Ok(())
 }

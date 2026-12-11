@@ -24,7 +24,8 @@ impl<T: Copy> Mmio<T> {
     #[inline]
     pub fn read_relaxed(&self) -> T {
         MMIO_STATS.record_read();
-        // SAFETY: ek@nonos.systems: `from_addr` proved this pointer.
+        // SAFETY: `ptr` came from `from_addr`, whose caller promised a
+        // mapped, aligned device register for as long as `self` lives.
         unsafe { backend::read_relaxed(self.ptr) }
     }
 
@@ -33,7 +34,8 @@ impl<T: Copy> Mmio<T> {
     #[inline]
     pub fn write_relaxed(&self, value: T) {
         MMIO_STATS.record_write();
-        // SAFETY: ek@nonos.systems: `from_addr` proved this pointer.
+        // SAFETY: `ptr` came from `from_addr`, whose caller promised a
+        // mapped, aligned device register for as long as `self` lives.
         unsafe { backend::write_relaxed(self.ptr, value) }
     }
 
@@ -43,8 +45,9 @@ impl<T: Copy> Mmio<T> {
     #[inline]
     pub fn read_acquire(&self) -> T {
         MMIO_STATS.record_read();
-        // SAFETY: ek@nonos.systems: pointer per `from_addr`; the
-        // backend supplies the lfence + compiler fence after the load.
+        // SAFETY: `ptr` came from `from_addr` (a mapped, aligned device
+        // register while `self` lives); the backend supplies the lfence
+        // and compiler fence after the load.
         unsafe { backend::read_acquire(self.ptr) }
     }
 
@@ -55,8 +58,9 @@ impl<T: Copy> Mmio<T> {
     #[inline]
     pub fn write_release(&self, value: T) {
         MMIO_STATS.record_write();
-        // SAFETY: ek@nonos.systems: pointer per `from_addr`; the
-        // backend supplies the compiler fence + sfence before the store.
+        // SAFETY: `ptr` came from `from_addr` (a mapped, aligned device
+        // register while `self` lives); the backend supplies the compiler
+        // fence and sfence before the store.
         unsafe { backend::write_release(self.ptr, value) }
     }
 }

@@ -30,8 +30,20 @@ pub fn write_msix_message(
     msg: MsiMessage,
 ) -> Result<()> {
     let entry = map_msix_table_entry(msix, bars, vector)?;
-    crate::memory::mmio::mmio_w32(entry.addr, msg.address as u32);
-    crate::memory::mmio::mmio_w32(entry.addr + 4u64, (msg.address >> 32) as u32);
-    crate::memory::mmio::mmio_w32(entry.addr + 8u64, msg.data);
+    /*
+     * SAFETY: map_msix_window mapped the BAR page(s) holding the 16-byte entry
+     * with device attributes, and `entry` keeps them mapped until it drops at
+     * the end of this function. The entry is 8-byte aligned, so each dword in
+     * it is 4-byte aligned: the BAR is at least 16-byte aligned, parse cleared
+     * the BIR bits that make the table offset a qword multiple, and entries are
+     * 16 bytes. The three dwords are the address of the entry, upper address and
+     * data.
+     */
+    unsafe {
+        use crate::memory::mmio::mmio_w32;
+        mmio_w32(entry.addr, msg.address as u32);
+        mmio_w32(entry.addr + 4u64, (msg.address >> 32) as u32);
+        mmio_w32(entry.addr + 8u64, msg.data);
+    }
     Ok(())
 }
