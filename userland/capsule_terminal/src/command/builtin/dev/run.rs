@@ -17,16 +17,20 @@
 //! `nonos dev SUBCOMMAND ...`: which subcommand, or the usage when there is
 //! none this knows.
 
+use super::confirm::confirm;
+use super::grant::grant;
 use super::new::new;
 use crate::command::output::Output;
 use crate::term::state::State;
 
-const USAGE: &[u8] = b"usage: nonos dev new NAME LANGUAGE   (rust, c, go or python)";
+const USAGE: &[u8] = b"usage: nonos dev new NAME LANGUAGE   (rust, c, go or python)\n       nonos dev grant NAME PHRASE   (one the manifest may ask for)\n       nonos dev confirm CODE   (the code the console shows)";
 
 /// Run `nonos ...` as typed; false when it did not do what was asked.
 pub fn run(state: &mut State, args: &[&[u8]]) -> bool {
     match args.get(1..3) {
         Some([b"dev", b"new"]) => new(state, &args[3..]),
+        Some([b"dev", b"grant"]) => grant(state, &args[3..]),
+        Some([b"dev", b"confirm"]) => confirm(state, &args[3..]),
         _ => {
             Output::new(&mut state.scrollback).writeln(USAGE);
             false

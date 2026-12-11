@@ -32,8 +32,8 @@ pub(crate) const SYSTEM: &[(&[u8], &[u8], &[u8])] = &[
     (b"sys", b"sys", b"version and build identity together"),
     (
         b"nonos",
-        b"nonos dev new NAME LANGUAGE",
-        b"start an app of your own from a template in rust, c, go or python",
+        b"nonos dev new NAME LANGUAGE | grant NAME PHRASE | confirm CODE",
+        b"start an app of your own from a template, and grant it a capability at the console",
     ),
     (b"battery", b"battery", b"charge percentage, or says so when the platform reports none"),
     (b"about", b"about", b"what this terminal is and how it reaches the rest of the system"),

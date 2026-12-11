@@ -28,6 +28,7 @@
 extern crate alloc;
 
 mod lang;
+pub mod layout;
 mod local;
 mod manifest;
 mod recipe;

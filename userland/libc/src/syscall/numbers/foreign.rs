@@ -45,6 +45,7 @@ pub(crate) const N_MK_SEAL_DROP: i64 = tag4(b"MSLD");
 pub(crate) const N_MK_SEAL_NOTE: i64 = tag4(b"MSNT");
 pub(crate) const N_MK_PROVE_JOB: i64 = tag4(b"MPJB");
 pub(crate) const N_MK_LOCAL_SIGN: i64 = tag4(b"MLSG");
+pub(crate) const N_MK_DEV_GRANT: i64 = tag4(b"MDGR");
 pub(crate) const N_MK_LOCAL_VERIFY: i64 = tag4(b"MLVF");
 pub(crate) const N_MK_APP_INSTALL: i64 = tag4(b"MAIN");
 pub(crate) const N_MK_DEV_ROOT_LOCAL: i64 = tag4(b"MDRO");

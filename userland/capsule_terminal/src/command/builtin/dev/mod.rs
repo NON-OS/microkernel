@@ -15,8 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `nonos dev`: building an app on this machine. `nonos dev new NAME
-//! LANGUAGE` starts one from a template (new.rs).
+//! LANGUAGE` starts one from a template (new.rs); `nonos dev grant` and
+//! `nonos dev confirm` give it a capability at the console (grant.rs,
+//! confirm.rs).
 
+mod confirm;
+mod grant;
 mod new;
 mod run;
 mod templates;

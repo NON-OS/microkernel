@@ -36,6 +36,7 @@ mod workbench_of;
 pub mod crypto;
 pub mod data;
 pub mod debug;
+mod dev_grant;
 pub mod device_secret;
 pub mod enroll;
 pub mod family_fact;
@@ -112,6 +113,7 @@ pub use data::{
     mk_data_stat, mk_data_volume_passphrase,
 };
 pub use debug::mk_debug;
+pub use dev_grant::*;
 pub use foreign::{
     mk_foreign_exec, mk_foreign_reply, mk_foreign_resume, mk_foreign_spawn, mk_foreign_start,
     mk_foreign_thread, mk_foreign_wait,
