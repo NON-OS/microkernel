@@ -23,6 +23,7 @@ use nonos_review::read;
 
 use super::book::{Kept, NotPut};
 use super::pool::Pool;
+use super::writer::receipt_by;
 
 /// The most apps this machine keeps a review of.
 pub const MINE_MAX: usize = 128;
@@ -34,10 +35,19 @@ pub enum NotMine {
     Full,
 }
 
+/// The machine every review kept here is by: its review key, and the key
+/// its install receipts are made with.
+#[derive(Clone, Copy)]
+pub struct Writer {
+    pub key: [u8; 32],
+    pub receipts: [u8; 32],
+}
+
 #[derive(Default)]
 pub struct Mine {
     kept: Vec<Kept>,
     loaded: bool,
+    writer: Option<Writer>,
 }
 
 impl Mine {
@@ -45,6 +55,15 @@ impl Mine {
     /// place of the one of its app, which it is written after.
     pub fn put(&mut self, bytes: &[u8]) -> Result<(), NotMine> {
         let review = read(bytes).map_err(|r| NotMine::NotPut(NotPut::Refused(r)))?;
+        // Signed here and naming a receipt only this machine makes: a review
+        // planted in the file is never shared as written here.
+        let ours = self.writer.is_some_and(|w| {
+            review.key == w.key
+                && review.receipt == receipt_by(&w.receipts, &review.listing, &review.release)
+        });
+        if !ours {
+            return Err(NotMine::NotPut(NotPut::Foreign));
+        }
         let same = |k: &Kept| k.review.listing == review.listing;
         match self.kept.iter().position(same) {
             Some(at) => {
@@ -55,6 +74,11 @@ impl Mine {
         }
         self.kept.push(Kept { review, bytes: Vec::from(bytes) });
         Ok(())
+    }
+
+    /// The machine the reviews kept here must be by.
+    pub fn set_writer(&mut self, writer: Writer) {
+        self.writer = Some(writer);
     }
 
     /// Put back what was kept of `listing` before a write the disk refused.

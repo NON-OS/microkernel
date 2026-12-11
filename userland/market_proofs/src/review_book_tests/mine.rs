@@ -17,10 +17,24 @@
 //! The reviews written here: one per app, the latest, in a space of their
 //! own that no flood of reviews from other machines reaches.
 
-use super::fixture::{by, listed, signed};
+use super::fixture::{by, key, listed, PACKAGE};
 use crate::reviews_book::{Book, NotPut, PER_LISTING};
-use crate::reviews_mine::{Mine, NotMine, MINE_MAX};
+use crate::reviews_mine::{Mine, NotMine, Writer, MINE_MAX};
 use crate::reviews_pool::Pool;
+use crate::reviews_writer::{receipt_key, written};
+
+/// The reviews kept as written by the machine of key 1.
+fn own() -> Mine {
+    let kp = key(1);
+    let mut mine = Mine::default();
+    mine.set_writer(Writer { key: kp.public, receipts: receipt_key(&kp.private) });
+    mine
+}
+
+/// A review of `listing` written by the machine of key 1 at `at`.
+fn ours(listing: &str, at: u64) -> Vec<u8> {
+    written(&key(1), (listing.as_bytes(), PACKAGE), 5, b"Works.", at).expect("written")
+}
 
 fn written_at(mine: &Mine, listing: &str) -> Option<u64> {
     mine.of(listing.as_bytes()).map(|k| k.review.written_at)
@@ -28,10 +42,10 @@ fn written_at(mine: &Mine, listing: &str) -> Option<u64> {
 
 #[test]
 fn the_latest_review_of_an_app_takes_the_place_of_the_last() {
-    let mut mine = Mine::default();
-    assert_eq!(mine.put(&signed(1, "community.notes", 1, 100)), Ok(()));
-    assert_eq!(mine.put(&signed(1, "community.notes", 1, 100)), Ok(()), "the same second");
-    assert_eq!(mine.put(&signed(1, "community.notes", 1, 200)), Ok(()));
+    let mut mine = own();
+    assert_eq!(mine.put(&ours("community.notes", 100)), Ok(()));
+    assert_eq!(mine.put(&ours("community.notes", 100)), Ok(()), "the same second");
+    assert_eq!(mine.put(&ours("community.notes", 200)), Ok(()));
     assert_eq!(mine.records().len(), 1);
     assert_eq!(written_at(&mine, "community.notes"), Some(200));
     assert_eq!(
@@ -42,31 +56,31 @@ fn the_latest_review_of_an_app_takes_the_place_of_the_last() {
 
 #[test]
 fn a_write_the_disk_refused_leaves_what_was_kept_before_it() {
-    let mut mine = Mine::default();
-    let first = signed(1, "community.notes", 1, 100);
+    let mut mine = own();
+    let first = ours("community.notes", 100);
     assert_eq!(mine.put(&first), Ok(()));
-    assert_eq!(mine.put(&signed(1, "community.notes", 1, 200)), Ok(()));
+    assert_eq!(mine.put(&ours("community.notes", 200)), Ok(()));
     mine.put_back(b"community.notes", Some(&first));
     assert_eq!(mine.records(), vec![&first[..]]);
-    assert_eq!(mine.put(&signed(1, "community.other", 1, 300)), Ok(()));
+    assert_eq!(mine.put(&ours("community.other", 300)), Ok(()));
     mine.put_back(b"community.other", None);
     assert_eq!(mine.records(), vec![&first[..]], "the first of its app: gone again");
 }
 
 #[test]
 fn the_space_holds_one_review_for_each_of_its_apps_and_no_more() {
-    let mut mine = Mine::default();
+    let mut mine = own();
     for n in 0..MINE_MAX {
-        assert_eq!(mine.put(&signed(1, &format!("community.a{n}"), 1, 9)), Ok(()), "{n}");
+        assert_eq!(mine.put(&ours(&format!("community.a{n}"), 9)), Ok(()), "{n}");
     }
-    assert_eq!(mine.put(&signed(1, "community.more", 1, 9)), Err(NotMine::Full));
-    assert_eq!(mine.put(&signed(1, "community.a0", 1, 10)), Ok(()), "a later one of a kept app");
+    assert_eq!(mine.put(&ours("community.more", 9)), Err(NotMine::Full));
+    assert_eq!(mine.put(&ours("community.a0", 10)), Ok(()), "a later one of a kept app");
 }
 
 #[test]
 fn a_flood_from_other_machines_leaves_the_reviews_written_here() {
-    let (mut book, mut mine) = (Book::default(), Mine::default());
-    assert_eq!(mine.put(&signed(1, "community.notes", 1, 100)), Ok(()));
+    let (mut book, mut mine) = (Book::default(), own());
+    assert_eq!(mine.put(&ours("community.notes", 100)), Ok(()));
     for n in 0..PER_LISTING * 3 {
         assert!(book.put(&by(n, "community.notes"), listed).is_ok());
     }
@@ -75,12 +89,12 @@ fn a_flood_from_other_machines_leaves_the_reviews_written_here() {
 
 #[test]
 fn the_file_comes_back_ahead_of_what_was_written_before_it_was_read() {
-    let mut old = Mine::default();
-    assert_eq!(old.put(&signed(1, "community.notes", 1, 100)), Ok(()));
-    assert_eq!(old.put(&signed(1, "community.other", 1, 100)), Ok(()));
-    let mut mine = Mine::default();
+    let mut old = own();
+    assert_eq!(old.put(&ours("community.notes", 100)), Ok(()));
+    assert_eq!(old.put(&ours("community.other", 100)), Ok(()));
+    let mut mine = own();
     assert!(!mine.loaded());
-    assert_eq!(mine.put(&signed(1, "community.notes", 1, 300)), Ok(()));
+    assert_eq!(mine.put(&ours("community.notes", 300)), Ok(()));
     assert!(mine.reload(&old.records()).is_empty());
     assert!(mine.loaded());
     assert_eq!(written_at(&mine, "community.notes"), Some(300), "written this boot, so later");

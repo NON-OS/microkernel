@@ -15,17 +15,16 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The reviews this machine read from others: each read and checked whole
-//! (nonos_review), one per listing and key, and taken only for a release
-//! the market lists. A receipt is not checked: only its writer can. The
-//! pool is bounded and drops the review that arrived first, so a flood
-//! pushes old reviews out but never closes the pool (abi/review.md 5).
+//! (nonos_review), one per listing and key, taken only for a release the
+//! market lists. A receipt is not checked: only its writer can. The pool is
+//! bounded and drops the first to arrive, so a flood pushes old reviews out
+//! but never closes the pool (abi/review.md 5).
 
 use alloc::vec::Vec;
 
 use nonos_review::{read, Refused, Review};
 
-/// All of a listing fit in one answer at the largest record (get_reviews.rs),
-/// so the card counts every review kept.
+/// All of a listing fit one answer at the largest record (get_reviews.rs).
 pub const PER_LISTING: usize = 40;
 pub const TOTAL: usize = 512;
 
@@ -41,6 +40,8 @@ pub enum NotPut {
     Unlisted,
     /// Its key has a review of that listing written as late or later.
     Held,
+    /// Kept as written here, not by the key and receipts of this machine.
+    Foreign,
 }
 
 /// The reviews kept, in the order they arrived, the first first.

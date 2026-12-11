@@ -24,8 +24,9 @@ use super::book::Book;
 use super::files::{MINE, PEERS};
 use super::keep::restore;
 use super::key::{make, read, Key};
-use super::mine::Mine;
+use super::mine::{Mine, Writer};
 use super::pool::Pool;
+use super::writer::receipt_key;
 
 #[derive(Default)]
 pub struct Reviews {
@@ -46,11 +47,21 @@ impl Reviews {
         if !self.book.loaded() {
             restore(&mut self.book, &PEERS);
         }
-        if !self.mine.loaded() {
-            restore(&mut self.mine, &MINE);
-        }
+        // The key first: the reviews kept as written here are checked by it.
         if self.key.is_none() {
             self.key = read();
+            self.own();
+        }
+        if !self.mine.loaded() && self.key.is_some() {
+            restore(&mut self.mine, &MINE);
+        }
+    }
+
+    /// Tell the reviews kept here which machine they must be by.
+    fn own(&mut self) {
+        if let Some(Key::Held(kp)) = &self.key {
+            let writer = Writer { key: kp.public, receipts: receipt_key(&kp.private) };
+            self.mine.set_writer(writer);
         }
     }
 
@@ -59,6 +70,7 @@ impl Reviews {
     pub fn key(&mut self) -> Option<&KeyPair> {
         if matches!(self.key, Some(Key::Absent)) {
             self.key = make().map(Key::Held).or(Some(Key::Absent));
+            self.own();
         }
         match &self.key {
             Some(Key::Held(kp)) => Some(kp),
