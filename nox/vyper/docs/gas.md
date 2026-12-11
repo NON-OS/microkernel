@@ -56,7 +56,7 @@ cost depends on state.
 | NoxJury | `revealVote` | 109,864 | 0 | 132,580 |
 | NoxJury | `resolve` | 298,704 | 0 | 320,268 |
 | NoxJury | `finalize` | 827,096 | 52,800 | 795,860 |
-| NoxReleaseRegistry | `challenge` | 429,313 | 9,600 | 441,801 |
+| NoxReleaseRegistry | `challenge` | 451,729 | 9,600 | 464,217 |
 | NoxMachineBond | `proveEquivocation` | 285,502 | 4,800 | 309,554 |
 | NoxMachineBond | `withdrawCredit` | 48,775 | 9,600 | 60,607 |
 | NoxMachineBond | `claimRewards` | 102,966 | 0 | 124,542 |

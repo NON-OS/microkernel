@@ -70,6 +70,12 @@ claims: public(HashMap[bytes32, Claim])
 attestations: public(HashMap[bytes32, HashMap[bytes32, Attestation]])
 windowEnd: public(HashMap[bytes32, uint64])
 claimOfJury: public(HashMap[bytes32, bytes32])
+# Challenges opened on each claim (review R2). Each jury is opened on its
+# own subject, keccak256(abi_encode(claimId, n)), so a claim whose jury
+# failed can be challenged again; claimOfJury maps each back to the claim.
+challenges: public(HashMap[bytes32, uint256])
+# At most this many challenges of one claim; one more is refused.
+MAX_CHALLENGES: constant(uint256) = 2**32
 credit: public(HashMap[address, uint256])
 
 

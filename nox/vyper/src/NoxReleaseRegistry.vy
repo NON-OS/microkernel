@@ -46,6 +46,7 @@ exports: (
     registry_state.attestations,
     registry_state.windowEnd,
     registry_state.claimOfJury,
+    registry_state.challenges,
 )
 
 # Emitted when an account withdraws its credit.
