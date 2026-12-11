@@ -9,6 +9,13 @@ session KV cache, and samples exactly as the ABI specifies.
 It is `no_std` with `alloc` and owns no threads: the caller hands it a
 `Pool`. A capsule and `tide_bench` on a host run the same code.
 
+The figures in this file were measured on a Linux host with the bench
+programs (`tide_bench`), or under QEMU user mode where it says so, not on
+a booted NØNOS image. None of them is a release figure. Speeds are
+withheld until runs on hardware measure them; what stays is what does not
+depend on speed: tokens against llama.cpp, digests, receipts, refusals,
+memory and sizes.
+
 ## Layout
 
 | Module | What it holds |
@@ -61,9 +68,6 @@ plain path for 50. Exact agreement with llama.cpp is not a goal, since its
 float sums change with its own kernel choice; agreeing with itself across
 runs, threads and batches is, and holds on every prompt.
 
-Speed in this state, scalar kernels on 4 threads: prefill 30 to 40 tokens/s,
-decode 8.7 to 9.3 tokens/s.
-
 Llama, whose heads rotate adjacent pairs and whose Llama 3 files divide
 the angle of each pair by a `rope_freqs` factor: Llama-3.2-1B-Instruct Q8_0
 (`bartowski/Llama-3.2-1B-Instruct-GGUF`, 1321083008 bytes), the first
@@ -96,47 +100,12 @@ every class this CPU has against scalar on rows with every kind of tail and
 on the most extreme weights, and the rows of the tiny model equal scalar on
 each class; on the real model the four classes print the same 64 tokens.
 
-Kernels alone (`tide-kernels`: a 3072 x 1024 matrix that stays in cache,
-one thread, best of five runs, millions of weights per second), on the
-4-vCPU Xeon (Sapphire Rapids class, AVX2, AVX-512, VNNI and AMX):
-
-| Class | Q8_0 | Q4_K | Q6_K |
-|---|---|---|---|
-| scalar | 3571 | 1765 | 2400 |
-| avx2 | 13217 | 15023 | 14645 |
-| avx512 (BW) | 8721 | 11269 | 6080 |
-| vnni (AVX-512) | 8929 | 12816 | 5271 |
-| amx (rows are those of AVX2) | 17599 | 15821 | 17923 |
-
-The rows of a wave meet many activations at once (`tide-kernels`' second table:
-the same matrix against 128 activations, sixteen rows a task as `matmul`
-takes them, one thread, millions of weight-activation products a second):
-
-| Class | Q8_0 | Q4_K | Q6_K |
-|---|---|---|---|
-| scalar | 9030 | 4192 | 3125 |
-| avx2 | 23910 | 42348 | 46411 |
-| avx512 | 12732 | 35624 | 36559 |
-| vnni | 10397 | 35835 | 41155 |
-| amx (tiles) | 91773 | 93079 | 85806 |
-
-Whole model, Qwen3-0.6B Q8_0, 4 threads, 64 tokens (`tide-run`), all four
-printing token ids with the same digest:
-
-| Class | Prefill tok/s | Decode tok/s |
-|---|---|---|
-| scalar | 39.1 | 10.2 |
-| avx2 | 68.2 | 18.8 |
-| avx512 | 35.2 | 17.2 |
-| vnni | 35.9 | 18.3 |
-| llama.cpp, AVX2 build, same host | | 26.8 |
-
-The machine is shared and the figures move by up to a third between runs;
-the order does not. On this host the 512-bit classes are slower than AVX2
-for one row at a time, so AVX2 is the default (`kernels::best`); their
-place is the batched kernels a wave runs. What remains for a hardware run:
-the same tables on a desktop CPU without frequency limits, and SME on a
-core that has it (below).
+`tide-kernels` times the kernels of each class on the bench host, one row at
+a time and against a wave of 128 activations; its figures are withheld
+until hardware runs. `kernels::best` prefers AVX2 for x86 rows one at a
+time, with the 512-bit classes for sessions that name them, and AMX where
+it is granted; that order was set on the bench host and is to be measured
+again on hardware, with SME on a core that has it (below).
 
 AMX (`x86_amx*`): TDPBSSD forms the exact integer sums of one block for
 sixteen weight rows against sixteen activations in one instruction; the
@@ -152,16 +121,12 @@ The XCR0 of the NONOS kernel holds x87, SSE and AVX state only
 (`src/arch/cpu/init_cpu_features.rs`), so there the class stays
 unavailable whatever a host declares, as AVX-512 does.
 Tiles pay from 4 activations for Q8_0 and from 16 for the K-quants, which
-unpack first (`kernels::tile_from`); below that, and for one row at a time,
-the class runs the kernels of AVX2. Whole models, 4 threads, same host:
-
-| Model | Prompt | avx2 prefill | amx prefill | Same tokens |
-|---|---|---|---|---|
-| Qwen3-0.6B Q8_0 | 256 | 86.6 tok/s | 155.1 tok/s | yes, and scalar |
-| Qwen2.5-Coder-7B Q4_K_M (split) | 128 | 12.4 tok/s | 22.8 tok/s | yes |
-
-Decode, one row a step, is unchanged (17.8 against 18.2 tok/s on 0.6B).
-`tide-det` on the coder, 8 deterministic sessions of 16 tokens: all
+unpack first (`kernels::tile_from`, thresholds set on the bench host and
+to be measured again on hardware); below that, and for one row at a time,
+the class runs the kernels of AVX2. On the bench host, Qwen3-0.6B Q8_0 with a
+256-token prompt prints the same tokens on avx2, amx and scalar, and the
+split Qwen2.5-Coder-7B Q4_K_M with a 128-token prompt the same on avx2
+and amx. `tide-det` on the coder, 8 deterministic sessions of 16 tokens: all
 outputs ae7bc10a on avx2 and on amx.
 
 On AArch64 two tables: NEON (byte products widened to 16 bits and added in
@@ -173,8 +138,9 @@ The hwcaps of Linux on a host, the CPU record of the kernel in NONOS. Under QEMU
 mode (`-cpu max`, which has SDOT, and `-cpu cortex-a53`, which lacks it)
 the proofs pass on both tables, the preferred table is dot exactly when the
 CPU has it, and `tide-det` prints the outputs every x86 class prints (gate
-M11). QEMU translates the instructions, so its timings say nothing about a
-real core; NEON and dot throughput on an Arm machine are pending hardware.
+M11). QEMU translates the instructions, so it says nothing of a real
+the speed of core; NEON and dot speeds on an Arm machine are withheld until
+hardware runs.
 
 SME (`arm_sme*`): SMOPA adds four byte products into each 32-bit element
 of a ZA tile, so with the vectors predicated to 64 bytes one instruction
@@ -188,13 +154,13 @@ The hwcaps of Linux (HWCAP2_SME and SME_I8I32). Under QEMU 9.2 (`-cpu max`,
 streaming vectors of 64 and 32 bytes) the proofs pass, the tile proof
 running SME at 64 and leaving it off at 32, and `tide-det` on Qwen3-0.6B
 (4 sessions, 24 tokens) prints outputs dcea91cd on sme as on every other
-class, its receipts 84a14453 the same resident and streamed. QEMU 8.2.2, those of Ubuntu, writes
-the 4-way the sums of outer product to the wrong tile elements, which a probe
-against the reference shows and 9.2 corrects, so the SME runs here use a
-9.2 built from source. Dot stays the preferred Arm class
+class, its receipts 84a14453 the same resident and streamed. QEMU 8.2.2,
+those of Ubuntu, writes the 4-way the sums of outer product to the wrong tile
+elements, which a probe against the reference shows and 9.2 corrects, so
+the SME runs here use a 9.2 built from source. Dot stays the preferred Arm class
 (`kernels::best`) until a core with SME, such as the M4 of Apple, measures
-where the tiles of SME pay; those numbers and the `tile_from` thresholds for
-SME are pending hardware.
+where the tiles of SME pay; its speed and its `tile_from` thresholds are
+withheld until then.
 
 ## Gate M3: a model larger than memory, a wave at a time
 
@@ -209,7 +175,7 @@ in NONOS the same trait is the DMA of the NVMe driver (gate M9).
 
 Qwen3-32B Q4_K_M (`Qwen3-32B-Q4_K_M.gguf`, 19762149024 bytes, the pinned
 SHA-256 `efd971561896866f0e910cce52761ca77b1b138090c7f15fe284676d57d1f689`)
-on this host, which has 15 GiB of memory, 4 threads (`tide-wave`):
+on the bench host, which has 15 GiB of memory, 4 threads (`tide-wave`):
 
 | | |
 |---|---|
@@ -217,37 +183,23 @@ on this host, which has 15 GiB of memory, 4 threads (`tide-wave`):
 | Read per wave | 18424 MiB |
 | Tokens of session 0 | 151667 198 32313 11 (`<think>`, newline, `Okay`, `,`) |
 
-| Sessions | Decode wave | Tokens per wave | Tokens/s | Prefill wave | Peak memory |
-|---|---|---|---|---|---|
-| 1 | 18.6 s (mean of 3) | 1 | 0.05 | 60.8 s, 20 rows | 650 MiB |
-| 8 | 17.2 s (mean of 2) | 8 | 0.46 | 95.2 s, 160 rows | 761 MiB |
-| 32 | 15.7 s (mean of 2) | 32 | 2.03 | 301.8 s, 640 rows | 1199 MiB |
+| Sessions | Tokens per decode wave | Prefill rows | Peak memory |
+|---|---|---|---|
+| 1 | 1 | 20 | 650 MiB |
+| 8 | 8 | 160 | 761 MiB |
+| 32 | 32 | 640 | 1199 MiB |
 
 The model is a third larger than the memory of the machine and runs in 0.65 to
-1.2 GiB. A decode wave is bound by the virtual disk (0.8 to 1.4 GB/s), so
-its time does not grow with the sessions riding it: 32 sessions get 32
-tokens from the read that gives one session one. The one-session row was
-measured before the batched kernels below; the 8- and 32-session rows
-with them.
+1.2 GiB. A decode wave reads the whole model once whatever rides it: 32
+sessions get 32 tokens from the read that gives one session one. Wave
+times are withheld until hardware runs.
 
 The matrices of a wave meet many rows at once, so K-quant weights are unpacked
 once per block and met by every row (`kernels::batch`), the rows taken 32
 at a time so they stay in cache, and the terms of each row are added by the
 same fold steps as those of a lone row: the proofs hold every class batched
-kernel to the single-row bits for batches of 1 to 33. Prefill went from
-3.0 s to 0.47 s per row on the 32B model.
-
-How the cost of a wave is shared, Qwen3-0.6B streamed the same way, decode
-waves only:
-
-| Sessions | Seconds per wave | Tokens per wave | Tokens/s |
-|---|---|---|---|
-| 1 | 0.29 | 1 | 3.4 |
-| 8 | 0.26 | 8 | 30.8 |
-| 32 | 0.55 | 32 | 58.2 |
-
-One read of the weights serves every session riding the wave: eight
-sessions cost what one does, and 32 cost less than two.
+kernel to the single-row bits for batches of 1 to 33. One read of the
+weights serves every session riding the wave.
 
 ## The engine
 
@@ -283,18 +235,21 @@ model). A draft must share the vocabulary of the model, id for id.
 Qwen3-32B streamed as the model, Qwen3-0.6B Q8_0 resident as the draft,
 4 sessions, greedy, 12 tokens each (`tide-spec`):
 
-| K | Waves | Tokens per session per wave | Tokens/s | Proposals kept | Output digests |
-|---|---|---|---|---|---|
-| 0 | 11 | 1.00 | 0.37 | | 31e21d86 24b06fae 6b40b446 ac4d82da |
-| 4 | 3 | 3.67 | 1.23 | 32 | 31e21d86 24b06fae 6b40b446 ac4d82da |
+| K | Waves | Tokens per session per wave | Proposals kept | Output digests |
+|---|---|---|---|---|
+| 0 | 11 | 1.00 | | 31e21d86 24b06fae 6b40b446 ac4d82da |
+| 4 | 3 | 3.67 | 32 | 31e21d86 24b06fae 6b40b446 ac4d82da |
 
-The draft adds about 1.5 s to a 10 to 12 s wave. The first tokens of a
-reply are easy to guess, so the same four sessions also ran 48 tokens:
+The first tokens of a reply are easy to guess, so the same four sessions
+also ran 48 tokens:
 
-| K | Waves | Tokens per session per wave | Tokens/s | Proposals kept | Output digests |
-|---|---|---|---|---|---|
-| 0 | 47 | 1.00 | 0.31 | | 9e17b5c3 1b9adf4a d7d351ee 619bc43b |
-| 4 | 16 | 2.94 | 0.82 | 128 | 9e17b5c3 1b9adf4a d7d351ee 619bc43b |
+| K | Waves | Tokens per session per wave | Proposals kept | Output digests |
+|---|---|---|---|---|
+| 0 | 47 | 1.00 | | 9e17b5c3 1b9adf4a d7d351ee 619bc43b |
+| 4 | 16 | 2.94 | 128 | 9e17b5c3 1b9adf4a d7d351ee 619bc43b |
+
+Waves per token are counted, not timed; the time a draft adds to a wave
+is withheld until hardware runs.
 
 ## Gate M5: shared prefixes and 4-bit caches
 
@@ -308,9 +263,9 @@ A cache holds 16, 8 or 4 bits a value. 4-bit keys proved too lossy (58%
 top-1 agreement with f16 as Q4_0, 47% as Q4_1), so a 4-bit cache keeps
 its keys at 8 bits (Q8_0) and its values at 4 (Q4_0). Qwen3-0.6B, a
 256-token prefix the model wrote itself, 8 sessions each asking its own
-question for 32 greedy tokens (`tide-kv`); "top-1" is the share of
-positions where the width top token is f16 when both read the f16
-the tokens of run:
+question for 32 greedy tokens (`tide-kv`, bench host); "top-1" is the
+share of positions where the width top token is f16 when both read
+the tokens of the f16 run:
 
 | Width | Bytes per position | Prefix | Per session | Top-1 as f16 |
 |---|---|---|---|---|
@@ -404,17 +359,15 @@ wave, and that a cut or changed image is refused.
 
 Qwen3-0.6B resident, 1024 agents on a shared prefix at the 4-bit width,
 each asking its own question for 8 tokens, 32 riding a wave, the caches
-kept to what the agents of one wave need (`tide-agents`, vault on the
-container disk):
+kept to what the agents of one wave need (`tide-agents`, bench host, vault on
+the container disk):
 
 | | |
 |---|---|
 | Agents alive | 1024 |
-| Tokens made | 8192 in 190.4 s |
+| Tokens made | 8192 |
 | Caches in memory | 18.8 MiB at the end, 37.9 MiB at most |
 | Caches in the vault | 573.7 MiB, 961 agents asleep |
-| One sleep | 2.53 ms on average, written and synced |
-| One wake | 3.43 ms on average |
 | Peak resident memory | 720 MiB, the 610 MiB model included |
 
 Memory holds the agents riding a wave, not the agents alive: a thousand
@@ -432,26 +385,10 @@ would, and that any row cap, with or without a draft, changes no receipt.
 
 The host decides how much of the time the lane takes: after each layer
 or unit, `tide-chat` runs chat tokens until the lane has used a SHARE of
-the time since it last ran. Chat on Qwen3-0.6B, resident, asking 32
-greedy tokens; 32 agents on Qwen3-0.6B asking 16 each, at most 64 rows a
-wave:
-
-| Share | Chat alone | Chat beside 32 agents | Agents alone | Agents beside the chat |
-|---|---|---|---|---|
-| one token a layer | 46 to 50 ms a token | 75 ms | 34.9 tok/s | 31.6 tok/s |
-| 0.5 | | 48 ms | 34.8 tok/s | 31.3 tok/s |
-| 1 | | 45 ms | 34.4 tok/s | 31.6 tok/s |
-
-With half the lane time the chat runs beside 32 agents as fast as it
-runs alone, and the agents keep 90% of their rate. With the agents on
-Qwen3-32B streamed through the tide (32 agents asking 4 tokens each), a
-unit takes half a second, so one chat token a unit is 560 ms a token
-(agents 0.33 against 0.36 tokens/s). With half the lane time the chat
-takes 92 ms a token, its first after 1.45 s, and the agents keep 89% of
-their rate (0.31 against 0.35 tokens/s). The rest of the gap to the 50 ms
-the chat takes alone is the four threads it shares with the agents'
-kernels; NONOS, which owns the scheduler, can give the lane a core of its
-own.
+the time since it last ran. On the bench host it ran a chat on
+Qwen3-0.6B beside 32 agents on Qwen3-0.6B resident and on Qwen3-32B
+streamed through the tide; its timings are withheld until hardware runs.
+NONOS, which owns the scheduler, can give the lane a core of its own.
 
 ## Gate M6: mixtures of experts, read expert by expert
 
@@ -465,13 +402,13 @@ the resident bits while reading only the routed experts.
 
 Qwen3-30B-A3B Q4_K_M (`Qwen3-30B-A3B-Q4_K_M.gguf`, 18556685824 bytes, the
 pinned SHA-256 `0d003f6662faee786ed5da3e31b29c978de5ae5d275c8794c606a7f3c01aa8f5`),
-48 layers of 128 experts, 8 used, on this 15 GiB host (`tide-wave`):
+48 layers of 128 experts, 8 used, on the 15 GiB bench host (`tide-wave`):
 
-| Sessions | Read per decode wave | Of the file | Wave | Tokens/s | Peak memory |
-|---|---|---|---|---|---|
-| 1 | 1831 MiB | 10.3% | 1.01 s | 0.99 | 1222 MiB |
-| 8 | 2024 MiB | 11.4% | 1.46 s | 5.49 | 1381 MiB |
-| 32 | 2100 MiB | 11.9% | 3.45 s | 9.28 | 1713 MiB |
+| Sessions | Read per decode wave | Of the file | Peak memory |
+|---|---|---|---|
+| 1 | 1831 MiB | 10.3% | 1222 MiB |
+| 8 | 2024 MiB | 11.4% | 1381 MiB |
+| 32 | 2100 MiB | 11.9% | 1713 MiB |
 
 The first 16 greedy tokens of the bench prompt are those of llama.cpp, token for
 token (both digests f0806aea).
@@ -482,9 +419,9 @@ experts with 6 used beside 2 shared ones; attention through a 512-wide
 latent with 192-wide keys of which 64 turn and 128-wide values; YaRN
 stretching 4096 trained positions 40 times. Its own template prompt
 ("User: Write a C function that reverses a string in place.\n\nAssistant:"),
-128 greedy tokens, streamed through the tide on this host: Tide gives
+128 greedy tokens, streamed through the tide on the bench host: Tide gives
 the tokens of llama.cpp, all 128, which both its attention paths agree on.
-Decode runs at 1.25 tokens/s streamed. The proofs build a tiny model of the
+The proofs build a tiny model of the
 same shape (YaRN past its trained length, a dense layer, routed and shared
 experts) and show a batch equals its steps and a streamed wave the resident
 bits, and that its routing scales the softmax weights without
@@ -501,12 +438,13 @@ the experts kept (`Fitted::digest`, `Engine::set_fitted`). The proofs show
 it gives the bits of the full model while reading less.
 
 Qwen3-30B-A3B, a profile of 8 sessions asking 16 greedy tokens each, a
-budget of 4096 MiB, then 8 other sessions with other prompts (`tide-fit`):
+budget of 4096 MiB, then 8 other sessions with other prompts (`tide-fit`,
+bench host):
 
-| | Experts in memory | Read per wave | Tokens/s | Outputs |
-|---|---|---|---|---|
-| Full model | 0 | 3201 MiB | 2.79 | ee33c16c |
-| Fitted | 1403 of 6144, 3842 MiB | 1763 MiB | 3.76 | ee33c16c |
+| | Experts in memory | Read per wave | Outputs |
+|---|---|---|---|
+| Full model | 0 | 3201 MiB | ee33c16c |
+| Fitted | 1403 of 6144, 3842 MiB | 1763 MiB | ee33c16c |
 
 Pruning experts outright is smaller still, and no longer exact, so it is
 accepted only through sealed tests. A pruned model is a file of its own
@@ -520,7 +458,8 @@ and one keeping some holds exactly those experts' bytes.
 experts, and runs a sealed set of other requests on the full and the pruned
 model: every test must give the full model tokens, or the pruned model
 is refused. DeepSeek-Coder-V2-Lite (64 experts a layer, 6 used), chat
-requests in its own template, 16 greedy tokens each, streamed:
+requests in its own template, 16 greedy tokens each, streamed on the bench
+host:
 
 | Kept | File | Profiled on | Sealed tests passed | Verdict |
 |---|---|---|---|---|

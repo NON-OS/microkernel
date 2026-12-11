@@ -8,6 +8,11 @@ the content and the token counts. `tide-serve` takes that command line and
 answers those endpoints with the Tide engine, so the agents' `--server`
 names it instead and nothing else changes.
 
+The figures in this file were measured on a Linux host, not on a booted
+NØNOS image. None of them is a release figure. Answer times are withheld
+until runs on hardware measure them; what stays is the tokens, the
+answers and memory.
+
 - The model is the file `-m` names, or the first part of a split model. It
   rides the tide when it is larger than half the machine memory
   (`--streamed` and `--resident` decide it outright).
@@ -26,27 +31,26 @@ names it instead and nothing else changes.
 ## Gate: the agents' client against Tide
 
 Qwen2.5-Coder-7B-Instruct, its two pinned parts, resident, 4 threads, on
-the 4-vCPU Xeon:
+the 4-vCPU Xeon bench host:
 
 | Request | Result |
 |---|---|
-| The ChatML conversation of the coder check of gate M1, 64 tokens at temperature 0 | 32 prompt tokens, 64 answer tokens, exactly the 64 greedy tokens of llama.cpp; 22.9 s |
-| "What is the capital of France?", one word asked | "Paris", finish `stop`, 2 answer tokens; 2.4 s |
+| The ChatML conversation of the coder check of gate M1, 64 tokens at temperature 0 | 32 prompt tokens, 64 answer tokens, exactly llama.cpp 64 greedy tokens |
+| "What is the capital of France?", one word asked | "Paris", finish `stop`, 2 answer tokens |
 | "Say hi.", temperature 0.7, seed 3 | "Hi there! How can I help you today?", finish `stop` |
 | An unknown path; a body that is not JSON | 404; 400 with the reason |
 
 Qwen3-32B Q4_K_M (19.8 GB) on the 15 GiB host rides the tide on its own,
 being larger than half the memory: "What is 2+2? /no_think", 12 tokens at
-temperature 0, answered "2 + 2 = 4." in 168 s, the server peak memory
-659 MiB.
+temperature 0, answered "2 + 2 = 4.", the server peak memory 659 MiB.
 
 DeepSeek-Coder-V2-Lite (10.4 GB, `deepseek2`, its own template and
 `deepseek-llm` tokenizer) rides the tide the same way: the reverse-a-string
 request, 32 tokens at temperature 0, 18 prompt tokens as llama.cpp counts
-them, answered in 28 s at 2.1 GB peak memory.
+them, answered at 2.1 GB peak memory.
 
 The agents' own engine client, `agent_forge::engine::Llama` built from
 their branch unchanged, given `tide-serve` as its server: it started it,
 waited for health, asked for `int add(int a, int b)` at temperature 0 and
-got the function, 43 tokens in and 21 out, 21.5 s with the load of the model;
+got the function, 43 tokens in and 21 out;
 asking for a model not installed gives its "no model named" error.
