@@ -5,7 +5,7 @@
 # numbers, frame layouts and error codes are fixed. A runtime that disagrees
 # with it is wrong; a service change lands here in the same commit.
 #
-# Read from the servers at 01f98632b5:
+# Read from the servers:
 #   userland/capsule_vfs/src/protocol/, src/server/handlers/
 #   userland/capsule_net_sockets/src/protocol/, src/server/, src/watch/
 #   userland/capsule_net_dns/src/protocol/, src/server/
