@@ -21,7 +21,7 @@
 
 use core::sync::atomic::{AtomicU64, Ordering};
 
-use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into, mk_uptime_ms};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into, mk_uptime_ms};
 
 use super::wire::{events, rang, request, Doorbell, REPLY_MAX};
 
@@ -37,14 +37,7 @@ pub fn look(db: &Doorbell) -> Option<bool> {
     let port = port()?;
     let mut reply = [0u8; REPLY_MAX];
     let req = request(db.key);
-    let n = mk_ipc_call_timeout(
-        port,
-        req.as_ptr(),
-        req.len(),
-        reply.as_mut_ptr(),
-        reply.len(),
-        CALL_MS,
-    );
+    let n = ipc_call(port, &req, &mut reply[..], CALL_MS);
     if n < 0 {
         // Gone, perhaps restarted under another port: looked for afresh.
         PORT.store(0, Ordering::Relaxed);

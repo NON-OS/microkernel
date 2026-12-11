@@ -20,7 +20,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_ipc_recv_from, recv_ready, Deadline};
+use nonos_libc::{ipc_recv_from, recv_ready, Deadline};
 
 use crate::protocol::{parse, refused, wipe, E_BUSY, E_INVAL, HDR_LEN, IPC_PAYLOAD_MAX};
 use crate::server::respond;
@@ -36,13 +36,7 @@ pub(super) fn answer_busy_for(ms: u64) {
     let mut tx = vec![0u8; HDR_LEN + IPC_PAYLOAD_MAX];
     while !deadline.expired() {
         let mut sender_pid = 0u32;
-        let n = mk_ipc_recv_from(
-            SERVICE_INBOX,
-            rx.as_mut_ptr(),
-            rx.len(),
-            RECV_SLICE_MS.min(ms),
-            &mut sender_pid,
-        );
+        let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], RECV_SLICE_MS.min(ms), &mut sender_pid, None);
         if !recv_ready(n) {
             continue;
         }
