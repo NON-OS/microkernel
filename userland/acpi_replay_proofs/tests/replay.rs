@@ -12,7 +12,6 @@ use acpi_replay_proofs::{replay, sweep};
 
 const REFUSED: &[(&str, &str, u32, &str)] = &[
     ("All In One/Dell/Inspiron/Inspiron One 2310/5F83FBD970E4", "SSDT", 2, "aml-checksum"),
-    ("Desktop/ASRock/H170/H170 Pro4S/418B3B8D51D7", "SSDT", 5, "aml-misplaced"),
 ];
 
 fn corpus() -> Vec<Machine> {
