@@ -300,6 +300,7 @@ let
       "-m unittest discover -s tools/acpi_corpus -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_qwen_tier -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_rust_musl -t tools -p 'test_*.py'"
+      "-m unittest discover -s tools/nonos_libc_compare -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_zero_state -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_bringup_gate -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_release_tests -t tools -p 'test_*.py'"

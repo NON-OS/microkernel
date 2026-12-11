@@ -47,6 +47,10 @@ create and remove their own temporary files. It holds no device, graphics or key
   the end, resuming as the boot lane does: the baseline that tells the failures of a test from
   those of the NONOS library.
 - On NONOS, `tools/nonos-drive --steps userland/nonos_musl/test/libc-test.steps`.
+- Against Linux: `cd tools && python3 -m nonos_libc_compare LINUX_LOG NONOS_LOG` reads the
+  host baseline and the booted serial log test by test. Its first line is the count of the row (NONOS
+  passes, Linux passes, both, and the tests that pass on Linux and not on NONOS); the lines after
+  name each such test with its NONOS verdict. `--json` gives the whole comparison.
 
 ## Not done yet
 
