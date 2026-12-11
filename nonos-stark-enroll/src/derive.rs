@@ -74,10 +74,12 @@ impl EnrollKey {
 }
 
 /// The key of the run: set once by the self-test, else read from NONOS_ENROLL_KEY
-/// or `.keys/enroll_key.bin`, exactly 32 bytes; anything else stops the run.
+/// or `.keys/enroll_key.bin`, exactly 32 bytes and readable by its owner
+/// alone; anything else stops the run.
 pub fn key() -> &'static EnrollKey {
     KEY.get_or_init(|| {
         let path = std::env::var("NONOS_ENROLL_KEY").unwrap_or_else(|_| DEFAULT_PATH.to_owned());
+        refuse_shared(&path);
         match std::fs::read(&path) {
             Ok(b) => match <[u8; 32]>::try_from(b.as_slice()) {
                 Ok(k) if k == [0; 32] => die(&format!("{path}: an all-zero enroll key")),
@@ -86,11 +88,27 @@ pub fn key() -> &'static EnrollKey {
             },
             Err(e) => die(&format!(
                 "{path}: {e}; enrollment needs its 32-byte enroll key \
-                 (NONOS_ENROLL_KEY, or nonos-ci/setup-signing-key.sh for a dev one)"
+                 (NONOS_ENROLL_KEY, or nonos-ci/setup-signing-key.sh for a scratch one)"
             )),
         }
     })
 }
+
+/// A key file group or others can read has been exposed to them, and every
+/// blinding made under it with it; that is refused, never warned past.
+#[cfg(unix)]
+fn refuse_shared(path: &str) {
+    use std::os::unix::fs::PermissionsExt;
+    if let Ok(m) = std::fs::metadata(path) {
+        let mode = m.permissions().mode() & 0o777;
+        if mode & 0o077 != 0 {
+            die(&format!("{path}: mode {mode:o}; the enroll key must be 600 (chmod 600 {path})"));
+        }
+    }
+}
+
+#[cfg(not(unix))]
+fn refuse_shared(_: &str) {}
 
 /// The key of the self-test, before anything reads one.
 pub fn set_for_selftest(key: [u8; 32]) {

@@ -75,7 +75,10 @@ fn agree(st: &Statement, root: [u64; 4], ctx: &[u8], kind: Kind) -> Result<(), S
     Ok(())
 }
 
-/// The prover wire format and point, bound into every blinding.
+/// The prover wire format and point, bound into every blinding. The
+/// "format7" tag changes whenever the wire of the attestation prover or
+/// transcript changes, not only its point, so no two provers share a
+/// blinding for an equal witness.
 pub fn format() -> Vec<u8> {
     let p = POINTS[0];
     [&b"format7"[..], &(p.queries as u64).to_le_bytes(), &p.grind_bits.to_le_bytes()].concat()
