@@ -14,5 +14,7 @@ The tests sign `kernel.elf` under throwaway keys at run time and append
 build carries a proof that holds under `kernel_root.bin`.
 
 Regenerating draws a new pad seed, so the root and the trailer change
-together; the tests read the files and hold no root of their own. A proof
+together; the tests read the files and hold no root of their own. They
+take the root from the transcript `root` line, since `*.bin` is ignored
+and `kernel_root.bin` is not committed. A proof
 takes about a minute on eight cores.

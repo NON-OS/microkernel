@@ -28,7 +28,43 @@ use nonos_sign_kernel::{release_signature_blob, signed_message};
 
 const KERNEL: &[u8] = include_bytes!("../fixture/kernel.elf");
 const TRAILER: &[u8] = include_bytes!("../fixture/kernel.trailer");
-pub const ROOT: &[u8; 32] = include_bytes!("../fixture/kernel_root.bin");
+/// The root of the enrolment, read from its committed transcript `root` line:
+/// the 32-byte kernel_root.bin itself is not in the repository (`*.bin` is
+/// ignored), and the transcript records the same bytes.
+pub const ROOT: [u8; 32] = root_of(include_str!("../fixture/kernel_root.bin.transcript"));
+
+const fn root_of(transcript: &str) -> [u8; 32] {
+    let t = transcript.as_bytes();
+    let mut i = 0;
+    while i + 5 + 64 <= t.len() {
+        let line_start = i == 0 || t[i - 1] == b'\n';
+        if line_start
+            && t[i] == b'r'
+            && t[i + 1] == b'o'
+            && t[i + 2] == b'o'
+            && t[i + 3] == b't'
+            && t[i + 4] == b' '
+        {
+            let mut out = [0u8; 32];
+            let mut k = 0;
+            while k < 32 {
+                out[k] = (nibble(t[i + 5 + 2 * k]) << 4) | nibble(t[i + 6 + 2 * k]);
+                k += 1;
+            }
+            return out;
+        }
+        i += 1;
+    }
+    panic!("the transcript has no root line");
+}
+
+const fn nibble(c: u8) -> u8 {
+    match c {
+        b'0'..=b'9' => c - b'0',
+        b'a'..=b'f' => c - b'a' + 10,
+        _ => panic!("the transcript's root is not lowercase hex"),
+    }
+}
 
 /// What follows the signature in the image.
 #[derive(Clone, Copy)]
@@ -57,7 +93,7 @@ impl Keys {
         Trust {
             ed25519: self.ed.verifying_key().to_bytes(),
             mldsa65: Box::new(self.pq_pub.as_slice().try_into().expect("ML-DSA-65 key length")),
-            attest_root: *ROOT,
+            attest_root: ROOT,
             floor,
         }
     }
