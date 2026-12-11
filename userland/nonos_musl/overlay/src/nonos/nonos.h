@@ -98,6 +98,9 @@ void __nonos_sleep_ms(unsigned long ms);
 
 /* Service calls (svc.c): look a service up once, then call it. */
 int __nonos_service_port(const char *name, uint32_t *port);
+/* The addresses this process gives names off Direct (names.c). */
+int __nonos_stand_in(const char *name, size_t l, unsigned char ip[4]);
+size_t __nonos_name_of(const unsigned char ip[4], char out[254]);
 long __nonos_ipc_call(uint32_t port, const void *tx, size_t tx_len,
                       void *rx, size_t rx_len, unsigned long timeout_ms);
 

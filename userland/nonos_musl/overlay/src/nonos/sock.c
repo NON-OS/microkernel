@@ -38,6 +38,7 @@
 enum { OP_SOCKET = 2, OP_BIND, OP_LISTEN, OP_ACCEPT, OP_CONNECT, OP_SEND,
        OP_RECV, OP_CLOSE, OP_GETSOCKOPT, OP_SETSOCKOPT, OP_CONNECT_HOST,
        OP_POLL, OP_CONNECT_NB, OP_WATCH, OP_UNWATCH, OP_ARM };
+enum { OP_CONNECT_HOST_NB = 20 };
 enum { S_OK = 0, S_BAD_MAGIC, S_BAD_VERSION, S_BAD_OP, S_BAD_LEN, S_NO_HANDLE,
        S_NO_TRANSPORT, S_TABLE_FULL, S_BAD_FAMILY, S_BAD_KIND, S_NOT_BOUND,
        S_NOT_CONNECTED = 12, S_ALREADY_BOUND, S_BAD_ADDR, S_NAME_REFUSED,
@@ -79,7 +80,8 @@ static long sk_errno(uint16_t op, uint16_t s)
 		/* Not ECONNREFUSED: on connect it also covers a reset, a lost
 		 * link and the handshake deadline, so a scanner would read a
 		 * timeout as a refusal. ENOTCONN, as Rust std and Go report it. */
-		case OP_CONNECT: case OP_CONNECT_NB: return -ENOTCONN;
+		case OP_CONNECT: case OP_CONNECT_NB:
+		case OP_CONNECT_HOST: case OP_CONNECT_HOST_NB: return -ENOTCONN;
 		case OP_BIND: case OP_LISTEN: return -EADDRINUSE;
 		case OP_ACCEPT: return -ECONNABORTED;
 		case OP_SEND: return -EPIPE;
@@ -504,13 +506,27 @@ static long do_connect(int fd, const struct sockaddr *sa, socklen_t len)
 	 * progress for ever). A local connect has no network to wait on, so
 	 * asking CONNECT keeps the answer of the service, whatever it is. */
 	int background = o->sock_type == SOCK_STREAM && (ofd_flags(o) & O_NONBLOCK) && ip[0] != 127;
-	uint16_t op = background ? OP_CONNECT_NB : OP_CONNECT;
-	err = sk_result(op, sk_call(op, b, sizeof b, 0, 0));
+	/* An address this process gave a name off Direct (names.c) goes by that
+	 * name, which net.sockets sends through the tunnel unresolved. */
+	unsigned char hb[8 + 254];
+	size_t nl = o->sock_type == SOCK_STREAM ? __nonos_name_of(ip, (char *)hb + 8) : 0;
+	uint16_t op;
+	if (nl) {
+		uint16_t l16 = nl;
+		memcpy(hb, &o->handle, 4);
+		memcpy(hb + 4, &port, 2);
+		memcpy(hb + 6, &l16, 2);
+		op = background ? OP_CONNECT_HOST_NB : OP_CONNECT_HOST;
+		err = sk_result(op, sk_call(op, hb, 8 + nl, 0, 0));
+	} else {
+		op = background ? OP_CONNECT_NB : OP_CONNECT;
+		err = sk_result(op, sk_call(op, b, sizeof b, 0, 0));
+	}
 	if (err) goto out;
 	memcpy(o->peer_ip, ip, 4);
 	o->peer_port = port;
 	st_set(o, ST_CONNECTED | ST_BOUND);
-	if (op == OP_CONNECT_NB) err = -EINPROGRESS;
+	if (op == OP_CONNECT_NB || op == OP_CONNECT_HOST_NB) err = -EINPROGRESS;
 out:
 	UNLOCK(o->state_lock);
 	__nonos_ofd_put(o);

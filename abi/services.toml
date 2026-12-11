@@ -212,9 +212,8 @@ CONNECT_HOST_NB = 20  # as CONNECT_HOST, answered once the connect has started;
 # Direct every socket uses its own transport. Off Direct (the person
 # network is Tor or Nym, or the policy store does not answer):
 # - the CONNECT of a STREAM, CONNECT_NB, CONNECT_HOST and CONNECT_HOST_NB go
-#   through a tunnel
-#   net.sockets opens through net.anon (Tor) or net.socks5 (Nym), a .onion
-#   host always through net.anon. The socket is unchanged to its caller:
+#   through a tunnel net.sockets opens through net.anon (Tor) or net.socks5
+#   (Nym), a .onion host always through net.anon. The socket is unchanged to its caller:
 #   SEND, RECV, POLL, WATCH and CLOSE behave as on a TCP stream. A SEND that
 #   finds no room is held and answered once its bytes fit, as a full TCP send
 #   buffer holds it. A connect past the 23 tunnels net.sockets may hold at
@@ -227,9 +226,11 @@ CONNECT_HOST_NB = 20  # as CONNECT_HOST, answered once the connect has started;
 # Direct and must not ask elsewhere in the clear. It gives the name an
 # address of its own from 240.0.0.0/8 (reserved, RFC 1112, and routed by no
 # network), one per name for the life of the process and never reused, and
-# sends a connect to that address as CONNECT_HOST with the name. nonos-std
-# does this (sys/net/connection/nonos/name_map.rs); its addresses are
-# 240.0.0.1 onward, in the order names were first looked up.
+# sends a connect to that address as CONNECT_HOST (CONNECT_HOST_NB when it
+# does not wait) with the name. nonos-std (sys/net/connection/nonos/
+# name_map.rs) and the C library (nonos_musl overlay/src/nonos/names.c) do
+# this; their addresses are 240.0.0.1 onward, in the order names were first
+# looked up. A lookup for IPv6 alone gets no such address and fails.
 [sockets.route]
 tunnels_max = 23
 tunnel_open_ms = 45000

@@ -52,8 +52,8 @@ REVERTS = {
         (FD, "\tsize_t m = children(dir, scratch, n);", "\tsize_t m = n;"),
     ]),
     "connect-enotconn": ("connect_status6", "tests", [
-        (SOCK, "case OP_CONNECT: case OP_CONNECT_NB: return -ENOTCONN;",
-               "case OP_CONNECT: case OP_CONNECT_NB: return -ECONNREFUSED;"),
+        (SOCK, "case OP_CONNECT_HOST: case OP_CONNECT_HOST_NB: return -ENOTCONN;",
+               "case OP_CONNECT_HOST: case OP_CONNECT_HOST_NB: return -ECONNREFUSED;"),
     ]),
     "sock-get-err": ("getsockname_bound", "tests", [
         (SOCK, "\t*err = 0;   /* the callers' success paths return it as it stands */\n", ""),

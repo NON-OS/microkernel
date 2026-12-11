@@ -134,6 +134,10 @@ enum { D_OK = 0, D_BAD_OP = 3, D_TIMEOUT = 6, D_NXDOMAIN = 7, D_SERVFAIL = 8,
 /* A lookup of a type the service does not answer (net.core has no AAAA):
  * no record of that type, not a failure of the name. */
 #define NO_SUCH_TYPE (-1000)
+/* The chosen network is not Direct, so nothing is resolved in the clear: the
+ * name is given an address of this process (nonos/names.c), which a
+ * connect sends to net.sockets by name, and the exit resolves it. */
+#define OFF_DIRECT (-1001)
 
 static uint32_t dns_port;
 
@@ -168,7 +172,8 @@ static int net_dns(uint16_t op, const char *name, size_t l, unsigned char *addr,
 	case D_TIMEOUT: case D_SERVFAIL: return EAI_AGAIN;
 	case D_NO_LEASE: return EAI_AGAIN;            /* no network address yet */
 	case D_BAD_OP: return NO_SUCH_TYPE;
-	default: return EAI_FAIL;     /* 10, NOT_DIRECT (the route forbids it), an unknown code */
+	case D_NOT_DIRECT: return OFF_DIRECT;
+	default: return EAI_FAIL;     /* 10, an unknown code */
 	}
 }
 
@@ -221,6 +226,17 @@ static int name_from_dns_search(struct address buf[static MAXADDRS], char canon[
 		}
 	}
 	if (cnt) return cnt;
+	/* Off Direct an IPv4 address of the stands of the process for the name;
+	 * there is none for IPv6, so an IPv6-only lookup fails as before. */
+	if (family != AF_INET6 && err4 == OFF_DIRECT) {
+		unsigned char a4[4];
+		if (l > 253 || __nonos_stand_in(canon, l, a4)) return EAI_FAIL;
+		buf[0] = (struct address){ .family = AF_INET };
+		memcpy(buf[0].addr, a4, 4);
+		return 1;
+	}
+	if (err6 == OFF_DIRECT) err6 = EAI_FAIL;
+	if (err4 == OFF_DIRECT) err4 = EAI_FAIL;
 	/* A type the service does not answer found nothing, and only the other
 	 * type answer says why. */
 	if (err6 == NO_SUCH_TYPE) err6 = family == AF_INET6 ? EAI_NONAME : err4;
