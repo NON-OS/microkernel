@@ -18,7 +18,7 @@
 to how far the port goes today: the markers in order, ending at the named stop
 where the VM layer is not ported yet, and no trap, panic or fatal line.
 
-Usage: check_riscv64_boot.py --kernel <ELF> [--timeout SECONDS]
+Usage: check_riscv64_boot.py --kernel <ELF> [--timeout SECONDS] [--log PATH]
 Exit 0 when the log holds; otherwise print what is missing or forbidden.
 """
 import argparse
@@ -51,16 +51,18 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--kernel", required=True)
     ap.add_argument("--timeout", type=int, default=60)
+    ap.add_argument("--log", help="keep the serial log here (default: a temporary file)")
     a = ap.parse_args()
-    with tempfile.NamedTemporaryFile(suffix=".log") as serial:
+    with tempfile.NamedTemporaryFile(suffix=".log") as scratch:
+        path = a.log or scratch.name
         cmd = ["qemu-system-riscv64", "-M", "virt", "-cpu", "rv64", "-m", "512",
-               "-display", "none", "-monitor", "none", "-serial", f"file:{serial.name}",
+               "-display", "none", "-monitor", "none", "-serial", f"file:{path}",
                "-bios", "default", "-kernel", a.kernel]
         try:
             subprocess.run(cmd, timeout=a.timeout, check=False)
         except subprocess.TimeoutExpired:
             pass
-        log = open(serial.name, errors="replace").read()
+        log = open(path, errors="replace").read()
     bad = check(log)
     for b in bad:
         print(f"check_riscv64_boot: {b}")
