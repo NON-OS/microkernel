@@ -21,6 +21,7 @@ import sys
 from nonos_qwen_tier.pins import pins
 
 from .plan import argv, missing
+from . import compare, llama
 from .speed import speed_table
 from .summary import table, twice
 from .table import MEMORY, ROOT, classes, files
@@ -44,7 +45,14 @@ def main():
     ap.add_argument("--timeout", type=int, default=21600)
     ap.add_argument("--twice", action="store_true",
                     help="boot each class a second time and compare its records (Bd)")
+    ap.add_argument("--llama-bench", help="llama.cpp's llama-bench, built best for this host: "
+                    "run on the same files, memory and threads, beside the boots (compare.md)")
+    ap.add_argument("--reps", type=int, default=3, help="llama-bench's repetitions")
+    ap.add_argument("--no-boot", action="store_true",
+                    help="with --llama-bench, compare against the serial logs already in --out")
     a = ap.parse_args()
+    if a.no_boot and not a.llama_bench:
+        ap.error("--no-boot needs --llama-bench")
     a.image, a.models, a.out = (os.path.abspath(p) for p in (a.image, a.models, a.out))
     ladder = [c for c in classes() if not a.only or c[0] in a.only]
     if a.only and len(ladder) != len(set(a.only)):
@@ -54,6 +62,10 @@ def main():
     lacking = list(dict.fromkeys(needed))
     if lacking:
         sys.exit("nonos_tide_ladder: missing or of the wrong length:\n  " + "\n  ".join(lacking))
+    if a.llama_bench:
+        a.llama_bench = os.path.abspath(a.llama_bench)
+    if a.no_boot:
+        return against_llama(a, ladder, pinned, set_files)
     results, same = [], []
     for c in ladder:
         out = os.path.join(a.out, c[0])
@@ -72,6 +84,23 @@ def main():
     with open(os.path.join(a.out, "summary.md"), "w") as f:
         f.write(summary)
     print(summary, end="")
+    if a.llama_bench:
+        against_llama(a, ladder, pinned, set_files)
+
+
+def against_llama(a, ladder, pinned, set_files):
+    """llama-bench on every member of the ladder, then compare.md: the
+    serial logs under --out set beside it."""
+    found = [r for c in ladder for r in llama.run(c, pinned, set_files, a.models,
+                                                  a.llama_bench, a.smp, a.reps, a.out)]
+    serials = {}
+    for c in ladder:
+        path = os.path.join(a.out, c[0], "serial.log")
+        serials[c[0]] = open(path, errors="replace").read() if os.path.exists(path) else ""
+    text = compare.table(serials, found)
+    with open(os.path.join(a.out, "compare.md"), "w") as f:
+        f.write(text)
+    print(text, end="")
 
 
 if __name__ == "__main__":
