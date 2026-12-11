@@ -56,12 +56,17 @@ pub fn example<E: Engine>(
     w.rec.emit(i, n, Event::Example { hash })
 }
 
-/// Packages the green tree and records the ship.
+/// Packages the green tree and records the ship. The package hash binds
+/// the graph, the sealed tests' root, the tree, the approver and the log
+/// head before the ship, so it names exactly the run that produced it.
 pub fn ship<E: Engine>(w: &mut Work<E>) -> Result<[u8; 32], ForgeError> {
     let p = w.rec.project();
     let (graph, root, tree) = (graph_hash(w.graph), p.seal_root, w.green.hash());
     let approver = p.approver.unwrap_or_default();
-    let package = digest(&[PACKAGE_CONTEXT, &graph, &root, &tree, &approver]);
+    // The log up to the ship: the package names the very run that made it.
+    let (head, records) = (p.log.head, p.log.next);
+    let package =
+        digest(&[PACKAGE_CONTEXT, &graph, &root, &tree, &approver, &head, &records.to_be_bytes()]);
     let dir = w.dir.join("package");
     w.green.write(&dir.join("tree"))?;
     let manifest = json!({
@@ -70,6 +75,8 @@ pub fn ship<E: Engine>(w: &mut Work<E>) -> Result<[u8; 32], ForgeError> {
         "seal_root": h(&root),
         "tree": h(&tree),
         "approver": h(&approver),
+        "log_head": h(&head),
+        "log_records": records,
         "package": h(&package),
     });
     fs::write(dir.join("MANIFEST.json"), manifest.to_string())?;
