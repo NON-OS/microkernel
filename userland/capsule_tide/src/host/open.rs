@@ -116,7 +116,7 @@ pub fn open(
     {
         let mut file = vec![0u8; span as usize];
         parts.read_into(0, &mut file).map_err(|_| errno::EIO)?;
-        (Box::new(Held { pool: Hands, kernels, file, cfg, refs }), span, (span >> 20) as u32)
+        (Box::new(Held { pool: Hands, kernels, file, cfg, refs, head: None }), span, (span >> 20) as u32)
     } else {
         let plan = Plan::new(&refs, &mut parts).map_err(|_| errno::EIO)?;
         // The window of the class for it holds two of its largest units, or the

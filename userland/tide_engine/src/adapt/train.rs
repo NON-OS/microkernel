@@ -26,8 +26,7 @@
 
 use super::head::{Head, CANDIDATES, RANK};
 use super::top::top;
-use crate::forward::{logits, rms_norm, Ctx};
-use alloc::vec;
+use crate::forward::{logits, normed, Ctx};
 use alloc::vec::Vec;
 
 pub struct Example {
@@ -42,9 +41,7 @@ pub struct Example {
 /// The example at final hidden state `h` (one row of n_embd) of the
 /// drafter `cx`, where the target made `target`.
 pub fn example(cx: Ctx, h: &[f32], target: u32) -> Example {
-    let w = cx.store.f32s(&cx.refs.out_norm);
-    let mut x = vec![0f32; h.len()];
-    rms_norm(h, &w, cx.cfg.rms_eps, &mut x);
+    let x = normed(cx, h);
     let row = logits(cx, h);
     let best = top(&row, CANDIDATES + 1);
     let at = |i: &u32| (*i, row[*i as usize]);

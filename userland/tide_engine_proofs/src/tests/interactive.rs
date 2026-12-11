@@ -61,7 +61,7 @@ fn a_chat_runs_between_the_layers_of_a_wave() {
     let mut agents = Engine::new(m.cfg, ID);
     let a = agents.open_session(spec(9)).unwrap();
     agents.submit(a, ask(&[1, 2, 3, 4], 4)).unwrap();
-    let mut run = Resident { cx, between: Some(&lane) };
+    let mut run = Resident { cx, between: Some(&lane), head: None };
     while agents.step(&mut run, None, 8).unwrap() > 0 {}
     assert_eq!(
         calls.get(),

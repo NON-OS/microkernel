@@ -19,6 +19,7 @@
 //! with the experts of a fitted model kept in memory beside them.
 
 use super::runner::{Resident, Runner};
+use crate::adapt::Head;
 use crate::forward::{Ctx, Row};
 use crate::kernels::Kernels;
 use crate::kv::KvCache;
@@ -34,6 +35,8 @@ pub struct Held<P> {
     pub file: Vec<u8>,
     pub cfg: Config,
     pub refs: ModelRefs,
+    /// The head adapter a drafter runs with, if one was kept.
+    pub head: Option<Head>,
 }
 
 impl<P: Pool> Runner for Held<P> {
@@ -52,7 +55,8 @@ impl<P: Pool> Runner for Held<P> {
             cfg: &self.cfg,
             refs: &self.refs,
         };
-        Resident::new(cx).run(rows, tokens, kvs, logits_for)
+        Resident { head: self.head.as_ref(), ..Resident::new(cx) }
+            .run(rows, tokens, kvs, logits_for)
     }
 
     fn bytes_streamed(&self) -> u64 {

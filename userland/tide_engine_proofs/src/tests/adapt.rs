@@ -29,7 +29,7 @@ use tide_engine::kv::KvCache;
 use tide_engine::model::{Config, ModelRefs, Resident};
 use tide_engine::pool::Serial;
 
-fn opened(seed: u64) -> Open {
+pub(super) fn opened(seed: u64) -> Open {
     let file = model("qwen3", seed);
     let g = Gguf::parse(&file).unwrap();
     let cfg = Config::read(&g).unwrap();
@@ -61,7 +61,7 @@ fn continued(m: &Open, prompt: &[u32], n: usize) -> Vec<u32> {
 }
 
 /// The drafter examples along the target continuations of `prompts`.
-fn examples(drafter: &Open, target: &Open, prompts: &[[u32; 3]]) -> Vec<Example> {
+pub(super) fn examples(drafter: &Open, target: &Open, prompts: &[[u32; 3]]) -> Vec<Example> {
     let store = Resident { file: &drafter.file };
     let cx = Ctx {
         pool: &Serial,

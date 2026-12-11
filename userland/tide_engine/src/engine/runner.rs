@@ -16,7 +16,8 @@
 //! What runs a wave rows through the model: the whole model in memory, or
 //! the tide reading it unit by unit.
 
-use crate::forward::{forward_between, logits, Ctx, Row};
+use crate::adapt::Head;
+use crate::forward::{forward_between, logits, normed, Ctx, Row};
 use crate::kv::KvCache;
 use crate::tide::{wave, IoError, Prefetch, Tide};
 use alloc::vec::Vec;
@@ -40,12 +41,25 @@ pub struct Resident<'a> {
     pub cx: Ctx<'a>,
     /// Called after each layer, as `Tide::between` is after each unit.
     pub between: Option<&'a dyn Fn()>,
+    /// The head of a drafter adapter, applied to every row of logits.
+    pub head: Option<&'a Head>,
 }
 
 impl<'a> Resident<'a> {
     pub fn new(cx: Ctx<'a>) -> Resident<'a> {
-        Resident { cx, between: None }
+        Resident { cx, between: None, head: None }
     }
+}
+
+/// `logits` with `head` corrections, rows of hidden states `h` in.
+pub fn adapted(cx: Ctx, h: &[f32], head: Option<&Head>) -> Vec<f32> {
+    let mut out = logits(cx, h);
+    if let Some(head) = head {
+        let x = normed(cx, h);
+        let rows = x.chunks_exact(cx.cfg.n_embd).zip(out.chunks_exact_mut(cx.cfg.n_vocab));
+        rows.for_each(|(x, l)| head.apply(x, l));
+    }
+    out
 }
 
 impl Runner for Resident<'_> {
@@ -60,7 +74,7 @@ impl Runner for Resident<'_> {
         let e = self.cx.cfg.n_embd;
         let picked: Vec<f32> =
             logits_for.iter().flat_map(|r| h[r * e..(r + 1) * e].iter().copied()).collect();
-        Ok(logits(self.cx, &picked))
+        Ok(adapted(self.cx, &picked, self.head))
     }
 
     fn bytes_streamed(&self) -> u64 {

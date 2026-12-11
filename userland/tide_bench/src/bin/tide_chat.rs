@@ -107,7 +107,7 @@ fn main() {
             Some(m) => {
                 let store = Whole { file: &m.file };
                 let cx = Ctx { pool: &pool, kernels: k, store: &store, cfg: &m.cfg, refs: &m.refs };
-                agents(&mut Resident { cx, between }, &mut Engine::new(m.cfg, id), n, want)
+                agents(&mut Resident { cx, between, head: None }, &mut Engine::new(m.cfg, id), n, want)
                     .unwrap_or_else(|e| fail(e))
             }
             None => {

@@ -31,7 +31,7 @@ mod wave;
 
 pub use ctx::Ctx;
 pub use layer::{apply_layer, attention_block, ffn_input, swiglu};
-pub use logits::logits;
+pub use logits::{logits, normed};
 pub use matmul::matmul;
 pub use moe::{add_shared, apply_experts, route, Routes};
 pub use norm::rms_norm;

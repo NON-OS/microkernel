@@ -19,13 +19,19 @@ use super::{matmul, rms_norm, Ctx};
 use alloc::vec;
 use alloc::vec::Vec;
 
-/// One row of `n_vocab` logits for each hidden state in `h`.
-pub fn logits(cx: Ctx, h: &[f32]) -> Vec<f32> {
+/// Each hidden state in `h` through the final norm: the rows the output
+/// projection, and the head of a drafter adapter, read.
+pub fn normed(cx: Ctx, h: &[f32]) -> Vec<f32> {
     let (c, m) = (cx.cfg, cx.refs);
     let w = cx.store.f32s(&m.out_norm);
     let mut x = vec![0f32; h.len()];
     for (r, o) in h.chunks_exact(c.n_embd).zip(x.chunks_exact_mut(c.n_embd)) {
         rms_norm(r, &w, c.rms_eps, o);
     }
-    matmul(cx, &m.output, &x)
+    x
+}
+
+/// One row of `n_vocab` logits for each hidden state in `h`.
+pub fn logits(cx: Ctx, h: &[f32]) -> Vec<f32> {
+    matmul(cx, &cx.refs.output, &normed(cx, h))
 }
