@@ -145,21 +145,21 @@ A security problem does not go in a public issue. See [Reporting a vulnerability
 The source behind the facts above, at the commit in the footer.
 
 - Read the log in the NONOS Terminal
-  - The first 64 KiB kept, then the latest 64 KiB: `CAPACITY` in `src/sys/serial/tail.rs:27-32`.
-  - `log` reads it back: `run` in `userland/capsule_terminal/src/command/builtin/log.rs:33-55`.
-  - The newest 200 lines: `NEWEST` in `userland/capsule_terminal/src/command/builtin/log.rs:31`.
-  - Lines that name any word, ignoring case: `contains` in `userland/capsule_terminal/src/command/builtin/log.rs:57-59`.
-  - `push` sends an HTTP PUT, on Direct only: `run` in `userland/capsule_terminal/src/command/builtin/nox/push/run.rs:32-47`.
+  - The first 64 KiB kept, then the latest 64 KiB: `CAPACITY` in [`src/sys/serial/tail.rs:27-32`](../../src/sys/serial/tail.rs#L27-L32 "CAPACITY").
+  - `log` reads it back: `run` in [`userland/capsule_terminal/src/command/builtin/log.rs:32-54`](../../userland/capsule_terminal/src/command/builtin/log.rs#L32-L54 "run").
+  - The newest 200 lines: `NEWEST` in [`userland/capsule_terminal/src/command/builtin/log.rs:30`](../../userland/capsule_terminal/src/command/builtin/log.rs#L30 "NEWEST").
+  - Lines that name any word, ignoring case: `contains` in [`userland/capsule_terminal/src/command/builtin/log.rs:58-60`](../../userland/capsule_terminal/src/command/builtin/log.rs#L58-L60 "contains").
+  - `push` sends an HTTP PUT, on Direct only: `run` in [`userland/capsule_terminal/src/command/builtin/nox/push/run.rs:31-46`](../../userland/capsule_terminal/src/command/builtin/nox/push/run.rs#L31-L46 "run").
   - Hardened and Air-Gapped images keep nothing: `keep` in `src/sys/serial/tail.rs:49-54`.
-  - The on-screen boot log is off unless built in: `FBCONSOLE` in `src/sys/boot_log/init.rs:26-31`.
+  - The on-screen boot log is off unless built in: `FBCONSOLE` in [`src/sys/boot_log/init.rs:31-36`](../../src/sys/boot_log/init.rs#L31-L36 "FBCONSOLE").
 - What the lines mean
-  - The `[DRIVER-...]` lines: `present` in `src/userspace/init/spawn_plan/device_present.rs:29-35`.
-  - The `[EXIT]` line: `words` in `src/process/exit/end_rule.rs:38-44`. No line after a signal: `told` in `src/process/exit/end_rule.rs:31-35`.
-  - The Debug capability, for the sound driver: `serial_debug_cap` in `src/hardware/hda_capsule/spawn.rs:62`.
-  - Started without it, for the PS/2 driver: `requested_caps` in `src/hardware/ps2_kbd_capsule/spawn.rs:55-61`.
-  - The `version` command: `run` in `userland/capsule_terminal/src/command/builtin/version.rs:30-40`.
-  - The `capsules` command: `run` in `userland/capsule_terminal/src/command/builtin/capsules.rs:34`.
-  - The `display` command: `run` in `userland/capsule_terminal/src/command/builtin/display.rs:22-39`.
+  - The `[DRIVER-...]` lines: `present` in [`src/userspace/init/spawn_plan/device_present.rs:50-56`](../../src/userspace/init/spawn_plan/device_present.rs#L50-L56 "present").
+  - The `[EXIT]` line: `words` in [`src/process/exit/end_rule.rs:40-46`](../../src/process/exit/end_rule.rs#L40-L46 "words"). No line after a signal: `told` in `src/process/exit/end_rule.rs:31-35`.
+  - The Debug capability, for the sound driver: `serial_debug_cap` in [`src/hardware/hda_capsule/spawn.rs:62`](../../src/hardware/hda_capsule/spawn.rs#L62 "serial_debug_cap").
+  - Started without it, for the PS/2 driver: `requested_caps` in [`src/hardware/ps2_kbd_capsule/spawn.rs:55-61`](../../src/hardware/ps2_kbd_capsule/spawn.rs#L55-L61 "requested_caps").
+  - The `version` command: `run` in [`userland/capsule_terminal/src/command/builtin/version.rs:30-40`](../../userland/capsule_terminal/src/command/builtin/version.rs#L30-L40 "run").
+  - The `capsules` command: `run` in [`userland/capsule_terminal/src/command/builtin/capsules.rs:33`](../../userland/capsule_terminal/src/command/builtin/capsules.rs#L33 "run").
+  - The `display` command: `run` in [`userland/capsule_terminal/src/command/builtin/display.rs:25-39`](../../userland/capsule_terminal/src/command/builtin/display.rs#L25-L39 "display").
 - Where to send it
   - The form `name`, Hardware or boot bug: `.github/ISSUE_TEMPLATE/hardware-bug.yml:1`.
 
