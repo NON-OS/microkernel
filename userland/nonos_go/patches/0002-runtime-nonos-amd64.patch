@@ -17,20 +17,25 @@ The kernel delivers no signals: there is no asynchronous preemption,
 and a nil dereference arrives as the compiler's explicit check. The
 main goroutine stays on the first thread, and exit stops every other
 thread of the process before the first one ends, since MkExit ends
-only the calling thread. There is no network poller yet.
+only the calling thread and the kernel ends a group when its leader
+exits. An exit on any other thread hands its code to the first thread,
+which ends the process at its next futex wait, as no other thread may
+end the leader. There is no network poller yet.
 ---
+ src/os/exit_nonos_test.go     |  53 ++
  src/runtime/libinit.go        |   2 +-
  src/runtime/lock_futex.go     |   2 +-
  src/runtime/mem_nonos.go      | 172 ++++++++++
  src/runtime/netpoll_stub.go   |   2 +-
- src/runtime/os_nonos.go       | 573 ++++++++++++++++++++++++++++++++++
+ src/runtime/os_nonos.go       | 603 ++++++++++++++++++++++++++++++++++
  src/runtime/proc.go           |   9 +-
  src/runtime/rt0_nonos_amd64.s |  19 ++
  src/runtime/stubs2.go         |   2 +-
  src/runtime/stubs3.go         |   2 +-
  src/runtime/sys_nonos_amd64.s | 114 +++++++
  src/runtime/timestub2.go      |   2 +-
- 11 files changed, 892 insertions(+), 7 deletions(-)
+ 12 files changed, 975 insertions(+), 7 deletions(-)
+ create mode 100644 src/os/exit_nonos_test.go
  create mode 100644 src/runtime/mem_nonos.go
  create mode 100644 src/runtime/os_nonos.go
  create mode 100644 src/runtime/rt0_nonos_amd64.s
@@ -255,10 +260,10 @@ index dc5d708b..4e44280a 100644
  
 diff --git a/src/runtime/os_nonos.go b/src/runtime/os_nonos.go
 new file mode 100644
-index 00000000..a29a436f
+index 00000000..5af81360
 --- /dev/null
 +++ b/src/runtime/os_nonos.go
-@@ -0,0 +1,573 @@
+@@ -0,0 +1,603 @@
 +// Copyright 2026 The Go Authors. All rights reserved.
 +// Use of this source code is governed by a BSD-style
 +// license that can be found in the LICENSE file.
@@ -408,6 +413,7 @@ index 00000000..a29a436f
 +	}
 +	ms := (uintptr(usec) + 999) / 1000
 +	nonosSyscall6(_SYS_MFTW, uintptr(unsafe.Pointer(&usleepWord)), 0, ms, 0, 0, 0)
++	exitIfHanded()
 +}
 +
 +//go:nosplit
@@ -418,10 +424,12 @@ index 00000000..a29a436f
 +// futexsleep sleeps while *addr == val, for at most ns nanoseconds when
 +// ns >= 0. The kernel wakes a waiter with no deadline at least every
 +// 20 ms and one with a deadline after at most 60 s; both read as a
-+// spurious wakeup, which every caller tolerates.
++// spurious wakeup, which every caller tolerates. The first thread looks
++// for an exit handed to it on either side of the wait (see exit).
 +//
 +//go:nosplit
 +func futexsleep(addr *uint32, val uint32, ns int64) {
++	exitIfHanded()
 +	var ms uintptr
 +	if ns >= 0 {
 +		ms = uintptr((ns + 999999) / 1000000)
@@ -430,6 +438,7 @@ index 00000000..a29a436f
 +		}
 +	}
 +	nonosSyscall6(_SYS_MFTW, uintptr(unsafe.Pointer(addr)), uintptr(val), ms, 0, 0, 0)
++	exitIfHanded()
 +}
 +
 +// futexwakeup wakes up to cnt threads sleeping on addr.
@@ -540,25 +549,51 @@ index 00000000..a29a436f
 +
 +// exit ends the process with code.
 +//
-+// MkExit ends the calling thread only, and the kernel does not yet end
-+// a thread group when one of its threads exits (the fix is asked of the
-+// kernel). Until it does, exit first ends every other thread this one
-+// may end: MkKill succeeds on a thread whose parent is the caller and
-+// refuses the rest. The main goroutine stays on the first thread for
-+// the life of the program (see runtime.main), so an exit from it ends
-+// every thread the program started through that thread, and the code
-+// is what the parent's MkWait reads.
++// MkExit ends the calling thread only; the kernel ends the rest of a
++// thread group when its leader, the first thread, exits, and the parent's
++// MkWait reads the leader's code. MkKill ends a thread the first thread
++// started and refuses the rest, the leader among them. So exit ends every
++// other thread it may, and on the first thread then ends the process. On
++// any other thread (a panic in a goroutine, the test timeout's timer,
++// os.Exit off the main goroutine) it hands code to the first thread before
++// it ends itself. That thread runs the main goroutine alone (see
++// runtime.main), so it is, or soon is, in a futex wait, which the kernel
++// wakes at least every 20 ms; futexsleep and usleep then end the process
++// with code. A first thread held in another system call does so at its
++// next wait after that call. Without the hand-over the leader slept on
++// and the process never ended.
 +//
 +//go:nosplit
 +func exit(code int32) {
 +	self := getg().m
++	if self != &m0 {
++		handedExitCode.Store(code)
++		handedExit.Store(true)
++	}
 +	for mp := (*m)(atomic.Loadp(unsafe.Pointer(&allm))); mp != nil; mp = mp.alllink {
-+		if mp == self || mp.procid == 0 {
++		if mp == self || mp == &m0 || mp.procid == 0 {
 +			continue
 +		}
 +		nonosSyscall6(_SYS_MKIL, uintptr(mp.procid), 9, 0, 0, 0, 0)
 +	}
 +	nonosExitSelf(code)
++}
++
++// An exit made on a thread other than the first, for the first to make.
++var (
++	handedExit     atomic.Bool
++	handedExitCode atomic.Int32
++)
++
++// exitIfHanded ends the process, on the first thread, with the code an
++// exit on another thread handed it.
++//
++//go:nosplit
++func exitIfHanded() {
++	// usleep_no_g runs with no g.
++	if gp := getg(); handedExit.Load() && gp != nil && gp.m == &m0 {
++		nonosExitSelf(handedExitCode.Load())
++	}
 +}
 +
 +// The clock page: a read-only page the kernel maps into every process,
@@ -1036,3 +1071,62 @@ index 336bac4b..82c74f4f 100644
  
  package runtime
  
+diff --git a/src/os/exit_nonos_test.go b/src/os/exit_nonos_test.go
+new file mode 100644
+index 00000000..ebd2d8f3
+--- /dev/null
++++ b/src/os/exit_nonos_test.go
+@@ -0,0 +1,53 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package os_test
++
++import (
++	"context"
++	"errors"
++	"internal/testenv"
++	"os"
++	"os/exec"
++	"testing"
++	"time"
++)
++
++// TestExitOffMainThreadNonos: an exit made off the first thread (a test
++// runs on another goroutine, and the main goroutine keeps the first
++// thread) ends the process with its code. The first thread is the group
++// leader, which no other thread may kill, so without the hand-over in
++// runtime.exit the process never ended and its parent waited for good.
++func TestExitOffMainThreadNonos(t *testing.T) {
++	const env = "GO_NONOS_EXIT_OFF_MAIN"
++	switch os.Getenv(env) {
++	case "exit":
++		os.Exit(7)
++	case "panic":
++		go func() { panic("off the first thread") }()
++		select {}
++	}
++	testenv.MustHaveExec(t)
++	exe := testenv.Executable(t)
++	for _, c := range []struct {
++		how  string
++		code int
++	}{{"exit", 7}, {"panic", 2}} {
++		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
++		cmd := exec.CommandContext(ctx, exe, "-test.run=^TestExitOffMainThreadNonos$")
++		cmd.Env = append(os.Environ(), env+"="+c.how)
++		err := cmd.Run()
++		late := ctx.Err() != nil
++		cancel()
++		var ee *exec.ExitError
++		switch {
++		case late:
++			t.Errorf("%s: the child did not end", c.how)
++		case !errors.As(err, &ee):
++			t.Errorf("%s: %v, want exit code %d", c.how, err, c.code)
++		case ee.ExitCode() != c.code:
++			t.Errorf("%s: exit code %d, want %d", c.how, ee.ExitCode(), c.code)
++		}
++	}
++}
