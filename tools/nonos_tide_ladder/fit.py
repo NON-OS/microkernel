@@ -42,7 +42,7 @@ def argv(fitted, pinned, set_files, models_dir, image, serial, smp, timeout):
         raise ValueError(f"{fitted}: tide-fit names its file tide-fitted-<digest>")
     args = class_argv(CLASS, pinned, set_files, models_dir, image, serial, smp, timeout,
                       memory=MEMORY)
-    args[-1] = DONE
+    args[-1] = re.escape(DONE)
     return args + ["--with", os.path.abspath(fitted)]
 
 

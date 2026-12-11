@@ -17,6 +17,7 @@
 line that ends it."""
 
 import os
+import re
 
 from .table import MEMORY
 
@@ -58,4 +59,4 @@ def argv(cls, pinned, files, models_dir, image, serial, smp, timeout, memory=Non
             args += [x for f, _ in files[t] for x in ("--with", os.path.join(models_dir, f))]
     return args + ["--mem", memory or MEMORY[name], "--smp", str(smp), "--net", "off", "--headless",
                    "--lane", "data=nvme", "--lane", "iommu=intel", "--serial", serial,
-                   "--timeout", str(timeout), "--expect", expect(name, members)]
+                   "--timeout", str(timeout), "--expect", re.escape(expect(name, members))]

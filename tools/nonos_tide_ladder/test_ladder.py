@@ -18,6 +18,7 @@ way the launcher can, ends each boot at the timed run of its last member, refuse
 to start with the file of a member missing, and tabulates the lines of the gate."""
 
 import os
+import re
 import tempfile
 import unittest
 
@@ -48,7 +49,8 @@ class Ladder(unittest.TestCase):
         self.assertEqual(args[args.index("--model") + 1], "coder-7b")
         self.assertEqual(args[args.index("--with") + 1], "/m/DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf")
         self.assertEqual(args[args.index("--mem") + 1], "8192M")
-        self.assertEqual(args[-1], "[TIDE-GATE] class 8g: timed runs done")
+        self.assertEqual(args[-1], re.escape("[TIDE-GATE] class 8g: timed runs done"))
+        self.assertTrue(re.search(args[-1], "x [TIDE-GATE] class 8g: timed runs done\n"), "the launcher reads a pattern")
         self.assertIn("--fresh", args)
         with self.assertRaises(ValueError):
             argv(c8, set(), set_files, "/m", "/img", "/s.log", 8, 600)
@@ -90,7 +92,7 @@ class Ladder(unittest.TestCase):
         self.assertEqual(args[args.index("--model") + 1], "qwen3-30b-a3b")
         self.assertEqual(args[args.index("--mem") + 1], "32768M")
         self.assertEqual(args[-2:], ["--with", "/f/tide-fitted-ab"])
-        self.assertEqual(args[args.index("--expect") + 1], "[TIDE-FIT] done")
+        self.assertEqual(args[args.index("--expect") + 1], re.escape("[TIDE-FIT] done"))
         with self.assertRaises(ValueError):
             fit.argv("/f/model.gguf", {"qwen3-30b-a3b"}, files(), "/m", "/img", "/s.log", 8, 600)
         serial = ("[TIDE-FIT] qwen3-30b-a3b fitted to 4096 MiB: full 9.50 tokens/s, 3201 MiB read a "
