@@ -44,6 +44,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from nonos_policy import cli as boot_root_cli  # noqa: E402
+from nonos_policy.p256 import sign_prehashed  # noqa: E402
 
 TPM_CC_POLICY_PCR = 0x0000017F
 TPM_CC_POLICY_AUTHORIZE = 0x0000016A
@@ -146,18 +147,13 @@ def statement(args):
 
 
 def approve(args):
-    from cryptography.hazmat.primitives import hashes
-    from cryptography.hazmat.primitives.asymmetric import ec, utils
-
     key, x, y = load_key(args.key, private=True)
     _, _, pcr9, approved = statement(args)
     digest = a_hash(approved)
     # The TPM verifies ECDSA over this digest as given, so it is signed prehashed.
-    der = key.sign(digest, ec.ECDSA(utils.Prehashed(hashes.SHA256())))
-    r, s = utils.decode_dss_signature(der)
-    key.public_key().verify(der, digest, ec.ECDSA(utils.Prehashed(hashes.SHA256())))
+    r, s = sign_prehashed(key, digest)
     with open(args.out, "wb") as f:
-        f.write(x + y + r.to_bytes(32, "big") + s.to_bytes(32, "big"))
+        f.write(x + y + r + s)
     print(f"pcr9      {pcr9.hex()}")
     print(f"approved  {approved.hex()}")
     print(f"a_hash    {digest.hex()}")

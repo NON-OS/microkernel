@@ -8,8 +8,9 @@ Boot and admission:
 
 - [Boot chain and signatures](boot-chain-and-signatures.md): how the kernel and
   capsules are signed with Ed25519 and ML-DSA, and who checks each signature.
-- [Deterministic ML-DSA-65 signing](signing-determinism.md): why every
-  ML-DSA-65 signature takes the deterministic mode of FIPS 204, and what that costs.
+- [Deterministic signing and enrollment](signing-determinism.md): why the
+  build host ML-DSA-65 and P-256 signatures and its enrollment are
+  deterministic, and what that costs.
 - [Rollback protection](rollback-protection.md): how an older, signed image is
   refused.
 - [STARK attestation](stark-attestation.md): the proofs a capsule, the kernel

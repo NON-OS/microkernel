@@ -82,6 +82,8 @@ pair() { # ALG NAME
 
 pair ed25519 nonos_trust_anchor_ed25519
 pair mldsa65 nonos_trust_anchor_mldsa65
+# The build-time enrollment key (nonos-stark-enroll/src/derive.rs), made once and kept.
+[ -f .keys/enroll_key.bin ] || (umask 077 && head -c 32 /dev/urandom > .keys/enroll_key.bin)
 
 # The device policy key signs the boot-root record the kernel checks the loader
 # against, and kernel.approval. The kernel compiles in its public point, x || y,
@@ -89,9 +91,7 @@ pair mldsa65 nonos_trust_anchor_mldsa65
 # makes the real one. One already made is kept, as a release keeps the
 # those of ceremony: the key of the data volume is wrapped under a policy that names it,
 # so an image sealed again with a new one opens no volume an earlier one made.
-if [ -f .keys/device_policy_p256.pem ]; then
-    echo "[scratch-trust-bootstrap] keeping the scratch device policy key (P-256)"
-else
+if [ ! -f .keys/device_policy_p256.pem ]; then
     echo "[scratch-trust-bootstrap] generating scratch device policy key (P-256)"
     openssl ecparam -name prime256v1 -genkey -noout -out .keys/device_policy_p256.pem
 fi
@@ -144,7 +144,7 @@ if [ "${NONOS_SCRATCH_OPERATOR:-1}" = "1" ] && [ ! -f .keys/marketplace_operator
 fi
 
 # NONOS_SCRATCH_KEYS_ONLY=1 stops at the keys, with the kernel ML-DSA-65 key
-# beside the Ed25519 seed setup-signing-key.sh wrote: `nix run .#seal` signs
+# beside the signing key setup-signing-key.sh placed: `nix run .#seal` signs
 # and enrolls from there, against the artifacts of the flake.
 if [ "${NONOS_SCRATCH_KEYS_ONLY:-0}" = "1" ]; then
     mkdir -p nonos-bootloader/keys

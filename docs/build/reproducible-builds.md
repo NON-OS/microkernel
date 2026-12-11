@@ -108,11 +108,15 @@ rather than from signing, and are gone:
 - the copy was committed at the time of the clock, and the kernel names that
   commit; it is now dated at `tools/nix/source-date-epoch`.
 
-The enrollment pad seed and proof blinding are derived under the enroll
-key ([Deterministic ML-DSA-65 signing](../security/signing-determinism.md#the-enrollments-draws-derived)),
-so one commit, one key set and one input list enroll alike. Every
-ML-DSA-65 signature, release and manifest alike, takes FIPS 204
-deterministic mode ([Deterministic ML-DSA-65 signing](../security/signing-determinism.md)).
+The draws of the seal are gone too. The enrollment pad seed and proof
+blinding are derived under the enroll key
+([Deterministic signing and enrollment](../security/signing-determinism.md#the-enrollments-draws-derived)),
+every ML-DSA-65 signature, release and manifest alike, takes FIPS 204
+deterministic mode, and every P-256 approval takes RFC 6979 nonce
+([P-256 approvals](../security/signing-determinism.md#p-256-approvals-rfc-6979)).
+With the same commit, keys and inputs, a sealed image rebuilds to the same
+bytes; what no build reproduces is the enrollment of a machine at install
+time.
 `tools/nonos-image-twice` builds the development image of a profile twice and,
 when the two differ, names each region that does (the GPT, a partition by
 name, or the space outside them); `--compare A B` does the same for two

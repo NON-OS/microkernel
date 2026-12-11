@@ -17,7 +17,7 @@ To see which publisher pairs a build needs, list the key prefix of every capsule
 python3 tools/nonos-capsule-key-prefixes
 ```
 
-On this tree it prints 97 names on one line, from `proof_io` and `std_proof` to `power`. The script reads only the `include` lines of the make files, so the shared Linux userland publisher is not among them. The key ceremony, `tools/nonos-key-ceremony`, makes one publisher pair per name, then one for the Linux userland publisher (`tools/nonos_keys/catalog.py:44-51`, `linux_userland_publisher`).
+On this tree it prints 97 names on one line, from `proof_io` and `std_proof` to `power`. The script reads only the `include` lines of the make files, so the shared Linux userland publisher is not among them. The key ceremony, `tools/nonos-key-ceremony`, makes one publisher pair per name, then one for the Linux userland publisher (`tools/nonos_keys/catalog.py:44-51`, `linux_userland_publisher`). It also makes the enrollment key, `.keys/enroll_key.bin`: 32 secret bytes with no public half, which key the build-time enrollment pad seed and proof blinding and are used for nothing else ([Deterministic signing and enrollment](../security/signing-determinism.md)). The seal hands it to `nonos-stark-enroll` as `NONOS_ENROLL_KEY` and refuses a release without it; a scratch or development tree makes its own once and keeps it (`nonos-ci/scratch-trust-bootstrap.sh`).
 
 ## capsule-sign
 

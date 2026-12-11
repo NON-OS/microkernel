@@ -24,6 +24,8 @@ import hashlib
 import struct
 import sys
 
+from .p256 import sign_prehashed
+
 DOMAIN = b"NONOS-BOOT-ROOT-v1"
 P = 0xFFFFFFFF00000001
 RECORD_LEN = 104
@@ -40,19 +42,12 @@ def message(root, epoch):
 
 def sign(key, root, epoch):
     """The record for `root` at `epoch`, signed prehashed and checked before return."""
-    from cryptography.hazmat.primitives import hashes
-    from cryptography.hazmat.primitives.asymmetric import ec, utils
-
     if not canonical(root):
         sys.exit("the root is not four canonical words; no gate would admit it")
     if not 0 <= epoch < 1 << 64:
         sys.exit(f"epoch {epoch} is not a u64")
-    digest = message(root, epoch)
-    algo = ec.ECDSA(utils.Prehashed(hashes.SHA256()))
-    der = key.sign(digest, algo)
-    key.public_key().verify(der, digest, algo)
-    r, s = utils.decode_dss_signature(der)
-    return root + struct.pack("<Q", epoch) + r.to_bytes(32, "big") + s.to_bytes(32, "big")
+    r, s = sign_prehashed(key, message(root, epoch))
+    return root + struct.pack("<Q", epoch) + r + s
 
 
 def verify(pub, record):

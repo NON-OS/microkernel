@@ -47,7 +47,7 @@ def preflight(release):
     outside = [l for l in dirty if not l[3:].startswith(("nonos-data/trust/", "nonos-data/market/", "nonos-data/models/"))]
     if outside and release:
         sys.exit("  a release seals a committed tree; these files differ from HEAD:\n    " + "\n    ".join(outside))
-    keys.guard()
+    keys.guard(release)
 
 
 # What the capsules are built from (tools/nix/src.nix, userland): their code

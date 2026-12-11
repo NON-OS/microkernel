@@ -24,6 +24,7 @@ device secret. Like every verb here, these never create a key.
 """
 
 from . import boot_root, floor
+from .p256 import sign_prehashed
 
 
 def sign(args, read_root, load_key):
@@ -59,17 +60,10 @@ def add(sub, read_root, load_key):
 
 
 def sign_floor(args, load_key):
-    from cryptography.hazmat.primitives import hashes
-    from cryptography.hazmat.primitives.asymmetric import ec, utils
-
     key, _, _ = load_key(args.key, private=True)
 
     def sign(digest):
-        # The TPM verifies ECDSA over the digest as given: signed prehashed.
-        der = key.sign(digest, ec.ECDSA(utils.Prehashed(hashes.SHA256())))
-        key.public_key().verify(der, digest, ec.ECDSA(utils.Prehashed(hashes.SHA256())))
-        r, s = utils.decode_dss_signature(der)
-        return r.to_bytes(32, "big"), s.to_bytes(32, "big")
+        return sign_prehashed(key, digest)
 
     pcr4s = [bytes.fromhex(h) for h in args.pcr4]
     if any(len(p) != 32 for p in pcr4s):

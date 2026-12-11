@@ -34,6 +34,9 @@ DEVICE_POLICY = os.environ.get("DEVICE_POLICY_KEY", ".keys/device_policy_p256.pe
 OPERATOR_SEED = ".keys/marketplace_operator_ed25519.seed"
 OPERATOR_PUB = ".keys/marketplace_operator_ed25519.pub"
 DB_KEY, DB_CERT = ".keys/secureboot/db.key", ".keys/secureboot/db.crt"
+# The 32 bytes the build-time enrollment keys its pad seed and proof blinding
+# with (nonos-stark-enroll/src/derive.rs), used for nothing else.
+ENROLL_KEY = os.environ.get("NONOS_ENROLL_KEY", ".keys/enroll_key.bin")
 
 # The public halves of the kernel signing keys, where the flake bootloader
 # build reads them (tools/nix/image.nix).
@@ -55,8 +58,22 @@ def private(path):
     return "/keys/" in path and not path.endswith(".pub")
 
 
-def guard():
-    """Fails if git would track a private key: the rule every commit keeps."""
+def enrollment(release):
+    """Hand the enrollment key to every nonos-stark-enroll the seal runs, by
+    absolute path, so a step run from another directory reads the same key.
+    nonos-stark-enroll stops without one, so the seal stops first, naming
+    where a key comes from."""
+    if not release and not os.path.isfile(ENROLL_KEY):
+        sys.exit(f"  enrollment needs {ENROLL_KEY} (nonos-ci/setup-signing-key.sh makes a dev one)")
+    require([ENROLL_KEY], "a release's enrollment")
+    os.environ["NONOS_ENROLL_KEY"] = os.path.abspath(ENROLL_KEY)
+
+
+def guard(release=None):
+    """Fails if git would track a private key: the rule every commit keeps.
+    The first call of the seal, with `release`, also hands the enrollment key on."""
+    if release is not None:
+        enrollment(release)
     out = subprocess.run(["git", "status", "--short", "--untracked-files=all"],
                          capture_output=True, text=True, check=True).stdout
     bad = [line for line in out.splitlines() if private(line[3:])]
