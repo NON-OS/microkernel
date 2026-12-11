@@ -56,6 +56,9 @@ import Formal.Thought.KvInv
 import Formal.Thought.KvRun
 import Formal.Agent.Box
 import Formal.Agent.BoxRules
+import Formal.Receipt.Chain
+import Formal.Receipt.ChainRules
+import Formal.Receipt.ChainBind
 import Formal.Cap.FileRoot
 import Formal.Cap.RelocPlace
 import Formal.Cap.Quota

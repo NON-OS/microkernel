@@ -219,6 +219,14 @@ import Formal
 #print axioms Formal.Agent.Box.mask_net
 #print axioms Formal.Agent.Box.quiet_presets
 #print axioms Formal.Agent.Box.a_box_allows
+#print axioms Formal.Receipt.links_kinds
+#print axioms Formal.Receipt.split_shape
+#print axioms Formal.Receipt.tail_free
+#print axioms Formal.Receipt.tail_chain
+#print axioms Formal.Receipt.split_cut
+#print axioms Formal.Receipt.step_inj
+#print axioms Formal.Receipt.chain_binds
+#print axioms Formal.Receipt.a_receipt_frames
 #print axioms Formal.Cap.FileRoot.taken_within
 #print axioms Formal.Cap.FileRoot.not_local_refused
 #print axioms Formal.Cap.FileRoot.ceiling_excludes
