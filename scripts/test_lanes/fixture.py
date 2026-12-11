@@ -23,7 +23,7 @@ from .baseline import BASELINE, LANES
 PKG = '[package]\nname = "{}"\nversion = "0.1.0"\nedition = "2021"\n'
 MARK = "\n[package.metadata.nonos]\ntest-lane = true\n"
 TEST = "#[cfg(test)]\nmod tests {\n    #[test]\n    fn holds() {}\n}\n"
-LISTED = "# the format is in the header\nunmarked a lead passes on the host\n"
+LISTED = "# the format is in the header\nunmarked a A passes on the host\n"
 BL, LJ = str(BASELINE), str(LANES)
 
 BASE = {
