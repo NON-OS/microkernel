@@ -37,6 +37,8 @@ mod sample;
 #[cfg(test)]
 mod scrub_run;
 #[cfg(test)]
+mod seal_tests;
+#[cfg(test)]
 mod sweep_gen;
 #[cfg(test)]
 mod sweep_tests;

@@ -16,3 +16,4 @@ path = "src/lib.rs"
 
 [dependencies]
 nonos_hwreport = { path = "../nonos_hwreport" }
+hwreport_seal = { path = "../hwreport_seal" }

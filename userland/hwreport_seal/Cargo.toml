@@ -1,0 +1,19 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# The seal of the hardware receipt: the challenge a machine TPM quotes over its
+# hardware report, and the bundle that carries the report beside the quote.
+# Its fields are gathered here until the codec of the receipt chain
+# (abi/receipt_chain.md) is on main.
+[package]
+name = "hwreport_seal"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+blake3 = { version = "1.5", default-features = false, features = ["pure"] }
