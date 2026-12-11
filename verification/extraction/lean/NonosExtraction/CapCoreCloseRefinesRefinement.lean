@@ -131,7 +131,7 @@ theorem close_post (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (base
     cases e : r0 with
     | none => rw [hv3.1 e]
     | some c => rw [hv3.2 c e]; simp
-  obtain ⟨q1', q2', q3', q4'⟩ := reset_ok2 _ pid i5 (by show pid.val < v3.val.length; omega) er5
+  obtain ⟨q1', q2', q3', q4', -, -⟩ := reset_ok2 _ pid i5 (by show pid.val < v3.val.length; omega) er5
   simp only at q1' q2' q3' q4'
   obtain ⟨s, hsteps, habs, hacts', hipc', hsb⟩ := hr
   refine ⟨s, hsteps, hacts', ?_, hipc', hsb, ?_⟩

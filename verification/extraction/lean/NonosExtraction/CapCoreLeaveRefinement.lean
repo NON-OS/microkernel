@@ -86,7 +86,8 @@ def memHeld (h : Held) (m : alloc.vec.Vec (alloc.vec.Vec Std.U32)) : Held := { h
 theorem reset_ok2 (ipc : Ipc) (p : Std.U32) (r : Ipc) (hp : p.val < ipc.th.val.length)
     (h : capabilities.core.ipc.types.Ipc.reset ipc p = ok r) :
     r.space = ipc.space ∧ r.th.val = ipc.th.val.set p.val .Running ∧
-    r.inbox.val = ipc.inbox.val.set p.val none ∧ r.reply_to.val = ipc.reply_to.val.set p.val none := by
+    r.inbox.val = ipc.inbox.val.set p.val none ∧ r.reply_to.val = ipc.reply_to.val.set p.val none ∧
+    r.next.val = ipc.next.val.set p.val none ∧ r.queues = ipc.queues := by
   unfold capabilities.core.ipc.types.Ipc.reset at h
   have hr : capabilities.core.ipc.types.Ipc.reach ipc p = ok ipc := by
     unfold capabilities.core.ipc.types.Ipc.reach
@@ -172,7 +173,7 @@ theorem leave_post (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St)
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, -⟩ := abandon_ok (memHeld h (h.members.set (UScalar.cast .Usize group) v2)) h1 tid S ht ea
   simp only [memHeld] at a1 a2 a3 a4 a5 a6 a7
   have hth1 : tid.val < h1.ipc.th.val.length := by rw [a7]; simp [relTh]; split <;> simp [ht]
-  obtain ⟨r1, r2, r3, r4⟩ := reset_ok2 h1.ipc tid i2 hth1 er
+  obtain ⟨r1, r2, r3, r4, -, -⟩ := reset_ok2 h1.ipc tid i2 hth1 er
   rw [(imu_ok_inv es).2]
   right
   have e : absI kd (leaveBase base tid.val) h.tables
