@@ -31,4 +31,4 @@ Each step lands with its tests, its extraction regenerated in the same commit, a
 ## Measures
 
 - Bytes per process for a table of n slots: 40 n plus the `Vec` header, against 163,856 today.
-- Latency of each of the six calls on the same machine as seL4 `seL4_CNode_Copy`, `Mint`, `Move`, `Delete` and `Revoke`, published with commit, machine and command.
+- Latency of each of the six calls, cycles from entry to return on the same machine for every build, published with commit, machine and command.
