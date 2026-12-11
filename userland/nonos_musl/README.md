@@ -81,7 +81,7 @@ the code of - musl asks for Linux-numbered system calls through
 | res_query and the raw resolver | fails as with no nameserver | net.dns resolves names, not DNS messages |
 | RLIMIT_CPU | EINVAL | no CPU time is kept |
 | SysV IPC: msgget, semget, shmget and their ctl and op calls | ENOSYS | they exist to share between processes, and NONOS shares no memory between processes; POSIX semaphores and mutexes work within one |
-| sem_open (named semaphores) | ENOSYS | a name exists to share a semaphore with other processes, and NONOS shares no memory between them; the work of sem_init within one; sem_unlink finds no name (ENOENT). libc-test functional/sem_open and regression/sem_close-unmap are listed as KNOWN failures for this: each dereferences SEM_FAILED |
+| sem_open (named semaphores) | ENOSYS | Native file mappings cannot share a named semaphore. Unnamed semaphores work within one process. sem_unlink validates the name and returns ENOENT without removing a file. The two upstream named semaphore tests still fail. |
 | a write that would grow a file past 256 MiB | EFBIG | the largest file of the store (capsule_vfs MAX_FILE_BYTES), as Linux answers past the largest file of a filesystem; a seek past it is kept, as Linux keeps one |
 | popen, system without a shell | EPERM, or ENOENT with ProcessSpawn | they run a command by `/bin/sh`, which the store of only a development image carries (`userland/capsule_sh`); elsewhere there is no shell to start |
 | timerfd on CLOCK_REALTIME_ALARM or CLOCK_BOOTTIME_ALARM | EPERM | as Linux without CAP_WAKE_ALARM: NONOS does not suspend, so there is nothing to wake |
