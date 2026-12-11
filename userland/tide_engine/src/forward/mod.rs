@@ -27,13 +27,15 @@ mod mla;
 mod moe;
 mod norm;
 mod rope;
+mod swiglu;
 mod wave;
 
 pub use ctx::Ctx;
-pub use layer::{apply_layer, attention_block, ffn_input, swiglu};
+pub use layer::{apply_layer, attention_block, ffn_input};
 pub use logits::{logits, normed};
 pub use matmul::matmul;
 pub use moe::{add_shared, apply_experts, route, Routes};
 pub use norm::rms_norm;
 pub use rope::Turn;
+pub use swiglu::swiglu;
 pub use wave::{embed, forward, forward_between, Row};
