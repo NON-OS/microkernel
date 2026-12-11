@@ -16,7 +16,7 @@
 
 use alloc::vec::Vec;
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 // A package whose verified namespace ends in the slug of a builtin would answer in
 // that the place of builtin. The live registry is the only name list that cannot
@@ -37,5 +37,5 @@ pub fn service_taken(slug: &[u8]) -> bool {
 fn resolves(name: &[u8]) -> bool {
     let mut port: u32 = 0;
     let mut pid: u32 = 0;
-    mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid) == 0
+    service_lookup_into(&name, Some(&mut port), Some(&mut pid)) == 0
 }

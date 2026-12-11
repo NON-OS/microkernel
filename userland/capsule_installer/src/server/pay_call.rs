@@ -20,7 +20,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup, mk_time_millis};
+use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into, mk_time_millis};
 use nonos_payment_proto::{reply_body, request, ReplyError, VoucherRecord};
 use nonos_payment_proto::{
     EAGAIN, EINVAL, EIO, HDR_LEN, OP_PAY, SERVICE, STATUS_LEN, VOUCHER_RECORD_LEN,
@@ -32,7 +32,7 @@ const TIMEOUT_MS: u64 = 10_000;
 /// The meter signed voucher for `body`, a PayRequest, or its status.
 pub fn request_payment(body: &[u8]) -> Result<Vec<u8>, i32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    if mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port, &mut pid) != 0 {
+    if service_lookup_into(&SERVICE, Some(&mut port), Some(&mut pid)) != 0 {
         return Err(EAGAIN);
     }
     let id = mk_time_millis() as u32;

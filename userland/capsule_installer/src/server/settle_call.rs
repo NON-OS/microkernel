@@ -22,7 +22,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup, mk_time_millis};
+use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into, mk_time_millis};
 use nonos_settle_proto::{reply_body, request, ReplyError, Settled, EAGAIN, EINVAL, EIO};
 use nonos_settle_proto::{HDR_LEN, OP_SETTLE, SERVICE, SETTLED_MAX, STATUS_LEN};
 
@@ -32,7 +32,7 @@ const TIMEOUT_MS: u64 = 300_000;
 /// The settle() a round broadcast on `chain_id`, and what it carries.
 pub fn settle_now(chain_id: u64) -> Result<Settled, i32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    if mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port, &mut pid) != 0 || pid == 0 {
+    if service_lookup_into(&SERVICE, Some(&mut port), Some(&mut pid)) != 0 || pid == 0 {
         return Err(EAGAIN);
     }
     let id = mk_time_millis() as u32;
