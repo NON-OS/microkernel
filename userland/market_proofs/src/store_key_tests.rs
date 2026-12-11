@@ -21,7 +21,9 @@
 
 use nonos_toolkit::widgets::text::{width, wrap_hard};
 
-use crate::store::developer_key::{key_id, shown, LABEL};
+use nonos_market_proto::key_id::hex;
+
+use crate::store::developer_key::{shown, LABEL};
 use crate::store::ui::metrics::metrics;
 
 /// The key 0x00, 0x01, ... 0x1f and its id, worked out once and pinned.
@@ -33,7 +35,7 @@ fn key() -> [u8; 32] {
 
 #[test]
 fn the_id_is_blake3_of_the_key_in_lowercase_hex() {
-    let id = key_id(&key());
+    let id = hex(blake3::hash(&key()).as_bytes());
     assert_eq!(&id[..], blake3::hash(&key()).to_hex().as_bytes());
     assert_eq!(&id[..], KEY_ID.as_bytes());
 }

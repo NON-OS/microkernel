@@ -17,7 +17,7 @@
 use crate::state::grab_rule::{after_release, after_request, steps, wanted, Modal};
 use crate::state::Context;
 
-/// Bring the router's grabs in line with what is up on the desktop. Called
+/// Bring the grabs of the router in line with what is up on the desktop. Called
 /// after every batch of messages, and right where a drag or an edit starts or
 /// ends, so a press never lands between the state and its grab.
 pub fn sync(ctx: &mut Context) {
@@ -29,6 +29,7 @@ pub fn sync(ctx: &mut Context) {
             || ctx.pending.pending_pkg_install.is_some()
             || ctx.pending.live_prompt.showing()
             || ctx.pending.pending_delete.showing()
+            || ctx.pending.trust_ask.is_some()
             || ctx.trusted.attention != crate::state::attention::Attention::None
             || ctx.lock.in_band(),
         rename: ctx.desk_ui.rename.is_some(),

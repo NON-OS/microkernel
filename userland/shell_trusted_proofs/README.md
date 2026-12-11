@@ -10,6 +10,7 @@ the rule files of shell (`../capsule_desktop_shell/src/state/`):
 | `router_tests` | input is believed from the router the registry names alone; a window posing as it is refused; a restarted router is believed and its old pid is not; the router token comes only with a frame it believes (`input_source_rule.rs`) |
 | `power_off_tests` | a power off is sent only on the Power Off of the router to a confirmation that is up, at most once per confirmation, over every sequence of up to ten asks and answers; its failure fits a toast (`power_off.rs`) |
 | `power_off_frame_tests` | the 20-byte request to `power.off`, and that no answer is ever read as a power off (`../power_off_client/frame.rs`) |
+| `trust_ask_tests`, `trust_prompt_tests` | ASK_TRUST_KEY is refused unless the Marketplace sends a 32-byte key, a printable name of 1 to 64 bytes and a `community.` listing id while no prompt is up; the prompt names the key as the Marketplace card does; no key approves it; Trust sends the market exactly the key; the toasts it leaves (`trust_ask.rs`, `trust_words.rs`) |
 | `sealed` (doctests) | the router token and the permission to send cannot be built outside their modules, and the permission is used up by one send |
 
 Run: `cargo test` in this directory.

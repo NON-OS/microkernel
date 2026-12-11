@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 //! The prompt that is up, drawn as the shared `Dialog` over the whole chrome
-//! layer. The paint pass, the pointer's light and the click all build it
+//! layer. The paint pass, the pointer light and the click all build it
 //! here from the same words, so a button lights and draws where a press on
 //! it lands.
 
@@ -20,7 +20,7 @@ use crate::server::handlers::dialog_key::{up, Prompt};
 use crate::state::dialog_keys::Choice;
 use crate::state::Context;
 
-/// A prompt's title, its body, and its two buttons, the one that acts first.
+/// The title of a prompt, its body, and its two buttons, the one that acts first.
 /// With `warn_cut`, the body must be read whole: it takes every line the
 /// screen holds, and a body the panel still cuts says so in a warning note.
 pub(super) struct Words {
@@ -59,6 +59,7 @@ fn shown(ctx: &Context) -> Option<(Prompt, Words, Rect)> {
         Prompt::PowerOff => Some(super::power_off::words()),
         Prompt::Live => Some(super::live_prompt::words()),
         Prompt::Delete => super::delete_prompt::words(ctx),
+        Prompt::Trust => super::trust_prompt::words(ctx),
         Prompt::Consent => super::consent::words(ctx),
         Prompt::Package => super::pkg_consent::words(ctx),
     }?;
@@ -67,7 +68,7 @@ fn shown(ctx: &Context) -> Option<(Prompt, Words, Rect)> {
 
 /// Paints the prompt that is up when `here` takes it, ringing the button the
 /// keyboard is on unless it is the acting one, drawn disabled while the
-/// prompt holds it. The chrome calls it at each prompt's own depth.
+/// prompt holds it. The chrome calls it at the depth of each prompt.
 pub fn paint(ctx: &Context, here: fn(Prompt) -> bool) {
     let Some((_, words, at)) = shown(ctx).filter(|(which, ..)| here(*which)) else {
         return;
@@ -83,13 +84,13 @@ pub fn hit(ctx: &Context, x: i32, y: i32) -> Option<(Prompt, Option<usize>)> {
 }
 
 /// Whether the prompt that is up holds its acting button: its body must be
-/// read whole, as the package consent's capability list must, and the
+/// read whole, as the capability list of the package consent must, and the
 /// `Dialog` drawn here still cuts it. Approve then answers nothing.
 pub fn cut(ctx: &Context) -> bool {
     shown(ctx).is_some_and(|(_, words, at)| words.warn_cut.is_some() && words.dialog(at).cut(at))
 }
 
-/// The buttons the shell's pointer hovers and holds on the prompt that is up.
+/// The buttons the pointer hovers of the shell and holds on the prompt that is up.
 pub fn lit(ctx: &Context) -> (Option<usize>, Option<usize>) {
     shown(ctx)
         .map_or((None, None), |(_, words, at)| view_lit(&words.seen(at), at, &ctx.prompt_pointer))

@@ -16,10 +16,10 @@
 
 //! What waits on another process or on a person: open-with paths, a
 //! Terminal command, the consent and install prompts, the live-session
-//! offer and a desktop Delete's confirmation.
+//! offer, the confirmation of a desktop Delete and the trust prompt.
 
 pub struct Pending {
-    /// Open-with broker: path handed to a target app's service name by
+    /// Open-with broker: path handed to the service name of a target app by
     /// `OP_OPEN_WITH`, pulled once via `OP_TAKE_OPEN_ARG` after the app wakes.
     pub pending_open: alloc::collections::BTreeMap<alloc::string::String, alloc::string::String>,
     /// A command line a Launchpad tool tile left for the Terminal, answered
@@ -33,8 +33,8 @@ pub struct Pending {
     /// The /pkgs package whose install awaits the consent modal, carrying the
     /// summary pkg_query returned, or None when no dialog is up.
     pub pending_pkg_install: Option<crate::state::PkgInstallPrompt>,
-    /// The uptime a Terminal's request raised the consent prompt at, None
-    /// when the person's own tap did (consent_guard.rs).
+    /// The uptime the request of a Terminal raised the consent prompt at, None
+    /// when the tap of the person did (consent_guard.rs).
     pub consent_raised: Option<i64>,
     /// The offer to install NONOS, shown once at the start of a live session.
     pub live_prompt: crate::state::live_prompt::LivePrompt,
@@ -43,6 +43,9 @@ pub struct Pending {
     pub login_terminal: crate::state::login_terminal::LoginTerminal,
     /// A desktop Delete waiting on its confirmation.
     pub pending_delete: crate::state::delete_prompt::DeletePrompt,
+    /// The developer key the Marketplace asked the person to trust, or None
+    /// when no trust prompt is up.
+    pub trust_ask: Option<crate::state::trust_ask::TrustAsk>,
 }
 
 impl Default for Pending {
@@ -63,6 +66,7 @@ impl Pending {
             #[cfg(not(feature = "desktop-dock"))]
             login_terminal: crate::state::login_terminal::LoginTerminal::new(),
             pending_delete: crate::state::delete_prompt::DeletePrompt::new(),
+            trust_ask: None,
         }
     }
 }
