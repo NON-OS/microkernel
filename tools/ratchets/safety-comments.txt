@@ -278,7 +278,6 @@ bare 1 src/crypto/pqc/ml_dsa_65/verify_stack/mod.rs
 bare 1 src/crypto/pqc/ml_dsa_65/verify_stack/x86_64.rs
 bare 2 src/crypto/pqc/ntru/types.rs
 bare 4 src/crypto/pqc/sphincs/types.rs
-bare 5 src/crypto/pqclean_support/mod.rs
 bare 1 src/crypto/random_api/wallet/csprng.rs
 bare 1 src/crypto/random_api/wallet/pool.rs
 bare 1 src/crypto/symmetric/aes_gcm/aes128.rs
