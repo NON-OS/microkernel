@@ -85,11 +85,15 @@ counts_json=$(python3 tools/ratchets/proven_functions.py --root . --json 2>/dev/
 
 # Theorems discharged by bv_decide, which checks an LRAT certificate as compiled
 # code rather than in the Lean kernel. Each one carries its own generated axiom.
+# Source only: a .lake tree holds the packages Lake fetched, whose own
+# bv_decide calls are not this corpus and are absent from a clean checkout.
 sat_theorems=$(python3 -c '
 import re, sys
 from pathlib import Path
 n = 0
 for p in Path("verification/extraction/lean").rglob("*.lean"):
+    if ".lake" in p.parts:
+        continue
     t = p.read_text(errors="replace")
     t = re.sub(r"/-.*?-/", " ", t, flags=re.S)
     n += len(re.findall(r"\bbv_decide\b", t))
