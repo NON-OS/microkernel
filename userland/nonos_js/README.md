@@ -40,7 +40,7 @@ NONOS_USER_TARGET=<arch>-nonos-user userland/capsule_js/target/<arch>-nonos-user
 builds it for x86_64 and aarch64 today. It is not included from
 `mk/20-build.mk` yet, because an included capsule must ship a committed
 cert, manifest and trailer, and those are signed under publisher keys only
-the release signer holds. The steps of the release signer are:
+the release signer holds. Per `nonos-data/trust/CEREMONY.md`, the steps of the release signer are:
 
 | Slug | Publisher keys | Committed artifacts |
 |---|---|---|
@@ -74,4 +74,8 @@ of known errors, so every failure is printed by name. On NONOS, `run-test262 -c
 /pkg/test262.conf -d /pkg/test262/test`; on Linux the same over `OUT/drive`; `cd tools &&
 python3 -m nonos_test262 compare LINUX_LOG NONOS_LOG` gives the pass counts against Linux and
 each test that fails on NONOS and not on Linux. On the host, Annex B passes 1052 of 1059.
+`test262/run.sh` does all of it on a development image: the runner as the dev-only tool
+`test262` (`userland/capsule_test262`), the tree on a packages drive signed with the throwaway
+keys of that image (`test262/drive.sh`), typed into the Terminal by the steps
+`python3 -m nonos_test262 steps` prints.
 

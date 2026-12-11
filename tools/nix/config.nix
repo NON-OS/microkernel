@@ -333,6 +333,9 @@ let
     # wasm is a development tool until the release signer seals it.
     assert lib.assertMsg (!(builtins.elem "nonos-capsule-wasm" enabled) || loader == "dev-qemu")
       "nonos.toml: nonos-capsule-wasm is for development images only (dev = true)";
+    # test262, the JavaScript conformance runner, is a development tool alone.
+    assert lib.assertMsg (!(builtins.elem "nonos-capsule-test262" enabled) || loader == "dev-qemu")
+      "nonos.toml: nonos-capsule-test262 is for development images only (dev = true)";
     assert lib.assertMsg (!(builtins.elem "nonos-capsule-go-tests" enabled && builtins.elem "nonos-capsule-attack" enabled))
       "nonos.toml: nonos-capsule-go-tests stays out of the attack suite's image (profile selftest)";
     # The sealed manifest of the meter is stale and no release profile names it:

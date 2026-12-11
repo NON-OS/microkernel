@@ -65,8 +65,9 @@ pub(crate) const APPS: &[(&str, &str)] = &[
 /// The development tools a development kernel spawns with their feature
 /// (src/userspace/tool_capsules/registry.rs), each under the same cfg as its
 /// entry there, so a release kernel names none of them.
-#[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-wasm"))]
-pub(crate) const DEV_APPS: &[(&str, &str)] = &[("tool.wasm", "systems.nonos.tool.wasm")];
-#[cfg(not(all(feature = "nonos-dev-attest", feature = "nonos-capsule-wasm")))]
-pub(crate) const DEV_APPS: &[(&str, &str)] = &[];
-
+pub(crate) const DEV_APPS: &[(&str, &str)] = &[
+    #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-wasm"))]
+    ("tool.wasm", "systems.nonos.tool.wasm"),
+    #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-test262"))]
+    ("tool.test262", "systems.nonos.tool.test262"),
+];
