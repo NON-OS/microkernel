@@ -33,7 +33,7 @@ const fn v(id: u16, contract: Contract, sig: &'static str, sel: u32, args: &'sta
     View { id, contract, signature: sig, selector: sel.to_be_bytes(), args }
 }
 
-pub const VIEWS: [View; 40] = [
+pub const VIEWS: [View; 44] = [
     v(1, N, "balanceOf(address)", 0x70a08231, &[A]),
     v(2, N, "allowance(address,address)", 0xdd62ed3e, &[A, A]),
     v(3, N, "feeExempt(address)", 0x398daa85, &[A]),
@@ -74,4 +74,8 @@ pub const VIEWS: [View; 40] = [
     v(80, S, "listingOf(bytes32)", 0xddf09f1c, &[W]),
     v(81, B, "machineOf(bytes32)", 0x41819157, &[W]),
     v(82, S, "orderOf(bytes32)", 0xd5a014e5, &[W]),
+    v(83, S, "epoch_now()", 0x556fbf7b, &[]),
+    v(84, S, "pool_share(uint8,uint256,address)", 0x382489f0, &[U8, W, A]),
+    v(85, E, "epoch_now()", 0x556fbf7b, &[]),
+    v(86, E, "pool_share(uint8,uint256,address)", 0x382489f0, &[U8, W, A]),
 ];

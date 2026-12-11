@@ -22,6 +22,7 @@ mod click_acts;
 mod click_attest;
 mod click_send;
 pub mod key;
+mod pool_shares;
 mod review;
 mod review_echo;
 pub(super) mod review_rows;

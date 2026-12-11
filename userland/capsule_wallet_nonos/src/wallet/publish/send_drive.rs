@@ -49,6 +49,9 @@ pub fn poll(state: &mut State) -> bool {
             }
             return took(state, view, r, now_ms);
         }
+        if let Asked::Pool(source) = a {
+            return super::pool_poll::took(state, source, r);
+        }
         return answered(state, a, r, now_ms);
     }
     let Some((a, body)) = ask(state, now_ms) else { return false };

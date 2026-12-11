@@ -18,6 +18,8 @@
 //! passed their checks. One that failed is not deployed (ENOENT) until the
 //! next start; one whose check could not be asked is asked again on use.
 
+#[cfg(feature = "devnet")]
+use nonos_nox_config::DEVNET;
 use nonos_nox_config::{deployed, Contract, CONTRACTS, MAINNET, SEPOLIA};
 use nonos_settle_proto::{EINVAL, ENOENT};
 
@@ -33,6 +35,8 @@ pub(super) enum Mark {
 
 pub struct Live {
     pub(super) marks: [[Mark; CONTRACTS.len()]; 2],
+    #[cfg(feature = "devnet")]
+    devnet: [Mark; CONTRACTS.len()],
 }
 
 impl Live {
@@ -42,13 +46,19 @@ impl Live {
         let row = match chain_id {
             MAINNET => mainnet,
             SEPOLIA => sepolia,
+            #[cfg(feature = "devnet")]
+            DEVNET => &mut self.devnet,
             _ => return Err(EINVAL),
         };
         row.iter_mut().zip(CONTRACTS).find_map(|(m, x)| (x == c).then_some(m)).ok_or(ENOENT)
     }
 
     pub fn new() -> Live {
-        Live { marks: [[Mark::Unknown; CONTRACTS.len()]; 2] }
+        Live {
+            marks: [[Mark::Unknown; CONTRACTS.len()]; 2],
+            #[cfg(feature = "devnet")]
+            devnet: [Mark::Unknown; CONTRACTS.len()],
+        }
     }
 
     pub fn check_all(&mut self, rpc: &mut Rpc) {

@@ -46,6 +46,8 @@ mod meter_rows_tests;
 mod move_tests;
 #[path = "order_tests/mod.rs"]
 mod order_tests;
+#[path = "pool_page_tests.rs"]
+mod pool_page_tests;
 #[path = "publisher_tests/mod.rs"]
 mod publisher_tests;
 #[path = "scan_tests.rs"]

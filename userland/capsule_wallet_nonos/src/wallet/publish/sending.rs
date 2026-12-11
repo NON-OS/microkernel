@@ -22,7 +22,7 @@
 
 use alloc::vec::Vec;
 
-use nonos_settle_proto::{Quote, OP_BROADCAST, OP_GAS, OP_INTENT, OP_READ};
+use nonos_settle_proto::{PoolSource, Quote, OP_BROADCAST, OP_GAS, OP_INTENT, OP_READ};
 
 use crate::wallet::intent::{IntentStep, Publisher, PublisherSend};
 
@@ -63,6 +63,8 @@ pub enum Asked {
         chain_id: u64,
         account: [u8; 20],
     },
+    /// A read of an ended fee-pool page.
+    Pool(PoolSource),
 }
 
 impl Asked {
@@ -71,7 +73,7 @@ impl Asked {
             Asked::Intent => OP_INTENT,
             Asked::Gas => OP_GAS,
             Asked::Broadcast => OP_BROADCAST,
-            Asked::Landed | Asked::View { .. } => OP_READ,
+            Asked::Landed | Asked::View { .. } | Asked::Pool(_) => OP_READ,
         }
     }
 }
