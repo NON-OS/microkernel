@@ -25,8 +25,8 @@ specification moves a capability between processes.
 
 This covers objects that exist before the step. A creating step gives its
 caller authority to a fresh object, which no policy fixed in advance can name;
-policies over object labels, with each new object labelled by its creator, are
-the next step (proof target F3). It is a theorem about the specification; it
+`Label.lean` covers those with a policy over object labels, each new object
+labelled by its one holder. It is a theorem about the specification; it
 reaches the running kernel through the M2 refinement, which does not exist yet.
 -/
 
