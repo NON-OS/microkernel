@@ -19,9 +19,9 @@
 //! nsh session both check the route before they ask; this holds it for
 //! every capsule that can reach net.ip.
 
-use nonos_policy_proto::route;
+use crate::route_choice::Choice;
 
-/// `chosen` is the NetworkRoute the policy store gave.
-pub fn clear_send_allowed(chosen: Option<u8>) -> bool {
-    chosen == Some(route::DIRECT)
+/// `chosen` is the choice of the person as nonos_route_choice maps it.
+pub fn clear_send_allowed(chosen: Choice) -> bool {
+    chosen == Choice::Direct
 }

@@ -19,31 +19,31 @@
 //! Network can reach `net.tcp`, so this is checked here and not left to
 //! net.sockets' own check.
 
-use nonos_policy_proto::route;
+use crate::route_choice::Choice;
 
 /// `sockets_pid` is net.sockets' pid as the service registry gave it;
-/// `chosen` is the NetworkRoute the policy store gave.
-pub fn listen_allowed(sender_pid: u32, sockets_pid: Option<u32>, chosen: Option<u8>) -> bool {
-    sockets_pid.is_some_and(|pid| pid != 0 && pid == sender_pid) && chosen == Some(route::DIRECT)
+/// `chosen` is the choice of the person as nonos_route_choice maps it.
+pub fn listen_allowed(sender_pid: u32, sockets_pid: Option<u32>, chosen: Choice) -> bool {
+    sockets_pid.is_some_and(|pid| pid != 0 && pid == sender_pid) && chosen == Choice::Direct
 }
 
 /// Whether listeners already open may stay: only while Direct is chosen.
-pub fn listeners_may_stay(chosen: Option<u8>) -> bool {
-    chosen == Some(route::DIRECT)
+pub fn listeners_may_stay(chosen: Choice) -> bool {
+    chosen == Choice::Direct
 }
 
 /// Whether an ACCEPT may hand out a connection a listener took: only while
 /// Direct is still chosen. The reap closes listeners off the Direct route
 /// only every two seconds, so ACCEPT asks the route itself before it hands
 /// a clearnet connection to anyone.
-pub fn accept_allowed(chosen: Option<u8>) -> bool {
+pub fn accept_allowed(chosen: Choice) -> bool {
     listeners_may_stay(chosen)
 }
 
 /// Whether connections a listener took may stay open: only while Direct is
 /// chosen. A session accepted on the Direct route does not go on in the
 /// clear once the user chooses another route.
-pub fn passive_may_stay(chosen: Option<u8>) -> bool {
+pub fn passive_may_stay(chosen: Choice) -> bool {
     listeners_may_stay(chosen)
 }
 
@@ -55,8 +55,8 @@ pub fn passive_may_stay(chosen: Option<u8>) -> bool {
 /// capsule holding Network can reach `net.tcp` and `net.udp`, so the route
 /// the user chose is enforced here and not left to the client library.
 /// Written as a plain loop so the extraction takes it as it stands.
-pub fn connect_allowed(sender_pid: u32, transports: &[Option<u32>], chosen: Option<u8>) -> bool {
-    if chosen == Some(route::DIRECT) {
+pub fn connect_allowed(sender_pid: u32, transports: &[Option<u32>], chosen: Choice) -> bool {
+    if chosen == Choice::Direct {
         return true;
     }
     let mut i = 0;
@@ -82,7 +82,7 @@ pub fn connect_allowed(sender_pid: u32, transports: &[Option<u32>], chosen: Opti
 pub fn connect_allowed_to(
     sender_pid: u32,
     transports: &[Option<u32>],
-    chosen: Option<u8>,
+    chosen: Choice,
     remote: smoltcp::wire::IpAddress,
     port: u16,
 ) -> bool {

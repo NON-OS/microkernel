@@ -21,6 +21,9 @@ extern crate alloc;
 use libfuzzer_sys::fuzz_target;
 use nonos_policy_proto::route;
 
+// The network choice of the person, mapped once, as the gate names it.
+#[path = "../../../route_choice/src/choice.rs"]
+mod route_choice;
 #[path = "../../../capsule_net_core/src/listeners/gate.rs"]
 mod gate;
 #[path = "../../../capsule_net_core/src/listeners/table.rs"]
@@ -92,6 +95,7 @@ fn gate_holds(b: &[u8]) {
     let chosen = (b[2] % 5 != 0).then(|| b[2] % 5 - 1);
     let direct = chosen == Some(route::DIRECT);
     let want = direct && sockets.is_some_and(|p| p != 0 && p == sender);
+    let chosen = route_choice::choice(chosen).choice;
     assert_eq!(gate::listen_allowed(sender, sockets, chosen), want);
     assert_eq!(gate::listeners_may_stay(chosen), direct);
     assert_eq!(gate::accept_allowed(chosen), direct);

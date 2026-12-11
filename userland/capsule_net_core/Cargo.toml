@@ -20,6 +20,7 @@ dev-mirror = []
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nonos_policy_client = { path = "../policy_client" }
 nonos_policy_proto = { path = "../policy_proto" }
+nonos_route_choice = { path = "../route_choice" }
 nonos_wifi_client = { path = "../nonos_wifi_client" }
 spin = { version = "0.9", default-features = false, features = ["mutex", "spin_mutex"] }
 smoltcp = { version = "0.13", default-features = false, features = [

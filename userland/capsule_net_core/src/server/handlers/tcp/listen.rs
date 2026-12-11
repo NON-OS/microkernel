@@ -18,7 +18,6 @@
 //! Direct route (listeners/gate.rs). The body is the port (passive_body.rs).
 
 use nonos_libc::mk_service_lookup;
-use nonos_policy_proto::Field;
 
 use crate::listeners::{self, gate, Refusal};
 use crate::protocol::tcp::{
@@ -50,9 +49,9 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     };
 }
 
-pub fn route() -> Option<u8> {
-    nonos_policy_client::lookup()
-        .and_then(|port| nonos_policy_client::get_u8(port, Field::NetworkRoute))
+/// The network choice of the person now, read and mapped by nonos_route_choice.
+pub fn route() -> crate::route_choice::Choice {
+    nonos_route_choice::read().choice
 }
 
 fn sockets_pid() -> Option<u32> {

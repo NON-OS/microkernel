@@ -17,6 +17,10 @@
 //! Host proofs for net.core, run on its shipped source through `#[path]`.
 
 // The listener table and its step name `alloc::vec::Vec`, as in net.core.
+// The network choice of the person, mapped once (nonos_route_choice).
+#[path = "../../route_choice/src/choice.rs"]
+pub mod route_choice;
+
 extern crate alloc;
 
 // The wire errnos, magics and ops, which the decode names.

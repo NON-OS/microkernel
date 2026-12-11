@@ -4405,6 +4405,7 @@
    "userland/nonos_wifi_client",
    "userland/policy_client",
    "userland/policy_proto",
+   "userland/route_choice",
    "userland/toolkit"
   ],
   "md": [],
@@ -9086,6 +9087,7 @@
    "userland/net_core_proofs",
    "userland/net_proofs/shim",
    "userland/policy_proto",
+   "userland/route_choice/src/choice.rs",
    "userland/sockets_proofs/src/watch/census.rs"
   ],
   "md": [],

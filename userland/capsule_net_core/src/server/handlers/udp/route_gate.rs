@@ -17,9 +17,9 @@
 //! A UDP datagram leaves in the clear, so net.core sends one only on the
 //! Direct route, as net.ip and net.dns send and resolve only there.
 
-use nonos_policy_proto::route;
+use crate::route_choice::Choice;
 
-/// `chosen` is the NetworkRoute the policy store gave.
-pub fn clear_send_allowed(chosen: Option<u8>) -> bool {
-    chosen == Some(route::DIRECT)
+/// `chosen` is the choice of the person as nonos_route_choice maps it.
+pub fn clear_send_allowed(chosen: Choice) -> bool {
+    chosen == Choice::Direct
 }

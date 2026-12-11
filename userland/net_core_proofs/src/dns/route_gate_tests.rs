@@ -22,15 +22,20 @@ use nonos_policy_proto::route;
 
 use super::route_gate::clear_lookup_allowed;
 
+/// The choice a stored byte maps to, as the gates take it.
+fn c(stored: Option<u8>) -> crate::route_choice::Choice {
+    crate::route_choice::choice(stored).choice
+}
+
 const RESOLVE_A: &str =
     include_str!("../../../capsule_net_core/src/server/handlers/dns/resolve_a.rs");
 
 #[test]
 fn only_the_direct_route_resolves_in_the_clear() {
-    assert!(clear_lookup_allowed(Some(route::DIRECT)));
-    assert!(!clear_lookup_allowed(None), "a store that does not answer is not Direct");
+    assert!(clear_lookup_allowed(c(Some(route::DIRECT))));
+    assert!(!clear_lookup_allowed(c(None)), "a store that does not answer is not Direct");
     for v in (0..=u8::MAX).filter(|v| *v != route::DIRECT) {
-        assert!(!clear_lookup_allowed(Some(v)), "route {v}");
+        assert!(!clear_lookup_allowed(c(Some(v))), "route {v}");
     }
 }
 
@@ -40,5 +45,6 @@ fn resolve_a_asks_the_gate_before_any_query_starts() {
     let refusal = RESOLVE_A.find("return err(sender_pid, req.request_id, E_NOT_DIRECT, tx);");
     let query = RESOLVE_A.find("s.start_query(");
     assert!(matches!((gate, refusal, query), (Some(g), Some(r), Some(q)) if g < r && r < q));
-    assert!(RESOLVE_A.contains("get_u8(port, Field::NetworkRoute)"));
+    assert!(RESOLVE_A.contains("let chosen = nonos_route_choice::read().choice;"));
+    assert!(!RESOLVE_A.contains("NetworkRoute"), "the choice is read only by nonos_route_choice");
 }

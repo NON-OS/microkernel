@@ -19,6 +19,10 @@
 
 extern crate alloc;
 
+// The network choice of the person as the gates name it, mapped once by
+// nonos_route_choice; the host proofs mount the same file at this path.
+use nonos_route_choice::choice as route_choice;
+
 mod autojoin;
 mod device;
 mod handles;

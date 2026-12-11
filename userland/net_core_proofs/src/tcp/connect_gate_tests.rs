@@ -23,6 +23,11 @@ use super::listeners::gate::{connect_allowed, connect_allowed_to};
 use nonos_policy_proto::route;
 use smoltcp::wire::{IpAddress, Ipv4Address};
 
+/// The choice a stored byte maps to, as the gates take it.
+fn c(stored: Option<u8>) -> crate::route_choice::Choice {
+    crate::route_choice::choice(stored).choice
+}
+
 const NYM: u32 = 41;
 const ANON: u32 = 42;
 const APP: u32 = 77;
@@ -35,7 +40,7 @@ fn transports() -> [Option<u32>; 2] {
 #[test]
 fn on_direct_anyone_may_connect() {
     for sender in [APP, SOCKETS, NYM, ANON, 1] {
-        assert!(connect_allowed(sender, &transports(), Some(route::DIRECT)), "pid {sender}");
+        assert!(connect_allowed(sender, &transports(), c(Some(route::DIRECT))), "pid {sender}");
     }
 }
 
@@ -43,7 +48,7 @@ fn on_direct_anyone_may_connect() {
 fn off_direct_an_app_and_net_sockets_are_refused() {
     for chosen in [None, Some(route::DIRECT.wrapping_add(1)), Some(route::DIRECT.wrapping_add(2)), Some(0xFF)] {
         for sender in [APP, SOCKETS, 0, u32::MAX] {
-            assert!(!connect_allowed(sender, &transports(), chosen), "pid {sender} on {chosen:?}");
+            assert!(!connect_allowed(sender, &transports(), c(chosen)), "pid {sender} on {chosen:?}");
         }
     }
 }
@@ -51,15 +56,15 @@ fn off_direct_an_app_and_net_sockets_are_refused() {
 #[test]
 fn off_direct_the_transports_still_reach_their_entry_nodes() {
     let chosen = Some(route::DIRECT.wrapping_add(1));
-    assert!(connect_allowed(NYM, &transports(), chosen));
-    assert!(connect_allowed(ANON, &transports(), chosen));
+    assert!(connect_allowed(NYM, &transports(), c(chosen)));
+    assert!(connect_allowed(ANON, &transports(), c(chosen)));
 }
 
 #[test]
 fn an_unregistered_transport_lets_no_one_through() {
     let chosen = Some(route::DIRECT.wrapping_add(1));
-    assert!(!connect_allowed(0, &[Some(0), None], chosen), "pid 0 is no registration");
-    assert!(!connect_allowed(APP, &[None, None], chosen));
+    assert!(!connect_allowed(0, &[Some(0), None], c(chosen)), "pid 0 is no registration");
+    assert!(!connect_allowed(APP, &[None, None], c(chosen)));
 }
 
 /// The host dev-mirror relay as the user network of QEMU gives it.
@@ -69,25 +74,25 @@ const MIRROR: IpAddress = IpAddress::Ipv4(Ipv4Address::new(10, 0, 2, 2));
 fn a_named_destination_is_held_to_the_route_as_any_other() {
     let off = Some(route::DIRECT.wrapping_add(1));
     let clearnet = IpAddress::Ipv4(Ipv4Address::new(93, 184, 216, 34));
-    assert!(!connect_allowed_to(APP, &transports(), off, clearnet, 443));
-    assert!(connect_allowed_to(NYM, &transports(), off, clearnet, 443));
-    assert!(connect_allowed_to(APP, &transports(), Some(route::DIRECT), clearnet, 443));
+    assert!(!connect_allowed_to(APP, &transports(), c(off), clearnet, 443));
+    assert!(connect_allowed_to(NYM, &transports(), c(off), clearnet, 443));
+    assert!(connect_allowed_to(APP, &transports(), c(Some(route::DIRECT)), clearnet, 443));
     // The port of Only the relay at the address of the relay is ever set apart.
-    assert!(!connect_allowed_to(APP, &transports(), off, MIRROR, 8081));
-    assert!(!connect_allowed_to(APP, &transports(), off, clearnet, 8080));
+    assert!(!connect_allowed_to(APP, &transports(), c(off), MIRROR, 8081));
+    assert!(!connect_allowed_to(APP, &transports(), c(off), clearnet, 8080));
 }
 
 #[cfg(not(feature = "dev-mirror"))]
 #[test]
 fn a_release_gate_refuses_the_dev_mirror_off_direct() {
     let off = Some(route::DIRECT.wrapping_add(1));
-    assert!(!connect_allowed_to(APP, &transports(), off, MIRROR, 8080));
-    assert!(!connect_allowed_to(APP, &transports(), None, MIRROR, 8080));
+    assert!(!connect_allowed_to(APP, &transports(), c(off), MIRROR, 8080));
+    assert!(!connect_allowed_to(APP, &transports(), c(None), MIRROR, 8080));
 }
 
 #[cfg(feature = "dev-mirror")]
 #[test]
 fn a_development_gate_answers_the_dev_mirror_off_direct() {
     let off = Some(route::DIRECT.wrapping_add(1));
-    assert!(connect_allowed_to(APP, &transports(), off, MIRROR, 8080));
+    assert!(connect_allowed_to(APP, &transports(), c(off), MIRROR, 8080));
 }

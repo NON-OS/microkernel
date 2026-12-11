@@ -155,6 +155,7 @@ version = "0.3.0"
 dependencies = [
  "nonos_policy_client",
  "nonos_policy_proto",
+ "nonos_route_choice",
  "nonos_userland_libc",
  "nonos_wifi_client",
  "smoltcp",
@@ -172,6 +173,14 @@ dependencies = [
 [[package]]
 name = "nonos_policy_proto"
 version = "0.3.0"
+
+[[package]]
+name = "nonos_route_choice"
+version = "0.1.0"
+dependencies = [
+ "nonos_policy_client",
+ "nonos_policy_proto",
+]
 
 [[package]]
 name = "nonos_seal"

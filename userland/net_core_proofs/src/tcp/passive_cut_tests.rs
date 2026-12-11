@@ -31,6 +31,11 @@ use super::poll_bits::poll_bits;
 use super::reset::reset;
 use crate::protocol::tcp::POLL_FINISHED;
 
+/// The choice a stored byte maps to, as the gates take it.
+fn c(stored: Option<u8>) -> crate::route_choice::Choice {
+    crate::route_choice::choice(stored).choice
+}
+
 const SOCKETS: u32 = 31;
 const REAP: &str = include_str!("../../../capsule_net_core/src/server/reap.rs");
 const ACCEPT: &str = include_str!("../../../capsule_net_core/src/server/handlers/tcp/accept.rs");
@@ -96,10 +101,10 @@ fn passive_connections_share_the_per_owner_bound() {
 
 #[test]
 fn they_stay_only_on_direct() {
-    assert!(passive_may_stay(Some(route::DIRECT)));
-    assert!(!passive_may_stay(None), "no answer from the policy store");
+    assert!(passive_may_stay(c(Some(route::DIRECT))));
+    assert!(!passive_may_stay(c(None)), "no answer from the policy store");
     for chosen in (0..=u8::MAX).filter(|r| *r != route::DIRECT) {
-        assert!(!passive_may_stay(Some(chosen)), "route {chosen}");
+        assert!(!passive_may_stay(c(Some(chosen))), "route {chosen}");
     }
 }
 

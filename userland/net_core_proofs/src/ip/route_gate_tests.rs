@@ -22,14 +22,19 @@ use nonos_policy_proto::route;
 
 use super::route_gate::clear_send_allowed;
 
+/// The choice a stored byte maps to, as the gates take it.
+fn c(stored: Option<u8>) -> crate::route_choice::Choice {
+    crate::route_choice::choice(stored).choice
+}
+
 const SEND: &str = include_str!("../../../capsule_net_core/src/server/handlers/ip/send.rs");
 
 #[test]
 fn only_the_direct_route_sends_icmp_in_the_clear() {
-    assert!(clear_send_allowed(Some(route::DIRECT)));
-    assert!(!clear_send_allowed(None), "a store that does not answer is not Direct");
+    assert!(clear_send_allowed(c(Some(route::DIRECT))));
+    assert!(!clear_send_allowed(c(None)), "a store that does not answer is not Direct");
     for v in (0..=u8::MAX).filter(|v| *v != route::DIRECT) {
-        assert!(!clear_send_allowed(Some(v)), "route {v}");
+        assert!(!clear_send_allowed(c(Some(v))), "route {v}");
     }
 }
 
