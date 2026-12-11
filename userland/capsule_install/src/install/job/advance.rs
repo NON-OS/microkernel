@@ -42,7 +42,8 @@ pub fn advance(job: &mut Job, now: u64) -> Result<Advanced, String> {
             }
             Ok(Progress::TableWritten) => Ok(Advanced::Step),
             Ok(Progress::Done(receipt)) => {
-                job.write_seconds = now.saturating_sub(job.started_ms) / 1000;
+                job.write_ms = now.saturating_sub(job.started_ms);
+                job.write_seconds = job.write_ms / 1000;
                 let verifier = Verifier::new(&receipt);
                 job.total = verifier.total_bytes();
                 job.done = 0;

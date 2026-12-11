@@ -36,6 +36,8 @@ pub struct Job {
     pub total: u64,
     pub started_ms: u64,
     pub write_seconds: u64,
+    /// The time of the write, for the [INSTALL] line the records read.
+    pub write_ms: u64,
     /// The driver status of the failure that ended the job, if it was one.
     pub status: Option<i32>,
 }
@@ -50,6 +52,7 @@ impl Job {
             done: 0,
             started_ms: now_ms,
             write_seconds: 0,
+            write_ms: 0,
             status: None,
         }
     }

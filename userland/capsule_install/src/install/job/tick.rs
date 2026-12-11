@@ -32,8 +32,8 @@ pub fn tick(state: &mut State) -> bool {
     match advance(job, now) {
         Ok(Advanced::Step) => {}
         Ok(Advanced::Verifying) => state.screen = Screen::Verifying,
-        Ok(Advanced::Done) => finish(state, None),
-        Err(why) => finish(state, Some(why)),
+        Ok(Advanced::Done) => finish(state, None, now),
+        Err(why) => finish(state, Some(why), now),
     }
     true
 }

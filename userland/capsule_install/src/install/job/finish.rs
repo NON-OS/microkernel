@@ -21,11 +21,14 @@ use alloc::string::String;
 
 use nonos_disk::{Attempt, Layout};
 
-use super::work::Phase;
+use nonos_libc::slice::bytes::debug_line;
+
+use super::work::{Job, Phase};
 use crate::install::state::{Outcome, Screen, State};
 
-pub fn finish(state: &mut State, error: Option<String>) {
+pub fn finish(state: &mut State, error: Option<String>, now: u64) {
     let Some(job) = state.job.take() else { return };
+    say(&job, error.as_deref(), now);
     /* The count of the session, not the screen copy of it: the screen
      * is a tick behind, and was zero for a write that failed on its first. */
     let written = match &job.phase {
@@ -67,4 +70,21 @@ fn attempt_text(a: Attempt, layout: &Layout) -> String {
         }
         Attempt::Flush => String::from("the flush after the partition table"),
     }
+}
+
+/// One serial line per job, the figure tools/nonos-records reads: the write
+/// and read-back times from the clock of the job, and the bytes each moved.
+fn say(job: &Job, error: Option<&str>, now: u64) {
+    let total = now.saturating_sub(job.started_ms);
+    let line = match error {
+        None => alloc::format!(
+            "[INSTALL] done: wrote {} B in {} ms, verified {} B in {} ms\n",
+            job.receipt.as_ref().map_or(0, |r| r.bytes_written),
+            job.write_ms,
+            job.done,
+            total.saturating_sub(job.write_ms)
+        ),
+        Some(why) => alloc::format!("[INSTALL] failed after {total} ms: {why}\n"),
+    };
+    let _ = debug_line(line.as_bytes());
 }
