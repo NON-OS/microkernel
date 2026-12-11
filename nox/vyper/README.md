@@ -7,6 +7,11 @@ reference behaviour and test oracle; the specification is the Lean module
 
 Nothing here is deployed on any network, and nothing here has been audited.
 
+For review: `docs/specification.md` (what each contract does),
+`docs/threat-model.md` (trust assumptions, adversaries, defences),
+`docs/economics.md` (fees, bonds, slashes, stakes, gas) and
+`docs/audit-scope.md` (files, questions, materials, exclusions).
+
 ## Contract size
 
 `tests/test_size.py` fails when the deployed code of a contract passes the
