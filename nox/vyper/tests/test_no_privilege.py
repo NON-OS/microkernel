@@ -5,6 +5,7 @@
 privileged or upgrade pattern, including with fuzzed identifiers."""
 
 import glob
+import keyword
 import os
 import sys
 
@@ -69,9 +70,10 @@ def test_allowed(case):
     assert findings(HEAD + ALLOWED[case]) == [], case
 
 
+# A stem the tests suffix with x or y: neither may be a Python keyword
+# ("tr" makes "try"), which the grammar of Vyper would refuse as a name.
 IDENT = st.from_regex(r"\A[a-z][a-z0-9]{0,11}\Z", fullmatch=True).filter(
-    lambda s: s not in {"def", "if", "in", "is", "or", "and", "not", "for", "pass",
-                        "self", "msg", "log", "assert", "return", "raise", "else"})
+    lambda s: not any(keyword.iskeyword(s + e) for e in ("x", "y")))
 
 
 @settings(max_examples=500, deadline=None)
