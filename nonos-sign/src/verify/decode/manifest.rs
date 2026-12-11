@@ -18,11 +18,12 @@ use crate::algs::AlgId;
 use crate::error::SignError;
 use crate::verify::cursor::Cursor;
 use crate::verify::decoded::{DecodedEndpoint, DecodedManifest, DecodedPubSig};
-use crate::wire::constants::SCHEMA_CAPSULE_MANIFEST;
+use crate::wire::constants::{SCHEMA_CAPSULE_MANIFEST, SCHEMA_CAPSULE_MANIFEST_V3};
 
 pub fn decode_manifest(bytes: &[u8]) -> Result<DecodedManifest, SignError> {
     let mut c = Cursor::new(bytes);
-    if c.u16_be()? != SCHEMA_CAPSULE_MANIFEST {
+    let schema = c.u16_be()?;
+    if schema != SCHEMA_CAPSULE_MANIFEST && schema != SCHEMA_CAPSULE_MANIFEST_V3 {
         return Err(SignError::KeyFileShape("manifest schema_version mismatch".into()));
     }
     let nonos_id_cert_id = c.array::<32>()?;
@@ -51,6 +52,7 @@ pub fn decode_manifest(bytes: &[u8]) -> Result<DecodedManifest, SignError> {
             .map_err(|_| SignError::KeyFileShape("manifest endpoint utf8".into()))?;
         endpoints.push(DecodedEndpoint { kind, port, name });
     }
+    let ipc_peers = if schema == SCHEMA_CAPSULE_MANIFEST { Some(peers(&mut c)?) } else { None };
     let signed_region_len = c.pos;
     let sig_count = c.u8()? as usize;
     let mut publisher_signatures: Vec<DecodedPubSig> = Vec::with_capacity(sig_count);
@@ -73,7 +75,22 @@ pub fn decode_manifest(bytes: &[u8]) -> Result<DecodedManifest, SignError> {
         required_caps,
         optional_caps,
         endpoints,
+        ipc_peers,
         publisher_signatures,
         signed_region_len,
     })
+}
+
+/// The IPC peer list of a v4 manifest: a count, then each name as a length and
+/// its bytes.
+fn peers(c: &mut Cursor<'_>) -> Result<Vec<String>, SignError> {
+    let n = c.u8()? as usize;
+    let mut out = Vec::with_capacity(n);
+    for _ in 0..n {
+        let len = c.u8()? as usize;
+        let name = String::from_utf8(c.take(len)?.to_vec())
+            .map_err(|_| SignError::KeyFileShape("manifest ipc peer utf8".into()))?;
+        out.push(name);
+    }
+    Ok(out)
 }

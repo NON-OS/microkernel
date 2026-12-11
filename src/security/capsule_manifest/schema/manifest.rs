@@ -22,6 +22,7 @@ use super::constants::{
     MAX_NAMESPACE_LEN, MAX_TARGET_TRIPLE_LEN, NONOS_ID_CERT_ID_LEN, PAYLOAD_HASH_LEN,
 };
 use super::endpoint::EndpointDecl;
+use super::peer::PeerName;
 use super::publisher_sig::PublisherSignature;
 use super::version::Version;
 
@@ -38,6 +39,9 @@ pub struct CapsuleManifest {
     pub required_caps: u64,
     pub optional_caps: u64,
     pub endpoints: Vec<EndpointDecl>,
+    /// The services this capsule may send to, from a v4 manifest; None for a
+    /// v3 one, which carries no list.
+    pub ipc_peers: Option<Vec<PeerName>>,
     pub publisher_signatures: Vec<PublisherSignature>,
 }
 

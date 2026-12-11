@@ -4,15 +4,15 @@ Part of [Manifests and capabilities](manifests-and-capabilities.md).
 
 ## The binary format
 
-The manifest is schema version 3
-(`src/security/capsule_manifest/schema/constants.rs:17`,
-`MANIFEST_SCHEMA_VERSION`). Multi-byte integers are big-endian. The fields, in
+The manifest is schema version 4
+(`src/security/capsule_manifest/schema/constants.rs`,
+`MANIFEST_SCHEMA_VERSION`); version 3 is the same without the IPC peer list. Multi-byte integers are big-endian. The fields, in
 wire order, as `decode` reads them
 (`src/security/capsule_manifest/decode/mod.rs:25-47`, `decode`):
 
 | Field | Size | Rule |
 |---|---|---|
-| schema version | 2 bytes | must be 3 |
+| schema version | 2 bytes | 4, or 3 (no peer list) |
 | certificate id | 32 bytes | BLAKE3 of the [NONOS ID certificate](../overview/glossary-linux-personality.md#nonos-id-certificate) |
 | namespace | 1 length byte, then 1 to 96 bytes | UTF-8 |
 | version | 3 × 4 bytes | major, minor, patch |
@@ -22,6 +22,8 @@ wire order, as `decode` reads them
 | optional caps | 8 bytes | no bit may also be required |
 | endpoint count | 1 byte | at most 16 |
 | each endpoint | kind byte, 4-byte port, name length byte, name | kind 1 is a service, 2 a reply; name 1 to 48 bytes; no two with the same kind and name |
+| peer count | 1 byte | v4 only; at most 16 |
+| each peer | name length byte, name | v4 only; a service name, 1 to 48 bytes of UTF-8, named once |
 | signature count | 1 byte | 1 to 4 |
 | each signature | algorithm byte, 16-byte key id, 2-byte length, signature | algorithm 1 is Ed25519 (64 bytes), 3 is ML-DSA-65 (3309 bytes); the length must match the algorithm |
 
@@ -37,6 +39,14 @@ Signature sizes come from `src/crypto/asymmetric/alg_id/lengths.rs:19-29`
 `src/crypto/asymmetric/alg_id/types.rs:39-47` (`from_u8`). The decoder also
 knows ML-DSA-44 (2) and ML-DSA-87 (4), but the policy below asks only for
 Ed25519 and ML-DSA-65.
+
+The peer list is what the capsule may send to: the route gate refuses a send
+to any service outside it and logs `[CAP-DENY]`
+(`src/services/registry/peers_check.rs`). A version 3 manifest carries no
+list; a production kernel refuses to spawn it, and only a development kernel
+(`nonos-dev-attest`) admits it, its sends then bounded by its capabilities
+alone. The capsule id is derived under schema word 3 for both
+versions (`verify/capsule_id.rs`), so adding the list changed no id.
 
 The schema in `abi/capsule_manifest.schema.json` names the same fields as a JSON
 object. Some of its descriptions are older than the decoder; where they differ,

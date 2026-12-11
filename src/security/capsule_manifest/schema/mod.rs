@@ -17,15 +17,17 @@
 mod constants;
 mod endpoint;
 mod manifest;
+mod peer;
 mod publisher_sig;
 mod version;
 
 pub use constants::{
-    MANIFEST_SCHEMA_VERSION, MAX_ENDPOINTS, MAX_ENDPOINT_NAME_LEN, MAX_NAMESPACE_LEN,
-    MAX_PUBLISHER_SIGNATURES, MAX_TARGET_TRIPLE_LEN, NONOS_ID_CERT_ID_LEN, PAYLOAD_HASH_LEN,
+    MANIFEST_SCHEMA_V3, MANIFEST_SCHEMA_VERSION, MAX_ENDPOINTS, MAX_ENDPOINT_NAME_LEN,
+    MAX_IPC_PEERS, MAX_NAMESPACE_LEN, MAX_PUBLISHER_SIGNATURES, MAX_TARGET_TRIPLE_LEN, NONOS_ID_CERT_ID_LEN, PAYLOAD_HASH_LEN,
     PUBLISHER_KEY_ID_LEN,
 };
 pub use endpoint::{EndpointDecl, EndpointKind};
 pub use manifest::{CapsuleManifest, VerifiedManifest};
+pub use peer::PeerName;
 pub use publisher_sig::PublisherSignature;
 pub use version::Version;

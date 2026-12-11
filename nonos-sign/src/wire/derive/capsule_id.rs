@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::wire::constants::SCHEMA_CAPSULE_MANIFEST;
+use crate::wire::constants::CAPSULE_ID_SCHEMA;
 
 pub fn derive_capsule_id(
     nonos_id_cert_id: &[u8; 32],
@@ -24,7 +24,7 @@ pub fn derive_capsule_id(
 ) -> [u8; 32] {
     let mut h = blake3::Hasher::new();
     h.update(b"nonos.capsule.id.v3");
-    h.update(&SCHEMA_CAPSULE_MANIFEST.to_be_bytes());
+    h.update(&CAPSULE_ID_SCHEMA.to_be_bytes());
     h.update(nonos_id_cert_id);
     h.update(payload_hash);
     h.update(&[namespace.len() as u8]);

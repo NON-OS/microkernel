@@ -27,6 +27,7 @@ pub(super) struct Args {
     pub required_caps: u64,
     pub optional_caps: u64,
     pub endpoints: Vec<(u8, u32, String)>,
+    pub ipc_peers: Vec<String>,
     pub pub_seeds: Vec<(AlgId, PathBuf)>,
     pub out: PathBuf,
 }

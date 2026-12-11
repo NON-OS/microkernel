@@ -16,7 +16,13 @@
 
 pub const SCHEMA_TRUST_ANCHOR_POLICY: u16 = 1;
 pub const SCHEMA_NONOS_ID_CERT: u16 = 2;
-pub const SCHEMA_CAPSULE_MANIFEST: u16 = 3;
+/// v4 carries the IPC peer list after the endpoints.
+pub const SCHEMA_CAPSULE_MANIFEST: u16 = 4;
+/// The version before the peer list, still read by verify.
+pub const SCHEMA_CAPSULE_MANIFEST_V3: u16 = 3;
+/// The schema word a capsule id is derived under. Fixed at 3, so adding the
+/// peer list did not change any capsule id.
+pub const CAPSULE_ID_SCHEMA: u16 = 3;
 
 pub const NONOS_ID_LEN: usize = 32;
 pub const PUBLISHER_KEY_ID_LEN: usize = 16;
@@ -38,5 +44,6 @@ pub const MAX_TRUST_ANCHOR_SIGNATURES: usize = 4;
 pub const MAX_NAMESPACE_LEN: usize = 96;
 pub const MAX_TARGET_TRIPLE_LEN: usize = 64;
 pub const MAX_ENDPOINTS: usize = 16;
+pub const MAX_IPC_PEERS: usize = 16;
 pub const MAX_ENDPOINT_NAME_LEN: usize = 48;
 pub const MAX_PUBLISHER_SIGNATURES: usize = 4;

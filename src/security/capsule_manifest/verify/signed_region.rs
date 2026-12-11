@@ -34,6 +34,13 @@ pub(super) fn compute<'a>(
     for e in &manifest.endpoints {
         off += 1 + 4 + 1 + e.name_len as usize;
     }
+    // v4: the peer list is signed with the rest.
+    if let Some(peers) = &manifest.ipc_peers {
+        off += 1;
+        for p in peers {
+            off += 1 + p.name_len as usize;
+        }
+    }
     if off > bytes.len() {
         return Err(ManifestVerifyError::Decode(ManifestDecodeError::UnexpectedEof));
     }

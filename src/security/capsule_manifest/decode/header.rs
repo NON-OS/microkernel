@@ -17,11 +17,12 @@
 use super::super::cursor::Cursor;
 use super::super::error::ManifestDecodeError;
 use super::super::schema::{
-    Version, MANIFEST_SCHEMA_VERSION, MAX_NAMESPACE_LEN, MAX_TARGET_TRIPLE_LEN,
+    Version, MANIFEST_SCHEMA_V3, MANIFEST_SCHEMA_VERSION, MAX_NAMESPACE_LEN, MAX_TARGET_TRIPLE_LEN,
     NONOS_ID_CERT_ID_LEN, PAYLOAD_HASH_LEN,
 };
 
 pub(super) struct Header {
+    pub schema_version: u16,
     pub nonos_id_cert_id: [u8; NONOS_ID_CERT_ID_LEN],
     pub namespace: [u8; MAX_NAMESPACE_LEN],
     pub namespace_len: u8,
@@ -34,7 +35,8 @@ pub(super) struct Header {
 }
 
 pub(super) fn decode(c: &mut Cursor<'_>) -> Result<Header, ManifestDecodeError> {
-    if c.u16_be()? != MANIFEST_SCHEMA_VERSION {
+    let schema_version = c.u16_be()?;
+    if schema_version != MANIFEST_SCHEMA_VERSION && schema_version != MANIFEST_SCHEMA_V3 {
         return Err(ManifestDecodeError::SchemaVersion);
     }
     let nonos_id_cert_id = c.array::<NONOS_ID_CERT_ID_LEN>()?;
@@ -48,6 +50,7 @@ pub(super) fn decode(c: &mut Cursor<'_>) -> Result<Header, ManifestDecodeError> 
         return Err(ManifestDecodeError::OverlappingCaps);
     }
     Ok(Header {
+        schema_version,
         nonos_id_cert_id,
         namespace,
         namespace_len,

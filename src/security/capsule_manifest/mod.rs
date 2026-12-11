@@ -23,9 +23,9 @@ mod verify;
 pub use decode::decode;
 pub use error::{ManifestDecodeError, ManifestVerifyError};
 pub use schema::{
-    CapsuleManifest, EndpointDecl, EndpointKind, PublisherSignature, VerifiedManifest, Version,
-    MANIFEST_SCHEMA_VERSION, MAX_ENDPOINTS, MAX_ENDPOINT_NAME_LEN, MAX_NAMESPACE_LEN,
-    MAX_PUBLISHER_SIGNATURES, MAX_TARGET_TRIPLE_LEN, NONOS_ID_CERT_ID_LEN, PAYLOAD_HASH_LEN,
+    CapsuleManifest, EndpointDecl, EndpointKind, PeerName, PublisherSignature, VerifiedManifest,
+    Version, MANIFEST_SCHEMA_V3, MANIFEST_SCHEMA_VERSION, MAX_ENDPOINTS, MAX_ENDPOINT_NAME_LEN,
+    MAX_IPC_PEERS, MAX_NAMESPACE_LEN, MAX_PUBLISHER_SIGNATURES, MAX_TARGET_TRIPLE_LEN, NONOS_ID_CERT_ID_LEN, PAYLOAD_HASH_LEN,
     PUBLISHER_KEY_ID_LEN,
 };
 pub use verify::{verify_with_publisher, verify_with_publisher_measured, DeclaredEndpoint};

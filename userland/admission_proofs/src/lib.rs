@@ -38,3 +38,5 @@ pub mod nonos_id_cert;
 mod tests;
 #[cfg(test)]
 mod hostile_tests;
+#[cfg(test)]
+mod peer_tests;

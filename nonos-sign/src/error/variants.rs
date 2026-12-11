@@ -56,6 +56,9 @@ pub enum SignError {
     ManifestEndpointCount(usize),
     ManifestEndpointNameLen(usize),
     ManifestDuplicateEndpoint(String),
+    ManifestPeerCount(usize),
+    ManifestPeerNameLen(usize),
+    ManifestDuplicatePeer(String),
     ManifestPublisherSigCount(usize),
     ManifestSigLen { alg: &'static str, expected: usize, got: usize },
 

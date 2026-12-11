@@ -77,6 +77,8 @@ pub struct DecodedManifest {
     pub required_caps: u64,
     pub optional_caps: u64,
     pub endpoints: Vec<DecodedEndpoint>,
+    /// None for a v3 manifest, which carries no list.
+    pub ipc_peers: Option<Vec<String>>,
     pub publisher_signatures: Vec<DecodedPubSig>,
     pub signed_region_len: usize,
 }

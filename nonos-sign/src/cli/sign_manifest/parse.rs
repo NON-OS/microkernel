@@ -33,6 +33,7 @@ pub(super) fn parse(av: &[String]) -> Result<Args, SignError> {
         required_caps: 0,
         optional_caps: 0,
         endpoints: vec![],
+        ipc_peers: vec![],
         pub_seeds: vec![],
         out: PathBuf::new(),
     };
@@ -78,6 +79,10 @@ pub(super) fn parse(av: &[String]) -> Result<Args, SignError> {
             }
             "--endpoint" => {
                 a.endpoints.push(parse_endpoint(v("--endpoint <k:p:n>")?)?);
+                i += 2;
+            }
+            "--ipc-peer" => {
+                a.ipc_peers.push(v("--ipc-peer <service>")?.clone());
                 i += 2;
             }
             "--pub-seed" => {

@@ -47,5 +47,6 @@ pub(super) fn inputs(
         required_caps: a.required_caps,
         optional_caps: a.optional_caps,
         endpoints,
+        ipc_peers: a.ipc_peers.clone(),
     })
 }

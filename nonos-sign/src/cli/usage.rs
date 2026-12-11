@@ -29,7 +29,7 @@ capsule-sign: NØNOS host trust-chain toolchain (v3)
   sign-manifest   --cert <path> --namespace <s> --version <maj.min.patch>
                   --target <triple> --elf <path>
                   --required-caps <hex64> --optional-caps <hex64>
-                  [--endpoint <kind:port:name>]
+                  [--endpoint <kind:port:name>] [--ipc-peer <service>]
                   --pub-seed ed25519=<path> --pub-seed mldsa65=<path> --out <path>
 
 Seeds and pubkeys live on local disk for v1; production-key-storage

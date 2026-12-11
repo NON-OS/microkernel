@@ -20,7 +20,7 @@ use crate::wire::constants::SCHEMA_CAPSULE_MANIFEST;
 use super::inputs::CapsuleManifestInputs;
 use super::validate;
 
-// Bytes from schema_version through the last endpoint. The publisher
+// Bytes from schema_version through the last IPC peer. The publisher
 // must sign exactly this prefix; the trailing publisher_signature_count
 // byte starts the signature trailer.
 pub fn encode_signed_region(input: &CapsuleManifestInputs) -> Result<Vec<u8>, SignError> {
@@ -48,5 +48,14 @@ pub fn encode_signed_region(input: &CapsuleManifestInputs) -> Result<Vec<u8>, Si
         buf.push(nb.len() as u8);
         buf.extend_from_slice(nb);
     }
+    buf.push(input.ipc_peers.len() as u8);
+    for p in &input.ipc_peers {
+        buf.push(p.len() as u8);
+        buf.extend_from_slice(p.as_bytes());
+    }
     Ok(buf)
 }
+
+#[cfg(test)]
+#[path = "body_peer_tests.rs"]
+mod body_peer_tests;

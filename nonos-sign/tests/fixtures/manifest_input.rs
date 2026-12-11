@@ -23,6 +23,7 @@ use super::bundle::Bundle;
 
 pub fn manifest_input(b: &Bundle, cert_id: [u8; 32]) -> CapsuleManifestInputs {
     CapsuleManifestInputs {
+        ipc_peers: vec!["net.nym".into()],
         nonos_id_cert_id: cert_id,
         namespace: "alice.demo".into(),
         version: VersionInput { major: 1, minor: 0, patch: 0 },

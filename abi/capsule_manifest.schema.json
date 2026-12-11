@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://nonos/abi/capsule_manifest.schema.json",
-  "title": "NONOS capsule manifest v3",
-  "description": "Canonical schema for the kernel-facing capsule manifest. Mirrors src/security/capsule_manifest/schema/manifest.rs (CapsuleManifest, schema_version = 3). Hybrid Ed25519 + ML-DSA-65 publisher signatures replace the v2 single-Ed25519 signature; publisher identity is referenced by nonos_id_cert_id (BLAKE3 of the publisher cert) rather than an inline pubkey. The kernel decoder in src/security/capsule_manifest/decode is the source of truth.",
+  "title": "NONOS capsule manifest v4",
+  "description": "Canonical schema for the kernel-facing capsule manifest. Mirrors src/security/capsule_manifest/schema/manifest.rs (CapsuleManifest, schema_version = 4). Hybrid Ed25519 + ML-DSA-65 publisher signatures replace the v2 single-Ed25519 signature; publisher identity is referenced by nonos_id_cert_id (BLAKE3 of the publisher cert) rather than an inline pubkey. The kernel decoder in src/security/capsule_manifest/decode is the source of truth. v4 adds ipc_peers, the services the capsule may send to: the kernel route gate refuses a send to any service outside it and logs [CAP-DENY]. A v3 manifest carries no list; a production kernel refuses to spawn it, and only a development kernel (nonos-dev-attest) admits it, its reach then bounded by capabilities alone. The capsule id is derived under schema word 3 in both versions, so adding the list changed no capsule id.",
   "type": "object",
   "required": [
     "schema_version",
@@ -20,7 +20,8 @@
   "properties": {
     "schema_version": {
       "type": "integer",
-      "const": 3
+      "enum": [3, 4],
+      "description": "4 for a manifest with ipc_peers. 3, without, is admitted only by a development kernel."
     },
     "nonos_id_cert_id": {
       "type": "string",
@@ -82,6 +83,13 @@
         }
       }
     },
+    "ipc_peers": {
+      "type": "array",
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1, "maxLength": 48 },
+      "description": "v4 only, encoded after ipc_endpoints and inside the signed region. The registered service names this capsule may send to over IPC; an empty list reaches no service. Replies to its own inboxes need no entry. Declared in the capsule's Capsule.mk as CAPSULE_IPC_PEERS."
+    },
     "publisher_signatures": {
       "type": "array",
       "minItems": 1,
@@ -110,5 +118,9 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    { "if": { "properties": { "schema_version": { "const": 4 } } }, "then": { "required": ["ipc_peers"] } },
+    { "if": { "properties": { "schema_version": { "const": 3 } } }, "then": { "not": { "required": ["ipc_peers"] } } }
+  ]
 }

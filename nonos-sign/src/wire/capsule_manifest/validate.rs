@@ -16,8 +16,8 @@
 
 use crate::error::SignError;
 use crate::wire::constants::{
-    MAX_ENDPOINTS, MAX_ENDPOINT_NAME_LEN, MAX_NAMESPACE_LEN, MAX_PUBLISHER_SIGNATURES,
-    MAX_TARGET_TRIPLE_LEN,
+    MAX_ENDPOINTS, MAX_ENDPOINT_NAME_LEN, MAX_IPC_PEERS, MAX_NAMESPACE_LEN,
+    MAX_PUBLISHER_SIGNATURES, MAX_TARGET_TRIPLE_LEN,
 };
 
 use super::inputs::{CapsuleManifestInputs, EndpointInput, PublisherSignatureInput};
@@ -43,6 +43,21 @@ pub(super) fn check_body(input: &CapsuleManifestInputs) -> Result<(), SignError>
             if d.kind as u8 == e.kind as u8 && d.name == e.name {
                 return Err(SignError::ManifestDuplicateEndpoint(e.name.clone()));
             }
+        }
+    }
+    check_peers(&input.ipc_peers)
+}
+
+fn check_peers(peers: &[String]) -> Result<(), SignError> {
+    if peers.len() > MAX_IPC_PEERS {
+        return Err(SignError::ManifestPeerCount(peers.len()));
+    }
+    for (i, p) in peers.iter().enumerate() {
+        if p.is_empty() || p.len() > MAX_ENDPOINT_NAME_LEN {
+            return Err(SignError::ManifestPeerNameLen(p.len()));
+        }
+        if peers[..i].contains(p) {
+            return Err(SignError::ManifestDuplicatePeer(p.clone()));
         }
     }
     Ok(())

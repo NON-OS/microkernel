@@ -14,13 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::super::schema::{CapsuleManifest, MANIFEST_SCHEMA_VERSION};
+use super::super::schema::{CapsuleManifest, MANIFEST_SCHEMA_V3};
 use crate::crypto::hash::blake3::Hasher;
 
 pub(super) fn derive(manifest: &CapsuleManifest) -> [u8; 32] {
     let mut hasher = Hasher::new();
     hasher.update(b"nonos.capsule.id.v3");
-    hasher.update(&MANIFEST_SCHEMA_VERSION.to_be_bytes());
+    // Fixed at v3, the version ids were first derived under: adding the
+    // peer list in v4 did not change the id of any capsule.
+    hasher.update(&MANIFEST_SCHEMA_V3.to_be_bytes());
     hasher.update(&manifest.nonos_id_cert_id);
     hasher.update(&manifest.payload_hash);
     hasher.update(&[manifest.namespace_len]);
