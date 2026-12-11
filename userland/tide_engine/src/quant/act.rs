@@ -1,0 +1,75 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! An activation vector quantized once for every weight row it meets, in
+//! the format that the dot product of weight type takes. It remembers the type,
+//! so it can only ever meet rows of that type.
+
+use super::f16::{f16_to_f32, f32_to_f16};
+use super::{q8_0, q8_k, GgmlType};
+use alloc::vec;
+use alloc::vec::Vec;
+
+pub enum Act {
+    /// For Q8_0 weights: per-32 scales (the stored f16, widened) and values.
+    Q8_0 {
+        d: Vec<f32>,
+        qs: Vec<i8>,
+    },
+    /// For K-quant weights: per-256 scales, values and per-16 sums, and
+    /// whether the rows it meets are Q4_K (or else Q6_K).
+    Q8K {
+        q4k: bool,
+        d: Vec<f32>,
+        qs: Vec<i8>,
+        bsums: Vec<i16>,
+    },
+    /// For f16 weights: the values rounded to f16, as ggml rounds them.
+    F16(Vec<f32>),
+    F32(Vec<f32>),
+}
+
+impl Act {
+    /// `x` in the form `ty` rows multiply; `x.len()` must be whole blocks.
+    pub fn quantize(ty: GgmlType, x: &[f32]) -> Act {
+        match ty {
+            GgmlType::Q8_0 => {
+                let (mut d, mut qs) = (vec![0f32; x.len() / q8_0::QK], vec![0i8; x.len()]);
+                q8_0::quantize(x, &mut d, &mut qs);
+                Act::Q8_0 { d, qs }
+            }
+            GgmlType::Q4K | GgmlType::Q6K => {
+                let n = x.len() / q8_k::QK;
+                let (mut d, mut qs, mut bsums) =
+                    (vec![0f32; n], vec![0i8; x.len()], vec![0i16; n * 16]);
+                q8_k::quantize(x, &mut d, &mut qs, &mut bsums);
+                Act::Q8K { q4k: ty == GgmlType::Q4K, d, qs, bsums }
+            }
+            GgmlType::F16 => Act::F16(x.iter().map(|v| f16_to_f32(f32_to_f16(*v))).collect()),
+            GgmlType::F32 => Act::F32(x.to_vec()),
+        }
+    }
+
+    pub fn len(&self) -> usize {
+        match self {
+            Act::Q8_0 { qs, .. } | Act::Q8K { qs, .. } => qs.len(),
+            Act::F16(v) | Act::F32(v) => v.len(),
+        }
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+}

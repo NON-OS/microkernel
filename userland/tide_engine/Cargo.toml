@@ -1,0 +1,37 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+#
+# Tide, the engine behind engine.tide: GGUF models read in place, the quant
+# formats the pinned Qwen files use, the transformer forward pass applied a
+# layer at a time to every session riding a wave, KV caches and the sampler
+# abi/engine.toml specifies. no_std with alloc and no threads of its own: a
+# caller hands it a pool, so a capsule and a host bench run the same code.
+# libm gives every machine the same exp, sin and cos.
+
+[package]
+name = "tide_engine"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+libm = { version = "0.2", default-features = false }
+nonos_hash = { path = "../nonos_hash" }
+tide_abi = { path = "../tide_abi" }

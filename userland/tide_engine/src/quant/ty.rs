@@ -1,0 +1,55 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The ggml tensor types the engine reads, numbered as GGUF numbers them.
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GgmlType {
+    F32,
+    F16,
+    Q8_0,
+    Q4K,
+    Q6K,
+}
+
+impl GgmlType {
+    pub fn from_u32(v: u32) -> Option<GgmlType> {
+        Some(match v {
+            0 => GgmlType::F32,
+            1 => GgmlType::F16,
+            8 => GgmlType::Q8_0,
+            12 => GgmlType::Q4K,
+            14 => GgmlType::Q6K,
+            _ => return None,
+        })
+    }
+
+    /// Values per block and bytes per block.
+    pub fn block(self) -> (usize, usize) {
+        match self {
+            GgmlType::F32 => (1, 4),
+            GgmlType::F16 => (1, 2),
+            GgmlType::Q8_0 => (32, 34),
+            GgmlType::Q4K => (256, 144),
+            GgmlType::Q6K => (256, 210),
+        }
+    }
+
+    /// Bytes of a row of `n` values; None when `n` is not whole blocks.
+    pub fn row_bytes(self, n: u64) -> Option<u64> {
+        let (per, bytes) = self.block();
+        n.is_multiple_of(per as u64).then(|| n / per as u64 * bytes as u64)
+    }
+}
