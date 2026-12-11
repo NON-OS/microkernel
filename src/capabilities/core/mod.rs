@@ -27,6 +27,7 @@ pub mod make;
 pub mod member;
 pub mod notice;
 pub mod objects;
+mod outcome;
 pub mod rendezvous;
 mod relink;
 mod revoke;
