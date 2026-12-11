@@ -27,8 +27,10 @@ use crate::der::{unsigned, Der, BOOLEAN, INTEGER, OCTET_STRING, OID, SEQUENCE};
 const AMD: [u8; 8] = [0x2b, 0x06, 0x01, 0x04, 0x01, 0x9c, 0x78, 0x01];
 /// 1.2.840.113741.1.13.1, Intel SGX extension.
 const INTEL_SGX: [u8; 9] = [0x2a, 0x86, 0x48, 0x86, 0xf8, 0x4d, 0x01, 0x0d, 0x01];
-/// keyUsage and basicConstraints, the critical extensions a vendor sets.
-const KNOWN_CRITICAL: [[u8; 3]; 2] = [[0x55, 0x1d, 0x0f], [0x55, 0x1d, 0x13]];
+/// keyUsage, basicConstraints and subjectAltName, the critical extensions
+/// a vendor sets; a TPM EK certificate has an empty subject and names the
+/// TPM in a critical subjectAltName (TCG EK Credential Profile, 3.2).
+const KNOWN_CRITICAL: [[u8; 3]; 3] = [[0x55, 0x1d, 0x0f], [0x55, 0x1d, 0x13], [0x55, 0x1d, 0x11]];
 
 /// The security patch levels AMD names, by the last arc of 3704.1.3.
 #[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]

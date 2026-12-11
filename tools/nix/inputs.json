@@ -10186,6 +10186,17 @@
   "md": [],
   "signed": []
  },
+ "userland/nsh_ek_proofs": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "userland/nsh_cvm",
+   "userland/nsh_ek",
+   "userland/nsh_ek_proofs"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/nsh_front_proofs": {
   "exclude": [],
   "include": [
@@ -12772,6 +12783,8 @@
    "tools",
    "userland/libc/src/enroll/frame.rs",
    "userland/libc/src/time/clock_page.rs",
+   "userland/nsh_cvm",
+   "userland/nsh_ek",
    "userland/tpm_enroll_proofs"
   ],
   "md": [

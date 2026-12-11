@@ -1,0 +1,39 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+#
+# The registrar half of TPM enrolment for nsh/1 (docs/nsh/nsh-v1-ek.md):
+# the EK public area of the TCG EK Credential Profile templates L-1 (RSA 2048)
+# and L-2 (ECC P-256), and TPM2_MakeCredential to it for an AK name, so only
+# the TPM that holds that EK and that AK can recover the secret. Host-side,
+# no TPM needed; every random input comes from the caller.
+
+[package]
+name = "nsh_ek"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0"
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
+nsh_cvm = { path = "../nsh_cvm" }
+aes = { version = "0.9", default-features = false }
+cfb-mode = { version = "0.9", default-features = false }
+hmac = { version = "0.13", default-features = false }
+p256 = { version = "0.14", default-features = false, features = ["arithmetic"] }
+rsa = { version = "0.10", default-features = false, features = ["hazmat"] }
+sha2 = { version = "0.11", default-features = false }
