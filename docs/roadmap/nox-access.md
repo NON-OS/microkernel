@@ -42,7 +42,8 @@ is open (row E-12 in `docs/release/0.9.4/privacy.md`).
   (THREAT-MODEL-FUNDS X15). The set is therefore deployed only after the
   the final upgrade of token, which removes every one of those powers except
   lowering the tax and ends every upgrade path; `nox/vyper/tools/deploy_plan.py`
-  refuses mainnet $NOX until `noxVersion()` reports that implementation.
+  refuses mainnet $NOX until the code behind its proxy matches that
+  implementation pinned code hash and its upgrade path is closed.
   An earlier design moved holders to a new token by balance snapshot; it
   was retired so that holders keep one token and claim nothing.
 - The genesis releases named at deployment are trusted for their first 180

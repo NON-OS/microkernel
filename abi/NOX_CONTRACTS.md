@@ -14,8 +14,9 @@ Today a 3-of-5 Safe (`0x3a52ea60F61036Afbbec25F46a64485Ac4477Ccc`) can
 upgrade it, change its fees, blacklist and pause. Its final upgrade removes
 all of that except lowering the buy and sell tax, and ends every upgrade
 path. The target set is deployed only after that upgrade:
-`nox/vyper/tools/deploy_plan.py` refuses mainnet $NOX until `noxVersion()`
-reports `NONOS_NOX_FINAL`. The token source, proofs and the Safe steps
+`nox/vyper/tools/deploy_plan.py` refuses mainnet $NOX until the code behind
+its proxy matches the final implementation pinned code hash and its
+upgrade path is closed, both read on chain. The token source, proofs and the Safe steps
 are published with the upgrade in NON-OS/SmartContracts.
 
 ## 2. The target: the Vyper set
