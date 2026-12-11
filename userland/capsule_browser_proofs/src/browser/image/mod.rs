@@ -54,6 +54,8 @@ pub mod webp;
 mod svg_tests;
 #[cfg(test)]
 mod plan_side_tests;
+#[cfg(test)]
+mod svg_points_tests;
 
 pub use ingest::{ingest, note_img_size, note_size};
 pub use store::{Decoded, Store};

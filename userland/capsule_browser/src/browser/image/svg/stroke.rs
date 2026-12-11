@@ -26,6 +26,13 @@ use super::stroke_join::{cap, join};
 
 type P = [f32; 2];
 
+/* The pieces one stroke may build, each a band, join, cap or disc of at
+ * most 48 points: about 13 MiB at the most. They are all held until the
+ * fill, and a stroke of a million vertices held over 100 MiB of them and
+ * ended the browser (NKA-2026-104); past the cap the stroke is cut short,
+ * and a reservation the heap refuses draws none of it. */
+pub(super) const MAX_PARTS: usize = 32_768;
+
 /* Stroke polylines already in device space with a device-space pen: each
  * dash of each subpath becomes a quad per segment plus its joins and caps,
  * all wound the same way and filled once with the nonzero rule, so their
@@ -39,16 +46,24 @@ pub(super) fn stroke_polys(
 ) {
     let hw = (pen.width / 2.0).max(0.35);
     let mut parts: Vec<Vec<P>> = Vec::new();
+    let points: usize = polys.iter().map(Vec::len).sum();
+    if parts.try_reserve(points.saturating_mul(2).saturating_add(4).min(MAX_PARTS)).is_err() {
+        return;
+    }
     for poly in polys {
         let closed = poly.len() > 2 && dist(poly[0], poly[poly.len() - 1]) < 1e-3;
         for line in dashed(poly, pen) {
             outline(&line, hw, pen, closed && pen.dashes == 0, &mut parts);
         }
     }
+    parts.truncate(MAX_PARTS);
     fill_polys(r, &parts, brush, false, work);
 }
 
 fn outline(line: &[P], hw: f32, pen: &Pen, closed: bool, parts: &mut Vec<Vec<P>>) {
+    if parts.len() >= MAX_PARTS {
+        return;
+    }
     let mut pts: Vec<P> = Vec::with_capacity(line.len());
     for &p in line {
         if pts.last().is_none_or(|q| dist(*q, p) > 1e-4) {
@@ -65,10 +80,13 @@ fn outline(line: &[P], hw: f32, pen: &Pen, closed: bool, parts: &mut Vec<Vec<P>>
         }
         return;
     }
-    for w in pts.windows(2) {
+    for w in pts.windows(2).take(MAX_PARTS.saturating_sub(parts.len())) {
         parts.push(band(w[0], w[1], normal(w[0], w[1], hw)));
     }
     for i in 1..n - 1 {
+        if parts.len() >= MAX_PARTS {
+            return;
+        }
         join(pts[i - 1], pts[i], pts[i + 1], hw, pen, parts);
     }
     if closed {
