@@ -164,7 +164,7 @@ theorem move_inv (t : Tables) (clock : Std.U64) (c hs hd : Std.U32) (I : CoreInv
                 simp only [b5_post1, if_true, put_spec, bind_tc_ok, hk]
                 unfold capabilities.core.relink.tick
                 simp only [lift, bind_tc_ok]
-                split <;> exact inv_move_put I hk hdnone hod hsd b5_post2 b5_post4 b5_post5 b5_post6
+                split <;> exact inv_move_put I hk hdnone hod hsd b5_post2 b5_post4 b5_post5 b5_post7
             · simp only [WP.spec_ok]; exact I
     · simp only [WP.spec_ok]; exact I
   · simp only [WP.spec_ok]; exact I

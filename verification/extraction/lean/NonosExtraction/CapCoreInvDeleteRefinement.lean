@@ -92,7 +92,7 @@ theorem delete_inv (t : Tables) (clock : Std.U64) (c h : Std.U32) (I : CoreInv t
         simp only [b2_post1, if_true, put_spec, bind_tc_ok]
         unfold capabilities.core.relink.tick
         simp only [lift, bind_tc_ok]
-        split <;> exact inv_delete_put I hk b2_post2 b2_post4 b2_post5 b2_post6
+        split <;> exact inv_delete_put I hk b2_post2 b2_post4 b2_post5 b2_post7
   · simp only [WP.spec_ok]; exact I
 
 end NonosExtraction.CapCoreView

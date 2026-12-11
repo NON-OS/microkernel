@@ -59,7 +59,7 @@ theorem delete_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
             fun hd => O.acyc _ (descV_trans hd (DescV.child hpz))⟩
         step with reparent_spec t ⟨c, h⟩ k.parent O hto hsz
         have hrows := b2_post3
-        have hcells := b2_post6
+        have hcells := b2_post7
         simp only [b2_post1, if_true]
         simp only [put_spec, bind_tc_ok]
         unfold capabilities.core.relink.tick
