@@ -23,5 +23,10 @@
 #[allow(dead_code)]
 #[path = "../../../../src/hardware/block_device/data_drive/rule.rs"]
 pub mod rule;
+#[allow(dead_code)]
+#[path = "../../../../src/hardware/block_device/data_drive/header_rule.rs"]
+pub mod header_rule;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod header_tests;

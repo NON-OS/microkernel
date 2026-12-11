@@ -17,9 +17,10 @@
 //! A data drive: a second disk, never the NONOS disk, that holds a package
 //! drive image (userland/nonos_pkg_drive: "NONOSPKD" at byte 0, its role,
 //! 1 packages or 2 models, at byte 12) and is only ever read. One drive per
-//! role; a second is refused. The kernel checks nothing else of the image:
-//! its readers check every chunk against the tree of the image. Pure, so
-//! kernel_proofs holds it.
+//! role, kept only once its signed header verifies (header_rule.rs); a
+//! second verified drive of a role is refused. The kernel checks no chunk:
+//! readers check every chunk against the tree roots in the header, which
+//! the kernel serves from its verified copy. Pure, so kernel_proofs holds it.
 
 pub(crate) const MAGIC: &[u8; 8] = b"NONOSPKD";
 pub(crate) const SECTOR: u64 = 512;
@@ -78,6 +79,14 @@ impl<B: Copy + PartialEq> Drives<B> {
             }
             Some((kept, _)) if *kept == disk => Offer::Again,
             Some(_) => Offer::Duplicate,
+        }
+    }
+
+    /// `role` has no drive now (its disk failed or changed); the next pass
+    /// may keep another.
+    pub(crate) fn forget(&mut self, role: u8) {
+        if let Some(slot) = self.by.get_mut(usize::from(role).wrapping_sub(1)) {
+            *slot = None;
         }
     }
 
