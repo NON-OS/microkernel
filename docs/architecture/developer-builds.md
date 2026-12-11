@@ -51,7 +51,12 @@ and cargo 1.94.0-nightly of 2026-01-16, the build Rust publishes for
 Linux personality. Beside them goes a sysroot for `x86_64-nonos-user` built
 ahead of time from the std of this tree (`toolchain/nonos-std`) by the same
 nightly, so rustc on the machine finds `std` for the NØNOS target without
-`-Zbuild-std`, and rust-lld links. A sysroot is usable only by the rustc
+`-Zbuild-std`, and rust-lld links. `tools/nonos_rust_sysroot` makes it:
+std and the crates under it with their bitcode kept, the std startup object
+`nonos_rt.o`, and the spec of the target naming that object as a post-link
+object, under `lib/rustlib/x86_64-nonos-user/` of the toolchain tree. rustc
+reads a target spec from its sysroot only with `-Zunstable-options`, so the
+build passes it. A sysroot is usable only by the rustc
 that built it, which rules out the Rust image of the market (Alpine 1.78):
 its std would be that of another version, with no NØNOS layer. What the build
 writes is a native NØNOS program; the terminal tags it with MkLocalSign and
