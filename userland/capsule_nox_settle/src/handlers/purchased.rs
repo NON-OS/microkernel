@@ -18,25 +18,25 @@
 //! transaction emitted from the config Settlement, the proof of a paid
 //! install app.store or the installer checks before installing. EAGAIN while
 //! it is not mined (or its receipt is not that of this transaction); ENOENT if it
-//! reverted or emitted none.
+//! reverted or emitted none. A second host must prove the same event, or the
+//! answer is EIO: one lying host cannot pass off an unpaid install.
 
 use alloc::vec::Vec;
 
-use nonos_eth_rpc::{parse_receipt_for, parse_receipt_logs, request_receipt};
+use nonos_eth_rpc::request_receipt;
 use nonos_nox_config::Contract;
-use nonos_settle_proto::{parse_chain_hash, Purchased, EAGAIN, EINVAL, ENOENT, EPROTO};
+use nonos_settle_proto::{confirmed, parse_chain_hash, receipt_logs, Purchased, EINVAL, ENOENT};
 
 use crate::settle::Settle;
 
 pub fn purchased(s: &mut Settle, body: &[u8]) -> Result<Vec<u8>, i32> {
     let ch = parse_chain_hash(body).ok_or(EINVAL)?;
     let settlement = s.live.usable(&mut s.rpc, ch.chain_id, Contract::Settlement)?;
-    let resp = s.rpc.call(ch.chain_id, &request_receipt(&ch.id, 1))?;
-    match parse_receipt_for(&resp, &ch.id) {
-        None => return Err(EAGAIN),
-        Some(false) => return Err(ENOENT),
-        Some(true) => {}
-    }
-    let logs = parse_receipt_logs(&resp).ok_or(EPROTO)?;
-    Purchased::in_receipt(&logs, &settlement).map(|p| p.encode().to_vec()).ok_or(ENOENT)
+    let ask = request_receipt(&ch.id, 1);
+    let proof = |resp: &[u8]| {
+        Purchased::in_receipt(&receipt_logs(resp, &ch.id)?, &settlement).ok_or(ENOENT)
+    };
+    let first = s.rpc.call(ch.chain_id, &ask).and_then(|r| proof(&r));
+    let paid = confirmed(first, || s.rpc.call_second(ch.chain_id, &ask).and_then(|r| proof(&r)))?;
+    Ok(paid.encode().to_vec())
 }

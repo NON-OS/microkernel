@@ -48,6 +48,8 @@ in must first answer eth_chainId with the chain id. CHANNEL_STATE reads
 `settled` from a second host as well and answers EIO when the two disagree,
 and so does READ for the views `settle_proto` `TWO_HOSTS` names: orderOf and
 credit of the escrow, reproduced and claimOf of the release registry.
+OPENED and PURCHASED take the event a receipt proves only once a second
+host proves the same event: another event or none there is EIO.
 A release is fetched over https with the chain of the host checked, at most 1 MiB,
 and a redirect is refused, never followed.
 
