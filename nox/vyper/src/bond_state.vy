@@ -36,7 +36,7 @@ interface QuoteCheck:
 
 # keccak256 of the runtime code of NoxQuoteCheck under the pinned compiler
 # (compiler.lock); tests/test_bond.py recompiles it and compares.
-QUOTE_CHECK_CODEHASH: constant(bytes32) = 0x889e644655b606c54d22f16751aa2812e495d4db29517288c3ff7ace858d7bd5
+QUOTE_CHECK_CODEHASH: constant(bytes32) = 0xcf1f2109a358e64fb62a39be14417f3d05e17d8be2bdfe1a00f7533bbdade262
 
 UNREGISTERED: constant(uint8) = 0
 ACTIVE: constant(uint8) = 1

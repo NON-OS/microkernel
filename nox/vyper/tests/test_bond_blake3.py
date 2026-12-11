@@ -38,3 +38,20 @@ def test_the_kernel_binding_and_its_gas(h):
 @given(x=st.binary(max_size=1024))
 def test_fuzzed_inputs(h, x):
     assert h.hash(x) == blake3.blake3(x).digest()
+
+
+def test_the_bond_folds_exactly_what_the_kernel_folds():
+    """The qualifyingData of NoxQuoteCheck equals the kernel, computed by
+    binding.rs compiled through userland/nsh_attest, on three postures
+    covering both enforcing values, zero and maximal counts and a count
+    whose four bytes all differ (tests/vectors/binding.json)."""
+    import json
+    import os
+    hb = load("quote_bind_harness.vy")
+    with open(os.path.join(os.path.dirname(__file__), "vectors", "binding.json")) as f:
+        cases = json.load(f)["cases"]
+    for c in cases:
+        posture = (bytes.fromhex(c["registry_root"]), c["vendor"], c["enforcing"],
+                   c["unconfined_grants"], c["identity_devices"])
+        assert hb.bound(bytes.fromhex(c["challenge"]), posture).hex() == c["qualifying_data"]
+        assert bound(bytes.fromhex(c["challenge"]), posture).hex() == c["qualifying_data"]

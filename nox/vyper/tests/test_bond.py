@@ -168,12 +168,14 @@ def test_a_release_outside_genesis_needs_the_registry(k):
 
 
 def test_a_posture_without_confined_dma_is_refused(k):
-    """No IOMMU, one not enforcing, or a grant left unconfined: refused,
-    whatever the quote."""
+    """No IOMMU or an unknown one, one not enforcing, a grant left
+    unconfined, or a device left in an identity domain: refused, whatever
+    the quote."""
     op = k.ops[0].public_key.to_checksum_address()
     ref = boa.env.evm.patch.block_number - 1
     k.token.mint(op, MIN_BOND)
-    for bad in ((POSTURE[0], 0, True, 0, 0), (POSTURE[0], 1, False, 0, 0), (POSTURE[0], 1, True, 1, 0)):
+    for bad in ((POSTURE[0], 0, True, 0, 0), (POSTURE[0], 5, True, 0, 0), (POSTURE[0], 1, False, 0, 0),
+                (POSTURE[0], 1, True, 1, 0), (POSTURE[0], 1, True, 0, 1)):
         q, r, s = k.signed_quote(0, op, ref, posture=bad)
         with boa.env.prank(op):
             k.token.approve(k.b.address, MIN_BOND)

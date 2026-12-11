@@ -6,8 +6,8 @@
 """
 @title The TPM quote check the machine bond calls
 @notice Stateless: for a challenge the bond computed, it judges the posture a
-        NØNOS kernel binds into its quote (device DMA confined: an IOMMU
-        present and enforcing, no grant unconfined), folds challenge and
+        NØNOS kernel binds into its quote (device DMA confined: a known IOMMU
+        enforcing, no grant unconfined, no device in an identity domain), folds challenge and
         posture into the qualifyingData as src/security/attest_doc/binding.rs
         does, and checks the quote against it, the image of the release id and
         the P-256 signature of the attestation key. Reverts on any failure. No
@@ -45,9 +45,13 @@ def _bound(challenge: bytes32, p: Posture) -> bytes32:
 @view
 def check(akX: bytes32, akY: bytes32, release: bytes32, challenge: bytes32, posture: Posture,
           quote: Bytes[256], sigR: bytes32, sigS: bytes32) -> bool:
-    # Device DMA is confined only with a remapping unit present and
-    # enforcing and no grant left unconfined (the definition of the kernel,
-    # docs/security/capsule-isolation-drivers-the-broker.md).
-    assert posture.dmaVendor != 0 and posture.dmaEnforcing and posture.unconfinedGrants == 0, "dma not confined"
+    # Device DMA is confined, as the kernel defines it (binding.rs; held by
+    # userland/kernel_proofs confine_posture): a known remapping unit (1
+    # VT-d, 2 AMD-Vi, 3 SMMUv3, 4 DART) enforcing, no grant left unconfined,
+    # and no device left able to reach all of memory (identity domain or
+    # passthrough).
+    assert posture.dmaVendor >= 1 and posture.dmaVendor <= 4, "dma not confined"
+    assert posture.dmaEnforcing and posture.unconfinedGrants == 0, "dma not confined"
+    assert posture.identityDevices == 0, "dma not confined"
     bond_tpm._check(akX, akY, release, self._bound(challenge, posture), quote, sigR, sigS)
     return True

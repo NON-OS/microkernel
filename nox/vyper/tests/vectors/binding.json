@@ -1,0 +1,32 @@
+{
+ "source": "qualifying_data of src/security/attest_doc/binding.rs, compiled through userland/nsh_attest (steps::binding)",
+ "cases": [
+  {
+   "challenge": "3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c",
+   "registry_root": "b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0",
+   "vendor": 2,
+   "enforcing": true,
+   "unconfined_grants": 0,
+   "identity_devices": 0,
+   "qualifying_data": "0be5754dc1489a68783e439e987cc0e035b84221d704d29e1a417dad6dad2a61"
+  },
+  {
+   "challenge": "0101010101010101010101010101010101010101010101010101010101010101",
+   "registry_root": "0202020202020202020202020202020202020202020202020202020202020202",
+   "vendor": 1,
+   "enforcing": false,
+   "unconfined_grants": 7,
+   "identity_devices": 16909060,
+   "qualifying_data": "9d6a358048c18546aad2f60fe232cc8a72777d92957686ae092fddca5a00a892"
+  },
+  {
+   "challenge": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "registry_root": "0000000000000000000000000000000000000000000000000000000000000000",
+   "vendor": 4,
+   "enforcing": true,
+   "unconfined_grants": 4294967295,
+   "identity_devices": 3,
+   "qualifying_data": "768f975836185959067af150839f84b9a952e0c2105da492d308a83b4d9ddaa5"
+  }
+ ]
+}

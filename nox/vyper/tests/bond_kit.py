@@ -30,7 +30,7 @@ TYPEHASH = keccak(b"Statement(bytes32 machineId,uint8 kind,bytes32 subject,uint6
                   b"bytes32 body,bytes32 release,uint32 attestation)")
 
 
-POSTURE = (b"\xb0" * 32, 2, True, 0, 3)
+POSTURE = (b"\xb0" * 32, 2, True, 0, 0)
 
 
 def bound(challenge, posture):
