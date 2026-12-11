@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_call;
+use nonos_libc::ipc_call;
 
 pub fn status(port: u32) -> Option<[u8; 4]> {
     let mut tx = [0u8; 20];
@@ -23,7 +23,7 @@ pub fn status(port: u32) -> Option<[u8; 4]> {
     tx[4..6].copy_from_slice(&1u16.to_le_bytes());
     tx[6..8].copy_from_slice(&super::OP_LEASE_STATUS.to_le_bytes());
     tx[12..16].copy_from_slice(&1u32.to_le_bytes());
-    let n = mk_ipc_call(port as u64, tx.as_ptr(), tx.len(), rx.as_mut_ptr(), rx.len());
+    let n = ipc_call(port as u64, &tx, &mut rx[..], 0);
     if n < 38 || u16::from_le_bytes([rx[8], rx[9]]) != 0 || rx[20] != 3 {
         return None;
     }

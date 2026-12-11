@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_call;
+use nonos_libc::ipc_call;
 
 use super::header::{parse, write, HDR_LEN, OP_BIND};
 
@@ -30,7 +30,7 @@ pub fn bind(udp_port: u32, local_port: u16) -> Result<(), UdpBindError> {
     write(&mut req, OP_BIND, 1, 2);
     req[HDR_LEN..HDR_LEN + 2].copy_from_slice(&local_port.to_le_bytes());
     let mut resp = [0u8; HDR_LEN];
-    let n = mk_ipc_call(udp_port as u64, req.as_ptr(), req.len(), resp.as_mut_ptr(), resp.len());
+    let n = ipc_call(udp_port as u64, &req, &mut resp[..], 0);
     if n < 0 {
         return Err(UdpBindError::Send);
     }
