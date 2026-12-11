@@ -48,11 +48,26 @@ Milestone pictures are in `docs/shots/`.
        a number plate over its head.
      - Behind a wall it shows through as a silhouette; from far back it is
        a small figure, then a point.
+   - Landmarks:
+     - The town hall (`hall`): a stepped podium and a tower of warm
+       chambers. A rib lights up its front for each law. Its crown burns
+       amber while a sealed suite waits on the owner, and cyan once none do.
+     - The power plant (`plant`): cooling towers that narrow to a waist,
+       their cores glowing the colour of the load (cyan, amber, red), with steam
+       rising. Conduits down its streets pulse faster with the load and
+       stutter in a brownout.
+   - The street (`ground`, `furniture`):
+     - zebra crossings at every junction and lines along the kerbs;
+     - vending machines lit while the grid holds;
+     - steam vents that breathe with the load of the machine.
+   - Windows also stay lit warm for ten minutes after a file is written,
+     fading.
    - Street lamps (`lamps`) stand on the kerbs, powered by the plant, and
      flicker in a brownout. Their pools light the ground, never what stands
      in front.
 2. Light and weather:
-   - `wet` mirrors the light of each wall on the street below it.
+   - `wet` mirrors the light of each wall on the street below it, stretched
+    and streaked as wet asphalt does.
    - `bloom` halves and blurs the light twice, a tight halo and a wide one.
      The wide one is also the light neon spills on nearby surfaces.
    - `light` lights each face by the sky as it is turned and by the spill,
@@ -70,7 +85,8 @@ Milestone pictures are in `docs/shots/`.
   - bloom, the wet mirror and rain;
   - a frame drawn the same twice;
   - standing back, tiles in sight, and chunks (`tests/scale.rs`);
-  - the crowd states, walks and figures (`tests/crowd.rs`).
+  - the crowd states, walks and figures (`tests/crowd.rs`);
+  - the furniture (`tests/furniture.rs`) and landmarks (`tests/landmarks.rs`).
 - `userland/city_proofs`:
   - `tests/frames/neon.rs` draws the busiest district of the fixture close up,
     halfway back, and the whole city; agents at their doors; and an agent

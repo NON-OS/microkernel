@@ -97,6 +97,8 @@ impl Neon {
             tower(&mut self.g, &view, &s, (u, v), now);
         }
         furniture(&mut self.g, &view, &tiles, city.power.load_permille, now);
+        super::hall::draw(&mut self.g, &view, city, now);
+        super::plant::draw(&mut self.g, &view, city.power.load_permille, now);
         for p in crowd(city, now) {
             super::avatar::draw(&mut self.g, &view, &p);
         }
