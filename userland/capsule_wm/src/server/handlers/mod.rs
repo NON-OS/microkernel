@@ -17,6 +17,7 @@
 pub mod bottom_band;
 pub(crate) mod focus_asker;
 pub mod focus_grant;
+pub mod focus_pass;
 pub mod health;
 pub mod lifecycle_subscribe;
 pub mod popup_open;

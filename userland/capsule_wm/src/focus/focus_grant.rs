@@ -21,8 +21,7 @@
 
 /// How long a grant waits to be used before it is gone.
 pub const GRANT_MS: u64 = 2_000;
-/// The longest process name the process table of the kernel carries.
-pub const NAME_MAX: usize = 24;
+pub use super::asker::{Asker, NAME_MAX};
 
 /// What a grant names.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -48,27 +47,6 @@ impl Target {
     }
 }
 
-/// The process asking for focus, as the process table of the kernel shows it.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct Asker {
-    /// Its thread group; None for a pid the kernel no longer names.
-    pub group: Option<u32>,
-    /// When it started, on the clock of the process table.
-    pub started_ms: Option<u64>,
-    /// When the process table was read, on the same clock.
-    pub now_ms: Option<u64>,
-    /// The thread group of the process that started it.
-    pub parent_group: Option<u32>,
-    pub name: [u8; NAME_MAX],
-    pub name_len: u8,
-}
-
-impl Asker {
-    pub fn name(&self) -> &[u8] {
-        &self.name[..usize::from(self.name_len).min(NAME_MAX)]
-    }
-}
-
 /// `name` is `base` or a numbered instance of it.
 fn is_instance(name: &[u8], base: &[u8]) -> bool {
     match name.strip_prefix(base) {
@@ -78,15 +56,34 @@ fn is_instance(name: &[u8], base: &[u8]) -> bool {
     }
 }
 
-/// At most one grant outstanding: a new one replaces the last.
+/// At most one grant outstanding: a new one replaces the last. Beside it, at
+/// most one pass: the word of the focus holder that the open it is about to ask
+/// the shell for is the person (OP_FOCUS_PASS).
 #[derive(Default)]
 pub struct Grants {
     held: Option<(Target, u64)>,
+    pass: Option<u64>,
 }
 
 impl Grants {
     pub const fn new() -> Self {
-        Self { held: None }
+        Self { held: None, pass: None }
+    }
+
+    /// The focus holder passes the input of the person on, at `now_ms`; a pass
+    /// before it is replaced.
+    pub fn pass(&mut self, now_ms: u64) {
+        self.pass = Some(now_ms);
+    }
+
+    /// The grant of the shell for an open another process asked of it: held only
+    /// when the holder passed within GRANT_MS, and the pass is used by it.
+    pub fn offer_passed(&mut self, target: Target, now_ms: u64) -> bool {
+        let passed = self.pass.take().is_some_and(|at| now_ms >= at && now_ms - at <= GRANT_MS);
+        if passed {
+            self.offer(target, now_ms);
+        }
+        passed
     }
 
     /// Hold `target`, issued at `now_ms`, in place of any grant before it.

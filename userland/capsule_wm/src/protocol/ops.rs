@@ -43,3 +43,9 @@ pub const OP_BOTTOM_BAND: u16 = 0x0012;
 /// From the desktop shell only: one process may take focus without a press,
 /// once, within two seconds (server/handlers/focus_grant.rs).
 pub const OP_FOCUS_GRANT: u16 = 0x0013;
+/// From the process holding focus only: the open it is about to ask the shell
+/// for is the person (server/handlers/focus_pass.rs).
+pub const OP_FOCUS_PASS: u16 = 0x0014;
+/// From the desktop shell only: OP_FOCUS_GRANT for an open another process
+/// asked of it, held only on the pass of the holder.
+pub const OP_FOCUS_GRANT_PASSED: u16 = 0x0015;

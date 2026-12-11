@@ -27,8 +27,7 @@ pub fn parse(buf: &[u8]) -> Result<(Request, &[u8]), (i32, Request)> {
     let Some(head) = buf.first_chunk::<HDR_LEN>() else {
         return Err((E_BAD_LEN, Request { op: 0, flags: 0, request_id: 0 }));
     };
-    let req =
-        Request { op: u16_at(head, 6), flags: u16_at(head, 8), request_id: u32_at(head, 12) };
+    let req = Request { op: u16_at(head, 6), flags: u16_at(head, 8), request_id: u32_at(head, 12) };
     if u32_at(head, 0) != MAGIC {
         return Err((E_BAD_MAGIC, req));
     }

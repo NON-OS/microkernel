@@ -48,13 +48,30 @@ pub(crate) fn target_of(body: &[u8]) -> Result<(Target, u64), i32> {
     }
 }
 
-pub fn handle(ctx: &mut Context, sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
+/// OP_FOCUS_GRANT, for an open the press of a person caused, and with `passed`
+/// OP_FOCUS_GRANT_PASSED, for an open another process asked of the shell:
+/// held only on the pass of the focus holder (OP_FOCUS_PASS), which it uses.
+pub fn handle(
+    ctx: &mut Context,
+    sender_pid: u32,
+    req: &Request,
+    body: &[u8],
+    tx: &mut [u8],
+    passed: bool,
+) {
     let shell = shell_pid();
     if sender_pid == 0 || sender_pid != shell {
         let _ = respond::status(sender_pid, req, E_PERM, tx);
         return;
     }
     let rc = match target_of(body) {
+        Ok((target, now)) if passed => {
+            if ctx.grants.offer_passed(target, now) {
+                0
+            } else {
+                E_PERM
+            }
+        }
         Ok((target, now)) => {
             ctx.grants.offer(target, now);
             0
