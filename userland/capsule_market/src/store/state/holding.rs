@@ -14,10 +14,19 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Where a listing is held: the operator catalogue, then the indexes
+//! published on this machine.
+
 use super::{Accepted, Store};
 
 impl Store {
-    pub fn current(&self) -> Option<&Accepted> {
-        self.accepted.as_ref()
+    /// Every source, the operator catalogue first.
+    pub fn sources(&self) -> impl Iterator<Item = &Accepted> {
+        self.accepted.iter().chain(self.local.iter())
+    }
+
+    /// The source that lists `listing_id`.
+    pub fn holding(&self, listing_id: &str) -> Option<&Accepted> {
+        self.sources().find(|a| a.index.entries.iter().any(|e| e.listing_id == listing_id))
     }
 }

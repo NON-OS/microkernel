@@ -19,8 +19,8 @@
 extern crate alloc;
 
 pub mod bonds;
-pub mod work;
 pub mod install_ready;
+pub mod work;
 
 #[path = "../../capsule_market/src/server/handlers/install_ready/find_release.rs"]
 pub mod find_release;
@@ -45,6 +45,22 @@ use meter::{budget, channel, error, state};
 pub mod store;
 
 pub mod linux_why;
+
+/* The ingest and store of the market for the local publishing proofs, named at
+ * the crate root as the capsule names them. */
+#[path = "../../capsule_market/src/bootstrap_trust/mod.rs"]
+pub mod bootstrap_trust;
+#[path = "../../capsule_market/src/ingest/mod.rs"]
+pub mod ingest;
+#[path = "../../capsule_market/src/store/mod.rs"]
+pub mod market_store;
+#[path = "../../capsule_market/src/verify/trait_def.rs"]
+mod verify_trait;
+pub mod verify {
+    pub use crate::verify_trait::{Verdict, Verifier};
+}
+#[cfg(test)]
+mod local_publish_tests;
 #[cfg(test)]
 mod logo_tests;
 #[cfg(test)]

@@ -7,8 +7,8 @@
 against the committed operator key, and answers what is listed and whether a
 release passes the install gates. it does not fetch, download or install
 anything itself; the verdict it returns is advisory to the store and the
-Linux installer. the page is
-[docs/using/marketplace.md](../../docs/using/marketplace.md).
+Linux installer. the handbook page is
+[docs/handbook/apps/market-and-store.md](../../docs/handbook/apps/market-and-store.md).
 
 ```text
 built-in baseline (target/market/index.bin), then /nonos/marketplace/index.bin
@@ -51,6 +51,19 @@ the Terminal cannot disagree on them.
 | 5 | `OP_INSTALL_READY` | the verdict and six gates, seven bytes |
 | 6 | `OP_HEALTHCHECK` | status |
 | 7 | `OP_GET_COMMERCE` | one release commerce: verdicts, on-chain ids, chain, token, block |
+| 10 | `OP_PUBLISH_LOCAL` | status; `E_INVAL`, `E_KEYREJECTED`, `E_EXIST` or `E_MSGSIZE` on refusal |
+
+`OP_PUBLISH_LOCAL` takes a one-entry index that a developer key signed on
+this machine (`nonos dev publish`), as both its operator and its publisher
+(`src/ingest/load/local.rs`). The market keeps up to sixteen beside the
+operator catalogue and lists them after it (`src/store/state/local.rs`). A
+local index never passes the index signature gate, so it is listed but not
+ready to install. It is refused when it holds more than one entry, names a
+publisher other than its signer, or claims the operator validated a release
+(`E_INVAL`); when its signature does not verify (`E_KEYREJECTED`); when its
+listing id is held by the operator catalogue or by another key (`E_EXIST`); and
+past sixteen (`E_MSGSIZE`). Only its own key replaces it, with a higher
+serial (`E_STALE` otherwise), so an older blob is not replayed.
 
 a request whose declared `payload_len` runs past the received bytes is
 refused with `E_MSGSIZE` before any handler runs; an unknown op gets

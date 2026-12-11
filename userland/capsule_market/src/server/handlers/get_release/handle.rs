@@ -23,13 +23,12 @@ use crate::server::payload::{body_slot, reply_with_body};
 use crate::store::Store;
 
 pub(crate) fn handle(store: &Store, body: &[u8], req: &Request, tx: &mut [u8]) {
-    let accepted = match store.current() {
-        Some(a) => a,
-        None => return reply_status(tx, req, E_NODATA),
-    };
     let (listing_id, release_id) = match parse_pair(body) {
         Some(p) => p,
         None => return reply_status(tx, req, E_INVAL),
+    };
+    let Some(accepted) = store.holding(listing_id) else {
+        return reply_status(tx, req, E_NODATA);
     };
     // The same resolution readiness uses, so an empty id is the default
     // release here too: the two must agree on which release a request means.

@@ -23,3 +23,4 @@ pub(crate) mod health;
 pub(crate) mod install_ready;
 pub(crate) mod list_apps;
 pub(crate) mod load_index;
+pub(crate) mod publish_local;

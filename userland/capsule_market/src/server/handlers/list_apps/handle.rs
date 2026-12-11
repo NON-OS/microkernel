@@ -26,11 +26,10 @@ use crate::server::payload::{body_slot, reply_with_body};
 use crate::store::{Accepted, Store};
 
 pub(crate) fn handle(store: &Store, req: &Request, tx: &mut [u8]) {
-    let accepted = match store.current() {
-        Some(a) => a,
-        None => return reply_status(tx, req, E_NODATA),
-    };
-    let Some(body) = encode(accepted) else {
+    if store.sources().next().is_none() {
+        return reply_status(tx, req, E_NODATA);
+    }
+    let Some(body) = encode(store) else {
         return reply_status(tx, req, E_MSGSIZE);
     };
     let body_len = body.len();
@@ -42,20 +41,28 @@ pub(crate) fn handle(store: &Store, req: &Request, tx: &mut [u8]) {
     reply_with_body(tx, req, body_len);
 }
 
-/// Every listing with whether any of its releases is ready; None when a
-/// count or a field is too long for the u32 the wire gives it.
-fn encode(accepted: &Accepted) -> Option<Vec<u8>> {
+/// Every listing of every source, the operator catalogue first, with
+/// whether any of its releases is ready; None when a count or a field is too
+/// long for the u32 the wire gives it.
+fn encode(store: &Store) -> Option<Vec<u8>> {
     let mut body: Vec<u8> = Vec::new();
-    write_count(&mut body, accepted.index.entries.len())?;
+    write_count(&mut body, store.sources().map(|a| a.index.entries.len()).sum())?;
+    for accepted in store.sources() {
+        encode_source(&mut body, accepted)?;
+    }
+    Some(body)
+}
+
+fn encode_source(body: &mut Vec<u8>, accepted: &Accepted) -> Option<()> {
     for (entry_index, entry) in accepted.index.entries.iter().enumerate() {
         let any_ready = entry.releases.iter().enumerate().any(|(release_index, rel)| {
             let publisher_ok = accepted.publisher_signature_verified(entry_index, release_index);
             install_ready::ready(accepted.signature_verified, entry, rel, publisher_ok)
         });
-        write_lp(&mut body, entry.listing_id.as_bytes())?;
+        write_lp(body, entry.listing_id.as_bytes())?;
         body.extend_from_slice(&entry.capsule_id);
-        write_lp(&mut body, entry.name.as_bytes())?;
+        write_lp(body, entry.name.as_bytes())?;
         body.push(any_ready as u8);
     }
-    Some(body)
+    Some(())
 }
