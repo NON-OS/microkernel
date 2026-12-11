@@ -66,6 +66,19 @@ never asks for it then cannot be redirected by a thread of its own that has
 been taken over. The C library asks first (`MkCapCheck`) and, without the
 bit, keeps cancellation deferred.
 
+## SME on aarch64
+
+A redirect interrupts code that may be in streaming mode or hold ZA. The
+saved context then includes SVCR, and while SVCR.SM is set the streaming
+Z, P and FFR registers, and while SVCR.ZA is set ZA and, with SME2, ZT0.
+The handler starts with both off, as AAPCS64 asks at a public call, and op
+2 restores both, entering streaming mode before the Z registers are loaded
+back, since entering it zeroes them. A thread whose state cannot be saved
+is not redirected: the mark stays until it can be, or the thread ends.
+Signals the C library delivers itself need none of this. A thread raises
+them inside an ordinary library call, whose caller has already left
+streaming mode and made ZA dormant.
+
 ## Where it is delivered, and where not
 
 Only at a return from the timer interrupt to user mode, where the frame and
