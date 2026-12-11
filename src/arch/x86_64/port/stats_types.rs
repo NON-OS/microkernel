@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `PortStats`: atomic counters of bytes and operations read and written,
-//! string operations and I/O delays, with `reset`, `snapshot` and totals.
+//! string operations and I/O delays, with `snapshot` and totals.
 
 use super::stats_snapshot::PortStatsSnapshot;
 use core::sync::atomic::{AtomicU64, Ordering};
@@ -41,16 +41,6 @@ impl PortStats {
             string_write_ops: AtomicU64::new(0),
             io_delays: AtomicU64::new(0),
         }
-    }
-
-    pub fn reset(&self) {
-        self.bytes_read.store(0, Ordering::SeqCst);
-        self.bytes_written.store(0, Ordering::SeqCst);
-        self.read_ops.store(0, Ordering::SeqCst);
-        self.write_ops.store(0, Ordering::SeqCst);
-        self.string_read_ops.store(0, Ordering::SeqCst);
-        self.string_write_ops.store(0, Ordering::SeqCst);
-        self.io_delays.store(0, Ordering::SeqCst);
     }
 
     pub fn snapshot(&self) -> PortStatsSnapshot {

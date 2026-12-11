@@ -14,9 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Re-exports the port operations: single reads and writes with
-//! `io_delay`, delayed `_p` variants, and string I/O.
+//! Re-exports the port operations: single reads and writes, `io_delay`,
+//! and string I/O.
 
-pub use super::ops_basic::{inb, inl, inw, io_delay, io_delay_n, outb, outl, outw};
-pub use super::ops_paused::{inb_p, inw_p, outb_p, outw_p};
-pub use super::ops_string::{insb, insl, insw, outsb, outsl, outsw};
+pub use super::ops_basic::{inb, inl, inw, io_delay, outb, outl, outw};
+pub use super::ops_string::{insb, insw, outsb, outsw};
