@@ -8,7 +8,7 @@ No Intel Wi-Fi card has a hardware report for 0.9.2. The SO path is complete in 
 
 ## Which cards do what
 
-The driver takes an Intel PCI function of class 0x02, subclass 0x80, with a memory BAR0, whose device id is in `family_for_device` (`userland/capsule_driver_iwlwifi/src/pci_match.rs:47-59`, `is_supported_adapter`; `userland/capsule_driver_iwlwifi/src/firmware/family.rs:19-39`, `family_for_device`). The card names come from `name` (`userland/capsule_driver_iwlwifi/src/firmware/generation.rs:32-65`).
+The driver takes an Intel PCI function of class 0x02, subclass 0x80, with a memory BAR0, whose device id is in `family_for_device` ([`userland/capsule_driver_iwlwifi/src/pci_match.rs:57-66`](../../../userland/capsule_driver_iwlwifi/src/pci_match.rs#L57-L66 "is_supported_adapter"), `is_supported_adapter`; [`userland/capsule_driver_iwlwifi/src/firmware/family.rs:20-40`](../../../userland/capsule_driver_iwlwifi/src/firmware/family.rs#L20-L40 "family_for_device"), `family_for_device`). The card names come from `name` ([`userland/capsule_driver_iwlwifi/src/firmware/family.rs:20-42`](../../../userland/capsule_driver_iwlwifi/src/firmware/family.rs#L20-L42 "family_for_device")).
 
 | Cards | PCI device ids (vendor 8086) | State |
 |---|---|---|
@@ -28,7 +28,7 @@ Only the ids that carry transport values go past the first step, and only the SO
 
 ## BE200 and BE201
 
-The BZ family runs the same gen3 boot as the AX210 family in the second CSR layout of Linux v6.12 (`gen3::csr::CsrLayout::V2`): D0A through MAC_INIT and MAC_STATUS, NIC access on bits 21 and 20, the software reset and the bus-master stop in CSR_GP_CNTRL, the ROM started by CSR_FUNC_SCRATCH and ROM_START, the MSI-X software error on bit 5, the receive index through HBUS_TARG_WRPTR, four-byte used-ring entries and 4096-entry byte count tables. The transport values are cfg/those of bz.c: the BE200 (`iwl_gl_trans_cfg`) is discrete with no LTR delay, the BE201 (`iwl_bz_trans_cfg`) integrated with a 2500 us LTR delay; both have the 12000 us low-latency crystal.
+The BZ family runs the same gen3 boot as the AX210 family in the second CSR layout of Linux v6.12 (`gen3::csr::CsrLayout::V2`): D0A through MAC_INIT and MAC_STATUS, NIC access on bits 21 and 20, the software reset and the bus-master stop in CSR_GP_CNTRL, the ROM started by CSR_FUNC_SCRATCH and ROM_START, the MSI-X software error on bit 5, the receive index through HBUS_TARG_WRPTR, four-byte used-ring entries and 4096-entry byte count tables. The transport values are those of cfg/bz.c: the BE200 (`iwl_gl_trans_cfg`) is discrete with no LTR delay, the BE201 (`iwl_bz_trans_cfg`) integrated with a 2500 us LTR delay; both have the 12000 us low-latency crystal.
 
 | Card | MAC, step | Radio | Firmware file | PNVM file |
 |---|---|---|---|---|

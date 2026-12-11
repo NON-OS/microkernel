@@ -4,7 +4,7 @@ The igc [capsule](../../overview/glossary-boot-root-record.md#capsule) is writte
 
 ## Device ids
 
-The table holds every I225 and I226 id Linux igc driver binds, including the blank-NVM ones (`userland/capsule_driver_igc/src/constants/pci.rs:24-41`, `IGC_DEVICE_IDS`). Vendor 8086:
+The table holds every I225 and I226 id the Linux igc driver binds, including the blank-NVM ones ([`userland/capsule_driver_igc/src/constants/pci.rs:24-41`](../../../userland/capsule_driver_igc/src/constants/pci.rs#L24-L41 "IGC_DEVICE_IDS"), `IGC_DEVICE_IDS`). Vendor 8086:
 
 | Device id | Part |
 |---|---|
@@ -27,7 +27,7 @@ The table holds every I225 and I226 id Linux igc driver binds, including the bla
 
 ## What the code does
 
-One advanced receive queue and one advanced transmit queue, polled, with the station address drawn every boot and never read from the NVM (`userland/capsule_driver_igc/src/init/station_address.rs:24-28`, `draw`). The service would be `driver.igc_0` on port 4272 (`userland/capsule_driver_igc/Capsule.mk:16`, `CAPSULE_SERVICE_ENDPOINT`). The driver takes the first matching function in the [hardware broker](../../overview/glossary-hardware-broker.md#hardware-broker) device list and no other (`userland/capsule_driver_igc/src/discover/scan.rs:27-55`, `find_igc`).
+One advanced receive queue and one advanced transmit queue, polled, with the station address drawn every boot and never read from the NVM ([`userland/capsule_driver_igc/src/discover/scan.rs:28-32`](../../../userland/capsule_driver_igc/src/discover/scan.rs#L28-L32 "find_igc"), `draw`). The service would be `driver.igc_0` on port 4272 ([`userland/capsule_driver_igc/Capsule.mk:16`](../../../userland/capsule_driver_igc/Capsule.mk#L16 "CAPSULE_SERVICE_ENDPOINT"), `CAPSULE_SERVICE_ENDPOINT`). The driver takes the first matching function in the [hardware broker](../../overview/glossary-hardware-broker.md#hardware-broker) device list and no other ([`userland/capsule_driver_igc/src/discover/scan.rs:28-54`](../../../userland/capsule_driver_igc/src/discover/scan.rs#L28-L54 "find_igc"), `find_igc`).
 
 The tree has a file `nonos-bootloader/firmware/intel/i225-ethernet.bin` of 51 bytes; no code reads it, and the igc driver needs no firmware file.
 

@@ -6,7 +6,7 @@ Part of [Broker API](broker-api.md).
 
 `mk_irq_bind(device_id, epoch, irq_source, flags, vector_count, out)` binds one
 of three kinds, and `mk_irq_bind` documents them
-(`userland/libc/src/broker/irq.rs:17-51`):
+([`userland/libc/src/broker/irq.rs:39-73`](../../userland/libc/src/broker/irq.rs#L39-L73 "mk_irq_bind")):
 
 - `flags` 0 is legacy INTx: `irq_source` is the record line and `vector_count`
   is 0.
@@ -17,11 +17,11 @@ of three kinds, and `mk_irq_bind` documents them
 
 A device holds one MSI or MSI-X bind at a time: the MSI-X and MSI validators
 answer a second one with `AlreadyBound`, which is -16
-(`src/hardware/broker/irq/validate/msix.rs:68-70`,
+([`src/hardware/broker/irq/validate/msix.rs:69-71`](../../src/hardware/broker/irq/validate/msix.rs#L69-L71 "AlreadyBound"),
 `src/hardware/broker/irq/validate/msi.rs:43-44`).
 
 The broker pool holds 64 vectors, `BROKER_VEC_COUNT`
-(`src/arch/x86_64/interrupt/broker/vectors.rs:41`). `bind` checks the claim and
+([`src/arch/x86_64/interrupt/broker/vectors.rs:41`](../../src/arch/x86_64/interrupt/broker/vectors.rs#L41 "BROKER_VEC_COUNT")). `bind` checks the claim and
 epoch and picks the path from the flags
 (`src/hardware/broker/irq/bind/bind.rs:23-39`). A bind fails with -1 on a line
 the kernel keeps for itself (`ReservedGsi`), -16 on a line another grant holds
@@ -30,22 +30,22 @@ and -12 when no vector is free
 
 When the interrupt fires, `on_vector` masks an INTx line at the IO-APIC, bumps
 the sequence counter of the grant, wakes a waiting driver and sends EOI
-(`src/hardware/broker/irq/dispatch.rs:32-73`). The driver then uses one of
+([`src/hardware/broker/irq/dispatch.rs:32-73`](../../src/hardware/broker/irq/dispatch.rs#L32-L73 "on_vector")). The driver then uses one of
 these:
 
 - `mk_irq_wait(grant_id, last_seq, timeout_ms, out_seq)` sleeps until the
   counter moves past `last_seq`. Grant 0 waits on every grant the caller holds.
   Timeout 0 means `DEFAULT_WAIT_MS`, 100 ms
-  (`src/syscall/microkernel/irq/wait.rs:30-58`). It returns
+  ([`src/syscall/microkernel/irq/wait.rs:30-58`](../../src/syscall/microkernel/irq/wait.rs#L30-L58 "sys_irq_wait")). It returns
   `MK_IRQ_WAIT_TIMED_OUT` (1) when it slept out the whole timeout with the
   counter unmoved, 0 otherwise, and callers loop because early wakes are part of
   the contract (`userland/libc/src/broker/irq_wait.rs:22-44`).
 - `mk_irq_poll(grant_id, out)` reads the counter and an overflow count without
   sleeping, through the broker `poll`
-  (`src/hardware/broker/irq/poll.rs:27-35`).
+  ([`src/hardware/broker/irq/poll.rs:27-35`](../../src/hardware/broker/irq/poll.rs#L27-L35 "poll")).
 - `mk_irq_ack(grant_id)` unmasks an INTx line once the driver has cleared the
   the status of the device; for MSI and MSI-X `ack_grant` changes nothing
-  (`src/hardware/broker/irq/release/ack.rs:25-42`).
+  ([`src/hardware/broker/irq/release/ack.rs:27-44`](../../src/hardware/broker/irq/release/ack.rs#L27-L44 "ack_grant")).
 
 `mk_irq_unbind(grant_id)` gives the grant back.
 

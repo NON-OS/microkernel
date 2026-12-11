@@ -6,7 +6,7 @@ found on one is in [I2C-HID touchpads: finding the pad](i2c-hid-finding.md).
 ## Controllers
 
 An Intel LPSS I2C function on PCI is matched by its device id (`device_info`,
-`userland/capsule_driver_i2c_pci/src/constants/device_info.rs:29-61`). Vendor
+[`userland/capsule_driver_i2c_pci/src/constants/device_info.rs:30-62`](../../../userland/capsule_driver_i2c_pci/src/constants/device_info.rs#L30-L62 "device_info")). Vendor
 8086 in every row:
 
 | Family | Device ids | Input clock |
@@ -20,15 +20,15 @@ An Intel function whose id is not listed is still taken when its PCI class is
 the one LPSS uses (0x0c or 0x11, subclass 0x80). It is then run at an assumed
 216 MHz clock, which can only make the bus slower than programmed, and bring-up
 refuses it unless its LPSS capabilities register says I2C (`classify`,
-`userland/capsule_driver_i2c_pci/src/discover/classify.rs:38-53`). Controllers
+[`userland/capsule_driver_i2c_pci/src/discover/classify.rs:38-53`](../../../userland/capsule_driver_i2c_pci/src/discover/classify.rs#L38-L53 "classify")). Controllers
 that firmware declares in ACPI rather than on PCI are matched by `_HID`:
 INT33C2, INT33C3, INT3432, INT3433, INT3442 to INT3447, 80860F41, 808622C1, and
 the AMD controllers AMDI0010, AMDI0510 and AMD0010 (`hid_is_i2c_controller`,
-`src/arch/x86_64/acpi/aml/controller/hid_match.rs:24-41`). The kernel gives
+[`src/arch/x86_64/acpi/aml/controller/hid_match.rs:24-41`](../../../src/arch/x86_64/acpi/aml/controller/hid_match.rs#L24-L41 "hid_is_i2c_controller")). The kernel gives
 AMD0010 a 133 MHz clock, other AMD ids 150 MHz and the Intel ones 100 MHz
-(`source_clock_hz`, `src/hardware/broker/acpi_i2c/clock.rs:27-35`). The driver
+(`source_clock_hz`, [`src/hardware/broker/acpi_i2c/clock.rs:28-36`](../../../src/hardware/broker/acpi_i2c/clock.rs#L28-L36 "source_clock_hz")). The driver
 tries at most 8 controllers in one bring-up (`MAX_CONTROLLERS`,
-`userland/capsule_driver_i2c_pci/src/discover/found.rs:22`).
+[`userland/capsule_driver_i2c_pci/src/discover/found.rs:22`](../../../userland/capsule_driver_i2c_pci/src/discover/found.rs#L22 "MAX_CONTROLLERS")).
 
 ## See also
 

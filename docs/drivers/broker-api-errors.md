@@ -5,7 +5,7 @@ Part of [Broker API](broker-api.md).
 ## Errors
 
 Every call returns a negative errno on failure, from `ERRNO_PERM` (-1) to
-`ERRNO_STALE` (-116) (`src/syscall/microkernel/errnos.rs:22-54`). The ones a
+`ERRNO_STALE` (-116) ([`src/syscall/microkernel/errnos.rs:22-54`](../../src/syscall/microkernel/errnos.rs#L22-L54 "ERRNO_PERM")). The ones a
 driver meets most:
 
 | Value | Name | Usual cause |
@@ -27,7 +27,7 @@ driver meets most:
   a device is taken; the claim answers -16 instead.
 - `abi/syscalls.toml` describes `MkPioGrant` with `port_base` and `port_count`
   arguments, while `sys_pio_grant` takes a BAR index
-  (`abi/syscalls.toml:417-421`, `src/syscall/microkernel/pio/grant.rs:40-46`).
+  ([`abi/syscalls.toml:608-612`](../../abi/syscalls.toml#L608-L612 "desc.MPGT"), [`src/syscall/microkernel/pio/grant.rs:42-48`](../../src/syscall/microkernel/pio/grant.rs#L42-L48 "sys_pio_grant")).
   The code is what runs.
 - Without a remapping unit in service a claimed device can reach all of memory.
   The broker says so in the log on each claim.

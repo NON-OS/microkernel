@@ -8,23 +8,23 @@ Which controllers are driven: [controllers](i2c-hid-controllers.md).
 
 The kernel walks the ACPI tables for HID-over-I2C devices: a `_HID` or `_CID` of
 PNP0C50 or ACPI0C50, or a `_HID` that starts with a touchpad vendor prefix
-(`parse_hid_devices`, `src/arch/x86_64/acpi/devices/i2c/parse.rs:35`). It
+(`parse_hid_devices`, [`src/arch/x86_64/acpi/devices/i2c/parse.rs:36`](../../../src/arch/x86_64/acpi/devices/i2c/parse.rs#L36 "parse_hid_devices")). It
 registers touchpads first and leaves touchscreens out (`register_acpi_i2c`,
-`src/hardware/broker/acpi_i2c/register.rs:40-55`). Known touchpad and
+[`src/hardware/broker/acpi_i2c/register.rs:41-56`](../../../src/hardware/broker/acpi_i2c/register.rs#L41-L56 "register_acpi_i2c")). Known touchpad and
 touchscreen ids are listed in `TOUCHPAD_HIDS` and `TOUCHSCREEN_HIDS`
-(`src/arch/x86_64/acpi/devices/i2c/hids.rs:22-65`). For each touchpad the kernel
+([`src/arch/x86_64/acpi/devices/i2c/hids.rs:54-81`](../../../src/arch/x86_64/acpi/devices/i2c/hids.rs#L54-L81 "TOUCHSCREEN_HIDS")). For each touchpad the kernel
 writes one line to the boot console with its id, bus, address, speed and
 interrupt, and a warning when the pad uses 10-bit addressing, which NONOS does
-not support (`report`, `src/hardware/broker/acpi_i2c/report.rs:32-74`).
+not support (`report`, [`src/hardware/broker/acpi_i2c/report.rs:32-74`](../../../src/hardware/broker/acpi_i2c/report.rs#L32-L74 "report")).
 
 `driver.i2c_pci0` then picks the controller and the reach (`run`,
-`userland/capsule_driver_i2c_pci/src/setup/sequence/run.rs:33-72`):
+[`userland/capsule_driver_i2c_pci/src/setup/sequence/run.rs:32-71`](../../../userland/capsule_driver_i2c_pci/src/setup/sequence/run.rs#L32-L71 "run")):
 
 1. Controllers that a declared touchpad names are tried first (`probe_order`,
-   `userland/capsule_driver_i2c_pci/src/setup/sequence/order.rs:31-47`).
+   [`userland/capsule_driver_i2c_pci/src/setup/sequence/order.rs:33-49`](../../../userland/capsule_driver_i2c_pci/src/setup/sequence/order.rs#L33-L49 "probe_order")).
 2. On each, every declared 7-bit address is asked for its HID descriptor, at the
    declared register, then 0x0001 and 0x0020 (`probe_hid`,
-   `userland/capsule_driver_i2c_pci/src/transaction/engine/probe_hid.rs:43`).
+   [`userland/capsule_driver_i2c_pci/src/transaction/engine/probe_hid.rs:43`](../../../userland/capsule_driver_i2c_pci/src/transaction/engine/probe_hid.rs#L43 "probe_hid")).
    The first controller whose bus returns one is kept, with that address alone
    in reach.
 3. Failing that, a controller where a declared device only acknowledged, then
@@ -33,18 +33,18 @@ not support (`report`, `src/hardware/broker/acpi_i2c/report.rs:32-74`).
    none, stays in reach, so the pad multi-SKU firmware declares second is
    reachable once it wakes; an address declared twice carries the register of
    the declaration bound, which `OP_ACPI_HID` answers (`settle`,
-   `userland/capsule_driver_i2c_pci/src/setup/sequence/settle.rs:50-75`). On
+   [`userland/capsule_driver_i2c_pci/src/setup/sequence/settle.rs:49-74`](../../../userland/capsule_driver_i2c_pci/src/setup/sequence/settle.rs#L49-L74 "settle")). On
    the last resort, the first controller that comes up when none the firmware
    named does, nothing is bound and every declared address is in reach,
    whichever controller its declaration names (`declared`,
-   `userland/capsule_driver_i2c_pci/src/setup/sequence/order.rs:25-27`;
+   [`userland/capsule_driver_i2c_pci/src/setup/sequence/order.rs:26-28`](../../../userland/capsule_driver_i2c_pci/src/setup/sequence/order.rs#L26-L28 "declared");
    `userland/capsule_driver_i2c_pci/src/setup/sequence/run.rs:65-68`). The
    first time a client then writes exactly the HID descriptor register declared
    for one of those addresses and reads a valid HID descriptor back
    (wHIDDescLength 30, bcdVersion 1.00) through `OP_TRANSFER`, the reach becomes
    that address alone for the rest of the session; it never widens again
    (`after_read`,
-   `userland/capsule_driver_i2c_pci/src/transaction/types/narrow.rs:34-43`).
+   [`userland/capsule_driver_i2c_pci/src/transaction/types/narrow.rs:34-43`](../../../userland/capsule_driver_i2c_pci/src/transaction/types/narrow.rs#L34-L43 "after_read")).
 4. A declaration with address 0, as the reference firmware of Intel writes its
    TPD0, names its controller and nothing else. There, and only there, the
    sweep reads 0x15, 0x2C and 0x10, those three alone, one byte each, and binds
@@ -55,11 +55,11 @@ not support (`report`, `src/hardware/broker/acpi_i2c/report.rs:32-74`).
 
 The bus runs in fast mode unless a device on it declared a lower speed
 (`standard_mode`,
-`userland/capsule_driver_i2c_pci/src/setup/sequence/order.rs:51-55`).
+[`userland/capsule_driver_i2c_pci/src/setup/sequence/order.rs:50-52`](../../../userland/capsule_driver_i2c_pci/src/setup/sequence/order.rs#L50-L52 "standard_mode")).
 
 `driver.i2c_hid0` asks for the address setup bound (`OP_ACPI_HID`, `handle`,
-`userland/capsule_driver_i2c_pci/src/server/handlers/acpi_hid.rs:36-51`) and
-probes it (`reprobe`, `userland/capsule_driver_i2c_hid/src/setup.rs:21-29`).
+[`userland/capsule_driver_i2c_pci/src/server/handlers/acpi_hid.rs:35-48`](../../../userland/capsule_driver_i2c_pci/src/server/handlers/acpi_hid.rs#L35-L48 "handle")) and
+probes it (`reprobe`, [`userland/capsule_driver_i2c_hid/src/setup/run.rs:45-53`](../../../userland/capsule_driver_i2c_hid/src/setup/run.rs#L45-L53 "reprobe")).
 When there is none, or no descriptor answers there, it scans the addresses in
 reach ([a pad with no address](i2c-hid-sweep.md#the-hid-drivers-scan)).
 

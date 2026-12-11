@@ -7,22 +7,22 @@ the pad: [I2C-HID touchpads: finding the pad](i2c-hid-finding.md).
 ## Waking the pad
 
 Once the 30-byte HID descriptor reads, the driver (`reprobe`,
-`userland/capsule_driver_i2c_hid/src/setup.rs:21-64`):
+[`userland/capsule_driver_i2c_hid/src/setup/run.rs:45-63`](../../../userland/capsule_driver_i2c_hid/src/setup/run.rs#L45-L63 "reprobe")):
 
 1. Sends SET_POWER ON, once more 1 ms later if the pad does not acknowledge it,
    then waits 60 ms (`POWER_ON_MS`,
-   `userland/capsule_driver_i2c_hid/src/hid/power/settle.rs:22-25`). Then it
+   [`userland/capsule_driver_i2c_hid/src/hid/power/settle.rs:23-26`](../../../userland/capsule_driver_i2c_hid/src/hid/power/settle.rs#L23-L26 "POWER_ON_MS")). Then it
    sends RESET and reads the input register every 5 ms for up to one second for
    the empty report a reset device sends, holding an early answer to at least
    100 ms (`RESET_TIMEOUT_MS`,
-   `userland/capsule_driver_i2c_hid/src/hid/power/await_reset.rs:29-31`).
+   [`userland/capsule_driver_i2c_hid/src/hid/power/await_reset.rs:29-31`](../../../userland/capsule_driver_i2c_hid/src/hid/power/await_reset.rs#L29-L31 "RESET_TIMEOUT_MS")).
 2. Reads the report descriptor, at most 1024 bytes, three times 20 ms apart if
    it has to (`REPORT_DESC_ATTEMPTS`,
-   `userland/capsule_driver_i2c_hid/src/setup.rs:112`).
+   [`userland/capsule_driver_i2c_hid/src/setup/report_desc.rs:27`](../../../userland/capsule_driver_i2c_hid/src/setup/report_desc.rs#L27 "REPORT_DESC_ATTEMPTS")).
 3. Sets the Precision Touchpad input mode to 3 and the surface and button
    switches on, writing a feature report only when a bit differs
    (`INPUT_MODE_TOUCHPAD`,
-   `userland/capsule_driver_i2c_hid/src/hid/input_mode/configure.rs:28-54`).
+   [`userland/capsule_driver_i2c_hid/src/hid/input_mode/configure.rs:31-57`](../../../userland/capsule_driver_i2c_hid/src/hid/input_mode/configure.rs#L31-L57 "INPUT_MODE_TOUCHPAD")).
 
 ## Reading reports
 
@@ -30,7 +30,7 @@ The transfer engine polls the controller, and the interrupt line of the touchpad
 is routed to neither capsule. A touchpad holds that line active while a report
 waits, so `driver.i2c_pci0` reads the level of that GPIO pad and answers
 `OP_GPIO_DOORBELL` with it (`handle`,
-`userland/capsule_driver_i2c_pci/src/server/handlers/doorbell.rs:37-52`). It
+[`userland/capsule_driver_i2c_pci/src/server/handlers/doorbell.rs:41-56`](../../../userland/capsule_driver_i2c_pci/src/server/handlers/doorbell.rs#L41-L56 "handle")). It
 finds the register of the pad:
 
 - on Broxton, Apollo Lake and Gemini Lake, from the community the firmware
@@ -51,23 +51,23 @@ waits 2 ms for a request each turn (`RECV_TIMEOUT_MS`,
 A pad in touchpad mode sends absolute contacts, which go through the gesture
 decoder. A pad that only sends a mouse report is decoded as a relative mouse
 with up to five buttons (`publish`,
-`userland/capsule_driver_i2c_hid/src/input/publish.rs:25-49`).
+[`userland/capsule_driver_i2c_hid/src/input/publish.rs:25-49`](../../../userland/capsule_driver_i2c_hid/src/input/publish.rs#L25-L49 "publish")).
 
 ## Gestures
 
 | Gesture | What it does | Source |
 |---|---|---|
-| One finger moves | Relative cursor motion with speed-dependent gain, capped at 36 units per report | `MOTION_CAP`, `userland/capsule_driver_i2c_hid/src/input/gesture/types.rs:31` |
-| Tap | Left click when the finger lifts within 40 reports and moved less than a sixteenth of the pad | `TAP_MAX_FRAMES`, `userland/capsule_driver_i2c_hid/src/input/gesture/types.rs:40-41` |
-| Clickpad press | Left button, after two reports agree | `on_touch`, `userland/capsule_driver_i2c_hid/src/input/gesture/on_touch.rs:26-48` |
-| Two fingers move | Scroll, one wheel notch per 1/32 of the height of the pad, traditional direction | `SCROLL_NOTCHES_PER_PAD`, `userland/capsule_driver_i2c_hid/src/input/gesture/types.rs:46-50` |
-| Palm | A contact the pad marks not confident stops all motion until every finger lifts | `palm`, `userland/capsule_driver_i2c_hid/src/input/gesture/on_touch.rs:62-74` |
+| One finger moves | Relative cursor motion with speed-dependent gain, capped at 36 units per report | `MOTION_CAP`, [`userland/capsule_driver_i2c_hid/src/input/gesture/tuning.rs:34`](../../../userland/capsule_driver_i2c_hid/src/input/gesture/tuning.rs#L34 "MOTION_CAP") |
+| Tap | Left click when the finger lifts within 40 reports and moved less than a sixteenth of the pad | `TAP_MAX_FRAMES`, [`userland/capsule_driver_i2c_hid/src/input/gesture/tuning.rs:43-44`](../../../userland/capsule_driver_i2c_hid/src/input/gesture/tuning.rs#L43-L44 "TAP_MAX_FRAMES") |
+| Clickpad press | Left button, after two reports agree | `on_touch`, [`userland/capsule_driver_i2c_hid/src/input/gesture/on_touch.rs:24-46`](../../../userland/capsule_driver_i2c_hid/src/input/gesture/on_touch.rs#L24-L46 "on_touch") |
+| Two fingers move | Scroll, one wheel notch per 1/32 of the pad height, traditional direction | `SCROLL_NOTCHES_PER_PAD`, [`userland/capsule_driver_i2c_hid/src/input/gesture/tuning.rs:49-53`](../../../userland/capsule_driver_i2c_hid/src/input/gesture/tuning.rs#L49-L53 "SCROLL_NOTCHES_PER_PAD") |
+| Palm | A contact the pad marks not confident stops all motion until every finger lifts | `palm`, [`userland/capsule_driver_i2c_hid/src/input/gesture/tuning.rs:49-56`](../../../userland/capsule_driver_i2c_hid/src/input/gesture/tuning.rs#L49-L56 "SCROLL_NOTCHES_PER_PAD") |
 
 Both a tap and a clickpad press post button 1 (`publish_touch`,
-`userland/capsule_driver_i2c_hid/src/input/publish_touch.rs:29-46`). In touchpad
+[`userland/capsule_driver_i2c_hid/src/input/publish_touch.rs:29-46`](../../../userland/capsule_driver_i2c_hid/src/input/publish_touch.rs#L29-L46 "publish_touch")). In touchpad
 mode there is no right click, no three-finger gesture and no pinch. Natural
 scrolling is a constant in the source, off, and not a setting (`NATURAL_SCROLL`,
-`userland/capsule_driver_i2c_hid/src/input/gesture/types.rs:50`).
+[`userland/capsule_driver_i2c_hid/src/input/gesture/tuning.rs:53`](../../../userland/capsule_driver_i2c_hid/src/input/gesture/tuning.rs#L53 "NATURAL_SCROLL")).
 
 ## See also
 

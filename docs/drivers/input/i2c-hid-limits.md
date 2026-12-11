@@ -6,21 +6,21 @@ they are checked. What they are is in [I2C-HID touchpads](i2c-hid.md).
 ## Authority and limits
 
 - `driver.i2c_pci0` holds IPC, Memory, Driver, DeviceEnum and Mmio
-  (`CAPSULE_REQUIRED_CAPS`, `userland/capsule_driver_i2c_pci/Capsule.mk:18`). It
+  (`CAPSULE_REQUIRED_CAPS`, [`userland/capsule_driver_i2c_pci/Capsule.mk:18`](../../../userland/capsule_driver_i2c_pci/Capsule.mk#L18 "CAPSULE_REQUIRED_CAPS")). It
   has no Irq, as its engine polls, no DMA and no Debug, so its own
   `driver.i2c_pci:` lines never reach the console.
 - `driver.i2c_hid0` holds IPC, Memory and InputSource, and Debug only in a build
   with `capsule-serial-debug` (`CAPSULE_OPTIONAL_CAPS`,
-  `userland/capsule_driver_i2c_hid/Capsule.mk:14-17`).
+  [`userland/capsule_driver_i2c_hid/Capsule.mk:17-20`](../../../userland/capsule_driver_i2c_hid/Capsule.mk#L17-L20 "CAPSULE_OPTIONAL_CAPS")).
 - A transfer writes at most 64 bytes and reads at most 1024
   (`TRANSFER_WRITE_MAX`,
-  `userland/capsule_driver_i2c_pci/src/protocol/limits.rs:7-8`).
+  [`userland/capsule_driver_i2c_pci/src/protocol/limits.rs:8-9`](../../../userland/capsule_driver_i2c_pci/src/protocol/limits.rs#L8-L9 "TRANSFER_WRITE_MAX")).
 - `driver.i2c_hid0` looks the controller service up 100 times, 20 ms apart, then
   exits with status 2 (`LOOKUP_ATTEMPTS`,
-  `userland/capsule_driver_i2c_hid/src/i2c_client/service.rs:10-11`). After 3
+  [`userland/capsule_driver_i2c_hid/src/i2c_client/service.rs:10-11`](../../../userland/capsule_driver_i2c_hid/src/i2c_client/service.rs#L10-L11 "LOOKUP_ATTEMPTS")). After 3
   unanswered calls in a row it pauses its calls for 1 s, doubling to 30 s
   (`UNANSWERED_LIMIT`,
-  `userland/capsule_driver_i2c_hid/src/i2c_client/gate.rs:33-35`).
+  [`userland/capsule_driver_i2c_hid/src/i2c_client/gate/rule.rs:21-23`](../../../userland/capsule_driver_i2c_hid/src/i2c_client/gate/rule.rs#L21-L23 "UNANSWERED_LIMIT")).
 - Refused: touchscreens, which the kernel leaves out of the device table, and a
   touchpad with a 10-bit I2C address, which gets the boot console warning above.
 - Not supported: I2C keyboards and other HID-over-I2C devices that are not

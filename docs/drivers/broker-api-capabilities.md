@@ -6,9 +6,9 @@ Part of [Broker API](broker-api.md).
 
 Each call needs one bit of the driver [capability
 word](../overview/glossary-boot-root-record.md#capability-word), from `DeviceEnum` to `Pio`
-(`src/capabilities/types/defs.rs:37-47`). The contract table maps each call to
+([`src/capabilities/types/defs.rs:35-45`](../../src/capabilities/types/defs.rs#L35-L45 "DeviceEnum")). The contract table maps each call to
 its bit, starting with `MkDeviceList`
-(`src/syscall/contract/cap_table/mk_device.rs:24-38`):
+([`src/syscall/contract/cap_table/mk_device.rs:24-38`](../../src/syscall/contract/cap_table/mk_device.rs#L24-L38 "MkDeviceList")):
 
 | Bit | Name | Calls it admits |
 |---|---|---|
@@ -21,19 +21,19 @@ its bit, starting with `MkDeviceList`
 
 None of these checks passes for a holder of `Admin` alone: `can_driver` and its
 siblings ask for their own bit
-(`src/capabilities/token/types/authority_broker.rs:29-51`). The two PCI
+([`src/capabilities/token/types/authority_broker.rs:29-51`](../../src/capabilities/token/types/authority_broker.rs#L29-L51 "can_driver")). The two PCI
 configuration handlers ask for `Driver` once more themselves
-(`sys_pci_config_read` in `src/syscall/microkernel/pci/config.rs:27-34`). A driver also
+(`sys_pci_config_read` in [`src/syscall/microkernel/pci/config.rs:27-34`](../../src/syscall/microkernel/pci/config.rs#L27-L34 "sys_pci_config_read")). A driver also
 holds `IPC` (bit 3) to serve and `Memory` (bit 4) to allocate
-(`src/capabilities/types/defs.rs:24-25`). Holding `Irq` does not let a capsule
+([`src/capabilities/types/defs.rs:24-25`](../../src/capabilities/types/defs.rs#L24-L25 "Memory")). Holding `Irq` does not let a capsule
 post input events: `can_input_source` takes `InputSource` alone
-(`src/capabilities/token/types/authority_broker.rs:59-62`).
+([`src/capabilities/token/types/authority_broker.rs:61-64`](../../src/capabilities/token/types/authority_broker.rs#L61-L64 "InputSource")).
 
 ## The device record
 
 `MkDeviceList` copies out `DeviceRecord` entries of 176 bytes, a size
 `DeviceRecord` asserts at compile time
-(`src/hardware/broker/device/record.rs:25-65`):
+([`src/hardware/broker/device/record.rs:29-69`](../../src/hardware/broker/device/record.rs#L29-L69 "DeviceRecord")):
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -50,12 +50,12 @@ post input events: `can_input_source` takes `InputSource` alone
 
 A `Bar` has kind 1 for memory and 2 for port I/O, and `aux` carries the
 DesignWare source clock of an ACPI I2C controller, zero otherwise
-(`src/hardware/broker/device/bar.rs:20-52`). `DEVICE_FLAG_CLAIMED` and
+([`src/hardware/broker/device/bar.rs:20-52`](../../src/hardware/broker/device/bar.rs#L20-L52 "BAR_KIND_NONE")). `DEVICE_FLAG_CLAIMED` and
 `DEVICE_FLAG_DISABLED` are defined but nothing sets them, so the list never
-shows a device as claimed (`src/hardware/broker/device/flags.rs:23-24`).
+shows a device as claimed ([`src/hardware/broker/device/flags.rs:29-30`](../../src/hardware/broker/device/flags.rs#L29-L30 "DEVICE_FLAG_DISABLED")).
 
 `classify_pci` turns the PCI class into the broker class
-(`src/hardware/broker/class.rs:57-84`):
+([`src/hardware/broker/class.rs:56-83`](../../src/hardware/broker/class.rs#L56-L83 "classify_pci")):
 
 | Class id | Name | Source |
 |---|---|---|

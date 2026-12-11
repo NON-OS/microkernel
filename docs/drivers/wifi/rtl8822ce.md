@@ -8,7 +8,7 @@ Nothing has been run on the card. The driver is proven on the host only, against
 
 ## Identity
 
-The driver takes one PCI function: vendor 0x10EC, device 0xC822 or 0xC82F, the two ids Linux v6.12 rtw88 binds the chip by (`userland/capsule_driver_rtl8822ce/src/constants/pci.rs`, `RTL8822CE_DEVICE_IDS`); the kernel inventory and the broker scope row name the same two, and `kernel_proofs` holds the inventory to the list of the driver. The kernel starts the capsule only when the boot PCI scan found one of them (`src/userspace/init/spawn_plan/drivers_wifi/rtl8822ce.rs`). Its service is `driver.rtl8822ce0` on port 4264, reply port 4265.
+The driver takes one PCI function: vendor 0x10EC, device 0xC822 or 0xC82F, the two ids Linux v6.12 rtw88 binds the chip by (`userland/capsule_driver_rtl8822ce/src/constants/pci.rs`, `RTL8822CE_DEVICE_IDS`); the inventory of the kernel and the scope row of the broker name the same two, and `kernel_proofs` holds the inventory to the list of the driver. The kernel starts the capsule only when the boot PCI scan found one of them (`src/userspace/init/spawn_plan/drivers_wifi/rtl8822ce.rs`). Its service is `driver.rtl8822ce0` on port 4264, reply port 4265.
 
 ## Authority
 

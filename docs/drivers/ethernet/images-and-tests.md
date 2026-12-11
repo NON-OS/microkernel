@@ -4,15 +4,15 @@ Which build carries which Ethernet driver, and what the host tests show on this 
 
 ## Which image carries which driver
 
-- The desktop base, which every desktop image builds on, carries virtio-net (`mk/20-build.mk:1115-1118`, `DESKTOP_BASE_SLUGS`).
+- The desktop base, which every desktop image builds on, carries virtio-net ([`mk/20-build.mk:1537-1540`](../../../mk/20-build.mk#L1537-L1540 "DESKTOP_BASE_SLUGS"), `DESKTOP_BASE_SLUGS`).
 - The full image that `make` builds adds e1000, RTL8139 and RTL8169, with the two Wi-Fi drivers (`Cargo.toml:627-638`, `microkernel-full-gui`).
-- The air-gapped [build profile](../../overview/glossary-boot-root-record.md#build-profile) drops every network driver and the whole stack (`tools/nix/config.nix:86-93`, `networkFeatures`).
-- `nonos-mk-ethernet-prod` builds the desktop with the three wired drivers (`mk/20-build.mk:1166-1175`, `ETHERNET_DRIVER_ARTIFACTS`). No QEMU run target attaches an e1000 or RTL8139 device, so this release has no QEMU run for them.
-- The build includes the capsule makefiles of virtio-net, e1000, RTL8139 and RTL8169 and of no other Ethernet driver (`mk/20-build.mk:540-550`, `capsule_driver_e1000`). The e1000e, igc and USB capsules are therefore in no image.
+- The air-gapped [build profile](../../overview/glossary-boot-root-record.md#build-profile) drops every network driver and the whole stack ([`tools/nix/config.nix:50-57`](../../../tools/nix/config.nix#L50-L57 "networkFeatures"), `networkFeatures`).
+- `nonos-mk-ethernet-prod` builds the desktop with the three wired drivers ([`mk/20-build.mk:1591-1600`](../../../mk/20-build.mk#L1591-L1600 "ETHERNET_DRIVER_ARTIFACTS"), `ETHERNET_DRIVER_ARTIFACTS`). No QEMU run target attaches an e1000 or RTL8139 device, so this release has no QEMU run for them.
+- The build includes the capsule makefiles of virtio-net, e1000, RTL8139 and RTL8169 and of no other Ethernet driver ([`mk/20-build.mk:775-785`](../../../mk/20-build.mk#L775-L785 "capsule_driver_e1000"), `capsule_driver_e1000`). The e1000e, igc and USB capsules are therefore in no image.
 
 ## Tests on this commit
 
-Each [proof crate](../../overview/glossary-peer-list.md#proof-crate) compiles the source of its driver with `#[path]` and runs it on the host against models. The flake runs `cargo test --release` with overflow checks on, then clippy with warnings denied (`tools/nix/checks.nix:85-94`, `testArgs`, `clippy`). `net_core_proofs` now runs `net.core` receive-batch probe against drivers that answer operation 6 with counters, the exchange where [the receive fault](README.md#the-receive-fault) sat; no test runs a driver and `net.core` together.
+Each [proof crate](../../overview/glossary-peer-list.md#proof-crate) compiles the source of its driver with `#[path]` and runs it on the host against models. The flake runs `cargo test --release` with overflow checks on, then clippy with warnings denied ([`tools/nix/checks.nix:96-105`](../../../tools/nix/checks.nix#L96-L105 "testArgs"), `testArgs`, `clippy`). `net_core_proofs` now runs the receive-batch probe of `net.core` against drivers that answer operation 6 with counters, the exchange where [the receive fault](README.md#the-receive-fault) sat; no test runs a driver and `net.core` together.
 
 | Check | Result |
 |---|---|

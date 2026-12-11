@@ -27,12 +27,12 @@ device into it. A device that no unit in service covers stays on physical
 addresses, as `translates` decides
 (`src/hardware/broker/confine/attach.rs:40-48`), and each DMA grant made for it
 is counted with `note_unconfined` until it is given back
-(`src/hardware/broker/dma/map/record.rs:45-51`). The boot log carries one
+([`src/memory/iommu/unconfined.rs:49-55`](../../src/memory/iommu/unconfined.rs#L49-L55 "note_unconfined")). The boot log carries one
 posture line from `posture_line`, `[IOMMU] <vendor> present, enforcing=<0 or 1>,
 unconfined grants=<n>`, and device DMA is confined only when `enforcing=1` and
 the count is zero, as `report_posture` explains
-(`src/memory/iommu/posture.rs:17-38`, `src/memory/iommu/posture.rs:69-79`).
+([`src/memory/iommu/posture.rs:38-59`](../../src/memory/iommu/posture.rs#L38-L59 "report_posture"), [`src/memory/iommu/posture.rs:69-71`](../../src/memory/iommu/posture.rs#L69-L71 "posture_line")).
 Faults are polled from the timer tick with `poll_faults`
-(`src/interrupts/timer/clock.rs:54-55`).
+([`src/interrupts/timer/clock.rs:53-54`](../../src/interrupts/timer/clock.rs#L53-L54 "poll_faults")).
 
 [IOMMU](../kernel/iommu.md) covers the tables, the queues and the fault reports.

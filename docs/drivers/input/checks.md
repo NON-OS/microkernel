@@ -27,11 +27,11 @@ and its narrowing, the sweep for a pad with no declared address, waits on a busy
 machine).
 
 The check for `input_proofs` runs its tests without clippy, which the flake
-allows for that crate (`lintNone`, `tools/nix/checks.nix:64`).
+allows for that crate (`lintNone`, [`tools/nix/checks.nix:85`](../../../tools/nix/checks.nix#L85 "lintNone")).
 
 The QEMU run target gives the guest its keyboard and mouse through the q35
-machine i8042, and attaches xHCI on its own (`QEMU_USB`,
-`mk/10-qemu.mk:99-102`).
+machine and its i8042, and attaches xHCI on its own (`QEMU_USB`,
+[`mk/10-qemu.mk:107-110`](../../../mk/10-qemu.mk#L107-L110 "QEMU_USB")).
 
 For the PS/2 keyboard with its layouts, the I2C-HID touchpad on Intel LPSS, the
 power button and the volume keys there is one real-hardware report. Works on an
