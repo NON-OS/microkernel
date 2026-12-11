@@ -24,7 +24,9 @@
 #               file and whose name ends in the function name
 #   property    extracted, and named by a theorem in a *Refinement*.lean module
 #               other than the generated "wrapper is its method" floor
-#   formal      extracted, and named in a module that imports formal/
+#   formal      extracted, and named in a module that imports formal/, or by
+#               a theorem whose statement also names the formal/ model, in a
+#               module that imports formal/ through another
 #   spec        refined to a whole-kernel abstract specification: none exists
 #               yet, and the count says so rather than borrowing another tier
 #   tested      the file of the function is included by #[path] into a *_proofs
@@ -507,6 +509,15 @@ def main():
         by_module[mod].append(stmt)
     prop_blobs = {m: "\n".join(v) for m, v in by_module.items()}
     formal_blobs = {lean_module(f): open(f, encoding="utf-8").read() for f in formal_files()}
+    # A module that imports formal/ only through another module is tied too,
+    # but only by a theorem whose own statement names the formal/ model next
+    # to the function: importing the model is not stating anything about it.
+    for mod, stmts in by_module.items():
+        if mod in formal_blobs or not any(i.startswith("Formal") for i in closure.get(mod, ())):
+            continue
+        tied = [s for s in stmts if re.search(r"(?<![\w.])Formal\.", s)]
+        if tied:
+            formal_blobs[mod] = "\n".join(tied)
 
     def hit(names, blobs):
         homes = set().union(*[DEFINED_IN.get(n, set()) for n in names])
@@ -648,7 +659,8 @@ def main():
         L.append(f"| {label} | {tiers[tier]} | {pct(tiers[tier], own_total)} |")
     L.append("")
     L.append("A whole-kernel specification does not exist yet. `formal/Formal/Cap` "
-             "specifies the target capability core, which is not in the image.")
+             "specifies the capability core; a core function whose theorem states it "
+             "refines a `Formal.Cap` step is in the second row.")
     L.append("")
     L.append("## Extracted functions against the image")
     L.append("")
