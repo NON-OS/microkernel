@@ -53,15 +53,23 @@ pub fn open(handle: u32, req: &OpenModel, room: u64) -> Result<(Opened, ModelInf
     }
     let files = catalogue::files(&req.model_sha256).ok_or(errno::EACCES)?;
     let names: Vec<Vec<u8>> = files.iter().map(|f| volume::name(f.file)).collect();
-    for (f, n) in files.iter().zip(&names) {
-        let sha256 = f.digest().ok_or(errno::EINVAL)?;
-        volume::verified(n, &sha256, f.bytes)?;
+    let pinned = files
+        .iter()
+        .map(|f| f.digest().map(|d| (f.bytes, d)).ok_or(errno::EINVAL))
+        .collect::<Result<Vec<(u64, [u8; 32])>, i32>>()?;
+    // Read directly, the files are checked here against their digests and
+    // need no copy on the volume, which on a boot that keeps nothing is in
+    // memory; read through the volume, each is imported first, as before.
+    let direct = crate::direct::open_said(&pinned);
+    let granted = direct.is_some();
+    if !granted {
+        for (n, &(bytes, sha256)) in names.iter().zip(&pinned) {
+            volume::verified(n, &sha256, bytes)?;
+        }
     }
-    let lens: Vec<u64> = files.iter().map(|f| f.bytes).collect();
-    let pinned: Vec<(u64, [u8; 32])> =
-        files.iter().filter_map(|f| f.digest().map(|d| (f.bytes, d))).collect();
-    let direct = volume::direct(&pinned);
-    let mut parts = Parts::new(Volume { names, direct }, &lens);
+    let lens: Vec<u64> = pinned.iter().map(|&(b, _)| b).collect();
+    let imported = alloc::vec![!granted; lens.len()];
+    let mut parts = Parts::new(Volume { names, pinned, imported, direct }, &lens);
     let heads =
         (0..lens.len()).map(|k| parts.head(k).map(|g| (g, lens[k]))).collect::<Result<Vec<_>, _>>();
     let g = Gguf::join(heads.map_err(|_| errno::EIO)?).map_err(|_| errno::EIO)?;

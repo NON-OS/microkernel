@@ -30,36 +30,14 @@ const MOST: usize = 4 << 20;
 
 pub struct Volume {
     pub names: Vec<Vec<u8>>,
+    /// Each file (bytes, sha256), as the catalogue pins it.
+    pub pinned: Vec<(u64, [u8; 32])>,
+    /// Whether the kernel has imported each file onto the volume: only
+    /// needed once a file is read through the volume.
+    pub imported: Vec<bool>,
     /// The direct reads, while the kernel grants them; gone after the first
     /// refusal, which is said once.
     pub direct: Option<Direct>,
-}
-
-/// The direct reader for a model files as (bytes, sha256), or None, said:
-/// the disk cannot be lent to, or nothing confines it, or a file on the
-/// disk is not that of its catalogue.
-pub fn direct(files: &[(u64, [u8; 32])]) -> Option<Direct> {
-    match Direct::open(files) {
-        Ok(d) => {
-            note(
-                b"[TIDE] direct reads: the drive writes the model's blocks into the read surface\n",
-            );
-            Some(d)
-        }
-        Err(Fail::Refused(e)) => {
-            note(
-                alloc::format!(
-                    "[TIDE] direct reads refused, errno {e}: reading through the volume\n"
-                )
-                .as_bytes(),
-            );
-            None
-        }
-        Err(Fail::Changed) => {
-            note(b"[TIDE] direct reads: a file on the disk is not its catalogue's; reading through the volume\n");
-            None
-        }
-    }
 }
 
 /// The file as the signed set pins it: imported from the disk plan on its
@@ -96,6 +74,11 @@ impl PartRead for Volume {
             }
         }
         let name = self.names.get(part).ok_or(IoError::Range)?;
+        if !self.imported.get(part).copied().unwrap_or(false) {
+            let &(bytes, sha256) = self.pinned.get(part).ok_or(IoError::Range)?;
+            verified(name, &sha256, bytes).map_err(|_| IoError::Device)?;
+            self.imported[part] = true;
+        }
         let n = out.len().min(MOST);
         usize::try_from(mk_data_read(name, offset, &mut out[..n])).map_err(|_| IoError::Device)
     }

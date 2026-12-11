@@ -18,6 +18,8 @@
 
 pub mod blocks;
 mod reader;
+mod said;
 mod surface;
 
 pub use reader::{Direct, Fail};
+pub use said::open_said;
