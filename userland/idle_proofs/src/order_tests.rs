@@ -33,7 +33,9 @@ fn suspend_is_entered_masked_and_its_wake_taken() {
     let (refusal, tail) = rest.split_once("unsafe { asm!(\"wfi\"").expect("no WFI on refusal");
     assert!(refusal.contains("fetch_or("));
     let tail = after(tail, "}");
-    assert!(tail.contains(r#"asm!("msr daifclr, #2", "isb", "msr daifset, #2""#), "{tail}");
+    // IRQ and FIQ together: a Group 0 interrupt, and on Apple silicon the
+    // timer and IPIs, arrive as FIQs, so both are opened for the wake.
+    assert!(tail.contains(r#"asm!("msr daifclr, #3", "isb", "msr daifset, #3""#), "{tail}");
 }
 
 #[test]
@@ -43,9 +45,9 @@ fn every_caller_waits_masked() {
     assert!(code(arm).contains("crate::arch::aarch64::idle_states::wait();"));
     let cpu = code(after(IDLE_CPU, "#[cfg(target_arch = \"aarch64\")]"));
     let cpu = cpu.split("#[cfg(").next().unwrap();
-    let mask = cpu.find("msr daifset, #2").expect("idle_cpu does not mask");
+    let mask = cpu.find("msr daifset, #3").expect("idle_cpu does not mask");
     let wait = cpu.find("idle_states::wait()").expect("idle_cpu does not wait");
-    let open = cpu.rfind("msr daifclr, #2").expect("idle_cpu does not reopen");
+    let open = cpu.rfind("msr daifclr, #3").expect("idle_cpu does not reopen");
     assert!(mask < wait && wait < open);
 }
 
