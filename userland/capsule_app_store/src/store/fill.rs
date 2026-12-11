@@ -52,6 +52,10 @@ impl State {
         if selected && (!l.known.judged || l.known.trusting || l.known.price.is_none()) {
             let release = market::get_release(port, market::next_id(), &l.id);
             l.known.vouched = matches!(release, Ok((_, true)));
+            // A failed ask keeps the release last read, as the card does.
+            if let Ok((r, _)) = &release {
+                l.known.package = Some(r.package);
+            }
             l.known.release = kept(release.map(|(r, _)| r), &mut silent);
             l.known.price = kept(market::get_price(port, market::next_id(), &l.id), &mut silent);
         }
@@ -59,6 +63,8 @@ impl State {
             let chain = chain_of(l);
             let readiness = market::install_ready(port, market::next_id(), &l.id, chain);
             l.known.readiness = kept(readiness, &mut silent);
+            let reviews = market::get_reviews(port, &l.id, l.known.package);
+            l.known.reviews = kept(reviews, &mut silent);
             l.known.judged = true;
             recheck(&mut l.known, now);
         }

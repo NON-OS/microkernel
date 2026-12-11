@@ -2360,6 +2360,7 @@
    "nonos-proof-bundle/fuzz",
    "userland/market_proto/fuzz",
    "userland/nonos_dev/templates/rust",
+   "userland/nonos_review/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -2410,6 +2411,7 @@
    "userland/nonos_proof_abi",
    "userland/nonos_receipt",
    "userland/nonos_receipt_check",
+   "userland/nonos_review",
    "userland/nonos_route_link",
    "userland/nonos_seal",
    "userland/nonos_socket",
@@ -9183,6 +9185,7 @@
    "userland/capsule_app_store/src/store/purchase_said.rs",
    "userland/capsule_app_store/src/store/reasons.rs",
    "userland/capsule_app_store/src/store/refused.rs",
+   "userland/capsule_app_store/src/store/reviews.rs",
    "userland/capsule_app_store/src/store/search.rs",
    "userland/capsule_app_store/src/store/search_match.rs",
    "userland/capsule_app_store/src/store/source.rs",
