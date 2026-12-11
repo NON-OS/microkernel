@@ -15,6 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The thought: a running model as a kernel object
-//! (docs/roadmap/thought.md). `kv` is the page rule of its working memory.
+//! (docs/roadmap/thought.md). `kv` is the page rule of its working memory;
+//! `grant` is what it may reach, and the recall filter Memory uses.
 
+pub mod grant;
 pub mod kv;

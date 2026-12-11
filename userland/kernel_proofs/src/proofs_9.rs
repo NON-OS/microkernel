@@ -133,3 +133,5 @@ pub mod boot_hold;
 pub mod ipc_peer_list;
 #[path = "thought_kv/mod.rs"]
 pub mod thought_kv;
+#[path = "thought_grant/mod.rs"]
+pub mod thought_grant;
