@@ -17,12 +17,16 @@
 //! A host double of the capsule `Guest` (guest/handle.rs), holding only
 //! the fields the mounted call files read: one span of memory, the working
 //! directory, the descriptor table kinds and paths, the family link
-//! table (the real one, guest/links.rs). Its reads fail outside the span,
-//! as a peer read of an address the guest does not hold fails, and it
-//! takes no writes: the mounted readers write nothing.
+//! table (the real one, guest/links.rs) and the futex waiters. Its reads
+//! fail outside the span, as a peer read of an address the guest does not
+//! hold fails, and it takes no writes: the mounted readers write nothing.
+//! Its `wake` is guest/threads/futex.rs `wake`, the reply each waiter is
+//! woken by left out: the waiters are picked by the real futex_pick, and
+//! every one picked counts as woken, since no thread here can be gone.
 
 use alloc::vec::Vec;
 
+use super::futex_pick::{pick, MATCH_ANY};
 use super::links::Links;
 use super::memory::Memory;
 use super::Kind;
@@ -48,6 +52,10 @@ pub struct Guest {
     pub cwd: Vec<u8>,
     pub fds: Vec<Fd>,
     pub links: Links,
+    /// (thread, word) for each thread parked on a futex, oldest first.
+    pub waits: Vec<(u32, u64)>,
+    /// (thread, bitset) for each wait that named one.
+    pub futex_bits: Vec<(u32, u32)>,
 }
 
 impl Guest {
@@ -55,6 +63,17 @@ impl Guest {
         let from = usize::try_from(addr.checked_sub(self.base)?).ok()?;
         let to = from.checked_add(len)?;
         self.mem.get(from..to).map(<[u8]>::to_vec)
+    }
+
+    pub fn wake(&mut self, uaddr: u64, count: u64) -> u64 {
+        let bits = |t: u32| self.futex_bits.iter().find(|w| w.0 == t).map_or(MATCH_ANY, |w| w.1);
+        let picked = pick(&self.waits, bits, uaddr, MATCH_ANY, count);
+        let taken: Vec<u32> = picked.iter().map(|at| self.waits[*at].0).collect();
+        for tid in &taken {
+            self.waits.retain(|w| w.0 != *tid);
+            self.futex_bits.retain(|w| w.0 != *tid);
+        }
+        taken.len() as u64
     }
 }
 

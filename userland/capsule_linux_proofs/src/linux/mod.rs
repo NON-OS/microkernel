@@ -40,6 +40,8 @@ pub mod guest;
 pub mod heap_choice;
 pub mod net;
 pub mod pty;
+/* What the serve loop does with the answer of a call (serve/answer.rs). */
+pub mod serve;
 pub mod unix;
 #[path = "../../../capsule_linux/src/linux/whole.rs"]
 pub mod whole;

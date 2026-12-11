@@ -100,4 +100,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "futex"
+path = "fuzz_targets/futex.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]

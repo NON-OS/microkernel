@@ -22,6 +22,15 @@ pub mod clone_flags;
 pub mod exec_args;
 #[path = "../../../../capsule_linux/src/linux/call/futex_op/mod.rs"]
 pub mod futex_op;
+/* Linux reading of a futex call, to hold the decoders to. */
+pub mod futex_linux;
+/* FUTEX_REQUEUE and the deadline of a wait, over the host guest and clock. */
+#[path = "../../../../capsule_linux/src/linux/call/futex_requeue.rs"]
+pub mod futex_requeue;
+#[path = "../../../../capsule_linux/src/linux/call/futex_time.rs"]
+pub mod futex_time;
+mod host_clock;
+pub use host_clock::{now_ms, set_now};
 #[path = "../../../../capsule_linux/src/linux/call/ioctl_req/mod.rs"]
 pub mod ioctl_req;
 #[path = "../../../../capsule_linux/src/linux/call/iovec.rs"]
