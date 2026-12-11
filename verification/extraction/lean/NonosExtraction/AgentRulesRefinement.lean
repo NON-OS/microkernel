@@ -265,6 +265,72 @@ theorem write_allowed_never_touches_a_sealed_path (box : Bool) (path : Slice Std
     simp_all
   · simp [hb] at h
 
+/-! ### The folders a task is given -/
+
+/-- No sealed path from the `from_`-th on is the folder, holds it or lies in it. -/
+def clearFrom (folder : Slice Std.U8) (sealed : Slice (alloc.vec.Vec Std.U8)) (from_ : Nat) :
+    Prop :=
+  ∀ j, from_ ≤ j → ∀ v, sealed.val[j]? = some v →
+    ¬ touches v.val folder.val ∧ ¬ touches folder.val v.val
+
+theorem folder_clear_loop_spec (folder : Slice Std.U8) (sealed : Slice (alloc.vec.Vec Std.U8))
+    (i : Std.Usize) :
+    rules.folder_clear_loop folder sealed i ⦃ r => r = true ↔ clearFrom folder sealed i.val ⦄ := by
+  unfold rules.folder_clear_loop
+  apply loop.spec_decr_nat
+    (measure := fun (k : Std.Usize) => sealed.length + 1 - k.val)
+    (inv := fun (k : Std.Usize) => i.val ≤ k.val ∧
+      ∀ j, i.val ≤ j → j < k.val → ∀ v, sealed.val[j]? = some v →
+        ¬ touches v.val folder.val ∧ ¬ touches folder.val v.val)
+  · intro k ⟨hik, hok⟩
+    unfold rules.folder_clear_loop.body
+    step*
+    · have hd : (v.deref.val : List Std.U8) = v.val := rfl
+      simp only [Bool.false_eq_true, false_iff, clearFrom, not_forall]
+      refine ⟨k.val, hik, v, ?_, ?_⟩
+      · rw [v_post, List.getElem?_eq_getElem (by scalar_tac)]
+      · intro h; exact h.1 (by rw [← hd]; exact b_post.mp ‹_›)
+    · have hd : (v.deref.val : List Std.U8) = v.val := rfl
+      simp only [Bool.false_eq_true, false_iff, clearFrom, not_forall]
+      refine ⟨k.val, hik, v, ?_, ?_⟩
+      · rw [v_post, List.getElem?_eq_getElem (by scalar_tac)]
+      · intro h; exact h.2 (by rw [← hd]; exact b1_post.mp ‹_›)
+    · refine ⟨by scalar_tac, fun j h1 h2 w hw => ?_, by scalar_tac⟩
+      by_cases hj : j = k.val
+      · subst hj
+        rw [List.getElem?_eq_getElem (by scalar_tac)] at hw
+        have hwv : w = v := by rw [v_post]; exact (Option.some.inj hw).symm
+        subst hwv
+        have hd : (w.deref.val : List Std.U8) = w.val := rfl
+        refine ⟨fun ht => ‹¬b = true› (b_post.mpr (by rw [hd]; exact ht)),
+          fun ht => ‹¬b1 = true› (b1_post.mpr (by rw [hd]; exact ht))⟩
+      · exact hok j h1 (by scalar_tac) w hw
+    · simp only [true_iff, clearFrom]
+      intro j h1 w hw
+      have hj : j < k.val := by
+        obtain ⟨hlt, -⟩ := List.getElem?_eq_some_iff.mp hw
+        scalar_tac
+      exact hok j h1 hj w hw
+  · exact ⟨le_refl _, fun j h1 h2 => absurd h2 (by omega)⟩
+
+/-- No folder the graph reader lets a task write is a sealed test, holds one
+    or lies inside one: so no write the box allows reaches a sealed test,
+    and `write_allowed` refuses one regardless. -/
+theorem folder_clear_spec (folder : Slice Std.U8) (sealed : Slice (alloc.vec.Vec Std.U8)) :
+    folder_clear folder sealed ⦃ r => r = true ↔
+      ∀ v ∈ sealed.val, ¬ touches v.val folder.val ∧ ¬ touches folder.val v.val ⦄ := by
+  have := folder_clear_loop_spec folder sealed 0#usize
+  unfold folder_clear rules.folder_clear
+  refine WP.spec_mono this ?_
+  intro r hr
+  rw [hr]
+  constructor
+  · intro h v hv
+    obtain ⟨j, hj⟩ := List.mem_iff_getElem?.mp hv
+    exact h j (Nat.zero_le _) v hj
+  · intro h j _ v hv
+    exact h v (List.mem_of_getElem? hv)
+
 /-! ### The task state machine (task_graph.md section 4) -/
 
 open state in
@@ -412,6 +478,7 @@ theorem rewind_allowed_puts_back_the_base (base tree : Array Std.U8 32#usize) (c
 #print axioms NonosExtraction.AgentRules.a_final_state_never_moves
 #print axioms NonosExtraction.AgentRules.merged_only_from_reviewing
 #print axioms NonosExtraction.AgentRules.building_only_from_ready
+#print axioms NonosExtraction.AgentRules.folder_clear_spec
 #print axioms NonosExtraction.AgentRules.repeats_spec
 #print axioms NonosExtraction.AgentRules.loop_ended_iff
 #print axioms NonosExtraction.AgentRules.rewind_allowed_puts_back_the_base

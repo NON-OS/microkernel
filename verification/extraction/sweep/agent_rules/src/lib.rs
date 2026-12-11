@@ -56,3 +56,7 @@ pub fn loop_ended(repeats: u8) -> bool {
 pub fn rewind_allowed(base: &[u8; 32], tree: &[u8; 32], cause_shown: bool) -> bool {
     rules::rewind_allowed(base, tree, cause_shown)
 }
+
+pub fn folder_clear(folder: &[u8], sealed: &[Vec<u8>]) -> bool {
+    rules::folder_clear(folder, sealed)
+}

@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_x_agent_rules
 
 /-- [nonos_x_agent_rules::rules::under]: loop body 0:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 39:4-46:1
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 40:4-47:1
     Visibility: public -/
 @[rust_loop_body]
 def rules.under_loop.body
@@ -42,7 +42,7 @@ def rules.under_loop.body
       ok (done (i5 = 47#u8))
 
 /-- [nonos_x_agent_rules::rules::under]: loop 0:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 39:4-46:1
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 40:4-47:1
     Visibility: public -/
 @[rust_loop]
 def rules.under_loop
@@ -54,7 +54,7 @@ def rules.under_loop
     i
 
 /-- [nonos_x_agent_rules::rules::under]:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 34:0-46:1
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 35:0-47:1
     Visibility: public -/
 def rules.under
   (path : Slice Std.U8) (folder : Slice Std.U8) : Result Bool := do
@@ -65,7 +65,7 @@ def rules.under
   else rules.under_loop path folder 0#usize
 
 /-- [nonos_x_agent_rules::rules::under_any]: loop body 0:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 51:4-58:1
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 52:4-59:1
     Visibility: public -/
 @[rust_loop_body]
 def rules.under_any_loop.body
@@ -86,7 +86,7 @@ def rules.under_any_loop.body
   else ok (done false)
 
 /-- [nonos_x_agent_rules::rules::under_any]: loop 0:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 51:4-58:1
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 52:4-59:1
     Visibility: public -/
 @[rust_loop]
 def rules.under_any_loop
@@ -99,7 +99,7 @@ def rules.under_any_loop
     i
 
 /-- [nonos_x_agent_rules::rules::under_any]:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 49:0-58:1
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 50:0-59:1
     Visibility: public -/
 @[reducible]
 def rules.under_any
@@ -109,7 +109,7 @@ def rules.under_any
   rules.under_any_loop path sealed 0#usize
 
 /-- [nonos_x_agent_rules::rules::write_allowed]:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 62:0-64:1
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 63:0-65:1
     Visibility: public -/
 def rules.write_allowed
   (box_allows : Bool) (path : Slice Std.U8)
@@ -122,7 +122,7 @@ def rules.write_allowed
   else ok false
 
 /-- [nonos_x_agent_rules::rules::bound_green]: loop body 0:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 75:4-82:1
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 76:4-83:1
     Visibility: public -/
 @[rust_loop_body]
 def rules.bound_green_loop.body
@@ -155,7 +155,7 @@ def rules.bound_green_loop.body
   else ok (done true)
 
 /-- [nonos_x_agent_rules::rules::bound_green]: loop 0:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 75:4-82:1
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 76:4-83:1
     Visibility: public -/
 @[rust_loop]
 def rules.bound_green_loop
@@ -168,7 +168,7 @@ def rules.bound_green_loop
     s
 
 /-- [nonos_x_agent_rules::rules::bound_green]:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 70:0-82:1
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 71:0-83:1
     Visibility: public -/
 def rules.bound_green
   (proves : Slice Bool) (before : Slice Bool) (now : Slice Bool) :
@@ -186,7 +186,7 @@ def rules.bound_green
     else rules.bound_green_loop proves before now 0#usize
 
 /-- [nonos_x_agent_rules::rules::may_merge]:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 85:0-87:1
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 86:0-88:1
     Visibility: public -/
 def rules.may_merge
   (proves : Slice Bool) (before : Slice Bool) (now : Slice Bool)
@@ -198,12 +198,12 @@ def rules.may_merge
   else ok false
 
 /-- [nonos_x_agent_rules::rules::LOOP_LIMIT]
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 90:0-90:29
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 91:0-91:29
     Visibility: public -/
 @[global_simps, irreducible] def rules.LOOP_LIMIT : Std.U8 := 2#u8
 
 /-- [nonos_x_agent_rules::rules::same]: loop body 0:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 95:4-102:1
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 96:4-103:1
     Visibility: public -/
 @[rust_loop_body]
 def rules.same_loop.body
@@ -221,7 +221,7 @@ def rules.same_loop.body
   else ok (done true)
 
 /-- [nonos_x_agent_rules::rules::same]: loop 0:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 95:4-102:1
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 96:4-103:1
     Visibility: public -/
 @[rust_loop]
 def rules.same_loop
@@ -233,7 +233,7 @@ def rules.same_loop
     i
 
 /-- [nonos_x_agent_rules::rules::same]:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 93:0-102:1
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 94:0-103:1
     Visibility: public -/
 @[reducible]
 def rules.same
@@ -241,7 +241,7 @@ def rules.same
   rules.same_loop a b 0#usize
 
 /-- [nonos_x_agent_rules::rules::repeats]: loop body 0:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 109:4-116:1
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 110:4-117:1
     Visibility: public -/
 @[rust_loop_body]
 def rules.repeats_loop.body
@@ -272,7 +272,7 @@ def rules.repeats_loop.body
   else ok (done false)
 
 /-- [nonos_x_agent_rules::rules::repeats]: loop 0:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 109:4-116:1
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 110:4-117:1
     Visibility: public -/
 @[rust_loop]
 def rules.repeats_loop
@@ -286,7 +286,7 @@ def rules.repeats_loop
     k
 
 /-- [nonos_x_agent_rules::rules::repeats]:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 107:0-116:1
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 108:0-117:1
     Visibility: public -/
 @[reducible]
 def rules.repeats
@@ -298,13 +298,13 @@ def rules.repeats
   rules.repeats_loop bases diffs base diff 0#usize
 
 /-- [nonos_x_agent_rules::rules::loop_ended]:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 119:0-121:1
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 120:0-122:1
     Visibility: public -/
 def rules.loop_ended (repeats1 : Std.U8) : Result Bool := do
   ok (repeats1 >= rules.LOOP_LIMIT)
 
 /-- [nonos_x_agent_rules::rules::rewind_allowed]:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 125:0-127:1
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 126:0-128:1
     Visibility: public -/
 def rules.rewind_allowed
   (base : Array Std.U8 32#usize) (tree : Array Std.U8 32#usize)
@@ -314,6 +314,55 @@ def rules.rewind_allowed
   if cause_shown
   then rules.same base tree
   else ok false
+
+/-- [nonos_x_agent_rules::rules::folder_clear]: loop body 0:
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 134:4-141:1
+    Visibility: public -/
+@[rust_loop_body]
+def rules.folder_clear_loop.body
+  (folder : Slice Std.U8) (sealed : Slice (alloc.vec.Vec Std.U8))
+  (i : Std.Usize) :
+  Result (ControlFlow Std.Usize Bool)
+  := do
+  let i1 := Slice.len sealed
+  if i < i1
+  then
+    let v ← Slice.index_usize sealed i
+    let s := alloc.vec.Vec.deref v
+    let b ← rules.under s folder
+    if b
+    then ok (done false)
+    else
+      let s1 := alloc.vec.Vec.deref v
+      let b1 ← rules.under folder s1
+      if b1
+      then ok (done false)
+      else let i2 ← i + 1#usize
+           ok (cont i2)
+  else ok (done true)
+
+/-- [nonos_x_agent_rules::rules::folder_clear]: loop 0:
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 134:4-141:1
+    Visibility: public -/
+@[rust_loop]
+def rules.folder_clear_loop
+  (folder : Slice Std.U8) (sealed : Slice (alloc.vec.Vec Std.U8))
+  (i : Std.Usize) :
+  Result Bool
+  := do
+  loop
+    (fun i1 => rules.folder_clear_loop.body folder sealed i1)
+    i
+
+/-- [nonos_x_agent_rules::rules::folder_clear]:
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 132:0-141:1
+    Visibility: public -/
+@[reducible]
+def rules.folder_clear
+  (folder : Slice Std.U8) (sealed : Slice (alloc.vec.Vec Std.U8)) :
+  Result Bool
+  := do
+  rules.folder_clear_loop folder sealed 0#usize
 
 /-- [nonos_x_agent_rules::state::State]
     Source: 'src/../../../../../userland/agent_graph/src/state.rs', lines 20:0-30:1
@@ -510,5 +559,14 @@ def rewind_allowed
   Result Bool
   := do
   rules.rewind_allowed base tree cause_shown
+
+/-- [nonos_x_agent_rules::folder_clear]:
+    Source: 'src/lib.rs', lines 60:0-62:1
+    Visibility: public -/
+def folder_clear
+  (folder : Slice Std.U8) (sealed : Slice (alloc.vec.Vec Std.U8)) :
+  Result Bool
+  := do
+  rules.folder_clear folder sealed
 
 end nonos_x_agent_rules
