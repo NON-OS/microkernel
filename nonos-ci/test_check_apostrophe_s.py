@@ -97,3 +97,42 @@ class PythonStrings(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Bytes(unittest.TestCase):
+    """A unit that adds a file git reads as text but which is not UTF-8 (a
+    fuzz seed) is checked like any other: the lines of its other files are
+    read, and the seed gives no finding and no traceback."""
+
+    def unit(self, files):
+        root = tempfile.mkdtemp()
+        git = ["git", "-C", root, "-c", "user.name=t", "-c", "user.email=t@t",
+               "-c", "commit.gpgsign=false"]
+        subprocess.run(["git", "init", "-q", root], check=True)
+        subprocess.run(git + ["commit", "-q", "--allow-empty", "-m", "base"], check=True)
+        for name, data in files.items():
+            with open(os.path.join(root, name), "wb") as f:
+                f.write(data)
+        subprocess.run(git + ["add", "."], check=True)
+        subprocess.run(git + ["commit", "-q", "-m", "fuzz: seeds"], check=True)
+        return root
+
+    def run_in(self, root):
+        cwd = os.getcwd()
+        os.chdir(root)
+        try:
+            with patch("sys.stdout", new_callable=__import__("io").StringIO) as out:
+                code = apos.main(["check", "HEAD~1"])
+            return code, out.getvalue()
+        finally:
+            os.chdir(cwd)
+
+    def test_a_seed_alone_passes(self):
+        code, out = self.run_in(self.unit({"seed": b"ab\xef\xbfcd\xffef\n"}))
+        self.assertEqual((code, out), (0, ""))
+
+    def test_a_possessive_beside_a_seed_is_found(self):
+        root = self.unit({"seed": b"ab\xef\xbfcd\n", "doc.md": b"the prover\x27s key\n"})
+        code, out = self.run_in(root)
+        self.assertEqual(code, 1)
+        self.assertIn("doc.md: the prover\x27s key", out)
