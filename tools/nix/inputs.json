@@ -9153,6 +9153,15 @@
   "md": [],
   "signed": []
  },
+ "userland/nonos_aes": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "userland/nonos_aes"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/nonos_amdgpu": {
   "exclude": [],
   "include": [
@@ -13248,7 +13257,9 @@
   "signed": []
  },
  "userland/virtio_net_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/virtio_net_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/capsule_driver_virtio_net/src",
@@ -13403,7 +13414,9 @@
   "signed": []
  },
  "userland/vmxnet3_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/vmxnet3_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/capsule_driver_vmxnet3/src/constants",

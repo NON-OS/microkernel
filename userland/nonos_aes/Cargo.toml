@@ -20,3 +20,6 @@ path = "src/lib.rs"
 crate-type = ["rlib"]
 
 [dependencies]
+
+[package.metadata.nonos]
+test-lane = true
