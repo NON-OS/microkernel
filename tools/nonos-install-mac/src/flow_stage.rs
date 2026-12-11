@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! `stage` and `uninstall` (flow.rs has `prepare`).
+//! `stage`: boot.bin checked against its SHA-256 and both signatures before
+//! anything is written, the NONOS group found and recorded, and boot.bin,
+//! the recoveryOS script and a copy of the record written onto the NONOS
+//! data volume alone.
 
 use crate::apfs::{info, Info};
 use crate::flow::{group_of, groups, list, plist, running, Stop, DIR};
