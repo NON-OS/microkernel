@@ -170,9 +170,9 @@ text above in four places:
    the Lean model `flag_change_keeps_state` says: the flag is the only
    thing that changes.
 2. **`run_on` is gated too.** A preempted thread with nothing else to run
-   used to run on through `run_on`
-   (`src/process/scheduler/preemption/hand_off.rs`), which never went
-   through `claim`. It now refuses a flagged thread under the same lock.
+   runs on through `run_on`
+   (`src/process/scheduler/preemption/hand_off.rs`), which does not go
+   through `claim`, so it refuses a flagged thread under the same lock.
    The CPU then waits in `wait_out_stop`
    (`src/process/scheduler/preemption/yield_body/stopped.rs`): it runs
    whatever else is picked, and halts between picks, until `claim` hands
