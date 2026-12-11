@@ -1,0 +1,57 @@
+--- a/source/m3_compile.c
++++ b/source/m3_compile.c
+@@ -1621,8 +1621,9 @@
+     u32 typeIndex;
+ _   (ReadLEB_u32 (& typeIndex, & o->wasm, o->wasmEnd));
+ 
+-    i8 reserved;
+-_   (ReadLEB_i7 (& reserved, & o->wasm, o->wasmEnd));
++    u32 reserved;
++_   (ReadLEB_u32 (& reserved, & o->wasm, o->wasmEnd));
++    _throwif ("only the first table and memory are indexed", reserved != 0);
+ 
+     _throwif ("function call type index out of range", typeIndex >= o->module->numFuncTypes);
+ 
+@@ -1650,8 +1651,9 @@
+ {
+     M3Result result;
+ 
+-    i8 reserved;
+-_   (ReadLEB_i7 (& reserved, & o->wasm, o->wasmEnd));
++    u32 reserved;
++_   (ReadLEB_u32 (& reserved, & o->wasm, o->wasmEnd));
++    _throwif ("only the first table and memory are indexed", reserved != 0);
+ 
+ _   (PreserveRegisterIfOccupied (o, c_m3Type_i32));
+ 
+@@ -1667,8 +1669,9 @@
+ {
+     M3Result result;
+ 
+-    i8 reserved;
+-_   (ReadLEB_i7 (& reserved, & o->wasm, o->wasmEnd));
++    u32 reserved;
++_   (ReadLEB_u32 (& reserved, & o->wasm, o->wasmEnd));
++    _throwif ("only the first table and memory are indexed", reserved != 0);
+ 
+ _   (CopyStackTopToRegister (o, false));
+ _   (PopType (o, c_m3Type_i32));
+@@ -1685,13 +1688,15 @@
+ {
+     M3Result result = m3Err_none;
+ 
+-    i8 reserved;
+-_   (ReadLEB_i7 (& reserved, & o->wasm, o->wasmEnd));
++    u32 reserved;
++_   (ReadLEB_u32 (& reserved, & o->wasm, o->wasmEnd));
++    _throwif ("only the first table and memory are indexed", reserved != 0);
+ 
+     IM3Operation op;
+     if (i_opcode == c_waOp_memoryCopy)
+     {
+-_       (ReadLEB_i7 (& reserved, & o->wasm, o->wasmEnd));
++_       (ReadLEB_u32 (& reserved, & o->wasm, o->wasmEnd));
++        _throwif ("only the first table and memory are indexed", reserved != 0);
+         op = op_MemCopy;
+     }
+     else op = op_MemFill;

@@ -1,0 +1,27 @@
+--- a/platforms/app/main.c
++++ b/platforms/app/main.c
+@@ -549,6 +549,8 @@
+     puts("  --func <function>     function to run       default: _start");
+     puts("  --stack-size <size>   stack size in bytes   default: 64KB");
+     puts("  --dump-on-trap        dump wasm memory");
++    puts("  --dir <host[::guest]> give the module a directory, as guest");
++    puts("  --env <name=value>    give the module an environment variable");
+ }
+ 
+ #define ARGV_SHIFT()  { i_argc--; i_argv++; }
+@@ -595,9 +597,13 @@
+             ARGV_SET(tmp);
+             initial_gas = current_gas = GAS_FACTOR * atol(tmp);
+         } else if (!strcmp("--dir", arg)) {
+-            const char* argDir;
++            const char* argDir = NULL;
+             ARGV_SET(argDir);
+-            (void)argDir;
++            if (!argDir or m3_wasi_preopen(argDir)) { result = "--dir names no directory to give"; goto _onfatal; }
++        } else if (!strcmp("--env", arg)) {
++            const char* argEnv = NULL;
++            ARGV_SET(argEnv);
++            if (!argEnv or m3_wasi_env(argEnv)) { result = "--env takes name=value"; goto _onfatal; }
+         } else if (!strcmp("--func", arg) or !strcmp("-f", arg)) {
+             ARGV_SET(argFunc);
+         }
