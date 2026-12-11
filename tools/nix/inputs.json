@@ -387,6 +387,7 @@
   "include": [
    ".cargo",
    "abi/receipt_chain.toml",
+   "build_cross_tools.rs",
    "nonos-data/trust/capsules",
    "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
    "nonos-mldsa65",
@@ -482,6 +483,7 @@
   ],
   "include": [
    ".cargo",
+   "build_cross_tools.rs",
    "nonos-apple-stage1/src/admitted.rs",
    "nonos-apple-stage1/src/carry.rs",
    "nonos-apple-stage1/src/kernel_check.rs",
@@ -523,6 +525,7 @@
   ],
   "include": [
    ".cargo",
+   "build_cross_tools.rs",
    "nonos-mldsa65",
    "third_party/pqclean",
    "tools/nonos-drive-pack",
@@ -537,6 +540,7 @@
   "exclude": [],
   "include": [
    ".cargo",
+   "build_cross_tools.rs",
    "nonos-bootloader/build_trust",
    "nonos-bootloader/build_trust.rs",
    "nonos-mldsa65",
@@ -552,6 +556,7 @@
   ],
   "include": [
    ".cargo",
+   "build_cross_tools.rs",
    "nonos-attest-path",
    "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
    "nonos-data/trust/policy/zk_capsule_policy_root.bin",
@@ -620,6 +625,7 @@
   "exclude": [],
   "include": [
    ".cargo",
+   "build_cross_tools.rs",
    "nonos-mldsa65",
    "src/crypto/asymmetric/p256/constants.rs",
    "src/crypto/asymmetric/p256/field",
@@ -645,6 +651,7 @@
   "exclude": [],
   "include": [
    ".cargo",
+   "build_cross_tools.rs",
    "nonos-mldsa65",
    "src/crypto/asymmetric/p256/constants.rs",
    "src/crypto/asymmetric/p256/field",
@@ -924,6 +931,7 @@
   ],
   "include": [
    ".cargo",
+   "build_cross_tools.rs",
    "nonos-attest-path",
    "nonos-device-attest",
    "nonos-mldsa65",
@@ -1321,6 +1329,7 @@
   ],
   "include": [
    ".cargo",
+   "build_cross_tools.rs",
    "nonos-apple-stage1/src/admitted.rs",
    "nonos-apple-stage1/src/adt.rs",
    "nonos-apple-stage1/src/adt_dart.rs",
@@ -4903,6 +4912,7 @@
   ],
   "include": [
    ".cargo",
+   "build_cross_tools.rs",
    "nonos-mldsa65",
    "src/hardware/broker/acpi/dgon_wire.rs",
    "src/userspace/init/app_choice/bits.rs",
@@ -4940,6 +4950,7 @@
   "include": [
    ".cargo",
    "VERSION",
+   "build_cross_tools.rs",
    "nonos-mldsa65",
    "src/hardware/broker/acpi/dgon_wire.rs",
    "src/userspace/init/app_choice/bits.rs",
@@ -5086,6 +5097,7 @@
   ],
   "include": [
    ".cargo",
+   "build_cross_tools.rs",
    "nonos-attest-path",
    "nonos-device-attest",
    "nonos-mldsa65",
@@ -5688,6 +5700,7 @@
   ],
   "include": [
    ".cargo",
+   "build_cross_tools.rs",
    "nonos-mldsa65",
    "src/hardware/broker/acpi/dgon_wire.rs",
    "third_party/pqclean",
@@ -5711,6 +5724,7 @@
   "include": [
    ".cargo",
    "abi/caps.toml",
+   "build_cross_tools.rs",
    "nonos-mldsa65",
    "third_party/pqclean",
    "userland/capsule_tide/Capsule.mk",
@@ -5755,6 +5769,7 @@
   ],
   "include": [
    ".cargo",
+   "build_cross_tools.rs",
    "nonos-bootloader/src/loader/file/disk_mirror/plan.rs",
    "nonos-bootloader/src/loader/file/pages.rs",
    "nonos-bootloader/src/loader/file/store_copy.rs",
@@ -7354,6 +7369,7 @@
   ],
   "include": [
    ".cargo",
+   "build_cross_tools.rs",
    "nonos-boot-measure/src/tests/fixture/boot_root.approval",
    "nonos-boot-measure/src/tests/fixture/boot_root.pub",
    "nonos-bootloader/src/loader/file/disk_mirror/plan.rs",
@@ -8962,6 +8978,7 @@
   "exclude": [],
   "include": [
    ".cargo",
+   "build_cross_tools.rs",
    "nonos-mldsa65",
    "third_party/pqclean",
    "userland/mldsa65_proofs",
@@ -9855,6 +9872,7 @@
   ],
   "include": [
    ".cargo",
+   "build_cross_tools.rs",
    "nonos-mldsa65",
    "third_party/pqclean",
    "userland/nonos_ed25519",
@@ -9890,6 +9908,7 @@
   "include": [
    ".cargo",
    "abi/receipt_chain.toml",
+   "build_cross_tools.rs",
    "nonos-mldsa65",
    "src/crypto/asymmetric/p256/constants.rs",
    "src/crypto/asymmetric/p256/field",
@@ -10099,6 +10118,7 @@
   ],
   "include": [
    ".cargo",
+   "build_cross_tools.rs",
    "nonos-boot-measure/src/tcg",
    "nonos-mldsa65",
    "src/capabilities/types/as_str.rs",
@@ -10134,6 +10154,7 @@
   ],
   "include": [
    ".cargo",
+   "build_cross_tools.rs",
    "nonos-mldsa65",
    "src/crypto/asymmetric/p256/constants.rs",
    "src/crypto/asymmetric/p256/field",
@@ -10184,6 +10205,7 @@
   "include": [
    ".cargo",
    "VERSION",
+   "build_cross_tools.rs",
    "nonos-mldsa65",
    "src/crypto/asymmetric/p256/constants.rs",
    "src/crypto/asymmetric/p256/field",
@@ -10250,6 +10272,7 @@
   ],
   "include": [
    ".cargo",
+   "build_cross_tools.rs",
    "nonos-mldsa65",
    "src/capabilities/types/defs.rs",
    "third_party/pqclean",
@@ -10272,6 +10295,7 @@
   "include": [
    ".cargo",
    "VERSION",
+   "build_cross_tools.rs",
    "nonos-mldsa65",
    "src/crypto/asymmetric/p256/constants.rs",
    "src/crypto/asymmetric/p256/field",
@@ -10763,6 +10787,7 @@
   ],
   "include": [
    ".cargo",
+   "build_cross_tools.rs",
    "nonos-attest-path",
    "nonos-boot-measure",
    "nonos-device-attest",
@@ -13673,6 +13698,7 @@
   ],
   "include": [
    ".cargo",
+   "build_cross_tools.rs",
    "nonos-mldsa65",
    "third_party/pqclean",
    "userland/nonos_ed25519",

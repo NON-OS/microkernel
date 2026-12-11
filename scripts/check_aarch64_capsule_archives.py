@@ -3,7 +3,7 @@
 # Copyright (C) 2026 NONOS Contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-"""Check the archives from the native ARM Browser and audio player builds."""
+"""Check the archives used by ARM capsule builds."""
 
 import argparse
 import re
@@ -31,11 +31,23 @@ def check(archive, expected):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--browser", required=True, type=Path)
-    parser.add_argument("--audio", required=True, type=Path)
+    parser.add_argument("--browser", type=Path)
+    parser.add_argument("--audio", type=Path)
+    parser.add_argument("--mldsa65", type=Path)
     args = parser.parse_args()
-    check(args.browser, {"njs_new_runtime", "njs_eval_to_string", "njs_dispatch_mouse"})
-    check(args.audio, {"mp3dec_init", "mp3dec_decode_frame"})
+    if args.browser or args.audio:
+        if not (args.browser and args.audio):
+            parser.error("--browser and --audio must be supplied together")
+        check(args.browser, {"njs_new_runtime", "njs_eval_to_string", "njs_dispatch_mouse"})
+        check(args.audio, {"mp3dec_init", "mp3dec_decode_frame"})
+    elif not args.mldsa65:
+        parser.error("supply --mldsa65 or both --browser and --audio")
+    if args.mldsa65:
+        check(args.mldsa65, {
+            "PQCLEAN_MLDSA65_CLEAN_crypto_sign_keypair",
+            "PQCLEAN_MLDSA65_CLEAN_crypto_sign_signature",
+            "PQCLEAN_MLDSA65_CLEAN_crypto_sign_verify",
+        })
 
 
 if __name__ == "__main__":

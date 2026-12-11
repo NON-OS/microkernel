@@ -24,6 +24,9 @@
 use std::env;
 use std::path::PathBuf;
 
+#[path = "../build_cross_tools.rs"]
+mod build_cross_tools;
+
 #[path = "build_freestanding.rs"]
 mod freestanding;
 
@@ -61,6 +64,7 @@ fn main() {
         !target.contains("nonos") && env::var("CARGO_CFG_TARGET_OS").is_ok_and(|os| os == "none");
     if target.contains("nonos") || bare {
         freestanding::flags(&mut b, bare);
+        build_cross_tools::configure_cross_archive(&mut b);
         b.include(PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap()).join("include"));
     }
     b.compile("nonos_mldsa65");
