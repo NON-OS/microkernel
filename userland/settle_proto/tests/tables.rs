@@ -46,12 +46,15 @@ fn every_view_selector_is_its_signatures_and_ids_are_unique() {
 }
 
 #[test]
-fn every_kind_selector_is_its_signatures_and_kinds_run_1_to_20() {
+fn every_kind_selector_is_its_signatures_and_kinds_run_1_to_29() {
     for (i, k) in KINDS.iter().enumerate() {
         assert_eq!(k.id as usize, i + 1);
         for (sig, sel) in k.calls {
             let full = sig.replace("(T", &format!("({ORDER_TERMS_TUPLE}"));
             let full = full.replace("(V[]", &format!("({VOUCHER_TUPLE}[]"));
+            let full = full.replace("(L,", &format!("({LISTING_TUPLE},"));
+            let full = full.replace("(G,", &format!("({REGISTRATION_TUPLE},"));
+            let full = full.replace("M,", &format!("{STATEMENT_TUPLE},"));
             assert_eq!(*sel, selector(&full), "{sig}");
         }
     }
@@ -61,6 +64,7 @@ fn every_kind_selector_is_its_signatures_and_kinds_run_1_to_20() {
     let credit: Vec<_> = KINDS[16..19].iter().map(|k| (k.calls[0].1, k.contract)).collect();
     let owners = [Contract::Settlement, Contract::Escrow, Contract::PublisherBond];
     assert_eq!(credit, owners.map(|c| (0x6c8cc9d9, c)), "one call on three contracts");
+    assert_eq!(KINDS[28].contract, Contract::Jury, "the work jury");
 }
 
 #[test]

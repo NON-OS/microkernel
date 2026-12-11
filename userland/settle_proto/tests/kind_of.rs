@@ -22,7 +22,7 @@ fn a_selector_belongs_to_its_kind_only() {
     assert_eq!(kind_of(15, &close).map(|k| k.id), Some(15));
     assert_eq!(kind_of(14, &close), None, "close is no topUp");
     assert_eq!(kind_of(15, &close[..35]), None, "a cut word");
-    assert_eq!(kind_of(20, &close), None, "no kind 20");
+    assert_eq!(kind_of(20, &close), None, "close is no Shield claim");
     assert_eq!(kind_of(0, &close), None);
     let fund_from = [&0xaba72c43u32.to_be_bytes()[..], &[0; 480]].concat();
     assert_eq!(kind_of(9, &fund_from).map(|k| k.id), Some(9), "fundFrom is a Fund");
@@ -32,4 +32,14 @@ fn a_selector_belongs_to_its_kind_only() {
     assert_eq!(approve_spender(&approve), Some([5; 20]));
     approve[15] = 1;
     assert_eq!(approve_spender(&approve), None, "a dirty spender word");
+}
+
+#[test]
+fn the_work_calls_belong_to_their_kinds() {
+    let buy = [&0x0ddeb632u32.to_be_bytes()[..], &[0; 64]].concat();
+    assert_eq!(kind_of(22, &buy).map(|k| k.id), Some(22));
+    assert_eq!(kind_of(21, &buy), None, "a purchase is no listing");
+    let vote = [&0x8748cb63u32.to_be_bytes()[..], &[0; 128]].concat();
+    assert_eq!(kind_of(29, &vote).map(|k| k.contract), Some(nonos_nox_config::Contract::Jury));
+    assert_eq!(kind_of(30, &vote), None, "no kind 30");
 }
