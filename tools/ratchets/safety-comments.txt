@@ -147,15 +147,6 @@ bare 1 src/arch/x86_64/cpu/state_init.rs
 bare 2 src/arch/x86_64/gdt/ops_init.rs
 bare 1 src/arch/x86_64/gdt/percpu_load.rs
 bare 1 src/arch/x86_64/idt/state.rs
-bare 2 src/arch/x86_64/interrupt/apic/init.rs
-bare 1 src/arch/x86_64/interrupt/apic/init_xapic.rs
-bare 2 src/arch/x86_64/interrupt/apic/state.rs
-bare 1 src/arch/x86_64/interrupt/ioapic/init.rs
-bare 1 src/arch/x86_64/interrupt/ioapic/init_from_acpi.rs
-bare 2 src/arch/x86_64/interrupt/ioapic/ops_query.rs
-bare 1 src/arch/x86_64/interrupt/ioapic/ops_route/mask.rs
-bare 1 src/arch/x86_64/interrupt/ioapic/ops_route/program_route.rs
-bare 1 src/arch/x86_64/interrupt/ioapic/ops_route/retarget.rs
 bare 1 src/arch/x86_64/multiboot/ops/init.rs
 bare 1 src/arch/x86_64/multiboot/platform_detect.rs
 bare 1 src/arch/x86_64/paging/clear_low_half.rs

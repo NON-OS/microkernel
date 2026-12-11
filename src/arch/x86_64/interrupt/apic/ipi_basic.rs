@@ -61,7 +61,7 @@ pub(super) fn icr_write(dest: u32, low: u32) -> bool {
     if X2APIC_MODE.load(Ordering::Acquire) {
         // SAFETY: fences touch no memory beyond ordering it.
         unsafe { core::arch::asm!("mfence", "lfence", options(nostack, preserves_flags)) };
-        wrmsr(IA32_X2APIC_ICR, x2apic_icr(dest, low));
+        x2apic_write(IA32_X2APIC_ICR, x2apic_icr(dest, low));
         return true;
     }
     let shorthand = low as u64 & ICR_SH_OTHERS != 0;

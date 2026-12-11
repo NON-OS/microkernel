@@ -24,7 +24,7 @@ use core::sync::atomic::Ordering;
 pub fn timer_enable(hz: u32, divider: u8) -> TimerMode {
     if TSC_DEADLINE_MODE.load(Ordering::Acquire) {
         if X2APIC_MODE.load(Ordering::Acquire) {
-            wrmsr(IA32_X2APIC_LVT_TIMER, LVT_TIMER_TSC_DEADLINE as u64 | VEC_TIMER as u64);
+            x2apic_write(IA32_X2APIC_LVT_TIMER, LVT_TIMER_TSC_DEADLINE as u64 | VEC_TIMER as u64);
         } else {
             mmio_w32::<LAPIC_LVT_TIMER>(LVT_TIMER_TSC_DEADLINE | VEC_TIMER as u32);
         }
@@ -34,9 +34,9 @@ pub fn timer_enable(hz: u32, divider: u8) -> TimerMode {
     let div_code = divider_to_code(divider);
     let init_count = calibrate_timer(hz);
     if X2APIC_MODE.load(Ordering::Acquire) {
-        wrmsr(IA32_X2APIC_DIV, div_code as u64);
-        wrmsr(IA32_X2APIC_LVT_TIMER, LVT_TIMER_PERIODIC as u64 | VEC_TIMER as u64);
-        wrmsr(IA32_X2APIC_INITCNT, init_count as u64);
+        x2apic_write(IA32_X2APIC_DIV, div_code as u64);
+        x2apic_write(IA32_X2APIC_LVT_TIMER, LVT_TIMER_PERIODIC as u64 | VEC_TIMER as u64);
+        x2apic_write(IA32_X2APIC_INITCNT, init_count as u64);
     } else {
         mmio_w32::<LAPIC_DIV>(div_code);
         mmio_w32::<LAPIC_LVT_TIMER>(LVT_TIMER_PERIODIC | VEC_TIMER as u32);
@@ -49,9 +49,9 @@ pub fn timer_enable(hz: u32, divider: u8) -> TimerMode {
 pub fn timer_oneshot(ticks: u32, divider: u8) {
     let div_code = divider_to_code(divider);
     if X2APIC_MODE.load(Ordering::Acquire) {
-        wrmsr(IA32_X2APIC_DIV, div_code as u64);
-        wrmsr(IA32_X2APIC_LVT_TIMER, VEC_TIMER as u64);
-        wrmsr(IA32_X2APIC_INITCNT, ticks as u64);
+        x2apic_write(IA32_X2APIC_DIV, div_code as u64);
+        x2apic_write(IA32_X2APIC_LVT_TIMER, VEC_TIMER as u64);
+        x2apic_write(IA32_X2APIC_INITCNT, ticks as u64);
     } else {
         mmio_w32::<LAPIC_DIV>(div_code);
         mmio_w32::<LAPIC_LVT_TIMER>(VEC_TIMER as u32);
@@ -61,7 +61,9 @@ pub fn timer_oneshot(ticks: u32, divider: u8) {
 
 #[inline]
 pub fn timer_deadline_tsc(tsc: u64) {
-    wrmsr(IA32_TSC_DEADLINE, tsc);
+    // SAFETY: IA32_TSC_DEADLINE only arms the local APIC timer to fire at
+    // `tsc`; it exists where the timer was put in TSC-deadline mode.
+    unsafe { wrmsr(IA32_TSC_DEADLINE, tsc) };
 }
 
 pub fn timer_current() -> u32 {

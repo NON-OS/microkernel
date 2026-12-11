@@ -26,7 +26,12 @@ use crate::memory::layout::PAGE_SIZE;
 use crate::memory::paging::types::PagePermissions;
 use crate::memory::proof::{self, CapTag};
 
+/// # Safety
+/// Once, at boot, with `ioapics` the MADT I/O APIC entries: each base is
+/// the register window of a chip.
 pub unsafe fn init(ioapics: &[MadtIoApic], iso: &[MadtIso], nmis: &[MadtNmi]) -> IoApicResult<()> {
+    // SAFETY: the contract of this fn: each base is the window of a chip, which
+    // map_mmio maps uncached before any register is read or written there.
     unsafe {
         if INITIALIZED.swap(true, Ordering::SeqCst) {
             return Err(IoApicError::AlreadyInitialized);

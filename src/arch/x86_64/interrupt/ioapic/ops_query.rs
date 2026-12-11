@@ -23,6 +23,8 @@ use alloc::vec::Vec;
 
 pub fn query(gsi: u32) -> Option<Rte> {
     let (chip, idx) = locate(gsi)?;
+    // SAFETY: chip.mmio is the window init mapped over this chip for the life of the kernel, and
+    // locate keeps idx below its redirection count.
     let (low, high) = unsafe { redtbl_read(chip.mmio, idx) };
     Some(Rte::from_u32s(low, high))
 }
@@ -32,6 +34,8 @@ pub fn snapshot() -> Vec<(u32, Rte)> {
     let chips = IOAPICS.lock();
     for chip in chips.iter().flatten() {
         for i in 0..chip.redirs {
+            // SAFETY: chip.mmio is the window init mapped over this chip for
+            // the kernel life, and i < redirs.
             let (low, high) = unsafe { redtbl_read(chip.mmio, i) };
             out.push((chip.gsi_base + i, Rte::from_u32s(low, high)));
         }

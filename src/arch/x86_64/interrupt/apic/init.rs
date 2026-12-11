@@ -23,7 +23,13 @@ use super::state::*;
 use crate::memory::proof::{self, CapTag};
 use core::sync::atomic::Ordering;
 
+/// # Safety
+/// Once per CPU at bring-up, with interrupts off and the IDT holding gates
+/// for the spurious, error and timer vectors the LVTs name.
 pub unsafe fn init() -> ApicResult<()> {
+    // SAFETY: the contract of this fn. IA32_APIC_BASE only gains its enable bit,
+    // then the x2APIC bit where CPUID offers x2APIC; the LVTs written next
+    // are masked or name vectors with gates.
     unsafe {
         if INITIALIZED.swap(true, Ordering::SeqCst) {
             return Err(ApicError::AlreadyInitialized);
@@ -61,6 +67,9 @@ pub unsafe fn init() -> ApicResult<()> {
     }
 }
 
-pub fn init_apic() -> ApicResult<()> {
+/// # Safety
+/// As init.
+pub unsafe fn init_apic() -> ApicResult<()> {
+    // SAFETY: the contract of this fn, passed on.
     unsafe { init() }
 }

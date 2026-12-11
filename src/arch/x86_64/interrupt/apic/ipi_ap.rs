@@ -91,7 +91,7 @@ fn send_and_settle(apic_id: u32, low: u32, x2: bool) -> ApicResult<()> {
 /// read, and only zero may be written in x2APIC mode.
 fn clear_esr() {
     if X2APIC_MODE.load(Ordering::Acquire) {
-        wrmsr(IA32_X2APIC_ESR, 0);
+        x2apic_write(IA32_X2APIC_ESR, 0);
     } else {
         mmio_w32::<LAPIC_ESR>(0);
     }

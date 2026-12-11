@@ -24,14 +24,41 @@ pub static MMIO_BASE: AtomicU64 = AtomicU64::new(0);
 pub static CACHED_ID: AtomicU32 = AtomicU32::new(0);
 pub static CURRENT_TPR: AtomicU8 = AtomicU8::new(0);
 
+/// Reads MSR `msr`; for the MSRs of the APIC (IA32_APIC_BASE, the x2APIC
+/// range, TSC_DEADLINE, POWER_CTL), present where this module uses them.
 #[inline(always)]
 pub fn rdmsr(msr: u32) -> u64 {
+    // SAFETY: RDMSR at ring 0 changes no state; the module reads only MSRs
+    // the CPU reported (x2APIC in x2APIC mode, TSC_DEADLINE when CPUID has
+    // it). An absent one raises #GP, a fault and not undefined behaviour.
     unsafe { Msr::new(msr).read() }
 }
 
+/// Writes `val` to MSR `msr`.
+///
+/// # Safety
+/// `msr` is one of the local APIC registers (or POWER_CTL / TSC_DEADLINE)
+/// and the write leaves the APIC in a state the kernel interrupt handling
+/// expects: an unmasked LVT names a vector with a gate, an IPI goes only to
+/// a CPU ready for it.
 #[inline(always)]
-pub fn wrmsr(msr: u32, val: u64) {
+pub unsafe fn wrmsr(msr: u32, val: u64) {
+    // SAFETY: WRMSR at ring 0 of an APIC MSR (this fn contract); what the
+    // value does is the caller to answer for.
     unsafe { Msr::new(msr).write(val) }
+}
+
+/// Writes `val` to an x2APIC register, MSRs 0x800..=0x8FF; any other
+/// number is ignored. As the MMIO register of the xAPIC path writes, it only
+/// programs the local APIC of this CPU.
+#[inline(always)]
+pub fn x2apic_write(msr: u32, val: u64) {
+    if (0x800..=0x8FF).contains(&msr) {
+        // SAFETY: an x2APIC register (range checked): the write programs the
+        // local APIC, never paging, segments or memory types. Outside
+        // x2APIC mode it raises #GP, a fault and not undefined behaviour.
+        unsafe { wrmsr(msr, val) }
+    }
 }
 
 #[inline(always)]

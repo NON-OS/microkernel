@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::constants::*;
-use super::state::wrmsr;
+use super::state::x2apic_write;
 
 // Directed-EOI suppression stays off: nothing writes the I/O APIC EOI
 // register, so with it on a level-triggered line would never be released.
@@ -23,10 +23,10 @@ use super::state::wrmsr;
 // default NMI input.
 pub(super) fn init_x2apic() {
     let svr = SVR_APIC_ENABLE as u64 | VEC_SPURIOUS as u64;
-    wrmsr(IA32_X2APIC_SVR, svr);
-    wrmsr(IA32_X2APIC_LVT_LINT0, LVT_MASKED as u64);
-    wrmsr(IA32_X2APIC_LVT_LINT1, LVT_NMI as u64);
-    wrmsr(IA32_X2APIC_LVT_THERM, LVT_MASKED as u64);
-    wrmsr(IA32_X2APIC_LVT_ERROR, LVT_FIXED as u64 | VEC_ERROR as u64);
-    wrmsr(IA32_X2APIC_LVT_TIMER, LVT_MASKED as u64);
+    x2apic_write(IA32_X2APIC_SVR, svr);
+    x2apic_write(IA32_X2APIC_LVT_LINT0, LVT_MASKED as u64);
+    x2apic_write(IA32_X2APIC_LVT_LINT1, LVT_NMI as u64);
+    x2apic_write(IA32_X2APIC_LVT_THERM, LVT_MASKED as u64);
+    x2apic_write(IA32_X2APIC_LVT_ERROR, LVT_FIXED as u64 | VEC_ERROR as u64);
+    x2apic_write(IA32_X2APIC_LVT_TIMER, LVT_MASKED as u64);
 }

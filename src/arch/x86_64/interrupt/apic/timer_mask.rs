@@ -22,7 +22,7 @@ use core::sync::atomic::Ordering;
 pub fn timer_mask() {
     if X2APIC_MODE.load(Ordering::Acquire) {
         let val = rdmsr(IA32_X2APIC_LVT_TIMER) as u32 | LVT_MASKED;
-        wrmsr(IA32_X2APIC_LVT_TIMER, val as u64);
+        x2apic_write(IA32_X2APIC_LVT_TIMER, val as u64);
     } else {
         let val = mmio_r32::<LAPIC_LVT_TIMER>() | LVT_MASKED;
         mmio_w32::<LAPIC_LVT_TIMER>(val);
@@ -32,7 +32,7 @@ pub fn timer_mask() {
 pub fn timer_unmask() {
     if X2APIC_MODE.load(Ordering::Acquire) {
         let val = rdmsr(IA32_X2APIC_LVT_TIMER) as u32 & !LVT_MASKED;
-        wrmsr(IA32_X2APIC_LVT_TIMER, val as u64);
+        x2apic_write(IA32_X2APIC_LVT_TIMER, val as u64);
     } else {
         let val = mmio_r32::<LAPIC_LVT_TIMER>() & !LVT_MASKED;
         mmio_w32::<LAPIC_LVT_TIMER>(val);

@@ -26,6 +26,8 @@ pub fn retarget(gsi: u32, dest_apic_id: u32) -> IoApicResult<()> {
     // is not truncated onto some other CPU; the line goes to one that fits.
     let dest_apic_id = crate::arch::x86_64::interrupt::apic::device_irq_dest(dest_apic_id)
         .ok_or(IoApicError::NoReachableCpu)?;
+    // SAFETY: chip.mmio is the window init mapped over this chip for the life of the kernel, and
+    // locate keeps idx below its redirection count.
     unsafe {
         redtbl_update(chip.mmio, idx, |low, high| {
             (low, (high & !(0xFF << 24)) | ((dest_apic_id & 0xFF) << 24))

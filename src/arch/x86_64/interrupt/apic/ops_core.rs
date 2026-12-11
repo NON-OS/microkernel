@@ -52,7 +52,7 @@ pub fn read_id_internal() -> u32 {
 pub fn set_tpr(priority: u8) {
     CURRENT_TPR.store(priority, Ordering::Release);
     if X2APIC_MODE.load(Ordering::Acquire) {
-        wrmsr(IA32_X2APIC_TPR, priority as u64);
+        x2apic_write(IA32_X2APIC_TPR, priority as u64);
     } else {
         mmio_w32::<LAPIC_TPR>(priority as u32);
     }
@@ -66,7 +66,7 @@ pub fn get_tpr() -> u8 {
 pub fn eoi() {
     crate::process::accounting::bump_total(crate::process::accounting::Total::Interrupts);
     if X2APIC_MODE.load(Ordering::Acquire) {
-        wrmsr(IA32_X2APIC_EOI, 0);
+        x2apic_write(IA32_X2APIC_EOI, 0);
     } else {
         mmio_w32::<LAPIC_EOI>(0);
     }

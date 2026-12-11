@@ -25,7 +25,12 @@ use crate::memory::layout::PAGE_SIZE;
 use crate::memory::paging::types::PagePermissions;
 use crate::memory::proof::{self, CapTag};
 
+/// # Safety
+/// As apic::init, whose xAPIC half this is.
 pub(super) unsafe fn init_xapic() -> ApicResult<()> {
+    // SAFETY: the APIC page named by IA32_APIC_BASE is mapped uncached by
+    // map_apic_mmio before any register is written; the LVTs are masked or
+    // name vectors with gates (the caller contract).
     unsafe {
         let phys = (rdmsr(IA32_APIC_BASE) & 0xFFFF_F000) as u64;
         let va = map_apic_mmio(PhysAddr::new(phys))?;

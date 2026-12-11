@@ -33,6 +33,8 @@ pub(super) fn write_route(gsi: u32, mut rte: Rte) -> IoApicResult<()> {
     rte.dest_apic_id = crate::arch::x86_64::interrupt::apic::device_irq_dest(rte.dest_apic_id)
         .ok_or(IoApicError::NoReachableCpu)?;
     let (low, high) = rte.to_u32s();
+    // SAFETY: chip.mmio is the window init mapped over this chip for the life of the kernel, and
+    // locate keeps idx below its redirection count.
     unsafe {
         redtbl_write(chip.mmio, idx, low, high);
     }

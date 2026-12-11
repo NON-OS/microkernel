@@ -57,6 +57,8 @@ pub fn init_from_acpi() -> Result<usize, ()> {
         return Err(());
     }
     let count = ioapics.len();
+    // SAFETY: the I/O APIC entries come from the MADT of the firmware, so each
+    // base is the register window of a chip; init runs once (it refuses a second).
     unsafe { init(&ioapics, &isos, &nmis) }.map_err(|_| ())?;
     Ok(count)
 }

@@ -20,6 +20,8 @@ use super::super::ops_helpers::locate;
 
 pub fn mask(gsi: u32, masked: bool) -> IoApicResult<()> {
     let (chip, idx) = locate(gsi).ok_or(IoApicError::GsiNotFound)?;
+    // SAFETY: chip.mmio is the window init mapped over this chip for the life of the kernel, and
+    // locate keeps idx below its redirection count.
     unsafe {
         redtbl_update(chip.mmio, idx, |low, high| {
             if masked {
