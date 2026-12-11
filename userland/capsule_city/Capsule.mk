@@ -6,12 +6,14 @@ CAPSULE_BIN_NAME         := city
 CAPSULE_NAMESPACE        := systems.nonos.app.city
 CAPSULE_SERVICE_ENDPOINT := service:5230:app.city
 CAPSULE_REPLY_ENDPOINT   := reply:5231:endpoint.app.city.reply
-# CoreExec|IPC|Memory|FileSystem|GraphicsDisplayQuery|GraphicsSurfaceCreate|
-# AttestRead: FileSystem for the flight recorder logs under /home/.city;
-# AttestRead for the process table unredacted, the attestation registry
-# and the kernel log tail the refusals of the city are read from.
+# CoreExec|Network|IPC|Memory|FileSystem|GraphicsDisplayQuery|
+# GraphicsSurfaceCreate|AttestRead: Network for the line of the Agora to net.nym,
+# which a send needs beside IPC; FileSystem for the flight recorder logs
+# under /home/.city; AttestRead for the process table unredacted, the
+# attestation registry and the kernel log tail the refusals of the city are
+# read from.
 CAPSULE_FEATURE          := nonos-capsule-city
-CAPSULE_REQUIRED_CAPS    := 0x80001859
+CAPSULE_REQUIRED_CAPS    := 0x8000185D
 # Debug, granted only by a build that compiles `capsule-serial-debug`.
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_city

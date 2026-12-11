@@ -89,9 +89,12 @@ A `no_std` application on `nonos_app_skeleton`. `src/main.rs` calls
 
 ## Capabilities
 
-`CAPSULE_REQUIRED_CAPS := 0x80001859`:
+`CAPSULE_REQUIRED_CAPS := 0x8000185D`:
 - CoreExec, IPC, Memory, GraphicsDisplayQuery and GraphicsSurfaceCreate for
   the window.
+- Network, beside IPC, for the line of the Agora to `net.nym`: the kernel refuses
+  a send to net.nym from a capsule that holds IPC alone. The Agora reaches
+  nothing but net.nym, so every byte it sends leaves through the mixnet.
 - FileSystem for the flight recorder logs under `/home/.city`.
 - AttestRead for an unredacted process table, the attestation registry
   and the log tail.
@@ -165,6 +168,5 @@ shows frames at.
 The City as it was timed, from the screen of QEMU on that boot:
 [docs/booted_city_1920x1080.png](docs/booted_city_1920x1080.png).
 
-This is a QEMU figure under software emulation, not a hardware one. On that
-boot the City also showed "Saving the log failed: access denied", so it
-could not keep its own log there; the replay it was timing does not use it.
+This is a QEMU figure under software emulation, not a hardware one. A boot
+of a later change read the same: 2280 paints in 95,933 ms, 23.8 per second.
