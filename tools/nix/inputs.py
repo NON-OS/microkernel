@@ -223,7 +223,12 @@ class Inputs:
         return [f for f in FILES if f.endswith(".rs") and under(f, d) and self.covered(f)]
 
     def add(self, p):
-        if self.covered(p) or (self.capsule and under(p, TRUST)):
+        # A markdown file is kept even inside a directory already read: the
+        # fileset takes *.md out of every directory, so one the Rust names
+        # (a crate `#![doc = include_str!("../README.md")]`) is given to
+        # the build only by being named itself.
+        named_md = p.endswith(".md") and p in FILES
+        if (self.covered(p) and not named_md) or (self.capsule and under(p, TRUST)):
             return
         self.include.add(p)
         if p in FILES:

@@ -19,7 +19,7 @@ not given userland/nonos_dev/templates/rust/src/main.rs, which `nonos dev
 new` copies and templates.rs reads with include_str!. tools/nix/inputs.py
 named the four template directories, then collapsed them into templates/,
 and the nested crate templates/rust, excluded from the build, took its own
-files back. These tests read the committed inputs.json the way
+files back. The tests read the committed inputs.json the way
 tools/nix/src.nix does and ask whether every file the Rust names of a build is in
 the source the build is given."""
 
@@ -38,10 +38,12 @@ def under(p, d):
 
 
 def given(entry, path):
-    """Whether the fileset of src.nix holds `path`: read (include less exclude)
-    or named past the exclusion (md)."""
+    """Whether the fileset of src.nix holds `path`: read (include less exclude,
+    and never markdown), or named past both (md)."""
     if any(under(path, m) for m in entry["md"]):
         return True
+    if path.endswith(".md"):
+        return False
     read = any(under(path, i) for i in entry["include"])
     return read and not any(under(path, x) for x in entry["exclude"])
 
@@ -69,6 +71,18 @@ class NestedCrateFiles(unittest.TestCase):
         entry = INPUTS["userland/capsule_terminal"]
         for f in named(TEMPLATES):
             self.assertTrue(given(entry, f), f)
+
+
+class NamedMarkdown(unittest.TestCase):
+    """The image then stopped at pastel: getrandom 0.3 lib.rs reads
+    `#![doc = include_str!("../README.md")]`, and its directory was already
+    read whole, so the README, as markdown, was taken out of the build."""
+
+    def test_pastel_is_given_the_readme_getrandom_reads(self):
+        lib = ROOT / "userland/upstream-src/getrandom-0.3.1/src/lib.rs"
+        self.assertIn('include_str!("../README.md")', lib.read_text())
+        entry = INPUTS["userland/upstream-src/pastel"]
+        self.assertTrue(given(entry, "userland/upstream-src/getrandom-0.3.1/README.md"))
 
 
 if __name__ == "__main__":
