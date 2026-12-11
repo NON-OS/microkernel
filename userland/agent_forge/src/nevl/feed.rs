@@ -47,6 +47,8 @@ pub enum Feed {
         agent: u16,
         role: u8,
         attempt: u16,
+        /// The engine session that wrote it those of (Tide, from 1); 0 for none.
+        session: u64,
         first: bool,
         last: bool,
         text: String,

@@ -114,6 +114,7 @@ impl Engine for Llama {
             tokens_in: count("prompt_tokens")?,
             tokens_out: count("completion_tokens")?,
             receipt: None,
+            session: 0,
         })
     }
 }

@@ -24,7 +24,7 @@ body = "task u32, agent u16, attempt u16, base u8[32]"
 [kinds.tokens]
 number = 0x0107
 source = 1
-body = "task u32, agent u16, role u8, attempt u16, first flag, last flag, text text"
+body = "task u32, agent u16, role u8, attempt u16, session u64, first flag, last flag, text text"
 
 [kinds.writing]
 number = 0x0108

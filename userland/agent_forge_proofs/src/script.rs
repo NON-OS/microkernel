@@ -58,6 +58,6 @@ impl Engine for Script {
         let list =
             self.answers.get(ask.model).ok_or(EngineError::UnknownModel(ask.model.into()))?;
         let text = list.get(n).or(list.last()).cloned().unwrap_or_default();
-        Ok(Answer { text, tokens_in: COST / 2, tokens_out: COST / 2, receipt: None })
+        Ok(Answer { text, tokens_in: COST / 2, tokens_out: COST / 2, receipt: None, session: 0 })
     }
 }

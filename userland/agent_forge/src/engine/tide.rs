@@ -121,6 +121,9 @@ impl Engine for Tide {
             tokens_in: input.len() as u64,
             tokens_out: out.len() as u64,
             receipt: Some(receipt),
+            // This engine is the forge, made for this one question and
+            // gone after it; no engine_agent record ever names its session.
+            session: 0,
         })
     }
 }

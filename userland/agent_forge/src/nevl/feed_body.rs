@@ -38,9 +38,15 @@ impl Feed {
             Feed::Attempt { task, agent, attempt, base } => {
                 b.u32(*task).u16(*agent).u16(*attempt).bytes(base)
             }
-            Feed::Tokens { task, agent, role, attempt, first, last, text } => {
-                b.u32(*task).u16(*agent).u8(*role).u16(*attempt).flag(*first).flag(*last).text(text)
-            }
+            Feed::Tokens { task, agent, role, attempt, session, first, last, text } => b
+                .u32(*task)
+                .u16(*agent)
+                .u8(*role)
+                .u16(*attempt)
+                .u64(*session)
+                .flag(*first)
+                .flag(*last)
+                .text(text),
             Feed::Writing { task, agent, attempt, path } => {
                 b.u32(*task).u16(*agent).u16(*attempt).text(path)
             }

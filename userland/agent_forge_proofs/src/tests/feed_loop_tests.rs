@@ -104,6 +104,11 @@ fn a_run_feeds_the_city_what_it_did_in_order() {
         })
         .collect();
     assert_eq!(said, GOOD, "the coder's second answer, as it was given");
+    let sessions = feed.iter().filter_map(|f| match f {
+        Feed::Tokens { session, .. } => Some(*session),
+        _ => None,
+    });
+    assert!(sessions.into_iter().all(|s| s == 0), "a script is no engine.tide session");
 }
 
 #[test]

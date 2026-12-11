@@ -56,6 +56,7 @@ pub fn read_feed(kind: u16, body: &[u8]) -> Option<Result<Feed, String>> {
                 agent: r.u16()?,
                 role: r.closed(3)?,
                 attempt: r.u16()?,
+                session: r.u64()?,
                 first: r.flag()?,
                 last: r.flag()?,
                 text: r.text()?,

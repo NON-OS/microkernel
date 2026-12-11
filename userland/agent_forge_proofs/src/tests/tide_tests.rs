@@ -49,6 +49,7 @@ fn an_answer_repeats_for_one_seed_and_its_receipt_names_the_run() {
     let b = t.ask(&ask(&messages, 1, 0)).unwrap_or_else(|e| panic!("{e}"));
     assert_eq!(a, b, "deterministic mode: one question, one answer");
     assert!(a.receipt.is_some());
+    assert_eq!(a.session, 0, "the forge's own engine is no engine.tide session to join");
     assert!((1..=6).contains(&a.tokens_out), "{}", a.tokens_out);
     let g = Gguf::parse(&bytes).unwrap_or_else(|e| panic!("{e:?}"));
     let v = Vocab::read(&g).unwrap_or_else(|e| panic!("{e:?}"));

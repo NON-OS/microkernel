@@ -78,9 +78,9 @@ impl<E: Engine> Work<'_, '_, E> {
             temperature_milli: heat(n, self.rec.project().runs[usize::from(i)].repeats),
             seed: self.cfg.seed + u64::from(n),
         };
-        let (text, tokens, receipt) = match self.engine.ask(&ask) {
-            Ok(a) => (a.text, a.tokens_in + a.tokens_out, a.receipt),
-            Err(e) => (format!("(the engine failed: {e})"), 0, None),
+        let (text, tokens, (receipt, session)) = match self.engine.ask(&ask) {
+            Ok(a) => (a.text, a.tokens_in + a.tokens_out, (a.receipt, a.session)),
+            Err(e) => (format!("(the engine failed: {e})"), 0, (None, 0)),
         };
         let who = format!(
             "{}-{}-{n}",
@@ -88,7 +88,7 @@ impl<E: Engine> Work<'_, '_, E> {
             String::from_utf8_lossy(&self.graph.tasks[usize::from(i)].id)
         );
         self.talks = keep(&self.dir, self.talks, &who, messages, &text, receipt)?;
-        said(self, i, n, role, &text)?;
+        said(self, (i, n, role), session, &text)?;
         self.spent(i, n, tokens, since)?;
         Ok(match self.over(i)? {
             true => Step::Ended,

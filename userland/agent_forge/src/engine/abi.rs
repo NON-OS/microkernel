@@ -77,6 +77,11 @@ pub struct Answer {
     /// The receipt of the engine for the answer, by its digest, where the engine
     /// gives one (Tide receipt_v1).
     pub receipt: Option<[u8; 32]>,
+    /// The engine.tide session that made the answer, as its open_session
+    /// numbered it (from 1): what its `engine_agent` records name. 0 when no
+    /// engine.tide session made it: llama.cpp, a script, or Tide run in the
+    /// the process of the forge, which writes no engine_agent records.
+    pub session: u64,
 }
 
 #[derive(Debug)]

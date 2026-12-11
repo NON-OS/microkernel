@@ -46,6 +46,7 @@ fn every() -> Vec<Feed> {
             agent: 1,
             role: 1,
             attempt: 2,
+            session: 0x0102_0304_0506_0708,
             first: true,
             last: false,
             text: long,

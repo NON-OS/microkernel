@@ -32,9 +32,8 @@ pub const CODER: u16 = Role::Coder as u16;
 /// as they come: each at most the length of a text, cut on a character.
 pub fn said<E: Engine>(
     w: &mut Work<E>,
-    i: u16,
-    n: u16,
-    role: Role,
+    (i, n, role): (u16, u16, Role),
+    session: u64,
     text: &str,
 ) -> Result<(), ForgeError> {
     let mut parts = Vec::new();
@@ -51,6 +50,7 @@ pub fn said<E: Engine>(
             agent: role as u16,
             role: role as u8,
             attempt: n,
+            session,
             first: k == 0,
             last: k == last,
             text: part.to_string(),
