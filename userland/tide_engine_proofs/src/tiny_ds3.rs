@@ -76,9 +76,29 @@ pub fn model(seed: u64) -> Vec<u8> {
 }
 
 /// The same model with each `attn_kv_b` written as `attn_k_b`, the K rows
-/// of each head transposed, and `attn_v_b`, the V rows of each head.
+/// of each head transposed, and `attn_v_b`, the V rows of each head, and
+/// the shape keys as a converter for absorbed attention writes them: one
+/// KV head, the latent widths, and the head widths as the `_mla` keys.
 pub fn split(seed: u64) -> Vec<u8> {
-    let (meta, mut ts) = pieces3(seed);
+    split_edited(seed, &|_| {})
+}
+
+/// A model metadata: (key, value) in the order written.
+pub type Metas = Vec<(&'static str, Meta)>;
+
+/// `split` with its metadata passed through `edit` before it is written.
+pub fn split_edited(seed: u64, edit: &dyn Fn(&mut Metas)) -> Vec<u8> {
+    let (mut meta, mut ts) = pieces3(seed);
+    let shape =
+        ["head_count_kv", "key_length", "value_length"].map(|k| format!("deepseek2.attention.{k}"));
+    meta.retain(|(k, _)| !shape.iter().any(|s| s == k));
+    meta.extend([
+        ("deepseek2.attention.head_count_kv", Meta::U32(1)),
+        ("deepseek2.attention.key_length", Meta::U32((RANK + ROT) as u32)),
+        ("deepseek2.attention.value_length", Meta::U32(RANK as u32)),
+        ("deepseek2.attention.key_length_mla", Meta::U32(HEAD_K as u32)),
+        ("deepseek2.attention.value_length_mla", Meta::U32(HEAD_V as u32)),
+    ]);
     let (rank, nope, hv) = (RANK as usize, (HEAD_K - ROT) as usize, HEAD_V as usize);
     let whole: Vec<Tensor> = ts.extract_if(.., |x| x.name.ends_with(".attn_kv_b.weight")).collect();
     for x in whole {
@@ -94,5 +114,6 @@ pub fn split(seed: u64) -> Vec<u8> {
         ts.push(t(name("attn_v_b"), &[RANK, hv as u64, HEADS], 0, f32s(&v)));
     }
     order(&mut ts);
+    edit(&mut meta);
     gguf(&meta, &ts)
 }
