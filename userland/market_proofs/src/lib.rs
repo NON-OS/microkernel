@@ -65,7 +65,7 @@ pub mod reviews_pool;
 pub mod reviews_status;
 #[path = "../../capsule_market/src/reviews/writer.rs"]
 pub mod reviews_writer;
-use {reviews_book as book, reviews_pool as pool};
+use {reviews_book as book, reviews_pool as pool, reviews_writer as writer};
 #[cfg(test)]
 mod review_book_tests;
 // What the market keeps of local listings on disk, its pure part (local_keep/).
