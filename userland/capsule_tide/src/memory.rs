@@ -78,14 +78,6 @@ pub fn init() -> Option<Sized> {
                     heap >> 20,
                     refused(e)
                 ));
-                if let Some(made) = largest(heap as usize) {
-                    say(format_args!(
-                        "[TIDE] tier {}: the largest heap made is {} MiB\n",
-                        class.name,
-                        made >> 20
-                    ));
-                    return Some(Sized { budget: made / 2, class: None });
-                }
             }
             Err(_) => say(format_args!(
                 "[TIDE] tier {}: a heap of {} MiB is past the address space\n",
@@ -116,19 +108,4 @@ fn refused(e: HeapError) -> &'static str {
         HeapError::MmapFailed => "the kernel mapped no such region",
         HeapError::NotInitialized | HeapError::NotContiguous => "the region was not one run",
     }
-}
-
-/// The largest heap below `refused` bytes the kernel makes, stepping down by
-/// 128 MiB: what the machine can give the engine when the heap of its class was
-/// refused, said so the memory of the class can be checked against it.
-fn largest(refused: usize) -> Option<usize> {
-    const STEP: usize = 128 << 20;
-    let mut size = refused.saturating_sub(STEP);
-    while size >= crate::text::HEAP_MIN {
-        if heap_init_sized(size).is_ok() {
-            return Some(size);
-        }
-        size -= STEP;
-    }
-    None
 }
