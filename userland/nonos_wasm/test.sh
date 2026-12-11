@@ -15,7 +15,7 @@ WORK="$(cd "$WORK" && pwd)"
 rustup target list --installed 2>/dev/null | grep -qx wasm32-wasip1 ||
 	{ echo "test.sh: needs rustup target add wasm32-wasip1" >&2; exit 1; }
 
-NONOS_CC=cc "$HERE/build.sh" "$WORK/host" > /dev/null
+NONOS_CC=cc bash "$HERE/build.sh" "$WORK/host" > /dev/null
 WASM="$WORK/host/bin/wasm"
 for t in wasi_check exit_code; do
 	rustc --edition 2021 -O --target wasm32-wasip1 "$HERE/test/$t.rs" -o "$WORK/$t.wasm"

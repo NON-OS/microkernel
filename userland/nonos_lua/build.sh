@@ -66,7 +66,7 @@ for c in "$SRC"/*.c; do
 done
 "$CC" -c -O2 -std=gnu11 -Wall -Wextra -Werror -I "$SRC" -I "$HERE/suite" -o "$OUT/obj/runner.o" "$HERE/suite/runner.c"
 "$CC" -c -O2 -I "$HERE/suite" -o "$OUT/obj/suite_data.o" "$OUT/obj/suite_data.c"
-[ "$ARCH" = linux ] || "$HERE/check-object.sh" "$ARCH" "$OUT"/obj/*.o
+[ "$ARCH" = linux ] || bash "$HERE/check-object.sh" "$ARCH" "$OUT"/obj/*.o
 
 rm -f "$OUT/liblua.a"
 lib=()
@@ -79,7 +79,7 @@ link() { # NAME OBJECTS...
 	shift
 	rm -f "$OUT/$name"
 	"$CC" -o "$OUT/$name.unchecked" "$@" "$OUT/liblua.a"
-	[ "$ARCH" = linux ] || "$HERE/check-built.sh" "$OUT/$name.unchecked" "$SYSROOT" "$ARCH"
+	[ "$ARCH" = linux ] || bash "$HERE/check-built.sh" "$OUT/$name.unchecked" "$SYSROOT" "$ARCH"
 	mv "$OUT/$name.unchecked" "$OUT/$name"
 }
 link lua "$OUT/obj/lua.o"
