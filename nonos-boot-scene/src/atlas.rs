@@ -22,8 +22,8 @@ use alloc::vec::Vec;
 
 use crate::glyphs::distance;
 
-const AW: usize = 40;
-const AH: usize = 56;
+pub const AW: usize = 40;
+pub const AH: usize = 56;
 /// The box the samples span, in glyph grid units: x from -1 to 9, y from
 /// -1 to 13.
 const X0: f32 = -1.0;
@@ -48,6 +48,12 @@ impl Atlas {
             }
         }
         Atlas { d }
+    }
+
+    /// The distances as bytes, sixteenths of a grid unit, for the integer
+    /// path: glyph by glyph, row by row.
+    pub fn bytes(&self) -> Vec<u8> {
+        self.d.iter().map(|&d| (d * 16.0).clamp(0.0, 255.0) as u8).collect()
     }
 
     /// Distance from (x, y), in glyph grid units, to the strokes of digit

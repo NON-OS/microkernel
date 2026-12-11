@@ -59,19 +59,45 @@ half size from a distance field atlas of the glyphs (`atlas.rs`), working
 each character cell out once (`cell.rs`), and runs the lens passes on a
 quarter size buffer. The opening slides the baked mark up into place.
 
+## The runtime path
+
+The loader carries the mark baked on the host (`pack.rs`, feature `bake`)
+as a tile of 512 by 512 pixels: per pixel the reflected direction in two
+bytes, fresnel, coverage, occlusion, key light, inlay, place across the
+face and glow, each row stored as differences and the whole deflated, 194
+KiB (`tile.rs`). A frame (`runtime.rs`) then works in integers:
+
+- `relight.rs` lights the tile from a 64 by 64 table of the studio by
+  reflected direction and per frame tables of the sweep band and the glow,
+  in 4096ths of a unit of light, with no transcendental function a pixel;
+- `fastfield.rs` draws the cipher field at a quarter of the frame: each
+  plane met once a row, the position stepping by a fixed point add, a cell
+  worked out once when the row enters it, a stroke a byte of the glyph
+  distance atlas through the ink table of its plane; `backlight.rs` adds
+  the light behind the mark from column and row tables;
+- both are toned once at their own size, and `composite.rs` scales them
+  onto the frame, three channels to a word in 16 bit lanes so one multiply
+  blends all three.
+
 ## Cost
 
-`cargo test --release --test frame_time -- --ignored --nocapture`, one core
-of a 2.1 GHz Xeon, with hardware floating point:
+One core of a 2.1 GHz Xeon. The reference renderer
+(`tests/frame_time.rs`, on demand):
 
 | | bake, once | frame, p50 | frame, p99 |
 |---|---|---|---|
 | 1920x1080 | 1.96 s | 227 ms | 283 ms |
 | 3840x2160 | 7.3 s | 827 ms | 909 ms |
 
-A frame marched in full took 3.3 s at 1080p and 13 s at 4K. The loader
-budget is 16 ms a frame at 1080p and no wall time added to the boot, on a
-UEFI target whose floating point is in software. The steps from here: the
-frame in fixed point and in vector lanes, the bake on an application
-processor while the boot processor verifies, and the lens passes at an
-eighth of the size.
+The runtime path from the tile (`tests/runtime.rs`, feature `bake`):
+
+| | frame, p50 | frame, p99 |
+|---|---|---|
+| 1920x1080 | 16.6 ms | 29 ms |
+| 3840x2160 | 55 ms | 92 ms |
+
+The runtime frame is within 24 to 25 dB PSNR of the reference at the same
+moment; the difference is the lens passes the runtime does not run yet and
+the cipher field at a quarter of the size. The loader budget is a p99
+under 8 ms at 1080p and 16 ms at 4K: the screen pass at 4K and the
+quarter size field are where the rest goes.

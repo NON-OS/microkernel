@@ -7,8 +7,13 @@ name = "nonos-boot-scene"
 version = "0.1.0"
 dependencies = [
  "nonos-brand-spec",
+ "nonos_inflate",
 ]
 
 [[package]]
 name = "nonos-brand-spec"
 version = "0.1.0"
+
+[[package]]
+name = "nonos_inflate"
+version = "0.3.0"

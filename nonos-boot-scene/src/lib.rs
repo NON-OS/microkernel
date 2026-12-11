@@ -25,23 +25,34 @@ extern crate alloc;
 
 pub mod approx;
 mod atlas;
+mod backlight;
 pub mod bake;
 pub mod beat;
 mod cell;
 mod cipher;
+mod composite;
+#[cfg(feature = "bake")]
+mod deflate;
+mod fastfield;
 pub mod frame;
 mod front;
 pub mod glyphs;
 pub mod light;
 pub mod look;
 pub mod math;
+#[cfg(feature = "bake")]
+pub mod pack;
+mod pack_span;
 pub mod particles;
 mod post;
 pub mod ray;
 mod rays;
+pub mod relight;
+pub mod runtime;
 pub mod scene;
 pub mod solid;
 mod sprites;
+pub mod tile;
 
 pub use atlas::Atlas;
 pub use beat::{Beat, Moment};

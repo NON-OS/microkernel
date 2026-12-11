@@ -25,6 +25,13 @@ use crate::solid::Pose;
 /// The studio the mark reflects: a long softbox overhead, a tall one to the
 /// left, a cyan strip behind, black elsewhere.
 pub fn studio(look: &Look, r: V3) -> V3 {
+    let (white, back) = studio_parts(r);
+    v3(white, white, white * 1.04) + look.light * (back * (0.6 + 1.2 * look.energy))
+}
+
+/// The studio along `r` in its two parts: the white of the softboxes and
+/// the card, and the cyan strip behind before its colour and strength.
+pub fn studio_parts(r: V3) -> (f32, f32) {
     let soft = |v: f32, e0: f32, e1: f32| ((v - e0) / (e1 - e0)).clamp(0.0, 1.0);
     let top = soft(r.y, 0.50, 0.80) * soft(0.75 - r.x.abs(), 0.0, 0.25) * 2.6;
     /* A large dim card behind the camera, brighter toward its top: the
@@ -33,8 +40,7 @@ pub fn studio(look: &Look, r: V3) -> V3 {
     let left =
         soft(-r.x, 0.55, 0.80) * soft(0.45 - r.y.abs(), 0.0, 0.2) * soft(-r.z, -0.2, 0.3) * 0.9;
     let back = soft(r.z, 0.55, 0.85) * soft(0.5 - r.y.abs(), 0.0, 0.3);
-    let white = top + left + card;
-    v3(white, white, white * 1.04) + look.light * (back * (0.6 + 1.2 * look.energy))
+    (top + left + card, back)
 }
 
 /// What lighting needs of a point on the mark, worked out once: where it

@@ -22,8 +22,14 @@ test-lane = true
 [lib]
 path = "src/lib.rs"
 
+[features]
+# The host side: bake the mark and pack its tile (src/pack.rs).
+bake = []
+
 [dependencies]
 nonos-brand-spec = { path = "../nonos-brand-spec" }
+# Decodes the mark tile the loader carries.
+nonos_inflate = { path = "../userland/inflate" }
 
 [profile.test]
 opt-level = 3
