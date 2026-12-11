@@ -18,7 +18,7 @@
 //! in CSR3 and CSR4 and in each descriptor, so a grant the broker placed
 //! higher would be truncated by the part and written somewhere else.
 
-use nonos_libc::{mk_dma_map, DmaMapOut, MK_DMA_MAP_DMA32};
+use nonos_libc::{slice::into::dma_map_into, DmaMapOut, MK_DMA_MAP_DMA32};
 
 /// The direction bits the broker learns with each grant: the part only
 /// reads a transmit buffer and only writes a receive one. A broker without
@@ -33,7 +33,7 @@ const DMA32_CEILING: u64 = 1 << 32;
 fn map(device_id: u64, epoch: u64, bytes: u64, flags: u32) -> Result<DmaMapOut, i64> {
     let mut out = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
     let length = (bytes + PAGE_MASK) & !PAGE_MASK;
-    let r = mk_dma_map(device_id, epoch, length, flags | MK_DMA_MAP_DMA32, &mut out);
+    let r = dma_map_into(device_id, epoch, length, flags | MK_DMA_MAP_DMA32, &mut out);
     if r < 0 {
         return Err(r);
     }
