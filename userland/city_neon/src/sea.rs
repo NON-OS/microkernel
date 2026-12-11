@@ -74,10 +74,15 @@ impl Sea {
             self.texels.extend((0..g.w * g.h).map(|i| texel(view, i % g.w, i / g.w)));
             self.key = Some(key);
         }
-        for (i, &(depth, albedo, emit)) in self.texels.iter().enumerate() {
-            if g.kind[i] == kind::SKY {
-                (g.depth[i], g.kind[i], g.albedo[i], g.emit[i]) =
-                    (depth, kind::STREET, albedo, emit);
+        // Zipped, not indexed: no bounds check a pixel, over every pixel.
+        let px = g
+            .kind
+            .iter_mut()
+            .zip(g.depth.iter_mut())
+            .zip(g.albedo.iter_mut().zip(g.emit.iter_mut()));
+        for (((k, d), (a, e)), &(depth, albedo, emit)) in px.zip(&self.texels) {
+            if *k == kind::SKY {
+                (*d, *k, *a, *e) = (depth, kind::STREET, albedo, emit);
             }
         }
     }
