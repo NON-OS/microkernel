@@ -43,6 +43,27 @@ theorem addrB_putV (t : Tables) (s : SlotRef) (v : Option Cap) (y : SlotRef) :
     split <;> simp [addrB_linkV, addrB_setSlot, h1]
   · rfl
 
+theorem okB_linkV (t : Tables) (x : SlotRef) (pid h : Std.U32) :
+    okB (linkV t x) pid h = okB t pid h := by
+  unfold linkV
+  split
+  · rfl
+  · split
+    · simp only [okB_setLink]; split <;> simp [okB_setLink]
+    · rfl
+
+theorem okB_putV (t : Tables) (s : SlotRef) (v : Option Cap) (pid h : Std.U32) :
+    okB (putV t s v) pid h = okB t pid h := by
+  unfold putV
+  split
+  · simp only
+    have h1 : okB (if (cell t s).isSome then unlinkV t s else t) pid h = okB t pid h := by
+      split
+      · exact okB_unlinkV t s pid h
+      · rfl
+    split <;> simp [okB_linkV, okB_setSlot, h1]
+  · rfl
+
 /-- `fr` children, by position. -/
 noncomputable def Kids (t0 u : Tables) (fr : SlotRef) : Finset (Nat × Nat) :=
   (Pos t0).filter (fun q => ∃ y, key y = q ∧ parV u y = some fr)
@@ -54,15 +75,18 @@ def Moved (u0 u : Tables) (fr : SlotRef) (tp : Option SlotRef) : Prop :=
 
 theorem reparent_loop_spec (u0 : Tables) (fr : SlotRef) (tp : Option SlotRef) (u : Tables)
     (O : IdxOk u) (hm : Moved u0 u fr tp) (hr : SameRows u0 u)
+    (hokr : ∀ pid h, okB u pid h = okB u0 pid h)
     (hto : ∀ z, tp = some z → addrB u z = true ∧ z ≠ fr ∧ ¬ DescV u z fr) :
     capabilities.core.slot.reparent_loop u fr tp ⦃ r =>
-      IdxOk r ∧ Moved u0 r fr tp ∧ SameRows u0 r ∧ (∀ y, parV r y ≠ some fr) ⦄ := by
+      IdxOk r ∧ Moved u0 r fr tp ∧ SameRows u0 r ∧ (∀ pid h, okB r pid h = okB u0 pid h) ∧
+      (∀ y, parV r y ≠ some fr) ⦄ := by
   unfold capabilities.core.slot.reparent_loop
   apply loop.spec_decr_nat
     (measure := fun st : Tables => (Kids u0 st fr).card)
     (inv := fun st : Tables => IdxOk st ∧ Moved u0 st fr tp ∧ SameRows u0 st ∧
+      (∀ pid h, okB st pid h = okB u0 pid h) ∧
       ∀ z, tp = some z → addrB st z = true ∧ z ≠ fr ∧ ¬ DescV st z fr)
-  · intro st ⟨Os, hms, hrs, htos⟩
+  · intro st ⟨Os, hms, hrs, hoks, htos⟩
     have hb : ∀ c (kc : Cap), (lnk st fr).first = some c → cell st c = some kc →
         capabilities.core.slot.reparent_loop.body fr tp st =
           ok (cont (putV st c (some { kc with parent := tp }))) := fun c kc hf hc => by
@@ -71,7 +95,7 @@ theorem reparent_loop_spec (u0 : Tables) (fr : SlotRef) (tp : Option SlotRef) (u
     rcases hf : (lnk st fr).first with _ | c
     · unfold capabilities.core.slot.reparent_loop.body
       rw [at_spec]; simp only [bind_tc_ok, hf, WP.spec_ok]
-      exact ⟨Os, hms, hrs, fun y => first_none_leaf Os.inv hf y⟩
+      exact ⟨Os, hms, hrs, hoks, fun y => first_none_leaf Os.inv hf y⟩
     · have hpc := first_child Os.inv hf
       obtain ⟨kc, hkc⟩ : ∃ kc, cell st c = some kc := Option.ne_none_iff_exists'.mp (cell_of_parV hpc)
       rw [hb c kc hf hkc]
@@ -90,7 +114,8 @@ theorem reparent_loop_spec (u0 : Tables) (fr : SlotRef) (tp : Option SlotRef) (u
         obtain ⟨-, -, hd⟩ := htos z hz
         refine ⟨fun e => hd (e ▸ DescV.child hpc), fun h => hd (descV_trans h (DescV.child hpc))⟩
       refine ⟨⟨idxOk_reparent_pass Os hpc hkc tp (fun z hz =>
-          ⟨(htos z hz).1, (hzc z hz).1, (hzc z hz).2⟩), ?_, rows_trans hrs (rows_putV _ _ _), ?_⟩, ?_⟩
+          ⟨(htos z hz).1, (hzc z hz).1, (hzc z hz).2⟩), ?_, rows_trans hrs (rows_putV _ _ _),
+          fun pid h => by rw [okB_putV]; exact hoks pid h, ?_⟩, ?_⟩
       · intro y
         rw [hcell]
         split
@@ -125,17 +150,19 @@ theorem reparent_loop_spec (u0 : Tables) (fr : SlotRef) (tp : Option SlotRef) (u
           split at hwp
           · exact absurd hwp htpfr
           · exact Finset.mem_filter.2 ⟨hq, w, hw, hwp⟩
-  · exact ⟨O, hm, hr, hto⟩
+  · exact ⟨O, hm, hr, hokr, hto⟩
 
 /-- **`reparent` over a well-formed index.** -/
 theorem reparent_spec (u : Tables) (fr : SlotRef) (tp : Option SlotRef) (O : IdxOk u)
     (hto : ∀ z, tp = some z → addrB u z = true ∧ z ≠ fr ∧ ¬ DescV u z fr) :
     capabilities.core.slot.reparent u fr tp ⦃ r =>
-      IdxOk r ∧ SameRows u r ∧ ∀ y, cell r y = (cell u y).map (repoint fr tp) ⦄ := by
+      IdxOk r ∧ SameRows u r ∧ (∀ pid h, okB r pid h = okB u pid h) ∧
+      ∀ y, cell r y = (cell u y).map (repoint fr tp) ⦄ := by
   unfold capabilities.core.slot.reparent
-  apply WP.spec_mono (reparent_loop_spec u fr tp u O (fun _ => Or.inl rfl) (rows_refl u) hto)
-  rintro r ⟨Or, hm, hrows, hno⟩
-  refine ⟨Or, hrows, fun y => ?_⟩
+  apply WP.spec_mono (reparent_loop_spec u fr tp u O (fun _ => Or.inl rfl) (rows_refl u)
+    (fun _ _ => rfl) hto)
+  rintro r ⟨Or, hm, hrows, hoks, hno⟩
+  refine ⟨Or, hrows, hoks, fun y => ?_⟩
   rcases hm y with h | ⟨k, h1, h2, h3⟩
   · rw [h]
     cases e : cell u y with
