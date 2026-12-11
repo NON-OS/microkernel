@@ -4,6 +4,8 @@ How a NONOS machine performs, measured on booted images.
 
 - [Platform records](records.md): boot, install, Linux program start,
   network and storage, each with its command, target and last figure.
+- [Desktop records](../desktop/records.md): input to photon, frame time per
+  City look, app start and the City at 4K 60.
 
 ## Taking the figures
 
@@ -32,4 +34,4 @@ The tool parsing and figures are held on the host without a boot:
 python3 -m pytest -q tools/nonos_records
 ```
 
-On a 4-core cloud container at 41c69c7495: 15 passed in 0.6 s.
+On a 4-core cloud container: 15 passed in 0.6 s.

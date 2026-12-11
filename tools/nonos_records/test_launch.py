@@ -40,6 +40,19 @@ class Launch(unittest.TestCase):
         self.assertEqual((fig["n"], fig["p50"], fig["p99"], fig["max"]), (2, 12.5, 20.0, 20.0))
         self.assertIsNone(launch.figure(exit_line(4, status="2")))
 
+    def test_each_first_frame_is_a_start_by_its_name(self):
+        frame = lambda name, us: LINE.format(name=name, end="frame", tail="").replace(
+            "total=1000", f"total={us}")
+        text = (frame("app.terminal", 41_500) + exit_line(9) + frame("app.clock", 8_000)
+                + frame("app.terminal", 38_000) + "[LAUNCH] app.files total=9 end=displaced\n")
+        self.assertEqual(launch.framed(text),
+                         [("app.terminal", 41.5), ("app.clock", 8.0), ("app.terminal", 38.0)])
+        got = launch.starts(text)
+        self.assertEqual(sorted(got), ["first_frame.app.clock", "first_frame.app.terminal"])
+        term = got["first_frame.app.terminal"]
+        self.assertEqual((term["n"], term["p50"], term["max"], term["unit"]), (2, 38.0, 41.5, "ms"))
+        self.assertEqual(launch.starts(exit_line(4)), {})
+
     def test_the_rank_is_the_probes(self):
         ms = list(range(1, 201))
         self.assertEqual([launch.percentile(ms, p) for p in (50, 99, 100)], [100, 198, 200])
