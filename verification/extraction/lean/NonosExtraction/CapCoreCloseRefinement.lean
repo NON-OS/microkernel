@@ -1,0 +1,65 @@
+/-
+NONOS Operating System
+Copyright (C) 2026 NONOS Contributors
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option) any
+later version. See <https://www.gnu.org/licenses/>.
+
+**Closing a table**, on the extracted `close` of
+`src/capabilities/core/life.rs`, which the last member `leave` calls.
+`close` deletes every capability the table holds through `step`, one
+Delete per occupied slot, and falls back to reparenting and clearing the
+slot by hand only when a Delete is refused.
+
+`delete_succeeds`: a Delete of an occupied slot answers `Ok` whenever the
+step clock is not spent, over a well-formed index. So while the clock has
+room for one tick per slot, the fallback never runs and every slot goes
+through a `Step.delete` (`delete_refines`).
+-/
+
+import NonosExtraction.CapCoreLeaveRefinement
+
+open Aeneas Aeneas.Std Result ControlFlow
+open nonos_m_capabilities_core_step
+
+set_option linter.hashCommand false
+set_option linter.unusedSimpArgs false
+namespace NonosExtraction.CapCoreView
+
+/-- A Delete of an occupied slot succeeds while the clock is not spent. -/
+theorem delete_succeeds (t : Tables) (clock : Std.U64) (c h : Std.U32) (k : Cap)
+    (O : IdxOk t) (hpa : ParAddr t) (hsz : 2 * total t + 2 ≤ Usize.max)
+    (hk : cell t ⟨c, h⟩ = some k) (hclk : clock.val + 1 ≤ U64.max) :
+    capabilities.core.relink.delete t clock c h ⦃ r => r.1 = .Ok () ⦄ := by
+  unfold capabilities.core.relink.delete
+  have hok : okB t c h = true := okB_of_cell (t := t) (x := ⟨c, h⟩) (by rw [hk]; simp)
+  simp only [handle_ok_spec, get_spec, bind_tc_ok, lift, hok, Bool.not_true, Bool.false_eq_true,
+    if_false]
+  rw [hk]; simp only
+  obtain ⟨n, hn1⟩ : ∃ n, U64.checked_add clock 1#u64 = some n := by
+    cases e : U64.checked_add clock 1#u64 with
+    | none =>
+      exfalso
+      have := U64.checked_add_bv_spec clock 1#u64
+      rw [e] at this; simp at this; scalar_tac
+    | some n => exact ⟨n, rfl⟩
+  simp only [hn1, Option.isNone_some, Bool.false_eq_true, if_false, if_true]
+  rw [if_neg (by simp)]
+  have hto : ∀ z, k.parent = some z →
+      addrB t z = true ∧ z ≠ ⟨c, h⟩ ∧ ¬ DescV t z ⟨c, h⟩ := by
+    intro z hz
+    have hpz : parV t ⟨c, h⟩ = some z := by unfold parV; rw [hk]; exact hz
+    exact ⟨hpa _ _ hpz, fun e => O.acyc _ (e ▸ DescV.child hpz),
+      fun hd => O.acyc _ (descV_trans hd (DescV.child hpz))⟩
+  step with reparent_spec t ⟨c, h⟩ k.parent O hto hsz
+  simp only [b2_post1, if_true]
+  simp only [put_spec, bind_tc_ok]
+  unfold capabilities.core.relink.tick
+  simp only [lift, hn1, bind_tc_ok]
+  rfl
+
+#print axioms delete_succeeds
+
+end NonosExtraction.CapCoreView
