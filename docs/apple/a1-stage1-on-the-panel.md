@@ -21,6 +21,10 @@ the run, and copy the file to a USB drive or to the Mac.
 
 ## Installing it, once
 
+The lab run installs it with `nonos-install-mac`, step by step in
+[install-a1-dev.md](install-a1-dev.md). The manual steps below are what the
+installer and its recoveryOS script do.
+
 The stage is installed as the boot object of a second macOS installation,
 in its own volume group, with that group alone set to Permissive Security.
 The macOS installation the machine already has is not changed and stays
