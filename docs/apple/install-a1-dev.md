@@ -82,17 +82,20 @@ drive or by any other means, and write down the SHA-256. The two `.seed` files s
    unpack the source and build the development installer:
 
         A1=~/Desktop/A1
-        mkdir ~/nonos && tar xzf "$A1/nonos-src.tar.gz" -C ~/nonos
-        cd ~/nonos/tools/nonos-install-mac
+        mkdir ~/nonos-a1 && tar xzf "$A1/nonos-src.tar.gz" -C ~/nonos-a1
+        cd ~/nonos-a1/tools/nonos-install-mac
         NONOS_TRUST_ANCHOR_PUBKEY="$A1/ed25519.pub" \
         NONOS_MLDSA65_PUBKEY="$A1/mldsa65.pub" \
         SDKROOT=$(xcrun --sdk macosx26.5 --show-sdk-path) \
             cargo build --release --features dev-trust
 
-   `SDKROOT` names the macOS 26.5 SDK: with the macOS 27 beta SDK selected,
-   the 26.6 linker fails to link the installer.
+   `SDKROOT` must name the macOS 26.5 SDK. With the macOS 27 beta SDK
+   selected, the link fails with `unknown architecture arm64e.x1`. Use
+   `~/nonos-a1`, never `~/nonos`, which may already hold another build
+   source (those of the partition installer).
 
-The installer is `target/release/nonos-install-mac`. Its log is
+The installer is `~/nonos-a1/tools/nonos-install-mac/target/release/nonos-install-mac`;
+the steps below run it from that folder. Its log is
 `~/Library/Logs/nonos-install-mac.log`; keep it with the run. It records
 what it makes twice, in `~/Library/Application Support/NONOS/` and in
 root copy, `/private/var/db/nonos-install/install-record.txt`, and acts
@@ -100,6 +103,19 @@ only when the two are the same record (`src/records.rs`).
 
 ## 3. Add the NONOS volume
 
+First confirm the backup finished: System Settings, General, Time Machine
+shows the time of the latest backup, and `tmutil latestbackup` prints its path.
+`prepare` stops without one.
+
+What this step changes on disk: it adds one empty APFS volume, `NONOS`,
+to the container macOS runs from, and writes the install record (in
+`~/Library/Application Support/NONOS/` and
+`/private/var/db/nonos-install/`). Nothing else: no existing volume is
+resized, renamed or written. To undo it before step 4, run
+`sudo target/release/nonos-install-mac uninstall`, which removes exactly
+that volume and the record.
+
+    cd ~/nonos-a1/tools/nonos-install-mac
     sudo target/release/nonos-install-mac prepare
 
 `sudo` asks for the password of this user. The installer prints the red banner,
