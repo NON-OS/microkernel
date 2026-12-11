@@ -50,14 +50,17 @@ impl Engine {
     }
 
     /// How many tokens session `i` may propose: its draft_k, less what its
-    /// request and the context have room for. The wave always yields one
-    /// token of its own, so a proposal of k may yield k + 1.
+    /// request and both contexts have room for. The target may yield one
+    /// token beyond the proposals.
     fn room(&self, i: usize) -> usize {
         let s = &self.sessions[i];
+        let Some((cfg, _)) = &self.draft else { return 0 };
+        let Some(remaining) = cfg.n_ctx.checked_sub(s.context.len()) else { return 0 };
         let Some(r) = s.request.as_ref().filter(|r| r.running()) else { return 0 };
         let wanted = (r.max_new as usize).saturating_sub(r.produced.len() + 1);
         let context = self.cfg.n_ctx.saturating_sub(s.context.len() + 1);
-        (s.spec.draft_k as usize).min(wanted).min(context)
+        // The last proposal need not be written into the draft cache.
+        (s.spec.draft_k as usize).min(wanted).min(context).min(remaining.saturating_add(1))
     }
 
     /// Propose only for sessions with a row allowance in the target wave.

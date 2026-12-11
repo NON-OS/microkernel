@@ -97,7 +97,9 @@ impl Engine {
     /// Room in `slot` caches, the draft model included, for `positions`.
     fn reserve_cache(&mut self, slot: usize, positions: usize) -> bool {
         let draft = match &mut self.draft {
-            Some((_, kvs)) => kvs.get_mut(slot).is_none_or(|k| k.reserve(positions)),
+            Some((cfg, kvs)) => {
+                kvs.get_mut(slot).is_none_or(|k| k.reserve(positions.min(cfg.n_ctx)))
+            }
             None => true,
         };
         draft && self.kvs.get_mut(slot).is_some_and(|k| k.reserve(positions))
