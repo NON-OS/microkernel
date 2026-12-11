@@ -19,7 +19,7 @@ use nonos_toolkit::theme::roles;
 use nonos_toolkit::widgets::{text, NavItem, Rect, Separator};
 
 use super::icon_draw::draw;
-use super::layout::{font, hair, px};
+use super::layout::{font, hair, px, SIDE_LABEL_PX};
 use super::screen::Screen;
 use super::sidebar_icon::nav_icon;
 use super::sidebar_metrics::{line_box, rail};
@@ -28,7 +28,6 @@ use super::state::State;
 use super::target::Target;
 use super::target_at::look;
 
-const LABEL_PX: f32 = 18.0;
 const PILL_INSET: u32 = 4;
 
 /// One navigation row: a `NavItem` body, which draws the active row accent
@@ -40,7 +39,7 @@ pub fn nav_row(state: &State, fb: &mut PaintBuffer, index: usize, row: &SideRow)
         Some(hit) => hit,
         None => return,
     };
-    let (active, rl, px_label) = (row_active(state, hit), rail(), font(LABEL_PX));
+    let (active, rl, px_label) = (row_active(state, hit), rail(), font(SIDE_LABEL_PX));
     let h = row.h.saturating_sub(px(PILL_INSET));
     let at = Rect { x: rl.x, y: row.y, w: rl.w, h };
     NavItem::new("").active(active).state(look(state, Target::Side(index))).draw(fb, at);

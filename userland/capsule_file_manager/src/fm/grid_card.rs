@@ -26,13 +26,10 @@ use super::file_color::color;
 use super::file_kind::kind_of;
 use super::human_size::human_size;
 use super::icon;
-use super::layout::{font, px};
+use super::layout::{
+    font, grid_meta_dy, px, GRID_GLYPH, GRID_GLYPH_DY, GRID_META_PX, GRID_NAME_PX,
+};
 use super::list_kind_label::kind_label;
-
-const GLYPH: u32 = 44;
-const GLYPH_DY: u32 = 10;
-const NAME_PX: f32 = 14.0;
-const META_PX: f32 = 13.0;
 
 /// One grid card on the shared `Card`: a large typed glyph, the measured name,
 /// and a meta line. This capsule has no image or PDF decoder, so a card shows
@@ -42,8 +39,8 @@ pub fn card(fb: &mut impl Surface, entry: &Entry, at: Rect, lit: Look) {
     let (r, Rect { x, y, w, .. }) = (roles(), at);
     Card::new().state(lit).draw(fb, at);
     let (tint, bg, glyph, name_px) =
-        (color(kind_of(entry)), r.surface.argb(), px(GLYPH), font(NAME_PX));
-    let (gx, gy) = (x + w.saturating_sub(glyph) / 2, y + px(GLYPH_DY));
+        (color(kind_of(entry)), r.surface.argb(), px(GRID_GLYPH), font(GRID_NAME_PX));
+    let (gx, gy) = (x + w.saturating_sub(glyph) / 2, y + px(GRID_GLYPH_DY));
     if entry.is_dir {
         icon::folder(fb, gx, gy, glyph, tint, bg);
     } else {
@@ -53,7 +50,7 @@ pub fn card(fb: &mut impl Surface, entry: &Entry, at: Rect, lit: Look) {
     let ink = if lit.selected || lit.focused { r.text } else { r.text_2 };
     text::centre(fb, at, (gy + glyph + px(4)) as i32, &name, ink, name_px);
     let meta = meta_line(entry);
-    text::centre(fb, at, (gy + glyph + px(26)) as i32, &meta, r.muted, font(META_PX));
+    text::centre(fb, at, (gy + glyph + grid_meta_dy()) as i32, &meta, r.muted, font(GRID_META_PX));
 }
 
 /// A file size where the walk reported one, and its kind otherwise, so the

@@ -18,12 +18,11 @@ use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::theme::roles;
 use nonos_toolkit::widgets::{draw, text, Rect, Separator};
 
-use super::layout::{font, hair, metrics, px};
+use super::layout::{font, hair, metrics, px, FOOT_PX};
 use super::sel_summary::count_label;
 use super::state::{Mode, State};
 
 const HINT: &str = "n new    m dir    r rename    d del    c/x/p copy    / find    ? help";
-const FOOT_PX: f32 = 14.0;
 const GAP: u32 = 10;
 
 /// The status line and the hint strip share one band, and both are measured off

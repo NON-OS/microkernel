@@ -16,9 +16,12 @@
 
 use nonos_toolkit::design::scale::scale;
 
-// Curated list geometry. The row count is derived from the live window height
-// each frame (see `measure`) so the list fills the window when resized or
-// maximized instead of stranding a fixed 7 rows in the top-left corner.
+#[path = "layout_text.rs"]
+mod text;
+pub use text::*;
+
+// List geometry; the row count follows the window height each frame
+// (`measure`), and the bands grow with the text size (`text`).
 const HEADER_H: u32 = 78;
 const FOOTER_H: u32 = 38;
 const ROW_H: u32 = 44;
@@ -38,8 +41,7 @@ const GRID_TOP: u32 = HEADER_H + 12;
 const GRID_CELL_W: u32 = 124;
 const GRID_CELL_H: u32 = 112;
 
-// The vertical gap between the titled sections every screen stacks its
-// content into.
+// The gap between the titled sections every screen stacks its content into.
 const SECTION_GAP: u32 = 26;
 
 // Browse reserves a fixed right-hand strip for the info panel. The width is
@@ -48,8 +50,7 @@ const SECTION_GAP: u32 = 26;
 // functions, so the listing and the panel can never overlap.
 const INFO_W: u32 = 268;
 
-// The corner radius of the window shell in logical pixels.
-const R_SHELL: u32 = 14;
+const R_SHELL: u32 = 14; // the window shell corner radius
 
 /// The frame of the window at the display scale in force, in drawing pixels.
 pub struct Metrics {
@@ -74,16 +75,16 @@ pub struct Metrics {
 pub fn metrics() -> Metrics {
     Metrics {
         header_h: px(HEADER_H),
-        footer_h: px(FOOTER_H),
-        row_h: px(ROW_H),
+        footer_h: footer_h(px(FOOTER_H)),
+        row_h: row_h(px(ROW_H)),
         pad_x: px(PAD_X),
         sidebar_w: px(SIDEBAR_W),
-        side_row_h: px(SIDE_ROW_H),
+        side_row_h: side_row_h(px(SIDE_ROW_H)),
         side_first_y: px(SIDE_FIRST_Y),
         first_row_y: px(FIRST_ROW_Y),
         grid_top: px(GRID_TOP),
         grid_cell_w: px(GRID_CELL_W),
-        grid_cell_h: px(GRID_CELL_H),
+        grid_cell_h: grid_cell_h(px(GRID_CELL_H)),
         section_gap: px(SECTION_GAP),
         info_w: px(INFO_W),
         r_shell: px(R_SHELL),

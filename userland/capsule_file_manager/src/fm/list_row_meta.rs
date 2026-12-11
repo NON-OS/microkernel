@@ -21,7 +21,9 @@ use super::entries::Entry;
 use super::file_kind::kind_of;
 use super::fmt_time::fmt_time;
 use super::human_size::human_size;
-use super::layout::{font, px};
+use nonos_toolkit::font::ttf::line_height;
+
+use super::layout::{font, metrics, px};
 use super::list_cols::Cols;
 use super::list_kind_label::kind_label;
 
@@ -32,7 +34,10 @@ const TEXT_DY: u32 = 15;
 /// column end, the same edge `list_head` set its label against. No row menu
 /// is drawn: the capsule has none to open.
 pub fn row_meta(fb: &mut impl Surface, entry: &Entry, y: u32, c: &Cols) {
-    let (ty, muted, meta_px) = ((y + px(TEXT_DY)) as i32, roles().muted, font(META_PX));
+    let meta_px = font(META_PX);
+    // Centred in a row the chosen text size has grown, as it is in the usual one.
+    let centred = metrics().row_h.saturating_sub(line_height(meta_px).max(0) as u32) / 2;
+    let (ty, muted) = ((y + px(TEXT_DY).max(centred)) as i32, roles().muted);
     text::right(fb, c.cols[1].x + c.cols[1].w, ty, kind_label(kind_of(entry)), muted, meta_px);
     if let Some(size) = entry.size {
         text::right(fb, c.cols[2].x + c.cols[2].w, ty, &human_size(size), muted, meta_px);

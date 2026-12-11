@@ -18,7 +18,7 @@ use nonos_toolkit::theme::roles;
 use nonos_toolkit::widgets::{text, Checkbox, Pill, Rect, Surface};
 
 use super::chip::{chip_gap, chip_w};
-use super::layout::{font, metrics, px};
+use super::layout::{font, metrics, px, row_sub_dy, ROW_NAME_PX, ROW_SUB_PX};
 use super::list_cols::{check_w, cols};
 use super::list_row_meta::row_meta;
 use super::paint_row_tile::row_tile;
@@ -28,8 +28,6 @@ use super::state::State;
 use super::target::Target;
 use super::target_at::look;
 
-const NAME_PX: f32 = 17.0;
-const SUB_PX: f32 = 14.0;
 const TAG_GAP: u32 = 16;
 
 /// One the content of detail row, drawn over the `Row` `paint_rows` already laid
@@ -39,7 +37,7 @@ const TAG_GAP: u32 = 16;
 pub fn row_body(state: &State, fb: &mut impl Surface, index: usize, y: u32, left: u32, cw: u32) {
     let entry = &state.entries[index];
     let (c, row_h, gap) = (cols(left, cw), metrics().row_h, px(TAG_GAP));
-    let (name_px, sub_px) = (font(NAME_PX), font(SUB_PX));
+    let (name_px, sub_px) = (font(ROW_NAME_PX), font(ROW_SUB_PX));
     let on = Checkbox::new(is_selected(state, &entry.full_path));
     let boxed = Rect { x: c.check_x, y, w: check_w(), h: row_h };
     on.state(look(state, Target::Check(index))).draw(fb, boxed);
@@ -49,7 +47,7 @@ pub fn row_body(state: &State, fb: &mut impl Surface, index: usize, y: u32, left
     let (name_w, r) = (text::width(&name, name_px), roles());
     text::left(fb, name_x, (y + px(1)) as i32, &name, r.text, name_px);
     let loc = text::truncate(parent_of(&entry.full_path), name_w, sub_px);
-    text::left(fb, name_x, (y + px(22)) as i32, &loc, r.muted, sub_px);
+    text::left(fb, name_x, (y + row_sub_dy()) as i32, &loc, r.muted, sub_px);
 
     let mut tx = name_x + name_w + gap;
     for tag in state.tags.tags_for(&entry.full_path) {
