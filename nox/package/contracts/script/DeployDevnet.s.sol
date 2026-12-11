@@ -10,7 +10,7 @@ import {NoxReleaseRegistry} from "../src/NoxReleaseRegistry.sol";
 import {NoxMachineBond} from "../src/NoxMachineBond.sol";
 import {NoxWorkSettlement} from "../src/NoxWorkSettlement.sol";
 
-/// @notice Deploys the three contracts on the local devnet only: a local
+/// @notice Deploys the five contracts on the local devnet only: a local
 /// anvil fork of mainnet run as chain 31337 by tools/devnet.sh. It refuses
 /// any other chain, so it cannot deploy to a real network. The sender is the
 /// first local account at nonce 0, which puts the contracts where
