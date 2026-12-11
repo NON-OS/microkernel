@@ -30,11 +30,13 @@ use std::path::Path;
 use super::again::TESTS_FAILED;
 
 /// How many tests the report in `told` names as failed: the lines that
-/// open with FAIL (a pytest summary, a shell check) or `not ok` (TAP).
+/// open with the word FAIL or FAILED (a pytest summary, a shell check) or
+/// with `not ok` (TAP).
 /// None when `told` holds no report or its report names no test.
 pub fn failures(told: &str) -> Option<usize> {
     let (_, report) = told.split_once(TESTS_FAILED)?;
-    let named = |l: &&str| l.starts_with("FAIL") || l.starts_with("not ok ");
+    let opens = ["FAIL ", "FAIL:", "FAILED ", "not ok "];
+    let named = |l: &&str| opens.iter().any(|o| l.starts_with(o));
     let n = report.lines().map(str::trim_start).filter(named).count();
     (n > 0).then_some(n)
 }
