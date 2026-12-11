@@ -19,6 +19,7 @@ mod error;
 mod handoff;
 mod init;
 pub mod layout;
+pub mod ledger;
 mod progress;
 mod proofs;
 pub mod quiet;
