@@ -26,6 +26,7 @@ impl Pre {
             b"llama3" | b"llama-v3" | b"llama-bpe" => Pre::Llama3,
             b"deepseek-llm" => Pre::DeepSeekLlm,
             b"deepseek-v3" => Pre::DeepSeekV3,
+            b"kimi-k2" => Pre::KimiK2,
             b"smollm" => Pre::SmolLm,
             _ => return None,
         })

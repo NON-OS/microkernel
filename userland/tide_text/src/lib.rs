@@ -31,6 +31,7 @@ mod pre_ds;
 mod pre_ds3;
 mod pre_ds_classes;
 mod pre_gpt2;
+mod pre_kimi;
 mod pre_name;
 mod special;
 mod tokenizer;

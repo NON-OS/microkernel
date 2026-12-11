@@ -20,7 +20,10 @@ template the GGUF file of a model carries, `no_std` with `alloc`.
   collapsed classes, with the punctuation, symbol and mark tables beside
   the letters and numbers. Its cases come from
   `../tide_text_proofs/pre_ds3_cases.py`, which renders the llama.cpp method
-  with Python `re`.
+  with Python `re`. Kimi K2 (`kimi-k2`) is split by a port of the handler
+  llama.cpp runs for it in place of a pattern, its cases from
+  `../tide_text_proofs/pre_kimi_cases.py`, a line for line rendering of
+  that handler.
   A vocabulary may lack tokens for the bytes UTF-8 never holds.
   `unicode.py` writes the tables; `unicode.py --check` fails when they are
   stale.
