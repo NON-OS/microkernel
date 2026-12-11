@@ -58,6 +58,36 @@ files is key work, done by the key holder with `tools/nonos_keys` and by
 no build step. Until then, the capsule builds and is tested, but no
 image carries it.
 
+## Reading a report into matrix rows
+
+`tools/hwmatrix/report.py` reads a `NONOS-HWREPORT 1` text into evidence
+rows for the hardware matrix:
+
+```text
+python3 -m hwmatrix report FILE...     (from tools/)
+```
+
+It prints one tab-separated heading, then a row a `driver` line and a row
+a PCI function no driver line names: the CPU family and model from leaf 1
+(`06/9e`), the chip `vendor:device`, its class, the driver, `bound`,
+`failed` or `none`, the reason, the census verdict, the build commit and
+the image digest, `-` where the report has none. Each line is checked
+whole against the grammar of its kind (`report_grammar.py`), as the Rust
+parser checks it: an unknown kind, an unknown or extra field, a log line
+or census reason that holds a value the scrub masks or a word that puts a
+line out, a second `cpu`, `tpm` or `image` line, or a wrong count refuses
+the whole file, named by its line, and the file gives no row. A refusal
+names the kind only when it is a short lower-case word, so no text of the
+report is repeated. No log text and no reason text of a report is carried
+into a row. The exit status is the number of files refused.
+A `bench` line is read as the Rust parser reads it: a figure of two
+significant digits, each name with its own unit, and a run count that
+fits 32 bits. `tools/hwmatrix/test_report.py` holds the fixtures in
+`tools/hwmatrix/fixtures/`, among them a report with a MAC and one with a
+serial in an unknown line, both refused; `matrix_fixture_tests.rs` in
+`hwreport_proofs` runs the Rust parser over the same files and holds it
+to the same answers, at the same line.
+
 ## Settled by the plan and the ABI
 
 - **Signing.** The machine TPM signs through the attestation quote:
