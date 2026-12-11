@@ -19,6 +19,8 @@ path = "src/lib.rs"
 [dependencies]
 nonos_city = { path = "../nonos_city" }
 city_scene = { path = "../city_scene" }
+# The street of the terminal, rendered on the host by examples/terminal_street.rs.
+nonos_scene = { path = "../nonos_scene" }
 city_neon = { path = "../city_neon" }
 nonos_eventlog = { path = "../nonos_eventlog" }
 nonos_hash = { path = "../nonos_hash" }

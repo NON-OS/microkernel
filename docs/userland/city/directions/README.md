@@ -17,6 +17,19 @@ tokens in `userland/toolkit/src/design/city_theme.rs`):
 - `street`: a street frame (`city_scene`), its picture scaled 4x at 1080p
   and 9x at 4K, as the City scales Street.
 
+The street of the terminal (`nonos_scene`) is rendered the same way, at
+1920x1080, by `userland/city_proofs/examples/terminal_street.rs`: the world
+in 5 by 10 cells, the cell of the terminal at its default font size there, each
+cell its two square pixels and any glyph over them:
+
+- `terminal-glacier-street-1920x1080.png`: in glacier, the terminal
+  default look.
+- `terminal-street-1920x1080.png`: in the colours of the street, the
+  palette "Change Street Look".
+
+The terminal draws glyphs in its monospace face; these renders use the
+the 3x5 pixel of the scene font instead.
+
 ## The directions
 
 | Direction | Palette | Motion |
@@ -39,6 +52,7 @@ At on the host (Linux, 4 CPUs, release build):
 ```
 cd userland/city_proofs
 cargo run --release --example directions -- <dir>
+cargo run --release --example terminal_street -- <dir>
 python3 -I <script> <dir> docs/userland/city/directions
 ```
 
