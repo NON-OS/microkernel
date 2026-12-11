@@ -20,13 +20,13 @@ noncomputable section
 namespace nonos_m_smp_ticket_guard
 
 /-- [nonos_m_smp_ticket_guard::smp::ticket::{nonos_m_smp_ticket_guard::smp::ticket::TicketMutex<T>}::data]:
-    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 84:4-86:5 -/
+    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 90:4-92:5 -/
 def smp.ticket.TicketMutex.impl.data
   {T : Type} (self : smp.ticket.TicketMutex T) : Result (MutRawPtr T) := do
   core.cell.UnsafeCell.get self.data
 
 /-- [nonos_m_smp_ticket_guard::smp::ticket::{nonos_m_smp_ticket_guard::smp::ticket::TicketMutex<T>}::serve_next]:
-    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 89:4-91:5 -/
+    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 95:4-97:5 -/
 def smp.ticket.TicketMutex.serve_next
   {T : Type} (self : smp.ticket.TicketMutex T) : Result Unit := do
   let _ ←

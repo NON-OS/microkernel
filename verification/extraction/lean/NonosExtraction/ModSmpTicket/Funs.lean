@@ -44,28 +44,36 @@ def smp.ticket_guard.TicketGuard.new
   := do
   ok { lock }
 
-/-- [nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::served::{impl core::ops::function::FnOnce<(), nonos_m_smp_ticket::smp::ticket_guard::TicketGuard<'_, T>> for nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::served::closure<'_0, T>}::call_once]:
-    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 57:52-57:77 -/
-def
-  smp.ticket.TicketMutex.served.closure.Insts.CoreOpsFunctionFnOnceTupleTicketGuard.call_once
-  {T : Type} (c : smp.ticket.TicketMutex.served.closure T) (_ : Unit) :
+/-- [nonos_m_smp_ticket::smp::ticket_guard::{nonos_m_smp_ticket::smp::ticket_guard::TicketGuard<'a, T>}::lock]:
+    Source: 'src/smp/../../../../../../src/smp/ticket_guard.rs', lines 34:4-36:5 -/
+def smp.ticket_guard.TicketGuard.impl.lock
+  {T : Type} (self : smp.ticket_guard.TicketGuard T) :
+  Result (smp.ticket.TicketMutex T)
+  := do
+  ok self.lock
+
+/-- [nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::serve_next]:
+    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 95:4-97:5 -/
+def smp.ticket.TicketMutex.serve_next
+  {T : Type} (self : smp.ticket.TicketMutex T) : Result Unit := do
+  let _ ←
+    core.sync.atomic.AtomicU32Align4U32.fetch_add self.serving 1#u32
+      core.sync.atomic.Ordering.Release
+  ok ()
+
+/-- [nonos_m_smp_ticket::smp::ticket_guard::{impl core::ops::drop::Drop for nonos_m_smp_ticket::smp::ticket_guard::TicketGuard<'_0, T>}::drop]:
+    Source: 'src/smp/../../../../../../src/smp/ticket_guard.rs', lines 56:4-59:5
+    Visibility: public -/
+def smp.ticket_guard.TicketGuard.Insts.CoreOpsDropDrop.drop
+  {T : Type} (self : smp.ticket_guard.TicketGuard T) :
   Result (smp.ticket_guard.TicketGuard T)
   := do
-  sorry
-
-/-- Trait implementation: [nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::served::{impl core::ops::function::FnOnce<(), nonos_m_smp_ticket::smp::ticket_guard::TicketGuard<'_, T>> for nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::served::closure<'_0, T>}]
-    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 57:52-57:77 -/
-@[reducible]
-def
-  smp.ticket.TicketMutex.served.closure.Insts.CoreOpsFunctionFnOnceTupleTicketGuard
-  (T : Type) : core.ops.function.FnOnce (smp.ticket.TicketMutex.served.closure
-  T) Unit (smp.ticket_guard.TicketGuard T) := {
-  call_once :=
-    smp.ticket.TicketMutex.served.closure.Insts.CoreOpsFunctionFnOnceTupleTicketGuard.call_once
-}
+  let tm ← smp.ticket_guard.TicketGuard.impl.lock self
+  smp.ticket.TicketMutex.serve_next tm
+  ok self
 
 /-- [nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::served]:
-    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 56:4-58:5
+    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 56:4-62:5
     Visibility: public -/
 def smp.ticket.TicketMutex.served
   {T : Type} (self : smp.ticket.TicketMutex T) (ticket : Std.U32) :
@@ -74,34 +82,13 @@ def smp.ticket.TicketMutex.served
   let i ←
     core.sync.atomic.AtomicU32Align4U32.load self.serving
       core.sync.atomic.Ordering.Acquire
-  core.bool.Bool.then
-    (smp.ticket.TicketMutex.served.closure.Insts.CoreOpsFunctionFnOnceTupleTicketGuard
-    T) (i = ticket) self
-
-/-- [nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::try_lock::{impl core::ops::function::FnOnce<(u32,), nonos_m_smp_ticket::smp::ticket_guard::TicketGuard<'_, T>> for nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::try_lock::closure<'_0, T>}::call_once]:
-    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 64:23-64:49 -/
-def
-  smp.ticket.TicketMutex.try_lock.closure.Insts.CoreOpsFunctionFnOnceTupleU32TicketGuard.call_once
-  {T : Type} (c : smp.ticket.TicketMutex.try_lock.closure T)
-  (tupled_args : Std.U32) :
-  Result (smp.ticket_guard.TicketGuard T)
-  := do
-  sorry
-
-/-- Trait implementation: [nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::try_lock::{impl core::ops::function::FnOnce<(u32,), nonos_m_smp_ticket::smp::ticket_guard::TicketGuard<'_, T>> for nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::try_lock::closure<'_0, T>}]
-    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 64:23-64:49 -/
-@[reducible]
-def
-  smp.ticket.TicketMutex.try_lock.closure.Insts.CoreOpsFunctionFnOnceTupleU32TicketGuard
-  (T : Type) : core.ops.function.FnOnce
-  (smp.ticket.TicketMutex.try_lock.closure T) Std.U32
-  (smp.ticket_guard.TicketGuard T) := {
-  call_once :=
-    smp.ticket.TicketMutex.try_lock.closure.Insts.CoreOpsFunctionFnOnceTupleU32TicketGuard.call_once
-}
+  if i = ticket
+  then let tg ← smp.ticket_guard.TicketGuard.new self
+       ok (some tg)
+  else ok none
 
 /-- [nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::try_lock]:
-    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 61:4-65:5
+    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 65:4-71:5
     Visibility: public -/
 def smp.ticket.TicketMutex.try_lock
   {T : Type} (self : smp.ticket.TicketMutex T) :
@@ -111,16 +98,17 @@ def smp.ticket.TicketMutex.try_lock
     core.sync.atomic.AtomicU32Align4U32.load self.serving
       core.sync.atomic.Ordering.Acquire
   let i ← lift (core.num.U32.wrapping_add now 1#u32)
-  let taken ←
+  let r ←
     core.sync.atomic.AtomicU32Align4U32.compare_exchange self.next now i
       core.sync.atomic.Ordering.Acquire core.sync.atomic.Ordering.Relaxed
-  let o ← core.result.Result.ok taken
-  core.option.Option.map
-    (smp.ticket.TicketMutex.try_lock.closure.Insts.CoreOpsFunctionFnOnceTupleU32TicketGuard
-    T) o self
+  match r with
+  | core.result.Result.Ok _ =>
+    let tg ← smp.ticket_guard.TicketGuard.new self
+    ok (some tg)
+  | core.result.Result.Err _ => ok none
 
 /-- [nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::take_over]:
-    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 78:4-82:5
+    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 84:4-88:5
     Visibility: public -/
 def smp.ticket.TicketMutex.take_over
   {T : Type} (self : smp.ticket.TicketMutex T) :
@@ -134,18 +122,9 @@ def smp.ticket.TicketMutex.take_over
   smp.ticket_guard.TicketGuard.new self
 
 /-- [nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::data]:
-    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 84:4-86:5 -/
+    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 90:4-92:5 -/
 def smp.ticket.TicketMutex.impl.data
   {T : Type} (self : smp.ticket.TicketMutex T) : Result (MutRawPtr T) := do
   core.cell.UnsafeCell.get self.data
-
-/-- [nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::serve_next]:
-    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 89:4-91:5 -/
-def smp.ticket.TicketMutex.serve_next
-  {T : Type} (self : smp.ticket.TicketMutex T) : Result Unit := do
-  let _ ←
-    core.sync.atomic.AtomicU32Align4U32.fetch_add self.serving 1#u32
-      core.sync.atomic.Ordering.Release
-  ok ()
 
 end nonos_m_smp_ticket
