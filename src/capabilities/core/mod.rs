@@ -18,6 +18,7 @@
 //! processes' capability tables, written to be extracted whole and refined
 //! against `Formal.Cap`.
 
+mod bounds;
 pub mod create;
 mod derive;
 pub mod ipc;

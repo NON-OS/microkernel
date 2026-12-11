@@ -18,6 +18,8 @@
 //! pure `step` over the processes' tables, checked here on the rules the
 //! object model states and `Formal.Cap` proves of the specification.
 
+#[cfg(test)]
+mod bounds_tests;
 #[path = "../../../../src/capabilities/core/mod.rs"]
 pub mod core_rule;
 #[cfg(test)]
