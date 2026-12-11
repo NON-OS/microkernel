@@ -30,6 +30,7 @@ pub mod ascii_letters;
 pub mod ascii_over;
 pub mod avatar;
 pub mod bloom;
+mod box_blur;
 pub mod building;
 pub mod chunks;
 pub mod conduit;

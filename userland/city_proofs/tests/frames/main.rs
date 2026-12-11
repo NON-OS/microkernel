@@ -31,6 +31,7 @@ mod ascii_over;
 mod bloom_row;
 mod blueprint;
 mod bounds;
+mod box_blur;
 mod budget;
 mod counted;
 mod drone_glow;

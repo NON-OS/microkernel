@@ -59,29 +59,9 @@ impl Layer {
         Layer::half(&full, w, h)
     }
 
-    /// A box blur `r` wide each way, along rows then columns.
+    /// A box blur `r` wide each way, along rows then columns (box_blur.rs).
     pub fn blur(&mut self, r: usize) {
-        let (w, h) = (self.w, self.h);
-        let n = (2 * r + 1) as u32;
-        let mut tmp = alloc::vec![[0u32; 3]; w * h];
-        for y in 0..h {
-            for x in 0..w {
-                let mut s = [0u32; 3];
-                for k in x.saturating_sub(r)..(x + r + 1).min(w) {
-                    (0..3).for_each(|c| s[c] += self.px[y * w + k][c]);
-                }
-                tmp[y * w + x] = s.map(|v| v / n);
-            }
-        }
-        for x in 0..w {
-            for y in 0..h {
-                let mut s = [0u32; 3];
-                for k in y.saturating_sub(r)..(y + r + 1).min(h) {
-                    (0..3).for_each(|c| s[c] += tmp[k * w + x][c]);
-                }
-                self.px[y * w + x] = s.map(|v| v / n);
-            }
-        }
+        super::box_blur::blur(&mut self.px, (self.w, self.h), r);
     }
 
     /// The layer read at frame pixel (x, y) of a frame `scale` times its
