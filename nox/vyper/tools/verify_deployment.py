@@ -8,7 +8,7 @@ latest block when left out); nothing is sent to the node.
 
 plan: CONFIG.json made into PLAN.json against the chain, as $NOX is read
 there: deploy_plan.plan() runs the final checks of the token, deploys the
-twelve contracts in the fork only and checks them.
+thirteen contracts in the fork only and checks them.
 before: the deployer has sent exactly the nonces before the plan, every
 planned address holds no code, and the token passes its final checks.
 after: every planned address holds the planned runtime and its immutables

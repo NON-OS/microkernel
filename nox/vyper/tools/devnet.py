@@ -20,7 +20,7 @@ running its final implementation; osaka has P256VERIFY (EIP-7951), which the
 bond needs to check a TPM quote. Nothing is sent to mainnet: the fork only
 reads state through the URL anvil was given. On the node, in order:
 
-1. the first anvil account (the deployer) is set to nonce 0, and the twelve
+1. the first anvil account (the deployer) is set to nonce 0, and the thirteen
    contracts are sent exactly as deploy_plan.plan() plans them, one block
    each, then deploy_plan.self_check() reads the deployment back from the
    node;
@@ -250,7 +250,7 @@ def config():
 
 
 def deploy(node):
-    """The twelve contracts, as planned, from the deployer at nonce 0."""
+    """The thirteen contracts, as planned, from the deployer at nonce 0."""
     node("anvil_setNonce", DEPLOYER, "0x0")
     q = quote(b"\x00" * 32, DIGEST)
     rset = deploy_plan.release_set([c.hex() for c in CAPSULES])

@@ -1,6 +1,6 @@
 # Release check
 
-`tools/run_tests.sh` runs every test file; the three suites below need a
+`tools/run_tests.sh` runs every test file; the suites below need a
 node or an RPC endpoint and skip without one. A release is not cut until
 each has run, with the result recorded in the table at the end.
 
@@ -9,12 +9,13 @@ each has run, with the result recorded in the table at the end.
 | `tests/test_anvil_quote.py` | `NOX_ANVIL_RPC`, a local anvil | `anvil --hardfork osaka --port 8645`, then `NOX_ANVIL_RPC=http://127.0.0.1:8645 python3 -m pytest -q tests/test_anvil_quote.py`; again with `--hardfork prague` |
 | `tests/test_fork_market.py` | `NOX_FORK_RPC`, and `NOX_FORK_BLOCK` set to a block from 26,574,147 on that the endpoint serves | `NOX_FORK_RPC=<url> NOX_FORK_BLOCK=<block> python3 -m pytest -v tests/test_fork_market.py tests/test_final_pin.py tests/test_deploy_plan.py` |
 | `tests/test_final_pin.py` | `NOX_FORK_RPC` | the same command |
+| `tests/test_fork_burn.py`, `tests/test_fork_wallet_publish.py` | `NOX_FORK_RPC` | `NOX_FORK_RPC=<url> python3 -m pytest -v tests/test_fork_burn.py tests/test_fork_wallet_publish.py` |
 
 On osaka, which has P256VERIFY (EIP-7951), the anvil suite checks that a
 signed quote passes and each altered quote is refused. On prague, which
 has none, it checks that the same signed quote is refused.
 
-The fork suite deploys the twelve contracts on the live $NOX as
+The fork suite deploys the thirteen contracts on the live $NOX as
 `tools/deploy_plan.py` plans them, passes the self-check, and buys a paid
 listing with $NOX from a holder, twice: with and without the
 final-implementation checks of the plan. Every fork test reads block
@@ -28,6 +29,13 @@ test runs once more; an assertion or a revert fails at once. The pin suite
 runs `deploy_plan.final_ok` on the live token
 and on four altered forks, each of which it must refuse.
 
+`tests/test_deploy_plan.py`, run after the fork suites in one process,
+deploys on the fork they left and reads it with no retry, so a public
+endpoint that limits requests (HTTP 429) fails it. A local fork of the
+endpoint answers every later read itself:
+`anvil --port 8646 --fork-url <url> --fork-block-number 26578595`, then
+`NOX_FORK_RPC=http://127.0.0.1:8646`.
+
 ## Record
 
 | Date | Commit | Suite | Node | Result |
@@ -36,3 +44,7 @@ and on four altered forks, each of which it must refuse.
 | 2026-12-06 | the commit adding this row | `test_anvil_quote.py` | anvil 1.8.6, `--hardfork prague` | `1 passed` (the quote refused) |
 | 2026-12-06 | the commit adding this row | `test_fork_market.py`, `test_final_pin.py` | mainnet fork at block 26,574,051, `NOX_FINAL_BIN` set | `6 passed` (both market runs, the four pin tests) |
 | 2026-12-06 | the commit adding this row | `test_fork_market.py`, `test_final_pin.py`, `test_deploy_plan.py` | mainnet fork at block 26,574,203, the live final token, no `NOX_FINAL_BIN` | `10 passed` |
+| 2026-12-11 | the commit adding this row | `test_anvil_quote.py` | anvil 1.8.6, `--hardfork osaka` | `1 passed` |
+| 2026-12-11 | the commit adding this row | `test_anvil_quote.py` | anvil 1.8.6, `--hardfork prague` | `1 passed` (the quote refused) |
+| 2026-12-11 | the commit adding this row | `test_fork_market.py`, `test_final_pin.py`, `test_deploy_plan.py` | anvil 1.8.6 as a local fork of mainnet at block 26,578,595 | `20 passed` (both market runs, the five pin tests, the thirteen plan tests) |
+| 2026-12-11 | the commit adding this row | `test_fork_burn.py`, `test_fork_wallet_publish.py` | the same local fork | `2 passed` |
