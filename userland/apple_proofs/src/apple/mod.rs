@@ -16,6 +16,12 @@ pub mod dchid_event;
 mod dchid_event_blocks;
 #[path = "../../../../src/arch/aarch64/apple/dchid_frame.rs"]
 pub mod dchid_frame;
+#[path = "../../../../src/arch/aarch64/apple/dchid_start.rs"]
+pub mod dchid_start;
+#[path = "../../../../src/arch/aarch64/apple/dchid_start_cmd.rs"]
+mod dchid_start_cmd;
+#[path = "../../../../src/arch/aarch64/apple/dchid_start_types.rs"]
+pub mod dchid_start_types;
 #[path = "../../../../src/arch/aarch64/apple/dockchannel.rs"]
 pub mod dockchannel;
 #[path = "../../../../src/arch/aarch64/apple/fiq_sources.rs"]

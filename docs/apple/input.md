@@ -12,6 +12,7 @@ covers the DockChannel; MTP itself is started as every coprocessor is
 | `src/arch/aarch64/apple/dockchannel.rs` | the byte FIFOs of the DockChannel, polled | no |
 | `src/arch/aarch64/apple/dchid_frame.rs` | the packets of the HID transport: header, checksum, commands | no |
 | `src/arch/aarch64/apple/dchid_event.rs`, `dchid_event_blocks.rs` | What a packet says: events about the transport, or the report of a device | no |
+| `src/arch/aarch64/apple/dchid_start.rs`, `dchid_start_cmd.rs`, `dchid_start_types.rs` | the start of the transport: interfaces enabled, commands sent and answered, GPIO commands | no |
 
 ## The DockChannel
 
@@ -80,6 +81,18 @@ bytes: 0 the HID descriptor of the interface, 1 a GPIO it needs (an id and a
 blocks end at the terminator or at a block longer than what is left. An
 interface of 16 or more, or a field cut short, is refused.
 
+## The start
+
+Each interface MTP announces is enabled once its announcement is whole:
+STM at once, every other only after STM says it is ready, as Linux
+does. Commands go to interface 0 one at a time as feature report sets
+(flags 0x80): enable is `0xb4, interface`. A reply closes a command only
+if it carries the command sequence, flags and first byte; a timeout
+closes it as failed; the sequence moves on either way. A GPIO command is
+pulsed only for the GPIO its interface asked for, with command 3, and
+acknowledged with 0; any other is acknowledged with 0xe000f00d, as Linux
+answers it.
+
 ## What is shown, and what is not
 
 | Property | Shown by |
@@ -87,17 +100,17 @@ interface of 16 or more, or a field cut short, is refused.
 | Bytes out in order, never past the room, the FIFO size or the message; bytes in in order, never past the count, the FIFO size or the buffer; an empty FIFO arms its threshold | `dockchannel_tests.rs`; fuzz target `dockchannel` |
 | A command framed as Linux frames it reads back whole; a packet not whole and right is refused | `dchid_frame_tests.rs`; fuzz target `dchid_frame` |
 | Events on interface 0 and reports on the others; init blocks to the terminator, each inside the packet; interfaces below 16 | `dchid_event_tests.rs`; fuzz target `dchid_event` |
+| STM enabled first and the rest after it is ready; one command out at a time, closed only by its own reply or a timeout; GPIO pulsed only when asked for | `dchid_start_tests.rs`; fuzz target `dchid_start` |
 
 Fuzz runs with `cargo fuzz run <target> -- -max_total_time=60` in
 `userland/apple_proofs/fuzz`: `dockchannel` 5.4 million inputs and
-`dchid_frame` 10.3 million and `dchid_event` 8 million, none failing.
+`dchid_frame` 10.3 million, `dchid_event` 8 million and `dchid_start` 2
+million, none failing.
 
 Not yet shown:
 
 - the interrupt window of the DockChannel (mask at 0x0, flags at 0x4), through
   which TX and RX are signalled;
-- the start of the transport driven end to end: the STM interface enabled
-  first, the others after it, each GPIO command answered;
 - the firmware of the trackpad, which the transport sends to the multi-touch
   interface and which comes from macOS;
 - the keyboard and trackpad reports read through each interface HID

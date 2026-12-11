@@ -124,4 +124,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "dchid_start"
+path = "fuzz_targets/dchid_start.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
