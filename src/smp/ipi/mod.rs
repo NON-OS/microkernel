@@ -20,6 +20,5 @@ pub mod types;
 pub use types::{IpiFn, IpiWork, IpiWorkQueue, OnceBarrier, PerCpuLock, MAX_IPI_WORK};
 
 pub use operations::{
-    call_on_all, call_on_cpu, call_on_others, handle_barrier_ipi,
-    handle_call_function_ipi,
+    call_on_all, call_on_cpu, call_on_others, handle_barrier_ipi, handle_call_function_ipi,
 };

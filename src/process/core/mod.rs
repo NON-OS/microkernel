@@ -17,12 +17,12 @@
 pub mod api;
 mod argv;
 pub mod argv_bound;
+pub(crate) mod copy_mark;
 mod entered;
 pub mod guard_fault;
 pub mod inbox_name;
 mod inbox_name_str;
 pub mod init;
-pub(crate) mod copy_mark;
 pub(crate) mod installing;
 mod local_build;
 pub mod pcb;
