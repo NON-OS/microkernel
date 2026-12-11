@@ -16,7 +16,7 @@ abstract contract JuryResolve is JuryAppeal {
         if (block.timestamp < p.revealEnd && count < SIZE) revert TooEarly();
         if (count < MAJORITY) {
             _settleSeats(juryId, p, false, 0);
-            if (p.round == 0) return _reopen(p);
+            if (p.round == 0) return _reopen(juryId, p);
             return _fail(juryId, p);
         }
         uint256 outcome = _outcome(p);

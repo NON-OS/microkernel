@@ -25,7 +25,7 @@ contract BondInvariants is BondFixture {
 
     /// I19: the draw weight is the active bond less what is still warming,
     /// and no machine's warming bond waits longer than one WARMUP.
-    function invariant_warmingBondIsNeverDrawn() public view {
+    function invariant_warmingBondIsNeverDrawn() public {
         uint256 still;
         for (uint256 i; i < handler.count(); ++i) {
             bytes32 id = handler.machineIds(i);
@@ -36,6 +36,6 @@ contract BondInvariants is BondFixture {
             if (w != 0) assertLe(bond.warmAt(id), vm.getBlockTimestamp() + bond.WARMUP());
             still += w;
         }
-        assertEq(bond.drawWeight() + still, bond.totalActiveBond());
+        assertEq(liveWeight() + still, bond.totalActiveBond());
     }
 }

@@ -55,7 +55,8 @@ contract JuryRefusalsTest is AppealFixture {
     }
 
     function test_idsNobodyOpenedAreNamed() public {
-        vm.expectRevert(abi.encodeWithSelector(INoxJury.UnknownJury.selector, NOTHING));
+        // A draw names only the panel at the head of the queue (review J1).
+        vm.expectRevert(INoxJury.NotFirst.selector);
         jury.draw(NOTHING);
         address[] memory none;
         vm.startPrank(address(jury));

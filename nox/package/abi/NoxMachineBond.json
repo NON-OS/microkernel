@@ -172,6 +172,30 @@
     "type": "function"
   },
   {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "machineId",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "uint256",
+        "name": "amount",
+        "type": "uint256"
+      }
+    ],
+    "name": "drawable",
+    "outputs": [
+      {
+        "internalType": "bool",
+        "name": "",
+        "type": "bool"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
     "inputs": [],
     "name": "eip712Domain",
     "outputs": [
@@ -484,6 +508,49 @@
         "internalType": "address",
         "name": "",
         "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "",
+        "type": "bytes32"
+      }
+    ],
+    "name": "owing",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "machineId",
+        "type": "bytes32"
+      }
+    ],
+    "name": "owingOf",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "owed",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "debt",
+        "type": "uint256"
       }
     ],
     "stateMutability": "view",
@@ -1105,6 +1172,24 @@
     "type": "function"
   },
   {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "machineId",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "uint256",
+        "name": "amount",
+        "type": "uint256"
+      }
+    ],
+    "name": "seat",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
     "inputs": [],
     "name": "seatLock",
     "outputs": [
@@ -1157,6 +1242,19 @@
       }
     ],
     "name": "setMinBond",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "machineId",
+        "type": "bytes32"
+      }
+    ],
+    "name": "settleOwing",
     "outputs": [],
     "stateMutability": "nonpayable",
     "type": "function"
@@ -1302,6 +1400,24 @@
   {
     "inputs": [],
     "name": "unpause",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "machineId",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "uint256",
+        "name": "amount",
+        "type": "uint256"
+      }
+    ],
+    "name": "unseat",
     "outputs": [],
     "stateMutability": "nonpayable",
     "type": "function"
@@ -1858,6 +1974,11 @@
   },
   {
     "inputs": [],
+    "name": "AmountOutOfRange",
+    "type": "error"
+  },
+  {
+    "inputs": [],
     "name": "BadQuoteSignature",
     "type": "error"
   },
@@ -1955,6 +2076,17 @@
       }
     ],
     "name": "NotActive",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "machineId",
+        "type": "bytes32"
+      }
+    ],
+    "name": "NotDrawable",
     "type": "error"
   },
   {
@@ -2125,6 +2257,17 @@
   {
     "inputs": [
       {
+        "internalType": "bytes32",
+        "name": "machineId",
+        "type": "bytes32"
+      }
+    ],
+    "name": "StillOwed",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
         "internalType": "string",
         "name": "str",
         "type": "string"
@@ -2153,6 +2296,17 @@
       }
     ],
     "name": "UnknownMachine",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "value",
+        "type": "uint256"
+      }
+    ],
+    "name": "ValueOutOfRange",
     "type": "error"
   },
   {

@@ -17,13 +17,20 @@ contract DrawTreeTest is Test {
         naive[slot] = w;
     }
 
+    /// @dev Reads see the tree as the epoch began (review J1): the next
+    /// epoch, so every write above is visible.
+    function _nextEpoch() private {
+        vm.roll(block.number + DrawTree.EPOCH_BLOCKS);
+    }
+
     function testFuzz_findAndPrefixMatchNaive(uint64[8] memory w, uint256 target) public {
         uint256 total;
         for (uint256 i; i < 8; ++i) {
             _set(i + 1, w[i]);
             total += w[i];
         }
-        assertEq(t.total, total);
+        _nextEpoch();
+        assertEq(t.startTotal(), total);
         uint256 run;
         for (uint256 i = 1; i <= 8; ++i) {
             run += naive[i];
@@ -39,6 +46,7 @@ contract DrawTreeTest is Test {
     function test_findSkipsEmptySlots() public {
         t.add(3, 5);
         t.add(1000, 7);
+        _nextEpoch();
         assertEq(t.find(0), 3);
         assertEq(t.find(4), 3);
         assertEq(t.find(5), 1000);
@@ -47,7 +55,39 @@ contract DrawTreeTest is Test {
 
     function test_lastSlotIsReachable() public {
         t.add(DrawTree.CAPACITY, 1);
+        _nextEpoch();
         assertEq(t.find(0), DrawTree.CAPACITY);
+    }
+
+    /// @dev Writes inside an epoch leave every read at its start value, and
+    /// show from the next epoch on.
+    function testFuzz_readsAreTheEpochStart(uint64[4] memory a, uint64[4] memory b) public {
+        uint256 before;
+        for (uint256 i; i < 4; ++i) {
+            _set(i + 1, a[i]);
+            before += a[i];
+        }
+        _nextEpoch();
+        uint256 later;
+        for (uint256 i; i < 4; ++i) {
+            _set(i + 1, b[i]);
+            later += b[i];
+        }
+        assertEq(t.startTotal(), before);
+        assertEq(t.prefix(4), before);
+        assertEq(t.liveTotal(), later);
+        _nextEpoch();
+        assertEq(t.startTotal(), later);
+        assertEq(t.prefix(4), later);
+    }
+
+    function test_refusesAValuePast112Bits() public {
+        vm.expectRevert(abi.encodeWithSelector(DrawTree.ValueOutOfRange.selector, 2 ** 112));
+        this.addAmountExt(1, 2 ** 112);
+    }
+
+    function addAmountExt(uint256 slot, uint256 amount) external {
+        t.add(slot, amount);
     }
 
     function test_refusesOutOfRange() public {

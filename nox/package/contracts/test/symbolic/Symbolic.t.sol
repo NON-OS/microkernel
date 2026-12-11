@@ -45,7 +45,8 @@ contract SymbolicTest is Test {
         tree.add(2, w2);
         tree.add(3, w3);
         tree.add(4, w4);
-        vm.assume(target < tree.total);
+        vm.roll(block.number + DrawTree.EPOCH_BLOCKS);
+        vm.assume(target < tree.startTotal());
         uint256 slot = tree.find(target);
         uint256[5] memory w = [0, uint256(w1), w2, w3, w4];
         assert(slot >= 1 && slot <= 4);

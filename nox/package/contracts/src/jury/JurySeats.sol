@@ -8,16 +8,19 @@ import {JuryVotes} from "./JuryVotes.sol";
 /// that did not reveal, or, once a verdict is final, revealed other than
 /// it, forfeits its seat lock to the jurors of its panel that did.
 abstract contract JurySeats is JuryVotes {
-    /// @dev Releases the panel's seats, then charges them. With `decided`,
-    /// a juror keeps its seat by revealing `outcome`; without, by
-    /// revealing at all. Returns the keepers' owners.
+    /// @dev Keepers get their seats back; losers forfeit theirs to the
+    /// keepers, the part still owed included (bond.forfeit releases them).
+    /// With `decided`, a juror keeps its seat by revealing `outcome`;
+    /// without, by revealing at all. Returns the owners of the keepers.
     function _settleSeats(bytes32 juryId, Panel storage p, bool decided, uint256 outcome)
         internal
         returns (address[] memory keepers)
     {
-        _unseat(p);
         bytes32[] memory losers;
         (keepers, losers) = _split(p, decided, outcome);
+        for (uint256 i; i < SIZE; ++i) {
+            if (_kept(p, i, decided, outcome)) bond.unseat(p.jurors[i], p.seat);
+        }
         if (losers.length == 0) return keepers;
         uint256 taken = bond.forfeit(losers, p.seat, keepers);
         emit SeatsForfeited(juryId, losers, taken);

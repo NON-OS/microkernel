@@ -86,9 +86,24 @@ no further share.
 
 ## forfeit
 
-Only the jury. For each losing juror it takes up to the seat lock from
-free bond, warming bond first, then draw weight. A Slashed, Closed or
-fully locked machine gives nothing, and the call never reverts on one.
+Only the jury. For each losing juror it takes its seat: the part locked
+now, warming bond first, then draw weight, and the part still owed as
+debt, taken when bond frees. A Slashed or Closed machine gives nothing,
+and the call never reverts on one. It releases the seats of the losers.
+
+## seats (review J1)
+
+The jury seats a juror with `seat(machineId, amount)` only when
+`drawable`: Active when the bond epoch began, on a live release, with
+free bond at the epoch start covering this seat and the seats already
+reserved on it in the epoch. The seat locks what is free now and records
+the rest as owed; `unseat` releases owed first, then the lock. Bond that
+frees pays owed, then debt (`settleOwing`, anyone, and on every unlock
+and unseat). `lock` takes only bond neither locked nor owed; the jury
+does not lock or unlock; `withdrawBond` needs nothing owed. Each machine
+keeps one word of its epoch-start free bond, status and seats, written
+before any change in a later epoch, and the draw tree reads every node as
+the epoch began.
 The total is credited in equal shares to the winning addresses; the
 remainder, or all of it with no winners, is spread over active bond.
 

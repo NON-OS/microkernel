@@ -39,7 +39,7 @@ contract BondExitTest is BondFixture {
             abi.encodeWithSelector(INoxMachineBondTypes.StillLocked.selector, 100 ether)
         );
         bond.withdrawBond(g.machineId);
-        vm.prank(juryAddr);
+        vm.prank(settlementAddr);
         bond.unlock(g.machineId, 100 ether);
         vm.prank(g.owner);
         bond.withdrawBond(g.machineId);
@@ -91,6 +91,8 @@ contract BondExitTest is BondFixture {
         bond.warm(g.machineId);
         vm.warp(t0 + 13 days);
         bond.warm(g.machineId);
+        assertEq(bond.drawWeight(), 0, "the draw reads the epoch start");
+        nextEpoch();
         assertEq(bond.drawWeight(), MIN_BOND + 500 ether);
         assertEq(bond.totalBonded(), MIN_BOND + 500 ether);
         vm.expectRevert(

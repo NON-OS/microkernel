@@ -78,6 +78,7 @@ abstract contract BondQuote is BondState {
 
     function _enrol(bytes32 machineId, Registration calldata r, uint256 amount) internal {
         uint32 slot = ++slots;
+        _touch(machineId);
         Machine storage m = machines[machineId];
         (m.operator, m.owner, m.slot, m.attestations) = (r.operator, r.owner, slot, 1);
         (m.status, m.akX, m.akY, m.release, m.bond) =
