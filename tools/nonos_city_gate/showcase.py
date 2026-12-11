@@ -15,25 +15,27 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The showcase: the desktop, the City with its Agora and receipt panels,
 then each base app opened from the Terminal by its name, one screendump each.
-Every shot is judged non-uniform (shots.judge) and carries the mean frame
-time of the line that advanced while it was up (showcase_lines). With
+An app shot waits for its first frame line, and fails past SHOWN_WAIT.
+Every shot is judged by the rules of the showcase_judge, its verdict naming those it
+passed, and carries the mean frame time of the line that advanced while it
+was up (showcase_lines), the City only on a City screen. With
 --frame-trace the frame trace of the compositor is turned on first (its chord,
-Ctrl+Alt+Shift+F), and the frames that showed input are kept beside the
-shots as ftrace-input-<size>.txt, their spread in the JSON (latency.py)."""
+Ctrl+Alt+Shift+F) and the pointer is moved while each screen is up, so the
+frames that showed input are kept as ftrace-input-<size>.txt, their spread
+in the JSON (latency.py)."""
 
 import os
 import time
 
 from .input_lines import LINE, spread as input_spread
-from .lines import readings
-from .qmp import Qmp
-from .run import DESKTOP, OFFER, OFFER_WAIT, City
-from .shots import judge
-from .showcase_apps import SIZES, screens, stored, text_size_steps
+from .showcase_apps import SIZES, WINDOWS, screens, text_size_steps, waited
+from .showcase_desk import Desktop, hold, step
+from .showcase_judge import against, own, said
 from .showcase_lines import frame_time, spread
 
 # (screen, steps): a step is ("key", chord), ("open", label) typed in a
-# Terminal brought up with Ctrl+`, or ("city",) to wait for its first frame.
+# Terminal brought up with Ctrl+`, ("city",) to wait for its first frame,
+# or ("shown", title, service) to wait for an app (showcase_apps.waited).
 # The City opens first, from the desktop, as the frame-rate gate opens it
 # (run.py): opened after other apps, its Terminal keys went to them.
 SCREENS = [
@@ -48,36 +50,8 @@ SCREENS = [
     ("processes", [("open", "processes")]),
     ("wallet", [("open", "wallet")]),
 ]
-
-
-class Desktop(City):
-    """A booted image at its desktop, the welcome closed, nothing opened."""
-
-    def open(self):
-        serial = self.serial
-        ready = lambda t: os.path.exists(self.qmp_path) and "[NONOS]" in t
-        serial.wait(ready, 2, 600, "the first serial line")
-        time.sleep(8)
-        self.qmp = Qmp(self.qmp_path)
-        serial.wait(lambda t: DESKTOP in t, 6, 200, "the desktop")
-        serial.until(OFFER, OFFER_WAIT)
-        time.sleep(self.args.settle)
-        self.qmp.key("esc", 5)
-        self.qmp.key("esc", 8)
-        return self
-
-
-def step(desk, s):
-    if s[0] == "key":
-        desk.qmp.key(s[1], 4)
-    elif s[0] == "open":
-        desk.qmp.key("ctrl+grave_accent", 4)
-        desk.qmp.type(s[1])
-        desk.qmp.key("ret", 8)
-    elif s[0] == "city":
-        desk.serial.wait(lambda t: readings(t), 10, 120, "the City's first [CITY-FT] line")
-    elif s[0] == "stored":
-        desk.serial.wait(lambda t: stored(t, s[1]), 2, 30, f"Settings' text size step {s[1]} line")
+# The screens the lines time of the City.
+CITY = ("city", "agora", "receipt")
 
 
 def run_showcase(args):
@@ -93,7 +67,10 @@ def run_showcase(args):
             if size is not None:
                 shots.append(shoot(desk, args, out_dir, f"text-size-{args.text_size}", text_size_steps(size)))
             for screen, steps in screens(args.apps) if args.apps else SCREENS:
-                shots.append(shoot(desk, args, out_dir, screen, steps))
+                shots.append(shoot(desk, args, out_dir, screen, waited(screen, steps)))
+            against(shots, lambda name: open(os.path.join(out_dir, name), "rb").read())
+            for s in shots:
+                print(f"[SHOWCASE] {args.size} {s['screen']}: {s['verdict']}", flush=True)
         finally:
             out = {"size": args.size, "shots": shots}
             if args.frame_trace:
@@ -119,19 +96,16 @@ def shoot(desk, args, out_dir, screen, steps):
                     "p50": None, "p99": None, "verdict": why}
     time.sleep(args.warm)
     before = desk.serial.text()
-    time.sleep(args.window)
+    hold(desk, args)
     name = f"{screen}-{args.size}.png"
     path = os.path.join(out_dir, name)
     desk.qmp.cmd("screendump", {"filename": path, "format": "png"})
-    try:
-        judge(path)
-        verdict = "shows a picture"
-    except RuntimeError as e:
-        verdict = f"FAILED: {e}"
     after = desk.serial.text()
-    source, ms = frame_time(before, after)
-    p50, p99 = spread(before, after)
+    verdict = said(*own(path, after, WINDOWS.get(screen)))
+    source, ms = frame_time(before, after, screen in CITY)
+    p50, p99 = spread(before, after, screen in CITY)
     print(f"[SHOWCASE] {args.size} {screen}: {verdict}; frame {ms if ms is not None else '-'} ms "
           f"from {source or 'no line'}, p50 {p50} p99 {p99}", flush=True)
     return {"size": args.size, "screen": screen, "file": name, "source": source,
             "ms": ms, "p50": p50, "p99": p99, "verdict": verdict}
+

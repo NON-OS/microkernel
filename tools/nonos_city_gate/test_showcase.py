@@ -65,6 +65,12 @@ class Showcase(unittest.TestCase):
         self.assertEqual(frame_time("", ""), (None, None))
         self.assertEqual(frame_time(SHELL_A, SHELL_A), (None, None))
 
+    def test_an_app_over_the_city_is_not_timed_by_the_city(self):
+        self.assertEqual(frame_time(CITY_A + SHELL_A, CITY_B + SHELL_B, False), ("shell", 6.0))
+        self.assertEqual(frame_time(CITY_A, CITY_B, False), (None, None))
+        line = "[CITY-FRAMES] last 60 paints: p50_ms=18 p99_ms=31 max_ms=40 at 3840x2160\n"
+        self.assertEqual(spread("", line, False), (None, None))
+
     def test_the_spread_is_the_newest_frames_line_said_while_the_screen_was_up(self):
         line = "[CITY-FRAMES] last 60 paints: p50_ms={} p99_ms={} max_ms={} at 3840x2160\n"
         before = line.format(40, 90, 120)

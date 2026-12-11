@@ -40,6 +40,23 @@ APPS = {
     "lock": ("lock", [("key", "meta_l+l")]),
 }
 
+# screen: (window title, service), as app_skeleton says the app first
+# frame and the kernel its [EXIT] (capsule_desktop_shell state/apps/table.rs).
+# The serial log is read as Latin-1, so a title is matched as its UTF-8
+# bytes read that way.
+TITLES = {
+    "about": ("NØNOS About", "app.about"), "store": ("NØNOS Marketplace", "app.store"),
+    "city": ("City", "app.city"), "files": ("File Manager", "app.file_manager"),
+    "processes": ("NØNOS Processes", "app.process_manager"),
+    "settings": ("NØNOS Settings", "app.settings"), "terminal": ("Terminal", "app.terminal"),
+    "editor": ("Text Editor", "app.text_editor"), "wallet": ("NONOS Wallet", "app.nonos_wallet"),
+    "browser": ("NONOS Browser", "app.browser"), "calculator": ("Calculator", "app.calculator"),
+    "audio": ("Resonare", "app.audio_player"), "video": ("Video", "app.video_player"),
+}
+WINDOWS = {k: (t.encode().decode("latin1"), svc) for k, (t, svc) in TITLES.items()}
+# Seconds an app has to say its first frame once opened.
+SHOWN_WAIT = 120
+
 # The text sizes --text-size sets: (name, Settings' step); "default" sets none.
 SIZES = {"default": None, "largest": 7}
 # The place of Text size in Settings: Appearance is the sixth section, Text size
@@ -55,6 +72,11 @@ def screens(names):
         raise ValueError(f"--apps knows {', '.join(APPS)}; not {', '.join(unknown)}")
     order = [n for n in names if n != "lock"] + [n for n in names if n == "lock"]
     return [("desktop", [])] + [APPS[n] for n in order]
+
+
+def waited(screen, steps):
+    """`steps`, then for an app a wait for its first frame line."""
+    return steps + [("shown",) + WINDOWS[screen]] if screen in WINDOWS else steps
 
 
 def stored(log, step):

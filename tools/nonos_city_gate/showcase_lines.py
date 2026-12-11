@@ -53,11 +53,11 @@ def said(log_before, log_after):
     return log_after[len(log_before):] if log_after.startswith(log_before) else ""
 
 
-def spread(log_before, log_after):
+def spread(log_before, log_after, city=True):
     """(p50, p99) ms of the newest [CITY-FRAMES] line said after `log_before`
-    ends, else of the compositor traced frames then, nearest rank; or
-    (None, None) when there were neither."""
-    lines = FRAMES.findall(said(log_before, log_after))
+    ends (only on a City screen), else of the compositor traced frames
+    then, nearest rank; or (None, None) when there were neither."""
+    lines = FRAMES.findall(said(log_before, log_after)) if city else []
     if lines:
         p50, p99, _ = lines[-1]
         return int(p50), int(p99)
@@ -77,11 +77,12 @@ def mean_ms(before, after):
     return round(ms / frames, 2)
 
 
-def frame_time(log_before, log_after):
+def frame_time(log_before, log_after, city=True):
     """The mean frame time of the screen from whichever line advanced while it was
-    up, the City first, else the traced frames of the compositor: (source, ms)
-    or (None, None). The lines carry totals, so this is a mean."""
-    for source, read in (("city", city_pairs), ("shell", shell_readings)):
+    up, the City first (only on a City screen: behind an app it still
+    paints), else the traced frames of the compositor: (source, ms) or (None,
+    None). The lines carry totals, so this is a mean."""
+    for source, read in (("city", city_pairs), ("shell", shell_readings))[0 if city else 1:]:
         a, b = read(log_before), read(log_after)
         if a and b:
             ms = mean_ms(a[-1], b[-1])

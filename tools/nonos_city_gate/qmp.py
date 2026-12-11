@@ -49,3 +49,9 @@ class Qmp:
     def type(self, text):
         for ch in text:
             self.key("spc" if ch == " " else ch, 0.4)
+
+    def move(self, dx, dy):
+        """One relative pointer move."""
+        events = [{"type": "rel", "data": {"axis": "x", "value": dx}},
+                  {"type": "rel", "data": {"axis": "y", "value": dy}}]
+        self.cmd("input-send-event", {"events": events})

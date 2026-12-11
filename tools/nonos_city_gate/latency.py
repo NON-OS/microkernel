@@ -24,17 +24,9 @@ response are a camera to measure."""
 import time
 
 from .input_lines import spread
-from .qmp import Qmp
-from .showcase import Desktop
+from .showcase_desk import Desktop
 
 MOVES = 240
-
-
-def move(qmp: Qmp, dx, dy):
-    """One relative pointer move."""
-    events = [{"type": "rel", "data": {"axis": "x", "value": dx}},
-              {"type": "rel", "data": {"axis": "y", "value": dy}}]
-    qmp.cmd("input-send-event", {"events": events})
 
 
 def run_latency(args):
@@ -42,7 +34,7 @@ def run_latency(args):
         desk.qmp.key("ctrl+alt+shift+f", 3)
         for i in range(MOVES):
             step = 6 if (i // 40) % 2 == 0 else -6
-            move(desk.qmp, step, step // 2)
+            desk.qmp.move(step, step // 2)
             time.sleep(0.05)
         time.sleep(2)
         got = spread(desk.serial.text())
