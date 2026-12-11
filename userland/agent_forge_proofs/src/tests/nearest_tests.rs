@@ -75,3 +75,15 @@ fn a_nearer_attempt_takes_the_place_of_the_first() {
     assert!(told.contains(ASIDE), "{told}");
     assert!(told.contains("echo near") && !told.contains("echo far"), "{told}");
 }
+
+/// Does not parse: sh stops at the unclosed `if` before running a line.
+const BROKEN: &str = "FILE: src/add.sh\n```\nif true; then\necho broken\n```\n";
+
+#[test]
+fn an_attempt_that_does_not_parse_is_never_the_nearest() {
+    let told = fourth(&[FAR, BROKEN, FAR.replace("a b c", "a b").as_str(), GOOD]);
+    assert!(!told.contains("echo broken"), "{told}");
+    assert!(told.contains("for c in a b;") && !told.contains(ASIDE), "{told}");
+    let next = third(&[FAR, BROKEN, GOOD]);
+    assert!(next.contains("does not parse") && next.contains("echo broken"), "{next}");
+}
