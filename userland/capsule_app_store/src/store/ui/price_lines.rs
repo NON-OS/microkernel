@@ -38,7 +38,7 @@ const LINE: u32 = 20;
 pub fn paint(fb: &mut PaintBuffer, p: &Price, left: u32, room: u32, mut top: i32) -> i32 {
     let (px, ink, step) = (metrics().small_px, roles().accent, scale().px(LINE) as i32);
     let price = price_line(p);
-    let payee = payee_line(&Kec, p).unwrap_or_else(Vec::new);
+    let payee = payee_line(&Kec, p).unwrap_or_default();
     let payee = as_str(&payee);
     let mut said: Vec<&str> = alloc::vec![as_str(&price)];
     said.extend(gas_line(p).map(as_str));
