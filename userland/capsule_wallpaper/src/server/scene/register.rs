@@ -27,7 +27,7 @@
 //! at a growing interval: the compositor keeps one layer per owner and band,
 //! so the same surface submitted twice is the same layer.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use crate::compositor_client::push_scene_submit;
 use crate::compositor_client::wire::TIMED_OUT;
@@ -76,5 +76,5 @@ pub fn keep_registered(ctx: &mut Context) {
 }
 
 fn say(line: &[u8]) {
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(&line);
 }

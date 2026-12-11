@@ -19,7 +19,7 @@
 //! is shown and nothing is drawn under the worker. It answers every call
 //! meanwhile: a call that would paint waits for the worker first (`wait`).
 
-use nonos_libc::{mk_debug, mk_yield, Look};
+use nonos_libc::{slice::bytes::debug_line, mk_yield, Look};
 
 use super::job::{paint, Backing};
 use super::worker::{poll, send, EMBEDDED};
@@ -71,5 +71,5 @@ fn finish(ctx: &mut Context, shown: bool) {
 }
 
 fn say(line: &[u8]) {
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(&line);
 }
