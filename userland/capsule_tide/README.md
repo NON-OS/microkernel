@@ -23,7 +23,8 @@ for tokens finds the engine moving.
   `workers`). They sleep on the kernel futex between jobs and make no IPC
   call. The count leaves once as `[TIDE] workers <n>`.
 - **Memory.** The heap is backed when it is made, so it is sized once at
-  start: half the memory the machine has free, between 64 MiB and 4 GiB.
+  start: a quarter of the memory the machine has free, between 64 MiB and
+  4 GiB, leaving the rest to the services beside it.
 - **Sleeping sessions.** A session put to sleep has its cache fed to the
   volume as `/tide-sleep-<id>`, whose length and SHA-256 are known before
   its first byte, so the volume links it only whole; waking reads it back

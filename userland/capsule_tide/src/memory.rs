@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The heap is backed when it is made, so it is sized once, from what the
-//! machine has free: half of it, between 64 MiB and 4 GiB. Models up to
+//! machine has free: a quarter of it, between 64 MiB and 4 GiB. Models up to
 //! half the heap are held in memory; larger ones ride the tide, which needs
 //! only a layer or two of the model at a time.
 

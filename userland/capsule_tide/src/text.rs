@@ -60,9 +60,11 @@ pub fn workers_line(n: u32) -> Vec<u8> {
 pub const HEAP_MIN: usize = 64 << 20;
 pub const HEAP_MAX: usize = 4 << 30;
 
-/// The heaps to try, largest first, for `free` bytes free: half of it
-/// between 64 MiB and 4 GiB, then half that, then the least.
+/// The heaps to try, largest first, for `free` bytes free: a quarter of it
+/// between 64 MiB and 4 GiB, then half that, then the least. The engine
+/// is one service among many on the machine; a model larger than its
+/// share rides the tide, which needs a layer or two at a time.
 pub fn heap_sizes(free: usize) -> [usize; 3] {
-    let want = (free / 2).clamp(HEAP_MIN, HEAP_MAX);
+    let want = (free / 4).clamp(HEAP_MIN, HEAP_MAX);
     [want, (want / 2).max(HEAP_MIN), HEAP_MIN]
 }

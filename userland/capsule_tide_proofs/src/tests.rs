@@ -59,7 +59,7 @@ fn the_stats_line_reads_back() {
 #[test]
 fn heaps_follow_what_is_free() {
     assert_eq!(heap_sizes(0), [HEAP_MIN; 3]);
-    assert_eq!(heap_sizes(1 << 30), [512 << 20, 256 << 20, HEAP_MIN]);
+    assert_eq!(heap_sizes(1 << 30), [256 << 20, 128 << 20, HEAP_MIN]);
     assert_eq!(heap_sizes(64 << 30), [HEAP_MAX, HEAP_MAX / 2, HEAP_MIN]);
     for free in [100 << 20, 3 << 30, 7 << 30] {
         let s = heap_sizes(free);
