@@ -38,7 +38,6 @@ src/process/core/isolation.rs:160 can_ptrace_process
 src/process/core/isolation.rs:178 enforce_isolation_on_exec
 src/process/core/isolation.rs:97 check_isolated_capability
 src/process/scheduler/policy_types.rs:98 can_run_on_cpu
-src/security/boot/secure_boot/policy.rs:39 logs
 src/security/crypto/constant_time/ed25519.rs:25 validate_secret_key
 src/security/crypto/constant_time/ed25519.rs:37 validate_signature_format
 src/security/crypto/constant_time/x25519.rs:25 validate_shared_secret

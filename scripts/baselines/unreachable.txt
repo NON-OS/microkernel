@@ -405,10 +405,6 @@ src/memory/unified/query.rs:33 handle_unified_page_fault
 src/memory/unified/system.rs:28 init_all_memory_subsystems
 src/memory/unified/tlb.rs:25 flush_tlb_range
 src/process/scheduler/deadline/queue_ops.rs:78 task_count
-src/security/boot/secure_boot/api.rs:43 get_boot_measurements
-src/security/boot/secure_boot/api.rs:47 generate_attestation_report
-src/security/boot/secure_boot/keys.rs:116 revoke_key
-src/security/boot/secure_boot/policy.rs:25 set_policy
 src/security/boot/secure_boot/types.rs:123 get_production_keys
 src/security/boot/secure_boot/types.rs:128 get_development_keys
 src/security/boot/secure_boot/types.rs:133 get_revoked
@@ -417,8 +413,6 @@ src/security/boot/secure_boot/types.rs:55 get_kernel_hash
 src/security/boot/secure_boot/types.rs:65 get_initrd_hash
 src/security/boot/secure_boot/types.rs:75 get_acpi_hash
 src/security/boot/secure_boot/types.rs:90 get_pcr
-src/security/boot/secure_boot/verify.rs:23 record_boot_measurements
-src/security/boot/secure_boot/verify.rs:35 is_boot_chain_verified
 src/security/crypto/constant_time/ops.rs:72 ct_max_u32
 src/security/crypto/constant_time/ops.rs:77 ct_copy_bounded
 src/security/crypto/key_management/deletion.rs:26 delete_key
