@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use alloc::vec;
-use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply, mk_time_millis, mk_yield};
+use nonos_libc::{mk_ipc_recv_from, ipc_reply, mk_time_millis, mk_yield};
 
 use super::handlers::{at_hand, route, Caller};
 use super::sender::{focused_owner, group_of, shell_pid};
@@ -55,7 +55,7 @@ pub fn run() -> ! {
         let mut caller = Caller { group, at_hand: &mut ask };
         let n = route(&mut clipboard, payload, &mut out_buf, now, &mut caller);
         if n > 0 {
-            let _ = mk_ipc_reply(sender_pid, out_buf.as_ptr(), n);
+            let _ = ipc_reply(sender_pid, &out_buf[..n]);
         }
     }
 }
