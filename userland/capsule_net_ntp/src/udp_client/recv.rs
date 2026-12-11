@@ -17,7 +17,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::mk_ipc_call;
+use nonos_libc::ipc_call;
 
 use super::header::{parse, write, HDR_LEN, OP_RECV};
 
@@ -43,7 +43,7 @@ pub fn recv_from(udp_port: u32, local_port: u16) -> Result<UdpDatagram, UdpRecvE
     write(&mut req, OP_RECV, 3, 2);
     req[HDR_LEN..HDR_LEN + 2].copy_from_slice(&local_port.to_le_bytes());
     let mut resp = vec![0u8; HDR_LEN + 6 + 512];
-    let n = mk_ipc_call(udp_port as u64, req.as_ptr(), req.len(), resp.as_mut_ptr(), resp.len());
+    let n = ipc_call(udp_port as u64, &req, &mut resp[..], 0);
     if n < 0 {
         return Err(UdpRecvError::Send);
     }
