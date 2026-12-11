@@ -219,7 +219,7 @@ def hardware.block_device.gpt.layout.Shown.Insts.CoreCmpEq : core.cmp.Eq
 }
 
 /-- [nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::places::places::{impl core::ops::function::FnOnce<(&'_ nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::places::Extent,), bool> for nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::places::places::closure}::call_once]:
-    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/places.rs', lines 66:48-66:66 -/
+    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/places.rs', lines 82:48-82:66 -/
 def
   hardware.block_device.gpt.places.places.closure.Insts.CoreOpsFunctionFnOnceTupleSharedExtentBool.call_once
   (c : hardware.block_device.gpt.places.places.closure)
@@ -229,7 +229,7 @@ def
   ok (tupled_args.sectors >= 2#u64)
 
 /-- Trait implementation: [nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::places::places::{impl core::ops::function::FnOnce<(&'_ nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::places::Extent,), bool> for nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::places::places::closure}]
-    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/places.rs', lines 66:48-66:66 -/
+    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/places.rs', lines 82:48-82:66 -/
 @[reducible]
 def
   hardware.block_device.gpt.places.places.closure.Insts.CoreOpsFunctionFnOnceTupleSharedExtentBool
@@ -239,64 +239,72 @@ def
     hardware.block_device.gpt.places.places.closure.Insts.CoreOpsFunctionFnOnceTupleSharedExtentBool.call_once
 }
 
-/-- [nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::places::only::{impl core::ops::function::FnMut<(&'_ &'_ nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::entry::Entry,), bool> for nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::places::only::closure<'_0>}::call_mut]:
-    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/places.rs', lines 56:42-56:70 -/
-def
-  hardware.block_device.gpt.places.only.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedEntryBool.call_mut
-  (c : hardware.block_device.gpt.places.only.closure)
-  (tupled_args : hardware.block_device.gpt.entry.Entry) :
-  Result (Bool × hardware.block_device.gpt.places.only.closure)
+/-- [nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::places::only]: loop body 0:
+    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/places.rs', lines 61:4-70:5 -/
+@[rust_loop_body]
+def hardware.block_device.gpt.places.only_loop.body
+  (entries : Slice hardware.block_device.gpt.entry.Entry)
+  (type_guid : Array Std.U8 16#usize)
+  (first : Option hardware.block_device.gpt.places.Extent) (hits : Std.I32)
+  (i : Std.Usize) :
+  Result (ControlFlow ((Option hardware.block_device.gpt.places.Extent) ×
+    Std.I32 × Std.Usize) ((Option hardware.block_device.gpt.places.Extent) ×
+    Std.I32))
   := do
-  let b ←
-    core.array.equality.PartialEqArray.eq core.cmp.PartialEqU8
-      tupled_args.type_guid c
-  ok (b, c)
+  let i1 := Slice.len entries
+  if i < i1
+  then
+    let e ← Slice.index_usize entries i
+    let b ←
+      core.array.equality.PartialEqArray.eq core.cmp.PartialEqU8 e.type_guid
+        type_guid
+    let first1 ←
+      if b
+      then
+        if hits = 0#i32
+        then
+          do
+          let i2 ← e.last - e.first
+          let i3 ← i2 + 1#u64
+          ok (some ({ first := e.first, sectors := i3 } :
+            hardware.block_device.gpt.places.Extent))
+        else ok first
+      else ok first
+    let hits1 ← if b
+                  then hits + 1#i32
+                  else ok hits
+    let i2 ← i + 1#usize
+    ok (cont (first1, hits1, i2))
+  else ok (done (first, hits))
 
-/-- [nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::places::only::{impl core::ops::function::FnOnce<(&'_ &'_ nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::entry::Entry,), bool> for nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::places::only::closure<'_0>}::call_once]:
-    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/places.rs', lines 56:42-56:70 -/
-def
-  hardware.block_device.gpt.places.only.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedEntryBool.call_once
-  (c : hardware.block_device.gpt.places.only.closure)
-  (e : hardware.block_device.gpt.entry.Entry) :
-  Result Bool
+/-- [nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::places::only]: loop 0:
+    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/places.rs', lines 61:4-70:5 -/
+@[rust_loop]
+def hardware.block_device.gpt.places.only_loop
+  (entries : Slice hardware.block_device.gpt.entry.Entry)
+  (type_guid : Array Std.U8 16#usize)
+  (first : Option hardware.block_device.gpt.places.Extent) (hits : Std.I32)
+  (i : Std.Usize) :
+  Result ((Option hardware.block_device.gpt.places.Extent) × Std.I32)
   := do
-  let (b, _) ←
-    hardware.block_device.gpt.places.only.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedEntryBool.call_mut
-      c e
-  ok b
-
-/-- Trait implementation: [nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::places::only::{impl core::ops::function::FnOnce<(&'_ &'_ nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::entry::Entry,), bool> for nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::places::only::closure<'_0>}]
-    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/places.rs', lines 56:42-56:70 -/
-@[reducible]
-def
-  hardware.block_device.gpt.places.only.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedEntryBool
-  : core.ops.function.FnOnce hardware.block_device.gpt.places.only.closure
-  hardware.block_device.gpt.entry.Entry Bool := {
-  call_once :=
-    hardware.block_device.gpt.places.only.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedEntryBool.call_once
-}
-
-/-- Trait implementation: [nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::places::only::{impl core::ops::function::FnMut<(&'_ &'_ nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::entry::Entry,), bool> for nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::places::only::closure<'_0>}]
-    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/places.rs', lines 56:42-56:70 -/
-@[reducible]
-def
-  hardware.block_device.gpt.places.only.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedEntryBool
-  : core.ops.function.FnMut hardware.block_device.gpt.places.only.closure
-  hardware.block_device.gpt.entry.Entry Bool := {
-  FnOnceInst :=
-    hardware.block_device.gpt.places.only.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedEntryBool
-  call_mut :=
-    hardware.block_device.gpt.places.only.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedEntryBool.call_mut
-}
+  loop
+    (fun (first1, hits1, i1) => hardware.block_device.gpt.places.only_loop.body
+      entries type_guid first1 hits1 i1)
+    (first, hits, i)
 
 /-- [nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::places::only]:
-    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/places.rs', lines 55:0-60:1 -/
+    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/places.rs', lines 55:0-76:1 -/
 def hardware.block_device.gpt.places.only
   (entries : Slice hardware.block_device.gpt.entry.Entry)
   (type_guid : Array Std.U8 16#usize) :
   Result (Option hardware.block_device.gpt.places.Extent)
   := do
-  sorry
+  let (first, hits) ←
+    hardware.block_device.gpt.places.only_loop entries type_guid none 0#i32
+      0#usize
+  if hits = 1#i32
+  then ok first
+  else ok none
 
 /-- [nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::places::NONOS_DATA]
     Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/places.rs', lines 29:0-31:2 -/
@@ -326,7 +334,7 @@ def hardware.block_device.gpt.places.NONOS_STORE : Array Std.U8 16#usize :=
     ]
 
 /-- [nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::places::places]:
-    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/places.rs', lines 64:0-69:1 -/
+    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/places.rs', lines 80:0-85:1 -/
 def hardware.block_device.gpt.places.places
   (entries : Slice hardware.block_device.gpt.entry.Entry) :
   Result (Option hardware.block_device.gpt.places.Places)
@@ -366,7 +374,7 @@ def hardware.block_device.gpt.places.Extent.end
   self.first + self.sectors
 
 /-- [nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::layout::crosses_fixed::{impl core::ops::function::Fn<(nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::places::Extent,), bool> for nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::layout::crosses_fixed::closure<'_0>}::call]:
-    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/layout.rs', lines 69:18-69:83 -/
+    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/layout.rs', lines 77:18-77:83 -/
 def
   hardware.block_device.gpt.layout.crosses_fixed.closure.Insts.CoreOpsFunctionFnTupleExtentBool.call
   (c : hardware.block_device.gpt.layout.crosses_fixed.closure)
@@ -379,7 +387,7 @@ def
   else ok false
 
 /-- [nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::layout::crosses_fixed]:
-    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/layout.rs', lines 67:0-71:1 -/
+    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/layout.rs', lines 75:0-79:1 -/
 def hardware.block_device.gpt.layout.crosses_fixed
   (e : hardware.block_device.gpt.entry.Entry) : Result Bool := do
   let s ←
@@ -405,16 +413,75 @@ def hardware.block_device.gpt.layout.crosses_fixed
       hardware.block_device.gpt.layout.crosses_fixed.closure.Insts.CoreOpsFunctionFnTupleExtentBool.call
         e p.plan
 
+/-- [nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::layout::layout]: loop body 0:
+    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/layout.rs', lines 62:4-65:5 -/
+@[rust_loop_body]
+def hardware.block_device.gpt.layout.layout_loop.body
+  (entries : alloc.vec.Vec hardware.block_device.gpt.entry.Entry)
+  (crossed : Bool) (i : Std.Usize) :
+  Result (ControlFlow (Bool × Std.Usize) Bool)
+  := do
+  let i1 := alloc.vec.Vec.len entries
+  if i < i1
+  then
+    let crossed1 ←
+      if crossed
+      then ok true
+      else
+        do
+        let e ←
+          alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+            hardware.block_device.gpt.entry.Entry) entries i
+        hardware.block_device.gpt.layout.crosses_fixed e
+    let i2 ← i + 1#usize
+    ok (cont (crossed1, i2))
+  else ok (done crossed)
+
+/-- [nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::layout::layout]: loop 0:
+    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/layout.rs', lines 62:4-65:5 -/
+@[rust_loop]
+def hardware.block_device.gpt.layout.layout_loop
+  (entries : alloc.vec.Vec hardware.block_device.gpt.entry.Entry)
+  (crossed : Bool) (i : Std.Usize) :
+  Result Bool
+  := do
+  loop
+    (fun (crossed1, i1) => hardware.block_device.gpt.layout.layout_loop.body
+      entries crossed1 i1)
+    (crossed, i)
+
 /-- [nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::layout::layout]:
-    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/layout.rs', lines 49:0-62:1 -/
+    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/layout.rs', lines 49:0-70:1 -/
 def hardware.block_device.gpt.layout.layout
   (t : hardware.block_device.gpt.table.Table) :
   Result hardware.block_device.gpt.layout.Layout
   := do
-  sorry
+  let (entries, shown) ←
+    match t with
+    | hardware.block_device.gpt.table.Table.NoGpt =>
+      ok (alloc.vec.Vec.new hardware.block_device.gpt.entry.Entry,
+        hardware.block_device.gpt.layout.Shown.NoGpt)
+    | hardware.block_device.gpt.table.Table.Unbelieved =>
+      ok (alloc.vec.Vec.new hardware.block_device.gpt.entry.Entry,
+        hardware.block_device.gpt.layout.Shown.Failed)
+    | hardware.block_device.gpt.table.Table.Named e held =>
+      ok (e, hardware.block_device.gpt.layout.Shown.Named held)
+  let s := alloc.vec.Vec.deref entries
+  let o ← hardware.block_device.gpt.places.places s
+  match o with
+  | none =>
+    let crossed ←
+      hardware.block_device.gpt.layout.layout_loop entries false 0#usize
+    if crossed
+    then ok hardware.block_device.gpt.layout.Layout.Crossed
+    else
+      let p ← hardware.block_device.gpt.fixed.FIXED
+      ok (hardware.block_device.gpt.layout.Layout.At p entries false shown)
+  | some places =>
+    ok (hardware.block_device.gpt.layout.Layout.At places entries true shown)
 
 /-- [nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::layout::crosses_fixed::{impl core::ops::function::FnMut<(nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::places::Extent,), bool> for nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::layout::crosses_fixed::closure<'_0>}::call_mut]:
-    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/layout.rs', lines 69:18-69:83 -/
+    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/layout.rs', lines 77:18-77:83 -/
 def
   hardware.block_device.gpt.layout.crosses_fixed.closure.Insts.CoreOpsFunctionFnMutTupleExtentBool.call_mut
   (state : hardware.block_device.gpt.layout.crosses_fixed.closure)
@@ -427,7 +494,7 @@ def
   ok (b, state)
 
 /-- [nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::layout::crosses_fixed::{impl core::ops::function::FnOnce<(nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::places::Extent,), bool> for nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::layout::crosses_fixed::closure<'_0>}::call_once]:
-    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/layout.rs', lines 69:18-69:83 -/
+    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/layout.rs', lines 77:18-77:83 -/
 def
   hardware.block_device.gpt.layout.crosses_fixed.closure.Insts.CoreOpsFunctionFnOnceTupleExtentBool.call_once
   (c : hardware.block_device.gpt.layout.crosses_fixed.closure)
@@ -440,7 +507,7 @@ def
   ok b
 
 /-- Trait implementation: [nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::layout::crosses_fixed::{impl core::ops::function::FnOnce<(nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::places::Extent,), bool> for nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::layout::crosses_fixed::closure<'_0>}]
-    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/layout.rs', lines 69:18-69:83 -/
+    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/layout.rs', lines 77:18-77:83 -/
 @[reducible]
 def
   hardware.block_device.gpt.layout.crosses_fixed.closure.Insts.CoreOpsFunctionFnOnceTupleExtentBool
@@ -452,7 +519,7 @@ def
 }
 
 /-- Trait implementation: [nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::layout::crosses_fixed::{impl core::ops::function::FnMut<(nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::places::Extent,), bool> for nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::layout::crosses_fixed::closure<'_0>}]
-    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/layout.rs', lines 69:18-69:83 -/
+    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/layout.rs', lines 77:18-77:83 -/
 @[reducible]
 def
   hardware.block_device.gpt.layout.crosses_fixed.closure.Insts.CoreOpsFunctionFnMutTupleExtentBool
@@ -466,7 +533,7 @@ def
 }
 
 /-- Trait implementation: [nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::layout::crosses_fixed::{impl core::ops::function::Fn<(nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::places::Extent,), bool> for nonos_m_hardware_block_device_gpt_layout::hardware::block_device::gpt::layout::crosses_fixed::closure<'_0>}]
-    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/layout.rs', lines 69:18-69:83 -/
+    Source: 'src/hardware/block_device/gpt/../../../../../../../../src/hardware/block_device/gpt/layout.rs', lines 77:18-77:83 -/
 @[reducible]
 def
   hardware.block_device.gpt.layout.crosses_fixed.closure.Insts.CoreOpsFunctionFnTupleExtentBool

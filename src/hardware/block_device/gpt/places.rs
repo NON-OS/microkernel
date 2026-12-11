@@ -53,10 +53,26 @@ pub struct Places {
 /// The one partition of `type_guid`, `None` when there is none or more than
 /// one: two stores would leave the kernel to guess which one vfs means.
 fn only(entries: &[Entry], type_guid: [u8; 16]) -> Option<Extent> {
-    let mut found = entries.iter().filter(|e| e.type_guid == type_guid);
-    let e = found.next()?;
-    let sectors = e.last - e.first + 1;
-    found.next().is_none().then_some(Extent { first: e.first, sectors })
+    // An indexed loop that counts the matches and reads the first; the
+    // iterator form is outside the fragment the extraction translates.
+    let mut first = None;
+    let mut hits = 0;
+    let mut i = 0;
+    while i < entries.len() {
+        let (guid, lo, hi) = (entries[i].type_guid, entries[i].first, entries[i].last);
+        if guid == type_guid && hits == 0 {
+            first = Some(Extent { first: lo, sectors: hi - lo + 1 });
+        }
+        if guid == type_guid {
+            hits += 1;
+        }
+        i += 1;
+    }
+    if hits == 1 {
+        first
+    } else {
+        None
+    }
 }
 
 /// A store and a plan with room for the key header behind it; the data

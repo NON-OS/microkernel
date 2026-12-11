@@ -55,7 +55,15 @@ pub(crate) fn layout(t: Table) -> Layout {
     if let Some(places) = places(&entries) {
         return Layout::At { places, entries, named: true, shown };
     }
-    if entries.iter().any(crosses_fixed) {
+    // An indexed loop; the iterator form is outside the fragment the
+    // extraction translates.
+    let mut crossed = false;
+    let mut i = 0;
+    while i < entries.len() {
+        crossed = crossed || crosses_fixed(&entries[i]);
+        i += 1;
+    }
+    if crossed {
         return Layout::Crossed;
     }
     Layout::At { places: FIXED, entries, named: false, shown }
