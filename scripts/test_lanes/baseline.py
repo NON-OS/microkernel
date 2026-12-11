@@ -22,7 +22,7 @@ from pathlib import Path
 BASELINE = Path("scripts/baselines/untested-crates.txt")
 LANES = Path("tools/nix/test-lanes.json")
 CLASSES = ("a", "t", "c", "d", "e", "orphan")
-OWNERS = ("A", "B", "C", "D", "lead", "upstream")
+OWNERS = ("A", "B", "C", "D", "release", "upstream")
 WRITE = "run scripts/check_test_lanes.py --write-lanes"
 
 

@@ -37,7 +37,7 @@ from .digest import blake3
 RECORD = "docs/market/logos-licences.md"
 RASTERS = "nonos-data/market/logos"
 # The decision on the UNCLEAR rows, as the record writes it in the row.
-RULING = 'owner 2026-10-25: "Use them anyway"'
+RULING = 'release decision 2026-10-25: "Use them anyway"'
 # The store tile, and the largest raster drawn at its own pixels.
 TILE, OWN_MAX = 36, 48
 

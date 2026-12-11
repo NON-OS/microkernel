@@ -14,11 +14,11 @@
 #   orphan  a test file no target's module tree reaches
 # Owners: the maintainers, or upstream for a
 # third-party suite.
-nonos-bootloader/tools/embed-trailer a lead checks.nix's attest-poc runs its one test target, kernel_self_attest_poc; that check is not a proofs lane, so this list holds it until the crate takes the marker in its place
+nonos-bootloader/tools/embed-trailer a release checks.nix's attest-poc runs its one test target, kernel_self_attest_poc; that check is not a proofs lane, so this list holds it until the crate takes the marker in its place
 nonos-device-attest t A builds and nothing fails, but the run hit the 10-minute cap: each proof test runs over 60s
 nonos-shield-prove a B builds on the host; its one test is #[ignore]d (0 passed, 1 ignored, 16s)
-nonos-sign/tests/artifacts.rs c lead the artifacts test reads the capsule ELFs and trust set a seal writes, so it belongs to the seal's verify phase; its test-args leave it out (see nonos-sign/Cargo.toml)
-nonos-verify c lead the host run lacked the crate proptest; checks.nix's nonos-verify check runs its clippy and hygiene, never its tests
+nonos-sign/tests/artifacts.rs c release the artifacts test reads the capsule ELFs and trust set a seal writes, so it belongs to the seal's verify phase; its test-args leave it out (see nonos-sign/Cargo.toml)
+nonos-verify c release the host run lacked the crate proptest; checks.nix's nonos-verify check runs its clippy and hygiene, never its tests
 stark-attest/crates/stark-core c A the host run could not fetch cc v1.4.4; a member of the stark-attest workspace, with no Cargo.lock of its own
 tools/nonos-pack c C the host run could not fetch blake3 v1.8.6; marked with --workspace it would also run its member core
 tools/nonos-pack/core a C passes on the host (19 passed, 2s); a member of tools/nonos-pack, which runs it with --workspace
@@ -34,6 +34,7 @@ userland/nonos_hd c B the host run lacked the crate serde_json
 userland/nonos_qjs c C the host run could not fetch cc v1.2.67
 userland/toolkit d C no_std library and target-only capsule: its tests/host programs want a host proofs crate
 userland/upstream-src/atty-0.2.14 c upstream third-party suite, not the NONOS patches; the host run lacked the crate winapi; it has no Cargo.lock of its own
+userland/upstream-src/getrandom-0.3.1 c upstream third-party suite, not the NONOS backend (backends/nonos.rs, which pastel builds for every architecture); the host run lacks the crate's dev-dependencies and its tests exercise the host's backend, not ours
 userland/upstream-src/choose c upstream third-party suite, not the NONOS patches; the host run lacked the crate regex
 userland/upstream-src/csview c upstream third-party suite, not the NONOS patches; the host run lacked the crate anyhow
 userland/upstream-src/ctrlc-3.5.2 c upstream third-party suite, not the NONOS patches; the host run lacked the crate signal-hook; it has no Cargo.lock of its own
