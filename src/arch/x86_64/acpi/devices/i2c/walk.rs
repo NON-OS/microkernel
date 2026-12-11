@@ -84,7 +84,7 @@ pub(super) fn devices(aml: &[u8]) -> Vec<DeviceNode<'_>> {
     let mut steps = 0usize;
     while i + 1 < aml.len() && steps < MAX_STEPS {
         steps += 1;
-        while stack.last().is_some_and(|s| i >= s.0) {
+        while !stack.is_empty() && i >= stack[stack.len() - 1].0 {
             stack.pop();
         }
         let op_len = if aml[i] == EXT_OP_PREFIX && aml[i + 1] == DEVICE_OP {
@@ -97,7 +97,7 @@ pub(super) fn devices(aml: &[u8]) -> Vec<DeviceNode<'_>> {
         };
         let is_device = op_len == 2;
         let pkg_at = i + op_len;
-        let enclosing_end = stack.last().map_or(aml.len(), |s| s.0);
+        let enclosing_end = if stack.is_empty() { aml.len() } else { stack[stack.len() - 1].0 };
         let parsed = read_pkg_length(aml, pkg_at).and_then(|(pkg_len, len_bytes)| {
             let pkg_end = pkg_at.checked_add(pkg_len)?;
             let name_at = pkg_at + len_bytes;
@@ -114,7 +114,7 @@ pub(super) fn devices(aml: &[u8]) -> Vec<DeviceNode<'_>> {
         if is_device {
             let body = &aml[name_end..pkg_end];
             let own = &body[..first_nested_device(body)];
-            let parent = stack.last().map_or([0; 4], |s| s.1);
+            let parent = if stack.is_empty() { [0; 4] } else { stack[stack.len() - 1].1 };
             out.push(DeviceNode { name, parent, body: own });
         }
         if stack.len() < MAX_DEPTH {
