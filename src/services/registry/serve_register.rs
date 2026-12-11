@@ -33,7 +33,7 @@ use crate::capabilities::Capability;
 pub(crate) fn register_served(entry: usize, pid: u32) -> Result<u32, RegError> {
     let (name, port) = served_endpoint(entry);
     let caps = required_caps(&name, Capability::IPC.bit());
-    if !auth::owner_has_required(pid, caps) {
+    if !auth::owner_has_required(pid, super::owner_caps(&name, caps)) {
         return Err(RegError::PermissionDenied);
     }
     let mut eps = ENDPOINTS.lock();

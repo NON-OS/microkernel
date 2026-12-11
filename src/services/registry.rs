@@ -51,7 +51,7 @@ pub(crate) use peer_rule::listless_admitted;
 pub(crate) use peers_check::{caller_group, caller_owns, caller_peers};
 pub use peers_inbox::{caller_may_answer_pid, caller_may_reach_pid, caller_may_write_inbox};
 pub(crate) use peers_signed::names as signed_list_names;
-pub use policy::{admits_foreign, caps_admit, required_caps, ANON_FRONTS};
+pub use policy::{admits_foreign, caps_admit, owner_caps, required_caps, ANON_FRONTS};
 pub(crate) use reply_name::{claim as claim_reply_name, release as release_reply_name};
 pub(crate) use reserved::{is_reserved_service, is_runtime_registrable};
 pub(crate) use send_rule::{endpoint_caps, routes};
@@ -65,7 +65,7 @@ pub(self) static ENDPOINTS: Mutex<Vec<ServiceEndpoint>> = Mutex::new(Vec::new())
 
 /// Register a service endpoint on behalf of `pid`.
 pub fn register_endpoint(name: &str, port: u32, pid: u32, caps: u64) -> Result<(), RegError> {
-    if !auth::owner_has_required(pid, caps) {
+    if !auth::owner_has_required(pid, owner_caps(name, caps)) {
         return Err(RegError::PermissionDenied);
     }
     let mut eps = ENDPOINTS.lock();

@@ -29,3 +29,6 @@ mod tpm_window_tests;
 /// The slot of a tool ends with the program that started it (NKA-2026-139).
 #[path = "tool_slot/mod.rs"]
 pub mod tool_slot;
+/// A capsule can register the endpoint it serves (NKA-2026-142 follow-up).
+#[path = "service_owner/mod.rs"]
+pub mod service_owner;

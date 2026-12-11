@@ -97,3 +97,17 @@ pub fn required_caps(name: &str, default: u64) -> u64 {
     }
     default
 }
+
+/// What the owner of `name` must hold to register it, its callers needing
+/// `required`: all of it but a bit that only says who may ask the service.
+/// Crypto marks who may call crypto_pool; the crypto capsule that answers it
+/// holds IPC and Memory alone (userland/capsule_crypto/Capsule.mk), so asking
+/// Crypto of the owner refused the one registration of the name, at spawn, and the
+/// desktop never came up. The name is reserved (reserved.rs), so no other
+/// process registers it.
+pub fn owner_caps(name: &str, required: u64) -> u64 {
+    if CRYPTO_SERVICES.contains(&name) {
+        return required & !Capability::Crypto.bit();
+    }
+    required
+}
