@@ -96,8 +96,9 @@ class Kit:
         self.q = quote(b"\x00" * 32)
         self.release = keccak(encode(["bytes32"] * 3, [TAG["image"],
                               hashlib.sha256(selection(self.q)).digest(), DIGEST]))
+        self.check = boa.load(os.path.join(SRC, "NoxQuoteCheck.vy"))
         self.b = boa.load(os.path.join(SRC, "NoxMachineBond.vy"), token.address, self.treasury,
-                          self.settlement, self.jury, self.reg.address, [],
+                          self.settlement, self.jury, self.reg.address, self.check.address, [],
                           [self.levels[-1][0]], [self.release] if genesis else [], MIN_BOND,
                           CAP_START, CAP_CEILING)
         self.reg.set_live(ANCHOR, self.release, True)

@@ -15,12 +15,28 @@
         attest the releases after them.
 """
 
+from ethereum.ercs import IERC20
 uses: (bond_reward, bond_draw)
 import bond_reward
 import bond_draw
 
 interface Registry:
     def reproduced(anchorId: bytes32, digest: bytes32) -> bool: view
+
+struct Posture:
+    registryRoot: bytes32
+    dmaVendor: uint8
+    dmaEnforcing: bool
+    unconfinedGrants: uint32
+    identityDevices: uint32
+
+interface QuoteCheck:
+    def check(akX: bytes32, akY: bytes32, release: bytes32, challenge: bytes32, posture: Posture,
+              quote: Bytes[256], sigR: bytes32, sigS: bytes32) -> bool: view
+
+# keccak256 of the runtime code of NoxQuoteCheck under the pinned compiler
+# (compiler.lock); tests/test_bond.py recompiles it and compares.
+QUOTE_CHECK_CODEHASH: constant(bytes32) = 0x889e644655b606c54d22f16751aa2812e495d4db29517288c3ff7ace858d7bd5
 
 UNREGISTERED: constant(uint8) = 0
 ACTIVE: constant(uint8) = 1
@@ -32,7 +48,7 @@ EXIT_DELAY: constant(uint64) = 21 * 86400
 WARMUP: constant(uint64) = 7 * 86400
 YEAR: constant(uint256) = 31536000
 MAX_CLIENTS: constant(uint256) = 4
-MAX_ROOTS: constant(uint256) = 8
+MAX_ROOTS: constant(uint256) = 4
 MAX_GENESIS: constant(uint256) = 4
 # How long the releases named at deployment count without the registry:
 # time for the first machines to bond and attest the releases after them.
@@ -61,6 +77,7 @@ treasury: public(immutable(address))
 settlement: public(immutable(address))  # paired: the settlement that locks and slashes
 jury: public(immutable(address))  # paired: the jury that locks, slashes and forfeits
 registry: public(immutable(Registry))  # paired: the release registry, also a client
+quoteCheck: public(immutable(QuoteCheck))
 clients: public(immutable(address[MAX_CLIENTS]))  # paired: the other clients that lock
 enrolRoots: public(immutable(bytes32[MAX_ROOTS]))
 genesisReleases: public(immutable(bytes32[MAX_GENESIS]))
@@ -81,6 +98,7 @@ warmAt: public(HashMap[bytes32, uint64])
 
 @deploy
 def __init__(treasury_: address, settlement_: address, jury_: address, registry_: address,
+             quote_check: address,
              clients_: DynArray[address, MAX_CLIENTS - 1], roots: DynArray[bytes32, MAX_ROOTS],
              genesis_releases: DynArray[bytes32, MAX_GENESIS], min_bond: uint256,
              cap_start: uint256, cap_ceiling: uint256):
@@ -88,6 +106,10 @@ def __init__(treasury_: address, settlement_: address, jury_: address, registry_
     assert jury_ != empty(address) and registry_ != empty(address), "zero address"
     assert min_bond != 0 and cap_start != 0 and cap_start <= cap_ceiling, "bad parameters"
     assert len(roots) != 0, "no roots"
+    # The bond trusts the answer of the quote check, so it takes only the
+    # contract whose code is NoxQuoteCheck, byte for byte.
+    assert quote_check.codehash == QUOTE_CHECK_CODEHASH, "quote check"
+    quoteCheck = QuoteCheck(quote_check)
     treasury = treasury_
     settlement = settlement_
     jury = jury_
@@ -166,6 +188,23 @@ def _within_cap(added: uint256):
     if capStart <= capCeiling >> d:
         cap = capStart << d
     assert self.totalBonded + added <= cap, "over cap"
+
+
+@internal
+@view
+def _owed() -> uint256:
+    """Every token the bond owes: bonds, credits, reserved and carried."""
+    return (self.totalBonded + bond_reward.totalCredit + bond_reward.reserved
+            + bond_reward.undistributed)
+
+
+@internal
+@view
+def _solvent(token: address) -> bool:
+    """The bond holds at least what it owes. NOX must be a plain fixed-supply
+    ERC-20; a token whose balances move without a transfer could break this,
+    and then no new bond is taken."""
+    return staticcall IERC20(token).balanceOf(self) >= self._owed()
 
 
 @internal

@@ -82,7 +82,7 @@ def _slash(mid: bytes32, reason: uint8, prover: address) -> uint256:
     bond_state.machines[mid].rewardDebt = 0
     bond_state.totalBonded -= m.bond
     half: uint256 = m.bond // 2
-    bond_reward.credit[prover] += half
+    bond_reward._credit(prover, half)
     bond_reward._distribute(m.bond - half, bond_state.treasury)
     log Slashed(machineId=mid, reason=reason, prover=prover, amount=m.bond)
     log bond_state.BondChanged(machineId=mid, bond=0, locked=0)
@@ -163,6 +163,6 @@ def forfeit(losers: DynArray[bytes32, 5], each: uint256, winners: DynArray[addre
     if len(winners) != 0:
         share = taken // len(winners)
     for w: address in winners:
-        bond_reward.credit[w] += share
+        bond_reward._credit(w, share)
     bond_reward._distribute(taken - share * len(winners), bond_state.treasury)
     return taken

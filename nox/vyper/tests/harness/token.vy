@@ -4,7 +4,8 @@
 # Copyright (C) 2026 NONOS Contributors
 """
 @notice Test token only: an ERC-20 with open minting, and an optional
-        transfer fee to exercise the settlement refusal of fee tokens.
+        transfer fee to exercise the settlement refusal of fee tokens, and a
+        negative rebase to exercise the solvency check of the bond.
         Never deployed.
 """
 
@@ -23,6 +24,13 @@ def __init__(fee_divisor_: uint256):
 def mint(to: address, amount: uint256):
     self.balanceOf[to] += amount
     self.totalSupply += amount
+
+
+@external
+def rebase_down(who: address, amount: uint256):
+    """A balance lowered with no transfer, as a rebasing token may."""
+    self.balanceOf[who] -= amount
+    self.totalSupply -= amount
 
 
 @external

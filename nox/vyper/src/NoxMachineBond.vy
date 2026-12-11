@@ -41,10 +41,12 @@ exports: (
     bond_reward.undistributed,
     bond_reward.reserved,
     bond_reward.credit,
+    bond_reward.totalCredit,
     bond_state.treasury,
     bond_state.settlement,
     bond_state.jury,
     bond_state.registry,
+    bond_state.quoteCheck,
     bond_state.minBond,
     bond_state.genesisReleases,
     bond_state.totalBonded,
@@ -70,11 +72,12 @@ exports: (
 
 @deploy
 def __init__(nox_: IERC20, treasury_: address, settlement_: address, jury_: address,
-             registry_: address, clients_: DynArray[address, 3], roots: DynArray[bytes32, 8],
+             registry_: address, quote_check: address, clients_: DynArray[address, 3],
+             roots: DynArray[bytes32, 4],
              genesis_releases: DynArray[bytes32, 4], min_bond: uint256, cap_start: uint256,
              cap_ceiling: uint256):
     nox_flow.__init__(nox_)
-    bond_state.__init__(treasury_, settlement_, jury_, registry_, clients_, roots,
+    bond_state.__init__(treasury_, settlement_, jury_, registry_, quote_check, clients_, roots,
                         genesis_releases, min_bond, cap_start, cap_ceiling)
 
 
@@ -106,6 +109,13 @@ def unlock(machineId: bytes32, amount: uint256):
         return
     bond_state.machines[machineId].locked = m.locked - amount
     log bond_state.BondChanged(machineId=machineId, bond=m.bond, locked=m.locked - amount)
+
+
+@external
+@view
+def solvent() -> bool:
+    """The token balance of the bond covers bonds, credits, reserved and carried."""
+    return bond_state._solvent(nox_flow.nox.address)
 
 
 @external

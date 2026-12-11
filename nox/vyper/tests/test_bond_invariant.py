@@ -101,6 +101,7 @@ class Bond(RuleBasedStateMachine):
         b = self.k.b
         ms = [self.m(i) for i in range(N)]
         credits = sum(b.credit(a) for a in self.owners + [PROVER, self.k.treasury])
+        assert b.totalCredit() == credits and b.solvent()
         assert self.k.token.balanceOf(b.address) == (b.totalBonded() + credits + b.reserved()
                                                      + b.undistributed())
         assert sum(b.pendingRewards(m) for m in self.mids) <= b.reserved()

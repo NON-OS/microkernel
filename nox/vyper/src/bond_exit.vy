@@ -38,6 +38,7 @@ def topUpBond(machineId: bytes32, amount: uint256):
     m: bond_state.Machine = bond_state._machine(machineId)
     assert m.status == bond_state.ACTIVE, "not active"
     bond_state._within_cap(amount)
+    assert bond_state._solvent(nox_flow.nox.address), "insolvent"
     bond_state._harvest(machineId)
     bond_state.machines[machineId].bond = m.bond + amount
     bond_state.totalBonded += amount
@@ -82,7 +83,7 @@ def withdrawBond(machineId: bytes32):
     bond_state.machines[machineId].bond = 0
     bond_state.machines[machineId].status = bond_state.CLOSED
     bond_state.totalBonded -= m.bond
-    bond_reward.credit[m.owner] += m.bond
+    bond_reward._credit(m.owner, m.bond)
     log BondWithdrawn(machineId=machineId, owner=m.owner, amount=m.bond)
 
 
@@ -97,8 +98,7 @@ def claimRewards(machineId: bytes32):
 @nonreentrant
 def withdrawCredit(to: address):
     assert to != empty(address), "zero address"
-    amount: uint256 = bond_reward.credit[msg.sender]
+    amount: uint256 = bond_reward._take_credit(msg.sender)
     assert amount != 0, "nothing to withdraw"
-    bond_reward.credit[msg.sender] = 0
     nox_flow.send(to, amount)
     log CreditWithdrawn(account=msg.sender, to=to, amount=amount)

@@ -22,6 +22,22 @@ accRewardPerBond: public(uint256)
 undistributed: public(uint256)
 reserved: public(uint256)
 credit: public(HashMap[address, uint256])
+totalCredit: public(uint256)
+
+
+@internal
+def _credit(to: address, amount: uint256):
+    self.credit[to] += amount
+    self.totalCredit += amount
+
+
+@internal
+def _take_credit(who: address) -> uint256:
+    """All of `who` credit, now owed to no one here."""
+    amount: uint256 = self.credit[who]
+    self.credit[who] = 0
+    self.totalCredit -= amount
+    return amount
 
 
 @internal
@@ -59,7 +75,7 @@ def _harvest(owner: address, bond: uint256, debt: uint256, active: bool):
     due: uint256 = self._pending(bond, debt, active)
     if due != 0:
         self.reserved -= due
-        self.credit[owner] += due
+        self._credit(owner, due)
 
 
 @internal
@@ -68,7 +84,7 @@ def _distribute(amount: uint256, treasury: address):
     total: uint256 = self.totalActiveBond
     if total == 0:
         self.undistributed = 0
-        self.credit[treasury] += pot
+        self._credit(treasury, pot)
         return
     per_bond: uint256 = pot * ACC // total
     aside: uint256 = self._ceil_div(per_bond * total, ACC)

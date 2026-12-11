@@ -44,11 +44,12 @@ def deploy():
     k.ops = [keys.PrivateKey(keccak(b"dop%d" % i)) for i in range(N)]
     k.q = quote(b"\x00" * 32)
     k.release = k.release_of(DIGEST)
+    check = boa.load(os.path.join(SRC, "NoxQuoteCheck.vy"))
     eoa = str(boa.env.eoa)
     bond_at, s_at, jury_at, reg_at = (next_address(eoa, i) for i in range(4))
     team = boa.env.generate_address("team")
     k.b = boa.load(os.path.join(SRC, "NoxMachineBond.vy"), k.token.address, k.treasury, s_at,
-                   jury_at, reg_at, [], [k.levels[-1][0]], [k.release], MIN_BOND, CAP_START,
+                   jury_at, reg_at, check.address, [], [k.levels[-1][0]], [k.release], MIN_BOND, CAP_START,
                    CAP_CEILING)
     k.s = boa.load(os.path.join(SRC, "NoxWorkSettlement.vy"), k.token.address, k.b.address,
                    jury_at, team, CAP_START, CAP_CEILING, JURY_FEE)

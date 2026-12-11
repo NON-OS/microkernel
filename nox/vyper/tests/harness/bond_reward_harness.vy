@@ -60,7 +60,7 @@ def leave(who: address):
     self._touch(who)
     bond_reward.totalActiveBond -= m.bond
     self.totalBonded -= m.bond
-    bond_reward.credit[who] += m.bond
+    bond_reward._credit(who, m.bond)
     self.machines[who] = empty(M)
 
 
@@ -73,7 +73,7 @@ def slash(who: address, prover: address):
     self.totalBonded -= m.bond
     self.machines[who] = empty(M)
     half: uint256 = m.bond // 2
-    bond_reward.credit[prover] += half
+    bond_reward._credit(prover, half)
     bond_reward._distribute(m.bond - half, TREASURY)
 
 
@@ -85,8 +85,7 @@ def harvest(who: address):
 
 @external
 def withdraw(who: address) -> uint256:
-    amount: uint256 = bond_reward.credit[who]
-    bond_reward.credit[who] = 0
+    amount: uint256 = bond_reward._take_credit(who)
     self.held -= amount
     return amount
 

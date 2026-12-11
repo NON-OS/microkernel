@@ -16,24 +16,12 @@
 
 uses: (bond_state, nox_flow)
 import bond_state
-import bond_tpm
-import bond_blake3
 import nox_flow
 
 MACHINE_TAG: constant(bytes32) = keccak256("NONOS.nox.machine.v1")
 ENROL_TAG: constant(bytes32) = keccak256("NONOS.nox.enrol.v1")
 QUOTE_TAG: constant(bytes32) = keccak256("NONOS.nox.quote.v1")
 MAX_PROOF: constant(uint256) = 32
-
-# the domain separator of binding.rs, before the challenge, root and posture.
-BIND_CONTEXT: constant(Bytes[20]) = b"nonos.attest.bind.v3"
-
-struct Posture:
-    registryRoot: bytes32
-    dmaVendor: uint8
-    dmaEnforcing: bool
-    unconfinedGrants: uint32
-    identityDevices: uint32
 
 event PostureAttested:
     machineId: indexed(bytes32)
@@ -92,35 +80,19 @@ def _enrolled(r: Registration, proof: DynArray[bytes32, MAX_PROOF]) -> bool:
 
 
 @internal
-@pure
-def _bound(challenge: bytes32, p: Posture) -> bytes32:
-    """The qualifyingData a NØNOS kernel hands its TPM: BLAKE3 over the
-    context, the challenge, the capsule registry root and the DMA posture,
-    exactly as src/security/attest_doc/binding.rs folds it."""
-    e: uint8 = 0
-    if p.dmaEnforcing:
-        e = 1
-    return bond_blake3._hash(concat(BIND_CONTEXT, challenge, p.registryRoot,
-                                    convert(p.dmaVendor, bytes1), convert(e, bytes1),
-                                    convert(p.unconfinedGrants, bytes4),
-                                    convert(p.identityDevices, bytes4)))
-
-
-@internal
 @view
 def _quote(mid: bytes32, ak_x: bytes32, ak_y: bytes32, operator: address, release: bytes32,
-           anchor: bytes32, ref_block: uint64, p: Posture, q: Bytes[256], r: bytes32, s: bytes32):
+           anchor: bytes32, ref_block: uint64, p: bond_state.Posture, q: Bytes[256], r: bytes32,
+           s: bytes32):
+    """The release must count; NoxQuoteCheck judges the posture and checks
+    the quote against the challenge folded with it."""
     assert bond_state._accepted(anchor, release), "release not live"
-    # Device DMA is confined only with a remapping unit present and
-    # enforcing and no grant left unconfined (the definition of the kernel,
-    # docs/security/capsule-isolation-drivers-the-broker.md).
-    assert p.dmaVendor != 0 and p.dmaEnforcing and p.unconfinedGrants == 0, "dma not confined"
-    extra: bytes32 = self._bound(self._challenge(mid, operator, ref_block), p)
-    bond_tpm._check(ak_x, ak_y, release, extra, q, r, s)
+    assert staticcall bond_state.quoteCheck.check(ak_x, ak_y, release,
+                                                  self._challenge(mid, operator, ref_block), p, q, r, s)
 
 
 @internal
-def _posture(mid: bytes32, n: uint32, p: Posture):
+def _posture(mid: bytes32, n: uint32, p: bond_state.Posture):
     """Recorded for buyers and juries. The DMA confinement is judged before
     this; the capsule registry root is a digest of what was running at the
     quote, pids included, so it differs between machines on one release and
@@ -132,7 +104,7 @@ def _posture(mid: bytes32, n: uint32, p: Posture):
 
 @external
 @nonreentrant
-def register(r: Registration, posture: Posture, quote: Bytes[256], sigR: bytes32, sigS: bytes32,
+def register(r: Registration, posture: bond_state.Posture, quote: Bytes[256], sigR: bytes32, sigS: bytes32,
              enrolProof: DynArray[bytes32, MAX_PROOF], amount: uint256) -> bytes32:
     assert r.operator != empty(address) and r.owner != empty(address), "zero address"
     mid: bytes32 = keccak256(abi_encode(MACHINE_TAG, r.ekHash))
@@ -140,6 +112,7 @@ def register(r: Registration, posture: Posture, quote: Bytes[256], sigR: bytes32
     assert self._enrolled(r, enrolProof), "not enrolled"
     assert amount >= bond_state.minBond, "bond too small"
     bond_state._within_cap(amount)
+    assert bond_state._solvent(nox_flow.nox.address), "insolvent"
     self._quote(mid, r.akX, r.akY, r.operator, r.release, r.anchorId, r.refBlock, posture, quote,
                 sigR, sigS)
     bond_state.slots += 1
@@ -161,7 +134,7 @@ def register(r: Registration, posture: Posture, quote: Bytes[256], sigR: bytes32
 
 @external
 def reattest(machineId: bytes32, release: bytes32, anchorId: bytes32, refBlock: uint64,
-             posture: Posture, quote: Bytes[256], sigR: bytes32, sigS: bytes32):
+             posture: bond_state.Posture, quote: Bytes[256], sigR: bytes32, sigS: bytes32):
     m: bond_state.Machine = bond_state._machine(machineId)
     assert msg.sender == m.operator, "not operator"
     assert m.status == bond_state.ACTIVE, "not active"

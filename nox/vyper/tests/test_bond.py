@@ -179,3 +179,44 @@ def test_a_posture_without_confined_dma_is_refused(k):
             k.token.approve(k.b.address, MIN_BOND)
             with boa.reverts("dma not confined"):
                 k.b.register(k.registration(0, op, op, ref), bad, q, r, s, proof(k.levels, 0), MIN_BOND)
+
+
+def test_a_balance_that_moves_without_a_transfer_stops_new_bonds(k):
+    """NOX must be a plain fixed-supply ERC-20. If the balance of the bond ever
+    falls below what it owes, it says so and takes no new bond."""
+    mid = k.register(0, 2 * MIN_BOND)
+    assert k.b.solvent()
+    k.token.rebase_down(k.b.address, 1)
+    assert not k.b.solvent()
+    owner = k.b.ownerOf(mid)
+    k.token.mint(owner, MIN_BOND)
+    with boa.env.prank(owner):
+        k.token.approve(k.b.address, MIN_BOND)
+        with boa.reverts("insolvent"):
+            k.b.topUpBond(mid, MIN_BOND)
+    with boa.reverts("insolvent"):
+        k.register(1)
+
+
+def test_the_bond_takes_only_the_pinned_quote_check(token):
+    """The pinned hash is NoxQuoteCheck as compiled here; a contract that
+    answers True to every quote is refused at deployment."""
+    import os
+    import re
+    import subprocess
+    from conftest import SRC
+    from eth_hash.auto import keccak
+    out = subprocess.run(["vyper", "-p", SRC, "-f", "bytecode_runtime",
+                          os.path.join(SRC, "NoxQuoteCheck.vy")],
+                         capture_output=True, text=True, check=True).stdout.strip()
+    with open(os.path.join(SRC, "bond_state.vy")) as f:
+        pinned = re.search(r"QUOTE_CHECK_CODEHASH: constant\(bytes32\) = 0x([0-9a-f]{64})", f.read())
+    assert keccak(bytes.fromhex(out[2:])).hex() == pinned.group(1)
+    yes = boa.loads("@external\n@view\ndef check(a: bytes32) -> bool:\n    return True\n")
+    with boa.reverts("quote check"):
+        boa.load(os.path.join(SRC, "NoxMachineBond.vy"), token.address, k_addr(), k_addr(), k_addr(),
+                 k_addr(), yes.address, [], [b"\x01" * 32], [], 10**18, 10**22, 10**24)
+
+
+def k_addr():
+    return boa.env.generate_address("any")

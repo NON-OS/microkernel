@@ -9,10 +9,12 @@ Nothing here is deployed on any network, and nothing here has been audited.
 
 ## Contract size
 
-`tests/test_size.py` fails when the runtime code of a contract passes the
-24,576-byte limit of EIP-170. NoxWorkSettlement is compiled with
-`# pragma optimize codesize` and is 23,165 bytes, 1,411 under the limit;
-NoxJury, with the default optimiser, is 16,437 bytes. The next feature the
+`tests/test_size.py` fails when the deployed code of a contract passes the
+24,576-byte limit of EIP-170. Deployed code is the runtime code followed by
+the immutable data the constructor writes, and the limit counts both; an
+earlier version of the test counted runtime code alone. NoxWorkSettlement,
+compiled with `# pragma optimize codesize`, is 23,165 + 256 = 23,421 bytes,
+1,155 under the limit; NoxMachineBond 17,309; NoxJury 16,661. The next feature the
 settlement needs moves disputes and bounties into a contract of their own
 rather than spend that margin.
 
@@ -70,8 +72,9 @@ rather than spend that margin.
 | `src/bond_tpm.vy` | a TPM 2.0 quote (TPMS_ATTEST) read as the QuoteParser of the reference reads it, and checked: its extraData against the challenge, its PCR selection and digest against the image of a release id, its signature by the attestation key through P256VERIFY (EIP-7951, 0x100) |
 | `src/bond_draw.vy` | the jury draw weights by machine slot: a Fenwick tree over 2^20 slots, as the DrawTree of the reference; adding, removing and sampling by weight each at most 21 storage operations |
 | `src/NoxReleaseRegistry.vy`, `src/registry_*.vy` | release digests anchored on chain and attested by bonded machines that rebuilt them (E-6): a release counts once three independent attesters' windows pass unchallenged, or a jury upholds it, and is withdrawn only by a challenge the jury finds proves it does not reproduce, which slashes its attesters. No owner, pause or fee setter: the jury fee and stake are fixed at deployment. Pull payouts only |
-| `src/NoxMachineBond.vy`, `src/bond_state.vy`, `src/bond_admit.vy`, `src/bond_exit.vy`, `src/bond_slash.vy` | the machine bond (E-1): one TPM, one machine, registered with a quote signed by a P-256 attestation key enrolled under roots fixed at deployment, answering a challenge bound to a recent block, this chain, this bond, the machine and its operator, folded by BLAKE3 with the capsule registry root and DMA posture as a NØNOS kernel folds them (`src/security/attest_doc/binding.rs`), refused unless device DMA is confined (an IOMMU present and enforcing, no unconfined grant), the posture recorded in an event, while running a release the registry reports reproduced; exit in 21 days; equivocation and contradiction provable by anyone from EIP-712 statements; slashes by lockers only, forfeits by the jury only; no owner, pause, release admin or setter, the cap doubling yearly by time alone; up to four genesis releases named at deployment count, with no anchor, for 180 days only, so the first machines can bond and attest the releases after them. 23,349 bytes |
+| `src/NoxMachineBond.vy`, `src/bond_state.vy`, `src/bond_admit.vy`, `src/bond_exit.vy`, `src/bond_slash.vy` | the machine bond (E-1): one TPM, one machine, registered with a quote signed by a P-256 attestation key enrolled under roots fixed at deployment, answering a challenge bound to a recent block, this chain, this bond, the machine and its operator, folded by BLAKE3 with the capsule registry root and DMA posture as a NØNOS kernel folds them (`src/security/attest_doc/binding.rs`), refused unless device DMA is confined (an IOMMU present and enforcing, no unconfined grant) by `NoxQuoteCheck` at a pinned code hash, the posture recorded in an event, while running a release the registry reports reproduced; exit in 21 days; equivocation and contradiction provable by anyone from EIP-712 statements; slashes by lockers only, forfeits by the jury only; no owner, pause, release admin or setter, the cap doubling yearly by time alone; up to four genesis releases named at deployment count, with no anchor, for 180 days only, so the first machines can bond and attest the releases after them. NOX must be a plain fixed-supply ERC-20: `solvent()` says whether the balance of the bond covers bonds, credits, reserved and carried, and no new bond is taken when it does not. 17,309 bytes deployed |
 | `src/bond_blake3.vy` | BLAKE3 of one chunk (up to 1024 bytes), G written out on sixteen local words: 153,259 gas for the kernel 94-byte binding |
+| `src/NoxQuoteCheck.vy` | the quote check of the bond as its own stateless contract: the DMA judgment, the BLAKE3 binding and the TPM quote and P-256 check; the bond takes only this code, by its pinned hash (`QUOTE_CHECK_CODEHASH`). 7,760 bytes |
 | `src/INoxMachineBond.vyi` | the bond functions the settlement calls |
 | `src/NoxWorkSettlement.vy` | the settlement contract: the modules above, initialised once |
 | `tools/gen_bytecode.py` | writes the bytecode of the symbolic suite from the pinned compiler; `--check` in CI |
