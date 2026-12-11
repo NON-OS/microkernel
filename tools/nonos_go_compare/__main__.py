@@ -13,9 +13,10 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""nonos_go_compare NONOS_REPORT_JSON LINUX_GO_TEST_JSON [--json]: NONOS
-gotests.py report held against `go test -json std` on Linux. Exits 1 when
-either side holds no package, so a wrong file is not read as a result."""
+"""Compare a NONOS Go test report with Linux package and test events.
+
+Refuse an empty input or a Linux package run without a terminal verdict.
+"""
 
 import argparse
 import json
@@ -38,6 +39,10 @@ def main(argv=None):
         if not got:
             print(f"nonos_go_compare: the {side} hold no package", file=sys.stderr)
             return 1
+    unfinished = sorted(p for p, result in lin.items() if result["status"] == "unfinished")
+    if unfinished:
+        print(f"nonos_go_compare: Linux packages without a verdict: {', '.join(unfinished)}", file=sys.stderr)
+        return 1
     r = compare.compare(lin, non)
     print(json.dumps(r, indent=1) if a.json else "\n".join(compare.lines(r)))
     return 0
