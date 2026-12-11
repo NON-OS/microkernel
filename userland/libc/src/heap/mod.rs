@@ -32,6 +32,7 @@ pub mod exports {
     pub use super::grow::grow as heap_grow;
     pub use super::init::INITIAL_HEAP_SIZE as HEAP_SIZE;
     pub use super::init::{init as heap_init, init_sized as heap_init_sized, HeapError};
+    pub use super::span::{last_refusal as heap_last_refusal, Refusal as HeapRefusal};
     pub use super::stats::{
         reset_peak as heap_reset_peak, stats as heap_stats, Stats as HeapStats,
     };

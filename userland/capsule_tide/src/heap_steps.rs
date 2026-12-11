@@ -16,7 +16,8 @@
 //! The heap when the whole heap of the class is refused: smaller heaps the
 //! kernel may still map, and the refusal in words.
 
-use nonos_libc::{heap_init_sized, HeapError};
+use crate::stats::say;
+use nonos_libc::{heap_init_sized, heap_last_refusal, HeapError};
 
 /// A heap below the class `heap` bytes the kernel maps, largest first,
 /// in eighths down to half, while it still holds the class `models` bytes
@@ -35,5 +36,24 @@ pub fn refused(e: HeapError) -> &'static str {
         HeapError::AlreadyInitialized => "a heap was made already",
         HeapError::MmapFailed => "the kernel mapped no such region",
         HeapError::NotInitialized | HeapError::NotContiguous => "the region was not one run",
+    }
+}
+
+/// Where the kernel stopped mapping the heap: how many of its 64 MiB pieces
+/// mapped, and what the next call returned, an errno or an address that did
+/// not follow the last piece.
+pub fn say_where() {
+    let Some(r) = heap_last_refusal() else { return };
+    match r.returned {
+        e if e < 0 => say(format_args!(
+            "[TIDE] heap: {} of {} pieces of 64 MiB mapped, then errno {}\n",
+            r.mapped,
+            r.wanted,
+            -e
+        )),
+        at => say(format_args!(
+            "[TIDE] heap: {} of {} pieces of 64 MiB mapped, then one at {at:#x}, not after the last\n",
+            r.mapped, r.wanted
+        )),
     }
 }

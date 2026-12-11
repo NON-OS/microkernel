@@ -76,6 +76,7 @@ pub fn init() -> Option<Sized> {
                     heap >> 20,
                     crate::heap_steps::refused(e)
                 ));
+                crate::heap_steps::say_where();
                 if let Some(got) = crate::heap_steps::smaller(heap, models) {
                     say(format_args!(
                         "[TIDE] tier {}: heap {} MiB of the class's {} MiB, its models' {} MiB held\n",
