@@ -16,7 +16,10 @@
 
 //! One DART address space: its tables, walked from the root a stream TTBR
 //! names (geometry.rs), and the pages mapped in them (pte.rs). The DART
-//! walk is coherent: Linux io-pgtable-dart refuses any other, so table
+//! walk is coherent by the rule of the driver, not a device-tree property:
+//! Linux apple-dart.c (AsahiLinux/linux 201be96, line 804) sets
+//! `coherent_walk` for every DART, io-pgtable-dart.c (line 414) refuses any
+//! other, and m1n1 src/dart.c (1c6e5d8) uses only a store barrier. Table
 //! stores need no cache maintenance, only the store barrier `unit.rs` puts
 //! before each register write. A change reaches a stream once its TLB is
 //! flushed (unit.rs). Pure over `Tables`, which hands out zeroed

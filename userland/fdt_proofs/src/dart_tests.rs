@@ -13,11 +13,9 @@ struct Node {
     reg: Option<[u32; 2]>,
     phandle: Option<u32>,
     cells: Option<u32>,
-    coherent: bool,
 }
 
-const GOOD: Node =
-    Node { reg: Some([0x1000_0000, 0x4000]), phandle: Some(7), cells: Some(1), coherent: true };
+const GOOD: Node = Node { reg: Some([0x1000_0000, 0x4000]), phandle: Some(7), cells: Some(1) };
 
 /// A root of one address and one size cell, a bus at 0x2_0000_0000 whose
 /// `ranges` maps its 0 there, and `nodes` under the bus.
@@ -38,9 +36,6 @@ fn tree(nodes: &[Node]) -> Vec<u8> {
         if let Some(c) = n.cells {
             b = b.prop("#iommu-cells", &cells(&[c]));
         }
-        if n.coherent {
-            b = b.prop("dma-coherent", &[]);
-        }
         b = b.end();
     }
     b.end().end().token(END).finish()
@@ -53,12 +48,11 @@ fn found(nodes: &[Node]) -> Result<Vec<DartInfo>, FdtError> {
 
 #[test]
 fn each_dart_is_found_in_tree_order_through_its_parents_ranges() {
-    let second =
-        Node { reg: Some([0x1000_8000, 0x8000]), phandle: Some(9), coherent: false, ..GOOD };
+    let second = Node { reg: Some([0x1000_8000, 0x8000]), phandle: Some(9), ..GOOD };
     let got = found(&[GOOD, second]).unwrap();
     let want = [
-        DartInfo { base: 0x2_1000_0000, size: 0x4000, phandle: 7, coherent: true },
-        DartInfo { base: 0x2_1000_8000, size: 0x8000, phandle: 9, coherent: false },
+        DartInfo { base: 0x2_1000_0000, size: 0x4000, phandle: 7 },
+        DartInfo { base: 0x2_1000_8000, size: 0x8000, phandle: 9 },
     ];
     assert_eq!(got, want);
     let blob = tree(&[GOOD, second]);

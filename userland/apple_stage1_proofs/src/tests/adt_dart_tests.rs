@@ -76,20 +76,10 @@ fn the_kernel_reads_back_exactly_the_darts_the_stage_wrote() {
     let fdt = Fdt::from_bytes(&out[..len]).unwrap();
     let got: Vec<_> = kernel_dart::find(&fdt).unwrap().iter().copied().collect();
     let want = [
-        kernel_dart::DartInfo {
-            base: 0x2_9f00_0000,
-            size: 0x4000,
-            phandle: PHANDLE_BASE,
-            coherent: false,
-        },
-        kernel_dart::DartInfo {
-            base: 0x2_8480_0000,
-            size: 0x4000,
-            phandle: PHANDLE_BASE + 1,
-            coherent: false,
-        },
+        kernel_dart::DartInfo { base: 0x2_9f00_0000, size: 0x4000, phandle: PHANDLE_BASE },
+        kernel_dart::DartInfo { base: 0x2_8480_0000, size: 0x4000, phandle: PHANDLE_BASE + 1 },
     ];
-    assert_eq!(got, want, "no DART is claimed coherent");
+    assert_eq!(got, want);
 }
 
 #[test]

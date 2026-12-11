@@ -17,9 +17,9 @@
 //! The DARTs the stage read from the ADT (adt_dart.rs), as the kernel
 //! tree describes them: `apple,t8110-dart` with its window, one
 //! `#iommu-cells` (a device stream), and the phandle a device `iommus`
-//! names it by. No DART is marked `dma-coherent`: whether its table walks
-//! are coherent is not sourced, and the kernel brings up only DARTs that
-//! are, so these stay off until it is.
+//! names it by. No `dma-coherent` is written: the ADT carries none, and
+//! the kernel treats the table of a t8110 walk as coherent by the driver rule
+//! (Linux apple-dart.c sets `coherent_walk` for every DART).
 
 use crate::adt_dart::{Darts, PHANDLE_BASE};
 use crate::fdt_write::{FdtWriteError, FdtWriter};

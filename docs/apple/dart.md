@@ -71,9 +71,17 @@ way leaves every earlier one as it was. `translate` answers for an address
 past the reach with nothing, never with an alias of a lower address.
 
 `unmap` returns a `Stale` token, not the page. The token carries the space
-root and keeps the physical address private. The DART reads the tables
-coherently: Linux `io-pgtable-dart` refuses a non-coherent walk, so table
-stores need a store barrier, not cache maintenance.
+root and keeps the physical address private.
+
+A t8110 reads the tables coherently, by the driver rule rather than a
+device-tree property: the ADT carries no `dma-coherent`, so the stage writes
+none and the kernel reads none. Linux Apple DART driver sets
+`coherent_walk` for every DART it drives (AsahiLinux/linux at 201be96,
+`drivers/iommu/apple-dart.c` line 804), and its `io-pgtable-dart.c`
+(line 414) refuses a non-coherent walk; m1n1 (`src/dart.c` at 1c6e5d8)
+writes its tables with a store barrier alone. Table stores therefore take a
+`dsb st` before each TLB command and before the TTBR write, and no cache
+maintenance. Any DART that is not `dart,t8110` is refused.
 
 ## One unit
 

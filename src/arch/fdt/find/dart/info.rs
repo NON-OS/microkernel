@@ -16,7 +16,11 @@
 
 //! The Apple DARTs a device tree describes: one per DMA master on Apple
 //! silicon (docs/apple/dart.md), each a node `apple,t8110-dart` that a
-//! device names in its `iommus` as `<&dart stream>`.
+//! device names in its `iommus` as `<&dart stream>`. No `dma-coherent` is
+//! read: the table walk of a t8110 is coherent by the rule of the driver, as Linux
+//! Apple DART driver sets `coherent_walk` for every DART it drives
+//! (AsahiLinux/linux at 201be96, drivers/iommu/apple-dart.c) and m1n1
+//! writes its tables with a store barrier alone (src/dart.c at 1c6e5d8).
 
 /// DARTs kept from one tree. An Apple M5 Mac has 29.
 pub const MAX_DARTS: usize = 32;
@@ -30,10 +34,6 @@ pub struct DartInfo {
     pub size: u64,
     /// What a device `iommus` names it by; never zero.
     pub phandle: u32,
-    /// `dma-coherent`: its table walks snoop the CPU caches. A DART without
-    /// it is described but not brought up, since the driver does no cache
-    /// maintenance on its tables.
-    pub coherent: bool,
 }
 
 /// Every DART the tree describes, in tree order.

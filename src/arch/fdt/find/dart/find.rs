@@ -45,9 +45,8 @@ pub fn find(fdt: &Fdt) -> Result<Darts, FdtError> {
         if phandle == 0 || cells != Some(1) || darts.by_phandle(phandle).is_some() {
             return Err(FdtError::BadCells);
         }
-        let coherent = fdt.property(&node, b"dma-coherent")?.is_some();
         let slot = darts.units.get_mut(darts.count).ok_or(FdtError::BadCells)?;
-        *slot = Some(DartInfo { base, size, phandle, coherent });
+        *slot = Some(DartInfo { base, size, phandle });
         darts.count += 1;
     }
     Ok(darts)

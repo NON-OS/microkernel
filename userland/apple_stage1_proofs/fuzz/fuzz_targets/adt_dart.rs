@@ -19,7 +19,7 @@
 //! panic; every mapper kept is on a kept DART, below its 256 streams, with
 //! a phandle no other mapper has; and the tree of the kernel written from the
 //! machine reads back, by the finder of the kernel, as exactly the windows
-//! the stage kept, none claimed coherent.
+//! the stage kept, each with the phandle the stage gave it.
 
 #![no_main]
 
@@ -92,5 +92,5 @@ fuzz_target!(|data: &[u8]| {
         darts.units[..darts.count].iter().flatten().map(|d| (d.base, d.size)).collect();
     let got: Vec<(u64, u64)> = k.iter().map(|d| (d.base, d.size)).collect();
     assert_eq!(got, kept);
-    assert!(k.iter().enumerate().all(|(i, d)| d.phandle == PHANDLE_BASE + i as u32 && !d.coherent));
+    assert!(k.iter().enumerate().all(|(i, d)| d.phandle == PHANDLE_BASE + i as u32));
 });
