@@ -42,8 +42,10 @@ pub(super) fn by_acts(
     per: usize,
 ) -> Vec<f32> {
     let batch = x.acts.len();
-    let mut out = vec![0f32; rows * batch];
-    let to = ByAct::new(&mut out, batch);
+    // Not zeroed first: every value is written below, and zeroing 70 MB
+    // for the widest output of the FFN cost 4.6% of a 2048-token prefill.
+    let mut out: Vec<f32> = Vec::with_capacity(rows * batch);
+    let to = ByAct::uninit(&mut out.spare_capacity_mut()[..rows * batch], batch);
     let mut tasks = vec![(); rows.div_ceil(per)];
     each(pool, &mut tasks, &|task, _| {
         let first = task * per;
@@ -65,6 +67,11 @@ pub(super) fn by_acts(
             }
         }
     });
+    // SAFETY: the tasks cover weight rows 0..rows, and each wrote its rows
+    // of every activation: `rows_by_act` writes them all when it answers
+    // true (tide_engine_proofs, tiles_by_act), and otherwise every
+    // the run of the activation is put above. So all rows * batch values are written.
+    unsafe { out.set_len(rows * batch) };
     out
 }
 

@@ -18,6 +18,7 @@
 //! task writes its own weight rows' values into the row of every activation.
 
 use core::marker::PhantomData;
+use core::mem::MaybeUninit;
 
 pub struct ByAct<'a> {
     front: *mut f32,
@@ -37,6 +38,14 @@ impl<'a> ByAct<'a> {
         assert!(batch > 0 && out.len().is_multiple_of(batch), "a whole number of rows");
         let width = out.len() / batch;
         ByAct { front: out.as_mut_ptr(), width, batch, held: PhantomData }
+    }
+
+    /// As `new`, over memory not yet written: a `ByAct` only writes, so
+    /// none of it is read before the matmul fills it.
+    pub fn uninit(out: &'a mut [MaybeUninit<f32>], batch: usize) -> Self {
+        assert!(batch > 0 && out.len().is_multiple_of(batch), "a whole number of rows");
+        let width = out.len() / batch;
+        ByAct { front: out.as_mut_ptr().cast(), width, batch, held: PhantomData }
     }
 
     /// Activations, each a row.
