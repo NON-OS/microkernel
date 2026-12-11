@@ -5645,6 +5645,7 @@
    "src/userspace/init/app_choice/bits.rs",
    "userland/app_skeleton",
    "userland/assets/icons",
+   "userland/capsule_city/src/city/feet.rs",
    "userland/capsule_city/src/city/hud",
    "userland/capsule_city/src/city/mode.rs",
    "userland/capsule_city/src/city/timeline.rs",
@@ -5665,6 +5666,12 @@
    "userland/policy_proto",
    "userland/toolkit"
   ],
+  "md": [],
+  "signed": []
+ },
+ "userland/city_scene": {
+  "exclude": [],
+  "include": [],
   "md": [],
   "signed": []
  },
