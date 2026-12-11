@@ -16,19 +16,12 @@
 
 //! One call to the driver, bounded.
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 const CALL_TIMEOUT_MS: u64 = 1000;
 
 /// The reply length, or none when the driver did not answer.
 pub(super) fn call(port: u32, tx: &[u8], rx: &mut [u8]) -> Option<usize> {
-    let got = mk_ipc_call_timeout(
-        port as u64,
-        tx.as_ptr(),
-        tx.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        CALL_TIMEOUT_MS,
-    );
+    let got = ipc_call(port as u64, &tx, &mut rx[..], CALL_TIMEOUT_MS);
     (got > 0).then_some(got as usize)
 }
