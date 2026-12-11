@@ -14,57 +14,33 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_app_skeleton::{
-    EventOutcome, InputEvent, KEY_BACKSPACE, KEY_DOWN, KEY_ENTER, KEY_ESC, KEY_UP, MOD_CTRL,
-    MOD_META, MOD_SHIFT,
-};
+use nonos_app_skeleton::{EventOutcome, InputEvent};
 
 use super::types::Terminal;
-
-const KEY_K: u32 = 0x4B;
-const KEY_K_LO: u32 = 0x6B;
+use crate::palette::{decide, Key};
 
 impl Terminal {
     /// The palette key gate, and the first thing the window event path
     /// runs. While it is open every key-down is answered here, so nothing can
     /// reach the tab bindings, the rail or the shell input line behind it.
     pub(super) fn palette_key(&mut self, event: InputEvent) -> Option<EventOutcome> {
-        if !event.is_key_down() {
-            return None;
-        }
-        if !self.palette.open {
-            if !opens(event.flags, event.code) {
-                return None;
+        let edited = match decide(self.palette.open, &event) {
+            Key::Pass => return None,
+            Key::Open => {
+                self.palette.show();
+                true
             }
-            self.palette.show();
-            return Some(EventOutcome::Repaint);
-        }
-        Some(self.palette_edit(event))
-    }
-
-    fn palette_edit(&mut self, event: InputEvent) -> EventOutcome {
-        let edited = match event.code {
-            KEY_ESC => {
+            Key::Close => {
                 self.palette.hide();
-                return EventOutcome::Repaint;
+                true
             }
-            KEY_ENTER => return self.palette_pick(),
-            KEY_UP => return self.palette_step(-1),
-            KEY_DOWN => return self.palette_step(1),
-            KEY_BACKSPACE => self.palette.backspace(),
-            code if (0x20..=0x7E).contains(&code) => self.palette.push(code as u8),
-            _ => false,
+            Key::Pick => return Some(self.palette_pick()),
+            Key::Up => return Some(self.palette_step(-1)),
+            Key::Down => return Some(self.palette_step(1)),
+            Key::Erase => self.palette.backspace(),
+            Key::Type(byte) => self.palette.push(byte),
+            Key::Swallow => false,
         };
-        if edited {
-            EventOutcome::Repaint
-        } else {
-            EventOutcome::Idle
-        }
+        Some(if edited { EventOutcome::Repaint } else { EventOutcome::Idle })
     }
-}
-
-/// Ctrl+K, or the command key on a host that lets one through. Shift is
-/// excluded so Ctrl+Shift+K still reaches the line editor kill-to-end.
-fn opens(flags: u16, code: u32) -> bool {
-    flags & (MOD_CTRL | MOD_META) != 0 && flags & MOD_SHIFT == 0 && matches!(code, KEY_K | KEY_K_LO)
 }
