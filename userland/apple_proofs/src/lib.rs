@@ -2,7 +2,6 @@
 //! Host tests for src/arch/aarch64/apple, mounted by #[path].
 
 pub mod apple;
-#[path = "../../../src/arch/aarch64/iommu/dart/mod.rs"]
 pub mod dart;
 
 #[cfg(test)]
