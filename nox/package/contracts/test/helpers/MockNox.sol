@@ -16,7 +16,7 @@ contract MockNox is ERC20 {
         _mint(to, amount);
     }
 
-    function _update(address from, address to, uint256 value) internal override {
+    function _update(address from, address to, uint256 value) internal virtual override {
         if (value == 0) revert ZeroTransfer();
         super._update(from, to, value);
     }
