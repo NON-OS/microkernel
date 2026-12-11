@@ -128,8 +128,8 @@ read past the host page cache (`cache=none`, O_DIRECT):
 
 | Row | Gate | Area | Status |
 |---|---|---|---|
-| MS-1 | two machines paired by a console code, local link only | engine | open |
+| MS-1 | two machines paired by a console code, local link only. The pairing is on main as a library: an X-Wing exchange, then an eight-digit code proved one digit a round under the exchanged key, so a machine in the middle gets one digit and no pair (`userland/tide_mesh/src/shows.rs`, `userland/tide_mesh/src/types.rs`, `userland/tide_mesh/src/tests/middle.rs`); every packet must come from a link-local address with hop limit 255 before it is read (`userland/tide_mesh/src/link.rs`, `userland/tide_mesh/src/tests/links.rs`). 24 host proofs; [docs/userland/tide/mesh.md](../../userland/tide/mesh.md). Open: no transport over a NIC and no console prompt yet; not run on two booted machines | engine | built |
 | MS-2 | a model split by layers by measured speed across the pair | engine | open |
-| MS-3 | a thought moved mid-task to the other machine | engine | open |
+| MS-3 | a thought moved mid-task to the other machine. On main as a library: the image `Engine::depart` makes is carried in sealed frames of the pair and gathered for `Engine::arrive` (`userland/tide_mesh/src/carry.rs`). Host proof (`cargo test --release` in `userland/tide_engine_proofs`, `userland/tide_engine_proofs/src/tests/mesh_move.rs`): a session moved over a pair after two waves makes the tokens and the receipt it makes when it stays, and a frame changed, lost or routed moves nothing. Open: not run between two booted machines | engine | built |
 | MS-4 | backups to each other, restored | platform | open |
 | MS-5 | a capture shows no Mesh traffic leaving the local link | release | open |

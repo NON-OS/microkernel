@@ -115,6 +115,7 @@
  "userland/terminal_line_proofs+direct-route": "--features direct-route",
  "userland/tide_bench": "",
  "userland/tide_engine": "",
+ "userland/tide_mesh": "",
  "userland/tide_serve": "",
  "userland/tls_proofs+devnet": "--features devnet",
  "userland/tls_proofs+inproc-crypto": "--features inproc-crypto",

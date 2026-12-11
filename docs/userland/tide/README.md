@@ -12,6 +12,7 @@ or changing it.
 | [interfaces.md](interfaces.md) | What Tide offers callers and what it needs from its host |
 | [records.md](records.md) | What a receipt and an inference record bind, and how a second machine re-runs a record |
 | [operations.md](operations.md) | How to build, test, run and measure it, with the current figures |
+| [mesh.md](mesh.md) | How two machines pair by a console code on the local link and move a thought between them |
 
 The engine ABI itself, frame by frame, is [docs/abi/engine.md](../../abi/engine.md).
 The evidence for each gate (tokens against llama.cpp, receipts, memory per

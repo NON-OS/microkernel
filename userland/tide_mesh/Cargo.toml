@@ -1,0 +1,23 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# The Mesh, the pairing of two machines: an X-Wing key exchange, a console
+# code proved one digit at a time, a rule that admits only the local link,
+# sealed frames between the pair, and a thought carried over them. no_std.
+[package]
+name = "tide_mesh"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[package.metadata.nonos]
+test-lane = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nonos_hash = { path = "../nonos_hash" }
+nonos_seal = { path = "../nonos_seal" }
+nsh_crypto = { path = "../nsh_crypto" }

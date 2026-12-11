@@ -12971,15 +12971,32 @@
    "userland/capsule_linux/src/linux/file/models/pinned_coder.rs",
    "userland/capsule_linux/src/linux/file/models/pinned_qwen3.rs",
    "userland/nonos_hash",
+   "userland/nonos_seal",
+   "userland/nsh_crypto",
+   "userland/nsh_wire",
    "userland/tide_abi",
    "userland/tide_bench",
    "userland/tide_engine",
    "userland/tide_engine_proofs",
+   "userland/tide_mesh",
    "userland/tide_text"
   ],
   "md": [
    "userland/tide_engine/MODELS.md"
   ],
+  "signed": []
+ },
+ "userland/tide_mesh": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "userland/nonos_hash",
+   "userland/nonos_seal",
+   "userland/nsh_crypto",
+   "userland/nsh_wire",
+   "userland/tide_mesh"
+  ],
+  "md": [],
   "signed": []
  },
  "userland/tide_serve": {
