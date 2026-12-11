@@ -14,10 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What the client accepts of a TDX guest, what a passed check tells it,
-//! and every refusal, in the order the checks run.
+//! What the client accepts of a TDX guest and what a passed check tells
+//! it.
 
 use super::pck::SgxTcb;
+pub use super::refusal::TdxRefusal;
 
 /// One accepted release: the TD measurement and the three runtime
 /// registers the firmware and the kernel extend at boot. RTMR 3 is left
@@ -46,6 +47,23 @@ pub struct TdxPolicy<'a> {
     /// The time of the check, in seconds since 1970, from the clock of the
     /// client.
     pub now: u64,
+    /// Intel TCB Info for TDX, JSON as Intel serves it, for the FMSPC of
+    /// the platform, and its PEM signing chain.
+    pub tcb_info: &'a [u8],
+    pub tcb_chain: &'a [u8],
+    /// The lowest TCB evaluation data number the TCB Info may carry.
+    pub min_tcb_evaluation: u32,
+    /// The worst grade Intel may give the platform and the TDX module.
+    pub worst_tcb: TcbGrade,
+}
+
+/// What Intel TCB Info says of a TCB level, best first. Every status other
+/// than `UpToDate` and `OutOfDate` is `Unaccepted`, and no policy admits it.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
+pub enum TcbGrade {
+    UpToDate,
+    OutOfDate,
+    Unaccepted,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -53,60 +71,9 @@ pub struct TdxVerdict {
     pub version: u16,
     pub tee_tcb_svn: [u8; 16],
     pub fmspc: [u8; 6],
+    /// The worse of the platform and TDX module grades.
+    pub tcb: TcbGrade,
     pub release: usize,
     /// RTMR 3, reported as the running system left it.
     pub rtmr3: [u8; 48],
-}
-
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum TdxRefusal {
-    Format,
-    Version,
-    KeyType,
-    Tee,
-    QeVendor,
-    Body,
-    CertData,
-    PckChain,
-    Revocation,
-    Revoked,
-    QeSignature,
-    QeBinding,
-    QeIdentity,
-    Signature,
-    TcbLow,
-    Seam,
-    Debug,
-    ReportData,
-    Measurement,
-    Config,
-}
-
-impl TdxRefusal {
-    /// The name the client shows, `POLICY (tdx-<name>)`.
-    pub fn name(self) -> &'static str {
-        use TdxRefusal as R;
-        match self {
-            R::Format => "tdx-format",
-            R::Version => "tdx-version",
-            R::KeyType => "tdx-key-type",
-            R::Tee => "tdx-tee",
-            R::QeVendor => "tdx-qe-vendor",
-            R::Body => "tdx-body",
-            R::CertData => "tdx-cert-data",
-            R::PckChain => "tdx-pck-chain",
-            R::Revocation => "tdx-revocation",
-            R::Revoked => "tdx-revoked",
-            R::QeSignature => "tdx-qe-signature",
-            R::QeBinding => "tdx-qe-binding",
-            R::QeIdentity => "tdx-qe-identity",
-            R::Signature => "tdx-signature",
-            R::TcbLow => "tdx-tcb-low",
-            R::Seam => "tdx-seam",
-            R::Debug => "tdx-debug",
-            R::ReportData => "tdx-report-data",
-            R::Measurement => "tdx-measurement",
-            R::Config => "tdx-config",
-        }
-    }
 }

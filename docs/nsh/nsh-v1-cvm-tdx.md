@@ -71,19 +71,22 @@ an attestation key a genuine quoting enclave vouched for.
 | 14 | The quote signature verifies under the attestation key, over the header and the body. | `tdx-signature` |
 | 15 | TEE_TCB_SVN, and the TCB components and PCE SVN of the PCK, are each at least the policy minimum. | `tdx-tcb-low` |
 | 16 | MRSIGNERSEAM and the SEAM attributes are zero: the TDX module is the one Intel signs. | `tdx-seam` |
-| 17 | The DEBUG bit of the TD attributes is clear. | `tdx-debug` |
-| 18 | REPORTDATA is the one this handshake asks for, compared in constant time. | `tdx-report-data` |
-| 19 | MRTD and RTMR 0, 1 and 2 are together an accepted release. | `tdx-measurement` |
-| 20 | MRCONFIGID, MROWNER and MROWNERCONFIG are the ones the policy names. | `tdx-config` |
+| 17 | The TCB Info of the policy is signed (ECDSA P-256 with SHA-256, over the exact bytes of its `tcbInfo` value) by the Intel SGX TCB Signing certificate, which the pinned root signed; it is TCB Info version 3 for TDX, for the FMSPC of the PCK, issued at or before the time of the check and before its `nextUpdate`, at the lowest evaluation number of the policy or above. It is read as strict JSON: no escapes, fractions, duplicate names or trailing bytes, 64 KiB and 12 levels deep at most. | `tdx-tcb-info` |
+| 18 | The TCB grade is accepted. The platform level is the first, in the order Intel lists them, whose SGX components and PCE SVN the PCK meets and whose TDX components TEE_TCB_SVN meets, from the third when the module major version (TEE_TCB_SVN byte 1) is not 0. For such a module, the `TDX_<major>` identity must match MRSIGNERSEAM and the masked SEAM attributes, and its level is the first whose ISVSVN TEE_TCB_SVN byte 0 meets. The grade is the worse of the two: `UpToDate`, `OutOfDate`, or, for any other status or no level met, unaccepted, which no policy admits. | `tdx-tcb-status` |
+| 19 | The DEBUG bit of the TD attributes is clear. | `tdx-debug` |
+| 20 | REPORTDATA is the one this handshake asks for, compared in constant time. | `tdx-report-data` |
+| 21 | MRTD and RTMR 0, 1 and 2 are together an accepted release. | `tdx-measurement` |
+| 22 | MRCONFIGID, MROWNER and MROWNERCONFIG are the ones the policy names. | `tdx-config` |
 
 A passed check gives the quote version, TEE_TCB_SVN, the FMSPC of the
-platform, the index of the accepted release, and RTMR 3, which the running
+platform, the TCB grade, the index of the accepted release, and RTMR 3, which the running
 system extends and the check reports without comparing.
 
 Implemented in: `userland/nsh_cvm/src/tdx/check.rs`,
 `userland/nsh_cvm/src/tdx/fields.rs`, `userland/nsh_cvm/src/tdx/pck.rs`,
 `userland/nsh_cvm/src/tdx/quote.rs`, `userland/nsh_cvm/src/tdx/sigdata.rs`,
-`userland/nsh_cvm/src/tdx/pem.rs`.
+`userland/nsh_cvm/src/tdx/pem.rs`, `userland/nsh_cvm/src/tdx/tcb/`,
+`userland/nsh_cvm/src/json/`.
 
 ## The TDX policy of the client
 
@@ -96,17 +99,20 @@ Implemented in: `userland/nsh_cvm/src/tdx/check.rs`,
 | `min_qe_svn` | The lowest ISVSVN of the quoting enclave. |
 | `crls` | Intel revocation lists, DER: the SGX Root CA list (`certificates.trustedservices.intel.com/IntelSGXRootCA.der`) and the PCK Platform and Processor CA lists (`api.trustedservices.intel.com/sgx/certification/v4/pckcrl?ca=platform` and `ca=processor`, `encoding=der`). On 2026-12-09 the root list revoked nothing and ran to 2027-02-26; the Platform CA list revoked 57 PCK certificates and the Processor CA list 13, each running 30 days. |
 | `now` | The time of the check, seconds since 1970, from the clock of the client. |
+| `tcb_info`, `tcb_chain` | The TCB Info for the FMSPC of the platform, as `api.trustedservices.intel.com/tdx/certification/v4/tcb?fmspc=` serves it, and the PEM chain from its `TCB-Info-Issuer-Chain` header. On 2026-12-10 each file ran 30 days at evaluation 20. |
+| `min_tcb_evaluation` | The lowest `tcbEvaluationDataNumber` the TCB Info may carry, so a client never takes an older file. |
+| `worst_tcb` | `UpToDate` or `OutOfDate`: the worst grade admitted. |
 
 ## What the check does not establish
 
-- **TCB Info and QE Identity.** Intel publishes, per FMSPC, a signed TCB
-  Info and a signed QE Identity with dates and advisory ids. The check
-  reads neither: the minimums of the policy stand in for the TCB levels,
-  and a fleet operator sets them from the collateral current when the
-  policy is signed. The revocation lists are read (steps 9 and 10).
+- **QE Identity and advisories.** Intel also publishes a signed QE
+  Identity, and the TCB levels name advisory ids. The check reads neither:
+  `min_qe_svn` stands in for the QE Identity levels, and the advisory ids
+  are not reported. The TCB Info (steps 17 and 18) and the revocation
+  lists (steps 9 and 10) are read.
 - **A trusted clock.** `now` is the clock of the client, which makes no
-  network call. A client whose clock is set back accepts a list past its
-  `nextUpdate`; a signed bundle of the lists with a floor on their issue
+  network call. A client whose clock is set back accepts a list or a TCB
+  Info past its `nextUpdate`; a signed bundle of the lists with a floor on their issue
   time is not built.
 - **Certificate validity periods.** The check reads no certificate
   `notAfter`.
@@ -124,3 +130,10 @@ Implemented in: `userland/nsh_cvm/src/tdx/check.rs`,
   and 5, and refuses a third, version 5 body type 4, as `tdx-body`
   (`userland/nsh_cvm_proofs/vectors/tdx/SOURCES.md`). Each was also
   verified with OpenSSL.
+- Under the TCB Info Intel served on 2026-12-10, evaluation 20, neither
+  recorded platform is up to date. The version 4 platform grades
+  `OutOfDate` (TDX component 3 at 3 where the newest level asks 4; module
+  ISVSVN 6 where `TDX_01` asks 11) and passes only under `worst_tcb`
+  `OutOfDate`. The version 5 platform meets no level (PCK SGX component 8
+  at 3 where every level asks 5) and is refused `tdx-tcb-status` under
+  every policy.

@@ -14,10 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Both readable recorded quotes pass, and the verdict says what they are.
+//! The recorded quotes under the policy and the TCB Info of their
+//! platforms: the version 4 quote passes and the verdict says what it is;
+//! the version 5 quote clears every check up to the TCB level and stops
+//! there, its platform below every level Intel lists.
 
 use crate::tdx_vectors::*;
-use nsh_cvm::tdx::{check, pck, pem, quote, sigdata};
+use nsh_cvm::tdx::{check, pck, pem, quote, sigdata, TcbGrade, TdxRefusal as R};
 
 #[test]
 fn the_version_4_quote_passes() {
@@ -25,13 +28,14 @@ fn the_version_4_quote_passes() {
     let v = check(V4, &report_data(V4), &policy(&r, V4)).expect("passes");
     assert_eq!((v.version, v.release), (4, 0));
     assert_eq!(&v.tee_tcb_svn[..3], &[6, 1, 3]);
+    assert_eq!(v.tcb, TcbGrade::OutOfDate);
 }
 
 #[test]
-fn the_version_5_quote_passes_among_other_releases() {
+fn the_version_5_quote_stops_at_the_tcb_level() {
     let r = [release(V4), release(V5)];
-    let v = check(V5, &report_data(V5), &policy(&r, V5)).expect("passes");
-    assert_eq!((v.version, v.release), (5, 1));
+    let got = check(V5, &report_data(V5), &policy(&r, V5));
+    assert_eq!(got.err(), Some(R::TcbStatus));
 }
 
 #[test]

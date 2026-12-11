@@ -14,12 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The TD report against the PCK and the policy, in order. `check` calls
+//! The TD report against the PCK, the Intel TCB Info and the policy, in
+//! order. `check` calls
 //! this only after the quote signature has verified; called on its own it
 //! judges fields and proves nothing about who wrote them.
 
 use super::pck::{Pck, SgxTcb};
-use super::policy::{TdxPolicy, TdxRefusal as R, TdxRelease, TdxVerdict};
+use super::policy::{TcbGrade, TdxPolicy, TdxRefusal as R, TdxRelease, TdxVerdict};
+use super::tcb;
 use crate::snp::ct_eq;
 
 /// The DEBUG bit of TD_ATTRIBUTES (TUD bit 0).
@@ -63,6 +65,14 @@ pub fn judge(
     if field::<48>(body, 64) != [0; 48] || field::<8>(body, 112) != [0; 8] {
         return Err(R::Seam);
     }
+    let info = tcb::open(policy.tcb_info, policy.tcb_chain, policy.now, policy.min_tcb_evaluation)
+        .filter(|i| i.fmspc == pck.fmspc)
+        .ok_or(R::TcbInfo)?;
+    let seam = (field(body, 64), field(body, 112));
+    let grade = tcb::grade(&info, &pck.tcb, &tee_tcb_svn, &seam);
+    if grade > policy.worst_tcb || grade == TcbGrade::Unaccepted {
+        return Err(R::TcbStatus);
+    }
     if u64::from_le_bytes(field(body, 120)) & TD_DEBUG != 0 {
         return Err(R::Debug);
     }
@@ -79,5 +89,5 @@ pub fn judge(
         return Err(R::Config);
     }
     let rtmr3 = field(body, 472);
-    Ok(TdxVerdict { version, tee_tcb_svn, fmspc: pck.fmspc, release, rtmr3 })
+    Ok(TdxVerdict { version, tee_tcb_svn, fmspc: pck.fmspc, tcb: grade, release, rtmr3 })
 }

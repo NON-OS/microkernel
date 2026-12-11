@@ -26,6 +26,7 @@
 extern crate alloc;
 
 pub mod der;
+pub mod json;
 pub mod snp;
 pub mod tdx;
 pub mod x509;

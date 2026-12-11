@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Revocation of a PCK chain on the Intel lists: each accepted quote passes
-//! with the root and Platform CA lists at a time they cover; a missing
+//! Revocation of a PCK chain on the Intel lists: each recorded quote gets
+//! past revocation with the root and Platform CA lists at a time they
+//! cover; a missing
 //! list, a list out of its time or an altered list refuses it; and the
 //! first PCK certificate serial the Platform CA list names is refused.
 
@@ -32,9 +33,10 @@ fn run(q: &[u8], crls: &[&[u8]], now: u64) -> Result<(), R> {
 
 #[test]
 fn every_accepted_quote_passes_inside_the_lists() {
-    for q in [V4, V5] {
-        assert_eq!(run(q, &INTEL_CRLS, TDX_NOW), Ok(()));
-        assert_eq!(run(q, &[ROOT_CRL, PLATFORM_CRL], PLATFORM_NEXT - 1), Ok(()));
+    // The version 5 platform stops at the TCB level, after revocation.
+    for (q, end) in [(V4, Ok(())), (V5, Err(R::TcbStatus))] {
+        assert_eq!(run(q, &INTEL_CRLS, TDX_NOW), end);
+        assert_eq!(run(q, &[ROOT_CRL, PLATFORM_CRL], PLATFORM_NEXT - 1), end);
     }
 }
 
