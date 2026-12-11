@@ -20,6 +20,12 @@ use crate::syscall::dispatch::util::errno;
 use crate::syscall::SyscallResult;
 use crate::usercopy::{copy_to_user, validate_user_write};
 
+/// The fields of InputEvent fill its 32 bytes exactly: no padding byte is ever
+/// copied out to userland.
+const _: () = assert!(
+    core::mem::size_of::<InputEvent>() == 2 + 2 + 4 + 4 * 4 + 8
+);
+
 pub(super) fn do_drain(out_ptr: u64, max_events: u64) -> SyscallResult {
     if out_ptr == 0 || max_events == 0 {
         return errno(EINVAL);
@@ -42,14 +48,15 @@ pub(super) fn do_drain(out_ptr: u64, max_events: u64) -> SyscallResult {
         crate::interrupts::timer::heartbeat::input_drain_blip();
     }
     let bytes = n * core::mem::size_of::<InputEvent>();
-    // SAFETY: eKisNonos <ekisanon@proton.me> - `scratch` holds MAX_DRAIN events and
+    // SAFETY: `scratch` holds MAX_DRAIN events and
     // n <= cap <= MAX_DRAIN, so the n events' bytes lie inside it;
-    // InputEvent is repr(C) with no padding (32 bytes).
+    // InputEvent is repr(C) with no padding (asserted at compile time below), so every
+    // byte read is an initialised field byte.
     let src = unsafe { core::slice::from_raw_parts(scratch.as_ptr() as *const u8, bytes) };
     let copied = copy_to_user(out_ptr, src);
     // The keystrokes leave no copy on this kernel stack.
     for e in scratch[..n].iter_mut() {
-        // SAFETY: eKisNonos <ekisanon@proton.me> - `e` is a valid, aligned, exclusive
+        // SAFETY: `e` is a valid, aligned, exclusive
         // reference; volatile so the wipe of a dead buffer is kept.
         unsafe { core::ptr::write_volatile(e, InputEvent::default()) };
     }

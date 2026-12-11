@@ -64,7 +64,7 @@ pub fn sys_install_source(kind: u64, offset: u64, out_ptr: u64, out_len: u64) ->
     if want == 0 {
         return 0;
     }
-    // SAFETY: eKisNonos <ekisanon@proton.me> - `base..base+size` was recorded by the loader
+    // SAFETY: `base..base+size` was recorded by the loader
     // from an allocation it owned, `offset + want <= size` is checked above,
     // and the directmap covers every physical address the loader can hand us.
     let src = unsafe { core::slice::from_raw_parts(virt.as_u64() as *const u8, want as usize) };

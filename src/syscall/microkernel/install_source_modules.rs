@@ -43,7 +43,7 @@ pub fn find(kind: u64) -> Option<Module> {
     let last = first.checked_add(bytes - 1)?;
     phys_to_virt(PhysAddr::new(last))?;
     let virt = phys_to_virt(PhysAddr::new(first))?;
-    // SAFETY: eKisNonos <ekisanon@proton.me> - the loader wrote this array into loader
+    // SAFETY: the loader wrote this array into loader
     // memory before the jump, the kernel never frees loader memory, and both
     // ends of the array were just checked to lie under the directmap.
     let modules = unsafe { core::slice::from_raw_parts(virt.as_u64() as *const Module, count) };
