@@ -23,6 +23,9 @@ path = "src/main.rs"
 
 [dependencies]
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
+# The kernel classes of Tide, held at EL0 on aarch64 (src/tide_class.rs).
+tide_abi = { path = "../tide_abi" }
+tide_engine = { path = "../tide_engine" }
 
 [profile.release]
 panic = "abort"

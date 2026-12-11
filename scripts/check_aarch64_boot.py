@@ -160,9 +160,17 @@ SYSCALL_PROOF = "[SYSCALL-PROOF] PASS time-loop invalid-number invalid-pointer i
 SME_TRY = "[SME-EL0] trying SME at EL0"
 SME_REFUSED = "[SME] refused: EL0 SME instruction"
 SME_PASS = "[SME-EL0] PASS za, z0, p0 and tpidr2 kept across yields"
-CAPSULE_MARKERS = USER_MARKERS[:-1] + CAPSULES_SPAWNED + [USER_DONE, SYSCALL_PROOF, SME_TRY, SME_PASS]
+# The classes of Tide at EL0 (capsule_proof_io/src/tide_class.rs): dot and SME
+# declared from the hwcap words of the kernel, the engine ranking dot first until
+# hardware measures SME; then SME tiles against those of dot, bit for bit where
+# the SMOPA of the unit is that of the architecture, or said to wait for hardware where
+# it is not (that of QEMU 8.2), never FAIL.
+TIDE_BEST = "[TIDE-CLASS] declared dot sme, best dot"
+TIDE_PASS = "[TIDE-CLASS] sme against dot: "
+CAPSULE_MARKERS = USER_MARKERS[:-1] + CAPSULES_SPAWNED + [USER_DONE, SYSCALL_PROOF, SME_TRY, SME_PASS,
+                                                          TIDE_BEST, TIDE_PASS]
 CAPSULE_NEVER = USER_NEVER + ["not built into this kernel", "kernel stack overflow", "[SYSCALL-PROOF] FAIL",
-                              SME_REFUSED, "[SME-EL0] FAIL"]
+                              SME_REFUSED, "[SME-EL0] FAIL", "[TIDE-CLASS] FAIL"]
 # the GIC node of the virt rewritten as an AIC3 at the same address, with the register
 # windows Linux apple,aic2 binding gives AIC2 and AIC3: core, then the event
 # register. The SoC name is one the bindings do not list, so only the
@@ -500,7 +508,8 @@ CELLS = {
     "proof-timer-fiq": (judge_timer_fiq, lambda lines: all(line in lines for line in FIQ_TOOK)),
     "proof-sme": (judge_sme, lambda lines: STOP in "\n".join(lines)),
     "esp-capsules": (judge_capsules,
-                     lambda lines: any(s in "\n".join(lines) for s in ("[SME-EL0] PASS", "[SME-EL0] FAIL", SME_REFUSED,
+                     lambda lines: any(s in "\n".join(lines) for s in (TIDE_PASS, "[TIDE-CLASS] FAIL",
+                                                                       "[SME-EL0] FAIL", SME_REFUSED,
                                                                        "[SYSCALL-PROOF] FAIL", STOP, "[FATAL]", "[TRAP]"))),
     "uboot-userspace": (judge_uboot,
                         lambda lines: any(s in "\n".join(lines) for s in (USER_DONE, STOP, "[FATAL]", "[TRAP]"))),
@@ -778,6 +787,7 @@ def self_test():
         ("esp-capsules", CAPSULE_MARKERS[:-1], False),
         ("esp-capsules", CAPSULE_MARKERS[:-1] + [SME_REFUSED + ", not offered, pid=7 elr=0x0 signal=SIGILL"], False),
         ("esp-capsules", CAPSULE_MARKERS[:-1] + ["[SME-EL0] FAIL za"], False),
+        ("esp-capsules", CAPSULE_MARKERS[:-1] + ["[TIDE-CLASS] FAIL sme and dot differ"], False),
         ("esp-capsules", USER_MARKERS, False),
         ("esp-capsules", CAPSULE_MARKERS[:-1], False),
         ("esp-capsules", CAPSULE_MARKERS[:-1] + ["[SYSCALL-PROOF] FAIL loop"], False),

@@ -4951,12 +4951,18 @@
   "signed": []
  },
  "userland/capsule_proof_io": {
-  "exclude": [],
+  "exclude": [
+   "userland/tide_engine/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/hardware/broker/acpi/dgon_wire.rs",
    "userland/capsule_proof_io",
-   "userland/libc"
+   "userland/capsule_tide/src/hwcap_words.rs",
+   "userland/libc",
+   "userland/nonos_hash",
+   "userland/tide_abi",
+   "userland/tide_engine"
   ],
   "md": [],
   "signed": []

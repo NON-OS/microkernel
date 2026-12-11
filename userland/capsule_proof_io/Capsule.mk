@@ -20,10 +20,8 @@ CAPSULE_REQUIRED_CAPS      := 0x18
 # runs the proof silent, and its third step is then refused for the bit.
 CAPSULE_OPTIONAL_CAPS      := 0x100
 CAPSULE_KERNEL_MIRROR      := src/userspace/capsule_proof_io
-# proof_io `_start` predates the global allocator and never calls
-# alloc; build it without alloc to keep the ELF minimal.
-CAPSULE_BUILD_STD          := core
-CAPSULE_BUILD_STD_FEATURES :=
+# Built with alloc, the default: on aarch64 its Tide class check
+# (src/tide_class.rs) runs the engine kernels over heap batches.
 
 CAPSULE_IPC_PEERS        := app.browser app.terminal net.dns net.sockets power tool.tokei vfs_pool
 include nonos-mk/capsule.mk

@@ -18,7 +18,12 @@
 #![no_main]
 
 #[cfg(target_arch = "aarch64")]
+extern crate alloc;
+
+#[cfg(target_arch = "aarch64")]
 mod sme_el0;
+#[cfg(target_arch = "aarch64")]
+mod tide_class;
 #[cfg(target_arch = "aarch64")]
 mod tpidr2_el0;
 
@@ -112,5 +117,7 @@ pub unsafe extern "C" fn _start() -> ! {
     let _ = debug_line(&PASS);
     #[cfg(target_arch = "aarch64")]
     sme_el0::run();
+    #[cfg(target_arch = "aarch64")]
+    tide_class::run();
     mk_exit(0)
 }
