@@ -20,7 +20,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply, mk_uptime_ms};
+use nonos_libc::{ipc_recv_from, ipc_reply, mk_uptime_ms};
 use nonos_user_files::limits::DEFAULT_QUOTA;
 use nonos_user_files::wire::MESSAGE_MAX;
 use nonos_user_files::{serve, Broker, Host};
@@ -42,10 +42,10 @@ pub fn run() -> ! {
     let mut reaped = 0u64;
     loop {
         let mut sender = 0u32;
-        let got = mk_ipc_recv_from(SERVICE_PORT, msg.as_mut_ptr(), msg.len(), WAIT_MS, &mut sender);
+        let got = ipc_recv_from(SERVICE_PORT, &mut msg, WAIT_MS, &mut sender, None);
         if got > 0 && sender != 0 {
             let reply = serve(&mut broker, &desk, sender, &msg[..got as usize]);
-            let _ = mk_ipc_reply(sender, reply.as_ptr(), reply.len());
+            let _ = ipc_reply(sender, &reply);
         }
         // A commit that fails stays owed, and is tried again at the next turn.
         let _ = broker.tick(desk.mono_ns());
