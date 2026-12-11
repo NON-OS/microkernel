@@ -60,6 +60,6 @@ flowchart LR
 
 The installer is step 0 of the Apple silicon boot chain in
 [the roadmap](../../roadmap/apple.md): it puts the first stage
-(`nonos-apple-stage1`) where iBoot will enter it. The stage then reads the
+(`nonos-apple-stage1`) where iBoot enters it. The stage then reads the
 machine and admits a kernel ([../rollback.md](../rollback.md) for its
 rollback floor).

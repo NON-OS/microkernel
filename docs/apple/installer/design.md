@@ -102,7 +102,7 @@ a resize halfway; `tmutil status` must say `Running = 0;`, so no backup is
 being written while the container shrinks; and each volume `Locked` and
 `CryptoMigrationOn` must be present, a missing key counting as locked. Last,
 the store is read again by its GPT UUID and must still have the device name
-and size the resize will be given. The store GPT UUID and size are recorded before the shrink, and
+and size the resize is given. The store GPT UUID and size are recorded before the shrink, and
 each area as soon as it exists. After any stop it reads the disk again and
 records every NONOS-type partition on the disk of the store (`flow_areas.rs`,
 `settle`).

@@ -218,7 +218,7 @@ its rated speed measured against Linux on the same device:
 - Thunderbolt and USB4 docks: on the M5 through `acio`; their USB, PCIe
   and DisplayPort tunnels reach the drivers above.
 
-## Not planned for this release
+## Not driven
 
 `sgx@70000000` (`gpu,t8142`), `ane@10000000`, `isp@90000000`, `avd`,
 `ave`, the audio controllers, and `sep@FA600000`: no public interface

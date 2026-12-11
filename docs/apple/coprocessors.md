@@ -58,7 +58,7 @@ variant has no interrupt registers of its own.
 
 A register is an `AscReg`, a type only `asc_mailbox.rs` can make. Its six
 values are each aligned to their width and inside the 0x840-byte window,
-so the window reads and writes are safe through the type.
+so no read or write through the type leaves the window.
 
 ## RTKit messages
 

@@ -53,9 +53,15 @@ image hash, which change whenever macOS updates. File: both files.
 
 ## 4. The SMC probe (A-PWR)
 
-A boot of the stage carrying a kernel built with `nonos-apple-smc-probe`,
-installed as in run 2; the image is built from main when this run is set.
-Passes, on the serial port and the panel:
+A boot of the stage carrying a kernel built with the
+`nonos-apple-smc-probe` feature. The kernel is built, signed and carried
+by the three steps of [release-signing.md](release-signing.md) under the
+The scratch keys of A1 run, with the build of step 1 as
+
+    make nonos-mk-arm ARM_KERNEL_EXTRA_FEATURES=nonos-apple-smc-probe
+
+and the `boot.bin` of step 3 is installed as in run 2. Passes, on the
+serial port and the panel:
 
     [SMC] shared buffer at 0x<16 hex digits>
     [SMC] RTKit buffer at 0x<16 hex digits> bytes=0x<16 hex digits>

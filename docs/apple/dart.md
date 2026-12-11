@@ -71,7 +71,7 @@ way leaves every earlier one as it was. `translate` answers for an address
 past the reach with nothing, never with an alias of a lower address.
 
 `unmap` returns a `Stale` token, not the page. The token carries the space
-root and keeps the physical address private.
+root and keeps the physical address out of the hands of the caller.
 
 A t8110 reads the tables coherently, by the driver rule rather than a
 device-tree property: the ADT carries no `dma-coherent`, so the stage writes
@@ -147,18 +147,10 @@ second window and differ on the first:
   `iommus = <&dwc3_0_dart_0 0>, <&dwc3_0_dart_1 1>`: stream 0 on the
   first instance, stream 1 on the second.
 
-The plan, in its own commits:
-
-1. The stage describes each DART window of such a node as its own DART
-   in the tree of the kernel, with its own phandle. Done.
-2. A device behind one names every instance it uses in `iommus`, as
-   The tree of Asahi does. The kernel `iommus` reader takes several units
-   (today it refuses them), and the broker attaches every stream on every
-   unit or none, refusing the claim if any unit is not in service.
-3. Which instances and streams a device uses is taken per device class,
-   from a source; for USB, Asahi binding above, checked on the M5.
-
-Until then a device behind such a DART gets no DMA (below).
+The stage describes each DART window of such a node as its own DART in
+the tree of the kernel, with its own phandle. The kernel `iommus` reader
+takes one unit and refuses a list of several, so a device behind such a
+DART gets no DMA (below).
 
 ## Domains
 
@@ -176,7 +168,7 @@ address, physical address and length alike: a smaller grant would hand the
 device the rest of the page around it. A map is all or none, and one whose
 rollback cannot be flushed is `Stranded`. An unmap returns only once every
 stream on the space is flushed. Freeing a domain turns its streams off
-before its tables go; a stream that will not go off keeps both. A stream
+before its tables go; a stream that does not go off keeps both. A stream
 whose attach flush stuck is that of the domain, so it goes off with the domain.
 
 The set stands behind `memory::iommu` (`backend/`). On aarch64 the backend
