@@ -40,3 +40,25 @@ pub mod size_class;
 pub mod stats;
 #[cfg(test)]
 mod stats_tests;
+// The regions the wrapper allocates from, and their growth on exhaustion over
+// the host memory crate::mem hands out.
+#[cfg(test)]
+#[path = "../../../../userland/libc/src/heap/error.rs"]
+pub mod error;
+#[cfg(test)]
+#[path = "../../../../userland/libc/src/heap/growth.rs"]
+pub mod growth;
+#[cfg(test)]
+mod growth_race_tests;
+#[cfg(test)]
+mod growth_step_tests;
+#[cfg(test)]
+pub(crate) mod growth_tests;
+#[cfg(test)]
+#[path = "../../../../userland/libc/src/heap/regions.rs"]
+pub mod regions;
+#[cfg(test)]
+mod regions_race_tests;
+#[cfg(test)]
+#[path = "../../../../userland/libc/src/heap/span.rs"]
+pub mod span;

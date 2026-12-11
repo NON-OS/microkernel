@@ -16,8 +16,11 @@
 
 mod allocator;
 mod classes;
+mod error;
 mod grow;
+mod growth;
 mod init;
+mod regions;
 mod size_class;
 mod span;
 mod stats;

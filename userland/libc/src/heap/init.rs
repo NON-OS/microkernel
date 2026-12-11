@@ -17,6 +17,7 @@
 use core::sync::atomic::{AtomicBool, Ordering};
 
 use super::allocator::ALLOCATOR;
+pub use super::error::HeapError;
 use super::span;
 
 /// The heap every capsule gets unless it asks for more (`init_sized`): what
@@ -24,16 +25,8 @@ use super::span;
 pub const INITIAL_HEAP_SIZE: usize = 16 * 1024 * 1024;
 
 static INITIALIZED: AtomicBool = AtomicBool::new(false);
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub enum HeapError {
-    AlreadyInitialized,
-    MmapFailed,
-    /// `grow` before the heap was bound.
-    NotInitialized,
-    /// `grow` piece did not begin where the heap ends.
-    NotContiguous,
-}
+/// Set once the allocator holds its first region.
+static BOUND: AtomicBool = AtomicBool::new(false);
 
 /// Bind the global allocator to the default 16 MiB region. One-shot: the
 /// first call locks initialisation; subsequent calls return
@@ -42,30 +35,36 @@ pub fn init() -> Result<(), HeapError> {
     init_sized(INITIAL_HEAP_SIZE)
 }
 
-/// Bind the global allocator to a region of `bytes` returned by `mk_mmap`,
-/// in gigabyte pieces when it is larger (`span`). A memory-hungry capsule
-/// (the browser, the prover) calls this from its entry point
-/// with a larger size before the skeleton default `init`, which then sees
-/// `AlreadyInitialized` and proceeds. Keeping the larger heap opt-in means
-/// the common capsule footprint stays at the 16 MiB default.
+/// Whether the heap is bound.
+pub(super) fn bound_yet() -> bool {
+    BOUND.load(Ordering::Acquire)
+}
+
+/// Bind the global allocator to a heap that may grow to `bytes`: FLOOR of it
+/// mapped now (all of it when smaller), the rest only as blocks need it
+/// (growth.rs). A memory-hungry capsule (the browser, the prover) calls this
+/// from its entry point with a larger cap before the skeleton default
+/// `init`, which then sees `AlreadyInitialized` and proceeds.
 pub fn init_sized(bytes: usize) -> Result<(), HeapError> {
     if INITIALIZED.swap(true, Ordering::SeqCst) {
         return Err(HeapError::AlreadyInitialized);
     }
-    let Some(base) = span::map(bytes) else {
+    let floor = bytes.min(super::growth::FLOOR);
+    let Some(base) = span::map(floor) else {
         INITIALIZED.store(false, Ordering::SeqCst);
         return Err(HeapError::MmapFailed);
     };
-    /* SAFETY: ZeroOnFree::init wants `bytes` at `base` writable, unaliased
+    /* SAFETY: ZeroOnFree::init wants `floor` at `base` writable, unaliased
      * and living the whole run. span::map returned fresh private anonymous
-     * memory (PROT read|write) of exactly `bytes`, each piece checked to
+     * memory (PROT read|write) of exactly `floor`, each piece checked to
      * follow the last; nothing else holds a pointer into it, and nothing
-     * unmaps it (grow gives back only a piece that landed elsewhere). The
+     * unmaps it (grow gives back only a piece it could not add). The
      * INITIALIZED swap above makes this the one init. */
     unsafe {
-        ALLOCATOR.init(base, bytes);
+        ALLOCATOR.init(base, floor);
     }
-    super::grow::bound(base, bytes);
-    super::stats::sized(bytes);
+    super::growth::bound(floor, bytes);
+    super::stats::sized(bytes, floor);
+    BOUND.store(true, Ordering::Release);
     Ok(())
 }

@@ -25,10 +25,20 @@ calls (`crypto_random`, `crypto_encrypt`, `crypto_hash` and the rest). 95
 
 Both are on by default.
 
-- `heap` registers a `#[global_allocator]`: a `linked_list_allocator` heap wrapped
-  so that every freed block is zeroed with volatile stores before it is reused.
-  `heap_init` maps 16 MiB once; `heap_init_sized` asks for another size before
-  that. The heap does not grow.
+- `heap` registers a `#[global_allocator]`: up to 32 regions, each a
+  `linked_list_allocator` heap, wrapped so that every freed block is zeroed with
+  volatile stores before it is reused (`src/heap/`). `heap_init_sized(cap)` maps
+  8 MiB (or `cap`, if smaller) and records `cap`; `heap_init` is a 16 MiB cap.
+  When no region has room, the heap maps one more, doubling from 8 MiB and at
+  most 64 MiB a step, never past the cap, and the block is taken again. A block
+  larger than 64 MiB is mapped as 64 MiB pieces that must meet end to end, and
+  is a null when they do not. Threads that run out at once wait for the one
+  growing the heap; a null means the cap, the kernel or the 32-region table
+  refused. A free goes back to the region whose range holds the block, found
+  among at most 32. `heap_grow(bytes)` maps more by hand and raises the cap by
+  as much. `heap_stats().size` is the cap, the room a capsule budgets
+  against, and `.mapped` what is mapped of it now. The tests are in
+  `userland/mechanism_proofs/src/heap/`.
 - `panic-handler` formats the panic into a 240-byte line, sends it with
   `mk_debug` and exits with 134. The kernel drops the line for a capsule without
   the Debug capability.
@@ -41,4 +51,4 @@ The crate is an `rlib`. The build compiles of each capsule it with `-Zbuild-std`
 for `userland/x86_64-nonos-user.json` (`nonos-mk/capsule.mk`, and
 `tools/nix/capsules.nix` under `nix build`).
 
-See [the libc and std page](../../docs/handbook/userland/libc-and-std.md).
+See [the libc and std page](../../docs/userland/libc.md).

@@ -88,6 +88,7 @@ fn the_wipe_covers_sizes_that_are_not_multiples_of_a_word() {
 #[test]
 fn an_extended_heap_serves_from_its_new_end() {
     const HALF: usize = 1 << 15;
+    let _s = crate::heap::growth_tests::serial();
     let backing: *mut u8 = Box::leak(vec![0u8; 2 * HALF].into_boxed_slice()).as_mut_ptr();
     let allocator = ZeroOnFree::empty();
     // SAFETY: the first half is the region; the whole buffer is leaked, so
@@ -96,9 +97,8 @@ fn an_extended_heap_serves_from_its_new_end() {
     let big = Layout::from_size_align(HALF + HALF / 2, 8).expect("valid layout");
     // SAFETY: a valid layout; null means it did not fit.
     assert!(unsafe { allocator.alloc(big) }.is_null(), "more than the region holds");
-    // SAFETY: the second half begins where the region ends and is this
-    // those of test, unaliased, for the rest of the run.
-    unsafe { allocator.extend(HALF) };
+    // SAFETY: the second half meets the end of the region and is this test for the run.
+    assert!(unsafe { allocator.regions().add(backing.wrapping_add(HALF), HALF) });
     // SAFETY: `big` is a valid layout; null means it did not fit.
     let block = unsafe { allocator.alloc(big) };
     assert!(!block.is_null(), "fits once grown");

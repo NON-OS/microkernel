@@ -14,46 +14,27 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A heap grown after it was bound: one fresh piece mapped and taken only
-//! when it begins where the heap ends, then handed to the allocator. A
+//! A heap grown by hand after it was bound: one fresh piece mapped and added,
+//! as an extension of the last region when it begins where that one ends and
+//! as a region of its own otherwise, with the cap raised by as much. A
 //! capsule that serves can bind the heap its first requests need and grow
-//! toward the rest between requests, instead of holding its first answer
-//! until every page of a large heap is backed (vfs: track 8b).
-
-use core::sync::atomic::{AtomicUsize, Ordering};
+//! toward the rest between requests (vfs: track 8b); every heap also grows
+//! by itself when a block finds no room (growth.rs).
 
 use super::allocator::ALLOCATOR;
-use super::init::HeapError;
-use crate::mem::mk_munmap;
+use super::error::HeapError;
+use super::init::bound_yet;
 
-/// The end of the heap, once bound; 0 before.
-static END: AtomicUsize = AtomicUsize::new(0);
-
-pub(super) fn bound(base: *mut u8, bytes: usize) {
-    END.store(base as usize + bytes, Ordering::Release);
-}
-
-/// Grow the heap by `bytes`, at most `span::PIECE`. `NotContiguous` when the
-/// kernel placed the piece anywhere but the end of the heap (it is given back);
-/// `MmapFailed` when there is no memory for it; `NotInitialized` before
-/// the heap is bound.
+/// Grow the heap by `bytes`, at most `span::PIECE`. `MmapFailed` when there
+/// is no memory for it; `NotContiguous` when it met no region and the region
+/// table is full (the piece is given back); `NotInitialized` before the heap
+/// is bound.
 pub fn grow(bytes: usize) -> Result<(), HeapError> {
-    let end = END.load(Ordering::Acquire);
-    if end == 0 {
+    if !bound_yet() {
         return Err(HeapError::NotInitialized);
     }
     if bytes == 0 || bytes > super::span::PIECE {
         return Err(HeapError::MmapFailed);
     }
-    let Some(p) = super::span::piece(bytes) else { return Err(HeapError::MmapFailed) };
-    if p as usize != end {
-        mk_munmap(p, bytes);
-        return Err(HeapError::NotContiguous);
-    }
-    // SAFETY: the piece was mapped writable for this process just now and
-    // begins at the end of the heap, so the region of the heap grows by exactly it.
-    unsafe { ALLOCATOR.extend(bytes) };
-    END.store(end + bytes, Ordering::Release);
-    super::stats::grew(bytes);
-    Ok(())
+    super::growth::by_hand(ALLOCATOR.regions(), bytes)
 }

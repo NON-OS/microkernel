@@ -26,47 +26,49 @@
 
 use core::{alloc::GlobalAlloc, alloc::Layout, ptr};
 
-use linked_list_allocator::LockedHeap;
+use super::regions::Regions;
 
 pub struct ZeroOnFree {
-    inner: LockedHeap,
+    inner: Regions,
     small: super::classes::Classes,
 }
 
 impl ZeroOnFree {
     pub const fn empty() -> Self {
-        Self { inner: LockedHeap::empty(), small: super::classes::Classes::new() }
+        Self { inner: Regions::new(), small: super::classes::Classes::new() }
     }
 
-    /// Hand the backing region to the inner allocator.
+    /// Hand the first region to the inner allocator.
     ///
     /// # Safety
     /// `base` must point at `bytes` of memory that is writable, unaliased, and
-    /// lives as long as the allocator, which is the whole run.
+    /// lives as long as the allocator, which is the whole run; once only.
     pub unsafe fn init(&self, base: *mut u8, bytes: usize) {
-        // SAFETY: the caller guarantees the region; this only forwards it.
-        unsafe { self.inner.lock().init(base, bytes) }
+        // SAFETY: the caller guarantees the region and that no add runs beside.
+        unsafe { self.inner.add(base, bytes) };
     }
 
-    /// Grow the region by `by` bytes at its end.
-    ///
-    /// # Safety
-    /// The `by` bytes after the end of the region must be writable, unaliased
-    /// memory of this process for the whole run.
-    pub unsafe fn extend(&self, by: usize) {
-        // SAFETY: the caller guarantees the memory; this only forwards it.
-        unsafe { self.inner.lock().extend(by) }
+    /// The regions, for growth to add to.
+    pub fn regions(&self) -> &Regions {
+        &self.inner
     }
 }
 
-// SAFETY: every method forwards to `LockedHeap`, which is itself a sound
+// SAFETY: every method forwards to `Regions`, which is itself a sound
 // `GlobalAlloc`. `dealloc` writes only within the block the caller is giving
 // up, using the layout it was allocated with, and does so before the block
 // re-enters the free list, so no live allocation is touched.
 unsafe impl GlobalAlloc for ZeroOnFree {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        // SAFETY: forwarded, a small block kept by size; the stats count a block given.
-        super::stats::took(unsafe { self.small.alloc(&self.inner, layout) }, layout.size())
+        // SAFETY: forwarded, a small block kept by size; on no room the heap grows
+        // and the request is made again. Each round either grew the heap (at
+        // most to its cap) or waited on a thread that did; the first refusal ends it.
+        let mut block = unsafe { self.small.alloc(&self.inner, layout) };
+        while block.is_null() && super::growth::for_layout(&self.inner, layout) {
+            // SAFETY: as above, the same request after the heap grew.
+            block = unsafe { self.small.alloc(&self.inner, layout) };
+        }
+        super::stats::took(block, layout.size())
     }
 
     unsafe fn dealloc(&self, block: *mut u8, layout: Layout) {

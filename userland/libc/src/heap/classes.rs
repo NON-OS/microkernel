@@ -22,8 +22,6 @@ use core::alloc::{GlobalAlloc, Layout};
 use core::cell::UnsafeCell;
 use core::sync::atomic::{AtomicBool, Ordering};
 
-use linked_list_allocator::LockedHeap;
-
 use super::size_class::{class, List, SIZES};
 
 pub struct Classes(AtomicBool, UnsafeCell<[List; SIZES]>);
@@ -46,7 +44,7 @@ impl Classes {
     ///
     /// # Safety
     /// As `GlobalAlloc::alloc`.
-    pub unsafe fn alloc(&self, heap: &LockedHeap, layout: Layout) -> *mut u8 {
+    pub unsafe fn alloc(&self, heap: &impl GlobalAlloc, layout: Layout) -> *mut u8 {
         // SAFETY: a size no class keeps: the `GlobalAlloc::alloc` request of the caller,
         // passed to `heap` unchanged.
         let Some((i, made)) = class(layout) else { return unsafe { heap.alloc(layout) } };
@@ -63,7 +61,7 @@ impl Classes {
     ///
     /// # Safety
     /// As `GlobalAlloc::dealloc`.
-    pub unsafe fn free(&self, heap: &LockedHeap, block: *mut u8, layout: Layout) {
+    pub unsafe fn free(&self, heap: &impl GlobalAlloc, block: *mut u8, layout: Layout) {
         // SAFETY: a size no class keeps, so `block` came from `heap` in this very
         // layout, as the caller `GlobalAlloc::dealloc` contract says.
         let Some((i, made)) = class(layout) else { return unsafe { heap.dealloc(block, layout) } };

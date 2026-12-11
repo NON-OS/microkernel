@@ -14,26 +14,32 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What the heap holds: bytes in live blocks now, the most it has held, and
-//! the region it was given. Two atomics the allocator bumps on each alloc and
-//! free, so a capsule can say how close an operation came to its ceiling.
+//! What the heap holds: bytes in live blocks now, the most it has held, the
+//! most it may grow to, and what is mapped of that now. Atomics the allocator
+//! bumps on each alloc and free, so a capsule can say how close an operation
+//! came to its ceiling.
 
 use core::sync::atomic::{AtomicUsize, Ordering};
 
 static USED: AtomicUsize = AtomicUsize::new(0);
 static PEAK: AtomicUsize = AtomicUsize::new(0);
 static SIZE: AtomicUsize = AtomicUsize::new(0);
+static MAPPED: AtomicUsize = AtomicUsize::new(0);
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Stats {
     pub used: usize,
     pub peak: usize,
+    /// The ceiling of the heap: what init was asked for, raised by `grow`. Room
+    /// for a block is `size - used`; the heap maps more as blocks need it.
     pub size: usize,
+    /// What is mapped of `size` now.
+    pub mapped: usize,
 }
 
 pub fn stats() -> Stats {
     let o = Ordering::Relaxed;
-    Stats { used: USED.load(o), peak: PEAK.load(o), size: SIZE.load(o) }
+    Stats { used: USED.load(o), peak: PEAK.load(o), size: SIZE.load(o), mapped: MAPPED.load(o) }
 }
 
 /// Start a new peak from what is held now, so the peak of one operation can be
@@ -42,12 +48,20 @@ pub fn reset_peak() {
     PEAK.store(USED.load(Ordering::Relaxed), Ordering::Relaxed);
 }
 
-pub(super) fn sized(bytes: usize) {
-    SIZE.store(bytes, Ordering::Relaxed);
+pub(super) fn sized(cap: usize, mapped: usize) {
+    SIZE.store(cap, Ordering::Relaxed);
+    MAPPED.store(mapped, Ordering::Relaxed);
 }
 
+/// `bytes` more mapped, within the ceiling.
 pub(super) fn grew(bytes: usize) {
+    MAPPED.fetch_add(bytes, Ordering::Relaxed);
+}
+
+/// The ceiling raised by `bytes`, all of them mapped (`grow`).
+pub(super) fn raised(bytes: usize) {
     SIZE.fetch_add(bytes, Ordering::Relaxed);
+    grew(bytes);
 }
 
 /// `block` as the allocator gave it, counted when it is one.

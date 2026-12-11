@@ -43,6 +43,11 @@ mod constants_tests;
 mod heap_tests;
 
 #[cfg(test)]
+mod mem;
+#[cfg(test)]
+use mem::mk_yield;
+
+#[cfg(test)]
 mod iommu_pair_tests;
 
 #[cfg(test)]
