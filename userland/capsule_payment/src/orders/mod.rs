@@ -14,11 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+mod bought;
 mod escrow;
 mod file;
 mod offers;
 mod sealed;
 
+pub(crate) use bought::{bought, keep_bought};
 pub(crate) use escrow::{bind, escrow_of, keep_plain, plain_of};
 pub(crate) use file::{drop_order, find, keep};
 pub(crate) use offers::{keep_offer, offers};

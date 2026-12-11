@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The two files of the meter, under /data because that is the tree the block
+//! The files of the meter, under /data because that is the tree the block
 //! store keeps. Both are fixed length: the store replaces a kept record only
 //! with one of the same length.
 
@@ -24,4 +24,6 @@ pub const STATE_PATH: &[u8] = b"/data/meter.state";
 pub const KEY_PATH: &[u8] = b"/data/meter.key";
 /// The escrow orders of the meter, sealed: each holds a refund salt.
 pub const ORDERS_PATH: &[u8] = b"/data/meter.orders";
+/// The work listings the meter bought outright, sealed: The answers of OWNED.
+pub const BOUGHT_PATH: &[u8] = b"/data/meter.bought";
 pub(super) const DIR: &[u8] = b"/data";

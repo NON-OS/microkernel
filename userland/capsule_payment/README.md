@@ -13,9 +13,9 @@ installer / app.store / wallet
         |  OP_PAY v2                     wallet: OP_ACCOUNT, OP_SET_BUDGET
         v
 capsule_payment --> market.index   OP_GET_COMMERCE: is the release trusted, what does it sell
-                --> nox_settle     CHANNEL_STATE, GAS, BROADCAST, OPENED (settle_proto)
+                --> nox_settle     CHANNEL_STATE, GAS, BROADCAST, OPENED, PURCHASED (settle_proto)
                 --> keyring        op 30 (voucher), op 25 (approve, open), ops 8/9/10/15 (its key)
-                --> vfs            /data/meter.state, /data/meter.key
+                --> vfs            /data/meter.state, /data/meter.key, /data/meter.bought
 nox_settle --> OP_DRAIN: LIST the newest signed vouchers, SIGN a settle() of them
 ```
 
@@ -76,7 +76,8 @@ status defined there.
 | 15 JOB | wallet | id u32 | EAGAIN while the job runs, then its result once; ENOENT for any other id. Each step is an ASYNC settle request answered into the inbox of this capsule; a step with no answer in 150 s fails the job (ETIME) |
 | 16 CLAIM | wallet | chain_id u64 | a job id, or EBUSY; the job reads claimable(NOX, meter) (READ 60), ENOENT when nothing is credited, then signs ShieldedPool.claim(1, meter) itself (CLAIM_GAS 150000, the fee caps) and has settle broadcast it; its result is claimTx (v1.4.17) |
 | 21 FUNDED | app.store | `FundedAsk`: chain_id u64, lp listing | one byte: 1 when PAY of one unit, to the payee of the record in its unit at its unitPrice (the listing id from OP_GET_COMMERCE), would charge, by the `priced` of PAY and `landing`: channel, margin, deposit, unit and budget; 0 for every other case, a failed market lookup or no key included. EINVAL only for a body that does not parse |
-| 22 BUY | wallet | `BuyStart` or `BuyConfirm` | START: a job id (u32), or EBUSY; the result of the job is approveTx[32] and buyTx[32] (approve(settlement, price), then NoxWorkSettlement.buy(listingId), BUY_GAS 250000), signed by the key of the meter and broadcast by settle under the fee caps (EGAS); CONFIRM: the order id, the PURCHASED of once settle (op 13) for buyTx names this meter as buyer, the listing and price asked, paid outright (EAGAIN before; another purchase is refused) |
+| 22 BUY | wallet | `BuyStart` or `BuyConfirm` | START: a job id (u32), or EBUSY; the result of the job is approveTx[32] and buyTx[32] (approve(settlement, price), then NoxWorkSettlement.buy(listingId), BUY_GAS 250000), signed by the key of the meter and broadcast by settle under the fee caps (EGAS); CONFIRM: the order id, the PURCHASED of once settle (op 13) for buyTx names this meter as buyer, the listing and price asked, paid outright (EAGAIN before; another purchase is refused). The order is kept in `/data/meter.bought` first, sealed under the bound root; a full table is ENFILE |
+| 23 OWNED | market.index, app.store | `OwnedAsk`: chain_id u64, listing_id[32] | `OwnedReply`: the order id BUY CONFIRM kept for that listing and the address of the meter; ENOENT for a listing not bought; EIO for a bought file that does not open, which is never read as empty |
 
 Every refusal is a status named in `nonos_payment_proto::status`.
 

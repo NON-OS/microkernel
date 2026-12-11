@@ -22,11 +22,12 @@
 //! - CONFIRM: by buyTx, the meter answers the order id only for a
 //!   Purchased it asked for (`nonos_nox_meter::buy::bought`): its own
 //!   address as buyer, the listing and price requested, paid outright.
+//!   The order is kept for OWNED before it is answered.
 //!   EAGAIN while unmined; sent again, it answers the same.
 
 use alloc::vec::Vec;
 
-use nonos_nox_meter::buy::bought;
+use nonos_nox_meter::buy::{bought, Owned};
 use nonos_nox_meter::flow::Work as Job;
 use nonos_payment_proto::{parse_buy, BuyConfirm, EINVAL};
 
@@ -34,6 +35,7 @@ use super::channel_ops::open_start;
 use crate::clients::purchased;
 use crate::jobs::Work;
 use crate::meter::Meter;
+use crate::orders::keep_bought;
 use crate::server::{status_of, Call};
 
 pub fn buy(meter: &mut Meter, work: &mut Work, req: &Call<'_>) -> Vec<u8> {
@@ -48,5 +50,7 @@ fn confirm(meter: &mut Meter, c: &BuyConfirm) -> Result<Vec<u8>, i32> {
     let keys = meter.ready()?;
     let ev = purchased(c.start.chain_id, &c.buy_tx)?;
     let b = bought(&c.start, &keys.address, &ev).map_err(status_of)?;
-    Ok(b.order_id.to_vec())
+    let (chain_id, listing_id, order_id) = (c.start.chain_id, b.listing_id, b.order_id);
+    keep_bought(Owned { chain_id, listing_id, order_id })?;
+    Ok(order_id.to_vec())
 }

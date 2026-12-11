@@ -19,6 +19,6 @@ mod call;
 mod chain;
 mod open;
 
-pub(crate) use chain::{channel_state, ROUTED_MS};
 pub(crate) use buy::purchased;
+pub(crate) use chain::{channel_state, ROUTED_MS};
 pub(crate) use open::opened;

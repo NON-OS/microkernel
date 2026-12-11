@@ -18,7 +18,8 @@ use alloc::vec::Vec;
 
 use nonos_nox_meter::caller::op_role;
 use nonos_payment_proto::{EINVAL, EPERM, OP_ACCOUNT, OP_DRAIN, OP_HEALTHCHECK, OP_LIST_TOKENS};
-use nonos_payment_proto::{OP_BUY, OP_CLAIM, OP_CLOSE, OP_FUNDED, OP_JOB, OP_OPEN, OP_PAY, OP_TOPUP};
+use nonos_payment_proto::{OP_BUY, OP_OWNED};
+use nonos_payment_proto::{OP_CLAIM, OP_CLOSE, OP_FUNDED, OP_JOB, OP_OPEN, OP_PAY, OP_TOPUP};
 use nonos_payment_proto::{OP_LISTING_CAP, OP_ORDER_PLAINTEXT, OP_ORDER_REFUND, OP_ORDER_STATUS};
 use nonos_payment_proto::{OP_ORDER_DELIVERED, OP_ORDER_NEW, OP_ORDER_OFFER, OP_PURCHASE};
 
@@ -45,6 +46,7 @@ pub fn dispatch(meter: &mut Meter, work: &mut Work, req: &Call<'_>) -> Vec<u8> {
         OP_ACCOUNT => handlers::account(meter, req),
         OP_OPEN => handlers::open(meter, work, req),
         OP_BUY => handlers::buy(meter, work, req),
+        OP_OWNED => handlers::owned(meter, req),
         OP_TOPUP => handlers::topup(meter, work, req),
         OP_CLOSE => handlers::close(meter, work, req),
         OP_JOB => handlers::job(work, req),
