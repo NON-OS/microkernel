@@ -14,5 +14,5 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""Real-world ACPI tables for the replay (tier 2 of docs/arcology/release-0.9.4.md
+"""Real-world ACPI tables for the replay (tier 2 of docs/roadmap/hardware.md
 "Hardware evidence"). __main__.py says how to make the corpus."""

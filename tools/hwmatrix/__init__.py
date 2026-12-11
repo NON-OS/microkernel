@@ -14,5 +14,5 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""The emulated hardware matrix: tier 1 of docs/arcology/release-0.9.4.md
+"""The emulated hardware matrix: tier 1 of docs/roadmap/hardware.md
 "Hardware evidence". __main__.py says how to run it."""

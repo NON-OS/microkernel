@@ -1,6 +1,6 @@
 # `nonos hwreport`: what it reads, what it signs, what is still open
 
-Tier 3 of the hardware evidence (`docs/arcology/release-0.9.4.md`): on a real
+Tier 3 of the hardware evidence (`docs/roadmap/hardware.md`): on a real
 machine, `nonos hwreport` takes the device inventory, the selftest and the
 benchmarks, and writes a receipt the TPM of the machine signed. The published
 compatibility list is made only of these receipts. This page records how

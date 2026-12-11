@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The AMD RDNA2 and RDNA3 driver parts that need no card (row G1 of
-//! docs/arcology/gpu.md). Nothing here touches a register: it decides, from
+//! docs/roadmap/gpu.md). Nothing here touches a register: it decides, from
 //! values the capsule reads, what the capsule may do next.
 
 #![no_std]

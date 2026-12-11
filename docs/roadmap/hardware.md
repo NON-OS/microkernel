@@ -12,6 +12,30 @@
 On the build host, release jobs stop when free disk falls below 70 GB.
 The 64 GB class needs about 81 GB of disk and runs on a rented machine.
 
+## Hardware evidence
+
+No claim reads "works on all hardware". Each claim names its evidence, and
+the evidence is in three tiers:
+
+1. **Emulated matrix** ([docs/hardware/emulated-matrix.md](../hardware/emulated-matrix.md)).
+   Every booted configuration runs selftest and writes a receipt.
+   Configurations cover CPU models and feature levels, firmware builds,
+   every device model NØNOS has a driver for, memory sizes, core counts,
+   and the aarch64 and riscv64 virt machines.
+2. **Real-world firmware replay** ([docs/hardware/corpus.md](../hardware/corpus.md)).
+   Real laptops' and servers' ACPI tables are replayed into the decoders
+   and the AML interpreter on a host, so they meet real firmware without
+   the machine.
+3. **Hardware receipts** ([docs/hardware/hwreport.md](../hardware/hwreport.md)).
+   `nonos hwreport` runs on a real machine, takes its device inventory, the
+   selftest and the benchmarks, and returns a receipt signed by that
+   the TPM of the machine. The compatibility list is made only of these receipts,
+   and each row names the receipt behind it.
+
+Speeds (Tide, NVMe, frames per second) count only from tier 3, or from
+rented bare metal reported as such. The figure of an emulator is never called a
+hardware figure.
+
 ## Release gates
 
 | Row | Gate |
