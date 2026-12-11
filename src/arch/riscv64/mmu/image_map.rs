@@ -63,7 +63,9 @@ pub(super) unsafe fn map_image_and_devices(info: &BootInfo) {
     };
     pages(text, text_end, PageAttributes::kernel_code());
     pages(ro, ro_end, PageAttributes::kernel_rodata());
-    pages(ro_end, end, PageAttributes::kernel_data());
+    // From the first page after read-only data: rodata need not end on a
+    // page, and starting at its last page would map that page writable.
+    pages(ro_end.next_multiple_of(PAGE), end, PageAttributes::kernel_data());
     if info.uart_base != 0 {
         pages(info.uart_base, info.uart_base + PAGE, PageAttributes::kernel_data());
     }
