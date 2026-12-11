@@ -17,6 +17,7 @@
 //! The `forge` command: what each word does, as functions the binary calls.
 
 mod args;
+mod describe;
 mod project;
 mod replay;
 mod run;

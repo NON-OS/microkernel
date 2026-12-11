@@ -25,6 +25,8 @@ use agent_graph::event::read_log;
 use agent_graph::replay::Project;
 use agent_graph::{parse, Unit};
 
+use super::describe::describe;
+
 pub fn replay(run: &Path, events: bool) -> Result<String, String> {
     let text = fs::read(run.join("graph.txt")).map_err(|e| e.to_string())?;
     let g = parse(&text).map_err(|e| format!("graph.txt:{}: {}", e.line, e.why))?;
@@ -38,7 +40,12 @@ pub fn replay(run: &Path, events: bool) -> Result<String, String> {
             let task = g
                 .task(r.task)
                 .map_or("project".into(), |t| String::from_utf8_lossy(&t.id).into_owned());
-            out.push_str(&format!("{:>5} {task:<16} {:>3} {:?}\n", r.seq, r.attempt, r.event));
+            out.push_str(&format!(
+                "{:>5} {task:<16} {:>3} {}\n",
+                r.seq,
+                r.attempt,
+                describe(&r.event)
+            ));
         }
     }
     out.push_str(&format!("{} records, status {:?}\n", records.len(), p.status()));
