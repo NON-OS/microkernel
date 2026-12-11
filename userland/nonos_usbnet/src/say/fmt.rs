@@ -63,6 +63,6 @@ impl Line {
     /// Out on the serial log, with its newline.
     pub fn send(mut self) {
         self.buf[self.n] = b'\n';
-        let _ = nonos_libc::mk_debug(self.buf.as_ptr(), self.n + 1);
+        let _ = nonos_libc::slice::bytes::debug_line(&self.buf[..self.n + 1]);
     }
 }

@@ -17,7 +17,7 @@
 //! Receiving one NNET request, waiting at most `wait_ms` (0: until one
 //! comes), and answering it.
 
-use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply};
+use nonos_libc::{ipc_recv_from, ipc_reply};
 
 use crate::nic::{Nic, ETH_FRAME_MAX};
 use crate::nnet::{answer, decode, status, Request, Stats, E_INVAL, HDR_LEN};
@@ -34,7 +34,7 @@ pub(super) fn serve_one<N: Nic>(
     state: (&mut Stats, &mut Kept<ETH_FRAME_MAX>),
 ) {
     let mut from = 0u32;
-    let n = mk_ipc_recv_from(SERVICE_INBOX, rx.as_mut_ptr(), rx.len(), wait_ms, &mut from);
+    let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], wait_ms, &mut from, None);
     // Sender 0 is a delivery from the kernel itself, which has no one to
     // answer. A reply that found no waiter comes back to this inbox; what
     // this capsule sent itself (`me`, read back by its service name, as
@@ -50,5 +50,5 @@ pub(super) fn serve_one<N: Nic>(
             status(tx, &none, E_INVAL)
         }
     };
-    let _ = mk_ipc_reply(from, tx.as_ptr(), len);
+    let _ = ipc_reply(from, &tx[..len]);
 }
