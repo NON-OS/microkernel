@@ -15,7 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `MkDriveProof(role, path_ptr, path_len, image_ptr, image_len, out_ptr)`,
-//! under the right of the role (DrivePackages for 1, the only role it serves):
+//! under DrivePackages or ForeignExec, for role 1 only (the packages drive):
+//! a loader of foreign programs proves what it holds without a right to
+//! read the drive, since the answer carries no byte of it.
 //! the kernel reads the file at `path` through the drive it kept at boot,
 //! every chunk checked against the roots of that header (data_drive/walk.rs),
 //! into the proof of the file digest D (nonos_pkg_drive::proof), and computes D
@@ -26,10 +28,11 @@
 //! the family list of caller under kind DRIVE, as an exec measurement; nothing
 //! is granted: no capability, no mapping.
 //!
-//! ENODEV no drive has the role; ENOENT no file there; EFBIG the file is
-//! past PROGRAM_MAX; EIO a root, chunk or read did not check; ESTALE the
-//! drive was swapped, dropped or kept again during the walk; EACCES the
-//! image is not the file.
+//! ENODEV no drive has the role; EFBIG the file is past PROGRAM_MAX; EIO a
+//! root, chunk or read did not check; ESTALE the drive was swapped, dropped
+//! or kept again during the walk; EACCES the image is not the file, the same
+//! answer as no file at that path, so a caller learns nothing of the drive
+//! layout a digest of its own bytes would not tell it.
 
 use nonos_pkg_drive::proof::{FileProof, PIECE_BYTES};
 
@@ -48,7 +51,8 @@ pub fn sys_drive_proof(role: u64, path_ptr: u64, path_len: u64, image_ptr: u64, 
     if role != u64::from(PACKAGES) {
         return ERRNO_INVAL;
     }
-    if !crate::syscall::caps::current_caps_or_default().can_drive_packages() {
+    let caps = crate::syscall::caps::current_caps_or_default();
+    if !caps.can_drive_packages() && !caps.can_foreign_exec() {
         return ERRNO_PERM;
     }
     if path_len == 0 || path_len > PATH_MAX || image_len > MAX_PROOF_BYTES {

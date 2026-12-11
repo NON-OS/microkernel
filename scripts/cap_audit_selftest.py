@@ -297,6 +297,10 @@ def check_tree(root):
     gates = kern.syscall_gates(root)
     assert gates["MMAP"].kind == "all" and gates["MMAP"].names == {"Memory"}
     assert gates["MDLS"].kind == "all" and gates["MDLS"].names == {"DeviceEnum"}
+    # MkDriveProof answers a ForeignExec loader, but reading the drive stays
+    # the drive rights' alone: ForeignExec never reaches MkDriveRead.
+    assert gates["MDVR"].names == {"DrivePackages", "DriveModels"}, gates["MDVR"].names
+    assert "ForeignExec" not in gates["MDVR"].names
     assert gates["MDBG"].strength == kern.DIAGNOSTIC
     kern.handler_gates(root)
     names, _ = kern.network_services(root)

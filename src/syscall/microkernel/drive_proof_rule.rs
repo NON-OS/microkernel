@@ -16,7 +16,7 @@
 
 //! MkDriveProof answer and refusals, pure: kernel_proofs::drive_proof.
 
-use super::errnos::{ERRNO_FBIG, ERRNO_IO, ERRNO_NODEV, ERRNO_NOENT, ERRNO_NOMEM, ERRNO_STALE};
+use super::errnos::{ERRNO_ACCES, ERRNO_FBIG, ERRNO_IO, ERRNO_NODEV, ERRNO_NOMEM, ERRNO_STALE};
 use crate::hardware::block_device::data_drive::walk::{WalkError, Walked};
 
 /// The bytes of the answer: D, the serial, the size, the class, four zero bytes.
@@ -44,7 +44,7 @@ pub(super) const fn class() -> u32 {
 pub(super) fn walk_errno(e: WalkError) -> i64 {
     match e {
         WalkError::NoDrive => ERRNO_NODEV,
-        WalkError::NoFile => ERRNO_NOENT,
+        WalkError::NoFile => ERRNO_ACCES,
         WalkError::TooLarge => ERRNO_FBIG,
         WalkError::Unchecked => ERRNO_IO,
         WalkError::Changed => ERRNO_STALE,

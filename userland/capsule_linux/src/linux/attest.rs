@@ -23,6 +23,7 @@ use nonos_libc::CapsuleVerifySummary;
 
 use crate::linux::file::{key, store_read};
 
+use super::attest_drive;
 use super::attest_local;
 use super::attest_paths::beside;
 use super::attest_publisher;
@@ -33,6 +34,11 @@ use super::attest_seen;
 const MAX_ARTIFACT: u32 = 1 << 22;
 
 pub fn verify(path: &[u8], image: &[u8]) -> Result<CapsuleVerifySummary, &'static str> {
+    // A file of the packages drive is proved by the kernel from the drive
+    // itself; nothing beside it is asked for.
+    if crate::linux::file::is_pkg(path) {
+        return attest_drive::verify(path, image);
+    }
     let trailer = fetch(path, b".zk_trailer.bin")?;
     let publisher = match fetch(path, b".nonos_id_cert.bin") {
         Ok(cert) => Some((cert, fetch(path, b".manifest.bin")?)),

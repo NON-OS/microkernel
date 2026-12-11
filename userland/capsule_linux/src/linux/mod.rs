@@ -21,6 +21,7 @@ mod abi;
 mod app;
 mod applets;
 mod attest;
+mod attest_drive;
 mod attest_local;
 mod attest_paths;
 mod attest_publisher;

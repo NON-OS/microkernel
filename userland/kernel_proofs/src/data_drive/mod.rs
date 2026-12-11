@@ -36,3 +36,5 @@ mod generation_tests;
 mod walk_tests;
 #[cfg(test)]
 mod seal_kind_tests;
+#[cfg(test)]
+mod linux_exec_tests;
