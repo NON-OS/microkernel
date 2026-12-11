@@ -119,3 +119,7 @@ pub mod ta_key_window;
 /// The namespace of the signing tool glob is the kernel (NKA-2026-160).
 #[path = "glob_parity/mod.rs"]
 pub mod glob_parity;
+
+/// munmap books only the pages it unmapped (NKA-2026-163).
+#[path = "munmap_books/mod.rs"]
+pub mod munmap_books;

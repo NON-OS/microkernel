@@ -53,11 +53,19 @@ pub fn sys_munmap(addr: u64, length: usize) -> i64 {
         return ERRNO_INVAL;
     }
     let pid = current_pid().unwrap_or(0);
-    unmap_range(pid, addr, pages);
+    let gone = unmap_range(pid, addr, pages);
     if !release_va(addr, pages) {
         crate::sys::serial::println(b"[MUNMAP] release_va_failed");
     }
-    record_munmap(pid, length, addr);
+    // Only what was mapped comes off the books, and a call that unmapped
+    // nothing writes no line: an unbounded loop of empty munmaps held the
+    // serial lock once per call (NKA-2026-163).
+    // mmap recorded the byte length asked for, so no more than that comes
+    // off for a range that was mapped whole.
+    if gone > 0 {
+        let unmapped = (gone * PAGE_SIZE as u64).min(length as u64) as usize;
+        record_munmap(pid, unmapped, addr);
+    }
     0
 }
 

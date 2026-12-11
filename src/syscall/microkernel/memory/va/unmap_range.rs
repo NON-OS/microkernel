@@ -28,12 +28,16 @@ use super::map_loop::WINDOW_PAGES;
  * They go to the surface registry instead. The range is busy from before
  * the surfaces are read until they are settled (`pin::busy`), so a sibling
  * thread register of these pages meanwhile is refused.
+ *
+ * Returns how many of the pages were mapped and are now unmapped, which is
+ * what munmap accounts and reports (NKA-2026-163).
  */
-pub(in super::super) fn unmap_range(pid: u32, addr: u64, pages: u64) {
+pub(in super::super) fn unmap_range(pid: u32, addr: u64, pages: u64) -> u64 {
     let len = pages * PAGE_SIZE as u64;
     let _busy = busy::begin(addr, len);
     // The registry holds surfaces by process, not thread.
     let mut held = Held::collect(crate::hardware::broker::holder_of(pid), addr, len);
+    let mut gone: u64 = 0;
     for i in 0..pages as usize {
         if i % WINDOW_PAGES == 0 && i > 0 {
             super::window::take_pending_interrupts();
@@ -46,6 +50,7 @@ pub(in super::super) fn unmap_range(pid: u32, addr: u64, pages: u64) {
         crate::smp::serve_shootdowns();
         let va = VirtAddr::new(addr + (i * PAGE_SIZE) as u64);
         if let Ok(phys) = unmap_page(va) {
+            gone += 1;
             if held.holds(va.as_u64(), phys) {
                 continue;
             }
@@ -55,4 +60,5 @@ pub(in super::super) fn unmap_range(pid: u32, addr: u64, pages: u64) {
         }
     }
     held.settle();
+    gone
 }
