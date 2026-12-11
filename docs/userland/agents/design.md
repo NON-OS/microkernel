@@ -54,6 +54,12 @@ on the final tree, and stopped when any task ended exhausted or blocked.
   root of the program folders of the system read-only, and the worktree at
   `/tmp/wt` read-only but for the folders of the task. A refused write is a
   `refused` event.
+- **The test runners** (`check/`): a shell or JavaScript test file runs
+  as it is. A C, Rust or Python file is built in the box first (`cc
+  -std=c11`, `rustc --test` from the first toolchain the run names,
+  Python `compile`) and then run. A file that does not build fails, and
+  so does a Rust file with no test in it. Each build is a `build_done`
+  record in `log.nevl`.
 
 ## Engines
 

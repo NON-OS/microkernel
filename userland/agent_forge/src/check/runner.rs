@@ -19,78 +19,71 @@
 
 use std::time::{Duration, Instant};
 
+use super::build::{split, tag, target, Build};
+use super::build_script::BUILD;
+use super::commands::{command, parse_command};
 use super::outcome::Outcome;
 use crate::jail::{run, Boxed};
 
-/// How long one test file may run.
+/// How long one test file may run, its build included.
 pub const TEST_TIME: Duration = Duration::from_secs(120);
-
-/// The command that runs the test file at `path` in the box.
-pub fn command(path: &str) -> Option<Vec<String>> {
-    let ext = path.rsplit_once('.').map(|(_, e)| e)?;
-    let argv: &[&str] = match ext {
-        "py" => &["python3", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-x"],
-        "sh" => &["sh"],
-        "js" | "mjs" => &["node", "--test"],
-        _ => return None,
-    };
-    Some(argv.iter().map(|a| a.to_string()).chain([path.to_string()]).collect())
-}
-
-/// The command that only checks the test file at `path` is well formed.
-pub fn parse_command(path: &str) -> Option<Vec<String>> {
-    let ext = path.rsplit_once('.').map(|(_, e)| e)?;
-    let argv: &[&str] = match ext {
-        "py" => &["python3", "-c", "import ast, sys; ast.parse(open(sys.argv[1]).read())"],
-        "sh" => &["sh", "-n"],
-        "js" | "mjs" => &["node", "--check"],
-        _ => return None,
-    };
-    Some(argv.iter().map(|a| a.to_string()).chain([path.to_string()]).collect())
-}
 
 /// Whether the test file at `path` is well formed, checked in the box: a
 /// file its language cannot even read tests nothing.
 pub fn parses(b: &Boxed, path: &str) -> bool {
-    let Some(argv) = parse_command(path) else { return false };
+    let Some(argv) = parse_command(path, b.tools) else { return false };
     let argv: Vec<&str> = argv.iter().map(String::as_str).collect();
     run(b, &argv, TEST_TIME).is_ok_and(|r| r.passed())
 }
 
 /// Runs each test file, a worktree path or one under /tmp/added.
 pub fn run_tests(b: &Boxed, paths: &[String]) -> Vec<Outcome> {
-    paths
-        .iter()
-        .map(|path| {
-            let Some(argv) = command(path) else {
-                return Outcome {
-                    path: path.clone(),
-                    passed: false,
-                    ran: false,
-                    output: "no runner for this file".into(),
-                    ms: 0,
-                };
-            };
-            let argv: Vec<&str> = argv.iter().map(String::as_str).collect();
-            let since = Instant::now();
-            let result = run(b, &argv, TEST_TIME);
-            let ms = u32::try_from(since.elapsed().as_millis()).unwrap_or(u32::MAX);
-            match result {
-                Ok(ran) => {
-                    let mut output = ran.output.clone();
-                    if ran.timed_out {
-                        output.push_str("\n[the test ran out of time]\n");
-                    }
-                    Outcome { path: path.clone(), passed: ran.passed(), ran: true, output, ms }
-                }
-                Err(e) => Outcome {
-                    path: path.clone(),
-                    passed: false,
-                    ran: false,
-                    output: format!("the box failed: {e}"),
-                    ms,
-                },
-            }
-        })
-        .collect()
+    paths.iter().map(|path| run_one(b, path)).collect()
+}
+
+fn failed(path: &str, output: String, ms: u32) -> Outcome {
+    Outcome { path: path.into(), passed: false, ran: false, output, ms, build: None }
+}
+
+fn run_one(b: &Boxed, path: &str) -> Outcome {
+    let built = target(path);
+    let tag = match built.map(|_| tag()).transpose() {
+        Ok(t) => t.unwrap_or_default(),
+        Err(e) => return failed(path, format!("the forge could not tag the build: {e}"), 0),
+    };
+    let argv = match built {
+        Some(t) => ["sh", "-c", BUILD, "build", &tag, t, path, &super::build::rustc(b.tools)]
+            .map(String::from)
+            .to_vec(),
+        None => match command(path) {
+            Some(argv) => argv,
+            None => return failed(path, "no runner for this file".into(), 0),
+        },
+    };
+    let argv: Vec<&str> = argv.iter().map(String::as_str).collect();
+    let since = Instant::now();
+    let result = run(b, &argv, TEST_TIME);
+    let ms = u32::try_from(since.elapsed().as_millis()).unwrap_or(u32::MAX);
+    let ran = match result {
+        Ok(ran) => ran,
+        Err(e) => return failed(path, format!("the box failed: {e}"), ms),
+    };
+    let (build, mut output) = match built {
+        Some(t) => split(&ran.output, &tag, t),
+        None => (None, ran.output.clone()),
+    };
+    if ran.timed_out {
+        output.push_str("\n[the test ran out of time]\n");
+    }
+    let mut passed = ran.passed();
+    if let Some(Build { ok: false, .. }) = build {
+        output.push_str("\n[the test file did not build]\n");
+    }
+    // The harness of Rust passes a file with no test in it; a test that tests
+    // nothing never counts as passing.
+    if built == Some("rust") && output.contains("running 0 tests") {
+        passed = false;
+        output.push_str("\n[the file has no test in it]\n");
+    }
+    Outcome { path: path.into(), passed, ran: true, output, ms, build }
 }

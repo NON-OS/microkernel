@@ -25,7 +25,7 @@ use super::feed::{cut, CODER};
 use super::steps::Work;
 use crate::check::Outcome;
 use crate::engine::Engine;
-use crate::nevl::Feed;
+use crate::nevl::{built, Feed};
 use crate::tree::{counts, Change};
 
 /// The `attempt` event of task `i` attempt `n`, and its feed record.
@@ -74,7 +74,8 @@ pub fn verdict<E: Engine>(
     w.rec.feed(&Feed::Review { task, agent, attempt: n, verdict, reason })
 }
 
-/// Each test file run in the box for task `i` attempt `n`.
+/// Each test file run in the box for task `i` attempt `n`, and its build
+/// before it ran.
 pub fn cases<E: Engine>(
     w: &mut Work<E>,
     (i, n): (u16, u16),
@@ -82,6 +83,9 @@ pub fn cases<E: Engine>(
     outs: &[Outcome],
 ) -> Result<(), ForgeError> {
     for o in outs {
+        if let Some(b) = &o.build {
+            built(w.rec.nevl(), u32::from(i), b)?;
+        }
         let result = match (o.ran, o.passed) {
             (false, _) => 2,
             (true, p) => u8::from(p),

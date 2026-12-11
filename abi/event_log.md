@@ -2,7 +2,7 @@
 
 NEVL is the record of what happened on one machine: what agents wrote, which
 tests passed, what the kernel refused, how hard the model engine worked,
-what was built, what the wallet moved, what the owner decided, and who
+what was built, what the wallet moved, what the owner approved, and who
 visited. Three readers share it. The city draws it, the flight recorder
 rewinds and replays it, and the jury checks claims against it. Nothing on
 the screen of the city comes from anywhere else.
@@ -104,14 +104,14 @@ traced back.
 | `compute_load` | `run_ticks` and `mem_kb` summed across `MkProcStat` snapshots. |
 | `edit`, `task_open`, `task_close` | The agents' task graph once it lands. Until then, a host producer turns real commits into edits (one per file per commit, author as agent), and nothing else. |
 | `test_sealed` | The agents' task graph when its suites are sealed. `digest` is the seal root the approval covers of the owner. The town hall lists the suites with no `sealed_approval` yet. Added after v1 was frozen, under its rule for new kinds. |
-| `test_run`, `build_done` | The agents' sealed tests and builds once they land. Until then, a host producer turns real `cargo test` and `cargo build` runs into records. |
+| `test_run`, `build_done` | The agent forge (`userland/agent_forge`). A `test_run` is one per the sealed tests of the attempt, and one for those of the tester. A `build_done` is one per test file the box builds before it runs: the task, whether it built, how long the compiler ran, the SHA-256 of what it made as the artifact (Python marshalled code), the SHA-256 of the source as the receipt, and `c`, `rust` or `python` as the target. The shipped package writes one more, with task `0xFFFFFFFF`, the SHA-256 of the manifest, the NTGE log SHA-256 and the project name. |
 | `receipt` | A receipt the city is handed for a program (`receipt_chain.md`), named by its id `L7`, with the ELF BLAKE3 and the admission kind byte exactly as link 5 carries it. The city draws a seal only for a receipt whose every link the NOX receipt checker passes, and draws kind 4 plainly, as a local build. There is no producer yet: none are written until the receipt store lands. Added after v1 was frozen, under its rule for new kinds. |
 | `engine_stats` | The Tide engine, one per model a stats window (a second): the share of the window it ran waves, the tokens it made a second, the context its sessions hold, its memory and the name of the model. engine.tide writes it as a `[TIDE] nevl` kernel log line. |
 | `engine_wave` | The Tide engine, one per wave it runs: tokens over waves is the gate tokens per wave. engine.tide writes it as a `[TIDE] nevl` kernel log line, as it writes `engine_stats`. |
 | `engine_replay` | The Tide engine, one per inference record a jury re-runs (proof by re-execution, not a zero-knowledge proof): matched over all is the determinism rate. `record` is the digest of the record, BLAKE3 under `NONOS.engine.inference.v1` (`abi/engine.toml`), not a SHA-256. |
 | `engine_agent` | The Tide engine, beside each `engine_stats`: one for every session alive on the model, with the wave the window ended at, its latest request, the tokens that request has made, the wave that made its latest, its tokens a second over the window, its priority and whether it is running, idle or asleep. At most 128 a model a window (the largest class agents), the lowest sessions first, so the city sees each agent live at a bounded rate. |
 | `wallet` | The NOX wallet. It keeps its ledger in memory and exports none, so there is no source yet. |
-| `permission`, `sealed_approval`, `command` | the input of the owner at the town hall, written by the city as the owner acts. |
+| `permission`, `sealed_approval`, `command` | the input of the owner at the town hall, written by the city at each of the actions of the owner. |
 | `peer_visit`, `message` | the Nym client of the city, in a later milestone. |
 
 ## 5. Replay, rewind and fork

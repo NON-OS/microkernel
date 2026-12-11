@@ -17,8 +17,13 @@
 //! Running tests in the box of a task, one file at a time, each file passing or
 //! failing as a whole.
 
+mod build;
+mod build_script;
+mod commands;
 mod outcome;
 mod runner;
 
+pub use build::{target, Build};
+pub use commands::command;
 pub use outcome::{evidence, failures, unreached, Outcome, Score};
-pub use runner::{command, parses, run_tests, TEST_TIME};
+pub use runner::{parses, run_tests, TEST_TIME};

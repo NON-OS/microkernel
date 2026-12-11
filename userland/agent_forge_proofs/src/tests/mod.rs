@@ -22,6 +22,8 @@ mod box_escape_tests;
 mod box_submount_tests;
 mod box_tests;
 mod box_tty_tests;
+mod build_nevl_tests;
+mod build_tests;
 mod edit_tests;
 mod example_tests;
 mod feed_loop_tests;

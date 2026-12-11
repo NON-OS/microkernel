@@ -32,10 +32,9 @@ use super::links::links;
 use super::receipt::receipt;
 use super::steps::Work;
 use crate::engine::{Engine, Message};
-use crate::nevl::Body;
+use crate::nevl::{Body, BUILD_DONE, RUN_TASK};
 
 pub const PACKAGE_CONTEXT: &[u8] = b"NONOS.forge.package.v1";
-const BUILD_DONE: u16 = 0x0501;
 
 fn h(hash: &[u8; 32]) -> String {
     String::from_utf8_lossy(&hex(hash)).into_owned()
@@ -94,7 +93,7 @@ pub fn ship<E: Engine>(w: &mut Work<E>) -> Result<[u8; 32], ForgeError> {
     let receipt = sha256(&fs::read(w.dir.join("log.ntge"))?);
     let took = w.rec.nevl().elapsed_ms();
     let name = String::from_utf8_lossy(&w.graph.project).into_owned();
-    let body = Body::default().u32(u32::MAX).flag(true).u32(took);
+    let body = Body::default().u32(RUN_TASK).flag(true).u32(took);
     let body = body.bytes(&sha256(manifest.as_bytes())).bytes(&receipt).text(&name);
     w.rec.nevl().append(BUILD_DONE, &body.0)?;
     Ok(package)

@@ -16,6 +16,8 @@
 
 //! What a run of tests found.
 
+use super::build::Build;
+
 /// The result of one test file.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Outcome {
@@ -25,8 +27,11 @@ pub struct Outcome {
     /// the box could not be started.
     pub ran: bool,
     pub output: String,
-    /// How long it ran in the box; 0 for a file that was never run.
+    /// How long it ran in the box, its build included; 0 for a file that
+    /// was never run.
     pub ms: u32,
+    /// The build before it ran, for a file that is built first.
+    pub build: Option<Build>,
 }
 
 /// The counts a `tested` event carries.
@@ -79,6 +84,7 @@ pub fn unreached(output: &str) -> bool {
         "ERROR collecting",
         "ReferenceError",
         "no tests ran",
+        "running 0 tests",
     ]
     .iter()
     .any(|m| output.contains(m))
@@ -86,7 +92,8 @@ pub fn unreached(output: &str) -> bool {
 
 /// A failure of the file of the tester at `path` that is evidence about the code:
 /// for Python and JavaScript, an assertion that ran against it and failed;
-/// for a shell test, which has no such mark, any failure that reached it.
+/// for Rust, a test that panicked; for a shell or C test, which have no
+/// such mark, any failure that reached it.
 pub fn evidence(path: &str, output: &str) -> bool {
     if unreached(output) {
         return false;
@@ -94,6 +101,7 @@ pub fn evidence(path: &str, output: &str) -> bool {
     match path.rsplit_once('.').map(|(_, e)| e) {
         Some("py") => output.contains("AssertionError") || output.contains("\nE       assert "),
         Some("js" | "mjs") => output.contains("AssertionError"),
+        Some("rs") => output.contains("panicked at"),
         _ => true,
     }
 }
