@@ -50,6 +50,7 @@ mod samples_landmarks;
 mod scene;
 mod sea_kept;
 mod shots;
+mod small_window;
 mod spread;
 mod tower_kept;
 mod trace;

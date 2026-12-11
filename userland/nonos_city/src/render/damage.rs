@@ -21,9 +21,11 @@ use super::frame::Frame;
 use super::palette::{CRACK, SMOKE};
 use super::prism::{eave, Prism};
 
-/// A zigzag down the left wall, its path set by the building id.
+/// A zigzag down the left wall, its path set by the id of the building; none on
+/// a wall too short, or too narrow to hold a pixel inside its edge (a
+/// building drawn small, in a small window).
 pub fn cracks(f: &mut Frame, p: &Prism, id: u32) {
-    if p.h < 4 {
+    if p.h < 4 || p.a < 2 {
         return;
     }
     let mut dx = -p.a / 2 - (scramble(id, 1, 0) % 3) as i32;
