@@ -57,10 +57,15 @@ pub fn bind(pid: u32, req: IrqBindRequest) -> Result<IrqBindResult, IrqBindError
     if dev.irq_source != req.irq_source {
         return Err(IrqBindError::NotDeviceIrq);
     }
-    super::trigger::configure(req.irq_source)?;
-
+    // The slot is taken before the line is touched: configure disables the
+    // line to rewrite its trigger, and a second bind refused only after it
+    // left the line of the first holder off for good (NKA-2026-088).
     let (e, grant_id) = pending_alloc::alloc(req.irq_source, pid, req.device_id, claim.epoch)
         .ok_or(IrqBindError::AlreadyBound)?;
+    if let Err(err) = super::trigger::configure(req.irq_source) {
+        pending_find::free(e);
+        return Err(err);
+    }
 
     // Capsule-scoped claim on the GIC slot. Fails closed if a kernel
     // driver already owns the line; rolls back the pending slot.

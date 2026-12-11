@@ -35,6 +35,8 @@ mod fresh_leaf_tests;
 #[cfg(test)]
 mod group_end_tests;
 #[cfg(test)]
+mod irq_bind_order_tests;
+#[cfg(test)]
 mod mapping_records_tests;
 #[cfg(test)]
 mod rtc_time;
