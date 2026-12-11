@@ -144,6 +144,21 @@ fn a_stop_after_the_shrink_says_how_to_restore_macos() {
     assert_eq!((mac.parts.clone(), mac.vols.clone()), (before, vols));
 }
 
+/// A record that cannot be written leaves nothing for uninstall to follow,
+/// so the owner is given the exact commands for what is on disk then, and
+/// is never told uninstall will restore it.
+#[test]
+fn an_unrecorded_step_names_exactly_what_to_undo() {
+    let mut mac = Recorded::m5();
+    mac.fail_writes = true;
+    assert_eq!(partition(&mut mac, 0, REC, NOW), Err(Stop::Command("writing the install record")));
+    let steps: Vec<&str> =
+        mac.logged.iter().filter_map(|l| l.strip_prefix("  diskutil ")).collect();
+    assert_eq!(steps, ["apfs resizeContainer disk0s2 0"]);
+    assert!(!mac.logged.iter().any(|l| l.contains("uninstall` to restore")), "{:?}", mac.logged);
+    assert!(!mac.ran.iter().any(|c| c.contains("addPartition")));
+}
+
 #[test]
 fn uninstall_erases_the_recorded_areas_and_grows_macos_back() {
     let mut mac = Recorded::m5();

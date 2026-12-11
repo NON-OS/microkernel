@@ -25,14 +25,25 @@ fn disks<M: Mac>(mac: &mut M) -> Result<Vec<Partition>, Stop> {
     partitions(&raw).map_err(|e| Stop::Unreadable(e.0))
 }
 
-fn save<M: Mac>(mac: &mut M, record_at: &str, r: &Record) -> Result<(), Stop> {
-    if mac.write(record_at, render(r).as_bytes(), false) {
+/// Record `next` in place of `record`, which changes only once it is on
+/// disk. If it cannot be, nothing on disk names what is there, so the owner
+/// is given `undo`: the exact commands that remove it, in order.
+fn save<M: Mac>(
+    mac: &mut M,
+    record_at: &str,
+    record: &mut Record,
+    next: Record,
+    undo: &[String],
+) -> Result<(), Stop> {
+    if mac.write(record_at, render(&next).as_bytes(), false) {
+        *record = next;
         return Ok(());
     }
-    mac.log(&format!(
-        "could not record {}: remove by hand with `diskutil eraseVolume free free <its device>`",
-        render(r).trim()
-    ));
+    mac.log(&format!("could not write the install record {record_at}; uninstall cannot undo this"));
+    mac.log("macOS's container is shrunk; restore it by hand, in this order:");
+    for step in undo {
+        mac.log(&format!("  {step}"));
+    }
     Err(Stop::Command("writing the install record"))
 }
 
@@ -141,15 +152,19 @@ fn areas<M: Mac>(
     record_at: &str,
     record: &mut Record,
 ) -> Result<Partition, Stop> {
-    record.store = Some(store.uuid.clone());
-    save(mac, record_at, record)?;
+    let erase = |p: &Partition| format!("diskutil eraseVolume free free {}", p.device);
+    let mut undo = vec![format!("diskutil apfs resizeContainer {} 0", store.device)];
+    let next = Record { store: Some(store.uuid.clone()), ..record.clone() };
+    save(mac, record_at, record, next, &undo)?;
     let boot = add(mac, &store.device, BOOT_TYPE, BOOT_SIZE)?;
-    record.boot = Some(boot.uuid.clone());
-    save(mac, record_at, record)?;
+    undo.insert(0, erase(&boot));
+    let next = Record { boot: Some(boot.uuid.clone()), ..record.clone() };
+    save(mac, record_at, record, next, &undo)?;
     if data > 0 {
         let d = add(mac, &boot.device, DATA_TYPE, data)?;
-        record.data = Some(d.uuid.clone());
-        save(mac, record_at, record)?;
+        undo.insert(0, erase(&d));
+        let next = Record { data: Some(d.uuid.clone()), ..record.clone() };
+        save(mac, record_at, record, next, &undo)?;
     }
     Ok(boot)
 }
