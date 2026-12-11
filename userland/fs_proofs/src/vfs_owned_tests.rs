@@ -116,7 +116,7 @@ fn two(a: &str, b: &str) -> Vec<u8> {
     out
 }
 
-const OWNED_PATHS: [(&str, u32); 15] = [
+const OWNED_PATHS: [(&str, u32); 16] = [
     ("/data/wallet.vault", WALLET),
     ("/data/wallet.words", WALLET),
     ("/data/wallet.accounts", WALLET),
@@ -129,6 +129,7 @@ const OWNED_PATHS: [(&str, u32); 15] = [
     ("/run/shield/0123456789abcdef0123456789abcdef01234567/notes", SHIELD),
     ("/nonos/settings/values", POLICY),
     ("/nonos/setup/answers", SETUP),
+    ("/nonos/consent/local.token", SETUP),
     ("/nonos/nsh/roles.anchor", NSH_ATTEST),
     ("/nonos/nsh/host.keys", NSH_ATTEST),
     ("/nonos/wifi/saved", NET_CORE),
@@ -195,6 +196,11 @@ fn the_owner_is_served_every_op_on_its_own_paths() {
 #[test]
 fn one_owner_does_not_reach_another_owners_tree() {
     boot();
+    // The consent token is the wizard alone, not setup other readers'.
+    for other in [POLICY, INSTALL, SHELL] {
+        assert!(!gate(OP_OPEN, &pair("/nonos/consent/local.token"), other), "{other}");
+        assert!(!gate(OP_UNLINK, &pair("/nonos/consent/local.token"), other), "{other}");
+    }
     assert!(!gate(OP_OPEN, &pair("/nonos/lock/record"), WALLET));
     assert!(!gate(OP_OPEN, &pair("/data/wallet.words"), SHELL));
     assert!(!gate(OP_MKDIR, &pair("/run/shield"), SHELL));

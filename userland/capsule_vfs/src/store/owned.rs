@@ -59,6 +59,9 @@ const SETUP: &[Owner] = &[
     Owner { name: b"policy", port: 4108 },
     Owner { name: b"app.install", port: 4932 },
 ];
+/// The local-build consent token: only the wizard writes it at withdrawal
+/// and reads it back at boot (capsule_setup_wizard/src/consent).
+const CONSENT: &[Owner] = &[Owner { name: b"app.setup_wizard", port: 4794 }];
 /// The nsh records: nsh.attest seals the host keys there, writes the
 /// enrolment request and reads the operator records back for every
 /// connection. The operator moves them on and off the machine with the Files
@@ -89,7 +92,7 @@ const WIFI: &[Owner] = &[
 /// (capsule_wallet_nonos/src/wallet/vault/path.rs and publish/files.rs),
 /// because `/data/wallet.` is not a component and a prefix on it would
 /// sweep in names the wallet never made.
-pub const OWNED: [Tree; 13] = [
+pub const OWNED: [Tree; 14] = [
     Tree { path: "/data/wallet.vault", owners: WALLET },
     Tree { path: "/data/wallet.words", owners: WALLET },
     Tree { path: "/data/wallet.accounts", owners: WALLET },
@@ -113,6 +116,10 @@ pub const OWNED: [Tree; 13] = [
     // Setup answers and done marker (policy_proto setup_record/layout.rs),
     // restored at boot under the settings above.
     Tree { path: "/nonos/setup", owners: SETUP },
+    // The local-build consent token. Any FileSystem holder that read it
+    // before a withdrawal could write it back after, and the next boot
+    // would restore the consent the person withdrew (NKA-2026-128).
+    Tree { path: "/nonos/consent", owners: CONSENT },
     // The nsh records (capsule_nsh_attest/src/store.rs). roles.anchor is the
     // one key the role table is checked against, so whoever writes it and a
     // table signed under their own key decides who logs in and with what
