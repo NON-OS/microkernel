@@ -45,9 +45,9 @@ while read -r f; do
 done < "$HERE/remove.list"
 cp -R "$HERE/overlay/." "$SRC/"
 
-# clang only: the flags below (--target, lld, llvm-ar) are those of clang. CC is not
-# read, so a shell that sets CC=gcc for other builds does not break this one;
-# MUSL_CC names another clang if needed.
+# clang, as the flags below are clang (--target, -fuse-ld=lld). A shell
+# CC, which `nix develop` sets to gcc, is not taken for it; MUSL_CC names
+# another clang.
 CC="${MUSL_CC:-clang}"
 # The stack protector is on. musl builds the code that runs before the thread
 # pointer exists without it (its NOSSP_SRCS), and src/nonos/sys.c entry
