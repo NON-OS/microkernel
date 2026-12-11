@@ -62,11 +62,11 @@ pub fn wall(s: &Spec, st: &Style, p: Spot) -> Texel {
         base = mix(base, if st.ledges { MIST } else { VOID }, 70);
     }
     let stained = scramble(s.seed, p.across as u32, 9).is_multiple_of(6);
-    if stained && s.age > 0 {
+    if stained && stain(s.age) > 0 {
         base = mix(
             base,
             VOID,
-            (s.age / 3).min(90) * (p.top - p.up).max(0) as u32 / p.top.max(1) as u32,
+            stain(s.age) * (p.top - p.up).max(0) as u32 / p.top.max(1) as u32,
         );
     }
     if p.up < 6 {
@@ -102,4 +102,11 @@ pub fn wall(s: &Spec, st: &Style, p: Spot) -> Texel {
             Texel { albedo: mix(DUSK, STEEL, (2 + wh - row).max(0) as u32 * 70 + g), emit: 0 }
         }
     }
+}
+
+/// How far a weathered wall is stained, of 256, by the age of the building: in
+/// seven steps of 15 up to 90, one every three minutes, so a building
+/// look moves seldom as it ages (tower_kept.rs keeps it drawn between).
+pub fn stain(age: u32) -> u32 {
+    (age / 3).min(90) / 15 * 15
 }

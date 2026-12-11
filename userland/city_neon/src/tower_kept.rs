@@ -55,13 +55,12 @@ pub struct Kept {
 }
 
 /// What of `s` the pixels of a finished tower read, but for the flicker tick a
-/// sprite holds all seven of: its age as the stain reads it, (age / 3) at
-/// most 90 (facade.rs, where a stain of 0 leaves the wall as it was), and
+/// sprite holds all seven of: its age as the stain reads it (facade.rs), and
 /// its warmth as the rooms read it, which of its floors the share lights
 /// (rooms.rs).
 pub fn look(s: &Spec) -> Spec {
     let mut l = *s;
-    l.age = (s.age / 3).min(90);
+    l.age = super::facade::stain(s.age);
     l.state.warm = super::rooms::warm_floors(s);
     l.state.tick = 0;
     l
