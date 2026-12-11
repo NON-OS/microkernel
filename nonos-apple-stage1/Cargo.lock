@@ -202,7 +202,7 @@ dependencies = [
 [[package]]
 name = "nonos-stark"
 version = "0.1.0"
-source = "git+https://github.com/NON-OS/STARKs.git?rev=a41bb8bb0dacfea614acc6fb500d0b96abd78d2b#a41bb8bb0dacfea614acc6fb500d0b96abd78d2b"
+source = "git+https://github.com/NON-OS/STARKs.git?branch=main#a41bb8bb0dacfea614acc6fb500d0b96abd78d2b"
 dependencies = [
  "blake3",
 ]
@@ -210,7 +210,7 @@ dependencies = [
 [[package]]
 name = "nox_verify"
 version = "0.1.0"
-source = "git+https://github.com/NON-OS/STARKs.git?rev=a41bb8bb0dacfea614acc6fb500d0b96abd78d2b#a41bb8bb0dacfea614acc6fb500d0b96abd78d2b"
+source = "git+https://github.com/NON-OS/STARKs.git?branch=main#a41bb8bb0dacfea614acc6fb500d0b96abd78d2b"
 dependencies = [
  "nonos-stark",
 ]

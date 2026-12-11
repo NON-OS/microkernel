@@ -30,8 +30,9 @@ curve25519-dalek = { version = "4.1.3", default-features = false }
 sha2 = { version = "0.10", default-features = false, features = ["force-soft"] }
 nonos-attest-path = { path = "../nonos-attest-path" }
 nonos-mldsa65 = { path = "../nonos-mldsa65" }
-# The commit the lock holds of the loader, named here so the stage cannot drift.
-nox_verify = { git = "https://github.com/NON-OS/STARKs.git", rev = "a41bb8bb0dacfea614acc6fb500d0b96abd78d2b" }
+# STARKs main, at the commit flake.lock pins and the lock holds, as every
+# other crate names it (tools/nonos-starks-sync).
+nox_verify = { git = "https://github.com/NON-OS/STARKs.git", branch = "main" }
 
 [build-dependencies]
 blake3 = "1.5"
