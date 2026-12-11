@@ -63,9 +63,18 @@ fn a_page_entry_holds_its_address_and_access() {
 }
 
 #[test]
-fn the_register_helpers_name_each_stream_once() {
-    assert_eq!((regs::tcr(0), regs::tcr(255)), (0x1000, 0x13fc));
-    assert_eq!((regs::ttbr(0), regs::ttbr(255)), (0x1400, 0x17fc));
+fn every_register_the_driver_can_name_lies_aligned_inside_the_window() {
+    let fixed = [regs::PARAMS3, regs::PARAMS4, regs::TLB_CMD, regs::ERROR, regs::ERROR_MASK];
+    let fixed = fixed.into_iter().chain([regs::ERROR_ADDR_LO, regs::ERROR_ADDR_HI, regs::PROTECT]);
+    let streams = (0..=255u8).flat_map(|s| [regs::tcr(s), regs::ttbr(s)]);
+    let words = (0..=u32::MAX).step_by(0x0101_0101).map(regs::enable_word);
+    for r in fixed.chain(streams).chain(words) {
+        assert!(r.offset() % 4 == 0 && r.offset() + 4 <= regs::WINDOW_LEN, "{r:?}");
+    }
+    assert_eq!((regs::tcr(0).offset(), regs::tcr(255).offset()), (0x1000, 0x13fc));
+    assert_eq!((regs::ttbr(0).offset(), regs::ttbr(255).offset()), (0x1400, 0x17fc));
+    assert_eq!(regs::stream_of(regs::ttbr(9)), Some((false, 9)));
+    assert_eq!(regs::stream_of(regs::ERROR), None);
     assert_eq!(regs::WINDOW_LEN, 0x1800);
     assert_eq!(regs::tlb_flush(7), (1 << 8) | 7);
     assert_eq!(regs::error(0x8050_0123), Some((5, 0x123)));

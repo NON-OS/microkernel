@@ -25,7 +25,7 @@
 
 use super::geometry::{self, Geometry, PAGE};
 use super::regs::*;
-use super::table::Space;
+use super::table::{Space, Stale};
 pub use super::unit_types::{DartError, DartRegs, Fault, FLUSH_READS};
 
 /// Tables built for `a` walk as the DART of `b` walks: the same input
@@ -69,6 +69,7 @@ impl<R: DartRegs> Dart<R> {
 
     /// Invalidate `sid` TLB and wait, boundedly, for the DART to finish.
     pub fn flush(&self, sid: u8) -> Result<(), DartError> {
+        self.regs.barrier();
         self.regs.write32(TLB_CMD, tlb_flush(sid));
         for _ in 0..FLUSH_READS {
             if self.regs.read32(TLB_CMD) & TLB_CMD_BUSY == 0 {
@@ -89,6 +90,7 @@ impl<R: DartRegs> Dart<R> {
             return Err(DartError::Root);
         }
         let ttbr_value = TTBR_VALID | (((root >> TTBR_SHIFT) as u32) << TTBR_ADDR_FIELD_SHIFT);
+        self.regs.barrier();
         self.regs.write32(ttbr(sid), ttbr_value);
         let four = if self.geometry.four_level() { TCR_FOUR_LEVEL } else { 0 };
         self.regs.write32(tcr(sid), TCR_TRANSLATE_ENABLE | four);
@@ -101,6 +103,18 @@ impl<R: DartRegs> Dart<R> {
         self.regs.write32(tcr(sid), 0);
         self.regs.write32(ttbr(sid), 0);
         self.flush(sid)
+    }
+
+    /// The page `stale` names, once every stream in `sids` has been flushed
+    /// of it: the only way an unmapped page comes back for reuse. A flush
+    /// that sticks hands the token back, and the page stays out of use.
+    pub fn retire(&self, sids: &[u8], stale: Stale) -> Result<u64, (DartError, Stale)> {
+        for &sid in sids {
+            if let Err(e) = self.stream(sid).and_then(|()| self.flush(sid)) {
+                return Err((e, stale));
+            }
+        }
+        Ok(stale.pa)
     }
 
     /// The fault recorded, if any, cleared as it is read.

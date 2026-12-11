@@ -18,8 +18,8 @@
 //! sequence of attaches, detaches, flushes and fault reads: it never
 //! panics, never writes past its window, writes nothing to a DART that
 //! reads locked, turns the translation of a stream on only after writing its
-//! TTBR in the same attach, and reports a stuck TLB rather than waiting on
-//! it past its bound.
+//! TTBR in the same attach, issues every TLB command after a store barrier,
+//! and reports a stuck TLB rather than waiting on it past its bound.
 
 #![no_main]
 
@@ -27,7 +27,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 
 use apple_proofs::dart::geometry::{ENTRIES, PAGE};
-use apple_proofs::dart::regs::{TCR, TCR_TRANSLATE_ENABLE, TTBR, WINDOW_LEN};
+use apple_proofs::dart::regs::{stream_of, Reg, TCR_TRANSLATE_ENABLE, TLB_CMD, WINDOW_LEN};
 use apple_proofs::dart::table::{Space, Tables};
 use apple_proofs::dart::unit::{Dart, DartError, DartRegs};
 use libfuzzer_sys::fuzz_target;
@@ -35,12 +35,13 @@ use libfuzzer_sys::fuzz_target;
 struct Scripted<'a> {
     data: RefCell<&'a [u8]>,
     writes: Cell<usize>,
-    ttbr_written: RefCell<Vec<u64>>,
+    ttbr_written: RefCell<Vec<u8>>,
+    barrier: Cell<bool>,
 }
 
 impl DartRegs for &Scripted<'_> {
-    fn read32(&self, offset: u64) -> u32 {
-        assert!(offset < WINDOW_LEN);
+    fn read32(&self, r: Reg) -> u32 {
+        assert!(r.offset() % 4 == 0 && r.offset() + 4 <= WINDOW_LEN);
         let mut d = self.data.borrow_mut();
         let mut v = [0u8; 4];
         let k = d.len().min(4);
@@ -49,15 +50,24 @@ impl DartRegs for &Scripted<'_> {
         u32::from_le_bytes(v)
     }
 
-    fn write32(&self, offset: u64, value: u32) {
-        assert!(offset + 4 <= WINDOW_LEN, "a write past the window at {offset:#x}");
+    fn write32(&self, r: Reg, value: u32) {
+        assert!(r.offset() % 4 == 0 && r.offset() + 4 <= WINDOW_LEN, "{r:?} past the window");
         self.writes.set(self.writes.get() + 1);
-        if (TTBR..TTBR + 0x400).contains(&offset) {
-            self.ttbr_written.borrow_mut().push(offset - TTBR);
+        if r == TLB_CMD {
+            assert!(self.barrier.get(), "a TLB command with no store barrier before it");
         }
-        if (TCR..TCR + 0x400).contains(&offset) && value & TCR_TRANSLATE_ENABLE != 0 {
-            assert!(self.ttbr_written.borrow().contains(&(offset - TCR)), "TCR before TTBR");
+        self.barrier.set(false);
+        match stream_of(r) {
+            Some((false, sid)) => self.ttbr_written.borrow_mut().push(sid),
+            Some((true, sid)) if value & TCR_TRANSLATE_ENABLE != 0 => {
+                assert!(self.ttbr_written.borrow().contains(&sid), "TCR before TTBR");
+            }
+            _ => {}
         }
+    }
+
+    fn barrier(&self) {
+        self.barrier.set(true);
     }
 }
 
@@ -83,6 +93,7 @@ fuzz_target!(|data: &[u8]| {
         data: RefCell::new(regs_data),
         writes: Cell::new(0),
         ttbr_written: RefCell::default(),
+        barrier: Cell::new(false),
     };
     let dart = match Dart::reset(&regs) {
         Ok(d) => d,

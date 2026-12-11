@@ -17,10 +17,15 @@
 //! What a DART unit (unit.rs) reads and writes through, and what it reports.
 
 use super::geometry;
+use super::regs::Reg;
 
 pub trait DartRegs {
-    fn read32(&self, offset: u64) -> u32;
-    fn write32(&self, offset: u64, value: u32);
+    fn read32(&self, r: Reg) -> u32;
+    fn write32(&self, r: Reg, value: u32);
+    /// Order every store to the page tables before the next register write,
+    /// so the walk of the DART, which is coherent, sees them (Linux `writel`
+    /// carries the same store barrier before each register write).
+    fn barrier(&self);
 }
 
 /// Reads of the busy bit before a TLB flush counts as stuck. Linux allows

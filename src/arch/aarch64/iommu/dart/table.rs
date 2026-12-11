@@ -16,36 +16,16 @@
 
 //! One DART address space: its tables, walked from the root a stream TTBR
 //! names (geometry.rs), and the pages mapped in them (pte.rs). The DART
-//! walks these tables itself, coherently, as Linux requires of it
-//! (io-pgtable-dart.c, `coherent_walk`); a change reaches a stream once its
-//! TLB is flushed (unit.rs). Pure over `Tables`, which hands out zeroed
+//! walk is coherent: Linux io-pgtable-dart refuses any other, so table
+//! stores need no cache maintenance, only the store barrier `unit.rs` puts
+//! before each register write. A change reaches a stream once its TLB is
+//! flushed (unit.rs). Pure over `Tables`, which hands out zeroed
 //! 16 KiB tables of physical memory: tested and fuzzed against a model
 //! (userland/apple_proofs).
 
 use super::geometry::{Geometry, PAGE};
 use super::pte::{self, Access};
-
-/// Memory for tables: physical addresses of 16 KiB, zeroed, page aligned.
-pub trait Tables {
-    fn alloc(&mut self) -> Option<u64>;
-    fn read(&self, table: u64, index: usize) -> u64;
-    fn write(&mut self, table: u64, index: usize, entry: u64);
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum MapError {
-    /// A device or physical address off a 16 KiB page.
-    Unaligned,
-    /// A device address past what the tables reach.
-    OutOfRange,
-    /// A physical address no entry can hold, or an access of neither read
-    /// nor write.
-    Unmappable,
-    /// The page is mapped already: a mapping is never replaced in place.
-    Mapped,
-    /// No memory for a table.
-    NoMemory,
-}
+pub use super::table_types::{MapError, Stale, Tables};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Space {
@@ -104,9 +84,10 @@ impl Space {
         Ok(())
     }
 
-    /// Unmap the page at `iova`: the physical page it named, or None if
-    /// none was mapped. The TLB of the stream still holds it until flushed.
-    pub fn unmap<T: Tables>(&self, t: &mut T, iova: u64) -> Option<u64> {
+    /// Unmap the page at `iova`, or None if none was mapped. The streams'
+    /// TLBs may still hold it: the page comes back only through
+    /// `Dart::retire`, which flushes them first.
+    pub fn unmap<T: Tables>(&self, t: &mut T, iova: u64) -> Option<Stale> {
         self.check(iova).ok()?;
         let leaf = self.leaf(t, iova, false).ok()??;
         let i = self.geometry.index(iova, self.geometry.levels - 1);
@@ -115,7 +96,7 @@ impl Space {
             return None;
         }
         t.write(leaf, i, 0);
-        Some(pte::target(e))
+        Some(Stale { iova, pa: pte::target(e) })
     }
 
     /// What `iova` reaches now, as the walk of the DART would read it.

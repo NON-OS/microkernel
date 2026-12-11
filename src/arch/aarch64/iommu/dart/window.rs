@@ -18,9 +18,10 @@
 //! kernel mapped as device memory for itself alone (`memory::mmio`) and
 //! keeps for as long as the DART is used.
 
+use core::arch::asm;
 use core::ptr::{read_volatile, write_volatile};
 
-use super::regs::WINDOW_LEN;
+use super::regs::{Reg, WINDOW_LEN};
 use super::unit::DartRegs;
 use crate::arch::aarch64::mmu::pointer::mapped;
 
@@ -43,15 +44,21 @@ impl DartWindow {
 }
 
 impl DartRegs for DartWindow {
-    fn read32(&self, offset: u64) -> u32 {
-        // SAFETY: `new` contract, and every offset `unit` and `regs` use
-        // is a 4-byte aligned register below WINDOW_LEN.
-        unsafe { read_volatile(mapped::<u32>(self.va, offset)) }
+    fn read32(&self, r: Reg) -> u32 {
+        // SAFETY: `new` contract maps WINDOW_LEN bytes at `va`, and a `Reg`
+        // is only ever a 4-byte aligned register inside WINDOW_LEN (regs.rs).
+        unsafe { read_volatile(mapped::<u32>(self.va, r.offset())) }
     }
 
-    fn write32(&self, offset: u64, value: u32) {
-        // SAFETY: `new` contract, and every offset `unit` and `regs` write
-        // is a 4-byte aligned register below WINDOW_LEN.
-        unsafe { write_volatile(mapped::<u32>(self.va, offset), value) }
+    fn write32(&self, r: Reg, value: u32) {
+        // SAFETY: `new` contract maps WINDOW_LEN bytes at `va`, and a `Reg`
+        // is only ever a 4-byte aligned register inside WINDOW_LEN (regs.rs).
+        unsafe { write_volatile(mapped::<u32>(self.va, r.offset()), value) }
+    }
+
+    fn barrier(&self) {
+        // SAFETY: a full-system store barrier: it touches no memory and no
+        // register, and orders the table stores before the next write.
+        unsafe { asm!("dsb st", options(nostack, preserves_flags)) }
     }
 }

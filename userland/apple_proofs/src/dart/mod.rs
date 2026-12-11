@@ -9,6 +9,8 @@ pub mod pte;
 pub mod regs;
 #[path = "../../../../src/arch/aarch64/iommu/dart/table.rs"]
 pub mod table;
+#[path = "../../../../src/arch/aarch64/iommu/dart/table_types.rs"]
+pub mod table_types;
 #[path = "../../../../src/arch/aarch64/iommu/dart/unit.rs"]
 pub mod unit;
 #[path = "../../../../src/arch/aarch64/iommu/dart/unit_types.rs"]

@@ -70,7 +70,10 @@ fuzz_target!(|data: &[u8]| {
                     assert!(want.insert(iova, (pa, a)).is_none(), "mapped twice");
                 }
             }
-            1 => assert_eq!(s.unmap(&mut m, iova), want.remove(&iova).map(|w| w.0)),
+            1 => {
+                let stale = s.unmap(&mut m, iova);
+                assert_eq!(stale.as_ref().map(|t| t.iova), want.remove(&iova).map(|_| iova));
+            }
             _ => {
                 let page = iova & !(PAGE - 1);
                 let got = s.translate(&mut m, iova);

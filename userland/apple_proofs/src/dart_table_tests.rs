@@ -51,8 +51,10 @@ fn a_page_maps_translates_and_unmaps() {
         assert_eq!(s.translate(&mut m, iova + 0x123), Some((0x8_0000_4123, RW)));
         assert_eq!(s.translate(&mut m, iova + PAGE), None);
         assert_eq!(s.map(&mut m, iova, 0x8_0000_8000, RW), Err(MapError::Mapped));
-        assert_eq!(s.unmap(&mut m, iova), Some(0x8_0000_4000));
-        assert_eq!((s.translate(&mut m, iova), s.unmap(&mut m, iova)), (None, None));
+        let stale = s.unmap(&mut m, iova).expect("mapped");
+        assert_eq!(stale.iova, iova);
+        assert_eq!(s.translate(&mut m, iova), None);
+        assert!(s.unmap(&mut m, iova).is_none());
     }
 }
 

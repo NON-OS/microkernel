@@ -23,6 +23,7 @@ pub mod geometry;
 pub mod pte;
 pub mod regs;
 pub mod table;
+pub mod table_types;
 pub mod unit;
 pub mod unit_types;
 pub mod window;
