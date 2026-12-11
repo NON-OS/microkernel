@@ -60,6 +60,8 @@ impl PagingManager {
 
         let new_frame = frame_alloc::allocate_frame().ok_or(PagingError::FrameAllocationFailed)?;
 
+        // SAFETY: a 4 KiB frame allocated just now and named nowhere else,
+        // reached through the directmap, which maps all physical memory.
         unsafe {
             let va = layout::DIRECTMAP_BASE + new_frame.as_u64();
             core::ptr::write_bytes(va as *mut u8, 0, PAGE_SIZE_4K);

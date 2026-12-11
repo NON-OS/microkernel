@@ -50,7 +50,13 @@ pub fn enable_write_protection() {
     tlb::enable_write_protection();
 }
 
+/// Let ring 0 write through read-only mappings until enabled again.
+///
+/// # Safety
+/// The caller writes only what it means to through read-only mappings while
+/// protection is off, and turns it back on before anything else runs here.
 pub unsafe fn disable_write_protection() {
+    // SAFETY: the contract of this function is that of tlb::disable_write_protection.
     unsafe {
         tlb::disable_write_protection();
     }

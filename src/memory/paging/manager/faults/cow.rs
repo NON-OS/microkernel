@@ -51,18 +51,23 @@ impl PagingManager {
         if !original.contains(PagePermissions::COW) {
             return Err(PagingError::UnhandledPageFault);
         }
+        /*
+         * The frame of the page, by the address of the page: translating the
+         * faulting address gave the frame plus the offset of the fault in the
+         * page, and a copy from there was shifted and ran into the next
+         * physical frame. Taken before the new frame, so a page that no
+         * longer translates costs nothing and is never mapped unfilled.
+         */
+        let original_pa = self.translate_address(VirtAddr::new(page_addr))?;
         let new_frame = frame_alloc::allocate_frame().ok_or(PagingError::FrameAllocationFailed)?;
-
-        if let Ok(original_pa) = self.translate_address(virtual_addr) {
-            unsafe {
-                let src_va = layout::DIRECTMAP_BASE + original_pa.as_u64();
-                let dst_va = layout::DIRECTMAP_BASE + new_frame.as_u64();
-                core::ptr::copy_nonoverlapping(
-                    src_va as *const u8,
-                    dst_va as *mut u8,
-                    PAGE_SIZE_4K,
-                );
-            }
+        // SAFETY: both are whole 4 KiB frames reached through the directmap,
+        // which maps all physical memory: `original_pa` the page-aligned frame
+        // this space maps at page_addr (read only), `new_frame` one allocated
+        // just now and named nowhere else; distinct frames, so no overlap.
+        unsafe {
+            let src_va = layout::DIRECTMAP_BASE + original_pa.as_u64();
+            let dst_va = layout::DIRECTMAP_BASE + new_frame.as_u64();
+            core::ptr::copy_nonoverlapping(src_va as *const u8, dst_va as *mut u8, PAGE_SIZE_4K);
         }
 
         // Resolve the copy-on-write: drop the COW marker and grant the deferred
@@ -73,6 +78,12 @@ impl PagingManager {
          * another cpu may cache the read-only entry for the shared frame and
          * would go on reading it, so the flush this returns is a real one.
          */
-        self.map_page(virtual_addr, new_frame, permissions, PageSize::Size4KiB, stats)
+        let mapped = self.map_page(virtual_addr, new_frame, permissions, PageSize::Size4KiB, stats);
+        if mapped.is_err() {
+            // Not mapped, so the copy is the allocator again; a frame just
+            // taken from it is never refused back.
+            let _ = frame_alloc::deallocate_frame(new_frame);
+        }
+        mapped
     }
 }

@@ -33,7 +33,9 @@ impl PagingManager {
         let kernel_space = AddressSpace::new(KERNEL_ASID, cr3_value, 0);
         self.address_spaces.insert(KERNEL_ASID, kernel_space);
         directory::publish(KERNEL_ASID, 0, cr3_value.as_u64());
-        seed_kernel_half_pdpts(cr3_value)
+        // SAFETY: cr3_value is the kernel root just registered as KERNEL_ASID;
+        // &mut self is the manager lock.
+        unsafe { seed_kernel_half_pdpts(cr3_value) }
     }
 
     // Allocate a fresh PML4 frame, register a new asid, and clone
@@ -46,7 +48,9 @@ impl PagingManager {
             frame_alloc::allocate_frame().ok_or(PagingError::FrameAllocationFailed)?;
         let address_space = AddressSpace::new(asid, page_table_frame, process_id);
         self.address_spaces.insert(asid, address_space);
-        if let Err(e) = self.clone_kernel_half_into(page_table_frame) {
+        // SAFETY: page_table_frame was allocated just above and is not yet in
+        // the directory, so no table or cpu names it.
+        if let Err(e) = unsafe { self.clone_kernel_half_into(page_table_frame) } {
             self.address_spaces.remove(&asid);
             let _ = frame_alloc::deallocate_frame(page_table_frame);
             return Err(e);

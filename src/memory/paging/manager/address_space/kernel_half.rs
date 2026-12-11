@@ -33,8 +33,16 @@ use crate::memory::unified::phys_to_virt_checked;
 
 const PML4_KERNEL_HALF_START: usize = PAGE_TABLE_ENTRIES / 2;
 
-pub(super) fn seed_kernel_half_pdpts(kernel_cr3: PhysAddr) -> PagingResult<()> {
+/// Give every empty upper-half entry of the kernel root a fresh PDPT, so
+/// every later clone shares them.
+///
+/// # Safety
+/// `kernel_cr3` is the root of the kernel space, which only the manager writes,
+/// under its lock, held by the caller.
+pub(super) unsafe fn seed_kernel_half_pdpts(kernel_cr3: PhysAddr) -> PagingResult<()> {
     let pml4_va = phys_to_virt_checked(kernel_cr3).ok_or(PagingError::NoActivePageTable)?;
+    // SAFETY: the kernel root through the directmap, which only this
+    // manager writes, under the lock the caller holds (the contract).
     let pml4 = unsafe { &mut *(pml4_va.as_u64() as *mut [u64; PAGE_TABLE_ENTRIES]) };
     for i in PML4_KERNEL_HALF_START..PAGE_TABLE_ENTRIES {
         if pte_is_present(pml4[i]) {
@@ -42,6 +50,8 @@ pub(super) fn seed_kernel_half_pdpts(kernel_cr3: PhysAddr) -> PagingResult<()> {
         }
         let pdpt_frame = frame_alloc::allocate_frame().ok_or(PagingError::FrameAllocationFailed)?;
         let pdpt_va = phys_to_virt_checked(pdpt_frame).ok_or(PagingError::NoActivePageTable)?;
+        // SAFETY: a frame allocated just now, named nowhere until the entry
+        // below is written: its directmap view is this loop alone.
         let pdpt = unsafe { &mut *(pdpt_va.as_u64() as *mut [u64; PAGE_TABLE_ENTRIES]) };
         for entry in pdpt.iter_mut() {
             *entry = 0;

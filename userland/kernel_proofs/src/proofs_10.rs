@@ -59,3 +59,7 @@ pub mod image_range;
 /// An MMIO register access is placed against its region by its address.
 #[path = "mmio_fit/mod.rs"]
 pub mod mmio_fit;
+
+/// A copy-on-write fault copies from the frame of the page.
+#[path = "cow_copy_tests.rs"]
+mod cow_copy_tests;

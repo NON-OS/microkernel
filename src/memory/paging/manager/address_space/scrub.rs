@@ -31,9 +31,14 @@ fn table_at(phys: u64) -> *const [u64; PAGE_TABLE_ENTRIES] {
     (DIRECTMAP_BASE + phys) as *const [u64; PAGE_TABLE_ENTRIES]
 }
 
-// SAFETY: `table_phys` is a page-table page of a live address space, which
-// the other CPUs, parked by now, no longer change.
+/// Zero every leaf frame under `table_phys` that is wiped at the end.
+///
+/// # Safety
+/// `table_phys` is a page-table page at `level` of a live address space,
+/// which the other CPUs, parked by now, no longer change.
 unsafe fn scrub_subtree(table_phys: u64, level: u8, base_va: u64) {
+    // SAFETY: by the contract a live table, reached through the directmap
+    // and changed by no one while this reads it.
     let table = unsafe { &*table_at(table_phys) };
     let span = 1u64 << (12 + 9 * (level as u64 - 1));
     for (i, &value) in table.iter().enumerate() {
@@ -48,6 +53,8 @@ unsafe fn scrub_subtree(table_phys: u64, level: u8, base_va: u64) {
                 crate::security::secure_zero((DIRECTMAP_BASE + next) as *mut u8, span as usize);
             }
         } else {
+            // SAFETY: a present entry below the leaf level that is not a
+            // block names the next table of the same live space.
             unsafe { scrub_subtree(next, level - 1, va) };
         }
     }
@@ -59,6 +66,7 @@ pub(super) fn scrub_user_half(cr3: u64) {
     let pml4 = unsafe { &*table_at(cr3) };
     for (i, &value) in pml4.iter().take(PAGE_TABLE_ENTRIES / 2).enumerate() {
         if pte_is_present(value) {
+            // SAFETY: a present root entry names a level-3 table of this space.
             unsafe { scrub_subtree(pte_address(value), 3, i as u64 * (1u64 << 39)) };
         }
     }

@@ -329,13 +329,6 @@ bare 1 src/log/dbg_ring/emit.rs
 bare 2 src/log/dbg_ring/storage.rs
 bare 3 src/memory/layout/manager/state.rs
 bare 1 src/memory/mmu/mmu/mapping/page.rs
-bare 2 src/memory/paging/manager/address_space/clone.rs
-bare 2 src/memory/paging/manager/address_space/kernel_half.rs
-bare 3 src/memory/paging/manager/address_space/scrub.rs
-bare 2 src/memory/paging/manager/address_space/teardown.rs
-bare 1 src/memory/paging/manager/api/tlb_ops.rs
-bare 1 src/memory/paging/manager/faults/cow.rs
-bare 1 src/memory/paging/manager/faults/demand.rs
 bare 1 src/memory/safety/manager/corruption.rs
 bare 2 src/memory/safety/manager/safe_ops.rs
 bare 1 src/memory/safety/manager/stack_verify.rs

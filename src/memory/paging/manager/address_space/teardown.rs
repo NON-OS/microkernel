@@ -51,6 +51,8 @@ fn table_at(phys: u64) -> *mut [u64; PAGE_TABLE_ENTRIES] {
 /// after the address space is switched away from everywhere), so nothing
 /// else reads or writes the tables freed here.
 unsafe fn free_subtree(table_phys: u64, level: u8, keep: &[PhysAddr], base_va: u64) {
+    // SAFETY: by the contract a table of this manager that no one else
+    // reads or writes, reached through the directmap.
     let table = unsafe { &mut *table_at(table_phys) };
     // Bytes one entry spans at this level: 4 KiB, 2 MiB, 1 GiB, 512 GiB.
     let span = 1u64 << (12 + 9 * (level as u64 - 1));
@@ -79,6 +81,8 @@ unsafe fn free_subtree(table_phys: u64, level: u8, keep: &[PhysAddr], base_va: u
                 || _ = frame_alloc::deallocate_frame(PhysAddr::new(next_phys)),
             );
         } else {
+            // SAFETY: a present non-block entry names the next table of the
+            // same unreachable space, at the next level down.
             unsafe { free_subtree(next_phys, level - 1, keep, va) };
             let _ = frame_alloc::deallocate_frame(PhysAddr::new(next_phys));
         }

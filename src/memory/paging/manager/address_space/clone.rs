@@ -33,9 +33,18 @@ use crate::memory::unified::phys_to_virt_checked;
 const PML4_KERNEL_HALF_START: usize = PAGE_TABLE_ENTRIES / 2;
 
 impl PagingManager {
-    pub(super) fn clone_kernel_half_into(&self, page_table_pa: PhysAddr) -> PagingResult<()> {
+    /// Zero the root at `page_table_pa` and copy the kernel space upper
+    /// half into it.
+    ///
+    /// # Safety
+    /// `page_table_pa` is a frame allocated as the root of a new space and
+    /// named by no table, directory entry or cpu yet, so its entries are this
+    /// call to write.
+    pub(super) unsafe fn clone_kernel_half_into(&self, page_table_pa: PhysAddr) -> PagingResult<()> {
         let page_table_va =
             phys_to_virt_checked(page_table_pa).ok_or(PagingError::NoActivePageTable)?;
+        // SAFETY: the directmap view of the new root, a whole 4 KiB frame
+        // that is this call alone (the contract).
         let page_table =
             unsafe { &mut *(page_table_va.as_u64() as *mut [u64; PAGE_TABLE_ENTRIES]) };
         for entry in page_table.iter_mut() {
@@ -49,6 +58,8 @@ impl PagingManager {
             self.address_spaces.get(&KERNEL_ASID).ok_or(PagingError::NoActivePageTable)?;
         let kernel_table_va =
             phys_to_virt_checked(kernel_space.cr3_value).ok_or(PagingError::NoActivePageTable)?;
+        // SAFETY: the root of the kernel space, through the directmap, only read;
+        // its upper half changes only under the manager lock, held by &self.
         let kernel_table =
             unsafe { &*(kernel_table_va.as_u64() as *const [u64; PAGE_TABLE_ENTRIES]) };
         let mut populated = 0usize;
