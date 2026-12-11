@@ -25,11 +25,10 @@ machine, so tools/nonos-drive steps it the same way."""
 import os
 import platform
 import shutil
-import subprocess
 
 from . import machine
 from .iommu import THROUGH
-from .watch import watch
+from .watch import launch
 
 CODE_PATHS = ("/usr/share/AAVMF/AAVMF_CODE.fd", "/usr/share/qemu-efi-aarch64/QEMU_EFI.fd")
 VARS_PATHS = ("/usr/share/AAVMF/AAVMF_VARS.fd",)
@@ -108,9 +107,4 @@ def run(a, target, size):
     except (FileNotFoundError, NotADirectoryError) as e:
         return f"nonos-qemu: {e}"
     print(" ".join(cmd), flush=True)
-    proc = subprocess.Popen(cmd)
-    try:
-        return watch(proc, a.serial, a.timeout, a.expect) if to_file and a.timeout else proc.wait()
-    finally:
-        if proc.poll() is None:
-            proc.terminate()
+    return launch(cmd, a.serial, a.timeout if to_file else 0, a.expect)

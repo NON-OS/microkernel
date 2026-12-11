@@ -17,25 +17,60 @@
 
 import os
 import re
+import subprocess
 import time
 
 
-def watch(proc, serial, timeout, expect):
+def file_state(stat):
+    """Return the identity and write state used to recognize an old log."""
+    return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns
+
+
+def launch(cmd, serial, timeout, expect):
+    """Snapshot the old log and reap the child started for this boot."""
+    previous = None
+    if timeout:
+        try:
+            previous = file_state(os.stat(serial))
+        except FileNotFoundError:
+            pass
+    proc = subprocess.Popen(cmd)
+    try:
+        return watch(proc, serial, timeout, expect, previous) if timeout else proc.wait()
+    finally:
+        if proc.poll() is None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+
+
+def watch(proc, serial, timeout, expect, previous=None):
     """Waits for every pattern on the serial console. With none, a boot still running at the
     timeout passes; one that stopped did not, nor one whose capsules did not all spawn."""
-    deadline = time.time() + timeout
+    deadline = time.monotonic() + timeout
     pending = [re.compile(p) for p in expect]
-    while time.time() < deadline:
-        time.sleep(2)
-        text = open(serial, errors="replace").read() if os.path.exists(serial) else ""
+    while (remaining := deadline - time.monotonic()) > 0:
+        time.sleep(min(2, remaining))
+        try:
+            with open(serial, errors="replace") as log:
+                text = "" if file_state(os.fstat(log.fileno())) == previous else log.read()
+        except FileNotFoundError:
+            text = ""
         if "[INIT] capsule spawn incomplete" in text:
             return print("the serial console says [INIT] capsule spawn incomplete") or 1
         pending = [p for p in pending if not p.search(text)]
+        if proc.poll() is not None:
+            print(f"QEMU stopped (exit {proc.returncode}) before the boot finished")
+            return 1
         if expect and not pending:
             return 0
-        if proc.poll() is not None:
-            return print(f"QEMU stopped (exit {proc.returncode}) before the boot finished") or 1
     if pending:
         print("not on the serial console after %ds: %s" % (timeout, ", ".join(p.pattern for p in pending)))
+        return 1
+    if proc.poll() is not None:
+        print(f"QEMU stopped (exit {proc.returncode}) before the boot finished")
         return 1
     return 0
