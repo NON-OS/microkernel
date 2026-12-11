@@ -65,7 +65,7 @@ fn an_address_is_handed_on_to_the_route_check() {
         let (got, asked) = connect_under(false, mixnet, b"10.0.2.2", Err(7));
         assert_eq!((got, asked), (Ok([10, 0, 2, 2]), 0));
     }
-    let way = "connect_way(kind == Kind::Mixnet, kind == Kind::Stream)";
+    let way = "connect_way(kind == Kind::Mixnet, kind == Kind::Stream, parse_ipv4(host))";
     let held = HANDLE_HOST.find(way).expect("held");
     assert!(held < HANDLE_HOST.find("host_target(").expect("host_target"));
     assert!(held < HANDLE_HOST.find("finish_host::finish(").expect("finish"));

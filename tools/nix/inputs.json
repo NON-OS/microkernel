@@ -11697,6 +11697,7 @@
    "userland/capsule_net_sockets/src/server/handlers/listen.rs",
    "userland/capsule_net_sockets/src/server/handlers/listen_route.rs",
    "userland/capsule_net_sockets/src/server/handlers/listen_who.rs",
+   "userland/capsule_net_sockets/src/server/handlers/local_dest.rs",
    "userland/capsule_net_sockets/src/server/handlers/mixnet_frame",
    "userland/capsule_net_sockets/src/server/handlers/mixnet_residual",
    "userland/capsule_net_sockets/src/server/handlers/passive.rs",

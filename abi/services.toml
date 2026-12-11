@@ -219,6 +219,10 @@ CONNECT_HOST_NB = 20  # as CONNECT_HOST, answered once the connect has started;
 #   buffer holds it. A connect past the 23 tunnels net.sockets may hold at
 #   once is TABLE_FULL. A shut write half reaches the far end at CLOSE:
 #   neither proxy carries a half close.
+# - a STREAM to an address of this host or its own networks (0/8, 10/8,
+#   100.64/10, 127/8, 169.254/16, 172.16/12, 192.168/16, 224/4, 240/4) is
+#   BAD_ADDR, never tunnelled: no exit reaches it, and asking one would tell
+#   the exit about the local network. On Direct it connects as ever.
 # the connect of - a DATAGRAM is NO_TRANSPORT: neither proxy carries datagrams.
 # - a MIXNET socket is never held: it crosses the Nym mixnet already.
 #

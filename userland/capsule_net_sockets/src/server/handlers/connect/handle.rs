@@ -36,7 +36,7 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     let Some(sock) = SOCKETS.with(key, |s| *s) else {
         return status::status(pid, req, E_NO_HANDLE, tx);
     };
-    match connect_way(sock.kind == Kind::Mixnet, sock.kind == Kind::Stream) {
+    match connect_way(sock.kind == Kind::Mixnet, sock.kind == Kind::Stream, Some(ip)) {
         Way::Direct => {}
         Way::Tunnel => return tunnel_connect(pid, OP_CONNECT, req, key, b"", ip, port, true, tx),
         Way::Refused(e) => return status::status(pid, req, e, tx),

@@ -21,10 +21,13 @@ use nonos_policy_proto::Field;
 
 use super::addr_route::{addr_route, Way};
 use super::connect::is_direct;
+use crate::protocol::E_BAD_ADDR;
 
 /* Said once per refusal, without the address, which the log does not keep. */
 const CONNECT_REFUSED: &[u8] = b"[SOCKETS] connect refused: the chosen network is not Direct, \
 and neither anonymity network carries a datagram socket\n";
+const LOCAL_REFUSED: &[u8] = b"[SOCKETS] connect refused: the chosen network is not Direct, \
+and no Tor or Nym exit reaches a local or private address\n";
 
 /// Whether the chosen network is Direct, asked afresh each time
 /// (`is_direct` holds the rule).
@@ -37,10 +40,12 @@ pub fn direct_chosen() -> bool {
 
 /// Where a connect on a socket of this kind goes, said in the log when
 /// refused (`addr_route` holds the rule).
-pub fn connect_way(mixnet: bool, stream: bool) -> Way {
-    let way = addr_route(mixnet, stream, direct_chosen);
-    if let Way::Refused(_) = way {
-        mk_debug(CONNECT_REFUSED.as_ptr(), CONNECT_REFUSED.len());
-    }
+pub fn connect_way(mixnet: bool, stream: bool, dest: Option<[u8; 4]>) -> Way {
+    let way = addr_route(mixnet, stream, dest, direct_chosen);
+    match way {
+        Way::Refused(E_BAD_ADDR) => mk_debug(LOCAL_REFUSED.as_ptr(), LOCAL_REFUSED.len()),
+        Way::Refused(_) => mk_debug(CONNECT_REFUSED.as_ptr(), CONNECT_REFUSED.len()),
+        _ => 0,
+    };
     way
 }

@@ -19,6 +19,8 @@
 
 #[path = "../../capsule_net_sockets/src/server/handlers/addr_route.rs"]
 pub mod addr_route;
+#[path = "../../capsule_net_sockets/src/server/handlers/local_dest.rs"]
+pub mod local_dest;
 #[path = "../../capsule_net_sockets/src/server/handlers/bind.rs"]
 pub mod bind;
 #[path = "../../capsule_net_sockets/src/server/handlers/ephemeral.rs"]

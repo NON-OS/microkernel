@@ -21,9 +21,12 @@
 //! datagram socket is refused as having no transport, since neither proxy
 //! carries datagrams. net.anon and net.nym reach their relays through
 //! net.tcp, not through this service. A mixnet socket crosses the Nym
-//! mixnet and is never held here. Pure, so the host proofs hold it.
+//! mixnet and is never held here. A stream to this host or its own
+//! networks (local_dest.rs) is refused off Direct with BAD_ADDR rather than
+//! tunnelled: no exit can reach it. Pure, so the host proofs hold it.
 
-use crate::protocol::E_NO_TRANSPORT;
+use super::local_dest::local_only;
+use crate::protocol::{E_BAD_ADDR, E_NO_TRANSPORT};
 
 /// Where a connect goes.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -36,14 +39,22 @@ pub enum Way {
 }
 
 /// The way for a socket that is a mixnet one (`mixnet`) or a stream one
-/// (`stream`); `direct` says whether the chosen network is Direct and is
-/// asked only for a socket that is not a mixnet one.
-pub fn addr_route(mixnet: bool, stream: bool, direct: impl FnOnce() -> bool) -> Way {
+/// (`stream`), to `dest` when it is an address (None for a name); `direct`
+/// says whether the chosen network is Direct and is asked only for a
+/// socket that is not a mixnet one.
+pub fn addr_route(
+    mixnet: bool,
+    stream: bool,
+    dest: Option<[u8; 4]>,
+    direct: impl FnOnce() -> bool,
+) -> Way {
     if mixnet || direct() {
         Way::Direct
-    } else if stream {
-        Way::Tunnel
-    } else {
+    } else if !stream {
         Way::Refused(E_NO_TRANSPORT)
+    } else if dest.is_some_and(local_only) {
+        Way::Refused(E_BAD_ADDR)
+    } else {
+        Way::Tunnel
     }
 }
