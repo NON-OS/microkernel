@@ -1,0 +1,98 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""The showcase: the desktop, each base app opened from the Terminal by its
+name, then the City with its Agora and receipt panels, one screendump each.
+Every shot is judged non-uniform (shots.judge) and carries the mean frame
+time of the line that advanced while it was up (showcase_lines)."""
+
+import os
+import time
+
+from .lines import readings
+from .qmp import Qmp
+from .run import DESKTOP, City
+from .shots import judge
+from .showcase_lines import frame_time
+
+# (screen, steps): a step is ("key", chord), ("open", label) typed in a
+# Terminal brought up with Ctrl+`, or ("city",) to wait for its first frame.
+SCREENS = [
+    ("desktop", []),
+    ("terminal", [("key", "ctrl+grave_accent")]),
+    ("files", [("open", "files")]),
+    ("browser", [("open", "browser")]),
+    ("settings", [("open", "settings")]),
+    ("processes", [("open", "processes")]),
+    ("wallet", [("open", "wallet")]),
+    ("city", [("open", "city"), ("city",)]),
+    ("agora", [("key", "a")]),
+    ("receipt", [("key", "a"), ("key", "k")]),
+]
+
+
+class Desktop(City):
+    """A booted image at its desktop, the welcome closed, nothing opened."""
+
+    def open(self):
+        serial = self.serial
+        ready = lambda t: os.path.exists(self.qmp_path) and "[NONOS]" in t
+        serial.wait(ready, 2, 600, "the first serial line")
+        time.sleep(8)
+        self.qmp = Qmp(self.qmp_path)
+        serial.wait(lambda t: DESKTOP in t, 6, 200, "the desktop")
+        time.sleep(self.args.settle)
+        self.qmp.key("esc", 5)
+        self.qmp.key("esc", 8)
+        return self
+
+
+def step(desk, s):
+    if s[0] == "key":
+        desk.qmp.key(s[1], 4)
+    elif s[0] == "open":
+        desk.qmp.key("ctrl+grave_accent", 4)
+        desk.qmp.type(s[1])
+        desk.qmp.key("ret", 8)
+    elif s[0] == "city":
+        desk.serial.wait(lambda t: readings(t), 10, 120, "the City's first [CITY-FT] line")
+
+
+def run_showcase(args):
+    out_dir = os.path.abspath(args.out)
+    os.makedirs(out_dir, exist_ok=True)
+    args.out = os.path.join(out_dir, f"showcase-{args.size}.json")
+    shots = []
+    with Desktop(args) as desk:
+        for screen, steps in SCREENS:
+            for s in steps:
+                step(desk, s)
+            time.sleep(args.warm)
+            before = desk.serial.text()
+            time.sleep(args.window)
+            name = f"{screen}-{args.size}.png"
+            path = os.path.join(out_dir, name)
+            desk.qmp.cmd("screendump", {"filename": path, "format": "png"})
+            try:
+                judge(path)
+                verdict = "shows a picture"
+            except RuntimeError as e:
+                verdict = f"FAILED: {e}"
+            source, ms = frame_time(before, desk.serial.text())
+            shots.append({"size": args.size, "screen": screen, "file": name,
+                          "source": source, "ms": ms, "verdict": verdict})
+            print(f"[SHOWCASE] {args.size} {screen}: {verdict}; "
+                  f"frame {ms if ms is not None else '-'} ms from {source or 'no line'}", flush=True)
+        return desk.keep({"size": args.size, "shots": shots}, "-FT]")
