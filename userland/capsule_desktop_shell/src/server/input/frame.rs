@@ -61,7 +61,7 @@ pub fn handle(ctx: &mut Context, by: Routed, buf: &[u8]) -> bool {
         crate::state::person_input::press_begins();
     }
     let done = route(ctx, by, buf, kind);
-    crate::state::person_input::press_ends();
+    crate::state::person_input::ends();
     done
 }
 

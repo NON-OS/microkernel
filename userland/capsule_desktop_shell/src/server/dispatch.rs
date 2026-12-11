@@ -49,9 +49,19 @@ fn route(ctx: &mut Context, sender_pid: u32, req: Request, body: &[u8], tx: &mut
         OP_SPOTLIGHT_OPEN => {
             let _ = respond::status(sender_pid, &req, E_BAD_OP, tx);
         }
-        OP_OPEN_WITH => handlers::open_with::handle(ctx, sender_pid, &req, body, tx),
+        // The request of Another process for an open: its grant is held by the
+        // window manager only on the pass of the focus holder (person_input.rs).
+        OP_OPEN_WITH => {
+            crate::state::person_input::request_begins();
+            handlers::open_with::handle(ctx, sender_pid, &req, body, tx);
+            crate::state::person_input::ends();
+        }
         OP_LAUNCH_LIST => handlers::launch_by_name::list(ctx, sender_pid, &req, body, tx),
-        OP_LAUNCH => handlers::launch_by_name::launch(ctx, sender_pid, &req, body, tx),
+        OP_LAUNCH => {
+            crate::state::person_input::request_begins();
+            handlers::launch_by_name::launch(ctx, sender_pid, &req, body, tx);
+            crate::state::person_input::ends();
+        }
         OP_RUN_LINUX => handlers::run_linux::handle(ctx, sender_pid, &req, body, tx),
         OP_LINUX_WINDOW => handlers::linux_window::handle(ctx, sender_pid, &req, body, tx),
         OP_LOCK_PROMPT => handlers::lock_prompt::prompt(ctx, sender_pid, &req, body, tx),

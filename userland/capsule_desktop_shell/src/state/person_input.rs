@@ -14,30 +14,53 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The press of a person, as a one-time token. The shell arms it while it handles
-//! a key, button or touch the input router delivered past the lock and the
-//! attention screen, and disarms it when that handling ends. The first focus
-//! grant sent while it is armed uses it up (wm_client::focus_grant), so one
-//! press grants at most one app, the one that press opened. A request from
-//! another process (open-with, the launch of a Terminal) is handled outside any
-//! press and finds it disarmed: no window of time carries a press over.
+//! What the shell is handling, as a one-time token for one focus grant. It
+//! arms a press while it handles a key, button or touch the input router
+//! delivered past the lock and the attention screen, and a request while it
+//! handles another process open-with or launch; either is disarmed when
+//! that handling ends, and the first grant sent while it is armed uses it up
+//! (wm_client::focus_grant). The grant of a press is held by the window manager
+//! as it is; a request only on the pass of the focus holder (OP_FOCUS_PASS), so
+//! a background app open-with never takes focus.
 
-use core::sync::atomic::{AtomicBool, Ordering};
+use core::sync::atomic::{AtomicU8, Ordering};
 
-static ARMED: AtomicBool = AtomicBool::new(false);
+const NONE: u8 = 0;
+const PRESS: u8 = 1;
+const REQUEST: u8 = 2;
+
+static ARMED: AtomicU8 = AtomicU8::new(NONE);
+
+/// What armed the token.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Cause {
+    /// A person press the shell itself handled.
+    Press,
+    /// Another process open-with or launch.
+    Request,
+}
 
 /// The shell starts handling the press of a person.
 pub fn press_begins() {
-    ARMED.store(true, Ordering::Relaxed);
+    ARMED.store(PRESS, Ordering::Relaxed);
 }
 
-/// The press is handled; anything it did not grant is gone.
-pub fn press_ends() {
-    ARMED.store(false, Ordering::Relaxed);
+/// The shell starts handling the request of another process for an open.
+pub fn request_begins() {
+    ARMED.store(REQUEST, Ordering::Relaxed);
 }
 
-/// Use the press for one grant: true once, inside a press, and never again
-/// until the next one.
-pub fn take() -> bool {
-    ARMED.swap(false, Ordering::Relaxed)
+/// The handling ended; anything it did not grant is gone.
+pub fn ends() {
+    ARMED.store(NONE, Ordering::Relaxed);
+}
+
+/// Use the token for one grant: its cause once, inside the handling, and
+/// None until the next one.
+pub fn take() -> Option<Cause> {
+    match ARMED.swap(NONE, Ordering::Relaxed) {
+        PRESS => Some(Cause::Press),
+        REQUEST => Some(Cause::Request),
+        _ => None,
+    }
 }

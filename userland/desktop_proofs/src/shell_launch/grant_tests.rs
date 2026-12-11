@@ -14,42 +14,51 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The shell grants an app focus at the window manager only while it handles
-//! the press of a person, once per press (capsule_desktop_shell
-//! state/person_input.rs): no grant outside a press, none after it ends, a
-//! second open in the same press gets none, and no request from another
-//! process (open-with, the launch of a Terminal) can find a press armed. The
-//! token is per process, so one test alone drives it.
+//! a person press or the request of another process for an open, once each
+//! (capsule_desktop_shell state/person_input.rs): none outside, none after,
+//! a second open in the same handling gets none, and the grant of a request goes
+//! as OP_FOCUS_GRANT_PASSED, which the window manager holds only on the
+//! the pass of focus holder. The token is per process, so one test drives it.
 
-use super::person_input::{press_begins, press_ends, take};
+use super::person_input::{ends, press_begins, request_begins, take, Cause};
 
 const FRAME: &str = include_str!("../../../capsule_desktop_shell/src/server/input/frame.rs");
 const GRANT: &str = include_str!("../../../capsule_desktop_shell/src/wm_client/focus_grant.rs");
-const LAUNCH: &str =
-    include_str!("../../../capsule_desktop_shell/src/server/handlers/launch_by_name/launch.rs");
+const DISPATCH: &str = include_str!("../../../capsule_desktop_shell/src/server/dispatch.rs");
 
 #[test]
-fn a_press_grants_once_and_only_while_it_is_handled() {
-    assert!(!take(), "no press, no grant: an open-with or launch from a process");
+fn each_handling_grants_once_with_its_own_cause() {
+    assert_eq!(take(), None, "no handling, no grant");
     press_begins();
-    assert!(take(), "the open the press caused");
-    assert!(!take(), "a second open in the same press");
-    press_ends();
+    assert_eq!(take(), Some(Cause::Press), "the open the press caused");
+    assert_eq!(take(), None, "a second open in the same press");
+    ends();
+    request_begins();
+    assert_eq!(take(), Some(Cause::Request), "an open-with or launch, held only on a pass");
+    assert_eq!(take(), None);
+    ends();
     press_begins();
-    press_ends();
-    assert!(!take(), "a press that opened nothing leaves nothing for later");
+    ends();
+    assert_eq!(take(), None, "a press that opened nothing leaves nothing for later");
     for _ in 0..1_000 {
-        assert!(!take(), "repeated requests between presses never find one");
+        assert_eq!(take(), None, "between handlings nothing is armed");
     }
 }
 
 #[test]
-fn the_press_is_armed_only_around_its_own_handling_and_spent_by_the_grant() {
+fn the_token_is_armed_only_around_its_own_handling_and_a_request_s_grant_is_passed() {
     let begins = FRAME.find("person_input::press_begins()").expect("armed in the frame");
     let routed = FRAME.find("let done = route(ctx, by, buf, kind);").expect("handled");
-    let ends = FRAME.find("person_input::press_ends();").expect("disarmed");
+    let ends = FRAME.find("person_input::ends();").expect("disarmed");
     assert!(FRAME.find("crate::server::lock::filter").expect("lock") < begins);
     assert!(FRAME.find("attention::filter").expect("attention") < begins);
     assert!(begins < routed && routed < ends);
-    assert!(GRANT.contains("if !person_input::take() {\n        return false;"));
-    assert!(!LAUNCH.contains("person_input"), "a Terminal's request arms nothing");
+    assert!(GRANT.contains("Some(person_input::Cause::Request) => OP_PASSED,"));
+    assert!(GRANT.contains("const OP_PASSED: u16 = 0x0015;"));
+    for op in ["handlers::open_with::handle(", "handlers::launch_by_name::launch("] {
+        let at = DISPATCH.find(op).expect(op);
+        let before = &DISPATCH[..at];
+        assert!(before.rfind("request_begins()") > before.rfind("ends()"), "{op} armed as a request");
+        assert!(DISPATCH[at..].find("person_input::ends();").is_some(), "{op} disarmed");
+    }
 }

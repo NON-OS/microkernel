@@ -17,8 +17,8 @@
 //! Grant one process focus at the window manager (its OP_FOCUS_GRANT, which
 //! it takes from the shell alone): a running app by pid, or an instance about
 //! to start by the name of its app. Sent only while the shell handles a person
-//! press, once per press (state/person_input.rs), right before it wakes or
-//! starts the app.
+//! press or the request of another process for an open, once each
+//! (state/person_input.rs), right before it wakes or starts the app.
 
 use core::ptr;
 
@@ -31,7 +31,11 @@ const MAGIC: u32 = 0x4E57_4D50;
 const VERSION: u16 = 1;
 const HDR_LEN: usize = 20;
 const STATUS_LEN: usize = 4;
-const OP: u16 = 0x0013;
+/// OP_FOCUS_GRANT, for an open the press of a person caused.
+const OP_PRESS: u16 = 0x0013;
+/// OP_FOCUS_GRANT_PASSED, for an open another process asked for: held only
+/// on the pass of the focus holder.
+const OP_PASSED: u16 = 0x0015;
 /// The longest app name the window manager matches.
 const NAME_MAX: usize = 24;
 const REPLY_TIMEOUT_MS: u64 = 250;
@@ -47,9 +51,11 @@ pub fn grant_starting(service: &[u8]) -> bool {
 }
 
 fn send(pid: u32, name: &[u8]) -> bool {
-    if !person_input::take() {
-        return false;
-    }
+    let op = match person_input::take() {
+        Some(person_input::Cause::Press) => OP_PRESS,
+        Some(person_input::Cause::Request) => OP_PASSED,
+        None => return false,
+    };
     let mut port = 0u32;
     let wm = b"wm";
     if mk_service_lookup(wm.as_ptr(), wm.len(), &mut port, ptr::null_mut()) != 0 || port == 0 {
@@ -59,7 +65,7 @@ fn send(pid: u32, name: &[u8]) -> bool {
     let mut tx = [0u8; HDR_LEN + 4 + NAME_MAX];
     tx[0..4].copy_from_slice(&MAGIC.to_le_bytes());
     tx[4..6].copy_from_slice(&VERSION.to_le_bytes());
-    tx[6..8].copy_from_slice(&OP.to_le_bytes());
+    tx[6..8].copy_from_slice(&op.to_le_bytes());
     tx[16..20].copy_from_slice(&(body_len as u32).to_le_bytes());
     tx[20..24].copy_from_slice(&pid.to_le_bytes());
     tx[24..24 + name.len()].copy_from_slice(name);
