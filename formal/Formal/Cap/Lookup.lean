@@ -133,7 +133,8 @@ theorem lookup_spawn {s : St} {c child : Pid} {m : Caps} {o : ObjRef} {r : Right
       procs := setF s.procs child (some { mask := m, table := fun _ => none })
       created := setF s.created o (some (.process, r))
       procObj := setF s.procObj o (some child)
-      sched := { s.sched with maxLvl := setF s.sched.maxLvl child (s.sched.maxLvl c) } } : St).maskOf c
+      sched := { s.sched with maxLvl := setF s.sched.maxLvl child (s.sched.maxLvl c) }
+      made := setF s.made child 0 } : St).maskOf c
         ≠ none := by
     unfold maskOf at hc ⊢; simp only [setF_apply, if_neg hch]; exact hc
   rw [lookup_put _ ⟨c, h⟩ x _ hc']

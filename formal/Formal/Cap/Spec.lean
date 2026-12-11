@@ -52,8 +52,18 @@ def cancelGone (s' : St) (I : Ipc) : Ipc :=
       | some h => if (s'.lookup ⟨I.space q, h⟩).isSome then I.th q else TState.running
       | none => I.th q }
 
+/-- The kinds `core::quota` counts: endpoints and notifications, which share
+    one object pool (`MkObjNew`). -/
+def Quota (kind : Kind) : Prop := kind = .endpoint ∨ kind = .notification
+
+instance (kind : Kind) : Decidable (Quota kind) := by unfold Quota; infer_instance
+
+/-- The counts after `c` makes an object of `kind`. -/
+def charge (s : St) (c : Pid) (kind : Kind) : Pid → Nat :=
+  if Quota kind then setF s.made c (s.made c + 1) else s.made
+
 def createPost (s : St) (c : Pid) (o : ObjRef) (kind : Kind) (r : Rights) (h : Handle) : St :=
-  ({ s with created := setF s.created o (some (kind, r)) }.put ⟨c, h⟩
+  ({ s with created := setF s.created o (some (kind, r)), made := charge s c kind }.put ⟨c, h⟩
       (some (Cap.root o kind r s.clock))).tick
 
 /-- A derived copy of `k` (held at `src`) into `dst` with rights `r` and badge `b`. -/
@@ -111,7 +121,8 @@ def spawnPost (s : St) (c child : Pid) (mask : Caps) (o : ObjRef) (r : Rights) (
       procs := setF s.procs child (some { mask := mask, table := fun _ => none })
       created := setF s.created o (some (.process, r))
       procObj := setF s.procObj o (some child)
-      sched := { s.sched with maxLvl := setF s.sched.maxLvl child (s.sched.maxLvl c) } }.put ⟨c, h⟩
+      sched := { s.sched with maxLvl := setF s.sched.maxLvl child (s.sched.maxLvl c) }
+      made := setF s.made child 0 }.put ⟨c, h⟩
       (some (Cap.root o .process r s.clock))).tick
 
 def exitPost (s : St) (p : Pid) : St :=
@@ -120,7 +131,8 @@ def exitPost (s : St) (p : Pid) : St :=
     procObj := fun o => if s.procObj o = some p then none else s.procObj o
     ipc := { s.ipc with
       th := fun q => if q = p ∨ s.ipc.th q = TState.replyWait p then TState.running else s.ipc.th q
-      replyTo := setF s.ipc.replyTo p none } }.tick
+      replyTo := setF s.ipc.replyTo p none }
+    made := setF s.made p 0 }.tick
 
 /-- Thread `t` joins process `c`: it acts on `c` table, with IPC state of
     its own, running. -/
@@ -275,6 +287,8 @@ structure RevokePost (s s' : St) (a : Slot) : Prop where
   mem : s'.mem = s.mem
   /-- Nor any scheduling level. -/
   sched : s'.sched = s.sched
+  /-- Nor any process count of objects made. -/
+  made : s'.made = s.made
 
 /-- `c` is a live process and some running thread acts on its table: the
     caller of a step on `c` table. Threads are named by pids, and `s.ipc.space t` is the table thread
@@ -299,6 +313,7 @@ inductive Step (P : Plat) : St → St → Prop
       s.created o = none → kind ≠ .process →
       Lands P s ⟨c, h⟩ (P.classOf o kind) →
       Acts s c →
+      (Quota kind → ∀ m, s.maskOf c = some m → s.made c < P.limitOf m) →
       Step P s (createPost s c o kind r h)
   /-- `cap_copy(src, rights)`: a derived copy within the table of the caller.
       Capabilities reach another process only by IPC transfer. -/
@@ -463,6 +478,7 @@ def init (P : Plat) : St where
   ipc := Ipc.empty
   mem := Mem.empty
   sched := { maxLvl := fun p => if p = 1 then P.topLvl else 0, lvl := fun _ => 0 }
+  made := fun _ => 0
 
 inductive Reachable (P : Plat) : St → Prop
   | boot : Reachable P (init P)

@@ -95,6 +95,9 @@ structure Plat where
   /-- The most urgent scheduling level, the maximum of the init. The kernel has five
       bands (`process/scheduler/selection/band_scan.rs`), so this is 4. -/
   topLvl : Nat
+  /-- How many live objects a process with a class mask may have made
+      (`core::quota::limit_for`: 1024 with RegisterService, else 64). -/
+  limitOf : Caps → Nat
 
 /-- What the thread of a process is doing, as far as IPC is concerned. A blocked
     thread records the slot whose capability it blocked on, so a revoke that
@@ -186,6 +189,9 @@ structure St where
   ipc : Ipc
   mem : Mem
   sched : Sched
+  /-- Live objects each process made (`core::quota` count). Nothing in
+      the model frees an object, so it only grows until the pid is reused. -/
+  made : Pid → Nat
 
 /-- Point update of a function. -/
 def setF {α β : Type} [DecidableEq α] (f : α → β) (a : α) (b : β) : α → β :=

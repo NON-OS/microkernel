@@ -117,6 +117,8 @@ theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (hfresh : (abs kd base t clock).created o.val = none)
     (hkind : kd kind ≠ .process)
     (hcls : P.classOf o.val (kd kind) = cls.val)
+    (hroom : Formal.Cap.Quota (kd kind) → ∀ m, (abs kd base t clock).maskOf c.val = some m →
+      base.made c.val < P.limitOf m)
     (hstep : capabilities.core.create.create t clock c hd o kind cls rights = ok (r, t', clock')) :
     (r = .Ok () → Formal.Cap.Step P (abs kd base t clock) (abs kd base t' clock')) ∧
     (r ≠ .Ok () → t' = t ∧ clock' = clock)

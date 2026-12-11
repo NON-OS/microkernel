@@ -41,6 +41,7 @@ import Formal.RawNet
 import Formal.Cap.DmaConsent
 import Formal.Cap.FileRoot
 import Formal.Cap.RelocPlace
+import Formal.Cap.Quota
 import Formal.Nox.Privilege
 import Formal.Nox.Cap
 import Formal.Nox.BondPair

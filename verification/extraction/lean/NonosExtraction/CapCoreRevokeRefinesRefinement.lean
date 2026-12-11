@@ -76,7 +76,7 @@ theorem revokePost_of (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St) {
       exact ⟨y, rfl, hy⟩
     · rintro ⟨y, rfl, hy⟩
       exact (desc_abs_iff kd base t c y a).2 hy
-  refine ⟨?_, ?_, ?_, ?_, rfl, rfl, ?_, rfl, rfl, rfl⟩
+  refine ⟨?_, ?_, ?_, ?_, rfl, rfl, ?_, rfl, rfl, rfl, rfl⟩
   · intro p
     simp only [Formal.Cap.maskOf_cancelled]
     unfold Formal.Cap.St.maskOf abs

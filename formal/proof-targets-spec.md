@@ -123,5 +123,12 @@ over `core/quota.rs`): `limit_for` returns 1024 or 64; `charge`, `release`
 and `forget` are proved as updates of the count and maker tables; `Acc`,
 the count of each pid equal to the number of live objects naming it as maker, is
 kept by a charge on a free index, a release and a forget; and `make_bounded`
-shows a charge that `room` admits leaves its maker at most its limit. Open:
-`St.made` and the premise on `Step.create` above.
+shows a charge that `room` admits leaves its maker at most its limit.
+
+In the model (`formal/Formal/Cap/Quota.lean`): `St.made` and `P.limitOf`;
+`create` of an endpoint or notification (`Quota`) needs the creator below the
+limit of its mask and adds one; `spawn` and `exit` reset the count of a pid.
+`made_bounded` proves no process exceeds the largest limit. The statement
+above, bounded by the limit of the *current* mask, does not hold: a mask
+change can remove RegisterService from a process holding 1,024 objects.
+The kernel checks the limit at each make only, which is `create` premise.

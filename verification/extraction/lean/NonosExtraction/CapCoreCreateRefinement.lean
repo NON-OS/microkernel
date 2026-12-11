@@ -14,7 +14,8 @@ admits, as `createPost` does; one that answers `Err` changes nothing. The
 specification ghost record of created objects lives in the base state, so
 the step is a forward simulation (`createBase`). Premises: the object is not
 yet created, its kind is not a process, the platform names its class, and
-the caller acts. It keeps the core invariant (`create_inv`).
+the caller acts, and for an endpoint or notification the caller is below its
+quota (`make.rs` checks `room` before it calls `create`). It keeps the core invariant (`create_inv`).
 -/
 
 import NonosExtraction.CapCoreOneGenRefinement
@@ -54,10 +55,11 @@ theorem lands_spec (t : Tables) (c dst : Std.U32) (cls : Std.U8) :
     · simp
   · simp
 
-/-- The base after creating object `o` of `kind` with rights `r`. -/
-def createBase (base : Formal.Cap.St) (o : Nat) (kind : Formal.Cap.Kind) (r : Nat) :
+/-- The base after `c` creates object `o` of `kind` with rights `r`. -/
+def createBase (base : Formal.Cap.St) (c o : Nat) (kind : Formal.Cap.Kind) (r : Nat) :
     Formal.Cap.St :=
-  { base with created := Formal.Cap.setF base.created o (some (kind, r)) }
+  let cr := Formal.Cap.setF base.created o (some (kind, r))
+  { base with created := cr, made := Formal.Cap.charge base c kind }
 
 theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (t : Tables) (clock : Std.U64) (c dst : Std.U32) (o : Std.U64)
@@ -65,10 +67,12 @@ theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (hrow : ∀ T ∈ t.val, T.slots.length ≤ 4096)
     (hfresh : base.created o.val = none) (hkind : kd kind ≠ .process)
     (hcls : P.classOf o.val (kd kind) = cls.val)
-    (hacts : Formal.Cap.Acts (abs kd base t clock) c.val) :
+    (hacts : Formal.Cap.Acts (abs kd base t clock) c.val)
+    (hroom : Formal.Cap.Quota (kd kind) → ∀ m, (abs kd base t clock).maskOf c.val = some m →
+      base.made c.val < P.limitOf m) :
     capabilities.core.create.create t clock c dst o kind cls rights ⦃ r =>
       (r.1 = .Ok () → Formal.Cap.Step P (abs kd base t clock)
-        (abs kd (createBase base o.val (kd kind) rights.val) r.2.1 r.2.2)) ∧
+        (abs kd (createBase base c.val o.val (kd kind) rights.val) r.2.1 r.2.2)) ∧
       (r.1 ≠ .Ok () → r.2 = (t, clock)) ⦄ := by
   unfold capabilities.core.create.create
   step with lands_spec t c dst cls
@@ -92,7 +96,7 @@ theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
   generalize hR : ({ object := o, kind := kind, «class» := cls, rights := rights, badge := 0#u64, parent := none, born := clock } : Cap) = R
   have hc : ∀ y, cell (putV t ⟨c, dst⟩ (some R)) y = if y = ⟨c, dst⟩ then some R else cell t y :=
     fun y => by rw [cell_putV]; by_cases hy : y = ⟨c, dst⟩ <;> simp [hy, hok]
-  have e : abs kd (createBase base o.val (kd kind) rights.val) (putV t ⟨c, dst⟩ (some R)) n =
+  have e : abs kd (createBase base c.val o.val (kd kind) rights.val) (putV t ⟨c, dst⟩ (some R)) n =
       Formal.Cap.createPost (abs kd base t clock) c.val o.val (kd kind) rights.val dst.val := by
     rw [abs_put kd _ clock n hc (rows_putV _ _ _)]
     unfold Formal.Cap.createPost Formal.Cap.St.tick
@@ -101,7 +105,7 @@ theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     rfl
   rw [e]
   have hfresh' : (abs kd base t clock).created o.val = none := hfresh
-  exact Formal.Cap.Step.create _ c.val o.val (kd kind) rights.val dst.val hfresh' hkind hlands hacts
+  exact Formal.Cap.Step.create _ c.val o.val (kd kind) rights.val dst.val hfresh' hkind hlands hacts hroom
 
 /-- Writing a root capability into an empty slot keeps `CoreInv`. -/
 theorem inv_put_root {t : Tables} (I : CoreInv t) {d : SlotRef} {X : Cap}

@@ -273,3 +273,5 @@ import Formal
 #print axioms Formal.Nox.ShieldTree.cl_root
 #print axioms Formal.Nox.ShieldTree.close_root
 #print axioms Formal.Nox.ShieldTree.close_full
+#print axioms Formal.Cap.made_of_step
+#print axioms Formal.Cap.made_bounded
