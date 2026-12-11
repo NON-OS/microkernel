@@ -18,5 +18,4 @@
 //! signing checks and the in-kernel key vault.
 
 pub mod certification;
-pub mod nonos_signing;
 pub mod vault;
