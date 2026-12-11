@@ -18,8 +18,9 @@
 //! a ramp over the pairs, its cos and sin scaled, and the attention scaled
 //! to match, as llama.cpp computes them from a file `rope.scaling` keys.
 
+use super::config_read::optional;
 use super::Arch;
-use crate::gguf::Gguf;
+use crate::gguf::{Gguf, GgufError};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Yarn {
@@ -47,24 +48,34 @@ fn corr_dim(dims: usize, n_ctx_orig: f32, beta: f32, base: f32) -> f32 {
 }
 
 /// The YaRN of the file, if its rotary is stretched that way. `dims` are the
-/// rotated dimensions of a head, `head_dim` its width in Q and K.
-pub fn read(g: &Gguf, arch: Arch, dims: usize, head_dim: usize, base: f32) -> Option<Yarn> {
-    let key = |k: &[u8]| g.arch_key(k).ok();
-    if key(b"rope.scaling.type").and_then(|k| g.str(&k).ok()) != Some(b"yarn") {
-        return None;
+/// rotated dimensions of a head, `head_dim` its width in Q and K. A YaRN
+/// file without a positive factor or its original context is malformed,
+/// and so is any of these keys present as another type.
+pub fn read(
+    g: &Gguf,
+    arch: Arch,
+    dims: usize,
+    head_dim: usize,
+    base: f32,
+) -> Result<Option<Yarn>, GgufError> {
+    if optional(g, b"rope.scaling.type", |g, k| g.str(k).map(<[u8]>::to_vec))?.as_deref()
+        != Some(b"yarn")
+    {
+        return Ok(None);
     }
-    let f = |k: &[u8]| key(k).and_then(|k| g.f32(&k).ok());
-    let factor = f(b"rope.scaling.factor").filter(|f| *f > 0.0)?;
-    let n_ctx_orig =
-        key(b"rope.scaling.original_context_length").and_then(|k| g.u32(&k).ok())? as f32;
+    let f = |k: &[u8]| optional(g, k, Gguf::f32);
+    let factor = f(b"rope.scaling.factor")?.filter(|f| *f > 0.0).ok_or(GgufError::Malformed)?;
+    let n_ctx_orig = optional(g, b"rope.scaling.original_context_length", Gguf::u32)?
+        .ok_or(GgufError::Malformed)? as f32;
+    // the betas of llama.cpp when the file gives none.
     let (fast, slow) = (
-        f(b"rope.scaling.yarn_beta_fast").unwrap_or(32.0),
-        f(b"rope.scaling.yarn_beta_slow").unwrap_or(1.0),
+        f(b"rope.scaling.yarn_beta_fast")?.unwrap_or(32.0),
+        f(b"rope.scaling.yarn_beta_slow")?.unwrap_or(1.0),
     );
     let freq_scale = 1.0 / factor;
     let stretch = 1.0 / freq_scale;
     // The files of DeepSeek-V2 store its log multiplier times 0.1.
-    let log_mul = f(b"rope.scaling.yarn_log_multiplier").map_or(0.0, |m| {
+    let log_mul = f(b"rope.scaling.yarn_log_multiplier")?.map_or(0.0, |m| {
         if arch == Arch::DeepSeek2 {
             m / 0.1
         } else {
@@ -89,12 +100,12 @@ pub fn read(g: &Gguf, arch: Arch, dims: usize, head_dim: usize, base: f32) -> Op
         }
         _ => 1.0 / libm::sqrtf(head_dim as f32),
     };
-    Some(Yarn {
+    Ok(Some(Yarn {
         freq_scale,
         corr: [start.max(0.0), end.min(dims as f32 - 1.0)],
         mscale: mscale_rope,
         attn_scale,
-    })
+    }))
 }
 
 /// The angle of pair `i` at original angle `theta`, and the scale of its

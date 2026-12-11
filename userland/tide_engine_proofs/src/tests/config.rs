@@ -48,3 +48,27 @@ fn optional_keys_default_only_when_absent() {
     wrong.push(("qwen3moe.expert_weights_norm", Meta::U32(1)));
     assert_eq!(read(&wrong, &ts).err(), Some(GgufError::Malformed), "a flag as a number");
 }
+
+#[test]
+fn yarn_keys_are_held_to_their_types() {
+    let (meta, ts) = pieces("deepseek2", 5);
+    assert!(read(&meta, &ts).unwrap().yarn.is_some());
+    let with = |key: &str, value: Option<Meta>| -> Vec<(&'static str, Meta)> {
+        let mut m: Vec<_> = meta.iter().filter(|(k, _)| !k.ends_with(key)).cloned().collect();
+        if let Some(v) = value {
+            m.push((Box::leak(format!("deepseek2{key}").into_boxed_str()), v));
+        }
+        m
+    };
+    let none = read(&with(".rope.scaling.type", None), &ts).unwrap();
+    assert!(none.yarn.is_none(), "no scaling type: no YaRN");
+    for (key, value) in [
+        (".rope.scaling.factor", None),
+        (".rope.scaling.factor", Some(Meta::F32(0.0))),
+        (".rope.scaling.original_context_length", None),
+        (".rope.scaling.type", Some(Meta::U32(1))),
+        (".rope.scaling.yarn_log_multiplier", Some(Meta::Str("x"))),
+    ] {
+        assert_eq!(read(&with(key, value), &ts).err(), Some(GgufError::Malformed), "{key}");
+    }
+}

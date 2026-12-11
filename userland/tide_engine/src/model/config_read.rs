@@ -24,7 +24,7 @@ use crate::gguf::{Gguf, GgufError};
 
 /// The model architecture key `suffix`: None when absent, read by `read`
 /// when present, and Malformed when present as another type.
-fn optional<T>(
+pub(super) fn optional<T>(
     g: &Gguf,
     suffix: &[u8],
     read: impl Fn(&Gguf, &[u8]) -> Result<T, GgufError>,
@@ -58,7 +58,7 @@ impl Config {
         let head_dim = ou(b"attention.key_length")?.unwrap_or(n_embd / n_head.max(1));
         let rope_base = of(b"rope.freq_base")?.unwrap_or(10_000.0);
         let n_rot = ou(b"rope.dimension_count")?.unwrap_or(head_dim);
-        let yarn = rotary::read(g, arch, n_rot, head_dim, rope_base);
+        let yarn = rotary::read(g, arch, n_rot, head_dim, rope_base)?;
         let cfg = Config {
             arch,
             n_layer: u(b"block_count")?,
