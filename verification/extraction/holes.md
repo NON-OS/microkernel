@@ -24,7 +24,7 @@ every entry in it, in the same order.
   pointer, an atomic or a mutable global. These stay holes. Each is part of
   the trusted base, listed here so that no claim leans on it unawares.
 
-Totals: 21 trusted and stated, 15 awaiting Aeneas support, 1 awaiting a
+Totals: 21 trusted and stated, 14 awaiting Aeneas support, 1 awaiting a
 subsystem rewrite. `program_this_cpu` and `setup_star` appear twice because two
 modules include them.
 
@@ -37,6 +37,10 @@ were holes nothing read, and an excluded impl yields no body and no axiom.
 function of its own, `feed`, with the hasher borrowed: Aeneas could not
 find a fixed point for the loop with `blake3::Hasher::update` returned
 reference live in `digest` frame.
+
+`smp::types::Stage::as_str` left the hole list without being translated:
+fd0039bd60 moved it to `src/smp/cpu_stage.rs`, which no module extracts, so
+nothing about it is proved and nothing reads it as extracted.
 
 `Capability::all`, a borrow of a constant slice, left the hole list without
 being translated: `bits_to_caps` walks the 64 bits through `from_bit` now,
@@ -78,7 +82,6 @@ so no extracted module reaches `all` and nothing about it is proved.
 | `smp.ticket.TicketMutex.try_lock.closure` | `src/smp/ticket.rs:89` | closure, atomic | trusted, stated |
 | `smp.ticket_guard.TicketGuard.Insts.CoreOpsDerefDeref.deref` | `src/smp/ticket_guard.rs:42` | raw pointer | trusted, stated |
 | `smp.ticket_guard.TicketGuard.Insts.CoreOpsDerefDerefMut.deref_mut` | `src/smp/ticket_guard.rs:49` | raw pointer | trusted, stated |
-| `smp.types.Stage.as_str` | `src/smp/types.rs:118` | string | Aeneas support |
 | `sys.policy.hostname.names_clear.clear` | `src/sys/policy/hostname/names_clear.rs:23` | raw pointer | trusted, stated |
 | `syscall.microkernel.app_launch_rule.admit_launch.closure` | `src/syscall/microkernel/app_launch_rule.rs:36` | closure | subsystem rewrite |
 | `userspace.capsule_linux.terminal.tier.package` | `src/userspace/capsule_linux/terminal/tier.rs:72` | string | Aeneas support |

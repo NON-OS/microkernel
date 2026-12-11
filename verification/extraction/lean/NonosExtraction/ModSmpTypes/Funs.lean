@@ -2,7 +2,6 @@
 -- [nonos_m_smp_types]: function definitions
 import Aeneas
 import NonosExtraction.ModSmpTypes.Types
-import NonosExtraction.ModSmpTypes.FunsExternal
 open Aeneas Aeneas.Std Result ControlFlow Error
 set_option linter.dupNamespace false
 set_option linter.hashCommand false
@@ -19,19 +18,8 @@ noncomputable section
 
 namespace nonos_m_smp_types
 
-/-- [nonos_m_smp_types::smp::boot_claim::WAITING]
-    Source: 'src/smp/../../../../../../src/smp/boot_claim.rs', lines 25:0-25:34 -/
-@[global_simps, irreducible] def smp.boot_claim.WAITING : Std.U32 := 0#u32
-
-/-- [nonos_m_smp_types::smp::boot_claim::{nonos_m_smp_types::smp::boot_claim::BootClaim}::new]:
-    Source: 'src/smp/../../../../../../src/smp/boot_claim.rs', lines 34:4-36:5
-    Visibility: public -/
-def smp.boot_claim.BootClaim.new : Result smp.boot_claim.BootClaim := do
-  let a ← core.sync.atomic.AtomicU32Align4U32.new smp.boot_claim.WAITING
-  ok a
-
 /-- [nonos_m_smp_types::smp::types::{impl core::fmt::Debug for nonos_m_smp_types::smp::types::CpuState}::fmt]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 22:9-22:14
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 21:9-21:14
     Visibility: public -/
 def smp.types.CpuState.Insts.CoreFmtDebug.fmt
   (self : smp.types.CpuState) (f : core.fmt.Formatter) :
@@ -50,7 +38,7 @@ def smp.types.CpuState.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter.write_str f (toStr "Halted")
 
 /-- Trait implementation: [nonos_m_smp_types::smp::types::{impl core::fmt::Debug for nonos_m_smp_types::smp::types::CpuState}]
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 22:9-22:14 -/
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 21:9-21:14 -/
 @[reducible]
 def smp.types.CpuState.Insts.CoreFmtDebug : core.fmt.Debug smp.types.CpuState
   := {
@@ -58,14 +46,14 @@ def smp.types.CpuState.Insts.CoreFmtDebug : core.fmt.Debug smp.types.CpuState
 }
 
 /-- [nonos_m_smp_types::smp::types::{impl core::clone::Clone for nonos_m_smp_types::smp::types::CpuState}::clone]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 22:16-22:21
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 21:16-21:21
     Visibility: public -/
 def smp.types.CpuState.Insts.CoreCloneClone.clone
   (self : smp.types.CpuState) : Result smp.types.CpuState := do
   ok self
 
 /-- Trait implementation: [nonos_m_smp_types::smp::types::{impl core::clone::Clone for nonos_m_smp_types::smp::types::CpuState}]
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 22:16-22:21 -/
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 21:16-21:21 -/
 @[reducible]
 def smp.types.CpuState.Insts.CoreCloneClone : core.clone.Clone
   smp.types.CpuState := {
@@ -73,7 +61,7 @@ def smp.types.CpuState.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [nonos_m_smp_types::smp::types::{impl core::marker::Copy for nonos_m_smp_types::smp::types::CpuState}]
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 22:23-22:27 -/
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 21:23-21:27 -/
 @[reducible]
 def smp.types.CpuState.Insts.CoreMarkerCopy : core.marker.Copy
   smp.types.CpuState := {
@@ -81,14 +69,14 @@ def smp.types.CpuState.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- Trait implementation: [nonos_m_smp_types::smp::types::{impl core::marker::StructuralPartialEq for nonos_m_smp_types::smp::types::CpuState}]
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 22:29-22:38 -/
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 21:29-21:38 -/
 @[reducible]
 def smp.types.CpuState.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq smp.types.CpuState := {
 }
 
 /-- [nonos_m_smp_types::smp::types::{impl core::cmp::PartialEq<nonos_m_smp_types::smp::types::CpuState> for nonos_m_smp_types::smp::types::CpuState}::eq]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 22:29-22:38
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 21:29-21:38
     Visibility: public -/
 def smp.types.CpuState.Insts.CoreCmpPartialEqCpuState.eq
   (self : smp.types.CpuState) (other : smp.types.CpuState) : Result Bool := do
@@ -97,7 +85,7 @@ def smp.types.CpuState.Insts.CoreCmpPartialEqCpuState.eq
   ok (self1 = other1)
 
 /-- Trait implementation: [nonos_m_smp_types::smp::types::{impl core::cmp::PartialEq<nonos_m_smp_types::smp::types::CpuState> for nonos_m_smp_types::smp::types::CpuState}]
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 22:29-22:38 -/
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 21:29-21:38 -/
 @[reducible]
 def smp.types.CpuState.Insts.CoreCmpPartialEqCpuState : core.cmp.PartialEq
   smp.types.CpuState smp.types.CpuState := {
@@ -105,14 +93,14 @@ def smp.types.CpuState.Insts.CoreCmpPartialEqCpuState : core.cmp.PartialEq
 }
 
 /-- [nonos_m_smp_types::smp::types::{impl core::cmp::Eq for nonos_m_smp_types::smp::types::CpuState}::assert_fields_are_eq]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 22:40-22:42
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 21:40-21:42
     Visibility: public -/
 def smp.types.CpuState.Insts.CoreCmpEq.assert_fields_are_eq
   (self : smp.types.CpuState) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [nonos_m_smp_types::smp::types::{impl core::cmp::Eq for nonos_m_smp_types::smp::types::CpuState}]
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 22:40-22:42 -/
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 21:40-21:42 -/
 @[reducible]
 def smp.types.CpuState.Insts.CoreCmpEq : core.cmp.Eq smp.types.CpuState := {
   partialEqInst := smp.types.CpuState.Insts.CoreCmpPartialEqCpuState
@@ -121,7 +109,7 @@ def smp.types.CpuState.Insts.CoreCmpEq : core.cmp.Eq smp.types.CpuState := {
 }
 
 /-- [nonos_m_smp_types::smp::types::{impl core::convert::From<u8> for nonos_m_smp_types::smp::types::CpuState}::from]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 33:4-42:5
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 32:4-41:5
     Visibility: public -/
 def smp.types.CpuState.Insts.CoreConvertFromU8.from
   (v : Std.U8) : Result smp.types.CpuState := do
@@ -134,373 +122,11 @@ def smp.types.CpuState.Insts.CoreConvertFromU8.from
   | _ => ok smp.types.CpuState.Offline
 
 /-- Trait implementation: [nonos_m_smp_types::smp::types::{impl core::convert::From<u8> for nonos_m_smp_types::smp::types::CpuState}]
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 32:0-43:1 -/
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 31:0-42:1 -/
 @[reducible]
 def smp.types.CpuState.Insts.CoreConvertFromU8 : core.convert.From
   smp.types.CpuState Std.U8 := {
   «from» := smp.types.CpuState.Insts.CoreConvertFromU8.from
 }
-
-/-- [nonos_m_smp_types::smp::types::{impl core::fmt::Debug for nonos_m_smp_types::smp::types::Stage}::fmt]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 98:9-98:14
-    Visibility: public -/
-def smp.types.Stage.Insts.CoreFmtDebug.fmt
-  (self : smp.types.Stage) (f : core.fmt.Formatter) :
-  Result ((core.result.Result Unit core.fmt.Error) × core.fmt.Formatter)
-  := do
-  match self with
-  | smp.types.Stage.Unstarted =>
-    core.fmt.Formatter.write_str f (toStr "Unstarted")
-  | smp.types.Stage.ApEntered =>
-    core.fmt.Formatter.write_str f (toStr "ApEntered")
-  | smp.types.Stage.LapicArmed =>
-    core.fmt.Formatter.write_str f (toStr "LapicArmed")
-  | smp.types.Stage.Online => core.fmt.Formatter.write_str f (toStr "Online")
-  | smp.types.Stage.InterruptsOn =>
-    core.fmt.Formatter.write_str f (toStr "InterruptsOn")
-  | smp.types.Stage.Reported =>
-    core.fmt.Formatter.write_str f (toStr "Reported")
-  | smp.types.Stage.IdleLoop =>
-    core.fmt.Formatter.write_str f (toStr "IdleLoop")
-  | smp.types.Stage.IdleCheckingQueue =>
-    core.fmt.Formatter.write_str f (toStr "IdleCheckingQueue")
-  | smp.types.Stage.EnteringScheduler =>
-    core.fmt.Formatter.write_str f (toStr "EnteringScheduler")
-  | smp.types.Stage.InScheduler =>
-    core.fmt.Formatter.write_str f (toStr "InScheduler")
-  | smp.types.Stage.SchedulerIdle =>
-    core.fmt.Formatter.write_str f (toStr "SchedulerIdle")
-
-/-- Trait implementation: [nonos_m_smp_types::smp::types::{impl core::fmt::Debug for nonos_m_smp_types::smp::types::Stage}]
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 98:9-98:14 -/
-@[reducible]
-def smp.types.Stage.Insts.CoreFmtDebug : core.fmt.Debug smp.types.Stage := {
-  fmt := smp.types.Stage.Insts.CoreFmtDebug.fmt
-}
-
-/-- [nonos_m_smp_types::smp::types::{impl core::clone::Clone for nonos_m_smp_types::smp::types::Stage}::clone]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 98:16-98:21
-    Visibility: public -/
-def smp.types.Stage.Insts.CoreCloneClone.clone
-  (self : smp.types.Stage) : Result smp.types.Stage := do
-  ok self
-
-/-- Trait implementation: [nonos_m_smp_types::smp::types::{impl core::clone::Clone for nonos_m_smp_types::smp::types::Stage}]
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 98:16-98:21 -/
-@[reducible]
-def smp.types.Stage.Insts.CoreCloneClone : core.clone.Clone smp.types.Stage
-  := {
-  clone := smp.types.Stage.Insts.CoreCloneClone.clone
-}
-
-/-- Trait implementation: [nonos_m_smp_types::smp::types::{impl core::marker::Copy for nonos_m_smp_types::smp::types::Stage}]
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 98:23-98:27 -/
-@[reducible]
-def smp.types.Stage.Insts.CoreMarkerCopy : core.marker.Copy smp.types.Stage
-  := {
-  cloneInst := smp.types.Stage.Insts.CoreCloneClone
-}
-
-/-- Trait implementation: [nonos_m_smp_types::smp::types::{impl core::marker::StructuralPartialEq for nonos_m_smp_types::smp::types::Stage}]
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 98:29-98:38 -/
-@[reducible]
-def smp.types.Stage.Insts.CoreMarkerStructuralPartialEq :
-  core.marker.StructuralPartialEq smp.types.Stage := {
-}
-
-/-- [nonos_m_smp_types::smp::types::{impl core::cmp::PartialEq<nonos_m_smp_types::smp::types::Stage> for nonos_m_smp_types::smp::types::Stage}::eq]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 98:29-98:38
-    Visibility: public -/
-def smp.types.Stage.Insts.CoreCmpPartialEqStage.eq
-  (self : smp.types.Stage) (other : smp.types.Stage) : Result Bool := do
-  let self1 := read_discriminant self
-  let other1 := read_discriminant other
-  ok (self1 = other1)
-
-/-- Trait implementation: [nonos_m_smp_types::smp::types::{impl core::cmp::PartialEq<nonos_m_smp_types::smp::types::Stage> for nonos_m_smp_types::smp::types::Stage}]
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 98:29-98:38 -/
-@[reducible]
-def smp.types.Stage.Insts.CoreCmpPartialEqStage : core.cmp.PartialEq
-  smp.types.Stage smp.types.Stage := {
-  eq := smp.types.Stage.Insts.CoreCmpPartialEqStage.eq
-}
-
-/-- [nonos_m_smp_types::smp::types::{impl core::cmp::Eq for nonos_m_smp_types::smp::types::Stage}::assert_fields_are_eq]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 98:40-98:42
-    Visibility: public -/
-def smp.types.Stage.Insts.CoreCmpEq.assert_fields_are_eq
-  (self : smp.types.Stage) : Result Unit := do
-  ok ()
-
-/-- Trait implementation: [nonos_m_smp_types::smp::types::{impl core::cmp::Eq for nonos_m_smp_types::smp::types::Stage}]
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 98:40-98:42 -/
-@[reducible]
-def smp.types.Stage.Insts.CoreCmpEq : core.cmp.Eq smp.types.Stage := {
-  partialEqInst := smp.types.Stage.Insts.CoreCmpPartialEqStage
-  assert_fields_are_eq := smp.types.Stage.Insts.CoreCmpEq.assert_fields_are_eq
-}
-
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::Stage}::as_str]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 118:4-132:5
-    Visibility: public -/
-def smp.types.Stage.as_str (self : smp.types.Stage) : Result Str := do
-  sorry
-
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::Stage}::from_u32]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 134:4-148:5
-    Visibility: public -/
-def smp.types.Stage.from_u32 (v : Std.U32) : Result smp.types.Stage := do
-  match v with
-  | 1#uscalar => ok smp.types.Stage.ApEntered
-  | 2#uscalar => ok smp.types.Stage.LapicArmed
-  | 3#uscalar => ok smp.types.Stage.Online
-  | 10#uscalar => ok smp.types.Stage.InterruptsOn
-  | 11#uscalar => ok smp.types.Stage.Reported
-  | 4#uscalar => ok smp.types.Stage.IdleLoop
-  | 5#uscalar => ok smp.types.Stage.IdleCheckingQueue
-  | 6#uscalar => ok smp.types.Stage.EnteringScheduler
-  | 7#uscalar => ok smp.types.Stage.InScheduler
-  | 8#uscalar => ok smp.types.Stage.SchedulerIdle
-  | _ => ok smp.types.Stage.Unstarted
-
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuDescriptor}::new]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 152:4-171:5
-    Visibility: public -/
-def smp.types.CpuDescriptor.new : Result smp.types.CpuDescriptor := do
-  let a ← core.sync.atomic.AtomicU32Align4U32.new 0#u32
-  let i ← 0#u8 + 0#u8
-  let i1 ← lift (UScalar.cast .U32 i)
-  let a1 ← core.sync.atomic.AtomicU32Align4U32.new i1
-  let a2 ← core.sync.atomic.AtomicU64Align8U64.new 0#u64
-  let a3 ← core.sync.atomic.AtomicUsizeAlign8Usize.new 0#usize
-  let a4 ← core.sync.atomic.AtomicBoolAlign1U8.new false
-  let i2 ← 0#u32 + 0#u32
-  let i3 ← lift (UScalar.cast .U32 i2)
-  let a5 ← core.sync.atomic.AtomicU32Align4U32.new i3
-  let bc ← smp.boot_claim.BootClaim.new
-  ok
-    {
-      cpu_id := a,
-      apic_id := a,
-      state := a1,
-      numa_node := 0#u32,
-      stack_base := a2,
-      stack_size := a3,
-      idle_cycles := a2,
-      total_cycles := a2,
-      current_pid := a,
-      idle := a4,
-      preempt_disable_count := a,
-      in_interrupt := a4,
-      last_error := a,
-      stage := a5,
-      in_service_seen := a,
-      boot_claim := bc
-    }
-
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuDescriptor}::state]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 173:4-175:5
-    Visibility: public -/
-def smp.types.CpuDescriptor.impl.state
-  (self : smp.types.CpuDescriptor) : Result smp.types.CpuState := do
-  let i ←
-    core.sync.atomic.AtomicU32Align4U32.load self.state
-      core.sync.atomic.Ordering.Acquire
-  let i1 ← lift (UScalar.cast .U8 i)
-  smp.types.CpuState.Insts.CoreConvertFromU8.from i1
-
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuDescriptor}::set_state]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 177:4-179:5
-    Visibility: public -/
-def smp.types.CpuDescriptor.set_state
-  (self : smp.types.CpuDescriptor) (state : smp.types.CpuState) :
-  Result Unit
-  := do
-  let state1 := read_discriminant state
-  let i ← lift (UScalar.cast .U32 state1)
-  core.sync.atomic.AtomicU32Align4U32.store self.state i
-    core.sync.atomic.Ordering.Release
-
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuDescriptor}::set_stage]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 182:4-184:5
-    Visibility: public -/
-def smp.types.CpuDescriptor.set_stage
-  (self : smp.types.CpuDescriptor) (stage : smp.types.Stage) :
-  Result Unit
-  := do
-  let stage1 := read_discriminant stage
-  let i ← lift (UScalar.cast .U32 stage1)
-  core.sync.atomic.AtomicU32Align4U32.store self.stage i
-    core.sync.atomic.Ordering.Release
-
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuDescriptor}::stage]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 186:4-188:5
-    Visibility: public -/
-def smp.types.CpuDescriptor.impl.stage
-  (self : smp.types.CpuDescriptor) : Result smp.types.Stage := do
-  let i ←
-    core.sync.atomic.AtomicU32Align4U32.load self.stage
-      core.sync.atomic.Ordering.Acquire
-  smp.types.Stage.from_u32 i
-
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuDescriptor}::is_online]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 190:4-192:5
-    Visibility: public -/
-def smp.types.CpuDescriptor.is_online
-  (self : smp.types.CpuDescriptor) : Result Bool := do
-  let cs ← smp.types.CpuDescriptor.impl.state self
-  smp.types.CpuState.Insts.CoreCmpPartialEqCpuState.eq cs
-    smp.types.CpuState.Online
-
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuDescriptor}::get_cpu_id]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 195:4-197:5
-    Visibility: public -/
-def smp.types.CpuDescriptor.get_cpu_id
-  (self : smp.types.CpuDescriptor) : Result Std.U32 := do
-  core.sync.atomic.AtomicU32Align4U32.load self.cpu_id
-    core.sync.atomic.Ordering.Acquire
-
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuDescriptor}::get_apic_id]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 200:4-202:5
-    Visibility: public -/
-def smp.types.CpuDescriptor.get_apic_id
-  (self : smp.types.CpuDescriptor) : Result Std.U32 := do
-  core.sync.atomic.AtomicU32Align4U32.load self.apic_id
-    core.sync.atomic.Ordering.Acquire
-
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuDescriptor}::set_identity]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 206:4-210:5
-    Visibility: public -/
-def smp.types.CpuDescriptor.set_identity
-  (self : smp.types.CpuDescriptor) (cpu_id : Std.U32) (apic_id : Std.U32)
-  (stack_size : Std.Usize) :
-  Result Unit
-  := do
-  core.sync.atomic.AtomicUsizeAlign8Usize.store self.stack_size stack_size
-    core.sync.atomic.Ordering.Relaxed
-  core.sync.atomic.AtomicU32Align4U32.store self.cpu_id cpu_id
-    core.sync.atomic.Ordering.Relaxed
-  core.sync.atomic.AtomicU32Align4U32.store self.apic_id apic_id
-    core.sync.atomic.Ordering.Release
-
-/-- [nonos_m_smp_types::smp::types::{impl core::fmt::Debug for nonos_m_smp_types::smp::types::CpuStats}::fmt]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 221:9-221:14
-    Visibility: public -/
-def smp.types.CpuStats.Insts.CoreFmtDebug.fmt
-  (self : smp.types.CpuStats) (f : core.fmt.Formatter) :
-  Result ((core.result.Result Unit core.fmt.Error) × core.fmt.Formatter)
-  := do
-  let dyn := Dyn.mk _ core.fmt.DebugU32 self.cpu_id
-  let dyn1 := Dyn.mk _ core.fmt.DebugU32 self.apic_id
-  let dyn2 := Dyn.mk _ smp.types.CpuState.Insts.CoreFmtDebug self.state
-  let dyn3 := Dyn.mk _ core.fmt.DebugU64 self.idle_cycles
-  let dyn4 := Dyn.mk _ core.fmt.DebugU64 self.total_cycles
-  let dyn5 :=
-    Dyn.mk _ (core.fmt.DebugShared core.fmt.DebugU32) self.current_pid
-  let values :=
-    Array.to_slice (Array.make 6#usize [ dyn, dyn1, dyn2, dyn3, dyn4, dyn5 ])
-  let s ←
-    lift (Array.to_slice
-      (Array.make 6#usize [
-        toStr "cpu_id", toStr "apic_id", toStr "state", toStr "idle_cycles",
-        toStr "total_cycles", toStr "current_pid"
-        ]))
-  core.fmt.Formatter.debug_struct_fields_finish f (toStr "CpuStats") s values
-
-/-- Trait implementation: [nonos_m_smp_types::smp::types::{impl core::fmt::Debug for nonos_m_smp_types::smp::types::CpuStats}]
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 221:9-221:14 -/
-@[reducible]
-def smp.types.CpuStats.Insts.CoreFmtDebug : core.fmt.Debug smp.types.CpuStats
-  := {
-  fmt := smp.types.CpuStats.Insts.CoreFmtDebug.fmt
-}
-
-/-- [nonos_m_smp_types::smp::types::{impl core::fmt::Debug for nonos_m_smp_types::smp::types::SmpStats}::fmt]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 213:9-213:14
-    Visibility: public -/
-def smp.types.SmpStats.Insts.CoreFmtDebug.fmt
-  (self : smp.types.SmpStats) (f : core.fmt.Formatter) :
-  Result ((core.result.Result Unit core.fmt.Error) × core.fmt.Formatter)
-  := do
-  let dyn := Dyn.mk _ core.fmt.DebugUsize self.cpu_count
-  let dyn1 := Dyn.mk _ core.fmt.DebugUsize self.cpus_online
-  let dyn2 := Dyn.mk _ core.fmt.DebugU32 self.bsp_apic_id
-  let dyn3 :=
-    Dyn.mk _ (core.fmt.DebugShared (core.fmt.DebugVec
-      smp.types.CpuStats.Insts.CoreFmtDebug)) self.per_cpu
-  core.fmt.Formatter.debug_struct_field4_finish f (toStr "SmpStats") (toStr
-    "cpu_count") dyn (toStr "cpus_online") dyn1 (toStr "bsp_apic_id") dyn2
-    (toStr "per_cpu") dyn3
-
-/-- Trait implementation: [nonos_m_smp_types::smp::types::{impl core::fmt::Debug for nonos_m_smp_types::smp::types::SmpStats}]
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 213:9-213:14 -/
-@[reducible]
-def smp.types.SmpStats.Insts.CoreFmtDebug : core.fmt.Debug smp.types.SmpStats
-  := {
-  fmt := smp.types.SmpStats.Insts.CoreFmtDebug.fmt
-}
-
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuStats}::cpu_id]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 233:4-235:5
-    Visibility: public -/
-def smp.types.CpuStats.impl.cpu_id
-  (self : smp.types.CpuStats) : Result Std.U32 := do
-  ok self.cpu_id
-
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuStats}::apic_id]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 238:4-240:5
-    Visibility: public -/
-def smp.types.CpuStats.impl.apic_id
-  (self : smp.types.CpuStats) : Result Std.U32 := do
-  ok self.apic_id
-
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuStats}::state]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 243:4-245:5
-    Visibility: public -/
-def smp.types.CpuStats.impl.state
-  (self : smp.types.CpuStats) : Result smp.types.CpuState := do
-  ok self.state
-
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuStats}::idle_cycles]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 248:4-250:5
-    Visibility: public -/
-def smp.types.CpuStats.impl.idle_cycles
-  (self : smp.types.CpuStats) : Result Std.U64 := do
-  ok self.idle_cycles
-
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuStats}::total_cycles]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 253:4-255:5
-    Visibility: public -/
-def smp.types.CpuStats.impl.total_cycles
-  (self : smp.types.CpuStats) : Result Std.U64 := do
-  ok self.total_cycles
-
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuStats}::current_pid]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 258:4-260:5
-    Visibility: public -/
-def smp.types.CpuStats.impl.current_pid
-  (self : smp.types.CpuStats) : Result Std.U32 := do
-  ok self.current_pid
-
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::SmpStats}::cpu_count]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 265:4-267:5
-    Visibility: public -/
-def smp.types.SmpStats.impl.cpu_count
-  (self : smp.types.SmpStats) : Result Std.Usize := do
-  ok self.cpu_count
-
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::SmpStats}::cpus_online]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 270:4-272:5
-    Visibility: public -/
-def smp.types.SmpStats.impl.cpus_online
-  (self : smp.types.SmpStats) : Result Std.Usize := do
-  ok self.cpus_online
-
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::SmpStats}::bsp_apic_id]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 275:4-277:5
-    Visibility: public -/
-def smp.types.SmpStats.impl.bsp_apic_id
-  (self : smp.types.SmpStats) : Result Std.U32 := do
-  ok self.bsp_apic_id
 
 end nonos_m_smp_types
