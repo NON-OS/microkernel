@@ -1,6 +1,6 @@
 use alloc::vec::Vec;
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use super::{
     build_request, reply::decode_status, BOOT_REPLY_TIMEOUT_MS, CALL_REPLY_TIMEOUT_MS, ETIMEDOUT,
@@ -36,14 +36,7 @@ pub(crate) fn call_within(
     let mut tx = Vec::with_capacity(NCMP_HDR_LEN + payload.len());
     build_request(&mut tx, op, request_id, payload);
     let mut rx = [0u8; NCMP_HDR_LEN + 4];
-    let rc = mk_ipc_call_timeout(
-        compositor_port as u64,
-        tx.as_ptr(),
-        tx.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        timeout_ms,
-    );
+    let rc = ipc_call(compositor_port as u64, &tx, &mut rx[..], timeout_ms);
     if rc == ETIMEDOUT {
         return Err(TIMED_OUT);
     }

@@ -16,18 +16,13 @@
 
 use core::ptr;
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 use super::proto::SERVICE_NAME;
 
 pub fn lookup_catalog() -> Option<u32> {
     let mut port: u32 = 0;
-    let rc = mk_service_lookup(
-        SERVICE_NAME.as_ptr(),
-        SERVICE_NAME.len(),
-        &mut port as *mut u32,
-        ptr::null_mut(),
-    );
+    let rc = service_lookup_into(&SERVICE_NAME, Some(&mut port), None);
     if rc != 0 || port == 0 {
         return None;
     }

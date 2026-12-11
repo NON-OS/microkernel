@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 use nonos_policy_proto::{Field, Header, E_OK, HDR_LEN, IPC_PAYLOAD_MAX, KIND_U8, OP_GET};
 
 const REPLY_TIMEOUT_MS: u64 = 200;
@@ -29,14 +29,10 @@ pub fn get_wallpaper(policy_port: u32) -> Option<u8> {
         payload_len: 0,
     };
     req.encode(&mut buf[..HDR_LEN]);
-    let n = mk_ipc_call_timeout(
-        policy_port as u64,
-        buf.as_ptr(),
-        HDR_LEN,
-        buf.as_mut_ptr(),
-        buf.len(),
-        REPLY_TIMEOUT_MS,
-    );
+    // The request is copied out: the answer is written over the same buffer.
+    let mut head = [0u8; HDR_LEN];
+    head.copy_from_slice(&buf[..HDR_LEN]);
+    let n = ipc_call(policy_port as u64, &head, &mut buf[..], REPLY_TIMEOUT_MS);
     if n <= 0 || (n as usize) < HDR_LEN + 1 {
         return None;
     }

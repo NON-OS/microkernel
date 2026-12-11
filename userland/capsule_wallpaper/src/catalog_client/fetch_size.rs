@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use super::proto::{Header, E_OK, HDR_LEN, IPC_PAYLOAD_MAX, OP_GET_SIZE};
 
@@ -22,14 +22,10 @@ pub fn fetch_size(catalog_port: u32, index: u32) -> Option<u32> {
     let mut buf = [0u8; IPC_PAYLOAD_MAX];
     let req = Header { op: OP_GET_SIZE, status: 0, index, offset: 0, payload_len: 0 };
     req.encode(&mut buf[..HDR_LEN]);
-    let n = mk_ipc_call_timeout(
-        catalog_port as u64,
-        buf.as_ptr(),
-        HDR_LEN,
-        buf.as_mut_ptr(),
-        buf.len(),
-        super::budget::SIZE_MS,
-    );
+    // The request is copied out: the answer is written over the same buffer.
+    let mut head = [0u8; HDR_LEN];
+    head.copy_from_slice(&buf[..HDR_LEN]);
+    let n = ipc_call(catalog_port as u64, &head, &mut buf[..], super::budget::SIZE_MS);
     if n <= 0 || (n as usize) < HDR_LEN + 4 {
         return None;
     }

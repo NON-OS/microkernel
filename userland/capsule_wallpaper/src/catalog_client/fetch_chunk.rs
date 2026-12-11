@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use super::proto::{Header, CHUNK_MAX, E_OK, HDR_LEN, OP_GET_CHUNK};
 
@@ -27,14 +27,10 @@ pub fn fetch_chunk(
 ) -> Option<u32> {
     let req = Header { op: OP_GET_CHUNK, status: 0, index, offset, payload_len: 0 };
     req.encode(buf.get_mut(..HDR_LEN)?);
-    let n = mk_ipc_call_timeout(
-        catalog_port as u64,
-        buf.as_ptr(),
-        HDR_LEN,
-        buf.as_mut_ptr(),
-        buf.len(),
-        timeout_ms,
-    );
+    // The request is copied out: the answer is written over the same buffer.
+    let mut head = [0u8; HDR_LEN];
+    head.copy_from_slice(&buf[..HDR_LEN]);
+    let n = ipc_call(catalog_port as u64, &head, &mut buf[..], timeout_ms);
     if n <= 0 || (n as usize) < HDR_LEN {
         return None;
     }
