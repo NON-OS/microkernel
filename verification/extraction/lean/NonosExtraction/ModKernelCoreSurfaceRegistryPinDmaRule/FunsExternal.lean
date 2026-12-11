@@ -18,13 +18,3 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_kernel_core_surface_registry_pin_dma_rule
 
-/-- [alloc::vec::{alloc::vec::Vec<T>}::retain]:
-    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 2485:4-2487:29
-    Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::retain]
-    Visibility: public -/
-@[rust_fun "alloc::vec::{alloc::vec::Vec<@T>}::retain"]
-axiom alloc.vec.Vec.retain
-  {T : Type} (A : Type) {F : Type} (coreopsfunctionFnMutFTupleShared0TBoolInst
-  : core.ops.function.FnMut F T Bool) :
-  alloc.vec.Vec T → F → Result (alloc.vec.Vec T)
-

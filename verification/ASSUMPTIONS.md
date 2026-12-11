@@ -104,7 +104,6 @@ have no detector. This file is one list by design, so it is longer than the
 | `lean-axiom:alloc.vec.Vec.Insts.CoreCmpPartialEqSlice.eq` | lean-axiom | the Aeneas opaque model of `alloc.vec.Vec.Insts.CoreCmpPartialEqSlice.eq`, an axiom of the extracted module ModHardwareBrokerReservedWire. |
 | `lean-axiom:alloc.vec.Vec.Insts.CoreHashHash.hash` | lean-axiom | the Aeneas opaque model of `alloc.vec.Vec.Insts.CoreHashHash.hash`, an axiom of the extracted module ModServicesLifecycleTripRows. |
 | `lean-axiom:alloc.vec.Vec.is_empty` | lean-axiom | the Aeneas opaque model of `Vec::is_empty`, an axiom of the extracted modules CapabilitiesChainChain, X8664UefiSignatureTypes, X8664UefiVariableVariable. |
-| `lean-axiom:alloc.vec.Vec.retain` | lean-axiom | the Aeneas opaque model of `alloc.vec.Vec.retain`, an axiom of the extracted modules ModHardwareBrokerAcpiPlatformPaths, ModKernelCoreSurfaceRegistryPinDmaRule, ModKernelCoreSurfaceRegistryShareRightsRule and 2 more. |
 | `lean-axiom:alloc.vec.Vec.try_reserve` | lean-axiom | the Aeneas opaque model of `alloc.vec.Vec.try_reserve`, an axiom of the extracted modules ModHardwareBrokerAcpiCpuStore, ModHardwareBrokerAcpiThermalLimitRule. |
 | `lean-axiom:alloc.vec.Vec.try_reserve_exact` | lean-axiom | the Aeneas opaque model of `alloc.vec.Vec.try_reserve_exact`, an axiom of the extracted module ModCryptoUtilArgon2Memory. |
 | `lean-axiom:arch.aarch64.acpi.pcct.Pcct.Insts.CoreCmpPartialEqPcct.ne` | lean-axiom | the Aeneas opaque model of `arch.aarch64.acpi.pcct.Pcct.Insts.CoreCmpPartialEqPcct.ne`, an axiom of the extracted module ModArchAarch64AcpiPcct. |
@@ -219,7 +218,6 @@ have no detector. This file is one list by design, so it is longer than the
 | `lean-axiom:core.mem.maybe_uninit.MaybeUninit` | lean-axiom | the Aeneas opaque model of `core.mem.maybe_uninit.MaybeUninit`, an axiom of the extracted module ModUserspaceCapsuleLinuxTerminalTier. |
 | `lean-axiom:core.mem.size_of` | lean-axiom | the Aeneas opaque model of `size_of`, an axiom of the extracted modules AcpiTablesMadtHeader, Elf, X8664AcpiTablesMcfgTypes and 1 more. |
 | `lean-axiom:core.mem.size_of_val` | lean-axiom | the Aeneas opaque model of `core.mem.size_of_val`, an axiom of the extracted module ModLogBackendRamBuffer. |
-| `lean-axiom:core.mem.take` | lean-axiom | the Aeneas opaque model of `core.mem.take`, an axiom of the extracted modules ModKernelCoreSurfaceRegistryInputRingTake, ModServicesLifecycleTripTurn. |
 | `lean-axiom:core.num.U32.is_power_of_two` | lean-axiom | the Aeneas opaque model of `u32::is_power_of_two`, an axiom of the extracted modules ClientLbaMap, GptArray. |
 | `lean-axiom:core.num.U32.is_power_of_two` | lean-axiom | the Aeneas opaque model of `u32::is_power_of_two`, an axiom of the extracted modules ClientLbaMap, GptArray. |
 | `lean-axiom:core.num.U64.div_ceil` | lean-axiom | the Aeneas opaque model of `u64::div_ceil`, an axiom of the extracted module GptArray. |

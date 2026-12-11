@@ -65,14 +65,3 @@ axiom core.iter.traits.iterator.Iterator.find.default
   (opsfunctionFnMutPTupleShared0Clause0_ItemBoolInst : core.ops.function.FnMut
   P Clause0_Item Bool) :
   Self → P → Result ((Option Clause0_Item) × Self)
-
-/-- [alloc::vec::{alloc::vec::Vec<T>}::retain]:
-    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 2485:4-2487:29
-    Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::retain]
-    Visibility: public -/
-@[rust_fun "alloc::vec::{alloc::vec::Vec<@T>}::retain"]
-axiom alloc.vec.Vec.retain
-  {T : Type} (A : Type) {F : Type} (coreopsfunctionFnMutFTupleShared0TBoolInst
-  : core.ops.function.FnMut F T Bool) :
-  alloc.vec.Vec T → F → Result (alloc.vec.Vec T)
-

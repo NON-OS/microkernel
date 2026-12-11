@@ -18,15 +18,6 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_services_lifecycle_trip_turn
 
-/-- [core::mem::take]:
-    Source: '/rustc/library/core/src/mem/mod.rs', lines 849:0-849:56
-    Name pattern: [core::mem::take]
-    Visibility: public -/
-@[rust_fun "core::mem::take"]
-axiom core.mem.take
-  {T : Type} (defaultDefaultInst : core.default.Default T) :
-  T → Result (T × T)
-
 /-- [core::ops::function::impls::{impl core::ops::function::FnOnce<A, Clause0_Clause0_Clause0_Output> for &'_0 F}::call_once]:
     Source: '/rustc/library/core/src/ops/function.rs', lines 286:8-286:67
     Name pattern: [core::ops::function::impls::{core::ops::function::FnOnce<&'0 @F, @A, @Clause0_Clause0_Clause0_Output>}::call_once]
@@ -37,16 +28,6 @@ axiom Shared0F.Insts.CoreOpsFunctionFnOnce.call_once
   {A : Type} {F : Type} {Clause0_Clause0_Clause0_Output : Type} (FnInst :
   core.ops.function.Fn F A Clause0_Clause0_Clause0_Output) :
   F → A → Result Clause0_Clause0_Clause0_Output
-
-/-- [alloc::vec::{alloc::vec::Vec<T>}::retain]:
-    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 2485:4-2487:29
-    Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::retain]
-    Visibility: public -/
-@[rust_fun "alloc::vec::{alloc::vec::Vec<@T>}::retain"]
-axiom alloc.vec.Vec.retain
-  {T : Type} (A : Type) {F : Type} (coreopsfunctionFnMutFTupleShared0TBoolInst
-  : core.ops.function.FnMut F T Bool) :
-  alloc.vec.Vec T → F → Result (alloc.vec.Vec T)
 
 /-- [alloc::vec::{alloc::vec::Vec<T>}::is_empty]:
     Source: '/rustc/library/alloc/src/vec/mod.rs', lines 3085:4-3085:40

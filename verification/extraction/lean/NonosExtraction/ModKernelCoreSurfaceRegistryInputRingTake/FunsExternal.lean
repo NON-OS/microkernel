@@ -18,12 +18,3 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_kernel_core_surface_registry_input_ring_take
 
-/-- [core::mem::take]:
-    Source: '/rustc/library/core/src/mem/mod.rs', lines 849:0-849:56
-    Name pattern: [core::mem::take]
-    Visibility: public -/
-@[rust_fun "core::mem::take"]
-axiom core.mem.take
-  {T : Type} (defaultDefaultInst : core.default.Default T) :
-  T → Result (T × T)
-
