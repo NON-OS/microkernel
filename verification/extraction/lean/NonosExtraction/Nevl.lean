@@ -86,6 +86,25 @@ def bytes.Cursor.array
         (Array Std.U8 N) (core.convert.FromSame error.LogError) residual
     ok (r1, self1)
 
+/-- [nonos_nevl::bytes::{nonos_nevl::bytes::Cursor<'a>}::u8]:
+    Source: 'src/../../../../userland/nonos_eventlog/src/bytes.rs', lines 46:4-48:5
+    Visibility: public -/
+def bytes.Cursor.u8
+  (self : bytes.Cursor) :
+  Result ((core.result.Result Std.U8 error.LogError) × bytes.Cursor)
+  := do
+  let (r, self1) ← bytes.Cursor.array 1#usize self
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let i ← Array.index_usize val 0#usize
+    ok (core.result.Result.Ok i, self1)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    let r1 ←
+      core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+        Std.U8 (core.convert.FromSame error.LogError) residual
+    ok (r1, self1)
+
 /-- [nonos_nevl::bytes::{nonos_nevl::bytes::Cursor<'a>}::u16]:
     Source: 'src/../../../../userland/nonos_eventlog/src/bytes.rs', lines 50:4-52:5
     Visibility: public -/
@@ -362,8 +381,105 @@ def record.RecordHead.decode
     core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
       record.RecordHead (core.convert.FromSame error.LogError) residual
 
+/-- [nonos_nevl::body::receipt::Admission]
+    Source: 'src/body/../../../../../userland/nonos_eventlog/src/body/byte_enum.rs', lines 24:8-26:9
+    Visibility: public -/
+@[discriminant u8 [1,2,3,4]]
+inductive body.receipt.Admission where
+| Vendor : body.receipt.Admission
+| PathOnly : body.receipt.Admission
+| DeveloperRoot : body.receipt.Admission
+| LocalBuild : body.receipt.Admission
+
+/-- [nonos_nevl::body::receipt::{nonos_nevl::body::receipt::Admission}::from_u8]:
+    Source: 'src/body/../../../../../userland/nonos_eventlog/src/body/byte_enum.rs', lines 29:12-34:13
+    Visibility: public -/
+def body.receipt.Admission.from_u8
+  (v : Std.U8) :
+  Result (core.result.Result body.receipt.Admission error.LogError)
+  := do
+  match v with
+  | 1#uscalar => ok (core.result.Result.Ok body.receipt.Admission.Vendor)
+  | 2#uscalar => ok (core.result.Result.Ok body.receipt.Admission.PathOnly)
+  | 3#uscalar =>
+    ok (core.result.Result.Ok body.receipt.Admission.DeveloperRoot)
+  | 4#uscalar => ok (core.result.Result.Ok body.receipt.Admission.LocalBuild)
+  | _ => ok (core.result.Result.Err error.LogError.BadValue)
+
+/-- [nonos_nevl::body::receipt::Receipt]
+    Source: 'src/body/../../../../../userland/nonos_eventlog/src/body/receipt.rs', lines 41:0-45:1
+    Visibility: public -/
+structure body.receipt.Receipt where
+  id : Array Std.U8 32#usize
+  elf_digest : Array Std.U8 32#usize
+  admission : body.receipt.Admission
+
+/-- [nonos_nevl::body::receipt::{nonos_nevl::body::receipt::Receipt}::encode]:
+    Source: 'src/body/../../../../../userland/nonos_eventlog/src/body/receipt.rs', lines 48:4-52:5
+    Visibility: public -/
+def body.receipt.Receipt.encode
+  (self : body.receipt.Receipt) (out : alloc.vec.Vec Std.U8) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  let s ← lift (Array.to_slice self.id)
+  let out1 ← alloc.vec.Vec.extend_from_slice core.clone.CloneU8 out s
+  let s1 ← lift (Array.to_slice self.elf_digest)
+  let out2 ← alloc.vec.Vec.extend_from_slice core.clone.CloneU8 out1 s1
+  let i := read_discriminant self.admission
+  let i1 ← lift (UScalar.cast .U8 i)
+  alloc.vec.Vec.push out2 i1
+
+/-- [nonos_nevl::body::receipt::{nonos_nevl::body::receipt::Receipt}::decode]:
+    Source: 'src/body/../../../../../userland/nonos_eventlog/src/body/receipt.rs', lines 54:4-60:5
+    Visibility: public -/
+def body.receipt.Receipt.decode
+  (c : bytes.Cursor) :
+  Result ((core.result.Result body.receipt.Receipt error.LogError) ×
+    bytes.Cursor)
+  := do
+  let (r, c1) ← bytes.Cursor.array 32#usize c
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let (r1, c2) ← bytes.Cursor.array 32#usize c1
+    let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+    match cf1 with
+    | core.ops.control_flow.ControlFlow.Continue val1 =>
+      let (r2, c3) ← bytes.Cursor.u8 c2
+      let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+      match cf2 with
+      | core.ops.control_flow.ControlFlow.Continue val2 =>
+        let r3 ← body.receipt.Admission.from_u8 val2
+        let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
+        match cf3 with
+        | core.ops.control_flow.ControlFlow.Continue val3 =>
+          ok (core.result.Result.Ok
+            { id := val, elf_digest := val1, admission := val3 }, c3)
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          let r4 ←
+            core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+              body.receipt.Receipt (core.convert.FromSame error.LogError)
+              residual
+          ok (r4, c3)
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        let r3 ←
+          core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+            body.receipt.Receipt (core.convert.FromSame error.LogError)
+            residual
+        ok (r3, c3)
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      let r2 ←
+        core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+          body.receipt.Receipt (core.convert.FromSame error.LogError) residual
+      ok (r2, c2)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    let r1 ←
+      core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+        body.receipt.Receipt (core.convert.FromSame error.LogError) residual
+    ok (r1, c1)
+
 /-- [nonos_nevl::record_head_decode]:
-    Source: 'src/lib.rs', lines 35:0-37:1
+    Source: 'src/lib.rs', lines 38:0-40:1
     Visibility: public -/
 def record_head_decode
   (input : Slice Std.U8) :
@@ -372,14 +488,33 @@ def record_head_decode
   record.RecordHead.decode input
 
 /-- [nonos_nevl::record_head_to_bytes]:
-    Source: 'src/lib.rs', lines 39:0-41:1
+    Source: 'src/lib.rs', lines 42:0-44:1
     Visibility: public -/
 def record_head_to_bytes
   (head : record.RecordHead) : Result (Array Std.U8 24#usize) := do
   record.RecordHead.to_bytes head
 
+/-- [nonos_nevl::receipt_encode]:
+    Source: 'src/lib.rs', lines 46:0-48:1
+    Visibility: public -/
+def receipt_encode
+  (r : body.receipt.Receipt) (out : alloc.vec.Vec Std.U8) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  body.receipt.Receipt.encode r out
+
+/-- [nonos_nevl::receipt_decode]:
+    Source: 'src/lib.rs', lines 50:0-54:1
+    Visibility: public -/
+def receipt_decode
+  (c : bytes.Cursor) :
+  Result ((core.result.Result body.receipt.Receipt error.LogError) ×
+    bytes.Cursor)
+  := do
+  body.receipt.Receipt.decode c
+
 /-- [nonos_nevl::header_decode]:
-    Source: 'src/lib.rs', lines 43:0-45:1
+    Source: 'src/lib.rs', lines 56:0-58:1
     Visibility: public -/
 def header_decode
   (input : Slice Std.U8) :

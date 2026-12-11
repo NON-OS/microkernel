@@ -30,6 +30,9 @@ pub mod limits;
 #[path = "../../../../userland/nonos_eventlog/src/record.rs"]
 pub mod record;
 
+/// The receipt body, at the path it has in the event log crate.
+pub mod body;
+
 pub use limits::{MAX_BODY, MAX_TEXT};
 
 pub fn record_head_decode(input: &[u8]) -> Result<record::RecordHead, error::LogError> {
@@ -38,6 +41,16 @@ pub fn record_head_decode(input: &[u8]) -> Result<record::RecordHead, error::Log
 
 pub fn record_head_to_bytes(head: &record::RecordHead) -> [u8; 24] {
     head.to_bytes()
+}
+
+pub fn receipt_encode(r: &body::receipt::Receipt, out: &mut alloc::vec::Vec<u8>) {
+    r.encode(out)
+}
+
+pub fn receipt_decode(
+    c: &mut bytes::Cursor<'_>,
+) -> Result<body::receipt::Receipt, error::LogError> {
+    body::receipt::Receipt::decode(c)
 }
 
 pub fn header_decode(input: &[u8]) -> Result<header::LogHeader, error::LogError> {
