@@ -35,6 +35,10 @@ pub fn run() -> i32 {
     for d in disks {
         println!("{}", line(d));
     }
+    let shared = |d: &Disk| disks.iter().filter(|e| e.confirm_word() == d.confirm_word()).count();
+    if disks.iter().any(|d| d.fault.is_none() && shared(d) > 1) {
+        println!("two disks answer to one word above: install write refuses that word");
+    }
     println!();
     println!("install write <word> erases that disk and installs the running image.");
     0

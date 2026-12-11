@@ -44,3 +44,16 @@ pub fn bus_word(bus: &str, instance: u8, unit: u16) -> String {
     }
     word
 }
+
+/// Which disk answers to `word`, given the word of each disk in order: Ok with
+/// its index when exactly one does, Err with how many do otherwise (none,
+/// or several). Serials can share their last four characters, and a word
+/// two disks answer to would erase whichever came first (NKA-2026-134).
+pub fn the_one(words: impl IntoIterator<Item = String>, word: &str) -> Result<usize, usize> {
+    let mut answering = words.into_iter().enumerate().filter(|(_, w)| w == word).map(|(i, _)| i);
+    match (answering.next(), answering.count()) {
+        (Some(at), 0) => Ok(at),
+        (Some(_), more) => Err(1 + more),
+        (None, _) => Err(0),
+    }
+}

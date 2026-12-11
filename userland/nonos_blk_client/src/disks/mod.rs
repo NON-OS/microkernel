@@ -37,3 +37,4 @@ pub use contents::Contents;
 pub use installed::running_installed;
 pub use scan::{scan, survey};
 pub use survey::{Disk, Survey};
+pub use word::the_one;

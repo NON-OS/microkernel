@@ -24,3 +24,4 @@ mod units_tests;
 mod units_walk_tests;
 mod vmd_ids_tests;
 mod wire_names_tests;
+mod word_one_tests;

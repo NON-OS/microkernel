@@ -19,7 +19,7 @@
 //! print the receipt, ask about the TPM, restart if asked. The plan comes first, so a disk too
 //! small is refused before a word is typed and what is written was shown.
 
-use nonos_blk_client::scan;
+use nonos_blk_client::{scan, the_one};
 use nonos_disk::{gather, Plan, ENTROPY_BYTES};
 use nonos_libc::crypto_random;
 
@@ -30,9 +30,19 @@ use super::source::Image;
 
 pub fn run(word: &str, yes: bool, reboot: bool) -> i32 {
     let disks = scan();
-    let Some(d) = disks.iter().find(|d| d.confirm_word() == word) else {
-        eprintln!("install: no disk answers to {word}; run `install` for the list");
-        return 2;
+    let d = match the_one(disks.iter().map(|d| d.confirm_word()), word) {
+        Ok(at) => &disks[at],
+        Err(0) => {
+            eprintln!("install: no disk answers to {word}; run `install` for the list");
+            return 2;
+        }
+        Err(n) => {
+            eprintln!("install: {n} disks answer to {word}, so none is chosen; nothing written:");
+            for d in disks.iter().filter(|d| d.confirm_word() == word) {
+                eprintln!("  {}", super::list::line(d));
+            }
+            return 2;
+        }
     };
     let Some(device) = d.device else {
         let why = d.fault.as_deref().unwrap_or("it has no working driver");
