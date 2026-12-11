@@ -21,6 +21,9 @@ lanes never booted on a KVM host for that. These tests read the build
 scripts and the definition of the shell, so each fails on the tree that broke."""
 
 import re
+import subprocess
+import tarfile
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -81,6 +84,40 @@ class LinuxGuestCompiler(unittest.TestCase):
         guests = (self.GUESTS / "Guests.mk").read_text()
         rule = next(l for l in guests.splitlines() if "-shared" in l)
         self.assertIn("-Wl,-soname,libprobe.so", rule)
+
+
+class CpythonSource(unittest.TestCase):
+    """A make lane killed with its siblings stopped the CPython build while
+    it unpacked, and left src/Python-3.14.10 without configure; every later
+    run took the directory for the unpacked source. The unpack in build.sh,
+    run here on a small tarball over such a directory, has to finish it."""
+
+    def unpack_block(self):
+        script = (ROOT / "userland/nonos_cpython/build.sh").read_text()
+        start = script.index('SRC="$OUT/src/Python-$PY"')
+        end = script.index("\nfi\n", start) + len("\nfi\n")
+        return script[start:end]
+
+    def test_a_half_unpacked_source_is_unpacked_again(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            top = d / "Python-0"
+            top.mkdir()
+            (top / "configure").write_text("#!/bin/sh\n")
+            tar = d / "Python-0.tar.xz"
+            with tarfile.open(tar, "w:xz") as t:
+                t.add(top, arcname="Python-0")
+            out, here = d / "out", d / "here"
+            (here / "patches").mkdir(parents=True)
+            # What the stopped run left: the directory, and no configure.
+            (out / "src/Python-0/Lib").mkdir(parents=True)
+            env = {"OUT": str(out), "PY": "0", "PY_TAR": str(tar), "HERE": str(here),
+                   "PATH": "/usr/bin:/bin"}
+            body = "set -e\nshopt -s nullglob\n" + self.unpack_block()
+            for _ in range(2):  # and a second run leaves it as it is
+                subprocess.run(["bash", "-c", body], env=env, check=True)
+                self.assertTrue((out / "src/Python-0/configure").is_file())
+            self.assertFalse((out / "src/Python-0.part").exists())
 
 
 if __name__ == "__main__":

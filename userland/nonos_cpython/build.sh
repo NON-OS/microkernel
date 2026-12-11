@@ -103,15 +103,22 @@ fetch "https://sourceware.org/pub/bzip2/bzip2-$BZIP2.tar.gz" "$BZIP2_TAR" "$BZIP
 fetch "https://github.com/facebook/zstd/releases/download/v$ZSTD/zstd-$ZSTD.tar.gz" "$ZSTD_TAR" "$ZSTD_SHA"
 
 SRC="$OUT/src/Python-$PY"
-if [ ! -d "$SRC" ]; then
-	mkdir -p "$OUT/src"
-	tar -xJf "$PY_TAR" -C "$OUT/src"
+# The source is unpacked and patched beside its place, then moved there whole
+# with a mark that it is done: a run stopped part-way (a make lane killed with
+# its siblings) once left a directory without configure, which every later
+# run took for the unpacked source.
+if [ ! -f "$SRC/.nonos-unpacked" ]; then
+	rm -rf "$SRC" "$SRC.part"
+	mkdir -p "$SRC.part"
+	tar -xJf "$PY_TAR" -C "$SRC.part" --strip-components=1
 	# What NONOS needs changed in CPython itself, each patch saying why.
 	# Each takes effect only under __NONOS__ (CPPFLAGS below), so the build
 	# the python of the machine, built from the same tree, is unchanged.
 	for p in "$HERE"/patches/*.patch; do
-		patch -d "$SRC" -p1 --forward --quiet < "$p"
+		patch -d "$SRC.part" -p1 --forward --quiet < "$p"
 	done
+	touch "$SRC.part/.nonos-unpacked"
+	mv "$SRC.part" "$SRC"
 fi
 
 # The standard library landmarks under $OUT/lib (os.py, lib-dynload) are
