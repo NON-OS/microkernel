@@ -53,7 +53,14 @@ connect to `1.1.1.1:443`, and fails on any of:
 - the outside address answering.
 
 `tools/nonos-nsh-lane client honest|tampered NSH FLAG...` runs `nsh` in the
-namespace, dialling `vault.lane:2222`, and judges what it says:
+namespace and judges what it says. With loose files it dials
+`vault.lane:2222`, a name only the hosts file of the namespace knows. With
+`--policy FILE --anchor HEX --state DIR` among the flags it passes no
+`--connect`: nsh dials the address the signed client policy names, and no
+name is resolved at all ([nsh-v1-client-policy.md](nsh-v1-client-policy.md)).
+`plan.py` `client_policy` gives the `nsh-enrol client-policy` command that
+names vault at `10.77.0.2` port 2222; `tools/nonos-nsh-lane plan` prints it
+with placeholders for the key, fleet, authority and releases.
 
 | vault | nsh must |
 |---|---|

@@ -61,11 +61,16 @@ def judge(out, l=Lane()):
 
 
 def client(nsh, files, l=Lane(), handshake=300):
-    """nsh in the namespace, dialling vault by the name only its hosts file
-    knows. `files` are the flags of nsh itself (fleet, authority, releases, key,
-    grant), as nsh-vps-runbook.md gives them."""
-    return NS(l) + [nsh, "--connect", f"{l.vault_name}:{l.port}", "--host", l.vault_name,
-                    "--handshake", str(handshake)] + list(files)
+    """nsh in the namespace, for vault. `files` are the flags of nsh itself.
+    With `--policy`, `--anchor` and `--state` among them, nsh dials the
+    address the signed client policy names and resolves no name at all;
+    otherwise the loose files (fleet, authority, releases, key, grant, as
+    nsh-vps-runbook.md gives them) and vault by the name only the hosts file
+    of the namespace knows."""
+    signed = "--policy" in files
+    dial = [] if signed else ["--connect", f"{l.vault_name}:{l.port}"]
+    return NS(l) + [nsh] + dial + ["--host", l.vault_name,
+                                   "--handshake", str(handshake)] + list(files)
 
 
 # The refusal names nsh prints in brackets (nsh-v1-refusals.md). An honest
