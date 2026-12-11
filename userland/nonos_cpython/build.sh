@@ -23,6 +23,10 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 OUT="${1:-$ROOT/target/nonos_cpython}"
 CC_NONOS="${NONOS_CC:-$ROOT/target/nonos_musl/nonos-cc}"
+# Both made absolute: the steps below run from inside the trees they build.
+mkdir -p "$OUT"
+OUT="$(cd "$OUT" && pwd)"
+case "$CC_NONOS" in /*) ;; *) CC_NONOS="$PWD/$CC_NONOS" ;; esac
 JOBS="${JOBS:-2}"
 
 # CPython 3.14.10. Python releases are signed with Sigstore, not GPG: the
