@@ -33,6 +33,7 @@ pub mod quoted;
 pub mod registration;
 pub mod sealed;
 pub mod statement;
+pub mod vault;
 
 pub use calls::{buy, buy_escrowed, claim_bounty, list, register, register_bound};
 pub use listing::Listing;
@@ -41,3 +42,4 @@ pub use quoted::{signature_rs, DocFields, Quoted};
 pub use registration::{Posture, Registration};
 pub use sealed::{seal, set_seal_key, Sealed, SEALED_TOPIC};
 pub use statement::Statement;
+pub use vault::{open_vault, seal_vault, vault_commit, Vault, VaultWrong};

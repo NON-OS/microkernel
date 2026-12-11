@@ -20,7 +20,9 @@
 //! A juror reads its wrap from that log and from nothing looser.
 
 use nonos_nox_work::abi::{encode, Arg};
-use nonos_nox_work::{seal, set_seal_key, Sealed, SEALED_TOPIC};
+use nonos_nox_work::{seal, set_seal_key, vault_commit, Sealed, SEALED_TOPIC};
+
+mod host;
 
 const FIXTURE: &str = include_str!("fixtures/sealed_calls.txt");
 
@@ -62,6 +64,7 @@ fn the_calls_and_the_log_are_the_contracts() {
         ("seal", seal(&[0x99; 32], &[0x77; 32], &refs)),
         ("sealed_topic", SEALED_TOPIC.to_vec()),
         ("sealed_data", log_data()),
+        ("vault_commit", vault_commit(&host::Host, &[0x99; 32], &[0x55; 32], &[0x66; 32]).to_vec()),
     ];
     let want: String = lines.iter().map(|(n, b)| format!("{n} {}\n", hex(b))).collect();
     assert_eq!(FIXTURE, want, "regenerate the fixture from this output:\n{want}");

@@ -15,6 +15,8 @@ crate-type = ["rlib"]
 nonos_hash = { path = "../nonos_hash" }
 nonos_marketplace_abi = { path = "../marketplace_abi" }
 nonos_nox_config = { path = "../nonos_nox_config" }
+# The test vault ChaCha20-Poly1305 (JURY-EVIDENCE.md, bounties).
+nonos_seal = { path = "../nonos_seal" }
 
 # keccak-256 on the host, so every hash is checked against an independent
 # implementation.
