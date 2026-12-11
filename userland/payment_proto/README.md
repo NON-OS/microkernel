@@ -12,7 +12,9 @@ meter and every caller: `no_std`, alloc only, no syscalls.
   `OpenConfirm`; TOPUP `TopUp` and CLOSE `Close`; BUY `BuyStart`
   (`0 | chain_id u64 | listing_id[32] | price u128`) and `BuyConfirm`
   (`1 |` the same `| buyTx[32]`), read by `parse_buy`.
-- Ops 1 to 14, and every status the meter answers, its own below -1000:
+- OWNED `OwnedAsk` (`chain_id u64 | listing_id[32]`) and `OwnedReply`
+  (`order_id[32] | meter[20]`).
+- Ops 1 to 23, and every status the meter answers, its own below -1000:
   ENOPERSIST, EFROZEN and EGAS.
 
 ORDER_* bodies land with B5.

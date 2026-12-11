@@ -56,3 +56,6 @@ pub const OP_FUNDED: u16 = 21;
 /// Wallet: buy a paid install on NoxWorkSettlement with the meter key
 /// (buy.rs).
 pub const OP_BUY: u16 = 22;
+/// market.index and app.store: the order the meter kept for a listing it
+/// bought (owned.rs).
+pub const OP_OWNED: u16 = 23;

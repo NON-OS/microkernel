@@ -22,7 +22,8 @@
 //!           reply: order_id[32], or EAGAIN while the buy is unmined
 //!
 //! As with OPEN, the meter keeps nothing between the two: the wallet holds
-//! buy_tx, and CONFIRM may be sent again.
+//! buy_tx, and CONFIRM may be sent again. CONFIRM keeps the order it
+//! answers, for OWNED (owned.rs).
 
 use alloc::vec::Vec;
 
