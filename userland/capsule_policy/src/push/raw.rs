@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_admin_policy_push;
+use nonos_libc::slice::bytes::admin_policy_push;
 
 pub fn submit(field_id: u32, kind: u32, value: &[u8]) -> i64 {
-    mk_admin_policy_push(field_id, kind, value.as_ptr(), value.len() as u32)
+    admin_policy_push(field_id, kind, value)
 }

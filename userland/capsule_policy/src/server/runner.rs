@@ -26,7 +26,7 @@ pub fn run(endpoint: u64) -> ! {
     loop {
         crate::restore::tick();
         crate::keep::tick();
-        let n = recv::poll(endpoint, &mut buf, &mut sender as *mut u32);
+        let n = recv::poll(endpoint, &mut buf, &mut sender);
         if n <= 0 {
             mk_yield();
             continue;
