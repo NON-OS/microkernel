@@ -50,6 +50,16 @@ on a fork in `contracts/nox-work/test/fork/`:
 - a revert on a zero-amount transfer between two non-exempt addresses;
 - pause and emergency-stop switches held by the Safe.
 
+Observed on a local anvil fork of mainnet at block 26,550,7xx (2026-12-03),
+with `fees()` = (0, 300, 0, 1000, 9000, 0, 0):
+- a transfer into the Uniswap pair arrived at 97 of 100 sent;
+- a wallet-to-wallet transfer and a buy from the pair arrived whole;
+- a zero-amount wallet-to-wallet transfer reverted with `Error("8")`;
+- P256VERIFY at `0x100` answered 1 for a valid vector.
+
+The fee schedule is the Safe to change, so the contracts never rely on
+the current zero wallet-to-wallet fee.
+
 So:
 1. Both contracts must be fee exempt before they accept funds. Every pull
    measures the balance change and reverts `FeeCharged` unless it equals the
