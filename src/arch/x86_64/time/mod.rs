@@ -33,8 +33,8 @@ pub use pit::{
     PIT_FREQUENCY,
 };
 pub use rtc::{
-    read_rtc_time, PeriodicRate as RtcPeriodicRate, Register as RtcRegister, RtcAlarm, RtcError,
-    RtcStatistics, RtcTime,
+    PeriodicRate as RtcPeriodicRate, Register as RtcRegister, RtcAlarm, RtcError, RtcStatistics,
+    RtcTime,
 };
 pub use timer::{
     cancel_timer, get_active_timer_count, get_hpet_counter, get_timer_stats, get_tsc_frequency,

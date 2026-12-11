@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! CMOS checksum over bytes 0x10 to 0x2D: calculate, read, write, verify
-//! and update the stored value.
+//! CMOS checksum over bytes 0x10 to 0x2D: calculate, read and verify
+//! the stored value.
 
-use super::cmos::{cmos_read, cmos_write};
+use super::cmos::cmos_read;
 use super::constants::Register;
 
 pub fn calculate_checksum() -> u16 {
@@ -34,16 +34,6 @@ pub fn read_checksum() -> u16 {
     (high << 8) | low
 }
 
-pub fn write_checksum(checksum: u16) {
-    cmos_write(Register::ChecksumHigh as u8, (checksum >> 8) as u8);
-    cmos_write(Register::ChecksumLow as u8, (checksum & 0xFF) as u8);
-}
-
 pub fn verify_checksum() -> bool {
     calculate_checksum() == read_checksum()
-}
-
-pub fn update_checksum() {
-    let checksum = calculate_checksum();
-    write_checksum(checksum);
 }

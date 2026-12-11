@@ -110,11 +110,6 @@ pub fn read_unix_timestamp() -> u64 {
     STATS_LAST_TIMESTAMP.store(ts, Ordering::Relaxed);
     ts
 }
-pub fn read_rtc_time() -> (u8, u8, u8, u8, u8, u16) {
-    let t = read_rtc();
-    (t.second, t.minute, t.hour, t.day, t.month, t.year)
-}
-
 pub fn read_local_time() -> RtcTime {
     let utc = read_rtc();
     let offset = get_timezone_offset();

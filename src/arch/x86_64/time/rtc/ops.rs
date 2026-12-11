@@ -17,7 +17,5 @@
 //! Re-exports RTC time operations: local, raw, checked and Unix reads, and
 //! `set_unix_timestamp` and `write_rtc`.
 
-pub use super::read::{
-    read_local_time, read_rtc, read_rtc_checked, read_rtc_time, read_unix_timestamp,
-};
+pub use super::read::{read_local_time, read_rtc, read_rtc_checked, read_unix_timestamp};
 pub use super::write::{set_unix_timestamp, write_rtc};
