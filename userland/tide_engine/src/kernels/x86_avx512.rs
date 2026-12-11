@@ -29,4 +29,9 @@ fn signed256(w: __m256i, a: __m256i) -> __m256i {
     _mm256_madd_epi16(pairs, _mm256_set1_epi16(1))
 }
 
-super::x86_wide::wide_class!("avx512f,avx512bw,avx2,f16c", tide_abi::CpuClass::X86Avx512, AVX512);
+super::x86_wide::wide_class!(
+    "avx512f,avx512bw,avx2,f16c",
+    tide_abi::CpuClass::X86Avx512,
+    AVX512,
+    None
+);

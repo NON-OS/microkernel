@@ -86,6 +86,10 @@ mod x86_q5;
 #[cfg(target_arch = "x86_64")]
 mod x86_vnni;
 #[cfg(target_arch = "x86_64")]
+mod x86_vnni_k;
+#[cfg(target_arch = "x86_64")]
+mod x86_vnni_tile;
+#[cfg(target_arch = "x86_64")]
 mod x86_wide;
 #[cfg(target_arch = "x86_64")]
 mod x86_wide_k;

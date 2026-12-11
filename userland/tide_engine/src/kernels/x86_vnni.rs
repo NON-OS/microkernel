@@ -14,7 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! AVX-512 VNNI: The four byte products of Q8_0 summed into each i32 lane by
-//! one instruction (vpdpbusd) on 256 bits. Its K-quants are those of AVX-512BW.
+//! one instruction (vpdpbusd) on 256 bits. Its K-quants are those of AVX-512BW,
+//! and the Q4_K rows of a wave take the split sums of the AMX kernel formed by
+//! vpdpbusd on 512 bits (`x86_vnni_k`).
 
 use core::arch::x86_64::{__m256i, _mm256_dpbusd_epi32, _mm256_setzero_si256, _mm256_sign_epi8};
 
@@ -30,5 +32,6 @@ fn signed256(w: __m256i, a: __m256i) -> __m256i {
 super::x86_wide::wide_class!(
     "avx512f,avx512bw,avx512vl,avx512vnni,avx2,f16c",
     tide_abi::CpuClass::X86Vnni,
-    VNNI
+    VNNI,
+    Some(super::x86_vnni_k::rows16)
 );

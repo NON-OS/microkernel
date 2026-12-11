@@ -17,11 +17,12 @@
 //! class names its target features and how it sums signed byte products
 //! four to an i32 lane on 256 bits (`signed256`): Q8_0 34-byte blocks gain
 //! nothing from wider registers. The K-quants are one set for all of them
-//! (`x86_wide_k`). Every form is exact, so the classes differ in speed and
-//! never in bits.
+//! (`x86_wide_k`). A class may also name its tile kernels for a wave
+//! batch. Every form is exact, so the classes differ in speed and never in
+//! bits.
 
 macro_rules! wide_class {
-    ($features:literal, $class:expr, $name:ident) => {
+    ($features:literal, $class:expr, $name:ident, $tiles:expr) => {
         use super::fold::q8_0_term;
         use super::x86::{lanes, load256, load256_i8, load_ps};
         use super::Kernels;
@@ -81,7 +82,7 @@ macro_rules! wide_class {
             widen: super::x86_avx2::widen,
             gate: super::x86_gate::gate,
             batch: super::x86_avx2_batch::batch,
-            tiles: None,
+            tiles: $tiles,
         };
     };
 }

@@ -99,7 +99,7 @@ this CPU has equals scalar on rows with every kind of tail.
 | `Scalar` | any | portable Rust | row by row |
 | `X86V3` | AVX2, F16C | 256-bit byte products | AVX2 batch, blocks unpacked once |
 | `X86Avx512` | AVX-512BW | 512-bit steps | AVX2 batch |
-| `X86Vnni` | AVX-512 VNNI | VNNI for Q8_0 | AVX2 batch |
+| `X86Vnni` | AVX-512 VNNI | VNNI for Q8_0 | Q4_K: the AMX split sums by VNNI; others AVX2 batch |
 | `X86Amx` | AMX-TILE, AMX-INT8 | VNNI and AVX-512BW rows | TDPBSSD tiles |
 | `ArmNeon` | NEON | widened byte products | row by row |
 | `ArmDot` | SDOT | four byte products per lane | row by row |
@@ -119,6 +119,13 @@ the last load of block (perf on the bench host, commit c87fbea2c).
 The AMX kernels issue four tile products, each into its own sum tile,
 before storing any (`kernels::x86_amx_four`), so the unit does not wait on
 a store it would read straight back.
+
+Without AMX, the VNNI class forms the same Q4_K split sums sixteen
+activations to a register (`kernels::x86_vnni_tile`): the packed batch
+holds sixteen activations' four bytes side by side, so one broadcast
+weight dword meets all of them in one `vpdpbusd`. Four rows and two
+groups of activations keep sixteen sums in registers at once, and the
+AMX kernel fold and store follow unchanged.
 
 ## Sampling
 

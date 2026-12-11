@@ -71,8 +71,10 @@ fn sixteen_rows_equal_the_row_kernels() {
             }
         }
     }
-    let units = [CpuClass::X86Amx, CpuClass::ArmSme].map(|c| crate::cpu::table(c).is_some());
-    assert_eq!(tiled > 0, units.contains(&true), "tiles ran exactly where a unit is granted");
+    // The tile units, and AVX-512 VNNI, which forms the Q4_K tiles' sums.
+    let tilers = [CpuClass::X86Amx, CpuClass::X86Vnni, CpuClass::ArmSme];
+    let units = tilers.map(|c| crate::cpu::table(c).is_some());
+    assert_eq!(tiled > 0, units.contains(&true), "tiles ran exactly where a class forms them");
 }
 
 /// A tile kernel takes the length of a row from its bytes. Activations shorter
