@@ -71,6 +71,7 @@ unsafe extern "C" fn resume_user_asm(_ctx: *const Context) -> ! {
         "mov r15, [rdi + 120]",
         "mov rdi, [rdi + 40]",
         "swapgs",
+        crate::security::hardening::spectre_mitigations::verw_to_user!(),
         "iretq",
         ss = const USER_SS,
         cs = const USER_CS,

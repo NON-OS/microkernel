@@ -70,6 +70,7 @@
     test    byte ptr [rsp + 8], 3
     jz      2f
     swapgs
+    VERW_TO_USER
 2:
     iretq
 .endm

@@ -69,6 +69,7 @@
     test    byte ptr [rsp + 16], 3
     jz      2f
     swapgs
+    VERW_TO_USER
 2:
     add     rsp, 8
     iretq

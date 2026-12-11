@@ -18,6 +18,7 @@
 .text
 #include "clear_ac.inc"
 #include "gprs.inc"
+#include "verw.inc"
 
 /* The shared body every numbered gate jumps to, with vector and error code
  * already pushed above the iretq frame, so CS sits at rsp + 24 on entry.
@@ -56,5 +57,6 @@ interrupt_common:
     test    byte ptr [rsp + 8], 3
     jz      2f
     swapgs
+    VERW_TO_USER
 2:
     iretq

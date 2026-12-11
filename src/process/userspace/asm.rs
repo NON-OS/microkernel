@@ -56,6 +56,7 @@ pub unsafe extern "C" fn jump_to_usermode(entry: u64, stack: u64, arg: u64) -> !
         "xor r14, r14",
         "xor r15, r15",
         "swapgs",
+        crate::security::hardening::spectre_mitigations::verw_to_user!(),
         "iretq",
         cs = const USER_CS as u64,
         ds = const USER_DS as u64,
@@ -111,6 +112,7 @@ unsafe extern "C" fn return_to_usermode_asm(frame: *const InterruptFrame) -> ! {
         "mov ds, ax",
         "mov es, ax",
         "swapgs",
+        crate::security::hardening::spectre_mitigations::verw_to_user!(),
         "iretq",
         ds = const USER_DS as u64,
     );

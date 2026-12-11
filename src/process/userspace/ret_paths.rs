@@ -106,6 +106,7 @@ pub unsafe extern "C" fn restore_user_context_iretq(ctx: *const UserContext) -> 
         "test byte ptr [rsp + 8], 3",
         "jz 1f",
         "swapgs",
+        crate::security::hardening::spectre_mitigations::verw_to_user!(),
         "1:",
         "iretq",
     );

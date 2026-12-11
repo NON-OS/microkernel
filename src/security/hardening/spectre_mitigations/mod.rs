@@ -52,6 +52,7 @@ pub use ibrs::{ibrs_disable, ibrs_enable};
 pub use init::{are_mitigations_enabled, get_mitigation_status, get_vulnerabilities, init};
 pub use l1d::l1d_flush;
 pub use mds::mds_clear;
+pub(crate) use mds::verw_to_user;
 pub use retpoline::{
     __x86_indirect_thunk_r8, __x86_indirect_thunk_rax, __x86_indirect_thunk_rbx,
     __x86_indirect_thunk_rcx, __x86_indirect_thunk_rdi, __x86_indirect_thunk_rdx,

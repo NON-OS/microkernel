@@ -37,12 +37,13 @@ pub fn enable_mitigations() -> MitigationStatus {
     status.stibp_enabled = bits & SPEC_CTRL_STIBP != 0;
     status.ssbd_enabled = bits & SPEC_CTRL_SSBD != 0;
 
-    // These two are buffer-clearing operations rather than modes, and both
-    // record CPU support only. The exit hook issues VERW when md_clear is
-    // present, and it runs on the first jump of exec_process to user mode, not on
-    // the syscall return path. l1d_flush has no caller, so L1D support is
-    // recorded and the flush is never issued.
+    // These two are buffer-clearing operations rather than modes. With
+    // md_clear present every return to user mode issues VERW: the syscall
+    // path through kernel_exit, every iretq stub through VERW_TO_USER.
+    // l1d_flush has no caller, so L1D support is recorded and the flush is
+    // never issued.
     status.mds_clear_enabled = cpuid::has_md_clear();
+    super::mds::set_md_clear(status.mds_clear_enabled);
     status.l1d_flush_enabled = cpuid::has_l1d_flush();
 
     // Unconditional: kernel_entry_mitigations refills the return stack buffer
