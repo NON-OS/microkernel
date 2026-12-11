@@ -26,7 +26,7 @@ use crate::firmware;
 /// one line, no output served, and gone at once rather than retried.
 pub fn refused() -> ! {
     let line = b"driver.bootfb: the boot framebuffer is a GPU driver's now; not started\n";
-    let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+    let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
     mk_exit(nonos_libc::EXIT_ABSENT)
 }
 

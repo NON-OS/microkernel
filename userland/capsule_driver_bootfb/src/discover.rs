@@ -17,7 +17,7 @@
 //! The boot framebuffer among the display-class devices the kernel lists,
 //! read into `Listed` so `record::boot_fb` decides; nothing is claimed.
 
-use nonos_libc::{mk_device_list, DeviceRecord};
+use nonos_libc::{slice::broker::device_list, DeviceRecord};
 
 use crate::record::{boot_fb, Listed, CLASS_DISPLAY};
 
@@ -27,7 +27,7 @@ const MAX_DEVICES: usize = 64;
 
 pub fn find() -> Option<Listed> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = mk_device_list(CLASS_DISPLAY, buf.as_mut_ptr(), MAX_DEVICES as u64);
+    let n = device_list(CLASS_DISPLAY, &mut buf[..MAX_DEVICES as usize]);
     let n = usize::try_from(n).ok()?.min(MAX_DEVICES);
     buf[..n].iter().map(listed).find(|l| boot_fb(l).is_some())
 }

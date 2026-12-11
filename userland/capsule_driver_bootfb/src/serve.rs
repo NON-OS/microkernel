@@ -23,7 +23,7 @@
 use nonos_gfx_pool::Pool;
 use nonos_gfx_serve::Server;
 use nonos_gfx_wire::notice::{notice, LEAVING};
-use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply, mk_ipc_send_to_pid, mk_uptime_ms, recv_ready};
+use nonos_libc::{ipc_recv_from, ipc_reply, ipc_send_to_pid, mk_uptime_ms, recv_ready};
 
 use crate::display::BootFb;
 
@@ -36,21 +36,21 @@ pub fn run(server: &mut Server<BootFb, Pool>) -> ! {
     let (mut rx, mut tx) = ([0u8; 256], [0u8; 280]);
     loop {
         let mut sender = 0u32;
-        let n = mk_ipc_recv_from(SERVICE_INBOX, rx.as_mut_ptr(), rx.len(), WATCH_MS, &mut sender);
+        let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], WATCH_MS, &mut sender, None);
         // Asked on every wake and before every frame (`loss`).
         if server.display.tell_due() {
             let n = notice(LEAVING);
-            let _ = server.owner.map(|pid| mk_ipc_send_to_pid(pid, n.as_ptr(), n.len()));
+            let _ = server.owner.map(|pid| ipc_send_to_pid(pid, n.as_ref()));
         }
         let now = mk_uptime_ms().max(0) as u64;
-        server.watch_said(now, |l| _ = nonos_libc::mk_debug(l.as_ptr(), l.len()));
+        server.watch_said(now, |l| _ = nonos_libc::slice::bytes::debug_line(l.as_ref()));
         if !recv_ready(n) || sender == 0 {
             continue;
         }
         let len = server.handle(sender, &rx[..n as usize], &mut tx);
         server.heard(sender, now);
         if len > 0 {
-            let _ = mk_ipc_reply(sender, tx.as_ptr(), len);
+            let _ = ipc_reply(sender, &tx[..len]);
         }
     }
 }

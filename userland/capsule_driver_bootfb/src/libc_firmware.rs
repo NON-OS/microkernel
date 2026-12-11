@@ -19,8 +19,8 @@
 //! write-combined (the kernel keeps its own mapping type), the release.
 
 use nonos_libc::{
-    mk_boot_framebuffer, mk_debug, mk_device_claim, mk_device_release, mk_mmio_map,
-    mk_service_register, BootFramebufferInfo, MmioMapOut,
+    slice::into::boot_framebuffer_into, slice::bytes::debug_line, mk_device_claim, mk_device_release, slice::into::mmio_map_into,
+    slice::service::service_register, BootFramebufferInfo, MmioMapOut,
 };
 
 use crate::firmware::{Firmware, Why};
@@ -39,7 +39,7 @@ pub struct Libc;
 
 impl Firmware for Libc {
     fn announce(&mut self) -> Result<(), Why> {
-        let rc = mk_service_register(SERVICE.as_ptr(), SERVICE.len(), PORT);
+        let rc = service_register(SERVICE.as_ref(), PORT);
         (rc == 0 || rc == EEXIST).then_some(()).ok_or(Why::Announce)
     }
     fn claim(&mut self, device_id: u64) -> Result<u64, Why> {
@@ -48,7 +48,7 @@ impl Firmware for Libc {
     }
     fn geometry(&mut self, device_id: u64) -> Result<[u8; INFO_LEN], Why> {
         let mut info = BootFramebufferInfo::default();
-        if mk_boot_framebuffer(device_id, &mut info) != INFO_LEN as i64 {
+        if boot_framebuffer_into(device_id, &mut info) != INFO_LEN as i64 {
             return Err(Why::Geometry);
         }
         let f = [info.width, info.height, info.stride, info.format, info.offset, info.phys_mm];
@@ -60,7 +60,7 @@ impl Firmware for Libc {
     }
     fn map(&mut self, device_id: u64, epoch: u64, size: u64) -> Result<*mut u8, Why> {
         let mut out = MmioMapOut { user_va: 0, length: 0, grant_id: 0 };
-        let rc = mk_mmio_map(device_id, epoch, 0, MK_MMIO_MAP_WC, 0, size, &mut out);
+        let rc = mmio_map_into(device_id, epoch, 0, MK_MMIO_MAP_WC, 0, size, &mut out);
         let whole = rc >= 0 && out.user_va != 0 && out.length >= size;
         whole.then_some(out.user_va as *mut u8).ok_or(Why::Map)
     }
@@ -68,6 +68,6 @@ impl Firmware for Libc {
         let _ = mk_device_release(device_id);
     }
     fn say(&mut self, line: &str) {
-        let _ = mk_debug(line.as_ptr(), line.len());
+        let _ = debug_line(line.as_ref());
     }
 }

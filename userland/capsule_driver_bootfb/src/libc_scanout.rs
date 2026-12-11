@@ -18,14 +18,14 @@
 //! boot framebuffer is still that of this driver, and letting the claim go once
 //! it is not (`loss`).
 
-use nonos_libc::{mk_boot_framebuffer, mk_device_release, BootFramebufferInfo};
+use nonos_libc::{slice::into::boot_framebuffer_into, mk_device_release, BootFramebufferInfo};
 
 use crate::geometry::INFO_LEN;
 
 /// Whether the boot framebuffer is still that of this driver: its 24 bytes.
 pub fn holds(device_id: u64) -> bool {
     let mut info = BootFramebufferInfo::default();
-    mk_boot_framebuffer(device_id, &mut info) == INFO_LEN as i64
+    boot_framebuffer_into(device_id, &mut info) == INFO_LEN as i64
 }
 
 /// The lost claim let go of; -ENODEV (already gone) changes nothing.
