@@ -193,7 +193,7 @@ pub mod console;
 /* The call rules, at the crate paths they name in the capsule. */
 pub mod linux;
 pub mod models;
-pub use calls::{exec_shebang, sigframe, sigframe_build, sigframe_read, sigtimer};
+pub use calls::{exec_shebang, sigframe, sigframe_arm64, sigframe_build, sigframe_read, sigtimer};
 
 #[cfg(any(test, fuzzing))]
 pub mod image;

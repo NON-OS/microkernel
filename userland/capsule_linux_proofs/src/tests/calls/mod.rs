@@ -62,6 +62,7 @@ mod resolver_msg_tests;
 mod route_tests;
 mod run_mode_tests;
 mod shm_buffer_tests;
+mod sigframe_arm64_tests;
 mod sigframe_layout_tests;
 mod sigframe_mutation_tests;
 mod sigframe_tests;

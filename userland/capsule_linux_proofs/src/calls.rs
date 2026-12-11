@@ -27,6 +27,8 @@ pub mod sigframe_build;
 
 #[path = "../../capsule_linux/src/linux/call/sigframe_read.rs"]
 pub mod sigframe_read;
+#[path = "../../capsule_linux/src/linux/call/sigframe_arm64.rs"]
+pub mod sigframe_arm64;
 
 #[path = "../../capsule_linux/src/linux/guest/sigtimer.rs"]
 pub mod sigtimer;
