@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# The development image and its boot, and the self-test, read by the
+# Makefile at the top of the tree whether or not the flake shell is entered.
+
+# A development image: the twin of the profile, with path-only attestation,
+# sealed with the throwaway keys of CI in a copy of the tree under target/dev,
+# never beside the release keys. It boots in minutes and is never a release.
+DEV_ATTR = $(if $(filter dev,$(PROFILE)),dev,$(if $(PROFILE),$(PROFILE),qemu)-dev)
+# Without PROFILE it is the qemu desktop as 0.9.4 ships it, the City and the
+# Tide engine in it (DEV_DESKTOP); BARE=1 builds the qemu twin alone.
+DEV_DESKTOP = $(if $(PROFILE)$(BARE),,--tide --with-feature nonos-capsule-city)
+dev-image:
+	$(NIX) develop --command python3 tools/nonos-dev-image $(if $(PROFILE),--profile $(PROFILE)) $(DEV_DESKTOP)
+
+dev-boot:
+	$(NIX) run .#qemu -- --image target/dev/tree/target/release/$(DEV_ATTR)/nonos.img --tpm $(BOOT_DISK) $(QEMU_ARGS)
+
+# The self-test: the development image of the selftest profile and the attest
+# and Linux guest lanes of make, each boot bounded, then the checker of the
+# attack suite over all three logs. SELFTEST_ARGS=--dry-run prints what it would run.
+selftest:
+	$(NIX) develop --command python3 tools/nonos-selftest $(SELFTEST_ARGS)

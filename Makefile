@@ -72,85 +72,19 @@ seal:
 boot:
 	$(NIX) run .#qemu -- $(if $(PROFILE),--profile $(PROFILE)) --tpm $(BOOT_DISK) $(QEMU_ARGS)
 
-# A development image: the twin of the profile with path-only attestation, sealed
-# with the throwaway keys of CI in a copy of the tree under target/dev, never beside
-# the release keys. It boots in minutes and is never a release.
-DEV_ATTR = $(if $(filter dev,$(PROFILE)),dev,$(if $(PROFILE),$(PROFILE),qemu)-dev)
-dev-image:
-	$(NIX) develop --command python3 tools/nonos-dev-image $(if $(PROFILE),--profile $(PROFILE))
-
-dev-boot:
-	$(NIX) run .#qemu -- --image target/dev/tree/target/release/$(DEV_ATTR)/nonos.img --tpm $(BOOT_DISK) $(QEMU_ARGS)
-
-# The self-test: the development image of the selftest profile and make attest
-# and Linux guest lanes, each boot bounded, then the attack suite checker
-# over all three logs. SELFTEST_ARGS=--dry-run prints what it would run.
-selftest:
-	$(NIX) develop --command python3 tools/nonos-selftest $(SELFTEST_ARGS)
-
-# The installer lane: the sealed stick beside a blank NVMe disk, then that disk
-# alone, which proves the machine boots from what the installer wrote.
-boot-install:
-	$(MAKE) --no-print-directory boot QEMU_ARGS="--install-target $(QEMU_ARGS)"
-
-boot-installed:
-	$(MAKE) --no-print-directory boot QEMU_ARGS="--installed $(QEMU_ARGS)"
-
-# The names these had before boot existed.
-qemu:
-	$(NIX) run .#qemu -- $(if $(PROFILE),--profile $(PROFILE)) $(BOOT_DISK) $(QEMU_ARGS)
-
-qemu-tpm:
-	$(MAKE) --no-print-directory qemu QEMU_ARGS="--tpm $(QEMU_ARGS)"
-
-qemu-install:
-	$(MAKE) --no-print-directory qemu QEMU_ARGS="--tpm --install-target $(QEMU_ARGS)"
-
-qemu-installed:
-	$(MAKE) --no-print-directory qemu QEMU_ARGS="--tpm --installed $(QEMU_ARGS)"
-
 profiles:
 	@cat "$$($(NIX) build .#profiles --no-link --print-out-paths)"
 
 shell:
 	$(NIX) develop
 
-# Writing a disk is the one step that touches the machine, so it asks for the
-# disk twice. macOS names the raw device rdiskN and unmounts the disk first.
-USB_IMG = $(firstword $(wildcard target/release/$(if $(PROFILE),$(PROFILE),*)/nonos.img))
-usb:
-	@test -n "$(USB_IMG)" || { echo "no sealed image: make seal"; exit 1; }
-	@test -n "$(DISK)" || { echo "Image: $(USB_IMG). Write it with: make usb DISK=/dev/..."; exit 0; }
-	@echo "About to OVERWRITE $(DISK) with $(USB_IMG). Everything on it is destroyed."
-	@printf "Type the disk path again to confirm: "; read confirm; \
-	if [ "$$confirm" != "$(DISK)" ]; then echo "Mismatch; not writing."; exit 1; fi; \
-	if [ "$$(uname -s)" = Darwin ]; then \
-		diskutil unmountDisk "$(DISK)" && \
-		sudo dd if="$(USB_IMG)" of="$$(echo $(DISK) | sed 's#/dev/disk#/dev/rdisk#')" bs=4m && sync && \
-		diskutil eject "$(DISK)"; \
-	else \
-		sudo dd if="$(USB_IMG)" of="$(DISK)" bs=4M status=progress conv=fsync; \
-	fi
-
-doctor:
-	@command -v $(NIX) >/dev/null || { \
-		echo "Install Nix (https://nixos.org/download), then run make again."; exit 1; }
-	@$(NIX) --extra-experimental-features "nix-command flakes" flake metadata . >/dev/null && \
-		echo "ok    nix, with flakes" || { \
-		echo "Turn on flakes: add 'experimental-features = nix-command flakes' to ~/.config/nix/nix.conf"; exit 1; }
-	@if [ -w /dev/kvm ] || [ "$$(uname -s)-$$(uname -m)" = Darwin-x86_64 ]; then echo "ok    hardware virtualization for QEMU"; \
-		elif [ "$$(uname -s)-$$(uname -m)" = Darwin-arm64 ]; then \
-		echo "note  Apple silicon: its hypervisor runs only arm64 guests, and NONOS is x86_64, so QEMU"; \
-		echo "      emulates the CPU. Boots use up to 8 cores on their own threads; a small Qwen tier"; \
-		echo "      (MODEL=small) is the one to try here. Full speed needs an x86_64 machine with KVM."; \
-		else echo "note  no hardware virtualization for an x86_64 guest (no writable /dev/kvm): QEMU emulates the CPU"; fi
-	@echo "This machine can build NONOS: make"
-
 clean:
 	rm -rf result result-* target
 
 help:
 	@sed -n '3,32p' $(firstword $(MAKEFILE_LIST)) | sed 's/^# \{0,1\}//'
+
+include mk/top/dev.mk mk/top/boot.mk
 
 # The lanes in mk/ need the tools of the flake; outside its shell they enter it.
 # The compile-only check-dark-features needs only cargo, so it is read either way,

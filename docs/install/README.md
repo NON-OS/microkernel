@@ -53,7 +53,7 @@ VirtualBox, VMware, Hyper-V and UTM each have a page in [Virtual machines](virtu
 ## Where this comes from
 
 - Try it in a virtual machine first
-  - A software TPM on every boot, and `--install-target` added for the installer: `QEMU_ARGS` in `Makefile:66-86`.
+  - A software TPM on every boot, and `--install-target` added for the installer: `QEMU_ARGS` in `Makefile:72-73` and [`mk/top/boot.mk:8-25`](../../mk/top/boot.mk#L8-L25 "boot-install").
   - The ESP as a FAT drive, the virtio data disk and the blank NVMe disk, or that disk alone: `disks` in [`tools/nonos_qemu/machine.py:87-103`](../../tools/nonos_qemu/machine.py#L87-L103 "disks").
   - The blank disk is 8 GiB: `INSTALL_TARGET_GB` in [`tools/nonos_qemu/machine.py:23`](../../tools/nonos_qemu/machine.py#L23 "INSTALL_TARGET_GB").
   - The data disk made from the image: `prepare` in [`tools/nonos_qemu/disk.py:181-185`](../../tools/nonos_qemu/disk.py#L181-L185 "prepare").

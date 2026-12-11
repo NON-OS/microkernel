@@ -4,26 +4,26 @@ Look up any `make` target here: what each top-level target runs, the options a Q
 
 ## How the Makefile works
 
-The top-level [Makefile](../../Makefile) is the short way to type the commands of the flake: each build, check, seal and boot target runs `nix`, and Nix is the one tool you install for them (`Makefile:3-4`). With no target, `make` runs `build` (`.DEFAULT_GOAL`, `Makefile:40`). Try the read-only ones first:
+The top-level [Makefile](../../Makefile) is the short way to type the commands of the flake: each build, check, seal and boot target runs `nix`, and Nix is the one tool you install for them (`Makefile:3-4`). With no target, `make` runs `build` (`.DEFAULT_GOAL`, `Makefile:43`). Try the read-only ones first:
 
 ```
 make help
 make -n build
 ```
 
-`make help` prints the summary at the top of the Makefile (`help`, `Makefile:141-142`). `make -n TARGET` prints the commands a target would run without running them; `make -n build` prints `nix build .#default`, `nix run .#receipt` and the closing `echo`.
+`make help` prints the summary at the top of the Makefile (`help`, `Makefile:84-85`). `make -n TARGET` prints the commands a target would run without running them; `make -n build` prints `nix build .#default`, `nix run .#receipt` and the closing `echo`.
 
 ## Build and check
 
 | target | what it does |
 |---|---|
-| `build`, the default | `nix build .#default`, or `.#<profile>` when `PROFILE` is set, then `nix run .#receipt`, which prints the build receipt and compares it with the receipt committed for that profile (`build`, `Makefile:53-56`) |
-| `check` | `nix run .#check-report`: builds every flake check for this host and prints what each proved (`check`, `Makefile:60-61`) |
-| `profiles` | prints each [build profile](../overview/glossary-boot-root-record.md#build-profile), what it is for, its privacy posture and its [loader policy](../overview/glossary-linux-personality.md#loader-policy) (`profiles`, `Makefile:101-102`) |
-| `shell` | `nix develop`, the pinned toolchain for work by hand (`shell`, `Makefile:104-105`) |
-| `doctor` | checks that Nix is installed and can read the flake, with flakes turned on for that check alone, and whether QEMU has hardware virtualization (`doctor`, `Makefile:124-136`) |
-| `clean` | removes `result`, every `result-*` link and the whole `target` directory (`clean`, `Makefile:138-139`) |
-| `help` | prints the summary of the Makefile (`help`, `Makefile:141-142`) |
+| `build`, the default | `nix build .#default`, or `.#<profile>` when `PROFILE` is set, then `nix run .#receipt`, which prints the build receipt and compares it with the receipt committed for that profile (`build`, `Makefile:57-61`) |
+| `check` | `nix run .#check-report`: builds every flake check for this host and prints what each proved (`check`, `Makefile:65-66`) |
+| `profiles` | prints each [build profile](../overview/glossary-boot-root-record.md#build-profile), what it is for, its privacy posture and its [loader policy](../overview/glossary-linux-personality.md#loader-policy) (`profiles`, `Makefile:75-76`) |
+| `shell` | `nix develop`, the pinned toolchain for work by hand (`shell`, `Makefile:78-79`) |
+| `doctor` | checks that Nix is installed and can read the flake, with flakes turned on for that check alone, and whether QEMU has hardware virtualization (`doctor`, [`mk/top/boot.mk:44-56`](../../mk/top/boot.mk#L44-L56 "doctor")) |
+| `clean` | removes `result`, every `result-*` link and the whole `target` directory (`clean`, `Makefile:81-82`) |
+| `help` | prints the summary at the top of the Makefile (`help`, `Makefile:84-85`) |
 
 `make clean` also removes what lives under `target`: sealed images, the development checkout and its throwaway keys, the QEMU data disk, the software [TPM](../overview/glossary-stark-proof.md#tpm) state and the Qwen files fetched into `target/models/files`.
 
@@ -33,14 +33,14 @@ The receipt step writes too. It replaces the committed receipt for that profile 
 
 | target | what it does |
 |---|---|
-| `seal` | `nix run .#seal`, with `--profile` when `PROFILE` is set and `SEAL_ARGS` appended; the [seal](../overview/glossary-rollback-index.md#seal) needs signing keys (`SEAL_ARGS`, `Makefile:63-64`) |
-| `boot` | `nix run .#qemu` with `--tpm`: the sealed image under QEMU with a software TPM (`BOOT_DISK`, `Makefile:67-68`) |
-| `boot-install` | `boot` with a blank NVMe disk beside the image, to try the installer (`QEMU_ARGS`, `Makefile:82-83`) |
-| `boot-installed` | `boot` of the NVMe disk the installer wrote, alone (`QEMU_ARGS`, `Makefile:85-86`) |
-| `dev-image` | runs `tools/nonos-dev-image` in the development shell: the [development image](../overview/glossary-claim-epoch.md#development-image) of `PROFILE`, qemu when unset, sealed with throwaway keys (`DEV_ATTR`, `Makefile:73-75`) |
-| `dev-boot` | boots the image `dev-image` wrote, with `--tpm` (`DEV_ATTR`, `Makefile:77-78`) |
-| `qemu`, `qemu-tpm`, `qemu-install`, `qemu-installed` | the names these had before `boot`: `qemu` boots without a TPM, the other three add `--tpm` (`QEMU_ARGS`, `Makefile:88-99`) |
-| `usb` | writes the sealed image to `DISK` (`USB_IMG`, `Makefile:107-122`) |
+| `seal` | `nix run .#seal`, with `--profile` when `PROFILE` is set and `SEAL_ARGS` appended; the [seal](../overview/glossary-rollback-index.md#seal) needs signing keys (`SEAL_ARGS`, `Makefile:68-69`) |
+| `boot` | `nix run .#qemu` with `--tpm`: the sealed image under QEMU with a software TPM (`BOOT_DISK`, `Makefile:72-73`) |
+| `boot-install` | `boot` with a blank NVMe disk beside the image, to try the installer (`QEMU_ARGS`, [`mk/top/boot.mk:8-9`](../../mk/top/boot.mk#L8-L9 "boot-install")) |
+| `boot-installed` | `boot` of the NVMe disk the installer wrote, alone (`QEMU_ARGS`, [`mk/top/boot.mk:11-12`](../../mk/top/boot.mk#L11-L12 "boot-installed")) |
+| `dev-image` | runs `tools/nonos-dev-image` in the development shell: the [development image](../overview/glossary-claim-epoch.md#development-image) of `PROFILE`, sealed with throwaway keys; unset, the qemu twin with the City and the Tide engine added, and with `BARE=1` the qemu twin alone (`DEV_DESKTOP`, [`mk/top/dev.mk:9-14`](../../mk/top/dev.mk#L9-L14 "dev-image")) |
+| `dev-boot` | boots the image `dev-image` wrote, with `--tpm` (`DEV_ATTR`, [`mk/top/dev.mk:16-17`](../../mk/top/dev.mk#L16-L17 "dev-boot")) |
+| `qemu`, `qemu-tpm`, `qemu-install`, `qemu-installed` | the names these had before `boot`: `qemu` boots without a TPM, the other three add `--tpm` (`QEMU_ARGS`, [`mk/top/boot.mk:15-25`](../../mk/top/boot.mk#L15-L25 "qemu")) |
+| `usb` | writes the sealed image to `DISK` (`USB_IMG`, [`mk/top/boot.mk:29-42`](../../mk/top/boot.mk#L29-L42 "usb")) |
 
 [seal.md](seal.md) says what the seal does and what to use instead when you do not hold the release keys.
 
@@ -48,13 +48,14 @@ The receipt step writes too. It replaces the committed receipt for that profile 
 
 | variable | effect |
 |---|---|
-| `PROFILE` | the profile to build, seal or boot; empty means the one `nonos.toml` names (`ATTR`, `Makefile:42-43`) |
-| `FRESH=1` | passes `--fresh`: a new data disk, and a new software TPM (`BOOT_DISK`, `Makefile:46`) |
-| `MODEL=` | passes `--model` once per word: a Qwen tier name, or `auto` (`BOOT_DISK`, `Makefile:46`) |
+| `PROFILE` | the profile to build, seal or boot; empty means the one `nonos.toml` names (`ATTR`, `Makefile:45-46`) |
+| `FRESH=1` | passes `--fresh`: a new data disk, and a new software TPM (`BOOT_DISK`, `Makefile:49`) |
+| `MODEL=` | passes `--model` once per word: a Qwen tier name, or `auto` (`BOOT_DISK`, `Makefile:49`) |
+| `BARE=1` | with `dev-image` and no `PROFILE`, builds the qemu twin without the City and the Tide engine (`DEV_DESKTOP`, [`mk/top/dev.mk:12`](../../mk/top/dev.mk#L12 "DEV_DESKTOP")) |
 | `QEMU_ARGS` | more options for the QEMU runner, listed below |
 | `SEAL_ARGS` | more options for the seal, such as `--release` |
 | `DISK` | the device `usb` writes |
-| `NIX` | the `nix` command to run (`NIX`, `Makefile:44`) |
+| `NIX` | the `nix` command to run (`NIX`, `Makefile:47`) |
 
 ```
 PROFILE=airgapped make build seal boot
@@ -72,7 +73,7 @@ make usb DISK=/dev/sdX
 
 Not tested in this release.
 
-Without `DISK`, `make usb` prints the path of the sealed image, or says there is none, and stops. With it, the target says the disk will be overwritten and asks you to type the disk path a second time; on a mismatch it writes nothing. On Linux it writes with `sudo dd` and `conv=fsync`; on macOS it unmounts the disk, writes to the raw `rdisk` device and ejects it (`USB_IMG`, `Makefile:107-122`). Every byte on that disk is lost. [Write a USB stick](../install/usb-stick.md) walks through it.
+Without `DISK`, `make usb` prints the path of the sealed image, or says there is none, and stops. With it, the target says the disk will be overwritten and asks you to type the disk path a second time; on a mismatch it writes nothing. On Linux it writes with `sudo dd` and `conv=fsync`; on macOS it unmounts the disk, writes to the raw `rdisk` device and ejects it (`USB_IMG`, [`mk/top/boot.mk:29-42`](../../mk/top/boot.mk#L29-L42 "usb")). Every byte on that disk is lost. [Write a USB stick](../install/usb-stick.md) walks through it.
 
 ## Options of a QEMU boot
 
@@ -106,7 +107,7 @@ With `--headless --timeout N`, a boot passes when every `--expect` pattern appea
 
 ## The targets in `mk/`
 
-The files in [mk/](../../mk) hold the older make build: it calls `cargo` directly instead of the flake. The Makefile includes them only inside the shell of the flake; outside it, any `make nonos-mk-<name>` or `make ci-<name>` re-runs itself inside `nix develop` (`NONOS_IN_FLAKE`, `Makefile:145-150`).
+The files in [mk/top/](../../mk/top) hold the development, boot, disk and doctor targets above, read by the Makefile in or out of the flake shell (`Makefile:87`). The other files in [mk/](../../mk) hold the older make build: it calls `cargo` directly instead of the flake. The Makefile includes them only inside the shell of the flake; outside it, any `make nonos-mk-<name>` or `make ci-<name>` re-runs itself inside `nix develop` (`NONOS_IN_FLAKE`, `Makefile:94-99`).
 
 These targets sign with a local development key. The first target that needs one generates an Ed25519 seed (`SIGNING_KEY`, `mk/10-qemu.mk:163-167`) and an ML-DSA-65 key (`KERNEL_MLDSA65_KEY`, [`mk/10-qemu.mk:173-176`](../../mk/10-qemu.mk#L173-L176 "KEYS_DIR")) in the key directory of the loader (`KEYS_DIR`, [`mk/00-config.mk:18`](../../mk/00-config.mk#L18 "KEYS_DIR")). An image built this way carries those local keys and is never a release. `nonos-mk-distclean` deletes the Ed25519 and ML-DSA-65 key files at those paths, whoever made them (`SIGNING_KEY`, [`mk/00-config.mk:85-88`](../../mk/00-config.mk#L85-L88 "SIGNING_KEY")).
 
