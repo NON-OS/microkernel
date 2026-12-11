@@ -206,6 +206,7 @@
    "src/security/nonos_id_cert/error.rs",
    "src/security/nonos_id_cert/schema",
    "third_party/pqclean",
+   "tools/nonos-install-mac/src/boot_object.rs",
    "userland/admission_proofs"
   ],
   "md": [],
@@ -240,6 +241,7 @@
    "src/security/nonos_id_cert/schema",
    "third_party/pqclean",
    "tools/nonos-flip-byte",
+   "tools/nonos-install-mac/src/boot_object.rs",
    "userland/admission_proofs"
   ],
   "md": [],
@@ -427,6 +429,19 @@
   "include": [
    ".cargo",
    "toolchain/nonos-sysroot"
+  ],
+  "md": [],
+  "signed": []
+ },
+ "tools/nonos-install-mac": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "nonos-bootloader/build_trust",
+   "nonos-bootloader/build_trust.rs",
+   "nonos-mldsa65",
+   "third_party/pqclean",
+   "tools/nonos-install-mac"
   ],
   "md": [],
   "signed": []
@@ -625,6 +640,7 @@
    "src/hardware/inventory/realtek_ids.rs",
    "src/hardware/inventory/sd_host.rs",
    "src/hardware/inventory/vmd.rs",
+   "src/usercopy/value_rules.rs",
    "userland/acpi_replay_proofs",
    "userland/nonos_aml"
   ],
@@ -833,6 +849,7 @@
    "src/crypto/symmetric/chacha20poly1305",
    "src/crypto/util/bigint",
    "src/crypto/util/constant_time",
+   "src/crypto/util/rng/global/mix.rs",
    "src/security/capsule_attest/layout.rs",
    "src/security/local_build/trailer.rs",
    "userland/anon_link_proofs",
@@ -1076,6 +1093,8 @@
    "src/arch/aarch64/apple/aic.rs",
    "src/arch/aarch64/apple/aic_layout.rs",
    "src/arch/aarch64/apple/fiq_sources.rs",
+   "src/arch/aarch64/apple/rtkit.rs",
+   "src/arch/aarch64/apple/rtkit_system.rs",
    "userland/apple_proofs"
   ],
   "md": [],
@@ -1101,6 +1120,8 @@
    "nonos-apple-stage1/src/mmu.rs",
    "nonos-apple-stage1/src/ram_map.rs",
    "nonos-apple-stage1/src/relocate.rs",
+   "nonos-apple-stage1/src/slots.rs",
+   "nonos-apple-stage1/src/slots_write.rs",
    "nonos-apple-stage1/src/start.rs",
    "nonos-apple-stage1/src/sys",
    "nonos-attest-path",
@@ -2488,6 +2509,7 @@
    "src/syscall/microkernel/ipc/send_caps_inbox.rs",
    "src/syscall/microkernel/procstat_entry.rs",
    "src/syscall/microkernel/procstat_header.rs",
+   "src/usercopy/value_rules.rs",
    "src/userspace/init/app_choice/bits.rs",
    "userland/app_skeleton",
    "userland/assets/icons",
@@ -5852,6 +5874,7 @@
    "src/syscall/microkernel/ipc/send_caps_inbox.rs",
    "src/syscall/microkernel/procstat_entry.rs",
    "src/syscall/microkernel/procstat_header.rs",
+   "src/usercopy/value_rules.rs",
    "userland/capsule_linux/src/linux/boxed/line.rs",
    "userland/city_sense",
    "userland/nonos_eventlog",
@@ -6087,6 +6110,7 @@
    "src/crypto/symmetric/chacha20poly1305",
    "src/crypto/util/bigint",
    "src/crypto/util/constant_time",
+   "src/crypto/util/rng/global/mix.rs",
    "src/security/capsule_attest/layout.rs",
    "src/security/local_build/trailer.rs",
    "userland/crypto_proofs",
@@ -6538,6 +6562,8 @@
    "userland/capsule_desktop_shell/src/server/handlers/input_menu.rs",
    "userland/capsule_desktop_shell/src/server/handlers/installed_launch_poll.rs",
    "userland/capsule_desktop_shell/src/server/handlers/launch_by_name",
+   "userland/capsule_desktop_shell/src/server/handlers/launcher_request/focus.rs",
+   "userland/capsule_desktop_shell/src/server/handlers/launcher_request/outcome.rs",
    "userland/capsule_desktop_shell/src/server/handlers/lid.rs",
    "userland/capsule_desktop_shell/src/server/handlers/menu_key.rs",
    "userland/capsule_desktop_shell/src/server/handlers/menubar_click.rs",
@@ -6583,6 +6609,7 @@
    "userland/capsule_desktop_shell/src/state/notify.rs",
    "userland/capsule_desktop_shell/src/state/open_arg",
    "userland/capsule_desktop_shell/src/state/paste_line.rs",
+   "userland/capsule_desktop_shell/src/state/person_input.rs",
    "userland/capsule_desktop_shell/src/state/quiet_gap.rs",
    "userland/capsule_desktop_shell/src/state/says",
    "userland/capsule_desktop_shell/src/state/scale.rs",
@@ -6597,6 +6624,7 @@
    "userland/capsule_desktop_shell/src/state/wm_notice.rs",
    "userland/capsule_desktop_shell/src/vfs_client/constants.rs",
    "userland/capsule_desktop_shell/src/vfs_client/entry.rs",
+   "userland/capsule_desktop_shell/src/wm_client/focus_grant.rs",
    "userland/capsule_file_manager/src/fm/open_with_table.rs",
    "userland/capsule_input_router/src/protocol/delivery.rs",
    "userland/capsule_input_router/src/route/chord.rs",
@@ -7229,6 +7257,7 @@
    "src/crypto/util/argon2",
    "src/crypto/util/bigint",
    "src/crypto/util/constant_time",
+   "src/crypto/util/rng/global/mix.rs",
    "src/fs/blockfs/constants.rs",
    "src/fs/blockfs/dir_block.rs",
    "src/fs/blockfs/dir_block_header.rs",
@@ -11321,6 +11350,7 @@
    "src/process/foreign/trap_table.rs",
    "src/process/foreign_absent_seal.rs",
    "src/syscall/microkernel/errnos.rs",
+   "src/usercopy/value_rules.rs",
    "userland/capsule_linux/src/linux/origin.rs",
    "userland/capsule_linux/src/linux/start.rs",
    "userland/capsule_linux/src/linux/start_guest",
@@ -12220,6 +12250,17 @@
   "md": [],
   "signed": []
  },
+ "userland/tide_engine": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "userland/nonos_hash",
+   "userland/tide_abi",
+   "userland/tide_engine"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/tide_engine_proofs": {
   "exclude": [],
   "include": [
@@ -12476,6 +12517,8 @@
   "include": [
    ".cargo",
    "nonos-boot-measure/src/tcg/consts.rs",
+   "nonos-bootloader/build_trust",
+   "nonos-bootloader/build_trust.rs",
    "nonos-bootloader/src/loader/file/floor_shadow.rs",
    "nonos-bootloader/src/security/anti_rollback/floor_rule.rs",
    "nonos-bootloader/src/security/anti_rollback/raise_rule.rs",

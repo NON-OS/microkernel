@@ -35,3 +35,6 @@ path = "src/lib.rs"
 libm = { version = "0.2", default-features = false }
 nonos_hash = { path = "../nonos_hash" }
 tide_abi = { path = "../tide_abi" }
+
+[package.metadata.nonos]
+test-lane = true
