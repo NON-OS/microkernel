@@ -5241,8 +5241,11 @@ fi
 
 # The C library is built by one rule, mk/24-nonos-musl.mk: two capsules each
 # running its build.sh raced in a parallel make over target/nonos_musl.
-musl_runs="$(make --no-print-directory -n -B target/upstream-libc-test/bin/libc-test \
-    target/upstream-cpython/bin/cpython 2>/dev/null | grep -c 'nonos_musl/build.sh')"
+# NONOS_IN_FLAKE=1 reads mk/ outside the shell of the flake too, as the catalogue
+# check above does; a count of 0 is reported below, never left to end the
+# script under set -e.
+musl_runs="$(make --no-print-directory NONOS_IN_FLAKE=1 -n -B target/upstream-libc-test/bin/libc-test \
+    target/upstream-cpython/bin/cpython 2>/dev/null | grep -c 'nonos_musl/build.sh' || true)"
 if [ "${musl_runs}" = "1" ]; then
     note ok "one make of libc-test and CPython builds the C library once (nonos-musl-once)"
 else
