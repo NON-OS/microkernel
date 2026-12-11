@@ -15,8 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The named key vault: `STRING_KEY_VAULT` maps string ids to key bytes,
-//! with `init_vault`, `store_key` (refusing empty ids or keys),
-//! `retrieve_key` and `list_keys`.
+//! wiped with the numbered vault by `zeroize_all_keys`.
 
 extern crate alloc;
 use alloc::collections::BTreeMap;
@@ -24,37 +23,5 @@ use alloc::string::String;
 use alloc::vec::Vec;
 use spin::RwLock;
 
-use crate::crypto::CryptoResult;
-
 pub(super) static STRING_KEY_VAULT: RwLock<BTreeMap<String, Vec<u8>>> =
     RwLock::new(BTreeMap::new());
-
-pub fn init_vault() -> CryptoResult<()> {
-    STRING_KEY_VAULT.write().clear();
-    Ok(())
-}
-
-pub fn store_key(key_id: &str, key: &[u8]) -> CryptoResult<()> {
-    if key_id.is_empty() {
-        return Err(crate::crypto::CryptoError::InvalidInput);
-    }
-    if key.is_empty() {
-        return Err(crate::crypto::CryptoError::InvalidInput);
-    }
-
-    STRING_KEY_VAULT.write().insert(String::from(key_id), key.to_vec());
-    Ok(())
-}
-
-pub fn retrieve_key(key_id: &str) -> CryptoResult<Vec<u8>> {
-    if key_id.is_empty() {
-        return Err(crate::crypto::CryptoError::InvalidInput);
-    }
-
-    STRING_KEY_VAULT.read().get(key_id).cloned().ok_or(crate::crypto::CryptoError::InvalidInput)
-}
-
-pub fn list_keys() -> CryptoResult<Vec<String>> {
-    let vault = STRING_KEY_VAULT.read();
-    Ok(vault.keys().cloned().collect())
-}
