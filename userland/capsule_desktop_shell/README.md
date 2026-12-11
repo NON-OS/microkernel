@@ -9,7 +9,7 @@ and the chrome at `z` 3 000 000, over every window, with the menu bar,
 the tray, menus, toasts and dialogs, and in a build with the dock the dock
 and the Launchpad. The
 layering, input grabs and work area are described in
-[0.9.2-notes.md](../../docs/handbook/desktop/0.9.2-notes.md).
+[0.9.2-notes.md](../../docs/using/desktop.md).
 The dock and the Launchpad are the Cargo feature `desktop-dock`, off by
 default (`Capsule.mk` says how to turn it on). Off, the shell draws neither,
 registers no window with the wm, sets no band at the foot of the screen,
@@ -20,8 +20,8 @@ window and tells the wm the band of the dock (`OP_BOTTOM_BAND_SET`), which new
 windows are placed and sized clear of.
 It consumes the compositor, wm and input router services and coordinates
 with the wallpaper and market capsules. No graphics hardware is touched
-directly. The handbook page is
-[Applications, window manager and desktop shell](../../docs/handbook/desktop/app-model.md).
+directly. The page is
+[Applications, window manager and desktop shell](../../docs/userland/writing-an-app.md).
 
 ```text
 desktop_shell (this capsule)
@@ -90,7 +90,8 @@ chosen and changed in a prompt of the shell in the same band, which
 Settings opens (OP_LOCK_PROMPT); where none is set the shell asks once a boot.
 The sealed record of the keyring is kept at `/nonos/lock/record` on a boot that
 keeps what is written; the shell is its only writer and hands it back to a
-keyring that restarted. A shell that restarts while the router holds the
+keyring that restarted. A boot with a passphrase set starts locked, so the
+passphrase is the login; a shell that restarts while the router holds the
 lock covers the screen again at once.
 
 ## Authority

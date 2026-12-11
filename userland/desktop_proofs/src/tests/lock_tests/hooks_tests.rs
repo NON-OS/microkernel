@@ -32,6 +32,7 @@ const CHECK: &str = include_str!("../../../../capsule_desktop_shell/src/server/l
 const KEEP: &str = include_str!("../../../../capsule_desktop_shell/src/server/lock/keep.rs");
 const LID: &str = include_str!("../../../../capsule_desktop_shell/src/server/handlers/lid.rs");
 const SCREEN: &str = include_str!("../../../../capsule_desktop_shell/src/render/lock/screen.rs");
+const START: &str = include_str!("../../../../capsule_desktop_shell/src/server/lock/start.rs");
 
 #[test]
 fn the_lock_takes_input_before_anything_else() {
@@ -116,4 +117,14 @@ fn the_curtain_leaves_the_trusted_band_before_the_chrome_is_painted() {
     let painted = body.find("crate::server::repaint::repaint(ctx);").unwrap();
     let told = body.find("super::router::tell(ctx);").unwrap();
     assert!(told < moved && moved < painted);
+}
+
+#[test]
+fn a_boot_with_a_passphrase_set_starts_locked() {
+    // The passphrase is the login: the shell covers at start when the
+    // keyring holds one, after the blob on disk is handed back to it, as
+    // well as when the router was already locked.
+    let load = START.find("load(ctx, &blob);").unwrap();
+    let cover = START.find("if was_locked || ctx.lock.offered() {\n        cover(ctx);").unwrap();
+    assert!(load < cover);
 }

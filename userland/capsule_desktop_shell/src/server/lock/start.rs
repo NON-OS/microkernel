@@ -15,8 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! At start: what the keyring holds, the blob on disk handed back to it
-//! when it holds nothing, and the lock of the router, which a shell that
-//! restarted while locked finds set and covers again.
+//! when it holds nothing, and the lock. A boot with a passphrase set starts
+//! locked, so the passphrase is the login: without that, a reboot showed the
+//! desktop to whoever was at the keyboard. A shell that restarted while
+//! locked finds the lock set of the router and covers again either way.
 
 use nonos_lock::wire::{answer, parse_standing, Answer};
 
@@ -31,9 +33,10 @@ pub fn start(ctx: &mut Context) {
             load(ctx, &blob);
         }
     }
-    if router::ask(ctx) == Some(true) {
-        // The screen was locked when this shell started: it stays locked
-        // whatever the keyring holds, until the right passphrase.
+    // The screen was locked when this shell started: it stays locked
+    // whatever the keyring holds, until the right passphrase.
+    let was_locked = router::ask(ctx) == Some(true);
+    if was_locked || ctx.lock.offered() {
         cover(ctx);
     }
 }
