@@ -29,7 +29,7 @@ pub(super) fn embedded_tools() -> Vec<ToolCapsule> {
 
 #[cfg(feature = "nonos-tool-capsules")]
 pub(super) fn embedded_tools() -> Vec<ToolCapsule> {
-    let mut tools = vec![
+    let mut tools = super::dev_tools::configure_embedded(vec![
         // nonos-app:begin (generated; do not edit by hand)
         tool_capsule!(
             "tool.grex",
@@ -127,7 +127,7 @@ pub(super) fn embedded_tools() -> Vec<ToolCapsule> {
             "install-cli",
             crate::userspace::capsule_install::CLI_CAPS
         ),
-    ];
+    ]);
     tools.extend(first_party_tools());
     tools
 }
