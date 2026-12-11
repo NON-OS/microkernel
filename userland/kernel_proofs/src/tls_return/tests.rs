@@ -22,6 +22,7 @@ const SIGNAL_ENTER: &str = include_str!("../../../../src/process/foreign/signal_
 const EXEC_ENTER: &str = include_str!("../../../../src/process/foreign/exec_enter.rs");
 const GUEST_START: &str = include_str!("../../../../src/arch/x86_64/guest/start.rs");
 const TICK: &str = include_str!("../../../../src/process/foreign/interrupt/tick.rs");
+const TICK_X86: &str = include_str!("../../../../src/arch/x86_64/guest/tick_frame.rs");
 
 /// The view of one guest thread: what the FS register of the CPU holds and what its
 /// control block holds.
@@ -119,5 +120,8 @@ fn every_other_way_out_installs_its_contexts_base() {
     assert!(EXEC_ENTER.contains("pcb.get_tls_base()"));
     // A tick stop entering a handler takes the base the control block holds.
     assert!(TICK.contains("p.get_tls_base()"));
-    assert!(TICK.contains("set_user_tls(to.fs_base)"));
+    assert!(TICK.contains("tick_enter(frame, fx, &to, tls_of(pid))"));
+    let enter = &TICK_X86[TICK_X86.find("pub unsafe fn tick_enter").expect("tick_enter")..];
+    let install = enter.find("set_user_tls(tls)").expect("installs the base");
+    assert!(install < enter.find("*frame = to_words").expect("writes the frame"));
 }

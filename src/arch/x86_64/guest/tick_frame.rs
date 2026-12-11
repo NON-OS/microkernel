@@ -35,7 +35,7 @@ const _: () = assert!(offset_of!(SavedUser, rax) == 14 * 8);
 const _: () = assert!(offset_of!(SavedUser, rip) == 15 * 8);
 const _: () = assert!(offset_of!(SavedUser, ss) == 19 * 8);
 
-pub fn to_user(w: &[u64; WORDS], fs_base: u64) -> SavedUser {
+fn to_user(w: &[u64; WORDS], fs_base: u64) -> SavedUser {
     SavedUser {
         r15: w[0],
         r14: w[1],
@@ -62,9 +62,37 @@ pub fn to_user(w: &[u64; WORDS], fs_base: u64) -> SavedUser {
     }
 }
 
-pub fn to_words(c: &SavedUser) -> [u64; WORDS] {
+fn to_words(c: &SavedUser) -> [u64; WORDS] {
     [
         c.r15, c.r14, c.r13, c.r12, c.r11, c.r10, c.r9, c.r8, c.rdi, c.rsi, c.rbp, c.rbx, c.rdx,
         c.rcx, c.rax, c.rip, c.cs, c.rflags, c.rsp, c.ss,
     ]
+}
+
+/// The words of the trampoline for a tick that interrupted user mode.
+pub type TickFrame = [u64; WORDS];
+
+/// The FXSAVE area the trampoline reloads on its way out.
+pub type TickFpu = *mut u8;
+
+/// The register file a tick stopped, with the thread pointer `tls`.
+pub fn tick_hold(frame: &TickFrame, tls: u64) -> SavedUser {
+    to_user(frame, tls)
+}
+
+/// Leave the tick into `to`, the context of a handler from `from_words`, with
+/// `tls` installed. The clean FPU state of the handler (signal_fpu) goes over
+/// `fx`, or the reload of the trampoline would hand the interrupted state to it.
+///
+/// # Safety
+///
+/// `fx` is the trampoline 16-aligned, 512-byte area on this kernel stack,
+/// still to be reloaded on the way out.
+pub unsafe fn tick_enter(frame: &mut TickFrame, fx: TickFpu, to: &SavedUser, tls: u64) {
+    // SAFETY: the contract of the caller: `fx` is the FXSAVE area of the trampoline.
+    unsafe { core::arch::asm!("fxsave64 [{}]", in(reg) fx, options(nostack, preserves_flags)) };
+    crate::arch::context::set_user_tls(tls);
+    let mut to = *to;
+    to.fs_base = tls;
+    *frame = to_words(&to);
 }

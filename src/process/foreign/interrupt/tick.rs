@@ -17,15 +17,15 @@
 //! Stopping a marked guest thread at a timer tick that interrupted it.
 
 use super::marks::{any, take};
-use crate::arch::guest::{tick_to_user as to_user, tick_to_words as to_words, TICK_WORDS as WORDS};
+use crate::arch::guest::{resume_pc, tick_enter, tick_hold, TickFpu, TickFrame};
 use crate::process::foreign::frame::{ForeignFrame, NR_INTERRUPTED};
 use crate::process::foreign::trap_table::{park, Answer};
 use crate::process::foreign::{registry, signal_fpu, trap_frame, trap_wait};
 
-/// Called by the timer trampoline, after the tick, for a tick that
-/// interrupted user mode. `frame` is the interrupted register file the
-/// trampoline restores (`arch::guest`, `tick_frame.rs`), `fx` the FXSAVE area it reloads.
-pub fn on_user_tick(frame: &mut [u64; WORDS], fx: *mut u8) {
+/// Called after the tick, for a tick that interrupted user mode. `frame` is
+/// the interrupted register file the way out restores, `fx` whatever FPU
+/// area it reloads (arch::guest).
+pub fn on_user_tick(frame: &mut TickFrame, fx: TickFpu) {
     if !any() || !crate::smp::preempt_enabled() {
         return;
     }
@@ -38,24 +38,22 @@ pub fn on_user_tick(frame: &mut [u64; WORDS], fx: *mut u8) {
     let Some(supervisor) = registry::supervisor_of(pid) else {
         return;
     };
-    let fs_base = crate::process::with_process(pid, |p| p.get_tls_base()).unwrap_or(0);
-    let held = to_user(frame, fs_base);
+    let held = tick_hold(frame, tls_of(pid));
     trap_frame::keep(pid, held);
-    if !park(ForeignFrame::new(pid, NR_INTERRUPTED, [0; 6], held.rip)) {
+    if !park(ForeignFrame::new(pid, NR_INTERRUPTED, [0; 6], resume_pc(&held))) {
         trap_frame::drop_frame(pid);
         return;
     }
     crate::sched::wake_process(supervisor);
     if let Answer::Deliver(to) = trap_wait::wait_raw(pid) {
         signal_fpu::enter_fpu(pid);
-        /*
-         * SAFETY: eKisNonos <ekisanon@proton.me> - `fx` is the trampoline 16-aligned,
-         * 512-byte area on this kernel stack. It held the interrupted state,
-         * which enter_fpu has kept; the clean state goes over it, or the
-         * trampoline reload would hand that state to the handler.
-         */
-        unsafe { core::arch::asm!("fxsave64 [{}]", in(reg) fx, options(nostack, preserves_flags)) };
-        crate::arch::context::set_user_tls(to.fs_base);
-        *frame = to_words(&to);
+        // SAFETY: `frame` and `fx` are the ones the way out of this tick
+        // restores from, still on the kernel stack of this thread.
+        unsafe { tick_enter(frame, fx, &to, tls_of(pid)) };
     }
+}
+
+/// The thread pointer `pid` control block holds.
+fn tls_of(pid: u32) -> u64 {
+    crate::process::with_process(pid, |p| p.get_tls_base()).unwrap_or(0)
 }
