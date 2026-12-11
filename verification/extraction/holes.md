@@ -68,7 +68,7 @@ translate that no module includes.
 
 | Function | Source | Why |
 |---|---|---|
-| `smp::cpu_stage::Stage::as_str` | `src/smp/cpu_stage.rs:40` | string; no module extracts `cpu_stage.rs` |
+| `smp::cpu_stage::Stage::as_str` | `src/smp/cpu_stage_text.rs:22` | display only; `cpu_stage.rs` holds the stage as its `repr(u32)` number and no string, and no module extracts it yet |
 | `capabilities::types::Capability::all` | `src/capabilities/types/table.rs` | borrow of a constant slice; `bits_to_caps` walks the 64 bits through `from_bit`, so no module reaches it |
 
 ## The holes

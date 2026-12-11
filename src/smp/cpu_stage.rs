@@ -14,7 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! How far one CPU bring-up got, the stage it records as it goes.
+//! How far one CPU bring-up got, the stage it records as it goes. A stage
+//! is its `repr(u32)` number; its words are those of cpu_stage_text.rs, so this file
+//! holds no string value and extracts whole.
 
 /// Points on the path of a CPU, in the order it passes them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -37,22 +39,6 @@ pub enum Stage {
 }
 
 impl Stage {
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::Unstarted => "unstarted",
-            Self::ApEntered => "ap-entered",
-            Self::LapicArmed => "lapic-armed",
-            Self::Online => "online",
-            Self::InterruptsOn => "interrupts-on",
-            Self::Reported => "reported",
-            Self::IdleLoop => "idle-loop",
-            Self::IdleCheckingQueue => "idle-checking-queue",
-            Self::EnteringScheduler => "entering-scheduler",
-            Self::InScheduler => "in-scheduler",
-            Self::SchedulerIdle => "scheduler-idle",
-        }
-    }
-
     pub const fn from_u32(v: u32) -> Self {
         match v {
             1 => Self::ApEntered,

@@ -14,17 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The reply inbox name of a process, stored inline.
+//! The reply inbox name of a process, stored inline in its control block.
 //!
-//! It used to be `&'static str`, which is true of a capsule baked into the
-//! image and false of one loaded at runtime. The runtime path met the type by
-//! leaking the name, and leaking is how a name outlives the process that owns
-//! it.
-//!
-//! A `String` would have fixed the lifetime and put an allocation on
-//! `redirect_reply`, which runs on every IPC send. This is the third option:
-//! the bytes live in the process control block, cost nothing to read, and go
-//! away when the process does.
+//! The bytes live in the process control block: reading them costs nothing on
+//! `redirect_reply`, which runs on every IPC send, and they end with the
+//! process, so a name loaded at runtime never outlives the process it names.
+//! The `&str` view is `inbox_name_str.rs`, kept apart so this file holds no
+//! string value and extracts whole.
 
 /// Longer than any endpoint this system names. The longest in the tree is
 /// `endpoint.app.process_manager.2.reply` at 36 bytes; the cap is set well
@@ -51,14 +47,8 @@ impl InboxName {
         Some(InboxName { bytes, len: src.len() as u8 })
     }
 
-    pub fn as_str(&self) -> &str {
-        /*
-         * The bytes came from a &str and are never edited afterwards, so they
-         * are still valid UTF-8. from_utf8 is checked anyway rather than
-         * asserted: this runs on the IPC path, and a kernel that would rather
-         * route nothing than route wrongly costs less here than an unsafe
-         * block that has to stay right forever.
-         */
-        core::str::from_utf8(&self.bytes[..self.len as usize]).unwrap_or("")
+    /// The bytes of the name, exactly as `new` took them.
+    pub fn as_bytes(&self) -> &[u8] {
+        &self.bytes[..self.len as usize]
     }
 }

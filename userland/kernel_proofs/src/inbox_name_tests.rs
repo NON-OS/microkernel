@@ -16,10 +16,9 @@
 
 //! The reply inbox name a process carries.
 //!
-//! This type replaced a `&'static str` that the runtime capsule loader could
-//! only satisfy by leaking. The property that matters is that it never
-//! silently shortens a name: a truncated inbox name is not a failed spawn, it
-//! is replies delivered to whatever the prefix happens to match.
+//! The property that matters is that it never silently shortens a name: a
+//! truncated inbox name is not a failed spawn, it is replies delivered to
+//! whatever the prefix happens to match.
 
 use crate::process::inbox_name::{InboxName, MAX_INBOX_NAME};
 
@@ -28,6 +27,7 @@ fn a_name_survives_the_round_trip() {
     for name in ["a", "endpoint.app.nonos_wallet.1.reply", "proc.42"] {
         let n = InboxName::new(name).expect("fits");
         assert_eq!(n.as_str(), name);
+        assert_eq!(n.as_bytes(), name.as_bytes());
     }
 }
 

@@ -27,6 +27,7 @@ mod cpu;
 mod cpu_descriptor;
 mod cpu_id;
 mod cpu_stage;
+mod cpu_stage_text;
 mod cpu_stats;
 mod cpu_unregistered;
 mod init;

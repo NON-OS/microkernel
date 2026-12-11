@@ -47,6 +47,10 @@ mod relocate_tests;
 mod rela_table_tests;
 
 #[cfg(test)]
+#[path = "../../../error_code_tests.rs"]
+mod error_code_tests;
+
+#[cfg(test)]
 #[path = "../../../window_tests.rs"]
 mod window_tests;
 

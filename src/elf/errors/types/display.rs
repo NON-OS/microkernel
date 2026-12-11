@@ -22,8 +22,17 @@ impl core::fmt::Display for ElfError {
             Self::UnsupportedRelocation(reloc_type) => {
                 write!(f, "Unsupported relocation type: {}", reloc_type)
             }
-            Self::Other(msg) => write!(f, "{}", msg),
-            _ => write!(f, "{}", self.as_str()),
+            _ => f.write_str(self.as_str()),
+        }
+    }
+}
+
+impl ElfError {
+    /// The refusal in words, for serial lines and `Display`.
+    pub const fn as_str(&self) -> &'static str {
+        match self {
+            Self::Other(msg) => msg,
+            _ => TEXT[self.code() as usize],
         }
     }
 }
@@ -33,3 +42,47 @@ impl From<&'static str> for ElfError {
         ElfError::Other(value)
     }
 }
+
+/// The words for each `code`, in its order; `Other` carries its own.
+const TEXT: [&str; 40] = [
+    "Invalid ELF magic number",
+    "Invalid ELF class (not 64-bit)",
+    "Invalid ELF endianness (not little-endian)",
+    "Invalid ELF version",
+    "ELF machine type is not this architecture",
+    "Invalid ELF type (not EXEC or DYN)",
+    "Invalid ELF header size",
+    "Invalid ELF program header entry size",
+    "Invalid ELF section header entry size",
+    "ELF file too small",
+    "Program headers out of bounds",
+    "Section headers out of bounds",
+    "Segment data out of bounds",
+    "Memory allocation failed",
+    "Memory mapping failed",
+    "Relocation processing failed",
+    "Unsupported relocation type",
+    "Interpreter not found",
+    "Interpreter path not valid UTF-8",
+    "TLS section error",
+    "Dynamic section error",
+    "Symbol table error",
+    "Symbol not found",
+    "String table error",
+    "String table offset out of bounds",
+    "Unknown ELF format",
+    "ELF loader not initialized",
+    "Address overflow",
+    "Alignment requirements not met",
+    "Invalid index",
+    "Invalid hash table",
+    "Invalid address",
+    "Invalid state",
+    "Library not found",
+    "Library already loaded",
+    "Circular dependency detected",
+    "Image cache full",
+    "Stack size too small",
+    "Segment requested both writable and executable permissions",
+    "",
+];

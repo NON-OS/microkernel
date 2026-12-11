@@ -18,6 +18,8 @@
 
 #[path = "../../../../src/process/core/inbox_name.rs"]
 pub mod inbox_name;
+#[path = "../../../../src/process/core/inbox_name_str.rs"]
+mod inbox_name_str;
 
 // The per-process mmap VA allocator, and its guarded ranges.
 #[allow(clippy::new_without_default)]
