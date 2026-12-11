@@ -28,3 +28,12 @@ nonos_ed25519 = { path = "../nonos_ed25519" }
 nonos_policy_proto = { path = "../policy_proto" }
 # The reasons and install stages the store reads, shared with the Terminal.
 nonos_market_proto = { path = "../market_proto" }
+
+[features]
+# The proofs as a development build compiles the files they mount, with
+# Direct (nonos_route_choice direct-route); without it, as a release does.
+direct-route = []
+
+# The proofs again with direct-route on, as a development build.
+[package.metadata.nonos]
+feature-lanes = ["direct-route"]

@@ -26,7 +26,12 @@ const SOCKETS: u32 = 31;
 
 #[test]
 fn net_sockets_on_direct_may_listen() {
-    assert!(listen_allowed(SOCKETS, Some(SOCKETS), c(Some(route::DIRECT))));
+    // Only a build with Direct allows it; a release build reads the
+    // Direct byte as the Nym mixnet.
+    assert_eq!(
+        listen_allowed(SOCKETS, Some(SOCKETS), c(Some(route::DIRECT))),
+        cfg!(feature = "direct-route")
+    );
 }
 
 #[test]
@@ -48,12 +53,16 @@ fn every_route_but_direct_and_an_unread_route_refuse() {
         assert!(!listen_allowed(SOCKETS, Some(SOCKETS), c(chosen)), "{chosen:?}");
         assert!(!listeners_may_stay(c(chosen)), "{chosen:?}");
     }
-    assert!(listeners_may_stay(c(Some(route::DIRECT))));
+    // Only a build with Direct allows it; a release build reads the
+    // Direct byte as the Nym mixnet.
+    assert_eq!(listeners_may_stay(c(Some(route::DIRECT))), cfg!(feature = "direct-route"));
 }
 
 #[test]
 fn an_accept_hands_out_a_connection_only_while_direct_is_chosen() {
-    assert!(accept_allowed(c(Some(route::DIRECT))));
+    // Only a build with Direct allows it; a release build reads the
+    // Direct byte as the Nym mixnet.
+    assert_eq!(accept_allowed(c(Some(route::DIRECT))), cfg!(feature = "direct-route"));
     for chosen in [None, Some(route::NYM), Some(route::TOR), Some(3), Some(u8::MAX)] {
         assert!(!accept_allowed(c(chosen)), "{chosen:?}");
     }

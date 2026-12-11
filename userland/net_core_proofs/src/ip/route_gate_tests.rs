@@ -31,7 +31,9 @@ const SEND: &str = include_str!("../../../capsule_net_core/src/server/handlers/i
 
 #[test]
 fn only_the_direct_route_sends_icmp_in_the_clear() {
-    assert!(clear_send_allowed(c(Some(route::DIRECT))));
+    // Only a build with Direct allows it; a release build reads the
+    // Direct byte as the Nym mixnet.
+    assert_eq!(clear_send_allowed(c(Some(route::DIRECT))), cfg!(feature = "direct-route"));
     assert!(!clear_send_allowed(c(None)), "a store that does not answer is not Direct");
     for v in (0..=u8::MAX).filter(|v| *v != route::DIRECT) {
         assert!(!clear_send_allowed(c(Some(v))), "route {v}");

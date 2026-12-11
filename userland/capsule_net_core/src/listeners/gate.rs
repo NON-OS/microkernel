@@ -24,12 +24,12 @@ use crate::route_choice::Choice;
 /// `sockets_pid` is net.sockets' pid as the service registry gave it;
 /// `chosen` is the choice of the person as nonos_route_choice maps it.
 pub fn listen_allowed(sender_pid: u32, sockets_pid: Option<u32>, chosen: Choice) -> bool {
-    sockets_pid.is_some_and(|pid| pid != 0 && pid == sender_pid) && chosen == Choice::Direct
+    sockets_pid.is_some_and(|pid| pid != 0 && pid == sender_pid) && chosen.is_direct()
 }
 
 /// Whether listeners already open may stay: only while Direct is chosen.
 pub fn listeners_may_stay(chosen: Choice) -> bool {
-    chosen == Choice::Direct
+    chosen.is_direct()
 }
 
 /// Whether an ACCEPT may hand out a connection a listener took: only while
@@ -68,7 +68,7 @@ pub fn conn_may_stay(owner_pid: u32, passive: bool, transports: &[Option<u32>], 
 /// the user chose is enforced here and not left to the client library.
 /// Written as a plain loop so the extraction takes it as it stands.
 pub fn connect_allowed(sender_pid: u32, transports: &[Option<u32>], chosen: Choice) -> bool {
-    if chosen == Choice::Direct {
+    if chosen.is_direct() {
         return true;
     }
     let mut i = 0;

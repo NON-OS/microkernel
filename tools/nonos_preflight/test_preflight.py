@@ -16,8 +16,9 @@
 """Each preflight check on small tables, failing as the configuration bugs
 that stopped KVM runs did: a store over its bound (the pip wheel), a stale
 sealed manifest (vfs and tide), a grant outside its ceiling, an image
-ceiling without the development caps of a capsule (bits 48 and 49), and a lane
-whose capsule is in no image (std_tests)."""
+ceiling without the development caps of a capsule (bits 48 and 49), a lane
+whose capsule is in no image (std_tests), and a release capsule built with
+Direct."""
 
 import unittest
 
@@ -71,6 +72,17 @@ class Checks(unittest.TestCase):
         self.assertEqual(checks.image_ceiling("dev", caps, {"vfs": "0x1000000000000"}, True), [])
         probe = [("proof_io", 0x1b)]
         self.assertIn("lacks 0x3", checks.image_ceiling("q", caps, {}, False, probe)[0])
+
+    def test_a_release_image_ships_no_capsule_built_with_direct(self):
+        caps = [dict(cap("net-core", 1, 0, 1), cargo_features="dev-mirror,direct-route"),
+                dict(cap("browser", 1, 0, 1), cargo_features="direct-route"),
+                dict(cap("dns", 1, 0, 1), cargo_features="")]
+        self.assertEqual(checks.no_direct("q", caps, False),
+                         ["q: net-core is built with direct-route, which no release carries",
+                          "q: browser is built with direct-route, which no release carries"])
+        self.assertEqual(checks.no_direct("q-dev", caps, True), [], "a development twin may")
+        self.assertEqual(checks.no_direct("q", [dict(cap("x", 1, 0, 1), cargo_features="direct-routes")], False), [])
+        self.assertEqual(checks.no_direct("q", [cap("y", 1, 0, 1)], False), [], "no cargo features at all")
 
     def test_shipped_follows_the_features_and_the_tool_registry(self):
         cat = [cap("a", 1, 0, 1, "fa"), cap("rg", 1, 0, 1, "fr", "target/upstream-rg/bin/rg")]

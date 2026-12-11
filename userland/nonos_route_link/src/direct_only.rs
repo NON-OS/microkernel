@@ -32,11 +32,13 @@ use crate::route_choice::{Choice, Chosen, How};
  */
 pub fn direct_refused(chosen: Chosen) -> Option<&'static str> {
     match (chosen.choice, chosen.how) {
+        #[cfg(feature = "direct-route")]
         (Choice::Direct, _) => None,
         (Choice::Tor, _) => Some(TOR),
         (Choice::Nym, How::Stored) => Some(NYM),
         (Choice::Nym, How::Unknown) => Some(UNKNOWN),
         (Choice::Nym, How::Unread) => Some(UNREAD),
+        (Choice::Nym, How::NotBuilt) => Some(NOT_BUILT),
     }
 }
 
@@ -44,5 +46,7 @@ const NYM: &str = "the chosen network is the Nym mixnet, which is anonymous";
 const TOR: &str = "the chosen network is Tor, which is anonymous";
 const UNKNOWN: &str =
     "the chosen network is unknown here, so it is taken as the Nym mixnet, which is anonymous";
+const NOT_BUILT: &str =
+    "this build does not carry Direct, so the chosen network is taken as the Nym mixnet, which is anonymous";
 const UNREAD: &str =
     "the default network could not be read, so it is taken as the Nym mixnet, which is anonymous";

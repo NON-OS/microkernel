@@ -94,6 +94,20 @@ def image_ceiling(label, caps, dev_rows, dev, extra_requests=()):
             for slug, want in list(asks) + list(extra_requests) if want & ~ceiling]
 
 
+DIRECT = "direct-route"
+
+
+def no_direct(label, caps, dev):
+    """(5): a release image ships no capsule built with Direct, the route that
+    leaves in the clear: the cargo features of only the development set may name
+    direct-route (scripts/devnet_feature_scan.py), and a release build has
+    no Choice::Direct to map the stored byte to (nonos_route_choice)."""
+    if dev:
+        return []
+    return [f"{label}: {e['slug']} is built with {DIRECT}, which no release carries"
+            for e in caps if DIRECT in (e.get("cargo_features") or "").split(",")]
+
+
 def sealed(label, caps, dev_rows, dev, read_manifest, decode, pending=None):
     """(2): the committed sealed manifests of a release image, as check_sealed_caps
     holds them (a dev seal signs again). `pending` maps a slug to the exact

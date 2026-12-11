@@ -33,8 +33,10 @@ const ANON: u32 = 9;
 fn the_chosen_network_is_the_one_taken() {
     assert_eq!(pick(choice(Some(NYM)), SOCKS, ANON), Route::Nym(SOCKS));
     assert_eq!(pick(choice(Some(TOR)), SOCKS, ANON), Route::Anon(ANON));
-    assert_eq!(pick(choice(Some(DIRECT)), SOCKS, ANON), Route::Direct);
-    assert_eq!(pick(choice(Some(DIRECT)), 0, 0), Route::Direct);
+    /* Direct only in a build that has it; a release build takes it as Nym. */
+    let (up, down) = if cfg!(feature = "direct-route") { (Route::Direct, Route::Direct) } else { (Route::Nym(SOCKS), pick(choice(Some(NYM)), 0, 0)) };
+    assert_eq!(pick(choice(Some(DIRECT)), SOCKS, ANON), up);
+    assert_eq!(pick(choice(Some(DIRECT)), 0, 0), down);
     /* No answer from the store, or one this build does not know: the default, the mixnet. */
     assert_eq!(pick(choice(None), SOCKS, ANON), Route::Nym(SOCKS));
     assert_eq!(pick(choice(Some(200)), SOCKS, ANON), Route::Nym(SOCKS));
@@ -64,12 +66,12 @@ fn only_the_choice_itself_leads_anywhere_but_the_mixnet() {
                 Route::Direct => assert_eq!(default, Some(DIRECT)),
                 Route::Anon(port) => assert_eq!((default, port), (Some(TOR), ANON)),
                 Route::Nym(port) => {
-                    assert!(default != Some(DIRECT) && default != Some(TOR));
+                    assert!((default != Some(DIRECT) || !cfg!(feature = "direct-route")) && default != Some(TOR));
                     assert_eq!(port, SOCKS);
                 }
                 Route::Down(_) => {
                     let up = match default {
-                        Some(DIRECT) => true,
+                        Some(DIRECT) if cfg!(feature = "direct-route") => true,
                         Some(TOR) => anon != 0,
                         _ => nym != 0,
                     };

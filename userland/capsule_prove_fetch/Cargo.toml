@@ -44,3 +44,8 @@ strip = true
 panic = "abort"
 opt-level = 0
 debug = true
+
+[features]
+# Direct, the route that leaves in the clear (nonos_route_choice): development
+# and lab builds only, through CAPSULE_DEV_CARGO_FEATURES.
+direct-route = ["nonos_route_link/direct-route"]

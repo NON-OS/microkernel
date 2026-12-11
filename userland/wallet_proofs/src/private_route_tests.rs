@@ -34,9 +34,15 @@ fn for_wallet(nym: u32, anon: u32) -> WalletRoute {
 #[test]
 fn a_chosen_direct_route_reaches_the_chain_over_nym_or_tor() {
     assert_eq!(for_wallet(7, 9), WalletRoute::Nym(7));
-    assert_eq!(for_wallet(0, 9), WalletRoute::Anon(9), "Tor when Nym is down");
     assert_eq!(refused(for_wallet(7, 9)), None);
-    assert_eq!(refused(for_wallet(0, 9)), None);
+    /* Tor when Nym is down, in a build with Direct; a release build reads
+     * the Direct byte as the Nym mixnet, which waits for Nym. */
+    if cfg!(feature = "direct-route") {
+        assert_eq!(for_wallet(0, 9), WalletRoute::Anon(9), "Tor when Nym is down");
+        assert_eq!(refused(for_wallet(0, 9)), None);
+    } else {
+        assert!(matches!(for_wallet(0, 9), WalletRoute::Down(_)));
+    }
 }
 
 #[test]

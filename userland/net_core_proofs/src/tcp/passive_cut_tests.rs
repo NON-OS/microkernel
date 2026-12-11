@@ -106,7 +106,9 @@ fn passive_connections_share_the_per_owner_bound() {
 
 #[test]
 fn they_stay_only_on_direct() {
-    assert!(passive_may_stay(c(Some(route::DIRECT))));
+    // Only a build with Direct allows it; a release build reads the
+    // Direct byte as the Nym mixnet.
+    assert_eq!(passive_may_stay(c(Some(route::DIRECT))), cfg!(feature = "direct-route"));
     assert!(!passive_may_stay(c(None)), "no answer from the policy store");
     for chosen in (0..=u8::MAX).filter(|r| *r != route::DIRECT) {
         assert!(!passive_may_stay(c(Some(chosen))), "route {chosen}");
@@ -129,7 +131,10 @@ fn accept_hands_out_passive_handles_and_the_reap_cuts_them_off_direct() {
     assert!(ACCEPT.contains("handles::alloc_passive(sender_pid, h)"));
     assert!(!ACCEPT.contains("handles::alloc(sender_pid"));
     let at = |s: &str| REAP.find(s).unwrap_or_else(|| panic!("{s} is gone"));
-    assert!(at("if listeners::any() && !gate::passive_may_stay(chosen) {") < at("let cut = handles::refused_by("));
+    assert!(
+        at("if listeners::any() && !gate::passive_may_stay(chosen) {")
+            < at("let cut = handles::refused_by(")
+    );
     assert!(REAP.contains("gate::conn_may_stay(owner, passive, &carriers, chosen)"));
     assert!(at("cut_off(sockets, sock_handle);") < at("fn cut_off("));
     assert!(REAP.contains("reset(sockets.get_mut::<tcp::Socket>(sock_handle));"));
@@ -172,7 +177,10 @@ fn a_reset_connection_takes_no_more_bytes() {
 fn a_recv_on_an_accepted_connection_off_direct_resets_it_and_reads_nothing() {
     let at = |s: &str| RECV.find(s).unwrap_or_else(|| panic!("{s} is gone"));
     let cut = "let cut = !gate::conn_may_stay(sender_pid, passive, &transports(), route());";
-    assert!(at("handles::get(app_handle, sender_pid)") < at("let passive = handles::is_passive(app_handle, sender_pid);"));
+    assert!(
+        at("handles::get(app_handle, sender_pid)")
+            < at("let passive = handles::is_passive(app_handle, sender_pid);")
+    );
     assert!(at("let passive = handles::is_passive(app_handle, sender_pid);") < at(cut));
     assert!(at(cut) < at("if cut {"));
     assert!(at("if cut {") < at("reset(sock);"));

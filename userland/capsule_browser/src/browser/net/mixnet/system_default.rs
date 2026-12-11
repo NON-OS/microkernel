@@ -25,6 +25,7 @@ use super::choice::{choose, Network};
 pub fn from_system_default() {
     use nonos_route_choice::Choice;
     match nonos_route_choice::read().choice {
+        #[cfg(feature = "direct-route")]
         Choice::Direct => choose(Network::Direct),
         Choice::Tor => choose(Network::Tor),
         Choice::Nym => choose(Network::Nym),

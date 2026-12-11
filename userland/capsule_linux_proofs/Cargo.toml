@@ -19,6 +19,9 @@ authors = ["eKisNonos <ekisanon@proton.me>"]
 path = "src/lib.rs"
 
 [features]
+# The proofs as a development build compiles the files they mount, with
+# Direct (nonos_route_choice direct-route); without it, as a release does.
+direct-route = []
 # those of Mirrors capsule_linux, so the mounted selftest_panic.rs is proved both
 # ways: `cargo test` (off) and `cargo test --features selftest-panic` (on).
 selftest-panic = []
@@ -63,3 +66,7 @@ sha1 = { version = "0.10", default-features = false, features = ["oid"] }
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(fuzzing)'] }
+
+# The proofs again with direct-route on, as a development build.
+[package.metadata.nonos]
+feature-lanes = ["direct-route"]

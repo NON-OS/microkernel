@@ -21,6 +21,9 @@ name = "linux"
 path = "src/main.rs"
 
 [features]
+# Direct, the route that leaves in the clear (nonos_route_choice): development
+# and lab builds only, through CAPSULE_DEV_CARGO_FEATURES.
+direct-route = ["nonos_route_choice/direct-route", "nonos_route_link/direct-route"]
 # The deliberate panic of the self-test (src/linux/selftest_panic.rs). Never on by
 # default: only the selftest development image turns it on, in its own copy
 # of the tree (tools/nonos-dev-image), and scripts/check_copy_only_features.py

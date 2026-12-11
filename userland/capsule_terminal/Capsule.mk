@@ -28,4 +28,7 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_terminal
 
 CAPSULE_IPC_PEERS        := app.* attest clipboard compositor crypto_pool desktop_shell input_router installer keyring market.index net.anon net.dhcp.client net.dns net.ip net.nym net.sockets net.socks5 net.tcp policy power std_proof tool.model-fetch tool.tokei vfs_pool wm
+# Direct, the route that leaves in the clear: the development set alone.
+CAPSULE_DEV_CARGO_FEATURES := direct-route
+
 include nonos-mk/capsule.mk

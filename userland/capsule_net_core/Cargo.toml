@@ -10,6 +10,9 @@ name = "net_core"
 path = "src/main.rs"
 
 [features]
+# Direct, the route that leaves in the clear (nonos_route_choice): development
+# and lab builds only, through CAPSULE_DEV_CARGO_FEATURES.
+direct-route = ["nonos_route_choice/direct-route"]
 # A development image dev-mirror relay (docs/build/dev-mirror.md): the one
 # destination net.tcp answers a connect for off the Direct route, since it is
 # the loopback of the host (capsule_linux carries the matching feature for the

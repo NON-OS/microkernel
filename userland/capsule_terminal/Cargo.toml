@@ -19,6 +19,9 @@ name = "terminal"
 path = "src/main.rs"
 
 [features]
+# Direct, the route that leaves in the clear (nonos_route_choice): development
+# and lab builds only, through CAPSULE_DEV_CARGO_FEATURES.
+direct-route = ["nonos_route_link/direct-route"]
 # Self-test build: once vfs answers, auto-run the unproven shell paths
 # (echo, vfs round trip, pipe, statement gating) and emit graded
 # [TERMINAL-TEST] serial markers for the boot harness.

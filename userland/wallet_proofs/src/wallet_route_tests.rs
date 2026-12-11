@@ -60,9 +60,17 @@ fn for_wallet_holds_nym_or_tor_and_never_a_direct() {
             assert!(r.link().is_some() == refused(r).is_none(), "{r:?}");
         }
     }
-    assert_eq!(held(Some(DIRECT), 7, 9), WalletRoute::Nym(7));
-    assert_eq!(held(Some(DIRECT), 0, 9), WalletRoute::Anon(9));
-    assert_eq!(held(Some(DIRECT), 0, 0), WalletRoute::Down(PRIVATE_DOWN));
+    /* Tor when Nym is down, in a build with Direct. A release build reads
+     * the Direct byte as the Nym mixnet: held exactly as Nym is. */
+    if cfg!(feature = "direct-route") {
+        assert_eq!(held(Some(DIRECT), 7, 9), WalletRoute::Nym(7));
+        assert_eq!(held(Some(DIRECT), 0, 9), WalletRoute::Anon(9));
+        assert_eq!(held(Some(DIRECT), 0, 0), WalletRoute::Down(PRIVATE_DOWN));
+    } else {
+        for (nym, anon) in [(0, 0), (7, 0), (0, 9), (7, 9)] {
+            assert_eq!(held(Some(DIRECT), nym, anon), held(Some(NYM), nym, anon));
+        }
+    }
 }
 
 #[test]

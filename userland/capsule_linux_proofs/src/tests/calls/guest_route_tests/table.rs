@@ -43,7 +43,7 @@ fn the_whole_table() {
                 Some(TOR) if anon != 0 => Path::Tor(anon),
                 Some(TOR) => Path::Wait(Net::Tor, TOR_DOWN),
                 _ if nym != 0 => Path::Nym(nym),
-                Some(DIRECT) => Path::Wait(Net::Nym, SOCKS_DOWN),
+                Some(DIRECT) if cfg!(feature = "direct-route") => Path::Wait(Net::Nym, SOCKS_DOWN),
                 Some(_) => Path::Wait(Net::Nym, NYM_DOWN),
             };
             assert_eq!(path(choice(default), nym, anon), want, "{default:?} nym={nym} anon={anon}");

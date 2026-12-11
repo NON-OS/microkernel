@@ -37,7 +37,8 @@ fn the_whole_table() {
     for default in every_default() {
         for (nym, anon) in UP_DOWN {
             let want = match default {
-                Some(DIRECT) => Route::Direct,
+                // A release build reads the Direct byte as the Nym mixnet.
+                Some(DIRECT) if cfg!(feature = "direct-route") => Route::Direct,
                 Some(TOR) if anon != 0 => Route::Anon(anon),
                 Some(TOR) => Route::Down(TOR_DOWN),
                 _ if nym != 0 => Route::Nym(nym),
@@ -67,11 +68,11 @@ fn a_network_that_is_down_is_never_replaced_by_another() {
             match pick(choice(default), nym, anon) {
                 Route::Anon(port) => assert_eq!((default, port), (Some(TOR), ANON)),
                 Route::Nym(port) => {
-                    assert!(default != Some(TOR) && default != Some(DIRECT));
+                    assert!(default != Some(TOR) && (default != Some(DIRECT) || !cfg!(feature = "direct-route")));
                     assert_eq!(port, SOCKS);
                 }
                 Route::Down(_) => match default {
-                    Some(DIRECT) => panic!("Direct is never down"),
+                    Some(DIRECT) if cfg!(feature = "direct-route") => panic!("Direct is never down"),
                     Some(TOR) => assert_eq!(anon, 0),
                     _ => assert_eq!(nym, 0),
                 },

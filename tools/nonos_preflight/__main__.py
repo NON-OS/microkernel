@@ -85,6 +85,7 @@ def run(a):
         out += checks.sealed(label, caps, dev_rows, dev, manifest, sealed_caps.caps, PENDING)
         out += checks.grants(label, caps, dev_rows, dev)
         out += checks.image_ceiling(label, caps, dev_rows, dev)
+        out += checks.no_direct(label, caps, dev)
     out += lanes.lanes(images, cargo, catalogue, store_json)
     if attest.main([]) != 0:
         out.append("lane attest: a probe is refused before the attestation gate (scripts/check_attest_probe_caps.py)")

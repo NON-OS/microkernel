@@ -16,4 +16,7 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_about
 
 CAPSULE_IPC_PEERS        := app.* attest clipboard compositor desktop_shell driver.bga0 driver.bootfb0 driver.intel_display0 driver.virtio_gpu0 driver.vmware_svga0 input_router net.anon net.dns net.nym net.sockets policy power tool.tokei vfs_pool wm
+# Direct, the route that leaves in the clear: the development set alone.
+CAPSULE_DEV_CARGO_FEATURES := direct-route
+
 include nonos-mk/capsule.mk

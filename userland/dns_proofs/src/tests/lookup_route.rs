@@ -50,7 +50,7 @@ fn the_runner_asks_before_any_handler() {
 
 #[test]
 fn only_the_direct_route_is_direct_and_a_refusal_is_said() {
-    assert!(CHOSEN.contains("nonos_route_choice::read().choice == Choice::Direct"));
+    assert!(CHOSEN.contains("nonos_route_choice::read().choice.is_direct()"));
     assert!(!CHOSEN.contains("NetworkRoute"), "the choice is read only by nonos_route_choice");
     assert!(CHOSEN.contains("[DNS] lookup refused"));
 }

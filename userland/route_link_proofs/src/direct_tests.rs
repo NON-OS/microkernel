@@ -29,7 +29,7 @@ fn only_direct_lets_a_direct_contact_through() {
     let defaults = core::iter::once(None).chain((0..=u8::MAX).map(Some));
     for default in defaults {
         let allowed = direct_refused(choice(default)).is_none();
-        assert_eq!(allowed, default == Some(DIRECT), "{default:?}");
+        assert_eq!(allowed, default == Some(DIRECT) && cfg!(feature = "direct-route"), "{default:?}");
         /* The same answer pick gives, whichever networks are running. */
         for (nym, anon) in [(0, 0), (7, 0), (0, 9), (7, 9)] {
             assert_eq!(allowed, pick(choice(default), nym, anon) == Route::Direct, "{default:?}");
@@ -40,7 +40,12 @@ fn only_direct_lets_a_direct_contact_through() {
 #[test]
 fn time_sync_is_skipped_unless_direct_and_says_why() {
     /* The NTP decision at boot, for each default the store can hold. */
-    assert_eq!(direct_refused(choice(Some(DIRECT))), None);
+    /* Direct lets it through in a build that has it; a release build says
+     * why the Direct byte does not. */
+    match direct_refused(choice(Some(DIRECT))) {
+        None => assert!(cfg!(feature = "direct-route")),
+        Some(why) => assert!(!cfg!(feature = "direct-route") && why.contains("does not carry Direct"), "{why}"),
+    }
     let nym = direct_refused(choice(Some(NYM))).unwrap_or_default();
     assert!(nym.contains("Nym mixnet") && nym.contains("anonymous"), "{nym}");
     let tor = direct_refused(choice(Some(TOR))).unwrap_or_default();

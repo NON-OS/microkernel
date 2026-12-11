@@ -23,6 +23,9 @@ path = "src/lib.rs"
 opt-level = 3
 
 [features]
+# The proofs as a development build compiles the files they mount, with
+# Direct (nonos_route_choice direct-route); without it, as a release does.
+direct-route = []
 # What the capsule keeps for these proofs alone: the route tables' name
 # lists and the policy of the last box report (capsule_terminal Cargo.toml).
 default = ["line-proofs"]
@@ -43,3 +46,7 @@ nonos_policy_proto = { path = "../policy_proto" }
 nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
 nonos_git = { path = "../nonos_git" }
 nonos_gitcred = { path = "../nonos_gitcred" }
+
+# The proofs again with direct-route on, as a development build.
+[package.metadata.nonos]
+feature-lanes = ["direct-route"]

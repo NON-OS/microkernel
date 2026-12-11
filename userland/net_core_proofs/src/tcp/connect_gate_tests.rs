@@ -40,15 +40,27 @@ fn transports() -> [Option<u32>; 2] {
 #[test]
 fn on_direct_anyone_may_connect() {
     for sender in [APP, SOCKETS, NYM, ANON, 1] {
-        assert!(connect_allowed(sender, &transports(), c(Some(route::DIRECT))), "pid {sender}");
+        // Only a build with Direct allows anyone; a release build reads the
+        // Direct byte as the Nym mixnet, where only the transports may.
+        let allowed = cfg!(feature = "direct-route") || sender == NYM || sender == ANON;
+        assert_eq!(
+            connect_allowed(sender, &transports(), c(Some(route::DIRECT))),
+            allowed,
+            "pid {sender}"
+        );
     }
 }
 
 #[test]
 fn off_direct_an_app_and_net_sockets_are_refused() {
-    for chosen in [None, Some(route::DIRECT.wrapping_add(1)), Some(route::DIRECT.wrapping_add(2)), Some(0xFF)] {
+    for chosen in
+        [None, Some(route::DIRECT.wrapping_add(1)), Some(route::DIRECT.wrapping_add(2)), Some(0xFF)]
+    {
         for sender in [APP, SOCKETS, 0, u32::MAX] {
-            assert!(!connect_allowed(sender, &transports(), c(chosen)), "pid {sender} on {chosen:?}");
+            assert!(
+                !connect_allowed(sender, &transports(), c(chosen)),
+                "pid {sender} on {chosen:?}"
+            );
         }
     }
 }
@@ -76,7 +88,12 @@ fn a_named_destination_is_held_to_the_route_as_any_other() {
     let clearnet = IpAddress::Ipv4(Ipv4Address::new(93, 184, 216, 34));
     assert!(!connect_allowed_to(APP, &transports(), c(off), clearnet, 443));
     assert!(connect_allowed_to(NYM, &transports(), c(off), clearnet, 443));
-    assert!(connect_allowed_to(APP, &transports(), c(Some(route::DIRECT)), clearnet, 443));
+    // Only a build with Direct allows it; a release build reads the
+    // Direct byte as the Nym mixnet.
+    assert_eq!(
+        connect_allowed_to(APP, &transports(), c(Some(route::DIRECT)), clearnet, 443),
+        cfg!(feature = "direct-route")
+    );
     // The port of Only the relay at the address of the relay is ever set apart.
     assert!(!connect_allowed_to(APP, &transports(), c(off), MIRROR, 8081));
     assert!(!connect_allowed_to(APP, &transports(), c(off), clearnet, 8080));

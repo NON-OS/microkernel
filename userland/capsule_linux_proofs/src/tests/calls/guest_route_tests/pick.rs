@@ -21,7 +21,7 @@ use nonos_policy_proto::route::{DIRECT, NYM, TOR};
 
 use super::table::{every_default, ANON, SOCKS, UP_DOWN};
 use crate::linux::net::guest_route::{path, Net, Path, SOCKS_DOWN};
-use crate::pick::{pick, Route};
+use crate::pick::{pick, Route, NYM_DOWN};
 
 #[test]
 fn tor_with_net_anon_up_goes_to_net_anon_and_nowhere_else() {
@@ -49,8 +49,11 @@ fn nym_goes_to_net_socks5_at_its_own_port() {
 #[test]
 fn direct_keeps_a_guest_on_nym_and_waits_when_net_socks5_is_not_there() {
     for (nym, anon) in UP_DOWN {
-        assert_eq!(pick(choice(Some(DIRECT)), nym, anon), Route::Direct);
-        let want = if nym != 0 { Path::Nym(nym) } else { Path::Wait(Net::Nym, SOCKS_DOWN) };
+        // A release build has no Direct: the byte is the Nym mixnet there.
+        let route = if cfg!(feature = "direct-route") { Route::Direct } else { pick(choice(Some(NYM)), nym, anon) };
+        assert_eq!(pick(choice(Some(DIRECT)), nym, anon), route);
+        let down = if cfg!(feature = "direct-route") { SOCKS_DOWN } else { NYM_DOWN };
+        let want = if nym != 0 { Path::Nym(nym) } else { Path::Wait(Net::Nym, down) };
         assert_eq!(path(choice(Some(DIRECT)), nym, anon), want, "anon={anon}");
     }
 }

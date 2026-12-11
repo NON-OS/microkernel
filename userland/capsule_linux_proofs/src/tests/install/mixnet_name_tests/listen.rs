@@ -22,13 +22,13 @@
 use nonos_policy_proto::route;
 
 use crate::protocol::E_NO_TRANSPORT;
-use crate::route_choice::{choice, Choice};
+use crate::route_choice::choice;
 use crate::server::handlers::listen_route::listen_route;
 
 /// Whether the stored byte reads as Direct, by the one mapping
 /// net.sockets asks (nonos_route_choice).
 fn is_direct(stored: Option<u8>) -> bool {
-    choice(stored).choice == Choice::Direct
+    choice(stored).choice.is_direct()
 }
 
 const LISTEN: &str =
@@ -36,7 +36,9 @@ const LISTEN: &str =
 
 #[test]
 fn a_listener_opens_only_on_the_direct_route() {
-    assert_eq!(listen_route(|| is_direct(Some(route::DIRECT))), Ok(()));
+    // A release build reads the Direct byte as Nym, and opens none.
+    let direct = if cfg!(feature = "direct-route") { Ok(()) } else { Err(E_NO_TRANSPORT) };
+    assert_eq!(listen_route(|| is_direct(Some(route::DIRECT))), direct);
     assert_eq!(
         listen_route(|| is_direct(None)),
         Err(E_NO_TRANSPORT),

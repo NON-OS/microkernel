@@ -45,6 +45,9 @@ nonos_tls = { path = "../nonos_tls" }
 nonos_route_link = { path = "../nonos_route_link" }
 
 [features]
+# Direct, the route that leaves in the clear (nonos_route_choice): development
+# and lab builds only, through CAPSULE_DEV_CARGO_FEATURES.
+direct-route = ["nonos_route_link/direct-route"]
 default = []
 fuzzing = []
 view-key-export = []

@@ -38,7 +38,8 @@ fn an_app_connection_takes_the_chosen_network_and_no_other() {
         let route = pick(choice(default), nym, anon);
         let got = way(route);
         match default {
-            Some(route::DIRECT) => assert_eq!(got, Way::Direct),
+            // A release build reads the Direct byte as the Nym mixnet.
+            Some(route::DIRECT) if cfg!(feature = "direct-route") => assert_eq!(got, Way::Direct),
             Some(route::TOR) if anon != 0 => assert_eq!(got, Way::Tor(Route::Anon(anon))),
             Some(route::TOR) => assert!(matches!(got, Way::Down(_)), "{default:?} {nym} {anon}"),
             _ if nym != 0 => assert_eq!(got, Way::Mixnet, "{default:?} {nym} {anon}"),
@@ -46,7 +47,7 @@ fn an_app_connection_takes_the_chosen_network_and_no_other() {
         }
         assert_eq!(
             got == Way::Direct,
-            default == Some(route::DIRECT),
+            default == Some(route::DIRECT) && cfg!(feature = "direct-route"),
             "a direct socket only when Direct is chosen: {default:?} {nym} {anon}"
         );
     }
@@ -58,7 +59,7 @@ fn a_lookup_or_a_datagram_leaves_only_on_direct() {
         let route = pick(choice(default), nym, anon);
         for off in [LOOKUP_OFF_DIRECT, DATAGRAMS_OFF_DIRECT] {
             let r = direct_only(route, off);
-            if default == Some(route::DIRECT) {
+            if default == Some(route::DIRECT) && cfg!(feature = "direct-route") {
                 assert_eq!(r, Ok(()));
             } else {
                 assert!(r.is_err(), "{default:?} {nym} {anon}");

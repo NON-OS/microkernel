@@ -118,8 +118,10 @@ fn an_unreadable_store_is_the_mixnet_and_never_direct() {
 #[test]
 fn the_terminal_leaves_by_the_chosen_network_whichever_proxies_run() {
     for (nym, anon) in [(0, 0), (SOCKS, 0), (0, ANON), (SOCKS, ANON)] {
-        /* Direct only when chosen, even with net.socks5 running. */
-        assert_eq!(pick(choice(Some(route::DIRECT)), nym, anon), Route::Direct);
+        /* Direct only when chosen, even with net.socks5 running, and only in
+         * a build that has it: a release build takes the byte as Nym. */
+        let direct = if cfg!(feature = "direct-route") { Route::Direct } else { pick(choice(Some(route::NYM)), nym, anon) };
+        assert_eq!(pick(choice(Some(route::DIRECT)), nym, anon), direct);
         /* Tor through net.anon, never through Nym. */
         let tor = pick(choice(Some(route::TOR)), nym, anon);
         let want = if anon != 0 { Route::Anon(ANON) } else { Route::Down(TOR_DOWN) };

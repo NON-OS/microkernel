@@ -18,3 +18,9 @@ path = "src/lib.rs"
 [dependencies]
 nonos_policy_client = { path = "../policy_client" }
 nonos_policy_proto = { path = "../policy_proto" }
+
+[features]
+# Direct, the route that leaves in the clear: development and lab builds only
+# (CAPSULE_DEV_CARGO_FEATURES). Without it Choice has no Direct, and a stored
+# Direct byte reads as the Nym mixnet.
+direct-route = []

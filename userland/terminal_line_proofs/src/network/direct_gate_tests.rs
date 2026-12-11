@@ -23,7 +23,7 @@ fn only_direct_lets_them_run() {
             [(&b"ping"[..], PING), (b"nslookup", NSLOOKUP), (b"push", PUSH)]
         {
             let line = refusal_line(command, what, direct_refused(choice(default)));
-            assert_eq!(line.is_none(), default == Some(DIRECT), "{default:?}");
+            assert_eq!(line.is_none(), default == Some(DIRECT) && cfg!(feature = "direct-route"), "{default:?}");
         }
     }
 }

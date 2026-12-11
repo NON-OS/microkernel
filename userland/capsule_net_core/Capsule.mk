@@ -23,7 +23,6 @@ CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_net_core
 # Lets a connect off the Direct route still reach the dev-mirror of the host
 # relay at 10.0.2.2:8080 (capsule_linux install/mirror.rs carries the
 # matching feature; docs/build/dev-mirror.md), never set in a release build.
-CAPSULE_DEV_CARGO_FEATURES := dev-mirror
-
+CAPSULE_DEV_CARGO_FEATURES := dev-mirror,direct-route
 CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell driver.ax88179_0 driver.cdc_ecm0 driver.cdc_ncm0 driver.e1000_0 driver.e1000e_0 driver.igb_0 driver.igc_0 driver.iwlwifi0 driver.ixgbe_0 driver.mt7921e0 driver.netvsc0 driver.pcnet0 driver.rndis0 driver.rtl8139_0 driver.rtl8153_0 driver.rtl8169_0 driver.rtl8821ce0 driver.rtl8822ce0 driver.rtl8852be0 driver.tulip0 driver.virtio_net0 driver.virtio_net1 driver.vmxnet3_0 input_router net.anon net.dhcp.client net.dns net.ip net.nym net.sockets net.tcp net.udp policy power tool.tokei vfs_pool wm
 include nonos-mk/capsule.mk

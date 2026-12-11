@@ -5,8 +5,48 @@
   "dev_optional_caps": ""
  },
  {
+  "slug": "about",
+  "dev_cargo_features": "direct-route",
+  "dev_optional_caps": ""
+ },
+ {
+  "slug": "model-fetch",
+  "dev_cargo_features": "direct-route",
+  "dev_optional_caps": ""
+ },
+ {
+  "slug": "prove-fetch",
+  "dev_cargo_features": "direct-route",
+  "dev_optional_caps": ""
+ },
+ {
+  "slug": "app_store",
+  "dev_cargo_features": "direct-route",
+  "dev_optional_caps": ""
+ },
+ {
   "slug": "linux",
-  "dev_cargo_features": "dev-mirror",
+  "dev_cargo_features": "dev-mirror,direct-route",
+  "dev_optional_caps": ""
+ },
+ {
+  "slug": "browser",
+  "dev_cargo_features": "direct-route",
+  "dev_optional_caps": ""
+ },
+ {
+  "slug": "wallet-nonos",
+  "dev_cargo_features": "direct-route",
+  "dev_optional_caps": ""
+ },
+ {
+  "slug": "shield",
+  "dev_cargo_features": "direct-route",
+  "dev_optional_caps": ""
+ },
+ {
+  "slug": "terminal",
+  "dev_cargo_features": "direct-route",
   "dev_optional_caps": ""
  },
  {
@@ -21,12 +61,37 @@
  },
  {
   "slug": "nox-settle",
-  "dev_cargo_features": "devnet",
+  "dev_cargo_features": "devnet,direct-route",
+  "dev_optional_caps": ""
+ },
+ {
+  "slug": "audio_player",
+  "dev_cargo_features": "direct-route",
   "dev_optional_caps": ""
  },
  {
   "slug": "net-core",
-  "dev_cargo_features": "dev-mirror",
+  "dev_cargo_features": "dev-mirror,direct-route",
+  "dev_optional_caps": ""
+ },
+ {
+  "slug": "net-dns",
+  "dev_cargo_features": "direct-route",
+  "dev_optional_caps": ""
+ },
+ {
+  "slug": "net-ntp",
+  "dev_cargo_features": "direct-route",
+  "dev_optional_caps": ""
+ },
+ {
+  "slug": "net-sockets",
+  "dev_cargo_features": "direct-route",
+  "dev_optional_caps": ""
+ },
+ {
+  "slug": "nsh-front",
+  "dev_cargo_features": "direct-route",
   "dev_optional_caps": ""
  },
  {

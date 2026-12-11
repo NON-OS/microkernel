@@ -22,12 +22,12 @@ use nonos_policy_proto::route;
 
 use super::helpers::connect_under;
 use crate::protocol::E_NAME_REFUSED;
-use crate::route_choice::{choice, Choice};
+use crate::route_choice::choice;
 
 /// Whether the stored byte reads as Direct, by the one mapping
 /// net.sockets asks (nonos_route_choice).
 fn is_direct(stored: Option<u8>) -> bool {
-    choice(stored).choice == Choice::Direct
+    choice(stored).choice.is_direct()
 }
 
 const HANDLE_HOST: &str =
@@ -37,12 +37,14 @@ const ROUTE_CHOSEN: &str =
 
 #[test]
 fn only_the_direct_route_is_direct() {
-    assert!(is_direct(Some(route::DIRECT)));
+    // Only a build with Direct maps the Direct byte to it; a release build
+    // reads it as Nym.
+    assert_eq!(is_direct(Some(route::DIRECT)), cfg!(feature = "direct-route"));
     assert!(!is_direct(None), "a store that does not answer");
     for v in (0..=u8::MAX).filter(|v| *v != route::DIRECT) {
         assert!(!is_direct(Some(v)), "route {v}");
     }
-    assert!(ROUTE_CHOSEN.contains("nonos_route_choice::read().choice == Choice::Direct"));
+    assert!(ROUTE_CHOSEN.contains("nonos_route_choice::read().choice.is_direct()"));
     assert!(HANDLE_HOST.contains("use super::super::route_chosen::{connect_way, direct_chosen};"));
     assert!(HANDLE_HOST
         .contains("match host_target(kind == Kind::Mixnet, host, direct_chosen, resolve) {"));

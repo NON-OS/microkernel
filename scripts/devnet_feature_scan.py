@@ -18,8 +18,9 @@ import re
 
 # The development-only features: devnet, the local test chain RPC and its
 # TLS root (tools/devnet/tls); std-tls-chain, spawn_proof TLS check and the
-# the throwaway root of std proof (tools/std-tls). The same rules hold for each.
-WORD = re.compile(r"\b(devnet|std-tls-chain)\b")
+# the throwaway root of std proof (tools/std-tls); direct-route, the route that
+# leaves in the clear (nonos_route_choice). The same rules hold for each.
+WORD = re.compile(r"\b(devnet|std-tls-chain|direct-route)\b")
 # The release ELF check names the strings it looks for, one per line.
 NAMES = "tools/nix/release_names.nix"
 NAME_LINE = re.compile(r'^\s*"[^"\s]+"\s*$')

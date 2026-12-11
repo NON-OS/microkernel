@@ -18,6 +18,9 @@ name = "browser"
 path = "src/main.rs"
 
 [features]
+# Direct, the route that leaves in the clear (nonos_route_choice): development
+# and lab builds only, through CAPSULE_DEV_CARGO_FEATURES.
+direct-route = ["nonos_route_choice/direct-route", "nonos_route_link/direct-route"]
 # `harness` compiles only the pure render modules (dom, css, layout, fonts,
 # image decode/blit) so a host tool can render pages to an image off-device.
 # The capsule build never enables it; declaring it keeps cfg checks quiet.

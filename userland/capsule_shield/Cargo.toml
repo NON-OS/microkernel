@@ -35,3 +35,8 @@ opt-level = 3
 lto = false
 debug = false
 strip = true
+
+[features]
+# Direct, the route that leaves in the clear (nonos_route_choice): development
+# and lab builds only, through CAPSULE_DEV_CARGO_FEATURES.
+direct-route = ["nox_shield_core/direct-route"]

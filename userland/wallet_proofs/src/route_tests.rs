@@ -38,7 +38,9 @@ fn the_status_line_names_the_route_the_requests_took() {
     /* A Direct the wallet is handed is no route, even with the mixnet
      * running: it used to say "Nym" whenever net.nym answered a health
      * check, then "Direct"; the wallet now has no Direct to name. */
-    assert_eq!(route_part(held(DIRECT, 7, 9)), Some("no route"));
+    /* A release build reads the Direct byte as Nym, and names it. */
+    let direct = if cfg!(feature = "direct-route") { "no route" } else { "Nym" };
+    assert_eq!(route_part(held(DIRECT, 7, 9)), Some(direct));
     assert_eq!(route_part(held(NYM, 0, 9)), Some("no route"));
 }
 

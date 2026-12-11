@@ -29,4 +29,7 @@ CAPSULE_KERNEL_MIRROR    := src/userspace/tool_capsules/model_fetch
 CAPSULE_EXTRA_DEPS       := $(TARGET_DIR)/models/catalogue.bin
 
 CAPSULE_IPC_PEERS        := app.* crypto_pool net.anon net.dns net.sockets net.socks5 policy power tool.tokei vfs_pool
+# Direct, the route that leaves in the clear: the development set alone.
+CAPSULE_DEV_CARGO_FEATURES := direct-route
+
 include nonos-mk/capsule.mk

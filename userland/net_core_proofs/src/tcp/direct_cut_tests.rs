@@ -19,12 +19,16 @@
 //! carried another way. The anonymity transports' own connections, which
 //! carry the chosen route, stay.
 
+#[cfg(feature = "direct-route")]
 use smoltcp::socket::tcp::{Socket, State};
+#[cfg(feature = "direct-route")]
 use smoltcp::time::Duration;
 
 use super::handles_table::Handles;
 use super::listeners::gate::conn_may_stay;
+#[cfg(feature = "direct-route")]
 use super::pair::Pair;
+#[cfg(feature = "direct-route")]
 use super::reset::reset;
 use crate::route_choice::{choice, Choice};
 
@@ -45,13 +49,28 @@ fn off_direct_every_direct_connection_is_refused_and_the_transports_stay() {
     t.alloc_passive(APP, 2).unwrap();
     t.alloc(NYM, 3).unwrap();
     t.alloc(ANON, 4).unwrap();
+    #[cfg(feature = "direct-route")]
     assert!(refused(&t, Choice::Direct).is_empty(), "on Direct everything stays");
-    for b in (0..=u8::MAX).filter(|b| choice(Some(*b)).choice != Choice::Direct) {
+    for b in (0..=u8::MAX).filter(|b| !choice(Some(*b)).choice.is_direct()) {
         assert_eq!(refused(&t, choice(Some(b)).choice), vec![1, 2], "byte {b}");
     }
     assert_eq!(refused(&t, choice(None).choice), vec![1, 2], "an unread store");
 }
 
+/// A release build has no Direct: whatever the store holds, no direct
+/// connection of an app may stay, and none may open.
+#[cfg(not(feature = "direct-route"))]
+#[test]
+fn a_release_build_keeps_no_direct_connection_whatever_is_stored() {
+    let stored = core::iter::once(None).chain((0..=u8::MAX).map(Some));
+    for s in stored {
+        let c = choice(s).choice;
+        assert!(!conn_may_stay(APP, false, &TRANSPORTS, c), "{s:?}");
+        assert!(!conn_may_stay(APP, true, &TRANSPORTS, c), "{s:?} passive");
+    }
+}
+
+#[cfg(feature = "direct-route")]
 #[test]
 fn open_direct_then_switch_to_nym_and_the_next_send_is_refused_and_the_connection_closed() {
     let mut p = Pair::established();

@@ -24,4 +24,7 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_nsh_front
 
 CAPSULE_IPC_PEERS        := app.* attest net.anon net.dns net.ip net.sockets net.socks5 nsh.attest policy power tool.tokei vfs_pool
+# Direct, the route that leaves in the clear: the development set alone.
+CAPSULE_DEV_CARGO_FEATURES := direct-route
+
 include nonos-mk/capsule.mk

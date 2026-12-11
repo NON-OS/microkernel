@@ -34,6 +34,9 @@ spin = { version = "0.9", default-features = false, features = ["mutex", "spin_m
 cc = "1"
 
 [features]
+# Direct, the route that leaves in the clear (nonos_route_choice): development
+# and lab builds only, through CAPSULE_DEV_CARGO_FEATURES.
+direct-route = ["nonos_route_link/direct-route"]
 nonos-audio-player-smoketest = []
 
 [profile.release]

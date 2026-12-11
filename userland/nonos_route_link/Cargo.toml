@@ -27,6 +27,9 @@ description = "NONOS chosen network route: the pick, the policy read, and a stre
 path = "src/lib.rs"
 
 [features]
+# Direct, the route that leaves in the clear (nonos_route_choice): development
+# and lab builds only, through CAPSULE_DEV_CARGO_FEATURES.
+direct-route = ["nonos_route_choice/direct-route"]
 # The RPC of the local test chain, dialled directly (P5): development images only.
 devnet = []
 

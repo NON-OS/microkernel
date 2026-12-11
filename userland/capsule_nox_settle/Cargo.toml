@@ -21,6 +21,9 @@ name = "nox_settle"
 path = "src/main.rs"
 
 [features]
+# Direct, the route that leaves in the clear (nonos_route_choice): development
+# and lab builds only, through CAPSULE_DEV_CARGO_FEATURES.
+direct-route = ["nonos_route_link/direct-route"]
 # The local test chain (P5): its id, its RPC dialled directly, and the
 # throwaway root the certificate chains of its TLS proxy to. Only the development
 # capsule set turns it on (CAPSULE_DEV_CARGO_FEATURES).

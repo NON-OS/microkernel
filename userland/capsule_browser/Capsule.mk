@@ -22,4 +22,7 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_browser
 
 CAPSULE_IPC_PEERS        := app.* clipboard compositor crypto_pool desktop_shell input_router net.anon net.dns net.sockets net.socks5 policy power tool.tokei vfs_pool wm
+# Direct, the route that leaves in the clear: the development set alone.
+CAPSULE_DEV_CARGO_FEATURES := direct-route
+
 include nonos-mk/capsule.mk

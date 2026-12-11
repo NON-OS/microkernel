@@ -17,7 +17,6 @@
 //! the rule). A store that does not answer is not Direct.
 
 use nonos_libc::mk_debug;
-use nonos_route_choice::Choice;
 
 use super::lookup_route::lookup_route;
 
@@ -27,7 +26,7 @@ and the name would be sent to the resolver in the clear\n";
 
 /// Whether the person chose Direct, read and mapped by nonos_route_choice.
 fn direct_chosen() -> bool {
-    nonos_route_choice::read().choice == Choice::Direct
+    nonos_route_choice::read().choice.is_direct()
 }
 
 /// Whether a request with `op` may be served, said in the log when refused.

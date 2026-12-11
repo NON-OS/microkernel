@@ -115,6 +115,7 @@ pub fn for_host(route: Route, host: &str, anon: u32) -> Route {
  */
 pub fn pick(chosen: Chosen, nym: u32, anon: u32) -> Route {
     match (chosen.choice, chosen.how) {
+        #[cfg(feature = "direct-route")]
         (Choice::Direct, _) => Route::Direct,
         (Choice::Tor, _) if anon != 0 => Route::Anon(anon),
         (Choice::Tor, _) => Route::Down(TOR_DOWN),

@@ -30,7 +30,7 @@ fn a_time_server_is_asked_only_under_direct() {
     for default in defaults {
         for said in [None, direct_refused(choice(Some(NYM))), direct_refused(choice(None))] {
             let asks = step(direct_refused(choice(default)), said) == Step::Sync;
-            assert_eq!(asks, default == Some(DIRECT), "{default:?}");
+            assert_eq!(asks, default == Some(DIRECT) && cfg!(feature = "direct-route"), "{default:?}");
         }
     }
 }

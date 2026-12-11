@@ -17,7 +17,6 @@
 //! The chosen network of the person, as connect and listen ask it.
 
 use nonos_libc::mk_debug;
-use nonos_route_choice::Choice;
 
 use super::addr_route::{addr_route, Way};
 use crate::protocol::E_BAD_ADDR;
@@ -31,7 +30,7 @@ and no Tor or Nym exit reaches a local or private address\n";
 /// Whether the chosen network is Direct, asked afresh each time and mapped
 /// by nonos_route_choice alone.
 pub fn direct_chosen() -> bool {
-    nonos_route_choice::read().choice == Choice::Direct
+    nonos_route_choice::read().choice.is_direct()
 }
 
 /// Where a connect on a socket of this kind goes, said in the log when

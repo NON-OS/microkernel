@@ -26,5 +26,5 @@ use crate::route_choice::Choice;
 
 /// The rule, pure: `chosen` is the choice of the person as nonos_route_choice maps it.
 pub fn clear_lookup_allowed(chosen: Choice) -> bool {
-    chosen == Choice::Direct
+    chosen.is_direct()
 }

@@ -55,3 +55,12 @@ nonos_toolkit = { path = "../toolkit", default-features = false }
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }
+
+[features]
+# The proofs as a development build compiles the files they mount, with
+# Direct (nonos_route_choice direct-route); without it, as a release does.
+direct-route = []
+
+# The proofs again with direct-route on, as a development build.
+[package.metadata.nonos]
+feature-lanes = ["direct-route"]
