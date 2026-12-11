@@ -304,6 +304,7 @@ endpoint.nsh.front.reply
 endpoint.policy.reply
 endpoint.power.reply
 endpoint.proof_io.reply
+endpoint.records.probe.reply
 endpoint.shield_vectors.reply
 endpoint.smp_stress.reply
 endpoint.spawn_proof.1.reply
@@ -380,6 +381,7 @@ power
 power.off
 proof_io
 ramfs
+records.probe
 shield_vectors
 smp_stress
 spawn_proof

@@ -49,10 +49,59 @@ or `[INSTALL] failed after <ms> ms: <why>`, timed by the clock of the job
 through MkDebug, so the image must grant the installer Debug, as a
 development image does.
 
-**The rest.** `capsule_records` and `tools/nonos-records` are not in the tree
-yet. The probe prints `[RECORD] <name> <value> <unit> n=<count>` lines with
-p50, p99 and the largest, and the tool boots the records image five times,
-reads the lines and writes `target/records/records.json`.
+**The rest.** `capsule_records` (`userland/capsule_records`) is the probe:
+init starts it once at boot on the `records` profile, after the network
+stack, and it prints `[RECORD] <name> <value> <unit> n=<count>`, with
+`p50=<v> p99=<v> max=<v>` where a figure has a spread (whose value is its
+p50), `[RECORD] <name> skipped <why>` for a figure it did not take, and
+`[RECORD] done` last. Its times are the time-stamp counter through the clock
+page. `tools/nonos-records` boots the records image five times, reads the
+lines and writes `target/records/records.json`.
+
+- Loopback: one TCP connection from the probe to itself on 127.0.0.1,
+  which `net.sockets` pairs inside the service; 64 MiB through it, then
+  10 000 one-byte round trips on it.
+- virtio-net: 64 MiB to 10.0.2.2:5201, QEMU user-network address for the
+  host, where the tool runs a sink that answers once it holds all of it.
+  `net.sockets` refuses a connect to a private address while the chosen
+  network is not Direct, and the line then says skipped with its status.
+- Storage: a 256 MiB file streamed onto the data volume and read back
+  through the data calls of the kernel (`MkDataFeed`, `MkDataRead`), then 2 000
+  random 4 KiB reads, then removed. vfs is not the path: it keeps every file
+  in its own heap and refuses one past 64 MiB. On a live boot the kernel
+  holds the volume in RAM and says so (`[DATA] ... volume is in memory`),
+  and `records.json` then says `data_volume_in_memory`: those storage
+  figures measure no disk and are not virtio-blk records.
+- Linux program start: not taken by the probe. `MkToolRun` starts
+  `tool.linux` only for a caller holding every right `capsule_linux` holds
+  (ForeignExec, StoreWrite, the graphics rights) or SpawnWindow, and the
+  probe needs none for its own calls, so the line says skipped.
+
+## How to run them
+
+On a machine with KVM, from a checkout at the commit to record:
+
+```
+make dev-image PROFILE=standard
+make dev-image PROFILE=records
+tools/nonos-records --runs 5
+```
+
+`capsule_records` is a development capsule, so both images are development
+twins (`standard-dev`, `records-dev`), whose kernel features differ only by
+`nonos-capsule-records`. The tool boots
+`target/dev/tree/target/release/records-dev/nonos.img` with
+`nix run .#qemu -- --fresh --headless --smp 4 --mem 4G` and the network on,
+reads each boot lines up to `[RECORD] done`, and writes each record
+median over the runs (of the value, p50, p99 and the largest), every run
+lines, the sha256 of the records image and of
+`target/dev/tree/target/release/standard-dev/nonos.img`, the commit, the
+host CPU model and the accelerator. Without KVM it runs under TCG and
+`records.json` says the figures are not records. `--image`, `--standard`,
+`--runs` and `--out` name others.
+
+`tools/nonos-records install` prints what a person runs for the install
+figure today: no tool drives the installer screens yet.
 
 ## See also
 

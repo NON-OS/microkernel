@@ -32,6 +32,7 @@ mod spawn_ntp;
 mod spawn_nym;
 mod spawn_prove_fetch;
 mod spawn_raw;
+mod spawn_records;
 mod spawn_sockets;
 mod spawn_socks5;
 #[cfg(not(feature = "nonos-capsule-net-core"))]

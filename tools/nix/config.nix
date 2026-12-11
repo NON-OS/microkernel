@@ -196,6 +196,17 @@ let
       loader = "dev-qemu";
       drop = [ ];
     };
+    records = {
+      about = "the standard image's development twin with the platform-records probe, which takes the loopback, virtio-net and storage figures at boot";
+      for = "tools/nonos-records: the figures docs/platform/records.md holds NONOS to, on a booted image";
+      privacy = "none promised, as dev; the probe writes one file to the data volume, removes it, and prints its figures on the serial line";
+      # The standard kernel as its development twin resolves it (path-only
+      # attestation, capsule serial output for the probe lines), and the
+      # probe: nothing else, so no record comes from a tuned build.
+      kernel = [ "microkernel-full-gui" "nonos-server" "nonos-unconfined-storage-only" "nonos-dev-attest" "nonos-capsule-records" ];
+      loader = "dev-qemu";
+      drop = sharedGroupFeatures;
+    };
     recon-lab = {
       about = "the dev image that runs the recon probe once at boot against a lab server on the QEMU host, with the lab scope a development vfs seeds";
       for = "ci-recon-lab: the probe's whole path in a booted image, scope, signature, audit and one HTTP request to 10.0.2.2:18082";

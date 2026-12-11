@@ -34,4 +34,5 @@ pub(in crate::userspace::init::spawn_plan) fn spawn() {
     super::spawn_prove_fetch::spawn_prove_fetch();
     super::spawn_raw::spawn_raw();
     super::spawn_raw::spawn_probe();
+    super::spawn_records::spawn_records();
 }

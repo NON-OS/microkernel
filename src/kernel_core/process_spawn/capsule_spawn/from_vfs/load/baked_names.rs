@@ -59,6 +59,8 @@ pub(crate) const CORE: &[(&str, &str)] = &[
     ("power", "systems.nonos.power"),
     ("proof_io", "systems.nonos.proof_io"),
     ("ramfs", "systems.nonos.ramfs"),
+    // The platform-records probe (nonos-capsule-records).
+    ("records.probe", "systems.nonos.records.probe"),
     ("shield_vectors", "systems.nonos.shield_vectors"),
     ("go_proof", "systems.nonos.go_proof"),
     ("go_tests", "systems.nonos.go_tests"),

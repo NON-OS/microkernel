@@ -5098,6 +5098,18 @@
   "md": [],
   "signed": []
  },
+ "userland/capsule_records": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "src/hardware/broker/acpi/dgon_wire.rs",
+   "userland/capsule_records",
+   "userland/libc",
+   "userland/nonos_hash"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/capsule_settings": {
   "exclude": [
    "userland/toolkit/image_tests"
@@ -6520,6 +6532,7 @@
    "userland/capsule_qrgen/src",
    "userland/capsule_ramfs/src",
    "userland/capsule_recon_probe/src",
+   "userland/capsule_records/src",
    "userland/capsule_settings/src",
    "userland/capsule_settings_proofs/src",
    "userland/capsule_setup_wizard/src",
@@ -8379,6 +8392,7 @@
    "userland/capsule_qrgen/Capsule.mk",
    "userland/capsule_ramfs/Capsule.mk",
    "userland/capsule_recon_probe/Capsule.mk",
+   "userland/capsule_records/Capsule.mk",
    "userland/capsule_ripgrep/Capsule.mk",
    "userland/capsule_sd/Capsule.mk",
    "userland/capsule_settings/Capsule.mk",
@@ -10686,6 +10700,16 @@
    ".cargo",
    "userland/nonos_raw_packet",
    "userland/raw_packet_proofs"
+  ],
+  "md": [],
+  "signed": []
+ },
+ "userland/records_proofs": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "userland/capsule_records/src/stats.rs",
+   "userland/records_proofs"
   ],
   "md": [],
   "signed": []

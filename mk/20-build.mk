@@ -737,6 +737,7 @@ include userland/capsule_qrgen/Capsule.mk
 include userland/capsule_boot_splash/Capsule.mk
 include userland/capsule_calculator/Capsule.mk
 include userland/capsule_city/Capsule.mk
+include userland/capsule_records/Capsule.mk
 include userland/capsule_clock/Capsule.mk
 include userland/capsule_browser/Capsule.mk
 include userland/capsule_simplex_ui/Capsule.mk

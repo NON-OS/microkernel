@@ -320,6 +320,10 @@ nonos-capsule-lab-probe         = ["nonos-capsule-net-raw"]
 # app.city, the City: the agents' work as a city, from the NEVL log. A
 # development capsule until it is enrolled.
 nonos-capsule-city              = []
+# records.probe, the platform-records probe (docs/platform/records.md): it
+# takes the loopback, virtio-net and storage figures at boot and prints them
+# on the serial line. A development capsule; the records profile alone has it.
+nonos-capsule-records           = []
 nonos-capsule-net-ntp           = []
 nonos-capsule-net-core          = []
 nonos-capsule-net-sockets       = []

@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""Boot the records image and take the platform figures (docs/platform/records.md).
+
+    tools/nonos-records [--runs 5] [--image IMG] [--standard IMG] [--out DIR]
+    tools/nonos-records install      what to run today for the install figure
+
+Each run boots IMG fresh under `nix run .#qemu` with the network on and a TCP
+sink on the host's port 5201, reads capsule_records' [RECORD] lines up to
+`[RECORD] done` or --timeout, and stops the machine. DIR/records.json holds
+each figure's median over the runs, every run's lines, both images' sha256,
+the commit, the host's CPU and the accelerator. Under TCG it runs and says
+the figures are not records. Exit 1 when a run never printed `done`."""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+from nonos_records import host, parse  # noqa: E402
+from nonos_records.boot import INSTALL, boot  # noqa: E402
+
+# Where `make dev-image PROFILE=<profile>` leaves <profile>-dev/nonos.img.
+DEV = "target/dev/tree/target/release"
+
+
+def image_of(path):
+    return {"path": str(path), "sha256": host.sha256(path) if Path(path).is_file() else None}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("what", nargs="?", choices=["install"])
+    ap.add_argument("--runs", type=int, default=5)
+    ap.add_argument("--image", default=f"{DEV}/records-dev/nonos.img")
+    ap.add_argument("--standard", default=f"{DEV}/standard-dev/nonos.img")
+    ap.add_argument("--out", default="target/records")
+    ap.add_argument("--timeout", type=int, default=1200, help="seconds a boot may take to say done")
+    a = ap.parse_args(argv)
+    if a.what == "install":
+        print(INSTALL)
+        return 0
+    image = (ROOT / a.image).resolve()
+    if not image.is_file():
+        sys.exit(f"nonos-records: no records image at {image}: make dev-image PROFILE=records")
+    out = ROOT / a.out
+    out.mkdir(parents=True, exist_ok=True)
+    accel = host.accel()
+    sink = host.sink()
+    boots = []
+    try:
+        for run in range(1, a.runs + 1):
+            got = parse.parse(boot(image, out / f"run-{run}.serial.log", a.timeout))
+            boots.append(got)
+            print(f"nonos-records: run {run} ({accel}): {len(got['figures'])} figures, "
+                  f"{len(got['skipped'])} skipped, {'done' if got['done'] else 'NO DONE'}")
+    finally:
+        sink.close()
+    records, skipped = parse.summarize(boots)
+    report = {
+        "commit": host.commit(ROOT), "host_cpu": host.cpu_model(), "accel": accel,
+        "note": None if accel == "kvm" else
+        "TCG: QEMU emulated the CPU, so these figures are not records",
+        "records_image": image_of(image), "standard_image": image_of(ROOT / a.standard),
+        "runs": [{"run": i + 1, "done": b["done"], "volume_in_memory": b["volume_in_memory"],
+                  "lines": b["lines"]} for i, b in enumerate(boots)],
+        "records": records, "skipped": skipped,
+        # A live boot holds the data volume in RAM: storage figures then
+        # measure no disk, and the kernel's own line says so.
+        "data_volume_in_memory": any(b["volume_in_memory"] for b in boots),
+    }
+    (out / "records.json").write_text(json.dumps(report, indent=1) + "\n")
+    for name, rec in records.items():
+        print(f"nonos-records: {name} median {rec['value']} {rec['unit']} over {rec['runs']} runs")
+    print(f"nonos-records: {out / 'records.json'}")
+    return 0 if all(b["done"] for b in boots) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
