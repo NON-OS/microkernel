@@ -95,15 +95,13 @@ fuzz_target!(|data: &[u8]| {
             2 => drop(s.attach(d, unit, sid, &mut m)),
             3 => drop(s.detach(d, unit, sid)),
             4 => match s.map(d, (iova, 0x9_0000_0000, len), RW, &mut m) {
-                Ok(()) => {
-                    mapped[d].iter_mut().for_each(|k| range.iter().for_each(|&a| drop(k.insert(a))))
-                }
+                Ok(()) => mapped[d].iter_mut().for_each(|k| k.extend(range.iter().copied())),
                 Err(SetError::Stranded) => mapped[d] = None,
                 Err(_) => {}
             },
             _ => match s.unmap(d, iova, len, &mut m) {
                 Ok(()) | Err(SetError::NotMapped) => {
-                    mapped[d].iter_mut().for_each(|k| range.iter().for_each(|a| drop(k.remove(a))))
+                    mapped[d].iter_mut().for_each(|k| k.retain(|a| !range.contains(a)))
                 }
                 Err(SetError::Dart(_)) => mapped[d] = None,
                 Err(_) => {}
