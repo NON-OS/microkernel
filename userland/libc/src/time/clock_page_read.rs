@@ -18,7 +18,7 @@
 
 use core::sync::atomic::{AtomicU64, Ordering};
 
-use super::clock_page::{read, WORDS};
+use super::clock_page::{counter_hz as page_hz, read, WORDS};
 use crate::syscall::{call_raw, N_MK_CLOCK_PAGE};
 
 const UNASKED: u64 = 0;
@@ -64,5 +64,18 @@ pub fn monotonic_ms() -> Option<u64> {
 
 #[cfg(not(target_arch = "x86_64"))]
 pub fn monotonic_ms() -> Option<u64> {
+    None
+}
+
+/// The rate of the cycle counter, ticks a second, when this process may read the
+/// counter (RDTSC on x86-64) and the clock page gives its rate; None
+/// otherwise, when a caller times by milliseconds.
+#[cfg(target_arch = "x86_64")]
+pub fn counter_hz() -> Option<u64> {
+    page_hz(page()?)
+}
+
+#[cfg(not(target_arch = "x86_64"))]
+pub fn counter_hz() -> Option<u64> {
     None
 }

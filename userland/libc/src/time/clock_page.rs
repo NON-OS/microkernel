@@ -97,3 +97,12 @@ pub fn appearance(words: &[AtomicU64]) -> Option<u64> {
     }
     None
 }
+
+/// The rate of the cycle counter, ticks a second, as the kernel measured it at
+/// boot, on a page that lets user code read the counter; None otherwise.
+/// The rate is written once, before any reader, so the check of the page
+/// (`read`) is the only one it needs.
+pub fn counter_hz(words: &[AtomicU64]) -> Option<u64> {
+    read(words, || 0)?;
+    Some(words[W_HZ].load(Ordering::Acquire))
+}

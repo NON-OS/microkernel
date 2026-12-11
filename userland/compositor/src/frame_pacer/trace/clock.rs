@@ -14,9 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The clock of the trace. The cycle counter where it ticks at one rate whatever
-//! the frequency of the core (CPUID invariant TSC bit); the uptime milliseconds
-//! anywhere else, coarse but never wrong.
+//! The clock of the trace. The cycle counter where the clock page of the kernel lets
+//! user code read it and gives the rate it measured at boot, which the
+//! the clock runs of kernel on; else where it ticks at one rate whatever the
+//! the frequency of core (CPUID invariant TSC bit), its rate measured against
+//! the uptime clock; the uptime milliseconds anywhere else, coarse but never
+//! wrong.
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Source {
@@ -33,9 +36,22 @@ impl Source {
     }
 }
 
+/// Ticks a millisecond as the clock page gives them for `src`: the counter
+/// boot-measured rate, or 1 for milliseconds; None for a counter whose rate
+/// is to be measured.
+pub fn page_per_ms(src: Source) -> Option<u64> {
+    match src {
+        Source::Millis => Some(1),
+        Source::Tsc => nonos_libc::time::counter_hz().map(|hz| hz / 1000).filter(|&r| r > 0),
+    }
+}
+
 #[cfg(target_arch = "x86_64")]
 pub fn source() -> Source {
     use core::arch::x86_64::__cpuid;
+    if nonos_libc::time::counter_hz().is_some() {
+        return Source::Tsc;
+    }
     const INVARIANT_TSC: u32 = 1 << 8;
     // CPUID is unprivileged on x86-64.
     let top = __cpuid(0x8000_0000).eax;

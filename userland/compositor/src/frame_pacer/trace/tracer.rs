@@ -70,8 +70,8 @@ impl Tracer {
             self.on = true;
             self.src = clock::source();
             self.calib = Calib { ticks0: clock::now(self.src), ms0: clock::millis() };
-            // Milliseconds are their own rate.
-            self.per_ms = (self.src == Source::Millis).then_some(1);
+            // The clock page rate, or none, measured against the uptime clock.
+            self.per_ms = clock::page_per_ms(self.src);
             if let Some(r) = self.per_ms {
                 emit(&line::header(self.src.name(), r));
             }

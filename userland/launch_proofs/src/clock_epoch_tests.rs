@@ -93,3 +93,13 @@ fn epoch_reads_during_writes_are_whole() {
     stop.store(true, Ordering::Relaxed);
     writer.join().expect("writer");
 }
+
+#[test]
+fn the_counter_rate_is_given_only_where_user_code_may_read_the_counter() {
+    let p = page();
+    assert_eq!(r::counter_hz(&p), None, "an empty page gives no rate");
+    k::publish(&p, &k::Values { flags: k::FLAG_USER_COUNTER, hz: 2_400_000_000, boot_count: 7 });
+    assert_eq!(r::counter_hz(&p), Some(2_400_000_000));
+    k::publish(&p, &k::Values { flags: 0, hz: 2_400_000_000, boot_count: 7 });
+    assert_eq!(r::counter_hz(&p), None, "a counter user code may not read has no rate to give");
+}

@@ -21,6 +21,7 @@ mod rtc;
 mod uptime;
 mod wall;
 
+pub use clock_page_read::counter_hz;
 pub use deadline::Deadline;
 pub use rtc::{mk_time_rtc, time_rtc, time_rtc_into, RtcTime};
 pub use uptime::mk_uptime_ms;
