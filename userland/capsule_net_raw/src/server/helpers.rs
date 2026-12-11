@@ -17,7 +17,7 @@
 //! What the ops share: the lab, the clock, the band, the bits of a caller.
 
 use alloc::vec;
-use nonos_libc::{slice::bytes::args_into, mk_cap_check, slice::bytes::debug_line, mk_ipc_call, slice::service::service_lookup_into, mk_time_millis};
+use nonos_libc::{slice::bytes::args_into, mk_cap_check, slice::bytes::debug_line, ipc_call, slice::service::service_lookup_into, mk_time_millis};
 use nonos_raw_packet::admit::Refusal;
 use nonos_raw_wire::*;
 
@@ -45,7 +45,7 @@ pub(super) fn band(on: bool) -> bool {
     let req = notice(KIND_RAW_NET, on);
     let mut resp = [0u8; 32];
     let rc = if found {
-        mk_ipc_call(u64::from(port), req.as_ptr(), req.len(), resp.as_mut_ptr(), resp.len())
+        ipc_call(u64::from(port), &req, &mut resp[..], 0)
     } else {
         -1
     };
