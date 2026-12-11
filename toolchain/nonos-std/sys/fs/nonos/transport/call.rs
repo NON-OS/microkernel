@@ -14,26 +14,23 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Issue one VFS request and return its reply: frame the body, send it over
-// the pool port with MICL, check the status word, and hand back the raw
-// reply bytes. read_u32 is the little-endian field reader replies parse with.
+//! Send a VFS request and return a reply after checking its frame.
 
-use super::consts::{BODY_OFF, STATUS_OFF};
+use super::consts::BODY_OFF;
 use super::err::{err, vfs_err};
-use super::frame::frame;
+use super::frame::{frame, reply_status};
 use super::syscall::{sys3, sys6, tag4};
 use crate::io;
 use crate::vec::Vec;
 
-/// How long a file call waits for vfs. vfs answers in milliseconds, or says
-/// at once that a file is not loaded yet; a call it never answers ends with an
-/// error here rather than holding its program for good.
 const VFS_CALL_MS: u64 = 30_000;
 
+/// Issue one operation and preserve transport, framing and service errors.
 pub(crate) fn call(port: u32, op: u16, body: &[u8], reply_cap: usize) -> io::Result<Vec<u8>> {
     let tx = frame(op, body);
     let mut rx = crate::vec![0u8; BODY_OFF + reply_cap];
     let began = now_ms();
+    // SAFETY: both buffers are live for the call and passed with their lengths.
     let n = unsafe {
         sys6(
             tag4(b"MICL"),
@@ -45,17 +42,18 @@ pub(crate) fn call(port: u32, op: u16, body: &[u8], reply_cap: usize) -> io::Res
             VFS_CALL_MS,
         )
     };
-    let status = if n < (STATUS_OFF + 4) as i64 {
-        None
-    } else {
-        Some(i32::from_le_bytes([rx[20], rx[21], rx[22], rx[23]]))
-    };
+    let received = usize::try_from(n).ok().and_then(|len| rx.get(..len));
+    let status = received.and_then(|reply| reply_status(&tx, reply));
     let took = now_ms().saturating_sub(began);
     if took >= SLOW_MS {
         slow(op, took, n, status);
     }
     let Some(status) = status else {
-        return Err(err("vfs ipc failed"));
+        return Err(if n < 0 {
+            err("vfs ipc failed")
+        } else {
+            io::Error::new(io::ErrorKind::InvalidData, "invalid VFS reply frame")
+        });
     };
     if status != 0 {
         return Err(vfs_err(status));
@@ -64,21 +62,19 @@ pub(crate) fn call(port: u32, op: u16, body: &[u8], reply_cap: usize) -> io::Res
     Ok(rx)
 }
 
+/// Read a little-endian word, or zero when absent.
 pub(crate) fn read_u32(b: &[u8], off: usize) -> u32 {
-    if b.len() < off + 4 {
-        return 0;
-    }
-    u32::from_le_bytes([b[off], b[off + 1], b[off + 2], b[off + 3]])
+    b.get(off..off.saturating_add(4))
+        .and_then(|word| word.try_into().ok())
+        .map_or(0, u32::from_le_bytes)
 }
 
-/* A file call this slow says so on serial, once each: whether vfs answered
- * late or the caller slept past an answer that had come is told by the
- * the lines around of kernel it. Op and time only, never a path. */
 const SLOW_MS: u64 = 1_000;
 
 fn now_ms() -> u64 {
+    // SAFETY: uptime takes no arguments or buffers.
     let r = unsafe { sys3(tag4(b"MTMS"), 0, 0, 0) };
-    if r < 0 { 0 } else { r as u64 }
+    u64::try_from(r).unwrap_or_default()
 }
 
 fn slow(op: u16, took: u64, rc: i64, status: Option<i32>) {
@@ -101,9 +97,10 @@ fn slow(op: u16, took: u64, rc: i64, status: Option<i32>) {
             at = put(&mut line, at, b"no answer, rc -");
             at = num(&mut line, at, rc.unsigned_abs());
         }
-        None => at = put(&mut line, at, b"short answer"),
+        None => at = put(&mut line, at, b"invalid answer"),
     }
     at = put(&mut line, at, b"\n");
+    // SAFETY: the initialized prefix of line is borrowed until the call returns.
     unsafe { sys3(tag4(b"MDBG"), line.as_ptr() as u64, at as u64, 0) };
 }
 
