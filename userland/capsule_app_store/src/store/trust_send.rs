@@ -15,7 +15,8 @@ use super::asked::Asked;
 use super::fill_step::now_ms;
 use super::market::next_id;
 use super::state::State;
-use super::trust_ask::{answer, await_trust, body_of, request, wants, OP_ASK_TRUST_KEY};
+use super::trust_ask::{answer, await_trust, body_of, request, revokes, wants};
+use super::trust_ask::{OP_ASK_TRUST_KEY, OP_ASK_UNTRUST_KEY};
 use super::trust_ask::{REPLY_LEN, SHELL};
 use super::trust_said::Trust;
 
@@ -25,16 +26,29 @@ impl State {
     /// What Enter does for a listing whose developer key is not trusted
     /// yet, or None when the selection is not one.
     pub fn ask_trust(&mut self) -> Option<Asked> {
-        let l = self.current().filter(|l| wants(l))?;
-        let ask =
-            |body: Vec<u8>| ask_shell(OP_ASK_TRUST_KEY, &body).map_or(Trust::Silent, Trust::Said);
-        let trust = body_of(l).map_or(Trust::Unsendable, ask);
+        self.current().filter(|l| wants(l))?;
+        Some(Asked::Trust(self.ask_key(false)))
+    }
+
+    /// What `t` does: ask the person to stop trusting the developer key of
+    /// a listing vouched for, to rotate the key or because it was lost.
+    pub fn ask_untrust(&mut self) -> Asked {
+        match self.current().is_some_and(revokes) {
+            true => Asked::Untrust(self.ask_key(true)),
+            false => Asked::NoTrustedKey,
+        }
+    }
+
+    fn ask_key(&mut self, revoke: bool) -> Trust {
+        let op = if revoke { OP_ASK_UNTRUST_KEY } else { OP_ASK_TRUST_KEY };
+        let ask = |body: Vec<u8>| ask_shell(op, &body).map_or(Trust::Silent, Trust::Said);
+        let trust = self.current().and_then(body_of).map_or(Trust::Unsendable, ask);
         if trust == Trust::Said(0) {
             if let Some(l) = self.current_mut() {
-                await_trust(&mut l.known, now_ms());
+                await_trust(&mut l.known, revoke, now_ms());
             }
         }
-        Some(Asked::Trust(trust))
+        trust
     }
 }
 

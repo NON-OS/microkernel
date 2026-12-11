@@ -58,6 +58,7 @@ the Terminal cannot disagree on them.
 | 14 | `OP_WRITE_REVIEW` | status; `E_PERM` from any sender but the desktop shell; `E_INVAL`, `E_NODATA` for an app not installed, `E_STALE`, `E_IO` |
 | 15 | `OP_SHARE_REVIEWS` | one page of the reviews written here; `E_PERM` from any sender but the City, `E_INVAL`, `E_STALE` |
 | 16 | `OP_GET_REBUILT` | one byte: no anchor, unread, reproduced, not reproduced or withdrawn, as NoxReleaseRegistry views 90 and 91 say for each proof anchor word and the package hash (`src/work/rebuilt.rs`); `E_INVAL`, `E_NODATA` |
+| 17 | `OP_UNTRUST_LOCAL` | status; `E_PERM` from any sender but the desktop shell, `E_INVAL`, `E_NODATA` for a key not trusted, `E_STALE` (`src/server/handlers/untrust_local.rs`) |
 
 `OP_PUBLISH_LOCAL` takes a one-entry index that a developer key signed on
 this machine (`nonos dev publish`), as both its operator and its publisher
@@ -72,6 +73,10 @@ past sixteen (`E_MSGSIZE`). Only its own key replaces it, with a higher
 serial (`E_STALE` otherwise), so an older blob is not replayed. Its
 listing id must start with `community.`, so it never shows as an app of
 the system.
+
+`OP_UNTRUST_LOCAL` takes back a key the same way, to rotate it or because
+it was lost: each local index of the key is again unsigned and unvalidated,
+so it is listed and not installed, and the kept keys are written.
 
 `OP_TRUST_LOCAL` takes the 32-byte developer key the person chose to trust
 in the prompt of the desktop shell, and only from the desktop shell (the pid

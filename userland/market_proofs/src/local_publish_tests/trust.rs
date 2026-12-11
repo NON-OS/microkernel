@@ -27,12 +27,12 @@ use crate::market_store::{Accepted, NotKept, Store};
 
 use super::signer::{local_blob, local_index, Signer, DEV};
 
-fn local(id: &str, key: [u8; 32]) -> Verified {
+pub(super) fn local(id: &str, key: [u8; 32]) -> Verified {
     load_local(&local_blob(local_index(id, key)), &Signer).ok().expect("read")
 }
 
 /// The operator signature and validation gates of the first release.
-fn gates(a: &Accepted) -> (bool, bool) {
+pub(super) fn gates(a: &Accepted) -> (bool, bool) {
     let entry = &a.index.entries[0];
     let r = evaluate(
         a.signature_verified,
@@ -45,7 +45,7 @@ fn gates(a: &Accepted) -> (bool, bool) {
     (r.index_signature_valid, r.validation_passed)
 }
 
-fn vouched(a: &Accepted) -> bool {
+pub(super) fn vouched(a: &Accepted) -> bool {
     let releases = a.index.entries.iter().flat_map(|e| e.releases.iter());
     a.signature_verified
         && releases.into_iter().all(|r| {
