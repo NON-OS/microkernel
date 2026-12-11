@@ -53,17 +53,17 @@ fn q8_0_simd(row: &[u8], d: &[f32], qs: &[i8]) -> f32 {
     acc
 }
 
-#[target_feature(enable = "avx2")]
+#[target_feature(enable = "avx2,f16c")]
 fn q4_k_simd(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
-    fold_q4_k!(row, d, qs, bsums, |w, a, s| {
+    fold_q4_k!(row, d, qs, bsums, super::x86_f16::q4_k_multipliers, |w, a, s| {
         super::x86::ahead(w);
         q4_k_isums(w, a, s)
     })
 }
 
-#[target_feature(enable = "avx2")]
+#[target_feature(enable = "avx2,f16c")]
 fn q6_k_simd(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
-    fold_q6_k!(row, d, qs, bsums, |w, a, s| {
+    fold_q6_k!(row, d, qs, bsums, super::x86_f16::q6_k_multiplier, |w, a, s| {
         super::x86::ahead(w);
         q6_k_isum(w, a, s)
     })

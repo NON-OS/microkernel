@@ -21,6 +21,7 @@
 //! loads its weights and activations whole where they lie together and
 //! takes its scales from one vpermw (`x86_wide_spread`).
 
+use super::fold::fold_q4_k;
 use super::x86::load256;
 use super::x86_wide_spread as spread;
 use crate::quant::q4_k;
@@ -93,27 +94,9 @@ fn q4_k_isums(w: &[u8], a: &[i8], bsums: &[i16]) -> (i32, i32) {
     (_mm512_reduce_add_epi32(tree(steps)), imin)
 }
 
-/// The two multipliers of the block by F16C, which widens f16 exactly. F16C
-/// sets the quiet bit of a signalling NaN where `f16_to_f32` keeps it, but the
-/// first multiply quiets it on both ways, so the output of the row is the same.
-#[target_feature(enable = "avx512f,avx512bw,avx2,f16c")]
-fn multipliers(w: &[u8]) -> (f32, f32) {
-    let both = u32::from_le_bytes([w[0], w[1], w[2], w[3]]);
-    let f = _mm_cvtph_ps(_mm_cvtsi32_si128(both as i32));
-    (_mm_cvtss_f32(f), _mm_cvtss_f32(_mm_shuffle_ps::<1>(f, f)))
-}
-
 #[target_feature(enable = "avx512f,avx512bw,avx2,f16c")]
 fn q4_k_simd(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
-    let mut acc = 0f32;
-    let blocks =
-        row.chunks_exact(q4_k::BLOCK).zip(qs.chunks_exact(256)).zip(bsums.chunks_exact(16));
-    for (((w, a), s), da) in blocks.zip(d) {
-        let (isum, imin) = q4_k_isums(w, a, s);
-        let (dw, mw) = multipliers(w);
-        super::fold::q4_k_step(&mut acc, isum, imin, dw, mw, *da);
-    }
-    acc
+    fold_q4_k!(row, d, qs, bsums, super::x86_f16::q4_k_multipliers, |w, a, s| q4_k_isums(w, a, s))
 }
 
 // Handed out only in the tables of classes `kernels` hands out after CPUID

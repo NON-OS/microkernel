@@ -42,12 +42,15 @@ macro_rules! fold_q5_0 {
 }
 
 macro_rules! fold_q4_k {
-    ($row:expr, $d:expr, $qs:expr, $bsums:expr, |$w:ident, $a:ident, $s:ident| $isums:expr) => {{
+    ($row:expr, $d:expr, $qs:expr, $bsums:expr, |$w:ident, $a:ident, $s:ident| $isums:expr) => {
+        fold_q4_k!($row, $d, $qs, $bsums, $crate::quant::q4_k::multipliers, |$w, $a, $s| $isums)
+    };
+    ($row:expr, $d:expr, $qs:expr, $bsums:expr, $mult:path, |$w:ident, $a:ident, $s:ident| $isums:expr) => {{
         let mut acc = 0f32;
         let blocks = $row.chunks_exact(144).zip($qs.chunks_exact(256)).zip($bsums.chunks_exact(16));
         for ((($w, $a), $s), da) in blocks.zip($d) {
             let (isum, imin): (i32, i32) = $isums;
-            let (dw, mw) = $crate::quant::q4_k::multipliers($w);
+            let (dw, mw) = $mult($w);
             $crate::kernels::fold::q4_k_step(&mut acc, isum, imin, dw, mw, *da);
         }
         acc
@@ -56,17 +59,15 @@ macro_rules! fold_q4_k {
 
 /// Q6_K: one term per 256 values, in block order.
 macro_rules! fold_q6_k {
-    ($row:expr, $d:expr, $qs:expr, $bsums:expr, |$w:ident, $a:ident, $s:ident| $isum:expr) => {{
+    ($row:expr, $d:expr, $qs:expr, $bsums:expr, |$w:ident, $a:ident, $s:ident| $isum:expr) => {
+        fold_q6_k!($row, $d, $qs, $bsums, $crate::quant::q6_k::multiplier, |$w, $a, $s| $isum)
+    };
+    ($row:expr, $d:expr, $qs:expr, $bsums:expr, $mult:path, |$w:ident, $a:ident, $s:ident| $isum:expr) => {{
         let mut acc = 0f32;
         let blocks = $row.chunks_exact(210).zip($qs.chunks_exact(256)).zip($bsums.chunks_exact(16));
         for ((($w, $a), $s), da) in blocks.zip($d) {
             let isum: i32 = $isum;
-            $crate::kernels::fold::q6_k_step(
-                &mut acc,
-                isum,
-                $crate::quant::q6_k::multiplier($w),
-                *da,
-            );
+            $crate::kernels::fold::q6_k_step(&mut acc, isum, $mult($w), *da);
         }
         acc
     }};

@@ -30,6 +30,13 @@ design they change is in [design.md](design.md).
   23.13 tok/s (+1.7%, five faster), llama.cpp no-AMX build at 21.82 on
   average in the same loop.
 
+- **The AVX2 row kernels' multipliers by F16C.** The same widening,
+  now shared by the AVX2 and AVX-512 row kernels (`x86_f16`, through the
+  fold macros), checked for all 65,536 f16 patterns on every class:
+  tg128 on the AVX2 class, six pairs, 16.59 to 19.77 tok/s (+19%, six
+  faster), llama.cpp built for AVX2 alone at 19.04 on average in the
+  same loop; the VNNI class unchanged (22.81 and 23.07).
+
 ## Set aside
 
 Each was bit-exact and measured in interleaved pairs at pp2048 on an
