@@ -24,7 +24,6 @@ extern crate alloc;
 pub mod recorder;
 pub mod render;
 mod stats;
-pub mod street;
 pub mod world;
 
 pub use recorder::Tape;
