@@ -30,13 +30,19 @@ impl RamBufferBackend {
         Self { buf: [NONE; RAM_BUF_SIZE], head: 0 }
     }
 
+    /// A copy of the entry at `idx`. A function of its own because the
+    /// extraction cannot translate a borrow into an element of the array.
+    fn at(&self, idx: usize) -> Option<LogEntry> {
+        self.buf[idx].clone()
+    }
+
     pub fn get_entries(&self) -> alloc::vec::Vec<LogEntry> {
         let mut entries = alloc::vec::Vec::with_capacity(RAM_BUF_SIZE);
 
         for i in 0..RAM_BUF_SIZE {
             let idx = (self.head + i) % RAM_BUF_SIZE;
-            if let Some(ref entry) = self.buf[idx] {
-                entries.push(entry.clone());
+            if let Some(entry) = self.at(idx) {
+                entries.push(entry);
             }
         }
 
@@ -46,14 +52,15 @@ impl RamBufferBackend {
     pub fn get_recent(&self, count: usize) -> alloc::vec::Vec<LogEntry> {
         let mut entries = alloc::vec::Vec::with_capacity(count.min(RAM_BUF_SIZE));
 
-        for i in 0..RAM_BUF_SIZE {
+        let mut i = 0;
+        let mut done = false;
+        while i < RAM_BUF_SIZE && !done {
             let idx = (self.head + RAM_BUF_SIZE - 1 - i) % RAM_BUF_SIZE;
-            if let Some(ref entry) = self.buf[idx] {
-                entries.push(entry.clone());
-                if entries.len() >= count {
-                    break;
-                }
+            if let Some(entry) = self.at(idx) {
+                entries.push(entry);
+                done = entries.len() >= count;
             }
+            i += 1;
         }
 
         entries.reverse();
