@@ -106,6 +106,19 @@ one thread, best of five runs, millions of weights per second), on the
 | avx2 | 13217 | 15023 | 14645 |
 | avx512 (BW) | 8721 | 11269 | 6080 |
 | vnni (AVX-512) | 8929 | 12816 | 5271 |
+| amx (rows are those of AVX2) | 17599 | 15821 | 17923 |
+
+The rows of a wave meet many activations at once (`tide-kernels`' second table:
+the same matrix against 128 activations, sixteen rows a task as `matmul`
+takes them, one thread, millions of weight-activation products a second):
+
+| Class | Q8_0 | Q4_K | Q6_K |
+|---|---|---|---|
+| scalar | 9030 | 4192 | 3125 |
+| avx2 | 23910 | 42348 | 46411 |
+| avx512 | 12732 | 35624 | 36559 |
+| vnni | 10397 | 35835 | 41155 |
+| amx (tiles) | 91773 | 93079 | 85806 |
 
 Whole model, Qwen3-0.6B Q8_0, 4 threads, 64 tokens (`tide-run`), all four
 printing token ids with the same digest:
@@ -122,8 +135,33 @@ The machine is shared and the figures move by up to a third between runs;
 the order does not. On this host the 512-bit classes are slower than AVX2
 for one row at a time, so AVX2 is the default (`kernels::best`); their
 place is the batched kernels a wave runs. What remains for a hardware run:
-the same table on a desktop CPU without frequency limits, and AMX and SME,
-which need their own kernels and a machine to measure them on.
+the same tables on a desktop CPU without frequency limits, and SME.
+
+AMX (`x86_amx*`): TDPBSSD forms the exact integer sums of one block for
+sixteen weight rows against sixteen activations in one instruction; the
+batch is packed once per matmul (`kernels::pack`), the K-quants' sixteen
+rows unpacked to bytes once per task, each sub-block sums scaled per row
+in integers, and each block folded in sixteen lanes making the shared
+the roundings of fold in its order. So AMX gives the bits of every other class:
+the proofs check sixteen rows of each format against scalar for batches
+1, 5, 16, 17 and 40, and on the models below every class prints the same
+tokens. Linux grants the tile state only on request, so the host asks
+(`arch_prctl(ARCH_REQ_XCOMP_PERM, XTILEDATA)`) and declares the class.
+The XCR0 of the NONOS kernel holds x87, SSE and AVX state only
+(`src/arch/cpu/init_cpu_features.rs`), so there the class stays
+unavailable whatever a host declares, as AVX-512 does.
+Tiles pay from 4 activations for Q8_0 and from 16 for the K-quants, which
+unpack first (`kernels::tile_from`); below that, and for one row at a time,
+the class runs the kernels of AVX2. Whole models, 4 threads, same host:
+
+| Model | Prompt | avx2 prefill | amx prefill | Same tokens |
+|---|---|---|---|---|
+| Qwen3-0.6B Q8_0 | 256 | 86.6 tok/s | 155.1 tok/s | yes, and scalar |
+| Qwen2.5-Coder-7B Q4_K_M (split) | 128 | 12.4 tok/s | 22.8 tok/s | yes |
+
+Decode, one row a step, is unchanged (17.8 against 18.2 tok/s on 0.6B).
+`tide-det` on the coder, 8 deterministic sessions of 16 tokens: all
+outputs ae7bc10a on avx2 and on amx.
 
 On AArch64 two tables: NEON (byte products widened to 16 bits and added in
 pairs) and dot (SDOT, four byte products into each 32-bit lane), with f16

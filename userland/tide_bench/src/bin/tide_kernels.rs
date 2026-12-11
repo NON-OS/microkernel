@@ -17,11 +17,13 @@
 //! shapes Qwen3-0.6B multiplies (1024 values, 3072 rows), the matrix small
 //! enough to stay in cache, so the time is the kernel. Prints one row
 //! per class: millions of weights per second for Q8_0, Q4_K and Q6_K, the
-//! best of five runs.
+//! best of five runs. Then the same matrix against a wave of 128
+//! activations, sixteen rows at a time as a matmul task takes them (tiled
+//! where the class tiles): millions of weight-activation products a second.
 
 use std::time::Instant;
 use tide_bench::class_named;
-use tide_engine::kernels::Kernels;
+use tide_engine::kernels::{pack, Kernels, TILE_ROWS};
 use tide_engine::quant::{f32_to_f16, Act, GgmlType};
 
 const COLS: usize = 1024;
@@ -68,14 +70,51 @@ fn time(k: &Kernels, ty: GgmlType) -> f64 {
     (PASSES * ROWS * COLS) as f64 / best / 1e6
 }
 
-fn main() {
-    println!("class      Q8_0 Mw/s   Q4_K Mw/s   Q6_K Mw/s   (one thread)");
-    for name in ["scalar", "avx2", "avx512", "vnni", "neon", "dot"] {
+const WAVE: usize = 128;
+
+fn time_wave(k: &Kernels, ty: GgmlType) -> f64 {
+    let m = matrix(ty, 7);
+    let acts: Vec<Act> = (0..WAVE)
+        .map(|a| {
+            let x: Vec<f32> =
+                (0..COLS).map(|i| ((i * 37 + a * 11) % 101) as f32 / 25.0 - 2.0).collect();
+            Act::quantize(ty, &x)
+        })
+        .collect();
+    let Some((kind, rows)) = Act::rows(&acts) else { return 0.0 };
+    let row = m.len() / ROWS;
+    let mut out = vec![0f32; TILE_ROWS * WAVE];
+    let best = (0..TRIES)
+        .map(|_| {
+            let t = Instant::now();
+            // Packed once per matmul, as `forward::matmul` packs it.
+            let packed = pack(&rows, COLS);
+            for task in m.chunks_exact(TILE_ROWS * row) {
+                k.rows16(kind, task, row, &rows, &packed, &mut out);
+                std::hint::black_box(&out);
+            }
+            t.elapsed().as_secs_f64()
+        })
+        .fold(f64::INFINITY, f64::min);
+    (ROWS * COLS * WAVE) as f64 / best / 1e6
+}
+
+const CLASSES: [&str; 7] = ["scalar", "avx2", "avx512", "vnni", "amx", "neon", "dot"];
+const TYPES: [GgmlType; 3] = [GgmlType::Q8_0, GgmlType::Q4K, GgmlType::Q6K];
+
+fn table(head: &str, f: fn(&Kernels, GgmlType) -> f64) {
+    println!("class      {head}");
+    for name in CLASSES {
         let Some(k) = class_named(name).and_then(tide_bench::table) else {
             println!("{name:<10} not on this CPU");
             continue;
         };
-        let q = [GgmlType::Q8_0, GgmlType::Q4K, GgmlType::Q6K].map(|ty| time(k, ty));
+        let q = TYPES.map(|ty| f(k, ty));
         println!("{name:<10} {:>9.0}   {:>9.0}   {:>9.0}", q[0], q[1], q[2]);
     }
+}
+
+fn main() {
+    table("Q8_0 Mw/s   Q4_K Mw/s   Q6_K Mw/s   (one thread, one row at a time)", time);
+    table("Q8_0 M/s    Q4_K M/s    Q6_K M/s    (one thread, 128 activations)", time_wave);
 }
