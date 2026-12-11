@@ -35,6 +35,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import family_readme  # noqa: E402, rewrites the family README
+
 HERE = Path(__file__).resolve().parent
 
 
@@ -151,6 +154,8 @@ def main():
     if args.report:
         Path(args.report).write_text(json.dumps(
             {'kept': good, 'skipped': bad}, indent=2))
+    if good:
+        family_readme.write('sweep')
     return 0
 
 

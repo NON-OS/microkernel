@@ -31,6 +31,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import family_readme  # noqa: E402, rewrites the family README
+
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / 'src'
 TREE = ROOT / 'verification/extraction/tree'
@@ -420,6 +423,7 @@ def main():
     print(json.dumps({'name': name, 'crate': crate, 'dir': str(cdir.relative_to(ROOT)),
                       'lean': lean, 'generated': produced[0].name, 'starts': starts,
                       'source': opts.source}))
+    family_readme.write('tree')
     return 0
 
 

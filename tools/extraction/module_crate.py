@@ -43,6 +43,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import closure_crate as cc  # noqa: E402
 import holes  # noqa: E402
+import family_readme  # noqa: E402, rewrites the family README
 
 ROOT = cc.ROOT
 OUT = ROOT / 'verification/extraction/module'
@@ -338,6 +339,8 @@ def main():
         else:
             print('skip %-60s %s' % (f, why))
             rc = 1
+    if a.files:
+        family_readme.write('module')
     return rc
 
 
