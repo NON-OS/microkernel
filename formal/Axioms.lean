@@ -56,6 +56,9 @@ import Formal
 #print axioms Formal.Cap.fresh_process_named_once
 #print axioms Formal.Cap.exit_unnames
 #print axioms Formal.Cap.revokeExec_spec
+#print axioms Formal.Cap.desc_clear1_iff
+#print axioms Formal.Cap.leafWalk_revokeExec
+#print axioms Formal.Cap.exists_leaf
 #print axioms Formal.Cap.revoke_enabled
 #print axioms Formal.Cap.ipcinv_reachable
 #print axioms Formal.Cap.blocked_sender_holds_send

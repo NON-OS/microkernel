@@ -17,7 +17,7 @@ out="${1:-/dev/stdout}"
 profile="$(lake env lean Axioms.lean)"
 printf '%s\n' "$profile" > "$out"
 
-expected=150
+expected=153
 lines=$(printf '%s\n' "$profile" | grep -c "depends on axioms\|does not depend on any axioms" || true)
 if [ "$lines" -ne "$expected" ]; then
   echo "check_axioms: expected $expected axiom lines, got $lines" >&2
