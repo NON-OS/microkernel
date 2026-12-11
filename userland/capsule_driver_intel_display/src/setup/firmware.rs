@@ -28,6 +28,7 @@ use nonos_intel_display::engine::plane_read::PlaneState;
 use nonos_libc::mk_mmio_unmap;
 
 use super::maps;
+use nonos_intel_display::engine::plane_window::plane_window;
 use crate::frames::DmaFrames;
 use crate::handles::BrokerHandles;
 
@@ -40,7 +41,7 @@ pub fn copy_picture(
     aperture: u64,
 ) -> bool {
     let (off, rows) = (plane.live as u64, plane.height as usize);
-    let len = (plane.stride as u64 * rows as u64).next_multiple_of(4096);
+    let Some(len) = plane_window(plane.width, plane.height, plane.stride) else { return false };
     if off.saturating_add(len) > aperture {
         return false;
     }
@@ -49,7 +50,8 @@ pub fn copy_picture(
     let swap = red_first(plane);
     for y in 0..rows {
         let from = win.user_va + (y * plane.stride as usize) as u64;
-        // SAFETY: the window maps `len` bytes, every row of the plane.
+        // SAFETY: the window maps `len` bytes, which plane_window made reach the
+        // end of the last row; every row starts within it, a stride apart.
         unsafe { core::ptr::copy_nonoverlapping(from as *const u8, row.as_mut_ptr(), row.len()) };
         if swap {
             swap_red_blue(&mut row);

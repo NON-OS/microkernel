@@ -77,3 +77,4 @@ mod wire;
 mod wire_rig;
 mod wire_sweep;
 mod wm_tests;
+mod plane_window_tests;

@@ -55,6 +55,7 @@ pub mod plane_kind;
 pub mod plane_read;
 pub mod plane_regs;
 pub mod plane_stride;
+pub mod plane_window;
 pub mod port;
 pub mod port_link;
 pub mod port_start;
