@@ -25,3 +25,4 @@ pub const MLOCK2: u64 = 325;
 pub const MBIND: u64 = 237;
 pub const SET_MEMPOLICY: u64 = 238;
 pub const GET_MEMPOLICY: u64 = 239;
+pub const PROCESS_MADVISE: u64 = 440;

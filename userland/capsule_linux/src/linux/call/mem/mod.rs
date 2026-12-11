@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The calls that shape a guest's address space: `mmap`, `munmap`, `brk`,
+//! The calls that shape the address space of a guest: `mmap`, `munmap`, `brk`,
 //! `mprotect` and `mremap`, and the ones that ask about it or lock it.
 
 mod advise;
@@ -24,7 +24,6 @@ mod map;
 mod map_anon;
 mod map_args;
 mod map_exec;
-mod map_whole;
 mod map_file;
 mod map_fill;
 mod map_free;
@@ -36,6 +35,7 @@ mod map_req;
 mod map_reuse;
 mod map_reuse_table;
 mod map_shared;
+mod map_whole;
 mod memory;
 mod numa;
 mod prot;
@@ -47,17 +47,20 @@ mod remap;
 mod remap_args;
 mod remap_move;
 mod remap_one;
+mod remote;
+mod remote_rule;
 mod resident;
 mod sync;
 
 pub use advise::madvise;
 pub use lock::{mlock, mlock2, mlockall};
 pub use map::mmap;
-pub use map_reuse::forget as forget_freed;
 pub use map_req::MapReq;
+pub use map_reuse::forget as forget_freed;
 pub use memory::{brk, munmap};
 pub use numa::{get_mempolicy, set_mempolicy};
 pub use prot::mprotect;
 pub use remap::mremap;
+pub use remote::process_madvise;
 pub use resident::mincore;
 pub use sync::msync;

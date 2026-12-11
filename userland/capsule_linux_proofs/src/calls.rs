@@ -45,6 +45,9 @@ pub mod rlimit_same;
 #[path = "../../capsule_linux/src/linux/call/sched/interval_value.rs"]
 pub mod rr_interval;
 
+#[path = "../../capsule_linux/src/linux/call/mem/remote_rule.rs"]
+pub mod remote_rule;
+
 #[path = "../../capsule_linux/src/linux/call/sched/attr_word.rs"]
 pub mod sched_attr;
 
