@@ -21,6 +21,7 @@
 
 extern crate alloc;
 
+pub mod adapt;
 pub mod catalogue;
 pub mod fits;
 pub mod engine;
