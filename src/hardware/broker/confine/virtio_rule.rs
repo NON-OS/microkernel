@@ -64,3 +64,12 @@ pub(crate) fn common_cfg(
     }
     None
 }
+
+/// Whether the common configuration two registers the probe uses, a word
+/// at `at` and one `feature` bytes on, lie 4-aligned in the one page mapped
+/// for them. An offset the device names at the last bytes of a page put the
+/// second register in the next page, which nothing mapped (NKA-2026-087).
+pub(crate) fn in_one_page(at: u64, feature: u64) -> bool {
+    let inside = (at & 0xFFF).checked_add(feature).and_then(|end| end.checked_add(4));
+    at % 4 == 0 && feature % 4 == 0 && inside.is_some_and(|end| end <= 0x1000)
+}

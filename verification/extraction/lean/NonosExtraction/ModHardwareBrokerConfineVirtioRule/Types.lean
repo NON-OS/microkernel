@@ -14,4 +14,14 @@ set_option maxRecDepth 2048
 
 namespace nonos_m_hardware_broker_confine_virtio_rule
 
+/-- [nonos_m_hardware_broker_confine_virtio_rule::hardware::broker::confine::virtio_rule::in_one_page::closure#1]
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/virtio_rule.rs', lines 74:58-74:77 -/
+@[reducible]
+def hardware.broker.confine.virtio_rule.in_one_page.closure_1 := Unit
+
+/-- [nonos_m_hardware_broker_confine_virtio_rule::hardware::broker::confine::virtio_rule::in_one_page::closure]
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/virtio_rule.rs', lines 73:60-73:84 -/
+@[reducible]
+def hardware.broker.confine.virtio_rule.in_one_page.closure := Unit
+
 end nonos_m_hardware_broker_confine_virtio_rule

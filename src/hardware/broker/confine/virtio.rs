@@ -18,7 +18,7 @@
 //! the rule is virtio_rule.rs; this reads the hardware it needs.
 
 use super::virtio_read::{access_platform, FEATURE};
-use super::virtio_rule::{admitted, common_cfg, is_modern_virtio};
+use super::virtio_rule::{admitted, common_cfg, in_one_page, is_modern_virtio};
 use crate::drivers::pci::config::access::{read32, read8};
 use crate::drivers::pci::with_bar_page;
 
@@ -50,6 +50,10 @@ fn platform_bit(rec: &crate::hardware::broker::DeviceRecord) -> Option<bool> {
         rec.bars.get(usize::from(bar)).filter(|b| b.kind == super::super::BarKind::Mmio as u8)?;
     let end = u64::from(offset).checked_add(FEATURE + 4)?;
     let at = b.base.checked_add(u64::from(offset)).filter(|_| end <= b.size)?;
+    // Both registers 4-aligned in the one page mapped below, or no read.
+    if !in_one_page(at, FEATURE) {
+        return None;
+    }
     let page = at & !(PAGE - 1);
     with_bar_page(page, |va| {
         let reg = |r: u64| (va + (at - page) + r) as *mut u32;

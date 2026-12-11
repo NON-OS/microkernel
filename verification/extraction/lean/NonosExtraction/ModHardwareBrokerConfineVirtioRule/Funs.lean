@@ -105,4 +105,69 @@ def hardware.broker.confine.virtio_rule.is_modern_virtio
       core.cmp.PartialOrdU16 core.cmp.PartialOrdU16 ri device
   else ok false
 
+/-- [nonos_m_hardware_broker_confine_virtio_rule::hardware::broker::confine::virtio_rule::in_one_page::{impl core::ops::function::FnOnce<(u64,), bool> for nonos_m_hardware_broker_confine_virtio_rule::hardware::broker::confine::virtio_rule::in_one_page::closure#1}::call_once]:
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/virtio_rule.rs', lines 74:58-74:77 -/
+def
+  hardware.broker.confine.virtio_rule.in_one_page.closure_1.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once
+  (c : hardware.broker.confine.virtio_rule.in_one_page.closure_1)
+  (tupled_args : Std.U64) :
+  Result Bool
+  := do
+  ok (tupled_args <= 4096#u64)
+
+/-- Trait implementation: [nonos_m_hardware_broker_confine_virtio_rule::hardware::broker::confine::virtio_rule::in_one_page::{impl core::ops::function::FnOnce<(u64,), bool> for nonos_m_hardware_broker_confine_virtio_rule::hardware::broker::confine::virtio_rule::in_one_page::closure#1}]
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/virtio_rule.rs', lines 74:58-74:77 -/
+@[reducible]
+def
+  hardware.broker.confine.virtio_rule.in_one_page.closure_1.Insts.CoreOpsFunctionFnOnceTupleU64Bool
+  : core.ops.function.FnOnce
+  hardware.broker.confine.virtio_rule.in_one_page.closure_1 Std.U64 Bool := {
+  call_once :=
+    hardware.broker.confine.virtio_rule.in_one_page.closure_1.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once
+}
+
+/-- [nonos_m_hardware_broker_confine_virtio_rule::hardware::broker::confine::virtio_rule::in_one_page::{impl core::ops::function::FnOnce<(u64,), core::option::Option<u64>> for nonos_m_hardware_broker_confine_virtio_rule::hardware::broker::confine::virtio_rule::in_one_page::closure}::call_once]:
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/virtio_rule.rs', lines 73:60-73:84 -/
+def
+  hardware.broker.confine.virtio_rule.in_one_page.closure.Insts.CoreOpsFunctionFnOnceTupleU64OptionU64.call_once
+  (c : hardware.broker.confine.virtio_rule.in_one_page.closure)
+  (tupled_args : Std.U64) :
+  Result (Option Std.U64)
+  := do
+  ok (U64.checked_add tupled_args 4#u64)
+
+/-- Trait implementation: [nonos_m_hardware_broker_confine_virtio_rule::hardware::broker::confine::virtio_rule::in_one_page::{impl core::ops::function::FnOnce<(u64,), core::option::Option<u64>> for nonos_m_hardware_broker_confine_virtio_rule::hardware::broker::confine::virtio_rule::in_one_page::closure}]
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/virtio_rule.rs', lines 73:60-73:84 -/
+@[reducible]
+def
+  hardware.broker.confine.virtio_rule.in_one_page.closure.Insts.CoreOpsFunctionFnOnceTupleU64OptionU64
+  : core.ops.function.FnOnce
+  hardware.broker.confine.virtio_rule.in_one_page.closure Std.U64 (Option
+  Std.U64) := {
+  call_once :=
+    hardware.broker.confine.virtio_rule.in_one_page.closure.Insts.CoreOpsFunctionFnOnceTupleU64OptionU64.call_once
+}
+
+/-- [nonos_m_hardware_broker_confine_virtio_rule::hardware::broker::confine::virtio_rule::in_one_page]:
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/virtio_rule.rs', lines 72:0-75:1 -/
+def hardware.broker.confine.virtio_rule.in_one_page
+  (at1 : Std.U64) (feature : Std.U64) : Result Bool := do
+  let i ← lift (at1 &&& 4095#u64)
+  let o ← lift (U64.checked_add i feature)
+  let inside ←
+    core.option.Option.and_then
+      hardware.broker.confine.virtio_rule.in_one_page.closure.Insts.CoreOpsFunctionFnOnceTupleU64OptionU64
+      o ()
+  let i1 ← at1 % 4#u64
+  if i1 = 0#u64
+  then
+    let i2 ← feature % 4#u64
+    if i2 = 0#u64
+    then
+      core.option.Option.is_some_and
+        hardware.broker.confine.virtio_rule.in_one_page.closure_1.Insts.CoreOpsFunctionFnOnceTupleU64Bool
+        inside ()
+    else ok false
+  else ok false
+
 end nonos_m_hardware_broker_confine_virtio_rule

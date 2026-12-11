@@ -24,3 +24,5 @@ mod build;
 mod read_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod page_tests;
