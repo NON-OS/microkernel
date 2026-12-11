@@ -75,6 +75,6 @@ L="$P/src/lib"
 status=0
 : > "$WORK/probe.log"
 NONOS_PROBE_LOG="$WORK/probe.log" timeout "${PROBE_LIMIT:-300}" "$WORK/$PROG-probe" "$@" 2> "$WORK/stderr" || status=$?
-"$HERE/probe_names.sh" "$WORK/probe.log" unanswered > "$WORK/unanswered"
-"$HERE/probe_names.sh" "$WORK/probe.log" refused > "$WORK/refused"
+bash "$HERE/probe_names.sh" "$WORK/probe.log" unanswered > "$WORK/unanswered"
+bash "$HERE/probe_names.sh" "$WORK/probe.log" refused > "$WORK/refused"
 exit $status

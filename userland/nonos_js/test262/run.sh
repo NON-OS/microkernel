@@ -35,12 +35,12 @@ HERE=userland/nonos_js/test262
 mkdir -p "$OUT"
 
 echo "run.sh: the suite and the Linux runner"
-CC="${HOST_CC:-cc}" "$HERE/build.sh" "$OUT/linux"
+CC="${HOST_CC:-cc}" bash "$HERE/build.sh" "$OUT/linux"
 (cd "$OUT/linux/drive" && "$OUT/linux/bin/run-test262" -c test262.conf -d test262/test) > "$OUT/linux.log" 2>&1 || true
 echo "run.sh: building the image"
 python3 tools/nonos-dev-image --profile dev --offline --with-feature nonos-capsule-test262 \
 	> "$OUT/image.log" 2>&1 || { tail -n 20 "$OUT/image.log" >&2; exit 1; }
-"$HERE/drive.sh" "$OUT/linux" "$OUT/pkg.img"
+bash "$HERE/drive.sh" "$OUT/linux" "$OUT/pkg.img"
 echo "run.sh: booting"
 (cd tools && python3 -m nonos_test262 steps) > "$OUT/test262.steps"
 tools/nonos-drive --image target/dev/tree/target/release/dev/nonos.img --out "$OUT/drive" \

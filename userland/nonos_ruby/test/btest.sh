@@ -20,7 +20,7 @@ grep -q -- "--host=x86_64-unknown-linux-musl" "$OUT/build/config.log" ||
 	{ echo "btest: $OUT is not the x86_64 build: nothing here runs another machine" >&2; exit 2; }
 
 # Link the probe program; its one run here only shows it starts.
-"$HERE/probe.sh" "$OUT" "$WORK" ruby --disable-gems -e 0
+bash "$HERE/probe.sh" "$OUT" "$WORK" ruby --disable-gems -e 0
 LIB="$OUT/install/usr/lib/ruby/$("$HOSTRUBY" -e 'print RbConfig::CONFIG["ruby_version"]')"
 : > "$OUT/btest.log"
 status=0

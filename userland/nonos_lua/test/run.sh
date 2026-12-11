@@ -35,17 +35,17 @@ mkdir -p "$KEPT"
 
 # The NONOS programs, as the loader takes them.
 for p in lua luac lua-test; do
-	"$HERE/../check-built.sh" "$OUT/$p" "$MUSL/sysroot" "$ARCH" > "$KEPT/$p.built" || fail "$p is refused"
+	bash "$HERE/../check-built.sh" "$OUT/$p" "$MUSL/sysroot" "$ARCH" > "$KEPT/$p.built" || fail "$p is refused"
 	! "$NM" "$OUT/$p" | grep -qw 'dlopen\|dlsym' || fail "$p names the dynamic loader"
 done
 grep -q "dynamic libraries not enabled" "$OUT/lua" || fail "lua does not carry the refusal of package.loadlib"
 traps="$(sed -n 's/.*, \([0-9]*\) functions trap.*/\1/p' "$KEPT/lua-test.built")"
 # A program that traps by itself is refused, object and program.
 "$MUSL/nonos-cc" -c -O2 -o "$WORK/trap.o" "$HERE/trap.c"
-if "$HERE/../check-object.sh" "$ARCH" "$WORK/trap.o" 2> "$WORK/trap.log"; then fail "the object of trap.c was kept"; fi
+if bash "$HERE/../check-object.sh" "$ARCH" "$WORK/trap.o" 2> "$WORK/trap.log"; then fail "the object of trap.c was kept"; fi
 grep -q "traps into the kernel itself in: main" "$WORK/trap.log" || fail "trap.o refused for another reason"
 "$MUSL/nonos-cc" -o "$WORK/trap" "$WORK/trap.o"
-if "$HERE/../check-built.sh" "$WORK/trap" "$MUSL/sysroot" "$ARCH" > "$WORK/trap.log" 2>&1; then fail "trap.c was kept as a program"; fi
+if bash "$HERE/../check-built.sh" "$WORK/trap" "$MUSL/sysroot" "$ARCH" > "$WORK/trap.log" 2>&1; then fail "trap.c was kept as a program"; fi
 grep -q "traps outside the NONOS C library: main" "$WORK/trap.log" || fail "the trap program refused for another reason"
 nonos="NONOS lua, luac and lua-test static PIEs, $traps functions trap, all in the C library; trap.c refused"
 
@@ -56,8 +56,8 @@ fi
 HOST="${NONOS_LUA_HOST:-$ROOT/target/nonos_lua-host}"
 LUA_HOST_CC="$("$HERE/host-musl.sh" "$HOST/musl")"
 export LUA_HOST_CC
-"$HERE/../build.sh" "$HOST/build" linux > /dev/null
-"$HERE/../suite/check.sh" "$HOST/build" > "$KEPT/runner-check"
+bash "$HERE/../build.sh" "$HOST/build" linux > /dev/null
+bash "$HERE/../suite/check.sh" "$HOST/build" > "$KEPT/runner-check"
 SRC="$(cd "$ROOT/tools" && python3 -m nonos_lua "$ROOT/target/lua" --cache "${NONOS_SRC_CACHE:-$ROOT/target/src-cache}")"
-"$HERE/host.sh" "$HOST/build" "$WORK" "$KEPT" "$SRC"
+bash "$HERE/host.sh" "$HOST/build" "$WORK" "$KEPT" "$SRC"
 echo "nonos_lua test x86_64: $(cat "$KEPT/summary"); $nonos"

@@ -37,7 +37,7 @@ if [ "$ARCH" = x86_64 ]; then
 	diff -u "$HERE/std_libc.expected" "$WORK/host.out" || fail "host output differs"
 	# The same file with the patched library, every call it makes answered
 	# only where the NONOS C library has a case for it: same output, none left.
-	"$HERE/probe.sh" "$OUT" "$HERE/std_libc.zig" "$WORK" > "$WORK/probe.out" || fail "probe failed"
+	bash "$HERE/probe.sh" "$OUT" "$HERE/std_libc.zig" "$WORK" > "$WORK/probe.out" || fail "probe failed"
 	diff -u "$HERE/std_libc.expected" "$WORK/probe.out" || fail "probe output differs"
 	[ ! -s "$WORK/unanswered" ] || fail "calls the NONOS C library does not answer: $(cat "$WORK/unanswered")"
 	host="host 4/4; probe 4/4, every call answered"

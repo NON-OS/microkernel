@@ -40,19 +40,19 @@ if [ "$ARCH" = x86_64 ]; then
 	# The NONOS objects over the probe C library, the library read from the
 	# installed tree (the program looks under /usr, where this host has none).
 	LIB="$OUT/install/usr/lib/ruby/$("$HOSTRUBY" -e 'print RbConfig::CONFIG["ruby_version"]')"
-	"$HERE/probe.sh" "$OUT" "$WORK" ruby --disable-gems -I "$LIB" -I "$LIB/x86_64-linux-musl" \
+	bash "$HERE/probe.sh" "$OUT" "$WORK" ruby --disable-gems -I "$LIB" -I "$LIB/x86_64-linux-musl" \
 		"$HERE/smoke.rb" > "$WORK/probe.out" || { cat "$WORK/stderr" >&2; fail "probe failed"; }
 	diff -u "$HERE/smoke.expected" "$WORK/probe.out" || fail "probe output differs"
 	diff -u "$HERE/unanswered.expected" "$WORK/unanswered" || fail "the unanswered calls are not the recorded ones"
 	diff -u "$HERE/refused.expected" "$WORK/refused" || fail "the refused calls are not the recorded ones"
 	checks="$(grep -c '^PASS' "$WORK/probe.out")"
 	# No fork is claimed: the method is there and says it is not implemented.
-	"$HERE/probe.sh" "$OUT" "$WORK" ruby --disable-gems -e 'p Process.respond_to?(:fork)' > "$WORK/fork.out"
+	bash "$HERE/probe.sh" "$OUT" "$WORK" ruby --disable-gems -e 'p Process.respond_to?(:fork)' > "$WORK/fork.out"
 	[ "$(cat "$WORK/fork.out")" = false ] || fail "Process.fork is claimed"
-	"$HERE/probe.sh" "$OUT" "$WORK" miniruby -e 'puts 6 * 7' > "$WORK/mini.out" || fail "miniruby probe failed"
+	bash "$HERE/probe.sh" "$OUT" "$WORK" miniruby -e 'puts 6 * 7' > "$WORK/mini.out" || fail "miniruby probe failed"
 	[ "$(cat "$WORK/mini.out")" = 42 ] || fail "miniruby printed $(cat "$WORK/mini.out")"
 	# What each call CRuby can be asked for comes to over the probe.
-	"$HERE/probe.sh" "$OUT" "$WORK" ruby --disable-gems -I "$LIB" -I "$LIB/x86_64-linux-musl" \
+	bash "$HERE/probe.sh" "$OUT" "$WORK" ruby --disable-gems -I "$LIB" -I "$LIB/x86_64-linux-musl" \
 		"$HERE/calls.rb" > "$WORK/calls.out" || { cat "$WORK/stderr" >&2; fail "calls.rb failed over the probe"; }
 	diff -u "$HERE/calls.expected" "$WORK/calls.out" || fail "calls.rb output differs"
 	diff -u "$HERE/calls-unanswered.expected" "$WORK/unanswered" || fail "calls.rb: the unanswered calls are not the recorded ones"
