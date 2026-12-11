@@ -17,9 +17,8 @@
 //! Who is asking: the pid that owns a service now, from the registry, and
 //! the process the thread of a pid belongs to, from the kernel.
 
-use nonos_libc::{slice::service::service_lookup_into, mk_syscall_raw};
+use nonos_libc::{slice::service::service_lookup_into, mk_thread_group};
 
-const THREAD_GROUP: i64 = u32::from_le_bytes(*b"MTGR") as i64;
 
 pub fn owner(name: &[u8]) -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
@@ -37,6 +36,6 @@ pub fn runs(sender: u32, service: &[u8]) -> bool {
 /// None when the kernel names no process for `pid` (ENOENT) or has no such
 /// call; the policy then takes the pid for itself.
 pub fn group_of(pid: u32) -> Option<u32> {
-    let g = mk_syscall_raw(THREAD_GROUP, [u64::from(pid), 0, 0, 0, 0, 0]);
+    let g = mk_thread_group(pid);
     u32::try_from(g).ok()
 }
