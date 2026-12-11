@@ -35,14 +35,16 @@ fn the_request_holds_each_slice_and_the_last_word() {
     let p = Signed { elf: &elf, cert: &cert, manifest: &man, trailer: &tr };
     assert_eq!(core::mem::size_of::<Request>(), 72);
     read_arg0(72);
-    proc_spawn(&p, 0x30, &args);
+    proc_spawn(&p, 0x30, &args, 0);
     let r = read();
     assert_eq!(last().0, N_MK_PROC_SPAWN);
     let addrs = [elf.as_ptr(), cert.as_ptr(), man.as_ptr(), tr.as_ptr()].map(|a| a as u64);
     assert_eq!([0, 8, 16, 24].map(|o| u64_at(&r, o)), addrs);
     assert_eq!((u64_at(&r, 32), u64_at(&r, 40)), (0x30, args.as_ptr() as u64));
     assert_eq!([48, 52, 56, 60, 64].map(|o| u32_at(&r, o)), [100, 7, 9, 11, 3]);
-    assert_eq!(u32_at(&r, 68), 0, "reserved is zero for a spawn");
+    assert_eq!(u32_at(&r, 68), 0, "no stdio routes asked");
+    proc_spawn(&p, 0x30, &args, 0x11);
+    assert_eq!(u32_at(&read(), 68), 0x11, "the routes in the reserved word");
     capsule_load(&p, 0x30, &args, 812);
     assert_eq!((last().0, u32_at(&read(), 68)), (N_MK_CAPSULE_LOAD, 812));
     read_arg0(0);
@@ -52,7 +54,7 @@ fn the_request_holds_each_slice_and_the_last_word() {
 fn empty_files_and_args_are_passed_as_empty() {
     let p = Signed { elf: &[], cert: &[], manifest: &[], trailer: &[] };
     read_arg0(72);
-    proc_spawn(&p, 0, &[]);
+    proc_spawn(&p, 0, &[], 0);
     let r = read();
     assert_eq!([48, 52, 56, 60, 64].map(|o| u32_at(&r, o)), [0; 5]);
     read_arg0(0);

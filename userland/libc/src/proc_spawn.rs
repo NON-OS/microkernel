@@ -19,7 +19,8 @@ use crate::syscall::{call_raw, N_MK_PROC_SPAWN};
 /// `MkProcSpawn` request: the four files of a signed program, the capabilities
 /// asked for the child, and its start blob, NUL-separated words the child
 /// reads back with `MkArgs`. The child is always the caller, and its
-/// capabilities must fit inside those of the caller. `reserved` must be zero.
+/// capabilities must fit inside those of the caller. `reserved` holds the child
+/// stdio routes (bits 0-1 stdout, 4-5 stdin); its other bits must be zero.
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct ProcSpawnRequest {
