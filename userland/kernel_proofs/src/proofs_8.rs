@@ -74,3 +74,6 @@ pub mod usable_runs;
 pub mod virtio_rng_ring;
 #[path = "volume_kill/mod.rs"]
 pub mod volume_kill;
+/// The capability core of the target object model: one pure step.
+#[path = "cap_core/mod.rs"]
+pub mod cap_core;

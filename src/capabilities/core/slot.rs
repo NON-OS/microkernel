@@ -1,0 +1,65 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+
+//! Reading and writing one slot. A slot outside the tables, at handle 0 or
+//! past the end of the table, or in the table of a dead process holds nothing and
+//! takes no write.
+
+use super::types::{Cap, Handle, Pid, SlotRef, Table, SLOTS};
+
+/// Whether `h` indexes a usable slot of a table.
+pub(super) fn handle_ok(h: Handle) -> bool {
+    h != 0 && (h as usize) < SLOTS
+}
+
+/// Whether `pid` names a live table.
+pub(super) fn live(tables: &[Table], pid: Pid) -> bool {
+    (pid as usize) < tables.len() && tables[pid as usize].live
+}
+
+/// The capability at `s`, if any.
+pub(super) fn get(tables: &[Table], s: SlotRef) -> Option<Cap> {
+    if !live(tables, s.pid) || !handle_ok(s.handle) {
+        return None;
+    }
+    tables[s.pid as usize].slots[s.handle as usize]
+}
+
+/// Write `v` at `s`; a slot that `get` cannot read is left alone.
+pub(super) fn put(tables: &mut [Table], s: SlotRef, v: Option<Cap>) {
+    if live(tables, s.pid) && handle_ok(s.handle) {
+        tables[s.pid as usize].slots[s.handle as usize] = v;
+    }
+}
+
+/// Every capability whose parent is `from` hangs off `to` instead.
+pub(super) fn reparent(tables: &mut [Table], from: SlotRef, to: Option<SlotRef>) {
+    let mut p = 0;
+    while p < tables.len() {
+        let mut h = 0;
+        while h < SLOTS {
+            if let Some(mut k) = tables[p].slots[h] {
+                if k.parent == Some(from) {
+                    k.parent = to;
+                    tables[p].slots[h] = Some(k);
+                }
+            }
+            h += 1;
+        }
+        p += 1;
+    }
+}
