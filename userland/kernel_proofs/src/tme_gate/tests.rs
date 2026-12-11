@@ -14,11 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::constants::MSR_AMD_SMEE;
-use super::rdmsr::rdmsr;
+use super::error::MemEncryptionError;
+use super::tme::{enable_tme, init_tme};
+use super::types::EncryptionCapability;
 
-pub fn get_sme_status() -> (bool, u64) {
-    let smee_val = rdmsr(MSR_AMD_SMEE);
-    let enabled = (smee_val & 1) != 0;
-    (enabled, smee_val)
+#[test]
+fn a_part_without_tme_is_refused_before_any_msr() {
+    let cap = EncryptionCapability::none();
+    assert!(!cap.tme_supported);
+    assert!(matches!(init_tme(&cap), Err(MemEncryptionError::NotSupported)));
+    assert!(matches!(enable_tme(&cap), Err(MemEncryptionError::NotSupported)));
 }

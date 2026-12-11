@@ -16,7 +16,6 @@
 
 mod constants;
 mod enable_sme;
-mod get_sme_status;
 mod init_sme;
 mod is_page_encrypted;
 mod rdmsr;
@@ -24,7 +23,6 @@ mod sme_decrypt_page;
 mod sme_encrypt_page;
 
 pub use enable_sme::enable_sme;
-pub use get_sme_status::get_sme_status;
 pub use init_sme::init_sme;
 pub use is_page_encrypted::is_page_encrypted;
 pub use sme_decrypt_page::sme_decrypt_page;

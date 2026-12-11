@@ -14,8 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-pub(super) fn rdmsr(msr: u32) -> u64 {
+/// # Safety
+/// `msr` exists on this part (CPUID reported the feature it belongs to),
+/// so the read cannot raise #GP.
+pub(super) unsafe fn rdmsr(msr: u32) -> u64 {
     let (low, high): (u32, u32);
+    // SAFETY: the MSR exists (this function contract); a read changes no
+    // machine state.
     unsafe {
         core::arch::asm!("rdmsr", in("ecx") msr, out("eax") low, out("edx") high);
     }

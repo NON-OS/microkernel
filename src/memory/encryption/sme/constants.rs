@@ -15,5 +15,4 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub(super) const MSR_AMD_SYSCFG: u32 = 0xC0010010;
-pub(super) const MSR_AMD_SMEE: u32 = 0xC0010015;
 pub(super) const SYSCFG_MEM_ENCRYPT_BIT: u64 = 1 << 23;

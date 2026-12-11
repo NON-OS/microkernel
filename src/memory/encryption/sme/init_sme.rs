@@ -23,7 +23,9 @@ pub fn init_sme(cap: &EncryptionCapability) -> MemEncryptionResult<()> {
     if !cap.sme_supported {
         return Err(MemEncryptionError::NotSupported);
     }
-    let syscfg = rdmsr(MSR_AMD_SYSCFG);
+    // SAFETY: SME support (CPUID 0x8000001F EAX bit 0) is that of AMD, and every
+    // such part has SYSCFG.
+    let syscfg = unsafe { rdmsr(MSR_AMD_SYSCFG) };
     if (syscfg & SYSCFG_MEM_ENCRYPT_BIT) == 0 {
         return Err(MemEncryptionError::NotSupported);
     }

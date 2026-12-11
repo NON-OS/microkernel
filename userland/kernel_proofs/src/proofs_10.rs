@@ -47,3 +47,7 @@ pub mod wake_plan;
 /// Install and remove stop at a block before reading its frame as a table.
 #[path = "page_descend/mod.rs"]
 pub mod page_descend;
+
+/// TME is asked of the capability before any of its MSRs is read.
+#[path = "tme_gate/mod.rs"]
+pub mod tme_gate;
