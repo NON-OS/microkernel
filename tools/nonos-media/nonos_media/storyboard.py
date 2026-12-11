@@ -26,7 +26,7 @@ def scene_lines(scene):
 
 def length(shot):
     """Frames, when the EDL alone fixes them; else None."""
-    if "card" in shot:
+    if "card" in shot or "still" in shot:
         return int(shot["frames"])
     a, b = shot["in"], shot["out"]
     if isinstance(a, int) and isinstance(b, int):
@@ -65,7 +65,7 @@ def still(spec, style, size):
     if "measure" in spec:
         spec.pop("measure")
         spec.update(figure="--", source="read at build from the take")
-    draw = cards.STYLES["card" if spec["kind"] != "card" and style == "plate" else style]
+    draw = cards.STYLES[style]
     return draw(Card.of(spec), *size).convert("RGB")
 
 
@@ -94,6 +94,9 @@ def make(film_path, out, strings=None):
         total += (n if n is not None else guess) - (e["shot"][i - 2].get("fade", 0) if i > 1 else 0)
         dur = f"{n / fps:.2f} s" if n is not None else f"about {guess / fps:.1f} s, by take"
         cap = (strings or {}).get(s.get("caption", ""), s.get("caption", ""))
+        if "still" in s:
+            rows.append(f"| {i} | {dur} | still `{s['still']}` | | {cap} | {s.get('fade', 0)} |")
+            continue
         if "card" in s:
             name = f"{f['id']}-{i:02d}.png"
             im = still(s["card"], f.get("style", "plate"), size)

@@ -11,7 +11,6 @@ deliver = ["h264:1920x1080", "av1:1920x1080"]
 poster_frame = 60
 
 [masters]
-boot = { take = "../takes/boot-1080p60", sha256 = "pending" }
 city = { take = "../takes/city-1080p60", sha256 = "pending" }
 python = { take = "../takes/python-1080p60", sha256 = "pending" }
 tide = { take = "../takes/tide-1080p60", sha256 = "pending" }
@@ -23,11 +22,11 @@ frames = 90
 fade = 20
 
 [[shot]]
-master = "boot"
-in = 60
-out = 360
+still = "pending"
+sha256 = "pending"
+frames = 300
 caption = "media.hero.boot"
-fade = 8
+fade = 12
 
 [[shot]]
 master = "city"
@@ -59,7 +58,7 @@ fade = 8
 
 [[shot]]
 card = { kind = "mark", headline = "NØNOS", label = "Boot it and check" }
-frames = 390
+frames = 394
 caption = "media.hero.end"
 
 [[audio]]

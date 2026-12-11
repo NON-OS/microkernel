@@ -1,0 +1,6 @@
+# Apple silicon, emulated: the aarch64 image under QEMU, power-on to the
+# desktop, nothing typed. Filmed and labelled as emulation; a capture on
+# the hardware replaces it later.
+until:stepped aside at:3600
+wait:6
+shot:desktop-first

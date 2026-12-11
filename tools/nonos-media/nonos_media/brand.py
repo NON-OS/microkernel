@@ -3,7 +3,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 """The brand as the films use it, read from nonos-brand-spec itself: the
-palette, the type ramp, the motion curves and durations, and the Ø geometry.
+palette, the type ramp and the motion curves and durations. The mark is not
+here: it comes from the kit file, as it is (kit.py).
 Nothing here restates a value; each one is parsed out of the crate source,
 so a token changed there changes every title card at its next render."""
 
@@ -53,7 +54,6 @@ class Brand:
     ratio_milli: int
     tracking_milli: int
     motion: dict
-    mark: dict
 
     def color(self, token):
         """A palette token by its crate name (`ground`, `cyan`, `text-2`)."""
@@ -101,7 +101,6 @@ def load():
         ratio_milli=ramp["RATIO_MILLI"],
         tracking_milli=ramp["LABEL_TRACKING_MILLI"],
         motion=consts("motion.rs"),
-        mark=consts("mark.rs"),
     )
 
 

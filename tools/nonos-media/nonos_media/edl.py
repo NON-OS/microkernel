@@ -15,6 +15,8 @@
                 fade = frames of cross-fade into the next shot (0 cuts);
                 caption = an i18n key shown over it (captions.py)
     [[shot]]    card = { kind, label, headline, ... }, frames: a title
+    [[shot]]    still = "PATH", sha256, frames: a picture from the tree
+                (a screen golden) held, PATH from the repository root
     [[audio]]   file, sha256, at (frame), gain_db: a sound under the cut
 
 build() checks every master and sound against its sha256, draws the cards
@@ -34,8 +36,8 @@ import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import cards, clean, lut, meta, presets
-from .capture import read_marks, sha256
+from . import cards, clean, lut, meta, presets, sound
+from .capture import ROOT, read_marks, sha256
 
 MARK = re.compile(r"^@(?P<step>.+?)(?:#(?P<nth>\d+))?(?P<off>[+-]\d+)?$")
 
@@ -46,7 +48,7 @@ class EdlError(ValueError):
 
 @dataclass
 class Piece:
-    kind: str  # "take" or "card"
+    kind: str  # "take", "card" or "still"
     src: Path
     start: int
     frames: int
@@ -128,6 +130,12 @@ def resolve(edl, base=None, cache=None, check=True):
             d, n = cards.frames(spec, size, fps, cache or base / ".cards", film.get("style", "plate"))
             pieces.append(Piece("card", d, 0, int(s["frames"]), s, n))
             continue
+        if "still" in s:
+            src = ROOT / s["still"]
+            if check and (not src.is_file() or sha256(src) != s.get("sha256")):
+                raise EdlError(f"edl: still {s['still']} is missing or not the one the edit names (sha256)")
+            pieces.append(Piece("still", src, 0, int(s["frames"]), s, 1))
+            continue
         if s.get("master") not in takes:
             raise EdlError(f"edl: shot {i + 1} names no known master")
         src, marks = takes[s["master"]]
@@ -157,7 +165,7 @@ def chain(p, i, size, fps, grade):
     even = f"fps={fps},settb=1/{fps},format=gbrp"
     fit = (f"scale={w}:{h}:force_original_aspect_ratio=decrease:flags=lanczos,"
            f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=black")
-    if p.kind == "card":
+    if p.kind in ("card", "still"):
         hold = max(0, p.frames - p.held)
         return (f"[{i}:v]{fit},tpad=stop_mode=clone:stop={hold},trim=end_frame={p.frames},"
                 f"setpts=PTS-STARTPTS,{even}[v{i}]")
@@ -200,8 +208,10 @@ def graph(pieces, size, fps, grade, sounds, loop=0):
             parts.append(f"[{n + j}:a]aresample=48000,volume={gain}dB,adelay={ms}|{ms},"
                          f"aformat=sample_fmts=fltp:channel_layouts=stereo[a{j}]")
             mixes.append(f"[a{j}]")
+        # The mix at the loudness of the website boot sound (sound.py).
         parts.append(f"{''.join(mixes)}amix=inputs={len(mixes)}:normalize=0:duration=longest,"
-                     f"atrim=end={at / fps}[aout]")
+                     f"atrim=end={at / fps},loudnorm=I={sound.LOUDNESS_LUFS}:TP={sound.TRUE_PEAK_DB},"
+                     f"aresample=48000[aout]")
     return ";".join(parts), at
 
 
@@ -214,6 +224,8 @@ def command(edl, pieces, out, base=None):
     for p in pieces:
         if p.kind == "card":
             inputs += ["-framerate", str(fps), "-i", str(p.src / "%06d.png")]
+        elif p.kind == "still":
+            inputs += ["-framerate", str(fps), "-i", str(p.src)]
         else:
             inputs += ["-i", str(p.src)]
     sounds = []

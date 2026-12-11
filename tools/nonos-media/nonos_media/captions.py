@@ -5,9 +5,10 @@
 """Captions in every website language, from i18n keys. A shot in an EDL
 names a key (`caption = "media.hero.boot"`); its cue runs from the shot
 first frame in the cut to its last (edl.timeline). The strings come from
-a folder of `<locale>.json` files, each a flat map of key to text, the same
-keys in every locale; a key missing from a locale falls back to `en` and is
-reported, so a release does not ship half translated without knowing.
+the website i18n layout, `<folder>/<locale>/media.json`, each a flat map
+of dotted key to text under the `media.` namespace; a key missing from a
+locale falls back to `en` and is reported, so a release does not ship half
+translated without knowing.
 
 vtt() writes the sidecar WebVTT; ass() writes the same cues as an ASS file
 for the subtitles filter to burn in, in Geist from the brand, text-token
@@ -19,15 +20,16 @@ from pathlib import Path
 from .brand import load
 
 FALLBACK = "en"
+NAMESPACE = "media"
 
 
 def strings(folder):
     """Every locale in `folder`: {locale: {key: text}}."""
     out = {}
-    for f in sorted(Path(folder).glob("*.json")):
-        out[f.stem] = json.loads(f.read_text(encoding="utf-8"))
+    for f in sorted(Path(folder).glob(f"*/{NAMESPACE}.json")):
+        out[f.parent.name] = json.loads(f.read_text(encoding="utf-8"))
     if FALLBACK not in out:
-        raise ValueError(f"captions: no {FALLBACK}.json in {folder}")
+        raise ValueError(f"captions: no {FALLBACK}/{NAMESPACE}.json in {folder}")
     return out
 
 

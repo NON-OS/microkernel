@@ -16,9 +16,9 @@ films/*.toml ───build────▶ edit.mkv (FFV1 + FLAC) ──encode�
 | Part | What it is |
 |---|---|
 | `media` | the command line, one stage per subcommand (`media --help`) |
-| `nonos_media/brand.py` | palette, type ramp, motion and Ø geometry, parsed from the crate source |
-| `nonos_media/mark.py` | the Ø, integer for integer as `Mark::distance`; pixel-identical to the crate |
-| `nonos_media/title.py`, `plate.py` | title cards and grid plates at any raster, with their entrance |
+| `nonos_media/brand.py` | palette, type ramp and motion, parsed from the crate source |
+| `nonos_media/kit.py` | the official mark, the kit SVG rasterised as it is, never redrawn |
+| `nonos_media/title.py`, `plate.py` | title cards and grid plates at any raster, with their entrance; `GRID`, the grid tokens |
 | `nonos_media/capture.py` | a take: Xvfb, QEMU full screen, x11grab at 60 fps, the step marks |
 | `nonos_media/edl.py` | the edit decision list and the one ffmpeg graph that cuts it |
 | `nonos_media/presets.py`, `encode.py` | masters, web encodes, posters |
@@ -30,8 +30,7 @@ films/*.toml ───build────▶ edit.mkv (FFV1 + FLAC) ──encode�
 | `nonos_media/storyboard.py` | a shot list per film with lengths, step lines and cards, before any take |
 | `scenes/` | one step script per scene, in the `nonos-drive` step language |
 | `films/make.py` | writes every film EDL in `films/` from its shot lists |
-| `blender/title3d.py` | the Ø in 3D for an open or a close, Blender headless |
-| `i18n/` | caption strings, one JSON file per locale |
+| `i18n/<locale>/media.json` | caption strings, in the website i18n layout |
 
 ## The capture path
 
@@ -78,9 +77,13 @@ tools/nonos-media/media capture --image "$image" --scene nsh --raster 1080p60 \
   --set server=NAME --out tools/nonos-media/takes/nsh-1080p60
 ```
 
-`nsh` needs a server reachable by a plain name and `transfer` the network
-lane and the funded Sepolia development wallet; both wait on the items
-below. Each take leaves `master.mkv`, `marks.tsv`, `serial.log`, the stills
+`nsh` films a second local QEMU guest named `vault` on a private bridge
+(`--set server=vault`), never a real host. `transfer` films a shielded
+payment on a local anvil chain with the pool deployed by the test kit
+(`nox/vyper/tests/shield_node.py`) and its published development key; no
+public chain is touched, and the Wallet names the chain `local dev chain`.
+`apple` films the aarch64 image under QEMU, labelled as emulation. All
+three wait on the items below. Each take leaves `master.mkv`, `marks.tsv`, `serial.log`, the stills
 of its `shot:` steps and `take.json` (commit, image sha256, step script
 sha256, command, frames and the clock verdict).
 
@@ -97,8 +100,11 @@ python3 films/make.py                        # pins the takes and sounds into th
 ./media manifest films/hero.toml out/hero/* --out out/hero/manifest.json
 ```
 
-A build checks every master and sound against the sha256 in the EDL and
-refuses a stranger. A stat card carries no typed figure: it names a take
+A build checks every master, still and sound against the sha256 in the
+EDL and refuses a stranger. A still is a picture from the tree, a screen
+golden, held for its frames: the boot ledger stands in the hero that way
+until the loader draws it. The mix is normalised to -23 LUFS and -1 dBTP,
+the loudness of the website boot sound. A stat card carries no typed figure: it names a take
 and a pattern, and the build reads the number from that take serial log,
 with its source line (commit, image, command). There are no speed changes;
 a wait is cut out, never sped up.
@@ -128,14 +134,31 @@ the chunks that draw it.
 
 ## Style
 
-Plates draw the layout grid: twelve columns and the frame in the `rule`
-token, corner registration marks, a telemetry row and a readout block in
-JetBrains Mono, upper case, tracked; the headline in Geist, flush left. The
-one accent is `cyan`, a solid block behind the chapter label. Readouts are
-take data from the manifest. The bars at the foot are the bits of the image
-sha256 with the digest under them; they are a decal, not a scannable code.
-The `film` grade is a soft luma S-curve at a fifth, black held at black;
-every palette token stays within 12/255 of itself.
+Engineering-plate clarity: no glow, no bloom, no particles, one line
+weight, a flat ground. Plates draw the layout grid: the margin frame and
+twelve columns as hairlines, a registration cross at each corner, a
+telemetry row and a readout block in JetBrains Mono, upper case, tracked;
+the headline in Geist Medium, flush left; every value in JetBrains Mono.
+Cyan marks the focus only, a solid block behind the chapter label. The mark
+is the kit file `nonos-bootloader/assets/brand/nonos-mark-cyan.svg`,
+rasterised as it is. Readouts are take data from the manifest. The bars at
+the foot are the bits of the image sha256 with the digest under them; they
+are a decal, not a scannable code.
+
+| Grid token (px at 1080, linear with the short side) | Value |
+|---|---|
+| columns, gutter | 12, none |
+| outer margin | 48 |
+| line weight (every line) | 1 |
+| hairline | white at 6% |
+| registration cross | 12 across, white at 25% |
+| telemetry | JetBrains Mono 15, tracking 0.18 em, `text-3`, baseline 18 above the frame |
+| baseline unit | 10 |
+
+The same tokens serve the loader and the website; once they are in
+`nonos-brand-spec` (`grid.rs`), `plate.GRID` reads them from there. The
+`film` grade is a soft luma S-curve at a fifth, black held at black; every
+palette token stays within 12/255 of itself.
 
 ## Tests
 
@@ -144,25 +167,31 @@ cd tools/nonos-media && python3 -m unittest discover -s . -p 'test_*.py' -t .
 ```
 
 They need ffmpeg (with libx264 and libaom), numpy and Pillow, and boot
-nothing: the Ø against the crate (with cargo on PATH), cards that repeat to
-the byte and keep inside 16:9, 9:16 and 1:1, the grade on every token, an
-edit rebuilt byte for byte from stand-in takes, a loop that ends where it
+nothing: the mark from the kit file with no glow round it, the grid at its
+token alphas, cards that repeat to the byte and keep inside 16:9, 9:16 and
+1:1, the grade on every token, an edit rebuilt byte for byte from stand-in
+takes, a still held and refused when it changes, a loop that ends where it
 begins, web encodes that repeat and carry only their title and licence,
 the capture encode lossless, the leak patterns, the captions and the sound,
 and every film EDL current and pointing only at steps its scene takes.
 
 ## Open items
 
-- The website i18n source and its locales: captions read `i18n/<locale>.json`
-  until the shared source is named.
-- The website boot sound: `sound.WEB_CHIME` holds the strike and ring until
-  its values are shared.
-- The film licence: the EDLs say `CC-BY-4.0` until it is set.
-- `nsh`: a server named by a plain name on the lane network.
-- `transfer`: the network lane and a funded Sepolia development wallet, and
-  the wallet keys for a shield payment (`{shield_steps}`).
+- The boot ledger golden from the loader screens: hero shot 2 holds it as
+  a still (`films/make.py`, `LEDGER`); the boot clips wait for the loader
+  to draw it.
+- The website i18n source (`NON-OS/nonos.software`, `i18n/<locale>/media.json`,
+  20 locales): captions read the same layout here until the website copy
+  is filled.
+- The website boot sound parameters (`sound.json`): `sound.WEB_CHIME` holds
+  the proposal until then.
+- The film licence: the EDLs say `CC-BY-4.0` as a placeholder.
+- `nsh`: the `vault` guest and its private bridge as a lane.
+- `transfer`: anvil and the test kit pool reachable from the guest, the
+  Wallet showing it as `local dev chain`, and the keys of a shield payment
+  (`{shield_steps}`).
+- `apple`: an aarch64 image with a display under QEMU; the aarch64 path in
+  the tree boots the kernel alone, on the serial console.
 - `docs`, `audit` and `about` as Terminal commands, and the qwen speed line
   a stat card reads, are confirmed by the first rehearsal of each scene
   (`tools/nonos-drive --steps scenes/<scene>.steps`, stills only).
-- Apple silicon: QEMU on x86-64 does not show it; the chapter holds the boot
-  scene until a capture of the aarch64 image or of the hardware is chosen.

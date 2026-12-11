@@ -43,7 +43,7 @@ def frames(spec, size, fps, cache, style="plate", animate=True):
         return out, int(done.read_text())
     out.mkdir(parents=True, exist_ok=True)
     card = title.Card.of(spec)
-    draw = STYLES["card" if card.kind != "card" and style == "plate" else style]
+    draw = STYLES[style]
     n = max(1, settle_ms(brand) * fps // 1000 + 1) if animate else 1
     for i in range(n):
         t = i * 1000 // fps if animate else None

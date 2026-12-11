@@ -14,7 +14,7 @@ poster_frame = 240
 transfer = { take = "../takes/transfer-1080p60", sha256 = "pending" }
 
 [[shot]]
-card = { kind = "card", label = "Chapter 05 / Shielded pool", headline = "Private, and proven sound" }
+card = { kind = "card", label = "Chapter 05 / Shielded pool", headline = "Private, and proven sound", line = "Local dev chain. No public network." }
 frames = 180
 fade = 12
 

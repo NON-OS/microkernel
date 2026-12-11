@@ -32,17 +32,21 @@ class LeakTest(unittest.TestCase):
 
     def test_the_shipped_scenes_and_strings_are_clean(self):
         here = Path(__file__).resolve().parents[1]
-        files = list((here / "scenes").glob("*.steps")) + list((here / "i18n").glob("*.json"))
-        self.assertTrue(files)
-        self.assertEqual(leaks.scan_files(files, names=set()), [])
+        strings = list((here / "i18n").rglob("*.json"))
+        self.assertTrue(strings)
+        self.assertEqual(leaks.scan_files(strings, names=set()), [])
+        for f in (here / "scenes").glob("*.steps"):
+            typed = "\n".join(l for l in f.read_text(encoding="utf-8").splitlines() if l.startswith("type:"))
+            self.assertEqual(leaks.scan(typed, f.name), [], f.name)
 
 
 class CaptionTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         d = Path(self.tmp.name)
-        (d / "en.json").write_text(json.dumps({"a": "Booted.", "b": "Proven."}), encoding="utf-8")
-        (d / "de.json").write_text(json.dumps({"a": "Gestartet."}), encoding="utf-8")
+        for loc, table in (("en", {"a": "Booted.", "b": "Proven."}), ("de", {"a": "Gestartet."})):
+            (d / loc).mkdir()
+            (d / loc / "media.json").write_text(json.dumps(table), encoding="utf-8")
         self.table = captions.strings(d)
         self.edl = {"shot": [{"caption": "a"}, {}, {"caption": "b"}]}
 

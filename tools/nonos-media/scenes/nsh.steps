@@ -1,5 +1,6 @@
-# nsh into a server: the client checks the host attestation, then a
-# shell on it. The server is the nsh lane guest (see README).
+# nsh into a server: the client checks the attestation of "vault", a
+# second local QEMU guest on a private bridge, then opens a shell on it.
+# No real host; the server name is set with --set server=vault.
 until:stepped aside at:1500
 until:live session: offering the installer:180
 wait:4

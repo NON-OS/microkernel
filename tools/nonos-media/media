@@ -81,13 +81,13 @@ def do_cards(a):
             spec = dict(spec, figure="--", source="measured at build from the take", kind=spec["kind"])
             spec.pop("measure")
         style = e["film"].get("style", "plate")
-        draw = cards.STYLES["card" if spec["kind"] != "card" and style == "plate" else style]
+        draw = cards.STYLES[style]
         draw(cards.title.Card.of(spec), *size).convert("RGB").save(out / f"{e['film']['id']}-{i:02d}.png")
     return 0
 
 
 def do_sound(a):
-    sig = {"chime": lambda: sound.chime(), "tick": lambda: sound.tick(),
+    sig = {"chime": lambda: sound.chime(), "refusal": lambda: sound.refusal(), "tick": lambda: sound.tick(),
            "bed": lambda: sound.bed(a.seconds), "pulse": lambda: sound.pulse(a.seconds)}[a.kind]()
     sound.write(a.out, sig)
     print(f"media: {a.out} {capture.sha256(a.out)} {sound.LICENCE} ({sound.LICENCES[a.kind]})")

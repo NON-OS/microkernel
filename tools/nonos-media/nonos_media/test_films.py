@@ -32,7 +32,7 @@ class FilmsTest(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
 
     def test_every_film_points_at_real_steps(self):
-        strings = json.loads((HERE / "i18n/en.json").read_text(encoding="utf-8"))
+        strings = json.loads((HERE / "i18n/en/media.json").read_text(encoding="utf-8"))
         films = sorted((HERE / "films").glob("*.toml"))
         self.assertGreaterEqual(len(films), 20)
         for f in films:
@@ -42,7 +42,7 @@ class FilmsTest(unittest.TestCase):
             for s in e.get("shot", []):
                 if s.get("caption"):
                     self.assertIn(s["caption"], strings, f.name)
-                if "card" in s:
+                if "card" in s or "still" in s:
                     continue
                 scene = s["master"]
                 self.assertIn(scene, e["masters"], f.name)

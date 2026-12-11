@@ -26,11 +26,19 @@ HERE = Path(__file__).resolve().parent
 LICENCE = "CC-BY-4.0"
 TITLE = "NØNOS 0.9.4"
 DESK = "@shot:desktop"
+# The boot ledger instrument (the official mark filling with the checks,
+# the ledger, VERIFIED and the time), held as a still of its screen golden
+# until the loader draws it; (path from the repository root, sha256), or
+# None while the golden is not in the tree.
+LEDGER = None
+# A chapter card line, where the screen needs one.
+LINES = {"shield": "Local dev chain. No public network.", "nox": "Local dev chain. No public network.",
+         "apple": "Emulated: the aarch64 image under QEMU."}
 
 # Each shot: (scene, in, out, caption key or "", fade frames into the next).
 HERO = [
     ("card", {"kind": "mark", "headline": "NØNOS", "label": "0.9.4"}, 150, "", 20),
-    ("boot", 60, 600, "media.hero.boot", 12),
+    ("still", LEDGER, 240, "media.hero.boot", 12),
     ("boot", "@shot:desktop-first-240", "@shot:desktop-first+60", "", 12),
     ("desktop", "@key:ctrl+alt+t-60", "@key:ctrl+alt+t+240", "media.hero.desktop", 0),
     ("card", {"kind": "card", "label": "City / Agora", "headline": "The machine at work"}, 120, "", 12),
@@ -71,7 +79,7 @@ CHAPTERS = {
               [("linux", "@type:linux", "@type:linux+900"), ("python", "@type:linux python3 /usr", "@type:linux python3 /usr+900"),
                ("python", "@type:linux python3 -m pip", "@type:linux python3 -m pip+600")]),
     "apple": ("09", "Apple silicon", "The same system on an M-series Mac",
-              [("boot", 0, 600), ("boot", "@shot:desktop-first-120", "@shot:desktop-first+120")]),
+              [("apple", 0, 600), ("apple", "@shot:desktop-first-120", "@shot:desktop-first+120")]),
 }
 VERTICAL = [1312, 0, 1215, 2160]
 SQUARE = [840, 0, 2160, 2160]
@@ -109,6 +117,9 @@ def toml(film, ms, shots, audio=None):
         lines += ["", "[[shot]]"]
         if s[0] == "card":
             lines += [f"card = {card_toml(s[1])}", f"frames = {s[2]}"]
+        elif s[0] == "still":
+            path, sha = s[1] or ("pending", "pending")
+            lines += [f"still = {q(path)}", f"sha256 = {q(sha)}", f"frames = {s[2]}"]
         else:
             lines += [f"master = {q(s[0])}", f"in = {q(s[1])}", f"out = {q(s[2])}"]
             if len(s) > 5 and s[5]:
@@ -134,7 +145,7 @@ def later(point, frames):
 
 def length_of(shot):
     """Frames of a card, or of a take window hung from one step."""
-    if shot[0] == "card":
+    if shot[0] in ("card", "still"):
         return shot[2]
     if isinstance(shot[1], int):
         return shot[2] - shot[1]
@@ -145,14 +156,14 @@ def length_of(shot):
 def trimmed(shot, frames):
     """A hero shot cut to `frames`: a card held that long, a take from its
     in point that many frames on."""
-    if shot[0] == "card":
-        return ("card", shot[1], frames, shot[3], min(shot[4], frames // 4))
+    if shot[0] in ("card", "still"):
+        return (shot[0], shot[1], frames, shot[3], min(shot[4], frames // 4))
     return (shot[0], shot[1], later(shot[1], frames), shot[3], min(shot[4], 8))
 
 
 def films(takes):
     out = {}
-    scenes = {s[0] for s in HERO if s[0] != "card"}
+    scenes = {s[0] for s in HERO if s[0] not in ("card", "still")}
     bed = {"file": "../sound/bed.wav", "sha256": pinned(HERE.parent / "sound/bed.wav"), "at": 0, "gain_db": -6, "licence": "CC0-1.0",
            "origin": "media sound bed --seconds 90"}
     for raster, size in (("1080p60", "1920x1080"), ("2160p60", "3840x2160")):
@@ -166,19 +177,22 @@ def films(takes):
             shots = []
             for i, n in cut:
                 s = trimmed(HERO[i], n)
-                shots.append(s if s[0] == "card" else (*s, crop))
+                shots.append(s if s[0] in ("card", "still") else (*s, crop))
             # The end card takes up the rest, so the cut runs exactly its length.
             run = sum(length_of(x) for x in shots) - sum(x[4] for x in shots[:-1])
             end = shots[-1]
             shots[-1] = (end[0], end[1], end[2] + int(length) * 60 - run, end[3], end[4])
-            used = {s[0] for s in shots if s[0] != "card"}
+            used = {s[0] for s in shots if s[0] not in ("card", "still")}
             film = {"id": f"hero-{length}-{aspect}", "title": TITLE, "licence": LICENCE, "raster": size, "fps": 60,
                     "grade": "film", "style": "plate", "deliver": [f"h264:{size}", f"av1:{size}"], "poster_frame": 60}
             out[film["id"]] = toml(film, masters(used, raster, takes), shots,
                                    [dict(bed, origin=f"media sound pulse --seconds {length}", file="../sound/pulse.wav",
                                          sha256=pinned(HERE.parent / "sound/pulse.wav"))])
     for key, (num, label, head, parts) in CHAPTERS.items():
-        shots = [("card", {"kind": "card", "label": f"Chapter {num} / {label}", "headline": head}, 180, "", 12)]
+        card = {"kind": "card", "label": f"Chapter {num} / {label}", "headline": head}
+        if key in LINES:
+            card["line"] = LINES[key]
+        shots = [("card", card, 180, "", 12)]
         shots += [(sc, a, b, "", 12) for sc, a, b in parts]
         shots.append(("card", {"kind": "mark", "headline": "NØNOS", "label": "0.9.4"}, 150, "", 0))
         film = {"id": f"chapter-{num}-{key}", "title": f"{TITLE}: {label}", "licence": LICENCE, "raster": "1920x1080",

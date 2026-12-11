@@ -11,21 +11,21 @@ deliver = ["h264:1920x1080", "av1:1920x1080", "h264:1280x720"]
 poster_frame = 240
 
 [masters]
-boot = { take = "../takes/boot-1080p60", sha256 = "pending" }
+apple = { take = "../takes/apple-1080p60", sha256 = "pending" }
 
 [[shot]]
-card = { kind = "card", label = "Chapter 09 / Apple silicon", headline = "The same system on an M-series Mac" }
+card = { kind = "card", label = "Chapter 09 / Apple silicon", headline = "The same system on an M-series Mac", line = "Emulated: the aarch64 image under QEMU." }
 frames = 180
 fade = 12
 
 [[shot]]
-master = "boot"
+master = "apple"
 in = 0
 out = 600
 fade = 12
 
 [[shot]]
-master = "boot"
+master = "apple"
 in = "@shot:desktop-first-120"
 out = "@shot:desktop-first+120"
 fade = 12

@@ -120,6 +120,19 @@ class EdlTest(unittest.TestCase):
             raw(self.dir / "straight.mkv", r["frames"] + 19)
         self.assertLess(abs(last - head).mean(), abs(tail - head).mean() / 5)
 
+    def test_a_still_from_the_tree_is_held(self):
+        from .capture import ROOT
+        golden = "userland/boot_screen_proofs/tests/goldens/quiet_1920x1080.png"
+        text = self.edl.read_text().split("[[audio]]")[0] + (
+            f'\n[[shot]]\nstill = "{golden}"\nsha256 = "{sha256(ROOT / golden)}"\nframes = 30\n')
+        held = self.dir / "still.toml"
+        held.write_text(text, encoding="utf-8")
+        r = edl.build(held, self.dir / "still.mkv")
+        self.assertEqual(r["frames"], 70 - 10 + 60 + 45 + 30)
+        held.write_text(text.replace(sha256(ROOT / golden), "0" * 64), encoding="utf-8")
+        with self.assertRaises(edl.EdlError):
+            edl.build(held, self.dir / "bad-still.mkv")
+
     def test_a_master_not_named_is_refused(self):
         bad = self.dir / "bad.toml"
         bad.write_text(self.edl.read_text().replace('take = "b"', 'take = "a"'), encoding="utf-8")

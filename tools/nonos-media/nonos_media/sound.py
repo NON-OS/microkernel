@@ -7,9 +7,11 @@ loop, no third-party recording, so every file is original and is released
 as CC0-1.0, recorded per asset in the licence table (LICENCES). The same
 call writes the same bytes (48 kHz, 24-bit stereo WAV, integer rounding).
 
-- chime: the boot chime, two FM bells a fifth apart, each struck and left
-  to ring, as the website boot sound is struck (its pitch and envelope
-  follow WEB_CHIME, the website value once it is shared).
+- chime: one passed check of the boot sound, a pure tone pair (the root
+  and its fifth) with a short attack and an exponential decay; refusal:
+  the same pair a minor second apart. Both follow WEB_CHIME, the shared
+  parameters of the website boot sound; once the website parameter file
+  (sound.json) exists, WEB_CHIME is read from it.
 - bed: a low pad under a film, three detuned partials of the root and
   its fifth breathing on a slow envelope, faded in and out.
 - tick: a short filtered click for a cut on a key press.
@@ -21,12 +23,16 @@ from pathlib import Path
 import numpy as np
 
 RATE = 48_000
-# Root, interval, strike and ring of the website boot sound; the values
-# stand until the website shares its own (README, open items).
-WEB_CHIME = {"root_hz": 220.0, "fifth": 1.5, "attack_ms": 4, "ring_s": 2.4}
+# The boot sound as proposed for the website: A3 and its fifth, 8 ms
+# attack, 600 ms decay, the refusal a minor second; 48 kHz, -23 LUFS
+# integrated, -1 dBTP. Replaced by the website sound.json once it exists.
+WEB_CHIME = {"root_hz": 220.0, "fifth": 1.5, "minor_second": 2 ** (1 / 12), "attack_ms": 8, "decay_ms": 600}
+LOUDNESS_LUFS = -23.0
+TRUE_PEAK_DB = -1.0
 LICENCE = "CC0-1.0"
 LICENCES = {
     "chime": "original, synthesised by nonos_media.sound.chime",
+    "refusal": "original, synthesised by nonos_media.sound.refusal",
     "bed": "original, synthesised by nonos_media.sound.bed",
     "tick": "original, synthesised by nonos_media.sound.tick",
     "pulse": "original, synthesised by nonos_media.sound.pulse",
@@ -45,19 +51,22 @@ def env(n, attack, release):
     return e
 
 
-def bell(freq, seconds, ratio=1.4, index=2.2):
-    x = t(seconds)
-    mod = index * np.exp(-x * 3) * np.sin(2 * np.pi * freq * ratio * x)
-    return np.sin(2 * np.pi * freq * x + mod)
+def pair(ratio, spec=WEB_CHIME):
+    """The root and a second tone `ratio` above it, struck together."""
+    tail = spec["decay_ms"] / 1000
+    x = t(tail * 5)
+    e = env(len(x), spec["attack_ms"] / 1000, tail)
+    root = np.sin(2 * np.pi * spec["root_hz"] * x)
+    upper = np.sin(2 * np.pi * spec["root_hz"] * ratio * x)
+    return stereo(0.5 * (root + upper) * e, spread=0.0)
 
 
 def chime(spec=WEB_CHIME):
-    s = spec["ring_s"] + 0.6
-    a = bell(spec["root_hz"], s) * env(round(s * RATE), spec["attack_ms"] / 1000, spec["ring_s"] / 3)
-    b = bell(spec["root_hz"] * spec["fifth"], s) * env(round(s * RATE), spec["attack_ms"] / 1000, spec["ring_s"] / 4)
-    lag = round(0.18 * RATE)
-    b = np.concatenate([np.zeros(lag), b[:-lag]])
-    return stereo(0.55 * a + 0.4 * b, spread=0.15)
+    return pair(spec["fifth"], spec)
+
+
+def refusal(spec=WEB_CHIME):
+    return pair(spec["minor_second"], spec)
 
 
 def bed(seconds, root=55.0, fade=3.0):

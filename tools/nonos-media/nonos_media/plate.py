@@ -2,30 +2,42 @@
 # Copyright (C) 2026 NONOS Contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-"""Plates: the grid style of the film titles. The layout grid is drawn, not
-hidden: twelve columns and the outer frame in the rule token, registration
-marks at the corners, a telemetry row across the top and a readout block at
-the foot, all in the label face, upper case and tracked. The headline is
-Geist, flush left on the first column. One accent and only one: a solid
-block behind the chapter label, with ground-coloured text on it.
+"""Plates: the engineering-plate style of the film titles. The layout grid
+is drawn, not hidden: the margin frame and twelve columns as hairlines, a
+registration cross at each corner, a telemetry row above the frame and a
+readout block at the foot, all in JetBrains Mono. The headline is Geist
+Medium, flush left on the first column. One line weight for every line, no
+glow, no bloom, no particles; cyan only on the focus, the block behind the
+chapter label. The mark is the kit file (kit.py).
+
+GRID holds the shared grid tokens in pixels at 1920x1080, scaled with the
+short side. The same values go to the loader and the website; once they
+are in nonos-brand-spec (grid.rs) this table reads them from there.
 
 Every readout is data from the take a plate stands over (commit, image
-sha256, raster, frame, step), passed in by the edit from the manifest,
-never typed into a film by hand. The bars at the foot right are the bits
-of the image sha256, one bar per bit pair, with the digest printed under
-them: a decal that says which image the film shows. They are not a
-scannable barcode and are not described as one.
+sha256, raster, frame, step), passed in by the edit from the manifest, never
+typed into a film by hand. The bars at the foot right are the bits of the
+image sha256, one bar per bit pair, with the digest printed under them: a
+decal that says which image the film shows, not a scannable code."""
 
-The accent is a palette token (`accent`, default cyan). The brand has no
-yellow or orange token beside `warn`, which means a missing check on every
-NØNOS screen; using it for decoration is a brand decision, not a film one."""
+import contextlib
 
-import numpy as np
-from PIL import ImageDraw
+from PIL import Image, ImageDraw
 
+from . import title
 from .title import Painter, entrance, step_px
 
-COLUMNS = 12
+GRID = {
+    "columns": 12,
+    "margin_px": 48,
+    "line_px": 1,
+    "hairline_alpha": 0.06,
+    "mark_px": 12,
+    "mark_alpha": 0.25,
+    "telemetry_px": 15,
+    "telemetry_rise_px": 18,
+    "baseline_px": 10,
+}
 
 
 def bars(hexdigest, n=None):
@@ -36,72 +48,99 @@ def bars(hexdigest, n=None):
 
 
 class Plate(Painter):
+    @contextlib.contextmanager
+    def layer(self):
+        """A clear layer to draw on, composited over the plate after: a
+        drawn alpha blends, it does not replace the pixel under it."""
+        over = Image.new("RGBA", self.img.size, (0, 0, 0, 0))
+        yield ImageDraw.Draw(over)
+        self.img = Image.alpha_composite(self.img, over)
+
+    def px(self, key):
+        """A GRID length in pixels of this frame (8 logical px per unit)."""
+        return GRID[key] * self.u * 8 / 10
+
+    def white(self, alpha):
+        return (255, 255, 255, round(255 * alpha))
+
     def grid(self, alpha=1.0):
-        """The frame, the columns and the corner marks."""
-        u, w, h = self.u, self.w, self.h
-        m = 48 * u
-        d = ImageDraw.Draw(self.img, "RGBA")
-        rule = self.b.color("rule") + (round(255 * alpha),)
-        mark = self.b.color("text-3") + (round(255 * alpha),)
-        line = max(1, round(u))
-        d.rectangle([m, m, w - m, h - m], outline=rule, width=line)
-        col = (w - 2 * m) / COLUMNS
-        for i in range(1, COLUMNS):
-            x = round(m + i * col)
-            d.line([(x, m), (x, h - m)], fill=rule, width=line)
-        k = 16 * u
-        for cx, cy in ((m, m), (w - m, m), (m, h - m), (w - m, h - m)):
-            d.line([(cx - k, cy), (cx + k, cy)], fill=mark, width=line)
-            d.line([(cx, cy - k), (cx, cy + k)], fill=mark, width=line)
+        """The margin frame, the column hairlines and the corner crosses."""
+        w, h = self.w, self.h
+        m, line = self.px("margin_px"), max(1, round(self.px("line_px")))
+        hair = self.white(GRID["hairline_alpha"] * alpha)
+        col = (w - 2 * m) / GRID["columns"]
+        with self.layer() as d:
+            d.rectangle([m, m, w - m, h - m], outline=hair, width=line)
+            for i in range(1, GRID["columns"]):
+                x = round(m + i * col)
+                d.line([(x, m), (x, h - m)], fill=hair, width=line)
+        k = self.px("mark_px") / 2
+        cross = self.white(GRID["mark_alpha"] * alpha)
+        with self.layer() as d:
+            for cx, cy in ((m, m), (w - m, m), (m, h - m), (w - m, h - m)):
+                d.line([(cx - k, cy), (cx + k, cy)], fill=cross, width=line)
+                d.line([(cx, cy - k), (cx, cy + k)], fill=cross, width=line)
         return m, col
 
-    def chip(self, x, y, text, accent, alpha=1.0):
-        """`text` in ground colour on a solid accent block, left at x."""
-        px = self.b.sizes["label"] * 1.5
+    def label_px(self):
+        """The telemetry size in logical pixels, for Painter.text."""
+        return GRID["telemetry_px"] * 8 / 10
+
+    def chip(self, x, y, text, alpha=1.0):
+        """The focus: `text` in ground colour on a solid cyan block."""
+        px = self.label_px()
         f = self.font(px, label=True)
         track = self.b.tracking_milli / 1000 * px * self.u
         s = text.upper()
         tw = sum(f.getlength(c) for c in s) + track * max(0, len(s) - 1)
-        pad, hgt = 12 * self.u, px * self.u * 1.9
-        d = ImageDraw.Draw(self.img, "RGBA")
-        d.rectangle([x, y, x + tw + 2 * pad, y + hgt], fill=self.b.color(accent) + (round(255 * alpha),))
+        pad, hgt = 12 * self.u, px * self.u * 2.2
+        with self.layer() as d:
+            d.rectangle([x, y, x + tw + 2 * pad, y + hgt], fill=self.b.color("cyan") + (round(255 * alpha),))
         self.text((x + pad, y + hgt / 2), s, px, "ground", label=True, alpha=alpha, anchor="lm")
         return y + hgt
 
     def barcode(self, x1, y1, hexdigest, height, alpha=1.0):
-        """The digest bars, right edge at x1, bottom at y1."""
-        d = ImageDraw.Draw(self.img, "RGBA")
-        fill = self.b.color("text") + (round(255 * alpha),)
-        unit = max(1, round(1.5 * self.u))
+        """The digest bars, right edge at x1, bottom at y1, text-3 grey."""
+        fill = self.b.color("text-3") + (round(255 * alpha),)
+        unit = max(1, round(self.px("line_px") * 1.5))
         widths = bars(hexdigest, 48)
         total = sum(wd * unit + unit for wd in widths)
         x = x1 - total
-        for i, wd in enumerate(widths):
-            if i % 2 == 0:
-                d.rectangle([x, y1 - height, x + wd * unit - 1, y1], fill=fill)
-            x += wd * unit + unit
+        with self.layer() as d:
+            for i, wd in enumerate(widths):
+                if i % 2 == 0:
+                    d.rectangle([x, y1 - height, x + wd * unit - 1, y1], fill=fill)
+                x += wd * unit + unit
         return x1 - total
 
 
-def render(card, width, height, t_ms=None, leave_at=None, brand=None, accent="cyan"):
+def render(card, width, height, t_ms=None, leave_at=None, brand=None):
     """A plate: card fields label, headline, line; extras `telemetry`
     (rows of [key, value]), `top` (the top row, a list of strings) and
-    `digest` (the image sha256)."""
+    `digest` (the image sha256). A mark or stat card is the centred card
+    of title.py laid on the same grid; a lower third has no grid."""
+    if card.kind == "lower":
+        return title.render(card, width, height, t_ms, leave_at, brand)
     p = Plate(width, height, brand)
     b, u = p.b, p.u
     a0, _ = entrance(t_ms, 0, b.motion, leave_at)
+    if card.kind in ("mark", "stat"):
+        p.img = title.render(card, width, height, t_ms, leave_at, brand)
+        p.grid(a0)
+        return p.img
     m, col = p.grid(a0)
-    lab = b.sizes["label"] * 1.2
-    x0 = m + 16 * u
+    lab = p.label_px()
+    x0 = m + 2 * p.px("baseline_px")
     top = card.extras.get("top", [])
     if top:
-        p.text((x0, m - 18 * u), "  /  ".join(top), lab, "text-3", label=True, alpha=a0, anchor="ls")
-    p.mark(x0 + 20 * u, m + 36 * u, 40 * u, a0, glow=False)
+        p.text((m, m - p.px("telemetry_rise_px")), "  /  ".join(top), lab, "text-3", label=True, alpha=a0,
+               anchor="ls")
+    p.mark(x0 + 18 * u, m + 2 * p.px("baseline_px") + 22 * u, 36 * u, a0)
     a, r = entrance(t_ms, 1, b.motion, leave_at)
     lift = 24 * u * r
     y = height * 0.40 + lift
     if card.label:
-        y = p.chip(x0, y, card.label, accent, a) + 24 * u
+        y = p.chip(x0, y, card.label, a) + 3 * p.px("baseline_px")
     p.text((x0, y), card.headline, step_px(b, "title", 6), "text", alpha=a, anchor="la")
     a, r = entrance(t_ms, 2, b.motion, leave_at)
     if card.line:
@@ -109,19 +148,16 @@ def render(card, width, height, t_ms=None, leave_at=None, brand=None, accent="cy
                alpha=a, anchor="la")
     a, _ = entrance(t_ms, 3, b.motion, leave_at)
     rows = card.extras.get("telemetry", [])
-    yb = height - m - 24 * u - len(rows) * lab * u * 1.9
+    step = 2 * p.px("baseline_px") + lab * u
+    yb = height - m - 2 * p.px("baseline_px") - len(rows) * step
     for k, v in rows:
         p.text((x0, yb), k, lab, "text-3", label=True, alpha=a, anchor="la")
         p.text((x0 + 2 * col, yb), v, lab, "text-2", label=True, alpha=a, anchor="la")
-        yb += lab * u * 1.9
+        yb += step
     digest = card.extras.get("digest")
     if digest:
-        right = width - m - 16 * u
-        p.barcode(right, height - m - 48 * u, digest, 56 * u, a)
-        p.text((right, height - m - 22 * u), digest[:32], lab * 0.9, "text-3", label=True, alpha=a, anchor="rs")
+        right = width - m - 2 * p.px("baseline_px")
+        p.barcode(right, height - m - 6 * p.px("baseline_px"), digest, 5 * p.px("baseline_px"), a)
+        p.text((right, height - m - 2 * p.px("baseline_px")), digest[:32], lab * 0.9, "text-3", label=True,
+               alpha=a, anchor="rs")
     return p.img
-
-
-def flat(img):
-    """An RGBA plate as an RGB array, for an encoder."""
-    return np.asarray(img.convert("RGB"))

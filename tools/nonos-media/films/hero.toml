@@ -26,9 +26,9 @@ frames = 150
 fade = 20
 
 [[shot]]
-master = "boot"
-in = 60
-out = 600
+still = "pending"
+sha256 = "pending"
+frames = 240
 caption = "media.hero.boot"
 fade = 12
 

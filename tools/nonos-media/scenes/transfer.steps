@@ -1,6 +1,8 @@
-# A private transfer on Sepolia: the Wallet, the NOX Shield, a shielded
-# payment to the dev recipient and its proof. Needs the network lane and
-# the funded dev wallet (README).
+# A private transfer on the local dev chain: anvil on the build host with
+# the shielded pool deployed by the test kit (nox/vyper/tests/shield_node.py)
+# and its published development key, reached by the guest over the lane
+# network. No public chain, no funded account. The Wallet shows the chain
+# as "local dev chain"; {shield_steps} are the keys of a shield payment.
 until:stepped aside at:1500
 until:live session: offering the installer:180
 wait:4
