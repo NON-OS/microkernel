@@ -28,9 +28,9 @@ pub(crate) struct Member<'a> {
 
 #[derive(Clone, Copy)]
 pub(crate) enum Change {
-    /// Add bits to the group's set.
+    /// Add bits to the set of the group.
     Grant(u64),
-    /// Remove bits from the group's set and advance every epoch.
+    /// Remove bits from the group set and advance every epoch.
     Revoke(u64),
     /// Replace the set.
     Set(u64),
@@ -40,19 +40,19 @@ pub(crate) enum Change {
 pub(crate) enum Refusal {
     /// No signing key or boot session: no token could be minted.
     Unsigned,
-    /// A member's epoch is at its top; that member now holds nothing.
+    /// The epoch of a member is at its top; that member now holds nothing.
     EpochExhausted,
 }
 
 /*
  * Every member gets the same new set, derived from `from` (the bits of the
  * PCB the change was asked for): a thread is its process and carries the
- * process's capabilities. A revoke advances each member's epoch before it
- * publishes that member's token, so the member's old token is stale from
+ * process capabilities. A revoke advances the epoch of each member before it
+ * publishes that member token, so the old token of the member is stale from
  * the advance on, even if minting then fails. A member whose epoch cannot
  * advance is given an empty token: a refused revoke never leaves more
  * authority than the revoke asked for. A revoke that cannot mint at all
- * clears the member's list, so nothing is left decided on the old token.
+ * clears the list of the member, so nothing is left decided on the old token.
  */
 pub(crate) fn reissue(members: &[Member], from: u64, change: Change) -> Result<(), Refusal> {
     let bits = match change {

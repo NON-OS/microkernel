@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The requester ids a device's DMA may carry besides its own, pure.
+//! The requester ids the DMA of a device may carry besides its own, pure.
 //! A bridge to conventional PCI forwards what it takes from below under an
 //! id of its own, so the IOMMU sees that id; each one on the way up adds
-//! one. Every alias joins the device's domain, or its DMA is denied, or
+//! one. Every alias joins the domain of the device, or its DMA is denied, or
 //! worse, lands in whatever domain holds the alias. kernel_proofs::acs_group.
 
 extern crate alloc;

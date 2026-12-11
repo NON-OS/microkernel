@@ -16,7 +16,7 @@
 
 //! A port-only claim: its capsule holds neither Dma nor Mmio, and its
 //! Memory Space and Bus Master are cleared at the claim and kept off, so it
-//! starts no DMA or MSI and no peer's request reaches it: it neither joins
+//! starts no DMA or MSI and the request of no peer reaches it: it neither joins
 //! nor is blocked by a group but across a shared conventional bus. Groups
 //! hold both ways (`blocked_by`). Pure: kernel_proofs.
 
@@ -53,8 +53,8 @@ pub(super) enum Blocked {
     Unreadable(Bdf),
 }
 
-/// What, of one other capsule's `held` devices, blocks a claim of `claimed`
-/// (group `group`). `peer`: a held device's place and group; None off the
+/// What, of one other capsule `held` devices, blocks a claim of `claimed`
+/// (group `group`). `peer`: a held device place and group; None off the
 /// PCI tree (no group, blocks nothing); no group when it cannot be read.
 pub(super) fn blocked_by<'a>(
     claimed: u64,

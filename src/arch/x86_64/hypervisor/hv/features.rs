@@ -16,7 +16,7 @@
 
 /*
  * What a Hyper-V interface lets this partition do, from CPUID 0x40000003:
- * EAX is the low half of the partition's privilege mask, EBX the high. The
+ * EAX is the low half of the privilege mask of the partition, EBX the high. The
  * SynIC is used only when every MSR and hypercall it needs is granted.
  */
 
@@ -35,7 +35,7 @@ pub(super) struct Features {
 }
 
 impl Features {
-    /// The SynIC's MSRs, the hypercall MSRs, the VP index, and the two
+    /// The MSRs of the SynIC, the hypercall MSRs, the VP index, and the two
     /// hypercalls VMBus rides on.
     pub(super) const fn synic_usable(self) -> bool {
         let msrs = ACCESS_SYNIC_REGS | ACCESS_HYPERCALL_MSRS | ACCESS_VP_INDEX;

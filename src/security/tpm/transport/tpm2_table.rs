@@ -17,10 +17,10 @@
 //! The ACPI TPM2 table from its bytes, with no pointer read: `acpi.rs`
 //! hands it the table and keeps the answer for whoever drives the TPM;
 //! `kernel_proofs` mounts it by path. After the 36-byte header: the
-//! platform class u16, two reserved bytes, the CRB control area's address
-//! u64, the start method u32, then the start method's parameters (12
+//! platform class u16, two reserved bytes, the CRB control area address
+//! u64, the start method u32, then the parameters of the start method (12
 //! bytes in the tables that go on) and, when the table is long enough
-//! for it, the event log area's minimum length u32 and start address u64.
+//! for it, the event log area minimum length u32 and start address u64.
 //! Recalled from the TCG ACPI specification, not read: unverified.
 
 use alloc::vec::Vec;
@@ -39,7 +39,7 @@ pub struct Tpm2Table {
     pub control_area: u64,
     pub start_method: u32,
     pub parameters: Vec<u8>,
-    /// The event log area's minimum length and address.
+    /// The event log area minimum length and address.
     pub log_area: Option<(u32, u64)>,
 }
 

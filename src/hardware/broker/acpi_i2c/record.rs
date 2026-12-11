@@ -25,8 +25,8 @@ use super::clock::source_clock_hz;
 const PCI_CLASS_SERIAL_BUS: u8 = 0x0c;
 
 /// Build an ACPI-bus DeviceRecord for a discovered LPSS I2C controller: an MMIO
-/// bar over its register window, the polling driver's interrupt, and the source
-/// clock carried in the bar's `aux` field for the driver's SCL timing.
+/// bar over its register window, the polling driver interrupt, and the source
+/// clock carried in the bar `aux` field for the SCL timing of the driver.
 pub(super) fn device_record(ctl: &LpssController) -> DeviceRecord {
     let mut bars = [Bar::empty(); 6];
     bars[0] = Bar {

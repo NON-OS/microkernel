@@ -47,8 +47,8 @@ pub fn init() -> Result<(), CpuError> {
     Ok(())
 }
 
-// Load this AP's GDT/TSS before publishing AP_DATA; an exception
-// taken with a stale TSS targets the BSP's ISTs.
+// Load this AP GDT/TSS before publishing AP_DATA; an exception
+// taken with a stale TSS targets the ISTs of the BSP.
 pub unsafe fn init_ap(cpu_id: u16, apic_id: u32) -> Result<(), CpuError> {
     if cpu_id == 0 || (cpu_id as usize) >= MAX_CPUS {
         return Err(CpuError::InvalidCpuId);

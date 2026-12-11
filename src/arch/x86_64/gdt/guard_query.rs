@@ -36,7 +36,7 @@ fn block_holds(stacks: &CpuStacks, va: u64) -> bool {
     stacks.ist.iter().any(|slot| is_guard_of(slot, va)) || is_guard_of(&stacks.kernel, va)
 }
 
-/// True when `va` falls in a guard page under one of this kernel's stacks,
+/// True when `va` falls in a guard page under one of the stacks of this kernel,
 /// whether or not it has been armed yet.
 pub fn is_stack_guard(va: u64) -> bool {
     // SAFETY: ek@nonos.systems - both statics live for the whole run and are

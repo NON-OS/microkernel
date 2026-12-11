@@ -19,7 +19,7 @@
 //! the same way.
 //!
 //! Kernel PTEs carry GLOBAL and no user PTE does, so with PGE on a CR3 write
-//! keeps the kernel's entries and drops only the address space being left.
+//! keeps the entries of the kernel and drops only the address space being left.
 //! That is also why a full flush cannot be a CR3 write once PGE is on: it
 //! would keep exactly the kernel entries a kernel shootdown exists to drop.
 //! `arch::paging::invalidate_all` toggles PGE for that reason.

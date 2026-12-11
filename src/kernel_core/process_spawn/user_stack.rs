@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Per-process user stack mapped inside the capsule's address space.
+//! Per-process user stack mapped inside the address space of the capsule.
 //!
 //! Layout (high → low):
 //!   USER_STACK_BASE                   (top, exclusive: initial RSP)
@@ -26,7 +26,7 @@
 //! Guard page below the stack is intentionally unmapped so a
 //! user-stack overflow page-faults as a CPL=3 user fault, not as a
 //! recursive kernel fault. Pages are mapped READ | WRITE | USER and
-//! never EXECUTE, so the loader's NX policy holds end-to-end.
+//! never EXECUTE, so the NX policy of the loader holds end-to-end.
 
 use crate::memory::addr::{PhysAddr, VirtAddr};
 use crate::memory::frame_alloc;
@@ -45,7 +45,7 @@ pub(crate) enum UserStackError {
     MapFailed,
 }
 
-/// Allocate a per-process user stack in the capsule's address space.
+/// Allocate a per-process user stack in the address space of the capsule.
 ///
 /// Returns the initial RSP (top of stack, 16-byte aligned for the
 /// SysV AMD64 entry ABI: a synthetic call would push an 8-byte return

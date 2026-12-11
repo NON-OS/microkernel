@@ -19,9 +19,9 @@ use crate::arch::fdt::node::NodeRef;
 use crate::arch::fdt::parser::Fdt;
 use crate::arch::fdt::property::Property;
 
-/// The UART's input clock: its own `clock-frequency`, or the rate of the
+/// The input clock of the UART: its own `clock-frequency`, or the rate of the
 /// fixed clock its first `clocks` entry names. A clock behind a controller
-/// (the Pi's, which firmware sets) has no rate the tree can give, so it is
+//those of / (the Pi, which firmware sets) has no rate the tree can give, so it is
 /// `None` rather than a guess that would garble every byte.
 pub(super) fn clock_hz(fdt: &Fdt, node: &NodeRef) -> Result<Option<u32>, FdtError> {
     if let Some(prop) = fdt.property(node, b"clock-frequency")? {

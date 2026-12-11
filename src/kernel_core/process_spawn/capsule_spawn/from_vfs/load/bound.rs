@@ -15,15 +15,15 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A loaded capsule never holds more than the process it is started for.
-//! The child's installed capabilities must lie within its parent's and the
+//! The installed capabilities of the child must lie within its parent and the
 //! ambient set (`AMBIENT_CAPS`, which every process has), unless the parent is
 //! a launcher: it holds SpawnWindow, as `can_spawn_window` asks. The parent is the one the load is attributed to: the
 //! requester, when the installer loads on its behalf, else the caller. A
 //! broker (SpawnBroker) loads only for someone else: a load from it naming no
 //! attested parent, or itself, is refused, so it never lends its own
 //! capabilities. A start outside the bound is refused, never narrowed.
-//! Known edge: the child's set is weighed before the boot profile narrows it,
-//! the parent's after, so on an air-gapped boot a parent that is no launcher
+//! Known edge: the set of the child is weighed before the boot profile narrows it,
+//! the parent after, so on an air-gapped boot a parent that is no launcher
 //! is refused a child needing Network. It fails closed.
 
 use super::super::error::LoadError;
@@ -41,7 +41,7 @@ pub(crate) fn missing(child: u64, parent: u64) -> u64 {
 }
 
 /// What the manifest installs for `requested`, as the verified spawn will.
-/// The bits a child spawned with `MkProcSpawn` would hold past its parent's own
+/// The bits a child spawned with `MkProcSpawn` would hold past its parent
 /// and the ambient set. Unlike `missing`, holding `SpawnWindow` exempts nothing:
 /// a program that starts its own children never launches beyond itself.
 pub(crate) fn strict_missing(child: u64, parent: u64) -> u64 {

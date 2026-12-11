@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A device's reserved ranges out of the tree's entries. Pure, so the
+//! A device reserved ranges out of the entries of the tree. Pure, so the
 //! proofs run it.
 
 use crate::arch::fdt::find::reserved_dma::TreeRange;

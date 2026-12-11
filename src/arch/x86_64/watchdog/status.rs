@@ -30,7 +30,7 @@ pub struct WatchdogStatus {
     pub tco_detected: bool,
     pub tco1_status: u16,
     pub tco2_status: u16,
-    /// The firmware's WDAT watchdog, read-only.
+    /// The WDAT watchdog of the firmware, read-only.
     pub wdat: Option<WdatStatus>,
 }
 

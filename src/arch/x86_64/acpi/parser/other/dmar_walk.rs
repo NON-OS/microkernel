@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The remapping structures after DMAR's header, each a whole one
-//! inside the table. Pure, over the table's bytes, so the host proofs feed it
+//! The remapping structures after the header of DMAR, each a whole one
+//! inside the table. Pure, over the bytes of the table, so the host proofs feed it
 //! hostile tables; the kernel had walked them by pointer to whatever length a
 //! structure named.
 
@@ -25,7 +25,7 @@ use super::dmar_rmrr::RMRR_TYPE;
 pub const FIRST_STRUCTURE: usize = 48;
 
 /// The kinds firmware lists after the RMRRs: ATSR, RHSA, ANDD and SATC, in
-/// that order (VT-d's DMAR layout, recalled, unverified).
+/// that order (the DMAR layout of VT-d, recalled, unverified).
 const AFTER_RMRR: core::ops::RangeInclusive<u16> = 2..=5;
 
 /// How a walk ended: cut short at a structure under four bytes or running past
@@ -39,7 +39,7 @@ pub struct Walked {
 
 /// `each(kind, structure)` for every whole structure in order, until one is
 /// not whole. Fewer than four bytes left, or only zeros (firmware pads a table
-/// out to its length), is the table's end.
+/// out to its length), is the end of the table.
 pub fn walk_structures(table: &[u8], mut each: impl FnMut(u16, &[u8])) -> Walked {
     let (mut at, mut past_rmrr) = (FIRST_STRUCTURE, false);
     while let Some(head) = table.get(at..at + 4) {

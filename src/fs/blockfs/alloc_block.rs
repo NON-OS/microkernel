@@ -17,9 +17,9 @@
 use super::{BlockFsError, BlockFsMount};
 use crate::fs::cryptoblock::ram;
 
-/// The sectors the volume may allocate in: the window this boot's plan
+/// The sectors the volume may allocate in: the window this boot plan
 /// opened, which the cryptoblock layer refuses to go past. A volume was
-/// formatted to its plan's window; a later plan that gives it more lets it
+/// formatted to the window of its plan; a later plan that gives it more lets it
 /// grow into the room, and one that gives it less must not be allocated past.
 pub fn alloc_limit(mount: &BlockFsMount) -> u64 {
     crate::fs::cryptoblock::window_sectors().unwrap_or(mount.superblock.sectors)

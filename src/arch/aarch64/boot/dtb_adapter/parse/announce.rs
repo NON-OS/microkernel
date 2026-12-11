@@ -22,7 +22,7 @@ pub(super) fn model(fdt: &Fdt) {
     let model = fdt.find_path(b"/").ok().flatten().and_then(|root| {
         fdt.property(&root, b"model").ok().flatten().and_then(|p| p.string().ok())
     });
-    // The model is the tree's to choose, so it is cut to a line of plain
+    // The model is the tree to choose, so it is cut to a line of plain
     // ASCII before it reaches the console.
     let mut line = [b'?'; 64];
     let model = model.unwrap_or(b"(none)");

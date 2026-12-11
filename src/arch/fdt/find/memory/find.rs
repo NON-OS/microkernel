@@ -19,7 +19,7 @@ use crate::arch::fdt::parser::Fdt;
 
 use super::range::MemoryRange;
 
-// Every top-level memory node's `reg`, translated like any other: a node is
+// Every top-level memory node `reg`, translated like any other: a node is
 // memory by `device_type = "memory"`, or by name on trees old enough to omit
 // it. Ranges past `out.len()` are dropped, which loses RAM but never claims
 // any that is not there. Empty ranges, as an unfilled Pi template carries,

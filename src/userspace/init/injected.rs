@@ -23,7 +23,7 @@
 //! (`boot/panic/handler.rs`, `security/zerostate/panic_wipe.rs`). QEMU
 //! exiting after "[ZEROSTATE] panic: cpus halted, wiping, powering off" is
 //! the evidence. `nonos-fault-proof` raises a kernel #UD there instead, so
-//! a boot shows a CPU exception's kernel branch ending the same way, after
+//! a boot shows the kernel branch of a CPU exception ending the same way, after
 //! "[ZEROSTATE] fatal kernel fault".
 
 #[cfg(all(
@@ -38,7 +38,7 @@ compile_error!("nonos-panic-proof panics the kernel on purpose; it never ships i
 ))]
 compile_error!("nonos-fault-proof faults the kernel on purpose; it never ships in a release");
 
-/// The booted spawn gate's broken capsules (`attest_refusal`).
+/// The broken capsules of the booted spawn gate (`attest_refusal`).
 pub(super) fn attest_refusal() {
     #[cfg(feature = "nonos-attest-refusal-smoketest")]
     crate::userspace::attest_refusal::run();
@@ -53,7 +53,7 @@ pub(super) fn fault() {
     #[cfg(all(feature = "nonos-fault-proof", target_arch = "x86_64"))]
     {
         crate::sys::serial::println(b"[INIT] nonos-fault-proof: ud2 in the kernel");
-        // SAFETY: none needed for the machine's sake: ud2 raises #UD in
+        // SAFETY: none needed for the sake of the machine: ud2 raises #UD in
         // kernel mode, whose handler ends the machine through the panic
         // path. That is the point of this proof image.
         unsafe { core::arch::asm!("ud2") }

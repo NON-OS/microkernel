@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Whether a PCI function's memory holds the boot framebuffer, as pure
+//! Whether the memory of a PCI function holds the boot framebuffer, as pure
 //! rules `kernel_proofs` mounts. Judged on whole pages, not bytes: a holder
 //! maps every page its request touches, so a BAR sharing only the
-//! framebuffer's last page still reaches its pixels.
+//! the last page of framebuffer still reaches its pixels.
 
 const PAGE: u64 = 4096;
 
@@ -45,14 +45,14 @@ pub(crate) type Span = (u64, u64, u8);
 
 /// Some memory BAR among the first `count` of `bars` shares a page with the
 /// framebuffer at `fb` (its first byte and length). `mmio` is the memory
-/// kind's code; a BAR of no size, or of ports, holds nothing.
+/// kind code; a BAR of no size, or of ports, holds nothing.
 pub(crate) fn holds(fb: (u64, u64), bars: &[Span], count: usize, mmio: u8) -> bool {
     let fb = pages(fb.0, fb.1);
     let live = |s: &&Span| s.2 == mmio && s.1 > 0;
     bars.iter().take(count).filter(live).any(|&(base, size, _)| meets(pages(base, size), fb))
 }
 
-/// Whether a claim of a function stops the kernel's console for good: its
+/// Whether a claim of a function stops the console of the kernel for good: its
 /// own BAR holds the framebuffer, or no BAR anywhere does, the function is
 /// a display and it is the only one, so the framebuffer can only be its
 /// memory. With two displays and no BAR holding it, nobody is named.

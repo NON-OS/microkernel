@@ -25,7 +25,7 @@ pub fn init_core_systems() {
     serial::println(b"[NONOS] Kernel entry - SSE enabled");
     crate::arch::x86_64::time::timer::init_boot_time();
     // Anchor elapsed time here, before anything can ask for it. The call above
-    // still sets up the PC's own clocks; this latches the counter reading and
+    // still sets up the clocks of the PC; this latches the counter reading and
     // rate that crate::time measures every duration from.
     crate::time::anchor();
     crate::sys::timer::tsc::init_default();
@@ -63,7 +63,7 @@ pub fn init_core_systems() {
      * `microkernel_init` now, after paging.
      */
     // The baseline draws the boot nonce and the token signing key, which
-    // fail closed on an unseeded RNG, so the bootloader's seed goes in first.
+    // fail closed on an unseeded RNG, so the seed of the bootloader goes in first.
     crate::entry::security::apply_boot_seed();
     crate::kernel_core::init::init_platform_baseline();
     crate::sys::bench::mark(b"kernel_core_ready");

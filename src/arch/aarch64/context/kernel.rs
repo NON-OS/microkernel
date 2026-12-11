@@ -107,7 +107,7 @@ impl Context {
         let mut ctx: Context = unsafe { core::mem::zeroed() };
         ctx.sp = stack_top;
         // The link register is where `restore_from` lands, which is this
-        // context's resume point.
+        // the resume point of the context.
         ctx.x30 = entry;
         ctx
     }

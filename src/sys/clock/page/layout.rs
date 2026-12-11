@@ -30,7 +30,7 @@ pub const W_SEQ: usize = 2;
 pub const W_FLAGS: usize = 3;
 /// Cycle counter ticks per second; 0 until calibrated.
 pub const W_HZ: usize = 4;
-/// The counter at the clock's zero (`sys::clock::BOOT_TSC`).
+/// The counter at the clock zero (`sys::clock::BOOT_TSC`).
 pub const W_BOOT_COUNT: usize = 5;
 pub const WORDS: usize = 6;
 
@@ -61,7 +61,7 @@ pub fn publish(words: &[AtomicU64], v: &Values) {
     words[W_SEQ].store((seq | 1).wrapping_add(1), Ordering::Release);
 }
 
-/// Milliseconds since the clock's zero, as `sys::clock::since_boot_ms`
+/// Milliseconds since the clock zero, as `sys::clock::since_boot_ms`
 /// computes them from the counter.
 pub fn ms_since(count: u64, boot_count: u64, hz: u64) -> u64 {
     if hz == 0 {

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The board's PCI windows, published once the address space that can reach
+//! The PCI windows of the board, published once the address space that can reach
 //! them exists.
 
 use core::sync::atomic::{AtomicU64, Ordering};
@@ -32,7 +32,7 @@ static IO_SIZE: AtomicU64 = AtomicU64::new(0);
 ///
 /// Nothing is published to the accessors here. Config space sits at 256 GiB on
 /// this board, which the boot map does not describe, and `BootInfo` lives in
-/// the entry path's frame and is gone by the time `remap` runs.
+/// the entry path frame and is gone by the time `remap` runs.
 pub(super) fn publish(info: &super::BootInfo) {
     ECAM_BASE.store(info.pci_ecam_base, Ordering::Relaxed);
     ECAM_SIZE.store(info.pci_ecam_size, Ordering::Relaxed);
@@ -90,7 +90,7 @@ fn map(phys: u64, size: u64) -> Option<u64> {
     Some(va)
 }
 
-/// The board's window starts at bus 0, so its base maps the first bus.
+/// The window of the board starts at bus 0, so its base maps the first bus.
 fn publish_ecam(va: u64, size: u64) {
     let end_bus = (size / ECAM_BUS_STRIDE - 1) as u8;
     if let Err(e) = ecam::publish(EcamWindow { segment: 0, start_bus: 0, end_bus, va }) {

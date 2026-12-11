@@ -16,11 +16,11 @@
 
 //! A lock handed over in the order it was asked for.
 //!
-//! A spin::Mutex goes to whichever CPU's try lands first after a release. A
+//! A spin::Mutex goes to whichever CPU try lands first after a release. A
 //! CPU that lets go and takes again in a loop, as a mapping loop does page by
 //! page, nearly always wins that race against one spinning from further away,
-//! and the paging manager's waiters lost it for a second and more at a time
-//! (regression-30a4b58c4-paging-lock). Here each taker draws the next number
+//! and the waiters of the paging manager lost it for a second and more at a time
+//! (regression-paging-lock). Here each taker draws the next number
 //! and is served when its number comes up, so no taker waits behind more
 //! than the ones that asked first.
 

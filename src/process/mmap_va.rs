@@ -20,14 +20,14 @@
 //! neighbours so a long-running capsule that mmaps and munmaps
 //! does not fragment its address space.
 //!
-//! A caller-supplied (`addr != 0`) mapping inside the allocator's window
+//! A caller-supplied (`addr != 0`) mapping inside the allocator window
 //! takes its exact range through [`MmapVa::reserve_at`], under the same lock
 //! as [`MmapVa::reserve`], so a fixed mapping and an allocator-chosen one in
 //! another thread of the process can never be handed the same pages.
 //!
 //! A guarded range (`reserve_guarded`) comes with a page before and a page
 //! after that the allocator keeps and nobody maps, so a mapping of another
-//! process's frames (a surface view) is never adjacent to anything else in
+//! the frames of the process (a surface view) is never adjacent to anything else in
 //! this address space: an overrun from either side faults. Plain ranges stay
 //! unguarded, because the heap maps itself in pieces that must meet end to
 //! end (libc heap/span.rs).
@@ -38,7 +38,7 @@ use alloc::vec::Vec;
 
 const PAGE_SIZE: u64 = 4096;
 // Must sit above the PIE load window so an anonymous mmap never lands on
-// a capsule's own image: ELF bases span [DEFAULT_PIE_BASE, + EXEC range]
+// the image of a capsule: ELF bases span [DEFAULT_PIE_BASE, + EXEC range]
 // = [0x40_0000, 0x4040_0000) and images extend further, so the old
 // 0x4000_0000 base let the heap map over a capsule loaded near the top.
 const USER_MMAP_BASE: u64 = 0x0000_8000_0000;
@@ -93,13 +93,13 @@ impl MmapVa {
     /// The exact range `[base, base + pages * 4 KiB)`, for a fixed-address
     /// mapping. False, with nothing taken, when any of it is held: a range
     /// handed out (its guard pages included) or reserved at before. A range
-    /// wholly outside the allocator's window is not the allocator's to give
-    /// or refuse: true, and not recorded. One straddling the window's edge
+    /// wholly outside the window of the allocator is not the allocator to give
+    /// or refuse: true, and not recorded. One straddling the window edge
     /// is refused.
     ///
-    /// Fixed mappings used to bypass the allocator. One thread's reserve
+    /// Fixed mappings used to bypass the allocator. One thread reserve
     /// could then be handed a range another thread was fixed-mapping, after
-    /// that thread's check and before its map, and both mapped it.
+    /// that thread check and before its map, and both mapped it.
     pub fn reserve_at(&mut self, base: u64, pages: u64) -> bool {
         if pages == 0 || base % PAGE_SIZE != 0 {
             return false;
@@ -166,7 +166,7 @@ impl MmapVa {
     ///
     /// Only a whole range used to come back, so a munmap of part of one
     /// left all of it held. The C library makes a PROT_NONE stretch
-    /// writable (musl's thread stacks) by unmapping part of it and mapping
+    /// writable (musl thread stacks) by unmapping part of it and mapping
     /// that part again at its address, and the second step was refused.
     pub fn release(&mut self, base: u64, pages: u64) -> bool {
         if pages == 0 {
@@ -238,7 +238,7 @@ impl MmapVa {
     }
 
     /// True when `addr` lies in a guard page: the page just below a guarded
-    /// range's base or just above its end. Nothing maps a guard, so a fault
+    /// range base or just above its end. Nothing maps a guard, so a fault
     /// in one is the overrun it is there to stop, and must not be filled.
     pub fn is_guard(&self, addr: u64) -> bool {
         let page = addr & !(PAGE_SIZE - 1);
@@ -266,7 +266,7 @@ impl MmapVa {
 
     /// `release` of a guarded range alone, the window a surface view took:
     /// false, and nothing given back, for a plain range or one not handed
-    /// out, so a view's release never frees a mapping of the process's own.
+    /// out, so the release of a view never frees a mapping of the process.
     pub fn release_guarded(&mut self, base: u64, pages: u64) -> bool {
         self.guarded.binary_search(&base).is_ok() && self.release(base, pages)
     }

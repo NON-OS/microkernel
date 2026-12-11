@@ -17,11 +17,11 @@
 use crate::ipc::nonos_channel::IpcMessage;
 use crate::syscall::microkernel::errnos::ERRNO_FAULT;
 
-/// A dequeued message handed to the receiver: the server's token recorded,
+/// A dequeued message handed to the receiver: the token recorded of the server,
 /// the bytes copied out.
 pub(super) fn taken(pid: u32, msg: &IpcMessage, buf: u64, len: usize) -> i64 {
     // The reply redirect pairs by this token, not by queue position:
-    // the entry popped for the server's next reply is the one whose
+    // the entry popped for the next reply of the server is the one whose
     // token names the request it just picked up.
     super::pending_reply::mark_served(pid, msg.correlation);
     let copy_len = msg.data.len().min(len);

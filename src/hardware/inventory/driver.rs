@@ -46,7 +46,7 @@ pub fn family_driver(family: HardwareFamily) -> Option<&'static str> {
         NetworkRtl8852be => "driver_rtl8852be",
         NetworkIwlwifi => "driver_iwlwifi",
         DisplayVirtioGpu => "driver_virtio_gpu",
-        // It keeps the firmware's mode until the compositor asks for another
+        // It keeps the mode of the firmware until the compositor asks for another
         // and serves the display wire, so the compositor moves from the GOP
         // blit to it without losing the screen.
         DisplayBga => "driver_bga",

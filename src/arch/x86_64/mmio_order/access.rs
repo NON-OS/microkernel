@@ -37,7 +37,7 @@ pub(crate) unsafe fn read_relaxed<T: Copy>(ptr: *const T) -> T {
 /// `ptr` must address a kernel-mapped MMIO register of width
 /// `size_of::<T>()`, naturally aligned, on a UC- or WC-attributed page.
 /// The store is the device-visible side effect; whether the value is
-/// well-formed for the register is not the function's concern.
+/// well-formed for the register is not the concern of the function.
 #[inline(always)]
 pub(crate) unsafe fn write_relaxed<T: Copy>(ptr: *mut T, value: T) {
     // SAFETY: ek@nonos.systems: caller has proved the pointer per the fn contract.

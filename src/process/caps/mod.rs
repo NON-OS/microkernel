@@ -16,7 +16,7 @@
 
 //! Per-pid capability authority.
 //!
-//! The PCB's stored `Arc<CapabilityToken>` is the source of truth.
+//! The PCB stored `Arc<CapabilityToken>` is the source of truth.
 //! `caps_bits` is a derived bitmap cache so the cheap readers stay an
 //! atomic load. Every mutator here mints a fresh token and updates
 //! the cache under the same write lock through `authority::publish`.
@@ -48,11 +48,11 @@ use mint::{mint, Binding};
 use reissue::{reissue, Change, Member, Refusal};
 
 /*
- * Lock order: taken under `address_space::lifecycle::holder`'s RELEASE (a
- * thread's exit handing its ASID to a sibling rebinds the heir), and takes,
- * while held, the process table's read lock (`group`, `with_process`), the
+ * Lock order: taken under `address_space::lifecycle::holder` RELEASE (a
+ * thread exit handing its ASID to a sibling rebinds the heir), and takes,
+ * while held, the process table read lock (`group`, `with_process`), the
  * paging manager (`lookup_asid_for_process`), the boot session cell and a
- * PCB's token and allowlist write locks. So nothing holding the process
+ * PCB token and allowlist write locks. So nothing holding the process
  * table, the paging manager or a token lock may call grant, revoke,
  * install_spawn, join_group or rebind_address_space. The call sites are
  * listed, each with what it holds, in kernel_proofs
@@ -78,7 +78,7 @@ fn member(pcb: &ProcessControlBlock) -> Option<Member<'_>> {
     Some(Member { cells: pcb.authority_cells(), binding: binding(pcb.pid, 0)? })
 }
 
-/// The PCBs of `pid`'s thread group, `pid`'s own first.
+/// The PCBs of `pid` thread group, `pid` first.
 fn group(pid: u32) -> Option<Vec<Arc<ProcessControlBlock>>> {
     let target = crate::process::core::PROCESS_TABLE.find_by_pid(pid)?;
     let tgid = target.thread_group_id();
@@ -96,7 +96,7 @@ fn apply(pcbs: &[Arc<ProcessControlBlock>], from: u64, change: Change) -> Result
     reissue(&members.ok_or(Refusal::Unsigned)?, from, change)
 }
 
-/// Refresh the stored token after the PCB's address space has been
+/// Refresh the stored token after the address space of the PCB has been
 /// established. Constructors call this after `lifecycle::allocate` or
 /// `lifecycle::inherit` so `subject_asid` reflects the real value
 /// before the PCB is reachable through the process table.
@@ -109,7 +109,7 @@ pub(crate) fn rebind_address_space(pcb: &ProcessControlBlock) -> Option<()> {
 }
 
 /*
- * A new thread copies its process's bits before it is in the table, so a
+ * A new thread copies the bits of its process before it is in the table, so a
  * grant or revoke of the group in that window does not reach it. Once it
  * is in the table and before it can run, it takes the bits the group holds
  * now; any later change finds it in the table.
@@ -140,7 +140,7 @@ pub fn has(pid: u32, mask: u64) -> bool {
 }
 
 /// Caller is responsible for any authority check before reaching here.
-/// Reaches every thread of `pid`'s process.
+/// Reaches every thread of `pid` process.
 pub fn grant(pid: u32, mask: u64) -> Option<()> {
     let _held = MUTATE.lock();
     let pcbs = group(pid)?;
@@ -150,7 +150,7 @@ pub fn grant(pid: u32, mask: u64) -> Option<()> {
     Some(())
 }
 
-/// Reaches every thread of `pid`'s process; each thread's next syscall is
+/// Reaches every thread of `pid` process; the next syscall of each thread is
 /// decided on the reduced set.
 pub fn revoke(pid: u32, mask: u64) -> Option<()> {
     let _held = MUTATE.lock();
@@ -172,7 +172,7 @@ pub fn revoke(pid: u32, mask: u64) -> Option<()> {
     }
 }
 
-/// The bits `pid`'s signed manifest declares, for the deny path.
+/// The bits `pid` signed manifest declares, for the deny path.
 pub fn declare(pid: u32, envelope: u64) -> Option<()> {
     with_process(pid, |pcb| pcb.declared_caps.store(envelope, Ordering::Release))
 }

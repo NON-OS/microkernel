@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The frames between the firmware's usable regions, and a line saying
+//! The frames between the usable regions of the firmware, and a line saying
 //! what the allocator was given.
 
 use crate::boot::handoff::BootHandoffV1;
@@ -22,7 +22,7 @@ use crate::sys::serial;
 
 /*
  * Mark in use every frame of the managed span that no usable region covers:
- * holes, MMIO windows, firmware and the loader's own data. What the regions
+ * holes, MMIO windows, firmware and the data of the loader. What the regions
  * cover is the RAM every total-memory figure reports, not the span.
  */
 pub(super) fn reserve_gaps(handoff: &BootHandoffV1) {

@@ -50,15 +50,15 @@ pub struct ProcessControlBlock {
     pub argv: Mutex<Vec<String>>,
     pub envp: Mutex<Vec<String>>,
     /*
-     * Truth for this process's authority. `caps_bits` is a derived
+     * Truth for the authority of this process. `caps_bits` is a derived
      * bitmap cache kept in sync by `process::caps` so the bitmap-only
      * readers (IPC routing, inheritance) stay an atomic load.
      */
     pub capability_token: RwLock<Arc<CapabilityToken>>,
     /*
      * The syscalls `capability_token` permits, derived from it whenever a
-     * token is installed and written under the token's write lock, so a
-     * reader holding the token's read lock sees the matching list.
+     * token is installed and written under the write lock of the token, so a
+     * reader holding the read lock of the token sees the matching list.
      */
     pub syscall_allowlist: RwLock<crate::syscall::contract::allowlist::Allowlist>,
     pub caps_bits: AtomicU64,
@@ -75,7 +75,7 @@ pub struct ProcessControlBlock {
      */
     pub teardown_claimed: core::sync::atomic::AtomicBool,
     /*
-     * The most a grant may ever give this process: its manifest's required
+     * The most a grant may ever give this process: its manifest required
      * and optional bits under the image ceiling, trimmed by the boot profile,
      * written once at spawn (`process::caps_envelope`). Zero for a process
      * no manifest admitted, so nothing can be granted to it.
@@ -83,7 +83,7 @@ pub struct ProcessControlBlock {
     pub caps_envelope: AtomicU64,
     pub caps_envelope_set: core::sync::atomic::AtomicBool,
     /*
-     * The bits the capsule's signed manifest declares (required and optional,
+     * The bits the signed manifest declares of the capsule (required and optional,
      * within its ceiling), before the boot profile trims them; zero for a
      * process spawned without a manifest. A refused call outside these ends
      * a native capsule (`syscall::contract::deny`). Threads copy it.
@@ -95,14 +95,14 @@ pub struct ProcessControlBlock {
      * Stopped by job control (`process::job`). It sits beside `state`,
      * never in it: a stopped process keeps whatever state it had, and only
      * the claim that would make it Running refuses it. Written only under
-     * `state`'s lock, so a claim, which reads it under that lock, either
+     * `state` lock, so a claim, which reads it under that lock, either
      * comes before a stop or sees it.
      */
     pub stopped: core::sync::atomic::AtomicBool,
     /*
      * Per-capsule revocation epoch. Advanced by `process::caps::revoke`
      * (never past its top, `caps::epoch`)
-     * and minted into each token; the resolver compares the token's
+     * and minted into each token; the resolver compares the token
      * epoch against this to invalidate authority that was minted
      * before the most recent revoke.
      */
@@ -111,15 +111,15 @@ pub struct ProcessControlBlock {
     /// makes one; each of its threads holds the same one, since they share
     /// its tables, and it lives as long as any of them.
     pub mmap_va: Arc<Mutex<MmapVa>>,
-    /// Where this process's stdout goes and its stdin comes from
+    /// Where the stdout of this process goes and its stdin comes from
     /// (process::stdio_route), set by the parent at MkProcSpawn before the
     /// process first runs. 0, its own inboxes, for every other start and for
-    /// a thread, whose reads and writes go by its process's routes.
+    /// a thread, whose reads and writes go by the routes of its process.
     pub stdio_route: core::sync::atomic::AtomicU8,
     /*
      * A program this machine built, started on its LocalSign tag rather than
      * a vendor certificate (security::local_build::rules). Set once, at
-     * admission, before the process's first instruction, and never cleared:
+     * admission, before the first instruction of the process, and never cleared:
      * it holds the process to the local-build peer list, the file service
      * alone (services::registry::peers). A thread copies it from its process
      * before it is published.
@@ -128,7 +128,7 @@ pub struct ProcessControlBlock {
     /*
      * The one directory tree the file service lets this process reach, or
      * None for the store as a whole. Set with `local_build`, at admission,
-     * only ever narrower than the parent's (rules::narrow_root), and copied
+     * only ever narrower than the parent (rules::narrow_root), and copied
      * to each thread. The file service asks it per request.
      */
     pub file_root: Mutex<Option<String>>,
@@ -188,7 +188,7 @@ pub struct ProcessControlBlock {
      */
     pub syscall_user_rsp: AtomicU64,
     /*
-     * First-transition-to-user record consumed by the arch's enter-user
+     * First-transition-to-user record consumed by the arch enter-user
      * helper. On x86_64 this is the iretq 5-tuple; on aarch64/riscv64
      * it carries the per-arch entry shape (ELR/SP_EL0/SPSR + per-task
      * kernel sp on aarch64, sepc/sstatus/user_sp/kernel_sp on riscv64).
@@ -200,7 +200,7 @@ pub struct ProcessControlBlock {
      * task is preempted. On x86_64: 15 GPRs + iretq 5-tuple. On
      * aarch64: x0..x30 + SP_EL0/ELR_EL1/SPSR_EL1 + kernel sp top.
      * On riscv64: x1..x31 + sepc + sstatus + kernel sp top. Consumed
-     * by the arch's resume-user helper.
+     * by the arch resume-user helper.
      */
     pub saved_user_context: Mutex<Option<SavedUser>>,
     /*
@@ -231,7 +231,7 @@ impl ProcessControlBlock {
     pub fn session_id(&self) -> Pid {
         self.sid.load(Ordering::Relaxed)
     }
-    /// Stopped by job control. Read under `state`'s lock where a decision
+    /// Stopped by job control. Read under `state` lock where a decision
     /// to run the process hangs on it (`claim`, `run_on`).
     #[inline]
     pub fn is_stopped(&self) -> bool {

@@ -25,7 +25,7 @@ use crate::arch::fdt::{Fdt, FdtError};
 /// The frame the tree names, kept at boot while the tree is read.
 pub(super) static DESCRIBED: Once<TimerFrame> = Once::new();
 
-/// The roster CPU the frame's interrupt is aimed at. It owns the broadcast:
+/// The roster CPU the frame interrupt is aimed at. It owns the broadcast:
 /// it never enters a state that stops its timer or powers it down, since
 /// asleep it would wake no one (idle_states::select::allowance).
 pub(super) static OWNER: Once<usize> = Once::new();
@@ -33,12 +33,12 @@ pub(super) static OWNER: Once<usize> = Once::new();
 /// The frame, once mapped, checked and its interrupt taken.
 pub(super) static FRAME: Once<Frame> = Once::new();
 
-/// Every sleeping CPU's deadline. Taken with IRQs masked, from the idle path
-/// and from the frame's interrupt, and the frame written under it, so what
-/// the frame holds is always the book's earliest.
+/// Every sleeping the deadline of CPU. Taken with IRQs masked, from the idle path
+/// and from the frame interrupt, and the frame written under it, so what
+/// the frame holds is always the book earliest.
 pub(super) static BOOK: Mutex<Book<MAX_CPUS>> = Mutex::new(Book::new());
 
-/// Keep the tree's frame; boot calls this while the tree is read.
+/// Keep the frame of the tree; boot calls this while the tree is read.
 pub fn describe(fdt: &Fdt) -> Result<(), FdtError> {
     if let Some(found) = find(fdt)? {
         DESCRIBED.call_once(|| found);

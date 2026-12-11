@@ -16,12 +16,12 @@
 
 // Nothing is runnable: every process is parked on a timeout or an
 // IRQ/IPC wake. Yield used to plain-return here, which sent the
-// caller's recv/wait loop spinning at CPL=0 with IF=0 (SFMASK):
+// caller recv/wait loop spinning at CPL=0 with IF=0 (SFMASK):
 // the timer could never fire, so time froze and no sleeper could
 // ever wake. Waiting with interrupts open is what unfroze it, and the
 // handler (timer tick or broker IRQ) refills the run queue before
 // control returns. How a given CPU waits without losing an already
-// pending wake is the arch layer's business.
+// pending wake is the business of the arch layer.
 pub(super) fn idle_until_interrupt() {
     // The halt belongs to no process: without the mark, the tick that ends
     // it was charged to whichever process yielded last, and an idle desktop

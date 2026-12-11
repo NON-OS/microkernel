@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! NVMe (driver.nvme0). Its client maps sectors onto the namespace's LBAs;
+//! NVMe (driver.nvme0). Its client maps sectors onto the LBAs of the namespace;
 //! only an LBA size it cannot map is passed over.
 
 use core::sync::atomic::AtomicU64;

@@ -23,10 +23,10 @@ use crate::syscall::microkernel::errnos::{ERRNO_INVAL, ERRNO_NOENT, ERRNO_PERM};
 /// The last address of the user half.
 const USER_VA_MAX: u64 = 0x0000_7FFF_FFFF_FFFF;
 
-/// `MkForeignFork`: a second process holding the first one's register state,
+/// `MkForeignFork`: a second process holding the register state of the first one,
 /// with zero in its return register so the two can tell each other apart,
-/// which is the whole of fork's contract to the program. A non-zero `rsp` is
-/// the stack the child starts on instead of its parent's, as a clone that
+/// which is the whole of the contract of fork to the program. A non-zero `rsp` is
+/// the stack the child starts on instead of those of its parent, as a clone that
 /// names a stack gives it; it must lie in the user half.
 pub fn sys_foreign_fork(pid: u64, rsp: u64) -> i64 {
     if rsp > USER_VA_MAX {
@@ -57,7 +57,7 @@ pub fn sys_foreign_fork(pid: u64, rsp: u64) -> i64 {
     }
     /*
      * The thread pointer is a register the frame does not carry, so the child
-     * takes its forking thread's, read from that thread's PCB. Without this a
+     * takes those of its forking thread, read from the PCB of that thread. Without this a
      * fork from a thread that set its own FS would give the child a zero one.
      */
     let parent_tls = crate::process::with_process(parent, |pcb| pcb.get_tls_base()).unwrap_or(0);

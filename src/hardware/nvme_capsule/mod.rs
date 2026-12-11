@@ -20,7 +20,7 @@
 //! write_blocks, flush). PCIe claim, BAR0 mapping, MSI-X, admin and
 //! NVM I/O queue DMA, and the command path stay inside `driver.nvme0`.
 //! Callers count 512-byte sectors; the client maps them onto the
-//! namespace's own LBAs (`client::lba_map`), so a 4096-byte-LBA drive is
+//! namespace LBAs (`client::lba_map`), so a 4096-byte-LBA drive is
 //! addressed like any other.
 
 mod capability;

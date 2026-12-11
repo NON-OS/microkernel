@@ -25,7 +25,7 @@ const AHCI_ABAR_BAR: usize = 5;
 
 /// The family of one listed device. `classify_family` decides from the ids
 /// alone; an Intel RAID-mode function it takes for AHCI is kept only when
-/// BAR5, where the ABAR lives, is a memory BAR, and VirtualBox's adapter id
+/// BAR5, where the ABAR lives, is a memory BAR, and the adapter of VirtualBox id
 /// is SVGA II only with the port window VBoxVGA lacks. An SD host the ACPI
 /// tables publish is served by the SD host capsule as a PCI one is.
 pub fn classify_device(rec: &DeviceRecord) -> HardwareFamily {

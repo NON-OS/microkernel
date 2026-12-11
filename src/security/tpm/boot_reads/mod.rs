@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The TPM reads the kernel's check of the bootloader needs: PCR 4, where
-//! the firmware extended every application it started, and the loader's
-//! rollback floor in NV, which a boot-root record's epoch must reach. And
+//! The TPM reads the kernel check of the bootloader needs: PCR 4, where
+//! the firmware extended every application it started, and the loader
+//! rollback floor in NV, which the epoch of a boot-root record must reach. And
 //! the read of every PCR the attestation document quotes.
 
 mod floor;

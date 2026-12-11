@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The CPU's on-die random generator, read through the arch boundary.
+//! The CPU on-die random generator, read through the arch boundary.
 //!
 //! Every architecture NØNOS targets that has one exposes the same two taps,
 //! so the boundary carries both rather than flattening them into one:

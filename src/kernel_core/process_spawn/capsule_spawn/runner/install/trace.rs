@@ -23,7 +23,7 @@ pub(super) fn trace(name: &str, label: &[u8]) {
     l.str(b"[SPAWN] ").str(name.as_bytes()).str(b" ").str(label).end();
 }
 
-/// Mark that `name`'s endpoint collided with one already registered.
+/// Mark that `name` endpoint collided with one already registered.
 pub(super) fn collided(name: &str) -> super::super::super::spec::SpawnError {
     crate::sys::bench::mark_named(b"capsule_endpoint_collision", name.as_bytes());
     super::super::super::spec::SpawnError::EndpointCollision

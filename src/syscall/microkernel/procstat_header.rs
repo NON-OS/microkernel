@@ -47,7 +47,7 @@ pub struct ProcStatHeader {
     /// Busy ticks split by where they landed; idle ticks are neither.
     pub user_ticks: u64,
     pub kernel_ticks: u64,
-    /// The largest run of free frames, the allocator's fragmentation.
+    /// The largest run of free frames, the fragmentation of the allocator.
     pub largest_free_kb: u64,
     pub heap_peak_kb: u64,
     pub heap_allocs: u64,
@@ -59,7 +59,7 @@ pub struct ProcStatHeader {
 pub const PROC_STAT_VERSION: u32 = 4;
 
 /*
- * The boot menu's "Install NONOS" entry started this boot. The word was
+ * The boot menu "Install NONOS" entry started this boot. The word was
  * padding written as zero before, so an older kernel reads as a plain boot.
  */
 pub const BOOT_INSTALL_REQUESTED: u32 = 1;

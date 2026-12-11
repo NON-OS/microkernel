@@ -25,7 +25,7 @@ pub(crate) fn keep(fdt: &Fdt, blob: u64) -> Option<(u64, usize)> {
 }
 
 /// Zero the seed in the blob, so nothing that reads the tree later, the
-/// broker's platform pass among them, finds the bytes the RNG was keyed from.
+/// broker platform pass among them, finds the bytes the RNG was keyed from.
 ///
 /// # Safety
 ///
@@ -34,7 +34,7 @@ pub(crate) fn keep(fdt: &Fdt, blob: u64) -> Option<(u64, usize)> {
 pub(crate) unsafe fn erase(blob: *mut u8, at: (u64, usize)) {
     let (offset, len) = at;
     for i in 0..len {
-        // SAFETY: inside the property's value, within the blob the loader
+        // SAFETY: inside the value of the property, within the blob the loader
         // left in RAM, which boot reserves and nothing else is reading.
         unsafe { blob.add(offset as usize + i).write_volatile(0) };
     }

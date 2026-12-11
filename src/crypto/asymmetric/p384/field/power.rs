@@ -35,7 +35,7 @@ impl FieldElement {
     }
 
     pub fn invert(&self) -> Option<Self> {
-        // Fermat's little theorem: a^(p-2) mod p
+        // Fermat little theorem: a^(p-2) mod p
         let exp: [u64; LIMBS] = [
             0x00000000FFFFFFFD, // P[0] − 2
             0xFFFFFFFF00000000,

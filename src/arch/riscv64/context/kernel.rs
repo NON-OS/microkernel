@@ -55,7 +55,7 @@ impl Context {
     ///
     /// # Safety
     /// `ctx` was saved by `save_to`, and its stack is still mapped and still
-    /// this thread's.
+    //those of / this thread.
     #[unsafe(naked)]
     #[rustfmt::skip]
     pub unsafe extern "C" fn restore_from(ctx: *const Context) -> ! {

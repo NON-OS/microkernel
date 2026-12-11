@@ -17,8 +17,8 @@
 
 /*
  * Taking an imported file away, with the record the import kept beside it:
- * the one change to an import's files that is not an import, so it is the
- * import path's too. Refused only while a stream is feeding the name; a
+ * the one change to an import files that is not an import, so it is the
+ * import path too. Refused only while a stream is feeding the name; a
  * download put down part way is taken away too, its mark with it. The file
  * goes first: a record left by a removal cut short names a file that is
  * gone, and the next import of the name takes the record away.

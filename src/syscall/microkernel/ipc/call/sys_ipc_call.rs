@@ -41,7 +41,7 @@ pub fn sys_ipc_call(
     if crate::usercopy::validate_user_write(resp, resp_len).is_err() {
         return ERRNO_FAULT;
     }
-    // Registered with the pending reply keyed by this caller's inbox (token.rs).
+    // Registered with the pending reply keyed by the inbox of this caller (token.rs).
     let token = next_call_token();
     let inbox = reply_inbox::for_pid(pid);
     let endpoint = u32_arg(ep).and_then(lookup_port);
@@ -58,7 +58,7 @@ pub fn sys_ipc_call(
         if let Some(server_pid) = endpoint_pid {
             // Strip exactly the entry this call pushed: the newest match. An
             // older match can be a reply still owed from a timed-out call, and
-            // removing it shifts the server's FIFO onto the wrong callers.
+            // removing it shifts the FIFO of the server onto the wrong callers.
             pending_reply::remove_latest(server_pid, &inbox);
         }
         return send_result;

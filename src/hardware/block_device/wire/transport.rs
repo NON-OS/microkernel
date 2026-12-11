@@ -22,7 +22,7 @@ use super::status::lift;
 use super::target::Target;
 use crate::services::lifecycle::transport::{self, TransportError};
 
-/// Send `op` for the target's unit with `body` and wait for its reply; the
+/// Send `op` for the unit of the target with `body` and wait for its reply; the
 /// payload on success, the lifted status otherwise.
 pub(super) fn call(t: Target, op: u16, body: &[u8]) -> Result<Vec<u8>, WireError> {
     let e = t.e;

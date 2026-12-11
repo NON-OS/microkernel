@@ -25,8 +25,8 @@
  * at most MAX_GUESTS; past that a spawn, fork or thread is EAGAIN, as Linux
  * answers a fork past RLIMIT_NPROC. A guest leaves the count in its own
  * teardown, so ended guests free their places at once. The check comes
- * before the process is made; two calls racing from one supervisor's threads
- * can pass it together, so the bound is the ceiling plus that supervisor's
+ * before the process is made; two calls racing from one supervisor threads
+ * can pass it together, so the bound is the ceiling plus that supervisor
  * thread count, never unbounded.
  */
 

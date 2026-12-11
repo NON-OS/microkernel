@@ -20,7 +20,7 @@
  * ran on, and owns the whole screen. No desktop, shell or app
  * starts beside it; supervisor::after_install starts the desktop only if
  * it ends without the machine restarting. It is spawned here rather than
- * queued, since the queue's boot frame comes from a shell that is not
+ * queued, since the boot frame of the queue comes from a shell that is not
  * there. Setup has kept its answers, which the installer carries.
  */
 

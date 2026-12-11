@@ -29,7 +29,7 @@ use core::arch::asm;
 pub fn idle_cpu() {
     use crate::arch::x86_64::interrupt::{cli, sti};
     if crate::arch::x86_64::interrupt::apic::idle_timer::halt_safe() {
-        // SAFETY: STI's shadow keeps a pending wake inside the HLT. Not
+        // SAFETY: The shadow of STI keeps a pending wake inside the HLT. Not
         // `nomem`: the scheduler state read around it must not move across.
         unsafe {
             asm!("sti; hlt", options(nostack));
@@ -43,7 +43,7 @@ pub fn idle_cpu() {
     // Callers loop over scheduler state (run queue, process table) right
     // after idling and rely on the kernel-wide IF=0 discipline for those
     // locks; returning with interrupts still enabled lets the timer ISR
-    // land inside the caller's next lock section and spin-deadlock the core.
+    // land inside the next lock section of the caller and spin-deadlock the core.
     cli();
 }
 

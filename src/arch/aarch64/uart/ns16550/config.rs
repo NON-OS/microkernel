@@ -19,7 +19,7 @@ use super::constants::*;
 use super::device::Ns16550;
 
 impl Ns16550 {
-    /// Interrupts go off either way: nothing routes this UART's line yet,
+    /// Interrupts go off either way: nothing routes the line of this UART yet,
     /// and a receive interrupt nobody takes stays asserted.
     pub(crate) fn init(&self, line: Line) {
         let r = &self.regs;

@@ -18,7 +18,7 @@ use crate::arch::aarch64::exceptions::frame::ExceptionFrame;
 
 use super::fatal::stack_overflow;
 
-/// asm/vectors.S, __aarch64_stack_overflow: `frame` on this CPU's overflow
+/// asm/vectors.S, __aarch64_stack_overflow: `frame` on this CPU overflow
 /// stack, for an exception the kernel stack could not take.
 #[no_mangle]
 pub(crate) extern "C" fn aarch64_exc_stack_overflow(frame: *mut ExceptionFrame) -> ! {

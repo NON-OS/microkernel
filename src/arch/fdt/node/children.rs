@@ -21,7 +21,7 @@ use crate::arch::fdt::walker::Event;
 use super::node_ref::NodeRef;
 
 impl<'a> Fdt<'a> {
-    /// The node's direct subnodes, in order.
+    /// The direct subnodes of the node, in order.
     pub fn children(
         &self,
         node: &NodeRef,

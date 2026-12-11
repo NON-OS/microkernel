@@ -20,7 +20,7 @@ use crate::arch::fdt::parser::Fdt;
 
 use super::map::IommuMap;
 
-/// The ECAM host bridge's `iommu-map`, or `None` when it has none and its
+/// The ECAM host bridge `iommu-map`, or `None` when it has none and its
 /// devices reach memory untranslated. Every unit the map names must take a
 /// one-cell specifier, the stream id.
 pub fn pci_iommu_map(fdt: &Fdt) -> Result<Option<IommuMap>, FdtError> {

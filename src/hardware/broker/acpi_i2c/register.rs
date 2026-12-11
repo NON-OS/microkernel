@@ -27,7 +27,7 @@ use super::host_resolve::Hosts;
 use super::record::device_record;
 use super::report::report;
 
-/// Register the ACPI-enumerated platform I2C controllers and the firmware's
+/// Register the ACPI-enumerated platform I2C controllers and the firmware
 /// HID-over-I2C devices with the broker table, and say on the boot console
 /// what was found. Touchpads (and devices whose class the `_HID` does not
 /// tell) are registered, touchpads first so the host driver tries them

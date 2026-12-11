@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A GICv2m frame: message signalled interrupts as SPIs, raised by a device
-//! writing the SPI's INTID to the frame. The frame does not know who wrote,
-//! so unlike an ITS it cannot keep one device from raising another's SPI;
-//! that is the hardware's limit, stated where the controller is announced.
+//! writing the INTID of the SPI to the frame. The frame does not know who wrote,
+//! so unlike an ITS it cannot keep one device from raising the SPI of another;
+//! that is the limit of the hardware, stated where the controller is announced.
 
 mod frame;
 mod state;

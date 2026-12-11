@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The boot framebuffer's window and geometry as pure rules, which
+//! The boot framebuffer window and geometry as pure rules, which
 //! `kernel_proofs` mounts and checks.
 
 const PAGE: u64 = 4096;
@@ -40,15 +40,15 @@ pub(crate) struct Geometry {
     pub(crate) height: u32,
     /// Bytes from one row to the next.
     pub(crate) stride: u32,
-    /// The loader's code: 0 RGB, 1 BGR, 2 RGBX, 3 BGRX.
+    /// The code of the loader: 0 RGB, 1 BGR, 2 RGBX, 3 BGRX.
     pub(crate) format: u32,
-    /// The first pixel's offset into the window.
+    /// The offset of the first pixel into the window.
     pub(crate) offset: u32,
     /// Width in millimetres in the low 16 bits, height in the high 16.
     pub(crate) phys_mm: u32,
 }
 
-/// `MkBootFramebuffer`'s answer, in the order the fields are declared.
+/// `MkBootFramebuffer` answer, in the order the fields are declared.
 pub(crate) fn encode(g: Geometry) -> [u8; INFO_LEN] {
     let words = [g.width, g.height, g.stride, g.format, g.offset, g.phys_mm];
     let mut out = [0u8; INFO_LEN];

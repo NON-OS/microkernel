@@ -59,7 +59,7 @@ pub fn handle(frame: InterruptStackFrame, error_code: u64) {
         emit_fatal_notice(&gpf_error);
         // Straight to the panic path: nothing between the fatal line and it
         // allocates or takes a lock, since the fault may have come while this
-        // CPU held one (the heap's, the serial port's).
+        // CPU held one (those of the heap, those of the serial port).
         crate::boot::panic::fatal();
     }
     log_exception_with_code("GENERAL PROTECTION FAULT", &ctx, error_code);
@@ -96,7 +96,7 @@ fn analyze_gpf(ctx: &ExceptionContext, error: &GpfErrorCode) {
 }
 
 fn log_instruction_context(ctx: &ExceptionContext) {
-    // A user fault's RIP is attacker-controlled, so never dereference it here;
+    // The RIP of a user fault is attacker-controlled, so never dereference it here;
     // even a kernel RIP can be unmapped, so prove the range first.
     if ctx.is_user_mode() {
         crate::log::logger::log_error!("Instruction at fault: <user RIP>");
@@ -130,10 +130,10 @@ fn log_instruction_context(ctx: &ExceptionContext) {
 }
 
 // Tear the faulting capsule down through the canonical exit path and
-// transfer control to the next runnable process via the scheduler's
-// first-entry / resume helpers. Never returns; the dying capsule's
+// transfer control to the next runnable process via the scheduler
+// first-entry / resume helpers. Never returns; the dying capsule
 // kernel stack is queued for deferred release on the next live
-// capsule's timer tick.
+// the timer tick of the capsule.
 fn terminate_user_process() -> ! {
     crate::log::logger::log_error!("Terminating user process: general protection fault");
     crate::process::exit::end_group_on_exception(crate::process::signal::SIGSEGV, 0x8000_0000u32 as i32)

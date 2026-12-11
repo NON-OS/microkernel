@@ -14,17 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where an Apple AIC's registers are, from its revision and what its own
+//! Where the registers of an Apple AIC are, from its revision and what its own
 //! capability registers report, and what its event register says.
 //!
-//! Offsets and fields are those of Linux's drivers/irqchip/irq-apple-aic.c.
+//! Offsets and fields are those of Linux drivers/irqchip/irq-apple-aic.c.
 //! AIC1 keeps everything in one window, its event register among the rest.
-//! AIC2 and AIC3 report their interrupt counts, put each die's registers one
+//! AIC2 and AIC3 report their interrupt counts, put each die registers one
 //! after another from IRQ_CFG (0x2000 on AIC2, 0x10000 on AIC3), and read
 //! events from a second window the device tree names. This file only
-//! computes; mapping and accessing the windows is the caller's.
+//! computes; mapping and accessing the windows is that of the caller.
 
-/// The AIC revision, from the device tree's compatible.
+/// The AIC revision, from the device tree compatible.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Revision {
     V1,
@@ -32,11 +32,11 @@ pub enum Revision {
     V3,
 }
 
-/// AIC1's INFO register; AIC2 and AIC3's INFO1 and INFO3.
+/// The INFO register of AIC1; AIC2 and AIC3 INFO1 and INFO3.
 pub const AIC1_INFO: u32 = 0x0004;
 pub const AIC2_INFO1: u32 = 0x0004;
 pub const AIC2_INFO3: u32 = 0x000c;
-/// AIC2 and AIC3's CONFIG, and its enable bit.
+/// AIC2 and the CONFIG of AIC3, and its enable bit.
 pub const AIC2_CONFIG: u32 = 0x0014;
 pub const AIC2_CONFIG_ENABLE: u32 = 1 << 0;
 
@@ -86,7 +86,7 @@ fn check(c: Counts) -> Option<Counts> {
     sane.then_some(c)
 }
 
-/// Byte offsets into the core window, and the event register's offset into
+/// Byte offsets into the core window, and the event register offset into
 /// the window it is read from.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Layout {
@@ -99,16 +99,16 @@ pub struct Layout {
     pub sw_clr: u32,
     pub mask_set: u32,
     pub mask_clr: u32,
-    /// From one die's registers to the next's.
+    /// From the registers of one die to those of the next.
     pub die_stride: u32,
-    /// The end of the last die's registers: the core window must reach it.
+    /// The end of the registers of the last die: the core window must reach it.
     pub end: u32,
 }
 
 pub fn layout(revision: Revision, c: Counts) -> Layout {
     let words = 4 * (c.max_irq / 32);
-    // Each die's registers start with one word per interrupt: AIC1's
-    // TARGET_CPU, or AIC2 and AIC3's IRQ_CFG.
+    // The registers of each die start with one word per interrupt: AIC1
+    // TARGET_CPU, or AIC2 and AIC3 IRQ_CFG.
     let (event, target_cpu, start) = match revision {
         Revision::V1 => (AIC1_EVENT, Some(AIC1_TARGET_CPU), AIC1_TARGET_CPU),
         Revision::V2 => (0, None, AIC2_IRQ_CFG),
@@ -134,7 +134,7 @@ pub fn layout(revision: Revision, c: Counts) -> Layout {
 }
 
 /// The word and bit of a mask or software-trigger table that hold
-/// interrupt `irq` of die `die`, as an offset from that table's start.
+/// interrupt `irq` of die `die`, as an offset from the start of that table.
 pub fn word_of(l: &Layout, die: u32, irq: u32) -> (u32, u32) {
     (die * l.die_stride + 4 * (irq >> 5), 1 << (irq & 31))
 }
@@ -149,7 +149,7 @@ pub enum Event {
         die: u32,
         irq: u32,
     },
-    /// AIC1's own IPIs, from another CPU or this one.
+    /// The IPIs of AIC1, from another CPU or this one.
     IpiOther,
     IpiSelf,
     Unknown(u32),
@@ -175,7 +175,7 @@ pub fn event(raw: u32) -> Event {
 pub const FIRST_SHARED_LINE: u32 = 32;
 pub const LINE_END: u32 = 1020;
 
-/// The kernel line for interrupt `irq` of die `die`: each die's interrupts
+/// The kernel line for interrupt `irq` of die `die`: each die interrupts
 /// in turn, `nr_irq` lines apiece.
 pub fn line_of(c: &Counts, die: u32, irq: u32) -> Option<u32> {
     if die >= c.nr_die || irq >= c.nr_irq {
@@ -198,7 +198,7 @@ pub fn source_of(c: &Counts, line: u32) -> Option<(u32, u32)> {
 /// Which IMP-DEF register a fast IPI is requested through, and the value.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FastIpi {
-    /// IPI_RR_LOCAL_EL1 (s3_5_c15_c0_0): a CPU in the sender's cluster.
+    /// IPI_RR_LOCAL_EL1 (s3_5_c15_c0_0): a CPU in the cluster of the sender.
     Local(u64),
     /// IPI_RR_GLOBAL_EL1 (s3_5_c15_c0_1): any CPU, its cluster named.
     Global(u64),

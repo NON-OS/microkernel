@@ -44,7 +44,7 @@ fn emit(r: &Record, end: &[u8]) {
 }
 
 /*
- * The spawn call's own record, on its stack. Marks go through `&self` so
+ * The record of the spawn call, on its stack. Marks go through `&self` so
  * the install parameters can carry it by shared reference. A launch that
  * never queues a pid is written out when the handle drops.
  */

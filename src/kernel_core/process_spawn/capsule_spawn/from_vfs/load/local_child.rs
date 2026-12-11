@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `MkProcSpawn`'s local form: a program this machine built, started as the
-//! caller's own child with no certificate and no manifest.
+//! `MkProcSpawn` local form: a program this machine built, started as the
+//! the child of caller with no certificate and no manifest.
 //!
-//! In their place the kernel checks this machine's own tag (local_build) over
+//! In their place the kernel checks the tag of this machine (local_build) over
 //! exactly the image and the caps asked for, under a local-build root the
 //! person enrolled this session (local_proof.rs). The caps are held to
-//! `LOCAL_CEILING` and to the caller's own (local_build::rules), and the file
-//! root to the caller's.
+//! `LOCAL_CEILING` and to the caller (local_build::rules), and the file
+//! root to those of the caller.
 
 use super::super::error::LoadError;
 use super::local_proof::{label, proved, refused};
@@ -47,7 +47,7 @@ pub(crate) fn spawn_local_child(
     let (measurement, authority) = proved(elf, trailer, requested_caps)?;
     let held = crate::process::caps::bits(caller).ok_or(LoadError::BeyondParent)?;
     let caps = rules::local_admit(true, requested_caps, held).map_err(|r| refused(caller, r))?;
-    // The parent's own root bounds the child's: a parent that has ended has
+    // The root of the parent bounds those of the child: a parent that has ended has
     // none to give, and is refused rather than read as the whole store.
     let parent_root = crate::process::file_root(parent.pid()).ok_or(LoadError::BeyondParent)?;
     let root = rules::narrow_root(parent_root.as_deref(), asked_root).ok_or(LoadError::FileRoot)?;

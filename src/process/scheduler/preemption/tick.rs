@@ -31,7 +31,7 @@ pub fn tick() {
     super::super::selection::adopt_current(crate::process::CURRENT_PID.load(Ordering::Relaxed));
     /*
      * A halted processor belongs to nobody: the tick that wakes it is idle
-     * time, not the last process's.
+     * time, those of not the last process.
      */
     if crate::process::accounting::is_idle() {
         crate::process::accounting::tick_idle();
@@ -42,7 +42,7 @@ pub fn tick() {
     }
     SCHEDULER_STATS.tick_count.fetch_add(1, Ordering::SeqCst);
     /*
-     * This CPU's own slice. The tick that takes it from one to zero is the one
+     * The slice of this CPU. The tick that takes it from one to zero is the one
      * that exhausted it.
      */
     if spend_time_slice() == 1 {

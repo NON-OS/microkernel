@@ -16,7 +16,7 @@
 
 use super::error::AttestError;
 
-/// Verify a capsule against the vendor's root. Only a v4 trailer opens it, path
+/// Verify a capsule against the root of the vendor. Only a v4 trailer opens it, path
 /// and STARK both: letting the trailer choose its verifier would let a prover
 /// pick a weaker one for the root everything shipped is measured under.
 pub(super) fn vendor(
@@ -28,8 +28,8 @@ pub(super) fn vendor(
     super::path::verify_against(trailer, digest, granted_caps, root)
 }
 
-/// Verify against a root a person enrolled on this machine: a developer's
-/// path tree, or this machine's own local root, whose tags only this kernel
+/// Verify against a root a person enrolled on this machine: a developer
+/// path tree, or the local root of this machine, whose tags only this kernel
 /// can check.
 pub(super) fn enrolled(
     trailer: &[u8],

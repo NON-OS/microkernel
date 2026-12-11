@@ -19,7 +19,7 @@ use super::super::granule::Granule;
 use super::page_table::PageTable;
 
 /// The output address and level of the entry that maps `virt` under `root`,
-/// reaching each next table through `table_at`, which turns a table's
+/// reaching each next table through `table_at`, which turns a table
 /// physical address into the table: the kernel answers with
 /// `pointer::ram`, a host proof with its own memory.
 pub fn walk_page_tables<'a>(

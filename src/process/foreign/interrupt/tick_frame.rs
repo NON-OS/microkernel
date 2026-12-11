@@ -17,11 +17,11 @@
 //! The words the timer trampoline saves for a tick that interrupted user
 //! mode, and the register file they hold.
 //!
-//! The trampoline pushes the fifteen general registers under the CPU's iretq
+//! The trampoline pushes the fifteen general registers under the CPU iretq
 //! frame, which is the leading 160 bytes of `SavedUser` and nothing more. For
 //! a tick from user mode that frame sits at the top of the kernel stack, so
-//! the TLS words that follow it in `SavedUser` are not the thread's: they are
-//! never read or written through the trampoline's pointer.
+//! the TLS words that follow it in `SavedUser` are not those of the thread: they are
+//! never read or written through the pointer of the trampoline.
 
 use core::mem::offset_of;
 

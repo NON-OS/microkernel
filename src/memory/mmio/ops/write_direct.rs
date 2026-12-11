@@ -32,7 +32,7 @@ pub fn mmio_w16(va: VirtAddr, value: u16) {
     // SAFETY: ek@nonos.systems
     // The address must be 2-byte aligned. Some 16-bit device registers
     // expect exactly word-wide writes and behave undefined on byte-pair
-    // accesses; the caller is on the hook for matching the register's
+    // accesses; the caller is on the hook for matching the register
     // declared write width. Half-word MMIO is rarer than 32-bit but
     // common in older controllers.
     unsafe { Mmio::<u16>::from_addr(va) }.write_relaxed(value);

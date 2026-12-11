@@ -16,7 +16,7 @@
 
 //! The nsh.front image and its trust artifacts, baked into the kernel when
 //! the capsule is built in. The id cert, manifest and attestation trailer
-//! are made by the development image's seal with throwaway keys; a sealed
+//! are made by the seal of the development image with throwaway keys; a sealed
 //! release makes them at the release signing ceremony.
 
 #[cfg(feature = "nonos-capsule-nsh-front")]

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The gates of a send straight into a process's own inbox, applied to the
+//! The gates of a send straight into the inbox of a process, applied to the
 //! calling process (peers_check.rs).
 
 use super::held::endpoint_admits;
@@ -23,7 +23,7 @@ use super::peers_check::{caller_owns, caller_peers};
 use super::send_rule::writes_inbox;
 
 /// Whether the caller, holding the capability bits `held`, may write
-/// straight into `dest`'s own inbox: the gate of every endpoint `dest`
+/// straight into `dest` inbox: the gate of every endpoint `dest`
 /// serves, since all of them are read from that inbox. A run-time hold that
 /// refuses is said as a send by name says it.
 pub fn caller_may_write_inbox(dest: u32, held: u64) -> bool {
@@ -49,8 +49,8 @@ pub fn caller_may_write_inbox(dest: u32, held: u64) -> bool {
     false
 }
 
-/// Whether the caller may send straight to `dest`'s own inbox: only when
-/// `dest` serves one of the endpoints on the caller's list.
+/// Whether the caller may send straight to `dest` inbox: only when
+/// `dest` serves one of the endpoints on the list of the caller.
 pub fn caller_may_reach_pid(dest: u32) -> bool {
     if let Some(from) = super::peers_check::caller_group() {
         if !crate::security::workbench::gate::may_reach_pid(from, dest) {

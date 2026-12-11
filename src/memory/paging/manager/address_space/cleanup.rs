@@ -23,7 +23,7 @@ use crate::memory::paging::constants::KERNEL_ASID;
 use crate::memory::paging::error::{PagingError, PagingResult};
 
 impl PagingManager {
-    /// Frees `asid`'s tables and leaf frames, except the frames in `keep`
+    /// Frees `asid` tables and leaf frames, except the frames in `keep`
     /// (sorted), which another process still maps.
     pub fn cleanup_address_space_keeping(
         &mut self,
@@ -37,7 +37,7 @@ impl PagingManager {
     }
 
     /// Take `asid` out of the table: from here no CPU can switch to it or map
-    /// into it, so its tables are this caller's alone (`free_taken`).
+    /// into it, so its tables are this caller alone (`free_taken`).
     pub(in crate::memory::paging::manager) fn take_address_space(
         &mut self,
         asid: u32,
@@ -51,11 +51,11 @@ impl PagingManager {
     }
 }
 
-/// Zero and free a taken address space's frames and tables, then its root.
+/// Zero and free a taken address space frames and tables, then its root.
 /// Called without the manager lock (api/address_space.rs): a gigabyte is
-/// 262144 pages zeroed one by one, and under the lock every other CPU's map,
+/// 262144 pages zeroed one by one, and under the lock the map of every other CPU,
 /// fault and switch waited the whole walk, a second and more, long enough for
-/// a driver's call to time out.
+/// the call of a driver to time out.
 pub(in crate::memory::paging::manager) fn free_taken(cr3: PhysAddr, keep: &[PhysAddr]) {
     teardown_user_half(cr3, keep);
     // Its TLB tag goes first: freed, the frame can be the next root.

@@ -16,7 +16,7 @@
 
 /*
  * The per-syscall decision. Pure: no globals, no locks, no clock; the list
- * and the caller's launcher standing are all it reads. A number with no
+ * and the launcher standing of the caller are all it reads. A number with no
  * registry slot is refused, as it is before the list is consulted.
  */
 
@@ -32,7 +32,7 @@ pub fn allowed(list: &Allowlist, nr: u64, caller_launches: bool) -> bool {
     }
 }
 
-/// Whether the answer for `nr` turns on the caller's launcher standing, so
+/// Whether the answer for `nr` turns on the caller launcher standing, so
 /// the dispatcher asks that question only when it matters.
 #[inline]
 pub fn depends_on_launcher(list: &Allowlist, nr: u64) -> bool {
@@ -43,7 +43,7 @@ pub fn depends_on_launcher(list: &Allowlist, nr: u64) -> bool {
 }
 
 /*
- * The dispatcher's form: one slot lookup, and the launcher question asked
+ * The form of the dispatcher: one slot lookup, and the launcher question asked
  * only when the two answers differ.
  */
 #[inline]

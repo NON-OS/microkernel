@@ -34,7 +34,7 @@ pub struct Sample {
 impl Sample {
     /// Fold a set of tick counts into the figures worth printing.
     ///
-    /// Sorts in place: the caller's buffer is scratch that is consumed here, and
+    /// Sorts in place: the buffer of the caller is scratch that is consumed here, and
     /// a kernel path has nowhere to copy a second one to.
     pub(crate) fn from_runs(runs: &mut [u64]) -> Self {
         sort(runs);

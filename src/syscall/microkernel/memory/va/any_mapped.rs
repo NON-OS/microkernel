@@ -20,7 +20,7 @@ use super::super::consts::PAGE_SIZE;
 
 /// Whether any of the `pages` pages from `base` is mapped already. A range
 /// can be a gigabyte, walked with interrupts masked, so TLB shootdowns are
-/// answered between pages; a walk's answer holds no translation across one.
+/// answered between pages; the answer of a walk holds no translation across one.
 pub(crate) fn any_mapped(base: u64, pages: u64) -> bool {
     (0..pages as usize).any(|i| {
         crate::smp::serve_shootdowns();

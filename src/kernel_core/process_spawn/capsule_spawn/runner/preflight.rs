@@ -48,8 +48,8 @@ pub(crate) fn run(
     ];
 
     /*
-     * The image is measured once: the manifest's payload hash and the
-     * attestation's digest are the same BLAKE3 of the same bytes.
+     * The image is measured once: the manifest payload hash and the
+     * attestation digest are the same BLAKE3 of the same bytes.
      */
     let measured = crate::security::capsule_attest::measure::measure(spec.elf);
     let verification = verify_with_publisher_measured(

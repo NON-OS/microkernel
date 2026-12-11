@@ -22,7 +22,7 @@ use crate::arch::fdt::parser::Fdt;
 use super::controller::controller;
 use super::info::MsiController;
 
-/// The MSI controller the ECAM host bridge's functions write to, and the map
+/// The MSI controller the functions of the ECAM host bridge write to, and the map
 /// from a requester id to the device id it is known by there. `None` when the
 /// bridge names none, or names one this kernel does not drive.
 ///

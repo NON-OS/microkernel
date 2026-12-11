@@ -28,7 +28,7 @@ pub enum IommuVendor {
     IntelVtd,
     /// IVRS is present and DMAR described no unit. This kernel does not drive AMD-Vi.
     AmdVi,
-    /// The device tree's SMMUv3 is in service.
+    /// The SMMUv3 of the device tree is in service.
     ArmSmmuV3,
 }
 

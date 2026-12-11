@@ -19,7 +19,7 @@
 //! The sequence itself is `plan::startup_sequence`, checked on the host
 //! against the SDM. This file only sends it: each command through the one ICR
 //! writer, each wait in calibrated time, and the xAPIC delivery status polled
-//! after every send, as Linux's `wakeup_secondary_cpu_via_init` does.
+//! after every send, as Linux `wakeup_secondary_cpu_via_init` does.
 
 use super::constants::*;
 use super::error::{ApicError, ApicResult};
@@ -38,10 +38,10 @@ use core::sync::atomic::Ordering;
 const ESR_SEND_ERRORS: u32 = 0xEF;
 
 /// Send `apic_id` the INIT-SIPI-SIPI walk with the trampoline at page
-/// `start_page`. Returns once the commands are sent and the SDM's waits have
+/// `start_page`. Returns once the commands are sent and the waits of the SDM have
 /// passed; whether the AP actually runs is for the caller to wait on.
 ///
-/// `apic_id` is the MADT's id for that processor, never a cpu number.
+/// `apic_id` is the MADT id for that processor, never a cpu number.
 pub fn start_ap(apic_id: u32, start_page: u8) -> ApicResult<()> {
     let x2 = X2APIC_MODE.load(Ordering::Acquire);
     if !dest_reachable(apic_id, x2) {
@@ -66,7 +66,7 @@ pub fn start_ap(apic_id: u32, start_page: u8) -> ApicResult<()> {
 /// Put `apic_id` back into wait-for-SIPI. Used on an AP that was woken and
 /// never answered, before the trampoline is rewritten for the next AP. INIT
 /// stops it wherever it is in the trampoline, and it holds nothing there that
-/// anyone else waits on. Returns once INIT has had the SDM's 10 ms to land.
+/// anyone else waits on. Returns once INIT has had the 10 ms of the SDM to land.
 pub fn park_ap(apic_id: u32) -> ApicResult<()> {
     let x2 = X2APIC_MODE.load(Ordering::Acquire);
     if !dest_reachable(apic_id, x2) {

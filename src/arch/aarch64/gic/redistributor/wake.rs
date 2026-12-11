@@ -23,7 +23,7 @@ const CTLR_RWP: u32 = 1 << 3;
 
 impl GicRedistributor {
     /// Tell the frame its CPU is awake and wait until it agrees. Until then
-    /// the frame drops this CPU's SGIs and PPIs on the floor.
+    /// the frame drops this CPU SGIs and PPIs on the floor.
     pub(super) fn wake(&self) -> Result<(), &'static str> {
         let waker = self.read_reg(GICR_WAKER);
         if waker & WAKER_PROCESSOR_SLEEP != 0 {

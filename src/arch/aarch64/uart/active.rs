@@ -58,7 +58,7 @@ impl Active {
         }
     }
 
-    /// Reading the data drops a 16550's receive interrupt by itself; the
+    /// Reading the data drops the receive of a 16550 interrupt by itself; the
     /// PL011 latches its causes until they are cleared.
     pub(crate) fn acknowledge(&self) {
         if let Self::Pl011(u) = self {

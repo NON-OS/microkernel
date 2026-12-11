@@ -40,7 +40,7 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
         SyscallNumber::MkWait => caps.can_ipc(),
         SyscallNumber::MkKill => caps.can_ipc(),
         /*
-         * Stops or continues the caller's own native child only
+         * Stops or continues the native child of the caller only
          * (`job_decide`): no wider than MkKill, which may already end it.
          */
         SyscallNumber::MkJob => caps.can_ipc(),
@@ -67,7 +67,7 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
         SyscallNumber::MkCapGrant => caps.can_admin(),
         SyscallNumber::MkCapRevoke => caps.is_valid(),
         /*
-         * A guest family's facts, for the anonymity fronts deciding its
+         * The facts of a guest family, for the anonymity fronts deciding its
          * network grant: Network here, and the handler admits only the
          * processes registered as those fronts (family_fact/front.rs).
          */

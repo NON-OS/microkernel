@@ -28,7 +28,7 @@ pub fn acknowledge_interrupt() -> Option<Acked> {
     }
 }
 
-/// Write `raw`, an acknowledge value, back as this CPU's end of interrupt.
+/// Write `raw`, an acknowledge value, back as this CPU end of interrupt.
 /// The interrupt an FIQ was taken for: a Group 0 interrupt on a GICv3. A
 /// GICv2 signals nothing as FIQ here (GICC_CTLR.FIQEn is left clear), and
 /// no other FIQ source is known yet, so either gives None.

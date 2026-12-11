@@ -19,7 +19,7 @@
 //   * `nonos_inbox`  : bounded per-name queues; capsules enqueue/dequeue here.
 //   * `nonos_channel`: wire envelope (`IpcMessage`) + MAC-key bootstrap.
 //   * `kernel_ipc`   : router helpers consumed by `syscall::microkernel::ipc`.
-//   * `route_gate`   : the router's capability check, which says a refusal.
+//   * `route_gate`   : the capability check of the router, which says a refusal.
 
 pub mod kernel_ipc;
 pub mod nonos_channel;

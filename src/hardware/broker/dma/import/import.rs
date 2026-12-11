@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `MkDmaImportSurface`: claim -> unit in service -> attach and frames under
-//! the registry's gate -> map read only -> record -> caches written out.
+//! the registry gate -> map read only -> record -> caches written out.
 
 use super::records::{allocate_id, RECORDS};
 use super::rule::{admit, admit_surface, Facts, ImportError, ImportResult};
@@ -65,7 +65,7 @@ pub fn import_surface(
         RECORDS.lock().push(record);
         Ok((ImportResult { device_addr: iova, length, import_id: id }, runs))
     })?;
-    // A display engine's scanout need not snoop the CPU caches: what the
+    // The scanout of a display engine need not snoop the CPU caches: what the
     // client last drew is written out before the device is told the IOVA.
     for &(phys, len) in &runs {
         super::super::cache::flush_range(phys, len);

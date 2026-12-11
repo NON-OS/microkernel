@@ -17,8 +17,8 @@
 //! The port pair itself.
 //!
 //! It is stateful, so the two accesses making up one operation have to be
-//! atomic against each other: one CPU's address write landing between
-//! another's address write and data read returns the wrong device's register.
+//! atomic against each other: the address of one CPU write landing between
+//! the address of another write and data read returns the register of the wrong device.
 
 use spin::Mutex;
 

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * Starting the desktop once first-boot setup has ended. Setup's answer
+ * Starting the desktop once first-boot setup has ended. Setup answer
  * decides: Install hands the whole screen to the installer and starts no
  * desktop, on any boot. On an install boot, where the boot menu asked for
  * the installer, no answer at all does the same; Amnesic is respected and

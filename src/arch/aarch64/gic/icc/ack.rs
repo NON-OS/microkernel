@@ -24,7 +24,7 @@ pub fn acknowledge_interrupt() -> Option<u32> {
     super::super::intid::acknowledged((iar & 0xFF_FFFF) as u32)
 }
 
-/// The Group 0 interrupt this CPU's FIQ is for, if any.
+/// The Group 0 interrupt the FIQ of this CPU is for, if any.
 pub fn acknowledge_group0() -> Option<u32> {
     let iar: u64;
     // SAFETY: reading ICC_IAR0_EL1 acknowledges the highest-priority pending

@@ -17,7 +17,7 @@
 //! Which device the no-IOMMU posture may let go unconfined on an image that
 //! narrows it (the feature nonos-unconfined-storage-only, which the standard
 //! and server profiles build). With no remapping unit in service, a device
-//! that sets Bus Master reaches all of memory, the kernel's included. The
+//! that sets Bus Master reaches all of memory, the kernel included. The
 //! machine still has to read its own disk to boot and to install, so one
 //! mass-storage controller (PCI class 01h) may be claimed that way, the first
 //! one claimed in the boot, and only that one, again after its driver
@@ -26,13 +26,13 @@
 //! that can point DMA anywhere.
 //!
 //! Pure, and written as plain branches so the extraction can take it;
-//! unconfined.rs holds the slot and reads the device's class.
+//! unconfined.rs holds the slot and reads the class of the device.
 
 /// PCI base class 01h: mass storage (NVMe, AHCI, IDE, SCSI, UFS, virtio-blk).
 pub(crate) const MASS_STORAGE: u8 = 0x01;
 
 /// Whether a claim the posture would let go unconfined may go ahead.
-/// `narrowed`: the image narrows the posture. `pci_class`: the device's base
+/// `narrowed`: the image narrows the posture. `pci_class`: the device base
 /// class, None for a device the table does not hold. `held`: the device
 /// that already took the one unconfined slot this boot, if any.
 pub(crate) const fn admits(narrowed: bool, pci_class: Option<u8>, held: Option<u64>, device_id: u64) -> bool {

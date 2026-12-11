@@ -39,7 +39,7 @@ const NETWORK_SERVICES: [&str; 11] = [
 
 /*
  * The keyring answers each caller only for the keys it owns, by the pid the
- * kernel stamps, so no capsule can read another's. Reaching it still takes
+ * kernel stamps, so no capsule can read another. Reaching it still takes
  * Keyring: a capsule granted none has no business making the keyring hold a
  * secret for it, and the bit means what a manifest says it means only when
  * the kernel holds a sender to it.
@@ -47,12 +47,12 @@ const NETWORK_SERVICES: [&str; 11] = [
 const KEY_SERVICES: [&str; 1] = ["keyring"];
 
 /*
- * The two fronts that carry only anonymity streams, Tor's and the Nym
- * mixnet's. A holder of ForeignExec, the Linux personality, reaches these
+ * The two fronts that carry only anonymity streams, Tor and the Nym
+ those of * mixnet. A holder of ForeignExec, the Linux personality, reaches these
  * without Network and no other network service: each front refuses such a
- * caller unless the caller's guest family holds a grant it made
+ * caller unless the guest family of the caller holds a grant it made
  * (userland/linux_net_grant), and the rest of NETWORK_SERVICES, every one
- * that could open a direct socket, stays closed to it. So a guest's streams
+ * that could open a direct socket, stays closed to it. So a guest streams
  * leave only over Nym or Tor by this rule, whatever the personality does
  * (userland/capsule_linux/design/network-grant.md).
  */

@@ -25,13 +25,13 @@ use super::limits::MAX_STREAMS;
 pub enum Iommus {
     /// No `iommus`: nothing in the tree says a unit translates its DMA.
     None,
-    /// The unit, by phandle, and the device's stream ids on it.
+    /// The unit, by phandle, and the stream ids of the device on it.
     Streams { unit: u32, sids: [u32; MAX_STREAMS], count: u8 },
     /// An `iommus` the kernel cannot honour, and why.
     Unreadable(&'static [u8]),
 }
 
-/// `device`'s `iommus`. A phandle naming no node refuses the read; entries
+/// `device` `iommus`. A phandle naming no node refuses the read; entries
 /// the kernel cannot honour (cells other than one, two units, more streams
 /// than kept) are `Unreadable`, never cut short.
 pub fn iommus(fdt: &Fdt, device: &NodeRef) -> Result<Iommus, FdtError> {

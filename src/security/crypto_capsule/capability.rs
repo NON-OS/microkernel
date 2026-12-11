@@ -18,7 +18,7 @@ use super::error::CryptoCapsuleError;
 use crate::services::caps::{has_capability, CAP_CRYPTO};
 
 // All capsule ops require CAP_CRYPTO. The caller pid is read from the
-// kernel's process accounting, never from caller-supplied payload.
+// the process accounting of the kernel, never from caller-supplied payload.
 pub(super) fn gate_hash() -> Result<u32, CryptoCapsuleError> {
     let pid = match crate::process::current_pid() {
         Some(p) => p,

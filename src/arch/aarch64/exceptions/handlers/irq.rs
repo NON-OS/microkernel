@@ -61,7 +61,7 @@ pub(super) fn serve(taken: Taken, frame: &ExceptionFrame, tag: &[u8], from_user:
     if !handled {
         fatal_interrupt(tag, Some(taken.line), frame)
     }
-    // After the interrupt is finished, as x86_64's tick does it: a teardown
+    // After the interrupt is finished, as the tick of x86_64 does it: a teardown
     // queued by an exit is finished here, or never on this architecture.
     if is_preemption_tick(taken.line) {
         crate::process::exit::reclaim_at_tick(from_user);

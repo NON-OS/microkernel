@@ -16,8 +16,8 @@
 
 /// A seed the firmware or loader handed over, condensed to 32 bytes, once.
 ///
-/// aarch64 and riscv64: the device tree's `/chosen` `rng-seed`. x86_64 seeds
-/// from its loader's handoff on its own entry path.
+/// aarch64 and riscv64: the device tree `/chosen` `rng-seed`. x86_64 seeds
+/// from the handoff of its loader on its own entry path.
 pub(crate) fn firmware_entropy() -> Option<[u8; 32]> {
     #[cfg(any(target_arch = "aarch64", target_arch = "riscv64"))]
     return crate::arch::common::boot_entropy::take();

@@ -28,7 +28,7 @@ const PAGE: u64 = 4096;
 /// Map every PT_LOAD of the image into `target_asid`, after refusing an
 /// image whose PT_LOADs share a page.
 ///
-/// Each segment's pages get fresh frames, and the mapper replaces a leaf
+/// The pages of each segment get fresh frames, and the mapper replaces a leaf
 /// that is already present without freeing its frame
 /// (memory/paging/manager/mapping/install_in_asid.rs). A second segment on a
 /// page the first one mapped therefore orphaned the first frame: no table

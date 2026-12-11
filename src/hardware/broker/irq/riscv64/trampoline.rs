@@ -22,7 +22,7 @@ use super::pending;
 
 // PLIC dispatch hands us the source id. Outer trap path already
 // `claim`s and will `complete` after we return; we just count the
-// hit and mask further deliveries until the capsule's `MkIrqAck`.
+// hit and mask further deliveries until the capsule `MkIrqAck`.
 pub(super) fn handle(source: u32) {
     let Some(e) = pending::find_by_source(source) else { return };
     let prev = e.pending.fetch_add(1, Ordering::AcqRel);

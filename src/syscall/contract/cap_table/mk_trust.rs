@@ -37,20 +37,20 @@ pub(super) fn check(
         SyscallNumber::MkLocalVerify => caps.can_foreign_exec(),
 
         /*
-         * A family's seal is its supervisor's to note in. Reading one hands out
-         * the private witness, so it is nonos.prove's alone; the handler also
+         * The seal of a family is its supervisor to note in. Reading one hands out
+         * the private witness, so it is nonos.prove alone; the handler also
          * asks for Vendor authority.
          */
         SyscallNumber::MkSealNote => caps.can_foreign_exec(),
         SyscallNumber::MkSealRead => caps.can_device_secret(),
-        /* A receipt's peek and its one drop, by the same gate (seal/sys_keep.rs). */
+        /* A receipt peek and its one drop, by the same gate (seal/sys_keep.rs). */
         SyscallNumber::MkSealPeek | SyscallNumber::MkSealDrop => caps.can_device_secret(),
 
         /* The right to ask, which is not the right to host. */
         SyscallNumber::MkAppInstall | SyscallNumber::MkAppUninstall => caps.can_app_install(),
         /*
          * The install role, which alone holds LocalSign, leaves its failed
-         * job's line here; the handler lets it do nothing else.
+         * job line here; the handler lets it do nothing else.
          */
         SyscallNumber::MkAppInstallStatus => caps.can_app_install_status(),
         /*
@@ -62,7 +62,7 @@ pub(super) fn check(
          * the handler holds it to (app_launch_rule.rs).
          */
         SyscallNumber::MkAppLaunch => caps.can_app_install() || (caps.is_valid() && launcher),
-        /* Who may ask is the handler's to say, by kind. */
+        /* Who may ask is the handler to say, by kind. */
         SyscallNumber::MkProveJob => caps.can_ipc(),
 
         _ => return None,

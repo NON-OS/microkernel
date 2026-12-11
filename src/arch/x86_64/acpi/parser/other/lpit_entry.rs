@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! LPIT's low-power idle states from the table's bytes, with no pointer
+//! LPIT low-power idle states from the bytes of the table, with no pointer
 //! read: `lpit_load` keeps what it yields, `kernel_proofs` mounts these
 //! files by path. Native C-states (type 0) are read by `lpit_decode`;
 //! other types are skipped; a short or overrunning structure ends the walk
@@ -36,7 +36,7 @@ pub struct Counter {
     pub bit_offset: u8,
     pub access_size: u8,
     pub address: u64,
-    /// Counts per second; 0 when the counter runs at the TSC's rate.
+    /// Counts per second; 0 when the counter runs at the rate of the TSC.
     pub frequency: u64,
 }
 

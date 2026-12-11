@@ -48,8 +48,8 @@ pub fn spawn_driver_vmbus_capsule() -> Result<(), SpawnError> {
         manifest_bytes: DRIVER_VMBUS_MANIFEST_BYTES,
         attestation_trailer: DRIVER_VMBUS_ATTESTATION_BYTES,
         target_triple: TARGET_TRIPLE,
-        // Driver for the VMBus root's claim and the SynIC calls, DeviceEnum
-        // to find it, Dma for the contact's pages; no Mmio, Pio or Irq.
+        // Driver for the VMBus root claim and the SynIC calls, DeviceEnum
+        // to find it, Dma for the pages of the contact; no Mmio, Pio or Irq.
         requested_caps: Capability::IPC.bit()
             | Capability::Memory.bit()
             | Capability::Driver.bit()

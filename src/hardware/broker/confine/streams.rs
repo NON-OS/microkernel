@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A device the firmware description names, confined through its `iommus`:
-//! every stream in its capsule's domain, or the claim is
+//! every stream in the domain of its capsule, or the claim is
 //! refused. Never left unconfined while the description puts it behind a
 //! unit; without `iommus` it is unconfined as before, and said.
 

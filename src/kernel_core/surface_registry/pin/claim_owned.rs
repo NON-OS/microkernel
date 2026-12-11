@@ -29,7 +29,7 @@ use super::window::Window;
  * frees its slot. A fully unmapped window that another process still has
  * attached becomes an orphan the registry frees later, slot and frames. A
  * partly unmapped attached window stays live and keeps the unmapped frames
- * allocated, unless it is a guest's pin, which becomes an orphan then too
+ * allocated, unless it is the pin of a guest, which becomes an orphan then too
  * (unmap_rule.rs): a guest owns no surface but its pins. Caller holds the
  * gate, so no attach runs meanwhile.
  */
@@ -63,7 +63,7 @@ pub(super) fn claim_owned(pid: u32, addr: u64, end: u64, out: &mut Vec<Window>) 
             OnUnmap::Orphan => {
                 let frames = core::mem::take(&mut slot.frames);
                 drop(slots);
-                // Seen by every holder's release and exit from now.
+                // Seen by every holder release and exit from now.
                 super::orphan_settle::publish(pid, handle, frames.clone());
                 let mut w = Window::held(base, frames);
                 w.orphan = Some((pid, handle));

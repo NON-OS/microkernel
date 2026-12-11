@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Register indices; `Regs` turns them into offsets with the port's shift.
+// Register indices; `Regs` turns them into offsets with the shift of the port.
 pub(super) const RBR: u64 = 0;
 pub(super) const THR: u64 = 0;
 pub(super) const DLL: u64 = 0;
@@ -35,7 +35,7 @@ pub(super) const LCR_8N1: u32 = 0x03;
 pub(super) const FCR_RESET: u32 = 0x07;
 pub(super) const MCR_DTR_RTS: u32 = 0x03;
 
-// The mini-UART's own registers past the 16550 set: CNTL at 0x20 and BAUD
+// The mini-UART registers past the 16550 set: CNTL at 0x20 and BAUD
 // at 0x28, which the four-byte stride makes indices 8 and 10.
 pub(super) const AUX_CNTL: u64 = 8;
 pub(super) const AUX_BAUD: u64 = 10;

@@ -17,11 +17,11 @@
 // MSI and MSI-X delivery here is written in terms of the local APIC: the
 // message address names an APIC ID and the message data carries an
 // interrupt vector. An arm64 machine routes the same PCI messages through
-// the GIC's ITS, addressed by device ID and translated through tables the
+// the ITS of the GIC, addressed by device ID and translated through tables the
 // interrupt controller owns, so none of this transfers. These two stay
 // with the architecture whose message format they encode. They turn a
-// function's MSI or MSI-X off; turning one on, with a message naming the
-// local APIC, is the broker's alone (irq/bind), through interrupt
+// function MSI or MSI-X off; turning one on, with a message naming the
+// local APIC, is the broker alone (irq/bind), through interrupt
 // remapping.
 #[cfg(target_arch = "x86_64")]
 impl super::device::PciDevice {

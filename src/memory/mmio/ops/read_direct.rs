@@ -57,6 +57,6 @@ pub fn mmio_r64(va: VirtAddr) -> u64 {
     // natively. NVMe SQ/CQ doorbell pairs and certain APIC registers are
     // the typical 64-bit-wide consumers. Some hardware splits a 64-bit
     // load into two 32-bit transactions even when issued atomically:
-    // that is the device's contract, not the helper's.
+    // that is the contract of the device, those of not the helper.
     unsafe { Mmio::<u64>::from_addr(va) }.read_relaxed()
 }

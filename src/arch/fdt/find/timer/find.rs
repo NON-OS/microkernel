@@ -21,7 +21,7 @@ use crate::arch::fdt::parser::Fdt;
 use super::compatible::NEEDLES;
 use super::info::TimerInfo;
 
-// The architected timer's interrupts as GIC INTIDs. The binding fixes the
+// The architected timer interrupts as GIC INTIDs. The binding fixes the
 // order as secure-phys / non-sec-phys / virt / hyp-phys; the first two are
 // required and the rest are left zero when absent. A specifier that does not
 // decode is an error rather than a zero, since a zero here would read as

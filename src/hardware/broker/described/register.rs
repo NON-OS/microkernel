@@ -28,15 +28,15 @@ pub struct Described {
     pub interface: Interface,
     pub windows: [(u64, u64); 4],
     pub window_count: usize,
-    /// The controller's base clock in Hz when firmware states it, else 0;
-    /// published as bar 0's `aux`, where an SDHCI with no clock in its
+    /// The base clock of the controller in Hz when firmware states it, else 0;
+    /// published as bar 0 `aux`, where an SDHCI with no clock in its
     /// capabilities register finds it.
     pub clock_hz: u32,
     /// The SPI and whether it is edge triggered.
     pub irq: Option<(u32, bool)>,
     /// `None`: no bus maps its DMA, so no grant is ever given for it.
     pub dma: Option<BusWindow>,
-    /// `dma-coherent`: its DMA snoops the CPU's caches.
+    /// `dma-coherent`: its DMA snoops the caches of the CPU.
     pub coherent: bool,
     /// The IOMMU and streams its DMA goes through, if any.
     pub iommus: DescribedIommus,

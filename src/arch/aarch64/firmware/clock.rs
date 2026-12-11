@@ -17,9 +17,9 @@
 use super::call::call;
 use super::message::{answer, Tag};
 
-/// Get clock rate: one value in, the clock's id; two out, id and Hz.
+/// Get clock rate: one value in, the id of the clock; two out, id and Hz.
 const GET_CLOCK_RATE: u32 = 0x0003_0002;
-/// The firmware's id for the eMMC2 controller's clock.
+/// The id of the firmware for the clock of the eMMC2 controller.
 pub const CLOCK_EMMC2: u32 = 0xc;
 
 /// The rate the firmware runs clock `id` at, in Hz. `None` without a

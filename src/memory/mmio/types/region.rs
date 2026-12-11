@@ -77,7 +77,7 @@ impl MmioRegion {
         // device-memory page attributes when it produced `MmioRegion`;
         // the bounds check above proves `size_of::<T>()` bytes at `va`
         // fall inside the mapping. The width-and-protocol assertion is
-        // covered by the surrounding fn's own unsafe contract.
+        // covered by the unsafe contract of the surrounding fn.
         Some(unsafe { Mmio::<T>::from_addr(va) })
     }
 }

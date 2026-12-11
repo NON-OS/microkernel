@@ -22,7 +22,7 @@ use crate::process::scheduler::dispatch::try_wake::try_wake_process;
 use super::pending_find;
 
 // Called from the GIC dispatch path with the live intid. Bumps the
-// per-grant pending counter and wakes the grant's waiter.
+// per-grant pending counter and wakes the waiter of the grant.
 pub(super) fn handle(intid: u32) {
     let Some(e) = pending_find::find_by_intid(intid) else { return };
     let prev = e.pending.fetch_add(1, Ordering::AcqRel);
@@ -35,9 +35,9 @@ pub(super) fn handle(intid: u32) {
     if !e.message.load(Ordering::Acquire) {
         gic::disable_irq(intid);
     }
-    // Try only: the code this interrupt cut into may hold the waiter's
+    // Try only: the code this interrupt cut into may hold the waiter
     // scheduler state. A wake that cannot land now goes back for the
-    // next delivery; the waiter's own timeout bounds the delay.
+    // next delivery; the timeout of the waiter bounds the delay.
     let waiter = e.waiter.swap(0, Ordering::AcqRel);
     if waiter != 0 && !try_wake_process(waiter) {
         let _ = e.waiter.compare_exchange(0, waiter, Ordering::AcqRel, Ordering::Relaxed);

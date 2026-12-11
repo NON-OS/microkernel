@@ -14,17 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The service names this kernel image's own spawn sites declare,
+//! The service names the spawn sites of this kernel image declare,
 //! each with the namespace its capsule is signed under. A capsule loaded at
 //! run time may declare one, or a name under one, only when it is signed
-//! under that same namespace: the spawn site's identity, which only the
+//! under that same namespace: the identity of the spawn site, which only the
 //! NONOS root signs. The reservation holds whether or not it is run separately,
 //! and ends only when a later signed image drops the spawn site. An empty
 //! namespace means no load may take the name. scripts/check_baked_names.py
 //! holds the lists to the spawn sites; baked_apps.rs has the apps.
 
 /// Families the kernel trusts by name: the held drivers (held_table.rs) and
-/// the network stack. A member is `systems.nonos.<its name>`'s alone.
+/// the network stack. A member is `systems.nonos.<its name>` alone.
 pub(crate) const FAMILIES: &[&str] = &["driver", "net"];
 
 /// The core services, the desktop and the proof services.
@@ -41,9 +41,9 @@ pub(crate) const CORE: &[(&str, &str)] = &[
     ("input_router", "systems.nonos.input_router"),
     ("installer", "systems.nonos.installer"),
     ("keyring", "systems.nonos.keyring"),
-    // A lab build's check of net.raw (nonos-capsule-lab-probe).
+    // A lab build check of net.raw (nonos-capsule-lab-probe).
     ("lab.probe", "systems.nonos.lab.probe"),
-    // A Linux run's served endpoint: the kernel registers it (MkServeOne,
+    // A the served endpoint of Linux run: the kernel registers it (MkServeOne,
     // services/registry/serve_rule.rs), and no load may take it.
     ("linux.serve", ""),
     ("login", "systems.nonos.login"),

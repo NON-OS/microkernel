@@ -16,7 +16,7 @@
 
 use super::active::Active;
 
-/// Longer than any FIFO here (the PL011's 32 bytes, the mini-UART's 8), so
+/// Longer than any FIFO here (the 32 bytes of the PL011, the mini-UART 8), so
 /// a full one is drained in one pass, and finite, so a receiver that keeps
 /// reporting data cannot hold the CPU in the handler.
 const DRAIN_LIMIT: usize = 64;

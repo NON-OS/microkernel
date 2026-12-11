@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The chat window's ELF, identity certificate, signed manifest and
+//! The ELF of the chat window, identity certificate, signed manifest and
 //! attestation trailer, baked at build time. Empty when the feature is off,
 //! so the spawn compiles either way and admits nothing.
 

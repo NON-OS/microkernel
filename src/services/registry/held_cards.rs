@@ -26,8 +26,8 @@ pub(super) fn card_callers(endpoint: &str) -> Option<&'static [&'static str]> {
 }
 
 /*
- * The decision alone, over the link and nothing of the kernel's, so it is
- * proved as it is (kernel_proofs' Kani harnesses, and verification's Lean
+ * The decision alone, over the link and nothing of those of the kernel, so it is
+ * proved as it is (kernel_proofs' Kani harnesses, and verification Lean
  * over the same file): net.raw reaches a card exactly when it is the lab
  * card, and net.core and net.l2 never reach the lab card.
  */
@@ -52,5 +52,5 @@ const WIFI_STACK: &[&str] =
     &["net.core", "app.settings", "app.settings.1", "app.settings.2", "app.setup_wizard"];
 /// The lab card answers net.raw alone: it sends what its clients built and
 /// captures what the card hears. No stack and no panel reaches it, and
-/// net.raw is on no other card's list, so it never reaches the person's own.
+/// net.raw is on the list of no other card, so it never reaches the person.
 const LAB_CARD: &[&str] = &["net.raw"];

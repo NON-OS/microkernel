@@ -18,7 +18,7 @@ use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::node::NodeRef;
 use crate::arch::fdt::parser::Fdt;
 
-/// The SPIs a v2m frame's node says it raises, `(0, 0)` when it says
+/// The SPIs the node of a v2m frame says it raises, `(0, 0)` when it says
 /// nothing. Some frames report a wrong range in `MSI_TYPER` and the node
 /// corrects it, so both properties or neither: one alone is a range half
 /// stated, and a range reaching past the last SPI would hand a device lines

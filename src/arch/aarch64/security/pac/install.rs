@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/// Put the kernel's IA key in APIAKey_EL1 and set SCTLR_EL1.EnIA on this CPU.
+/// Put the IA key of the kernel in APIAKey_EL1 and set SCTLR_EL1.EnIA on this CPU.
 ///
 /// A macro, and used only in functions that never return (`kernel_entry`,
 /// `aarch64_ap_entry`). From here on every function that saves its link

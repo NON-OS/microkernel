@@ -22,8 +22,8 @@ use super::state::PENDING;
 pub(in crate::syscall::microkernel::ipc) fn pop(server_pid: u32) -> Option<(u32, String, u64)> {
     // Pop the entry whose token matches the request this server dequeued
     // last, never the positional front. Kernel-side senders push no entry but
-    // their requests still occupy the server's inbox, so front-popping paired
-    // some capsule caller's reply with whatever request happened to precede
+    // their requests still occupy the inbox of the server, so front-popping paired
+    // the reply of some capsule caller with whatever request happened to precede
     // it. A server answering a kernel request finds no match here, and the
     // send path drops that reply as addressed to nobody, which is what it is.
     let want = super::state::last_served(server_pid);

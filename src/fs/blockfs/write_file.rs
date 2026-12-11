@@ -22,7 +22,7 @@ use super::{error::fault, tree_sealed::SealedStore};
 use super::{BlockFsError, BlockFsMount, BlockFsNode};
 use crate::fs::cryptoblock::PLAIN_BLOCK_BYTES;
 
-/// Replace a file's contents with `data`, whole.
+/// Replace the contents of a file with `data`, whole.
 pub fn write_file(
     key: &[u8; 32],
     mount: &mut BlockFsMount,

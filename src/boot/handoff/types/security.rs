@@ -71,7 +71,7 @@ impl Default for RngSeed {
 }
 
 /// The policy the boot chain checked this kernel against. `kernel_root` is the
-/// enrolled root the bootloader's path gate folded to, and is zero with
+/// enrolled root the path gate of the bootloader folded to, and is zero with
 /// `checked` clear unless that gate ran and passed on this boot.
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
@@ -80,7 +80,7 @@ pub struct AttestPolicy {
     pub boot_epoch: u64,
     pub depth: u8,
     pub checked: u8,
-    /// One when `approval` holds the release's approval file for this kernel.
+    /// One when `approval` holds the approval file of the release for this kernel.
     pub approval_present: u8,
     pub reserved: [u8; 5],
     /// The approval file as the bootloader read it: key x, y, then r, s. Only

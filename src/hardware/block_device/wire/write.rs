@@ -25,7 +25,7 @@ use super::span::span;
 use super::target::Target;
 use crate::services::lifecycle::transport;
 
-/// Write `data` at 512-byte sector `sector` of endpoint `index`'s disk, cut
+/// Write `data` at 512-byte sector `sector` of endpoint `index` disk, cut
 /// into requests the driver takes. A part of a block at either end is read,
 /// patched and written back whole.
 pub(super) fn write_blocks(

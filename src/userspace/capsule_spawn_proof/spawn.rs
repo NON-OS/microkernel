@@ -51,7 +51,7 @@ pub fn spawn_spawn_proof_capsule() -> Result<(), SpawnError> {
             | Capability::FileSystem.bit()
             | Capability::Network.bit()
             | Capability::ProcessSpawn.bit()
-            // To give this boot's consent and vouch for a copy of itself run
+            // To give this boot consent and vouch for a copy of itself run
             // as a local build (userland local_build.rs).
             | Capability::EnrolDevRoot.bit()
             | Capability::LocalSign.bit()

@@ -20,7 +20,7 @@ use crate::hardware::broker::dma::types::DmaMapError;
 use crate::memory::phys::free_contiguous;
 
 // Allocate `pages` physically-contiguous frames (take.rs says from where)
-// and re-scrub them through the direct map: the allocator's ZERO is
+// and re-scrub them through the direct map: the ZERO of the allocator is
 // best-effort, the volatile loop here is what holds.
 pub(super) fn alloc_and_zero(
     pages: u64,

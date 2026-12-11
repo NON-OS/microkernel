@@ -32,7 +32,7 @@ impl Default for BootInfo {
             uart: VIRT_UART,
             // virt puts the distributor at the same place for either GIC, the
             // GICv3 redistributors at 0x080a_0000 and the GICv2 CPU interface
-            // at 0x0801_0000. Which one is there is the CPU's to say.
+            // at 0x0801_0000. Which one is there is the CPU to say.
             gic_version: None,
             gic_dist_base: 0x0800_0000,
             gic_redist_base: 0x080A_0000,
@@ -48,7 +48,7 @@ impl Default for BootInfo {
             // device tree that names them overrides this.
             timer_phys_intid: 30,
             timer_virt_intid: 27,
-            // The virt board's PCIe host bridge. Config space is the high ECAM
+            // The PCIe host bridge of the virt board. Config space is the high ECAM
             // window at 256 GiB, which is where the board puts it whenever the
             // CPU can address that far. The 16 MiB window at 0x3f00_0000 is the
             // older placement and reads there return nothing, which surfaces as
@@ -64,7 +64,7 @@ impl Default for BootInfo {
             pci_bus_end: 0xff,
             pci_mmio_base: 0x1000_0000,
             pci_mmio_size: 0x2eff_0000,
-            rtc_base: 0x0901_0000, // PL031, the board's real-time clock
+            rtc_base: 0x0901_0000, // PL031, the board real-time clock
             smmu: None,            // only `iommu=smmuv3` adds one, and a tree says so
             msi: None,             // with no tree there is no msi-map to bind through
             memory_regions: memory_map(),

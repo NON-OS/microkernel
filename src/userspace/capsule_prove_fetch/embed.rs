@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! nonos.prove.fetch's ELF, identity certificate, signed manifest and
+//! nonos.prove.fetch ELF, identity certificate, signed manifest and
 //! attestation trailer, baked at build time. Empty when the feature is off,
 //! so the spawn refuses and nothing runs.
 

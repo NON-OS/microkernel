@@ -76,7 +76,7 @@ pub unsafe fn init(ioapics: &[MadtIoApic], iso: &[MadtIso], nmis: &[MadtNmi]) ->
             va.reserve(crate::arch::x86_64::interrupt::apic::VEC_TIMER);
             va.reserve(crate::arch::x86_64::interrupt::apic::VEC_THERMAL);
             va.reserve(crate::arch::x86_64::interrupt::apic::VEC_ERROR);
-            // The IPI vectors sit inside this pool's range. A device line
+            // The IPI vectors sit inside the range of this pool. A device line
             // handed one would run the TLB shootdown or reschedule handler.
             {
                 use crate::arch::x86_64::interrupt_controller as ic;

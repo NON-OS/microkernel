@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub(super) fn start_secondary_cpus() {
-    // The IPI path reaches the LAPIC through the arch module's state; adopt
+    // The IPI path reaches the LAPIC through the state of the arch module; adopt
     // the live mode and base from the boot-time init before the first ICR
     // write, or the SIPI dereferences a null register base.
     #[cfg(feature = "nonos-smp")]

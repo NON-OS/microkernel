@@ -46,7 +46,7 @@ pub struct ProcStatEntry {
     pub ipc_rx: u64,
     pub faults: u64,
     pub switches: u64,
-    /// Ticks that interrupted this process's own code; the rest of
+    /// Ticks that interrupted the code of this process; the rest of
     /// `run_ticks` was the kernel working for it.
     pub user_ticks: u64,
     /// Every mapped region summed, and how many there are.

@@ -27,8 +27,8 @@ use super::stats::{InboxStats, InboxStatsSnapshot};
 use crate::ipc::nonos_channel::IpcMessage;
 
 /*
- * The bytes waiting in every inbox. Taken only inside an inbox's queue lock
- * (that first, then this), and the timer's teardown, which drops inboxes,
+ * The bytes waiting in every inbox. Taken only inside an inbox queue lock
+ * (that first, then this), and the teardown of the timer, which drops inboxes,
  * runs only while no kernel lock is held (`timer_trampoline/reclaim.rs`), so
  * a plain spin lock serves.
  */
@@ -41,7 +41,7 @@ struct Books {
     own: Own,
 }
 
-/// What every inbox together may hold on this machine's kernel heap.
+/// What every inbox together may hold on the kernel heap of this machine.
 fn total_cap() -> usize {
     budget::total_cap(crate::memory::heap::heap_total_size())
 }
@@ -53,7 +53,7 @@ fn charge(msg: &IpcMessage) -> usize {
 }
 
 /// The queued messages, each with the sender it was charged to and whether
-/// to that group's own allowance, and what they are charged, under one lock
+/// to the allowance of that group, and what they are charged, under one lock
 /// so the two never disagree.
 struct Queue {
     msgs: VecDeque<(IpcMessage, u32, bool)>,
@@ -63,7 +63,7 @@ struct Queue {
 /*
  * The sender a message is charged to: the thread group of the pid the kernel
  * stamped on it (budget.rs says why a group and not a pid), or 0 for the
- * kernel's own. A pid no longer in the table is charged as itself. Read
+ * kernel. A pid no longer in the table is charged as itself. Read
  * before the queue lock is taken, so this path never holds the process
  * table and an inbox together.
  */
@@ -130,8 +130,8 @@ impl Inbox {
     /// `capacity` messages or the message does not fit the byte budget.
     pub(super) fn try_enqueue(&self, msg: IpcMessage) -> Result<(), IpcMessage> {
         let sender = charged_to(&msg);
-        // A message into an inbox the sender's own group owns: a thread's
-        // inbox, or the group's own service inbox.
+        // A message into an inbox the group of the sender owns: a thread
+        // inbox, or the service inbox of the group.
         let own = sender != 0 && sender == group_of(self.owner);
         let cap = total_cap();
         let mut q = self.queue.lock();

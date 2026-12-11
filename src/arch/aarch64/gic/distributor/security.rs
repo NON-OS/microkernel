@@ -20,8 +20,8 @@ use super::device::GicDistributor;
 impl GicDistributor {
     /// Whether the GIC has one security state as this kernel sees it:
     /// GICD_CTLR.DS set, or no security extensions, which read the same. Only
-    /// then is Group 0 the kernel's to use; with two, Group 0 is the secure
-    /// world's and a non-secure write of ICC_IGRPEN0_EL1 is not the kernel's
+    /// then is Group 0 the kernel to use; with two, Group 0 is the secure
+    /// world and a non-secure write of ICC_IGRPEN0_EL1 is not the kernel
     /// to make.
     pub fn single_security_state(&self) -> bool {
         self.read_reg(GICD_CTLR) & CTLR_DS != 0

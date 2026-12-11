@@ -23,7 +23,7 @@ const DR: u64 = 0x00;
 /// The count is 32 bits, so it wraps in 2106. Reporting a wrapped value as a
 /// date in 1970 would be worse than reporting nothing, but there is no way to
 /// tell the two apart from this register alone, so the reading is passed
-/// through and the clock's own sanity window in `sys::clock` rejects it.
+/// through and the sanity window of the clock in `sys::clock` rejects it.
 pub fn unix_timestamp() -> Option<u64> {
     let base = base()?;
     // SAFETY: `base` is the MMIO window the device tree published for the

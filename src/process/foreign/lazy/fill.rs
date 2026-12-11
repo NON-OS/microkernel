@@ -16,7 +16,7 @@
 
 //! A page of a lazy span, backed the first time it is touched: by the guest,
 //! through a fault (`fault`), or by its supervisor, through a peer call that
-//! reads or writes it (`resolve`). Either way under the guest's peer lock.
+//! reads or writes it (`resolve`). Either way under the peer lock of the guest.
 
 use core::sync::atomic::Ordering::Relaxed;
 
@@ -27,14 +27,14 @@ use crate::memory::paging::manager::{map_page_in_asid, translate_in_asid};
 use super::super::peer_guard::{PAGE, PROT_NONE};
 use super::super::peer_protect::perms_of;
 
-/// A guest's not-present data fault at `va`: true when a lazy span covers
+/// A guest not-present data fault at `va`: true when a lazy span covers
 /// it and the page is backed now, so the access is retried. False for any
 /// other process, any other page, or no frame to give.
 pub fn fault(va: u64) -> bool {
     let Some(pid) = crate::process::current_pid() else {
         return false;
     };
-    /* A thread's address space is its process's, found by the process's pid. */
+    /* The address space of a thread is that of its process, found by the pid of the process. */
     let Some(leader) = crate::process::with_process(pid, |p| p.tgid.load(Relaxed)) else {
         return false;
     };
@@ -50,9 +50,9 @@ pub fn fault(va: u64) -> bool {
 }
 
 /// The frame behind `page` of `asid`, backed first when a lazy span covers
-/// it, with that span's protection (present to the kernel alone for none).
-/// The caller holds the guest's peer lock. A page backed so is not in the
-/// guest's resident count, as a reservation's first touch is not
+/// it, with the protection of that span (present to the kernel alone for none).
+/// The caller holds the peer lock of the guest. A page backed so is not in the
+/// guest resident count, as the first touch of a reservation is not
 /// (guest_stats.rs).
 pub(in crate::process::foreign) fn resolve(asid: u32, page: u64) -> Option<PhysAddr> {
     if let Some(phys) = translate_in_asid(asid, VirtAddr::new(page)) {

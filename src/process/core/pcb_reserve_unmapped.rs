@@ -25,7 +25,7 @@ const MAX_ATTEMPTS: usize = 64;
 
 impl ProcessControlBlock {
     /*
-     * Take `pages` pages of VA from this process's mmap allocator and make
+     * Take `pages` pages of VA from the mmap allocator of this process and make
      * sure none of them is already present in `asid`. The allocator only
      * knows the ranges it handed out itself: the ELF image, the stack and
      * fixed-address mappings are invisible to it. A range found occupied

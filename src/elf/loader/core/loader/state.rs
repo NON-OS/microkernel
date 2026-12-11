@@ -16,7 +16,7 @@ use crate::elf::aslr::AslrManager;
 pub(super) const DEFAULT_STATIC_BASE: u64 = 0x400000;
 pub(super) const DEFAULT_PIE_BASE: u64 = 0x400000;
 
-/// The loader's own state: the ASLR source it draws a PIE base from. A load
+/// The state of the loader: the ASLR source it draws a PIE base from. A load
 /// maps one image into one address space and keeps nothing of it here.
 pub struct ElfLoader {
     pub(super) aslr_manager: AslrManager,

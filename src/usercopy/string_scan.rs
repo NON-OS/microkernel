@@ -37,7 +37,7 @@ pub(super) fn scan_until_nul(
             /*
              * SAFETY: ek@nonos.systems - `leaf` came from
              * `translate_read`, so the read targets directmap memory
-             * covered by the caller's page tables. Volatile, so the
+             * covered by the page tables of the caller. Volatile, so the
              * compiler does not collapse the scan.
              */
             let byte = unsafe { core::ptr::read_volatile(src.add(i)) };

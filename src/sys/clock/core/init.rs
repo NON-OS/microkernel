@@ -25,7 +25,7 @@ pub fn init(tsc_hz: u64, unix_epoch_ms: u64) {
     BOOT_TSC.store(rdtsc(), Ordering::Relaxed);
 }
 
-// When the handoff carries no TSC frequency, fall back to the timer subsystem's
+// When the handoff carries no TSC frequency, fall back to the timer subsystem
 // calibrated value, then to a fresh CPUID/PIT calibration, so the wall clock
 // does not silently degrade to uptime on firmware that omits it.
 fn resolve_tsc_hz(handoff_hz: u64) -> u64 {
@@ -36,7 +36,7 @@ fn resolve_tsc_hz(handoff_hz: u64) -> u64 {
     )
 }
 
-// Likewise for the boot epoch: the handoff value, then the timer subsystem's
+// Likewise for the boot epoch: the handoff value, then the timer subsystem
 // RTC read, then a direct RTC read.
 fn resolve_epoch_ms(handoff_ms: u64) -> u64 {
     super::super::resolve::pick_nonzero(

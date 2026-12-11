@@ -22,13 +22,13 @@ pub fn configure(intid: u32) {
     PHYS_INTID.store(intid, Ordering::Release);
 }
 
-/// Whether `intid` is the preemption timer's, the tick the kernel's per-tick
+/// Whether `intid` is that of the preemption timer, the tick the kernel per-tick
 /// work hangs off.
 pub fn is_preemption_tick(intid: u32) -> bool {
     intid != 0 && intid == phys_intid()
 }
 
-/// The line the preemption tick is claimed under, once the device tree's
+/// The line the preemption tick is claimed under, once the device tree
 /// timer node gave one. An interrupt controller with no INTID of its own for
 /// the timer serves this line when the timer fires.
 pub fn tick_line() -> Option<u32> {

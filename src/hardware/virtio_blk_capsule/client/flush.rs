@@ -18,7 +18,7 @@
 //! response is just the status byte. A device that does not
 //! advertise `VIRTIO_BLK_F_FLUSH` returns `Unsupported`; callers
 //! that need durability must still call this and decide whether
-//! the device's response is acceptable.
+//! the response of the device is acceptable.
 
 use super::super::capability::gate_call;
 use super::super::error::DriverBlkError;

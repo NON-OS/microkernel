@@ -15,15 +15,15 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Driving an Apple AIC through its registers: bringing it to a known state,
-//! masking and unmasking the kernel's lines, taking events and finishing
+//! masking and unmasking the lines of the kernel, taking events and finishing
 //! them.
 //!
-//! The behaviour is that of Linux's drivers/irqchip/irq-apple-aic.c, written
+//! The behaviour is that of Linux drivers/irqchip/irq-apple-aic.c, written
 //! afresh: reading the event register acknowledges the event and masks the
 //! interrupt it names, and unmasking that interrupt is its end of interrupt.
-//! Registers are reached through `Regs`, so the kernel's MMIO and a host
+//! Registers are reached through `Regs`, so the kernel MMIO and a host
 //! model of the controller run the same code. Where the windows are and
-//! whether they are mapped is the caller's business.
+//! whether they are mapped is the business of the caller.
 
 use super::aic_layout::{self, Counts, Event, Layout, Revision};
 
@@ -33,7 +33,7 @@ pub trait Regs {
     fn write(&self, offset: u32, value: u32);
 }
 
-/// AIC1's own IPIs, banked per CPU. The kernel sends fast IPIs instead and
+/// The IPIs of AIC1, banked per CPU. The kernel sends fast IPIs instead and
 /// keeps these masked.
 const AIC1_IPI_ACK: u32 = 0x200c;
 const AIC1_IPI_MASK_SET: u32 = 0x2024;
@@ -71,7 +71,7 @@ pub enum Taken {
     /// An interrupt with no kernel line. The read masked it, and it stays
     /// masked: nothing can serve it.
     Stranded { die: u32, irq: u32 },
-    /// One of AIC1's own IPIs, which the kernel never unmasks. It has been
+    /// One of the IPIs of AIC1, which the kernel never unmasks. It has been
     /// acknowledged.
     StrayIpi,
     /// An event of a kind this driver does not know.
@@ -124,7 +124,7 @@ impl<R: Regs> Aic<R> {
         self.layout.revision
     }
 
-    /// Every interrupt masked with no software trigger left set, AIC1's
+    /// Every interrupt masked with no software trigger left set, AIC1
     /// delivered to the first CPU, then AIC2 and AIC3 switched on. What
     /// firmware left behind is not trusted.
     pub fn reset(&self) {
@@ -148,7 +148,7 @@ impl<R: Regs> Aic<R> {
         }
     }
 
-    /// The calling CPU's share: on AIC1, its banked IPIs acknowledged and
+    /// The share of the calling CPU: on AIC1, its banked IPIs acknowledged and
     /// masked. AIC2 and AIC3 have none.
     pub fn reset_cpu(&self) {
         if self.layout.revision == Revision::V1 {

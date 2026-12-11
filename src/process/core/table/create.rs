@@ -87,10 +87,10 @@ fn create_flagged(
         .unwrap_or_else(|| CURRENT_PID.load(Ordering::Relaxed));
     let caps = compute_inherited_caps(pid, parent_pid);
     /*
-     * The caller's workbench and the beneficiary's: a broker spawning for a
+     * The caller workbench and those of the beneficiary: a broker spawning for a
      * member makes a member, and a member asking a broker makes one too.
      * Two different workbenches in one spawn are refused. Nothing here can
-     * launch into a workbench: that is the shell's, through its own call.
+     * launch into a workbench: that is that of the shell, through its own call.
      */
     let caller = super::workbench::workbench_of(CURRENT_PID.load(Ordering::Relaxed));
     let behalf = parent_override.and_then(|p| super::workbench::workbench_of(p.pid()));

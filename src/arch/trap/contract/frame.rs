@@ -20,7 +20,7 @@ use super::cause::TrapCause;
 /// this on its concrete frame; the contract goes through these methods
 /// only.
 ///
-/// Each architecture's trap shim implements it beside its own frame.
+/// The trap shim of each architecture implements it beside its own frame.
 pub trait TrapFrame {
     fn instruction_pointer(&self) -> u64;
     fn stack_pointer(&self) -> u64;

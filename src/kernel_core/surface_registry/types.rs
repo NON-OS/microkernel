@@ -41,7 +41,7 @@ pub struct SurfaceDescriptor {
     pub flags: u64,
     /// Filled by an attach: the process that registered the surface and
     /// answers for it: its owner, or for one pinned from a guest
-    /// (MkPeerPin) the guest's supervisor (share/answerable.rs).
+    /// (MkPeerPin) the supervisor of the guest (share/answerable.rs).
     pub owner_pid: u32,
     /// Filled by an attach: 1 when this view of the frames is writable.
     pub writable: u32,

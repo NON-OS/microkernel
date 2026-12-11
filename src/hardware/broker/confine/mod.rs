@@ -18,7 +18,7 @@
 mod acs_groups;
 mod acs_refusal;
 mod acs_span;
-/// The PCIe ACS walk that finds a device's isolation group: x86_64 only.
+/// The PCIe ACS walk that finds the isolation group of a device: x86_64 only.
 #[cfg(target_arch = "x86_64")]
 mod acs_walk;
 mod attach;

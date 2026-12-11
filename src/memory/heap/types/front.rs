@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The bins' lists (bins.rs), and the first region's hint (region_alloc.rs).
+//! The bins' lists (bins.rs), and the hint of the first region (region_alloc.rs).
 
 use super::bins::{Taken, ALIGN, CLASSES, KEEP};
 use core::sync::atomic::AtomicUsize;
@@ -38,8 +38,8 @@ impl Front {
         Self { bins: Mutex::new(bins), first_short: AtomicUsize::new(short) }
     }
 
-    /// A kept block of `class`; `heap` says whether an address is the heap's.
-    /// Safety: every block pushed to `class` was 16 bytes or more, the heap's.
+    /// A kept block of `class`; `heap` says whether an address is that of the heap.
+    /// Safety: every block pushed to `class` was 16 bytes or more, that of the heap.
     pub(crate) unsafe fn pop(&self, class: usize, heap: impl Fn(usize) -> bool) -> Taken {
         let mut bins = self.bins.lock();
         let bin = &mut bins[class];
@@ -57,7 +57,7 @@ impl Front {
     }
 
     /// Keep `block` of `class` unless the class holds KEEP bytes; true when
-    /// kept. Its first word, the header's magic, is cleared, so a second free
+    /// kept. Its first word, the magic of the header, is cleared, so a second free
     /// of it is refused (dealloc_impl.rs). Safety: a freed block of `class`.
     pub(crate) unsafe fn push(&self, class: usize, block: *mut u8) -> bool {
         let mut bins = self.bins.lock();

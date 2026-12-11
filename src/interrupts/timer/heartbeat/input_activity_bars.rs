@@ -29,7 +29,7 @@ pub fn input_activity_bars() {
     //  blue   = input events the router drained
     //  yellow = which I2C controller the host driver bound, 40px per index+1
     //           (I2C0 = 40px, I2C3 = 160px, I2C5 = 240px)
-    //  red    = the bind was probe-confirmed by the touchpad's ACK (~80px);
+    //  red    = the bind was probe-confirmed by the ACK of the touchpad (~80px);
     //           yellow without red = fallback bind, the pad never answered
     //           during setup
     draw_bar(40, (input_diag(1) as u32).saturating_mul(80).min(BAR_MAX).max(2), 0xFFF0_F0F0);

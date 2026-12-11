@@ -23,7 +23,7 @@ use super::lba_map::{chunks, plan, Partial, SECTOR};
 use super::native::read_lbas;
 
 /// Read `out.len()` bytes from 512-byte sector `sector`. The request is
-/// mapped onto the namespace's LBAs and cut into commands the capsule takes
+/// mapped onto the LBAs of the namespace and cut into commands the capsule takes
 /// (its MDTS and data buffer); a part of an LBA at either end is read whole
 /// and the covered bytes copied out.
 pub fn read_blocks(sector: u64, out: &mut [u8]) -> Result<(), DriverNvmeError> {

@@ -27,7 +27,7 @@ const GICS: &[&[u8]] =
     &[b"arm,gic-v3", b"arm,gic-400", b"arm,cortex-a15-gic", b"arm,cortex-a7-gic"];
 
 /// One entry and its length in bytes: child address (3 cells), pin, the
-/// parent's phandle, its unit address and its three-cell specifier.
+/// the phandle of the parent, its unit address and its three-cell specifier.
 pub(super) fn entry(fdt: &Fdt, data: &[u8]) -> Result<(IntxRoute, usize), FdtError> {
     let gic = fdt.by_phandle(be_u32(data, 16)?)?;
     if fdt.compatible_with(&gic, GICS)?.is_none() || fdt.interrupt_cells(&gic)? != 3 {
@@ -48,7 +48,7 @@ pub(super) fn entry(fdt: &Fdt, data: &[u8]) -> Result<(IntxRoute, usize), FdtErr
     Ok((route, 32 + unit))
 }
 
-/// The parent's unit address is `#address-cells` of the parent node
+/// The unit address of the parent is `#address-cells` of the parent node
 /// itself, zero when it has none.
 fn parent_address_cells(fdt: &Fdt, gic: &NodeRef) -> Result<u32, FdtError> {
     match fdt.property(gic, b"#address-cells")? {

@@ -19,7 +19,7 @@ use super::core::MMU;
 use super::protect;
 
 impl MMU {
-    /// Put the CPU's ring-0 restrictions in force, record what stuck, and
+    /// Put the ring-0 restrictions of the CPU in force, record what stuck, and
     /// adopt the page table the bootloader left live. Idempotent: a second
     /// call returns having touched no control register.
     pub fn initialize(&self) -> MmuResult<()> {

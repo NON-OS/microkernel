@@ -16,10 +16,10 @@
 
 /// What became of the pointer the loader left in x0.
 pub enum Outcome {
-    /// x0 was zero: QEMU's ELF boot, or a loader that passes no tree.
+    /// x0 was zero: QEMU ELF boot, or a loader that passes no tree.
     NoTree,
     Parsed,
     /// A tree was handed over and cannot be trusted. Booting on the virt
-    /// defaults instead would drive a real board at QEMU's addresses.
+    /// defaults instead would drive a real board at the addresses of QEMU.
     Broken(&'static [u8]),
 }

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Writing the bind's messages into the function: its MSI capability, or
+//! Writing the bind messages into the function: its MSI capability, or
 //! the first entries of its MSI-X table with every other entry masked.
 
 use crate::drivers::pci::config::ConfigSpace;

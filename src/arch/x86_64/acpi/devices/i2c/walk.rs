@@ -37,11 +37,11 @@ const MAX_STEPS: usize = 4_000_000;
 const MAX_DEPTH: usize = 32;
 
 pub(super) struct DeviceNode<'a> {
-    /// The Device's own NameSeg.
+    /// The NameSeg of the Device.
     pub name: [u8; 4],
     /// The NameSeg of the Scope or Device that encloses it, zero at the root.
     pub parent: [u8; 4],
-    /// The Device's own objects: its package up to the first nested Device.
+    /// The objects of the Device: its package up to the first nested Device.
     pub body: &'a [u8],
 }
 

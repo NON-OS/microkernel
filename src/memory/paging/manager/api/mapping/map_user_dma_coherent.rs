@@ -22,7 +22,7 @@ use crate::memory::paging::types::PagePermissions;
 
 // Map a coherent DMA buffer into the active user address space: user,
 // read+write, no-execute, and never write-back, for a device that may not
-// snoop the CPU's caches. Every store reaches memory without a cache flush,
+// snoop the caches of the CPU. Every store reaches memory without a cache flush,
 // so a ring entry the driver writes is what the device reads.
 //
 // Uncached is PCD+PWT, PAT index 3, strong UC under the table pat::value keeps:
@@ -33,7 +33,7 @@ use crate::memory::paging::types::PagePermissions;
 // a fence, so it suits a buffer the CPU fills whole before an sfence and a
 // doorbell, and falls back to uncached when the PAT has no WC entry.
 //
-// The broker flushes the frames from the cache through the kernel's direct
+// The broker flushes the frames from the cache through the kernel direct
 // map before calling this, so no write-back line holds stale data for them.
 // Caller is the hardware broker only.
 pub fn map_user_dma_coherent(

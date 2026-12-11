@@ -27,7 +27,7 @@ pub(crate) use peers_local::caller_peers;
 /*
  * A thread is its process: it runs in the same address space with the same
  * capabilities, so it is held to what its process is held to, under its
- * process's name, and owns what its process owns. Under its own name every
+ * process name, and owns what its process owns. Under its own name every
  * thread was "thread", which no peer list names, so a thread went where its
  * process may not; and owning nothing, a worker was refused the drivers its
  * process drives.

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! IPC, memory, processes, time and a process's own output.
+//! IPC, memory, processes, time and the output of a process.
 
 use crate::syscall::abi::tag4;
 

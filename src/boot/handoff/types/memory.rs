@@ -33,7 +33,7 @@ pub mod memory_type {
 }
 
 /*
- * Memory map entry layout must match bootloader's MemoryMapEntry in exit.rs.
+ * Memory map entry layout must match the MemoryMapEntry of the bootloader in exit.rs.
  * The _pad field aligns physical_start to 8 bytes, matching EFI_MEMORY_DESCRIPTOR.
  * Without this padding the kernel reads shifted garbage and hangs on real hardware.
  */
@@ -59,7 +59,7 @@ pub struct MemoryMap {
 
 impl MemoryMap {
     // Every region that may hold RAM: anything not reserved, unusable, NVS,
-    // MMIO or PAL code, the loader's and firmware's own included.
+    // MMIO or PAL code, the loader and the included of firmware.
     // SAFETY: as `entries` (memory_read.rs).
     pub unsafe fn ram_regions(&self) -> impl Iterator<Item = (u64, u64)> + '_ {
         use memory_type::{ACPI_NVS, MMIO, MMIO_PORT_SPACE, PAL_CODE, RESERVED, UNUSABLE};

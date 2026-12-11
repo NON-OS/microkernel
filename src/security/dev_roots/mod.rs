@@ -19,7 +19,7 @@
 //!
 //! Without this, building software on NØNOS is impossible: the spawn gate
 //! refuses anything it cannot prove, and a capsule compiled minutes ago was
-//! never enrolled under the vendor's policy tree. The answer is not to weaken
+//! never enrolled under the policy tree of the vendor. The answer is not to weaken
 //! the gate. It is to let the machine hold more than one authority and to say
 //! which one vouched for what.
 //!

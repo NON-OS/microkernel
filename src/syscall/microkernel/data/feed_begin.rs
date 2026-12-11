@@ -38,7 +38,7 @@ pub fn sys_data_feed_begin(name_ptr: u64, name_len: u64, sha: u64, bytes: u64, p
         Ok(n) => n,
         Err(e) => return e,
     };
-    // A kept home's or install's name is the Linux personality's alone.
+    // A kept home or the name of install is the Linux personality alone.
     if !may_reach(&name[..len], || caps.can_foreign_exec()) {
         return ERRNO_PERM;
     }

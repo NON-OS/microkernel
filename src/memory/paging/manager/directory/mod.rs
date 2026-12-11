@@ -16,9 +16,9 @@
 
 //! Which process owns which address space, read without the manager lock.
 //!
-//! Every system call's capability check and every context switch asks, and
+//! Every system call capability check and every context switch asks, and
 //! asked under the manager lock they queued behind every map and unmap on
-//! the machine, a second and more at boot (regression-30a4b58c4-paging-lock).
+//! the machine, a second and more at boot (regression-paging-lock).
 //! The manager writes each change here under its lock, so writers never
 //! meet; a reader takes each slot whole through its sequence (slot.rs).
 

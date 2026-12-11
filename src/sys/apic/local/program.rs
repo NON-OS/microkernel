@@ -30,17 +30,17 @@ use super::constants::{
 use super::regs::{lapic_read_raw, lapic_write_raw};
 use super::state::{LAPIC_PHYS, LAPIC_X2};
 
-/// Program this CPU's APIC into the state the kernel runs it in.
+/// Program the APIC of this CPU into the state the kernel runs it in.
 ///
 /// SVR: software enable, spurious vector 0xFF, and no directed-EOI
 /// suppression. Suppression would stop a level-triggered EOI from reaching
-/// the I/O APIC, and nothing here writes the I/O APIC's own EOI register, so
+/// the I/O APIC, and nothing here writes the I/O the EOI register of APIC, so
 /// the first level interrupt on a CPU would leave its line stuck for good.
 ///
 /// Every LVT is masked except the error entry, which gets its own vector so
 /// an APIC error is counted and acknowledged instead of arriving on a vector
 /// with no gate. LINT0 and LINT1 follow the MADT NMI entries for this CPU
-/// (`plan::lint_lvts`): LINT0 carries the 8259's INTR, which must never reach
+/// (`plan::lint_lvts`): LINT0 carries the INTR of the 8259, which must never reach
 /// a CPU on an I/O APIC system, and an AP that took it as an NMI, as the AP
 /// path used to program, would turn a stray PIC interrupt into an NMI.
 ///
@@ -77,7 +77,7 @@ pub(in crate::sys::apic) unsafe fn program_local_vectors(is_bsp: bool) {
     }
 }
 
-/// Bring up this AP's own APIC: same mode as the boot CPU, then the same
+/// Bring up the APIC of this AP: same mode as the boot CPU, then the same
 /// programming. Interrupts must be masked.
 pub fn init_ap_local_apic() {
     super::x2apic::enter_mode_on_ap();
@@ -87,9 +87,9 @@ pub fn init_ap_local_apic() {
 }
 
 /// Acknowledge an APIC error interrupt: latch the ESR and return what it
-/// held. Called from the error vector's handler on the CPU that raised it.
+/// held. Called from the handler of the error vector on the CPU that raised it.
 pub fn ack_error() -> u32 {
-    // SAFETY: this CPU's own ESR; the write latches, the read reports.
+    // SAFETY: the ESR of this CPU; the write latches, the read reports.
     unsafe {
         lapic_write_raw(LAPIC_ESR, 0);
         lapic_read_raw(LAPIC_ESR)
@@ -102,7 +102,7 @@ pub fn lapic_phys_base() -> u64 {
 }
 
 fn own_id() -> u32 {
-    // SAFETY: a read of this CPU's own ID register.
+    // SAFETY: a read of the ID register of this CPU.
     let raw = unsafe { lapic_read_raw(LAPIC_ID) };
     if LAPIC_X2.load(Ordering::Acquire) {
         raw

@@ -49,7 +49,7 @@ impl Drop for InUse {
     }
 }
 
-/// The device's claim once it is made and until its release begins. One
+/// The claim of the device once it is made and until its release begins. One
 /// still being made, or being released, reads as none, so nothing is mapped,
 /// bound or written for it.
 pub(crate) fn lookup(device_id: u64) -> Option<InUse> {
@@ -61,7 +61,7 @@ pub(crate) fn lookup(device_id: u64) -> Option<InUse> {
 
 /// The claim a grant was made under, held by an unmap of that grant until its
 /// pages are gone, whatever its release has reached: a release waits it
-/// out and the entry outlasts it, so neither the device's next holder nor a
+/// out and the entry outlasts it, so neither the device next holder nor a
 /// claim taking its scanout is let in while those pages still show it.
 pub(crate) fn inside(pid: u32, device_id: u64, epoch: u64) -> Option<InUse> {
     let mut claims = claims();

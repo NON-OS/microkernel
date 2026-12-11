@@ -24,7 +24,7 @@ use super::capability::Capability;
 
 /// The single entry into syscall dispatch from a per-arch shim.
 ///
-/// Resolves the calling thread's capability against `number`, refuses
+/// Resolves the capability of the calling thread against `number`, refuses
 /// with `EPERM` if the resolution fails, and otherwise invokes the
 /// handler. There is no other path that runs `Capability::resolve`; if a
 /// future caller needs to dispatch, they go through this function.

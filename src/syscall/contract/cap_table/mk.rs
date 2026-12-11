@@ -40,7 +40,7 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
         | SyscallNumber::MkCapCheck => caps.is_valid(),
 
         /*
-         * The document is signed by the TPM's attestation key, which derives
+         * The document is signed by the attestation key of the TPM, which derives
          * from the endorsement seed under a fixed template: the same key on
          * every boot and across a reinstall. Whoever holds a quote holds a
          * hardware identifier that outlives everything else this machine
@@ -52,7 +52,7 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
 
         /*
          * The entries name every running capsule with its measurement and
-         * capability mask, the machine's inventory, so reading them takes a
+         * capability mask, the inventory of the machine, so reading them takes a
          * capability of its own, which the programs that render a receipt hold.
          */
         SyscallNumber::MkAttestEntries | SyscallNumber::MkAcpiMeasured => caps.can_attest_read(),
@@ -61,7 +61,7 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
         SyscallNumber::MkDeviceSecret => caps.can_device_secret(),
         /* Its boot slots, which narrow down the release: for the prover alone too. */
         SyscallNumber::MkBootSlots => caps.can_device_secret(),
-        /* The EK and the AK name this machine for its TPM's life: the prover's. */
+        /* The EK and the AK name this machine for its the life of TPM: those of the prover. */
         SyscallNumber::MkEnroll => caps.can_device_secret(),
         /*
          * The bytes of the image this machine booted, for writing to a

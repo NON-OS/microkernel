@@ -19,7 +19,7 @@ use crate::arch::fdt::find::idle::Refusal;
 use crate::arch::fdt::Fdt;
 use crate::sys::serial::Line;
 
-/// The tree's idle states, kept for the idle path. Nothing here refuses the
+/// The idle states of the tree, kept for the idle path. Nothing here refuses the
 /// tree: a damaged description costs only the states, and says so.
 pub(super) fn populate(fdt: &Fdt) -> Result<(), &'static [u8]> {
     // The frame that keeps time for cores whose own timer stops in one.

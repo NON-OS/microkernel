@@ -18,7 +18,7 @@ use core::sync::atomic::{AtomicU64, Ordering};
 
 static TIMER_FREQ: AtomicU64 = AtomicU64::new(0);
 
-/// The timer node's `clock-frequency`, kept at device tree parse time for
+/// The timer node `clock-frequency`, kept at device tree parse time for
 /// a CNTFRQ_EL0 that firmware left at 0.
 static TREE_FREQ: AtomicU64 = AtomicU64::new(0);
 

@@ -16,7 +16,7 @@
 
 /// One pass over the structure block. Each step consumes at least one token,
 /// so a walk ends within `structure.len() / 4` steps whatever the blob holds,
-/// and nesting is held to `MAX_DEPTH` so no caller's per-depth table can be
+/// and nesting is held to `MAX_DEPTH` so no caller per-depth table can be
 /// overrun. The stepping itself is in `step.rs`.
 pub struct Walker<'a> {
     pub(super) structure: &'a [u8],
@@ -32,7 +32,7 @@ impl<'a> Walker<'a> {
     }
 
     /// A walk that starts at `cursor` with `depth` nodes already open, which
-    /// is how a node's own properties and children are revisited.
+    /// is how the properties of a node and children are revisited.
     pub fn at(structure: &'a [u8], strings: &'a [u8], cursor: usize, depth: usize) -> Self {
         Self { structure, strings, cursor, depth, done: false }
     }

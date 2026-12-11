@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The register file a supervisor reads and writes for a parked guest, in the
-//! order of Linux's `struct sigcontext`, and the checks on the way back in.
+//! order of Linux `struct sigcontext`, and the checks on the way back in.
 
 use crate::arch::context::SavedUser;
 use crate::process::userspace::{USER_CS, USER_DS};
@@ -24,8 +24,8 @@ use crate::process::userspace::{USER_CS, USER_DS};
 pub(super) const WORDS: usize = 18;
 
 const USER_VA_MAX: u64 = 0x0000_7FFF_FFFF_FFFF;
-// CF PF AF ZF SF DF OF are the program's. IF and the reserved bit 1 are forced
-// on; TF, IOPL, NT, RF, AC and the rest stay the kernel's.
+// CF PF AF ZF SF DF OF are those of the program. IF and the reserved bit 1 are forced
+// on; TF, IOPL, NT, RF, AC and the rest stay those of the kernel.
 const USER_FLAGS: u64 = 0x0CD5;
 const FORCED_FLAGS: u64 = 0x202;
 

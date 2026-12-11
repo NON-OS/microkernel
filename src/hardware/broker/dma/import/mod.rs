@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A client surface's frames lent to a display device for direct scanout
+//! The frames of a client surface lent to a display device for direct scanout
 //! (a project decision of 2026-11-02): `MkDmaImportSurface` maps them read only
 //! into the IOMMU domain of a device the caller has claimed, at one IOVA run,
 //! and `MkDmaUnimportSurface` takes them out, the IOTLB invalidation waited
@@ -23,13 +23,13 @@
 //! Refused without an IOMMU in service for the device: there is no physical
 //! address fallback. Refused for a surface the caller does not hold attached:
 //! the attach is what keeps the frames allocated, and every path that drops
-//! it (a release of the attach, the holder's exit) takes the import out
-//! first. A device release, a revoke and the holder's exit drain its imports
+//! it (a release of the attach, the exit of the holder) takes the import out
+//! first. A device release, a revoke and the exit of the holder drain its imports
 //! as they drain its DMA grants. An unmap the unit does not confirm leaves
 //! the frames reachable: they are quarantined and never reused.
 //!
 //! Invariant (formal model name `scanout_import_read_only`): a frame is in a
-//! device's domain through an import only while a live record names it, only
+//! the domain of the device through an import only while a live record names it, only
 //! read only, and only while its importer holds the surface attached.
 
 mod drop;

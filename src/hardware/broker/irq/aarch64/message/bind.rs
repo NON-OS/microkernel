@@ -22,9 +22,9 @@ use super::super::validate::{validate_msi_request, validate_msix_request};
 use super::handle_view::handle_view;
 use super::record::{MessageBind, BINDS};
 
-/// Bind the claimed function's MSI or MSI-X. The checks are x86's, in its
-/// order; then the function's requester id must reach a controller the
-/// kernel drives through the tree's `msi-map`, or there is nothing to bind.
+/// Bind the claimed function MSI or MSI-X. The checks are those of x86, in its
+/// order; then the requester id of the function must reach a controller the
+/// kernel drives through the tree `msi-map`, or there is nothing to bind.
 pub(in super::super) fn bind(
     pid: u32,
     req: IrqBindRequest,

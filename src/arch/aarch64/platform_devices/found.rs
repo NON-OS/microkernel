@@ -24,7 +24,7 @@ use super::described::described_from;
 
 static FOUND: Once<([PlatformDevice; MAX_PLATFORM], usize)> = Once::new();
 
-/// Keep the tree's allowlisted devices; boot calls this once.
+/// Keep the allowlisted devices of the tree; boot calls this once.
 pub fn describe(fdt: &Fdt) -> Result<(), FdtError> {
     let mut all = [PlatformDevice::EMPTY; MAX_PLATFORM];
     let n = platform::find(fdt, &mut all)?;
@@ -40,7 +40,7 @@ pub fn publish() -> usize {
     all[..*n].iter().filter_map(described_from).filter_map(|d| described::register(&d)).count()
 }
 
-/// Whether `intid` is a platform device's SPI, and if so its trigger. The
+/// Whether `intid` is the SPI of a platform device, and if so its trigger. The
 /// bind path configures the line from this, never from the capsule.
 pub fn trigger(intid: u32) -> Option<bool> {
     let (all, n) = FOUND.get()?;

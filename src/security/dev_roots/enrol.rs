@@ -48,10 +48,10 @@ pub fn request_dev_root(caller_caps: u64, root: [u8; 32]) -> Result<(), EnrolErr
     Ok(())
 }
 
-/// Enrol this machine's own build root.
+/// Enrol the build root of this machine.
 ///
 /// The caller does not supply it. A capsule that chose the root could enrol
-/// somebody else's tree and then run anything its holder signed.
+/// somebody else tree and then run anything its holder signed.
 pub fn request_local_build_root(caller_caps: u64) -> Result<(), EnrolError> {
     let root = crate::security::local_build::root().ok_or(EnrolError::EmptyRoot)?;
     request_dev_root(caller_caps, root)
@@ -62,7 +62,7 @@ pub fn request_local_build_root(caller_caps: u64) -> Result<(), EnrolError> {
 /// The capability is checked again rather than assumed from the request. The
 /// two calls may arrive from different capsules, and a caller that could
 /// confirm without holding the right would only need to wait for somebody
-/// else's request to be in flight.
+/// the request of else to be in flight.
 pub fn confirm_dev_root(caller_caps: u64, answer: u32) -> Result<Authority, EnrolError> {
     if caller_caps & Capability::EnrolDevRoot.bit() == 0 {
         return Err(EnrolError::Denied);

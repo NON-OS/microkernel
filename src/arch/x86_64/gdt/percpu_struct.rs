@@ -20,7 +20,7 @@ use crate::arch::x86_64::gdt::table::Gdt;
 use crate::arch::x86_64::gdt::tss::Tss;
 
 // PerCpuGdt owns the GDT and the TSS. The stacks the TSS points at live in
-// `percpu_stacks`, because a GDT's non-zero descriptors would otherwise drag
+// `percpu_stacks`, because the non-zero descriptors of a GDT would otherwise drag
 // every stack byte into `.data` with them.
 //
 // There is one stack for each of the seven IST slots (1..7); a CPU exception
@@ -41,7 +41,7 @@ impl PerCpuGdt {
         Self { gdt: Gdt::new(), tss: Tss::new(), cpu_id: 0, initialized: false }
     }
 
-    /// Point this CPU's TSS at `stacks` and publish the TSS in its GDT.
+    /// Point the TSS of this CPU at `stacks` and publish the TSS in its GDT.
     ///
     /// `stacks` must be the block belonging to this CPU and must outlive it:
     /// the CPU keeps taking faults onto these stacks for as long as it runs.

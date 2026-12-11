@@ -47,7 +47,7 @@ fn spawn_usb_hid() {}
 
 /*
  * Whether a mass-storage device is plugged in is known only once a USB
- * host's driver has enumerated its ports, after this plan has run. So the
+ * host driver has enumerated its ports, after this plan has run. So the
  * driver starts wherever a USB host is, looks for its device itself within
  * a bounded window, and tells the block layer "no device" if it finds none.
  */

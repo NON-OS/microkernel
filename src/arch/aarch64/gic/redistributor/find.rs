@@ -16,7 +16,7 @@
 
 //! Finding the redistributor frame that belongs to the running CPU.
 //!
-//! GICv3 does not promise that frames appear in MPIDR order, or that a core's
+//! GICv3 does not promise that frames appear in MPIDR order, or that a core
 //! position in the device tree is its position in the redistributor region.
 //! Each frame states its own owner in `GICR_TYPER`, so the only correct way to
 //! find yours is to walk the region comparing affinities until the frame that

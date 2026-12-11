@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The IMP-DEF system registers behind an Apple core's own FIQ sources, and
+//! The IMP-DEF system registers behind the FIQ sources of an Apple core, and
 //! the fast IPI request registers, as `fiq_sources` and `aic_layout` name
 //! them. Only the AIC backend calls these, and only on a machine whose
 //! device tree named an AIC: on any other core these encodings are
 //! undefined and trap.
 //!
-//! The kernel runs at EL1. That Apple's EL2 lets EL1 reach these registers
-//! and delivers the EL1 timers' FIQs is the EL2 drop's to arrange; nothing
+//! The kernel runs at EL1. The EL2 lets of that Apple EL1 reach these registers
+//! and delivers the EL1 timers' FIQs is the EL2 drop to arrange; nothing
 //! here has run on Apple hardware.
 
 use core::arch::asm;
@@ -72,7 +72,7 @@ pub fn snapshot() -> Snapshot {
     }
 }
 
-/// Clear this core's pending fast IPI, before the work it announced is
+/// Clear the pending fast IPI of this core, before the work it announced is
 /// looked at: an IPI sent after this is pending again, never lost.
 pub fn clear_fast_ipi() {
     msr!("s3_5_c15_c1_1", fiq_sources::IPI_SR_PENDING);
@@ -91,19 +91,19 @@ pub fn send_fast_ipi(request: FastIpi) {
     isb();
 }
 
-/// Mask the EL1 physical timer's interrupt, until the tick arms it again.
+/// Mask the EL1 physical timer interrupt, until the tick arms it again.
 pub fn mask_phys_timer() {
     msr!("cntp_ctl_el0", fiq_sources::timer_masked(mrs!("cntp_ctl_el0")));
     isb();
 }
 
-/// Mask the EL1 virtual timer's interrupt, which the kernel does not use.
+/// Mask the EL1 virtual timer interrupt, which the kernel does not use.
 pub fn mask_virt_timer() {
     msr!("cntv_ctl_el0", fiq_sources::timer_masked(mrs!("cntv_ctl_el0")));
     isb();
 }
 
-/// Turn off the core's and the cluster's performance counter interrupts,
+/// Turn off the core and the performance of the cluster counter interrupts,
 /// which the kernel does not use.
 pub fn quiet_counters() {
     msr!("s3_1_c15_c0_0", fiq_sources::pmcr0_quiet(mrs!("s3_1_c15_c0_0")));
@@ -111,7 +111,7 @@ pub fn quiet_counters() {
     isb();
 }
 
-/// This core's own sources to a known state before it takes any FIQ: no
+/// The sources of this core to a known state before it takes any FIQ: no
 /// fast IPI pending, both timers masked until the tick arms the physical
 /// one, the counters quiet.
 pub fn reset_cpu() {

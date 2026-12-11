@@ -34,9 +34,9 @@ capability_table! {
     GraphicsPresent = 1 << 14,
     #[doc = "Enumerate-only. Claiming a device is `Driver`."] DeviceEnum = 1 << 15,
     Driver = 1 << 16,
-    /// Map a slice of a claimed device's BAR into the holder's own address space.
+    /// Map a slice of the BAR of a claimed device into the address space of the holder.
     Mmio = 1 << 17,
-    /// Bind a claimed device's interrupt to a kernel-delivered notification slot.
+    /// Bind a claimed device interrupt to a kernel-delivered notification slot.
     Irq = 1 << 18,
     /// Receive a DMA-coherent buffer a claimed device may read or write through.
     Dma = 1 << 19,
@@ -44,9 +44,9 @@ capability_table! {
     Pio = 1 << 20,
     InputSource = 1 << 21,
     TimeSet = 1 << 22,
-    /// Attribute a capsule load's parent to a kernel-attested pid other than the caller.
+    /// Attribute the parent of a capsule load to a kernel-attested pid other than the caller.
     SpawnBroker = 1 << 23,
-    /// Launch for the user beyond the launcher's own caps, or spawn another embedded app.
+    /// Launch for the user beyond the caps of the launcher, or spawn another embedded app.
     SpawnWindow = 1 << 24,
     /// Terminate a process the caller does not parent.
     ProcessControl = 1 << 25,
@@ -55,7 +55,7 @@ capability_table! {
     EnrolDevRoot = 1 << 27,
     Keyring = 1 << 28,
     Entropy = 1 << 29,
-    /// Reach the marketplace and install a capsule: the installer's, not every window's.
+    /// Reach the marketplace and install a capsule: those of the installer, those of not every window.
     AppInstall = 1 << 30,
     /// Read the attestation registry: running capsules, their measurements and masks.
     AttestRead = 1 << 31,
@@ -65,28 +65,28 @@ capability_table! {
     LocalSign = 1 << 33,
     /// Stream a file into the data volume, kept only if it hashes to the digest named first.
     StreamImport = 1 << 34,
-    /// Receive the TPM-derived device secret, the anonymous proof's witness: nonos.prove's.
+    /// Receive the TPM-derived device secret, the witness of the anonymous proof: those of nonos.prove.
     DeviceSecret = 1 << 35,
-    /// Drain and wait on the raw input ring, every keystroke: input_router's alone.
+    /// Drain and wait on the raw input ring, every keystroke: input_router alone.
     InputConsumer = 1 << 36,
     #[doc = "Camera frames; held by no capsule yet."] CameraCapture = 1 << 37,
     #[doc = "Microphone samples, held as camera frames are."] MicrophoneCapture = 1 << 38,
     #[doc = "Copy the whole screen; held by no capsule yet."] ScreenCapture = 1 << 39,
-    /// Keep the person's files on the data volume, by object number: the user-files broker's alone.
+    /// Keep the files of the person on the data volume, by object number: the user-files broker alone.
     UserFiles = 1 << 40,
-    /// Run the firmware's AML: its tables, regions, ports and the late PCI probe: capsule_acpi's alone.
+    /// Run the AML of the firmware: its tables, regions, ports and the late PCI probe: capsule_acpi alone.
     AcpiOwner = 1 << 41,
-    /// Push a policy decision to the kernel: capsule_policy's alone.
+    /// Push a policy decision to the kernel: capsule_policy alone.
     PolicyPush = 1 << 42,
-    /// Power the machine off or reset it, wiping on the way: capsule_power's and capsule_acpi's.
+    /// Power the machine off or reset it, wiping on the way: capsule_power and those of capsule_acpi.
     PowerControl = 1 << 43,
-    /// Start a signed program from the store as the caller's own child, inside the caller's caps.
+    /// Start a signed program from the store as the child of the caller, inside the caps of the caller.
     ProcessSpawn = 1 << 44,
     /// Seal and admit what a developer workbench built, for that workbench alone: the
-    /// workbench personality's, and never ambient (process/core/table/ambient.rs).
+    //those of / workbench personality, and never ambient (process/core/table/ambient.rs).
     Workbench = 1 << 45,
-    /// Put a hand-built IP packet on the lab card, past the stack: net.raw's, in a lab build alone.
+    /// Put a hand-built IP packet on the lab card, past the stack: those of net.raw, in a lab build alone.
     RawNetInject = 1 << 46,
-    /// Read every frame the lab card hears, other hosts' included: net.raw's, in a lab build alone.
+    /// Read every frame the lab card hears, other hosts' included: those of net.raw, in a lab build alone.
     RawNetCapture = 1 << 47,
 }

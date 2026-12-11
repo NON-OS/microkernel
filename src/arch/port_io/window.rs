@@ -45,7 +45,7 @@ pub(super) fn address_of(port: u16) -> Option<u64> {
         report_unreachable();
         return None;
     }
-    // The window's physical address, as the kernel reaches it.
+    // The physical address of the window, as the kernel reaches it.
     Some(crate::arch::paging::kernel_io(CPU_BASE.load(Ordering::Relaxed) + offset))
 }
 

@@ -45,7 +45,7 @@ impl Extent {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Places {
     pub store: Extent,
-    /// The plan's sector, then the key header's.
+    /// The sector of the planthose of , then the key header.
     pub plan: Extent,
     pub data: Option<Extent>,
 }

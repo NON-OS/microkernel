@@ -18,8 +18,8 @@ use super::pool::EntropyPool;
 use crate::crypto::error::{CryptoError, CryptoResult};
 use crate::crypto::util::rng;
 
-/// The seeded generator's share of the pool; refused before it is seeded,
-/// since the pool's other sources are timing and system state.
+/// The seeded generator share of the pool; refused before it is seeded,
+/// since the other sources of the pool are timing and system state.
 pub(super) fn collect(pool: &mut EntropyPool) -> CryptoResult<()> {
     let mut rng_bytes = [0u8; 64];
     rng::fill_random_bytes_secure(&mut rng_bytes).map_err(|_| CryptoError::InsufficientEntropy)?;

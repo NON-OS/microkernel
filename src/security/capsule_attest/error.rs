@@ -21,7 +21,7 @@ pub enum AttestError {
     RootUnavailable,
     Rejected,
     /// The path folded, and the STARK proof of the same slot did not verify.
-    /// Carries `nox_verify`'s stable refusal code, 1 to 7, for the log.
+    /// Carries `nox_verify` stable refusal code, 1 to 7, for the log.
     ProofRefused(u32),
 }
 

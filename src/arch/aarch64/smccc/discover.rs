@@ -18,7 +18,7 @@ use super::call::call;
 use super::ids::{ARCH_FEATURES, V1_1, VERSION};
 use crate::arch::aarch64::psci::{self, conduit};
 
-/// The firmware's SMCCC version, or `None` for 1.0 or no firmware.
+/// The firmware SMCCC version, or `None` for 1.0 or no firmware.
 ///
 /// SMCCC_VERSION may only be called once PSCI_FEATURES has said it exists:
 /// a PSCI 0.2 firmware, which has no PSCI_FEATURES, speaks SMCCC 1.0 and

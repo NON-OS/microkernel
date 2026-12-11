@@ -24,7 +24,7 @@ use super::rows::{AHCI, NVME, USB_MSC, VIRTIO_BLK};
 /// carries NONOS comes before an internal disk that may hold an installed
 /// one. A row refused before any other NONOS disk is seen ends the pass, so
 /// while driver.usb_msc0 is still looking every pass stops at the stick. And
-/// the first NONOS disk that does not hold the loader's partition is the one
+/// the first NONOS disk that does not hold the partition of the loader is the one
 /// settle.rs may keep, never when the loader read the store from its own
 /// disk. Then NVMe before SATA, so a machine with an NVMe data disk and a
 /// SATA boot disk settles on the NVMe one without reading the other. The

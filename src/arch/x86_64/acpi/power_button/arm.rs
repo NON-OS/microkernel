@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Arming the poll, once device interrupt routing is up: the SCI's IO-APIC line
+//! Arming the poll, once device interrupt routing is up: the SCI IO-APIC line
 //! masked, then PWRBTN_EN set (`hw::power_button_arm` has the rule and why).
 //! Task context, never the tick: the IO-APIC calls take locks an interrupt
 //! must not wait on.
@@ -36,7 +36,7 @@ pub fn arm(sci_irq: u8, held: bool) {
     if STS_A.load(Ordering::Acquire) == 0 || en_a == 0 || ARMED.swap(true, Ordering::AcqRel) {
         return;
     }
-    // SAFETY: both ports are the FADT's PM1 enable registers, checked at init
+    // SAFETY: both ports are the PM1 enable registers of the FADT, checked at init
     // to be 16-bit System I/O; a read has no side effect. A and B read ORed
     // and are written alike (ACPI 6.5, 4.8.1.1).
     let now = unsafe { inw(en_a) | if en_b != 0 { inw(en_b) } else { 0 } };

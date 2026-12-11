@@ -67,7 +67,7 @@ pub fn drop_attach(pid: u32, handle: SurfaceHandle) -> Result<u32, RegistryError
 }
 
 /*
- * The window of `pid`'s view at `base` given back to the process that asked
+ * The window of `pid` view at `base` given back to the process that asked
  * for the release, which is the one whose attach reserved it (map_frames.rs
  * reserves in the attaching process): a thread of another group, or one
  * whose allocator does not hold the window as a guarded range with a VMA of

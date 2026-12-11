@@ -17,13 +17,13 @@
 use super::apply::apply;
 use super::rela::{Placement, Rela};
 
-/// The entry code's call: relocate the image linked at `link_base` and loaded
+/// The call of the entry code: relocate the image linked at `link_base` and loaded
 /// at `load_base`, `len` bytes long, from the `.rela.dyn` between `start` and
 /// `end`. Returns 0, or the `Refused` code the entry code stops on.
 ///
 /// # Safety
 ///
-/// Boot CPU, MMU off, before any other Rust; the arguments are the linker's
+/// Boot CPU, MMU off, before any other Rust; the arguments are the linker
 /// symbols as the entry code found them.
 #[no_mangle]
 unsafe extern "C" fn aarch64_relocate(
@@ -36,7 +36,7 @@ unsafe extern "C" fn aarch64_relocate(
     let bytes = (end as u64).wrapping_sub(start as u64);
     let count = (bytes / core::mem::size_of::<Rela>() as u64) as usize;
     // SAFETY: the linker put `count` entries between the two symbols, in the
-    // image's read-only data, which nothing writes.
+    // image read-only data, which nothing writes.
     let relas = unsafe { core::slice::from_raw_parts(start, count) };
     let at = Placement { link_base, load_base, len };
     // SAFETY: the caller is the boot CPU before anything reads the image.

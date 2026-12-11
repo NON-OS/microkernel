@@ -21,11 +21,11 @@ use super::cells::Cells;
 #[derive(Clone, Copy, Debug)]
 pub struct NodeRef<'a> {
     pub name: &'a [u8],
-    /// Structure offset of the node's first token after its name.
+    /// Structure offset of the first token of the node after its name.
     pub body: usize,
     /// The root is 0.
     pub depth: usize,
-    /// The parent's cell counts, which are how this node's `reg` reads.
+    /// The cell counts of the parent, which are how this node `reg` reads.
     pub cells: Cells,
 }
 

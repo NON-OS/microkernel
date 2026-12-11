@@ -11,18 +11,18 @@ use crate::syscall::microkernel::errnos::{ERRNO_ACCES, ERRNO_NOENT};
 use crate::userspace::capsule_linux::{LINUX_CAPS, LINUX_MANIFEST_BYTES};
 
 /// The name a terminal starts a Qwen tier by. It names no embedded tool: it
-/// is the Linux personality, run as the caller's child on its terminal.
+/// is the Linux personality, run as the child of the caller on its terminal.
 const QWEN_TOOL: &[u8] = b"tool.qwen";
 
 /// Run the embedded tool whose service name matches `name`, parented to the
-/// caller so it can drive the tool's stdin and stdout. `argv` is the NUL
-/// separated argument blob. Returns the tool's pid, or why not as a negative
+/// caller so it can drive the tool stdin and stdout. `argv` is the NUL
+/// separated argument blob. Returns the pid of the tool, or why not as a negative
 /// errno: ENOENT for a name nothing answers to, EEXIST for a tool already
 /// running, EACCES for one setup turned off. Tools run on demand, not at
 /// boot: a command-line tool has nothing to do until invoked.
 ///
 /// Three names are not embedded tools. `tool.linux` is the personality the
-/// terminal's `linux` command runs. `tool.qwen` takes the tier word, or
+/// terminal `linux` command runs. `tool.qwen` takes the tier word, or
 /// `window` and the tier word, and is refused with whatever
 /// `capsule_linux::run_qwen_for_caller` refused with; a queued window run is
 /// `Ok(0)`, since init starts it later and there is no pid to give.
@@ -49,14 +49,14 @@ pub fn run_named(name: &[u8], argv: &[u8]) -> Result<u32, i64> {
     super::bound::check(tool.manifest, tool.caps, name)?;
     let pid = spawn(&tool, argv)?;
     /* The command-line installer writes disks: its pid is kept for
-     * MkTpmOwner's installer check (capsule_install/identity.rs). */
+     * The installer check of MkTpmOwner (capsule_install/identity.rs). */
     if name == INSTALL_CLI_TOOL {
         crate::userspace::capsule_install::record_cli(pid);
     }
     Ok(pid)
 }
 
-/// The command-line installer's service name.
+/// The service name of the command-line installer.
 const INSTALL_CLI_TOOL: &[u8] = b"tool.install";
 
 /// The ELF of the embedded tool `name`, the bytes the spawn gate measures.
@@ -64,8 +64,8 @@ pub fn embedded_elf(name: &[u8]) -> Option<&'static [u8]> {
     embedded(name).ok().map(|t| t.elf)
 }
 
-/// The kernel's own run of an embedded tool, for init's boot self-test: the
-/// kernel is the spawner, as for every boot spawn, so no caller's mask
+/// The kernel run of an embedded tool, for init boot self-test: the
+/// kernel is the spawner, as for every boot spawn, so no caller mask
 /// bounds it. Never reached from `MkToolRun`, which takes `run_named`.
 #[cfg(feature = "nonos-tool-selftest")]
 pub fn run_embedded_for_kernel(name: &[u8], argv: &[u8]) -> Result<u32, i64> {

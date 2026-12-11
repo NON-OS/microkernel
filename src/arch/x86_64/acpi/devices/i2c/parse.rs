@@ -117,7 +117,7 @@ fn is_platform_i2c(hid: &[u8; 8]) -> bool {
 }
 
 /// The ACPI name and MMIO base of every platform I2C controller in `aml`, so
-/// a touchpad's ResourceSource can be matched to the controller record the
+/// the ResourceSource of a touchpad can be matched to the controller record the
 /// broker registers for the same window.
 pub fn parse_platform_controllers(aml: &[u8]) -> Vec<I2cHostName> {
     let mut out = Vec::new();

@@ -17,12 +17,12 @@
 /// A DMA requester as the remapping unit sees it, which is not always the
 /// device itself: a function behind an Intel VMD reaches the unit as the
 /// VMD, and on SMMUv3 a PCI requester becomes a StreamID through the device
-/// tree's `iommu-map`.
+/// tree `iommu-map`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum DeviceAddress {
     /// `rid` is `bus << 8 | device << 3 | function`.
     Pci { segment: u16, rid: u16 },
-    /// A platform device's SMMU StreamID, from the device tree's `iommus`.
+    /// The SMMU of a platform device StreamID, from the device tree `iommus`.
     Stream(u32),
 }
 
@@ -33,7 +33,7 @@ impl DeviceAddress {
     }
 
     /// Device and function are masked to their fields, so an out-of-range
-    /// one cannot spill into the next bus and name another device's context.
+    /// one cannot spill into the next bus and name the context of another device.
     pub const fn pci_in(segment: u16, bus: u8, device: u8, function: u8) -> Self {
         let rid = (bus as u16) << 8 | (device as u16 & 0x1F) << 3 | (function as u16 & 0x7);
         Self::Pci { segment, rid }
@@ -57,7 +57,7 @@ impl DeviceAddress {
         }
     }
 
-    /// A PCI requester's bus, device and function.
+    /// A PCI requester bus, device and function.
     pub const fn bdf(&self) -> Option<(u8, u8, u8)> {
         match *self {
             Self::Pci { rid, .. } => {

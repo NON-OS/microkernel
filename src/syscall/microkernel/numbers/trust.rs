@@ -25,7 +25,7 @@ pub const SYS_SEAL_READ: u64 = tag4(b"MSLR");
 pub const SYS_SEAL_PEEK: u64 = tag4(b"MSLP");
 /// Drop one record sealed for an app, by its seal number.
 pub const SYS_SEAL_DROP: u64 = tag4(b"MSLD");
-/// A supervisor's note in its family's record: the app, or a diagnostic.
+/// The note of a supervisor in the record of its family: the app, or a diagnostic.
 pub const SYS_SEAL_NOTE: u64 = tag4(b"MSNT");
 /// Ask for the headless prover, app.prove.job: PROVE for the store, DELIVER
 /// for a vendor supervisor of a live family.
@@ -36,7 +36,7 @@ pub const SYS_LOCAL_SIGN: u64 = tag4(b"MLSG");
 pub const SYS_LOCAL_VERIFY: u64 = tag4(b"MLVF");
 /// Ask for a distribution package to be installed.
 pub const SYS_APP_INSTALL: u64 = tag4(b"MAIN");
-/// Ask to enrol this machine's own build root.
+/// Ask to enrol the build root of this machine.
 pub const SYS_DEV_ROOT_LOCAL: u64 = tag4(b"MDRO");
 /// Grant or withdraw consent to run what this machine installs.
 pub const SYS_LOCAL_CONSENT: u64 = tag4(b"MLCG");
@@ -44,7 +44,7 @@ pub const SYS_LOCAL_CONSENT: u64 = tag4(b"MLCG");
 pub const SYS_LOCAL_RESTORE: u64 = tag4(b"MLCR");
 /// Interim (NKA-2026-006): the TPM owner seal.
 pub const SYS_TPM_OWNER: u64 = tag4(b"MTOW");
-/// The keyring's question about a workbench member (workbench_of.rs).
+/// The question of the keyring about a workbench member (workbench_of.rs).
 pub const SYS_WORKBENCH_OF: u64 = tag4(b"MWBO");
 /// The desktop shell asks the person for a workbench widening (workbench_consent.rs).
 pub const SYS_WORKBENCH_CONSENT: u64 = tag4(b"MWBC");

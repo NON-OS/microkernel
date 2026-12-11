@@ -18,7 +18,7 @@ use super::super::regs::cap::usable_domain_ids;
 use super::super::types::MAX_VTD_DOMAINS;
 use super::super::unit::report::probed;
 
-/// How many domain ids this boot's units accept. Zero before the probe, so
+/// How many domain ids the units of this boot accept. Zero before the probe, so
 /// no domain is made for units the kernel has not read.
 pub fn domain_id_limit() -> usize {
     probed().map_or(0, |unit| usable_domain_ids(unit.domains, MAX_VTD_DOMAINS))

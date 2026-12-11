@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The boot sequence, as an ordered list of stages. Each stage's file carries
+//! The boot sequence, as an ordered list of stages. The file of each stage carries
 //! the argument for why it sits where it does; the ordering constraints are
 //! real and none of these lines move without reading them.
 

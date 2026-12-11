@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 
-//! A voluntary yield's next process, named by the caller. A guest that
+//! The next process of a voluntary yield, named by the caller. A guest that
 //! traps hands the CPU to its supervisor, and the supervisor that answers
 //! hands it back: picked round robin instead, each hop of a Linux call
 //! waited behind every other runnable process, often for a tick.
@@ -29,7 +29,7 @@ fn slot(pid: u32) -> &'static AtomicU64 {
     &HINTS[pid as usize % SLOTS]
 }
 
-/// `from`'s next yield goes to `to`, when it may run then (band_choice::prefer).
+/// `from` next yield goes to `to`, when it may run then (band_choice::prefer).
 /// Only foreign processes name one, and they run on x86_64 alone.
 #[cfg(target_arch = "x86_64")]
 pub(crate) fn hint(from: u32, to: u32) {

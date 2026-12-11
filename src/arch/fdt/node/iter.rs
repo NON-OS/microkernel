@@ -22,7 +22,7 @@ use crate::arch::fdt::walker::{Event, Walker};
 use super::cells::Cells;
 use super::node_ref::NodeRef;
 
-/// Every node in document order, each carrying its parent's cell counts. The
+/// Every node in document order, each carrying the cell counts of its parent. The
 /// counts are known by the time a child appears because validation refused
 /// any property that follows a subnode.
 pub struct NodeIter<'a> {

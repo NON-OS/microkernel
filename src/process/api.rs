@@ -41,7 +41,7 @@ pub fn get_process(pid: u32) -> Option<Arc<ProcessControlBlock>> {
 }
 
 /// Run `f` against the PCB for `pid`, returning its result, or `None` if the
-/// pid is unknown. Field-level mutability is reached through the PCB's interior
+/// pid is unknown. Field-level mutability is reached through the PCB interior
 /// locks; this helper just resolves the pid and keeps the Arc alive for the
 /// duration of the closure.
 pub fn with_process<R>(pid: u32, f: impl FnOnce(&Arc<ProcessControlBlock>) -> R) -> Option<R> {
@@ -60,7 +60,7 @@ pub fn terminate_current_with_signal(signo: u8) -> ! {
     crate::process::exit::exit_and_yield(signo as i32 + 128, true)
 }
 
-/// A fault's end: the calling thread's whole process ends, every thread of
+/// The end of a fault: the whole process of the calling thread ends, every thread of
 /// it with `128 + signo` (see `process::exit::end_group_on_fault`).
 pub fn terminate_process_on_fault(signo: u8) -> ! {
     crate::process::exit::end_group_on_fault(signo)

@@ -17,7 +17,7 @@
 /*
  * What CPUID cannot settle, the PCI device table can. VirtualBox offers the
  * KVM or Hyper-V interface to most guests and then signs as that vendor, and
- * QEMU's TCG leaves the hypervisor bit clear on several CPU models; both
+ * The TCG of QEMU leaves the hypervisor bit clear on several CPU models; both
  * still put their own devices on the bus, which no physical machine carries.
  */
 

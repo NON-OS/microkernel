@@ -16,7 +16,7 @@
 
 /*
  * Per-launch phase timing: one `[LAUNCH]` serial line per capsule launch,
- * from the spawn call to the capsule's first frame. Built only with
+ * from the spawn call to the first frame of the capsule. Built only with
  * `nonos-launch-trace`; without it every hook below is an empty inline
  * function and the spawn and syscall paths carry no trace of it.
  */

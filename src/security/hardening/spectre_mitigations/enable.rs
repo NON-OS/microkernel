@@ -39,7 +39,7 @@ pub fn enable_mitigations() -> MitigationStatus {
 
     // These two are buffer-clearing operations rather than modes, and both
     // record CPU support only. The exit hook issues VERW when md_clear is
-    // present, and it runs on exec_process's first jump to user mode, not on
+    // present, and it runs on the first jump of exec_process to user mode, not on
     // the syscall return path. l1d_flush has no caller, so L1D support is
     // recorded and the flush is never issued.
     status.mds_clear_enabled = cpuid::has_md_clear();

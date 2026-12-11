@@ -21,7 +21,7 @@ use super::recv_from_drain::drain;
 use super::recv_meta::{meta_len_ok, META_V1_LEN};
 use super::recv_open::{buffer, inbox};
 
-/// `MkIpcRecvReq`: MkIpcRecvFrom's receive, with the request's meta v1
+/// `MkIpcRecvReq`: The receive of MkIpcRecvFrom, with the request meta v1
 /// (recv_meta.rs) written to `meta_ptr`: the sender, when it was queued,
 /// and the id the server answers it by with MkIpcReplyTo, 0 when no reply
 /// is owed. EINVAL unless `meta_len` is the v1 length, so a caller built

@@ -14,7 +14,7 @@ use alloc::vec::Vec;
 
 use super::spec::ToolCapsule;
 
-/// The name the terminal's `linux` command runs. It names no embedded tool:
+/// The name the terminal `linux` command runs. It names no embedded tool:
 /// it is the Linux personality the kernel runs itself, so it is named here
 /// beside the generated list rather than in `userland/apps.list`.
 pub(super) const LINUX_TOOL: &[u8] = b"tool.linux";

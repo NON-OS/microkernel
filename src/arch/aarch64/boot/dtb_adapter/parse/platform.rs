@@ -22,11 +22,11 @@ use crate::arch::fdt::Fdt;
 /// refuses here, as it would at every other step.
 pub(super) fn populate(fdt: &Fdt) -> Result<(), &'static [u8]> {
     crate::arch::aarch64::platform_devices::describe(fdt).map_err(describe)?;
-    // The firmware mailbox, which the eMMC2's clock and the framebuffer
+    // The firmware mailbox, which the eMMC2 clock and the framebuffer
     // are asked through; not a device a capsule is handed.
     crate::arch::aarch64::firmware::describe(fdt).map_err(describe)?;
-    // A TPM the tree places: the kernel's own TPM driver reads its window
-    // from here (arch::tpm_window), as it reads the PC's fixed one on x86_64.
+    // A TPM the tree places: the TPM driver of the kernel reads its window
+    // from here (arch::tpm_window), as it reads the PC fixed one on x86_64.
     if let Some((base, len)) = crate::arch::fdt::find::tpm::find(fdt).map_err(describe)? {
         crate::arch::aarch64::tpm_tree::set(base, len);
     }

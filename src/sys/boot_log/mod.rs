@@ -24,7 +24,7 @@ mod render;
 mod screen;
 mod state;
 
-/// The console's text drawing, for the workbench's consent strip.
+/// The text drawing of the console, for the consent strip of the workbench.
 pub(crate) use draw::{fill_rect, scale};
 pub use init::{disable_display, init_after_fb};
 pub use notice_screen::show_notice;

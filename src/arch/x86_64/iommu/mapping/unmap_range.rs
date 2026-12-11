@@ -26,7 +26,7 @@ use crate::arch::x86_64::iommu::tables::walk::walk_lookup;
 use crate::arch::x86_64::iommu::types::{DomainId, VtdError, PAGE_SIZE_4K};
 
 /// Entries are cleared, not marked: zero is the state a fresh table has. The
-/// range is gone from the device's view when this returns Ok, and not before.
+/// range is gone from the view of the device when this returns Ok, and not before.
 ///
 /// The tables the range hung from stay allocated. Freeing them would race a
 /// device still walking toward a sibling page.

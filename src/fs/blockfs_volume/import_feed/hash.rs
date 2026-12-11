@@ -18,7 +18,7 @@
  * SHA-256 (FIPS 180-4) that can be put down and picked up. Its whole state
  * is the eight words after the last full block, the count of bytes taken and
  * the block still filling, so a stream cut by a reboot hashes on from its
- * last saved state. The compression is the `sha2` crate's own.
+ * last saved state. The compression is the `sha2` crate.
  */
 
 use sha2::compress256;

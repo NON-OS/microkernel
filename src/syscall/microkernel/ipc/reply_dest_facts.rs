@@ -51,7 +51,7 @@ pub(super) fn admits(server: u32, inbox: &str, caller: u32) -> bool {
     false
 }
 
-/// The answer was admitted and still not delivered: the caller's inbox was
+/// The answer was admitted and still not delivered: the inbox of the caller was
 /// full, or went with its owner after the check.
 pub(super) fn undelivered(server: u32) {
     let name = crate::process::with_process(server, |p| p.name()).unwrap_or_default();

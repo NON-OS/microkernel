@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * A streamed import's mark as bytes: the digest and length it must reach,
- * the hash so far and the writer's state. It only resumes the stream it
+ * A the mark of streamed import as bytes: the digest and length it must reach,
+ * the hash so far and the state of the writer. It only resumes the stream it
  * names, whole.
  */
 

@@ -22,10 +22,10 @@
  * hand the host memory that is not its own, or reach a channel that is not
  * its own.
  *
- * - The VMBus core, on the root (`check`): the bus's messages alone. These
+ * - The VMBus core, on the root (`check`): the bus messages alone. These
  *   are the contact, the request for offers, a withdrawn relid released and
- *   the unload. The contact's pages are the core's own, held on the root.
- * - A channel's driver, on its record (`check_channel`): its own channel's
+ *   the unload. The pages of the contact are the core, held on the root.
+ * - A channel driver, on its record (`check_channel`): its own channel
  *   messages alone (`Channels::target`). These are the open, the close and
  *   its GPADLs, whose frames must be held on its record. The core never
  *   reaches a channel.
@@ -34,7 +34,7 @@
 use super::channels::{Channels, TargetError};
 
 pub(super) const MESSAGE_TYPE_CHANNEL: u32 = 1;
-/// The connections the host takes the core's messages on: 1 before VMBus
+/// The connections the host takes the messages of the core on: 1 before VMBus
 /// 5.0, 4 from it.
 pub(super) const CONNECTION_MESSAGE: u32 = 1;
 pub(super) const CONNECTION_MESSAGE_V5: u32 = 4;
@@ -60,11 +60,11 @@ pub enum Refusal {
     Kind,
     /// Shorter than its fields.
     Short,
-    /// Aimed at a VP other than 0, or a SINT other than VMBus's.
+    /// Aimed at a VP other than 0, or a SINT other than those of VMBus.
     Target,
     /// A page not held where it must be.
     Page,
-    /// Not for the caller's own channel, or a GPADL it may not make now.
+    /// Not for the channel of the caller, or a GPADL it may not make now.
     Channel(TargetError),
 }
 
@@ -143,8 +143,8 @@ pub(super) fn check(
     }
 }
 
-/// Whether a channel's driver, holding `record`, may post `payload` as
-/// `ty`: one of its own channel's messages. `held` says whether a page at a
+/// Whether the driver of a channel, holding `record`, may post `payload` as
+/// `ty`: one of the messages of its own channel. `held` says whether a page at a
 /// guest address is held on its record.
 pub(super) fn check_channel(
     ty: u32,

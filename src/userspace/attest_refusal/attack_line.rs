@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The attack suite's line for each refusal case:
-//! `[ATTACK] trailer-<case> refused: <the gate's reason>`, or `ESCAPED` when
+//! The line of the attack suite for each refusal case:
+//! `[ATTACK] trailer-<case> refused: <the gate reason>`, or `ESCAPED` when
 //! the spawn gate admitted it. The reason comes from the verifier the gate
 //! runs, over the same trailer, ELF and caps.
 
@@ -43,7 +43,7 @@ pub(super) fn attack_line<T>(case: &[u8], spawned: &Result<T, SpawnError>, trail
         },
         Err(_) => (true, "spawn, before the attestation gate", None),
     };
-    // One line: the attack suite's judge reads it (nonos-ci/attack_suite).
+    // One line: the judge of the attack suite reads it (nonos-ci/attack_suite).
     let mut l = Line::new();
     l.str(b"[ATTACK] ").str(attack_name(case));
     l.str(if refused { b" refused: " } else { b" ESCAPED: " }).str(how.as_bytes());

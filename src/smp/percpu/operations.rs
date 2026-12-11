@@ -105,7 +105,7 @@ pub fn get(id: usize) -> Option<&'static PerCpuData> {
 }
 
 pub fn set_kernel_stack(stack_top: u64) {
-    // SAFETY: Modifying current CPU's data only
+    // SAFETY: Modifying the data of current CPU only
     unsafe {
         PERCPU_DATA[cpu_id()].kernel_stack_top = stack_top;
     }
@@ -148,7 +148,7 @@ pub fn active_asid() -> u32 {
 
 #[inline]
 pub fn enter_irq() {
-    // SAFETY: Modifying current CPU's data only
+    // SAFETY: Modifying the data of current CPU only
     unsafe {
         PERCPU_DATA[cpu_id()].irq_nesting += 1;
     }
@@ -156,7 +156,7 @@ pub fn enter_irq() {
 
 #[inline]
 pub fn leave_irq() {
-    // SAFETY: Modifying current CPU's data only
+    // SAFETY: Modifying the data of current CPU only
     unsafe {
         let data = &mut PERCPU_DATA[cpu_id()];
         if data.irq_nesting > 0 {

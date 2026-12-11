@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Releasing a CPU that firmware parked on a spin table, as the Raspberry
-//! Pi 4's does: no PSCI, just a 64-bit location per CPU that it polls with
+//! Pi 4 does: no PSCI, just a 64-bit location per CPU that it polls with
 //! WFE until a non-zero entry address appears (Devicetree Specification
 //! v0.4, 5.4.2).
 //!
@@ -62,7 +62,7 @@ pub(super) fn release(info: &BootInfo, release: u64, entry: u64) -> Result<(), &
         return Err(b"cpu-release-addr is not aligned RAM");
     }
     let word = ram::<u64>(release).ok_or(&b"cpu-release-addr is past the direct map"[..])?;
-    // SAFETY: the address is aligned RAM inside the kernel's direct map, and
+    // SAFETY: the address is aligned RAM inside the direct map of the kernel, and
     // firmware gave this word to the parked CPU, so no Rust object lives there.
     unsafe { core::ptr::write_volatile(word, entry) };
     flush_and_fence(word as u64, 8);

@@ -24,7 +24,7 @@ use super::error::IommuError;
 use super::protection::IommuProtection;
 
 impl IommuDomain {
-    /// Map a host-physical region into this domain's IOVA space.
+    /// Map a host-physical region into the IOVA space of this domain.
     ///
     /// # Safety
     ///

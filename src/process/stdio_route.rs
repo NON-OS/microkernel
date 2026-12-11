@@ -14,24 +14,24 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where a process's stdout goes, and what a write does when no one is
+//! Where the stdout of a process goes, and what a write does when no one is
 //! reading. The rules alone, with no kernel state, so kernel_proofs tests
 //! them on the host (mod stdio_route); `syscall::microkernel::stdout_write`
 //! applies them.
 //!
-//! A process's own `stdout.<pid>` inbox was the only place its output went,
+//! The `stdout.<pid>` inbox of a process was the only place its output went,
 //! and a full one dropped the write while the writer was told it went
 //! through. Nothing drains most capsules, so for them that is right: the
 //! inbox fills once and later lines go nowhere, as they always have. A child
 //! started with `MkProcSpawn` has a parent that reads it, and for that child
-//! a lost line is lost data. So the parent says, at spawn, where the child's
+//! a lost line is lost data. So the parent says, at spawn, where the child
 //! stdout goes:
 //! - `Own` (0, the default and what every other start gets): its own inbox,
 //!   a write to a full one dropped.
 //! - `Pipe` (1): its own inbox, which its parent reads; a full one makes the
 //!   writer wait (EAGAIN) while the parent lives, and is a broken pipe
 //!   (EPIPE) once it has gone.
-//! - `Parent` (2): wherever the parent's own stdout goes, by the parent's
+//! - `Parent` (2): wherever the stdout of the parent goes, by the parent
 //!   route in turn: the inherited stream.
 //! - `Null` (3): nowhere; the write succeeds.
 //!
@@ -40,19 +40,19 @@
 //!   route: one stream, as stderr was before it had a route of its own, and
 //!   what a program that writes stderr with MkStdoutWrite gets anyway.
 //! - `Pipe` (1): its own `stderr.<pid>` inbox, which its parent reads with
-//!   MkProcError; full, as stdout's Pipe: wait, or a broken pipe.
-//! - `Parent` (2): wherever its parent's stderr goes, by the parent's
+//!   MkProcError; full, as stdout Pipe: wait, or a broken pipe.
+//! - `Parent` (2): wherever the stderr of its parent goes, by the parent
 //!   stderr route in turn.
 //! - `Null` (3): nowhere.
 //!
 //! Bits 4-5 say where its stdin comes from:
 //! - `Own` (0, the default): its own `stdin.<pid>` inbox, which its parent
 //!   feeds with MkProcInput and closes with an empty one.
-//! - `Parent` (1): what its parent reads, by the parent's own stdin route:
-//!   the inherited stream, shared as a Unix child shares its parent's.
+//! - `Parent` (1): what its parent reads, by the stdin route of the parent:
+//!   the inherited stream, shared as a Unix child shares those of its parent.
 //! Values 2 and 3 are kept, and refused.
 
-/// Where one process's stdout goes.
+/// Where the stdout of one process goes.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Route {
     Own,
@@ -61,12 +61,12 @@ pub enum Route {
     Null,
 }
 
-/// The spawn request's bits that carry stdout's route.
+/// The spawn request bits that carry the route of stdout.
 pub const ROUTE_BITS: u32 = 0x3;
-/// The spawn request's bits that carry stderr's route.
+/// The spawn request bits that carry the route of the stderr.
 pub const STDERR_SHIFT: u32 = 2;
 pub const STDERR_BITS: u32 = 0x3 << STDERR_SHIFT;
-/// The spawn request's bits that carry stdin's route.
+/// The spawn request bits that carry the route of stdin.
 pub const STDIN_SHIFT: u32 = 4;
 pub const STDIN_BITS: u32 = 0x3 << STDIN_SHIFT;
 
@@ -74,7 +74,7 @@ pub const STDIN_BITS: u32 = 0x3 << STDIN_SHIFT;
 /// Spawn depth is bounded well below this (child_bounds.rs).
 pub const MAX_HOPS: usize = 32;
 
-/// Where one process's stderr goes.
+/// Where the stderr of one process goes.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum ErrRoute {
     Stdout,
@@ -83,14 +83,14 @@ pub enum ErrRoute {
     Null,
 }
 
-/// Where one process's stdin comes from.
+/// Where the stdin of one process comes from.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum StdinRoute {
     Own,
     Parent,
 }
 
-/// A process's routes, as the spawn request gives them and its PCB keeps
+/// The routes of a process, as the spawn request gives them and its PCB keeps
 /// them in one byte: stdout in bits 0-1, stderr in bits 2-3, stdin in
 /// bits 4-5.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -101,11 +101,11 @@ pub struct Routes {
 }
 
 impl Routes {
-    /// What every start but MkProcSpawn's gets, and a request of zero.
+    /// What every start but MkProcSpawn gets, and a request of zero.
     pub const DEFAULT: Routes = Routes { stdout: Route::Own, stderr: ErrRoute::Stdout, stdin: StdinRoute::Own };
 
-    /// The routes in a spawn request's reserved word. None when a bit
-    /// outside the three fields is set, or stdin's field holds a value not
+    /// The routes in the reserved word of a spawn request. None when a bit
+    /// outside the three fields is set, or the field of stdin holds a value not
     /// yet given a meaning: those are kept for later, so they must be zero.
     pub fn from_request(reserved: u32) -> Option<Routes> {
         if reserved & !(ROUTE_BITS | STDERR_BITS | STDIN_BITS) != 0 {
@@ -181,9 +181,9 @@ impl Route {
 /// What a write does at one process on its way.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Step {
-    /// Into this process's own inbox, by this route (Own or Pipe).
+    /// Into the inbox of this process, by this route (Own or Pipe).
     Inbox(Route),
-    /// On to this process's parent's stdout.
+    /// On to this process parent stdout.
     ToParent,
     /// Nowhere, and it succeeds.
     Discard,
@@ -200,11 +200,11 @@ pub fn step(route: Route) -> Step {
 /// What a stderr write does at one process on its way.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum ErrStep {
-    /// On along this process's stdout route, from this process.
+    /// On along this process stdout route, from this process.
     AsStdout,
-    /// Into this process's own `stderr.<pid>` inbox, as a pipe.
+    /// Into the `stderr.<pid>` inbox of this process, as a pipe.
     Inbox,
-    /// On to this process's parent's stderr.
+    /// On to this process parent stderr.
     ToParent,
     /// Nowhere, and it succeeds.
     Discard,
@@ -219,7 +219,7 @@ pub fn err_step(route: ErrRoute) -> ErrStep {
     }
 }
 
-/// Why a drain of a child's output was refused.
+/// Why a drain of the output of a child was refused.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct NotTheParent;
 

@@ -26,7 +26,7 @@ use crate::memory::addr::PhysAddr;
 
 use super::{Slot, SLOTS, SLOT_GENERATIONS};
 
-/// `grant`: the DMA run the frames belong to, when they are the project's own
+/// `grant`: the DMA run the frames belong to, when they are the project
 /// grant rather than its memory.
 pub fn register_surface(
     owner_pid: u32,
@@ -44,7 +44,7 @@ pub fn register_surface(
     if frames.is_empty() || frames.len() > MAX_PAGES_PER_SURFACE {
         return Err(RegistryError::InvalidArg);
     }
-    // Resolved before the table lock: it takes the process table's.
+    // Resolved before the table lock: it takes those of the process table.
     let owner_group = crate::hardware::broker::holder_of(owner_pid);
     let mut slots = SLOTS.lock();
     for (i, entry) in slots.iter_mut().enumerate() {

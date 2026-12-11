@@ -41,7 +41,7 @@ pub(crate) fn derive(token: &CapabilityToken) -> Allowlist {
 }
 
 /*
- * The list a process holds for `token`. The token's MAC is checked here,
+ * The list a process holds for `token`. The MAC of the token is checked here,
  * once, when the token is installed, and a token that fails it permits
  * nothing. With `nonos-syscall-token-mac-every-call` the resolver checks it
  * on every call as well.

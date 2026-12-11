@@ -26,7 +26,7 @@ use super::super::consts::PAGE_SIZE;
  * let the allocator reuse a frame that process kept writing pixels into.
  * They go to the surface registry instead. The range is busy from before
  * the surfaces are read until they are settled (`pin::busy`), so a sibling
- * thread's register of these pages meanwhile is refused.
+ * thread register of these pages meanwhile is refused.
  */
 pub(in super::super) fn unmap_range(pid: u32, addr: u64, pages: u64) {
     let len = pages * PAGE_SIZE as u64;
@@ -36,7 +36,7 @@ pub(in super::super) fn unmap_range(pid: u32, addr: u64, pages: u64) {
     for i in 0..pages as usize {
         /*
          * Up to a gigabyte unmapped with interrupts masked. Answer TLB
-         * shootdowns between pages; each page's frame is freed before the
+         * shootdowns between pages; the frame of each page is freed before the
          * next serve point, so no translation is carried across one.
          */
         crate::smp::serve_shootdowns();

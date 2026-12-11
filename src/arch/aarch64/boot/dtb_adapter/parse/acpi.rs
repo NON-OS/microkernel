@@ -26,8 +26,8 @@ use crate::sys::serial::Line;
 /// has no memory nodes and would otherwise be refused for those, which says
 /// nothing useful.
 ///
-/// An ACPI-only machine is refused by name. Booting it on the tree's path
-/// would drive QEMU virt's addresses on a server; this kernel does not read
+/// An ACPI-only machine is refused by name. Booting it on the tree path
+/// would drive the addresses of QEMU virt on a server; this kernel does not read
 /// MADT, GTDT or SPCR on aarch64 yet.
 pub(super) fn populate(fdt: &Fdt) -> Result<(), &'static [u8]> {
     record(fdt.acpi_rsdp().map_err(describe)?);

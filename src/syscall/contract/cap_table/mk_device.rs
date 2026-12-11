@@ -30,7 +30,7 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
         | SyscallNumber::MkIrqPoll => caps.can_irq(),
         SyscallNumber::MkIrqWait => caps.can_irq(),
         SyscallNumber::MkDmaMap | SyscallNumber::MkDmaUnmap => caps.can_dma(),
-        // A device reading another capsule's surface: the driver's DMA right
+        // A device reading the surface of another capsule: the DMA of the driver right
         // and the surface right its attach already took.
         SyscallNumber::MkDmaImportSurface | SyscallNumber::MkDmaUnimportSurface => {
             caps.can_dma() && caps.can_surface_map()
@@ -53,7 +53,7 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
         SyscallNumber::MkDataFeedBegin
         | SyscallNumber::MkDataFeed
         | SyscallNumber::MkDataRemove => caps.can_stream_import(),
-        /* The person's files' objects: the user-files broker's alone. */
+        /* The person files' objects: the user-files broker alone. */
         SyscallNumber::MkUserObjPut
         | SyscallNumber::MkUserObjRead
         | SyscallNumber::MkUserObjSize
@@ -80,13 +80,13 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
         | SyscallNumber::MkPeerUnmap
         | SyscallNumber::MkForeignExec => caps.can_foreign_exec(),
         /*
-         * A pin makes a surface of a guest's pages: both rights, as either
+         * A pin makes a surface of the pages of a guest: both rights, as either
          * alone hosts no guest or makes no surface.
          */
         SyscallNumber::MkPeerPin | SyscallNumber::MkPeerUnpin => {
             caps.can_foreign_exec() && caps.can_surface_create()
         }
-        /* Its handler admits only the Linux run role's SERVES pair. */
+        /* Its handler admits only the Linux run the SERVES pair of the role. */
         SyscallNumber::MkServeOne => caps.can_foreign_exec(),
         // Retired (microkernel/retired.rs): EINVAL to every caller, so no
         // gate answers first.

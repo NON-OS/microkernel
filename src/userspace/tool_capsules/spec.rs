@@ -49,8 +49,8 @@ impl ToolCapsule {
     /// the capability set its registry entry declares.
     /// The process is parented to the caller in the syscall context, so that
     /// caller feeds its stdin and drains its stdout, and `argv` (a NUL-separated
-    /// `name\0arg1\0...` blob) becomes the tool's argument vector. Returns the
-    /// tool's pid.
+    /// `name\0arg1\0...` blob) becomes the argument vector of the tool. Returns the
+    /// tool pid.
     pub(super) fn spawn_with_args(&self, argv: &[u8]) -> Result<u32, SpawnError> {
         let trust_anchor = decode_trust_anchor(BAKED_TRUST_ANCHOR_POLICY)
             .map_err(|_| SpawnError::NonosIdCertRejected(IdCertVerifyError::TrustAnchorPolicy))?;

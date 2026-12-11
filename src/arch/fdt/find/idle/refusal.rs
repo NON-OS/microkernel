@@ -16,7 +16,7 @@
 
 use crate::arch::fdt::error::FdtError;
 
-/// Why the tree's idle states were not taken. Any of these leaves every CPU
+/// Why the idle states of the tree were not taken. Any of these leaves every CPU
 /// on a plain WFI, which needs nothing from the tree.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Refusal {

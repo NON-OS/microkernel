@@ -22,6 +22,6 @@ use super::pad::is_bti_landing_pad;
 ///
 /// `at` is a readable, aligned instruction word, such as kernel text.
 pub unsafe fn check_bti_landing_pad(at: *const u32) -> bool {
-    // SAFETY: the caller's.
+    // SAFETY: those of the caller.
     is_bti_landing_pad(unsafe { at.read() })
 }

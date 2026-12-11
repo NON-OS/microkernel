@@ -31,7 +31,7 @@ const REPLY_INBOX: &str = "endpoint.4294967322";
 const REPLY_PORT: u32 = 4113;
 const TARGET_TRIPLE: &str = env!("NONOS_USER_TARGET");
 // CoreExec | IPC | Memory | FileSystem | SpawnBroker; kept hand-synced with
-// userland/capsule_installer/Capsule.mk's CAPSULE_REQUIRED_CAPS.
+// userland/capsule_installer/Capsule.mk CAPSULE_REQUIRED_CAPS.
 const REQUIRED_CAPS: u64 = 0x800059;
 
 pub fn spawn_installer_capsule() -> Result<(), SpawnError> {

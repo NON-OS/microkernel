@@ -18,7 +18,7 @@ use super::backend::Backend;
 use super::select::selected;
 use super::BlockDeviceError;
 
-/// The kept disk's size; until one is kept, the size of the boot disk the
+/// The size of the kept disk; until one is kept, the size of the boot disk the
 /// loader copied ranges of, as `read` answers from that copy.
 pub fn capacity() -> Result<u64, BlockDeviceError> {
     if super::kept::chosen().is_none() {
@@ -29,7 +29,7 @@ pub fn capacity() -> Result<u64, BlockDeviceError> {
     capacity_on(selected()?)
 }
 
-/// The size of one named backend's disk, for the probe that picks the backend.
+/// The size of one named the disk of backend, for the probe that picks the backend.
 pub(super) fn capacity_on(b: Backend) -> Result<u64, BlockDeviceError> {
     (b.disk.capacity)(b.key)
 }

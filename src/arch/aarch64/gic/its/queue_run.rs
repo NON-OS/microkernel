@@ -24,7 +24,7 @@ use super::regs::{Regs, CREADR, CWRITER};
 use super::ring_types::{Progress, Refused, BYTES, SLOT};
 
 impl Queue {
-    /// Run `cmds` and a SYNC to the collection's redistributor, and wait
+    /// Run `cmds` and a SYNC to the redistributor of the collection, and wait
     /// for the ITS to consume them all. A batch that does not finish closes
     /// the queue: every later one is refused (`ring`).
     pub(super) fn run(&mut self, regs: Regs, cmds: &[Cmd]) -> Result<(), MsiError> {

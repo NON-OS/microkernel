@@ -21,7 +21,7 @@ use super::device::Ns16550;
 impl Ns16550 {
     /// The mini-UART is switched on as a whole in the AUX block next door,
     /// outside its window; firmware does that when it makes it the console,
-    /// so only the transmitter and receiver enables are this side's.
+    /// so only the transmitter and receiver enables are those of this side.
     pub(crate) fn init_mini(&self, line: Line) {
         let r = &self.regs;
         r.write(IER, 0);
@@ -31,7 +31,7 @@ impl Ns16550 {
             return;
         };
         r.write(AUX_CNTL, 0);
-        // 0b11 is eight data bits; the datasheet's single bit gives seven.
+        // 0b11 is eight data bits; the single bit of the datasheet gives seven.
         r.write(LCR, LCR_8N1);
         r.write(MCR, 0);
         r.write(FCR, AUX_IIR_CLEAR);

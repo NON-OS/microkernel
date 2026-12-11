@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The mailbox registers (raspberrypi/firmware wiki, "Mailboxes"). Mailbox 0
-//! carries the VideoCore's messages to the ARM and mailbox 1 the ARM's to
+//! carries the messages of the VideoCore to the ARM and mailbox 1 the ARM to
 //! the VideoCore; the ARM reads only the first and writes only the second.
 //! Each has its data register at +0x00 and status at +0x18 of its own
 //! block, +0x00 and +0x20 from the base. Status bit 31 is full, bit 30
@@ -35,7 +35,7 @@ const SPINS: u32 = 50_000_000;
 
 fn read(regs: u64, offset: u64) -> u32 {
     // SAFETY: `offset` names a mailbox register in the window `state` mapped
-    // Device at `regs` for the kernel's lifetime.
+    // Device at `regs` for the lifetime of the kernel.
     unsafe { core::ptr::read_volatile(mapped::<u32>(regs, offset)) }
 }
 
@@ -57,7 +57,7 @@ pub(super) fn send(regs: u64, message: u32) -> bool {
 }
 
 /// The next message the VideoCore puts in mailbox 0 for `channel`; one for
-/// another channel is not this caller's and is dropped.
+/// another channel is not this caller and is dropped.
 pub(super) fn receive(regs: u64, channel: u32) -> Option<u32> {
     let mut found = None;
     let arrived = wait(|| {

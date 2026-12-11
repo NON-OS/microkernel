@@ -19,7 +19,7 @@ use super::masks;
 use crate::arch::aarch64::boot::multicore::roster;
 use crate::arch::aarch64::gic::distributor::GicDistributor;
 
-/// The calling CPU's half of a GICv2: its banked SGI and PPI state, its
+/// The calling CPU half of a GICv2: its banked SGI and PPI state, its
 /// interface number for SGIs to find it by, and its CPU interface.
 pub(in crate::arch::aarch64::gic) fn init_cpu(dist: u64, cpu: u64) -> Result<(), &'static str> {
     let distributor = GicDistributor::new(dist);
@@ -34,7 +34,7 @@ pub(in crate::arch::aarch64::gic) fn init_cpu(dist: u64, cpu: u64) -> Result<(),
     Ok(())
 }
 
-/// The distributor and then the boot CPU's half, with every SPI aimed at the
+/// The distributor and then the half of the boot CPU, with every SPI aimed at the
 /// boot CPU until someone routes it elsewhere.
 pub(in crate::arch::aarch64::gic) fn init(dist: u64, cpu: u64) -> Result<(), &'static str> {
     let distributor = GicDistributor::new(dist);

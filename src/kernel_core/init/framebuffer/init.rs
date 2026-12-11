@@ -30,8 +30,8 @@ pub(crate) fn init_framebuffer(handoff: &BootHandoffV1) {
     init_framebuffer_from(fb);
 }
 
-/// Map and adopt a framebuffer however it was found: a loader's handoff, or
-/// a Raspberry Pi's firmware asked through its mailbox.
+/// Map and adopt a framebuffer however it was found: the handoff of a loader, or
+/// the firmware of a Raspberry Pi asked through its mailbox.
 pub(crate) fn init_framebuffer_from(fb: &FramebufferInfo) {
     log_handoff_fb(fb.ptr, fb.stride, fb.pixel_format);
     let f = match frame(fb.ptr, fb.size, fb.width, fb.height, fb.stride) {
@@ -39,7 +39,7 @@ pub(crate) fn init_framebuffer_from(fb: &FramebufferInfo) {
         Err(r) => return log_refused(r.says()),
     };
     // Before the mapping, which takes write-combining from it, and before
-    // start_secondary_cpus, whose APs copy the boot CPU's table.
+    // start_secondary_cpus, whose APs copy the table of the boot CPU.
     #[cfg(target_arch = "x86_64")]
     // SAFETY: the boot CPU, with no AP started yet.
     let wc = unsafe { crate::arch::x86_64::pat::program_boot() };

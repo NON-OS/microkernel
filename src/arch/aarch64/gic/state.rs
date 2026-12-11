@@ -21,9 +21,9 @@ use super::version::GicVersion;
 /// Written once by the boot CPU before any secondary or interrupt exists.
 static VERSION: AtomicU8 = AtomicU8::new(0);
 static DIST_BASE: AtomicU64 = AtomicU64::new(0);
-/// GICv2's CPU interface; unused on GICv3.
+/// The CPU interface of GICv2; unused on GICv3.
 static CPU_BASE: AtomicU64 = AtomicU64::new(0);
-/// GICv3's redistributor region; unused on GICv2.
+/// The redistributor region of GICv3; unused on GICv2.
 static REDIST_BASE: AtomicU64 = AtomicU64::new(0);
 
 pub(super) fn set_layout(gic: GicVersion, dist: u64, cpu: u64, redist: u64) {

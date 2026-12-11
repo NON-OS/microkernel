@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The FPU state of a guest thread inside a signal handler, kept in the
-//! kernel: entering saves the thread's own and gives the handler a clean
+//! kernel: entering saves the thread and gives the handler a clean
 //! unit, returning puts it back, and no guest can forge it.
 
 use alloc::boxed::Box;
@@ -32,7 +32,7 @@ const DEPTH: usize = 8;
 
 static SAVED: Mutex<BTreeMap<u32, Vec<Box<FpuState>>>> = Mutex::new(BTreeMap::new());
 
-/// Keep the thread's FPU state for its handler's return and give the handler
+/// Keep the FPU state of the thread for the return of its handler and give the handler
 /// a clean unit. Handlers nested past `DEPTH` end the thread.
 pub(super) fn enter_fpu(pid: u32) {
     let mut fpu = FpuState::new();

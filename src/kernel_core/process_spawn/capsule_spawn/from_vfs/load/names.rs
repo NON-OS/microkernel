@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The names a loaded capsule's manifest declares, held to the image's
-//! reservation and to its publisher's namespace before anything is spawned
+//! The names the manifest declares of a loaded capsule, held to the image
+//! reservation and to the namespace of its publisher before anything is spawned
 //! The manifest is the one the spawn then verifies, byte for byte,
 //! so a refusal here rests on what the signature will cover.
 

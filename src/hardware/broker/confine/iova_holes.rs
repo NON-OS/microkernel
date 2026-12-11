@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Device address space handed back below the top of a capsule's domain.
+//! Device address space handed back below the top of the domain of a capsule.
 //! The bump pointer comes down only when the top grant goes, so a driver that
 //! frees and maps buffers while an older grant stays live would creep toward
 //! the 4 GiB limit and then fail every map. Pure, so the host proofs hold it.

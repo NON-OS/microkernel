@@ -17,7 +17,7 @@
 use crate::kernel_core::surface_registry::table::{Slot, SLOTS};
 use crate::kernel_core::surface_registry::types::{decode_handle, RegistryError, SurfaceHandle};
 
-/// Run `f` on `handle`'s slot, under the table lock, when `owner_pid` owns it.
+/// Run `f` on `handle` slot, under the table lock, when `owner_pid` owns it.
 pub(super) fn with_owned<T>(
     owner_pid: u32,
     handle: SurfaceHandle,

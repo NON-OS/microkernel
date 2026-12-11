@@ -26,7 +26,7 @@ const PAGE: usize = 4096;
 /// Back `page_va` in `target_asid` with a fresh frame holding `src` at
 /// `dst_off` and zeros elsewhere. The frame is filled before it is mapped,
 /// through `fill_frame`, which refuses bytes that would leave it; the
-/// caller's clamp to the page is no longer the only bound on the copy.
+/// caller clamp to the page is no longer the only bound on the copy.
 pub(super) fn populate_page(
     target_asid: u32,
     page_va: VirtAddr,

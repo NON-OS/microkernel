@@ -28,7 +28,7 @@ impl Pl011 {
 
     pub(super) fn read_reg(&self, offset: u64) -> u32 {
         // SAFETY: `base` is the console window the boot path mapped as device
-        // memory, and every offset used here lies inside the PL011's 4 KiB.
+        // memory, and every offset used here lies inside the 4 KiB of the PL011.
         unsafe { read_volatile(device::<u32>(self.base, offset)) }
     }
 

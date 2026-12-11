@@ -86,7 +86,7 @@ pub fn run() -> ! {
     }
 }
 
-/// Record this CPU's position. Silent on a CPU with no descriptor yet, which
+/// Record the position of this CPU. Silent on a CPU with no descriptor yet, which
 /// is the boot CPU before SMP init and is not a case worth failing over.
 fn mark(stage: Stage) {
     if let Some(cpu) = crate::smp::get_cpu(crate::smp::cpu_id()) {

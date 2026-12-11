@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A USB stick (driver.usb_msc0). The loader's copy of a live stick
-//! answers for it, and the driver's search, which it cannot log itself, is
+//! A USB stick (driver.usb_msc0). The loader copy of a live stick
+//! answers for it, and the search of the driver, which it cannot log itself, is
 //! said beside its line.
 
 use core::sync::atomic::AtomicU64;

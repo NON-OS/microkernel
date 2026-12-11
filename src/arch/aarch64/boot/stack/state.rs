@@ -49,7 +49,7 @@ pub(super) fn kernel_top(cpu_id: usize) -> Option<u64> {
     KERNEL_STACKS.get(cpu_id).map(KernelStack::top)
 }
 
-/// Where CPU `cpu_id`'s slot of the bank is, by the address it is reached at
+/// Where CPU `cpu_id` slot of the bank is, by the address it is reached at
 /// now: the stack window maps the stack onto it.
 pub fn bank_base(cpu_id: usize) -> Option<u64> {
     KERNEL_STACKS.get(cpu_id).map(KernelStack::base)

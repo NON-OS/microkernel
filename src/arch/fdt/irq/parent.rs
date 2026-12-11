@@ -19,7 +19,7 @@ use crate::arch::fdt::node::NodeRef;
 use crate::arch::fdt::parser::Fdt;
 
 impl<'a> Fdt<'a> {
-    /// The controller the node's `interrupts` are numbered for: the nearest
+    /// The controller the node `interrupts` are numbered for: the nearest
     /// `interrupt-parent`, on the node or else on an ancestor. `None` when no
     /// node on the way up names one.
     pub fn interrupt_parent(&self, node: &NodeRef) -> Result<Option<NodeRef<'a>>, FdtError> {
@@ -35,7 +35,7 @@ impl<'a> Fdt<'a> {
         Ok(None)
     }
 
-    /// The controller's `#interrupt-cells`, which has to be at least one.
+    /// The controller `#interrupt-cells`, which has to be at least one.
     pub fn interrupt_cells(&self, controller: &NodeRef) -> Result<u32, FdtError> {
         match self.property(controller, b"#interrupt-cells")? {
             Some(p) => match p.cell_count()? {

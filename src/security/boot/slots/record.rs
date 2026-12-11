@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The `MkBootSlots` record: the bootloader's slot, then the kernel's, at fixed
+//! The `MkBootSlots` record: the slot of the bootloaderthose of , then the kernel, at fixed
 //! offsets, all integers little-endian.
 //!
 //! | offset | bytes | field |
 //! |---|---|---|
 //! | 0 | 4 | version, 1 |
 //! | 4 | 4 | zero |
-//! | 8 | 380 | the bootloader's slot |
-//! | 388 | 380 | the kernel's slot |
+//! | 8 | 380 | the slot of the bootloader |
+//! | 388 | 380 | the slot of the kernel |
 //!
 //! A slot: kind (3 bootloader, 0 kernel), depth, six zero bytes, the epoch as
 //! eight bytes, then the measurement, the context digest and the root, 32

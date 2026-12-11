@@ -35,7 +35,7 @@ impl Regs {
     }
 
     pub(super) fn read32(&self, offset: u64) -> u32 {
-        // SAFETY: `new`'s contract; every offset in `regs` is inside the window.
+        // SAFETY: `new` contract; every offset in `regs` is inside the window.
         unsafe { read_volatile(mapped::<u32>(self.va, offset)) }
     }
 

@@ -39,7 +39,7 @@ pub fn enable(device_id: u32, vectors: &[Vector]) -> Result<(), MsiError> {
 }
 
 impl Its {
-    /// Write each vector's configuration byte, cleaned out to memory for a
+    /// Write the configuration byte of each vector, cleaned out to memory for a
     /// redistributor that does not snoop. Takes effect at the next INV, or
     /// at once for an LPI no translation names any more.
     pub(super) fn configure(&mut self, vectors: &[Vector], enabled: bool) -> Result<(), MsiError> {

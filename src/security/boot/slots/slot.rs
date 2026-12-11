@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One boot slot as the device proof's witness takes it: the context digest
+//! One boot slot as the witness of the device proof takes it: the context digest
 //! of an enrolled image, the path that places it, and the root that path folds
 //! to. Built from the measurement here, never read from the trailer, exactly
 //! as the gate that admitted the image built it.
@@ -26,7 +26,7 @@ use nonos_boot_measure::gate::{BOOT_EPOCH, DEPTH};
 /// eight siblings, one byte of directions.
 pub const PATH_LEN: usize = 9 + DEPTH * 32 + DEPTH.div_ceil(8);
 
-/// The circuit's kind for a kernel slot and for a bootloader slot.
+/// The kind of the circuit for a kernel slot and for a bootloader slot.
 pub const KIND_KERNEL: u8 = 0;
 pub const KIND_BOOTLOADER: u8 = 3;
 

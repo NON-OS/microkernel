@@ -23,7 +23,7 @@ use crate::arch::x86_64::iommu::tables::view::Frame;
 /// Refuse before a unit is enabled if any entry would let a device write
 /// untranslated memory. The kernel writes only blocked entries or translated
 /// page tables, so a stray writer means the table was left tampered with or
-/// half-written; enabling over it would defeat the unit's whole purpose.
+/// half-written; enabling over it would defeat the whole purpose of the unit.
 pub(in super::super) fn deny_stray_writers(table: u64) -> Result<(), AmdViError> {
     for page in 0..DEV_TABLE_PAGES {
         let words =

@@ -19,7 +19,7 @@ pub use super::spawn_error::SpawnError;
 /*
  * Borrowed for the length of the spawn call, not for the life of the machine.
  *
- * A baked capsule's artifacts come from `include_bytes!` and are 'static, and
+ * The artifacts of a baked capsule come from `include_bytes!` and are 'static, and
  * they coerce into this without anyone noticing. A capsule loaded at runtime
  * owns its four blobs in a Vec that the caller drops when the call returns.
  *

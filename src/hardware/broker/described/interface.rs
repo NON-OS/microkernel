@@ -17,7 +17,7 @@
 use crate::hardware::broker::class::ids;
 
 /// The register interface a described device presents. The value is its
-/// record's `device` field, part of the broker ABI.
+/// record `device` field, part of the broker ABI.
 #[repr(u16)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Interface {

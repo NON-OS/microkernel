@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The TPM's owner and lockout authorisations (NKA-2026-006, step 1 of
+//! The TPM owner and lockout authorisations (NKA-2026-006, step 1 of
 //! docs/security/rollback-floor-authorisation.md). While both are the empty
 //! password, any program that can reach the TPM can delete the floor pair
 //! or clear the TPM. STATE reports where they stand, and SEAL sets both to

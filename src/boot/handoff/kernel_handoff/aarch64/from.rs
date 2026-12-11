@@ -26,13 +26,13 @@ use crate::arch::aarch64::boot::BootInfo;
 
 impl<'a> KernelHandoff<'a> {
     pub fn from_aarch64(info: &'a BootInfo) -> Self {
-        // The NONOS loader's, installed by the boot path when x1 held one.
+        // those of The NONOS loader, installed by the boot path when x1 held one.
         let loader = crate::boot::handoff::get_handoff();
         Self {
             memory: builders::memory(info),
             cpus: builders::cpus(info),
             console: EarlyConsole::Uart(info.uart.base),
-            // A UEFI loader's GOP framebuffer when it handed one over; QEMU's
+            // The GOP framebuffer of a UEFI loader when it handed one over; QEMU
             // -kernel boot has none, and display comes up through virtio-gpu.
             framebuffer: loader.and_then(|h| h.framebuffer()).map(|fb| Framebuffer {
                 base: fb.ptr,

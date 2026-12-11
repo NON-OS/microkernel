@@ -61,7 +61,7 @@ pub use tss::{Tss, TssEntry};
 
 // Hardware (1-based) IST slot numbers, matching the TSS fill in
 // `PerCpuGdt::init` (the custom `Tss::set_ist` indexes `ist[index - 1]`).
-// The x86_64 crate's `Entry::set_stack_index` takes a 0-based index and
+// The x86_64 crate `Entry::set_stack_index` takes a 0-based index and
 // adds 1 internally, so IDT gates pass `*_IST_INDEX - 1`.
 pub const NMI_IST_INDEX: u16 = IST_NMI as u16;
 pub const DF_IST_INDEX: u16 = IST_DOUBLE_FAULT as u16;

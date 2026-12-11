@@ -32,7 +32,7 @@ pub(super) fn start(
     affinity: u64,
     stack_top: u64,
 ) -> Result<(), &'static [u8]> {
-    // The release addresses are in the tree's order, the index the roster's.
+    // The release addresses are in the order of the tree, the index those of the roster.
     let release = roster::tree_index(index).and_then(|at| info.cpu_release.get(at).copied());
     match release.flatten() {
         Some(word) => release_parked(info, index, affinity, stack_top, word),

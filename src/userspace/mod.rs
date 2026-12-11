@@ -24,7 +24,7 @@
  * real userspace. The CI grep gate in `nonos-ci/run-static-checks.sh` rejects
  * any new directory here whose name ends in `_service`.
  *
- * The network stack, the applications, the desktop, input and the platform's
+ * The network stack, the applications, the desktop, input and the platform
  * services are declared in their own files, by path, so their modules keep
  * their places under `crate::userspace`.
  */

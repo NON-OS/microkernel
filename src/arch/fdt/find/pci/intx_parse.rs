@@ -23,10 +23,10 @@ use super::find::host;
 use super::intx::{IntxMap, IntxRoute, MAX_INTX};
 use super::intx_entry::entry;
 
-/// The ECAM host's `interrupt-map`, or `None` when it has none and INTx is
+/// The ECAM host `interrupt-map`, or `None` when it has none and INTx is
 /// not wired at all. Every entry must name a GIC SPI, level-high or rising
 /// edge (the only SPI triggers a GIC has); anything else refuses the map,
-/// since one wrong entry routes a device's interrupt to another's line.
+/// since one wrong entry routes a device interrupt to the line of another.
 pub fn interrupt_map(fdt: &Fdt) -> Result<Option<IntxMap>, FdtError> {
     let Some(node) = host(fdt)? else { return Ok(None) };
     let Some(map) = fdt.property(&node, b"interrupt-map")? else { return Ok(None) };

@@ -60,12 +60,12 @@ fn clone_entries(
     let dst_ptr = (dst_phys.as_u64() + KERNEL_SPACE_START) as *mut PageTable;
 
     for i in 0..count {
-        // SAFETY: src_phys is the parent's PML4 or a table reached from one of its
-        // present entries; dst_phys is the child's PML4 or a table this walk
+        // SAFETY: src_phys is the parent PML4 or a table reached from one of its
+        // present entries; dst_phys is the child PML4 or a table this walk
         // allocated and linked into it. Adding KERNEL_SPACE_START converts physical
         // to kernel virtual address. A new table is linked before it is filled and
         // a leaf is copied only after its frame reference is taken, so on any error
-        // the child's teardown sees exactly the tables and references it holds.
+        // the teardown of the child sees exactly the tables and references it holds.
         unsafe {
             let src_entry = *(*src_ptr).entry(i);
             if !src_entry.is_present() {

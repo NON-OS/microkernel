@@ -23,8 +23,8 @@ pub(super) fn init_arch_framebuffer(handoff: &KernelHandoff) {
         ArchSpecificHandoff::X86_64 { v1 } => {
             init_framebuffer(v1);
         }
-        // A UEFI loader's GOP framebuffer, from its handoff in x1, when one
-        // started the kernel. Else a Raspberry Pi's firmware drives the
+        // The GOP framebuffer of a UEFI loader, from its handoff in x1, when one
+        // started the kernel. Else the firmware of a Raspberry Pi drives the
         // display and gives its framebuffer when asked; elsewhere the display
         // comes up later as a virtio-gpu device.
         #[cfg(target_arch = "aarch64")]

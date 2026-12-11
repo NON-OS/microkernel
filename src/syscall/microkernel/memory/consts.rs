@@ -25,12 +25,12 @@ pub(super) const PROT_EXEC: u32 = 0x4;
 /// the mapping and never handed out (MmapVa::reserve_guarded), so a stack
 /// that overruns it faults instead of writing into its neighbour.
 pub(super) const MAP_GUARDED: u32 = 0x100;
-/// Every bit MkMmap's flags argument may carry; any other is refused.
+/// Every bit the flags argument of MkMmap may carry; any other is refused.
 pub(super) const KNOWN_FLAGS: u32 = PROT_READ | PROT_WRITE | PROT_EXEC | MAP_GUARDED;
 
 /// Whether MkMmap refuses `flags` for a mapping at `addr` (0: the kernel
 /// picks). Refused:
-/// - an unknown bit, so a caller's mistake shows and a later flag cannot
+/// - an unknown bit, so the mistake of a caller shows and a later flag cannot
 ///   change what it meant;
 /// - MAP_GUARDED at a named address: guards are for a range the allocator
 ///   chooses;

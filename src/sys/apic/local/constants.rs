@@ -68,7 +68,7 @@ pub(in crate::sys::apic) const TIMER_MODE_PERIODIC: u32 = 1 << 17;
 // installed during interrupts init.
 pub const TIMER_VECTOR: u8 = 0x20;
 
-// LVT entries beyond the four above, present only when the version register's
+// LVT entries beyond the four above, present only when the version register
 // max-LVT field reaches them: CMCI (max LVT >= 6), thermal (>= 5) and
 // performance counters (>= 4). In x2APIC mode an absent one is an absent MSR,
 // and writing it faults, so each is guarded by that field.

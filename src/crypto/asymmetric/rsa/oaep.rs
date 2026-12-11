@@ -64,7 +64,7 @@ pub fn oaep_encrypt(public_key: &RsaPublicKey, plaintext: &[u8]) -> CryptoResult
 }
 
 // SAFETY: This implementation uses constant-time validation to prevent
-// Manger's attack, which exploits timing differences in padding validation.
+// The attack of Manger, which exploits timing differences in padding validation.
 // All error conditions are accumulated and checked at the end.
 pub fn oaep_decrypt(private_key: &RsaPrivateKey, ciphertext: &[u8]) -> CryptoResult<Vec<u8>> {
     let k = private_key.bits / 8;

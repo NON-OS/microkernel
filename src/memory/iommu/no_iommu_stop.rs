@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The refusal decided with the posture, carried out once the kernel can draw
-//! it. The posture is decided right after paging, when the loader's mapping of
-//! the panel is gone and the kernel's is not made yet, so a stop there said
-//! why only on serial and left the loader's "Starting" on the panel. Held
+//! it. The posture is decided right after paging, when the loader mapping of
+//! the panel is gone and the kernel is not made yet, so a stop there said
+//! why only on serial and left the loader "Starting" on the panel. Held
 //! here, it is carried out as the framebuffer is mapped, still before any
 //! process, a driver among them, can exist.
 

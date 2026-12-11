@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! An SD host's registers as `sdhci_stop` reaches them: one byte at a time,
-//! within the span mapped when the host was added, and the kernel's clock.
+//! An SD host registers as `sdhci_stop` reaches them: one byte at a time,
+//! within the span mapped when the host was added, and the clock of the kernel.
 
 use super::sdhci_stop::Window;
 
@@ -34,7 +34,7 @@ impl Regs {
 impl Window for Regs {
     fn read8(&mut self, off: u64) -> Option<u8> {
         // SAFETY: inside the span `note_sd_host` mapped as device memory for
-        // the kernel's lifetime.
+        // the lifetime of the kernel.
         (off < self.span).then(|| unsafe { core::ptr::read_volatile((self.va + off) as *const u8) })
     }
 

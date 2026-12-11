@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Every entropy source there is, hashed into one seed. RDSEED, RDRAND and
-//! the entropy capsule's held bytes go into one SHA-256 with cycle-counter
-//! jitter and this CPU's stack and counter, so a weak source is covered by
-//! the others. It fails closed below 32 bytes counted, the capsule's counting
+//! the held bytes of the entropy capsule go into one SHA-256 with cycle-counter
+//! jitter and this CPU stack and counter, so a weak source is covered by
+//! the others. It fails closed below 32 bytes counted, the capsule counting
 //! for at most half.
 
 use alloc::vec::Vec;

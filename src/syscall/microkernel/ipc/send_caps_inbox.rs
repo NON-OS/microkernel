@@ -18,9 +18,9 @@ use crate::capabilities::caps_to_bits;
 use crate::services::registry::caller_may_write_inbox;
 use crate::syscall::caps::current_caps_or_default;
 
-/// Whether this caller may write straight into `dest`'s own inbox with
+/// Whether this caller may write straight into `dest` inbox with
 /// MkIpcSendToPid. That inbox is where every endpoint `dest` serves is read,
-/// so the send passes each one's gate, as a send by name would; checking
+/// so the send passes the gate of each one, as a send by name would; checking
 /// none of them let a capsule without Network reach net.sockets by its pid.
 pub(super) fn caller_satisfies_inbox(dest: u32) -> bool {
     let held = caps_to_bits(&current_caps_or_default().permissions);

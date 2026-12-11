@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /* Running the model fetcher for the caller, as a tool capsule runs: through
- * the verified path, parented to the caller so it drains the fetcher's
+ * the verified path, parented to the caller so it drains the fetcher
  * output and can stop it, with `argv` (NUL-separated words) as its argv.
- * Its caps are its Capsule.mk's; no FileSystem, so it reads nothing on disk. */
+ * Its caps are those of its Capsule.mk; no FileSystem, so it reads nothing on disk. */
 
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -38,9 +38,9 @@ pub(in super::super) const CAPS: u64 = Capability::CoreExec.bit()
     | Capability::Crypto.bit()
     | Capability::StreamImport.bit();
 
-/* The fetcher's pid; ENOENT if not built in, ENETDOWN on a no-network boot,
+/* The pid of the fetcher; ENOENT if not built in, ENETDOWN on a no-network boot,
  * EPERM when its signed artifacts do not verify, EBUSY while one runs. Who
- * may start it is MkToolRun's bound alone (tool_capsules/bound.rs): a
+ * may start it is MkToolRun bound alone (tool_capsules/bound.rs): a
  * launcher, or a caller holding every capability it installs. */
 pub(crate) fn run_for_caller(argv: &[u8]) -> Result<u32, i64> {
     if ELF.is_empty() {

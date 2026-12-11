@@ -34,7 +34,7 @@ pub(crate) const ORDER: [Phase; PHASES] = [
 ];
 
 /*
- * One launch: the capsule's name, its pid once it has one, and the clock at
+ * One launch: the capsule name, its pid once it has one, and the clock at
  * each phase it reached. A phase is kept the first time it is reached, so a
  * later syscall or frame does not move the mark.
  */

@@ -21,7 +21,7 @@ use super::super::consts::PAGE_SIZE;
 use super::map_loop::MapOps;
 use super::rollback_mapped_pages;
 
-/// The kernel's steps for `map_loop`.
+/// The steps of the kernel for `map_loop`.
 pub(super) struct Kernel {
     pub(super) base: u64,
     pub(super) perms: PagePermissions,

@@ -20,7 +20,7 @@ use super::uncached::{uncached_free, uncached_owns};
 
 /// Return a run to the pool that handed it out. `false` when no pool owns it,
 /// so the caller frees it to the general allocator; a pool run must never go
-/// there, since its frames stay reserved in the allocator's bitmap. A pool
+/// there, since its frames stay reserved in the bitmap of the allocator. A pool
 /// run the pool refuses stays marked handed out: a leak, said on the log,
 /// rather than one frame handed to two devices.
 pub(in crate::hardware::broker::dma) fn give_back(addr: u64, pages: usize) -> bool {

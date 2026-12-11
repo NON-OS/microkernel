@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Whether the machine has a device of one family, from the broker's list.
+//! Whether the machine has a device of one family, from the list of the broker.
 
 use super::classify_device::classify_device;
 use super::family::HardwareFamily;

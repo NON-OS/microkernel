@@ -21,7 +21,7 @@ use crate::arch::fdt::property::RegIter;
 use super::node_ref::NodeRef;
 
 impl<'a> Fdt<'a> {
-    /// The node's `reg` entries as its parent bus numbers them.
+    /// The node `reg` entries as its parent bus numbers them.
     pub fn reg(&self, node: &NodeRef) -> Result<Option<RegIter<'a>>, FdtError> {
         Ok(self.property(node, b"reg")?.map(|p| p.reg_iter(node.cells.address, node.cells.size)))
     }

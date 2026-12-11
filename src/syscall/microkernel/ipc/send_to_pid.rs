@@ -23,7 +23,7 @@ use crate::syscall::microkernel::errnos::{ERRNO_BUSY, ERRNO_INVAL, ERRNO_NOENT, 
 
 use super::payload_in::copy_in;
 
-// `MkIpcSendToPid` delivers `buf` to the destination pid's default
+// `MkIpcSendToPid` delivers `buf` to the destination pid default
 // per-process inbox `proc.<pid>`. Used by servers replying to a
 // `MkIpcRecvFrom` caller without going through the named-endpoint
 // registry. The kernel still records the sender in the message

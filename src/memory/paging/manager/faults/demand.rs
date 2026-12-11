@@ -50,7 +50,7 @@ impl PagingManager {
         }
 
         /*
-         * Charge the page to the faulting thread group's demand budget, which
+         * Charge the page to the demand budget of the faulting thread group, which
          * its threads share. A runaway capsule is refused here and ended by
          * the fault path instead of exhausting physical memory.
          */

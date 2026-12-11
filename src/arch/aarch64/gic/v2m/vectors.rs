@@ -20,7 +20,7 @@ use super::super::state::dist_base;
 use super::super::{configure_spi, disable_irq, enable_irq};
 use super::state::V2M;
 
-/// Hand out `out.len()` of the frame's SPIs, each set edge triggered as a
+/// Hand out `out.len()` of the SPIs of the frame, each set edge triggered as a
 /// message is, and left disabled until `enable`.
 pub fn bind(out: &mut [Vector]) -> Result<(), MsiError> {
     let mut guard = V2M.lock();
@@ -48,7 +48,7 @@ pub fn enable(vectors: &[Vector]) {
 }
 
 /// Disabled, and cleared of any message that landed after the device was
-/// told to stop, before it is handed out again: the next owner's first
+/// told to stop, before it is handed out again: the next owner first
 /// interrupt is its own.
 pub fn unbind(vectors: &[Vector]) {
     let dist = GicDistributor::new(dist_base());

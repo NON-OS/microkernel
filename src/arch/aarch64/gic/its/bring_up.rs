@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Bringing the ITS up: LPIs on at the boot CPU's redistributor, the ITS's
+//! Bringing the ITS up: LPIs on at the boot the redistributor of CPU, the ITS
 //! tables and queue given to it while it is off, then one collection mapped
 //! to that redistributor, which every LPI is delivered through.
 

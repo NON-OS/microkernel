@@ -29,9 +29,9 @@ use super::process_of::same_process;
  * For keep_at_exit, under the gate: every surface `group` owns loses its
  * frames. One another process still attaches becomes an orphan held by the
  * dying tables until they are freed, and its frames are returned for
- * that teardown to leave alone. A DMA run's frames are the broker's, given
+ * that teardown to leave alone. The frames of a DMA run are those of the broker, given
  * back through it, never page by page: none of a surface over its
- * owner's own grant, and none of any grant a thread of the group holds.
+ * the grant of owner, and none of any grant a thread of the group holds.
  */
 pub(super) fn orphan_owned(group: u32, tables: u64) -> Vec<PhysAddr> {
     let dma: Vec<(u32, u64, u64)> = crate::hardware::broker::dma::grant_ranges()
@@ -63,12 +63,12 @@ pub(super) fn orphan_owned(group: u32, tables: u64) -> Vec<PhysAddr> {
 }
 
 /*
- * The group's own orphans whose frames its tables may still map: a pin it
+ * The orphans of the group whose frames its tables may still map: a pin it
  * unmapped in part while another process mapped it (unmap_rule.rs). Each
  * frame not yet listed to free is left alone by the teardown and freed with
  * the orphan, once no other process maps it and the tables are gone, as an
  * orphan the exit makes is; one in a DMA run a thread of the group holds
- * is left alone too, and is the broker's to free. Freed by the teardown, a
+ * is left alone too, and is the broker to free. Freed by the teardown, a
  * frame the compositor still read was handed out again under its view.
  */
 fn hold_own_orphans(group: u32, tables: u64, dma: &[(u32, u64, u64)]) -> Vec<PhysAddr> {

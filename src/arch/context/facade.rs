@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 // Arch-neutral PCB->user dispatcher. The scheduler calls this; each
-// arch's `context::switch_*_pcb` does the real work (kernel stack
+// arch `context::switch_*_pcb` does the real work (kernel stack
 // install, address space, FPU, eret/sret/iretq). Helpers do not return
 // on the user-entry / resume paths; the kernel-thread resume path on
 // x86 returns normally.

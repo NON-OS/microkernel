@@ -18,7 +18,7 @@
 /// piece is written.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StoreError {
-    /// The span's end does not fit in an address.
+    /// The end of the span does not fit in an address.
     Overflow,
     /// A page of the span has no 4 KiB leaf in the address space.
     Unmapped,

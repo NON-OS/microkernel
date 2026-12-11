@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Runs `f` with interrupts masked and restores the caller's mask afterwards, so
+// Runs `f` with interrupts masked and restores the mask of the caller afterwards, so
 // a nested scope does not re-enable them early. This goes through `ArchOps`,
 // which every architecture implements: the previous form ran `f` untouched
 // anywhere but x86_64, meaning a critical section on another architecture

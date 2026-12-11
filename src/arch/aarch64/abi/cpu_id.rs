@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/// This CPU's hardware id: its packed affinity, all four levels, the value
+/// The hardware of this CPU id: its packed affinity, all four levels, the value
 /// the GIC compares and the descriptors are filled from (`local_id`). It
 /// used to leave Aff3 out, so on a part with Aff3 set it matched no
 /// descriptor. Not an index (`cpu::cpu_id` is).

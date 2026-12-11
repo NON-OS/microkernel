@@ -27,7 +27,7 @@ use crate::fs::blockfs::FileStream;
 
 /*
  * The longest stream name: its slash, then a file name that leaves room in
- * a directory entry's 56 bytes for its mark's `.partial`. A longer one
+ * the 56 bytes of a directory entry for its mark `.partial`. A longer one
  * could never be marked, so it is refused before a byte is sealed.
  */
 pub(super) const NAME_MAX: usize = 1 + 56 - b".partial".len();
@@ -75,7 +75,7 @@ pub(super) static LIVE: Mutex<Option<Live>> = Mutex::new(None);
 
 /// Whether a fed import is in memory now: its blocks are written and not
 /// yet in any file, so a reclaim must wait (reclaim.rs). Asked with no
-/// volume hold taken, as begin takes this lock before the volume's.
+/// volume hold taken, as begin takes this lock before those of the volume.
 pub(in super::super) fn streaming() -> bool {
     crate::smp::lock_responsive(&LIVE).is_some()
 }

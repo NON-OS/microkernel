@@ -18,7 +18,7 @@
 // In x2APIC mode the MMIO window is disabled and the registers are
 // model-specific registers: MSR = 0x800 + (offset >> 4).
 //
-// The mode is the firmware's unless the machine forces another. Real UEFI
+// The mode is the firmware unless the machine forces another. Real UEFI
 // firmware frequently hands off in x2APIC already, and that is kept: leaving
 // x2APIC would need a pass through the disabled state, and a part with an id
 // above 0xFE needs x2APIC anyway. The one switch made here is the other way:
@@ -59,7 +59,7 @@ pub(in crate::sys::apic) fn detect_mode() {
     LAPIC_X2.store(x2, Ordering::Release);
 }
 
-/// Bring an AP's own APIC into the mode the boot CPU chose. INIT leaves the
+/// Bring the APIC of an AP into the mode the boot CPU chose. INIT leaves the
 /// mode as firmware set it, which need not match, and the only legal way out
 /// of x2APIC is through disabled; `plan::base_transition` gives the writes.
 pub(in crate::sys::apic) fn enter_mode_on_ap() {

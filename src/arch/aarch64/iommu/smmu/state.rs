@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The driver's one unit, behind one lock. The broker takes its own lock
+//! The one unit of the driver, behind one lock. The broker takes its own lock
 //! first and never the other way round; nothing here calls back out.
 
 use spin::{Mutex, Once};
@@ -64,7 +64,7 @@ pub fn in_service_phandle() -> Option<u32> {
 
 impl Smmu {
     /// The stream `device` reaches this unit as, or `None` when nothing
-    /// sends it here: a PCI function outside segment 0 or the tree's
+    /// sends it here: a PCI function outside segment 0 or the tree
     /// `iommu-map`, or a stream past what the table covers.
     pub(super) fn stream(&self, device: DeviceAddress) -> Option<u32> {
         let sid = match device {

@@ -17,7 +17,7 @@
 use super::super::state;
 use super::device::Ns16550;
 
-/// Longer than the 16550's 16-byte FIFO, so a full one drains in one pass,
+/// Longer than the 16550 16-byte FIFO, so a full one drains in one pass,
 /// and finite, so a receiver that keeps reporting data cannot hold the hart.
 const DRAIN_LIMIT: usize = 64;
 

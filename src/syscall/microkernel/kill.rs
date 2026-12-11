@@ -37,8 +37,8 @@ pub fn sys_kill(pid: u64, sig: u64) -> i64 {
     let process = crate::process::current_process_id().unwrap_or(0);
     let is_parent = process != 0 && get_parent_pid(target) == Some(process);
     /*
-     * A foreign supervisor ends the guests it hosts. A guest thread's parent
-     * is its group leader, not the supervisor, so without this a guest's
+     * A foreign supervisor ends the guests it hosts. A guest thread parent
+     * is its group leader, not the supervisor, so without this a guest
      * exit left its threads running, and once the supervisor was gone they
      * ran on with no one to answer their calls.
      */

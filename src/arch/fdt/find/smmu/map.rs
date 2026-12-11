@@ -28,7 +28,7 @@ pub struct MapEntry {
     pub length: u32,
 }
 
-/// A host bridge's `iommu-map` or `msi-map`, with its mask applied to every
+/// A host bridge `iommu-map` or `msi-map`, with its mask applied to every
 /// requester id before it is looked up.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct IommuMap {

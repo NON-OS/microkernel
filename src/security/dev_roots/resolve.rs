@@ -21,7 +21,7 @@ use super::table::TABLE;
 ///
 /// The vendor root is checked by the caller before this is consulted, and the
 /// two sets are never merged. Keeping them separate is what stops an enrolled
-/// key from ever being reported as the vendor's: a bug that collapsed them
+/// key from ever being reported as that of the vendor: a bug that collapsed them
 /// would make locally built code indistinguishable from shipped code in every
 /// attestation the machine produces.
 pub fn authority_for(root: &[u8; 32]) -> Option<Authority> {

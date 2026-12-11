@@ -29,9 +29,9 @@ use super::device::PlatformIrq;
 const EDGE_RISING: u32 = 1;
 const LEVEL_HIGH: u32 = 4;
 
-/// The node's first interrupt when it is a GIC SPI. A line to another
-/// controller (the Pi's legacy ARMC) is not one the broker can route, and a
-/// PPI is a CPU's, not a device's.
+/// The first interrupt of the node when it is a GIC SPI. A line to another
+/// controller (the legacy ARMC of the Pi) is not one the broker can route, and a
+/// PPI is that of a CPU, not those of a device.
 pub(super) fn first_spi(fdt: &Fdt, node: &NodeRef) -> Result<Option<PlatformIrq>, FdtError> {
     let Some(spec) = fdt.interrupt(node, 0)? else {
         return Ok(None);

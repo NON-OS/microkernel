@@ -27,7 +27,7 @@ use super::program_route::program_route;
 // broker manages its own pool over the reserved 0x60..=0x6F range);
 // this helper does the GSI ownership CAS (Free -> Capsule), the
 // RTE construction, and the MMIO write. Trigger and polarity come
-// from `line_mode`: the device's own description when the caller has one,
+// from `line_mode`: the description of the device when the caller has one,
 // then the MADT override, else ISA edge/high below GSI 16 and PCI level/low
 // above. The CAS rolls back
 // if `program_route` fails so a partial MMIO failure cannot strand an

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Reading the loader's memory map, through the direct map.
+//! Reading the memory map of the loader, through the direct map.
 
 use super::map_window::map_window;
 use super::memory::{memory_type, MemoryMap, MemoryMapEntry};

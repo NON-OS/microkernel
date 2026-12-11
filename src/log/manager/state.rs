@@ -42,7 +42,7 @@ impl LogManager {
         }
     }
 
-    /// Overwrite the RAM log and the hash chain's last link.
+    /// Overwrite the RAM log and the last link of the hash chain.
     pub fn wipe(&mut self) {
         self.ram_buffer.wipe();
         for b in self.last_hash.iter_mut() {

@@ -26,14 +26,14 @@
 //! the same `128 + signo` status, then the faulting thread. Nothing outside
 //! the group is touched.
 //!
-//! A foreign guest's thread is left to its supervisor, which owns the guest
+//! The thread of a foreign guest is left to its supervisor, which owns the guest
 //! and ends its whole process itself, as Linux does.
 //!
 //! Two threads of one group may fault at once on two CPUs. The first to
 //! claim the group ends the rest; a later one waits until it is made a
 //! zombie and then leaves the CPU the way a thread killed from another CPU
 //! does, so no thread is torn down twice at once. The wait answers TLB
-//! shootdowns, since it runs with interrupts masked and the claimant's
+//! shootdowns, since it runs with interrupts masked and the claimant
 //! teardown of the shared address space may wait on this CPU. A claim names
 //! its claimant: if the claimant ends before it finishes (an outside MkKill),
 //! its claim goes with it (`release_claims_of`, from teardown), and a waiting
@@ -49,15 +49,15 @@ use crate::process::core::{Pid, ProcessState, PROCESS_TABLE};
 /// The groups a fault is ending now: (tgid, the thread ending it).
 static ENDING: Mutex<Vec<(Pid, Pid)>> = Mutex::new(Vec::new());
 
-/// End the calling thread's process on a fault, with `128 + signo`.
+/// End the process of the calling thread on a fault, with `128 + signo`.
 pub fn end_group_on_fault(signo: u8) -> ! {
     end_group_on_exception(signo, signo as i32 + 128)
 }
 
 /// The same, from an x86 exception handler: a native process ends whole
-/// with `128 + signo`; a foreign guest's thread ends alone with `guest_code`,
+/// with `128 + signo`; the thread of a foreign guest ends alone with `guest_code`,
 /// the code that handler has always given it, which its supervisor reads
-/// (capsule_linux's `signo_of`).
+/// (capsule_linux `signo_of`).
 pub fn end_group_on_exception(signo: u8, guest_code: i32) -> ! {
     let status = signo as i32 + 128;
     let Some(pid) = crate::process::current_pid() else {
@@ -67,7 +67,7 @@ pub fn end_group_on_exception(signo: u8, guest_code: i32) -> ! {
     if tgid == 0 || crate::process::foreign::supervisor_of(pid).is_some() {
         super::exit_and_yield(guest_code, true)
     }
-    // Wait for the group's claim, or for the claimant to end this thread.
+    // Wait for the claim of the group, or for the claimant to end this thread.
     while !claim(tgid, pid) {
         if !alive(pid) {
             super::park::park(pid)
@@ -128,7 +128,7 @@ fn claim(tgid: Pid, me: Pid) -> bool {
     }
 }
 
-/// A thread ending gives up any claim it held, so a group's claim never
+/// A thread ending gives up any claim it held, so the claim of a group never
 /// outlives its claimant. Called by teardown once the thread is a zombie.
 pub(super) fn release_claims_of(pid: Pid) {
     crate::smp::lock_responsive(&ENDING).retain(|&(_, c)| c != pid);

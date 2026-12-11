@@ -19,7 +19,7 @@ use crate::arch::fdt::find::iommus::Iommus;
 use crate::arch::fdt::find::platform::{PlatformDevice, PlatformKind};
 use crate::hardware::broker::described::{BusWindow, Described, DescribedIommus, Interface};
 
-/// GENET is described but not published: the broker has to stop a device's
+/// GENET is described but not published: the broker has to stop a device
 /// DMA when its capsule lets go, and there is no public specification of
 /// its registers to write that stop from.
 pub(super) fn described_from(p: &PlatformDevice) -> Option<Described> {
@@ -30,8 +30,8 @@ pub(super) fn described_from(p: &PlatformDevice) -> Option<Described> {
         PlatformKind::GenetV5 => return None,
     };
     let dma = p.dma.map(|w| BusWindow { bus_base: w.bus_base, cpu_base: w.cpu_base, size: w.size });
-    // The Pi 4's eMMC2 is the only SDHCI on the allowlist, and its clock is
-    // the firmware's to say.
+    // The the eMMC2 of Pi 4 is the only SDHCI on the allowlist, and its clock is
+    // the firmware to say.
     let clock_hz = match p.kind {
         PlatformKind::Sdhci => firmware::clock_rate(firmware::CLOCK_EMMC2).unwrap_or(0),
         _ => 0,

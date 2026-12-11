@@ -20,13 +20,13 @@ use crate::hardware::broker::dma::types::DmaMapError;
 use crate::hardware::broker::dma::va;
 use crate::memory::addr::PhysAddr;
 
-// Reserve user VA + install page table entries, from the holder's window
+// Reserve user VA + install page table entries, from the holder window
 // a failure gives the range back. The caller frees physical frames;
 // this layer owns only the VA/page state. The zeroing went through the
 // caches. A coherent or write-combining grant is flushed first, so its non
 // write-back mapping does not read memory the zeroing left behind in a dirty
 // line; so is every grant where devices need not snoop, or the device would
-// read the frames' last owner's data, and a dirty zero line evicted later
+// read the frames' last owner data, and a dirty zero line evicted later
 // would land on what the device wrote.
 pub(super) fn install(
     pid: u32,

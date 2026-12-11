@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * An exiting process's surfaces between keep_at_exit and the slot release
+ * An exiting process surfaces between keep_at_exit and the slot release
  * (K15b), pure. keep_at_exit decided which frames to keep from the attach
  * records it saw; an attach after it, before release_owned_by_pid dropped
  * the slots, mapped frames the exit then freed. From keep_at_exit on, those
@@ -39,7 +39,7 @@ pub(crate) fn admits<H: PartialEq>(list: &Closing<H>, handle: H) -> bool {
     !list.iter().any(|(_, h)| *h == handle)
 }
 
-/// `pid`'s slots are gone, their handles stale: its entries go too.
+/// `pid` slots are gone, their handles stale: its entries go too.
 pub(crate) fn forget<H>(list: &mut Closing<H>, pid: u32) {
     list.retain(|(p, _)| *p != pid);
 }

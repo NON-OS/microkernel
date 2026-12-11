@@ -26,11 +26,11 @@ use crate::services::lifecycle::transport;
 
 /// Held across a whole write. A write covering part of an LBA reads it,
 /// changes the covered bytes and writes it back; two such writes to one LBA
-/// at once would each write back the other's bytes as they were.
+/// at once would each write back the bytes of the other as they were.
 static WRITE_LOCK: Mutex<()> = Mutex::new(());
 
 /// Write `data` at 512-byte sector `sector`. The request is mapped onto the
-/// namespace's LBAs and cut into commands the capsule takes; a part of an
+/// namespace LBAs and cut into commands the capsule takes; a part of an
 /// LBA at either end is read, patched and written back whole.
 pub fn write_blocks(sector: u64, data: &[u8]) -> Result<(), DriverNvmeError> {
     let _caller = gate_call()?;

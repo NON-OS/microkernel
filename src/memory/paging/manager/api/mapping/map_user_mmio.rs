@@ -40,7 +40,7 @@ pub fn map_user_mmio(
     let base = PagePermissions::USER | PagePermissions::READ | PagePermissions::WRITE;
     // A prefetchable BAR the broker lets the driver write-combine (its
     // mmio/cache.rs and memory_type.rs): PWT alone, PAT index 1, once every
-    // CPU's PAT has it; not DEVICE, which forbids the merging asked for.
+    // The PAT of CPU has it; not DEVICE, which forbids the merging asked for.
     let permissions = if write_combining && crate::arch::write_combining::write_combining_ready() {
         base | PagePermissions::WRITE_THROUGH
     } else {

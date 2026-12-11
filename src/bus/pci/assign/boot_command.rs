@@ -19,7 +19,7 @@
 //! Master never set. A function firmware left mastering is stopped, so an
 //! engine it left armed (a PXE NIC still receiving) masters nothing until
 //! a driver has stopped it and turned Bus Master on through its claim. A
-//! display keeps the bit as found: the firmware's scanout, which the boot
+//! display keeps the bit as found: the scanout of the firmware, which the boot
 //! console draws on, reads through it. kernel_proofs::bus::boot_command.
 
 pub(super) const IO_SPACE: u16 = 1 << 0;

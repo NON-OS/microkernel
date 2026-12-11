@@ -50,7 +50,7 @@ impl Hypervisor {
     }
 
     // Anything outside the table reads as unknown rather than as bare metal:
-    // a corrupted memo must never switch a guest's paravirt paths off silently
+    // a corrupted memo must never switch the paravirt of a guest paths off silently
     // into the paths that assume real hardware.
     pub const fn from_code(code: u8) -> Self {
         match code {

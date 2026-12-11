@@ -36,8 +36,8 @@ pub(in crate::hardware::broker) mod ids {
     /// id so it never tries to drive a non-xHCI USB host.
     pub(in crate::hardware::broker) const USB_HOST_XHCI: u32 = 0x0071;
     /// A platform GPIO community controller enumerated from ACPI. The input
-    /// driver claims the community a touchpad's GpioInt names and maps its
-    /// MMIO window to poll the pad's interrupt status register.
+    /// driver claims the community the GpioInt names of a touchpad and maps its
+    /// MMIO window to poll the interrupt status register of the pad.
     pub(in crate::hardware::broker) const GPIO_CTRL: u32 = 0x0080;
     pub(in crate::hardware::broker) const OTHER: u32 = 0xFFFF;
 }
@@ -60,7 +60,7 @@ pub fn classify_pci(class: u8, subclass: u8, progif: u8) -> Class {
         (0x01, 0x08) => ids::BLOCK, // NVMe
         (0x01, _) => ids::BLOCK,
         // An SD host controller: on Atom-class laptops the soldered eMMC,
-        // the machine's only disk, sits behind one.
+        // the only disk of the machine, sits behind one.
         (0x08, 0x05) => ids::BLOCK,
         // Network
         (0x02, _) => ids::NETWORK,

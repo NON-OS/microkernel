@@ -18,9 +18,9 @@ use super::distributor::GicDistributor;
 use super::enable::disable_irq;
 use super::state::{dist_base, version};
 
-/// Set an SPI's trigger. The line is disabled first: changing a trigger
+/// Set the trigger of an SPI. The line is disabled first: changing a trigger
 /// while the interrupt is enabled is UNPREDICTABLE, so the caller enables
-/// it again once its handler is in place. SGIs and PPIs are the kernel's
+/// it again once its handler is in place. SGIs and PPIs are the kernel
 /// and are not configured here.
 pub fn configure_spi(intid: u32, edge: bool) -> Result<(), &'static str> {
     if !(32..=1019).contains(&intid) {

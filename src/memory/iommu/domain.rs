@@ -20,7 +20,7 @@ use super::domain_id::DomainId;
 use super::error::IommuError;
 
 /// Owned handle for an IOMMU translation domain. Dropping the handle
-/// destroys the domain: every device still attached is denied, the domain's
+/// destroys the domain: every device still attached is denied, the domain
 /// translations are invalidated, and its table frames go back to the
 /// allocator. A domain that cannot be freed keeps its id and its tables so
 /// nothing reuses them, and the drop says so.
@@ -41,7 +41,7 @@ impl IommuDomain {
     }
 
     /// Bind a device to this domain so its DMA transactions translate
-    /// through this domain's page tables.
+    /// through the page tables of this domain.
     pub fn attach_device(&self, device: DeviceAddress) -> Result<(), IommuError> {
         backend::attach_device(self.id, device)?;
         super::posture::report_if_identity_moved();

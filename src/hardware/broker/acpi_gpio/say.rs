@@ -22,7 +22,7 @@ use crate::sys::serial;
 use super::p2sb::sbreg_bar;
 
 /// One `[GPIO]` line naming the controller, so `log GPIO` shows on one
-/// photo which layout the touchpad's interrupt line will be read through.
+/// photo which layout the interrupt line of the touchpad will be read through.
 pub(super) fn say(ctl: &GpioController, what: &str) {
     let hid: alloc::string::String =
         ctl.hid.iter().take_while(|&&b| b != 0).map(|&b| b as char).collect();

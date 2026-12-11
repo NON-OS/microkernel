@@ -24,7 +24,7 @@ const TAG_INFO: u32 = 0x00FFCC00;
 const TAG_STAGE: u32 = 0x00AAAAAA;
 
 /* "[tag] msg" to the serial port as one write under its lock, so another
- * CPU's line never lands between the tag and the message (serial/line.rs). */
+ * The line of CPU never lands between the tag and the message (serial/line.rs). */
 fn serial_line(tag: &str, msg: &str) {
     Line::new().str(b"[").str(tag.as_bytes()).str(b"] ").str(msg.as_bytes()).end();
 }

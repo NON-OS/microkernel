@@ -16,7 +16,7 @@
 
 /*
  * The syscalls a process may make, decided once from its token and kept
- * beside it as two bitmaps over the registry's slots. The per-call check is
+ * beside it as two bitmaps over the slots of the registry. The per-call check is
  * then a bit test (`decide`) instead of a walk of the capability tables.
  */
 

@@ -46,7 +46,7 @@ pub(super) fn bind_errno(e: IrqBindError) -> i64 {
 }
 
 /// As `grant_errno`, but a grant a depart took answers ENODEV: the device
-/// is gone, which is not the caller's mistake.
+/// is gone, which is not the mistake of the caller.
 pub(super) fn grant_errno_for(pid: u32, grant_id: u64, e: IrqError) -> i64 {
     match e {
         IrqError::UnknownGrant if crate::hardware::broker::irq::gone::departed(pid, grant_id) => {

@@ -23,7 +23,7 @@ use super::spis::spi_range;
 const KINDS: &[&[u8]] = &[b"arm,gic-v3-its", b"arm,gic-v2m-frame"];
 
 /// The MSI controller at `phandle`, `None` for one this kernel does not drive,
-/// such as a host bridge's own, whose devices then have INTx alone. A node
+/// such as a host bridge, whose devices then have INTx alone. A node
 /// that is not an enabled MSI controller, or one whose window cannot hold its
 /// registers, is refused.
 pub fn controller(fdt: &Fdt, phandle: u32) -> Result<Option<MsiController>, FdtError> {

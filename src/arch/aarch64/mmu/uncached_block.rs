@@ -17,12 +17,12 @@
 //! One 2 MiB block of RAM turned Normal Non-cacheable for the kernel, for
 //! buffers a device that does not snoop shares with a capsule: the capsule
 //! maps them Non-cacheable too, so no side holds a cacheable alias another
-//! side's writes can go stale behind (Arm ARM, DDI 0487, B2: mismatched
-//! memory attributes). The direct map's block changes type; the identity
-//! map's block, which nothing reaches these frames through, goes.
+//! the writes of the side can go stale behind (Arm ARM, DDI 0487, B2: mismatched
+//! memory attributes). The block changes of the direct map type; the identity
+//! the block of map, which nothing reaches these frames through, goes.
 //!
 //! Each change is break-before-make: the old entry made invalid and every
-//! CPU's TLB told before the new one is written. Nothing else lives in the
+//! The TLB of CPU told before the new one is written. Nothing else lives in the
 //! block, which the boot path cut from the reserved DMA pool, so nothing
 //! misses it while it is invalid.
 

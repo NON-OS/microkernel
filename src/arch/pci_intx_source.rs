@@ -16,10 +16,10 @@
 
 use crate::drivers::pci::types::PciDevice;
 
-/// The interrupt source a PCI function's device record carries.
+/// The interrupt source the device record of a PCI function carries.
 ///
-/// x86_64 and riscv64 keep config space's interrupt line, which firmware
-/// assigned. aarch64 resolves the pin through the device tree's
+/// x86_64 and riscv64 keep the interrupt line of config space, which firmware
+/// assigned. aarch64 resolves the pin through the device tree
 /// `interrupt-map` and records zero for a pin the tree does not wire, so
 /// the broker refuses any bind for it rather than guessing a line.
 pub(crate) fn pci_intx_source(dev: &PciDevice) -> u32 {

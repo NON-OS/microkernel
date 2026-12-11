@@ -24,10 +24,10 @@
 //! touching memory.
 //!
 //! The CPU stacks are the `CPU_SLOTS` slots after the first, backed by the
-//! image's stack bank (boot/stack): they are needed before the frame
+//! image stack bank (boot/stack): they are needed before the frame
 //! allocator exists, when the boot CPU starts the others. The first slot is
-//! left empty so that CPU 0's stack, too, runs out into the window and not
-//! below it, where the entry's test would not see it.
+//! left empty so that the stack of CPU 0, too, runs out into the window and not
+//! below it, where the test of the entry would not see it.
 
 use core::sync::atomic::{AtomicBool, Ordering};
 
@@ -59,7 +59,7 @@ fn table_pa(table: *const PageTable) -> u64 {
     super::image_pa(table as u64)
 }
 
-/// Hang the window's tables off level 0, with no stack mapped yet.
+/// Hang the window tables off level 0, with no stack mapped yet.
 ///
 /// # Safety
 /// The boot CPU, building the tables before the MMU is on, as
@@ -75,7 +75,7 @@ pub(super) unsafe fn build() {
     BUILT.store(true, Ordering::Relaxed);
 }
 
-/// Map CPU slot `slot`'s stack onto the 32 KiB at `phys`.
+/// Map CPU slot the stack of `slot` onto the 32 KiB at `phys`.
 ///
 /// # Safety
 /// As for `build`, after it; `phys` page aligned, 32 KiB nothing else maps
@@ -101,7 +101,7 @@ pub(super) fn built() -> bool {
     BUILT.load(Ordering::Relaxed)
 }
 
-/// The window's level 2 table.
+/// The level 2 table of the window.
 ///
 /// # Safety
 /// The caller is the only one editing it: entries below CPU_L3_TABLES were
@@ -114,7 +114,7 @@ fn slot_base(slot: usize) -> u64 {
     STACK_WINDOW + (slot as u64 + 1) * STACK_SLOT
 }
 
-/// The top of CPU slot `slot`'s stack in the window, once the window exists.
+/// The top of CPU slot `slot` stack in the window, once the window exists.
 pub fn cpu_stack_top(slot: usize) -> Option<u64> {
     (slot < CPU_SLOTS && BUILT.load(Ordering::Relaxed)).then(|| slot_base(slot) + STACK_SIZE)
 }

@@ -19,11 +19,11 @@ use super::mmio::{mmio_r32, mmio_w32};
 use super::state::*;
 use core::sync::atomic::Ordering;
 
-/// The APIC id of the CPU that calls this, read from that CPU's own hardware.
+/// The APIC id of the CPU that calls this, read from the hardware of that CPU.
 ///
 /// It is deliberately not `CACHED_ID`. That cache is one global word, written
 /// by whichever CPU initialised the APIC, so every secondary asking which one
-/// it was got the boot CPU's answer. `percpu::init_ap` populates `apic_id`
+/// it was got the boot the answer of CPU. `percpu::init_ap` populates `apic_id`
 /// from here, so every AP recorded 0, and the TLB shootdown then addressed its
 /// IPIs by that field: three rounds all sent to the boot CPU, none to the CPUs
 /// that owed the acknowledgement, and the originator spun to its deadline and

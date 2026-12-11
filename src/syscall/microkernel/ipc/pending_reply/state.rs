@@ -21,21 +21,21 @@ use spin::Mutex;
 
 use super::entry::Entry;
 
-// Each pending entry is the caller's pid, its reply inbox, the call's
+// Each pending entry is the pid of the caller, its reply inbox, the call
 // correlation token and whether the server has dequeued it (entry.rs).
-// Carrying the caller's per-call token lets the redirect-reply path (a service
+// Carrying the caller per-call token lets the redirect-reply path (a service
 // replying via `mk_ipc_send` to its own fixed reply endpoint) stamp the reply
 // with the correlation the caller waits on, so the caller can reject a forged
 // reply (which can only ever carry correlation 0). The pid rides alongside so
-// that same path can wake the caller once the reply is enqueued: a service's
-// reply inbox is owned by pid 0, so the router's own wake is skipped for it.
+// that same path can wake the caller once the reply is enqueued: a service
+// reply inbox is owned by pid 0, so the wake of the router is skipped for it.
 pub(super) static PENDING: Mutex<BTreeMap<u32, VecDeque<Entry>>> = Mutex::new(BTreeMap::new());
 
 // The correlation of the request each server dequeued last, recorded by the
 // receive path and consumed by the reply redirect. Position in the queue
 // cannot pair a reply with its caller: kernel-side senders push no pending
-// entry but their requests still occupy the server's inbox, so every one of
-// them shifted the FIFO and handed some capsule caller's reply to the wrong
+// entry but their requests still occupy the inbox of the server, so every one of
+// them shifted the FIFO and handed the reply of some capsule caller to the wrong
 // call. The token names the request outright. Lock-free fixed table because
 // this is touched on every dequeue, including under held IPC locks.
 const SERVED_SLOTS: usize = 1024;

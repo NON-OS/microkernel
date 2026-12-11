@@ -17,17 +17,17 @@
 //! VMBus through the SynIC. Each call needs Driver.
 //!
 //! - The VMBus core, holding the VMBus root, keeps the bus. It posts the
-//!   bus's messages (`MkHvPost`) and takes the host's (`MkHvRecv`), and takes
+//!   bus messages (`MkHvPost`) and takes the host (`MkHvRecv`), and takes
 //!   the event flags of channels no driver has (`MkHvEvents`). With
 //!   `MkHvChannel` it gives a channel the host offered a record of its own.
-//! - A channel's driver, holding that record, drives its channel alone. It
-//!   posts the channel's open, close and GPADLs (`MkHvPost`), its frames held
-//!   on its record, and takes the host's answers for it (`MkHvRecv`). It also
+//! - The driver of a channel, holding that record, drives its channel alone. It
+//!   posts the channel open, close and GPADLs (`MkHvPost`), its frames held
+//!   on its record, and takes the answers of the host for it (`MkHvRecv`). It also
 //!   takes its event flag (`MkHvEvents`) and signals the host on the
-//!   channel's own connection (`MkHvSignal`).
+//!   the connection of the channel (`MkHvSignal`).
 //!
-//! What the host sends keeps the kernel's table of channels. A withdrawn
-//! channel's record leaves, and pages kept for a released channel go once
+//! What the host sends keeps the kernel table of channels. A withdrawn
+//! channel record leaves, and pages kept for a released channel go once
 //! the host has torn its GPADLs down.
 
 use crate::arch::{
@@ -54,7 +54,7 @@ const PAYLOAD_MAX: usize = HV_MESSAGE_BYTES - 16;
 enum Caller {
     /// The VMBus core, on the root.
     Core(u32),
-    /// A channel's driver, on its record.
+    /// The driver of a channel, on its record.
     Channel(u32),
 }
 
@@ -111,9 +111,9 @@ fn settle_retires() {
     }
 }
 
-/// On the root, one of the bus's messages on `connection`. On a channel's
-/// record, one of its own channel's messages, `connection` 0: the kernel
-/// posts it on the bus's connection.
+/// On the root, one of the messages of the bus on `connection`. On a channel
+/// record, one of the messages of its own channel, `connection` 0: the kernel
+/// posts it on the connection of the bus.
 pub fn sys_hv_post(device_id: u64, connection: u64, ty: u64, buf: u64, len: u64) -> i64 {
     let who = match caller(device_id) {
         Ok(c) => c,
@@ -147,8 +147,8 @@ pub fn sys_hv_post(device_id: u64, connection: u64, ty: u64, buf: u64, len: u64)
 }
 
 /// The oldest message for the caller, header and payload, into `out` (256
-/// bytes): its length, or -EAGAIN when none waits. On the root, the core's;
-/// on a channel's record, the host's answers for that channel.
+/// bytes): its length, or -EAGAIN when none waits. On the root, the core;
+/// on the record of a channel, the answers of the host for that channel.
 pub fn sys_hv_recv(device_id: u64, out: u64) -> i64 {
     let who = match caller(device_id) {
         Ok(c) => c,
@@ -167,9 +167,9 @@ pub fn sys_hv_recv(device_id: u64, out: u64) -> i64 {
     n as i64
 }
 
-/// On the root: VMBus's event flags but for the channels given to drivers,
-/// up to `words` of them, each handed over and cleared. On a channel's
-/// record: one word, 1 if its channel's flag was set, which is cleared.
+/// On the root: VMBus event flags but for the channels given to drivers,
+/// up to `words` of them, each handed over and cleared. On a channel
+/// record: one word, 1 if the flag of its channel was set, which is cleared.
 /// How many words were written.
 pub fn sys_hv_events(device_id: u64, out: u64, words: u64) -> i64 {
     let mut flags = [0u64; HV_EVENT_WORDS];
@@ -194,8 +194,8 @@ pub fn sys_hv_events(device_id: u64, out: u64, words: u64) -> i64 {
     got as i64
 }
 
-/// On the root: signal the host on `connection`. On a channel's record:
-/// signal on the connection the host's offer named, and `connection` must
+/// On the root: signal the host on `connection`. On the record of a channel:
+/// signal on the connection the offer of the host named, and `connection` must
 /// be 0.
 pub fn sys_hv_signal(device_id: u64, connection: u64) -> i64 {
     let connection = match caller(device_id) {
@@ -217,7 +217,7 @@ pub fn sys_hv_signal(device_id: u64, connection: u64) -> i64 {
 }
 
 /// Give the channel the host offered as `relid` a record of its own, for
-/// its driver to claim: the record's id. Only for a relid offered and not
+/// its driver to claim: the record id. Only for a relid offered and not
 /// withdrawn, not already given, of an interface a driver may be given.
 pub fn sys_hv_channel(root: u64, relid: u64) -> i64 {
     if let Err(e) = core(root) {

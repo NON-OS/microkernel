@@ -24,7 +24,7 @@ pub fn handle(frame: InterruptStackFrame, error_code: u64) -> ! {
     let ctx = ExceptionContext::from_frame(&frame);
     emit_fatal_notice_nolock(b"DF", ctx.instruction_pointer);
     stats::increment_exceptions();
-    // Nothing allocated and no lock waited on: a double fault's stack and
+    // Nothing allocated and no lock waited on: the stack of a double fault and
     // heap are suspect, and the panic path is all that is left.
     let mut l = crate::sys::serial::Line::new();
     l.str(b"[PANIC DF] error code ").hex(error_code).str(b" cs=").hex(ctx.code_segment as u64);

@@ -26,7 +26,7 @@ pub(super) struct Bar {
 
 /// Probe the BAR at `offset`, leaving its original value in place.
 ///
-/// The caller must have disabled the device's decoders first: the all-ones
+/// The caller must have disabled the device decoders first: the all-ones
 /// probe makes the device claim a wild address for the moment it is written,
 /// and a device still decoding would answer on it.
 pub(super) fn size_bar(bus: u8, device: u8, function: u8, offset: u8) -> Option<Bar> {

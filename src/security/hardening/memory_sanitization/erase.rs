@@ -29,7 +29,7 @@ pub fn secure_zero(ptr: *mut u8, len: usize) {
     #[cfg(target_arch = "x86_64")]
     /*
      * SAFETY: the caller owns len writable bytes at ptr, which is this
-     * function's own contract; the routine writes exactly that range.
+     * the contract of function; the routine writes exactly that range.
      */
     unsafe {
         super::scrub_asm::nonos_scrub_bytes(ptr, len)

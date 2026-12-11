@@ -19,7 +19,7 @@ use crate::process::current_pid;
 use crate::syscall::microkernel::errnos::{ERRNO_INVAL, ERRNO_NODEV, ERRNO_PERM};
 
 // Only the bound owner may ack; cross-pid ack is rejected by the
-// broker's grant-ownership check.
+// broker grant-ownership check.
 pub fn sys_irq_ack(grant_id: u64) -> i64 {
     let pid = match current_pid() {
         Some(p) => p,

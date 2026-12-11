@@ -55,7 +55,7 @@ fn chosen() -> Option<Chosen> {
     let extended = *EXTENDED.get()?;
     let tree = TREE.get()?;
     let cpu = roster::index_of(mpidr_affinity())?;
-    // The idle lists are in the tree's order, the index the roster's.
+    // The idle lists are in the order of the tree, the index those of the roster.
     let list = tree.cpus.get(roster::tree_index(cpu)?)?.indices();
     let refused = REFUSED.get(cpu)?.load(Ordering::Relaxed);
     let index = pick(tree.states(), list, extended, refused, budget_us(), allow(cpu))?;

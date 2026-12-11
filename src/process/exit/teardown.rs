@@ -62,13 +62,13 @@ pub fn teardown(pid: Pid, exit_code: i32, by_signal: bool) {
     crate::kernel_core::process_spawn::defer_kernel_stack_release(pid);
     super::reap_log::record(pid, pcb.parent_pid(), exit_code, pcb.thread_group_id() != pid);
     /*
-     * A thread's inbox carries its replies, not output a parent drains: it
+     * The inbox of a thread carries its replies, not output a parent drains: it
      * goes now. Kept, every finished worker took a slot of the 64 and could
-     * push out a real child's stdout before its parent read it.
+     * push out the stdout of a real child before its parent read it.
      */
     let group = pcb.thread_group_id();
     /*
-     * A Linux guest's threads are the personality's to end: Linux lets a
+     * The threads of a Linux guest are the personality to end: Linux lets a
      * main thread exit while the others run on. Read before the foreign row
      * goes below.
      */
@@ -88,9 +88,9 @@ pub fn teardown(pid: Pid, exit_code: i32, by_signal: bool) {
         super::group::end_members(pid, exit_code);
     }
     /*
-     * A terminal's runs of the Linux personality, and a run a capsule launched
+     * A terminal runs of the Linux personality, and a run a capsule launched
      * to serve it, end with it: nothing else can read or answer them. This pid
-     * is a zombie already, so a run's own teardown cannot come back for it.
+     * is a zombie already, so the teardown of a run cannot come back for it.
      */
     crate::userspace::capsule_linux::end_runs_of(pid);
 }

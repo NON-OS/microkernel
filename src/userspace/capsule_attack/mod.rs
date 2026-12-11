@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The attack suite's capsule: it tries what an attacker would, each attempt
-//! one it holds no right to, and prints the kernel's answer to each on the
+//! The capsule of the attack suite: it tries what an attacker would, each attempt
+//! one it holds no right to, and prints the answer of the kernel to each on the
 //! serial line for nonos-ci/attack_suite_check.py to judge. Development
 //! images only (the selftest profile).
 

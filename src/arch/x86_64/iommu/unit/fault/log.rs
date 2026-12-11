@@ -18,7 +18,7 @@ use super::reason::{bdf_text, is_interrupt, reason_text};
 use super::record::FaultRecord;
 use crate::sys::serial::Line;
 
-/// One line per record, built whole so another CPU's output cannot splice
+/// One line per record, built whole so the output of another CPU cannot splice
 /// into it. The device reads as bus:device.function; the raw source id follows
 /// because the DMAR device scopes key on that form. An interrupt request
 /// carries its remapping table index where a DMA fault carries the page.

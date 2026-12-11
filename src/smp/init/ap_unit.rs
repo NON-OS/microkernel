@@ -44,7 +44,7 @@ pub(super) fn start(
     /*
      * `Starting` must be visible before INIT can land. A shootdown that reads
      * this cpu as `Offline` skips it on the strength of INIT emptying its TLB
-     * after that round's page-table write (`shootdown::select`); were the
+     * after that round page-table write (`shootdown::select`); were the
      * store still buffered when INIT went out, the AP could cache an entry
      * the round then never flushes.
      */

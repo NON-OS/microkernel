@@ -49,7 +49,7 @@ pub fn spawn_driver_virtio_scsi_capsule() -> Result<(), SpawnError> {
         attestation_trailer: DRIVER_VIRTIO_SCSI_ATTESTATION_BYTES,
         target_triple: TARGET_TRIPLE,
         // CoreExec for its own pid (a stray reply is dropped, not
-        // answered), Mmio for the modern transport's regions, Dma for the
+        // answered), Mmio for the regions of the modern transport, Dma for the
         // ring, the request and the buffer; no Pio (the legacy window is
         // never used) and no Irq (polled).
         requested_caps: Capability::CoreExec.bit()

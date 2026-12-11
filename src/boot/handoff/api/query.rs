@@ -35,7 +35,7 @@ pub fn total_memory() -> u64 {
 }
 
 /*
- * Whether the boot menu's "Install NONOS" started this boot. False with no
+ * Whether the boot menu "Install NONOS" started this boot. False with no
  * handoff: a kernel that cannot read the request runs as it always does.
  */
 pub fn install_requested() -> bool {

@@ -16,8 +16,8 @@
 
 use crate::memory::addr::PhysAddr;
 
-/// With the root's own ASID: written bare, every root ran as ASID 0 and a
-/// switch flushed nothing, so one process could hit another's entries.
+/// With the ASID of the root: written bare, every root ran as ASID 0 and a
+/// switch flushed nothing, so one process could hit the entries of another.
 #[inline(always)]
 pub(super) unsafe fn switch(root: PhysAddr) {
     crate::arch::aarch64::mmu::asid::switch_root(root.as_u64());

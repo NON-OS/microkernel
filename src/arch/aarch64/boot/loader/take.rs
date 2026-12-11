@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Taking the handoff while the MMU is off and physical addresses are what the
-//! CPU reads: copied into the kernel's own memory, which moves with it to the
-//! high half, where the loader's page would not be mapped.
+//! CPU reads: copied into the memory of the kernel, which moves with it to the
+//! high half, where the page of the loader would not be mapped.
 
 use core::mem::size_of;
 

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where the kernel reads the loader's memory map. Pure, so the host proofs
+//! Where the kernel reads the memory map of the loader. Pure, so the host proofs
 //! hold it.
 //!
 //! The map was read at its physical address, through the low identity

@@ -22,7 +22,7 @@ use crate::memory::addr::PhysAddr;
 /* A surface window inside a range that is being unmapped. */
 pub(super) struct Window {
     pub base: u64,
-    /* The surface's frame list, by page index from `base`. */
+    /* The frame list of the surface, by page index from `base`. */
     pub frames: Vec<PhysAddr>,
     /* Owner and handle when the project unmaps a window others still map. */
     pub orphan: Option<(u32, SurfaceHandle)>,

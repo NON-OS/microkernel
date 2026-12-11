@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The model fetcher's ELF, identity certificate, signed manifest and
+ * The ELF of the model fetcher, identity certificate, signed manifest and
  * attestation trailer, baked at build time. Empty when the feature is off,
  * so the run below refuses by name and spawns nothing.
  */

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A Linux run's served endpoint, registered for it and held to the capsule
+//! The served endpoint of a Linux run, registered for it and held to the capsule
 //! its SERVES row names (serve_rule.rs, held_gate.rs).
 
 use alloc::string::String;

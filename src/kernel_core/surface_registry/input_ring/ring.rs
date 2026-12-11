@@ -57,7 +57,7 @@ pub(super) static INPUT_CONSUMER_READY: AtomicBool = AtomicBool::new(false);
 ///   slot 0: a ps2 port read succeeded (the PIO grant is live)
 ///   slot 1: reached serving loop      slot 2: i2c-HID touchpad found
 ///   slot 3: i8042 produced a byte     slot 4: bound i2c controller (index+1)
-///   slot 5: the i2c bind was probe-confirmed by the touchpad's ACK
+///   slot 5: the i2c bind was probe-confirmed by the touchpad ACK
 ///   slot 6: raw non-empty touchpad report read (pre-decode, grows per report)
 ///   slot 7: the touchpad acknowledged RESET (wake handshake confirmed)
 pub const KIND_DIAG_BASE: u16 = 0xFE00;

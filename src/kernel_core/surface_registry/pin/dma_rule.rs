@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* A DMA run's frames are the broker's: exit_owned.rs takes them
- * off an orphan's per-page free list. Pure: kernel_proofs::dma_surface. */
+/* The frames of a DMA run are the broker: exit_owned.rs takes them
+ * off an orphan per-page free list. Pure: kernel_proofs::dma_surface. */
 
 extern crate alloc;
 
 use alloc::vec::Vec;
 
-/// The grant's frames taken out of a page orphan's free list, by `page`:
-/// they are the broker's, freed through its pool, never page by page.
+/// The frames of the grant taken out of the free list of a page orphan, by `page`:
+/// they are those of the broker, freed through its pool, never page by page.
 pub(crate) fn strip<T>(free: &mut Vec<T>, page: impl Fn(&T) -> u64, start: u64, len: u64) {
     let end = start.saturating_add(len);
     free.retain(|f| !(start <= page(f) && page(f) < end));

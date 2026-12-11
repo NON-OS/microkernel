@@ -72,7 +72,7 @@ pub unsafe fn return_to_usermode(frame: *const InterruptFrame) -> ! {
         use core::sync::atomic::{AtomicU32, Ordering};
         static FIRST_ENTRY_SHOWN: AtomicU32 = AtomicU32::new(0);
         if FIRST_ENTRY_SHOWN.fetch_add(1, Ordering::Relaxed) < 64 {
-            // One write, so another CPU's line never lands inside it.
+            // One write, so the line of another CPU never lands inside it.
             let pid = crate::process::current_pid().unwrap_or(0) as u64;
             let mut l = crate::sys::serial::Line::new();
             l.str(b"[USER-FIRST] pid=").hex(pid).str(b" rip=").hex(f.rip).end();
@@ -142,7 +142,7 @@ pub unsafe extern "C" fn sysret_to_usermode(rip: u64, rsp: u64, rflags: u64, ret
 // Restore a captured CPL=3 user context and iretq into user mode.
 //
 // `ctx` points at a `UserContext` whose first 160 bytes are laid out
-// to match the trap-entry trampoline's pushed frame:
+// to match the pushed frame of the trap-entry trampoline:
 //
 //     offset    field
 //     ------    ---------
@@ -170,13 +170,13 @@ pub unsafe extern "C" fn sysret_to_usermode(rip: u64, rsp: u64, rflags: u64, ret
 // fs_base / gs_base at offsets 160 / 168 are present in `UserContext`
 // but not used by this restore path.
 //
-// The function builds the CPU's iretq 5-tuple on the current kernel
+// The function builds the CPU iretq 5-tuple on the current kernel
 // stack from the saved frame, restores the GPRs, performs `swapgs`
 // when returning to CPL=3, and `iretq`s. Caller invariants:
 //   - TSS.RSP0 must already be the next user-mode trap stack
 //     (`gdt::set_kernel_stack(cpu, kernel_stack_top)` is the producer
 //     and is called by the scheduler before this function).
-//   - CR3 must already be the target capsule's address space.
+//   - CR3 must already be the address space of the target capsule.
 //   - Caller is responsible for FPU restore.
 #[unsafe(naked)]
 #[no_mangle]

@@ -24,7 +24,7 @@ use super::dispatch_fn::dispatch_syscall;
 
 // Public router entry. Bumps counters, dispatches, and audits when the
 // handler marks the result for audit. Permission-denied (errno EPERM=1)
-// is counted separately so the cap boundary's drop reasons are visible
+// is counted separately so the drop reasons of the cap boundary are visible
 // without a separate logging layer.
 pub(crate) fn handle_syscall_dispatch(
     syscall: SyscallNumber,

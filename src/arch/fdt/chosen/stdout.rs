@@ -20,7 +20,7 @@ use crate::arch::fdt::parser::Fdt;
 
 impl<'a> Fdt<'a> {
     /// The console `/chosen` names, and the options after its `:` (such as
-    /// `115200n8`), which may be empty. The path may be an alias, as the Pi's
+    /// `115200n8`), which may be empty. The path may be an alias, as the Pi
     /// `serial0:115200n8` is.
     pub fn stdout(&self) -> Result<Option<(NodeRef<'a>, &'a [u8])>, FdtError> {
         let Some(chosen) = self.find_path(b"/chosen")? else {

@@ -28,7 +28,7 @@ use core::sync::atomic::Ordering;
  * deadline that had just been inserted, found the process still Running and
  * woke nothing, and the process then went Sleeping with no deadline left; or
  * a waker transitioned the process, dropped the lock, the process ran and
- * slept again, and the waker's late remove took the new deadline. Either way
+ * slept again, and the late remove of the waker took the new deadline. Either way
  * the process slept until an explicit wake that for a timed wait never
  * comes: the input router parked like this in a 1 ms receive and drained no
  * input again.

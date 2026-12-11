@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Capsule IPC that never waits (K9's entropy ask): a request posted and
+//! Capsule IPC that never waits (K9 entropy ask): a request posted and
 //! the caller gone on, and the replies that have landed taken on a later
-//! call. `round_trip`'s checks, split where it would wait: the capsule
+//! call. `round_trip` checks, split where it would wait: the capsule
 //! alive and its generation captured at the post, and a reply taken under
 //! another generation refused as stale. Matching the request id is the
-//! caller's, which decodes the reply in place, so its payload is wiped when
+//! those of caller, which decodes the reply in place, so its payload is wiped when
 //! the message drops (C8).
 
 extern crate alloc;
@@ -31,7 +31,7 @@ use super::transport::TransportError;
 use crate::ipc::nonos_channel::IpcMessage;
 use crate::ipc::nonos_inbox;
 
-/// `request` into `state`'s capsule's inbox from `sender_name`, the
+/// `request` into `state` capsule inbox from `sender_name`, the
 /// capsule woken; the generation it went to.
 pub fn post(
     request: &[u8],
@@ -56,7 +56,7 @@ pub fn post(
 }
 
 /// The next reply landed in `reply_inbox`, None when none waits; refused as
-/// stale when `state`'s capsule is no longer the generation `gen_at_send`.
+/// stale when `state` capsule is no longer the generation `gen_at_send`.
 pub fn landed(
     reply_inbox: &str,
     state: &CapsuleState,

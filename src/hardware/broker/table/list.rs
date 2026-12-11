@@ -54,7 +54,7 @@ pub fn contains(device_id: u64) -> bool {
     TABLE.read().iter().any(|r| r.device_id == device_id)
 }
 
-/// The device's bus kind and class.
+/// The device bus kind and class.
 pub(in crate::hardware::broker) fn kind_of(device_id: u64) -> Option<(u8, u32)> {
     TABLE.read().iter().find(|r| r.device_id == device_id).map(|r| (r.bus_kind, r.class))
 }
@@ -63,12 +63,12 @@ pub(in crate::hardware::broker) fn flags_of(device_id: u64) -> Option<u32> {
     TABLE.read().iter().find(|r| r.device_id == device_id).map(|r| r.flags)
 }
 
-/// The device's PCI base class; None for a device the table does not hold.
+/// The PCI base class of the device; None for a device the table does not hold.
 pub(in crate::hardware::broker) fn class_of(device_id: u64) -> Option<u8> {
     TABLE.read().iter().find(|r| r.device_id == device_id).map(|r| r.pci_class)
 }
 
-/// Whether the device's DMA snoops the CPU's caches; false for a device the
+/// Whether the DMA of the device snoops the caches of the CPU; false for a device the
 /// table does not hold, which is then treated as the safer case.
 pub(in crate::hardware::broker) fn dma_coherent(device_id: u64) -> bool {
     let table = TABLE.read();

@@ -13,12 +13,12 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The personality started by a terminal, as that terminal's own child, to
+//! The personality started by a terminal, as the child of that terminal, to
 //! run a Qwen tier in the terminal rather than in a window. A small fixed set
 //! of slots, each with endpoints of its own, holds these runs; the process in
 //! a slot is private from its first instruction and ends with its terminal.
 //! A terminal may instead ask for a tier in its own window (`window`), which
-//! is queued for init as the store's runs are and is not the terminal's.
+//! is queued for init as the runs of the store are and is not that of the terminal.
 
 mod admit;
 mod exit;

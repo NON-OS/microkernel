@@ -39,7 +39,7 @@ impl PagingManager {
         let mapping = self.mappings.get_mut(&page_addr).ok_or(PagingError::PageNotMapped)?;
 
         // A protection change is not a memory-type change. Rebuilt from the
-        // caller's permissions alone, a register page loses DEVICE and NO_CACHE
+        // caller permissions alone, a register page loses DEVICE and NO_CACHE
         // and is remapped as cached RAM: gathered, merged and read ahead.
         let memory = PagePermissions::NO_CACHE
             .union(PagePermissions::WRITE_THROUGH)

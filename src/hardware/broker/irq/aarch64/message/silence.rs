@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Stopping the function from writing a bind's messages, before the
+//! Stopping the function from writing the messages of a bind, before the
 //! controller is told to drop them. Best effort: a function gone from
 //! config space writes nothing either.
 

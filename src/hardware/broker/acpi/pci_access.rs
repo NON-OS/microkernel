@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! PCI_Config regions: the kernel's own configuration path, reads of any
+//! PCI_Config regions: the configuration path of the kernel, reads of any
 //! function, writes only to one no other capsule claimed and never to a
-//! bridge's routing or bus mastering (rule::bridge_write).
+//! bridge routing or bus mastering (rule::bridge_write).
 
 use super::error::RegionError;
 use super::bridge_log::refused;

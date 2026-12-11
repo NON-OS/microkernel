@@ -23,7 +23,7 @@ use crate::kernel_core::process_spawn::capsule_spawn::SpawnError;
 pub enum LoadError {
     Manifest,
     TrustAnchor,
-    /// An endpoint name the image reserves, or outside the publisher's own.
+    /// An endpoint name the image reserves, or outside the publisher.
     ReservedName,
     /// The ELF read from the store is empty: never a missing feature (B-02).
     EmptyImage,
@@ -36,11 +36,11 @@ pub enum LoadError {
     /// The caller already has as many live children, or sits as deep in its
     /// ancestry, as a spawned process may.
     Limit,
-    /// A local-form spawn whose tag is not this machine's, over this image
+    /// A local-form spawn whose tag is not that of this machine, over this image
     /// and these caps, under a local-build root enrolled this session.
     NotLocalBuild,
     /// A local-form spawn asking for a bit outside LOCAL_CEILING.
     BeyondCeiling,
-    /// A local-form spawn whose file root is not a path inside the caller's.
+    /// A local-form spawn whose file root is not a path inside that of the caller.
     FileRoot,
 }

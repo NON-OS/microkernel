@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Each interface's own way to stop all DMA, from its specification. Every
+//! The way of each interface to stop all DMA, from its specification. Every
 //! access is 32 bits wide, which each of the three permits for every
 //! register, and every wait is bounded.
 
@@ -22,8 +22,8 @@
 const SPINS: u32 = 10_000_000;
 
 fn read(at: u64) -> u32 {
-    // SAFETY: `at` is inside the device's first register window, which
-    // `register` mapped as Device memory for the kernel's lifetime.
+    // SAFETY: `at` is inside the first register window of the device, which
+    // `register` mapped as Device memory for the lifetime of the kernel.
     unsafe { core::ptr::read_volatile(at as *const u32) }
 }
 
@@ -60,7 +60,7 @@ pub(super) fn halt_xhci(regs: u64) -> bool {
     wait(|| read(op + 4) & HALTED != 0)
 }
 
-/// AHCI 1.3.1, 3.1.2: GHC.HR resets the HBA, stopping every port's DMA, and
+/// AHCI 1.3.1, 3.1.2: GHC.HR resets the HBA, stopping the DMA of every port, and
 /// reads 1 until the reset completes.
 pub(super) fn reset_ahci(regs: u64) -> bool {
     const HBA_RESET: u32 = 1 << 0;

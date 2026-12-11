@@ -21,18 +21,18 @@ use super::PAGE_SIZE;
 /// Off the first 16 MiB, where a board whose RAM starts at zero keeps
 /// firmware and the secondary-CPU trampoline.
 const FLOOR: u64 = 0x0100_0000;
-/// The allocator's span, the image, and room for every reserved range.
+/// The span of the allocator, the image, and room for every reserved range.
 const MAX_AVOID: usize = 32;
 
 /// Where the below-4 GiB DMA pool goes. `carved` means it lies inside the
-/// allocator's span, which the caller must then reserve.
+/// allocator span, which the caller must then reserve.
 pub(super) struct LowPool {
     pub(super) base: u64,
     pub(super) pages: usize,
     pub(super) carved: bool,
 }
 
-/// A pool inside the free RAM `available`, clear of the allocator's span
+/// A pool inside the free RAM `available`, clear of the allocator span
 /// `main`, the kernel `image` and every `reserved` range, or, failing that,
 /// one carved from inside `main` (which lies in one free run) clear of the
 /// image and the reservations, at the largest size `dma_size` offers that

@@ -63,7 +63,7 @@ pub(super) fn parse(word: &[u8]) -> Option<u8> {
 /// The run request for tier `index`, as the personality reads it with
 /// `mk_args`: `run`, the shipped program, and `cli`, which asks for the
 /// terminal form of the program rather than its window. The question never
-/// travels here; it goes to the program's stdin.
+/// travels here; it goes to the stdin of the program.
 pub(super) fn argv(index: u8) -> Option<Vec<String>> {
     Some(vec![String::from("run"), package(index)?, String::from("cli")])
 }

@@ -36,7 +36,7 @@ pub extern "C" fn aarch64_ap_entry() -> ! {
         park_outside_roster(cpu::mpidr_affinity())
     };
     // Then, in this function that never returns: every CPU signs with the
-    // boot CPU's key or none does (security::pac). The MMU is already on, from
+    // boot the key of CPU or none does (security::pac). The MMU is already on, from
     // `_aarch64_secondary_start`, and TCR_EL1 does not change after this, so a
     // return address signed here is authenticated where it was signed. The
     // calls above ran with EnIA clear (SCTLR_EL1 reset in start.S), so their
@@ -47,7 +47,7 @@ pub extern "C" fn aarch64_ap_entry() -> ! {
         Ok(None) => {}
         Err(reason) => refuse(b"secondary pointer authentication", reason.as_bytes()),
     }
-    // The keys go into this CPU's per-CPU block, so it is named first.
+    // The keys go into this CPU per-CPU block, so it is named first.
     cpu::percpu::install_here();
     security::pac::bind_this_cpu();
     install_vbar_el1();

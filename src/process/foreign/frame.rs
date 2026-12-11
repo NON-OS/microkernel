@@ -17,7 +17,7 @@
 //! The register frame of one refused syscall, as handed to the supervisor.
 //!
 //! The field order is the System V argument order a `syscall` instruction
-//! leaves behind, so a supervisor reads its guest's arguments without
+//! leaves behind, so a supervisor reads its guest arguments without
 //! knowing anything about this kernel. `pid` and `rip` are here so a
 //! supervisor with several guests can tell them apart and can report where
 //! an unserviceable call came from.
@@ -44,7 +44,7 @@ pub struct ForeignFrame {
     pub arg3: u64,
     pub arg4: u64,
     pub arg5: u64,
-    /// The instruction after the guest's `syscall`, for diagnostics.
+    /// The instruction after the guest `syscall`, for diagnostics.
     pub rip: u64,
 }
 

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Print the first sixteen bytes the CPU will fetch at the user RIP.
-//! Reads are routed through the directmap from the leaf's physical
+//! Reads are routed through the directmap from the leaf physical
 //! base, so the audit never dereferences a user VA. If the loader
 //! mis-laid the segment and the page is mapped USER + executable
 //! but the bytes are wrong, this is the line that catches it before

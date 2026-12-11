@@ -16,7 +16,7 @@
 
 use super::dedicated::{trampoline, VerifyCall};
 
-/// The caller's SP is kept on the verify stack itself, below its top,
+/// The SP of the caller is kept on the verify stack itself, below its top,
 /// and taken back from there: x19 would do, but the asm cannot name a
 /// callee-saved register the compiler may be using. BLR through x16 lands
 /// on the `bti c` the trampoline starts with.
@@ -25,7 +25,7 @@ pub(super) unsafe fn call_on_stack(call: &VerifyCall, stack_top: usize) -> i32 {
     // SAFETY: `stack_top` is the top of VERIFY_STACK, which the caller
     // holds locked, so nothing else runs on it; it is 16-byte aligned
     // below. The trampoline is an extern "C" function that returns, the
-    // C ABI's caller-saved registers are declared clobbered, and SP is
+    // C ABI caller-saved registers are declared clobbered, and SP is
     // restored from the slot written before the call.
     unsafe {
         core::arch::asm!(
@@ -37,7 +37,7 @@ pub(super) unsafe fn call_on_stack(call: &VerifyCall, stack_top: usize) -> i32 {
             "blr x16",
             "ldr x9, [sp]",
             "mov sp, x9",
-            // x10 is rounded down in place and x16 is the callee's to
+            // x10 is rounded down in place and x16 is the callee to
             // use, so both are declared written.
             inout("x10") stack_top => _,
             inout("x16") trampoline as unsafe extern "C" fn(*const VerifyCall) -> i32 as usize => _,

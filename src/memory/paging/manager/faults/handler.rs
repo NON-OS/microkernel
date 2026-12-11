@@ -57,7 +57,7 @@ impl PagingManager {
 }
 
 // A demand fill puts a zeroed page where nothing was mapped. Named on the
-// serial log so a fill that lands where code or a peer's page belonged is
+// serial log so a fill that lands where code or the page of a peer belonged is
 // visible at the moment it happens, not only at the fault it causes later.
 fn log_demand_fill(virtual_addr: VirtAddr, error_code: u64) {
     let pid = crate::process::current_pid().unwrap_or(0);

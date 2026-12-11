@@ -33,15 +33,15 @@ pub fn install_on_cpu() -> Result<(), &'static str> {
     Ok(())
 }
 
-/// The tick on a secondary. The timer's interrupt is a PPI, banked per CPU,
+/// The tick on a secondary. The timer interrupt is a PPI, banked per CPU,
 /// and its one handler slot was filled by the boot CPU in `install_on_cpu`;
 /// registering it again failed as already claimed, which refused every
-/// secondary at this step. A secondary checks the boot CPU's registration,
+/// secondary at this step. A secondary checks the boot the registration of CPU,
 /// then enables its own PPI and arms its own timer.
 ///
 /// "Its own" is where the enable lands. On a GICv3, `gic::enable_irq` sends an
 /// INTID below 32 to `frames::this_cpu()`, the redistributor frame this CPU
-/// recorded in `init_gic_cpu`, and sets GICR_ISENABLER0 in that frame's SGI
+/// recorded in `init_gic_cpu`, and sets GICR_ISENABLER0 in that frame SGI
 /// page (RD_base + 0x10000); a GICD write for an SGI or PPI is RAZ/WI under
 /// affinity routing. On a GICv2 the write is GICD_ISENABLER0, which is banked
 /// per CPU. `aarch64_ap_entry` calls this only after `init_gic_cpu` returned

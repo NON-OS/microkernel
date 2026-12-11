@@ -18,7 +18,7 @@ use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::limits::{DEFAULT_ADDRESS_CELLS, DEFAULT_SIZE_CELLS, MAX_CELLS};
 use crate::arch::fdt::property::Property;
 
-/// A bus's `#address-cells` and `#size-cells`: how its children's `reg` and
+/// A bus `#address-cells` and `#size-cells`: how its children `reg` and
 /// its own `ranges` are laid out.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Cells {

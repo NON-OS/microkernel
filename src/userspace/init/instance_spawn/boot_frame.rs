@@ -38,7 +38,7 @@ const DESKTOP_SHELL: &str = "desktop_shell";
 /// window.
 ///
 /// Delivery is retried until it lands or a wall-clock deadline passes, not a
-/// fixed number of yields. The instance's `proc.<pid>` inbox is created by its
+/// fixed number of yields. The instance `proc.<pid>` inbox is created by its
 /// install and the shell must be up to be the sender, but on real hardware
 /// either can lag the spawn return; a fixed count of bare yields resolves in
 /// microseconds on a lightly loaded scheduler, so it gave up before the instance

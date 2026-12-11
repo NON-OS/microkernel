@@ -33,7 +33,7 @@ pub fn invalidate_all(unit: &RemapUnit, ecap: u64) -> Result<(), VtdError> {
     invalidate_iotlb_global(unit, ecap)
 }
 
-/// One domain's IOTLB entries, by whichever path the unit is on.
+/// One the IOTLB entries of the domain, by whichever path the unit is on.
 pub fn invalidate_iotlb_domain(unit: &RemapUnit, ecap: u64, did: u16) -> Result<(), VtdError> {
     if queue::is_live(unit) {
         flush_write_buffer(unit)?;

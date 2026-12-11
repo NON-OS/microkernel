@@ -31,10 +31,10 @@ pub(crate) struct Preflighted {
     /// The publisher-signed identity of manifest and image, checked by
     /// `verify_with_publisher`.
     pub capsule_id: [u8; 32],
-    /// BLAKE3 of the verified manifest's namespace: whose bound machine keys
+    /// BLAKE3 of the namespace of the verified manifest: whose bound machine keys
     /// the capsule may derive, if the vendor root proved it.
     pub namespace_hash: [u8; 32],
-    /// Spawned from the system's own namespace.
+    /// Spawned from the namespace of the system.
     pub system: bool,
 }
 

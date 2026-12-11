@@ -40,7 +40,7 @@ pub unsafe fn map(
     })
 }
 
-/// `Ok` only once the unit has dropped every TLB entry the domain's ASID
+/// `Ok` only once the unit has dropped every TLB entry the domain ASID
 /// held, so the caller may scrub and reuse the frames behind the range.
 pub fn unmap(domain: DomainId, iova: u64, size: usize) -> Result<(), IommuError> {
     with(|smmu| {

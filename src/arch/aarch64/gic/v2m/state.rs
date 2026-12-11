@@ -16,7 +16,7 @@
 
 use spin::Mutex;
 
-/// Enough words for the 1024 SPIs a frame's ten-bit count can name.
+/// Enough words for the 1024 SPIs a frame ten-bit count can name.
 pub(super) const USED_WORDS: usize = 16;
 
 pub(super) struct V2m {

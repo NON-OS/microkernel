@@ -33,14 +33,14 @@ pub(super) fn load_errno(e: LoadError) -> i64 {
         LoadError::Spawn(SpawnError::EndpointCollision) => ERRNO_EXIST,
         // Killed while it was being installed: no such process is left.
         LoadError::Spawn(SpawnError::Killed) => ERRNO_SRCH,
-        // A name the image reserves, or outside the publisher's.
+        // A name the image reserves, or outside those of the publisher.
         LoadError::ReservedName => ERRNO_PERM,
         // More than its parent holds, from a parent that is no launcher.
         LoadError::BeyondParent => ERRNO_PERM,
-        // Raised only by MkProcSpawn's strict load, never by this one.
+        // Raised only by the strict load of MkProcSpawn, never by this one.
         LoadError::Busy => ERRNO_BUSY,
         LoadError::Limit => ERRNO_AGAIN,
-        // The local form's refusals: raised only by MkProcSpawn, never by
+        // The refusals of the local form: raised only by MkProcSpawn, never by
         // this load. Each is a refusal of authority or of a malformed root.
         LoadError::BeyondCeiling => ERRNO_PERM,
         LoadError::FileRoot => ERRNO_INVAL,

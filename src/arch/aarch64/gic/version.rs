@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /// The two GIC architectures the kernel drives. GICv2 covers GIC-400, the
-/// Raspberry Pi 4's; GICv3 covers GICv4 parts too, which add only virtual
+/// those of Raspberry Pi 4; GICv3 covers GICv4 parts too, which add only virtual
 /// interrupt features this kernel does not use.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GicVersion {

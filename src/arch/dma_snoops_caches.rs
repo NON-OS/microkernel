@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/// Whether every device's DMA snoops the CPU's caches, so a buffer the CPU
+/// Whether the DMA of every device snoops the caches of the CPU, so a buffer the CPU
 /// wrote through a write-back mapping is what the device reads.
 ///
 /// x86_64: yes, for every request without the No Snoop attribute, which a
@@ -27,8 +27,8 @@ pub(crate) const fn dma_snoops_caches() -> bool {
     cfg!(target_arch = "x86_64")
 }
 
-/// Whether a PCI function's DMA snoops: always on x86_64, as above; on
-/// aarch64 as the tree's host bridge says; on riscv64 as before, until its
+/// Whether the DMA snoops of a PCI function: always on x86_64, as above; on
+/// aarch64 as the host bridge of the tree says; on riscv64 as before, until its
 /// host bridge is read the same way.
 pub(crate) fn pci_dma_coherent() -> bool {
     #[cfg(target_arch = "aarch64")]
@@ -38,9 +38,9 @@ pub(crate) fn pci_dma_coherent() -> bool {
 }
 
 /// Whether an uncached grant needs frames the kernel maps uncached too,
-/// from the broker's uncached pool. On aarch64 a cacheable alias beside a
+/// from the uncached pool of the broker. On aarch64 a cacheable alias beside a
 /// Non-cacheable one is a mismatch of attributes the architecture does not
-/// keep coherent (Arm ARM, DDI 0487, B2); x86_64's PAT handles its own.
+/// keep coherent (Arm ARM, DDI 0487, B2); the PAT of x86_64 handles its own.
 pub(crate) const fn uncached_grants_need_uncached_frames() -> bool {
     cfg!(target_arch = "aarch64")
 }

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The block wire's row of the block layer's table: one disk per unit of
+//! The block wire row of the table of the block layer: one disk per unit of
 //! each endpoint, keyed endpoint << 16 | unit.
 
 use super::super::backend::Backend;

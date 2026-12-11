@@ -19,7 +19,7 @@ use super::icc;
 use super::redistributor;
 use super::state::redist_base;
 
-/// Bring up the calling core's half of a GICv3: find the redistributor frame
+/// Bring up the calling core half of a GICv3: find the redistributor frame
 /// that names it, configure its SGIs and PPIs, and turn on the CPU interface.
 ///
 /// Without its redistributor this CPU can neither wake for SGIs nor enable

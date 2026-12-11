@@ -20,11 +20,11 @@ use super::l1_span::{l2_for, Half};
 use super::{kernel_va, PageAttributes};
 
 /// What the kernel reaches before any driver exists: the console and the
-/// interrupt controller, whose redistributors carry every core's tick, or the
+/// interrupt controller, whose redistributors carry every core tick, or the
 /// Apple AIC in its place.
 pub(super) unsafe fn map_devices(boot_info: &BootInfo) {
     let attrs = PageAttributes::device();
-    // Zero is "absent"; mapped anyway it turns the Pi 4's RAM at 0 Device.
+    // Zero is "absent"; mapped anyway it turns the RAM of the Pi 4 at 0 Device.
     map_device_range(boot_info.uart.base, 1, &attrs);
     map_device_range(boot_info.gic_dist_base, 1, &attrs);
     map_device_range(boot_info.gic_cpu_base, 1, &attrs);
@@ -39,12 +39,12 @@ pub(super) unsafe fn map_devices(boot_info: &BootInfo) {
             map_device_range(event, size, &attrs);
         }
     }
-    // The MSI controller is the interrupt controller's third part: an ITS
+    // The MSI controller is the third part of the interrupt controller: an ITS
     // is two 64 KiB frames, which can straddle a block boundary.
     if let Some((msi, _)) = boot_info.msi {
         map_device_range(msi.base, msi.size, &attrs);
     }
-    // The bridge's I/O window and BAR memory; config space is the mapper's.
+    // The bridge I/O window and BAR memory; config space is that of the mapper.
     map_device_range(boot_info.pci_io_cpu_base, boot_info.pci_io_size, &attrs);
     map_device_range(boot_info.pci_mmio_base, boot_info.pci_mmio_size, &attrs);
     map_device_range(boot_info.rtc_base, BLOCK_2M, &attrs);

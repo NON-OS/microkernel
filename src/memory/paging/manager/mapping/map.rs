@@ -43,8 +43,8 @@ impl PagingManager {
         }
 
         // Each page a process maps costs a record in the kernel heap below. A
-        // process's page is refused while the heap's free space is under the
-        // floor, so what processes map can never leave the kernel's own
+        // the page of the process is refused while the free space of the heap is under the
+        // floor, so what processes map can never leave the kernel
         // allocations nothing: before, a 1 GiB map took the last of the heap
         // and the next kernel allocation took the panic path.
         if crate::memory::heap::sizing::user_page_refused(

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The Mk* syscalls, part 2 of 4, in the registry's order (mk.rs).
+//! The Mk* syscalls, part 2 of 4, in the order of the registry (mk.rs).
 
 use super::mk::e;
 use crate::syscall::abi::AbiEntry;

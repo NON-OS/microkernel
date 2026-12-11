@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! MkSurfaceFenceRelease and MkSurfaceFenceWait: a surface's release fence
+//! MkSurfaceFenceRelease and MkSurfaceFenceWait: a surface release fence
 //! (kernel_core::surface_registry::fence).
 
 use crate::kernel_core::surface_registry::{release_fence, wait_fence};
@@ -25,7 +25,7 @@ use crate::syscall::SyscallResult;
 
 use super::super::surface_ops::{map_err, EINVAL, ESRCH};
 
-/// The caller's process, holding `handle` attached, is done reading it.
+/// The process of the caller, holding `handle` attached, is done reading it.
 pub(in super::super) fn do_fence_release(handle: u64) -> SyscallResult {
     // Surfaces are held by the process, not the thread that asked.
     let Some(holder) = current_pid().map(crate::hardware::broker::holder_of) else {
@@ -37,7 +37,7 @@ pub(in super::super) fn do_fence_release(handle: u64) -> SyscallResult {
     }
 }
 
-/// The caller's process, owning `sid`, waits for its count to pass `seen`.
+/// The process of the caller, owning `sid`, waits for its count to pass `seen`.
 pub(in super::super) fn do_fence_wait(sid: u64, seen: u64, timeout_ms: u64) -> SyscallResult {
     let Some(pid) = current_pid() else {
         return errno(ESRCH);

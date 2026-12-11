@@ -46,7 +46,7 @@ pub(super) fn record_from_pci(device_id: u64, dev: &PciDevice) -> DeviceRecord {
         bars,
     };
     // An IDE channel in compatibility mode, or VBoxVGA, decodes ports no BAR
-    // names; they go in the record so only this function's claimant gets them.
+    // names; they go in the record so the claimant of only this function gets them.
     legacy::attach(&mut record);
     record
 }

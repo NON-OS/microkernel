@@ -65,7 +65,7 @@ pub fn claim(pid: u32, device_id: u64) -> Result<u64, ClaimError> {
         super::scanout::take(device_id);
     }
     // Only now is anything granted against it, so a refusal above leaves no
-    // map, binding or DMA behind for the next claimant's device.
+    // map, binding or DMA behind for the device of the next claimant.
     let admitted = super::pending::admit(pid, device_id, epoch, fresh.as_ref(), covers);
     if covers {
         crate::kernel_core::init::framebuffer::end_takeover();

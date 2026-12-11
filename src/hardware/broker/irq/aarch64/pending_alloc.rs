@@ -20,7 +20,7 @@ use super::pending::{Entry, SLOTS};
 
 static NEXT_GRANT_ID: AtomicU64 = AtomicU64::new(1);
 
-/// A line's slot and its grant id; `None` when full or `intid` is bound.
+/// A line slot and its grant id; `None` when full or `intid` is bound.
 pub(super) fn alloc(
     intid: u32,
     pid: u32,

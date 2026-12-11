@@ -16,7 +16,7 @@
 
 use crate::memory::addr::PhysAddr;
 
-/* Fixed spans tried in turn when the firmware's map gave nothing usable. */
+/* Fixed spans tried in turn when the map of the firmware gave nothing usable. */
 pub(super) fn init_fallback() {
     let regions = [
         (0x100000u64, 0x8000_0000u64),

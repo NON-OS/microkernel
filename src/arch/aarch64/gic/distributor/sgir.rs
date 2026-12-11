@@ -18,7 +18,7 @@ use core::arch::asm;
 
 use super::device::GicDistributor;
 
-/// GICv2's software-generated interrupt register. GICv3 raises SGIs through
+/// GICv2 software-generated interrupt register. GICv3 raises SGIs through
 /// `ICC_SGI1R_EL1` instead.
 const GICD_SGIR: u64 = 0x0F00;
 

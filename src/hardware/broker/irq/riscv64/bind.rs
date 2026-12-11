@@ -23,7 +23,7 @@ use super::pending;
 use super::trampoline;
 
 // PLIC source 0 is reserved by spec; max is platform-dependent but
-// the kernel's registry cap is 1023.
+// the registry cap of the kernel is 1023.
 const SRC_MIN: u32 = 1;
 const SRC_MAX: u32 = 1023;
 // Default priority. PLIC threshold for the owning hart is set to 0

@@ -29,7 +29,7 @@ pub struct Window {
 
 impl Window {
     /// The window at physical `base`. Only bases `map_devices` mapped are
-    /// handed here: the AIC's `core` and `event` windows from `BootInfo`.
+    /// handed here: the AIC `core` and `event` windows from `BootInfo`.
     pub const fn new(base: u64) -> Self {
         Self { base }
     }
@@ -37,8 +37,8 @@ impl Window {
 
 impl Regs for Window {
     fn read(&self, offset: u32) -> u32 {
-        // SAFETY: `base` is one of the AIC's windows, mapped as device memory
-        // for the kernel's lifetime, and `Aic::probe` refused the AIC unless
+        // SAFETY: `base` is one of the windows of the AIC, mapped as device memory
+        // for the lifetime of the kernel, and `Aic::probe` refused the AIC unless
         // every offset it uses lies inside the window the tree gave.
         unsafe { read_volatile(device::<u32>(self.base, u64::from(offset))) }
     }

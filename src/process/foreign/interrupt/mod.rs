@@ -23,7 +23,7 @@
 //! numbered `NR_INTERRUPTED`, and hands that to the supervisor. The answer is
 //! a handler to enter, or anything else to run on exactly where it was. The
 //! kernel stops and holds the thread; what it is stopped for is the
-//! supervisor's.
+//those of ! supervisor.
 
 mod call;
 mod marks;

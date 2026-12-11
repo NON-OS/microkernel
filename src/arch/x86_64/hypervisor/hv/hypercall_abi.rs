@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The hypercall interface's registers (TLFS 3): the control word in RCX,
- * the input in RDX (a page's address, or the value itself for a fast call),
+ * The registers of the hypercall interface (TLFS 3): the control word in RCX,
+ * the input in RDX (the address of a page, or the value itself for a fast call),
  * the output page in R8, and the result in RAX.
  */
 
@@ -37,12 +37,12 @@ pub(super) const fn status(rax: u64) -> u16 {
     rax as u16
 }
 
-/// HvSignalEvent's one input: the connection and the flag in it.
+/// The one input of HvSignalEvent: the connection and the flag in it.
 pub(super) const fn signal_input(connection: u32, flag: u16) -> u64 {
     connection as u64 | (flag as u64) << 32
 }
 
-/// HvPostMessage's input page: connection, reserved, type, size, payload.
+/// The input page of HvPostMessage: connection, reserved, type, size, payload.
 pub(super) const POST_HEADER: usize = 16;
 
 pub(super) fn post_input(page: &mut [u8], connection: u32, ty: u32, payload: &[u8]) -> Option<()> {

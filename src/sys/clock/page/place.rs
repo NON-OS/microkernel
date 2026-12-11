@@ -54,7 +54,7 @@ fn user_counter() -> u64 {
 }
 
 /*
- * Writes the page from the clock's current state, taking its frame the
+ * Writes the page from the current state of the clock, taking its frame the
  * first time. Called after `sys::clock::init`; the values it copies are
  * set there once per boot. Without a frame there is no page, and every
  * capsule reads the clock by syscall.
@@ -93,7 +93,7 @@ pub fn refresh() {
     );
 }
 
-/// Whether `phys` is the clock page's frame, which no address space owns.
+/// Whether `phys` is the frame of the clock page, which no address space owns.
 pub fn is_frame(phys: u64) -> bool {
     let f = FRAME.load(Ordering::Acquire);
     f != 0 && f == phys

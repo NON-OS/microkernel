@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Where a send goes: the endpoint it names, and whether it is an answer
-//! on the sender's own reply port.
+//! on the reply port of the sender.
 
 extern crate alloc;
 
@@ -44,8 +44,8 @@ pub(super) fn redirect_reply(sender_pid: u32, target: &str) -> Redirect {
     Redirect::AsAddressed
 }
 
-// A port number is its owner's; `endpoint.<n>` names only the ids above the
-// port range, the image's numeric reply inboxes, so no name a capsule
+// A port number is that of its owner; `endpoint.<n>` names only the ids above the
+// port range, the numeric reply inboxes of the image, so no name a capsule
 // registers can shadow a port another serves.
 pub(super) fn resolve_send_target(endpoint: u64) -> alloc::string::String {
     let numeric = alloc::format!("endpoint.{}", endpoint);

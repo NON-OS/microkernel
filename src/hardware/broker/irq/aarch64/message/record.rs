@@ -37,13 +37,13 @@ pub(in super::super) struct MessageBind {
     /// Vectors the controller holds for this bind, a bit each.
     pub(super) live: u32,
     /// The doorbell page as the device reaches it, zero until mapped, and
-    /// whether that is an IOVA in the capsule's domain.
+    /// whether that is an IOVA in the domain of the capsule.
     pub(super) doorbell: u64,
     pub(super) confined: bool,
 }
 
 /// Every message bind, under one lock held across each bind and teardown,
-/// which touch the function, the MSI controller and the capsule's domain in
-/// an order that must not interleave. Taken before the IOMMU's lock and the
-/// controller's, never inside either.
+/// which touch the function, the MSI controller and the domain of the capsule in
+/// an order that must not interleave. Taken before the IOMMU lock and the
+//those of / controller, never inside either.
 pub(super) static BINDS: Mutex<[Option<MessageBind>; MAX_BINDS]> = Mutex::new([None; MAX_BINDS]);

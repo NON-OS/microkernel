@@ -72,7 +72,7 @@ fn run(req_ptr: u64) -> Result<i64, i64> {
  * The table admits any caller with CoreExec, IPC and Memory, which every
  * application holds, and the ABI cannot publish an all-of with an any-of. So
  * the handler asks the rest itself: the installer, which may name the new
- * capsule's parent (SpawnBroker), or a program allowed to start children of
+ * capsule parent (SpawnBroker), or a program allowed to start children of
  * its own (ProcessSpawn). A capsule with neither starts nothing, whatever
  * signed bytes it can read.
  */

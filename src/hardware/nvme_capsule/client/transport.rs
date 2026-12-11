@@ -60,7 +60,7 @@ fn map_err(e: transport::TransportError) -> DriverNvmeError {
 }
 
 /// The wire as the leave phase holds it: the same lock, so its request is
-/// never sent behind another caller's or its reply taken by one.
+/// never sent behind another caller or its reply taken by one.
 pub(super) fn wire() -> Wire {
     Wire {
         lock: &TRANSPORT_LOCK,

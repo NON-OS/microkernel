@@ -25,7 +25,7 @@ pub(super) fn fault_address() -> u64 {
     Cr2::read_raw()
 }
 
-/// The fault's address, or None when it was a Linux guest's first touch of
+/// The fault address, or None when it was a Linux guest first touch of
 /// a page its supervisor granted lazily, now backed, so the access is retried
 /// with nothing logged (process/foreign/lazy). Only a user data access to a
 /// page not present qualifies.

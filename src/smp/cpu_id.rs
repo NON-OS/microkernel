@@ -21,7 +21,7 @@ use core::sync::atomic::Ordering;
 use super::cpu::apic_to_cpu_id;
 use super::state::CPU_COUNT;
 
-/// Resolved from the interrupt controller's id, not from the per-CPU register.
+/// Resolved from the id of the interrupt controller, not from the per-CPU register.
 /// A `gs:`-relative read would be one load instead of this scan, but it is only
 /// correct while kernel code always runs on the kernel GS base, and this tree
 /// does not yet enforce that: NMI, #NM, #MF, #VE and the keyboard, mouse and
@@ -33,7 +33,7 @@ use super::state::CPU_COUNT;
 /// the one answer that must never be assumed: the current process is tracked
 /// per CPU and every capability check in the syscall layer is keyed on it, so
 /// a CPU quietly claiming to be the boot CPU would read and write another
-/// CPU's current process and be granted its authority.
+/// CPU current process and be granted its authority.
 #[inline]
 pub fn cpu_id() -> usize {
     match resolve() {
@@ -54,7 +54,7 @@ pub(crate) fn try_cpu_id() -> Option<usize> {
     resolve().ok()
 }
 
-/// The descriptor index for this CPU (the arch's dense one), or its APIC id.
+/// The descriptor index for this CPU (the arch dense one), or its APIC id.
 #[inline]
 fn resolve() -> Result<usize, u32> {
     let apic_id = crate::arch::cpu::get_cpu_id();

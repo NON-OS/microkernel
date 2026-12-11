@@ -36,13 +36,13 @@ pub fn sys_irq_wait(grant_id: u64, last_seq: u64, timeout_ms: u64, out_ptr: u64)
         return ERRNO_FAULT;
     }
     // Token before arming: an interrupt that fires after the arm bumps the
-    // caller's wake generation, and the guarded sleep below refuses to sleep
+    // caller wake generation, and the guarded sleep below refuses to sleep
     // through it. Without the token that wake lands on a still-Running
     // process as a no-op, and the caller sleeps out its whole slice with the
     // completion already posted: the lost-wakeup shape again, costing a full
     // timeout per interrupt that races the arm.
     let token = crate::sched::wake_token(pid);
-    // The grants are the process's; the sleeper, and the one woken, is this thread.
+    // The grants are those of the process; the sleeper, and the one woken, is this thread.
     let holder = crate::hardware::broker::holder_of(pid);
     let armed = match crate::hardware::broker::irq_wait_arm(holder, pid, grant_id) {
         Ok(s) => s,

@@ -39,7 +39,7 @@ impl GicRedistributor {
 
     pub(super) fn write_reg64(&self, offset: u64, value: u64) {
         let addr = device::<u64>(self.base, offset);
-        // SAFETY: `base` is this frame's RD_base, mapped as device memory at
+        // SAFETY: `base` is the RD_base of this frame, mapped as device memory at
         // boot, and `offset` is one of its 64-bit registers.
         unsafe { write_volatile(addr, value) }
     }

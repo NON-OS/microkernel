@@ -17,7 +17,7 @@
 use super::types::Scalar;
 
 impl Scalar {
-    /// Modular inverse via Fermat's little theorem: s^(n-2) mod n
+    /// Modular inverse via Fermat little theorem: s^(n-2) mod n
     pub fn invert(&self) -> Option<Self> {
         let n_minus_2: [u64; 6] = [
             0xECEC196ACCC52971,

@@ -15,11 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Kernel-half clone for a freshly allocated PML4 frame, where the
-//! architecture's user root carries the kernel half at all.
+//! the user root of the architecture carries the kernel half at all.
 //!
 //! The user half (entries 0..255) is zeroed so a new address space
 //! carries no inherited user mappings. The kernel half (entries
-//! 256..511) is copied verbatim from KERNEL_ASID's PML4. Sourcing
+//! 256..511) is copied verbatim from the PML4 of KERNEL_ASID. Sourcing
 //! the half from `self.active_page_table` would be unsafe once the
 //! scheduler runs because that field tracks whatever user CR3 is
 //! currently loaded.

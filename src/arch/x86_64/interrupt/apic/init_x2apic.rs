@@ -17,7 +17,7 @@
 use super::constants::*;
 use super::state::wrmsr;
 
-// Directed-EOI suppression stays off: nothing writes the I/O APIC's EOI
+// Directed-EOI suppression stays off: nothing writes the I/O APIC EOI
 // register, so with it on a level-triggered line would never be released.
 // LINT0 is masked because devices go through the I/O APIC; LINT1 is the PC
 // default NMI input.

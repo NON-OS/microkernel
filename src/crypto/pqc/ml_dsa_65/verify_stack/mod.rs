@@ -16,7 +16,7 @@
 
 use super::ffi;
 
-// PQClean's verify keeps its matrix and vectors on the stack: 57,648 bytes
+// The verify of PQClean keeps its matrix and vectors on the stack: 57,648 bytes
 // at its deepest under QEMU on aarch64, more than a kernel stack has to give.
 // In the kernel it runs on a stack of its own, one call at a time, with
 // interrupts off.

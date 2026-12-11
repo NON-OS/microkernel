@@ -75,7 +75,7 @@ pub(crate) fn run(params: &InstallParams<'_>) -> Result<u32, SpawnError> {
              * A kill tears the process down under the spawn, and the step it
              * broke then fails on its own terms (an endpoint already gone,
              * an address space taken). Say what happened, read before this
-             * spawn's own teardown makes every process here look ended.
+             * spawn teardown makes every process here look ended.
              */
             let e = if super::settle::ended(pid) { SpawnError::Killed } else { e };
             crate::process::exit::teardown(pid, SPAWN_FAILED, false);
@@ -104,7 +104,7 @@ fn finish(params: &InstallParams<'_>, pid: u32) -> Result<(), SpawnError> {
      * The reply inbox was registered unowned above, because its name is needed
      * before a pid exists. Claim it now. An unowned inbox with no entry
      * requirement is one any capsule may write into, which is how a forged
-     * reply gets into somebody else's request and response flow.
+     * reply gets into somebody else request and response flow.
      */
     adopt_endpoint(params.reply_inbox, pid, Capability::IPC.bit())
         .map_err(|_| SpawnError::EndpointCollision)?;
@@ -115,7 +115,7 @@ fn finish(params: &InstallParams<'_>, pid: u32) -> Result<(), SpawnError> {
     super::install_caps::install_caps(pid, caps, params.caps_envelope)?;
     let _kernel_stack = allocate_kernel_stack(pid).map_err(|_| SpawnError::AddressSpace)?;
     let user_rsp = allocate_user_stack(pid).map_err(|_| SpawnError::AddressSpace)?;
-    // Not a failure when absent: the capsule's libc then reads by syscall.
+    // Not a failure when absent: the libc of the capsule then reads by syscall.
     if let Some(asid) = crate::memory::paging::manager::lookup_asid_for_process(pid) {
         let _ = crate::sys::clock::page::map_into(asid);
     }
@@ -125,7 +125,7 @@ fn finish(params: &InstallParams<'_>, pid: u32) -> Result<(), SpawnError> {
         .map_err(|_| super::trace::collided(params.name))?;
     super::spawn_log::emit(params.name, pid, caps, entry);
     /*
-     * Nothing below can fail. The process gets its arguments, and a terminal's
+     * Nothing below can fail. The process gets its arguments, and a terminal
      * run its request and its private mark, here, before it can first run.
      */
     params.gate.record(pid);

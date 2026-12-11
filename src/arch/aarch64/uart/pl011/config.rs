@@ -22,7 +22,7 @@ use super::device::Pl011;
 impl Pl011 {
     pub(crate) fn init(&self, line: Line) {
         let Line::Pl011 { integer, fraction } = line else {
-            // Firmware's speed stands; make sure it can send and receive.
+            // Firmware speed stands; make sure it can send and receive.
             let cr = self.read_reg(UARTCR);
             self.write_reg(UARTCR, cr | CR_UARTEN | CR_TXE | CR_RXE);
             return;

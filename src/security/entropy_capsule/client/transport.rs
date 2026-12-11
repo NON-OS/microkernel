@@ -15,5 +15,5 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 // 0x1_0000_0003 = 4294967299. Distinct from ramfs/keyring/crypto/vfs
-// reply inboxes. The capsule's replies land here; ask::poll drains it.
+// reply inboxes. The replies land of the capsule here; ask::poll drains it.
 pub(crate) const REPLY_INBOX: &str = "endpoint.4294967299";

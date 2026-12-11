@@ -56,10 +56,10 @@ pub(super) fn finalize_teardown(pid: Pid) {
 
 /*
  * The names a process answers by: its endpoints, its reply endpoint and that
- * inbox, and a terminal run's slot. Released the moment it is a zombie, not
+ * inbox, and the slot of a terminal run. Released the moment it is a zombie, not
  * when its tables are freed: the tables wait for every CPU to leave them,
  * which can take a while on a machine with many idle CPUs, and every relaunch
- * in that wait found the dead process's names. It collided on them
+ * in that wait found the names of the dead process. It collided on them
  * (EndpointCollision), was handed to the zombie as a live instance, or was
  * refused a Linux window as busy. A dead process answers nothing, so nothing
  * is lost by dropping them at once. Each step is a no-op the second time.
@@ -68,7 +68,7 @@ pub(super) fn release_names(pid: Pid, pcb: &crate::process::nonos_core::ProcessC
     /*
      * The reply endpoint and its inbox go first, and only while this pid
      * still owns the endpoint (services/registry/reply_owner.rs): the name is
-     * the capsule's, and a relaunch that took it between this call and the
+     those of * the capsule, and a relaunch that took it between this call and the
      * second one, when the tables are freed, would otherwise lose its reply
      * inbox and every answer with it. First, because the per-pid sweep below
      * would drop the endpoint and leave no record of whose the inbox was.
@@ -78,7 +78,7 @@ pub(super) fn release_names(pid: Pid, pcb: &crate::process::nonos_core::ProcessC
     }
     let _ = crate::services::registry::unregister_endpoints_for_pid(pid);
     /*
-     * A terminal run's slot is free for the next run only with both of its
+     * The slot of a terminal run is free for the next run only with both of its
      * endpoints gone, or that run would collide on them.
      */
     crate::userspace::capsule_linux::terminal_run_gone(pid);

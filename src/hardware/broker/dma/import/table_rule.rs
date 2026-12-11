@@ -31,7 +31,7 @@ pub(crate) struct Import {
     pub handle: u64,
     pub iova: u64,
     pub length: u64,
-    /// The surface's frames, as runs, for the quarantine.
+    /// The frames of the surface, as runs, for the quarantine.
     pub runs: Vec<(u64, u64)>,
 }
 
@@ -45,7 +45,7 @@ pub(crate) fn held_by(list: &[Import], pid: u32) -> usize {
     list.iter().filter(|i| i.pid == pid).count()
 }
 
-/// The holder's own import `id`, out of the list.
+/// The import of the holder `id`, out of the list.
 pub(crate) fn take_one(list: &mut Vec<Import>, pid: u32, id: u64) -> Result<Import, UnimportError> {
     let at = list.iter().position(|i| i.id == id).ok_or(UnimportError::Unknown)?;
     if list[at].pid != pid {

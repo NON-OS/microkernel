@@ -23,7 +23,7 @@ pub(super) struct VolumeState {
 }
 
 /*
- * The open volume. A trip lock: its holder keeps it across the disk's round
+ * The open volume. A trip lock: its holder keeps it across the disk round
  * trips and may sleep or be killed there; a holder that never runs again is
  * swept by the next caller. Set or cleared only under the write hold, and
  * nothing keeps a reference into it across a give.
@@ -37,12 +37,12 @@ fn let_go(_: &mut Option<VolumeState>, swept: bool) {
 }
 
 /// A pid handed to a new process: every row the old one left in the
-/// volume's lock goes, a writer's held sectors with it. Runs at purge.
+/// volume lock goes, the held sectors of a writer with it. Runs at purge.
 pub(crate) fn forget_holder(pid: u32) {
     VOLUME.forget(pid);
 }
 
-/// The volume's read cache. Its entries name the volume and the count of
+/// The read cache of the volume. Its entries name the volume and the count of
 /// writes made to it, so another volume, a moved window or any write leaves
 /// nothing to reuse.
 pub(super) static READS: ReadCache = ReadCache::new();

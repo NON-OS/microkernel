@@ -2,7 +2,7 @@
 // Copyright (C) 2026 NONOS Contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! The `tool_capsule!` macro: bake one tool's signed artifacts into the image.
+//! The `tool_capsule!` macro: bake one tool signed artifacts into the image.
 
 /// Build a `ToolCapsule` from its endpoint identity and its binary name. The ELF
 /// path is given explicitly; the cert, manifest, and attestation trailer are

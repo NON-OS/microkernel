@@ -17,7 +17,7 @@
 //! PCCT, the platform communication channel table (ACPI 6.5, 14.1;
 //! recalled, unverified): flags u32 at 36 (bit 0, the platform signals
 //! completion by interrupt), eight reserved bytes, then the subspaces from
-//! 48, each a type u8 and a length u8. A subspace's identifier is its
+//! 48, each a type u8 and a length u8. The identifier of a subspace is its
 //! place in the table, so one this parser cannot read keeps its place as
 //! None. Read-only: nothing here, or anywhere in NONOS, rings a doorbell.
 

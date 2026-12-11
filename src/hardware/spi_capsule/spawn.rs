@@ -48,7 +48,7 @@ pub fn spawn_driver_spi_capsule() -> Result<(), SpawnError> {
         attestation_trailer: DRIVER_SPI_ATTESTATION_BYTES,
         target_triple: TARGET_TRIPLE,
         // It finds, claims and maps its function and polls it: no IRQ, DMA
-        // or PIO. The broker refuses it the firmware's flash.
+        // or PIO. The broker refuses it the flash of the firmware.
         requested_caps: Capability::IPC.bit()
             | Capability::Memory.bit()
             | Capability::DeviceEnum.bit()

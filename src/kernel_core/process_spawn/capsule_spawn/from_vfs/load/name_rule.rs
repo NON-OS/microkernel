@@ -15,11 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Which names a capsule loaded at run time may declare, pure.
-//! A reply inbox `endpoint.<x>.reply` stands for `<x>`. The kernel's own
-//! inboxes, `proc.` and `local.` (a local build's label) are nobody's to
+//! A reply inbox `endpoint.<x>.reply` stands for `<x>`. The kernel
+//! inboxes, `proc.` and `local.` (the label of a local build) are no to
 //! load. A name the image reserves, or
-//! one under it, is its spawn site's namespace's alone, and a family
-//! member's is `systems.nonos.<member>`'s. A publisher's capsule declares
+//! one under it, is its spawn site namespace alone, and a family
+//! member is `systems.nonos.<member>`. The capsule of a publisher declares
 //! only names under its own namespace. kernel_proofs::name_rule.
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -16,7 +16,7 @@
 
 //! The last 64 KiB written to the serial console, kept in memory for a
 //! machine with no serial port (`MkLogTail`): on a standard image, whose
-//! console has only the kernel's lines (`nonos-log-tail`), and a development
+//! console has only the kernel lines (`nonos-log-tail`), and a development
 //! one (`capsule-serial-debug`), never a hardened one. Every byte the
 //! console takes is kept here first, whether or not a UART answers. A byte
 //! arriving while the tail is being read is dropped from the tail, never
@@ -25,8 +25,8 @@
 use spin::Mutex;
 
 pub const CAPACITY: usize = 64 * 1024;
-/// The boot's first bytes, kept for good: drivers say how they came up once,
-/// early, and a long boot's later lines must not push that out of the tail.
+/// The first bytes of the boot, kept for good: drivers say how they came up once,
+/// early, and the later lines of a long boot must not push that out of the tail.
 pub const HEAD: usize = 64 * 1024;
 /// What `latest` can hand back: the head, then the tail.
 pub const KEPT: usize = HEAD + CAPACITY;
@@ -47,7 +47,7 @@ struct Tail {
 static TAIL: Mutex<Tail> = Mutex::new(Tail { bytes: [0; CAPACITY], next: 0, wrapped: false });
 
 /// A hardened image keeps nothing: it is built without either feature, and
-/// its console's lines stay on the console.
+/// the lines of its console stay on the console.
 pub(super) fn keep(b: u8) {
     if !cfg!(any(feature = "nonos-log-tail", feature = "capsule-serial-debug")) {
         return;
@@ -70,7 +70,7 @@ pub(super) fn keep(b: u8) {
     }
 }
 
-/// The boot's first bytes, then the latest ones, as many as fit in `out`,
+/// The first bytes of the boot, then the latest ones, as many as fit in `out`,
 /// oldest first; how many. The tail gets the room the head leaves.
 pub fn latest(out: &mut [u8]) -> usize {
     crate::arch::run_without_interrupts(|| {

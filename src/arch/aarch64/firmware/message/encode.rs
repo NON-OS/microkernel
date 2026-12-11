@@ -16,7 +16,7 @@
 
 use super::tag::{MessageError, Tag, REQUEST, WORDS};
 
-/// Lay `tags` out in `buf`; returns the buffer's size in bytes.
+/// Lay `tags` out in `buf`; returns the size of the buffer in bytes.
 pub(crate) fn encode(tags: &[Tag], buf: &mut [u32; WORDS]) -> Result<u32, MessageError> {
     let mut at = 2usize;
     for tag in tags {

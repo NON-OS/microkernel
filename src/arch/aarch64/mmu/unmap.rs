@@ -36,7 +36,7 @@ unsafe fn unmap_inner(index: PageIndex) -> bool {
     };
     // Clearing a block for one page would take the 511 around it too, so a
     // page inside a block, like one under a table this file did not install,
-    // is not this function's to unmap.
+    // is not this function to unmap.
     if l2.table_address(index.l2) != Some(state::l3_addr(index.l1, index.l2)) {
         return false;
     }

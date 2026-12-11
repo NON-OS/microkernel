@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Scheduler's PCB->user delegator. Per-arch logic lives in
+// Scheduler PCB->user delegator. Per-arch logic lives in
 // `arch::<arch>::context::switch`; this file is the call site so the
 // scheduler core stays arch-neutral.
 

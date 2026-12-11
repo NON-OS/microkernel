@@ -30,10 +30,10 @@ const SERVICE_PORT: u32 = 4104;
 const REPLY_PORT: u32 = 4105;
 const TARGET_TRIPLE: &str = env!("NONOS_USER_TARGET");
 
-// CAP_VFS is the caller-facing gate, not the capsule's bit. The
+// CAP_VFS is the caller-facing gate, not the bit of the capsule. The
 // capsule itself only needs IPC + Memory. Manifest is the source
 // of truth at spawn time.
-/// The inbox the capsule's replies are addressed to.
+/// The inbox the replies of the capsule are addressed to.
 const REPLY_INBOX: &str = "endpoint.4294967301";
 
 pub fn spawn_vfs_capsule() -> Result<(), SpawnError> {

@@ -39,7 +39,7 @@ pub struct DmaPosture {
 /// attach an honest quote to a fabricated list of what is running, which is
 /// precisely the claim the document exists to make.
 ///
-/// Binding it here means the TPM's signature covers the root transitively: a
+/// Binding it here means the signature of the TPM covers the root transitively: a
 /// verifier recomputes this digest from the challenge it issued and the root
 /// it was shown, and any substitution of either produces a different value
 /// than the one the TPM signed.

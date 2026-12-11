@@ -34,7 +34,7 @@ pub fn enable_irq(irq: u32) {
     }
 }
 
-/// Move SGI or PPI `irq` to Group 0 on this CPU's redistributor and signal
+/// Move SGI or PPI `irq` to Group 0 on this CPU redistributor and signal
 /// Group 0 here, so a GICv3 delivers it as an FIQ. False, with nothing
 /// changed, on a GICv2, for an SPI, or on a GIC with two security states,
 /// where Group 0 belongs to the secure world.

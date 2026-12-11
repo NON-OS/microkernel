@@ -29,7 +29,7 @@ pub fn call(conduit: PsciMethod, func: u32, args: [u64; 3]) -> i64 {
     let ret: i64;
     macro_rules! conduit_call {
         ($insn:literal) => {
-            // SAFETY: the conduit is the one the device tree's PSCI node
+            // SAFETY: the conduit is the one the device tree PSCI node
             // named, so the instruction reaches firmware rather than an
             // undefined exception. Firmware calls touch no kernel memory
             // the compiler can see.

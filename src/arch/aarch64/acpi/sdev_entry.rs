@@ -17,11 +17,11 @@
 //! One SDEV entry (ACPI 6.5, 5.2.27; offsets recalled, unverified): type
 //! u8 (0 an ACPI namespace device, 1 a PCIe endpoint), flags u8 (bit 0,
 //! firmware allows the device to be handed off to the OS), length u16.
-//! Type 0: the device identifier's offset and length u16 at 4 and 6, a
+//! Type 0: the device identifier offset and length u16 at 4 and 6, a
 //! NUL-terminated namespace path. Type 1: the segment u16 at 4, the start
-//! bus u16 at 6, then the path's offset and length u16 at 8 and 10, the
+//! bus u16 at 6, then the path offset and length u16 at 8 and 10, the
 //! path being (device u8, function u8) hops from the start bus. Offsets
-//! are from the entry's start and must land inside it.
+//! are from the start of the entry and must land inside it.
 
 use super::le::{u16_at, u8_at};
 use alloc::vec::Vec;

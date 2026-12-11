@@ -22,7 +22,7 @@ use crate::arch::x86_64::iommu::unit::invalidate::{
 };
 use crate::arch::x86_64::iommu::unit::report::probed;
 
-/// Make a run of leaf writes the unit's view before returning. An unmap is not
+/// Make a run of leaf writes the view of the unit before returning. An unmap is not
 /// done until the IOTLB forgets it: the broker frees the frame next, and a
 /// cached translation would let the device write into its next owner. A map
 /// needs the same only under caching mode, where an empty entry is cached too.

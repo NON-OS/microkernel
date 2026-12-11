@@ -49,7 +49,7 @@ pub fn spawn_driver_usb_mic_capsule() -> Result<(), SpawnError> {
         target_triple: TARGET_TRIPLE,
         // It reaches the microphone only through the USB hosts: no
         // device, MMIO, IRQ, DMA or PIO of its own, and it never holds
-        // MicrophoneCapture; it asks about the peer's.
+        // MicrophoneCapture; it asks about those of the peer.
         requested_caps: Capability::IPC.bit()
             | Capability::Memory.bit()
             | crate::capabilities::serial_debug_cap(),

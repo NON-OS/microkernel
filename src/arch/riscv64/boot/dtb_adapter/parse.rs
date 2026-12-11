@@ -19,7 +19,7 @@ use crate::arch::fdt::Fdt;
 use crate::arch::riscv64::boot::info::BootInfo;
 
 pub fn populate(dtb_ptr: u64, info: &mut BootInfo) -> bool {
-    // SAFETY: paging is off, so a0 is the blob's physical address; zero is
+    // SAFETY: paging is off, so a0 is the physical address of the blob; zero is
     // refused before any read, and a bad pointer faults before stvec is set.
     let fdt = match unsafe { Fdt::from_ptr(dtb_ptr as *const u8) } {
         Ok(f) => f,
@@ -39,7 +39,7 @@ pub fn populate(dtb_ptr: u64, info: &mut BootInfo) -> bool {
 
     super::devices::populate(&fdt, info);
 
-    // The tree's `/chosen` `rng-seed` keys the RNG; once kept, its bytes are
+    // The tree `/chosen` `rng-seed` keys the RNG; once kept, its bytes are
     // zeroed in the blob so nothing reading the tree later finds them.
     let seed = crate::arch::common::boot_seed::keep(&fdt, dtb_ptr);
     drop(fdt);

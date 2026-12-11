@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/// Why an IORT was refused. Each is a table that would route a device's
+/// Why an IORT was refused. Each is a table that would route a device
 /// DMA or MSIs somewhere the table does not say, if guessed past.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum IortError {
-    /// A field lies past the table's or its node's end.
+    /// A field lies past the table or the end of its node.
     Short,
     /// A node too short for its type, or one overlapping the header.
     BadNode,
@@ -27,7 +27,7 @@ pub enum IortError {
     BadMapping,
     /// More root complexes or map entries than the records hold.
     TooMany,
-    /// One root complex's IDs sent to two SMMUs or two ITS groups: the
+    /// The IDs of one root complex sent to two SMMUs or two ITS groups: the
     /// broker binds a device through one of each.
     Ambiguous,
     /// An ITS group whose ITS the interrupt controller tables do not name.

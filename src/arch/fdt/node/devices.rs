@@ -21,7 +21,7 @@ use super::node_ref::NodeRef;
 
 impl<'a> Fdt<'a> {
     /// Which of `needles` the node is compatible with, as an index into them.
-    /// The node's own list runs most specific first, so its first string that
+    /// The list of the node runs most specific first, so its first string that
     /// appears in `needles` decides.
     pub fn compatible_with(
         &self,

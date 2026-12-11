@@ -32,8 +32,8 @@ static KIND: AtomicU8 = AtomicU8::new(NONE);
 static DOORBELL: AtomicU64 = AtomicU64::new(0);
 static DESCRIBED: Once<(MsiController, IommuMap)> = Once::new();
 
-/// Record the controller the host bridge's map names, and the map. Boot calls
-/// this before there is memory for the controller's tables.
+/// Record the controller the map names of the host bridge, and the map. Boot calls
+/// this before there is memory for the tables of the controller.
 pub fn describe(ctrl: MsiController, map: IommuMap) {
     DESCRIBED.call_once(|| (ctrl, map));
 }
@@ -55,7 +55,7 @@ pub fn bring_up() -> Result<&'static str, &'static str> {
     Ok(name)
 }
 
-/// The doorbell's physical address, `None` before a controller is up.
+/// The physical address of the doorbell, `None` before a controller is up.
 pub fn doorbell() -> Option<u64> {
     (kind() != NONE).then(|| DOORBELL.load(Ordering::Acquire))
 }

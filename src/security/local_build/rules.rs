@@ -21,8 +21,8 @@
 //!
 //! A program cargo has just linked carries no vendor certificate and no
 //! signed manifest. Its parent, holding LocalSign, tags it with this
-//! machine's key (security::local_build::sign); MkProcSpawn admits the tag
-//! in their place, inside `LOCAL_CEILING` and inside the parent's own caps.
+//! machine key (security::local_build::sign); MkProcSpawn admits the tag
+//! in their place, inside `LOCAL_CEILING` and inside the caps of the parent.
 //! The child reaches the file service alone (its peer list), and only below
 //! the file root its parent gave it.
 

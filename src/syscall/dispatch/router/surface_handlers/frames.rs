@@ -38,10 +38,10 @@ pub(super) fn user_frames(desc: &SurfaceDescriptor) -> Result<Vec<PhysAddr>, Sys
     if desc.byte_len == 0 || desc.byte_len > surface_cap(fb) || (base & 0xFFF) != 0 {
         return Err(errno(EINVAL));
     }
-    // The surface must be the caller's own user-writable memory. Validate the
+    // The surface must be the user-writable memory of the caller. Validate the
     // whole range as user-writable before translating any address, in slices a
     // usercopy validation takes. Without this, base_va could point into the
-    // higher-half directmap (present in every capsule's CR3) and capture
+    // higher-half directmap (present in the CR3 of every capsule) and capture
     // arbitrary kernel physical frames, which attach would then map USER_RW.
     // The walk rejects any page that is not present, user-accessible, and
     // writable, and bounds base_va+byte_len to user space with checked

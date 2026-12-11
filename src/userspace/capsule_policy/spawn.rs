@@ -32,13 +32,13 @@ const REPLY_PORT: u32 = 4109;
 const TARGET_TRIPLE: &str = env!("NONOS_USER_TARGET");
 /// CoreExec | IPC | Memory | FileSystem | PolicyPush: FileSystem because kept
 /// settings are restored through vfs, which serves only a holder of it;
-/// PolicyPush for AdminPolicyPush, its one call into the kernel's policy.
+/// PolicyPush for AdminPolicyPush, its one call into the policy of the kernel.
 const REQUIRED_CAPS: u64 = Capability::CoreExec.bit()
     | Capability::IPC.bit()
     | Capability::Memory.bit()
     | Capability::FileSystem.bit()
     | Capability::PolicyPush.bit();
-/// The manifest's optional Debug, for the "[POLICY]" lines; 0 unless the
+/// The optional Debug of the manifest, for the "[POLICY]" lines; 0 unless the
 /// kernel is built with capsule-serial-debug.
 const GRANTED_CAPS: u64 = REQUIRED_CAPS | crate::capabilities::serial_debug_cap();
 

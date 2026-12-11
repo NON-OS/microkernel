@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! This driver's leg of the leave phase (block_device::leave): a flush, as
+//! This driver leg of the leave phase (block_device::leave): a flush, as
 //! the host holds the cache.
 
 use alloc::vec;
@@ -37,8 +37,8 @@ pub(crate) fn leave_leg() -> Option<Leg> {
     )
 }
 
-/// The wire as the leave phase holds it: the round trip's own lock, so its
-/// request is never sent behind another caller's or its reply taken by one.
+/// The wire as the leave phase holds it: the lock of the round trip, so its
+/// request is never sent behind another caller or its reply taken by one.
 fn wire() -> Wire {
     Wire {
         lock: &TRANSPORT_LOCK,

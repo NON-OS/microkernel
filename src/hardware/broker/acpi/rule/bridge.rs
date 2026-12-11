@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! MkAcpiPci's narrowing for bridges, the other route to L58's hazard: AML
-//! never rewrites a bridge's bus numbers, windows or secondary status, and
+//! MkAcpiPci narrowing for bridges, the other route to the hazard of L58: AML
+//! never rewrites a bridge bus numbers, windows or secondary status, and
 //! never turns its bus mastering on or off. Reads are not narrowed.
 
 use super::refusal::Refusal;
@@ -30,7 +30,7 @@ pub const ROUTING: (u16, u16) = (0x18, 0x30);
 /// Whether a write of `width` bytes of `value` at `at` may go to a function
 /// whose Header Type byte is `header` and whose Command register reads
 /// `command`. A Command write that keeps bus mastering as it is passes,
-/// since AML writes a field's whole access unit back.
+/// since AML writes the whole access unit of a field back.
 pub fn bridge_write(
     header: u8,
     at: u16,

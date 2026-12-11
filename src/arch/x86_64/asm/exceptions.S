@@ -26,7 +26,7 @@
  *
  * The contract, identical to the Rust originals:
  *  - swapgs runs on entry and exit exactly when the interrupted CPL was
- *    user, decided from the frame's CS low bits. The frame sits at
+ *    user, decided from the CS low bits of the frame. The frame sits at
  *    rsp + 8 for vectors without an error code and rsp + 16 with one.
  *  - all general registers are saved, rbp anchors the saved area, and
  *    the shim receives a pointer to the hardware frame in rdi (and the

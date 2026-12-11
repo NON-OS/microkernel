@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Bringing the device tree's SMMUv3 into service.
+//! Bringing the SMMUv3 of the device tree into service.
 
 use crate::arch::fdt::find::smmu::{IommuMap, SmmuInfo};
 use crate::memory::addr::PhysAddr;
@@ -36,7 +36,7 @@ pub fn describe(info: SmmuInfo, map: Option<IommuMap>) {
 }
 
 /// Map, check and enable the unit. On any refusal it stays off, every
-/// device keeps physical addresses, and the reason is the caller's to state.
+/// device keeps physical addresses, and the reason is the caller to state.
 pub fn bring_up() -> Result<(), &'static str> {
     let &(info, map) = DESCRIBED.get().ok_or("the device tree names no SMMUv3")?;
     if !info.coherent {

@@ -19,9 +19,9 @@ use crate::kernel_core::surface_registry::types::{
     decode_handle, RegistryError, SurfaceDescriptor, SurfaceHandle,
 };
 
-/// `handle`'s descriptor as an attach hands it out. Its owner_pid is the
+/// `handle` descriptor as an attach hands it out. Its owner_pid is the
 /// process that registered the surface, answerable for it (answerable.rs):
-/// its owner, or for a surface pinned from a guest, the guest's supervisor,
+/// its owner, or for a surface pinned from a guest, the supervisor of the guest,
 /// so a compositor can tell whether the process naming it may show it.
 pub(super) fn descriptor(handle: SurfaceHandle) -> Result<SurfaceDescriptor, RegistryError> {
     let (idx, epoch) = decode_handle(handle);
@@ -44,7 +44,7 @@ pub(super) fn descriptor(handle: SurfaceHandle) -> Result<SurfaceDescriptor, Reg
             writable: 0,
         }
     };
-    // After the table's lock: the foreign registry's is never taken under it.
+    // After the lock of the table: the foreign registry is never taken under it.
     let supervisor = crate::process::foreign::supervisor_of(desc.owner_pid);
     let supervisor = supervisor.map(crate::hardware::broker::holder_of);
     desc.owner_pid = super::answerable::answerable(desc.owner_pid, supervisor);

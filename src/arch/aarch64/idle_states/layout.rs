@@ -28,7 +28,7 @@ pub const FLAGS: usize = 2;
 /// `CTX_ARMED`: a context its CPU armed for this call.
 pub const ARMED: u64 = 0x4e4f_4e4f_5352_534d;
 
-/// `FLAG_*` bits Rust sets. FP is the save's own (bit 0).
+/// `FLAG_*` bits Rust sets. FP is the save (bit 0).
 pub const FLAG_GICV3: u64 = 1 << 1;
 pub const FLAG_PAN: u64 = 1 << 2;
 pub const FLAG_SVE: u64 = 1 << 3;

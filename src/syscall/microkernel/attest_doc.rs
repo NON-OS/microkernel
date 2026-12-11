@@ -42,7 +42,7 @@ pub fn sys_attest_doc(challenge_ptr: u64, out_ptr: u64, out_len: u64) -> i64 {
         Ok(doc) => doc,
         // The reason is on the console, not in the errno: a caller that could
         // distinguish "no TPM" from "registry incomplete" learns about the
-        // machine's state without being entitled to an attestation of it.
+        // the state of the machine without being entitled to an attestation of it.
         Err(e) => {
             let mut l = crate::sys::serial::Line::new();
             l.str(b"[ATTEST] refused: ").str(e.as_str().as_bytes()).end();

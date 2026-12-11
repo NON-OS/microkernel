@@ -17,7 +17,7 @@
 use super::state::STATE;
 use crate::hardware::block_device::wire::{Endpoint, Slot};
 
-/// The kernel inbox the capsule replies to; its manifest's reply endpoint.
+/// The kernel inbox the capsule replies to; the reply endpoint of its manifest.
 pub(super) const REPLY_INBOX: &str = "endpoint.4294967325";
 
 static SLOT: Slot = Slot::new();

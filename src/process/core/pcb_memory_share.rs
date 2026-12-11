@@ -24,7 +24,7 @@ use super::types::Vma;
 impl ProcessControlBlock {
     /*
      * Reserve a free user-half VA window and record it as a VMA. PTE
-     * installation is the caller's responsibility; this is used by the
+     * installation is the responsibility of the caller; this is used by the
      * surface registry to land a foreign frame list in this AS. The window
      * comes from the same allocator as anonymous mmap and is checked
      * against the live page tables of `asid`, so it cannot land on the ELF
@@ -53,8 +53,8 @@ impl ProcessControlBlock {
      * `pages` long, once the view is down: its VMA, its resident count and
      * its addresses with their guards. Only a window this process recorded
      * as a VMA of exactly that span and its allocator holds as a guarded
-     * range is given back, so no mapping of the process's own and no other
-     * thread's window is touched. False when nothing was given back.
+     * range is given back, so no mapping of the process and no other
+     * thread window is touched. False when nothing was given back.
      */
     pub fn give_back_view(&self, start: VirtAddr, pages: u64) -> bool {
         let Some(end) = pages.checked_mul(4096).and_then(|n| start.as_u64().checked_add(n)) else {

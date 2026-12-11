@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/// The CPU's free-running cycle counter.
+/// The CPU free-running cycle counter.
 ///
 /// Named for the x86 instruction this used to be, because the timer code above
 /// reads in those terms. The counter itself comes from the arch boundary and is
-/// whatever that architecture's equivalent is.
+/// whatever the equivalent of that architecture is.
 #[inline]
 pub fn rdtsc() -> u64 {
     crate::arch::read_time_counter()

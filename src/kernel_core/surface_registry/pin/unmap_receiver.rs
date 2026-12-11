@@ -25,12 +25,12 @@ use super::view_rule::{window_back, Window};
 
 /*
  * `pid` drops its attach of `handle` at `base`, under the gate its caller
- * holds. When it does not own the surface, its view of the project's frames
+ * holds. When it does not own the surface, its view of the project frames
  * goes with the record, so no PTE outlives the record that `reclaim` checks
  * before freeing them. Only pages that still map the surface frame are
  * removed, and none of them is freed. `Lost` when its tables still exist but
  * their address space cannot be found: the record must then stay, or the
- * frames are freed under a view. `Free(pages)` when the view's whole window
+ * frames are freed under a view. `Free(pages)` when the whole window of the view
  * is unmapped now, so the window its attach reserved can be given back.
  */
 pub(super) fn unmap_receiver(pid: u32, handle: SurfaceHandle, base: u64) -> Window {

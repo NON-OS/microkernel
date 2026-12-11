@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The document's fixed numbers: its magic and version, the IOMMU values it
+//! The fixed numbers of the document: its magic and version, the IOMMU values it
 //! may carry, the PCRs it quotes and the most log it holds.
 
 /// Wire format version. A verifier that does not recognise it must refuse
 /// rather than parse optimistically: a document it half understands is worse
 /// than one it rejects. Version 5 quotes the PCRs NONOS extends and
-/// carries their values and the firmware's event log.
+/// carries their values and the event log of the firmware.
 pub const DOC_VERSION: u32 = 5;
 
 pub const DOC_MAGIC: &[u8; 8] = b"NONOSATT";
@@ -32,12 +32,12 @@ pub const IOMMU_AMD_VI: u8 = 2;
 pub const IOMMU_ARM_SMMU_V3: u8 = 3;
 
 /// The PCRs quoted, in the order the document carries their values and the
-/// quote's digest covers them: the firmware's (0, 1, 2, 7), the boot
-/// manager and loader's Authenticode (4), the loader (8), the admitted
+/// the digest of quote covers them: the firmware (0, 1, 2, 7), the boot
+/// manager and the Authenticode of the loader (4), the loader (8), the admitted
 /// kernel (9) and the capsule and proof measurements (14).
 pub const QUOTED_PCRS: [u8; 8] = [0, 1, 2, 4, 7, 8, 9, 14];
 
-/// The largest event log a document carries: the loader's own cap
+/// The largest event log a document carries: the cap of the loader
 /// (`nonos-boot-measure`, `MAX_LOG_BYTES`), so every log a machine boots
 /// with can be attested. A longer one is refused, not cut, since a verifier
 /// replays it whole.

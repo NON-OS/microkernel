@@ -18,7 +18,7 @@ use super::prepare::{ABSENT, NOT_BUILT, NO_ENTROPY};
 use super::secret::Source;
 use super::state::status;
 
-/// pac-ret's part of the hardening line.
+/// pac-ret part of the hardening line.
 pub fn describe() -> &'static [u8] {
     match Source::from_status(status()) {
         Some(Source::Rndr) => return b"on, keys from RNDR",

@@ -45,9 +45,9 @@ pub fn sys_futex_wait(vaddr: u64, expected: u32, timeout_ms: u64) -> i64 {
      * the word already changed: for a timed wait, up to a minute.
      */
     join(&mut FUTEX_QUEUE.lock(), key, caller);
-    // Re-read the word under the kernel's eyes: if it already changed since
-    // the caller's own check, a wake happened and we must not block. Killed
-    // before it queued, teardown's forget has run: it leaves by itself (L77e).
+    // Re-read the word under the eyes of the kernel: if it already changed since
+    // the check of the caller, a wake happened and we must not block. Killed
+    // before it queued, the forget of teardown has run: it leaves by itself (L77e).
     let mut buf = [0u8; 4];
     let read = crate::usercopy::copy_from_user(vaddr, &mut buf);
     let dead = super::queue::ended(caller);
@@ -62,7 +62,7 @@ pub fn sys_futex_wait(vaddr: u64, expected: u32, timeout_ms: u64) -> i64 {
 
     // A timed wait sleeps the time it asked for: the queueing and the wake
     // token mean a wake racing the sleep is never lost, so the safety cap is
-    // only for an untimed wait; capped, a driver's counted sleeps ran short.
+    // only for an untimed wait; capped, the counted sleeps of a driver ran short.
     let cap = if timeout_ms == 0 { SAFETY_MS } else { timeout_ms.min(MAX_TIMED_MS) };
     let deadline = crate::time::timestamp_millis().saturating_add(cap.max(1));
     crate::sched::sleep_until_unless_woken(caller, deadline, token);

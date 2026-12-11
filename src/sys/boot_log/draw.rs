@@ -50,7 +50,7 @@ pub(crate) fn fill_rect(fb: &KernelFramebuffer, x: u32, y: u32, w: u32, h: u32, 
 /// 1440 or more, where an 8 by 16 glyph is too small to read, as the
 /// compositor and the desktop shell scale theirs. Every advance and line
 /// height on these screens is a multiple of it.
-// The console's font pixels per framebuffer pixel: the compositor's HiDPI
+// The console font pixels per framebuffer pixel: the compositor HiDPI
 // rule, so the boot log, the panic screen and the desktop agree, and a
 // panel whose EDID gives its size is judged by its density, not its mode.
 pub(crate) fn scale(fb: &KernelFramebuffer) -> u32 {

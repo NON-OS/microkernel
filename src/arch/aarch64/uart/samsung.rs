@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Apple silicon's console UART, a Samsung S5L-style part. iBoot leaves it
+//! The console UART of Apple silicon, a Samsung S5L-style part. iBoot leaves it
 //! enabled at its own speed, so the kernel only moves bytes, one at a time
 //! through the holding registers as m1n1 does, and never reprograms it.
 
@@ -34,7 +34,7 @@ impl Samsung {
 
     fn read_reg(&self, offset: u64) -> u32 {
         // SAFETY: `base` is the console window the boot path mapped as device
-        // memory, and every offset here lies inside the UART's 16 KiB.
+        // memory, and every offset here lies inside the 16 KiB of the UART.
         unsafe { read_volatile(device::<u32>(self.base, offset)) }
     }
 

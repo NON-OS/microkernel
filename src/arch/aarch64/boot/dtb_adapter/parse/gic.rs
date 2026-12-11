@@ -22,7 +22,7 @@ use crate::arch::fdt::find::gic::{find, GicVersion as FdtGicVersion};
 use crate::arch::fdt::Fdt;
 
 /// The interrupt controller the tree names: a GIC, or else an Apple AIC. A
-/// tree with neither is refused rather than met with virt's.
+/// tree with neither is refused rather than met with that of virt.
 pub(super) fn populate(fdt: &Fdt, info: &mut BootInfo) -> Result<(), &'static [u8]> {
     let Some(g) = find(fdt).map_err(describe)? else {
         return populate_aic(fdt, info);
@@ -40,7 +40,7 @@ pub(super) fn populate(fdt: &Fdt, info: &mut BootInfo) -> Result<(), &'static [u
     Ok(())
 }
 
-/// The AIC a tree with no GIC names, said as found. virt's GIC addresses
+/// The AIC a tree with no GIC names, said as found. virt GIC addresses
 /// the defaults hold are cleared: nothing of a GIC is there to map.
 fn populate_aic(fdt: &Fdt, info: &mut BootInfo) -> Result<(), &'static [u8]> {
     let a = match aic::find(fdt) {

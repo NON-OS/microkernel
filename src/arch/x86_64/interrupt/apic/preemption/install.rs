@@ -20,12 +20,12 @@ use crate::sys::apic::{setup_timer, stop_timer};
 
 use super::tick_handler::timer_tick;
 
-// 10 ms slice. Lines up with scheduler::preemption::tick's per-tick
+// 10 ms slice. Lines up with scheduler::preemption::tick per-tick
 // decrement of CURRENT_TIME_SLICE.
 const TICK_HZ: u32 = 100;
 
 // BSP path. Registers the IRQ-0 handler in the global IDT table and
-// programs this CPU's LAPIC timer. APs reuse the registered handler
+// programs the LAPIC timer of this CPU. APs reuse the registered handler
 // and only program their own LAPIC via `install_on_ap`.
 pub fn install_on_bsp() -> Result<(), &'static str> {
     register_irq_handler(IRQ_TIMER, timer_tick).map_err(|_| "irq registration failed")?;

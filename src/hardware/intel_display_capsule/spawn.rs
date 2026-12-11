@@ -48,8 +48,8 @@ pub fn spawn_driver_intel_display_capsule() -> Result<(), SpawnError> {
         attestation_trailer: DRIVER_INTEL_DISPLAY_ATTESTATION_BYTES,
         target_triple: TARGET_TRIPLE,
         // The engine scans out of granted memory through the GGTT, so Dma;
-        // it sleeps on its own function's vertical blank, so Irq; it scans
-        // a client's shared buffer out directly, so GraphicsSurfaceMap; its
+        // it sleeps on the vertical blank of its own function, so Irq; it scans
+        // the shared buffer of a client out directly, so GraphicsSurfaceMap; its
         // registers are MMIO, so no Pio.
         requested_caps: Capability::IPC.bit()
             | Capability::Memory.bit()

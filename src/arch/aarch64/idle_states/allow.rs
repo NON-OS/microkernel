@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What this CPU may enter right now beyond a standby state that keeps its
-//! timer: both can change after boot (a lost resume, the frame's start).
+//! timer: both can change after boot (a lost resume, the frame start).
 
 use super::powerdown;
 use super::rules::{allowance, Allow};

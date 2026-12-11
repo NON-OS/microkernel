@@ -29,7 +29,7 @@ const DMA_POOL_MIN_BASE: u64 = 0x0100_0000;
 pub(super) fn find_low_dma_region(handoff: &BootHandoffV1) -> (u64, usize) {
     let mut low_usable = 0u64;
     let mut best = (0u64, 0usize);
-    // SAFETY: the map's pointer and count are the loader's, the same ones
+    // SAFETY: the map pointer and count are those of the loader, the same ones
     // setup walked to size the allocator just before; nothing frees them.
     unsafe {
         for (start, end) in handoff.mmap.usable_regions() {

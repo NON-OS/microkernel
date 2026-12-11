@@ -48,9 +48,9 @@ pub fn spawn_driver_netvsc_capsule() -> Result<(), SpawnError> {
         manifest_bytes: DRIVER_NETVSC_MANIFEST_BYTES,
         attestation_trailer: DRIVER_NETVSC_ATTESTATION_BYTES,
         target_triple: TARGET_TRIPLE,
-        // Driver for the channel record's claim and its MkHv* calls,
+        // Driver for the channel record claim and its MkHv* calls,
         // DeviceEnum to find it, Dma for the rings and the two buffers;
-        // no Mmio, Pio or Irq: the driver polls the host's ring.
+        // no Mmio, Pio or Irq: the driver polls the ring of the host.
         requested_caps: Capability::IPC.bit()
             | Capability::Memory.bit()
             | Capability::Driver.bit()

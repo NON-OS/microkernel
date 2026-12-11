@@ -16,7 +16,7 @@
 
 //! Kernel-side capsule IPC round-trip. The crypto, entropy, and vfs
 //! capsules all need the same protocol-agnostic dance: capture the
-//! capsule's generation, enqueue the request, drain the reply inbox
+//! the generation of capsule, enqueue the request, drain the reply inbox
 //! while re-checking liveness and generation, reject stale or foreign
 //! replies. The four wire-shape errors live here as `TransportError`;
 //! per-capsule error types map them through `.map_err`.
@@ -36,7 +36,7 @@ const RECV_YIELDS: u32 = 50_000;
 pub use super::transport_lock::lock_yielding;
 
 /// Bump a per-capsule request-id counter, skipping zero so `0` means none in
-/// flight; each capsule's `seq` module owns its own, so none contend.
+/// flight; each capsule `seq` module owns its own, so none contend.
 pub fn next_request_id(seq: &AtomicU32) -> u32 {
     let v = seq.fetch_add(1, Ordering::Relaxed);
     if v == 0 {
@@ -150,7 +150,7 @@ pub fn round_trip(
         }
         // Owner exited between the liveness check above and the enqueue,
         // or the inbox was already unregistered: the capsule is gone from
-        // this caller's view, `Dead`, so clients map one errno path.
+        // the view of this caller, `Dead`, so clients map one errno path.
         Err(nonos_inbox::StrictEnqueueError::MissingInbox)
         | Err(nonos_inbox::StrictEnqueueError::DeadOwner) => {
             return Err(TransportError::Dead);
@@ -162,7 +162,7 @@ pub fn round_trip(
     let started_ms = crate::time::timestamp_millis();
     let _waiting = super::waiting::Waiting::on(reply_inbox);
     for round in 0..RECV_YIELDS {
-        // A caller killed meanwhile returns now, its lock's guard dropped on
+        // A caller killed meanwhile returns now, the guard of its lock dropped on
         // the way out; it says nothing of the capsule, which may be up.
         let killed = crate::process::current_pid()
             .is_some_and(|p| crate::process::scheduler::selection::is_dead(p));

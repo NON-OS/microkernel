@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! `MkToolRun("tool.qwen", "window\0<tier>")`: the tier in its own desktop
-//! window, the way the store starts it, rather than on the caller's
-//! terminal. The run is queued for init like the store's, so it is attached
+//! window, the way the store starts it, rather than on the caller
+//! terminal. The run is queued for init like that of the store, so it is attached
 //! to no terminal and outlives the one that asked. Neither the tier word nor
 //! the request is logged.
 
@@ -28,7 +28,7 @@ use crate::syscall::microkernel::errnos::{ERRNO_BUSY, ERRNO_INVAL, ERRNO_NOENT};
 const WINDOW: &[u8] = b"window";
 
 /// `window\0<tier>` (or a bare `window`, for the first tier) opens a window;
-/// any other argument is the tier word of a run on the caller's terminal.
+/// any other argument is the tier word of a run on the terminal of the caller.
 pub fn run_qwen_for_caller(argv: &[u8]) -> Result<u32, i64> {
     match window_word(argv) {
         Some(word) => open_window(word),

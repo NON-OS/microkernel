@@ -17,8 +17,8 @@
 //! A task switched away inside the kernel (a yield, a block, a preempt at a
 //! tick) resumes where it saved its kernel context. Any user snapshot it
 //! also holds is older than that point: resuming it would re-run user code
-//! from an earlier instant and drop the kernel's own continuation, the
-//! syscall's result with it.
+//! from an earlier instant and drop the continuation of the kernel, the
+//! the result of syscall with it.
 
 use alloc::sync::Arc;
 use core::sync::atomic::Ordering;
@@ -49,10 +49,10 @@ pub(super) fn try_resume_kernel(pcb: &Arc<ProcessControlBlock>, pid: u32) -> boo
     set_time_slice(DEFAULT_TIME_SLICE);
 
     fpu::prepare_incoming();
-    // Its own thread register, not the last task's (context::tls).
+    // Its own thread register, not the last task (context::tls).
     crate::arch::aarch64::context::write_user_tls(pcb.get_tls_base());
     // The key its eventual return to EL0 installs, on this CPU, which may not
-    // be the one it left (security::pac). The kernel's own key is live here.
+    // be the one it left (security::pac). The key of the kernel is live here.
     crate::arch::aarch64::security::enter_process(
         pcb.tgid.load(Ordering::Relaxed),
         pcb.cr3.load(Ordering::Relaxed),

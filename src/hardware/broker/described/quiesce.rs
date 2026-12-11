@@ -18,9 +18,9 @@ use super::interface::Interface;
 use super::state::DESCRIBED;
 use super::stop_regs::{halt_xhci, reset_ahci, reset_sdhci};
 
-/// Stop a described device's DMA, as clearing Bus Master Enable does for a
+/// Stop the DMA of a described device, as clearing Bus Master Enable does for a
 /// PCI function, before its frames are freed. False for a device this
-/// module did not publish, which is the caller's to stop.
+/// module did not publish, which is the caller to stop.
 pub(in crate::hardware::broker) fn stop(device_id: u64) -> bool {
     let all = DESCRIBED.read();
     let Some(entry) = all.iter().find(|e| e.device_id == device_id) else {

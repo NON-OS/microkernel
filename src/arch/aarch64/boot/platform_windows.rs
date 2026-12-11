@@ -20,7 +20,7 @@ use super::info::BootInfo;
 
 /// Publish the PCI I/O and memory windows and the RTC base from `boot_info`.
 pub(super) fn publish(boot_info: &BootInfo) {
-    // Port numbers are offsets into the bridge's I/O window on this arch, so
+    // Port numbers are offsets into the bridge I/O window on this arch, so
     // the window has to be known before any driver reaches for a port. ECAM is
     // the only way to config space here, and enumeration needs it.
     crate::arch::port_io::set_io_window(

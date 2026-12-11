@@ -39,7 +39,7 @@ pub struct BootInfo {
     pub memory_regions: [MemoryRegion; MAX_MEMORY_REGIONS],
     pub memory_region_count: usize,
     /// What the allocator must leave alone: the blob, the reservation block
-    /// and `/reserved-memory`, among them the SBI firmware's own range.
+    /// and `/reserved-memory`, among them the range of the SBI firmware.
     pub reserved: Reserved,
 }
 

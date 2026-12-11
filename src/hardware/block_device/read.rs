@@ -19,13 +19,13 @@ use super::select::selected;
 use super::BlockDeviceError;
 
 /*
- * The loader's copy of the boot disk answers what it holds (the live plan
+ * The loader copy of the boot disk answers what it holds (the live plan
  * and the model files it names) until a disk is kept, so a live boot whose
- * stick no driver of the kernel's drives still opens its volume and imports
+ * stick no driver of the kernel drives still opens its volume and imports
  * its model. It goes on answering once the kept disk is a USB stick: the
  * copy exists only for a live stick the loader came from, it holds the same
  * bytes, and a model import streamed through the stick driver can outlast
- * the kernel's wait on a slow stick. A kept NVMe, SATA or virtio disk
+ * the wait of the kernel on a slow stick. A kept NVMe, SATA or virtio disk
  * answers everything itself.
  */
 pub fn read(lba: u64, out: &mut [u8]) -> Result<(), BlockDeviceError> {
@@ -41,7 +41,7 @@ pub(super) fn read_on(b: Backend, lba: u64, out: &mut [u8]) -> Result<(), BlockD
     (b.disk.read)(b.key, lba, out)
 }
 
-/// The first eight bytes of the sector at `lba` on `b`, or the read's error.
+/// The first eight bytes of the sector at `lba` on `b`, or the error of the read.
 pub(super) fn head(b: Backend, lba: u64) -> Result<[u8; 8], BlockDeviceError> {
     let mut sector = [0u8; 512];
     read_on(b, lba, &mut sector)?;

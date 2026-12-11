@@ -16,7 +16,7 @@
 
 //! The active page-table root register: `CR3` on x86_64, `TTBR0_EL1` on
 //! aarch64. Both registers pack more than an address, so reads mask the
-//! table's physical base out of the surrounding fields (PCID on x86_64, ASID
+//! the physical base of the table out of the surrounding fields (PCID on x86_64, ASID
 //! and CnP on aarch64) and writes take that base plus the address-space id the
 //! architecture wants alongside it.
 
@@ -60,7 +60,7 @@ pub fn write_root(root_pa: u64, asid: u16) {
         }
     }
     // aarch64 tags the root with the hardware ASID it owns, whatever `asid`
-    // says: the manager's ids are not hardware ASIDs and are never recycled
+    // says: the ids of the manager are not hardware ASIDs and are never recycled
     // through an invalidation.
     #[cfg(target_arch = "aarch64")]
     {

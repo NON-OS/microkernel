@@ -27,7 +27,7 @@ pub enum EnrolError {
     NoSlots,
     /// No pending request, or the wrong code. The two are one error on
     /// purpose: telling a caller which it was would say whether somebody
-    /// else's enrolment is in flight.
+    /// the enrolment of else is in flight.
     NotConfirmed,
     /// The entropy source would not answer, so no confirmation code was armed.
     /// A fallback constant would be a code the caller could guess.

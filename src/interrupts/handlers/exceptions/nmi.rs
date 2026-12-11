@@ -23,7 +23,7 @@ use super::nmi_source::{identify_nmi_source, NmiSource};
 
 pub fn handle(frame: InterruptStackFrame) {
     /*
-     * The kernel's own NMIs first: a fatal halt of the machine, or a TLB
+     * The NMIs first of the kernel: a fatal halt of the machine, or a TLB
      * shootdown round re-sent to a cpu that did not take the vector. That
      * step is NMI-safe; what follows counts the NMI and tries the serial
      * line, and is reached for an NMI nothing in the kernel sent, or when a

@@ -35,22 +35,22 @@ pub struct BootInfo {
     /// The GIC the tree names; `None` without a tree, and the CPU decides.
     pub gic_version: Option<GicVersion>,
     pub gic_dist_base: u64,
-    /// GICv3's redistributor region.
+    /// The redistributor region of GICv3.
     pub gic_redist_base: u64,
-    /// GICv2's CPU interface.
+    /// The CPU interface of GICv2.
     pub gic_cpu_base: u64,
     /// The Apple AIC the tree names in place of a GIC, which leaves every
     /// `gic_*` field above absent.
     pub aic: Option<AicInfo>,
     pub cpu_count: u32,
-    /// Each CPU's MPIDR affinity in tree order: how PSCI and the GIC name it.
+    /// The MPIDR affinity of each CPU in tree order: how PSCI and the GIC name it.
     pub cpu_affinities: [u64; MAX_CPUS],
     pub cpu_affinity_count: usize,
     /// Per CPU, same index: the spin-table address it waits on; `None`, PSCI.
     pub cpu_release: [Option<u64>; MAX_CPUS],
     pub timer_phys_intid: u32,
     pub timer_virt_intid: u32,
-    /// The PCI host bridge's config and I/O windows; zero with no PCI at all.
+    /// The PCI host bridge config and I/O windows; zero with no PCI at all.
     pub pci_ecam_base: u64,
     pub pci_ecam_size: u64,
     pub pci_io_cpu_base: u64,
@@ -65,14 +65,14 @@ pub struct BootInfo {
     pub pci_mmio_size: u64,
     /// MMIO base of the PL031 real-time clock, zero when the board has none.
     pub rtc_base: u64,
-    /// The SMMUv3 and the host bridge's `iommu-map`, when the tree has one.
+    /// The SMMUv3 and the host bridge `iommu-map`, when the tree has one.
     pub smmu: Option<(SmmuInfo, Option<IommuMap>)>,
-    /// The MSI controller the host bridge's functions write to, and its map.
+    /// The MSI controller the functions of the host bridge write to, and its map.
     pub msi: Option<(MsiController, IommuMap)>,
     /// Fixed storage: filled in `kernel_entry`, before the heap, so no `Vec`.
     pub memory_regions: [MemoryRegion; MAX_MEMORY_REGIONS],
     pub memory_region_count: usize,
-    /// Inside RAM but not the allocator's: see `Reserved`.
+    /// Inside RAM but those of not the allocator: see `Reserved`.
     pub reserved: Reserved,
     /// The initrd the loader placed, `[start, end)`, if it placed one.
     pub initrd: Option<(u64, u64)>,

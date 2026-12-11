@@ -47,7 +47,7 @@ pub fn flush_held() -> Result<(), CryptoBlockError> {
 
 /*
  * A writer is leaving the volume, `swept` when it never runs again. What it
- * left held is dropped unsent, so no reader's drain or later writer sends a
+ * left held is dropped unsent, so no reader drain or later writer sends a
  * sector its own caller never sealed; the count moves, since the disk may
  * hold part of what a dead writer sent.
  */

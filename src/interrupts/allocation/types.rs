@@ -19,8 +19,8 @@ use crate::arch::trap::contract::TrapFrame;
 /// A handler for a vector that arrives without an error code.
 ///
 /// Taken as a trait object over the portable frame rather than over one
-/// architecture's concrete one. This named the `x86_64` crate's
-/// `InterruptStackFrame`, which put a PC's stack layout into the signature of
+/// architecture concrete one. This named the `x86_64` crate
+/// `InterruptStackFrame`, which put the stack layout of a PC into the signature of
 /// every handler the kernel can register.
 pub type NoErrorHandler = fn(&dyn TrapFrame);
 

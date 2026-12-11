@@ -22,19 +22,19 @@ use super::ring::{DIAG, KIND_DIAG_BASE, RING};
 use super::ring_push::{published, push};
 use super::source::{stamp, KERNEL};
 
-/// The kernel's own post: source 0 (source.rs).
+/// The post of the kernel: source 0 (source.rs).
 pub fn post_input(ev: InputEvent) -> Result<(), RegistryError> {
     post_stamped(ev, KERNEL, 0)
 }
 
-/// MkInputEventPost by `pid`: stamped with its process's source, whatever
+/// MkInputEventPost by `pid`: stamped with the source of its process, whatever
 /// the poster wrote in bits 8 to 13 of `flags`.
 pub fn post_input_from(pid: u32, ev: InputEvent) -> Result<(), RegistryError> {
     let group = super::sources::group_of(pid);
     post_stamped(ev, super::sources::source_of(pid), group)
 }
 
-/// `poster` is the posting process's thread group, 0 for the kernel.
+/// `poster` is the thread group of the posting process, 0 for the kernel.
 fn post_stamped(mut ev: InputEvent, source: u8, poster: u32) -> Result<(), RegistryError> {
     ev.flags = stamp(ev.flags, source);
     ev.timestamp_ns = posted_ns(crate::sys::clock::since_boot_ms());
@@ -56,7 +56,7 @@ fn post_stamped(mut ev: InputEvent, source: u8, poster: u32) -> Result<(), Regis
 }
 
 /// `post_input` for interrupt context: `None`, with nothing posted, when the
-/// ring's lock is held. The lock is a spin lock that syscall paths take, so
+/// the lock of ring is held. The lock is a spin lock that syscall paths take, so
 /// a timer tick that waited on it could spin on the CPU whose interrupted
 /// code holds it. The caller keeps the event and tries again next tick.
 pub fn try_post_input(mut ev: InputEvent) -> Option<Result<(), RegistryError>> {

@@ -36,7 +36,7 @@ pub fn read_all(path: &[u8]) -> Result<Vec<u8>, VolumeError> {
      * is allocated for it. A file can now reach MAX_FILE_BYTES (over 6 GB),
      * far past what the kernel should hold at once, so a whole read has its
      * own ceiling and a larger file is refused by name; `read_at` reads any
-     * file by range with a buffer of the caller's size.
+     * file by range with a buffer of the size of the caller.
      */
     if node.size > WHOLE_READ_MAX {
         return Err(VolumeError::TooLargeToReadWhole(node.size));
@@ -44,7 +44,7 @@ pub fn read_all(path: &[u8]) -> Result<Vec<u8>, VolumeError> {
     /*
      * Zeroed a serve unit at a time, answering TLB shootdowns in between:
      * this runs inside a system call with interrupts masked, and 64 MiB of
-     * stores in one stretch holds up another cpu's page-table change.
+     * stores in one stretch holds up another cpu page-table change.
      */
     let mut out = Vec::with_capacity(node.size as usize);
     while out.len() < node.size as usize {

@@ -25,9 +25,9 @@ use super::rule::Named;
  * this machine: a name kept for a pid not yet made would let whoever got that
  * pid next attach. The receiver is named twice, as its thread group: in the
  * slot, checked before any record is read (`permit`), and as a right with its
- * write bit (`rights`), which the project's release, the slot's end and the
- * receiver's exit take back. An attach needs both. Neither is a reference:
- * the receiver's attach takes one, so a share no longer keeps a surface
+ * write bit (`rights`), which the release of the project, the slot end and the
+ * receiver exit take back. An attach needs both. Neither is a reference:
+ * the attach of the receiver takes one, so a share no longer keeps a surface
  * alive until its owner exits.
  */
 pub fn share_surface(

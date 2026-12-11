@@ -18,30 +18,30 @@
 
 use crate::syscall::abi::tag4;
 
-/// Program stdout: the caller's own `proc.<pid>` inbox, never serial; needs only IPC.
+/// Program stdout: the `proc.<pid>` inbox of the caller, never serial; needs only IPC.
 pub const SYS_STDOUT_WRITE: u64 = tag4(b"MSOW");
-/// Program stderr: by the process's stderr route, which by default is its
-/// stdout's; needs only IPC.
+/// Program stderr: by the stderr route of the process, which by default is its
+/// stdout; needs only IPC.
 pub const SYS_STDERR_WRITE: u64 = tag4(b"MSEW");
-/// Output only the caller's launcher reads: never serial, whatever the caps.
+/// Output the launcher of only the caller reads: never serial, whatever the caps.
 pub const SYS_PRIVATE_WRITE: u64 = tag4(b"MPVW");
-/// The package store's sectors, written and read on the disk the block layer chose.
+/// The sectors of the package store, written and read on the disk the block layer chose.
 pub const SYS_STORE_WRITE: u64 = tag4(b"MSWR");
 pub const SYS_STORE_READ: u64 = tag4(b"MSRR");
 /// Whether this boot keeps anything: 1 once the person chose it, else 0.
 pub const SYS_KEEPING: u64 = tag4(b"MKEP");
-/// The data volume: a verified import, a file's size, a range of it, a passphrase.
+/// The data volume: a verified import, the size of a file, a range of it, a passphrase.
 pub const SYS_DATA_IMPORT: u64 = tag4(b"MDIM");
 pub const SYS_DATA_STAT: u64 = tag4(b"MDST");
 pub const SYS_DATA_READ: u64 = tag4(b"MDRD");
 pub const SYS_DATA_PASSPHRASE: u64 = tag4(b"MDPW");
-/// The data volume's key sealed once more for the next release's first boot.
+/// The data volume key sealed once more for the first boot of the next release.
 pub const SYS_DATA_HANDOVER: u64 = tag4(b"MDHO");
 /// An import fed chunk by chunk, by a capsule holding StreamImport (model fetch, prove).
 pub const SYS_DATA_FEED_BEGIN: u64 = tag4(b"MDFB");
 pub const SYS_DATA_FEED: u64 = tag4(b"MDFD");
 pub const SYS_DATA_REMOVE: u64 = tag4(b"MDRM");
-/// The person's files' objects, by number: the user-files broker's, with UserFiles.
+/// The person files' objects, by number: those of the user-files broker, with UserFiles.
 pub const SYS_USER_OBJ_PUT: u64 = tag4(b"MUOP");
 pub const SYS_USER_OBJ_READ: u64 = tag4(b"MUOR");
 pub const SYS_USER_OBJ_SIZE: u64 = tag4(b"MUOS");
@@ -49,7 +49,7 @@ pub const SYS_USER_OBJ_DROP: u64 = tag4(b"MUOD");
 pub const SYS_ATTEST_STATUS: u64 = tag4(b"MAST");
 /// The roots, depths and epochs the gates check against, as a versioned record.
 pub const SYS_ATTEST_POLICY: u64 = tag4(b"MAPY");
-/// The kernel's verdict on the bootloader that started it, as a versioned record.
+/// The verdict of the kernel on the bootloader that started it, as a versioned record.
 pub const SYS_BOOT_ATTEST: u64 = tag4(b"MBTA");
 /// A signed attestation document; then the entries its registry root folds, to recompute it.
 pub const SYS_ATTEST_DOC: u64 = tag4(b"MADC");
@@ -57,11 +57,11 @@ pub const SYS_ATTEST_ENTRIES: u64 = tag4(b"MAEN");
 /// The last of what the kernel wrote to its serial console, kept in memory.
 pub const SYS_LOG_TAIL: u64 = tag4(b"MLOG");
 pub const SYS_BOOT_CENSUS: u64 = tag4(b"MCEN");
-/// This machine's TPM-derived device secret, to the one capsule holding DeviceSecret.
+/// This machine TPM-derived device secret, to the one capsule holding DeviceSecret.
 pub const SYS_DEVICE_SECRET: u64 = tag4(b"MDVS");
-/// The bootloader's and the kernel's slot of the device proof, to the same capsule.
+/// The bootloader and the kernel slot of the device proof, to the same capsule.
 pub const SYS_BOOT_SLOTS: u64 = tag4(b"MBSL");
-/// Enrollment's TPM half: the EK, its certificate, the AK, activation, signing.
+/// The TPM half of Enrollment: the EK, its certificate, the AK, activation, signing.
 pub const SYS_ENROLL: u64 = tag4(b"MENR");
 /// A chunk of the image this machine booted, for the installer to write.
 pub const SYS_INSTALL_SOURCE: u64 = tag4(b"MISR");

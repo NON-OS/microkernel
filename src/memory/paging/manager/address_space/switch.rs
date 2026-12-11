@@ -31,7 +31,7 @@
 /// root register (protection/pte/descend.rs, translation/leaf.rs).
 pub(in crate::memory::paging::manager) fn load_root(asid: u32, root: u64) {
     // Recorded on this cpu before CR3 is loaded, and fenced against the
-    // broadcaster's fence: set after, a shootdown between the load and the
+    // the fence of the broadcaster: set after, a shootdown between the load and the
     // store would skip a cpu already caching the entries it replaces.
     crate::smp::percpu::set_active_asid(asid);
     core::sync::atomic::fence(core::sync::atomic::Ordering::SeqCst);

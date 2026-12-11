@@ -19,12 +19,12 @@ use super::ram::Ram;
 use super::PAGE_SIZE;
 use crate::arch::aarch64::boot::info::BootInfo;
 
-/// Take out of the allocator's hands what is not free: with a loader's map,
+/// Take out of the allocator hands what is not free: with the map of a loader,
 /// every frame no free run covers (its own data, the runtime services);
 /// what the device tree reserved; and a pool carved from the span, which is
-/// the pool's alone. Runs once the allocator exists and before anything has
+/// the pool alone. Runs once the allocator exists and before anything has
 /// asked it for a frame; ranges outside the managed span are ignored there,
-/// being nobody's to hand out.
+/// being no to hand out.
 pub(super) fn apply(info: &BootInfo, ram: &Ram, pool: Option<&LowPool>) {
     if ram.from_loader {
         crate::memory::phys::keep_usable(ram.usable.runs());

@@ -30,7 +30,7 @@ pub(super) const SINT_VMBUS: u32 = 2;
 
 /*
  * The vector the SINT raises, from the range with no gate yet (0xC1..0xF9,
- * past the broker's pool). The SINT stays masked until the gate exists:
+ * past the broker pool). The SINT stays masked until the gate exists:
  * an unmasked SINT with no gate would fault the guest on its first message.
  */
 pub const VECTOR_HV_SYNIC: u8 = 0xC1;
@@ -46,7 +46,7 @@ const PAGE_MASK: u64 = !0xFFF;
  */
 pub(super) const GUEST_OS_ID: u64 = 1 << 63;
 
-/// A page MSR (hypercall, SIMP, SIEFP): the page's address and enable.
+/// A page MSR (hypercall, SIMP, SIEFP): the address of the page and enable.
 pub(super) const fn page(gpa: u64) -> u64 {
     gpa & PAGE_MASK | ENABLE
 }

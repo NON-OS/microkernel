@@ -16,7 +16,7 @@
 
 use crate::capabilities::Capability;
 
-// Staged by build.rs: the image's ceiling file when it ships one, otherwise,
+// Staged by build.rs: the ceiling file of the image when it ships one, otherwise,
 // in a development build only, the unset default that reads back as
 // unrestricted.
 const BAKED: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/image_capability_ceiling.bin"));
@@ -79,7 +79,7 @@ pub const fn ceiling() -> u64 {
  * nix build writes one per profile, tools/nix/image.nix), and is held one
  * step further than the assertion above: a ceiling that names every
  * capability bounds nothing, so a staging mistake that wrote one would widen
- * every capsule's limit without a word (NKA-2026-023). Such a release does
+ * the limit of every capsule without a word (NKA-2026-023). Such a release does
  * not compile.
  */
 #[cfg(feature = "nonos-release")]

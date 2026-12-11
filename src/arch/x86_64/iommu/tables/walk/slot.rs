@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/// Where a page's permissions live: the table holding the leaf, and the index
+/// Where the permissions of a page live: the table holding the leaf, and the index
 /// of the leaf within it.
 pub struct LeafSlot {
     pub table_phys: u64,

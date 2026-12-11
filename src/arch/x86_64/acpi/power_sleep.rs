@@ -31,12 +31,12 @@ pub fn enter_sleep_state(state: SleepState) -> AcpiResult<()> {
 /// Enter S5 (soft off).
 ///
 /// SLP_TYPa/b come from the `\_S5` package found at init, or else from the
-/// ACPI capsule's interpreter (`broker::acpi::s5_choice`). The register
-/// sequence is ACPICA's (`hw::sleep`): clear the fixed and GPE status bits,
+/// The interpreter of ACPI capsule (`broker::acpi::s5_choice`). The register
+/// sequence is ACPICA (`hw::sleep`): clear the fixed and GPE status bits,
 /// disable every GPE, write SLP_TYP to PM1a and PM1b control, then SLP_EN.
 /// A hardware-reduced FADT uses SLEEP_CONTROL_REG instead.
 ///
-/// `_PTS(5)` is the ACPI capsule's to run before it asks for this (F-111);
+/// `_PTS(5)` is the ACPI capsule to run before it asks for this (F-111);
 /// the kernel has no interpreter. Returns only when the machine still runs
 /// afterwards. As ACPICA does for S4/S5, the enable write is repeated once
 /// after a wait, for chipsets that miss the first.

@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 /*
- * The register walks the caller's pages before it takes the pin gate. A
- * sibling thread's munmap of the same range in that window freed the frames
+ * The register walks the pages of the caller before it takes the pin gate. A
+ * sibling thread munmap of the same range in that window freed the frames
  * the walk had just read, and the surface kept them: the next owner of each
  * frame shared it with whoever attached the surface. Under the gate the
  * register refuses a range an mmap or munmap is changing (`busy`), and walks

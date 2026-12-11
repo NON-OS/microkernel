@@ -47,7 +47,7 @@ pub(super) fn available() -> bool {
 pub(super) fn enter(cpu: usize, param: u32) -> Result<bool, PsciError> {
     let via = conduit().ok_or(PsciError::NotPresent)?;
     let ctx = SLOTS.get(cpu).ok_or(PsciError::InvalidParams)?;
-    // SAFETY: this CPU's own slot, with IRQs masked (context.rs).
+    // SAFETY: the slot of this CPU, with IRQs masked (context.rs).
     unsafe {
         (*ctx).words[MAGIC] = ARMED;
         (*ctx).words[MPIDR] = mpidr_affinity();
@@ -57,8 +57,8 @@ pub(super) fn enter(cpu: usize, param: u32) -> Result<bool, PsciError> {
     let smc = u64::from(via == PsciMethod::Smc);
     // SAFETY: suspend.S keeps AAPCS64 whichever way the call goes: it
     // returns once, on this stack, with the callee-saved registers, the
-    // FP/SIMD registers when they were live, and this CPU's EL1 state as
-    // they were. Firmware is handed the context's physical address.
+    // FP/SIMD registers when they were live, and the EL1 state of this CPU as
+    // they were. Firmware is handed the physical address of the context.
     let ret =
         unsafe { aarch64_cpu_suspend(ctx, u64::from(param), entry, image_pa(ctx as u64), smc) };
     // SAFETY: as above. A resume has disarmed it already; a return has not.

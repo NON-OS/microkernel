@@ -69,12 +69,12 @@ impl ArchOps for X86_64 {
         // from and the IPI path addresses. Leaf 1 EBX[31:24] is only the low
         // byte of it: on a part with ids past 255, or in x2APIC mode, that
         // byte names some other CPU, and the lookup would either halt this one
-        // as unregistered or hand it another CPU's state. Leaf 0x0B carries
+        // as unregistered or hand it the state of another CPU. Leaf 0x0B carries
         // the full 32-bit id; `cpuid_apic_id` picks it whenever it exists.
         /*
          * The shared helper restores RBX by exchange, which stays correct
          * when the compiler picks RBX for the output; a push/pop pair would
-         * hand back the caller's RBX, a stack address, as the APIC id.
+         * hand back the RBX of the caller, a stack address, as the APIC id.
          */
         cpuid_apic_id()
     }

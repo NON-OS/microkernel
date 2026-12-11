@@ -39,7 +39,7 @@ fn ensure() {
     let g = classify(&probe::read());
     HYPERV_ABI.store(g.hyperv_abi, Ordering::Relaxed);
     // A racing first caller computes the same words; whoever loses the
-    // exchange keeps the winner's answer, so the two can never disagree.
+    // exchange keeps the answer of the winner, so the two can never disagree.
     let _ = VENDOR.compare_exchange(UNPROBED, g.vendor as u8, Ordering::AcqRel, Ordering::Acquire);
 }
 

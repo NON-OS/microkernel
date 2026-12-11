@@ -42,7 +42,7 @@ compile_error!(
 );
 
 // nonos-production is not enough to tell: every desktop profile carries it,
-// and a development twin is that profile's kernel with nonos-dev-attest
+// and a development twin is that the kernel of the profile with nonos-dev-attest
 // added. nonos-release marks the images the seal may seal for release.
 #[cfg(all(feature = "nonos-release", feature = "nonos-dev-attest"))]
 compile_error!(

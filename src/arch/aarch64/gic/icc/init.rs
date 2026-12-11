@@ -36,7 +36,7 @@ fn enable_system_register_access() {
 /// (handlers/fiq.rs). Only for a GIC with one security state: the caller
 /// checks GICD_CTLR.DS first.
 pub fn enable_group0() {
-    // SAFETY: ICC_IGRPEN0_EL1 only gates this CPU's Group 0 signalling.
+    // SAFETY: ICC_IGRPEN0_EL1 only gates this CPU Group 0 signalling.
     unsafe {
         asm!("msr icc_igrpen0_el1, {0}", "isb", in(reg) 1u64, options(nostack));
     }

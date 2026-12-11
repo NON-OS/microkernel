@@ -18,10 +18,10 @@ use core::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 
 use crate::arch::fdt::find::uart::{UartInfo, UartKind};
 
-/// QEMU virt's PL011, the console until the device tree names another.
+/// The PL011 of QEMU virt, the console until the device tree names another.
 static BASE: AtomicU64 = AtomicU64::new(0x0900_0000);
 /// Kind, register shift and access width, packed one byte each so a reader
-/// never sees one port's shift with another's kind.
+/// never sees the shift of one port with the kind of another.
 static LAYOUT: AtomicU32 = AtomicU32::new(pack(UartKind::Pl011, 0, 4));
 /// Set when a byte timed out: the next ones are dropped at once instead of
 /// each costing a full wait, until the FIFO is seen to have room again.

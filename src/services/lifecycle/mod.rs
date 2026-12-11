@@ -17,7 +17,7 @@
 // Capsule lifecycle primitives.
 //
 // Every userland-capsule kernel-side module (entropy, crypto, vfs,
-// keyring, ramfs, ...) tracks the capsule's pid + an epoch-style
+// keyring, ramfs, ...) tracks the capsule pid + an epoch-style
 // generation that bumps on every spawn. Before this module each
 // capsule duplicated the same atomics + same liveness check + same
 // `mark_dead` logic. They now share `CapsuleState`.

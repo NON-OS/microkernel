@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The ACPI capsule's signed bytes, built by `nonos-mk` (userland/capsule_acpi/
+//! The signed bytes of the ACPI capsule, built by `nonos-mk` (userland/capsule_acpi/
 //! Capsule.mk) and sealed with the standard capsules. Only a build with
 //! `nonos-capsule-acpi` declares this module.
 

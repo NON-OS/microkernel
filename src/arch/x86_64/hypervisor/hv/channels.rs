@@ -15,22 +15,22 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The VMBus channels as the kernel knows them, learnt from the host's own
- * offers as they pass, never from the core. A channel's connection id and
+ * The VMBus channels as the kernel knows them, learnt from the host
+ * offers as they pass, never from the core. A channel connection id and
  * interface come from its offer.
  *
  * The core gives a channel to a driver by naming a relid the host offered
- * and has not withdrawn (`bind`). From then on the channel is its driver's:
- * - the driver posts that channel's messages, and only that channel's
+ * and has not withdrawn (`bind`). From then on the channel is that of its driver:
+ * - the driver posts that the messages of the channel, and only that channel
  *   (`target`): GPADLs over pages held on its record, the open, the close,
  *   the teardowns;
- * - the host's answers for it come to the driver's own queue
- *   (`take_host_message`'s route), not to the core;
+ * - the answers of the host for it come to the queue of the driver
+ *   (`take_host_message` route), not to the core;
  * - the core can no longer reach the channel at all.
  *
  * A GPADL is tied to its channel from its header until the host says it is
  * gone (GPADL_TORNDOWN, or a failed GPADL_CREATED). While one is tied, the
- * host may write the channel's pages. So when the driver lets go, its pages
+ * host may write the pages of the channel. So when the driver lets go, its pages
  * are kept and the kernel itself closes the channel and tears its GPADLs
  * down (`release`). Pure: kernel proofs run it.
  */
@@ -41,7 +41,7 @@ pub(super) const MAX_CHANNELS: usize = 64;
 pub(super) const MAX_GPADLS: usize = 64;
 /// The relids an event flag page can signal: 2048 bits.
 pub(super) const MAX_RELID: u32 = 2047;
-/// Host answers a channel's queue holds, and the bytes kept of each: the
+/// Host answers the queue of a channel holds, and the bytes kept of each: the
 /// longest, OPENCHANNEL_RESULT and GPADL_CREATED, are 20.
 pub(super) const QUEUE: usize = 8;
 pub(super) const REPLY_BYTES: usize = 32;
@@ -81,7 +81,7 @@ const fn guid(a: u32, b: u16, c: u16, d: [u8; 8]) -> [u8; 16] {
     [a[0], a[1], a[2], a[3], b[0], b[1], c[0], c[1], d[0], d[1], d[2], d[3], d[4], d[5], d[6], d[7]]
 }
 
-/// Linux's HV_*_GUID, as VMBus carries them (the first three fields little
+/// Linux HV_*_GUID, as VMBus carries them (the first three fields little
 /// endian).
 const INTERFACES: [([u8; 16], Interface); 6] = [
     (
@@ -138,10 +138,10 @@ pub struct Channel {
     pub record: Option<u64>,
     /// An OPENCHANNEL went and no CLOSECHANNEL after it.
     pub open: bool,
-    /// Its driver let go with GPADLs up; the kernel's close and teardowns
+    /// Its driver let go with GPADLs up; the kernel close and teardowns
     /// are owed, or out and awaited.
     pub releasing: bool,
-    /// The kernel's close and teardowns have gone to the host.
+    /// The kernel close and teardowns have gone to the host.
     pub cleaned: bool,
     queue: [(u8, [u8; REPLY_BYTES]); QUEUE],
     head: u8,
@@ -165,7 +165,7 @@ impl Channel {
         }
     }
 
-    /// False when full: the answer is dropped, and the driver's wait for it
+    /// False when full: the answer is dropped, and the driver wait for it
     /// times out.
     fn push(&mut self, p: &[u8]) -> bool {
         if self.len as usize == QUEUE || p.len() > REPLY_BYTES {
@@ -204,18 +204,18 @@ pub enum Retire {
     Record(u64),
     /// The host unloaded the bus: every record goes.
     All,
-    /// The host holds no GPADL of the record's channel any more, so pages
+    /// The host holds no GPADL of the record channel any more, so pages
     /// kept for it may go.
     Settle(u64),
 }
 
-/// Where a host message goes: the core's ring, or a channel's own queue
+/// Where a host message goes: the core ring, or the queue of a channel
 /// (already put there).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Route {
     Core,
     Channel(u32),
-    /// A channel's answer its full queue could not take.
+    /// The answer of a channel its full queue could not take.
     Dropped(u32),
 }
 
@@ -229,12 +229,12 @@ pub enum BindError {
     Interface,
 }
 
-/// Why a driver's post for its channel is refused.
+/// Why the post of a driver for its channel is refused.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TargetError {
-    /// Not one of a channel's messages, or too short to read.
+    /// Not one of the messages of a channel, or too short to read.
     Kind,
-    /// For another channel, or a GPADL not this channel's.
+    /// For another channel, or a GPADL not this channel.
     Channel,
     /// A GPADL id already live.
     Reused,
@@ -244,14 +244,14 @@ pub enum TargetError {
     Gone,
     /// The bus is not up: no connection to post on.
     NoBus,
-    /// The last driver's GPADLs are still being torn down.
+    /// The GPADLs of the last driver are still being torn down.
     Releasing,
 }
 
 pub(super) struct Channels {
     channels: [Option<Channel>; MAX_CHANNELS],
     gpadls: [Option<Gpadl>; MAX_GPADLS],
-    /// The connection the host takes channel messages on, as the core's
+    /// The connection the host takes channel messages on, as the core
     /// request for offers went.
     bus: Option<u32>,
 }
@@ -264,7 +264,7 @@ fn u16_at(p: &[u8], at: usize) -> Option<u16> {
     Some(u16::from_le_bytes(p.get(at..at + 2)?.try_into().ok()?))
 }
 
-/// One of the kernel's own messages for a channel, and its length.
+/// One of the messages of the kernel for a channel, and its length.
 pub(super) type Owed = ([u8; 16], usize);
 
 impl Channels {
@@ -343,7 +343,7 @@ impl Channels {
     /// A channel message from the host (the SynIC payload). An offer is
     /// kept, or replaces one with its relid; a withdrawal forgets the
     /// channel and its GPADLs; an unload forgets everything. A bound
-    /// channel's answers (its open's result, its GPADLs made or gone) go
+    /// channel answers (the result of its open, its GPADLs made or gone) go
     /// to its queue; a GPADL the host reports gone, or failed to make, is
     /// untied.
     pub(super) fn take_host_message(&mut self, p: &[u8]) -> (Route, Retire) {
@@ -393,7 +393,7 @@ impl Channels {
                 let quiet = target.and_then(|r| self.get(r)).is_some_and(|c| c.releasing);
                 let retire = self.untie(id);
                 match target {
-                    // The kernel's own teardown: its driver is gone.
+                    // The teardown of the kernel: its driver is gone.
                     Some(_) if quiet => (Route::Core, retire),
                     Some(relid) => (self.queue(relid, p), retire),
                     None => (Route::Core, retire),
@@ -415,21 +415,21 @@ impl Channels {
         }
     }
 
-    /// The oldest answer waiting in a record's channel's queue.
+    /// The oldest answer waiting in a record channel queue.
     pub(super) fn take(&mut self, record: u64) -> Option<(usize, [u8; REPLY_BYTES])> {
         self.channels.iter_mut().flatten().find(|c| c.record == Some(record))?.pop()
     }
 
     /// A message the core posted and the host took: its request for offers
-    /// names the bus's connection.
+    /// names the connection of the bus.
     pub(super) fn take_core_message(&mut self, connection: u32, p: &[u8]) {
         if u32_at(p, 0) == Some(REQUESTOFFERS) {
             self.bus = Some(connection);
         }
     }
 
-    /// The channel a driver's message is for, which must be its record's:
-    /// an open (with one of the channel's own GPADLs), a close, a GPADL's
+    /// The channel the message of a driver is for, which must be that of its record:
+    /// an open (with one of the GPADLs of the channel), a close, a GPADL
     /// header, body or teardown. A header must make a new id, with room
     /// to remember it.
     pub(super) fn target(&self, record: u64, p: &[u8]) -> Result<u32, TargetError> {
@@ -474,9 +474,9 @@ impl Channels {
         }
     }
 
-    /// A driver's message for its channel that the host took: a header ties
+    /// The message of a driver for its channel that the host took: a header ties
     /// its GPADL, an open opens and a close closes. A teardown unties
-    /// nothing: the GPADL is the host's until it says GPADL_TORNDOWN.
+    /// nothing: the GPADL is the host until it says GPADL_TORNDOWN.
     pub(super) fn take_driver_message(&mut self, p: &[u8]) {
         let (Some(kind), Some(relid)) = (u32_at(p, 0), u32_at(p, 8)) else { return };
         match kind {
@@ -515,7 +515,7 @@ impl Channels {
         Ok(*c)
     }
 
-    /// A bound channel's driver let go: whether the host may still reach
+    /// The driver of a bound channel let go: whether the host may still reach
     /// its pages, so they are kept. If so, the channel is releasing until
     /// the host says its last GPADL is gone.
     pub(super) fn release(&mut self, record: u64) -> bool {
@@ -532,7 +532,7 @@ impl Channels {
         true
     }
 
-    /// The kernel's own messages for a releasing channel whose driver is
+    /// The messages of the kernel for a releasing channel whose driver is
     /// gone: its close if open, then a teardown of each GPADL still tied to
     /// it. Owed once; `cleaned` marks them sent, and a failed post clears
     /// it for the next look.
@@ -557,7 +557,7 @@ impl Channels {
         Some((c.relid, n))
     }
 
-    /// The kernel's messages for a channel went (`ok`), or did not and are
+    /// The messages of the kernel for a channel went (`ok`), or did not and are
     /// owed again.
     pub(super) fn cleaned(&mut self, relid: u32, ok: bool) {
         if let Some(c) = self.get_mut(relid) {
@@ -568,7 +568,7 @@ impl Channels {
         }
     }
 
-    /// Every bound relid's bit, word `w` of the event flags.
+    /// The bit of every bound relid, word `w` of the event flags.
     pub(super) fn bound_mask(&self, w: usize) -> u64 {
         self.channels
             .iter()

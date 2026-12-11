@@ -32,7 +32,7 @@ pub(crate) const RECORD_MAX: usize = 64 * 1024;
 /// A v4 attestation trailer: a proof of at most 256 KiB and, before it, a
 /// header and a path of at most 1054 bytes.
 pub(crate) const TRAILER_MAX: usize = 260 * 1024;
-/// The argument blob: argv's own bound, ARGV_BYTES_MAX.
+/// The argument blob: the bound of argv, ARGV_BYTES_MAX.
 pub(crate) const ARGS_MAX: usize = 4096;
 /// How much is copied between two yields of the CPU.
 pub(crate) const PIECE: usize = 256 * 1024;

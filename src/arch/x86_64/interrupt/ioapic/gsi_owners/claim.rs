@@ -36,7 +36,7 @@ pub fn claim_for_kernel(gsi: u32) -> IoApicResult<()> {
 }
 
 // CAS Free->Capsule. Refuses if the GSI is owned by the kernel; a
-// capsule re-bind path is owned by the broker's grant table and never
+// capsule re-bind path is owned by the grant table of the broker and never
 // reaches this entry while the GSI is still in OWNER_CAPSULE state.
 pub fn claim_for_capsule(gsi: u32) -> IoApicResult<()> {
     let slot = slot(gsi)?;
@@ -50,7 +50,7 @@ pub fn claim_for_capsule(gsi: u32) -> IoApicResult<()> {
         })
 }
 
-// CAS Capsule->Free, owner-checked. Used by the broker's IRQ release
+// CAS Capsule->Free, owner-checked. Used by the broker IRQ release
 // path on `MkIrqUnbind`, `MkDeviceRelease`, and process exit.
 pub fn release_capsule(gsi: u32) -> IoApicResult<()> {
     let slot = slot(gsi)?;

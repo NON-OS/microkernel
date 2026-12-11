@@ -50,7 +50,7 @@ pub fn init() {
     }
 }
 
-/// CPUID's enumerated rate, else a bounded PIT measurement, else 0. The PIT
+/// The enumerated rate of CPUID, else a bounded PIT measurement, else 0. The PIT
 /// loop used to spin on OUT2 with no timeout, which hangs for ever on a
 /// laptop whose 8254 is gated off.
 fn calibrate_tsc_frequency() -> u64 {

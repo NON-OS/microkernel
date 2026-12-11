@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 //! The scope rows (scope.rs): each spawned driver, by its spawn.rs service name, and what it
-//! may claim. USB function drivers, i2c_hid and spi_hid reach devices through a host's driver
+//! may claim. USB function drivers, i2c_hid and spi_hid reach devices through a host driver
 //! and have no row; nor has vmmouse0 (backdoor only). ACPI claims the SCI alone (acpi/sci.rs).
 
 use super::hosts::{SDHCI, SPI, XHCI};
@@ -31,7 +31,7 @@ pub(super) const SCOPE: &[(&str, &[Match])] = &[
     ("driver.rtl8822ce0", &[Ids(REALTEK, &[0xC822, 0xC822, 0xC82F, 0xC82F])]),
     ("driver.mt7921e0", MT7921),
     ("driver.rtl8852be0", &[Ids(REALTEK, &[0xB852, 0xB852, 0xB85B, 0xB85B])]),
-    // Storage, SD and USB hosts bind by class, as their capsules do (ufs0's takes listed hosts).
+    // Storage, SD and USB hosts bind by class, as their capsules do (ufs0 takes listed hosts).
     ("driver.nvme0", &[Class { vendor: ANY, class: 0x01, sub: 0x08, progif: Some(0x02) }]),
     ("driver.ahci0", AHCI),
     ("driver.sdhci0", SDHCI),

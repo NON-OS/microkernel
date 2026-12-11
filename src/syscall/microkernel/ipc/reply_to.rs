@@ -31,7 +31,7 @@ use super::reply_deliver::deliver;
 /// queued here, still in the inbox, or already answered; ETIMEDOUT when
 /// its call stopped waiting, so no one has the answer. 0 only when the
 /// caller has it (pending_reply/give_up_rule.rs). The request is spent
-/// once found, as delivery's own errors (EBUSY, ENOENT) also say.
+/// once found, as the errors of the delivery (EBUSY, ENOENT) also say.
 pub fn sys_ipc_reply_to(request: u64, buf: u64, len: usize) -> i64 {
     if request == 0 || len == 0 || len > crate::ipc::channel::MAX_MESSAGE_SIZE {
         return ERRNO_INVAL;

@@ -36,7 +36,7 @@ const INTERACTIVE: [&str; 3] = ["driver.ps2_kbd0", "input_router", "compositor"]
  * made. They park the same way (`mk_irq_wait`, `mk_ipc_recv_from` with a
  * timeout), so the band stays empty on an idle network. In the Normal band a
  * wake queued behind every runnable capsule, and a capture of a 92 KB page
- * load showed a median of 230 ms between the guest's acknowledgements, which
+ * load showed a median of 230 ms between the acknowledgements of the guest, which
  * set the pace of every slow-start round.
  *
  * `net.sockets` and `net.tcp` stay Normal: they wait for a connection by
@@ -49,7 +49,7 @@ const PACKET_PATH: [&str; 1] = ["net.core"];
  * The disk drivers. Each waits in `mk_ipc_recv_from` with no timeout and
  * sleeps on its interrupt while a request is out, so the band stays empty on
  * an idle disk. In the Normal band, a Linux guest with every CPU busy (a model
- * answering on four threads) kept a driver off the CPU past its request's
+ * answering on four threads) kept a driver off the CPU past its request
  * budget, and a model load died on a read that a disk had long finished.
  */
 const STORAGE_PATH: [&str; 6] = [

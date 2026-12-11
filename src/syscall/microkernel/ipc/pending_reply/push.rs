@@ -22,7 +22,7 @@ use super::state::PENDING;
 
 /// Why a call could not be queued for its reply.
 pub(in crate::syscall::microkernel::ipc) enum Refused {
-    /// The caller already holds its share of the server's places.
+    /// The caller already holds its share of the places of the server.
     Busy,
     /// The server is dead: no reply will come.
     Gone,

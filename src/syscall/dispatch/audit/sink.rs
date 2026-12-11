@@ -52,7 +52,7 @@ pub fn audit_syscall(syscall: SyscallNumber, args: [u64; 4], result: &SyscallRes
             pid
         );
     }
-    // User code runs only on registered CPUs, so the caller's has an index.
+    // User code runs only on registered CPUs, so the caller has an index.
     if AUDIT_LOG.push(crate::smp::cpu_id(), entry) {
         SYSCALL_STATS.audit_entries.fetch_add(1, Ordering::Relaxed);
     }

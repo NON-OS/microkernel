@@ -18,8 +18,8 @@ use super::control::enable_timer_access;
 use super::generic::freq_register;
 use super::state::{set_frequency, tree_frequency};
 
-/// Latch the counter's rate. CNTFRQ_EL0 when firmware programmed it, else
-/// the timer node's `clock-frequency`, which the binding (arm,arch_timer)
+/// Latch the rate of the counter. CNTFRQ_EL0 when firmware programmed it, else
+/// the timer node `clock-frequency`, which the binding (arm,arch_timer)
 /// keeps for exactly that firmware. With neither, no rate is known and no
 /// clock is started: every duration would be a guess.
 pub fn init_timer() -> Result<(), &'static str> {

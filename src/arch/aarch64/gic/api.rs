@@ -21,7 +21,7 @@ use super::version::GicVersion;
 use super::{announce, sysregs, v2};
 
 /// Choose the GIC (see `select`), then bring up its distributor and the boot
-/// CPU's half. `cpu` is GICv2's CPU interface and `redist` GICv3's
+/// The half of CPU. `cpu` is GICv2 CPU interface and `redist` GICv3
 /// redistributor region; each is ignored by the other version.
 pub fn init_gic(
     described: Option<GicVersion>,
@@ -39,7 +39,7 @@ pub fn init_gic(
     Ok(version)
 }
 
-/// The calling CPU's half of the GIC, for secondaries once `init_gic` ran.
+/// The calling CPU half of the GIC, for secondaries once `init_gic` ran.
 pub fn init_gic_cpu() -> Result<(), &'static str> {
     match version() {
         Some(GicVersion::V3) => super::cpu::init_gic_cpu(),
@@ -48,7 +48,7 @@ pub fn init_gic_cpu() -> Result<(), &'static str> {
     }
 }
 
-/// The GIC `init_gic` chose, once it has. A GICv3's CPU interface is system
+/// The GIC `init_gic` chose, once it has. The CPU interface of a GICv3 is system
 /// registers in the core, which a core that powers down loses.
 pub fn chosen_version() -> Option<GicVersion> {
     version()

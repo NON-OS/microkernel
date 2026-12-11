@@ -41,7 +41,7 @@ pub(in super::super) fn do_register(desc_ptr: u64) -> SyscallResult {
         Ok(frames) => frames,
         Err(refused) => return refused,
     };
-    // Only frames that are the caller's own to give, the project's attach
+    // Only frames that are the caller to give, the project attach
     // record made with the slot (L18a).
     match register_owned(pid, &desc, frames) {
         Ok((sid, _)) => {

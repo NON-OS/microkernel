@@ -16,7 +16,7 @@
 
 //! The ARM SMMUv3: confining device DMA on aarch64, the counterpart of
 //! VT-d. Stage 1 translation, a two-level stream table whose every stream
-//! aborts until a capsule's domain claims it, and bounded waits throughout.
+//! aborts until the domain of a capsule claims it, and bounded waits throughout.
 
 pub mod backend;
 mod cmdq;

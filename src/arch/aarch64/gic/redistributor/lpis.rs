@@ -51,7 +51,7 @@ impl GicRedistributor {
     }
 
     /// Write both table registers and return what they read back, whose
-    /// shareability says whether the GIC snoops the CPU's caches.
+    /// shareability says whether the GIC snoops the caches of the CPU.
     pub fn set_lpi_tables(&self, propbaser: u64, pendbaser: u64) -> (u64, u64) {
         self.write_reg64(GICR_PROPBASER, propbaser);
         self.write_reg64(GICR_PENDBASER, pendbaser);

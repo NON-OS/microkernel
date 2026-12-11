@@ -21,7 +21,7 @@
 
 use super::errnos::ERRNO_FAULT;
 
-/// `zk_verified` when the loader checked the kernel's STARK proof.
+/// `zk_verified` when the loader checked the STARK proof of the kernel.
 pub const ZK_STARK: u8 = 1;
 /// `zk_verified` from a development kernel: its loader checked the Merkle
 /// path alone, with no STARK proof, and every capsule gate does the same.

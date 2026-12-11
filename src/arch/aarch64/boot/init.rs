@@ -27,7 +27,7 @@ pub fn init(boot_info: &BootInfo) {
     // this core talks to. This is the boot CPU, before any secondary starts.
     super::multicore::roster::populate(&boot_info.cpu_affinities[..boot_info.cpu_affinity_count]);
     super::platform_windows::publish(boot_info);
-    // The keys below go into this CPU's per-CPU block, so it is named first.
+    // The keys below go into this CPU per-CPU block, so it is named first.
     cpu::percpu::install_here();
     exceptions::install_vbar_el1();
     security::init_all();
@@ -37,10 +37,10 @@ pub fn init(boot_info: &BootInfo) {
     mmu::init_mmu(boot_info);
 }
 
-/// The kernel's tables use the 4 KiB granule and nothing else. A core
+/// The tables of the kernel use the 4 KiB granule and nothing else. A core
 /// without it would fault the first table walk with no console line to say
 /// why, so the granules are named on every boot, and a core that lacks 4 KiB
-/// stops here. Apple's cores are expected to keep it, for Rosetta's 4 KiB
+/// stops here. The cores of Apple are expected to keep it, for the 4 KiB of Rosetta
 /// processes; this line is where a first boot on a new one says so.
 fn check_granule() {
     let g = mmu::granules();

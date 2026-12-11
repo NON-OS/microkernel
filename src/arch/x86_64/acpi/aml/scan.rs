@@ -54,9 +54,9 @@ pub struct DeviceScope<'a> {
     /// inline descriptors; the named `ResourceTemplate` buffers live here in the
     /// body, so this is the fallback region for the descriptor byte-scan.
     pub body: &'a [u8],
-    /// The device's own NameSeg: the final four-byte segment of the Device's
+    /// The NameSeg of the device: the final four-byte segment of the Device
     /// NameString (for example `GPO0`). Zeros for a NullName or a truncated
-    /// encoding. This is what a ResourceSource path in another device's `_CRS`
+    /// encoding. This is what a ResourceSource path in another device `_CRS`
     /// resolves against.
     pub name: [u8; 4],
 }
@@ -93,9 +93,9 @@ pub(super) fn find_devices(aml: &[u8], matcher: fn(&[u8; 8]) -> bool) -> Vec<Dev
                             out.push(scope);
                         }
                         // Descend into the package rather than skipping it: a
-                        // bus controller's Device wraps its children, and each
+                        // the Device of bus controller wraps its children, and each
                         // child must be inspected as its own scope with its own
-                        // body, not blended into the parent's.
+                        // body, not blended into those of the parent.
                         i = name_end;
                         continue;
                     }
@@ -124,10 +124,10 @@ fn inspect_device_body(
     name: [u8; 4],
     matcher: fn(&[u8; 8]) -> bool,
 ) -> Option<DeviceScope<'_>> {
-    // Only the device's own objects count: everything up to its first nested
+    // The objects of Only the device count: everything up to its first nested
     // Device. Searching the whole package would let a controller Device with
     // no _HID of its own match on its first HID child, and would then pair
-    // that child's identity with _CRS descriptors from any sibling.
+    // the identity of that child with _CRS descriptors from any sibling.
     let own = &body[..first_nested_device(body)];
     let hid = find_named_hid(own)?;
     if !matcher(&hid) {
@@ -169,7 +169,7 @@ fn find_named_hid(body: &[u8]) -> Option<[u8; 8]> {
     decode_hid_value(&body[value_at..])
 }
 
-/// Locate the device's `_CRS` and return a byte slice covering its resource
+/// Locate the device `_CRS` and return a byte slice covering its resource
 /// template. `_CRS` may be declared two ways in practice:
 ///
 ///   * `Name (_CRS, Buffer(){...})`: a static ResourceTemplate. The value is a
@@ -209,7 +209,7 @@ fn find_named_crs(body: &[u8]) -> Option<&[u8]> {
 }
 
 /// Locate a `Method (_CRS, ...)` and return the slice of its body (everything
-/// after the flags byte, bounded by the method's package length). The body of a
+/// after the flags byte, bounded by the method package length). The body of a
 /// resource method is typically `Return (ResourceTemplate(){...})`, but we do
 /// not require that here; the caller scans the returned bytes.
 fn find_method_body<'a>(body: &'a [u8], target: &[u8; 4]) -> Option<&'a [u8]> {
@@ -246,7 +246,7 @@ fn find_method_body<'a>(body: &'a [u8], target: &[u8; 4]) -> Option<&'a [u8]> {
 }
 
 /// Scan `body` for a `NameOp NameString(==target) value` pattern and return the
-/// index of the value's first byte. The four-character `target` must be the
+/// index of the first byte of the value. The four-character `target` must be the
 /// trailing NameSeg of the NameString.
 pub(super) fn find_name_value(body: &[u8], target: &[u8; 4]) -> Option<usize> {
     let mut i = 0usize;

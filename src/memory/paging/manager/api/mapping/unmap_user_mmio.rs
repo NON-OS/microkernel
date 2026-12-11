@@ -21,7 +21,7 @@ use crate::memory::paging::error::PagingResult;
 
 // Unmap an MMIO range previously installed by `map_user_mmio`. The
 // range must lie in the active address space; broker grant
-// revocation calls this from the holder pid's exit context or from
+// revocation calls this from the exit context of the holder pid or from
 // the device-release syscall, both of which run with the correct
 // CR3 active. The unmap path emits a per-asid SMP TLB shootdown.
 pub fn unmap_user_mmio(virtual_addr: VirtAddr, size: usize) -> PagingResult<()> {

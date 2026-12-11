@@ -50,21 +50,21 @@ pub fn spawn_thread_parked(parent_pid: Pid, entry: u64, stack: u64) -> Result<Pi
     /*
      * A thread is its process, not a child of it: it runs in the same address
      * space, so whatever the process may do, any of its threads can already
-     * have done for it. It carries the process's own capabilities. Bounded to
+     * have done for it. It carries the capabilities of the process. Bounded to
      * the ambient set, a std worker lost Network and every IPC call it made to
      * a network service was refused, though its sibling could make the same
      * call with the same memory.
      */
     let caps = parent.caps_bits.load(Ordering::Acquire);
     /*
-     * The process's mmap allocator, not one of its own: the thread runs on
-     * the process's tables, and an allocator of its own handed out ranges the
+     * The mmap allocator of the process, not one of its own: the thread runs on
+     * the process tables, and an allocator of its own handed out ranges the
      * process already held, skipped them one attempt at a time and gave up
      * (ENOMEM) on a large request, and two threads could take the same range.
      * Held by Arc, it outlives a leader that exits before its workers.
      */
     let va = Some(alloc::sync::Arc::clone(&parent.mmap_va));
-    /* A thread is in its process's workbench, as it holds its capabilities. */
+    /* A thread is in the workbench of its process, as it holds its capabilities. */
     let workbench = (parent.workbench != 0).then_some(parent.workbench);
     let standing = Standing { caps, workbench };
     let pcb =
@@ -74,9 +74,9 @@ pub fn spawn_thread_parked(parent_pid: Pid, entry: u64, stack: u64) -> Result<Pi
     pcb.declared_caps.store(parent.declared_caps.load(Ordering::Acquire), Ordering::Release);
     /*
      * Born stopped if its creator is stopped (`process::job`): read under the
-     * creator's state lock, the lock a stop flags it under, and set before
+     * the state lock of the creator, the lock a stop flags it under, and set before
      * the thread is in the table where a claim could find it. A creator not
-     * yet flagged hands on a clear flag; the stop's next walk finds the new
+     * yet flagged hands on a clear flag; the next walk of the stop finds the new
      * thread in the table and flags it.
      */
     {
@@ -94,7 +94,7 @@ pub fn spawn_thread_parked(parent_pid: Pid, entry: u64, stack: u64) -> Result<Pi
         return Err(unstarted(tid, "thread authority"));
     }
     /*
-     * Where the thread's own IPC calls are answered. A process has
+     * Where the IPC calls of the thread are answered. A process has
      * `proc.<pid>` from its spawn; a thread had none, so every call it made
      * was sent and its answer lost. It goes with the thread at teardown.
      */

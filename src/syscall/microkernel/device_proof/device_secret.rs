@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * `MkDeviceSecret(out_ptr, out_len)`: this machine's device secret, the
+ * `MkDeviceSecret(out_ptr, out_len)`: the device secret of this machine, the
  * witness of the anonymous device proof, as four field words little-endian in
  * the 32 bytes at `out_ptr`. The TPM derives it afresh on every call, under a
  * policy only an approved chain on this machine satisfies, and the kernel

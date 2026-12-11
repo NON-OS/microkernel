@@ -21,7 +21,7 @@ use core::arch::asm;
 /// signals. A system-register write is not ordered after earlier stores by
 /// itself (Arm ARM, DDI 0487, the synchronization requirements for system
 /// registers), so `dsb ishst` completes them first, and the asm is a memory
-/// clobber so the compiler cannot sink a store past it either. GICv2's
+/// clobber so the compiler cannot sink a store past it either. GICv2
 /// SGIR write does the same.
 pub(super) fn write_sgi1r(value: u64) {
     // SAFETY: ICC_SGI1R_EL1 is write-only and accessible at EL1 once the CPU

@@ -1,4 +1,4 @@
-/* A CPU's suspend context: what `aarch64_cpu_suspend` saves before asking
+/* The suspend context of a CPU: what `aarch64_cpu_suspend` saves before asking
  * PSCI for an idle state that powers the core down, and what
  * `_aarch64_resume_start` puts back when firmware brings the core up at it
  * (suspend.S). One per CPU, a static in the kernel image (idle_states/
@@ -68,7 +68,7 @@
     movk    \reg, #0x4e4f, lsl #48
 .endm
 
-/* MPIDR_EL1's affinity, Aff3 and Aff2-Aff0, as Rust stores it in MPIDR:
+/* The affinity of MPIDR_EL1, Aff3 and Aff2-Aff0, as Rust stores it in MPIDR:
  * bits 39:32 and 23:0. */
 .macro AFFINITY_INTO reg, tmp
     mrs     \tmp, mpidr_el1
@@ -77,7 +77,7 @@
     orr     \reg, \reg, \tmp, lsl #32
 .endm
 
-/* FLAGS bits. FP is the save's own; the rest come from Rust, each from the
+/* FLAGS bits. FP is the save; the rest come from Rust, each from the
  * ID register that says the registers exist. */
 #define FLAG_FP 0
 #define FLAG_GICV3 1
@@ -86,6 +86,6 @@
 #define FLAG_MTE2 4
 #define FLAG_SSBS 5
 
-/* What the call returns when the core powered down and came back. PSCI's
+/* What the call returns when the core powered down and came back. PSCI
  * own answers are 0 and negative. */
 #define SUSPEND_RESUMED 1

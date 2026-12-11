@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The firmware framebuffer through the loader's identity mapping, for the
+//! The firmware framebuffer through the identity mapping of the loader, for the
 //! panic and stop screens before init_arch_framebuffer maps it.
 
 use super::frame::identity_frame_ok;

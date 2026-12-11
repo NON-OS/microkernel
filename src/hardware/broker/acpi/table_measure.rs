@@ -18,9 +18,9 @@
 //! handed them (F-90), pure. Each is one 44-byte record: its signature, its
 //! instance (u32), its length (u32) and the BLAKE3 digest of its bytes,
 //! big-endian like the attest registry. The list is in hand-out order, the
-//! capsule's load order, with an identical repeat skipped and a changed
+//! the load order of capsule, with an identical repeat skipped and a changed
 //! one kept as a new record. One digest folds the domain, the count and
-//! every record, so a verifier can tell when a machine's AML changed.
+//! every record, so a verifier can tell when the AML of a machine changed.
 
 pub const DOMAIN: &[u8] = b"nonos.acpi.tables.v1";
 pub const RECORD_LEN: usize = 44;

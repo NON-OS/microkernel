@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The user stack pointer a thread parked inside a syscall had, put back in
-//! this CPU's per-CPU area before its kernel context resumes, so the
-//! syscall's return goes to its own user stack.
+//! this CPU per-CPU area before its kernel context resumes, so the
+//! the return of syscall goes to its own user stack.
 
 use alloc::sync::Arc;
 use core::sync::atomic::Ordering;

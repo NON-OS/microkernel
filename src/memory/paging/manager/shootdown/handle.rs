@@ -29,7 +29,7 @@ use crate::memory::paging::tlb;
 /// ack means neither path can acknowledge twice.
 ///
 /// Never halts: a CPU that cannot name itself (not yet registered) returns
-/// without serving. It was not among the round's targets, which are chosen
+/// without serving. It was not among the targets of the round, which are chosen
 /// from registered CPUs, so no acknowledgement is owed.
 ///
 /// Also the first thing the NMI handler runs, so it stays NMI-safe: the cpu is

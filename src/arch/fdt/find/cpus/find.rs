@@ -20,7 +20,7 @@ use crate::arch::fdt::parser::Fdt;
 
 use super::node::is_cpu;
 
-// Walk `/cpus/cpu@*` and collect each CPU's `reg` (MPIDR Aff bits on
+// Walk `/cpus/cpu@*` and collect each CPU `reg` (MPIDR Aff bits on
 // aarch64, hart id on riscv64). Returns the number of ids written; ids past
 // `out.len()` are dropped, which leaves those CPUs parked.
 pub fn find(fdt: &Fdt, out: &mut [u64]) -> Result<usize, FdtError> {

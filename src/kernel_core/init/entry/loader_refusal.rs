@@ -18,7 +18,7 @@ use crate::security::boot::loader_check::Verdict;
 use crate::sys::boot_log;
 
 /*
- * The kernel's check of the bootloader is enforced: a loader it refused, or a
+ * The kernel check of the bootloader is enforced: a loader it refused, or a
  * boot that brought no boot-root record or loader trailer to check, starts no
  * userspace. A loader admitted without a TPM to measure it was still held to
  * its STARK under the signed root, and its verdict says it was not measured.

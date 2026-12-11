@@ -16,7 +16,7 @@
 
 use super::hid_match::id_matches;
 
-/// Length of one community's register window: 64 KiB, recalled: unverified.
+/// Length of the register window of one community: 64 KiB, recalled: unverified.
 const COMMUNITY_LEN: u64 = 0x1_0000;
 
 // The GPIO communities' sideband port ids, in community order, for the
@@ -49,13 +49,13 @@ pub(super) fn community_pids(hid: &[u8; 8]) -> &'static [u8] {
     TABLE.iter().find(|(id, _)| id_matches(hid, id)).map_or(&[], |(_, pids)| pids)
 }
 
-/// A community's window: SBREG_BAR plus its port id in bits 23:16, which is
+/// The window of a community: SBREG_BAR plus its port id in bits 23:16, which is
 /// what firmware writes into `_CRS` for that community.
 pub fn community_window(sbreg: u64, pid: u8) -> (u64, u64) {
     (sbreg + (u64::from(pid) << 16), COMMUNITY_LEN)
 }
 
-/// SBREG_BAR from the P2SB bridge's BAR0 dwords: a 64-bit memory BAR when
+/// SBREG_BAR from the BAR0 dwords of the P2SB bridge: a 64-bit memory BAR when
 /// its type bits read 10b (PCI 3.0, 6.2.5.1). All ones is a bridge that
 /// stayed hidden, zero one firmware never placed.
 pub fn sbreg_from_bar0(lo: u32, hi: u32) -> Option<u64> {

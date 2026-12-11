@@ -42,27 +42,27 @@ pub fn current_process() -> Option<Arc<ProcessControlBlock>> {
     PROCESS_TABLE.find_by_pid(current_pid()?)
 }
 
-/// The process the caller belongs to: its own pid, or a thread's process's
-/// (its thread group). Per-process state such as a program's stdin and
+/// The process the caller belongs to: its own pid, or a thread process
+/// (its thread group). Per-process state such as a program stdin and
 /// stdout is named by this, not by whichever thread is running.
 pub fn stdout_route(pid: u32) -> crate::process::stdio_route::Route {
     let bits = PROCESS_TABLE.find_by_pid(pid).map_or(0, |p| p.stdio_route.load(core::sync::atomic::Ordering::Acquire));
     crate::process::stdio_route::Route::from_bits(bits)
 }
 
-/// Where `pid`'s stdin comes from (process::stdio_route).
+/// Where `pid` stdin comes from (process::stdio_route).
 pub fn stdin_route(pid: u32) -> crate::process::stdio_route::StdinRoute {
     let bits = PROCESS_TABLE.find_by_pid(pid).map_or(0, |p| p.stdio_route.load(core::sync::atomic::Ordering::Acquire));
     crate::process::stdio_route::Routes::from_bits(bits).stdin
 }
 
-/// Where `pid`'s stderr goes (process::stdio_route).
+/// Where `pid` stderr goes (process::stdio_route).
 pub fn stderr_route(pid: u32) -> crate::process::stdio_route::ErrRoute {
     let bits = PROCESS_TABLE.find_by_pid(pid).map_or(0, |p| p.stdio_route.load(core::sync::atomic::Ordering::Acquire));
     crate::process::stdio_route::ErrRoute::from_bits(bits)
 }
 
-/// Set where `pid`'s stdout and stderr go and its stdin comes from. Only the spawn
+/// Set where `pid` stdout and stderr go and its stdin comes from. Only the spawn
 /// path calls this, before the process is queued, so its first read and
 /// write already go by them.
 pub fn set_stdio_routes(pid: u32, routes: crate::process::stdio_route::Routes) {

@@ -27,7 +27,7 @@ pub fn on_timer_interrupt() {
         .last_tick_tsc
         .store(crate::arch::read_time_counter(), core::sync::atomic::Ordering::Relaxed);
     /*
-     * Only the boot CPU keeps the machine's clock; see `clock`.
+     * Only the boot CPU keeps the clock of the machine; see `clock`.
      */
     let counts = crate::smp::cpu_id() == 0;
     if counts {

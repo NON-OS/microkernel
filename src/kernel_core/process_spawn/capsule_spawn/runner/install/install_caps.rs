@@ -25,7 +25,7 @@ pub(super) fn install_caps(pid: u32, caps_bits: u64, envelope: u64) -> Result<()
      * Every spawn path installs its caps here; the boot profile trims them.
      * First the workbench rule: the workbench bit is struck from every role
      * (no capsule holds the workbench role yet), and a member is cut to the
-     * ceiling and its workbench's grants. The envelope is cut the same way,
+     * ceiling and the grants of its workbench. The envelope is cut the same way,
      * so no later grant hands a member back what the cut took.
      */
     let member = member_grants(pid)?;

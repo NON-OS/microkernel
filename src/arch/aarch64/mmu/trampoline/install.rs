@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The trampoline put into the kernel's root, which TTBR0 and TTBR1 share,
+//! The trampoline put into the root of the kernel, which TTBR0 and TTBR1 share,
 //! and the word every user root made after that carries in the same slot.
 
 use core::arch::asm;
@@ -26,19 +26,19 @@ use crate::arch::aarch64::mmu::state;
 
 static ROOT_WORD: AtomicU64 = AtomicU64::new(0);
 
-/// Map the trampoline into the kernel's root, its data page naming
+/// Map the trampoline into the root of the kernel, its data page naming
 /// `targets`. Refused if the slot is not empty, which would mean something
 /// else maps there and a user root would show it.
 pub(in crate::arch::aarch64) fn install(targets: u64) -> Result<(), &'static str> {
     // SAFETY: the boot CPU, before any user root exists; this is the only
-    // live borrow of the kernel's root.
+    // live borrow of the root of the kernel.
     let l0 = unsafe { state::l0() };
     if l0.entry(SLOT) != 0 {
         return Err("the kernel's top-level slot 508 is in use");
     }
     let words = tables::fill(targets);
     // SAFETY: barriers only. The tables are complete in memory before the
-    // root names them, and the root's word before any CPU is told of it.
+    // root names them, and the word of the root before any CPU is told of it.
     unsafe { asm!("dsb ishst", options(nostack, preserves_flags)) };
     l0.set_entry(SLOT, words.root);
     unsafe { asm!("dsb ish", "isb", options(nostack, preserves_flags)) };

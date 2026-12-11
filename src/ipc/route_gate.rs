@@ -18,7 +18,7 @@ use crate::process::caps;
 use crate::services::registry::{routes, ServiceEndpoint};
 
 /*
- * The route's capability check, by the rule every gate of a send applies
+ * The capability check of the route, by the rule every gate of a send applies
  * (services/registry/send_rule.rs routes). It is the last before the message
  * is queued, and a refusal here is said: the gates before it admitted the
  * send, so a refusal means they and the route disagree.

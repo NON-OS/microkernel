@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Retiring one address space's translations, leaving every other space's
+//! Retiring the translations of one address space, leaving every other space
 //! entries in the TLB.
 //!
 //! Both architectures tag translations with an address-space id, a PCID on
 //! x86_64 and an ASID on aarch64, and both can invalidate by that tag. It is the
-//! difference between a context switch costing one address space's entries and
+//! difference between a context switch costing the entries of one address space and
 //! costing every non-global entry on the core, so it is worth naming rather than
 //! falling back to a full flush. Callers must ask
 //! [`supports_tagged_invalidation`](super::supports_tagged_invalidation) first,
@@ -31,7 +31,7 @@
 /// Does nothing where the feature is absent (riscv64, with no VM layer and so
 /// no ASID, always), so a caller that skipped the capability check gets a
 /// no-op rather than an undefined instruction; that leaves stale entries, which
-/// is why the check is the caller's job and is documented rather than hidden.
+/// is why the check is the job of the caller and is documented rather than hidden.
 #[inline]
 pub fn invalidate_tagged(asid: u16) {
     if !super::supports_tagged_invalidation() {

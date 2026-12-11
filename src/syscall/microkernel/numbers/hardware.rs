@@ -44,7 +44,7 @@ pub const SYS_PIO_WRITE: u64 = tag4(b"MPWR");
 pub const SYS_PIO_RELEASE: u64 = tag4(b"MPRL");
 /// One allowed VMware backdoor call, on a host that answers it; needs Pio.
 pub const SYS_HV_BACKDOOR: u64 = tag4(b"MHVB");
-/// The VMBus core's SynIC calls; each needs Driver and the VMBus root's claim.
+/// The SynIC calls of the VMBus core; each needs Driver and the claim of the VMBus root.
 pub const SYS_HV_POST: u64 = tag4(b"MHVP");
 pub const SYS_HV_RECV: u64 = tag4(b"MHVR");
 pub const SYS_HV_EVENTS: u64 = tag4(b"MHVE");

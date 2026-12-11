@@ -25,7 +25,7 @@ use super::PageAttributes;
 use crate::arch::riscv64::boot::info::BootInfo;
 
 const PAGE: u64 = 0x1000;
-/// The PLIC's whole window: the specification gives it 64 MiB.
+/// The whole window of the PLIC: the specification gives it 64 MiB.
 const PLIC_WINDOW: u64 = 0x400_0000;
 
 extern "C" {

@@ -17,8 +17,8 @@
 /*
  * The process a pid is a thread of (K15b). A worker thread maps DMA under
  * its own pid while its main thread registers the surface, so a grant and
- * a surface are matched by process, never by pid. The process table's read
- * lock nests inside the registry's locks; its writers take no registry lock.
+ * a surface are matched by process, never by pid. The process table read
+ * lock nests inside the locks of the registry; its writers take no registry lock.
  */
 pub(super) fn group(pid: u32) -> u32 {
     crate::process::with_process(pid, |p| p.thread_group_id()).filter(|&g| g != 0).unwrap_or(pid)

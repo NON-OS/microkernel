@@ -35,7 +35,7 @@ pub fn sys_mmap(addr: u64, length: usize, prot: u32, _flags: u32) -> i64 {
     if addr != 0 && !is_user_space(addr, length) {
         return ERRNO_PERM;
     }
-    // The broker's windows are the broker's to fill: a fixed mapping there
+    // The windows of the broker are the broker to fill: a fixed mapping there
     // would sit where a grant is placed next (broker::windows).
     if addr != 0 && crate::hardware::broker::touches_device_window(addr, length as u64) {
         return ERRNO_PERM;
@@ -64,18 +64,18 @@ pub fn sys_mmap(addr: u64, length: usize, prot: u32, _flags: u32) -> i64 {
     };
     // Refuse to map over an already-present page in the fixed-address case:
     // overwriting the PTE would orphan the previous frame and corrupt the
-    // caller's own address space. Allocator-chosen ranges are always fresh.
+    // the address space of the caller. Allocator-chosen ranges are always fresh.
     if !allocator_owned && any_mapped(base, pages) {
         return ERRNO_INVAL;
     }
-    // A fixed range is taken from the process's allocator too, under its
-    // lock, so another thread's allocator-chosen mmap cannot be handed it
+    // A fixed range is taken from the allocator of the process too, under its
+    // lock, so another thread allocator-chosen mmap cannot be handed it
     // between the check above and the map below.
     if !allocator_owned && !reserve_fixed(base, pages) {
         return ERRNO_INVAL;
     }
     if !map_fresh(base, pages, perms) {
-        // A fixed range outside the allocator's window was never recorded,
+        // A fixed range outside the window of the allocator was never recorded,
         // so only an allocator-chosen one owes a release.
         if !release_va(base, pages) && allocator_owned {
             crate::sys::serial::println(b"[MMAP] release_va_failed");

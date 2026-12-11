@@ -19,7 +19,7 @@
 pub enum MsiError {
     /// No MSI controller is in service.
     NotReady,
-    /// The device id is past what the controller's tables hold.
+    /// The device id is past what the tables of the controller hold.
     DeviceOutOfRange,
     /// No LPI, event, SPI or device slot left to hand out.
     Exhausted,

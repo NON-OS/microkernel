@@ -19,7 +19,7 @@ use crate::arch::fdt::node::DmaWindow;
 
 use super::kind::PlatformKind;
 
-/// Register windows kept per device; the Pi 4's have one or two.
+/// Register windows kept per device; the Pi 4 have one or two.
 pub const MAX_WINDOWS: usize = 4;
 /// Platform devices kept from one tree.
 pub const MAX_PLATFORM: usize = 8;
@@ -43,7 +43,7 @@ pub struct PlatformDevice {
     pub irq: Option<PlatformIrq>,
     /// `None` when no bus between it and the root maps its DMA anywhere.
     pub dma: Option<DmaWindow>,
-    /// `dma-coherent`: its DMA snoops the CPU's caches.
+    /// `dma-coherent`: its DMA snoops the caches of the CPU.
     pub coherent: bool,
     /// Which IOMMU translates its DMA, as which streams.
     pub iommus: Iommus,

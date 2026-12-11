@@ -31,13 +31,13 @@ const CHALLENGE_MODULUS: u32 = 1_000_000;
 ///
 /// The console is not all the serial path writes to: the standard and
 /// desktop images keep every console byte in a tail that MkLogTail hands to
-/// any AttestRead holder (sys/serial/tail.rs). So the code's line goes out
+/// any AttestRead holder (sys/serial/tail.rs). So the line of the code goes out
 /// by `end_unkept`, which reaches the console and skips the tail; the lines
 /// around it carry nothing secret and are kept as any other.
 ///
 /// Weaker designs put the decision in a window drawn by userspace. That only
 /// moves the trust into whichever process draws the window, and a compromised
-/// shell then approves silently on the user's behalf.
+/// shell then approves silently on the behalf of the user.
 /// `None` when the entropy source will not answer. A fallback constant would
 /// be a code the caller can guess, and the caller is the one asking to be
 /// approved.

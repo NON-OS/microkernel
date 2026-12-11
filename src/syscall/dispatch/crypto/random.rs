@@ -22,8 +22,8 @@ use crate::usercopy::copy_to_user;
 
 // User-facing CryptoRandom. Open to every capsule (the cap table admits it
 // with no capability; a project decision 2026-11-02), served from
-// the ChaCha20 generator in entropy_capsule::fast (not crypto::rng's
-// GLOBAL_RNG), seeded from the CPU's sources and the entropy capsule's held
+// the ChaCha20 generator in entropy_capsule::fast (not crypto::rng
+// GLOBAL_RNG), seeded from the CPU sources and the entropy capsule held
 // bytes together. No request waits on the capsule: a round trip per request
 // put millions of messages a minute onto one core, and the whole system,
 // networking first, queued behind the RNG. When no seed has ever been made,

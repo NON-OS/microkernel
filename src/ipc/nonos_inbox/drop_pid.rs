@@ -23,12 +23,12 @@ use super::registry::{GLOBAL_STATS, REGISTRY};
 
 /// Drop the per-process inboxes `proc.{pid}`, `stdin.{pid}`, `stdout.{pid}`
 /// and `stderr.{pid}` (own_names.rs) for a dying capsule, zeroing what is still
-/// queued in them: a child's output and its input can be someone's private
+/// queued in them: a child output and its input can be another private
 /// text. Called from `process::exit::teardown`. Returns the count dropped
 /// from `proc.{pid}`.
 /// Reply inboxes (`endpoint.<u64>`) are kernel-owned and intentionally left
 /// alone so a respawn reuses them; stale replies are filtered by the
-/// transport's generation re-check.
+/// transport generation re-check.
 pub fn unregister_for_pid(pid: u32) -> Option<usize> {
     let _ = remove_zeroed(&own_names::stdout(pid));
     let _ = remove_zeroed(&own_names::stderr(pid));
@@ -37,7 +37,7 @@ pub fn unregister_for_pid(pid: u32) -> Option<usize> {
 
 /// Drop `proc.{pid}` and `stdin.{pid}`, zeroing what is queued in them, and
 /// keep `stdout.{pid}` and `stderr.{pid}`: nothing serves or reads a dead
-/// process's requests or input, while its output is kept for its parent
+/// process requests or input, while its output is kept for its parent
 /// (postmortem.rs).
 pub fn unregister_all_but_output(pid: u32) -> Option<usize> {
     let _ = remove_zeroed(&own_names::stdin(pid));

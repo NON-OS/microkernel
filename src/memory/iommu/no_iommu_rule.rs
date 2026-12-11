@@ -16,12 +16,12 @@
 //! When a boot takes the no-IOMMU posture. Pure, and proven on the host
 //! (kernel_proofs::confine_posture).
 //!
-//! Many machines leave the firmware's VT-d or AMD-Vi switch off. With no
+//! Many machines leave the firmware VT-d or AMD-Vi switch off. With no
 //! remapping unit in service a device reaches all of memory whatever the
 //! kernel does, so refusing every claim only leaves the machine at its splash.
 //! A build that carries the posture lets those claims go ahead, but only
-//! with the person's consent, and says so in every place a person or a
-//! verifier looks. The consent is the boot menu's Device memory setting,
+//! with the consent of the person, and says so in every place a person or a
+//! verifier looks. The consent is the Device memory setting of the boot menu,
 //! which the loader keeps in a boot-service-only firmware variable and
 //! hands over as DMA_CONSENT: nothing a running system does can grant it
 //! (NKA-2026-030). A Hardened or Air-Gapped boot never takes it, and a
@@ -46,7 +46,7 @@ impl Reason {
 }
 
 /// Whether this boot takes the posture: built in, no unit in service, a boot
-/// that does not refuse it, and the person's consent.
+/// that does not refuse it, and the consent of the person.
 pub(crate) const fn enters(
     built: bool,
     unit_in_service: bool,

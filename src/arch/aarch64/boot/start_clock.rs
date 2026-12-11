@@ -17,15 +17,15 @@
 use super::info::BootInfo;
 use crate::arch::aarch64::timer;
 
-/// The counter's rate, the clock every duration is measured on, and this
-/// CPU's tick. Refuses the boot when the rate is unknown: a scheduler on a
+/// The rate of the counter, the clock every duration is measured on, and this
+/// The tick of CPU. Refuses the boot when the rate is unknown: a scheduler on a
 /// guessed clock runs every timeout at the wrong length without saying so.
 pub(super) fn start_clock(boot_info: &BootInfo) {
     if let Err(reason) = timer::init_timer() {
         super::refuse(b"timer", reason.as_bytes());
     }
     // Once the rate is latched, as x86 does in its entry. Unanchored, time
-    // scales by the 2.5 GHz guessed for a TSC: a Pi's 54 MHz runs 46x slow.
+    // scales by the 2.5 GHz guessed for a TSC: the 54 MHz of a Pi runs 46x slow.
     crate::time::anchor();
     timer::configure_preemption_intid(boot_info.timer_phys_intid);
     if let Err(reason) = timer::install_on_cpu() {

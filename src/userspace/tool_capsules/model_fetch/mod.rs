@@ -20,7 +20,7 @@
  * in `userland/apps.list`; it is spawned on demand, parented to whoever asked,
  * and holds the network and StreamImport, the right to feed a pinned file into
  * the data volume. The other holders are `nonos.prove`, which leaves its proof
- * on the volume, and capsule_linux's install role, so it may start this.
+ * on the volume, and the install role of capsule_linux, so it may start this.
  */
 
 mod embed;

@@ -17,7 +17,7 @@
 use super::constants::{REDIR_ACTIVE_LOW, REDIR_LEVEL_TRIGGERED};
 
 // Map a legacy ISA IRQ number to the GSI it lands on plus the polarity
-// + trigger flags that the IOAPIC redir entry needs. ACPI's Interrupt
+// + trigger flags that the IOAPIC redir entry needs. ACPI Interrupt
 // Source Overrides (ISOs) are the only authority on this; if MADT did
 // not declare an override the legacy identity mapping applies and the
 // default edge / active-high polarity is used.

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Every pass over the memory, slice by slice, each lane's segment in turn.
+//! Every pass over the memory, slice by slice, the segment of each lane in turn.
 
 use super::block::Block;
 use super::index::{Position, Shape, SLICES};

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The boot CPU's descriptor tables, SYSCALL entry, interrupt table and the
+//! The boot CPU descriptor tables, SYSCALL entry, interrupt table and the
 //! bootstrap allocator: what init_core_systems sets up before it reads any
 //! firmware table.
 
@@ -43,7 +43,7 @@ pub(super) fn init_cpu_tables() {
     crate::memory::heap::manager::init_bootstrap();
     serial::println(b"[NONOS] Global allocator initialized");
     // The first point a log line can be made: every log macro formats into
-    // the heap. Before aa4d73213 removed init_early, no line reached a sink.
+    // the heap. Before init_early was removed, no line reached a sink.
     crate::log::init();
     interrupts::init_idt();
     serial::println(b"[NONOS] Full IDT loaded");

@@ -15,10 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The floor pair as the loader defines it (NKA-2026-006), so the kernel
-//! checks the pair against the definition itself, on the TPM's own answer,
+//! checks the pair against the definition itself, on the answer of the TPM,
 //! before it seals the owner (nonos-bootloader/src/security/tpm_nv/pair.rs
-//! and policy_digest.rs hold the loader's copy; tpm_enroll_proofs checks the
-//! two agree). An index is the loader's when the name the TPM answers is the
+//! and policy_digest.rs hold the copy of the loader; tpm_enroll_proofs checks the
+//! two agree). An index is the when the name the TPM answers of the loader is the
 //! hash of the public area it answers, and that area, with the state bits the
 //! TPM sets as the index is used masked, is the definition. Pure.
 
@@ -34,7 +34,7 @@ const TPM_CC_POLICY_AUTHORIZE: u32 = 0x0000_016A;
 /// The ref the release signs floor approvals under.
 const FLOOR_REF: &[u8] = b"NONOS-ROLLBACK-FLOOR-v1";
 
-/// TPMA_NV: COUNTER | POLICYWRITE | AUTHREAD | NO_DA, and the base's
+/// TPMA_NV: COUNTER | POLICYWRITE | AUTHREAD | NO_DA, and the base
 /// ORDINARY | POLICYWRITE | AUTHREAD | WRITEDEFINE | NO_DA.
 const COUNTER_ATTRIBUTES: u32 = 0x0204_0018;
 const BASE_ATTRIBUTES: u32 = 0x0204_2008;
@@ -56,7 +56,7 @@ fn auth_policy(key_name: &[u8; 34]) -> [u8; 32] {
 }
 
 /// The TPMS_NV_PUBLIC the loader defines `index` with, under the release key
-/// named `key_name`; `None` for an index that is not the pair's.
+/// named `key_name`; `None` for an index that is not that of the pair.
 pub(super) fn definition(index: u32, key_name: &[u8; 34]) -> Option<Vec<u8>> {
     let attributes = match index {
         COUNTER => COUNTER_ATTRIBUTES,

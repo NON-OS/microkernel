@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The loader's rollback floor, read as the loader reads it: how far its
+//! The rollback floor of the loader, read as the loader reads it: how far its
 //! counter at `0x01000022` has risen above the base at `0x01000023`, the
-//! counter's value when this machine's floor began. The loader writes both
-//! only under the release's policy and uses them only after checking their
+//! the value of counter when the floor of this machine began. The loader writes both
+//! only under the policy of the release and uses them only after checking their
 //! public areas (nonos-bootloader/src/security/tpm_nv); the read here takes
 //! the floor as the loader left it, without the floor shadow, which the
 //! loader alone reads. Each is a `TPM2_NV_Read`
@@ -32,7 +32,7 @@ use crate::security::tpm::machine_key::wire::{checked, frame};
 use crate::security::tpm::machine_key::KeyError;
 
 const TPM_CC_NV_READ: u32 = 0x0000_014E;
-/* The protected pair the loader defines and writes under the release's
+/* The protected pair the loader defines and writes under the release
  * policy (NKA-2026-006); read with the empty index password, as before. */
 const ROLLBACK_INDEX: u32 = 0x0100_0022;
 const BASE_INDEX: u32 = 0x0100_0023;
@@ -40,7 +40,7 @@ const TPM_RS_PW: u32 = 0x4000_0009;
 /// An index defined and never written (a counter never incremented) reads as this.
 const TPM_RC_NV_UNINITIALIZED: u32 = 0x0000_014A;
 
-/// The index's eight bytes, `None` for one never written.
+/// The eight bytes of the index, `None` for one never written.
 fn read(index: u32) -> Result<Option<u64>, KeyError> {
     let mut body = [0u8; 25];
     body[0..4].copy_from_slice(&index.to_be_bytes());

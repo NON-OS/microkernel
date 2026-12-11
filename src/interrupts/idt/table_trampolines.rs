@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The exceptions a capsule can trigger, on the kernel's own stack.
+//! The exceptions a capsule can trigger, on the stack of the kernel.
 //!
 //! Each one is entered from CPL=3, where GS still holds the user base, so all
 //! of them go through a naked trampoline that swapgs-es first. Without it the

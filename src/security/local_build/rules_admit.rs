@@ -22,7 +22,7 @@ use super::{LOCAL_CEILING, PROCESS_SPAWN};
 /// Why a local-build spawn was refused.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Refusal {
-    /// The tag was not proved by this machine's own local-build root.
+    /// The tag was not proved by the local-build root of this machine.
     NotLocalBuild,
     /// The caller does not hold ProcessSpawn.
     NoProcessSpawn,
@@ -34,7 +34,7 @@ pub enum Refusal {
 
 /// The caps a local-build child starts with, or why it may not start.
 /// `local_build` says whether the attestation was proved under this
-/// machine's local-build root and no other.
+/// machine local-build root and no other.
 pub fn local_admit(local_build: bool, requested: u64, caller_caps: u64) -> Result<u64, Refusal> {
     if !local_build {
         return Err(Refusal::NotLocalBuild);

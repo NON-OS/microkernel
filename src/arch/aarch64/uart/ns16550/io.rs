@@ -18,7 +18,7 @@ use super::constants::{LSR, LSR_DR, LSR_THRE, RBR, THR};
 use super::device::Ns16550;
 
 impl Ns16550 {
-    /// THRE: the holding register (or the mini-UART's FIFO) has room.
+    /// THRE: the holding register (or the mini-UART FIFO) has room.
     pub(crate) fn tx_ready(&self) -> bool {
         self.regs.read(LSR) & LSR_THRE != 0
     }

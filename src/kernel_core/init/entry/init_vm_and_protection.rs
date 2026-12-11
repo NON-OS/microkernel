@@ -52,7 +52,7 @@ pub(super) fn init_vm_and_protection() {
     super::report_sections::report_kernel_sections();
 }
 
-/// Take the guard page under each of the boot CPU's fault stacks out of the
+/// Take the guard page under each of the boot the fault of CPU stacks out of the
 /// address space. Not fatal on a short count: the machine has been running on
 /// these stacks unguarded since GDT setup, so failing to arm leaves it exactly
 /// where it already was, and saying so is worth more than halting.

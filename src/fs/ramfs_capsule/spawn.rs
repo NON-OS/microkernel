@@ -32,7 +32,7 @@ const SERVICE_PORT: u32 = 4096;
 const REPLY_PORT: u32 = 4097;
 const TARGET_TRIPLE: &str = env!("NONOS_USER_TARGET");
 
-/// The inbox the capsule's replies are addressed to.
+/// The inbox the replies of the capsule are addressed to.
 const REPLY_INBOX: &str = "endpoint.4294967297";
 
 pub fn spawn_ramfs_capsule() -> Result<(), SpawnError> {

@@ -20,7 +20,7 @@
 //! while a capsule is running as while the kernel is, so these are entered
 //! from CPL=3 no less than the exceptions are and their stubs swapgs the same
 //! way. The timer trampoline does more: it captures the full 15-GPR and iretq
-//! frame into the current PCB's `saved_user_context`, so the scheduler resume
+//! frame into the current PCB `saved_user_context`, so the scheduler resume
 //! hook can iretq back into user mode through `restore_user_context_iretq`.
 //!
 //! The broker entries are `extern "x86-interrupt"` wrappers generated per

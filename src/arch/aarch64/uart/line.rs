@@ -25,7 +25,7 @@ const DEFAULT_BAUD: u32 = 115_200;
 /// What `init_uart` does to the line settings.
 #[derive(Debug, Clone, Copy)]
 pub(super) enum Line {
-    /// No clock rate is known, so firmware's divisor is the only one that
+    /// No clock rate is known, so the divisor of firmware is the only one that
     /// works: enable the port and leave its speed alone.
     Keep,
     Pl011 {
@@ -42,8 +42,8 @@ pub(super) fn line(info: &UartInfo) -> Result<Line, &'static str> {
     let Some(clock) = info.clock_hz else {
         return Ok(Line::Keep);
     };
-    // iBoot leaves Apple's UART running at its own speed, from a clock the
-    // device tree does not give; its divisor is not this kernel's to set.
+    // iBoot leaves the UART of Apple running at its own speed, from a clock the
+    // device tree does not give; its divisor is not this kernel to set.
     if info.kind == UartKind::Samsung {
         return Ok(Line::Keep);
     }

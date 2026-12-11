@@ -33,7 +33,7 @@ const SERVICE_PORT: u32 = 4102;
 const REPLY_PORT: u32 = 4103;
 const TARGET_TRIPLE: &str = env!("NONOS_USER_TARGET");
 
-// CAP_CRYPTO is the caller-facing gate, not the capsule's own bit.
+// CAP_CRYPTO is the caller-facing gate, not the bit of the capsule.
 // The capsule needs IPC for mk_ipc_*, Memory for heap, and Crypto to
 // drive the primitives it serves. Manifest is the source of truth
 // at spawn time.

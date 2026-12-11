@@ -21,7 +21,7 @@ use super::unconfined::unconfined;
 use crate::memory::iommu::dev_unconfined::{OPT_IN, PRODUCTION};
 use crate::memory::iommu::no_iommu::holds as posture;
 
-/// Confine `device_id` to `pid`'s domain; whether the claim is port-only
+/// Confine `device_id` to `pid` domain; whether the claim is port-only
 /// (port_only.rs), for the claim to close its Memory Space.
 pub(in crate::hardware::broker) fn attach(pid: u32, device_id: u64) -> Result<bool, Refusal> {
     let port_only = super::one::port_only_held(pid);
@@ -44,7 +44,7 @@ fn attach_as(pid: u32, device_id: u64, port_only: bool) -> Result<(), Refusal> {
     /*
      * A device no unit in service covers is not translated, and an IOVA
      * handed to it would be used as a physical address: with only the first
-     * unit programmed, the RTL8821CE behind a laptop's second unit staged its
+     * unit programmed, the RTL8821CE behind the second unit of a laptop staged its
      * firmware from whatever lived at 0x100000. Such a device is refused,
      * unless no unit is in service at all and the no-IOMMU posture holds
      * (unconfined.rs).

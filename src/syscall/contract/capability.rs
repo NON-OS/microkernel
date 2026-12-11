@@ -63,7 +63,7 @@ impl Capability {
 
 /// Whether the caller owns an endpoint the kernel registered at spawn, which
 /// no capsule may claim for itself (register_allowed.rs), and not a process
-/// name: the desktop shell's, or a capsule's SERVES pairs with a listing.
+/// name: those of the desktop shell, or the SERVES pairs of a capsule with a listing.
 fn caller_launches() -> bool {
     use crate::services::registry::{caller_owns, serves::LISTINGS};
     caller_owns("desktop_shell") || LISTINGS.iter().any(|&(capsule, _)| caller_owns(capsule))

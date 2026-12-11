@@ -41,7 +41,7 @@ pub(super) fn handle(
     }
 }
 
-// `out_mm`, when not 0, receives the panel's physical size from its EDID,
+// `out_mm`, when not 0, receives the physical size of the panel from its EDID,
 // width in millimetres in the low 16 bits and height in the high 16, or 0
 // when the firmware gave none. `out_why`, when not 0, receives why there is
 // no framebuffer with ENOTSUP (boot_refusal: FbRefusal::why_word), and 0 with

@@ -13,9 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! `MkToolRun("tool.qwen", tier)`: the personality, as the caller's child,
+//! `MkToolRun("tool.qwen", tier)`: the personality, as the child of the caller,
 //! in the first free terminal-run slot, asked to run that tier on the
-//! caller's terminal. Neither the tier word nor the request is logged.
+//! the terminal of caller. Neither the tier word nor the request is logged.
 
 use super::super::role_spawn::spawn_role;
 use super::roles::TERMINAL;
@@ -25,7 +25,7 @@ use crate::process::signal::SIGKILL;
 use crate::process::ProcessState;
 use crate::syscall::microkernel::errnos::{ERRNO_BUSY, ERRNO_INVAL, ERRNO_NOENT, ERRNO_PERM};
 
-/// Start tier `word` for the calling process. Returns the child's pid, or
+/// Start tier `word` for the calling process. Returns the pid of the child, or
 /// EINVAL for a word outside the allowlist (before anything is spawned),
 /// EBUSY when every slot is held, EPERM without a calling process, ENOENT
 /// when this image carries no personality, and EINVAL for a spawn the

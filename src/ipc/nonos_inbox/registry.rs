@@ -24,7 +24,7 @@
 //! (`budget.rs`). There is no auto-registration on the send/recv
 //! paths. The only path that creates an inbox without an explicit
 //! pid is `register_or_get_bootstrap_inbox`, used by `capsule_spawn`
-//! to set up the kernel's reply inboxes (owner = 0 = kernel).
+//! to set up the reply inboxes of the kernel (owner = 0 = kernel).
 
 extern crate alloc;
 
@@ -144,9 +144,9 @@ pub fn unregister_inbox(module: &str) -> Option<usize> {
 /// `KERNEL_OWNER`, that pid must still be in `PROCESS_TABLE`. No
 /// auto-registration. the project liveness check covers the race
 /// where exit teardown unregisters the endpoint+inbox between a
-/// caller's `lookup_service` and the enqueue.
+/// caller `lookup_service` and the enqueue.
 pub fn try_enqueue_strict(module: &str, mut msg: IpcMessage) -> Result<(), StrictEnqueueError> {
-    // Stamped with the sender's workbench generation before any inbox lock.
+    // Stamped with the workbench generation of the sender before any inbox lock.
     if msg.stamp.is_none() {
         msg.stamp = crate::security::workbench::gate::stamp();
     }

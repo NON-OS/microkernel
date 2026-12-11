@@ -31,7 +31,7 @@ pub fn dump_trap(name: &[u8], frame: &InterruptStackFrame, err: Option<u64>, cr2
     let asid = crate::memory::paging::manager::active_asid().unwrap_or(0xFFFF_FFFF);
     let pid = crate::process::current_pid().unwrap_or(0);
 
-    // One line, through the fatal writer: a trap can come while the port's
+    // One line, through the fatal writer: a trap can come while the port
     // lock is held, and the line must still be written, whole.
     let mut l = Line::new();
     l.str(b"[TRAP ").str(name).str(b"] cpl=").str(&[b'0' + cpl]);

@@ -15,12 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The data volume, reached by name: a verified import, a size, and a read
-//! of any range. The volume is the machine's; a capsule reaches it only
+//! of any range. The volume is that of the machine; a capsule reaches it only
 //! with FileSystem, and brings a file in, keys the volume with a passphrase,
 //! or prepares it for an update, only with StoreWrite as well. A file fed in chunk by chunk
-//! takes StreamImport alone, which grants no read. A Linux app's kept
+//! takes StreamImport alone, which grants no read. A Linux app kept
 //! home and installs are refused to every caller but the Linux personality
-//! (kept_name.rs). The person's files' objects are the user-files broker's
+//! (kept_name.rs). The person files' objects are the user-files broker
 //! alone, by number, with UserFiles (user_obj.rs).
 
 mod errno;

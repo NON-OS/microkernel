@@ -19,8 +19,8 @@ use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::node::NodeRef;
 use crate::arch::fdt::parser::Fdt;
 
-/// One interrupt: the controller it belongs to and that controller's cells,
-/// still big-endian, for the controller's own binding to decode.
+/// One interrupt: the controller it belongs to and that the cells of the controller,
+/// still big-endian, for the binding of the controller to decode.
 #[derive(Clone, Copy, Debug)]
 pub struct Specifier<'a> {
     pub controller: NodeRef<'a>,
@@ -28,7 +28,7 @@ pub struct Specifier<'a> {
 }
 
 impl<'a> Fdt<'a> {
-    /// The node's `index`th interrupt, from `interrupts-extended` when it has
+    /// The node `index`th interrupt, from `interrupts-extended` when it has
     /// one (each entry names its own controller) and from `interrupts` and
     /// the interrupt parent otherwise.
     pub fn interrupt(

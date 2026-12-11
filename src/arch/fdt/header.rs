@@ -53,7 +53,7 @@ pub fn parse(blob: &[u8]) -> Result<FdtHeader, FdtError> {
         size_dt_struct: be_u32(blob, 36)?,
     };
     // `size_dt_struct` only exists from version 17; an older blob would leave
-    // the structure block's end to a guess.
+    // the end of the structure block to a guess.
     if header.version < FDT_FIRST_VERSION || header.last_comp_version > FDT_LAST_COMP_VERSION {
         return Err(FdtError::BadVersion);
     }

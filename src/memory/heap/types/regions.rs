@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The heap's two regions: the bootstrap array it starts on, and the second
+//! The two regions of the heap: the bootstrap array it starts on, and the second
 //! region boot adds (manager/init.rs). A block is handed out by the first
 //! that has room and goes back to the one its address lies in. Small blocks
 //! are kept by size in front of both (bins.rs, front.rs).

@@ -28,7 +28,7 @@ pub(super) const fn slot_of(index: usize) -> usize {
     index * 2
 }
 
-/// The context table for a bus, created if this is the bus's first device. A
+/// The context table for a bus, created if this is the first device of the bus. A
 /// bus with nothing assigned has no table, and its devices are denied by the
 /// cleared present bit rather than by an empty table.
 pub(super) fn context_table_for(bus: u8) -> Result<u64, VtdError> {

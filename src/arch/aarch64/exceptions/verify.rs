@@ -26,7 +26,7 @@ use crate::arch::aarch64::asm::vectors_el1_addr;
 /// comparing it against the linked address catches it.
 ///
 /// What this does not catch is an attacker who edits the vector page in place
-/// rather than repointing the register. That needs the page's contents
+/// rather than repointing the register. That needs the page contents
 /// measured, not its address, and the mapping made read-only after install.
 pub fn vectors_installed() -> bool {
     // SAFETY: reading a system register. No memory operand, no side effect.

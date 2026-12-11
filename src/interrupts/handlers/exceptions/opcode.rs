@@ -28,7 +28,7 @@ pub fn handle(frame: InterruptStackFrame) {
         emit_fatal_notice(b"UD", ctx.instruction_pointer);
         // Straight to the panic path: nothing between the fatal line and it
         // allocates or takes a lock, since the fault may have come while this
-        // CPU held one (the heap's, the serial port's).
+        // CPU held one (those of the heap, those of the serial port).
         crate::boot::panic::fatal();
     }
     log_exception("INVALID OPCODE", &ctx);
@@ -40,7 +40,7 @@ pub fn handle(frame: InterruptStackFrame) {
 }
 
 fn log_instruction_bytes(ctx: &ExceptionContext) {
-    // A user fault's RIP is attacker-controlled, so never dereference it here;
+    // The RIP of a user fault is attacker-controlled, so never dereference it here;
     // even a kernel RIP can be unmapped, so prove the range first.
     if ctx.is_user_mode() {
         crate::log::logger::log_error!("Instruction bytes: <user RIP>");

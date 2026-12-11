@@ -19,7 +19,7 @@ use crate::arch::fdt::find::reserved_dma::Refusal;
 use crate::arch::fdt::Fdt;
 use crate::sys::serial::Line;
 
-/// The tree's reserved DMA ranges, kept for the broker's claims. Nothing
+/// The reserved DMA ranges of the tree, kept for the claims of the broker. Nothing
 /// here refuses the tree: what cannot be read is said, and the devices it
 /// would have covered are attached without reserved ranges, as before.
 pub(super) fn populate(fdt: &Fdt) -> Result<(), &'static [u8]> {

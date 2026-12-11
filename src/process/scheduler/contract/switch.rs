@@ -20,7 +20,7 @@ use super::lease::SwitchLease;
 use super::outcome::{SwitchError, SwitchOutcome};
 
 /// Single contract entry. Mints the lease, then defers to the per-arch
-/// backend. On success the call returns once the caller's task is
+/// backend. On success the call returns once the task of the caller is
 /// re-scheduled and resumes here. The two scheduler-internal callers
 /// (timer preemption and voluntary yield) both route through here; the
 /// underlying scheduler primitives are no longer reachable as a public

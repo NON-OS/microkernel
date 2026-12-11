@@ -49,7 +49,7 @@ pub(super) fn link(
     linked
 }
 
-/* Seal the stream's last blocks into the file at `lba`, then hold it to `want`. */
+/* Seal the last blocks of the stream into the file at `lba`, then hold it to `want`. */
 fn seal(
     k: &Key,
     m: &mut BlockFsMount,

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub fn mark(event: &[u8]) {
-    // One write, so another CPU's line never lands inside it.
+    // One write, so the line of another CPU never lands inside it.
     let mut l = crate::sys::serial::Line::new();
     l.str(b"[BENCH] ").dec(crate::sys::timer::uptime_ms()).str(b" ").str(event).end();
 }

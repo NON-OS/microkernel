@@ -47,7 +47,7 @@ pub(super) fn mark_and_send(selected: &[u64]) {
         core::sync::atomic::fence(Ordering::SeqCst);
         /*
          * A target still starting gets no vector: its interrupts are masked
-         * and its block's apic id is not its own until `init_ap` writes it,
+         * and the apic of its block id is not its own until `init_ap` writes it,
          * so the IPI would go to whatever cpu id 0 names. It serves the mark
          * itself, at its spin points and once more right after it publishes
          * `Online` (`go_live`). Read after the mark, so a target that came

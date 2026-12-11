@@ -29,18 +29,18 @@ pub fn release(pcb: &Arc<ProcessControlBlock>) {
     mem.vmas.clear();
     mem.resident_pages.store(0, Ordering::Release);
     drop(mem);
-    // Reclaim the user frames and page tables through the dying process's own
+    // Reclaim the user frames and page tables through the dying process
     // ASID. The per-VMA unmap that used to live here walked the active page
     // table, so it freed whatever address space happened to be current; the
     // ASID-scoped teardown frees the leaf frames as well, so it is the only
     // path that touches the right tables. A thread with none runs on tables
-    // another thread owns, and that thread's release frees them.
+    // another thread owns, and the release of that thread frees them.
     let Some(asid) = tables_to_free(pcb) else { return };
     // Shared surface frames another process still maps stay allocated
     // (`surface_registry::pin::exit`), whichever thread froze the list.
     let keep = take_kept(pcb.cr3.load(Ordering::Acquire));
     /*
-     * A Linux guest's supervisor reads and writes the guest's frames from its
+     * The supervisor of a Linux guest reads and writes the frames of the guest from its
      * own CPU, so no CPU being on these tables does not mean nobody is using
      * them. They are freed with no such copy in progress (`peer_lock.rs`).
      */
@@ -50,7 +50,7 @@ pub fn release(pcb: &Arc<ProcessControlBlock>) {
     if cleaned.is_err() {
         crate::sys::serial::println(b"[EXIT] address_space_cleanup_failed");
     }
-    // The group's views went with its tables: only now are its attach
+    // The views of the group went with its tables: only now are its attach
     // records forgotten and the orphans it held last freed.
     let group = crate::hardware::broker::holder_of(pcb.pid);
     forget_pid(group);

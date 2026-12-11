@@ -18,7 +18,7 @@ use super::stage::translate_stage1_read;
 
 use crate::memory::layout::{DIRECTMAP_BASE as DIRECT_START, DIRECTMAP_SIZE};
 
-/// The end of the direct map's window.
+/// The end of the window of the direct map.
 const DIRECT_END: u64 = DIRECT_START + DIRECTMAP_SIZE;
 
 /// The physical address behind kernel virtual `virt`. Inside the direct

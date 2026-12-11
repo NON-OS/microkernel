@@ -4,16 +4,16 @@
  * so anything left trapping hangs the CPU the first time EL1 touches it.
  * Bits from the Arm ARM (DDI 0487), each gated on the ID register that
  * says the feature exists; a bit for an absent feature is RES0 or RES1 and
- * is written as such. Leaves x0 alone, for the secondary's context id.
+ * is written as such. Leaves x0 alone, for the secondary context id.
  *
  * Some CPUs run EL2 with HCR_EL2.E2H stuck at 1: those that say so with
- * ID_AA64MMFR4_EL1.E2H0 negative, and Apple's M series, which predate that
+ * ID_AA64MMFR4_EL1.E2H0 negative, and the M series of Apple, which predate that
  * field and say nothing. E2H changes the layout of CNTHCTL_EL2 and
  * CPTR_EL2, and turns an EL2 write of an _EL1 register into a write of
  * its EL2 twin, so the steps that depend on it read E2H back from
  * HCR_EL2 and take the layout the CPU actually has.
  *   HCR_EL2       RW: EL1 is AArch64. APK and API with pointer
- *                 authentication, or EL1's key writes and PAC
+ *                 authentication, or EL1 key writes and PAC
  *                 instructions trap. ATA with MTE2, or GCR_EL1 does.
  *                 E2H where E2H0 says it cannot be 0; TGE stays 0.
  *   CNTHCTL_EL2   EL1PCEN and EL1PCTEN, EL1 reaches the physical counter
@@ -21,9 +21,9 @@
  *   CNTVOFF_EL2   virtual counter equals physical
  *   CPTR_EL2      without E2H, RES1 bits only, 0x33ff, less TZ with SVE
  *                 and TSM with SME, which are RES1 only without them.
- *                 With E2H it takes CPACR_EL1's layout, where 0 traps:
+ *                 With E2H it takes the layout of CPACR_EL1, where 0 traps:
  *                 FPEN, and ZEN with SVE and SMEN with SME, all 0b11
- *   ZCR_EL2       LEN at its largest, so EL1's vector length is uncapped
+ *   ZCR_EL2       LEN at its largest, so the vector length of EL1 is uncapped
  *   HSTR_EL2      no trapped system registers
  *   HFG*TR_EL2    with fine-grained traps, none set
  *   HCRX_EL2      with it present, every extra control off
@@ -32,12 +32,12 @@
  *                 buffers owned by EL1 (E2PB, E2TB = 0b11), not trapped
  *   ICC_SRE_EL2   on a GICv3, SRE plus Enable, or EL1 cannot turn on its
  *                 own system-register interface
- *   VM_TMR_FIQ_ENA_EL2  on Apple's cores only (MIDR_EL1 implementer
- *                 0x61), an IMP-DEF register, s3_5_c15_c1_3 in m1n1's
- *                 cpu_regs.h: ENA_V and ENA_P, bits 0 and 1, let EL1's
+ *   VM_TMR_FIQ_ENA_EL2  on Apple cores only (MIDR_EL1 implementer
+ *                 0x61), an IMP-DEF register, s3_5_c15_c1_3 in m1n1
+ *                 cpu_regs.h: ENA_V and ENA_P, bits 0 and 1, let EL1
  *                 virtual and physical timers raise their FIQs. Linux,
  *                 running at EL2, clears and sets them to mask and unmask
- *                 its guests' timers (irq-apple-aic.c); EL1's tick is one
+ *                 its guests' timers (irq-apple-aic.c); the tick of EL1 is one
  *                 of those timers here, and with ENA_P clear it never
  *                 comes. Any other core leaves the encoding alone.
  *   SCTLR_EL1     MMU and caches off, RES1 bits 11/20/22/23/28/29;
@@ -123,10 +123,10 @@
     cmp     x11, #0xf                   /* an IMPLEMENTATION DEFINED PMU */
     b.eq    12f
     mrs     x12, pmcr_el0
-    ubfx    x12, x12, #11, #5           /* N, as HPMN: every counter EL1's */
+    ubfx    x12, x12, #11, #5           /* N, as HPMN: every counter EL1 */
 12: ubfx    x11, x9, #32, #4            /* PMSVer */
     cbz     x11, 13f
-    orr     x12, x12, #(3 << 12)        /* E2PB: EL1 owns SPE's buffer */
+    orr     x12, x12, #(3 << 12)        /* E2PB: EL1 owns SPE buffer */
 13: ubfx    x11, x9, #44, #4            /* TraceBuffer */
     cbz     x11, 14f
     orr     x12, x12, #(3 << 24)        /* E2TB: EL1 owns the trace buffer */

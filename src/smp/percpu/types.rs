@@ -45,9 +45,9 @@ pub struct PerCpuData {
     /// shootdown broadcaster to filter target CPUs for a per-asid
     /// invalidation.
     pub active_asid: AtomicU32,
-    /// Ticks left in the running task's slice on this CPU, and whether this
+    /// Ticks left in the slice of the running task on this CPU, and whether this
     /// CPU should reschedule at the next safe point. Both were single globals:
-    /// every CPU's timer tick decremented the same counter, so N cores would
+    /// the timer tick of every CPU decremented the same counter, so N cores would
     /// have burned a slice N times faster than one, and a reschedule raised
     /// anywhere was seen everywhere. Appended after the offsets `layout.rs`
     /// asserts, so the assembly that addresses this block is unaffected.
@@ -62,11 +62,11 @@ pub struct PerCpuData {
     /// is charged to idle rather than to whichever process ran here last.
     pub accounting_idle: AtomicBool,
     /// Whether the tick this CPU is handling interrupted CPL 3. The timer
-    /// trampoline writes it and the same CPU's scheduler tick reads it.
+    /// trampoline writes it and the scheduler tick of the same CPU reads it.
     pub tick_from_user: AtomicBool,
     /// aarch64 pointer authentication, read by the vectors at fixed offsets
     /// (`asm/percpu.h`): words 0-1 the IA key of the process this CPU next
-    /// enters EL0 with, 2-3 the kernel's, 4 non-zero once keys are switched.
+    /// enters EL0 with, 2-3 the kernel, 4 non-zero once keys are switched.
     pub pac: [AtomicU64; 5],
     pub(super) _reserved: [u8; 4096 - 176],
 }

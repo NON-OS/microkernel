@@ -18,7 +18,7 @@
 //! from the CPU lives here as a small, arch-neutral surface: the page-table
 //! root register, TLB invalidation, and the write-protect override. Each call
 //! dispatches to the architecture that owns the instruction sequence, so the
-//! manager above stays free of `asm!` and of any one CPU's register names.
+//! manager above stays free of `asm!` and of the register names of any one CPU.
 
 pub mod descriptor;
 mod enable_tagged;

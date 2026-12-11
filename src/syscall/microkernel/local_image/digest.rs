@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! An image's digest, read from its source a bounded chunk at a time, with
+//! The digest of an image, read from its source a bounded chunk at a time, with
 //! no kernel dependencies so a host proof can run it.
 
 use alloc::vec::Vec;

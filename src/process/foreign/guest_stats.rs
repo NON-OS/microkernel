@@ -23,8 +23,8 @@ use core::sync::atomic::Ordering;
 
 use crate::process::accounting::{self, Kind, Total};
 
-/// A trapped call is one of the guest's syscalls, counted as the syscall
-/// entry counts every other process's.
+/// A trapped call is one of the syscalls of the guest, counted as the syscall
+/// entry counts those of every other process.
 pub(super) fn called(pid: u32) {
     accounting::bump(pid, Kind::Syscall);
     accounting::bump_total(Total::Syscalls);
@@ -47,8 +47,8 @@ pub(super) fn rename(pid: u32, name: String) {
     crate::process::with_process(pid, |pcb| *pcb.name.lock() = name);
 }
 
-/// The part of a guest's name after "foreign:", which a forked child takes
-/// because it runs its parent's program until an exec of its own renames it.
+/// The part of the name of a guest after "foreign:", which a forked child takes
+/// because it runs the program of its parent until an exec of its own renames it.
 pub(super) fn comm_of(pid: u32) -> String {
     crate::process::with_process(pid, |pcb| {
         String::from(pcb.name.lock().strip_prefix("foreign:").unwrap_or("fork"))

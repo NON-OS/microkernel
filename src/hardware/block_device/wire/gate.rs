@@ -20,7 +20,7 @@ use super::target::{units, Target};
 
 /// Unit `unit` behind endpoint `index`, for a caller with the authority the
 /// other disk clients ask: a driver, or the holder of the store (vfs
-/// persisting packages), or the data volume's own I/O (volume_rule.rs).
+/// persisting packages), or the data volume I/O (volume_rule.rs).
 pub(super) fn gate(index: u8, unit: u16) -> Result<Target, WireError> {
     let pid = crate::process::current_pid().ok_or(WireError::NoCallerPid)?;
     if !crate::hardware::block_device::disk_caller_admitted(pid) {

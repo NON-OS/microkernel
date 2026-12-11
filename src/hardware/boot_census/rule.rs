@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The boot census's rule, pure: what the platform says it has, against
+//! The rule of the boot census, pure: what the platform says it has, against
 //! what came up, one row a class of device. A row is up, absent (no such
 //! hardware, and why), missing (the platform has it and it did not come up,
 //! and why) or held (the platform has it and this build does not bring it
@@ -143,7 +143,7 @@ pub struct Facts {
     /// The ACPI capsule was spawned and is alive.
     pub acpi_capsule: bool,
     pub battery: Battery,
-    /// The capsule's report carries an adapter state.
+    /// The report of the capsule carries an adapter state.
     pub ac_known: bool,
     pub lid_known: bool,
     /// The firmware framebuffer the kernel scans out.

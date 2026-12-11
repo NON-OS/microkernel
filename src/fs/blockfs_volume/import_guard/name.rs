@@ -26,7 +26,7 @@ use alloc::vec::Vec;
 const RECORD: &[u8] = b".sha256";
 const MARK: &[u8] = b".partial";
 
-/// Whether `name` is a paused import's mark: its stream's blocks are named
+/// Whether `name` is the mark of a paused import: the blocks of its stream are named
 /// only inside it, so no reclaim runs while one is on the volume.
 pub(in super::super) fn is_mark(name: &[u8]) -> bool {
     name.ends_with(MARK)

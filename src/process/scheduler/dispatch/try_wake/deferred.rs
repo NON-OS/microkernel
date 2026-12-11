@@ -21,7 +21,7 @@ use core::sync::atomic::Ordering;
 
 /*
  * Wakes an interrupt could not do on the spot. A slot holds a pid or 0; a
- * full list falls back to the caller's own retry (false), as before.
+ * full list falls back to the retry of the caller (false), as before.
  */
 const DEFERRED_SLOTS: usize = 64;
 static DEFERRED: [core::sync::atomic::AtomicU32; DEFERRED_SLOTS] =

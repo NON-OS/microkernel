@@ -16,10 +16,10 @@
 
 //! Parent-to-child stdin channel, the write-side counterpart to the
 //! mirrored stdout drain in `proc_output.rs`. A launcher (the
-//! terminal) feeds one message to a running child capsule's
+//! terminal) feeds one message to a running child capsule
 //! `stdin.<pid>` inbox; the child drains it with `MkStdinRead`. Same
 //! inbox-naming convention and parent gate as `sys_proc_output`.
-//! The kernel's copies of stdin bytes are zeroed once handed on, since
+//! The kernel copies of stdin bytes are zeroed once handed on, since
 //! they can be what a person typed.
 
 mod read;
@@ -30,7 +30,7 @@ use crate::process::{current_process_id, get_parent_pid};
 
 pub use read::sys_stdin_read;
 
-/// `MkProcInput(pid, buf, len)`: queue `len` bytes on a child's stdin. A
+/// `MkProcInput(pid, buf, len)`: queue `len` bytes on the stdin of a child. A
 /// zero-length write closes it: the child reads what was queued before, then
 /// end of input, until the parent writes again.
 pub fn sys_proc_input(pid: u64, buf_ptr: u64, buf_len: usize) -> i64 {
@@ -42,10 +42,10 @@ pub fn sys_proc_input(pid: u64, buf_ptr: u64, buf_len: usize) -> i64 {
     }
     // Only the parent that loaded the capsule may feed its stdin. Without
     // this any IPC-capable capsule could inject input into another
-    // capsule's stdin by passing its pid, since the inbox name is derived
+    // capsule stdin by passing its pid, since the inbox name is derived
     // from the argument.
     let target = pid as u32;
-    // The caller's process is the parent, whichever of its threads asks.
+    // The process of the caller is the parent, whichever of its threads asks.
     let caller = current_process_id().unwrap_or(0);
     if caller == 0 || get_parent_pid(target) != Some(caller) {
         return ERRNO_PERM;
@@ -53,7 +53,7 @@ pub fn sys_proc_input(pid: u64, buf_ptr: u64, buf_len: usize) -> i64 {
     if buf_len != 0 && crate::usercopy::validate_user_read(buf_ptr, buf_len).is_err() {
         return ERRNO_FAULT;
     }
-    // Fallible: the length is the caller's, and an infallible allocation the
+    // Fallible: the length is that of the caller, and an infallible allocation the
     // heap refuses ends in the OOM path, which powers the machine off.
     let mut data = match crate::usercopy::read_user_bytes(buf_ptr, buf_len) {
         Ok(v) => v,

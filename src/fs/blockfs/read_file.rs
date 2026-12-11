@@ -31,7 +31,7 @@ pub fn read_file(
     read_file_at(key, node, 0, out)
 }
 
-/// Read the file's bytes from `offset` into `out`, never past its size.
+/// Read the bytes of the file from `offset` into `out`, never past its size.
 /// Returns how many bytes were copied. A file of any size can be read this
 /// way with a buffer of any size.
 pub fn read_file_at(
@@ -54,7 +54,7 @@ pub fn read_file_at(
     }
 }
 
-/// The file's index block, opened and read in whichever layout it has.
+/// The index block of the file, opened and read in whichever layout it has.
 pub(super) fn read_index(key: &[u8; 32], node: &BlockFsNode) -> Result<Index, BlockFsError> {
     let index = crate::fs::cryptoblock::read(key, node.first_record_lba)
         .map_err(BlockFsError::CryptoBlock)?;

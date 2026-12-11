@@ -16,7 +16,7 @@
 
 //! H, the salt and the diag are the private witness of a family and of its
 //! sealed record: cleared before the heap takes them back, and
-//! MkSealRead's copy cleared once the caller has it.
+//! The copy of MkSealRead cleared once the caller has it.
 
 use core::ptr::write_volatile;
 

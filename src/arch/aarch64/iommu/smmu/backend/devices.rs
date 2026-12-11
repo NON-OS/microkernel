@@ -20,7 +20,7 @@ use super::super::domain::slot;
 use super::super::encode::ste;
 use super::super::state::with;
 
-/// Point the device's stream at the domain's CD. A device no stream of
+/// Point the stream of the device at the CD of the domain. A device no stream of
 /// this unit reaches answers `NoIommu`, so the broker leaves it on
 /// physical addresses and counts it unconfined.
 pub fn attach_device(domain: DomainId, device: DeviceAddress) -> Result<(), IommuError> {

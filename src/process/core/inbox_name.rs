@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A process's reply inbox name, stored inline.
+//! The reply inbox name of a process, stored inline.
 //!
 //! It used to be `&'static str`, which is true of a capsule baked into the
 //! image and false of one loaded at runtime. The runtime path met the type by

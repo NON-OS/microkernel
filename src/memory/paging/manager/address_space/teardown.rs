@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Walk a dying address space's PML4[0..256] (user half) and free
+//! Walk a dying address space PML4[0..256] (user half) and free
 //! every leaf frame plus every PDPT/PD/PT subtable allocated under
 //! it. PML4[256..511] entries point at PDPTs shared by all live
 //! address spaces (seeded once from KERNEL_ASID); they are not
@@ -58,11 +58,11 @@ unsafe fn free_subtree(table_phys: u64, level: u8, keep: &[PhysAddr], base_va: u
         let va = base_va + i as u64 * span;
         let next_phys = pte_address(value);
         if level == 1 || pte_is_huge(value) {
-            // The clock page is every capsule's and no one's to free.
+            // The clock page is every capsule and no its to free.
             let kept = level == 1
                 && (keep.binary_search_by_key(&next_phys, |f| f.as_u64()).is_ok()
                     || crate::sys::clock::page::is_frame(next_phys));
-            // A device register page or DMA buffer is the broker's: it scrubs
+            // A device register page or DMA buffer is that of the broker: it scrubs
             // and frees those itself when it releases the grant, on whichever
             // CPU handled the exit. Freed here as well, a DMA frame was put on
             // the RAM free list twice and a register page was zeroed through

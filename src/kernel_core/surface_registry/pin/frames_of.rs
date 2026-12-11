@@ -23,8 +23,8 @@ use crate::memory::addr::PhysAddr;
 use super::orphans::ORPHANS;
 
 /*
- * Owner and frame list of `handle`, by page index: the live slot's, or the
- * orphan's once the project has unmapped the surface.
+ * Owner and frame list of `handle`, by page index: those of the live slot, or the
+ * orphan once the project has unmapped the surface.
  */
 pub(super) fn frames_of(handle: SurfaceHandle) -> Option<(u32, Vec<PhysAddr>)> {
     let (idx, epoch) = decode_handle(handle);

@@ -28,13 +28,13 @@ use super::reclaim_rule::reclaim_in;
 pub(super) struct Orphan {
     pub owner: u32,
     pub handle: SurfaceHandle,
-    /* The surface's frame list, by page index, for matching mappings. */
+    /* The frame list of the surface, by page index, for matching mappings. */
     pub frames: Vec<PhysAddr>,
     /* The frames the project really unmapped, freed by `reclaim`. */
     pub free: Vec<PhysAddr>,
     /* The DMA run the frames belong to, freed through the broker. */
     pub grant: Option<(u64, u64)>,
-    /* The exited group's tables, which map the frames until they are freed. */
+    /* The tables of the exited group, which map the frames until they are freed. */
     pub tables: u64,
 }
 
@@ -46,7 +46,7 @@ pub(super) static ORPHANS: Mutex<Vec<Orphan>> = Mutex::new(Vec::new());
 
 /* Free every orphaned frame list that no other process maps any more, under
  * GATE; then the DMA runs held for them, once GATE is let go:
- * grant_run's free_unheld takes it itself. Taken inside, every reclaim (a
+ * the free_unheld of grant_run takes it itself. Taken inside, every reclaim (a
  * drop_attach, an munmap, a process exit) froze the surface path on every
  * CPU (reclaim_rule.rs). */
 pub fn reclaim() {

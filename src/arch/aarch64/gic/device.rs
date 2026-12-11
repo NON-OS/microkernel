@@ -17,7 +17,7 @@
 use super::distributor::GicDistributor;
 use super::frames;
 
-/// The GICv3 distributor, and through `frames` the calling CPU's own
+/// The GICv3 distributor, and through `frames` the calling CPU
 /// redistributor for the SGIs and PPIs that live there.
 pub(super) struct Gic {
     distributor: GicDistributor,

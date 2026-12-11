@@ -17,7 +17,7 @@
 use crate::arch::x86_64::iommu::globals::state::VtdState;
 use crate::arch::x86_64::iommu::types::{DomainId, VtdError, MAX_VTD_DOMAINS};
 
-/// The second-level root of a live domain, read under the caller's lock.
+/// The second-level root of a live domain, read under the lock of the caller.
 pub(super) fn domain_root(state: &VtdState, domain: DomainId) -> Result<u64, VtdError> {
     let index = domain.as_u16() as usize;
     if index >= MAX_VTD_DOMAINS || !state.domains[index].used {

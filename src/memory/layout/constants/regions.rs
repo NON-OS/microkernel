@@ -18,7 +18,7 @@
 //
 // The directmap lives at PML4[256] (0xFFFF_8000_0000_0000), the
 // lowest canonical kernel-half address. A 256-GiB linear window
-// fits inside PML4[256]'s 512-GiB span, covers any production RAM
+// fits inside PML4[256] 512-GiB span, covers any production RAM
 // target, and never overflows when a u64 phys is added to the
 // base (the prior 0xFFFF_FFFF_B000_0000 base wrapped for any phys
 // >= 0x5000_0000, silently producing low-half addresses).
@@ -30,15 +30,15 @@
 pub const DIRECTMAP_BASE: u64 = 0xFFFF_8000_0000_0000;
 #[cfg(not(target_arch = "aarch64"))]
 pub const DIRECTMAP_SIZE: u64 = 0x0000_0040_0000_0000;
-// Apple's M3 and later start RAM at 1 TiB, past PML4[256]'s 512 GiB, so the
+// Apple M3 and later start RAM at 1 TiB, past PML4[256] 512 GiB, so the
 // aarch64 window runs over the level 0 entries from 256 up: 64 TiB, the
-// first 128 of them, which ends well short of the heap's at 510. What is
+// first 128 of them, which ends well short of the heap at 510. What is
 // mapped inside it is still only RAM (mmu::direct_map).
 #[cfg(target_arch = "aarch64")]
 pub const DIRECTMAP_SIZE: u64 = 0x0000_4000_0000_0000;
 
 // The aarch64 kernel stack window (src/arch/aarch64/mmu/stack_window.rs):
-// one level 0 entry of its own, below the heap's, where no slide reaches.
+// one level 0 entry of its own, below those of the heap, where no slide reaches.
 pub const KSTACK_WINDOW_BASE: u64 = 0xFFFF_FE80_0000_0000;
 pub const KSTACK_WINDOW_SIZE: u64 = 0x0000_0080_0000_0000;
 

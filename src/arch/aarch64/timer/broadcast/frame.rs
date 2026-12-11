@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A timer frame's physical timer, CNTBaseN (Arm ARM DDI 0487, the
+//! The physical timer of a timer frame, CNTBaseN (Arm ARM DDI 0487, the
 //! memory-mapped view of the generic timer; offsets recalled, unverified):
 //! CNTPCT at 0x00, CNTFRQ at 0x10, CNTP_CVAL at 0x20, CNTP_CTL at 0x2C.
 
@@ -42,7 +42,7 @@ impl Frame {
     }
 
     pub(super) fn read(&self, offset: u64) -> u32 {
-        // SAFETY: a register in the frame's mapped window.
+        // SAFETY: a register in the mapped window of the frame.
         unsafe { read_volatile(mapped::<u32>(self.va, offset)) }
     }
 

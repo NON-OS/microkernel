@@ -30,14 +30,14 @@ pub(crate) struct Tag<'a> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum MessageError {
     TooLarge,
-    /// The buffer came back without the firmware's success code.
+    /// The buffer came back without the success code of the firmware.
     NotAnswered,
     /// The tag came back without its answered bit, or longer than its room.
     TagNotAnswered,
 }
 
 impl Tag<'_> {
-    /// Words the tag's value buffer takes: enough for request and answer.
+    /// Words the value buffer of the tag takes: enough for request and answer.
     pub(super) fn room_words(&self) -> usize {
         self.room.max(self.values.len())
     }

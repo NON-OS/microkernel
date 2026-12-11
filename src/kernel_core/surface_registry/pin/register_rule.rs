@@ -21,9 +21,9 @@
  * while another process still maps one of its surfaces, the registry takes
  * the frames and frees them once the last holder lets go (`exit.rs`,
  * `orphans.rs`), so they must be frames nothing else will free. A device
- * register page or DMA buffer is the broker's, and the same exit scrubs and
- * frees it. A page attached from another owner's surface, or registered a
- * second time, is in another surface's frame list already. Each of those
+ * register page or DMA buffer is that of the broker, and the same exit scrubs and
+ * frees it. A page attached from the surface of another owner, or registered a
+ * second time, is in the frame list of another surface already. Each of those
  * reached the allocator twice, and the next owner of the frame shared it
  * with a device or with a window still being composited.
  */
@@ -37,7 +37,7 @@ pub enum Refusal {
     AlreadyHeld,
 }
 
-/// `device`: the range touches a broker window. `new`: the range's frames,
+/// `device`: the range touches a broker window. `new`: the frames of the range,
 /// sorted. `held`: every frame a live or orphaned surface holds.
 pub fn may_register(
     device: bool,

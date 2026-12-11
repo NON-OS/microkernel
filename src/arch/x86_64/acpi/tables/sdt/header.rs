@@ -38,7 +38,7 @@ impl SdtHeader {
         self.signature.to_le_bytes()
     }
 
-    /// Whether the table's bytes sum to zero. A length under the header, or
+    /// Whether the bytes of the table sum to zero. A length under the header, or
     /// past MAX_TABLE_BYTES, longer than any firmware writes, is refused before
     /// a byte is summed: the sum would read whatever followed.
     pub fn validate_checksum(&self, table_ptr: *const u8) -> bool {

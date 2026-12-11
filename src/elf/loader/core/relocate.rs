@@ -27,7 +27,7 @@ const DT_RELA: u64 = 7;
 const DT_RELASZ: u64 = 8;
 /// The "adjust by load base" relocation, the only kind a capsule carries and
 /// the only kind applied here. The number is architecture specific, and
-/// treating another architecture's as unknown skips every entry silently,
+/// treating another architecture as unknown skips every entry silently,
 /// which leaves the GOT full of zeros and faults the capsule on its first
 /// indirect call rather than reporting anything.
 #[cfg(target_arch = "x86_64")]
@@ -111,7 +111,7 @@ pub(in crate::elf::loader::core) fn apply_relative_relocations(
             return Err(ElfError::RelocationFailed);
         }
         // The place as it lands, checked: a wrap refuses, and the store checks
-        // the landed address's own alignment, not only r_offset's.
+        // the alignment of the landed address, those of not only r_offset.
         let va = base_addr.as_u64().checked_add(r_offset).ok_or(ElfError::RelocationFailed)?;
         let value = base_addr.as_u64().wrapping_add(r_addend);
         store_word_in_asid(target_asid, va, value).map_err(|_| ElfError::RelocationFailed)?;

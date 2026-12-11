@@ -40,10 +40,10 @@ pub fn sign(digest: &[u8; 32], granted_caps: u64) -> Result<Vec<u8>, LocalBuildE
     with_identity(|id| encode(&id.root, &tag(&id.key, &ctx))).ok_or(LocalBuildError::NoIdentity)
 }
 
-/// Whether `trailer` is this machine's tag for the image measured as `digest`,
+/// Whether `trailer` is the tag of this machine for the image measured as `digest`,
 /// holding `granted_caps`, under `root`. Returns the measurement when it is.
 ///
-/// Refused unless `root` is this machine's own: a root enrolled from
+/// Refused unless `root` is this machine: a root enrolled from
 /// elsewhere names a key this kernel does not hold, so no tag here can be
 /// checked against it.
 pub fn verify(

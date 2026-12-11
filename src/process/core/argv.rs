@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The one way a process's argv is set: within ARGV_BYTES_MAX, or not at all.
+//! The one way the argv of a process is set: within ARGV_BYTES_MAX, or not at all.
 //! An argv past the bound is said on serial and refused, and the process keeps
 //! an empty argv, so nothing runs on a cut one (`argv_bound`).
 
@@ -23,7 +23,7 @@ use alloc::vec::Vec;
 
 use super::argv_bound::{fits, joined_len, ARGV_BYTES_MAX};
 
-/// Sets `pid`'s argv to `words`, or refuses them: false when they pass the
+/// Sets `pid` argv to `words`, or refuses them: false when they pass the
 /// bound or the pid is gone.
 pub fn set_argv(pid: u32, words: Vec<String>) -> bool {
     if !fits(&words) {

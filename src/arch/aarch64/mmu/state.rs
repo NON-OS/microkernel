@@ -22,7 +22,7 @@ static mut KERNEL_L1: PageTable = PageTable::new();
 
 /// Level 1 for the high half. TTBR1 walks the same level 0 table as TTBR0, so
 /// the direct map hangs off its own level 1 rather than sharing the identity
-/// map's.
+//those of / map.
 static mut KERNEL_L1_HIGH: PageTable = PageTable::new();
 
 /*

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where a block comes from and goes back to, between the heap's two regions
+//! Where a block comes from and goes back to, between the two regions of the heap
 //! (regions.rs), and how much of both is free.
 
 use super::allocator::SecureHeapAllocator;
@@ -32,7 +32,7 @@ impl SecureHeapAllocator {
         })
     }
 
-    /// A kept block of the request's class, else a block from the regions.
+    /// A kept block of the class of the request, else a block from the regions.
     pub(super) unsafe fn raw_alloc(&self, layout: Layout) -> *mut u8 {
         let Some((class, made)) = class_of(layout) else {
             return unsafe { self.from_regions(layout) };

@@ -75,7 +75,7 @@ pub const ICR_BUSY: u32 = 1 << 12;
 pub const VEC_SPURIOUS: u8 = 0xFF;
 pub const VEC_TIMER: u8 = 0x20;
 /// The thermal and error LVT vectors, at the top of the IDT where
-/// `interrupts::idt::vectors` declares the APIC's own range. They were 0x21
+/// `interrupts::idt::vectors` declares the range of the APIC. They were 0x21
 /// and 0x22, which are the keyboard and the cascade line.
 pub const VEC_THERMAL: u8 = 0xFD;
 pub const VEC_ERROR: u8 = 0xFE;

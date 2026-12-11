@@ -22,7 +22,7 @@
 //! machine. Any capsule that could send to an inbox, its own included, could
 //! do that. Now every inbox together holds at most TOTAL_BYTES_MAX, one inbox
 //! at most INBOX_BYTES_MAX, and one sender at most SHARE_BYTES_MAX of any one
-//! inbox's bytes and half of its slots, so one sender that floods a service
+//! inbox bytes and half of its slots, so one sender that floods a service
 //! leaves the other half of its inbox to the rest, whether it floods with
 //! large messages or with many small ones. Two senders flooding together
 //! can still fill an inbox between them, and the total is shared by every
@@ -31,7 +31,7 @@
 //! a sender already meets when an inbox holds all of its messages.
 //!
 //! A sender is a thread group, not a pid: every thread is its own pid, and a
-//! share per thread let one capsule hold an inbox's every slot by sending
+//! share per thread let one capsule hold the every slot of an inbox by sending
 //! from enough threads (NKA-2026-007). The inbox says which group a message
 //! was charged to, and gives it back to that group however long the message
 //! waited.
@@ -42,16 +42,16 @@
 //!   of it, and never past TOTAL_BYTES_MAX. On a small machine the heap is
 //!   96 MiB, and a total equal to it let IPC alone empty the heap;
 //! - what a thread group has waiting in inboxes its own threads own, across
-//!   all of them, is at most OWN_BYTES_MAX. A thread's inbox serves no
+//!   all of them, is at most OWN_BYTES_MAX. The inbox of a thread serves no
 //!   endpoint, so a capsule could send into a dozen of its own threads'
 //!   inboxes, never read them, and hold the whole total, refusing IPC to
 //!   everyone else.
 //!
 //! There is deliberately no cap on what one sender has waiting across every
 //! inbox: replies wait in the inbox of the client that asked, so such a cap
-//! would let a client that never reads its replies spend a server's whole
+//! would let a client that never reads its replies spend a server whole
 //! allowance and cut every other client off. A flooder reaches only the
-//! inboxes its peer list allows and holds at most half of each. The kernel's
+//! inboxes its peer list allows and holds at most half of each. The kernel
 //! own messages (sender 0) count against the inbox and the total only.
 
 extern crate alloc;
@@ -132,7 +132,7 @@ pub(crate) struct Held {
 struct Share {
     bytes: usize,
     slots: usize,
-    /// Of `bytes`, those charged to the sender's own-group allowance.
+    /// Of `bytes`, those charged to the sender-group allowance.
     own: usize,
 }
 
@@ -153,7 +153,7 @@ impl Held {
 
     /// Take a message costing `cost` from `sender`, or refuse it and change
     /// nothing. Every inbox together is held to `cap`, and when `own` is set
-    /// (the sender's group owns this inbox) the group is held to
+    /// (the group of the sender owns this inbox) the group is held to
     /// OWN_BYTES_MAX across all of its own inboxes.
     pub(crate) fn admit_with(
         &mut self,
@@ -203,7 +203,7 @@ impl Held {
         self.release_with(total, &mut Own::new(), sender, false, cost)
     }
 
-    /// A message from `sender` costing `cost`, charged to its group's own
+    /// A message from `sender` costing `cost`, charged to its group
     /// allowance when `own`, left this inbox.
     pub(crate) fn release_with(
         &mut self,
@@ -237,7 +237,7 @@ impl Held {
         self.release_all_with(total, &mut Own::new())
     }
 
-    /// Every message left at once, and each group's own allowance gets back
+    /// Every message left at once, and the allowance of each group gets back
     /// what it had waiting here.
     pub(crate) fn release_all_with(&mut self, total: &mut usize, groups: &mut Own) {
         *total = total.saturating_sub(self.bytes);

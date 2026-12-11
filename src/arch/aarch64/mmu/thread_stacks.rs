@@ -16,9 +16,9 @@
 
 //! Thread kernel stacks in the stack window (stack_window.rs). Each takes a
 //! slot past the CPU stacks' tables, the same 64 KiB aligned slot with the
-//! same 32 KiB mapped in its lower half, so a thread's stack runs off its
-//! bottom into unmapped space and the exception entry's bit test catches it
-//! as it does a CPU's. Its pages are frames of their own, zeroed before they
+//! same 32 KiB mapped in its lower half, so the stack of a thread runs off its
+//! bottom into unmapped space and the bit test of the exception entry catches it
+//! as it does those of a CPU. Its pages are frames of their own, zeroed before they
 //! are mapped and after they are unmapped, and the level 3 tables under the
 //! slots come from frames as slots first need them and stay for reuse.
 
@@ -33,9 +33,9 @@ use crate::memory::frame_alloc::{allocate_frame, deallocate_frame};
 
 const PAGE_4K: u64 = 4096;
 const PAGES: usize = (STACK_SIZE / PAGE_4K) as usize;
-/// The first window offset no CPU stack's table covers.
+/// The first window offset the table of no CPU stack covers.
 const FIRST_OFFSET: u64 = stack_window::CPU_L3_TABLES as u64 * BLOCK_2M;
-/// The window's one level 2 table spans 1 GiB of it.
+/// The window one level 2 table spans 1 GiB of it.
 const L2_SPAN: u64 = ENTRIES as u64 * BLOCK_2M;
 pub const THREAD_SLOTS: usize = ((L2_SPAN - FIRST_OFFSET) / STACK_SLOT) as usize;
 
@@ -97,7 +97,7 @@ fn slot_base(slot: usize) -> u64 {
     STACK_WINDOW + FIRST_OFFSET + slot as u64 * STACK_SLOT
 }
 
-/// The direct map's address for the page at `pa`, if the direct map
+/// The address of the direct map for the page at `pa`, if the direct map
 /// reaches it. Thread stacks are made only with the MMU on.
 fn direct(pa: u64) -> Option<*mut u8> {
     pointer::ram_span(pa, PAGE_4K)
@@ -110,7 +110,7 @@ fn zeroed_frame() -> Result<u64, ThreadStackError> {
         let _ = deallocate_frame(PhysAddr::new(pa));
         return Err(ThreadStackError::NoFrame);
     };
-    // SAFETY: a frame the allocator just handed out, nothing else's, reached
+    // SAFETY: a frame the allocator just handed out, those of nothing else, reached
     // through the direct map, which maps it writable.
     unsafe { core::ptr::write_bytes(va, 0, PAGE_4K as usize) };
     Ok(pa)
@@ -120,7 +120,7 @@ fn zeroed_frame() -> Result<u64, ThreadStackError> {
 /// level 2 entry is empty. Under SLOTS.
 fn l3_for(offset: u64) -> Result<&'static mut PageTable, ThreadStackError> {
     let index = (offset / BLOCK_2M) as usize;
-    // SAFETY: the window's level 2, edited only under SLOTS past the CPU
+    // SAFETY: the window level 2, edited only under SLOTS past the CPU
     // stacks' entries, which this offset is.
     let l2 = unsafe { stack_window::l2() };
     let pa = match l2.table_address(index) {
@@ -168,7 +168,7 @@ pub fn alloc_thread_stack() -> Result<u64, ThreadStackError> {
     for (page, pa) in frames.iter().enumerate() {
         l3.set_page(first + page, *pa, &attrs);
     }
-    // The stack's zeroed pages and their entries are visible before anything
+    // The stack zeroed pages and their entries are visible before anything
     // runs on it. The entries were empty, so no TLB holds them.
     // SAFETY: barriers.
     unsafe { core::arch::asm!("dsb ishst", "isb", options(nostack, preserves_flags)) };
@@ -176,7 +176,7 @@ pub fn alloc_thread_stack() -> Result<u64, ThreadStackError> {
     Ok(base + STACK_SIZE)
 }
 
-/// Unmap the thread stack whose top is `top`, drop it from every CPU's TLB,
+/// Unmap the thread stack whose top is `top`, drop it from the TLB of every CPU,
 /// and give its frames back zeroed. The caller is not running on it.
 pub fn free_thread_stack(top: u64) -> Result<(), ThreadStackError> {
     let base = top.checked_sub(STACK_SIZE).ok_or(ThreadStackError::NotOurs)?;

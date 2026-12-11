@@ -54,7 +54,7 @@ impl<'a> Fdt<'a> {
         Walker::new(self.structure, self.strings)
     }
 
-    /// A walk that resumes at a node's body with `depth` nodes open.
+    /// A walk that resumes at the body of a node with `depth` nodes open.
     pub fn walker_at(&self, body: usize, depth: usize) -> Walker<'a> {
         Walker::at(self.structure, self.strings, body, depth)
     }

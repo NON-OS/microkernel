@@ -34,7 +34,7 @@ pub(super) fn region_errno(e: RegionError) -> i64 {
 }
 
 /// A table that fails its checks is refused as a fault in the table, apart
-/// from one that is not there or not the capsule's to read.
+/// from one that is not there or not the capsule to read.
 pub(super) fn table_errno(e: TableError) -> i64 {
     match e {
         TableError::Absent => ERRNO_NOENT,

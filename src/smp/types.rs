@@ -57,7 +57,7 @@ pub struct CpuDescriptor {
     pub idle_cycles: AtomicU64,
     pub total_cycles: AtomicU64,
     pub current_pid: AtomicU32,
-    /// Set by this CPU's idle loop while it is halted with nothing to run.
+    /// Set by the idle loop of this CPU while it is halted with nothing to run.
     /// Read by `wake_idle_cpu` to pick a CPU worth interrupting. Only ever
     /// written by its owner, so a stale read costs a redundant IPI or one
     /// timer tick of latency, never a lost task: the idle loop rechecks the
@@ -85,16 +85,16 @@ pub struct CpuDescriptor {
     /// distinguish "no" from "no answer" is the same defect as a field
     /// nothing writes.
     ///
-    /// Recorded by the CPU itself: the local APIC's registers are per-CPU
-    /// behind one address, so no other CPU can read this one's. Stored rather
+    /// Recorded by the CPU itself: the registers of the local APIC are per-CPU
+    /// behind one address, so no other CPU can read those of this one. Stored rather
     /// than printed, so a CPU wedged on the serial lock still reports it.
     pub in_service_seen: AtomicU32,
-    /// The AP's first act and the boot CPU's give-up race for this; see
+    /// The first act of the AP and the boot CPU give-up race for this; see
     /// `boot_claim`. Whoever wins decides whether the AP runs.
     pub boot_claim: super::boot_claim::BootClaim,
 }
 
-/// Points on a CPU's path, in the order it passes them.
+/// Points on the path of a CPU, in the order it passes them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u32)]
 pub enum Stage {

@@ -20,12 +20,12 @@
 //! shorter than the next message takes what fits and leaves the rest first
 //! in line, so nothing is dropped. The buffer is checked writable before
 //! anything is taken; only one unmapped between that check and the copy
-//! loses what was taken, and the read then says EFAULT. The kernel's copy
+//! loses what was taken, and the read then says EFAULT. The kernel copy
 //! is zeroed once handed on, since it can be what a person typed.
 //!
-//! A child started with its parent's stdin (stdin route Parent,
+//! A child started with its parent stdin (stdin route Parent,
 //! process::stdio_route) reads where its parent reads, following each
-//! parent's own route; once a parent it reads through has gone, the stream
+//! the route of the parent; once a parent it reads through has gone, the stream
 //! has ended.
 
 use super::super::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOENT, ERRNO_PERM};
@@ -35,7 +35,7 @@ pub fn sys_stdin_read(buf_ptr: u64, buf_len: usize) -> i64 {
     if buf_ptr == 0 || buf_len == 0 {
         return ERRNO_INVAL;
     }
-    // The process's stdin, whichever of its threads reads: a worker thread
+    // The stdin of the process, whichever of its threads reads: a worker thread
     // asked an inbox of its own that never exists, and waited for ever.
     let caller = current_process_id().unwrap_or(0);
     if caller == 0 {

@@ -16,7 +16,7 @@
 
 //! The handle the broker keeps for a remapped vector. Bit 15 is set, so a
 //! handle never equals `NO_IRTE` (0) or a VT-d index (1 to 255), and each
-//! one names a device and an index in that device's table.
+//! one names a device and an index in the table of that device.
 
 use spin::Mutex;
 
@@ -29,7 +29,7 @@ pub fn is_amd(handle: u16) -> bool {
     handle & TAG != 0
 }
 
-/// A handle for `index` in `device`'s table, or `None` when all are out.
+/// A handle for `index` in `device` table, or `None` when all are out.
 pub(super) fn issue(device: u16, index: u16) -> Option<u16> {
     let mut handles = HANDLES.lock();
     let slot = handles.iter().position(Option::is_none)?;

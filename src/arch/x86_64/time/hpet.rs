@@ -44,7 +44,7 @@ pub fn capabilities_valid(caps: u64) -> bool {
     period_fs != 0 && period_fs <= MAX_PERIOD_FS && vendor != 0xFFFF && vendor != 0
 }
 
-/// The HPET's mapped register base, or None when the firmware describes no
+/// The HPET mapped register base, or None when the firmware describes no
 /// HPET or the block does not answer like one.
 pub fn detect_hpet() -> Option<u64> {
     let cached = MAPPED.load(Ordering::Acquire);

@@ -39,7 +39,7 @@ pub fn sys_cap_grant(target_pid: u32, caps_mask: u64) -> i64 {
         None => return ERRNO_PERM,
     };
     /*
-     * The grant never takes a process past its own manifest: the target's
+     * The grant never takes a process past its own manifest: the target
      * envelope is the bound, not whatever the caller holds.
      */
     if !grant_decision(

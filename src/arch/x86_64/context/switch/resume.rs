@@ -43,7 +43,7 @@ pub(super) fn try_resume(pcb: &Arc<ProcessControlBlock>, pid: u32) -> bool {
         return true;
     }
     // Asked with the store, before anything is loaded: killed after the
-    // switch's own look, it is not entered (L77c).
+    // the look of the switch, it is not entered (L77c).
     if !pcb.mark_running() {
         return true;
     }

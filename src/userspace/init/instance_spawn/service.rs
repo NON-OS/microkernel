@@ -25,7 +25,7 @@ use super::error_name::spawn_error_name;
 use super::queue::{self, PendingApp};
 
 /// Perform every queued window-instance spawn. Called from `init_loop`, so
-/// this runs in init's context, the same environment the boot spawns use.
+/// this runs in the context of the init, the same environment the boot spawns use.
 /// Each spawn still goes through the full verified, attested pipeline; a
 /// rejection (every declared slot already live, or a load error) is logged
 /// with its cause and skipped so one bad request cannot wedge the drain.

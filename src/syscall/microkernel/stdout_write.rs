@@ -15,11 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `MkStdoutWrite` and `MkStderrWrite` handlers. Program stdout: the bytes
-//! go where the process's stdout route says (process::stdio_route), into its
-//! own `stdout.<pid>` inbox for its launcher or parent to drain, its parent's
+//! go where the process stdout route says (process::stdio_route), into its
+//! own `stdout.<pid>` inbox for its launcher or parent to drain, its parent
 //! stdout, or nowhere. Program stderr goes by its stderr route: on along its
 //! stdout route (the default, one stream), into its own `stderr.<pid>` inbox
-//! for its parent, its parent's stderr, or nowhere. A capsule holding `Capability::Debug`, in a build
+//! for its parent, its parent stderr, or nowhere. A capsule holding `Capability::Debug`, in a build
 //! with capsule serial output, also has what reaches its own inbox written
 //! to the boot serial.
 //!
@@ -31,7 +31,7 @@
 //! The contract layer has already verified `Capability::IPC`; this layer
 //! only validates the user buffer. Bounded to `MAX_LEN` bytes after which
 //! the syscall returns `-EINVAL`. Empty calls are also rejected. Bytes
-//! are passed through verbatim: this is a program's own output, not a
+//! are passed through verbatim: this is the output of a program, not a
 //! trust log, so it is never rewritten.
 
 use super::errnos::{ERRNO_AGAIN, ERRNO_FAULT, ERRNO_INVAL, ERRNO_PIPE};
@@ -53,7 +53,7 @@ pub fn sys_stderr_write(user_ptr: u64, len: u64) -> i64 {
     })
 }
 
-/// The caller's bytes, checked and copied in, handed to `then`.
+/// The bytes of the caller, checked and copied in, handed to `then`.
 fn with_user_bytes(user_ptr: u64, len: u64, then: impl FnOnce(&[u8]) -> i64) -> i64 {
     if user_ptr == 0 || len == 0 {
         return ERRNO_INVAL;
@@ -74,7 +74,7 @@ fn with_user_bytes(user_ptr: u64, len: u64, then: impl FnOnce(&[u8]) -> i64) -> 
 }
 
 /*
- * Follow the writer's process, then each parent its route hands the write
+ * Follow the process of the writer, then each parent its route hands the write
  * on to, until an inbox takes it, a route discards it, or a parent the
  * stream needs has gone. MAX_HOPS sits above the deepest spawn tree, so it
  * ends a chain only if the parent links somehow loop.
@@ -98,7 +98,7 @@ fn deliver(mut pid: u32, bytes: &[u8]) -> i64 {
 
 /*
  * A stderr write climbs by stderr routes until one hands it to that
- * process's stdout route, which goes on as a stdout write from there, or it
+ * process stdout route, which goes on as a stdout write from there, or it
  * reaches a stderr pipe or a discard. The hops on both legs together stay
  * within MAX_HOPS twice over, each leg bounded on its own.
  */
@@ -121,7 +121,7 @@ fn deliver_err(mut pid: u32, bytes: &[u8]) -> i64 {
 }
 
 /*
- * Into `pid`'s own inbox `name`, its `stdout.<pid>` or `stderr.<pid>`. The enqueue decides, so a write
+ * Into `pid` inbox `name`, its `stdout.<pid>` or `stderr.<pid>`. The enqueue decides, so a write
  * racing another thread for the last slot is told to wait, not dropped. What
  * reaches serial is what the inbox took, or dropped by its route, so a write
  * told to wait is not doubled on serial when it comes again.
@@ -160,8 +160,8 @@ fn into_inbox(pid: u32, route: Route, name: &str, bytes: &[u8]) -> i64 {
 /// As MkDebug: on serial only in a build with capsule serial output, and for
 /// a process holding Debug whose stdout or stderr inbox this is.
 fn to_serial(pid: u32, bytes: &[u8]) {
-    // The same test MkDebug makes, of that process's own token, validity
-    // included, not the writer's: an inherited stream is its parent's.
+    // The same test MkDebug makes, of the token of that process, validity
+    // included, not those of the writer: an inherited stream is that of its parent.
     let debug = crate::process::with_process(pid, |p| p.capability_token().can_debug()).unwrap_or(false);
     if debug && cfg!(feature = "capsule-serial-debug") {
         crate::sys::serial::passthrough(bytes);

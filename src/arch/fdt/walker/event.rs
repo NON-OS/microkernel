@@ -18,7 +18,7 @@ use crate::arch::fdt::property::Property;
 
 #[derive(Debug)]
 pub enum Event<'a> {
-    /// `body` is the structure offset just past the name, where the node's
+    /// `body` is the structure offset just past the name, where the node
     /// own tokens begin; a `NodeRef` keeps it to come back to the node.
     BeginNode {
         name: &'a [u8],

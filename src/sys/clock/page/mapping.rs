@@ -18,7 +18,7 @@ use crate::memory::paging::types::PagePermissions;
 
 /// Where a capsule sees the page: above the mmap window
 /// (`process::mmap_va`, which ends at 0x7000_0000_0000) and below the user
-/// stack, so no allocation of the process's own is ever placed on it.
+/// stack, so no allocation of the process is ever placed on it.
 pub const VA: u64 = 0x0000_7FFF_0000_0000;
 
 /// Read and user: present, user, not writable, no-execute

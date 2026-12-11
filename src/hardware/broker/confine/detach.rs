@@ -23,7 +23,7 @@ use super::unreserve::unmap_reserved;
 use crate::memory::iommu::DeviceAddress;
 
 /// Back to denied, not to the identity domain: nothing drives the device now,
-/// and the next claim attaches it afresh. The domain goes with the capsule's
+/// and the next claim attaches it afresh. The domain goes with the capsule
 /// last device, which denies it everything it still mapped; a reserved range
 /// goes sooner, at the detach of the last device naming it.
 pub(in crate::hardware::broker) fn detach(pid: u32, device_id: u64) {
@@ -47,7 +47,7 @@ pub(super) fn detach_held(all: &mut Vec<Capsule>, pid: u32, device_id: u64) {
     }
 }
 
-/// One of `device_id`'s requesters not yet in `done` out of `c`: false when
+/// One of `device_id` requesters not yet in `done` out of `c`: false when
 /// its detach failed, None when none is left.
 fn detach_one(c: &mut Capsule, device_id: u64, done: &mut Vec<DeviceAddress>) -> Option<bool> {
     let i = c.devices.iter().position(|(d, a)| *d == device_id && !done.contains(a))?;

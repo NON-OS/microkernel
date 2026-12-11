@@ -16,7 +16,7 @@
 
 //! Whether the IOMMU a firmware description names is the one in service.
 
-/// True when `unit` (the description's handle for it: an `iommus` phandle
+/// True when `unit` (the handle of the description for it: an `iommus` phandle
 /// on aarch64) is the unit this kernel brought up and drives.
 pub(crate) fn iommu_unit_in_service(unit: u32) -> bool {
     #[cfg(target_arch = "aarch64")]

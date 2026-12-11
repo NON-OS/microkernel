@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `MkProcSpawn(req_ptr)`: start a signed program as the caller's own child.
+//! `MkProcSpawn(req_ptr)`: start a signed program as the child of the caller.
 //!
-//! The caller holds `ProcessSpawn` and hands the kernel the program's four
+//! The caller holds `ProcessSpawn` and hands the kernel the program four
 //! signed files, the capabilities it asks for the child, and the start blob
 //! the child reads back as its argument vector. The kernel verifies those
 //! exact bytes as any capsule load does, bounds the child strictly inside the
-//! caller, and returns the child's pid. The caller then feeds its stdin with
+//! caller, and returns the pid of the child. The caller then feeds its stdin with
 //! `MkProcInput`, drains its output with `MkProcOutput` and collects its
 //! status with `MkWait`, all of which already answer only the parent.
 
@@ -49,7 +49,7 @@ fn run(req_ptr: u64) -> Result<i64, i64> {
     }
     let req: ProcSpawnRequest =
         crate::usercopy::read_user_value(req_ptr).map_err(|_| ERRNO_FAULT)?;
-    // The reserved word says where the child's stdout goes and its stdin
+    // The reserved word says where the stdout of the child goes and its stdin
     // comes from (process::stdio_route); every other bit must still be zero.
     let Some(stdio) = crate::process::stdio_route::Routes::from_request(req.reserved) else {
         return Err(ERRNO_INVAL);

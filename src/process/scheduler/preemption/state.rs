@@ -21,11 +21,11 @@ pub const DEFAULT_TIME_SLICE: u64 = 10;
 pub(crate) static SCHEDULER_STATS: SchedulerStats = SchedulerStats::new();
 
 // The slice counter and the reschedule flag belong to the CPU running the
-// task, not to the machine. As single globals every CPU's timer tick decayed
+// task, not to the machine. As single globals the timer tick of every CPU decayed
 // the same slice, so N cores exhausted it N times faster than one, and a
 // reschedule raised on any core was observed by all of them.
 
-/// Ticks left in the running task's slice on this CPU.
+/// Ticks left in the slice of the running task on this CPU.
 pub fn time_slice() -> u64 {
     crate::smp::percpu::current().time_slice.load(Ordering::Relaxed)
 }

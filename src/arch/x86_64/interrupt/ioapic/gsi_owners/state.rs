@@ -25,6 +25,6 @@ pub(super) const OWNER_CAPSULE: u8 = 2;
 const INIT: AtomicU8 = AtomicU8::new(OWNER_FREE);
 
 // Per-GSI owner byte. One static table sized to the largest GSI the
-// IO-APIC layer addresses; updates use CAS so the broker's bind path
+// IO-APIC layer addresses; updates use CAS so the broker bind path
 // and any future kernel claim race safely.
 pub(super) static GSI_OWNERS: [AtomicU8; MAX_GSI] = [INIT; MAX_GSI];

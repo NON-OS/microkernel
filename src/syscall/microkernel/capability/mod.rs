@@ -17,7 +17,7 @@
 //! `MkCap*` syscall surface. The handlers operate on `pcb.caps_bits`
 //! through `process::caps`; there is no parallel per-pid capability
 //! table here. Internal kernel callers that need to read or mutate a
-//! process's capability mask reach `process::caps` directly, not this
+//! the capability mask of the process reach `process::caps` directly, not this
 //! module.
 
 mod grant_rule;

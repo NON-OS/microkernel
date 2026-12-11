@@ -22,7 +22,7 @@ use super::sender_pid::from_envelope;
 /// Where a receive writes what it learns beside the bytes.
 #[derive(Clone, Copy)]
 pub(super) enum Outs {
-    /// MkIpcRecvFrom: the sender's pid and when it was queued, each to its
+    /// MkIpcRecvFrom: the pid of the sender and when it was queued, each to its
     /// pointer when that is non-null.
     From(u64, u64),
     /// MkIpcRecvReq: the v1 meta (recv_meta.rs), to a pointer checked for
@@ -31,7 +31,7 @@ pub(super) enum Outs {
 }
 
 /// The dequeued `msg` handed to `pid`: its bytes to `buf`, then `outs`.
-/// `request` is the server's id for it, 0 when no reply is owed.
+/// `request` is the id of the server for it, 0 when no reply is owed.
 pub(super) fn deliver(
     pid: u32,
     msg: &crate::ipc::nonos_channel::IpcMessage,

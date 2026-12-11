@@ -32,9 +32,9 @@ const PAGE: u64 = 4096;
  * after load. A write into the span then faults instead of corrupting a
  * relocated pointer.
  *
- * The span is the image's own: one PT_GNU_RELRO at most, every page of it a
+ * The span is the image: one PT_GNU_RELRO at most, every page of it a
  * page of one writable PT_LOAD, which the loader has just mapped. The walk is
- * then no longer than the segment's own load was. An unchecked span once
+ * then no longer than the load of the segment was. An unchecked span once
  * walked up to 2^47 bytes of address space under the global loader lock and
  * remapped read only whatever it found there, pages the image does not own
  * included (NKA-2026-021).
@@ -75,9 +75,9 @@ pub(in crate::elf::loader::core) fn enforce_relro(
 }
 
 /// Whether every page that `[vaddr, vaddr + memsz)` touches is a page of one
-/// writable segment. A linker may round PT_GNU_RELRO's end up to a page
-/// boundary past its segment's p_memsz, and that page is still the
-/// segment's last; so the span is checked up to the first byte of its last
+/// writable segment. A linker may round the end of PT_GNU_RELRO up to a page
+/// boundary past the p_memsz of its segment, and that page is still the
+/// segment last; so the span is checked up to the first byte of its last
 /// page, which a rounded end still lies in.
 fn pages_in_segment(writable: &[Range], vaddr: u64, memsz: u64) -> bool {
     if memsz == 0 {

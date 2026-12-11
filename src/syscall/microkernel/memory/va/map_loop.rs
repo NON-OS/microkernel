@@ -16,7 +16,7 @@
 
 //! The order MkMmap backs a range in, pure so kernel_proofs holds it to its
 //! rules: every frame zeroed before it is mapped, so no thread of the
-//! process ever reads a frame's last owner's data through the new mapping;
+//! process ever reads a frame last owner data through the new mapping;
 //! shootdowns served before every page; and, every WINDOW_PAGES pages, a
 //! window in which interrupts pending on this CPU are taken. The syscall
 //! runs with interrupts masked, and a gigabyte mapped in one masked span

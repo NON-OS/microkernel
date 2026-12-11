@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * Saving a fed import's mark, and putting a stream down with its mark
+ * Saving the mark of a fed import, and putting a stream down with its mark
  * saved, so the next begin, in this boot or after a reboot, goes on from it.
  */
 
@@ -27,7 +27,7 @@ use super::mark::save;
 use super::mark_codec::encode;
 
 /*
- * Save `l`'s mark on the volume. Writing it commits the volume, and with it
+ * Save `l` mark on the volume. Writing it commits the volume, and with it
  * every block the stream sealed before it.
  */
 pub(super) fn mark(l: &mut Live) -> Result<(), VolumeError> {

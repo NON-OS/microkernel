@@ -26,11 +26,11 @@ use super::{report, ssbs};
 use crate::arch::aarch64::psci::{conduit, PsciMethod};
 use crate::arch::aarch64::smccc::{call, version, ARCH_WORKAROUND_2};
 
-/// The boot CPU's plan, which each later CPU compares its own against.
+/// The plan of the boot CPU, which each later CPU compares its own against.
 static BOOT_PLAN: Once<Plan> = Once::new();
 
 /// Decide for this CPU and act on it: SSBD now, once, since it is a state
-/// of the core; the entry work by folding this CPU's needs into the word
+/// of the core; the entry work by folding this CPU needs into the word
 /// the EL0 vectors read. Runs on every CPU from `security::init_all`,
 /// after the device tree has named the conduit and before EL0 runs.
 pub fn init_spectre_mitigations() {
@@ -60,7 +60,7 @@ pub fn init_spectre_mitigations() {
     speculative_barrier();
 }
 
-/// Whether the boot CPU's plan left the kernel exposed to Meltdown.
+/// Whether the plan of the boot CPU left the kernel exposed to Meltdown.
 pub(crate) fn boot_exposed() -> bool {
     BOOT_PLAN.get().is_some_and(|plan| plan.meltdown == Meltdown::Exposed)
 }

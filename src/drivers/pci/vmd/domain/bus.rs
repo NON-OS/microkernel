@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where a VMD's child buses start and how many CFGBAR decodes, and where a
-//! child function's register sits in CFGBAR.
+//! Where the child buses of a VMD start and how many CFGBAR decodes, and where a
+//! the register of child function sits in CFGBAR.
 
 use super::ids::BUS_RESTRICTED;
 use super::window::MIB;
@@ -25,7 +25,7 @@ pub const VMCAP: u16 = 0x40;
 /// VMD configuration register; bits 9:8 select where child buses start.
 pub const VMCONFIG: u16 = 0x44;
 
-/// The bus number the child domain's root bus has. `None` for a reserved
+/// The bus number the root bus of the child domain has. `None` for a reserved
 /// encoding, which leaves the domain unusable rather than guessed at.
 pub fn bus_start(device: u16, vmcap: u16, vmconfig: u16) -> Option<u8> {
     if !BUS_RESTRICTED.contains(&device) || vmcap & 1 == 0 {
@@ -46,8 +46,8 @@ pub fn bus_count(bus_start: u8, cfgbar_size: u64) -> u16 {
     decoded.min(256 - bus_start as u16)
 }
 
-/// Offset of a child function's register inside CFGBAR, ECAM-shaped but
-/// relative to the domain's first bus. `None` outside the decoded buses or
+/// Offset of the register of a child function inside CFGBAR, ECAM-shaped but
+/// relative to the first bus of the domain. `None` outside the decoded buses or
 /// past the 4 KiB of one function.
 pub fn cfg_offset(
     bus_start: u8,

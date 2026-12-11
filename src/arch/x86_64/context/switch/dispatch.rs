@@ -30,13 +30,13 @@ pub(crate) fn switch_to_user_pcb_x86_64(pid: u32) {
         Some(p) => p,
         None => return,
     };
-    // SAFETY: reading this CPU's fs base has no side effect.
+    // SAFETY: reading the fs base of this CPU has no side effect.
     let saved_fs = unsafe { fs_gs::get_fs_base() };
     // A different process than this CPU last ran must not inherit the
     // indirect branch predictions the previous one trained.
     spectre_mitigations::switch_barrier(pcb.thread_group_id());
 
-    // Install this task's user fs base before any of the entry paths run.
+    // Install the user of this task fs base before any of the entry paths run.
     // Threads of one process share an address space but not TLS, and the
     // iretq/sysret paths never touch MSR_FS_BASE, so the scheduler is the
     // only place the per-thread value can be carried across a switch.
@@ -48,10 +48,10 @@ pub(crate) fn switch_to_user_pcb_x86_64(pid: u32) {
 
     enter(&pcb, pid);
     // Back here means nothing was entered, and this CPU resumes what it ran:
-    // with that process's fs base, not `pid`'s, and with the barrier owed to
+    // with the fs base of that process, those of not `pid`, and with the barrier owed to
     // whatever runs next.
     spectre_mitigations::switch_aborted();
-    // SAFETY: the value this CPU's process had on the way in.
+    // SAFETY: the value the process of this CPU had on the way in.
     unsafe { fs_gs::set_fs_base(saved_fs) };
 }
 

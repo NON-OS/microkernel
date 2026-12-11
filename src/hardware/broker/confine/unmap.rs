@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A grant taken back out of its capsule's domain.
+//! A grant taken back out of the domain of its capsule.
 
 use super::iova;
 use super::table::CAPSULES;
@@ -27,7 +27,7 @@ pub(in crate::hardware::broker) fn unmap(pid: u32, iova: u64, length: u64, confi
     }
     let mut all = CAPSULES.lock();
     let Some(c) = all.iter_mut().find(|c| c.pid == pid) else {
-        // The capsule's last device was detached, which denied it this too.
+        // The last device of the capsule was detached, which denied it this too.
         return true;
     };
     if c.domain.unmap(iova, length as usize).is_err() {

@@ -31,7 +31,7 @@ use super::live::{Live, LIVE};
 use super::mark::forget;
 use super::pause::pause;
 
-/* End `pid`'s stream: put it down when `keep`, else finish it. The bytes it holds. */
+/* End `pid` stream: put it down when `keep`, else finish it. The bytes it holds. */
 pub fn stream_finish(pid: u32, keep: bool) -> Result<u64, StreamError> {
     let mut live = crate::smp::lock_responsive(&LIVE);
     match live.as_ref() {

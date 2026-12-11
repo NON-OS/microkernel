@@ -18,7 +18,7 @@ use super::error::KeyringCapsuleError;
 use crate::services::caps::{has_capability, CAP_KEYRING};
 
 // Single authority gate for every keyring capsule operation. The pid
-// is read from the kernel's process accounting, never from a
+// is read from the process accounting of the kernel, never from a
 // caller-supplied payload, so payload-carried identity can never be
 // trusted into the cap check. Returns the trusted caller pid that
 // the client wrappers then embed into the request payload for the

@@ -21,7 +21,7 @@ use crate::arch::fdt::parser::Fdt;
 
 /// The SPI the SMMU raises for `name` in its `interrupt-names`, or zero
 /// when the tree wires none. One that is named but is not a rising-edge
-/// SPI (the SMMUv3's wired interrupts are edge pulses) refuses the node,
+/// SPI (the wired interrupts of the SMMUv3 are edge pulses) refuses the node,
 /// rather than routing a line the unit never pulses.
 pub(super) fn named_spi(fdt: &Fdt, node: &NodeRef, name: &[u8]) -> Result<u32, FdtError> {
     let Some(names) = fdt.property(node, b"interrupt-names")? else {

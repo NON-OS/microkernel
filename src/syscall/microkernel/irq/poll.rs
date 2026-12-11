@@ -21,8 +21,8 @@ use core::mem::size_of;
 
 use super::out::IrqPollOut;
 
-// Poll only exposes the caller-owned grant's pending state; the
-// broker's ownership check prevents cross-pid leak.
+// Poll only exposes the pending state of the caller-owned grant; the
+// the ownership check of the broker prevents cross-pid leak.
 pub fn sys_irq_poll(grant_id: u64, out_ptr: u64) -> i64 {
     let pid = match current_pid() {
         Some(p) => p,

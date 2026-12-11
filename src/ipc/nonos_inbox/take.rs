@@ -23,7 +23,7 @@ use crate::ipc::nonos_channel::IpcMessage;
 
 /// Take at most `max` bytes from the front of `module`, as a stream: the
 /// rest of a longer message stays first in line for the next take, so no
-/// byte is dropped. The kernel's copies of what was split are zeroed. The
+/// byte is dropped. The kernel copies of what was split are zeroed. The
 /// registry is held for writing throughout, so no other reader or writer
 /// sees the queue while it is put back together. `None` when the inbox is
 /// missing or empty.
@@ -64,7 +64,7 @@ pub fn take_front(module: &str, max: usize) -> Option<Vec<u8>> {
 }
 
 /*
- * The next message still under its sender's current workbench generation.
+ * The next message still under the current workbench generation of its sender.
  * One queued by a member before its workbench was revoked or paused is
  * wiped and passed over, so the receiver never sees it.
  */

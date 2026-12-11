@@ -19,7 +19,7 @@ use crate::arch::fdt::node::NodeRef;
 use crate::arch::fdt::parser::Fdt;
 
 /// The speed `stdout-path` asks for (its options start with the baud, as
-/// in `115200n8`), else the node's `current-speed`.
+/// in `115200n8`), else the node `current-speed`.
 pub(super) fn baud(fdt: &Fdt, node: &NodeRef, options: &[u8]) -> Result<Option<u32>, FdtError> {
     if let Some(baud) = leading_number(options) {
         return Ok(Some(baud));

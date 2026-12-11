@@ -30,7 +30,7 @@ pub(crate) fn mapped_table(phys: u64) -> Option<(u64, SdtHeader)> {
     let head = size_of::<SdtHeader>();
     table_span(phys, head as u32, head, DIRECTMAP_SIZE)?;
     let virt = directmap(phys)?;
-    // SAFETY: the header's bytes lie inside the direct map, checked above.
+    // SAFETY: the bytes of the header lie inside the direct map, checked above.
     let header = unsafe { core::ptr::read_volatile(virt as *const SdtHeader) };
     table_span(phys, header.length, head, DIRECTMAP_SIZE)?;
     Some((virt, header))

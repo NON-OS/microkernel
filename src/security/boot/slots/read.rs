@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! This boot's two slots, from what the loader left: the loader as the
-//! kernel's check of it admitted it, with the loader's own trailer; and this
-//! kernel's file, which the loader hashed and held to its STARK before the
-//! jump. The kernel's slot is worked out once; the file does not change.
+//! The two slots of this boot, from what the loader left: the loader as the
+//! kernel check of it admitted it, with the trailer of the loader; and this
+//! the file of kernel, which the loader hashed and held to its STARK before the
+//! jump. The slot of the kernel is worked out once; the file does not change.
 
 use nonos_attest_path::Kind;
 use spin::Once;
@@ -37,7 +37,7 @@ const MAX_KERNEL_FILE: u64 = 256 * 1024 * 1024;
 
 static KERNEL: Once<Option<Slot>> = Once::new();
 
-/// The record, or `None` when the loader was not admitted by the kernel's
+/// The record, or `None` when the loader was not admitted by the kernel
 /// check or either image carries no trailer of its kind.
 pub fn boot_slots_record() -> Option<[u8; RECORD_LEN]> {
     let loader = loader_slot()?;

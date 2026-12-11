@@ -63,7 +63,7 @@ fn try_handle_fault(ctx: &PageFaultContext, error_code: u64) -> bool {
         return false;
     }
 
-    // A guard page of the process's own is never filled: the fault is the
+    // A guard page of the process is never filled: the fault is the
     // overrun the guard is there to stop, and it ends the thread.
     if ctx.exception.is_user_mode()
         && !ctx.error_code.is_protection_violation()
@@ -95,7 +95,7 @@ fn kernel_panic(ctx: &PageFaultContext) {
     emit_fatal_notice(b"PF", ctx.exception.instruction_pointer);
     report_stack_overflow(ctx.accessed_address);
     // What was attempted, as one fatal line with nothing allocated: the fault
-    // may have come while this CPU held the heap's or the port's lock.
+    // may have come while this CPU held the heap or the lock of the port.
     let what: &[u8] = if ctx.error_code.is_instruction_fetch() {
         b"[PANIC PF] attempted to execute from a non-executable page"
     } else if ctx.error_code.is_write() {
@@ -112,7 +112,7 @@ fn kernel_panic(ctx: &PageFaultContext) {
  * (`buddy_alloc::allocate_guarded`), so a frame that runs past the bottom of
  * the stack this CPU is on faults in that page. Said as such, with the
  * process whose stack it is: the fault is the overflow, not whatever it
- * would have overwritten. Reads only this CPU's own area; nothing locked.
+ * would have overwritten. Reads the area of only this CPU; nothing locked.
  */
 fn report_stack_overflow(accessed: u64) {
     let top = crate::smp::percpu::kernel_stack();

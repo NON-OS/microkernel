@@ -41,7 +41,7 @@ pub(super) fn refused(addr: u64, pid: u32) -> bool {
         return true;
     }
     /*
-     * A foreign guest's pages are exactly the ones its supervisor mapped for
+     * The pages of a foreign guest are exactly the ones its supervisor mapped for
      * it. Filling any other page would hand the guest memory nobody gave it:
      * a PROT_NONE reservation, a guard page, a hole. So the fault is refused,
      * the fault path ends the thread, and its supervisor is told and decides

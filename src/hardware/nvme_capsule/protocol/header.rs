@@ -21,9 +21,9 @@ pub(in super::super) const CONTROLLER_INFO_PAYLOAD_LEN: usize = 52;
 pub(in super::super) const IDENTIFY_CONTROLLER_PAYLOAD_LEN: usize = 88;
 pub(in super::super) const IDENTIFY_NAMESPACE_PAYLOAD_LEN: usize = 36;
 pub(in super::super) const SMART_HEALTH_PAYLOAD_LEN: usize = 177;
-// The capsule's data buffer, the most one read or write moves: 64 LBAs of
-// 512 bytes or 8 of 4096. The wire counts the namespace's own LBAs, never
-// 512-byte sectors; client::lba_map maps the block layer's sectors onto them.
+// The data buffer of the capsule, the most one read or write moves: 64 LBAs of
+// 512 bytes or 8 of 4096. The wire counts the LBAs of the namespace, never
+// 512-byte sectors; client::lba_map maps the block layer sectors onto them.
 const DATA_BUFFER_SECTORS: u32 = 64;
 const DATA_BUFFER_SECTOR_BYTES: u32 = 512;
 pub(in super::super) const MAX_RW_PAYLOAD_BYTES: u32 =

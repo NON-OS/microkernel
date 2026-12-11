@@ -40,7 +40,7 @@ pub(super) fn produce(
     let root = registry_root();
     let dma = dma_posture();
     let qualifying = qualifying_data(challenge, &root, &dma);
-    // The log's copy and the quote under the lock every PCR 14 extend takes,
+    // The log copy and the quote under the lock every PCR 14 extend takes,
     // so the log carried is the one whose events the quoted PCR 14 holds.
     let taken = with_events(|events| {
         Ok::<_, AttestDocError>((tcg_log(events)?, quote_pcrs(ak_handle, &qualifying)?))

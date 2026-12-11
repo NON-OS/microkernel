@@ -24,14 +24,14 @@ pub(super) struct Piece {
     pub page: u64,
     /// Where in that page the piece starts.
     pub offset: usize,
-    /// Where in the caller's bytes the piece starts.
+    /// Where in the caller bytes the piece starts.
     pub done: usize,
     /// How many bytes the piece holds; never more than `PAGE - offset`.
     pub len: usize,
 }
 
 /// The piece of `[va, va + total)` that starts `done` bytes in. It runs to
-/// the end of that byte's page or of the span, whichever is nearer. None
+/// the end of the page of that byte or of the span, whichever is nearer. None
 /// once `done` reaches `total`, or when the address of byte `done` does not
 /// fit in a u64.
 pub(super) fn piece(va: u64, done: usize, total: usize) -> Option<Piece> {

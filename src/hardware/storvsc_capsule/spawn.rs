@@ -49,9 +49,9 @@ pub fn spawn_driver_storvsc_capsule() -> Result<(), SpawnError> {
         attestation_trailer: DRIVER_STORVSC_ATTESTATION_BYTES,
         target_triple: TARGET_TRIPLE,
         // CoreExec for its own pid, so a stray reply on its own reply
-        // endpoint is dropped; Driver for the channel record's claim and its
+        // endpoint is dropped; Driver for the channel record claim and its
         // MkHv* calls, DeviceEnum to find it, Dma for the rings and the
-        // buffer; no Mmio, Pio or Irq: the driver polls the host's ring.
+        // buffer; no Mmio, Pio or Irq: the driver polls the ring of the host.
         requested_caps: Capability::CoreExec.bit()
             | Capability::IPC.bit()
             | Capability::Memory.bit()

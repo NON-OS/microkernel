@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The frame a taken-back holder's framebuffer pages show instead: one
+//! The frame the framebuffer pages of a taken-back holder show instead: one
 //! zeroed page of RAM, made before the framebuffer is published and never
 //! freed. Only pages in the device window ever map it, and those are never
-//! freed with the tables holding them; only bootfb's own service, the one
-//! claimant the framebuffer's hold lets in, ever writes it.
+//! freed with the tables holding them; only the service of the bootfb, the one
+//! claimant the hold of the framebuffer lets in, ever writes it.
 
 use spin::Once;
 

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Taking the tree's timer frame into use, once the GIC and the kernel's own
+//! Taking the timer frame of the tree into use, once the GIC and the kernel
 //! mappings are up.
 
 use core::arch::asm;
@@ -30,7 +30,7 @@ use crate::memory::addr::PhysAddr;
 use crate::memory::mmio::map_device_memory;
 
 /// Map the frame, check it counts the counter this CPU reads, and take its
-/// interrupt. The frame's number, or why there is none to use.
+/// interrupt. The frame number, or why there is none to use.
 pub fn start() -> Result<u32, &'static [u8]> {
     let found = DESCRIBED.get().ok_or(&b"the device tree names no memory-mapped timer"[..])?;
     let size = found.size.max(0x1000) as usize;
@@ -39,7 +39,7 @@ pub fn start() -> Result<u32, &'static [u8]> {
     let frame = Frame::new(va.as_u64());
     frame.hold(None);
     // The same system counter, or a deadline from one means nothing to the
-    // other: the frame's count, read between two of this CPU's, lies
+    // other: the count of the frame, read between two of those of this CPU, lies
     // between them. Each read completes before the next starts.
     let before = current_count();
     // SAFETY: barriers only.
@@ -56,7 +56,7 @@ pub fn start() -> Result<u32, &'static [u8]> {
     }
     register_irq_handler(found.intid, on_fire).map_err(|_| &b"its interrupt is taken"[..])?;
     // Aimed here, at the CPU that owns it from now on, not left wherever
-    // the GIC's bring-up happened to route every SPI.
+    // the GIC bring-up happened to route every SPI.
     let owner = roster::index_of(mpidr_affinity()).ok_or(&b"this CPU is not in the roster"[..])?;
     route_spi_here(found.intid).map_err(str::as_bytes)?;
     OWNER.call_once(|| owner);

@@ -36,7 +36,7 @@ pub fn send_panic_ipi() {
 const HALT_WAIT_SPINS: u32 = 10_000_000;
 
 /// Whether every other CPU has said it halted, within HALT_WAIT_SPINS.
-/// Atomic loads of each CPU's state; a CPU that never came up is not waited
+/// Atomic loads of the state of each CPU; a CPU that never came up is not waited
 /// for. `false` costs nothing but the answer: the wipe goes ahead, because
 /// staying up holding everything is the worse outcome.
 pub fn others_halted() -> bool {

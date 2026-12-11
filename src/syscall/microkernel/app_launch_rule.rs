@@ -19,10 +19,10 @@
 /// How a launch was admitted.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Launch {
-    /// AppInstall, or the desktop shell: any listing, the run no one's.
+    /// AppInstall, or the desktop shell: any listing, the run those of no one.
     Free,
     /// A capsule SERVES pairs with this listing: the run is noted as its
-    /// process's and ends with it (capsule_linux/served_run.rs).
+    /// process and ends with it (capsule_linux/served_run.rs).
     Served,
     /// Neither: EPERM.
     Refused,
@@ -32,7 +32,7 @@ pub(crate) enum Launch {
 /// shell), else that owns the endpoints `owns` answers for. `listings` is
 /// SERVES' (registry/serves.rs LISTINGS): a capsule there owned by the caller
 /// launches its own listing alone, so the window starts its core and nothing
-/// else; whether that core is served is MkServeOne's, by its listing key.
+/// else; whether that core is served is that of MkServeOne, by its listing key.
 pub(crate) fn admit_launch(
     free: bool,
     owns: impl Fn(&str) -> bool,

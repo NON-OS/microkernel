@@ -22,7 +22,7 @@ use super::request::{REQ_PAGES, REQ_PENDING_ACKS, REQ_VA};
 /// A timeout says only that an ack did not arrive; which cpu owed it, whether
 /// it was marked, and whether it is idle or in a handler separate "the IPI was
 /// never delivered" from "the cpu was in no position to run it". The head
-/// line's va and pages (0 for a whole flush) name the change that waited.
+/// line va and pages (0 for a whole flush) name the change that waited.
 pub(super) fn report_stuck() {
     let mut head = crate::sys::serial::Line::new();
     head.str(b"[SMP] acks outstanding=").dec(REQ_PENDING_ACKS.load(Ordering::Acquire) as u64);

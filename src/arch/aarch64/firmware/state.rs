@@ -23,7 +23,7 @@ use crate::memory::addr::PhysAddr;
 static INFO: Once<MailboxInfo> = Once::new();
 static REGS: Once<Option<u64>> = Once::new();
 
-/// Keep the tree's mailbox, if it has one; boot calls this once.
+/// Keep the mailbox of the tree, if it has one; boot calls this once.
 pub fn describe(fdt: &Fdt) -> Result<(), FdtError> {
     if let Some(info) = find(fdt)? {
         INFO.call_once(|| info);

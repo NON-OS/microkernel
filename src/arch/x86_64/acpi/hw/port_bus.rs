@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel's [`RegisterBus`] / [`ResetBus`]: real port I/O, physical
+//! The kernel [`RegisterBus`] / [`ResetBus`]: real port I/O, physical
 //! memory through a short-lived uncached device mapping, PCI configuration
 //! space through the PCI config accessors, and a busy wait that needs no
 //! interrupts and no HPET.
@@ -50,7 +50,7 @@ impl PortBus {
 
 impl RegisterBus for PortBus {
     fn read_io(&mut self, port: u16, bits: u8) -> u32 {
-        // SAFETY: the port comes from the firmware's FADT or is one of the
+        // SAFETY: the port comes from the FADT of the firmware or is one of the
         // fixed PC reset ports; reads of these have no side effect beyond
         // the documented register semantics.
         unsafe {
@@ -117,7 +117,7 @@ impl ResetBus for PortBus {
 
 /// Busy wait on the TSC when its rate is known, else on port 0x80 reads,
 /// each of which costs about a microsecond on the LPC/eSPI bus (the same
-/// delay Linux's `io_delay` uses). Neither needs interrupts, the HPET or the
+/// delay Linux `io_delay` uses). Neither needs interrupts, the HPET or the
 /// PIT, which a laptop may have gated off.
 pub fn busy_wait_us(us: u32) {
     let hz = crate::sys::timer::tsc::tsc_frequency();

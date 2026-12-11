@@ -16,10 +16,10 @@
 
 //! Which disk the block layer reads and writes: the one NONOS lives on.
 //!
-//! A machine may carry the firmware's boot disk on AHCI next to the data disk
-//! on NVMe, or an installer's stick next to the disk it installed, so each
+//! A machine may carry the boot disk of the firmware on AHCI next to the data disk
+//! on NVMe, or the stick of an installer next to the disk it installed, so each
 //! backend is asked in turn whether its disk carries the store header or the
-//! disk plan. The one whose table holds the loader's partition is kept, with
+//! disk plan. The one whose table holds the partition of the loader is kept, with
 //! none named the first, and another only as settle.rs allows. Nothing is kept
 //! while a driver is still starting or a caller lacks the rights to ask.
 

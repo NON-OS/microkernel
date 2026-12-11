@@ -54,7 +54,7 @@ pub(crate) extern "C" fn aarch64_exc_sync_lower(frame: *mut ExceptionFrame) {
 /// CPU goes on to the next one.
 ///
 /// The exit path needs no FP/SIMD: the kernel is built without it, so FPEN
-/// stays as the trap left it, and the next task's `prepare_incoming` sets it
+/// stays as the trap left it, and the next task `prepare_incoming` sets it
 /// before that task runs.
 fn refuse_fp(frame: &ExceptionFrame) -> ! {
     Line::new()

@@ -22,28 +22,28 @@
 //! an edit here and to the test that writes the list out
 //! (kernel_proofs `member_tests`), so it is seen in review.
 //!
-//! The rule: what a member's ceiling (CoreExec, IPC, Memory, ForeignExec) is
+//! The rule: what the ceiling of a member (CoreExec, IPC, Memory, ForeignExec) is
 //! for, and nothing the kernel answers by asking a shared service process on
-//! the caller's behalf. The crypto calls go to crypto_pool, one process every
+//! the behalf of the caller. The crypto calls go to crypto_pool, one process every
 //! caller shares, so a member does its cryptography in its own address space
-//! and takes only randomness, which the kernel's own generator serves. Left
-//! out on purpose: registering a service name, the terminal's controls,
-//! pinning another process's pages (to be held to the same workbench first),
+//! and takes only randomness, which the generator of the kernel serves. Left
+//! out on purpose: registering a service name, the controls of the terminal,
+//! pinning the pages of another process (to be held to the same workbench first),
 //! the network (a grant), the display and input (a window comes with the
-//! compositor's mark), and everything the person or the install role owns.
-//! The workbench personality's real needs are measured when it lands.
+//! compositor mark), and everything the person or the install role owns.
+//! The real needs of the workbench personality are measured when it lands.
 //!
-//! No call here is answered by a capsule on the caller's behalf. One that
+//! No call here is answered by a capsule on the behalf of the caller. One that
 //! is, and that carries a path, a key name or a device, may join only once
-//! the service it reaches checks the caller's label itself (vfs has the
-//! caller's pid for this); otherwise it serves a member as a deputy.
+//! the service it reaches checks the caller label itself (vfs has the
+//! the pid of caller for this); otherwise it serves a member as a deputy.
 
 use crate::syscall::numbers::SyscallNumber as N;
 
 pub(crate) const fn member_may_call(n: N) -> bool {
     matches!(
         n,
-        // Randomness, from the kernel's own generator.
+        // Randomness, from the generator of the kernel.
         N::CryptoRandom
             // Messages, held to the workbench and its allowlist by the send path.
             | N::MkIpcSend

@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where a disk's store and plan are looked for, from the table it names.
-//! A table naming NONOS's partitions places them. Otherwise the fixed
+//! Where a disk store and plan are looked for, from the table it names.
+//! A table naming the partitions of NONOS places them. Otherwise the fixed
 //! sectors are used: on a disk with no GPT, on one whose two headers both
 //! failed (the store magic still guards it), and on an older NONOS disk
 //! whose table names only an ESP clear of them. A table naming another
-//! system's partition over the fixed sectors refuses them: a stale store
+//! the partition of the system over the fixed sectors refuses them: a stale store
 //! magic left there must not get that partition written over.
 
 use alloc::vec::Vec;
@@ -29,7 +29,7 @@ use super::entry::Entry;
 use super::fixed::FIXED;
 use super::places::{places, Places, NONOS_DATA, NONOS_PLAN, NONOS_STORE};
 
-/// What the disk's GPT showed, for the log.
+/// What the GPT of the disk showed, for the log.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Shown {
     NoGpt,
@@ -39,10 +39,10 @@ pub(crate) enum Shown {
 }
 
 pub(crate) enum Layout {
-    /// Where to look; the partitions named, for the loader's; whether the
+    /// Where to look; the partitions named, for those of the loader; whether the
     /// table placed the store and plan; what the GPT showed.
     At { places: Places, entries: Vec<Entry>, named: bool, shown: Shown },
-    /// The table names another system's partition over the fixed sectors.
+    /// The table names the partition of another system over the fixed sectors.
     Crossed,
 }
 
@@ -61,7 +61,7 @@ pub(crate) fn layout(t: Table) -> Layout {
     Layout::At { places: FIXED, entries, named: false, shown }
 }
 
-/// Whether `e`, not of NONOS's own types, shares a sector with the fixed
+/// Whether `e`, not of the types of NONOS, shares a sector with the fixed
 /// store or plan. The fixed layout names no data extent of its own: the
 /// plan names the data volume, so there is nothing else to cross.
 fn crosses_fixed(e: &Entry) -> bool {

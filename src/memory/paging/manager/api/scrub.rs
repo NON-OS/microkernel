@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The power-off wipe's entry to the paging manager. The other CPUs are
+//! The entry of the power-off wipe to the paging manager. The other CPUs are
 //! parked by then and one may hold the lock, so it is tried once, never
 //! waited on: `None` when it is held.
 

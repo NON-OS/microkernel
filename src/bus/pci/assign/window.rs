@@ -39,12 +39,12 @@ pub(super) fn alloc_mmio(size: u64) -> Option<u64> {
     alloc_from(&MMIO_NEXT, &MMIO_END, size)
 }
 
-/// Same, for the bridge's I/O window.
+/// Same, for the bridge I/O window.
 pub(super) fn alloc_io(size: u64) -> Option<u64> {
     alloc_from(&IO_NEXT, &IO_END, size)
 }
 
-/// Advance one window's cursor, retrying when another CPU wins the exchange.
+/// Advance the cursor of one window, retrying when another CPU wins the exchange.
 fn alloc_from(next: &AtomicU64, end: &AtomicU64, size: u64) -> Option<u64> {
     let limit = end.load(Ordering::SeqCst);
     loop {

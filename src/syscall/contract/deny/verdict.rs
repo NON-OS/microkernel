@@ -28,12 +28,12 @@ pub(in crate::syscall::contract) enum Verdict {
 }
 
 /*
- * `envelope` is the manifest's required and optional bits within its
+ * `envelope` is the manifest required and optional bits within its
  * ceiling, before the boot profile trims them; zero for a process spawned
  * without a manifest. The Linux personality (the one holder of ForeignExec)
  * keeps EPERM: its guests' calls arrive through it. MkDebug is never a kill:
  * the profile withholds Debug from holders of secrets off the dev profile,
- * and a dropped log line is that call's documented refusal. The launcher
+ * and a dropped log line is that the documented refusal of the call. The launcher
  * question is answered yes, so a launch call is never a kill on a fact the
  * capsule cannot see.
  */

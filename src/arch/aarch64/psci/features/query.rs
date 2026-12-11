@@ -30,7 +30,7 @@ pub fn is_function_supported(func_id: u32) -> bool {
     features(func_id).is_ok()
 }
 
-/// CPU_SUSPEND's flags from PSCI_FEATURES (PSCI 1.0 and later): bit 1 set
+/// The flags of CPU_SUSPEND from PSCI_FEATURES (PSCI 1.0 and later): bit 1 set
 /// means power_state is in the extended format, bit 0 that OS-initiated mode
 /// is offered (DEN0022, PSCI_FEATURES, recalled).
 pub fn cpu_suspend_features() -> Result<u32, PsciError> {

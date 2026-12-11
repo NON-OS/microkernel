@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The power-off wipe's pass over every live address space: each present
+//! The power-off wipe pass over every live address space: each present
 //! user leaf frame scrubbed in place, found by walking the page tables, so a
-//! page the process maps but no VMA records (its image's data, an arena,
+//! page the process maps but no VMA records (the data of its image, an arena,
 //! a stack) goes too. Nothing is freed or unmapped: the machine is about to
 //! stop. No lock is taken and nothing is allocated here.
 
@@ -55,7 +55,7 @@ unsafe fn scrub_subtree(table_phys: u64, level: u8, base_va: u64) {
 
 /// Scrub the user half, PML4[0..256], of the address space rooted at `cr3`.
 pub(super) fn scrub_user_half(cr3: u64) {
-    // SAFETY: as for `scrub_subtree`; the root is that space's PML4.
+    // SAFETY: as for `scrub_subtree`; the root is that the PML4 of the space.
     let pml4 = unsafe { &*table_at(cr3) };
     for (i, &value) in pml4.iter().take(PAGE_TABLE_ENTRIES / 2).enumerate() {
         if pte_is_present(value) {

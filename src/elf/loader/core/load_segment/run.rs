@@ -43,8 +43,8 @@ pub(in crate::elf::loader::core) fn load_segment(
         /*
          * A segment is copied a page at a time with interrupts masked, and an
          * image is megabytes. Answer TLB shootdowns between pages: nothing
-         * is held here but the kernel's copy of the image, and the next
-         * page's frame is not mapped yet.
+         * is held here but the kernel copy of the image, and the next
+         * page frame is not mapped yet.
          */
         crate::smp::serve_shootdowns();
         let copy = source::page(file_bytes, &plan, page_index)?;

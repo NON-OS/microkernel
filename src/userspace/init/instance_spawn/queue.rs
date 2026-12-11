@@ -71,7 +71,7 @@ pub(super) fn settle() {
     }
 }
 
-/// Take everything queued so far. Called from init's context only.
+/// Take everything queued so far. Called from the context of the init only.
 pub(super) fn take() -> Vec<PendingApp> {
     let mut q = match PENDING.try_lock() {
         Some(q) => q,

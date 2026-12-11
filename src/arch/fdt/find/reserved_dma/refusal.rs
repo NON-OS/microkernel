@@ -16,7 +16,7 @@
 
 use crate::arch::fdt::error::FdtError;
 
-/// Why the tree's reserved DMA ranges were not read.
+/// Why the reserved DMA ranges of the tree were not read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Refusal {
     Tree(FdtError),

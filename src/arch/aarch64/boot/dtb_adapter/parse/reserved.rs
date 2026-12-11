@@ -23,7 +23,7 @@ const FIRMWARE_RANGES: usize = 8;
 
 /// Everything in RAM the allocator must leave alone: the blob itself (the
 /// platform bus reads it again later), the initrd, the reservation block and
-/// the fixed `/reserved-memory` ranges, such as a Pi's spin tables.
+/// the fixed `/reserved-memory` ranges, such as the spin tables of a Pi.
 pub(super) fn populate(fdt: &Fdt, info: &mut BootInfo) -> Result<(), &'static [u8]> {
     info.reserved.add(info.dtb_base, info.dtb_size)?;
     if let Some((start, end)) = fdt.initrd().map_err(describe)? {

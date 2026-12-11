@@ -29,8 +29,8 @@ unsafe impl<T: Copy> Send for Mmio<T> {}
 
 // SAFETY: ek@nonos.systems: every method takes `&self` and the only
 // field is the pointer fixed at construction; no Rust-level race exists.
-// Concurrent register access correctness is the device's contract, not
-// this trait's claim.
+// Concurrent register access correctness is the contract of the device, not
+// the claim of this trait.
 unsafe impl<T: Copy> Sync for Mmio<T> {}
 
 impl<T: Copy> Mmio<T> {
@@ -53,7 +53,7 @@ impl<T: Copy> Mmio<T> {
     /// - The mapping is not torn down or repurposed; this type does no
     ///   lifetime tracking of its own.
     /// - The device permits whatever access pattern the accessor will
-    ///   issue; concurrent register access is the device's contract.
+    ///   issue; concurrent register access is the contract of the device.
     pub const unsafe fn from_addr(addr: VirtAddr) -> Self {
         Self { ptr: addr.as_mut_ptr::<T>() }
     }

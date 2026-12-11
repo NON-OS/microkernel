@@ -23,12 +23,12 @@ use super::seal::park;
 use super::trap_wait::wait_for_answer;
 use crate::process::core::ProcessState;
 
-/// The kernel's answer to a syscall number it does not know, made by the
+/// The answer of the kernel to a syscall number it does not know, made by the
 /// supervisor rather than by the kernel.
 pub fn redirect(nr: u64, args: [u64; 6], frame: &[u64; FRAME_WORDS]) -> Option<u64> {
     /*
      * The numbers this kernel hands a supervisor for its own reasons, a death
-     * and a tick stop, are no syscall's: a guest naming one gets ENOSYS, as
+     * and a tick stop, are those of no syscall: a guest naming one gets ENOSYS, as
      * for any number nobody serves, not a stop its supervisor answers 0.
      */
     if nr >= super::frame::NR_INTERRUPTED {

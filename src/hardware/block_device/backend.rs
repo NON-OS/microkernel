@@ -18,7 +18,7 @@ use core::fmt;
 
 use super::disk::Disk;
 
-/// One disk the block layer may ask: its row, and which of the row's disks.
+/// One disk the block layer may ask: its row, and which of the disks of the row.
 #[derive(Clone, Copy)]
 pub struct Backend {
     pub(super) disk: &'static Disk,

@@ -26,7 +26,7 @@ use crate::usercopy::write_user_value;
 use super::super::surface_ops::{map_err, EFAULT, EINVAL, ESRCH};
 use super::receiver::receiver;
 
-/// Share `sid` with `target`, a process besides the caller's that may then
+/// Share `sid` with `target`, a process besides the caller that may then
 /// attach it (L18c, K20): read-only, but writable with `flags` SHARE_WRITE.
 /// Surfaces are held by the process, not the thread that asked.
 pub(in super::super) fn do_share(sid: u64, target: u64, flags: u64) -> SyscallResult {
@@ -44,7 +44,7 @@ pub(in super::super) fn do_share(sid: u64, target: u64, flags: u64) -> SyscallRe
         Ok(h) => h,
         Err(e) => return errno(map_err(e)),
     };
-    // the project's own process: its handle, and no right recorded.
+    // the process of the project: its handle, and no right recorded.
     let Some(target) = target else {
         return SyscallResult::success_audited(handle as i64);
     };

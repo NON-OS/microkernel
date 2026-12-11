@@ -35,7 +35,7 @@ pub enum WireError {
     NoDevice,
     /// The slot is empty (ENOMEDIUM, or GEOMETRY without media present).
     NoMedium,
-    /// The medium refuses writes (EROFS, or GEOMETRY's read-only flag).
+    /// The medium refuses writes (EROFS, or GEOMETRY read-only flag).
     ReadOnly,
     /// Its blocks cannot be addressed as 512-byte sectors.
     BlockSize,

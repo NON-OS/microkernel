@@ -17,7 +17,7 @@
 //! How many CPUs there are and how they relate.
 //!
 //! Where that answer comes from is entirely per-architecture: CPUID and the
-//! ACPI MADT on a PC, the device tree's `/cpus` node on an ARM board. What is
+//! ACPI MADT on a PC, the device tree `/cpus` node on an ARM board. What is
 //! done with it afterwards is not, so the registry and every accessor live in
 //! `state`.
 

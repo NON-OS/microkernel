@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The apps first-boot setup turned off. Setup's exit status carries them;
+ * The apps first-boot setup turned off. The exit status of Setup carries them;
  * init records them before it starts the desktop, and from then on no app
  * turned off is spawned, at boot or on demand. Only spawns are withheld:
  * every check an app that does start goes through is unchanged.

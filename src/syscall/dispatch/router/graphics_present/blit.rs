@@ -69,8 +69,8 @@ pub(super) fn blit(
     if rect_x.saturating_add(rect_w) > fb_w || rect_y.saturating_add(rect_h) > fb_h {
         return util::errno(EINVAL);
     }
-    // The workbench's consent strip: while it shows a code its rows are the
-    // kernel's and no frame covers them; once it is gone, the next frame
+    // The consent strip of the workbench: while it shows a code its rows are the
+    // kernel and no frame covers them; once it is gone, the next frame
     // draws them again from the surface, which holds the whole screen.
     let (rect_x, rect_y, rect_w, rect_h) = match crate::security::workbench::ask::band(&fb) {
         (Some(top), _) => {
@@ -80,7 +80,7 @@ pub(super) fn blit(
             }
             (rect_x, rect_y, rect_w, rect_h.min(top - rect_y))
         }
-        // The strip's rows plus this frame's: from the higher of the two
+        // The strip rows plus those of this frame: from the higher of the two
         // tops to the bottom, the full width, one rectangle.
         (None, true) => {
             let top = crate::security::workbench::ask::strip_top(&fb) as usize;

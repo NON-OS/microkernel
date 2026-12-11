@@ -25,14 +25,14 @@ const WARMUP: u32 = 8;
 ///
 /// A thousand samples is what makes a ninety-ninth percentile mean anything:
 /// with two hundred and fifty-six, p99 is the third-slowest run and moves on
-/// noise. Eight kilobytes of stack is affordable on the kernel's own bench path,
+/// noise. Eight kilobytes of stack is affordable on the bench path of the kernel,
 /// which runs at boot and nowhere near an interrupt stack.
 const MAX_RUNS: usize = 1024;
 
 /// Time `body` once per iteration and report the spread.
 ///
 /// Interrupts stay enabled on purpose. Masking them would produce prettier
-/// numbers that no caller ever experiences, and the kernel's own paths run
+/// numbers that no caller ever experiences, and the paths of the kernel run
 /// with interrupts live; `min` across enough runs already gives the
 /// undisturbed cost without lying about the environment.
 ///

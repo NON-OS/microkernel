@@ -52,7 +52,7 @@ pub(super) fn try_first_entry(pcb: &Arc<ProcessControlBlock>, pid: u32) -> bool 
 
     let cr3v = pcb.cr3.load(Ordering::Relaxed);
     if cr3v != 0 && switch_to_process_address_space(pid).is_err() {
-        // A thread shares its parent's inherited address space and has no
+        // A thread shares the inherited address space of its parent and has no
         // ASID entry of its own, so the per-pid lookup misses. Load the
         // inherited CR3 directly (single-core: no per-asid TLB scoping).
         crate::memory::paging::tlb::set_cr3(crate::memory::PhysAddr::new(cr3v));

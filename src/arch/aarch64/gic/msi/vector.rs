@@ -16,7 +16,7 @@
 
 /// One interrupt a device raises by message: the INTID the GIC delivers,
 /// and the data word the device writes to the doorbell to raise it. An ITS
-/// takes an event id there, a GICv2m frame the SPI's INTID.
+/// takes an event id there, a GICv2m frame the INTID of the SPI.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Vector {
     pub intid: u32,

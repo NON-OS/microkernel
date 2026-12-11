@@ -32,7 +32,7 @@ static ANY: AtomicBool = AtomicBool::new(false);
 static RUNS: Mutex<Vec<(u64, u64)>> = Mutex::new(Vec::new());
 
 /// Keep `[start, start + len)` out of the allocator for good. Called outside
-/// the allocator's lock; the run's frames may still be allocated to their
+/// the lock of the allocator; the frames of the run may still be allocated to their
 /// owner, whose free of them is then a no-op.
 pub fn hold(start: u64, len: u64) {
     rule::add(&mut RUNS.lock(), start, len);

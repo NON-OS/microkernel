@@ -56,7 +56,7 @@ pub fn spawn_desktop_shell_capsule() -> Result<(), SpawnError> {
             | crate::capabilities::serial_debug_cap()
             // Authority to open extra terminal/browser windows on demand.
             | Capability::SpawnWindow.bit()
-            // The lock screen's passphrase, checked by the keyring.
+            // The passphrase of the lock screen, checked by the keyring.
             | Capability::Keyring.bit(),
         debug_tag: b"",
     };

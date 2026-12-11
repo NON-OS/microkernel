@@ -40,8 +40,8 @@ pub fn sys_ipc_reply(dest_pid: u64, buf: u64, len: usize) -> i64 {
     let caller_pid = current_pid().unwrap_or(0);
     let dest = reply_inbox::for_pid(dest_pid as u32);
     // The token comes from the pending entry that authorizes this reply: the
-    // request this server dequeued last when it is this caller's, else the
-    // caller's oldest (pending_reply/reply_rule.rs).
+    // request this server dequeued last when it is that of this caller, else the
+    // caller oldest (pending_reply/reply_rule.rs).
     let Some(token) = pending_reply::take_for_reply(caller_pid, &dest) else {
         return 0;
     };

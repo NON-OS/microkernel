@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The ITS's control frame (IHI 0069, 12.19), identity mapped at boot.
+//! The control frame of the ITS (IHI 0069, 12.19), identity mapped at boot.
 
 use core::ptr::{read_volatile, write_volatile};
 

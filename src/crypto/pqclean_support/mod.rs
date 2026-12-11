@@ -26,7 +26,7 @@
 //! in via the ML-DSA archive and fails to link.
 //!
 //! The functions take the simplest correct shape that still routes
-//! through the kernel's global allocator and serial sink. PQClean does
+//! through the kernel global allocator and serial sink. PQClean does
 //! not care about how `malloc` rounds up its request, only that `free`
 //! can recover the original size; we stash a `usize` length prefix at
 //! the start of every block.

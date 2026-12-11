@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Mapping 4 KiB pages in a domain's stage 1 tables, all or nothing: every
+//! Mapping 4 KiB pages in the stage 1 tables of a domain, all or nothing: every
 //! page is checked before any is changed.
 
 use crate::memory::iommu::{IommuError, IommuProtection};

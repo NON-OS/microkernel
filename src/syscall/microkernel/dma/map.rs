@@ -17,7 +17,7 @@
 //! `MkDmaMap` / `MkDmaUnmap` handlers. Cap-gated by `Capability::Dma`
 //! at the contract layer. Translate the syscall arguments into a
 //! broker DMA grant request, write the result back into the
-//! caller's buffer, and roll the grant back if that copy fails.
+//! caller buffer, and roll the grant back if that copy fails.
 
 use core::mem::size_of;
 

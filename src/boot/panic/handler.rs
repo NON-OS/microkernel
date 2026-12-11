@@ -17,7 +17,7 @@
 use core::fmt::Write;
 use core::panic::PanicInfo;
 
-/* The panic's text, formatted whole into the stack and written once through
+/* The text of the panic, formatted whole into the stack and written once through
  * the fatal writer (sys/serial/fatal.rs): longer than a Line holds, never
  * waiting on a lock the panicking CPU may itself hold. Past 1 KiB it is cut. */
 struct PanicText {
@@ -50,7 +50,7 @@ fn serial_print(args: core::fmt::Arguments<'_>) {
 // side is the IPI vector itself (`arch::interrupt_controller::ipi_dispatch::handlers::panic`),
 // which halts without returning; on a single-CPU runtime the broadcast
 // targets nobody and the local halt is the whole story. No VGA text banner:
-// 0xB8000 is in no process's address space, so writing it from a panic in
+// 0xB8000 is in the address space of no process, so writing it from a panic in
 // one faulted, and no UEFI machine shows it.
 #[cfg(not(feature = "std"))]
 #[panic_handler]
@@ -60,7 +60,7 @@ fn panic(info: &PanicInfo) -> ! {
         serial_print(format_args!("{}\n", info));
         crate::log::dbg_ring::dbg_drain_to_serial();
         // The VGA banner is invisible on UEFI machines; paint the GOP
-        // framebuffer, through the kernel's own mapping of it, so real
+        // framebuffer, through the kernel mapping of it, so real
         // hardware shows where the kernel died.
         if let Some(loc) = info.location() {
             crate::sys::boot_log::panic_screen(loc.file(), loc.line());

@@ -65,7 +65,7 @@ pub fn wc_ready() -> bool {
 unsafe fn write() {
     // Lines cached under the old table are written back before and after
     // the change, two of the steps 12.12.4 points to (recalled, unverified).
-    // SAFETY: WBINVD and WRMSR at ring 0 touch only this CPU's caches and
+    // SAFETY: WBINVD and WRMSR at ring 0 touch the caches of only this CPU and
     // its PAT; the value keeps entries 0, 2 and 3 as reset left them.
     unsafe { core::arch::asm!("wbinvd", options(nostack, preserves_flags)) };
     wrmsr(IA32_PAT, with_wc(rdmsr(IA32_PAT)));

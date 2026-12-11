@@ -61,7 +61,7 @@ const _: () = {
  * kernel-mode tick does not switch threads, so a 16 MiB image copied in one
  * go held its CPU for as long as a second under emulation, and every other
  * thread on it waited. Nothing is held across the yield: the blob is this
- * call's own, and each piece validates and walks its user range afresh, so
+ * call, and each piece validates and walks its user range afresh, so
  * a range unmapped meanwhile faults rather than being read. The caller may
  * rewrite its buffer between pieces; what is checked later is this copy.
  */

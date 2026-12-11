@@ -39,7 +39,7 @@ where
 }
 
 /// `with_data` that never waits: `None` while the lock is held for writing,
-/// for a path that may not block (the panic path's soft-off read).
+/// for a path that may not block (the panic path soft-off read).
 pub fn try_with_data<F, R>(f: F) -> Option<R>
 where
     F: FnOnce(&AcpiData) -> R,

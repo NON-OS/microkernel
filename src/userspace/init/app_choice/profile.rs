@@ -16,7 +16,7 @@
 
 /*
  * The apps a boot profile leaves off, on top of what setup chose. The
- * kernel's spawn gate already keeps every network driver and service from
+ * kernel spawn gate already keeps every network driver and service from
  * starting on these boots; this keeps the dock honest about what can run.
  * Safe Mode runs no optional app, Recovery only Files and the text editor
  * beside the Terminal and Settings every boot has, Air-Gapped no Browser

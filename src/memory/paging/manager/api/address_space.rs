@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Making, handing over and taking address spaces: the manager's table and
+//! Making, handing over and taking address spaces: the table of the manager and
 //! its directory change together, under the lock. Lookups are in lookup.rs.
 
 use super::globals::PAGING_MANAGER;

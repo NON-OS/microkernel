@@ -16,12 +16,12 @@
 
 /*
  * `MkDataFeed(buf, len, end)`: seal the next `len` bytes, at most 1 MiB, of
- * the caller's stream into the data volume, hashing them as they are sealed.
+ * the stream of the caller into the data volume, hashing them as they are sealed.
  * Then, with `end` 1, finish: the file is linked under its name only when
  * every byte came and the SHA-256 is the one named at the start (EBADMSG
  * otherwise, and the stream is discarded); with `end` 2, put the stream
  * down with its mark saved. Returns how far the stream has come, or the
- * file's size once finished. Needs StreamImport.
+ * file size once finished. Needs StreamImport.
  */
 
 use alloc::vec;

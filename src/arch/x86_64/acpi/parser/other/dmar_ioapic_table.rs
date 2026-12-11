@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The IO-APIC scopes of segment 0's DRHDs, kept from boot for the
-//! remapping entries the IO-APIC's lines need.
+//! The IO-APIC scopes of the DRHDs of segment 0, kept from boot for the
+//! remapping entries the lines of the IO-APIC need.
 
 use spin::Mutex;
 

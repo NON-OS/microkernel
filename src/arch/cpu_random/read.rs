@@ -31,7 +31,7 @@ pub(crate) fn random_u64() -> Option<u64> {
         return None;
     }
     // SAFETY: `random_available` confirmed the CPU implements the instruction,
-    // which is the backend's only precondition.
+    // which is the only precondition of the backend.
     #[cfg(target_arch = "x86_64")]
     return unsafe { crate::arch::x86_64::cpu_random::rdrand_u64() };
     #[cfg(target_arch = "aarch64")]
@@ -47,7 +47,7 @@ pub(crate) fn entropy_u64() -> Option<u64> {
         return None;
     }
     // SAFETY: `entropy_available` confirmed the CPU implements the
-    // instruction, which is the backend's only precondition.
+    // instruction, which is the only precondition of the backend.
     #[cfg(target_arch = "x86_64")]
     return unsafe { crate::arch::x86_64::cpu_random::rdseed_u64() };
     #[cfg(target_arch = "aarch64")]

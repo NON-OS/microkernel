@@ -27,7 +27,7 @@ pub struct PagingManager {
     /// CPU that last called `switch_address_space`. Used by the TLB
     /// shootdown wrappers in `manager::shootdown` to scope per-asid
     /// invalidations. `None` before any process has been dispatched
-    /// (boot's kernel page tables, no user CR3 active).
+    /// (the kernel page tables of the boot, no user CR3 active).
     pub(crate) mappings: BTreeMap<u64, PageMapping>,
     pub(crate) address_spaces: BTreeMap<u32, AddressSpace>,
     pub(crate) next_asid: u32,

@@ -3,34 +3,34 @@
  * loses its registers and caches, and comes back at the entry point given,
  * at EL1 or EL2, with the MMU off, interrupts masked and x0 the context id).
  *
- * `aarch64_cpu_suspend` saves this CPU's EL1 state into its context
+ * `aarch64_cpu_suspend` saves the EL1 state of this CPU into its context
  * (suspend.h) and makes the call. If the call returns, the core never went
  * down, and the PSCI answer is returned. If it went down, firmware starts
- * it at `_aarch64_resume_start`, which turns the MMU on as a secondary's
+ * it at `_aarch64_resume_start`, which turns the MMU on as a secondary
  * first start does, puts the state back, and returns SUSPEND_RESUMED from
  * the same call, on the same stack, to the same caller. To Rust it is one
  * call that returns once.
  *
  * Each register saved is put back, under the same FLAGS bit, at the same
  * offset; nothing else is. Why each one:
- *   x18-x30, SP     the caller's frame, which AAPCS64 says survives a call
+ *   x18-x30, SP     the frame of the caller, which AAPCS64 says survives a call
  *   SCTLR_EL1       MMU and caches, alignment, UCI/UCT, SPAN, EnIA, BT0/1,
  *                   DSSBS, ATA: every control boot and security::* set
- *   TCR, MAIR, TTBR0/1  translation: this CPU's own, a process's root and
- *                   ASID in TTBR0 included, not the boot CPU's
+ *   TCR, MAIR, TTBR0/1  translation: this CPU, the root of a process and
+ *                   ASID in TTBR0 included, not the boot CPU
  *   VBAR_EL1        per CPU, it is the EPD1 switch (security/epd1)
  *   TPIDR_EL1       the per-CPU block, and so the PAC keys (C-35)
- *   TPIDR_EL0, TPIDRRO_EL0  the current thread's, and the trampoline's
+ *   TPIDR_EL0, TPIDRRO_EL0  those of the current thread, and the trampoline
  *   SP_EL0          the IRQ stack (boot/stack/register.rs)
- *   CPACR_EL1       FPEN and ZEN: the lazy FP state's trap, as it was
+ *   CPACR_EL1       FPEN and ZEN: the trap of the lazy FP state, as it was
  *   CNTKCTL_EL1     what EL0 may read of the counter
- *   CNTP_*, CNTV_*  this CPU's deadlines, compare before control
+ *   CNTP_*, CNTV_*  the deadlines of this CPU, compare before control
  *   MDSCR_EL1, OS lock  debug state as it was, whatever firmware left
  *   PAN             PSTATE.PAN, set in the kernel (security/pan.rs)
- *   ZCR_EL1         with SVE, EL1's vector length
+ *   ZCR_EL1         with SVE, EL1 vector length
  *   GCR_EL1         with MTE2, the tags IRG may pick (security/mte)
  *   ICC_*_EL1       with GICv3, the CPU interface, which is in the core
- *   FPCR, FPSR, Q0-Q31  when FP/SIMD was live: lazy FP leaves a thread's
+ *   FPCR, FPSR, Q0-Q31  when FP/SIMD was live: lazy FP leaves a thread
  *                   registers in place across an idle
  * PSTATE.SSBS is set from the restored SCTLR_EL1.DSSBS, as every exception
  * entry does (security/spectre/ssbs.rs); it has no register to read on a
@@ -57,13 +57,13 @@
 .endm
 
 /* The kernel is built without FP/SIMD (-mgeneral-regs-only, softfloat), so
- * a task's vector registers survive every kernel entry. This file is one of
+ * the vector registers of a task survive every kernel entry. This file is one of
  * the few that move them on purpose. */
 .arch_extension fp
 .arch_extension simd
 
-/* x0 = the context, x1 = power_state, x2 = the entry point's physical
- * address, x3 = the context id (the context's physical address), x4 = 1 to
+/* x0 = the context, x1 = power_state, x2 = the entry point physical
+ * address, x3 = the context id (the context physical address), x4 = 1 to
  * call by SMC, 0 by HVC. Called with IRQs masked. */
 .section .text.aarch64_cpu_suspend, "ax", %progbits
 .balign 16
@@ -144,7 +144,7 @@ aarch64_cpu_suspend:
     stp     q30, q31, [x9, #480]
 6:
     /* The context to the point of coherency: the resume reads it before
-     * this core's caches are anyone's, if they come back at all. */
+     * the caches of this core are those of anyone, if they come back at all. */
     mrs     x9, ctr_el0
     ubfx    x9, x9, #16, #4             /* DminLine, log2 words */
     mov     x11, #4
@@ -168,7 +168,7 @@ aarch64_cpu_suspend:
     b       9f
 8:  hvc     #0
 9:
-    /* The core stayed up: PSCI's answer, the caller's registers as saved. */
+    /* The core stayed up: The answer of PSCI, the registers of the caller as saved. */
     mov     x9, x0
     mov     x0, x19
     ldp     x18, x19, [x0, #CTX_X18]
@@ -185,8 +185,8 @@ aarch64_cpu_suspend:
 
 
 /* Where firmware brings a powered-down core back: physical, MMU off, x0 the
- * context's physical address. The same way in as a secondary's first start
- * (start.S), then to the kernel's own address for the rest. */
+ * context physical address. The same way in as the first start of a secondary
+ * (start.S), then to the address of the kernel for the rest. */
 .section .text._aarch64_resume_start, "ax", %progbits
 .balign 16
 .globl _aarch64_resume_start
@@ -233,7 +233,7 @@ aarch64_resume_high:
     b.ne    .L_resume_lost
     ldr     x10, [x0, #CTX_FLAGS]
 
-    /* This CPU's own translation, over the boot CPU's the stub used. */
+    /* The translation of this CPU, over the boot the the stub of CPU used. */
     LOAD    mair_el1, CTX_MAIR
     LOAD    tcr_el1, CTX_TCR
     LOAD    ttbr1_el1, CTX_TTBR1
@@ -243,7 +243,7 @@ aarch64_resume_high:
     dsb     nsh
     isb
 
-    /* The per-CPU block, then the kernel's key from it where this CPU
+    /* The per-CPU block, then the key of the kernel from it where this CPU
      * switches keys, before SCTLR_EL1 turns EnIA back on and before any
      * return a signed frame authenticates. */
     LOAD    tpidr_el1, CTX_TPIDR_EL1
@@ -313,7 +313,7 @@ aarch64_resume_high:
 17: isb
 
     /* Disarmed, so a second entry finds nothing to put back, then the
-     * caller's frame, and the call returns. */
+     * caller frame, and the call returns. */
     str     xzr, [x0, #CTX_MAGIC]
     ldp     x18, x19, [x0, #CTX_X18]
     ldp     x20, x21, [x0, #CTX_X20]
@@ -328,7 +328,7 @@ aarch64_resume_high:
     ret
 
 /* A context this CPU did not arm: there is no frame to return to. Say so
- * where every other CPU's idle path looks (AARCH64_RESUME_LOST), so none
+ * where the idle path of every other CPU looks (AARCH64_RESUME_LOST), so none
  * asks for a powerdown state again, and park. */
 .L_resume_lost:
     adrp    x9, AARCH64_RESUME_LOST

@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The `OP_GET_LINUX_POLICY` reply as init reads it (I-C5): a local copy of
-//! nonos_market_proto::linux_policy's wire, as the plan asks of a track that
-//! does not link another's crate. market_proofs includes this file and
-//! holds it to market_proto's writer (abi_v3/linux_policy_kernel.rs).
+//! the wire of nonos_market_proto::linux_policy, as the plan asks of a track that
+//! does not link the crate of another. market_proofs includes this file and
+//! holds it to the writer of market_proto (abi_v3/linux_policy_kernel.rs).
 //!
 //! Body: version 2 | kind (0 none, 1 policy, 2 refused) | package_hash[32]
 //! of the release answered for | for kind 1 only, policy[256] |
@@ -38,7 +38,7 @@ pub(crate) enum LinuxPolicyReply {
     /// No policy rides with the release: the install role is sent "-".
     NoPolicy,
     /// The bytes of argv m: policy | listing_key | release_key, then the
-    /// release's listed arguments, empty for none.
+    /// the listed arguments of the release, empty for none.
     Policy(Box<[u8; MARKET_ARG_LEN]>, Vec<u8>),
     /// The market does not vouch for the policy: the install is refused.
     Refused,
@@ -62,7 +62,7 @@ pub(crate) fn parse(body: &[u8]) -> Option<(LinuxPolicyReply, [u8; 32])> {
 
 /// The answer, if it was made from the release init holds the pin of; None
 /// when the market answered for another, as when the index was replaced
-/// between init's asks.
+/// between init asks.
 pub(crate) fn held_to(
     answer: (LinuxPolicyReply, [u8; 32]),
     pin: &[u8; 32],

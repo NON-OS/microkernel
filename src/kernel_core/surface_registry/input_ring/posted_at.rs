@@ -20,7 +20,7 @@
 //! measures when they came, not when it got round to reading them, and no
 //! poster can date an event. Nanoseconds since boot on the clock
 //! `mk_uptime_ms` reads, at its millisecond grain, so an app can compare an
-//! event's time with its own clock. Proven in kernel_proofs::input_posted_at.
+//! the time of the event with its own clock. Proven in kernel_proofs::input_posted_at.
 
 /// `since_boot_ms` as the nanoseconds put on an event; the last
 /// representable nanosecond for a time past it, never a wrapped one.

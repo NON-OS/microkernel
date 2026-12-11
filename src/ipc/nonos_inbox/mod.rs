@@ -25,7 +25,7 @@
 //! (kernel-owned reply inbox, set up at spawn time).
 //!
 //! Capsule lifecycle integrates through `unregister_for_pid(pid)`,
-//! called from `process::exit::finalize_teardown` to drop a dying capsule's
+//! called from `process::exit::finalize_teardown` to drop a dying capsule
 //! `proc.{pid}` inbox along with everything still queued in it.
 
 mod budget;

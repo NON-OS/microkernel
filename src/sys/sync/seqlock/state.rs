@@ -21,10 +21,10 @@ use core::sync::atomic::{AtomicU32, AtomicU64};
 /// another through the sequence itself, so any number may call `write`.
 ///
 /// The data is atomic words, read and written with relaxed atomics under the
-/// sequence's ordering, so a reader racing a writer reads stale or new words
+/// sequence ordering, so a reader racing a writer reads stale or new words
 /// and never performs a data race; `read_valid` then throws such a copy away.
 /// The lock held a plain `T` before, copied and stored non-atomically, which
-/// is a data race in Rust's memory model (NKA-2026-038).
+/// is a data race in the memory model of Rust (NKA-2026-038).
 pub struct SeqLock<const N: usize> {
     pub(super) seq: AtomicU32,
     pub(super) words: [AtomicU64; N],

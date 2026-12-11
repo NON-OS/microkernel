@@ -25,7 +25,7 @@ const HAS_INSTALLER: bool =
     cfg!(all(feature = "microkernel-setup-wizard", feature = "nonos-capsule-install"));
 
 /*
- * The boot menu's "Install NONOS" reached a kernel that cannot install.
+ * The boot menu "Install NONOS" reached a kernel that cannot install.
  * Booting on into the desktop would look as if the choice had been ignored,
  * so the refusal goes on the panel and the boot stops there; the person
  * restarts and picks another entry. Runs before init, so nothing has been

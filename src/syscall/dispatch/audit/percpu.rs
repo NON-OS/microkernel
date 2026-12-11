@@ -28,9 +28,9 @@ pub(super) const RING: usize = 256;
 /*
  * The entries live on the heap and are written there one at a time, never
  * assembled on a stack first. A ring of kernel records is 22 KiB and is made
- * on a CPU's first syscall, on the caller's 32 KiB kernel stack, and kernel
+ * on the first syscall of a CPU, on the 32 KiB kernel stack of the caller, and kernel
  * stacks sit next to each other with no guard page: a ring built there and
- * then moved overran that stack into the next process's, over its saved
+ * then moved overran that stack into those of the next process, over its saved
  * return addresses. A clear empties the
  * entries where they are, for the same reason.
  */
@@ -62,14 +62,14 @@ impl<T> Ring<T> {
 /*
  * One ring per CPU, each behind its own lock, which only that CPU takes on
  * the syscall path (a reader takes each in turn), so the record no longer
- * serialises every CPU's IPC and futex calls. A global sequence number,
+ * serialises every CPU IPC and futex calls. A global sequence number,
  * taken before the record is stored, orders records across CPUs for the
  * reader; within a CPU it is the order of the pushes.
  *
  * Nothing the shared ring kept is lost: a record among the last RING of all
  * CPUs has fewer than RING later records on its own CPU, so its own ring
- * still holds it. A ring is allocated on its CPU's first record; while the
- * heap cannot hold it, that CPU's records are dropped and the next record
+ * still holds it. A ring is allocated on the first record of its CPU; while the
+ * heap cannot hold it, that the records of CPU are dropped and the next record
  * tries again.
  */
 pub(super) struct PerCpuLog<T, const N: usize> {

@@ -41,7 +41,7 @@ pub fn show_notice(title: &[u8], lines: &[&[u8]]) {
     let (top, pitch) = (TOP * s, PITCH * s);
     let band = (top * 2 + pitch * (lines.len() as u32 + 1)).min(fb.height);
     fill_rect(fb, 0, 0, fb.width, band, BAND_COLOR);
-    // The rest of the panel goes blank: a stopped boot left under the loader's
+    // The rest of the panel goes blank: a stopped boot left under the loader
     // "Starting" and its ticks would say two things at once.
     fill_rect(fb, 0, band, fb.width, fb.height - band, BLANK);
     draw_text(fb, 24 * s, top, title, TITLE_COLOR);

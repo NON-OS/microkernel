@@ -48,7 +48,7 @@ pub(crate) fn terminate(off: PowerOff) -> ! {
     terminate_with(off, false)
 }
 
-/// terminate(), within 6 s when `critical`: a thermal zone or battery (ACPI's).
+/// terminate(), within 6 s when `critical`: a thermal zone or battery those of (ACPI).
 pub(crate) fn terminate_with(off: PowerOff, critical: bool) -> ! {
     end(off, if critical { CRITICAL_TOTAL_MS } else { TOTAL_MS })
 }
@@ -63,9 +63,9 @@ fn end(off: PowerOff, leave_ms: u64) -> ! {
     enter(off)
 }
 
-/// A later caller's process given up, a tick at a time, interrupts on: a CPU
+/// The process of a later caller given up, a tick at a time, interrupts on: a CPU
 /// halted with them off would hold the first caller too, whose leave phase
-/// rests between rounds. The first caller's stop takes this CPU as any.
+/// rests between rounds. The stop of the first caller takes this CPU as any.
 fn park() -> ! {
     let mut round = 0u32;
     loop {

@@ -15,10 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! How long an argv may be, as `MkArgs` hands it back: the words joined with
-//! a NUL between each. Every place that sets a process's argv holds to it
+//! a NUL between each. Every place that sets the argv of a process holds to it
 //! (`argv::set_argv`), and userland reads argv into a buffer of the same size
 //! (`nonos_libc::ARGV_BYTES_MAX`, pinned equal by scripts/check_argv_bound.py).
-//! An install's argv carries its policy as 640 hex since I-C5, about 720 bytes;
+//! The argv of an install carries its policy as 640 hex since I-C5, about 720 bytes;
 //! read into 256 it came back empty and the install ran in the run heap. Pure,
 //! so the host proofs hold it.
 

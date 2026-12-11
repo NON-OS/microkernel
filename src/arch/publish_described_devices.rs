@@ -17,7 +17,7 @@
 /// Hand the broker the devices firmware describes rather than a bus
 /// enumerates, once its table exists. Returns how many it took.
 ///
-/// aarch64 reads them from the device tree. x86_64's are ACPI's, which the
+/// aarch64 reads them from the device tree. x86_64 are those of ACPI, which the
 /// broker registers itself; riscv64 publishes none yet.
 pub(crate) fn publish_described_devices() -> usize {
     #[cfg(target_arch = "aarch64")]

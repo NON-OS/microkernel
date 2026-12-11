@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `MkAcpiRegion(space, base, length, out_ptr) -> 0`: grant the ACPI capsule
-//! one OperationRegion window, if the broker's rule allows it. SystemMemory
+//! one OperationRegion window, if the rule of the broker allows it. SystemMemory
 //! (space 0, ACPI 6.5 section 19.6.100) is mapped and `out_ptr` receives the
 //! address of `base` and the MMIO grant id; SystemIO (space 1) is recorded
 //! for `MkAcpiPort`. Other spaces are not granted through this call.

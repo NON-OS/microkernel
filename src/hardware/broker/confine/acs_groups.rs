@@ -27,7 +27,7 @@ use crate::memory::iommu::DeviceAddress;
 static GROUPS: spin::Once<Vec<(u8, u8)>> = spin::Once::new();
 
 /// The groups the switch ports read at boot make, kept for every claim
-/// after; the first call's stand. What was kept, for the boot log.
+/// after; the stand of the first call. What was kept, for the boot log.
 pub fn set_acs_groups(ports: &[Port]) -> Vec<(u8, u8)> {
     GROUPS.call_once(|| groups(ports)).clone()
 }

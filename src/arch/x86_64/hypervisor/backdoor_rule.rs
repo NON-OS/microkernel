@@ -18,7 +18,7 @@
  * The VMware backdoor: `in eax, dx` on its port with the magic in EAX
  * and the command in ECX, four registers back. A guest driver reaches it
  * for the absolute pointer alone. Any other command (the RPC channel, the
- * clipboard, the host's time and its guest info) carries data between the
+ * clipboard, the host time and its guest info) carries data between the
  * guest and the host, which no capsule sends unless the user opts in, so
  * it is refused here rather than filtered in a driver.
  */
@@ -38,11 +38,11 @@ pub(super) const ABSPOINTER_DISABLE: u32 = 0x0000_00F5;
 pub(super) const ABSPOINTER_RELATIVE: u32 = 0x4C45_5252;
 pub(super) const ABSPOINTER_ABSOLUTE: u32 = 0x5342_4152;
 
-/// Words one ABSPOINTER_DATA call may take from the host's queue.
+/// Words one ABSPOINTER_DATA call may take from the queue of the host.
 pub(super) const ABSPOINTER_DATA_MAX: u32 = 4;
 
 /*
- * VMware answers on the port, and QEMU's vmport device does under KVM and
+ * VMware answers on the port, and the vmport device of QEMU does under KVM and
  * TCG alike. Elsewhere the port is unassigned at best and, on a physical
  * machine, may belong to a device.
  */
@@ -62,7 +62,7 @@ pub(super) const fn call_allowed(cmd: u32, arg: u32) -> bool {
     }
 }
 
-/// Whether GETVERSION's registers came from a backdoor: the magic back in
+/// Whether the registers of GETVERSION came from a backdoor: the magic back in
 /// EBX and a version in EAX. An unassigned port reads all ones instead.
 pub(super) const fn answered(regs: [u32; 4]) -> bool {
     regs[1] == BACKDOOR_MAGIC && regs[0] != u32::MAX

@@ -20,7 +20,7 @@ use super::hw::reset::reset_sequence;
 use super::parser;
 
 /// Reset the machine: ACPI reset register, keyboard controller, both again,
-/// port 0xCF9, then a triple fault, in Linux's `reboot=acpi` order with its
+/// port 0xCF9, then a triple fault, in Linux `reboot=acpi` order with its
 /// delays (see `hw::reset`). Never returns.
 pub fn reboot() -> AcpiResult<()> {
     let fadt = parser::with_data(|d| d.fadt).flatten();

@@ -38,9 +38,9 @@ pub fn sanitize_process_memory(pid: u64) {
     crate::log::info!("[SANITIZE] Sanitizing memory for process {}", pid);
 
     // The ranges below are user virtual addresses in the target process, which
-    // is not the address space this runs in. They are resolved in the project's
+    // is not the address space this runs in. They are resolved in the project
     // address space and wiped through the directmap; dereferencing them here
-    // would fault, or hit the caller's own pages at the same addresses.
+    // would fault, or hit the pages of the caller at the same addresses.
     let Some(asid) = crate::memory::paging::manager::lookup_asid_for_process(pid as u32) else {
         return;
     };
@@ -72,7 +72,7 @@ pub fn zerostate_shutdown_wipe() {
         sanitize_process_memory(process.pid as u64);
     }
 
-    // A process's VMAs need not name every page it maps: its image's data,
+    // The VMAs of a process need not name every page it maps: the data of its image,
     // an arena or a stack can lie outside them. Its page tables name them
     // all, so every live address space is walked and scrubbed as well.
     if crate::memory::paging::manager::scrub_every_user_space().is_none() {
@@ -96,13 +96,13 @@ pub fn zerostate_shutdown_wipe() {
     SANITIZATION_LEVEL.store(saved_level, Ordering::SeqCst);
     crate::log::info!("[SANITIZE] ZeroState shutdown wipe complete");
 
-    // The kernel log's RAM buffer is a static, outside the heap, so the erase
+    // The RAM buffer of the kernel log is a static, outside the heap, so the erase
     // below never reaches it. It goes after the last line above, so nothing
     // logged during the wipe survives it.
     crate::log::wipe_ram_log();
 
     // The heap goes last and nothing may allocate afterwards, because the
-    // erase covers the allocator's own free list. terminate() calls into the
+    // erase covers the free list of the allocator. terminate() calls into the
     // firmware from here, which does not allocate.
     //
     // The extent comes from the allocator, not from layout::KHEAP_BASE. That

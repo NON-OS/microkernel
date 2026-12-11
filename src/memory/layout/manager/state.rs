@@ -30,7 +30,7 @@ pub(super) static LAYOUT: RwLock<LayoutConfig> = RwLock::new(LayoutConfig {
 });
 
 extern "C" {
-    // The image's bounds, as every linker script names them (linker.ld,
+    // The bounds of the image, as every linker script names them (linker.ld,
     // linker_aarch64.ld, linker_riscv64.ld).
     static __kernel_image_start: u8;
     static __kernel_text_start: u8;

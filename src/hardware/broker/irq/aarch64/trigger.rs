@@ -17,8 +17,8 @@
 use crate::arch::aarch64::{gic, pci_intx, platform_devices};
 use crate::hardware::broker::irq::types::IrqBindError;
 
-/// Set the line's trigger from the device tree, never from the capsule: a
-/// PCI function's from the interrupt-map, a described device's from its own
+/// Set the trigger of the line from the device tree, never from the capsule: a
+/// PCI function from the interrupt-map, a described device from its own
 /// `interrupts`. A line neither names is not one a capsule may hold, and
 /// configuring it leaves it disabled until the bind enables it.
 pub(super) fn configure(intid: u32) -> Result<(), IrqBindError> {

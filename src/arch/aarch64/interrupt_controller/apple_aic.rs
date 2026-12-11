@@ -21,11 +21,11 @@
 //! masks it, and unmasking it is its end of interrupt. Everything a core
 //! owns comes as a FIQ from the core itself, with no register that says
 //! which source raised it: the fast IPI and the EL1 timers. A fast IPI
-//! carries no number, so the kind of IPI is published first in the target's
+//! carries no number, so the kind of IPI is published first in the target
 //! pending word, as Linux does, and the target serves each kind under the
 //! line the GIC would have used for it.
 //!
-//! Lines keep the GIC's numbering, IPIs 0 to 15 and shared lines from 32
+//! Lines keep the numbering of the GIC, IPIs 0 to 15 and shared lines from 32
 //! (`aic_layout::line_of`); the tick is served on whatever line the timer
 //! node gave it. Nothing here has run on Apple hardware.
 
@@ -81,7 +81,7 @@ pub(super) fn bring_up(info: &AicInfo) -> Result<(), &'static str> {
     bring_up_cpu()
 }
 
-/// The calling core's share, on the boot CPU and on each after it.
+/// The share of the calling core, on the boot CPU and on each after it.
 pub(super) fn bring_up_cpu() -> Result<(), &'static str> {
     let aic = AIC.get().ok_or("the Apple AIC was not brought up on the boot CPU")?;
     aic.reset_cpu();
@@ -169,7 +169,7 @@ pub(super) fn take_fiq() -> Fiq {
     }
 }
 
-// Each CPU's IPIs waiting to be served, one bit per IPI line. Set by the
+// The IPIs of each CPU waiting to be served, one bit per IPI line. Set by the
 // sender before its fast IPI, cleared by the target as it serves each.
 static PENDING: [AtomicU32; MAX_CPUS] = [const { AtomicU32::new(0) }; MAX_CPUS];
 
@@ -226,7 +226,7 @@ pub(super) fn open(line: u32) {
 
 const IDLE: u32 = u32::MAX;
 
-// Each CPU's line in service, so a shared line is unmasked exactly once.
+// The line of each CPU in service, so a shared line is unmasked exactly once.
 // Only the owning CPU touches its slot, with interrupts masked.
 static IN_SERVICE: [AtomicU32; MAX_CPUS] = [const { AtomicU32::new(IDLE) }; MAX_CPUS];
 

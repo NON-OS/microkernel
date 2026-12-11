@@ -36,13 +36,13 @@ pub(super) fn overlaps_image(block: u64) -> bool {
 }
 
 /// Blocks of text and read-only data the image may span and still be paged
-/// when it lies above the identity map's level 3 window: 16 MiB, against an
+/// when it lies above the level 3 window of the identity map: 16 MiB, against an
 /// image whose text and read-only data are some 4 MiB today.
 const IMAGE_BLOCKS: usize = 8;
 
-/// Level 3 tables for the image's own blocks, for an image loaded above the
+/// Level 3 tables for the blocks of the image, for an image loaded above the
 /// first `L3_L1_SPAN` gigabytes, as every Apple machine loads it: its RAM
-/// starts above 4 GiB. Indexed by the block's place in the image, so the
+/// starts above 4 GiB. Indexed by the place of the block in the image, so the
 /// identity map and the direct map, which both describe the image, are handed
 /// the same table for the same block.
 static mut IMAGE_L3: [PageTable; IMAGE_BLOCKS] = [const { PageTable::new() }; IMAGE_BLOCKS];

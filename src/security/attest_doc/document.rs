@@ -23,7 +23,7 @@ pub use consts::*;
 /// What the machine hands to whoever asked what it is running.
 ///
 /// `registry_root` and `capsule_count` are carried in the clear for the
-/// verifier's convenience, but their authority comes from the quote: the root
+/// verifier convenience, but their authority comes from the quote: the root
 /// was folded into the qualifying data the TPM signed. A verifier recomputes
 /// that binding rather than trusting these fields.
 pub struct AttestationDoc {
@@ -36,7 +36,7 @@ pub struct AttestationDoc {
     pub registry_complete: bool,
     /// Which IOMMU the machine selected at boot, as one of the `IOMMU_*` values.
     pub iommu_vendor: u8,
-    /// Whether that unit translates with this kernel's tables.
+    /// Whether that unit translates with the tables of this kernel.
     pub iommu_enforcing: bool,
     /// Mappings a device could reach with no IOMMU domain confining them when
     /// the document was produced. With `iommu_enforcing` set and this above
@@ -50,14 +50,14 @@ pub struct AttestationDoc {
     /// The values of `QUOTED_PCRS`, in that order: read just before the
     /// quote, and matched against its digest, so they are the values signed.
     pub pcrs: [[u8; 32]; QUOTED_PCRS.len()],
-    /// The firmware's TCG event log as the loader carried it, at most
+    /// The TCG event of the firmware log as the loader carried it, at most
     /// `MAX_LOG` bytes; empty when it carried none. A verifier replays it to
     /// the quoted values.
     pub log: Vec<u8>,
     /// The `TPMS_ATTEST` the TPM produced, byte for byte as signed.
     pub attest: Vec<u8>,
     pub signature: Vec<u8>,
-    /// The attestation key's uncompressed P-256 point, x then y. What a
+    /// The uncompressed P-256 point of the attestation key, x then y. What a
     /// verifier checks `signature` with. It is derived from the endorsement
     /// seed and a fixed template, so a counterparty that has seen it once can
     /// pin this machine; endorsing it back to the manufacturer is separate.

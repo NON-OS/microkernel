@@ -45,7 +45,7 @@ impl AttestedParent {
         Some(Self(raw))
     }
 
-    /// The caller's own process: the caller itself, or, for a thread, the
+    /// The process of the caller: the caller itself, or, for a thread, the
     /// process it belongs to. This needs no broker right, since a thread
     /// already acts as its process. A child a thread starts then belongs to
     /// the process, so any of its threads may wait for it, feed it and read

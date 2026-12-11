@@ -22,7 +22,7 @@ use crate::arch::interrupt_controller::Ipi;
 
 /// The GIC addresses a CPU by affinity, so that is what this returns. It is
 /// the same value a redistributor reports as its owner. The AIC backend
-/// takes it too, and finds the CPU's fast IPI target and pending word by it.
+/// takes it too, and finds the CPU fast IPI target and pending word by it.
 pub fn local_id() -> u32 {
     cpu_affinity()
 }
@@ -30,7 +30,7 @@ pub fn local_id() -> u32 {
 /// Finish the interrupt this CPU is serving, which is the IPI whose handler
 /// is calling. The GIC wants back exactly what it handed out at acknowledge
 /// (on GICv2 that includes the sender), so the in-service slot is used rather
-/// than `ipi`, and the dispatcher's own EOI after the handler then does nothing.
+/// than `ipi`, and the EOI of the dispatcher after the handler then does nothing.
 pub fn end_of_interrupt(_ipi: Ipi) {
     super::entry::complete();
 }

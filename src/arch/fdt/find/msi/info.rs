@@ -21,7 +21,7 @@ pub enum MsiKind {
     /// the ITS turns the pair of its device id and that event into an LPI.
     Its,
     /// A GICv2m frame: the device writes an SPI number to `MSI_SETSPI_NS`.
-    /// `spi_count` zero means the node gives no range and the frame's own
+    /// `spi_count` zero means the node gives no range and the frame
     /// `MSI_TYPER` says which SPIs it raises.
     V2m { spi_base: u32, spi_count: u32 },
 }

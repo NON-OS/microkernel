@@ -21,7 +21,7 @@ use spin::RwLock;
 use crate::capabilities::{caps_to_bits, CapabilityToken};
 use crate::syscall::contract::allowlist::{for_token, Allowlist};
 
-/// The four PCB fields that make up a process's syscall authority.
+/// The four PCB fields that make up the syscall authority of a process.
 pub(crate) struct Cells<'a> {
     pub token: &'a RwLock<Arc<CapabilityToken>>,
     pub list: &'a RwLock<Allowlist>,
@@ -37,9 +37,9 @@ pub struct Snapshot {
 }
 
 /*
- * The list is derived (and the token's MAC checked) before the
+ * The list is derived (and the MAC of the token checked) before the
  * lock, so a gate reader never waits on that work. Bits, list and token are
- * replaced under the token's write lock, so a reader holding the read lock
+ * replaced under the write lock of the token, so a reader holding the read lock
  * sees one token and the list derived from it.
  */
 pub(crate) fn publish(c: &Cells, new: Arc<CapabilityToken>) {
@@ -51,7 +51,7 @@ pub(crate) fn publish(c: &Cells, new: Arc<CapabilityToken>) {
 }
 
 /// Nothing permitted until the next publish: the list emptied and the
-/// bits cleared, under the token's write lock.
+/// bits cleared, under the write lock of the token.
 pub(crate) fn withdraw(c: &Cells) {
     let _guard = c.token.write();
     c.bits.store(0, Ordering::SeqCst);

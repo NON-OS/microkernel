@@ -34,7 +34,7 @@ pub(super) fn stop_bus_master(device_id: u64) {
     };
     let cfg = ConfigSpace::new(handle.address);
     // Every caller stops while its own entry still names the device, so no
-    // newer claim's can be stopped. Read back, so the log says what the
+    // newer claim can be stopped. Read back, so the log says what the
     // device holds.
     let done = cfg.update_command(|c| c & !CMD_BUS_MASTER).is_ok();
     let off = done && matches!(cfg.is_bus_master_enabled(), Ok(false));
@@ -45,8 +45,8 @@ pub(super) fn stop_bus_master(device_id: u64) {
 
 /*
  * The same write, ahead of the grants' teardown and without the log line the
- * release itself prints. `MkDeviceRelease` frees the device's DMA frames before
- * it drops the claim, and the claim's release is where bus mastering used to
+ * release itself prints. `MkDeviceRelease` frees the device DMA frames before
+ * it drops the claim, and the release of the claim is where bus mastering used to
  * stop: without an IOMMU the device could still write into frames already
  * handed to someone else in between. Only the holder may ask.
  */
@@ -63,7 +63,7 @@ pub(in crate::hardware::broker) fn stop_bus_master_quietly(device_id: u64) {
      * Read it back before the caller frees a frame. A configuration write
      * through ECAM or a VMD window is posted, so it may not have reached the
      * device yet; and writes the device posted before it stopped are still in
-     * the fabric. A read's completion cannot pass either of them (PCIe 5.0,
+     * the fabric. The completion of a read cannot pass either of them (PCIe 5.0,
      * 2.4.1, ordering rules), so once it returns they have landed.
      */
     if !matches!(cfg.is_bus_master_enabled(), Ok(false)) {

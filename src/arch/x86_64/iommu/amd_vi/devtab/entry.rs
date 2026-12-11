@@ -25,7 +25,7 @@ use crate::arch::x86_64::iommu::tables::view::Frame;
 
 /// Replace the entry for `device_id`, the first quadword (V, TV, mode and
 /// root) last, so a unit never reads a new root beside an old domain. The
-/// caller flushes the unit's cached copy afterwards.
+/// caller flushes the cached copy of the unit afterwards.
 fn write_dte(device_id: u16, entry: Dte) -> Result<(), AmdViError> {
     let (words, at, page) = slot_of(device_id)?;
     words.write(at + 3, entry[3])?;
@@ -38,10 +38,10 @@ fn write_dte(device_id: u16, entry: Dte) -> Result<(), AmdViError> {
 }
 
 /* Held across each read and rewrite, so a domain move and an interrupt
- * table's arrival never write over each other's half of an entry. */
+ * table arrival never write over each other half of an entry. */
 static UPDATE: Mutex<()> = Mutex::new(());
 
-/// Rewrite `device_id`'s entry as `change` makes it from the current one;
+/// The entry of Rewrite `device_id` as `change` makes it from the current one;
 /// returns the entry before and after.
 pub(in super::super) fn update_dte(
     device_id: u16,
@@ -59,8 +59,8 @@ pub(in super::super) fn read_dte(device_id: u16) -> Result<Dte, AmdViError> {
     Ok([words.read(at)?, words.read(at + 1)?, words.read(at + 2)?, words.read(at + 3)?])
 }
 
-/// The page holding `device_id`'s entry, the entry's first quadword in it,
-/// and the page's physical address.
+/// The page holding `device_id` entry, the first quadword of the entry in it,
+/// and the physical address of the page.
 fn slot_of(device_id: u16) -> Result<(Frame, usize, u64), AmdViError> {
     let page = device_table()? + (device_id as usize / PER_PAGE) as u64 * 4096;
     let words = Frame::at(page).map_err(|_| AmdViError::TableUnreachable)?;

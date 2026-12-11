@@ -16,7 +16,7 @@
 
 use super::version::GicVersion;
 
-/// Every distributor we know, GICv3 first. GIC-400 is the Pi 4's; the
+/// Every distributor we know, GICv3 first. GIC-400 is that of the Pi 4; the
 /// Cortex-A15 string is what QEMU `virt,gic-version=2` writes.
 pub(in crate::arch::fdt::find) const NEEDLES: &[&[u8]] = &[
     b"arm,gic-v3",

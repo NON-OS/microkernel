@@ -32,8 +32,8 @@ pub(super) fn classify_display(vendor: u16) -> HardwareFamily {
 }
 
 /// Whether an SVGA II function has its index and value ports where its ids
-/// put them: BAR0 under VMware's id, BAR1 under VirtualBox's. VBoxVGA shares
-/// VBoxSVGA's id and has no such window; the broker puts its DISPI ports in
+/// put them: BAR0 under the id of VMware, BAR1 under those of VirtualBox. VBoxVGA shares
+/// VBoxSVGA id and has no such window; the broker puts its DISPI ports in
 /// the first free slot, BAR1, flagged fixed, and those are not the window.
 pub(super) fn svga_ports(rec: &DeviceRecord) -> bool {
     let bar = if rec.vendor == 0x80ee { 1 } else { 0 };

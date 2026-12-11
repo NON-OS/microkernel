@@ -28,7 +28,7 @@ use super::pause::mark;
 use crate::fs::blockfs::BlockFsError;
 use crate::fs::cryptoblock::flush_held;
 
-/* Seal `chunk` after what `pid`'s stream holds. How far it has come. */
+/* Seal `chunk` after what `pid` stream holds. How far it has come. */
 pub fn stream_write(pid: u32, chunk: &[u8]) -> Result<u64, StreamError> {
     let mut live = crate::smp::lock_responsive(&LIVE);
     let l = match live.as_mut() {

@@ -19,7 +19,7 @@
 //! its INTID registered, and ended through ICC_EOIR0_EL1. Nothing else
 //! raises an FIQ the kernel knows how to acknowledge yet, so an FIQ with no
 //! GICv3 behind it stays fatal: left pending, a level FIQ would be taken
-//! again at once, for ever. Apple's timers and IPIs, which arrive as FIQs,
+//! again at once, for ever. Apple timers and IPIs, which arrive as FIQs,
 //! are sources still to be added here.
 
 use crate::arch::aarch64::context::save_user_frame;

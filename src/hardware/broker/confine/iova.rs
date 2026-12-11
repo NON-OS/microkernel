@@ -20,7 +20,7 @@ use super::table::Capsule;
 
 pub(super) use super::iova_space::IOVA_BASE;
 
-/// Take `length` bytes of the capsule's device address space: the first hole
+/// Take `length` bytes of the device address space of the capsule: the first hole
 /// a freed grant left that fits, else fresh space above the bump pointer.
 /// Placement steps over the interrupt window (`iova_space::place`) and every
 /// RMRR region and reserved range the capsule holds (`avoid`); holes touch

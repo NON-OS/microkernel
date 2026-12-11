@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The outgoing task's user registers kept before it can run elsewhere.
+//! The user registers of the outgoing task kept before it can run elsewhere.
 
-/// Keep the current task's FP/SIMD registers in its own slot, leaving the
+/// Keep the current task FP/SIMD registers in its own slot, leaving the
 /// unit trapping, and on aarch64 its TPIDR_EL0 in its PCB. Called by a
 /// switch before the task is requeued: once it is, another CPU may take it
 /// up and load both. x86_64 keeps its registers through

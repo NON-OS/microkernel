@@ -23,7 +23,7 @@ const RESERVED_NAMES: [&str; 5] =
 /// registrable through the runtime service-register syscall.
 pub(crate) fn is_reserved_service(name: &str, port: u32) -> bool {
     RESERVED_NAMES.contains(&name)
-        // A local build's label (security::local_build::rules): a name
+        // A the label of local build (security::local_build::rules): a name
         // nobody registers, so none of them is ever a service to reach.
         || name == "local"
         || name.starts_with("local.")

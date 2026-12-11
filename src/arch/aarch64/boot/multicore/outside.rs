@@ -16,12 +16,12 @@
 
 //! A CPU running that the roster does not hold: one past MAX_CPUS, one the
 //! tree never listed, or one started by mistake. Any index it took would be
-//! another CPU's, so it stops before it touches a per-CPU table.
+//! those of another CPU, so it stops before it touches a per-CPU table.
 
 use crate::sys::serial::Line;
 
 /// Say which CPU, once, and wait for ever with interrupts masked. The line
-/// goes through the console's own lock, which no per-CPU table backs.
+/// goes through the lock of the console, which no per-CPU table backs.
 pub fn park_outside_roster(affinity: u64) -> ! {
     Line::new()
         .str(b"[SMP] CPU with affinity ")

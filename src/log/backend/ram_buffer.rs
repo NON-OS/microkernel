@@ -64,9 +64,9 @@ impl RamBufferBackend {
         self.buf.iter().filter(|e| e.is_some()).count()
     }
 
-    /// Overwrite every entry's bytes, message and hash included, then empty
+    /// Overwrite every entry bytes, message and hash included, then empty
     /// the buffer. `clear` only marks the entries empty and leaves the text in
-    /// memory; this is the shutdown wipe's, since the buffer lives in a static
+    /// memory; this is that of the shutdown wipe, since the buffer lives in a static
     /// the heap erase never reaches.
     pub fn wipe(&mut self) {
         let p = self.buf.as_mut_ptr().cast::<u8>();

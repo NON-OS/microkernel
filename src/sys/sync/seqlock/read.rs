@@ -35,7 +35,7 @@ impl<const N: usize> SeqLock<N> {
             for (out, word) in value.iter_mut().zip(&self.words) {
                 *out = word.load(Ordering::Relaxed);
             }
-            // The copy's loads may not move below the second sample.
+            // The loads of the copy may not move below the second sample.
             fence(Ordering::Acquire);
             let after = self.seq.load(Ordering::Relaxed);
             if read_valid(before, after) {

@@ -18,7 +18,7 @@ use crate::process::current_pid;
 use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOMEM, ERRNO_PERM};
 
 pub fn sys_thread_spawn(entry: u64, stack: u64) -> i64 {
-    // Refused before anything is built, on the user entry builder's terms.
+    // Refused before anything is built, on the terms of the user entry builder.
     if !crate::process::core::start_in_user_half(entry, stack) {
         return ERRNO_INVAL;
     }
@@ -30,7 +30,7 @@ pub fn sys_thread_spawn(entry: u64, stack: u64) -> i64 {
 
 pub fn sys_set_tls(base: u64) -> i64 {
     // Zero clears the base; anything else must point at readable user
-    // memory (userspace keeps the TLS table's self-pointer at offset 0,
+    // memory (userspace keeps the TLS table self-pointer at offset 0,
     // so the first eight bytes are the smallest meaningful window).
     if base != 0 && crate::usercopy::validate_user_read(base, 8).is_err() {
         return ERRNO_FAULT;

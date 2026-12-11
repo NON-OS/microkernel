@@ -51,7 +51,7 @@ pub(super) fn init_dma_protection() {
                 crate::arch::x86_64::iommu::unit::report::init();
                 crate::arch::x86_64::iommu::unit::bringup::init();
             }
-            // A unit firmware left on would block every device's DMA, so it
+            // A unit firmware left on would block the DMA of every device, so it
             // is stopped first; a kernel built to drive AMD-Vi then starts it.
             IommuVendor::AmdVi => {
                 crate::arch::x86_64::iommu::amd_vi::init();

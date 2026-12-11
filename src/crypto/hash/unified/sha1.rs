@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 // SHA-1 needed for WPA compatibility - use SHA-256 or SHA-3 for new code.
-// The digest is the TPM bank's (sha1_tpm.rs), here under its deprecation.
+// The digest is the TPM bank (sha1_tpm.rs), here under its deprecation.
 #[deprecated(
     since = "0.8.0",
     note = "SHA-1 is cryptographically broken. Use SHA-256 or SHA-3 instead."

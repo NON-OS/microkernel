@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The census looked at on init's tick, once a second, and said when
+//! The census looked at on the tick of the init, once a second, and said when
 //! `when::say_now` says so.
 
 use super::rule::{render, render_summary, rows, Row, Tally};

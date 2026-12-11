@@ -16,7 +16,7 @@
 
 use core::sync::atomic::{AtomicBool, AtomicU32, AtomicU64};
 
-// 128 GIC bindings per kernel; the trap path's linear scan stays cheap.
+// 128 GIC bindings per kernel; the linear scan of the trap path stays cheap.
 pub(super) const MAX_GRANTS: usize = 128;
 
 // `intid == 0` marks a free slot: SGIs are kernel-owned and the bind

@@ -30,12 +30,12 @@ pub(super) fn populate(fdt: &Fdt, info: &mut BootInfo) -> Result<(), &'static [u
     }
     info.cpu_count = n as u32;
     // Keep the affinities, not just the count. They are what PSCI and the GIC
-    // are addressed by, and the position of each one is the kernel's dense CPU
+    // are addressed by, and the position of each one is the kernel dense CPU
     // index from here on.
     let take = n.min(info.cpu_affinities.len());
     info.cpu_affinities[..take].copy_from_slice(&affinities[..take]);
     info.cpu_affinity_count = take;
-    // Both walks skip the same nodes, so release address `i` is CPU `i`'s.
+    // Both walks skip the same nodes, so release address `i` is that of CPU `i`.
     let mut release = [None; MAX_CPUS];
     let r = cpus::release_addresses(fdt, &mut release).map_err(super::describe)?;
     let take = r.min(take);

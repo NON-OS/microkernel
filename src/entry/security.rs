@@ -29,7 +29,7 @@ pub fn log_security_status(handoff: &BootHandoffV1) {
     serial::println(b"[NONOS] ========================");
 }
 
-/// Applies the bootloader's seed to the kernel CSPRNG. It runs from
+/// Applies the seed of the bootloader to the kernel CSPRNG. It runs from
 /// `init_core_systems`, before the boot nonce and the token signing key are
 /// drawn, so that on a CPU with no random instruction they are drawn from
 /// this seed rather than refused.
@@ -41,7 +41,7 @@ pub fn apply_boot_seed() {
 }
 
 fn log_entropy(handoff: &BootHandoffV1) {
-    // The seed itself is never printed. It is the bootloader's contribution to
+    // The seed itself is never printed. It is the contribution of the bootloader to
     // the kernel CSPRNG, and a console log of any part of it narrows the search
     // for everything later derived from it. Report only whether it arrived.
     let has_entropy = handoff.rng.seed32.iter().any(|&b| b != 0);

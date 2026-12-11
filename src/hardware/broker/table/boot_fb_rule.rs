@@ -16,13 +16,13 @@
 /* Whether a claimed device holds the boot framebuffer, pure. A device whose
  * memory window contains the framebuffer the loader handed over (the GPU
  * behind GOP, or bootfb serving that window) drives that memory itself once
- * claimed: it may re-mode its scanout, so the kernel's copy of a GOP frame
+ * claimed: it may re-mode its scanout, so the kernel copy of a GOP frame
  * there lands at the wrong pitch or nowhere seen. While one holds it,
  * MkSurfacePresent on GOP answers EBUSY and the compositor moves to the
  * driver; when the claim goes, GOP is writable again. Asked afresh on each
  * present, never remembered. kernel_proofs::boot_fb. */
 
-/// A memory window's kind, as the device record carries it (BAR_KIND_MMIO).
+/// The kind of a memory window, as the device record carries it (BAR_KIND_MMIO).
 pub(crate) const MMIO: u8 = 1;
 
 /// Whether `[start, start + len)` lies wholly inside the memory window
@@ -37,7 +37,7 @@ pub(crate) fn contains(window: (u8, u64, u64), start: u64, len: u64) -> bool {
 
 /// Whether any claimed device has a window, any of its windows, that
 /// contains the boot framebuffer `(start, len)`. `claimed` gives each
-/// claimed device's windows; `window` reads one as (kind, base, size).
+/// claimed the windows of the device; `window` reads one as (kind, base, size).
 pub(crate) fn holds_boot_fb<D, W>(
     fb: (u64, u64),
     claimed: impl IntoIterator<Item = D>,

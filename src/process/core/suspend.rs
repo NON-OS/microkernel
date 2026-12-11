@@ -35,7 +35,7 @@ pub fn clear_interrupt_context(pid: Pid) {
     INTERRUPT_SAVED_CONTEXTS.write().remove(&pid);
 }
 
-/// Into the pid's own area, made once on the heap and reused on every switch.
+/// Into the area of the pid, made once on the heap and reused on every switch.
 pub fn save_fpu_state(pid: Pid) {
     INTERRUPT_SAVED_FPU_STATES.write().entry(pid).or_insert_with(FpuState::new).save();
 }

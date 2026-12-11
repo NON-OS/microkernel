@@ -19,7 +19,7 @@ use crate::arch::aarch64::boot::info::{BootInfo, MemoryType};
 use crate::arch::fdt::find::memory::{find, MemoryRange};
 use crate::arch::fdt::Fdt;
 
-/// RAM from the tree's memory nodes. A tree with none cannot be booted on:
+/// RAM from the memory nodes of the tree. A tree with none cannot be booted on:
 /// the virt default would hand out addresses this board may not have.
 pub(super) fn populate(fdt: &Fdt, info: &mut BootInfo) -> Result<(), &'static [u8]> {
     let mut ranges = [MemoryRange { base: 0, size: 0 }; 8];

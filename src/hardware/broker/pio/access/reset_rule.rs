@@ -16,9 +16,9 @@
 
 //! The writes to a granted port that would reset the machine.
 //!
-//! The PS/2 driver holds 0x60-0x64, and the i8042's command port at 0x64
-//! takes two commands that drive the controller's output lines, one of which
-//! is wired to the CPU's reset: 0xF0-0xFF pulse them, and 0xD1 writes the
+//! The PS/2 driver holds 0x60-0x64, and the command port of the i8042 at 0x64
+//! takes two commands that drive the output lines of the controller, one of which
+//! is wired to the reset of the CPU: 0xF0-0xFF pulse them, and 0xD1 writes the
 //! output port outright with the next byte. Either resets the processor with
 //! no ZeroState wipe, from a capsule that only had to read keys. No driver
 //! needs them, so the broker refuses them; every other command the driver

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `MkProcSpawn`'s local form (request.rs): a program this machine built,
+//! `MkProcSpawn` local form (request.rs): a program this machine built,
 //! proved by its tag and held to the file root the manifest field names.
 
 use super::super::capsule_load::{read_blob, Artifact};

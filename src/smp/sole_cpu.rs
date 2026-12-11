@@ -20,7 +20,7 @@ use core::sync::atomic::Ordering;
 /// The APIC id of the only CPU that can be executing, or `None` when more
 /// than one is possible and the caller must ask the hardware.
 ///
-/// `init_bsp` records the BSP's APIC id and the detected CPU count before it
+/// `init_bsp` records the BSP APIC id and the detected CPU count before it
 /// publishes `SMP_INITIALIZED`, and `ap_start` brings no AP up when that
 /// count is one. So once the flag reads back set with a count of one, the
 /// BSP is the only CPU that can reach this and its id is already known. The

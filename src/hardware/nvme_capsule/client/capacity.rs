@@ -19,7 +19,7 @@ use super::super::error::DriverNvmeError;
 use super::layout::layout;
 use super::lba_map::capacity_sectors;
 
-/// The namespace's size in 512-byte sectors, whatever its LBA size.
+/// The size of the namespace in 512-byte sectors, whatever its LBA size.
 pub fn capacity() -> Result<u64, DriverNvmeError> {
     let _caller = gate_call()?;
     let layout = layout()?;

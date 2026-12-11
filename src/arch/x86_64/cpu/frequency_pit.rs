@@ -37,7 +37,7 @@ pub fn calibrate_tsc_with_pit() -> u64 {
         let tsc_start = rdtsc();
         // A gated PIT never raises OUT0, and this wait had no bound. The TSC
         // always counts, so it ends once twice the window has passed at the
-        // fastest TSC accepted, as the boot CPU's PIT measurement does.
+        // fastest TSC accepted, as the PIT measurement of the boot CPU does.
         let timeout = reference_timeout_ticks(CALIBRATE_MS, MAX_FREQUENCY);
         loop {
             outb(PIT_COMMAND, 0xE2);

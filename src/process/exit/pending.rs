@@ -26,12 +26,12 @@ pub(super) fn enqueue(pid: Pid) {
 
 /// Finalize every queued teardown whose tables no CPU can still be using.
 ///
-/// Runs from any CPU's timer trap. With several CPUs, a process queued here
+/// Runs from the timer trap of any CPU. With several CPUs, a process queued here
 /// can still be on another one: running there, killed from here and not yet
 /// switched away from, or leaving it mid-switch. Finalizing then would free
 /// the tables that CPU translates through. Such a pid stays queued and is
 /// tried again on a later tick. A CPU that waits after its process died has
-/// loaded the kernel's tables first, so it does not hold the pid back (see
+/// loaded the kernel tables first, so it does not hold the pid back (see
 /// `park`).
 pub(crate) fn drain() {
     let ready: Vec<Pid> = match PENDING.try_lock() {

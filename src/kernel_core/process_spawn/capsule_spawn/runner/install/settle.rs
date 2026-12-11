@@ -48,7 +48,7 @@ pub(super) fn settle(pid: u32, outcome: Result<u32, SpawnError>) -> Result<u32, 
     outcome
 }
 
-/// Whether `pid` is torn down or gone: killed, or ended by its spawn's own
+/// Whether `pid` is torn down or gone: killed, or ended by its spawn
 /// teardown of a failed step.
 pub(super) fn ended(pid: u32) -> bool {
     match PROCESS_TABLE.find_by_pid(pid) {

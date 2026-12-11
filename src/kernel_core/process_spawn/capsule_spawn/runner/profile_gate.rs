@@ -45,7 +45,7 @@ pub(in super::super) fn withholds_debug(caps: u64) -> bool {
 }
 
 /*
- * The caps a capsule runs with under this boot's profile, with Debug
+ * The caps a capsule runs with under the profile of this boot, with Debug
  * withheld from a holder of keys, input or a secret off the dev profile, and
  * the raw network bits withheld outside a lab build.
  */

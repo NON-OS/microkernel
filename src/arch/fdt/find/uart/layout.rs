@@ -21,7 +21,7 @@ use crate::arch::fdt::parser::Fdt;
 use super::kind::UartKind;
 
 /// `(reg_shift, io_width)`, or `None` for a layout we cannot drive. The
-/// mini-UART's is fixed by the chip; a 16550 states its own, defaulting to
+/// mini-UART is fixed by the chip; a 16550 states its own, defaulting to
 /// the original byte-wide, byte-spaced part.
 pub(super) fn layout(
     fdt: &Fdt,

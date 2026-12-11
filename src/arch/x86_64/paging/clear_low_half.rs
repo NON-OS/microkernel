@@ -25,7 +25,7 @@ const PML4_INDEX_LOW_IDENTITY: usize = 0;
 const PML4_INDEX_KERNEL_HALF: usize = 256;
 const PML4_PHYS_MASK: u64 = 0x000F_FFFF_FFFF_F000;
 
-// Drop the bootloader's low-4 GiB identity map. We only call this
+// Drop the low-4 GiB identity map of the bootloader. We only call this
 // once we know:
 //   - kernel text is in the upper half (PML4[511]), so RIP stays
 //     valid after the flush;

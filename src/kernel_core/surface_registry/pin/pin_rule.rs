@@ -15,15 +15,15 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * Which of a guest's pages its supervisor may pin as a surface.
+ * Which of the pages of a guest its supervisor may pin as a surface.
  *
- * A pinned surface is the guest's own frames, registered in the guest's name
- * and shared read-only, so the compositor reads a Linux window's pixels
+ * A pinned surface is the frames of the guest, registered in the guest name
+ * and shared read-only, so the compositor reads a Linux window pixels
  * where the client drew them instead of from a copy. Only pages the guest
  * has mapped for itself now may be pinned, none executable, whole pages from
  * a page boundary: a frame the guest cannot reach holds none of its pixels,
  * and an executable one is code. Pure, so kernel_proofs::surface_pin holds
- * it by path; pin_guest.rs reads the guest's tables and the registry.
+ * it by path; pin_guest.rs reads the guest tables and the registry.
  */
 
 extern crate alloc;
@@ -33,12 +33,12 @@ use alloc::vec::Vec;
 pub const PAGE: u64 = 4096;
 
 /// Surfaces the guests of one supervisor hold at once, pinned or kept for a
-/// holder after an unpin. The 256 slots are the machine's: one supervisor's
+/// holder after an unpin. The 256 slots are those of the machine: one supervisor
 /// guests must leave the rest for every other window, however many guests
 /// it hosts.
 pub const PINS_PER_SUPERVISOR: usize = 16;
 
-/// The endpoint a pin's reader serves: the compositor.
+/// The endpoint the reader of a pin serves: the compositor.
 pub const READER: &str = "compositor";
 
 /// One page of the guest as its tables map it now.
@@ -63,10 +63,10 @@ pub enum PinRefusal {
     DeviceWindow,
     /// A frame backs another surface, or the range maps one frame twice.
     AlreadyHeld,
-    /// The supervisor's guests hold PINS_PER_SUPERVISOR surfaces already.
+    /// The guests of the supervisor hold PINS_PER_SUPERVISOR surfaces already.
     Full,
     /// A reader that is not the compositor, or a scanout reader that serves
-    /// no display driver's endpoint.
+    /// the endpoint of no display driver.
     Reader,
 }
 
@@ -131,7 +131,7 @@ pub fn in_grant(frames: &[u64], grants: impl IntoIterator<Item = (u64, u64)>) ->
     })
 }
 
-/// Room for one more surface, when the supervisor's guests hold `owned`.
+/// Room for one more surface, when the guests of the supervisor hold `owned`.
 pub const fn room(owned: usize) -> bool {
     owned < PINS_PER_SUPERVISOR
 }
@@ -139,7 +139,7 @@ pub const fn room(owned: usize) -> bool {
 /// Whether a process serving the endpoints `served` may be named to read a
 /// pin: the compositor as its reader, or, as its scanout reader, a display
 /// driver of `displays` (services/registry/displays.rs). Nobody else: the
-/// guest's pixels go where they are shown, and nowhere more.
+/// guest pixels go where they are shown, and nowhere more.
 pub fn may_read(served: &[&str], displays: &[&str], scanout: bool) -> bool {
     match scanout {
         false => served.contains(&READER),

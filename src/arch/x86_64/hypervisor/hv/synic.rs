@@ -16,7 +16,7 @@
 
 /*
  * The SynIC on VP 0, set up once: the guest OS identity, the hypercall
- * MSR, the message and event flag pages, VMBus's SINT at its vector
+ * MSR, the message and event flag pages, the SINT of VMBus at its vector
  * (masked until the vector has a gate), and the SynIC enabled. Then the
  * four things the VMBus core does through the kernel: take a message,
  * take the channel event flags, post a message, signal the host.
@@ -91,7 +91,7 @@ pub fn ready() -> bool {
     SYNIC.get().is_some()
 }
 
-/// Let VMBus's SINT raise its vector: for the gate's installer, once the
+/// Let the SINT of VMBus raise its vector: for the installer of the gate, once the
 /// gate exists. Before, the core polls.
 pub fn unmask() {
     if SYNIC.get().is_some() {
@@ -129,11 +129,11 @@ pub fn retires() -> [Retire; 16] {
 }
 
 /*
- * Move what the host left in VMBus's slot on, freeing the slot and, when
+ * Move what the host left in the slot of VMBus on, freeing the slot and, when
  * the host has more queued, ending the message so it sends the next. A
- * channel message updates the kernel's table of channels; a bound
- * channel's answer goes to its queue, anything else to the core's ring.
- * Only on VP 0, whose slot it is and whose EOM counts; the gate's handler
+ * channel message updates the kernel table of channels; a bound
+ * channel answer goes to its queue, anything else to the ring of the core.
+ * Only on VP 0, whose slot it is and whose EOM counts; the gate handler
  * runs there, and so does any poll on a one-CPU guest. Then whatever the
  * kernel owes the host for a released channel is sent.
  */
@@ -143,8 +143,8 @@ pub fn service() {
         let slot = s.simp.at(SINT_VMBUS as usize * MESSAGE_BYTES) as *mut [u8; MESSAGE_BYTES];
         let mut ring = RING.lock();
         loop {
-            // SAFETY: VMBus's slot in the message page, which the hypervisor
-            // writes and only this function, under the ring's lock, clears.
+            // SAFETY: The slot of VMBus in the message page, which the hypervisor
+            // writes and only this function, under the lock of the ring, clears.
             let m = unsafe { read_volatile(slot) };
             let Slot::Full { ty, len, pending } = read(&m) else { break };
             if ring.full() {
@@ -182,7 +182,7 @@ pub fn recv(out: &mut [u8; MESSAGE_BYTES]) -> Option<usize> {
     Some(HEADER_BYTES + len)
 }
 
-/// The oldest host answer for a record's channel, as a SynIC message, and
+/// The oldest host answer for the channel of a record, as a SynIC message, and
 /// its length.
 pub fn recv_channel(record: u64, out: &mut [u8; MESSAGE_BYTES]) -> Option<usize> {
     service();
@@ -197,7 +197,7 @@ pub fn recv_channel(record: u64, out: &mut [u8; MESSAGE_BYTES]) -> Option<usize>
 /// Why a post did not go.
 pub enum PostError {
     Refused(Refusal),
-    /// The hypercall's status.
+    /// The status of the hypercall.
     Status(u16),
     NoSynic,
 }
@@ -210,8 +210,8 @@ fn sent(status: Option<u16>) -> Result<(), PostError> {
     }
 }
 
-/// A post from the VMBus core: the bus's messages alone, its pages on the
-/// root. The request for offers names the bus's connection.
+/// A post from the VMBus core: the bus messages alone, its pages on the
+/// root. The request for offers names the connection of the bus.
 pub fn post_core(
     connection: u32,
     ty: u32,
@@ -224,8 +224,8 @@ pub fn post_core(
     Ok(())
 }
 
-/// A post from a channel's driver, holding `record`: its own channel's
-/// messages alone, on the bus's connection, its frames on its record. One
+/// A post from the driver of a channel, holding `record`: its own channel
+/// messages alone, on the connection of the bus, its frames on its record. One
 /// lock across the check, the post and what the post changes, so the table
 /// the check read is the table the post changes.
 pub fn post_channel(
@@ -253,7 +253,7 @@ pub fn channel_interface(relid: u32) -> Result<Interface, BindError> {
     Interface::of(&c.interface).ok_or(BindError::Interface)
 }
 
-/// A channel record's grants are being drained: whether their pages must
+/// The grants of a channel record are being drained: whether their pages must
 /// be kept, because the host may still hold a GPADL over them. If so, the
 /// kernel closes the channel and tears its GPADLs down itself.
 pub fn released(record: u64) -> bool {
@@ -265,7 +265,7 @@ pub fn released(record: u64) -> bool {
 }
 
 /// What the kernel owes the host for released channels, sent: each
-/// channel's close and teardowns, or none of it marked sent, for the next
+/// channel close and teardowns, or none of it marked sent, for the next
 /// look to send again.
 fn clean_up() {
     let mut owed = [([0u8; 16], 0usize); MAX_GPADLS + 1];
@@ -300,13 +300,13 @@ fn flags_word(i: usize) -> Option<&'static AtomicU64> {
         return None;
     }
     let base = s.siefp.at(SINT_VMBUS as usize * MESSAGE_BYTES) as *const AtomicU64;
-    // SAFETY: word i of VMBus's 256 bytes in the event flags page, a kernel
+    // SAFETY: word i of the 256 bytes of VMBus in the event flags page, a kernel
     // frame for the life of the kernel, which the hypervisor sets bits in
     // atomically and the kernel clears atomically.
     Some(unsafe { &*base.add(i) })
 }
 
-/// VMBus's event flags for the core, each word handed over and cleared,
+/// VMBus event flags for the core, each word handed over and cleared,
 /// but for the bits of channels given to drivers, which stay theirs.
 pub fn events(out: &mut [u64]) -> usize {
     if SYNIC.get().is_none() {
@@ -321,13 +321,13 @@ pub fn events(out: &mut [u64]) -> usize {
     n
 }
 
-/// Whether a channel's event flag was set, clearing it.
+/// Whether the event flag of a channel was set, clearing it.
 pub fn channel_event(relid: u32) -> bool {
     let bit = 1u64 << (relid % 64);
     flags_word(relid as usize / 64).is_some_and(|f| f.fetch_and(!bit, Ordering::AcqRel) & bit != 0)
 }
 
-/// HvPostMessage: the hypercall's status, or None for a message too long.
+/// HvPostMessage: the hypercall status, or None for a message too long.
 pub(super) fn post(connection: u32, ty: u32, payload: &[u8]) -> Option<u16> {
     let s = SYNIC.get()?;
     let page = s.post.lock();
@@ -338,7 +338,7 @@ pub(super) fn post(connection: u32, ty: u32, payload: &[u8]) -> Option<u16> {
     Some(status(call(control(CALL_POST_MESSAGE, false), page.phys, 0)))
 }
 
-/// HvSignalEvent, a fast call: the hypercall's status.
+/// HvSignalEvent, a fast call: the status of the hypercall.
 pub fn signal(connection: u32) -> Option<u16> {
     SYNIC.get()?;
     Some(status(call(control(CALL_SIGNAL_EVENT, true), signal_input(connection, 0), 0)))

@@ -24,7 +24,7 @@ use crate::smp::lock_responsive;
 
 // Multi-page unmap. Walks 4 KiB pages from `virtual_addr` for `size`
 // bytes (rounded up), taking the paging lock once and folding every
-// page's invalidation into a single cross-CPU rendezvous instead of
+// page invalidation into a single cross-CPU rendezvous instead of
 // one per page. Stops at the first failure; the pages already
 // unmapped by then are still invalidated before the error returns.
 pub fn unmap_range(virtual_addr: VirtAddr, size: usize) -> PagingResult<()> {

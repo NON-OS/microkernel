@@ -33,7 +33,7 @@ mod trigger;
 mod validate;
 mod wait;
 
-// The x86 broker's request checks and capability code are mounted below
+// The x86 broker request checks and capability code are mounted below
 // this module and name the shared request types from here.
 use super::types;
 

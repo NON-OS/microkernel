@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One row of the block layer's table: a driver's disk as the layer asks it.
-//! A row that stands for many disks (the block wire's endpoints and units)
+//! One row of the table of the block layer: the disk of a driver as the layer asks it.
+//! A row that stands for many disks (the block wire endpoints and units)
 //! tells them apart by the key each `Backend` carries.
 
 use alloc::string::String;
@@ -37,9 +37,9 @@ pub(super) struct Disk {
     pub fits: fn(u32) -> bool,
     /// The hash of the last probe line said for it.
     pub said: fn(u32) -> &'static AtomicU64,
-    /// The loader's copy of the boot disk goes on answering reads once this
+    /// The loader copy of the boot disk goes on answering reads once this
     /// disk is kept: a live stick, which the copy was made from.
     pub copy_answers: bool,
-    /// A line of the driver's own the layer says for it, if it has one.
+    /// A line of the driver the layer says for it, if it has one.
     pub report: Option<fn() -> Option<String>>,
 }

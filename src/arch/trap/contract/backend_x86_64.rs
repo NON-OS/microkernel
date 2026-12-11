@@ -22,7 +22,7 @@ use crate::sys::serial::Line;
 
 pub(super) fn report_fatal<F: TrapFrame>(frame: &F, cause: &TrapCause) {
     // Each line whole, through the fatal writer: the trap may have come while
-    // the port's lock was held.
+    // the lock of the port was held.
     let mut l = Line::new();
     l.str(b"!!! KERNEL FATAL TRAP: ").str(label_for(cause).as_bytes()).str(b" !!!").end_fatal();
     let mut l = Line::new();

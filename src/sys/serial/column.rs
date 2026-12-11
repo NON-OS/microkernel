@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where the port's cursor is: at the start of a line or partway along one.
-//! A capsule's MkDebug may send its text and its newline in separate calls,
+//! Where the cursor of the port is: at the start of a line or partway along one.
+//! The MkDebug of a capsule may send its text and its newline in separate calls,
 //! and a whole kernel line written between them would land after the text
 //! ("[BLK] step claim[USER-FIRST] pid=..."). A whole line starts by ending
-//! such a stranger's partial line, so it always begins at column 0 and the
+//! the partial line of such a stranger, so it always begins at column 0 and the
 //! readers that grep these lines find them.
 
 use core::sync::atomic::{AtomicBool, Ordering};
@@ -30,7 +30,7 @@ pub fn note(ch: u8) {
     AT_START.store(ch == b'\n', Ordering::Relaxed);
 }
 
-/// What a whole line writes before itself: nothing at a line's start, else
+/// What a whole line writes before itself: nothing at the start of a line, else
 /// the newline the partial line before it never sent.
 pub fn opening() -> &'static [u8] {
     if AT_START.load(Ordering::Relaxed) {

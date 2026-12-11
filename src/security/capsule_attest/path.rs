@@ -16,10 +16,10 @@
 
 //! The spawn gate. A capsule ships a v4 trailer: the path from its leaf to the
 //! kernel policy root, and a STARK proof of the same slot. The gate computes the
-//! leaf's context itself from the ELF it is about to run, the capabilities it is
+//! leaf context itself from the ELF it is about to run, the capabilities it is
 //! about to grant and the policy epoch, folds the path, then checks the proof
-//! over the statement's words built from that same context. Both must hold, and
-//! the trusted root is always the kernel's own, never the trailer's.
+//! over the words of the statement built from that same context. Both must hold, and
+//! the trusted root is always the kernel, those of never the trailer.
 
 use super::error::AttestError;
 use super::layout::{POLICY_EPOCH, POLICY_TREE_DEPTH};
@@ -27,7 +27,7 @@ use nonos_attest_path::{capsule_context, parse_v4, root_words, verify, Kind};
 use nox_verify::attest::{words, KIND_CAPSULE};
 use nox_verify::statements::ATTEST;
 
-/// Check a capsule's v4 trailer against `policy`, for its measurement (the
+/// Check the v4 trailer of a capsule against `policy`, for its measurement (the
 /// BLAKE3 `digest` the gate took once, in serve units), its granted
 /// capabilities and the epoch. The root is a parameter, so a capsule
 /// built on this machine clears exactly the bar a shipped one does.
@@ -77,13 +77,13 @@ fn check_against(
 }
 
 /*
- * A development image's capsules carry the path alone, with no STARK proof, so
+ * The capsules of a development image carry the path alone, with no STARK proof, so
  * a test image is enrolled in seconds instead of hours. Everything else is the
  * check above: the context is built here from the ELF about to run, the
  * capabilities about to be granted and the epoch, and the path must fold to
- * the kernel's own root. A capsule whose bytes, capabilities or slot differ is
+ * the root of the kernel. A capsule whose bytes, capabilities or slot differ is
  * refused exactly as a release refuses it. The nix build turns the feature on
- * only with the loader's development policy (tools/nix/config.nix), and
+ * only with the development policy of the loader (tools/nix/config.nix), and
  * nonos-release refuses it at compile time (src/lib.rs). nonos-production
  * takes it only beside nonos-dev-twin: the development twin takes this
  * path, and any other production pairing does not compile.

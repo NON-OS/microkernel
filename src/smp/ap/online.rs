@@ -26,8 +26,8 @@ use core::sync::atomic::Ordering;
  * the machine a CPU that is required to answer and cannot.
  *
  * The window is not theoretical and it is not wide by accident. The boot
- * CPU's `wait_online` returns the moment it sees this flag, and the next
- * thing it does is map the following AP's stack, which flushes, which
+ * CPU `wait_online` returns the moment it sees this flag, and the next
+ * thing it does is map the following the stack of AP, which flushes, which
  * broadcasts. The target is whichever AP just set this.
  *
  * It stayed hidden because the population was published as a count by the

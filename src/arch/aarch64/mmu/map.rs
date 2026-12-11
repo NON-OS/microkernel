@@ -27,7 +27,7 @@ pub fn map_page(virt: u64, phys: u64, attrs: PageAttributes) {
     }
 }
 
-/// Only the identity map's first `L3_L1_SPAN` gigabytes have level 3 tables,
+/// Only the first `L3_L1_SPAN` gigabytes of the identity map have level 3 tables,
 /// one per 2 MiB, so a page goes there or nowhere. A block already mapping
 /// the 2 MiB, or a table other than that one, means the page would be written
 /// where no walk reaches it, and the mapping is refused instead.

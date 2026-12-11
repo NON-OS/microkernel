@@ -26,7 +26,7 @@ pub fn walk_create(root: u64, iova: u64, levels: u8) -> Result<LeafSlot, VtdErro
 }
 
 /// Stopping above level 1 yields the slot a large-page entry goes in, which is
-/// what makes the entry cover that level's whole span.
+/// what makes the entry cover the whole span of that level.
 ///
 /// A new table is zeroed before the entry pointing at it is written, so a
 /// device walking concurrently sees either no path or a complete one, never a

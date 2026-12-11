@@ -23,7 +23,7 @@ use super::cells::Cells;
 use super::node_ref::NodeRef;
 
 impl<'a> Fdt<'a> {
-    /// The node's own properties, which all come before its first subnode.
+    /// The properties of the node, which all come before its first subnode.
     pub fn properties(
         &self,
         node: &NodeRef,

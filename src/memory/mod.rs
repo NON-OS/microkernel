@@ -32,14 +32,14 @@ pub mod addr;
 pub mod asid_store;
 pub mod buddy_alloc;
 // AMD SME/SEV and Intel TME/MKTME, detected through CPUID and driven through
-// model-specific registers. ARM's equivalent is CCA/RME, which is a different
+// model-specific registers. The equivalent of ARM is CCA/RME, which is a different
 // mechanism with a different trust model, not a port of this one.
 #[cfg(target_arch = "x86_64")]
 pub mod encryption;
 pub mod frame_alloc;
 pub mod hardening;
 pub mod heap;
-// The backend inside picks VT-d, AMD-Vi or Arm's SMMUv3 by target and
+// The backend inside picks VT-d, AMD-Vi or the SMMUv3 of Arm by target and
 // feature, and with no unit in service every mapping request is refused
 // rather than ignored.
 pub mod iommu;

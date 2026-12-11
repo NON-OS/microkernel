@@ -17,7 +17,7 @@
 //! The regions' own hole lists, behind the bins (region_alloc.rs). The
 //! bootstrap region is tried first; once it fails a size, it is passed over
 //! for that size and larger until a block goes back to it, so a full first
-//! region's list is not walked to no end on every allocation.
+//! the list of the region is not walked to no end on every allocation.
 
 use super::allocator::SecureHeapAllocator;
 use super::bins::ALIGN;

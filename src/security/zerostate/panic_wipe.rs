@@ -17,21 +17,21 @@
 //! What a panic wipes before the machine goes off.
 //!
 //! A panic stops the machine with every byte it held still in DRAM, and
-//! `terminate`'s wipe cannot run here: it takes the process table, the pager
+//! `terminate` wipe cannot run here: it takes the process table, the pager
 //! and the allocator, and the panic may have been raised holding any of them.
 //! So the order is:
 //!
-//! 1. Stop the other CPUs (the panic handler's NMI or IPI) and wait, for a
+//! 1. Stop the other CPUs (the panic handler NMI or IPI) and wait, for a
 //!    bounded time, for each to say it has halted.
 //! 2. Read what soft-off needs (`arch::power::prepare`), and drop the RAM log
 //!    if nobody holds it: the last lock this path tries, and it never waits.
 //! 3. Wipe: the kernel heap, by the extent the allocator keeps in two
-//!    atomics, minus the panic path's own stack and the kernel image
+//!    atomics, minus the stack of the panic path and the kernel image
 //!    (`panic_plan`). No lock, no allocation and no log from here on.
 //! 4. Soft-off from what step 2 read (`arch::power::enter_prepared`).
 //!
-//! The heap is where the key vault's map, IPC payloads, the file caches and
-//! the session volume's key live, so they go with it. Process memory is not
+//! The heap is where the map of the key vault, IPC payloads, the file caches and
+//! the key live of the session volume, so they go with it. Process memory is not
 //! reached: its frames come from the page allocator, and finding them takes
 //! the locks above (docs/security/privacy-guarantees.md says what that
 //! leaves). Page tables come from the page allocator too, never the heap, so
@@ -61,7 +61,7 @@ pub(crate) fn panic_wipe_and_off() -> ! {
         let mut spans = [Span { start: 0, end: 0 }; MAX_SPANS];
         if let Some(n) = plan(heap, &keep, &mut spans) {
             for s in &spans[..n] {
-                // SAFETY: each span lies inside the heap's window, which the
+                // SAFETY: each span lies inside the window of the heap, which the
                 // allocator mapped read-write for the kernel and set once at
                 // init; the other CPUs were stopped, and no span overlaps the
                 // stack this runs on or the kernel image (`panic_plan`).

@@ -49,7 +49,7 @@ pub fn spawn_driver_buslogic_capsule() -> Result<(), SpawnError> {
         attestation_trailer: DRIVER_BUSLOGIC_ATTESTATION_BYTES,
         target_triple: TARGET_TRIPLE,
         // CoreExec for its own pid (a stray reply is dropped, not
-        // answered), Pio for the adapter's four registers, Dma for the
+        // answered), Pio for the four registers of the adapter, Dma for the
         // mailboxes, the CCB and the buffers; no Mmio and no Irq (polled).
         requested_caps: Capability::CoreExec.bit()
             | Capability::IPC.bit()

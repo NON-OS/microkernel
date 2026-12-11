@@ -18,7 +18,7 @@
 //! CPUs, say so, wipe, power off (`zerostate::panic_wipe_and_off`). A fault
 //! taken on the way, before the wipe, comes back here and goes straight to
 //! the wipe; one taken after it parks. Serial lines here take no lock: the
-//! fault may have been raised holding COM1's.
+//! fault may have been raised holding those of COM1.
 
 use core::sync::atomic::{AtomicU64, Ordering};
 
@@ -43,13 +43,13 @@ pub(crate) fn end(paint: impl FnOnce()) -> ! {
     }
 }
 
-/// Whether a panic or fatal fault has taken the path (zerostate's
+/// Whether a panic or fatal fault has taken the path (zerostate
 /// `terminate` reads this before its own once-guard).
 pub(crate) fn panic_stage_taken() -> bool {
     super::stage::taken(STAGE.load(Ordering::Acquire))
 }
 
-/// A fatal kernel fault, from an exception handler's kernel branch.
+/// A fatal kernel fault, from the kernel branch of an exception handler.
 pub(crate) fn fatal() -> ! {
     end(|| say(b"[ZEROSTATE] fatal kernel fault\r\n"))
 }

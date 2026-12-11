@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * Where a streamed import's mark is kept: beside it, as `<name>.partial`,
+ * Where the mark of a streamed import is kept: beside it, as `<name>.partial`,
  * sealed like every block on the volume.
  */
 

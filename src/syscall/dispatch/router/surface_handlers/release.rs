@@ -30,7 +30,7 @@ pub(in super::super) fn do_release(handle: u64) -> SyscallResult {
     // Only a holder (the project or an attacher, both of which have an attach
     // record for this handle) may drop a reference. Without this, any capsule
     // could guess a handle -- epochs are small and there are only 256 slots --
-    // and force-free another capsule's surface, desyncing its refcount and
+    // and force-free another capsule surface, desyncing its refcount and
     // invalidating its sid out from under it.
     if attach_map::lookup(pid, handle).is_none() {
         return errno(EPERM);

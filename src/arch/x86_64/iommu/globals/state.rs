@@ -23,7 +23,7 @@ pub(crate) const FIRST_DYNAMIC_DOMAIN_ID: u64 = 1;
 
 pub(crate) struct DomainSlot {
     pub used: bool,
-    /// Physical address of this domain's second-level root table. Zero
+    /// Physical address of this domain second-level root table. Zero
     /// while the slot is free: a domain with no root confines nothing,
     /// so the two are set and cleared together.
     pub root: u64,

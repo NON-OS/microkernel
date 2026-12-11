@@ -21,18 +21,18 @@ use spin::Mutex;
 
 use crate::process::core::Pid;
 
-/// pid -> (parent, status, the order it was kept in, whether a thread's).
+/// pid -> (parent, status, the order it was kept in, that of whether a thread).
 static REAP_LOG: Mutex<BTreeMap<Pid, (Pid, i32, u64, bool)>> = Mutex::new(BTreeMap::new());
 static KEPT: core::sync::atomic::AtomicU64 = core::sync::atomic::AtomicU64::new(0);
 const REAP_LOG_CAP: usize = 64;
 
-/// Keep `pid`'s status for its parent, evicting to stay inside the cap. An
+/// Keep `pid` status for its parent, evicting to stay inside the cap. An
 /// install or removal init ran with this pid is marked finished here too.
 ///
-/// Full, it lets go of a thread's status before a process's, the one kept
-/// longest first. It used to drop the lowest pid: a process's threads take
+/// Full, it lets go of a thread status before those of a process, the one kept
+/// longest first. It used to drop the lowest pid: the threads of a process take
 /// pids above its own, so a child whose workers ended just before it was the
-/// first to go, and its parent's MkWait found no child (the upstream std test
+/// first to go, and the MkWait of its parent found no child (the upstream std test
 /// shared_chan_stress, on a boot).
 pub(super) fn record(pid: Pid, parent: Pid, code: i32, thread: bool) {
     #[cfg(feature = "microkernel-setup-wizard")]

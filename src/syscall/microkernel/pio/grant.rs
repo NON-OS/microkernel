@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `MkPioGrant`. Translate the syscall arguments into a broker
-//! PIO grant request, write the result back into the caller's
+//! PIO grant request, write the result back into the caller
 //! buffer, and roll the grant back if that copy fails.
 
 use core::mem::size_of;

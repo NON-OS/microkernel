@@ -23,7 +23,7 @@ pub(super) fn gate_call() -> Result<u32, DriverNvmeError> {
     };
     /*
      * The same authority as the virtio-blk client: a driver, or the holder of
-     * the store (vfs persisting packages), or the data volume's own I/O
+     * the store (vfs persisting packages), or the data volume I/O
      * (block_device::volume_rule). Without
      * the second, a machine whose only disk sat behind this controller
      * refused every store write from vfs and every data volume read.

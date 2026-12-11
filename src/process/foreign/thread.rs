@@ -29,7 +29,7 @@ use crate::syscall::microkernel::errnos::{
 /// `from` is zero, or the thread of that guest parked in the call that asked
 /// for this one. Given, the new thread starts on a copy of its registers, as a
 /// Linux clone child does: zero in the return register, the stack and entry
-/// given here, and the parent's thread pointer unless `tls` names another. Go
+/// given here, and the thread pointer of the parent unless `tls` names another. Go
 /// hands the child its function and its thread state in registers and calls
 /// through them, so a child started on fresh registers called address zero.
 pub fn sys_foreign_thread(pid: u64, entry: u64, rsp: u64, tls: u64, from: u64) -> i64 {
@@ -99,7 +99,7 @@ pub fn sys_foreign_thread(pid: u64, entry: u64, rsp: u64, tls: u64, from: u64) -
 /*
  * The registers and thread pointer of the thread that asked. It must be one
  * this caller supervises, in the same thread group as `pid`: a copy across
- * groups would hand one guest another's register contents. It must also be
+ * groups would hand one guest the register contents of another. It must also be
  * parked in a call, since only then are its registers held aside.
  */
 fn parked_parent(caller: u32, pid: u32, raw: u64) -> Result<(SavedUser, u64), i64> {

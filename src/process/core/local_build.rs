@@ -36,10 +36,10 @@ pub fn current_is_local_build() -> bool {
     current_pid().map_or(true, is_local_build)
 }
 
-/// `pid`'s file root: Some(None) for the whole store, Some(Some(root)) for a
+/// `pid` file root: Some(None) for the whole store, Some(Some(root)) for a
 /// process held to one, None when there is no such process, which the file
 /// service refuses rather than reads as unrooted. A process that has ended
-/// has no root either: its pid is on its way to being someone else's.
+/// has no root either: its pid is on its way to being that of someone else.
 pub fn file_root(pid: u32) -> Option<Option<String>> {
     let p = PROCESS_TABLE.find_by_pid(pid)?;
     if matches!(*p.state.lock(), ProcessState::Zombie(_) | ProcessState::Terminated(_)) {
@@ -60,7 +60,7 @@ pub fn mark_local_build(pid: u32, root: Option<String>) {
 
 /// A program this machine built stays held to its peer list and its file
 /// root on every thread: both are copied before the thread is published,
-/// and both were set before the process's first instruction, so no thread
+/// and both were set before the first instruction of the process, so no thread
 /// it makes can see them unset.
 pub(super) fn inherit(thread: &ProcessControlBlock, parent: &ProcessControlBlock) {
     thread.local_build.store(parent.local_build.load(Ordering::Acquire), Ordering::Release);

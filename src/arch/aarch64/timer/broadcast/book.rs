@@ -20,7 +20,7 @@
 //! Each operation returns the compare value the timer must hold from now
 //! on: the earliest deadline of any CPU still asleep, or `None` to leave it
 //! off. The caller writes exactly that under the same lock, so the timer
-//! never holds a value later than some sleeper's deadline.
+//! never holds a value later than the deadline of some sleeper.
 
 /// A CPU outside the book. It is never handed a timer-stop state, since
 /// nothing here could wake it.

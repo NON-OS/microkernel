@@ -26,7 +26,7 @@ use super::super::error::VolumeError;
 use super::name::{is_kept, mark_of, record_of};
 use crate::fs::blockfs::{self, BlockFsError, BlockFsMount};
 
-/* Refuse `what` on `path` when the file there is the import path's. */
+/* Refuse `what` on `path` when the file there is that of the import path. */
 pub(in super::super) fn guard(
     key: &[u8; 32],
     mount: &BlockFsMount,

@@ -17,7 +17,7 @@
 //! Read-only snapshot of the live LAPIC surface, for the SMP bring-up path.
 //! This module is the single owner of the LAPIC mode and register base; the
 //! arch-side IPI code adopts these values instead of re-deriving them, so both
-//! stacks always agree on how the current CPU's LAPIC is reached.
+//! stacks always agree on how the LAPIC of the current CPU is reached.
 
 use core::sync::atomic::Ordering;
 
@@ -33,7 +33,7 @@ pub fn lapic_state() -> Option<(bool, u64)> {
     Some((LAPIC_X2.load(Ordering::Acquire), LAPIC_BASE.load(Ordering::Acquire)))
 }
 
-/// This CPU's LAPIC ID, read through the proven register path (MMIO in
+/// The LAPIC ID of this CPU, read through the proven register path (MMIO in
 /// xAPIC mode, the APIC-ID MSR in x2APIC mode). Returns None before the
 /// LAPIC is initialised. The xAPIC register carries the ID in bits 24..31;
 /// the x2APIC MSR carries the full 32-bit ID with no shift.

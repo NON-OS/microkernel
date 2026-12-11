@@ -55,7 +55,7 @@ impl PageAttributes {
 
         // Execute permission never crosses the privilege boundary, whatever
         // `execute` asks for: EL1 must not run user pages and EL0 must not run
-        // kernel pages. Within a page's own level, `execute` decides.
+        // kernel pages. Within the level of a page, `execute` decides.
         if self.user || !self.execute {
             bits |= PTE_PXN;
         }

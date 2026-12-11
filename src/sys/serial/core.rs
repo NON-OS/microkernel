@@ -69,7 +69,7 @@ pub fn write_byte(ch: u8) {
 /*
 The same byte to the console alone, not into the tail MkLogTail hands back
 (tail.rs): for a secret meant for the person at the machine and no capsule,
-such as a developer root's confirmation code (print::line_unkept).
+such as the confirmation code of a developer root (print::line_unkept).
 */
 pub(super) fn write_byte_unkept(ch: u8) {
     super::column::note(ch);
@@ -97,7 +97,7 @@ pub fn is_available() -> bool {
 }
 
 /*
-The fatal path's line (fatal.rs): the lock if it frees in a bounded time,
+The line of the fatal path (fatal.rs): the lock if it frees in a bounded time,
 written either way. On aarch64 with the MMU off the lock is not touched at
 all: its word is Device memory then, and exclusive access to Device memory
 is not guaranteed to work.

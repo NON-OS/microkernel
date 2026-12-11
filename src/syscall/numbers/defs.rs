@@ -174,7 +174,7 @@ pub enum SyscallNumber {
     MkTpmOwner = crate::syscall::abi::tag4(b"MTOW"),
     /// What the keyring needs to release a forge credential to a workbench member.
     MkWorkbenchOf = crate::syscall::abi::tag4(b"MWBO"),
-    /// The desktop shell asks the person, on the kernel's consent strip, for a workbench widening.
+    /// The desktop shell asks the person, on the consent strip of the kernel, for a workbench widening.
     MkWorkbenchConsent = crate::syscall::abi::tag4(b"MWBC"),
     MkAppLaunch = crate::syscall::abi::tag4(b"MAPL"),
     MkAppInstallStatus = crate::syscall::abi::tag4(b"MAIS"),

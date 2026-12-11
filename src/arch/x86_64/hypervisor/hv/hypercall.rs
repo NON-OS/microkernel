@@ -18,7 +18,7 @@
  * Issuing a hypercall. The hypercall MSR is enabled with a page, which the
  * hypervisor fills with the instruction for this CPU; the call is that
  * instruction issued here, VMCALL on Intel and VMMCALL on AMD and Hygon,
- * so no kernel page is ever made executable for the hypervisor's code.
+ * so no kernel page is ever made executable for the code of the hypervisor.
  */
 
 use core::arch::asm;
@@ -28,7 +28,7 @@ use crate::arch::x86_64::cpu::cpuid;
 
 static AMD: AtomicBool = AtomicBool::new(false);
 
-/// "Auth" of AuthenticAMD and "Hygo" of HygonGenuine, CPUID 0's EBX.
+/// "Auth" of AuthenticAMD and "Hygo" of HygonGenuine, CPUID 0 EBX.
 const EBX_AMD: u32 = 0x6874_7541;
 const EBX_HYGON: u32 = 0x6F67_7948;
 

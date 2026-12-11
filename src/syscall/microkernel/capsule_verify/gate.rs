@@ -25,7 +25,7 @@ pub(super) fn check(manifest: &CapsuleManifest, elf: &[u8], trailer: &[u8]) -> R
         return Err(ERRNO_ACCES);
     }
     // This path answers "would this verify". The registry is filled from the
-    // spawn path, which has a pid; a supervisor's family keeps the measurement.
+    // spawn path, which has a pid; the family of a supervisor keeps the measurement.
     match verify_capsule_attestation(trailer, elf, manifest.required_caps) {
         Ok(p) => {
             crate::process::foreign::seal::measured(&p.measurement, PUBLISHER);

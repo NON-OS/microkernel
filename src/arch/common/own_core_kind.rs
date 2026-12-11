@@ -16,7 +16,7 @@
 
 use crate::smp::topology::CoreKind;
 
-/// This CPU's core kind on a part whose cores differ, read on that CPU.
+/// The core kind of this CPU on a part whose cores differ, read on that CPU.
 ///
 /// x86_64: Intel hybrid parts, through CPUID. aarch64 and riscv64 report
 /// none: no board the kernel supports there mixes core kinds.

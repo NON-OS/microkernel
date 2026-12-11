@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The apps and tools this kernel image's own spawn sites declare,
+//! The apps and tools the spawn sites of this kernel image declare,
 //! with their namespaces, reserved as baked_names.rs says.
 
 pub(crate) const APPS: &[(&str, &str)] = &[
@@ -37,7 +37,7 @@ pub(crate) const APPS: &[(&str, &str)] = &[
     ("app.prove.job", ""),
     ("app.settings", "systems.nonos.app.settings"),
     ("app.setup_wizard", "systems.nonos.app.setup_wizard"),
-    // The SimpleX window, which a Linux run's served endpoint is held to
+    // The SimpleX window, which the served endpoint of a Linux run is held to
     // (services/registry/serves.rs).
     ("app.simplex", "systems.nonos.app.simplex"),
     ("app.store", "systems.nonos.app.store"),

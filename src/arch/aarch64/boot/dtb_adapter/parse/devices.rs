@@ -26,7 +26,7 @@ use crate::arch::fdt::Fdt;
 
 /// The devices boot reaches before any driver. With a tree in hand, what it
 /// does not describe is absent: PCI and the RTC go to zero instead of
-/// keeping virt's addresses for a board that may not have them.
+/// keeping the addresses of the virt for a board that may not have them.
 pub(super) fn populate(fdt: &Fdt, info: &mut BootInfo) -> Result<(), &'static [u8]> {
     // No UART we drive keeps the default: a guess at the console costs less
     // than a boot with none.
@@ -42,14 +42,14 @@ pub(super) fn populate(fdt: &Fdt, info: &mut BootInfo) -> Result<(), &'static [u
     let pci = find_pci(fdt).map_err(describe)?.unwrap_or_default();
     info.pci_ecam_base = pci.ecam_base;
     crate::arch::aarch64::dma::coherent::note_pci(pci.dma_coherent);
-    // Today's accessor reads bus 0 at the window base. A window that starts
+    // The accessor of Today reads bus 0 at the window base. A window that starts
     // at a later bus waits for the ECAM registry, which takes the start bus.
     info.pci_ecam_size = if pci.bus_start == 0 { pci.ecam_size } else { 0 };
     info.pci_io_cpu_base = pci.io_cpu_base;
     info.pci_io_port_base = pci.io_port_base;
     info.pci_io_size = pci.io_size;
     info.pci_bus_start = pci.bus_start;
-    // Before enumeration, which records each function's INTx line from it.
+    // Before enumeration, which records the INTx line of each function from it.
     if let Some(map) = crate::arch::fdt::find::pci::interrupt_map(fdt).map_err(describe)? {
         crate::arch::aarch64::pci_intx::describe(map);
     }
@@ -67,8 +67,8 @@ pub(super) fn populate(fdt: &Fdt, info: &mut BootInfo) -> Result<(), &'static [u
     if let Some(unit) = smmu::find(fdt).map_err(describe)? {
         info.smmu = Some((unit, smmu::pci_iommu_map(fdt).map_err(describe)?));
     }
-    // So would a malformed msi-map: a function's messages would carry
-    // another's device id, and reach the capsule that holds that one.
+    // So would a malformed msi-map: the messages of a function would carry
+    // another device id, and reach the capsule that holds that one.
     info.msi = pci_msi_map(fdt).map_err(describe)?;
     Ok(())
 }

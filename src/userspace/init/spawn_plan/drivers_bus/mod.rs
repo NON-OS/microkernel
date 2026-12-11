@@ -25,7 +25,7 @@ pub(super) fn spawn() {
 }
 
 // Before the I2C driver: the GPIO capsule claims the controllers whose
-// pins the touchpad's interrupt runs through.
+// pins the touchpad interrupt runs through.
 #[cfg(feature = "nonos-capsule-driver-gpio")]
 fn spawn_gpio() {
     use crate::hardware::gpio_capsule as c;

@@ -45,7 +45,7 @@ pub fn sys_foreign_exec(pid: u64, entry: u64, rsp: u64) -> i64 {
     if super::trap_table::parked_nr(pid) == Some(super::frame::NR_INTERRUPTED) {
         return ERRNO_NOENT;
     }
-    /* Read while the stack is the supervisor's alone, applied once it runs. */
+    /* Read while the stack is the supervisor alone, applied once it runs. */
     let name = supervised_asid(caller, u64::from(pid))
         .ok()
         .and_then(|(asid, _held)| super::guest_name::from_stack(asid, rsp));

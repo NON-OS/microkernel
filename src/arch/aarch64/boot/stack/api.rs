@@ -17,7 +17,7 @@
 use super::{register, state};
 use crate::arch::aarch64::mmu;
 
-/// The top of CPU `cpu_id`'s stack: in the stack window, where the 32 KiB
+/// The top of CPU `cpu_id` stack: in the stack window, where the 32 KiB
 /// above the slot is never mapped, once the window exists, and on the
 /// bank in the image before.
 pub fn get_kernel_stack(cpu_id: usize) -> Option<u64> {
@@ -37,7 +37,7 @@ pub fn boot_cpu_onto_window(arg: *const (), f: extern "C" fn(*const ()) -> !) ->
     l.str(b" CPU stacks of ").dec(mmu::STACK_SIZE / 1024).str(b" KiB, ");
     l.dec((mmu::STACK_SLOT - mmu::STACK_SIZE) / 1024).str(b" KiB unmapped above each; boot CPU to ");
     l.hex(top).end();
-    // SAFETY: slot 0 is the boot CPU's, mapped by the window and run on by
+    // SAFETY: slot 0 is that of the boot CPU, mapped by the window and run on by
     // nothing else; the caller keeps `arg` alive without its own frame.
     unsafe { register::run_on(top, arg, f) }
 }

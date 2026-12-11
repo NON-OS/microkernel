@@ -20,7 +20,7 @@ use crate::kernel_core::surface_registry::SurfaceDescriptor;
 
 static DISPLAY_MODE_LOGGED: AtomicBool = AtomicBool::new(false);
 
-// The first registered surface is the GPU driver's scanout, so its geometry is
+// The first registered surface is the scanout of the GPU driver, so its geometry is
 // the real display mode. Log it once so every boot proves what resolution the
 // machine actually came up in.
 pub(super) fn log_display_mode(desc: &SurfaceDescriptor) {

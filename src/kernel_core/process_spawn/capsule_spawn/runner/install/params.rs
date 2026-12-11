@@ -36,10 +36,10 @@ pub(crate) struct InstallParams<'a> {
      * caller. `None` preserves the default (caller-as-parent) behavior.
      */
     pub on_behalf_of: Option<AttestedParent>,
-    /// What the gate proved, the capsule's namespace and whether it is the
-    /// system's own, all recorded before the pid can run.
+    /// What the gate proved, the namespace of the capsule and whether it is the
+    /// system, all recorded before the pid can run.
     pub gate: &'a Preflighted,
-    /// The process's arguments, set before it is queued to run (admit.rs).
+    /// The arguments of the process, set before it is queued to run (admit.rs).
     pub argv: Option<Vec<String>>,
     /// Where its stdout goes and its stdin comes from (process::stdio_route),
     /// set with its arguments.

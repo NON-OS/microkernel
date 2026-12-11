@@ -26,7 +26,7 @@ impl PagingManager {
         }
         // Adopt whatever table the boot path left installed. The low bits of
         // the root register carry an ASID or PCID rather than address, so they
-        // are masked off the same way a descriptor's are.
+        // are masked off the same way a descriptor are.
         self.active_page_table = Some(PhysAddr::new(descriptor::address(read_root())));
         let mut l = crate::sys::serial::Line::new();
         l.str(b"[VM] adopted root ").hex(descriptor::address(read_root())).end();

@@ -33,7 +33,7 @@ adding to the offset, so no offset, however large, can wrap past the check. */
 impl RemapUnit {
     /// # Safety
     /// `base_va` must be a live mapping of `UNIT_WINDOW` uncached bytes over
-    /// the unit's `base_pa`, valid for as long as this value is used.
+    /// the unit `base_pa`, valid for as long as this value is used.
     pub const unsafe fn from_mapped(base_va: u64, base_pa: u64) -> Self {
         Self { base_va, base_pa }
     }

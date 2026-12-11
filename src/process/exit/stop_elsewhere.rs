@@ -19,7 +19,7 @@ use crate::process::core::Pid;
 /*
  * Killed while another CPU runs it: that CPU would go on running its user
  * code, and holding its stack and tables, until its next tick. The IPI
- * raises that CPU's reschedule flag, and ends its halt if it waits in a
+ * raises that the reschedule flag of CPU, and ends its halt if it waits in a
  * yield; the scheduler there then switches away from a zombie rather than
  * back into it (see `preempt_current_process` and `perform_yield_inline`).
  */

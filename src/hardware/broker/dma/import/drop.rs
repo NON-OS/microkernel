@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Imports taken out by what ends them: the attach that held the frames, the
-//! device's release or revoke, the holder's exit. Each leaves the device's
+//! device release or revoke, the exit of the holder. Each leaves the device
 //! domain before the caller goes on to let the frames go.
 
 extern crate alloc;
@@ -25,7 +25,7 @@ use alloc::vec::Vec;
 use super::records::RECORDS;
 use super::table_rule::{take_where, Import};
 
-/// `pid` lets its attach of `handle` go: under the registry's gate.
+/// `pid` lets its attach of `handle` go: under the gate of the registry.
 pub fn drop_for_attach(pid: u32, handle: u64) {
     let gone = take_where(&mut RECORDS.lock(), |i| i.pid == pid && i.handle == handle);
     take_all(gone);
@@ -55,7 +55,7 @@ fn take_all(gone: Vec<Import>) {
     }
 }
 
-/// Out of the device's domain, the invalidation waited on; or, if the unit
+/// Out of the domain of the device, the invalidation waited on; or, if the unit
 /// will not confirm that, the frames kept from the allocator for good.
 pub(super) fn take_out(i: &Import) {
     if !crate::hardware::broker::confine::unmap(i.pid, i.iova, i.length, true) {

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Resolved from the `riscv,isa` string on the boot hart's cpu node.
+// Resolved from the `riscv,isa` string on the cpu node of the boot hart.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct IsaFlags {
     pub f: bool,

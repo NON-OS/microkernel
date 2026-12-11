@@ -23,7 +23,7 @@ use crate::arch::x86_64::iommu::tables::publish::publish;
 use crate::arch::x86_64::iommu::tables::view::Frame;
 use crate::arch::x86_64::iommu::types::{DomainId, SourceId, VtdError};
 
-/// Point one device at a domain's second-level tables. `address_width` is the
+/// Point one device at a domain second-level tables. `address_width` is the
 /// AGAW encoding, not a bit count. The present bit is written last, so a unit
 /// reading concurrently sees the old state or a complete new one.
 pub fn set_context(

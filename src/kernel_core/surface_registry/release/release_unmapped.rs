@@ -21,8 +21,8 @@ use crate::kernel_core::surface_registry::types::{decode_handle, SurfaceHandle};
 /*
  * Free the slot of a surface `owner` unmapped whole, once no other process
  * maps it (`pin/unmap_rule.rs`). Only a slot `handle` still names, still
- * `owner`'s and already without frames is freed, so a slot reused by a
- * later register is never touched. the project's own attach record goes with
+ * `owner` and already without frames is freed, so a slot reused by a
+ * later register is never touched. the attach record of the project goes with
  * it, so a present through the old handle is refused instead of reading
  * pages that are no longer mapped.
  */

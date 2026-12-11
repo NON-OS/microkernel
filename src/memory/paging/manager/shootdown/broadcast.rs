@@ -21,9 +21,9 @@ pub(super) fn broadcast(va: VirtAddr, page_count: u32, asid: u32) {
     /*
      * The whole round runs masked. A holder of `SHOOTDOWN_LOCK` that took an
      * interrupt could be switched away, or could reach a flush from the
-     * handler, and every other cpu, this one's next thread included, would
+     * handler, and every other cpu, the next thread of this one included, would
      * spin on the lock with interrupts masked waiting for a round that no
-     * longer runs. The wait itself serves this cpu's own requests by hand,
+     * longer runs. The wait itself serves the requests of this cpu by hand,
      * so masking costs it nothing it needs to hear.
      */
     let done = crate::arch::run_without_interrupts(|| round(va, page_count, asid));

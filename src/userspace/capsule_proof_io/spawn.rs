@@ -47,7 +47,7 @@ pub fn spawn_proof_io_capsule() -> Result<(), SpawnError> {
         attestation_trailer: PROOF_IO_ATTESTATION_BYTES,
         target_triple: TARGET_TRIPLE,
         // Debug, optional in the manifest and granted only by a kernel built
-        // with `capsule-serial-debug`: the proof's one output is an MkDebug
+        // with `capsule-serial-debug`: the one output of the proof is an MkDebug
         // line, and step three checks MkDebug refuses a bad pointer, which
         // without Debug is refused for the capability first.
         requested_caps: Capability::IPC.bit()

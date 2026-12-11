@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Why an ACPI region request failed, for the syscall layer's errno.
+//! Why an ACPI region request failed, for the syscall layer errno.
 
 use super::rule::Refusal;
 
@@ -24,7 +24,7 @@ pub enum RegionError {
     Refused(Refusal),
     /// The capsule holds as many windows as the kernel will record.
     Full,
-    /// The MMIO window of the capsule's address space is used up.
+    /// The MMIO window of the address space of the capsule is used up.
     NoVaSpace,
     MapFailed,
     /// An access width other than 1, 2 or 4 bytes, or one not aligned to it.
@@ -36,6 +36,6 @@ pub enum RegionError {
     OtherSegment,
     /// The configuration access itself failed.
     Platform,
-    /// A port write that would set SLP_EN, the kernel's alone (`sleep_enable`).
+    /// A port write that would set SLP_EN, the kernel alone (`sleep_enable`).
     SleepEnable,
 }

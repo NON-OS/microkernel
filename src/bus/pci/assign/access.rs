@@ -16,7 +16,7 @@
 
 //! Config space access for the assignment pass.
 //!
-//! Routed through the driver layer's accessor rather than the port pair, which
+//! Routed through the driver layer accessor rather than the port pair, which
 //! only exists on x86_64. That accessor picks ECAM or the ports depending on
 //! what the platform published, so this reads real config space on a board
 //! that has no I/O ports at all.

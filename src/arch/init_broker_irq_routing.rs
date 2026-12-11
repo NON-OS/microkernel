@@ -18,15 +18,15 @@
 /// many were installed.
 ///
 /// x86_64 reads the ACPI tables and fills in IO-APIC redirection entries, so the
-/// count is the work done. aarch64's lines were routed when the GIC came up;
+/// count is the work done. the lines of aarch64 were routed when the GIC came up;
 /// what is left is the MSI controller, whose tables need memory that did not
 /// exist then. Without one PCI keeps INTx, which is not a failed stage.
 pub(crate) fn init_broker_irq_routing() -> Result<usize, ()> {
     #[cfg(target_arch = "x86_64")]
     {
         let routed = crate::arch::x86_64::interrupt::ioapic::init_from_acpi();
-        // The IO-APIC's entries exist from here, and not at the broker's
-        // seeding, so the power button's SCI line can be masked only now.
+        // The entries of the IO-APIC exist from here, and not at the broker
+        // seeding, so the SCI line of the power button can be masked only now.
         match routed {
             Ok(_) => crate::hardware::broker::acpi::arm_power_button(),
             Err(()) => crate::sys::serial::println(

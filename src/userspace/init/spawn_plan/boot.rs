@@ -27,7 +27,7 @@ pub(super) fn capsule(
     spawn_fn: fn() -> Result<(), SpawnError>,
     state_fn: fn() -> &'static CapsuleState,
 ) {
-    /* Once a boot: the plan's later walks (`late`) spawn only what is new. */
+    /* Once a boot: the later walks of the plan (`late`) spawn only what is new. */
     if !TRIED.lock().first(name) {
         return;
     }

@@ -25,7 +25,7 @@ use crate::memory::paging::types::PagePermissions;
 ///
 /// Each 4 KiB page of the span is translated on its own and must be a
 /// present 4 KiB leaf granting USER and WRITE; the bytes for it are written
-/// into that page's frame and no further. A 2 MiB or 1 GiB block is no 4 KiB
+/// into the frame of that page and no further. A 2 MiB or 1 GiB block is no 4 KiB
 /// leaf (leaf_in_asid returns None for one), so a block mapping is refused
 /// rather than written through: the frame-bound below holds only for a
 /// 4 KiB frame. A page that fails refuses the rest of the store, and the
