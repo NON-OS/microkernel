@@ -20,7 +20,7 @@
 
 use core::sync::atomic::Ordering;
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 use crate::ip_client::{read_ipv4, ConfigError};
 use crate::state::STATE;
@@ -36,7 +36,7 @@ const IP_NAME: &str = "net.ip";
 pub fn run() -> Result<(), SetupError> {
     let mut port: u32 = 0;
     let mut pid: u32 = 0;
-    let rc = mk_service_lookup(IP_NAME.as_ptr(), IP_NAME.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(IP_NAME.as_ref(), Some(&mut port), Some(&mut pid));
     if rc != 0 {
         return Err(SetupError::IpNotFound);
     }
