@@ -482,29 +482,22 @@ def smp.types.CpuStats.impl.current_pid
   (self : smp.types.CpuStats) : Result Std.U32 := do
   ok self.current_pid
 
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuStats}::utilization]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 263:4-268:5
-    Visibility: public -/
-def smp.types.CpuStats.utilization
-  (self : smp.types.CpuStats) : Result F64 := do
-  sorry
-
 /-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::SmpStats}::cpu_count]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 273:4-275:5
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 265:4-267:5
     Visibility: public -/
 def smp.types.SmpStats.impl.cpu_count
   (self : smp.types.SmpStats) : Result Std.Usize := do
   ok self.cpu_count
 
 /-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::SmpStats}::cpus_online]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 278:4-280:5
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 270:4-272:5
     Visibility: public -/
 def smp.types.SmpStats.impl.cpus_online
   (self : smp.types.SmpStats) : Result Std.Usize := do
   ok self.cpus_online
 
 /-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::SmpStats}::bsp_apic_id]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 283:4-285:5
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 275:4-277:5
     Visibility: public -/
 def smp.types.SmpStats.impl.bsp_apic_id
   (self : smp.types.SmpStats) : Result Std.U32 := do

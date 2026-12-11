@@ -258,14 +258,6 @@ impl CpuStats {
     pub fn current_pid(&self) -> u32 {
         self.current_pid
     }
-
-    /// Calculate utilization
-    pub fn utilization(&self) -> f64 {
-        if self.total_cycles == 0 {
-            return 0.0;
-        }
-        1.0 - (self.idle_cycles as f64 / self.total_cycles as f64)
-    }
 }
 
 impl SmpStats {
