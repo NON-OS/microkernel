@@ -54,3 +54,32 @@ mod clock_scale;
 mod clock_epoch_tests;
 #[cfg(test)]
 mod clock_tests;
+
+// The bump of the admin push: the kernel bump and errno mapping, with the
+// the clock page of kernel standing in as one test page.
+#[cfg(test)]
+#[path = "../../../src/sys"]
+mod sys {
+    pub(crate) mod clock {
+        #[path = "../../../userland/launch_proofs/src/policy_bump_page.rs"]
+        pub(crate) mod page;
+    }
+    pub(crate) mod policy {
+        pub(crate) mod bump;
+        pub(crate) mod push {
+            mod error;
+            pub(crate) use error::PolicyPushError;
+        }
+        pub(crate) use push::PolicyPushError;
+    }
+}
+#[cfg(test)]
+#[path = "../../../src/syscall/dispatch/router/admin"]
+mod admin {
+    mod errno;
+    mod policy_push {
+        mod map_err;
+        #[path = "../../../../../../userland/launch_proofs/src/policy_bump_tests.rs"]
+        mod policy_bump_tests;
+    }
+}

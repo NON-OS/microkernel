@@ -8711,8 +8711,8 @@
    ".cargo",
    "src/kernel_core/process_spawn/capsule_spawn/launch_trace",
    "src/security/admission_cache",
-   "src/sys/clock/core/scale.rs",
-   "src/sys/clock/page/layout.rs",
+   "src/sys",
+   "src/syscall/dispatch/router/admin",
    "userland/launch_proofs",
    "userland/libc/src/time/clock_page.rs"
   ],

@@ -35,10 +35,9 @@ fn values(hz: u64, boot: u64) -> k::Values {
 
 #[test]
 fn reader_and_writer_share_one_layout() {
-    assert_eq!(
-        (k::MAGIC, k::VERSION, k::W_MAGIC, k::W_VERSION, k::W_SEQ, k::W_FLAGS, k::W_HZ, k::W_BOOT_COUNT, k::WORDS),
-        (r::MAGIC, r::VERSION, r::W_MAGIC, r::W_VERSION, r::W_SEQ, r::W_FLAGS, r::W_HZ, r::W_BOOT_COUNT, r::WORDS)
-    );
+    assert_eq!((k::MAGIC, k::VERSION, k::WORDS), (r::MAGIC, r::VERSION, r::WORDS));
+    assert_eq!((k::W_MAGIC, k::W_VERSION, k::W_SEQ), (r::W_MAGIC, r::W_VERSION, r::W_SEQ));
+    assert_eq!((k::W_FLAGS, k::W_HZ, k::W_BOOT_COUNT), (r::W_FLAGS, r::W_HZ, r::W_BOOT_COUNT));
     assert_eq!(k::FLAG_USER_COUNTER, r::FLAG_USER_COUNTER);
     assert_eq!(k::W_APPEARANCE, r::W_APPEARANCE);
 }
