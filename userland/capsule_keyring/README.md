@@ -6,9 +6,9 @@
 capsules that own them, holds the wallet Ethereum and NOX keys, signs with
 them, and seals the account of the wallet into a vault record that survives a reboot.
 It ships and is spawned at init; it is not parked. The capsule catalog is
-[docs/using/apps.md](../../docs/using/apps.md),
+[docs/handbook/apps/capsule-catalog.md](../../docs/handbook/apps/capsule-catalog.md),
 and the wallet page is
-[docs/using/wallet.md](../../docs/using/wallet.md).
+[docs/handbook/apps/wallet.md](../../docs/handbook/apps/wallet.md).
 
 ```text
 client capsule (wallet, login, ...)
@@ -212,6 +212,41 @@ filesystem, network, admin or debug capability, and no Keyring bit. The kernel
 installs the mask from the verified manifest at spawn; the capsule cannot widen
 it.
 
+## Developer key
+
+A development seal builds the keyring with the `dev-publish` feature
+(`CAPSULE_DEV_CARGO_FEATURES` in `Capsule.mk`), and only that build has the
+developer key code (`src/devkey`, compiled in by `main.rs` and routed by
+`server/dispatch.rs` under the feature). A release keyring has no signing
+path: it answers ops 60 and 61 as any op it does not know. Their frames, for
+the keyring and the Terminal both, are `userland/nonos_devkey`.
+
+- The key is Ed25519. Its seed is BLAKE3 `derive_key` of the keyring machine
+  root under the context `NONOS keyring developer key v1`, which no other
+  derivation in the tree uses, so it is the same key on every boot of this
+  machine and no other capsule or machine can derive it. Nothing keeps it:
+  it is derived for one op and the root and the private half are wiped
+  after. Its id is BLAKE3-256 of the public key.
+- Only a Terminal (`app.terminal` to `app.terminal.3`, the name the registry
+  says the kernel-stamped sender serves) may ask, and the body names the
+  sender pid. No other op opens to a Terminal.
+- `OP_DEV_KEY` (60) answers the 32-byte public key. It signs nothing.
+- `OP_DEV_PUBLISH` (61) takes a proposal from `nonos dev publish`, checks it
+  strictly (`nonos_dev_listing::summary`: one entry document of this key,
+  under `community.`, one release, unsigned), and refuses with EACCES
+  before anything is signed. Publishing waits for the kernel to ask the
+  person on its own strip, naming the app, the release and the digest,
+  with a code typed back and the decision recorded by the kernel. Until
+  then no listing is sealed; `src/devkey/publish.rs` takes that answer as
+  one call, and seals only on a yes.
+- The index serial is the keyring own: `max(now_ms, last + 1)`. The last
+  one given restarts each boot, so the Agora must refuse a listing whose
+  serial is not above the last it holds for that key.
+
+Open: consent per signature on the kernel strip; the caller identity by its
+measured capsule, not the registry name alone; rotation, a new key under
+`v2` with a revocation note the Agora honours, which does not exist yet.
+
 ## Privacy and persistence
 
 Key records live only in capsule memory and are gone at reboot. The one
@@ -309,6 +344,7 @@ by the wallet, not here. The capsule serves no on-disk key file.
 
 - Build: `make -B nonos-mk-keyring`; sign through the shared capsule rules.
 - Host proofs: `userland/wallet_proofs` (`keyring_lock_tests.rs` for the lock
-  verifier and its gate) and `userland/lock_proofs`.
+  verifier and its gate), `userland/lock_proofs` and `userland/devkey_proofs`
+  for the developer key.
 - Static gate: `bash nonos-ci/run-static-checks.sh`, including the mirror
   capability check.

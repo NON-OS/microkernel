@@ -22,3 +22,5 @@ nonos_lock = { path = "../nonos_lock" }
 nonos_gitcred = { path = "../nonos_gitcred" }
 # The allowance wire the allowance ops name of the keyring (allowance_callers.rs).
 nonos_allowance = { path = "../nonos_allowance" }
+# The developer key ops the keyring op table lists (nonos_devkey wire).
+nonos_devkey = { path = "../nonos_devkey" }

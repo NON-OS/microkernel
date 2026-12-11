@@ -20,6 +20,8 @@
 extern crate alloc;
 
 mod allowance;
+#[cfg(feature = "dev-publish")]
+mod devkey;
 mod entropy;
 mod gitcred;
 mod lock;

@@ -37,4 +37,6 @@ pub(crate) mod words_own;
 mod zeroize;
 
 pub(crate) use caller::resolve_caller;
+#[cfg(feature = "dev-publish")]
+pub(crate) use registry::owner_of;
 pub use runner::run;

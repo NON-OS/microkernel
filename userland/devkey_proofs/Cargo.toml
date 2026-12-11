@@ -1,0 +1,26 @@
+# NONOS userland: devkey_proofs
+#
+# Host proofs of the keyring developer key (capsule_keyring/src/devkey):
+# its pure files compiled here by path, and the shipping handler, dispatch
+# and build switches held to their source.
+
+[package]
+name = "devkey_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nonos_ed25519 = { path = "../nonos_ed25519" }
+nonos_dev_listing = { path = "../nonos_dev_listing" }
+nonos_dev = { path = "../nonos_dev" }
+nonos_devkey = { path = "../nonos_devkey" }
+nonos_marketplace_abi = { path = "../marketplace_abi", features = ["canonical-encode"] }
+blake3 = { version = "=1.8.7", default-features = false, features = ["pure"] }
+
+[package.metadata.nonos]
+test-lane = true

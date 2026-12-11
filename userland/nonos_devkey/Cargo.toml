@@ -1,0 +1,19 @@
+# NONOS userland: nonos_devkey
+#
+# The keyring developer key ops on the wire, for the keyring that answers
+# them and the Terminal that asks: op numbers, request framing and reply
+# parsing. Pure and no_std.
+
+[package]
+name = "nonos_devkey"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+description = "Wire and client of the keyring developer key ops; no_std"
+
+[lib]
+crate-type = ["rlib"]
+
+[package.metadata.nonos]
+test-lane = true
