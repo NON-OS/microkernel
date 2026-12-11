@@ -14,6 +14,16 @@ design they change is in [design.md](design.md).
   class, 4 threads, six pairs: 18.71 to 19.22 tok/s (+2.7%, four
   faster), llama.cpp no-AMX build at 20.7-21.4 in the same loop.
 
+- **Q4_K multipliers widened by F16C when decoding.** The AVX-512 row
+  kernel takes the two f16 multipliers of each block from one `vcvtph2ps` in
+  place of the software `f16_to_f32`, twice a block. Widening f16 is
+  exact; F16C quiets a signalling NaN that the software keeps, but the
+  first multiply quiets it on both ways, so the output of every class is the
+  scalar class for all 65,536 f16 patterns in either place. tg128 on
+  the VNNI class, 4 threads, six pairs: 21.38 to 22.75 tok/s (+6.4%,
+  five faster), llama.cpp no-AMX build at 22.17 on average in the
+  same loop.
+
 ## Set aside
 
 Each was bit-exact and measured in interleaved pairs at pp2048 on an

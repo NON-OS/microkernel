@@ -62,6 +62,7 @@ mod predicted;
 mod prefix;
 mod prune;
 mod prune_top;
+mod q4k_halves;
 mod quant_golden;
 mod quant_k;
 mod quant_low;
