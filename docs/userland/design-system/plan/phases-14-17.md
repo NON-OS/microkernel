@@ -48,7 +48,7 @@ These steps follow [Display scale](../scaling.md).
 | 17.2 | The toolkit service unused theme operations, and `component_render`: a wire change, proposed to the maintainers first |
 | 17.3 | The start-up wait for the toolkit service: the maintainers decide |
 | 17.4 | Verification: every proofs crate, every touched crate `cargo check` against its baseline, `make nonos-mk-static` |
-| 17.5 | On the machine of a maintainer: `make nonos-mk-verify`, `nix flake check`, and the boot |
+| 17.5 | On a machine with the full toolchain: `make nonos-mk-verify`, `nix flake check`, and the boot |
 
 ## Done when
 
