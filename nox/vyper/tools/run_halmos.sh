@@ -25,6 +25,12 @@ out=$(halmos --function check_no_caller --storage-layout generic 2>&1 || true)
 line=$(grep -E "\[(PASS|FAIL|TIMEOUT|ERROR)\]" <<<"$out" | sed 's/\x1b\[[0-9;]*m//g' || true)
 echo "${line:-check_no_caller: no result}"
 grep -q "\[PASS\]" <<<"$line" || fail=1
+# NoxProofAnchor keeps the first anchoring of a triple: its nested map
+# keyed by symbolic words needs the generic layout.
+out=$(halmos --function check_first_anchor_kept --storage-layout generic 2>&1 || true)
+line=$(grep -E "\[(PASS|FAIL|TIMEOUT|ERROR)\]" <<<"$out" | sed 's/\x1b\[[0-9;]*m//g' || true)
+echo "${line:-check_first_anchor_kept: no result}"
+grep -q "\[PASS\]" <<<"$line" || fail=1
 # The equal shares of the proof bounty: storage keyed by symbolic recipients
 # needs the generic layout, and three recipients a loop bound of 4.
 shares=(check_shares_whole check_shares_equal check_shares_none)
@@ -35,5 +41,5 @@ for c in "${shares[@]}"; do
   grep -q "\[PASS\]" <<<"$line" || fail=1
   grep -q "loop unrolling bound" <<<"$out" && { echo "$c: not fully explored"; fail=1; }
 done
-[ "$fail" -eq 0 ] && echo "halmos: all $(( ${#checks[@]} + 1 + ${#shares[@]} )) checks passed"
+[ "$fail" -eq 0 ] && echo "halmos: all $(( ${#checks[@]} + 2 + ${#shares[@]} )) checks passed"
 exit "$fail"

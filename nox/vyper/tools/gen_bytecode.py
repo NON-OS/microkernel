@@ -18,6 +18,7 @@ CONTRACTS = [
     ("TEST_TOKEN", "tests/harness/token.vy"),
     ("BOND_REWARD_HARNESS", "tests/harness/bond_reward_harness.vy"),
     ("PROOF_SHARE_HARNESS", "tests/harness/proof_share_harness.vy"),
+    ("PROOF_ANCHOR", "src/NoxProofAnchor.vy"),
 ]
 
 
