@@ -80,7 +80,8 @@ fn the_band_is_opaque_and_its_marks_read_on_it() {
         assert!(contrast(on, BAND_ARGB) > contrast(MARK_OFF, BAND_ARGB), "mark {i} outshines off");
         assert!(lit[i + 1..].iter().all(|&o| o != on), "mark {i} has a colour of its own");
     }
-    assert!(MARK_OFF != BAND_ARGB && MARK_OFF >> 24 == 0xFF, "off is dim, not gone");
+    assert_ne!(MARK_OFF, BAND_ARGB, "off is dim, not gone");
+    assert_eq!(MARK_OFF >> 24, 0xFF, "off is dim, not gone");
     assert!(contrast(DMA_UNCONFINED, BAND_ARGB) >= 3.0, "the DMA line reads on the band");
     assert_eq!(token(SPLASH, "RED"), DMA_UNCONFINED, "the splash's line is the band's red");
 }
