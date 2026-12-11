@@ -20,5 +20,6 @@ mod machine_tests;
 mod mmu_tests;
 mod ram_map_tests;
 mod relocate_tests;
+mod slots_header_tests;
 mod slots_tests;
 mod start_tests;
