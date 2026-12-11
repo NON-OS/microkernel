@@ -27,7 +27,9 @@ a screendump of each art direction after --warm seconds. With --showcase
 --out is a directory: the desktop, each base app and the panels of the City,
 one judged screendump each with its mean frame time (showcase.py). With
 --direction NAME, one art direction: overview in two looks and a street frame
-(direction.py). It writes the result, the QEMU
+(direction.py). With --latency, the frame trace of the desktop turned on and the
+pointer moved: the spread of input posted to frame flipped (latency.py).
+It writes the result, the QEMU
 command, the serial log and the lines it read beside --out. Run it from the
 repository root."""
 
@@ -39,6 +41,7 @@ from .agora import run_agora
 from .recorder import run_recorder
 from .shots import run_shots
 from .direction import run_direction
+from .latency import run_latency
 from .run import run
 from .showcase import run_showcase
 
@@ -59,6 +62,7 @@ def main(argv=None):
     gate.add_argument("--shots", action="store_true", help="a screendump of each art direction")
     gate.add_argument("--direction", help="one art direction booted: neon-noir, phosphor or glacier; --out is a directory")
     gate.add_argument("--showcase", action="store_true", help="every base app and City panel; --out is a directory")
+    gate.add_argument("--latency", action="store_true", help="input posted to frame flipped, the pointer moved")
     p.add_argument("--peer-at", help="with --agora: a second worktree the other guest runs from")
     p.add_argument("--live", type=int, default=90, help="seconds on the live city before rewinding")
     args = p.parse_args(argv)
@@ -75,6 +79,8 @@ def main(argv=None):
             out = run_direction(args)
         elif args.showcase:
             out = run_showcase(args)
+        elif args.latency:
+            out = run_latency(args)
         else:
             out = run(args)
     except (TimeoutError, ValueError, RuntimeError) as e:
