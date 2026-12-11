@@ -365,7 +365,8 @@
    "nonos-boot-measure",
    "nonos-data/trust",
    "nonos-proof-verify",
-   "nonos-stark-enroll"
+   "nonos-stark-enroll",
+   "tools/nix/capsules.json"
   ],
   "md": [],
   "signed": []

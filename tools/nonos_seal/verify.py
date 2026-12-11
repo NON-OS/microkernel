@@ -60,9 +60,9 @@ def checks(step, tools, capsules_out, elf, kernel_trailer, efi, loader_trailer):
     for e in entries:
         step.run("python3", "scripts/check_declared_caps.py", capsules.elf(capsules_out, e),
                  "--manifest-caps", e["required_caps"], "--allow-missing")
-    say("  [D] every STARK membership proof, by the gate the kernel and loader run")
-    step.run(tools.enroll, "verify", capsules.CAPSULE_ROOT,
-             *[f"{e['required_caps']}:{capsules.elf(capsules_out, e)}:{e['trailer']}" for e in entries])
+    say("  [D] every STARK membership proof, by the gate the kernel and loader run, and the")
+    say("      enrolled slots exactly the shipped capsules")
+    step.run(tools.enroll, "verify-exact", capsules.CAPSULE_ROOT, *capsules.specs(capsules_out))
     step.run(tools.enroll, "verify-kernel", chain.KERNEL_ROOT, elf, kernel_trailer)
     step.run(tools.enroll, "verify-bootloader", chain.LOADER_ROOT, efi, loader_trailer)
 
