@@ -24,7 +24,8 @@ pub(super) struct Forced;
 
 impl Forced {
     pub(super) fn on() -> Self {
-        // SAFETY: eKisNonos <ekisanon@proton.me> - a thread-local int in the C.
+        // SAFETY: the function only stores its int argument in a
+        // thread-local int of the C; nothing is read through a pointer.
         unsafe { ffi::NONOS_mldsa65_force_random_failure(1) };
         Forced
     }
@@ -32,7 +33,8 @@ impl Forced {
 
 impl Drop for Forced {
     fn drop(&mut self) {
-        // SAFETY: eKisNonos <ekisanon@proton.me> - as above.
+        // SAFETY: the same int-only store to the C thread-local switch,
+        // turning the forced failure off again.
         unsafe { ffi::NONOS_mldsa65_force_random_failure(0) };
     }
 }

@@ -632,10 +632,6 @@ bare 1 userland/upstream-src/sd-1.0.0/src/input.rs
 bare 2 userland/upstream-src/sd-1.0.0/src/replacer/mod.rs
 bare 5 userland/virtio_transport_proofs/src/tests/mmio_tests.rs
 bare 1 userland/virtio_transport_proofs/src/tests/notify_tests.rs
-email 4 nonos-sign/src/algs/mldsa65/guard.rs
-email 1 nonos-sign/src/algs/mldsa65/keygen.rs
-email 2 nonos-sign/src/algs/mldsa65/test_hooks.rs
-email 1 nonos-sign/src/algs/mldsa65/tests.rs
 short 1 nonos-bootloader/src/arch/aarch64/caches/ops.rs
 short 1 nonos-bootloader/src/arch/aarch64/cpu/counter.rs
 short 1 nonos-bootloader/src/boot_entry/own_path.rs

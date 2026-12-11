@@ -37,7 +37,8 @@ pub fn random() -> Result<KeyPair, SignError> {
 /// Zero a secret with stores the compiler may not drop, even when the
 /// buffer is freed straight after.
 pub(super) fn wipe(buf: &mut [u8]) {
-    // SAFETY: eKisNonos <ekisanon@proton.me> - each pointer is a byte of `buf`.
+    // SAFETY: each pointer comes from iter_mut over `buf`, so it is a valid,
+    // aligned, exclusively borrowed byte for the volatile write.
     buf.iter_mut().for_each(|b| unsafe { std::ptr::write_volatile(b, 0) });
     std::sync::atomic::compiler_fence(std::sync::atomic::Ordering::SeqCst);
 }

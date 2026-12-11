@@ -26,7 +26,9 @@ use crate::algs::traits::Signer;
 fn zero_key() -> Vec<u8> {
     let _turn = PQ.lock().unwrap_or_else(|p| p.into_inner());
     let (mut pk, mut sk) = (vec![0u8; ffi::PUBLIC_KEY_BYTES], vec![0u8; ffi::SECRET_KEY_BYTES]);
-    // SAFETY: eKisNonos <ekisanon@proton.me> - buffers sized for the C, mode set under PQ.
+    // SAFETY: `pk` and `sk` are allocated at PUBLIC_KEY_BYTES and
+    // SECRET_KEY_BYTES, what the C writes; the zero mode is switched on and
+    // off while PQ is held, so no other caller sees it.
     unsafe {
         ffi::NONOS_mldsa65_deterministic_random(1);
         ffi::PQCLEAN_MLDSA65_CLEAN_crypto_sign_keypair(pk.as_mut_ptr(), sk.as_mut_ptr());
