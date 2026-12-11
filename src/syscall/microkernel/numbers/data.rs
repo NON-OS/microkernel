@@ -64,6 +64,8 @@ pub const SYS_TPM_VENDOR: u64 = tag4(b"MTPV");
 /// The person yes on the console before a receipt leaves: ask, then redeem.
 pub const SYS_SEND_CONSENT_ASK: u64 = tag4(b"MSCA");
 pub const SYS_SEND_CONSENT_REDEEM: u64 = tag4(b"MSCR");
+/// The send path takes the approval, once, for the digest it is sending.
+pub const SYS_SEND_CONSENT_TAKE: u64 = tag4(b"MSCT");
 /// This machine TPM-derived device secret, to the one capsule holding DeviceSecret.
 pub const SYS_DEVICE_SECRET: u64 = tag4(b"MDVS");
 /// The bootloader and the kernel slot of the device proof, to the same capsule.

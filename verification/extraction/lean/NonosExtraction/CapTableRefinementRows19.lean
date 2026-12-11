@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkAcpiPlatformDevice (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkAcpiPlatformDevice l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAcpiPlatformDevice)) := by
+  have e : Formal.lookupReq (tag .MkAcpiPlatformDevice) = some ((.and (.has 41) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkAcpiDeviceName (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkAcpiDeviceName l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAcpiDeviceName)) := by
@@ -81,13 +88,6 @@ theorem row_MkDeviceNode (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkDeviceNode l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkDeviceNode)) := by
   have e : Formal.lookupReq (tag .MkDeviceNode) = some ((.has 15) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkAcpiOscGrant (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkAcpiOscGrant l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAcpiOscGrant)) := by
-  have e : Formal.lookupReq (tag .MkAcpiOscGrant) = some ((.and (.has 41) .valid) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

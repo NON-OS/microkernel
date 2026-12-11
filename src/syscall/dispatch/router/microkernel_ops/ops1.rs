@@ -71,5 +71,6 @@ pub(super) fn matches(nr: SyscallNumber) -> bool {
             | MkTpmVendor
             | MkSendConsentAsk
             | MkSendConsentRedeem
+            | MkSendConsentTake
     )
 }

@@ -134,6 +134,7 @@ theorem is_allowed_is_the_model (t : Token) (h : t.expires_at_ms = none) (n : Sy
   | .MkTpmVendor => row_MkTpmVendor t h l
   | .MkSendConsentAsk => row_MkSendConsentAsk t h l
   | .MkSendConsentRedeem => row_MkSendConsentRedeem t h l
+  | .MkSendConsentTake => row_MkSendConsentTake t h l
   | .MkAttestPolicy => row_MkAttestPolicy t h l
   | .MkBootAttest => row_MkBootAttest t h l
   | .MkDeviceSecret => row_MkDeviceSecret t h l

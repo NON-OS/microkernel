@@ -19,7 +19,7 @@
 //! redeem with the code the person typed. The approval is the kernel to
 //! take at the send, those of never the caller. Needs AttestRead.
 
-use crate::syscall::{call_raw, N_MK_SEND_CONSENT_ASK, N_MK_SEND_CONSENT_REDEEM};
+use crate::syscall::{call_raw, N_MK_SEND_CONSENT_ASK, N_MK_SEND_CONSENT_REDEEM, N_MK_SEND_CONSENT_TAKE};
 
 /// 0 once the code is on the console; -11 (EAGAIN) when the kernel
 /// generator will not answer.
@@ -31,4 +31,11 @@ pub fn mk_send_consent_ask(digest: &[u8; 32]) -> i64 {
 /// and the ask is closed either way.
 pub fn mk_send_consent_redeem(digest: &[u8; 32], code: u32) -> i64 {
     call_raw(N_MK_SEND_CONSENT_REDEEM, [digest.as_ptr() as u64, u64::from(code), 0, 0, 0, 0])
+}
+
+/// The call of the send path, from the capsule carrying `digest` bytes off the
+/// machine: 0 once, for the digest the person approved; -1 (EPERM)
+/// otherwise. Needs Network.
+pub fn mk_send_consent_take(digest: &[u8; 32]) -> i64 {
+    call_raw(N_MK_SEND_CONSENT_TAKE, [digest.as_ptr() as u64, 0, 0, 0, 0, 0])
 }

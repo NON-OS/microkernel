@@ -63,6 +63,7 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
         | SyscallNumber::MkSendConsentRedeem => {
             caps.can_attest_read()
         }
+        SyscallNumber::MkSendConsentTake => caps.can_network(),
         /* The witness of the anonymous device proof, for nonos.prove alone. */
         SyscallNumber::MkDeviceSecret => caps.can_device_secret(),
         /* Its boot slots, which narrow down the release: for the prover alone too. */

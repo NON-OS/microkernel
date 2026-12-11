@@ -18,13 +18,16 @@
 //! code)`: the yes of the person, on the console, before a receipt leaves the
 //! machine (security::send_consent). The ask arms a code the kernel shows
 //! only on the console; the redeem is one try at it for that digest. The
-//! approval it makes is taken by the send path, not by the caller.
-//! AttestRead, as the quote of the receipt. ERRNO_INVAL for a null digest,
+//! approval it makes is taken by the send path, not by the caller:
+//! `MkSendConsentTake(digest_ptr)`, from the capsule that carries the bytes
+//! off the machine, once, for the digest it computed of them. Ask and
+//! redeem need AttestRead, as the quote of the receipt; take needs Network, as
+//! only a capsule that can send has a use for it. ERRNO_INVAL for a null digest,
 //! ERRNO_FAULT for one the caller cannot be read from, ERRNO_AGAIN when the
 //! generator will not answer, ERRNO_PERM for a wrong code or no ask open.
 
 use super::errnos::{ERRNO_AGAIN, ERRNO_FAULT, ERRNO_INVAL, ERRNO_PERM};
-use crate::security::send_consent::{ask, redeem, Digest};
+use crate::security::send_consent::{ask, redeem, take, Digest};
 
 fn digest(ptr: u64) -> Result<Digest, i64> {
     if ptr == 0 {
@@ -48,6 +51,14 @@ pub fn sys_send_consent_redeem(digest_ptr: u64, code: u64) -> i64 {
     };
     match digest(digest_ptr) {
         Ok(d) if redeem(d, answer) => 0,
+        Ok(_) => ERRNO_PERM,
+        Err(e) => e,
+    }
+}
+
+pub fn sys_send_consent_take(digest_ptr: u64) -> i64 {
+    match digest(digest_ptr) {
+        Ok(d) if take(d) => 0,
         Ok(_) => ERRNO_PERM,
         Err(e) => e,
     }

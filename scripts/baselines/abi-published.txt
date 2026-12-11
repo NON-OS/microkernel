@@ -239,6 +239,7 @@ syscalls.numbers MRSL 1280528973
 syscalls.numbers MSAT 1413567309
 syscalls.numbers MSCA 1094931277
 syscalls.numbers MSCR 1380143949
+syscalls.numbers MSCT 1413698381
 syscalls.numbers MSEW 1464161101
 syscalls.numbers MSFR 1380340557
 syscalls.numbers MSFW 1464226637

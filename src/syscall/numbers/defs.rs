@@ -88,6 +88,7 @@ pub enum SyscallNumber {
     MkTpmVendor = crate::syscall::abi::tag4(b"MTPV"),
     MkSendConsentAsk = crate::syscall::abi::tag4(b"MSCA"),
     MkSendConsentRedeem = crate::syscall::abi::tag4(b"MSCR"),
+    MkSendConsentTake = crate::syscall::abi::tag4(b"MSCT"),
     MkAttestPolicy = crate::syscall::abi::tag4(b"MAPY"),
     MkBootAttest = crate::syscall::abi::tag4(b"MBTA"),
     MkDeviceSecret = crate::syscall::abi::tag4(b"MDVS"),

@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkTpmOwner (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkTpmOwner l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkTpmOwner)) := by
+  have e : Formal.lookupReq (tag .MkTpmOwner) = some (.valid : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkWorkbenchOf (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkWorkbenchOf l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkWorkbenchOf)) := by
@@ -81,13 +88,6 @@ theorem row_MkAcpiPci (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkAcpiPci l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAcpiPci)) := by
   have e : Formal.lookupReq (tag .MkAcpiPci) = some ((.and (.has 41) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkAcpiPower (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkAcpiPower l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAcpiPower)) := by
-  have e : Formal.lookupReq (tag .MkAcpiPower) = some ((.and (.has 41) .valid) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 
