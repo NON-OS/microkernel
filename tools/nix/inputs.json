@@ -5178,6 +5178,7 @@
    "userland/capsule_settings/src/settings/state/edit_paste.rs",
    "userland/capsule_settings/src/settings/state/machine_key.rs",
    "userland/capsule_settings/src/settings/state/nym_cover.rs",
+   "userland/capsule_settings/src/settings/state/sent.rs",
    "userland/capsule_settings/src/settings/state/wifi/cursor.rs",
    "userland/capsule_settings/src/settings/state/wifi/pending.rs",
    "userland/capsule_settings/src/settings/state/wifi/pending_tick.rs",
@@ -5775,7 +5776,10 @@
  },
  "userland/capsule_wasm_spec": {
   "exclude": [],
-  "include": [],
+  "include": [
+   ".cargo",
+   "userland/capsule_wasm_spec"
+  ],
   "md": [],
   "signed": []
  },
@@ -6514,6 +6518,7 @@
    "userland/capsule_wallet_nonos/src",
    "userland/capsule_wallpaper/src",
    "userland/capsule_wallpaper_catalog/src",
+   "userland/capsule_wasm_spec/src",
    "userland/capsule_wayland_proofs/src",
    "userland/capsule_wm/src",
    "userland/city_proofs/vectors",
@@ -8531,6 +8536,7 @@
    "userland/capsule_wallpaper/Capsule.mk",
    "userland/capsule_wallpaper_catalog/Capsule.mk",
    "userland/capsule_wasm/Capsule.mk",
+   "userland/capsule_wasm_spec/Capsule.mk",
    "userland/capsule_wm/Capsule.mk",
    "userland/compositor/Capsule.mk",
    "userland/compositor/src/setup/gop_backing.rs",
