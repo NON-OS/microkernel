@@ -16,7 +16,7 @@
 
 //! Taking one request from the service inbox and answering it.
 
-use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply};
+use nonos_libc::{ipc_recv_from, ipc_reply};
 
 use super::answer::answer;
 use super::play::Play;
@@ -32,7 +32,7 @@ pub(super) fn serve_one(
     me: u32,
 ) -> bool {
     let mut from = 0u32;
-    let n = mk_ipc_recv_from(SERVICE_INBOX, rx.as_mut_ptr(), rx.len(), wait_ms, &mut from);
+    let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], wait_ms, &mut from, None);
     if n <= 0 {
         return false;
     }
@@ -41,7 +41,7 @@ pub(super) fn serve_one(
     if from != 0 && from != me {
         let n = (n as usize).min(rx.len());
         let len = answer(play, &rx[..n], tx);
-        let _ = mk_ipc_reply(from, tx.as_ptr(), len);
+        let _ = ipc_reply(from, &tx[..len]);
     }
     true
 }
