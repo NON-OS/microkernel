@@ -39,8 +39,7 @@ and capabilities (AttestRead and DeviceEnum), and its entry in
 `tools/nix/capsules.json` has its own publisher key pair, and its signed
 certificate, manifest and trailer are baked into the kernel from
 `nonos-data/trust/capsules/`. Making the key of the hwreport and signing those three
-files is key work, done by the key holder with `tools/nonos_keys` and by
-no build step. Until then, the capsule builds and is tested, but no
+files is key work, done by the release signer and by no build step. Until then, the capsule builds and is tested, but no
 image carries it.
 
 ## Settled by the plan and the ABI
@@ -85,6 +84,8 @@ image carries it.
   bytes, drops a line that names a certificate, an endorsement or
   attestation key, or carries PEM armour, and drops a line holding eight or
   more bytes outside printable ASCII, as a DER certificate or a quote does.
+  The scrub also masks clock times, ISO and slash-separated dates, and boot
+  timing stamps. Lines naming uptime, time zone or locale are dropped.
   The seeded sweeps plant all of these, with driver lines beside them, and
   find none in a report.
 - **CPU features.** CPUID is unprivileged. The capsule reads leaves 0, 1, 7

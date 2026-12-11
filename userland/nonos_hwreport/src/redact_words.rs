@@ -17,7 +17,7 @@
 //! The words that put a whole log line out of the report.
 
 /// Whole words: the line names one, ignoring case, and it is dropped.
-const WORDS: [&[u8]; 23] = [
+const WORDS: [&[u8]; 27] = [
     b"ssid",
     b"bssid",
     b"essid",
@@ -41,6 +41,10 @@ const WORDS: [&[u8]; 23] = [
     b"ek",
     b"aik",
     b"ekpub",
+    b"uptime",
+    b"timezone",
+    b"tz",
+    b"locale",
 ];
 /// Starts of words: "password", "passphrase", "/home/...", and the armour of
 /// a PEM block, as the endorsement certificate of a TPM is written.

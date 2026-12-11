@@ -61,6 +61,8 @@ mod sweep_tests;
 #[cfg(test)]
 mod sweep_tpm_gen;
 #[cfg(test)]
+mod time_tests;
+#[cfg(test)]
 mod tpm_tests;
 
 /// the pure decisions of capsule_hwreport, mounted from its source as built.

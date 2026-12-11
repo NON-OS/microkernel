@@ -52,6 +52,7 @@ pub mod pci;
 pub mod redact;
 mod redact_runs;
 mod redact_shapes;
+mod redact_time;
 mod redact_words;
 pub mod report;
 mod report_head;
