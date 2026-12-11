@@ -21,6 +21,7 @@ Kernel, boot, drivers, storage and network. Roadmap:
 | O-K11 | parked lend frames returned after the fence: a block lend parked until the next answer of its driver (src/hardware/broker/dma/import/fence.rs) gives its frames back to the allocator once fenced, through a releasable quarantine. In code: the park holds its runs as lent (src/memory/phys/quarantine_lent.rs), frees swallowed meanwhile are made once the fenced unmap is confirmed, proved in kernel_proofs surface_import; a lend drained with no answer, or whose unmap the unit will not confirm, still keeps its frames for good | kernel | open |
 | O-K12 | MkDriveProof on a booted image: a /pkg program run by capsule_linux is admitted on the kernel walk of the packages drive, its digest in the family seal under DRIVE, with no zk trailer beside it. TCB growth: nonos_pkg_drive without its signature code, 1655 lines (889 code), and 150 lines of the kernel (walk.rs, drive_proof.rs, drive_proof_rule.rs) | kernel | open |
 | O-K13 | the refusals of MkDriveProof on a booted image: a drive swapped during the walk (ESTALE), a flipped chunk (EIO), and a dev drive on a release image (never kept) | kernel | open |
+| O-K14 | MkDevRun: `nonos dev run` on a release Terminal, through one call that starts a program this machine built only under its own tag for exactly the caps asked, inside `LOCAL_CEILING` and the caps of the caller, with a narrow tagger in place of LocalSign (docs/proposals/mk-dev-run.md). Moves to 0.9.5; this release ships the design only | kernel | moved to 0.9.5 |
 
 ## Drivers
 
