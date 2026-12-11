@@ -209,6 +209,23 @@ The fuzzers echidna (2.2.7, 2.3.1) and medusa (1.3.1) do not run Vyper
 compile Vyper. The invariant fuzzing is the stateful titanoboa suite until
 they do; each new echidna and medusa release is retried against `src/`.
 
+## Deep runs
+
+`NOX_DEEP=N` raises every stateful suite to at least N random sequences
+(`tests/conftest.py`, `runs`). Recorded locally at 5,000 sequences each:
+
+| Suite | Sequences | Result | Time |
+|---|---:|---|---|
+| `test_bond_draw` | 5,000 | passed | 34 min |
+| `test_bond_reward` | 5,000 | passed | 36 min |
+| `test_token` | 5,000 | passed | 31 min |
+| `test_ledger_invariant` | 5,000 | not completed locally: one process at 5,000 ran out of memory, and four seeded slices of 1,250 overran the time allowed | |
+
+The market, bond, registry and differential machines take hours each at that
+depth. `.github/workflows/nox-vyper-deep.yml` runs every suite nightly as
+four seeded slices of 1,250 (5,000 in all), each under six hours; it has
+not yet run on GitHub.
+
 ## What the tests show
 
 | Test | Property | Lean theorem |
