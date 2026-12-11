@@ -5202,6 +5202,15 @@ else
     fail_with "third_party/minimp3 differs from the hashes PROVENANCE.md pins"
 fi
 
+# Every crate with a Kani harness runs in verify.yml, or is excluded with the
+# finding that holds it out (NKA-2026-035).
+if kani_out="$(python3 nonos-ci/kani_matrix_check.py 2>&1)"; then
+    note ok "every Kani harness crate runs in CI or names why not (kani_matrix_check)"
+else
+    printf '%s\n' "${kani_out}" >&2
+    fail_with "a crate with Kani harnesses runs in no CI job"
+fi
+
 # No tracked lock, the harnesses' included, pins a crate below the version
 # its advisory fixed (NKA-2026-136) or one deny.toml bans (NKA-2026-145).
 if floor_out="$(python3 nonos-ci/lock_floor_check.py 2>&1)"; then

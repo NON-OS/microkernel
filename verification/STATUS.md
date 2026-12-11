@@ -66,7 +66,7 @@ fs_proofs harnesses:
 
 - `proof_decode_request_total`: all bounded request byte strings either decode safely or return a decode error.
 - `proof_split_caller_no_impersonation`: a non-kernel sender cannot claim a different caller pid through the VFS payload.
-- `proof_normalize_short_invariants`: bounded hostile path bytes normalize to an absolute canonical path without slash, dot, parent, or trailing slash defects.
+- `proof_normalize_short_invariants`: every path of up to 2 bytes over `/`, `.` and `a` normalizes to an absolute canonical path without slash, dot, parent, or trailing slash defects; a small bound, not arbitrary hostile bytes.
 - `proof_normalize_branch_cases`: parent-dir, duplicate slash, dot, trailing slash, relative path, and empty path branches preserve canonical invariants.
 - `proof_eth_parse_total`: bounded Ethernet frames never panic and accepted frames expose only in-bounds payloads.
 - `proof_ipv4_parse_total`: bounded IPv4 packets never panic and accepted packets expose only in-bounds payloads.
@@ -144,9 +144,25 @@ Lean from the real `bits.rs` and policy MIR equals the abstract semantics:
 ## CI
 
 The `lean` job (`.github/workflows/lean.yml`) runs `lake build` on every
-push. The runnable, Kani, and Verus layers have no CI gate on `main` today;
-restoring them is tracked in an open pull request. Everything above was reproduced
-locally with the commands shown.
+push. `.github/workflows/verify.yml` runs Verus, the `kani` job (fs_proofs)
+and `proof-crates-kani`, one job per crate. Every crate with a Kani harness
+is in that matrix or excluded with the finding that holds it out;
+`nonos-ci/kani_matrix_check.py` fails the static checks otherwise
+(NKA-2026-035).
+
+Kani 0.67.0, run for the crates added to the matrix:
+
+```text
+crypto_proofs:      Complete - 3 successfully verified harnesses, 0 failures, 3 total.
+nonos_mac:          Complete - 6 successfully verified harnesses, 0 failures, 6 total.
+nonos_nox_broker:   Complete - 3 successfully verified harnesses, 0 failures, 3 total.
+nonos_nox_license:  Complete - 3 successfully verified harnesses, 0 failures, 3 total.
+nonos_nox_receipt:  Complete - 3 successfully verified harnesses, 0 failures, 3 total.
+```
+
+Excluded today: shield_core (one of 8 harnesses runs CBMC out of memory,
+NKA-2026-148), bt_usb_proofs (does not build under the pinned Kani,
+NKA-2026-151), stark_proofs (did not finish in an hour on one core).
 
 ## CI Pinning
 

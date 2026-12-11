@@ -121,6 +121,13 @@ jobs:
           - userland/mechanism_proofs
           - userland/wallet_proofs
           - userland/arch_paging_proofs
+          # The constant-time crypto proofs and the crates beside them that
+          # carry harnesses (NKA-2026-035).
+          - userland/crypto_proofs
+          - userland/nonos_mac
+          - userland/nonos_nox_broker
+          - userland/nonos_nox_license
+          - userland/nonos_nox_receipt
           # The trailer parser every gate shares: parse_v4 and the v3 path.
           - nonos-attest-path
           # The rollback floor of the loader read and its rule.
