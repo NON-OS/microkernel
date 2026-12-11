@@ -21,7 +21,7 @@ unfinished, and the report counts and named losses."""
 import io
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 from nonos_libc_compare import __main__ as cli, compare, parse
@@ -87,6 +87,27 @@ class Compare(unittest.TestCase):
                 self.assertEqual(cli.main([str(lin), str(non)]), 0)
             self.assertTrue(out.getvalue().startswith("libc-test: NONOS 2 pass of 5"))
             self.assertEqual(cli.main([str(lin), str(empty)]), 1)
+
+    def test_a_restarted_test_without_a_verdict_stays_unfinished(self):
+        self.assertEqual(parse.verdicts("RUN 0 strings\nPASS strings\nRUN 0 strings\n")[0],
+                         {"strings": "unfinished"})
+
+    def test_the_command_refuses_a_linux_reference_without_terminal_verdicts(self):
+        limits = {
+            "empty": ("boot noise\n", "holds no test verdict"),
+            "partial": ("PASS argv\nRUN 1 strtod\n", "Linux tests without a verdict: strtod"),
+        }
+        with tempfile.TemporaryDirectory() as d:
+            lin, non = Path(d) / "linux", Path(d) / "nonos"
+            non.write_text(NONOS)
+            for name, (log, refusal) in limits.items():
+                with self.subTest(name=name):
+                    lin.write_text(log)
+                    out, err = io.StringIO(), io.StringIO()
+                    with redirect_stdout(out), redirect_stderr(err):
+                        self.assertEqual(cli.main([str(lin), str(non)]), 1)
+                    self.assertIn(refusal, err.getvalue())
+                    self.assertEqual(out.getvalue(), "")
 
 
 if __name__ == "__main__":
