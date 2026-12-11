@@ -67,6 +67,7 @@ mod memo;
 mod models;
 mod moe;
 mod moe_one;
+mod moved;
 mod owned;
 mod predicted;
 mod prefix;
