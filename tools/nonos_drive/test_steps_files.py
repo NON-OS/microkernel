@@ -1,0 +1,111 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""Every committed steps file a drive or a lane reads, parsed as nonos-drive
+takes it: each step a kind it knows with an argument of the right shape,
+every typed character one a key types, and every file that boots to the
+desktop unlocking the boot lock screen first: the passphrase, Enter, at
+least 30 s for its hash, then Esc for the install offer of the live session.
+Recorded evidence under docs/ is what a past run did, and is left as it was."""
+
+import re
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "userland/capsule_install/e2e"))
+
+from qmp import keys_for  # noqa: E402
+
+KEY = re.compile(r"^[a-z0-9_]+(\+[a-z0-9_]+)*$")
+SECS = re.compile(r"^\d+(\.\d+)?$")
+WAITS = ("until", "after")
+PLAIN = ("say", "shot", "regs", "unplug", "plug", "goto", "seek", "move", "abs")
+MOUSE = ("click", "press", "release")
+
+
+def steps_files():
+    """The steps files under tools/ and userland/, build output left out: a
+    search, not git, so the sandboxed static checks find the same files."""
+    found = []
+    for top in ("tools", "userland"):
+        found += [p for p in (ROOT / top).rglob("*.steps") if "target" not in p.parts]
+    return sorted(found)
+
+
+def steps(path):
+    """The steps as nonos-drive args.py reads a --steps file."""
+    lines = (l.strip() for l in path.read_text().splitlines())
+    return [l for l in lines if l and not l.startswith("#")]
+
+
+def problem(step):
+    """What is wrong with one step, or None."""
+    kind, sep, arg = step.partition(":")
+    if kind in ("wait", "pause"):
+        return None if SECS.match(arg) else "not a number of seconds"
+    if kind in WAITS:
+        return None if arg else "nothing to wait for"
+    if kind == "key":
+        return None if KEY.match(arg) else "not a key name"
+    if kind == "hold":
+        keys, _, ms = arg.rpartition(":")
+        return None if KEY.match(keys) and ms.isdigit() else "not KEYS:MS"
+    if kind == "type":
+        try:
+            for ch in arg:
+                keys_for(ch)
+        except (KeyError, ValueError):
+            return "a character no key types"
+        return None
+    if kind in MOUSE:
+        return None if arg in ("", "right") else "not a mouse button"
+    if kind in PLAIN:
+        return None if sep else "no argument"
+    return f"unknown kind {kind!r}"
+
+
+class StepsFiles(unittest.TestCase):
+    def test_there_are_files(self):
+        self.assertGreater(len(steps_files()), 5)
+
+    def test_every_step_parses(self):
+        for path in steps_files():
+            for i, s in enumerate(steps(path)):
+                with self.subTest(file=path.name, step=i):
+                    self.assertIsNone(problem(s), f"{path}: {s!r}")
+
+    def test_the_desktop_is_unlocked_and_the_offer_dismissed(self):
+        for path in steps_files():
+            ss = steps(path)
+            for i, s in enumerate(ss):
+                if not s.startswith("until:name=desktop_shell"):
+                    continue
+                after = [x for x in ss[i + 1:i + 9] if not x.startswith(("shot:", "say:"))]
+                with self.subTest(file=str(path.relative_to(ROOT))):
+                    kinds = [x.partition(":")[0] for x in after[:5]]
+                    self.assertEqual(kinds, ["wait", "type", "key", "wait", "key"], after)
+                    self.assertEqual(after[2], "key:ret")
+                    self.assertGreaterEqual(float(after[3][5:]), 30, "the hash needs about 30 s")
+                    self.assertEqual(after[4], "key:esc", "the install offer")
+
+    def test_a_step_out_of_shape_is_caught(self):
+        for bad in ("wait:soon", "key:Ctrl+C", "hold:ret", "jump:1", "until:", "click:middle", "type:\x01"):
+            self.assertIsNotNone(problem(bad), bad)
+
+
+if __name__ == "__main__":
+    unittest.main()

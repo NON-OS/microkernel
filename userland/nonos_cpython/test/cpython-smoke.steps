@@ -43,12 +43,22 @@ shot:review
 key:ret
 until:name=desktop_shell:1800
 wait:150
+# The boot lock screen: the passphrase, then its slow hash, about 30 s.
+type:libctest1
 key:ret
-wait:20
+wait:40
+# The live-session offer (Install NONOS / Not now): Esc dismisses it.
+key:esc
+wait:5
 shot:desktop
 key:ctrl+alt+t
 wait:40
 shot:terminal
+# The Terminal opens on its intro: Esc, then Ctrl+` for the console.
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
 type:cpython -c "import sys; print(sys.version)"
 key:ret
 wait:60

@@ -44,8 +44,12 @@ shot:13-review
 key:ret
 until:name=desktop_shell:1800
 wait:150
-shot:20-desktop
-# The live-session notice, answered Not now, which holds the focus.
+# The boot lock screen: the passphrase, then its slow hash, about 30 s.
+type:{secret}
 key:ret
-wait:20
+wait:40
+# The live-session offer (Install NONOS / Not now): Esc dismisses it.
+key:esc
+wait:5
+shot:20-desktop
 shot:21-desktop-clear

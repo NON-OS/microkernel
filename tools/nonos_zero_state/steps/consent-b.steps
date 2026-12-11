@@ -44,4 +44,11 @@ shot:b13-review
 key:ret
 until:name=desktop_shell:1800
 wait:150
+# The boot lock screen: the passphrase, then its slow hash, about 30 s.
+type:zqconsentlock
+key:ret
+wait:40
+# The live-session offer (Install NONOS / Not now): Esc dismisses it.
+key:esc
+wait:5
 shot:b20-desktop

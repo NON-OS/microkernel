@@ -43,15 +43,25 @@ shot:review
 key:ret
 until:name=desktop_shell:1800
 wait:150
+# The boot lock screen: the passphrase, then its slow hash, about 30 s.
+type:libctest1
 key:ret
-wait:20
+wait:40
+# The live-session offer (Install NONOS / Not now): Esc dismisses it.
+key:esc
+wait:5
 shot:desktop
 key:ctrl+alt+t
 wait:40
 shot:terminal
+# The Terminal opens on its intro: Esc, then Ctrl+` for the console.
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -60,7 +70,7 @@ wait:420
 shot:round-01
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -69,7 +79,7 @@ wait:420
 shot:round-02
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -78,7 +88,7 @@ wait:420
 shot:round-03
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -87,7 +97,7 @@ wait:420
 shot:round-04
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -96,7 +106,7 @@ wait:420
 shot:round-05
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -105,7 +115,7 @@ wait:420
 shot:round-06
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -114,7 +124,7 @@ wait:420
 shot:round-07
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -123,7 +133,7 @@ wait:420
 shot:round-08
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -132,7 +142,7 @@ wait:420
 shot:round-09
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -141,7 +151,7 @@ wait:420
 shot:round-10
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -150,7 +160,7 @@ wait:420
 shot:round-11
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -159,7 +169,7 @@ wait:420
 shot:round-12
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -168,7 +178,7 @@ wait:420
 shot:round-13
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -177,7 +187,7 @@ wait:420
 shot:round-14
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -186,7 +196,7 @@ wait:420
 shot:round-15
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -195,7 +205,7 @@ wait:420
 shot:round-16
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -204,7 +214,7 @@ wait:420
 shot:round-17
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -213,7 +223,7 @@ wait:420
 shot:round-18
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -222,7 +232,7 @@ wait:420
 shot:round-19
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -231,7 +241,7 @@ wait:420
 shot:round-20
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -240,7 +250,7 @@ wait:420
 shot:round-21
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -249,7 +259,7 @@ wait:420
 shot:round-22
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -258,7 +268,7 @@ wait:420
 shot:round-23
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -267,7 +277,7 @@ wait:420
 shot:round-24
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -276,7 +286,7 @@ wait:420
 shot:round-25
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -285,7 +295,7 @@ wait:420
 shot:round-26
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -294,7 +304,7 @@ wait:420
 shot:round-27
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -303,7 +313,7 @@ wait:420
 shot:round-28
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -312,7 +322,7 @@ wait:420
 shot:round-29
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -321,7 +331,7 @@ wait:420
 shot:round-30
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -330,7 +340,7 @@ wait:420
 shot:round-31
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -339,7 +349,7 @@ wait:420
 shot:round-32
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -348,7 +358,7 @@ wait:420
 shot:round-33
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -357,7 +367,7 @@ wait:420
 shot:round-34
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -366,7 +376,7 @@ wait:420
 shot:round-35
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -375,7 +385,7 @@ wait:420
 shot:round-36
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -384,7 +394,7 @@ wait:420
 shot:round-37
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -393,7 +403,7 @@ wait:420
 shot:round-38
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -402,7 +412,7 @@ wait:420
 shot:round-39
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -411,7 +421,7 @@ wait:420
 shot:round-40
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -420,7 +430,7 @@ wait:420
 shot:round-41
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -429,7 +439,7 @@ wait:420
 shot:round-42
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -438,7 +448,7 @@ wait:420
 shot:round-43
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -447,7 +457,7 @@ wait:420
 shot:round-44
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -456,7 +466,7 @@ wait:420
 shot:round-45
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -465,7 +475,7 @@ wait:420
 shot:round-46
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -474,7 +484,7 @@ wait:420
 shot:round-47
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -483,7 +493,7 @@ wait:420
 shot:round-48
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -492,7 +502,7 @@ wait:420
 shot:round-49
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -501,7 +511,7 @@ wait:420
 shot:round-50
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -510,7 +520,7 @@ wait:420
 shot:round-51
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -519,7 +529,7 @@ wait:420
 shot:round-52
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -528,7 +538,7 @@ wait:420
 shot:round-53
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -537,7 +547,7 @@ wait:420
 shot:round-54
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -546,7 +556,7 @@ wait:420
 shot:round-55
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -555,7 +565,7 @@ wait:420
 shot:round-56
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -564,7 +574,7 @@ wait:420
 shot:round-57
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -573,7 +583,7 @@ wait:420
 shot:round-58
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
@@ -582,7 +592,7 @@ wait:420
 shot:round-59
 type:libctest1
 key:ret
-wait:10
+wait:40
 key:ctrl+c
 wait:5
 type:cpython /usr/lib/nonos_regrtest.py resume
