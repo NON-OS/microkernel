@@ -37,6 +37,7 @@ mod hall;
 mod heat;
 mod limits;
 mod links;
+mod nearest;
 mod new;
 mod pay;
 mod plan;

@@ -27,6 +27,7 @@ use super::allowances::{allow_task, revoke_task};
 use super::attempt::attempt;
 use super::error::ForgeError;
 use super::guard::{Failed, Next};
+use super::nearest::nearest;
 use super::steps::Work;
 use super::told::{keep_told, told_of};
 use crate::engine::Engine;
@@ -92,6 +93,7 @@ fn attempts<E: Engine>(w: &mut Work<E>, i: u16) -> Result<(), ForgeError> {
         match attempt(w, i, n, told.as_deref(), &mut failed)? {
             Next::Merged | Next::Ended => return Ok(()),
             Next::Retry(t) => {
+                let t = nearest(&w.dir, i, t)?;
                 keep_told(&w.dir, i, &t)?;
                 told = Some(t);
             }

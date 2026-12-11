@@ -43,6 +43,7 @@ mod heat_tests;
 mod judge_tests;
 mod lang_tests;
 mod links_tests;
+mod nearest_tests;
 mod nevl_tests;
 mod new_tests;
 mod nrc_tests;

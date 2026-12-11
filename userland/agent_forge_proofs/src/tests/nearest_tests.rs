@@ -1,0 +1,77 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A task goes on from its nearest failed attempt: when an attempt fails
+//! more tests than an earlier one did, the next attempt is told of the
+//! earlier one, and of the last one when it is the nearest so far.
+
+use agent_graph::Unit;
+
+use crate::project::{config, run, script, GOOD};
+
+/// Fails the sealed test and names one failed check.
+const NEAR: &str = "FILE: src/add.sh\n```\necho 'FAIL - one' >&2\necho near\n```\n";
+/// Fails the sealed test and names three failed checks.
+const FAR: &str = "FILE: src/add.sh\n```\nfor c in a b c; do echo \"FAIL - $c\" >&2; done\n\
+                   echo far\n```\n";
+const ASIDE: &str = "so the last one is put aside";
+
+fn third(coder: &[&str]) -> String {
+    let mut engine = script(coder);
+    let mut cfg = config(false);
+    cfg.limit.set(Unit::Attempts, 4);
+    let (outcome, _s) = run(&mut engine, &cfg);
+    assert!(outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
+    engine.shown("coder")[2].clone()
+}
+
+#[test]
+fn an_attempt_further_off_is_put_aside_for_the_nearest() {
+    let told = third(&[NEAR, FAR, GOOD]);
+    assert!(told.contains(ASIDE), "{told}");
+    assert!(told.contains("echo near") && !told.contains("echo far"), "{told}");
+    assert_eq!(told.matches("The tests failed:").count(), 1, "{told}");
+}
+
+#[test]
+fn an_attempt_nearer_than_any_before_is_the_one_told() {
+    let told = third(&[FAR, NEAR, GOOD]);
+    assert!(!told.contains(ASIDE), "{told}");
+    assert!(told.contains("echo near") && !told.contains("echo far"), "{told}");
+}
+
+fn fourth(coder: &[&str]) -> String {
+    let mut engine = script(coder);
+    let mut cfg = config(false);
+    cfg.limit.set(Unit::Attempts, 4);
+    let (outcome, _s) = run(&mut engine, &cfg);
+    assert!(outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
+    engine.shown("coder")[3].clone()
+}
+
+#[test]
+fn the_nearest_stays_through_two_attempts_further_off() {
+    let told = fourth(&[NEAR, FAR, FAR.replace("a b c", "a b").as_str(), GOOD]);
+    assert_eq!(told.matches(ASIDE).count(), 1, "{told}");
+    assert!(told.contains("echo near") && !told.contains("echo far"), "{told}");
+}
+
+#[test]
+fn a_nearer_attempt_takes_the_place_of_the_first() {
+    let told = fourth(&[FAR, NEAR, FAR.replace("a b c", "a b").as_str(), GOOD]);
+    assert!(told.contains(ASIDE), "{told}");
+    assert!(told.contains("echo near") && !told.contains("echo far"), "{told}");
+}
