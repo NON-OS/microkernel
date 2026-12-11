@@ -19,9 +19,9 @@
 //! finishes its reset, and the rings in host memory the rest are run
 //! against.
 
-mod memory;
+use crate::memory;
 mod model;
-mod net_reader;
+use crate::net_reader;
 mod part_model;
 mod phy_model;
 mod serve;

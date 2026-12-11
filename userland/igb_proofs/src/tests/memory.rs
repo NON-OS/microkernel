@@ -23,7 +23,7 @@ use crate::queue::layout::{RxDesc, TxDesc};
 use crate::queue::{RxRing, TxRing};
 use crate::regs::Regs;
 use crate::setup::Driver;
-use crate::sizes::ring::{RX_DESC_COUNT, TX_DESC_COUNT};
+use crate::sizes::ring::{RX_BUFFER_POOL_BYTES, RX_DESC_COUNT, TX_DESC_COUNT};
 use crate::sizes::MAC_LEN;
 
 pub const RX_RING_PHYS: u64 = 0x1_0000_1000;
@@ -47,6 +47,12 @@ impl Memory {
 
     pub fn rx_ring(&mut self) -> RxRing {
         RxRing::new(self.rx.as_mut_ptr() as u64, 0, RX_BUF_PHYS)
+    }
+
+    /// The RX ring over these descriptors with `buf` as the slots' buffers.
+    pub fn rx_ring_over(&mut self, buf: &mut [u8]) -> RxRing {
+        assert!(buf.len() >= RX_BUFFER_POOL_BYTES, "a buffer for every slot");
+        RxRing::new(self.rx.as_mut_ptr() as u64, buf.as_mut_ptr() as u64, RX_BUF_PHYS)
     }
 
     pub fn tx_ring(&mut self) -> TxRing {
