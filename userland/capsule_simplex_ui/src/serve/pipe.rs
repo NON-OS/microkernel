@@ -18,7 +18,7 @@
 //! so a tick never blocks; a write is offered again while the queue is full.
 
 use alloc::vec::Vec;
-use nonos_libc::{mk_idle_ms, mk_service_lookup};
+use nonos_libc::{mk_idle_ms, slice::service::service_lookup_into};
 use nonos_serve_wire::{read_ask, took_of, write_head, CLOSE, MAX_BODY, OPEN, READ, WRITE};
 
 use super::call::FULL_TRIES;
@@ -35,7 +35,7 @@ impl ServePipe {
     /// A connection; None while the endpoint or the listen of the core is not up.
     pub fn open() -> Option<Self> {
         let (mut port, mut pid) = (0u32, 0u32);
-        let rc = mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port, &mut pid);
+        let rc = service_lookup_into(&SERVICE, Some(&mut port), Some(&mut pid));
         if rc < 0 || port == 0 {
             return None;
         }
