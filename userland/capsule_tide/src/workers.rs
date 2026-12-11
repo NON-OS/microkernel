@@ -33,6 +33,7 @@ const FUTEX_WAKE: i64 = tag4(b"MFTK");
 /// The most workers: sixteen processors' worth.
 const MOST: usize = 15;
 
+#[derive(Clone, Copy)]
 pub struct Futex;
 
 impl Park for Futex {

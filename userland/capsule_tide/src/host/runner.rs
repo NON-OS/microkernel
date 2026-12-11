@@ -74,7 +74,11 @@ pub(super) fn runner(
         let mib = (plan.max_unit >> 20) as u32;
         let experts = super::fit::kept(&asked(req, &cfg), &cfg, &refs, &mut parts, room);
         let kept = experts.as_ref().map_or(0, |c| c.bytes());
-        let riding = Riding { pool: Hands, kernels, cfg, refs, plan, io: parts, experts };
-        Ok((Box::new(riding), kept, mib))
+        // Read ahead on a thread of its own, or in place where none starts.
+        let runner: Box<dyn Runner> = match crate::reading::reading(parts) {
+            Ok(io) => Box::new(Riding { pool: Hands, kernels, cfg, refs, plan, io, experts }),
+            Err(io) => Box::new(Riding { pool: Hands, kernels, cfg, refs, plan, io, experts }),
+        };
+        Ok((runner, kept, mib))
     }
 }

@@ -17,6 +17,7 @@ mod adapt;
 mod adapt_night;
 mod adapt_waves;
 mod agents;
+mod ahead;
 mod batch;
 mod classes;
 mod config;

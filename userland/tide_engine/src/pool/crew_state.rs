@@ -35,7 +35,7 @@ const POLLS: u32 = 1 << 14;
 /// `word` value once `done` holds for it, or its value after `POLLS`
 /// polls, for the caller to park on.
 #[inline]
-pub(super) fn settle(word: &AtomicU32, done: impl Fn(u32) -> bool) -> u32 {
+pub(crate) fn settle(word: &AtomicU32, done: impl Fn(u32) -> bool) -> u32 {
     let mut v = word.load(Ordering::Acquire);
     for _ in 0..POLLS {
         if done(v) {

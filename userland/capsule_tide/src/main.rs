@@ -58,6 +58,7 @@ mod gate_train;
 mod host;
 mod memory;
 mod night;
+mod reading;
 mod server;
 #[cfg(feature = "gate")]
 mod shares;

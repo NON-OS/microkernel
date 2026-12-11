@@ -17,6 +17,8 @@
 //! wave, a unit at a time, each unit applied to every row of the wave while
 //! the next is read. Memory holds two units, the rows and their caches.
 
+mod ahead;
+mod ahead_shared;
 mod buf;
 mod cache;
 mod fitted;
@@ -31,6 +33,8 @@ mod prefetch;
 mod reads;
 mod wave;
 
+pub use ahead::{ahead, Ahead};
+pub use ahead_shared::Reader;
 pub use buf::{SpanBuf, Spans};
 pub use cache::{ExpertCache, ReadOrKept};
 pub use fitted::{Fitted, Profile};

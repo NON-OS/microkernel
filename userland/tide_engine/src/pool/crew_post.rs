@@ -17,8 +17,8 @@
 //! and waiting until every worker has counted out of the round.
 
 use super::crew_state::{settle, Crew, Job, Park, Task};
-use core::sync::atomic::Ordering;
 use super::Pool;
+use core::sync::atomic::Ordering;
 
 impl<P: Park> Pool for Crew<P> {
     fn chunks(&self, data: &mut [f32], chunk_len: usize, f: &Task<'_>) {

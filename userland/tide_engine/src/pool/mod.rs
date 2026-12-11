@@ -25,4 +25,5 @@ mod crew_state;
 mod crew_work;
 
 pub use chunks::{each, Pool, Serial};
+pub(crate) use crew_state::settle;
 pub use crew_state::{Crew, Park};
