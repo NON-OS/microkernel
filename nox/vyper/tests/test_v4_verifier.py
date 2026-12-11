@@ -17,6 +17,7 @@ import pytest
 from eth_hash.auto import keccak
 
 from conftest import SRC
+from gas_fresh import cold
 from test_v4_header import VEC, vector
 
 KINDS = ["kernel", "capsule", "bootloader"]
@@ -38,7 +39,8 @@ def test_each_pinned_proof_verifies(v, kind):
 
 def test_gas_end_to_end(v):
     proof, words = vector("kernel")
-    v.verify(proof, words, IMAGE)
+    with cold():
+        v.verify(proof, words, IMAGE)
     g = v._computation.get_gas_used()
     print(f"verify of a {len(proof)}-byte proof: {g} gas, calldata excluded; "
           f"calldata {len(proof) + len(IMAGE)} bytes more")

@@ -15,6 +15,7 @@ import pytest
 from hypothesis import HealthCheck, given, settings, strategies as st
 
 from conftest import load
+from gas_fresh import cold
 from test_v4_header import VEC, vector
 from v4_merkle import root, stream_len
 from v4_wire import decode
@@ -37,9 +38,11 @@ def test_every_opened_value_is_under_its_root(h, kind):
 
 def test_gas_of_the_openings(h):
     proof, words = vector("kernel")
-    h.decode_attest(proof, words, POS["kernel"])
+    with cold():
+        h.decode_attest(proof, words, POS["kernel"])
     base = h._computation.get_gas_used()
-    h.open_attest(proof, words, POS["kernel"])
+    with cold():
+        h.open_attest(proof, words, POS["kernel"])
     full = h._computation.get_gas_used()
     print(f"openings of a {len(proof)}-byte proof: {full - base} gas over decoding "
           f"({full} with header and decode), calldata excluded")

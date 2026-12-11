@@ -14,6 +14,7 @@ from eth_utils import keccak
 from hypothesis import HealthCheck, given, settings, strategies as st
 
 from conftest import HERE, load
+from gas_fresh import cold
 
 VEC = os.path.join(HERE, "vectors", "v4")
 P = 2**64 - 2**32 + 1
@@ -78,7 +79,8 @@ def test_each_refusal(h):
 
 def test_gas_of_a_header_check(h):
     proof, words = vector("kernel")
-    h.check_attest(proof, words)
+    with cold():
+        h.check_attest(proof, words)
     gas = h._computation.get_gas_used()
     print(f"header check with a {len(proof)}-byte proof: {gas} gas, calldata excluded")
     assert gas > 0

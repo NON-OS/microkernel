@@ -8,7 +8,8 @@ aside, and what each would have to meet to return. Neither is in the pool.
 One proof for many transfers, settled together, cuts the per-transfer
 share of the calldata of the proof and the execution of the verifier. A version of
 the pool with a keccak frontier measured 190,000 to 232,000 gas per
-transfer at 32 per batch, with the verifier modelled. It was removed
+transfer at 32 per batch, with the verifier modelled (measured before G1,
+not re-measurable: that code is gone). It was removed
 because each transfer now proves its own insert from the current root:
 a batch needs one proof that chains the inserts, and someone to collect
 transfers into it. To return it must cost the single-transfer path nothing,

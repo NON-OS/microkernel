@@ -11,6 +11,7 @@ import pytest
 from hypothesis import HealthCheck, given, settings, strategies as st
 
 from conftest import load
+from gas_fresh import cold
 from test_v4_header import vector
 from v4_wire import P, decode
 
@@ -79,7 +80,8 @@ def test_inflated_counts_and_words_are_refused(h):
 
 def test_gas_of_decoding(h):
     proof, words = vector("kernel")
-    h.decode_attest(proof, words)
+    with cold():
+        h.decode_attest(proof, words)
     print(f"header and decode of a {len(proof)}-byte proof: "
           f"{h._computation.get_gas_used()} gas, calldata excluded")
 
