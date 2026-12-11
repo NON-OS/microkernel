@@ -14,8 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Model files on the data volume, by the names the model set gives them,
-//! read a part at an offset, at most 4 MiB a call.
+//! read a part at an offset, at most 4 MiB a call: by the drive straight
+//! into the read surface where the disk can be lent to (`direct`), else
+//! through the volume.
 
+use crate::direct::{Direct, Fail};
+use crate::stats::note;
 pub use crate::text::volume_name as name;
 use alloc::vec::Vec;
 use nonos_libc::{mk_data_import, mk_data_read};
@@ -26,6 +30,36 @@ const MOST: usize = 4 << 20;
 
 pub struct Volume {
     pub names: Vec<Vec<u8>>,
+    /// The direct reads, while the kernel grants them; gone after the first
+    /// refusal, which is said once.
+    pub direct: Option<Direct>,
+}
+
+/// The direct reader for a model files as (bytes, sha256), or None, said:
+/// the disk cannot be lent to, or nothing confines it, or a file on the
+/// disk is not that of its catalogue.
+pub fn direct(files: &[(u64, [u8; 32])]) -> Option<Direct> {
+    match Direct::open(files) {
+        Ok(d) => {
+            note(
+                b"[TIDE] direct reads: the drive writes the model's blocks into the read surface\n",
+            );
+            Some(d)
+        }
+        Err(Fail::Refused(e)) => {
+            note(
+                alloc::format!(
+                    "[TIDE] direct reads refused, errno {e}: reading through the volume\n"
+                )
+                .as_bytes(),
+            );
+            None
+        }
+        Err(Fail::Changed) => {
+            note(b"[TIDE] direct reads: a file on the disk is not its catalogue's; reading through the volume\n");
+            None
+        }
+    }
 }
 
 /// The file as the signed set pins it: imported from the disk plan on its
@@ -45,6 +79,22 @@ pub fn verified(name: &[u8], sha256: &[u8; 32], bytes: u64) -> Result<u64, i32> 
 
 impl PartRead for Volume {
     fn read(&mut self, part: usize, offset: u64, out: &mut [u8]) -> Result<usize, IoError> {
+        if let Some(d) = self.direct.as_mut() {
+            match d.read(part, offset, out) {
+                Ok(n) => return Ok(n),
+                // A block not the one verified: the wave that needed it fails.
+                Err(Fail::Changed) => return Err(IoError::Device),
+                Err(Fail::Refused(e)) => {
+                    note(
+                        alloc::format!(
+                            "[TIDE] direct reads stopped, errno {e}: reading through the volume\n"
+                        )
+                        .as_bytes(),
+                    );
+                    self.direct = None;
+                }
+            }
+        }
         let name = self.names.get(part).ok_or(IoError::Range)?;
         let n = out.len().min(MOST);
         usize::try_from(mk_data_read(name, offset, &mut out[..n])).map_err(|_| IoError::Device)

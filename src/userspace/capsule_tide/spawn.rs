@@ -50,6 +50,7 @@ pub fn spawn_tide_capsule() -> Result<(), SpawnError> {
         requested_caps: Capability::IPC.bit()
             | Capability::Memory.bit()
             | Capability::FileSystem.bit()
+            | Capability::GraphicsSurfaceCreate.bit()
             | Capability::StoreWrite.bit()
             | Capability::StreamImport.bit()
             | crate::capabilities::serial_debug_cap(),

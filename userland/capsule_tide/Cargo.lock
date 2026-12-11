@@ -95,6 +95,7 @@ dependencies = [
 name = "nonos_capsule_tide"
 version = "0.1.0"
 dependencies = [
+ "blake3",
  "nonos_hash",
  "nonos_userland_libc",
  "tide_abi",

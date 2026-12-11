@@ -15,16 +15,19 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! the names of capsule_tide, its stats line and its heap sizes, held to what
 //! the data volume accepts, what the event log reads and what the machine
-//! has.
+//! has; and the blocks its direct reads cover and check.
 
 #![cfg(test)]
 
 extern crate alloc;
 
+#[path = "../../capsule_tide/src/direct/blocks.rs"]
+mod blocks;
 #[path = "../../capsule_tide/src/crew/mod.rs"]
 mod crew;
 #[path = "../../capsule_tide/src/text.rs"]
 mod text;
 
 mod crew_tests;
+mod direct_tests;
 mod tests;

@@ -58,7 +58,10 @@ pub fn open(handle: u32, req: &OpenModel, room: u64) -> Result<(Opened, ModelInf
         volume::verified(n, &sha256, f.bytes)?;
     }
     let lens: Vec<u64> = files.iter().map(|f| f.bytes).collect();
-    let mut parts = Parts::new(Volume { names }, &lens);
+    let pinned: Vec<(u64, [u8; 32])> =
+        files.iter().filter_map(|f| f.digest().map(|d| (f.bytes, d))).collect();
+    let direct = volume::direct(&pinned);
+    let mut parts = Parts::new(Volume { names, direct }, &lens);
     let heads =
         (0..lens.len()).map(|k| parts.head(k).map(|g| (g, lens[k]))).collect::<Result<Vec<_>, _>>();
     let g = Gguf::join(heads.map_err(|_| errno::EIO)?).map_err(|_| errno::EIO)?;

@@ -22,6 +22,7 @@
 extern crate alloc;
 
 mod crew;
+mod direct;
 #[cfg(feature = "gate")]
 mod gate;
 #[cfg(feature = "gate")]
