@@ -33,7 +33,8 @@ fn a_release_build_knows_no_local_chain() {
 
 #[cfg(feature = "devnet")]
 #[test]
-fn a_devnet_build_knows_it_and_nothing_is_deployed_there_yet() {
+fn a_devnet_build_knows_it_and_the_work_contracts_there() {
+    use nonos_nox_config::Contract;
     assert_eq!(nonos_nox_config::DEVNET, LOCAL);
     assert_eq!(Chain::from_id(LOCAL), Some(Chain::Devnet));
     assert_eq!(Chain::Devnet.id(), LOCAL);
@@ -42,7 +43,16 @@ fn a_devnet_build_knows_it_and_nothing_is_deployed_there_yet() {
         nonos_nox_config::SEPOLIA_BLOCK_MS,
         "a local node mines at 12 s here too"
     );
-    for c in nonos_nox_config::CONTRACTS {
-        assert_eq!(address(LOCAL, c), Err(ConfigError::NotDeployed(c)), "{c:?} is not deployed");
+    let at = |c| address(LOCAL, c).unwrap();
+    assert_eq!(at(Contract::NoxToken), address(1, Contract::NoxToken).unwrap(), "the forked NOX");
+    assert_eq!(at(Contract::Settlement), at(Contract::ListingRegistry));
+    assert_ne!(at(Contract::Settlement), at(Contract::PublisherBond));
+    for c in [Contract::Escrow, Contract::ProofAnchor, Contract::ShieldPool, Contract::AmountPolicy]
+    {
+        assert_eq!(
+            address(LOCAL, c),
+            Err(ConfigError::NotDeployed(c)),
+            "{c:?} is not in version 1"
+        );
     }
 }

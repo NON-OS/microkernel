@@ -14,18 +14,29 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The contracts of the local test chain (P5, development images only). None is
-//! deployed there yet: the test contracts wait on the project (P1), so every
-//! lookup but the chain itself answers "not deployed".
+//! The local test chain (P5, development images only): an anvil fork of
+//! mainnet at block 26,550,773, run as chain 31337 by
+//! contracts/nox-work/tools/devnet.sh. NOX is the forked live V3_1 token. The
+//! work contracts are the first three deployments of the first local account, so
+//! the same script always puts them here. The bond is the PublisherBond slot,
+//! and the settlement holds both the Settlement and ListingRegistry slots
+//! (abi/NOX_WORK_V1.md section 1). The chunked escrow, ProofAnchor and Shield
+//! are not part of version 1 and stay undeployed.
 
+use super::deployment::at;
 use super::Deployment;
+use crate::hex::hex20;
+
+const NOX: [u8; 20] = hex20("0a26c80be4e060e688d7c23addb92cbb5d2c9eca");
+const BOND: [u8; 20] = hex20("5fbdb2315678afecb367f032d93f642f64180aa3");
+const SETTLEMENT: [u8; 20] = hex20("e7f1725e7734ce288f8367e1bb143e90bb3f0512");
 
 pub const DEVNET: Deployment = Deployment {
-    nox_token: None,
-    settlement: None,
+    nox_token: at(NOX, 25_960_151),
+    settlement: at(SETTLEMENT, 26_550_775),
     escrow: None,
-    publisher_bond: None,
-    listing_registry: None,
+    publisher_bond: at(BOND, 26_550_774),
+    listing_registry: at(SETTLEMENT, 26_550_775),
     proof_anchor: None,
     shield_pool: None,
     amount_policy: None,

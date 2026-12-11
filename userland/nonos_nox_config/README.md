@@ -33,6 +33,12 @@ receipt settlement.
     the NoxPublisherBond of retired suite.
   - ShieldPool: the ACTIVE pool names of the Sepolia pool shield_core; `None` on
     mainnet until Shield L1 deploys there (O3).
+- Devnet (31337, a `devnet` build only): the local anvil fork that
+  `contracts/nox-work/tools/devnet.sh` brings up. It carries the forked
+  mainnet NOX and the work contracts at the addresses that script always
+  deploys to: NoxMachineBond in the PublisherBond slot, and
+  NoxWorkSettlement in the Settlement and ListingRegistry slots. Escrow,
+  ProofAnchor and Shield are not in version 1 there.
 - Each contract is `Deployed { address, block }`: `block` is where a log read
   starts. Mainnet NOX is the block of V3_1. Sepolia NOX is not
   recorded, so it is 0: unknown, and settle refuses log reads of it.
