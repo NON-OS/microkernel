@@ -83,7 +83,13 @@ area, 4 GiB, and the data area, 128 GiB (`BOOT_SIZE` and `DATA_SIZE` in
 It refuses without a backup completed today or
 yesterday by the local time of the Mac, with less than 60 GB left free, when the
 record already names a store, or beside a NONOS-type partition no record
-names. The store GPT UUID and size are recorded before the shrink, and
+names. It also refuses when macOS runs from anything but the internal
+storage (`Internal`, not `RemovableMediaOrExternalDevice`, in `diskutil
+info /`), and while any volume of the container of macOS is locked or FileVault
+is being turned on or off in it (`Locked`, `CryptoMigrationOn` in `diskutil
+apfs list`). FileVault on and finished, as on the recorded M5, is allowed.
+A partition it adds is looked for only on the disk of the store, and more
+than one new partition of the type there stops the run. The store GPT UUID and size are recorded before the shrink, and
 each area as soon as it exists. After any stop it reads the disk again and
 records every NONOS-type partition on the disk of the store (`flow_areas.rs`,
 `settle`).
