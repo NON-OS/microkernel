@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/syscall/dispatch/router/microkernel_ops/ops2.rs.
+[package]
+name = "nonos_m_syscall_dispatch_router_microkernel_ops_ops2"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

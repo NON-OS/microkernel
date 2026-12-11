@@ -87,6 +87,7 @@ def syscall.dispatch.router.microkernel_ops.ops1.matches
   | syscall.numbers.defs.SyscallNumber.MkDataStat => ok false
   | syscall.numbers.defs.SyscallNumber.MkDataRead => ok false
   | syscall.numbers.defs.SyscallNumber.MkDataImportRead => ok false
+  | syscall.numbers.defs.SyscallNumber.MkDriveRead => ok false
   | syscall.numbers.defs.SyscallNumber.MkDataPassphrase => ok false
   | syscall.numbers.defs.SyscallNumber.MkDataHandover => ok false
   | syscall.numbers.defs.SyscallNumber.MkDataFeedBegin => ok false
@@ -122,6 +123,13 @@ def syscall.dispatch.router.microkernel_ops.ops1.matches
   | syscall.numbers.defs.SyscallNumber.MkObjDelete => ok false
   | syscall.numbers.defs.SyscallNumber.MkObjRevoke => ok false
   | syscall.numbers.defs.SyscallNumber.MkObjIdentify => ok false
+  | syscall.numbers.defs.SyscallNumber.MkObjNew => ok false
+  | syscall.numbers.defs.SyscallNumber.MkEpSend => ok false
+  | syscall.numbers.defs.SyscallNumber.MkEpCall => ok false
+  | syscall.numbers.defs.SyscallNumber.MkEpReceive => ok false
+  | syscall.numbers.defs.SyscallNumber.MkEpReplyReceive => ok false
+  | syscall.numbers.defs.SyscallNumber.MkNtfSignal => ok false
+  | syscall.numbers.defs.SyscallNumber.MkNtfWait => ok false
   | syscall.numbers.defs.SyscallNumber.MkDeviceList => ok false
   | syscall.numbers.defs.SyscallNumber.MkDeviceClaim => ok false
   | syscall.numbers.defs.SyscallNumber.MkDeviceRelease => ok false
