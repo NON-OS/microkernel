@@ -31,7 +31,7 @@ for page in "${pages[@]}"; do
         sed "s|^|$page: filler: |" /tmp/check-docs.$$
         fail=1
     fi
-    if grep -nEi "$process" "$page" >/tmp/check-docs.$$ 2>/dev/null; then
+    if grep -nPi "$process" "$page" >/tmp/check-docs.$$ 2>/dev/null; then
         sed "s|^|$page: process or person: |" /tmp/check-docs.$$
         fail=1
     fi
