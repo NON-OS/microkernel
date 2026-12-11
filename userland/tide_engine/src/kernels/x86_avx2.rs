@@ -90,5 +90,12 @@ pub(super) fn widen(h: &[u16], out: &mut [f32]) {
     unsafe { super::x86::widen(h, out) }
 }
 
-pub static AVX2: Kernels =
-    Kernels { class: CpuClass::X86V3, q8_0: q8_0_row, q4_k: q4_k_row, q6_k: q6_k_row, dot8, widen };
+pub static AVX2: Kernels = Kernels {
+    class: CpuClass::X86V3,
+    q8_0: q8_0_row,
+    q4_k: q4_k_row,
+    q6_k: q6_k_row,
+    dot8,
+    widen,
+    batch: super::x86_avx2_batch::batch,
+};

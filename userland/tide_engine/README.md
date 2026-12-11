@@ -125,14 +125,27 @@ on this host, which has 15 GiB of memory, 4 threads (`tide-wave`):
 |---|---|
 | Units per wave | 67 (64 layers, 3 output chunks), largest 295.1 MiB |
 | Read per wave | 18424 MiB |
-| Peak resident memory | 650 MiB |
-| Decode wave, one session | 18.6 s mean of 3 (12.5 to 23.3), read at 0.8 to 1.4 GB/s |
-| Prefill wave, 20 rows | 60.8 s |
-| Tokens | 151667 198 32313 11 (`<think>`, newline, `Okay`, `,`) |
+| Tokens of session 0 | 151667 198 32313 11 (`<think>`, newline, `Okay`, `,`) |
 
-The model is a third larger than the memory of the machine and runs in 650 MiB.
-The wave of one session is bound by the virtual disk; the prefill is bound by
-the per-row kernels, which unpack each block once per row.
+| Sessions | Decode wave | Tokens per wave | Tokens/s | Prefill wave | Peak memory |
+|---|---|---|---|---|---|
+| 1 | 18.6 s (mean of 3) | 1 | 0.05 | 60.8 s, 20 rows | 650 MiB |
+| 8 | 17.2 s (mean of 2) | 8 | 0.46 | 95.2 s, 160 rows | 761 MiB |
+| 32 | 15.7 s (mean of 2) | 32 | 2.03 | 301.8 s, 640 rows | 1199 MiB |
+
+The model is a third larger than the memory of the machine and runs in 0.65 to
+1.2 GiB. A decode wave is bound by the virtual disk (0.8 to 1.4 GB/s), so
+its time does not grow with the sessions riding it: 32 sessions get 32
+tokens from the read that gives one session one. The one-session row was
+measured before the batched kernels below; the 8- and 32-session rows
+with them.
+
+The matrices of a wave meet many rows at once, so K-quant weights are unpacked
+once per block and met by every row (`kernels::batch`), the rows taken 32
+at a time so they stay in cache, and the terms of each row are added by the
+same fold steps as those of a lone row: the proofs hold every class batched
+kernel to the single-row bits for batches of 1 to 33. Prefill went from
+3.0 s to 0.47 s per row on the 32B model.
 
 How the cost of a wave is shared, Qwen3-0.6B streamed the same way, decode
 waves only:

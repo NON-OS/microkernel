@@ -15,10 +15,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The kernels of a class, as a table the forward pass calls through.
 
+use super::batch::{ActRow, BatchKind};
 use tide_abi::CpuClass;
 
 /// A K-quant row against a Q8_K activation scales, values and group sums.
 type KRow = fn(&[u8], &[f32], &[i8], &[i16]) -> f32;
+
+/// A row against every activation of a batch.
+type Batch = fn(&Kernels, BatchKind, &[u8], &[ActRow], &mut [f32]);
 
 pub struct Kernels {
     pub class: CpuClass,
@@ -27,6 +31,7 @@ pub struct Kernels {
     pub(super) q6_k: KRow,
     pub(super) dot8: fn(&[f32], &[f32]) -> f32,
     pub(super) widen: fn(&[u16], &mut [f32]),
+    pub(super) batch: Batch,
 }
 
 impl Kernels {
@@ -49,6 +54,12 @@ impl Kernels {
     /// sum i mod 8, multiply then add, then the sums added pairwise.
     pub fn dot8(&self, a: &[f32], b: &[f32]) -> f32 {
         (self.dot8)(a, b)
+    }
+
+    /// A row of `kind` against every activation in `acts`, one output each,
+    /// each the bits the single kernel of the row gives that activation.
+    pub fn batch(&self, kind: BatchKind, row: &[u8], acts: &[ActRow], out: &mut [f32]) {
+        (self.batch)(self, kind, row, acts, out)
     }
 
     /// f16 values widened to f32, exactly, as many as `out` holds.

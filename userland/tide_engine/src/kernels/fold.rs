@@ -16,7 +16,8 @@
 //! The float side of the dot product of each row, written once and expanded into
 //! the kernel of every class, so no class can add its block terms differently.
 //! Each takes the class exact integer block sums as an expression over
-//! the weight bytes of the block `$w` and activation values `$a`.
+//! the weight bytes of the block `$w` and activation values `$a`. The batched
+//! kernels call the same per-block steps, block by block for each row.
 
 /// Q8_0: one term per 32 values, in block order.
 macro_rules! fold_q8_0 {
@@ -37,8 +38,7 @@ macro_rules! fold_q4_k {
         for ((($w, $a), $s), da) in blocks.zip($d) {
             let (isum, imin): (i32, i32) = $isums;
             let (dw, mw) = $crate::quant::q4_k::multipliers($w);
-            acc += (dw * da) * isum as f32;
-            acc -= (mw * da) * imin as f32;
+            $crate::kernels::fold::q4_k_step(&mut acc, isum, imin, dw, mw, *da);
         }
         acc
     }};
@@ -51,7 +51,12 @@ macro_rules! fold_q6_k {
         let blocks = $row.chunks_exact(210).zip($qs.chunks_exact(256)).zip($bsums.chunks_exact(16));
         for ((($w, $a), $s), da) in blocks.zip($d) {
             let isum: i32 = $isum;
-            acc += ($crate::quant::q6_k::multiplier($w) * da) * isum as f32;
+            $crate::kernels::fold::q6_k_step(
+                &mut acc,
+                isum,
+                $crate::quant::q6_k::multiplier($w),
+                *da,
+            );
         }
         acc
     }};
@@ -63,6 +68,19 @@ macro_rules! fold_q6_k {
 #[inline(always)]
 pub fn q8_0_term(isum: i32, dw: f32, da: f32) -> f32 {
     isum as f32 * (dw * da)
+}
+
+/// One Q4_K block added in: the scaled sum, then the minimums taken away.
+#[inline(always)]
+pub fn q4_k_step(acc: &mut f32, isum: i32, imin: i32, dw: f32, mw: f32, da: f32) {
+    *acc += (dw * da) * isum as f32;
+    *acc -= (mw * da) * imin as f32;
+}
+
+/// One Q6_K block added in.
+#[inline(always)]
+pub fn q6_k_step(acc: &mut f32, isum: i32, dw: f32, da: f32) {
+    *acc += (dw * da) * isum as f32;
 }
 
 /// The final step of the attention dot product: eight lane sums added pairwise.

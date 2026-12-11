@@ -19,6 +19,7 @@
 //! scalar code in the same order (`fold`). So a deterministic session may
 //! run on any class, and its receipt names the one it ran on.
 
+mod batch;
 mod class;
 mod fold;
 mod scalar;
@@ -27,6 +28,8 @@ mod set;
 mod x86;
 #[cfg(target_arch = "x86_64")]
 mod x86_avx2;
+#[cfg(target_arch = "x86_64")]
+mod x86_avx2_batch;
 #[cfg(target_arch = "x86_64")]
 mod x86_avx2_blocks;
 #[cfg(target_arch = "x86_64")]
@@ -38,6 +41,7 @@ mod x86_wide;
 #[cfg(target_arch = "x86_64")]
 mod x86_wide_k;
 
+pub use batch::{ActRow, BatchKind};
 pub use class::{available, best, kernels};
 pub use scalar::SCALAR;
 pub use set::Kernels;

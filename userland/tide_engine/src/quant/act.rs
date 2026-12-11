@@ -19,6 +19,7 @@
 
 use super::f16::{f16_to_f32, f32_to_f16};
 use super::{q8_0, q8_k, GgmlType};
+use crate::kernels::{ActRow, BatchKind};
 use alloc::vec;
 use alloc::vec::Vec;
 
@@ -60,6 +61,26 @@ impl Act {
             GgmlType::F16 => Act::F16(x.iter().map(|v| f16_to_f32(f32_to_f16(*v))).collect()),
             GgmlType::F32 => Act::F32(x.to_vec()),
         }
+    }
+
+    /// A batch of activations as the batched kernels take them, when all
+    /// are one quantized kind; None for float activations.
+    pub fn rows(acts: &[Act]) -> Option<(BatchKind, Vec<ActRow<'_>>)> {
+        let kind = match acts.first()? {
+            Act::Q8_0 { .. } => BatchKind::Q8_0,
+            Act::Q8K { q4k: true, .. } => BatchKind::Q4K,
+            Act::Q8K { q4k: false, .. } => BatchKind::Q6K,
+            Act::F16(_) | Act::F32(_) => return None,
+        };
+        let rows = acts
+            .iter()
+            .map(|a| match a {
+                Act::Q8_0 { d, qs } => Some(ActRow { d, qs, bsums: &[] }),
+                Act::Q8K { d, qs, bsums, .. } => Some(ActRow { d, qs, bsums }),
+                Act::F16(_) | Act::F32(_) => None,
+            })
+            .collect::<Option<Vec<_>>>()?;
+        Some((kind, rows))
     }
 
     pub fn len(&self) -> usize {
