@@ -15,6 +15,7 @@ code of `src/capabilities/core/derive.rs`.
 
 import NonosExtraction.CapCoreStepRefinement
 import NonosExtraction.CapCoreRootStepRefinement
+import NonosExtraction.CapCoreShapeRefinement
 
 open Aeneas Aeneas.Std Result ControlFlow
 open nonos_m_capabilities_core_step
@@ -60,15 +61,17 @@ theorem inv_derive_put {t : Tables} (I : CoreInv t) {c hs hd : Std.U32} {k X : C
 /-- **Copy and Mint keep the state invariant**, on every outcome. -/
 theorem derive_inv (t : Tables) (clock : Std.U64) (c hs hd : Std.U32) (rights : Std.U16)
     (badge : Option Std.U64) (I : CoreInv t) :
-    capabilities.core.derive.derive t clock c hs hd rights badge ⦃ r => CoreInv r.2.1 ⦄ := by
+    capabilities.core.derive.derive t clock c hs hd rights badge ⦃ r =>
+      CoreInv r.2.1 ∧ SameShape t r.2.1 ⦄ := by
   unfold capabilities.core.derive.derive
   rcases badge with _ | b
   all_goals simp only [handle_ok_spec, get_spec, bind_tc_ok, lift, put_spec]
   all_goals repeat' (first | split | (step with admits_has t c _))
   all_goals
     first
-    | (simp only [WP.spec_ok]; exact I)
+    | (simp only [WP.spec_ok]; exact ⟨I, shape_refl t⟩)
     | (simp only [WP.spec_ok]
-       exact inv_derive_put I (by assumption) (by assumption) (by assumption) (by assumption) rfl)
+       exact ⟨inv_derive_put I (by assumption) (by assumption) (by assumption) (by assumption) rfl,
+         shape_putV _ _ _⟩)
 
 end NonosExtraction.CapCoreView

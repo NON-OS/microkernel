@@ -73,15 +73,15 @@ theorem inv_delete_put {t r1 : Tables} (I : CoreInv t) {x : SlotRef} {k : Cap}
 /-- **Delete keeps the state invariant**, on every outcome. -/
 theorem delete_inv (t : Tables) (clock : Std.U64) (c h : Std.U32) (I : CoreInv t)
     (hsz : 2 * total t + 2 ≤ Usize.max) :
-    capabilities.core.relink.delete t clock c h ⦃ r => CoreInv r.2.1 ⦄ := by
+    capabilities.core.relink.delete t clock c h ⦃ r => CoreInv r.2.1 ∧ SameShape t r.2.1 ⦄ := by
   unfold capabilities.core.relink.delete
   simp only [handle_ok_spec, get_spec, bind_tc_ok, lift]
   split
   · split
-    · simp only [WP.spec_ok]; exact I
+    · simp only [WP.spec_ok]; exact ⟨I, shape_refl t⟩
     · rename_i k hk
       split
-      · simp only [WP.spec_ok]; exact I
+      · simp only [WP.spec_ok]; exact ⟨I, shape_refl t⟩
       · have hto : ∀ z, k.parent = some z →
             addrB t z = true ∧ z ≠ ⟨c, h⟩ ∧ ¬ DescV t z ⟨c, h⟩ := by
           intro z hz
@@ -92,7 +92,8 @@ theorem delete_inv (t : Tables) (clock : Std.U64) (c h : Std.U32) (I : CoreInv t
         simp only [b2_post1, if_true, put_spec, bind_tc_ok]
         unfold capabilities.core.relink.tick
         simp only [lift, bind_tc_ok]
-        split <;> exact inv_delete_put I hk b2_post2 b2_post4 b2_post5 b2_post7
-  · simp only [WP.spec_ok]; exact I
+        split <;> exact ⟨inv_delete_put I hk b2_post2 b2_post4 b2_post5 b2_post7,
+          shape_trans b2_post6 (shape_putV _ _ _)⟩
+  · simp only [WP.spec_ok]; exact ⟨I, shape_refl t⟩
 
 end NonosExtraction.CapCoreView

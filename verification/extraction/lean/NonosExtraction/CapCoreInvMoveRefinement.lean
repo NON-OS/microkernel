@@ -131,20 +131,20 @@ theorem inv_move_put {t r1 : Tables} (I : CoreInv t) {s d : SlotRef} {k : Cap}
 /-- **Move keeps the state invariant**, on every outcome. -/
 theorem move_inv (t : Tables) (clock : Std.U64) (c hs hd : Std.U32) (I : CoreInv t)
     (hsz : 2 * total t + 2 ≤ Usize.max) :
-    capabilities.core.relink.move_cap t clock c hs hd ⦃ r => CoreInv r.2.1 ⦄ := by
+    capabilities.core.relink.move_cap t clock c hs hd ⦃ r => CoreInv r.2.1 ∧ SameShape t r.2.1 ⦄ := by
   unfold capabilities.core.relink.move_cap
   simp only [handle_ok_spec, get_spec, bind_tc_ok, lift]
   split
   · split
     · rename_i hod
       split
-      · simp only [WP.spec_ok]; exact I
+      · simp only [WP.spec_ok]; exact ⟨I, shape_refl t⟩
       · rename_i hne
         split
-        · simp only [WP.spec_ok]; exact I
+        · simp only [WP.spec_ok]; exact ⟨I, shape_refl t⟩
         · rename_i k hk
           split
-          · simp only [WP.spec_ok]; exact I
+          · simp only [WP.spec_ok]; exact ⟨I, shape_refl t⟩
           · rename_i hdn
             have hdnone : cell t ⟨c, hd⟩ = none := by
               cases e : cell t ⟨c, hd⟩
@@ -154,7 +154,7 @@ theorem move_inv (t : Tables) (clock : Std.U64) (c hs hd : Std.U32) (I : CoreInv
             step with admits_has t c k.class
             split
             · split
-              · simp only [WP.spec_ok]; exact I
+              · simp only [WP.spec_ok]; exact ⟨I, shape_refl t⟩
               · have hto : ∀ z, some (⟨c, hd⟩ : SlotRef) = some z →
                     addrB t z = true ∧ z ≠ ⟨c, hs⟩ ∧ ¬ DescV t z ⟨c, hs⟩ := by
                   intro z hz
@@ -164,9 +164,10 @@ theorem move_inv (t : Tables) (clock : Std.U64) (c hs hd : Std.U32) (I : CoreInv
                 simp only [b5_post1, if_true, put_spec, bind_tc_ok, hk]
                 unfold capabilities.core.relink.tick
                 simp only [lift, bind_tc_ok]
-                split <;> exact inv_move_put I hk hdnone hod hsd b5_post2 b5_post4 b5_post5 b5_post7
-            · simp only [WP.spec_ok]; exact I
-    · simp only [WP.spec_ok]; exact I
-  · simp only [WP.spec_ok]; exact I
+                split <;> exact ⟨inv_move_put I hk hdnone hod hsd b5_post2 b5_post4 b5_post5 b5_post7,
+                  shape_trans b5_post6 (shape_trans (shape_putV _ _ _) (shape_putV _ _ _))⟩
+            · simp only [WP.spec_ok]; exact ⟨I, shape_refl t⟩
+    · simp only [WP.spec_ok]; exact ⟨I, shape_refl t⟩
+  · simp only [WP.spec_ok]; exact ⟨I, shape_refl t⟩
 
 end NonosExtraction.CapCoreView
