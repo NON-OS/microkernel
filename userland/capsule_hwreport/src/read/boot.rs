@@ -19,11 +19,11 @@
 
 use core::mem::{offset_of, size_of};
 
-use nonos_libc::{mk_proc_stat, ProcStatEntry, ProcStatHeader};
+use nonos_libc::{slice::bytes::proc_stat_into, ProcStatEntry, ProcStatHeader};
 
 pub fn flags() -> Result<u32, i64> {
     let mut buf = [0u8; size_of::<ProcStatHeader>() + size_of::<ProcStatEntry>()];
-    let rc = mk_proc_stat(buf.as_mut_ptr(), 1);
+    let rc = proc_stat_into(&mut buf[..]);
     if rc < 0 {
         return Err(rc);
     }

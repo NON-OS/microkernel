@@ -24,7 +24,7 @@ use alloc::vec;
 use alloc::vec::Vec;
 use core::sync::atomic::{AtomicU32, Ordering};
 
-use nonos_libc::{mk_idle_ms, mk_ipc_call_timeout, Deadline};
+use nonos_libc::{mk_idle_ms, ipc_call, Deadline};
 use nonos_proof_abi::wire::fetch::{receipt_bodies, Stage, FETCH_MAGIC, RECEIPT, STATUS};
 use nonos_proof_abi::wire::fetch::{NOT_APPROVED, NOT_RECEIPT, NO_RELAY, RELAY, ROUTE};
 use nonos_proof_abi::wire::{reply_body, request, ReplyError, FRAME_MAX};
@@ -51,7 +51,7 @@ fn call(op: u16, body: &[u8]) -> Result<Vec<u8>, SendFailed> {
     let id = ID.fetch_add(1, Ordering::Relaxed);
     let tx = request(FETCH_MAGIC, op, id, body);
     let mut rx = vec![0u8; FRAME_MAX];
-    let n = mk_ipc_call_timeout(PORT, tx.as_ptr(), tx.len(), rx.as_mut_ptr(), rx.len(), CALL_MS);
+    let n = ipc_call(PORT, &tx, &mut rx[..], CALL_MS);
     let n =
         usize::try_from(n).map_err(|_| SendFailed::Call(i32::try_from(n).unwrap_or(EBADMSG)))?;
     match reply_body(rx.get(..n).unwrap_or(&[]), FETCH_MAGIC, op, id) {
