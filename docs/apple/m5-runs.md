@@ -97,18 +97,25 @@ any difference, with its first row and activation, goes to the engine.
 ## 7. Proving on the M5
 
 In macOS, from the same checkout, with the STARKs repository beside it at
-the commit the 4-core x86_64 figures came from:
+ab186e5, which has the NEON and FEAT_SHA3 Keccak:
 
     git clone https://github.com/NON-OS/STARKs.git ../STARKs
-    git -C ../STARKs checkout 472ebd1
-    tools/nonos-proving-bench --starks ../STARKs
+    git -C ../STARKs checkout ab186e5
+    (cd ../STARKs && cargo build --release -p t1lab --bins && \
+     for lv in best neon scalar; do rm -rf /tmp/t1; \
+       env $([ $lv = best ] || echo NONOS_PROVER_SIMD=$lv) NONOS_PROVER_THREADS=4 \
+       target/release/emit_t1_transfer /tmp/t1 && diff -r spec/t1 /tmp/t1 && \
+       echo "$lv IDENTICAL"; done)
+    tools/nonos-proving-bench --starks ../STARKs --simd best,neon,scalar --reps 5
     tools/nonos-proving-bench --only capsules --slots 170
 
-The first times the T1 transfer (stark8) and the anonymous device proof,
-each at 1 and 4 threads; the second proves capsule slots as a comparison.
-Passes: a `machine:` line naming Darwin arm64; four lines, `transfer, N
-threads: ... prove_s=...` and `device, N threads: [DEVICE-PROOF] prove ...
-ms, verify ... ms`; then `capsules: proofs: 170 total ... 170 proved` and
-`capsules: root verifies`; exit 0. File: both outputs. The 4-core x86_64
-figures they are read against are in
-[aarch64: measured](../architectures/aarch64-measured.md).
+The loop proves the T1 transfer at each SIMD level and compares the bytes
+with the specification. The first bench times the transfer at each level
+(`best` is FEAT_SHA3 on the M5) and the anonymous device proof, at 1 and 4
+threads; the second proves capsule slots as a comparison. Passes: `best
+IDENTICAL`, `neon IDENTICAL` and `scalar IDENTICAL`; a `machine:` line
+naming Darwin arm64; six lines `transfer, N threads, simd L: median ... s`;
+two lines `device, N threads: [DEVICE-PROOF] prove ... ms, verify ... ms`;
+then `capsules: proofs: 170 total ... 170 proved` and `capsules: root
+verifies`. File: every output. The 4-core x86_64 figures they are read
+against are in [aarch64: measured](../architectures/aarch64-measured.md).
