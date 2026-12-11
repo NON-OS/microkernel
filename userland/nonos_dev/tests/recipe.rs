@@ -37,6 +37,21 @@ fn the_domain_and_the_longest_text_are_the_chains() {
 }
 
 #[test]
+fn the_chains_recipe_table_says_what_this_code_writes() {
+    let table = toml_table(CHAIN, "[recipe]");
+    assert!(table.contains("argv = {type = \"[text] * u16\", order = \"as given\"}"));
+    assert!(table.contains("text = \"NAME=value\", order = \"sorted by bytes\""));
+    assert!(table.contains("name_must_not_hold = \"=\""));
+}
+
+/// The lines of `header` table, up to the next table.
+fn toml_table<'a>(doc: &'a str, header: &str) -> &'a str {
+    let at = doc.find(header).expect("the table");
+    let rest = &doc[at + header.len()..];
+    &rest[..rest.find("\n[").unwrap_or(rest.len())]
+}
+
+#[test]
 fn the_bytes_are_counted_texts_in_order_then_the_sorted_environment() {
     let r = recipe(&["cc", "-o", "a"], &[("B", "2"), ("A", "1")]);
     let mut want = vec![3, 0];

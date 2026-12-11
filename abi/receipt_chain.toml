@@ -113,6 +113,13 @@ fields = [
   {name = "document", type = "u8[len]", format = "NONOSATT v5, challenge = L6"},
 ]
 
+# Link 3 recipe_digest = BLAKE3(chain.recipe | argv | env): the program
+# and its arguments in order, then NAME=value sorted by bytes, each list a
+# u16 count of texts. A name holding '=' has no recipe.
+[recipe]
+argv = {type = "[text] * u16", order = "as given"}
+env  = {type = "[text] * u16", text = "NAME=value", order = "sorted by bytes", name_must_not_hold = "="}
+
 [attachment_head]
 size_bytes = 8
 kind     = {offset = 0, type = "u16"}
