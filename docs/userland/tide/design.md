@@ -221,3 +221,12 @@ it; none won, so none is in the engine.
   pp2048 122.4 to 123.4 over six pairs (four faster): within the spread.
   Written with a closure the loads lost their target features and it
   was 7% slower, a trap for later folds.
+- **Four Q4_K rows at a time when decoding.** Four rows against the one
+  activation, their weights read as four streams and their block terms
+  folded side by side in a 128-bit register (bit for bit the row
+  kernel): tg128 fell from about 20 to 15-16 tok/s on the VNNI and
+  AMX classes, three pairs each, with and without closures. The row
+  kernel prefetches 0x700 bytes ahead of the row it reads; four rows
+  864 bytes apart put that inside rows already being read, so the
+  prefetch no longer runs ahead. A later attempt has to prefetch for
+  the group, not the row.
