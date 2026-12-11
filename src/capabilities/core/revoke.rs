@@ -21,8 +21,11 @@
 //! walked in post-order: at a slot with children, go down to its first;
 //! at one without, clear it and go up to its parent. Each turn goes down
 //! or clears one, so the work is the subtree, not every slot of every table.
+//! A walk that finds the index is not the inverse of the parent relation stops
+//! and says so; the index is then rebuilt from the parent fields and the
+//! walk run once more, and a second failure is refused, never a panic.
 
-use super::links::at;
+use super::links::{at, rebuild};
 use super::slot::{get, handle_ok, put};
 use super::types::{CapError, Handle, Pid, SlotRef, Table};
 
@@ -45,43 +48,99 @@ pub(super) fn revoke(
         Some(n) => n,
         None => return Err(CapError::ClockExhausted),
     };
-    /*
-     * Each turn goes down one level or clears one slot, and the index is
-     * the parent relation inverse, whose chains the clock bounds, so the
-     * walk ends within twice the slots there are. Running out would mean
-     * the index is not that inverse: no partial revoke is returned.
-     */
-    let mut slots: usize = 0;
-    let mut t = 0;
-    while t < tables.len() {
-        slots = slots.saturating_add(tables[t].slots.len());
-        t += 1;
-    }
-    let mut fuel = slots.saturating_mul(2).saturating_add(2);
-    let mut cur = a;
-    loop {
-        if fuel == 0 {
-            unreachable!("the derivation index is not the parent inverse");
-        }
-        fuel -= 1;
-        let down = at(tables, cur).first;
-        if let Some(child) = down {
-            cur = child;
-            continue;
-        }
-        if cur == a {
-            break;
-        }
-        let up = match get(tables, cur) {
-            Some(k) => k.parent,
-            None => None,
-        };
-        put(tables, cur, None);
-        match up {
-            Some(p) => cur = p,
-            None => unreachable!("a listed child has no parent"),
+    if !walk(tables, a) {
+        rebuild(tables);
+        if !walk(tables, a) {
+            return Err(CapError::IndexBroken);
         }
     }
     *clock = next;
     Ok(())
+}
+
+/// Every slot of every table.
+fn slot_count(tables: &[Table]) -> usize {
+    let mut n: usize = 0;
+    let mut t = 0;
+    while t < tables.len() {
+        n = n.saturating_add(tables[t].slots.len());
+        t += 1;
+    }
+    n
+}
+
+/// Clear `a` subtree in post-order. Each turn goes down one level or
+/// clears one slot, and the index is the inverse of the parent relation, whose
+/// chains the slot count bounds, so the walk ends within twice the slots
+/// there are. False, with what was cleared so far cleared, when it does not:
+/// the fuel runs out, a listed child is not derived from `a`, or it has no
+/// parent.
+fn walk(tables: &mut [Table], a: SlotRef) -> bool {
+    let slots = slot_count(tables);
+    let mut fuel = slots.saturating_mul(2).saturating_add(2);
+    let mut cur = a;
+    let mut ok = true;
+    let mut done = false;
+    while !done {
+        if fuel == 0 {
+            ok = false;
+            done = true;
+        } else {
+            fuel -= 1;
+            match at(tables, cur).first {
+                Some(child) => cur = child,
+                None => {
+                    if cur == a {
+                        done = true;
+                    } else if !derived(tables, cur, a, slots) {
+                        ok = false;
+                        done = true;
+                    } else {
+                        match parent(tables, cur) {
+                            Some(p) => {
+                                put(tables, cur, None);
+                                cur = p;
+                            }
+                            None => {
+                                ok = false;
+                                done = true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    ok
+}
+
+/// Whether following at most `bound` parent links from `x` reaches `a`.
+fn derived(tables: &[Table], x: SlotRef, a: SlotRef, bound: usize) -> bool {
+    let mut at = x;
+    let mut left = bound;
+    let mut found = false;
+    let mut stop = false;
+    while !stop && left > 0 {
+        match parent(tables, at) {
+            Some(y) => {
+                if y == a {
+                    found = true;
+                    stop = true;
+                } else {
+                    at = y;
+                }
+            }
+            None => stop = true,
+        }
+        left -= 1;
+    }
+    found
+}
+
+/// The parent of the capability at `x`, if `x` holds one that has one.
+fn parent(tables: &[Table], x: SlotRef) -> Option<SlotRef> {
+    match get(tables, x) {
+        Some(k) => k.parent,
+        None => None,
+    }
 }

@@ -118,4 +118,7 @@ pub enum CapError {
     NotMintable,
     ClassDenied,
     ClockExhausted,
+    /// The derivation index did not match the parent fields, even rebuilt:
+    /// a revoke refused rather than left half done unseen.
+    IndexBroken,
 }
