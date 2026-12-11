@@ -17,6 +17,8 @@ ROOT="$(cd "$HERE/../../.." && pwd)"
 CC="${LIBC_TEST_CC:-$ROOT/target/nonos_musl/nonos-cc}"
 OBJ="$OUT/obj"
 rm -rf "$OBJ"; mkdir -p "$OBJ"
+failures="$OUT/build-failures.txt"
+: > "$failures"
 
 # Tests that need what a static NONOS program cannot have, each with why.
 # They are listed in the run as SKIP with the same reason.
@@ -49,19 +51,18 @@ done
 TEST_DEFS=(-Dexit=t_exit -D_exit=t__exit -D_Exit=t__exit -Dabort=t_abort -Dfork=t_fork -Dsetrlimit=t_setrlimit
 	-Dexecl=t_execl -Dexecle=t_execle -Dexeclp=t_execl -Dexecv=t_execv -Dexecve=t_execve -Dexecvp=t_execv -Dfexecve=t_fexecve)
 list="$OUT/tests.txt"; : > "$list"
-skipped=0
 for dir in functional regression math; do
 	for src in "$LT"/src/$dir/*.c; do
 		name="$dir/$(basename "$src" .c)"
 		case "$name" in *_dso) continue ;; esac
 		[ -f "${src%.c}.mk" ] && grep -q "dso\|dlopen" "${src%.c}.mk" 2>/dev/null && [ "$name" != functional/tls_align ] && [ "$name" != functional/tls_init ] && continue
-		if grep -q "^$name " "$OUT/skips.txt"; then skipped=$((skipped+1)); continue; fi
+		if grep -q "^$name " "$OUT/skips.txt"; then continue; fi
 		id="t_$(echo "$name" | tr '/-' '__')"
 		o="$OBJ/$id.o"
 		# Compiled as main, so a main that ends without a return returns 0 as
 		# C says main does; renamed after, in the object.
 		if ! "$CC" "${CFLAGS[@]}" "${TEST_DEFS[@]}" -I"$LT/src/$dir" -c "$src" -o "$o.tmp" 2>"$o.err"; then
-			echo "$name build-failed" >> "$OUT/build-failures.txt"
+			echo "$name build-failed" >> "$failures"
 			continue
 		fi
 		"${OBJCOPY:-objcopy}" --redefine-sym main="$id" "$o.tmp" "$o.ren"
@@ -95,4 +96,4 @@ done
 "$CC" "${CFLAGS[@]}" -c "$OBJ/table.c" -o "$OBJ/table.o"
 "$CC" "${CFLAGS[@]}" -c "$HERE/runner.c" -o "$OBJ/runner.o"
 "$CC" -o "$OUT/libc-test" "$OBJ"/*.o -lm
-echo "libc-test: $(wc -l < "$list") tests linked, $skipped skipped, $( [ -f "$OUT/build-failures.txt" ] && wc -l < "$OUT/build-failures.txt" || echo 0) failed to build"
+echo "libc-test: $(wc -l < "$list") tests linked, $(wc -l < "$OUT/skips.txt") skipped, $(wc -l < "$failures") failed to build"
