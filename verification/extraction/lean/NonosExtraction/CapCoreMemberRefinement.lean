@@ -20,9 +20,7 @@ read as the base reads past the vectors (`hpast`): running, no table
 of the base, written only by the wait refinement; `joinBase` clears them for
 the joining thread. The kernel checks neither that the thread is `Fresh` nor
 that the process `Acts`; both are premises. The statement is about a join that
-returns: whether it can fail is a separate question. `Held` holds `Waits`,
-whose maps are Aeneas opaque `BTreeMap` type (verification/assumptions/
-lean-axioms-library.md); `join` reads neither map.
+returns: whether it can fail is a separate question.
 -/
 
 import NonosExtraction.CapCoreThreadVecRefinement

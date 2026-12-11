@@ -19,14 +19,6 @@ noncomputable section
 
 namespace nonos_m_capabilities_core_step
 
-/-- Trait implementation: [core::borrow::{impl core::borrow::Borrow<T> for T}]
-    Source: '/rustc/library/core/src/borrow.rs', lines 212:0-212:37
-    Name pattern: [core::borrow::Borrow<@T, @T>] -/
-@[reducible, rust_trait_impl "core::borrow::Borrow<@T, @T>"]
-def core.borrow.Borrow.Blanket (T : Type) : core.borrow.Borrow T T := {
-  borrow := core.borrow.Borrow.Blanket.borrow
-}
-
 /-- Trait implementation: [core::option::{impl core::clone::Clone for core::option::Option<T>}]
     Source: '/rustc/library/core/src/option.rs', lines 2270:0-2274:40
     Name pattern: [core::clone::Clone<core::option::Option<@T>>] -/
@@ -2466,7 +2458,7 @@ def capabilities.core.life.run
       capabilities.core.types.CapError.NoCaller), h)
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::waits::{nonos_m_capabilities_core_step::capabilities::core::waits::Waits}::clear]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/waits.rs', lines 82:4-88:5
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/waits.rs', lines 78:4-84:5
     Visibility: public -/
 def capabilities.core.waits.Waits.clear
   (self : capabilities.core.waits.Waits) (p : Std.U32) :
@@ -3263,7 +3255,7 @@ def capabilities.core.mask.set_mask
   else ok (0#usize, h)
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::waits::{nonos_m_capabilities_core_step::capabilities::core::waits::Waits}::reach]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/waits.rs', lines 67:4-74:5
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/waits.rs', lines 62:4-70:5
     Visibility: public -/
 def capabilities.core.waits.Waits.reach
   (self : capabilities.core.waits.Waits) (p : Std.U32) :
@@ -3280,7 +3272,10 @@ def capabilities.core.waits.Waits.reach
         none
     let v1 ← alloc.vec.Vec.resize core.clone.CloneBool self.taken n false
     let v2 ← alloc.vec.Vec.resize core.clone.CloneU32 self.landed n 0#u32
-    ok { self with actor := v, taken := v1, landed := v2 }
+    let v3 ←
+      alloc.vec.Vec.resize (core.option.Option.Insts.CoreCloneClone
+        (BuiltinClone (Std.Usize × Std.U32 × Std.U64))) self.via n none
+    ok { self with actor := v, taken := v1, landed := v2, via := v3 }
   else ok self
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::member::join]:
@@ -3321,7 +3316,7 @@ def capabilities.core.member.join
   else ok h
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::waits::{nonos_m_capabilities_core_step::capabilities::core::waits::Waits}::unlist::{impl core::ops::function::FnMut<(&'_ u32,), bool> for nonos_m_capabilities_core_step::capabilities::core::waits::{nonos_m_capabilities_core_step::capabilities::core::waits::Waits}::unlist::closure<'_0>}::call_mut]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/waits.rs', lines 106:32-106:45 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/waits.rs', lines 105:21-105:34 -/
 def
   capabilities.core.waits.Waits.unlist.closure.Insts.CoreOpsFunctionFnMutTupleSharedU32Bool.call_mut
   (c : capabilities.core.waits.Waits.unlist.closure) (tupled_args : Std.U32) :
@@ -3330,7 +3325,7 @@ def
   ok (tupled_args != c, c)
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::waits::{nonos_m_capabilities_core_step::capabilities::core::waits::Waits}::unlist::{impl core::ops::function::FnOnce<(&'_ u32,), bool> for nonos_m_capabilities_core_step::capabilities::core::waits::{nonos_m_capabilities_core_step::capabilities::core::waits::Waits}::unlist::closure<'_0>}::call_once]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/waits.rs', lines 106:32-106:45 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/waits.rs', lines 105:21-105:34 -/
 def
   capabilities.core.waits.Waits.unlist.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU32Bool.call_once
   (c : capabilities.core.waits.Waits.unlist.closure) (i : Std.U32) :
@@ -3342,7 +3337,7 @@ def
   ok b
 
 /-- Trait implementation: [nonos_m_capabilities_core_step::capabilities::core::waits::{nonos_m_capabilities_core_step::capabilities::core::waits::Waits}::unlist::{impl core::ops::function::FnOnce<(&'_ u32,), bool> for nonos_m_capabilities_core_step::capabilities::core::waits::{nonos_m_capabilities_core_step::capabilities::core::waits::Waits}::unlist::closure<'_0>}]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/waits.rs', lines 106:32-106:45 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/waits.rs', lines 105:21-105:34 -/
 @[reducible]
 def
   capabilities.core.waits.Waits.unlist.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU32Bool
@@ -3353,7 +3348,7 @@ def
 }
 
 /-- Trait implementation: [nonos_m_capabilities_core_step::capabilities::core::waits::{nonos_m_capabilities_core_step::capabilities::core::waits::Waits}::unlist::{impl core::ops::function::FnMut<(&'_ u32,), bool> for nonos_m_capabilities_core_step::capabilities::core::waits::{nonos_m_capabilities_core_step::capabilities::core::waits::Waits}::unlist::closure<'_0>}]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/waits.rs', lines 106:32-106:45 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/waits.rs', lines 105:21-105:34 -/
 @[reducible]
 def
   capabilities.core.waits.Waits.unlist.closure.Insts.CoreOpsFunctionFnMutTupleSharedU32Bool
@@ -3366,35 +3361,49 @@ def
 }
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::waits::{nonos_m_capabilities_core_step::capabilities::core::waits::Waits}::unlist]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/waits.rs', lines 103:4-108:5
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/waits.rs', lines 99:4-107:5
     Visibility: public -/
 def capabilities.core.waits.Waits.unlist
   (self : capabilities.core.waits.Waits) (tid : Std.U32) :
   Result capabilities.core.waits.Waits
   := do
-  let (_, bm) ←
-    alloc.collections.btree.map.BTreeMap.remove core.core.clone.CloneGlobal
-      (core.borrow.Borrow.Blanket Std.U32) core.cmp.OrdU32 core.cmp.OrdU32
-      self.via tid
-  let (o, bm1) ←
-    alloc.collections.btree.map.BTreeMap.remove core.core.clone.CloneGlobal
-      (core.borrow.Borrow.Blanket Std.U32) core.cmp.OrdU32 core.cmp.OrdU32
-      self.listed tid
-  match o with
-  | none => ok { self with listed := bm1, via := bm }
-  | some i =>
-    let (v, index_mut_back) ←
-      alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
-        (alloc.vec.Vec Std.U32)) self.note i
-    let v1 ←
-      alloc.vec.Vec.retain Global
-        capabilities.core.waits.Waits.unlist.closure.Insts.CoreOpsFunctionFnMutTupleSharedU32Bool
-        v tid
-    let v2 := index_mut_back v1
-    ok { self with note := v2, listed := bm1, via := bm }
+  let i ← lift (UScalar.cast .Usize tid)
+  let i1 := alloc.vec.Vec.len self.via
+  if i >= i1
+  then ok self
+  else
+    let i2 ← lift (UScalar.cast .Usize tid)
+    let (o, index_mut_back) ←
+      alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice (Option
+        (Std.Usize × Std.U32 × Std.U64))) self.via i2
+    let (o1, o2) := core.option.Option.take o
+    match o1 with
+    | none => let v := index_mut_back o2
+              ok { self with via := v }
+    | some t =>
+      let (i3, _, _) := t
+      let (s, deref_mut_back) ← lift (alloc.vec.Vec.deref_mut self.note)
+      let (o3, get_mut_back) ←
+        core.slice.Slice.get_mut (core.slice.index.SliceIndexUsizeSlice
+          (alloc.vec.Vec Std.U32)) s i3
+      match o3 with
+      | none =>
+        let s1 := get_mut_back none
+        let v := deref_mut_back s1
+        let v1 := index_mut_back o2
+        ok { self with note := v, via := v1 }
+      | some n =>
+        let n1 ←
+          alloc.vec.Vec.retain Global
+            capabilities.core.waits.Waits.unlist.closure.Insts.CoreOpsFunctionFnMutTupleSharedU32Bool
+            n tid
+        let s1 := get_mut_back (some n1)
+        let v := deref_mut_back s1
+        let v1 := index_mut_back o2
+        ok { self with note := v, via := v1 }
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::outcome::abandon]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/outcome.rs', lines 50:0-70:1
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/outcome.rs', lines 50:0-72:1
     Visibility: public -/
 def capabilities.core.outcome.abandon
   (h : capabilities.core.life.Held) (tid : Std.U32) :
@@ -3566,5 +3575,226 @@ def capabilities.core.member.leave
         ok (false, { h1 with waits := w, ipc := { i2 with space := v5 } })
     else ok (false, h)
   else ok (false, h)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::notice::named::{impl core::ops::function::FnOnce<(nonos_m_capabilities_core_step::capabilities::core::types::Cap,), u64> for nonos_m_capabilities_core_step::capabilities::core::notice::named::closure}::call_once]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/notice.rs', lines 34:79-34:91 -/
+def
+  capabilities.core.notice.named.closure.Insts.CoreOpsFunctionFnOnceTupleCapU64.call_once
+  (c : capabilities.core.notice.named.closure)
+  (tupled_args : capabilities.core.types.Cap) :
+  Result Std.U64
+  := do
+  ok tupled_args.object
+
+/-- Trait implementation: [nonos_m_capabilities_core_step::capabilities::core::notice::named::{impl core::ops::function::FnOnce<(nonos_m_capabilities_core_step::capabilities::core::types::Cap,), u64> for nonos_m_capabilities_core_step::capabilities::core::notice::named::closure}]
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/notice.rs', lines 34:79-34:91 -/
+@[reducible]
+def
+  capabilities.core.notice.named.closure.Insts.CoreOpsFunctionFnOnceTupleCapU64
+  : core.ops.function.FnOnce capabilities.core.notice.named.closure
+  capabilities.core.types.Cap Std.U64 := {
+  call_once :=
+    capabilities.core.notice.named.closure.Insts.CoreOpsFunctionFnOnceTupleCapU64.call_once
+}
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::notice::named]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/notice.rs', lines 33:0-35:1 -/
+def capabilities.core.notice.named
+  (h : capabilities.core.life.Held) (group : Std.U32) (n : Std.U32) :
+  Result (Option Std.U64)
+  := do
+  let s := alloc.vec.Vec.deref h.tables
+  let i ← lift (UScalar.cast .Usize group)
+  let o ←
+    core.slice.Slice.get (core.slice.index.SliceIndexUsizeSlice
+      capabilities.core.types.Table) s i
+  let cf ← core.option.Option.Insts.CoreOpsTry_traitTry.branch o
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let s1 := alloc.vec.Vec.deref val.slots
+    let i1 ← lift (UScalar.cast .Usize n)
+    let o1 ←
+      core.slice.Slice.get (core.slice.index.SliceIndexUsizeSlice (Option
+        capabilities.core.types.Cap)) s1 i1
+    let o2 ←
+      core.option.OptionShared0T.copied
+        (core.option.Option.Insts.CoreMarkerCopy
+        capabilities.core.types.Cap.Insts.CoreMarkerCopy) o1
+    let o3 ← core.option.OptionOption.flatten o2
+    core.option.Option.map
+      capabilities.core.notice.named.closure.Insts.CoreOpsFunctionFnOnceTupleCapU64
+      o3 ()
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual
+      Std.U64 residual
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::notice::stir_notes]: loop body 0:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/notice.rs', lines 84:4-96:5 -/
+@[rust_loop_body]
+def capabilities.core.notice.stir_notes_loop.body
+  (h : capabilities.core.life.Held) (gone : alloc.vec.Vec Std.U32)
+  (t : Std.Usize) :
+  Result (ControlFlow (capabilities.core.life.Held × (alloc.vec.Vec Std.U32)
+    × Std.Usize) ((alloc.vec.Vec capabilities.core.types.Table) ×
+    (alloc.vec.Vec Std.Usize) × (alloc.vec.Vec (alloc.vec.Vec Std.U32)) ×
+    capabilities.core.objects.Objects × capabilities.core.quota.Quota ×
+    (alloc.vec.Vec (Option (Std.U32 × capabilities.core.waits.Op))) ×
+    (alloc.vec.Vec Bool) × (alloc.vec.Vec Std.U32) × (alloc.vec.Vec
+    (alloc.vec.Vec Std.U32)) × (alloc.vec.Vec (Option (Std.Usize × Std.U32 ×
+    Std.U64))) × capabilities.core.ipc.types.Ipc ×
+    capabilities.core.ipc.notify.Notes × Std.U64 × (alloc.vec.Vec Std.U32)))
+  := do
+  let i := alloc.vec.Vec.len h.waits.via
+  if t < i
+  then
+    let o ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (Option
+        (Std.Usize × Std.U32 × Std.U64))) h.waits.via t
+    let (w, gone1) ←
+      match o with
+      | none => ok (h.waits, gone)
+      | some t1 =>
+        do
+        let (_, n, obj) := t1
+        let i1 ← lift (UScalar.cast .U32 t)
+        let i2 ← capabilities.core.ipc.types.Ipc.space_of h.ipc i1
+        let o1 ← capabilities.core.notice.named h i2 n
+        let same ←
+          match o1 with
+          | none => ok false
+          | some o2 => ok (o2 = obj)
+        if same
+        then ok (h.waits, gone)
+        else
+          let i3 ← lift (UScalar.cast .U32 t)
+          let w1 ← capabilities.core.waits.Waits.unlist h.waits i3
+          let i4 ← lift (UScalar.cast .U32 t)
+          let gone2 ← alloc.vec.Vec.push gone i4
+          ok (w1, gone2)
+    let t1 ← t + 1#usize
+    ok (cont ({ h with waits := w }, gone1, t1))
+  else
+    ok (done (h.tables, h.owners, h.members, h.objects, h.quota, h.waits.actor,
+      h.waits.taken, h.waits.landed, h.waits.note, h.waits.via, h.ipc, 
+      h.notes, h.clock, gone))
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::notice::stir_notes]: loop 0:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/notice.rs', lines 84:4-96:5 -/
+@[rust_loop]
+def capabilities.core.notice.stir_notes_loop
+  (h : capabilities.core.life.Held) (gone : alloc.vec.Vec Std.U32)
+  (t : Std.Usize) :
+  Result ((alloc.vec.Vec capabilities.core.types.Table) × (alloc.vec.Vec
+    Std.Usize) × (alloc.vec.Vec (alloc.vec.Vec Std.U32)) ×
+    capabilities.core.objects.Objects × capabilities.core.quota.Quota ×
+    (alloc.vec.Vec (Option (Std.U32 × capabilities.core.waits.Op))) ×
+    (alloc.vec.Vec Bool) × (alloc.vec.Vec Std.U32) × (alloc.vec.Vec
+    (alloc.vec.Vec Std.U32)) × (alloc.vec.Vec (Option (Std.Usize × Std.U32 ×
+    Std.U64))) × capabilities.core.ipc.types.Ipc ×
+    capabilities.core.ipc.notify.Notes × Std.U64 × (alloc.vec.Vec Std.U32))
+  := do
+  loop
+    (fun (h1, gone1, t1) => capabilities.core.notice.stir_notes_loop.body h1
+      gone1 t1)
+    (h, gone, t)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::notice::stir_notes]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/notice.rs', lines 82:0-97:1 -/
+def capabilities.core.notice.stir_notes
+  (h : capabilities.core.life.Held) (gone : alloc.vec.Vec Std.U32) :
+  Result (capabilities.core.life.Held × (alloc.vec.Vec Std.U32))
+  := do
+  let (v, v1, v2, o, q, v3, v4, v5, v6, v7, i, n, i1, gone1) ←
+    capabilities.core.notice.stir_notes_loop h gone 0#usize
+  ok
+    ({
+       tables := v,
+       owners := v1,
+       members := v2,
+       objects := o,
+       quota := q,
+       waits :=
+         { actor := v3, taken := v4, landed := v5, note := v6, via := v7 },
+       ipc := i,
+       notes := n,
+       clock := i1
+     }, gone1)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::outcome::stirred]: loop body 0:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/outcome.rs', lines 79:4-86:5
+    Visibility: public -/
+@[rust_loop_body]
+def capabilities.core.outcome.stirred_loop.body
+  (h : capabilities.core.life.Held) (out : alloc.vec.Vec Std.U32)
+  (t : Std.Usize) :
+  Result (ControlFlow (capabilities.core.life.Held × (alloc.vec.Vec Std.U32)
+    × Std.Usize) (alloc.vec.Vec Std.U32))
+  := do
+  let i := alloc.vec.Vec.len h.waits.actor
+  if t < i
+  then
+    let o ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (Option
+        (Std.U32 × capabilities.core.waits.Op))) h.waits.actor t
+    let b := core.option.Option.is_some o
+    let (i1, out1) ←
+      if b
+      then
+        do
+        let i2 := alloc.vec.Vec.len h.ipc.th
+        let v ←
+          if t < i2
+          then
+            do
+            let t1 ←
+              alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+                capabilities.core.ipc.types.TState) h.ipc.th t
+            match t1 with
+            | capabilities.core.ipc.types.TState.Running =>
+              let i3 ← lift (UScalar.cast .U32 t)
+              alloc.vec.Vec.push out i3
+            | capabilities.core.ipc.types.TState.SendBlocked _ _ _ _ _ =>
+              ok out
+            | capabilities.core.ipc.types.TState.RecvBlocked _ _ _ => ok out
+            | capabilities.core.ipc.types.TState.ReplyWait _ => ok out
+          else ok out
+        ok (h.ipc, v)
+      else ok (h.ipc, out)
+    let t1 ← t + 1#usize
+    ok (cont ({ h with ipc := i1 }, out1, t1))
+  else ok (done out)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::outcome::stirred]: loop 0:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/outcome.rs', lines 79:4-86:5
+    Visibility: public -/
+@[rust_loop]
+def capabilities.core.outcome.stirred_loop
+  (h : capabilities.core.life.Held) (out : alloc.vec.Vec Std.U32)
+  (t : Std.Usize) :
+  Result (alloc.vec.Vec Std.U32)
+  := do
+  loop
+    (fun (h1, out1, t1) => capabilities.core.outcome.stirred_loop.body h1 out1
+      t1)
+    (h, out, t)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::outcome::stirred]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/outcome.rs', lines 76:0-88:1
+    Visibility: public -/
+@[reducible]
+def capabilities.core.outcome.stirred
+  (h : capabilities.core.life.Held) : Result (alloc.vec.Vec Std.U32) := do
+  capabilities.core.outcome.stirred_loop h (alloc.vec.Vec.new Std.U32) 0#usize
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::notice::released]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/notice.rs', lines 102:0-106:1
+    Visibility: public -/
+def capabilities.core.notice.released
+  (h : capabilities.core.life.Held) :
+  Result ((alloc.vec.Vec Std.U32) × capabilities.core.life.Held)
+  := do
+  let woken ← capabilities.core.outcome.stirred h
+  let (h1, woken1) ← capabilities.core.notice.stir_notes h woken
+  ok (woken1, h1)
 
 end nonos_m_capabilities_core_step

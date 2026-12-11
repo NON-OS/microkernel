@@ -32,10 +32,9 @@ Premises, each named:
   sits at `NO_TABLE`, and the base reads past the vectors as running with no
   owed reply.
 
-`Waits::unlist` reaches `BTreeMap::remove`, the blanket `Borrow::borrow` and
-`Vec::is_empty`, all opaque and registered (verification/extraction/
-assumptions/library-calls.md); the statement is about a `leave` that
-returns, and no premise or conclusion reads what they return.
+`leave` reaches `Vec::is_empty`, opaque and registered (verification/
+extraction/assumptions/library-calls.md); the statement is about a `leave`
+that returns, and no premise or conclusion reads what it returns.
 -/
 
 import NonosExtraction.CapCoreAbandonRefinement

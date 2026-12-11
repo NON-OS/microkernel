@@ -498,7 +498,8 @@
    "src/capabilities/core/mask.rs::narrow",
    "src/capabilities/core/mask.rs::set_mask",
    "src/capabilities/core/life.rs::run",
-   "src/capabilities/core/life.rs::open"
+   "src/capabilities/core/life.rs::open",
+   "src/capabilities/core/notice.rs::released"
   ]
  },
  "exclude": {

@@ -53,7 +53,9 @@ pub fn abandon(h: &mut Held, tid: Pid) {
         return;
     }
     match h.ipc.th[t] {
-        TState::SendBlocked { ep, .. } | TState::RecvBlocked { ep, .. } => ipc::unlink(&mut h.ipc, ep, tid),
+        TState::SendBlocked { ep, .. } | TState::RecvBlocked { ep, .. } => {
+            ipc::unlink(&mut h.ipc, ep, tid)
+        }
         TState::ReplyWait { server } => {
             if h.ipc.reply_to.get(server as usize) == Some(&Some(tid)) {
                 h.ipc.reply_to[server as usize] = None;
@@ -73,10 +75,14 @@ pub fn abandon(h: &mut Held, tid: Pid) {
 /// an end that released them wakes them.
 pub fn stirred(h: &Held) -> alloc::vec::Vec<Pid> {
     let mut out = alloc::vec::Vec::new();
-    for (t, a) in h.waits.actor.iter().enumerate() {
-        if a.is_some() && h.ipc.th.get(t) == Some(&TState::Running) {
-            out.push(t as Pid);
+    let mut t = 0;
+    while t < h.waits.actor.len() {
+        if h.waits.actor[t].is_some() && t < h.ipc.th.len() {
+            if let TState::Running = h.ipc.th[t] {
+                out.push(t as Pid);
+            }
         }
+        t += 1;
     }
     out
 }

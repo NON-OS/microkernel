@@ -10,10 +10,9 @@ reads this page with the register.
 |---|---|---|
 | `lean-axiom:alloc.boxed.Box.new_uninit` | lean-axiom | the Aeneas opaque model of `alloc.boxed.Box.new_uninit`, an axiom of the extracted module ModUserspaceCapsuleLinuxTerminalTier. |
 | `lean-axiom:alloc.boxed.BoxMaybeUninit.write` | lean-axiom | the Aeneas opaque model of `alloc.boxed.BoxMaybeUninit.write`, an axiom of the extracted module ModUserspaceCapsuleLinuxTerminalTier. |
-| `lean-axiom:alloc.collections.btree.map.BTreeMap` | lean-axiom | the Aeneas opaque model of the `BTreeMap` type, an axiom of the extracted modules ArchX8664PciStatsTypes, DriversPciStatsPciStats, ModCapabilitiesCoreStep (the `Waits` maps inside `Held`; `join` reads neither). |
+| `lean-axiom:alloc.collections.btree.map.BTreeMap` | lean-axiom | The opaque model Aeneas gives the `BTreeMap` type, an axiom of the extracted modules ArchX8664PciStatsTypes, DriversPciStatsPciStats. |
 | `lean-axiom:alloc.collections.btree.map.BTreeMapKVGlobal.Insts.CoreDefaultDefault.default` | lean-axiom | the Aeneas opaque model of `BTreeMap::default`, an axiom of the extracted module DriversPciStatsPciStats. |
 | `lean-axiom:alloc.collections.btree.map.BTreeMapKVGlobal.new` | lean-axiom | the Aeneas opaque model of `BTreeMap::new`, an axiom of the extracted modules ArchX8664PciStatsTypes, DriversPciStatsPciStats. |
-| `lean-axiom:alloc.collections.btree.map.BTreeMap.remove` | lean-axiom | the Aeneas opaque model of `BTreeMap::remove`, an axiom of the extracted module ModCapabilitiesCoreStep (`Waits::unlist`, reached from `leave`); see verification/extraction/assumptions/library-calls.md. |
 | `lean-axiom:alloc.collections.TryReserveError` | lean-axiom | the Aeneas opaque model of `alloc.collections.TryReserveError`, an axiom of the extracted modules ModCryptoUtilArgon2Memory, ModHardwareBrokerAcpiCpuStore, ModHardwareBrokerAcpiThermalLimitRule. |
 | `lean-axiom:alloc.fmt.format` | lean-axiom | the Aeneas opaque model of `alloc.fmt.format`, an axiom of the extracted modules ModHardwareBrokerConfineAcsRefusal, ModIpcNonosInboxOwnNames, ModUserspaceCapsuleLinuxTerminalTier. |
 | `lean-axiom:alloc.string.String.Insts.CoreCloneClone.clone` | lean-axiom | the Aeneas opaque model of `alloc.string.String.Insts.CoreCloneClone.clone`, an axiom of the extracted modules ModServicesRegistryEndpoint, ModUserspaceCapsuleLinuxTermTicketRule. |
@@ -40,7 +39,6 @@ reads this page with the register.
 | `lean-axiom:core.array.from_fn` | lean-axiom | the Aeneas opaque model of `core.array.from_fn`, an axiom of the extracted modules ModCryptoUtilArgon2Blake2bCompress, ModCryptoUtilArgon2Fill. |
 | `lean-axiom:core.array.iter.IntoIter` | lean-axiom | the Aeneas opaque model of `core.array.iter.IntoIter`, an axiom of the extracted modules ModArchX8664CpuXstate, ModCryptoHashSha3Keccak. |
 | `lean-axiom:core.array.iter.IntoIter.Insts.CoreIterTraitsIteratorIterator.next` | lean-axiom | the Aeneas opaque model of `core.array.iter.IntoIter.Insts.CoreIterTraitsIteratorIterator.next`, an axiom of the extracted modules ModArchX8664CpuXstate, ModCryptoHashSha3Keccak. |
-| `lean-axiom:core.borrow.Borrow.Blanket.borrow` | lean-axiom | the Aeneas opaque model of the blanket `Borrow::borrow` (`&T` as `&T`), an axiom of the extracted module ModCapabilitiesCoreStep (the key `BTreeMap::remove` takes). |
 | `lean-axiom:core.cell.UnsafeCell` | lean-axiom | the Aeneas opaque model of `core.cell.UnsafeCell`, an axiom of the extracted modules ModSmpTicket, ModSmpTicketGuard. |
 | `lean-axiom:core.cell.UnsafeCell.get` | lean-axiom | the Aeneas opaque model of `core.cell.UnsafeCell.get`, an axiom of the extracted modules ModSmpTicket, ModSmpTicketGuard. |
 | `lean-axiom:core.cell.UnsafeCell.new` | lean-axiom | the Aeneas opaque model of `core.cell.UnsafeCell.new`, an axiom of the extracted module ModSmpTicket. |

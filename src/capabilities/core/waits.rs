@@ -18,7 +18,6 @@
 //! the threads of the process may be blocked at once. The kernel wakes the threads
 //! recorded here.
 
-use alloc::collections::BTreeMap;
 use alloc::vec::Vec;
 
 use super::ipc::IpcError;
@@ -41,6 +40,7 @@ pub enum Op {
     Receive,
 }
 
+#[derive(Default)]
 pub struct Waits {
     /// For each thread inside an endpoint call, itself and the call.
     pub actor: Vec<Option<(Pid, Op)>>,
@@ -52,17 +52,12 @@ pub struct Waits {
     pub landed: Vec<Handle>,
     /// The threads waiting on each notification, by object index.
     pub note: Vec<Vec<Pid>>,
-    /// The notification index each waiting thread is listed under.
-    pub listed: BTreeMap<Pid, usize>,
-    /// The slot each listed thread waits through and the object it named.
-    pub via: BTreeMap<Pid, (Handle, u64)>,
+    /// For each thread listed on a notification: its index, the slot the
+    /// thread waits through and the object that slot named.
+    pub via: Vec<Option<(usize, Handle, u64)>>,
 }
 
 impl Waits {
-    pub fn new() -> Waits {
-        Waits { actor: Vec::new(), taken: Vec::new(), landed: Vec::new(), note: Vec::new(), listed: BTreeMap::new(), via: BTreeMap::new() }
-    }
-
     /// Room for process `p`.
     pub fn reach(&mut self, p: Pid) {
         let n = p as usize + 1;
@@ -70,6 +65,7 @@ impl Waits {
             self.actor.resize(n, None);
             self.taken.resize(n, false);
             self.landed.resize(n, 0);
+            self.via.resize(n, None);
         }
     }
 
@@ -91,19 +87,22 @@ impl Waits {
     /// and object `via`.
     pub fn list(&mut self, i: usize, tid: Pid, via: (Handle, u64)) {
         self.unlist(tid);
-        self.via.insert(tid, via);
+        self.reach(tid);
         if self.note.len() <= i {
             self.note.resize(i + 1, Vec::new());
         }
         self.note[i].push(tid);
-        self.listed.insert(tid, i);
+        self.via[tid as usize] = Some((i, via.0, via.1));
     }
 
     /// `tid` waits on no notification.
     pub fn unlist(&mut self, tid: Pid) {
-        self.via.remove(&tid);
-        if let Some(i) = self.listed.remove(&tid) {
-            self.note[i].retain(|&t| t != tid);
+        if tid as usize >= self.via.len() {
+            return;
+        }
+        let Some((i, _, _)) = self.via[tid as usize].take() else { return };
+        if let Some(n) = self.note.get_mut(i) {
+            n.retain(|&w| w != tid);
         }
     }
 
@@ -113,9 +112,10 @@ impl Waits {
             Some(v) => core::mem::take(v),
             None => Vec::new(),
         };
-        for t in &all {
-            self.listed.remove(t);
-            self.via.remove(t);
+        for &t in &all {
+            if let Some(v) = self.via.get_mut(t as usize) {
+                *v = None;
+            }
         }
         all
     }

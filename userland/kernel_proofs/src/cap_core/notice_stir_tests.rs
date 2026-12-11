@@ -50,8 +50,8 @@ fn a_deleted_slot_releases_its_waiters_and_only_them() {
     assert_eq!(wait(&mut h, P, K, T2, 2, true), Ok(0));
     run(&mut h, P, K, Call::Delete { slot: 1 }).unwrap();
     assert_eq!(released(&mut h), vec![T1]);
-    assert!(!h.waits.listed.contains_key(&T1) && !h.waits.via.contains_key(&T1));
-    assert!(h.waits.listed.contains_key(&T2), "its own slot still holds the notification");
+    assert!(h.waits.via[T1 as usize].is_none());
+    assert!(h.waits.via[T2 as usize].is_some(), "its own slot still holds the notification");
     assert_eq!(released(&mut h), Vec::<u32>::new(), "released once");
 }
 
@@ -61,7 +61,7 @@ fn a_moved_slot_releases_its_waiter() {
     assert_eq!(wait(&mut h, P, K, T1, 1, true), Ok(0));
     run(&mut h, P, K, Call::Move { src: 1, dst: 3 }).unwrap();
     assert_eq!(released(&mut h), vec![T1]);
-    assert!(h.waits.listed.is_empty());
+    assert!(h.waits.via.iter().all(Option::is_none));
 }
 
 #[test]
@@ -83,7 +83,8 @@ fn a_sweep_frees_no_index_a_thread_is_listed_on() {
     let i = ix(h.tables[P as usize].slots[1].unwrap().object);
     assert_eq!(wait(&mut h, P, K, T1, 1, true), Ok(0));
     h.tables[P as usize].slots[1] = None;
-    let freed = sweep(&mut h.objects, &h.tables, &mut h.ipc, &mut h.notes, &h.waits.note, &mut h.quota);
+    let freed =
+        sweep(&mut h.objects, &h.tables, &mut h.ipc, &mut h.notes, &h.waits.note, &mut h.quota);
     assert!(h.objects.in_use(i), "listed on, kept ({freed} freed)");
     released(&mut h);
     sweep(&mut h.objects, &h.tables, &mut h.ipc, &mut h.notes, &h.waits.note, &mut h.quota);
@@ -98,7 +99,8 @@ const CALLS: &str = include_str!("../../../../src/capabilities/calls.rs");
 fn a_refused_wait_leaves_no_listing() {
     let flat: String = CALLS.split_whitespace().collect();
     let wait = flat.find("pubfnwait(c:Caller").expect("wait");
-    let unlist = flat[wait..].find("ifgot.is_err(){with(|h|h.waits.unlist(c.tid));}").expect("unlist");
+    let unlist =
+        flat[wait..].find("ifgot.is_err(){with(|h|h.waits.unlist(c.tid));}").expect("unlist");
     let bail = flat[wait..].find("letbits=got.map_err(Fail::Refused)?;").expect("bail");
     assert!(unlist < bail);
 }
