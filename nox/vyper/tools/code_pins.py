@@ -9,8 +9,8 @@ eth_getCode, read from the set the pinned vyper compiles, never typed in.
 The pin is the full deployed runtime, not the compiled one. Vyper appends
 the immutables of a contract to its runtime at deploy, so the code at an address is
 the compiled runtime followed by the values its constructor was given: the
-paired contracts, the token, the fees and caps, and for NoxMachineBond and
-NoxWorkSettlement the time of the deploy block (genesis). A hash of the
+paired contracts, the token, the fees and caps, and for NoxMachineBond,
+NoxWorkSettlement and NoxChunkEscrow the time of the deploy block (genesis). A hash of the
 compiled runtime alone would pass a contract of the same source built with
 any other inputs; the full hash fixes those inputs too, which is what the
 OS means by the contract at that address.
