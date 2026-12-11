@@ -15,12 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Per-stage frame timing. `record`,
-//! `calib` and `line` are pure and shared with the host harness; `clock`
-//! and `tracer` are those of the capsule.
+//! `calib` and `line` are pure and shared with the host harness; `clock`,
+//! `posted` and `tracer` are those of the capsule.
 
 pub mod calib;
 pub mod clock;
 pub mod line;
+pub mod posted;
 pub mod record;
 pub mod tracer;
 

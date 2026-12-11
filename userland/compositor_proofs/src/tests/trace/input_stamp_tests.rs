@@ -25,7 +25,7 @@
 //! millisecond past the milliseconds, and never short of them by more than
 //! a millisecond plus the wait of the router.
 
-use crate::frame_pacer::trace::line::{input, ns};
+use crate::frame_pacer::trace::line::{input, input_ns, ns};
 use crate::tests::requests::rng::Rng;
 
 /// The uptime milliseconds of the kernel at counter value `c`, rate `hz`.
@@ -56,4 +56,20 @@ fn nanoseconds_and_milliseconds_agree_within_a_millisecond() {
             assert!(span_ms <= span_ns + waited + 1_000_000, "ms past ns + wait by more than 1 ms");
         }
     }
+}
+
+/// The fields of the third version come after those of the router, each only where
+/// given: a reader of the first two finds them where they were.
+#[test]
+fn the_kernel_post_and_the_router_wait_follow_the_router_span() {
+    let all = input_ns(7, 12, Some(11_500_000), (Some(12_250_000), Some(750_000)));
+    let want = "[FTRACE] # input frame=7 posted_to_flip_ms=12 router_to_flip_ns=11500000 \
+                kernel_to_flip_ns=12250000 router_wait_ns=750000\n";
+    assert_eq!(all, want);
+    assert_eq!(input_ns(7, 12, Some(11_500_000), (None, None)), input(7, 12, Some(11_500_000)));
+    let no_router = input_ns(7, 12, None, (Some(12_250_000), None));
+    assert_eq!(
+        no_router,
+        "[FTRACE] # input frame=7 posted_to_flip_ms=12 kernel_to_flip_ns=12250000\n"
+    );
 }

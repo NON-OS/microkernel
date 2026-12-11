@@ -22,7 +22,7 @@ use nonos_libc::{mk_uptime_ms, InputEvent};
 use crate::clients::compositor;
 use crate::protocol::{HDR_LEN, IPC_PAYLOAD_MAX};
 use crate::route::route_event;
-use crate::sources::{drain_batch, first_posted_ms, kernel_ring::MAX_BATCH, stamp};
+use crate::sources::{drain_batch, first_posted, kernel_ring::MAX_BATCH, stamp};
 use crate::state::policy_turn::Step;
 use crate::state::Context;
 
@@ -50,8 +50,8 @@ pub fn run() -> ! {
         }
         let (n, taken) = (drain_batch(&mut batch), nonos_libc::time::counter_now().unwrap_or(0));
         stamp(&mut batch[..n], mk_uptime_ms());
-        // The first posted ms of the batch, and the counter as it was taken, for the trace.
-        let posted = (first_posted_ms(&batch[..n]), taken);
+        // The batch first post (ms, ns), and the counter as it was taken, for the trace.
+        let posted = (first_posted(&batch[..n]), taken);
         for ev in batch.iter().take(n) {
             route_event(&mut ctx, ev);
         }

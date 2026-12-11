@@ -23,6 +23,9 @@ pub const CURSOR_UPDATE_REQ_LEN: usize = 16;
 /// The second version: the four words of the first, then the router counter
 /// stamp as a little-endian u64.
 pub const CURSOR_UPDATE_V2_LEN: usize = 24;
+/// The third version: the second, then the kernel date of the post in
+/// nanoseconds on the uptime clock, a little-endian u64.
+pub const CURSOR_UPDATE_V3_LEN: usize = 32;
 /// surface handle (low, high), shape, reserved 0.
 pub const CURSOR_SHAPE_REQ_LEN: usize = 16;
 pub const SCENE_REMOVE_REQ_LEN: usize = 8;

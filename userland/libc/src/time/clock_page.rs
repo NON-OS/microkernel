@@ -106,3 +106,12 @@ pub fn counter_hz(words: &[AtomicU64]) -> Option<u64> {
     read(words, || 0)?;
     Some(words[W_HZ].load(Ordering::Acquire))
 }
+
+/// Counter value `count` as nanoseconds since the clock zero, the clock
+/// `read` gives in milliseconds and the kernel dates input on; None where
+/// `counter_hz` is. The zero and rate are written once, as `counter_hz` says.
+pub fn ns_at(words: &[AtomicU64], count: u64) -> Option<u64> {
+    let hz = counter_hz(words)?;
+    let ticks = count.saturating_sub(words[W_BOOT_COUNT].load(Ordering::Acquire));
+    u64::try_from(ticks as u128 * 1_000_000_000 / hz as u128).ok()
+}

@@ -51,7 +51,8 @@ fn a_rectangle_is_cut_to_the_canvas_and_refused_only_when_empty_or_off_it() {
         assert_eq!(layer.map(|l| [l.x, l.y, l.width, l.height]), want);
         assert!(layer
             .is_none_or(|l| l.owner_pid == 42 && l.z == 7 && l.surface_handle == placed.handle));
-        let c = Cursor { x: a[0], y: a[1], visible: true, posted_ms: 0, posted_ticks: 0 };
+        let c =
+            Cursor { x: a[0], y: a[1], visible: true, posted_ms: 0, posted_ticks: 0, posted_ns: 0 };
         assert_eq!(c.on(canvas.0, canvas.1), a[0] < canvas.0 && a[1] < canvas.1);
         match want {
             None => refused += 1,

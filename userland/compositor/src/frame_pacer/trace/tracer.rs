@@ -32,8 +32,8 @@ pub struct Tracer {
     per_ms: Option<u64>,
     frame: u32,
     rec: FrameRecord,
-    /// The first input this frame answers: posted ms (32 bits) and router ticks.
-    posted: Option<(u32, u64)>,
+    /// The first input this frame answers (posted.rs).
+    posted: Option<super::posted::Posted>,
 }
 
 impl Tracer {
@@ -98,10 +98,10 @@ impl Tracer {
         }
     }
 
-    /// Input posted at `posted_ms`, router counter `posted_ticks`: the frame showing it says when.
-    pub fn input(&mut self, posted_ms: u32, posted_ticks: u64) {
+    /// Input posted as `posted` says (posted.rs): the frame showing it says when.
+    pub fn input(&mut self, posted: super::posted::Posted) {
         if self.on && self.posted.is_none() {
-            self.posted = Some((posted_ms, posted_ticks));
+            self.posted = Some(posted);
         }
     }
 
@@ -158,10 +158,8 @@ impl Tracer {
             if self.rec.direct != 0 {
                 emit(&line::direct(self.frame, self.rec.direct));
             }
-            if let Some((ms, ticks)) = posted {
-                // A router stamp is given only where the page gives the rate of the counter.
-                let ns = (ticks != 0).then(|| line::ns(now.saturating_sub(ticks), per_ms));
-                emit(&line::input(self.frame, (clock::millis() as u32).wrapping_sub(ms), ns));
+            if let Some(p) = posted {
+                emit(&super::posted::input_line(self.frame, now, (self.src, per_ms), p));
             }
             self.frame = self.frame.wrapping_add(1);
         }

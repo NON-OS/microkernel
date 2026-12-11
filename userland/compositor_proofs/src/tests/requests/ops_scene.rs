@@ -14,26 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Pointer, damage, capture and scene requests.
+//! Focus, damage, capture and scene requests; the pointer are ops_cursor.rs.
 
 use super::ops::{b, some, Op};
 use crate::requests::{area, capture, place, place_keyed, pointer};
 
 fn wide(lo: u32, hi: u32) -> u64 {
     lo as u64 | (hi as u64) << 32
-}
-
-/// The two bodies of CURSOR_UPDATE, the 16 bytes of the first version and the
-/// second 24 with the counter stamp of the router: one decoder, each length
-/// swept as its own op so together they hold it to exactly these two.
-fn cursor(x: &[u8]) -> Option<Vec<u64>> {
-    let c = pointer::cursor_update(x).filter(|_| x.len() != 24)?;
-    (c.posted_ticks == 0).then(|| some(&[c.x, c.y, b(c.visible), c.posted_ms]))?
-}
-
-fn cursor_v2(x: &[u8]) -> Option<Vec<u64>> {
-    let c = pointer::cursor_update(x).filter(|_| x.len() == 24)?;
-    Some([some(&[c.x, c.y, b(c.visible), c.posted_ms])?, vec![c.posted_ticks]].concat())
 }
 
 fn damage(x: &[u8]) -> Option<Vec<u64>> {
@@ -81,13 +68,9 @@ fn focus_window(x: &[u8]) -> Option<Vec<u64>> {
     place_keyed::focus_set_window(x).map(|(p, w)| some(&[p, w]))?
 }
 
-pub fn pointer_and_scene() -> Vec<Op> {
+pub fn focus_and_scene() -> Vec<Op> {
     vec![
         ("focus_set", 8, &[7, 0], focus, |w| (w[1] == 0).then(|| some(&w[..1]))?),
-        ("cursor_update", 16, &[10, 20, 1, 0], cursor, |w| some(&[w[0], w[1], b(w[2] != 0), w[3]])),
-        ("cursor_update v2", 24, &[10, 20, 1, 0, 0, 0], cursor_v2, |w| {
-            Some([some(&[w[0], w[1], b(w[2] != 0), w[3]])?, vec![wide(w[4], w[5])]].concat())
-        }),
         ("damage_commit", 16, &[1, 2, 3, 4], damage, |w| some(&w[..4])),
         (
             "screenshot",

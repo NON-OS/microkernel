@@ -20,7 +20,8 @@
 use super::read::wide;
 use super::read::words;
 use crate::protocol::{
-    CURSOR_SHAPE_REQ_LEN, CURSOR_UPDATE_REQ_LEN, CURSOR_UPDATE_V2_LEN, FOCUS_SET_REQ_LEN,
+    CURSOR_SHAPE_REQ_LEN, CURSOR_UPDATE_REQ_LEN, CURSOR_UPDATE_V2_LEN, CURSOR_UPDATE_V3_LEN,
+    FOCUS_SET_REQ_LEN,
 };
 
 /// FOCUS_SET: the pid now focused; the padding word must be zero.
@@ -41,19 +42,29 @@ pub struct Cursor {
     /// The cycle counter of the router when it took that input from the kernel
     /// ring; 0 for none or a first-version body.
     pub posted_ticks: u64,
+    /// The kernel date of the post in nanoseconds on the uptime clock; 0
+    /// for none or a body before the third version.
+    pub posted_ns: u64,
 }
 
 /// CURSOR_UPDATE: any non-zero third word shows the pointer; the fourth is
 /// when the input that moved it was posted (0 for none). A second-version
-/// body adds the counter stamp of the router after them.
+/// body adds the counter stamp of the router after them, a third the kernel
+/// date of the post in nanoseconds.
 pub fn cursor_update(body: &[u8]) -> Option<Cursor> {
-    if body.len() == CURSOR_UPDATE_V2_LEN {
-        let [x, y, visible, posted_ms, lo, hi] = words::<6, CURSOR_UPDATE_V2_LEN>(body)?;
-        let posted_ticks = u64::from(lo) | u64::from(hi) << 32;
-        return Some(Cursor { x, y, visible: visible != 0, posted_ms, posted_ticks });
-    }
-    let [x, y, visible, posted_ms] = words::<4, CURSOR_UPDATE_REQ_LEN>(body)?;
-    Some(Cursor { x, y, visible: visible != 0, posted_ms, posted_ticks: 0 })
+    let wide = |lo: u32, hi: u32| u64::from(lo) | u64::from(hi) << 32;
+    let ([x, y, visible, posted_ms], posted_ticks, posted_ns) = match body.len() {
+        CURSOR_UPDATE_V3_LEN => {
+            let [x, y, v, ms, tl, th, nl, nh] = words::<8, CURSOR_UPDATE_V3_LEN>(body)?;
+            ([x, y, v, ms], wide(tl, th), wide(nl, nh))
+        }
+        CURSOR_UPDATE_V2_LEN => {
+            let [x, y, v, ms, tl, th] = words::<6, CURSOR_UPDATE_V2_LEN>(body)?;
+            ([x, y, v, ms], wide(tl, th), 0)
+        }
+        _ => (words::<4, CURSOR_UPDATE_REQ_LEN>(body)?, 0, 0),
+    };
+    Some(Cursor { x, y, visible: visible != 0, posted_ms, posted_ticks, posted_ns })
 }
 
 /// The code that withdraws the say of a surface in the shape: the pointer over it

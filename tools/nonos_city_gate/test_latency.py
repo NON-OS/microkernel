@@ -27,7 +27,7 @@ TRACE_LINE = os.path.join(HERE, "../../userland/compositor/src/frame_pacer/trace
 class Latency(unittest.TestCase):
     def test_the_line_read_is_the_one_the_compositor_prints(self):
         with open(TRACE_LINE) as f:
-            self.assertIn('"{TAG} # input frame={frame} posted_to_flip_ms={ms}\\n"', f.read())
+            self.assertIn('"{TAG} # input frame={frame} posted_to_flip_ms={ms}"', f.read())
         self.assertTrue(LINE.search("[FTRACE] # input frame=3 posted_to_flip_ms=11"))
 
     def test_the_spread_of_the_frames_read(self):
@@ -39,13 +39,25 @@ class Latency(unittest.TestCase):
 
     def test_the_counter_span_is_read_beside_the_milliseconds(self):
         with open(TRACE_LINE) as f:
-            self.assertIn("posted_to_flip_ms={ms} router_to_flip_ns={ns}\\n", f.read())
+            text = f.read()
+        self.assertIn('("router_to_flip_ns", ns), ("kernel_to_flip_ns", kernel), ("router_wait_ns", wait)', text)
+        self.assertIn('out += &format!(" {name}={v}");', text)
         line = "[FTRACE] # input frame={} posted_to_flip_ms={} router_to_flip_ns={}\n"
         log = "".join(line.format(i, ns // 1_000_000 + 1, ns) for i, ns in enumerate(range(100_000, 10_100_000, 100_000)))
         log += "[FTRACE] # input frame=200 posted_to_flip_ms=9\n"
         got = spread(log)
         self.assertEqual((got["frames"], got["ns_frames"]), (101, 100))
         self.assertEqual((got["p50_ns"], got["p99_ns"], got["max_ns"]), (5_100_000, 10_000_000, 10_000_000))
+
+    def test_the_kernel_post_and_the_router_wait_are_read_where_given(self):
+        line = "[FTRACE] # input frame={} posted_to_flip_ms=9 router_to_flip_ns={} kernel_to_flip_ns={} router_wait_ns={}\n"
+        log = "".join(line.format(i, 8_000_000, 8_000_000 + w, w) for i, w in enumerate(range(1000, 101_000, 1000)))
+        log += "[FTRACE] # input frame=500 posted_to_flip_ms=9 router_to_flip_ns=8000000\n"
+        got = spread(log)
+        self.assertEqual((got["frames"], got["ns_frames"], got["kernel_frames"], got["wait_frames"]), (101, 101, 100, 100))
+        self.assertEqual((got["wait_p50_ns"], got["wait_p99_ns"], got["wait_max_ns"]), (51_000, 100_000, 100_000))
+        self.assertEqual(got["kernel_p50_ns"], 8_051_000)
+        self.assertNotIn("kernel_frames", spread("[FTRACE] # input frame=1 posted_to_flip_ms=3\n"))
 
 
 if __name__ == "__main__":

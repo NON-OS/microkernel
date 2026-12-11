@@ -58,12 +58,28 @@ pub fn row(frame: u32, s: &Stages, rects: u32, pixels: u64, per_ms: u64) -> Stri
 /// With the counter stamp of the router, router to flip in nanoseconds beside it:
 /// from the receipt of the router, not the post of the kernel, so never end to end.
 pub fn input(frame: u32, ms: u32, ns: Option<u64>) -> String {
-    match ns {
-        Some(ns) => {
-            format!("{TAG} # input frame={frame} posted_to_flip_ms={ms} router_to_flip_ns={ns}\n")
+    input_ns(frame, ms, ns, (None, None))
+}
+
+/// `input`, with the post of the kernel to the flip and the wait of the router from
+/// the post to its taking the input, both in nanoseconds on the uptime
+/// clock, after the field of the router: posted to photon end to end, and
+/// what of it the wake of the router took.
+pub fn input_ns(
+    frame: u32,
+    ms: u32,
+    ns: Option<u64>,
+    (kernel, wait): (Option<u64>, Option<u64>),
+) -> String {
+    let mut out = format!("{TAG} # input frame={frame} posted_to_flip_ms={ms}");
+    for (name, v) in
+        [("router_to_flip_ns", ns), ("kernel_to_flip_ns", kernel), ("router_wait_ns", wait)]
+    {
+        if let Some(v) = v {
+            out += &format!(" {name}={v}");
         }
-        None => format!("{TAG} # input frame={frame} posted_to_flip_ms={ms}\n"),
     }
+    out + "\n"
 }
 
 /// Under the row of a frame: the plane scanned a client buffer out, and the

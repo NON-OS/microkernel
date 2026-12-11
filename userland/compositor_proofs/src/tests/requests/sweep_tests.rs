@@ -20,13 +20,14 @@
 
 use super::hostile::{body, edges, words};
 use super::ops::{settings, Op};
+use super::ops_cursor::cursor_ops;
 use super::ops_other::others;
-use super::ops_scene::pointer_and_scene;
+use super::ops_scene::focus_and_scene;
 use super::rng::Rng;
 use core::cmp::Ordering;
 
 pub fn all() -> Vec<Op> {
-    [settings(), pointer_and_scene(), others()].concat()
+    [settings(), cursor_ops(), focus_and_scene(), others()].concat()
 }
 
 #[test]
@@ -62,5 +63,5 @@ fn every_op_in_the_sweep_is_a_distinct_decoder() {
     names.sort_unstable();
     names.dedup();
     assert_eq!(names.len(), ops.len());
-    assert_eq!(ops.len(), 21, "cursor_update counted once per body version");
+    assert_eq!(ops.len(), 22, "cursor_update counted once per body version");
 }

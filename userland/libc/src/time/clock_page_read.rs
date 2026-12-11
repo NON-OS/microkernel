@@ -87,3 +87,16 @@ pub fn counter_now() -> Option<u64> {
     #[cfg(not(target_arch = "x86_64"))]
     None
 }
+
+/// Counter value `count` (`counter_now`) as nanoseconds since boot on the
+/// uptime clock, which the kernel dates input events on; None where
+/// `counter_hz` is.
+#[cfg(target_arch = "x86_64")]
+pub fn counter_ns(count: u64) -> Option<u64> {
+    super::clock_page::ns_at(page()?, count)
+}
+
+#[cfg(not(target_arch = "x86_64"))]
+pub fn counter_ns(_count: u64) -> Option<u64> {
+    None
+}

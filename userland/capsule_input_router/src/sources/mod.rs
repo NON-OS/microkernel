@@ -18,4 +18,4 @@ pub mod kernel_ring;
 pub mod stamp;
 
 pub use kernel_ring::drain_batch;
-pub use stamp::{first_posted_ms, stamp};
+pub use stamp::{first_posted, stamp};

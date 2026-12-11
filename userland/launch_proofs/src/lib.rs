@@ -52,9 +52,16 @@ mod clock_reader;
 #[cfg(test)]
 #[path = "../../../src/sys/clock/core/scale.rs"]
 mod clock_scale;
+// The kernel date of an input post, which the compositor reading of the
+// page must agree with to the nanosecond.
+#[cfg(test)]
+#[path = "../../../src/kernel_core/surface_registry/input_ring/posted_at.rs"]
+mod posted_at;
 
 #[cfg(test)]
 mod clock_epoch_tests;
+#[cfg(test)]
+mod clock_ns_tests;
 #[cfg(test)]
 mod clock_tests;
 

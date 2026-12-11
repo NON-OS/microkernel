@@ -21,6 +21,7 @@ mod clip_tests;
 mod frame_tests;
 mod hostile;
 mod ops;
+mod ops_cursor;
 mod ops_other;
 mod ops_scene;
 pub(crate) mod rng;

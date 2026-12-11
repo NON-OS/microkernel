@@ -52,27 +52,17 @@ fn the_posted_time_feeds_the_frame_trace_alone() {
         ("requests/pointer.rs", "pub posted_ms: u32,"),
         (
             "requests/pointer.rs",
-            "let [x, y, visible, posted_ms, lo, hi] = words::<6, CURSOR_UPDATE_V2_LEN>(body)?;",
+            "let ([x, y, visible, posted_ms], posted_ticks, posted_ns) = match body.len() {",
         ),
         (
             "requests/pointer.rs",
-            "return Some(Cursor { x, y, visible: visible != 0, posted_ms, posted_ticks });",
-        ),
-        (
-            "requests/pointer.rs",
-            "let [x, y, visible, posted_ms] = words::<4, CURSOR_UPDATE_REQ_LEN>(body)?;",
-        ),
-        (
-            "requests/pointer.rs",
-            "Some(Cursor { x, y, visible: visible != 0, posted_ms, posted_ticks: 0 })",
+            "Some(Cursor { x, y, visible: visible != 0, posted_ms, posted_ticks, posted_ns })",
         ),
         ("server/handlers/cursor_update.rs", "if c.posted_ms != 0 {"),
-        ("server/handlers/cursor_update.rs", "ctx.trace.input(c.posted_ms, c.posted_ticks);"),
         (
-            "frame_pacer/trace/tracer.rs",
-            "pub fn input(&mut self, posted_ms: u32, posted_ticks: u64) {",
+            "server/handlers/cursor_update.rs",
+            "ctx.trace.input((c.posted_ms, c.posted_ticks, c.posted_ns));",
         ),
-        ("frame_pacer/trace/tracer.rs", "self.posted = Some((posted_ms, posted_ticks));"),
     ];
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../compositor/src");
     let mut found = Vec::new();
