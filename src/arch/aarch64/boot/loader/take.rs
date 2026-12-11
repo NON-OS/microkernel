@@ -20,13 +20,17 @@
 
 use core::mem::{offset_of, size_of};
 
-use spin::Once;
+use core::sync::atomic::{AtomicBool, Ordering};
 
 use super::place::placed;
 use crate::arch::aarch64::boot::info::BootInfo;
 use crate::boot::handoff::{BootHandoffV1, RngSeed, HANDOFF_MAGIC, HANDOFF_VERSION};
 
-pub(super) static COPY: Once<BootHandoffV1> = Once::new();
+/// The copy, written once by the boot CPU with the MMU off, where every
+/// access is Device memory and an Apple core refuses the atomic
+/// read-modify-write a `Once` takes: a plain write, then `TAKEN` stored.
+static mut COPY: Option<BootHandoffV1> = None;
+static TAKEN: AtomicBool = AtomicBool::new(false);
 
 /// Copy the handoff at `phys`, or do nothing for zero. A non-zero x1 that is
 /// not a whole, current NONOS handoff refuses the boot: a loader said it
@@ -58,7 +62,10 @@ pub(in crate::arch::aarch64::boot) fn take(
         return Err(b"the handoff is another version or size than this kernel's");
     }
     let fb = handoff.fb;
-    COPY.call_once(|| handoff);
+    // SAFETY: the boot CPU alone, before any other starts; `taken` reads
+    // the slot only once TAKEN says it is written.
+    unsafe { *core::ptr::addr_of_mut!(COPY) = Some(handoff) };
+    TAKEN.store(true, Ordering::Release);
     // A MacBook shows no UART: the console goes to the panel too (panel.rs).
     crate::arch::aarch64::boot::panel::start(&fb);
     wipe_source_seed(at);
@@ -81,5 +88,9 @@ fn wipe_source_seed(at: *mut BootHandoffV1) {
 
 /// The handoff taken at entry, if a NONOS loader left one.
 pub(in crate::arch::aarch64::boot) fn taken() -> Option<&'static BootHandoffV1> {
-    COPY.get()
+    if !TAKEN.load(Ordering::Acquire) {
+        return None;
+    }
+    // SAFETY: written once in `take` before TAKEN, never again.
+    unsafe { (*core::ptr::addr_of!(COPY)).as_ref() }
 }

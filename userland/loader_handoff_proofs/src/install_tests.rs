@@ -20,7 +20,7 @@ fn installed_through_the_shared_checks_where_the_kernel_stays() {
     order(
         &install,
         &[
-            "let Some(copy) = COPY.get() else {",
+            "let Some(copy) = taken() else {",
             "return Ok(None);",
             "init_handoff(copy as *const BootHandoffV1 as u64)?",
         ],

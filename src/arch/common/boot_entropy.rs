@@ -22,7 +22,7 @@
 //! Kept at parse time, before the heap, and condensed and wiped when the RNG
 //! takes it. The blob keeps no copy: boot zeroes the property once read.
 
-use spin::Mutex;
+use spin::mutex::SpinMutex;
 
 /// Fewer bytes than a seed's 256 bits are not counted as a seed.
 pub(crate) const MIN_SEED: usize = 32;
@@ -34,7 +34,11 @@ struct Seed {
     len: usize,
 }
 
-static SEED: Mutex<Option<Seed>> = Mutex::new(None);
+// A spin mutex for `take`, once translation is on. `keep` and `derive` run
+// on the boot CPU before any other starts and, on aarch64, with the MMU off,
+// where every access is Device memory and an Apple core refuses the atomic
+// read-modify-write a lock takes: they reach the slot without one.
+static SEED: SpinMutex<Option<Seed>> = SpinMutex::new(None);
 
 /// Keep `seed` if it is long enough to count; boot calls this once.
 pub(crate) fn keep(seed: &[u8]) {
@@ -44,7 +48,9 @@ pub(crate) fn keep(seed: &[u8]) {
     let len = seed.len().min(MAX_SEED);
     let mut bytes = [0u8; MAX_SEED];
     bytes[..len].copy_from_slice(&seed[..len]);
-    *SEED.lock() = Some(Seed { bytes, len });
+    // SAFETY: the boot CPU alone, before any other CPU starts and before
+    // `take`, so nothing else holds or reads the slot (the note on SEED).
+    unsafe { *SEED.as_mut_ptr() = Some(Seed { bytes, len }) };
 }
 
 /// The seed condensed to 32 bytes, once; the kept copy is wiped.
@@ -67,8 +73,9 @@ pub(crate) fn take() -> Option<[u8; 32]> {
 /// are its one user.
 #[cfg(target_arch = "aarch64")]
 pub(crate) fn derive(context: &str) -> Option<[u8; 32]> {
-    let slot = SEED.lock();
-    let seed = slot.as_ref()?;
+    // SAFETY: the boot CPU alone, before any other CPU starts and before
+    // `take` (the note on SEED); a shared read of the slot.
+    let seed = unsafe { (*SEED.as_mut_ptr()).as_ref()? };
     let mut out = [0u8; 32];
     crate::crypto::hash::blake3_derive_key(context, &seed.bytes[..seed.len], &mut out);
     Some(out)

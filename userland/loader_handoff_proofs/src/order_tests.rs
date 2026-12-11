@@ -43,7 +43,8 @@ fn copied_only_when_whole_and_current() {
             "return Err(",
             "if handoff.version != HANDOFF_VERSION || u64::from(handoff.size) != len {",
             "return Err(",
-            "COPY.call_once(|| handoff);",
+            "unsafe { *core::ptr::addr_of_mut!(COPY) = Some(handoff) };",
+            "TAKEN.store(true, Ordering::Release);",
         ],
     );
 }

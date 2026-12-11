@@ -18,7 +18,7 @@
 //! (`boot::handoff::get_handoff`), through the same checks x86_64's goes
 //! through: entropy, memory map, framebuffer and entry point.
 
-use super::take::COPY;
+use super::take::taken;
 use crate::boot::handoff::{init_handoff, BootHandoffV1, HandoffError};
 use crate::sys::serial::Line;
 
@@ -27,7 +27,7 @@ use crate::sys::serial::Line;
 /// reference to the copy, which must not move again.
 pub(in crate::arch::aarch64::boot) fn install(
 ) -> Result<Option<&'static BootHandoffV1>, HandoffError> {
-    let Some(copy) = COPY.get() else {
+    let Some(copy) = taken() else {
         return Ok(None);
     };
     // SAFETY: `copy` is a kernel static, aligned and live for the kernel's
