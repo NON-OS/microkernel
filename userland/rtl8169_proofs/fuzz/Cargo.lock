@@ -99,6 +99,7 @@ dependencies = [
  "libfuzzer-sys",
  "nonos_devmodel",
  "rtl8169_proofs",
+ "rtl8169_proofs_libc_shim",
 ]
 
 [[package]]

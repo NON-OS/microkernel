@@ -51,6 +51,9 @@ pub mod log;
 #[cfg(feature = "fuzzing")]
 #[path = "tests/memory.rs"]
 pub mod memory;
+/// net.core reading of a batch body, for the OP_RX_BATCH fuzz target.
+#[cfg(feature = "fuzzing")]
+pub mod net_reader;
 /// The request header another capsule sends; decoded before anything else.
 #[path = "../../capsule_driver_rtl8169/src/protocol/mod.rs"]
 pub mod protocol;

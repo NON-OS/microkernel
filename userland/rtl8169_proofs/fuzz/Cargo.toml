@@ -1,8 +1,9 @@
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
 #
-# Fuzz target for the rtl8169 receive path: the descriptors and the
-# interrupt status the part writes, read by the recv_one of the driver.
+# Fuzz targets for the rtl8169 receive path: the descriptors and the
+# interrupt status the part writes, read by the recv_one of the driver,
+# and gathered into one reply by its OP_RX_BATCH handler.
 [package]
 name = "rtl8169_proofs-fuzz"
 version = "0.0.0"
@@ -16,10 +17,18 @@ cargo-fuzz = true
 libfuzzer-sys = "0.4"
 nonos_devmodel = { path = "../../nonos_devmodel" }
 rtl8169_proofs = { path = "..", features = ["fuzzing"] }
+nonos_libc = { package = "rtl8169_proofs_libc_shim", path = "../libc_shim" }
 
 [[bin]]
 name = "rtl8169_rx"
 path = "fuzz_targets/rtl8169_rx.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "rtl8169_rx_batch"
+path = "fuzz_targets/rtl8169_rx_batch.rs"
 test = false
 doc = false
 bench = false

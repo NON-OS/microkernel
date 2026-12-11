@@ -193,6 +193,10 @@
       "target": "rtl8169_rx"
     },
     {
+      "crate": "userland/rtl8169_proofs",
+      "target": "rtl8169_rx_batch"
+    },
+    {
       "crate": "userland/cdc_ncm_proofs",
       "target": "cdc_ncm_ntb",
       "seed": true
