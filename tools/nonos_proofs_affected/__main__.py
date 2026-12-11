@@ -50,10 +50,24 @@ def command(root, crate, tpm):
     return test
 
 
+def roomy(target, floor=3 << 30):
+    """Empty the shared target directory when its disk is down to `floor`
+    free: the next crate rebuilds what it shares, which is slower than a
+    full disk but never fails for one."""
+    if target.is_dir() and shutil.disk_usage(target).free < floor:
+        shutil.rmtree(target, ignore_errors=True)
+
+
 def run(root, crates):
     env = dict(os.environ)
     env.setdefault("NONOS_PROOFS_TARGET", str(root / "target" / "proofs-host"))
     env["CARGO_TARGET_DIR"] = env["NONOS_PROOFS_TARGET"]
+    # A test needs neither incremental state nor debug info, and the two are
+    # most of the size of a target directory: a unit that reaches every crate
+    # linking libc filled the disk of a build host with them.
+    env.setdefault("CARGO_INCREMENTAL", "0")
+    env.setdefault("CARGO_PROFILE_DEV_DEBUG", "0")
+    env.setdefault("CARGO_PROFILE_TEST_DEBUG", "0")
     failed, start, tpm = [], time.monotonic(), needs_tpm(root)
     for crate in crates:
         t = time.monotonic()
@@ -62,6 +76,7 @@ def run(root, crates):
         name = crate.relative_to(root)
         print(f"proofs: {'ok  ' if done.returncode == 0 else 'FAIL'} {name} "
               f"({time.monotonic() - t:.0f} s)")
+        roomy(Path(env["CARGO_TARGET_DIR"]))
         if done.returncode != 0:
             failed.append(name)
             print("\n".join((done.stdout + done.stderr).splitlines()[-15:]))

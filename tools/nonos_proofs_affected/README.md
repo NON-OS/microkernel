@@ -1,0 +1,39 @@
+# nonos_proofs_affected
+
+Finds every proof crate in the tree, works out which ones a change reaches,
+and builds and tests them. `nonos-ci/local-checks.sh` runs it on each change, and the nightly run
+(`.github/workflows/ci-proofs-all.yml`) runs it on every crate.
+
+```
+python3 -m tools.nonos_proofs_affected [--base origin/main] [--list]
+python3 -m tools.nonos_proofs_affected --all
+```
+
+`tools/nonos-proofs-all` is the nightly run as one command, for a runner
+while GitHub Actions is off on this repository.
+
+- `discover.py` finds every directory named `*_proofs` that holds a
+  `Cargo.toml`, wherever it is (`nonos-bootloader/boot_proofs` too). It
+  skips `fuzz/`, `target/` and `third_party/`, so a new crate cannot be
+  left off a list.
+- `inputs.py` works out what one crate compiles or reads: its own
+  directory, its path dependencies (through their own manifests), and
+  every file a source names by `#[path]`, `include_str!`,
+  `include_bytes!` or a string after `CARGO_MANIFEST_DIR`. A mounted
+  module directory counts whole, since a module may have children.
+- `affected.py` takes the files that differ from the base and keeps each
+  crate whose inputs hold one of them.
+- `__main__.py` runs `cargo test --quiet --locked` in each crate. All of
+  them share one target directory, `NONOS_PROOFS_TARGET`, by default
+  `target/proofs-host`, so the dependencies they share build once. It
+  exits 1 when any crate fails. Builds carry no incremental state and no
+  debug info, and the shared directory is emptied whenever its disk falls
+  under 3 GiB free.
+
+What a scan cannot name the nightly run covers: a test that joins names to
+the repository root or to a whole top-level directory (`tools/`) at run
+time, or a path a macro assembles. The scan leaves the root and every
+top-level directory that is not a crate out of the inputs of every crate. A crate
+`tools/nix/checks.nix` runs against a software TPM (`needsTpm`) runs inside
+`nix develop` when `swtpm` is not on PATH.
+`test_affected.py` plants each kind of input in a small tree.
