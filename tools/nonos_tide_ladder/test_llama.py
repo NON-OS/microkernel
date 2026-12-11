@@ -13,18 +13,18 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""The class lines of the gate from the serial log of each class, as a table."""
 """The llama.cpp side of the ladder: llama-bench is run capped at the
 the memory of the class (a systemd scope, else RLIMIT_AS) on the boots' threads, its JSON read the way the gate
 timed run counts, and set beside the line member of Tide by member."""
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
 
-from . import cap, compare, llama
+from . import cap, compare, llama, prov
 from .table import classes, files
 
 
@@ -91,6 +91,21 @@ class Llama(unittest.TestCase):
         self.assertIn("| 8g | r1-qwen-7b | - / - | - / - | - / - | llama.cpp: rc 1, see e |", out)
         self.assertIn("llama.cpp 00af635 on AMD EPYC 7763", out)
         self.assertIn(f"llama.cpp memory cap: {scope} (8g)", out)
+
+
+class Provenance(unittest.TestCase):
+    def test_the_header_names_commit_machine_command_and_time(self):
+        cpu = "processor\t: 0\nmodel name\t: AMD Ryzen 9 7900\nprocessor\t: 1\n"
+        host = prov.machine(cpu, "MemTotal:       65536000 kB\n", "6.8.0", True)
+        self.assertEqual(host, "AMD Ryzen 9 7900, 2 logical CPUs, 62.5 GiB, Linux 6.8.0, "
+                         "QEMU with KVM")
+        out = prov.header("0cdfa65cc0ab", host, ["python3", "-m", "x", "--class", "4g"], "now")
+        for want in ("Commit: 0cdfa65cc0ab", "Machine: AMD Ryzen 9 7900",
+                     "Command: `python3 -m x --class 4g`", "Run: now"):
+            self.assertIn(want, out)
+
+    def test_the_commit_is_the_checkout_s(self):
+        self.assertRegex(prov.commit(os.path.dirname(__file__)), r"^[0-9a-f]{12}(\+dirty)?$")
 
 
 if __name__ == "__main__":

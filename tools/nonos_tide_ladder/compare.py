@@ -13,7 +13,6 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""The class lines of the gate from the serial log of each class, as a table."""
 """Tide booted beside llama.cpp on the host, member by member: the gate
 [TIDE-SPEED] lines from the serial log of each class against llama-bench
 pp512 and tg128 at the same memory and thread count."""

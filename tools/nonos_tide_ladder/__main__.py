@@ -21,7 +21,7 @@ import sys
 from nonos_qwen_tier.pins import pins
 
 from .plan import argv, missing
-from . import compare, fit, llama
+from . import compare, fit, llama, prov
 from .copies import copy_table
 from .draft import draft_table
 from .memo import memo_table
@@ -95,7 +95,7 @@ def main():
     summary = "\n".join(x for x in tables if x) + "".join(
         f"\nBd class {n}: {k} of {of} records identical on two machines\n" for n, k, of in same)
     with open(os.path.join(a.out, "summary.md"), "w") as f:
-        f.write(summary)
+        f.write(prov.here(ROOT, sys.argv[1:]) + summary)
     print(summary, end="")
     if a.llama_bench:
         against_llama(a, ladder, pinned, set_files)
@@ -112,7 +112,7 @@ def against_llama(a, ladder, pinned, set_files):
         serials[c[0]] = open(path, errors="replace").read() if os.path.exists(path) else ""
     text = compare.table(serials, found)
     with open(os.path.join(a.out, "compare.md"), "w") as f:
-        f.write(text)
+        f.write(prov.here(ROOT, sys.argv[1:]) + text)
     print(text, end="")
 
 
