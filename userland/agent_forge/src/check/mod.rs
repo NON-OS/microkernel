@@ -30,4 +30,4 @@ pub use commands::command;
 pub use outcome::{evidence, failures, unreached, Outcome, Score};
 pub use quiet::quiet;
 pub use runner::{parses, run_tests, TEST_TIME};
-pub use syntax::{complaint, unparsed};
+pub use syntax::{complaint, unparsed, UNPARSED};

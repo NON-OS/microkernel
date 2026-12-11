@@ -48,9 +48,13 @@ pub fn complaint(b: &Boxed, path: &str) -> Option<String> {
     Some(said[at..].to_string())
 }
 
+/// What follows the path of a file that does not parse, as an attempt is
+/// told of it.
+pub const UNPARSED: &str = " does not parse, so no test could run it:";
+
 /// The complaint about a source file the coder wrote, as its next attempt
 /// is told it.
 pub fn unparsed(b: &Boxed, path: &str) -> Option<String> {
     let said = complaint(b, path)?;
-    Some(format!("{path} does not parse, so no test could run it:\n{said}\n"))
+    Some(format!("{path}{UNPARSED}\n{said}\n"))
 }
