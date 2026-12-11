@@ -21,10 +21,15 @@ use core::sync::atomic::Ordering;
 
 pub fn init_bootstrap() {
     if !KERNEL_HEAP.is_initialized() {
+        // SAFETY: only the address of the static is taken; no reference to
+        // it is formed, and nothing else names BOOTSTRAP_HEAP_MEMORY.
         let heap_start = unsafe {
             let ptr = addr_of_mut!(BOOTSTRAP_HEAP_MEMORY);
             (*ptr).data.as_mut_ptr()
         };
+        // SAFETY: BOOTSTRAP_HEAP_MEMORY is a static of BOOTSTRAP_HEAP_SIZE
+        // bytes that only the heap uses, and the check above makes this the
+        // first init, on the boot cpu before any allocation.
         unsafe {
             KERNEL_HEAP.init(heap_start, BOOTSTRAP_HEAP_SIZE);
         }

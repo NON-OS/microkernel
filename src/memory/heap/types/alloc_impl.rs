@@ -22,10 +22,20 @@ use core::mem;
 use core::ptr::{self, null_mut};
 use core::sync::atomic::Ordering;
 
-// The data pointer is aligned to `layout.align().max(MIN_ALIGNMENT)` ≥ 8, and
-// the header before it to 8.
+/// The data pointer is aligned to `layout.align().max(MIN_ALIGNMENT)` ≥ 8,
+/// and the header before it to 8.
+///
+/// # Safety
+/// `layout` has nonzero size: The contract of GlobalAlloc::alloc, passed on.
 #[allow(clippy::cast_ptr_alignment)]
 pub(super) unsafe fn alloc_impl(allocator: &SecureHeapAllocator, layout: Layout) -> *mut u8 {
+    /*
+     * SAFETY: adjusted_layout is at least offset + 8 bytes, nonzero, which is
+     * raw_alloc contract. Its block is total_size bytes aligned to `align`
+     * and this call alone, so data_ptr = raw + offset, the header just
+     * before it (offset = data_offset(align) >= the size of the header) and the
+     * the 8 bytes of canary after the data all lie inside it.
+     */
     unsafe {
         if !allocator.is_initialized() {
             return null_mut();

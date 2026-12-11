@@ -65,7 +65,14 @@ impl SecureHeapAllocator {
         self.initialized.load(Ordering::Acquire)
     }
 
+    /// Give the heap its first region.
+    ///
+    /// # Safety
+    /// Once, before any allocation: `[heap_start, heap_start + heap_size)` is
+    /// mapped writable for the kernel life and nothing else uses it.
     pub unsafe fn init(&self, heap_start: *mut u8, heap_size: usize) {
+        // SAFETY: the contract of this function is that of LockedHeap::init: valid,
+        // unused memory, given once.
         unsafe {
             self.inner.lock().init(heap_start, heap_size);
             self.heap_start.store(heap_start as usize, Ordering::Release);

@@ -47,6 +47,9 @@ impl Front {
             return Taken::Empty;
         }
         let block = bin.head as *mut u8;
+        // SAFETY: bin.head is a block push kept (the contract of the caller: 16
+        // bytes or more, those of the heap), so its second word is readable; the
+        // value read is checked before it is used as a link.
         let next = unsafe { (block.add(8) as *const usize).read() };
         if next != 0 && (!heap(next) || next % ALIGN != 0) {
             *bin = Bin { head: 0, count: 0 };
@@ -65,6 +68,9 @@ impl Front {
         if (bin.count + 1) * CLASSES[class] > KEEP {
             return false;
         }
+        // SAFETY: `block` is a freed block of `class` (the caller
+        // contract), at least 16 bytes and aligned to 16, now this bin
+        // alone: its first two words are ours to overwrite.
         unsafe {
             (block as *mut usize).write(0);
             (block.add(8) as *mut usize).write(bin.head);

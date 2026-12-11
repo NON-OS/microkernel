@@ -331,16 +331,6 @@ bare 1 src/memory/encryption/sme/rdmsr.rs
 bare 2 src/memory/encryption/tme.rs
 bare 1 src/memory/frame_alloc/manager/zero.rs
 bare 1 src/memory/hardening/manager/verify/helpers.rs
-bare 2 src/memory/heap/manager/bootstrap.rs
-bare 1 src/memory/heap/manager/verify.rs
-bare 1 src/memory/heap/types/alloc_impl.rs
-bare 1 src/memory/heap/types/allocator.rs
-bare 1 src/memory/heap/types/dealloc_impl.rs
-bare 2 src/memory/heap/types/front.rs
-bare 3 src/memory/heap/types/global_alloc.rs
-bare 7 src/memory/heap/types/region_alloc.rs
-bare 4 src/memory/heap/types/region_pick.rs
-bare 1 src/memory/heap/types/regions.rs
 bare 3 src/memory/layout/manager/state.rs
 bare 8 src/memory/mmio/manager/io.rs
 bare 4 src/memory/mmio/ops/read_validated.rs

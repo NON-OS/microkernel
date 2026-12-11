@@ -25,11 +25,16 @@ use core::alloc::{GlobalAlloc, Layout};
 use core::sync::atomic::Ordering;
 
 impl SecureHeapAllocator {
+    /// A block from the first region, else the second.
+    ///
+    /// # Safety
+    /// `layout` has nonzero size, as LockedHeap GlobalAlloc::alloc asks.
     pub(super) unsafe fn from_regions(&self, layout: Layout) -> *mut u8 {
         let short = &self.second.front.first_short;
         let second = self.second_extent().is_some();
         let pass =
             second && layout.align() <= ALIGN && layout.size() >= short.load(Ordering::Relaxed);
+        // SAFETY: `layout` has nonzero size (this function contract).
         let first = if pass { core::ptr::null_mut() } else { unsafe { self.inner.alloc(layout) } };
         if !first.is_null() || !second {
             return first;
@@ -37,13 +42,23 @@ impl SecureHeapAllocator {
         if !pass && layout.align() <= ALIGN {
             short.fetch_min(layout.size(), Ordering::Relaxed);
         }
+        // SAFETY: as for the first region: `layout` has nonzero size.
         unsafe { self.second.heap.alloc(layout) }
     }
 
+    /// A block back to the region that handed it out.
+    ///
+    /// # Safety
+    /// `ptr` came from `from_regions(layout)` on this allocator, with this
+    /// `layout`, and is not freed since.
     pub(super) unsafe fn to_regions(&self, ptr: *mut u8, layout: Layout) {
         if self.in_second(ptr) {
+            // SAFETY: from_regions handed `ptr` out of the second region (it
+            // lies in it, and the regions do not overlap) with `layout`.
             unsafe { self.second.heap.dealloc(ptr, layout) }
         } else {
+            // SAFETY: not in the second region, so the first handed it out,
+            // with `layout`, and it is not freed since.
             unsafe { self.inner.dealloc(ptr, layout) };
             self.second.front.first_short.store(usize::MAX, Ordering::Relaxed);
         }

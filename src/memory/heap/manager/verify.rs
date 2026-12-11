@@ -54,6 +54,10 @@ fn verify_tracked_allocations() -> bool {
             {
                 return false;
             }
+            // SAFETY: allocated_ptrs holds only data pointers alloc_impl
+            // returned and dealloc_impl has not taken back, read under its
+            // lock, so the header before each and its canary are live heap
+            // memory; they are only read.
             unsafe {
                 let header_size = mem::size_of::<AllocationHeader>();
                 let header_ptr = (ptr_addr - header_size) as *const AllocationHeader;

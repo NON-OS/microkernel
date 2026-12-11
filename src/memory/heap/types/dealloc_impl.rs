@@ -22,10 +22,20 @@ use core::mem;
 use core::ptr;
 use core::sync::atomic::Ordering;
 
-// Counterpart of `alloc_impl`: the pointer was produced by an allocation
-// aligned to `layout.align().max(MIN_ALIGNMENT)` ≥ 8.
+/// Counterpart of `alloc_impl`.
+///
+/// # Safety
+/// `ptr` came from `alloc_impl(layout)` on this allocator, with this layout,
+/// and is not freed since: The contract of GlobalAlloc::dealloc, passed on.
 #[allow(clippy::cast_ptr_alignment)]
 pub(super) unsafe fn dealloc_impl(allocator: &SecureHeapAllocator, ptr: *mut u8, layout: Layout) {
+    /*
+     * SAFETY: by the contract `ptr` is the data pointer of alloc_impl for
+     * `layout`, so the header before it and the canary at the header
+     * canary_offset lie in its block (read only once the header checks out),
+     * raw_ptr = ptr - offset is the block raw_alloc gave for the adjusted
+     * layout rebuilt here, and raw_dealloc gets that block and layout back.
+     */
     unsafe {
         if ptr.is_null() || !allocator.is_initialized() {
             return;

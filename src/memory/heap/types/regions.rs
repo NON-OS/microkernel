@@ -48,6 +48,9 @@ impl SecureHeapAllocator {
         if self.second.size.load(Ordering::Acquire) != 0 || size == 0 {
             return false;
         }
+        // SAFETY: the contract of the caller (mapped writable, nothing else uses
+        // it) is that of LockedHeap::init, and the size check above makes this the
+        // only init of the second region.
         unsafe {
             crate::arch::run_without_interrupts(|| self.second.heap.lock().init(start, size));
         }
