@@ -73,9 +73,9 @@ pub fn keeps(s: &Spec) -> bool {
 
 impl Kept {
     /// Lay finished tower `s`, the middle of its footprint at (cu, cv), into `g`.
-    pub fn lay(&mut self, g: &mut Gbuf, view: &View, s: &Spec, at: (i64, i64), now: u64) {
+    pub fn lay(&mut self, g: &mut Gbuf, view: &View, s: &Spec, at: (i64, i64), deco: u64) {
         if !self.ready(view, s, at) {
-            return super::tower::tower(g, view, s, at, now);
+            return super::tower::tower(g, view, s, at, deco);
         }
         if let Some(h) = self.held.get(&s.id) {
             h.sprite.lay(g, view.at(at.0, at.1, 0), s.state.tick);

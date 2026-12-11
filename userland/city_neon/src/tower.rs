@@ -35,7 +35,7 @@ use alloc::vec::Vec;
 use nonos_city::City;
 
 /// Draws `s` with the middle of its footprint at (cu, cv).
-pub fn tower(g: &mut Gbuf, view: &View, s: &Spec, (cu, cv): (i64, i64), now: u64) {
+pub fn tower(g: &mut Gbuf, view: &View, s: &Spec, (cu, cv): (i64, i64), deco: u64) {
     let st = &STYLES[s.style % STYLES.len()];
     let (mut floor, mut top) = (0i64, None);
     for &(n, inset) in s.tiers.iter().filter(|t| t.0 > 0) {
@@ -79,7 +79,7 @@ pub fn tower(g: &mut Gbuf, view: &View, s: &Spec, (cu, cv): (i64, i64), now: u64
         top = Some((b.u0, b.v0, b.z1, w));
     }
     if let Some((u, v, z, w)) = top.filter(|_| s.state.risen < s.floors) {
-        super::drones::builders(g, view, (u, v, z), w, now);
+        super::drones::builders(g, view, (u, v, z), w, deco);
     }
     if let Some((u, v, z, w)) = top.filter(|_| s.state.risen >= s.floors) {
         match s.crown {
@@ -98,7 +98,13 @@ pub type Placed = (Spec, (i64, i64));
 
 /// Every building on the chunks the view can see over a `w` by `h` frame,
 /// in the order they are drawn.
-pub fn placed(view: &View, (w, h): (i64, i64), city: &City, chunks: &Chunks, now: u64) -> Vec<Placed> {
+pub fn placed(
+    view: &View,
+    (w, h): (i64, i64),
+    city: &City,
+    chunks: &Chunks,
+    clocks: (u64, u64),
+) -> Vec<Placed> {
     let tall = (MOST * FLOOR + 40) >> view.out;
     let near: BTreeSet<Key> = view.tiles(w, h, MOST * FLOOR).map(|(x, y)| key(x, y)).collect();
     let mut out = Vec::new();
@@ -108,7 +114,7 @@ pub fn placed(view: &View, (w, h): (i64, i64), city: &City, chunks: &Chunks, now
         if x < -40 || x > w + 40 || y < -20 || y > h + tall {
             continue;
         }
-        let s = spec(city, id, now, STYLES.len());
+        let s = spec(city, id, clocks, STYLES.len());
         let first =
             chunks.buildings.get(&key_of(city, id)).and_then(|ids| ids.first()) == Some(&id);
         out.push((if first { landmark(s) } else { s }, (u, v)));
@@ -118,12 +124,12 @@ pub fn placed(view: &View, (w, h): (i64, i64), city: &City, chunks: &Chunks, now
 
 /// The buildings `placed`, each drawn where it stands: a finished one laid
 /// from its kept sprite (tower_kept.rs).
-pub fn towers(g: &mut Gbuf, view: &View, placed: &[Placed], kept: &mut Kept, now: u64) {
+pub fn towers(g: &mut Gbuf, view: &View, placed: &[Placed], kept: &mut Kept, deco: u64) {
     for (s, at) in placed {
         if keeps(s) {
-            kept.lay(g, view, s, *at, now);
+            kept.lay(g, view, s, *at, deco);
         } else {
-            tower(g, view, s, *at, now);
+            tower(g, view, s, *at, deco);
         }
     }
 }

@@ -44,12 +44,12 @@ pub fn lamp_at(tx: i64, ty: i64) -> Option<(i64, i64)> {
     }
 }
 
-/// How brightly the lamp at (u, v) burns at `now` under `load`, of 256.
-pub fn burn(u: i64, v: i64, load: u16, now: u64) -> u32 {
+/// How brightly the lamp at (u, v) burns at `deco` under `load`, of 256.
+pub fn burn(u: i64, v: i64, load: u16, deco: u64) -> u32 {
     if load < BROWNOUT {
         return 256;
     }
-    match scramble(u as u32, v as u32, (now / 120) as u32) % 4 {
+    match scramble(u as u32, v as u32, (deco / 120) as u32) % 4 {
         0 => 20,
         1 => 140,
         _ => 220,
@@ -92,11 +92,11 @@ pub fn pool(g: &mut Gbuf, view: &View, (u, v): (i64, i64), k: u32) {
 
 /// Every lamp on `tiles`: the poles, unless the view stands too far back to
 /// show them, and then the pools, once everything solid is drawn.
-pub fn street_lights(g: &mut Gbuf, view: &View, tiles: &[(i64, i64)], load: u16, now: u64) {
+pub fn street_lights(g: &mut Gbuf, view: &View, tiles: &[(i64, i64)], load: u16, deco: u64) {
     let lit: alloc::vec::Vec<((i64, i64), u32)> = tiles
         .iter()
         .filter_map(|&(tx, ty)| lamp_at(tx, ty))
-        .map(|at| (at, burn(at.0, at.1, load, now)))
+        .map(|at| (at, burn(at.0, at.1, load, deco)))
         .collect();
     if view.out < 2 {
         lit.iter().for_each(|&(at, k)| pole(g, view, at, k));

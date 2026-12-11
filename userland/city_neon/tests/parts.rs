@@ -93,9 +93,9 @@ fn a_building_rises_and_lights_from_its_record() {
             path: "src/a.rs",
         }),
     );
-    let young = spec(&c, 0, 1, 4);
+    let young = spec(&c, 0, (1, 0), 4);
     assert!(young.state.busy && young.state.risen < young.floors);
-    let grown = spec(&c, 0, 1_000_000, 4);
+    let grown = spec(&c, 0, (1_000_000, 0), 4);
     assert_eq!((grown.state.risen, grown.state.lit), (grown.floors, 0));
     let run = TestRun {
         task: 7,
@@ -107,7 +107,7 @@ fn a_building_rises_and_lights_from_its_record() {
         suite: "",
     };
     c.apply_event(2, &Event::TestRun(run));
-    let tested = spec(&c, 0, 1_000_000, 4);
+    let tested = spec(&c, 0, (1_000_000, 0), 4);
     assert!(tested.state.failing && tested.state.lit == tested.floors * 3 / 4);
 }
 

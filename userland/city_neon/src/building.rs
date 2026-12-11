@@ -70,7 +70,9 @@ pub struct Spec {
     pub steps: i64,
 }
 
-pub fn spec(city: &City, id: usize, now: u64, styles: usize) -> Spec {
+/// What building `id` looks like at the records' clock `now`, its windows
+/// flickering on the decorative clock `deco`.
+pub fn spec(city: &City, id: usize, (now, deco): (u64, u64), styles: usize) -> Spec {
     let b = &city.buildings[id];
     let seed = scramble(id as u32, b.district as u32, 77);
     // The files of a district rise with how much the district holds, so the
@@ -102,7 +104,7 @@ pub fn spec(city: &City, id: usize, now: u64, styles: usize) -> Spec {
         warm: (256 - now.saturating_sub(b.edited_ms).min(WARM_MS) * 256 / WARM_MS) as u32,
         // The quarter of each building seconds start at its own moment, so the
         // the flickers of the city change a few at a frame, not all at once.
-        tick: ((now + (seed % 250) as u64) / 250) as u32,
+        tick: ((deco + (seed % 250) as u64) / 250) as u32,
     };
     let sign = super::sign::letters(&b.path);
     Spec { id, seed, floors, half, tiers, style, age, state, sign, crown, steps }

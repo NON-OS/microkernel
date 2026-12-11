@@ -63,7 +63,7 @@ pub fn door(city: &City, building: Option<usize>, id: u16, now: u64) -> (i64, i6
     match building {
         Some(b) => {
             let (u, v) = plot(city, b);
-            (u + lane, v + spec(city, b, now, STYLES.len()).half + 2)
+            (u + lane, v + spec(city, b, (now, 0), STYLES.len()).half + 2)
         }
         None => {
             let (bx, by) = nonos_city::world::layout::block_origin(HALL_BLOCK);

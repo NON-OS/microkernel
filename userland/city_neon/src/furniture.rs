@@ -69,7 +69,7 @@ pub fn vent_at(tx: i64, ty: i64) -> Option<(i64, i64)> {
         .then(|| (tx * TILE + 3 + (pick % 4) as i64, ty * TILE + 3 + (pick >> 4) as i64 % 4))
 }
 
-fn vent(g: &mut Gbuf, view: &View, (u, v): (i64, i64), load: u16, now: u64) {
+fn vent(g: &mut Gbuf, view: &View, (u, v): (i64, i64), load: u16, deco: u64) {
     let grate = Block { u0: u, v0: v, u1: u + 4, v1: v + 4, z0: 0, z1: 0 };
     flat(g, view, grate, super::gbuf::kind::STREET, &mut |a, b| Texel {
         albedo: if (a + b) % 2 == 0 { VOID } else { SLATE },
@@ -77,7 +77,7 @@ fn vent(g: &mut Gbuf, view: &View, (u, v): (i64, i64), load: u16, now: u64) {
     });
     let puffs = (load as u64 * 4).div_ceil(1000);
     for k in 0..puffs {
-        let age = ((now / 45 + k * 11) as i64 + u * 7 + v).rem_euclid(36) as u64;
+        let age = ((deco / 45 + k * 11) as i64 + u * 7 + v).rem_euclid(36) as u64;
         let (x, y) = view.at(u + 2, v + 2, age as i64);
         let r = 1 + age as i64 / 9;
         let k_light = (36 - age as u32) * 3;
@@ -92,13 +92,13 @@ fn vent(g: &mut Gbuf, view: &View, (u, v): (i64, i64), load: u16, now: u64) {
 }
 
 /// Every vending machine and vent on `tiles`.
-pub fn furniture(g: &mut Gbuf, view: &View, tiles: &[(i64, i64)], load: u16, now: u64) {
+pub fn furniture(g: &mut Gbuf, view: &View, tiles: &[(i64, i64)], load: u16, deco: u64) {
     for &(tx, ty) in tiles {
         if let Some(at) = vendor_at(tx, ty) {
             vendor(g, view, at, load < BROWNOUT);
         }
         if let Some(at) = vent_at(tx, ty) {
-            vent(g, view, at, load, now);
+            vent(g, view, at, load, deco);
         }
     }
 }

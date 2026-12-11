@@ -42,7 +42,7 @@ fn a_landmark_is_taller_and_wears_a_spire() {
         1,
         &Event::Edit(Edit { task: 1, agent: 0, added: 400, removed: 0, size: 9, path: "src/a.rs" }),
     );
-    let s = spec(&c, 0, 1_000_000, 4);
+    let s = spec(&c, 0, (1_000_000, 0), 4);
     let l = landmark(s);
     assert!(l.floors > s.floors && l.crown == Crown::Spire);
     assert_eq!(l.state.risen, l.floors, "a risen landmark stands whole");
@@ -61,7 +61,7 @@ fn a_busy_districts_files_rise_higher() {
     for i in 0..40 {
         edit(&mut c, &format!("big/f{i}.rs"));
     }
-    let small = spec(&c, 0, 1_000_000, 4).floors;
-    let big = spec(&c, 1, 1_000_000, 4).floors;
+    let small = spec(&c, 0, (1_000_000, 0), 4).floors;
+    let big = spec(&c, 1, (1_000_000, 0), 4).floors;
     assert!(big > small, "{big} floors downtown, {small} in a district of one");
 }

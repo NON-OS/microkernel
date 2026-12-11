@@ -37,10 +37,10 @@ fn drone(g: &mut Gbuf, view: &View, at: (i64, i64, i64), light: u32, on: bool) {
 
 /// The construction drones round a rising building top of side `w`,
 /// corner (u, v), `z` up.
-pub fn builders(g: &mut Gbuf, view: &View, (u, v, z): (i64, i64, i64), w: i64, now: u64) {
+pub fn builders(g: &mut Gbuf, view: &View, (u, v, z): (i64, i64, i64), w: i64, deco: u64) {
     let round = 4 * (w + 8);
     for k in 0..2i64 {
-        let d = (now as i64 / 40 + k * round / 2).rem_euclid(round);
+        let d = (deco as i64 / 40 + k * round / 2).rem_euclid(round);
         let side = w + 8;
         let (du, dv) = match d / side {
             0 => (d, 0),
@@ -53,7 +53,7 @@ pub fn builders(g: &mut Gbuf, view: &View, (u, v, z): (i64, i64, i64), w: i64, n
             view,
             (u - 4 + du, v - 4 + dv, z + 6 + k * 3),
             MAGENTA,
-            (now / 250 + k as u64).is_multiple_of(2),
+            (deco / 250 + k as u64).is_multiple_of(2),
         );
     }
 }

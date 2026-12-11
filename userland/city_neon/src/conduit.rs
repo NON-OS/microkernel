@@ -27,7 +27,7 @@ use super::palette::*;
 use super::plant::load_colour;
 
 /// Conduits down the middle of the two streets of the plant block, pulsing.
-pub fn conduits(g: &mut Gbuf, view: &View, (bx, by): (i64, i64), load: u16, now: u64) {
+pub fn conduits(g: &mut Gbuf, view: &View, (bx, by): (i64, i64), load: u16, deco: u64) {
     let c = load_colour(load);
     // No load, no flow: the pulses stand still until the engine reports.
     let speed = load as i64 / 8;
@@ -42,9 +42,9 @@ pub fn conduits(g: &mut Gbuf, view: &View, (bx, by): (i64, i64), load: u16, now:
     };
     for n in 0..2 * side {
         let (u, v) = line(n);
-        let pulse = (n + now as i64 * speed / 1000).rem_euclid(24) < 4;
+        let pulse = (n + deco as i64 * speed / 1000).rem_euclid(24) < 4;
         let out =
-            load >= BROWNOUT && scramble(n as u32 / 24, (now / 120) as u32, 3).is_multiple_of(3);
+            load >= BROWNOUT && scramble(n as u32 / 24, (deco / 120) as u32, 3).is_multiple_of(3);
         let k = match (pulse, out) {
             (_, true) => 30,
             (true, _) => 256,

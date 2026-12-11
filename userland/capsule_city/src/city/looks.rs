@@ -105,7 +105,7 @@ impl Looks {
             // Set in type, the city stands one step closer, so a tower is
             // tall enough in characters to read.
             let out = if look == Look::Ascii { self.out.saturating_sub(1) } else { self.out };
-            self.neon.render(city, at, (TILE * 4, TILE * 4), out, w / k, h / k);
+            self.neon.render_with(city, (at, deco), (TILE * 4, TILE * 4), out, w / k, h / k);
             let off = ((w - w / k * k) / 2, (h - h / k * k) / 2);
             if look == Look::Ascii {
                 self.neon.present_ascii(px, stride, (w, h), off, k);
