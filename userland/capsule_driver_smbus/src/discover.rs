@@ -19,7 +19,7 @@
 //! servers share the class but have no I/O BAR and a DMA interface of their
 //! own; requiring the I/O BAR leaves them out.
 
-use nonos_libc::{mk_device_list, DeviceRecord, BAR_KIND_PIO};
+use nonos_libc::{slice::broker::device_list, DeviceRecord, BAR_KIND_PIO};
 
 use crate::regs::IO_SPAN;
 
@@ -40,7 +40,7 @@ pub struct Found {
 
 pub fn find_smbus() -> Option<Found> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = mk_device_list(0, buf.as_mut_ptr(), MAX_DEVICES as u64);
+    let n = device_list(0, &mut buf[..MAX_DEVICES as usize]);
     let n = usize::try_from(n).ok()?.min(MAX_DEVICES);
     buf[..n].iter().find(|r| is_i801(r)).map(|r| Found {
         device_id: r.device_id,

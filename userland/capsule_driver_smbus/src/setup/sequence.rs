@@ -16,7 +16,7 @@
 
 //! One bring-up attempt: claim, host on, ports granted.
 
-use nonos_libc::{mk_pio_grant, PioGrantOut};
+use nonos_libc::{slice::into::pio_grant_into, PioGrantOut};
 
 use super::claim::Claim;
 use super::host;
@@ -35,7 +35,7 @@ pub fn run(dev: Found) -> Result<Driver, &'static str> {
     let claim = Claim::take(dev.device_id)?;
     let out = host::enable(&claim, || {
         let mut out = PioGrantOut { port_base: 0, port_count: 0, _pad: 0, grant_id: 0 };
-        if mk_pio_grant(claim.device_id, claim.epoch, SMB_BAR, 0, &mut out) < 0 {
+        if pio_grant_into(claim.device_id, claim.epoch, SMB_BAR, 0, &mut out) < 0 {
             return Err("smbus: the broker refused the port grant");
         }
         Ok(out)

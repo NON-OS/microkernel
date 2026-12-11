@@ -17,7 +17,7 @@
 //! The host ports through the PIO grant: the kernel runs every `in` and
 //! `out`, bounded to the SMBus BAR.
 
-use nonos_libc::{mk_idle_ms, mk_pio_read, mk_pio_write, Deadline};
+use nonos_libc::{mk_idle_ms, slice::into::pio_read_into, mk_pio_write, Deadline};
 
 use crate::errno::E_IO;
 use crate::ports::Ports;
@@ -36,7 +36,7 @@ impl Host {
 impl Ports for Host {
     fn r8(&mut self, off: u16) -> Result<u8, i32> {
         let mut v = 0u32;
-        if mk_pio_read(self.grant, off, 1, &mut v) < 0 {
+        if pio_read_into(self.grant, off, 1, &mut v) < 0 {
             return Err(E_IO);
         }
         Ok(v as u8)
