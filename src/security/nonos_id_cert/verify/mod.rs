@@ -16,7 +16,10 @@
 
 mod checks;
 mod dispatch;
+mod entries;
 mod signed_region;
+
+use alloc::vec::Vec;
 
 use crate::security::nonos_trust_anchor::NonosTrustAnchorPolicy;
 
@@ -33,6 +36,10 @@ pub fn verify(
 ) -> Result<VerifiedNonosId, IdCertVerifyError> {
     let cert = decode(bytes)?;
     checks::run(&cert, policy, now_ms)?;
+    let algs: Vec<_> = cert.trust_anchor_signatures.iter().map(|s| s.algorithm).collect();
+    if !entries::all_checked(&algs, sig_policy.required) {
+        return Err(IdCertVerifyError::TrustAnchorPolicy);
+    }
     let signed = signed_region::compute(&cert, bytes)?;
     for alg in sig_policy.required.iter().copied() {
         dispatch::run(alg, &cert, signed, policy, now_ms)?;

@@ -43,6 +43,8 @@ mod mmio_va;
 #[cfg(test)]
 mod proof_ring;
 #[cfg(test)]
+mod id_cert_entries;
+#[cfg(test)]
 mod rtc_time;
 #[cfg(test)]
 mod switch_refs_tests;

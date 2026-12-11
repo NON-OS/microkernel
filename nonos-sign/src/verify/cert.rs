@@ -43,6 +43,11 @@ pub fn verify_cert(
             return Err(SignError::VerifyExpired);
         }
     }
+    let algs: Vec<AlgId> = cert.trust_anchor_signatures.iter().map(|s| s.alg).collect();
+    let checked = algs.iter().enumerate().all(|(i, a)| required_algs.contains(a) && !algs[..i].contains(a));
+    if !checked {
+        return Err(SignError::VerifyTrustAnchorPolicy);
+    }
     let signed_region = &cert_bytes[..cert.signed_region_len];
     for alg in required_algs.iter().copied() {
         verify_alg(alg, cert, signed_region, policy, now_ms)?;
