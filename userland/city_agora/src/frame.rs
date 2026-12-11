@@ -84,6 +84,21 @@ pub enum FrameError {
     NotUtf8,
 }
 
+impl FrameError {
+    /// What was wrong with the frame, in words for the Agora panel.
+    pub fn says(self) -> &'static str {
+        match self {
+            FrameError::Short => "a frame cut short",
+            FrameError::BadMagic => "not an Agora frame",
+            FrameError::BadVersion => "an Agora version this city does not speak",
+            FrameError::UnknownKind => "a kind of frame this city does not know",
+            FrameError::TooLong => "a frame past its limit",
+            FrameError::TrailingBytes => "bytes left after a frame's last field",
+            FrameError::NotUtf8 => "text that is not UTF-8",
+        }
+    }
+}
+
 impl Body {
     pub(crate) fn kind(&self) -> u8 {
         match self {

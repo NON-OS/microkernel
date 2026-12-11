@@ -104,3 +104,12 @@ fn an_address_goes_to_hex_and_back() {
     assert_eq!(a.peer(), nonos_hash::sha256(&a.bytes()));
     assert_ne!(a.peer(), addr(0x3d).peer());
 }
+
+#[test]
+fn every_frame_error_says_something_of_its_own() {
+    use FrameError::*;
+    let all = [Short, BadMagic, BadVersion, UnknownKind, TooLong, TrailingBytes, NotUtf8];
+    for (i, a) in all.iter().enumerate() {
+        assert!(all[i + 1..].iter().all(|b| b.says() != a.says()), "{a:?}");
+    }
+}
