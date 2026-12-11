@@ -32,11 +32,11 @@ use super::held::with;
 
 static SHELF: Mutex<Shelf<Got>> = Mutex::new(Shelf::new());
 
-/// The object `c` process holds at slot `n`, if any.
-fn object(c: &Caller, n: Handle) -> Option<u64> {
+/// The object `c` process holds at slot `n`, and its rights, if any.
+fn object(c: &Caller, n: Handle) -> Option<(u64, u16)> {
     with(|h| {
         let t = h.tables.get(c.group as usize).filter(|_| h.owned(c.group, c.key))?;
-        t.slots.get(n as usize).copied().flatten().map(|k| k.object)
+        t.slots.get(n as usize).copied().flatten().map(|k| (k.object, k.rights))
     })
     .flatten()
 }
@@ -44,15 +44,16 @@ fn object(c: &Caller, n: Handle) -> Option<u64> {
 /// Keep `kept`, taken through `n`, for `c` next call on `n`. When the
 /// slot is empty by now there is nothing to hand it back through.
 pub fn keep(c: Caller, n: Handle, kept: Kept<Got>) {
-    if let Some(object) = object(&c, n) {
+    if let Some((object, _)) = object(&c, n) {
         SHELF.lock().keep(c.key, c.tid, n, object, kept);
     }
 }
 
-/// What `c` kept through `n`, taken.
-pub fn take(c: Caller, n: Handle) -> Option<Kept<Got>> {
+/// What `c` kept through `n`, taken, if the slot still holds every right
+/// in `need` (the right to receive, or to wait) on the same object.
+pub fn take(c: Caller, n: Handle, need: u16) -> Option<Kept<Got>> {
     let now = object(&c, n);
-    SHELF.lock().take(c.key, c.tid, n, now)
+    SHELF.lock().take(c.key, c.tid, n, now, need)
 }
 
 /// Thread `tid` ended.

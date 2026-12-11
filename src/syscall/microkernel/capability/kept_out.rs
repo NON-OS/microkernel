@@ -23,12 +23,13 @@
 use super::message::{give, info_out, word};
 use super::refusal::fail;
 use crate::capabilities::calls::{self, Caller};
+use crate::capabilities::core::ipc::{RIGHT_RECV, RIGHT_WAIT};
 use crate::capabilities::core::rendezvous::Got;
 use crate::capabilities::undelivered::{keep, take, Kept};
 
 /// The message kept for `c` through `ep`, or the next one received.
 pub(super) fn received(c: Caller, ep: u32, land: u32, until: Option<u64>, polled: bool) -> Result<Got, i64> {
-    match take(c, ep) {
+    match take(c, ep, RIGHT_RECV) {
         Some(Kept::Got(g)) => Ok(g),
         _ => calls::receive(c, ep, land, until).map_err(|e| fail(e, polled)),
     }
@@ -45,7 +46,7 @@ pub(super) fn hand_over(c: Caller, ep: u32, g: Got, info: u64, buf: u64, len: u6
 
 /// The bits kept for `c` through `n`, or the next ones waited for.
 pub(super) fn waited(c: Caller, n: u32, until: Option<u64>, polled: bool) -> Result<u64, i64> {
-    match take(c, n) {
+    match take(c, n, RIGHT_WAIT) {
         Some(Kept::Bits(b)) if b != 0 => Ok(b),
         _ => calls::wait(c, n, until).map_err(|e| fail(e, polled)),
     }

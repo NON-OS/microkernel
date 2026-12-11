@@ -62,11 +62,14 @@ impl<G: Copy> Shelf<G> {
     }
 
     /// What `tid` of `key` kept through `slot`, taken, if the slot still
-    /// names the same `object` (`now`); an entry of another process at a
-    /// reused id, or for a slot that names another object now, is dropped.
-    pub(crate) fn take(&mut self, key: usize, tid: u32, slot: u32, now: Option<u64>) -> Option<Kept<G>> {
+    /// names the same object with every right in `need` (`now`: the slot
+    /// object and rights). An entry of another process at a reused id, or
+    /// for a slot that names another object now, or the same one without
+    /// the right to receive or wait on it, is dropped.
+    pub(crate) fn take(&mut self, key: usize, tid: u32, slot: u32, now: Option<(u64, u16)>, need: u16) -> Option<Kept<G>> {
         let e = self.by.remove(&(tid, slot))?;
-        (e.key == key && Some(e.object) == now).then_some(e.kept)
+        let held = now.is_some_and(|(object, rights)| object == e.object && rights & need == need);
+        (e.key == key && held).then_some(e.kept)
     }
 
     /// Thread `tid` ended: nothing is kept for it.
