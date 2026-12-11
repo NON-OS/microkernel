@@ -79,3 +79,10 @@ over JSON-RPC. A fresh pool (every ring slot new), the stand-in verifier, a
 | private transfer | 159,340 |
 | withdraw ETH to an empty address | 192,022 |
 | withdraw NOX to an empty address | 190,157 |
+
+The same kit runs against a node already running on this machine when
+`NOX_SHIELD_NODE=http://127.0.0.1:PORT` names it, such as the devnet node
+after `nox/vyper/tools/devnet.py`, which a development image reads as Local
+dev chain (`nox/vyper/docs/operations.md`). Only a node at 127.0.0.1 is
+taken. The kit then deploys its own token and pool there from the first
+anvil account; the devnet deployment itself names no shield pool.

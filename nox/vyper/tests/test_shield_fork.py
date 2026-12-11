@@ -8,7 +8,9 @@ addresses that hold nothing. Every step is a real
 signed transaction sent over JSON-RPC to the node, and each receipt gas
 is recorded. Nothing leaves the machine: the node is spawned here, on
 localhost, with the published development accounts of anvil. Skipped unless
-anvil is found (NOX_ANVIL, or anvil on PATH). The verifier is the stand-in
+anvil is found (NOX_ANVIL, or anvil on PATH). NOX_SHIELD_NODE names a node
+already running at http://127.0.0.1:PORT instead, such as the devnet node
+after tools/devnet.py, so the kit deploys there. The verifier is the stand-in
 that accepts keccak256 of the 66 public words, until NON-OS/STARKs ships
 it. Run with -s to print the gas table."""
 
@@ -23,16 +25,19 @@ import shield_kit as K
 import shield_poseidon as pos
 import shield_record as sr
 from conftest import HERE
-from shield_node import ANVIL, spawn
+from shield_node import ANVIL, NODE, attach, spawn
 
 SUPPLY = 795_461_437_198_953_677_663_408_004  # $NOX total supply
 U = sr.UNIT
 
-pytestmark = pytest.mark.skipif(not ANVIL, reason="anvil not installed")
+pytestmark = pytest.mark.skipif(not (ANVIL or NODE), reason="anvil not installed")
 
 
 @pytest.fixture(scope="module")
 def node():
+    if NODE:
+        yield attach(NODE)
+        return
     proc, client = spawn()
     try:
         yield client
@@ -89,6 +94,9 @@ def test_fresh_sync_from_chain_data_alone(node):
     carries, and every root it computes equal to those of the pool; and the sender,
     holding only its spending secret, finds every change note it made."""
     me = node.acct.address
+    # Logs are read from here: on a fork, the blocks before belong to the
+    # forked chain, which the node would fetch for nothing.
+    start = node.rpc("eth_blockNumber")
     v = node.deploy(os.path.join(HERE, "harness", "shield_verifier_stub.vy"), [], [])
     codehash = keccak(bytes.fromhex(node.rpc("eth_getCode", v, "latest")[2:]))
     nox = node.deploy(os.path.join(HERE, "harness", "plain_token.vy"), ["string", "string", "uint8", "uint256", "address"],
@@ -117,7 +125,7 @@ def test_fresh_sync_from_chain_data_alone(node):
 
     # A fresh wallet: only the node logs and transactions from here on.
     topic = "0x" + keccak(b"Transfer(uint256,bytes32)").hex()
-    logs = node.rpc("eth_getLogs", {"address": pool, "fromBlock": "0x0", "toBlock": "latest", "topics": [topic]})
+    logs = node.rpc("eth_getLogs", {"address": pool, "fromBlock": start, "toBlock": "latest", "topics": [topic]})
     rebuilt, rebuilt_roots = [], [node.call(pool, "root(uint256)", ["uint256"], [0], ["bytes32"])[0]]
     for log in logs:
         tx = node.rpc("eth_getTransactionByHash", log["transactionHash"])
