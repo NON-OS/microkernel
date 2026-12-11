@@ -21,7 +21,7 @@ extern crate alloc;
 use alloc::vec::Vec;
 use nonos_tls::stream::connect_unauthenticated;
 use nonos_tls::SessionError;
-use nonos_libc::crypto_random;
+use nonos_libc::random_fill;
 
 use crate::cell::parse_versions;
 use crate::path::Relay;
@@ -55,7 +55,7 @@ pub fn open(tcp_port: u32, relay: &Relay, now: u64) -> Result<Link, LinkError> {
     let mut name = [0u8; super::sni_random::NAME_MAX];
     let sni = if cfg!(feature = "random-sni") {
         let mut seed = [0u8; 21];
-        if crypto_random(seed.as_mut_ptr(), seed.len()) != seed.len() as i64 {
+        if random_fill(&mut seed[..]) != seed.len() as i64 {
             return Err(LinkError::Connect);
         }
         super::sni_random::random_name(&mut name, &seed)

@@ -18,7 +18,7 @@
 
 extern crate alloc;
 
-use nonos_libc::crypto_random;
+use nonos_libc::random_fill;
 
 use crate::cell::RELAY_BEGIN;
 use crate::circuit::CircuitStage;
@@ -93,7 +93,7 @@ pub fn open(
         return Err(SendError::NoCircuit);
     }
     let mut cookie = [0u8; 20];
-    if crypto_random(cookie.as_mut_ptr(), cookie.len()) != cookie.len() as i64 {
+    if random_fill(&mut cookie[..]) != cookie.len() as i64 {
         return Err(SendError::NoCircuit);
     }
 

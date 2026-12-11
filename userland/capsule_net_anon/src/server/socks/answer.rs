@@ -16,7 +16,7 @@
 
 //! Where a SOCKS frame leaves the serve loop.
 
-use nonos_libc::mk_ipc_reply;
+use nonos_libc::ipc_reply;
 
 use crate::manager::Manager;
 
@@ -31,7 +31,7 @@ pub fn answer(front: &mut Front, state: &mut Manager, now: u64, pid: u32, frame:
         return false;
     }
     let out = front.serve(&mut Tor { state, now, caller: pid }, pid, frame);
-    let _ = mk_ipc_reply(pid, out.as_ptr(), out.len());
+    let _ = ipc_reply(pid, out.as_ref());
     true
 }
 

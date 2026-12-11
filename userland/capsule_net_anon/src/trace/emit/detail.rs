@@ -16,7 +16,7 @@
 
 //! The trace shapes that carry an address or bytes from a peer.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use super::super::write::Line;
 
@@ -34,5 +34,5 @@ pub fn say_addr(stage: &[u8], address: [u8; 4], port: u16) {
     line.text(b":");
     line.num(port as u64);
     let (bytes, len) = line.finish();
-    mk_debug(bytes.as_ptr(), len);
+    debug_line(&bytes[..len]);
 }

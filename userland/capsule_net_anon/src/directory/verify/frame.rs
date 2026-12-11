@@ -19,7 +19,7 @@
 extern crate alloc;
 
 use alloc::vec;
-use nonos_libc::{mk_ipc_call, mk_service_lookup};
+use nonos_libc::{mk_ipc_call, slice::service::service_lookup_into};
 
 const MAGIC: u32 = 0x4E4F_4358;
 const OP_RSA_VERIFY: u16 = 21;
@@ -29,7 +29,7 @@ pub(super) fn port() -> Option<u32> {
     let mut port = 0u32;
     let mut pid = 0u32;
     let name = b"crypto_pool";
-    if mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid) < 0 || port == 0 {
+    if service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid)) < 0 || port == 0 {
         return None;
     }
     Some(port)

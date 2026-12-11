@@ -16,7 +16,7 @@
 
 //! Answering a caller that arrives before the transport is up.
 
-use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply};
+use nonos_libc::{ipc_recv_from, ipc_reply};
 
 use crate::protocol::{E_NO_TCP, HDR_LEN, MAGIC, VERSION};
 
@@ -41,7 +41,7 @@ pub fn wait_for_setup() {
         }
         let mut sender = 0u32;
         let n =
-            mk_ipc_recv_from(OWN_INBOX, rx.as_mut_ptr(), rx.len(), RETRY_BACKOFF_MS, &mut sender);
+            ipc_recv_from(OWN_INBOX, &mut rx[..], RETRY_BACKOFF_MS, &mut sender, None);
         if n > 0 && sender != 0 {
             refuse(sender, &rx);
         }
@@ -57,5 +57,5 @@ fn refuse(sender: u32, rx: &[u8]) {
     tx[6..8].copy_from_slice(&op.to_le_bytes());
     tx[8..10].copy_from_slice(&E_NO_TCP.to_le_bytes());
     tx[12..16].copy_from_slice(&id.to_le_bytes());
-    let _ = mk_ipc_reply(sender, tx.as_ptr(), HDR_LEN);
+    let _ = ipc_reply(sender, &tx[..HDR_LEN]);
 }

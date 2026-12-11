@@ -16,7 +16,7 @@
 
 //! The plain trace shapes: a stage, and a stage with one or two numbers.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use super::super::write::Line;
 
@@ -24,7 +24,7 @@ use super::super::write::Line;
 pub fn say(stage: &[u8]) {
     let mut line = Line::new(stage);
     let (bytes, len) = line.finish();
-    mk_debug(bytes.as_ptr(), len);
+    debug_line(&bytes[..len]);
 }
 
 /// Report a step with the one number that explains it.
@@ -32,7 +32,7 @@ pub fn say_num(stage: &[u8], value: u64) {
     let mut line = Line::new(stage);
     line.num(value);
     let (bytes, len) = line.finish();
-    mk_debug(bytes.as_ptr(), len);
+    debug_line(&bytes[..len]);
 }
 
 /// Report a step with two numbers, for a count against a total or a length
@@ -42,5 +42,5 @@ pub fn say_two(stage: &[u8], first: u64, second: u64) {
     line.num(first);
     line.num(second);
     let (bytes, len) = line.finish();
-    mk_debug(bytes.as_ptr(), len);
+    debug_line(&bytes[..len]);
 }

@@ -36,7 +36,7 @@ extern crate alloc;
 
 use alloc::boxed::Box;
 
-use nonos_libc::{crypto_random, mk_uptime_ms};
+use nonos_libc::{random_fill, mk_uptime_ms};
 
 use crate::onion::pow::{effort, Puzzle};
 use crate::trace;
@@ -99,7 +99,7 @@ pub(super) fn ready(job: &mut OnionJob, now: u64, step_seconds: u64) -> bool {
 fn start(job: &mut OnionJob, params: &crate::onion::pow::PowParams, effort: u32, now: u64, step_seconds: u64) -> bool {
     job.pow_state = PowState::Skipped;
     let mut nonce = [0u8; 16];
-    if crypto_random(nonce.as_mut_ptr(), nonce.len()) != nonce.len() as i64 {
+    if random_fill(&mut nonce[..]) != nonce.len() as i64 {
         trace::say(b"onion puzzle has no nonce, introducing without a solution");
         return false;
     }

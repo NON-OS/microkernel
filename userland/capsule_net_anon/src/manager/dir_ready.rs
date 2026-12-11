@@ -17,7 +17,7 @@
 //! A consensus drew a path and is installed: the no-path verdict ends, and
 //! the next fetch is scheduled.
 
-use nonos_libc::crypto_random;
+use nonos_libc::random_fill;
 
 use super::availability::Why;
 use super::fetch_rule::next_fetch;
@@ -32,7 +32,7 @@ pub(super) fn drew_a_path(state: &mut Manager, now: u64) {
     }
     /* The next fetch, as the client of Tor schedules it (fetch_rule.rs). */
     let mut bytes = [0u8; 8];
-    let _ = crypto_random(bytes.as_mut_ptr(), bytes.len());
+    let _ = random_fill(&mut bytes[..]);
     let (va, fu, vu) = (state.valid_after, state.fresh_until, state.valid_until);
     state.retry_after = next_fetch(va, fu, vu, u64::from_le_bytes(bytes), now);
 }

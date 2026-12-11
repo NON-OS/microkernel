@@ -20,7 +20,7 @@ extern crate alloc;
 
 use alloc::vec::Vec;
 
-use nonos_libc::crypto_random;
+use nonos_libc::random_fill;
 
 use crate::onion::lookup::Lookup;
 use crate::onion::period::Clock;
@@ -44,7 +44,7 @@ pub(super) fn responsible(state: &Manager, lookup: &Lookup, clock: &Clock) -> Ve
 pub(super) fn shuffle<T>(items: &mut [T]) {
     for i in (1..items.len()).rev() {
         let mut bytes = [0u8; 8];
-        if crypto_random(bytes.as_mut_ptr(), bytes.len()) != bytes.len() as i64 {
+        if random_fill(&mut bytes[..]) != bytes.len() as i64 {
             return;
         }
         let j = (u64::from_le_bytes(bytes) % (i as u64 + 1)) as usize;

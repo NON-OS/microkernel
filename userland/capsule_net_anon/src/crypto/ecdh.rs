@@ -16,7 +16,7 @@
 
 //! An ephemeral X25519 keypair, one per hop, wiped when the hop ends.
 
-use nonos_libc::{crypto_random, crypto_x25519_public, crypto_x25519_shared};
+use nonos_libc::{random_fill, crypto_x25519_public, crypto_x25519_shared};
 
 use super::CryptoError;
 
@@ -32,7 +32,7 @@ pub struct Ephemeral {
 impl Ephemeral {
     pub fn generate() -> Result<Self, CryptoError> {
         let mut secret = [0u8; SCALAR_BYTES];
-        if crypto_random(secret.as_mut_ptr(), secret.len()) != secret.len() as i64 {
+        if random_fill(&mut secret[..]) != secret.len() as i64 {
             return Err(CryptoError::Random);
         }
         let mut public = [0u8; POINT_BYTES];

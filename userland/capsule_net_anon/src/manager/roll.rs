@@ -16,11 +16,11 @@
 
 //! A random value for one draw.
 
-use nonos_libc::crypto_random;
+use nonos_libc::random_fill;
 
 pub(super) fn roll() -> Option<u64> {
     let mut bytes = [0u8; 8];
-    if crypto_random(bytes.as_mut_ptr(), bytes.len()) != bytes.len() as i64 {
+    if random_fill(&mut bytes[..]) != bytes.len() as i64 {
         return None;
     }
     Some(u64::from_le_bytes(bytes))

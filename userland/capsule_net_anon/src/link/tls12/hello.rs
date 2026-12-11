@@ -23,7 +23,7 @@ extern crate alloc;
 
 use alloc::vec::Vec;
 
-use nonos_libc::crypto_random;
+use nonos_libc::random_fill;
 
 use super::constants::*;
 use super::error::Tls12Error;
@@ -51,7 +51,7 @@ pub fn client_hello(sni: &[u8]) -> Result<Hello, Tls12Error> {
         return Err(Tls12Error::Malformed);
     }
     let mut random = [0u8; 32];
-    if crypto_random(random.as_mut_ptr(), random.len()) != random.len() as i64 {
+    if random_fill(&mut random[..]) != random.len() as i64 {
         return Err(Tls12Error::Crypto);
     }
 

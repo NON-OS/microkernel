@@ -19,7 +19,7 @@
 extern crate alloc;
 
 use alloc::vec;
-use nonos_libc::{mk_ipc_recv_from, mk_time_millis};
+use nonos_libc::{ipc_recv_from, mk_time_millis};
 
 use crate::manager::Manager;
 use crate::protocol::{E_BAD_OP, HDR_LEN, IPC_PAYLOAD_MAX};
@@ -46,7 +46,7 @@ pub fn run(tcp_port: u32) -> ! {
     let mut grants = linux_net_grant::Grants::new();
     loop {
         let mut sender = 0u32;
-        let n = mk_ipc_recv_from(SERVICE_INBOX, rx.as_mut_ptr(), rx.len(), wait_ms(&state), &mut sender);
+        let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], wait_ms(&state), &mut sender, None);
         let now = seconds();
         let quiet = n <= 0 || sender == 0;
         idle_due(&mut state, now, quiet, &mut last_idle);

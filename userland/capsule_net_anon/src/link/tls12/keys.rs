@@ -22,7 +22,7 @@ extern crate alloc;
 
 use alloc::vec::Vec;
 
-use nonos_libc::crypto_random;
+use nonos_libc::random_fill;
 use p256::elliptic_curve::sec1::ToSec1Point;
 use p256::{FieldBytes, PublicKey, SecretKey};
 
@@ -58,7 +58,7 @@ impl Share {
     pub fn generate() -> Result<Self, Tls12Error> {
         for _ in 0..8 {
             let mut scalar = [0u8; 32];
-            if crypto_random(scalar.as_mut_ptr(), scalar.len()) != scalar.len() as i64 {
+            if random_fill(&mut scalar[..]) != scalar.len() as i64 {
                 return Err(Tls12Error::Crypto);
             }
             if let Ok(secret) = SecretKey::from_bytes(&FieldBytes::from(scalar)) {
