@@ -18,7 +18,7 @@
 //! pointer is drawn while locked; let go; or ask. The answer is the state
 //! after it.
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use super::wire::{HDR_LEN, MAGIC, OP_SESSION_LOCK, REPLY_TIMEOUT_MS, STATUS_LEN, VERSION};
 use crate::protocol::{read_i32, read_u32};
@@ -55,14 +55,7 @@ pub fn session_lock(
         }
     }
     let mut rx = [0u8; HDR_LEN + STATUS_LEN + 4];
-    let rc = mk_ipc_call_timeout(
-        port as u64,
-        tx.as_ptr(),
-        HDR_LEN + body_len,
-        rx.as_mut_ptr(),
-        rx.len(),
-        REPLY_TIMEOUT_MS,
-    );
+    let rc = ipc_call(port as u64, &tx[..HDR_LEN + body_len], &mut rx[..], REPLY_TIMEOUT_MS);
     if rc < rx.len() as i64 {
         return Err("input_router call failed");
     }

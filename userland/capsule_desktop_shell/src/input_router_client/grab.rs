@@ -22,7 +22,7 @@ use super::wire::{
 };
 use crate::protocol::read_i32;
 use crate::state::grab_rule::Answer;
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 /// Grab the given input kinds so they route to us regardless of window focus.
 /// Used for the modal desktop rename; released the moment it ends.
@@ -48,14 +48,7 @@ fn grab_call(port: u32, op: u16, request_id: u32, body: Option<u32>) -> Answer {
         tx[20..24].copy_from_slice(&v.to_le_bytes());
     }
     let mut rx = [0u8; HDR_LEN + STATUS_LEN];
-    let rc = mk_ipc_call_timeout(
-        port as u64,
-        tx.as_ptr(),
-        HDR_LEN + body_len,
-        rx.as_mut_ptr(),
-        rx.len(),
-        REPLY_TIMEOUT_MS,
-    );
+    let rc = ipc_call(port as u64, &tx[..HDR_LEN + body_len], &mut rx[..], REPLY_TIMEOUT_MS);
     if rc < (HDR_LEN + STATUS_LEN) as i64 {
         return Answer::Silent;
     }

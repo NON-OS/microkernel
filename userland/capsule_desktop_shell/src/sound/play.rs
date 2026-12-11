@@ -17,7 +17,7 @@
 //! Asking the audio service for one tone.
 
 use nonos_audio_proto::{tone_request, TONE_MSG_LEN};
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 // The shell draws the desktop. A wedged audio service costs it this and no more.
 const TIMEOUT_MS: u64 = 100;
@@ -32,14 +32,7 @@ pub(super) fn play(hz: u32, ms: u32, gain: u16) {
         return;
     }
     let mut resp = [0u8; 32];
-    let rc = mk_ipc_call_timeout(
-        port as u64,
-        req.as_ptr(),
-        n,
-        resp.as_mut_ptr(),
-        resp.len(),
-        TIMEOUT_MS,
-    );
+    let rc = ipc_call(port as u64, &req[..n], &mut resp[..], TIMEOUT_MS);
     if rc < 0 {
         super::audio_port::forget();
     }

@@ -21,7 +21,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_getpid, mk_ipc_call_timeout, slice::service::service_lookup_into};
+use nonos_libc::{mk_getpid, ipc_call, slice::service::service_lookup_into};
 use nonos_lock::blob::BLOB_MAX;
 use nonos_lock::wire::{
     check_request, load_request, reply, set_request, state_request, Secret, COUNT_LEN,
@@ -47,14 +47,7 @@ fn call(request: Option<Secret>, seq: u32, timeout_ms: u64) -> Option<(i32, Vec<
     let port = port()?;
     let tx = request.as_slice();
     let mut rx = vec![0u8; REPLY_MAX];
-    let n = mk_ipc_call_timeout(
-        port as u64,
-        tx.as_ptr(),
-        tx.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        timeout_ms,
-    );
+    let n = ipc_call(port as u64, &tx, &mut rx[..], timeout_ms);
     let n = usize::try_from(n).ok().filter(|&n| n >= REPLY_HDR_LEN)?;
     let (status, body) = reply(&rx[..n.min(rx.len())], seq)?;
     Some((status, body.to_vec()))

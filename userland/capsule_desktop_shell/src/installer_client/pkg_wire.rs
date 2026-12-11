@@ -20,7 +20,7 @@
 
 use alloc::vec::Vec;
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use super::constants::{HDR_LEN, LOAD_TIMEOUT_MS, SEQ};
 use super::port::port;
@@ -33,14 +33,7 @@ pub(super) const ERR_INVALID: i32 = -22;
 pub(super) fn call(op: u16, body: &[u8], rx: &mut [u8]) -> Result<usize, i32> {
     let port = port().ok_or(ERR_NOT_READY)? as u64;
     let tx = frame(op, body);
-    let rc = mk_ipc_call_timeout(
-        port,
-        tx.as_ptr(),
-        tx.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        LOAD_TIMEOUT_MS,
-    );
+    let rc = ipc_call(port, &tx, &mut rx[..], LOAD_TIMEOUT_MS);
     if rc <= 0 || (rc as usize) < HDR_LEN {
         return Err(ERR_NOT_READY);
     }

@@ -22,7 +22,7 @@ use core::sync::atomic::{AtomicU32, Ordering};
 use nonos_audio_proto::{
     output_status_request, read_output_status, HDR_LEN, OUTPUT_NOT_ANSWERING, OUTPUT_REPLY_LEN,
 };
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use super::volume::REQUEST_ID;
 
@@ -48,14 +48,7 @@ pub(super) fn output(port: u32) -> Option<u32> {
     let mut req = [0u8; HDR_LEN];
     let n = output_status_request(&mut req, REQUEST_ID);
     let mut resp = [0u8; OUTPUT_REPLY_LEN];
-    let got = mk_ipc_call_timeout(
-        port as u64,
-        req.as_ptr(),
-        n,
-        resp.as_mut_ptr(),
-        resp.len(),
-        OUTPUT_TIMEOUT_MS,
-    );
+    let got = ipc_call(port as u64, &req[..n], &mut resp[..], OUTPUT_TIMEOUT_MS);
     if got <= 0 {
         return None;
     }

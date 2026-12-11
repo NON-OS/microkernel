@@ -20,7 +20,7 @@
 
 use core::ptr;
 
-use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
 use super::frame::{heard, request, Heard, HDR_LEN, SERVICE};
 use crate::state::power_off::Confirmed;
@@ -45,13 +45,6 @@ pub fn send(_go: Confirmed, request_id: u32) -> Sent {
     }
     let tx = request(request_id);
     let mut rx = [0u8; HDR_LEN + 4];
-    let rc = mk_ipc_call_timeout(
-        port as u64,
-        tx.as_ptr(),
-        tx.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        TIMEOUT_MS,
-    );
+    let rc = ipc_call(port as u64, &tx, &mut rx[..], TIMEOUT_MS);
     Sent::Heard(heard(rc, &rx, request_id))
 }

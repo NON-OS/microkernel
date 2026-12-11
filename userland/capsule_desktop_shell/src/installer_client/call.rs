@@ -19,7 +19,7 @@
 //! and a failed status all become None so callers never read a half-formed
 //! buffer.
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use super::constants::{HDR_LEN, TIMEOUT_MS};
 use super::frame::build;
@@ -27,14 +27,7 @@ use super::port::port;
 
 pub(super) fn call(op: u16, rx: &mut [u8]) -> Option<usize> {
     let tx = build(op);
-    let rc = mk_ipc_call_timeout(
-        port()? as u64,
-        tx.as_ptr(),
-        tx.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        TIMEOUT_MS,
-    );
+    let rc = ipc_call(port()? as u64, &tx, &mut rx[..], TIMEOUT_MS);
     if rc <= 0 || (rc as usize) < HDR_LEN {
         return None;
     }

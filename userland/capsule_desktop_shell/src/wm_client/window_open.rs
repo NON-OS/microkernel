@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use crate::protocol::read_i32;
 
@@ -46,14 +46,7 @@ pub fn window_open(
     tx[36..40].copy_from_slice(&width.to_le_bytes());
     tx[40..44].copy_from_slice(&height.to_le_bytes());
     let mut rx = [0u8; HDR_LEN + STATUS_LEN];
-    let rc = mk_ipc_call_timeout(
-        port as u64,
-        tx.as_ptr(),
-        tx.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        REPLY_TIMEOUT_MS,
-    );
+    let rc = ipc_call(port as u64, &tx, &mut rx[..], REPLY_TIMEOUT_MS);
     if rc < (HDR_LEN + STATUS_LEN) as i64 {
         return Err("wm open failed");
     }

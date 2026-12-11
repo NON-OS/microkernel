@@ -19,7 +19,7 @@
 use nonos_audio_proto::{
     read_volume_reply, MasterVolume, E_NODEV, OUTPUT_NO_DEVICE, VOLUME_REPLY_LEN,
 };
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use crate::state::volume::Heard;
 
@@ -29,14 +29,7 @@ use crate::state::volume::Heard;
 /// answer.
 pub(super) fn call(port: u32, req: &[u8], timeout_ms: u64) -> Result<MasterVolume, Heard> {
     let mut resp = [0u8; VOLUME_REPLY_LEN];
-    let got = mk_ipc_call_timeout(
-        port as u64,
-        req.as_ptr(),
-        req.len(),
-        resp.as_mut_ptr(),
-        resp.len(),
-        timeout_ms,
-    );
+    let got = ipc_call(port as u64, &req, &mut resp[..], timeout_ms);
     if got <= 0 {
         super::audio_port::forget();
         return Err(Heard::NoOutput(None));

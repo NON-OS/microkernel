@@ -17,7 +17,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 const MAGIC: u32 = 0x4E57_4C50;
 const VERSION: u16 = 1;
@@ -38,14 +38,7 @@ pub fn set_policy(port: u32, request_id: u32, policy: u32) -> Result<i32, &'stat
     tx.extend_from_slice(&policy.to_le_bytes());
     tx.extend_from_slice(&0u32.to_le_bytes());
     let mut rx = vec![0u8; HDR_LEN + STATUS_LEN];
-    let rc = mk_ipc_call_timeout(
-        port as u64,
-        tx.as_ptr(),
-        tx.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        REPLY_TIMEOUT_MS,
-    );
+    let rc = ipc_call(port as u64, &tx, &mut rx[..], REPLY_TIMEOUT_MS);
     if rc < (HDR_LEN + STATUS_LEN) as i64 {
         return Err("wallpaper call failed");
     }

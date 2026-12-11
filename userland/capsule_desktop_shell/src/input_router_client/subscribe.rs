@@ -16,7 +16,7 @@
 
 //! Subscribing the shell to the input kinds it is sent.
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use super::wire::{BODY_LEN, HDR_LEN, MAGIC, OP_SUBSCRIBE, REPLY_TIMEOUT_MS, STATUS_LEN, VERSION};
 use crate::protocol::read_i32;
@@ -30,14 +30,7 @@ pub fn subscribe(port: u32, request_id: u32, kind_mask: u32) -> Result<(), &'sta
     tx[16..20].copy_from_slice(&(BODY_LEN as u32).to_le_bytes());
     tx[20..24].copy_from_slice(&kind_mask.to_le_bytes());
     let mut rx = [0u8; HDR_LEN + STATUS_LEN];
-    let rc = mk_ipc_call_timeout(
-        port as u64,
-        tx.as_ptr(),
-        tx.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        REPLY_TIMEOUT_MS,
-    );
+    let rc = ipc_call(port as u64, &tx, &mut rx[..], REPLY_TIMEOUT_MS);
     if rc < (HDR_LEN + STATUS_LEN) as i64 {
         return Err("input_router call failed");
     }

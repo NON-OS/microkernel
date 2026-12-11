@@ -24,7 +24,7 @@
 //! only briefly: a load the installer is still running when the wait ends is
 //! InFlight, and the caller follows it on later turns (`state/launch.rs`).
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use super::constants::{HDR_LEN, ISSUE_TIMEOUT_MS, MAX_NAME, OP_LOAD_BY_NAME};
 use super::load_wire::{request, Issued, ERR_INVALID, ERR_NOT_READY, ERR_TIMEDOUT, PID_END};
@@ -39,14 +39,7 @@ pub fn issue_load(name: &[u8]) -> Issued {
     let Some(port) = port() else {
         return Issued::Refused(ERR_NOT_READY);
     };
-    let rc = mk_ipc_call_timeout(
-        port as u64,
-        tx.as_ptr(),
-        tx.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        ISSUE_TIMEOUT_MS,
-    );
+    let rc = ipc_call(port as u64, &tx, &mut rx[..], ISSUE_TIMEOUT_MS);
     if rc == ERR_TIMEDOUT {
         return Issued::InFlight;
     }

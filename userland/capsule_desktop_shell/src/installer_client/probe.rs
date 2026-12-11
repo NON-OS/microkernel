@@ -22,7 +22,7 @@
 //! installer answers only later, into a reply the shell no longer waits
 //! for, and the kernel drops it there.
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use super::constants::{HDR_LEN, OP_LOAD_OUTCOME, PROBE_TIMEOUT_MS};
 use super::load_wire::request;
@@ -34,13 +34,6 @@ pub fn probe(name: &[u8]) -> Option<i32> {
     let port = port()?;
     let tx = request(OP_LOAD_OUTCOME, name);
     let mut rx = [0u8; HDR_LEN];
-    let rc = mk_ipc_call_timeout(
-        port as u64,
-        tx.as_ptr(),
-        tx.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        PROBE_TIMEOUT_MS,
-    );
+    let rc = ipc_call(port as u64, &tx, &mut rx[..], PROBE_TIMEOUT_MS);
     (rc >= HDR_LEN as i64).then(|| i32::from_le_bytes([rx[4], rx[5], rx[6], rx[7]]))
 }

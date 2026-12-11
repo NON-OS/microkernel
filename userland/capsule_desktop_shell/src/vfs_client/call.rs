@@ -21,7 +21,7 @@
 
 use alloc::vec::Vec;
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use super::constants::{budget, HDR_LEN, VFS_PORT};
 use super::frame::build;
@@ -35,14 +35,7 @@ pub(super) fn call(op: u16, body: &[u8], rx: &mut [u8]) -> Option<usize> {
 /// or `NO_REPLY` when no whole reply came back.
 pub(super) fn call_status(op: u16, body: &[u8], rx: &mut [u8]) -> Result<usize, i32> {
     let tx: Vec<u8> = build(op, body);
-    let rc = mk_ipc_call_timeout(
-        VFS_PORT as u64,
-        tx.as_ptr(),
-        tx.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        budget(op),
-    );
+    let rc = ipc_call(VFS_PORT as u64, &tx, &mut rx[..], budget(op));
     if rc <= 0 || (rc as usize) < HDR_LEN + 4 {
         return Err(NO_REPLY);
     }
