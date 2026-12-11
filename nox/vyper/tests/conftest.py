@@ -7,6 +7,7 @@ src/ on the search path, a test token and the ledger harness."""
 import os
 
 import boa
+from hypothesis import settings
 from hypothesis.stateful import RuleBasedStateMachine
 import pytest
 
@@ -18,6 +19,15 @@ YEAR = 31536000
 EPOCH = 604800
 CAP_START = 10**24
 CAP_CEILING = 10**27
+
+# The chain clock every session starts at. titanoboa starts it at the wall
+# clock, so stored timestamps and the deadlines read from them would differ
+# between two runs of one seed. Hypothesis keeps no example database for the
+# same reason: a saved example would run first in the next session only.
+CLOCK = 1_800_000_000
+boa.env.evm.patch.timestamp = CLOCK
+settings.register_profile("pinned", database=None)
+settings.load_profile("pinned")
 
 
 def runs(n):
