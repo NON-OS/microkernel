@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use alloc::vec::Vec;
-use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
 use super::resolve::Resolved;
 
@@ -41,14 +41,7 @@ pub fn resolve_dns(host: &[u8]) -> Resolved {
     tx.extend_from_slice(&(host.len() as u32).to_le_bytes());
     tx.extend_from_slice(host);
     let mut rx = [0u8; HDR_LEN + 4];
-    let n = mk_ipc_call_timeout(
-        port as u64,
-        tx.as_ptr(),
-        tx.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        TIMEOUT_MS,
-    );
+    let n = ipc_call(port as u64, &tx, &mut rx[..], TIMEOUT_MS);
     if n < 0 {
         return Resolved::Timeout;
     }

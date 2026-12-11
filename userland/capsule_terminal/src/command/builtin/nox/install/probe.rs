@@ -25,7 +25,7 @@
 use alloc::vec::Vec;
 
 use nonos_app_skeleton::discover::lookup_service;
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 /// Hand-synced with `capsule_installer/src/protocol/types.rs`.
 const OP_LOAD_OUTCOME: u16 = 9;
@@ -47,13 +47,6 @@ pub(super) fn probe(name: &[u8]) -> Option<i32> {
     tx.push(name.len() as u8);
     tx.extend_from_slice(name);
     let mut rx = [0u8; HDR_LEN];
-    let rc = mk_ipc_call_timeout(
-        port as u64,
-        tx.as_ptr(),
-        tx.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        PROBE_TIMEOUT_MS,
-    );
+    let rc = ipc_call(port as u64, &tx, &mut rx[..], PROBE_TIMEOUT_MS);
     (rc >= HDR_LEN as i64).then(|| i32::from_le_bytes([rx[4], rx[5], rx[6], rx[7]]))
 }

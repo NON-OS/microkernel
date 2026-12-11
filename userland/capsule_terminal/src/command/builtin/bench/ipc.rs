@@ -25,7 +25,7 @@
 //! so what gets timed is the transport rather than the work at the far end.
 //! A service that did anything would report its own cost as ours.
 
-use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
 use super::ipc_wire::{HDR_LEN, MAGIC, OP_HEALTHCHECK, SERVICE, TIMEOUT_MS, VERSION};
 
@@ -55,13 +55,6 @@ impl Peer {
     /// One round trip. The reply is read into a buffer the caller owns across
     /// the whole run, so the allocation is not inside the timed section.
     pub fn ping(&self, rx: &mut [u8]) {
-        let _ = mk_ipc_call_timeout(
-            self.port as u64,
-            self.tx.as_ptr(),
-            self.tx.len(),
-            rx.as_mut_ptr(),
-            rx.len(),
-            TIMEOUT_MS,
-        );
+        let _ = ipc_call(self.port as u64, &self.tx, &mut rx[..], TIMEOUT_MS);
     }
 }

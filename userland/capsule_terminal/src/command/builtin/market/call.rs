@@ -22,7 +22,7 @@ use alloc::vec;
 use alloc::vec::Vec;
 use core::sync::atomic::{AtomicU32, Ordering};
 
-use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 use nonos_market_proto::{reply_body, request, SERVICE};
 
 use super::failure::Failure;
@@ -43,14 +43,7 @@ pub(super) fn call(op: u16, body: &[u8]) -> Result<Vec<u8>, Failure> {
     let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
     let tx = request(op, id, body).ok_or(Failure::Malformed)?;
     let mut rx = vec![0u8; RX_CAP];
-    let rc = mk_ipc_call_timeout(
-        port as u64,
-        tx.as_ptr(),
-        tx.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        TIMEOUT_MS,
-    );
+    let rc = ipc_call(port as u64, &tx, &mut rx[..], TIMEOUT_MS);
     let got = usize::try_from(rc).map_err(|_| Failure::Call(rc))?.min(rx.len());
     reply_body(&rx[..got], op, id).map(<[u8]>::to_vec).map_err(Failure::Reply)
 }

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use alloc::vec::Vec;
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use super::connect::Tcp;
 use super::frame::{frame, status, HDR, OP_CLOSE, OP_SEND, SEG_MAX};
@@ -32,14 +32,7 @@ impl Tcp {
             body.extend_from_slice(&data[off..end]);
             let tx = frame(OP_SEND, &body);
             let mut rx = [0u8; HDR];
-            let n = mk_ipc_call_timeout(
-                self.port as u64,
-                tx.as_ptr(),
-                tx.len(),
-                rx.as_mut_ptr(),
-                rx.len(),
-                IO_MS,
-            );
+            let n = ipc_call(self.port as u64, &tx, &mut rx[..], IO_MS);
             if n < HDR as i64 || status(&rx) != 0 {
                 return false;
             }
@@ -51,13 +44,6 @@ impl Tcp {
     pub fn close(&self) {
         let tx = frame(OP_CLOSE, &self.handle.to_le_bytes());
         let mut rx = [0u8; HDR];
-        let _ = mk_ipc_call_timeout(
-            self.port as u64,
-            tx.as_ptr(),
-            tx.len(),
-            rx.as_mut_ptr(),
-            rx.len(),
-            IO_MS,
-        );
+        let _ = ipc_call(self.port as u64, &tx, &mut rx[..], IO_MS);
     }
 }

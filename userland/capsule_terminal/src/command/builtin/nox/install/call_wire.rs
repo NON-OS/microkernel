@@ -17,7 +17,7 @@
 //! One load-by-name request to the installer, and its reply, on the wire.
 
 use nonos_app_skeleton::discover::lookup_service;
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use super::ETIMEDOUT;
 
@@ -32,14 +32,7 @@ pub(super) fn call_within(name: &[u8], args: &[u8], timeout_ms: u64) -> Result<u
     let port = lookup_service(b"installer").map(|p| p.port).ok_or(EAGAIN)?;
     let payload = pack(name, args);
     let mut rx = [0u8; 32];
-    let rc = mk_ipc_call_timeout(
-        port as u64,
-        payload.as_ptr(),
-        payload.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        timeout_ms,
-    );
+    let rc = ipc_call(port as u64, &payload, &mut rx[..], timeout_ms);
     if rc == ETIMEDOUT as i64 {
         return Err(ETIMEDOUT);
     }

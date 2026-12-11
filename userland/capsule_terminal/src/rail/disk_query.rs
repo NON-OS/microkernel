@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_getpid, mk_ipc_call_timeout, mk_service_lookup};
+use nonos_libc::{mk_getpid, ipc_call, slice::service::service_lookup_into};
 
 use super::disk::Disk;
 use super::disk_decode::{decode_usage, HDR_LEN, REPLY_LEN};
@@ -31,12 +31,7 @@ const TIMEOUT_MS: u64 = 64;
 pub fn query() -> Disk {
     let mut port = 0u32;
     let mut pid = 0u32;
-    let rc = mk_service_lookup(
-        SERVICE.as_ptr(),
-        SERVICE.len(),
-        &mut port as *mut u32,
-        &mut pid as *mut u32,
-    );
+    let rc = service_lookup_into(&SERVICE, Some(&mut port), Some(&mut pid));
     if rc < 0 || port == 0 {
         return Disk::UNKNOWN;
     }
@@ -47,14 +42,7 @@ pub fn query() -> Disk {
     tx[16..20].copy_from_slice(&PAYLOAD_LEN.to_le_bytes());
     tx[20..24].copy_from_slice(&mk_getpid().to_le_bytes());
     let mut rx = [0u8; REPLY_LEN];
-    let n = mk_ipc_call_timeout(
-        port as u64,
-        tx.as_ptr(),
-        tx.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        TIMEOUT_MS,
-    );
+    let n = ipc_call(port as u64, &tx, &mut rx[..], TIMEOUT_MS);
     if n < REPLY_LEN as i64 {
         return Disk::UNKNOWN;
     }

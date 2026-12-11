@@ -23,7 +23,7 @@ use super::verify::{judge, sidecar_path};
 /// SHA-256 of `data`, from the kernel; none when it refuses.
 pub fn hash_sha256(data: &[u8]) -> Option<[u8; 32]> {
     let mut out = [0u8; 32];
-    let n = nonos_libc::crypto_hash(1, data.as_ptr(), data.len(), out.as_mut_ptr(), 32);
+    let n = nonos_libc::hash_into(1, &data, &mut out[..32]);
     (n == 32).then_some(out)
 }
 

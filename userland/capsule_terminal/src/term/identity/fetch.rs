@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 use nonos_policy_proto::{Field, HDR_LEN, POLICY_SERVICE_NAME};
 
 use super::wire::{decode_str, request, REQ_LEN};
@@ -33,12 +33,7 @@ const RX_LEN: usize = HDR_LEN + 64;
 pub fn string(field: Field, out: &mut [u8]) -> Option<usize> {
     let mut port = 0u32;
     let mut pid = 0u32;
-    let rc = mk_service_lookup(
-        POLICY_SERVICE_NAME.as_ptr(),
-        POLICY_SERVICE_NAME.len(),
-        &mut port as *mut u32,
-        &mut pid as *mut u32,
-    );
+    let rc = service_lookup_into(&POLICY_SERVICE_NAME, Some(&mut port), Some(&mut pid));
     if rc < 0 || port == 0 {
         return None;
     }
@@ -46,14 +41,7 @@ pub fn string(field: Field, out: &mut [u8]) -> Option<usize> {
     let mut tx = [0u8; REQ_LEN];
     request(field, &mut tx);
     let mut rx = [0u8; RX_LEN];
-    let n = mk_ipc_call_timeout(
-        port as u64,
-        tx.as_ptr(),
-        tx.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        TIMEOUT_MS,
-    );
+    let n = ipc_call(port as u64, &tx, &mut rx[..], TIMEOUT_MS);
     if n < HDR_LEN as i64 || n as usize > RX_LEN {
         return None;
     }

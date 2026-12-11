@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use super::frame::{frame, lookup, status, HDR, OP_CONNECT};
 
@@ -39,14 +39,7 @@ pub(super) fn tcp(ip: [u8; 4], port: u16) -> Option<Tcp> {
     body[4..6].copy_from_slice(&port.to_le_bytes());
     let tx = frame(OP_CONNECT, &body);
     let mut rx = [0u8; HDR + 4];
-    let n = mk_ipc_call_timeout(
-        svc as u64,
-        tx.as_ptr(),
-        tx.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        CONNECT_MS,
-    );
+    let n = ipc_call(svc as u64, &tx, &mut rx[..], CONNECT_MS);
     if n < (HDR + 4) as i64 || status(&rx) != 0 {
         return None;
     }

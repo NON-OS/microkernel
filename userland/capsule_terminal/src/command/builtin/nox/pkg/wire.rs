@@ -17,7 +17,7 @@
 use alloc::vec::Vec;
 
 use nonos_app_skeleton::discover::lookup_service;
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 pub(super) const EAGAIN: i32 = -11;
 
@@ -42,14 +42,7 @@ pub(super) fn call(op: u16, body: &[u8], rx: &mut [u8]) -> Result<usize, i32> {
     tx.extend_from_slice(&op.to_le_bytes());
     tx.extend_from_slice(&[0u8, 0u8]);
     tx.extend_from_slice(body);
-    let rc = mk_ipc_call_timeout(
-        port as u64,
-        tx.as_ptr(),
-        tx.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        PKG_TIMEOUT_MS,
-    );
+    let rc = ipc_call(port as u64, &tx, &mut rx[..], PKG_TIMEOUT_MS);
     if rc < 0 {
         return Err(EAGAIN);
     }

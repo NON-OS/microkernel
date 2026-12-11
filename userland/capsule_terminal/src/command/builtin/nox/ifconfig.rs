@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
 use crate::term::state::State;
 
@@ -33,12 +33,7 @@ use ifconfig_line::lease_line;
 pub fn run(state: &mut State) -> bool {
     let mut port = 0u32;
     let mut pid = 0u32;
-    let rc = mk_service_lookup(
-        SERVICE.as_ptr(),
-        SERVICE.len(),
-        &mut port as *mut u32,
-        &mut pid as *mut u32,
-    );
+    let rc = service_lookup_into(&SERVICE, Some(&mut port), Some(&mut pid));
     if rc < 0 || port == 0 {
         state.scrollback.push_line(b"net0: down");
         return true;
@@ -48,14 +43,7 @@ pub fn run(state: &mut State) -> bool {
     tx[4..6].copy_from_slice(&1u16.to_le_bytes());
     tx[6..8].copy_from_slice(&OP_LEASE_STATUS.to_le_bytes());
     let mut rx = [0u8; HDR_LEN + BODY_LEN];
-    let n = mk_ipc_call_timeout(
-        port as u64,
-        tx.as_ptr(),
-        tx.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        TIMEOUT_MS,
-    );
+    let n = ipc_call(port as u64, &tx, &mut rx[..], TIMEOUT_MS);
     if n < (HDR_LEN + BODY_LEN) as i64 || rx[HDR_LEN] < 3 {
         state.scrollback.push_line(b"net0: down");
         return true;

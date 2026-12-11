@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use super::wire::{header, HDR_LEN, TIMEOUT_MS};
 
@@ -27,14 +27,7 @@ pub fn status(port: u32, op: u16, payload_len: usize) -> Option<[u8; 32]> {
     let tx = header(op);
     let mut rx = [0u8; HDR_LEN + 32];
     let want = HDR_LEN + payload_len;
-    let n = mk_ipc_call_timeout(
-        port as u64,
-        tx.as_ptr(),
-        tx.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        TIMEOUT_MS,
-    );
+    let n = ipc_call(port as u64, &tx, &mut rx[..], TIMEOUT_MS);
     if n < want as i64 {
         return None;
     }

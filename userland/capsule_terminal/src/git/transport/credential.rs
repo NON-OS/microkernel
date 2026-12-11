@@ -25,7 +25,7 @@
 
 use nonos_gitcred::client::{basic, release_request, released, Secret, RELEASE_REPLY_MAX};
 use nonos_gitcred::wipe::wipe;
-use nonos_libc::{mk_getpid, mk_ipc_call_timeout, slice::service::service_lookup_into};
+use nonos_libc::{mk_getpid, ipc_call, slice::service::service_lookup_into};
 
 const SERVICE: &[u8] = b"keyring";
 /// The keyring answers from its table; it derives nothing for a RELEASE.
@@ -43,14 +43,7 @@ pub(super) fn authorization(host: &str, path: &str) -> Option<Secret> {
     }
     let request = release_request(SEQ, mk_getpid(), b"https", host.as_bytes(), path.as_bytes())?;
     let mut rx = [0u8; RELEASE_REPLY_MAX];
-    let n = mk_ipc_call_timeout(
-        port as u64,
-        request.as_ptr(),
-        request.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        TIMEOUT_MS,
-    );
+    let n = ipc_call(port as u64, &request, &mut rx[..], TIMEOUT_MS);
     let header = usize::try_from(n)
         .ok()
         .filter(|&n| n <= rx.len())
