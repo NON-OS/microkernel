@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Any run of reserves and releases on the mmap allocator of a process, the
-//! kernel src/process/mmap_va.rs mounted unchanged, held to a model of
+//! kernel src/process/mmap_va/ mounted unchanged, held to a model of
 //! the ranges handed out. The release of a surface view (`release_guarded`) gives
 //! back a range only when it is a live guarded range of exactly that base
 //! and length; a plain release only an exact live range of either kind. No
@@ -26,33 +26,14 @@
 
 use libfuzzer_sys::fuzz_target;
 
-#[allow(clippy::new_without_default)]
-#[path = "../../../../src/process/mmap_va.rs"]
+#[allow(clippy::new_without_default, dead_code)]
+#[path = "../../../../src/process/mmap_va/mod.rs"]
 mod mmap_va;
 use mmap_va::MmapVa;
 
-const PAGE: u64 = 4096;
-
-#[derive(Clone, Copy, Debug)]
-struct Live {
-    base: u64,
-    pages: u64,
-    guarded: bool,
-}
-
-impl Live {
-    /// The addresses it takes, its guard pages included.
-    fn span(&self) -> (u64, u64) {
-        let g = u64::from(self.guarded);
-        (self.base - g * PAGE, self.base + (self.pages + g) * PAGE)
-    }
-}
-
-fn disjoint(live: &[Live]) -> bool {
-    let mut spans: Vec<(u64, u64)> = live.iter().map(Live::span).collect();
-    spans.sort_unstable();
-    spans.windows(2).all(|w| w[0].1 <= w[1].0)
-}
+#[path = "mmap_va_model.rs"]
+mod model;
+use model::{disjoint, plain_ok, take, Live, PAGE};
 
 fuzz_target!(|data: &[u8]| {
     let mut va = MmapVa::new();
@@ -73,19 +54,26 @@ fuzz_target!(|data: &[u8]| {
                 }
             }
             2 | 3 => {
-                // A release of a live range, its length right or off by some.
+                // A release at the base of a live range, its length right or off by some.
                 let Some(&r) = live.get(pick % live.len().max(1)) else { continue };
                 let pages = if op[0] % 6 == 2 { r.pages } else { r.pages + 1 + pages };
-                let view = op[1] & 0x80 != 0;
-                let want = pages == r.pages && (!view || r.guarded);
-                let got = if view { va.release_guarded(r.base, pages) } else { va.release(r.base, pages) };
-                assert_eq!(got, want, "{r:?} released as {pages} pages, view {view}");
-                if got {
-                    live.retain(|l| l.base != r.base);
+                if op[1] & 0x80 != 0 {
+                    let want = pages == r.pages && r.guarded;
+                    assert_eq!(va.release_guarded(r.base, pages), want, "{r:?} as a view of {pages}");
+                    if want {
+                        live.retain(|l| l.base != r.base);
+                    }
+                } else {
+                    let want = plain_ok(&live, r.base, pages);
+                    assert_eq!(va.release(r.base, pages), want, "{r:?} released as {pages} pages");
+                    if want {
+                        take(&mut live, r.base, pages);
+                    }
                 }
             }
             4 => {
-                // A guard page, a page inside a range or one past it is never a base.
+                // A guard page, a page inside a range or one past it: never a
+                // view base, and a plain release there only of plain pages.
                 let Some(&r) = live.get(pick % live.len().max(1)) else { continue };
                 let off = [r.base.wrapping_sub(PAGE), r.base + PAGE, r.base + r.pages * PAGE];
                 let at = off[usize::from(op[1]) % 3];
@@ -93,7 +81,11 @@ fuzz_target!(|data: &[u8]| {
                     continue;
                 }
                 assert!(!va.release_guarded(at, r.pages), "{r:?} given back at {at:#x}");
-                assert!(!va.release(at, r.pages), "{r:?} given back at {at:#x}");
+                let want = plain_ok(&live, at, r.pages);
+                assert_eq!(va.release(at, r.pages), want, "{r:?} at {at:#x}");
+                if want {
+                    take(&mut live, at, r.pages);
+                }
             }
             _ => {
                 // An address never handed out.

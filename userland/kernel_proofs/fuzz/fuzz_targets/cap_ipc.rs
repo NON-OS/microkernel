@@ -36,6 +36,8 @@ use libfuzzer_sys::fuzz_target;
 #[allow(dead_code, unused_imports)]
 #[path = "../../../../src/capabilities/core/mod.rs"]
 mod core_rule;
+#[path = "../../src/cap_core/index_inv.rs"]
+mod index_inv;
 #[path = "../../src/cap_core/invariants.rs"]
 mod invariants;
 #[path = "../../src/cap_core/walk_ops.rs"]
