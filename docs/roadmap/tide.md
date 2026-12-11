@@ -83,5 +83,8 @@ about 81 GB of disk and runs on a rented machine.
 | R4 | 70B for 32 agents on 16 GB (10 aggregate), 8 agents on 8 GB (4), and on 4 GB at all (1) |
 | R5 | fewest joules per token in each class |
 | R7 | every record re-checkable byte for byte |
+| R8 | a 30B mixture-of-experts model on 8 GB, decoding faster than llama.cpp on the same machine with 32 GB |
+| R9 | the largest model per GB of RAM in each class: published as parameters per GB at 1 token per second or more, beside llama.cpp largest on the same machine |
+| R10 | a model 4 times the size of RAM, cold start to first token in under 10 seconds |
 
 GPU records follow the release.
