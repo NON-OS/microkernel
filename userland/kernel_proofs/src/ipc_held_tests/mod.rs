@@ -26,9 +26,9 @@ mod display_hints;
 mod held;
 #[path = "../../../../src/services/registry/addressed.rs"]
 mod registry_addressed;
-// held_table.rs reaches the cards as its grandparent `nics`, as in the kernel.
-#[path = "../../../../src/services/registry/nics.rs"]
-mod nics;
+// held_table.rs reaches the cards as its grandparent `nics`, as in the
+// kernel: the one mount of nics.rs, lab_cards'.
+use crate::lab_cards::nics;
 // And the USB hosts as its grandparent `usb_hosts`.
 #[path = "../../../../src/services/registry/usb_hosts.rs"]
 mod usb_hosts;
@@ -44,7 +44,7 @@ mod app_launch_word;
 // The rule of each gate an addressed send passes, with the peer list and
 // the capability rule it reads beside it, as in the kernel.
 #[path = "../../../../src/services/registry/peers.rs"]
-mod peers;
+pub(super) mod peers;
 #[path = "../../../../src/services/registry/send_rule.rs"]
 mod send_rule;
 use crate::service_policy::caps_admit;

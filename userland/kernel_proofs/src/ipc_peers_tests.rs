@@ -18,8 +18,8 @@
 //! reaches its peers and nothing else, and a capsule off the list is left
 //! as it was. Deleting the row of the prover makes `prover_reaches_only_core` fail.
 
-#[path = "../../../src/services/registry/peers.rs"]
-mod peers;
+// The peer list as ipc_held_tests mounts it beside the send rule.
+use super::ipc_held_tests::peers;
 
 use peers::may_reach;
 
