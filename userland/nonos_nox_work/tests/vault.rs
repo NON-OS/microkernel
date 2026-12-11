@@ -28,7 +28,12 @@ const BOUNTY: [u8; 32] = [0x99; 32];
 const KEY: [u8; 32] = [0x66; 32];
 const ARCHIVE: &[u8] = b"nonos-taskgraph 1\nseal tests/a.rs 00\n";
 
-fn open(commit: &[u8; 32], hash: &[u8; 32], key: &[u8; 32], ct: &[u8]) -> Result<Vec<u8>, VaultWrong> {
+fn open(
+    commit: &[u8; 32],
+    hash: &[u8; 32],
+    key: &[u8; 32],
+    ct: &[u8],
+) -> Result<Vec<u8>, VaultWrong> {
     open_vault(&Host, (&BOUNTY, commit), (hash, key), ct)
 }
 
@@ -48,7 +53,11 @@ fn nothing_but_the_committed_vault_opens() {
     assert_eq!(open(&v.commit, &v.hash, &KEY, &bent), Err(VaultWrong::HashDiffers));
     assert_eq!(open(&v.commit, &v.hash, &[0x67; 32], &v.ciphertext), Err(VaultWrong::NotCommitted));
     let other = vault_commit(&Host, &[0x98; 32], &v.hash, &KEY);
-    assert_eq!(open(&other, &v.hash, &KEY, &v.ciphertext), Err(VaultWrong::NotCommitted), "another bounty");
+    assert_eq!(
+        open(&other, &v.hash, &KEY, &v.ciphertext),
+        Err(VaultWrong::NotCommitted),
+        "another bounty"
+    );
 }
 
 /// A poster can commit honestly to bytes that are not a vault under the

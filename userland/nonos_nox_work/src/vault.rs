@@ -47,13 +47,23 @@ pub struct Vault {
     pub commit: [u8; 32],
 }
 
-pub fn vault_commit(k: &impl Keccak, bounty: &[u8; 32], hash: &[u8; 32], key: &[u8; 32]) -> [u8; 32] {
+pub fn vault_commit(
+    k: &impl Keccak,
+    bounty: &[u8; 32],
+    hash: &[u8; 32],
+    key: &[u8; 32],
+) -> [u8; 32] {
     k.keccak256(&[&VAULT_TAG[..], bounty, hash, key].concat())
 }
 
 /// The poster vault of `archive` under a fresh `key`, used for this
 /// vault only.
-pub fn seal_vault(k: &impl Keccak, bounty: &[u8; 32], key: &[u8; 32], archive: &[u8]) -> Option<Vault> {
+pub fn seal_vault(
+    k: &impl Keccak,
+    bounty: &[u8; 32],
+    key: &[u8; 32],
+    archive: &[u8],
+) -> Option<Vault> {
     let mut ciphertext = vec![0u8; archive.len().checked_add(TAG_LEN)?];
     seal(key, &[0; NONCE_LEN], &[], archive, &mut ciphertext).ok()?;
     let hash = sha256(&ciphertext);
@@ -70,7 +80,9 @@ pub fn open_vault(
     ciphertext: &[u8],
 ) -> Result<Vec<u8>, VaultWrong> {
     (sha256(ciphertext) == *hash).then_some(()).ok_or(VaultWrong::HashDiffers)?;
-    (vault_commit(k, bounty, hash, key) == *commit).then_some(()).ok_or(VaultWrong::NotCommitted)?;
+    (vault_commit(k, bounty, hash, key) == *commit)
+        .then_some(())
+        .ok_or(VaultWrong::NotCommitted)?;
     let len = ciphertext.len().checked_sub(TAG_LEN).ok_or(VaultWrong::Seal)?;
     let mut archive = vec![0u8; len];
     open(key, &[0; NONCE_LEN], &[], ciphertext, &mut archive).map_err(|_| VaultWrong::Seal)?;
