@@ -28,26 +28,26 @@ impl Model {
 }
 
 impl AscRegs for &Model {
-    fn read32(&self, offset: u64) -> u32 {
+    fn read32(&self, offset: AscReg) -> u32 {
         match offset {
             A2I_CONTROL if self.to_iop.borrow().len() >= self.depth => CONTROL_FULL,
             I2A_CONTROL if self.to_ap.borrow().is_empty() => CONTROL_EMPTY,
             A2I_CONTROL | I2A_CONTROL => 0,
-            _ => panic!("read32 at {offset:#x}"),
+            _ => panic!("read32 at {offset:?}"),
         }
     }
 
-    fn read64(&self, offset: u64) -> u64 {
+    fn read64(&self, offset: AscReg) -> u64 {
         self.ops.borrow_mut().push(if offset == I2A_RECV0 { "recv0" } else { "recv1" });
         let mut q = self.to_ap.borrow_mut();
         match offset {
             I2A_RECV0 => q.front().expect("RECV0 read while empty").0,
             I2A_RECV1 => q.pop_front().expect("RECV1 read while empty").1,
-            _ => panic!("read64 at {offset:#x}"),
+            _ => panic!("read64 at {offset:?}"),
         }
     }
 
-    fn write64(&self, offset: u64, value: u64) {
+    fn write64(&self, offset: AscReg, value: u64) {
         match offset {
             A2I_SEND0 => {
                 self.ops.borrow_mut().push("send0");
@@ -58,7 +58,7 @@ impl AscRegs for &Model {
                 let first = self.first.borrow_mut().take().expect("SEND1 before SEND0");
                 self.to_iop.borrow_mut().push_back((first, value));
             }
-            _ => panic!("write64 at {offset:#x}"),
+            _ => panic!("write64 at {offset:?}"),
         }
     }
 
@@ -107,7 +107,7 @@ fn messages_are_read_in_order_first_word_first_and_only_while_there() {
 fn the_registers_used_all_lie_in_the_window_the_window_is_held_to() {
     let regs = [(A2I_CONTROL, 4), (I2A_CONTROL, 4), (A2I_SEND0, 8), (A2I_SEND1, 8)];
     for (r, width) in regs.into_iter().chain([(I2A_RECV0, 8), (I2A_RECV1, 8)]) {
-        assert!(r + width <= WINDOW_LEN && r % width == 0, "{r:#x}");
+        assert!(r.offset() + width <= WINDOW_LEN && r.offset() % width == 0, "{r:?}");
     }
     assert_eq!(WINDOW_LEN, 0x840);
 }

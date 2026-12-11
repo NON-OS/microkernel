@@ -21,7 +21,7 @@
 use core::arch::asm;
 use core::ptr::{read_volatile, write_volatile};
 
-use super::asc_mailbox::{AscRegs, WINDOW_LEN};
+use super::asc_mailbox::{AscReg, AscRegs, WINDOW_LEN};
 use crate::arch::aarch64::mmu::pointer::mapped;
 
 #[derive(Clone, Copy, Debug)]
@@ -43,22 +43,22 @@ impl AscWindow {
 }
 
 impl AscRegs for AscWindow {
-    fn read32(&self, offset: u64) -> u32 {
-        // SAFETY: `new` contract, and every offset `asc_mailbox` uses is
-        // below WINDOW_LEN, which `new` held the window to.
-        unsafe { read_volatile(mapped::<u32>(self.va, offset)) }
+    fn read32(&self, r: AscReg) -> u32 {
+        // SAFETY: `new` contract maps WINDOW_LEN bytes at `va`, and an
+        // `AscReg` is only one of the six registers inside of asc_mailbox it.
+        unsafe { read_volatile(mapped::<u32>(self.va, r.offset())) }
     }
 
-    fn read64(&self, offset: u64) -> u64 {
-        // SAFETY: as for `read32`; the 64-bit registers are 8-byte aligned
-        // in a window `new` held to 8-byte alignment.
-        unsafe { read_volatile(mapped::<u64>(self.va, offset)) }
+    fn read64(&self, r: AscReg) -> u64 {
+        // SAFETY: as `read32` reason, and the message words are 8-byte
+        // aligned in a window `new` held to 8-byte alignment.
+        unsafe { read_volatile(mapped::<u64>(self.va, r.offset())) }
     }
 
-    fn write64(&self, offset: u64, value: u64) {
-        // SAFETY: `new` contract, an offset below WINDOW_LEN and 8-byte
-        // alignment, as for `read64`; a send word is the mailbox to write.
-        unsafe { write_volatile(mapped::<u64>(self.va, offset), value) }
+    fn write64(&self, r: AscReg, value: u64) {
+        // SAFETY: as `read32` reason, and the message words are 8-byte
+        // aligned in a window `new` held to 8-byte alignment.
+        unsafe { write_volatile(mapped::<u64>(self.va, r.offset()), value) }
     }
 
     fn barrier(&self) {

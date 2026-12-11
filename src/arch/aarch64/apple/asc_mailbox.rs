@@ -27,24 +27,38 @@
 
 use super::rtkit::{from_words, Message};
 
-pub const A2I_CONTROL: u64 = 0x110;
-pub const I2A_CONTROL: u64 = 0x114;
-pub const A2I_SEND0: u64 = 0x800;
-pub const A2I_SEND1: u64 = 0x808;
-pub const I2A_RECV0: u64 = 0x830;
-pub const I2A_RECV1: u64 = 0x838;
+/// A register of the window of the mailbox. Only this file makes one: the six
+/// below, each aligned to its width and inside WINDOW_LEN, so a window may
+/// read and write any `AscReg` it is given.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct AscReg(u64);
+
+impl AscReg {
+    pub const fn offset(self) -> u64 {
+        self.0
+    }
+}
+
+pub const A2I_CONTROL: AscReg = AscReg(0x110);
+pub const I2A_CONTROL: AscReg = AscReg(0x114);
+pub const A2I_SEND0: AscReg = AscReg(0x800);
+pub const A2I_SEND1: AscReg = AscReg(0x808);
+pub const I2A_RECV0: AscReg = AscReg(0x830);
+pub const I2A_RECV1: AscReg = AscReg(0x838);
 pub const CONTROL_FULL: u32 = 1 << 16;
 pub const CONTROL_EMPTY: u32 = 1 << 17;
 /// The least window a mailbox needs: through the last receive word.
-pub const WINDOW_LEN: u64 = I2A_RECV1 + 8;
+pub const WINDOW_LEN: u64 = I2A_RECV1.0 + 8;
 /// The message field of the second word (Linux `APPLE_MBOX_MSG1_MSG`, 31:0).
 const MSG1: u64 = 0xffff_ffff;
 
 /// The registers of a mailbox.
 pub trait AscRegs {
-    fn read32(&self, offset: u64) -> u32;
-    fn read64(&self, offset: u64) -> u64;
-    fn write64(&self, offset: u64, value: u64);
+    /// A control register (32 bits).
+    fn read32(&self, r: AscReg) -> u32;
+    /// A message word (64 bits).
+    fn read64(&self, r: AscReg) -> u64;
+    fn write64(&self, r: AscReg, value: u64);
     /// Order every write to memory the coprocessor reads before the next
     /// register write (Linux `dma_wmb` before a send).
     fn barrier(&self);

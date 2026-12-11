@@ -82,7 +82,8 @@ fn system_messages_are_read_only_on_their_own_endpoints() {
     let high = Message { endpoint: ep::IOREPORT, payload: (1 << 52) | (1 << 44) | (0xfff << 32) };
     assert_eq!(system(high), Some(System::BufferRequest { pages: 1, iova: 0xfff << 32 }), "43:0");
     // Entries in 7:0 and the message size in 31:24; the bits between are not theirs.
-    let init = Message { endpoint: ep::SYSLOG, payload: (8 << 52) | (0x80 << 24) | (0xab << 8) | 64 };
+    let init =
+        Message { endpoint: ep::SYSLOG, payload: (8 << 52) | (0x80 << 24) | (0xab << 8) | 64 };
     assert_eq!(system(init), Some(System::SyslogInit { entries: 64, msg_size: 0x80 }));
     assert_eq!(entry_size(0x80), 0xa0);
     let entry = Message { endpoint: ep::SYSLOG, payload: (5 << 52) | 9 };

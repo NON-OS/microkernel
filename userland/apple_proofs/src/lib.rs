@@ -5,6 +5,10 @@ pub mod apple;
 pub mod dart;
 
 #[cfg(test)]
+mod aic_layout_tests;
+#[cfg(test)]
+mod aic_tests;
+#[cfg(test)]
 mod asc_mailbox_tests;
 #[cfg(test)]
 mod dart_table_tests;
@@ -12,10 +16,6 @@ mod dart_table_tests;
 mod dart_tests;
 #[cfg(test)]
 mod dart_unit_tests;
-#[cfg(test)]
-mod aic_layout_tests;
-#[cfg(test)]
-mod aic_tests;
 #[cfg(test)]
 mod fiq_sources_tests;
 #[cfg(test)]

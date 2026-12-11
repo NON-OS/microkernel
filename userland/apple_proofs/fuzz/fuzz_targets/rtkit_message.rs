@@ -24,7 +24,9 @@
 
 use apple_proofs::apple::rtkit::{from_words, mgmt, negotiate, Mgmt, VERSION_MAX, VERSION_MIN};
 use apple_proofs::apple::rtkit_endpoints::Endpoints;
-use apple_proofs::apple::rtkit_system::{buffer_reply, oslog_reply, system, System, IOVA_LIMIT, PAGE};
+use apple_proofs::apple::rtkit_system::{
+    buffer_reply, oslog_reply, system, System, IOVA_LIMIT, PAGE,
+};
 use libfuzzer_sys::fuzz_target;
 
 fuzz_target!(|data: &[u8]| {

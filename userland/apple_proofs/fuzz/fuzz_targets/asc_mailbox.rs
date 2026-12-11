@@ -49,28 +49,28 @@ impl Scripted<'_> {
 }
 
 impl AscRegs for &Scripted<'_> {
-    fn read32(&self, offset: u64) -> u32 {
+    fn read32(&self, offset: AscReg) -> u32 {
         let v = self.take(4) as u32;
         match offset {
             A2I_CONTROL => self.full.set(v & CONTROL_FULL != 0),
             I2A_CONTROL => self.empty.set(v & CONTROL_EMPTY != 0),
-            _ => panic!("read32 at {offset:#x}"),
+            _ => panic!("read32 at {offset:?}"),
         }
         v
     }
 
-    fn read64(&self, offset: u64) -> u64 {
+    fn read64(&self, offset: AscReg) -> u64 {
         assert!(!self.empty.get(), "a receive word read while empty");
         assert!(offset == I2A_RECV0 || offset == I2A_RECV1);
         self.take(8)
     }
 
-    fn write64(&self, offset: u64, _: u64) {
+    fn write64(&self, offset: AscReg, _: u64) {
         assert!(!self.full.get(), "a message written while full");
         match offset {
             A2I_SEND0 => self.sent0.set(true),
             A2I_SEND1 => assert!(self.sent0.replace(false), "SEND1 before SEND0"),
-            _ => panic!("write64 at {offset:#x}"),
+            _ => panic!("write64 at {offset:?}"),
         }
         self.writes.set(self.writes.get() + 1);
     }
