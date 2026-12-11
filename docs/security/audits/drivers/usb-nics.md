@@ -16,7 +16,7 @@ Shared core: driver.xhci0 client, descriptor walk, root-port scanner and the NNE
 - **medium** `nnet/stats.rs:50`: any empty RX poll resets the failure count, so a dead device is held forever. -> wave 4
 - **medium** `xhci/control.rs:40`: short control answers are invisible because driver.xhci0 reports wLength as the actual length, so fields a device never sent read as 0. -> wave 4 (the fix is in xhci, near D10)
 - **medium** `userland/usbnet_proofs/src/lib.rs:27`: the xHCI client, run loop and scanner are untested, and MockBus serves ops the real controller does not. -> D10, D11 in part (contract tests)
-- low: `xhci/bulk.rs:47` bulk_out slices by the caller's length without checking BULK_MAX.
+- low: `xhci/bulk.rs:47` bulk_out slices by the length of the caller without checking BULK_MAX.
 
 ## capsule_driver_ax88179: partial
 
@@ -25,7 +25,7 @@ ASIX AX88179/AX88178A USB 3.0 Gigabit, a port of Linux ax88179_178a. Paths under
 - **high** `ax/station.rs:34`: the factory MAC from AX_NODE_ID goes on the wire and into the log, and a blank chip is refused rather than given a random address. -> D11
 - **high** `ax/power.rs:34`: it cannot bind or receive on the shipped stack: the first register write is a control OUT with data, receive needs OP_BULK_IN_POLL, and op 6 collides. -> D10, D11
 - **medium** `userland/capsule_driver_ax88179/Capsule.mk:19`: the mask 0x200018 grants InputSource (post and drain of the keystroke ring), not Debug as its comment says; the same in all five. The input verifier rated this low. -> D11
-- **medium** `ax/link_poll.rs:49`: each PHY change runs link_reset's control loop on the serving thread, and a device can retrigger it every second. -> wave 4
+- **medium** `ax/link_poll.rs:49`: each PHY change runs the control loop of the link_reset on the serving thread, and a device can retrigger it every second. -> wave 4
 - **medium** `ax/link_poll.rs:42`: a failed PHY read leaves a stale link-up that never counts toward device loss. -> wave 4
 - low: `ax/transfer.rs:52` dropped aggregates and errored frames not counted; `ax/bulkin.rs:36` 4 KiB aggregation caps receive far below gigabit.
 
@@ -35,11 +35,11 @@ USB CDC-ECM devices (dongles in ECM mode, tethering, QEMU usb-net configuration 
 
 - **high** `ecm/bind.rs:57`: the device-supplied iMACAddress is the station address, with no randomization. -> D11
 - **high** `ecm/transfer.rs:39`: it would bind, but can never receive (no OP_BULK_IN_POLL, op 6 collision). -> D10, D11
-- **medium** `ecm/link.rs:52`: link is always reported up and NETWORK_CONNECTION is never read (also ncm/link.rs:57, rndis/link.rs:63); the 16-byte speed notification also exceeds xhci's 8-byte interrupt-IN cap. -> wave 4
+- **medium** `ecm/link.rs:52`: link is always reported up and NETWORK_CONNECTION is never read (also ncm/link.rs:57, rndis/link.rs:63); the 16-byte speed notification also exceeds xhci 8-byte interrupt-IN cap. -> wave 4
 - **low**, was medium (smoltcp drops the malformed frame on its own length checks) `ecm/frame.rs:42`: an oversized bulk-IN transfer is cut to 1514 bytes and delivered. -> wave 4
 - **medium** `userland/capsule_driver_cdc_ecm/Capsule.mk:18`: mask grants InputSource, not Debug. -> D11
 - **medium** `userland/cdc_ecm_proofs/src/frame_tests.rs:26`: seven tests and no hostile or random input. -> wave 4
-- low: `ecm/transfer.rs:29` send trusts the caller's frame length.
+- low: `ecm/transfer.rs:29` send trusts the frame length of the caller.
 
 ## capsule_driver_cdc_ncm: partial
 

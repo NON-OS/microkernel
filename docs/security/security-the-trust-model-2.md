@@ -4,9 +4,9 @@ Part of [Security](README.md).
 
 ## The trust model, continued
 
-Drivers are capsules too. A driver reaches its device only through the kernel's
+Drivers are capsules too. A driver reaches its device only through the kernel
 [broker](../overview/glossary-hardware-broker.md#broker), and a claimed device is moved into the
-driver's own [IOMMU
+driver [IOMMU
 domain](../overview/glossary-hardware-broker.md#iommu-domain) before it is
 powered (`attach` in `src/hardware/broker/claim/claim.rs:33-37`). Where no
 remapping unit is in service, that confinement does not exist, and the boot log
@@ -22,7 +22,7 @@ never stored (`legacy` in `src/fs/blockfs_volume/key_pick.rs:37-42`). An
 orderly shutdown or reboot goes through `terminate`, which wipes process memory,
 kernel stacks, the key vault and the heap before handing the machine back to the
 firmware, but leaves the data volume key and other kernel statics
-(`src/security/zerostate/terminate.rs:35-39`). The desktop's Power Off and the
+(`src/security/zerostate/terminate.rs:35-39`). The desktop Power Off and the
 installers' restart both go that way, through the power capsule
 (`userland/capsule_power/src/off/mod.rs`, `userland/capsule_power/src/off/rule.rs`). [Device secrets and
 keys](device-secrets-and-keys.md) lists what is kept, where, and for how long.
@@ -47,7 +47,7 @@ bootloader.
 | Layer | What enforces it |
 |---|---|
 | Capsule admission | `verify_with_publisher` checks the certificate binding, namespace, capability ceiling, signatures, payload hash, target triple and declared [endpoints](../overview/glossary-dma-pool.md#endpoint), in that order, then that the grant fits the manifest (`src/security/capsule_manifest/verify/mod.rs:37-63`) |
-| System calls | `resolve` checks the token's MAC, the boot it was minted in, the address space, the revocation epoch, then the call itself (`src/syscall/contract/resolver/resolve.rs:31-43`) |
+| System calls | `resolve` checks the MAC of the token, the boot it was minted in, the address space, the revocation epoch, then the call itself (`src/syscall/contract/resolver/resolve.rs:31-43`) |
 | IPC | `caller_satisfies_endpoint` refuses a send unless the sender holds every bit the endpoint requires (`src/syscall/microkernel/ipc/send_caps.rs:36-63`) |
 | Devices | `claim` refuses a device that a remapping unit in service could not confine (`src/hardware/broker/claim/claim.rs:23-45`) |
 | Data at rest | `seal` encrypts each 512-byte sector of the data volume with ChaCha20-Poly1305, bound to its LBA (`src/fs/cryptoblock/seal.rs:22-48`); the [package store](../overview/glossary-linux-personality.md#package-store) beside it is written unencrypted |

@@ -16,7 +16,7 @@ target runs itself again inside `nix develop` when `NONOS_IN_FLAKE` is unset
 | Every [capability](../overview/glossary-boot-root-record.md#capability) is gated by some code | `tools/nonos-cap-audit` | nothing | fails on `IO` |
 | Every control runs | `scripts/check_unenforced.py` | flake check `static-abi` | fails on one new site |
 | Kernel and userland agree on every bit | `scripts/check_cap_parity.py` | flake check `static-abi`, `make nonos-mk-check-caps` | passes |
-| Each [capsule](../overview/glossary-boot-root-record.md#capsule)'s mask matches its code | `scripts/cap_audit.py --strict` | flake check `static-tree`, `make nonos-mk-static` | passes |
+| Each [capsule](../overview/glossary-boot-root-record.md#capsule) mask matches its code | `scripts/cap_audit.py --strict` | flake check `static-tree`, `make nonos-mk-static` | passes |
 | Every assumption is in the register | `tools/nonos-assumptions` | flake check `static-abi`, `make nonos-mk-check-assumptions` | passes |
 | A removed control is noticed | `tools/nonos-mutant` and the hostile [Linux guests](../overview/glossary-dma-pool.md#foreign-process) | `--check` only, in `static-abi` | `--check` passes; no mutant was booted |
 | A boot sends nothing unexpected | `tools/nonos-pcap-egress`, `make nonos-mk-no-telemetry-capture` | the make target `ci-soak` runs the capture; nothing runs `nonos-pcap-egress` | not run on a boot |

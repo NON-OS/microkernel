@@ -25,10 +25,10 @@ the lines of a fixed list of kernel directories, every architecture included
 `nonos-tcb`. Its capability names stop at bit 31 (`CAPABILITIES`,
 `tools/nonos_console.py:57-68`), so bits 32 to 35 print as a raw `bit:0x` value.
 
-Its `attack` section copies an attested capsule's manifest to a scratch
+Its `attack` section copies the manifest of an attested capsule to a scratch
 directory and runs `capsule-sign verify-manifest` on it. The untouched copy must
-be accepted; a flipped byte, another capsule's certificate and a manifest
-granting `ProcessControl` must be refused; it also checks a trailer's magic and
+be accepted; a flipped byte, another capsule certificate and a manifest
+granting `ProcessControl` must be refused; it also checks the magic of a trailer and
 looks for a foreign-architecture ELF (`section_attack`,
 `tools/nonos_console.py:1450-1527`). A case that is not refused prints `NOT
 BLOCKED`, and the console exits 1 (`FAILURES`,
@@ -39,13 +39,13 @@ this commit:
   `None` (`tools/nonos_console.py:1425-1427`). The control line still reads
   `ACCEPTED`, and every case that calls the signing tool reads `NOT BLOCKED`.
   Build the signing tool first.
-- The trailer line compares a trailer's first eight bytes with `TRAILER_MAGIC`,
+- The trailer line compares the first eight bytes of a trailer with `TRAILER_MAGIC`,
   `NZKPATH1` (`tools/nonos_console.py:1508-1511`). A release kernel takes only a
   v4 [attestation
   trailer](../overview/glossary-amnesic-boot.md#attestation-trailer), which
   starts with `MAGIC_V4` (`parse_v4`, `nonos-attest-path/src/v4/parse.rs:33`); a
   bare `NZKPATH1` path is taken only by a [development
-  image](../overview/glossary-claim-epoch.md#development-image)'s kernel
+  image](../overview/glossary-claim-epoch.md#development-image) kernel
   (`dev_path`, `src/security/capsule_attest/path.rs:41-45`). Against a sealed
   trailer that line reads `NOT BLOCKED`.
 

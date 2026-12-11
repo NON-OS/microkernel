@@ -1,0 +1,9 @@
+# power.off has one owner, and the capsule_acpi SCI line is opened
+
+- **Run:** a test profile with the kernel features `microkernel-full-gui` and `nonos-capsule-acpi`, built by `tools/nonos-dev-image` with throwaway keys and the SCI acknowledgement fix (image sha256 `6dc7cf75…57bdb`). QEMU 11.1.1, TCG, `-smp 4`, 6 GiB, `--tpm`, lanes `iommu=intel`, `usb-kbd` and `usb-tablet`.
+- **B, the Power key of the shell:** the Power key, the dialog (`B-dialog.png`), then Tab and Enter. power.off went to capsule_power, which asked capsule_acpi for OP_PREPARE_SLEEP (`[ACPI] _TTS absent … _PTS absent`), then `\_S5 0/0 handed to the kernel soft-off` and `[POWER] leave: …`. QEMU exited by itself, code 0.
+- **A, QMP `system_powerdown` into the capsule_acpi button:** `[ACPI] power button: served by the ACPI capsule; the poll of the kernel stands down`, then on the press `[ACPI] power off with the wipe: power button`, `\_S5 0/0 handed to the kernel soft-off` and `[POWER] leave: …`. QEMU exited by itself, code 0.
+- Neither log has a FATAL, PANIC, #PF, #GP or `panicked` line.
+- **Before the fix:** A failed: no press was logged and nothing powered off (`before/A-after.png`, the desktop 2 min later). The kernel binds an INTx line masked and only MkIrqAck opens it; capsule_acpi acknowledged only after an SCI had fired, which a masked line never does, and it had already told the kernel it served the button, so the kernel poll had stood down. The fix acknowledges once after a successful bind and before `take_button`; capsule_acpi_proofs pins both orders, and 3 of 3 mutants are caught.
+- **Not shown:** a press latched before capsule_acpi binds cannot be arranged in QEMU, since PWRBTN_STS latches only once the kernel has set PWRBTN_EN, and until the hand-over the kernel poll reads and clears any press.
+- **Screenshots:** `B-dialog.png`, `A-desktop.png`, and `before/`.

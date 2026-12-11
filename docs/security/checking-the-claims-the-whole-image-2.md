@@ -4,7 +4,7 @@ Part of [Checking the security claims yourself](checking-the-claims.md).
 
 ## The whole-image report and the authority map, continued
 
-It reads each mask from `CAPSULE_REQUIRED_CAPS` in the capsule's `Capsule.mk`,
+It reads each mask from `CAPSULE_REQUIRED_CAPS` in the capsule `Capsule.mk`,
 and marks a capsule `[not attested]` when its certificate, manifest or trailer
 in the trust set is missing or empty (`Capsule`,
 `tools/system_map_capsule.py:24-62`). Its tables count a capsule only when its

@@ -1,6 +1,6 @@
 # Storage
 
-nvme, ahci, virtio_blk, usb_msc and the installer's nonos_blk_client.
+nvme, ahci, virtio_blk, usb_msc and the nonos_blk_client of the installer.
 Index and notation: README.md.
 
 ## capsule_driver_nvme: partial
@@ -21,18 +21,18 @@ NVMe SSD capsule behind driver.nvme0: one controller, one namespace, one 8-entry
 SATA AHCI capsule behind driver.ahci0 (one disk, one command in slot 0), with an SDHCI/eMMC stack in the same process. Paths under userland/capsule_driver_ahci/src/ unless they start with userland/.
 
 - **high** `engine/completion.rs:48`: a stale PxTFD.ERR left by a failed command fails the next command on its first poll, and the recovery then clears ST under a command the drive may be running (a write reported failed may land). -> D6
-- **high**, was medium (wrong data, or a write to the wrong LBA, after a slow error recovery) `engine/kick.rs:45`: a timed-out command is cleared with CLO only, never COMRESET, so the abandoned command's late data completes the next request. -> D6
+- **high**, was medium (wrong data, or a write to the wrong LBA, after a slow error recovery) `engine/kick.rs:45`: a timed-out command is cleared with CLO only, never COMRESET, so the late data of the abandoned command completes the next request. -> D6
 - **medium** `engine/recover.rs:27`: recovery never escalates when PxCMD.CR will not clear, and later commands are written to PxCI with ST off. -> wave 4
-- **medium** `engine/issue.rs:36`: the pre-issue wait can spend the whole budget, after which the command is issued and abandoned; the worst case (about 39 s) overruns the kernel's 35 s reply wait. -> wave 4
+- **medium** `engine/issue.rs:36`: the pre-issue wait can spend the whole budget, after which the command is issued and abandoned; the worst case (about 39 s) overruns the 35 s reply of the kernel wait. -> wave 4
 - **low**, was medium (crosses no confidentiality boundary; the CLO path above is the realistic source) `engine/build.rs:70`: PRDBC is never checked, so a short transfer returns stale buffer contents. -> D6
 - **medium** `clock/wait.rs:31`: every wait busy-spins a core for up to 30 s; the bound IRQ is never enabled. -> wave 4
-- **refuted**, was medium (Bus Master is already on from the kernel's boot pass; see kernel-grants-and-ipc.md) `setup/open.rs:45`: Bus Master is enabled before the BIOS handoff and HBA reset. -> K6 fixes the boot pass
-- **low**, was medium (every reader already holds StoreWrite, and the installer's erase confirmation uses it) `server/handlers/identify.rs:42`: the drive serial is sent over IPC. -> D6 keeps it
+- **refuted**, was medium (Bus Master is already on from the boot of the kernel pass; see kernel-grants-and-ipc.md) `setup/open.rs:45`: Bus Master is enabled before the BIOS handoff and HBA reset. -> K6 fixes the boot pass
+- **low**, was medium (every reader already holds StoreWrite, and the erase confirmation of the installer uses it) `server/handlers/identify.rs:42`: the drive serial is sent over IPC. -> D6 keeps it
 - **medium** `constants/regs/port_bits.rs:31`: no hotplug or surprise removal, and no re-IDENTIFY after a COMRESET, so a swapped disk is served with the old bounds. -> wave 4
 - **medium** `identity/capacity.rs:48`: only 512-byte-sector LBA48 disks are served; 4Kn and LBA28 disks are refused. -> wave 4
 - **medium** `constants/ata.rs:33`: one command at a time, 32 KiB per command, no NCQ, one disk. -> wave 4
 - **medium** `constants/ata.rs:20`: no TRIM and no FUA. -> wave 4
-- **medium** `main.rs:27`: the SDHCI/eMMC stack (about 6.5k lines) shares the SATA capsule's address space and grants. -> wave 4
+- **medium** `main.rs:27`: the SDHCI/eMMC stack (about 6.5k lines) shares the SATA capsule address space and grants. -> wave 4
 - **medium** `server/handlers/read.rs:48`: raw-pointer copies and unchecked MMIO accessors, 52 unsafe sites with 5 SAFETY comments. -> wave 4
 - **medium** `engine/init.rs:69`: bring-up can spend minutes busy-spinning when a disk fails. -> wave 4
 - **medium** `userland/ahci_link_proofs/src/engine/mod.rs:3`: the issue and recovery sequence and the IPC handlers are untested. -> D6 in part
@@ -54,7 +54,7 @@ virtio-blk capsule, legacy and modern transports, one request in flight. Paths u
 
 USB Bulk-Only mass storage class driver over driver.xhci0, holding no hardware capabilities. Paths under userland/capsule_driver_usb_msc/src/ unless they start with userland/.
 
-- **high** `disk/ready.rs:73`: probing runs inline in the server loop, bounded by tries not time; an empty card reader blocks the driver about 35 s per probe, again every 5 s, and at boot stalls the kernel's block-device selection for the internal disk. -> D12
+- **high** `disk/ready.rs:73`: probing runs inline in the server loop, bounded by tries not time; an empty card reader blocks the driver about 35 s per probe, again every 5 s, and at boot stalls the kernel block-device selection for the internal disk. -> D12
 - **medium** `server/dispatch.rs:36`: codec and diagnostic ops are served to any sender, and OP_PROBE_CONFIG clears ignore_residue on the live device; reachable today only through the kernel reply route. -> D12, K7
 - **medium** `server/runner.rs:66`: no hot-unplug, re-plug or medium-change handling. -> wave 4
 - **medium** `xhci/call.rs:25`: no overall deadline for one block request, which can hold the server for minutes. -> wave 4

@@ -1,6 +1,6 @@
 # Driver audit, 2026-10-11
 
-The record of the driver audit of 2026-10-11. It covers the kernel's DMA
+The record of the driver audit of 2026-10-11. It covers the kernel DMA
 and interrupt isolation, the device-grant broker and PCI stack, IPC admission to driver
 endpoints, the input and entropy paths, and 35 audit entries: 3 kernel subsystems (IOMMU,
 grant broker, PCI stack) and 32 drivers and libraries (storage, USB, input, wired and USB
@@ -8,7 +8,7 @@ network, audio, graphics, SD, entropy, and Wi-Fi with its shared core and client
 
 ## Method
 
-1. Audit, in 11 groups. Per driver: readiness on the audit's scale (skeleton, partial, near),
+1. Audit, in 11 groups. Per driver: readiness on the scale of the audit (skeleton, partial, near),
    a summary, test coverage, TCB and privacy, what is missing, and findings with file, line,
    category, severity, title, detail, evidence and fix. 398 findings.
 2. Adversarial verification of every critical and high (62), and of 36 mediums and 9 lows
@@ -18,7 +18,7 @@ network, audio, graphics, SD, entropy, and Wi-Fi with its shared core and client
    defects; the kernel reply route was then verified on its own.
 3. Grouping into 56 fixes, each with a label: policy P1 to P9 and capsule rules C1 to C8;
    D1 to D12, the drivers; K1 to K11 and A12, the kernel; W1 to W7, Wi-Fi. The labels are
-   this audit's own and name no ticket outside it.
+   this audit and name no ticket outside it.
 
 ## Counts
 
@@ -33,9 +33,9 @@ network, audio, graphics, SD, entropy, and Wi-Fi with its shared core and client
 
 Re-rated: 2 critical to high, 24 high to medium, 4 high to low, 2 medium to high, 13 medium
 to low. Refuted: 4 high, 3 medium, 2 low. New: the reply route to held drivers (high), the PCI
-boot pass that sets Bus Master on every device (medium, found twice), rtl8821ce's retune after
+boot pass that sets Bus Master on every device (medium, found twice), the retune of the rtl8821ce after
 a join (medium), and the kernel input ring keeping drained keys (low). Findings a verifier met
-again (xHCI slot ownership, the USB NIC InputSource mask) are not counted twice; virtio_gpu's
+again (xHCI slot ownership, the USB NIC InputSource mask) are not counted twice; virtio_gpu
 legacy path, split from its critical, was refuted.
 
 ## Notation
@@ -48,7 +48,7 @@ legacy path, split from its critical, was refuted.
 - "-> wave 4": a finding in the drivers that no fix names yet and no fix in the tree
   covers ("named there": rtsx SD, bga surface, ps2 touchpads).
   "-> none": a kernel or Wi-Fi finding no fix names. "near X" is the closest fix; "in part"
-  means a fix's tests or change cover some of it.
+  means the tests of a fix or change cover some of it.
 
 ## Areas
 
@@ -68,6 +68,6 @@ legacy path, split from its critical, was refuted.
 
 ## Where the risk is
 
-- Critical: the IOMMU identity domain for every unclaimed device; the broker's fail-open claims where no unit confines a device; virtio_gpu and virtio_rng given IOVAs under a vIOMMU without ACCESS_PLATFORM.
+- Critical: the IOMMU identity domain for every unclaimed device; the broker fail-open claims where no unit confines a device; virtio_gpu and virtio_rng given IOVAs under a vIOMMU without ACCESS_PLATFORM.
 - High, isolation: the reply route to all 15 held drivers; no device scope for Driver and Admin holders; any input driver may drain the keystroke ring; interrupt injection without remapping; xHCI freeing DMA under a running controller (D9); virtio_net rings past their grant (D1).
 - High, function: nvme wedged by one late error (D5); ahci stale ERR and CLO-only timeouts (D6); xHCI Ring Stopped and hubs (D9); usb_msc probing (D12); virtio_net oversize-frame panic (D1); Wi-Fi never detects link loss; the USB NICs' MACs, client contract, op 6 and rtl8153 link (D10, D11).

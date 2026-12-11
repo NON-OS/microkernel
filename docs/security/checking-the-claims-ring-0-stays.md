@@ -5,7 +5,7 @@ Part of [Checking the security claims yourself](checking-the-claims.md).
 ## Ring 0 stays within its budget
 
 `tools/nonos-tcb` counts what runs in ring 0. It takes the kernel source files
-that rustc's dep-info for the newest kernel build lists, and counts their
+that rustc dep-info for the newest kernel build lists, and counts their
 non-comment lines under `src/` (`kernel_files` and `code_lines`,
 `tools/nonos-tcb:52-60`). A file in that set counts whole, code a `cfg` removes
 included, so the number is an upper bound; generated files, `include_bytes!`
@@ -33,7 +33,7 @@ kernel, `nonos-mk-zerostate`, which the make files call the image that ships,
 has no budget (`nonos_kernel_build`, `mk/20-build.mk:1187-1197`).
 
 A pass prints `[tcb] <files> files, <lines> lines of ring 0 code` with the
-dep-info file's name, one line per top-level module, then `[tcb] baseline
+the name of dep-info file, one line per top-level module, then `[tcb] baseline
 132664, delta` and the difference, and exits 0. A count above the budget prints
 `::error::tcb grew past its baseline` and exits 1 (`held`,
 `tools/ratchets/budget.py:21-35`). Without a built kernel it prints `no kernel

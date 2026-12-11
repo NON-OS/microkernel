@@ -4,7 +4,7 @@ Part of [Protections and limits](protections-and-limits.md).
 
 ## Checking a running machine
 
-The Terminal's `log` command reads the copy of the serial console that the
+The Terminal `log` command reads the copy of the serial console that the
 kernel keeps in memory, through `mk_log_tail`, which needs `AttestRead`
 (`userland/capsule_terminal/src/command/builtin/log.rs:32-40`). Only a standard,
 qemu or dev image keeps that copy; on a hardened or air-gapped image the kernel
@@ -18,14 +18,14 @@ log iommu vt-d
 Not tested in this release.
 
 It shows whether the DMA of claimed devices is confined: look for a `[VT-D]
-pid=` line for each claimed PCI device that says `confined to its capsule's
+pid=` line for each claimed PCI device that says `confined to its capsule
 domain`, and for `enforcing=1` and `unconfined grants=0` on the last `[IOMMU]
 <vendor> present` line (`posture_line` in `src/memory/iommu/posture_line.rs`).
 A device found at boot that no driver claimed still reaches all memory through
 the identity domain, whatever these lines say.
 
 Capability refusals are not visible anywhere in this release. The `[CAP-DENY]`
-lines go through the kernel's structured `log`, and nothing in the kernel calls
+lines go through the kernel structured `log`, and nothing in the kernel calls
 its `init` (`src/log/manager/api.rs:26-53`), so they are dropped;
 [Logging](../kernel/logging.md) explains.
 

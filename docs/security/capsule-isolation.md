@@ -16,7 +16,7 @@ Linux programs.
 - [Drivers: the broker and the IOMMU](capsule-isolation-drivers-the-broker.md)
 - [Drivers: the broker and the IOMMU,
   continued](capsule-isolation-drivers-the-broker-2.md)
-- [The Linux personality's sandbox; Host
+- [The sandbox of the Linux personality; Host
   tests](capsule-isolation-the-linux-personalitys.md)
 - [What isolation does not cover; See
   also](capsule-isolation-what-isolation-does.md)

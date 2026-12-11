@@ -2,14 +2,14 @@
 
 Many checks decide who a caller is by the service name it holds:
 
-- the kernel's held drivers, reachable only by the services that drive them
+- the held drivers of the kernel, reachable only by the services that drive them
   (`src/services/registry/held.rs`);
-- the network stack's administrative calls (`authz.rs` in `capsule_net_dns`,
+- the administrative calls of the network stack (`authz.rs` in `capsule_net_dns`,
   `capsule_net_ip`, `capsule_net_l2` and `capsule_net_nym`);
-- the file store's installer gate (`capsule_vfs`);
+- the installer gate of the file store (`capsule_vfs`);
 - the policy and wallpaper setters;
-- `input_router`'s pointer grabs;
-- every app's check that a control message came from `desktop_shell`.
+- `input_router` pointer grabs;
+- the check of every app that a control message came from `desktop_shell`.
 
 A name is only as good as the rule for who may hold one.
 
@@ -26,15 +26,15 @@ before anything is spawned (`load/names.rs`, `load/name_rule.rs` under
 `src/kernel_core/process_spawn/capsule_spawn/from_vfs/`). A reply inbox
 `endpoint.<x>.reply` counts as the name `<x>`.
 
-- The kernel's own inboxes (`endpoint.<number>`) and `proc.` names are
-  nobody's.
+- The kernel inboxes (`endpoint.<number>`) and `proc.` names are
+  those of nobody.
 - Every name a spawn site in this image declares, and every name under it,
-  belongs to the namespace that spawn site's capsule is signed under
+  belongs to the namespace that the capsule of spawn site is signed under
   (`load/baked_names.rs`, `load/baked_apps.rs`). Only the NONOS root signs
   `systems.nonos.*`.
 - Every `driver.*` and `net.*` name belongs to `systems.nonos.<that name>`,
   whether or not the image carries it.
-- A publisher's capsule, one whose namespace is not `systems.nonos.*`,
+- The capsule of a publisher, one whose namespace is not `systems.nonos.*`,
   declares only its own namespace, or names under it:
   `com.example.game_2048` or `com.example.game_2048.worker`, and the reply
   `endpoint.com.example.game_2048.reply`.
@@ -45,8 +45,8 @@ ends and before init restarts it, and after init has given up restarting it.
 
 The reservation lasts as long as the image. It ends for a name only when a
 later signed kernel image no longer carries that spawn site.
-`scripts/check_baked_names.py` holds the tables to the image's spawn sites
-and to each capsule's `Capsule.mk` namespace, and runs a self-test.
+`scripts/check_baked_names.py` holds the tables to the image spawn sites
+and to each capsule `Capsule.mk` namespace, and runs a self-test.
 
 A refused load answers `EPERM`, -1. That is apart from `EACCES` for a
 signature or proof that fails, and `EEXIST` for a name a live instance

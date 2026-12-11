@@ -1,7 +1,7 @@
 # Media
 
 hda, virtio_gpu, bga, rtsx, and virtio-rng both as a capsule and as the in-kernel driver.
-The kernel's entropy plumbing is in kernel-grants-and-ipc.md. Notation: README.md.
+The entropy plumbing of the kernel is in kernel-grants-and-ipc.md. Notation: README.md.
 
 ## capsule_driver_hda: near
 
@@ -19,7 +19,7 @@ Intel HD Audio playback only (one 48 kHz 16-bit stereo stream), held to audio.se
 
 virtio-gpu 2D scanout for the compositor (one shared primary surface), polled. Paths under userland/capsule_driver_virtio_gpu/src/ unless they start with userland/.
 
-- **critical** `init/modern.rs:46`: a modern device without ACCESS_PLATFORM is driven with IOVAs while VT-d confines the claim, so its DMA lands at guest-physical addresses equal to the IOVAs (kernel and other capsules' RAM from 1 MiB) while the posture reports confinement; reachable in the boot matrix's q35-iommu cells. The verifier places the authoritative fix in the broker. -> K5, D7 (C3 against the flag)
+- **critical** `init/modern.rs:46`: a modern device without ACCESS_PLATFORM is driven with IOVAs while VT-d confines the claim, so its DMA lands at guest-physical addresses equal to the IOVAs (kernel and other capsules' RAM from 1 MiB) while the posture reports confinement; reachable in the boot matrix q35-iommu cells. The verifier places the authoritative fix in the broker. -> K5, D7 (C3 against the flag)
 - **refuted**, split from the critical (virtio-gpu has no transitional device and QEMU forces the modern transport, so the path is dead code) `init/legacy.rs:53`: the legacy transport writes an IOVA page number. -> D7 deletes the legacy path
 - **medium** `device/virtqueue/submit.rs:48`: the completion wait is a spin and yield count, and a timed-out command stays published while its descriptors and staging page are reused, so a command can run twice. -> wave 4
 - **medium** `server/handlers/create_resource.rs:67`: there is no resource destroy; the 64-entry table fills for good, and a full table leaks the host resource just created. -> wave 4
@@ -52,10 +52,10 @@ Realtek RTS5227/RTS522A SD card reader: identifies a card and reads block 0. Pat
 
 virtio-rng capsule serving raw bytes to the kernel only (held endpoint); the kernel never calls it. Paths under userland/capsule_driver_virtio_rng/src/ unless they start with userland/.
 
-- **critical** `init.rs:59`: under an IOMMU the legacy transport (QEMU's default virtio-rng-pci) and a modern device without ACCESS_PLATFORM are given IOVAs, so the self-test fill writes entropy and the used ring into foreign guest RAM near 1 MiB; reachable in the boot matrix's q35-iommu cells. -> K5, D7
+- **critical** `init.rs:59`: under an IOMMU the legacy transport (QEMU default virtio-rng-pci) and a modern device without ACCESS_PLATFORM are given IOVAs, so the self-test fill writes entropy and the used ring into foreign guest RAM near 1 MiB; reachable in the boot matrix q35-iommu cells. -> K5, D7
 - **medium**, was high (latent: the endpoint is kernel-only and the kernel never calls it; high once wired into the pool) `fill.rs:39`: after one timeout the queue runs one completion behind and can serve the same bytes to two callers. -> D7
 - **medium**, was high (a window of a few syscalls; it faults under VT-d) `setup/driver.rs:44`: release() unmaps the buffer and ring before the device is reset or released, right after a timed-out fill. -> D7
-- **medium** `init.rs:55`: legacy bring-up shrinks the device's queue size, which a legacy driver cannot do; a device with more than 16 entries is never served. -> wave 4
+- **medium** `init.rs:55`: legacy bring-up shrinks the queue size of the device, which a legacy driver cannot do; a device with more than 16 entries is never served. -> wave 4
 - **medium** `main.rs:68`: only an all-zero check on the first fill; no continuous health tests. -> K9 (the kernel tests the bytes it credits)
 - **medium** `fill.rs:22`: the completion deadline is a count of 100,000 yields, not a time. -> wave 4
 - **medium** `userland/virtio_rng_proofs/src/tests/queue_tests.rs:61`: the proofs assert the legacy queue shrink and never run a late completion. -> D7 in part
@@ -64,9 +64,9 @@ virtio-rng capsule serving raw bytes to the kernel only (held endpoint); the ker
 
 ## kernel src/drivers/virtio_rng: skeleton
 
-Ring-0 legacy virtio-rng driver every kernel entropy consumer calls; it drives the capsule's PCI function outside the broker. A11, not in this tree, closes its gate; K9 deletes it. Paths under src/drivers/virtio_rng/.
+Ring-0 legacy virtio-rng driver every kernel entropy consumer calls; it drives the PCI function of the capsule outside the broker. A11, not in this tree, closes its gate; K9 deletes it. Paths under src/drivers/virtio_rng/.
 
-- **medium**, was high (on x86_64 the truncated PFN names no RAM, so nothing lands; HARDWARE_ENTROPY_VERIFIED is never read) `queue/core.rs:59`: the device gets kernel virtual addresses as DMA addresses, so the source never delivers, yet it is reported available. The PCI audit's copy is rated low in kernel-grants-and-ipc.md. -> K9
+- **medium**, was high (on x86_64 the truncated PFN names no RAM, so nothing lands; HARDWARE_ENTROPY_VERIFIED is never read) `queue/core.rs:59`: the device gets kernel virtual addresses as DMA addresses, so the source never delivers, yet it is reported available. The copy of the PCI audit is rated low in kernel-grants-and-ipc.md. -> K9
 - **medium**, was high (its DMA never lands, so not exploitable on its own today) `init.rs:49`: a ring-0 duplicate driver enables Bus Master and owns the same function as the capsule, outside the broker and unconfined. -> K9
 - **medium** `queue/constants.rs:18`: the ring is laid out for 16 entries whatever QUEUE_NUM says, and FEATURES_OK is not read back. -> K9
 - **medium** `device/core.rs:39`: a memory BAR0 is dereferenced as a raw pointer to a physical address, with the legacy register layout. -> K9

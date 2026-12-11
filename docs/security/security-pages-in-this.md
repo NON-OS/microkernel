@@ -13,7 +13,7 @@ Boot and admission:
 - [STARK attestation](stark-attestation.md): the proofs a capsule, the kernel
   and the bootloader carry, and the anonymous device proof.
 - [Measured boot and the TPM](measured-boot-and-tpm.md): which PCRs are
-  extended, the kernel's check of the bootloader, the machine key and the
+  extended, the kernel check of the bootloader, the machine key and the
   attestation key.
 
 The running system:

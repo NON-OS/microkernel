@@ -13,18 +13,18 @@ Each address is fixed in the image and is dialled without a name lookup.
 
 The request comes from a random, locally administered hardware address drawn
 this boot, on wired cards as on Wi-Fi (`nonos_mac`). It carries no host name.
-Its client id is that same per-boot address (smoltcp's DHCP client in
+Its client id is that same per-boot address (the DHCP client of smoltcp in
 `net_core`; the older `net_dhcp` sends none, `dhcp/constants.rs`).
 
 On Hyper-V, the network driver (`driver_netvsc`) sends up to three DHCP
 DISCOVERs itself, two seconds apart, before the link is reported up, to learn
 whether the host carries the drawn address: Hyper-V drops frames from any
-address but the one it assigned unless the VM's MAC spoofing is on. Each comes
+address but the one it assigned unless the MAC of the VM spoofing is on. Each comes
 from the drawn address, to the broadcast address, with option 53 alone and no
 client id or host name (`capsule_driver_netvsc/src/probe.rs`). If nothing
 answers, the driver uses the address the host assigned the VM, which the host
 knows already but the local network then sees, and says so on the console.
-Turn MAC spoofing on for the VM's adapter to keep the drawn address
+Turn MAC spoofing on for the adapter of the VM to keep the drawn address
 (`capsule_driver_netvsc/README.md`).
 
 ## The Nym mixnet client
@@ -38,24 +38,24 @@ Turn MAC spoofing on for the VM's adapter to keep the drawn address
 | `54.38.81.30`, `207.148.68.94`, `162.55.174.117` | `net_nym` | Layer-two mix nodes, the same | `Air-Gapped` boot |
 | `15.235.208.197`, `23.128.116.127`, `152.53.236.228` | `net_nym` | Layer-three mix nodes, the same | `Air-Gapped` boot |
 
-The directory's own name and address are pinned in
+The name of the directory and address are pinned in
 `directory_sync/live.rs`; the gateways are in `state/bootstrap.rs`, the mix
 nodes in `state/bootstrap_mix/table.rs`. This machine never connects to a mix
 node: its packets are wrapped for them and handed to the gateway, which sends
 them on. After the directory arrives, the client dials the gateways it names,
-which this list cannot know ahead. The client's identity is made new each boot
+which this list cannot know ahead. The identity of the client is made new each boot
 and kept nowhere.
 
 ## The Tor client
 
 | Address | Who | Why | How to turn it off |
 |---|---|---|---|
-| `128.31.0.39` (moria1, DirPort 9231), `217.196.147.77` (tor26, 80), `45.66.35.11` (dizum, 80) | `net_anon` | Tor's directory authorities: the consensus over HTTP, on each one's DirPort | `Air-Gapped` boot |
+| `128.31.0.39` (moria1, DirPort 9231), `217.196.147.77` (tor26, 80), `45.66.35.11` (dizum, 80) | `net_anon` | the directory authorities of Tor: the consensus over HTTP, on the DirPort of each one | `Air-Gapped` boot |
 | `131.188.40.189` (gabelmoo, 80), `193.23.244.244` (dannenberg, 80), `91.223.231.13` (maatuska, 443) | `net_anon` | The same | `Air-Gapped` boot |
 | `199.58.81.140` (longclaw, 80), `216.218.219.41` (faravahar, 80), `204.13.164.118` (sekhmet, 80) | `net_anon` | The same | `Air-Gapped` boot |
 
 The list is `directory/authority/list.rs`; a consensus counts only with five of
-the nine signatures. Tor's own client asks fallback relays first; this one
+the nine signatures. The client of Tor asks fallback relays first; this one
 asks the authorities themselves. The client then builds circuits through
 relays the consensus names. It keeps one guard for the boot and writes nothing, so no guard
 survives a reboot.

@@ -4,7 +4,7 @@ Part of [Capsule isolation](capsule-isolation.md).
 
 ## The capability check on every NONOS system call
 
-A capsule's authority is a [capability
+The authority of a capsule is a [capability
 word](../overview/glossary-boot-root-record.md#capability-word): a 64-bit mask in which 44 bits
 are defined, one per entry of the `capability_table!` list that defines
 `Capability` (`src/capabilities/types/defs.rs:19-83`). A compile-time check over
@@ -16,7 +16,7 @@ capabilities](../abi/capabilities.md) explains each bit.
 The kernel keeps the word inside a [capability
 token](../overview/glossary-boot-root-record.md#capability-token), and the token is what the
 check reads. `new_token` binds the bits to the pid, the address space ID, this
-boot's session nonce and the process's revocation epoch, then signs the result
+boot session nonce and the revocation epoch of the process, then signs the result
 (`src/process/caps/mod.rs:63-75`, `src/process/caps/mint.rs:34-51`). The signature, `mac64`, is two keyed BLAKE3
 hashes over a 128-byte encoding of those fields
 (`src/capabilities/token/material.rs:41-52`). Its key is 32 bytes drawn at boot
@@ -55,8 +55,7 @@ order (`src/syscall/contract/resolver/resolve.rs:31-43`):
    and its pid and nonce are not on the revocation list.
 2. `check_session_binding`: the token was minted in this boot.
 3. `check_asid_binding`: the token belongs to the address space that is running.
-4. `check_revocation_epoch`: the token is not older than the process's last
-   revocation.
+4. `check_revocation_epoch`: the token is not older than the last revocation of the process.
 5. `check_syscall_allowed`: the cap table admits this call for these bits.
 
 The cap table, `is_allowed`, answers false for any number no table names

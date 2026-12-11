@@ -20,7 +20,7 @@ choice](../using/privacy-network.md), except where a row says otherwise.
 | `rpc.flashbots.net`, `sepolia.rpc.thirdweb.com` | Shield | The same | The same |
 | `huggingface.co` | Model fetch | You download a Qwen model; Tor unless you ask for Direct | Do not download |
 | `dl-cdn.alpinelinux.org` | Linux installer | You install a Linux package; Tor, or direct to a private address | Do not install |
-| Where the program's policy or box lets it reach | Linux program | You run a Linux program whose signed market policy grants NET_ANON, or, in the Terminal, a box naming `net:` destinations. The personality holds no network: at the run's first stream, net.anon or net.socks5 grants that one run the anonymity network on what the kernel reports, the policy vouched for and its program proved in that run, or the box as typed. Its traffic goes over Nym or Tor only, and a box's only to the destinations it names | Do not run that program, or uninstall it |
+| Where the program policy or box lets it reach | Linux program | You run a Linux program whose signed market policy grants NET_ANON, or, in the Terminal, a box naming `net:` destinations. The personality holds no network: at the first stream of the run, net.anon or net.socks5 grants that one run the anonymity network on what the kernel reports, the policy vouched for and its program proved in that run, or the box as typed. Its traffic goes over Nym or Tor only, and a box only to the destinations it names | Do not run that program, or uninstall it |
 
 The browser and the terminal go wherever you point them; this list covers only
 the places their code names. The model catalogue carries the Qwen file URLs as
@@ -48,15 +48,15 @@ circuit and never learns or dials their address.
 | Address | Who | When | How to turn it off |
 |---|---|---|---|
 | `162.159.200.1` | `net_ntp` | Clock sync on UDP 123, in the `microkernel-net-ntp` build only | Do not build it |
-| `1.1.1.1` | `net_dns` | The older stack's default resolver; the desktop uses the DHCP lease's | Not built with `net_core` |
-| `10.0.2.2` | Linux installer | Alpine's packages from the host's relay, in a development image only on port 8080 (`dev-mirror`, [the development mirror](../build/dev-mirror.md)) | No release image has it |
+| `1.1.1.1` | `net_dns` | the default resolver of the older stack; the desktop uses the DHCP lease | Not built with `net_core` |
+| `10.0.2.2` | Linux installer; records probe | Alpine packages from the relay of the host, in a development image only on port 8080 (`dev-mirror`, [the development mirror](../build/dev-mirror.md)); the throughput sink of `tools/nonos-records` on port 5201, in the `records` profile only | No release image has it |
 
 | Build setting | Who | What it names | When it is dialled |
 |---|---|---|---|
 | `NONOS_PACKAGE_MIRROR` | Linux installer | The NONOS mirror for the in-tree tools | You install one |
-| `NONOS_DEB_MIRROR`, `NONOS_DEB_HOST` | Linux installer | Kali's archive, from `nonos.toml` `linux_debian`; empty, none | You install a Debian package |
+| `NONOS_DEB_MIRROR`, `NONOS_DEB_HOST` | Linux installer | Kali archive, from `nonos.toml` `linux_debian`; empty, none | You install a Debian package |
 | `NONOS_PACMAN_MIRROR`, `NONOS_PACMAN_HOST` | Linux installer | A pacman mirror; unset, none | You install one |
-| `NONOS_FAST_MIRROR` | Linux installer | The address an app image's chunks are fetched from directly, off the mixnet, with the `install-fast-route` feature); no build turns the feature on until the project signs it off | Never today; with the feature built, only while `/etc/nonos-install-fast-route` says `on` |
+| `NONOS_FAST_MIRROR` | Linux installer | The address the chunks of an app image are fetched from directly, off the mixnet, with the `install-fast-route` feature); no build turns the feature on until the project signs it off | Never today; with the feature built, only while `/etc/nonos-install-fast-route` says `on` |
 
 `capsule_nox_settle` names the mainnet and Sepolia RPC hosts above and calls
 them on its own, at start and every six hours; it is in no desktop build.

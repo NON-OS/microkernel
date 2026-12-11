@@ -22,7 +22,7 @@ On a scratch file it exited 0 with one byte changed. An offset past the end
 prints `nonos-flip-byte: offset <n> outside <size> bytes` and exits 1. The guest
 image uses it to place a tampered copy of the guest suite at
 `/linux/bin/tampered` and of `libprobe.so` at `/linux/lib/libprobe_bad.so`, each
-beside the good file's proofs, which the personality must refuse however they
+beside the proofs of the good file, which the personality must refuse however they
 are reached (`LINUX_GUEST_TAMPERED` and `LINUX_GUEST_BAD_LIB`,
 `userland/linux_guests/GuestFiles.mk:23-43`). The `dyn` guest prints `[GUEST]
 dyn ESCAPED: the tampered library loaded` if the bad library loads

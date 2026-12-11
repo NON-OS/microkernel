@@ -4,7 +4,7 @@ Part of [Checking the security claims yourself](checking-the-claims.md).
 
 ## What a running machine shows about itself
 
-Two of About's seven sections test claims while you watch: Proofs and Verify
+Two of the seven sections test claims of About while you watch: Proofs and Verify
 (`nav_label`, `userland/capsule_about/src/about/section.rs:43-53`).
 
 Proofs shows whether the running system is attested and whether its network
@@ -12,7 +12,7 @@ route is anonymous. Each half is Holds only when everything under it holds,
 Broken when any piece is broken, and Unknown otherwise, and Unknown is never
 drawn as a pass (`all`,
 `userland/capsule_about/src/about/data/proofs/session/verdict.rs:49-57`). The boot
-part is the bootloader's record as the kernel reports it, which the kernel does
+part is the record of the bootloader as the kernel reports it, which the kernel does
 not verify again (`recorded`,
 `userland/capsule_about/src/about/data/verify/mod.rs:24-28`). The [proof
 crate](../overview/glossary-peer-list.md#proof-crate) `attest_doc_proofs` tests
@@ -64,7 +64,7 @@ any capsule that holds `IPC`, the bit a service
 (`INVARIANTS`, `userland/capsule_attest/src/state/invariants/table.rs`).
 Three are checked against the live process table: `SECRETS NOT LOGGED`,
 `PRIVACY MICROKERNEL` and `ADMIN IS NAMED`. `SECRETS NOT LOGGED` and `ADMIN IS
-NAMED` count the same holders as About's first two checks, with the same list
+NAMED` count the same holders as the first two checks of About, with the same list
 of names; `exposure_proofs` holds the two readers to one rule. The other four, `NO TRACES`, `EPHEMERAL`, `NOT LINUX` and
 `HYBRID-PQ SIGNATURES`, are settled where the service cannot look, and come back
 unchecked, never as a pass (`NotAtRuntime`,
@@ -72,6 +72,6 @@ unchecked, never as a pass (`NotAtRuntime`,
 holds `CoreExec`, `IPC`, `Memory` and `AttestRead` and nothing else
 (`CAPSULE_REQUIRED_CAPS`, `userland/capsule_attest/Capsule.mk:17`), and nothing
 in a reply is signed. `OP_PROOF_BOOT` returns the time and a fixed bootloader
-label, not the loader's verdict (`bootloader`,
+label, not the verdict of the loader (`bootloader`,
 `userland/capsule_attest/src/server/handlers/proof_boot.rs:27-28`). Its verdicts
-are a report from the kernel's own table, not a proof to anyone else.
+are a report from the table of the kernel, not a proof to anyone else.

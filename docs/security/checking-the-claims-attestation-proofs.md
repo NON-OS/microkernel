@@ -18,8 +18,7 @@ cd nonos-proof-verify && cargo build --release
 ```
 
 The same verifier runs in a browser: `nix build .#proof-verify-web` gives
-the page and the module (`nonos-proof-verify/web`). The module runs the
-command line's own code over the files the page is handed, and the page
+the page and the module (`nonos-proof-verify/web`). The module runs the code of the command line over the files the page is handed, and the page
 shows its report. Nothing leaves the tab.
 
 ## Commands
@@ -27,8 +26,8 @@ shows its report. Nothing leaves the tab.
 | Command | The gate it repeats | Measurement |
 |---|---|---|
 | `capsule --root R --image ELF --caps HEX TRAILER...` | the capsule spawn gate | BLAKE3 of the ELF, the capability word granted, policy epoch 1 |
-| `kernel --root R --image IMAGE TRAILER...` | the loader's check of the kernel | BLAKE3 of the image, boot epoch 1 |
-| `bootloader --root R --image EFI TRAILER...` | the kernel's check of its loader | the PE Authenticode SHA-256 the firmware logs, boot epoch 1 |
+| `kernel --root R --image IMAGE TRAILER...` | the loader check of the kernel | BLAKE3 of the image, boot epoch 1 |
+| `bootloader --root R --image EFI TRAILER...` | the kernel check of its loader | the PE Authenticode SHA-256 the firmware logs, boot epoch 1 |
 | `transcript FILE [--root R] TRAILER...` | the same checks, slot by slot | taken from the transcript; no image needed |
 
 `transcript` reads a `nonos-policy-transcript v2` file (the `.transcript` the
@@ -76,9 +75,9 @@ verdict: FAILED, 1 of 1 refused
 | 305, 306 | slot | (transcript) the slot is padding, or of another kind |
 | 401 to 407 | stark | `nox_verify` refused the proof (400 plus its refusal code) |
 
-`--allow-dev` accepts a development image's trailers (the path alone, no
+`--allow-dev` accepts the trailers of a development image (the path alone, no
 STARK). Each is reported as `path only ... never a release`, and the report is
-never a release's.
+those of never a release.
 
 ## Exit status
 
@@ -116,12 +115,12 @@ refused trailer makes the run `failed`.
 - `refusal` is a reason that covers the whole run (an unreadable root, a
   transcript that does not reproduce its root), else null.
 - A field that does not apply is null, never missing.
-- A later format that changes a field's meaning will carry another `version`.
+- A later format that changes the meaning of a field will carry another `version`.
 
 ## What it does not check
 
 It checks enrollment, the path and the STARK, and nothing else:
-- not a capsule's signature or manifest (`nonos-verify trust-chain`);
+- not a capsule signature or manifest (`nonos-verify trust-chain`);
 - not the TCG log or the boot-root approval record (`nonos-boot-measure`);
 - not whether a release root was approved: it only names the root.
 
@@ -142,9 +141,9 @@ It checks enrollment, the path and the STARK, and nothing else:
 - **The binary.** Each exit code, the JSON document (with file names that
   need escaping), and no unchecked run ever reading as verified.
 
-`web/smoke.mjs` runs the browser module through the page's loader. It checks
-the committed material, the fixture's cases and flipped trailers, and requires
-each report to match the command line's byte for byte.
+`web/smoke.mjs` runs the browser module through the loader of the page. It checks
+the committed material, the fixture cases and flipped trailers, and requires
+each report to match the command line byte for byte.
 
 `nonos-proof-verify/fuzz` holds two cargo-fuzz targets. `trailer` runs the
 whole check, STARK included, against a real enrollment and admits only the

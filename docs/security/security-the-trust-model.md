@@ -19,7 +19,7 @@ kernel hash the bootloader extends
 bootloader or kernel therefore gets a different key. [Measured boot and the
 TPM](measured-boot-and-tpm.md) has the details.
 
-The NONOS bootloader loads the kernel. It stops the boot when the kernel's
+The NONOS bootloader loads the kernel. It stops the boot when the kernel
 signature fails or its [rollback
 index](../overview/glossary-rollback-index.md#rollback-index) is below the TPM
 floor, in every mode but Development, and when its STARK trailer fails, in every
@@ -27,7 +27,7 @@ mode (`verify_signature` in
 `nonos-bootloader/src/boot/crypto/signature/verify.rs:25-40`, `enforce_floor` in
 `nonos-bootloader/src/boot/crypto/rollback/floor.rs:28-40`, `attest_kernel` in
 `nonos-bootloader/src/boot/attestation/kernel_gate.rs:34-60`). The checks that
-reach those verdicts sit in the loader's verification module, which these pages
+reach those verdicts sit in the verification module of the loader, which these pages
 do not describe; [Boot chain and signatures](boot-chain-and-signatures.md) and
 [Rollback protection](rollback-protection.md) say what the loader does with each
 one. Before any program starts, the kernel checks the bootloader in turn against
@@ -53,7 +53,7 @@ certificate, or `check_ceiling` refuses the capsule
 
 Capsules run in ring 3, each in its own address space, and hold only the
 capability bits their verified manifest granted. Every NONOS system call passes
-through one `dispatch` function, which refuses with `EPERM` when the caller's
+through one `dispatch` function, which refuses with `EPERM` when the caller
 [capability token](../overview/glossary-boot-root-record.md#capability-token)
 does not admit that call (`src/syscall/contract/dispatch.rs:31-40`). A capsule
 with no bits can compute, and every call it makes except `MkTtyQuery` is

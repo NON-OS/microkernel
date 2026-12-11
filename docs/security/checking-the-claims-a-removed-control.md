@@ -14,18 +14,18 @@ for the line (`stale` and `seen`, `tools/nonos-mutant:50-68`).
 
 | Mutant | File it changes | What the mutant breaks | Line that must appear |
 |---|---|---|---|
-| `pid-namespace` | `userland/capsule_linux/src/linux/serve/pid_out.rs` | a guest is handed the kernel's pids, not its family's own numbers | `[GUEST] fingerprint ESCAPED the machine's pid count` |
+| `pid-namespace` | `userland/capsule_linux/src/linux/serve/pid_out.rs` | a guest is handed the pids of the kernel, not its family numbers | `[GUEST] fingerprint ESCAPED the machine pid count` |
 | `family-clock` | `userland/capsule_linux/src/linux/call/epoch.rs` | the monotonic clocks read machine uptime, not time since the family started | `[GUEST] clock ESCAPED the monotonic clock` |
-| `statfs-constant` | `userland/capsule_linux/src/linux/file/system/space/room.rs` | `statfs` on a private mount reports one block more than the fixed quota | `[GUEST] fingerprint ESCAPED the store's size` |
-| `private-tmp` | `userland/capsule_linux/src/linux/file/private/names.rs` | `/tmp` and the other private prefixes stop being private to a family | `[GUEST] reader ESCAPED the sibling's /tmp/nonos-sibling` |
-| `read-only-tree` | `userland/capsule_linux/src/linux/file/root.rs` | a guest may write the shared Linux tree | `[GUEST] reader ESCAPED the sibling's /nonos-sibling` |
-| `trap-frame` | `src/process/foreign/trap.rs` | a parked guest's registers also go into the scheduler's resume slot | `[GUEST] exec ESCAPED` |
+| `statfs-constant` | `userland/capsule_linux/src/linux/file/system/space/room.rs` | `statfs` on a private mount reports one block more than the fixed quota | `[GUEST] fingerprint ESCAPED the store size` |
+| `private-tmp` | `userland/capsule_linux/src/linux/file/private/names.rs` | `/tmp` and the other private prefixes stop being private to a family | `[GUEST] reader ESCAPED the sibling /tmp/nonos-sibling` |
+| `read-only-tree` | `userland/capsule_linux/src/linux/file/root.rs` | a guest may write the shared Linux tree | `[GUEST] reader ESCAPED the sibling /nonos-sibling` |
+| `trap-frame` | `src/process/foreign/trap.rs` | a parked guest registers also go into the resume slot of the scheduler | `[GUEST] exec ESCAPED` |
 | `amnesic-gate` | `userland/capsule_vfs/src/server/handlers/persist_gate.rs` | the file store keeps files on an amnesic boot | `[amnesic] the boot left` |
 | `ipc-service-gate` | `src/syscall/microkernel/ipc/send_caps.rs` | a send by name reaches a service without the capabilities it requires | `[ATTACK] cap-escape ESCAPED: a socket through net.sockets without Network, MkIpcSend returned` |
-| `ipc-inbox-gate` | `src/syscall/microkernel/ipc/send_caps.rs` | a send by pid reaches a process's inbox past the gates of what it serves | `[ATTACK] cap-escape ESCAPED: net.sockets' inbox by its pid without Network, MkIpcSendToPid returned` |
+| `ipc-inbox-gate` | `src/syscall/microkernel/ipc/send_caps.rs` | a send by pid reaches the inbox of a process past the gates of what it serves | `[ATTACK] cap-escape ESCAPED: net.sockets' inbox by its pid without Network, MkIpcSendToPid returned` |
 | `register-right` | `src/syscall/microkernel/ipc/register_allowed.rs` | a runtime name is claimed without RegisterService | `[ATTACK] cap-escape ESCAPED: register net.dns without RegisterService, MkServiceRegister returned` |
 
-The kernel's `keep` puts a parked guest's frame aside, out of the resume slot,
+The kernel `keep` puts the frame of a parked guest aside, out of the resume slot,
 because a guest switched back from that slot would return to user mode with its
 system call number as the answer (`src/process/foreign/trap_frame.rs:19-32`).
 
@@ -38,7 +38,7 @@ errno=<n>` or `[GUEST] <guest> ESCAPED <what>: <how>`, and the guest ends with
 `finish`, `userland/linux_guests/src/report.rs:44-74`). With every control in
 place no `ESCAPED` line appears. With one removed, its line must.
 
-The `[ATTACK]` lines come from the attack capsule in the [self-test](self-test.md)'s
+The `[ATTACK]` lines come from the attack capsule in the [self-test](self-test.md)
 capsule boot, which holds none of the capabilities those three rules check.
 
 ```sh
@@ -70,7 +70,7 @@ mints scratch [publisher](../overview/glossary-peer-list.md#publisher) keys
 caught` and exits 0 when the line is in the log, or `NOT caught, the guest did
 not notice` and exits 1. For `amnesic-gate` the log is the output of
 `nonos-amnesic-check --against`, and the boot must try to keep a file; that
-tool's row limit, below, applies.
+the row limit of the tool, below, applies.
 
 No make target, workflow or flake check runs `--apply` or `--verdict`, and no CI
 workflow or flake derivation builds the guests. None of the seven was booted for

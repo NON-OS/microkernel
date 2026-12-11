@@ -27,7 +27,7 @@ capabilities: 37 declared, 34 consulted, 3 known unenforced
 syscalls: 117 Mk numbers, all gated and named
 ```
 
-`IO` gates nothing, and the kernel's own `capability_table` says so
+`IO` gates nothing, and the `capability_table` of the kernel says so
 (`src/capabilities/types/defs.rs:20-21`). `can_read` and `can_write`, the
 checkers that read it, are called from nowhere
 (`src/syscall/caps/checks/fs.rs:21-27`). The attest refusal probe builds its
@@ -61,7 +61,7 @@ new control called from nothing; `stray_writer` now calls it
 (`src/arch/x86_64/iommu/amd_vi/dte.rs:66-75`). `--list` prints all 74 sites,
 `can_read`, `can_write` and `can_hardware` among them.
 
-`scripts/check_cap_parity.py` compares the kernel's bits with the two userland
+`scripts/check_cap_parity.py` compares the bits of the kernel with the two userland
 tables a capsule names them through (`KERNEL_BITS`, `USER_BITS` and
 `MANIFEST_BITS`, `scripts/check_cap_parity.py:36-38`).
 

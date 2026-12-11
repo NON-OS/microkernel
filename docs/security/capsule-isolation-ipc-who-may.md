@@ -34,21 +34,21 @@ named when the kernel registered that endpoint to it at spawn.
 | `driver.i2c_pci0` | `driver.i2c_hid0` |
 | `driver.virtio_gpu0` | `compositor` |
 | `driver.hda0` | `audio.server` |
-| `driver.ps2_kbd0`, `driver.usb_hid0`, `driver.i2c_hid0`, `driver.usb_msc0`, `driver.virtio_rng` | no capsule; only the kernel's own sends reach them |
+| `driver.ps2_kbd0`, `driver.usb_hid0`, `driver.i2c_hid0`, `driver.usb_msc0`, `driver.virtio_rng` | no capsule; only the sends of the kernel reach them |
 
 A [peer list](../overview/glossary-peer-list.md#peer-list) goes further. A capsule named
 in `PEERS` may send only to the endpoints listed for it, whatever its bits; the
 list has one entry, `shield_prover`, which may reach only `shield.core`
 (`src/services/registry/peers.rs:27-31`).
 
-A send straight to a process's [inbox](../overview/glossary-hardware-broker.md#inbox) by pid
+A send straight to a process [inbox](../overview/glossary-hardware-broker.md#inbox) by pid
 (`MkIpcSendToPid`) must pass the gate of every endpoint that process serves,
 because they are all read from that one inbox (`inbox_admits` in
 `src/services/registry/held_gate.rs:51-59`).
 
 The kernel names the sender. `IpcMessage::new` is given `proc.<pid>` of the
 calling process (`src/syscall/microkernel/ipc/send_to_pid.rs:68-70`), so a
-service can trust the sender's pid rather than a pid written in the payload. The
+service can trust the sender pid rather than a pid written in the payload. The
 keyring relies on this; see [Device secrets and
 keys](device-secrets-and-keys.md).
 

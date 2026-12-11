@@ -1,6 +1,6 @@
 # Standard image inventory (generated at 551bbd3470)
 
-Profile `standard` = kernel features `microkernel-full-gui` + `nonos-server`, minus `capsule-serial-debug` (tools/nix/config.nix). 109 components: the kernel, the loader and 107 capsules. LOC counts non-blank, non-comment Rust lines in the component's own crate. "unsafe" counts `unsafe {`, `unsafe fn`, `unsafe impl`, `unsafe extern` sites. "no SAFETY" is a heuristic upper bound: the number of sites with no SAFETY/Safety comment in the 6 lines above them, so a file-level anchor is not seen. Caps are the manifest ceiling from tools/nix/capsules.json; "unproven" lists the bits scripts/cap_audit.py finds no evidence for (status `no evidence`). C code is not in the LOC column: see the note below.
+Profile `standard` = kernel features `microkernel-full-gui` + `nonos-server`, minus `capsule-serial-debug` (tools/nix/config.nix). 109 components: the kernel, the loader and 107 capsules. LOC counts non-blank, non-comment Rust lines in the crate of the component. "unsafe" counts `unsafe {`, `unsafe fn`, `unsafe impl`, `unsafe extern` sites. "no SAFETY" is a heuristic upper bound: the number of sites with no SAFETY/Safety comment in the 6 lines above them, so a file-level anchor is not seen. Caps are the manifest ceiling from tools/nix/capsules.json; "unproven" lists the bits scripts/cap_audit.py finds no evidence for (status `no evidence`). C code is not in the LOC column: see the note below.
 
 | component | dir | LOC | unsafe | no SAFETY | path-dep LOC | caps ceiling | unproven caps |
 |---|---|---:|---:|---:|---:|---|---|
@@ -120,12 +120,12 @@ Unique totals over the 109 components and their 208 in-tree crate directories: a
 
 ## Not OS functionality, and where each is wired in
 
-Listed for the owner's decision; nothing here is removed without it. Base
+Listed for the decision of the owner; nothing here is removed without it. Base
 551bbd3470. "Embedded" means the standard kernel (`microkernel-full-gui` +
 `nonos-server`) carries the image; "on every disk" means the store set that
 `mk/40-run.mk` (`NONOS_STORE_DEMO_ENTRIES`, "every store a NONOS disk
-carries, the QEMU disk's and the stick's") and `tools/nix/store.json`
-(`demo`) pack onto install media; "signed" means the binary's hash is in
+carries, the QEMU disk and the stick") and `tools/nix/store.json`
+(`demo`) pack onto install media; "signed" means the hash of the binary is in
 every release receipt (`receipts/{standard,hardened,airgapped,core,qemu,dev}.json`)
 and its manifest and id cert are in `nonos-data/trust/capsules/`, with
 publisher keys in `nonos-data/trust/keys/key-manifest.json`.
@@ -169,8 +169,7 @@ publisher keys in `nonos-data/trust/keys/key-manifest.json`.
   `src/userspace/capsule_driver_usb_hid/client/probe.rs`
   (`docs/security/audits/drivers/usb-hid-and-input.md`). A claim checked
   against a file that is not there is not checked. Found by resolving every
-  path in every `.md` against the tree and against the citing file's own
-  directory; crate-relative and upstream paths were set aside by hand, so
+  path in every `.md` against the tree and against the directory of the citing file; crate-relative and upstream paths were set aside by hand, so
   this list is the certain part, not all of it.
 - `docs/abi/ipc-who-may-send.md` says a send to the keyring needs only
   IPC; `src/services/registry/policy.rs` KEY_SERVICES adds the Keyring bit

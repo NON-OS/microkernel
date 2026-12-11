@@ -11,17 +11,17 @@ Nine capsules link it:
 | Capsule | What it reaches | Entry point |
 |---|---|---|
 | `app.browser` | web pages | `HandshakeState::answer`, `userland/capsule_browser/src/browser/fetch/tls/verify_and_send.rs:36` |
-| `app.nonos_wallet` | the chain's RPC host | `answer`, `userland/capsule_wallet_nonos/src/wallet/net/step/exchange/check.rs:52` |
+| `app.nonos_wallet` | the RPC host of the chain | `answer`, `userland/capsule_wallet_nonos/src/wallet/net/step/exchange/check.rs:52` |
 | `app.terminal` | `http` with an `https://` URL, and `git clone` | `answer`, `userland/capsule_terminal/src/mixnet/exchange/tls_check.rs:53` |
 | `app.terminal` | `git push` | `exchange`, `userland/capsule_terminal/src/git/transport/round_trip.rs:60` |
 | `tool.model-fetch` | model files at a mirror | `connect`, `userland/capsule_model_fetch/src/http/open.rs:45` |
 | `app.audio_player` | an MP3 or WAV file at an `https://` address | `connect`, `userland/capsule_audio_player/src/fetch/job.rs:141` |
 | `net.nym` | the [Nym mixnet](../overview/glossary-linux-personality.md#nym-mixnet) directory at `validator.nymtech.net` | `exchange`, `userland/capsule_net_nym/src/directory_sync/fetch_at.rs:53` |
 | `net.anon` | relay links, chain not checked | `connect_unauthenticated`, `userland/capsule_net_anon/src/link/open.rs:52` |
-| `nonos.shield` | the shield wallet's RPC requests, through `shield_core` | `exchange`, `userland/shield_core/src/net/tor/tls.rs:51` |
+| `nonos.shield` | the RPC of the shield wallet requests, through `shield_core` | `exchange`, `userland/shield_core/src/net/tor/tls.rs:51` |
 | `app.linux` | no TLS through this crate | `verify_rsa`, `userland/capsule_linux/src/linux/install/auth/rsa.rs:21` |
 
-The Terminal's `http` command, also spelled `curl`, `get` or `fetch`, sends a plain `http://` URL without TLS, on port 80 unless one is given. A URL with no scheme is taken as `https://` (`split_scheme` in `userland/capsule_terminal/src/command/builtin/nox/http/url.rs:52-60`). The audio player takes only `https://` addresses. A plain `http://` address, or a redirect to one, is refused, not followed (`parse` in `userland/nonos_download/src/url.rs:37-44`, `resolve` in `userland/nonos_download/src/url.rs:78-82`).
+The Terminal `http` command, also spelled `curl`, `get` or `fetch`, sends a plain `http://` URL without TLS, on port 80 unless one is given. A URL with no scheme is taken as `https://` (`split_scheme` in `userland/capsule_terminal/src/command/builtin/nox/http/url.rs:52-60`). The audio player takes only `https://` addresses. A plain `http://` address, or a redirect to one, is refused, not followed (`parse` in `userland/nonos_download/src/url.rs:37-44`, `resolve` in `userland/nonos_download/src/url.rs:78-82`).
 
 Three paths that look similar do not use it:
 
@@ -42,15 +42,15 @@ The ClientHello carries:
 
 Those four extensions and `supported_versions`, added by `ext_versions`, are the whole list (`userland/nonos_tls/src/client_hello.rs:40-45`). There is no ALPN, no pre-shared key, no OCSP status request and no Encrypted Client Hello, so anyone on the path between the client and the server can read the host name.
 
-The ServerHello must pick one of the two suites with null compression (`key_share` in `userland/nonos_tls/src/server_hello.rs:24-44`). Its key share must be in an offered group at that group's length, and a P-256 point must be the 65-byte uncompressed form (`parse` in `userland/nonos_tls/src/server_share.rs:29-50`).
+The ServerHello must pick one of the two suites with null compression (`key_share` in `userland/nonos_tls/src/server_hello.rs:24-44`). Its key share must be in an offered group at the length of that group, and a P-256 point must be the 65-byte uncompressed form (`parse` in `userland/nonos_tls/src/server_share.rs:29-50`).
 
 A HelloRetryRequest is recognised by its fixed random, `HELLO_RETRY_RANDOM` (`userland/nonos_tls/src/hello_retry.rs:19-27`), and ends the handshake. No second ClientHello is sent. `exchange` and `connect` return `SessionError::RetryUnsupported` (`userland/nonos_tls/src/session/start.rs:33-37`), and the browser, the wallet and the Terminal end the request. The hello already carries a share for both groups it offers, so a retry for a group would name one this client lacks. A retry sent for any other reason ends the handshake the same way.
 
-The server's encrypted flight is read in order (`scan` in `userland/nonos_tls/src/scan_server_finished.rs:25-62`):
+The encrypted flight of the server is read in order (`scan` in `userland/nonos_tls/src/scan_server_finished.rs:25-62`):
 
-1. A CertificateRequest may come once, before the server's Certificate. The client answers it with an empty Certificate, so it never presents one (`certificate_request` in `userland/nonos_tls/src/scan_request.rs:28-47`, `empty_certificate` in `userland/nonos_tls/src/handshake_state/empty_certificate.rs:23-32`).
+1. A CertificateRequest may come once, before the Certificate of the server. The client answers it with an empty Certificate, so it never presents one (`certificate_request` in `userland/nonos_tls/src/scan_request.rs:28-47`, `empty_certificate` in `userland/nonos_tls/src/handshake_state/empty_certificate.rs:23-32`).
 2. One Certificate. A second one, or one after the signature, is refused (`certificate` in `userland/nonos_tls/src/scan_messages.rs:34-45`). With a host named, the chain walk below runs here.
-3. CertificateVerify must verify with the leaf's key over the transcript so far (`certificate_verify` in `userland/nonos_tls/src/scan_messages.rs:51-64`).
+3. CertificateVerify must verify with the key of the leaf over the transcript so far (`certificate_verify` in `userland/nonos_tls/src/scan_messages.rs:51-64`).
 4. Finished counts only after a CertificateVerify has verified, and its MAC is compared in constant time (`verify` in `userland/nonos_tls/src/finished_verify.rs:17-28`).
 
 The request is sealed only after the chain, CertificateVerify and Finished have all passed, so a refused server never receives it (`answer` in `userland/nonos_tls/src/handshake_state/answer.rs:48-62`). `exchange` sends one request per connection and returns the decrypted reply; `stream::connect` returns a `Stream` that stays open.
@@ -78,7 +78,7 @@ flowchart LR
     APP -->|"ops 18, 19, 21"| POOL
 ```
 
-In the calling capsule: the SHA-256 transcript hash (`Transcript` in `userland/nonos_tls/src/transcript.rs:28-31`), HKDF and HMAC for the key schedule (`extract` in `userland/nonos_tls/src/hkdf.rs:21-28`), the P-256 key pair and agreement (`generate` and `shared` in `userland/nonos_tls/src/p256_share.rs:27-55`) and both record ciphers (`seal` in `userland/nonos_tls/src/record_seal.rs:21-47`). These touch secrets that already live in the caller's memory.
+In the calling capsule: the SHA-256 transcript hash (`Transcript` in `userland/nonos_tls/src/transcript.rs:28-31`), HKDF and HMAC for the key schedule (`extract` in `userland/nonos_tls/src/hkdf.rs:21-28`), the P-256 key pair and agreement (`generate` and `shared` in `userland/nonos_tls/src/p256_share.rs:27-55`) and both record ciphers (`seal` in `userland/nonos_tls/src/record_seal.rs:21-47`). These touch secrets that already live in the memory of the caller.
 
 Through the kernel: the X25519 key pair and agreement are the `CryptoX25519Public` and `CryptoX25519Shared` system calls (`agree` in `userland/nonos_tls/src/server_keys.rs:39-50`). The kernel checks the `Crypto` bit and forwards them to the crypto capsule as operations 14 and 15 (`handle_x25519_shared` in `src/syscall/dispatch/crypto/primitives/ecdh.rs:38-53`, `OP_X25519_SHARED` in `src/security/crypto_capsule/client/x25519_shared.rs:22`). The X25519 private key is drawn in the caller and passed in on both calls, so the kernel and the crypto capsule see it. Random bytes come from the `CryptoRandom` system call (`crypto_random` in `userland/nonos_tls/src/client_flight.rs:24-32`).
 
@@ -88,7 +88,7 @@ ChaCha20-Poly1305 comes from the `chacha20poly1305` crate (`userland/nonos_tls/s
 
 ## The chain check
 
-`verify_chain` runs on the server's Certificate message, for the host the caller asked for, at the clock reading the caller passes (`userland/nonos_tls/src/chain_walk.rs:22-29`, `verify_chain`). Anything it cannot parse refuses the chain.
+`verify_chain` runs on the Certificate message of the server, for the host the caller asked for, at the clock reading the caller passes (`userland/nonos_tls/src/chain_walk.rs:22-29`, `verify_chain`). Anything it cannot parse refuses the chain.
 
 ```mermaid
 flowchart TD
@@ -108,9 +108,9 @@ flowchart TD
 1. The message must hold 1 to `MAX_CHAIN`, ten, certificates. A longer list is refused before any signature is checked (`userland/nonos_tls/src/chain_walk.rs:17-33`, `MAX_CHAIN`).
 2. The leaf must name the host (`cert_dns_match`) and be inside its validity window (`cert_valid_now`) (`userland/nonos_tls/src/chain_walk.rs:34-41`).
 3. Each certificate must be signed by the next one up (`verify_link`), and that issuer must be inside its own window and be a CA (`cert_is_ca`) (`userland/nonos_tls/src/chain_walk.rs:42-62`).
-4. The top certificate is trusted if the SHA-256 of its key is pinned (`is_trusted_spki_hash`). Otherwise the store is searched for a root whose subject equals the top certificate's issuer (`find_spki_by_subject`), and the top certificate's signature must verify under that root's key (`anchor` in `userland/nonos_tls/src/chain_anchor.rs:22-37`). A `devnet` build asks its throwaway local root first, which answers only for the local RPC's name and no for every other name before any signature is checked (`userland/nonos_tls/src/chain_walk.rs:66-72`); no release builds `devnet` (`scripts/check_devnet_feature.py`). If none of these holds, the chain is refused.
+4. The top certificate is trusted if the SHA-256 of its key is pinned (`is_trusted_spki_hash`). Otherwise the store is searched for a root whose subject equals the issuer of the top certificate (`find_spki_by_subject`), and the signature of the top certificate must verify under that root key (`anchor` in `userland/nonos_tls/src/chain_anchor.rs:22-37`). A `devnet` build asks its throwaway local root first, which answers only for the name of the local RPC and no for every other name before any signature is checked (`userland/nonos_tls/src/chain_walk.rs:66-72`); no release builds `devnet` (`scripts/check_devnet_feature.py`). If none of these holds, the chain is refused.
 
-Names. `matches` finds subjectAltName by walking the certificate's extension list, not by searching its bytes, so a name planted in a public key is never read (`userland/nonos_tls/src/cert_dns_match.rs:22-50`, `matches`). Only dNSName entries count, compared without regard to ASCII case. A `*.` wildcard covers exactly one leftmost label (`wildcard` in `userland/nonos_tls/src/cert_dns_match.rs:52-65`). There is no fallback to the subject's common name, and iPAddress entries are not read, so a host given as an address fails unless a dNSName spells it out.
+Names. `matches` finds subjectAltName by walking the extension list of the certificate, not by searching its bytes, so a name planted in a public key is never read (`userland/nonos_tls/src/cert_dns_match.rs:22-50`, `matches`). Only dNSName entries count, compared without regard to ASCII case. A `*.` wildcard covers exactly one leftmost label (`wildcard` in `userland/nonos_tls/src/cert_dns_match.rs:52-65`). There is no fallback to the common name of the subject, and iPAddress entries are not read, so a host given as an address fails unless a dNSName spells it out.
 
 Dates. A certificate is valid when notBefore is at or before the clock and notAfter at or after it, both read as `YYYYMMDDhhmmss` numbers (`cert_valid_now` in `userland/nonos_tls/src/cert_valid_now.rs:17-34`). Only times ending in `Z` are read, and a UTCTime year below 50 is 20xx (`cert_time_value` in `userland/nonos_tls/src/cert_time_value.rs:17-36`).
 
@@ -118,18 +118,18 @@ Authority. An issuer needs basicConstraints with cA true. When it carries keyUsa
 
 Signatures on certificates. ECDSA P-256 with SHA-256, ECDSA P-384 with SHA-384, RSA PKCS#1 v1.5 with SHA-256 or SHA-384, and RSASSA-PSS are accepted (`verify_link` in `userland/nonos_tls/src/verify_link/link.rs:20-35`). RSASSA-PSS is checked as SHA-256 without reading its parameters (`RsaPssSha256` in `userland/nonos_tls/src/cert_sig_alg.rs:38-46`). RSA with SHA-512 and every other algorithm are refused.
 
-Not checked. The walk reads three extensions, basicConstraints, keyUsage and subjectAltName (`OID_BASIC_CONSTRAINTS` in `userland/nonos_tls/src/cert_is_ca.rs:17-20`). Name constraints, path length limits, extended key usage and unknown critical extensions are not read. A root found by subject lends its key and nothing else: the store holds no dates, so a root's own expiry is not checked (`STORE` in `userland/nonos_tls/src/roots/store.rs:17-24`). There is no revocation check of any kind.
+Not checked. The walk reads three extensions, basicConstraints, keyUsage and subjectAltName (`OID_BASIC_CONSTRAINTS` in `userland/nonos_tls/src/cert_is_ca.rs:17-20`). Name constraints, path length limits, extended key usage and unknown critical extensions are not read. A root found by subject lends its key and nothing else: the store holds no dates, so the expiry of a root is not checked (`STORE` in `userland/nonos_tls/src/roots/store.rs:17-24`). There is no revocation check of any kind.
 
-When a chain is refused, `cert_problem` names the first finding for the error message: `NameMismatch`, `Expired`, `NotYetValid`, `UnknownIssuer` or `Unreadable`. It runs after the refusal and decides nothing (`CertProblem` in `userland/nonos_tls/src/cert_problem.rs:19-33`). The browser words an expired certificate as `certificate expired: the site's certificate has expired, or this machine's clock is wrong` and adds the clock reading (`sentence` in `userland/capsule_browser/src/browser/fetch/tls_reason.rs:49-68`).
+When a chain is refused, `cert_problem` names the first finding for the error message: `NameMismatch`, `Expired`, `NotYetValid`, `UnknownIssuer` or `Unreadable`. It runs after the refusal and decides nothing (`CertProblem` in `userland/nonos_tls/src/cert_problem.rs:19-33`). The browser words an expired certificate as `certificate expired: the certificate of the site has expired, or the clock of this machine is wrong` and adds the clock reading (`sentence` in `userland/capsule_browser/src/browser/fetch/tls_reason.rs:49-68`).
 
 ## Where the roots come from
 
 Two tables are compiled into the crate, under `userland/nonos_tls/src/roots`:
 
-- `store.bin` holds 145 records, each a root's subject and its SubjectPublicKeyInfo, generated from `nonos-data/cacert.pem` (`find_spki_by_subject` in `userland/nonos_tls/src/roots/store.rs:17-33`). Every record matches a certificate in that bundle byte for byte, and the bundle holds 145 certificates. This is the issuer lookup in step 4.
+- `store.bin` holds 145 records, each a root subject and its SubjectPublicKeyInfo, generated from `nonos-data/cacert.pem` (`find_spki_by_subject` in `userland/nonos_tls/src/roots/store.rs:17-33`). Every record matches a certificate in that bundle byte for byte, and the bundle holds 145 certificates. This is the issuer lookup in step 4.
 - 129 pinned SHA-256 hashes of SubjectPublicKeyInfo: four generated chunks of 32 and one extra, ISRG Root X2, added by hand (`EXTRA_ROOTS` in `userland/nonos_tls/src/roots/extra.rs:17-31`). This is the pinned test in step 4 (`is_trusted_spki_hash` in `userland/nonos_tls/src/roots/lookup.rs:19-25`).
 
-The bundle is Mozilla's root list in the PEM form [curl publishes](https://curl.se/docs/caextract.html). Run from the repository root:
+The bundle is the root list of Mozilla in the PEM form [curl publishes](https://curl.se/docs/caextract.html). Run from the repository root:
 
 ```sh
 grep -c 'BEGIN CERTIFICATE' nonos-data/cacert.pem
@@ -168,19 +168,19 @@ Not tested in this release.
 What callers do when the clock cannot be read:
 
 - The shield refuses before the handshake, with `no clock to check the certificate against` (`run` in `userland/shield_core/src/net/tor/tls.rs:45-50`).
-- The wallet refuses with a message that starts `this machine's clock could not be read` (`NO_CLOCK` in `userland/capsule_wallet_nonos/src/wallet/net/step/exchange/said.rs:34-35`).
+- The wallet refuses with a message that starts `this machine clock could not be read` (`NO_CLOCK` in `userland/capsule_wallet_nonos/src/wallet/net/step/exchange/said.rs:34-35`).
 - The browser runs the walk with zero and shows the refusal with `the clock could not be read` in place of the clock reading (`clock` in `userland/capsule_browser/src/browser/fetch/tls_reason.rs:79-82`).
 - The Terminal, the model download, the audio player and `net.nym` pass zero to the walk, which refuses every chain.
 
-Python's dates come from the clock the personality answers for Linux programs, `mk_time_millis` (`now_ms` in `userland/capsule_linux/src/linux/call/clock.rs:37-46`). The kernel anchors that clock at boot to the time in the [boot handoff](../overview/glossary-amnesic-boot.md#boot-handoff), or to the hardware clock when the handoff carries none (`resolve_epoch_ms` in `src/sys/clock/core/init.rs:39-47`). The loader fills the handoff from the firmware's `GetTime`, read as UTC (`get_uefi_time_epoch` in `nonos-bootloader/src/handoff/timing.rs:24-48`). On the desktop image, with no network time, a wrong firmware clock breaks Python's certificate checks too.
+The dates of Python come from the clock the personality answers for Linux programs, `mk_time_millis` (`now_ms` in `userland/capsule_linux/src/linux/call/clock.rs:37-46`). The kernel anchors that clock at boot to the time in the [boot handoff](../overview/glossary-amnesic-boot.md#boot-handoff), or to the hardware clock when the handoff carries none (`resolve_epoch_ms` in `src/sys/clock/core/init.rs:39-47`). The loader fills the handoff from the firmware `GetTime`, read as UTC (`get_uefi_time_epoch` in `nonos-bootloader/src/handoff/timing.rs:24-48`). On the desktop image, with no network time, a wrong firmware clock breaks the certificate of Python checks too.
 
 ## The unauthenticated path
 
 `stream::connect_unauthenticated` and `server_complete_unauthenticated` finish a handshake without `verify_chain` (`server_complete_unauthenticated` in `userland/nonos_tls/src/server_complete/entry.rs:35-42`). CertificateVerify and Finished are still checked, so the peer proves it holds the key of the leaf it sent. Nothing ties that key to a name: the caller must do that itself (`settle` in `userland/nonos_tls/src/stream/settle.rs:29-49`).
 
-`net.anon` is the only caller, for links to relays of the Tor network, whose certificates are not expected to chain to a public root (`connect_unauthenticated` in `userland/nonos_tls/src/stream/connect.rs:33-37`). The SNI it sends is the relay's own address, so no fixed name marks a NONOS client (`userland/capsule_net_anon/src/link/open.rs:45-52`, `connect_unauthenticated`). After the handshake, `bind` reads the relay's CERTS cell. It checks that the identity key the consensus published signed a signing key, that the signing key certifies the SHA-256 of exactly the TLS leaf this handshake received, and that neither certificate has expired (`bind` in `userland/capsule_net_anon/src/link/bind/verify.rs:26-57`).
+`net.anon` is the only caller, for links to relays of the Tor network, whose certificates are not expected to chain to a public root (`connect_unauthenticated` in `userland/nonos_tls/src/stream/connect.rs:33-37`). The SNI it sends is the address of the relay, so no fixed name marks a NONOS client (`userland/capsule_net_anon/src/link/open.rs:45-52`, `connect_unauthenticated`). After the handshake, `bind` reads the CERTS cell of the relay. It checks that the identity key the consensus published signed a signing key, that the signing key certifies the SHA-256 of exactly the TLS leaf this handshake received, and that neither certificate has expired (`bind` in `userland/capsule_net_anon/src/link/bind/verify.rs:26-57`).
 
-`net.anon` also carries the only TLS 1.2 client among the NONOS capsules, `tls12`; Linux programs built on OpenSSL bring their own. It is tried once, on a fresh connection, only when a relay answers the TLS 1.3 hello with `handshake_failure` (40) or `protocol_version` (70) (`refuses_tls13` in `userland/capsule_net_anon/src/link/fallback.rs:18-30`). It offers ECDHE over P-256 with ChaCha20-Poly1305 or AES-256-GCM, refuses a server whose random carries the TLS 1.3 downgrade mark, and binds the relay's certificate through the same CERTS cell (`userland/capsule_net_anon/src/link/tls12/mod.rs:18-60`, `Tls12Error`). `nonos_tls` itself has no downgrade path.
+`net.anon` also carries the only TLS 1.2 client among the NONOS capsules, `tls12`; Linux programs built on OpenSSL bring their own. It is tried once, on a fresh connection, only when a relay answers the TLS 1.3 hello with `handshake_failure` (40) or `protocol_version` (70) (`refuses_tls13` in `userland/capsule_net_anon/src/link/fallback.rs:18-30`). It offers ECDHE over P-256 with ChaCha20-Poly1305 or AES-256-GCM, refuses a server whose random carries the TLS 1.3 downgrade mark, and binds the certificate of the relay through the same CERTS cell (`userland/capsule_net_anon/src/link/tls12/mod.rs:18-60`, `Tls12Error`). `nonos_tls` itself has no downgrade path.
 
 ## What it does not do
 
@@ -197,7 +197,7 @@ Python's dates come from the clock the personality answers for Linux programs, `
 
 ## Tests
 
-`userland/tls_proofs` is the [proof crate](../overview/glossary-peer-list.md#proof-crate) for this client. It compiles the crate's own source files by `#[path]` (`userland/tls_proofs/src/modules_cert.rs:19-23`, `cert_at`), and its stand-in libc answers crypto calls with the crypto capsule's own handlers (`userland/tls_proofs/shim/src/server.rs:19-23`, `dispatch`). Its inputs are the RFC 8448 handshake trace, a chain served by a re-signing gateway, a server played in `userland/tls_proofs/src/tests/fake_server.rs`, and a certificate and hello shape taken from a live relay of the Anyone network, which `net.anon` joined before it moved to Tor.
+`userland/tls_proofs` is the [proof crate](../overview/glossary-peer-list.md#proof-crate) for this client. It compiles the source files of the crate by `#[path]` (`userland/tls_proofs/src/modules_cert.rs:19-23`, `cert_at`), and its stand-in libc answers crypto calls with the handlers of the crypto capsule (`userland/tls_proofs/shim/src/server.rs:19-23`, `dispatch`). Its inputs are the RFC 8448 handshake trace, a chain served by a re-signing gateway, a server played in `userland/tls_proofs/src/tests/fake_server.rs`, and a certificate and hello shape taken from a live relay of the Anyone network, which `net.anon` joined before it moved to Tor.
 
 Among its tests:
 
@@ -208,7 +208,7 @@ Among its tests:
 - `the_hello_offers_tls13_alone` (`userland/tls_proofs/src/tests/tls13/only.rs:40-41`).
 - `a_key_update_ends_the_session_and_a_ticket_does_not` (`userland/tls_proofs/src/tests/stream_records.rs:79`).
 
-`cargo test` in the crate runs 166 tests on this tree, all passing. Two more compile only behind a feature, because they need the network or a TLS 1.2 server: `live_relays_complete_the_handshake` under `live-relays` (`userland/tls_proofs/src/tests/live_relay.rs:46-48`) and `record_openssl_tls12` under `record-fixtures` (`userland/tls_proofs/src/tests/tls13/record.rs:21-25`, `userland/tls_proofs/Cargo.toml:33-37`). The fuzz workflow runs two targets on it, `tls_cert` and `tls_record` (`.github/workflows/fuzz.yml:45-49`). `net.anon`'s TLS 1.2 client has its own crate, `userland/anon_tls12_proofs`, which replays handshakes recorded from an OpenSSL server; `proofs-anon_tls12_proofs` passed with 34 tests.
+`cargo test` in the crate runs 166 tests on this tree, all passing. Two more compile only behind a feature, because they need the network or a TLS 1.2 server: `live_relays_complete_the_handshake` under `live-relays` (`userland/tls_proofs/src/tests/live_relay.rs:46-48`) and `record_openssl_tls12` under `record-fixtures` (`userland/tls_proofs/src/tests/tls13/record.rs:21-25`, `userland/tls_proofs/Cargo.toml:33-37`). The fuzz workflow runs two targets on it, `tls_cert` and `tls_record` (`.github/workflows/fuzz.yml:45-49`). `net.anon` TLS 1.2 client has its own crate, `userland/anon_tls12_proofs`, which replays handshakes recorded from an OpenSSL server; `proofs-anon_tls12_proofs` passed with 34 tests.
 
 To run the TLS tests on a build machine:
 

@@ -9,7 +9,7 @@ such a boot the file store refuses to keep a file with `EACCES` and writes
 `[VFS] refused persist: amnesic boot` through `mk_debug`. A write of all zeros,
 an empty one included, is taken only as a withdrawal (`keep`,
 `userland/capsule_vfs/src/server/handlers/persist_rule.rs`): it replaces a
-record the disk already holds, at that record's length, and a name the disk
+record the disk already holds, at the length of that record, and a name the disk
 does not hold is never added (`withdraw`,
 `userland/capsule_vfs/src/blk/store_withdraw.rs`). The replacement zeroes the
 extent the old record leaves (`userland/capsule_vfs/src/blk/store_replace.rs`). Removing a store entry is refused
@@ -31,10 +31,10 @@ changed, and exits 1 when there is one (`added`,
 
 The tool reads at most 64 rows and stops with `<image>: <n> entries, above 64`
 when the table holds more (`MAX`, `tools/nonos-amnesic-check:29-40`). The store
-format allows 512, and the comment beside that limit puts the image's store at
+format allows 512, and the comment beside that limit puts the store of the image at
 some 220 entries (`MAX_ENTRIES`,
 `userland/nonos_disk_map/src/container.rs:35-41`). The QEMU disk packs the Linux
-userland: 19 programs at four files each, 76 rows before Perl's and Tcl's
+userland: 19 programs at four files each, 76 rows before Perl and Tcl
 library files (`LINUX_USERLAND_STORE_ENTRIES`,
 `userland/linux_userland/Userland.mk:135-138`,
 `userland/linux_userland/Userland.mk:153-181`), so by the code the check stops
@@ -69,14 +69,14 @@ on the data disk `tools/nonos-qemu` lays the store on, for
 `NONOS_AMNESIC_SETTLE` seconds (120 by default) on the disk, system partition
 and variable store exactly as the first boot left them (`tools/nonos-qemu
 --keep-machine`; without it nonos-qemu lays a fresh partition and a fresh
-store on every boot, which once erased the first boot's writes before they
+store on every boot, which once erased the first boot writes before they
 were judged). That catches a write left for shutdown, or for the next boot to
 find. After each boot, not only the last, it compares with what went in:
 
 - the data disk, byte for byte, naming every changed sector;
 - the EFI system partition, which QEMU serves read-write from a directory,
   path for path and file for file;
-- the firmware's variable store, variable by variable, with
+- the variable store of the firmware, variable by variable, with
   `tools/nonos-efi-vars`.
 
 `tools/nonos-efi-vars` refuses a store that is not an edk2 NV-data volume
@@ -87,9 +87,9 @@ always writes some. A changed variable passes only when it is one of the exact
 
 - the variable error flag, the iSCSI attempt order and `Attempt N`, memory type
   statistics, the DHCPv6 client id and the monotonic counter;
-- the per-NIC IPv4 and IPv6 records, named for the NIC's own address
+- the per-NIC IPv4 and IPv6 records, named for the address of the NIC
   (`--nic-mac`);
-- the boot manager's `Boot####`, `BootOrder`, `Key####`, `ConIn`, `ConOut`,
+- the boot manager `Boot####`, `BootOrder`, `Key####`, `ConIn`, `ConOut`,
   `ErrOut`, `Lang`, `PlatformLang` and `Timeout`.
 
 `BootNext` is not allowed: it picks the next boot, and the firmware only ever
@@ -97,16 +97,15 @@ deletes it.
 
 A verdict names the boot it fell on, `main` or `settle`, and a write by the
 first boot shows under both. `scripts/amnesic_boot_check_selftest.sh` puts the
-check to a stand-in machine (`scripts/amnesic_standin.py`, nonos-qemu's own
-`disk.prepare` and `disk.vars_store`, and a variable store a real first boot
-left, `scripts/testdata/ovmf-vars-first-boot.fd.gz`, under this flake's OVMF):
+check to a stand-in machine (`scripts/amnesic_standin.py`, the `disk.prepare` of nonos-qemu and `disk.vars_store`, and a variable store a real first boot
+left, `scripts/testdata/ovmf-vars-first-boot.fd.gz`, under this flake OVMF):
 no write passes; a write to the partition, the disk or the variable store by
 the first boot fails under both names; one by the second boot fails under its
 own. Mutants: the first boot not judged, the second on a fresh machine, the
 store never kept. Each is caught. Run it inside `nix develop`.
 
 The serial log of each boot must show the disk driver up and the store answered
-from the loader's copy of this disk (`[STORE] the loader's copy of the
+from the loader copy of this disk (`[STORE] the loader copy of the
 store`), or the run is a gap. An idle amnesic boot reads nothing from the disk
 itself, because the copy answers every read, and keeps no disk until a write
 asks for one. So the check shows that the disk is reachable, not that it was
@@ -118,11 +117,11 @@ changed, 2 a gap.
 
 - a firmware first boot and a later one, both passing;
 - a NONOS-named and an unknown variable, both failing;
-- a near name, another NIC's record, `Attempt 0` and `BootNext`, all failing;
+- a near name, the record of another NIC, `Attempt 0` and `BootNext`, all failing;
 - another volume type, another store format, an unhealthy store and an empty
   after-store, all unreadable.
 
 Five mutants are each caught: the volume type unchecked, `BootNext` allowed,
-any NIC's record allowed, an empty after-store judged, and the store's health
-unchecked. The flake's `static-abi` check runs the self-test.
+the record of any NIC allowed, an empty after-store judged, and the store health
+unchecked. The flake `static-abi` check runs the self-test.
 

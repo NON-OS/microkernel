@@ -1,6 +1,6 @@
 # USB HID and input
 
-The input drivers: usb_hid, i2c_hid, i2c_pci and ps2_input. The kernel's
+The input drivers: usb_hid, i2c_hid, i2c_pci and ps2_input. The kernel
 input capabilities (who may post to and drain the keystroke ring) are in
 kernel-grants-and-ipc.md. Index and notation: README.md.
 
@@ -9,8 +9,8 @@ kernel-grants-and-ipc.md. Index and notation: README.md.
 IPC-only USB HID class driver above driver.xhci0: boot keyboards and mice, hubs, and a QEMU-tablet decode for any other HID interface. Paths under userland/capsule_driver_usb_hid/src/ unless they start with src/ or userland/.
 
 - **medium**, was high (no reader exists: the endpoint is kernel-only and the kernel never calls the op) `hid/keyboard/push_key.rs:53`: the first 64 key events after boot, with their ASCII bytes, stay in a queue nothing drains. -> D4
-- **medium**, was high (no privilege gain: a hostile device can declare a boot mouse anyway) `descriptors/binding.rs:44`: every non-boot HID interface is decoded with the QEMU tablet's fixed layout, so a gamepad or UPS holds buttons down and moves the pointer. -> D4
-- **medium** `orchestrator/poll/feed_report.rs:33`: one keyboard and one mouse state are shared by every bound device, so a second keyboard's idle report releases the first one's keys. -> D4
+- **medium**, was high (no privilege gain: a hostile device can declare a boot mouse anyway) `descriptors/binding.rs:44`: every non-boot HID interface is decoded with the fixed layout of the QEMU tablet, so a gamepad or UPS holds buttons down and moves the pointer. -> D4
+- **medium** `orchestrator/poll/feed_report.rs:33`: one keyboard and one mouse state are shared by every bound device, so the idle report of a second keyboard releases the keys of the first one. -> D4
 - **medium** `orchestrator/enumerate/forget.rs:39`: unplugging a keyboard with a key held repeats that key for up to 30 s and never posts KEY_UP. -> D4
 - **medium** `server/dispatch.rs:25`: keystroke-injection (OP_FEED_*) and keystroke-readback (OP_POLL_KEYS) ops stay in the production build. -> D4
 - **medium** `orchestrator/enumerate/attach_child.rs:41`: a flapping or hostile hub stalls all USB input for seconds on every rescan. -> wave 4
@@ -18,7 +18,7 @@ IPC-only USB HID class driver above driver.xhci0: boot keyboards and mice, hubs,
 - **medium** `orchestrator/binding.rs:24`: no keyboard LED output reports, so Caps Lock state is invisible at a password prompt. -> wave 4
 - **medium** `server/pump_once.rs:25`: every endpoint is polled over IPC about 1000 times a second, and there is no suspend. -> wave 4
 - InputSource also lets this capsule drain every keystroke: see kernel-grants-and-ipc.md, authority_broker.rs:72 (high, was medium, K8).
-- low: `orchestrator/poll/drain_endpoint.rs:32` drain loop has no per-pass cap; `xhci/call.rs:53` xHCI replies not matched to their request; kernel mirror client out of sync, since resolved: its probe call is gone, and it now sends only `OP_HEALTHCHECK` and `OP_GET_STATE`, whose codes match the driver's (`src/userspace/capsule_driver_usb_hid/protocol/ops.rs:17-22`); `userland/capsule_driver_usb_hid/README.md:244` README contradicts the code; `descriptors/parse.rs:24` file over 75 lines.
+- low: `orchestrator/poll/drain_endpoint.rs:32` drain loop has no per-pass cap; `xhci/call.rs:53` xHCI replies not matched to their request; kernel mirror client out of sync, since resolved: its probe call is gone, and it now sends only `OP_HEALTHCHECK` and `OP_GET_STATE`, whose codes match the driver (`src/userspace/capsule_driver_usb_hid/protocol/ops.rs:17-22`); `userland/capsule_driver_usb_hid/README.md:244` README contradicts the code; `descriptors/parse.rs:24` file over 75 lines.
 
 ## capsule_driver_i2c_hid: partial
 
@@ -26,7 +26,7 @@ HID-over-I2C touchpad class driver over driver.i2c_pci0, with a gesture engine. 
 
 - **medium** `input/poll/cycle.rs:56`: a device that is neither touch nor mouse (an I2C keyboard, a sensor hub) is decoded as a mouse by a byte heuristic, so Ctrl clicks and key codes move the pointer. -> wave 4
 - **medium** `hid/report_desc/decode/decode_touch.rs:40`: unchecked u32 arithmetic on descriptor-derived bit offsets; wraps in release, panics with overflow checks on. -> wave 4
-- **medium** `hid/probe/scan.rs:30`: with no pad found, it writes register pointers to eight bus addresses every 0.5 s forever, which rewrites GPIO expanders at 0x20 and 0x24. -> wave 4 (D2's address bound in i2c_pci would refuse it)
+- **medium** `hid/probe/scan.rs:30`: with no pad found, it writes register pointers to eight bus addresses every 0.5 s forever, which rewrites GPIO expanders at 0x20 and 0x24. -> wave 4 (the address of D2 bound in i2c_pci would refuse it)
 - **medium** `hid/report_desc/parse/walk.rs:48`: the report-descriptor walker mis-lays out legal descriptors (offsets reset per Report ID, no Push/Pop, usage ranges ignored). -> wave 4
 - **medium** `server/runner/run.rs:26`: where no GPIO doorbell is mapped, the input register is read every 2 ms forever. -> wave 4
 - **medium** `hid/power/wake.rs:44`: no suspend or resume, and a device reset is not detected. -> wave 4
