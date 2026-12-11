@@ -19,7 +19,7 @@
 //! screen fills.
 
 use super::draw::{draw_char, fill_rect, scale, scroll_up};
-use super::state::{BAND_PITCH, DISPLAY_ENABLED, LOG_Y, MIN_LOG_Y};
+use super::state::{BAND_PITCH, LOG_Y, MIN_LOG_Y};
 use crate::kernel_core::init::framebuffer::{drawable, KernelFramebuffer};
 use core::sync::atomic::Ordering;
 
@@ -27,7 +27,10 @@ const LINE_H: u32 = 18;
 const MSG_COLOR: u32 = 0x00C8D0D8;
 
 pub(super) fn write_line(tag: &str, msg: &str, color: u32) {
-    if !DISPLAY_ENABLED.load(Ordering::Acquire) {
+    // Only once the log has taken the panel (init::take_screen): before, its
+    // rows are not set, and the panel console of a NONOS loader draws the
+    // line from serial in its place.
+    if !super::has_screen() {
         return;
     }
     let Some(draw) = drawable() else {
