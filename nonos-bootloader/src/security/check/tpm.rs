@@ -15,16 +15,26 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::log::logger::{log_debug, log_info};
+use crate::security::check::measured_rule::{measured, Tcg2State};
+use crate::security::tpm_extend::active::tcg2_state;
 use crate::security::{extend_pcr_measurement, PCR_BOOTLOADER};
 use uefi::prelude::*;
 
+/// Measured boot is active only as measured_rule.rs says: the probe went in,
+/// SHA-256 is an active bank and a crypto-agile event log is kept. A TPM that
+/// only answers the probe no longer reads as ACTIVE (NKA-2026-068).
 pub fn check_measured_boot(st: &mut SystemTable<Boot>) -> bool {
     let test_data = b"NONOS:TPM:PROBE:v1";
-    if extend_pcr_measurement(st, PCR_BOOTLOADER, test_data) {
-        log_info("security", "TPM 2.0 measured boot available");
-        true
-    } else {
+    if !extend_pcr_measurement(st, PCR_BOOTLOADER, test_data) {
         log_debug("security", "TPM 2.0 not available");
-        false
+        return false;
     }
+    let none = Tcg2State { banks: None, agile_log: false };
+    let state = tcg2_state(st.boot_services()).unwrap_or(none);
+    if measured(true, &state) {
+        log_info("security", "TPM 2.0 measured boot active: SHA-256 bank and event log");
+        return true;
+    }
+    log_info("security", "TPM 2.0 answers, but no SHA-256 bank or event log: not measuring");
+    false
 }
