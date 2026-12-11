@@ -75,3 +75,24 @@ fn the_whole_city_from_far_back_and_halfway_in() {
         png::save(&format!("{name}_1280x720"), &px, 1280);
     }
 }
+
+#[test]
+fn agents_at_their_doors_close_up() {
+    let city = neon_city();
+    let now = city.t_ms + 60_000;
+    let a = &city.agents[3];
+    let at = city_neon::crowd::door(&city, a.building, a.id, now);
+    let px = shot(&city, now, at, 0, (1280, 720), 4);
+    png::save("neon_agents_1280x720", &px, 1280);
+}
+
+#[test]
+fn an_agent_walking_the_street() {
+    let city = neon_city();
+    let i = (0..city.agents.len()).max_by_key(|&i| city.agents[i].moved_ms).expect("agents");
+    let now = city.agents[i].moved_ms + 1500;
+    let p = city_neon::crowd::crowd(&city, now)[i];
+    assert_eq!(p.doing, city_neon::crowd::Doing::Walking);
+    let px = shot(&city, now, p.at, 0, (1280, 720), 4);
+    png::save("neon_walking_1280x720", &px, 1280);
+}
