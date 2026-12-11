@@ -26,6 +26,9 @@ mod capsule_verify_same_tests;
 #[path = "dev_root_code_tests.rs"]
 #[cfg(test)]
 mod dev_root_code_tests;
+/// Which kept exit status goes when the log is full (NKA-2026-047).
+#[path = "reap_evict/mod.rs"]
+pub mod reap_evict;
 /// One SMMU stream, one domain (NKA-2026-081).
 #[path = "smmu_stream/mod.rs"]
 pub mod smmu_stream;

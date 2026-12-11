@@ -17,35 +17,36 @@
 //! Exit statuses that outlive the process control block.
 
 use alloc::collections::BTreeMap;
+use alloc::vec::Vec;
 use spin::Mutex;
 
+use super::reap_evict::{evictee, Kept};
 use crate::process::core::Pid;
 
 /// pid -> (parent, status, the order it was kept in, that of whether a thread).
 static REAP_LOG: Mutex<BTreeMap<Pid, (Pid, i32, u64, bool)>> = Mutex::new(BTreeMap::new());
 static KEPT: core::sync::atomic::AtomicU64 = core::sync::atomic::AtomicU64::new(0);
-const REAP_LOG_CAP: usize = 64;
 
-/// Keep `pid` status for its parent, evicting to stay inside the cap. An
-/// install or removal init ran with this pid is marked finished here too.
+/// Keep `pid` status for its parent, evicting by reap_evict.rs to stay
+/// inside the caps. An install or removal init ran with this pid is marked
+/// finished here too.
 ///
-/// Full, it lets go of a thread status before those of a process, the one kept
-/// longest first. It used to drop the lowest pid: the threads of a process take
-/// pids above its own, so a child whose workers ended just before it was the
-/// first to go, and the MkWait of its parent found no child (the upstream std test
-/// shared_chan_stress, on a boot).
+/// The status of a thread goes before those of a process, the one kept longest first,
+/// and only from the parent that is over its share, or from the whole log
+/// when that is full. It used to drop the lowest pid: a process threads
+/// take pids above its own, so a child whose workers ended just before it
+/// was the first to go, and the MkWait of its parent found no child (the upstream
+/// std test shared_chan_stress, on a boot). Then any 64 later exits anywhere
+/// pushed the child of a waiting parent out (NKA-2026-047).
 pub(super) fn record(pid: Pid, parent: Pid, code: i32, thread: bool) {
     #[cfg(feature = "microkernel-setup-wizard")]
     super::kept::note(pid, code);
     crate::userspace::init::install_ended(pid, code);
     let order = KEPT.fetch_add(1, core::sync::atomic::Ordering::Relaxed);
     let mut log = REAP_LOG.lock();
-    if log.len() >= REAP_LOG_CAP && !log.contains_key(&pid) {
-        let evict = log
-            .iter()
-            .min_by_key(|(_, &(_, _, kept, was_thread))| (!was_thread, kept))
-            .map(|(&p, _)| p);
-        if let Some(p) = evict {
+    if !log.contains_key(&pid) {
+        let kept: Vec<Kept> = log.iter().map(|(&p, &(par, _, at, th))| (p, par, at, th)).collect();
+        if let Some(p) = evictee(&kept, parent) {
             log.remove(&p);
         }
     }

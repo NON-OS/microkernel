@@ -32,6 +32,7 @@ mod park;
 mod pending;
 pub mod postmortem;
 mod purge;
+mod reap_evict;
 mod reap_log;
 mod reclaim;
 mod stop_elsewhere;
