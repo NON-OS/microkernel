@@ -37,6 +37,7 @@ pub fn machine() -> SecurityContext {
         key_count: 2,
         measured_boot_active: true,
         tpm_counter_ok: true,
+        umip_available: Some(true),
     }
 }
 

@@ -18,6 +18,7 @@
 //! the countdown changes only the footer, and a frame is the same each time.
 
 use boot_screen_proofs::bootmenu::{default_entry, step, ENTRY_COUNT};
+use boot_screen_proofs::display::ink::palette::BAD;
 use boot_screen_proofs::screen::Shot;
 use boot_screen_proofs::security::SecurityContext;
 
@@ -33,6 +34,22 @@ fn the_menu_fits_every_mode() {
         let (shot, footer) = framed(w, h, default_entry(), 10, &sec);
         save("menu", &shot);
         assert_fits("menu", &shot, footer);
+    }
+}
+
+#[test]
+fn missing_umip_adds_red_without_changing_the_menu_layout() {
+    let available = machine();
+    let missing = SecurityContext { umip_available: Some(false), ..available.clone() };
+    let red = |shot: &Shot| {
+        shot.px.iter().filter(|&&pixel| pixel & 0x00FF_FFFF == BAD & 0x00FF_FFFF).count()
+    };
+    for (w, h) in MODES {
+        let (supported, supported_footer) = framed(w, h, default_entry(), 10, &available);
+        let (warning, warning_footer) = framed(w, h, default_entry(), 10, &missing);
+        assert_eq!(warning_footer, supported_footer);
+        assert_fits("menu, UMIP unavailable", &warning, warning_footer);
+        assert!(red(&warning) > red(&supported), "{w}x{h}: UMIP must be marked red");
     }
 }
 
