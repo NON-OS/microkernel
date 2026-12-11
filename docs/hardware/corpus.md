@@ -49,14 +49,21 @@ region it holds no grant for. A table taken here can still meet different
 answers on its machine.
 
 The default budgets (`ExecLimits::DEFAULT`) are the ones every DSDT loads
-under. A first run of the replay stopped 319 of 661 DSDTs with
-`aml-budget`. The cause was the replay host, not the budget. Its Global Lock
-answered every take with the new word, which by the `Host` contract means the
-take was lost, so each `Lock` field waited out the time budget. With the word
-kept as a compare-and-swap, all 661 load at the same limits.
-`tests/lock_word.rs` shows both figures on the ASRock H170 Pro4S DSDT in the
-committed subset: `aml-budget` under the old answer, loaded under the kept
-word.
+under. A first run of the replay stopped 319 DSDTs with `aml-budget`. The
+cause was the replay host, not the budget. Its Global Lock answered every take
+with the new word, which by the `Host` contract means the take was lost, so
+each `Lock` field waited out the time budget. With the word kept as a
+compare-and-swap, every DSDT loads at the same limits.
+
+`examples/budget_census.rs` gives both figures from one run, loading each
+DSDT alone under the old answer (`src/lost_take.rs`) and under the kept word.
+The command is
+`cargo run --release --example budget_census -- target/acpi-corpus`, run in
+`userland/acpi_replay_proofs` on the corpus `nonos-ci/acpi-replay.sh` makes.
+On this branch at the commit that adds the example, it printed: 662 DSDTs, 319
+stop at the budget under the old answer and 0 under the kept word.
+`tests/lock_word.rs` pins the same pair on the ASRock H170 Pro4S DSDT in the
+committed subset.
 
 Then every prefix of every fixed table goes to its decoder as a slice of
 exactly that many bytes, while the length field of the header still claims the

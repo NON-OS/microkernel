@@ -11,6 +11,7 @@ pub mod aml;
 pub mod corpus;
 pub mod hardware;
 pub mod kernel;
+pub mod lost_take;
 pub mod outcome;
 pub mod pci;
 pub mod pci_summary;

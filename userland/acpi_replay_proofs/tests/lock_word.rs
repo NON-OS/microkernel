@@ -3,17 +3,17 @@
 //! the Host contract of nonos_aml says: it returns the word found, which equals
 //! `old` only when `new` was stored. Answering with `new` instead tells the
 //! interpreter every take failed, and a Lock field then waits out the whole
-//! time budget: on the full corpus that stopped 319 of 661 DSDTs with
+//! time budget: on the full corpus that stopped 319 of 662 DSDTs with
 //! aml-budget at the default limits. With the word kept honestly, every DSDT
 //! loads at those same limits, so the budget was never what stopped them.
 
 use nonos_aml::arena::Limits;
 use nonos_aml::error::ErrorKind;
-use nonos_aml::exec::{ExecLimits, Host, Machine, RegionAccess};
+use nonos_aml::exec::{ExecLimits, Host, Machine};
 use nonos_aml::load::Aml;
-use nonos_aml::object::Object;
 
 use acpi_replay_proofs::aml::NoHardware;
+use acpi_replay_proofs::lost_take::LostTake;
 
 const OWNED: u32 = 1 << 1;
 
@@ -37,52 +37,6 @@ fn every_committed_dsdt_loads_within_the_default_budget() {
         let dsdt: Vec<Vec<u8>> = m.tables.iter().filter(|t| t.sig == "DSDT").map(|t| t.bytes.clone()).collect();
         let out = acpi_replay_proofs::aml::load(&dsdt);
         assert!(out.iter().all(|o| o.kind() == "taken"), "{}: {out:?}", m.name);
-    }
-}
-
-/// The replay host as it was: every answer the same but the lock word,
-/// which came back as `new`, so each take looked lost.
-struct LostTake(NoHardware);
-
-impl Host for LostTake {
-    fn sleep(&mut self, ms: u64) {
-        self.0.sleep(ms)
-    }
-    fn stall(&mut self, us: u64) {
-        self.0.stall(us)
-    }
-    fn timer(&mut self) -> u64 {
-        self.0.timer()
-    }
-    fn debug(&mut self, v: &Object) {
-        self.0.debug(v)
-    }
-    fn fatal(&mut self, k: u8, c: u32, a: u64) {
-        self.0.fatal(k, c, a)
-    }
-    fn region_read(&mut self, a: &RegionAccess<'_>) -> Option<u64> {
-        self.0.region_read(a)
-    }
-    fn region_write(&mut self, a: &RegionAccess<'_>, v: u64) -> bool {
-        self.0.region_write(a, v)
-    }
-    fn transaction(&mut self, a: &RegionAccess<'_>, c: [u8; 3], w: Option<&[u8]>, d: &mut Vec<u8>) -> bool {
-        self.0.transaction(a, c, w, d)
-    }
-    fn gpio(&mut self, c: &[u8], p: u32, n: u32, w: Option<u64>) -> Option<u64> {
-        self.0.gpio(c, p, n, w)
-    }
-    fn table(&mut self, s: &[u8], o: &[u8], t: &[u8]) -> Option<Vec<u8>> {
-        self.0.table(s, o, t)
-    }
-    fn admit_table(&mut self, b: &[u8]) -> bool {
-        self.0.admit_table(b)
-    }
-    fn lock_word(&mut self, _: u32, new: u32) -> Option<u32> {
-        Some(new)
-    }
-    fn lock_released(&mut self) {
-        self.0.lock_released()
     }
 }
 
