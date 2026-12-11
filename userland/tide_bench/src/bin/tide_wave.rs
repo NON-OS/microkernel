@@ -57,11 +57,12 @@ fn main() {
         hooks: Hooks::default(),
     };
     println!(
-        "model {} layers, {} units, largest {:.1} MiB, class {:?}",
+        "model {} layers, {} units, largest {:.1} MiB, class {:?} threads {}",
         cfg.n_layer,
         plan.units.len(),
         plan.max_unit as f64 / 1048576.0,
-        t.kernels.class
+        t.kernels.class,
+        pool.count()
     );
 
     let mut kvs: Vec<KvCache> = (0..n).map(|_| KvCache::f16(&cfg)).collect();

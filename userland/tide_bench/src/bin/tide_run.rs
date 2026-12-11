@@ -110,7 +110,7 @@ fn main() {
     };
     let ids: Vec<String> = out.iter().map(u32::to_string).collect();
     println!("out {}", ids.join(" "));
-    println!("class {:?}", kernels.class);
+    println!("class {:?} threads {}", kernels.class, threads.count());
     println!(
         "prefill {} tokens {:.3}s ({:.1} tok/s); decode {} tokens {:.3}s ({:.2} tok/s)",
         prompt.len(),

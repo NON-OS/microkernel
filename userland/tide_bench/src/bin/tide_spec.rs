@@ -50,6 +50,7 @@ fn main() {
         (arg(&args, 3, 1), arg(&args, 4, 1), arg(&args, 5, 0), arg(&args, 6, 4));
     let pool = Threads::new(threads).unwrap_or_else(|e| fail(e));
     let kern = tide_bench::best();
+    println!("class {:?} threads {}", kern.class, pool.count());
     let (cfg, refs, plan, mut io) = Open::open(Path::new(&args[1])).unwrap_or_else(|e| fail(e));
     let (d, dcfg, drefs, dsha) = drafts::open(&args[2], &args[1]).unwrap_or_else(|e| fail(e));
     let dstore = Whole { file: &d.file };

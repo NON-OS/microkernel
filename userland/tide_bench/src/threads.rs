@@ -48,6 +48,7 @@ impl Park for Sleep {
 
 pub struct Threads {
     crew: Arc<Crew<Sleep>>,
+    count: usize,
 }
 
 impl Threads {
@@ -62,7 +63,12 @@ impl Threads {
                 .map_err(|e| format!("worker {i}: {e}"))?;
             crew.joined();
         }
-        Ok(Threads { crew })
+        Ok(Threads { crew, count: n.max(1) })
+    }
+
+    /// The threads the pool runs on, this one included.
+    pub fn count(&self) -> usize {
+        self.count
     }
 }
 
