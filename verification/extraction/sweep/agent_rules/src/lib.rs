@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! Extraction root for `userland/agent_graph/src/rules.rs`, the rules the
+//! Extraction root for `userland/agent_graph/src/rules/`, the rules the
 //! forge runs for every write a coder makes and every merge, and `state.rs`,
 //! the moves a task may make, which the replay holds every log to. The forwarding
 //! functions exist because a Charon entry point names a crate-root item; they
@@ -7,7 +7,7 @@
 
 extern crate alloc;
 
-#[path = "../../../../../userland/agent_graph/src/rules.rs"]
+#[path = "../../../../../userland/agent_graph/src/rules/mod.rs"]
 pub mod rules;
 
 #[path = "../../../../../userland/agent_graph/src/state.rs"]

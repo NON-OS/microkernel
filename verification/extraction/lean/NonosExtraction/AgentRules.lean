@@ -14,118 +14,129 @@ set_option maxRecDepth 2048
 
 namespace nonos_x_agent_rules
 
-/-- [nonos_x_agent_rules::rules::under]: loop body 0:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 40:4-47:1
+/-- [nonos_x_agent_rules::rules::guard::LOOP_LIMIT]
+    Source: 'src/../../../../../userland/agent_graph/src/rules/guard.rs', lines 21:0-21:29
+    Visibility: public -/
+@[global_simps, irreducible] def rules.guard.LOOP_LIMIT : Std.U8 := 2#u8
+
+/-- [nonos_x_agent_rules::rules::guard::same]: loop body 0:
+    Source: 'src/../../../../../userland/agent_graph/src/rules/guard.rs', lines 26:4-33:1
     Visibility: public -/
 @[rust_loop_body]
-def rules.under_loop.body
-  (path : Slice Std.U8) (folder : Slice Std.U8) (i : Std.Usize) :
+def rules.guard.same_loop.body
+  (a : Array Std.U8 32#usize) (b : Array Std.U8 32#usize) (i : Std.Usize) :
   Result (ControlFlow Std.Usize Bool)
   := do
-  let i1 := Slice.len folder
-  if i < i1
+  if i < 32#usize
   then
-    let i2 ← Slice.index_usize path i
-    let i3 ← Slice.index_usize folder i
-    if i2 != i3
+    let i1 ← Array.index_usize a i
+    let i2 ← Array.index_usize b i
+    if i1 != i2
     then ok (done false)
-    else let i4 ← i + 1#usize
-         ok (cont i4)
-  else
-    let i2 := Slice.len path
-    let i3 := Slice.len folder
-    if i2 = i3
-    then ok (done true)
-    else
-      let i4 := Slice.len folder
-      let i5 ← Slice.index_usize path i4
-      ok (done (i5 = 47#u8))
+    else let i3 ← i + 1#usize
+         ok (cont i3)
+  else ok (done true)
 
-/-- [nonos_x_agent_rules::rules::under]: loop 0:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 40:4-47:1
+/-- [nonos_x_agent_rules::rules::guard::same]: loop 0:
+    Source: 'src/../../../../../userland/agent_graph/src/rules/guard.rs', lines 26:4-33:1
     Visibility: public -/
 @[rust_loop]
-def rules.under_loop
-  (path : Slice Std.U8) (folder : Slice Std.U8) (i : Std.Usize) :
+def rules.guard.same_loop
+  (a : Array Std.U8 32#usize) (b : Array Std.U8 32#usize) (i : Std.Usize) :
   Result Bool
   := do
   loop
-    (fun i1 => rules.under_loop.body path folder i1)
+    (fun i1 => rules.guard.same_loop.body a b i1)
     i
 
-/-- [nonos_x_agent_rules::rules::under]:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 35:0-47:1
-    Visibility: public -/
-def rules.under
-  (path : Slice Std.U8) (folder : Slice Std.U8) : Result Bool := do
-  let i := Slice.len path
-  let i1 := Slice.len folder
-  if i < i1
-  then ok false
-  else rules.under_loop path folder 0#usize
-
-/-- [nonos_x_agent_rules::rules::under_any]: loop body 0:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 52:4-59:1
-    Visibility: public -/
-@[rust_loop_body]
-def rules.under_any_loop.body
-  (path : Slice Std.U8) (sealed : Slice (alloc.vec.Vec Std.U8)) (i : Std.Usize)
-  :
-  Result (ControlFlow Std.Usize Bool)
-  := do
-  let i1 := Slice.len sealed
-  if i < i1
-  then
-    let v ← Slice.index_usize sealed i
-    let s := alloc.vec.Vec.deref v
-    let b ← rules.under path s
-    if b
-    then ok (done true)
-    else let i2 ← i + 1#usize
-         ok (cont i2)
-  else ok (done false)
-
-/-- [nonos_x_agent_rules::rules::under_any]: loop 0:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 52:4-59:1
-    Visibility: public -/
-@[rust_loop]
-def rules.under_any_loop
-  (path : Slice Std.U8) (sealed : Slice (alloc.vec.Vec Std.U8)) (i : Std.Usize)
-  :
-  Result Bool
-  := do
-  loop
-    (fun i1 => rules.under_any_loop.body path sealed i1)
-    i
-
-/-- [nonos_x_agent_rules::rules::under_any]:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 50:0-59:1
+/-- [nonos_x_agent_rules::rules::guard::same]:
+    Source: 'src/../../../../../userland/agent_graph/src/rules/guard.rs', lines 24:0-33:1
     Visibility: public -/
 @[reducible]
-def rules.under_any
-  (path : Slice Std.U8) (sealed : Slice (alloc.vec.Vec Std.U8)) :
-  Result Bool
-  := do
-  rules.under_any_loop path sealed 0#usize
+def rules.guard.same
+  (a : Array Std.U8 32#usize) (b : Array Std.U8 32#usize) : Result Bool := do
+  rules.guard.same_loop a b 0#usize
 
-/-- [nonos_x_agent_rules::rules::write_allowed]:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 63:0-65:1
-    Visibility: public -/
-def rules.write_allowed
-  (box_allows : Bool) (path : Slice Std.U8)
-  (sealed : Slice (alloc.vec.Vec Std.U8)) :
-  Result Bool
-  := do
-  if box_allows
-  then let b ← rules.under_any path sealed
-       ok (¬ b)
-  else ok false
-
-/-- [nonos_x_agent_rules::rules::bound_green]: loop body 0:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 76:4-83:1
+/-- [nonos_x_agent_rules::rules::guard::repeats]: loop body 0:
+    Source: 'src/../../../../../userland/agent_graph/src/rules/guard.rs', lines 40:4-47:1
     Visibility: public -/
 @[rust_loop_body]
-def rules.bound_green_loop.body
+def rules.guard.repeats_loop.body
+  (bases : Slice (Array Std.U8 32#usize))
+  (diffs : Slice (Array Std.U8 32#usize)) (base : Array Std.U8 32#usize)
+  (diff : Array Std.U8 32#usize) (k : Std.Usize) :
+  Result (ControlFlow Std.Usize Bool)
+  := do
+  let i := Slice.len bases
+  if k < i
+  then
+    let i1 := Slice.len diffs
+    if k < i1
+    then
+      let a ← Slice.index_usize bases k
+      let b ← rules.guard.same a base
+      if b
+      then
+        let a1 ← Slice.index_usize diffs k
+        let b1 ← rules.guard.same a1 diff
+        if b1
+        then ok (done true)
+        else let k1 ← k + 1#usize
+             ok (cont k1)
+      else let k1 ← k + 1#usize
+           ok (cont k1)
+    else ok (done false)
+  else ok (done false)
+
+/-- [nonos_x_agent_rules::rules::guard::repeats]: loop 0:
+    Source: 'src/../../../../../userland/agent_graph/src/rules/guard.rs', lines 40:4-47:1
+    Visibility: public -/
+@[rust_loop]
+def rules.guard.repeats_loop
+  (bases : Slice (Array Std.U8 32#usize))
+  (diffs : Slice (Array Std.U8 32#usize)) (base : Array Std.U8 32#usize)
+  (diff : Array Std.U8 32#usize) (k : Std.Usize) :
+  Result Bool
+  := do
+  loop
+    (fun k1 => rules.guard.repeats_loop.body bases diffs base diff k1)
+    k
+
+/-- [nonos_x_agent_rules::rules::guard::repeats]:
+    Source: 'src/../../../../../userland/agent_graph/src/rules/guard.rs', lines 38:0-47:1
+    Visibility: public -/
+@[reducible]
+def rules.guard.repeats
+  (bases : Slice (Array Std.U8 32#usize))
+  (diffs : Slice (Array Std.U8 32#usize)) (base : Array Std.U8 32#usize)
+  (diff : Array Std.U8 32#usize) :
+  Result Bool
+  := do
+  rules.guard.repeats_loop bases diffs base diff 0#usize
+
+/-- [nonos_x_agent_rules::rules::guard::loop_ended]:
+    Source: 'src/../../../../../userland/agent_graph/src/rules/guard.rs', lines 50:0-52:1
+    Visibility: public -/
+def rules.guard.loop_ended (repeats1 : Std.U8) : Result Bool := do
+  ok (repeats1 >= rules.guard.LOOP_LIMIT)
+
+/-- [nonos_x_agent_rules::rules::guard::rewind_allowed]:
+    Source: 'src/../../../../../userland/agent_graph/src/rules/guard.rs', lines 56:0-58:1
+    Visibility: public -/
+def rules.guard.rewind_allowed
+  (base : Array Std.U8 32#usize) (tree : Array Std.U8 32#usize)
+  (cause_shown : Bool) :
+  Result Bool
+  := do
+  if cause_shown
+  then rules.guard.same base tree
+  else ok false
+
+/-- [nonos_x_agent_rules::rules::merge::bound_green]: loop body 0:
+    Source: 'src/../../../../../userland/agent_graph/src/rules/merge.rs', lines 28:4-35:1
+    Visibility: public -/
+@[rust_loop_body]
+def rules.merge.bound_green_loop.body
   (proves : Slice Bool) (before : Slice Bool) (now : Slice Bool)
   (s : Std.Usize) :
   Result (ControlFlow Std.Usize Bool)
@@ -154,23 +165,23 @@ def rules.bound_green_loop.body
            ok (cont s1)
   else ok (done true)
 
-/-- [nonos_x_agent_rules::rules::bound_green]: loop 0:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 76:4-83:1
+/-- [nonos_x_agent_rules::rules::merge::bound_green]: loop 0:
+    Source: 'src/../../../../../userland/agent_graph/src/rules/merge.rs', lines 28:4-35:1
     Visibility: public -/
 @[rust_loop]
-def rules.bound_green_loop
+def rules.merge.bound_green_loop
   (proves : Slice Bool) (before : Slice Bool) (now : Slice Bool)
   (s : Std.Usize) :
   Result Bool
   := do
   loop
-    (fun s1 => rules.bound_green_loop.body proves before now s1)
+    (fun s1 => rules.merge.bound_green_loop.body proves before now s1)
     s
 
-/-- [nonos_x_agent_rules::rules::bound_green]:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 71:0-83:1
+/-- [nonos_x_agent_rules::rules::merge::bound_green]:
+    Source: 'src/../../../../../userland/agent_graph/src/rules/merge.rs', lines 23:0-35:1
     Visibility: public -/
-def rules.bound_green
+def rules.merge.bound_green
   (proves : Slice Bool) (before : Slice Bool) (now : Slice Bool) :
   Result Bool
   := do
@@ -183,143 +194,132 @@ def rules.bound_green
     let i3 := Slice.len now
     if i2 != i3
     then ok false
-    else rules.bound_green_loop proves before now 0#usize
+    else rules.merge.bound_green_loop proves before now 0#usize
 
-/-- [nonos_x_agent_rules::rules::may_merge]:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 86:0-88:1
+/-- [nonos_x_agent_rules::rules::merge::may_merge]:
+    Source: 'src/../../../../../userland/agent_graph/src/rules/merge.rs', lines 38:0-40:1
     Visibility: public -/
-def rules.may_merge
+def rules.merge.may_merge
   (proves : Slice Bool) (before : Slice Bool) (now : Slice Bool)
   (approved : Bool) :
   Result Bool
   := do
   if approved
-  then rules.bound_green proves before now
+  then rules.merge.bound_green proves before now
   else ok false
 
-/-- [nonos_x_agent_rules::rules::LOOP_LIMIT]
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 91:0-91:29
-    Visibility: public -/
-@[global_simps, irreducible] def rules.LOOP_LIMIT : Std.U8 := 2#u8
-
-/-- [nonos_x_agent_rules::rules::same]: loop body 0:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 96:4-103:1
+/-- [nonos_x_agent_rules::rules::write::under]: loop body 0:
+    Source: 'src/../../../../../userland/agent_graph/src/rules/write.rs', lines 27:4-34:1
     Visibility: public -/
 @[rust_loop_body]
-def rules.same_loop.body
-  (a : Array Std.U8 32#usize) (b : Array Std.U8 32#usize) (i : Std.Usize) :
+def rules.write.under_loop.body
+  (path : Slice Std.U8) (folder : Slice Std.U8) (i : Std.Usize) :
   Result (ControlFlow Std.Usize Bool)
   := do
-  if i < 32#usize
+  let i1 := Slice.len folder
+  if i < i1
   then
-    let i1 ← Array.index_usize a i
-    let i2 ← Array.index_usize b i
-    if i1 != i2
+    let i2 ← Slice.index_usize path i
+    let i3 ← Slice.index_usize folder i
+    if i2 != i3
     then ok (done false)
-    else let i3 ← i + 1#usize
-         ok (cont i3)
-  else ok (done true)
+    else let i4 ← i + 1#usize
+         ok (cont i4)
+  else
+    let i2 := Slice.len path
+    let i3 := Slice.len folder
+    if i2 = i3
+    then ok (done true)
+    else
+      let i4 := Slice.len folder
+      let i5 ← Slice.index_usize path i4
+      ok (done (i5 = 47#u8))
 
-/-- [nonos_x_agent_rules::rules::same]: loop 0:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 96:4-103:1
+/-- [nonos_x_agent_rules::rules::write::under]: loop 0:
+    Source: 'src/../../../../../userland/agent_graph/src/rules/write.rs', lines 27:4-34:1
     Visibility: public -/
 @[rust_loop]
-def rules.same_loop
-  (a : Array Std.U8 32#usize) (b : Array Std.U8 32#usize) (i : Std.Usize) :
+def rules.write.under_loop
+  (path : Slice Std.U8) (folder : Slice Std.U8) (i : Std.Usize) :
   Result Bool
   := do
   loop
-    (fun i1 => rules.same_loop.body a b i1)
+    (fun i1 => rules.write.under_loop.body path folder i1)
     i
 
-/-- [nonos_x_agent_rules::rules::same]:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 94:0-103:1
+/-- [nonos_x_agent_rules::rules::write::under]:
+    Source: 'src/../../../../../userland/agent_graph/src/rules/write.rs', lines 22:0-34:1
     Visibility: public -/
-@[reducible]
-def rules.same
-  (a : Array Std.U8 32#usize) (b : Array Std.U8 32#usize) : Result Bool := do
-  rules.same_loop a b 0#usize
+def rules.write.under
+  (path : Slice Std.U8) (folder : Slice Std.U8) : Result Bool := do
+  let i := Slice.len path
+  let i1 := Slice.len folder
+  if i < i1
+  then ok false
+  else rules.write.under_loop path folder 0#usize
 
-/-- [nonos_x_agent_rules::rules::repeats]: loop body 0:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 110:4-117:1
+/-- [nonos_x_agent_rules::rules::write::under_any]: loop body 0:
+    Source: 'src/../../../../../userland/agent_graph/src/rules/write.rs', lines 39:4-46:1
     Visibility: public -/
 @[rust_loop_body]
-def rules.repeats_loop.body
-  (bases : Slice (Array Std.U8 32#usize))
-  (diffs : Slice (Array Std.U8 32#usize)) (base : Array Std.U8 32#usize)
-  (diff : Array Std.U8 32#usize) (k : Std.Usize) :
+def rules.write.under_any_loop.body
+  (path : Slice Std.U8) (sealed : Slice (alloc.vec.Vec Std.U8)) (i : Std.Usize)
+  :
   Result (ControlFlow Std.Usize Bool)
   := do
-  let i := Slice.len bases
-  if k < i
+  let i1 := Slice.len sealed
+  if i < i1
   then
-    let i1 := Slice.len diffs
-    if k < i1
-    then
-      let a ← Slice.index_usize bases k
-      let b ← rules.same a base
-      if b
-      then
-        let a1 ← Slice.index_usize diffs k
-        let b1 ← rules.same a1 diff
-        if b1
-        then ok (done true)
-        else let k1 ← k + 1#usize
-             ok (cont k1)
-      else let k1 ← k + 1#usize
-           ok (cont k1)
-    else ok (done false)
+    let v ← Slice.index_usize sealed i
+    let s := alloc.vec.Vec.deref v
+    let b ← rules.write.under path s
+    if b
+    then ok (done true)
+    else let i2 ← i + 1#usize
+         ok (cont i2)
   else ok (done false)
 
-/-- [nonos_x_agent_rules::rules::repeats]: loop 0:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 110:4-117:1
+/-- [nonos_x_agent_rules::rules::write::under_any]: loop 0:
+    Source: 'src/../../../../../userland/agent_graph/src/rules/write.rs', lines 39:4-46:1
     Visibility: public -/
 @[rust_loop]
-def rules.repeats_loop
-  (bases : Slice (Array Std.U8 32#usize))
-  (diffs : Slice (Array Std.U8 32#usize)) (base : Array Std.U8 32#usize)
-  (diff : Array Std.U8 32#usize) (k : Std.Usize) :
+def rules.write.under_any_loop
+  (path : Slice Std.U8) (sealed : Slice (alloc.vec.Vec Std.U8)) (i : Std.Usize)
+  :
   Result Bool
   := do
   loop
-    (fun k1 => rules.repeats_loop.body bases diffs base diff k1)
-    k
+    (fun i1 => rules.write.under_any_loop.body path sealed i1)
+    i
 
-/-- [nonos_x_agent_rules::rules::repeats]:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 108:0-117:1
+/-- [nonos_x_agent_rules::rules::write::under_any]:
+    Source: 'src/../../../../../userland/agent_graph/src/rules/write.rs', lines 37:0-46:1
     Visibility: public -/
 @[reducible]
-def rules.repeats
-  (bases : Slice (Array Std.U8 32#usize))
-  (diffs : Slice (Array Std.U8 32#usize)) (base : Array Std.U8 32#usize)
-  (diff : Array Std.U8 32#usize) :
+def rules.write.under_any
+  (path : Slice Std.U8) (sealed : Slice (alloc.vec.Vec Std.U8)) :
   Result Bool
   := do
-  rules.repeats_loop bases diffs base diff 0#usize
+  rules.write.under_any_loop path sealed 0#usize
 
-/-- [nonos_x_agent_rules::rules::loop_ended]:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 120:0-122:1
+/-- [nonos_x_agent_rules::rules::write::write_allowed]:
+    Source: 'src/../../../../../userland/agent_graph/src/rules/write.rs', lines 50:0-52:1
     Visibility: public -/
-def rules.loop_ended (repeats1 : Std.U8) : Result Bool := do
-  ok (repeats1 >= rules.LOOP_LIMIT)
-
-/-- [nonos_x_agent_rules::rules::rewind_allowed]:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 126:0-128:1
-    Visibility: public -/
-def rules.rewind_allowed
-  (base : Array Std.U8 32#usize) (tree : Array Std.U8 32#usize)
-  (cause_shown : Bool) :
+def rules.write.write_allowed
+  (box_allows : Bool) (path : Slice Std.U8)
+  (sealed : Slice (alloc.vec.Vec Std.U8)) :
   Result Bool
   := do
-  if cause_shown
-  then rules.same base tree
+  if box_allows
+  then let b ← rules.write.under_any path sealed
+       ok (¬ b)
   else ok false
 
-/-- [nonos_x_agent_rules::rules::folder_clear]: loop body 0:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 134:4-141:1
+/-- [nonos_x_agent_rules::rules::write::folder_clear]: loop body 0:
+    Source: 'src/../../../../../userland/agent_graph/src/rules/write.rs', lines 58:4-65:1
     Visibility: public -/
 @[rust_loop_body]
-def rules.folder_clear_loop.body
+def rules.write.folder_clear_loop.body
   (folder : Slice Std.U8) (sealed : Slice (alloc.vec.Vec Std.U8))
   (i : Std.Usize) :
   Result (ControlFlow Std.Usize Bool)
@@ -329,40 +329,40 @@ def rules.folder_clear_loop.body
   then
     let v ← Slice.index_usize sealed i
     let s := alloc.vec.Vec.deref v
-    let b ← rules.under s folder
+    let b ← rules.write.under s folder
     if b
     then ok (done false)
     else
       let s1 := alloc.vec.Vec.deref v
-      let b1 ← rules.under folder s1
+      let b1 ← rules.write.under folder s1
       if b1
       then ok (done false)
       else let i2 ← i + 1#usize
            ok (cont i2)
   else ok (done true)
 
-/-- [nonos_x_agent_rules::rules::folder_clear]: loop 0:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 134:4-141:1
+/-- [nonos_x_agent_rules::rules::write::folder_clear]: loop 0:
+    Source: 'src/../../../../../userland/agent_graph/src/rules/write.rs', lines 58:4-65:1
     Visibility: public -/
 @[rust_loop]
-def rules.folder_clear_loop
+def rules.write.folder_clear_loop
   (folder : Slice Std.U8) (sealed : Slice (alloc.vec.Vec Std.U8))
   (i : Std.Usize) :
   Result Bool
   := do
   loop
-    (fun i1 => rules.folder_clear_loop.body folder sealed i1)
+    (fun i1 => rules.write.folder_clear_loop.body folder sealed i1)
     i
 
-/-- [nonos_x_agent_rules::rules::folder_clear]:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 132:0-141:1
+/-- [nonos_x_agent_rules::rules::write::folder_clear]:
+    Source: 'src/../../../../../userland/agent_graph/src/rules/write.rs', lines 56:0-65:1
     Visibility: public -/
 @[reducible]
-def rules.folder_clear
+def rules.write.folder_clear
   (folder : Slice Std.U8) (sealed : Slice (alloc.vec.Vec Std.U8)) :
   Result Bool
   := do
-  rules.folder_clear_loop folder sealed 0#usize
+  rules.write.folder_clear_loop folder sealed 0#usize
 
 /-- [nonos_x_agent_rules::state::State]
     Source: 'src/../../../../../userland/agent_graph/src/state.rs', lines 20:0-30:1
@@ -474,7 +474,7 @@ def state.State.is_final (self : state.State) : Result Bool := do
     Source: 'src/lib.rs', lines 16:0-18:1
     Visibility: public -/
 def under (path : Slice Std.U8) (folder : Slice Std.U8) : Result Bool := do
-  rules.under path folder
+  rules.write.under path folder
 
 /-- [nonos_x_agent_rules::under_any]:
     Source: 'src/lib.rs', lines 20:0-22:1
@@ -483,7 +483,7 @@ def under_any
   (path : Slice Std.U8) (sealed : Slice (alloc.vec.Vec Std.U8)) :
   Result Bool
   := do
-  rules.under_any path sealed
+  rules.write.under_any path sealed
 
 /-- [nonos_x_agent_rules::write_allowed]:
     Source: 'src/lib.rs', lines 24:0-26:1
@@ -493,7 +493,7 @@ def write_allowed
   (sealed : Slice (alloc.vec.Vec Std.U8)) :
   Result Bool
   := do
-  rules.write_allowed box_allows path sealed
+  rules.write.write_allowed box_allows path sealed
 
 /-- [nonos_x_agent_rules::bound_green]:
     Source: 'src/lib.rs', lines 28:0-30:1
@@ -502,7 +502,7 @@ def bound_green
   (proves : Slice Bool) (before : Slice Bool) (now : Slice Bool) :
   Result Bool
   := do
-  rules.bound_green proves before now
+  rules.merge.bound_green proves before now
 
 /-- [nonos_x_agent_rules::may_merge]:
     Source: 'src/lib.rs', lines 32:0-34:1
@@ -512,7 +512,7 @@ def may_merge
   (approved : Bool) :
   Result Bool
   := do
-  rules.may_merge proves before now approved
+  rules.merge.may_merge proves before now approved
 
 /-- [nonos_x_agent_rules::may_move]:
     Source: 'src/lib.rs', lines 36:0-38:1
@@ -531,7 +531,7 @@ def is_final (s : state.State) : Result Bool := do
     Visibility: public -/
 def same
   (a : Array Std.U8 32#usize) (b : Array Std.U8 32#usize) : Result Bool := do
-  rules.same a b
+  rules.guard.same a b
 
 /-- [nonos_x_agent_rules::repeats]:
     Source: 'src/lib.rs', lines 48:0-50:1
@@ -542,13 +542,13 @@ def repeats
   (diff : Array Std.U8 32#usize) :
   Result Bool
   := do
-  rules.repeats bases diffs base diff
+  rules.guard.repeats bases diffs base diff
 
 /-- [nonos_x_agent_rules::loop_ended]:
     Source: 'src/lib.rs', lines 52:0-54:1
     Visibility: public -/
 def loop_ended (repeats1 : Std.U8) : Result Bool := do
-  rules.loop_ended repeats1
+  rules.guard.loop_ended repeats1
 
 /-- [nonos_x_agent_rules::rewind_allowed]:
     Source: 'src/lib.rs', lines 56:0-58:1
@@ -558,7 +558,7 @@ def rewind_allowed
   (cause_shown : Bool) :
   Result Bool
   := do
-  rules.rewind_allowed base tree cause_shown
+  rules.guard.rewind_allowed base tree cause_shown
 
 /-- [nonos_x_agent_rules::folder_clear]:
     Source: 'src/lib.rs', lines 60:0-62:1
@@ -567,6 +567,6 @@ def folder_clear
   (folder : Slice Std.U8) (sealed : Slice (alloc.vec.Vec Std.U8)) :
   Result Bool
   := do
-  rules.folder_clear folder sealed
+  rules.write.folder_clear folder sealed
 
 end nonos_x_agent_rules

@@ -43,11 +43,11 @@ namespace NonosExtraction.AgentRules
 /-! ### The forwarding functions add nothing -/
 
 theorem the_may_merge_wrapper_is_its_function (p b n : Slice Bool) (a : Bool) :
-    may_merge p b n a = rules.may_merge p b n a := rfl
+    may_merge p b n a = rules.merge.may_merge p b n a := rfl
 
 theorem the_write_allowed_wrapper_is_its_function (x : Bool) (p : Slice Std.U8)
     (s : Slice (alloc.vec.Vec Std.U8)) :
-    write_allowed x p s = rules.write_allowed x p s := rfl
+    write_allowed x p s = rules.write.write_allowed x p s := rfl
 
 /-! ### The merge rule -/
 
@@ -64,14 +64,14 @@ def failsAt (p f n : Slice Bool) (j : Nat) : Prop :=
 
 theorem bound_green_loop_spec (p f n : Slice Bool) (i : Std.Usize)
     (hf : f.length = p.length) (hn : n.length = p.length) :
-    rules.bound_green_loop p f n i ⦃ r => r = true ↔ boundFrom p f n i.val ⦄ := by
-  unfold rules.bound_green_loop
+    rules.merge.bound_green_loop p f n i ⦃ r => r = true ↔ boundFrom p f n i.val ⦄ := by
+  unfold rules.merge.bound_green_loop
   apply loop.spec_decr_nat
     (measure := fun (k : Std.Usize) => p.length + 1 - k.val)
     (inv := fun (k : Std.Usize) => i.val ≤ k.val ∧
       ∀ j, i.val ≤ j → j < k.val → ¬ failsAt p f n j)
   · intro k ⟨hik, hok⟩
-    unfold rules.bound_green_loop.body
+    unfold rules.merge.bound_green_loop.body
     step*
     all_goals first
       | (refine ⟨by scalar_tac, fun j h1 h2 => ?_, by scalar_tac⟩
@@ -98,9 +98,9 @@ theorem bound_green_loop_spec (p f n : Slice Bool) (i : Std.Usize)
 /-- The bound tests are green exactly when the three lists have one length
     and every bound test passed. -/
 theorem bound_green_spec (p f n : Slice Bool) :
-    rules.bound_green p f n ⦃ r => r = true ↔
+    rules.merge.bound_green p f n ⦃ r => r = true ↔
       (f.length = p.length ∧ n.length = p.length ∧ boundFrom p f n 0) ⦄ := by
-  unfold rules.bound_green
+  unfold rules.merge.bound_green
   dsimp only
   split
   · simp only [WP.spec_ok, Bool.false_eq_true, false_iff, not_and]
@@ -118,9 +118,9 @@ theorem bound_green_spec (p f n : Slice Bool) :
     test the task proves and every one that passed before the change passed
     on it. -/
 theorem may_merge_spec (p f n : Slice Bool) (a : Bool) :
-    rules.may_merge p f n a ⦃ r => r = true ↔
+    rules.merge.may_merge p f n a ⦃ r => r = true ↔
       (a = true ∧ f.length = p.length ∧ n.length = p.length ∧ boundFrom p f n 0) ⦄ := by
-  unfold rules.may_merge
+  unfold rules.merge.may_merge
   by_cases ha : a = true
   · simpa [ha] using bound_green_spec p f n
   · simp [ha]
@@ -150,14 +150,14 @@ def touches (path folder : List Std.U8) : Prop :=
 theorem under_loop_spec (path folder : Slice Std.U8) (i : Std.Usize)
     (hle : folder.length ≤ path.length) (hi : i.val ≤ folder.length)
     (hpre : ∀ j, j < i.val → path.val[j]? = folder.val[j]?) :
-    rules.under_loop path folder i ⦃ r => r = true ↔ touches path.val folder.val ⦄ := by
-  unfold rules.under_loop
+    rules.write.under_loop path folder i ⦃ r => r = true ↔ touches path.val folder.val ⦄ := by
+  unfold rules.write.under_loop
   apply loop.spec_decr_nat
     (measure := fun (k : Std.Usize) => folder.length + 1 - k.val)
     (inv := fun (k : Std.Usize) => k.val ≤ folder.length ∧
       ∀ j, j < k.val → path.val[j]? = folder.val[j]?)
   · intro k ⟨hk, hagree⟩
-    unfold rules.under_loop.body
+    unfold rules.write.under_loop.body
     step*
     · simp only [Bool.false_eq_true, false_iff, touches, not_and]
       intro _ hag
@@ -191,8 +191,8 @@ theorem under_loop_spec (path folder : Slice Std.U8) (i : Std.Usize)
 
 /-- `under` answers exactly whether the path is the folder or inside it. -/
 theorem under_spec (path folder : Slice Std.U8) :
-    rules.under path folder ⦃ r => r = true ↔ touches path.val folder.val ⦄ := by
-  unfold rules.under
+    rules.write.under path folder ⦃ r => r = true ↔ touches path.val folder.val ⦄ := by
+  unfold rules.write.under
   dsimp only
   split
   · simp only [WP.spec_ok, Bool.false_eq_true, false_iff, touches, not_and]
@@ -202,7 +202,7 @@ theorem under_spec (path folder : Slice Std.U8) :
 
 @[local step]
 private theorem under_step (path folder : Slice Std.U8) :
-    rules.under path folder ⦃ r => r = true ↔ touches path.val folder.val ⦄ :=
+    rules.write.under path folder ⦃ r => r = true ↔ touches path.val folder.val ⦄ :=
   under_spec path folder
 
 /-- One of the sealed paths, from the `from_`-th on, is the path or holds it. -/
@@ -212,14 +212,14 @@ def touchesFrom (path : Slice Std.U8) (sealed : Slice (alloc.vec.Vec Std.U8)) (f
 
 theorem under_any_loop_spec (path : Slice Std.U8) (sealed : Slice (alloc.vec.Vec Std.U8))
     (i : Std.Usize) :
-    rules.under_any_loop path sealed i ⦃ r => r = true ↔ touchesFrom path sealed i.val ⦄ := by
-  unfold rules.under_any_loop
+    rules.write.under_any_loop path sealed i ⦃ r => r = true ↔ touchesFrom path sealed i.val ⦄ := by
+  unfold rules.write.under_any_loop
   apply loop.spec_decr_nat
     (measure := fun (k : Std.Usize) => sealed.length + 1 - k.val)
     (inv := fun (k : Std.Usize) => i.val ≤ k.val ∧
       ∀ j, i.val ≤ j → j < k.val → ∀ v, sealed.val[j]? = some v → ¬ touches path.val v.val)
   · intro k ⟨hik, hnone⟩
-    unfold rules.under_any_loop.body
+    unfold rules.write.under_any_loop.body
     step*
     · have hd : (v.deref.val : List Std.U8) = v.val := rfl
       simp only [true_iff, touchesFrom]
@@ -250,12 +250,12 @@ theorem write_allowed_never_touches_a_sealed_path (box : Bool) (path : Slice Std
     (sealed : Slice (alloc.vec.Vec Std.U8)) (h : write_allowed box path sealed = ok true) :
     box = true ∧ ∀ v ∈ sealed.val, ¬ touches path.val v.val := by
   rw [the_write_allowed_wrapper_is_its_function] at h
-  unfold rules.write_allowed at h
+  unfold rules.write.write_allowed at h
   by_cases hb : box = true
   · subst hb
     simp only [ite_true] at h
     have hs := under_any_loop_spec path sealed 0#usize
-    unfold rules.under_any at h
+    unfold rules.write.under_any at h
     obtain ⟨r, hr, hiff⟩ := WP.spec_imp_exists hs
     rw [hr] at h
     simp only [bind_tc_ok, ok.injEq] at h
@@ -275,15 +275,15 @@ def clearFrom (folder : Slice Std.U8) (sealed : Slice (alloc.vec.Vec Std.U8)) (f
 
 theorem folder_clear_loop_spec (folder : Slice Std.U8) (sealed : Slice (alloc.vec.Vec Std.U8))
     (i : Std.Usize) :
-    rules.folder_clear_loop folder sealed i ⦃ r => r = true ↔ clearFrom folder sealed i.val ⦄ := by
-  unfold rules.folder_clear_loop
+    rules.write.folder_clear_loop folder sealed i ⦃ r => r = true ↔ clearFrom folder sealed i.val ⦄ := by
+  unfold rules.write.folder_clear_loop
   apply loop.spec_decr_nat
     (measure := fun (k : Std.Usize) => sealed.length + 1 - k.val)
     (inv := fun (k : Std.Usize) => i.val ≤ k.val ∧
       ∀ j, i.val ≤ j → j < k.val → ∀ v, sealed.val[j]? = some v →
         ¬ touches v.val folder.val ∧ ¬ touches folder.val v.val)
   · intro k ⟨hik, hok⟩
-    unfold rules.folder_clear_loop.body
+    unfold rules.write.folder_clear_loop.body
     step*
     · have hd : (v.deref.val : List Std.U8) = v.val := rfl
       simp only [Bool.false_eq_true, false_iff, clearFrom, not_forall]
@@ -320,7 +320,7 @@ theorem folder_clear_spec (folder : Slice Std.U8) (sealed : Slice (alloc.vec.Vec
     folder_clear folder sealed ⦃ r => r = true ↔
       ∀ v ∈ sealed.val, ¬ touches v.val folder.val ∧ ¬ touches folder.val v.val ⦄ := by
   have := folder_clear_loop_spec folder sealed 0#usize
-  unfold folder_clear rules.folder_clear
+  unfold folder_clear rules.write.folder_clear
   refine WP.spec_mono this ?_
   intro r hr
   rw [hr]
@@ -369,13 +369,13 @@ theorem building_only_from_ready (s : state.State) (h : may_move s .Building = o
 
 theorem same_loop_spec (a b : Array Std.U8 32#usize) (i : Std.Usize) (hi : i.val ≤ 32)
     (hpre : ∀ j, j < i.val → a.val[j]? = b.val[j]?) :
-    rules.same_loop a b i ⦃ r => r = true ↔ a = b ⦄ := by
-  unfold rules.same_loop
+    rules.guard.same_loop a b i ⦃ r => r = true ↔ a = b ⦄ := by
+  unfold rules.guard.same_loop
   apply loop.spec_decr_nat
     (measure := fun (k : Std.Usize) => 33 - k.val)
     (inv := fun (k : Std.Usize) => k.val ≤ 32 ∧ ∀ j, j < k.val → a.val[j]? = b.val[j]?)
   · intro k ⟨hk, hagree⟩
-    unfold rules.same_loop.body
+    unfold rules.guard.same_loop.body
     step*
     · refine ⟨by scalar_tac, fun j hj => ?_, by scalar_tac⟩
       by_cases hjk : j = k.val
@@ -397,12 +397,12 @@ theorem same_loop_spec (a b : Array Std.U8 32#usize) (i : Std.Usize) (hi : i.val
 
 /-- Two hashes are the same exactly when they are equal. -/
 theorem same_spec (a b : Array Std.U8 32#usize) :
-    rules.same a b ⦃ r => r = true ↔ a = b ⦄ :=
+    rules.guard.same a b ⦃ r => r = true ↔ a = b ⦄ :=
   same_loop_spec a b 0#usize (by simp) (fun j hj => absurd hj (by simp))
 
 @[local step]
 private theorem same_step (a b : Array Std.U8 32#usize) :
-    rules.same a b ⦃ r => r = true ↔ a = b ⦄ :=
+    rules.guard.same a b ⦃ r => r = true ↔ a = b ⦄ :=
   same_spec a b
 
 /-- Some failed attempt, from the `from_`-th on, made `diff` from `base`. -/
@@ -412,15 +412,15 @@ def failedWith (bases diffs : Slice (Array Std.U8 32#usize)) (base diff : Array 
 
 theorem repeats_loop_spec (bases diffs : Slice (Array Std.U8 32#usize))
     (base diff : Array Std.U8 32#usize) (i : Std.Usize) :
-    rules.repeats_loop bases diffs base diff i ⦃ r =>
+    rules.guard.repeats_loop bases diffs base diff i ⦃ r =>
       r = true ↔ failedWith bases diffs base diff i.val ⦄ := by
-  unfold rules.repeats_loop
+  unfold rules.guard.repeats_loop
   apply loop.spec_decr_nat
     (measure := fun (k : Std.Usize) => bases.length + 1 - k.val)
     (inv := fun (k : Std.Usize) => i.val ≤ k.val ∧
       ∀ j, i.val ≤ j → j < k.val → ¬ (bases.val[j]? = some base ∧ diffs.val[j]? = some diff))
   · intro k ⟨hik, hnone⟩
-    unfold rules.repeats_loop.body
+    unfold rules.guard.repeats_loop.body
     step*
     · simp only [true_iff, failedWith]
       refine ⟨k.val, hik, ?_, ?_⟩
@@ -451,14 +451,14 @@ theorem repeats_spec (bases diffs : Slice (Array Std.U8 32#usize))
 
 /-- The loop guard ends a task exactly at its second repeat. -/
 theorem loop_ended_iff (r : Std.U8) : loop_ended r = ok (decide (2 ≤ r.val)) := by
-  simp only [loop_ended, rules.loop_ended, rules.LOOP_LIMIT]
+  simp only [loop_ended, rules.guard.loop_ended, rules.guard.LOOP_LIMIT]
   rfl
 
 /-- A rewind the rule allows names a cause the run shows and puts back
     exactly the base of the attempt. -/
 theorem rewind_allowed_puts_back_the_base (base tree : Array Std.U8 32#usize) (c : Bool)
     (h : rewind_allowed base tree c = ok true) : c = true ∧ tree = base := by
-  simp only [rewind_allowed, rules.rewind_allowed] at h
+  simp only [rewind_allowed, rules.guard.rewind_allowed] at h
   by_cases hc : c = true
   · subst hc
     have hs := same_spec base tree
