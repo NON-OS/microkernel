@@ -35,5 +35,5 @@ CAPSULE_KERNEL_MIRROR      := src/userspace/capsule_spawn_proof
 # the store of only a development image (NONOS_STORE_DEV_ENTRIES).
 CAPSULE_DEV_ONLY           := 1
 
-CAPSULE_IPC_PEERS        := net.dns net.sockets std_tests tool.install vfs_pool
+CAPSULE_IPC_PEERS        := net.dns net.sockets std_tests tool.install vfs_pool wasm_spec
 include nonos-mk/capsule.mk

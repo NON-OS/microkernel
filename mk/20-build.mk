@@ -686,6 +686,7 @@ include userland/capsule_std_tests/Capsule.mk
 include userland/capsule_go_proof/Capsule.mk
 include userland/capsule_go_tests/Capsule.mk
 include userland/capsule_wasm/Capsule.mk
+include userland/capsule_wasm_spec/Capsule.mk
 include userland/capsule_ripgrep/Capsule.mk
 include userland/capsule_recon_probe/Capsule.mk
 include userland/capsule_sd/Capsule.mk

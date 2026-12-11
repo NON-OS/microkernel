@@ -140,6 +140,22 @@ NONOS_STORE_STD_TEST_ENTRIES := \
 		--entry /capsules/std_tests.manifest.bin=$(std-tests_MANIFEST) \
 		--entry /capsules/std_tests.zk_trailer.bin=$(std-tests_ATTESTATION)
 
+# The WebAssembly core spec tests (userland/capsule_wasm_spec), which
+# spawn_proof starts when the store carries them, with the wasm they drive and
+# the suite: the seal of a development image packs them only when nonos.toml
+# [store] asks for wasm_spec, and the QEMU disk only with NONOS_WASM_SPEC=1.
+# userland/capsule_wasm_spec/run.sh builds and boots it.
+NONOS_STORE_WASM_SPEC_ENTRIES := \
+		--entry /capsules/wasm_spec.elf=$(wasm-spec_BIN) \
+		--entry /capsules/wasm_spec.nonos_id_cert.bin=$(wasm-spec_CERT) \
+		--entry /capsules/wasm_spec.manifest.bin=$(wasm-spec_MANIFEST) \
+		--entry /capsules/wasm_spec.zk_trailer.bin=$(wasm-spec_ATTESTATION) \
+		--entry /capsules/wasm.elf=$(wasm_BIN) \
+		--entry /capsules/wasm.nonos_id_cert.bin=$(wasm_CERT) \
+		--entry /capsules/wasm.manifest.bin=$(wasm_MANIFEST) \
+		--entry /capsules/wasm.zk_trailer.bin=$(wasm_ATTESTATION) \
+		--entry /usr/share/wasm-spec/core.bundle=$(WASM_SPEC_BUNDLE)
+
 # The wallpaper collection: every wallpaper, end to end, in
 # nonos-data/wallpapers/catalog.txt order. vfs streams it from the disk and
 # never loads it (nonos_disk_map STREAMED_PREFIX); the wallpaper catalog reads
@@ -159,6 +175,7 @@ NONOS_STORE_DEPS := $(std-proof_ARTIFACTS) $(gui_demo_ARTIFACTS) $(game_2048_ART
 NONOS_STORE_ENTRIES = $(NONOS_STORE_DEMO_ENTRIES) $(NONOS_STORE_MEDIA_ENTRIES) \
 	$(if $(NONOS_CPYTHON_TESTS),$(NONOS_STORE_CPYTHON_TEST_ENTRIES)) \
 	$(if $(NONOS_STD_TESTS),$(NONOS_STORE_STD_TEST_ENTRIES)) \
+	$(if $(NONOS_WASM_SPEC),$(NONOS_STORE_WASM_SPEC_ENTRIES)) \
 	$(NONOS_STORE_WALLPAPER_ENTRIES) $(LINUX_USERLAND_STORE_ENTRIES) $(LINUX_GUEST_STORE_ENTRIES)
 $(QEMU_BLK_STORE_STAMP): $(NONOS_STORE_DEPS) | $(QEMU_BLK_IMG)
 	@$(NONOS_PYTHON) tools/nonos-store-pack --image $(QEMU_BLK_IMG) --lba 256 $(NONOS_STORE_ENTRIES)

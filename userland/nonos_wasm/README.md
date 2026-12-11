@@ -79,7 +79,9 @@ fetched by git at its commit, to one digest over `core/`
 all out and runs nothing. `OUT/run/test/spec-test.log` holds one line per
 assertion, and `cd tools && python3 -m nonos_wasm_spec compare LINUX_LOG
 NONOS_LOG` holds the host build run and the booted one together by the
-the source line of the assertion.
+the source line of the assertion. On NONOS no Python starts programs, so the booted
+run uses the same driver written in Rust, `userland/capsule_wasm_spec`, over
+the same suite; its `run.sh LINUX_LOG` boots it and compares.
 
 ## Signing: what the release signer does
 
@@ -88,7 +90,7 @@ namespace `systems.nonos.tool.wasm`, endpoints 5218 and 5219, required
 capabilities 0x59, optional `Debug`. `make -f Makefile -f
 userland/capsule_wasm/Capsule.mk NONOS_USER_TARGET=<arch>-nonos-user
 userland/capsule_wasm/target/<arch>-nonos-user/release/wasm` builds it for
-x86_64 and aarch64 today. Per `nonos-data/trust/CEREMONY.md`:
+x86_64 and aarch64 today. The release signer steps are:
 
 | Slug | Publisher keys | Committed artifacts |
 |---|---|---|

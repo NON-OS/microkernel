@@ -44,6 +44,7 @@ def store_groups(img, enabled):
     groups += ["dev"] if dev else []
     groups += ["cpython_tests"] if store.get("cpython_tests") else []
     groups += ["std_tests"] if store.get("std_tests") and dev else []
+    groups += ["wasm_spec"] if store.get("wasm_spec") and dev else []
     groups += ["wallpapers"] if "nonos-capsule-wallpaper-catalog" in enabled else []
     return groups
 

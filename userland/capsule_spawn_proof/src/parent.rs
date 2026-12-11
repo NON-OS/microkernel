@@ -94,6 +94,7 @@ pub fn run() {
     }
     println!("NONOS SPAWN PROOF DONE");
     std_tests();
+    super::wasm_spec::run();
 }
 
 /// A File opened on this thread, then written and sought on another; and one

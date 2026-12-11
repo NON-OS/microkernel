@@ -20,7 +20,8 @@ tool files from the output of its capsule only under lib/, and the capsule
 output carried lib/ alone, so pip.conf, at the prefix of CPython, was neither
 mapped nor there. These tests hold every file the store names under
 target/upstream-<slug>/ to a place in that capsule output that
-tools/nix/capsules.nix fills."""
+tools/nix/capsules.nix fills: CPython lib/ and pip.conf, and the wasm spec
+the bundle of suite beside wasm."""
 
 import json
 import re
@@ -51,15 +52,19 @@ class UpstreamFiles(unittest.TestCase):
             self.assertEqual(media.upstream_file("/out", src), f"/out/{slug}/{rest}", src)
 
     def test_the_capsule_output_carries_what_the_store_names(self):
-        # What the cpython capsule copies from the upstream build, by its
-        # first component under the prefix: lib/ whole, pip.conf alone.
-        copied = set(re.findall(r"cp (?:-r )?\$\{upstream\.cpython\}/([\w.]+)", CAPSULES))
-        self.assertIn("pip.conf", copied)
+        # What each capsule copies beside its binary: the cpython capsule from
+        # the upstream build, by its first component under the prefix (lib/
+        # whole, pip.conf alone); the wasm capsule the spec bundle, by its path.
+        copied = {
+            "cpython": set(re.findall(r"cp (?:-r )?\$\{upstream\.cpython\}/([\w.]+)", CAPSULES)),
+            "wasm": set(re.findall(r"install -D -m 0644 \$\{wasmSpecBundle\} \$out/([\w./-]+)", CAPSULES)),
+        }
+        self.assertIn("pip.conf", copied["cpython"])
+        self.assertIn("share/wasm-spec/core.bundle", copied["wasm"])
         for src in upstream_entries():
             slug, rest = src[len("target/upstream-"):].split("/", 1)
-            self.assertEqual(slug, "cpython", src)
-            self.assertIn(rest.split("/", 1)[0], copied, src)
-
+            self.assertIn(slug, copied, src)
+            self.assertTrue(rest in copied[slug] or rest.split("/", 1)[0] in copied[slug], src)
 
 if __name__ == "__main__":
     unittest.main()

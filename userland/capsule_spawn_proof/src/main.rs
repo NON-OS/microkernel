@@ -34,6 +34,7 @@ mod split;
 mod stderr_ends;
 mod stdin_relay;
 mod tls;
+mod wasm_spec;
 
 fn main() {
     let mode = std::env::args().nth(1);

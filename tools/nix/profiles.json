@@ -100,7 +100,8 @@
     "go_tests": "",
     "linux": true,
     "media": true,
-    "std_tests": false
+    "std_tests": false,
+    "wasm_spec": false
    }
   },
   "image": {
@@ -200,7 +201,8 @@
     "go_tests": "",
     "linux": true,
     "media": true,
-    "std_tests": false
+    "std_tests": false,
+    "wasm_spec": false
    }
   }
  },
@@ -300,7 +302,8 @@
     "go_tests": "",
     "linux": true,
     "media": true,
-    "std_tests": false
+    "std_tests": false,
+    "wasm_spec": false
    }
   },
   "image": {
@@ -398,7 +401,8 @@
     "go_tests": "",
     "linux": true,
     "media": true,
-    "std_tests": false
+    "std_tests": false,
+    "wasm_spec": false
    }
   }
  },
@@ -432,7 +436,8 @@
     "go_tests": "",
     "linux": true,
     "media": true,
-    "std_tests": false
+    "std_tests": false,
+    "wasm_spec": false
    }
   },
   "image": {
@@ -461,7 +466,8 @@
     "go_tests": "",
     "linux": true,
     "media": true,
-    "std_tests": false
+    "std_tests": false,
+    "wasm_spec": false
    }
   }
  },
@@ -562,7 +568,8 @@
     "go_tests": "",
     "linux": true,
     "media": true,
-    "std_tests": false
+    "std_tests": false,
+    "wasm_spec": false
    }
   },
   "image": {
@@ -661,7 +668,8 @@
     "go_tests": "",
     "linux": true,
     "media": true,
-    "std_tests": false
+    "std_tests": false,
+    "wasm_spec": false
    }
   }
  },
@@ -761,7 +769,8 @@
     "go_tests": "",
     "linux": true,
     "media": true,
-    "std_tests": false
+    "std_tests": false,
+    "wasm_spec": false
    }
   },
   "image": {
@@ -859,7 +868,8 @@
     "go_tests": "",
     "linux": true,
     "media": true,
-    "std_tests": false
+    "std_tests": false,
+    "wasm_spec": false
    }
   }
  },
@@ -997,7 +1007,8 @@
     "go_tests": "",
     "linux": true,
     "media": true,
-    "std_tests": false
+    "std_tests": false,
+    "wasm_spec": false
    }
   },
   "image": {
@@ -1129,7 +1140,8 @@
     "go_tests": "",
     "linux": true,
     "media": true,
-    "std_tests": false
+    "std_tests": false,
+    "wasm_spec": false
    }
   }
  },
@@ -1232,7 +1244,8 @@
     "go_tests": "",
     "linux": true,
     "media": true,
-    "std_tests": false
+    "std_tests": false,
+    "wasm_spec": false
    }
   },
   "image": {
@@ -1333,7 +1346,8 @@
     "go_tests": "",
     "linux": true,
     "media": true,
-    "std_tests": false
+    "std_tests": false,
+    "wasm_spec": false
    }
   }
  },
@@ -1434,7 +1448,8 @@
     "go_tests": "",
     "linux": true,
     "media": true,
-    "std_tests": false
+    "std_tests": false,
+    "wasm_spec": false
    }
   },
   "image": {
@@ -1530,7 +1545,8 @@
     "go_tests": "",
     "linux": true,
     "media": true,
-    "std_tests": false
+    "std_tests": false,
+    "wasm_spec": false
    }
   }
  },
@@ -1631,7 +1647,8 @@
     "go_tests": "",
     "linux": true,
     "media": true,
-    "std_tests": false
+    "std_tests": false,
+    "wasm_spec": false
    }
   },
   "image": {
@@ -1730,7 +1747,8 @@
     "go_tests": "",
     "linux": true,
     "media": true,
-    "std_tests": false
+    "std_tests": false,
+    "wasm_spec": false
    }
   }
  },
@@ -1830,7 +1848,8 @@
     "go_tests": "",
     "linux": true,
     "media": true,
-    "std_tests": false
+    "std_tests": false,
+    "wasm_spec": false
    }
   },
   "image": {
@@ -1928,7 +1947,8 @@
     "go_tests": "",
     "linux": true,
     "media": true,
-    "std_tests": false
+    "std_tests": false,
+    "wasm_spec": false
    }
   }
  },
@@ -2073,7 +2093,8 @@
     "go_tests": "",
     "linux": true,
     "media": true,
-    "std_tests": false
+    "std_tests": false,
+    "wasm_spec": false
    }
   },
   "image": {
@@ -2212,7 +2233,8 @@
     "go_tests": "",
     "linux": true,
     "media": true,
-    "std_tests": false
+    "std_tests": false,
+    "wasm_spec": false
    }
   }
  },
@@ -2357,7 +2379,8 @@
     "go_tests": "",
     "linux": true,
     "media": true,
-    "std_tests": false
+    "std_tests": false,
+    "wasm_spec": false
    }
   },
   "image": {
@@ -2496,7 +2519,8 @@
     "go_tests": "",
     "linux": true,
     "media": true,
-    "std_tests": false
+    "std_tests": false,
+    "wasm_spec": false
    }
   }
  }

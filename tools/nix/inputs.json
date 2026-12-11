@@ -5773,6 +5773,12 @@
   "md": [],
   "signed": []
  },
+ "userland/capsule_wasm_spec": {
+  "exclude": [],
+  "include": [],
+  "md": [],
+  "signed": []
+ },
  "userland/capsule_wayland_proofs": {
   "exclude": [
    "userland/capsule_wayland_proofs/fuzz",

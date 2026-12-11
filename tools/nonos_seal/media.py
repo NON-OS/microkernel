@@ -112,6 +112,12 @@ def store_entries(store, capsules_out, linux_out, catalogue, enabled, out):
             sys.exit("  nonos.toml: [store] std_tests is for development images only; "
                      "a release seal refuses it")
         wanted.append("std_tests")
+    # The wasm spec tests, wasm and the suite likewise (userland/capsule_wasm_spec).
+    if store.get("wasm_spec", False):
+        if not capsules.DEVELOPMENT:
+            sys.exit("  nonos.toml: [store] wasm_spec is for development images only; "
+                     "a release seal refuses it")
+        wanted.append("wasm_spec")
     if "nonos-capsule-wallpaper-catalog" in enabled:
         wanted.append("wallpapers")
     for group in wanted:

@@ -337,6 +337,7 @@ endpoint.toolkit.reply
 endpoint.user_files.reply
 endpoint.wallpaper.reply
 endpoint.wallpaper_catalog.reply
+endpoint.wasm_spec.reply
 endpoint.wm.reply
 engine.tide
 entropy_pool
@@ -410,4 +411,5 @@ user_files
 vfs_pool
 wallpaper
 wallpaper_catalog
+wasm_spec
 wm

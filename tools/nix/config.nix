@@ -238,7 +238,9 @@ let
     # the go_tests capsule; development images only (tools/nonos_seal/go_tests.py).
     # std_tests = true: the upstream std suite in the store, for spawn_proof
     # to start; development images only (userland/capsule_std_tests/run.sh).
-    store = { linux = true; media = true; cpython_tests = false; std_tests = false; go_tests = ""; };
+    # wasm_spec = true: the wasm spec tests, wasm and the suite, likewise
+    # (userland/capsule_wasm_spec/run.sh).
+    store = { linux = true; media = true; cpython_tests = false; std_tests = false; wasm_spec = false; go_tests = ""; };
   };
 
   resolve =

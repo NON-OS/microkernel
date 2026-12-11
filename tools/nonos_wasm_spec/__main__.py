@@ -14,13 +14,16 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """nonos_wasm_spec compare LINUX_LOG NONOS_LOG [--json]: the spec tests on
-NONOS held against Linux; refused when either log has no assertion."""
+NONOS held against Linux; refused when either log has no assertion.
+
+nonos_wasm_spec bundle CORE OUT: the core/ of the suite as the one file a NONOS
+store carries (bundle.py)."""
 
 import argparse
 import json
 import sys
 
-from . import spec
+from . import bundle, spec
 
 
 def main(argv=None):
@@ -30,7 +33,14 @@ def main(argv=None):
     c.add_argument("linux_log")
     c.add_argument("nonos_log")
     c.add_argument("--json", action="store_true")
+    b = sub.add_parser("bundle")
+    b.add_argument("core")
+    b.add_argument("out")
     a = ap.parse_args(argv)
+    if a.cmd == "bundle":
+        blob = bundle.write(a.core, a.out)
+        print(f"nonos_wasm_spec: {a.out}, {len(bundle.unpack(blob))} files, {len(blob)} bytes")
+        return 0
     runs = []
     for path in (a.linux_log, a.nonos_log):
         with open(path, encoding="utf-8", errors="replace") as f:

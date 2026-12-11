@@ -27,6 +27,9 @@ LANES = (
      ("proof-io",), ()),
     ("go-tests", "userland/nonos_go/test-std.sh", "dev", ("nonos-capsule-go-tests",), (), ("go-tests",), ()),
     ("wasm", "nonos-dev-image --with-feature nonos-capsule-wasm", "dev", ("nonos-capsule-wasm",), (), ("wasm",), ()),
+    ("wasm-spec", "userland/capsule_wasm_spec/run.sh", "dev",
+     ("nonos-capsule-spawn-proof", "nonos-capsule-wasm"), ("wasm_spec",), ("spawn-proof", "wasm", "wasm-spec"),
+     ("/capsules/wasm_spec.elf", "/capsules/wasm.elf", "/usr/share/wasm-spec/core.bundle")),
 )
 
 

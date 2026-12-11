@@ -405,6 +405,20 @@ let
     hash = "sha256-QkXOBJ5luml6VCYLowQKv0K4mI7S2gy7bx5Jc86s/x8=";
   };
 
+  # The WebAssembly core spec suite at the commit userland/nonos_wasm/spec/run.sh
+  # pins, as the one file a development store carries for wasm_spec
+  # ([store] wasm_spec): every core/*.json and each module one loads.
+  wasmSpecSuite = pkgs.fetchFromGitHub {
+    owner = "wasm3"; repo = "wasm-core-testsuite"; rev = "e7bc24f073abb209d28832ce3ebd49b35d8aa7a3";
+    hash = "sha256-Yugdpj0jd0za16GOOppj3V2PuR84hkWFu9yMUHvG2S0=";
+  };
+  wasmSpecBundle = pkgs.runCommand "nonos-wasm-spec-bundle" {
+    src = src.paths [ "tools/nonos_wasm_spec" ];
+    nativeBuildInputs = [ pins.python ];
+  } ''
+    cd $src/tools && PYTHONDONTWRITEBYTECODE=1 python3 -m nonos_wasm_spec bundle ${wasmSpecSuite}/core $out
+  '';
+
   upstream = {
     libc-test = libcTest;
     # wasm, the WebAssembly runtime, a development tool capsule.
@@ -485,6 +499,9 @@ let
       ${lib.optionalString (e.slug == "cpython") ''
         cp -r ${upstream.cpython}/lib $out/lib
         cp ${upstream.cpython}/pip.conf $out/pip.conf
+      ''}
+      ${lib.optionalString (e.slug == "wasm") ''
+        install -D -m 0644 ${wasmSpecBundle} $out/share/wasm-spec/core.bundle
       ''}
     '';
 

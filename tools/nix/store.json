@@ -130,6 +130,44 @@
    "file": "nonos-data/trust/capsules/std_tests.zk_trailer.bin"
   }
  ],
+ "wasm_spec": [
+  {
+   "path": "/capsules/wasm_spec.elf",
+   "file": "userland/capsule_wasm_spec/target/x86_64-nonos-user/release/wasm_spec"
+  },
+  {
+   "path": "/capsules/wasm_spec.nonos_id_cert.bin",
+   "file": "nonos-data/trust/capsules/wasm_spec.nonos_id_cert.bin"
+  },
+  {
+   "path": "/capsules/wasm_spec.manifest.bin",
+   "file": "nonos-data/trust/capsules/wasm_spec.manifest.bin"
+  },
+  {
+   "path": "/capsules/wasm_spec.zk_trailer.bin",
+   "file": "nonos-data/trust/capsules/wasm_spec.zk_trailer.bin"
+  },
+  {
+   "path": "/capsules/wasm.elf",
+   "file": "userland/capsule_wasm/target/x86_64-nonos-user/release/wasm"
+  },
+  {
+   "path": "/capsules/wasm.nonos_id_cert.bin",
+   "file": "nonos-data/trust/capsules/wasm.nonos_id_cert.bin"
+  },
+  {
+   "path": "/capsules/wasm.manifest.bin",
+   "file": "nonos-data/trust/capsules/wasm.manifest.bin"
+  },
+  {
+   "path": "/capsules/wasm.zk_trailer.bin",
+   "file": "nonos-data/trust/capsules/wasm.zk_trailer.bin"
+  },
+  {
+   "path": "/usr/share/wasm-spec/core.bundle",
+   "file": "target/upstream-wasm/share/wasm-spec/core.bundle"
+  }
+ ],
  "wallpapers": [
   {
    "path": "/Wallpapers/collection",

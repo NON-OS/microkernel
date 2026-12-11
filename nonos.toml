@@ -65,3 +65,4 @@ linux = true   # every Linux tool (python3, perl, tclsh, ...), the Qwen runner
 media = true   # the sample films
 cpython_tests = false # CPython test suite and its runner, /usr/lib/python314-tests.zip
 std_tests = false # the upstream std suite, /capsules/std_tests.elf; development images only
+wasm_spec = false # the wasm spec tests, wasm and the suite; development images only

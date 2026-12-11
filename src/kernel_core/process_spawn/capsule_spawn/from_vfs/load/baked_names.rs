@@ -72,5 +72,6 @@ pub(crate) const CORE: &[(&str, &str)] = &[
     ("vfs_pool", "systems.nonos.vfs"),
     ("wallpaper", "systems.nonos.wallpaper"),
     ("wallpaper_catalog", "systems.nonos.wallpaper_catalog"),
+    ("wasm_spec", "systems.nonos.wasm_spec"),
     ("wm", "systems.nonos.wm"),
 ];
