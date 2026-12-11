@@ -2,7 +2,6 @@
 -- [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk]: function definitions
 import Aeneas
 import NonosExtraction.ModArchX8664AcpiParserOtherDmarWalk.Types
-import NonosExtraction.ModArchX8664AcpiParserOtherDmarWalk.FunsExternal
 open Aeneas Aeneas.Std Result ControlFlow Error
 set_option linter.dupNamespace false
 set_option linter.hashCommand false
@@ -13,9 +12,6 @@ set_option maxHeartbeats 1000000
 
 /- You can set the `maxRecDepth` value with the `-max-recdepth` CLI option -/
 set_option maxRecDepth 2048
-
-/- You can remove the following line by using the CLI option `-all-computable`: -/
-noncomputable section
 
 namespace nonos_m_arch_x86_64_acpi_parser_other_dmar_walk
 
@@ -32,15 +28,18 @@ def arch.x86_64.acpi.parser.other.dmar_rmrr.RMRR_TYPE : Std.U16 := 1#u16
 def arch.x86_64.acpi.parser.other.dmar_walk.FIRST_STRUCTURE : Std.Usize :=
   48#usize
 
-/-- [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::AFTER_RMRR]
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 29:0-29:57 -/
+/-- [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::AFTER_RMRR_FIRST]
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 29:0-29:32 -/
 @[global_simps, irreducible]
-def arch.x86_64.acpi.parser.other.dmar_walk.AFTER_RMRR
-  : Result (core.ops.range.RangeInclusive Std.U16) :=
-  core.ops.range.RangeInclusive.new 2#u16 5#u16
+def arch.x86_64.acpi.parser.other.dmar_walk.AFTER_RMRR_FIRST : Std.U16 := 2#u16
+
+/-- [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::AFTER_RMRR_LAST]
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 30:0-30:31 -/
+@[global_simps, irreducible]
+def arch.x86_64.acpi.parser.other.dmar_walk.AFTER_RMRR_LAST : Std.U16 := 5#u16
 
 /-- [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::{impl core::clone::Clone for nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::Walked}::clone]:
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 34:9-34:14
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 35:9-35:14
     Visibility: public -/
 def arch.x86_64.acpi.parser.other.dmar_walk.Walked.Insts.CoreCloneClone.clone
   (self : arch.x86_64.acpi.parser.other.dmar_walk.Walked) :
@@ -49,7 +48,7 @@ def arch.x86_64.acpi.parser.other.dmar_walk.Walked.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::{impl core::clone::Clone for nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::Walked}]
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 34:9-34:14 -/
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 35:9-35:14 -/
 @[reducible]
 def arch.x86_64.acpi.parser.other.dmar_walk.Walked.Insts.CoreCloneClone :
   core.clone.Clone arch.x86_64.acpi.parser.other.dmar_walk.Walked := {
@@ -58,7 +57,7 @@ def arch.x86_64.acpi.parser.other.dmar_walk.Walked.Insts.CoreCloneClone :
 }
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::{impl core::marker::Copy for nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::Walked}]
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 34:16-34:20 -/
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 35:16-35:20 -/
 @[reducible]
 def arch.x86_64.acpi.parser.other.dmar_walk.Walked.Insts.CoreMarkerCopy :
   core.marker.Copy arch.x86_64.acpi.parser.other.dmar_walk.Walked := {
@@ -67,7 +66,7 @@ def arch.x86_64.acpi.parser.other.dmar_walk.Walked.Insts.CoreMarkerCopy :
 }
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::{impl core::marker::StructuralPartialEq for nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::Walked}]
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 34:22-34:31 -/
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 35:22-35:31 -/
 @[reducible]
 def
   arch.x86_64.acpi.parser.other.dmar_walk.Walked.Insts.CoreMarkerStructuralPartialEq
@@ -76,7 +75,7 @@ def
 }
 
 /-- [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::{impl core::cmp::PartialEq<nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::Walked> for nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::Walked}::eq]:
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 34:22-34:31
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 35:22-35:31
     Visibility: public -/
 def
   arch.x86_64.acpi.parser.other.dmar_walk.Walked.Insts.CoreCmpPartialEqWalked.eq
@@ -89,7 +88,7 @@ def
   else ok false
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::{impl core::cmp::PartialEq<nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::Walked> for nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::Walked}]
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 34:22-34:31 -/
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 35:22-35:31 -/
 @[reducible]
 def arch.x86_64.acpi.parser.other.dmar_walk.Walked.Insts.CoreCmpPartialEqWalked
   : core.cmp.PartialEq arch.x86_64.acpi.parser.other.dmar_walk.Walked
@@ -99,7 +98,7 @@ def arch.x86_64.acpi.parser.other.dmar_walk.Walked.Insts.CoreCmpPartialEqWalked
 }
 
 /-- [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::{impl core::cmp::Eq for nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::Walked}::assert_fields_are_eq]:
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 34:33-34:35
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 35:33-35:35
     Visibility: public -/
 def
   arch.x86_64.acpi.parser.other.dmar_walk.Walked.Insts.CoreCmpEq.assert_fields_are_eq
@@ -107,7 +106,7 @@ def
   ok ()
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::{impl core::cmp::Eq for nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::Walked}]
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 34:33-34:35 -/
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 35:33-35:35 -/
 @[reducible]
 def arch.x86_64.acpi.parser.other.dmar_walk.Walked.Insts.CoreCmpEq :
   core.cmp.Eq arch.x86_64.acpi.parser.other.dmar_walk.Walked := {
@@ -118,7 +117,7 @@ def arch.x86_64.acpi.parser.other.dmar_walk.Walked.Insts.CoreCmpEq :
 }
 
 /-- [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::{impl core::fmt::Debug for nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::Walked}::fmt]:
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 34:37-34:42
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 35:37-35:42
     Visibility: public -/
 def arch.x86_64.acpi.parser.other.dmar_walk.Walked.Insts.CoreFmtDebug.fmt
   (self : arch.x86_64.acpi.parser.other.dmar_walk.Walked)
@@ -131,110 +130,172 @@ def arch.x86_64.acpi.parser.other.dmar_walk.Walked.Insts.CoreFmtDebug.fmt
     "cut_short") dyn (toStr "past_rmrr") dyn1
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::{impl core::fmt::Debug for nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::Walked}]
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 34:37-34:42 -/
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 35:37-35:42 -/
 @[reducible]
 def arch.x86_64.acpi.parser.other.dmar_walk.Walked.Insts.CoreFmtDebug :
   core.fmt.Debug arch.x86_64.acpi.parser.other.dmar_walk.Walked := {
   fmt := arch.x86_64.acpi.parser.other.dmar_walk.Walked.Insts.CoreFmtDebug.fmt
 }
 
-/-- [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::walk_structures::{impl core::ops::function::FnMut<(&'_ u8,), bool> for nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::walk_structures::closure#1<T0>}::call_mut]:
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 49:49-49:60 -/
-def
-  arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut
-  {T0 : Type} (coreopsfunctionFnMutT0PairU16Shared0SliceU8TupleInst :
-  core.ops.function.FnMut T0 (Std.U16 × (Slice Std.U8)) Unit)
-  (c : arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1 T0)
-  (tupled_args : Std.U8) :
-  Result (Bool ×
-    (arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1 T0))
+/-- [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::walk_structures]: loop body 1:
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 59:12-62:13
+    Visibility: public -/
+@[rust_loop_body]
+def arch.x86_64.acpi.parser.other.dmar_walk.walk_structures_loop0_loop0.body
+  (table : Slice Std.U8) (padding : Bool) (j : Std.Usize) :
+  Result (ControlFlow (Bool × Std.Usize) Bool)
   := do
-  ok (tupled_args = 0#u8, c)
+  let i := Slice.len table
+  if j < i
+  then
+    let padding1 ←
+      if padding
+      then do
+           let i1 ← Slice.index_usize table j
+           ok (i1 = 0#u8)
+      else ok false
+    let j1 ← j + 1#usize
+    ok (cont (padding1, j1))
+  else ok (done padding)
 
-/-- [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::walk_structures::{impl core::ops::function::FnOnce<(&'_ u8,), bool> for nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::walk_structures::closure#1<T0>}::call_once]:
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 49:49-49:60 -/
-def
-  arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once
-  {T0 : Type} (coreopsfunctionFnMutT0PairU16Shared0SliceU8TupleInst :
-  core.ops.function.FnMut T0 (Std.U16 × (Slice Std.U8)) Unit)
-  (c : arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1 T0)
-  (i : Std.U8) :
-  Result Bool
+/-- [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::walk_structures]: loop 1:
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 59:12-62:13
+    Visibility: public -/
+@[rust_loop]
+def arch.x86_64.acpi.parser.other.dmar_walk.walk_structures_loop0_loop0
+  (table : Slice Std.U8) (padding : Bool) (j : Std.Usize) : Result Bool := do
+  loop
+    (fun (padding1, j1) =>
+      arch.x86_64.acpi.parser.other.dmar_walk.walk_structures_loop0_loop0.body
+      table padding1 j1)
+    (padding, j)
+
+/-- [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::walk_structures]: loop body 2:
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 59:12-62:13
+    Visibility: public -/
+@[rust_loop_body]
+def arch.x86_64.acpi.parser.other.dmar_walk.walk_structures_loop0_loop1.body
+  (table : Slice Std.U8) (padding : Bool) (j : Std.Usize) :
+  Result (ControlFlow (Bool × Std.Usize) Bool)
   := do
-  let (b, _) ←
-    arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut
-      coreopsfunctionFnMutT0PairU16Shared0SliceU8TupleInst c i
-  ok b
+  let i := Slice.len table
+  if j < i
+  then
+    let padding1 ←
+      if padding
+      then do
+           let i1 ← Slice.index_usize table j
+           ok (i1 = 0#u8)
+      else ok false
+    let j1 ← j + 1#usize
+    ok (cont (padding1, j1))
+  else ok (done padding)
 
-/-- Trait implementation: [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::walk_structures::{impl core::ops::function::FnOnce<(&'_ u8,), bool> for nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::walk_structures::closure#1<T0>}]
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 49:49-49:60 -/
-@[reducible]
-def
-  arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool
-  {T0 : Type} (coreopsfunctionFnMutT0PairU16Shared0SliceU8TupleInst :
-  core.ops.function.FnMut T0 (Std.U16 × (Slice Std.U8)) Unit) :
-  core.ops.function.FnOnce
-  (arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1 T0) Std.U8
-  Bool := {
-  call_once :=
-    arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once
-    coreopsfunctionFnMutT0PairU16Shared0SliceU8TupleInst
-}
+/-- [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::walk_structures]: loop 2:
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 59:12-62:13
+    Visibility: public -/
+@[rust_loop]
+def arch.x86_64.acpi.parser.other.dmar_walk.walk_structures_loop0_loop1
+  (table : Slice Std.U8) (padding : Bool) (j : Std.Usize) : Result Bool := do
+  loop
+    (fun (padding1, j1) =>
+      arch.x86_64.acpi.parser.other.dmar_walk.walk_structures_loop0_loop1.body
+      table padding1 j1)
+    (padding, j)
 
-/-- Trait implementation: [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::walk_structures::{impl core::ops::function::FnMut<(&'_ u8,), bool> for nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::walk_structures::closure#1<T0>}]
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 49:49-49:60 -/
-@[reducible]
-def
-  arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool
-  {T0 : Type} (coreopsfunctionFnMutT0PairU16Shared0SliceU8TupleInst :
-  core.ops.function.FnMut T0 (Std.U16 × (Slice Std.U8)) Unit) :
-  core.ops.function.FnMut
-  (arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1 T0) Std.U8
-  Bool := {
-  FnOnceInst :=
-    arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool
-    coreopsfunctionFnMutT0PairU16Shared0SliceU8TupleInst
-  call_mut :=
-    arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut
-    coreopsfunctionFnMutT0PairU16Shared0SliceU8TupleInst
-}
-
-/-- [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::walk_structures::{impl core::ops::function::FnOnce<(&'_ &'_ [u8],), bool> for nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::walk_structures::closure<'_0, T0>}::call_once]:
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 48:60-48:75 -/
-def
-  arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedSliceU8Bool.call_once
-  {T0 : Type} (coreopsfunctionFnMutT0PairU16Shared0SliceU8TupleInst :
-  core.ops.function.FnMut T0 (Std.U16 × (Slice Std.U8)) Unit)
-  (c : arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure T0)
-  (tupled_args : Slice Std.U8) :
-  Result Bool
+/-- [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::walk_structures]: loop body 0:
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 53:4-71:1
+    Visibility: public -/
+@[rust_loop_body]
+def arch.x86_64.acpi.parser.other.dmar_walk.walk_structures_loop0.body
+  {E : Type} (EachInst : arch.x86_64.acpi.parser.other.dmar_walk.Each E)
+  (table : Slice Std.U8) (each : E) (at1 : Std.Usize) (past_rmrr : Bool) :
+  Result (ControlFlow (E × Std.Usize × Bool) (Bool × Bool × E))
   := do
-  ok (c >= 4#usize)
+  let i := Slice.len table
+  if at1 <= i
+  then
+    let i1 := Slice.len table
+    let i2 ← i1 - at1
+    if i2 >= 4#usize
+    then
+      let i3 ← Slice.index_usize table at1
+      let i4 ← at1 + 1#usize
+      let i5 ← Slice.index_usize table i4
+      let kind ←
+        lift (core.num.U16.from_le_bytes (Array.make 2#usize [ i3, i5 ]))
+      let i6 ← at1 + 2#usize
+      let i7 ← Slice.index_usize table i6
+      let i8 ← at1 + 3#usize
+      let i9 ← Slice.index_usize table i8
+      let i10 ←
+        lift (core.num.U16.from_le_bytes (Array.make 2#usize [ i7, i9 ]))
+      let length ← lift (UScalar.cast .Usize i10)
+      if length < 4#usize
+      then
+        let padding ←
+          arch.x86_64.acpi.parser.other.dmar_walk.walk_structures_loop0_loop0
+            table true at1
+        ok (done (¬ padding, past_rmrr, each))
+      else
+        let i11 := Slice.len table
+        let i12 ← i11 - at1
+        if length > i12
+        then
+          let padding ←
+            arch.x86_64.acpi.parser.other.dmar_walk.walk_structures_loop0_loop1
+              table true at1
+          ok (done (¬ padding, past_rmrr, each))
+        else
+          let after ←
+            if kind != arch.x86_64.acpi.parser.other.dmar_rmrr.RMRR_TYPE
+            then
+              if kind >=
+                arch.x86_64.acpi.parser.other.dmar_walk.AFTER_RMRR_FIRST
+              then
+                ok (kind <=
+                  arch.x86_64.acpi.parser.other.dmar_walk.AFTER_RMRR_LAST)
+              else ok false
+            else ok false
+          let past_rmrr1 ← if past_rmrr
+                             then ok true
+                             else ok after
+          let i13 ← at1 + length
+          let s ←
+            core.slice.index.Slice.index
+              (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) table
+              { start := at1, «end» := i13 }
+          let each1 ← EachInst.each each kind s
+          ok (cont (each1, i13, past_rmrr1))
+    else ok (done (false, past_rmrr, each))
+  else ok (done (false, past_rmrr, each))
 
-/-- Trait implementation: [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::walk_structures::{impl core::ops::function::FnOnce<(&'_ &'_ [u8],), bool> for nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::walk_structures::closure<'_0, T0>}]
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 48:60-48:75 -/
-@[reducible]
-def
-  arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedSliceU8Bool
-  {T0 : Type} (coreopsfunctionFnMutT0PairU16Shared0SliceU8TupleInst :
-  core.ops.function.FnMut T0 (Std.U16 × (Slice Std.U8)) Unit) :
-  core.ops.function.FnOnce
-  (arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure T0) (Slice
-  Std.U8) Bool := {
-  call_once :=
-    arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedSliceU8Bool.call_once
-    coreopsfunctionFnMutT0PairU16Shared0SliceU8TupleInst
-}
+/-- [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::walk_structures]: loop 0:
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 53:4-71:1
+    Visibility: public -/
+@[rust_loop]
+def arch.x86_64.acpi.parser.other.dmar_walk.walk_structures_loop0
+  {E : Type} (EachInst : arch.x86_64.acpi.parser.other.dmar_walk.Each E)
+  (table : Slice Std.U8) (each : E) (at1 : Std.Usize) (past_rmrr : Bool) :
+  Result (Bool × Bool × E)
+  := do
+  loop
+    (fun (each1, at2, past_rmrr1) =>
+      arch.x86_64.acpi.parser.other.dmar_walk.walk_structures_loop0.body
+      EachInst table each1 at2 past_rmrr1)
+    (each, at1, past_rmrr)
 
 /-- [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::walk_structures]:
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 43:0-57:1
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 50:0-71:1
     Visibility: public -/
 def arch.x86_64.acpi.parser.other.dmar_walk.walk_structures
-  {T0 : Type} (coreopsfunctionFnMutT0PairU16Shared0SliceU8TupleInst :
-  core.ops.function.FnMut T0 (Std.U16 × (Slice Std.U8)) Unit)
-  (table : Slice Std.U8) (each : T0) :
-  Result arch.x86_64.acpi.parser.other.dmar_walk.Walked
+  {E : Type} (EachInst : arch.x86_64.acpi.parser.other.dmar_walk.Each E)
+  (table : Slice Std.U8) (each : E) :
+  Result (arch.x86_64.acpi.parser.other.dmar_walk.Walked × E)
   := do
-  sorry
+  let (b, b1, each1) ←
+    arch.x86_64.acpi.parser.other.dmar_walk.walk_structures_loop0 EachInst
+      table each arch.x86_64.acpi.parser.other.dmar_walk.FIRST_STRUCTURE false
+  ok ({ cut_short := b, past_rmrr := b1 }, each1)
 
 end nonos_m_arch_x86_64_acpi_parser_other_dmar_walk

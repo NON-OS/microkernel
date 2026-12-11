@@ -15,24 +15,16 @@ set_option maxRecDepth 2048
 namespace nonos_m_arch_x86_64_acpi_parser_other_dmar_walk
 
 /-- [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::Walked]
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 35:0-38:1
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 36:0-39:1
     Visibility: public -/
 structure arch.x86_64.acpi.parser.other.dmar_walk.Walked where
   cut_short : Bool
   past_rmrr : Bool
 
-/-- [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::walk_structures::closure#1]
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 49:49-49:60 -/
-@[reducible]
-def arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1 (T0 :
-  Type) :=
-Unit
-
-/-- [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::walk_structures::closure]
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 48:60-48:75 -/
-@[reducible]
-def arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure (T0 : Type)
-  :=
-  Std.Usize
+/-- Trait declaration: [nonos_m_arch_x86_64_acpi_parser_other_dmar_walk::arch::x86_64::acpi::parser::other::dmar_walk::Each]
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs', lines 43:0-45:1
+    Visibility: public -/
+structure arch.x86_64.acpi.parser.other.dmar_walk.Each (Self : Type) where
+  each : Self → Std.U16 → Slice Std.U8 → Result Self
 
 end nonos_m_arch_x86_64_acpi_parser_other_dmar_walk
