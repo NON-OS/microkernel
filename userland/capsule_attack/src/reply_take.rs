@@ -16,7 +16,7 @@
 
 //! the calls of reply-twice to itself and its receives (reply_twice.rs).
 
-use nonos_libc::ipc::{mk_ipc_recv_req, IpcReqMeta};
+use nonos_libc::ipc::{ipc_recv_req, IpcReqMeta};
 use nonos_libc::ipc_call;
 
 /// the service port of the test.attack (src/userspace/capsule_attack/spawn.rs).
@@ -35,7 +35,7 @@ pub fn unanswered(body: &[u8; 1]) -> bool {
 pub fn take(body: u8, from: u32) -> Option<u64> {
     for _ in 0..16 {
         let (mut buf, mut meta) = ([0u8; 8], IpcReqMeta::default());
-        let rc = mk_ipc_recv_req(0, buf.as_mut_ptr(), buf.len(), TAKE_MS, &mut meta);
+        let rc = ipc_recv_req(0, &mut buf[..], TAKE_MS, &mut meta);
         if rc == 1 && buf[0] == body && meta.sender == from && meta.request != 0 {
             return Some(meta.request);
         }
