@@ -496,7 +496,8 @@
    "src/capabilities/core/make_steps.rs::root",
    "src/capabilities/core/mask.rs::narrow",
    "src/capabilities/core/mask.rs::set_mask",
-   "src/capabilities/core/life.rs::run"
+   "src/capabilities/core/life.rs::run",
+   "src/capabilities/core/life.rs::open"
   ]
  },
  "exclude": {

@@ -165,8 +165,12 @@ theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
   (`SpaceLeaveRefinement.lean`, through `close_member` for the last
   leave) prove that `member::join` and `member::leave` keep it, the
   second under the named premise `hempty` on the external
-  `Vec::is_empty`. Open: `life::open` keeping it, and that thread create
-  meets the two facts with the tables staying as read from the
+  `Vec::is_empty`. `open_member` (`SpaceOpenRefinement.lean`, over
+  `life::open`, extracted into the core step module) proves that an open
+  keeps it when no other thread is listed in the group of the pid and
+  the member and table vectors have one length. So every writer of
+  member lists and space slots keeps `SpaceListed`. Open: that thread
+  create meets the two facts with the tables staying as read from the
   allocation to the join.
 - `leave` of a thread that is not the last refines `Step.threadLeave`;
   of the last, `threadLeave` then `exit` (two steps). The kernel sets the

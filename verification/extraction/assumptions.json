@@ -37255,6 +37255,22 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.SpaceMember.open_member",
+  "file": "NonosExtraction/SpaceOpenRefinement.lean",
+  "area": "Space",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "externals": [
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.SpaceMember.reach_space",
   "file": "NonosExtraction/ReachSpaceRefinement.lean",
   "area": "Reach",
