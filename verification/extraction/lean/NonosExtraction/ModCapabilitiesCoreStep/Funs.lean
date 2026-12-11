@@ -62,7 +62,7 @@ def capabilities.core.slot.handle_ok (h : Std.U32) : Result Bool := do
   else ok false
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::slot::put]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 43:0-47:1 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 48:0-52:1 -/
 def capabilities.core.slot.put
   (tables : Slice capabilities.core.types.Table)
   (s : capabilities.core.types.SlotRef)
@@ -84,7 +84,7 @@ def capabilities.core.slot.put
   else ok tables
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::slot::get]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 35:0-40:1 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 40:0-45:1 -/
 def capabilities.core.slot.get
   (tables : Slice capabilities.core.types.Table)
   (s : capabilities.core.types.SlotRef) :
@@ -103,8 +103,28 @@ def capabilities.core.slot.get
     else ok none
   else ok none
 
+/-- [nonos_m_capabilities_core_step::capabilities::core::slot::admits]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 36:0-38:1 -/
+def capabilities.core.slot.admits
+  (tables : Slice capabilities.core.types.Table) (pid : Std.U32)
+  (class1 : Std.U8) :
+  Result Bool
+  := do
+  let b ← capabilities.core.slot.live tables pid
+  if b
+  then
+    if class1 < 64#u8
+    then
+      let i ← lift (UScalar.cast .Usize pid)
+      let t ← Slice.index_usize tables i
+      let i1 ← t.mask >>> class1
+      let i2 ← lift (i1 &&& 1#u64)
+      ok (i2 = 1#u64)
+    else ok false
+  else ok false
+
 /-- [nonos_m_capabilities_core_step::capabilities::core::derive::derive]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/derive.rs', lines 28:0-72:1 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/derive.rs', lines 28:0-75:1 -/
 def capabilities.core.derive.derive
   (tables : Slice capabilities.core.types.Table) (clock : Std.U64)
   (caller : Std.U32) (src : Std.U32) (dst : Std.U32) (rights : Std.U16)
@@ -138,41 +158,71 @@ def capabilities.core.derive.derive
             ok (core.result.Result.Err
               capabilities.core.types.CapError.Occupied, tables, clock)
           else
-            let i ← lift (~~~ k.rights)
-            let i1 ← lift (rights &&& i)
-            if i1 != 0#u16
+            let b3 ← capabilities.core.slot.admits tables caller k.«class»
+            if b3
             then
-              ok (core.result.Result.Err
-                capabilities.core.types.CapError.RightsGrow, tables, clock)
-            else
-              match badge with
-              | none =>
-                let o2 ← lift (U64.checked_add clock 1#u64)
-                match o2 with
+              let i ← lift (~~~ k.rights)
+              let i1 ← lift (rights &&& i)
+              if i1 != 0#u16
+              then
+                ok (core.result.Result.Err
+                  capabilities.core.types.CapError.RightsGrow, tables, clock)
+              else
+                match badge with
                 | none =>
-                  ok (core.result.Result.Err
-                    capabilities.core.types.CapError.ClockExhausted, tables,
-                    clock)
-                | some n =>
-                  let tables1 ←
-                    capabilities.core.slot.put tables
-                      { pid := caller, handle := dst } (some
-                      {
-                        k
-                          with
-                          rights,
-                          parent := (some { pid := caller, handle := src }),
-                          born := clock
-                      })
-                  ok (core.result.Result.Ok (), tables1, n)
-              | some b3 =>
-                if k.kind != capabilities.core.types.KIND_ENDPOINT
-                then
-                  if k.kind != capabilities.core.types.KIND_NOTIFICATION
-                  then
+                  let o2 ← lift (U64.checked_add clock 1#u64)
+                  match o2 with
+                  | none =>
                     ok (core.result.Result.Err
-                      capabilities.core.types.CapError.NotMintable, tables,
+                      capabilities.core.types.CapError.ClockExhausted, tables,
                       clock)
+                  | some n =>
+                    let tables1 ←
+                      capabilities.core.slot.put tables
+                        { pid := caller, handle := dst } (some
+                        {
+                          k
+                            with
+                            rights,
+                            parent := (some { pid := caller, handle := src }),
+                            born := clock
+                        })
+                    ok (core.result.Result.Ok (), tables1, n)
+                | some b4 =>
+                  if k.kind != capabilities.core.types.KIND_ENDPOINT
+                  then
+                    if k.kind != capabilities.core.types.KIND_NOTIFICATION
+                    then
+                      ok (core.result.Result.Err
+                        capabilities.core.types.CapError.NotMintable, tables,
+                        clock)
+                    else
+                      if k.badge != 0#u64
+                      then
+                        ok (core.result.Result.Err
+                          capabilities.core.types.CapError.AlreadyBadged,
+                          tables, clock)
+                      else
+                        let o2 ← lift (U64.checked_add clock 1#u64)
+                        match o2 with
+                        | none =>
+                          ok (core.result.Result.Err
+                            capabilities.core.types.CapError.ClockExhausted,
+                            tables, clock)
+                        | some n =>
+                          let tables1 ←
+                            capabilities.core.slot.put tables
+                              { pid := caller, handle := dst } (some
+                              {
+                                k
+                                  with
+                                  rights,
+                                  badge := b4,
+                                  parent :=
+                                    (some { pid := caller, handle := src }),
+                                  born := clock
+                              })
+                          ok (core.result.Result.Ok (), tables1, n)
                   else
                     if k.badge != 0#u64
                     then
@@ -194,38 +244,15 @@ def capabilities.core.derive.derive
                               k
                                 with
                                 rights,
-                                badge := b3,
+                                badge := b4,
                                 parent :=
                                   (some { pid := caller, handle := src }),
                                 born := clock
                             })
                         ok (core.result.Result.Ok (), tables1, n)
-                else
-                  if k.badge != 0#u64
-                  then
-                    ok (core.result.Result.Err
-                      capabilities.core.types.CapError.AlreadyBadged, tables,
-                      clock)
-                  else
-                    let o2 ← lift (U64.checked_add clock 1#u64)
-                    match o2 with
-                    | none =>
-                      ok (core.result.Result.Err
-                        capabilities.core.types.CapError.ClockExhausted,
-                        tables, clock)
-                    | some n =>
-                      let tables1 ←
-                        capabilities.core.slot.put tables
-                          { pid := caller, handle := dst } (some
-                          {
-                            k
-                              with
-                              rights,
-                              badge := b3,
-                              parent := (some { pid := caller, handle := src }),
-                              born := clock
-                          })
-                      ok (core.result.Result.Ok (), tables1, n)
+            else
+              ok (core.result.Result.Err
+                capabilities.core.types.CapError.ClassDenied, tables, clock)
     else
       ok (core.result.Result.Err capabilities.core.types.CapError.BadHandle,
         tables, clock)
@@ -269,7 +296,7 @@ def capabilities.core.types.SlotRef.Insts.CoreCmpPartialEqSlotRef :
 }
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::slot::reparent]: loop body 1:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 54:8-63:9 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 59:8-68:9 -/
 @[rust_loop_body]
 def capabilities.core.slot.reparent_loop0_loop0.body
   (from1 : capabilities.core.types.SlotRef)
@@ -302,7 +329,7 @@ def capabilities.core.slot.reparent_loop0_loop0.body
   else ok (done tables)
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::slot::reparent]: loop 1:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 54:8-63:9 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 59:8-68:9 -/
 @[rust_loop]
 def capabilities.core.slot.reparent_loop0_loop0
   (tables : Slice capabilities.core.types.Table)
@@ -317,7 +344,7 @@ def capabilities.core.slot.reparent_loop0_loop0
     (tables, h)
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::slot::reparent]: loop body 0:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 52:4-65:5 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 57:4-70:5 -/
 @[rust_loop_body]
 def capabilities.core.slot.reparent_loop0.body
   (from1 : capabilities.core.types.SlotRef)
@@ -336,7 +363,7 @@ def capabilities.core.slot.reparent_loop0.body
   else ok (done tables)
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::slot::reparent]: loop 0:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 52:4-65:5 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 57:4-70:5 -/
 @[rust_loop]
 def capabilities.core.slot.reparent_loop0
   (tables : Slice capabilities.core.types.Table)
@@ -350,7 +377,7 @@ def capabilities.core.slot.reparent_loop0
     (tables, p)
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::slot::reparent]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 50:0-66:1 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 55:0-71:1 -/
 @[reducible]
 def capabilities.core.slot.reparent
   (tables : Slice capabilities.core.types.Table)
@@ -361,7 +388,7 @@ def capabilities.core.slot.reparent
   capabilities.core.slot.reparent_loop0 tables from1 to1 0#usize
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::relink::move_cap]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/relink.rs', lines 36:0-62:1 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/relink.rs', lines 36:0-65:1 -/
 def capabilities.core.relink.move_cap
   (tables : Slice capabilities.core.types.Table) (clock : Std.U64)
   (caller : Std.U32) (src : Std.U32) (dst : Std.U32) :
@@ -385,7 +412,7 @@ def capabilities.core.relink.move_cap
         | none =>
           ok (core.result.Result.Err capabilities.core.types.CapError.Empty,
             tables, clock)
-        | some _ =>
+        | some k =>
           let o1 ←
             capabilities.core.slot.get tables { pid := caller, handle := dst }
           let b2 := core.option.Option.is_some o1
@@ -394,25 +421,32 @@ def capabilities.core.relink.move_cap
             ok (core.result.Result.Err
               capabilities.core.types.CapError.Occupied, tables, clock)
           else
-            let o2 ← lift (U64.checked_add clock 1#u64)
-            let b3 := core.option.Option.is_none o2
+            let b3 ← capabilities.core.slot.admits tables caller k.«class»
             if b3
             then
-              ok (core.result.Result.Err
-                capabilities.core.types.CapError.ClockExhausted, tables, clock)
+              let o2 ← lift (U64.checked_add clock 1#u64)
+              let b4 := core.option.Option.is_none o2
+              if b4
+              then
+                ok (core.result.Result.Err
+                  capabilities.core.types.CapError.ClockExhausted, tables,
+                  clock)
+              else
+                let tables1 ←
+                  capabilities.core.slot.reparent tables
+                    { pid := caller, handle := src } (some
+                    { pid := caller, handle := dst })
+                let tables2 ←
+                  capabilities.core.slot.put tables1
+                    { pid := caller, handle := src } none
+                let tables3 ←
+                  capabilities.core.slot.put tables2
+                    { pid := caller, handle := dst } o
+                let (r, clock1) ← capabilities.core.relink.tick clock
+                ok (r, tables3, clock1)
             else
-              let tables1 ←
-                capabilities.core.slot.reparent tables
-                  { pid := caller, handle := src } (some
-                  { pid := caller, handle := dst })
-              let tables2 ←
-                capabilities.core.slot.put tables1
-                  { pid := caller, handle := src } none
-              let tables3 ←
-                capabilities.core.slot.put tables2
-                  { pid := caller, handle := dst } o
-              let (r, clock1) ← capabilities.core.relink.tick clock
-              ok (r, tables3, clock1)
+              ok (core.result.Result.Err
+                capabilities.core.types.CapError.ClassDenied, tables, clock)
     else
       ok (core.result.Result.Err capabilities.core.types.CapError.BadHandle,
         tables, clock)
@@ -421,7 +455,7 @@ def capabilities.core.relink.move_cap
       tables, clock)
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::relink::delete]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/relink.rs', lines 65:0-85:1 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/relink.rs', lines 68:0-88:1 -/
 def capabilities.core.relink.delete
   (tables : Slice capabilities.core.types.Table) (clock : Std.U64)
   (caller : Std.U32) (slot : Std.U32) :

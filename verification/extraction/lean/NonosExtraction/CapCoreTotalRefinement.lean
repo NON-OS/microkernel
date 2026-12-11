@@ -118,15 +118,65 @@ theorem put_ok (t : Tables) (s : capabilities.core.types.SlotRef) (v : Option ca
       obtain ⟨y, hy, -⟩ := WP.spec_imp_exists (Array.update_spec x.slots (UScalar.cast .Usize s.handle) v
         (by rw [cast_u32_usize, table_slots_len]; exact hcv rfl))
       show ∃ t', (x.slots.update (UScalar.cast .Usize s.handle) v >>= fun a =>
-        ok (back { live := x.live, slots := a })) = ok t' ∧ _
+        ok (back { live := x.live, mask := x.mask, slots := a })) = ok t' ∧ _
       rw [hy]; simp only [bind_tc_ok]
       refine ⟨_, rfl, ?_⟩
       subst hback; simp
+
 
 theorem idx_eq (t : Tables) (p : Std.Usize) (hp : p.val < t.length) :
     Slice.index_usize t p = ok (t.val[p.val]) := by
   obtain ⟨x, hx, hv⟩ := WP.spec_imp_exists (Slice.index_usize_spec t p hp)
   rw [hx, hv]
+
+/-- Whether table `pid` is live and its mask has bit `cls`. -/
+noncomputable def admitsB (t : Tables) (pid : Std.U32) (cls : Std.U8) : Bool :=
+  @decide (∃ T, t.val[pid.val]? = some T ∧ T.live = true ∧ cls.val < 64 ∧
+    (T.mask.val >>> cls.val) % 2 = 1) (Classical.propDecidable _)
+
+theorem admits_eq (t : Tables) (pid : Std.U32) (cls : Std.U8) :
+    capabilities.core.slot.admits t pid cls = ok (admitsB t pid cls) := by
+  unfold capabilities.core.slot.admits capabilities.core.slot.live admitsB
+  simp only [lift, bind_tc_ok]
+  by_cases h : UScalar.cast .Usize pid < Slice.len t
+  · have hl : pid.val < t.length := by
+      have : (UScalar.cast .Usize pid).val < t.length := by simpa using h
+      rwa [cast_u32_usize] at this
+    have hp : (UScalar.cast .Usize pid).val < t.length := by rw [cast_u32_usize]; exact hl
+    have hT : t.val[pid.val]? = some (t.val[pid.val]'hl) := List.getElem?_eq_getElem hl
+    simp only [h, if_true, idx_eq t _ hp, bind_tc_ok]
+    have e : (t.val[(UScalar.cast .Usize pid).val]'hp) = t.val[pid.val]'hl := by
+      simp only [cast_u32_usize]
+    rw [e]
+    by_cases hlive : (t.val[pid.val]'hl).live = true
+    · simp only [hlive, if_true]
+      by_cases hc : cls < 64#u8
+      · have hc' : cls.val < 64 := by simpa using hc
+        simp only [hc, if_true]
+        obtain ⟨z, ez, vz, -⟩ := WP.spec_imp_exists (U64.ShiftRight_spec (t.val[pid.val]'hl).mask cls hc')
+        rw [ez]; simp only [bind_tc_ok]
+        congr 1
+        have hz : (z &&& 1#u64 = 1#u64) ↔ (z.val % 2 = 1) := by
+          constructor
+          · intro h; have := congrArg UScalar.val h; simp [Nat.and_one_is_mod] at this; exact this
+          · intro h; apply UScalar.eq_of_val_eq; simp [Nat.and_one_is_mod, h]
+        simp only [decide_eq_decide]
+        rw [hz, vz]
+        constructor
+        · intro hm; exact ⟨_, hT, hlive, hc', hm⟩
+        · rintro ⟨T, hT', -, -, hm⟩; rw [hT] at hT'; cases hT'; exact hm
+      · have hc' : ¬ cls.val < 64 := by simpa using hc
+        simp only [hc, if_false]
+        congr 1; symm; rw [decide_eq_false_iff_not]; rintro ⟨T, -, -, h3, -⟩; exact hc' h3
+    · simp only [hlive, Bool.false_eq_true, if_false]
+      congr 1; symm; rw [decide_eq_false_iff_not]
+      rintro ⟨T, hT', h2, -⟩; rw [hT] at hT'; cases hT'; exact hlive h2
+  · have hl : t.length ≤ pid.val := by
+      have : ¬ (UScalar.cast .Usize pid).val < t.length := by simpa using h
+      rw [cast_u32_usize] at this; omega
+    simp only [h, if_false, bind_tc_ok, Bool.false_eq_true]
+    congr 1; symm; rw [decide_eq_false_iff_not]
+    rintro ⟨T, hT', -⟩; rw [List.getElem?_eq_none hl] at hT'; cases hT'
 
 theorem idx_mut_eq (t : Tables) (p : Std.Usize) (hp : p.val < t.length) :
     Slice.index_mut_usize t p = ok (t.val[p.val], Slice.set t p) := by
@@ -192,7 +242,7 @@ theorem reparent_inner_body (from1 : capabilities.core.types.SlotRef)
       rw [eb]; simp only [bind_tc_ok]
       split
       · obtain ⟨a', ea'⟩ := arr_update_ok (t.val[p.val]).slots h (some { k with parent := to1 }) h4
-        refine ⟨Slice.set t p { live := (t.val[p.val]).live, slots := a' }, h1, ?_, by simp, vh1, h4⟩
+        refine ⟨Slice.set t p { (t.val[p.val]) with slots := a' }, h1, ?_, by simp, vh1, h4⟩
         simp [idx_mut_eq t p hp, ea', eh1]
       · exact ⟨t, h1, by rw [eh1]; rfl, rfl, vh1, h4⟩
   · right; simp [hh]
@@ -417,7 +467,7 @@ theorem derive_total (t : Tables) (clock : Std.U64) (caller src dst : Std.U32) (
   obtain ⟨b2, e2, -⟩ := handle_ok_ok dst
   obtain ⟨o1, eo1⟩ := get_ok t { pid := caller, handle := src }
   obtain ⟨o2, eo2⟩ := get_ok t { pid := caller, handle := dst }
-  simp only [e1, e2, eo1, eo2, bind_tc_ok, lift]
+  simp only [e1, e2, eo1, eo2, bind_tc_ok, lift, admits_eq]
   repeat' split
   all_goals first
     | exact returns_ok
@@ -440,7 +490,7 @@ theorem move_total (t : Tables) (clock : Std.U64) (caller src dst : Std.U32) :
   obtain ⟨t2, et2, ht2⟩ := put_ok t1 { pid := caller, handle := src } none
   obtain ⟨t3, et3, ht3⟩ := put_ok t2 { pid := caller, handle := dst } o1
   obtain ⟨r, c, er⟩ := tick_ok clock
-  simp only [e1, e2, eo1, eo2, bind_tc_ok, lift, et1, et2, et3, er]
+  simp only [e1, e2, eo1, eo2, bind_tc_ok, lift, et1, et2, et3, er, admits_eq]
   repeat' split
   all_goals first
     | exact returns_ok

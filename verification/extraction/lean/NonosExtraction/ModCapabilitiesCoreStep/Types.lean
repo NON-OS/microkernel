@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_capabilities_core_step
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::types::CapError]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 88:0-97:1
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 94:0-104:1
     Visibility: public -/
 @[discriminant isize]
 inductive capabilities.core.types.CapError where
@@ -26,6 +26,7 @@ inductive capabilities.core.types.CapError where
 | RightsGrow : capabilities.core.types.CapError
 | AlreadyBadged : capabilities.core.types.CapError
 | NotMintable : capabilities.core.types.CapError
+| ClassDenied : capabilities.core.types.CapError
 | ClockExhausted : capabilities.core.types.CapError
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::types::SlotRef]
@@ -36,25 +37,27 @@ structure capabilities.core.types.SlotRef where
   handle : Std.U32
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::types::Cap]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 49:0-56:1
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 51:0-59:1
     Visibility: public -/
 structure capabilities.core.types.Cap where
   object : Std.U64
   kind : Std.U8
+  «class» : Std.U8
   rights : Std.U16
   badge : Std.U64
   parent : Option capabilities.core.types.SlotRef
   born : Std.U64
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::types::Table]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 60:0-63:1
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 65:0-69:1
     Visibility: public -/
 structure capabilities.core.types.Table where
   live : Bool
+  mask : Std.U64
   slots : Array (Option capabilities.core.types.Cap) 4096#usize
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::types::Call]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 72:0-84:1
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 78:0-90:1
     Visibility: public -/
 @[discriminant isize]
 inductive capabilities.core.types.Call where

@@ -20,7 +20,7 @@
 //! or a notification, and the copy records the
 //! source as its parent so a revoke of the source reaches it.
 
-use super::slot::{get, handle_ok, put};
+use super::slot::{admits, get, handle_ok, put};
 use super::types::{Cap, CapError, Handle, Pid, SlotRef, Table, KIND_ENDPOINT, KIND_NOTIFICATION};
 
 /// Derive from `src` into the empty `dst`, both in `caller` table.
@@ -46,6 +46,9 @@ pub(super) fn derive(
     if get(tables, to).is_some() {
         return Err(CapError::Occupied);
     }
+    if !admits(tables, caller, k.class) {
+        return Err(CapError::ClassDenied);
+    }
     if rights & !k.rights != 0 {
         return Err(CapError::RightsGrow);
     }
@@ -65,7 +68,7 @@ pub(super) fn derive(
         Some(n) => n,
         None => return Err(CapError::ClockExhausted),
     };
-    let derived = Cap { object: k.object, kind: k.kind, rights, badge, parent: Some(from), born: *clock };
+    let derived = Cap { rights, badge, parent: Some(from), born: *clock, ..k };
     put(tables, to, Some(derived));
     *clock = next;
     Ok(())

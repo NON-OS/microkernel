@@ -21,12 +21,13 @@ fn tables(n: usize) -> Vec<Table> {
     let mut t = vec![Table::EMPTY; n];
     for x in t.iter_mut() {
         x.live = true;
+        x.mask = u64::MAX;
     }
     t
 }
 
 fn root(t: &mut [Table], pid: usize, h: usize, rights: u16) {
-    t[pid].slots[h] = Some(Cap { object: 7, kind: 3, rights, badge: 0, parent: None, born: 0 });
+    t[pid].slots[h] = Some(Cap { object: 7, kind: 3, class: 2, rights, badge: 0, parent: None, born: 0 });
 }
 
 fn at(t: &[Table], pid: usize, h: usize) -> Option<Cap> {
@@ -62,14 +63,31 @@ fn a_badge_is_set_once() {
 fn only_an_endpoint_or_a_notification_is_minted() {
     let mut t = tables(1);
     let mut clock = 1;
-    t[0].slots[1] = Some(Cap { object: 7, kind: 5, rights: 0xF, badge: 0, parent: None, born: 0 });
+    t[0].slots[1] = Some(Cap { object: 7, kind: 5, class: 2, rights: 0xF, badge: 0, parent: None, born: 0 });
     assert_eq!(step(&mut t, &mut clock, 0, Call::Mint { src: 1, dst: 2, rights: 0xF, badge: 9 }),
         Err(CapError::NotMintable));
     assert_eq!((at(&t, 0, 2), clock), (None, 1), "a refused mint writes nothing");
-    t[0].slots[1] = Some(Cap { object: 7, kind: 4, rights: 0xF, badge: 0, parent: None, born: 0 });
+    t[0].slots[1] = Some(Cap { object: 7, kind: 4, class: 2, rights: 0xF, badge: 0, parent: None, born: 0 });
     assert_eq!(step(&mut t, &mut clock, 0, Call::Mint { src: 1, dst: 2, rights: 0xF, badge: 9 }), Ok(()));
     assert_eq!(step(&mut t, &mut clock, 0, Call::Copy { src: 1, dst: 3, rights: 0xF }), Ok(()),
         "a copy of any kind is allowed");
+}
+
+#[test]
+fn a_table_takes_only_the_classes_its_mask_admits() {
+    let mut t = tables(1);
+    let mut clock = 1;
+    root(&mut t, 0, 1, 0xF);
+    t[0].mask = !(1 << 2);
+    assert_eq!(step(&mut t, &mut clock, 0, Call::Copy { src: 1, dst: 2, rights: 0xF }),
+        Err(CapError::ClassDenied));
+    assert_eq!(step(&mut t, &mut clock, 0, Call::Mint { src: 1, dst: 2, rights: 0xF, badge: 1 }),
+        Err(CapError::ClassDenied));
+    assert_eq!(step(&mut t, &mut clock, 0, Call::Move { src: 1, dst: 2 }), Err(CapError::ClassDenied));
+    assert_eq!((at(&t, 0, 2), clock), (None, 1), "a refused call writes nothing");
+    t[0].mask = 1 << 2;
+    assert_eq!(step(&mut t, &mut clock, 0, Call::Copy { src: 1, dst: 2, rights: 0xF }), Ok(()));
+    assert_eq!(at(&t, 0, 2).unwrap().class, 2, "a derived copy keeps its class");
 }
 
 #[test]

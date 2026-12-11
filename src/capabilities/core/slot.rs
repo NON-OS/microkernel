@@ -32,6 +32,11 @@ pub(super) fn live(tables: &[Table], pid: Pid) -> bool {
 }
 
 /// The capability at `s`, if any.
+/// Whether `pid` class mask admits a capability of class `class`.
+pub(super) fn admits(tables: &[Table], pid: Pid, class: u8) -> bool {
+    live(tables, pid) && class < 64 && (tables[pid as usize].mask >> class) & 1 == 1
+}
+
 pub(super) fn get(tables: &[Table], s: SlotRef) -> Option<Cap> {
     if !live(tables, s.pid) || !handle_ok(s.handle) {
         return None;

@@ -19,7 +19,7 @@
 //! revoke: the children of a moved slot follow it to its new slot, and a deleted
 //! the children of the slot hang off its own parent, as the mapping database of seL4 does.
 
-use super::slot::{get, handle_ok, put, reparent};
+use super::slot::{admits, get, handle_ok, put, reparent};
 use super::types::{CapError, Handle, Pid, SlotRef, Table};
 
 fn tick(clock: &mut u64) -> Result<(), CapError> {
@@ -51,6 +51,9 @@ pub(super) fn move_cap(
     };
     if get(tables, to).is_some() {
         return Err(CapError::Occupied);
+    }
+    if !admits(tables, caller, k.class) {
+        return Err(CapError::ClassDenied);
     }
     if clock.checked_add(1).is_none() {
         return Err(CapError::ClockExhausted);

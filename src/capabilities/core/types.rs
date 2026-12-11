@@ -43,12 +43,15 @@ pub struct SlotRef {
     pub handle: Handle,
 }
 
-/// One capability. `born` is the step count of the core when the slot was filled;
-/// a parent is always older than its child, which keeps the links a forest.
+/// One capability. `class` is the capability class its object was created
+/// under (`abi/caps.toml`), which the mask of a table must admit; a derived copy
+/// keeps it. `born` is the step count of the core when the slot was filled; a
+/// parent is always older than its child, which keeps the links a forest.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Cap {
     pub object: u64,
     pub kind: u8,
+    pub class: u8,
     pub rights: u16,
     pub badge: u64,
     pub parent: Option<SlotRef>,
@@ -56,14 +59,17 @@ pub struct Cap {
 }
 
 /// The table of a process. The table of a dead process is empty and refuses writes.
+/// `mask` is the class mask of the process, fixed at creation: bit `c` set admits
+/// capabilities of class `c` into the table.
 #[derive(Clone, Copy)]
 pub struct Table {
     pub live: bool,
+    pub mask: u64,
     pub slots: [Option<Cap>; SLOTS],
 }
 
 impl Table {
-    pub const EMPTY: Table = Table { live: false, slots: [None; SLOTS] };
+    pub const EMPTY: Table = Table { live: false, mask: 0, slots: [None; SLOTS] };
 }
 
 /// What a caller asks of the core. Every handle names a slot in the
@@ -93,5 +99,6 @@ pub enum CapError {
     RightsGrow,
     AlreadyBadged,
     NotMintable,
+    ClassDenied,
     ClockExhausted,
 }

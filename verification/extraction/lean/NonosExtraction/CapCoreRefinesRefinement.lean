@@ -11,11 +11,14 @@ The capability core refines `Formal.Cap.Step`, on the extracted code of
 `src/capabilities/core`.
 
 `abs` reads the core tables as the state of the specification: a live table is a
-process whose table holds, at each handle, the capability in that cell, read
-field by field as numbers; the clock is the clock of the specification. What the
-core does not hold (class masks, the kind of each object as the specification
-names it, objects, IPC, memory and scheduling) comes from the parameters `M`,
-`kd` and `base`, the same on both sides of a step.
+process with the class mask of that table, whose table holds, at each handle, the
+capability in that cell, read field by field as numbers; the clock is the
+the clock of the specification. What the core does not hold (the kind of each object
+as the specification names it, objects, IPC, memory and scheduling) comes from
+the parameters `kd` and `base`, the same on both sides of a step. The
+hypotheses only fix names: 4096 slots per table, kinds 3 and 4 as endpoint and
+notification (`KindsNamed`), and the platform `classOf` agreeing with the
+class each capability carries (`ClassesNamed`).
 
 The theorems, one per call, say: when `step` answers `Ok` to a call, the
 specification takes the matching step from the abstract state before to the
@@ -55,12 +58,40 @@ def absCap (kd : Std.U8 → Formal.Cap.Kind) (k : Cap) : Formal.Cap.Cap where
   parent := k.parent.map absSlot
   born := k.born.val
 
+/-- Table `p` class mask, 0 outside the tables. -/
+def maskOf (t : Tables) (p : Nat) : Formal.Caps :=
+  match t.val[p]? with
+  | some T => T.mask.val
+  | none => 0
+
+theorem maskOf_of_head {a b : Tables} (h : ∀ q, headAt a q = headAt b q) (q : Nat) :
+    maskOf a q = maskOf b q := by
+  have := h q
+  unfold headAt at this; unfold maskOf
+  cases ha : a.val[q]? <;> cases hb : b.val[q]? <;> simp_all
+
+/-- When the core admits class `cls` into table `pid`, that table class mask
+    has bit `cls` in the sense of the specification. -/
+theorem admits_has (t : Tables) (pid : Std.U32) (cls : Std.U8) (h : admitsB t pid cls = true) :
+    Formal.has (maskOf t pid.val) cls.val = true := by
+  unfold admitsB at h
+  obtain ⟨T, hT, -, -, hm⟩ := @of_decide_eq_true _ (Classical.propDecidable _) h
+  unfold maskOf Formal.has
+  rw [hT]
+  simp only
+  rw [Nat.testBit, Nat.one_and_eq_mod_two, hm]; rfl
+
+/-- `kd` and the platform `classOf` name every capability in the tables by
+    the class the core stored in it. -/
+def ClassesNamed (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (t : Tables) : Prop :=
+  ∀ q i (k : Cap), cell t q i = some k → P.classOf k.object.val (kd k.kind) = k.class.val
+
 /-- The core tables and clock as the state of the specification. -/
-def abs (M : Nat → Formal.Caps) (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St)
+def abs (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St)
     (t : Tables) (clock : Std.U64) : Formal.Cap.St :=
   { base with
     procs := fun p => if liveAt t p = some true then
-      some { mask := M p, table := fun h => (cell t p h).map (absCap kd) } else none
+      some { mask := maskOf t p, table := fun h => (cell t p h).map (absCap kd) } else none
     clock := clock.val }
 
 theorem get_spec (t : Tables) (s : SlotRef) :
@@ -102,9 +133,9 @@ theorem absCap_rp (kd : Std.U8 → Formal.Cap.Kind) (fr : SlotRef) (nt : Option 
       | some y => rw [hk] at e; simp at e; rw [absSlot_inj e]
     rw [if_neg h, if_neg this]
 
-theorem abs_lookup (M : Nat → Formal.Caps) (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St)
+theorem abs_lookup (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St)
     (t : Tables) (clock : Std.U64) (x : Formal.Cap.Slot) :
-    (abs M kd base t clock).lookup x =
+    (abs kd base t clock).lookup x =
       if liveAt t x.pid = some true then (cell t x.pid x.handle).map (absCap kd) else none := by
   unfold Formal.Cap.St.lookup abs
   by_cases h : liveAt t x.pid = some true <;> simp [h]
@@ -112,12 +143,12 @@ theorem abs_lookup (M : Nat → Formal.Caps) (kd : Std.U8 → Formal.Cap.Kind) (
 /-- **Delete refines `Formal.Cap.Step.delete`.** When `step` answers `Ok` to
     `Delete`, the specification `cap_delete` takes the abstract state before
     to the abstract state after; on an error, nothing changed. -/
-theorem delete_refines (P : Formal.Cap.Plat) (M : Nat → Formal.Caps) (kd : Std.U8 → Formal.Cap.Kind)
+theorem delete_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (t : Tables) (clock : Std.U64) (c hd : Std.U32)
     (r : core.result.Result Unit capabilities.core.types.CapError) (t' : Tables) (clock' : Std.U64)
     (hrun : base.ipc.th c.val = .running)
     (hstep : capabilities.core.step.step t clock c (.Delete hd) = ok (r, t', clock')) :
-    (r = .Ok () → Formal.Cap.Step P (abs M kd base t clock) (abs M kd base t' clock')) ∧
+    (r = .Ok () → Formal.Cap.Step P (abs kd base t clock) (abs kd base t' clock')) ∧
     (r ≠ .Ok () → t' = t ∧ clock' = clock) := by
   unfold capabilities.core.step.step at hstep
   rw [live_spec] at hstep
@@ -150,16 +181,16 @@ theorem delete_refines (P : Formal.Cap.Plat) (M : Nat → Formal.Caps) (kd : Std
           simp only [lift, bind_tc_ok, ho] at hstep
           simp at hstep
           obtain ⟨rfl, rfl, rfl⟩ := hstep
-          have hv1 : Valid t1 { pid := c, handle := hd } := ⟨by rw [live1]; exact hc, hh.1, hh.2⟩
-          have hlook : (abs M kd base t clock).lookup ⟨c.val, hd.val⟩ = some (absCap kd k) := by
+          have hv1 : Valid t1 { pid := c, handle := hd } := ⟨by rw [liveAt_of_head live1]; exact hc, hh.1, hh.2⟩
+          have hlook : (abs kd base t clock).lookup ⟨c.val, hd.val⟩ = some (absCap kd k) := by
             rw [abs_lookup]; simp [hc, hk]
-          have hpost : abs M kd base t2 n =
-              Formal.Cap.deletePost (abs M kd base t clock) ⟨c.val, hd.val⟩ (absCap kd k) := by
+          have hpost : abs kd base t2 n =
+              Formal.Cap.deletePost (abs kd base t clock) ⟨c.val, hd.val⟩ (absCap kd k) := by
             unfold Formal.Cap.deletePost Formal.Cap.St.tick Formal.Cap.St.put Formal.Cap.St.mapCaps abs
             simp only [checked_add_some ho]
             congr 1
             funext q
-            rw [live2, live1]
+            rw [liveAt_of_head live2, liveAt_of_head live1, maskOf_of_head live2, maskOf_of_head live1]
             by_cases hq : liveAt t q = some true
             · simp only [hq, if_true, Option.map]
               congr 1; congr 1; funext i
@@ -179,23 +210,18 @@ theorem delete_refines (P : Formal.Cap.Plat) (M : Nat → Formal.Caps) (kd : Std
     obtain ⟨rfl, rfl, rfl⟩ := hstep
     exact ⟨fun e => (by cases e), fun _ => ⟨rfl, rfl⟩⟩
 
-/-- The class masks admit every capability: the one check `Lands` makes that
-    the capability core does not. Until the core checks a destination class
-    mask itself, the refinement of the calls that fill a slot assumes it. -/
-def MasksAdmit (P : Formal.Cap.Plat) (M : Nat → Formal.Caps) (kd : Std.U8 → Formal.Cap.Kind) : Prop :=
-  ∀ p (k : Cap), Formal.has (M p) (P.classOf k.object.val (kd k.kind)) = true
-
 /-- **Move refines `Formal.Cap.Step.move`**, on a platform with 4096 slots per
-    table whose class masks admit every capability. When `step` answers `Ok`
+    table whose `classOf` names each capability by the class the core stored
+    in it. When `step` answers `Ok`
     to `Move`, the specification `cap_move` takes the abstract state before
     to the abstract state after; on an error, nothing changed. -/
-theorem move_refines (P : Formal.Cap.Plat) (M : Nat → Formal.Caps) (kd : Std.U8 → Formal.Cap.Kind)
+theorem move_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (t : Tables) (clock : Std.U64) (c hs hd : Std.U32)
     (r : core.result.Result Unit capabilities.core.types.CapError) (t' : Tables) (clock' : Std.U64)
-    (hslots : P.slots = 4096) (hadmit : MasksAdmit P M kd)
+    (hslots : P.slots = 4096) (hcls : ClassesNamed P kd t)
     (hrun : base.ipc.th c.val = .running)
     (hstep : capabilities.core.step.step t clock c (.Move hs hd) = ok (r, t', clock')) :
-    (r = .Ok () → Formal.Cap.Step P (abs M kd base t clock) (abs M kd base t' clock')) ∧
+    (r = .Ok () → Formal.Cap.Step P (abs kd base t clock) (abs kd base t' clock')) ∧
     (r ≠ .Ok () → t' = t ∧ clock' = clock) := by
   unfold capabilities.core.step.step at hstep
   rw [live_spec] at hstep
@@ -223,7 +249,14 @@ theorem move_refines (P : Formal.Cap.Plat) (M : Nat → Formal.Caps) (kd : Std.U
           exact ⟨fun e => (by cases e), fun _ => ⟨rfl, rfl⟩⟩
         · have hd0 : cell t c.val hd.val = none := by simpa using hocc
           simp only [core.option.Option.is_some, hd0, Option.isSome_none] at hstep
-          simp only [lift, bind_tc_ok] at hstep
+          simp only [lift, bind_tc_ok, admits_eq] at hstep
+          by_cases hadm : admitsB t c k.class = true
+          swap
+          · simp only [hadm, Bool.false_eq_true, if_false] at hstep
+            simp at hstep
+            obtain ⟨rfl, rfl, rfl⟩ := hstep
+            exact ⟨fun e => (by cases e), fun _ => ⟨rfl, rfl⟩⟩
+          simp only [hadm, if_true] at hstep
           cases ho : U64.checked_add clock 1#u64 with
           | none =>
             simp [ho] at hstep
@@ -240,24 +273,27 @@ theorem move_refines (P : Formal.Cap.Plat) (M : Nat → Formal.Caps) (kd : Std.U
             simp only [lift, bind_tc_ok, ho] at hstep
             simp at hstep
             obtain ⟨rfl, rfl, rfl⟩ := hstep
-            have hv1 : Valid t1 { pid := c, handle := hs } := ⟨by rw [live1]; exact hc, hhs.1, hhs.2⟩
+            have hv1 : Valid t1 { pid := c, handle := hs } := ⟨by rw [liveAt_of_head live1]; exact hc, hhs.1, hhs.2⟩
             have hv2 : Valid t2 { pid := c, handle := hd } :=
-              ⟨by rw [live2, live1]; exact hc, hhd.1, hhd.2⟩
+              ⟨by rw [liveAt_of_head live2, liveAt_of_head live1]; exact hc, hhd.1, hhd.2⟩
             have hne' : hs.val ≠ hd.val := fun e => hne (UScalar.eq_of_val_eq e)
-            have hlook : (abs M kd base t clock).lookup ⟨c.val, hs.val⟩ = some (absCap kd k) := by
+            have hlook : (abs kd base t clock).lookup ⟨c.val, hs.val⟩ = some (absCap kd k) := by
               rw [abs_lookup]; simp [hc, hk]
-            have hlands : Formal.Cap.Lands P (abs M kd base t clock) ⟨c.val, hd.val⟩
+            have hlands : Formal.Cap.Lands P (abs kd base t clock) ⟨c.val, hd.val⟩
                 (P.classOf (absCap kd k).obj (absCap kd k).kind) := by
-              refine ⟨M c.val, ?_, hhd.1, by rw [hslots]; exact hhd.2, ?_, hadmit c.val k⟩
+              refine ⟨maskOf t c.val, ?_, hhd.1, by rw [hslots]; exact hhd.2, ?_, ?_⟩
               · simp [Formal.Cap.St.maskOf, abs, hc]
               · rw [abs_lookup]; simp [hc, hd0]
-            have hpost : abs M kd base t3 n =
-                Formal.Cap.movePost (abs M kd base t clock) ⟨c.val, hs.val⟩ ⟨c.val, hd.val⟩ (absCap kd k) := by
+              · show Formal.has (maskOf t c.val) (P.classOf k.object.val (kd k.kind)) = true
+                rw [hcls _ _ k hk]; exact admits_has t c k.class hadm
+            have hpost : abs kd base t3 n =
+                Formal.Cap.movePost (abs kd base t clock) ⟨c.val, hs.val⟩ ⟨c.val, hd.val⟩ (absCap kd k) := by
               unfold Formal.Cap.movePost Formal.Cap.St.tick Formal.Cap.St.put Formal.Cap.St.mapCaps abs
               simp only [checked_add_some ho]
               congr 1
               funext q
-              rw [live3, live2, live1]
+              rw [liveAt_of_head live3, liveAt_of_head live2, liveAt_of_head live1, maskOf_of_head live3,
+                maskOf_of_head live2, maskOf_of_head live1]
               by_cases hq : liveAt t q = some true
               · simp only [hq, if_true, Option.map]
                 congr 1; congr 1; funext i
@@ -349,24 +385,24 @@ def KindsNamed (kd : Std.U8 → Formal.Cap.Kind) : Prop :=
     kd capabilities.core.types.KIND_NOTIFICATION = .notification
 
 /-- **Copy and Mint refine `Formal.Cap.Step.copy` and `.mint`**, on a
-    platform with 4096 slots per table whose class masks admit every
-    capability, and with `kd` naming the core endpoint and notification
+    platform with 4096 slots per table whose `classOf` names each capability
+    by the class the core stored in it, and with `kd` naming the core endpoint and notification
     kinds. When `derive` answers
     `Ok`, the matching specification step takes the abstract state before to
     the abstract state after; on an error, nothing changed. -/
-theorem derive_refines (P : Formal.Cap.Plat) (M : Nat → Formal.Caps) (kd : Std.U8 → Formal.Cap.Kind)
+theorem derive_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (t : Tables) (clock : Std.U64) (c hs hd : Std.U32) (rights : Std.U16)
     (badge : Option Std.U64)
     (r : core.result.Result Unit capabilities.core.types.CapError) (t' : Tables) (clock' : Std.U64)
-    (hslots : P.slots = 4096) (hadmit : MasksAdmit P M kd)
+    (hslots : P.slots = 4096) (hcls : ClassesNamed P kd t)
     (hkd : KindsNamed kd)
     (hc : liveAt t c.val = some true)
     (hrun : base.ipc.th c.val = .running)
     (hstep : capabilities.core.derive.derive t clock c hs hd rights badge = ok (r, t', clock')) :
-    (r = .Ok () → Formal.Cap.Step P (abs M kd base t clock) (abs M kd base t' clock')) ∧
+    (r = .Ok () → Formal.Cap.Step P (abs kd base t clock) (abs kd base t' clock')) ∧
     (r ≠ .Ok () → t' = t ∧ clock' = clock) := by
   have unchanged : ∀ e, (ok (core.result.Result.Err e, t, clock) : Result _) = ok (r, t', clock') →
-      (r = .Ok () → Formal.Cap.Step P (abs M kd base t clock) (abs M kd base t' clock')) ∧
+      (r = .Ok () → Formal.Cap.Step P (abs kd base t clock) (abs kd base t' clock')) ∧
       (r ≠ .Ok () → t' = t ∧ clock' = clock) := by
     intro e h; simp at h; obtain ⟨rfl, rfl, rfl⟩ := h
     exact ⟨fun e => (by cases e), fun _ => ⟨rfl, rfl⟩⟩
@@ -391,7 +427,11 @@ theorem derive_refines (P : Formal.Cap.Plat) (M : Nat → Formal.Caps) (kd : Std
       by_cases hocc : (cell t c.val hd.val).isSome
       · simp only [core.option.Option.is_some, hocc, if_true] at hstep; exact unchanged _ hstep
       have hd0 : cell t c.val hd.val = none := by simpa using hocc
-      simp only [core.option.Option.is_some, hd0, Option.isSome_none, lift, bind_tc_ok, Bool.false_eq_true, if_false] at hstep
+      simp only [core.option.Option.is_some, hd0, Option.isSome_none, lift, bind_tc_ok, Bool.false_eq_true, if_false, admits_eq] at hstep
+      by_cases hadm : admitsB t c k.class = true
+      swap
+      · simp only [hadm, Bool.false_eq_true, if_false] at hstep; exact unchanged _ hstep
+      simp only [hadm, if_true] at hstep
       by_cases hr : (rights &&& ~~~k.rights) != 0#u16
       · simp only [hr, if_true] at hstep; exact unchanged _ hstep
       have hw : Formal.Within rights.val k.rights.val := by
@@ -400,27 +440,29 @@ theorem derive_refines (P : Formal.Cap.Plat) (M : Nat → Formal.Caps) (kd : Std
         simpa using this
       simp only [hr, Bool.false_eq_true, if_false] at hstep
       have hne' : hs.val ≠ hd.val := fun e => hne (UScalar.eq_of_val_eq e)
-      have hlook : (abs M kd base t clock).lookup ⟨c.val, hs.val⟩ = some (absCap kd k) := by
+      have hlook : (abs kd base t clock).lookup ⟨c.val, hs.val⟩ = some (absCap kd k) := by
         rw [abs_lookup]; simp [hc, hk]
-      have hlands : Formal.Cap.Lands P (abs M kd base t clock) ⟨c.val, hd.val⟩
+      have hlands : Formal.Cap.Lands P (abs kd base t clock) ⟨c.val, hd.val⟩
           (P.classOf (absCap kd k).obj (absCap kd k).kind) := by
-        refine ⟨M c.val, ?_, h2.1, by rw [hslots]; exact h2.2, ?_, hadmit c.val k⟩
+        refine ⟨maskOf t c.val, ?_, h2.1, by rw [hslots]; exact h2.2, ?_, ?_⟩
         · simp [Formal.Cap.St.maskOf, abs, hc]
         · rw [abs_lookup]; simp [hc, hd0]
+        · show Formal.has (maskOf t c.val) (P.classOf k.object.val (kd k.kind)) = true
+          rw [hcls _ _ k hk]; exact admits_has t c k.class hadm
       -- The post-state of a derived copy with badge `bb`.
       have post : ∀ (bb : Std.U64) (n : Std.U64), U64.checked_add clock 1#u64 = some n →
-          ∀ t3, (∀ q, liveAt t3 q = liveAt t q) →
+          ∀ t3, (∀ q, headAt t3 q = headAt t q) →
           (∀ q i, cell t3 q i = if Valid t { pid := c, handle := hd } ∧ q = c.val ∧ i = hd.val then
             some { k with rights := rights, badge := bb, parent := (some { pid := c, handle := hs }), born := clock }
             else cell t q i) →
-          abs M kd base t3 n = Formal.Cap.derivePost (abs M kd base t clock) ⟨c.val, hs.val⟩
+          abs kd base t3 n = Formal.Cap.derivePost (abs kd base t clock) ⟨c.val, hs.val⟩
             ⟨c.val, hd.val⟩ (absCap kd k) rights.val bb.val := by
         intro bb n ho t3 live3 cell3
         unfold Formal.Cap.derivePost Formal.Cap.St.tick Formal.Cap.St.put abs
         simp only [checked_add_some ho]
         congr 1
         funext q
-        rw [live3]
+        rw [liveAt_of_head live3, maskOf_of_head live3]
         by_cases hq : liveAt t q = some true
         · simp only [hq, if_true, Option.map]
           congr 1; congr 1; funext i
@@ -494,20 +536,20 @@ theorem derive_refines (P : Formal.Cap.Plat) (M : Nat → Formal.Caps) (kd : Std
 
 
 /-- **Copy refines `Formal.Cap.Step.copy`** through `step`. -/
-theorem copy_refines (P : Formal.Cap.Plat) (M : Nat → Formal.Caps) (kd : Std.U8 → Formal.Cap.Kind)
+theorem copy_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (t : Tables) (clock : Std.U64) (c hs hd : Std.U32) (rights : Std.U16)
     (r : core.result.Result Unit capabilities.core.types.CapError) (t' : Tables) (clock' : Std.U64)
-    (hslots : P.slots = 4096) (hadmit : MasksAdmit P M kd) (hkd : KindsNamed kd)
+    (hslots : P.slots = 4096) (hcls : ClassesNamed P kd t) (hkd : KindsNamed kd)
     (hrun : base.ipc.th c.val = .running)
     (hstep : capabilities.core.step.step t clock c (.Copy hs hd rights) = ok (r, t', clock')) :
-    (r = .Ok () → Formal.Cap.Step P (abs M kd base t clock) (abs M kd base t' clock')) ∧
+    (r = .Ok () → Formal.Cap.Step P (abs kd base t clock) (abs kd base t' clock')) ∧
     (r ≠ .Ok () → t' = t ∧ clock' = clock) := by
   unfold capabilities.core.step.step at hstep
   rw [live_spec] at hstep
   simp only [bind_tc_ok] at hstep
   by_cases hc : liveAt t c.val = some true
   · simp only [hc, decide_true, if_true] at hstep
-    exact derive_refines P M kd base t clock c hs hd rights none r t' clock' hslots hadmit
+    exact derive_refines P kd base t clock c hs hd rights none r t' clock' hslots hcls
       hkd hc hrun hstep
   · simp only [hc, decide_false] at hstep
     simp at hstep
@@ -515,22 +557,22 @@ theorem copy_refines (P : Formal.Cap.Plat) (M : Nat → Formal.Caps) (kd : Std.U
     exact ⟨fun e => (by cases e), fun _ => ⟨rfl, rfl⟩⟩
 
 /-- **Mint refines `Formal.Cap.Step.mint`** through `step`. -/
-theorem mint_refines (P : Formal.Cap.Plat) (M : Nat → Formal.Caps) (kd : Std.U8 → Formal.Cap.Kind)
+theorem mint_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (t : Tables) (clock : Std.U64) (c hs hd : Std.U32) (rights : Std.U16)
     (badge : Std.U64)
     (r : core.result.Result Unit capabilities.core.types.CapError) (t' : Tables) (clock' : Std.U64)
-    (hslots : P.slots = 4096) (hadmit : MasksAdmit P M kd)
+    (hslots : P.slots = 4096) (hcls : ClassesNamed P kd t)
     (hkd : KindsNamed kd)
     (hrun : base.ipc.th c.val = .running)
     (hstep : capabilities.core.step.step t clock c (.Mint hs hd rights badge) = ok (r, t', clock')) :
-    (r = .Ok () → Formal.Cap.Step P (abs M kd base t clock) (abs M kd base t' clock')) ∧
+    (r = .Ok () → Formal.Cap.Step P (abs kd base t clock) (abs kd base t' clock')) ∧
     (r ≠ .Ok () → t' = t ∧ clock' = clock) := by
   unfold capabilities.core.step.step at hstep
   rw [live_spec] at hstep
   simp only [bind_tc_ok] at hstep
   by_cases hc : liveAt t c.val = some true
   · simp only [hc, decide_true, if_true] at hstep
-    exact derive_refines P M kd base t clock c hs hd rights (some badge) r t' clock' hslots hadmit
+    exact derive_refines P kd base t clock c hs hd rights (some badge) r t' clock' hslots hcls
       hkd hc hrun hstep
   · simp only [hc, decide_false] at hstep
     simp at hstep

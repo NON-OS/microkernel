@@ -62,7 +62,7 @@ theorem opt_eq_spec (a b : Option SlotRef) :
 
 theorem cell_set (t : Tables) (p : Std.Usize) (hp : p.val < t.length) (h : Std.Usize)
     (hh : h.val < 4096) (v : Option Cap) (q i : Nat) :
-    cell (Slice.set t p { live := (t.val[p.val]).live, slots := (t.val[p.val]).slots.set h v }) q i =
+    cell (Slice.set t p { (t.val[p.val]) with slots := (t.val[p.val]).slots.set h v }) q i =
       if q = p.val ∧ i = h.val then v else cell t q i := by
   unfold cell
   have hp' : p.val < t.val.length := hp
@@ -73,10 +73,19 @@ theorem cell_set (t : Tables) (p : Std.Usize) (hp : p.val < t.length) (h : Std.U
     · simp [Slice.set_val_eq, hp', hi, Ne.symm hi]
   · simp [Slice.set_val_eq, hq, Ne.symm hq]
 
-theorem liveAt_set (t : Tables) (p : Std.Usize) (hp : p.val < t.length) (x : Table)
-    (hx : x.live = (t.val[p.val]).live) (q : Nat) :
-    liveAt (Slice.set t p x) q = liveAt t q := by
-  unfold liveAt
+/-- Table `q` liveness and class mask, none outside the tables. -/
+def headAt (t : Tables) (q : Nat) : Option (Bool × Std.U64) := (t.val[q]?).map (fun T => (T.live, T.mask))
+
+theorem liveAt_of_head {a b : Tables} (h : ∀ q, headAt a q = headAt b q) (q : Nat) :
+    liveAt a q = liveAt b q := by
+  have := h q
+  unfold headAt at this; unfold liveAt
+  cases ha : a.val[q]? <;> cases hb : b.val[q]? <;> simp_all
+
+theorem headAt_set (t : Tables) (p : Std.Usize) (hp : p.val < t.length) (x : Table)
+    (hx : x.live = (t.val[p.val]).live ∧ x.mask = (t.val[p.val]).mask) (q : Nat) :
+    headAt (Slice.set t p x) q = headAt t q := by
+  unfold headAt
   simp only [Slice.set_val_eq]
   by_cases hq : q = p.val
   · subst hq
@@ -95,7 +104,7 @@ theorem cell_eq (t : Tables) (p : Nat) (hp : p < t.length) (h : Nat) (hh : h < 4
 theorem reparent_inner_body_spec (fr : SlotRef) (nt : Option SlotRef) (p : Std.Usize) (t : Tables)
     (h : Std.Usize) (hp : p.val < t.length) (hh : h < capabilities.core.types.SLOTS) :
     ∃ t' h', capabilities.core.slot.reparent_loop0_loop0.body fr nt p t h = ok (cont (t', h')) ∧
-      t'.length = t.length ∧ h'.val = h.val + 1 ∧ (∀ q, liveAt t' q = liveAt t q) ∧
+      t'.length = t.length ∧ h'.val = h.val + 1 ∧ (∀ q, headAt t' q = headAt t q) ∧
       ∀ q i, cell t' q i = if q = p.val ∧ i = h.val then (cell t q i).map (rp fr nt) else cell t q i := by
   have h4 := slots_lt h hh
   obtain ⟨h1, eh1, vh1⟩ := succ_ok h (lt_max_of_lt_4096 h h4)
@@ -115,8 +124,8 @@ theorem reparent_inner_body_spec (fr : SlotRef) (nt : Option SlotRef) (p : Std.U
       have hpar : k.parent = some fr := by simpa using hb
       obtain ⟨a', ea', va'⟩ := WP.spec_imp_exists (Array.update_spec (t.val[p.val]).slots h
         (some { k with parent := nt }) (by simp; exact h4))
-      refine ⟨Slice.set t p { live := (t.val[p.val]).live, slots := a' }, h1, ?_, by simp, vh1,
-        fun q => liveAt_set t p hp { live := (t.val[p.val]).live, slots := a' } rfl q, fun q i => ?_⟩
+      refine ⟨Slice.set t p { (t.val[p.val]) with slots := a' }, h1, ?_, by simp, vh1,
+        fun q => headAt_set t p hp { (t.val[p.val]) with slots := a' } ⟨rfl, rfl⟩ q, fun q i => ?_⟩
       · simp [idx_mut_eq t p hp, ea', eh1]
       · rw [va', cell_set t p hp h h4]
         split
@@ -143,14 +152,14 @@ theorem cell_out (t : Tables) (q i : Nat) (hq : t.length ≤ q) : cell t q i = n
 theorem reparent_inner_spec (fr : SlotRef) (nt : Option SlotRef) (p : Std.Usize) (t : Tables)
     (hp : p.val < t.length) :
     ∃ r, capabilities.core.slot.reparent_loop0_loop0 t fr nt p 0#usize = ok r ∧
-      r.length = t.length ∧ (∀ q, liveAt r q = liveAt t q) ∧
+      r.length = t.length ∧ (∀ q, headAt r q = headAt t q) ∧
       ∀ q i, cell r q i = if q = p.val then (cell t q i).map (rp fr nt) else cell t q i := by
   unfold capabilities.core.slot.reparent_loop0_loop0
   have := loop_total (fun x => capabilities.core.slot.reparent_loop0_loop0.body fr nt p x.1 x.2)
     (fun x => 4096 - x.2.val)
-    (fun x => x.1.length = t.length ∧ (∀ q, liveAt x.1 q = liveAt t q) ∧
+    (fun x => x.1.length = t.length ∧ (∀ q, headAt x.1 q = headAt t q) ∧
       ∀ q i, cell x.1 q i = if q = p.val ∧ i < x.2.val then (cell t q i).map (rp fr nt) else cell t q i)
-    (fun r => r.length = t.length ∧ (∀ q, liveAt r q = liveAt t q) ∧
+    (fun r => r.length = t.length ∧ (∀ q, headAt r q = headAt t q) ∧
       ∀ q i, cell r q i = if q = p.val then (cell t q i).map (rp fr nt) else cell t q i)
     (by
       rintro ⟨t', h⟩ ⟨hl, hlive, hcell⟩
@@ -189,14 +198,14 @@ theorem reparent_inner_spec (fr : SlotRef) (nt : Option SlotRef) (p : Std.Usize)
     as it was. -/
 theorem reparent_cells (t : Tables) (fr : SlotRef) (nt : Option SlotRef) :
     ∃ r, capabilities.core.slot.reparent t fr nt = ok r ∧
-      r.length = t.length ∧ (∀ q, liveAt r q = liveAt t q) ∧
+      r.length = t.length ∧ (∀ q, headAt r q = headAt t q) ∧
       ∀ q i, cell r q i = (cell t q i).map (rp fr nt) := by
   unfold capabilities.core.slot.reparent capabilities.core.slot.reparent_loop0
   have := loop_total (fun x => capabilities.core.slot.reparent_loop0.body fr nt x.1 x.2)
     (fun x => t.length - x.2.val)
-    (fun x => x.1.length = t.length ∧ (∀ q, liveAt x.1 q = liveAt t q) ∧
+    (fun x => x.1.length = t.length ∧ (∀ q, headAt x.1 q = headAt t q) ∧
       ∀ q i, cell x.1 q i = if q < x.2.val then (cell t q i).map (rp fr nt) else cell t q i)
-    (fun r => r.length = t.length ∧ (∀ q, liveAt r q = liveAt t q) ∧
+    (fun r => r.length = t.length ∧ (∀ q, headAt r q = headAt t q) ∧
       ∀ q i, cell r q i = (cell t q i).map (rp fr nt))
     (by
       rintro ⟨t', p⟩ ⟨hl, hlive, hcell⟩
@@ -277,7 +286,7 @@ theorem valid_lt (t : Tables) (s : SlotRef) (h : Valid t s) : s.pid.val < t.leng
     else; at a slot that is not valid it changes nothing. -/
 theorem put_cells (t : Tables) (s : SlotRef) (v : Option Cap) :
     ∃ r, capabilities.core.slot.put t s v = ok r ∧ r.length = t.length ∧
-      (∀ q, liveAt r q = liveAt t q) ∧
+      (∀ q, headAt r q = headAt t q) ∧
       ∀ q i, cell r q i = if Valid t s ∧ q = s.pid.val ∧ i = s.handle.val then v else cell t q i := by
   unfold capabilities.core.slot.put
   rw [live_spec, handle_ok_spec]
@@ -291,8 +300,8 @@ theorem put_cells (t : Tables) (s : SlotRef) (v : Option Cap) :
     obtain ⟨a', ea', va'⟩ := WP.spec_imp_exists (Array.update_spec (t.val[(UScalar.cast .Usize s.pid).val]).slots
       (UScalar.cast .Usize s.handle) v (by simp only [Array.length, List.Vector.length_val]; simpa using hh))
     refine ⟨Slice.set t (UScalar.cast .Usize s.pid)
-      { live := (t.val[(UScalar.cast .Usize s.pid).val]).live, slots := a' }, ?_, by simp,
-      fun q => liveAt_set t _ hp { live := (t.val[(UScalar.cast .Usize s.pid).val]).live, slots := a' } rfl q,
+      { (t.val[(UScalar.cast .Usize s.pid).val]) with slots := a' }, ?_, by simp,
+      fun q => headAt_set t _ hp { (t.val[(UScalar.cast .Usize s.pid).val]) with slots := a' } ⟨rfl, rfl⟩ q,
       fun q i => ?_⟩
     · have ea2 := ea'; simp only [cast_u32_usize] at ea2
       simp [idx_mut_eq t _ hp, ea2]
