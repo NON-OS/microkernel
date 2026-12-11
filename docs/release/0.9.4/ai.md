@@ -42,6 +42,21 @@ before it runs.
 | B-R3 | R3: 405B dense serving 64 agents | engine | open |
 | B-R8 | R8: a 30B MoE on 8 GB faster than llama.cpp with 32 GB | engine | open |
 
+The evidence of B-R4, run 009, both sides in a 16 GB KVM guest with the model
+read past the page cache of the host (`cache=none`, O_DIRECT):
+
+| Field | Value |
+|---|---|
+| Commit | pending 009 (on or after a later change) |
+| Image sha256 | pending 009 |
+| Machine | pending 009 (CPU model, cores, RAM, drive) |
+| NONOS command | `python3 tools/nonos-tide-ladder.py --image <image> --models <dir> --smp 8 --r4 --out target/tide-ladder-r4` |
+| NONOS result | pending 009: r4.md 32-agent tokens/s together, the single session tok/s, `[TIDE-R4]` read rate, the heap line |
+| llama.cpp command | `nix build .#llama-guest -o target/llama-guest && python3 tools/nonos-llama-guest.py --guest target/llama-guest --models <dir> --smp 8 --reps 1 --out target/tide-ladder-r4` |
+| llama.cpp result | pending 009: r4-llama-guest.md pp512, tg128, and -npl 1,32 |
+| Logs | pending 009: `16g-r4/serial.log`, `16g-r4/llama-guest.log` |
+| Receipt | pending 009 |
+
 ## The thought
 
 | Row | Gate | Area | Status |
