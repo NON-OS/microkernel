@@ -22,6 +22,7 @@ import tempfile
 import unittest
 
 from .plan import argv, expect, missing
+from .draft import draft_table, drafts
 from .speed import failures, speed_table, speeds
 from .summary import records, rows, table, twice
 from .table import MEMORY, classes, files
@@ -47,7 +48,7 @@ class Ladder(unittest.TestCase):
         self.assertEqual(args[args.index("--model") + 1], "coder-7b")
         self.assertEqual(args[args.index("--with") + 1], "/m/DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf")
         self.assertEqual(args[args.index("--mem") + 1], "8192M")
-        self.assertEqual(args[-1], "[TIDE-SPEED] class 8g r1-qwen-7b:")
+        self.assertEqual(args[-1], "[TIDE-GATE] class 8g: timed runs done")
         self.assertIn("--fresh", args)
         with self.assertRaises(ValueError):
             argv(c8, set(), set_files, "/m", "/img", "/s.log", 8, 600)
@@ -72,7 +73,7 @@ class Ladder(unittest.TestCase):
         self.assertIn("| 8g | 8192M | 8g (5619) | coder-7b | 4 | 8 | 4.00 | 4 of 4 | 0 |", out)
         self.assertIn("| 4g | 4096M | none | - | 0 | 0 | - | 0 of 0 | 1 |", out)
         self.assertEqual(expect("4g", [("coder-1.5b", "all", "streamed")]),
-                         "[TIDE-SPEED] class 4g coder-1.5b:")
+                         "[TIDE-GATE] class 4g: timed runs done")
 
     def test_the_timed_runs_become_their_table(self):
         serial = ("[TIDE-SPEED] class 8g coder-7b: prompt 512 tokens, first token 2048 ms, "
@@ -84,6 +85,20 @@ class Ladder(unittest.TestCase):
         self.assertIn("| 8g | 8192M | coder-7b | 512 | 2048 | 250.00 | 128 | 20.00 |", out)
         self.assertIn("| 8g | 8192M | r1-qwen-7b | failed at wave, errno -5 |", out)
 
+    def test_the_16g_class_drafts_and_its_runs_become_their_table(self):
+        c16 = classes()[2]
+        self.assertIn(("coder-0.5b", "draft", "held"), c16[3])
+        self.assertIn("coder-0.5b", files())
+        serial = ("[TIDE-DRAFT] class 16g coder-32b with coder-0.5b: k 4, 128 tokens in 16000 ms, "
+                  "8.00 tokens/s; without 32000 ms, 4.00 tokens/s; speedup 2.00; "
+                  "drafted 77 of 129 tokens (59%), 2.58 tokens a wave\n"
+                  "[TIDE-DRAFT] class 16g r1-llama-70b with coder-0.5b: failed at session: errno 22\n")
+        self.assertEqual(drafts(serial), [("16g", "coder-32b", "coder-0.5b", 4, "8.00", "4.00",
+                                           "2.00", 59, "2.58")])
+        out = draft_table([("16g", "16384M", 0, serial)])
+        self.assertIn("| 16g | coder-32b | coder-0.5b | 4 | 8.00 / 4.00 | 2.00 | 59% | 2.58 |", out)
+        self.assertIn("| 16g | r1-llama-70b | coder-0.5b | - | failed at session, errno 22 |", out)
+        self.assertEqual(draft_table([("8g", "8192M", 0, "")]), "")
 
     def test_two_machines_agree_record_for_record(self):
         a, b = "1" * 64, "2" * 64

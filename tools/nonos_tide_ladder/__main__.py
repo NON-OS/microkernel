@@ -22,6 +22,7 @@ from nonos_qwen_tier.pins import pins
 
 from .plan import argv, missing
 from . import compare, llama
+from .draft import draft_table
 from .speed import speed_table
 from .summary import table, twice
 from .table import MEMORY, ROOT, classes, files
@@ -79,7 +80,8 @@ def main():
             args2 = argv(c, pinned, set_files, a.models, a.image, again, a.smp, a.timeout)
             _, text2 = boot(c[0], args2, again)
             same.append((c[0], *twice(text, text2)))
-    summary = table(results) + "\n" + speed_table(results) + "".join(
+    tables = [table(results), speed_table(results), draft_table(results)]
+    summary = "\n".join(x for x in tables if x) + "".join(
         f"\nBd class {n}: {k} of {of} records identical on two machines\n" for n, k, of in same)
     with open(os.path.join(a.out, "summary.md"), "w") as f:
         f.write(summary)

@@ -22,9 +22,11 @@ from .table import MEMORY
 
 
 def expect(name, members):
-    """The gate line after which the class is done: its last member timed
-    run, which the gate writes after every count, failed or not."""
-    return f"[TIDE-SPEED] class {name} {members[-1][0]}:"
+    """The gate line after which the class is done: written once its timed
+    runs end, finished or failed. `members` is unused, kept so every class
+    is asked the same way."""
+    del members
+    return f"[TIDE-GATE] class {name}: timed runs done"
 
 
 def missing(members, pinned, files, models_dir):

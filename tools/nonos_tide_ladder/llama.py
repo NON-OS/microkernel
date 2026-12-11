@@ -56,13 +56,16 @@ def parse(text):
 
 
 def run(cls, pinned, set_files, models_dir, bench, threads, reps, out, scope=None):
-    """[(class, tier, result or error, cap)] for every member of `cls`, each
+    """[(class, tier, result or error, cap)] for every member of `cls` but
+    its drafts, which propose for the others and are not compared alone, each
     run JSON and stderr kept under OUT/<class>/llama-<tier>.*"""
     name, _, _, members = cls
     scope = scope_works() if scope is None else scope
     os.makedirs(os.path.join(out, name), exist_ok=True)
     found = []
-    for tier, _, _ in members:
+    for tier, role, _ in members:
+        if role == "draft":
+            continue
         plain = command(bench, model_path(tier, pinned, set_files, models_dir), threads, reps)
         argv, preexec, cap = capped(plain, MEMORY[name], scope)
         print(f"nonos_tide_ladder: llama.cpp {name} {tier} ({cap}): {' '.join(argv)}", flush=True)

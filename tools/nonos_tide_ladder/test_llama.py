@@ -21,6 +21,7 @@ timed run counts, and set beside the line member of Tide by member."""
 import json
 import subprocess
 import sys
+import tempfile
 import unittest
 
 from . import cap, compare, llama
@@ -66,6 +67,13 @@ class Llama(unittest.TestCase):
         self.assertEqual(llama.model_path("r1-qwen-7b", set(), set_files, "/m"),
                          "/m/DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf")
         self.assertEqual([m[0] for m in classes()[0][3]], ["coder-1.5b"])
+
+    def test_a_draft_is_not_benched_alone(self):
+        c16 = classes()[2]
+        with tempfile.TemporaryDirectory() as out:
+            got = llama.run(c16, set(), files(), "/m", "false", 8, 1, out, scope=False)
+        self.assertEqual([g[1] for g in got], ["coder-32b", "r1-llama-70b"])
+        self.assertTrue(all(isinstance(g[2], str) for g in got), "false runs nothing")
 
     def test_the_first_token_is_the_prompt_and_one_step(self):
         self.assertEqual(llama.parse(bench_json()), ("00af635", "AMD EPYC 7763", 256.0, 20.0, 2050))
