@@ -27,7 +27,7 @@ use nonos_wifi_core::address::KEY_LEN;
 /// Draw a station address, or `None` when the kernel gave no randomness.
 pub fn draw() -> Option<[u8; MAC_LEN]> {
     let mut mac = [0u8; MAC_LEN];
-    let rc = nonos_libc::crypto_random(mac.as_mut_ptr(), MAC_LEN);
+    let rc = nonos_libc::random_fill(&mut mac[..MAC_LEN]);
     if rc < 0 || (rc as usize) != MAC_LEN {
         return None;
     }
@@ -39,7 +39,7 @@ pub fn draw() -> Option<[u8; MAC_LEN]> {
 /// address, or `None` when the kernel gave no randomness.
 pub fn draw_key() -> Option<[u8; KEY_LEN]> {
     let mut key = [0u8; KEY_LEN];
-    let rc = nonos_libc::crypto_random(key.as_mut_ptr(), KEY_LEN);
+    let rc = nonos_libc::random_fill(&mut key[..KEY_LEN]);
     if rc < 0 || (rc as usize) != KEY_LEN {
         return None;
     }

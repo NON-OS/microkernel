@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_device_list, DeviceRecord, BAR_KIND_MMIO, BUS_KIND_PCI};
+use nonos_libc::{slice::broker::device_list, DeviceRecord, BAR_KIND_MMIO, BUS_KIND_PCI};
 
 use crate::pci_match::{is_intel_wifi, Candidate};
 use crate::setup::announce;
@@ -38,7 +38,7 @@ pub struct Found {
 /// Intel Wi-Fi function is named on the way (`announce`).
 pub fn find_iwlwifi() -> Result<Option<Found>, u16> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = mk_device_list(0, buf.as_mut_ptr(), MAX_DEVICES as u64);
+    let n = device_list(0, &mut buf[..MAX_DEVICES as usize]);
     let records = &buf[..core::cmp::min(n.max(0) as usize, MAX_DEVICES)];
     for c in records.iter().map(candidate).filter(is_intel_wifi) {
         announce(c.device);

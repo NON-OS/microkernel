@@ -23,7 +23,7 @@
 //! write that hands the memory to the device, or the read that follows the
 //! the index of the device.
 
-use nonos_libc::{mk_dma_map, mk_dma_unmap, DmaMapOut};
+use nonos_libc::{slice::into::dma_map_into, mk_dma_unmap, DmaMapOut};
 
 use crate::firmware::gen3::plan::{GRANT_MAX, PAGE};
 use crate::firmware::gen3::region::{span, Region};
@@ -44,7 +44,7 @@ impl Grant {
             return None;
         }
         let mut out = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
-        if mk_dma_map(device_id, claim_epoch, bytes as u64, 0, &mut out) < 0 {
+        if dma_map_into(device_id, claim_epoch, bytes as u64, 0, &mut out) < 0 {
             return None;
         }
         let mapped = usize::try_from(out.length).unwrap_or(0).min(bytes);

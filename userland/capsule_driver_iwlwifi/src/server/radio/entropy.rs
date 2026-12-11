@@ -19,7 +19,7 @@
 //! rand, mask and stand-in password, so nothing secret is derived from a
 //! value that goes on the air.
 
-use nonos_libc::crypto_random;
+use nonos_libc::random_fill;
 use nonos_wifi_core::mlme::Entropy;
 use nonos_wifi_core::station::LinkStation;
 use nonos_wifi_core::vault::wipe;
@@ -28,7 +28,7 @@ use nonos_wifi_core::vault::wipe;
 /// it first, so without it the join is refused before the current network is
 /// left or a frame goes out.
 pub fn draw_entropy() -> Option<Entropy> {
-    Entropy::draw(|b| crypto_random(b.as_mut_ptr(), b.len()) == b.len() as i64)
+    Entropy::draw(|b| random_fill(&mut b[..]) == b.len() as i64)
 }
 
 /// A fresh seed for the SNonce of the next pairwise rekey, taken once a rekey has
@@ -36,7 +36,7 @@ pub fn draw_entropy() -> Option<Entropy> {
 /// still keeps every SNonce new.
 pub fn reseed(station: &mut LinkStation) {
     let mut seed = [0u8; 32];
-    if crypto_random(seed.as_mut_ptr(), seed.len()) == seed.len() as i64 {
+    if random_fill(&mut seed[..]) == seed.len() as i64 {
         station.reseed_rekey(seed);
     }
     wipe(&mut seed);

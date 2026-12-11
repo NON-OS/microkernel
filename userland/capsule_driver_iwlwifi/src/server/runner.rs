@@ -8,7 +8,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply};
+use nonos_libc::{ipc_recv_from, ipc_reply};
 use nonos_wifi_core::netif::{wire, MAX_RESPONSE};
 
 use crate::driver::Driver;
@@ -36,7 +36,7 @@ pub fn run(mut driver: Driver) -> ! {
     loop {
         let mut sender_pid = 0u32;
         let wait = if radio.scanning() || radio.joined() { SCAN_TICK_MS } else { 0 };
-        let n = mk_ipc_recv_from(SERVICE_INBOX, rx.as_mut_ptr(), rx.len(), wait, &mut sender_pid);
+        let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], wait, &mut sender_pid, None);
         // A receive that failed at once sleeps in recv_ready, so the radio
         // tick keeps its pace even if the inbox is gone.
         let ready = nonos_libc::recv_ready(n);
@@ -48,19 +48,19 @@ pub fn run(mut driver: Driver) -> ! {
         match route(&rx[..n], radio.can_join()) {
             Route::Link => {
                 if let Some(len) = link_serve(&mut radio, sender_pid, &rx[..n], &mut link) {
-                    let _ = mk_ipc_reply(sender_pid, link.as_ptr(), len);
+                    let _ = ipc_reply(sender_pid, &link[..len]);
                 }
                 continue;
             }
             Route::Join(op) => {
                 if let Some(len) = join(&mut radio, &driver, op, &mut rx[..n], &mut reply) {
-                    let _ = mk_ipc_reply(sender_pid, reply.as_ptr(), len);
+                    let _ = ipc_reply(sender_pid, &reply[..len]);
                 }
                 continue;
             }
             Route::Control => {
                 if let Some(len) = control::answer(&rx[..n], &view(&radio), &mut reply) {
-                    let _ = mk_ipc_reply(sender_pid, reply.as_ptr(), len);
+                    let _ = ipc_reply(sender_pid, &reply[..len]);
                 }
             }
             // Nothing in the tree speaks anything else to this driver.

@@ -11,7 +11,7 @@
 //! with no boot path here is otherwise silent, and a laptop photo of the
 //! log is how the project learns which card it carries.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use crate::firmware::generation::name;
 
@@ -55,5 +55,5 @@ pub fn announce(device: u16) {
         None => l.put(b": an Intel Wi-Fi id this driver does not know"),
     }
     l.buf[l.len] = b'\n';
-    let _ = mk_debug(l.buf.as_ptr(), l.len + 1);
+    let _ = debug_line(&l.buf[..l.len + 1]);
 }

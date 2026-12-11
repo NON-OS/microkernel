@@ -16,7 +16,7 @@
 //! the claim.
 
 use nonos_libc::{
-    mk_device_release, mk_irq_bind, mk_mmio_unmap, IrqBindOut, MmioMapOut, MK_IRQ_BIND_MSIX,
+    mk_device_release, slice::into::irq_bind_into, mk_mmio_unmap, IrqBindOut, MmioMapOut, MK_IRQ_BIND_MSIX,
 };
 
 use super::irq_plan::{after_intx, after_msix, Refusal};
@@ -29,7 +29,7 @@ pub const POLLED: u64 = 0;
 pub fn bind(dev: Found, claim_epoch: u64, mmio: &MmioMapOut) -> Result<IrqBindOut, &'static str> {
     let mut out = IrqBindOut { grant_id: 0, vector: 0 };
     if intx_usable(dev.irq_pin, dev.irq_line) {
-        let r = mk_irq_bind(dev.device_id, claim_epoch, dev.irq_line as u32, 0, 0, &mut out);
+        let r = irq_bind_into(dev.device_id, claim_epoch, dev.irq_line as u32, 0, 0, &mut out);
         if r >= 0 {
             return Ok(out);
         }
@@ -37,7 +37,7 @@ pub fn bind(dev: Found, claim_epoch: u64, mmio: &MmioMapOut) -> Result<IrqBindOu
             return Err(give_back(dev, mmio));
         }
     }
-    let r = mk_irq_bind(dev.device_id, claim_epoch, 0, MK_IRQ_BIND_MSIX, 1, &mut out);
+    let r = irq_bind_into(dev.device_id, claim_epoch, 0, MK_IRQ_BIND_MSIX, 1, &mut out);
     if r >= 0 {
         return Ok(out);
     }

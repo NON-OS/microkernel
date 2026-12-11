@@ -33,7 +33,7 @@ mod setup;
 // What discovery leads to, and the line for a card that is not run.
 mod verdict;
 
-use nonos_libc::{heap_init, mk_debug, mk_exit, start_driver, EXIT_GAVE_UP};
+use nonos_libc::{heap_init, slice::bytes::debug_line, mk_exit, start_driver, EXIT_GAVE_UP};
 
 const DRIVER: &[u8] = b"driver.iwlwifi";
 
@@ -56,7 +56,7 @@ pub unsafe extern "C" fn _start() -> ! {
         Ok(found) => found,
         Err(device) => {
             let (line, len) = verdict::not_run_line(device);
-            let _ = mk_debug(line.as_ptr(), len);
+            let _ = debug_line(&line[..len]);
             mk_exit(EXIT_GAVE_UP)
         }
     };
