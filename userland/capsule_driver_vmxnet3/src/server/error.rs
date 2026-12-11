@@ -16,12 +16,12 @@
 
 //! The single reply path: the echo header, then a status word.
 
-use nonos_libc::mk_ipc_reply;
+use nonos_libc::ipc_reply;
 
 use crate::protocol::{encode_response_header, write_status, Request, RESP_HDR_LEN, STATUS_LEN};
 
 pub fn reply(sender: u32, tx: &[u8], len: usize) -> bool {
-    mk_ipc_reply(sender, tx.as_ptr(), len) >= 0
+    ipc_reply(sender, &tx[..len]) >= 0
 }
 
 pub fn reply_with_status(sender: u32, tx: &mut [u8], req: &Request, status: i32) -> bool {

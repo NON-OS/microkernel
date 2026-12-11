@@ -17,7 +17,7 @@
 //! One DMA grant. vmxnet3 takes 64-bit addresses everywhere, so the broker
 //! may place it anywhere.
 
-use nonos_libc::{mk_dma_map, DmaMapOut};
+use nonos_libc::{slice::into::dma_map_into, DmaMapOut};
 
 /// The direction bits the broker learns with each grant: the device only
 /// reads a transmit buffer and only writes a receive one. A broker without
@@ -31,7 +31,7 @@ const PAGE_MASK: u64 = 0xFFF;
 fn map(device_id: u64, epoch: u64, bytes: u64, flags: u32) -> Result<DmaMapOut, i64> {
     let mut out = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
     let length = (bytes + PAGE_MASK) & !PAGE_MASK;
-    let r = mk_dma_map(device_id, epoch, length, flags, &mut out);
+    let r = dma_map_into(device_id, epoch, length, flags, &mut out);
     if r < 0 {
         return Err(r);
     }

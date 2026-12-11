@@ -17,14 +17,14 @@
 //! MMIO phase: BAR0 and BAR1, one 4 KiB page each. A failure gives back
 //! whatever was mapped and the claim.
 
-use nonos_libc::{mk_device_release, mk_mmio_map, mk_mmio_unmap, MmioMapOut};
+use nonos_libc::{mk_device_release, slice::into::mmio_map_into, mk_mmio_unmap, MmioMapOut};
 
 use crate::constants::pci::{PT_BAR, PT_BYTES, VD_BAR, VD_BYTES};
 use crate::discover::Found;
 
 fn one(dev: Found, epoch: u64, bar: u32, bytes: u64) -> Option<MmioMapOut> {
     let mut out = MmioMapOut { user_va: 0, length: 0, grant_id: 0 };
-    let r = mk_mmio_map(dev.device_id, epoch, bar, 0, 0, bytes, &mut out);
+    let r = mmio_map_into(dev.device_id, epoch, bar, 0, 0, bytes, &mut out);
     (r >= 0 && out.length >= bytes).then_some(out)
 }
 
