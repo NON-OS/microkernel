@@ -19,9 +19,11 @@ use crate::protocol::{E_NOT_CONNECTED, E_NO_HANDLE, E_NO_TRANSPORT, E_OK, OP_SEN
 use crate::server::handlers::io::u32_at;
 use crate::server::handlers::mixnet_send::send_mixnet;
 use crate::server::parse_req::Request;
+use crate::server::request::current;
 use crate::server::respond::respond;
 use crate::sockets::{Kind, Socket, SocketKey, SOCKETS};
 use crate::state;
+use crate::tunnel::Owed;
 
 pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     if body.len() < 4 {
@@ -39,6 +41,14 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     if super::shut::halves(key) & super::shut::WRITE != 0 {
         return status(pid, req, E_NO_TRANSPORT, tx);
     }
+    // A tunnel with no room yet holds the send and answers it later.
+    if sock.kind == Kind::Stream && sock.tunnel {
+        let owed = Owed { ipc: current(), op: OP_SEND, request_id: req.request_id };
+        match crate::tunnel::send(key, &body[4..], owed) {
+            Some(errno) => return status(pid, req, errno, tx),
+            None => return,
+        }
+    }
     let errno = send_socket(sock, &body[4..]);
     if errno != E_OK {
         // Not taken now: room to send is news to a watcher.
@@ -49,7 +59,6 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
 
 fn send_socket(sock: Socket, payload: &[u8]) -> u16 {
     match sock.kind {
-        Kind::Stream if sock.tunnel => crate::tunnel::send(sock.key, payload),
         Kind::Stream if sock.transport_handle != 0 => {
             tcp::send(state::tcp(), sock.transport_handle, payload)
                 .map(|_| E_OK)

@@ -76,6 +76,7 @@ pub fn begin(
         outbound: Vec::new(),
         next_ask_ms: mk_time_millis(),
         told: 0,
+        held: Vec::new(),
     });
     E_OK
 }

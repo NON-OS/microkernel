@@ -47,9 +47,10 @@ pub enum Phase {
 }
 
 /// Whether a send of `len` bytes fits behind `held` bytes still to go. A
-/// send is taken whole or not at all, as the send of a stream always is here.
+/// send is taken whole or not at all, as the send of a stream always is here; an
+/// empty queue takes any send, so none waits for room that cannot come.
 pub fn send_fits(phase: Phase, held: usize, len: usize) -> bool {
-    phase == Phase::Open && held.saturating_add(len) <= OUT_MAX
+    phase == Phase::Open && (held == 0 || held.saturating_add(len) <= OUT_MAX)
 }
 
 /// The readiness bits of a tunnel in `phase` holding `inbound` bytes to read

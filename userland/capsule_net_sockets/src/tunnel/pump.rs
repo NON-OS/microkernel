@@ -30,7 +30,7 @@ use nonos_route_link::{RouteStream, Slice};
 
 use super::open::SLICE_MS;
 use super::rules::IDLE_ASK_MS;
-use super::rules::{level, Phase, IN_MAX};
+use super::rules::{level, send_fits, Phase, IN_MAX};
 use super::table::{Entry, Link, TUNNELS};
 use crate::protocol::{E_NO_TRANSPORT, E_OK};
 use crate::server::respond::respond_to;
@@ -49,6 +49,7 @@ pub fn pump(tx: &mut [u8]) {
             Phase::Open => carry(e, now, &mut buf),
             Phase::Ended | Phase::Broken => {}
         }
+        admit(e, tx);
         let bits = level(e.phase, e.inbound.len(), e.outbound.len());
         levels.push((e.key, bits, bits & !e.told != 0));
         e.told = bits;
@@ -113,6 +114,25 @@ fn carry(e: &mut Entry, now: i64, buf: &mut [u8]) {
         }
         Ok(n) => e.inbound.extend_from_slice(&buf[..n]),
         Err(_) => broken(e),
+    }
+}
+
+/// Take held sends, in the order they came, while each fits, answering each;
+/// once the tunnel has ended or broken, answer every one as having no
+/// transport.
+fn admit(e: &mut Entry, tx: &mut [u8]) {
+    while let Some((owed, bytes)) = e.held.first() {
+        let errno = if matches!(e.phase, Phase::Ended | Phase::Broken) {
+            E_NO_TRANSPORT
+        } else if send_fits(e.phase, e.outbound.len(), bytes.len()) {
+            e.outbound.extend_from_slice(bytes);
+            E_OK
+        } else {
+            return;
+        };
+        let owed = *owed;
+        e.held.remove(0);
+        let _ = respond_to(owed.ipc, owed.op, errno, owed.request_id, tx);
     }
 }
 

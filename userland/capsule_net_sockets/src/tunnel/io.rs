@@ -22,34 +22,36 @@
 extern crate alloc;
 
 use super::rules::{empty_read, level, send_fits, EmptyRead, Phase};
-use super::table::{with, Entry, TUNNELS};
-use crate::protocol::{E_NO_TRANSPORT, E_OK, E_RX_EMPTY, E_TABLE_FULL};
+use super::table::{with, Entry, Owed, TUNNELS};
+use crate::protocol::{E_NO_TRANSPORT, E_OK, E_RX_EMPTY};
 use crate::server::parse_req::HDR_LEN;
 use crate::server::respond::respond_to;
 use crate::sockets::{SocketKey, SOCKETS};
 
-/// Queue `payload` whole, or refuse it: E_TABLE_FULL while the tunnel is
-/// still opening or has no room yet (try again), E_NO_TRANSPORT once it has
-/// ended or broken.
-pub fn send(key: SocketKey, payload: &[u8]) -> u16 {
+/// Queue `payload` whole: Some(E_OK) when it fits now, Some(E_NO_TRANSPORT)
+/// once the tunnel has ended or broken, and None while the tunnel is opening
+/// or has no room yet. Then the send is held and `owed` answered when its
+/// bytes fit (pump.rs `admit`), as a full TCP send buffer makes a send wait.
+pub fn send(key: SocketKey, payload: &[u8], owed: Owed) -> Option<u16> {
     let (errno, bits) = with(key, |e| {
-        let errno = take(e, payload);
+        let errno = take(e, payload, owed);
         (errno, level(e.phase, e.inbound.len(), e.outbound.len()))
     })
-    .unwrap_or((E_NO_TRANSPORT, 0));
+    .unwrap_or((Some(E_NO_TRANSPORT), 0));
     mirror(key, bits);
     errno
 }
 
-fn take(e: &mut Entry, payload: &[u8]) -> u16 {
-    if send_fits(e.phase, e.outbound.len(), payload.len()) {
-        e.outbound.extend_from_slice(payload);
-        E_OK
-    } else if matches!(e.phase, Phase::Ended | Phase::Broken) {
-        E_NO_TRANSPORT
-    } else {
-        E_TABLE_FULL
+fn take(e: &mut Entry, payload: &[u8], owed: Owed) -> Option<u16> {
+    if matches!(e.phase, Phase::Ended | Phase::Broken) {
+        return Some(E_NO_TRANSPORT);
     }
+    if e.held.is_empty() && send_fits(e.phase, e.outbound.len(), payload.len()) {
+        e.outbound.extend_from_slice(payload);
+        return Some(E_OK);
+    }
+    e.held.push((owed, payload.to_vec()));
+    None
 }
 
 /// Take up to `out.len()` bytes: Ok(0) is the end of the stream, and
@@ -85,14 +87,19 @@ pub fn mirror(key: SocketKey, bits: u8) {
 }
 
 /// Drop `key` tunnel, ending its stream at the proxy. A blocking connect
-/// still waiting on its opening is answered now, as having no transport.
+/// still waiting on its opening, and every held send, is answered now, as
+/// having no transport.
 pub fn close(key: SocketKey) {
     let mut list = TUNNELS.lock();
-    let owed = list.iter_mut().find(|e| e.key == key).and_then(|e| e.owed.take());
+    let mut owed = alloc::vec::Vec::new();
+    if let Some(e) = list.iter_mut().find(|e| e.key == key) {
+        owed.extend(e.owed.take());
+        owed.extend(e.held.drain(..).map(|(o, _)| o));
+    }
     list.retain(|e| e.key != key);
     drop(list);
-    if let Some(o) = owed {
-        let mut tx = alloc::vec![0u8; HDR_LEN];
+    let mut tx = alloc::vec![0u8; HDR_LEN];
+    for o in owed {
         let _ = respond_to(o.ipc, o.op, E_NO_TRANSPORT, o.request_id, &mut tx);
     }
 }

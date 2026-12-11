@@ -14,19 +14,20 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A tunnelled stream queues and readiness (tunnel/rules.rs): a send is
-//! taken whole or not at all, a read of an empty queue says nothing yet,
+//! taken whole or held until it fits, a read of an empty queue says nothing yet,
 //! the end, or gone by the phase of the tunnel, and the loop comes back to its
 //! tunnels only as often as they need.
 
 use crate::tunnel_rules::{
-    empty_read, free_stream, level, send_fits, wait_for, EmptyRead, Phase, BUSY_WAIT_MS,
-    FINISHED, IDLE_ASK_MS, OUT_MAX, READABLE, WRITABLE,
+    empty_read, free_stream, level, send_fits, wait_for, EmptyRead, Phase, BUSY_WAIT_MS, FINISHED,
+    IDLE_ASK_MS, OUT_MAX, READABLE, WRITABLE,
 };
 
 #[test]
 fn a_send_is_taken_only_whole_and_only_while_open() {
     assert!(send_fits(Phase::Open, 0, OUT_MAX));
     assert!(!send_fits(Phase::Open, 1, OUT_MAX));
+    assert!(send_fits(Phase::Open, 0, OUT_MAX + 1), "an empty queue takes any send");
     assert!(send_fits(Phase::Open, OUT_MAX - 10, 10));
     for phase in [Phase::Opening, Phase::Ended, Phase::Broken] {
         assert!(!send_fits(phase, 0, 1), "{phase:?}");

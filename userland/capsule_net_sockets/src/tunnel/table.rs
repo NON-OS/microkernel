@@ -57,6 +57,9 @@ pub struct Entry {
     pub next_ask_ms: i64,
     /// The readiness last told to a watcher.
     pub told: u8,
+    /// Sends that found no room, in the order they came, each with the call
+    /// it answers once its bytes fit behind what is still to go.
+    pub held: Vec<(Owed, Vec<u8>)>,
 }
 
 pub static TUNNELS: Mutex<Vec<Entry>> = Mutex::new(Vec::new());
