@@ -51,7 +51,7 @@ fn a_token_is_published_from_three_places_only() {
             "src/process/caps/mod.rs:.map(|_| publish(&pcb.authority_cells(), fresh))",
             "src/process/caps/mod.rs:publish(&pcb.authority_cells(), fresh);",
             "src/process/caps/mod.rs:use authority::publish;",
-            "src/process/caps/reissue.rs:Some(token) => publish(&m.cells, token),",
+            "src/process/caps/reissue.rs:(Fate::Publish, Some(token)) => publish(&m.cells, token),",
         ]
     );
 }
