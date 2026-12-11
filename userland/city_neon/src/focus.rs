@@ -33,15 +33,18 @@ pub fn focus(out: &mut [u32], w: usize, h: usize) {
     soft.blur(1);
     soft.blur(1);
     let (mid, band) = (h / 2, h / SHARP);
+    let mut row = Vec::new();
     for y in 0..h {
         let off = y.abs_diff(mid).saturating_sub(band);
         if off == 0 {
             continue;
         }
         let k = ((off * 256 / (mid - band).max(1)) as u32).min(256) * MOST / 256;
+        // The row of the soft picture at once (Layer::row), each pixel as `at` reads it.
+        soft.row(y, 2, w, &mut row);
         for x in 0..w {
             let i = y * w + x;
-            out[i] = 0xFF00_0000 | mix(out[i] & 0x00FF_FFFF, soft.at(x, y, 2), k);
+            out[i] = 0xFF00_0000 | mix(out[i] & 0x00FF_FFFF, row[x], k);
         }
     }
 }

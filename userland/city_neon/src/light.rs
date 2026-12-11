@@ -42,7 +42,12 @@ pub fn compose(g: &Gbuf, b: &Bloom, wet: &[u32], out: &mut [u32]) {
         .filter(|&&d| d > i32::MIN && d < i32::MAX)
         .fold((i32::MAX, i32::MIN), |(a, z), &d| (a.min(d), z.max(d)));
     let span = (dmax - dmin).max(1) as i64;
+    let (mut tight, mut wide) = (alloc::vec::Vec::new(), alloc::vec::Vec::new());
     for y in 0..g.h {
+        // Both halos for the whole row at once (Layer::row), each read
+        // once a pixel.
+        b.tight.row(y, 2, g.w, &mut tight);
+        b.wide.row(y, 4, g.w, &mut wide);
         for x in 0..g.w {
             let i = y * g.w + x;
             let k = g.kind[i];
@@ -53,7 +58,7 @@ pub fn compose(g: &Gbuf, b: &Bloom, wet: &[u32], out: &mut [u32]) {
                 add(mix(VOID, DUSK, t * 200 / 256), scale(mix(MAGENTA, AMBER, 110), t * t / 2600))
             } else {
                 let a = g.albedo[i];
-                let spill = b.wide.at(x, y, 4);
+                let spill = wide[x];
                 let spill = add(add(spill, spill), spill);
                 let mut c = add(scale(a, facing(k)), lit(add(a, scale(MIST, 40)), spill));
                 c = add(c, g.emit[i]);
@@ -64,7 +69,7 @@ pub fn compose(g: &Gbuf, b: &Bloom, wet: &[u32], out: &mut [u32]) {
                 let low = (60 - g.lift[i].clamp(0, 60) as u32) * 60 / 60;
                 mix(mix(c, DUSK, far), NIGHT, low / 2)
             };
-            c = add(c, add(scale(b.tight.at(x, y, 2), 330), scale(b.wide.at(x, y, 4), 260)));
+            c = add(c, add(scale(tight[x], 330), scale(wide[x], 260)));
             out[i] = 0xFF00_0000 | c;
         }
     }

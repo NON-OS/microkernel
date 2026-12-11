@@ -18,6 +18,7 @@
 
 extern crate alloc;
 
+mod bloom_row;
 mod blueprint;
 mod bounds;
 mod egress;
