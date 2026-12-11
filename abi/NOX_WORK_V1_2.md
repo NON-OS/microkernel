@@ -134,3 +134,23 @@ AD bountyId | panelId (PROOF-BOUNTY.md, sealed tests).
     PROOF_COMMIT_TAG = keccak256("NONOS.nox.proof.commit.v1")
 
 The full ABI is `nox/package/abi/NoxProofBounty.json`.
+
+## What the OS calls
+
+`nonos_nox_config` names the two clients as contracts of their own,
+`ReleaseRegistry` and `ProofBounty`. The devnet (`tools/devnet.sh`) puts
+them at the deployer fourth and fifth nonces,
+`0xcf7ed3acca5a467e9e704c703e8d87f634fb0fc9` and
+`0xdc64a140aa3e981100a9beca4e685f962f0cf6c9`; mainnet and Sepolia have
+neither until the owner deploys. The wallet INTENT kinds
+(`settle_proto/src/kinds.rs`) gain:
+
+    30  ReleaseRegistry  publish, attest, challenge, releaseLock, withdrawCredit
+    31  ProofBounty      post, postSealed, commit, reveal, judge, setSealKey,
+                         seal, withdrawCredit
+    29  Jury             gains appeal, finalize, withdrawCredit
+    28  NoxMachineBond   gains warm
+
+Settle start-up check now holds the jury and both clients to the same
+fee-exempt, not-blacklisted test as the settlement and the bond, since
+each holds NOX.
