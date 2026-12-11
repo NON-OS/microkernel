@@ -16,7 +16,7 @@
 
 //! One input event onto the kernel ring.
 
-use nonos_libc::{mk_input_event_post, InputEvent};
+use nonos_libc::{slice::surface::input_event_post, InputEvent};
 
 pub fn send(kind: u16, flags: u16, code: u32, at: (i32, i32), delta: (i32, i32)) -> bool {
     let ev = InputEvent {
@@ -29,5 +29,5 @@ pub fn send(kind: u16, flags: u16, code: u32, at: (i32, i32), delta: (i32, i32))
         delta_y: delta.1,
         timestamp_ns: 0,
     };
-    mk_input_event_post(&ev) >= 0
+    input_event_post(&ev) >= 0
 }
