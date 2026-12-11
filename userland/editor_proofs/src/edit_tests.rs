@@ -108,20 +108,6 @@ fn undo_stack_survives_a_long_interleaving() {
 }
 
 #[test]
-fn find_is_case_insensitive_and_wraps() {
-    let mut s = doc("Alpha beta ALPHA gamma alpha");
-    s.find_buf = String::from("alpha");
-    assert_eq!(s.find_count(), 3);
-    s.caret = 10;
-    s.find_next(true);
-    assert_eq!(s.sel_range(), Some((11, 16)));
-    s.find_next(true);
-    assert_eq!(s.sel_range(), Some((23, 28)));
-    s.find_next(true); // wraps to the first match
-    assert_eq!(s.sel_range(), Some((0, 5)));
-}
-
-#[test]
 fn caret_motion_is_utf8_aware() {
     let mut s = doc("aé漢z");
     s.caret = s.len;
@@ -134,3 +120,6 @@ fn caret_motion_is_utf8_aware() {
     s.caret_right();
     assert_eq!(&text(&s)[s.caret..], "漢z");
 }
+
+#[path = "find_tests.rs"]
+mod find_tests;

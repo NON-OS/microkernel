@@ -21,7 +21,8 @@ use super::state::State;
 
 impl State {
     /// Move to the next (or previous) match of the query, selecting it. Search
-    /// wraps around the end of the buffer.
+    /// wraps around the buffer. Forward search starts at the end of the
+    /// selection or at the caret when there is no selection.
     pub fn find_next(&mut self, forward: bool) {
         let needle = self.find_buf.as_bytes();
         if needle.is_empty() || needle.len() > self.len {
@@ -29,7 +30,7 @@ impl State {
         }
         let hay = &self.buf[..self.len];
         let start = if forward {
-            self.caret.saturating_add(1).min(self.len)
+            self.sel_range().map_or(self.caret, |(_, end)| end).min(self.len)
         } else {
             self.caret.saturating_sub(1)
         };
