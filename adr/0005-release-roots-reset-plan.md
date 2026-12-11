@@ -4,7 +4,7 @@
 
 ## Where the proofs live
 
-The kept list is proved on the host by mounting the files of the kernel into `kernel_proofs`: the rule, the layout and the table ([`userland/kernel_proofs/src/security/release_roots/mod.rs:21-27`](../userland/kernel_proofs/src/security/release_roots/mod.rs#L21-L27 "sealed_rule")), with the tests beside them ([`userland/kernel_proofs/src/security/release_roots/sealed_tests.rs:53-75`](../userland/kernel_proofs/src/security/release_roots/sealed_tests.rs#L53-L75 "any_byte_out_of_shape_loads_none_of_the_list")). The operations are proved by reading the dispatch source ([`userland/kernel_proofs/src/workbench_rule/consent_enrol_tests.rs:36-37`](../userland/kernel_proofs/src/workbench_rule/consent_enrol_tests.rs#L36-L37 "RESTORE_ROOTS")). The reset follows the same split: every decision in a pure file the proofs mount, the kernel file around it only calling.
+The kept list is proved on the host by mounting the files of the kernel into `kernel_proofs`: the rule, the layout, the restore rule and the table ([`userland/kernel_proofs/src/security/release_roots/mod.rs:27-40`](../userland/kernel_proofs/src/security/release_roots/mod.rs#L27-L40 "restore_rule")), with the tests beside them ([`userland/kernel_proofs/src/security/release_roots/sealed_tests.rs:53-75`](../userland/kernel_proofs/src/security/release_roots/sealed_tests.rs#L53-L75 "any_byte_out_of_shape_loads_none_of_the_list")). The operations are proved by reading the dispatch source ([`userland/kernel_proofs/src/workbench_rule/consent_enrol_tests.rs:36-37`](../userland/kernel_proofs/src/workbench_rule/consent_enrol_tests.rs#L36-L37 "RESTORE_ROOTS")). The reset follows the same split: every decision in a pure file the proofs mount, the kernel file around it only calling.
 
 ## Code changes, file by file (proposed)
 
@@ -12,7 +12,7 @@ The kept list is proved on the host by mounting the files of the kernel into `ke
 |---|---|
 | `reset_rule.rs`, new in `src/security/dev_roots/` | pure: the `KeptState` codes, `offer(state)` giving the ask or its errno, `label(epoch)` giving the label bytes, `epoch_read(answer, sealed, approved)` giving the epoch or `Refused(Epoch)` and the final flag, and the strip words with their longest line |
 | `src/security/dev_roots/sealed_rule.rs` | `decode` returns why it refused, which is always shape; it stays at or under 125 lines, or the reason moves into its own file |
-| `src/security/dev_roots/sealed.rs` | `seal` takes the epoch; `restore_list` reads the epoch first and records the state and the reason. It is at 124 lines, so the state moves to a new `kept_state.rs` |
+| `src/security/dev_roots/sealed.rs`, `restore.rs`, `restore_rule.rs` | `seal` takes the epoch; `restore_list` reads the epoch first and records the state, and `load` gives the reason as a code beside its words. The state lives in a new `kept_state.rs` |
 | `kept_state.rs`, new in `src/security/dev_roots/` | the one state of the boot and its final flag, set once by a restore and once by a reset |
 | `reset.rs`, new in `src/security/dev_roots/` | `reset(Consent, final_)`: for a final ticket advance the epoch, then remove every pinned root, forget admissions, seal the empty list at the next generation, record; the only caller of the epoch increment |
 | `roots_epoch/`, new in `src/security/tpm/` | `definition.rs`, pure, the public area of the counter under `NONOS-ROOTS-EPOCH-v1`, as `pair_names.rs` holds the pair; `read.rs`, `NV_ReadPublic` held to it, then `NV_Read`; `increment.rs`, the policy session with the approval, through the commands `device_secret` builds |
@@ -21,12 +21,12 @@ The kept list is proved on the host by mounting the files of the kernel into `ke
 | `src/security/workbench/ask/take.rs` | `would_take` gives a reset `offer(state)`, so a reset is never asked for in a state that refuses it |
 | `src/security/workbench/ask/describe.rs` | the strip line of a reset, from `reset_rule.rs` |
 | `src/security/workbench/ask/apply.rs` | `apply` excludes `Reset` beside `Publish` and `Enrol`; `apply_reset` collects with a filter that takes `Reset` alone, and its arm in `collect` calls `reset` with the `Consent` and the final flag of the ticket |
-| `reset.rs`, new in `src/syscall/microkernel/workbench_consent/` | operations 15, 16 and 17 |
-| `src/syscall/microkernel/workbench_consent/ops.rs` | the three numbers, `caller_for` gives them `desktop_shell`, `RESTORE_ROOTS` with 0 records `Refused(Length)` |
+| `reset.rs`, new in `src/syscall/microkernel/workbench_consent/` | operations 16, 17 and 18 |
+| `src/syscall/microkernel/workbench_consent/ops.rs` | the three numbers, `caller_for` gives them `desktop_shell`, a length refused at `RESTORE_ROOTS` kept as `Refused(Length)` |
 | `userland/kernel_proofs/src/security/release_roots/` | mounts `reset_rule.rs`; `reset_tests.rs`, `label_tests.rs`, `epoch_tests.rs` |
 | `userland/kernel_proofs/src/workbench_rule/` | `consent_reset_tests.rs` |
 | `userland/tpm_enroll_proofs/` | the epoch counter on a software TPM, as `floor_release.rs` does for the pair |
-| the keeping half of the shell | the lock screen line, the passphrase step, the withdraw before the persist |
+| the keeping half of the shell | the lock screen line and the passphrase step |
 
 Owner steps, not in this plan and routed to the owner: the loader definition of the counter, the `SEAL` check that it is the definition, and the release approvals with their gate (open question 1 of the [first page](0005-release-roots-reset.md)).
 
@@ -57,12 +57,12 @@ In `workbench_rule`:
 
 | Test | Holds |
 |---|---|
-| `reset_operations_are_numbered_and_owned` | `ASK_RESET_ROOTS` 15, `APPLY_RESET_ROOTS` 16, `ROOTS_STATE` 17, each given `desktop_shell` by `caller_for` |
+| `reset_operations_are_numbered_and_owned` | `ASK_RESET_ROOTS` 16, `APPLY_RESET_ROOTS` 17, `ROOTS_STATE` 18, each given `desktop_shell` by `caller_for` |
 | `the_reset_takes_a_consent` | the source of `reset` has `Consent` by value and one caller, the apply of an answered ask |
 | `no_other_path_moves_the_epoch` | the increment of the counter is named in `reset.rs` and nowhere else under `src/` |
 | `the_code_of_a_reset_ask_reaches_the_strip_alone` | the reset ask uses the same screen path as the enrol ask, checked as the screen tests check it |
 | `apply_never_collects_a_reset` | the filter of `apply` (op 5) is false for `Reset`, as it is for `Publish` and `Enrol` |
-| `apply_reset_collects_a_reset_only` | the filter of `apply_reset` (op 16) is true for `Reset` and false for every other kind |
+| `apply_reset_collects_a_reset_only` | the filter of `apply_reset` (op 17) is true for `Reset` and false for every other kind |
 
 In `tpm_enroll_proofs`, on a software TPM: the counter defined as the definition passes the name check and one defined otherwise does not; an increment without the policy, or with an approval for another PCR 4 or under the floor ref, is refused; an increment with the approval for the PCR 4 of the TPM succeeds; the definition in the kernel and the one the loader would define agree.
 

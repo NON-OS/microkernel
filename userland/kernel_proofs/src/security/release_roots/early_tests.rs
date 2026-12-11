@@ -14,13 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The record of an enrol asked before the kept roots were restored, as
-//! the kernel early_rule.rs writes it: once a boot, however often refused.
+//! The gate of an enrol on the restore (early_rule.rs): shut until the
+//! first op 14 of the boot, open after, and the record of an enrol asked
+//! before written once a boot, however often refused.
 
 use core::sync::atomic::AtomicBool;
 use std::cell::RefCell;
 
-use super::early_rule::{record_once, EARLY};
+use super::early_rule::{first_restore, record_once, restored, EARLY};
 
 #[test]
 fn two_refused_asks_give_exactly_one_record() {
@@ -41,4 +42,14 @@ fn a_new_boot_records_again() {
     let next_boot = AtomicBool::new(false);
     record_once(&next_boot, |_| n += 1);
     assert_eq!(n, 2);
+}
+
+#[test]
+fn enrolment_is_shut_until_the_first_restore_of_the_boot_and_open_after() {
+    // The one test of the boot flag, a static as in the kernel.
+    assert!(!restored(), "enrolment open before any restore");
+    assert!(first_restore(), "the first restore of the boot refused");
+    assert!(restored(), "enrolment still shut after the restore");
+    assert!(!first_restore(), "a second restore of the boot taken");
+    assert!(restored());
 }

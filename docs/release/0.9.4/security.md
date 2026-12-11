@@ -15,6 +15,7 @@ Roadmap: [supply-chain.md](../../roadmap/supply-chain.md),
 | SEC-4 | fuzz crashes triaged within a day; each fixed or a row in holes.md | release | open |
 | SEC-5 | the attack suite: every row proven on a booted image (S2). `tools/nonos-selftest --only attest` passed on KVM (kernel.bin sha256 6eca05ea…e48104, BOOTX64.EFI 7454311c…62a8f3e2ce, attest.log c4858b93…e32221): the kernel spawn gate refused trailer-flip (STARK proof, code 7), trailer-extra-cap, trailer-kernel-kind and trailer-stale-epoch, and ML-DSA-65 and signature checks passed. Not yet proven booted: kernel-replay, which needs a TPM counter (none under QEMU, so the floor reads Unprotected), and chainload, which has no path in the loader | release | open |
 | SEC-6 | holes.md at zero open HIGH | release | open |
+| SEC-7 | a release root removed in Settings stays removed. Today a removal lasts only until an older copy of `/nonos/lock/release-roots.sealed` is put back on the disk or the shell is compromised: the kernel restores any list its seal checks, and keeps no counter a boot could compare (`src/security/dev_roots/restore_rule.rs`). The root that comes back is recorded as `restored` in the audit log (`src/security/dev_roots/restore.rs`). The planned fix advances a TPM epoch on every removal, open question 6 of [ADR 0005](../../../adr/0005-release-roots-reset.md) | release | open |
 
 ## Supply chain
 
