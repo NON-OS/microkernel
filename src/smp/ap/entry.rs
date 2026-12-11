@@ -27,6 +27,9 @@ use crate::smp::state::CPU_DESCRIPTORS;
 /// BSP wrote into that AP boot context and a descriptor already published.
 #[no_mangle]
 pub unsafe extern "C" fn ap_entry(cpu_id: u32) {
+    // SAFETY: ring 0, this AP, first thing in Rust. A CPU index left in its
+    // IA32_TSC_AUX by firmware or an earlier kernel must not answer for it.
+    unsafe { crate::arch::x86_64::cpu::tsc_aux_index::forget() };
     /*
      * Claim this start before anything else. The boot CPU stops waiting for
      * an AP after a deadline and reuses the trampoline for the next one; if it

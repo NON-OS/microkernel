@@ -64,6 +64,8 @@ mod topology_detect;
 pub mod topology_leaf0b;
 mod topology_types;
 pub mod tsc;
+pub mod tsc_aux_index;
+pub mod tsc_aux_word;
 mod vendor;
 pub mod xstate;
 

@@ -31,7 +31,7 @@ use super::state::CPU_COUNT;
 /// int-0x80 vectors swapgs in their trampolines. Move to the per-CPU register
 /// once those two do too (NKA-2026-033).
 ///
-/// The answer is never guessed. This used to end in `unwrap_or(0)`, and 0 is
+/// The answer is never guessed. Before, this ended in `unwrap_or(0)`, and 0 is
 /// the one answer that must never be assumed: the current process is tracked
 /// per CPU and every capability check in the syscall layer is keyed on it, so
 /// a CPU quietly claiming to be the boot CPU would read and write another
@@ -59,6 +59,12 @@ pub(crate) fn try_cpu_id() -> Option<usize> {
 /// The descriptor index for this CPU (the arch dense one), or its APIC id.
 #[inline]
 fn resolve() -> Result<usize, u32> {
+    // The index this CPU wrote into its own IA32_TSC_AUX when it registered,
+    // read without CPUID, which is a VM exit (NKA-2026-164).
+    #[cfg(target_arch = "x86_64")]
+    if let Some(index) = crate::arch::x86_64::cpu::tsc_aux_index::index() {
+        return Ok(index);
+    }
     let apic_id = crate::arch::cpu::get_cpu_id();
     if let Some(index) = crate::arch::cpu::dense_cpu_index().or_else(|| apic_to_cpu_id(apic_id)) {
         return Ok(index);

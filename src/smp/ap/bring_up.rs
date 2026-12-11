@@ -48,6 +48,10 @@ pub(super) unsafe fn bring_up(cpu_id: u32) -> super::user_setup::Prepared {
     // is known without having to look it up.
     crate::smp::percpu::init_ap(cpu_id as usize);
     checkpoint(cpu_id);
+    // SAFETY: ring 0, on the AP registered as `cpu_id`, after ap_entry ran
+    // `forget` on it.
+    unsafe { crate::arch::x86_64::cpu::tsc_aux_index::record(cpu_id) };
+    checkpoint(cpu_id);
 
     // SAFETY: GDT and TSS must be loaded before anything
     // that can fault. `cpu_id` indexes the per-CPU structures of this AP, which
