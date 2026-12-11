@@ -16,7 +16,7 @@
 
 //! Between the stages of a job: the frames queued up, answered.
 
-use nonos_libc::ipc::{mk_ipc_recv_req, ipc_reply_to, IpcReqMeta, MK_IPC_NO_WAIT};
+use nonos_libc::ipc::{ipc_recv_req, ipc_reply_to, IpcReqMeta, MK_IPC_NO_WAIT};
 use nonos_proof_abi::wire::{Header, PROVE_MAGIC};
 
 use super::answer::answer;
@@ -26,7 +26,7 @@ use super::state::Job;
 pub fn drain(job: &mut Job, buf: &mut [u8]) {
     loop {
         let mut m = IpcReqMeta::default();
-        let n = mk_ipc_recv_req(0, buf.as_mut_ptr(), buf.len(), MK_IPC_NO_WAIT, &mut m);
+        let n = ipc_recv_req(0, &mut buf[..], MK_IPC_NO_WAIT, &mut m);
         let Some(n) = usize::try_from(n).ok().filter(|&n| n > 0 && m.sender != 0) else {
             return;
         };

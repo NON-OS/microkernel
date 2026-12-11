@@ -21,7 +21,7 @@
 
 use alloc::string::String;
 
-use nonos_libc::crypto_hash;
+use nonos_libc::hash_into;
 use nonos_libc::data::{mk_data_feed, mk_data_feed_begin, mk_data_feed_end};
 
 use super::text::hex;
@@ -33,7 +33,7 @@ const EIO: i64 = -5;
 /// The name the file was saved under, or the negative errno that refused it.
 pub fn save(bytes: &[u8]) -> Result<String, i64> {
     let mut sha = [0u8; 32];
-    let n = crypto_hash(SHA256, bytes.as_ptr(), bytes.len(), sha.as_mut_ptr(), sha.len());
+    let n = hash_into(SHA256, &bytes, &mut sha[..]);
     if n != 32 {
         return Err(if n < 0 { n } else { EIO });
     }

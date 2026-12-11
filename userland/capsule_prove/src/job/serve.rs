@@ -21,7 +21,7 @@
 
 use alloc::vec;
 
-use nonos_libc::ipc::{mk_ipc_recv_req, IpcReqMeta};
+use nonos_libc::ipc::{ipc_recv_req, IpcReqMeta};
 use nonos_libc::{mk_exit, mk_time_millis, mk_yield};
 use nonos_proof_abi::wire::FRAME_MAX;
 
@@ -59,7 +59,7 @@ pub fn serve(held: bool, bound: Option<(u16, u32)>) -> ! {
         }
         let mut m = IpcReqMeta::default();
         let wait = wait_ms(seen, now(), s.last);
-        let n = mk_ipc_recv_req(0, buf.as_mut_ptr(), buf.len(), wait, &mut m);
+        let n = ipc_recv_req(0, &mut buf[..], wait, &mut m);
         match usize::try_from(n).ok().filter(|&n| n > 0 && m.sender != 0) {
             Some(n) => super::serve_frame::frame(&mut s, (&mut buf, n), m, (held, bound)),
             None => {
