@@ -17,7 +17,7 @@ One function loads every capsule: `load_elf_entry_into` ([`src/elf/loader/global
 
 The capsules are static PIEs: the user target passes `-pie` and `relocation-model = "pic"` (`userland/x86_64-nonos-user.json`), and no capsule start code relocates itself, so step 4 is what makes their GOTs non-null; `src/kernel_core/process_spawn/capsule_spawn/runner/install/load_elf_into_pid.rs:29-33` says so.
 
-The input is trusted by signature but not by construction: the ELF of every capsule has passed the certificate, manifest and attestation checks before it is loaded (`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:35-87`). NKA-2026-020 and NKA-2026-021 both need the capsule of an enrolled publisher, A4 in the terms of the audit. They matter because they turn "a publisher can ship a bad capsule" into "a publisher can write kernel memory or halt the machine".
+The input is trusted by signature but not by construction: every capsule ELF has passed the certificate, manifest and attestation checks before it is loaded (`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:35-87`). NKA-2026-020 and NKA-2026-021 both need an enrolled publisher capsule, A4 in the terms of the audit. They matter because they turn "a publisher can ship a bad capsule" into "a publisher can write kernel memory or halt the machine".
 
 ### What else is in `src/elf`, and who uses it
 
@@ -37,7 +37,7 @@ Each boot capsule ELF is an `include_bytes!` of its userland build output, and i
 
 ### Linux guests
 
-The personality already loads guests from userland: it parses the ELF, maps segments with `mk_peer_map` and writes them with `mk_peer_copy`, and leaves dynamic relocation to the guest `ld.so` (`userland/capsule_linux/src/linux/image/load.rs`, `userland/capsule_linux/src/linux/image/segment.rs`). The peer copy of the kernel translates per page and splits at 4 KiB (`src/process/foreign/peer_copy.rs`, `src/process/foreign/peer_chunk.rs`). That is the model this migration follows.
+The personality already loads guests from userland: it parses the ELF, maps segments with `mk_peer_map` and writes them with `mk_peer_copy`, and leaves dynamic relocation to the `ld.so` of the guest itself (`userland/capsule_linux/src/linux/image/load.rs`, `userland/capsule_linux/src/linux/image/segment.rs`). The kernel peer copy translates per page and splits at 4 KiB (`src/process/foreign/peer_copy.rs`, `src/process/foreign/peer_chunk.rs`). That is the model this migration follows.
 
 ## The boundary failure
 
@@ -45,7 +45,7 @@ Ring 0 acts on numbers a capsule image chooses: where to write (`r_offset`), wha
 
 ## Target design
 
-- **Capsules relocate themselves.** One shared start crate, `nonos_start`, provides `_start` for every capsule. Before it touches any data that needs relocation, it reads its own `_DYNAMIC`, applies its `R_X86_64_RELATIVE` (and, if the linker emits them, `DT_RELR`) entries against its runtime base, asks the kernel to drop write on its own RELRO span, and calls the entry of the capsule. A bad `r_offset` now faults the capsule.
+- **Capsules relocate themselves.** One shared start crate, `nonos_start`, provides `_start` for every capsule. Before it touches any data that needs relocation, it reads its own `_DYNAMIC`, applies its `R_X86_64_RELATIVE` (and, if the linker emits them, `DT_RELR`) entries against its runtime base, asks the kernel to drop write on its own RELRO span, and calls the capsule entry. A bad `r_offset` now faults the capsule.
 - **The loader maps; it does not relocate.** Mapping runs in userland, in the address space of the init for boot and store-loaded capsules: parse the header and program headers, create a MemoryObject per writable segment and copy the file bytes in, map read-only segments straight from the sealed image object, zero the bss, set permissions. It never writes a pointer value.
 - **The kernel measures what is mapped.** At `process_start` the kernel computes `D_load` over the image span and compares it with the verdict ([09-target-spawn-and-boot-trust.md](../09-target-spawn-and-boot-trust.md)). Because pages hold unrelocated file bytes, `D_load` does not depend on the random base.
 - **No ELF code in ring 0.** `src/elf` is deleted. The kernel starts init from a flat image the build produced and checked ([09-target-spawn-and-boot-trust.md](../09-target-spawn-and-boot-trust.md)).
@@ -86,7 +86,7 @@ Semantics: on pages of the address space of the caller only; permissions may onl
 
 ### Target calls used by the loader
 
-`as_create`, `mem_create`, `mem_seal`, `as_map`, `as_protect`, `as_copy`, `process_create`, `process_start`, as specified in [08-target-syscall-surface.md](../08-target-syscall-surface.md). The library interface of the loader:
+`as_create`, `mem_create`, `mem_seal`, `as_map`, `as_protect`, `as_copy`, `process_create`, `process_start`, as specified in [08-target-syscall-surface.md](../08-target-syscall-surface.md). The loader library interface:
 
 ```rust
 pub struct LoadPlan {
@@ -116,7 +116,7 @@ Each step ships and is tested on its own; each preserves the invariant named wit
 2. **Land the in-place fixes.** The page-safe store primitive for the relocation store, the alignment and page-crossing refusal, checked entry arithmetic with the entry inside an executable `PT_LOAD`, RELRO bounded to the image.
    *Invariant*: every image that loaded before loads after, unless it has an unaligned or page-crossing `RELATIVE` entry, an entry outside its executable segments or a RELRO span outside the image. *Test*: the harnesses of the audit for NKA-2026-020 and NKA-2026-021 as host tests over the real files.
 3. **Ship `nonos_start` and move every capsule onto it.** The 140 crates that define `_start` themselves, the `nonos_main!` and `sdk_main!` macros and `toolchain/nonos-rt` all call into one relocation prologue. The kernel still relocates; RELA relocation sets each word to `base + r_addend` regardless of its prior contents, so applying it twice gives the same result.
-   *Invariant*: the memory of every capsule after its prologue equals what it was after the relocation of the kernel alone. *Test*: a debug build that hashes each capsule writable segments after the prologue and compares with a hash taken right after the relocation of the kernel; equal for all capsules in the image.
+   *Invariant*: every capsule memory after its prologue equals what it was after the kernel relocation alone. *Test*: a debug build that hashes each capsule writable segments after the prologue and compares with a hash taken right after the kernel relocation; equal for all capsules in the image.
 4. **Stop relocating in the kernel.** For an image with the `FLSN` note the kernel skips relocation and RELRO; the start code calls `MkProtectSelf` on its RELRO span. A PIE with a non-empty `DT_RELA` and no note is refused.
    *Invariant*: no ring-0 store address or value comes from the relocation entries of an image. *Test*: the NKA-2026-020 harness, run against the kernel, now writes nothing; the capsule with the straddling entry faults in ring 3 instead.
 5. **Record `D_load`.** The build computes `D_load` for every capsule and publishes it beside the trailer. The kernel computes `D_load` over the mapped image span before the first instruction and records it with `D_file` in the attestation registry; a mismatch with the published value is logged, not yet refused.
@@ -141,6 +141,6 @@ Each step ships and is tested on its own; each preserves the invariant named wit
 
 - **Relocating before relocation is done.** The prologue must use no relocated data and no function pointers until it finishes. Write it in assembly or in a `#[naked]` function with position-independent references only, and test it on every capsule with the step-3 hash comparison.
 - **Linker drift.** A newer `rust-lld` may emit `DT_RELR` (pack-relative-relocs). The kernel handles only RELA today; the prologue should handle both, and the build should fail if an image has relocation types other than RELATIVE.
-- **Measurement order.** The kernel must measure after the last mapping of the loader and before the first instruction, on an address space no one else can still map into. `process_start` is that point only if the loader address-space capability is revoked before measuring; the kernel does that revocation itself.
+- **Measurement order.** The kernel must measure after the loader last mapping and before the first instruction, on an address space no one else can still map into. `process_start` is that point only if the loader address-space capability is revoked before measuring; the kernel does that revocation itself.
 - **Boot-time cost.** Self-relocation moves work from ring 0 to ring 3 without changing its amount; measuring `D_load` adds a BLAKE3 pass the size of the image, which the preflight of the today already makes once over the file.
 - **The development loop.** A capsule built without `nonos_start` stops loading at step 4. The note makes the refusal explicit in the spawn log.

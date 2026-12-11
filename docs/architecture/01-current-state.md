@@ -175,7 +175,7 @@ The in-kernel filesystem is never mounted. `fs::init` (src/fs/ops.rs:25 (deleted
 
 | Subtree | phys | Status |
 |---|---:|---|
-| blockfs_volume | 4,112 | Live: the encrypted data volume of the machine behind the `MkData*` and `MkUserObj*` system calls, keyed from the TPM machine key or an Argon2 passphrase key |
+| blockfs_volume | 4,112 | Live: the machine encrypted data volume behind the `MkData*` and `MkUserObj*` system calls, keyed from the TPM machine key or an Argon2 passphrase key |
 | blockfs | 3,391 | Live: the on-disk format under the volume |
 | cryptoblock | 1,131 | Live: AEAD per sector, I/O to the block-driver capsule over IPC |
 | procfs | 1,949 | Only the load-average computation is live (`src/interrupts/timer/clock.rs:50`) |
@@ -217,7 +217,7 @@ Only the parts that define trust are covered here.
 1. **The bootloader verifies the kernel.** `nonos-bootloader` (39,437 lines) checks the kernel image signature over its hash and a rollback index ([`nonos-bootloader/src/kernel_verify/signature_message.rs:17`](../../nonos-bootloader/src/kernel_verify/signature_message.rs#L17 "signed_kernel_message"), [`nonos-bootloader/src/kernel_verify/verify.rs:34`](../../nonos-bootloader/src/kernel_verify/verify.rs#L34 "verify_kernel_crypto")), checks the attestation trailer of the kernel itself ([`nonos-bootloader/src/kernel_verify/self_attest.rs:29`](../../nonos-bootloader/src/kernel_verify/self_attest.rs#L29 "verify_kernel_self_attestation")), reads and commits the TPM rollback floor ([`nonos-bootloader/src/security/tpm_nv/floor.rs:38`](../../nonos-bootloader/src/security/tpm_nv/floor.rs#L38 "read_floor"), [`nonos-bootloader/src/security/tpm_nv/floor.rs:57`](../../nonos-bootloader/src/security/tpm_nv/floor.rs#L57 "commit_floor")) and extends the measurements into the TPM.
 2. **The build bakes the trust set into the kernel.** `build_baked_trust.rs:30-51` chooses `nonos-data/trust` (or a test set named by `NONOS_BAKED_TRUST_DIR`) and exports it as `NONOS_BAKED_TRUST`. `build_trust_stage.rs:29-36` stages the image capability ceiling, writing eight zero bytes when the file is absent, and `build_trust_stage.rs:43-57` stages the P-256 device-policy key. The kernel reads every capsule certificate, manifest and trailer through `baked_trust!` ([`src/security/nonos_trust_anchor/baked_trust.rs:23`](../../src/security/nonos_trust_anchor/baked_trust.rs#L23 "baked_trust")): 422 sites in `src/`. Each capsule ELF is an `include_bytes!` of the userland build output (147 sites).
 3. **The kernel re-checks the boot.** `check_bootloader` replays the TCG log to PCR 4, reads the rollback floor from TPM NV and decides a verdict ([`src/security/boot/loader_check/run.rs:45-55`](../../src/security/boot/loader_check/run.rs#L45-L55 "Refused")); `Refused` and `NoEvidence` halt.
-4. **The kernel gates every capsule.** Certificate, manifest, ceiling and attestation, in ring 0, then the ELF loader of the kernel maps the bytes it measured. [09-target-spawn-and-boot-trust.md](09-target-spawn-and-boot-trust.md) walks the path with citations.
+4. **The kernel gates every capsule.** Certificate, manifest, ceiling and attestation, in ring 0, then the kernel ELF loader maps the bytes it measured. [09-target-spawn-and-boot-trust.md](09-target-spawn-and-boot-trust.md) walks the path with citations.
 
 The trust set itself is 168 capsules with three files each in `nonos-data/trust/capsules/`; the attestation trailers are 19,254,712 bytes together, about 114 KB each, and are compiled into the kernel image.
 

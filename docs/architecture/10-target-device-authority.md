@@ -17,7 +17,7 @@ The broker (29,348 phys lines) is both the mechanism and the policy for device a
 
 ## Is the broker the right boundary?
 
-For the **mechanism**, yes. Device isolation is enforced by IOMMU tables, interrupt routing and page tables, all of which only ring 0 can write, and the design choices of the broker are sound: one domain per holder, epochs on every grant, confinement before power-on, the MSI-X exclusion, revocation on exit without asking userland. The target keeps them.
+For the **mechanism**, yes. Device isolation is enforced by IOMMU tables, interrupt routing and page tables, all of which only ring 0 can write, and the broker design choices are sound: one domain per holder, epochs on every grant, confinement before power-on, the MSI-X exclusion, revocation on exit without asking userland. The target keeps them.
 
 For the **policy**, no. Which driver may hold which device, the order of reset, restore and wipe, the scope tables, the hold rules, the ACPI-described device grants and the 6,172-line ACPI rule set are decisions. A mistake in one of them should cost at most a misassigned device, and a decision made in ring 0 can cost the whole kernel. They move to devmgr and acpi.
 

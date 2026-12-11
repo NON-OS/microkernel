@@ -14,7 +14,7 @@ No code changes accompany this review. It is meant to be read and argued over be
 | [method-checks.md](method-checks.md) | The per-module table, the ring-0 budget, and the system call, dead-code and citation checks |
 | [01-current-state.md](01-current-state.md) | What each part of `src/` does, its size, the privileged operation it needs and who calls it |
 | [02-syscall-surface-today.md](02-syscall-surface-today.md) | The 196 system calls as they are today, and how one is checked |
-| [03-docs-versus-code.md](03-docs-versus-code.md) | Places where the project documents and its code disagree |
+| [03-docs-versus-code.md](03-docs-versus-code.md) | Places where the documents of the project and its code disagree |
 | [04-classification.md](04-classification.md) | Every subtree: stays in ring 0, moves to a named userland service, or is deleted |
 | [05-trusted-computing-base.md](05-trusted-computing-base.md) | Kernel versus TCB: which userland components stay trusted, why, and how their trust is bounded |
 | [06-audit-checklist.md](06-audit-checklist.md) | The 16 published audit findings against the target design |
