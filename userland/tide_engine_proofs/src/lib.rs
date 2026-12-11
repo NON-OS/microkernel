@@ -19,6 +19,7 @@
 #![cfg(test)]
 
 mod build;
+mod memory;
 mod quants;
 mod rng;
 mod tests;

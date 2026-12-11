@@ -17,9 +17,15 @@
 //! share.
 
 mod class;
+pub mod direct;
 mod load;
+pub mod prompts;
+mod rss;
+mod streamed;
 mod threads;
 
 pub use class::class_named;
 pub use load::Loaded;
+pub use rss::peak_rss_kib;
+pub use streamed::Streamed;
 pub use threads::Threads;

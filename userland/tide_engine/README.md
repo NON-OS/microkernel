@@ -20,6 +20,7 @@ It is `no_std` with `alloc` and owns no threads: the caller hands it a
 | `kv` | A session f16 KV cache, with truncation for refused drafts |
 | `sample` | Greedy and seeded sampling, SplitMix64 draws by position |
 | `kernels` | The hot loops once per CPU class: scalar, AVX2, AVX-512BW, AVX-512 VNNI; CPUID detection |
+| `tide` | Streamed waves: the plan of units, the reader interface, the wave that reads unit i+1 while unit i computes |
 | `pool` | The worker interface, and the serial pool |
 
 ## Why results do not depend on the batch
@@ -104,3 +105,43 @@ for one row at a time, so AVX2 is the default (`kernels::best`); their
 place is the batched kernels a wave runs. What remains for a hardware run:
 the same table on a desktop CPU without frequency limits, and AMX, NEON and
 SME, which need their own kernels and a machine to measure them on.
+
+## Gate M3: a model larger than memory, a wave at a time
+
+`tide::wave` reads the model a unit at a time (each layer, then the output
+matrix in row chunks no larger than a layer), applies each unit to every
+row of the wave, and reads the next unit while one computes. Memory holds
+two units, the rows' hidden states and the caches. The proofs show a
+streamed wave gives the resident forward the bits of the pass, reads every unit
+exactly once, and never has more than two in flight. On a host the reader
+(`tide_bench::direct`) uses O_DIRECT, so no byte comes from the page cache;
+in NONOS the same trait is the DMA of the NVMe driver (gate M9).
+
+Qwen3-32B Q4_K_M (`Qwen3-32B-Q4_K_M.gguf`, 19762149024 bytes, the pinned
+SHA-256 `efd971561896866f0e910cce52761ca77b1b138090c7f15fe284676d57d1f689`)
+on this host, which has 15 GiB of memory, 4 threads (`tide-wave`):
+
+| | |
+|---|---|
+| Units per wave | 67 (64 layers, 3 output chunks), largest 295.1 MiB |
+| Read per wave | 18424 MiB |
+| Peak resident memory | 650 MiB |
+| Decode wave, one session | 18.6 s mean of 3 (12.5 to 23.3), read at 0.8 to 1.4 GB/s |
+| Prefill wave, 20 rows | 60.8 s |
+| Tokens | 151667 198 32313 11 (`<think>`, newline, `Okay`, `,`) |
+
+The model is a third larger than the memory of the machine and runs in 650 MiB.
+The wave of one session is bound by the virtual disk; the prefill is bound by
+the per-row kernels, which unpack each block once per row.
+
+How the cost of a wave is shared, Qwen3-0.6B streamed the same way, decode
+waves only:
+
+| Sessions | Seconds per wave | Tokens per wave | Tokens/s |
+|---|---|---|---|
+| 1 | 0.29 | 1 | 3.4 |
+| 8 | 0.26 | 8 | 30.8 |
+| 32 | 0.55 | 32 | 58.2 |
+
+One read of the weights serves every session riding the wave: eight
+sessions cost what one does, and 32 cost less than two.

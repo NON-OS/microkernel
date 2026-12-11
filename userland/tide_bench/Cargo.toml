@@ -34,6 +34,10 @@ name = "tide-run"
 path = "src/bin/tide_run.rs"
 
 [[bin]]
+name = "tide-wave"
+path = "src/bin/tide_wave.rs"
+
+[[bin]]
 name = "tide-kernels"
 path = "src/bin/tide_kernels.rs"
 

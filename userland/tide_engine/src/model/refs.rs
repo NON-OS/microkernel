@@ -52,6 +52,17 @@ impl TensorRef {
         self.bytes as usize / self.rows
     }
 
+    /// Rows `first..first + rows` alone, as a tensor of their own.
+    pub fn row_range(&self, first: usize, rows: usize) -> TensorRef {
+        let row = self.row_bytes() as u64;
+        TensorRef {
+            rows,
+            offset: self.offset + first as u64 * row,
+            bytes: rows as u64 * row,
+            ..*self
+        }
+    }
+
     pub fn end(&self) -> u64 {
         self.offset + self.bytes
     }

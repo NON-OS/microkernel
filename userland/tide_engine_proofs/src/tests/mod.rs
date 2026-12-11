@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 mod classes;
+mod direct;
 mod f16;
 mod forward;
 mod forward_batch;
@@ -23,3 +24,4 @@ mod models;
 mod quant_k;
 mod quant_q8;
 mod sampler;
+mod tide;
