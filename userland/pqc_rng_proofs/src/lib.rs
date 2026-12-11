@@ -31,6 +31,11 @@ pub mod crypto {
 
     #[path = "util/constant_time/mod.rs"]
     pub mod constant_time;
+    // The kernel names the module both ways: `crypto::constant_time` and
+    // `crypto::util::constant_time` (the PQC key types' zeroing).
+    pub mod util {
+        pub use super::constant_time;
+    }
 
     pub mod hash {
         pub mod sha3;

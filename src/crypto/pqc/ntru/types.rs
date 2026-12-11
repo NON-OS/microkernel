@@ -32,8 +32,11 @@ pub struct NtruSecretKey {
 
 impl Drop for NtruSecretKey {
     fn drop(&mut self) {
-        crate::crypto::util::constant_time::secure_zero(&mut self.f[..]);
-        crate::crypto::util::constant_time::secure_zero(&mut self.fp[..]);
+        // The coefficients are i16, so each is zeroed through volatile_write;
+        // secure_zero takes bytes.
+        for c in self.f.iter_mut().chain(self.fp.iter_mut()) {
+            crate::crypto::util::constant_time::volatile_write(c, 0);
+        }
         core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
     }
 }
