@@ -40,14 +40,17 @@ pub(crate) const UNITS: [u64; 10] = [
 /// Whether `unit` may be asked for an app whose tag binds `ceiling`: one
 /// capability of the list, and one the ceiling holds whole.
 pub(crate) fn may_ask(ceiling: u64, unit: u64) -> bool {
-    let mut i = 0;
-    while i < UNITS.len() {
-        if UNITS[i] == unit {
-            return ceiling & unit == unit;
-        }
-        i += 1;
-    }
-    false
+    let listed = unit == UNITS[0]
+        || unit == UNITS[1]
+        || unit == UNITS[2]
+        || unit == UNITS[3]
+        || unit == UNITS[4]
+        || unit == UNITS[5]
+        || unit == UNITS[6]
+        || unit == UNITS[7]
+        || unit == UNITS[8]
+        || unit == UNITS[9];
+    listed && ceiling & unit == unit
 }
 
 /// What the app is granted once the person confirms `unit` on top of
