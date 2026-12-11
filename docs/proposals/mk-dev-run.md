@@ -10,7 +10,7 @@ output joined to the Terminal the way the output of a tool is. Two ways exist to
 
 - `MkProcSpawn` local form (`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs`)
   starts a program carrying the tag of this machine over exactly its image and the caps it asks for,
-  as the child of the caller, with caps held to `LOCAL_CEILING` and to the caller
+  as a child of the caller, with caps held to `LOCAL_CEILING` and to those of the caller itself
   (`src/security/local_build/rules_admit.rs`). The caller needs ProcessSpawn.
 - Making the tag needs LocalSign (`MkLocalSign`, `src/syscall/microkernel/local_sign.rs`).
 
@@ -41,8 +41,8 @@ caller already is, so the rights of the Terminal itself never widen.
 - **A signer capsule holding LocalSign.** It moves the same authority into a new capsule, one more
   service to confine and audit, with an IPC protocol of its own between it and the Terminal.
 
-`MkDevRun` keeps every rule where it already is (`local_admit`, `LOCAL_CEILING`, the local form
-parenting) and adds one entry point and one narrow tagger.
+`MkDevRun` keeps every rule where it already is (`local_admit`, `LOCAL_CEILING`, the
+parenting of the local form) and adds one entry point and one narrow tagger.
 
 ## What it costs
 
@@ -51,7 +51,7 @@ parenting) and adds one entry point and one narrow tagger.
 - A fuzz target for each argument parser, listed in `fuzz/targets.json`.
 - kernel_proofs tests of the admission: a tag over other caps, caps past the ceiling, caps past
   those of the caller, and a system-tier ask, each refused.
-- The Terminal `nonos dev run` uses the plain local form today
+- The Terminal command `nonos dev run` uses the plain local form today
   (`userland/capsule_terminal/src/command/builtin/dev/start.rs`), so a release Terminal, holding no
   ProcessSpawn, is refused; it switches to `MkDevRun` by changing one call.
 

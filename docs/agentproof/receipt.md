@@ -6,7 +6,7 @@ It does not trust whoever hands the receipt over.
 
 **Status in 0.9.3.** Built, and booted on a development image under QEMU with a software
 TPM and test keys (26 October, main). A headless Gauntlet run of `linux --box
-strict python3 ...` got a 7246-byte receipt from `nonos.prove` RECEIPT job, logged it and
+strict python3 ...` got a 7246-byte receipt from the RECEIPT job of `nonos.prove`, logged it and
 acknowledged it, and the record was dropped. The rule of the job held: asked again, the same
 bytes; asked anything else, EBUSY; after the ack, the record gone. On the host the receipt
 verified by every check, under a trust pinned from it on first use, and said `kind not a
@@ -23,9 +23,9 @@ the program to the box it was held in:
 BLAKE3("NONOS.agentproof.app.v1" | app_id | box_hash)
 ```
 
-`app_id` is the program (`nonos_linux_policy::app_id`), and `box_hash` is the box policy
-hash, the one the report shows. Outside a box, slot 0 is the app_id as before. The
-the BusyBox of the personality has no app_id. In a box its note binds the box alone, so its run
+`app_id` is that of the program (`nonos_linux_policy::app_id`), and `box_hash` is the policy
+hash of the box, the one the report shows. Outside a box, slot 0 is the app_id as before. The
+BusyBox of the personality itself has no app_id. In a box its note binds the box alone, so its run
 is sealed, and its receipt names no program.
 
 ## The format: NAPR v0
@@ -36,7 +36,7 @@ length and its bytes:
 | field | bytes | what |
 |---|---|---|
 | record | 240 | the NFSR v1 record of the run |
-| box | 1 to 255 | the box `--box` word |
+| box | 1 to 255 | the `--box` word of the box |
 | app policy | 256 | the NLXPOL01 policy of the program |
 | launcher | 32 | the measurement of the capsule that asked, from the kernel registry |
 | doc | up to 1088 KiB | the NONOSATT v5 attestation document, its unsigned parts cleared |
@@ -45,8 +45,8 @@ length and its bytes:
 
 - The document answers the challenge of the receipt:
   `BLAKE3("NONOS-AGENTPROOF-RECEIPT-v0" | every byte before the doc length)`.
-- The three parts the quote does not sign are the capsule count, the registry complete
-  flag and the firmware event log. A receipt carries the count as 0, the flag clear and
+- The three parts the quote does not sign are the capsule count, the complete
+  flag of the registry and the firmware event log. A receipt carries the count as 0, the flag clear and
   the log empty. Left in, they would be bytes anyone could change without the receipt
   failing, so a receipt claims nothing of them.
 - One receipt has one encoding. A reader refuses another version, a field of the wrong
@@ -55,6 +55,6 @@ length and its bytes:
 - The entries and the capsules come after the doc, outside the challenge. The quote binds
   the entries through the registry root they must fold to, and the capsules through PCR
   14, which they must replay to from zero. The log they come from is not carried: the
-  replay reads only PCR 14 events, so the rest of it would be bytes no check holds.
+  replay reads only the events of PCR 14, so the rest of it would be bytes no check holds.
 
 How a receipt is checked, the trust file it is checked against, and what a pass does not prove: [the receipt verifier](receipt-verify.md).

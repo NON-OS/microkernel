@@ -159,7 +159,7 @@ BOX REPORT v1
   `none`: nothing connected.
 - `10.0.2.2:81` is not listed: refused and counted. So is `10.0.2.2:82`, which a shell the
   agent started tried with `nc`; its `nc` to `10.0.2.2:80` went through the box like the
-  agent.
+  agent itself.
 - A UDP datagram is refused.
 - A name is answered inside NONOS and never looked up outside: `api.example.com` resolves to
   an address that stands for the name, and a connection to it is held to the list by name.

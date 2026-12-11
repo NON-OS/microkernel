@@ -8,13 +8,13 @@ it, so it blocks nothing that ships first.
 ## The question
 
 A buyer of an attested session or a sealed run must be able to tell a real NØNOS machine from a
-modified kernel running against a software TPM. The evidence of Today cannot do that between strangers:
+modified kernel running against a software TPM. The evidence of today cannot do that between strangers:
 
 - AgentProof receipts pin the attestation key (AK) on first use and check no endorsement key (EK)
   certificate chain (`docs/agentproof/receipt-verify.md`, *The trust file*).
 - nsh enrollment is per fleet. A fleet operator signs `nsh-enrol/1` certificates for machines they run
-  (`docs/nsh/nsh-v1-attest.md`, *Enrolment*). The tool does not show that the AK lives in the machine
-  TPM; that is left to a registrar using MakeCredential and ActivateCredential against the EK
+  (`docs/nsh/nsh-v1-attest.md`, *Enrolment*). The tool does not show that the AK lives in the
+  TPM of the machine; that is left to a registrar using MakeCredential and ActivateCredential against the EK
   (`src/security/tpm/enroll`).
 
 A market has no fleet operator who knows every seller. It needs a root of trust that does not depend on
@@ -38,7 +38,7 @@ Three market needs follow from this:
 - **Anonymity:** the buyer learns "a real NØNOS device", never which one.
 - **Sybil resistance:** one device has one tag per scope. With scope `e = (market, epoch, listing kind)`,
   a device is at most one seller per epoch per kind, and bonds attach to tags.
-- **Binding to the job:** with `c` set to the digest of a job sealed record and its input and output
+- **Binding to the job:** with `c` set to the digest of the sealed record of a job and its input and output
   digests, the proof says that a genuine kernel `nonos.prove` bound this device to this run.
 
 What remains open is who keeps R, and how anyone checks that every leaf of R is a real TPM.
@@ -66,8 +66,8 @@ so that trusting it becomes optional for anyone willing to audit.
   chain against the manufacturer roots. A registrar that enrolls a software TPM leaves a leaf with no
   valid chain, and anyone who reads the transcript can see it.
 - **Roots anchored on chain.** The root of a registrar is anchored in ProofAnchor (`userland/nonos_nox_config`)
-  per epoch. A buyer accepts a proof against any anchored root of a registrar they accept. The market
-  default accepted set is a policy choice, recorded below as a decision.
+  per epoch. A buyer accepts a proof against any anchored root of a registrar they accept. The
+  default accepted set of the market is a policy choice, recorded below as a decision.
 - **Bonded registrars.** A registrar posts a ListingBond. A transcript leaf whose chain does not verify is
   objective evidence for slashing that bond. Checking it needs only the transcript and the manufacturer
   roots, with no judgement call.
@@ -139,7 +139,7 @@ Date: 2026-11-23.
    transcript fails is dropped from the next epoch and its bond is slashable.
 4. **Seller membership must be hidden from other parties before sessions and sealed runs launch.**
    - Proof work, the first listing kind, needs no enrollment, so it is not delayed.
-   - Sessions and sealed runs wait for a registrar zero-knowledge proof that every leaf in its
+   - Sessions and sealed runs wait for the zero-knowledge proof of a registrar that every leaf in its
      transcript chains to an accepted manufacturer root. Then the transcript publishes commitments
      only, and no EK certificate.
    - This is the expensive option. It is chosen because a list of the TPM of every seller is a list of

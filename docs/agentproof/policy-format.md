@@ -3,7 +3,7 @@
 A box policy is a short text file that says what a program run in an AgentProof box may
 write and which destinations it may connect to. `agentproof policy check` reads it, refuses
 it with the line and the reason, or says in plain words what it allows, with the
-`linux --box` word it means and the policy hash of that box. The hash is the one the run `BOX REPORT`
+`linux --box` word it means and the policy hash of that box. The hash is the one the `BOX REPORT` of the run
 shows, because the word is checked and hashed by `capsule_linux` code, not a copy of
 it.
 
@@ -33,7 +33,7 @@ Run the program in it with `linux --box allow:/home/work,/tmp/out python3 build.
 - `base offline`: the folders of the run itself: `/tmp`, `/home`, `/root`, `/run`, `/var/tmp` and `/dev/shm`.
   The same box as `linux --box offline`.
 - `base folders`: only the folders the `write` lines name; at least one is needed.
-- `write <folder>`: a folder from `/`, inside one of the folders above of the run, in printable
+- `write <folder>`: a folder from `/`, inside one of the folders of the run itself above, in printable
   ASCII, with no `.`, `..` or empty part and no `/` at its end. At most 16, each named once.
   Only with `base folders`.
 - `network none`: no network. A file has either this line or `connect` lines.
@@ -78,7 +78,7 @@ destination it names. In it:
 - A name is answered by NONOS itself; the lookup never leaves the machine.
 - A program with no policy of its own gets the network the box names. A program with a
   published policy gets it only if its own policy grants the network, and is then held to
-  its own destinations and the box both; a box never widens a published policy. A program
+  its own destinations and those of the box both; a box never widens a published policy. A program
   with a published policy and no network starts in a box naming destinations, and each
   connection it tries is refused as needing `NET_ANON`.
 - Each program the run starts is held to the same list.
@@ -98,7 +98,7 @@ here before you run anything in it.
 Every box gives a terminal and execve, and each program the run starts is held to the same
 box. The image is read-only. A box without `connect` lines has no network. A program gets
 what both the box and its own policy allow, so a folder in `/home` or `/root` is writable
-only when the policy of the program gives it a home. The folders of the run are new at its start
+only when the policy of the program itself gives it a home. The folders of the run are new at its start
 and wiped at its end. See [Run a program in a box](../using/linux-box.md).
 
 ## The command

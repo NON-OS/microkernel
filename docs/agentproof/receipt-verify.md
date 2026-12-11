@@ -14,17 +14,17 @@ when the receipt verifies, 1 when it is refused, naming the check (`agentproof-r
 refused: <name>`), and 2 when a file cannot be used. It checks, in order:
 
 1. `format`: the receipt is one NAPR v0 receipt.
-2. `doc`: the document is one v5 document (the reader of nsh_attest).
+2. `doc`: the document is one v5 document (the reader of nsh_attest itself).
 3. `challenge`: the document answers the challenge of this receipt.
 4. `unsigned`: the document carries no part its quote does not sign.
-5. `doc`: its TPM quote verifies under the AK it carries (the check of nsh_attest).
+5. `doc`: its TPM quote verifies under the AK it carries (the check of nsh_attest itself).
 6. `ak`: the AK is the one the trust file pinned.
-7. `release`: PCR 9 names a trusted release, and PCR 8 is that release (the rule of nsh_attest;
+7. `release`: PCR 9 names a trusted release, and PCR 8 is that of the release (by the nsh_attest rule;
    PCR 14 is not pinned, it is replayed).
 8. `dma`: an IOMMU was present and enforcing, with no grant around it and no device left
-   in a domain that reaches all of memory (nsh_attest `steps::dma`). Then `registry`: the
-   the entries of the receipt fold to the root the quote signed. Then `capsules`: the capsules
-   replay to the quoted PCR 14 from zero, each kind is one of nsh_attest four, and a
+   in a domain that reaches all of memory (the nsh_attest `steps::dma`). Then `registry`: the
+   entries of the receipt fold to the root the quote signed. Then `capsules`: the capsules
+   replay to the quoted PCR 14 from zero, each kind is one of the four of nsh_attest, and a
    capsule names the path-only tag exactly when its path alone admitted it.
 9. `record`, `unfinished`, `supervisor`: the record is one NFSR v1 record, finished, with no
    count saturated and no overflow, sealed under the vendor authority by a trusted
@@ -93,5 +93,5 @@ in its comments. Pin once, keep the file, and verify later receipts against it.
   x86_64-unknown-linux-gnu --bin napr`, then `napr -max_total_time=540 -max_len=8192 corpus/`.
 - The slot-0 rule: `userland/capsule_linux/src/linux/seal_slot.rs`.
 - The job: `userland/capsule_prove/src/job/receipt*.rs`. The side of the Terminal:
-  `userland/capsule_terminal/src/term/terminal/agentproof/receipt*.rs`. those of The Gauntlet:
+  `userland/capsule_terminal/src/term/terminal/agentproof/receipt*.rs`. That of the Gauntlet:
   `tools/agentproof_gauntlet/receipt.py`.

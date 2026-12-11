@@ -7,7 +7,7 @@ from each part of the system, before any code for it exists.
 ## What the gate asks
 
 A machine fetches a new release over Tor or Nym. It checks the receipt, the
-owner signature and the rollback floor, and installs the release to a
+signature of the owner and the rollback floor, and installs the release to a
 spare slot. It boots the spare slot. When the new image fails its boot
 test, the machine goes back to the slot it came from, with no person
 needed.
@@ -42,7 +42,7 @@ each holding a kernel and its store image. Next to them goes a slot record,
 
 An install writes slot `a` and a record that says `a`, confirmed. An install
 over a disk that has slots keeps the layout. One open question below is
-whether the EFI partition grows, because the partition of the today holds only one
+whether the EFI partition grows, because the partition of today holds only one
 release.
 
 ### Loader (bootloader owner)
@@ -62,8 +62,8 @@ decides whether an unverified one may boot.
 
 ### The update command
 
-`nonos update` runs on the trusted console path, under the person standing
-consent. In order, it:
+`nonos update` runs on the trusted console path, under the standing
+consent of the person. In order, it:
 
 1. Fetches the release through net.sockets' mixnet kind, or through Tor. It
    never fetches directly.
@@ -103,7 +103,7 @@ over extracted code. These are pure functions over the record:
    through FAT? Or is it a UEFI variable, as the loader boot entries are
    (`nonos-bootloader/src/boot_entry/vars.rs`)? It cannot be a field the
    kernel writes and the loader only reads, as the floor shadow is in the
-   the key header of data volume (`loader/file/floor_shadow.rs`): the loader
+   key header of the data volume (`loader/file/floor_shadow.rs`): the loader
    takes a try off before it boots, so it must write the record itself.
 4. **The handover for an unattended update.** A TPM-keyed data volume opens
    under the new release only after "Prepare this computer for an update".
