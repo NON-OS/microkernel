@@ -315,6 +315,7 @@
   "src/kernel_core/init/framebuffer/hex.rs",
   "src/kernel_core/init/framebuffer/hidpi.rs",
   "src/kernel_core/init/framebuffer/marker.rs",
+  "src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/bound_rule.rs",
   "src/kernel_core/process_spawn/capsule_spawn/from_vfs/validity_clock.rs",
   "src/kernel_core/process_spawn/capsule_spawn/runner/built_gate.rs",
   "src/kernel_core/process_spawn/capsule_spawn/runner/lab_net.rs",
