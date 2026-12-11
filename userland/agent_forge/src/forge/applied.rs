@@ -1,0 +1,79 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! What became of the files an answer wrote, and what the next attempt is
+//! told of each that did not land: a file outside the folders of the task,
+//! a sealed test, an edit whose lines are not in the file, and an edit
+//! that asks for the lines the file already has.
+
+#[derive(Default)]
+pub struct Applied {
+    /// Every path refused, a sealed test among them.
+    pub refused: Vec<String>,
+    /// The refused paths that are sealed tests.
+    pub sealed: Vec<String>,
+    pub missed: Vec<(String, usize)>,
+    /// Edits whose REPLACE lines are their SEARCH lines.
+    pub same: Vec<String>,
+}
+
+impl Applied {
+    /// What the coder is told of the files it may not write.
+    pub fn outside(&self) -> String {
+        let mut out = String::new();
+        if !self.sealed.is_empty() {
+            out.push_str(&format!(
+                "The sealed tests are fixed and were not changed: {}. Change your own files \
+                 until the tests pass as they are.\n",
+                self.sealed.join(", ")
+            ));
+        }
+        let other: Vec<&str> =
+            self.refused.iter().filter(|p| !self.sealed.contains(p)).map(String::as_str).collect();
+        if !other.is_empty() {
+            out.push_str(&format!(
+                "These files were outside the folders of this task and were not written: {}. \
+                 Write only in your folders; another task writes the rest.\n",
+                other.join(", ")
+            ));
+        }
+        out
+    }
+
+    /// What the coder is told of its edits that changed nothing.
+    pub fn told(&self) -> String {
+        let mut out = String::new();
+        if !self.same.is_empty() {
+            out.push_str(&format!(
+                "These EDIT blocks changed nothing, since their REPLACE lines are their SEARCH \
+                 lines: {}. Put in REPLACE the lines as they should be after the fix.\n",
+                self.same.join(", ")
+            ));
+        }
+        if !self.missed.is_empty() {
+            let each: Vec<String> =
+                self.missed.iter().map(|(p, k)| format!("{p} (hunk {})", k + 1)).collect();
+            out.push_str(&format!(
+                "These EDIT hunks did not apply, and their files are as they were: {}. The SEARCH \
+                 lines of a hunk must be copied exactly from the file as it is, and occur in it \
+                 once; add lines round them to make them unique, or write the whole file with \
+                 FILE:.\n",
+                each.join(", ")
+            ));
+        }
+        out
+    }
+}

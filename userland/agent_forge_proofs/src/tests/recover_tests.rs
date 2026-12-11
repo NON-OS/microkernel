@@ -101,5 +101,5 @@ fn a_retry_is_told_which_of_its_files_were_refused() {
     let (outcome, _dir) = run(&mut engine, &config(false));
     assert!(outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
     let second = &engine.shown("coder")[1];
-    assert!(second.contains("outside this task's folders and were not written: lib/helper.sh"));
+    assert!(second.contains("outside the folders of this task and were not written: lib/helper.sh"));
 }

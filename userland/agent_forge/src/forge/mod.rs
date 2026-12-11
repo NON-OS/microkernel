@@ -19,6 +19,7 @@
 
 mod again;
 mod allowances;
+mod applied;
 mod apply;
 mod apply_last;
 mod attempt;

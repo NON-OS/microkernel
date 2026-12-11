@@ -20,7 +20,7 @@
 use agent_graph::event::{Event, Spent, Why};
 use agent_graph::rules::{loop_ended, repeats};
 
-use super::apply::Applied;
+use super::applied::Applied;
 use super::error::ForgeError;
 use super::steps::Work;
 use crate::engine::Engine;
@@ -50,19 +50,11 @@ pub fn guard<E: Engine>(
     before: Option<&str>,
 ) -> Result<Option<Next>, ForgeError> {
     if change.is_empty() {
-        let refused = &applied.refused;
-        let (why, told) = match refused.is_empty() {
-            true if !applied.missed.is_empty() => (Why::Stuck, applied.told()),
-            true => {
-                (Why::Stuck, "You wrote no file. Answer with FILE: or EDIT: blocks.".to_string())
-            }
-            false => (
-                Why::Outside,
-                format!(
-                    "Every file you wrote was outside your folders and was refused: {}.",
-                    refused.join(", ")
-                ),
-            ),
+        let said = applied.outside() + &applied.told();
+        let why = if applied.refused.is_empty() { Why::Stuck } else { Why::Outside };
+        let told = match said.is_empty() {
+            true => "You wrote no file. Answer with FILE: or EDIT: blocks.".to_string(),
+            false => said,
         };
         return rewind(w, (i, n, base), why, told + &standing(before)).map(Some);
     }
@@ -75,9 +67,9 @@ pub fn guard<E: Engine>(
         w.rec.emit(i, n, Event::Exhausted { spent: Spent::Loop })?;
         return Ok(Some(Next::Ended));
     }
-    let mut told = "You made the same change as an attempt that failed. Try another way: \
-         write the files again from the start, not from the code that failed."
-        .to_string();
+    let mut told = applied.told()
+        + "You made the same change as an attempt that failed. Try another way: \
+           write the files again from the start, not from the code that failed.";
     if let Some(before) = before {
         let failure = crate::agents::without_written(before);
         told.push_str(&format!("\n\nThat attempt failed so:\n{failure}"));

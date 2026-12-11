@@ -80,5 +80,6 @@ mod tester_tests;
 mod tide_tests;
 mod tokens_tests;
 mod tree_tests;
+mod unchanged_tests;
 mod view_tests;
 mod written_tests;
