@@ -11,7 +11,9 @@
 mod big_alloc;
 mod exclusive;
 mod file_io;
+mod locks;
 mod random;
+mod times;
 
 use base64::Engine;
 use serde_json::Value;
@@ -54,10 +56,12 @@ fn main() {
         Err(detail) => println!("NONOS std proof FAIL threads: {detail}"),
     }
 
-    let checks: [(&str, fn() -> Result<String, String>); 4] = [
+    let checks: [(&str, fn() -> Result<String, String>); 6] = [
         ("alloc", big_alloc::prove),
         ("file", file_io::prove),
         ("exclusive", exclusive::prove),
+        ("times", times::prove),
+        ("locks", locks::prove),
         ("random", random::prove),
     ];
     for (name, check) in checks {
