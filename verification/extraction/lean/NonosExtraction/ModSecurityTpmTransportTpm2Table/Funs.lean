@@ -315,119 +315,30 @@ def security.tpm.transport.tpm2_table.Tpm2Fault.Insts.CoreCmpEq : core.cmp.Eq
     security.tpm.transport.tpm2_table.Tpm2Fault.Insts.CoreCmpEq.assert_fields_are_eq
 }
 
-/-- [nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::{impl core::ops::function::Fn<(usize,), u32> for nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::closure#3<'_0>}::call]:
-    Source: 'src/security/tpm/transport/../../../../../../../../src/security/tpm/transport/tpm2_table.rs', lines 61:17-61:89 -/
-def
-  security.tpm.transport.tpm2_table.decode.closure_3.Insts.CoreOpsFunctionFnTupleUsizeU32.call
-  (c : security.tpm.transport.tpm2_table.decode.closure_3)
-  (tupled_args : Std.Usize) :
-  Result Std.U32
-  := do
-  let i ← Slice.index_usize c tupled_args
-  let i1 ← tupled_args + 1#usize
-  let i2 ← Slice.index_usize c i1
-  let i3 ← tupled_args + 2#usize
-  let i4 ← Slice.index_usize c i3
-  let i5 ← tupled_args + 3#usize
-  let i6 ← Slice.index_usize c i5
+/-- [nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::u32_at]:
+    Source: 'src/security/tpm/transport/../../../../../../../../src/security/tpm/transport/tpm2_table.rs', lines 81:0-83:1 -/
+def security.tpm.transport.tpm2_table.u32_at
+  (t : Slice Std.U8) (at1 : Std.Usize) : Result Std.U32 := do
+  let i ← Slice.index_usize t at1
+  let i1 ← at1 + 1#usize
+  let i2 ← Slice.index_usize t i1
+  let i3 ← at1 + 2#usize
+  let i4 ← Slice.index_usize t i3
+  let i5 ← at1 + 3#usize
+  let i6 ← Slice.index_usize t i5
   ok (core.num.U32.from_le_bytes (Array.make 4#usize [ i, i2, i4, i6 ]))
 
-/-- [nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::{impl core::ops::function::Fn<(usize,), u64> for nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::closure#4<'_0, '_1>}::call]:
-    Source: 'src/security/tpm/transport/../../../../../../../../src/security/tpm/transport/tpm2_table.rs', lines 62:17-62:84 -/
-def
-  security.tpm.transport.tpm2_table.decode.closure_4.Insts.CoreOpsFunctionFnTupleUsizeU64.call
-  (c : security.tpm.transport.tpm2_table.decode.closure_4)
-  (tupled_args : Std.Usize) :
-  Result Std.U64
-  := do
-  let i ←
-    security.tpm.transport.tpm2_table.decode.closure_3.Insts.CoreOpsFunctionFnTupleUsizeU32.call
-      c tupled_args
+/-- [nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::u64_at]:
+    Source: 'src/security/tpm/transport/../../../../../../../../src/security/tpm/transport/tpm2_table.rs', lines 85:0-87:1 -/
+def security.tpm.transport.tpm2_table.u64_at
+  (t : Slice Std.U8) (at1 : Std.Usize) : Result Std.U64 := do
+  let i ← security.tpm.transport.tpm2_table.u32_at t at1
   let i1 ← lift (core.convert.num.FromU64U32.from i)
-  let i2 ← tupled_args + 4#usize
-  let i3 ←
-    security.tpm.transport.tpm2_table.decode.closure_3.Insts.CoreOpsFunctionFnTupleUsizeU32.call
-      c i2
+  let i2 ← at1 + 4#usize
+  let i3 ← security.tpm.transport.tpm2_table.u32_at t i2
   let i4 ← lift (core.convert.num.FromU64U32.from i3)
   let i5 ← i4 <<< 32#i32
   ok (i1 ||| i5)
-
-/-- [nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::{impl core::ops::function::FnOnce<(), (u32, u64)> for nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::closure#5<'_0, '_1, '_2, '_3, '_4>}::call_once]:
-    Source: 'src/security/tpm/transport/../../../../../../../../src/security/tpm/transport/tpm2_table.rs', lines 63:42-63:81 -/
-def
-  security.tpm.transport.tpm2_table.decode.closure_5.Insts.CoreOpsFunctionFnOnceTuplePairU32U64.call_once
-  (c : security.tpm.transport.tpm2_table.decode.closure_5) (_ : Unit) :
-  Result (Std.U32 × Std.U64)
-  := do
-  let (c1, c2) := c
-  let i ←
-    security.tpm.transport.tpm2_table.decode.closure_3.Insts.CoreOpsFunctionFnTupleUsizeU32.call
-      c1 security.tpm.transport.tpm2_table.LOG_AT
-  let i1 ← security.tpm.transport.tpm2_table.LOG_AT + 4#usize
-  let i2 ←
-    security.tpm.transport.tpm2_table.decode.closure_4.Insts.CoreOpsFunctionFnTupleUsizeU64.call
-      c2 i1
-  ok (i, i2)
-
-/-- Trait implementation: [nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::{impl core::ops::function::FnOnce<(), (u32, u64)> for nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::closure#5<'_0, '_1, '_2, '_3, '_4>}]
-    Source: 'src/security/tpm/transport/../../../../../../../../src/security/tpm/transport/tpm2_table.rs', lines 63:42-63:81 -/
-@[reducible]
-def
-  security.tpm.transport.tpm2_table.decode.closure_5.Insts.CoreOpsFunctionFnOnceTuplePairU32U64
-  : core.ops.function.FnOnce security.tpm.transport.tpm2_table.decode.closure_5
-  Unit (Std.U32 × Std.U64) := {
-  call_once :=
-    security.tpm.transport.tpm2_table.decode.closure_5.Insts.CoreOpsFunctionFnOnceTuplePairU32U64.call_once
-}
-
-/-- [nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::{impl core::ops::function::FnMut<(u8, &'_ u8), u8> for nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::closure#2}::call_mut]:
-    Source: 'src/security/tpm/transport/../../../../../../../../src/security/tpm/transport/tpm2_table.rs', lines 57:33-57:58 -/
-def
-  security.tpm.transport.tpm2_table.decode.closure_2.Insts.CoreOpsFunctionFnMutPairU8SharedU8U8.call_mut
-  (c : security.tpm.transport.tpm2_table.decode.closure_2)
-  (tupled_args : (Std.U8 × Std.U8)) :
-  Result (Std.U8 × security.tpm.transport.tpm2_table.decode.closure_2)
-  := do
-  let (s, b) := tupled_args
-  let i ← lift (core.num.U8.wrapping_add s b)
-  ok (i, c)
-
-/-- [nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::{impl core::ops::function::FnOnce<(u8, &'_ u8), u8> for nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::closure#2}::call_once]:
-    Source: 'src/security/tpm/transport/../../../../../../../../src/security/tpm/transport/tpm2_table.rs', lines 57:33-57:58 -/
-def
-  security.tpm.transport.tpm2_table.decode.closure_2.Insts.CoreOpsFunctionFnOncePairU8SharedU8U8.call_once
-  (c : security.tpm.transport.tpm2_table.decode.closure_2)
-  (p : (Std.U8 × Std.U8)) :
-  Result Std.U8
-  := do
-  let (i, _) ←
-    security.tpm.transport.tpm2_table.decode.closure_2.Insts.CoreOpsFunctionFnMutPairU8SharedU8U8.call_mut
-      c p
-  ok i
-
-/-- Trait implementation: [nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::{impl core::ops::function::FnOnce<(u8, &'_ u8), u8> for nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::closure#2}]
-    Source: 'src/security/tpm/transport/../../../../../../../../src/security/tpm/transport/tpm2_table.rs', lines 57:33-57:58 -/
-@[reducible]
-def
-  security.tpm.transport.tpm2_table.decode.closure_2.Insts.CoreOpsFunctionFnOncePairU8SharedU8U8
-  : core.ops.function.FnOnce security.tpm.transport.tpm2_table.decode.closure_2
-  (Std.U8 × Std.U8) Std.U8 := {
-  call_once :=
-    security.tpm.transport.tpm2_table.decode.closure_2.Insts.CoreOpsFunctionFnOncePairU8SharedU8U8.call_once
-}
-
-/-- Trait implementation: [nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::{impl core::ops::function::FnMut<(u8, &'_ u8), u8> for nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::closure#2}]
-    Source: 'src/security/tpm/transport/../../../../../../../../src/security/tpm/transport/tpm2_table.rs', lines 57:33-57:58 -/
-@[reducible]
-def
-  security.tpm.transport.tpm2_table.decode.closure_2.Insts.CoreOpsFunctionFnMutPairU8SharedU8U8
-  : core.ops.function.FnMut security.tpm.transport.tpm2_table.decode.closure_2
-  (Std.U8 × Std.U8) Std.U8 := {
-  FnOnceInst :=
-    security.tpm.transport.tpm2_table.decode.closure_2.Insts.CoreOpsFunctionFnOncePairU8SharedU8U8
-  call_mut :=
-    security.tpm.transport.tpm2_table.decode.closure_2.Insts.CoreOpsFunctionFnMutPairU8SharedU8U8.call_mut
-}
 
 /-- [nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::{impl core::ops::function::FnOnce<(&'_ &'_ [u8],), bool> for nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::closure#1<'_0>}::call_once]:
     Source: 'src/security/tpm/transport/../../../../../../../../src/security/tpm/transport/tpm2_table.rs', lines 55:32-55:70 -/
@@ -481,8 +392,36 @@ def
     security.tpm.transport.tpm2_table.decode.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSliceU8Usize.call_once
 }
 
+/-- [nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode]: loop body 0:
+    Source: 'src/security/tpm/transport/../../../../../../../../src/security/tpm/transport/tpm2_table.rs', lines 59:4-62:5
+    Visibility: public -/
+@[rust_loop_body]
+def security.tpm.transport.tpm2_table.decode_loop.body
+  (t : Slice Std.U8) (sum : Std.U8) (i : Std.Usize) :
+  Result (ControlFlow (Std.U8 × Std.Usize) Std.U8)
+  := do
+  let i1 := Slice.len t
+  if i < i1
+  then
+    let i2 ← Slice.index_usize t i
+    let sum1 ← lift (core.num.U8.wrapping_add sum i2)
+    let i3 ← i + 1#usize
+    ok (cont (sum1, i3))
+  else ok (done sum)
+
+/-- [nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode]: loop 0:
+    Source: 'src/security/tpm/transport/../../../../../../../../src/security/tpm/transport/tpm2_table.rs', lines 59:4-62:5
+    Visibility: public -/
+@[rust_loop]
+def security.tpm.transport.tpm2_table.decode_loop
+  (t : Slice Std.U8) (sum : Std.U8) (i : Std.Usize) : Result Std.U8 := do
+  loop
+    (fun (sum1, i1) => security.tpm.transport.tpm2_table.decode_loop.body t
+      sum1 i1)
+    (sum, i)
+
 /-- [nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode]:
-    Source: 'src/security/tpm/transport/../../../../../../../../src/security/tpm/transport/tpm2_table.rs', lines 53:0-72:1
+    Source: 'src/security/tpm/transport/../../../../../../../../src/security/tpm/transport/tpm2_table.rs', lines 53:0-76:1
     Visibility: public -/
 def security.tpm.transport.tpm2_table.decode
   (t : Slice Std.U8) :
@@ -509,22 +448,25 @@ def security.tpm.transport.tpm2_table.decode
   let cf ← core.result.Result.Insts.CoreOpsTry.branch r
   match cf with
   | core.ops.control_flow.ControlFlow.Continue val =>
-    let i ← core.slice.Slice.iter val
-    let sum ←
-      core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.fold
-        security.tpm.transport.tpm2_table.decode.closure_2.Insts.CoreOpsFunctionFnMutPairU8SharedU8U8
-        i 0#u8 ()
+    let sum ← security.tpm.transport.tpm2_table.decode_loop val 0#u8 0#usize
     if sum != 0#u8
     then
       ok (core.result.Result.Err
         (security.tpm.transport.tpm2_table.Tpm2Fault.Checksum sum))
     else
       let log_area ←
-        core.bool.Bool.then
-          security.tpm.transport.tpm2_table.decode.closure_5.Insts.CoreOpsFunctionFnOnceTuplePairU32U64
-          (len >= security.tpm.transport.tpm2_table.WITH_LOG) (val, val)
+        if len >= security.tpm.transport.tpm2_table.WITH_LOG
+        then
+          do
+          let i ←
+            security.tpm.transport.tpm2_table.u32_at val
+              security.tpm.transport.tpm2_table.LOG_AT
+          let i1 ← security.tpm.transport.tpm2_table.LOG_AT + 4#usize
+          let i2 ← security.tpm.transport.tpm2_table.u64_at val i1
+          ok (some (i, i2))
+        else ok none
       let b := core.option.Option.is_some log_area
-      let i1 ←
+      let i ←
         if b
         then ok security.tpm.transport.tpm2_table.LOG_AT
         else ok len
@@ -533,24 +475,20 @@ def security.tpm.transport.tpm2_table.decode
           (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) val
           {
             start := security.tpm.transport.tpm2_table.PARAMETERS_AT,
-            «end» := i1
+            «end» := i
           }
       let parameters1 ← alloc.slice.Slice.to_vec core.clone.CloneU8 s
-      let i2 ← Slice.index_usize val 36#usize
-      let i3 ← Slice.index_usize val 37#usize
-      let i4 ←
-        lift (core.num.U16.from_le_bytes (Array.make 2#usize [ i2, i3 ]))
-      let i5 ←
-        security.tpm.transport.tpm2_table.decode.closure_4.Insts.CoreOpsFunctionFnTupleUsizeU64.call
-          val 40#usize
-      let i6 ←
-        security.tpm.transport.tpm2_table.decode.closure_3.Insts.CoreOpsFunctionFnTupleUsizeU32.call
-          val 48#usize
+      let i1 ← Slice.index_usize val 36#usize
+      let i2 ← Slice.index_usize val 37#usize
+      let i3 ←
+        lift (core.num.U16.from_le_bytes (Array.make 2#usize [ i1, i2 ]))
+      let i4 ← security.tpm.transport.tpm2_table.u64_at val 40#usize
+      let i5 ← security.tpm.transport.tpm2_table.u32_at val 48#usize
       ok (core.result.Result.Ok
         {
-          platform_class := i4,
-          control_area := i5,
-          start_method := i6,
+          platform_class := i3,
+          control_area := i4,
+          start_method := i5,
           «parameters» := parameters1,
           log_area
         })
@@ -558,126 +496,5 @@ def security.tpm.transport.tpm2_table.decode
     core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
       security.tpm.transport.tpm2_table.Tpm2Table (core.convert.FromSame
       security.tpm.transport.tpm2_table.Tpm2Fault) residual
-
-/-- [nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::{impl core::ops::function::FnMut<(usize,), u32> for nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::closure#3<'_0>}::call_mut]:
-    Source: 'src/security/tpm/transport/../../../../../../../../src/security/tpm/transport/tpm2_table.rs', lines 61:17-61:89 -/
-def
-  security.tpm.transport.tpm2_table.decode.closure_3.Insts.CoreOpsFunctionFnMutTupleUsizeU32.call_mut
-  (state : security.tpm.transport.tpm2_table.decode.closure_3)
-  (args : Std.Usize) :
-  Result (Std.U32 × security.tpm.transport.tpm2_table.decode.closure_3)
-  := do
-  let i ←
-    security.tpm.transport.tpm2_table.decode.closure_3.Insts.CoreOpsFunctionFnTupleUsizeU32.call
-      state args
-  ok (i, state)
-
-/-- [nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::{impl core::ops::function::FnOnce<(usize,), u32> for nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::closure#3<'_0>}::call_once]:
-    Source: 'src/security/tpm/transport/../../../../../../../../src/security/tpm/transport/tpm2_table.rs', lines 61:17-61:89 -/
-def
-  security.tpm.transport.tpm2_table.decode.closure_3.Insts.CoreOpsFunctionFnOnceTupleUsizeU32.call_once
-  (c : security.tpm.transport.tpm2_table.decode.closure_3) (i : Std.Usize) :
-  Result Std.U32
-  := do
-  let (i1, _) ←
-    security.tpm.transport.tpm2_table.decode.closure_3.Insts.CoreOpsFunctionFnMutTupleUsizeU32.call_mut
-      c i
-  ok i1
-
-/-- Trait implementation: [nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::{impl core::ops::function::FnOnce<(usize,), u32> for nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::closure#3<'_0>}]
-    Source: 'src/security/tpm/transport/../../../../../../../../src/security/tpm/transport/tpm2_table.rs', lines 61:17-61:89 -/
-@[reducible]
-def
-  security.tpm.transport.tpm2_table.decode.closure_3.Insts.CoreOpsFunctionFnOnceTupleUsizeU32
-  : core.ops.function.FnOnce security.tpm.transport.tpm2_table.decode.closure_3
-  Std.Usize Std.U32 := {
-  call_once :=
-    security.tpm.transport.tpm2_table.decode.closure_3.Insts.CoreOpsFunctionFnOnceTupleUsizeU32.call_once
-}
-
-/-- Trait implementation: [nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::{impl core::ops::function::FnMut<(usize,), u32> for nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::closure#3<'_0>}]
-    Source: 'src/security/tpm/transport/../../../../../../../../src/security/tpm/transport/tpm2_table.rs', lines 61:17-61:89 -/
-@[reducible]
-def
-  security.tpm.transport.tpm2_table.decode.closure_3.Insts.CoreOpsFunctionFnMutTupleUsizeU32
-  : core.ops.function.FnMut security.tpm.transport.tpm2_table.decode.closure_3
-  Std.Usize Std.U32 := {
-  FnOnceInst :=
-    security.tpm.transport.tpm2_table.decode.closure_3.Insts.CoreOpsFunctionFnOnceTupleUsizeU32
-  call_mut :=
-    security.tpm.transport.tpm2_table.decode.closure_3.Insts.CoreOpsFunctionFnMutTupleUsizeU32.call_mut
-}
-
-/-- Trait implementation: [nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::{impl core::ops::function::Fn<(usize,), u32> for nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::closure#3<'_0>}]
-    Source: 'src/security/tpm/transport/../../../../../../../../src/security/tpm/transport/tpm2_table.rs', lines 61:17-61:89 -/
-@[reducible]
-def
-  security.tpm.transport.tpm2_table.decode.closure_3.Insts.CoreOpsFunctionFnTupleUsizeU32
-  : core.ops.function.Fn security.tpm.transport.tpm2_table.decode.closure_3
-  Std.Usize Std.U32 := {
-  FnMutInst :=
-    security.tpm.transport.tpm2_table.decode.closure_3.Insts.CoreOpsFunctionFnMutTupleUsizeU32
-  call :=
-    security.tpm.transport.tpm2_table.decode.closure_3.Insts.CoreOpsFunctionFnTupleUsizeU32.call
-}
-
-/-- [nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::{impl core::ops::function::FnMut<(usize,), u64> for nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::closure#4<'_0, '_1>}::call_mut]:
-    Source: 'src/security/tpm/transport/../../../../../../../../src/security/tpm/transport/tpm2_table.rs', lines 62:17-62:84 -/
-def
-  security.tpm.transport.tpm2_table.decode.closure_4.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut
-  (state : security.tpm.transport.tpm2_table.decode.closure_4)
-  (args : Std.Usize) :
-  Result (Std.U64 × security.tpm.transport.tpm2_table.decode.closure_4)
-  := do
-  sorry
-
-/-- [nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::{impl core::ops::function::FnOnce<(usize,), u64> for nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::closure#4<'_0, '_1>}::call_once]:
-    Source: 'src/security/tpm/transport/../../../../../../../../src/security/tpm/transport/tpm2_table.rs', lines 62:17-62:84 -/
-def
-  security.tpm.transport.tpm2_table.decode.closure_4.Insts.CoreOpsFunctionFnOnceTupleUsizeU64.call_once
-  (c : security.tpm.transport.tpm2_table.decode.closure_4) (i : Std.Usize) :
-  Result Std.U64
-  := do
-  let (i1, _) ←
-    security.tpm.transport.tpm2_table.decode.closure_4.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut
-      c i
-  ok i1
-
-/-- Trait implementation: [nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::{impl core::ops::function::FnOnce<(usize,), u64> for nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::closure#4<'_0, '_1>}]
-    Source: 'src/security/tpm/transport/../../../../../../../../src/security/tpm/transport/tpm2_table.rs', lines 62:17-62:84 -/
-@[reducible]
-def
-  security.tpm.transport.tpm2_table.decode.closure_4.Insts.CoreOpsFunctionFnOnceTupleUsizeU64
-  : core.ops.function.FnOnce security.tpm.transport.tpm2_table.decode.closure_4
-  Std.Usize Std.U64 := {
-  call_once :=
-    security.tpm.transport.tpm2_table.decode.closure_4.Insts.CoreOpsFunctionFnOnceTupleUsizeU64.call_once
-}
-
-/-- Trait implementation: [nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::{impl core::ops::function::FnMut<(usize,), u64> for nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::closure#4<'_0, '_1>}]
-    Source: 'src/security/tpm/transport/../../../../../../../../src/security/tpm/transport/tpm2_table.rs', lines 62:17-62:84 -/
-@[reducible]
-def
-  security.tpm.transport.tpm2_table.decode.closure_4.Insts.CoreOpsFunctionFnMutTupleUsizeU64
-  : core.ops.function.FnMut security.tpm.transport.tpm2_table.decode.closure_4
-  Std.Usize Std.U64 := {
-  FnOnceInst :=
-    security.tpm.transport.tpm2_table.decode.closure_4.Insts.CoreOpsFunctionFnOnceTupleUsizeU64
-  call_mut :=
-    security.tpm.transport.tpm2_table.decode.closure_4.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut
-}
-
-/-- Trait implementation: [nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::{impl core::ops::function::Fn<(usize,), u64> for nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::closure#4<'_0, '_1>}]
-    Source: 'src/security/tpm/transport/../../../../../../../../src/security/tpm/transport/tpm2_table.rs', lines 62:17-62:84 -/
-@[reducible]
-def
-  security.tpm.transport.tpm2_table.decode.closure_4.Insts.CoreOpsFunctionFnTupleUsizeU64
-  : core.ops.function.Fn security.tpm.transport.tpm2_table.decode.closure_4
-  Std.Usize Std.U64 := {
-  FnMutInst :=
-    security.tpm.transport.tpm2_table.decode.closure_4.Insts.CoreOpsFunctionFnMutTupleUsizeU64
-  call :=
-    security.tpm.transport.tpm2_table.decode.closure_4.Insts.CoreOpsFunctionFnTupleUsizeU64.call
-}
 
 end nonos_m_security_tpm_transport_tpm2_table

@@ -32,28 +32,6 @@ inductive security.tpm.transport.tpm2_table.Tpm2Fault where
 | Length : Std.Usize → security.tpm.transport.tpm2_table.Tpm2Fault
 | Checksum : Std.U8 → security.tpm.transport.tpm2_table.Tpm2Fault
 
-/-- [nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::closure#3]
-    Source: 'src/security/tpm/transport/../../../../../../../../src/security/tpm/transport/tpm2_table.rs', lines 61:17-61:89 -/
-@[reducible]
-def security.tpm.transport.tpm2_table.decode.closure_3 := Slice Std.U8
-
-/-- [nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::closure#4]
-    Source: 'src/security/tpm/transport/../../../../../../../../src/security/tpm/transport/tpm2_table.rs', lines 62:17-62:84 -/
-@[reducible]
-def security.tpm.transport.tpm2_table.decode.closure_4 :=
-  security.tpm.transport.tpm2_table.decode.closure_3
-
-/-- [nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::closure#5]
-    Source: 'src/security/tpm/transport/../../../../../../../../src/security/tpm/transport/tpm2_table.rs', lines 63:42-63:81 -/
-def security.tpm.transport.tpm2_table.decode.closure_5 :=
-  security.tpm.transport.tpm2_table.decode.closure_3 ×
-  security.tpm.transport.tpm2_table.decode.closure_4
-
-/-- [nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::closure#2]
-    Source: 'src/security/tpm/transport/../../../../../../../../src/security/tpm/transport/tpm2_table.rs', lines 57:33-57:58 -/
-@[reducible]
-def security.tpm.transport.tpm2_table.decode.closure_2 := Unit
-
 /-- [nonos_m_security_tpm_transport_tpm2_table::security::tpm::transport::tpm2_table::decode::closure#1]
     Source: 'src/security/tpm/transport/../../../../../../../../src/security/tpm/transport/tpm2_table.rs', lines 55:32-55:70 -/
 @[reducible]

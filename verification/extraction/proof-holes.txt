@@ -80,7 +80,6 @@ ModMemoryLayoutManagerState/Funs memory.layout.manager.state.kernel_sections
 ModMemoryLayoutManagerState/Funs memory.layout.manager.state.kernel_start
 ModProcessCoreInboxName/Funs process.core.inbox_name.InboxName.as_str
 ModSecurityMarketCapsuleClientLinuxPolicyWire/Funs security.market_capsule.client.linux_policy_wire.parse
-ModSecurityTpmTransportTpm2Table/Funs security.tpm.transport.tpm2_table.decode.closure_4.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut
 ModSmpTicket/Funs smp.ticket.TicketMutex.served.closure.Insts.CoreOpsFunctionFnOnceTupleTicketGuard.call_once
 ModSmpTicket/Funs smp.ticket.TicketMutex.try_lock.closure.Insts.CoreOpsFunctionFnOnceTupleU32TicketGuard.call_once
 ModSmpTicketGuard/Funs smp.ticket_guard.TicketGuard.Insts.CoreOpsDerefDeref.deref

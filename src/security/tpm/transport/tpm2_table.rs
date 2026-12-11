@@ -54,19 +54,34 @@ pub fn decode(t: &[u8]) -> Result<Tpm2Table, Tpm2Fault> {
     let len = t.get(4..8).map_or(0, |b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]) as usize);
     let t = t.get(..len).filter(|_| (MIN_LEN..=MAX_LEN).contains(&len));
     let t = t.ok_or(Tpm2Fault::Length(len))?;
-    let sum = t.iter().fold(0u8, |s, b| s.wrapping_add(*b));
+    let mut sum = 0u8;
+    let mut i = 0;
+    while i < t.len() {
+        sum = sum.wrapping_add(t[i]);
+        i += 1;
+    }
     if sum != 0 {
         return Err(Tpm2Fault::Checksum(sum));
     }
-    let u32_at = |at: usize| u32::from_le_bytes([t[at], t[at + 1], t[at + 2], t[at + 3]]);
-    let u64_at = |at: usize| u64::from(u32_at(at)) | u64::from(u32_at(at + 4)) << 32;
-    let log_area = (len >= WITH_LOG).then(|| (u32_at(LOG_AT), u64_at(LOG_AT + 4)));
+    let log_area =
+        if len >= WITH_LOG { Some((u32_at(t, LOG_AT), u64_at(t, LOG_AT + 4))) } else { None };
     let parameters = t[PARAMETERS_AT..if log_area.is_some() { LOG_AT } else { len }].to_vec();
     Ok(Tpm2Table {
         platform_class: u16::from_le_bytes([t[36], t[37]]),
-        control_area: u64_at(40),
-        start_method: u32_at(48),
+        control_area: u64_at(t, 40),
+        start_method: u32_at(t, 48),
         parameters,
         log_area,
     })
+}
+
+/* Functions of the table rather than closures over it, and a loop rather
+than a fold above: the extraction translates neither closures that capture a
+borrow nor the iterator adapters. */
+fn u32_at(t: &[u8], at: usize) -> u32 {
+    u32::from_le_bytes([t[at], t[at + 1], t[at + 2], t[at + 3]])
+}
+
+fn u64_at(t: &[u8], at: usize) -> u64 {
+    u64::from(u32_at(t, at)) | u64::from(u32_at(t, at + 4)) << 32
 }
