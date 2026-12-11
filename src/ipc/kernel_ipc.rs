@@ -24,10 +24,6 @@ pub const ESRCH: i32 = -3;
 pub const ENOMEM: i32 = -12;
 pub const EAGAIN: i32 = -11;
 
-pub fn kernel_route_ipc(caller_pid: u32, target: &str, data: &[u8]) -> Result<(), i32> {
-    kernel_route_ipc_corr(caller_pid, target, data, 0)
-}
-
 pub fn kernel_route_ipc_corr(
     caller_pid: u32,
     target: &str,

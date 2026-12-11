@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// `kernel_route_ipc` stamps `proc.<pid>` on every routed message
+// `kernel_route_ipc_corr` stamps `proc.<pid>` on every routed message
 // `from` field. Parse it back into a u32. A kernel-internal sender
 // (no `proc.` prefix) returns 0 so receivers can tell apart capsule
 // callers from kernel-driven deliveries.

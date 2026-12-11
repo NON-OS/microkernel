@@ -8,13 +8,13 @@ The budget is the load-bearing invariant: all inboxes together hold at most 96 M
 
 ```mermaid
 flowchart TB
-    send["syscall ipc send"] --> route["kernel_route_ipc<br/>kernel_ipc.rs:53"]
-    route --> perm["kernel_check_ipc_permission<br/>kernel_ipc.rs:45"]
+    send["syscall ipc send"] --> route["kernel_route_ipc_corr<br/>kernel_ipc.rs:27"]
+    route --> perm["route_admits<br/>route_gate.rs:28"]
     perm --> enq["try_enqueue_strict<br/>nonos_inbox/enqueue.rs:29"]
     enq --> budget["Held::admit_with vs budget<br/>nonos_inbox/budget/held.rs:61"]
     budget -->|over budget| reject["StrictEnqueueError"]
     budget -->|ok| inbox[("named inbox")]
-    recv["syscall ipc recv"] --> deq["try_dequeue_existing<br/>nonos_inbox/query.rs:31"]
+    recv["syscall ipc recv"] --> deq["try_dequeue_existing<br/>nonos_inbox/query.rs:28"]
     inbox --> deq
     channel["IpcMessage"] -.MAC.- hash["channel MAC (crypto)"]
 ```
@@ -45,11 +45,11 @@ src/ipc/
 | `OWN_BYTES_MAX` | `src/ipc/nonos_inbox/budget/limits.rs:25` | One thread group across the inboxes its own threads own: 8 MiB. |
 | `total_cap` | `src/ipc/nonos_inbox/budget/limits.rs:30` | The total on this machine: half the kernel heap, at most `TOTAL_BYTES_MAX`. |
 | `try_enqueue_strict` | `src/ipc/nonos_inbox/enqueue.rs:29` | Budgeted enqueue; fails if over budget. |
-| `try_dequeue_existing` | `src/ipc/nonos_inbox/query.rs:31` | Pop one message from an inbox. |
-| `register_inbox` | `src/ipc/nonos_inbox/register.rs:33` | Create a named inbox for an owner pid. |
+| `try_dequeue_existing` | `src/ipc/nonos_inbox/query.rs:28` | Pop one message from an inbox. |
+| `register_inbox` | `src/ipc/nonos_inbox/register.rs:32` | Create a named inbox for an owner pid. |
 | `struct IpcMessage` | `src/ipc/nonos_channel/message.rs:25` | The wire envelope (`validate_integrity` at `:71`). |
-| `kernel_check_ipc_permission` | `src/ipc/kernel_ipc.rs:45` | Peer-list permission check before a send. |
-| `kernel_route_ipc` | `src/ipc/kernel_ipc.rs:53` | Route a message to an inbox. |
+| `route_admits` | `src/ipc/route_gate.rs:28` | Peer-list permission check before a send. |
+| `kernel_route_ipc_corr` | `src/ipc/kernel_ipc.rs:27` | Route a message to an inbox. |
 
 ## Wiring
 

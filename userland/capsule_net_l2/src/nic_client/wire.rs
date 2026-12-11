@@ -18,7 +18,7 @@
 //! talks to the driver capsule as it is: 20-byte v1 header, no
 //! reply_port field. The reply comes back on the L2 capsule
 //! own pid inbox because it uses `mk_ipc_call`, which loops the
-//! send through `kernel_route_ipc` (sender pid = the L2 capsule) and
+//! send through `kernel_route_ipc_corr` (sender pid = the L2 capsule) and
 //! receives on endpoint 0.
 
 pub const NIC_MAGIC: u32 = 0x4E4E_4554; // "NNET"

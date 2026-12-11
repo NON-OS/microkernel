@@ -337,12 +337,6 @@ src/interrupts/safety/context.rs:90 in_interrupt_context
 src/interrupts/stats/query.rs:41 get_stats_tuple
 src/interrupts/timer/hooks.rs:27 set_tick_hook
 src/interrupts/timer/hooks.rs:33 clear_tick_hook
-src/ipc/kernel_ipc.rs:27 kernel_route_ipc
-src/ipc/nonos_inbox/query.rs:69 list_inboxes
-src/ipc/nonos_inbox/query.rs:73 inbox_count
-src/ipc/nonos_inbox/query.rs:77 get_global_stats
-src/ipc/nonos_inbox/registry.rs:71 set_default_capacity
-src/ipc/nonos_inbox/registry.rs:76 get_default_capacity
 src/log/dbg_ring/emit.rs:39 dbg_emit_u64
 src/log/dbg_ring/mod.rs:37 dbg_emit_u64
 src/log/helpers.rs:21 debug_simple

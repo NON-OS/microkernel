@@ -29,7 +29,6 @@
 extern crate alloc;
 
 use alloc::{collections::BTreeMap, string::String, sync::Arc};
-use core::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use spin::RwLock;
 
 use super::inbox::Inbox;
@@ -54,25 +53,3 @@ impl Registry {
 }
 
 pub(super) static REGISTRY: RwLock<Registry> = RwLock::new(Registry::new());
-pub(super) static DEFAULT_CAP: AtomicUsize = AtomicUsize::new(DEFAULT_INBOX_CAPACITY);
-pub(super) static GLOBAL_STATS: GlobalStats = GlobalStats::new();
-
-pub(super) struct GlobalStats {
-    pub(super) total_inboxes_created: AtomicU64,
-    pub(super) total_inboxes_removed: AtomicU64,
-}
-
-impl GlobalStats {
-    const fn new() -> Self {
-        Self { total_inboxes_created: AtomicU64::new(0), total_inboxes_removed: AtomicU64::new(0) }
-    }
-}
-
-pub fn set_default_capacity(cap: usize) {
-    let clamped = cap.clamp(MIN_INBOX_CAPACITY, MAX_INBOX_CAPACITY);
-    DEFAULT_CAP.store(clamped, Ordering::Relaxed);
-}
-
-pub fn get_default_capacity() -> usize {
-    DEFAULT_CAP.load(Ordering::Relaxed)
-}

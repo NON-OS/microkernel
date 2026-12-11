@@ -16,10 +16,8 @@
 
 //! The inboxes a dying process leaves, emptied and zeroed as they go.
 
-use core::sync::atomic::Ordering;
-
 use super::own_names;
-use super::registry::{GLOBAL_STATS, REGISTRY};
+use super::registry::REGISTRY;
 
 /// Drop the per-process inboxes `proc.{pid}`, `stdin.{pid}`, `stdout.{pid}`
 /// and `stderr.{pid}` (own_names.rs) for a dying capsule, zeroing what is still
@@ -46,7 +44,6 @@ pub fn unregister_all_but_output(pid: u32) -> Option<usize> {
 
 fn remove_zeroed(module: &str) -> Option<usize> {
     let inbox = REGISTRY.write().map.remove(module)?;
-    GLOBAL_STATS.total_inboxes_removed.fetch_add(1, Ordering::Relaxed);
     let mut dropped = 0;
     while let Some(mut msg) = inbox.dequeue() {
         crate::crypto::secure_zero(&mut msg.data);

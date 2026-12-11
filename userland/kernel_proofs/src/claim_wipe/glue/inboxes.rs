@@ -49,7 +49,7 @@ const OWNS: [&str; 11] = [
 
 const DEFAULT: [&str; 2] = [
     "pub fn register_inbox(module: &str, owner_pid: u32) -> Result<(), InboxError> {",
-    "register_inbox_with_capacity(module, owner_pid, DEFAULT_CAP.load(Ordering::Relaxed)) }",
+    "register_inbox_with_capacity(module, owner_pid, DEFAULT_INBOX_CAPACITY) }",
 ];
 
 /// Messages the inboxes of the claimant hold at most.
@@ -57,7 +57,5 @@ pub(super) fn held() -> u64 {
     let (i, o) = (flat(INBOX), flat(OWN));
     whole(&o, "register", &OWNS);
     whole(&i, "register_inbox", &DEFAULT);
-    let at_first = "static DEFAULT_CAP: AtomicUsize = AtomicUsize::new(DEFAULT_INBOX_CAPACITY);";
-    assert!(i.contains(at_first), "the default capacity is not the constant");
-    num::<u64>(&i, "DEFAULT_INBOX_CAPACITY", 2) + num::<u64>(&o, "STDIN_CAPACITY", 2)
+    num::<u64>(&i, "DEFAULT_INBOX_CAPACITY", 4) + num::<u64>(&o, "STDIN_CAPACITY", 2)
 }

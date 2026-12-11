@@ -17,10 +17,7 @@
 //! Reading inboxes by name without creating one: taking or peeking at the
 //! next message, the counts and bounds, clearing, and the totals of the registry.
 
-use alloc::{string::String, vec::Vec};
-use core::sync::atomic::Ordering;
-
-use super::registry::{GLOBAL_STATS, REGISTRY};
+use super::registry::REGISTRY;
 use super::stats::InboxStatsSnapshot;
 use crate::ipc::nonos_channel::IpcMessage;
 
@@ -64,19 +61,4 @@ pub fn get_inbox_stats(module: &str) -> Option<InboxStatsSnapshot> {
 
 pub fn clear(module: &str) -> usize {
     REGISTRY.read().map.get(module).map(|i| i.clear()).unwrap_or(0)
-}
-
-pub fn list_inboxes() -> Vec<String> {
-    REGISTRY.read().map.keys().cloned().collect()
-}
-
-pub fn inbox_count() -> usize {
-    REGISTRY.read().map.len()
-}
-
-pub fn get_global_stats() -> (u64, u64) {
-    (
-        GLOBAL_STATS.total_inboxes_created.load(Ordering::Relaxed),
-        GLOBAL_STATS.total_inboxes_removed.load(Ordering::Relaxed),
-    )
 }

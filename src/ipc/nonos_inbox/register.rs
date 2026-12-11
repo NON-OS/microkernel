@@ -19,19 +19,18 @@
 //! spawn; and removal, which drops whatever was queued.
 
 use alloc::sync::Arc;
-use core::sync::atomic::Ordering;
 
 use super::error::InboxError;
 use super::inbox::Inbox;
 use super::registry::{
-    DEFAULT_CAP, GLOBAL_STATS, KERNEL_OWNER, MAX_INBOX_CAPACITY, MIN_INBOX_CAPACITY, REGISTRY,
+    DEFAULT_INBOX_CAPACITY, KERNEL_OWNER, MAX_INBOX_CAPACITY, MIN_INBOX_CAPACITY, REGISTRY,
 };
 
 /// Register an inbox owned by `owner_pid`. Errors if the name is
 /// empty or already registered. The default capacity applies; use
 /// [`register_inbox_with_capacity`] for a custom bound.
 pub fn register_inbox(module: &str, owner_pid: u32) -> Result<(), InboxError> {
-    register_inbox_with_capacity(module, owner_pid, DEFAULT_CAP.load(Ordering::Relaxed))
+    register_inbox_with_capacity(module, owner_pid, DEFAULT_INBOX_CAPACITY)
 }
 
 /// Register an inbox with an explicit capacity and owner pid.
@@ -55,7 +54,6 @@ pub fn register_inbox_with_capacity(
         return Err(InboxError::AlreadyRegistered { module: module.into() });
     }
     reg.map.insert(module.into(), Arc::new(Inbox::new(capacity, owner_pid)));
-    GLOBAL_STATS.total_inboxes_created.fetch_add(1, Ordering::Relaxed);
     Ok(())
 }
 
@@ -69,9 +67,8 @@ pub fn register_or_get_bootstrap_inbox(module: &str) {
     }
     let mut reg = REGISTRY.write();
     if !reg.map.contains_key(module) {
-        let cap = DEFAULT_CAP.load(Ordering::Relaxed);
+        let cap = DEFAULT_INBOX_CAPACITY;
         reg.map.insert(module.into(), Arc::new(Inbox::new(cap, KERNEL_OWNER)));
-        GLOBAL_STATS.total_inboxes_created.fetch_add(1, Ordering::Relaxed);
     }
 }
 
@@ -80,7 +77,6 @@ pub fn register_or_get_bootstrap_inbox(module: &str) {
 pub fn unregister_inbox(module: &str) -> Option<usize> {
     let mut reg = REGISTRY.write();
     if let Some(inbox) = reg.map.remove(module) {
-        GLOBAL_STATS.total_inboxes_removed.fetch_add(1, Ordering::Relaxed);
         Some(inbox.len())
     } else {
         None
