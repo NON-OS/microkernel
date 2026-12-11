@@ -1,0 +1,91 @@
+# Agora threats
+
+What an attacker can try against the Marketplace (the Agora window, the
+market service `market.index`, the review prompt of the shell and the
+reviews the City carries), what stops each attempt, where in the code, and
+which test fails if the defence is taken out. Part of
+[Security](README.md).
+
+## Who attacks
+
+- An app on this machine. It can send IPC to any service; the kernel
+  stamps the sender pid, which a service checks against the pid of a
+  named service.
+- A peer over the Agora: any Nym address, real or made up, as many as it
+  likes, sending any bytes.
+- The publisher of a catalogue or of a local app, and anyone who copies
+  an old signed blob.
+- A disk that fills, or a machine that stops at any point.
+
+Out of scope here: the kernel and the capability check (see
+[Capsule isolation](capsule-isolation.md)), the mixnet itself (see
+[the Nym transport](anonymity-transports-nym.md)), and NOX transfers (see
+[Private NOX transfers](private-transfers.md)).
+
+## Catalogue and installs
+
+| Attack | Stopped by | Where | Proof |
+|---|---|---|---|
+| A forged or altered catalogue | Ed25519 signatures under the committed operator key | `userland/capsule_market/src/ingest/load/load_verified.rs` | `userland/market_proofs/tests/boot_index_host/verify.rs` |
+| An older signed catalogue played back | Only a higher serial replaces the one held | same | same |
+| A local app posing as a system app | Local ids start with `community.`; an id the catalogue holds is `E_EXIST` | `userland/capsule_market/src/ingest/load/local.rs` | `userland/market_proofs/src/local_publish_tests/ingest.rs` |
+| A local index claiming the operator vouched for it | Refused, `E_INVAL` | same | same |
+| A local index signed by another key | Refused, `E_KEYREJECTED` | same | same |
+| A purchase sent to a chain other than the one the listing is sold on | The store names the chain of the listing, and the wallet refuses another | `userland/capsule_app_store/src/store/purchase_names.rs`, `userland/capsule_wallet_nonos/src/wallet/state/network.rs` | `userland/market_proofs/src/store_suite/purchase_chain.rs`, `userland/wallet_proofs/src/order_tests/network.rs` |
+
+## Trusting a developer key
+
+| Attack | Stopped by | Where | Proof |
+|---|---|---|---|
+| An app tells the market to trust a key | `OP_TRUST_LOCAL` is taken only from the pid of `desktop_shell`; others get `E_PERM` | `userland/capsule_market/src/server/handlers/trust_local.rs` | `userland/market_proofs/src/local_publish_tests/trust.rs` |
+| An app other than the Marketplace raises the trust prompt | `OP_ASK_TRUST_KEY` only from an `app.store` pid | `userland/capsule_desktop_shell/src/server/handlers/trust_key/` | `userland/shell_trusted_proofs/src/trust_ask_tests.rs` |
+| A key press, or a click as the prompt opens, approves it | Only a click, and only 600 ms after it rose | `userland/capsule_desktop_shell/src/state/ctx/consent_guard.rs` | `userland/shell_trusted_proofs/src/trust_prompt_tests.rs` |
+| A key id cut so two keys look alike | Trust is held while the panel cuts the id; the id is spelt as the card spells it | `userland/capsule_desktop_shell/src/render/trust_prompt.rs` | same |
+
+## Reviews
+
+A review is an NRV1 record (abi/review.md): stars and words about one
+release, signed by the review key of the machine that wrote it.
+
+| Attack | Stopped by | Where | Proof |
+|---|---|---|---|
+| A forged or altered review | Ed25519 over a domain of its own; every field read strictly, nothing left over | `userland/nonos_review/src/read.rs` | `userland/nonos_review/tests/review/`; one hour of fuzz, corpus in `userland/nonos_review/fuzz/corpus/nrv1` |
+| Words that hide or reorder text (bidi, zero width, tag characters, piled marks) | Refused by the reader, and by the shell before its prompt | `userland/nonos_review/src/words.rs`, `userland/nonos_review/src/hidden.rs` | `userland/nonos_review/tests/review/text.rs`, `userland/shell_trusted_proofs/src/review_ask_tests.rs` |
+| A review of one release shown as a review of another | It names the package; the card marks one of another release | `userland/capsule_app_store/src/store/reviews.rs` | `userland/market_proofs/src/store_suite/reviews.rs` |
+| A review of an app the market does not list | Not kept, `E_NODATA` | `userland/capsule_market/src/reviews/book.rs` | `userland/market_proofs/src/review_book_tests/listed.rs` |
+| The same review sent again, or an older one in place of a newer | One per key and app, replaced only by one written later | same | `userland/market_proofs/src/review_book_tests/book.rs` |
+| One peer floods the market | The City takes 32 an hour from one address | `userland/city_agora/src/carry.rs` | `userland/city_agora/tests/reviews.rs` |
+| Many made-up addresses flood it | The City takes 256 an hour from all; the market keeps 40 an app and 512 in all, oldest out first | same, and `userland/capsule_market/src/reviews/book.rs` | same, and `userland/market_proofs/src/review_book_tests/limits.rs` |
+| A flood pushes out the reviews written here | They are kept apart, 128 apps | `userland/capsule_market/src/reviews/mine.rs` | `userland/market_proofs/src/review_book_tests/mine.rs` |
+| A review frame pushes real peers out of the peer list | A review never adds a peer | `userland/city_agora/src/inbound.rs` | `userland/city_agora/tests/reviews.rs` |
+| An app writes a review the person did not | `OP_WRITE_REVIEW` only from `desktop_shell`; the shell raises its prompt only for an `app.store` pid; only a click on Post sends | `userland/capsule_market/src/server/handlers/write_review.rs`, `userland/capsule_desktop_shell/src/server/handlers/review_ask/` | `userland/shell_trusted_proofs/src/review_ask_tests.rs` |
+| The window shows one review and Enter posts another | The draft takes every key and no click while open; the prompt shows exactly the words that are signed | `userland/capsule_app_store/src/store/draft.rs`, `userland/capsule_app_store/src/store/event_click.rs` | `userland/market_proofs/src/store_suite/review_draft.rs` |
+| A review for an app not installed here | `E_NODATA` unless the kernel reports it installed | `userland/capsule_market/src/server/handlers/write_review.rs` | shown on a booted image (B5) |
+| Another machine makes the receipt of a review | The receipt is keyed by a secret drawn from the seed of the review key | `userland/capsule_market/src/reviews/writer.rs` | `userland/market_proofs/src/review_book_tests/writer.rs` |
+| A review planted in the file of reviews written here, to be shared as this machine | Kept only if signed by the review key of this machine and naming a receipt made with its receipt key | `userland/capsule_market/src/reviews/mine.rs` | `userland/market_proofs/src/review_book_tests/mine_foreign.rs` |
+| An app lists the reviews written here | `OP_SHARE_REVIEWS` only from the City | `userland/capsule_market/src/server/handlers/share_reviews.rs` | shown on a booted image (B10) |
+
+## Disk and crashes
+
+| Fault | What happens | Where | Proof |
+|---|---|---|---|
+| A crash while a review file is written | Written to a side file, then renamed: the old file or the new, never half | `userland/capsule_market/src/reviews/keep.rs` | shown on a booted image (B5) |
+| A review file that does not read | Set aside to `.bad`; nothing is saved if it cannot be set aside; a record bent on the disk is left out and said | same | `userland/market_proofs/src/review_book_tests/file.rs` |
+| The disk refuses a review written here | Nothing is kept; the answer is `EIO` and the toast says the disk did not keep it | `userland/capsule_market/src/server/handlers/write_review.rs` | `userland/market_proofs/src/review_book_tests/mine.rs` |
+| A new review key does not reach the disk | It is taken back and nothing is signed with it | `userland/capsule_market/src/reviews/key.rs` | shown on a booted image (B5) |
+| A kept key file is not 32 bytes | Set aside to `review.key.bad` before a new key is made | same | same |
+
+## What is not stopped
+
+- A review is not anonymous. It names the key of its machine, so the
+  reviews of one machine are linked to each other. The card and the
+  prompt say so. Version 2 of the record, with a proof of an install that
+  names no machine (E-7a), closes this.
+- Anyone can make review keys for free. Within the hourly bounds of the
+  City, reviews of made-up keys still take room in the market, oldest out
+  first, and can lower the average shown. The card counts them and says
+  they are not checked on this machine; the E-7a proof closes this too.
+- A City passes on only reviews written on its own machine, so a review
+  reaches the peers of its writer and no further.
+- A review over 916 bytes is not carried. The Marketplace writes at most
+  280 characters.

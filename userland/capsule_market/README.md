@@ -53,6 +53,10 @@ the Terminal cannot disagree on them.
 | 7 | `OP_GET_COMMERCE` | one release commerce: verdicts, on-chain ids, chain, token, block |
 | 10 | `OP_PUBLISH_LOCAL` | status; `E_INVAL`, `E_KEYREJECTED`, `E_EXIST` or `E_MSGSIZE` on refusal |
 | 11 | `OP_TRUST_LOCAL` | status; `E_PERM` from any sender but the desktop shell, `E_INVAL` or `E_MSGSIZE` |
+| 12 | `OP_PUT_REVIEW` | status; `E_PERM` from any sender but the City; a review not kept is refused with the errno of its reason (abi/review.md) |
+| 13 | `OP_GET_REVIEWS` | the reviews kept of one listing, from any sender |
+| 14 | `OP_WRITE_REVIEW` | status; `E_PERM` from any sender but the desktop shell; `E_INVAL`, `E_NODATA` for an app not installed, `E_STALE`, `E_IO` |
+| 15 | `OP_SHARE_REVIEWS` | one page of the reviews written here; `E_PERM` from any sender but the City, `E_INVAL`, `E_STALE` |
 
 `OP_PUBLISH_LOCAL` takes a one-entry index that a developer key signed on
 this machine (`nonos dev publish`), as both its operator and its publisher

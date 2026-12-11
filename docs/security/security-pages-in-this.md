@@ -37,6 +37,9 @@ The running system:
 - [Randomness and cryptography](randomness-and-cryptography.md): where random
   bytes come from, the two generators, the crypto system calls and which code
   runs which algorithm.
+- [Agora threats](agora-threats.md): what an app, a peer or a publisher can
+  try against the Marketplace and the reviews the City carries, what stops
+  each attempt and which test fails without it.
 - [Privacy guarantees](privacy-guarantees.md): what NONOS promises about
   leaving no trace and leaking nothing on the network, each promise with its
   proof and whether it was booted, host-tested or is design only.
