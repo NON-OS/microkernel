@@ -16,7 +16,7 @@
 use nonos_gfx_serve::Region;
 use nonos_gfx_wire::errno::ENOMEM;
 use nonos_gfx_wire::Errno;
-use nonos_libc::{mk_mmap, mk_munmap};
+use nonos_libc::{slice::service::mmap_fresh, mk_munmap};
 
 const PAGE: usize = 4096;
 const PROT_READ_WRITE: i32 = 0x3;
@@ -25,7 +25,7 @@ const MAP_PRIVATE_ANON: i32 = 0x22;
 /// Zeroed so a fresh primary never shows the pixels of a previous owner.
 pub fn map(len: usize) -> Result<Region, Errno> {
     let len = len.next_multiple_of(PAGE);
-    let base = mk_mmap(core::ptr::null_mut(), len, PROT_READ_WRITE, MAP_PRIVATE_ANON, -1, 0);
+    let base = mmap_fresh(len, (PROT_READ_WRITE) as u32).unwrap_or_else(|e| e as *mut u8);
     if (base as isize) <= 0 {
         return Err(ENOMEM);
     }
