@@ -20,7 +20,7 @@
 
 use alloc::format;
 
-use nonos_libc::debug::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use super::looks::Look;
 
@@ -32,7 +32,7 @@ pub fn painted(said: &mut Option<Look>, look: Look, (w, h): (u32, u32)) {
     }
     *said = Some(look);
     let line = format!("[CITY-LOOK] {} painted at {w}x{h}\n", look.name());
-    mk_debug(line.as_ptr(), line.len());
+    debug_line(line.as_ref());
 }
 
 /// Say the art direction `key` (index `theme`) once the first frame graded in
@@ -43,5 +43,5 @@ pub fn theme_painted(said: &mut Option<usize>, theme: usize, key: &str, (w, h): 
     }
     *said = Some(theme);
     let line = format!("[CITY-THEME] {key} painted at {w}x{h}\n");
-    mk_debug(line.as_ptr(), line.len());
+    debug_line(line.as_ref());
 }

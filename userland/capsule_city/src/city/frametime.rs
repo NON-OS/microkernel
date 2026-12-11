@@ -28,7 +28,7 @@ mod on {
     use core::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 
     use nonos_city::recorder::Playhead;
-    use nonos_libc::debug::mk_debug;
+    use nonos_libc::slice::bytes::debug_line;
     use nonos_libc::time::mk_uptime_ms;
 
     use crate::city::recordings::{from_logs, Replay};
@@ -71,13 +71,13 @@ mod on {
         let line = alloc::format!(
             "[CITY-FT] 16 agents, recorded log: frames={n} total_ms={total} paint_fps={fps} at {w}x{h}\n"
         );
-        mk_debug(line.as_ptr(), line.len());
+        debug_line(line.as_ref());
         let mut times = TIMES.each_ref().map(|t| t.load(Ordering::Relaxed));
         if let Some((p50, p99, max)) = crate::city::frame_spread::spread(&mut times) {
             let line = alloc::format!(
                 "[CITY-FRAMES] last {WINDOW} paints: p50_ms={p50} p99_ms={p99} max_ms={max} at {w}x{h}\n"
             );
-            mk_debug(line.as_ptr(), line.len());
+            debug_line(line.as_ref());
         }
     }
 }

@@ -27,14 +27,14 @@ mod on {
 
     use nonos_city::recorder::Bounds;
     use nonos_eventlog::{LogHeader, LogReader};
-    use nonos_libc::debug::mk_debug;
+    use nonos_libc::slice::bytes::debug_line;
 
     use crate::city::app::CityApp;
     use crate::city::recordings::Replay;
 
     fn say(what: &str) {
         let line = format!("[CITY-REC] {what}\n");
-        mk_debug(line.as_ptr(), line.len());
+        debug_line(line.as_ref());
     }
 
     fn id_of(log: &[u8]) -> Option<[u8; 16]> {

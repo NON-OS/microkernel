@@ -26,7 +26,7 @@ use city_agora::nymwire::{
     reply, request, OP_ADDRESS, OP_OPEN_SESSION, OP_RECV_BATCH, OP_SEND, OP_SET_DESTINATION,
 };
 use city_agora::Address;
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};
+use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
 
 /// A mixnet send builds Sphinx packets and writes them to a gateway.
 const TIMEOUT_MS: u64 = 15_000;
@@ -42,7 +42,7 @@ impl Line {
     pub fn open() -> Result<Line, &'static str> {
         let (mut port, mut pid) = (0u32, 0u32);
         let name = b"net.nym";
-        if mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid) != 0 || port == 0 {
+        if service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid)) != 0 || port == 0 {
             return Err("net.nym is not running");
         }
         let mut line = Line { port, session: 0, next: 1 };

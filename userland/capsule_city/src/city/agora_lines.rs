@@ -27,7 +27,7 @@ mod on {
     use core::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 
     use city_agora::{Address, Note, Peer};
-    use nonos_libc::debug::mk_debug;
+    use nonos_libc::slice::bytes::debug_line;
 
     /// The last reason said for being off the mixnet, by its address, so a
     /// reason is said once and not at every look.
@@ -37,7 +37,7 @@ mod on {
 
     fn say(what: &str) {
         let line = format!("[CITY-AGORA] {what}\n");
-        mk_debug(line.as_ptr(), line.len());
+        debug_line(line.as_ref());
     }
 
     fn hex(bytes: &[u8]) -> String {

@@ -23,7 +23,7 @@ use alloc::vec::Vec;
 use city_sense::procstat::{ENTRY_LEN, HEADER_LEN};
 use city_sense::{Found, Sense};
 use nonos_eventlog::{LogError, LogWriter};
-use nonos_libc::{mk_attest_entries, mk_log_tail, mk_proc_stat};
+use nonos_libc::{mk_attest_entries, mk_log_tail, slice::bytes::proc_stat_into};
 
 /// ENOMEM: the registry would not fit.
 const ENOMEM: i64 = -12;
@@ -59,9 +59,9 @@ impl Eyes {
     /// The bytes of the table: room for every pid the kernel counts and a few
     /// more for any born between the two calls.
     fn table(&mut self) -> usize {
-        let count = mk_proc_stat(core::ptr::null_mut(), 0).max(0) as usize + 16;
+        let count = proc_stat_into(&mut []).max(0) as usize + 16;
         self.table.resize(HEADER_LEN + count * ENTRY_LEN, 0);
-        if mk_proc_stat(self.table.as_mut_ptr(), count as u32) < 0 {
+        if proc_stat_into(&mut self.table[..]) < 0 {
             return 0;
         }
         self.table.len()

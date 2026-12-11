@@ -20,7 +20,7 @@
 
 use nonos_city::{City, Tape};
 use nonos_eventlog::{LogHeader, LogWriter};
-use nonos_libc::crypto_random;
+use nonos_libc::random_fill;
 
 use super::agora::Square;
 use super::clock::Clock;
@@ -70,7 +70,7 @@ pub struct CityApp {
 
 pub fn new_id() -> [u8; 16] {
     let mut id = [0u8; 16];
-    crypto_random(id.as_mut_ptr(), id.len());
+    random_fill(&mut id[..]);
     id
 }
 
