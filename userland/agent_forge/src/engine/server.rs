@@ -35,6 +35,13 @@ impl Llama {
             return Ok(());
         }
         self.stop();
+        // Something else answering here would be taken for the model asked for.
+        if request(self.port, "GET", "/health", b"", Duration::from_secs(2)).is_ok() {
+            return Err(EngineError::Failed(format!(
+                "port {} is already served by another process",
+                self.port
+            )));
+        }
         let file = self
             .models
             .iter()
@@ -57,6 +64,14 @@ impl Llama {
         self.running = Some((model.into(), child));
         let since = Instant::now();
         while since.elapsed() < START {
+            if let Some((_, child)) = self.running.as_mut() {
+                if let Ok(Some(status)) = child.try_wait() {
+                    self.running = None;
+                    return Err(EngineError::Failed(format!(
+                        "the server for {model} ended while loading: {status}"
+                    )));
+                }
+            }
             if let Ok((200, _)) = request(self.port, "GET", "/health", b"", Duration::from_secs(5))
             {
                 return Ok(());
