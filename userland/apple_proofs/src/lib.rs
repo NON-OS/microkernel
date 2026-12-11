@@ -21,6 +21,8 @@ mod dart_tests;
 #[cfg(test)]
 mod dart_unit_tests;
 #[cfg(test)]
+mod dchid_frame_tests;
+#[cfg(test)]
 mod dockchannel_tests;
 #[cfg(test)]
 mod fiq_sources_tests;

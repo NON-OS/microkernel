@@ -10,6 +10,7 @@ covers the DockChannel; MTP itself is started as every coprocessor is
 | File | What it holds | Touches hardware |
 |---|---|---|
 | `src/arch/aarch64/apple/dockchannel.rs` | the byte FIFOs of the DockChannel, polled | no |
+| `src/arch/aarch64/apple/dchid_frame.rs` | the packets of the HID transport: header, checksum, commands | no |
 
 ## The DockChannel
 
@@ -36,20 +37,46 @@ nothing to move, each arms its threshold, half the FIFO or what is left,
 as Linux does, and returns 0. A count is believed no further than the
 FIFO size or the buffer of the caller.
 
+## The HID transport packets
+
+MTP frames its HID traffic as Asahi Linux `dockchannel-hid.c` (at
+201be96) reads and writes it:
+
+| Bytes | Field |
+|---|---|
+| 0 | header length, 8 |
+| 1 | channel: 0x11 commands and their replies, 0x12 reports |
+| 2-3 | body length, little-endian, whole words |
+| 4 | sequence |
+| 5 | interface, below 16 |
+| 6-7 | padding |
+| body | for a command: flags, a byte, the message length le16, a return code le32, then the message padded to words |
+| last 4 | the word that makes every word of the packet sum to 0xffffffff |
+
+`rest_len` says how many bytes follow a received header, after checking
+its length, its body length and its interface; `decode` checks the whole
+packet and its sum. A packet with a header of another length, a body not
+whole words, an interface of 16 or more, too few bytes or a wrong sum is
+refused. Linux logs an interface past its table and indexes it all the
+same; here it is refused before anything reads it. `encode_cmd` frames a
+command, and `sub_header` reads those of a reply.
+
 ## What is shown, and what is not
 
 | Property | Shown by |
 |---|---|
 | Bytes out in order, never past the room, the FIFO size or the message; bytes in in order, never past the count, the FIFO size or the buffer; an empty FIFO arms its threshold | `dockchannel_tests.rs`; fuzz target `dockchannel` |
+| A command framed as Linux frames it reads back whole; a packet not whole and right is refused | `dchid_frame_tests.rs`; fuzz target `dchid_frame` |
 
-Fuzz ran 5.4 million inputs with `cargo fuzz run dockchannel --
--max_total_time=60` in `userland/apple_proofs/fuzz`, none failing.
+Fuzz runs with `cargo fuzz run <target> -- -max_total_time=60` in
+`userland/apple_proofs/fuzz`: `dockchannel` 5.4 million inputs and
+`dchid_frame` 10.3 million, none failing.
 
 Not yet shown:
 
 - the interrupt window of the DockChannel (mask at 0x0, flags at 0x4), through
   which TX and RX are signalled;
-- the HID transport MTP speaks over the FIFOs, and the keyboard and
-  trackpad reports in it;
+- the start of the HID transport (MTP init and ready events, each
+  interface descriptor) and the keyboard and trackpad reports;
 - the DockChannel and MTP nodes in the kernel tree of the first stage;
 - a run on the M5.

@@ -10,6 +10,8 @@ pub mod asc_mailbox;
 pub mod coproc_memory;
 #[path = "../../../../src/arch/aarch64/apple/coproc_memory_types.rs"]
 pub mod coproc_memory_types;
+#[path = "../../../../src/arch/aarch64/apple/dchid_frame.rs"]
+pub mod dchid_frame;
 #[path = "../../../../src/arch/aarch64/apple/dockchannel.rs"]
 pub mod dockchannel;
 #[path = "../../../../src/arch/aarch64/apple/fiq_sources.rs"]

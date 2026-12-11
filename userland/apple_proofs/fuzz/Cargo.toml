@@ -103,4 +103,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "dchid_frame"
+path = "fuzz_targets/dchid_frame.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
