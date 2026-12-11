@@ -17,7 +17,7 @@ export ZIG_GLOBAL_CACHE_DIR="@CACHE@" ZIG_LOCAL_CACHE_DIR="@CACHE@"
 	-fPIE -fcompiler-rt -O "${NONOS_ZIG_OPT:-ReleaseSafe}" "$@" "$src" -femit-bin="$obj"
 # A trap in the object is a call the NONOS C library would never see: the
 # patched library makes none, so one here is refused, not linked.
-traps="$("${OBJDUMP:-@OBJDUMP@}" -d "$obj" | awk '/>:$/ {f = $2} /\t@TRAP@/ {print f}' | sort -u)"
+traps="$("@OBJDUMP@" -d "$obj" | awk '/>:$/ {f = $2} /\t@TRAP@/ {print f}' | sort -u)"
 if [ -n "$traps" ]; then
 	echo "nonos-zig: $obj traps into the kernel itself in:" $traps >&2
 	exit 1
