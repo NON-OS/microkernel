@@ -5,8 +5,8 @@
 layouts (ref/shield.py; air8/src/shield/hash.rs), held to its vectors in
 vectors/shield. Each is a tagged Poseidon2 sponge: lane 6 the tag, lane 7 the
 input length, lanes 0..3 overwritten by each chunk of four and a permutation
-after each, the output lanes 0..3. The asset enters a commitment as five
-32-bit limbs, low first, zero for ETH."""
+after each, the output lanes 0..3. The asset enters a commitment as one
+element: 0 for ETH (the zero address), 1 for the token of the pool."""
 
 import shield_poseidon as pos
 
@@ -27,14 +27,13 @@ def keys(sk):
     return nk, sponge(PK, nk)
 
 
-def limbs(asset):
-    """A 20-byte asset as five 32-bit limbs, low first; ETH is zeros."""
-    x = int.from_bytes(asset, "big")
-    return [(x >> (32 * i)) & 0xFFFFFFFF for i in range(5)]
+def asset_id(asset):
+    """A record 20-byte asset as the element of the commitment: 0 for ETH."""
+    return int(asset != bytes(20))
 
 
 def commit(pk, v, asset, rho):
-    return pos.to_word(sponge(CM, list(pk) + [v] + limbs(asset) + list(rho)))
+    return pos.to_word(sponge(CM, list(pk) + [v, asset_id(asset)] + list(rho)))
 
 
 def nullifier(nk, cm, position):

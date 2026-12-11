@@ -17,8 +17,8 @@ from `nk`, so a viewing key also finds every change note.
 
 **Note.** `(v, a, pk, rho)`: value `v` in units, asset `a` (zero for ETH,
 otherwise the token address), holder tag, random blinding `rho`.
-`cm = H_cm(pk, v, a, rho)`, the address as five 32-bit limbs, low first,
-written on chain as 32 bytes in canonical encoding. Every hash is a tagged
+`cm = H_cm(pk, v, a, rho)`, the asset as one element (0 for ETH, 1 for the
+pool token, which the AIR derives from the public asset), written on chain as 32 bytes in canonical encoding. Every hash is a tagged
 Poseidon2 sponge, lane 6 the tag and lane 7 the input length, exactly as
 NON-OS/STARKs' transfer AIR computes it; the wallet hashes
 (`tests/shield_notes.py`) are held to its vectors
