@@ -18,7 +18,7 @@ defaults:
 
 concurrency:
   group: ci-${{ github.head_ref || github.ref_name }}
-  # A pull request's older run is moot; a run on main finishes, so every
+  # A the older run of pull request is moot; a run on main finishes, so every
   # commit there gets a verdict (the newest queued push runs next).
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
@@ -41,7 +41,7 @@ jobs:
   every-arch-proofs:
     uses: ./.github/workflows/ci-every-arch-proofs.yml
 
-  # Capsule A never maps capsule B's frames unless B named it (4.5).
+  # Capsule A never maps the frames of capsule B unless B named it (4.5).
   isolation:
     uses: ./.github/workflows/ci-isolation.yml
 
@@ -95,7 +95,7 @@ jobs:
     uses: ./.github/workflows/ci-benchmark.yml
     # Scratch keys: the boot it measures is a kernel this runner builds and
     # signs, which only its own keys can approve. The committed enrollment is
-    # kept when it proves the flake's capsules (mk/20-build.mk), so nothing is
+    # kept when it proves the capsules of the flake (mk/20-build.mk), so nothing is
     # proven afresh.
     # Inherit secrets so the job receives CACHIX_AUTH_TOKEN and SIGNING_KEY_BASE64.
     secrets: inherit

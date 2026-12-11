@@ -3,7 +3,7 @@
 """A boot whose capsules did not all spawn prints "[INIT] capsule spawn
 incomplete" in place of "[INIT] Capsules spawned". Each boot check is run on a
 complete log and an incomplete one: the evidence script, the matrix verdict and
-the QEMU runner's watch must pass the first and fail the second.
+the watch of the QEMU runner must pass the first and fail the second.
 
 Usage: check-spawn-incomplete.py              check the tree
        check-spawn-incomplete.py --selftest   also show each check, mutated, fails it

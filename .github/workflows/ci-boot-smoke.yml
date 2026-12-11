@@ -2,7 +2,7 @@ name: ci-boot-smoke
 
 # The blocking boot gate, through the flake as a developer boots: build the
 # qemu profile, seal it with scratch keys made for this run, boot it once
-# headless with a software TPM, and require the boot to reach the desktop's
+# headless with a software TPM, and require the boot to reach the desktop
 # services and the kernel to admit the loader it was measured with. The
 # breadth lives in ci-boot-matrix.yml, which is scheduled and does not gate.
 #
@@ -32,7 +32,7 @@ defaults:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  # A pull request's older run is moot; a run on main finishes, so every
+  # A the older run of pull request is moot; a run on main finishes, so every
   # commit there gets a verdict (the newest queued push runs next).
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
@@ -90,7 +90,7 @@ jobs:
         # The operator key stays the one in the tree, so the seal keeps the
         # index and catalogue the operator signed and the enrollment that
         # proves those exact capsules, instead of re-proving all of them on
-        # this runner's two prover slots.
+        # the two prover slots of this runner.
         run: |
           set -euo pipefail
           bash nonos-ci/setup-signing-key.sh
@@ -113,7 +113,7 @@ jobs:
       # first block I/O, which this boot never makes, so it is not asked to
       # bind the stick here.
       # Several CPUs write the serial console at once and their lines can
-      # interleave, so the driver's start is matched by any one of the records
+      # interleave, so the start of the driver is matched by any one of the records
       # it leaves: spawned, queued to run, or its own line.
       - name: Boot it from a USB stick
         run: |

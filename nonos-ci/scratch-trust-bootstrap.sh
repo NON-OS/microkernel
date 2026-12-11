@@ -60,7 +60,7 @@ mkdir -p nonos-data/trust/keys
 mkdir -p nonos-data/trust/policy
 mkdir -p nonos-data/trust/capsules
 
-# The flake's host tools when the caller has them (NONOS_HOST_TOOLS, as
+# The host tools of the flake when the caller has them (NONOS_HOST_TOOLS, as
 # `nix build .#host-tools` gives), else a cargo build of capsule-sign.
 if [ -n "${NONOS_HOST_TOOLS:-}" ]; then
     CS="${NONOS_HOST_TOOLS}/bin/capsule-sign"
@@ -83,7 +83,7 @@ mv .keys/nonos_trust_anchor_mldsa65.pub nonos-data/trust/keys/
 # against, and kernel.approval. The kernel compiles in its public point, x || y,
 # so a scratch image carries a scratch key end to end, made as the ceremony
 # makes the real one. One already made is kept, as a release keeps the
-# ceremony's: the data volume's key is wrapped under a policy that names it,
+# those of ceremony: the key of the data volume is wrapped under a policy that names it,
 # so an image sealed again with a new one opens no volume an earlier one made.
 if [ -f .keys/device_policy_p256.pem ]; then
     echo "[scratch-trust-bootstrap] keeping the scratch device policy key (P-256)"
@@ -105,7 +105,7 @@ for prefix in ${CAPSULE_KEY_PREFIXES}; do
     mv ".keys/${prefix}_publisher_mldsa65.pub" nonos-data/trust/keys/
 done
 
-# Every publisher the catalogue names, the Linux userland's included,
+# Every publisher the catalogue names, the Linux userland included,
 # which the Capsule.mk scan above does not see: both modes sign with them.
 python3 -c 'import json; [print(e[f"seed_{a}"][:-5], e[f"pub_{a}"]) for e in json.load(open("tools/nix/capsules.json")) for a in ("ed25519", "mldsa65")]' \
     | sort -u | while read -r seed pub; do
@@ -143,9 +143,9 @@ if [ "${NONOS_SCRATCH_OPERATOR:-1}" = "1" ] && [ ! -f .keys/marketplace_operator
     chmod 600 .keys/marketplace_operator_ed25519.seed
 fi
 
-# NONOS_SCRATCH_KEYS_ONLY=1 stops at the keys, with the kernel's ML-DSA-65 key
+# NONOS_SCRATCH_KEYS_ONLY=1 stops at the keys, with the kernel ML-DSA-65 key
 # beside the Ed25519 seed setup-signing-key.sh wrote: `nix run .#seal` signs
-# and enrolls from there, against the flake's artifacts.
+# and enrolls from there, against the artifacts of the flake.
 if [ "${NONOS_SCRATCH_KEYS_ONLY:-0}" = "1" ]; then
     mkdir -p nonos-bootloader/keys
     [ -f nonos-bootloader/keys/kernel_mldsa65.seed ] || \
@@ -171,7 +171,7 @@ rm -f nonos-data/trust/capsules/*.manifest.bin
 # The image ceiling a make-built kernel bakes is a sealed file that predates
 # the capabilities above bit 39, so the kernel refuses the capsules that ask
 # for them (policy, power, acpi, user-files) and the boot never finishes
-# spawning. This runner's trust set is scratch already; the ceiling is written
+# spawning. The trust set of this runner is scratch already; the ceiling is written
 # here as the nix build writes its own, from the catalogue.
 python3 -c 'import json, struct; u = 0
 for e in json.load(open("tools/nix/capsules.json")): u |= int(e["caps_ceiling"], 16)

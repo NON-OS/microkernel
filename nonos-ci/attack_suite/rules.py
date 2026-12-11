@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""The attack suite's rules: every attack a boot must show refused, and the
+"""The rules of the attack suite: every attack a boot must show refused, and the
 isolation matrix rows each refusal has to prove. Data only; judge.py
 applies it, rows.py holds the matrix rows and dropped.py the rows dropped."""
 
@@ -24,7 +24,7 @@ REPORT_VERSION = 1
 # Every attack a run must show refused, by the boot that prints it (attest_refusal,
 # capsule_attack, linux_guests). A run judged for some boots is judged for theirs.
 # The lab boot is the lab profile, where net.raw exists: its attack capsule
-# asks net.raw for raw sockets, where the selftest boot's finds no net.raw.
+# asks net.raw for raw sockets, where the selftest boot finds no net.raw.
 BOOTS = {
     "attest": ("trailer-flip", "trailer-extra-cap", "trailer-kernel-kind", "trailer-stale-epoch"),
     "capsule": ("cap-escape", "foreign-memory", "service-squat", "held-escape", "deputy-escape",

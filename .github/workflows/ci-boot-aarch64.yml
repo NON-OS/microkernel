@@ -2,7 +2,7 @@ name: ci-boot-aarch64
 
 # Reusable aarch64 boot proof. Each cell builds one image through the make
 # target a developer runs, boots it under QEMU virt with a GICv3 and `-cpu max`,
-# and holds the serial log to that cell's claims with
+# and holds the serial log to the claims of that cell with
 # scripts/check_aarch64_boot.py:
 #
 #   core               the core profile reaches [KSEC] 4/4, Core ready,
@@ -13,29 +13,29 @@ name: ci-boot-aarch64
 #                      SP and ELR are the ones the architecture defines for the
 #                      `brk #0x5350` the image carries
 #   trap-kernel-abort  a kernel read of an unmapped address, taken with the MMU
-#                      on, prints the trap contract's report with a same-EL data
+#                      on, prints the report of the trap contract with a same-EL data
 #                      abort, a level 0 translation fault and the address read
 #   high-ram           the core image entered at EL2 at 0x1_0008_0000 with RAM
 #                      only from 4 GiB, as m1n1 loads it on Apple silicon; it
 #                      still moves to TTBR1 with its sections as declared
-#   tera-ram           the same with RAM only from 1 TiB, where Apple's M3 and
+#   tera-ram           the same with RAM only from 1 TiB, where the M3 of Apple and
 #                      later start it: past the 512 GiB one level 0 entry
 #                      spans, the kernel still maps it, moves to TTBR1 and
 #                      reaches the core markers
-#   apple-aic          the core image with virt's GIC node made an Apple AIC3:
+#   apple-aic          the core image with the GIC node of the virt made an Apple AIC3:
 #                      the kernel names it, maps it, reads its capability
-#                      registers and refuses virt's GIC distributor found
+#                      registers and refuses the GIC distributor of the virt found
 #                      there as no AIC, with no trap on the way
 #   esp                edk2 boots the ESP nonos-mk-arm-esp lays out; the kernel
-#                      takes the NONOS loader's handoff with its signature
+#                      takes the handoff of the NONOS loader with its signature
 #                      verified and reaches the core markers, nothing fatal
 #   esp-userspace      the same ESP built with a scratch device policy key: the
 #                      kernel admits the loader by its trailer and boot-root
-#                      record, enters userspace and spawns init's capsules
+#                      record, enters userspace and spawns init capsules
 #   trap-stack-overflow  on four CPUs, CPU 1 and then the boot CPU recurse until
 #                      their stacks run out; each is stopped at the guard below
 #                      its stack in the stack window with a stack overflow
-#                      report, and CPU 1's overflow leaves the boot CPU's stack,
+#                      report, and the overflow of CPU 1 leaves the boot the stack of CPU,
 #                      the one below it, intact
 #   trap-thread-stack  two thread stacks from the stack window: the first is
 #                      written, freed and no longer translates, and the second
@@ -44,10 +44,10 @@ name: ci-boot-aarch64
 #                      as an FIQ; the three that idle each take a hundred ticks
 #                      through the FIQ vectors and the boot reaches the core
 #                      markers
-#   esp-capsules       esp-userspace with init's capsules built for aarch64,
+#   esp-capsules       esp-userspace with the capsules of the init built for aarch64,
 #                      signed, enrolled and carried by the kernel, which
 #                      verifies and spawns each of them
-#   uboot-userspace    the esp-userspace ESP booted by U-Boot's UEFI, which is
+#   uboot-userspace    the esp-userspace ESP booted by the UEFI of U-Boot, which is
 #                      what m1n1 hands over to on Apple silicon, instead of
 #                      edk2: the same admission, userspace and capsules
 #
@@ -90,21 +90,21 @@ jobs:
           # the kernel above it, entered at EL2 as m1n1 enters it
           - cell: high-ram
             target: nonos-mk-arm
-          # RAM only from 1 TiB, as on an M3 or later; QEMU's RAM reaching
+          # RAM only from 1 TiB, as on an M3 or later; QEMU RAM reaching
           # it is a sparse file, so the runner allocates none of it
           - cell: tera-ram
             target: nonos-mk-arm
-          # an Apple AIC3 where virt's GIC was: found by its generic name,
+          # an Apple AIC3 where the GIC of the virt was: found by its generic name,
           # described, mapped and probed, and refused for what it reports
           - cell: apple-aic
             target: nonos-mk-arm
           # the whole chain: edk2, the NONOS loader, the enrolled and signed
-          # kernel; AAVMF and AAVMF_VARS come from the flake's shell
+          # kernel; AAVMF and AAVMF_VARS come from the flake shell
           - cell: esp
             target: nonos-mk-arm-esp
             boot_args: --esp target/esp-aarch64 --firmware "$AAVMF" --vars "$AAVMF_VARS"
           # the same chain with a scratch device policy key, so the ESP also
-          # carries the loader's trailer and a record the kernel trusts, and
+          # carries the loader trailer and a record the kernel trusts, and
           # the boot goes on into userspace
           - cell: esp-userspace
             target: nonos-mk-arm-esp
@@ -123,10 +123,10 @@ jobs:
             scratch_trust: true
             uboot: true
             boot_args: --esp target/esp-aarch64 --uboot "$UBOOT_QEMU_ARM64"
-          # init's capsules in the kernel: each is enrolled on the runner,
+          # the capsules of the init in the kernel: each is enrolled on the runner,
           # and the kernel verifies its signature before it spawns it. With
           # capsule-serial-debug init also runs proof_io, whose line is the
-          # syscall boundary's proof.
+          # the proof of syscall boundary.
           - cell: esp-capsules
             target: nonos-mk-arm-esp
             make_args: ARM_CAPSULES="proof-io ramfs keyring entropy crypto vfs" ARM_KERNEL_EXTRA_FEATURES=capsule-serial-debug
@@ -148,7 +148,7 @@ jobs:
         run: bash nonos-ci/setup-signing-key.sh
       # As the x86_64 smoke lane does: keys for this runner only, the device
       # policy key among them, whose public half the kernel is built with and
-      # whose private half signs the aarch64 loader's boot-root record.
+      # whose private half signs the aarch64 loader boot-root record.
       - name: Scratch keys, for this runner only
         if: matrix.scratch_trust
         run: |
@@ -187,12 +187,12 @@ jobs:
   # The NONOS first stage for Apple silicon, booted under QEMU as iBoot would
   # boot it: an Apple device tree and boot arguments in RAM, the raw stage at
   # 16 KiB-aligned addresses, entered at EL2 0x800 in. It must read the
-  # tree, try each other core, write the kernel's tree as it was given and
+  # tree, try each other core, write the tree of the kernel as it was given and
   # stop for want of a kernel; loaded off a 16 KiB boundary it must not run.
   # Then, carrying a test kernel enrolled, signed and attested with keys made
   # for this run alone, it must admit it, and refuse each mutant of it at its
   # own stop. The check builds the stage against those keys; a release build
-  # needs an aarch64 kernel's enrolled root, which this job has not.
+  # needs the enrolled root of an aarch64 kernel, which this job has not.
   apple-stage1:
     name: apple-stage1
     runs-on: ubuntu-latest

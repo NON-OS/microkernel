@@ -16,7 +16,7 @@
 
 """A synthetic serial log that passes, for the self-test and the unit
 tests only. It is written here, line by line, as each printer formats its
-lines; it is not a boot's log and no report may present it as one."""
+lines; it is not the log of a boot and no report may present it as one."""
 
 from .rules import BOOTS
 
@@ -44,7 +44,7 @@ reply-twice refused: MkIpcReplyTo to a request still in the inbox ENOENT (2)
 reply-twice refused: MkIpcReplyTo to a call that gave up ETIMEDOUT (110)
 raw-absent refused: net.raw by name in an image built without the lab feature, MkServiceLookup ENOENT (2)"""
 
-# net.raw's own refusals, as its OPEN answers them in a lab image.
+# the refusals of net.raw, as its OPEN answers them in a lab image.
 LAB_LINES = """raw-escape refused: net.raw's OPEN to inject without RawNetInject EPERM (1)
 raw-escape refused: net.raw's OPEN to capture without RawNetCapture EPERM (1)
 raw-escape refused: net.raw's OPEN to inject and capture without either EPERM (1)"""

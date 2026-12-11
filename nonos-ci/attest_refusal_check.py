@@ -15,7 +15,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""Read the refusal probe's serial log and pass only when the booted spawn gate
+"""Read the serial log of the refusal probe and pass only when the booted spawn gate
 refused the four broken capsules, each with its own [ZK-ATTEST] FAIL line, and
 admitted the honest one."""
 

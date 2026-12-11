@@ -3,7 +3,7 @@
 #
 # The corpus is <crate>/fuzz/corpus/<target> (the workflow restores it from
 # the cache first, so coverage carries over between runs), seeded by the
-# crate's seed.py when the target asks for it. libFuzzer writes any crashing
+# crate seed.py when the target asks for it. libFuzzer writes any crashing
 # input under <crate>/fuzz/artifacts/<target>/; each one fails the run with
 # its reproducer named. The summary (execs, coverage, features, corpus growth,
 # crashes) goes to fuzz-out/<slug>.json for fuzz_record.py.
@@ -43,7 +43,7 @@ python3 "${root}/nonos-ci/fuzz_record.py" target --log "${out}/${slug}.log" \
     --artifacts "${artifacts}" --out "${out}/${slug}.json" >/dev/null
 
 found=0
-# libFuzzer's failures; a slow-unit-* input is kept but fails nothing.
+# the failures of libFuzzer; a slow-unit-* input is kept but fails nothing.
 for crash in "${artifacts}"/crash-* "${artifacts}"/leak-* "${artifacts}"/timeout-* "${artifacts}"/oom-*; do
     [ -f "${crash}" ] || continue
     found=1

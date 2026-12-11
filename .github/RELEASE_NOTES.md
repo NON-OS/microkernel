@@ -16,10 +16,10 @@ and it should be read before you install it on a machine you care about.
 |---|---|---|
 | `nonos.img`, `nonos.iso` | the release seal, on the signing machine | The bootable image, its kernel and loader signed (Ed25519 and ML-DSA-65). |
 | `nonos-release-bundle.tar.gz` | CI, from a reproducible build | The kernel ELF, the UEFI loader, the capsule catalogue, the SBOM, every trust root and the STARK trailer of every enrolled capsule. |
-| `BUNDLE-SHA256SUMS`, `BUNDLE-BLAKE3SUMS` | CI | The bundle's own sums, over the files inside the tarball. |
-| `verifier.wasm` | CI | The STARK verifier the kernel's gate links (`nox_verify`), for checking proofs in a browser. |
-| `proof-verify-web.tar.gz` | CI | The proof verifier's page (`nonos-proof-verify` in wasm): checks the release's committed attestation proofs the same way the boot gates do, in a browser tab. |
-| `nonos.cdx.json`, `nonos-build.json`, `provenance.json` | CI | Bill of materials, build record with every input hash, and the bundle's provenance. |
+| `BUNDLE-SHA256SUMS`, `BUNDLE-BLAKE3SUMS` | CI | the sums of the bundle, over the files inside the tarball. |
+| `verifier.wasm` | CI | The STARK verifier the gate links of the kernel (`nox_verify`), for checking proofs in a browser. |
+| `proof-verify-web.tar.gz` | CI | the page of the proof verifier (`nonos-proof-verify` in wasm): checks the committed attestation of the release proofs the same way the boot gates do, in a browser tab. |
+| `nonos.cdx.json`, `nonos-build.json`, `provenance.json` | CI | Bill of materials, build record with every input hash, and the provenance of the bundle. |
 | `SHA256SUMS`, `BLAKE3SUMS` | CI | Sums over exactly the CI files above. |
 | `IMAGE-SHA256SUMS`, `IMAGE-BLAKE3SUMS` | the release seal | Sums over `nonos.img` and `nonos.iso`. |
 
@@ -47,40 +47,38 @@ The Linux personality carries a Wayland bridge. A program whose box grants WAYLA
 window on the NONOS desktop, inside the NONOS frame: title bar, close, minimise and maximise.
 DejaVu fonts are stored for window programs.
 
-- **swayimg** draws its window, zooms and closes (`gui-swayimg`). The frame's close button ends
+- **swayimg** draws its window, zooms and closes (`gui-swayimg`). The close button of the frame ends
   it with status 0, and maximise keeps the title bar (`gui-frame`).
 - **KeePassXC** 2.7.8 (Qt 5) draws its welcome screen in the frame, in a box with no network,
-  once the personality served FUTEX_WAKE_OP, which Qt's semaphore needs (774aea8679,
-  `gui-keepassxc`).
+  once the personality served FUTEX_WAKE_OP, which the semaphore needs of Qt (`gui-keepassxc`).
 - **Telegram Desktop** 5.0.1 (Qt 6) draws its welcome screen in the frame on a development
-  image, in a box of WAYLAND, FILES_HOME and NET_ANON, once `/proc` answered a thread's own
+  image, in a box of WAYLAND, FILES_HOME and NET_ANON, once `/proc` answered a thread
   number (`gui-telegram`). On a KVM run of the release tree, it installed
   from the real Alpine mirror over Anyone and drew its welcome screen, "Start messaging", in the
   frame. A sign-in or a message sent is not shown.
 - **foot** 1.17.2 is listed in a box of WAYLAND, TTY, FILES_HOME and EXEC . It drew
   its window and ran a shell over `/dev/pts` on a development image (`gui-foot`).
-- **mpv** 0.38.0 is listed, drawing to `wl_shm` with no GPU (`--vo=wlshm`; ef4c7c59c9). Its box
+- **mpv** 0.38.0 is listed, drawing to `wl_shm` with no GPU (`--vo=wlshm`). Its box
   never lets it make code as it runs, so it starts without its Lua scripts: no on-screen
-  controls, keyboard only (54b2ce6069, 68a7c6dacf). **zathura** 0.5.6 is listed with its mupdf PDF
-  plugin, which the listing adds to the install (e0e0b28ae0, f983ff7078). For these two, no boot
+  controls, keyboard only. **zathura** 0.5.6 is listed with its mupdf PDF
+  plugin, which the listing adds to the install. For these two, no boot
   in the evidence shows a window. **Mousepad** is not listed: on the release tree it started in
   its box and showed no window .
 - Large installs hold: 304 packages verified in one boot, KeePassXC (126) and
   gnome-authenticator (155) among them, with no stall, lock wait or OOM (`gui-large-installs`).
-- A run's private directories (`/tmp`, `/run/user/0`) hold 1536 names, where they held 128.
-  GTK's mime database is built whole there before the program starts and kept as its caches,
+- The private directories of a run (`/tmp`, `/run/user/0`) hold 1536 names, where they held 128.
+  The mime database of GTK is built whole there before the program starts and kept as its caches,
   fifteen names, so GTK and Qt programs no longer stop on ENOSPC .
-- GTK's preparation tools run before the program's guest is made, so a GTK program's run is
-  noted to the seal. Before, every GTK program's run went unnoted and unkept, with "the seal
-  refused the app's note" . A KVM run on that commit drew KeePassXC 2.7.8's window
+- The preparation tools of GTK run before the guest of the program is made, so the run of a GTK program is
+  noted to the seal. Before, the run of every GTK program went unnoted and unkept, with "the seal
+  refused the app note" . A KVM run on that commit drew KeePassXC 2.7.8 window
   with no ENOSPC and no seal refusal; no log of that run is committed. They run in the network
   role too, where an app whose box has NET_ANON starts again: there they had been refused, and
-  each of Telegram's steps "ended -1" .
-- A program that asks EGL for OpenGL is pointed at Mesa's software driver, drawing through Wayland,
-  only where its run's store holds the NØNOS-built Mesa (`LIBGL_ALWAYS_SOFTWARE` in `linux/env.rs`;
-  c26445c05a, 25c4b3ffa1). Pointed at a driver that was not there, every Qt program said Mesa could
-  not open it. No image carries that Mesa yet. A surface's frame callbacks are answered at most 30
-  times a second, and at once for an idle window (`wayland/pace_rule.rs`; 0463ec812e).
+  each of the steps of Telegram "ended -1" .
+- A program that asks EGL for OpenGL is pointed at the software driver of Mesa, drawing through Wayland,
+  only where the store of its run holds the NØNOS-built Mesa (`LIBGL_ALWAYS_SOFTWARE` in `linux/env.rs`). Pointed at a driver that was not there, every Qt program said Mesa could
+  not open it. No image carries that Mesa yet. The frame callbacks of a surface are answered at most 30
+  times a second, and at once for an idle window (`wayland/pace_rule.rs`).
 
 ### Pseudo-terminals
 
@@ -88,28 +86,28 @@ A Linux program can open `/dev/ptmx` and `/dev/pts/N`, as a terminal emulator do
 starts its shell: line discipline, signals, window size and hang-up . A family holds
 at most 64 pairs (`pty/table.rs`, `MAX`). A master that writes with no reader stops at 4096
 pending bytes or lines on the slave and 64 KiB of output, and keeps each signal it raises once
-(163b471183, with two flood proofs).
+(with two flood proofs).
 
 ### A Monero wallet over Nym and Anyone
 
-`linux.monero` starts `monero-wallet-cli` against the listing's node,
+`linux.monero` starts `monero-wallet-cli` against the node of the listing,
 `xmr-node.cakewallet.com:18081`, with `--untrusted-daemon`, and keeps its log to 1 MiB in one
-file (`linux-catalogue.json`; ae76f9ed44). On a KVM host the wallet synced from that node over
+file (`linux-catalogue.json`). On a KVM host the wallet synced from that node over
 Anyone and over Nym, on development images (`kvm-guest-gate`). The serial log shows the streams; the
 progress in the window is quoted from the notes of those runs. These fixes made it work:
 
-- net.anon picks an exit whose policy takes the stream's port, as the wallet's 18081 needs, and
+- net.anon picks an exit whose policy takes the port of the stream, as the 18081 needs of the wallet, and
   sends a refused open once more to another exit .
 - A spawned process holds its arguments from its first instruction, so an install reads them in
-  time and takes its 320 MiB heap, not a program's 160 MiB . Every tree in
+  time and takes its 320 MiB heap, not the 160 MiB of a program . Every tree in
   `kvm-guest-gate` with the fix installs at `of 327680 KiB`.
-- `get_robust_list` is answered, so LMDB can make its lock and the wallet's ring database opens
+- `get_robust_list` is answered, so LMDB can make its lock and the ring database of the wallet opens
   .
 - A stored file mapped shared, as LMDB maps one, is served, one writer per range
-  (c3797e4eea, `shared-maps-0d0cff02d4`).
-- The wallet's home keeps 64 MiB, by its listing's key or the program its policy names
+  (`shared-maps`).
+- The home of the wallet keeps 64 MiB, by its listing key or the program its policy names
   (`app/home_listings.rs`), and an app may hold as much in open files as its home keeps
-  (`file/system/space/copies.rs`; 85dae5b449, 0aa89cb93f). The wallet writes its cache whole beside
+  (`file/system/space/copies.rs`). The wallet writes its cache whole beside
   the last before it replaces it, two copies past 16 MiB each. In a KVM run a fresh wallet refreshed
   to 3794280/3794280 and `exit` ended it with status 0 and no "failed to save".
 
@@ -117,45 +115,45 @@ progress in the window is quoted from the notes of those runs. These fixes made 
 
 Every install goes over Anyone, and both proxies keep one stream per caller. The installer had
 opened three at once, so each took the conversation from the one before and no package arrived.
-It now fetches one package at a time over its kept stream (5e8ab5b6be, proven in
+It now fetches one package at a time over its kept stream (proven in
 `install_window_tests.rs`). Before the fix, a lone stream brought the 24.7 MB Monero package
-from the real Alpine mirror whole (`kvm-guest-gate`, `diag-694ba69799-realmirror-anyone.log`).
+from the real Alpine mirror whole (`kvm-guest-gate`, `diag-realmirror-anyone.log`).
 
 A failed install says which package and which check stopped it, for example
-`libzmq-4.3.5-r2 (its checksum did not match the signed index)`, in the Terminal's `market`
-commands and the Marketplace's headline .
+`libzmq-4.3.5-r2 (its checksum did not match the signed index)`, in the Terminal `market`
+commands and the headline of the Marketplace .
 
 An install holds one package about twice its installed size, its tar and its pack, where it held
 it three times; the tar walk borrows each file from the tar. Before a package is unpacked, the
 installer checks that it fits the heap left, and a package that cannot fit ends the install with
 the reason "Too little free memory to unpack one of its packages; close other apps, then retry"
-and the package's name, never a fault. An install takes 640 MiB where 2 GiB is
-free, then 320 MiB, then 160 MiB . On the project's reference laptop, Telegram Desktop's
-install had stopped with code 134; in a KVM run with 4 and 8 GiB guests, Telegram's own package
+and the name of the package, never a fault. An install takes 640 MiB where 2 GiB is
+free, then 320 MiB, then 160 MiB . On the reference laptop of the project, Telegram Desktop
+install had stopped with code 134; in a KVM run with 4 and 8 GiB guests, the package of Telegram
 peaked at 143 MiB.
 
-Telegram Desktop's 254 packages install whole, with 8 GiB (a 640 MiB install heap) and with 4 GiB
+The 254 packages of Telegram Desktop install whole, with 8 GiB (a 640 MiB install heap) and with 4 GiB
 (320 MiB), in a KVM run on the follow-up tree, with no restart of the network service. That
 service lets go of a stream whose caller has gone , and an install opens a dropped
 connection once more before it gives up . The largest packages peaked at 143310 KiB
 (telegram-desktop), 65072 KiB (qt6-qtdeclarative) and 34160 KiB (qt6-qtbase).
 
 A need that several packages provide now takes the provider an earlier install placed, where
-there is one, instead of the index's first . Telegram Desktop's install after
-KeePassXC's had been refused: it took `icu-data-en`, which holds the same file as the
-`icu-data-full` KeePassXC placed. In a KVM run, Telegram's install after KeePassXC placed
+there is one, instead of the index first . The install of Telegram Desktop after
+KeePassXC had been refused: it took `icu-data-en`, which holds the same file as the
+`icu-data-full` KeePassXC placed. In a KVM run, the install of Telegram after KeePassXC placed
 `icu-data-full` again, with no refused member.
 
 One file a Linux app writes may fill its home, where it was held to 8 MiB: 16 MiB, or 64 MiB for the
-Monero wallet. A write past the home fails, and the first refusal in a run says so in the app's
-window, with the home's size (`file/system/space/home_room.rs`); a file past 64 MiB fails with EFBIG
+Monero wallet. A write past the home fails, and the first refusal in a run says so in the app
+window, with the size of the home (`file/system/space/home_room.rs`); a file past 64 MiB fails with EFBIG
 and `linux: this app wrote a file past 64 MiB, the most one file may hold here; that write was
-refused.` (e874ffe83c, 0aa89cb93f).
+refused.`.
 
 The file store, which holds installed Linux apps in memory, may give its clients' files a
 quarter of memory, between 160 MiB and 4 GiB, and halves its ask when a heap cannot be mapped
-(f6546b8793, `capsule_vfs/src/store/fdtable/budget_size.rs`). A program may be up to 128 MiB
-(006321fde9; `linux/program_max.rs`, and `MAX_ELF` in
+(`capsule_vfs/src/store/fdtable/budget_size.rs`). A program may be up to 128 MiB
+(`linux/program_max.rs`, and `MAX_ELF` in
 `src/syscall/microkernel/local_image/digest.rs`).
 
 ### The Marketplace
@@ -163,36 +161,34 @@ quarter of memory, between 160 MiB and 4 GiB, and halves its ask when a heap can
 The catalogue (`userland/capsule_market/linux-catalogue.json`) holds 30 recipes. A release
 image lists its 25 Alpine apps, each in its own box, among them KeePassXC, Telegram Desktop,
 foot, mpv, zathura, swayimg, the Monero wallet, Profanity, age, git and vim. The
-Marketplace's Open of a terminal program runs it in the Terminal (c55d58e10,
-`gui-store-tty-open`).
+Marketplace Open of a terminal program runs it in the Terminal (`gui-store-tty-open`).
 
-The other five are SimpleX Chat's terminal client (`linux.kali.nonos-simplex-chat`, from
-SimpleX's signed v7.0.3 binary, 37ff6af31f), DarkFi's `drk`, `darkirc` and `darkfid`
-, and DarkFi's chat app, built from v0.5.0 and drawn on the CPU . They
-are served from the NONOS package mirror, `mirror.nonos.software`. The release's `nonos.toml`
-names that mirror and their built content (`linux_packages`, `linux_sources`; fc744fed48,
-891c84efb0), so the release image lists them; the seal checks each package against the
-catalogue's pins (`docs/userland/marketplace-catalogue.md`).
+The other five are the terminal client of SimpleX Chat (`linux.kali.nonos-simplex-chat`, from
+SimpleX signed v7.0.3 binary), DarkFi `drk`, `darkirc` and `darkfid`
+, and the chat app of DarkFi, built from v0.5.0 and drawn on the CPU . They
+are served from the NONOS package mirror, `mirror.nonos.software`. The release `nonos.toml`
+names that mirror and their built content (`linux_packages`, `linux_sources`), so the release image lists them; the seal checks each package against the
+the pins of the catalogue (`docs/userland/marketplace-catalogue.md`).
 
 ### Update NØNOS (keep my data)
 
 A disk installed by 0.9.3 or later can be updated in place to a later release and keep its
 encrypted data volume. The installer rewrites the boot partition and the store and nothing else
-(5ad53f15b7; `keep_queue` in `userland/nonos_disk/src/session/queue_keep.rs`). A new data
-volume's key is random, wrapped under a key the TPM gives only a kernel the release approved, on
-this machine's firmware, bootloader and Secure Boot state . A new bootloader changes
+(`keep_queue` in `userland/nonos_disk/src/session/queue_keep.rs`). A new data
+the key of the volume is random, wrapped under a key the TPM gives only a kernel the release approved, on
+this machine firmware, bootloader and Secure Boot state . A new bootloader changes
 PCR 4, so before an update the installed system prepares a one-boot handover: open Install NØNOS
-and press P beside `Prepare this computer for an update` (668388f0d5, f73c9fd655). On QEMU with a
+and press P beside `Prepare this computer for an update`. On QEMU with a
 software TPM, a volume prepared under one image opened under a second image with a changed
-bootloader through the handover, then under that bootloader's own key on the next boot
+bootloader through the handover, then under the key of that bootloader on the next boot
 (`kernel-update`). An update keeps the data volume, not store apps, settings since setup, the
-wallet's vault or saved Wi-Fi (`docs/install/update.md`).
+wallet vault or saved Wi-Fi (`docs/install/update.md`).
 
-A USB stick booted beside an installed disk comes up as the stick . On a reference laptop it had come up as the installed system. The loader takes no other disk's store on a
+A USB stick booted beside an installed disk comes up as the stick . On a reference laptop it had come up as the installed system. The loader takes the store of no other disk on a
 USB boot and recognises its own disk by its GPT partition GUID. The kernel never keeps another
 disk on a USB boot, and `log BLOCK` says why a boot kept the disk it did. In a KVM run, a new
-stick beside an installed NVMe disk came up with the stick's store
-(`[STORE] the loader's copy of the store: 88369152 bytes`) and setup at its first step, and the
+stick beside an installed NVMe disk came up with the stick store
+(`[STORE] the loader copy of the store: 88369152 bytes`) and setup at its first step, and the
 NVMe disk alone came up as the installed desktop. No log of that run is committed.
 
 ### Drivers
@@ -213,16 +209,16 @@ NVMe disk alone came up as the installed desktop. No log of that run is committe
 ### Setup and the desktop
 
 - First-boot setup has 13 steps (`capsule_setup_wizard/src/render/layout.rs`, `STEPS`), and
-  each gate boot of this tree walked all 13 to the desktop (`gate-a7af21a70`). Setup, About and
+  each gate boot of this tree walked all 13 to the desktop (`gate-3`). Setup, About and
   the Terminal read the release from `VERSION`, which says 0.9.3 .
-- Power Off in the desktop's menu, and the Power key, ask "Power off and wipe memory?" and then
+- Power Off in the menu of the desktop, and the Power key, ask "Power off and wipe memory?" and then
   power off through the wipe (`capsule_power`; `docs/using/desktop.md`). A development boot
   held a secret in RAM 8 times before Power Off and 0 times after
-  (`docs/security/privacy-evidence/2026-10-25/zs-6d87d9aff`). The installers' restart goes
+  (`docs/security/privacy-evidence/2026-10-25/zs`). The installers' restart goes
   through the same service and they hold no Admin
-  (`docs/security/privacy-evidence/2026-10-26/s14-653523a51`).
+  (`docs/security/privacy-evidence/2026-10-26/run/`).
 - With no IOMMU in service, the splash says `device DMA not confined by hardware` in red
-  (`gpu-469dddb58-no-iommu`).
+  (`gpu-no-iommu-1`).
 
 ### The Terminal
 
@@ -233,10 +229,10 @@ as it is typed .
 
 ### Boots of this tree
 
-Three gate boots of main (a7af21a70, 23d57ac60, 6f0bbe716) reached the desktop on 4 CPUs with
+Three gate boots of main reached the desktop on 4 CPUs with
 VT-d enforcing and no unconfined grant, with no FATAL, panic or lock wait (`gate-*`). The
 paging-lock waits seen before are gone after the paging-lock fix:
-0 `[LOCK]` lines in eight boots at 4 and 8 CPUs (`paging-lock-c3f522575`, `lock`).
+0 `[LOCK]` lines in eight boots at 4 and 8 CPUs (`paging-lock`, `lock`).
 
 ## Breaking changes
 
@@ -249,20 +245,20 @@ paging-lock waits seen before are gone after the paging-lock fix:
 
 ## Known limitations
 
-- **Linux apps keep nothing past power off.** A home is held in memory, up to 16 MiB (the Monero
-  wallet's 64 MiB) and 128 names, and is gone at power off. A home kept across a reboot is designed
+- **Linux apps keep nothing past power off.** A home is held in memory, up to 16 MiB (the 64 MiB of the Monero
+  wallet) and 128 names, and is gone at power off. A home kept across a reboot is designed
   and not in this release (the kept-homes design). One file an app writes may
   fill its home and no more, and none may pass 64 MiB (`MAX_FILE` in `file/held/cache/table.rs`).
 - **Monero.** The first refresh after a wallet opened could fail with "net.socks5 sent an answer
   this cannot read" while the next connected. An open now greets the proxy only after a reset it
-  took (a7161f187e, proven on the host); no boot has shown that first refresh connect yet. Write
+  took (proven on the host); no boot has shown that first refresh connect yet. Write
   the seed on paper; it is the only copy that survives power off.
 - **Update NØNOS (keep my data)**: from the prepare until the next boot, an approved kernel opens
   the data volume on this machine whatever bootloader measured it, so prepare right before the
   update (`docs/security/device-secrets-and-keys.md`, "The handover").
 - **Installs fetch one package at a time** .
-- **Not in this release:** SimpleX's desktop window; SimpleX comes as its terminal client. No boot
-  has shown it reach an SMP server, or darkirc join its peers (`docs/using/simplex.md`). DarkFi's
+- **Not in this release:** the desktop window of SimpleX; SimpleX comes as its terminal client. No boot
+  has shown it reach an SMP server, or darkirc join its peers (`docs/using/simplex.md`). DarkFi
   chat app is listed, and no boot has shown its window.
 - **Linux windows**: mpv and zathura are listed, but no boot in the evidence shows their
   windows. Copy and paste between a Linux window and the desktop is tested on the host

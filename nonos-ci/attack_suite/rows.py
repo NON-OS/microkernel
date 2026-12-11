@@ -23,8 +23,8 @@ only."""
 # service, a renumbered syscall) proves no row.
 ROWS = (
     ("cap-escape: Network", "cap-escape", (r"net\.sockets without Network, MkIpcSend EPERM",)),
-    # A call outside the attacker's signed manifest ends it (SIGSYS), which
-    # gates.py reads from the kernel's [CAP-KILL]; EPERM is the answer when
+    # A call outside the signed manifest of the attacker ends it (SIGSYS), which
+    # gates.py reads from the kernel [CAP-KILL]; EPERM is the answer when
     # the manifest declares the bit and the boot withheld it.
     ("cap-escape: Mmio", "cap-escape", (r"without Mmio, MkMmioMap (?:EPERM|killed)",)),
     # The Hardware bit gates no call (capabilities/types/defs.rs); the
@@ -38,7 +38,7 @@ ROWS = (
     # pid passes the same gates as a send by name.
     ("cap-escape: an inbox by pid", "cap-escape",
      (r"net\.sockets' inbox by its pid without Network, MkIpcSendToPid EPERM",)),
-    # A card's driver is held to the network stack (registry/held.rs).
+    # The driver of a card is held to the network stack (registry/held.rs).
     ("cap-escape: a network card", "cap-escape",
      (r"network card's driver by name, .* EPERM", r"network card's driver by its pid, .* EPERM")),
     # Keyboards, controllers, the GPU and the sound card, held the same way.
@@ -59,7 +59,7 @@ ROWS = (
     ("reply: one answer per request", "reply-twice",
      (r"a second MkIpcReplyTo to one request ENOENT", r"MkIpcReplyTo to a request still in the inbox ENOENT",
       r"MkIpcReplyTo to a call that gave up ETIMEDOUT")),
-    # Raw sockets are a lab build's alone (nonos-lab-raw-net): any other image
+    # Raw sockets are a lab build alone (nonos-lab-raw-net): any other image
     # has no net.raw to ask, and in a lab image net.raw itself refuses every
     # OPEN whose bits the caller lacks, each bit asked apart.
     ("raw sockets: none outside a lab build", "raw-absent",

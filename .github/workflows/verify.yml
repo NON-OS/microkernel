@@ -30,7 +30,7 @@ defaults:
 # redundant verification passes.
 concurrency:
   group: verify-${{ github.head_ref || github.ref_name }}
-  # A pull request's or a branch's older run is moot; a run on
+  # A pull request or the older run of a branch is moot; a run on
   # main finishes, so every commit there gets a verdict (the newest queued
   # push runs next).
   cancel-in-progress: ${{ github.event_name == 'pull_request' || startsWith(github.ref_name, 'nonos/') }}
@@ -57,7 +57,7 @@ jobs:
       - uses: ./.github/actions/nix-setup
         with:
           cache: ${{ vars.NONOS_CACHIX }}
-          # Written only by pushes to this repository, never by a pull request's
+          # Written only by pushes to this repository, never by a pull request
           # code, so no PR can put a store path into the cache others read.
           cachix-token: ${{ github.event_name == 'push' && secrets.CACHIX_AUTH_TOKEN || '' }}
       - name: nix flake check
@@ -99,7 +99,7 @@ jobs:
     name: proof-crates-kani (${{ matrix.crate }})
     runs-on: ubuntu-latest
     # Kani proves one crate on one thread; the fifteen userland crates and the
-    # two beside them took longer than any single job's limit when run in a loop,
+    # two beside them took longer than the limit of any single job when run in a loop,
     # so each is a job of its own and they run side by side.
     timeout-minutes: 120
     strategy:
@@ -123,7 +123,7 @@ jobs:
           - userland/arch_paging_proofs
           # The trailer parser every gate shares: parse_v4 and the v3 path.
           - nonos-attest-path
-          # The loader's rollback floor read and its rule.
+          # The rollback floor of the loader read and its rule.
           - nonos-bootloader/boot_proofs
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
@@ -185,7 +185,7 @@ jobs:
           fi
           rustup toolchain install nightly-2026-06-01 --profile minimal \
             --component rustc-dev,llvm-tools-preview,rust-src
-          # The tree's own toolchain (rust-toolchain.toml), installed once here:
+          # The toolchain of the tree (rust-toolchain.toml), installed once here:
           # module_crate.py rebuilds in parallel, and each cargo it starts would
           # otherwise race the others to install it.
           cargo --version
@@ -206,7 +206,7 @@ jobs:
           if [ ! -d verification/extraction ]; then exit 0; fi
           python3 tools/extraction/regen.py --repo-root .
           # One refinement row per syscall, written from the extracted enum
-          # and the model's table; a new syscall fails here until its row is.
+          # and the model table; a new syscall fails here until its row is.
           python3 tools/extraction/cap_table_rows.py --check
           # Kernel files extracted whole (modules.json): rebuild each and fail on drift.
           python3 tools/extraction/module_crate.py --check

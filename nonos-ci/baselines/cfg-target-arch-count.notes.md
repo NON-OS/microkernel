@@ -105,7 +105,7 @@ The riscv64 kernel needed an arm in each multi-arch dispatch it reached:
 The two backend selectors were six `cfg(target_arch)` lines each, in
 `memory/mmio/ordering/backend.rs` and `memory/dma/coherency/backend.rs`. They
 moved into `src/arch/common/mmio_order.rs` and `src/arch/common/dma_sync.rs`, with each
-architecture's body under `src/arch/<arch>/`. The two files outside `src/arch`
+the body of the architecture under `src/arch/<arch>/`. The two files outside `src/arch`
 now re-export with no cfg. The count is 215: the subsystem selectors moved
 under `src/arch`, as the paragraph above says they must to leave the count.
 
@@ -120,7 +120,7 @@ only on an ACPI platform, so the list of those arches lives under `src/arch`
 - `syscall/microkernel/battery.rs` (−1): its ACPI report is a gated module;
 - `interrupts/timer/clock.rs` (−1): the power-button poll is
   `arch::acpi_power_button_tick`.
-The broker's late writers, which carried `allow(dead_code)` on aarch64 and
+The late writers of the broker, which carried `allow(dead_code)` on aarch64 and
 riscv64, are gated by the same macro and add none.
 
 ### 209 to 203: the IPI dispatch moves under src/arch
@@ -128,7 +128,7 @@ riscv64, are gated by the same macro and add none.
 `smp/ipi_dispatch` attaches the IPI handlers to the interrupt controller: IDT
 gates on x86_64, GIC SGIs on aarch64. It is now
 `arch/interrupt_controller/ipi_dispatch`, with its four selector lines (−4).
-`smp/mod.rs`'s gated `install_ipi_gates` re-export goes with it (−1), and
+`smp/mod.rs` gated `install_ipi_gates` re-export goes with it (−1), and
 `smp/init/bsp.rs` calls `interrupt_controller::register_ipi_handlers` on every
 arch rather than under an aarch64 gate (−1). The handlers and the arch
 `end_of_interrupt` are compiled only where IPIs are delivered, decided inside

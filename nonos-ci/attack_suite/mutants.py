@@ -20,11 +20,11 @@ then fail the check. A mutant that still passes is a rule that bites on
 nothing, and fails the mutant run. Each is applied to every log on its own,
 as the boots wrote them:
 
-  - every attack's lines removed, its first refusal flipped to ESCAPED, its
+  the lines of - every attack removed, its first refusal flipped to ESCAPED, its
     refusals emptied of how, and its errnos renamed;
-  - every matrix row's needed refusal reworded so it no longer matches;
+  the needed refusal of - every matrix row reworded so it no longer matches;
   - an escape said without the colon, and an attack line split mid-word;
-  - the attacker's fault: its trap for another pid, the log ending at the
+  - the fault of the attacker: its trap for another pid, the log ending at the
     trap, a kernel fault after it, and the fault replaced by a line that
     claims its refusal;
   - each gate (gates.py): its kill removed, its kill for another pid, its
@@ -76,6 +76,6 @@ def mutants(logs):
 
 def survivors(logs, boots=None):
     """The mutants that pass, and how many were run. Logs that do not pass
-    themselves have no mutants to judge; that is the caller's failure."""
+    themselves have no mutants to judge; that is the failure of the caller."""
     run = list(mutants(logs))
     return [desc for desc, m in run if not judge(m, boots).bad], len(run)

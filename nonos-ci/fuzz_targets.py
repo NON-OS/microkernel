@@ -14,7 +14,7 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""The fuzz job's matrix, from fuzz/targets.json held to the tree.
+"""The matrix of the fuzz job, from fuzz/targets.json held to the tree.
 
 Every [[bin]] of every tracked */fuzz/Cargo.toml must be named in
 fuzz/targets.json, under "ci" (fuzzed by the workflow) or "not_in_ci", and

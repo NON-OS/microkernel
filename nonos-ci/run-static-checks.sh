@@ -204,7 +204,7 @@ for capsule_dir in userland/capsule_driver_*; do
         driver_doc_fail=1
         continue
     fi
-    # A README over 75 lines is split into parts under the crate's docs/,
+    # A README over 75 lines is split into parts under the crate docs/,
     # linked from it; the contract is read across the README and its parts.
     # A crate without docs/ reads its README alone, as before.
     doc_text="$(cat "${readme}" "${capsule_dir}"/docs/*.md 2>/dev/null || true)"
@@ -407,7 +407,7 @@ else
 fi
 
 # IPC lifecycle gates. The service endpoint table and the inbox
-# registry are the kernel's only two places where capsule identity
+# registry are the only two places of the kernel where capsule identity
 # resolves to a destination. Direct mutation outside their owner
 # module bypasses the exit-teardown unregister hooks
 # (`unregister_endpoints_for_pid`, `unregister_for_pid`), so a buggy
@@ -456,7 +456,7 @@ fi
 
 # Bootstrap-only auto-register lives only in the spawn pipeline. A
 # normal IPC path that calls it would resurrect the phantom-queue
-# class of bugs. The reply name's claim makes the call under the lock
+# class of bugs. The claim of the reply name makes the call under the lock
 # its release shares (services/registry/reply_name.rs), so the claim
 # is held to the spawn pipeline in its place.
 bootstrap_callers="$( { grep -rn 'register_or_get_bootstrap_inbox' src --include='*.rs' || true; } | { grep -v '^src/ipc/nonos_inbox/' || true; } | { grep -v '^src/kernel_core/process_spawn/capsule_spawn/' || true; } | { grep -v '^src/services/registry/reply_name.rs:' || true; } )"
@@ -505,13 +505,13 @@ a64_ptr_count="$( { grep -rn 'allow(fuzzy_provenance_casts)' src/arch/aarch64 --
 run_baseline 'aarch64 integer-to-pointer casts outside mmu/pointer.rs' "${baselines_dir}/aarch64-pointer-casts.txt" "${a64_ptr_count}"
 unset a64_ptr_file a64_ptr_inner a64_ptr_apis a64_ptr_count
 
-# aarch64: TPIDR_EL1 has one meaning, the address of this CPU's per-CPU block
+# aarch64: TPIDR_EL1 has one meaning, the address of this CPU per-CPU block
 # (smp::percpu), which the vectors read the PAC keys out of at fixed offsets
 # (asm/percpu.h). It was once also a key-slot pointer, and the two writers
 # took turns. Only the per-CPU base setter may write it, and the powerdown
-# resume (asm/suspend.S) may put back the value it wrote, from this CPU's
+# resume (asm/suspend.S) may put back the value it wrote, from this CPU
 # own context slot and nothing else (userland/suspend_proofs). LOAD is that
-# file's restore macro, so it is looked for as well as a bare MSR.
+# the restore macro of the file, so it is looked for as well as a bare MSR.
 tpidr_writers="$( { grep -rniE '(msr|LOAD)[[:space:]]+tpidr_el1' src --include='*.rs' --include='*.S' --include='*.h' || true; } | { grep -v '^src/arch/percpu_base.rs:' || true; } | { grep -vE '^src/arch/aarch64/asm/suspend\.S:[0-9]+:[[:space:]]+LOAD[[:space:]]+tpidr_el1, CTX_TPIDR_EL1$' || true; } )"
 if [ -n "${tpidr_writers}" ]; then
     fail_with "TPIDR_EL1 written outside src/arch/percpu_base.rs and the resume's one restore"
@@ -586,10 +586,10 @@ unset blk_dead_code
 
 # Setup-phase rollback. A failed bring-up (setup/sequence.rs)
 # and a recovery (setup/quiesce.rs) each give every grant back through the
-# claim's release, which stops bus mastering before it frees any; each
-# transport's bring-up resets the device on failure and a recovery resets it
+# the release of the claim, which stops bus mastering before it frees any; each
+# transport bring-up resets the device on failure and a recovery resets it
 # before the release; the driver unmaps no DMA itself, so no frame is freed
-# while the device can still reach it. (It used to unmap each phase's grants
+# while the device can still reach it. (It used to unmap each phase grants
 # in turn, the ring included, with the device still pointed at them.) Each
 # file is held on its own: one release left elsewhere does not excuse it.
 for blk_release in setup/sequence.rs setup/quiesce.rs ; do
@@ -746,7 +746,7 @@ fi
 unset net_dead_code
 
 # Setup-phase rollback for the network driver: each later phase has to
-# issue the prior phase's release/unmap/unbind on failure.
+# issue the prior phase release/unmap/unbind on failure.
 # A driver that polls binds no interrupt, so it has none to unbind; it
 # must take the device off its legacy pin instead.
 for needle in 'mk_device_release' 'mk_mmio_unmap' 'mk_irq_unbind' ; do
@@ -811,7 +811,7 @@ else
 fi
 unset e1000_dead_code
 
-# A Rust file's code with every comment taken out, `//` to the end of the
+# The code of a Rust file with every comment taken out, `//` to the end of the
 # line and `/* */` (nested, across lines) alike, so a call commented out
 # either way is not counted as made. String literals are not parsed; the
 # files it reads hold no comment marker inside one.
@@ -838,8 +838,8 @@ rust_code() {
 }
 
 # Polled driver, no IRQ phase; setup/rollback.rs releases the device, and
-# the kernel's release clears Bus Master, then frees every grant. Each needle
-# is a call, matched in the file's code (rust_code), not in a comment.
+# the release of the kernel clears Bus Master, then frees every grant. Each needle
+# is a call, matched in the code of the file (rust_code), not in a comment.
 for phase_file in \
     'userland/capsule_driver_e1000/src/setup/mmio.rs:mk_device_release(dev.device_id)' \
     'userland/capsule_driver_e1000/src/setup/rollback.rs:mk_device_release(device_id)' \
@@ -1088,7 +1088,7 @@ else
 fi
 unset i2c_hid_endpoint_marker
 
-# RTL8139 is a PIO NIC capsule. It may use nonos_libc's broker
+# RTL8139 is a PIO NIC capsule. It may use nonos_libc broker
 # PIO wrappers, but it must not import kernel driver internals,
 # direct hardware namespaces, or inline `in` / `out`.
 rtl8139_kernel_drivers="$( { grep -rn 'crate::drivers' userland/capsule_driver_rtl8139 --include='*.rs' || true; } )"
@@ -1137,8 +1137,8 @@ fi
 unset rtl8139_mmio
 
 # Polled driver, no IRQ phase; setup/rollback.rs releases the device, and
-# the kernel's release clears Bus Master, then frees every grant. Each needle
-# is a call, matched in the file's code (rust_code), not in a comment.
+# the release of the kernel clears Bus Master, then frees every grant. Each needle
+# is a call, matched in the code of the file (rust_code), not in a comment.
 for phase_file in \
     'userland/capsule_driver_rtl8139/src/setup/pio_grant.rs:mk_device_release(dev.device_id)' \
     'userland/capsule_driver_rtl8139/src/setup/rollback.rs:mk_device_release(device_id)' \
@@ -1230,8 +1230,8 @@ fi
 unset rtl8169_dead_code
 
 # Polled driver, no IRQ phase; setup/rollback.rs releases the device, and
-# the kernel's release clears Bus Master, then frees every grant. Each needle
-# is a call, matched in the file's code (rust_code), not in a comment.
+# the release of the kernel clears Bus Master, then frees every grant. Each needle
+# is a call, matched in the code of the file (rust_code), not in a comment.
 for phase_file in \
     'userland/capsule_driver_rtl8169/src/setup/mmio.rs:mk_device_release(dev.device_id)' \
     'userland/capsule_driver_rtl8169/src/setup/rollback.rs:mk_device_release(device_id)' \
@@ -1283,7 +1283,7 @@ fi
 # obsolete hand-written `nonos-mk-<slug>:` override is rejected
 # because the macro at nonos-mk/capsule.mk owns that target name as
 # the userland-ELF builder; an override silently breaks the
-# trust-chain workflow's transparent-attestation loop.
+# trust-chain workflow transparent-attestation loop.
 prod_missing=
 prod_overrides=
 for slug in proof-io ramfs keyring entropy crypto vfs market \
@@ -1337,7 +1337,7 @@ unset ps2_kernel_mem
 
 # Userland must talk to the i8042 only through `mk_pio_read` /
 # `mk_pio_write`. Any inline `in`/`out` would skip the kernel
-# mediator's grant-bounds check and the stale-epoch crosscheck,
+# mediator grant-bounds check and the stale-epoch crosscheck,
 # which is the entire point of MkPioGrant.
 ps2_pio_asm="$( { grep -rEn 'asm!\([^)]*\b(inb|outb|inw|outw|inl|outl|in[[:space:]]|out[[:space:]])' userland/capsule_driver_ps2_input --include='*.rs' || true; } )"
 if [ -n "${ps2_pio_asm}" ]; then
@@ -1358,7 +1358,7 @@ fi
 unset ps2_dead_code
 
 # Setup-phase rollback for the PS/2 driver. Same shape as the
-# virtio gates: each later phase has to issue the prior phase's
+# virtio gates: each later phase has to issue the prior phase
 # release on failure so the broker is never left holding a
 # partial setup.
 for phase_file in \
@@ -1535,8 +1535,8 @@ else
 fi
 
 # A report fed in over IPC was posted as typed input, and a key poll read
-# back what was typed: neither op may come back, in the driver's
-# wire, its server, or the kernel's client of it.
+# back what was typed: neither op may come back, in the driver
+# wire, its server, or the kernel client of it.
 if grep -rqE 'OP_FEED_|OP_POLL_' userland/capsule_driver_usb_hid/src/protocol \
         userland/capsule_driver_usb_hid/src/server src/userspace/capsule_driver_usb_hid; then
     fail_with "capsule_driver_usb_hid must not serve a report feed or event poll op"
@@ -1954,7 +1954,7 @@ else
 fi
 
 # `MkMmioMap` / `MkMmioUnmap` syscall handlers. The numeric router
-# (`syscall::microkernel::dispatch`) and the broker's MMIO handlers
+# (`syscall::microkernel::dispatch`) and the broker MMIO handlers
 # are the only legitimate sites for these symbols. Anything else is
 # a parallel handler that would skip the claim/grant gates.
 mmio_handler_leak="$( { grep -rn 'sys_mmio_map\|sys_mmio_unmap\|MkMmioMap\|MkMmioUnmap' src --include='*.rs' || true; } | { grep -v '^src/syscall/microkernel/' || true; } | { grep -v '^src/syscall/contract/' || true; } | { grep -v '^src/syscall/dispatch/' || true; } | { grep -v '^src/syscall/numbers/' || true; } | { grep -v '^src/syscall/abi/' || true; } | { grep -v '^src/syscall/tests/' || true; } | { grep -v '^src/hardware/broker/' || true; } )"
@@ -2057,7 +2057,7 @@ else
 fi
 
 # DMA class-aware bounds. `MkDmaMap` must not accept queue-sized
-# allocations from every capsule; the limit comes from the device's
+# allocations from every capsule; the limit comes from the device
 # broker class so a virtio-rng cannot request what a block class
 # can. The validator must consult `limits::dma_page_limit_for_class`
 # and route the resulting rejection through `BadLengthForClass`.
@@ -2084,7 +2084,7 @@ unset dma_limits dma_validate dma_errno_map dma_types
 
 # MSI-X runtime LAPIC destination. The MSI message builder takes an
 # explicit destination APIC id from the caller, never a hardcoded 0.
-# The bind path derives it from the running CPU's LAPIC id through
+# The bind path derives it from the running CPU LAPIC id through
 # `device_irq_dest`, which fits an x2APIC id into the 8-bit field or
 # refuses, so a wide id is never truncated to the wrong CPU (a plain
 # `as u8` would send 0x104 to CPU 4). Both the MSI and MSI-X route
@@ -2145,12 +2145,12 @@ unset gsi_owners gsi_state gsi_claim ioapic_bind broker_release
 # `map_device_memory` callers in the kernel TCB only (memory/paging
 # itself, memory/mmio, memory/unified LAPIC rebind, drivers, apic,
 # virtio, IOMMU unit probe, TPM register window, aarch64 PCI windows, and
-# the broker's stop for a device-tree device, which maps its registers for
-# the kernel alone so it can halt the device's DMA when its capsule lets go,
+# the stop of the broker for a device-tree device, which maps its registers for
+# the kernel alone so it can halt the DMA of the device when its capsule lets go,
 # the Raspberry Pi firmware mailbox, which only the kernel talks to, the
 # aarch64 broadcast timer frame, which keeps sleeping CPUs' deadlines, and an
-# ACPI SD host's first register page, which the kernel maps for itself alone
-# so a claim's stop can reset the host before its DMA grants go (F-128)).
+# The first register page of ACPI SD host, which the kernel maps for itself alone
+# so the stop of a claim can reset the host before its DMA grants go (F-128)).
 device_map_external="$( { grep -rn 'map_device_memory' src --include='*.rs' || true; } | { grep -v '^src/memory/paging/' || true; } | { grep -v '^src/memory/mmio/' || true; } | { grep -v '^src/memory/unified/' || true; } | { grep -v '^src/drivers/' || true; } | { grep -v '^src/arch/x86_64/apic/' || true; } | { grep -v '^src/arch/x86_64/interrupt/' || true; } | { grep -v '^src/interrupts/' || true; } | { grep -v '^src/sys/serial' || true; } | { grep -vE '^src/arch/[a-z0-9_]+/iommu/' || true; } | { grep -v '^src/security/tpm/mmio/map\.rs:' || true; } | { grep -v '^src/arch/aarch64/boot/pci_windows\.rs:' || true; } | { grep -v '^src/hardware/broker/described/register\.rs:' || true; } | { grep -v '^src/arch/aarch64/firmware/state\.rs:' || true; } | { grep -v '^src/arch/x86_64/acpi/hw/port_bus\.rs:' || true; } | { grep -v '^src/arch/x86_64/time/hpet\.rs:' || true; } | { grep -v '^src/arch/aarch64/timer/broadcast/start\.rs:' || true; } | { grep -v '^src/hardware/broker/dma/sd_hosts\.rs:' || true; } )"
 if [ -n "${device_map_external}" ]; then
     fail_with "map_device_memory called from outside the kernel TCB; user-facing MMIO must go through the broker"
@@ -2233,9 +2233,9 @@ unset market_dead_code
 
 # Marketplace capsules must not pull in cryptographic primitives
 # directly. capsule_market verifies signatures by routing through
-# capsule_crypto via the kernel's CryptoEd25519Verify syscall;
+# capsule_crypto via the CryptoEd25519Verify of the kernel syscall;
 # any direct Ed25519 / curve25519 / RSA / ECDSA dependency in
-# capsule_market's manifest would put the math on the wrong side
+# the manifest of capsule_market would put the math on the wrong side
 # of the trust boundary.
 market_crypto_dep_terms='^[[:space:]]*(ed25519|curve25519|x25519|rsa|ecdsa|p256|secp|dalek)'
 market_crypto_dep="$( { grep -iE "${market_crypto_dep_terms}" userland/capsule_market/Cargo.toml || true; } )"
@@ -2315,8 +2315,8 @@ trust_keys='userland/capsule_market/src/bootstrap_trust/keys.rs'
 operator_pubkey_hex='bbeaa6c15c496575134e0c72d8d75d7d6128c9fdf3723761f44026a0adf522f2'
 trust_key_rel="$( { grep -A1 'const NOX_OPERATOR_V1: \[u8; 32\] =' "${trust_keys}" 2>/dev/null || true; } | { grep -oE 'include_bytes!\("[^"]+marketplace_operator_ed25519\.pub"\)' || true; } | head -n 1 | sed -E 's/^include_bytes!\("//; s/"\)$//')"
 trust_key_file="$(dirname "${trust_keys}")/${trust_key_rel}"
-# NONOS_STATIC_SKIP_KEYS=1 leaves .keys/ unread, as a session's run must:
-# the trust list's shape is still checked, the key bytes are not.
+# NONOS_STATIC_SKIP_KEYS=1 leaves .keys/ unread, as the run of a session must:
+# the shape of the trust list is still checked, the key bytes are not.
 if [ ! -f "${trust_keys}" ]; then
     fail_with "missing ${trust_keys} (operator trust list)"
 elif [ -z "${trust_key_rel}" ] ||
@@ -2333,7 +2333,7 @@ fi
 unset trust_keys operator_pubkey_hex trust_key_rel trust_key_file
 # <<< operator-key block
 # The block above, run traced on a fake tree: skipped, it opens nothing under
-# .keys/ and still checks the trust list's shape; --selftest shows each
+# .keys/ and still checks the shape of the trust list; --selftest shows each
 # mutant of it fails.
 if python3 -I nonos-ci/check-skip-keys.py --selftest >/dev/null; then
     note ok "NONOS_STATIC_SKIP_KEYS=1 leaves .keys/ unread and the trust list checked"
@@ -2344,7 +2344,7 @@ fi
 
 boot_build='nonos-bootloader/build.rs'
 # The trust anchors' generation lives in build_trust.rs and the parts under
-# build_trust/ it includes, which build.rs includes and nonos-apple-stage1's
+# build_trust/ it includes, which build.rs includes and nonos-apple-stage1
 # build script includes too: the checks below read all of them, and hold
 # build.rs to including it, so the file checked is the one built.
 boot_trust='nonos-bootloader/build_trust.rs'
@@ -2378,7 +2378,7 @@ elif ! tr -d ' \n' < "${stage_build}" | grep -qF 'fnproduction_mode()->bool{true
 else
     note ok "the Apple stage makes its anchors as a production loader does"
 fi
-# The loader's build scripts, and the stage's, write only under OUT_DIR, so no
+# The loader build scripts, and those of the stage, write only under OUT_DIR, so no
 # build puts a key in nonos-bootloader/keys/ or .keys/; --selftest shows each
 # mutant fails it.
 for boot_script in "${boot_build}" "${boot_trust}" ${boot_parts} "${stage_build}"; do
@@ -2402,7 +2402,7 @@ fi
 unset spawn_out
 # The kernel embeds its trust set only through baked_trust!, so a build pointed
 # at a test set (NONOS_BAKED_TRUST_DIR) replaces every file of it; a trust file
-# included by its literal path would keep the tree's copy in that build.
+# included by its literal path would keep the copy of the tree in that build.
 literal_trust="$( { grep -rnE '"(\.\./)+nonos-data/trust/' src --include='*.rs' || true; } )"
 if [ -n "${literal_trust}" ]; then
     fail_with "a kernel file includes the trust set by a literal path, not through baked_trust!"
@@ -2434,7 +2434,7 @@ unset firmware_sig firmware_sig_stub
 
 rollback_path='nonos-bootloader/src/boot/crypto/rollback/commit.rs'
 entry_pipeline='nonos-bootloader/src/entry/pipeline.rs'
-# The accepted kernel's signed rollback_index raises the TPM NV floor
+# The signed rollback_index of the accepted kernel raises the TPM NV floor
 # (commit_floor, R20), which replaced update_kernel_version.
 if ! grep -q 'commit_floor(' "${rollback_path}" || ! grep -q 'rollback_index' "${rollback_path}"; then
     fail_with "bootloader rollback path must commit accepted kernel versions"
@@ -2552,7 +2552,7 @@ else
     missing_capsule_rows=
     for cap_dir in userland/capsule_*; do
         [ -d "${cap_dir}" ] || continue
-        # Untracked working-tree capsules don't ship in CI's checkout
+        # Untracked working-tree capsules don't ship in CI checkout
         # and shouldn't trip the matrix gate locally. The gate only
         # considers capsules present in the git index.
         if ! git ls-files --error-unmatch -- "${cap_dir}/Cargo.toml" >/dev/null 2>&1; then
@@ -3021,7 +3021,7 @@ fi
 unset kernel_lib_root
 
 # App UI runs in userland app capsules and draws in process with the
-# toolkit library's shared widgets; the skeleton has no toolkit IPC
+# the shared widgets of toolkit library; the skeleton has no toolkit IPC
 # client and does not wait for the toolkit service at start. The theme
 # is not fetched per frame: the frame loop follows the choice in the
 # policy store (ADR 0001).
@@ -3168,7 +3168,7 @@ unset phase11_readiness_doc
 
 # Asm-isolation. Every .S file must live under an arch tree; no
 # inline assembly source files allowed in random kernel modules. Vendored
-# crates (userland/upstream-src, ring's assembly among them) are upstream's.
+# crates (userland/upstream-src, the assembly of the ring among them) are upstream.
 asm_outside_arch="$(find . -name '*.S' \
     -not -path '*/target/*' \
     -not -path '*/arch/*/asm/*' \
@@ -3187,7 +3187,7 @@ unset asm_outside_arch
 # User-CR3 cleanliness. The address-space cloner must never write
 # PML4[0]; user CR3s only carry the canonical kernel half
 # (entries 256..511). A write at index 0 would leak the
-# bootloader's identity survival window into every user task.
+# the identity survival window of the bootloader into every user task.
 pml4_zero_writes="$(grep -RInE \
     'pml4[[:space:]]*\[[[:space:]]*0[[:space:]]*\][[:space:]]*=' \
     src/process/address_space src/memory/paging 2>/dev/null || true)"
@@ -3202,7 +3202,7 @@ unset pml4_zero_writes
 # User-half teardown stays inside PML4[0..256]. Kernel-half PDPTs
 # at PML4[256..511] are seeded once from KERNEL_ASID and shared
 # by every live address space; freeing them would corrupt all
-# concurrent processes. The walker's loop bound and its
+# concurrent processes. The loop of the walker bound and its
 # const_assert lock that invariant.
 teardown_src='src/memory/paging/manager/address_space/teardown.rs'
 if [ ! -f "${teardown_src}" ]; then
@@ -3236,7 +3236,7 @@ unset cleanup_src
 
 # `sys_munmap` must return frames to the allocator and update the
 # per-pid mmap-VA state. The global `NEXT_USER_VA` cursor is gone:
-# sys_mmap reserves out of the calling process's `pcb.mmap_va`,
+# sys_mmap reserves out of the calling process `pcb.mmap_va`,
 # sys_munmap releases the same range. Catches a regression that
 # returns to a global bump.
 mmap_src='src/syscall/microkernel/memory/mmap.rs'
@@ -3429,7 +3429,7 @@ fi
 unset ist_indices_used ist_init_missing ist_loop_slots sym const
 
 # Kernel-half clone source. `create_address_space` must source the
-# canonical kernel CR3 from `KERNEL_ASID`'s registered AddressSpace,
+# canonical kernel CR3 from `KERNEL_ASID` registered AddressSpace,
 # never from `self.active_page_table`: once the scheduler runs, the
 # active CR3 is whatever user CR3 is currently loaded.
 clone_src='src/memory/paging/manager/address_space/clone.rs'
@@ -3481,7 +3481,7 @@ unset pop_src seg_src
 # layer must not contain inline asm (CR3 reads route through
 # arch::x86_64::paging::read_cr3); must not duplicate page-table
 # constants; must not dereference user virtual addresses directly.
-# Production transfers walk the caller's CR3 through the directmap
+# Production transfers walk the CR3 of the caller through the directmap
 # and copy at DIRECTMAP_BASE + phys + offset.
 ucopy_dir='src/usercopy'
 if [ ! -d "${ucopy_dir}" ]; then
@@ -3680,7 +3680,7 @@ fi
 unset pcb_ops_src
 
 # Capability ambient narrowing. `process::core::table::inherit` is
-# the only producer of init's caps_bits and the inheritable bound
+# the only producer of init caps_bits and the inheritable bound
 # every fork is intersected against. Production builds keep
 # hardware authority (Driver/DeviceEnum/Mmio/Irq/Dma/Pio), Admin,
 # Debug, and the graphics caps out of the ambient set. The
@@ -3729,7 +3729,7 @@ unset inherit_src
 # Fork/clone child caps must route through `apply_inherit_bound`.
 # A bare `parent.caps_bits.load(...)` flowing into the child PCB
 # carries hardware authority across a fork. A thread is not a child:
-# it runs in its process's address space and carries the process's
+# it runs in the address space of its process and carries the process
 # own caps (thread_spawn.rs), so that file is not a fork path.
 inherit_table_src='src/process/core/table/inherit.rs'
 if [ ! -f "${inherit_table_src}" ]; then
@@ -3858,7 +3858,7 @@ unset flat_cap
 unset cap_dir
 
 # No call site may reach the deleted parallel-table API. `process::caps`
-# is the only mutator/inspector of `pcb.caps_bits` outside `process`'s
+# is the only mutator/inspector of `pcb.caps_bits` outside `process`
 # own internals; `Capability::resolve` plus `process::caps::has` is
 # the single enforceable path.
 parallel_cap_api="$( { grep -RnE '(check_caps_internal|grant_caps_internal|init_cap_for_init)\b' src --include='*.rs' || true; } )"
@@ -4259,7 +4259,7 @@ unset abi_registry_dir abi_registry_files syscall_defs convert_src graphics_park
 
 # Userland-to-userland IPC primitives. `MkIpcRecvFrom` is the only
 # call that surfaces the sender pid; `MkIpcSendToPid` is the only
-# call that delivers to a pid's default inbox; `MkServiceLookup` is
+# call that delivers to the default inbox of a pid; `MkServiceLookup` is
 # the only way to resolve a service name to a port at runtime. All
 # three must be present in numbers, abi registry, dispatch table,
 # cap table, audit names, and libc: any one missing breaks the
@@ -4410,7 +4410,7 @@ else
 fi
 
 # Capsule IPC port uniqueness. SERVICE_PORT and REPLY_PORT in each
-# capsule's spawn.rs share one numeric namespace; a collision makes
+# the spawn.rs share one numeric namespace of the capsule; a collision makes
 # the second spawn fail with SpawnError::EndpointCollision.
 if bash nonos-ci/check-capsule-ports.sh src/hardware src/fs src/security src/userspace >/dev/null; then
     note ok "capsule SERVICE_PORT/REPLY_PORT pairs unique"
@@ -5007,7 +5007,7 @@ else
 fi
 unset slot_leaks
 
-# Surface registry syscalls land through the dispatcher's surface_ops /
+# Surface registry syscalls land through the surface_ops of the dispatcher /
 # input_ops modules. Every Mk{Surface,Display,Input}* variant must have
 # a dispatcher arm; routing the syscall through the legacy graphics
 # backend would skip the refcount machinery.
@@ -5080,10 +5080,10 @@ if [ -f .gitmodules ]; then
     unset dirty_inside
 fi
 
-# Every capsule's mask held to what its code calls, the vfs gate to the
+# The mask of every capsule held to what its code calls, the vfs gate to the
 # grants that reach it, and the tool sandbox to both
-# (docs/release/0.9.2/capabilities.md). The attack capsule and toolkit's
-# unused render op are the tool's own documented exemptions.
+# (docs/release/0.9.2/capabilities.md). The attack capsule and toolkit
+# unused render op are the documented exemptions of the tool.
 if cap_audit_out="$(python3 scripts/cap_audit.py --strict 2>&1)"; then
     note ok "capability masks held to their code (cap_audit --strict)"
 else
@@ -5103,7 +5103,7 @@ else
 fi
 unset mirror_out
 
-# A publisher's capsule declaring a name outside its namespace is refused at
+# The capsule of a publisher declaring a name outside its namespace is refused at
 # load (name_rule.rs), so it would install and never start.
 if pub_out="$(python3 scripts/check_publisher_names.py --self-test 2>&1 &&
               python3 scripts/check_publisher_names.py 2>&1)"; then
@@ -5136,7 +5136,7 @@ else
 fi
 unset drain_out
 
-# A camera's frames and a microphone's samples never pass the kernel, so the
+# A camera frames and a microphone samples never pass the kernel, so the
 # bits that gate them are kept scarce by signing alone: no capsule until
 # a signed policy names one.
 if capture_out="$(python3 scripts/check_capture_caps.py 2>&1)"; then
@@ -5148,7 +5148,7 @@ fi
 unset capture_out
 # A capsule the catalogue says the kernel spawns must have its spawn mirror,
 # and its feature named in kernel source: capsule_power had neither, and the
-# shell's power-off found no service on any image.
+# shell power-off found no service on any image.
 if mirrors_out="$(python3 scripts/check_kernel_mirrors.py 2>&1)" &&
    python3 scripts/check_kernel_mirrors.py --self-test >/dev/null 2>&1; then
     note ok "every catalogued kernel spawn has its mirror and its feature (check_kernel_mirrors)"
@@ -5157,9 +5157,9 @@ else
     fail_with "check_kernel_mirrors: a capsule the kernel should spawn has no mirror"
 fi
 unset mirrors_out
-# The flake builds capsules from tools/nix's catalogues, so one left behind by
+# The flake builds capsules from tools/nix catalogues, so one left behind by
 # a new role makes the spawn refuse it on the next image. Only `nix flake
-# check` compared them; here the same comparison runs from make's own output.
+# check` compared them; here the same comparison runs from the output of make.
 cat_dir="$(mktemp -d)"
 if (for which in capsule capsule-dev store; do
         make -s --no-print-directory NONOS_IN_FLAKE=1 NONOS_QUIET=1 \
@@ -5191,7 +5191,7 @@ else
 fi
 
 # Every image starts every CPU: no profile, mk lane or QEMU lane drops back to
-# the boot CPU alone, as 0.9.2's did (cpu-2).
+# the boot CPU alone, as 0.9.2 did (cpu-2).
 if smp_out="$(python3 nonos-ci/check-smp-default.py 2>&1)"; then
     note ok "every build and QEMU lane starts every CPU (check-smp-default)"
 else
@@ -5210,7 +5210,7 @@ else
     fail_with "check-lock-retake: a lock is taken again on a path that holds it"
 fi
 unset retake_out retake_check
-# Every crate's tests run in a lane or are listed with an owner, and
+# The tests of every crate run in a lane or are listed with an owner, and
 # tools/nix/test-lanes.json is what the manifests' markers say.
 if lanes_out="$(python3 scripts/check_test_lanes.py 2>&1)"; then
     note ok "every crate's tests run in a lane or are listed (check_test_lanes)"
@@ -5246,7 +5246,7 @@ else
     fail_with "check_linux_gates: a guest gate moved, went, or a new file answers a frame"
 fi
 unset gates_out
-# K6f: each driver capsule's discover table stays inside its kernel scope row
+# K6f: the discover table of each driver capsule stays inside its kernel scope row
 # (src/hardware/broker/scope_table.rs), and the row admits no id range the
 # table never names; the self-test first, so a parser that stopped seeing ids
 # cannot pass by finding none.
@@ -5259,7 +5259,7 @@ else
 fi
 unset scope_out
 # The MediaTek firmware package is pinned once, in the mt7921e driver, and
-# the loader's paths, the kernel's served kinds and the nix artifact's list
+# the paths of the loader, the kernel served kinds and the nix artifact list
 # agree with it; no pinned file is committed or included in a source. The
 # self-test first, so a check that stopped reading the pins cannot pass.
 if mtk_out="$(python3 scripts/check_mediatek_firmware.py --self-test 2>&1 \
@@ -5282,7 +5282,7 @@ else
 fi
 unset display_out
 # The copy-only features (selftest-panic, agentproof-headless) are for a dev
-# image's copy alone: no committed build may carry them; the self-test first.
+# the copy of the image alone: no committed build may carry them; the self-test first.
 if copy_only_out="$(python3 scripts/check_copy_only_features.py --self-test 2>&1 \
     && python3 scripts/check_copy_only_features.py 2>&1)"; then
     note ok "no committed build carries a copy-only feature (check_copy_only_features)"
@@ -5291,7 +5291,7 @@ else
     fail_with "check_copy_only_features: a committed build carries a copy-only feature"
 fi
 unset copy_only_out
-# The surface registry's GATE is a spin lock: a holder that reaches a function
+# The GATE of the surface registry is a spin lock: a holder that reaches a function
 # taking it again spins forever with interrupts off, and the surface path on
 # every CPU stops behind it (orphans::reclaim and reclaim_dma, the black
 # desktop). The self-test first, so a scan that stopped seeing holders cannot
@@ -5304,7 +5304,7 @@ else
     fail_with "check_gate_reentry: a GATE holder reaches a function that takes GATE again"
 fi
 unset gate_out
-# The IPC pending-reply table's PENDING is a spin lock the served mark takes at
+# The IPC pending-reply table PENDING is a spin lock the served mark takes at
 # every dequeue: a holder that calls out (the inbox, the scheduler, delivery) or
 # back into PENDING, a mark under another lock, or a dequeue never marked, and
 # replies wait forever or answer a request still in the inbox. Self-test first.
@@ -5356,7 +5356,7 @@ fi
 unset esp_out
 # The documented desktop path packs the desktop: under -j the default kernel
 # rule waits for a profile build on the command line and keeps its ELF, and
-# the committed image ceiling admits every capsule's own ceiling (B-02).
+# the committed image ceiling admits the ceiling of every capsule (B-02).
 if kgoal_out="$(python3 scripts/check_kernel_goals.py --self-test 2>&1 \
     && python3 scripts/check_kernel_goals.py 2>&1 \
     && python3 scripts/check_image_ceiling.py --self-test 2>&1 \
@@ -5427,7 +5427,7 @@ else
 fi
 unset proofs_out
 # The power button is armed only once device interrupt routing is up: armed
-# at the broker's seeding the SCI's mask is refused and the button stays dead
+# at the broker seeding the mask of the SCI is refused and the button stays dead
 # The order in the source, and the line a q35 boot cell must carry.
 if pbo_out="$(python3 scripts/check_power_button_order.py --self-test 2>&1 \
     && python3 scripts/check_power_button_order.py 2>&1 \
@@ -5438,7 +5438,7 @@ else
     fail_with "power button: armed before device interrupt routing, or the q35 verdict does not hold it"
 fi
 unset pbo_out
-# Every boot matrix cell waits for the kernel's boot census and fails a red
+# Every boot matrix cell waits for the boot census of the kernel and fails a red
 # one, naming each missing device (track 8).
 if census_out="$(cd scripts && python3 -m unittest -q bootmatrix.test_census 2>&1)"; then
     note ok "boot matrix cells must end on a green boot census"
@@ -5490,7 +5490,7 @@ else
     fail_with "nonos-unit-check: its self-test failed"
 fi
 unset uc_out
-# The judge of the shootdown boot proof's log: a full flush reaching every
+# The judge of the log of the shootdown boot proof: a full flush reaching every
 # AP and a user-asid round reaching only the AP that holds the asid. The boot
 # is local (no lane may build the proof); its judge is held here.
 if spl_out="$(python3 scripts/check_shootdown_proof_log.py --self-test 2>&1)"; then
@@ -5521,8 +5521,8 @@ else
     fail_with "check_ipc_diag_no_pid: an ipc.call diag line can format a pid"
 fi
 unset ipcpid_out
-# Guests.mk's scratch publisher pairs are minted under target/, never .keys/,
-# which holds the operator's own keys (B-03).
+# The scratch publisher pairs of Guests.mk are minted under target/, never .keys/,
+# which holds the keys of the operator (B-03).
 if gkeys_out="$(python3 scripts/check_guest_keys.py --self-test 2>&1 \
     && python3 scripts/check_guest_keys.py 2>&1)"; then
     note ok "Linux guests' scratch keys are minted under target/ (check_guest_keys)"
@@ -5542,8 +5542,8 @@ else
 fi
 unset gbox_out
 # No kernel serial line is written in pieces: on more than one CPU another
-# CPU's line lands between them. A line is a Line, a whole literal, or a
-# process's own bytes. The self-test first, so a scan that stopped seeing
+# CPU line lands between them. A line is a Line, a whole literal, or a
+# the bytes of the process. The self-test first, so a scan that stopped seeing
 # pieces cannot pass by finding none.
 if whole_out="$(python3 scripts/check_serial_whole_lines.py --self-test 2>&1 \
     && python3 scripts/check_serial_whole_lines.py 2>&1)"; then
@@ -5553,7 +5553,7 @@ else
     fail_with "check_serial_whole_lines: a kernel serial line is written in pieces"
 fi
 unset whole_out
-# A release console carries no process's bytes and no Linux guest's name:
+# A release console carries no process bytes and the name of no Linux guest:
 # MkDebug, StdoutWrite and the fd stdio path copy to serial only behind
 # capsule-serial-debug, which no release profile keeps, and a process is named
 # on a line only through Line::who. The self-test first.
@@ -5611,7 +5611,7 @@ else
 fi
 unset relay_out
 
-# The Gauntlet's verdict and its receipt check, with no image: a run passes
+# The Gauntlet verdict and its receipt check, with no image: a run passes
 # only when its report came whole and its receipt verified, and a receipt
 # with one byte flipped was refused (tools/agentproof_gauntlet).
 if gauntlet_out="$( (cd tools && python3 -m unittest -q agentproof_gauntlet.test_verdict \
@@ -5667,10 +5667,10 @@ else
 fi
 unset suites_out
 
-# A drive whose `until` step times out leaves every CPU's registers and the
-# code at each one's PC behind, read from that CPU; an unplug step pulls a
+# A drive whose `until` step times out leaves every CPU registers and the
+# code at the PC of each one behind, read from that CPU; an unplug step pulls a
 # device out or fails the run; a drive filmed (--record) stops ffmpeg, then
-# QEMU, then Xvfb, and the tutorial's steps are all steps it knows
+# QEMU, then Xvfb, and the steps of the tutorial are all steps it knows
 # (tools/nonos_drive).
 if drive_out="$( (cd tools && python3 -m unittest -q nonos_drive.test_drive \
     nonos_drive.test_plug nonos_drive.test_record) 2>&1)"; then
@@ -5681,9 +5681,9 @@ else
 fi
 unset drive_out
 
-# A drive's type: step sends every printable character as the keys that type
+# The type of a drive: step sends every printable character as the keys that type
 # it, and refuses one with no key instead of dropping it; a say: caption is
-# renamed into place whole; each rule's mutant fails the keys or caption
+# renamed into place whole; the mutant of each rule fails the keys or caption
 # suite (tools/nonos_drive/mutants.json).
 if keys_out="$( (cd tools && python3 -m unittest -q nonos_drive.test_keys nonos_drive.test_caption \
     nonos_drive.test_mutants) 2>&1)"; then
@@ -5695,9 +5695,9 @@ fi
 unset keys_out
 
 # Every way off the machine is listed: a capsule that gains Network, or an
-# address, host or build-time endpoint new to a networked capsule's source,
+# address, host or build-time endpoint new to the source of a networked capsule,
 # fails until docs/security/privacy.md names it with why and how to turn it
-# off; a row the code no longer has fails too. The audit's own tests run first.
+# off; a row the code no longer has fails too. The tests of the audit run first.
 if egress_out="$( (cd tools && python3 -m unittest -q nonos_egress_audit.test_egress) 2>&1 \
     && python3 tools/nonos-egress-audit 2>&1)"; then
     note ok "every outbound path is listed in docs/security/privacy.md (nonos-egress-audit)"
@@ -5711,7 +5711,7 @@ unset egress_out
 # SOCKS 0x0A, its status byte) or is not running, no caller turns that into
 # a stream over the Nym mixnet or a direct connection; a capsule_linux
 # stream on one network never moves to another; and a direct download is
-# asked for only where the person chooses it. The check's own tests plant
+# asked for only where the person chooses it. The tests plant of the check
 # each such fallback in the real source first, so a rule that stopped
 # matching cannot pass quietly.
 if failclosed_out="$( (cd tools && python3 -m unittest -q nonos_anon_fail_closed.test_fail_closed nonos_anon_fail_closed.test_nym) 2>&1 \
@@ -5723,8 +5723,8 @@ else
 fi
 unset failclosed_out
 # The development market catalogue (P4) is for a development
-# seal in nonos-dev-image's copy alone, signed by that copy's throwaway key:
-# no release path names it, and the seal's choice of it still holds when run.
+# seal in the copy of nonos-dev-image alone, signed by the throwaway key of that copy:
+# no release path names it, and the seal choice of it still holds when run.
 # The self-test first, so a scan that stopped seeing it cannot pass quietly.
 if devcat_out="$(python3 scripts/check_dev_catalogue.py --self-test 2>&1 \
     && python3 scripts/check_dev_catalogue.py 2>&1)"; then
@@ -5736,7 +5736,7 @@ fi
 unset devcat_out
 # The local test chain (P5) is a development capsule feature alone: no
 # release profile, capsule declaration, dependency, lane or workflow turns it
-# on (that a release never takes the development set is check_dev_capsule_set's,
+# on (that a release never takes the development set is that of check_dev_capsule_set,
 # above). The self-test first, so a scan that stopped seeing it cannot pass
 # quietly.
 if devnet_out="$(python3 scripts/check_devnet_feature.py --self-test 2>&1 \

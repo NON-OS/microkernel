@@ -1,9 +1,9 @@
 name: ci-recon-lab
-# The recon probe's lab run, booted: the recon-lab profile (tools/nix/config.nix)
+# The lab run of the recon probe, booted: the recon-lab profile (tools/nix/config.nix)
 # runs userland/capsule_recon_probe once at boot against an HTTP server on the
 # QEMU host, 10.0.2.2:18082, with the scope, signature and test trust root a
 # development vfs seeds from userland/capsule_vfs/testassets/recon-lab. The run
-# passes when init reports the probe spawned and the probe's JSON line shows the
+# passes when init reports the probe spawned and the JSON line of the probe shows the
 # server answered 200, so the scope check, the signature, the audit log and the
 # socket path all held. Nightly and by hand, not a merge gate: it is the one lane
 # that builds nonos-recon-probe-lab (scripts/check_dark_features.py).
@@ -67,7 +67,7 @@ jobs:
             NONOS_SCRATCH_OPERATOR=0 nix develop --command bash nonos-ci/scratch-trust-bootstrap.sh
       - name: Seal the recon-lab profile
         run: nix run .#seal -- --profile recon-lab
-      # QEMU's user network takes the guest's 10.0.2.2 to the host's loopback,
+      # The user network of QEMU takes the 10.0.2.2 of the guest to the loopback of the host,
       # so the lab server listens there and nowhere else.
       - name: The lab server
         run: |

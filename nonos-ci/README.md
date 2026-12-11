@@ -25,14 +25,14 @@ symbol scan. `run-static-checks.sh` drives the set.
 
 `check-capsule-targets.py` asks make, without building, which target each
 capsule is built for under each user target, and fails if any NONOS capsule
-does not follow the one asked. It runs as the flake's `capsule-targets`
+does not follow the one asked. It runs as the flake `capsule-targets`
 check and in `make nonos-mk-static`.
 
 ## Lanes
 
 `build-driver-capsules.sh <user target>` builds every driver capsule for
-that target through make's own rule, and any driver make leaves out with the
-rule's cargo line, then checks each ELF's machine. ci-build-aarch64 runs it
+that target through the rule of make, and any driver make leaves out with the
+the cargo line of the rule, then checks the machine of each ELF. ci-build-aarch64 runs it
 for `aarch64-nonos-user`.
 
 `build-every-capsule.sh <user target> [k/n] [--recheck]` does the same for

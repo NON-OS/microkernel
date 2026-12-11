@@ -63,8 +63,8 @@ jobs:
           git push origin "refs/tags/${{ inputs.version }}" --force
           echo "tag ${{ inputs.version }} -> ${sha}"
 
-      # A tag pushed with the workflow's own token fires no push event; that
-      # suppression is GitHub's recursion guard, and it silently swallowed a
+      # A tag pushed with the workflow token fires no push event; that
+      # suppression is the recursion guard of GitHub, and it silently swallowed a
       # whole release once. Dispatch events are exempt from it, so the tag is
       # followed by an explicit start of the release pipeline on that tag.
       - name: Start the release pipeline on the tag

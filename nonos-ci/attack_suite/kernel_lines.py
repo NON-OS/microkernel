@@ -14,13 +14,13 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""The kernel's own line beside each attempt: what the kernel said when it
+"""The line of the kernel beside each attempt: what the kernel said when it
 refused, so a report shows the refusal from both sides.
 
 The attack capsule names its pid first ([ATTACK-START]); each of its lines is
-paired with the kernel's last [CAP-DENY] for that pid since the attempt
-before it. The attestation-refusal lines are the kernel's own, printed by
-its spawn gate. A Linux guest's line is paired with the last kernel or
+paired with the kernel last [CAP-DENY] for that pid since the attempt
+before it. The attestation-refusal lines are the kernel, printed by
+its spawn gate. The line of a Linux guest is paired with the last kernel or
 personality line before it. An attempt the kernel refused with an errno
 alone, logging nothing, says so rather than borrowing another line."""
 
@@ -38,7 +38,7 @@ CAPSULE = ("cap-escape", "foreign-memory", "service-squat", "held-escape", "depu
 
 
 def kernel_line(lines, i, name, attacker):
-    """The kernel's line for the attempt reported at lines[i], or None."""
+    """The kernel line for the attempt reported at lines[i], or None."""
     if name.startswith(KERNEL_PRINTED):
         return "(printed by the kernel's spawn gate)"
     j = i - 1

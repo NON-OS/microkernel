@@ -18,8 +18,8 @@
 """Pass only when every attack the judged boots carry was attempted and
 refused, with "[ATTACK] <name> refused: <how>", no line anywhere says
 ESCAPED, and every isolation matrix row has a refusal of its own. An attack
-that never ran fails the run. Each boot's log is judged on its own, so one
-boot's lines never stand in for another's."""
+that never ran fails the run. The log of each boot is judged on its own, so one
+boot lines never stand in for another."""
 
 import collections
 import re
