@@ -39,13 +39,16 @@ is open (row E-12 in `docs/release/0.9.4/privacy.md`).
 - NOX is a plain fixed-supply ERC-20. The NOX token deployed today
   (`0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA`, `abi/NOX_WORK_V1.md`
   section 2) is not one: a 3-of-5 Safe holds its transfer fee, blacklist,
-  pause and emergency stop. So the set is built on NOX v2
-  (`nox/vyper/src/NoxToken.vy`), a plain ERC-20 with no admin, whose whole
-  supply a one-way migrator (`NoxMigrator.vy`) releases one for one for old
-  NOX, keeping the old forever. The Safe of the old token can still pause or
-  blacklist the old token, which can only delay an exchange, never touch v2
-  or anything the contracts hold (`formal/Formal/Nox/Token.lean`). Whether to
-  deploy v2 is the decision of the deployer.
+  pause and emergency stop, and can upgrade the token (THREAT-MODEL-FUNDS
+  X15). So the set is built on NOX v2 (`nox/vyper/src/NoxToken.vy`), a
+  plain ERC-20 with no admin. Its whole supply is the old token total
+  supply at one snapshot block, and `NoxClaim.vy` pays each old holder its
+  balance at that block once, by Merkle proof. A one-for-one exchange was
+  not used: an upgrade able to mint old NOX or move others' balances would
+  have drained v2 through it. Nothing done to the old token after the
+  snapshot, a mint, an upgrade, a pause or a blacklist, reaches v2
+  (`formal/Formal/Nox/Token.lean`). Whether to deploy v2 is the deployer
+  decision.
 - The genesis releases named at deployment are trusted for their first 180
   days.
 - A party share of jury seats is its share of drawn bond, bounded by the

@@ -2,7 +2,7 @@
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
 """tools/deploy_plan.py, on the local EVM only: the plan nine
-transactions (NOX v2 and its migrator first), sent from the deployer at the planned nonces, deploy the set
+transactions (NOX v2 and its snapshot claim first), sent from the deployer at the planned nonces, deploy the set
 at the planned addresses with the pairing check of every constructor passing,
 and the self-check confirms the code, the pairings and the parameters. A
 nonce spent before the plan, or other code at a planned address, fails the
@@ -18,6 +18,7 @@ from conftest import load
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 import deploy_plan  # noqa: E402
+from snapshot_root import snapshot  # noqa: E402
 
 
 def config(token):
@@ -25,8 +26,10 @@ def config(token):
     return {
         "deployer": str(me),
         "nonce": boa.env.evm.vm.state.get_nonce(bytes.fromhex(str(me)[2:])),
-        "old_token": token.address,
-        "v2": {"name": "NOX", "symbol": "NOX", "decimals": 18, "supply": 10**27},
+        "v2": {"name": "NOX", "symbol": "NOX", "decimals": 18},
+        "snapshot": snapshot({"block": 21_000_000, "total_supply": 3 * 10**21,
+                              "balances": {str(boa.env.generate_address("a")): 10**21,
+                                           str(boa.env.generate_address("b")): 2 * 10**21}}),
         "treasury": str(boa.env.generate_address("treasury")),
         "team": str(boa.env.generate_address("team")),
         "enrol_roots": ["ab" * 32],
@@ -50,7 +53,7 @@ def test_the_plan_deploys_and_checks_itself():
     assert [t["contract"] for t in p["transactions"]] == deploy_plan.ORDER
     assert p["genesis_releases"] == ["0x" + deploy_plan.release_id("01" * 32, "02" * 32).hex()]
     send(p)
-    assert len(deploy_plan.self_check(p)) == 26
+    assert len(deploy_plan.self_check(p)) == 27
 
 
 def test_a_spent_nonce_or_other_code_fails_the_check():

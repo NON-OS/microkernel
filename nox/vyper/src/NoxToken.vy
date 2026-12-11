@@ -4,12 +4,12 @@
 # Copyright (C) 2026 NONOS Contributors
 """
 @title NOX, a plain fixed-supply ERC-20
-@notice The whole supply is created once, at deployment, to one holder (the
-        migrator, which releases it 1:1 for the old NOX it receives), and
-        never again: there is no mint, burn, owner, pause, blacklist, fee or
+@notice The whole supply, the total supply of the old token at the snapshot
+        block, is created once, at deployment, to one holder (NoxClaim, which
+        pays each snapshot holder its balance once), and never again: there is no mint, burn, owner, pause, blacklist, fee or
         upgrade. A transfer moves exactly the amount asked; balances change
-        only by transfers. What the Safe of the old token can do to the old token
-        never reaches this one (formal/Formal/Nox/Token.lean).
+        only by transfers. Nothing done to the old token after the snapshot
+        reaches this one (formal/Formal/Nox/Token.lean).
 """
 
 from ethereum.ercs import IERC20

@@ -8,8 +8,8 @@ Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
 No key over the deployed NOX set. `surface` lists every state-changing
-external function of the nine contracts (NOX v2 and its migrator among
-them) with who may call it: anyone
+external function of the nine contracts (NOX v2 and its snapshot claim
+among them) with who may call it: anyone
 (`open`, which also covers a function whose effect is scoped to the machine of the caller, order or credit), or only contracts of the set
 (`paired`). `edges` lists every call one contract of the set makes into a
 paired function of another, with the external function it starts from.
@@ -30,7 +30,7 @@ uses.
 namespace Formal.Nox.Deploy
 
 inductive C
-  | openings | verifier | quoteCheck | bond | settlement | jury | registry | token | migrator
+  | openings | verifier | quoteCheck | bond | settlement | jury | registry | token | claim
   deriving DecidableEq, Repr
 
 inductive Gate
@@ -82,7 +82,7 @@ def surface : List Entry :=
     ⟨registry, "releaseLock", open_⟩, ⟨registry, "challenge", open_⟩,
     ⟨registry, "withdrawCredit", open_⟩,
     ⟨token, "transfer", open_⟩, ⟨token, "transferFrom", open_⟩, ⟨token, "approve", open_⟩,
-    ⟨migrator, "exchange", open_⟩ ]
+    ⟨claim, "claim", open_⟩ ]
 
 open C in
 /-- Every call into a paired function, from the external function it

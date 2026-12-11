@@ -22,7 +22,7 @@ LEAN = os.path.join(os.path.dirname(__file__), "..", "..", "..", "formal", "Form
 NAMES = {"openings": "NoxV4Openings", "verifier": "NoxV4Verifier",
          "quoteCheck": "NoxQuoteCheck", "bond": "NoxMachineBond",
          "settlement": "NoxWorkSettlement", "jury": "NoxJury", "registry": "NoxReleaseRegistry",
-         "token": "NoxToken", "migrator": "NoxMigrator"}
+         "token": "NoxToken", "claim": "NoxClaim"}
 
 
 def lean():

@@ -7,8 +7,8 @@
 Run by the deployer only; this repository never deploys or sends a
 transaction. From a configuration (the token, the treasury and team
 addresses, the enrolment roots, the genesis release images, the amounts,
-the old NOX token and NOX v2 name, symbol, decimals and supply, which
-must be that of the old token),
+the snapshot from tools/snapshot_root.py and the name of NOX v2, symbol and
+decimals, which must be that of the old token),
 the deployer address and its next nonce, it:
 
 - compiles every contract with the pinned vyper and checks the pinned code
@@ -42,7 +42,7 @@ from eth_utils import keccak, to_checksum_address
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SRC = os.path.join(ROOT, "src")
 IMAGE_TAG = keccak(b"NONOS.nox.image.v1")
-ORDER = ["NoxToken", "NoxMigrator", "NoxV4Openings", "NoxV4Verifier", "NoxQuoteCheck",
+ORDER = ["NoxToken", "NoxClaim", "NoxV4Openings", "NoxV4Verifier", "NoxQuoteCheck",
          "NoxMachineBond", "NoxWorkSettlement", "NoxJury", "NoxReleaseRegistry"]
 
 
@@ -82,13 +82,16 @@ def plan(cfg):
     at = {name: address_at(me, n + i) for i, name in enumerate(ORDER)}
     genesis = [release_id(g["pcr_select_hash"], g["pcr_digest"]) for g in cfg["genesis_images"]]
     roots = [bytes.fromhex(r) for r in cfg["enrol_roots"]]
-    v2 = cfg["v2"]
+    v2, snap = cfg["v2"], cfg["snapshot"]
     token = at["NoxToken"]
     args = {
+        # the supply of v2 is the total supply of exactly the old token at the snapshot
+        # block, which tools/snapshot_root.py checks its balances sum to.
         "NoxToken": (["string", "string", "uint8", "uint256", "address"],
-                     [v2["name"], v2["symbol"], int(v2["decimals"]), int(v2["supply"]),
-                      at["NoxMigrator"]]),
-        "NoxMigrator": (["address", "address"], [cfg["old_token"], token]),
+                     [v2["name"], v2["symbol"], int(v2["decimals"]), int(snap["supply"]),
+                      at["NoxClaim"]]),
+        "NoxClaim": (["address", "bytes32", "uint256"],
+                     [token, bytes.fromhex(snap["root"][2:]), int(snap["block"])]),
         "NoxV4Openings": ([], []),
         "NoxV4Verifier": (["address"], [at["NoxV4Openings"]]),
         "NoxQuoteCheck": ([], []),
@@ -147,7 +150,7 @@ def self_check(p):
     v, b = _at("NoxV4Verifier", a["NoxV4Verifier"]), _at("NoxMachineBond", a["NoxMachineBond"])
     s, j = _at("NoxWorkSettlement", a["NoxWorkSettlement"]), _at("NoxJury", a["NoxJury"])
     r = _at("NoxReleaseRegistry", a["NoxReleaseRegistry"])
-    t, m = _at("NoxToken", a["NoxToken"]), _at("NoxMigrator", a["NoxMigrator"])
+    t, m = _at("NoxToken", a["NoxToken"]), _at("NoxClaim", a["NoxClaim"])
     eq = lambda x, y: str(x).lower() == str(y).lower()
     checks = [
         ("verifier openings", eq(v.openings(), a["NoxV4Openings"])),
@@ -156,12 +159,13 @@ def self_check(p):
         ("bond jury", eq(b.jury(), a["NoxJury"])),
         ("bond registry", eq(b.registry(), a["NoxReleaseRegistry"])),
         ("bond quote check", eq(b.quoteCheck(), a["NoxQuoteCheck"])),
-        ("v2 supply", t.totalSupply() == int(c["v2"]["supply"])),
+        ("v2 supply is the snapshot's", t.totalSupply() == int(c["snapshot"]["supply"])),
         ("v2 decimals", t.decimals() == int(c["v2"]["decimals"])),
-        ("v2 supply held or released by the migrator",
-         t.balanceOf(a["NoxMigrator"]) + m.released() == int(c["v2"]["supply"])),
-        ("migrator old token", eq(m.old(), c["old_token"])),
-        ("migrator new token", eq(m.new(), a["NoxToken"])),
+        ("v2 held or paid by the claim",
+         t.balanceOf(a["NoxClaim"]) + m.paid() == int(c["snapshot"]["supply"])),
+        ("claim root", "0x" + bytes(m.root()).hex() == c["snapshot"]["root"]),
+        ("claim block", m.snapshotBlock() == int(c["snapshot"]["block"])),
+        ("claim token", eq(m.new(), a["NoxToken"])),
         ("bond token", eq(b.nox(), a["NoxToken"])),
         ("bond treasury", eq(b.treasury(), c["treasury"])),
         ("bond minimum", b.minBond() == int(c["min_bond"])),

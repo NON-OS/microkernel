@@ -236,4 +236,4 @@ import Formal
 #print axioms Formal.Nox.Token.move_sum
 #print axioms Formal.Nox.Token.transfer_keeps_sum
 #print axioms Formal.Nox.Token.reachable_backed
-#print axioms Formal.Nox.Token.locked_never_falls
+#print axioms Formal.Nox.Token.claimed_once

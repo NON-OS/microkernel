@@ -7,18 +7,20 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-NOX v2 and its one-way migrator (nox/vyper/src/NoxToken.vy,
-NoxMigrator.vy). the balances of v2 change only by transfers, and a transfer
+NOX v2 and its snapshot claim (nox/vyper/src/NoxToken.vy,
+NoxClaim.vy). the balances of v2 change only by transfers, and a transfer
 takes `a` from the sender and gives `a` to the receiver
 (`NoxToken._move`). Over any list of holders that counts sender and
 receiver equally often (each listed once, say), the sum of balances is the
 same after as before: the supply of v2 never changes (`transfer_keeps_sum`).
 
-The migrator holds the whole supply from deployment. An exchange takes old
-NOX, measures what arrived, and releases exactly that much v2; nothing
-sends old NOX out. So the v2 released plus the v2 still held is always the
-supply, and the v2 released never exceeds the old NOX locked
-(`reachable_backed`).
+The claim contract holds the whole supply from deployment: the old
+the total supply of token at a snapshot block. Each address in the snapshot is
+paid its old balance once. So paid plus held is always the supply, what is
+paid is exactly the snapshot balances of those who claimed, and no address
+is paid twice (`reachable_backed`, `claimed_once`). Nothing done to the old
+token after the snapshot enters this model, because nothing in the
+contract reads the old token.
 -/
 
 namespace Formal.Nox.Token
@@ -74,47 +76,51 @@ theorem transfer_keeps_sum (bal : Addr → Nat) (s d : Addr) (a : Nat) (L : List
   rw [hc] at this
   omega
 
-/-- The books of the migrator: the v2 it still holds, the v2 released, and the
-old NOX locked. -/
-structure Mig where
+/-- The books of the claim contract: the v2 it still holds, what it has paid, and
+the addresses that have claimed. `snap` is the snapshot: each address old
+balance at the snapshot block, zero for an address outside it. -/
+structure Claims where
   held : Nat
-  released : Nat
-  locked : Nat
+  paid : Nat
+  claimed : List Addr
 
-/-- An exchange in which `arrived` old NOX arrived (at most what was asked;
-less if the old token charged a fee) releases exactly `arrived` v2, and
-refuses when the migrator holds less. -/
-def exchange (m : Mig) (arrived : Nat) : Option Mig :=
-  if arrived = 0 ∨ m.held < arrived then none
-  else some ⟨m.held - arrived, m.released + arrived, m.locked + arrived⟩
+/-- `NoxClaim.claim`: an address in the snapshot that has not claimed is paid
+its snapshot balance; anything else is refused. -/
+def claim (snap : Addr → Nat) (c : Claims) (a : Addr) : Option Claims :=
+  if a ∈ c.claimed ∨ snap a = 0 ∨ c.held < snap a then none
+  else some ⟨c.held - snap a, c.paid + snap a, a :: c.claimed⟩
 
-inductive Reachable (supply : Nat) : Mig → Prop
-  | deploy : Reachable supply ⟨supply, 0, 0⟩
-  | step {m m' : Mig} (a : Nat) : Reachable supply m → exchange m a = some m' →
-      Reachable supply m'
+inductive Reachable (snap : Addr → Nat) (supply : Nat) : Claims → Prop
+  | deploy : Reachable snap supply ⟨supply, 0, []⟩
+  | step {c c' : Claims} (a : Addr) : Reachable snap supply c → claim snap c a = some c' →
+      Reachable snap supply c'
 
-/-- From deployment on: released plus held is the supply, and the v2
-released never exceeds the old NOX locked. -/
-theorem reachable_backed (supply : Nat) (m : Mig) (h : Reachable supply m) :
-    m.released + m.held = supply ∧ m.released ≤ m.locked := by
+/-- From deployment on: paid plus held is the supply; what was paid is
+exactly the snapshot balances of the addresses that claimed; and no address
+has claimed twice. -/
+theorem reachable_backed (snap : Addr → Nat) (supply : Nat) (c : Claims)
+    (h : Reachable snap supply c) :
+    c.paid + c.held = supply ∧ c.paid = sumOver snap c.claimed ∧ c.claimed.Nodup := by
   induction h with
-  | deploy => simp
+  | deploy => simp [sumOver]
   | step a _ hs ih =>
-    simp only [exchange] at hs
+    simp only [claim] at hs
     split at hs
     · simp at hs
     · rename_i hc
       simp only [Option.some.injEq] at hs
       subst hs
-      simp only
-      omega
+      have hn : a ∉ _ := fun hm => hc (Or.inl hm)
+      refine ⟨?_, ?_, List.nodup_cons.mpr ⟨hn, ih.2.2⟩⟩
+      · simp only; omega
+      · simp only [sumOver]; omega
 
-/-- Old NOX never leaves: no exchange lowers what is locked. -/
-theorem locked_never_falls (m m' : Mig) (a : Nat) (h : exchange m a = some m') :
-    m.locked ≤ m'.locked := by
-  simp only [exchange] at h
+/-- An address is paid at most once: a second claim is refused. -/
+theorem claimed_once (snap : Addr → Nat) (c c' : Claims) (a : Addr)
+    (h : claim snap c a = some c') : claim snap c' a = none := by
+  simp only [claim] at h
   split at h
   · simp at h
-  · simp only [Option.some.injEq] at h; subst h; simp
+  · simp only [Option.some.injEq] at h; subst h; simp [claim]
 
 end Formal.Nox.Token

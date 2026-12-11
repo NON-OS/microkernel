@@ -1,104 +1,121 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
-"""NOX v2 (src/NoxToken.vy) and the one-way migrator (src/NoxMigrator.vy).
-v2 is a plain ERC-20 whose whole supply is created once to the migrator,
-with no function beyond the standard six. The migrator releases exactly
-the old NOX that arrived, a fee included, and has no way to send old NOX
-out. In fuzzed runs of exchanges by several holders under an old token
-that charges a fee, the supply of v2 never changes, every v2 is in some
-balance, and the v2 released never exceeds the old NOX locked. A refused
-old transfer, as a paused or blacklisting old token would refuse it,
-releases nothing and leaves v2 as it was."""
+"""NOX v2 (src/NoxToken.vy) and its snapshot claim (src/NoxClaim.vy), with
+the root built by tools/snapshot_root.py. v2 is a plain ERC-20 whose whole
+supply, the total supply of the old token at the snapshot block, is created
+once to the claim contract, with no function beyond the standard three that
+change state. Each snapshot holder claims its balance once, by proof, to
+its own address; a second claim, another amount, or an address outside the
+snapshot is refused. In fuzzed runs of claims and transfers, v2 supply
+never changes, every v2 is in a balance, and paid plus held is the supply.
+The snapshot tool refuses balances that do not sum to the supply or name an
+address twice."""
 
 import json
 import os
 import subprocess
+import sys
 
 import boa
+import pytest
 from hypothesis import settings, strategies as st
 from hypothesis.stateful import RuleBasedStateMachine, invariant, rule
 
-from conftest import SRC, load
+from conftest import SRC
 from market import next_address
 
-SUPPLY = 10**27
-HOLDERS = [boa.env.generate_address(f"h{i}") for i in range(4)]
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
+from snapshot_root import snapshot  # noqa: E402
+
+HOLDERS = [str(boa.env.generate_address(f"h{i}")) for i in range(5)]
+BALANCES = {h: (i + 1) * 10**21 + i for i, h in enumerate(HOLDERS)}
+SUPPLY = sum(BALANCES.values())
 
 
-def pair(fee_divisor):
-    old = load("token.vy", fee_divisor)
-    eoa = str(boa.env.eoa)
-    planned = next_address(eoa, 1)
-    v2 = boa.load(os.path.join(SRC, "NoxToken.vy"), "NOX", "NOX", 18, SUPPLY, planned)
-    mig = boa.load(os.path.join(SRC, "NoxMigrator.vy"), old.address, v2.address)
-    assert mig.address == planned
-    return old, v2, mig
+def pair():
+    snap = snapshot({"block": 21_000_000, "total_supply": SUPPLY, "balances": BALANCES})
+    planned = next_address(str(boa.env.eoa), 1)
+    v2 = boa.load(os.path.join(SRC, "NoxToken.vy"), "NOX", "NOX", 18, snap["supply"], planned)
+    c = boa.load(os.path.join(SRC, "NoxClaim.vy"), v2.address, bytes.fromhex(snap["root"][2:]),
+                 snap["block"])
+    assert c.address == planned
+    return v2, c, snap
 
 
-def give(old, who, amount, spender):
-    old.mint(who, amount)
-    with boa.env.prank(who):
-        old.approve(spender, amount)
+def proof(snap, h):
+    return [bytes.fromhex(p[2:]) for p in snap["claims"][h]["proof"]]
 
 
-def test_v2_is_the_standard_six_and_nothing_else():
+def test_v2_is_the_standard_three_and_nothing_else():
     abi = json.loads(subprocess.run(["vyper", "-f", "abi", os.path.join(SRC, "NoxToken.vy")],
                                     capture_output=True, text=True, check=True).stdout)
     changing = {f["name"] for f in abi if f.get("type") == "function"
                 and f.get("stateMutability") == "nonpayable"}
     assert changing == {"transfer", "transferFrom", "approve"}
-    old, v2, mig = pair(0)
-    assert v2.totalSupply() == SUPPLY == v2.balanceOf(mig.address)
+    v2, c, _ = pair()
+    assert v2.totalSupply() == SUPPLY == v2.balanceOf(c.address)
 
 
-def test_the_migrator_must_hold_the_whole_supply():
-    old = load("token.vy", 0)
+def test_the_claim_must_hold_the_whole_supply():
     v2 = boa.load(os.path.join(SRC, "NoxToken.vy"), "NOX", "NOX", 18, SUPPLY,
                   boa.env.generate_address("elsewhere"))
     with boa.reverts("not the holder"):
-        boa.load(os.path.join(SRC, "NoxMigrator.vy"), old.address, v2.address)
+        boa.load(os.path.join(SRC, "NoxClaim.vy"), v2.address, b"\x01" * 32, 1)
 
 
-def test_a_fee_is_not_released_and_a_refusal_releases_nothing():
-    old, v2, mig = pair(100)  # the old token keeps 1% of every transfer
-    give(old, HOLDERS[0], 1000, mig.address)
-    with boa.env.prank(HOLDERS[0]):
-        assert mig.exchange(1000) == 990
-    assert v2.balanceOf(HOLDERS[0]) == 990 and old.balanceOf(mig.address) == 990
-    with boa.env.prank(HOLDERS[1]), boa.reverts():
-        mig.exchange(5)  # no approval: the old token refuses
-    assert v2.balanceOf(mig.address) == SUPPLY - 990 and mig.released() == 990
+def test_each_holder_claims_its_balance_once_to_itself():
+    v2, c, snap = pair()
+    stranger = boa.env.generate_address("stranger")
+    h = HOLDERS[2]
+    with boa.reverts("not in snapshot"):
+        c.claim(h, BALANCES[h] + 1, proof(snap, h))
+    with boa.reverts("not in snapshot"):
+        c.claim(stranger, BALANCES[h], proof(snap, h))
+    with boa.env.prank(stranger):
+        c.claim(h, BALANCES[h], proof(snap, h))  # anyone submits; the v2 goes to h
+    assert v2.balanceOf(h) == BALANCES[h] and v2.balanceOf(stranger) == 0
+    with boa.reverts("claimed"):
+        c.claim(h, BALANCES[h], proof(snap, h))
+    assert c.paid() == BALANCES[h]
 
 
-class Migration(RuleBasedStateMachine):
+def test_the_snapshot_must_sum_to_the_supply_and_name_each_holder_once():
+    with pytest.raises(SystemExit):
+        snapshot({"block": 1, "total_supply": SUPPLY + 1, "balances": BALANCES})
+    twice = dict(BALANCES)
+    twice[HOLDERS[0].lower()] = 5
+    with pytest.raises(SystemExit):
+        snapshot({"block": 1, "total_supply": SUPPLY + 5, "balances": twice})
+
+
+class Claims(RuleBasedStateMachine):
     def __init__(self):
         super().__init__()
-        self.old, self.v2, self.mig = pair(97)
+        self.v2, self.c, self.snap = pair()
 
-    @rule(i=st.integers(0, 3), amount=st.integers(1, 10**24))
-    def exchange(self, i, amount):
-        give(self.old, HOLDERS[i], amount, self.mig.address)
-        with boa.env.prank(HOLDERS[i]):
-            try:
-                self.mig.exchange(amount)
-            except boa.BoaError:
-                pass
+    @rule(i=st.integers(0, 4), bump=st.integers(0, 1))
+    def claim(self, i, bump):
+        h = HOLDERS[i]
+        try:
+            self.c.claim(h, BALANCES[h] + bump, proof(self.snap, h))
+        except boa.BoaError:
+            pass
 
-    @rule(i=st.integers(0, 3), j=st.integers(0, 3), frac=st.integers(0, 100))
+    @rule(i=st.integers(0, 4), j=st.integers(0, 4), frac=st.integers(0, 100))
     def transfer(self, i, j, frac):
         amount = self.v2.balanceOf(HOLDERS[i]) * frac // 100
         with boa.env.prank(HOLDERS[i]):
             self.v2.transfer(HOLDERS[j], amount)
 
     @invariant()
-    def supply_fixed_and_backed(self):
-        v2, mig = self.v2, self.mig
+    def supply_fixed_and_paid_once(self):
+        v2, c = self.v2, self.c
         assert v2.totalSupply() == SUPPLY
-        assert sum(v2.balanceOf(h) for h in HOLDERS) + v2.balanceOf(mig.address) == SUPPLY
-        assert mig.released() == SUPPLY - v2.balanceOf(mig.address)
-        assert mig.released() <= self.old.balanceOf(mig.address)
+        assert sum(v2.balanceOf(h) for h in HOLDERS) + v2.balanceOf(c.address) == SUPPLY
+        assert c.paid() + v2.balanceOf(c.address) == SUPPLY
+        assert c.paid() == sum(BALANCES[h] for h in HOLDERS if c.claimed(h))
 
 
-TestMigration = Migration.TestCase
-TestMigration.settings = settings(max_examples=40, stateful_step_count=30, deadline=None)
+TestClaims = Claims.TestCase
+TestClaims.settings = settings(max_examples=40, stateful_step_count=30, deadline=None)
