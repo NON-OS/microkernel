@@ -10,7 +10,8 @@ later version. See <https://www.gnu.org/licenses/>.
 IPC send and receive keep `IpcShape` on every outcome (`send_shape`,
 `receive_shape`), on the extracted code of `src/capabilities/core/ipc/rule.rs`.
 With `reply_shape`, and transfer, which writes no IPC state, every IPC call
-keeps it.
+keeps it; the state `Ipc::new` makes has it (`IpcFresh`, `ipcShape_fresh`),
+and has no queued thread, so `QueuesNamed` and `SendersNamed` hold of it.
 -/
 
 import NonosExtraction.CapCoreIpcShapeRefinement
@@ -131,6 +132,46 @@ theorem receive_shape (t : Tables) (ipc : Ipc) (clock : Std.U64) (c h land : Std
     · step as ⟨x2, f2, hx2, hf2⟩
       rw [hf1, hf2]
       exact ipcShape_inbox (ipcShape_th S1 _ _) _ _
+
+/-- The IPC state as `Ipc::new` makes it: every thread running and acting on
+    its own table, no link, no queued thread, nothing delivered, no reply
+    owed, the per-thread vectors of one length. -/
+structure IpcFresh (ipc : Ipc) : Prop where
+  space : ipc.th.length = ipc.space.length
+  inbox : ipc.th.length = ipc.inbox.length
+  reply : ipc.th.length = ipc.reply_to.length
+  next : ipc.th.length = ipc.next.length
+  links : ∀ l ∈ ipc.next.val, l = none
+  queues : ∀ q ∈ ipc.queues.val, q.head = none ∧ q.tail = none
+  owed : ∀ r ∈ ipc.reply_to.val, r = none
+
+/-- **The fresh IPC state has the shape**, and no queue has a head, so
+    `QueuesNamed` and `SendersNamed` hold of it whatever the tables. -/
+theorem ipcShape_fresh {ipc : Ipc} (F : IpcFresh ipc) : IpcShape ipc where
+  space := F.space
+  inbox := F.inbox
+  reply := F.reply
+  qheads := fun i q e x h => by
+    rw [(F.queues q (List.mem_of_getElem? e)).1] at h; cases h
+  owed := fun p q h => by
+    have := F.owed _ (List.mem_of_getElem? h); cases this
+  next := F.next
+  qtails := fun i q e x h => by
+    rw [(F.queues q (List.mem_of_getElem? e)).2] at h; cases h
+  links := fun p x h => by
+    have := F.links _ (List.mem_of_getElem? h); cases this
+
+theorem headV_fresh {ipc : Ipc} (F : IpcFresh ipc) (o : Std.U64) : headV ipc o = none := by
+  unfold headV
+  cases e : ipc.queues.val[(ixV o).val]? with
+  | none => rfl
+  | some q => simp only [Option.bind_some]; exact (F.queues q (List.mem_of_getElem? e)).1
+
+theorem queuesNamed_fresh (t : Tables) {ipc : Ipc} (F : IpcFresh ipc) : QueuesNamed t ipc :=
+  fun _ _ _ _ _ _ _ _ hh _ => by rw [headV_fresh F] at hh; cases hh
+
+theorem sendersNamed_fresh (t : Tables) {ipc : Ipc} (F : IpcFresh ipc) : SendersNamed t ipc :=
+  fun _ _ _ _ _ _ _ _ _ _ hh _ => by rw [headV_fresh F] at hh; cases hh
 
 #print axioms send_shape
 #print axioms receive_shape
