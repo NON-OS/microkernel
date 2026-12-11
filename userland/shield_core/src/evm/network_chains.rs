@@ -1,5 +1,7 @@
 //! The two networks' fixed figures: chain ids, RPCs, token contracts, explorers.
 
+use nonos_nox_config::NOX_FINAL_IMPLEMENTATION;
+
 use super::super::const_hex::hex20;
 use super::Chain;
 use crate::net::tor::Purpose;
@@ -14,7 +16,7 @@ pub(super) const MAINNET: Chain = Chain {
     ],
     send_rpcs: &["rpc.flashbots.net", "rpc.mevblocker.io"],
     nox_token: hex20("0a26c80be4e060e688d7c23addb92cbb5d2c9eca"),
-    nox_implementations: &[hex20("9bf9d1dc66c7c571b59f5a9195f46d2d19cdfb3c")],
+    nox_implementations: &[NOX_FINAL_IMPLEMENTATION],
     usdc_token: hex20("a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"),
     swaps: Some(super::super::swap::MAINNET),
     shield: false,

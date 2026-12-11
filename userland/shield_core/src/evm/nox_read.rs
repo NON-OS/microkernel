@@ -21,7 +21,7 @@ pub(super) fn rules(chain: &Chain, a: &[Answer]) -> Result<Option<Rules>, NetErr
     if !chain.nox_implementations.iter().any(|known| known.as_slice() == implementation) {
         return Ok(None);
     }
-    let fees = word(4)?;
+    let fees = word(2)?;
     let bps = |k: usize| -> Result<u16, NetError> {
         let at = k.checked_mul(32).and_then(|x| x.checked_add(30)).ok_or(NetError::ReplyShape)?;
         let pair = fees.get(at..at.saturating_add(2)).ok_or(NetError::ReplyShape)?;
@@ -32,10 +32,13 @@ pub(super) fn rules(chain: &Chain, a: &[Answer]) -> Result<Option<Rules>, NetErr
     };
     Ok(Some(Rules {
         paused: flag(1)?,
-        blocked: flag(2)? || flag(3)?,
         fees: [bps(0)?, bps(1)?, bps(2)?],
-        pair_from: flag(5)?,
-        pair_to: flag(6)?,
-        exempt: flag(7)? || flag(8)?,
+        pair_from: flag(3)?,
+        pair_to: flag(4)?,
+        exempt: flag(5)? || flag(6)?,
     }))
 }
+
+#[cfg(test)]
+#[path = "nox_read_test.rs"]
+mod nox_read_test;

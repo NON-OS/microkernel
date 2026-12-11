@@ -1,14 +1,8 @@
 use super::{outcome, Outcome, Rules};
 use crate::evm::nox_revert::why;
 
-const PLAIN: Rules = Rules {
-    paused: false,
-    blocked: false,
-    fees: [0, 300, 0],
-    pair_from: false,
-    pair_to: false,
-    exempt: false,
-};
+const PLAIN: Rules =
+    Rules { paused: false, fees: [0, 300, 0], pair_from: false, pair_to: false, exempt: false };
 const NOX: u128 = 1_000_000_000_000_000_000;
 
 #[test]
@@ -29,9 +23,8 @@ fn a_transfer_into_a_pair_pays_the_sell_fee_and_an_exemption_pays_none() {
 }
 
 #[test]
-fn a_pause_or_the_blacklist_refuses_before_any_fee() {
+fn a_pause_refuses_before_any_fee() {
     assert!(matches!(outcome(&Rules { paused: true, ..PLAIN }, NOX), Outcome::Refused(_)));
-    assert!(matches!(outcome(&Rules { blocked: true, ..PLAIN }, NOX), Outcome::Refused(_)));
 }
 
 #[test]

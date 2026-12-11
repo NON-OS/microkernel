@@ -51,3 +51,25 @@ fn nox_to_usdc_goes_through_weth_in_two_hops() {
     let q = quote(&hops, &[(NOX_R, WETH_R), (usdc.1, usdc.0)], 1_000 * E18, Some(state(None)));
     assert!(q.unwrap().out > 0);
 }
+
+#[test]
+fn the_held_cut_rounds_as_take_fee_does() {
+    let hops = route(&Network::Mainnet.chain(), &MAINNET, Coin::Nox, Coin::Eth).unwrap();
+    // A 30 NOX + 3 wei fee burns 3 NOX (the 0.3 wei rounds down) and keeps
+    // 27 NOX + 3 wei, exactly what the threshold still needs.
+    let input = 1_000 * E18 + 100;
+    let quiet = quote(&hops, &[(NOX_R, WETH_R)], input, Some(state(None))).unwrap();
+    let edge = Some((50_000 * E18, 500_000 * E18, 50_000 * E18 - (27 * E18 + 3)));
+    let fired = quote(&hops, &[(NOX_R, WETH_R)], input, Some(state(edge))).unwrap();
+    assert!(fired.out < quiet.out, "the sale fires at the threshold exactly");
+}
+
+#[test]
+fn an_exempt_seller_sets_off_no_fee_sale() {
+    let hops = route(&Network::Mainnet.chain(), &MAINNET, Coin::Nox, Coin::Eth).unwrap();
+    let past = Some((50_000 * E18, 500_000 * E18, 60_000 * E18));
+    let exempt = NoxState { exempt: true, ..state(past) };
+    let q = quote(&hops, &[(NOX_R, WETH_R)], 1_000 * E18, Some(exempt)).unwrap();
+    assert_eq!(q.token_fee, 0);
+    assert_eq!(q.out, amount_out(1_000 * E18, NOX_R, WETH_R).unwrap(), "the pool is untouched");
+}

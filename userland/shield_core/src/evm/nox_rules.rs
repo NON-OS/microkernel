@@ -1,11 +1,13 @@
-//! A NOX transfer from the token state read per send: blacklist, pause, a buy fee
-//! from a pair, sell fee to one, transfer fee otherwise, none if either is exempt.
+//! A NOX transfer from the token state read per send: pause, a buy fee from a
+//! pair, sell fee to one, transfer fee otherwise, none if either is exempt. The
+//! final token has no blacklist, nothing can pause it and its transfer fee is
+//! zero; a token that refuses a sender or recipient is caught by the simulated
+//! transfer instead.
 
 /// The token state one transfer depends on.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(super) struct Rules {
     pub paused: bool,
-    pub blocked: bool,
     /// Buy, sell and transfer fees, in basis points.
     pub fees: [u16; 3],
     pub pair_from: bool,
@@ -23,9 +25,6 @@ pub(super) enum Outcome {
 pub(super) fn outcome(rules: &Rules, amount: u128) -> Outcome {
     if rules.paused {
         return Outcome::Refused("NOX transfers are paused on this network.");
-    }
-    if rules.blocked {
-        return Outcome::Refused("The token blocks the sender or the recipient.");
     }
     let [buy, sell, transfer] = rules.fees;
     let bps = match (rules.exempt, rules.pair_from, rules.pair_to) {

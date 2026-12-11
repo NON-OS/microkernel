@@ -13,13 +13,12 @@ const IMPLEMENTATION: [u8; 32] = [
 pub(super) const TRANSFER: [u8; 4] = [0xa9, 0x05, 0x9c, 0xbb];
 pub(super) const BALANCE_OF: [u8; 4] = [0x70, 0xa0, 0x82, 0x31];
 const PAUSED: [u8; 4] = [0x5c, 0x97, 0x5a, 0xbb];
-const BLACKLISTED: [u8; 4] = [0xdb, 0xac, 0x26, 0xe9];
 const FEES: [u8; 4] = [0x9a, 0xf1, 0xd3, 0x5a];
 const IS_PAIR: [u8; 4] = [0xe5, 0xe3, 0x1b, 0x13];
 const FEE_EXEMPT: [u8; 4] = [0x39, 0x8d, 0xaa, 0x85];
 
 /// How many answers `reads` asks for, in the order `rules` reads them.
-pub(super) const READS: usize = 10;
+pub(super) const READS: usize = 8;
 
 /// A selector and one address argument.
 pub(super) fn with_address(selector: [u8; 4], who: &[u8; 20]) -> Vec<u8> {
@@ -42,8 +41,6 @@ pub(super) fn reads(chain: &Chain, from: &[u8; 20], to: &[u8; 20], amount: u128)
     vec![
         storage(t, &IMPLEMENTATION),
         call(None, t, &PAUSED),
-        call(None, t, &with_address(BLACKLISTED, from)),
-        call(None, t, &with_address(BLACKLISTED, to)),
         call(None, t, &FEES),
         call(None, t, &with_address(IS_PAIR, from)),
         call(None, t, &with_address(IS_PAIR, to)),

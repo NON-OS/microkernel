@@ -47,7 +47,11 @@ fn the_final_token_sells_its_fees_at_its_threshold_and_chunk() {
 #[test]
 fn an_implementation_other_than_the_final_one_stops_the_swap() {
     let chain = Network::Mainnet.chain();
-    for other in [chain.nox_implementations[0], [0u8; 20]] {
+    let v3_1 = [
+        0x9b, 0xf9, 0xd1, 0xdc, 0x66, 0xc7, 0xc5, 0x71, 0xb5, 0x9f, 0x5a, 0x91, 0x95, 0xf4, 0x6d,
+        0x2d, 0x19, 0xcd, 0xfb, 0x3c,
+    ];
+    for other in [v3_1, [0u8; 20]] {
         let why = state(&chain, &answers(&other, false)).unwrap().unwrap_err();
         assert!(why.starts_with("NOX's contract changed"), "{why}");
     }
