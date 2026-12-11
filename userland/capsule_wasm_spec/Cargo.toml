@@ -6,6 +6,9 @@ publish = false
 license = "AGPL-3.0"
 description = "Development capsule: the WebAssembly core spec tests, driven against wasm --repl"
 
+[package.metadata.nonos]
+test-lane = true
+
 [[bin]]
 name = "wasm_spec"
 path = "src/main.rs"

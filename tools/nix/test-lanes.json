@@ -26,6 +26,7 @@
  "userland/capsule_shield": "",
  "userland/capsule_socks5_proofs+direct-route": "--features direct-route",
  "userland/capsule_text_editor/layout_tests": "",
+ "userland/capsule_wasm_spec": "",
  "userland/city_agora": "",
  "userland/city_feed": "",
  "userland/city_neon": "",
