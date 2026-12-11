@@ -169,7 +169,9 @@ IPC transfer refines `Step.transfer` (`transfer_refines`, `CapCoreTransferRefine
 
 IPC send, receive and reply refine `Step.send`/`sendBlock`, `Step.recv`/`recvBlock` and `Step.reply` over the whole abstract state, tables, IPC state and clock (`send_refines`, `receive_refines`, `reply_refines`; `absI` in `CapCoreIpcAbsRefinement.lean`). Under `IpcShape` (the per-thread vectors of one length, queue heads, tails and owed replies naming threads) the transfer premise `IpcRel` holds (`ipcRel_abs`, `transfer_refines_abs`). Open: that `IpcShape`, `QueuesNamed` and `SendersNamed` hold initially and are kept by every IPC call and by `objects::sweep`.
 
-The scoreboard counts 34 functions tied to the formal model, the core step and IPC transfer among them.
+Notification signal and wait refine `Step.signal` and `Step.wait` as forward simulations (`signal_refines`, `wait_refines`): the words of the kernel are per object index and the specification per object id, related by `NotesRel` under `OneGen` (one live object per index), both premises. Transfer keeps the core invariant (`transfer_good`), so every core and IPC call keeps `Good` and `IpcShape`, which the fresh IPC state has (`ipcShape_fresh`).
+
+The scoreboard counts 37 functions tied to the formal model, the core step and IPC transfer, send, receive and reply among them.
 
 ### W^X: what the model covers and what it does not
 
