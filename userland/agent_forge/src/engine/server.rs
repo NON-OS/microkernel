@@ -84,9 +84,17 @@ impl Llama {
 
     pub(super) fn stop(&mut self) {
         if let Some((_, mut child)) = self.running.take() {
-            // The server may already have ended; either way it is reaped.
-            let _ = child.kill();
-            let _ = child.wait();
+            // A server that already ended is only reaped; one still running
+            // is killed first. Neither failure has a caller to go to: it is
+            // logged, since a server left running holds its port and memory.
+            if !matches!(child.try_wait(), Ok(Some(_))) {
+                if let Err(e) = child.kill() {
+                    eprintln!("forge: the model server would not stop: {e}");
+                }
+            }
+            if let Err(e) = child.wait() {
+                eprintln!("forge: the model server was not reaped: {e}");
+            }
         }
     }
 }
