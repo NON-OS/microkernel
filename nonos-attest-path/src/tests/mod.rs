@@ -23,4 +23,5 @@ mod root_tests;
 mod tamper_tests;
 mod tree_tests;
 mod v4_hostile_tests;
+mod v4_bounds_tests;
 mod v4_tests;
