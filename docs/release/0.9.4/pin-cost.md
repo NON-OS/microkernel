@@ -105,16 +105,16 @@ proves in 0.674 s at four threads and 1.688 s at one, 214 MiB peak.
 
 ## The pool transaction
 
-NON-OS/shielded-pool `80e7fe6`, from `contracts/test`, with
+NON-OS/shielded-pool `5356f09`, from `contracts/test`, with
 `python3 anvil_gas.py --anvil <anvil>`: the state titanoboa built for each
 call set on a fresh anvil chain (Osaka), the same calldata sent as a
 transaction, and the two figures equal.
 
 | Transaction | Gas |
 |---|---:|
-| private transfer, first writes | 2,405,753 |
-| private transfer, steady state | 2,363,653 |
-| withdrawal through handleOps | 2,637,901 |
+| private transfer, first writes | 2,419,547 |
+| private transfer, steady state | 2,377,447 |
+| withdrawal through handleOps | 2,651,038 |
 
 ## Not measured here
 

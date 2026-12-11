@@ -14,31 +14,27 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A `Pay` log and the `pay` call that made it: one public payment queued.
+//! A `Pay` log: one public payment queued.
 
 use shielded_pool_core::scan::{Event, Paid};
-use stark8::keccak::keccak256;
 
-use crate::calldata::{address_of, args_of, bytes_at, word_at};
+use crate::calldata::{address_of, bytes_at, word_at};
 use crate::{Log, Refused, PAY_TOPIC};
 
-/// `pay` without and with a permit. The asset is head word 0 and the
-/// payment the dynamic argument of head word 6 in both; the permit, a
-/// static tuple, follows the head.
-const PAY: [&str; 2] = [
-    "pay(address,uint256,uint256[4],bytes)",
-    "pay(address,uint256,uint256[4],bytes,(uint256,uint8,bytes32,bytes32))",
-];
-const PAYMENT_AT: usize = 6;
+/// The one length of a payment ciphertext (X-Wing), as the pool requires.
+const PAYMENT: usize = 1186;
+/// The data words: the commitment, the asset, then the payment.
+const PAYMENT_AT: usize = 2;
 
-/// The queued payment of `log` and the input of the call that emitted it.
-pub fn paid(log: &Log, input: &[u8]) -> Result<Event, Refused> {
-    let (index, data) = log.read(PAY_TOPIC, 2)?;
-    let args = args_of(input, &PAY).ok_or(Refused::NotTheCall)?;
-    let asset = word_at(args, 0).and_then(|w| address_of(&w)).ok_or(Refused::Malformed)?;
-    let payment = bytes_at(args, PAYMENT_AT).ok_or(Refused::Malformed)?;
-    if keccak256(payment) != data[1] {
-        return Err(Refused::HashDiffers);
+/// The queued payment of a `Pay` log: its queue index, the commitment the
+/// pool computed, the asset and the ciphertext.
+pub fn paid(log: &Log) -> Result<Event, Refused> {
+    let index = log.index_of(PAY_TOPIC)?;
+    let cm = word_at(&log.data, 0).ok_or(Refused::Malformed)?;
+    let asset = word_at(&log.data, 1).and_then(|w| address_of(&w)).ok_or(Refused::Malformed)?;
+    let payment = bytes_at(&log.data, PAYMENT_AT).ok_or(Refused::Malformed)?;
+    if payment.len() != PAYMENT {
+        return Err(Refused::Malformed);
     }
-    Ok(Event::Paid(Paid { index, cm: data[0], asset, payment: payment.to_vec() }))
+    Ok(Event::Paid(Paid { index, cm, asset, payment: payment.to_vec() }))
 }

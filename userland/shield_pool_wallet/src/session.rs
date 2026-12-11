@@ -1,0 +1,105 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The keys of the recovery words and the pool as they see it.
+
+use shielded_pool_core::keys::{Keys, Phrase};
+use shielded_pool_core::scan::{Event, View};
+use shielded_pool_core::Error;
+
+use crate::{Pool, Stop};
+
+/// One open wallet of the pool.
+pub struct Session {
+    keys: Keys,
+    pub(crate) view: View,
+    pub(crate) pool: Pool,
+    pub(crate) deployed: u64,
+    pub(crate) next: u64,
+    pub(crate) paid: u64,
+}
+
+impl Session {
+    /// The first account of `words` on `pool`, which was deployed in the
+    /// block `deployed`: nothing read yet.
+    pub fn open(words: &str, pool: Pool, deployed: u64) -> Result<Session, Stop> {
+        let keys = Phrase::parse(words)
+            .and_then(|phrase| phrase.seed(""))
+            .and_then(|seed| Keys::from_seed(&seed, 0))
+            .map_err(|_| Stop::Keys)?;
+        Ok(Session { keys, view: View::default(), pool, deployed, next: deployed, paid: 0 })
+    }
+
+    /// The `nox1` address payments are sent to.
+    pub fn address(&self) -> Result<String, Stop> {
+        self.keys.address().map(|a| a.text()).map_err(|_| Stop::Keys)
+    }
+
+    /// The next block a sync reads from.
+    pub fn read_to(&self) -> u64 {
+        self.next
+    }
+
+    /// The pool this session is of.
+    pub fn pool(&self) -> Pool {
+        self.pool
+    }
+
+    /// What the session holds, an asset a line, ETH first then by address.
+    pub fn held(&self) -> Vec<crate::Held> {
+        crate::held::of(&self.view)
+    }
+
+    /// The keys and the view, for a transfer to be planned and built on.
+    pub fn parts(&self) -> (&Keys, &View) {
+        (&self.keys, &self.view)
+    }
+
+    /// Reads one page into the view. An event the view already holds is
+    /// passed over, so a page read twice changes nothing.
+    pub(crate) fn read(&mut self, page: &[Event]) -> Result<u64, Stop> {
+        let mut fresh = 0u64;
+        for event in page {
+            let known = match event {
+                Event::Paid(p) => p.index < self.paid,
+                Event::Settled(s) => record_index(&s.record)? < self.view.tree().count(),
+            };
+            if known {
+                continue;
+            }
+            self.view.read(&self.keys, event).map_err(|_: Error| Stop::History)?;
+            if let Event::Paid(p) = event {
+                self.paid = p.index.saturating_add(1);
+            }
+            fresh = fresh.saturating_add(1);
+        }
+        Ok(fresh)
+    }
+}
+
+/// The insert index a record names: its first four bytes.
+fn record_index(record: &[u8]) -> Result<u64, Stop> {
+    shielded_pool_core::record::Record::decode(record)
+        .map(|r| u64::from(r.insert_index))
+        .map_err(|_| Stop::History)
+}
+
+impl Session {
+    /// Forgets everything read: the next sync starts at the deployment.
+    pub(crate) fn forget(&mut self) {
+        (self.view, self.next, self.paid) = (View::default(), self.deployed, 0);
+    }
+}

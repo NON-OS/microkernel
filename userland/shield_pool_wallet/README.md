@@ -1,0 +1,29 @@
+# shield_pool_wallet
+
+The wallet of the depth 26 shielded pool (NON-OS/shielded-pool, core at
+5356f095b7d38d3776d87e1f98e8aae7eef12965) as the shield capsule holds it.
+
+- `Session::open(words, pool, deployed)`: the keys of the recovery words
+  and an empty view of the pool, read from the block the pool was deployed
+  in.
+- `Session::sync(chain, seen)`: pages of 10,000 blocks, two `eth_getLogs`
+  a page (`Pay`, then `Transfer`), each log read by `shield_pool_chain`.
+  At the head the pool is asked for `count()` and `tail()`; a view that
+  does not hold as many leaves and payments forgets everything and stops
+  with `Stop::History`, so a node that hides a log cannot leave the wallet
+  on a wrong tree.
+- `Session::held()`: per asset, the spendable and pending units and the
+  number of notes.
+- `Session::deposit(...)`: the `approve` and `pay` calls of a public
+  payment into the pool, with the fee and the whole cost.
+- `Session::send`, `insert`, `withdraw`, `withdraw_by_operation`: the plan
+  of a spend, proved by `prove`, and `settle` the call that carries it. A
+  spend of zero units is refused.
+
+No connection is opened here. The caller hands in `Chain`, the one way to
+ask a node; a node is trusted for what it answers and for nothing else:
+every proof and every record is checked by the pool on chain.
+
+Tests: `cargo test --release` (`tests/sync.rs`, `refused.rs`, `deposit.rs`,
+`spend.rs`), against a node made of the logs the core itself produces; one
+test proves a whole transfer.
