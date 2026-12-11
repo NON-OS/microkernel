@@ -32,11 +32,13 @@ pub struct BenchProject {
 
 /// Every project of the benchmark, in name order.
 pub fn projects(bench: &Path) -> Result<Vec<BenchProject>, String> {
-    let mut dirs: Vec<PathBuf> = fs::read_dir(bench)
-        .map_err(|e| format!("{}: {e}", bench.display()))?
-        .filter_map(|e| e.ok().map(|e| e.path()))
-        .filter(|p| p.join("GRADE").is_file())
-        .collect();
+    let listed = fs::read_dir(bench).map_err(|e| format!("{}: {e}", bench.display()))?;
+    let entries = listed
+        .map(|e| e.map(|e| e.path()))
+        .collect::<Result<Vec<PathBuf>, _>>()
+        .map_err(|e| format!("{}: {e}", bench.display()))?;
+    let mut dirs: Vec<PathBuf> =
+        entries.into_iter().filter(|p| p.join("GRADE").is_file()).collect();
     dirs.sort();
     dirs.into_iter()
         .map(|dir| {

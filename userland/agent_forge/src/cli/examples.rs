@@ -30,10 +30,11 @@ use agent_graph::replay::Project;
 
 /// Writes the examples to `out` and says how many came from how many runs.
 pub fn examples(runs: &Path, out: &Path) -> Result<String, String> {
-    let mut dirs: Vec<_> = fs::read_dir(runs)
-        .map_err(|e| e.to_string())?
-        .filter_map(|e| e.ok().map(|e| e.path()))
-        .collect();
+    let listed = fs::read_dir(runs).map_err(|e| format!("{}: {e}", runs.display()))?;
+    let mut dirs = listed
+        .map(|e| e.map(|e| e.path()))
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|e| format!("{}: {e}", runs.display()))?;
     dirs.sort();
     let (mut lines, mut from) = (String::new(), 0);
     for dir in dirs.iter().filter(|d| d.join("log.ntge").is_file()) {
