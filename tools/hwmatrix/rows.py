@@ -59,11 +59,11 @@ DEVICE_ROWS = [
     vary(BASELINE, "x86-dev-xhci-usb-storage", "device", usb_data=True,
          expect=("[CENSUS] usb up expected=1 up=1", "[DRIVER-USB-MSC] capsule spawned"),
          covers=("qemu-xhci",), spawn=("driver.xhci0", "driver.usb_msc0")),
-    # The store on a USB stick: the desktop image booted from the sealed stick
-    # alone on the xHCI controller, so the block layer of the kernel asks
-    # driver.usb_msc0 for its disk (HW-T1-002). The same lines the
-    # the USB cells of the bootmatrix require (scripts/bootmatrix/verdict.py).
-    vary(BASELINE, "x86-dev-usb-storage", "device", image="desktop", stick_usb=True,
+    # The store on a USB disk: the desktop image, whose block layer keeps a
+    # disk, with its data disk on the xHCI controller, so the kernel asks
+    # driver.usb_msc0 for it (HW-T1-002). The USB cells of the bootmatrix have the
+    # same shape and require the same lines (scripts/bootmatrix/verdict.py).
+    vary(BASELINE, "x86-dev-usb-storage", "device", image="desktop", usb_data=True,
          expect=("[USB-MSC] port ", ": bound, ", "[BLOCK] NONOS disk on USB mass storage (driver.usb_msc0)"),
          covers=("usb-storage",), spawn=("driver.xhci0", "driver.usb_msc0")),
     vary(BASELINE, "x86-dev-tpm-crb", "device", tpm=True,
