@@ -25,7 +25,7 @@
 pub struct CityTheme {
     /// The name the City says it by, and the showcase selects it by.
     pub key: &'static str,
-    /// What the owner reads it as.
+    /// The name shown to a person.
     pub name: &'static str,
     /// Graded to one hue: every colour becomes this ink at its own
     /// brightness, but for the alarm hues (`keep_alarm`). None draws the

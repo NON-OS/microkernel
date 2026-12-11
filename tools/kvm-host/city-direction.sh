@@ -3,7 +3,7 @@
 # Copyright (C) 2026 NONOS Contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# One City art direction for the owner to choose from, run on the KVM build
+# One City art direction, booted and shot for comparison, run on the KVM build
 # host from a clean checkout of the repository:
 #
 #     tools/kvm-host/city-direction.sh <commit> <neon-noir|phosphor|glacier>
