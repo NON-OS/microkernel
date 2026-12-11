@@ -20,7 +20,7 @@ noncomputable section
 namespace nonos_x_encryption_types
 
 /-- [nonos_x_encryption_types::types::{nonos_x_encryption_types::types::EncryptionCapability}::none]:
-    Source: 'src/../../../../../src/memory/encryption/types.rs', lines 41:4-51:5
+    Source: 'src/../../../../../src/memory/encryption/types.rs', lines 44:4-55:5
     Visibility: public -/
 def types.EncryptionCapability.none : Result types.EncryptionCapability := do
   ok
@@ -31,11 +31,12 @@ def types.EncryptionCapability.none : Result types.EncryptionCapability := do
       mktme_supported := false,
       c_bit_position := 0#u8,
       phys_addr_reduction := 0#u8,
-      keyid_bits := 0#u8
+      keyid_bits := 0#u8,
+      hypervisor := false
     }
 
 /-- [nonos_x_encryption_types::types::{nonos_x_encryption_types::types::EncryptionStatus}::new]:
-    Source: 'src/../../../../../src/memory/encryption/types.rs', lines 76:4-83:5
+    Source: 'src/../../../../../src/memory/encryption/types.rs', lines 80:4-87:5
     Visibility: public -/
 def types.EncryptionStatus.new : Result types.EncryptionStatus := do
   let a ← core.sync.atomic.AtomicBoolAlign1U8.new false

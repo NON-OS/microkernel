@@ -15,15 +15,16 @@ set_option maxRecDepth 2048
 namespace nonos_x_iommu_device
 
 /-- [nonos_x_iommu_device::iommu_device::DeviceAddress]
-    Source: 'src/../../../../../src/memory/iommu/device.rs', lines 22:0-27:1
+    Source: 'src/../../../../../src/memory/iommu/device.rs', lines 22:0-32:1
     Visibility: public -/
 @[discriminant isize]
 inductive iommu_device.DeviceAddress where
 | Pci : Std.U16 → Std.U16 → iommu_device.DeviceAddress
 | Stream : Std.U32 → iommu_device.DeviceAddress
+| Dart : Std.U32 → Std.U8 → iommu_device.DeviceAddress
 
 /-- [nonos_x_iommu_device::iommu_device::{nonos_x_iommu_device::iommu_device::DeviceAddress}::pci_in]:
-    Source: 'src/../../../../../src/memory/iommu/device.rs', lines 37:4-40:5
+    Source: 'src/../../../../../src/memory/iommu/device.rs', lines 42:4-45:5
     Visibility: public -/
 def iommu_device.DeviceAddress.pci_in
   (segment : Std.U16) (bus : Std.U8) (device : Std.U8) (function : Std.U8) :
@@ -41,7 +42,7 @@ def iommu_device.DeviceAddress.pci_in
   ok (iommu_device.DeviceAddress.Pci segment rid)
 
 /-- [nonos_x_iommu_device::iommu_device::{nonos_x_iommu_device::iommu_device::DeviceAddress}::pci]:
-    Source: 'src/../../../../../src/memory/iommu/device.rs', lines 31:4-33:5
+    Source: 'src/../../../../../src/memory/iommu/device.rs', lines 36:4-38:5
     Visibility: public -/
 def iommu_device.DeviceAddress.pci
   (bus : Std.U8) (device : Std.U8) (function : Std.U8) :
@@ -50,23 +51,24 @@ def iommu_device.DeviceAddress.pci
   iommu_device.DeviceAddress.pci_in 0#u16 bus device function
 
 /-- [nonos_x_iommu_device::iommu_device::{nonos_x_iommu_device::iommu_device::DeviceAddress}::stream]:
-    Source: 'src/../../../../../src/memory/iommu/device.rs', lines 42:4-44:5
+    Source: 'src/../../../../../src/memory/iommu/device.rs', lines 47:4-49:5
     Visibility: public -/
 def iommu_device.DeviceAddress.stream
   (sid : Std.U32) : Result iommu_device.DeviceAddress := do
   ok (iommu_device.DeviceAddress.Stream sid)
 
 /-- [nonos_x_iommu_device::iommu_device::{nonos_x_iommu_device::iommu_device::DeviceAddress}::rid]:
-    Source: 'src/../../../../../src/memory/iommu/device.rs', lines 53:4-58:5
+    Source: 'src/../../../../../src/memory/iommu/device.rs', lines 62:4-67:5
     Visibility: public -/
 def iommu_device.DeviceAddress.rid
   (self : iommu_device.DeviceAddress) : Result (Option Std.U16) := do
   match self with
   | iommu_device.DeviceAddress.Pci _ rid => ok (some rid)
   | iommu_device.DeviceAddress.Stream _ => ok none
+  | iommu_device.DeviceAddress.Dart _ _ => ok none
 
 /-- [nonos_x_iommu_device::iommu_device::{nonos_x_iommu_device::iommu_device::DeviceAddress}::bdf]:
-    Source: 'src/../../../../../src/memory/iommu/device.rs', lines 61:4-68:5
+    Source: 'src/../../../../../src/memory/iommu/device.rs', lines 70:4-77:5
     Visibility: public -/
 def iommu_device.DeviceAddress.bdf
   (self : iommu_device.DeviceAddress) :
@@ -83,6 +85,7 @@ def iommu_device.DeviceAddress.bdf
     let i6 ← lift (UScalar.cast .U8 i5)
     ok (some (i1, i4, i6))
   | iommu_device.DeviceAddress.Stream _ => ok none
+  | iommu_device.DeviceAddress.Dart _ _ => ok none
 
 /-- [nonos_x_iommu_device::deviceaddress_new]:
     Source: 'src/lib.rs', lines 15:0-17:1

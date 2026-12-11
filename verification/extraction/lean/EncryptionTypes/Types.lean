@@ -28,7 +28,7 @@ inductive types.MemEncryption where
 | Pending : Std.U8 → types.MemEncryption
 
 /-- [nonos_x_encryption_types::types::EncryptionCapability]
-    Source: 'src/../../../../../src/memory/encryption/types.rs', lines 30:0-38:1
+    Source: 'src/../../../../../src/memory/encryption/types.rs', lines 30:0-41:1
     Visibility: public -/
 structure types.EncryptionCapability where
   sme_supported : Bool
@@ -38,9 +38,10 @@ structure types.EncryptionCapability where
   c_bit_position : Std.U8
   phys_addr_reduction : Std.U8
   keyid_bits : Std.U8
+  hypervisor : Bool
 
 /-- [nonos_x_encryption_types::types::EncryptionStatus]
-    Source: 'src/../../../../../src/memory/encryption/types.rs', lines 68:0-73:1
+    Source: 'src/../../../../../src/memory/encryption/types.rs', lines 72:0-77:1
     Visibility: public -/
 structure types.EncryptionStatus where
   enabled : core.sync.atomic.Atomic Bool (core.sync.atomic.private.Align1
