@@ -72,3 +72,29 @@ fn every_fatal_line_goes_whole_through_the_fatal_writer() {
         assert!(!src.contains("print_hex_u64("), "fatal file {i} prints no hex piece");
     }
 }
+
+#[test]
+fn the_early_console_routes_around_shared_locks() {
+    let source = include_str!("../../../../src/sys/serial/core.rs");
+    assert!(source.contains("lock_usable().then(|| SERIAL_LOCK.lock())"));
+    assert!(
+        source.contains("if lock_usable() {\n            let Some(guard) = SERIAL_LOCK.try_lock()")
+    );
+    assert!(source.contains("if lock_usable() { super::fatal::TRIES } else { 0 }"));
+}
+
+const HEAD: usize = 3;
+
+#[path = "../../../../src/sys/serial/early_head.rs"]
+mod early_head;
+
+#[test]
+fn the_boot_head_drains_once_in_order_and_refuses_overflow() {
+    for byte in b"abcd" {
+        early_head::keep(*byte);
+    }
+    let mut bytes = Vec::new();
+    early_head::finish_boot(|byte| bytes.push(byte));
+    early_head::finish_boot(|byte| bytes.push(byte));
+    assert_eq!(bytes, b"abc");
+}
