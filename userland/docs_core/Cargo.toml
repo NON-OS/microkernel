@@ -1,0 +1,13 @@
+[package]
+name = "nonos_docs_core"
+version = "0.1.0"
+edition = "2021"
+authors = ["NONOS Contributors"]
+license = "AGPL-3.0"
+description = "Markdown blocks, heading anchors and line layout for the NONOS documentation app"
+
+[lib]
+name = "nonos_docs_core"
+path = "src/lib.rs"
+
+[dependencies]
