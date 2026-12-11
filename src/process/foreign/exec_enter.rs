@@ -16,42 +16,16 @@
 
 //! Leaving the kernel on a program the thread was not running when it entered.
 
-use crate::arch::context::SavedUser;
+use crate::arch::guest::{resume, sane};
 use crate::process::signal::SIGSEGV;
-use crate::process::userspace::{restore_user_context_iretq, USER_CS, USER_DS};
-
-const USER_VA_MAX: u64 = 0x0000_7FFF_FFFF_FFFF;
 
 pub(super) fn enter(pid: u32) -> ! {
     let ctx = crate::process::with_process(pid, |pcb| pcb.saved_user_context.lock().take());
     match ctx.flatten() {
-        Some(c) if sane(&c) => resume(c),
+        // SAFETY: `c` passed `sane`, and this thread is the one running, so
+        // its own address space is the one installed.
+        Some(c) if sane(&c) => unsafe { resume(c) },
         // Nothing to run.
         _ => crate::process::terminate_current_with_signal(SIGSEGV),
     }
-}
-
-fn resume(ctx: SavedUser) -> ! {
-    /*
-     * The scheduler installs the base of the control block on every switch, and
-     * this path deliberately does not go through the scheduler, so the
-     * register is written here as well.
-     */
-    crate::arch::context::set_user_tls(ctx.fs_base);
-    /*
-     * SAFETY: eKisNonos <ekisanon@proton.me> - `ctx` is a local, so it outlives the
-     * five pushes the restore makes below rsp. Its selectors are the
-     * user pair and rip/rsp are in the low half, checked above; the
-     * address space is this pid, which is already on cr3 because
-     * this thread is the one running.
-     */
-    unsafe { restore_user_context_iretq(&ctx) }
-}
-
-fn sane(c: &SavedUser) -> bool {
-    c.cs == USER_CS as u64
-        && c.ss == USER_DS as u64
-        && c.rip <= USER_VA_MAX
-        && c.rsp <= USER_VA_MAX
-        && c.rsp != 0
 }

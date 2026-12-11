@@ -19,7 +19,6 @@
 mod clear;
 mod enrol;
 mod exec;
-mod exec_context;
 mod exec_enter;
 mod exec_swap;
 mod fork;

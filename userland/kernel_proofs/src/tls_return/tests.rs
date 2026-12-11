@@ -20,6 +20,7 @@ const TRAP_WAIT: &str = include_str!("../../../../src/process/foreign/trap_wait.
 const SWITCH: &str = include_str!("../../../../src/arch/x86_64/context/switch/dispatch.rs");
 const SIGNAL_ENTER: &str = include_str!("../../../../src/process/foreign/signal_enter.rs");
 const EXEC_ENTER: &str = include_str!("../../../../src/process/foreign/exec_enter.rs");
+const GUEST_START: &str = include_str!("../../../../src/arch/x86_64/guest/start.rs");
 const TICK: &str = include_str!("../../../../src/process/foreign/interrupt/tick.rs");
 
 /// The view of one guest thread: what the FS register of the CPU holds and what its
@@ -106,8 +107,13 @@ fn a_value_return_installs_the_control_blocks_base() {
 
 #[test]
 fn every_other_way_out_installs_its_contexts_base() {
-    assert!(SIGNAL_ENTER.contains("set_user_tls(ctx.fs_base)"));
-    assert!(EXEC_ENTER.contains("set_user_tls(ctx.fs_base)"));
+    // Signal entry, sigreturn and exec leave through the one resume, which
+    // installs the base of the context before the return to user mode.
+    let resume = &GUEST_START[GUEST_START.find("pub unsafe fn resume").expect("resume")..];
+    let install = resume.find("set_user_tls(ctx.fs_base)").expect("installs the base");
+    assert!(install < resume.find("restore_user_context_iretq").expect("returns"));
+    assert_eq!(SIGNAL_ENTER.matches("unsafe { resume(ctx) }").count(), 2);
+    assert!(EXEC_ENTER.contains("unsafe { resume(c) }"));
     // A tick stop entering a handler takes the base the control block holds.
     assert!(TICK.contains("p.get_tls_base()"));
     assert!(TICK.contains("set_user_tls(to.fs_base)"));

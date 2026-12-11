@@ -18,7 +18,7 @@
 
 use crate::syscall::microkernel::errnos::{ERRNO_INVAL, ERRNO_NOENT, ERRNO_PERM};
 
-use super::exec_context::fresh;
+use crate::arch::guest::fresh;
 use super::exec_swap::{drop_tls, swap};
 use super::peer_guard::{in_user_half, pid_arg, supervised_asid};
 

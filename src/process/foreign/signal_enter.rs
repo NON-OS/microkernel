@@ -18,26 +18,21 @@
 //! its FPU state kept by `signal_fpu`.
 
 use crate::arch::context::SavedUser;
-use crate::process::userspace::restore_user_context_iretq;
+use crate::arch::guest::resume;
 
 use super::signal_fpu::{enter_fpu, leave_fpu};
 
+/// `ctx` came through `from_words`; the guest is the running thread.
 pub(super) fn deliver(pid: u32, ctx: SavedUser) -> ! {
     enter_fpu(pid);
-    resume(ctx)
+    // SAFETY: `from_words` checked `ctx`, and the running thread
+    // address space is installed.
+    unsafe { resume(ctx) }
 }
 
+/// As `deliver`, leaving the handler.
 pub(super) fn sigreturn(pid: u32, ctx: SavedUser) -> ! {
     leave_fpu(pid);
-    resume(ctx)
-}
-
-fn resume(ctx: SavedUser) -> ! {
-    crate::arch::context::set_user_tls(ctx.fs_base);
-    /*
-     * SAFETY: eKisNonos <ekisanon@proton.me> - `ctx` came through `from_words`: user
-     * selectors, rip and rsp in the low half, flags masked to the program
-     * own. The address space is that of this pid, already on cr3, as in exec_enter.
-     */
-    unsafe { restore_user_context_iretq(&ctx) }
+    // SAFETY: as in `deliver`.
+    unsafe { resume(ctx) }
 }
