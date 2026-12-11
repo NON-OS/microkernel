@@ -16,7 +16,7 @@
 
 use crate::discover::lookup_service;
 use nonos_libc::{
-    mk_surface_register, mk_surface_share, SurfaceDescriptor, SURFACE_FORMAT_ARGB8888,
+    slice::surface::surface_register, mk_surface_share, SurfaceDescriptor, SURFACE_FORMAT_ARGB8888,
 };
 
 pub(super) fn register_and_share(
@@ -37,7 +37,7 @@ pub(super) fn register_and_share(
         owner_pid: 0,
         writable: 0,
     };
-    let sid = mk_surface_register(&desc);
+    let sid = surface_register(&desc);
     if sid < 0 {
         return Err("surface register rejected");
     }
