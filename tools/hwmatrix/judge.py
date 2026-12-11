@@ -20,6 +20,8 @@ Every other ending has a code, and a row can carry several."""
 
 import re
 
+from .watch import STOPPED
+
 PASS = "pass"
 FAIL = "fail"
 
@@ -42,7 +44,11 @@ SPAWN_LINE = "[INIT] capsule spawn incomplete"
 
 
 def launcher_ending(out):
-    """What tools/nonos-qemu said when the boot ended without its pattern."""
+    """What tools/nonos-qemu said when the boot ended without its pattern;
+    None when the runner stopped it because the firmware had nothing left to
+    boot, which the lines already explain of the log."""
+    if STOPPED in out:
+        return None
     if "QEMU stopped" in out:
         return QEMU_EXIT
     if "not on the serial console after" in out:
@@ -66,7 +72,7 @@ def judge(launcher_rc, launcher_out, log, checker_rc, expect):
         bad.append((SPAWN, SPAWN_LINE))
     if launcher_rc != 0:
         code = launcher_ending(launcher_out)
-        if (code, SPAWN_LINE) not in bad:
+        if code and (code, SPAWN_LINE) not in bad:
             bad.append((code, last_words(launcher_out)))
     if checker_rc != 0:
         bad.append((SELFTEST, f"attack_suite_check exit {checker_rc}"))

@@ -51,6 +51,13 @@ class Judge(unittest.TestCase):
             if rc != 0:
                 self.assertTrue({j.QEMU_EXIT, j.TIMEOUT, j.SPAWN} & set(codes))
 
+    def test_a_run_stopped_at_the_firmware_menu(self):
+        out = "launcher output\n" + j.STOPPED + "\n"
+        status, bad = j.judge(None, out, DENIED, 2, ())
+        self.assertEqual(status, j.FAIL)
+        self.assertEqual([c for c, _ in bad], [j.FIRMWARE_REFUSED, j.SELFTEST])
+        self.assertIsNone(j.launcher_ending(out))
+
     def test_launcher_endings(self):
         self.assertEqual(j.launcher_ending(OUTS["stopped"]), j.QEMU_EXIT)
         self.assertEqual(j.launcher_ending(OUTS["timeout"]), j.TIMEOUT)

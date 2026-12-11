@@ -23,7 +23,7 @@ import subprocess
 import sys
 import time
 
-from . import feasible, judge, launch, record, tcg
+from . import feasible, judge, launch, record, tcg, watch
 
 CHECKER = "nonos-ci/attack_suite_check.py"
 SATA_BYTES = 64 << 20
@@ -51,11 +51,8 @@ def boot(row, ctx, scratch):
     argv = launch.argv(row, ctx.image, serial, ctx.timeout, sys.executable)
     started = time.monotonic()
     try:
-        proc = subprocess.run(argv, cwd=ctx.root, env=launch.environment(row, sata, ram_file=ram),
-                              capture_output=True, text=True, timeout=ctx.timeout + GRACE)
-        rc, out = proc.returncode, proc.stdout + proc.stderr
-    except subprocess.TimeoutExpired as e:
-        rc, out = -1, f"{e.stdout or ''}{e.stderr or ''}\nnot on the serial console after {ctx.timeout}s (launcher hung)"
+        rc, out = watch.run(argv, ctx.root, launch.environment(row, sata, ram_file=ram), serial,
+                            ctx.timeout + GRACE)
     finally:
         for path in (sata, ram):
             if path and os.path.exists(path):
