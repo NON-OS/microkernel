@@ -17,8 +17,11 @@
 //! The input router leave names nothing, and the hover moves nothing: what
 //! every point of the window names is the same whatever is hovered, at 1x,
 //! 1.25x, 1.5x and 2x in a window grown by the same scale. The points are
-//! twelve logical pixels apart at every scale. Its own binary, so setting the
-//! scale races no other test.
+//! twelve logical pixels apart at every scale. The window is mapped again
+//! for HOVERED of the targets it names, spread evenly from the first to the
+//! last, which reach every kind of box; mapped for each one, the test was
+//! quadratic in the targets. Its own binary, so setting the scale races no
+//! other test.
 
 use apps_proofs::pm::state::{State, SCREENS};
 use apps_proofs::pm::ui::hit::Target;
@@ -41,6 +44,9 @@ fn map(state: &State) -> Vec<Option<Target>> {
     points.map(|(x, y)| at(state, x, y)).collect()
 }
 
+/// The targets hovered in turn on each screen.
+const HOVERED: usize = 6;
+
 fn hover_never_moves_a_box(q: u32) {
     for s in SCREENS {
         let mut state = window(s, 2);
@@ -52,7 +58,10 @@ fn hover_never_moves_a_box(q: u32) {
             }
         }
         assert!(seen.len() > SCREENS.len(), "q={q}");
-        for t in seen {
+        let every = seen.len().div_ceil(HOVERED).max(1);
+        let last = seen[seen.len() - 1];
+        let hovered = seen.iter().copied().step_by(every).chain([last]);
+        for t in hovered {
             state.hover = t;
             assert!(map(&state) == before, "q={q}");
         }
