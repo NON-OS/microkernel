@@ -83,3 +83,7 @@ mod phys_own_frames_tests;
 /// An MMIO access is made under the lock it was checked under.
 #[path = "mmio_hold_tests.rs"]
 mod mmio_hold_tests;
+
+/// No PERM_COW mapping before a share count; an uncleared frame is not used as cleared.
+#[path = "cow_refused_tests.rs"]
+mod cow_refused_tests;

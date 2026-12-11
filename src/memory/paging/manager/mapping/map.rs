@@ -61,6 +61,16 @@ impl PagingManager {
             return Err(PagingError::NotInitialized);
         }
 
+        /*
+         * Copy-on-write shares one frame between spaces, and nothing counts
+         * its holders yet: the CoW fault replaces the shared leaf without
+         * releasing it and teardown frees every leaf, so two exits would
+         * free the frame twice. No such mapping is made until a share count
+         * exists.
+         */
+        if permissions.contains(PagePermissions::COW) {
+            return Err(PagingError::PermissionDenied);
+        }
         if permissions.is_wx_violation() {
             return Err(PagingError::WXViolation);
         }

@@ -35,8 +35,12 @@ pub fn allocate_zeroed_frame() -> Option<PhysAddr> {
     let frame = allocate_frame()?;
     // SAFETY: the frame was allocated just now and is not yet named anywhere
     // else, so it is this function to clear.
-    unsafe { super::zero::zero_frame(frame) };
-    Some(frame)
+    if unsafe { super::zero::zero_frame(frame) } {
+        return Some(frame);
+    }
+    // Outside the directmap it could not be cleared: it goes back unused.
+    let _ = deallocate_frame(frame);
+    None
 }
 
 /// Free the frame holding `addr`, zeroed. Callers pass an address inside the
