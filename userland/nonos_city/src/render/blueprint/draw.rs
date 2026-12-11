@@ -28,7 +28,7 @@ use super::super::scene::blocks;
 use super::ink::*;
 use super::state_of;
 use crate::world::layout::{
-    block_origin, AGORA_BLOCK, BLOCK, HALL_BLOCK, HARBOUR_BLOCK, KERNEL_BLOCK, PLANT_BLOCK,
+    block_origin, AGORA_BLOCK, BLOCK, HALL_BLOCK, HARBOUR_BLOCK, KERNEL_BLOCK, PLANT_BLOCK, PLOTS,
 };
 use crate::world::City;
 
@@ -63,7 +63,7 @@ fn ground(f: &mut Frame, cam: &Camera, blocks: u32) {
 
 /// A prism at `(cx, cy)`, `a` half wide and `h` tall, filled so what is
 /// behind it is hidden, then outlined in `c`.
-fn prism(f: &mut Frame, (cx, cy, a): (i32, i32, i32), h: i32, c: u32) {
+pub(super) fn prism(f: &mut Frame, (cx, cy, a): (i32, i32, i32), h: i32, c: u32) {
     let b = a / 2;
     for dx in -a..a {
         let half = dx.abs() / 2;
@@ -97,16 +97,27 @@ fn floor_lines(f: &mut Frame, (cx, cy, a): (i32, i32, i32), shown: i32, fp: i32,
 /// camera `cam`.
 pub fn draw(city: &City, now: u64, f: &mut Frame, cam: &Camera) {
     ground(f, cam, blocks(city));
+    // Back to front, the landmarks among the buildings by the model look
+    // depth: a landmark counts as the far plots of its block.
+    let landmark = |b: u32| {
+        let (bx, by) = block_origin(b);
+        (bx + by + PLOTS, usize::MAX - b as usize)
+    };
     let mut order: Vec<(i32, usize)> = (0..city.buildings.len())
         .map(|id| {
             let b = &city.buildings[id];
             let (bx, by) = block_origin(city.districts[b.district].block);
             (bx + by + b.tile.0 + b.tile.1, id)
         })
+        .chain(super::landmarks::BLOCKS.into_iter().map(landmark))
         .collect();
     order.sort_unstable();
     let fp = floor_px(cam);
     for (_, id) in order {
+        if id >= city.buildings.len() {
+            super::landmarks::draw(f, cam, city, (usize::MAX - id) as u32);
+            continue;
+        }
         let b = &city.buildings[id];
         let at = base(cam, city, id);
         let h = shown(cam, b, now);

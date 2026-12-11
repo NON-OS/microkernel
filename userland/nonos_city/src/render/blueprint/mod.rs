@@ -22,6 +22,7 @@
 
 mod draw;
 mod ink;
+mod landmarks;
 mod state;
 
 pub use draw::draw;
