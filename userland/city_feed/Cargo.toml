@@ -1,0 +1,27 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# A host tool that writes NEVL event logs (abi/event_log.md) from what
+# really happened on a development machine: the commits of a repository, its
+# tree, and cargo test runs. The city replays what it writes; until the
+# agent loop emits its own records, this is where agent and test
+# records come from.
+[package]
+name = "city_feed"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "city_feed"
+path = "src/main.rs"
+
+[dependencies]
+nonos_eventlog = { path = "../nonos_eventlog" }
+
+[package.metadata.nonos]
+test-lane = true

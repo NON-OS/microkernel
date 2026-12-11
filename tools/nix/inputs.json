@@ -5612,7 +5612,13 @@
  },
  "userland/city_feed": {
   "exclude": [],
-  "include": [],
+  "include": [
+   ".cargo",
+   "abi/event_log.toml",
+   "userland/city_feed",
+   "userland/nonos_eventlog",
+   "userland/nonos_hash"
+  ],
   "md": [],
   "signed": []
  },
