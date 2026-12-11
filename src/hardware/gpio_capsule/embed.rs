@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// The GPIO controller capsule image and its sealed trust files, present
-// only in a build that turns the feature on; the files come from the
-// the signing step of the owner.
+//! The GPIO controller capsule image and its sealed trust files, present
+//! only in a build that turns the feature on; the files come from the
+//! the signing step of owner.
 
 #[cfg(feature = "nonos-capsule-driver-gpio")]
 pub(super) const DRIVER_GPIO_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(

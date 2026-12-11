@@ -14,13 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * `MkDataRemove(name_ptr, name_len)`: take an imported file off the data
- * volume, with its record. StreamImport, the right that brings one in, is
- * the right that takes one out. A download put down part way goes too.
- * 0; ENOENT when nothing is there, EBUSY while a stream is feeding the
- * name, EPERM for a record or a mark.
- */
+//! `MkDataRemove(name_ptr, name_len)`: take an imported file off the data
+//! volume, with its record. StreamImport, the right that brings one in, is
+//! the right that takes one out. A download put down part way goes too.
+//! 0; ENOENT when nothing is there, EBUSY while a stream is feeding the
+//! name, EPERM for a record or a mark.
 
 use super::super::errnos::ERRNO_PERM;
 use super::errno::errno;

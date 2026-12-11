@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Liveness tick + cooperative yield. Each round walks the lifecycle
-// registry; capsules that exited are observed `Dead` on the next IPC.
+//! Liveness tick + cooperative yield. Each round walks the lifecycle
+//! registry; capsules that exited are observed `Dead` on the next IPC.
 
 #[cfg(feature = "microkernel-setup-wizard")]
 mod after_install;

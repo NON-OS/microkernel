@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * The one streamed import in flight: whose it is, what it must become, and
- * how far it has come. It lives in memory between the calls that feed it;
- * its last saved mark on the volume is what outlives a reboot.
- */
+//!
+//! The one streamed import in flight: whose it is, what it must become, and
+//! how far it has come. It lives in memory between the calls that feed it;
+//! its last saved mark on the volume is what outlives a reboot.
+//!
 
 use spin::Mutex;
 

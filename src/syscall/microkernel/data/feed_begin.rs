@@ -14,14 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * `MkDataFeedBegin(name, len, sha256, bytes, probe)`: begin feeding the file
- * `name`, `bytes` long with the SHA-256 the caller names, into the data
- * volume, or take up the stream for it where it stopped. Returns the byte to
- * feed from; EALREADY when the file was imported and verified before. With
- * `probe` 1 it only says where a stream would start and holds nothing.
- * Needs StreamImport, which the model fetcher and nonos.prove hold.
- */
+//! `MkDataFeedBegin(name, len, sha256, bytes, probe)`: begin feeding the file
+//! `name`, `bytes` long with the SHA-256 the caller names, into the data
+//! volume, or take up the stream for it where it stopped. Returns the byte to
+//! feed from; EALREADY when the file was imported and verified before. With
+//! `probe` 1 it only says where a stream would start and holds nothing.
+//! Needs StreamImport, which the model fetcher and nonos.prove hold.
 
 use super::super::errnos::{ERRNO_ALREADY, ERRNO_FAULT, ERRNO_INVAL, ERRNO_PERM};
 use super::feed_errno::feed_errno;

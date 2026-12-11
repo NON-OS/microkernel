@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* Running the model fetcher for the caller, as a tool capsule runs: through
- * the verified path, parented to the caller so it drains the fetcher
- * output and can stop it, with `argv` (NUL-separated words) as its argv.
- * Its caps are those of its Capsule.mk; no FileSystem, so it reads nothing on disk. */
+//! Running the model fetcher for the caller, as a tool capsule runs: through
+//! the verified path, parented to the caller so it drains the fetcher
+//! output and can stop it, with `argv` (NUL-separated words) as its argv.
+//! Its caps are those of its Capsule.mk; no FileSystem, so it reads nothing on disk.
 
 use alloc::string::String;
 use alloc::vec::Vec;

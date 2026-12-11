@@ -14,17 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// x2APIC register access for the local-APIC surface, and the choice of mode.
-// In x2APIC mode the MMIO window is disabled and the registers are
-// model-specific registers: MSR = 0x800 + (offset >> 4).
-//
-// The mode is the firmware unless the machine forces another. Real UEFI
-// firmware frequently hands off in x2APIC already, and that is kept: leaving
-// x2APIC would need a pass through the disabled state, and a part with an id
-// above 0xFE needs x2APIC anyway. The one switch made here is the other way:
-// firmware left xAPIC but the MADT lists an id xAPIC cannot address, and the
-// part supports x2APIC. Then the boot CPU moves to x2APIC (a legal direct
-// transition, SDM 10.12.5) so every CPU can be reached.
+//! x2APIC register access for the local-APIC surface, and the choice of mode.
+//! In x2APIC mode the MMIO window is disabled and the registers are
+//! model-specific registers: MSR = 0x800 + (offset >> 4).
+//!
+//! The mode is the firmware unless the machine forces another. Real UEFI
+//! firmware frequently hands off in x2APIC already, and that is kept: leaving
+//! x2APIC would need a pass through the disabled state, and a part with an id
+//! above 0xFE needs x2APIC anyway. The one switch made here is the other way:
+//! firmware left xAPIC but the MADT lists an id xAPIC cannot address, and the
+//! part supports x2APIC. Then the boot CPU moves to x2APIC (a legal direct
+//! transition, SDM 10.12.5) so every CPU can be reached.
 
 use core::sync::atomic::Ordering;
 

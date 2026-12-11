@@ -14,14 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
-/*
- * `MkAppUninstall(listing_ptr, listing_len)`: ask for a Linux package the
- * Store installed to be taken away. The personality removes the files its
- * install recorded; MkAppInstallStatus follows it (5 removing, 6 removed).
- * AppInstall, the right to ask for a package, is the right to ask for it
- * gone: neither hosts anything.
- */
+//! `MkAppUninstall(listing_ptr, listing_len)`: ask for a Linux package the
+//! Store installed to be taken away. The personality removes the files its
+//! install recorded; MkAppInstallStatus follows it (5 removing, 6 removed).
+//! AppInstall, the right to ask for a package, is the right to ask for it
+//! gone: neither hosts anything.
 
 use crate::syscall::microkernel::errnos::{ERRNO_BUSY, ERRNO_INVAL};
 

@@ -14,14 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * The VMware backdoor: `in eax, dx` on its port with the magic in EAX
- * and the command in ECX, four registers back. A guest driver reaches it
- * for the absolute pointer alone. Any other command (the RPC channel, the
- * clipboard, the host time and its guest info) carries data between the
- * guest and the host, which no capsule sends unless the user opts in, so
- * it is refused here rather than filtered in a driver.
- */
+//! The VMware backdoor: `in eax, dx` on its port with the magic in EAX
+//! and the command in ECX, four registers back. A guest driver reaches it
+//! for the absolute pointer alone. Any other command (the RPC channel, the
+//! clipboard, the host time and its guest info) carries data between the
+//! guest and the host, which no capsule sends unless the user opts in, so
+//! it is refused here rather than filtered in a driver.
 
 use super::vendor::Hypervisor;
 

@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Hand off to the arch-local primitive. aarch64 and riscv64 will
-// land here through the Arch trait once M-ARCH-1 ships.
+//! Hand off to the arch-local primitive. aarch64 and riscv64 will
+//! land here through the Arch trait once M-ARCH-1 ships.
 
 #[cfg(target_arch = "x86_64")]
 pub(super) fn clear_low_half() -> Result<(), &'static str> {

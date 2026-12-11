@@ -14,13 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * What a write from outside the import path may not touch: a record, a
- * mark, a file that has a record, or a name a stream is still coming to.
- * Checked under the same lock the write then takes, so no import can land
- * between the check and the write, and a file written through the VFS
- * never passes for one the kernel verified.
- */
+//! What a write from outside the import path may not touch: a record, a
+//! mark, a file that has a record, or a name a stream is still coming to.
+//! Checked under the same lock the write then takes, so no import can land
+//! between the check and the write, and a file written through the VFS
+//! never passes for one the kernel verified.
 
 use super::super::error::VolumeError;
 use super::name::{is_kept, mark_of, record_of};

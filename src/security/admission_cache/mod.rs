@@ -14,24 +14,22 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * Verify once per boot, not once per spawn.
- *
- * Signature verification and STARK verification are pure functions of
- * their inputs. This remembers the inputs of each one that returned
- * true, as a BLAKE3 key over every byte the verifier read, and answers
- * true again for exactly those bytes. Everything around the verifiers
- * still runs on every spawn: decoding, the revocation lists, the validity
- * windows, the ceiling, the namespace and endpoint checks, and the
- * measurement of the image, which is part of every attestation key, so
- * a changed image misses. A changed trust anchor or root is a different
- * public key or root in the key and misses too; `forget_all` also runs
- * whenever the enrolled roots change.
- *
- * Only acceptances are kept, in RAM, a bounded number, oldest out first.
- * A refusal is never remembered, so a remembered key can only ever turn a
- * verify the kernel already passed into the same answer.
- */
+//! Verify once per boot, not once per spawn.
+//!
+//! Signature verification and STARK verification are pure functions of
+//! their inputs. This remembers the inputs of each one that returned
+//! true, as a BLAKE3 key over every byte the verifier read, and answers
+//! true again for exactly those bytes. Everything around the verifiers
+//! still runs on every spawn: decoding, the revocation lists, the validity
+//! windows, the ceiling, the namespace and endpoint checks, and the
+//! measurement of the image, which is part of every attestation key, so
+//! a changed image misses. A changed trust anchor or root is a different
+//! public key or root in the key and misses too; `forget_all` also runs
+//! whenever the enrolled roots change.
+//!
+//! Only acceptances are kept, in RAM, a bounded number, oldest out first.
+//! A refusal is never remembered, so a remembered key can only ever turn a
+//! verify the kernel already passed into the same answer.
 
 mod key;
 mod table;

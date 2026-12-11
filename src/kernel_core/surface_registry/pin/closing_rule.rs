@@ -14,13 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * An exiting process surfaces between keep_at_exit and the slot release
- * (K15b), pure. keep_at_exit decided which frames to keep from the attach
- * records it saw; an attach after it, before release_owned_by_pid dropped
- * the slots, mapped frames the exit then freed. From keep_at_exit on, those
- * surfaces refuse every attach. Proven in kernel_proofs::surface_closing.
- */
+//! An exiting process surfaces between keep_at_exit and the slot release
+//! (K15b), pure. keep_at_exit decided which frames to keep from the attach
+//! records it saw; an attach after it, before release_owned_by_pid dropped
+//! the slots, mapped frames the exit then freed. From keep_at_exit on, those
+//! surfaces refuse every attach. Proven in kernel_proofs::surface_closing.
 
 extern crate alloc;
 

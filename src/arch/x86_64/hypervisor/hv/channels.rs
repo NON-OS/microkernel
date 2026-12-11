@@ -14,26 +14,24 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * The VMBus channels as the kernel knows them, learnt from the host
- * offers as they pass, never from the core. A channel connection id and
- * interface come from its offer.
- *
- * The core gives a channel to a driver by naming a relid the host offered
- * and has not withdrawn (`bind`). From then on the channel is that of its driver:
- * - the driver posts that the messages of the channel, and only that channel
- *   (`target`): GPADLs over pages held on its record, the open, the close,
- *   the teardowns;
- * - the answers of the host for it come to the queue of the driver
- *   (`take_host_message` route), not to the core;
- * - the core can no longer reach the channel at all.
- *
- * A GPADL is tied to its channel from its header until the host says it is
- * gone (GPADL_TORNDOWN, or a failed GPADL_CREATED). While one is tied, the
- * host may write the pages of the channel. So when the driver lets go, its pages
- * are kept and the kernel itself closes the channel and tears its GPADLs
- * down (`release`). Pure: kernel proofs run it.
- */
+//! The VMBus channels as the kernel knows them, learnt from the host
+//! offers as they pass, never from the core. A channel connection id and
+//! interface come from its offer.
+//!
+//! The core gives a channel to a driver by naming a relid the host offered
+//! and has not withdrawn (`bind`). From then on the channel is that of its driver:
+//! - the driver posts that the messages of the channel, and only that channel
+//!   (`target`): GPADLs over pages held on its record, the open, the close,
+//!   the teardowns;
+//! - the answers of the host for it come to the queue of the driver
+//!   (`take_host_message` route), not to the core;
+//! - the core can no longer reach the channel at all.
+//!
+//! A GPADL is tied to its channel from its header until the host says it is
+//! gone (GPADL_TORNDOWN, or a failed GPADL_CREATED). While one is tied, the
+//! host may write the pages of the channel. So when the driver lets go, its pages
+//! are kept and the kernel itself closes the channel and tears its GPADLs
+//! down (`release`). Pure: kernel proofs run it.
 
 /// Channels kept at once; the core keeps as many.
 pub(super) const MAX_CHANNELS: usize = 64;

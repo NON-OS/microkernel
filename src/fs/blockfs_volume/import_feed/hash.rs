@@ -14,12 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * SHA-256 (FIPS 180-4) that can be put down and picked up. Its whole state
- * is the eight words after the last full block, the count of bytes taken and
- * the block still filling, so a stream cut by a reboot hashes on from its
- * last saved state. The compression is the `sha2` crate.
- */
+//! SHA-256 (FIPS 180-4) that can be put down and picked up. Its whole state
+//! is the eight words after the last full block, the count of bytes taken and
+//! the block still filling, so a stream cut by a reboot hashes on from its
+//! last saved state. The compression is the `sha2` crate.
 
 use sha2::compress256;
 use sha2::digest::generic_array::GenericArray;

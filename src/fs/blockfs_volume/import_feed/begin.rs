@@ -14,11 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * Beginning a fed import, or taking one up again: from the stream in memory
- * when its owner has gone, from its mark on the volume after a reboot, or
- * from nothing. A probe says where one would start and holds nothing. A
- * record or mark name is never streamed: the kernel writes every one. */
+//! Beginning a fed import, or taking one up again: from the stream in memory
+//! when its owner has gone, from its mark on the volume after a reboot, or
+//! from nothing. A probe says where one would start and holds nothing. A
+//! record or mark name is never streamed: the kernel writes every one.
 
 use super::super::import_guard::is_kept;
 use super::super::import_record::recorded;

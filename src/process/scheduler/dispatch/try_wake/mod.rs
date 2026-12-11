@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* Waking a sleeper from interrupt context without waiting on its state. */
+//! Waking a sleeper from interrupt context without waiting on its state.
 
 mod deferred;
 mod now;

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* The Hyper-V MSRs the SynIC needs, and the values written to them. */
+//! The Hyper-V MSRs the SynIC needs, and the values written to them.
 
 pub(super) const MSR_GUEST_OS_ID: u32 = 0x4000_0000;
 pub(super) const MSR_HYPERCALL: u32 = 0x4000_0001;

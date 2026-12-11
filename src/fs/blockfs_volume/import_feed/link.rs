@@ -14,13 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * A finished stream linked under its name and recorded as verified, but only
- * when what the volume gives back hashes to the pin. Anything that fails
- * after the name is taken takes the name and its record away again, so no
- * empty or unverified file blocks the name, and the mark, left in place,
- * lets the next finish link it again.
- */
+//! A finished stream linked under its name and recorded as verified, but only
+//! when what the volume gives back hashes to the pin. Anything that fails
+//! after the name is taken takes the name and its record away again, so no
+//! empty or unverified file blocks the name, and the mark, left in place,
+//! lets the next finish link it again.
 
 use super::super::error::VolumeError;
 use super::super::hex::{as_str, hex32};

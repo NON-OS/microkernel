@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Kernel-side mirror of `userland/capsule_entropy/src/protocol/*`.
-// Bit-for-bit identical layout: a reply that drifted fails to decode, and
-// ask::poll drops it.
+//! Kernel-side mirror of `userland/capsule_entropy/src/protocol/*`.
+//! Bit-for-bit identical layout: a reply that drifted fails to decode, and
+//! ask::poll drops it.
 
 use alloc::vec::Vec;
 

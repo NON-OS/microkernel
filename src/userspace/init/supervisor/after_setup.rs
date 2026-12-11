@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * Starting the desktop once first-boot setup has ended. Setup answer
- * decides: Install hands the whole screen to the installer and starts no
- * desktop, on any boot. On an install boot, where the boot menu asked for
- * the installer, no answer at all does the same; Amnesic is respected and
- * the desktop starts.
- */
+//!
+//! Starting the desktop once first-boot setup has ended. Setup answer
+//! decides: Install hands the whole screen to the installer and starts no
+//! desktop, on any boot. On an install boot, where the boot menu asked for
+//! the installer, no answer at all does the same; Amnesic is respected and
+//! the desktop starts.
+//!
 
 use crate::userspace::capsule_setup_wizard::{ended, Ended};
 

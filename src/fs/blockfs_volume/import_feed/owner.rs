@@ -14,10 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * Whether the owner of a stream still runs. A stream whose owner is gone is
- * taken over by the next process that begins one, from where it was left.
- */
+//! Whether the owner of a stream still runs. A stream whose owner is gone is
+//! taken over by the next process that begins one, from where it was left.
 
 use crate::process::ProcessState;
 

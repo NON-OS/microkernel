@@ -14,12 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * What a refused call costs a native capsule: the call outside what its
- * signed manifest declares ends it; a call inside that, refused because the
- * boot profile withheld a bit, an optional bit was not granted or a bit was
- * revoked, is EPERM, as is every refusal of a process with no manifest.
- */
+//! What a refused call costs a native capsule: the call outside what its
+//! signed manifest declares ends it; a call inside that, refused because the
+//! boot profile withheld a bit, an optional bit was not granted or a bit was
+//! revoked, is EPERM, as is every refusal of a process with no manifest.
 
 mod line;
 mod verdict;

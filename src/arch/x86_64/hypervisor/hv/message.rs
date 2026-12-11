@@ -14,11 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * A SynIC message slot (TLFS 11.10): 256 bytes, a 16-byte header (type,
- * payload size, flags with MessagePending in bit 0, reserved, origin) and
- * up to 240 bytes of payload. A slot whose type is zero is free.
- */
+//! A SynIC message slot (TLFS 11.10): 256 bytes, a 16-byte header (type,
+//! payload size, flags with MessagePending in bit 0, reserved, origin) and
+//! up to 240 bytes of payload. A slot whose type is zero is free.
 
 pub const MESSAGE_BYTES: usize = 256;
 pub(super) const HEADER_BYTES: usize = 16;

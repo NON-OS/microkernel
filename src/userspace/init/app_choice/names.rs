@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* Which switch covers a capsule, by each name it is started under. */
+//! Which switch covers a capsule, by each name it is started under.
 
 use super::bits::{BROWSER, CALCULATOR, EDITOR, FILES, LINUX, MEDIA, STORE, WALLET};
 use super::gate::is_off;
@@ -55,6 +55,5 @@ pub(crate) fn linux_off() -> bool {
 
 /* A tool a terminal runs: `linux`, Qwen and its model fetcher need the personality. */
 pub(crate) fn tool_off(name: &[u8]) -> bool {
-    matches!(name, b"tool.linux" | b"tool.qwen" | b"tool.model-fetch")
-        && is_off(LINUX)
+    matches!(name, b"tool.linux" | b"tool.qwen" | b"tool.model-fetch") && is_off(LINUX)
 }

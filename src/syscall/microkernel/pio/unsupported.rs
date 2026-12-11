@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Non-x86 fail-closed for the PIO syscalls. The instruction class
-// does not exist on aarch64/riscv64, so every call returns -ENOSYS.
+//! Non-x86 fail-closed for the PIO syscalls. The instruction class
+//! does not exist on aarch64/riscv64, so every call returns -ENOSYS.
 
 use super::super::errnos::ERRNO_NOSYS;
 

@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Service support kept in the kernel.
-//
-// This module is limited to capability bits, capsule liveness state,
-// and the endpoint registry used by kernel-side IPC clients. Service
-// implementations run as userland capsules; the old in-kernel client,
-// server, protocol, and *_engine framework has been removed.
+//! Service support kept in the kernel.
+//!
+//! This module is limited to capability bits, capsule liveness state,
+//! and the endpoint registry used by kernel-side IPC clients. Service
+//! implementations run as userland capsules; the old in-kernel client,
+//! server, protocol, and *_engine framework has been removed.
 
 pub mod caps;
 pub mod lifecycle;

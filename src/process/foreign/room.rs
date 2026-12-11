@@ -14,21 +14,21 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * How many guests, threads included, one supervisor may hold at once.
- *
- * Every guest and every guest thread is a kernel process with a pid and a
- * kernel stack, and nothing counted them: a supervisor could create them
- * until the pid space or the kernel heap ran out, for every capsule on the
- * machine. The Linux personality now holds each family to 512 tasks, but the
- * kernel cannot rely on a supervisor to hold itself. One supervisor now holds
- * at most MAX_GUESTS; past that a spawn, fork or thread is EAGAIN, as Linux
- * answers a fork past RLIMIT_NPROC. A guest leaves the count in its own
- * teardown, so ended guests free their places at once. The check comes
- * before the process is made; two calls racing from one supervisor threads
- * can pass it together, so the bound is the ceiling plus that supervisor
- * thread count, never unbounded.
- */
+//!
+//! How many guests, threads included, one supervisor may hold at once.
+//!
+//! Every guest and every guest thread is a kernel process with a pid and a
+//! kernel stack, and nothing counted them: a supervisor could create them
+//! until the pid space or the kernel heap ran out, for every capsule on the
+//! machine. The Linux personality now holds each family to 512 tasks, but the
+//! kernel cannot rely on a supervisor to hold itself. One supervisor now holds
+//! at most MAX_GUESTS; past that a spawn, fork or thread is EAGAIN, as Linux
+//! answers a fork past RLIMIT_NPROC. A guest leaves the count in its own
+//! teardown, so ended guests free their places at once. The check comes
+//! before the process is made; two calls racing from one supervisor threads
+//! can pass it together, so the bound is the ceiling plus that supervisor
+//! thread count, never unbounded.
+//!
 
 pub(crate) const MAX_GUESTS: usize = 1024;
 

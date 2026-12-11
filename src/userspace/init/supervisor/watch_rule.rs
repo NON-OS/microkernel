@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * Which capsules init restarts when they end. These are the services the
- * rest of the system reaches by name: when one ended, nothing started it
- * again, so a single crash in net.sockets left the machine without a
- * network, in vfs without files, and in the compositor without a screen,
- * until a reboot. Drivers are not here: a driver exits on purpose when its
- * device is absent and retries its own bring-up. Apps, setup, the installer
- * and the Linux personality are not here either: each ends on purpose.
- */
+//!
+//! Which capsules init restarts when they end. These are the services the
+//! rest of the system reaches by name: when one ended, nothing started it
+//! again, so a single crash in net.sockets left the machine without a
+//! network, in vfs without files, and in the compositor without a screen,
+//! until a reboot. Drivers are not here: a driver exits on purpose when its
+//! device is absent and retries its own bring-up. Apps, setup, the installer
+//! and the Linux personality are not here either: each ends on purpose.
+//!
 
 /// The lifecycle names, as the spawn plan registers them.
 pub(crate) const WATCHED: &[&str] = &[

@@ -14,12 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * The names the import path keeps beside a file it brought in: the record
- * of the digest it was verified against, `<name>.sha256`, and the mark of
- * a stream still coming, `<name>.partial`. Only the import path makes,
- * changes or removes one. Pure, so the host tests the very same source.
- */
+//! The names the import path keeps beside a file it brought in: the record
+//! of the digest it was verified against, `<name>.sha256`, and the mark of
+//! a stream still coming, `<name>.partial`. Only the import path makes,
+//! changes or removes one. Pure, so the host tests the very same source.
 
 use alloc::vec::Vec;
 

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* The handle a shell names an app by, as the app it queues, and back. */
+//! The handle a shell names an app by, as the app it queues, and back.
 
 use super::queue::PendingApp;
 

@@ -13,13 +13,17 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-/* The order `reclaim` runs in (orphans.rs), pure: the orphans with GATE
- * held, GATE let go, then the held DMA grants, which take GATE themselves.
- * GATE is a spin lock, and a spin lock taken twice on one CPU never opens.
- * kernel_proofs::dma_surface::reclaim. */
+//! The order `reclaim` runs in (orphans.rs), pure: the orphans with GATE
+//! held, GATE let go, then the held DMA grants, which take GATE themselves.
+//! GATE is a spin lock, and a spin lock taken twice on one CPU never opens.
+//! kernel_proofs::dma_surface::reclaim.
 
 /// `orphans` under the guard `lock` gives, that guard dropped, then `dma`.
-pub(crate) fn reclaim_in<G>(lock: impl FnOnce() -> G, orphans: impl FnOnce(&G), dma: impl FnOnce()) {
+pub(crate) fn reclaim_in<G>(
+    lock: impl FnOnce() -> G,
+    orphans: impl FnOnce(&G),
+    dma: impl FnOnce(),
+) {
     let guard = lock();
     orphans(&guard);
     drop(guard);

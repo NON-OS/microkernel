@@ -14,10 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * One bit per app setup may turn off; a set bit is off. The same bits as
- * nonos_policy_proto::apps, which setup and the desktop shell read.
- */
+//! One bit per app setup may turn off; a set bit is off. The same bits as
+//! nonos_policy_proto::apps, which setup and the desktop shell read.
 
 pub(crate) const BROWSER: u32 = 1 << 0;
 pub(crate) const WALLET: u32 = 1 << 1;

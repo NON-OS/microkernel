@@ -14,13 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * Ending a fed import. Put down, it keeps its mark for later. Finished, it
- * becomes the file only if every byte came, the SHA-256 of what was sealed
- * is the digest named at the start, and so is that of every byte read back
- * from the volume; on a mismatch the stream and its mark are discarded, and
- * its sealed blocks stay allocated, as the volume only allocates forward.
- */
+//! Ending a fed import. Put down, it keeps its mark for later. Finished, it
+//! becomes the file only if every byte came, the SHA-256 of what was sealed
+//! is the digest named at the start, and so is that of every byte read back
+//! from the volume; on a mismatch the stream and its mark are discarded, and
+//! its sealed blocks stay allocated, as the volume only allocates forward.
 
 use super::super::error::VolumeError;
 use super::super::hex::{as_str, hex32};

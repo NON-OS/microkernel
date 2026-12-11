@@ -14,11 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * Messages taken out of the SynIC slot and not yet read by the VMBus core.
- * Taking them on VP 0 is what frees the slot and lets the host send the
- * next; the core reads them from here on whichever CPU it runs.
- */
+//! Messages taken out of the SynIC slot and not yet read by the VMBus core.
+//! Taking them on VP 0 is what frees the slot and lets the host send the
+//! next; the core reads them from here on whichever CPU it runs.
 
 use super::message::MESSAGE_BYTES;
 

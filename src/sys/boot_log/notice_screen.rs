@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * A notice band across the top of the framebuffer, for a boot that stops on
- * purpose and must say why on the panel: the on-screen log is off by default
- * and a machine may have no serial console, so this is the one line a person
- * is sure to see. No allocation, no locks, every pixel write bounds-checked.
- */
+//!
+//! A notice band across the top of the framebuffer, for a boot that stops on
+//! purpose and must say why on the panel: the on-screen log is off by default
+//! and a machine may have no serial console, so this is the one line a person
+//! is sure to see. No allocation, no locks, every pixel write bounds-checked.
+//!
 
 use super::draw::{fill_rect, scale};
 use super::panic_screen::draw_text;

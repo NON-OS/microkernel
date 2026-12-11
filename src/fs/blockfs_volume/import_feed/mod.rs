@@ -14,13 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * An import fed by its caller, chunk by chunk, instead of read from the
- * disk plan: the kernel seals and hashes each chunk as it arrives, so the
- * file is never whole in memory, and links it under its name only when the
- * SHA-256 of everything sealed is the digest named at the start. Progress
- * is marked on the volume, so a cut stream goes on where it stopped.
- */
+//! An import fed by its caller, chunk by chunk, instead of read from the
+//! disk plan: the kernel seals and hashes each chunk as it arrives, so the
+//! file is never whole in memory, and links it under its name only when the
+//! SHA-256 of everything sealed is the digest named at the start. Progress
+//! is marked on the volume, so a cut stream goes on where it stopped.
 
 mod begin;
 mod error;

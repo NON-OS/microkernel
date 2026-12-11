@@ -14,11 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * Where a fed import starts on the volume: after its mark when one is kept
- * for this very file, from nothing otherwise, and only when the volume has
- * room for the rest.
- */
+//! Where a fed import starts on the volume: after its mark when one is kept
+//! for this very file, from nothing otherwise, and only when the volume has
+//! room for the rest.
 
 use super::super::error::VolumeError;
 use super::super::state::VOLUME;

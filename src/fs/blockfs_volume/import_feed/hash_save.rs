@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* A hash in flight as bytes and back, for the mark of a stream on the volume. */
+//! A hash in flight as bytes and back, for the mark of a stream on the volume.
 
 use alloc::vec::Vec;
 

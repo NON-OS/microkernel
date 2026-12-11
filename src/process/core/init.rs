@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Process-subsystem bring-up. Initializes the process table and
-// related kernel state only. Userspace `init` is created exactly
-// once in `microkernel_main`; creating it here too would be a
-// duplicate and would also force address-space allocation before
-// the paging manager is wired up.
+//! Process-subsystem bring-up. Initializes the process table and
+//! related kernel state only. Userspace `init` is created exactly
+//! once in `microkernel_main`; creating it here too would be a
+//! duplicate and would also force address-space allocation before
+//! the paging manager is wired up.
 
 use super::table::{CURRENT_PID, PROCESS_TABLE};
 use core::sync::atomic::Ordering;

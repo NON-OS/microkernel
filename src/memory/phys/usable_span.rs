@@ -11,13 +11,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * The usable regions of the boot memory map laid over the span the frame
- * allocator manages. What lies between them is holes, MMIO windows and
- * firmware; what they cover is the RAM of the machine. On a q35 guest with
- * 4 GiB the span runs to 6 GiB around a 2 GiB PCI hole, so the span is
- * not the memory.
- */
+//!
+//! The usable regions of the boot memory map laid over the span the frame
+//! allocator manages. What lies between them is holes, MMIO windows and
+//! firmware; what they cover is the RAM of the machine. On a q35 guest with
+//! 4 GiB the span runs to 6 GiB around a 2 GiB PCI hole, so the span is
+//! not the memory.
+//!
 
 use super::constants::{align_down, align_up, PAGE_SIZE_U64};
 

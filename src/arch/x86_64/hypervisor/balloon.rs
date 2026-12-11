@@ -14,15 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * A memory balloon the host offers and this kernel leaves alone. Ballooning
- * hands guest memory back to the host on request, and a host that can size
- * a guest memory and read its free page reports learns how the guest
- * runs; whether NONOS ever lends memory that way is the maintainers' decision,
- * so the safe default is off: no driver binds the device, VirtualBox
- * balloon events are filtered out by its guest driver, and VMBus offers no
- * dynamic memory channel here. The boot line says so when a balloon exists.
- */
+//! A memory balloon the host offers and this kernel leaves alone. Ballooning
+//! hands guest memory back to the host on request, and a host that can size
+//! a guest memory and read its free page reports learns how the guest
+//! runs; whether NONOS ever lends memory that way is the maintainers' decision,
+//! so the safe default is off: no driver binds the device, VirtualBox
+//! balloon events are filtered out by its guest driver, and VMBus offers no
+//! dynamic memory channel here. The boot line says so when a balloon exists.
 
 const VIRTIO_VENDOR: u16 = 0x1AF4;
 /// virtio-balloon: transitional and modern device ids.

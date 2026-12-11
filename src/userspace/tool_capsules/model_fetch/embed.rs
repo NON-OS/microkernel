@@ -14,11 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * The ELF of the model fetcher, identity certificate, signed manifest and
- * attestation trailer, baked at build time. Empty when the feature is off,
- * so the run below refuses by name and spawns nothing.
- */
+//! The ELF of the model fetcher, identity certificate, signed manifest and
+//! attestation trailer, baked at build time. Empty when the feature is off,
+//! so the run below refuses by name and spawns nothing.
 
 #[cfg(feature = "nonos-capsule-model-fetch")]
 pub(super) const ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(

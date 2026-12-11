@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* A the refusal of fed import as the errno a caller sees. */
+//! The refusal of a fed import as the errno a caller sees.
 
 use super::super::errnos::{ERRNO_BUSY, ERRNO_FBIG, ERRNO_INPROGRESS, ERRNO_INVAL, ERRNO_NOSPC};
 use super::errno::errno;

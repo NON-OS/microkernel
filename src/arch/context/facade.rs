@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Arch-neutral PCB->user dispatcher. The scheduler calls this; each
-// arch `context::switch_*_pcb` does the real work (kernel stack
-// install, address space, FPU, eret/sret/iretq). Helpers do not return
-// on the user-entry / resume paths; the kernel-thread resume path on
-// x86 returns normally.
+//! Arch-neutral PCB->user dispatcher. The scheduler calls this; each
+//! arch `context::switch_*_pcb` does the real work (kernel stack
+//! install, address space, FPU, eret/sret/iretq). Helpers do not return
+//! on the user-entry / resume paths; the kernel-thread resume path on
+//! x86 returns normally.
 
 pub fn switch_to_user_pcb(pid: u32) {
     #[cfg(target_arch = "x86_64")]

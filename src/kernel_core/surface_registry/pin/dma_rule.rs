@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* The frames of a DMA run are the broker: exit_owned.rs takes them
- * off an orphan per-page free list. Pure: kernel_proofs::dma_surface. */
+//! The frames of a DMA run are the broker: exit_owned.rs takes them
+//! off an orphan per-page free list. Pure: kernel_proofs::dma_surface.
 
 extern crate alloc;
 

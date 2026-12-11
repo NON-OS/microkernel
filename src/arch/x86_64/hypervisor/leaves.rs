@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* The CPUID words detection reads, gathered so classification stays pure. */
+//! The CPUID words detection reads, gathered so classification stays pure.
 
 /// First leaf of the range Intel and AMD reserve for hypervisors.
 pub const LEAF_BASE: u32 = 0x4000_0000;

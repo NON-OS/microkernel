@@ -14,12 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * The SHA-256 of a streamed file as the volume holds it, read back from its
- * sealed blocks. A stream taken up from a mark hashed its first bytes in an
- * earlier boot; what is recorded as verified is the digest of every byte
- * the volume now gives back, hashed here, never a state carried over.
- */
+//! The SHA-256 of a streamed file as the volume holds it, read back from its
+//! sealed blocks. A stream taken up from a mark hashed its first bytes in an
+//! earlier boot; what is recorded as verified is the digest of every byte
+//! the volume now gives back, hashed here, never a state carried over.
 
 use alloc::vec;
 use sha2::{Digest, Sha256};

@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Canonical memory authority. Owns physical/virtual memory, paging,
-// MMU, KASLR, encryption, hardening, secure memory, DMA, frame
-// allocator, and unified VM init. The unified entry points are
-// `crate::memory::unified::{init_all_memory_subsystems, init_unified_vm}`.
-// The live global allocator is `crate::memory::heap::manager::globals`.
-//
-// `nonos_*` aliases are retained because external consumers still
-// resolve through them (drivers/i2c, storage/{ahci,nvme}, smp/init).
-// Dropping the prefixed aliases is a later narrowing pass.
+//! Canonical memory authority. Owns physical/virtual memory, paging,
+//! MMU, KASLR, encryption, hardening, secure memory, DMA, frame
+//! allocator, and unified VM init. The unified entry points are
+//! `crate::memory::unified::{init_all_memory_subsystems, init_unified_vm}`.
+//! The live global allocator is `crate::memory::heap::manager::globals`.
+//!
+//! `nonos_*` aliases are retained because external consumers still
+//! resolve through them (drivers/i2c, storage/{ahci,nvme}, smp/init).
+//! Dropping the prefixed aliases is a later narrowing pass.
 
 extern crate alloc;
 

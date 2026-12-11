@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * The writable PT_LOAD ranges of an image, taken once per load. A relative
- * relocation may only write inside one of them; the relocation loop used to
- * re-parse every program header for every entry to ask that, and an image
- * has tens of thousands of entries.
- */
+//!
+//! The writable PT_LOAD ranges of an image, taken once per load. A relative
+//! relocation may only write inside one of them; the relocation loop used to
+//! re-parse every program header for every entry to ask that, and an image
+//! has tens of thousands of entries.
+//!
 
 extern crate alloc;
 

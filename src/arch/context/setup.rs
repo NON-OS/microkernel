@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Arch-neutral process-spawn handoff. Each per-arch builder validates
-// the user VA against its own canonical-user range, looks up the PCB,
-// writes a fully-populated `UserEntry` to `pcb.pending_user_entry`.
-// kernel_sp is left zero and filled by the scheduler dispatch hook
-// from `pcb.kernel_stack_top`.
+//! Arch-neutral process-spawn handoff. Each per-arch builder validates
+//! the user VA against its own canonical-user range, looks up the PCB,
+//! writes a fully-populated `UserEntry` to `pcb.pending_user_entry`.
+//! kernel_sp is left zero and filled by the scheduler dispatch hook
+//! from `pcb.kernel_stack_top`.
 
 #[derive(Debug, Clone, Copy)]
 pub enum SetupError {

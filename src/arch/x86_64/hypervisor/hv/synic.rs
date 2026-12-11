@@ -14,13 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * The SynIC on VP 0, set up once: the guest OS identity, the hypercall
- * MSR, the message and event flag pages, the SINT of VMBus at its vector
- * (masked until the vector has a gate), and the SynIC enabled. Then the
- * four things the VMBus core does through the kernel: take a message,
- * take the channel event flags, post a message, signal the host.
- */
+//! The SynIC on VP 0, set up once: the guest OS identity, the hypercall
+//! MSR, the message and event flag pages, the SINT of VMBus at its vector
+//! (masked until the vector has a gate), and the SynIC enabled. Then the
+//! four things the VMBus core does through the kernel: take a message,
+//! take the channel event flags, post a message, signal the host.
 
 use core::ptr::{read_volatile, write_volatile};
 use core::sync::atomic::{fence, AtomicU64, Ordering};

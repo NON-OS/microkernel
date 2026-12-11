@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Arch-neutral write of the user of the calling task TLS register. On x86_64
-// that is MSR_FS_BASE, which the syscall return path leaves untouched, so
-// a direct write here survives into user mode; the scheduler re-installs
-// the value of the PCB on every later switch. On aarch64 it is TPIDR_EL0, which
-// no exception entry or return touches, so the write survives the same way
-// and the switch keeps and re-installs it (aarch64::context::tls). riscv64
-// returns `tp` from its trap frame, so a bare register write would be
-// clobbered there; that port reports failure until its frame carries it.
+//! Arch-neutral write of the user of the calling task TLS register. On x86_64
+//! that is MSR_FS_BASE, which the syscall return path leaves untouched, so
+//! a direct write here survives into user mode; the scheduler re-installs
+//! the value of the PCB on every later switch. On aarch64 it is TPIDR_EL0, which
+//! no exception entry or return touches, so the write survives the same way
+//! and the switch keeps and re-installs it (aarch64::context::tls). riscv64
+//! returns `tp` from its trap frame, so a bare register write would be
+//! clobbered there; that port reports failure until its frame carries it.
 
 pub fn set_user_tls(base: u64) -> bool {
     #[cfg(target_arch = "x86_64")]

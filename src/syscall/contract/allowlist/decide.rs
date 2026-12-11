@@ -14,11 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * The per-syscall decision. Pure: no globals, no locks, no clock; the list
- * and the launcher standing of the caller are all it reads. A number with no
- * registry slot is refused, as it is before the list is consulted.
- */
+//! The per-syscall decision. Pure: no globals, no locks, no clock; the list
+//! and the launcher standing of the caller are all it reads. A number with no
+//! registry slot is refused, as it is before the list is consulted.
 
 use super::set::Allowlist;
 use crate::syscall::abi::index::slot_of;

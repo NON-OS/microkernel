@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* Which capsules a boot profile does not start. */
+//! Which capsules a boot profile does not start.
 
 use crate::boot::handoff::BootProfile;
 use crate::services::registry::nics;

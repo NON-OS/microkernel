@@ -14,10 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * Saving the mark of a fed import, and putting a stream down with its mark
- * saved, so the next begin, in this boot or after a reboot, goes on from it.
- */
+//! Saving the mark of a fed import, and putting a stream down with its mark
+//! saved, so the next begin, in this boot or after a reboot, goes on from it.
 
 use super::super::error::VolumeError;
 use super::super::state::VOLUME;

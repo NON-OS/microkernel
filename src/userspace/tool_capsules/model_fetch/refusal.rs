@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* Why the fetcher did not start, as the errno the Terminal names. */
+//! Why the fetcher did not start, as the errno the Terminal names.
 
 use crate::kernel_core::process_spawn::capsule_spawn::SpawnError;
 use crate::syscall::microkernel::errnos::{

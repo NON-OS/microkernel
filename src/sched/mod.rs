@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// FROZEN: SHIM ONLY (Phase 1 kill list).
-// Canonical scheduler authority lives under `src/process/scheduler` per
-// CANONICAL_SUBSYSTEM_WINNER_MAP.md. No new code, no new exports, no new
-// state may be added in this tree. Permitted work: migration extraction
-// into the canonical winner, forwarding shims, deletion prep.
-// See PHASE_1_KILL_LIST_AND_FREEZE_PLAN.md.
+//! FROZEN: SHIM ONLY (Phase 1 kill list).
+//! Canonical scheduler authority lives under `src/process/scheduler` per
+//! CANONICAL_SUBSYSTEM_WINNER_MAP.md. No new code, no new exports, no new
+//! state may be added in this tree. Permitted work: migration extraction
+//! into the canonical winner, forwarding shims, deletion prep.
+//! See PHASE_1_KILL_LIST_AND_FREEZE_PLAN.md.
 
 pub use crate::process::scheduler::api;
 pub use crate::process::scheduler::cpu_stats;

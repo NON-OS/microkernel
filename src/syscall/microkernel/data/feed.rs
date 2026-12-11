@@ -14,15 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * `MkDataFeed(buf, len, end)`: seal the next `len` bytes, at most 1 MiB, of
- * the stream of the caller into the data volume, hashing them as they are sealed.
- * Then, with `end` 1, finish: the file is linked under its name only when
- * every byte came and the SHA-256 is the one named at the start (EBADMSG
- * otherwise, and the stream is discarded); with `end` 2, put the stream
- * down with its mark saved. Returns how far the stream has come, or the
- * file size once finished. Needs StreamImport.
- */
+//! `MkDataFeed(buf, len, end)`: seal the next `len` bytes, at most 1 MiB, of
+//! the stream of the caller into the data volume, hashing them as they are sealed.
+//! Then, with `end` 1, finish: the file is linked under its name only when
+//! every byte came and the SHA-256 is the one named at the start (EBADMSG
+//! otherwise, and the stream is discarded); with `end` 2, put the stream
+//! down with its mark saved. Returns how far the stream has come, or the
+//! the size of the file once finished. Needs StreamImport.
 
 use alloc::vec;
 

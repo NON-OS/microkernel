@@ -14,14 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * The model fetcher, `tool.model-fetch`: `qwen get` and `qwen tiers` from the
- * Terminal, and `linux install` of a pinned model. First-party, so it is not
- * in `userland/apps.list`; it is spawned on demand, parented to whoever asked,
- * and holds the network and StreamImport, the right to feed a pinned file into
- * the data volume. The other holders are `nonos.prove`, which leaves its proof
- * on the volume, and the install role of capsule_linux, so it may start this.
- */
+//! The model fetcher, `tool.model-fetch`: `qwen get` and `qwen tiers` from the
+//! Terminal, and `linux install` of a pinned model. First-party, so it is not
+//! in `userland/apps.list`; it is spawned on demand, parented to whoever asked,
+//! and holds the network and StreamImport, the right to feed a pinned file into
+//! the data volume. The other holders are `nonos.prove`, which leaves its proof
+//! on the volume, and the install role of capsule_linux, so it may start this.
 
 mod embed;
 mod refusal;

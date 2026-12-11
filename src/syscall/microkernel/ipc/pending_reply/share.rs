@@ -14,19 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * How many calls may wait on the reply of one service, in all and from one caller.
- *
- * The entry of a call stays queued until the service answers it, even after the
- * the wait of caller timed out: a late answer has to find its own entry, whose
- * token the caller then discards, rather than be paired with the caller
- * next call. A service that never answers a request (a one-way op called
- * with mk_ipc_call, or a request it is slow on) therefore keeps the entry
- * until the caller exits, and 64 such calls from one process left every
- * other caller of that service with EBUSY. One caller now holds at most
- * MAX_PER_CALLER of the MAX_PER_SERVICE places; past that its own calls to
- * that service are refused and nobody else are.
- */
+//! How many calls may wait on the reply of one service, in all and from one caller.
+//!
+//! The entry of a call stays queued until the service answers it, even after the
+//! the wait of caller timed out: a late answer has to find its own entry, whose
+//! token the caller then discards, rather than be paired with the caller
+//! next call. A service that never answers a request (a one-way op called
+//! with mk_ipc_call, or a request it is slow on) therefore keeps the entry
+//! until the caller exits, and 64 such calls from one process left every
+//! other caller of that service with EBUSY. One caller now holds at most
+//! MAX_PER_CALLER of the MAX_PER_SERVICE places; past that its own calls to
+//! that service are refused and nobody else are.
 
 pub(crate) const MAX_PER_SERVICE: usize = 64;
 pub(crate) const MAX_PER_CALLER: usize = 8;

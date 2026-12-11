@@ -14,11 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * The answer, kept for the life of the boot. CPUID gives a first answer to
- * anyone who asks before the PCI table exists; `report` replaces it with the
- * refined one once, after the broker has its devices.
- */
+//! The answer, kept for the life of the boot. CPUID gives a first answer to
+//! anyone who asks before the PCI table exists; `report` replaces it with the
+//! refined one once, after the broker has its devices.
 
 use core::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 

@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * The boot plan of an image with first-boot setup: the compositor and input
- * router come up, then setup runs on them before any desktop app, on an
- * install boot too, where it opens with "Install to this computer" chosen.
- * The rest follows once it is done (see supervisor::after_setup).
- */
+//!
+//! The boot plan of an image with first-boot setup: the compositor and input
+//! router come up, then setup runs on them before any desktop app, on an
+//! install boot too, where it opens with "Install to this computer" chosen.
+//! The rest follows once it is done (see supervisor::after_setup).
+//!
 
 use crate::userspace::capsule_setup_wizard as wiz;
 

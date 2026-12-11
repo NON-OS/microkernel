@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Forwarding shim. Scheduler authority lives in `src/process/scheduler`.
-// Old `crate::sched::scheduler::*` paths still resolve through these aliases
-// so out-of-tree callers do not have to be touched in lockstep with each cut.
+//! Forwarding shim. Scheduler authority lives in `src/process/scheduler`.
+//! Old `crate::sched::scheduler::*` paths still resolve through these aliases
+//! so out-of-tree callers do not have to be touched in lockstep with each cut.
 
 pub use crate::process::scheduler::core;
 pub use crate::process::scheduler::dispatch as process;

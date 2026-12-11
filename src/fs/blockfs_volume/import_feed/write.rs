@@ -14,11 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * Feeding the next bytes of a stream: sealed into the volume and hashed
- * exactly as they are sealed, with a mark saved every `MARK_EVERY` bytes and
- * at the last byte.
- */
+//! Feeding the next bytes of a stream: sealed into the volume and hashed
+//! exactly as they are sealed, with a mark saved every `MARK_EVERY` bytes and
+//! at the last byte.
 
 use super::super::error::VolumeError;
 use super::super::state::VOLUME;

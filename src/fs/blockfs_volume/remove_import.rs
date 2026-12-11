@@ -14,15 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
-/*
- * Taking an imported file away, with the record the import kept beside it:
- * the one change to an import files that is not an import, so it is the
- * import path too. Refused only while a stream is feeding the name; a
- * download put down part way is taken away too, its mark with it. The file
- * goes first: a record left by a removal cut short names a file that is
- * gone, and the next import of the name takes the record away.
- */
+//! Taking an imported file away, with the record the import kept beside it:
+//! the one change to an import files that is not an import, so it is the
+//! import path too. Refused only while a stream is feeding the name; a
+//! download put down part way is taken away too, its mark with it. The file
+//! goes first: a record left by a removal cut short names a file that is
+//! gone, and the next import of the name takes the record away.
 
 use super::error::VolumeError;
 use super::import_feed::without_stream;

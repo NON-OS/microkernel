@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* The writer of a streamed file as bytes and back. A stream cut by a reboot goes
- * on from the last state saved: the blocks that state names are on the disk,
- * and any sealed after it are never pointed at. */
+//! The writer of a streamed file as bytes and back. A stream cut by a reboot goes
+//! on from the last state saved: the blocks that state names are on the disk,
+//! and any sealed after it are never pointed at.
 
 use alloc::vec::Vec;
 

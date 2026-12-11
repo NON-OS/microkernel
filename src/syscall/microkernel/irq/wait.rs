@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Single-shot blocking wait. `grant_id == 0` waits on every grant
-// the caller owns; nonzero waits on that grant alone. Returns when
-// the combined seq moves past `last_seq`, the timeout lapses, or
-// any other wake lands (IPC sends wake the pid too): spurious
-// returns are part of the contract, callers re-issue the wait.
-// `out_ptr` receives the seq to pass back as the next `last_seq`.
+//! Single-shot blocking wait. `grant_id == 0` waits on every grant
+//! the caller owns; nonzero waits on that grant alone. Returns when
+//! the combined seq moves past `last_seq`, the timeout lapses, or
+//! any other wake lands (IPC sends wake the pid too): spurious
+//! returns are part of the contract, callers re-issue the wait.
+//! `out_ptr` receives the seq to pass back as the next `last_seq`.
 
 use core::mem::size_of;
 

@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Scheduler PCB->user delegator. Per-arch logic lives in
-// `arch::<arch>::context::switch`; this file is the call site so the
-// scheduler core stays arch-neutral.
+//! Scheduler PCB->user delegator. Per-arch logic lives in
+//! `arch::<arch>::context::switch`; this file is the call site so the
+//! scheduler core stays arch-neutral.
 
 use core::sync::atomic::{fence, AtomicBool, Ordering};
 

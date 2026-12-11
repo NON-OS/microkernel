@@ -14,29 +14,27 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * What the munmap of an owner does to one of its surfaces.
- *
- * A slot was freed only when its owner exited: an owner had no way to give
- * up the reference its register took, so every surface a long-lived owner
- * registered and unmapped kept one of the 256 slots for good. image_codec
- * registers one per decoded image and never exits, so a few hundred images
- * left no slot for any window on the machine. Unmapping the whole window
- * is now the project giving the surface up.
- *
- * The pin of a guest is given up at the first unmap that meets any of it:
- * peer_unmap unpins it before the pages change, and the guest supervisor
- * unmaps a span a MiB at a time (capsule_linux guest/mem_unmap.rs). Kept on
- * a part unmap, as the surface of an owner is, a pinned buffer over a MiB came
- * down in parts that each kept their frames, and once the compositor let
- * the pin go the slot went and those frames were never freed: a pinned
- * Telegram window lost its buffer frames each time it made new ones.
- *
- * The surface of an owner is given up the same way (NKA-2026-070). Kept on a
- * part unmap, its unmapped frames stayed in the slot and nothing listed
- * them to free: unmapped again in a second part, or kept until the owner
- * exited after the last holder had let go, they were never freed.
- */
+//! What the munmap of an owner does to one of its surfaces.
+//!
+//! A slot was freed only when its owner exited: an owner had no way to give
+//! up the reference its register took, so every surface a long-lived owner
+//! registered and unmapped kept one of the 256 slots for good. image_codec
+//! registers one per decoded image and never exits, so a few hundred images
+//! left no slot for any window on the machine. Unmapping the whole window
+//! is now the project giving the surface up.
+//!
+//! The pin of a guest is given up at the first unmap that meets any of it:
+//! peer_unmap unpins it before the pages change, and the guest supervisor
+//! unmaps a span a MiB at a time (capsule_linux guest/mem_unmap.rs). Kept on
+//! a part unmap, as the surface of an owner is, a pinned buffer over a MiB came
+//! down in parts that each kept their frames, and once the compositor let
+//! the pin go the slot went and those frames were never freed: a pinned
+//! Telegram window lost its buffer frames each time it made new ones.
+//!
+//! The surface of an owner is given up the same way (NKA-2026-070). Kept on a
+//! part unmap, its unmapped frames stayed in the slot and nothing listed
+//! them to free: unmapped again in a second part, or kept until the owner
+//! exited after the last holder had let go, they were never freed.
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OnUnmap {

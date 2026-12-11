@@ -14,10 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * Where the mark of a streamed import is kept: beside it, as `<name>.partial`,
- * sealed like every block on the volume.
- */
+//! Where the mark of a streamed import is kept: beside it, as `<name>.partial`,
+//! sealed like every block on the volume.
 
 use alloc::vec;
 use alloc::vec::Vec;

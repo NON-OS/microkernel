@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// `MkIrq*` handlers. Cap-gated by `Capability::Irq` at the contract
-// layer. Backend lives in `hardware::broker::irq`, selected per arch:
-// x86_64 = IO-APIC + MSI-X, aarch64 = GICv3 SPI, riscv64 = PLIC.
-// Modes the broker rejects of the active arch (e.g. MSI-X on aarch64) come
-// back as `UnsupportedFlags` and are mapped to ENOTSUP.
+//! `MkIrq*` handlers. Cap-gated by `Capability::Irq` at the contract
+//! layer. Backend lives in `hardware::broker::irq`, selected per arch:
+//! x86_64 = IO-APIC + MSI-X, aarch64 = GICv3 SPI, riscv64 = PLIC.
+//! Modes the broker rejects of the active arch (e.g. MSI-X on aarch64) come
+//! back as `UnsupportedFlags` and are mapped to ENOTSUP.
 
 mod ack;
 mod bind;

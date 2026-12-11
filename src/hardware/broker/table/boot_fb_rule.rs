@@ -13,14 +13,14 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-/* Whether a claimed device holds the boot framebuffer, pure. A device whose
- * memory window contains the framebuffer the loader handed over (the GPU
- * behind GOP, or bootfb serving that window) drives that memory itself once
- * claimed: it may re-mode its scanout, so the kernel copy of a GOP frame
- * there lands at the wrong pitch or nowhere seen. While one holds it,
- * MkSurfacePresent on GOP answers EBUSY and the compositor moves to the
- * driver; when the claim goes, GOP is writable again. Asked afresh on each
- * present, never remembered. kernel_proofs::boot_fb. */
+//! Whether a claimed device holds the boot framebuffer, pure. A device whose
+//! memory window contains the framebuffer the loader handed over (the GPU
+//! behind GOP, or bootfb serving that window) drives that memory itself once
+//! claimed: it may re-mode its scanout, so the kernel copy of a GOP frame
+//! there lands at the wrong pitch or nowhere seen. While one holds it,
+//! MkSurfacePresent on GOP answers EBUSY and the compositor moves to the
+//! driver; when the claim goes, GOP is writable again. Asked afresh on each
+//! present, never remembered. kernel_proofs::boot_fb.
 
 /// The kind of a memory window, as the device record carries it (BAR_KIND_MMIO).
 pub(crate) const MMIO: u8 = 1;

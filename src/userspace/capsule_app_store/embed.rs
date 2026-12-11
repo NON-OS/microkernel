@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Build-time embed of the marketplace window.
+//! Build-time embed of the marketplace window.
 
 #[cfg(feature = "nonos-capsule-app-store")]
 pub(crate) const APP_STORE_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(

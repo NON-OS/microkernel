@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* From the CPUID signature to a vendor. */
+//! From the CPUID signature to a vendor.
 
 use super::guest::Guest;
 use super::leaves::{Leaves, HV_INTERFACE, LEAF_BASE};

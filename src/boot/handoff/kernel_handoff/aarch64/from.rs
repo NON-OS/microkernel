@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Invariant: the returned `KernelHandoff` borrows `info` for its arch-specific
-// tail, so its lifetime is bounded by the boot info the entry path owns.
+//! Invariant: the returned `KernelHandoff` borrows `info` for its arch-specific
+//! tail, so its lifetime is bounded by the boot info the entry path owns.
 
 use super::super::arch::ArchSpecificHandoff;
 use super::super::console::EarlyConsole;

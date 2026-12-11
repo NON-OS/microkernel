@@ -14,11 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * A the mark of streamed import as bytes: the digest and length it must reach,
- * the hash so far and the state of the writer. It only resumes the stream it
- * names, whole.
- */
+//! The mark of a streamed import as bytes: the digest and length it must reach,
+//! the hash so far and the state of the writer. It only resumes the stream it
+//! names, whole.
 
 use alloc::vec::Vec;
 

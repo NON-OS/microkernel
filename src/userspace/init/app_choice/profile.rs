@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * The apps a boot profile leaves off, on top of what setup chose. The
- * kernel spawn gate already keeps every network driver and service from
- * starting on these boots; this keeps the dock honest about what can run.
- * Safe Mode runs no optional app, Recovery only Files and the text editor
- * beside the Terminal and Settings every boot has, Air-Gapped no Browser
- * and no store, which have nothing to reach.
- */
+//!
+//! The apps a boot profile leaves off, on top of what setup chose. The
+//! the spawn gate of kernel already keeps every network driver and service from
+//! starting on these boots; this keeps the dock honest about what can run.
+//! Safe Mode runs no optional app, Recovery only Files and the text editor
+//! beside the Terminal and Settings every boot has, Air-Gapped no Browser
+//! and no store, which have nothing to reach.
+//!
 
 use super::bits::{BROWSER, EDITOR, FILES, STORE};
 use crate::boot::handoff::{boot_profile, BootProfile};

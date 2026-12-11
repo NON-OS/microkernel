@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* The vendor a guest kernel can tell apart, and the slug its boot line uses. */
+//! The vendor a guest kernel can tell apart, and the slug its boot line uses.
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u8)]

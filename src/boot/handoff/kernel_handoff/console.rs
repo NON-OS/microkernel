@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Early-debug console transport. Every supported architecture has one
-// before kernel-core init runs.
-//
-// `LegacySerial` carries an x86 IO-port base (0x3F8 for COM1). `Uart`
-// carries a memory-mapped UART base (PL011 on aarch64, NS16550 on
-// riscv64).
+//! Early-debug console transport. Every supported architecture has one
+//! before kernel-core init runs.
+//!
+//! `LegacySerial` carries an x86 IO-port base (0x3F8 for COM1). `Uart`
+//! carries a memory-mapped UART base (PL011 on aarch64, NS16550 on
+//! riscv64).
 
 #[derive(Debug, Clone, Copy)]
 pub enum EarlyConsole {

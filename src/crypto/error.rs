@@ -14,15 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * Common error types for the cryptography subsystem.
- *
- * CryptoError covers failures across all crypto operations:
- * - Symmetric encryption (AEAD tag verification)
- * - Key management (invalid keys, missing keys)
- * - Signature operations (verification failures)
- * - General validation (buffer sizes, input format)
- */
+//! Common error types for the cryptography subsystem.
+//!
+//! CryptoError covers failures across all crypto operations:
+//! - Symmetric encryption (AEAD tag verification)
+//! - Key management (invalid keys, missing keys)
+//! - Signature operations (verification failures)
+//! - General validation (buffer sizes, input format)
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CryptoError {

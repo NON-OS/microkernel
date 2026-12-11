@@ -14,18 +14,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Capsule lifecycle primitives.
-//
-// Every userland-capsule kernel-side module (entropy, crypto, vfs,
-// keyring, ramfs, ...) tracks the capsule pid + an epoch-style
-// generation that bumps on every spawn. Before this module each
-// capsule duplicated the same atomics + same liveness check + same
-// `mark_dead` logic. They now share `CapsuleState`.
-//
-// Generation tagging exists so a client request that races a respawn
-// returns deterministic ESTALE: the transport captures the generation
-// at send time and rejects any reply observed under a different
-// generation, even if the request_id happens to match.
+//! Capsule lifecycle primitives.
+//!
+//! Every userland-capsule kernel-side module (entropy, crypto, vfs,
+//! keyring, ramfs, ...) tracks the capsule pid + an epoch-style
+//! generation that bumps on every spawn. Before this module each
+//! capsule duplicated the same atomics + same liveness check + same
+//! `mark_dead` logic. They now share `CapsuleState`.
+//!
+//! Generation tagging exists so a client request that races a respawn
+//! returns deterministic ESTALE: the transport captures the generation
+//! at send time and rejects any reply observed under a different
+//! generation, even if the request_id happens to match.
 
 mod registry;
 mod reply_from;
@@ -48,9 +48,9 @@ mod waiting;
 
 pub use registry::{register, tick, Capsule};
 pub use reply_rest::rest;
+pub(crate) use rest_mark::quiet;
 pub use state::CapsuleState;
 pub use supervisor::{tick as supervisor_tick, Supervised};
-pub(crate) use rest_mark::quiet;
 pub(crate) use transport_holder::forget as forget_transport_holder;
 pub use trip_guard::{TripGuard, TripRead, TripWrite};
 pub use trip_lock::TripLock;

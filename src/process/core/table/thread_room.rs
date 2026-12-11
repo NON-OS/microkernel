@@ -14,17 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * How many threads may live at once (NKA-2026-011).
- *
- * MkThreadSpawn needs only IPC, and nothing counted what it made: a capsule
- * spawned threads until the kernel heap ran out, and an allocation the
- * kernel cannot fail halted the machine. A thread is refused EAGAIN, before
- * any of it is built, when its group already has MAX_GROUP_THREADS tasks
- * alive, when the machine has MAX_TASKS, or when the free bytes of the heap are
- * under its floor plus what a thread holds of the heap. Pure, so
- * kernel_proofs holds it.
- */
+//! How many threads may live at once (NKA-2026-011).
+//!
+//! MkThreadSpawn needs only IPC, and nothing counted what it made: a capsule
+//! spawned threads until the kernel heap ran out, and an allocation the
+//! kernel cannot fail halted the machine. A thread is refused EAGAIN, before
+//! any of it is built, when its group already has MAX_GROUP_THREADS tasks
+//! alive, when the machine has MAX_TASKS, or when the free bytes of the heap are
+//! under its floor plus what a thread holds of the heap. Pure, so
+//! kernel_proofs holds it.
 
 /// Tasks one thread group may have alive: the Linux personality family
 /// bound, which no capsule of the base system comes near.

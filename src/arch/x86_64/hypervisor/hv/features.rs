@@ -14,11 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * What a Hyper-V interface lets this partition do, from CPUID 0x40000003:
- * EAX is the low half of the privilege mask of the partition, EBX the high. The
- * SynIC is used only when every MSR and hypercall it needs is granted.
- */
+//! What a Hyper-V interface lets this partition do, from CPUID 0x40000003:
+//! EAX is the low half of the privilege mask of the partition, EBX the high. The
+//! SynIC is used only when every MSR and hypercall it needs is granted.
 
 pub(super) const LEAF_FEATURES: u32 = 0x4000_0003;
 

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* How this boot was started, as `MkProcStat` reports it to programs. */
+//! How this boot was started, as `MkProcStat` reports it to programs.
 
 use super::procstat_header::{
     BOOT_DMA_UNCONFINED, BOOT_GROUPS_SHARED, BOOT_INSTALL_REQUESTED, BOOT_PROFILE_AIR_GAPPED,

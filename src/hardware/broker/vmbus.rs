@@ -14,19 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * The VMBus root: a record with no window and no interrupt line, which the
- * VMBus core capsule claims to be let use the calls of the SynIC, and against
- * which it takes the DMA grants of the pages of the contact. Registered once the
- * SynIC is up.
- *
- * A channel record: one per channel the host offered and the core gave a
- * driver (`MkHvChannel`), vendor 0x1414 and a device by interface. Its
- * driver claims it (`claim::hold_virt` says which), takes its ring pages
- * as DMA grants on it, and signals and polls its channel through it. It
- * leaves when the host withdraws the channel or unloads the bus: whatever
- * its holder was given is revoked first, and the holder told it is gone.
- */
+//! The VMBus root: a record with no window and no interrupt line, which the
+//! VMBus core capsule claims to be let use the calls of the SynIC, and against
+//! which it takes the DMA grants of the pages of the contact. Registered once the
+//! SynIC is up.
+//!
+//! A channel record: one per channel the host offered and the core gave a
+//! driver (`MkHvChannel`), vendor 0x1414 and a device by interface. Its
+//! driver claims it (`claim::hold_virt` says which), takes its ring pages
+//! as DMA grants on it, and signals and polls its channel through it. It
+//! leaves when the host withdraws the channel or unloads the bus: whatever
+//! its holder was given is revoked first, and the holder told it is gone.
 
 extern crate alloc;
 

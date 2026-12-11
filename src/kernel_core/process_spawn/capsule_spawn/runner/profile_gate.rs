@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * The boot profile, enforced where every verified capsule starts. On an
- * Air-Gapped, Safe Mode or Recovery boot no network driver or service runs,
- * whoever asks, and every other program loses the Network capability, so
- * nothing may start one later. Safe Mode also starts no audio and no game.
- * Each refusal is on the serial log by name.
- */
+//!
+//! The boot profile, enforced where every verified capsule starts. On an
+//! Air-Gapped, Safe Mode or Recovery boot no network driver or service runs,
+//! whoever asks, and every other program loses the Network capability, so
+//! nothing may start one later. Safe Mode also starts no audio and no game.
+//! Each refusal is on the serial log by name.
+//!
 
 use crate::boot::handoff::boot_profile;
 use crate::capabilities::Capability;

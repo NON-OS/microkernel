@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* Reading the leaves. CPUID is the only thing here that touches the CPU. */
+//! Reading the leaves. CPUID is the only thing here that touches the CPU.
 
 use super::leaves::{Leaves, LEAF_ALT, LEAF_BASE};
 use crate::arch::x86_64::cpu::cpuid;

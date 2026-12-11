@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * An install boot whose setup chose Install: the installer is the whole
- * screen and nothing else starts. It ends in a restart from the disk it
- * wrote, or with the person leaving it; only then does the desktop start
- * here, all of it, so a person who leaves without installing still has a
- * working machine. An installer that did not start counts as ended, so the
- * desktop comes up and the refusal is on the serial log.
- */
+//!
+//! An install boot whose setup chose Install: the installer is the whole
+//! screen and nothing else starts. It ends in a restart from the disk it
+//! wrote, or with the person leaving it; only then does the desktop start
+//! here, all of it, so a person who leaves without installing still has a
+//! working machine. An installer that did not start counts as ended, so the
+//! desktop comes up and the refusal is on the serial log.
+//!
 
 use core::sync::atomic::{AtomicBool, Ordering};
 

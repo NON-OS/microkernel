@@ -14,12 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * Per-launch phase timing: one `[LAUNCH]` serial line per capsule launch,
- * from the spawn call to the first frame of the capsule. Built only with
- * `nonos-launch-trace`; without it every hook below is an empty inline
- * function and the spawn and syscall paths carry no trace of it.
- */
+//! Per-launch phase timing: one `[LAUNCH]` serial line per capsule launch,
+//! from the spawn call to the first frame of the capsule. Built only with
+//! `nonos-launch-trace`; without it every hook below is an empty inline
+//! function and the spawn and syscall paths carry no trace of it.
 
 mod phase;
 

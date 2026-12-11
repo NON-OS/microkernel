@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Kernel-side mirror of `userland/capsule_crypto/src/protocol/*`.
-// Bit-for-bit identical layout: drift surfaces as
-// `CryptoCapsuleError::ProtocolMismatch`.
+//! Kernel-side mirror of `userland/capsule_crypto/src/protocol/*`.
+//! Bit-for-bit identical layout: drift surfaces as
+//! `CryptoCapsuleError::ProtocolMismatch`.
 
 use alloc::vec::Vec;
 

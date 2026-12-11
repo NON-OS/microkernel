@@ -14,22 +14,20 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * What may be said to the host, held here before the hypercall. Every
- * message is a channel message (SynIC type 1) a guest sends, long enough for
- * its fields, aimed at VP 0 where the SynIC is, and every guest page it
- * names held as DMA where it must be. Anything else would let a capsule
- * hand the host memory that is not its own, or reach a channel that is not
- * its own.
- *
- * - The VMBus core, on the root (`check`): the bus messages alone. These
- *   are the contact, the request for offers, a withdrawn relid released and
- *   the unload. The pages of the contact are the core, held on the root.
- * - A channel driver, on its record (`check_channel`): its own channel
- *   messages alone (`Channels::target`). These are the open, the close and
- *   its GPADLs, whose frames must be held on its record. The core never
- *   reaches a channel.
- */
+//! What may be said to the host, held here before the hypercall. Every
+//! message is a channel message (SynIC type 1) a guest sends, long enough for
+//! its fields, aimed at VP 0 where the SynIC is, and every guest page it
+//! names held as DMA where it must be. Anything else would let a capsule
+//! hand the host memory that is not its own, or reach a channel that is not
+//! its own.
+//!
+//! - The VMBus core, on the root (`check`): the bus messages alone. These
+//!   are the contact, the request for offers, a withdrawn relid released and
+//!   the unload. The pages of the contact are the core, held on the root.
+//! - The driver of a channel, on its record (`check_channel`): its own channel
+//!   messages alone (`Channels::target`). These are the open, the close and
+//!   its GPADLs, whose frames must be held on its record. The core never
+//!   reaches a channel.
 
 use super::channels::{Channels, TargetError};
 

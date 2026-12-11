@@ -13,14 +13,12 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-/*
- * The register walks the pages of the caller before it takes the pin gate. A
- * sibling thread munmap of the same range in that window freed the frames
- * the walk had just read, and the surface kept them: the next owner of each
- * frame shared it with whoever attached the surface. Under the gate the
- * register refuses a range an mmap or munmap is changing (`busy`), and walks
- * again to see that every page still maps the frame it read.
- */
+//! The register walks the pages of the caller before it takes the pin gate. A
+//! sibling thread munmap of the same range in that window freed the frames
+//! the walk had just read, and the surface kept them: the next owner of each
+//! frame shared it with whoever attached the surface. Under the gate the
+//! register refuses a range an mmap or munmap is changing (`busy`), and walks
+//! again to see that every page still maps the frame it read.
 
 /// True when `[a, a_end)` and `[b, b_end)` share a byte.
 pub fn ranges_meet(a: u64, a_end: u64, b: u64, b_end: u64) -> bool {

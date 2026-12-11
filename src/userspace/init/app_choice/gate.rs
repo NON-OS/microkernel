@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* What setup turned off, held for the rest of the boot. */
+//! What setup turned off, held for the rest of the boot.
 
 use core::sync::atomic::{AtomicU32, Ordering};
 

@@ -14,15 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * An install boot whose setup chose Install, or ended without a choice:
- * the installer starts at once, on the compositor and input router setup
- * ran on, and owns the whole screen. No desktop, shell or app
- * starts beside it; supervisor::after_install starts the desktop only if
- * it ends without the machine restarting. It is spawned here rather than
- * queued, since the boot frame of the queue comes from a shell that is not
- * there. Setup has kept its answers, which the installer carries.
- */
+//! An install boot whose setup chose Install, or ended without a choice:
+//! the installer starts at once, on the compositor and input router setup
+//! ran on, and owns the whole screen. No desktop, shell or app
+//! starts beside it; supervisor::after_install starts the desktop only if
+//! it ends without the machine restarting. It is spawned here rather than
+//! queued, since the boot frame of the queue comes from a shell that is not
+//! there. Setup has kept its answers, which the installer carries.
 
 /* True when the installer is running. */
 pub(in crate::userspace::init) fn spawn_installer_first() -> bool {

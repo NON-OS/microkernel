@@ -14,17 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * Which of the pages of a guest its supervisor may pin as a surface.
- *
- * A pinned surface is the frames of the guest, registered in the guest name
- * and shared read-only, so the compositor reads a Linux window pixels
- * where the client drew them instead of from a copy. Only pages the guest
- * has mapped for itself now may be pinned, none executable, whole pages from
- * a page boundary: a frame the guest cannot reach holds none of its pixels,
- * and an executable one is code. Pure, so kernel_proofs::surface_pin holds
- * it by path; pin_guest.rs reads the guest tables and the registry.
- */
+//! Which of the pages of a guest its supervisor may pin as a surface.
+//!
+//! A pinned surface is the frames of the guest, registered in the guest name
+//! and shared read-only, so the compositor reads a Linux window pixels
+//! where the client drew them instead of from a copy. Only pages the guest
+//! has mapped for itself now may be pinned, none executable, whole pages from
+//! a page boundary: a frame the guest cannot reach holds none of its pixels,
+//! and an executable one is code. Pure, so kernel_proofs::surface_pin holds
+//! it by path; pin_guest.rs reads the guest tables and the registry.
 
 extern crate alloc;
 

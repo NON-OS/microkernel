@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* The switches whose apps this kernel carries, from the capsules built in. */
+//! The switches whose apps this kernel carries, from the capsules built in.
 
 use super::bits::{BROWSER, CALCULATOR, EDITOR, FILES, LINUX, MEDIA, STORE, WALLET};
 

@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Invariant: kernel-core code does not match on this enum. Arch-specific
-// callers downcast to their own variant. New arches add a variant when
-// their boot tree lands.
+//! Invariant: kernel-core code does not match on this enum. Arch-specific
+//! callers downcast to their own variant. New arches add a variant when
+//! their boot tree lands.
 
 use super::super::types::handoff::BootHandoffV1;
 

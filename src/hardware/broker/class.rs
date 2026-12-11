@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Class IDs surfaced through `MkDeviceList`. These match
-// `abi/driver_broker_abi.md`.
+//! Class IDs surfaced through `MkDeviceList`. These match
+//! `abi/driver_broker_abi.md`.
 
 crate::arch::acpi_only! { #[path = "class/ids_acpi.rs"] mod ids_acpi; }
 

@@ -14,12 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * Issuing a hypercall. The hypercall MSR is enabled with a page, which the
- * hypervisor fills with the instruction for this CPU; the call is that
- * instruction issued here, VMCALL on Intel and VMMCALL on AMD and Hygon,
- * so no kernel page is ever made executable for the code of the hypervisor.
- */
+//! Issuing a hypercall. The hypercall MSR is enabled with a page, which the
+//! hypervisor fills with the instruction for this CPU; the call is that
+//! instruction issued here, VMCALL on Intel and VMMCALL on AMD and Hygon,
+//! so no kernel page is ever made executable for the code of the hypervisor.
 
 use core::arch::asm;
 use core::sync::atomic::{AtomicBool, Ordering};

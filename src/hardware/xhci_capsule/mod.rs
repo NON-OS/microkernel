@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Kernel-side glue for the userland xHCI capsule: embed, spawn,
-// thin IPC client. Caps = IPC|Memory|Driver|Mmio|Irq|Dma. INTx
-// only; MSI/MSI-X is a separate broker work item.
+//! Kernel-side glue for the userland xHCI capsule: embed, spawn,
+//! thin IPC client. Caps = IPC|Memory|Driver|Mmio|Irq|Dma. INTx
+//! only; MSI/MSI-X is a separate broker work item.
 
 mod capability;
 pub mod client;

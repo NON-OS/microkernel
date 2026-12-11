@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* The pages of the SynIC: frames the kernel owns for the life of the boot. */
+//! The pages of the SynIC: frames the kernel owns for the life of the boot.
 
 use crate::memory::frame_alloc::manager::allocate_frame;
 use crate::memory::unified::phys_to_virt;

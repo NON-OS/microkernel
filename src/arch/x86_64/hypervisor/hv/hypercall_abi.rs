@@ -14,11 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * The registers of the hypercall interface (TLFS 3): the control word in RCX,
- * the input in RDX (the address of a page, or the value itself for a fast call),
- * the output page in R8, and the result in RAX.
- */
+//! The registers of the hypercall interface (TLFS 3): the control word in RCX,
+//! the input in RDX (a page address, or the value itself for a fast call),
+//! the output page in R8, and the result in RAX.
 
 pub(super) const CALL_POST_MESSAGE: u16 = 0x005C;
 pub(super) const CALL_SIGNAL_EVENT: u16 = 0x005D;

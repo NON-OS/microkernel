@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Canonical scheduler authority. Dispatcher loop (core), realtime and
-// deadline tier schedulers, preemption path and PID run queue (dispatch).
-// All lifted out of src/sched during Phase 1.
+//! Canonical scheduler authority. Dispatcher loop (core), realtime and
+//! deadline tier schedulers, preemption path and PID run queue (dispatch).
+//! All lifted out of src/sched during Phase 1.
 
 extern crate alloc;
 

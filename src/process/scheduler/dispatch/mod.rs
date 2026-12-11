@@ -14,11 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * PID run queue, sleep table, and wakeup hook for the scheduler. The
- * scheduling-event atomics this code increments live next door in
- * `super::preemption`.
- */
+//! PID run queue, sleep table, and wakeup hook for the scheduler. The
+//! scheduling-event atomics this code increments live next door in
+//! `super::preemption`.
 
 mod run_queue;
 mod sleep;
@@ -35,7 +33,7 @@ pub use run_queue::{
 };
 pub use run_queue::{get_runnable_pids, runnable_process_count};
 pub use sleep::{sleep_until, sleep_until_unless_woken};
-pub use sleep_table::{next_wake, get_remaining_sleep, is_sleeping};
+pub use sleep_table::{get_remaining_sleep, is_sleeping, next_wake};
 pub use sweep::check_sleeping_processes;
 pub use wake::wake_process;
 pub use wake_gen::wake_token;
