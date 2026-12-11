@@ -21,7 +21,6 @@
 //! itself, reads the Apple device tree, starts every other core and parks
 //! it on a spin table, writes the device tree the NONOS kernel reads, and
 //! checks the kernel it carries as the UEFI loader would.
-//! Nothing here has run on an Apple machine.
 
 #![no_std]
 #![no_main]
@@ -38,6 +37,7 @@ mod adt_node;
 mod allocator;
 mod boot_args;
 mod carry;
+mod carry_evidence;
 mod cpu;
 mod entry;
 mod entry_calls;

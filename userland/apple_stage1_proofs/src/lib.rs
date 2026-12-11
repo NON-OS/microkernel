@@ -21,6 +21,8 @@ pub mod adt_node;
 pub mod boot_args;
 #[path = "../../../nonos-apple-stage1/src/carry.rs"]
 pub mod carry;
+#[path = "../../../nonos-apple-stage1/src/carry_evidence.rs"]
+pub mod carry_evidence;
 #[path = "../../../src/boot/handoff/types/constants.rs"]
 pub mod constants;
 #[path = "../../../nonos-apple-stage1/src/fbcon.rs"]
