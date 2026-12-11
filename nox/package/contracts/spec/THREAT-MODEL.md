@@ -150,7 +150,8 @@ runs it. INVARIANTS.md has the invariant tests.
   `test_aSealGoesOnceToTheDrawnPanelFromThePoster`,
   `test_anUnsealedPanelPaysTheRevealedClaimants`,
   `test_aSealTheJuryCannotOpenPaysTheRevealedClaimants`,
-  `test_anAppealPanelIsSealedLikeTheFirst`; the wrap itself in
+  `test_anAppealPanelIsSealedLikeTheFirst`,
+  `test_aSealedBountyIsPaidWholeOnTheLiveToken` (fork); the wrap itself in
   `userland/nonos_nox_chunks/tests/vault_wrap.rs` (opens for its juror and
   panel only; any changed byte refuses).
 - Left over: a juror can leak the tests it was sealed, and nothing on chain
@@ -192,7 +193,8 @@ runs it. INVARIANTS.md has the invariant tests.
 - Tests: `test_aDigestTakesAtMostNineAttesters`,
   `test_aDigestCountsWithThreeAttestersOnceEveryWindowPassed`,
   `test_aRefutedDigestSlashesEveryAttesterAndRefundsTheStake`,
-  `invariant_aRefutedDigestLeavesNoAttesterBonded`.
+  `invariant_aRefutedDigestLeavesNoAttesterBonded`,
+  `test_aRefutedDigestPaysTheChallengerOnTheLiveToken` (fork).
 - Left over: if no one challenges within the window, the digest counts.
 
 **X11 Reentrancy** (A1, hostile token).
