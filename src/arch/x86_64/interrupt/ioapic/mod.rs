@@ -39,8 +39,8 @@ mod types_rte;
 
 pub use error::{IoApicError, IoApicResult};
 pub use gsi_owners::{
-    claim_for_capsule as claim_gsi_for_capsule, claim_for_kernel as claim_gsi_for_kernel,
-    owner_of as gsi_owner_of, release_capsule as release_gsi_from_capsule,
+    claim_for_capsule as claim_gsi_for_capsule, owner_of as gsi_owner_of,
+    release_capsule as release_gsi_from_capsule,
 };
 pub use init::init;
 pub use init_from_acpi::init_from_acpi;

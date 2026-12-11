@@ -20,4 +20,4 @@
 mod claim;
 mod state;
 
-pub use claim::{claim_for_capsule, claim_for_kernel, owner_of, release_capsule};
+pub use claim::{claim_for_capsule, owner_of, release_capsule};
