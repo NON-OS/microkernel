@@ -39,18 +39,18 @@ pub fn available(class: CpuClass) -> bool {
     }
 }
 
-/// Every class this build has kernels for, preferred last. AVX2 comes after
-/// the 512-bit classes because it measured faster for one row at a time on
-/// every machine measured so far (tide_engine/README.md); the 512-bit ones
-/// remain for any session that names them. AMX, where granted, comes last:
-/// its rows one at a time are those of AVX2, and its batches are tile products.
-/// SME comes before dot until a machine with the unit measures it: its
-/// bits are those of dot, and only its speed is unmeasured.
+/// Every class this build has kernels for, preferred last: on x86-64 the
+/// widest the CPU and its OS run, VNNI, then AVX-512, then AVX2. The 512-bit
+/// classes' row kernels are at or above AVX2 on every format
+/// (tide-kernels, B10), and their batches are those of AVX2. AMX, where granted,
+/// comes last: its rows one at a time are VNNI and those of AVX-512, and its
+/// batches are tile products. SME comes before dot until a machine with the
+/// unit measures it: its bits are those of dot, and only its speed is unmeasured.
 const BUILT: &[CpuClass] = &[
     CpuClass::Scalar,
+    CpuClass::X86V3,
     CpuClass::X86Avx512,
     CpuClass::X86Vnni,
-    CpuClass::X86V3,
     CpuClass::X86Amx,
     CpuClass::ArmSme,
     CpuClass::ArmNeon,
