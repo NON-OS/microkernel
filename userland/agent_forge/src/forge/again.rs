@@ -40,8 +40,9 @@ pub fn red(change: &[Change], refused: &[String], report: &str, told: Option<&st
 }
 
 /// The lines of a test report that name its errors: pytest `E` lines and
-/// any line naming an error or a failed assertion.
-fn errors(report: &str) -> Vec<&str> {
+/// any line naming an error or a failed assertion, each with its runs of
+/// spaces made one, since pytest indents an error by how deep it was raised.
+fn errors(report: &str) -> Vec<String> {
     report
         .lines()
         .map(str::trim_end)
@@ -52,15 +53,21 @@ fn errors(report: &str) -> Vec<&str> {
                 || l.contains("FAIL -")
         })
         .filter(|l| !l.trim_start_matches('E').trim().is_empty())
+        .map(spaced)
         .collect()
+}
+
+fn spaced(text: &str) -> String {
+    text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 /// What to add to the report of a red attempt when its errors are all ones the
 /// attempt was already told of: nothing, when any is new or none is named.
 pub fn again(told: Option<&str>, report: &str) -> &'static str {
     let found = errors(report);
+    let told = told.map(|t| t.lines().map(spaced).collect::<Vec<_>>().join("\n"));
     match told {
-        Some(t) if !found.is_empty() && found.iter().all(|e| t.contains(e)) => {
+        Some(t) if !found.is_empty() && found.iter().all(|e| t.contains(e.as_str())) => {
             "\nThis is the same error the attempt before failed with: that change did not \
              reach its cause. Read the error again and look for its cause somewhere else.\n"
         }

@@ -42,3 +42,17 @@ fn a_new_error_or_none_adds_nothing() {
     let half = format!("{NOT_CALLABLE}E       KeyError: 'x'\n");
     assert_eq!(again(Some(&told), &half), "", "one new error is enough to say nothing");
 }
+
+#[test]
+fn the_same_error_raised_at_another_depth_is_still_the_same() {
+    // bench9 01-roman-numerals: pytest indents the E line by how deep the
+    // error was raised, and the coder moved the raise one call deeper.
+    let first = "FAILED tests/sealed/test_roman.py\n\
+        E           KeyError: 'A'\n\
+        FAILED tests/sealed/test_roman.py::test_from_roman_invalid[ABC] - KeyError: 'A'\n";
+    let second = "FAILED tests/sealed/test_roman.py\n\
+        E               KeyError: 'A'\n\
+        FAILED tests/sealed/test_roman.py::test_from_roman_invalid[ABC] - KeyError: 'A'\n";
+    let told = format!("The tests failed:\n{first}");
+    assert!(again(Some(&told), second).contains("same error"));
+}
