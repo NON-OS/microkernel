@@ -33,6 +33,12 @@ pub mod security;
 mod aesgcm_tests;
 #[cfg(test)]
 mod blake3_tests;
+// The kernel the seed mix of RNG (src/crypto/util/rng/global/mix.rs).
+#[cfg(test)]
+#[path = "../../../src/crypto/util/rng/global/mix.rs"]
+mod rng_seed_mix;
+#[cfg(test)]
+mod rng_seed_mix_tests;
 #[cfg(test)]
 mod blake3_ref_tests;
 #[cfg(test)]

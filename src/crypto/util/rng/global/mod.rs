@@ -17,6 +17,7 @@
 mod fallback;
 mod generate;
 mod init;
+mod mix;
 mod range;
 mod reseed;
 mod seed;
