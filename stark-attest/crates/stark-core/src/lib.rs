@@ -34,6 +34,7 @@ pub mod air;
 pub mod attest_params;
 pub mod nox_params;
 pub mod nox_transcript;
+pub mod fri_nox;
 pub mod field;
 pub mod fri;
 pub mod fri_ext;
