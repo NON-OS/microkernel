@@ -77,6 +77,22 @@ impl Quota {
         self.count[pid as usize] += 1;
     }
 
+    /// `pid` is opened for a new process or closed: nothing it made counts
+    /// against it any more, and an object it made that is freed later
+    /// takes nothing off the count of a process given the pid after it.
+    pub fn forget(&mut self, pid: u32) {
+        if let Some(c) = self.count.get_mut(pid as usize) {
+            *c = 0;
+        }
+        let mut i = 0;
+        while i < self.maker.len() {
+            if self.maker[i] == pid {
+                self.maker[i] = NONE;
+            }
+            i += 1;
+        }
+    }
+
     /// The object at index `i` is freed: its maker may make another.
     pub fn release(&mut self, i: usize) {
         let Some(m) = self.maker.get_mut(i) else { return };

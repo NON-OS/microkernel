@@ -105,6 +105,7 @@ pub fn open(h: &mut Held, pid: Pid, key: usize, mask: u64, capacity: usize) {
     h.ipc.reset(pid);
     h.ipc.space[i] = pid;
     h.waits.clear(pid);
+    h.quota.forget(pid);
 }
 
 /// Close `pid` table. Every capability it holds is deleted through
@@ -151,4 +152,5 @@ pub fn close(h: &mut Held, pid: Pid, key: usize) {
     h.tables[i] = Table::EMPTY;
     h.owners[i] = 0;
     h.members[i] = Vec::new();
+    h.quota.forget(pid);
 }
