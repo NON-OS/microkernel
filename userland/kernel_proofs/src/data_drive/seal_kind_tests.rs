@@ -43,3 +43,19 @@ fn the_measurement_follows_the_proof() {
     assert!(cmp < seal);
     assert_eq!(CALL.matches("seal::measured(").count(), 1);
 }
+
+/// The DRIVE record is written only on the path that answers 0: every
+/// refusal (EACCES, EIO, ESTALE and the rest) returns before it, and the
+/// answer after it is 0.
+#[test]
+fn the_seal_is_written_only_on_a_zero_answer() {
+    let body = &CALL[CALL.find("pub fn sys_drive_proof(").expect("the handler")..];
+    let body = &body[..body.find("\n}\n").expect("its end")];
+    let seal = body.find("seal::measured(&w.digest, DRIVE);").expect("the seal");
+    let (before, after) = body.split_at(seal);
+    assert!(before.matches("return ").count() >= 8, "a refusal moved past the seal");
+    assert!(!after.contains("return "), "a refusal after the seal");
+    assert_eq!(after.lines().skip(1).map(str::trim).find(|l| !l.is_empty()), Some("0"));
+    assert!(before.contains("Err(e) => return walk_errno(e),"), "a walk refusal (EIO, ESTALE) reaches the seal");
+    assert!(before.contains("Ok(_) => return ERRNO_ACCES,"), "a mismatch reaches the seal");
+}
