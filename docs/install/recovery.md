@@ -60,25 +60,25 @@ This erases the old store and data volume. If the stick itself is refused, the s
 
 - Start Recovery
   - A USB stick that carries NONOS comes first: `ORDER` in `src/hardware/block_device/select.rs:39-48`.
-  - The loader ran the checks of the profile, and the kernel changes what it starts: `BootProfile` in `src/boot/handoff/api/profile.rs:17-25`.
+  - The loader ran the profile checks, and the kernel changes what it starts: `BootProfile` in [`src/boot/handoff/api/profile.rs:25-33`](../../src/boot/handoff/api/profile.rs#L25-L33 "BootProfile").
 - What runs
-  - No network driver or service starts: `refused` in `src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs:34-39`.
+  - No network driver or service starts: `refused` in [`src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs:35-40`](../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs#L35-L40 "refused").
   - No program keeps the Network capability: `caps` in `src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs:48-55`.
-  - Setup skipped, then a Terminal: `skips_setup` in `src/userspace/init/spawn_plan/wizard_plan.rs:29-47`.
-  - Only Files and the Editor: `withheld` in `src/userspace/init/app_choice/profile.rs:37-44`.
-  - The splash line: `os_line` in `userland/capsule_terminal/src/paint/fetch_boot.rs:17-26`.
-  - Storage opened the same on every boot mode: `open_machine_volume` in `src/fs/blockfs_volume/open_machine.rs:42-79`.
+  - Setup skipped, then a Terminal: `skips_setup` in [`src/userspace/init/spawn_plan/wizard_plan.rs:30-48`](../../src/userspace/init/spawn_plan/wizard_plan.rs#L30-L48 "skips_setup").
+  - Only Files and the Editor: `withheld` in [`src/userspace/init/app_choice/profile.rs:36-43`](../../src/userspace/init/app_choice/profile.rs#L36-L43 "withheld").
+  - The splash line: `os_line` in [`userland/capsule_terminal/src/paint/fetch_boot.rs:17-26`](../../userland/capsule_terminal/src/paint/fetch_boot.rs#L17-L26 "os_line").
+  - Storage opened the same on every boot mode: `open_machine_volume` in [`src/fs/blockfs_volume/open_machine.rs:36-73`](../../src/fs/blockfs_volume/open_machine.rs#L36-L73 "open_machine_volume").
 - What you can do in Recovery
-  - The newest 200 lines, words and `>`: `NEWEST` in `userland/capsule_terminal/src/command/builtin/log.rs:17-31`.
-  - The log kept with `nonos-log-tail` or capsule serial output: `keep` in `src/sys/serial/tail.rs:51-52`. `standard` drops only `capsule-serial-debug`, and `hardened` and `airgapped` drop `nonos-log-tail` as well: `tailFeatures` and each profile `drop` in `tools/nix/config.nix:81-118`. `log: no line matches` from `run` in `userland/capsule_terminal/src/command/builtin/log.rs:33-50`.
-  - Keeping a file in the store: `persist` in `userland/capsule_terminal/src/command/builtin/nox/keep.rs:17-30`.
+  - The newest 200 lines, words and `>`: `NEWEST` in [`userland/capsule_terminal/src/command/builtin/log.rs:30-44`](../../userland/capsule_terminal/src/command/builtin/log.rs#L30-L44 "NEWEST").
+  - The log kept with `nonos-log-tail` or capsule serial output: `keep` in [`src/sys/serial/tail.rs:51-52`](../../src/sys/serial/tail.rs#L51-L52 "keep"). `standard` drops only `capsule-serial-debug`, and `hardened` and `airgapped` drop `nonos-log-tail` as well: `tailFeatures` and each profile `drop` in [`tools/nix/config.nix:96-133`](../../tools/nix/config.nix#L96-L133 "tailFeatures"). `log: no line matches` from `run` in [`userland/capsule_terminal/src/command/builtin/log.rs:30-47`](../../userland/capsule_terminal/src/command/builtin/log.rs#L30-L47 "NEWEST").
+  - Keeping a file in the store: `persist` in [`userland/capsule_terminal/src/command/builtin/nox/keep.rs:17-30`](../../userland/capsule_terminal/src/command/builtin/nox/keep.rs#L17-L30 "persist").
 - What Recovery cannot do
-  - Files in memory and in the store only: `capsule_vfs` in `userland/capsule_vfs/README.md:5-9`.
-  - The USB storage driver serves sectors: `capsule_driver_usb_msc` in `userland/capsule_driver_usb_msc/README.md:5-8`.
+  - Files in memory and in the store only: `capsule_vfs` in [`userland/capsule_vfs/README.md:5-9`](../../userland/capsule_vfs/README.md#L5-L9 "capsule_vfs").
+  - The USB storage driver serves sectors: `capsule_driver_usb_msc` in [`userland/capsule_driver_usb_msc/README.md:5-8`](../../userland/capsule_driver_usb_msc/README.md#L5-L8 "capsule_driver_usb_msc").
 - When the data volume does not open
-  - PCRs 0, 4, 7 and 9: `BOUND_PCRS` in `src/security/tpm/machine_key/pcrs.rs:21-24`.
-  - Left closed, never formatted over: `mount_or_format` in `src/fs/blockfs_volume/mount_or_format.rs:50-76`.
-  - EIO, with `Unopenable` or `MachineKey(...)`: `errno` in `src/syscall/microkernel/data/errno.rs:30-53`.
+  - PCRs 0, 4, 7 and 9: `BOUND_PCRS` in [`src/security/tpm/machine_key/pcrs.rs:24-27`](../../src/security/tpm/machine_key/pcrs.rs#L24-L27 "BOUND_PCRS").
+  - Left closed, never formatted over: `mount_or_format` in [`src/fs/blockfs_volume/mount_or_format.rs:54-80`](../../src/fs/blockfs_volume/mount_or_format.rs#L54-L80 "mount_or_format").
+  - EIO, with `Unopenable` or `MachineKey(...)`: `errno` in [`src/syscall/microkernel/data/errno.rs:30-53`](../../src/syscall/microkernel/data/errno.rs#L30-L53 "errno").
 
 ## See also
 

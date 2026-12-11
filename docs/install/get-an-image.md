@@ -96,19 +96,19 @@ The two values must be the same. Whether a build gives the same bytes as another
 - Build and seal
   - The receipt after every build: `build` in `Makefile:50-56`, and `receipt` in `tools/nonos-receipt:129-144`.
   - The seal needs keys a build never holds: `seal` in `Makefile:10-14`.
-  - The seal names each missing key file: `require` in `tools/nonos_seal/keys.py:46-49`.
-  - The output folder, named for the profile with `-dev` or `-live`: `name` in `tools/nonos_seal/__main__.py:113` and `tools/nix/config.nix:184`.
-  - The ISO holds the ESP `EFI` directory alone: `iso` in `tools/nonos_seal/media.py:126-141`.
-  - The El Torito note, above `NONOS_ISO`: `mk/30-image.mk:6-20`.
+  - The seal names each missing key file: `require` in [`tools/nonos_seal/keys.py:49-52`](../../tools/nonos_seal/keys.py#L49-L52 "require").
+  - The output folder, named for the profile with `-dev` or `-live`: `name` in [`tools/nonos_seal/__main__.py:120`](../../tools/nonos_seal/__main__.py#L120 "tools") and `tools/nix/config.nix:184`.
+  - The ISO holds the `EFI` directory of the ESP alone: `iso` in [`tools/nonos_seal/media.py:182-197`](../../tools/nonos_seal/media.py#L182-L197 "iso").
+  - The El Torito note, above `NONOS_ISO`: [`mk/30-image.mk:20-34`](../../mk/30-image.mk#L20-L34 "NONOS_ISO").
 - Choose a profile
-  - The profile table: `profiles` in `tools/nix/config.nix:69-118`, printed by `profiles` in `Makefile:101-102`.
+  - The profile table: `profiles` in [`tools/nix/config.nix:109-158`](../../tools/nix/config.nix#L109-L158 "profiles"), printed by `profiles` in `Makefile:101-102`.
 - A development image, without the signing keys
   - The twin, the `qemu` profile unless named, sealed under `target/dev` with throwaway keys: `DEV_ATTR` in `Makefile:70-78`.
-  - Path-only attestation and the development loader: `defaults` in `tools/nix/config.nix:120-126`, and `loaders` in `tools/nix/config.nix:64-66`.
+  - Path-only attestation and the development loader: `defaults` in [`tools/nix/config.nix:232-238`](../../tools/nix/config.nix#L232-L238 "defaults"), and `loaders` in [`tools/nix/config.nix:106-108`](../../tools/nix/config.nix#L106-L108 "loaders").
   - The path of the `standard` twin: `main` in `tools/nonos-dev-image:146-160`.
 - Check the image
-  - The sha256 of each sealed file in `nonos-release.json`: `record` and `sealed` in `tools/nonos_seal/verify.py:89-104`.
-  - The stick image recorded as `usb`: `record` in `tools/nonos_seal/__main__.py:166`.
+  - The sha256 of each sealed file in `nonos-release.json`: `record` and `sealed` in [`tools/nonos_seal/verify.py:90-105`](../../tools/nonos_seal/verify.py#L90-L105 "sealed").
+  - The stick image recorded as `usb`: `record` in [`tools/nonos_seal/verify.py:99`](../../tools/nonos_seal/verify.py#L99 "record").
 
 ## See also
 

@@ -98,12 +98,12 @@ If the firmware will not start the stick with [Secure Boot](../overview/glossary
 ## Where this comes from
 
 - Before you start
-  - The `qemu` profile kernel and the drivers the full set adds: `qemu` in `tools/nix/config.nix:94-101`, and the feature lists in `Cargo.toml:612-642`.
+  - The kernel of the `qemu` profile and the drivers the full set adds: `qemu` in [`tools/nix/config.nix:142-149`](../../tools/nix/config.nix#L142-L149 "qemu"), and the feature lists in `Cargo.toml:612-642`.
 - With make, on Linux or macOS
   - The `usb` target, its prompts and both `dd` lines: `USB_IMG` in `Makefile:106-122`.
 - Check the write
   - A USB stick that carries NONOS comes first: `ORDER` in `src/hardware/block_device/select.rs:39-48`.
-  - Install keeps the answers of the setup in the store of this boot: `WHY` in `userland/capsule_setup_wizard/src/render/screens/mode.rs:21-38`.
+  - Install keeps the answers of setup in the store of this boot: `WHY` in [`userland/capsule_setup_wizard/src/render/screens/mode.rs:20-37`](../../userland/capsule_setup_wizard/src/render/screens/mode.rs#L20-L37 "WHY").
 
 ## See also
 
