@@ -15,20 +15,37 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A whole GGUF model read into memory and opened.
 
+use crate::parts::paths;
 use std::path::Path;
 use tide_engine::gguf::Gguf;
 use tide_engine::model::{Config, ModelRefs};
 
 pub struct Loaded {
+    /// The files of the model laid where the engine expects them.
     pub file: Vec<u8>,
     pub cfg: Config,
     pub refs: ModelRefs,
 }
 
 impl Loaded {
+    /// The model whose first (or only) file is `path`, read into memory.
     pub fn open(path: &Path) -> Result<Loaded, String> {
-        let file = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
-        let g = Gguf::parse(&file).map_err(|e| format!("{}: {e:?}", path.display()))?;
+        let paths = paths(path);
+        let mut lens = Vec::new();
+        for p in &paths {
+            lens.push(std::fs::metadata(p).map_err(|e| format!("{}: {e}", p.display()))?.len());
+        }
+        let starts = Gguf::part_starts(&lens);
+        let mut file = Vec::new();
+        let mut heads = Vec::new();
+        for ((p, start), len) in paths.iter().zip(&starts).zip(&lens) {
+            file.resize(*start as usize, 0);
+            file.extend(std::fs::read(p).map_err(|e| format!("{}: {e}", p.display()))?);
+            let g = Gguf::parse(&file[*start as usize..])
+                .map_err(|e| format!("{}: {e:?}", p.display()))?;
+            heads.push((g, *len));
+        }
+        let g = Gguf::join(heads).map_err(|e| format!("{}: parts {e:?}", path.display()))?;
         let cfg = Config::read(&g).map_err(|e| format!("{}: config {e:?}", path.display()))?;
         let refs =
             ModelRefs::read(&g, &cfg).map_err(|e| format!("{}: tensors {e:?}", path.display()))?;

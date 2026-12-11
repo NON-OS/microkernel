@@ -21,6 +21,9 @@ mod class;
 pub mod direct;
 pub mod forced;
 mod load;
+pub mod parts;
+#[cfg(test)]
+mod parts_tests;
 pub mod prompts;
 mod rss;
 mod streamed;

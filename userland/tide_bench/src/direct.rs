@@ -18,8 +18,9 @@
 //! the page cache, into buffers whose data starts on a 4 KiB boundary as
 //! direct I/O requires. NONOS reads by NVMe DMA instead (the same trait).
 
+use crate::parts::{fill, Part};
 use std::fs::File;
-use std::os::unix::fs::{FileExt, OpenOptionsExt};
+use std::os::unix::fs::OpenOptionsExt;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::Arc;
@@ -43,34 +44,10 @@ pub fn open(path: &std::path::Path, direct: bool) -> std::io::Result<File> {
 /// Fills `buf` with the bytes of the file from `start` (rounded down to ALIGN)
 /// through `end`: the data begins at an aligned address inside the vector,
 /// and a read that meets the end of the file leaves zeros after it.
-pub fn fill(file: &File, start: u64, end: u64, buf: &mut SpanBuf) -> Result<(), IoError> {
-    let base = start / ALIGN * ALIGN;
-    let len = (end - base).div_ceil(ALIGN) * ALIGN;
-    buf.bytes.resize(len as usize + ALIGN as usize, 0);
-    buf.start = (ALIGN as usize - buf.bytes.as_ptr() as usize % ALIGN as usize) % ALIGN as usize;
-    buf.base = base;
-    buf.len = len as usize;
-    let mut at = 0usize;
-    while at < buf.len {
-        let window = &mut buf.bytes[buf.start + at..buf.start + buf.len];
-        match file.read_at(window, base + at as u64) {
-            Ok(0) => break,
-            Ok(n) => at += n,
-            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
-            Err(_) => return Err(IoError::Device),
-        }
-    }
-    if at < (end - base) as usize {
-        return Err(IoError::Range);
-    }
-    buf.bytes[buf.start + at..buf.start + buf.len].fill(0);
-    Ok(())
-}
-
 type Job = (u64, u64, SpanBuf);
 
 pub struct Direct {
-    file: Arc<File>,
+    parts: Arc<Vec<Part>>,
     jobs: Sender<Job>,
     done: Receiver<Result<SpanBuf, IoError>>,
     free: Vec<SpanBuf>,
@@ -79,12 +56,12 @@ pub struct Direct {
 }
 
 impl Direct {
-    pub fn new(file: File) -> Direct {
-        let file = Arc::new(file);
+    pub fn new(parts: Vec<Part>) -> Direct {
+        let parts = Arc::new(parts);
         let read = Arc::new(AtomicU64::new(0));
         let (jobs, inbox) = channel::<Job>();
         let (outbox, done) = channel();
-        let (f, n) = (file.clone(), read.clone());
+        let (f, n) = (parts.clone(), read.clone());
         std::thread::spawn(move || {
             for (start, end, mut buf) in inbox {
                 let r = fill(&f, start, end, &mut buf).map(|()| buf);
@@ -94,7 +71,7 @@ impl Direct {
                 }
             }
         });
-        Direct { file, jobs, done, free: Vec::new(), read, scratch: SpanBuf::new() }
+        Direct { parts, jobs, done, free: Vec::new(), read, scratch: SpanBuf::new() }
     }
 }
 
@@ -116,7 +93,7 @@ impl Prefetch for Direct {
 
     fn read_at(&mut self, offset: u64, out: &mut [u8]) -> Result<(), IoError> {
         let end = offset + out.len() as u64;
-        fill(&self.file, offset, end, &mut self.scratch)?;
+        fill(&self.parts, offset, end, &mut self.scratch)?;
         self.read.fetch_add(out.len() as u64, Ordering::Relaxed);
         let at = (offset - self.scratch.base) as usize;
         out.copy_from_slice(&self.scratch.data()[at..at + out.len()]);
