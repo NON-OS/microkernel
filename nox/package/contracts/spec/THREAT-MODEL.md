@@ -204,7 +204,13 @@ runs it. INVARIANTS.md has the invariant tests.
   jury `withdrawCredit` zeroes the credit first). A test token that does
   call the recipient back mid-transfer still pays once.
 - Tests: `test_attack_aPayeeReenteringTheSettlementIsPaidOnce`,
-  `test_attack_aPayeeReenteringTheBondIsPaidOnce`.
+  `test_attack_aPayeeReenteringTheBondIsPaidOnce`,
+  `test_attack_anAppellantReenteringTheJuryIsPaidOnce`,
+  `test_attack_aChallengerReenteringTheRegistryIsPaidOnce`,
+  `test_attack_aPosterReenteringTheProofBountyIsPaidOnce`. The last three
+  give the contract more NOX than it owes first, so a second payment could
+  not fail for want of funds; each fails if its contract pays before it
+  zeroes the credit.
 
 **X12 Rounding, fee-on-transfer, zero transfers** (A1, A6).
 - Try: profit from rounding; pay a contract less than it records.
