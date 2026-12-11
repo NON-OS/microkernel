@@ -26,6 +26,7 @@ mod build_nevl_tests;
 mod build_tests;
 mod device_mount;
 mod edit_tests;
+mod escalate_tests;
 mod example_tests;
 mod feed_loop_tests;
 mod feed_refusal_tests;

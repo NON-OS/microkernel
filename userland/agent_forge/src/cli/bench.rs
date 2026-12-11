@@ -23,9 +23,10 @@ use std::path::Path;
 
 use super::args::Args;
 use super::bench_one::one;
+use super::config::config;
 use super::machine::keyring;
 use super::pins::{check_pins, ids, keep_pins, pins};
-use super::run::{config, engine};
+use super::run::engine;
 use crate::bench::{projects, summary, Entry};
 
 pub fn bench(a: &Args, suite: &Path, runs: &Path) -> Result<String, String> {
@@ -35,7 +36,7 @@ pub fn bench(a: &Args, suite: &Path, runs: &Path) -> Result<String, String> {
     let cfg = config(a)?;
     let mut llama = engine(a)?;
     // Hashed once: the folder of each project keeps the same lock.
-    let pinned = pins(a, &cfg.models)?;
+    let pinned = pins(a, &cfg.models, cfg.coder_up.as_deref())?;
     let models = ids(&pinned);
     let mut entries = Vec::new();
     for p in projects(suite)? {

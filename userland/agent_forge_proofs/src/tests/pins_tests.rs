@@ -45,7 +45,7 @@ fn a_run_pins_its_models_and_refuses_to_go_on_with_others() {
     let args = Args::parse(["--models".to_string(), models_file].into_iter())
         .unwrap_or_else(|e| panic!("{e}"));
     let roles = ["small", "big", "tuned", "small"].map(String::from);
-    let pinned = pins(&args, &roles).unwrap_or_else(|e| panic!("{e}"));
+    let pinned = pins(&args, &roles, None).unwrap_or_else(|e| panic!("{e}"));
     let (small, big, lora) =
         (hexed(&sha256(b"small")), hexed(&sha256(b"big")), hexed(&sha256(b"lora")));
     assert_eq!(
@@ -56,19 +56,26 @@ fn a_run_pins_its_models_and_refuses_to_go_on_with_others() {
         )
     );
 
+    let up = pins(&args, &roles, Some("big")).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(
+        up,
+        format!("{pinned}coder-up big tide {big} -\n"),
+        "the larger coder is pinned too"
+    );
+
     let run = dir.join("run");
     lock(&run, &pinned, false).unwrap_or_else(|e| panic!("{e}"));
     assert_eq!(fs::read_to_string(run.join("models.lock")).ok().as_deref(), Some(pinned.as_str()));
     lock(&run, &pinned, true).unwrap_or_else(|e| panic!("the same models go on: {e}"));
 
     fs::write(dir.join("big.gguf"), "another big").unwrap_or_else(|e| panic!("{e}"));
-    let changed = pins(&args, &roles).unwrap_or_else(|e| panic!("{e}"));
+    let changed = pins(&args, &roles, None).unwrap_or_else(|e| panic!("{e}"));
     let refused = lock(&run, &changed, true).err().unwrap_or_default();
     assert!(refused.contains("was made with other models"), "{refused}");
     lock(&run, &changed, false).unwrap_or_else(|e| panic!("a fresh run takes any: {e}"));
 
     let missing = ["small", "absent", "small", "small"].map(String::from);
-    assert!(pins(&args, &missing).is_err_and(|e| e.contains("coder's model absent")));
+    assert!(pins(&args, &missing, None).is_err_and(|e| e.contains("coder's model absent")));
 }
 
 #[test]
@@ -93,7 +100,7 @@ fn the_coder_role_resolves_to_the_configured_model_and_its_id_is_logged() {
     let args = Args::parse(argv.into_iter()).unwrap_or_else(|e| panic!("{e}"));
     let cfg = config(&args).unwrap_or_else(|e| panic!("{e}"));
     assert_eq!(cfg.models[1], "big", "the coder is the model --coder names");
-    let line = ids(&pins(&args, &cfg.models).unwrap_or_else(|e| panic!("{e}")));
+    let line = ids(&pins(&args, &cfg.models, None).unwrap_or_else(|e| panic!("{e}")));
     let big = hexed(&sha256(b"big.gguf"));
     assert!(line.contains(&format!("coder=big@{}", &big[..12])), "{line}");
     assert!(
