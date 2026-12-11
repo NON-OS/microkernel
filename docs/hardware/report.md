@@ -14,7 +14,7 @@ A device that works is worth reporting too. The matrix lists real hardware only 
 
 ## Read the log in the NONOS Terminal
 
-You do not need a serial port. The kernel keeps what it writes to its [serial console](../overview/glossary-rollback-index.md#serial-console) in memory: the first 64 KiB of the boot for good, then the latest 64 KiB. The Terminal's `log` command reads it back.
+You do not need a serial port. The kernel keeps what it writes to its [serial console](../overview/glossary-rollback-index.md#serial-console) in memory: the first 64 KiB of the boot for good, then the latest 64 KiB. The Terminal `log` command reads it back.
 
 ```mermaid
 flowchart LR
@@ -40,7 +40,7 @@ Not tested in this release.
 
 `log` alone shows the newest 200 lines. With words, it shows every line that names any of them, ignoring case. Like any command, its output can go to a file, as in `log hda > hda-log.txt`. That file lives in the [file store](../overview/glossary-dma-pool.md#file-store), in memory, and NONOS 0.9.2 cannot copy it to a USB stick. To take it off the machine, `push hda-log.txt host:port/path` sends it as an HTTP PUT to a server on your network that accepts uploads, and only when the default network is Direct. Otherwise copy the lines you need by hand.
 
-The log is there on Standard, QEMU and [development images](../overview/glossary-claim-epoch.md#development-image): Standard keeps the kernel's own console lines through `nonos-log-tail`, and QEMU and development images keep the capsules' lines too through `capsule-serial-debug` (`tools/nix/config.nix`, `src/sys/serial/tail.rs`). A Hardened or Air-Gapped image keeps nothing, and `log` answers `log: no line matches`. On such an image the kernel's lines still reach a serial port, if the machine has one. They do not reach the screen: the kernel's on-screen boot log is off unless the kernel is built with `NONOS_FBCONSOLE=1`, which no build profile sets (see [Logging](../kernel/logging.md)). Without a serial port, describe what the screen and Settings showed instead.
+The log is there on Standard, QEMU and [development images](../overview/glossary-claim-epoch.md#development-image): Standard keeps the console lines of the kernel through `nonos-log-tail`, and QEMU and development images keep the capsules' lines too through `capsule-serial-debug` (`tools/nix/config.nix`, `src/sys/serial/tail.rs`). A Hardened or Air-Gapped image keeps nothing, and `log` answers `log: no line matches`. On such an image the kernel lines still reach a serial port, if the machine has one. They do not reach the screen: the kernel on-screen boot log is off unless the kernel is built with `NONOS_FBCONSOLE=1`, which no build profile sets (see [Logging](../kernel/logging.md)). Without a serial port, describe what the screen and Settings showed instead.
 
 ## The device list
 
@@ -55,7 +55,7 @@ Every boot writes one `[HW]` line for each device the kernel found, before it st
 [HW] 31 driven, 2 known and held, 9 need none, 1 unknown
 ```
 
-- `driven by` names the driver capsule that takes the part. The driver's own lines say whether it came up; a driver this image does not carry also shows here, and its spawn line then says so.
+- `driven by` names the driver capsule that takes the part. The lines of the driver say whether it came up; a driver this image does not carry also shows here, and its spawn line then says so.
 - `known, held` is a part NONOS recognises and has no driver for, with the reason.
 - `needs no driver` is a bridge or platform function the firmware has already set up.
 - `unknown` is a part no table names. Those lines are the ones worth sending: each is a driver to write.
@@ -74,9 +74,9 @@ The lines hold no serial number, MAC address or other value that names one machi
 | `i2chid` | `[i2chid] bind addr=<address> ...` | the touchpad driver |
 | `rtl8821ce`, `nvme` | the Wi-Fi and NVMe drivers' own lines | those drivers |
 
-The kernel writes the `[DRIVER-...]` lines when it starts a driver or decides not to, and the `[EXIT]` line when a driver ends with any status other than 0, in words for status 2 and 6 and as `ended with an error` for the rest. A driver ended by a signal gets no `[EXIT]` line; a fault has the trap handler's line already.
+The kernel writes the `[DRIVER-...]` lines when it starts a driver or decides not to, and the `[EXIT]` line when a driver ends with any status other than 0, in words for status 2 and 6 and as `ended with an error` for the rest. A driver ended by a signal gets no `[EXIT]` line; a fault has the line of the trap handler already.
 
-A driver writes lines of its own only when the kernel grants it the Debug [capability](../overview/glossary-boot-root-record.md#capability). The sound, NVMe, RTL8821CE Wi-Fi and I2C-HID touchpad drivers get it, and so do the virtio disk, network and display drivers. The I2C controller, xHCI, USB HID, AHCI, Intel Wi-Fi, e1000 and RTL8169 drivers declare it optional since this release, so they get it on the same images and nowhere else (`serial_debug_cap`). The PS/2 and USB storage drivers are still started without it; for those the kernel's `[DRIVER-...]` and `[EXIT]` lines are all the log has.
+A driver writes lines of its own only when the kernel grants it the Debug [capability](../overview/glossary-boot-root-record.md#capability). The sound, NVMe, RTL8821CE Wi-Fi and I2C-HID touchpad drivers get it, and so do the virtio disk, network and display drivers. The I2C controller, xHCI, USB HID, AHCI, Intel Wi-Fi, e1000 and RTL8169 drivers declare it optional since this release, so they get it on the same images and nowhere else (`serial_debug_cap`). The PS/2 and USB storage drivers are still started without it; for those the kernel `[DRIVER-...]` and `[EXIT]` lines are all the log has.
 
 Three more Terminal commands help:
 
@@ -115,7 +115,7 @@ Not tested in this release.
 | 0c80, 1180 | Intel LPSS, where the I2C touchpad controller sits | `capsule_driver_i2c_pci` |
 | 03xx | display | none on real hardware: the desktop uses the firmware framebuffer; `capsule_driver_virtio_gpu` in a virtual machine |
 
-The [support matrix](MATRIX.md) lists each driver's ids. If a device you care about is not there, report it anyway: that is how a driver gets written.
+The [support matrix](MATRIX.md) lists the ids of each driver. If a device you care about is not there, report it anyway: that is how a driver gets written.
 
 ## What not to include
 
@@ -123,7 +123,7 @@ The [support matrix](MATRIX.md) lists each driver's ids. If a device you care ab
 - No serial numbers. Leave out `lsusb -v` and any disk or device serial.
 - No MAC addresses or IP addresses.
 - No user names, file names or contents from your own files.
-- No brand or model. The form's Machine field asks for a vendor and model, but NONOS lists machines by CPU family and chips only: put the CPU family and memory size there, and the ids under Device involved.
+- No brand or model. The Machine field of the form asks for a vendor and model, but NONOS lists machines by CPU family and chips only: put the CPU family and memory size there, and the ids under Device involved.
 
 ## Where to send it
 
@@ -161,7 +161,7 @@ The source behind the facts above, at the commit in the footer.
   - The `capsules` command: `run` in `userland/capsule_terminal/src/command/builtin/capsules.rs:34`.
   - The `display` command: `run` in `userland/capsule_terminal/src/command/builtin/display.rs:22-39`.
 - Where to send it
-  - The form's `name`, Hardware or boot bug: `.github/ISSUE_TEMPLATE/hardware-bug.yml:1`.
+  - The form `name`, Hardware or boot bug: `.github/ISSUE_TEMPLATE/hardware-bug.yml:1`.
 
 ## See also
 

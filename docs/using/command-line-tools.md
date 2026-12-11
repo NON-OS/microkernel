@@ -22,13 +22,13 @@ The tools are baked into the kernel image by the `nonos-tool-capsules` feature. 
 
 ### From the Terminal
 
-Type the tool's name and its arguments, as in any shell. The Terminal looks the name up in its table of tools and asks the kernel to start the capsule `tool.<name>`.
+Type the tool name and its arguments, as in any shell. The Terminal looks the name up in its table of tools and asks the kernel to start the capsule `tool.<name>`.
 
 - `help` shows a `tools` row that names every installed tool.
 - `help jsonxf` prints `an installed tool; run it with --help for its own options`.
 - `type jsonxf` prints `jsonxf is an installed tool, spawned as capsule tool.jsonxf`.
-- `--help` after any tool's name prints all of its options.
-- `Tab` completes a tool's name as it completes a command.
+- `--help` after any tool name prints all of its options.
+- `Tab` completes the name of a tool as it completes a command.
 
 The same table holds `linux`, which runs a Linux program through the [Linux personality](../overview/glossary-linux-personality.md#linux-personality). It is described on [Linux programs](linux-programs.md).
 
@@ -37,21 +37,21 @@ The same table holds `linux`, which runs a Linux program through the [Linux pers
 Each tool has a tile in the Launchpad, labelled with its name. See [The desktop](desktop.md) for the Launchpad itself.
 
 1. Open the Launchpad from the dock.
-2. Type a few letters of the tool's name, such as `jso`.
+2. Type a few letters of the name of the tool, such as `jso`.
 3. Click the tile, or press `Enter` to open the first match.
 
-A tile opens the Terminal and hands it the tool's command line:
+A tile opens the Terminal and hands it the command line of the tool:
 
 - `pastel` runs at once. With nothing after its name it prints its help.
-- Every other tile types the tool's name on the prompt, followed by a space, and runs nothing. Add the arguments and press `Enter`.
+- Every other tile types the name of the tool on the prompt, followed by a space, and runs nothing. Add the arguments and press `Enter`.
 
 The other six are typed, not run, because none of them does anything useful with no arguments. `jsonxf` and `huniq`, run bare, would read the keyboard until `Ctrl+C`.
 
-When the Terminal is already open, the command goes into the current tab if nothing has run there yet and its prompt is empty, and into a new tab otherwise. With all nine tabs open, it goes into the current tab only when that tab's prompt is empty and nothing runs in it. Otherwise the Terminal prints the command followed by `: every tab is busy, close one and click the tile again`. A tile's command waits at most 10 seconds for a Terminal window to take it, then is dropped.
+When the Terminal is already open, the command goes into the current tab if nothing has run there yet and its prompt is empty, and into a new tab otherwise. With all nine tabs open, it goes into the current tab only when the prompt of that tab is empty and nothing runs in it. Otherwise the Terminal prints the command followed by `: every tab is busy, close one and click the tile again`. The command of a tile waits at most 10 seconds for a Terminal window to take it, then is dropped.
 
 ### When a tool does not start
 
-The Terminal prints the tool's name and one reason:
+The Terminal prints the tool name and one reason:
 
 | Message | What it means |
 |---|---|
@@ -59,7 +59,7 @@ The Terminal prints the tool's name and one reason:
 | `one is already running` | Another copy of the same tool is running. |
 | `the kernel refused to start it` | Any other refusal, such as a capsule the spawn gate did not accept. |
 
-Each tool owns two fixed [endpoints](../overview/glossary-dma-pool.md#endpoint), a service port and a reply port, so one copy of a tool runs at a time. A second `jsonxf`, in another tab or in the background, is refused with `jsonxf: one is already running`. The kernel frees a tool's endpoints a little after it ends, and the Terminal asks again only for `linux`, so a tool started straight after its last run ended can get the same answer for a moment. Run it again.
+Each tool owns two fixed [endpoints](../overview/glossary-dma-pool.md#endpoint), a service port and a reply port, so one copy of a tool runs at a time. A second `jsonxf`, in another tab or in the background, is refused with `jsonxf: one is already running`. The kernel frees a tool endpoints a little after it ends, and the Terminal asks again only for `linux`, so a tool started straight after its last run ended can get the same answer for a moment. Run it again.
 
 ## How a tool runs
 
@@ -75,7 +75,7 @@ flowchart LR
     term --> redirect["redirect file"]
 ```
 
-A typed command, or a Launchpad tile, reaches the Terminal. The Terminal asks the kernel to run `tool.<name>`, with the words you typed as the tool's arguments. The kernel's [spawn gate](../overview/glossary-rollback-index.md#spawn-gate) checks the tool capsule's [NONOS ID certificate](../overview/glossary-linux-personality.md#nonos-id-certificate), its [manifest](../overview/glossary-linux-personality.md#manifest) and its [attestation trailer](../overview/glossary-amnesic-boot.md#attestation-trailer) under the trust anchor baked into the kernel, then starts it as a child of the Terminal. The tool opens files through the [file store](../overview/glossary-dma-pool.md#file-store). What it prints comes back to the Terminal, which shows it in the Terminal tab or, after `>`, writes it to the redirect file.
+A typed command, or a Launchpad tile, reaches the Terminal. The Terminal asks the kernel to run `tool.<name>`, with the words you typed as the arguments of the tool. The kernel [spawn gate](../overview/glossary-rollback-index.md#spawn-gate) checks the tool capsule [NONOS ID certificate](../overview/glossary-linux-personality.md#nonos-id-certificate), its [manifest](../overview/glossary-linux-personality.md#manifest) and its [attestation trailer](../overview/glossary-amnesic-boot.md#attestation-trailer) under the trust anchor baked into the kernel, then starts it as a child of the Terminal. The tool opens files through the [file store](../overview/glossary-dma-pool.md#file-store). What it prints comes back to the Terminal, which shows it in the Terminal tab or, after `>`, writes it to the redirect file.
 
 Every tool runs with the same four [capabilities](../overview/glossary-boot-root-record.md#capability), `0x59` in all:
 
@@ -83,7 +83,7 @@ Every tool runs with the same four [capabilities](../overview/glossary-boot-root
 |---|---|---|
 | `0x01` | `CoreExec` | Running at all. |
 | `0x08` | `IPC` | Reaching the file store. |
-| `0x10` | `Memory` | The program's heap. |
+| `0x10` | `Memory` | the heap of the program. |
 | `0x40` | `FileSystem` | Opening files. The file store serves only a holder of this bit. |
 
 No tool holds `Network` (`0x04`). The kernel refuses a send to any of the eleven network services, `net.tcp`, `net.dns` and `net.sockets` among them, from a process without it, so a tool cannot talk to the network stack. It holds no device or graphics bit either.
@@ -92,10 +92,10 @@ Each run is a new process that ends when the program does. The tool keeps nothin
 
 ## Give a tool a file
 
-Name every file by its full path, starting with `/`. `cd` moves only the Terminal. A tool reports `/` as its working directory, and a name without a leading `/` is not looked up in the Terminal's directory.
+Name every file by its full path, starting with `/`. `cd` moves only the Terminal. A tool reports `/` as its working directory, and a name without a leading `/` is not looked up in the directory of the Terminal.
 
 - Files live in the file store, in memory, and are gone at power off unless kept. [Files](files.md) says what survives and when `keep` works.
-- Only the process that created a file may keep it. A file the Terminal wrote for you with `>` is the Terminal's, so `keep` can take it. A file the tool wrote itself, as with `jsonxf -o`, is the tool's, and `keep` refuses it. Copy it with `cp` to a new name first: the copy is the Terminal's.
+- Only the process that created a file may keep it. A file the Terminal wrote for you with `>` is that of the Terminal, so `keep` can take it. A file the tool wrote itself, as with `jsonxf -o`, is that of the tool, and `keep` refuses it. Copy it with `cp` to a new name first: the copy is that of the Terminal.
 - Writes under `/capsules` are refused.
 - A path may be at most 255 bytes long, or the tool gets `bad path`.
 
@@ -105,16 +105,16 @@ Name every file by its full path, starting with `/`. `cd` moves only the Termina
 
 A tool that reads its input reads the keyboard. The Terminal edits the line and sends it on `Enter`. `Backspace` deletes a character, `Ctrl+U` clears the line and `Ctrl+W` deletes a word.
 
-A tool's keyboard input has no end in this release. `Ctrl+D` on an empty line prints `^D (end of input is not delivered to this program)`. A program that waits for the end of its input waits until you press `Ctrl+C`, so give it a file instead.
+The keyboard input of a tool has no end in this release. `Ctrl+D` on an empty line prints `^D (end of input is not delivered to this program)`. A program that waits for the end of its input waits until you press `Ctrl+C`, so give it a file instead.
 
 ### Redirects
 
-`>` and `>>` work. The Terminal holds what the tool prints, puts it in the file when the tool ends, and then prints `wrote to <path>`. The path after `>` belongs to the Terminal, so a short name lands in the Terminal's current directory.
+`>` and `>>` work. The Terminal holds what the tool prints, puts it in the file when the tool ends, and then prints `wrote to <path>`. The path after `>` belongs to the Terminal, so a short name lands in the current directory of the Terminal.
 
 - `>` empties the file before the tool starts.
 - `> /dev/null` runs the tool and keeps nothing.
 - A redirect keeps at most 1 MiB. Past that the Terminal prints `<path>: the output past 1 MiB was not kept`. A `>>` that would grow the file past 1 MiB writes nothing.
-- Error messages go into the file too. A NONOS program's error stream is its output stream, so a failed run shows only `wrote to` on screen. Run `echo $?` afterwards: `0` means the tool succeeded.
+- Error messages go into the file too. The error stream of a NONOS program is its output stream, so a failed run shows only `wrote to` on screen. Run `echo $?` afterwards: `0` means the tool succeeded.
 - `2>` and `2>&1` are refused with `redirect: a numbered stream (2>, 2>&1) is not taken; only <, > and >> are`.
 - A tool whose output goes to a file is told its output is not a terminal, so a tool that checks before it colours its text writes plain text there.
 
@@ -124,14 +124,14 @@ A tool's keyboard input has no end in this release. `Ctrl+D` on an empty line pr
 jsonxf: < is not taken: this program has no end of input to be given after a file
 ```
 
-The Terminal could only hand the file over as keyboard input, and a tool's input has no end to follow it. `< /dev/null` is refused the same way. Use the tool's own file option from the table at the top of this page.
+The Terminal could only hand the file over as keyboard input, and the input of a tool has no end to follow it. `< /dev/null` is refused the same way. Use the file option of the tool from the table at the top of this page.
 
 ### Pipes
 
 A tool cannot stand on either side of a `|`.
 
 - After a `|`, only ten built-ins read the piped lines: `grep`, `sort`, `uniq`, `cut`, `nl`, `wc`, `head`, `tail`, `tac` and `rev`. In `cat /home/nonos/tools.json | jsonxf`, `cat` runs and the line stops at `jsonxf` with `pipe: jsonxf does not read from a pipe; these do: grep sort uniq cut nl wc head tail tac rev`.
-- Before a `|`, a tool is refused: `tokei /home/nonos | head` prints `tokei: a tool's output does not feed a pipe; use > file, then the filter on the file`.
+- Before a `|`, a tool is refused: `tokei /home/nonos | head` prints `tokei: the output of a tool does not feed a pipe; use > file, then the filter on the file`.
 
 Do it in two steps instead:
 
@@ -148,7 +148,7 @@ Not tested in this release.
 
 ### Eight words per command
 
-The Terminal reads at most eight words per command, counting the tool's name, its options, `>` and the file name. Words past the eighth are dropped without a message. Put a long list in a file instead. Quote a word that holds a space, or a `<`, `>`, `|` or `;`, with `'` or `"`. An empty word such as `''` never reaches the tool: the kernel drops empty arguments.
+The Terminal reads at most eight words per command, counting the name of the tool, its options, `>` and the file name. Words past the eighth are dropped without a message. Put a long list in a file instead. Quote a word that holds a space, or a `<`, `>`, `|` or `;`, with `'` or `"`. An empty word such as `''` never reaches the tool: the kernel drops empty arguments.
 
 ## Each tool, with an example
 
@@ -171,7 +171,7 @@ Not tested in this release.
 
 ### dotenv-linter
 
-`dotenv-linter check` reads `.env` files and prints one line for each problem: the file, the line number, the name of the check and a message, then a count of the problems found. Upstream's checks include `DuplicatedKey` and `LowercaseKey`.
+`dotenv-linter check` reads `.env` files and prints one line for each problem: the file, the line number, the name of the check and a message, then a count of the problems found. The checks of Upstream include `DuplicatedKey` and `LowercaseKey`.
 
 ```sh
 echo DB_HOST=localhost > /home/nonos/workspace/.env
@@ -224,7 +224,7 @@ jsonxf -i /home/nonos/lines.json
 
 Not tested in this release.
 
-Always give a path: with none, `tokei` does not count the Terminal's directory. `--files` lists each file, `-s code` sorts by a column (`files`, `lines`, `blanks`, `code` or `comments`), `-t Rust` keeps one language, and `-l` lists the languages `tokei` knows. `-o` writes JSON only. The YAML and CBOR outputs are not built in.
+Always give a path: with none, `tokei` does not count the directory of the Terminal. `--files` lists each file, `-s code` sorts by a column (`files`, `lines`, `blanks`, `code` or `comments`), `-t Rust` keeps one language, and `-l` lists the languages `tokei` knows. `-o` writes JSON only. The YAML and CBOR outputs are not built in.
 
 ### huniq
 
@@ -258,13 +258,13 @@ Not tested in this release.
 
 ## How far this is tested
 
-- The Terminal's tool table, its refusals of `<` and `|` for tools, and the Launchpad tiles' command lines are covered by the `terminal_line_proofs` and `desktop_proofs` [proof crates](../overview/glossary-peer-list.md#proof-crate), which pass on this commit.
+- The tool table of the Terminal, its refusals of `<` and `|` for tools, and the Launchpad tiles' command lines are covered by the `terminal_line_proofs` and `desktop_proofs` [proof crates](../overview/glossary-peer-list.md#proof-crate), which pass on this commit.
 - The kernel can run each tool once at boot with `--version`, or `-h` for `jsonxf`, under the `nonos-tool-selftest` feature. No build in this tree turns that feature on.
-- No test runs the examples on this page. They follow the code and each tool's own options, and are not tested in this release.
+- No test runs the examples on this page. They follow the code and the options of each tool, and are not tested in this release.
 
 ## Where this comes from
 
-- The seven tools: upstream source in `userland/upstream-src`, and each version in the tool's `Cargo.toml`, for example `userland/upstream-src/jsonxf/Cargo.toml`. One line per tool, with its service and reply ports, in [`userland/apps.list`](../../userland/apps.list). The `nonos-tool-capsules` feature: `Cargo.toml`, with the profiles in `tools/nix/config.nix`.
+- The seven tools: upstream source in `userland/upstream-src`, and each version in the tool `Cargo.toml`, for example `userland/upstream-src/jsonxf/Cargo.toml`. One line per tool, with its service and reply ports, in [`userland/apps.list`](../../userland/apps.list). The `nonos-tool-capsules` feature: `Cargo.toml`, with the profiles in `tools/nix/config.nix`.
 - From the Terminal: the tool table, `TOOLS` at `userland/capsule_terminal/src/command/builtin/tool.rs:25-35`. The `tools` row of `help`: `userland/capsule_terminal/src/command/builtin/help_tools.rs`. Help for a tool name: `userland/capsule_terminal/src/command/builtin/help_unknown.rs`. Completion: `command_candidates` at `userland/capsule_terminal/src/event/complete.rs:143-145`.
 - From the Launchpad: tiles, `TOOL_APPS` in `userland/capsule_desktop_shell/src/state/tool_apps.rs`. Command line per tile: `tool_command` at `userland/capsule_desktop_shell/src/state/open_arg.rs:80-96`. Which tile runs at once: `RUNS_BARE` at `userland/capsule_desktop_shell/src/state/open_arg.rs:50-58`. Busy tabs: `BUSY` at `userland/capsule_terminal/src/term/terminal/take_handed.rs:31`. The 10 second wait: `COMMAND_TTL_MS` at `userland/capsule_desktop_shell/src/state/open_arg.rs:48`.
 - When a tool does not start: the reasons, `refused` at `userland/capsule_terminal/src/command/builtin/tool_refused.rs:26-32`. Asking again only for `linux`: `may_be_ending` at `userland/capsule_terminal/src/command/builtin/tool_busy.rs:36-38`.

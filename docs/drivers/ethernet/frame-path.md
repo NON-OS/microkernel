@@ -29,7 +29,7 @@ The kernel holds every wired card on its card table, the USB network drivers amo
 
 ## Which card is bound
 
-`net.core` binds the first candidate whose link answers up. Wi-Fi comes first, then the wired cards in the order of the kernel's card table: `driver.virtio_net0`, the PCI cards, then the USB drivers (`src/services/registry/nics.rs:45-62`, `NICS`; `userland/capsule_net_core/src/setup/candidates.rs:42-46`, `candidate`). The igc capsule is not on that table. It asks the bound driver for its MAC address only when the port it is bound to changes (`userland/capsule_net_core/src/setup/reevaluate.rs:33-54`, `reevaluate`).
+`net.core` binds the first candidate whose link answers up. Wi-Fi comes first, then the wired cards in the order of the card table of the kernel: `driver.virtio_net0`, the PCI cards, then the USB drivers (`src/services/registry/nics.rs:45-62`, `NICS`; `userland/capsule_net_core/src/setup/candidates.rs:42-46`, `candidate`). The igc capsule is not on that table. It asks the bound driver for its MAC address only when the port it is bound to changes (`userland/capsule_net_core/src/setup/reevaluate.rs:33-54`, `reevaluate`).
 
 ## See also
 

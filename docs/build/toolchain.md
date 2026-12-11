@@ -14,7 +14,7 @@ The build needs Nix with flakes turned on. Beyond Nix, you need `git` to fetch t
 
 The flake evaluates for the hosts its `systems` list names: `x86_64-linux`, `aarch64-linux` and `aarch64-darwin` (`flake.nix:38-39`). An Intel Mac is not a host, because nixpkgs no longer builds for it. CI builds on Windows inside WSL2 with Ubuntu 24.04, installing only `curl`, `xz-utils`, `git`, `make` and `ca-certificates` before Nix (`additional-packages`, `.github/workflows/ci-build.yml:92-95`).
 
-The devcontainer in `.devcontainer/` is a pinned Debian bookworm image with `git`, `make`, `curl` and Nix; every build tool still comes from the flake (`apt-get`, `.devcontainer/Dockerfile:6-10`). It runs `privileged`, because Nix's sandbox needs namespaces a default container does not grant (`.devcontainer/devcontainer.json:5`).
+The devcontainer in `.devcontainer/` is a pinned Debian bookworm image with `git`, `make`, `curl` and Nix; every build tool still comes from the flake (`apt-get`, `.devcontainer/Dockerfile:6-10`). It runs `privileged`, because the sandbox of Nix needs namespaces a default container does not grant (`.devcontainer/devcontainer.json:5`).
 
 ## Nix
 
@@ -79,9 +79,9 @@ CMake, Go and clang come from nixpkgs, and each version below is asserted when t
 | Zig | 0.16.0, the ziglang.org release | the C programs of the Linux userland, and BusyBox |
 | CMake | 4.4.3 | the CMake builds of the Linux userland |
 | Go | 1.26.8 | the Go programs of the Linux userland, such as gojq |
-| clang | major version 21 | every C file built into a NONOS binary, such as the kernel's PQClean code |
+| clang | major version 21 | every C file built into a NONOS binary, such as the PQClean code of the kernel |
 
-Python is 3.12, with the `cryptography` package for the scripts that need it (`pythonTools`, `tools/nix/pins.nix:77-81`). On Linux the software [TPM](../overview/glossary-stark-proof.md#tpm) is swtpm 0.9.0 on libtpms 0.9.6, the released pair the live TPM proofs run against; on macOS it is the swtpm nixpkgs builds (`swtpm`, `tools/nix/pins.nix:47-51`). QEMU and its UEFI firmware come from nixpkgs, and the firmware is QEMU's own build of edk2 (`firmware`, `tools/nix/shell.nix:9-10`).
+Python is 3.12, with the `cryptography` package for the scripts that need it (`pythonTools`, `tools/nix/pins.nix:77-81`). On Linux the software [TPM](../overview/glossary-stark-proof.md#tpm) is swtpm 0.9.0 on libtpms 0.9.6, the released pair the live TPM proofs run against; on macOS it is the swtpm nixpkgs builds (`swtpm`, `tools/nix/pins.nix:47-51`). QEMU and its UEFI firmware come from nixpkgs, and the firmware is QEMU build of edk2 (`firmware`, `tools/nix/shell.nix:9-10`).
 
 ## The development shell
 

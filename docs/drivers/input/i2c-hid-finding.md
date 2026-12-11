@@ -7,7 +7,7 @@ Which controllers are driven: [controllers](i2c-hid-controllers.md).
 ## Finding the touchpad
 
 The kernel walks the ACPI tables for HID-over-I2C devices: a `_HID` or `_CID` of
-PNP0C50 or ACPI0C50, or a `_HID` that starts with a touchpad vendor's prefix
+PNP0C50 or ACPI0C50, or a `_HID` that starts with a touchpad vendor prefix
 (`parse_hid_devices`, `src/arch/x86_64/acpi/devices/i2c/parse.rs:35`). It
 registers touchpads first and leaves touchscreens out (`register_acpi_i2c`,
 `src/hardware/broker/acpi_i2c/register.rs:36-51`). Known touchpad and
@@ -45,7 +45,7 @@ not support (`report`, `src/hardware/broker/acpi_i2c/report.rs:32-74`).
    that address alone for the rest of the session; it never widens again
    (`after_read`,
    `userland/capsule_driver_i2c_pci/src/transaction/types/narrow.rs:34-43`).
-4. A declaration with address 0, as Intel's reference firmware writes its
+4. A declaration with address 0, as the reference firmware of Intel writes its
    TPD0, names its controller and nothing else. There, and only there, the
    sweep reads 0x15, 0x2C and 0x10, those three alone, one byte each, and binds
    the first device that answers even if it is not a pad. Once the kernel

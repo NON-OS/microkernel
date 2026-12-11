@@ -2,7 +2,7 @@
 
 `src/boot/` is the bridge from the loader to the running kernel: it takes the handoff the UEFI loader passes, checks it, brings up the pre-kernel systems, and owns the lowest-level output: the VGA text surface, the serial print macros, and the kernel panic handler. `src/entry/` is the handful of last-resort handlers the boot path installs: out of memory, no framebuffer, and the one-time security-status log.
 
-Neither module is the program's first instruction. That is `kernel_entry` in `src/nonos_main.rs:52`, the function the x86_64 `_start` trampoline in `src/arch/x86_64/asm/start.S` jumps to with the handoff pointer in `rdi`. `kernel_entry` drives boot, then entry, then hands the running system to [kernel_core](kernel-core.md). (aarch64 arrives elsewhere, at `kernel_entry` in `arch::aarch64::boot`, with a device tree instead of a handoff; `src/nonos_main.rs:28-35` notes the two entries.)
+Neither module is the first instruction of the program. That is `kernel_entry` in `src/nonos_main.rs:52`, the function the x86_64 `_start` trampoline in `src/arch/x86_64/asm/start.S` jumps to with the handoff pointer in `rdi`. `kernel_entry` drives boot, then entry, then hands the running system to [kernel_core](kernel-core.md). (aarch64 arrives elsewhere, at `kernel_entry` in `arch::aarch64::boot`, with a device tree instead of a handoff; `src/nonos_main.rs:28-35` notes the two entries.)
 
 ## The boot sequence
 
@@ -49,7 +49,7 @@ src/boot/
 |---|---|---|
 | `kernel_entry` | `src/nonos_main.rs:52` | The C entry the loader jumps to; drives boot then entry then core. |
 | `struct BootHandoffV1` | `src/boot/handoff/types/handoff.rs:28` | The loader/kernel contract: memory map, framebuffer, security, entropy. |
-| `BootHandoffV1::is_valid` | `src/boot/handoff/types/handoff.rs:50` | Checks the handoff's magic, version and size. |
+| `BootHandoffV1::is_valid` | `src/boot/handoff/types/handoff.rs:50` | Checks the handoff magic, version and size. |
 | `init_handoff` | `src/boot/handoff/api/init.rs:40` | Validates and stores the handoff for the rest of boot to read. |
 | `get_handoff` | `src/boot/handoff/api/query.rs:24` | Returns the stored handoff. |
 | `struct KernelHandoff<'a>` | `src/boot/handoff/kernel_handoff/handoff.rs:26` | The arch-neutral view the core consumes. |
@@ -66,12 +66,12 @@ src/boot/
 | Item | Where | What it does |
 |---|---|---|
 | `handle_oom` | `src/entry/oom.rs:46` | The alloc-error handler: dumps the memory map and surface accounting, then halts. |
-| wired as `#[alloc_error_handler]` | `src/lib.rs:54-55` | The crate's global allocation-failure handler calls `entry::handle_oom`. |
+| wired as `#[alloc_error_handler]` | `src/lib.rs:54-55` | The crate global allocation-failure handler calls `entry::handle_oom`. |
 | `vga_fallback` | `src/entry/fallback.rs:14` | Writes to the VGA buffer and halts when there is no usable framebuffer. |
-| `log_security_status` | `src/entry/security.rs:17` | Logs the boot's secure-boot and signature status. |
+| `log_security_status` | `src/entry/security.rs:17` | Logs the boot secure-boot and signature status. |
 | `apply_boot_seed` | `src/entry/security.rs:36` | Applies the loader RNG seed, from `init_core_systems`, before the baseline draws. |
 
-`handle_oom` reaches back into the core's `dump_surface_accounting` (`src/kernel_core/surface_registry/`) and into `crate::syscall::microkernel::memory` for the memory map, so the out-of-memory report names what was mapped when the allocation failed. `apply_boot_seed` applies the loader's `rng.seed32` through `crate::crypto::rng` and then wipes the boot seed.
+`handle_oom` reaches back into the core `dump_surface_accounting` (`src/kernel_core/surface_registry/`) and into `crate::syscall::microkernel::memory` for the memory map, so the out-of-memory report names what was mapped when the allocation failed. `apply_boot_seed` applies the loader `rng.seed32` through `crate::crypto::rng` and then wipes the boot seed.
 
 ## Wiring
 

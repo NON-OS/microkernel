@@ -69,7 +69,7 @@ Note there is no x86_64 `smp/` directory: AP startup lives in `interrupt/apic/ip
 
 - **memory/paging:** the IOMMU backend uses `crate::memory::iommu::IommuVendor` (`iommu/backend/select.rs:23`); `paging/` operates CR3 and is driven by [memory](memory.md); `arch::active_page_table_root` and `arch::remap_pci_windows` bridge the two.
 - **syscall:** `syscall_handler` calls `crate::syscall`, and redirects unknown numbers to `crate::process::foreign::redirect`: arch is the trampoline into the generic [syscall](syscall.md) and [process](process.md) layers.
-- **interrupts:** `interrupt/apic` and `idt` are consumed through the neutral `interrupt_controller` surface by [interrupts](interrupts.md) and the scheduler's IPI path.
+- **interrupts:** `interrupt/apic` and `idt` are consumed through the neutral `interrupt_controller` surface by [interrupts](interrupts.md) and the IPI path of the scheduler.
 - **hardware/iommu:** `src/drivers/pci` and `acpi/` feed the `iommu/` backend; ACPI MADT feeds the APIC/IOAPIC and the [smp](process.md#smp) topology.
 - **boot:** `boot/` is the stage machine, and `multiboot/` and `uefi/` are the entry environments it reads.
 

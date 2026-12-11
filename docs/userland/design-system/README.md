@@ -2,7 +2,7 @@
 
 The shared look of NONOS apps: one set of theme colours, one list of widgets, one display scale, and the theme the person picks reaching every app. An app imports a widget and draws it; it names no colour and does no pixel arithmetic of its own.
 
-**Status:** built on `feat/toolkit-design-system`, phases 1 to 17 done at 8cf2e318a. Every app on the [app skeleton](../../overview/glossary-amnesic-boot.md#app-skeleton) draws with shared widgets, follows the theme and high contrast chosen in Settings, and scales with the display. The host proofs pass, and a boot at 8cf2e318a reached the desktop with the apps drawn at their usual size; no boot on a large panel has been made. The decision behind it is [ADR 0001](../../../adr/0001-toolkit-design-system.md).
+**Status:** phases 1 to 17 done. Every app on the [app skeleton](../../overview/glossary-amnesic-boot.md#app-skeleton) draws with shared widgets, follows the theme and high contrast chosen in Settings, and scales with the display. The host proofs pass, and a boot reached the desktop with the apps drawn at their usual size; no boot on a large panel has been made. The decision behind it is [ADR 0001](../../../adr/0001-toolkit-design-system.md).
 
 ## How it fits together
 
@@ -19,7 +19,7 @@ flowchart LR
     W -->|draw into PaintBuffer| A[app window]
 ```
 
-All of it except Settings and the policy store runs inside each app's own process, because the toolkit is a library linked into every app. The separate [toolkit service](toolkit-service.md) takes no part in drawing.
+All of it except Settings and the policy store runs inside the process of each app, because the toolkit is a library linked into every app. The separate [toolkit service](toolkit-service.md) takes no part in drawing.
 
 ## The parts
 
@@ -40,18 +40,18 @@ To build a screen with all of it, start with [Building an app](building-an-app.m
 
 - An app writes no ARGB literal. Its colours come from `roles()`, through the widgets. `scripts/check_ui_literals.py` fails on a new one.
 - Every widget lives in `nonos_toolkit::widgets`. An app keeps no private widget.
-- A widget's painter and its hit test call the same geometry function, so a click lands on what was drawn.
+- A widget painter and its hit test call the same geometry function, so a click lands on what was drawn.
 - Every size is logical until it goes through `scale().px` or `scale().font`.
 - Text is measured with the TrueType metrics. Nothing is sized by counting characters.
-- Toolkit code follows the repository's rules: `no_std`, `mod.rs` holds declarations only, no comments inside function bodies, and no file grows by more than 75 lines in one change.
+- Toolkit code follows the rules of the repository: `no_std`, `mod.rs` holds declarations only, no comments inside function bodies, and no file grows by more than 75 lines in one change.
 
 ## What it proves
 
 - `theme_proofs`: 283 tests, every theme and high contrast, every widget at 4, 5 and 8 quarters, the contrast floors read back from drawn pixels, and the refusal of the retired service ops.
-- `apps_proofs` and `desktop_proofs`: 314 and 244 tests, among them each app's geometry at four scales and the skeleton's scale and start-up.
+- `apps_proofs` and `desktop_proofs`: 314 and 244 tests, among them the geometry of each app at four scales and the skeleton scale and start-up.
 - `capsule_browser_proofs`: pages laid out in CSS pixels and drawn at the display scale.
 
-All passed at 8cf2e318a, with 11 more crates that depend on the toolkit.
+All passed, with 11 more crates that depend on the toolkit.
 
 ## What it does not do
 
@@ -69,6 +69,6 @@ All passed at 8cf2e318a, with 11 more crates that depend on the toolkit.
 - [Display scale](scaling.md): quarters, who sets them, windows and web pages.
 - [Widgets](widgets.md): the widget contract, state, hover, press and focus, text, tests.
 - [Widget list](widget-list.md): every widget, and the icons.
-- [Themes](themes.md): how the person's choice reaches every app.
+- [Themes](themes.md): how the choice of the person reaches every app.
 - [Toolkit service](toolkit-service.md): what the service still answers, and what it refuses.
 - [Plan](plan/README.md): how it was planned and built, phases 1 to 17, kept as written.

@@ -23,7 +23,7 @@ The values are the constants from `ERRNO_PERM` on in `src/syscall/microkernel/er
 
 ## Who shares a futex
 
-The wait queue is keyed on the pair of thread group and address, `Key` (`src/syscall/microkernel/futex/waiters.rs:23-24`). The threads of one capsule share a thread group, so they meet on the same word. Another capsule that waits at the same numeric address has a different key and never sees their wakes. The queue is one map, `FUTEX_QUEUE`, under one lock, and `tgid_of` finds the caller's group (`src/syscall/microkernel/futex/queue.rs:27-35`).
+The wait queue is keyed on the pair of thread group and address, `Key` (`src/syscall/microkernel/futex/waiters.rs:23-24`). The threads of one capsule share a thread group, so they meet on the same word. Another capsule that waits at the same numeric address has a different key and never sees their wakes. The queue is one map, `FUTEX_QUEUE`, under one lock, and `tgid_of` finds the group of the caller (`src/syscall/microkernel/futex/queue.rs:27-35`).
 
 ## Waiting
 
@@ -42,8 +42,8 @@ sequenceDiagram
 
 `sys_futex_wait` works in this order (`src/syscall/microkernel/futex/wait.rs:26-73`):
 
-1. It reads the caller's wake token from the scheduler.
-2. It joins the queue with `join`, before reading the word, the way Linux reads the word with the waiter's bucket held (`src/syscall/microkernel/futex/wait.rs:39-46`).
+1. It reads the wake of the caller token from the scheduler.
+2. It joins the queue with `join`, before reading the word, the way Linux reads the word with the bucket of the waiter held (`src/syscall/microkernel/futex/wait.rs:39-46`).
 3. It reads the word with `copy_from_user`. If the read fails it returns `ERRNO_FAULT`. If the word no longer holds `expected`, it leaves the queue with `leave_early` and returns 0 at once.
 4. It sleeps until a deadline unless a wake arrived after step 1, then yields, then leaves the queue if no waker took it off already.
 
@@ -60,21 +60,21 @@ If a waker already took this waiter off the list while it was returning early, `
 
 `sys_futex_wake` takes up to `count` waiters from the front of the list for that key, where a `count` of 0 means all of them, releases the queue lock, and only then wakes each one through the scheduler (`src/syscall/microkernel/futex/wake.rs:25-52`). Waiters are woken in the order they joined. It returns how many it woke; a wake on a word nobody waits on returns 0.
 
-The sleep and the wake both go through the scheduler's sleep table and wake tokens; see [scheduler and SMP](scheduler-and-smp.md).
+The sleep and the wake both go through the sleep table of the scheduler and wake tokens; see [scheduler and SMP](scheduler-and-smp.md).
 
 ## In Rust programs
 
-The NONOS standard library port builds `Mutex`, `Condvar`, `RwLock`, `Once` and thread parking on these two calls, so a contended lock sleeps instead of spinning (`toolchain/nonos-std/sys/pal/nonos/futex.rs:1-6`). Its `futex_wait` loops: it checks the word, computes what is left of the caller's timeout from the kernel's millisecond clock, and calls `MkFutexWait` again until the word changes or the time is up (`toolchain/nonos-std/sys/pal/nonos/futex.rs:81-106`). A timeout shorter than one millisecond is rounded up to one. `futex_wake` wakes one waiter and `futex_wake_all` wakes all of them (`toolchain/nonos-std/sys/pal/nonos/futex.rs:108-120`).
+The NONOS standard library port builds `Mutex`, `Condvar`, `RwLock`, `Once` and thread parking on these two calls, so a contended lock sleeps instead of spinning (`toolchain/nonos-std/sys/pal/nonos/futex.rs:1-6`). Its `futex_wait` loops: it checks the word, computes what is left of the timeout of the caller from the millisecond clock of the kernel, and calls `MkFutexWait` again until the word changes or the time is up (`toolchain/nonos-std/sys/pal/nonos/futex.rs:81-106`). A timeout shorter than one millisecond is rounded up to one. `futex_wake` wakes one waiter and `futex_wake_all` wakes all of them (`toolchain/nonos-std/sys/pal/nonos/futex.rs:108-120`).
 
 `nonos_libc`, the Rust crate most capsules call the kernel through ([libc and the Rust runtimes](../userland/libc.md)), carries only the wait number, `N_MK_FUTEX_WAIT` (`userland/libc/src/syscall/numbers/core.rs:38`). Its `mk_idle_ms` uses it as a timed sleep: it waits on a private word on its own stack that nothing else knows, so only the timeout ends the wait (`userland/libc/src/unistd/idle.rs:32-37`).
 
 ## Linux programs
 
-A Linux program's futex call never reaches these calls. The [Linux personality](../overview/glossary-linux-personality.md#linux-personality) capsule serves `futex` entirely itself: a waiting guest thread is parked inside its trap, so the wait is the absence of a reply and the wake is the reply (`userland/capsule_linux/src/linux/call/futex.rs:17-22`). It accepts `FUTEX_WAIT`, `FUTEX_WAKE`, `FUTEX_REQUEUE`, `FUTEX_CMP_REQUEUE`, `FUTEX_WAIT_BITSET` and `FUTEX_WAKE_BITSET`, with the private flag (`userland/capsule_linux/src/linux/call/futex_op.rs:24-31`). `decode` refuses every other operation, and `FUTEX_CLOCK_REALTIME` on anything but `FUTEX_WAIT_BITSET`, with `ENOSYS`, and a zero bitset or a misaligned word with `EINVAL` (`userland/capsule_linux/src/linux/call/futex_op.rs:46-75`). Priority-inheritance futexes are among the refused operations. See [Linux personality](../userland/linux-personality.md).
+The futex call of a Linux program never reaches these calls. The [Linux personality](../overview/glossary-linux-personality.md#linux-personality) capsule serves `futex` entirely itself: a waiting guest thread is parked inside its trap, so the wait is the absence of a reply and the wake is the reply (`userland/capsule_linux/src/linux/call/futex.rs:17-22`). It accepts `FUTEX_WAIT`, `FUTEX_WAKE`, `FUTEX_REQUEUE`, `FUTEX_CMP_REQUEUE`, `FUTEX_WAIT_BITSET` and `FUTEX_WAKE_BITSET`, with the private flag (`userland/capsule_linux/src/linux/call/futex_op.rs:24-31`). `decode` refuses every other operation, and `FUTEX_CLOCK_REALTIME` on anything but `FUTEX_WAIT_BITSET`, with `ENOSYS`, and a zero bitset or a misaligned word with `EINVAL` (`userland/capsule_linux/src/linux/call/futex_op.rs:46-75`). Priority-inheritance futexes are among the refused operations. See [Linux personality](../userland/linux-personality.md).
 
 ## Tests
 
-- The kernel's own waiter list, the `waiters` module, is compiled into the `kernel_proofs` [proof crate](../overview/glossary-peer-list.md#proof-crate), which runs the order a wait takes its steps in against every interleaving with one waker (`userland/kernel_proofs/src/futex_waiters/mod.rs:17-26`). That crate passes on this commit.
+- The waiter list of the kernel, the `waiters` module, is compiled into the `kernel_proofs` [proof crate](../overview/glossary-peer-list.md#proof-crate), which runs the order a wait takes its steps in against every interleaving with one waker (`userland/kernel_proofs/src/futex_waiters/mod.rs:17-26`). That crate passes on this commit.
 - The Linux futex decoding is tested in the `capsule_linux_proofs` proof crate (`userland/capsule_linux_proofs/src/tests/futex_tests.rs`), which also passes on this commit.
 
 ## Limits

@@ -21,7 +21,7 @@ flowchart LR
   H --> I[capability word]
 ```
 
-At signing. The certificate's ceiling is the required and optional sets together
+At signing. The ceiling of the certificate is the required and optional sets together
 unless `Capsule.mk` sets one (`nonos-mk/capsule.mk:70-74`,
 `CAPSULE_CAPS_CEILING`). Before any certificate or manifest is signed,
 `scripts/check_device_secret_cap.py` refuses DeviceSecret in every capsule but
@@ -44,14 +44,14 @@ At enrollment. The STARK
 its required capabilities, its ELF and the path of its [attestation
 trailer](../overview/glossary-amnesic-boot.md#attestation-trailer)
 (`mk/20-build.mk:604-605`, `NONOS_STARK_ENROLL`). At spawn the gate checks the
-trailer against the ELF and the manifest's required set
+trailer against the ELF and the manifest required set
 (`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:67-77`,
 `required_caps`), so a capsule whose required set changes needs a new
 enrollment. The [STARK attestation](../security/stark-attestation.md) page
 covers the proof.
 
-At spawn. The spawn site offers a grant: a kernel mirror's `requested_caps`, or
-for a capsule loaded from the file store, the caller's request masked to the
+At spawn. The spawn site offers a grant: a kernel mirror `requested_caps`, or
+for a capsule loaded from the file store, the request of the caller masked to the
 manifest
 (`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/spawn.rs:66`,
 `requested_caps`). A grant with a bit outside the manifest refuses the spawn.

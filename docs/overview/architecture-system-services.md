@@ -31,7 +31,7 @@ built](../security/anonymity-transports.md) covers `net.nym` and `net.anon`.
 Apps are capsules as well: the terminal, files, the text editor, settings, the
 browser, the wallet, the marketplace, the media players and the rest of the
 desktop. So is each command-line tool the Terminal starts, such as `tokei` or
-`csview`. At spawn, an app's [capability word](glossary-boot-root-record.md#capability-word)
+`csview`. At spawn, an app [capability word](glossary-boot-root-record.md#capability-word)
 holds the required bits its [manifest](glossary-linux-personality.md#manifest) declares, plus
 those of its optional bits the spawning code allows, and nothing else
 (`install_caps` in `src/security/capsule_manifest/verify/caps_bits.rs:38-47`).
@@ -62,7 +62,7 @@ capabilities. When it makes a syscall, the kernel parks the call as a
 `src/process/foreign/trap.rs:26-54`). A call the personality does not serve gets
 ENOSYS and a log line with its number (`unserved` in
 `userland/capsule_linux/src/linux/serve/unserved.rs:21-41`). Only the
-personality's install role asks for Network; the run and terminal roles do not,
+the install role of the personality asks for Network; the run and terminal roles do not,
 and every network service requires that bit (`INSTALL`, `RUN` and `TERMINAL` in
 `src/userspace/capsule_linux/roles.rs:35-67`). A Linux program read from the
 store runs only if the proof kept beside it verifies (`resolve` in

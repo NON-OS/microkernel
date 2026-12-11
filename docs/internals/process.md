@@ -18,7 +18,7 @@ flowchart TB
     td -->|release claims| broker["hardware::broker::release_all_for_pid"]
 ```
 
-A process is created by the spawn path, made runnable through the `sched` shim, and picked up by the scheduler's dispatch loop, which enters user mode. The timer interrupt drives preemption through the same shim. When a process exits (deliberately or because an exception killed it) `teardown` runs, and it is teardown that gives back every hardware claim the process held, by calling into the [hardware](hardware.md) broker.
+A process is created by the spawn path, made runnable through the `sched` shim, and picked up by the dispatch loop of the scheduler, which enters user mode. The timer interrupt drives preemption through the same shim. When a process exits (deliberately or because an exception killed it) `teardown` runs, and it is teardown that gives back every hardware claim the process held, by calling into the [hardware](hardware.md) broker.
 
 ## process
 
@@ -37,7 +37,7 @@ src/process/
 
 | Item | Where | What it does |
 |---|---|---|
-| `struct ProcessControlBlock` | `src/process/core/pcb.rs:31` | The PCB: one process's whole state. |
+| `struct ProcessControlBlock` | `src/process/core/pcb.rs:31` | The PCB: the whole state of one process. |
 | `create_process` | `src/process/core/table/create.rs:27` | Allocate a new process in the table. |
 | `context_switch` | `src/process/core/api.rs:54` | Switch the CPU to a given pid. |
 | `update_load_averages` / `load_averages_fixed` | `src/process/scheduler/loadavg/mod.rs` | Fold the runnable count into the 1, 5 and 15 minute load averages on the timer tick; read them for `MkProcStat`. |

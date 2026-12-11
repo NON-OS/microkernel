@@ -1,6 +1,6 @@
 # capabilities
 
-`src/capabilities/` defines the kernel's capability universe (44 bits) and the signed per-process token that carries a capsule's capability word. A capsule holds a capability word; a token proves a right; the syscall boundary resolves one against the other.
+`src/capabilities/` defines the kernel capability universe (44 bits) and the signed per-process token that carries the capability word of a capsule. A capsule holds a capability word; a token proves a right; the syscall boundary resolves one against the other.
 
 The 44 bits are the whole vocabulary of authority in the system. Every right a capsule can hold, and every right a syscall can demand, is one of them.
 
@@ -10,13 +10,13 @@ The 44 bits are the whole vocabulary of authority in the system. Every right a c
 flowchart TB
     table["capability_table! macro<br/>types/defs.rs:19 (44 bits)"] --> cap["enum Capability<br/>types/table.rs:22"]
     cap --> bits["caps_to_bits / has_capability<br/>bits.rs:64"]
-    bits --> word["a capsule's capability word (u64)"]
+    bits --> word["a capsule capability word (u64)"]
     create["create_token<br/>token/create.rs:25"] --> tok["CapabilityToken (MAC-signed)"]
     tok --> verify["verify_token<br/>token/verify.rs:24"]
     verify --> mac["crypto MAC / signing"]
 ```
 
-The 44 bits are declared by one macro, which generates the `Capability` enum. Folding a set of capabilities gives the `u64` word a capsule carries. A `CapabilityToken` is MAC-signed and verified against that signature. There is no delegation, multisig, quota or audit-log mechanism: modules for each existed with no caller and were deleted. The syscall layer's `Capability::resolve` is the consumer of all of this.
+The 44 bits are declared by one macro, which generates the `Capability` enum. Folding a set of capabilities gives the `u64` word a capsule carries. A `CapabilityToken` is MAC-signed and verified against that signature. There is no delegation, multisig, quota or audit-log mechanism: modules for each existed with no caller and were deleted. The syscall layer `Capability::resolve` is the consumer of all of this.
 
 ## The subtree
 
@@ -48,5 +48,5 @@ src/capabilities/
 
 - [Capabilities](../kernel/capabilities.md) and the [capability ABI](../abi/capabilities.md): the behavior and the published bits.
 - [syscall](syscall.md): where a capability is resolved on every call.
-- [security](security.md): the manifest verification that decides a capsule's initial word.
+- [security](security.md): the manifest verification that decides the initial word of a capsule.
 - [crypto](crypto.md): the MAC and signing a token rests on.

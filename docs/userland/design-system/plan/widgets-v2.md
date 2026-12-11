@@ -15,12 +15,12 @@ readability in every scheme and state, the same as version 1.
 | `Tooltip` | `(text)` | `.below()` | none | a small label box by an anchor | Browser `bubble.rs` |
 | `Toast` | `(text)` | `.tone(Tone)`, `.action(&str)` | `bool`, the action | a notice panel | shell `toasts.rs`, Browser `short_notice.rs` |
 | `Menu` | `(&[Item])` | `.hovered(Option<usize>)` | `Option<usize>` | a panel of rows, with separators and shortcuts | shell menus, Text Editor menus, Terminal palette, Browser `select_list.rs` |
-| `Dialog` | `(title)` | `.body(&str)`, `.buttons(&[(&str, Kind)])`, `.focus(usize)` | `Option<usize>`, the button | a panel over a scrim | the shell's four prompts |
+| `Dialog` | `(title)` | `.body(&str)`, `.buttons(&[(&str, Kind)])`, `.focus(usize)` | `Option<usize>`, the button | a panel over a scrim | the four prompts of the shell |
 | `Table` | `(&[Col])` | `.rows(&[&[&str]])`, `.sort(col, up)`, `.selected(Option<usize>)` | `Option<Cell>`, a row or a header | a header and rows of cells | Process Manager `table*.rs`, Video player `table.rs`, both moved |
 
 ## Rules particular to these
 
-- **Menu and Tooltip draw inside the app's own window,** over what is already painted. A
+- **Menu and Tooltip draw inside the window of the app,** over what is already painted. A
   separate popup window (`WindowKind::Popup`) is left for later.
   - `Menu::place(anchor, bounds)` returns the `Rect` to draw at. It opens below the anchor, and
     flips above or shifts left to stay inside `bounds`.
@@ -30,16 +30,16 @@ readability in every scheme and state, the same as version 1.
 - **Dialog:** the app keeps the focused button. Its buttons are `Button`s, so they press and
   focus like any other. The scrim is the `scrim` role, drawn with a blend.
 - **Table:** it draws only the rows it is given, so a long list passes the visible slice with
-  `.first(k)`, the slice's index in the whole list, and scrolls by whole rows under a header
+  `.first(k)`, the slice index in the whole list, and scrolls by whole rows under a header
   that stays put. Drawn through `Scrolled`, the whole table scrolls, header too. A `Col` is a title and a width, fixed or a share of what is left
   (`rect::share`). `Cell` says which row and column were hit, or which header, for sorting.
 - **Toast:** it draws the tones that `Pill` already has: `Plain`, `Accent`, `Ok`, `Warn`,
-  `Danger`. The shell's Info, Warn and Error map to `Accent`, `Warn` and `Danger`.
+  `Danger`. The shell Info, Warn and Error map to `Accent`, `Warn` and `Danger`.
 - **Column:** it is not a layout engine. It hands out rectangles in order, so a screen stops
   adding up `y` by hand.
 
 ## Still later
 
-- A popup window for menus that must leave the app's window, such as the shell's menu bar.
-- Text selection inside `Field`; editing stays the app's.
+- A popup window for menus that must leave the window of the app, such as the menu bar of the shell.
+- Text selection inside `Field`; editing stays those of the app.
 - Drag and drop, and animation.

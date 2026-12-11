@@ -33,7 +33,7 @@ Read it this way:
   `endpoint.app.hello.reply` on port 4811.
 - It needs CoreExec, IPC, Memory, GraphicsDisplayQuery and
   GraphicsSurfaceCreate: `0x1 | 0x8 | 0x10 | 0x800 | 0x1000 = 0x1819`.
-- Debug (`0x100`) is optional, and no ceiling is set, so the certificate's
+- Debug (`0x100`) is optional, and no ceiling is set, so the certificate
   ceiling is `0x1919`.
 - The namespace sits under `systems.nonos`, so the [spawn
   gate](../overview/glossary-rollback-index.md#spawn-gate) treats it as an

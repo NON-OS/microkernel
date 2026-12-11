@@ -8,7 +8,7 @@ Most failures map the same way across the calls: no claim is `EPERM`, a stale
 epoch `ESTALE`, an unknown device `ENODEV`, a bad index, length or range
 `EINVAL`, an unknown flag `EOPNOTSUPP`, no memory or address space `ENOMEM`.
 `errno_for` in `src/syscall/microkernel/mmio/errno_map.rs` is one example, and
-it also maps a window that would expose the device's MSI-X table or pending-bit
+it also maps a window that would expose the device MSI-X table or pending-bit
 array to `EPERM` (`src/syscall/microkernel/mmio/errno_map.rs:22-36`). See
 [Errors](errors.md).
 
@@ -41,7 +41,7 @@ which `bar_count` does not count
 
 | Field | Offset | Type | Meaning |
 |---|---|---|---|
-| `device_id` | 0 | `u64` | The broker's id for the device |
+| `device_id` | 0 | `u64` | the id of the broker for the device |
 | `bus_kind` | 8 | `u8` | `BUS_KIND_*` |
 | `pci_class` | 9 | `u8` | PCI class code |
 | `pci_subclass` | 10 | `u8` | PCI subclass |

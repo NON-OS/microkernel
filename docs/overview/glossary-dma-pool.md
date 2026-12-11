@@ -22,8 +22,8 @@ driver](../drivers/writing-a-driver.md). Code: `mk/20-build.mk`,
 
 ## Endpoint
 
-A named IPC address with a port. A capsule's manifest declares its service
-endpoint, which others send to, and its reply endpoint; the kernel's service
+A named IPC address with a port. The manifest of a capsule declares its service
+endpoint, which others send to, and its reply endpoint; the kernel service
 registry records each with the pid that serves it and the capability bits a
 sender must hold. Explained in [IPC](../kernel/ipc.md#the-model). Code:
 `src/services/registry/endpoint.rs`,
@@ -31,7 +31,7 @@ sender must hold. Explained in [IPC](../kernel/ipc.md#the-model). Code:
 
 ## Enrollment
 
-Committing a set of measurements, such as the BLAKE3 hash of every capsule's
+Committing a set of measurements, such as the BLAKE3 hash of every capsule
 ELF, to one Merkle policy tree, then writing its root and a trailer for each
 member. The seal runs one enrollment for the capsule set and one each for the
 kernel and the loader, and keeps the capsule enrollment already in the tree when
@@ -44,7 +44,7 @@ attestation](../security/stark-attestation.md#who-makes-the-trailers). Code:
 
 The EFI system partition, a FAT volume. It holds the loader as
 `EFI/BOOT/BOOTX64.EFI` and, under `EFI/nonos`, the signed `kernel.bin`, the
-loader's trailer, the boot-root record, the kernel approval when there is one,
+the trailer of loader, the boot-root record, the kernel approval when there is one,
 and `boot.cfg`. Explained in [Install to
 disk](../install/install-to-disk.md#what-is-written). Code:
 `tools/nonos_seal/media.py`.

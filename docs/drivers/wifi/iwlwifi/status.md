@@ -13,7 +13,7 @@ The status reply carries the stage byte the panel shows, then the step bring-up 
 | 7 | boot to ALIVE failed | `FirmwareFailed`, or `PowerFailed` for 0x11 to 0x13 and 0x70 | 0x11 to 0x13 start, 0x21 to 0x23 layout, 0x30 no ALIVE, 0x41 to 0x43 no ALIVE notice, 0x5ssss ALIVE status, 0x61 to 0x63 PNVM, 0x70 |
 | 8 | a post-ALIVE command failed | `FirmwareFailed` | 0x01ggcc0w for a command (group, command, wait result), 0x0200000w for INIT_COMPLETE, 0x03000000 NVM, 0x04000000 MCC, 0x05000000 unsupported API |
 | 9 | the firmware raised its error cause while running | `FirmwareFailed` | 0 |
-| 10 | the device's Bus Master did not read back stopped, or the broker refused to turn it on | `NoDma` | 1 not stopped, 2 refused |
+| 10 | the Bus Master of the device did not read back stopped, or the broker refused to turn it on | `NoDma` | 1 not stopped, 2 refused |
 | 11 | a firmware command went unanswered | `FirmwareFailed` | 0 |
 | 12 | a transmitted frame went unanswered for 2.5 s | `FirmwareFailed` | 0 |
 
@@ -21,14 +21,14 @@ The panels show the step and detail word on any stage short of ready
 (`userland/nonos_wifi_client/src/driver/stop.rs`, `StopWhy::intel`): the
 Settings Wi-Fi link row reads `Intel Wi-Fi: stopped at 8: a firmware setup
 command failed (0x0101c801)` (MCC_UPDATE_CMD, group 1 command 0xC8, timed
-out), the setup wizard's network line the same; the words for each step are
+out), the setup wizard network line the same; the words for each step are
 `intel_step_text`. A restart under way (stage 9) shows its own stage line.
 
 In 0x6000i, the image number is 0 for so-a0-gf-a0, 1 for so-a0-hr-b0, 2 for ty-a0-gf-a0 and 3 for ma-b0-gf-a0 (`userland/capsule_driver_iwlwifi/src/firmware/gen3/select.rs:32-44`, `Image`).
 
 ## The older driver protocol
 
-The driver's own NIWF protocol and the legacy firmware load it carried are deleted; a request that is neither the Wi-Fi control family nor net_core's link protocol gets no reply (`userland/capsule_driver_iwlwifi/src/server/control/route.rs`, `Route::Other`).
+The NIWF protocol of the driver and the legacy firmware load it carried are deleted; a request that is neither the Wi-Fi control family nor the link protocol of the net_core gets no reply (`userland/capsule_driver_iwlwifi/src/server/control/route.rs`, `Route::Other`).
 
 ## Firmware
 
@@ -36,7 +36,7 @@ The capsule links two files from `nonos-bootloader/firmware/intel/` with `includ
 
 ## Tests
 
-`iwlwifi_proofs` compiles the driver's source with `#[path]` and runs the SO boot to ALIVE, the passive scan, and WPA2 and WPA3-SAE joins with data both ways against `gen3_model` and a scripted access point. The flake check `proofs-iwlwifi_proofs` passed with 205 tests on this commit. These tests do not show that a real card's firmware accepts the commands.
+`iwlwifi_proofs` compiles the source of the driver with `#[path]` and runs the SO boot to ALIVE, the passive scan, and WPA2 and WPA3-SAE joins with data both ways against `gen3_model` and a scripted access point. The flake check `proofs-iwlwifi_proofs` passed with 205 tests on this commit. These tests do not show that the firmware of a real card accepts the commands.
 
 ```sh
 cd userland/iwlwifi_proofs && cargo test --release --config profile.release.overflow-checks=true

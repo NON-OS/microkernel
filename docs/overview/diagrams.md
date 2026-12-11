@@ -59,9 +59,9 @@ not built say so in the drawing, with a dashed outline.
 
 *Figure 12. How a driver capsule gets at its device. Sources: [`docs/kernel/hardware-broker.md`](../kernel/hardware-broker.md), [`docs/kernel/hardware-broker-mmio-dma.md`](../kernel/hardware-broker-mmio-dma.md).*
 
-![Where a driver's DMA can go](../media/diagram-iommu-domains.svg)
+![Where the DMA of a driver can go](../media/diagram-iommu-domains.svg)
 
-*Figure 13. Where a driver's DMA can go. Sources: [`docs/kernel/iommu-per-capsule-domains.md`](../kernel/iommu-per-capsule-domains.md), [`docs/release/0.9.3-security-limits.md`](../release/0.9.3-security-limits.md).*
+*Figure 13. Where the DMA of a driver can go. Sources: [`docs/kernel/iommu-per-capsule-domains.md`](../kernel/iommu-per-capsule-domains.md), [`docs/release/0.9.3-security-limits.md`](../release/0.9.3-security-limits.md).*
 
 ![The one way the machine powers off](../media/diagram-power-off-wipe.svg)
 
@@ -69,13 +69,13 @@ not built say so in the drawing, with a dashed outline.
 
 ## Network and keys
 
-![How a program's traffic leaves the machine](../media/diagram-network-routes.svg)
+![How the traffic of a program leaves the machine](../media/diagram-network-routes.svg)
 
-*Figure 15. How a program's traffic leaves the machine. Sources: [`docs/security/anonymity-transports.md`](../security/anonymity-transports.md), [`docs/using/privacy-network.md`](../using/privacy-network.md).*
+*Figure 15. How the traffic of a program leaves the machine. Sources: [`docs/security/anonymity-transports.md`](../security/anonymity-transports.md), [`docs/using/privacy-network.md`](../using/privacy-network.md).*
 
-![Who holds the wallet's keys](../media/diagram-keyring-wallet.svg)
+![Who holds the wallet keys](../media/diagram-keyring-wallet.svg)
 
-*Figure 16. Who holds the wallet's keys. Sources: [`userland/capsule_keyring/README.md`](../../userland/capsule_keyring/README.md), [`docs/security/device-secrets-and-keys.md`](../security/device-secrets-and-keys.md).*
+*Figure 16. Who holds the keys of the wallet. Sources: [`userland/capsule_keyring/README.md`](../../userland/capsule_keyring/README.md), [`docs/security/device-secrets-and-keys.md`](../security/device-secrets-and-keys.md).*
 
 ![A machine and Ethereum](../media/diagram-machine-and-ethereum.svg)
 
@@ -87,9 +87,9 @@ not built say so in the drawing, with a dashed outline.
 
 *Figure 18. From a system call to a window. Sources: [`docs/userland/linux-personality.md`](../userland/linux-personality.md), [`userland/compositor/README.md`](../../userland/compositor/README.md).*
 
-![How a program's box is bound at launch](../media/diagram-box-binding.svg)
+![How the box of a program is bound at launch](../media/diagram-box-binding.svg)
 
-*Figure 19. How a program's box is bound at launch. Sources: [`userland/nonos_linux_policy/README.md`](../../userland/nonos_linux_policy/README.md), [`userland/capsule_linux/src/linux/app/bind.rs`](../../userland/capsule_linux/src/linux/app/bind.rs).*
+*Figure 19. How the box of a program is bound at launch. Sources: [`userland/nonos_linux_policy/README.md`](../../userland/nonos_linux_policy/README.md), [`userland/capsule_linux/src/linux/app/bind.rs`](../../userland/capsule_linux/src/linux/app/bind.rs).*
 
 ![How a listing becomes a running program](../media/diagram-marketplace-trust.svg)
 

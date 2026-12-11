@@ -1,6 +1,6 @@
 # fs
 
-`src/fs/` is the kernel's side of storage: the authenticated-encrypted on-disk data volume, and the spawn entries of the vfs and ramfs capsules. Files a program opens are served by those capsules in userland; the kernel keeps only the data volume, which it reaches through the `MkData*` and store syscalls. The volume is built in three layers, from sealed sectors up to a mountable, passphrase- or TPM-keyed volume.
+`src/fs/` is the kernel side of storage: the authenticated-encrypted on-disk data volume, and the spawn entries of the vfs and ramfs capsules. Files a program opens are served by those capsules in userland; the kernel keeps only the data volume, which it reaches through the `MkData*` and store syscalls. The volume is built in three layers, from sealed sectors up to a mountable, passphrase- or TPM-keyed volume.
 
 Everything written to disk is sealed. The sector layer is an AEAD over raw blocks; the volume layer owns the keys and binds them to a passphrase or the TPM machine key.
 
@@ -19,7 +19,7 @@ flowchart TB
 
 A data operation enters through the `MkData*` syscalls (`src/syscall/microkernel/data/`). The data volume (`blockfs_volume`) mounts a `blockfs` filesystem (superblocks, directories, file streams) which stores its blocks through `cryptoblock`, the layer that AEAD-seals each sector with a key. The volume layer derives and seals that key: to a passphrase, or to the TPM machine key.
 
-The open volume sits behind a trip lock, `VOLUME` (`src/fs/blockfs_volume/state.rs`): one writer or any number of readers, held across the disk's round trips. A caller waiting for it rests rather than spins, and a holder killed asleep in a round trip is swept by the next caller. As a writer leaves, given or swept, what it left held for the device is dropped unsent (`cryptoblock::drop_held`). Every disk operation moves the in-memory mount before it writes, and writes a block before anything points at it, so a writer swept at any request leaves a volume the next writer and a reboot go on from (`userland/kernel_proofs/src/volume_kill/`). An open takes the write hold from its last check to its install, and `write_or_create` is one hold. The volume goes back to empty only when keeping turns on and the volume held in memory is dropped (`src/fs/blockfs_volume/keep_switch.rs`).
+The open volume sits behind a trip lock, `VOLUME` (`src/fs/blockfs_volume/state.rs`): one writer or any number of readers, held across the round trips of the disk. A caller waiting for it rests rather than spins, and a holder killed asleep in a round trip is swept by the next caller. As a writer leaves, given or swept, what it left held for the device is dropped unsent (`cryptoblock::drop_held`). Every disk operation moves the in-memory mount before it writes, and writes a block before anything points at it, so a writer swept at any request leaves a volume the next writer and a reboot go on from (`userland/kernel_proofs/src/volume_kill/`). An open takes the write hold from its last check to its install, and `write_or_create` is one hold. The volume goes back to empty only when keeping turns on and the volume held in memory is dropped (`src/fs/blockfs_volume/keep_switch.rs`).
 
 ## The subtree
 
@@ -48,7 +48,7 @@ src/fs/
 
 - **Calls into [crypto](crypto.md):** every seal: `cryptoblock` uses ChaCha20-Poly1305 (`seal.rs:19`), and the volume key sealing uses the ChaCha AEAD and the RNG.
 - **Calls into [security](security.md):** the volume key is sealed to `security::tpm::machine_key` and managed through `security::keyring_capsule` (`blockfs_volume/error.rs:22-23`).
-- **Called by:** the [syscall](syscall.md) `microkernel/data/` and store handlers, process exit (`process/exit/purge.rs`), [userspace](userspace.md) init, and [hardware](hardware.md)'s `block_device`.
+- **Called by:** the [syscall](syscall.md) `microkernel/data/` and store handlers, process exit (`process/exit/purge.rs`), [userspace](userspace.md) init, and [hardware](hardware.md) `block_device`.
 
 ## See also
 

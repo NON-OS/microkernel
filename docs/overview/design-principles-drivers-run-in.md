@@ -11,7 +11,7 @@ its registers needs Mmio, and a DMA buffer needs Dma (`MkDeviceClaim`,
 `MkMmioMap` and `MkDmaMap` in
 `src/syscall/contract/cap_table/mk_device.rs:25-32`). On Intel VT-d machines the
 [IOMMU](glossary-hardware-broker.md#iommu) confines device DMA: each PCI device a driver claims
-moves into that driver capsule's own domain, which maps only the buffers granted
+moves into the domain of that driver capsule, which maps only the buffers granted
 to it, and a claim the unit in service cannot confine is refused (`attach` in
 `src/hardware/broker/confine/attach.rs:30-101`). A driver that crashes ends as a
 process, and the process teardown releases its claims and grants on the way out

@@ -16,7 +16,7 @@ and AltGr, and posted to the kernel input ring (`publish`,
 kept once it is posted but the code of a key still held.
 
 - Pause (E1 1D 45 E1 9D C5) is one press and one release of Pause, never
-  Ctrl+Num Lock. The keyboard's ACK (0xFA) and RESEND (0xFE) are answers to a
+  Ctrl+Num Lock. The keyboard ACK (0xFA) and RESEND (0xFE) are answers to a
   command wherever they land, even between the bytes of Pause, and never keys
   (`take`, `userland/capsule_driver_ps2_input/src/poll/prefix.rs:53-56`).
 - A release carries the code its press went down with. Shift+A released after
@@ -31,7 +31,7 @@ kept once it is posted but the code of a key still held.
 
 ## Lock keys and LEDs
 
-Caps Lock, Num Lock and Scroll Lock toggle the driver's lock state; Caps Lock
+Caps Lock, Num Lock and Scroll Lock toggle the lock state of the driver; Caps Lock
 also decides the case of every letter. Between two waits the serve loop sends
 the state to the keyboard when it changed, 0xED and then the bitmap, each
 acknowledged within 200 ms (`set_leds`,

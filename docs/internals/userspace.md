@@ -1,6 +1,6 @@
 # userspace
 
-`src/userspace/` is the microkernel runtime's top: the init bootstrap that starts every capsule in a fixed order and supervises them, plus a kernel-side mirror for each userland capsule (its signed embedded bytes, its spawn entry, its liveness state). The real capsule binaries live under `userland/<name>/`; this module is the in-kernel half that knows how to start and watch them.
+`src/userspace/` is the top of the microkernel runtime: the init bootstrap that starts every capsule in a fixed order and supervises them, plus a kernel-side mirror for each userland capsule (its signed embedded bytes, its spawn entry, its liveness state). The real capsule binaries live under `userland/<name>/`; this module is the in-kernel half that knows how to start and watch them.
 
 `run_init` is where the running system becomes a desktop: it starts ramfs, the core services, the display, the drivers, the filesystem, the network, the desktop and the apps, in that order, and then never returns: it becomes the supervisor loop.
 

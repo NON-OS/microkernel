@@ -1,13 +1,13 @@
 # I2C-HID touchpads: a pad with no address
 
 What happens when the firmware does not say where the touchpad is: the
-controller's sweep, and the HID driver's scan, which reaches only what the
+controller sweep, and the scan of the HID driver, which reaches only what the
 controller put in reach. The rest of the search is in [finding the
 pad](i2c-hid-finding.md).
 
-## The controller's sweep
+## The controller sweep
 
-Intel's reference firmware declares its pad as TPD0 with
+The reference firmware of Intel declares its pad as TPD0 with
 I2cSerialBusV2(0x0000, ...) and patches the address in from NVS in its `_INI`
 method, which the kernel cannot run, so the record names the controller and
 no more. On that controller alone, `driver.i2c_pci0` reads the three
@@ -28,13 +28,13 @@ whose configuration register the HID register pointer 01 00 would write; and
 0x38, where FocalTech touchscreens sit with their address declared.
 
 A pad at any other address, or one that does not acknowledge a plain read
-(the descriptor probe's notes say some ELAN parts do not), is not found this
-way. Once the kernel evaluates the pad's `_CRS` I2cSerialBus resource (K13 in
+(the notes of the descriptor probe say some ELAN parts do not), is not found this
+way. Once the kernel evaluates the pad `_CRS` I2cSerialBus resource (K13 in
 the plan), the declaration carries the real address and
 the sweep goes. `sweep_tests` and `sweep_neighbour_tests` in
 `i2c_transfer_proofs`, and `bystander_tests` in `i2c_hid_proofs`, prove it.
 
-## The HID driver's scan
+## The HID driver scan
 
 When `OP_ACPI_HID` names no address, or no descriptor answers there,
 `driver.i2c_hid0` scans 0x10, 0x15, 0x2C, 0x38, 0x4B, 0x4C, 0x20 and 0x24 at

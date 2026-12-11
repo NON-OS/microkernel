@@ -38,19 +38,19 @@ src/services/
 | `register_endpoint` | `src/services/registry.rs:42` | Add a named/ported endpoint for a pid. |
 | `lookup_service` / `lookup_port` | `src/services/registry.rs:66` / `:70` | Find an endpoint by name or port. |
 | `NETWORK_SERVICES` | `src/services/registry/policy.rs:26` | The 11 services that need the Network bit (`net.core`..`net.socks5`). |
-| `required_caps` | `src/services/registry/policy.rs:40` | OR the Network bit onto a network service's caps. |
+| `required_caps` | `src/services/registry/policy.rs:40` | OR the Network bit onto the caps of a network service. |
 | `struct ServiceEndpoint` | `src/services/registry/endpoint.rs:22` | A name/port/pid/caps record. |
 | `caller_may_reach` | `src/services/registry/peers_check.rs:54` | The reachability policy check. |
-| `check_service_cap` | `src/services/caps/check.rs:21` | Verify a caller holds a service's caps. |
+| `check_service_cap` | `src/services/caps/check.rs:21` | Verify a caller holds the caps of a service. |
 | `struct Supervised` | `src/services/lifecycle/supervisor.rs:19` | A supervised capsule: name + state fn + spawn fn. |
 | `Supervised::tick` | `src/services/lifecycle/supervisor.rs:25` | Respawn dead capsules per the restart policy. |
 | `should_respawn` | `src/services/lifecycle/state/respawn.rs:32` | The restart gate. |
-| `is_alive` | `src/services/lifecycle/state/liveness.rs:36` | Whether a capsule's pid+generation is still live. |
+| `is_alive` | `src/services/lifecycle/state/liveness.rs:36` | Whether a capsule pid+generation is still live. |
 
 ## Wiring
 
 - **Calls into:** [capabilities](capabilities.md) (the caps and the policy pull from `crate::capabilities`), and the [process](process.md) table (the lifecycle checks `is_alive`).
-- **Called by:** [userspace](userspace.md) (the capsule kernel-mirrors register endpoints and `CapsuleState`; init's supervisor drives the restarts) and the [ipc](ipc.md)/[syscall](syscall.md) clients doing endpoint lookups.
+- **Called by:** [userspace](userspace.md) (the capsule kernel-mirrors register endpoints and `CapsuleState`; the supervisor of the init drives the restarts) and the [ipc](ipc.md)/[syscall](syscall.md) clients doing endpoint lookups.
 
 ## See also
 

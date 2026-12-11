@@ -23,7 +23,7 @@ flowchart LR
 
 ## The street
 
-The Terminal first opens on a street, not a prompt: a neon city at dusk in pixel art, drawn from the machine's own counters, along which a runner goes to the places the machine is used from. The shell is one of those places, the console at the west end. The first time, a walkthrough of three steps shows the way to the signboard and the console; `Esc` skips it, and `F1` shows the keys at any time. After that the Terminal opens on the side it was left on: closed from the shell, it opens at the prompt, and `` Ctrl+` `` steps out to the street.
+The Terminal first opens on a street, not a prompt: a neon city at dusk in pixel art, drawn from the counters of the machine, along which a runner goes to the places the machine is used from. The shell is one of those places, the console at the west end. The first time, a walkthrough of three steps shows the way to the signboard and the console; `Esc` skips it, and `F1` shows the keys at any time. After that the Terminal opens on the side it was left on: closed from the shell, it opens at the prompt, and `` Ctrl+` `` steps out to the street.
 
 | Key | On the street |
 |---|---|
@@ -41,23 +41,23 @@ Six places can be used, each opening a real part of the system. An `[E]` with a 
 | Place | `[E]` | What it opens |
 |---|---|---|
 | The console | `SHELL` | the shell, in the tab in front; `` Ctrl+` `` comes back out |
-| The tall neon sign | `MACHINE` | the machine in numbers: uptime, memory in use, what the file store's files hold, capsules, CPU and load, context switches, IPC, network traffic, whether the Nym mixnet and Tor are up, and the busiest capsules |
-| The hotel door | `APPS` | the desktop's apps, open or not; `Enter` opens one |
-| The almanac on the banner's box | `COMMANDS` | every command, by chapter (`←` `→`), with what it takes and does; `Enter` types the one picked at the prompt and steps into the shell |
-| The market stall | `MARKET` | the market's signed catalogue; picking a package takes `market install <id>` or `market info <id>` to the prompt |
-| The jobs board | `JOBS` | every tab's jobs, as `jobs` lists them, each with its tab when there is more than one; `Enter` on a running one brings its tab in front and steps into the shell with `fg <id>` at the prompt |
+| The tall neon sign | `MACHINE` | the machine in numbers: uptime, memory in use, what the files of the file store hold, capsules, CPU and load, context switches, IPC, network traffic, whether the Nym mixnet and Tor are up, and the busiest capsules |
+| The hotel door | `APPS` | the apps of the desktop, open or not; `Enter` opens one |
+| The almanac on the banner box | `COMMANDS` | every command, by chapter (`←` `→`), with what it takes and does; `Enter` types the one picked at the prompt and steps into the shell |
+| The market stall | `MARKET` | the signed catalogue of the market; picking a package takes `market install <id>` or `market info <id>` to the prompt |
+| The jobs board | `JOBS` | the jobs of every tab, as `jobs` lists them, each with its tab when there is more than one; `Enter` on a running one brings its tab in front and steps into the shell with `fg <id>` at the prompt |
 
 Everything that lights or moves on the street has a cause in the machine, read from the kernel four times a second:
 
 - Lit windows in the towers: the rate of context switches, on a log scale.
-- Sparks that arc between lit windows, and the console's monitor changing face: surges of IPC messages.
+- Sparks that arc between lit windows, and the monitor of the console changing face: surges of IPC messages.
 - The street lights: network traffic, one lamp each way, held ten seconds after the last of it.
-- Steam from the console's vent, and the speed of the signboard's lights: how busy the processors are.
-- The hotel's sign: the apps open on the machine.
-- The jobs board's lights and the words across its screen: the jobs running in any of the console's tabs, each command in turn.
-- The beacon on the console's antenna: green while the Nym mixnet holds a gateway, amber and blinking while it has none, red while its client is not running.
+- Steam from the vent of the console, and the speed of the lights of the signboard: how busy the processors are.
+- The sign of the hotel: the apps open on the machine.
+- The jobs board lights and the words across its screen: the jobs running in any of the tabs of the console, each command in turn.
+- The beacon on the antenna of the console: green while the Nym mixnet holds a gateway, amber and blinking while it has none, red while its client is not running.
 
-A machine at its usual pace gives a still street, but for the runner's breath.
+A machine at its usual pace gives a still street, but for the breath of the runner.
 
 ## The prompt
 
@@ -67,10 +67,10 @@ The prompt reads `nonos@nonos ~/workspace/project main 1 job %`: who and where y
 
 - The window opens at 1240 by 720 pixels, centred between the menu bar and the dock on a 1920 by 1080 screen: about 130 columns and 30 rows. On a smaller screen it opens as large as fits, centred. The prompt sits on the line under the last output and moves down with it until the window is full.
 - `Ctrl+Alt+T` brings the Terminal forward from anywhere on the desktop, or opens it.
-- `F12` drops the window down under the menu bar, the full width of the screen and 45% of its height, drawn whole before it shows; `F12` again, or `Esc` on an empty line with nothing else open, puts it back where it was. `F12` is the drop-down's even while a program runs.
-- A new tab opens on a splash: the NONOS banner, the system's facts with a `start` row naming `help`, `Tab`, `Ctrl+R` and `Ctrl+K`, and, when the window is wide enough, the same slashed zero drawn at the screen's own resolution.
+- `F12` drops the window down under the menu bar, the full width of the screen and 45% of its height, drawn whole before it shows; `F12` again, or `Esc` on an empty line with nothing else open, puts it back where it was. `F12` is the drop-down even while a program runs.
+- A new tab opens on a splash: the NONOS banner, the facts of the system with a `start` row naming `help`, `Tab`, `Ctrl+R` and `Ctrl+K`, and, when the window is wide enough, the same slashed zero drawn at the resolution of the screen.
 - A window holds up to nine tabs. `Ctrl+Shift+T` opens one, `Ctrl+Shift+W` closes one, `Ctrl+PgUp` and `Ctrl+PgDn` switch, and `Ctrl+1` to `Ctrl+9` jump to a tab.
-- `Ctrl+Shift+D` splits the window: a new tab opens beside the one you were in, each pane with its own size, so a program in it sees its own rows and columns. The pane with the keys has a line of the accent along its top; `Ctrl+Shift+Left` and `Ctrl+Shift+Right`, or a click, give the keys to the other. `Ctrl+Shift+D` again shows one tab; closing a pane's tab leaves the other in front.
+- `Ctrl+Shift+D` splits the window: a new tab opens beside the one you were in, each pane with its own size, so a program in it sees its own rows and columns. The pane with the keys has a line of the accent along its top; `Ctrl+Shift+Left` and `Ctrl+Shift+Right`, or a click, give the keys to the other. `Ctrl+Shift+D` again shows one tab; closing the tab of a pane leaves the other in front.
 - Closing a tab, or the window, sends SIGTERM to every program that tab started. Closing the last tab closes the window.
 - `Ctrl+B` shows or hides the side rail. `Ctrl+K` opens a palette that filters, as you type, twelve common commands, the last twelve lines run in this tab, the open tabs, and a few actions: a new tab, the side rail, the theme picker, and split side by side. `Enter` picks, `Esc` closes it.
 - `Ctrl+=` and `Ctrl+-` change the font size, from scale 1 to 6.
@@ -97,7 +97,7 @@ The prompt reads `nonos@nonos ~/workspace/project main 1 job %`: who and where y
 
 With the mouse: drag to select, double-click a word, triple-click a line, `Alt`+drag a block. `Ctrl+D` never closes the terminal; `exit` does.
 
-A paste at the prompt takes the first line of the clipboard only, and says `paste: first line only` when it leaves the rest. While a program runs in the foreground, `Ctrl+V` is the program's own key, and `Ctrl+Shift+V` pastes to the program instead, up to 16 KiB. The clipboard itself, what it holds and for how long, is on [Copy and paste](desktop.md#copy-and-paste).
+A paste at the prompt takes the first line of the clipboard only, and says `paste: first line only` when it leaves the rest. While a program runs in the foreground, `Ctrl+V` is the key of the program, and `Ctrl+Shift+V` pastes to the program instead, up to 16 KiB. The clipboard itself, what it holds and for how long, is on [Copy and paste](desktop.md#copy-and-paste).
 
 History expansion works as in other shells: `!!` is the last command, `!n` the nth, `!text` the last one starting with text. The expanded line is shown before it runs. A reference that matches nothing runs nothing and prints `no matching history entry`.
 
@@ -129,7 +129,7 @@ The built-ins that wait on the network or on an install run as jobs even in the 
 |---|---|
 | typing a line | Drops the line and prints `^C`. |
 | searching the history | Leaves the search and puts the line back as it was. `Esc` does the same. |
-| a Linux program runs in the foreground | Sends the byte 0x03 to the program's terminal, which turns it into SIGINT for the foreground group. The shell stays. |
+| a Linux program runs in the foreground | Sends the byte 0x03 to the terminal of the program, which turns it into SIGINT for the foreground group. The shell stays. |
 | an installed tool runs in the foreground | Sends SIGINT (2) to it and ends the job. |
 | a built-in job runs | Cancels the job. A `git clone` closes its connection and writes nothing. |
 
@@ -139,7 +139,7 @@ The built-ins that wait on the network or on an install run as jobs even in the 
 
 ## Built-in commands
 
-`help` lists the commands in groups, and `help <command>` shows one command's usage. These are the 70 commands it documents, grouped here much as `help` groups them.
+`help` lists the commands in groups, and `help <command>` shows the usage of one command. These are the 70 commands it documents, grouped here much as `help` groups them.
 
 | Files | What it does |
 |---|---|
@@ -175,7 +175,7 @@ The built-ins that wait on the network or on an install run as jobs even in the 
 |---|---|
 | `capsules` | Every running capsule, with the capabilities the kernel granted it. |
 | `service <name>` | The port and pid answering a service name. |
-| `ps` | Every process in the kernel's table, with its parent and state. |
+| `ps` | Every process in the table of the kernel, with its parent and state. |
 | `kill <pid or name> [signal]` | Signal a process, as in `kill browser`. Signal 9 by default. |
 | `sys` | Version and build identity together. |
 | `battery` | The charge, when the kernel gives one. In this release it prints `No battery` or `Battery status unavailable`, never a charge. |
@@ -183,12 +183,12 @@ The built-ins that wait on the network or on an install run as jobs even in the 
 | `version` | The release this terminal was built in, and who signed it. |
 | `receipt [--hex]` | Every capsule as the kernel recorded it: measurement, signer, capabilities. |
 | `audit [--agent <name>]` | Who can reach the network, storage and devices now, and the signed ceiling that authority came from ([The exposure map](audit.md)). The device column is capability bits, not live grants. |
-| `log [word ...]` | The kernel's console lines, newest last. With words, only the lines naming one. |
+| `log [word ...]` | the console lines of the kernel, newest last. With words, only the lines naming one. |
 | `bench` | Cycle costs of the kernel primitives, as percentiles. |
 | `whoami`, `id` | Your name, then this capsule and who the kernel says signed it. |
 | `date` | The real-time clock, as year-month-day hour:minute:second UTC. |
 | `uptime` | How long the system has run, from the monotonic clock. |
-| `latency` | How long the last keys typed in this tab took to reach the screen, from the key's arrival to the frame it changed being painted: the middle, the 95th percentile and the worst, in milliseconds, over up to 64 keys. A key that changes only the line repaints the input row alone. |
+| `latency` | How long the last keys typed in this tab took to reach the screen, from the arrival of the key to the frame it changed being painted: the middle, the 95th percentile and the worst, in milliseconds, over up to 64 keys. A key that changes only the line repaints the input row alone. |
 
 | Network | What it does |
 |---|---|
@@ -206,8 +206,8 @@ The built-ins that wait on the network or on an install run as jobs even in the 
 | `git` | A git client over HTTPS. See [Git](#git). |
 | `nox [command]` | The nox command index, or a command by its nox name. |
 | `qwen [tier] [question]` | Chat with a Qwen model on this machine, offline. |
-| `run <app>`, `open <app>` | Bring an app's window forward: `files`, `editor`, `settings`, `calc`, `about`, `procs`, `term`. |
-| `exec <name> [argv...]` | Load a store capsule as this terminal's child and run it in the foreground. |
+| `run <app>`, `open <app>` | Bring the window of an app forward: `files`, `editor`, `settings`, `calc`, `about`, `procs`, `term`. |
+| `exec <name> [argv...]` | Load a store capsule as the child of this terminal and run it in the foreground. |
 
 | Shell | What it does |
 |---|---|
@@ -217,7 +217,7 @@ The built-ins that wait on the network or on an install run as jobs even in the 
 | `env` | The shell variables that are set. |
 | `set [name value]`, `unset <name>` | List, set or remove a shell variable. |
 | `alias [name expansion]`, `unalias <name>` | List, define or remove an alias, as in `alias ll ls -l`. |
-| `theme [name]` | Switch the terminal's colours, or list them. |
+| `theme [name]` | Switch the colours of the terminal, or list them. |
 | `clear` | Empty the scrollback. |
 | `help [command]` | The grouped list, or one command in detail. |
 | `exit` | Close this terminal. `quit` is the same. |
@@ -226,7 +226,7 @@ The shell also answers to names `help` does not list: `dir` (`ls`), `del` (`rm`)
 
 ## neofetch
 
-`neofetch` prints the NONOS emblem, the logo's slashed zero in three dimensions, drawn in 24-bit colour two pixels to a cell, its face lit from the upper left and its side falling to the lower right, beside what the system reports: who and where, the release, the architecture, who signed this terminal, uptime, memory in use against the machine's, the number of processes and the load from the kernel's process table, the shell, this terminal's size in cells and its theme, then the sixteen colours. A figure the kernel did not give says `unknown`. Sent to a file, it writes the emblem as plain blocks and no colour codes.
+`neofetch` prints the NONOS emblem, the logo slashed zero in three dimensions, drawn in 24-bit colour two pixels to a cell, its face lit from the upper left and its side falling to the lower right, beside what the system reports: who and where, the release, the architecture, who signed this terminal, uptime, memory in use against those of the machine, the number of processes and the load from the process table of the kernel, the shell, this terminal size in cells and its theme, then the sixteen colours. A figure the kernel did not give says `unknown`. Sent to a file, it writes the emblem as plain blocks and no colour codes.
 
 ## Linux programs
 
@@ -259,7 +259,7 @@ Not tested in this release.
 
 - Subcommands: `init`, `clone <url> [branch]`, `add`, `status`, `commit -m <msg>`, `log`, `push [url]`, `remote`.
 - Only `https://` addresses. SSH and `git://` are not supported, nor are merge and rebase.
-- `git clone` fetches only the tip, depth 1, of branch `main` unless you name another, into a folder named after the address's last part, with `.git` dropped. One response may be at most 64 MiB.
+- `git clone` fetches only the tip, depth 1, of branch `main` unless you name another, into a folder named after the last part of the address, with `.git` dropped. One response may be at most 64 MiB.
 - Clone and push leave through the network chosen in Settings. When that network is not running, nothing is sent and the reason is printed.
 - Git cannot send credentials in this release. When a server answers HTTP 401 or 403, git prints `the server wants credentials, which this cannot send yet`. So `git push` works only to a server that takes a push without them.
 - `git clone` runs as a job and `Ctrl+C` stops it. `git push` does not: the window waits until it ends.
@@ -267,11 +267,11 @@ Not tested in this release.
 
 ## The network a command uses
 
-`curl` and `git` connect through the network chosen in Settings: the Nym mixnet, Tor, or Direct. `ping`, `nslookup` and `push` reach a host directly and cannot cross an anonymity network, so they run only when Direct is chosen. Otherwise they print the reason and `so nothing was sent`. `pull` goes directly when Direct is chosen, and through Tor otherwise, as an install's download does: an exit there looks up the name and connects, so neither names your machine. When Tor is not running, `pull` prints why and sends nothing; it never falls back to Direct. See [Privacy networks](privacy-network.md).
+`curl` and `git` connect through the network chosen in Settings: the Nym mixnet, Tor, or Direct. `ping`, `nslookup` and `push` reach a host directly and cannot cross an anonymity network, so they run only when Direct is chosen. Otherwise they print the reason and `so nothing was sent`. `pull` goes directly when Direct is chosen, and through Tor otherwise, as the download of an install does: an exit there looks up the name and connects, so neither names your machine. When Tor is not running, `pull` prints why and sends nothing; it never falls back to Direct. See [Privacy networks](privacy-network.md).
 
 ## What is kept
 
-History, aliases, variables and scrollback live in the tab's memory and go with it. The theme, the font size and whether the side rail shows are written to `/etc/terminal/prefs.dat`, which outlives a reboot only on a machine where `Keep data across reboots` is on.
+History, aliases, variables and scrollback live in the memory of the tab and go with it. The theme, the font size and whether the side rail shows are written to `/etc/terminal/prefs.dat`, which outlives a reboot only on a machine where `Keep data across reboots` is on.
 
 ## Where this comes from
 
@@ -284,10 +284,10 @@ The source behind the facts above, at the commit in the footer.
   - The eight installed tools: `TOOLS` in `userland/capsule_terminal/src/command/builtin/tool.rs:25-34`.
   - The three store tools: `STORE_TOOLS` in `userland/capsule_terminal/src/jobs/classify.rs:173`.
 - The street
-  - The places, the street's words and what drives each light: `userland/nonos_scene/README.md`; the words over each place: `what` in `userland/nonos_scene/src/spot.rs:53-62`.
-  - The keys: `World::key` in `userland/capsule_terminal/src/world/keys.rs` and `World::act` in `userland/capsule_terminal/src/world/act.rs`; the walkthrough's words in `userland/capsule_terminal/src/world/guide_text.rs`.
-  - The signboard's lines: `userland/capsule_terminal/src/world/panel/text.rs`, the networks and the store in `panel/nets.rs` and `panel/nets_ask.rs`.
-  - The antenna's beacon: `userland/nonos_scene/src/beacon.rs`, asked of net.nym in `userland/capsule_terminal/src/world/work/net.rs`.
+  - The places, the street words and what drives each light: `userland/nonos_scene/README.md`; the words over each place: `what` in `userland/nonos_scene/src/spot.rs:53-62`.
+  - The keys: `World::key` in `userland/capsule_terminal/src/world/keys.rs` and `World::act` in `userland/capsule_terminal/src/world/act.rs`; the words of the walkthrough in `userland/capsule_terminal/src/world/guide_text.rs`.
+  - The lines of the signboard: `userland/capsule_terminal/src/world/panel/text.rs`, the networks and the store in `panel/nets.rs` and `panel/nets_ask.rs`.
+  - The beacon of the antenna: `userland/nonos_scene/src/beacon.rs`, asked of net.nym in `userland/capsule_terminal/src/world/work/net.rs`.
 - The prompt
   - The branch and the job count, and which fit: `branch`, `heads` and `fit` in `userland/capsule_terminal/src/term/prompt_bits.rs`; read after each line by `probe` in `userland/capsule_terminal/src/term/git_probe.rs`.
 - Tabs and windows
@@ -305,7 +305,7 @@ The source behind the facts above, at the commit in the footer.
   - The keys list: `KEYS` in `userland/capsule_terminal/src/command/builtin/help_pages.rs`.
   - The keys the bar names in each state: `hints` in `userland/capsule_terminal/src/paint/hint_sets.rs`.
   - `Ctrl+K` opens the palette, `Ctrl+Shift+K` cuts: `opens` in `userland/capsule_terminal/src/term/terminal/palette_key.rs:67-70`.
-- Tab's list
+- Tab list
   - Its columns, rows and place: `grid`, `cell`, `label` and `top` in `userland/capsule_terminal/src/term/complete_list.rs`.
 - Pipes, redirects and chains
   - The ten built-ins that read a pipe, `grep` and the rest: `userland/capsule_terminal/README.md:52-57`.
@@ -317,7 +317,7 @@ The source behind the facts above, at the commit in the footer.
   - The 70 documented commands: `USAGE` in `userland/capsule_terminal/src/command/builtin/help_one.rs:35`.
   - The other names, `write`, `keep`, `pull` and `push`: `dispatch` in `userland/capsule_terminal/src/command/builtin/nox/dispatch.rs:27-59`.
 - neofetch
-  - The splash's emblem: `beside` in `userland/capsule_terminal/src/paint/fetch_emblem.rs`.
+  - The emblem of the splash: `beside` in `userland/capsule_terminal/src/paint/fetch_emblem.rs`.
   - The emblem: `emblem_shape.rs`, `emblem_light.rs`, `emblem.rs` and `emblem_cell.rs` in `userland/capsule_terminal/src/command/builtin/neofetch/`; the figures: `facts.rs` and `gather.rs` there.
 - Git
   - A client written for NONOS: `nonos_git` in `userland/nonos_git/README.md:3-5`.
@@ -327,8 +327,8 @@ The source behind the facts above, at the commit in the footer.
 - The network a command uses
   - The refusal that ends `so nothing was sent`: `refusal_line` in `userland/capsule_terminal/src/command/builtin/direct_gate.rs:46-54`.
 - Colour
-  - The picker's keys: `Pick::key` in `userland/capsule_terminal/src/term/theme_pick.rs`.
-  - Every theme's text at 4.5 to 1 or more: `contrast_tests.rs` in `userland/terminal_line_proofs/src/paint/`.
+  - The keys of the picker: `Pick::key` in `userland/capsule_terminal/src/term/theme_pick.rs`.
+  - The text of every theme at 4.5 to 1 or more: `contrast_tests.rs` in `userland/terminal_line_proofs/src/paint/`.
 - What is kept
   - The kept preferences: `load` and `save` in `userland/capsule_terminal/src/term/prefs/store.rs:32-49`.
 

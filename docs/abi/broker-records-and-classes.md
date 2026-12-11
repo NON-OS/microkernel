@@ -6,8 +6,8 @@ Part of [Broker](broker.md).
 
 | Field | Offset | Type | Meaning |
 |---|---|---|---|
-| `seq` | 0 | `u64` | The grant's event counter |
-| `overflow` | 8 | `u64` | The slot's overflow counter |
+| `seq` | 0 | `u64` | the event of the grant counter |
+| `overflow` | 8 | `u64` | the overflow counter of the slot |
 
 ### `DmaMapOut`, 32 bytes
 

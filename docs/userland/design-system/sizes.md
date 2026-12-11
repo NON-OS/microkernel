@@ -49,7 +49,7 @@ All are in `userland/toolkit/src/design/size.rs:29-109`.
 | `TextRole::Title` | 21 | the title of a page or card |
 | `TextRole::Headline` | 26 | the largest heading on a screen |
 
-The sizes are `TextRole::px` (`userland/toolkit/src/design/text_role.rs:21-40`). A widget takes `scale().font(TextRole::Body.px())` (`userland/toolkit/src/widgets/button/geometry.rs:46-48`), and the text layer then passes it through `readable_px`, which raises anything under `MIN_UI_PX`, 17.0, and applies the person's text-size setting (`userland/toolkit/src/font/ttf/readable.rs:22-37`). That setting has five steps, Tiny to Huge (`userland/toolkit/src/font/ttf/text_scale.rs:26`). Line boxes come from `line_height`, widths from `measure` (`userland/toolkit/src/font/ttf/metrics.rs:26-59`). Nothing is sized by counting characters, since the fonts are proportional.
+The sizes are `TextRole::px` (`userland/toolkit/src/design/text_role.rs:21-40`). A widget takes `scale().font(TextRole::Body.px())` (`userland/toolkit/src/widgets/button/geometry.rs:46-48`), and the text layer then passes it through `readable_px`, which raises anything under `MIN_UI_PX`, 17.0, and applies the person text-size setting (`userland/toolkit/src/font/ttf/readable.rs:22-37`). That setting has five steps, Tiny to Huge (`userland/toolkit/src/font/ttf/text_scale.rs:26`). Line boxes come from `line_height`, widths from `measure` (`userland/toolkit/src/font/ttf/metrics.rs:26-59`). Nothing is sized by counting characters, since the fonts are proportional.
 
 ## What sizes do not do
 

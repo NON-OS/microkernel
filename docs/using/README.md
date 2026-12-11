@@ -6,8 +6,8 @@ The guide for a person who uses NONOS every day: what each part of the desktop d
 
 - NONOS forgets by default. Unless it was installed to a disk, everything you make lives in memory and is gone at power off. Even an installed system keeps only some things; [Files](files.md) lists them.
 - Apps are [capsules](../overview/glossary-boot-root-record.md#capsule), each with its own short list of capabilities. A window that hangs cannot take the desktop with it: `Ctrl+Alt+Esc` always brings Processes forward, where you can end it.
-- The browser, Music downloads and the Terminal's `curl` and `git` leave through the default network chosen at setup or in Settings: the Nym mixnet, Tor, or Direct. A route that cannot carry a request fails it and never falls back to another. Two things do not simply follow it: the wallet never goes direct, and Qwen model and Linux package downloads take Tor unless you ask for one model download to go direct. [Privacy networks](privacy-network.md) has the whole table.
-- The power key, or Power Off in the desktop's menu, asks `Power off and wipe memory?` and then turns the machine off after wiping memory. Holding the power button four seconds still forces it off, and that skips the shutdown wipe ([Device secrets and keys](../security/device-secrets-and-keys.md#wiped-at-shutdown-and-reboot)).
+- The browser, Music downloads and the Terminal `curl` and `git` leave through the default network chosen at setup or in Settings: the Nym mixnet, Tor, or Direct. A route that cannot carry a request fails it and never falls back to another. Two things do not simply follow it: the wallet never goes direct, and Qwen model and Linux package downloads take Tor unless you ask for one model download to go direct. [Privacy networks](privacy-network.md) has the whole table.
+- The power key, or Power Off in the menu of the desktop, asks `Power off and wipe memory?` and then turns the machine off after wiping memory. Holding the power button four seconds still forces it off, and that skips the shutdown wipe ([Device secrets and keys](../security/device-secrets-and-keys.md#wiped-at-shutdown-and-reboot)).
 
 ## The pages
 
@@ -24,20 +24,20 @@ The guide for a person who uses NONOS every day: what each part of the desktop d
 | [Sound and media](audio.md) | play music and video, set the volume, and learn why a machine may be silent |
 | [Wi-Fi and networking](wifi-and-networking.md) | join a wireless network and read the network status |
 | [Privacy networks](privacy-network.md) | choose between Nym, Tor and Direct |
-| [The Browser](browser.md) | open pages and search, switch a window's network, and see what a site learns |
+| [The Browser](browser.md) | open pages and search, switch the network of a window, and see what a site learns |
 | [Linux programs](linux-programs.md) | run `sh`, `python3`, `sqlite3` and the other Linux tools |
 | [Run a program in a box](linux-box.md) | run a program you do not trust in a sealed box, and read what it tried |
 | [Local model](local-ai.md) | chat with the Qwen model on this machine, offline, and pick its tier |
 | [Privacy apps](privacy-apps.md) | install the privacy apps from the App Store, and learn what each protects and what it does not |
 | [Monero wallet](monero.md) | make or restore a Monero wallet, choose its node, and keep its seed |
 | [SimpleX Chat](simplex.md) | message with no user identifiers: a profile, a contact, where messages are kept, over Tor (first draft) |
-| [DarkFi](darkfi.md) | install DarkFi's software-rendered chat app, DarkIRC, its wallet and a local dev chain, and how they reach their peers over Tor |
+| [DarkFi](darkfi.md) | install DarkFi software-rendered chat app, DarkIRC, its wallet and a local dev chain, and how they reach their peers over Tor |
 | [Marketplace](marketplace.md) | install Qwen tiers and Linux packages, or a signed `.nonos` package file |
 | [Wallet](wallet.md) | hold keys and make payments |
 
 ## A first hour
 
-1. Open the [Launchpad](desktop.md#the-launchpad) from the last tile of the dock, and type a few letters of an app's name.
+1. Open the [Launchpad](desktop.md#the-launchpad) from the last tile of the dock, and type a few letters of the name of an app.
 2. Open Settings and look at Privacy. `Keep data across reboots` tells you whether this machine keeps anything at all past this boot.
 3. Join a network on the Wi-Fi panel of Settings, then check the `Default network` row on the Network panel.
 4. Open Terminal and type `help`. Then try `help keys` and `help shell`.

@@ -7,7 +7,7 @@ Part of [GPUs](gpu.md).
 Every AMD display function (vendor 1002, class 03) is enumerate-only
 (`src/hardware/inventory/support.rs`). There is no AMD display capsule, and wire kind 8
 (`AMD`, `userland/nonos_gfx_wire/src/kind.rs`) is reserved for one. The desktop runs on
-the UEFI GOP framebuffer at firmware's mode. A card whose option ROM has no GOP driver
+the UEFI GOP framebuffer at the mode of the firmware. A card whose option ROM has no GOP driver
 shows nothing.
 
 ## Families
@@ -24,12 +24,12 @@ shows nothing.
 | Rembrandt, Phoenix APUs | DCN 3.1 to 3.1.4 | Ryzen 6000 to 8000 | GOP | none published |
 | RDNA 3, 4 | DCN 3.2, 4 | RX 7000, RX 9000 | GOP | none published |
 
-The display block names are AMD's own generation names. Which AMD documents exist for
+The display block names are the generation names of AMD. Which AMD documents exist for
 each era is below. Which block an individual part carries is not confirmed here.
 
 ## What AMD has published
 
-On www.x.org/docs/AMD/old (AMD's own files, 2007 to 2013):
+On www.x.org/docs/AMD/old (the files of AMD, 2007 to 2013):
 
 - display register references: `42589_rv630_rrg_1.01o.pdf`, `42590_m76_rrg_1.01o.pdf`,
   `43372_rs690_rrg_3.00o.pdf`, `RRG-216M56-03oOEM.pdf` (R5xx and R6xx only);
@@ -46,18 +46,17 @@ every AMD GPU and Ryzen APU sold since about 2012.
 
 ## What that means
 
-A native AMD display driver for any current part cannot be written from AMD's own
-documents. Three choices are open:
+A native AMD display driver for any current part cannot be written from the documents of AMD. Three choices are open:
 
-- (a) read the register facts (names, offsets, fields) in another project's
+- (a) read the register facts (names, offsets, fields) in another project
   per-generation register headers, as facts only, and cite each one;
 - (b) ask AMD for a display register reference under terms that allow this use;
 - (c) leave AMD on the firmware framebuffer.
 
 Until one is chosen, the tree holds (c), and no AMD register is written. With (a) or (b), the order would be:
 
-1. a takeover on DCN at firmware's mode: surface address and flip, vblank, cursor;
-2. DMCUB firmware, sealed by digest as Intel's DMC is;
+1. a takeover on DCN at the mode of the firmware: surface address and flip, vblank, cursor;
+2. DMCUB firmware, sealed by digest as the DMC of Intel is;
 3. mode setting, link training and hot plug.
 
 Each step needs its own proofs against a register model, and a boot on real hardware.

@@ -5,7 +5,7 @@ Part of [Platform](platform.md).
 ## GPIO and pinctrl
 
 An I2C-HID touchpad holds its interrupt line asserted while a report waits, so
-reading the line's level tells the touchpad driver when to read, without routing
+reading the level of the line tells the touchpad driver when to read, without routing
 the interrupt, as the `doorbell` module explains
 (`userland/capsule_driver_i2c_pci/src/setup/gpio/mod.rs:17-38`). The I2C
 controller driver reads GPIO levels and writes no GPIO register; the same module
@@ -17,7 +17,7 @@ The kernel registers each GPIO controller ACPI declares with
 `src/hardware/broker/class.rs:39-42`). When no fixed window can be read from
 `_CRS`, as on Sunrise Point and later where firmware patches the windows in at
 run time, `register_acpi_gpio` computes them with `community_window` from
-SBREG_BAR and each community's port id
+SBREG_BAR and the port of each community id
 (`src/hardware/broker/acpi_gpio/register.rs:33-44`,
 `src/arch/x86_64/acpi/aml/gpio_enumerate/sideband.rs:51-55`). `sbreg_bar` reads
 it from the P2SB bridge at 00:1f.1, unhiding the bridge and hiding it again,
@@ -32,17 +32,17 @@ The controllers whose pins are placed:
 | AMD FCH GPIO bank | AMD0030, AMDI0030, AMDI0031, AMDI0033 | `userland/nonos_pinctrl/src/controller.rs` |
 
 The Intel pad layouts from Sunrise Point on were dropped in the originality
-audit (F 46): every table had been transcribed from another operating system's
+audit (F 46): every table had been transcribed from another operating system
 source rather than from a published datasheet. `LAYOUTS` is empty until a
-layout is derived from Intel's PCH datasheet and cited by section
+layout is derived from the PCH datasheet of Intel and cited by section
 (`userland/nonos_pinctrl/src/layouts.rs`), so on those chipsets a firmware pin
 is refused, never guessed, and the touchpad driver reads on a timer. `AMD_IDS`
 lists the AMD bank (`userland/nonos_pinctrl/src/controller.rs`). The register
-facts the crate keeps are recalled from Intel's and AMD's published documents
+facts the crate keeps are recalled from Intel and AMD published documents
 and marked unverified. `nonos_pinctrl` itself touches no register: it turns a
 firmware pin number into the place its level is read.
 
-`driver.i2c_pci0` answers the touchpad driver's doorbell request in `handle`
+`driver.i2c_pci0` answers the doorbell request of the touchpad driver in `handle`
 with two words, whether a line is mapped and whether it is asserted now
 (`userland/capsule_driver_i2c_pci/src/server/handlers/doorbell.rs:17-52`).
 Without a mapped layout, I2C-HID reads the pad on a timer. At this commit

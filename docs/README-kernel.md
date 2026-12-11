@@ -24,7 +24,7 @@ Part of [NONOS documentation](README.md).
   when it cannot go on, and what you can do next.
 - [System calls](kernel/syscalls.md): how a call enters the kernel, the
   dispatch, the capability check and the count.
-- [Capabilities](kernel/capabilities.md): the capability bits, each process's
+- [Capabilities](kernel/capabilities.md): the capability bits, each process
   token, the check, and grant and revoke.
 - [IPC](kernel/ipc.md): endpoints, inboxes, size limits, who may send to whom,
   and timeouts.

@@ -1,7 +1,7 @@
 # Interaction: hover, press and focus
 
 Every widget draws five states through `State`: hovered, focused, pressed, selected and disabled.
-Before round 2 no app reported hover or press, except the desktop shell's menus. Each app now
+Before round 2 no app reported hover or press, except the menus of the desktop shell. Each app now
 gains both as it moves onto the shared widgets; see [Migration, round 2](migration-2.md).
 
 ## What already arrives
@@ -29,7 +29,7 @@ impl Pointer {
 }
 ```
 
-- **Hovered:** the pointer is where the widget's `hit` answers.
+- **Hovered:** the pointer is where the widget `hit` answers.
 - **Pressed:** hovered, with the button down, and the press began on the same widget. A press
   dragged off a button and released there does not click it.
 - **Hovered target:** the app names what is under the pointer with its own small enum, and asks

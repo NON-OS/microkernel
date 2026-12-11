@@ -12,7 +12,7 @@ the kernel or, when that refuses, under a root a person enrolled on this
 machine, where a capsule built on this machine carries a keyed tag the kernel
 minted instead of a STARK proof (`enrolled` in
 `src/security/capsule_attest/against_root.rs:34-45`). The `[ZK-ATTEST] ok` line
-names which authority admitted each capsule. The loader's boot menu names the
+names which authority admitted each capsule. The boot of the loader menu names the
 checks it makes on the kernel image before the kernel runs, and [Boot chain and
 signatures](../security/boot-chain-and-signatures.md) and [Rollback
 protection](../security/rollback-protection.md) cover that path. On a machine
@@ -26,7 +26,7 @@ record](glossary-boot-root-record.md#boot-root-record), and starts no program wh
 part of an image to the rest of that image: the loader checks the kernel against
 keys compiled into that loader, so with [Secure Boot](glossary-rollback-index.md#secure-boot)
 off an image sealed whole with other keys passes them. The TPM then gives that
-image another [machine key](glossary-linux-personality.md#machine-key), so this machine's data
+image another [machine key](glossary-linux-personality.md#machine-key), so this machine data
 volume and the records sealed under its key stay closed to it (`BOUND_PCRS` in
 `src/security/tpm/machine_key/pcrs.rs:21-24`).
 
@@ -46,7 +46,7 @@ Each arrow crosses a boundary. UEFI firmware, the CPU and the TPM sit below the
 kernel and are assumed honest. Apps and Linux programs cross the syscall gate
 into the Kernel, and the endpoint gates into System services. Driver capsules
 reach hardware only through broker grants, and Devices reach memory through
-their capsule's IOMMU domain where a VT-d unit in service covers them. Whatever
+the IOMMU domain of their capsule where a VT-d unit in service covers them. Whatever
 leaves the machine takes the chosen route before a Network observer sees it.
 
 ## Assumptions

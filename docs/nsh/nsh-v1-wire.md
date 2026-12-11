@@ -16,7 +16,7 @@ them. Session frames are in [nsh-v1-wire-session.md](nsh-v1-wire-session.md).
 | Notation | Meaning |
 |---|---|
 | `u8`, `u16`, `u32`, `u64` | Unsigned integer, little-endian. |
-| `i32` | Signed integer, little-endian, two's complement. |
+| `i32` | Signed integer, little-endian, two complement. |
 | `bytes8(min..max)` | A `u8` length, then that many bytes. |
 | `bytes16(min..max)` | A `u16` length, then that many bytes. |
 | `bytes32(min..max)` | A `u32` length, then that many bytes. |
@@ -71,7 +71,7 @@ Implemented in: `userland/nsh_wire/src/cap_names.rs`, `userland/nsh_wire/src/cap
 
 - The two hellos are plaintext: `len = 1 + body length`.
 - Every frame after the hellos is sealed: `len = 1 + body length + 16`.
-- The receiver judges `len` against its stage's cap as soon as the four
+- The receiver judges `len` against the cap of its stage as soon as the four
   bytes arrive, before it keeps any body byte. It refuses `len > cap + t`
   (oversize) and `len < 1 + t` (short), where `t` is 16 for a sealed stage
   and 0 otherwise.
@@ -123,8 +123,8 @@ The cap counts the type byte and the body, not the length field or the tag.
 
 `SESSION_CAP` is 1 + `MAX_DATA`, where `MAX_DATA` = 16 384.
 
-`USER_AUTH_CAP` is 1 + the largest legal `USER_AUTH` body: the user's
-hybrid key (1984), the grant's `u16` length (2), the largest base grant
+`USER_AUTH_CAP` is 1 + the largest legal `USER_AUTH` body: the user
+hybrid key (1984), the grant `u16` length (2), the largest base grant
 (`MAX_BASE_GRANT` = 5177, which is `MAX_GRANT` less the two approvals only an
 escalation carries) and the signature (3373). An escalation grant always
 carries an approval, so a `USER_AUTH` holding one is refused at its length.
@@ -163,13 +163,13 @@ Both hellos share a 10-byte preamble.
 | 42 | X-Wing ciphertext | 1120 |
 
 - The preamble is judged first. A wrong magic is `PROTOCOL`. A version
-  other than 2 or a suite other than 1 is `VERSION`, whatever the hello's
+  other than 2 or a suite other than 1 is `VERSION`, whatever the hello
   size. Non-zero flags are `PROTOCOL`.
 - After the preamble, the body must be exactly the random and the key or
   ciphertext: nothing short, nothing more.
 - The client makes its X-Wing key pair from 32 fresh random bytes made for
   this one connection. The key pair is used once: decapsulation consumes it.
-- The server encapsulates to the client's key with 64 fresh random bytes
+- The server encapsulates to the key of the client with 64 fresh random bytes
   used for nothing else. An encapsulation key that is not a valid X-Wing
   key is refused.
 - Both sides then hold the same 32-byte shared secret `ss`.
@@ -192,7 +192,7 @@ n        = u32 LE, 1 + body length
 - `TH(F)` is the chain value after frame `F` is added.
 - The frames added are `CLIENT_HELLO`, `SERVER_HELLO`, `HOST_PROOF`,
   `USER_AUTH` and `AUTH_OK`, in that order. Session frames are not added.
-- `TH(F without its signatures)` is one link over the bytes of `F`'s body
+- `TH(F without its signatures)` is one link over the bytes of `F` body
   before its trailing `HybridSig`, with `n = 1 + that length`, made from
   the chain as it stood before `F`. It does not change the chain.
 - `HOST_PROOF` is added only after the client has accepted the host.
@@ -217,8 +217,8 @@ s2c_data  = Expand(ts, "nsh/1 s2c data", 32)
 
 | Keys | Seal |
 |---|---|
-| `s2c_hs` | `HOST_PROOF`, `AUTH_OK`, `AUTH_REFUSED`, and the server's `ABORT` before `AUTH_OK`. |
-| `c2s_hs` | `USER_AUTH`, and the client's `ABORT` before `AUTH_OK`. |
+| `s2c_hs` | `HOST_PROOF`, `AUTH_OK`, `AUTH_REFUSED`, and the server `ABORT` before `AUTH_OK`. |
+| `c2s_hs` | `USER_AUTH`, and the client `ABORT` before `AUTH_OK`. |
 | `s2c_data` | Every server frame after `AUTH_OK`. |
 | `c2s_data` | Every client frame after `AUTH_OK`. |
 
@@ -242,11 +242,11 @@ purpose cannot be presented for another.
 | `nsh/1 user-sig\0` | user key | `TH(USER_AUTH without its signatures)` |
 | `nsh/1 record-sig\0` | host keys | `SHA-512(record bytes before the footer signature)` |
 | `nsh/1 record-ckpt\0` | host keys | `SHA-512(checkpoint bytes before its signature)` |
-| `nsh/1 grant\0` | role authority | the grant's bytes up to and including `issuer` |
-| `nsh/1 approve\0` | approver | `SHA-512("nsh/1 grant\0" || the grant's bytes up to and including issuer)` |
-| `nsh/1 enrol\0` | enrolment authority | the certificate's bytes before its signature |
-| `nsh/1 policy\0` | role authority | the role table's bytes before its signature |
-| `nsh/1 revoke\0` | role authority | the revocation list's bytes before its signature |
+| `nsh/1 grant\0` | role authority | the grant bytes up to and including `issuer` |
+| `nsh/1 approve\0` | approver | `SHA-512("nsh/1 grant\0" || the grant bytes up to and including issuer)` |
+| `nsh/1 enrol\0` | enrolment authority | the certificate bytes before its signature |
+| `nsh/1 policy\0` | role authority | the role table bytes before its signature |
+| `nsh/1 revoke\0` | role authority | the revocation list bytes before its signature |
 
 Other fixed strings:
 
@@ -305,7 +305,7 @@ Implemented in: `userland/nsh_crypto/src/sealer.rs`, `userland/nsh_crypto/src/op
 
 ## HOST_PROOF
 
-The server's proof of the host. Sealed with `s2c_hs`.
+The server proof of the host. Sealed with `s2c_hs`.
 
 | Field | Size |
 |---|---|
@@ -333,7 +333,7 @@ Implemented in: `userland/nsh_wire/src/host_proof.rs`, `userland/nsh_client/src/
 
 ## USER_AUTH
 
-The client's proof of the user. Sealed with `c2s_hs`. It is sent only
+The client proof of the user. Sealed with `c2s_hs`. It is sent only
 after the client has accepted the host.
 
 | Field | Size |
@@ -349,7 +349,7 @@ after the client has accepted the host.
   The transcript at that point holds the accepted `HOST_PROOF`.
 - Before it connects, the client checks that the grant parses, is a base
   grant, and names its own key as `subject`. Before it seals `USER_AUTH`,
-  it reads the body back with the server's parser.
+  it reads the body back with the parser of the server.
 
 Implemented in: `userland/nsh_wire/src/user_auth.rs`, `userland/nsh_client/src/client/user.rs`, `userland/nsh_client/src/client/grant.rs`.
 
@@ -367,7 +367,7 @@ Sealed with `s2c_hs`. It closes the handshake.
 - `AUTH_OK` is added to the transcript. The session keys are derived under
   `TH(AUTH_OK)`.
 
-- `idle_s` is the server's idle timeout. When no `INPUT`, `WINDOW` or
+- `idle_s` is the idle timeout of the server. When no `INPUT`, `WINDOW` or
   `SIGNAL` has arrived for that long, the server stops the shell and the
   session ends with end reason 3.
 
@@ -396,7 +396,7 @@ Implemented in: `userland/nsh_wire/src/session_codes.rs`, `userland/nsh_wire/src
 
 | When | Protection | Reasons allowed |
 |---|---|---|
-| Before keys: the server's answer to `CLIENT_HELLO` | plaintext | `VERSION` (2), `BUSY` (5), `UNATTESTED` (6), `UNENROLLED` (7) |
+| Before keys: the answer of the server to `CLIENT_HELLO` | plaintext | `VERSION` (2), `BUSY` (5), `UNATTESTED` (6), `UNENROLLED` (7) |
 | After `SERVER_HELLO` | sealed | 1 to 5: `PROTOCOL`, `VERSION`, `POLICY`, `LIMIT`, `BUSY` |
 
 - Before keys exist, only `VERSION`, `BUSY`, `UNATTESTED` and `UNENROLLED`
@@ -412,11 +412,11 @@ Implemented in: `userland/nsh_wire/src/session_codes.rs`, `userland/nsh_wire/src
   it is sent when the kernel cannot attest, when the host could not start
   an admitted session or escalation, and never for anything the client
   did.
-- `LIMIT` (4) from the server: the handshake ran past the host's deadline.
+- `LIMIT` (4) from the server: the handshake ran past the deadline of the host.
 - `UNATTESTED` (6) says the host has no TPM, so it has no host keys and no
   attestation, and serves no one. It is sent in plaintext only, before
-  keys; nothing is faked in the attestation's place.
-- `UNENROLLED` (7) says the host's machine does not hold the records a
+  keys; nothing is faked in the place of the attestation.
+- `UNENROLLED` (7) says the machine of the host does not hold the records a
   connection needs, or holds ones that do not open: its enrolment
   certificate, its role table and anchor, its revocation list, or a table
   or list older than one it already served under. Plaintext only, before

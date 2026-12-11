@@ -21,7 +21,7 @@ A boot stop, an install or loader refusal and a refused handoff end in a loop th
 ## What to do after a stop
 
 - Read the band. A boot stop names the step that failed, and the step names the subsystem. A panic names the source file and line.
-- If the machine has a serial port, the console has the full sequence before the stop. On a running Standard image the Terminal's `log` command shows the same lines; after a stop the Terminal is not running.
+- If the machine has a serial port, the console has the full sequence before the stop. On a running Standard image the Terminal `log` command shows the same lines; after a stop the Terminal is not running.
 - Try another [boot mode](../install/boot-modes.md). Safe Mode starts no network, no audio driver and no optional app.
 - Report the machine with the step text; see [report a machine](../hardware/report.md) and [troubleshooting](../install/troubleshooting.md).
 
@@ -56,7 +56,7 @@ One more step stops without a band. If the hardware reports memory encryption an
 
 ## Which screen the band is drawn on
 
-`screen` picks the framebuffer: the kernel's own mapping once `init_arch_framebuffer` has made it, and before that the loader's identity mapping of the firmware framebuffer, while that mapping still exists (`src/sys/boot_log/screen.rs:26-54`). `show_notice` then fills a band across the top and writes the lines, without allocating and without taking a lock (`src/sys/boot_log/notice_screen.rs:34-47`).
+`screen` picks the framebuffer: the mapping of the kernel once `init_arch_framebuffer` has made it, and before that the loader identity mapping of the firmware framebuffer, while that mapping still exists (`src/sys/boot_log/screen.rs:26-54`). `show_notice` then fills a band across the top and writes the lines, without allocating and without taking a lock (`src/sys/boot_log/notice_screen.rs:34-47`).
 
 Two cases show nothing on the panel. A stop between the removal of the low identity map in `init_vm_and_protection` and the framebuffer mapping later in kernel init has no framebuffer it may write to. A machine whose loader passed no framebuffer has none at all. In both cases the serial console is the only record; see [logging](logging.md).
 
@@ -66,7 +66,7 @@ Two cases show nothing on the panel. A stop between the removal of the low ident
 
 If the person chose to install from the boot menu and the image was built without first-boot setup or without the installer capsule, `HAS_INSTALLER` is false (`src/kernel_core/init/entry/install_refusal.rs:24-25`). `refuse_install_without_installer` then shows `Install NONOS: this image has no installer`, says that nothing was written to any disk and that the person should restart and choose another entry, and halts (`src/kernel_core/init/entry/install_refusal.rs:34-47`).
 
-If the kernel's own check of the bootloader refused it, or the boot carried no [boot-root record](../overview/glossary-boot-root-record.md#boot-root-record) or loader [attestation trailer](../overview/glossary-amnesic-boot.md#attestation-trailer) to check, `refuse_unchecked_loader` shows `The bootloader failed the kernel's check` or `The bootloader could not be checked`, says that no program was started, and halts (`src/kernel_core/init/entry/loader_refusal.rs:27-48`). How that check works is on [boot chain and signatures](../security/boot-chain-and-signatures.md).
+If the kernel check of the bootloader refused it, or the boot carried no [boot-root record](../overview/glossary-boot-root-record.md#boot-root-record) or loader [attestation trailer](../overview/glossary-amnesic-boot.md#attestation-trailer) to check, `refuse_unchecked_loader` shows `The bootloader failed the kernel check` or `The bootloader could not be checked`, says that no program was started, and halts (`src/kernel_core/init/entry/loader_refusal.rs:27-48`). How that check works is on [boot chain and signatures](../security/boot-chain-and-signatures.md).
 
 A refused handoff stops even earlier, before the kernel trusts any framebuffer. That case is on [boot handoff](boot-handoff.md).
 
@@ -76,22 +76,22 @@ A Rust panic in the kernel runs `panic` (`src/boot/panic/handler.rs:45-59`), whi
 
 1. `end` takes the panic path with one compare-and-swap on a word that holds the stage and the CPU that took it (`src/boot/panic/stage.rs:46-52`). Only that CPU prints and paints.
 2. It prints `!!! KERNEL PANIC !!!` and the panic message, with its source location, on the serial console, and drains the debug ring there on kernels built with that feature.
-3. `show` paints a red band across the top of the framebuffer with `KERNEL PANIC`, the source file and line, and `details on the serial console` (`src/sys/boot_log/panic_screen.rs:26-48`). Nothing is written to VGA text memory: 0xB8000 is in no process's address space, and the write once faulted a panic raised in one.
+3. `show` paints a red band across the top of the framebuffer with `KERNEL PANIC`, the source file and line, and `details on the serial console` (`src/sys/boot_log/panic_screen.rs:26-48`). Nothing is written to VGA text memory: 0xB8000 is in the address space of no process, and the write once faulted a panic raised in one.
 4. `send_panic_ipi` stops every other CPU with an NMI, which arrives even at a CPU that spins with interrupts masked (`src/smp/panic_ipi.rs:26-31`). In `on_nmi` each one marks itself halted and stops (`src/smp/nmi/handle.rs:32-48`).
 5. It prints `[ZEROSTATE] panic: cpus halted, wiping, powering off`, or `a cpu did not halt` in place of `cpus halted`, without the console lock, marks the wipe begun, then wipes the heap and powers off (`zerostate::panic_wipe_and_off`, `src/boot/panic/end.rs:51-60`).
 
 A fault or a second panic raised by the CPU that took the path, before its wipe began, goes straight to step 4. Any other CPU that enters parks for the NMI, and so does any entry after the wipe began.
 
-A power-off or reboot asked for after the panic path was taken parks too: `terminate` reads the panic stage before its own once-guard, so it never starts flushing disks and calling capsules while the panic path stops the CPUs (`src/security/zerostate/terminate.rs`). The other way round, a fault during a normal power-off's leave or wipe escalates to the panic path, which wipes the heap and powers off: the power-off ends, wiped, without finishing its own wipe of process memory. A double fault runs on a CPU's 16 KiB IST stack, in the kernel image's `.bss`; the wipe keeps `sp` ± 64 KiB and the whole image, so it never reaches the stack it runs on (`src/security/zerostate/panic_stack.rs`).
+A power-off or reboot asked for after the panic path was taken parks too: `terminate` reads the panic stage before its own once-guard, so it never starts flushing disks and calling capsules while the panic path stops the CPUs (`src/security/zerostate/terminate.rs`). The other way round, a fault during the leave of a normal power-off or wipe escalates to the panic path, which wipes the heap and powers off: the power-off ends, wiped, without finishing its own wipe of process memory. A double fault runs on the 16 KiB of a CPU IST stack, in the kernel image `.bss`; the wipe keeps `sp` ± 64 KiB and the whole image, so it never reaches the stack it runs on (`src/security/zerostate/panic_stack.rs`).
 
 ## CPU exceptions
 
-A page fault, a general protection fault and an invalid opcode first print a `[TRAP xx]` line through `dump_trap`, with the privilege level, the instruction and stack pointers, the code and stack segments, flags, CR3, the address-space id, the pid, the error code and, for a page fault, CR2 (`src/arch/x86_64/diag/dump_trap.rs:23-67`). `xx` is the exception's short name: `PF`, `GP` or `UD`. Other exceptions print no `[TRAP xx]` line. A page fault prints its line before the kernel tries to resolve it, so a fault the kernel then resolves leaves a line too, and a fault from user mode adds the page-table walk to the address through `print_walk` (`src/arch/x86_64/diag/dump_trap.rs:64-66`).
+A page fault, a general protection fault and an invalid opcode first print a `[TRAP xx]` line through `dump_trap`, with the privilege level, the instruction and stack pointers, the code and stack segments, flags, CR3, the address-space id, the pid, the error code and, for a page fault, CR2 (`src/arch/x86_64/diag/dump_trap.rs:23-67`). `xx` is the short name of the exception: `PF`, `GP` or `UD`. Other exceptions print no `[TRAP xx]` line. A page fault prints its line before the kernel tries to resolve it, so a fault the kernel then resolves leaves a line too, and a fault from user mode adds the page-table walk to the address through `print_walk` (`src/arch/x86_64/diag/dump_trap.rs:64-66`).
 
 The page-fault `handle` first tries to resolve the fault, such as a page mapped on demand or a copy-on-write page (`src/interrupts/handlers/exceptions/page_fault.rs:31-53`). If it cannot:
 
 - In user mode, `terminate_user_process` ends the capsule with exit status -11 (`src/interrupts/handlers/exceptions/page_fault.rs:71-77`). The rest of the system keeps running. Other exceptions in user mode end the capsule the same way with their own status, such as -4 for an invalid opcode, passed to `exit_and_yield` (`src/interrupts/handlers/exceptions/opcode.rs:79`).
-- In kernel mode, `kernel_panic` prints `[PANIC PF] fatal kernel fault, no recovery path rip=` with the instruction address and `-- to the panic path: wipe, power off`, through `emit_fatal_notice` (`src/arch/x86_64/diag/fatal_notice.rs:19-25`), and leaves through `fatal` (`src/interrupts/handlers/exceptions/page_fault.rs:78-94`, `src/boot/panic/end.rs:47-49`): it prints `[ZEROSTATE] fatal kernel fault`, then steps 4 and 5 of a panic. Every exception's kernel branch ends the same way, the double fault and the machine check included.
+- In kernel mode, `kernel_panic` prints `[PANIC PF] fatal kernel fault, no recovery path rip=` with the instruction address and `-- to the panic path: wipe, power off`, through `emit_fatal_notice` (`src/arch/x86_64/diag/fatal_notice.rs:19-25`), and leaves through `fatal` (`src/interrupts/handlers/exceptions/page_fault.rs:78-94`, `src/boot/panic/end.rs:47-49`): it prints `[ZEROSTATE] fatal kernel fault`, then steps 4 and 5 of a panic. The kernel branch of every exception ends the same way, the double fault and the machine check included.
 
 A kernel general protection fault prints its own `[PANIC GP]` line with the selector from the error code, through a local `emit_fatal_notice` (`src/interrupts/handlers/exceptions/gpf.rs:75-86`). A double fault uses `emit_fatal_notice_nolock`, which writes without taking the console lock, since the interrupted code may hold it (`src/interrupts/handlers/exceptions/double_fault.rs:27`).
 
@@ -99,7 +99,7 @@ This path paints nothing on the panel, so on a machine without a serial port the
 
 ## Kernel heap exhausted
 
-When the kernel heap cannot satisfy an allocation, `alloc_error_handler` calls `handle_oom` (`src/lib.rs:52-56`). `handle_oom` prints `[OOM] ALLOCATION FAILED` with the requested size and alignment, dumps the memory-map and surface accounting, prints `[OOM] to the panic path: wipe, power off` and leaves through `fatal`, as a kernel fault does (`src/entry/oom.rs:28-44`). The module forbids allocation on this path, which is why `handle_oom` prints the size through the console's own `print_dec` and not the formatter. The heap is the 64 MiB described on [memory and paging](memory-and-paging.md).
+When the kernel heap cannot satisfy an allocation, `alloc_error_handler` calls `handle_oom` (`src/lib.rs:52-56`). `handle_oom` prints `[OOM] ALLOCATION FAILED` with the requested size and alignment, dumps the memory-map and surface accounting, prints `[OOM] to the panic path: wipe, power off` and leaves through `fatal`, as a kernel fault does (`src/entry/oom.rs:28-44`). The module forbids allocation on this path, which is why `handle_oom` prints the size through the `print_dec` of the console and not the formatter. The heap is the 64 MiB described on [memory and paging](memory-and-paging.md).
 
 ## TLB shootdown timeout
 

@@ -13,27 +13,27 @@ runs:
 - `RegisterService`: `caller_has_register_right` accepts it, or `Admin`, before
   a capsule may claim a runtime-registrable name
   (`src/services/registry/auth/caller_has_register_right.rs:17-20`).
-- `SpawnBroker`: `attest` honours a capsule load's `on_behalf_of` pid only for a
+- `SpawnBroker`: `attest` honours a capsule load `on_behalf_of` pid only for a
   caller holding it
   (`src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs:36-45`).
 - `ProcessControl`: `sys_kill` lets a holder, or an `Admin` holder, end a
   process it does not parent or supervise
   (`src/syscall/microkernel/kill.rs:45-54`), and `sees_all` shows it the full
   process table (`src/syscall/microkernel/procstat_redact.rs:29-34`).
-- `Keyring`: `gate_caller` refuses every operation of the kernel's keyring
+- `Keyring`: `gate_caller` refuses every operation of the kernel keyring
   client to a caller without it
-  (`src/security/keyring_capsule/capability.rs:26-35`). The client's only users
+  (`src/security/keyring_capsule/capability.rs:26-35`). The only users of the client
   are `mount_volume` and `format_volume`, and nothing calls either
   (`src/fs/blockfs_volume/mount_volume.rs:23-24`,
   `src/fs/blockfs_volume/format_volume.rs:22-25`), so the check never runs in
   0.9.2.
-- `Entropy`: no kernel code asks for it. The kernel client's `get_stats` and
+- `Entropy`: no kernel code asks for it. The kernel client `get_stats` and
   `healthcheck`, the only code that did, had no callers and are deleted; the
-  kernel's own asks for random bytes need no capability.
+  the asks of kernel for random bytes need no capability.
 - Neither bit gates a capsule that sends to the `keyring` or `entropy_pool`
   endpoint itself. Both endpoints ask for `IPC` alone, as every service endpoint
   outside `NETWORK_SERVICES` does. The keyring capsule ties each request to the
-  sender's pid with `resolve_caller`
+  the pid of the sender with `resolve_caller`
   (`userland/capsule_keyring/src/server/caller.rs:22-29`). [Randomness and
   cryptography](../security/randomness-and-cryptography.md#who-may-call-them)
   describes the same direct path to the entropy and crypto services.
@@ -43,7 +43,7 @@ runs:
 ## Rules the predicates add
 
 - `Admin` stands in for `ProcessControl` in `sys_kill`, which reads the
-  caller's bits itself (`src/syscall/microkernel/kill.rs:45-51`). It stands in
+  caller bits itself (`src/syscall/microkernel/kill.rs:45-51`). It stands in
   for neither `DeviceEnum` nor `SpawnWindow`: `can_device_enum` and
   `can_spawn_window` ask for their own bit alone
   (`src/capabilities/token/types/authority_admin.rs:29-44`). It stands in for

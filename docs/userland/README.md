@@ -7,7 +7,7 @@ Every program NONOS runs outside the kernel runs in ring 3, as a [capsule](../ov
 - [Writing an app](writing-an-app.md): a windowed app on `nonos_app_skeleton`, and its host tests, step by step on `capsule_hello`.
 - [Shipping an app](shipping-an-app.md): from the crate to a signed image and a tile on the dock and in the Launchpad.
 - [Manifests and capabilities](manifests-and-capabilities.md): the manifest format and how the capability word is fixed.
-- [Signing and publisher keys](signing-and-publisher-keys.md): `capsule-sign`, the keys, the enrollment and the market's publishers.
+- [Signing and publisher keys](signing-and-publisher-keys.md): `capsule-sign`, the keys, the enrollment and the publishers of the market.
 - [The marketplace catalogue](marketplace-catalogue.md): curated Linux apps listed with their own box, and how to add one; [how each is authenticated](marketplace-catalogue-authentication.md).
 - [libc and the Rust runtimes](libc.md): `nonos_libc`, `nonos_runtime`, the SDK, the toolkit and `std`.
 - [IPC services](ipc-services.md): service names, ports and message formats.
@@ -19,11 +19,11 @@ Every program NONOS runs outside the kernel runs in ring 3, as a [capsule](../ov
 A capsule is an ELF and three files that vouch for it, and the kernel reads the four together. The build writes the three into `nonos-data/trust/capsules/` as `<bin>.nonos_id_cert.bin`, `<bin>.manifest.bin` and `<bin>.zk_trailer.bin` (`nonos-mk/capsule.mk:101-103`, `CAPSULE_BIN_NAME`).
 
 - The ELF is a static, position independent executable for the `x86_64-nonos-user` target, whose `vendor` is `nonos` and whose linker runs with `-nostdlib -pie` (`userland/x86_64-nonos-user.json:4-33`).
-- The [NONOS ID certificate](../overview/glossary-linux-personality.md#nonos-id-certificate) names the [publisher](../overview/glossary-peer-list.md#publisher)'s two public keys, the namespaces the publisher may sign for and a ceiling on capabilities.
+- The [NONOS ID certificate](../overview/glossary-linux-personality.md#nonos-id-certificate) names the [publisher](../overview/glossary-peer-list.md#publisher) two public keys, the namespaces the publisher may sign for and a ceiling on capabilities.
 - The [manifest](../overview/glossary-linux-personality.md#manifest) binds the BLAKE3 hash of the ELF, its namespace, its IPC endpoints and the capabilities it asks for, signed by the publisher.
 - The [attestation trailer](../overview/glossary-amnesic-boot.md#attestation-trailer) comes from one STARK [enrollment](../overview/glossary-dma-pool.md#enrollment) of the whole capsule set.
 
-The kernel does not take a capsule's word for anything. It computes a [capability word](../overview/glossary-boot-root-record.md#capability-word) from the verified manifest. Every system call the kernel knows passes a gate, most of them a bit in that word, and every IPC send is checked against it. [Manifests and capabilities](manifests-and-capabilities.md) has the rules.
+The kernel does not take the word of a capsule for anything. It computes a [capability word](../overview/glossary-boot-root-record.md#capability-word) from the verified manifest. Every system call the kernel knows passes a gate, most of them a bit in that word, and every IPC send is checked against it. [Manifests and capabilities](manifests-and-capabilities.md) has the rules.
 
 ## From source to a running process
 
@@ -41,7 +41,7 @@ flowchart LR
 
 1. Declare. A capsule is declared once, in its `Capsule.mk`: slug, binary name, crate directory, handle, domain, namespace, service and reply endpoints and required capabilities, followed by an include of the shared template. The template stops the build when any of those is missing (`nonos-mk/capsule.mk:28-54`, `CAPSULE_REQUIRED_CAPS`). [Shipping an app](shipping-an-app.md) goes through every step for one app.
 2. Build. The template runs `cargo build --release` for the target with `-Zbuild-std` (`nonos-mk/capsule.mk:186-198`, `USERLAND_LIBC`), building core and alloc unless `CAPSULE_BUILD_STD` names more (`nonos-mk/capsule.mk:83`, `CAPSULE_BUILD_STD`). A capsule made from an unmodified crates.io program is built by its own rule in `mk/20-build.mk` and copied in (`nonos-mk/capsule.mk:92`, `CAPSULE_PREBUILT_BIN`).
-3. Sign. The host tool `capsule-sign` issues the certificate under the [trust anchor](../overview/glossary-stark-proof.md#trust-anchor) and signs the manifest with the publisher's Ed25519 and ML-DSA-65 keys (`nonos-mk/capsule.mk:252-297`, `CAPSULE_SIGN_BIN`). [Signing and publisher keys](signing-and-publisher-keys.md) walks through it.
+3. Sign. The host tool `capsule-sign` issues the certificate under the [trust anchor](../overview/glossary-stark-proof.md#trust-anchor) and signs the manifest with the publisher Ed25519 and ML-DSA-65 keys (`nonos-mk/capsule.mk:252-297`, `CAPSULE_SIGN_BIN`). [Signing and publisher keys](signing-and-publisher-keys.md) walks through it.
 4. Enroll. One run of `nonos-stark-enroll` measures every capsule and writes the [policy root](../overview/glossary-peer-list.md#policy-root) and one trailer per capsule (`mk/20-build.mk:600-605`, `NONOS_STARK_ENROLL`).
 5. Ship. A capsule the kernel starts by itself is compiled into the kernel image by its [kernel mirror](../overview/glossary-hardware-broker.md#kernel-mirror), for example `PROOF_IO_ELF` in `src/userspace/capsule_proof_io/embed.rs:17-35`. A capsule installed later is read from the [file store](../overview/glossary-dma-pool.md#file-store) by the installer and reaches the kernel through `sys_capsule_load` (`src/syscall/microkernel/capsule_load/handle.rs:29-34`).
 6. Admit. The [spawn gate](../overview/glossary-rollback-index.md#spawn-gate), `spawn_verified_as`, checks the [boot profile](../overview/glossary-amnesic-boot.md#boot-profile), then verifies the certificate, the manifest and its signatures, the ELF hash, the target, the endpoints, the capability grant and the trailer (`src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs:38-63`).
@@ -102,7 +102,7 @@ The system services a capsule talks to are on [IPC services](ipc-services.md). T
 | `huniq` | 4912 | 4913 |
 | `csview` | 4914 | 4915 |
 
-All seven are built from unmodified crates.io source by one rule (`mk/20-build.mk:342`, `NONOS_TOOL_BINS`). Each is spawned with CoreExec, IPC, Memory and FileSystem and nothing else (`src/userspace/tool_capsules/spec.rs:42-45`, `SANDBOX_CAPS`). Two more tool capsules, `tool.ripgrep` on 4820 and `tool.sd` on 4822, are also unmodified crates.io programs but are not in the list. The maintainer script `tools/nonos-app` adds a tool: it makes the tool's publisher keys with `capsule-sign keygen` (`tools/nonos-app:145`, `keygen`), appends a line to the list (`tools/nonos-app:284`, `APPS`) and rewrites the kernel's tool registry (`tools/nonos-app:206`, `REGISTRY`). [Writing an app](writing-an-app.md#choose-the-right-path-first) says when a program belongs here and when it needs a window of its own.
+All seven are built from unmodified crates.io source by one rule (`mk/20-build.mk:342`, `NONOS_TOOL_BINS`). Each is spawned with CoreExec, IPC, Memory and FileSystem and nothing else (`src/userspace/tool_capsules/spec.rs:42-45`, `SANDBOX_CAPS`). Two more tool capsules, `tool.ripgrep` on 4820 and `tool.sd` on 4822, are also unmodified crates.io programs but are not in the list. The maintainer script `tools/nonos-app` adds a tool: it makes the publisher of the tool keys with `capsule-sign keygen` (`tools/nonos-app:145`, `keygen`), appends a line to the list (`tools/nonos-app:284`, `APPS`) and rewrites the tool registry of the kernel (`tools/nonos-app:206`, `REGISTRY`). [Writing an app](writing-an-app.md#choose-the-right-path-first) says when a program belongs here and when it needs a window of its own.
 
 ## Runtimes
 

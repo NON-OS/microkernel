@@ -5,7 +5,7 @@ content, and the rules in [the plan](README.md). Each step also:
 
 - wires hover, press and focus for the controls it moves;
 - deletes the private files it replaces;
-- adds the app's UI folder to `SCOPES` in `scripts/check_ui_literals.py`.
+- adds the UI folder of the app to `SCOPES` in `scripts/check_ui_literals.py`.
 
 Commits read `refactor(<app>): draw with the shared widgets`, unless the step says otherwise.
 
@@ -38,13 +38,13 @@ lands alone, and phase 13 is believed only after a boot.
 
 | Step | Change | Commit |
 |---|---|---|
-| 13.1 | The shell's drawing helpers implement `Surface`, so widgets draw on its layers | `feat(shell): widgets draw on the shell's layers` |
+| 13.1 | the drawing helpers of the shell implement `Surface`, so widgets draw on its layers | `feat(shell): widgets draw on the shell layers` |
 | 13.2 | The menus in `desktop_menu` and `menubar_menu` become `Menu`, with hover through `Pointer` | `refactor(shell): menus are the shared Menu` |
 | 13.3 | The four prompts become `Dialog`. The Delete button is a `Danger` `Button`, so its fixed red goes. | `refactor(shell): prompts are the shared Dialog` |
 | 13.4 | Toasts become `Toast`; the tints in `state/notify.rs` become tones | `refactor(shell): toasts are the shared Toast` |
-| 13.5 | The dock's tiles become `IconButton`s; launchpad `dots` becomes `Tabs` | `refactor(shell): the dock draws with shared widgets` |
-| 13.6 | The menu and dock shadow takes the `shadow` role | `refactor(shell): the shadow is the theme's` |
+| 13.5 | the tiles of the dock become `IconButton`s; launchpad `dots` becomes `Tabs` | `refactor(shell): the dock draws with shared widgets` |
+| 13.6 | The menu and dock shadow takes the `shadow` role | `refactor(shell): the shadow is the theme` |
 
-The proof for each step is `desktop_proofs`, plus a check that the shell's palette tests still
+The proof for each step is `desktop_proofs`, plus a check that the shell palette tests still
 hold. On the boot, look at the menus, the prompts, the toasts and the dock in a dark theme and
 in Light.

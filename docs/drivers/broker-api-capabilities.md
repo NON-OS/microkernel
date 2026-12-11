@@ -4,7 +4,7 @@ Part of [Broker API](broker-api.md).
 
 ## Capabilities
 
-Each call needs one bit of the driver's [capability
+Each call needs one bit of the driver [capability
 word](../overview/glossary-boot-root-record.md#capability-word), from `DeviceEnum` to `Pio`
 (`src/capabilities/types/defs.rs:37-47`). The contract table maps each call to
 its bit, starting with `MkDeviceList`

@@ -4,7 +4,7 @@ Part of [IPC](ipc.md).
 
 ## The envelope
 
-The kernel keeps each queued message as an `IpcMessage` (`src/ipc/nonos_channel/message.rs`, `struct IpcMessage`). A receiver gets only `data`, and the sender's pid through `MkIpcRecvFrom`.
+The kernel keeps each queued message as an `IpcMessage` (`src/ipc/nonos_channel/message.rs`, `struct IpcMessage`). A receiver gets only `data`, and the pid of the sender through `MkIpcRecvFrom`.
 
 | Field | Type | Meaning |
 |---|---|---|

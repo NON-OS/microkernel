@@ -4,14 +4,14 @@ Part of [Capabilities](capabilities.md).
 
 ## Changing capabilities at run time
 
-Three calls work on another process's mask. `sys_cap_grant` needs `Admin`, the
+Three calls work on the mask of another process. `sys_cap_grant` needs `Admin`, the
 caller must already hold every bit it grants, so a grant never creates
-authority, and the bits must lie inside the target's envelope
+authority, and the bits must lie inside the target envelope
 (`grant_rule::grant_decision`). `sys_cap_revoke` lets a process drop its own
 bits freely; from another process it needs `Admin` and being init or the
-target's parent, and a protected service (compositor, input router, policy,
+target parent, and a protected service (compositor, input router, policy,
 the net stack) answers to init alone (`grant_rule::revoke_decision`). Both mint the target a
-fresh token, and `revoke` also raises the target's revocation epoch first, so a
+fresh token, and `revoke` also raises the revocation of the target epoch first, so a
 copy of its old token fails `check_revocation_epoch`
 (`src/process/caps.rs:99-108`). `sys_cap_check` returns 1 when the target holds
 every bit of the mask and 0 otherwise, for any caller with a valid token
@@ -23,7 +23,7 @@ pid argument, rather than truncating it, when it does not fit in 32 bits
 
 `abi/caps.toml` also publishes named groups and the rights each group may hand
 to another. They are policy, written by hand. The file says each group is the
-mask of a real capsule, `SERVICE` for one being the keyring's
+mask of a real capsule, `SERVICE` for one being the keyring
 (`abi/caps.toml:48-51`). None matches its capsule exactly at this commit: the
 keyring, for one, declares `IPC`, `Memory` and `Crypto`, 0x38
 (`CAPSULE_REQUIRED_CAPS`, `userland/capsule_keyring/Capsule.mk:17`). The kernel
@@ -42,7 +42,7 @@ does not read this file.
 
 ## Limits
 
-- The `[token]` section of `abi/caps.toml` does not describe the kernel's token:
+- The `[token]` section of `abi/caps.toml` does not describe the kernel token:
   `id_bytes` and `mac_bytes` say 32, while `CapabilityToken` holds a `u64`
   `token_id` and a 64-byte `signature` (`abi/caps.toml:58-65`,
   `src/capabilities/token/types/defs.rs:22-32`), which `sign_token` fills with

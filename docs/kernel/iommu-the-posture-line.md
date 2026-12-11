@@ -24,7 +24,7 @@ starts blocked or in a domain of its reserved memory, and the line is printed
 again when a claim or a release changes the count
 (`src/memory/iommu/posture_line.rs`). Only `enforcing=1`, `unconfined grants=0`
 and `identity devices=0` together mean that no device reaches memory outside a
-capsule's grants and its own reserved memory. On a machine with no remapping
+capsule grants and its own reserved memory. On a machine with no remapping
 hardware the boot prints `[IOMMU] no DMAR remapping unit and no IVRS table;
 IOMMU domains refused; DMA is unrestricted` and selects `IommuVendor::Absent`
 (`src/arch/x86_64/iommu/backend/select.rs:62-65`).
@@ -32,7 +32,7 @@ IOMMU domains refused; DMA is unrestricted` and selects `IommuVendor::Absent`
 ## AMD-Vi
 
 `init` for AMD-Vi first takes every unit back from firmware, because a unit left
-enabled would translate every device through tables built for firmware's own
+enabled would translate every device through tables built for firmware
 drivers (`src/arch/x86_64/iommu/amd_vi/init.rs`). `microkernel-core` builds
 `nonos-iommu-amdvi`, so the kernel then drives the units through `bringup`:
 one shared device table in which every requester id starts blocked, IV set

@@ -1,6 +1,6 @@
 # Where the documents and the code disagree
 
-The project's documents under `docs/internals/`, `docs/kernel/`, `docs/abi/` and the comments in the code were read as claims and checked against the code at `551bbd34`. These are the disagreements that bear on the architecture. In each case the code is what runs; the document or comment is what a reader is told.
+The project documents under `docs/internals/`, `docs/kernel/`, `docs/abi/` and the comments in the code were read as claims and checked against the code at `551bbd34`. These are the disagreements that bear on the architecture. In each case the code is what runs; the document or comment is what a reader is told.
 
 | # | Claim | Where it is made | What the code does | Where |
 |---|---|---|---|---|
@@ -9,7 +9,7 @@ The project's documents under `docs/internals/`, `docs/kernel/`, `docs/abi/` and
 | 3 | `src/context/` tracks what the current CPU is running | `docs/internals/process.md:3` | Nothing calls `set_kernel_context` or `set_process_context`, so the tag never changes and `usercopy` always uses the active CR3 | `src/context/current.rs:95`, `src/context/current.rs:106`, `src/usercopy/walk/root.rs:28` |
 | 4 | NØNOS has 40 capability bits | `docs/abi/capabilities.md:3` | 44 bits, 0 to 43 | `src/capabilities/types/defs.rs:20`, `src/capabilities/types/defs.rs:82` |
 | 5 | The capability token MAC is SHA3-256, 32 bytes | `abi/caps.toml:72`, `abi/caps.toml:76` | 64-byte keyed BLAKE3 | `src/capabilities/token/material.rs:41` |
-| 6 | The personality's guest spawn is lines 31 to 79 of `src/process/foreign/spawn.rs` | `docs/userland/linux-personality.md:23` | That file has 44 lines; the cited range runs past its end | `src/process/foreign/spawn.rs` |
+| 6 | the guest spawn of the personality is lines 31 to 79 of `src/process/foreign/spawn.rs` | `docs/userland/linux-personality.md:23` | That file has 44 lines; the cited range runs past its end | `src/process/foreign/spawn.rs` |
 | 7 | `nonos-production` refuses `nonos-dev-attest` | `Cargo.toml:343`, `src/security/capsule_attest/path.rs:85-87` | Only `nonos-release` beside `nonos-dev-attest` is a compile error; `nonos-production` with `nonos-dev-attest` compiles and admits path-only trailers (NKA-2026-026) | `src/lib.rs:44-48`, `src/security/capsule_attest/path.rs:64-66` |
 | 8 | Capsule attestation, "a missing or failed STARK proof is fatal at spawn", in every production build | `Cargo.toml:307-309` | True of the vendor root. Under an enrolled root a locally built capsule is admitted on a keyed tag with no STARK proof, and under `nonos-dev-attest` on its Merkle path alone | `src/security/capsule_attest/path.rs:64-66`; `docs/kernel/processes-and-spawn-gate.md:29` describes the keyed-tag case correctly |
 | 9 | Listings and searches never show the guarded Linux trees to anyone | `userland/capsule_vfs/src/server/fs_gate/guard.rs:24-25` | `OP_SEARCH` truncates before it filters and `OP_DIRSTAT` of an ancestor counts guarded files (NKA-2026-015, NKA-2026-049) | `userland/capsule_vfs/src/server/fs_gate/paths.rs:32-43`, `userland/capsule_vfs/src/server/fs_gate/reach.rs:31-43` |
@@ -19,4 +19,4 @@ The project's documents under `docs/internals/`, `docs/kernel/`, `docs/abi/` and
 
 ## How the disagreements were found
 
-Each row came from reading the module's document and then following the named function to its callers with the method of [method.md](method.md). Rows 7 and 9 coincide with published audit findings; the audit's own NKA-2026-039 records further count and citation drift in the release documents, which this review does not repeat.
+Each row came from reading the document of the module and then following the named function to its callers with the method of [method.md](method.md). Rows 7 and 9 coincide with published audit findings; the audit NKA-2026-039 records further count and citation drift in the release documents, which this review does not repeat.

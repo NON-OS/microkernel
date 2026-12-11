@@ -4,7 +4,7 @@ Part of [Glossary](glossary.md).
 
 ## Amnesic boot
 
-<a id="amnesic"></a>A boot that keeps nothing on a disk. Every boot is amnesic until first-boot setup records the choice to install in the policy store's `Persistent` field, labelled `Keep data across reboots`; until then the file store refuses every request to keep a file, and an image built with `install = false` has no setup, so it never keeps anything. Explained in [Design principles](design-principles-amnesic-by-default.md#amnesic-by-default). Code: `userland/capsule_vfs/src/server/handlers/persist_gate.rs`.
+<a id="amnesic"></a>A boot that keeps nothing on a disk. Every boot is amnesic until first-boot setup records the choice to install in the policy store `Persistent` field, labelled `Keep data across reboots`; until then the file store refuses every request to keep a file, and an image built with `install = false` has no setup, so it never keeps anything. Explained in [Design principles](design-principles-amnesic-by-default.md#amnesic-by-default). Code: `userland/capsule_vfs/src/server/handlers/persist_gate.rs`.
 
 
 ## App skeleton
@@ -28,11 +28,11 @@ SMP](../kernel/scheduler-and-smp.md). Code: `src/smp/init/ap_unit.rs`.
 
 ## Attestation
 
-Evidence that what runs is what was enrolled. The loader checks the kernel's
+Evidence that what runs is what was enrolled. The loader checks the kernel
 trailer before the jump, the kernel checks the loader against the boot-root
-record, and the spawn gate checks every capsule's trailer; the kernel records
-each running capsule's measurement and the authority whose tree proved it, which
-a holder of `AttestRead` can read. About's Proofs screen marks each part with a
+record, and the spawn gate checks the trailer of every capsule; the kernel records
+each running capsule measurement and the authority whose tree proved it, which
+a holder of `AttestRead` can read. The Proofs screen of About marks each part with a
 tick when it holds, a cross when it is broken and a dash when it could not be
 read, and never draws an unread part as a pass. Explained in [STARK
 attestation](../security/stark-attestation.md#who-checks-them). Code:
@@ -42,7 +42,7 @@ attestation](../security/stark-attestation.md#who-checks-them). Code:
 
 ## Attestation trailer
 
-<a id="trailer"></a>The proof a capsule, the kernel or the loader carries that its measurement fills a slot of an enrolled tree: a Merkle path and a STARK proof of the same slot, in a v4 container with the magic `NATTV4`. For a capsule the measurement is the BLAKE3 hash of its ELF, bound to its manifest's required capabilities, and an empty or refused trailer ends the spawn with `AttestationRejected`. The seal writes one for every capsule, the kernel and the loader; a development image's trailers carry the path alone. Explained in [STARK attestation](../security/stark-attestation.md#the-trailer). Code: `nonos-attest-path/src/v4/layout.rs`, `src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs`.
+<a id="trailer"></a>The proof a capsule, the kernel or the loader carries that its measurement fills a slot of an enrolled tree: a Merkle path and a STARK proof of the same slot, in a v4 container with the magic `NATTV4`. For a capsule the measurement is the BLAKE3 hash of its ELF, bound to the required capabilities of its manifest, and an empty or refused trailer ends the spawn with `AttestationRejected`. The seal writes one for every capsule, the kernel and the loader; the trailers of a development image carry the path alone. Explained in [STARK attestation](../security/stark-attestation.md#the-trailer). Code: `nonos-attest-path/src/v4/layout.rs`, `src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs`.
 
 ## Baseline
 
@@ -63,7 +63,7 @@ proofs](../contributing/tests-and-proofs-static-checks.md#static-checks). Code:
 
 ## Boot stop
 
-The kernel's controlled stop when a boot step cannot go on: a `[FATAL]` line
+The controlled stop of the kernel when a boot step cannot go on: a `[FATAL]` line
 naming the step on the serial console, a NONOS BOOT STOPPED band on the panel
 when a framebuffer is reachable, then a halt loop on the CPU that stopped.
 Explained in [Panic and boot

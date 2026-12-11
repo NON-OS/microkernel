@@ -1,6 +1,6 @@
 # Seller device enrollment for the NOX market
 
-Status: design proposal. It answers who vouches that a seller's machine is real NØNOS
+Status: design proposal. It answers who vouches that the machine of a seller is real NØNOS
 hardware, and how that scales past a handful of machines. Nothing here is built. It supports the
 proposal in [nox-marketplace.md](nox-marketplace.md). Proof work, the first listing kind, does not need
 it, so it blocks nothing that ships first.
@@ -8,12 +8,12 @@ it, so it blocks nothing that ships first.
 ## The question
 
 A buyer of an attested session or a sealed run must be able to tell a real NØNOS machine from a
-modified kernel running against a software TPM. Today's evidence cannot do that between strangers:
+modified kernel running against a software TPM. The evidence of Today cannot do that between strangers:
 
 - AgentProof receipts pin the attestation key (AK) on first use and check no endorsement key (EK)
   certificate chain (`docs/agentproof/receipt-verify.md`, *The trust file*).
 - nsh enrollment is per fleet. A fleet operator signs `nsh-enrol/1` certificates for machines they run
-  (`docs/nsh/nsh-v1-attest.md`, *Enrolment*). The tool does not show that the AK lives in the machine's
+  (`docs/nsh/nsh-v1-attest.md`, *Enrolment*). The tool does not show that the AK lives in the machine
   TPM; that is left to a registrar using MakeCredential and ActivateCredential against the EK
   (`src/security/tpm/enroll`).
 
@@ -28,18 +28,18 @@ knowing who the seller is.
 - it holds a secret `s` whose commitment is a leaf of a device registry R;
 - `t = tag(s, e)` is its tag for scope `e`.
 
-The proof says which device, bootloader or kernel is none of the verifier's business, and binds itself to
+The proof says which device, bootloader or kernel is none of the business of the verifier, and binds itself to
 a context `c` (`nonos-device-attest/README.md`). The kernel derives `s` only under a PCR 9 value the
 release signed for and under PCRs 0, 4 and 7 as the machine found them. A modified kernel therefore never
-sees `s`. R is keyed by BLAKE3 of the EK's public area, and `transcript` and `recompute` let anyone check
+sees `s`. R is keyed by BLAKE3 of the public area of the EK, and `transcript` and `recompute` let anyone check
 that a published root matches its entries.
 
 Three market needs follow from this:
 - **Anonymity:** the buyer learns "a real NØNOS device", never which one.
 - **Sybil resistance:** one device has one tag per scope. With scope `e = (market, epoch, listing kind)`,
   a device is at most one seller per epoch per kind, and bonds attach to tags.
-- **Binding to the job:** with `c` set to the digest of a job's sealed record and its input and output
-  digests, the proof says that a genuine kernel's `nonos.prove` bound this device to this run.
+- **Binding to the job:** with `c` set to the digest of a job sealed record and its input and output
+  digests, the proof says that a genuine kernel `nonos.prove` bound this device to this run.
 
 What remains open is who keeps R, and how anyone checks that every leaf of R is a real TPM.
 
@@ -65,8 +65,8 @@ so that trusting it becomes optional for anyone willing to audit.
   public area, the EK certificate chain and `commit(s)`. Anyone can recompute the root and check every
   chain against the manufacturer roots. A registrar that enrolls a software TPM leaves a leaf with no
   valid chain, and anyone who reads the transcript can see it.
-- **Roots anchored on chain.** A registrar's root is anchored in ProofAnchor (`userland/nonos_nox_config`)
-  per epoch. A buyer accepts a proof against any anchored root of a registrar they accept. The market's
+- **Roots anchored on chain.** the root of a registrar is anchored in ProofAnchor (`userland/nonos_nox_config`)
+  per epoch. A buyer accepts a proof against any anchored root of a registrar they accept. The market
   default accepted set is a policy choice, recorded below as a decision.
 - **Bonded registrars.** A registrar posts a ListingBond. A transcript leaf whose chain does not verify is
   objective evidence for slashing that bond. Checking it needs only the transcript and the manufacturer
@@ -74,7 +74,7 @@ so that trusting it becomes optional for anyone willing to audit.
 - **Several registrars.** The project runs the first one. Others may join by bonding, so no single party
   can refuse a seller. A seller enrolls with one registrar; buyers see only "some accepted root".
 - **Epochs and revocation.** Roots roll per epoch (a day is a reasonable start). An EK found compromised
-  goes on the registrar's revoked list and drops out of the next root. Proofs against a root are accepted
+  goes on the revoked list of the registrar and drops out of the next root. Proofs against a root are accepted
   until its epoch ends.
 
 ## How it scales
@@ -99,7 +99,7 @@ so that trusting it becomes optional for anyone willing to audit.
   chain, a second circuit. The decisions below make that circuit a precondition for sessions and sealed
   runs.
 - **The manufacturers become roots of trust.** fTPM extraction attacks exist (published attacks on AMD
-  fTPM), and a physical attacker (A3) can attack a discrete TPM's bus. An attacker who extracts `s` from
+  fTPM), and a physical attacker (A3) can attack a discrete the bus of TPM. An attacker who extracts `s` from
   one device can forge proofs for that one device. The per-scope tag limits the damage to one seller
   identity per epoch per kind, and the bond prices it.
 - **Revoking a cheating seller across scopes is impossible** without breaking anonymity, because tags in
@@ -139,8 +139,8 @@ Date: 2026-11-23.
    transcript fails is dropped from the next epoch and its bond is slashable.
 4. **Seller membership must be private before sessions and sealed runs launch.**
    - Proof work, the first listing kind, needs no enrollment, so it is not delayed.
-   - Sessions and sealed runs wait for a registrar's zero-knowledge proof that every leaf in its
+   - Sessions and sealed runs wait for a registrar zero-knowledge proof that every leaf in its
      transcript chains to an accepted manufacturer root. Then the transcript publishes commitments
      only, and no EK certificate.
-   - This is the expensive option. It is chosen because a list of every seller's TPM is a list of
-     the people selling, and this market's premise is that it does not keep such lists.
+   - This is the expensive option. It is chosen because a list of the TPM of every seller is a list of
+     the people selling, and the premise of this market is that it does not keep such lists.

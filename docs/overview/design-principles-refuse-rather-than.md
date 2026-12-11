@@ -9,7 +9,7 @@ taking a weaker path.
 
 - No route beats the wrong route. A chosen network that is not running gives
   `Down`, never `Direct` (`pick` in
-  `userland/nonos_route_link/src/pick.rs:125-139`). The wallet's chain reads go
+  `userland/nonos_route_link/src/pick.rs:125-139`). The chain of the wallet reads go
   over Nym or Tor even when Direct is chosen (`private_only` in
   `userland/nonos_route_link/src/pick.rs:86-100`).
 - No factory address on the wire. The e1000 driver fails when it has no
@@ -26,7 +26,7 @@ taking a weaker path.
   store](glossary-peer-list.md#policy-store), so net.ntp there cannot read Direct and asks
   nothing.
 - No guessed CPU. The kernel runs on every core, and a CPU whose APIC id is in
-  no descriptor halts rather than run as the boot CPU with another CPU's process
+  no descriptor halts rather than run as the boot CPU with another CPU process
   and authority (`cpu_id` in `src/smp/cpu_id.rs:32-43`).
 - No guessed Linux call. A call the Linux personality does not serve answers
   ENOSYS and names itself on the log (`unserved` in

@@ -1,8 +1,8 @@
 # security
 
-`src/security/` enforces the capsule trust chain: it verifies a capsule's manifest and its attestation, computes the capability word the capsule installs with, drives the TPM-backed roots, runs secure boot, and keeps the runtime hardening and monitoring. It is the module that decides whether a capsule is allowed to run and with what authority: the gate [kernel_core](kernel-core.md)'s spawn path consults before any capsule becomes a process.
+`src/security/` enforces the capsule trust chain: it verifies a capsule manifest and its attestation, computes the capability word the capsule installs with, drives the TPM-backed roots, runs secure boot, and keeps the runtime hardening and monitoring. It is the module that decides whether a capsule is allowed to run and with what authority: the gate [kernel_core](kernel-core.md) spawn path consults before any capsule becomes a process.
 
-The one function that produces a capsule's authority is `install_caps`: the word is the required bits, plus the optional bits that were both declared and granted, and nothing else.
+The one function that produces the authority of a capsule is `install_caps`: the word is the required bits, plus the optional bits that were both declared and granted, and nothing else.
 
 ## Verifying a capsule before it runs
 
@@ -19,7 +19,7 @@ flowchart TB
     tpm --> volume["fs volume key sealing"]
 ```
 
-The spawn path verifies the manifest against the publisher certificate (a crypto signature check), and `install_caps` derives the capability word. In parallel the capsule's attestation is checked: the image is measured (a BLAKE3 hash of the ELF) and proven against a policy root, with the TPM providing the hardware root: attestation keys, PCR quotes and the machine key that seals the data volume.
+The spawn path verifies the manifest against the publisher certificate (a crypto signature check), and `install_caps` derives the capability word. In parallel the attestation of the capsule is checked: the image is measured (a BLAKE3 hash of the ELF) and proven against a policy root, with the TPM providing the hardware root: attestation keys, PCR quotes and the machine key that seals the data volume.
 
 ## The subtree
 
@@ -55,7 +55,7 @@ src/security/
 ## Wiring
 
 - **Calls into:** [crypto](crypto.md) heavily: the manifest signed-region check, the BLAKE3 measurement, constant-time comparisons and HMAC. It measures [elf](elf.md) images (and the manifest/attest checks gate whether an ELF is loaded at all).
-- **Called by:** [kernel_core](kernel-core.md) spawn (`capsule_spawn` preflight and load), the [syscall](syscall.md) capsule-verify handlers, and [userspace](userspace.md) init's capsule boot.
+- **Called by:** [kernel_core](kernel-core.md) spawn (`capsule_spawn` preflight and load), the [syscall](syscall.md) capsule-verify handlers, and [userspace](userspace.md) init capsule boot.
 - **Called back by [fs](fs.md):** the encrypted volume seals its key to `security::tpm::machine_key` and `security::keyring_capsule`.
 
 ## See also

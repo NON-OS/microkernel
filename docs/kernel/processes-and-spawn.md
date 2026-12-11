@@ -42,6 +42,6 @@ On [the exit and reaping page](processes-and-spawn-exit.md#exit-and-reaping).
 - [IPC](ipc.md): the inboxes and endpoints spawn creates and exit removes.
 - [Capabilities](capabilities.md): the token `install_spawn` sets.
 - [Memory and paging](memory-and-paging.md): address spaces and page tables.
-- [Capsule model](../userland/README.md): what a capsule is from the author's side.
+- [Capsule model](../userland/README.md): what a capsule is from the side of the author.
 - [Manifests and capabilities](../userland/manifests-and-capabilities.md): what the manifest declares.
 - [Capsule isolation](../security/capsule-isolation.md): what the spawn gate and the address space protect.

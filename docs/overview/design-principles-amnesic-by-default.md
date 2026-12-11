@@ -5,12 +5,12 @@ Part of [Design principles](design-principles.md).
 ## Amnesic by default
 
 Every boot is [amnesic](glossary-amnesic-boot.md#amnesic-boot) unless the person chooses to
-install, in first-boot setup or from the boot menu's install entry. With the
+install, in first-boot setup or from the install entry of the boot menu. With the
 `install` key set to false, an image has no setup and no installer at all
 (`nonos.toml:22-25`). First-boot setup is the only thing that records the choice
 to keep anything (`installFeatures` in `tools/nix/config.nix:43-46`). When setup
 ends, init hands the screen to the installer only if the person chose to
-install, or if setup ended without an answer on a boot started from the menu's
+install, or if setup ended without an answer on a boot started from the menu
 install entry (`poll` in `src/userspace/init/supervisor/after_setup.rs:17-48`).
 
 A file a program asks to keep goes to the [package store](glossary-linux-personality.md#store),
@@ -35,7 +35,7 @@ both run the [ZeroState](glossary-stark-proof.md#zerostate) wipe first (`shutdow
 stopped, then memory is wiped, then the firmware is called (`terminate` in
 `src/security/zerostate/terminate.rs:21-39`). The wipe stops claimed devices and
 wipes their DMA buffers before it wipes process memory, kernel stacks,
-filesystem caches, the kernel's key vault, the RAM log and the heap
+filesystem caches, the key vault of the kernel, the RAM log and the heap
 (`zerostate_shutdown_wipe` in
 `src/security/hardening/memory_sanitization/api.rs:59-109`).
 
@@ -43,11 +43,11 @@ The limits: stopping the other CPUs is best effort. On an interrupt controller
 that refuses the broadcast, the wipe covers what the running core can reach
 (`terminate` in `src/security/zerostate/terminate.rs:31-35`). Kernel statics
 outside the heap are not wiped, the data volume key in `VOLUME` among them
-(`src/fs/blockfs_volume/state.rs:21-26`). A live stick's in-memory volume is not
+(`src/fs/blockfs_volume/state.rs:21-26`). A live stick in-memory volume is not
 wiped either: `Ram` keeps its sealed sectors in frames outside the heap
 (`src/fs/cryptoblock/ram.rs:41-47`).
 
-The desktop can power off through the wipe. Power Off in the desktop's menu and
+The desktop can power off through the wipe. Power Off in the menu of the desktop and
 the Power key ask "Power off and wipe memory?", and a confirmed answer goes to
 `power.off`, which the power capsule serves by asking the kernel for
 `AdminShutdown` (`requested` in `userland/capsule_power/src/off/mod.rs`). The
@@ -56,7 +56,7 @@ installers restart through the same capsule with `power_restart`
 it lets the shell and the two installers alone reboot (`op_allowed` in
 `userland/capsule_power/src/off/rule.rs`). A booted check of Power Off found a
 secret in RAM 8 times before and 0 times after
-(`docs/security/privacy-evidence/2026-10-25/zs-6d87d9aff/`).
+(`docs/security/privacy-evidence/2026-10-25/zs/`).
 
 A kernel panic stops the other CPUs, wipes the kernel heap and powers off, but
 does not reach process memory (`panic_wipe_and_off` in

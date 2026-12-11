@@ -3,7 +3,7 @@
 Which parts that PCs, laptops and servers shipped from 2017 to 2026 NONOS can drive, which it
 cannot, and what each gap is. It is the list of what to write and what to boot next; the
 [support matrix](MATRIX.md) is the list of what has been shown to work. The engineering
-view, with each driver's blockers and the procedures per driver, is
+view, with each driver blockers and the procedures per driver, is
 [what "booted" means](booted.md).
 
 ## How to read it
@@ -17,11 +17,11 @@ Each row is a part, or a family that one driver serves, with:
 - **How common.** Most machines, common, or servers and niche, among machines of its kind.
 - **Ids.** PCI vendor:device in hex, a class code, a USB class or an ACPI id. For a family,
   representative ids rather than every one.
-- **Named by the driver.** How many of those ids the driver's own match table names, read
+- **Named by the driver.** How many of those ids the match table names of the driver, read
   from the tree. "By class": the driver matches the class code, not ids. "No driver": no
   table in the tree names the part.
 - **In Standard.** Whether the Standard image carries the driver: "yes" or "no" by the
-  kernel's Cargo features, "listed, unsealed" when it is listed but its trust files are not
+  kernel Cargo features, "listed, unsealed" when it is listed but its trust files are not
   committed, "kernel" for kernel code every image has, and "no feature" for a
   driver no build can include.
 - **Gap.** What is missing, or what has and has not been shown.
@@ -51,7 +51,7 @@ both; `python3 tools/hardware/coverage.py --check` fails while a page is out of 
    Standard image cannot carry them until they are sealed; igc (I225/I226) has no
    feature at all. The USB hub driver joined Standard on 25 October. Since then igc joined
    Standard (27 October), and all of these drivers were sealed on 30 October 2026
-   (f12f4e4104); none has run on a real part.
+; none has run on a real part.
 3. **Intel Wi-Fi.** AX200, AX201 and 9560, in most Intel laptops from 2018 to 2022, are
    recognised and never claimed.
 4. **Intel VMD.** The default storage mode on 11th-gen and later laptops; enumerated by the

@@ -41,7 +41,7 @@ The **state grounds** are the four flat grounds, `bg`, `sunken`, `surface` and `
 | `shadow` | translucent | drop shadow | fixed: dark `0x60000000`, light `0x30101828` |
 | `scrim` | translucent | backing behind a label on the wallpaper | fixed: `0x8C060A0E` |
 
-The targets 36, 86, 128 and 109 are `VALUE_TARGET`, `MUTED_TARGET`, `QUIET_TARGET` and `ACCENT_TEXT_TARGET` (`userland/toolkit/src/theme/legible.rs:25-35`). The stepping back is `walk_on` (`userland/toolkit/src/theme/legible_walk.rs:44`), the wash thinning is `thin` (`userland/toolkit/src/theme/wash_walk.rs:42`), the status lift is `lift` (`userland/toolkit/src/theme/lift.rs:56`) and the fixed values are `fixed` (`userland/toolkit/src/theme/roles/fixed.rs:39`). A colour only one widget needs, such as a switch's knob, is worked out inside that widget.
+The targets 36, 86, 128 and 109 are `VALUE_TARGET`, `MUTED_TARGET`, `QUIET_TARGET` and `ACCENT_TEXT_TARGET` (`userland/toolkit/src/theme/legible.rs:25-35`). The stepping back is `walk_on` (`userland/toolkit/src/theme/legible_walk.rs:44`), the wash thinning is `thin` (`userland/toolkit/src/theme/wash_walk.rs:42`), the status lift is `lift` (`userland/toolkit/src/theme/lift.rs:56`) and the fixed values are `fixed` (`userland/toolkit/src/theme/roles/fixed.rs:39`). A colour only one widget needs, such as the knob of a switch, is worked out inside that widget.
 
 ## Colour types
 
@@ -57,10 +57,10 @@ A role is an `Opaque` or a `Translucent`, two wrappers round an ARGB word that b
 
 The floors are `BODY` (45 tenths) and `LARGE` (30 tenths) (`userland/toolkit/src/theme/contrast.rs:47-51`). The `on_accent` rule exists for Solarized, whose `bg` reads at only 4.08:1 on its accent (`userland/toolkit/src/theme/roles/on_accent.rs:23`). The stepping back exists for it too: its text reads at only 4.86:1 on its own surface, so a fixed step towards the ground would fail, and its hover wash thins to nothing.
 
-A status ink is lifted, not mixed towards `text`: its channels are scaled by one factor, which keeps the hue, and only once a channel reaches 255 (or black, in Light) is it mixed towards white (or black). Mixing towards a cool scheme's text turned Nord's warning grey. Red carries little luminance of its own, so on Nord's and Dracula's lighter washed grounds `danger` ends a pale red.
+A status ink is lifted, not mixed towards `text`: its channels are scaled by one factor, which keeps the hue, and only once a channel reaches 255 (or black, in Light) is it mixed towards white (or black). Mixing towards the text of a cool scheme turned the warning grey of Nord. Red carries little luminance of its own, so on Nord and the lighter washed grounds of Dracula `danger` ends a pale red.
 
 ## What colour does not cover
 
 - A theme the person designs. The nine schemes and high contrast are what is offered.
 - The wallpaper, which is a picture on its own compositor layer, not a role.
-- A web page in the Browser, which draws with the page's own CSS.
+- A web page in the Browser, which draws with the CSS of the page.

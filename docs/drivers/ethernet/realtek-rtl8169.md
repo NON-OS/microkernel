@@ -4,7 +4,7 @@ One Realtek PCI Ethernet driver [capsule](../../overview/glossary-boot-root-reco
 
 ## Identity
 
-The driver takes vendor 0x10EC, PCI class network, subclass Ethernet, with a device id in `RTL8169_DEVICE_IDS` (`userland/capsule_driver_rtl8169/src/discover/support.rs:21-30`, `is_supported`). The ids and what Linux's r8169 names them (`userland/capsule_driver_rtl8169/src/constants/pci.rs:19-31`, `RTL8169_DEVICE_IDS`):
+The driver takes vendor 0x10EC, PCI class network, subclass Ethernet, with a device id in `RTL8169_DEVICE_IDS` (`userland/capsule_driver_rtl8169/src/discover/support.rs:21-30`, `is_supported`). The ids and what Linux r8169 names them (`userland/capsule_driver_rtl8169/src/constants/pci.rs:19-31`, `RTL8169_DEVICE_IDS`):
 
 | Device id | Chip |
 |---|---|
@@ -15,11 +15,11 @@ The driver takes vendor 0x10EC, PCI class network, subclass Ethernet, with a dev
 | 8125 | RTL8125, 2.5 GbE |
 | 3000 | a part built on the RTL8125 |
 
-Left out on purpose: 8126 (RTL8126A, 5 GbE) and 8127 (RTL8127A, 10 GbE), whose start differs from the RTL8125's; 8129, which Linux's 8139too also claims; and 5000 and 0e10, whose parts Linux does not name.
+Left out on purpose: 8126 (RTL8126A, 5 GbE) and 8127 (RTL8127A, 10 GbE), whose start differs from those of the RTL8125; 8129, which Linux 8139too also claims; and 5000 and 0e10, whose parts Linux does not name.
 
 ## Identifying the chip
 
-The PCI id does not settle the chip. Before writing anything, `identify` reads the XID from TxConfig and looks it up in a copy of Linux's chip table (`userland/capsule_driver_rtl8169/src/chip/detect.rs:36-55`, `identify`). Then:
+The PCI id does not settle the chip. Before writing anything, `identify` reads the XID from TxConfig and looks it up in a copy of the chip table of Linux (`userland/capsule_driver_rtl8169/src/chip/detect.rs:36-55`, `identify`). Then:
 
 - A chip of version 70 or later, the RTL8126A and RTL8127A families, is refused (`userland/capsule_driver_rtl8169/src/chip/detect.rs:56-60`, `ChipError::Unsupported`).
 - An RTL8125 whose register window is too small for its queue register is refused (`userland/capsule_driver_rtl8169/src/chip/detect.rs:61-63`, `BarTooSmall`).
@@ -28,7 +28,7 @@ The PCI id does not settle the chip. Before writing anything, `identify` reads t
 
 ## Authority
 
-The mask is 0xB8018: IPC, Memory, Driver, DeviceEnum, Mmio and Dma, with Debug listed as optional (`userland/capsule_driver_rtl8169/Capsule.mk:19-24`, `CAPSULE_OPTIONAL_CAPS`). The kernel's spawn request holds no Debug in any build (`src/hardware/rtl8169_capsule/spawn.rs:51-59`, `requested_caps`), so the driver's `rtl8169:` lines never reach the log in 0.9.2. The service is `driver.rtl8169_0` on port 4214 (`userland/capsule_driver_rtl8169/Capsule.mk:13`, `CAPSULE_SERVICE_ENDPOINT`).
+The mask is 0xB8018: IPC, Memory, Driver, DeviceEnum, Mmio and Dma, with Debug listed as optional (`userland/capsule_driver_rtl8169/Capsule.mk:19-24`, `CAPSULE_OPTIONAL_CAPS`). The spawn request of the kernel holds no Debug in any build (`src/hardware/rtl8169_capsule/spawn.rs:51-59`, `requested_caps`), so the driver `rtl8169:` lines never reach the log in 0.9.2. The service is `driver.rtl8169_0` on port 4214 (`userland/capsule_driver_rtl8169/Capsule.mk:13`, `CAPSULE_SERVICE_ENDPOINT`).
 
 ## How it runs
 
@@ -41,9 +41,9 @@ The kernel starts it on every boot of the full image. The make target `nonos-mk-
 
 ## Tests
 
-`rtl8169_proofs` compiles the driver's source and runs it against a modelled part: the station address with the entropy source off, the rings, chip identification from the XID, the RTL8168 and RTL8125 register maps, the per-family start, and link speed decode up to 2500 Mb/s.
+`rtl8169_proofs` compiles the source of the driver and runs it against a modelled part: the station address with the entropy source off, the rings, chip identification from the XID, the RTL8168 and RTL8125 register maps, the per-family start, and link speed decode up to 2500 Mb/s.
 
-On this commit the flake check `proofs-rtl8169_proofs` fails. Its tests pass (72 with the receive batch tests); then clippy, which the check runs with warnings denied, stops on `manual_div_ceil` in the driver's log formatter (`userland/capsule_driver_rtl8169/src/log/line.rs:39-41`, `digits`). The lint asks for `div_ceil` in place of an expression that computes the same value.
+On this commit the flake check `proofs-rtl8169_proofs` fails. Its tests pass (72 with the receive batch tests); then clippy, which the check runs with warnings denied, stops on `manual_div_ceil` in the log formatter of the driver (`userland/capsule_driver_rtl8169/src/log/line.rs:39-41`, `digits`). The lint asks for `div_ceil` in place of an expression that computes the same value.
 
 ```sh
 cd userland/rtl8169_proofs && cargo test --release --config profile.release.overflow-checks=true

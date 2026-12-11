@@ -11,12 +11,12 @@ nonce, revocation epoch and delegation depth
 (`src/capabilities/token/types/defs.rs:22-39`).
 
 `new_token` mints a process token with no expiry, bound to the pid, its address
-space id, the boot session nonce and the process's current revocation epoch, and
+space id, the boot session nonce and the current revocation epoch of the process, and
 signs it (`src/process/caps.rs:38-59`). The mint fails closed: `new_token`
 returns `None` until the boot session nonce exists, so no token is bound to a
 zero nonce (`src/process/caps.rs:24-26`).
 
-The token's `signature` field is a message authentication code, not a public key
+The token `signature` field is a message authentication code, not a public key
 signature: `mac64` over the 128 byte `token_material`, two keyed BLAKE3 hashes,
 one of the material and one of the material followed by `CAP2`
 (`src/capabilities/token/material.rs:41-52`). Only the kernel holds the key, so

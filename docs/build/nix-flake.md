@@ -32,7 +32,7 @@ On x86_64-linux this lists 175 packages:
 |---|---|
 | `default` | the build `nonos.toml` describes: every artifact and `nonos-build.json` (`default`, `tools/nix/default.nix:57-59`) |
 | `standard`, `hardened`, `airgapped`, `qemu`, `dev`, `core` | the same for each [build profile](../overview/glossary-boot-root-record.md#build-profile), the rest of `nonos.toml` unchanged (`profiles`, `tools/nix/default.nix:60`) |
-| `standard-dev`, `hardened-dev`, `airgapped-dev`, `qemu-dev`, `core-dev` | each profile's development twin, with path-only [attestation](../overview/glossary-amnesic-boot.md#attestation) (`nameValuePair`, `tools/nix/default.nix:61-63`) |
+| `standard-dev`, `hardened-dev`, `airgapped-dev`, `qemu-dev`, `core-dev` | the development twin of each profile, with path-only [attestation](../overview/glossary-amnesic-boot.md#attestation) (`nameValuePair`, `tools/nix/default.nix:61-63`) |
 | `kernel`, `bootloader` | the kernel and the loader of the configured build alone (`kernel`, `tools/nix/default.nix:66-67`) |
 | `capsules` and `capsule-<slug>` | every entry of the build catalogue `tools/nix/capsules.json` together, and each alone: 116 of them, the 97 [capsules](../overview/glossary-boot-root-record.md#capsule) the build includes and the 19 signed Linux userland programs (`capsules`, `tools/nix/default.nix:68`) |
 | `linux-userland` and `linux-<program>` | the Linux userland together, and its 17 programs alone; `qwenchat` builds three of the 19 signed binaries, one per x86-64 level (`userland`, `tools/nix/default.nix:69`) |
@@ -50,7 +50,7 @@ On x86_64-linux this lists 175 packages:
 
 | app | runs | used by |
 |---|---|---|
-| `seal` | `tools/nonos-seal` with the flake's tools on `PATH` (`seal`, `tools/nix/apps.nix:40`) | `make seal` |
+| `seal` | `tools/nonos-seal` with the tools of the flake on `PATH` (`seal`, `tools/nix/apps.nix:40`) | `make seal` |
 | `qemu` | `tools/nonos-qemu`, with QEMU, swtpm and the firmware (`qemu`, `tools/nix/apps.nix:43-53`) | `make boot` |
 | `receipt` | `tools/nonos-receipt` (`receipt`, `tools/nix/apps.nix:56`) | `make build` |
 | `check-report` | `tools/nonos-check-report` (`report`, `tools/nix/apps.nix:57`) | `make check` |
@@ -68,10 +68,10 @@ Every app first moves to the root of the git checkout it was started in, and ref
 | group | names | what each one does |
 |---|---|---|
 | proof crates | `proofs-<crate>` | `cargo test` of one [proof crate](../overview/glossary-peer-list.md#proof-crate) with overflow checks on and one test thread, then clippy with warnings as errors (`script`, `tools/nix/checks.nix:85-95`) |
-| cargo checks | `nonos-verify`, `attest-poc`, `attest-battery`, `qjs-prelude`, and six `kernel-features-<set>` | the verification engine's lint and hygiene scan, the attestation tests and attacks, the browser prelude tests, and a kernel `cargo check` per optional feature set (`cargoChecks`, `tools/nix/checks.nix:119-167`) |
+| cargo checks | `nonos-verify`, `attest-poc`, `attest-battery`, `qjs-prelude`, and six `kernel-features-<set>` | the verification engine lint and hygiene scan, the attestation tests and attacks, the browser prelude tests, and a kernel `cargo check` per optional feature set (`cargoChecks`, `tools/nix/checks.nix:119-167`) |
 | profile checks | `kernel-profile-<profile>` | a kernel `cargo check` with exactly the features each profile resolves to (`profileChecks`, `tools/nix/checks.nix:174-193`) |
 | static checks | `static-hygiene`, `static-abi`, `static-tree`, `static-evidence` | the Python and shell checks over the whole tree (`staticChecks`, `tools/nix/checks.nix:211-247`) |
-| drift checks | `catalogues`, `inputs`, `git-pins`, `wallpaper-pins`, `starks-pin`, `shield-vectors-pin`, `busybox-source`, `rust-src-lock`, `config` | the flake's own inputs held to the tree they mirror (`driftChecks`, `tools/nix/checks.nix:250-301`) |
+| drift checks | `catalogues`, `inputs`, `git-pins`, `wallpaper-pins`, `starks-pin`, `shield-vectors-pin`, `busybox-source`, `rust-src-lock`, `config` | the inputs of the flake held to the tree they mirror (`driftChecks`, `tools/nix/checks.nix:250-301`) |
 
 The proof crates are every `userland/*_proofs` directory with a `Cargo.lock`, and seven more named by hand (`proofDirs`, `tools/nix/checks.nix:20-30`). The two live [TPM](../overview/glossary-stark-proof.md#tpm) suites run on Linux only and fail when a live test was skipped (`needsTpm`, `tools/nix/checks.nix:32-34`). A few crates are not yet clippy clean in their tests, or at all, and are listed by name; the comment beside the lists says they only shrink (`lintLib`, `tools/nix/checks.nix:44-54`).
 
@@ -91,7 +91,7 @@ make check
 
 Not tested in this release.
 
-`make check` runs `nix run .#check-report` (`check`, `Makefile:60-61`). It builds every check for this host in one `nix build --keep-going`, then prints `PASS` or `FAIL` for each, the number of tests each proof crate ran, and the size of the bill of materials, writes the same record as a JSON file in the checkout, and exits non-zero when any check failed (`main`, `tools/nonos-check-report:58-69`). It asks Nix for every check's derivation in one evaluation, so a single check that does not evaluate stops the whole report. CI runs `nix flake check -L --keep-going` instead, on Linux and on macOS, one `matrix` entry each (`.github/workflows/verify.yml:39-60`).
+`make check` runs `nix run .#check-report` (`check`, `Makefile:60-61`). It builds every check for this host in one `nix build --keep-going`, then prints `PASS` or `FAIL` for each, the number of tests each proof crate ran, and the size of the bill of materials, writes the same record as a JSON file in the checkout, and exits non-zero when any check failed (`main`, `tools/nonos-check-report:58-69`). It asks Nix for the derivation of every check in one evaluation, so a single check that does not evaluate stops the whole report. CI runs `nix flake check -L --keep-going` instead, on Linux and on macOS, one `matrix` entry each (`.github/workflows/verify.yml:39-60`).
 
 One check by name, with its log streamed:
 
@@ -122,7 +122,7 @@ The first line rewrites `tools/nix/inputs.json`; it does so whatever other argum
 
 ## The binary cache
 
-CI reads and fills a Cachix cache that the repository variable `NONOS_CACHIX` names. Only a push to the repository passes the `CACHIX_AUTH_TOKEN` that writes it, never a pull request, so no pull request can put a store path into the cache others read (`cachix-token`, `.github/workflows/verify.yml:53-58`). The reproducibility workflow builds with the cache turned off; the setup action's `use-cache` input defaults to `true` and that workflow passes `false` (`.github/actions/nix-setup/action.yml:19-22`).
+CI reads and fills a Cachix cache that the repository variable `NONOS_CACHIX` names. Only a push to the repository passes the `CACHIX_AUTH_TOKEN` that writes it, never a pull request, so no pull request can put a store path into the cache others read (`cachix-token`, `.github/workflows/verify.yml:53-58`). The reproducibility workflow builds with the cache turned off; the setup action `use-cache` input defaults to `true` and that workflow passes `false` (`.github/actions/nix-setup/action.yml:19-22`).
 
 ## See also
 

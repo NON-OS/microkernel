@@ -21,9 +21,9 @@ boundary (`src/syscall/`), process creation and capsule spawn
 `src/drivers/mod.rs:17-32`), and it drives no RNG device.
 
 Every syscall number the kernel knows goes through `dispatch`, which resolves
-the caller's capability for that call and refuses with EPERM when it does not
+the caller capability for that call and refuses with EPERM when it does not
 resolve (`src/syscall/contract/dispatch.rs:25-40`). A number it does not know is
-parked for the caller's supervisor, as for a Linux program, or else answered
+parked for the supervisor of the caller, as for a Linux program, or else answered
 with ENOSYS (`syscall_handler` in
 `src/arch/x86_64/syscall/manager/entry.rs:24-53`). The kernel defines 179
 syscalls, 150 of them published (`SyscallNumber` in

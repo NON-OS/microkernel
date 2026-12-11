@@ -12,12 +12,12 @@ qwen window small
 
 Not tested in this release.
 
-- `qwen` alone runs the default tier. A tier word first picks another; the rest of the line is your first question, and it is not kept in the Terminal's history.
+- `qwen` alone runs the default tier. A tier word first picks another; the rest of the line is your first question, and it is not kept in the history of the Terminal.
 - The answer streams onto the screen as it is written. Enter sends a line. In the chat, `/reset` starts over, and `/exit` or `/bye` ends it. `Ctrl+D` on an empty line ends the chat; `Ctrl+C` stops it at once.
 - `qwen window [tier]` opens the chat in its own desktop window, and the Terminal prompt comes back at once.
 - To ask a question that starts with `window`, `get` or `tiers`, name a tier first.
 
-These rules are the Terminal's own help for `qwen`; `help qwen` prints them.
+These rules are the help of the Terminal for `qwen`; `help qwen` prints them.
 
 `Qwen` in the dock or the Launchpad opens the same window on the default tier, and a toast says when the tier is a default rather than your choice.
 
@@ -25,21 +25,21 @@ The default tier, when you name none, is chosen in this order:
 
 1. the tier chosen at setup, or in Settings under `General`, in the `Qwen model` row;
 2. else `qwen3-0.6b`, the tier release sticks carry, when it fits this machine;
-3. else the largest tier that fits this machine's memory;
+3. else the largest tier that fits the memory of this machine;
 4. else the smallest tier, which then says it does not fit.
 
 When the tier is a default rather than your choice, the Terminal says so in a line as the chat starts.
 
 ## How it runs, and why it is offline
 
-`qwen` asks the kernel to run the tier through the [Linux personality](../overview/glossary-linux-personality.md#linux-personality) as a child of the Terminal. The program is `qwenchat`, built from llama.cpp at a pinned commit for three instruction sets: x86-64-v3, x86-64-v2 and plain x86-64, which QEMU's software CPU needs. The personality chooses among them.
+`qwen` asks the kernel to run the tier through the [Linux personality](../overview/glossary-linux-personality.md#linux-personality) as a child of the Terminal. The program is `qwenchat`, built from llama.cpp at a pinned commit for three instruction sets: x86-64-v3, x86-64-v2 and plain x86-64, which the software CPU of QEMU needs. The personality chooses among them.
 
 A chat makes no network connection:
 
-- A Terminal chat runs in one of two slots, `app.linux.term.1` and `app.linux.term.2`, which ask for no capability beyond the personality's own, and the personality's own set has no Network [capability](../overview/glossary-boot-root-record.md#capability). Two Terminal chats can run at once; a third is refused with EBUSY.
+- A Terminal chat runs in one of two slots, `app.linux.term.1` and `app.linux.term.2`, which ask for no capability beyond the personality, and the set of the personality has no Network [capability](../overview/glossary-boot-root-record.md#capability). Two Terminal chats can run at once; a third is refused with EBUSY.
 - A window chat runs in the role `app.linux.run`, which also asks for nothing more. One window runs at a time; a second is refused with EBUSY. The window stays open when the Terminal that asked for it closes.
 - Once a program family opens a model, the personality also refuses it every internet socket, and refuses to open a model while an internet socket is open.
-- From the moment a model is opened, the family's console output goes only to the Terminal or window that started it, never to the serial log.
+- From the moment a model is opened, the console output of the family goes only to the Terminal or window that started it, never to the serial log.
 
 Only the download of a model needs a network, once per tier.
 
@@ -49,7 +49,7 @@ The local Qwen model, running offline: Works on an x86_64 laptop (Intel Gemini L
 
 There are 20 tiers. Every file is a GGUF file published on Hugging Face, pinned by name, length and SHA-256 inside the signed personality. The Qwen team publishes most of them. It publishes Qwen3.5 and Qwen3.6 in safetensors only, so those two tiers are the GGUF files ggml-org, the llama.cpp project, converts and publishes: `ggml-org/Qwen3.5-0.8B-GGUF` and `ggml-org/Qwen3.6-27B-GGUF`, each Apache-2.0 on its own model card.
 
-Sizes are in GiB (2^30 bytes). "Files" is the pinned lengths summed. "To run" is what the model fetcher's rule says a chat needs: the files, a key and value cache for 2048 positions, a 512-token batch and a 64 MiB margin, and for a vision tier 512 MiB more for encoding the image (the peak measured on a vl-2b boot, rounded up). "Installed" is the smallest total memory that fits on an installed NONOS: the run plus 1 GiB kept for the system. These figures come from that rule; they were not measured on a machine, but for the vision margin.
+Sizes are in GiB (2^30 bytes). "Files" is the pinned lengths summed. "To run" is what the rule of the model fetcher says a chat needs: the files, a key and value cache for 2048 positions, a 512-token batch and a 64 MiB margin, and for a vision tier 512 MiB more for encoding the image (the peak measured on a vl-2b boot, rounded up). "Installed" is the smallest total memory that fits on an installed NONOS: the run plus 1 GiB kept for the system. These figures come from that rule; they were not measured on a machine, but for the vision margin.
 
 | Tier | Model and quantisation | Files | To run | Installed |
 |---|---|---:|---:|---:|
@@ -76,7 +76,7 @@ Sizes are in GiB (2^30 bytes). "Files" is the pinned lengths summed. "To run" is
 
 Qwen3.5 and Qwen3.6 are hybrid models: one layer in four keeps a key and value cache, and the other three keep a small fixed state instead. The rule counts a cache for every layer, as `qwenchat` does before it loads, so for these two tiers "To run" is more than the cache they hold.
 
-On a live boot the model files are held in memory too, so a tier fits only when its files and its run together stay within what the kernel leaves free: total memory less the larger of 1 GiB and a quarter of memory. `qwen tiers` prints, for this machine, each tier's download, the memory it needs, and whether it is here.
+On a live boot the model files are held in memory too, so a tier fits only when its files and its run together stay within what the kernel leaves free: total memory less the larger of 1 GiB and a quarter of memory. `qwen tiers` prints, for this machine, the download of each tier, the memory it needs, and whether it is here.
 
 As an example of a pin, `qwen3-0.6b` is the single file `Qwen3-0.6B-Q8_0.gguf`, 639,446,688 bytes, SHA-256 `9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031`.
 
@@ -91,9 +91,9 @@ qwen vl-2b What colour is this picture? Answer in one word. < red.png
 - FILE is one PNG or JPEG, named by its ending (`.png`, `.jpg`, `.jpeg`), at most 1 MiB with the question, and 4096 pixels on a side at most. Anything else is refused before a model loads, with a sentence saying why.
 - One image a question, and only in the Terminal: opened from the dock or the Store, `vl-2b` is a text chat in its window (not booted in this release).
 - The image is read from your files, handed to the model on its stdin, and kept nowhere: it goes when the chat ends. The model, like every tier, has no network.
-- Only `vl-2b` reads images. A `<` in any other tier's question is part of the question.
+- Only `vl-2b` reads images. A `<` in the question of any other tier is part of the question.
 
-Booted under QEMU without KVM ([evidence](evidence/vision-vl2b/README.md)): a not-an-image refused, a missing file refused, and `red` for a red 64x64 PNG. That boot loaded the model in 81 minutes and took 237 seconds to the first word, on QEMU's software CPU: no speed is claimed for real hardware. Not tested on real hardware.
+Booted under QEMU without KVM ([evidence](evidence/vision-vl2b/README.md)): a not-an-image refused, a missing file refused, and `red` for a red 64x64 PNG. That boot loaded the model in 81 minutes and took 237 seconds to the first word, on the software CPU of QEMU: no speed is claimed for real hardware. Not tested on real hardware.
 
 ## Install a model
 
@@ -115,12 +115,12 @@ What a download needs:
 
 - A system built with the signed model catalogue. It is built from the same pins and signed with the marketplace operator key. Without it, `qwen get` ends with exit status 3 and says the system `was built without a signed model catalogue (no marketplace operator key), so it has nothing to fetch from; put a tier on its disk with tools/nonos-qwen-tier.py instead`.
 - A [data volume](../overview/glossary-claim-epoch.md#data-volume): NONOS installed on a disk, or a live boot, whose volume is held in memory. A machine with no disk that carries NONOS at all has nowhere to keep a model.
-- A network. Downloads go over Tor whatever the default network is, and wait up to three minutes for Tor to build its first circuit. `qwen get --direct` takes one download directly instead, faster, and the mirror then sees this machine's address. See [Privacy networks](privacy-network.md).
+- A network. Downloads go over Tor whatever the default network is, and wait up to three minutes for Tor to build its first circuit. `qwen get --direct` takes one download directly instead, faster, and the mirror then sees the address of this machine. See [Privacy networks](privacy-network.md).
 - A boot that runs a network. Air-Gapped, Safe Mode and Recovery boots run none.
 
-The files come from the NONOS model repository when the build named one, else from each file's own Hugging Face repository: the Qwen team's, or ggml-org's for Qwen3.5 and Qwen3.6.
+The files come from the NONOS model repository when the build named one, else from the Hugging Face repository of each file: those of the Qwen team, or ggml-org for Qwen3.5 and Qwen3.6.
 
-`market uninstall linux.qwen-TIER` takes a tier's model off the machine again.
+`market uninstall linux.qwen-TIER` takes the model of a tier off the machine again.
 
 ## Where models are kept
 
@@ -133,18 +133,18 @@ A model is kept on the data volume. The kernel seals every sector of it with Cha
 
 ## What reads a model file
 
-`qwenchat` reads a model with llama.cpp's own GGUF loader, inside the Linux personality. Only a file whose SHA-256 is the pin reaches it. The strict GGUF header reader in the source tree is used by no capsule in this release.
+`qwenchat` reads a model with the GGUF loader of llama.cpp, inside the Linux personality. Only a file whose SHA-256 is the pin reaches it. The strict GGUF header reader in the source tree is used by no capsule in this release.
 
 ## When it does not start
 
-`qwen` prints the kernel's reason and its errno name, among them:
+`qwen` prints the kernel reason and its errno name, among them:
 
 - `Linux and Qwen are off for this boot, at setup or by Safe Mode or Recovery (EACCES)`
 - `not enough memory to load the model (ENOMEM)`
 - `every place for a Qwen chat is taken; end or close a running one first (EBUSY)`
 - `this system was built without the Linux personality that runs Qwen (ENOENT)`
 
-Why a download stopped, in the Marketplace's words, is listed on the [Marketplace](marketplace.md) page.
+Why a download stopped, in the words of the Marketplace, is listed on the [Marketplace](marketplace.md) page.
 
 ## Where this comes from
 
@@ -162,7 +162,7 @@ The code behind each section, at the commit in the footer.
   - Console output kept off the serial log: `held` in `userland/capsule_linux/src/linux/file/models/held.rs:31-33`.
 - The tiers
   - Name, length and SHA-256 pins: `Pinned` in `userland/capsule_linux/src/linux/file/models/pinned.rs:35-40`, with the pins in `userland/capsule_linux/src/linux/file/models/pinned_qwen25.rs`, `userland/capsule_linux/src/linux/file/models/pinned_qwen25_big.rs`, `userland/capsule_linux/src/linux/file/models/pinned_qwen3.rs`, `userland/capsule_linux/src/linux/file/models/pinned_qwen35.rs` and `userland/capsule_linux/src/linux/file/models/pinned_coder.rs`.
-  - The "To run" rule: `memory` in `userland/capsule_model_fetch/src/need.rs:37-42`, with each tier's shape in `userland/capsule_model_fetch/src/need/shapes.rs`.
+  - The "To run" rule: `memory` in `userland/capsule_model_fetch/src/need.rs:37-42`, with the shape of each tier in `userland/capsule_model_fetch/src/need/shapes.rs`.
   - The live-boot fit: `fits` in `userland/capsule_model_fetch/src/need.rs:76-81`.
 - Install a model
   - The signed model catalogue and the mirror: `NONOS_MODEL_MIRROR` in `mk/22-models.mk`.
@@ -172,7 +172,7 @@ The code behind each section, at the commit in the footer.
   - Sealed sectors: `seal` in `src/fs/cryptoblock/seal.rs:22-46`.
   - The pin check before a file is linked: `src/fs/blockfs_volume/import_feed/finish.rs`.
   - A `.partial` mark every 64 MiB: `MARK_EVERY` in `src/fs/blockfs_volume/import_feed/live.rs:35`.
-  - The live-boot volume's growth: `reserve` in `src/fs/cryptoblock/ram.rs:55-59`.
+  - The growth of the live-boot volume: `reserve` in `src/fs/cryptoblock/ram.rs:55-59`.
 - What reads a model file
   - The unused GGUF header reader: `userland/nonos_gguf`.
 - When it does not start

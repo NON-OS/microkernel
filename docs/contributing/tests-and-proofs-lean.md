@@ -41,7 +41,7 @@ twelve targets in its `matrix`, from `v4_parse` in `nonos-attest-path` to
 `linux_policy` in `userland/market_proto` (`.github/workflows/fuzz.yml:12-68`).
 Each target runs for `SECONDS_PER_TARGET`, 1800 seconds unless a manual run asks
 for another length (`.github/workflows/fuzz.yml:69-70`). A crash fails the run,
-and the log and the crashing input, from the crate's `artifacts` directory, are
+and the log and the crashing input, from the crate `artifacts` directory, are
 kept with the run (`.github/workflows/fuzz.yml:96-104`).
 
 ```

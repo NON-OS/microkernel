@@ -36,7 +36,7 @@ A mouse that resets (a KVM switch, a re-plug, an EC reset) sends 0xAA 0x00 and
 comes back with reporting off, in the plain 3-byte report. The serve loop brings
 it up again, the wheel knock included (`reinit_mouse`,
 `userland/capsule_driver_ps2_input/src/server/reinit.rs:32-54`). The keyboard
-stays in use meanwhile: a key byte that lands while the mouse's reply is awaited
+stays in use meanwhile: a key byte that lands while the reply of the mouse is awaited
 goes through `absorb` like any other, so a key let go then is still let go
 (`reenable_mouse`,
 `userland/capsule_driver_ps2_input/src/init/enable_mouse/enable.rs:41-58`).

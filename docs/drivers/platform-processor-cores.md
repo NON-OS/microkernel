@@ -27,7 +27,7 @@ example `vendor_from_leaf0` for TSC calibration
 Two details keep the cores in step:
 
 - Where CPUID reports the MSR, each AP sets its `IA32_TSC_ADJUST` to the boot
-  CPU's value in `align`, so every core reads the same uptime
+  The value of CPU in `align`, so every core reads the same uptime
   (`src/smp/ap/tsc_adjust.rs:17-24`, `src/smp/ap/tsc_adjust.rs:55-72`).
 - On Intel hybrid parts each core reads its kind from CPUID leaf 0x1A, and
   `wake_pass` offers a woken task to an idle performance core before an

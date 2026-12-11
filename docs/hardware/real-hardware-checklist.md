@@ -7,7 +7,7 @@ One copy per machine and boot. Part of [the real-hardware kit](real-hardware-kit
 - [ ] Machine number from the kit, CPU family and memory size (no brand serials).
 - [ ] Firmware settings: VT-d or AMD-Vi on or off; Secure Boot on or off; SATA mode
       (AHCI, RAID/RST or VMD); CSM or legacy boot off.
-- [ ] The image's commit and profile (`standard-dev` or `hardened-dev`).
+- [ ] The image commit and profile (`standard-dev` or `hardened-dev`).
 - [ ] If the machine also runs Linux: `lspci -nn` and `lsusb` saved to a file.
 
 ## The boot
@@ -34,10 +34,10 @@ One copy per machine and boot. Part of [the real-hardware kit](real-hardware-kit
 
 ## Battery, AC and lid: reference laptop (Gemini Lake)
 
-capsule_acpi runs the laptop's own AML and reads the battery through the
+capsule_acpi runs the AML of the laptop and reads the battery through the
 embedded controller; it is built power-only (`userland/capsule_acpi/README.md`,
 "Release build"), so it changes nothing else on the machine. It has never
-run on this laptop: QEMU has no battery. The capsule's own `[ACPI]` lines
+run on this laptop: QEMU has no battery. The `[ACPI]` lines of the capsule
 print on a development image only (`standard-dev`, `Debug` granted to the
 capsule); on Standard, the bar and About are the test.
 
@@ -45,7 +45,7 @@ capsule); on Standard, the bar and About are the test.
       report, on battery, AC unplugged, lid open.
 - [ ] The bar, within a minute of the desktop: a percentage beside a gauge
       ("57%"), not "Battery status unavailable" and not "No battery". Note
-      the percentage, and what the firmware's own setup screen or another
+      the percentage, and what the setup screen of the firmware or another
       OS says it is (a few points apart is fine).
 - [ ] About, System: the Power card says Battery `57%` (the same number),
       State `Discharging`, AC `Offline`.
@@ -53,24 +53,24 @@ capsule); on Standard, the bar and About are the test.
       About says State `Charging`, AC `Online`. A full battery on AC says
       the number alone and State `Not charging`. Unplug: within a minute
       the word Charging goes and About says `Discharging`, `Offline`.
-      Note how many seconds each change took: under a few is the EC's
+      Note how many seconds each change took: under a few is the EC
       event; up to a minute is the poll.
 - [ ] Close the lid for five seconds, then open it: the screen goes dark
       while it is closed and lights again (within 2 s of opening). The
       machine stays on.
-- [ ] Press the power button once, briefly: the desktop's power choice
+- [ ] Press the power button once, briefly: the desktop power choice
       appears, as it did before this capsule. Nothing powers off by itself.
 - [ ] In the Terminal: `log acpi > acpi.txt`. It should hold, in order:
       `[ACPI] build: power only`, `[ACPI] EC data=...`
       (ports and GPE), the `_REG failed in 0 scopes` and `_INI` lines, `inventory: N devices`,
       `GPEs armed ...`, `[ACPI] sci irq=...`, `first publish pass done`,
       and `power battery=yes charge=57 ac=offline` (again on each change),
-      plus the kernel's `[ACPI] region ...` grants and its posture line.
+      plus the kernel `[ACPI] region ...` grants and its posture line.
       Then `log driver- exit > drivers.txt` as usual.
 - [ ] Send back: `acpi.txt`, `drivers.txt`, photos of the bar on battery
       and on AC, and the About Power card. Say if any line reads `faulted`,
       `refused`, `SCI not bound` or `no usable`, and quote it. The lines
-      carry no serial number: the battery's serial string is never logged.
+      carry no serial number: the serial string of the battery is never logged.
 
 ## Intel Wi-Fi on a first boot: ASUS NUC 15 Pro, ThinkPad T14 (Intel)
 
@@ -93,7 +93,7 @@ one of them:
       this driver cannot; a cold power-off is the workaround.
 - [ ] Probe: no step 4 refusal with detail 0x30000 (an RF id of type 0). A
       blank OTP is now named from the CRF id as Linux names it; 0x30000
-      means a CRF type Linux does not map either. Compare with Linux's
+      means a CRF type Linux does not map either. Compare with Linux
       `Detected crf-id 0x..., cnv-id 0x..., wfpm id 0x...` line.
 - [ ] Integrated AX211, AX201 on SO, Meteor Lake: `firmware alive` comes.
       A step 7 detail 0x30 on these parts points at the image loader, which
@@ -101,7 +101,7 @@ one of them:
       sleeping, as Linux does; keep the `secure boot status` line.
 - [ ] Regulatory: `up: N channels, tx ant A, regulatory 0x....`: 0x5a5a
       ("ZZ", the world domain) when the firmware knows no country yet, else
-      the country's two letters (0x5553 "US"). In ZZ the 5 GHz channels are
+      the two letters of the country (0x5553 "US"). In ZZ the 5 GHz channels are
       passive: join a 5 GHz network as well as a 2.4 GHz one. A 2.4 GHz join
       that works with a 5 GHz one that does not points here.
 - [ ] Transmit power: no SAR, geographic SAR, PPAG, TAS or LARI table is
@@ -113,15 +113,15 @@ one of them:
       `Intel Wi-Fi: stopped at N: <what> (0x<detail>)`; the step and detail
       table is `docs/drivers/wifi/iwlwifi/status.md`. Step 8 detail
       0x01ggcc0w names the command (group gg, command cc) and how it ended
-      (w: 1 timed out, 2 the firmware's error, 3 too large, 4 busy).
+      (w: 1 timed out, 2 the error of the firmware, 3 too large, 4 busy).
 
 ## Intel BE200 and BE201
 
-The iwlwifi driver's BZ-family path (BE200 8086:272b; BE201 8086:a840, 7740,
+The iwlwifi driver BZ-family path (BE200 8086:272b; BE201 8086:a840, 7740,
 4d40) is host-proven only: it has never booted on either card. A first boot
 is its test. The `[iwlwifi]` lines print on a development image (`Debug`
 granted to the capsule); on another image read the same facts from the
-Settings Wi-Fi panel's status (stage, step, detail).
+The status of Settings Wi-Fi panel (stage, step, detail).
 
 - [ ] What to boot: a `standard-dev` image at or after the BZ-family commit,
       on a machine with a BE200 card or a Lunar Lake or Arrow Lake laptop
@@ -161,10 +161,9 @@ Settings Wi-Fi panel's status (stage, step, detail).
 
 ## Intel AX210 (discrete) and Meteor Lake
 
-The iwlwifi driver's TY and MA paths (the discrete AX210 8086:2725; the
+The iwlwifi driver TY and MA paths (the discrete AX210 8086:2725; the
 Meteor Lake CNVi 8086:7e40 and 2729 with an AX211-class module) are
-host-proven only: neither has booted. They run the AX211 path with each
-MAC's own image and PNVM file; the AX210 is discrete (its LTR in the CSR,
+host-proven only: neither has booted. They run the AX211 path with the image of each MAC and PNVM file; the AX210 is discrete (its LTR in the CSR,
 no image-loader spin), a dual-radio Meteor Lake module (GF4) puts its 5 GHz
 PHY on the second LMAC. Run the BE200 list above with these changes.
 
@@ -190,12 +189,12 @@ PHY on the second LMAC. Run the BE200 list above with these changes.
 
 ## Intel AX200 and AX201 (22000 family)
 
-The iwlwifi driver's 22000-family path (the discrete AX200 8086:2723; the
+The iwlwifi driver 22000-family path (the discrete AX200 8086:2723; the
 AX201 CNVi on Ice, Comet, Tiger and Jasper Lake platforms, 8086:02f0,
 06f0, 34f0, 3df0, 4df0, 43f0 and a0f0) is
 host-proven only: it has never booted on any of them. It boots through the
-version 1 context info, not the AX210's, and its rings, packets, receive
-descriptor and transmit command are this family's; a first boot is the
+version 1 context info, not those of the AX210, and its rings, packets, receive
+descriptor and transmit command are those of this family; a first boot is the
 test of each.
 
 - [ ] What to boot: a `standard-dev` image at or after the 22000-family
@@ -205,13 +204,13 @@ test of each.
       `dmesg | grep -i iwlwifi` (its `loaded firmware version` line names
       Qu-b0-hr-b0, Qu-c0-hr-b0, QuZ-a0-hr-b0 or cc-a0; its subsystem id is in
       `lspci -nnv`).
-- [ ] Identity: `[iwlwifi] pci 0x000002f0` (or the platform's id) then
+- [ ] Identity: `[iwlwifi] pci 0x000002f0` (or the platform id) then
       `[iwlwifi] firmware iwlwifi-Qu-b0-hr-b0-77.ucode` (or `-Qu-c0-`,
       `-QuZ-a0-`), the one Linux loaded; on the AX200 `pci 0x00002723` and
       `iwlwifi-cc-a0-77.ucode`. A step 4 refusal with detail 0x30105 is a
       9560-class JF module on that id (not run, expected); 0x5xxxx a Qu MAC
       of another step; 0x4xxxx a CDB radio.
-- [ ] Start: no `radio not up: the device's persistence bit is set and
+- [ ] Start: no `radio not up: the persistence bit of the device is set and
       write-protected` (step 3 detail 4, or step 7 detail 0x14); if it
       appears, a cold power-off, not a reboot, should clear it. Step 3
       detail 3 (step 7 detail 0x13) means a peripheral write did not wake
@@ -225,7 +224,7 @@ test of each.
       request version other than 15 or 17`.
 - [ ] Scan: `first scan complete: N networks from M beacons` within about
       ten seconds, with networks on both bands (the version 15 request puts
-      each channel's band in another byte than the AX210's does; a scan
+      the band of each channel in another byte than the does of the AX210; a scan
       that sees 2.4 GHz only, or none, points there).
 - [ ] Join (WPA2, then WPA3): `join: port open; sent 4 ...` (WPA3: `sent
       5`), then DHCP and a page load as for the BE200. Keep a download
@@ -253,7 +252,7 @@ MT7922.
 
 - [ ] What to boot: the sealed `standard` image (or a `standard-dev` from
       `tools/nonos-dev-image`) at or after the commit whose seal places the
-      firmware package, or `make nonos-mk-usb-img`. Either way the stick's
+      firmware package, or `make nonos-mk-usb-img`. Either way the stick
       `EFI/nonos/firmware/mediatek/` holds six `WIFI_*` files and
       `LICENCE.mediatek` (check with `mdir` or by mounting the stick). A stick
       without them boots silently past them and the panel reads "The firmware
@@ -270,13 +269,13 @@ MT7922.
       and `... WIFI_RAM_CODE_MT7922_1.bin verified` (the MT7961 or 1a names
       on the other chips). `missing` is stage 10: the stick has no package;
       `does not match its sha256` is stage 11: the files are another
-      release's. Neither touches the card past its ownership.
+      those of release. Neither touches the card past its ownership.
 - [ ] Rings and firmware: `[mt7921] stage rings: WFDMA on, six rings
       armed`, `[mt7921] stage firmware: patch and RAM code running`,
       `[mt7921] stage mac: up, bands 1,1`. On a failure, `firmware failed at
-      step N` (1 a bad patch, 2 the semaphore, 3 a piece's announcement,
+      step N` (1 a bad patch, 2 the semaphore, 3 the announcement of a piece,
       4 its bytes, 5 the patch finish, 6 a bad RAM image, 7 the start,
-      8 never ready, 9 the MCU's ownership) or `mac init failed at step N`
+      8 never ready, 9 the MCU ownership) or `mac init failed at step N`
       (1 capabilities, 2 efuse, 3 MAC enable, 4 channel domain, 5 RX path,
       6 transmit power limits), then `attempt N failed; resetting`; after
       three, `card quiet: WFDMA off, bus master off` and `stopped at stage 4`.
@@ -284,7 +283,7 @@ MT7922.
       ready: scanning`, `[mt7921] serving driver.mt7921e0`. `stopped at
       stage 7` means the kernel gave no randomness.
 - [ ] Scan: within about ten seconds the Settings panel lists the networks
-      in range, 2.4 and 5 GHz. If it lists none, the status reply's
+      in range, 2.4 and 5 GHz. If it lists none, the status reply
       diagnostic words (chip, channel grants, grants missed, bad frames,
       refused commands) say whether the firmware ever granted a channel;
       keep the log.
@@ -297,14 +296,14 @@ MT7922.
       firmware` means the station fell back to CCMP in software: report it,
       and whether DHCP still works (that says whether the chip passes up a
       protected frame it holds no key for). Joined with both keys in but no
-      lease: the status reply's bad-frames word rising means the chip
+      lease: the status reply bad-frames word rising means the chip
       reports decrypt errors; keep the log. Leave the link up past the
-      access point's group rekey (often an hour): a second `group key in the
+      the group rekey of access point (often an hour): a second `group key in the
       chip`, and traffic still flowing, is the rekey working.
 - [ ] DHCP: `[NET-CORE] bind: interface up on driver.mt7921e0`, then a
       lease (`[NET-CORE] lease-status state=...`); a page loads in the
       browser. Leave it a few minutes, on battery too: a line `[mt7921]
-      ownership: taken back from the firmware, time N` means the laptop's
+      ownership: taken back from the firmware, time N` means the laptop
       power management took the card and the driver took it back (expected
       rarely, keep it); `ownership: the firmware holds the card and would
       not give it back` means nothing is sent until it does, and `card
@@ -313,7 +312,7 @@ MT7922.
 - [ ] Send back: the boot log (`log > boot-log.txt`), `log driver- exit >
       drivers.txt`, the Linux lines above if any, the laptop model and
       card, and the first `[mt7921]` line that differs from this list. The
-      driver's lines never carry a MAC address, SSID or BSSID.
+      driver lines never carry a MAC address, SSID or BSSID.
 
 ## USB Ethernet: ASIX AX88179
 
@@ -335,7 +334,7 @@ whether the wired interface came up.
 - [ ] Bind: `[usbnet ax88179] port N: bound`, then `[usbnet ax88179] port N
       up, drawn station address programmed`. A line `port N 0b95:1790: <step>
       errno E` instead names the bring-up step the chip refused; keep it.
-      `not this driver's device` for the dongle means its vendor:product is
+      `not this driver device` for the dongle means its vendor:product is
       not listed or it showed no vendor interface.
 - [ ] Link: with the cable in, `[NET-CORE] bind: interface up on
       driver.ax88179_0` within about ten seconds, then a lease
@@ -348,7 +347,7 @@ whether the wired interface came up.
 - [ ] A download of a few hundred megabytes in the browser completes;
       note how long it took.
 - [ ] Send back: the boot log (`log > boot-log.txt`), `log usbnet >
-      usbnet.txt`, the `lsusb` output if any, the dongle's make and model,
+      usbnet.txt`, the `lsusb` output if any, the dongle make and model,
       and the first `[usbnet ax88179]` line that differs from this list.
       The logs never carry a MAC address or a serial number from this
       driver.
@@ -377,7 +376,7 @@ leave its cable out, so the lease can only come through the adapter.
       `[NET-CORE] bind: interface up on driver.rtl8153_0`, then the lease
       line (`[NET-CORE] lease <address>/<prefix> gw <gateway>`), and a page
       loads in the browser.
-- [ ] A refusal names its step: `chip is an RTL8156, not this driver's
+- [ ] A refusal names its step: `chip is an RTL8156, not this driver
       errno -19` (another chip under a listed id), `chip never finished
       loading its settings errno -110`, `PHY never came on errno -110`,
       `MAC reset never finished errno -110`, `buffer link list never ready
@@ -386,7 +385,7 @@ leave its cable out, so the lease can only come through the adapter.
       and the lease comes back. Unplug the adapter: `device stopped
       answering, given back`; plug it in again: bound again.
 - [ ] Send back: `log rtl8153 net-core > rtl8153.txt`, the boot log
-      (`log > boot-log.txt`), the Linux lines above if any, the adapter's
+      (`log > boot-log.txt`), the Linux lines above if any, the adapter
       make and model. No line from this driver carries a MAC address or a
       serial number.
 
@@ -396,7 +395,7 @@ The RTL8822CE driver (`driver.rtl8822ce0`) is host-proven only: QEMU has
 no RTL8822CE and it has never run on one. A first boot with the card is
 its test. The `[rtl8822ce]` lines print on a development image (`Debug`
 granted to the capsule); on another image read the same facts from the
-Settings Wi-Fi panel's status (stage, step, detail). It does no IQK or
+The status of Settings Wi-Fi panel (stage, step, detail). It does no IQK or
 DPK yet, so a weaker signal than under Linux is expected, not a fault.
 
 - [ ] What to boot: a `standard-dev` image at or after the RTL8822CE
@@ -447,7 +446,7 @@ The RTL8852BE driver (`driver.rtl8852be0`) is host-proven only: QEMU has
 no RTL8852BE and it has never run on one. A first boot with the card is
 its test. The `[rtl8852be]` lines print on a development image (`Debug`
 granted to the capsule); on another image read the same facts from the
-Settings Wi-Fi panel's status (the stage). It
+The status of Settings Wi-Fi panel (the stage). It
 runs the card as a 20 MHz station with 802.11a/b/g rates and no TSSI or
 DPK, so slower links and a weaker signal than under Linux are expected,
 not a fault.
@@ -457,7 +456,7 @@ not a fault.
       Wi-Fi on in the firmware settings; the RF-kill switch on. Leave any
       wired cable out so a lease can only come over Wi-Fi.
 - [ ] Before: if the machine runs Linux, save `lspci -nn -vv -d 10ec:`
-      (the memory BAR's size, expected 1M) and `dmesg | grep -i rtw89`
+      (the size of the memory BAR, expected 1M) and `dmesg | grep -i rtw89`
       (the `Firmware version 0.29.29.15` line, the `chip rfe_type` line,
       and any `failed to` line).
 - [ ] Inventory: `log HW` shows `[HW] 10ec:b852 02/80 driven by
@@ -465,8 +464,8 @@ not a fault.
 - [ ] Bring-up, in the Terminal `log rtl8852be`. Expected, in order:
       `[rtl8852be] firmware up, efuse and phy capabilities read`,
       `[rtl8852be] station interface ready; tx power open loop, no TSSI or DPK`,
-      `[rtl8852be] serving`. The panel's stage reads Ready.
-- [ ] A refusal names its step; keep the line and the panel's stage:
+      `[rtl8852be] serving`. The stage of the panel reads Ready.
+- [ ] A refusal names its step; keep the line and the stage of the panel:
       `claim or map refused, step N errno M`, `bus master refused`,
       `ring mapping failed` (stage 5), `probe stopped` (stage 2 power, 4
       firmware or mailbox, 6 efuse, 12 a PCIe or MAC step),
@@ -492,8 +491,8 @@ not a fault.
       runs CCMP in software: report it, and whether a lease still comes
       (whether the chip passes up a protected frame it holds no key for).
       Joined with both keys in but no lease: keep the log and the status
-      reply's words (the third counts frames dropped for a bad CRC or ICV).
-      Stay joined past the access point's group rekey (often an hour): a
+      the words of the reply (the third counts frames dropped for a bad CRC or ICV).
+      Stay joined past the group rekey of the access point (often an hour): a
       second `group key in the chip` and traffic still flowing.
 - [ ] Leave: disconnect from the panel; the link reads down and the scan
       resumes. Join again: it comes back.
@@ -503,13 +502,13 @@ not a fault.
       `[rtl8852be]` line that differs from this list. No line from this
       driver carries a MAC address, an SSID or a serial number.
 
-## Bluetooth on the reference laptop: the RTL8821CE's Realtek controller
+## Bluetooth on the reference laptop: the RTL8821CE Realtek controller
 
 The RTL8821CE combo card carries Wi-Fi on PCIe (10ec:c821,
-`capsule_driver_rtl8821ce`) and Bluetooth on the laptop's internal USB,
-behind xHCI (`capsule_driver_bt_usb`). The Bluetooth half needs Realtek's
+`capsule_driver_rtl8821ce`) and Bluetooth on the internal USB of the laptop,
+behind xHCI (`capsule_driver_bt_usb`). The Bluetooth half needs Realtek
 patch before it is used: the capsule loads `rtl8821c_fw.bin` and
-`rtl8821c_config.bin` (linux-firmware's, embedded) with `nonos_bt_rtl`,
+`rtl8821c_config.bin` (linux-firmware, embedded) with `nonos_bt_rtl`,
 then brings it up and pairs Bluetooth LE keyboards and mice. It is
 host-proven on a modelled RTL8821C only; this boot is its first on real
 hardware. The `bt-usb:` lines print on a development image
@@ -551,21 +550,20 @@ Bluetooth at all.
       passkey typed`.
 - [ ] Switch the keyboard off and on: `link lost`, then `encrypted with the
       kept bond` and it types again without pairing. F forgets it.
-- [ ] With Wi-Fi joined, pair and type again: the card's Wi-Fi and
+- [ ] With Wi-Fi joined, pair and type again: the card Wi-Fi and
       Bluetooth share one antenna, and NONOS sets no coexistence; note any
       drop in either.
 - [ ] Send back: `log bt-usb > bt.txt`, the boot log (`log > boot-log.txt`),
-      the Linux lines above, the keyboard's and mouse's make and model.
+      the Linux lines above, the keyboard and mouse make and model.
       No `bt-usb:` line carries a Bluetooth address, a device name, a key
       or a passkey; report any that does.
 
 ## Bluetooth on the Intel and MediaTek laptops: T14 Intel, NUC 15 Pro, T14 AMD
 
-The same capsule as the HP's (`capsule_driver_bt_usb`), with the vendor's own
-setup before bring-up (`userland/capsule_driver_bt_usb/README.md`, "Intel
+The same capsule as the HP (`capsule_driver_bt_usb`), with the setup of the vendor before bring-up (`userland/capsule_driver_bt_usb/README.md`, "Intel
 controllers" and "MediaTek MT7921 and MT7922"). Host-proven only; each of
 these boots is the first on real hardware. Pairing, the page and what to send
-back are the HP section's above; only the setup lines differ. Use a
+back are the HP section above; only the setup lines differ. Use a
 `standard-dev` image so the `bt-usb:` lines print.
 
 - [ ] Before booting, under Linux if the machine has it: save `lsusb` (the
@@ -592,11 +590,11 @@ back are the HP section's above; only the setup lines differ. Use a
       sent, M held`, then `controller up`. `MediaTek controller not set up:
       ...` names the step; `the firmware package is missing from the boot
       medium` means the stick has no `EFI/nonos/firmware/mediatek/`.
-- [ ] Then the HP section's pairing steps: a passkey keyboard, a Just Works
+- [ ] Then the pairing steps of the HP section: a passkey keyboard, a Just Works
       mouse, switch the keyboard off and on. On a combo card note any Wi-Fi
       or Bluetooth drop while both run: NONOS sets no coexistence.
 - [ ] Send back: `log bt-usb > bt.txt`, `log > boot-log.txt`, the Linux
-      lines, and the keyboard's and mouse's make and model.
+      lines, and the keyboard and mouse make and model.
 
 ## The clock page
 
@@ -606,10 +604,10 @@ the same commit.
 
 - [ ] In the Terminal: `log CLOCK`. One line, early in the boot:
       `[CLOCK] page at 0x7fff00000000 hz=<rate> user-counter=yes`, with the
-      rate within a percent of the CPU's base clock. `user-counter=no`, or
+      rate within a percent of the base clock of the CPU. `user-counter=no`, or
       `no clock page`, means every capsule reads the clock by syscall: say so.
-- [ ] The bar's clock advances one minute per minute against a phone for
-      ten minutes, and an app's animation (the clock app's seconds) does not
+- [ ] The clock of the bar advances one minute per minute against a phone for
+      ten minutes, and the animation of an app (the seconds of the clock app) does not
       stall or jump.
 - [ ] `log CAP-DENY` holds no `MkClockPage` line and `log MUNMAP` no refusal
       at `0x7fff00000000`.

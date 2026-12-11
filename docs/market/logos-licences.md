@@ -1,11 +1,11 @@
 # Linux app logos: licence and trademark record
 
-Date checked: 2026-10-25. The record that logos-design.md's checks read. One
+Date checked: 2026-10-25. The record that the checks of logos-design.md read. One
 row per app in userland/capsule_market/linux-catalogue.json (18 recipes:
 the 17 in the 0.9.3 set plus profanity).
 
 The rule (maintainers, verbatim): "Real logo where licence allows". A row is
-CLEAR only when the logo's own licence AND the project's trademark terms
+CLEAR only when the licence of the logo AND the project trademark terms
 explicitly permit showing it in a third-party store listing, including
 the change we make (rasterise and resize). Silence counts as UNCLEAR.
 UNCLEAR and FORBIDDEN rows are the maintainers' to rule on; until then the
@@ -24,20 +24,20 @@ was contacted. Quotes are as the pages gave them on that date.
 | micro | Yes: assets/micro-logo.svg, micro-logo-mark.svg, micro-logo-drop.svg in github.com/micro-editor/micro (README shows micro-logo-drop.svg) | No notice on the files. Repo LICENSE is MIT for "this software and associated documentation files"; it does not say it covers artwork. | None found. | UNCLEAR; owner 2026-10-25: "Use them anyway" |
 | kakoune | Yes: doc/kakoune_logo.svg in github.com/mawww/kakoune; README: "Thanks to p0nce for designing the Kakoune logo." Also kakoune.org/img/kakoune_logo_32.png | No notice on the file. Repo is under UNLICENSE (public-domain dedication for "this software"). It does not say whether the logo, made by a third party, is dedicated too. | None found. | UNCLEAR; owner 2026-10-25: "Use them anyway" |
 | vim | Yes: runtime/vimlogo.svg (and .eps .pdf .gif .xpm .cdr) and runtime/vim16x16, vim32x32, vim48x48 (.png .gif .xpm) in github.com/vim/vim. vim.org/logos.php: "The official logo is the word "Vim" over a green diamond." | No notice on the files. They ship inside Vim, so the Vim licence applies (runtime/doc/uganda.txt). Copying unmodified parts is allowed with the licence text. Resizing makes a "modified" part, which triggers conditions II 1-2. | None found. vim.org/logos.php gives no terms. | UNCLEAR; owner 2026-10-25: "Use them anyway" |
-| bat | Yes: doc/logo-header.svg in github.com/sharkdp/bat | No notice on the file. Repo is MIT OR Apache-2.0 at the user's option. Neither says it covers artwork. Apache-2.0 s6 withholds trademark rights. | None found. | UNCLEAR; owner 2026-10-25: "Use them anyway" |
+| bat | Yes: doc/logo-header.svg in github.com/sharkdp/bat | No notice on the file. Repo is MIT OR Apache-2.0 at the option of the user. Neither says it covers artwork. Apache-2.0 s6 withholds trademark rights. | None found. | UNCLEAR; owner 2026-10-25: "Use them anyway" |
 | eza | No logo found. The README shows a screenshot (docs/images/screenshots.png) and the org has an avatar. REUSE.toml names no image file. | n/a | None found. | NO LOGO (NONOS-drawn) |
 | nnn | Yes: misc/logo/logo.svg, logo-64x64.png, logo-128x128.png in github.com/jarun/nnn | No notice in misc/logo/. Repo licence BSD-2-Clause; it does not say it covers artwork. | None found. | UNCLEAR; owner 2026-10-25: "Use them anyway" |
 | ncdu | No logo found. dev.yorhel.nl/ncdu shows only a decorative /img/scissors.png, which it does not call a logo. | n/a (the software is MIT) | None found. | NO LOGO (NONOS-drawn) |
 | fzf | Yes: junegunn.github.io/fzf shows /android-chrome-192x192.png with alt "Logo". The README header is raw.githubusercontent.com/junegunn/i/master/fzf-color.png, which is not labelled a logo. | No notice. The site footer says "Copyright © 2025 Junegunn Choi". Repo licence MIT; it does not say it covers artwork. | None found. | UNCLEAR; owner 2026-10-25: "Use them anyway" |
 | git | Yes: git-scm.com/community/logos (git-scm.com/downloads/logos redirects there) | Stated on that page: "Git Logo by Jason Long is licensed under the Creative Commons Attribution 3.0 Unported License." | git-scm.com/about/trademark (Software Freedom Conservancy). The logos are "Marks" under s1. s2.2 allows use without written permission "To refer to the Git software in substantially unmodified form" and "To identify the Git software as a distinct component of a software offering". | CLEAR, with conditions (below) |
 | tig | No logo found in github.com/jonas/tig (README has badges only; the visible listing has no image files) | n/a (GPL-2.0) | None found. | NO LOGO (NONOS-drawn) |
-| lazygit | No logo identified. The README's header image (user-images.githubusercontent.com/8456633/174470852-....png) has no alt text and is not called a logo. Other images are sponsor and Discord marks. | n/a. If the header image is a logo, nothing states its terms. Repo licence MIT. | None found. | NO LOGO (NONOS-drawn) |
+| lazygit | No logo identified. The header image of the README (user-images.githubusercontent.com/8456633/174470852-....png) has no alt text and is not called a logo. Other images are sponsor and Discord marks. | n/a. If the header image is a logo, nothing states its terms. Repo licence MIT. | None found. | NO LOGO (NONOS-drawn) |
 | age | Yes: logo/logo.svg, logo.png, logo_white.svg, logo_white.png in github.com/FiloSottile/age | logo/README.md: "Copyright 2021 Filippo Valsorda". Permission only for unaltered use, revocable (quoted below). Designed by Studiovagante. | The logo README is the brand terms. Repo licence BSD-3-Clause has a no-endorsement clause. | UNCLEAR (FORBIDDEN for any altered form); owner 2026-10-25: "Use them anyway", but only unaltered: no tile can show logo.png at its 1246x592 pixels, so age keeps its NONOS-drawn icon |
 | minisign | No logo found (README has two badges only; jedisct1.github.io/minisign has no image) | n/a (ISC) | None found. | NO LOGO (NONOS-drawn) |
 | flac | Yes: xiph.org/flac shows /flac/images/logo130.gif (alt "FLAC Logo"). Older copies are under doc/html/images/ in the FLAC source (gitlab.xiph.org). wiki.xiph.org/Logos lists FLAC logos (503 when checked, so its terms were not read). | No notice on the image. The FLAC README splits the licence: libraries Xiph BSD-like, programs GPL, "documentation is licensed under the GNU Free Documentation License". It does not say whether images under doc/ count as documentation. | No formal policy found. xiph.org/about: "The Xiph Fish Logo and the Vorbis.com many-fish logos are trademarks (™) of Xiph.Org." It does not name the FLAC logo. Informal 2003 list posts (not official) say logo use "currently needs permission". | UNCLEAR; owner 2026-10-25: "Use them anyway" |
 | lame | Probably: the LAME docs and site use images/logo.gif (alt "LAME Official Logo", 358x231, per mirrored doc/html). lame.sourceforge.io returned 403, so this was not confirmed at the source. | Unknown: no notice found. The software is LGPL. | None found. | UNCLEAR; owner 2026-10-25: "Use them anyway" |
 | geth | No Geth logo found. The github.com/ethereum/go-ethereum README has none, and geth.ethereum.org shows "go-ethereum" as plain text. An old gh-pages site had a mascot.png, which is not a current mark. The Ethereum diamond belongs to the Ethereum brand, not Geth. | n/a | ethereum.org/en/terms-of-use: Foundation marks "You must not use such marks without the prior written permission of the Foundation"; site content is CC BY 4.0 "Unless otherwise marked". Not applicable without a Geth logo; we should not stand in the diamond for it. | NO LOGO (NONOS-drawn) |
-| profanity | Yes, according to the other session: icons/proIcon.png in its 0.14.0 source tree. Today's master icons/ lists profanity.svg, profanity-msg-bubble.png and profanity-new-message.png (seen 2026-10-25, no notice there). | GPL-3.0-or-later covers the tree (the other session's finding, not re-checked here). It does not say it covers artwork. | None found (the other session's finding). | UNCLEAR; owner 2026-10-25: "Use them anyway" |
+| profanity | Yes, according to the other session: icons/proIcon.png in its 0.14.0 source tree. The master icons/ lists of Today profanity.svg, profanity-msg-bubble.png and profanity-new-message.png (seen 2026-10-25, no notice there). | GPL-3.0-or-later covers the tree (the finding of the other session, not re-checked here). It does not say it covers artwork. | None found (the other session finding). | UNCLEAR; owner 2026-10-25: "Use them anyway" |
 
 Count: CLEAR 1 (git). UNCLEAR 11 (helix, micro, kakoune, vim, bat, nnn,
 fzf, age, flac, lame, profanity). No logo 6 (eza, ncdu, tig, lazygit,
@@ -71,7 +71,7 @@ software offering." Conditions that bind us:
   etc. over another".
 - s2.5: no merchandise.
 The policy has no clause on app stores or on altering the logo files, but
-s2.2 permits the use and CC BY permits the change. Our git is Alpine's
+s2.2 permits the use and CC BY permits the change. The git package is Alpine
 build in a box that refuses its remote helpers, unmodified as software, so
 it is "substantially unmodified".
 
@@ -91,7 +91,7 @@ content of the NOTICE file." MIT is silent on marks. No notice covers
 doc/logo-header.svg.
 
 **micro, nnn, fzf, kakoune, lame, profanity (UNCLEAR).** A logo exists,
-but nothing states the terms for the image or for the project's name and
+but nothing states the terms for the image or for the name of the project and
 mark. The repo licences (MIT, BSD-2-Clause, UNLICENSE, LGPL, GPL) license
 "the software". None says it covers the artwork or grants mark rights.
 
@@ -111,7 +111,7 @@ not combined with other text or graphic, and are not used to imply your
 project is endorsed by or affiliated with the age project. This permission
 can be revoked or rescinded for any reason and at any time, selectively or
 otherwise. If you require different terms, please email
-age-logo@filippo.io." Our rasterise and resize alters the logo, and a
+age-logo@filippo.io." The rasterise and resize here alters the logo, and a
 tinted tile beside the name may count as "combined with other text or
 graphic". Only logo.png at its own pixels, alone, might pass. The
 permission is also revocable.
@@ -119,22 +119,22 @@ permission is also revocable.
 **flac (UNCLEAR).** xiph.org/about marks only the Xiph fish and the
 Vorbis.com fish as Xiph.Org trademarks. No document grants use of the FLAC
 logo. The 2003 posts on lists.xiph.org (vorbis-dev 2003-June/016305) say:
-"a piece of software wishing to display one of Xiph's logos currently
+"a piece of software wishing to display one of Xiph logos currently
 needs permission". The writer also says he is "neither a lawyer or a
 Xiph.org representative", so this is not policy.
 
 **geth (no logo).** For the record, ethereum.org terms of use: "You must
 not use such marks without the prior written permission of the
-Foundation". The Ethereum diamond is not Geth's logo and is not used.
+Foundation". The Ethereum diamond is not the logo of Geth and is not used.
 
 ## Side findings, not logo questions
 
 - geth: the go-ethereum README says the binaries ("all code inside of the
   `cmd` directory") are GPL-3.0, and only the library is LGPL-3.0. The
   recipe says LGPL-3.0-or-later (read from the code:
-  userland/capsule_market/linux-catalogue.json:34), which is Alpine's
+  userland/capsule_market/linux-catalogue.json:34), which is Alpine
   field, and catalogue.py:43 checks the recipe against that field. The
-  Lead may want the listing's licence to name the binary's licence.
+  Lead may want the licence of the listing to name the licence of the binary.
 - eza: upstream main is now EUPL-1.2 (README, REUSE.toml). The pinned
   0.18.16 is MIT, as the recipe says. A version bump would need the
   allowlist (tools/nonos_market_catalogue/licences.py) to accept EUPL-1.2.
@@ -144,30 +144,30 @@ Foundation". The Ethereum diamond is not Geth's logo and is not used.
 Put to the maintainers; the answers verbatim:
 
 - The 11 UNCLEAR rows (helix, micro, kakoune, vim, bat, nnn, fzf, age, flac,
-  lame, profanity): "Use them anyway". Each shows its project's real logo.
+  lame, profanity): "Use them anyway". Each shows the real logo of its project.
 - git: "Yes, with the conditions (Recommended)". The real logo, with the
   credit "Git Logo by Jason Long, CC BY 3.0", a ™ on first prominent
   mention, and no wording that implies association with the Git project.
 
 How the catalogue carries out the first ruling:
 
-- age's own terms are the only explicit restriction found. They allow use
+the terms of - age are the only explicit restriction found. They allow use
   "as long as they are unaltered, are not combined with other text or
   graphic", and the permission is revocable. So age shows logo/logo.png at
   its own pixels, alone. Where the store can only show a resized or tinted
   tile, age shows its NONOS-drawn icon instead.
 - vim shows runtime/vim48x48.png unmodified, under its licence I, with the
   licence text reachable from the listing.
-- Each of the 11 keeps its row's source and terms here. If a project later
+- Each of the 11 keeps its row source and terms here. If a project later
   objects or states terms, the row moves to FORBIDDEN and the app falls back
   to its NONOS-drawn icon at the next seal.
-- lame's source could not be reached (403). Its row stays unconfirmed until
+the source of - lame could not be reached (403). Its row stays unconfirmed until
   the logo file is read from the LAME source tree.
 
 ## What the catalogue ships, 2026-10-25 (catalogue/logos)
 
 The Verdict cell is what tools/nonos_market_catalogue/logos.py reads: a
-recipe may name a logo only when its row's verdict starts with CLEAR, or
+recipe may name a logo only when the verdict of its row starts with CLEAR, or
 starts with UNCLEAR and carries the maintainers' ruling as written above
 (`owner 2026-10-25: "Use them anyway"`). Each vendored file is the upstream
 file byte for byte, under userland/capsule_market/logos/, fetched from:
@@ -181,7 +181,7 @@ file byte for byte, under userland/capsule_market/logos/, fetched from:
 | vim | vim.png | https://raw.githubusercontent.com/vim/vim/v9.1.0707/runtime/vim48x48.png | its own 48x48 pixels, unmodified; vim-licence.txt (runtime/doc/uganda.txt at the same tag) beside it |
 | bat | bat.svg | https://raw.githubusercontent.com/sharkdp/bat/v0.24.0/doc/logo-header.svg | resized to fit 36 px |
 | nnn | nnn.svg | https://raw.githubusercontent.com/jarun/nnn/v4.9/misc/logo/logo.svg | resized to 36 px |
-| fzf | fzf.png | https://junegunn.github.io/android-chrome-192x192.png (the site's page links /android-chrome-192x192.png) | resized to 36 px |
+| fzf | fzf.png | https://junegunn.github.io/android-chrome-192x192.png (the page links of the site /android-chrome-192x192.png) | resized to 36 px |
 | flac | flac.gif | https://xiph.org/flac/images/logo130.gif | resized to fit 36 px |
 | lame | lame.gif | https://sourceforge.net/p/lame/svn/HEAD/tree/trunk/lame/doc/html/images/logo.gif?format=raw | resized to fit 36 px |
 | profanity | profanity.png | https://raw.githubusercontent.com/profanity-im/profanity/0.14.0/icons/proIcon.png | its own 32x32 pixels |
@@ -193,7 +193,7 @@ file byte for byte, under userland/capsule_market/logos/, fetched from:
   logo.png is 1246x592, which no tile shows at its own pixels, so age keeps
   its NONOS-drawn icon, as the ruling above says.
 - No logo (eza, ncdu, tig, lazygit, minisign, geth) and age: the store
-  draws a NONOS icon from the toolkit's mask set, tinted, by kind.
-- git's credit ("Git Logo by Jason Long, CC BY 3.0"), the ™ and vim's
+  draws a NONOS icon from the mask set of the toolkit, tinted, by kind.
+the credit of - git ("Git Logo by Jason Long, CC BY 3.0"), the ™ and vim
   licence text are recorded in userland/capsule_market/logos/README.md;
-  where the store shows them is UI/UX's (logos-design.md section 3).
+  where the store shows them is UI/UX (logos-design.md section 3).

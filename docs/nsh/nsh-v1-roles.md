@@ -9,7 +9,7 @@ Implemented in: `userland/nsh_roles/src/lib.rs`.
 
 ## nsh-grant/1
 
-A grant names a user's role for a while. A base grant opens a session. An
+A grant names the role of a user for a while. A base grant opens a session. An
 escalation grant names more capabilities, for at most one hour, under a
 base grant, and may carry approvals from others.
 
@@ -22,7 +22,7 @@ base grant, and may carry approvals from others.
 | `grant_id` | 16 | not all zeros |
 | `parent_id` | 16 | base: all zeros; escalation: not all zeros and not `grant_id` |
 | `fleet_id` | 16 | not all zeros |
-| `subject` | 64 | key digest of the user's `HybridPublic` |
+| `subject` | 64 | key digest of the user `HybridPublic` |
 | `user` | `bytes8(1..32)` | user name shape |
 | `role` | `bytes8(1..16)` | role name shape |
 | `caps` | capability list | 1 to 41 names, ascending |
@@ -49,7 +49,7 @@ Implemented in: `userland/nsh_wire/src/grant/types.rs`, `userland/nsh_wire/src/g
 
 ## nsh-policy/1
 
-The host's role table. It is trusted only once its signature verifies
+The role table of the host. It is trusted only once its signature verifies
 under the key id the host pins.
 
 | Field | Size | Rule |
@@ -87,7 +87,7 @@ Each role:
 The host accepts a table only when:
 
 1. `signer` is the key id the host pins;
-2. `signer` is one of the table's role authorities;
+2. `signer` is one of the role authorities of the table;
 3. the signature verifies under that authority;
 4. `serial` is at least the highest serial the host has installed. A table
    with a lower serial is refused, so an older table, signed before a key
@@ -107,7 +107,7 @@ by hash, so one grant cannot be given a second hash that escapes the list.
 | magic | 4 | `NSHV` |
 | version | `u16` | 1 |
 | reserved | 2 | zero |
-| `fleet_id` | 16 | not all zeros; the table's |
+| `fleet_id` | 16 | not all zeros; the table |
 | `issued_ms` | `u64` | |
 | count | `u16` | 0 to 4096 |
 | grant ids | count × 16 | strictly ascending, none all zeros |
@@ -116,8 +116,8 @@ by hash, so one grant cannot be given a second hash that escapes the list.
 
 - The signed bytes are every field before `sig`. The signature is over
   `SHA-512("nsh/1 revoke\0" || signed bytes)`, both halves.
-- The host accepts a list only when it is for the table's fleet, its
-  signer is one of the table's role authorities, the signature verifies,
+- The host accepts a list only when it is for the fleet of the table, its
+  signer is one of the role authorities of the table, the signature verifies,
   and `issued_ms` is at least that of the newest list the host has
   accepted. The same list may be reloaded.
 - The list is **fresh** when `issued_ms <= now` and
@@ -164,14 +164,12 @@ No role ceiling and no escalation ceiling may name any of these seventeen:
 
 `SpawnWindow` makes a process a launcher, which the kernel lets load
 capsules beyond its own capabilities; a session holding it could pass its
-role's ceiling. `AcpiOwner`, `PolicyPush` and `PowerControl` are Admin's
-three slices.
+the ceiling of the role. `AcpiOwner`, `PolicyPush` and `PowerControl` are the three slices of Admin.
 
-A login must never be able to mint authority, reach the machine's own
-secrets, see or hear what is in front of the machine (its camera,
-microphone or screen), or reach the person's files on the volume past the
+A login must never be able to mint authority, reach the secrets of the machine, see or hear what is in front of the machine (its camera,
+microphone or screen), or reach the files of the person on the volume past the
 broker, or put hand-built packets on the wire and read other hosts'
-frames (`RawNetInject`, `RawNetCapture`, which only a lab build's net.raw
+frames (`RawNetInject`, `RawNetCapture`, which only a lab build net.raw
 holds). A table whose ceiling names one is refused. With seventeen of the 48
 forbidden, a ceiling names at most 31 capabilities.
 
@@ -179,7 +177,7 @@ Implemented in: `userland/nsh_roles/src/caps.rs`, `userland/nsh_roles/src/cap_se
 
 ## Shipped roles
 
-nsh ships three roles. A fleet's role table writes them as they are here.
+nsh ships three roles. The role table of a fleet writes them as they are here.
 
 | Role | Ceiling | Escalation ceiling | Approvals | Longest session | Command record |
 |---|---|---|---|---|---|
@@ -199,9 +197,9 @@ nsh ships three roles. A fleet's role table writes them as they are here.
   are left out of every shipped ceiling. Admitting them needs session
   capsules with their own key namespace and scoped service names, which
   is a kernel change (K2 and later).
-- A role's ceiling bounds the session capsule's capabilities, and through
+- The ceiling of a role bounds the capabilities of the session capsule, and through
   it every capsule the session loads: the kernel refuses a load whose
-  capabilities pass its parent's and the ambient set, unless the parent is
+  capabilities pass its parent and the ambient set, unless the parent is
   a launcher (`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/bound.rs`),
   and no ceiling may make it one.
 
@@ -219,14 +217,14 @@ login with `AUTH_REFUSED(<reason>)`.
 | 3 | Both issuer signatures verify. | `IssuerSig` | `USER_SIG` |
 | 4 | `subject` is the key digest of the user key in `USER_AUTH`. | `Subject` | `USER_SIG` |
 | 5 | Both user signatures verify over `SHA-512("nsh/1 user-sig\0" \|\| TH(USER_AUTH without its signatures))`. | `UserSig` | `USER_SIG` |
-| 6 | `fleet_id` is the table's. | `Fleet` | `GRANT_SCOPE` |
+| 6 | `fleet_id` is that of the table. | `Fleet` | `GRANT_SCOPE` |
 | 7 | `now >= not_before_ms`. | `NotYet` | `GRANT_TIME` |
 | 8 | `now < not_after_ms`. | `Expired` | `GRANT_TIME` |
 | 9 | The revocation list is fresh. | `RevocationStale` | `REVOCATION_STALE` |
 | 10 | The list does not name `grant_id`. | `Revoked` | `GRANT_REVOKED` |
 | 11 | The table has the role. | `RoleUnknown` | `ROLE_UNKNOWN` |
 | 12 | Every capability name is known. | `CapUnknown` | `CAP_UNKNOWN` |
-| 13 | The capabilities are within the role's ceiling. | `CapsCeiling` | `CAPS_CEILING` |
+| 13 | The capabilities are within the ceiling of the role. | `CapsCeiling` | `CAPS_CEILING` |
 
 - Checks 2 to 5 prove the key. Every failure among them is told the one
   code `USER_SIG`. Nothing about the grant, the role or the list is judged
@@ -235,8 +233,8 @@ login with `AUTH_REFUSED(<reason>)`.
   parser refuses an escalation grant in `USER_AUTH` before these checks,
   and the server answers `ABORT(PROTOCOL)`.
 
-An admitted login gives the session capsule the grant's capabilities. The
-session ends at `min(not_after_ms, now + max_session_ms)`. The role's
+An admitted login gives the session capsule the capabilities of the grant. The
+session ends at `min(not_after_ms, now + max_session_ms)`. The role
 `record-commands: digest` flag and `H(grant)` go to the record.
 
 Implemented in: `userland/nsh_roles/src/check/login.rs`, `userland/nsh_roles/src/check/mod.rs`, `userland/nsh_roles/src/check/host.rs`, `userland/nsh_roles/src/reason.rs`.
@@ -244,7 +242,7 @@ Implemented in: `userland/nsh_roles/src/check/login.rs`, `userland/nsh_roles/src
 ## Escalation
 
 The server checks `ESCALATE` in this order. The first failure is answered
-`ESCALATE_RESULT(<reason>, 0)`. The user's signature is the one this
+`ESCALATE_RESULT(<reason>, 0)`. The signature of the user is the one this
 session already gave.
 
 | # | Check | Refusal | Told |
@@ -253,16 +251,16 @@ session already gave.
 | 2 | The grant is an escalation grant. | `Kind` | `PROTOCOL` |
 | 3 | `issuer` is a role authority in the table. | `GrantSig` | `GRANT_SIG` |
 | 4 | Both issuer signatures verify. | `GrantSig` | `GRANT_SIG` |
-| 5 | `parent_id` is the base grant's `grant_id`, and `user`, `subject`, `role` and `fleet_id` are the base grant's. | `Parent` | `ESC_PARENT` |
+| 5 | `parent_id` is the base grant `grant_id`, and `user`, `subject`, `role` and `fleet_id` are those of the base grant. | `Parent` | `ESC_PARENT` |
 | 6 | `not_after_ms - not_before_ms <= 3 600 000`. | `TooLong` | `ESC_TOO_LONG` |
 | 7 | `now >= not_before_ms`. | `NotYet` | `GRANT_TIME` |
 | 8 | `now < not_after_ms`. | `Expired` | `GRANT_TIME` |
-| 9 | `now` is before the base session's end. | `BaseEnded` | `GRANT_TIME` |
+| 9 | `now` is before the end of the base session. | `BaseEnded` | `GRANT_TIME` |
 | 10 | The revocation list is fresh. | `RevocationStale` | `REVOCATION_STALE` |
 | 11 | The list names neither `grant_id` nor `parent_id`. | `Revoked` | `GRANT_REVOKED` |
-| 12 | The table has the base grant's role. | `RoleUnknown` | `ROLE_UNKNOWN` |
+| 12 | The table has the role of the base grant. | `RoleUnknown` | `ROLE_UNKNOWN` |
 | 13 | Every capability name is known. | `CapUnknown` | `CAP_UNKNOWN` |
-| 14 | The capabilities are within the role's escalation ceiling. | `CapsCeiling` | `CAPS_CEILING` |
+| 14 | The capabilities are within the escalation ceiling of the role. | `CapsCeiling` | `CAPS_CEILING` |
 | 15 | The approvals hold (below). | `Approval*` | `ESC_APPROVAL` |
 
 - Because the parent must be the base grant, an escalation never
@@ -278,19 +276,19 @@ Approvals are checked in order, each approval in turn:
 
 | Check | Refusal |
 |---|---|
-| The number of approvals equals the role's `approvals`. | `ApprovalCount` |
+| The number of approvals equals the role `approvals`. | `ApprovalCount` |
 | The approver is not the one before it. | `ApprovalDuplicate` |
-| The approver's key id is above the one before it. | `ApprovalOrder` |
+| The key id of the approver is above the one before it. | `ApprovalOrder` |
 | The approver is not the issuer. | `ApprovalIssuer` |
 | The approver is a key the table lists as an approver. | `ApprovalUnknown` |
-| The approver's key digest is not the grant's `subject`. | `ApprovalSubject` |
+| The key digest of the approver is not the grant `subject`. | `ApprovalSubject` |
 | Both halves of the approval signature verify. | `ApprovalSig` |
 
 Every approval refusal is told `ESC_APPROVAL`.
 
-An admitted escalation gives a second session capsule the grant's
+An admitted escalation gives a second session capsule the grant
 capabilities. It ends at `min(not_after_ms, base session end)`, the
-kernel's hard end. `ESCALATE_RESULT(OK, expires_ms)` names that end.
+the hard end of kernel. `ESCALATE_RESULT(OK, expires_ms)` names that end.
 `H(grant)` goes to the record.
 
 Implemented in: `userland/nsh_roles/src/check/escalate.rs`, `userland/nsh_roles/src/check/approvals.rs`, `userland/nsh_roles/src/reason.rs`, `userland/nsh_roles/src/session.rs`.

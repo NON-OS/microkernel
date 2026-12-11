@@ -2,7 +2,7 @@
 
 The Gauntlet builds a NONOS development image that holds your agent, boots it headless with
 the IOMMU enforcing, runs the agent in the box you name, and fails when the box refused
-anything. You get a pass or a fail, the reasons, the agent's output and the box's report.
+anything. You get a pass or a fail, the reasons, the agent output and the report of the box.
 
 ```
 python3 tools/agentproof-gauntlet --job path/to/job-folder --out target/agentproof
@@ -15,7 +15,7 @@ booted, so nothing was judged.
 
 A folder with a `job` file and up to 15 other files, each at most 1 MiB. Name them with
 letters, digits, `.`, `_` and `-`, not starting with `.`; any other name is refused. They
-are placed in the image's Linux tree at `/usr/share/agentproof/`, packed and verified with
+are placed in the Linux tree of the image at `/usr/share/agentproof/`, packed and verified with
 the rest of the store.
 
 ```
@@ -38,24 +38,24 @@ All of these, read from the serial log:
 
 - the run finished: `[AGENTPROOF] v=1 status=done`;
 - the kernel reported the IOMMU enforcing with 0 unconfined grants;
-- exactly one `[BOX]` line and no `[BOX-MISSING]`, so the box's report arrived whole;
+- exactly one `[BOX]` line and no `[BOX-MISSING]`, so the report of the box arrived whole;
 - the program started;
 - the box refused no more than `--max-refused` actions (0 by default);
-- the run's [receipt](receipt.md) came whole, `agentproof-receipt verify` took it, and a
+- the run [receipt](receipt.md) came whole, `agentproof-receipt verify` took it, and a
   copy with one byte flipped was refused;
-- on the machine, the receipt job's rule held: asked again, the same receipt; asked
+- on the machine, the rule of the receipt job held: asked again, the same receipt; asked
   anything else, EBUSY; after the acknowledgement, the record gone.
 
 With no `--trust`, the trust is pinned from that receipt on first use (`trust.pinned`).
 That shows the receipt is whole and signed by the AK it carries, not that anyone vouched
 for that AK or that release. Pass `--trust` with a file you keep to check later runs
 against the first. A Gauntlet image is a development image: its receipt verifies, and the
-verifier's `kind` line says it is not a release (every capsule path-only). The pass is on
+verifier `kind` line says it is not a release (every capsule path-only). The pass is on
 verification; that line is in the output and in `result.json`.
 
 The lines it judges are written by the image, never by the agent. `[BOX]` comes from the
-Terminal, out of the box's keyed report frames. `[AGENTPROOF]` comes from the headless
-Terminal, and the IOMMU line from the kernel. The agent's own output reaches the log only as
+Terminal, out of the keyed report frames of the box. `[AGENTPROOF]` comes from the headless
+Terminal, and the IOMMU line from the kernel. The output of the agent reaches the log only as
 `[AGENTPROOF-OUT] ` rows, which are never read as anything else. A run that prints its own
 `[BOX]`, `[AGENTPROOF]` or `[AGENTPROOF-RECEIPT]` line changes nothing.
 
@@ -66,10 +66,10 @@ Terminal, and the IOMMU line from the kernel. The agent's own output reaches the
 
 - the verdict (`passed`, `why`);
 - the fields of the `[BOX]` and `[AGENTPROOF]` lines;
-- the agent's output rows;
+- the output rows of the agent;
 - `receipt`: what the Terminal said of it, the rule as the machine showed it, whether it
   verified and what the verifier printed, and whether the flipped copy was refused;
-- `job_sha256`: SHA-256 over each file's name, length and bytes, in name order;
+- `job_sha256`: SHA-256 over each file name, length and bytes, in name order;
 - `image_commit` and `source_commit`;
 - `keys`, which reads `test keys (development copy)`.
 
@@ -77,8 +77,8 @@ Terminal, and the IOMMU line from the kernel. The agent's own output reaches the
 
 - It is a development image, signed with throwaway keys made for the copy it was built
   from. It is not a release image, and its receipt names a release only you pinned.
-- The counts are `capsule_linux`'s enforcement, the same as the box's report, not the
-  kernel's sealed histogram.
+- The counts are `capsule_linux` enforcement, the same as the report of the box, not the
+  the sealed histogram of the kernel.
 - It runs under QEMU. It says what the box let the agent do there, not what the agent would
   do elsewhere.
 

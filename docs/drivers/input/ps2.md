@@ -1,15 +1,15 @@
 # PS/2 keyboard and mouse
 
-`capsule_driver_ps2_input` drives the i8042 controller: a laptop's built-in
+`capsule_driver_ps2_input` drives the i8042 controller: a laptop built-in
 keyboard when it sits behind an i8042 (often one an embedded controller
-emulates), a PS/2 mouse, and a touchpad wired to the i8042's aux port. How it
+emulates), a PS/2 mouse, and a touchpad wired to the aux port of the i8042. How it
 comes up is in [PS/2 bring-up](ps2-bringup.md); what it does with each key and
 each packet, in [PS/2 keys](ps2-input.md) and [PS/2 pointer](ps2-pointer.md).
 
 ## What works
 
-- The keys of scan code set 1 in the driver's tables. A keyboard powers up in
-  set 2, so the driver turns on the controller's translation bit when it writes
+- The keys of scan code set 1 in the tables of the driver. A keyboard powers up in
+  set 2, so the driver turns on the translation bit of the controller when it writes
   the configuration byte (`keyboard_config`,
   `userland/capsule_driver_ps2_input/src/init/enable_keyboard/config.rs:31-33`).
 - The E0-prefixed keys: arrows, Home, End, Page Up, Page Down, Insert, Delete,

@@ -24,7 +24,7 @@ A kernel for any architecture other than x86_64 stops at `compile_error!` unless
 | how it boots | UEFI firmware runs the loader | QEMU loads the kernel ELF | no boot path |
 | CI | build, boot check, boot matrix | build and three boot cells | none |
 
-The file counts include each backend's assembly. In lines, headers included, the three backends hold 52006, 12508 and 8423.
+The file counts include the assembly of each backend. In lines, headers included, the three backends hold 52006, 12508 and 8423.
 
 ## How a port plugs in
 

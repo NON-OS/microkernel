@@ -7,11 +7,11 @@ Start here to see what the NONOS kernel does in ring 0, what it leaves to [capsu
 NONOS is a [capability](../overview/glossary-boot-root-record.md#capability) microkernel written in Rust. The kernel is the one program that runs in ring 0, and it keeps to these jobs:
 
 - It takes over from the bootloader at `_start`, a few lines of assembly that call `kernel_entry` with a pointer to the [boot handoff](../overview/glossary-amnesic-boot.md#boot-handoff) structure (`src/arch/x86_64/asm/start.S:10-45`, `src/nonos_main.rs:50-95`).
-- It owns physical memory, page tables and every process's address space.
+- It owns physical memory, page tables and the address space of every process.
 - It schedules processes and threads on every CPU.
 - It verifies a capsule before it runs, then creates the process with the [capability word](../overview/glossary-boot-root-record.md#capability-word) its signed [manifest](../overview/glossary-linux-personality.md#manifest) and its spawn site allow. The spawn site is the code that asks for the capsule: its [kernel mirror](../overview/glossary-hardware-broker.md#kernel-mirror) for a capsule built into the image, or the caller of `MkCapsuleLoad` for one installed later ([Processes and capsule spawn](processes-and-spawn.md#where-capsules-come-from)).
 - It routes IPC messages between [inboxes](../overview/glossary-hardware-broker.md#inbox) and checks who may send to whom.
-- It checks the caller's [capability token](../overview/glossary-boot-root-record.md#capability-token) on every system call it knows.
+- It checks the caller [capability token](../overview/glossary-boot-root-record.md#capability-token) on every system call it knows.
 - It hands devices to [driver capsules](../overview/glossary-dma-pool.md#driver-capsule) through the [hardware broker](../overview/glossary-hardware-broker.md#hardware-broker): claims, register windows, DMA buffers, port I/O and interrupts, each revocable.
 - It reads the ACPI tables, scans PCI, and brings up the [IOMMU](../overview/glossary-hardware-broker.md#iommu) where there is one it drives.
 - It keeps time, writes the kernel log, and stops the machine cleanly on a fatal error.
@@ -20,7 +20,7 @@ NONOS is a [capability](../overview/glossary-boot-root-record.md#capability) mic
 
 - Device drivers run as ring 3 capsules: disks, network cards, Wi-Fi, USB, input, audio and the GPU. The kernel side of each, under `src/hardware`, is its spawn site and an IPC client. What stays in ring 0 is platform code: the PCI scan and the virtio-rng entropy probe, `virtio_rng`, in `src/drivers` (`src/drivers/mod.rs:17-27`), the [TPM](../overview/glossary-stark-proof.md#tpm) transport under `src/security/tpm`, the [serial console](../overview/glossary-rollback-index.md#serial-console) under `src/sys/serial`, and the interrupt controllers, clocks and ACPI power button under `src/arch`.
 - Services run as capsules too: the network stack, the file system service, crypto, the keyring. `src/services` keeps only capability bits in `caps`, liveness state in `lifecycle` and the [endpoint](../overview/glossary-dma-pool.md#endpoint) registry (`src/services/mod.rs:17-26`). The kernel is often a client of those services: the hash, cipher, HMAC, HKDF and X25519 system calls are sent on to the `crypto` capsule over IPC by `round_trip` (`src/security/crypto_capsule/client/transport.rs:38-54`). One store stays in ring 0: the encrypted [data volume](../overview/glossary-claim-epoch.md#data-volume), in `src/fs`, as [Architecture](../overview/architecture-kernel-in-ring.md#kernel-in-ring-0) says.
-- The kernel does not speak the Linux system call ABI. A Linux program's calls reach a supervising capsule, which answers them; unknown numbers from any other process get `ENOSYS` from `syscall_handler` (`src/arch/x86_64/syscall/manager/entry.rs:38-53`).
+- The kernel does not speak the Linux system call ABI. The calls of a Linux program reach a supervising capsule, which answers them; unknown numbers from any other process get `ENOSYS` from `syscall_handler` (`src/arch/x86_64/syscall/manager/entry.rs:38-53`).
 - Only x86_64 is a release target. A build for any other architecture, aarch64 and riscv64 included, stops at `compile_error` unless it turns on the `nonos-arch-preview` feature (`src/lib.rs:28-35`).
 
 ```mermaid
@@ -32,11 +32,11 @@ flowchart TD
     K -->|messages, device grants| D
 ```
 
-An app capsule reaches a service capsule, and a service reaches a driver capsule, only through the kernel's IPC. A device is held by the one driver capsule that claimed it. The pages below describe each part.
+An app capsule reaches a service capsule, and a service reaches a driver capsule, only through the IPC of the kernel. A device is held by the one driver capsule that claimed it. The pages below describe each part.
 
 ## Kernel pages
 
-Read them in order for the whole story, from the bootloader's jump to a fatal stop, or go straight to the part you need.
+Read them in order for the whole story, from the jump of the bootloader to a fatal stop, or go straight to the part you need.
 
 ### Boot and memory
 

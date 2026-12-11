@@ -31,7 +31,7 @@ The TOML is not the source of truth. Nothing generates Rust from it; `build.rs` 
 | Battery, debug | 2 | `MBAT`, `MDBG` | Kernel |
 | **Total** | **196** | | |
 
-The router's own domains split them as 180 `Mk`, 12 crypto, 3 admin and 1 graphics; the 169 second-stage `SYS_*` constants are spread over seven files in `src/syscall/microkernel/numbers/` (acpi, data, foreign, hardware, ipc_process, session, trust).
+The domains of the router split them as 180 `Mk`, 12 crypto, 3 admin and 1 graphics; the 169 second-stage `SYS_*` constants are spread over seven files in `src/syscall/microkernel/numbers/` (acpi, data, foreign, hardware, ipc_process, session, trust).
 
 ## How one call is checked
 
@@ -48,9 +48,9 @@ flowchart LR
 
 1. `SyscallNumber::from_u64` decodes the tag (`src/arch/x86_64/syscall/manager/entry.rs:38`). An unknown number from a supervised guest is parked for its supervisor (`src/arch/x86_64/syscall/manager/entry.rs:49`); otherwise it is `ENOSYS`.
 2. A guest naming a native number is refused (`src/arch/x86_64/syscall/manager/entry.rs:60`).
-3. `Capability::resolve` runs the resolver (`src/syscall/contract/dispatch.rs:32`). The resolver checks the caller's token: its MAC only under the feature `nonos-syscall-token-mac-every-call` (`src/syscall/contract/resolver/check_token.rs:27`; by default the MAC is checked once, when the token is installed), its expiry (`src/syscall/contract/resolver/check_token.rs:30`), its revocation (`src/syscall/contract/resolver/check_token.rs:33`), the boot-session nonce, the ASID binding and the revocation epoch, and finally one bit in a per-token allowlist (`src/syscall/contract/resolver/check_syscall.rs:28`).
+3. `Capability::resolve` runs the resolver (`src/syscall/contract/dispatch.rs:32`). The resolver checks the caller token: its MAC only under the feature `nonos-syscall-token-mac-every-call` (`src/syscall/contract/resolver/check_token.rs:27`; by default the MAC is checked once, when the token is installed), its expiry (`src/syscall/contract/resolver/check_token.rs:30`), its revocation (`src/syscall/contract/resolver/check_token.rs:33`), the boot-session nonce, the ASID binding and the revocation epoch, and finally one bit in a per-token allowlist (`src/syscall/contract/resolver/check_syscall.rs:28`).
 4. The allowlist is not the capability word. When a token is published, `derive` evaluates the capability table once for every registry slot (`src/syscall/contract/allowlist/derive.rs:31`, `src/syscall/contract/cap_table/mod.rs:38`) and stores the answers as two bitmaps, one for ordinary callers and one for launchers. At call time only the bit is read.
-5. On refusal the call returns `EPERM`. A call outside the capsule's signed `declared_caps` envelope ends the process with `SIGSYS` (`src/syscall/contract/dispatch.rs:61`).
+5. On refusal the call returns `EPERM`. A call outside the capsule signed `declared_caps` envelope ends the process with `SIGSYS` (`src/syscall/contract/dispatch.rs:61`).
 
 Some handlers check again on their own: `MkKill` needs `ProcessControl` or `Admin` to end a process that is not its child (`src/syscall/microkernel/kill.rs:48`), `MkCapGrant` needs `Admin` (`src/syscall/contract/cap_table/mk_ipc.rs:61`) and then every granted bit.
 
@@ -70,7 +70,7 @@ There is no native `sigaction`, `sigprocmask` or `sigreturn` system call. `MkKil
 
 These families do work in ring 0 that is service logic:
 
-- **Crypto.** Hash, AEAD, HMAC, HKDF and X25519 are serialised by the kernel and round-tripped to the crypto capsule over the kernel's own client transport (`src/security/crypto_capsule/client/transport.rs:23`) while the caller blocks. Keccak-256 is computed in ring 0 (`src/syscall/dispatch/crypto/keccak/handler.rs:42`).
+- **Crypto.** Hash, AEAD, HMAC, HKDF and X25519 are serialised by the kernel and round-tripped to the crypto capsule over the client transport of the kernel (`src/security/crypto_capsule/client/transport.rs:23`) while the caller blocks. Keccak-256 is computed in ring 0 (`src/syscall/dispatch/crypto/keccak/handler.rs:42`).
 - **Storage.** The encrypted data volume (`src/syscall/microkernel/data/`) and raw store sectors.
 - **Trust and install.** Capsule verification, local signing and verification, install sources, app install and launch, prover jobs.
 - **Process manager.** Process statistics (`MPST`, eight `procstat*.rs` files), capability listings, log tail, boot census, a terminal table, process stdout and stdin.

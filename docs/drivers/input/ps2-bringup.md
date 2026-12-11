@@ -45,13 +45,13 @@ flowchart TD
    it, and sleeps 1 ms rather than 100 ms between passes while either port
    is polled (`Driver::polled`,
    `userland/capsule_driver_ps2_input/src/setup/driver.rs`). A keystroke that lands while
-   the mouse's reply is awaited is dropped and counted, as nothing serves the
+   the reply of the mouse is awaited is dropped and counted, as nothing serves the
    keyboard yet.
 5. If the mouse step fails, turn the aux port back off and restore the keyboard,
    so a port with nothing behind it does not stream bytes for ever. The keyboard
    keeps working (`disable_aux`,
    `userland/capsule_driver_ps2_input/src/setup/sequence.rs:56-64`).
-6. Open both lines and serve `driver.ps2_kbd0`. The serve loop's first pass sets
+6. Open both lines and serve `driver.ps2_kbd0`. The first pass of the serve loop sets
    the lock LEDs, whatever firmware left lit.
 
 If a claim, the port grant or the keyboard step fails, the attempt fails. After

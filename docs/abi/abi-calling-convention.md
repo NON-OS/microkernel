@@ -19,10 +19,10 @@ cutting it down (`src/syscall/microkernel/narrow.rs:17-35`). Three calls do not:
 (`src/syscall/microkernel/dispatch/process.rs:69`), and `sys_futex_wait` its
 expected value (`src/syscall/microkernel/dispatch/process.rs:78`).
 
-On x86_64 the entry stub's own header gives the convention: `rax` holds the
+On x86_64 the header of the entry stub gives the convention: `rax` holds the
 number and `r10` the fourth argument, because the CPU overwrites `rcx`
 (`src/arch/x86_64/asm/syscall.S:1-4`). The `syscall` instruction clobbers `rcx`
-and `r11`, and the stub restores the caller's `rdi`, `rsi` and `rdx` before it
+and `r11`, and the stub restores the caller `rdi`, `rsi` and `rdx` before it
 returns (`src/arch/x86_64/asm/syscall.S:109-116`). `setup_fmask` masks IF, TF,
 DF and AC on entry (`src/arch/x86_64/syscall/msr.rs:108-111`). `syscall_handler`
 sends a number it does not know to `redirect`, which hands the call of a
@@ -48,7 +48,7 @@ has a foreign redirect.
 
 Only on x86_64 do both user-side paths trap. `raw_syscall` in `nonos_abi`
 returns -38 without trapping on any other architecture
-(`userland/nonos_abi/src/raw.rs:41-52`). The libc's `raw` traps with `svc #0` on
+(`userland/nonos_abi/src/raw.rs:41-52`). The libc `raw` traps with `svc #0` on
 aarch64 (`userland/libc/src/syscall/raw/aarch64.rs:33-58`), and its fallback
 `raw` returns -38 on riscv64
 (`userland/libc/src/syscall/raw/fallback.rs:16-27`). No user code in this tree

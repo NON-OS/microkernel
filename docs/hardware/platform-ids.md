@@ -9,19 +9,19 @@ Checked against the drivers on 27 October 2026, by how each matches:
 | Function | How NONOS matches it | Every platform below claimed? |
 |---|---|---|
 | xHCI (PCH, SoC, AMD FCH and PROM21, Thunderbolt/USB4 TCSS) | class 0c/03/30, any vendor (`capsule_driver_xhci`, broker scope) | Yes |
-| HD Audio | class 04/03 from any vendor, 04/01 from Intel (`capsule_driver_hda`) | Yes for the codec path. Intel 04/03/80 is claimed as 04/03; a DSP-only machine's microphones need SOF, which NONOS does not have |
+| HD Audio | class 04/03 from any vendor, 04/01 from Intel (`capsule_driver_hda`) | Yes for the codec path. Intel 04/03/80 is claimed as 04/03; the microphones of a DSP-only machine need SOF, which NONOS does not have |
 | SATA AHCI | class 01/06, any vendor (`capsule_driver_ahci`) | Yes |
 | NVMe | class 01/08/02, any vendor (`capsule_driver_nvme`) | Yes |
-| Intel LPSS I2C | id table with each family's clock (`capsule_driver_i2c_pci`, `src/hardware/inventory/i2c_host.rs`) | Yes, Cannon Lake to Lunar Lake since 27 October 2026; others through the unlisted gate |
+| Intel LPSS I2C | id table with the clock of each family (`capsule_driver_i2c_pci`, `src/hardware/inventory/i2c_host.rs`) | Yes, Cannon Lake to Lunar Lake since 27 October 2026; others through the unlisted gate |
 | AMD DesignWare I2C | ACPI AMDI0010 | Yes |
 | SMBus | Intel class 0c/05 with an I/O BAR (`capsule_driver_smbus`) | Intel yes; AMD FCH 1022:790b no |
-| Intel VMD | kernel id table, Linux's `vmd` ids (`src/drivers/pci/vmd/domain/ids.rs`) | Yes, but for 28c1; never run on a VMD machine |
+| Intel VMD | kernel id table, Linux `vmd` ids (`src/drivers/pci/vmd/domain/ids.rs`) | Yes, but for 28c1; never run on a VMD machine |
 | AMD ACP | none | No |
 | Intel Touch Host Controller (Lunar Lake a848/a84a) | none | No |
 
 ## How to read this
 
-- **What a source proves.** When a cell cites a Linux driver, that driver's id table or its comments name the id and the platform. When a cell cites only [pci.ids][ids], the id exists and has that name in the community database, but no driver table ties it to a platform. Where the name in pci.ids and the name in Linux disagree, the row says so.
+- **What a source proves.** When a cell cites a Linux driver, that driver id table or its comments name the id and the platform. When a cell cites only [pci.ids][ids], the id exists and has that name in the community database, but no driver table ties it to a platform. Where the name in pci.ids and the name in Linux disagree, the row says so.
 - **UNVERIFIED** marks any id or platform mapping could not be confirmed in a primary source.
 - **Class codes** are base/sub/prog-if:
   - xHCI is `0c/03/30`.

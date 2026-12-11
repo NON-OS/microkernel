@@ -29,7 +29,7 @@ The driver takes vendor 0x10EC, device 0x8139, PCI class network, subclass Ether
 
 ### Tests
 
-`rtl8139_proofs` checks the receive ring walk: every read lands at the wrapped offset and a frame copy never leaves the caller's buffer, whatever length the device writes. Kani harnesses for it sit in `userland/rtl8139_proofs/src/kani_proofs/`; the flake check does not run them. The flake check `proofs-rtl8139_proofs` passed with 15 tests on 0.9.2; with the receive batch tests it runs 20.
+`rtl8139_proofs` checks the receive ring walk: every read lands at the wrapped offset and a frame copy never leaves the buffer of the caller, whatever length the device writes. Kani harnesses for it sit in `userland/rtl8139_proofs/src/kani_proofs/`; the flake check does not run them. The flake check `proofs-rtl8139_proofs` passed with 15 tests on 0.9.2; with the receive batch tests it runs 20.
 
 ## See also
 

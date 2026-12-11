@@ -31,7 +31,7 @@ Downloads for an install go over
 `userland/nonos_route_link/src/pick.rs:49-63`), except a model the person asks
 to download direct, with `qwen get --direct` or `d` on its Marketplace card
 (`DIRECT_WORD` in `userland/capsule_model_fetch/src/get/run.rs:42`). The
-wallet's chain reads never go direct (`private_only` in
+the chain of the wallet reads never go direct (`private_only` in
 `userland/nonos_route_link/src/pick.rs:86-100`). No image this release builds
 asks a time server: net.ntp, which would ask only under Direct, is not started
 on any release image (`spawn_ntp` in
@@ -44,10 +44,10 @@ and Tor transports are built](../security/anonymity-transports.md) says what
 
 ### Someone who takes the machine while it is off
 
-A live boot's data volume was only in RAM, and it fades with the power: the wipe
+The data volume of a live boot was only in RAM, and it fades with the power: the wipe
 before a restart does not reach it. On an installed disk the data volume holds
 only sealed sectors. The package store beside it is not encrypted, so the files
-kept there, setup's answers among them, can be read from the disk, apart from
+kept there, setup answers among them, can be read from the disk, apart from
 records their capsule sealed (`append` in
 `userland/capsule_vfs/src/blk/store_write.rs:39-84`). The TPM derives the volume
 key from a seed it never releases and the current boot [PCRs](glossary-linux-personality.md#pcr),

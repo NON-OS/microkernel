@@ -21,12 +21,12 @@ flowchart LR
 5. [First boot](first-boot.md). Answer the thirteen steps of setup. Amnesic keeps nothing; Install opens the installer, which carries your answers to the disk it writes.
 6. [Install to disk](install-to-disk.md). Choose a disk and type its confirmation word. The installer lays out the whole disk, writes the boot files, the [store](../overview/glossary-linux-personality.md#store) and the partition table, and reads back every sector it wrote. Then boot the installed disk.
 7. [Update](update.md). Move an installed system to a newer release.
-8. [Recovery](recovery.md). Boot with no network and no setup, to read an installed system's files or start over.
+8. [Recovery](recovery.md). Boot with no network and no setup, to read the files of an installed system or start over.
 9. [Troubleshooting](troubleshooting.md). What each refusal and error message means, and how to collect logs.
 
 ## What to expect
 
-- The stick boots [amnesic](../overview/glossary-amnesic-boot.md#amnesic): nothing reaches the machine's own disks unless you choose to install.
+- The stick boots [amnesic](../overview/glossary-amnesic-boot.md#amnesic): nothing reaches the disks of the machine unless you choose to install.
 - Installing replaces everything on one whole disk, the one you name. NONOS does not share a disk with another system, and the installer is not a secure wipe.
 - A disk installed by 0.9.3 or later can be updated in place and keeps its data volume ([Update](update.md)). A disk made before 0.9.3 is installed over, and that erases it.
 - Firmware with [Secure Boot](../overview/glossary-rollback-index.md#secure-boot) on starts the loader only if it trusts the NONOS db certificate, so expect to turn Secure Boot off and boot Standard ([Requirements](requirements.md#secure-boot-and-the-tpm)).

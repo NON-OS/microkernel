@@ -25,7 +25,7 @@ key. Explained in [The seal](../build/seal.md). Code:
 ## Secure Boot
 
 The UEFI firmware feature that starts only a loader whose signature the
-firmware's signature database, db, trusts. The Hardened boot entry needs it on,
+the signature database of firmware, db, trusts. The Hardened boot entry needs it on,
 with a platform key and a db; the hardened and airgapped build profiles, built
 with the `production` loader policy, are described in `tools/nix/config.nix` as
 refusing to start without Secure Boot and a TPM. When the seal has the NONOS db
@@ -37,7 +37,7 @@ key it signs `BOOTX64.EFI` with that key alone, and a release seal of a
 
 ## Serial console
 
-The kernel's main log, a UART that takes its tagged lines: on x86_64 the 16550
+The main log of the kernel, a UART that takes its tagged lines: on x86_64 the 16550
 at I/O port 0x3F8, set to 115200 8N1, and on aarch64 the PL011. With no UART
 present the output is dropped and the boot goes on; a capsule may write to it
 only with the Debug capability, which a spawn grants only in an image built with

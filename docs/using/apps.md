@@ -12,7 +12,7 @@ Each is a [capsule](../overview/glossary-boot-root-record.md#capsule) with a til
 | Calculator | `app.calculator` | `0x1819` | Nothing |
 | Processes | `app.process_manager` | `0x2001819` | Nothing |
 
-The required capabilities make up each app's [capability word](../overview/glossary-boot-root-record.md#capability-word). All three hold CoreExec, IPC, Memory, GraphicsDisplayQuery and GraphicsSurfaceCreate. Editor adds FileSystem, which the [file store](../overview/glossary-dma-pool.md#file-store) requires of every caller. Processes adds ProcessControl, which lets it read every field of every row of the process table and end other processes. None of them holds Network. An image built with `capsule-serial-debug` (standard, qemu and dev, not hardened or air-gapped) also grants each app Debug, its optional capability `0x100`, so it can write log lines to the serial console.
+The required capabilities make up each app [capability word](../overview/glossary-boot-root-record.md#capability-word). All three hold CoreExec, IPC, Memory, GraphicsDisplayQuery and GraphicsSurfaceCreate. Editor adds FileSystem, which the [file store](../overview/glossary-dma-pool.md#file-store) requires of every caller. Processes adds ProcessControl, which lets it read every field of every row of the process table and end other processes. None of them holds Network. An image built with `capsule-serial-debug` (standard, qemu and dev, not hardened or air-gapped) also grants each app Debug, its optional capability `0x100`, so it can write log lines to the serial console.
 
 First-boot setup can turn Editor and Calculator off. Processes has no switch. A click on an app that setup turned off shows a notice ending `turned off at setup`. The other dock apps are on [The desktop](desktop.md).
 
@@ -27,7 +27,7 @@ To open a file, use any of these. A file that is already open in a tab is brough
 - In Editor, `Ctrl+O` asks for a path, `Ctrl+P` finds a file by part of its name, and `Ctrl+B` shows the file tree of the whole store.
 - The Home screen, second on the activity bar at the left, lists every file in the store and the last 8 files this window opened.
 
-The status bar names the language from the file's extension: Rust, C, C++, Python, JavaScript, TypeScript, Go, Shell, TOML, JSON, YAML, HTML, CSS, Java, Kotlin, Ruby, PHP, Lua or SQL. All of these are coloured by one shared lexer, not a grammar per language: `//`, `#` and `--` comments, `/* */` blocks, strings, numbers and one common set of keywords. Markdown and any other extension are shown as plain text.
+The status bar names the language from the extension of the file: Rust, C, C++, Python, JavaScript, TypeScript, Go, Shell, TOML, JSON, YAML, HTML, CSS, Java, Kotlin, Ruby, PHP, Lua or SQL. All of these are coloured by one shared lexer, not a grammar per language: `//`, `#` and `--` comments, `/* */` blocks, strings, numbers and one common set of keywords. Markdown and any other extension are shown as plain text.
 
 ### Editor keys
 
@@ -57,17 +57,17 @@ Help, then Keyboard Shortcuts, opens this list as a document. The `editor_proofs
 
 `Ctrl+S` writes the document to its own path. A new document, or `Ctrl+Shift+S`, asks for a path first. Saving over a different file that already exists asks once more: `a file with that name exists: Enter again replaces it`.
 
-Save writes the text alone. Headings are text, a leading `#`, so they are saved. Bold, italic, underline, strike, colour, font, size and alignment from the ribbon stay beside the text in the window's memory, and the status line says so: `saved the text; formatting goes out with Export (.docx, .pdf, .md)`.
+Save writes the text alone. Headings are text, a leading `#`, so they are saved. Bold, italic, underline, strike, colour, font, size and alignment from the ribbon stay beside the text in the memory of the window, and the status line says so: `saved the text; formatting goes out with Export (.docx, .pdf, .md)`.
 
 `Ctrl+E` exports. Type a path that ends in `.md`, `.docx` or `.pdf`. Any other ending is refused with `export needs .md, .docx or .pdf`. Export writes out the formatting that Save leaves behind, and Markdown as far as Markdown can say it. A finished export says `exported`. Export does not ask before it replaces a file that is already at that path.
 
-Save does not reach the disk. Editor writes into the file store, which holds every file in memory, and it never asks the store to keep one. The Terminal's `keep` cannot keep a file Editor created either, because only the process that created a file may keep it. A file you save in Editor is gone at power off, even on a NONOS installed to a disk. [Files](files.md) says what is kept, and how.
+Save does not reach the disk. Editor writes into the file store, which holds every file in memory, and it never asks the store to keep one. The Terminal `keep` cannot keep a file Editor created either, because only the process that created a file may keep it. A file you save in Editor is gone at power off, even on a NONOS installed to a disk. [Files](files.md) says what is kept, and how.
 
 ### Closing and deleting
 
 - On a tab with unsaved changes, the first `Ctrl+W` or close says `unsaved changes: close again to discard them, Ctrl+S to save`. A second close discards them.
-- The window's close button does the same for the whole window: `unsaved changes: close the window again to discard them`.
-- `Delete` in the file tree's right-click menu acts at once, without asking. On a folder it removes everything inside. There is no trash.
+- The close button of the window does the same for the whole window: `unsaved changes: close the window again to discard them`.
+- `Delete` in the file tree right-click menu acts at once, without asking. On a folder it removes everything inside. There is no trash.
 
 ### Editor limits
 
@@ -90,7 +90,7 @@ Save does not reach the disk. Editor writes into the file store, which holds eve
 | `save failed: the file could not be made there; check the folder exists` | The store would not open the file at that path: a missing folder, a folder of that name, a read-only place such as `/capsules`, or no free file slot. |
 | `save failed: the file store is full; delete files to make room` | The store ran out of room while writing, at one of the limits listed on [Files](files.md). |
 
-The table lists what a save can reach. Every failure to open the file at a path comes back from the store's client as one reason, so a folder of that name says `could not be made there`, not the editor's `a folder has that name`. An export that fails says the same things, starting `export failed:`.
+The table lists what a save can reach. Every failure to open the file at a path comes back from the client of the store as one reason, so a folder of that name says `could not be made there`, not the editor `a folder has that name`. An export that fails says the same things, starting `export failed:`.
 
 ## Calculator
 
@@ -169,13 +169,13 @@ flowchart TD
     kill --> deny["denied by the kernel"]
 ```
 
-The window asks the kernel to end the process with SIGTERM. The kernel accepts SIGINT, SIGTERM and SIGKILL and tears the process down at once for each, with no handler run, so there is no gentler way and no separate force quit. Without ProcessControl or Admin, the kernel lets a process end only its own children and the Linux guests it supervises. The status strip then shows the kernel's answer:
+The window asks the kernel to end the process with SIGTERM. The kernel accepts SIGINT, SIGTERM and SIGKILL and tears the process down at once for each, with no handler run, so there is no gentler way and no separate force quit. Without ProcessControl or Admin, the kernel lets a process end only its own children and the Linux guests it supervises. The status strip then shows the answer of the kernel:
 
 - `ended`: the process is gone, or had already gone.
 - `denied by the kernel: no authority over that process`.
 - `the kernel refused the request as invalid`, or `the kernel refused to end it`.
 
-Processes refuses, before it asks the kernel, to end the processes the desktop and the kernel's services stand on: `init`, `login`, `keyring`, `entropy_pool`, `crypto_pool`, `policy`, `input_router`, `vfs_pool`, `net.core`, `compositor`, `wm` and `desktop_shell`. It refuses to end its own window too. For these the inspector shows `Protected: cannot be ended here` where the button would be, and `k` says `protected: a core system process or this window cannot be ended here`. No app is on the list, and neither are other Processes windows.
+Processes refuses, before it asks the kernel, to end the processes the desktop and the services of the kernel stand on: `init`, `login`, `keyring`, `entropy_pool`, `crypto_pool`, `policy`, `input_router`, `vfs_pool`, `net.core`, `compositor`, `wm` and `desktop_shell`. It refuses to end its own window too. For these the inspector shows `Protected: cannot be ended here` where the button would be, and `k` says `protected: a core system process or this window cannot be ended here`. No app is on the list, and neither are other Processes windows.
 
 ### What the status strip says
 
@@ -196,13 +196,13 @@ Image Viewer and Clock are in no image that a build profile makes: no profile tu
 The desktop still names Image Viewer, so you can meet it:
 
 - The Launchpad has an `Image Viewer` tile, and a click on a picture on the desk (`.png`, `.jpg`, `.jpeg`, `.bmp`, `.gif`) asks for it. The kernel has no window it can open for `app.image_viewer` and answers ENOENT, so the notice reads `Image Viewer is not running; it has one window`. If setup turned the Media apps off, it reads `Image Viewer turned off at setup` instead.
-- Files hands a picture to the desktop for Image Viewer, and when that fails it opens the picture in its own preview pane and says `that app could not be started; showing a preview`. The pane shows a picture's bytes as a hexdump, as it does for any file with a zero byte, or more than 30% unprintable bytes, in its first 1024 bytes.
+- Files hands a picture to the desktop for Image Viewer, and when that fails it opens the picture in its own preview pane and says `that app could not be started; showing a preview`. The pane shows a picture bytes as a hexdump, as it does for any file with a zero byte, or more than 30% unprintable bytes, in its first 1024 bytes.
 
 Clock has no tile anywhere, so nothing leads to it. The date and time on the menu bar are drawn by the desktop shell itself.
 
 ## Where this comes from
 
-- The four apps: the app set `microkernel-desktop-offline` in `Cargo.toml`, and the profiles in `tools/nix/config.nix`. Capability words: `CAPSULE_REQUIRED_CAPS` and `CAPSULE_OPTIONAL_CAPS` in each app's `Capsule.mk`. Debug on serial builds: `serial_debug_cap` in `src/capabilities/serial_debug.rs`. FileSystem asked of every caller: `userland/capsule_vfs/src/server/fs_gate.rs`. ProcessControl sees every field: `sees_all` in `src/syscall/microkernel/procstat_redact.rs`. Setup switches: `OPTIONAL` in `userland/policy_proto/src/apps/table.rs`.
+- The four apps: the app set `microkernel-desktop-offline` in `Cargo.toml`, and the profiles in `tools/nix/config.nix`. Capability words: `CAPSULE_REQUIRED_CAPS` and `CAPSULE_OPTIONAL_CAPS` in each app `Capsule.mk`. Debug on serial builds: `serial_debug_cap` in `src/capabilities/serial_debug.rs`. FileSystem asked of every caller: `userland/capsule_vfs/src/server/fs_gate.rs`. ProcessControl sees every field: `sees_all` in `src/syscall/microkernel/procstat_redact.rs`. Setup switches: `OPTIONAL` in `userland/policy_proto/src/apps/table.rs`.
 - Editor: code view and colours, `mode_for_path` in `userland/capsule_text_editor/src/editor/mode.rs`. Last 8 files: `MRU_CAP` in `userland/capsule_text_editor/src/editor/home/mru.rs`. An open file comes to the front: `open_path` at `userland/capsule_text_editor/src/editor/ws_open.rs:32-36`. Language names: `language_name` in `userland/capsule_text_editor/src/editor/language.rs`. One shared lexer: `classify` in `userland/capsule_text_editor/src/editor/highlight.rs`.
 - Editor keys: the checked list, `SHORTCUTS` in `userland/capsule_text_editor/src/editor/info_text.rs`. What `Esc` does: `dismiss` in `userland/capsule_text_editor/src/editor/dismiss.rs`.
 - Saving and exporting: Save writes the text alone, `write_to` at `userland/capsule_text_editor/src/editor/ctrl_save.rs:44-67`. Export endings: `render` at `userland/capsule_text_editor/src/editor/ctrl_export.rs:44-55`. What Export writes: `ABOUT` in `userland/capsule_text_editor/src/editor/info_text.rs`. Editor makes no `persist` call anywhere in `userland/capsule_text_editor/src`. Only the creator may keep a file: `persistable` in `userland/capsule_vfs/src/store/fdtable/persist.rs`.
@@ -212,9 +212,9 @@ Clock has no tile anywhere, so nothing leads to it. The date and time on the men
 - Calculator: modes, `MODES` in `userland/capsule_calculator/src/calc/mode.rs`. Fixed point: `FRAC` at `userland/capsule_calculator/src/calc/fixed.rs:19-20`. Digits after the point, where the shift is one place too many: `decimal_digits_typed` at `userland/capsule_calculator/src/calc/actions/digit.rs:47-58`. Scientific functions: `apply` in `userland/capsule_calculator/src/calc/sci/apply.rs`. Factorial: `factorial` in `userland/capsule_calculator/src/calc/sci/factorial.rs`. Programmer word: `BITS` in `userland/capsule_calculator/src/calc/prog/mask.rs`. Unit groups: `CATEGORIES` in `userland/capsule_calculator/src/calc/convert/units.rs`. History: `CAP` at `userland/capsule_calculator/src/calc/history/ring.rs:20`.
 - Calculator keys: letter case, `classify` at `userland/capsule_calculator/src/calc/event/key_classifier.rs:32-65`.
 - Calculator errors and limits: the three errors, `error_text` at `userland/capsule_calculator/src/calc/format/error_text.rs:23-30`. Paste as keys: `keys_for` in `userland/capsule_calculator/src/calc/paste.rs`.
-- Processes: `Ctrl+Alt+Esc` from any window, `bring_process_manager` in `userland/capsule_desktop_shell/src/server/handlers/escape_chord.rs`. Once a second: `on_tick` keeps the app skeleton's default `tick_interval_ms` of 1000 ms, `userland/capsule_process_manager/src/pm/app.rs:47-55` and `userland/app_skeleton/src/app/behavior.rs:31-33`. Screens: `SCREENS` in `userland/capsule_process_manager/src/pm/state/screen.rs`.
+- Processes: `Ctrl+Alt+Esc` from any window, `bring_process_manager` in `userland/capsule_desktop_shell/src/server/handlers/escape_chord.rs`. Once a second: `on_tick` keeps the app skeleton default `tick_interval_ms` of 1000 ms, `userland/capsule_process_manager/src/pm/app.rs:47-55` and `userland/app_skeleton/src/app/behavior.rs:31-33`. Screens: `SCREENS` in `userland/capsule_process_manager/src/pm/state/screen.rs`.
 - Processes keys: the key table in `userland/capsule_process_manager/src/pm/ui/keys_table.rs`.
-- Ending a process: two presses, `end_selected` at `userland/capsule_process_manager/src/pm/state/kill.rs:39-58`. End Process sends `MkKill` with `SIGTERM`: `userland/capsule_process_manager/src/pm/state/types.rs:31-34`. Who may end what: `sys_kill` at `src/syscall/microkernel/kill.rs:26-62`. The kernel's answer: `kill_note` at `userland/capsule_process_manager/src/pm/state/notes.rs:69-76`. Protected processes: `CRITICAL` at `userland/capsule_process_manager/src/pm/critical.rs:21-34`.
+- Ending a process: two presses, `end_selected` at `userland/capsule_process_manager/src/pm/state/kill.rs:39-58`. End Process sends `MkKill` with `SIGTERM`: `userland/capsule_process_manager/src/pm/state/types.rs:31-34`. Who may end what: `sys_kill` at `src/syscall/microkernel/kill.rs:26-62`. The answer of the kernel: `kill_note` at `userland/capsule_process_manager/src/pm/state/notes.rs:69-76`. Protected processes: `CRITICAL` at `userland/capsule_process_manager/src/pm/critical.rs:21-34`.
 - What the status strip says: findings, `evaluate` in `userland/capsule_process_manager/src/pm/security/monitor.rs`. Watched services: `SERVICES` in `userland/capsule_process_manager/src/pm/security/watchlist.rs`. Empty table: `empty_table` in `userland/capsule_process_manager/src/pm/state/notes.rs`. Process limit: `MAX_PROCS` in `userland/capsule_process_manager/src/pm/state/types.rs`. Readings kept: `SAMPLES` in `userland/capsule_process_manager/src/pm/state/samples.rs`.
 - Image Viewer and Clock: no profile turns them on, `Cargo.toml` and `tools/nix/config.nix`. Code: `userland/capsule_image_viewer` and `userland/capsule_clock`. No window for `app.image_viewer`: `PendingApp::named` at `src/userspace/init/instance_spawn/named.rs:23-41`. The notice: `not_opened` at `userland/capsule_desktop_shell/src/state/says.rs:46-51`. Preview fallback: `open_selected` in `userland/capsule_file_manager/src/fm/event_open.rs`. Hexdump test: `is_binary` in `userland/capsule_file_manager/src/fm/preview_is_binary.rs`. Menu bar clock: `userland/capsule_desktop_shell/src/render/topbar/status.rs`.
 

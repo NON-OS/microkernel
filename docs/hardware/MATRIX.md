@@ -4,17 +4,17 @@ Look up your chips here to see whether NONOS 0.9.3 drives them, how far, and wha
 
 ## How to read it
 
-Find your machine's ids first: [Reporting a machine](report.md#read-the-ids-on-another-operating-system) shows how to read them with `lspci` and `lsusb`. Then find the row for each chip. Each row has one of four states:
+Find your machine ids first: [Reporting a machine](report.md#read-the-ids-on-another-operating-system) shows how to read them with `lspci` and `lsusb`. Then find the row for each chip. Each row has one of four states:
 
 - Works: the 0.9.3 image carries the whole path for this device.
 - Partial: part of the path is there; the row says what is missing.
 - Refused: the kernel or the driver finds the device and declines it, for the reason the row gives. Where the refusal reaches the boot log or Settings, the row says so.
-- Not supported: no driver for it in the 0.9.3 image. Some of these have driver source and passing [proof crates](../overview/glossary-peer-list.md#proof-crate) in the tree, but no image builds them: they have no kernel feature and no place in the boot's spawn plan. The USB Ethernet drivers among them could not reach an adapter either, since the [held endpoint](../overview/glossary-hardware-broker.md#held-endpoint) `driver.xhci0` takes requests only from the USB HID and storage drivers (`HELD`, `src/services/registry/held_table.rs:20-32`).
+- Not supported: no driver for it in the 0.9.3 image. Some of these have driver source and passing [proof crates](../overview/glossary-peer-list.md#proof-crate) in the tree, but no image builds them: they have no kernel feature and no place in the spawn plan of the boot. The USB Ethernet drivers among them could not reach an adapter either, since the [held endpoint](../overview/glossary-hardware-broker.md#held-endpoint) `driver.xhci0` takes requests only from the USB HID and storage drivers (`HELD`, `src/services/registry/held_table.rs:20-32`).
 
 How verified:
 
-- Proof crate: host tests that compile the shipping driver source against a model of the device. The number is the test count of its flake check at commit bff12b97, and the check passes unless the row says otherwise.
-- QEMU: a QEMU run in the tree attaches this device: `make boot` (`devices`, `tools/nonos_qemu/machine.py:91-100`), CI's boot smoke, or the `mk/10-qemu.mk` and `mk/40-run.mk` targets. No boot log from this commit is recorded here.
+- Proof crate: host tests that compile the shipping driver source against a model of the device. The number is the test count of its flake check, and the check passes unless the row says otherwise.
+- QEMU: a QEMU run in the tree attaches this device: `make boot` (`devices`, `tools/nonos_qemu/machine.py:91-100`), the boot of CI smoke, or the `mk/10-qemu.mk` and `mk/40-run.mk` targets. No boot log from this commit is recorded here.
 - Real hardware: the one report this release has. Works on an x86_64 laptop (Intel Gemini Lake, 8 GB), maintainer hardware report, 6 October 2026; the image commit was not recorded. It covers Wi-Fi on Realtek RTL8821CE (scan, join, DHCP, DNS, browser traffic), the local Qwen model offline, the Linux programs sh, python3, sqlite3 and john, the installer writing to an internal NVMe disk and booting from it, the I2C-HID touchpad on Intel LPSS, the PS/2 keyboard with its layouts, Intel HD Audio, the power button and the volume keys. Nothing else in this matrix has been run on real hardware for this release.
 
 Reports since 0.9.2, for the 0.9.3 image:
@@ -25,7 +25,7 @@ Reports since 0.9.2, for the 0.9.3 image:
 | KVM, QEMU 7.2 q35, `-cpu host`, OVMF, 8 GiB | the G run , local run | ICH9 AHCI (8086:2922) with nothing attached exits 3, "controller present, nothing behind it to serve"; with a SATA disk on `ide.0` it serves it (`[ahci] serving port 0`) | local report, 28 Oct |
 | the same KVM machine | an NVMe target (`-device nvme`) | the installer lists the NVMe disk and writes it | local report, 28 Oct |
 | the same KVM machine | the stick on virtio-blk, then on usb-storage on qemu-xhci | the stick boots and the install flow passes | local report, 28 Oct |
-| QEMU TCG q35 | dev image of main | default machine and the e1000e, igb, e1000 and RTL8139 lanes each lease; every Wi-Fi driver stays out with its card absent | [evidence](../release-evidence/0.9.3/boot-ad2a58a01/README.md) |
+| QEMU TCG q35 | dev image of main | default machine and the e1000e, igb, e1000 and RTL8139 lanes each lease; every Wi-Fi driver stays out with its card absent | [evidence](../release-evidence/0.9.3/boot/README.md) |
 
 No other Wi-Fi card (Intel, RTL8822CE, RTL8852BE, MediaTek) has run on real hardware yet; their rows say host-proven.
 

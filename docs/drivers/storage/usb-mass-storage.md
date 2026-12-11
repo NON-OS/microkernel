@@ -4,7 +4,7 @@ How NONOS reads and writes USB sticks and USB disks through `driver.usb_msc0`, a
 
 ## What it binds
 
-`driver.usb_msc0` binds a USB interface of class 08h (mass storage), subclass 06h (SCSI transparent) and protocol 50h, the Bulk-Only Transport, with one bulk IN and one bulk OUT endpoint (`userland/capsule_driver_usb_msc/src/descriptors/visitor.rs:43-52`, `PROTOCOL_BULK_ONLY`). USB Attached SCSI (UAS) is not implemented in this release, so a device that offers only UAS is not served. The driver reads the SuperSpeed endpoint companion, so a USB 3 device's burst size reaches the controller (`userland/capsule_driver_usb_msc/src/descriptors/visitor.rs:71-93`, `visit_companion`).
+`driver.usb_msc0` binds a USB interface of class 08h (mass storage), subclass 06h (SCSI transparent) and protocol 50h, the Bulk-Only Transport, with one bulk IN and one bulk OUT endpoint (`userland/capsule_driver_usb_msc/src/descriptors/visitor.rs:43-52`, `PROTOCOL_BULK_ONLY`). USB Attached SCSI (UAS) is not implemented in this release, so a device that offers only UAS is not served. The driver reads the SuperSpeed endpoint companion, so the burst size of a USB 3 device reaches the controller (`userland/capsule_driver_usb_msc/src/descriptors/visitor.rs:71-93`, `visit_companion`).
 
 ## Where it sits
 
@@ -59,11 +59,11 @@ Two habits of real devices that the Bulk-Only specification does not allow are a
 
 ## Access
 
-The driver serves service [endpoint](../../overview/glossary-dma-pool.md#endpoint) 4224 (`userland/capsule_driver_usb_msc/Capsule.mk:13`, `CAPSULE_SERVICE_ENDPOINT`), a [held endpoint](../../overview/glossary-hardware-broker.md#held-endpoint) that no capsule may send to (`src/services/registry/held_table.rs:30`, `driver.usb_msc0`). The driver makes the same check itself: its block surface answers the kernel's client alone, which arrives as sender pid 0. Every other sender gets `E_ACCES`, so the medium is written only through the kernel block layer (`userland/capsule_driver_usb_msc/src/server/handlers/block.rs:17-43`, `E_ACCES`). The installer therefore cannot install to a USB disk: its block client knows only the NVMe, SATA and virtio-blk drivers; see [Storage drivers](README.md#the-installers-disk-list).
+The driver serves service [endpoint](../../overview/glossary-dma-pool.md#endpoint) 4224 (`userland/capsule_driver_usb_msc/Capsule.mk:13`, `CAPSULE_SERVICE_ENDPOINT`), a [held endpoint](../../overview/glossary-hardware-broker.md#held-endpoint) that no capsule may send to (`src/services/registry/held_table.rs:30`, `driver.usb_msc0`). The driver makes the same check itself: its block surface answers the client of the kernel alone, which arrives as sender pid 0. Every other sender gets `E_ACCES`, so the medium is written only through the kernel block layer (`userland/capsule_driver_usb_msc/src/server/handlers/block.rs:17-43`, `E_ACCES`). The installer therefore cannot install to a USB disk: its block client knows only the NVMe, SATA and virtio-blk drivers; see [Storage drivers](README.md#the-installers-disk-list).
 
 When a stick carries NONOS, the block layer asks it before any internal disk, so a live boot keeps its state on the stick; see [Storage drivers](README.md#how-a-disk-becomes-the-nonos-disk).
 
-The driver holds no Debug capability and writes nothing to the [serial console](../../overview/glossary-rollback-index.md#serial-console) (`src/userspace/capsule_driver_usb_msc/spawn.rs:51-53`, `requested_caps`). The kernel says where the driver's search stands instead, in one `[USB-MSC]` line read from the driver's state reply (`src/hardware/usb_msc_capsule/report.rs:18-38`, `report_line`).
+The driver holds no Debug capability and writes nothing to the [serial console](../../overview/glossary-rollback-index.md#serial-console) (`src/userspace/capsule_driver_usb_msc/spawn.rs:51-53`, `requested_caps`). The kernel says where the search of the driver stands instead, in one `[USB-MSC]` line read from the state reply of the driver (`src/hardware/usb_msc_capsule/report.rs:18-38`, `report_line`).
 
 ## How it was verified
 

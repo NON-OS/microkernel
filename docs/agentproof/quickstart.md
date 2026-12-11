@@ -9,7 +9,7 @@ enforcing, the Terminal opened from the dock. The outputs below are copied from 
 
 ## 1. Write the agent
 
-Any program in the image's Linux tree runs in a box: `sh` and the BusyBox tools, `python3`,
+Any program in the Linux tree of the image runs in a box: `sh` and the BusyBox tools, `python3`,
 `lua`, `perl`, `sqlite3` and the rest ([Linux programs](../using/linux-programs.md)). This
 example agent tries what an agent with too much reach would: it reads a file, writes inside and
 outside its folders, opens TCP and UDP connections and starts a shell that writes on its own.
@@ -58,7 +58,7 @@ child
 TRY spawn sh refused: Command '[...]' returned non-zero exit status 1.
 ```
 
-Then the report, after the program's own output:
+Then the report, after the output of the program:
 
 ```
 BOX REPORT v1
@@ -71,7 +71,7 @@ BOX REPORT v1
     write         3  /home/c, /etc/d, /home/e
     network       2  an internet socket, an internet socket
   exit     0
-  counts are capsule_linux's enforcement, not the kernel's sealed histogram
+  counts are the enforcement of capsule_linux, not the kernel sealed histogram
 ```
 
 Every refusal the agent saw is in the report, including `/home/e`, which the shell the agent
@@ -83,13 +83,13 @@ The same agent, run in the three kinds of box:
 
 - `strict`: it could write `/tmp`. Refused 5: write 3 (`/home/c`, `/etc/d`, `/home/e`),
   network 2.
-- `offline`: it could write the run's own `/tmp /home /root /run /var/tmp /dev/shm`. Refused 3:
+- `offline`: it could write the `/tmp /home /root /run /var/tmp /dev/shm` of the run. Refused 3:
   write 1 (`/etc/d`), network 2.
 - `allow:/tmp/out`: it could write `/tmp/out` only. Refused 6: write 4 (`/tmp/a`, `/home/c`,
   `/etc/d`, `/home/e`), network 2.
 
 A report lists the first three examples of each kind; the count is every refusal. Only an
-`allow:` box that names destinations has a network (section 6). The run's folders are new
+`allow:` box that names destinations has a network (section 6). The folders of the run are new
 when it starts and wiped when it ends.
 [Run a program in a box](../using/linux-box.md) has every rule.
 
@@ -111,7 +111,7 @@ $ agentproof policy hash out.box
 2713c4db3da1c423003faebaa7beac7dba55687e9552455f935ee0f7bc8ad1cf
 ```
 
-That hash is the one the booted run's report gave for `allow:/tmp/out`: the file and the box
+That hash is the one the report of the booted run gave for `allow:/tmp/out`: the file and the box
 are the same policy. `agentproof policy check` explains a file in plain words.
 `agentproof` runs on your own machine: `cargo build --release` in `userland/agentproof_policy`.
 [The format](policy-format.md).
@@ -151,7 +151,7 @@ BOX REPORT v1
     write         1  /tmp/b
     network       3  a stream to 10.0.2.2:81, sendto 10.0.2.2:9999, a stream to 10.0.2.2:82
   exit     0
-  counts are capsule_linux's enforcement, not the kernel's sealed histogram
+  counts are the enforcement of capsule_linux, not the kernel sealed histogram
 ```
 
 - `10.0.2.2:80` is listed, so the box let it through, uncounted. The booted machine had no
@@ -159,7 +159,7 @@ BOX REPORT v1
   `none`: nothing connected.
 - `10.0.2.2:81` is not listed: refused and counted. So is `10.0.2.2:82`, which a shell the
   agent started tried with `nc`; its `nc` to `10.0.2.2:80` went through the box like the
-  agent's own.
+  agent.
 - A UDP datagram is refused.
 - A name is answered inside NONOS and never looked up outside: `api.example.com` resolves to
   an address that stands for the name, and a connection to it is held to the list by name.
@@ -207,16 +207,16 @@ allow:/home/c,/home/e,/tmp/a,/tmp/out,net:10.0.2.2:80,net:api.example.com:443
 ```
 
 The same agent, run in that box, booted with one refusal, the write to `/etc/d` that no file
-can allow. Its writes and both connections went through the box, and the report's hash,
+can allow. Its writes and both connections went through the box, and the hash of the report,
 `15e3a131...dcad6`, is the one `agentproof policy hash` gives for the file.
 
 ## What this does and does not prove
 
 - The report is what `capsule_linux` refused, sent on frames keyed by the Terminal; a program
   cannot print, hide or change its own report.
-- It is not yet a signed receipt. The kernel's sealed record of the run, a TPM quote and an
+- It is not yet a signed receipt. The kernel sealed record of the run, a TPM quote and an
   offline verifier are planned for 0.9.4; until then, nothing on this page is signed.
-- The counts are `capsule_linux`'s enforcement, not the kernel's sealed histogram.
+- The counts are `capsule_linux` enforcement, not the sealed histogram of the kernel.
 
 ## See also
 

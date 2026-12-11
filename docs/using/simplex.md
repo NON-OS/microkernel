@@ -3,38 +3,38 @@
 First draft, 2026-10-27. SimpleX Chat is a messenger with no user identifiers: no phone number, no account name and no ID that a server can tie your contacts together by. On NØNOS it comes in two parts:
 
 - **The NØNOS SimpleX app** is a native window app, with no network of its own.
-- **SimpleX Chat core** is SimpleX's own `simplex-chat` v7.0.3 program. It runs in a Linux box with no window, and the app drives it over its local API.
+- **SimpleX Chat core** is the `simplex-chat` v7 of SimpleX.0.3 program. It runs in a Linux box with no window, and the app drives it over its local API.
 
-**Listed now: the terminal client.** `linux.kali.nonos-simplex-chat`, "SimpleX Chat (terminal)", is in the Marketplace today. It is the same `simplex-chat` v7.0.3 release binary, run as SimpleX's own terminal chat, in the box TTY FILES_HOME NET_ANON. How to install it is [below](#install-it-now). *host-tested* (the listing and its content)
+**Listed now: the terminal client.** `linux.kali.nonos-simplex-chat`, "SimpleX Chat (terminal)", is in the Marketplace today. It is the same `simplex-chat` v7.0.3 release binary, run as the terminal chat of SimpleX, in the box TTY FILES_HOME NET_ANON. How to install it is [below](#install-it-now). *host-tested* (the listing and its content)
 
 The core, for the app, is meant to be listed in one of two ways:
 
-- **Primary.** `linux.nonos-simplex-chat`: one static (musl) program, built from SimpleX's source at the v7.0.3 release commit on the project's machine, and pinned by BLAKE3. *design* (the build is in progress)
+- **Primary.** `linux.nonos-simplex-chat`: one static (musl) program, built from the source of SimpleX at the v7.0.3 release commit on the machine of the project, and pinned by BLAKE3. *design* (the build is in progress)
 - **Fallback.** The glibc release binary SimpleX publishes, with the Debian libraries it needs, in the box FILES_HOME NET_ANON NET_LISTEN_LO. Today that binary is listed only as the terminal client above, under the id `linux.kali.nonos-simplex-chat`. The rest of the "What you install" section describes this binary.
 
 Each claim is marked with how far it has been checked, as in [Privacy apps](privacy-apps.md): **booted**, **host-tested** or **design**. Nothing on this page is booted yet.
 
 ## Install it now
 
-In the Marketplace's Linux tab, choose "SimpleX Chat (terminal)" and install it. From the Terminal:
+In the Linux tab of the Marketplace, choose "SimpleX Chat (terminal)" and install it. From the Terminal:
 
 ```
 market install linux.kali.nonos-simplex-chat
 ```
 
-It installs into the Debian family's tree, with its nine pinned libraries (below). Then open it from the Marketplace (`o`). It runs in the Terminal, as SimpleX's terminal chat: you type `/c` to connect, `@name message` to send, and `/help` for the rest. *design* (not booted)
+It installs into the tree of the Debian family, with its nine pinned libraries (below). Then open it from the Marketplace (`o`). It runs in the Terminal, as the terminal chat of SimpleX: you type `/c` to connect, `@name message` to send, and `/help` for the rest. *design* (not booted)
 
-**The first run.** It has no profile yet, so it needs a display name. It asks for one at the prompt (`display name:`), or you start it with `--user-display-name <name>` to skip the question. The listing's own options are only its network's (below). *design*
+**The first run.** It has no profile yet, so it needs a display name. It asks for one at the prompt (`display name:`), or you start it with `--user-display-name <name>` to skip the question. The options of the listing are only its network (below). *design*
 
-**Its network.** It starts with `--socks-proxy=127.0.0.1:9050 --host-mode=public`, the listing's options, so it reaches its relays as the SimpleX window does. An option you give of the same name replaces the listed one. See [How it reaches SimpleX servers](#how-it-reaches-simplex-servers).
+**Its network.** It starts with `--socks-proxy=127.0.0.1:9050 --host-mode=public`, the options of the listing, so it reaches its relays as the SimpleX window does. An option you give of the same name replaces the listed one. See [How it reaches SimpleX servers](#how-it-reaches-simplex-servers).
 
-**On a development boot.** The content is served by the host relay, `tools/nonos-mirror-relay --content <dir>`, where `<dir>` holds `de9dbf3a….tar`, the content tar `tools/nonos-source-asset … --package-out <dir>` writes ([the development mirror](../build/dev-mirror.md)). **On a release image.** The 0.9.3 release lists it from the NØNOS package mirror, `http://mirror.nonos.software/linux/<blake3>.tar`, plain HTTP fetched over the Anyone network that release joined, and over Tor in images built since. The listing's signature pins the content's BLAKE3, so the transport adds no trust. *host-tested* (the mirror serves the pinned bytes)
+**On a development boot.** The content is served by the host relay, `tools/nonos-mirror-relay --content <dir>`, where `<dir>` holds `de9dbf3a….tar`, the content tar `tools/nonos-source-asset … --package-out <dir>` writes ([the development mirror](../build/dev-mirror.md)). **On a release image.** The 0.9.3 release lists it from the NØNOS package mirror, `http://mirror.nonos.software/linux/<blake3>.tar`, plain HTTP fetched over the Anyone network that release joined, and over Tor in images built since. The signature of the listing pins the BLAKE3 of the content, so the transport adds no trust. *host-tested* (the mirror serves the pinned bytes)
 
 ## What you install
 
-- **The binary.** `simplex-chat-ubuntu-22_04-x86_64` from SimpleX's v7.0.3 release. It is pinned by sha256 `5afb1d25…2e77` and by BLAKE3. That sha256 is the one SimpleX's `_sha256sums` gives it, and that file is signed by SimpleX's release key `BBDF 7BDA D154 8B16 836A F5B9 D53B DFD1 53C3 66BA` ([the catalogue](../userland/marketplace-catalogue.md#upstreams-own-release-binary)). *host-tested*
-- **Its libraries.** It is built for glibc, so it runs in the Debian family's tree. It brings nine pinned Kali packages, each held to its SHA-256: libc6, libgcc-s1, gcc-16-base, libc-gconv-modules-extra, libgmp10, libssl3t64, libzstd1, zlib1g and openssl-provider-legacy. *host-tested* (the closure and the libraries the binary names); *design* (the install on a device)
-- **Its box.** The terminal listing gets a terminal (TTY), its own home (FILES_HOME) and outbound streams over the anonymity network only (NET_ANON). The core, for the app, would trade the terminal for a listener on its own loopback (NET_LISTEN_LO). Neither gets a window or any of your other files. *host-tested* (the listing's policy); *design* (the run)
+- **The binary.** `simplex-chat-ubuntu-22_04-x86_64` from the v7.0.3 release of SimpleX. It is pinned by sha256 `5afb1d25…2e77` and by BLAKE3. That sha256 is the one SimpleX `_sha256sums` gives it, and that file is signed by SimpleX release key `BBDF 7BDA D154 8B16 836A F5B9 D53B DFD1 53C3 66BA` ([the catalogue](../userland/marketplace-catalogue.md#upstreams-own-release-binary)). *host-tested*
+- **Its libraries.** It is built for glibc, so it runs in the tree of the Debian family. It brings nine pinned Kali packages, each held to its SHA-256: libc6, libgcc-s1, gcc-16-base, libc-gconv-modules-extra, libgmp10, libssl3t64, libzstd1, zlib1g and openssl-provider-legacy. *host-tested* (the closure and the libraries the binary names); *design* (the install on a device)
+- **Its box.** The terminal listing gets a terminal (TTY), its own home (FILES_HOME) and outbound streams over the anonymity network only (NET_ANON). The core, for the app, would trade the terminal for a listener on its own loopback (NET_LISTEN_LO). Neither gets a window or any of your other files. *host-tested* (the listing policy); *design* (the run)
 
 ## Create a profile
 
@@ -42,7 +42,7 @@ The first time it starts, the core has no profile. The app starts it with `--use
 
 - **The display name.** Your contacts see it when you connect. It stays on this machine, and you can change it later (`/_profile`).
 - **Profiles.** A profile has no identifier a server sees: each contact is reached through queues of its own.
-- **Bots.** If you run the core yourself, `--create-bot-display-name` makes a bot profile instead. That is SimpleX's [bot API](https://github.com/simplex-chat/simplex-chat/blob/stable/bots/README.md).
+- **Bots.** If you run the core yourself, `--create-bot-display-name` makes a bot profile instead. That is SimpleX [bot API](https://github.com/simplex-chat/simplex-chat/blob/stable/bots/README.md).
 
 ## Connect to a contact
 
@@ -55,14 +55,14 @@ When both sides have joined, the core reports `contactConnected`. After that, me
 
 ## Where your messages are
 
-- **The database.** The core keeps everything in two SQLite files in its home: `/root/.simplex/simplex_v1_chat.db`, the profile, contacts and messages, and `/root/.simplex/simplex_v1_agent.db`, the connection keys. These are simplex-chat's defaults (`-d` changes the prefix). *design*
+- **The database.** The core keeps everything in two SQLite files in its home: `/root/.simplex/simplex_v1_chat.db`, the profile, contacts and messages, and `/root/.simplex/simplex_v1_agent.db`, the connection keys. These are the defaults of simplex-chat (`-d` changes the prefix). *design*
 - **Files.** Files you receive go where the app tells the core (`--files-folder`). By default that is inside the same home. *design*
-- **Who can read it.** No other Linux program sees this home. The files are not encrypted by SimpleX unless a database passphrase is set (SimpleX's `--key`, or the app's own setting). The home itself is on NØNOS's sealed volume only when it is kept (below).
+- **Who can read it.** No other Linux program sees this home. The files are not encrypted by SimpleX unless a database passphrase is set (SimpleX `--key`, or the setting of the app). The home itself is on the sealed volume of NØNOS only when it is kept (below).
 
 ## A live session or a kept home
 
 - **Live, the default.** A home lasts until the machine powers off. Turn it off and the profile, contacts and messages are gone, and so are the keys: nobody can read them later, including you. *booted* for homes in general (age and git, [Privacy apps](privacy-apps.md)); *design* for SimpleX.
-- **Kept.** On a machine installed to disk, with keeping chosen at setup, the home is kept across reboots, sealed under this machine's key (kept homes). A write is kept once the core's fsync returns, which SQLite does on each commit. *design*: kept homes are not in yet.
+- **Kept.** On a machine installed to disk, with keeping chosen at setup, the home is kept across reboots, sealed under the key of this machine (kept homes). A write is kept once the fsync returns of the core, which SQLite does on each commit. *design*: kept homes are not in yet.
 - **The size limit.** A kept home holds 16 MiB and 128 names in 0.9.3. A busy profile, or received files, can pass that. Keep files out of the home, or expect the app to say when the home is full. *design*
 
 The app should show which one you have, live or kept, before you create a profile.
@@ -72,20 +72,20 @@ The app should show which one you have, live or kept, before you create a profil
 Messages travel through SMP relays. The core never connects to one directly.
 
 - **Tor or Nym only.** NET_ANON is the only network the box has. Its streams leave over Tor, or over Nym when that is the network chosen, never directly, and a failure on one never falls back to another. A name it looks up travels to the exit, and only the exit resolves it ([Privacy apps](privacy-apps.md#what-every-networked-app-here-shares)). *design*
-- **SimpleX's own protections still apply.** Private message routing (`--smp-proxy`) means your relay does not learn whose relay you send to. Each queue is end-to-end encrypted.
+- **the protections still apply of SimpleX.** Private message routing (`--smp-proxy`) means your relay does not learn whose relay you send to. Each queue is end-to-end encrypted.
 
-**Through the SOCKS endpoint.** The SimpleX window's first command to the core is `/network socks=on host-mode=public timeout=15`. The core then reaches each relay through the SOCKS endpoint every NET_ANON box has at `127.0.0.1:9050`, which carries the stream over Tor by name.
+**Through the SOCKS endpoint.** the first command of the SimpleX window to the core is `/network socks=on host-mode=public timeout=15`. The core then reaches each relay through the SOCKS endpoint every NET_ANON box has at `127.0.0.1:9050`, which carries the stream over Tor by name.
 
-- **Public names, not `.onion`.** `socks=on` alone makes the core pick each preset relay's `.onion` host. Those are Tor onion services, which no exit reaches and which the Nym mixnet cannot reach at all, so `host-mode=public` keeps the relay's public name, which either network reaches.
+- **Public names, not `.onion`.** `socks=on` alone makes the core pick each preset relay `.onion` host. Those are Tor onion services, which no exit reaches and which the Nym mixnet cannot reach at all, so `host-mode=public` keeps the public name of the relay, which either network reaches.
 - **Port 443 for preset relays.** simplex-chat v7.0.3 dials a relay under `simplex.im` or `simplexonflux.com` that names no port on 443 (`smp-web-port-servers=preset`, its default). Every exit drawn for the web takes 443, so messaging through preset relays does not need an exit that lets 5223 out. A relay named with its own port, or one outside those domains, is still dialled on that port, 5223 for most.
-- **A port no exit takes fails at once.** If no exit in the consensus lets a relay's port out, the connect is refused at once with network unreachable, and the window shows the core's error. It does not wait 45 s.
+- **A port no exit takes fails at once.** If no exit in the consensus lets the port of a relay out, the connect is refused at once with network unreachable, and the window shows the error of the core. It does not wait 45 s.
 - **Credentials.** The core sends a SOCKS username and password (RFC 1929) to ask for a separate circuit per profile and per connection. The endpoint takes them and lets them go: they choose no circuit and are not kept or logged. net.anon still spreads streams over its circuits.
 - **timeout=15** is the TCP timeout simplex-chat itself uses with a SOCKS proxy.
 
-The terminal listing (`linux.kali.nonos-simplex-chat`) is told the same by its listed options, `--socks-proxy=127.0.0.1:9050 --host-mode=public`, signed in its release's policy; with a SOCKS proxy simplex-chat takes 15 s as its TCP timeout itself. Started without them, as before, it looked each relay's name up itself, which no guest can, and `/c` failed with `Temporary failure in name resolution` (seen on a development boot). *host-tested* (the endpoint's SOCKS, the window's command and the listing's options); *design*: a message sent on a device.
+The terminal listing (`linux.kali.nonos-simplex-chat`) is told the same by its listed options, `--socks-proxy=127.0.0.1:9050 --host-mode=public`, signed in the policy of its release; with a SOCKS proxy simplex-chat takes 15 s as its TCP timeout itself. Started without them, as before, it looked the name of each relay up itself, which no guest can, and `/c` failed with `Temporary failure in name resolution` (seen on a development boot). *host-tested* (the endpoint SOCKS, the window command and the listing options); *design*: a message sent on a device.
 
 ## What the core does not do
 
 - **No window.** The app is the window, and the core has no display.
-- **Its API is the app's alone.** The core's WebSocket API has no authentication of its own. It listens only on its box's loopback, which no other box or capsule can reach today. A design that lets exactly the SimpleX app reach it, and nothing else, exists and is not in this release. *design*
+- **Its API is the app alone.** the WebSocket API of the core has no authentication of its own. It listens only on the loopback of its box, which no other box or capsule can reach today. A design that lets exactly the SimpleX app reach it, and nothing else, exists and is not in this release. *design*
 - **No clear net.** See above.

@@ -1,7 +1,7 @@
 # Code style: UI copy
 
 What a person reads on a NØNOS screen follows the Voice rules in
-the UI identity rules, and `nonos-ci/check-ui-copy.py` holds every window's
+the UI identity rules, and `nonos-ci/check-ui-copy.py` holds every window
 strings to the parts of them a machine can check. It runs in the `static-abi`
 flake check, with its self-test.
 
@@ -22,7 +22,7 @@ starting with `[`, is a log and not copy.
 - **An exclamation mark** ending a word. `n!`, a single lower-case token, is
   not copy.
 - **Title Case:** three or more words each capitalised. A proper name in the
-  script's `PROPER` list, such as a font's, is exempt.
+  script `PROPER` list, such as those of a font, is exempt.
 
 Each refusal names the file, the line and the string. Fix the string. The
 rules have no list of exceptions.

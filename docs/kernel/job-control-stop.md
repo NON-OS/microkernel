@@ -31,7 +31,7 @@ own personality. This call is for native children only.
 ## Why the existing kernel functions cannot be exposed as they are
 
 `suspend_process` (`src/process/core/suspend.rs:35-80`) was written for a
-single CPU, and it captures the target's registers at the moment it is called.
+single CPU, and it captures the registers of the target at the moment it is called.
 That is wrong in three ways on the SMP kernel we ship:
 
 1. **The target is running on another CPU.** The function records the last
@@ -74,7 +74,7 @@ A stopped process keeps its scheduling state. Stopped is a separate flag on
 the process control block, beside its state, never a value of the state
 itself.
 
-- **`stop`** sets the flag on every member of the target's thread group
+- **`stop`** sets the flag on every member of the target thread group
   (`thread_group_id`, as `src/process/exit/teardown.rs:63` gathers them).
   For each member:
   - If it is Ready, it leaves the run queue.
@@ -90,7 +90,7 @@ itself.
 
   The caller sleeps between checks, as `MkWait` does (`sleep_until` and
   then `yield_now`). It never spins, and never waits with interrupts off.
-  When the caller and the target share one CPU, the caller's sleep is what
+  When the caller and the target share one CPU, the sleep of the caller is what
   lets the target be switched out.
 
   The wait has a hard limit. The target leaves its CPU at its next
@@ -110,7 +110,7 @@ itself.
   things:
   - **Inheritance.** `spawn_thread_in` and `spawn_thread_parked`
     (`src/process/core/table/thread_spawn.rs:37-44`) copy the creating
-    thread's flag into the new thread under the creator's state lock,
+    the flag of the thread into the new thread under the state lock of the creator,
     before the new thread can be queued. A thread made by a flagged
     creator is born stopped.
   - **The re-walk.** A creator that was not yet flagged when it made the
@@ -135,7 +135,7 @@ itself.
 
   A wake that lands between clearing the flag and queueing could otherwise
   queue the member twice. Both guards apply:
-  - `continue` holds the member's state lock across both steps. It clears
+  - `continue` holds the state lock of the member across both steps. It clears
     the flag and, if the member is Ready, queues it, all under the one
     lock. `wake_process` queues only when the flag is clear, under the
     same lock.
@@ -154,7 +154,7 @@ itself.
   `reparent_orphans` continues every stopped member as it re-parents it,
   under the same rule as `continue`, and the child runs on as any other
   orphan does today. Tearing it down with its parent is the other choice,
-  but that would make a stopped child the only kind of child a parent's
+  but that would make a stopped child the only kind of child a parent
   exit ends.
 
 ### As built (branch `kernel-job-control`)
@@ -171,7 +171,7 @@ text above in four places:
    unchanged. A wake while stopped queues the member as it always did.
    The member stays queued but is never claimed, and nothing can be queued
    twice. Continue only clears the flag and wakes an idle CPU. This is what
-   the Lean model's `flag_change_keeps_state` says: the flag is the only
+   the Lean model `flag_change_keeps_state` says: the flag is the only
    thing that changes.
 2. **`run_on` is gated too.** A preempted thread with nothing else to run
    used to run on through `run_on`
@@ -182,15 +182,15 @@ text above in four places:
    whatever else is picked, and halts between picks, until `claim` hands
    the thread back after a continue.
 3. **"Not running" means not in state Running.** The stop waits until no
-   member is Running, not until no CPU's `cpu_running` names it. A CPU
-   waiting in `wait_out_stop` still holds the stopped thread's stack but
+   member is Running, not until no CPU `cpu_running` names it. A CPU
+   waiting in `wait_out_stop` still holds the stack of the stopped thread but
    runs none of its code. A check on `cpu_running` would wait on such a
    CPU until the time limit.
-4. **A target in the caller's own thread group is refused.** A thread's
+4. **A target in the thread group of the caller is refused.** A thread
    parent is the thread that created it. Without this, a thread could stop
    its own group, itself included, with nothing left to continue it.
    `authorize` answers `ERRNO_PERM`, the same as for any pid that is not
-   the caller's child.
+   the child of the caller.
 
 The flag is kept general so other callers can use it, as the workbench
 design does for pause and resume:
@@ -219,25 +219,25 @@ asked for. A shell racing its own `fg` gets an answer, not an error. A stop
 whose wait reaches its limit returns `ERRNO_AGAIN`; the job is flagged, and
 calling stop again finishes it.
 
-**Who may call it.** Only the target's parent: `get_parent_pid(target) ==
+**Who may call it.** the parent of Only the target: `get_parent_pid(target) ==
 caller`, the same baseline `MkKill` uses.
 
 - No capability widens it. ProcessControl and Admin do not apply, because
-  job control is a parent's business, not a supervisor's.
-- A target that is a foreign guest's thread (`foreign::supervisor_of(target)`
+  job control is the business of a parent, not those of a supervisor.
+- A target that is the thread of a foreign guest (`foreign::supervisor_of(target)`
   is set) gets `ERRNO_PERM`, so the personality stays the only authority
   over its guests.
 - The parent check runs first, before anything about the target is
-  looked at. A pid that is not the caller's own child gets `ERRNO_PERM`,
+  looked at. A pid that is not the child of the caller gets `ERRNO_PERM`,
   whether it never existed, was reaped, or belongs to someone else. That
   single answer is what makes the call useless for probing which pids
   exist. The one other answer an ended target can get is `0`, for a zombie
-  that is still the caller's child, and a parent already knows its own
+  that is still the child of the caller, and a parent already knows its own
   children. This is the line `MkKill` draws.
 
 **The capability table.** It is gated as `MkKill` and `MkWait` are, by
 `caps.can_ipc()` (`src/syscall/contract/cap_table/mk_ipc.rs:39-40`). No new
-capability bit is added and no capsule's grant changes. A process that may
+capability bit is added and the grant changes of no capsule. A process that may
 already end its child may also pause it.
 
 **What it does not do.** It does not:
@@ -270,7 +270,7 @@ The second adds the call:
 | `src/syscall/dispatch/router/microkernel_ops/` | the route |
 | `src/syscall/microkernel/job_decide.rs` (new) | a pure `decide(caller, pid, op, facts) -> Result<Act, Errno>` holding every argument, parent and foreign check, with the kernel facts it reads passed in, so it can be extracted and proved on its own |
 | `src/syscall/microkernel/job.rs` (new) | reads the facts, calls `decide`, then `process::job::{stop, cont}` |
-| `src/process/core/table/thread_spawn.rs` | a new thread inherits its creator's flag under the creator's state lock |
+| `src/process/core/table/thread_spawn.rs` | a new thread inherits the flag of its creator under the state lock of the creator |
 | `src/process/job.rs` (new) | `set_stopped`, `clear_stopped`, `for_each_in_group`, the reschedule interrupt, the sleeping wait for no member running, and the re-walk until nothing new is flagged |
 | process control block | `stopped: AtomicBool` |
 | `src/process/scheduler/selection/claim.rs` | refuse to claim a stopped process, under the state lock |
@@ -295,7 +295,7 @@ The second adds the call:
   - a wake racing `continue`, where the member is queued once;
   - the caller and the target on one CPU;
   - a zombie target, which gets `0`; a reaped one, a pid that never
-    existed and another process's child, which all get `ERRNO_PERM`;
+    existed and the child of another process, which all get `ERRNO_PERM`;
   - a member that never leaves its CPU before the limit, where the call
     returns `ERRNO_AGAIN` with the flag still set and a second stop
     finishes it;
@@ -318,7 +318,7 @@ The second adds the call:
   - a Kani harness: `add_to_run_queue` is idempotent;
   - a Kani harness: a thread created by a flagged creator is flagged;
   - a Kani harness: `decide` answers a zombie child `0`, and answers every
-    pid that is not the caller's child with the same `ERRNO_PERM`;
+    pid that is not the child of the caller with the same `ERRNO_PERM`;
   - a Kani harness: the re-walk ends;
   - the Lean model already built by the verification session,
     `formal/Formal/Cap/Job.lean` (staging branch `formal/job-control-model`,
@@ -327,12 +327,12 @@ The second adds the call:
     - `flag_change_keeps_state`: stop and continue touch no scheduling,
       capability or IPC state;
     - `stopped_never_queued`: a stopped thread is on no run queue. Together
-      with `claim`'s precondition, this means a stopped thread takes no
+      with `claim` precondition, this means a stopped thread takes no
       step;
     - `queued_at_most_once`: whatever wake races a continue, a thread is
       queued at most once;
     - `ready_unstopped_queued`: a wake held during a stop is not lost;
-    - `job_authorized`: only a thread's parent changes its flag, and only
+    - `job_authorized`: the parent of only a thread changes its flag, and only
       for a native thread;
     - `base_reachable`: every existing capability theorem still holds;
   - `decide` in a file of its own (`src/syscall/microkernel/job_decide.rs`),
@@ -342,7 +342,7 @@ The second adds the call:
   - the cap-table extraction (`tools/extraction/regen.py --only cap_table`)
     regenerated and checked.
 - **Zero holes:** no new capability, no widened check, and nothing reaches
-  a process other than the caller's own native child.
+  a process other than the native child of the caller.
 
 ## Settled in review
 
@@ -355,7 +355,7 @@ The second adds the call:
    its own. The TCB review found that nothing calls any of it. So it is
    deleted in a commit of its own, branch `kernel-drop-dead-suspend`,
    which goes further than either review asked.
-3. **Ended pids.** The TCB review asked for `MkKill`'s answers, and the
+3. **Ended pids.** The TCB review asked for `MkKill` answers, and the
    verification review for a single answer that cannot be used to probe.
-   They agree: every pid that is not the caller's child gets the same
-   `ERRNO_PERM`, and only the caller's own zombie child gets `0`.
+   They agree: every pid that is not the child of the caller gets the same
+   `ERRNO_PERM`, and the zombie child of only the caller gets `0`.

@@ -23,7 +23,7 @@ Part of [NONOS documentation](README.md).
 - [Shipping an app](userland/shipping-an-app.md): the steps from an app crate to
   a signed image and a tile on the dock and the Launchpad.
 - [Design system](userland/design-system/README.md): the theme colours, widgets
-  and display scale every app draws with, and how the person's theme reaches
+  and display scale every app draws with, and how the person theme reaches
   every app.
 - [Building an app with the toolkit](userland/design-system/building-an-app.md):
   one real screen, the Clock, from logical rects to widgets, hover, theme and
@@ -50,7 +50,7 @@ Part of [NONOS documentation](README.md).
   QEMU.
 - [Toolchain](build/toolchain.md): setting up a build machine, and the pinned
   version of every tool.
-- [The Nix flake](build/nix-flake.md): the flake's inputs, packages, apps, shell
+- [The Nix flake](build/nix-flake.md): the flake inputs, packages, apps, shell
   and checks.
 - [Make targets](build/make-targets.md): every `make` target and the options a
   QEMU boot takes.

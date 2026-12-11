@@ -6,13 +6,13 @@ Part of [Threat model](threat-model.md).
 
 - A capsule, an app or a Linux program that tries to reach past its capability
   word.
-- A device that tries DMA outside its capsule's grants, where a VT-d unit in
+- A device that tries DMA outside the grants of its capsule, where a VT-d unit in
   service covers it.
 - An observer on the network path, for connections made under Nym or Tor.
 - Someone who reads the disk of a machine that is off.
 - A capsule changed after it was signed and enrolled.
 - A kernel changed after it was signed and enrolled, a loader changed after it
-  was enrolled that still hands the kernel the TPM's event log, and an older
+  was enrolled that still hands the kernel the TPM event log, and an older
   signed kernel put back on a machine whose TPM holds the rollback floor.
 
 ## Out of scope
@@ -24,7 +24,7 @@ Part of [Threat model](threat-model.md).
   `nonos-bootloader/src/boot/crypto/rollback/floor.rs:52-58`), or on one whose
   TPM was cleared, which starts the floor again at 0.
 - A changed loader on a machine with no TPM, or one that hands the kernel no TCG
-  log: the kernel's check of it then rests on the loader's own word (`decide` in
+  log: the kernel check of it then rests on the word of the loader (`decide` in
   `src/security/boot/loader_check/run.rs:34-55`).
 - A whole image sealed with other keys, booted with Secure Boot off. Booting
   with Secure Boot on is not tested in this release.
@@ -38,11 +38,11 @@ Part of [Threat model](threat-model.md).
   that range while no driver has claimed it, and from a device with no PCI
   requester id, which gets no domain (`pci_address` in
   `src/hardware/broker/confine/table.rs`).
-- Interrupts a device behind a PCIe-to-PCI bridge raises under the bridge's
+- Interrupts a device behind a PCIe-to-PCI bridge raises under the bridge
   requester id, which are refused rather than remapped.
 - What sites learn from what the person sends them, everything under Direct, and
   each model download the person takes direct. Each of these shows this
-  machine's address to the far end. A Linux package from a mirror on the local
+  the address of the machine to the far end. A Linux package from a mirror on the local
   network is fetched directly too (`offline` in
   `userland/capsule_linux/src/linux/install/route_read.rs:84-94`).
 - Seeing that NONOS runs Nym and Tor. Both anonymity transports start on

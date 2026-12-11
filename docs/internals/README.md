@@ -1,6 +1,6 @@
 # Kernel internals: the source map
 
-This section maps the kernel source tree itself: one page for each top-level module under `src/`, what it is responsible for, the shape of its subtree, its most important types and entry points with the file and line where each lives, and how it wires to the rest of the kernel. It is the developer's companion to the behavior pages under [Kernel](../kernel/README.md): those say what the kernel does, these say where in the tree it is done.
+This section maps the kernel source tree itself: one page for each top-level module under `src/`, what it is responsible for, the shape of its subtree, its most important types and entry points with the file and line where each lives, and how it wires to the rest of the kernel. It is the companion of the developer to the behavior pages under [Kernel](../kernel/README.md): those say what the kernel does, these say where in the tree it is done.
 
 Every file and line this section names is read from the current source. When a page and the code disagree, the code is what runs; line numbers drift as the tree changes, so each anchor names the function or type as well, which is what to search for if the line has moved.
 
@@ -66,7 +66,7 @@ Read it as "rests on": boot rests on the core to start it, the core rests on the
 
 ## The main dependencies
 
-The layers say which modules sit where; this says who calls whom. Every edge below is a real call path confirmed in the source while this section was written: the direction is "calls into". It is the trunk, not every edge: the full set for one module is on that module's page.
+The layers say which modules sit where; this says who calls whom. Every edge below is a real call path confirmed in the source while this section was written: the direction is "calls into". It is the trunk, not every edge: the full set for one module is on the page of that module.
 
 ```mermaid
 flowchart LR
@@ -115,15 +115,15 @@ flowchart LR
     time --> arch
 ```
 
-Three things to read out of it. [crypto](crypto.md) is a sink ([security](security.md), [capabilities](capabilities.md), [fs](fs.md) and [ipc](ipc.md) all call into it and it calls almost nothing back. [arch](arch.md) is the other sink) the mechanisms and the hardware layer bottom out there. And [hardware](hardware.md)'s broker is the one place a device is reached, with [memory](memory.md)'s IOMMU confining it.
+Three things to read out of it. [crypto](crypto.md) is a sink ([security](security.md), [capabilities](capabilities.md), [fs](fs.md) and [ipc](ipc.md) all call into it and it calls almost nothing back. [arch](arch.md) is the other sink) the mechanisms and the hardware layer bottom out there. And [hardware](hardware.md) broker is the one place a device is reached, with [memory](memory.md) IOMMU confining it.
 
 ## The modules
 
-Sizes are Rust files and lines under each module's directory, on the current tree.
+Sizes are Rust files and lines under the directory of each module, on the current tree.
 
 | Module | Path | Files | Lines | What it is | Page |
 |---|---|--:|--:|---|---|
-| boot | `src/boot/` | 68 | 3,368 | Takes the loader's handoff and brings the core systems up | [boot.md](boot.md) |
+| boot | `src/boot/` | 68 | 3,368 | Takes the handoff of the loader and brings the core systems up | [boot.md](boot.md) |
 | entry | `src/entry/` | 4 | 178 | The out-of-memory and early-panic handlers the crate installs | [boot.md](boot.md#entry) |
 | kernel_core | `src/kernel_core/` | 201 | 10,421 | Init order, process spawn, the microkernel main loop | [kernel-core.md](kernel-core.md) |
 | process | `src/process/` | 319 | 19,800 | Processes, the scheduler, exit and teardown, foreign frames | [process.md](process.md) |

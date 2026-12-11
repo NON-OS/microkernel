@@ -18,7 +18,7 @@ enforced by the IOMMU where one confines the device; set neither for a ring.
 together, and a length that is zero or not a multiple of 4096
 (`src/hardware/broker/dma/map/validate.rs:39-55`).
 
-One grant may not exceed the page ceiling of the device's class, from
+One grant may not exceed the page ceiling of the class of the device, from
 `dma_page_limit_for_class` (`src/hardware/broker/dma/limits.rs:27-47`):
 
 | Class | Pages per grant |
@@ -32,7 +32,7 @@ One grant may not exceed the page ceiling of the device's class, from
 | any other class | 16 |
 
 `map_for_caller` validates, allocates and zeroes the frames, maps them into the
-caller, maps them into the device's domain and records the grant, undoing each
+caller, maps them into the domain of the device and records the grant, undoing each
 step on failure (`src/hardware/broker/dma/map/transaction.rs:26-66`). The
 32-byte `DmaMapOut` returns `user_va`, `device_addr`, `length` and `grant_id`
 (`src/syscall/microkernel/dma.rs:43-52`). With a domain, `device_addr` is an
@@ -43,7 +43,7 @@ physical address. A DMA32 map whose address would end above 4 GiB fails with
 -34, `ERRNO_RANGE` (`src/syscall/microkernel/dma.rs:109-111`).
 
 `mk_dma_unmap(grant_id)` gives a buffer back. `teardown` unmaps it from the
-driver, then takes it out of the device's domain before the frames go anywhere.
+driver, then takes it out of the domain of the device before the frames go anywhere.
 If the domain will not let go, the frames are quarantined and never reused;
 otherwise `scrub` zeroes them before they are freed
 (`src/hardware/broker/dma/teardown.rs:26-46`). For a write-back buffer on

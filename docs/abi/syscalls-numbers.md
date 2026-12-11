@@ -12,7 +12,7 @@ with `ENOSYS`, -38, except from a [foreign
 process](../overview/glossary-dma-pool.md#foreign-process) on x86_64, whose supervisor
 answers it; see [The NONOS ABI](abi-calling-convention.md#calling-convention).
 
-`REGISTRY` holds one table per family, the microkernel's in four parts, 196
+`REGISTRY` holds one table per family, the microkernel in four parts, 196
 calls in all (`src/syscall/abi/registry/mod.rs:30-38`):
 
 | Family | Registry file | Calls |

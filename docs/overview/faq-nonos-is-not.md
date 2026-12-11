@@ -14,10 +14,10 @@ that answers their Linux syscalls. See [Architecture](architecture.md).
 The Linux personality runs x86_64 Linux programs in processes that hold no NONOS
 capabilities. A program read from the store runs only if the proof kept beside
 it verifies; the built-in BusyBox, which provides `sh`, is part of the
-personality's own signed image. With `linux = true` under `[store]` in
-`nonos.toml`, the default, the image's store carries Linux tools, python3,
+the signed image of the personality. With `linux = true` under `[store]` in
+`nonos.toml`, the default, the store of the image carries Linux tools, python3,
 sqlite3 and john among them. A Linux call the personality does not serve gets
-ENOSYS, and the log names the call. A program started from the Terminal's
+ENOSYS, and the log names the call. A program started from the Terminal
 `linux` command reaches no network. See [Linux
 programs](../using/linux-programs.md) and [Linux
 personality](../userland/linux-personality.md).
@@ -34,7 +34,7 @@ in the [file store](glossary-dma-pool.md#file-store), and are gone at power off.
 live stick the [data volume](glossary-claim-epoch.md#data-volume) that holds Qwen models is
 in RAM as well. After an install to a disk, a file a program asks to keep goes
 to the [package store](glossary-linux-personality.md#store) on that disk, which is not encrypted,
-and Qwen models go to an encrypted data volume keyed by the machine's
+and Qwen models go to an encrypted data volume keyed by the machine
 [TPM](glossary-stark-proof.md#tpm). Files made in Files or Editor are never kept, and a
 Linux package is held in memory until restart. The kernel can also key a volume
 with a passphrase, but nothing in this release asks for one. See

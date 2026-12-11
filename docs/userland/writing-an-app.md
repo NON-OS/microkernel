@@ -4,7 +4,7 @@ Write a windowed app [capsule](../overview/glossary-boot-root-record.md#capsule)
 
 ## What you build
 
-`capsule_hello` opens a 360 by 220 window titled `Hello NONOS` (`userland/capsule_hello/src/hello/manifest.rs:22-33`, `manifest`), draws four labels (`userland/capsule_hello/src/hello/paint.rs:27-45`, `paint`) and closes on `Esc` (`userland/capsule_hello/src/hello/event.rs:19-24`, `on_event`). Every path below is hello's copy; a new app adds the same pieces under its own name. This page covers the program and its tests, and [Shipping an app](shipping-an-app.md) covers the rest, from the declaration to the Launchpad.
+`capsule_hello` opens a 360 by 220 window titled `Hello NONOS` (`userland/capsule_hello/src/hello/manifest.rs:22-33`, `manifest`), draws four labels (`userland/capsule_hello/src/hello/paint.rs:27-45`, `paint`) and closes on `Esc` (`userland/capsule_hello/src/hello/event.rs:19-24`, `on_event`). Every path below is the copy of hello; a new app adds the same pieces under its own name. This page covers the program and its tests, and [Shipping an app](shipping-an-app.md) covers the rest, from the declaration to the Launchpad.
 
 | Piece | Where | What it is | Page |
 |---|---|---|---|
@@ -25,16 +25,16 @@ hello has every piece but the proof crate and the launcher row. Nothing in userl
 Every capsule with a row in `LAUNCHER_APPS`, the table behind the dock and the Launchpad, is built on `nonos_app_skeleton` and the toolkit under it. The one row that is not a capsule is Qwen, `tool.qwen`, a window of the [Linux personality](../overview/glossary-linux-personality.md#linux-personality) (`userland/capsule_desktop_shell/src/state/apps.rs:103-105`, `LauncherIcon::Qwen`). Of the 116 entries in `tools/nix/capsules.json`, 31 have a `Cargo.toml` that names `nonos_app_skeleton`, and none names `nonos_runtime` or a crate of `userland/sdk/` (counted on this tree).
 
 - The SDK under `userland/sdk/` and the runtime `nonos_runtime` are not used by any shipped app. No `Capsule.mk` builds an SDK crate, so no SDK app is signed, enrolled or in an image; the one capsule crate that uses one, `capsule_gui_proof`, has no `Capsule.mk` either (`userland/sdk/README.md:20-22`, `capsule_gui_proof`). The examples in `userland/nonos_examples/` and `userland/sdk/examples/` are in the same position. [libc and the Rust runtimes](libc.md) describes both.
-- `tools/nonos-app` is the path for an unmodified crates.io command-line program. Its `add` cross-compiles the crate, makes its [publisher](../overview/glossary-peer-list.md#publisher) keys, writes its `Capsule.mk` and include line, records it in `userland/apps.list`, and rewrites the kernel's tool registry and the desktop's `TOOL_APPS` table (`tools/nonos-app:276-287`, `cmd_add`). Such a tool runs in the Terminal, not in a window of its own: its Launchpad tile hands the Terminal its command line (`userland/capsule_desktop_shell/src/server/handlers/launchpad.rs:78-95`, `tool_command`). [Userland](README.md) lists the seven.
+- `tools/nonos-app` is the path for an unmodified crates.io command-line program. Its `add` cross-compiles the crate, makes its [publisher](../overview/glossary-peer-list.md#publisher) keys, writes its `Capsule.mk` and include line, records it in `userland/apps.list`, and rewrites the kernel tool registry and the desktop `TOOL_APPS` table (`tools/nonos-app:276-287`, `cmd_add`). Such a tool runs in the Terminal, not in a window of its own: its Launchpad tile hands the Terminal its command line (`userland/capsule_desktop_shell/src/server/handlers/launchpad.rs:78-95`, `tool_command`). [Userland](README.md) lists the seven.
 - An unmodified Linux program runs as a [guest](../overview/glossary-dma-pool.md#guest) of the Linux personality, not as a capsule of its own. See [The Linux personality](linux-personality.md).
 
 Use this page for a program with its own window.
 
 ## 1. The crate
 
-Put the crate directly under `userland/`, named `capsule_<name>` like the others. The build runs `cargo` in the crate's directory with `--target ../x86_64-nonos-user.json`, so the crate must sit one level down (`nonos-mk/capsule.mk:186-198`, `USERLAND_LIBC`).
+Put the crate directly under `userland/`, named `capsule_<name>` like the others. The build runs `cargo` in the directory of the crate with `--target ../x86_64-nonos-user.json`, so the crate must sit one level down (`nonos-mk/capsule.mk:186-198`, `USERLAND_LIBC`).
 
-hello's `Cargo.toml` names one binary, `hello`, and three dependencies, `nonos_libc`, `nonos_app_skeleton` and `nonos_toolkit` for its widgets and colours, and builds its release with `panic = "abort"` (`userland/capsule_hello/Cargo.toml:15-29`, `nonos_toolkit`). Its whole program is one call:
+hello `Cargo.toml` names one binary, `hello`, and three dependencies, `nonos_libc`, `nonos_app_skeleton` and `nonos_toolkit` for its widgets and colours, and builds its release with `panic = "abort"` (`userland/capsule_hello/Cargo.toml:15-29`, `nonos_toolkit`). Its whole program is one call:
 
 ```rust
 #![no_std]
@@ -52,7 +52,7 @@ pub unsafe extern "C" fn _start() -> ! {
 }
 ```
 
-`_start` hands `run` a function that builds the app (`userland/capsule_hello/src/main.rs:17-29`, `_start`). `run` exists only with the skeleton's `runtime` feature, which is on by default; a `std` capsule turns it off and drives `run_loop` itself (`userland/app_skeleton/Cargo.toml:14-19`, `runtime`).
+`_start` hands `run` a function that builds the app (`userland/capsule_hello/src/main.rs:17-29`, `_start`). `run` exists only with the skeleton `runtime` feature, which is on by default; a `std` capsule turns it off and drives `run_loop` itself (`userland/app_skeleton/Cargo.toml:14-19`, `runtime`).
 
 Two files go with the crate:
 
@@ -61,7 +61,7 @@ Two files go with the crate:
 
 ## 2. The App trait
 
-The skeleton exports the trait and its types from the crate root (`userland/app_skeleton/src/lib.rs:33`, `AppManifest`). An app implements three methods, `manifest`, `on_event` and `paint` (`userland/app_skeleton/src/app/behavior.rs:22-25`, `App`). Everything else has a default. `on_tick` is called every `tick_interval_ms`, 1000 by default, and returns true when the window needs a repaint (`userland/app_skeleton/src/app/behavior.rs:27-33`, `tick_interval_ms`). `busy`, `take_damage`, `wants_full_screen` and `close_requested` cover background work, partial repaints, full screen and a close that would lose work, and `titlebar_accessory_w` with its two companions puts a widget of the app's own in the title bar. hello implements the three and nothing else:
+The skeleton exports the trait and its types from the crate root (`userland/app_skeleton/src/lib.rs:33`, `AppManifest`). An app implements three methods, `manifest`, `on_event` and `paint` (`userland/app_skeleton/src/app/behavior.rs:22-25`, `App`). Everything else has a default. `on_tick` is called every `tick_interval_ms`, 1000 by default, and returns true when the window needs a repaint (`userland/app_skeleton/src/app/behavior.rs:27-33`, `tick_interval_ms`). `busy`, `take_damage`, `wants_full_screen` and `close_requested` cover background work, partial repaints, full screen and a close that would lose work, and `titlebar_accessory_w` with its two companions puts a widget of the app in the title bar. hello implements the three and nothing else:
 
 ```rust
 impl App for Hello {
@@ -77,11 +77,11 @@ impl App for Hello {
 }
 ```
 
-The skeleton also exports clipboard calls from its root (`userland/app_skeleton/src/lib.rs:34`, `clipboard_copy`), and its `clients` module talks to the desktop's services, `vfs` for files among them.
+The skeleton also exports clipboard calls from its root (`userland/app_skeleton/src/lib.rs:34`, `clipboard_copy`), and its `clients` module talks to the services of the desktop, `vfs` for files among them.
 
 ### The window
 
-`AppManifest` describes the window, not the signed [manifest](../overview/glossary-linux-personality.md#manifest): a title, a 32-bit window id, a kind, an origin, a size and an input mask (`userland/app_skeleton/src/app/manifest.rs:20-29`, `AppManifest`). The kind is `Normal`, `Dialog`, `Tooltip` or `Popup` (`userland/app_skeleton/src/app/window_kind.rs:19-24`, `WindowKind`). hello's window id is the four bytes of `HELO`:
+`AppManifest` describes the window, not the signed [manifest](../overview/glossary-linux-personality.md#manifest): a title, a 32-bit window id, a kind, an origin, a size and an input mask (`userland/app_skeleton/src/app/manifest.rs:20-29`, `AppManifest`). The kind is `Normal`, `Dialog`, `Tooltip` or `Popup` (`userland/app_skeleton/src/app/window_kind.rs:19-24`, `WindowKind`). the window of hello id is the four bytes of `HELO`:
 
 ```rust
 AppManifest {
@@ -96,7 +96,7 @@ AppManifest {
 }
 ```
 
-The size is the whole window, frame included, as drawn at one to one. For a `Normal` window on a display drawn at a larger scale, the skeleton grows the window by what the frame takes beyond that, so the content area stays the same. It then caps the window at `WINDOW_FRACTION`, 88 percent of the display's width and of the height between the menu bar and the dock, a cap that never drops below 480 by 360. A window it had to shrink is centred; any other keeps its origin, pulled fully on screen (`userland/app_skeleton/src/runner/fit_display.rs:34-80`, `WINDOW_FRACTION`).
+The size is the whole window, frame included, as drawn at one to one. For a `Normal` window on a display drawn at a larger scale, the skeleton grows the window by what the frame takes beyond that, so the content area stays the same. It then caps the window at `WINDOW_FRACTION`, 88 percent of the width of the display and of the height between the menu bar and the dock, a cap that never drops below 480 by 360. A window it had to shrink is centred; any other keeps its origin, pulled fully on screen (`userland/app_skeleton/src/runner/fit_display.rs:34-80`, `WINDOW_FRACTION`).
 
 Bit n of `input_kind_mask` asks for `InputKind` n. The skeleton always adds absolute pointer, wheel, button and touch events, and key-up whenever key-down is asked for (`userland/app_skeleton/src/setup/input_mask.rs:27-40`, `input_mask`).
 
@@ -117,10 +117,10 @@ pub fn on_event(event: InputEvent) -> EventOutcome {
 
 ### Painting
 
-`paint` gets a `PaintBuffer` over the window's pixels, 32-bit ARGB words with a stride, a width and a height (`userland/toolkit/src/paint/buffer.rs:17-22`, `PaintBuffer`). An app draws on it with the toolkit's shared widgets and takes its colours from the theme's roles, so the screen follows the theme chosen in Settings and the display's scale without code of its own.
+`paint` gets a `PaintBuffer` over the pixels of the window, 32-bit ARGB words with a stride, a width and a height (`userland/toolkit/src/paint/buffer.rs:17-22`, `PaintBuffer`). An app draws on it with the shared widgets of the toolkit and takes its colours from the roles of the theme, so the screen follows the theme chosen in Settings and the scale of the display without code of its own.
 
 - The widgets are in `nonos_toolkit::widgets`: `Label`, `Card`, `Row`, `Button`, `Switch`, `Slider`, `Field`, `Tabs` and the rest, each built with `new` and builder calls, measured with `size` and drawn with `draw` into a `Rect` (`userland/toolkit/src/widgets/mod.rs:21-61`, `Label`). [The widget list](design-system/widget-list.md) says what each one is for.
-- The colours are `nonos_toolkit::theme::roles()`: the ground `bg`, `surface`, `text`, `muted`, `accent` and the other roles, with the text roles checked to read on every ground in every scheme. [Colours](design-system/colours.md) lists them. An app names a role, never an ARGB value; `scripts/check_ui_literals.py` fails on a new one in a migrated app's drawing code.
+- The colours are `nonos_toolkit::theme::roles()`: the ground `bg`, `surface`, `text`, `muted`, `accent` and the other roles, with the text roles checked to read on every ground in every scheme. [Colours](design-system/colours.md) lists them. An app names a role, never an ARGB value; `scripts/check_ui_literals.py` fails on a new one in the drawing code of a migrated app.
 - The sizes are `nonos_toolkit::design::size`: the spacing scale `SPACE` and the shared heights and radii, scaled with `scale().px`. [Sizes](design-system/sizes.md) lists them.
 
 hello paints its ground and an accent bar, then stacks four labels from the top, each as tall as its own line:
@@ -151,7 +151,7 @@ The skeleton reads the chosen theme from the policy store at most once a second 
 
 ### Controls that take the pointer
 
-An app with buttons, switches or anything else to click keeps one `Controls<A>` from `nonos_toolkit::widgets`, where `A` is the app's own enum of actions (`userland/toolkit/src/widgets/mod.rs:61`, `Controls`). It owns the pointer and the box of every control, so hover, press, leave and the click all come from the boxes the paint laid out, and the app writes no hit test of its own. `capsule_gui_demo` is the reference: two buttons, a switch, a checkbox and a status line, built from nothing but shared widgets.
+An app with buttons, switches or anything else to click keeps one `Controls<A>` from `nonos_toolkit::widgets`, where `A` is the app enum of actions (`userland/toolkit/src/widgets/mod.rs:61`, `Controls`). It owns the pointer and the box of every control, so hover, press, leave and the click all come from the boxes the paint laid out, and the app writes no hit test of its own. `capsule_gui_demo` is the reference: two buttons, a switch, a checkbox and a status line, built from nothing but shared widgets.
 
 In `paint`, `clear` the boxes, then give each control its box and action with `place`, which returns the `State` the widget draws with. `place_disabled` adds a control that draws unavailable and never acts (`userland/toolkit/src/widgets/controls/place.rs:27-34`, `place`):
 
@@ -163,7 +163,7 @@ let at = Rect { w: count.size().0, ..col.next(count.size().1) };
 count.state(c.place(at, Action::Count)).draw(fb, at);
 ```
 
-In `on_event`, hand every event to `feed` from `nonos_app_skeleton`, which maps pointer moves, presses, releases and the router's leave onto `Controls` (`userland/app_skeleton/src/input/feed.rs:28`, `feed`). It answers `Step::Act(action)` for a click, `Step::Repaint` when what is lit changed, and `Step::Idle` otherwise (`userland/capsule_gui_demo/src/gui_demo/event.rs:22-32`, `on_event`):
+In `on_event`, hand every event to `feed` from `nonos_app_skeleton`, which maps pointer moves, presses, releases and the leave of the router onto `Controls` (`userland/app_skeleton/src/input/feed.rs:28`, `feed`). It answers `Step::Act(action)` for a click, `Step::Repaint` when what is lit changed, and `Step::Idle` otherwise (`userland/capsule_gui_demo/src/gui_demo/event.rs:22-32`, `on_event`):
 
 ```rust
 match feed(&mut demo.controls, &event) {
@@ -174,7 +174,7 @@ match feed(&mut demo.controls, &event) {
 EventOutcome::Repaint
 ```
 
-A click acts on release over the control the press began on, so a press dragged onto another control acts on nothing. An app whose controls act the moment they are pressed builds `Controls::acting_on_press()` instead. Where boxes overlap, the one placed last is on top, and a disabled box still covers what lies under it. `apps_proofs` mounts gui_demo to prove each control acts where it is drawn; a new app's proof crate does the same.
+A click acts on release over the control the press began on, so a press dragged onto another control acts on nothing. An app whose controls act the moment they are pressed builds `Controls::acting_on_press()` instead. Where boxes overlap, the one placed last is on top, and a disabled box still covers what lies under it. `apps_proofs` mounts gui_demo to prove each control acts where it is drawn; the proof crate of a new app does the same.
 
 ## 3. How a window opens
 
@@ -191,9 +191,9 @@ sequenceDiagram
     A->>A: paint
 ```
 
-A click on the app's tile makes the desktop shell ask the kernel for a new window with `mk_spawn_instance`. For an app the kernel keeps no extra-window entry for, it answers `ENOENT`, and the shell sends the running app a focus frame instead; [Shipping an app](shipping-an-app.md) has the details. The app then opens its window: `open_window` maps a surface and asks the `wm` to place it (`userland/app_skeleton/src/setup/open.rs:26-43`, `announce`), and the app paints.
+A click on the tile of the app makes the desktop shell ask the kernel for a new window with `mk_spawn_instance`. For an app the kernel keeps no extra-window entry for, it answers `ENOENT`, and the shell sends the running app a focus frame instead; [Shipping an app](shipping-an-app.md) has the details. The app then opens its window: `open_window` maps a surface and asks the `wm` to place it (`userland/app_skeleton/src/setup/open.rs:26-43`, `announce`), and the app paints.
 
-`run` sets up the heap, then waits in `idle::wait` (`userland/app_skeleton/src/runner/entry.rs:34-45`, `heap_init`). The wait ends only on an 8-byte `NCTL` focus frame whose sender is the desktop shell's pid (`userland/app_skeleton/src/runner/idle.rs:29-47`, `DESKTOP_SHELL`). The Terminal's `run` command sends the same frame from the Terminal's own pid (`userland/capsule_terminal/src/command/builtin/nox/run.rs:44-49`, `mk_ipc_send_to_pid`), which the skeleton drops, so `run` does not open an app built on the skeleton.
+`run` sets up the heap, then waits in `idle::wait` (`userland/app_skeleton/src/runner/entry.rs:34-45`, `heap_init`). The wait ends only on an 8-byte `NCTL` focus frame whose sender is the pid of the desktop shell (`userland/app_skeleton/src/runner/idle.rs:29-47`, `DESKTOP_SHELL`). The Terminal `run` command sends the same frame from the pid of the Terminal (`userland/capsule_terminal/src/command/builtin/nox/run.rs:44-49`, `mk_ipc_send_to_pid`), which the skeleton drops, so `run` does not open an app built on the skeleton.
 
 On the first focus frame the app looks up the `compositor`, `wm`, `input_router` and `toolkit` services, up to `READY_ATTEMPTS`, 256 times (`userland/app_skeleton/src/discover/require.rs:22-47`, `require_peers`), and keeps what it found; a lookup that fails is tried again on the next focus frame (`userland/app_skeleton/src/runner/open_peers.rs:29-37`, `open_peers`). It then builds the app and runs its frame loop (`userland/app_skeleton/src/runner/entry.rs:48-70`, `frame_loop`). Before the loop, `boot` fits the window to the display, calls `open_window`, subscribes to input and paints the first frame (`userland/app_skeleton/src/runner/boot.rs:57-60`, `prime_frame`).
 
@@ -201,7 +201,7 @@ When the window closes, an app started at boot goes back to waiting. An instance
 
 ## 4. The proof crate
 
-No check requires a proof crate for an app; `check_driver_proofs.py` covers [driver capsules](../overview/glossary-dma-pool.md#driver-capsule) only (`scripts/check_driver_proofs.py:36-48`, `unproved`). The apps that have tests keep their decisions in small files with no drawing or IPC in them, and host tests mount those files unchanged with `#[path]`. Apps without a crate of their own share `userland/apps_proofs`, which mounts, for example, Calculator's files (`userland/apps_proofs/src/lib.rs:31-81`, `calc`). It depends on `nonos_app_skeleton` without default features, so the skeleton's types build on the host (`userland/apps_proofs/Cargo.toml:21`, `nonos_app_skeleton`).
+No check requires a proof crate for an app; `check_driver_proofs.py` covers [driver capsules](../overview/glossary-dma-pool.md#driver-capsule) only (`scripts/check_driver_proofs.py:36-48`, `unproved`). The apps that have tests keep their decisions in small files with no drawing or IPC in them, and host tests mount those files unchanged with `#[path]`. Apps without a crate of their own share `userland/apps_proofs`, which mounts, for example, the files of Calculator (`userland/apps_proofs/src/lib.rs:31-81`, `calc`). It depends on `nonos_app_skeleton` without default features, so the types of the skeleton build on the host (`userland/apps_proofs/Cargo.toml:21`, `nonos_app_skeleton`).
 
 hello has no tests in this release. Its `on_event` is such a file, and a test of it in `apps_proofs` would look like this. It is not in the tree and was not compiled for this release:
 
@@ -227,7 +227,7 @@ fn esc_closes_and_other_keys_do_nothing() {
 }
 ```
 
-At this commit `proofs-apps_proofs` passes with 252 tests, and `proofs-desktop_proofs`, which mounts and tests the launcher table and the shell's colours, with 237. A crate of your own goes directly under `userland/` with a name ending in `_proofs` and a committed `Cargo.lock`, or the flake does not run it (`tools/nix/checks.nix:20-21`, `proofDirs`). [Tests and proofs](../contributing/tests-and-proofs.md) covers the rest, from regenerating `inputs.json` to passing clippy.
+At this commit `proofs-apps_proofs` passes with 252 tests, and `proofs-desktop_proofs`, which mounts and tests the launcher table and the colours of the shell, with 237. A crate of your own goes directly under `userland/` with a name ending in `_proofs` and a committed `Cargo.lock`, or the flake does not run it (`tools/nix/checks.nix:20-21`, `proofDirs`). [Tests and proofs](../contributing/tests-and-proofs.md) covers the rest, from regenerating `inputs.json` to passing clippy.
 
 ## 5. Into the image
 

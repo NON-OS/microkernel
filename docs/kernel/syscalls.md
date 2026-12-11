@@ -12,7 +12,7 @@ A system call number is four ASCII letters packed into a `u64` by `tag4`, first 
 
 The `[wire]` table of [abi/syscalls.toml](../../abi/syscalls.toml) states it: the `syscall` instruction, the number in `rax`, up to six arguments in `rdi`, `rsi`, `rdx`, `r10`, `r8` and `r9`, and the result in `rax`, under the key `reg_abi` (`abi/syscalls.toml:9-15`). A result from -4095 to -1 is a negative errno, as `errno_range` says (`abi/syscalls.toml:17-19`); anything else is success.
 
-The CPU itself overwrites `rcx` and `r11`. The entry code saves the caller's `rdi`, `rsi` and `rdx` and writes them back on return, so a caller may keep values there across a call (`src/arch/x86_64/asm/syscall.S:36-41`). It also saves `rbx` and `r12` to `r15` and returns them unchanged (`src/arch/x86_64/asm/syscall.S:42-54`).
+The CPU itself overwrites `rcx` and `r11`. The entry code saves the caller `rdi`, `rsi` and `rdx` and writes them back on return, so a caller may keep values there across a call (`src/arch/x86_64/asm/syscall.S:36-41`). It also saves `rbx` and `r12` to `r15` and returns them unchanged (`src/arch/x86_64/asm/syscall.S:42-54`).
 
 ## How many there are
 
@@ -20,7 +20,7 @@ The kernel registers and dispatches 196 system calls, and publishes all 196. The
 
 - `abi/syscalls.toml` has 196 `[desc.TAG]` blocks, one per call.
 - The kernel enum `SyscallNumber` has 196 variants (`src/syscall/numbers/defs.rs`).
-- The kernel's `REGISTRY` joins four tables: 180 microkernel, 12 crypto, 3 admin and 1 graphics entry, 196 in all (`src/syscall/abi/registry/mod.rs`).
+- The kernel `REGISTRY` joins four tables: 180 microkernel, 12 crypto, 3 admin and 1 graphics entry, 196 in all (`src/syscall/abi/registry/mod.rs`).
 
 `scripts/check_syscall_abi.py` checks that every published call reaches a handler, and that no call is dispatched without being published:
 
@@ -36,7 +36,7 @@ syscall-abi: 196 published syscalls reach a handler
 | Admin | 3 | `ARBT`, `ASDN`, `APPS` | the admin router |
 | Graphics | 1 | `GDIM` | `graphics_backend` |
 
-The full list, with each call's arguments and the capability it needs, is on [Syscall ABI](../abi/syscalls.md).
+The full list, with each call arguments and the capability it needs, is on [Syscall ABI](../abi/syscalls.md).
 
 ## The entry path on x86_64
 
@@ -55,14 +55,14 @@ flowchart TD
 
 1. At boot each CPU runs `program_this_cpu`, which writes `STAR`, points `LSTAR` at `syscall_entry_asm`, sets the flag mask, enables `EFER.SCE`, and reads `STAR` back to confirm the selectors (`src/arch/x86_64/syscall/manager/program.rs:23-47`). `init_ap` refuses to program an [application processor](../overview/glossary-amnesic-boot.md#application-processor) before the boot CPU has passed those checks (`src/arch/x86_64/syscall/manager/init.rs:40-49`).
 2. `setup_fmask` makes the CPU clear `IF`, `TF`, `DF` and `AC` on every entry, so the kernel starts with interrupts off (`src/arch/x86_64/syscall/msr.rs:108-111`).
-3. `syscall_entry_asm` swaps to the kernel `GS` base, clears the direction flag, moves to the kernel stack the per CPU block records for the running process and saves the caller's registers; it refuses to assemble if the count differs from `SYSCALL_FRAME_WORDS` (`src/arch/x86_64/asm/syscall.S:29-69`). That count is 17 words, set in `SYSCALL_FRAME_WORDS` (`src/arch/x86_64/asm/syscall_frame.inc:4`).
+3. `syscall_entry_asm` swaps to the kernel `GS` base, clears the direction flag, moves to the kernel stack the per CPU block records for the running process and saves the registers of the caller; it refuses to assemble if the count differs from `SYSCALL_FRAME_WORDS` (`src/arch/x86_64/asm/syscall.S:29-69`). That count is 17 words, set in `SYSCALL_FRAME_WORDS` (`src/arch/x86_64/asm/syscall_frame.inc:4`).
 4. `syscall_handler` first runs `kernel_entry`, which fills the return stack buffer and sets IBRS where the CPU has it (`kernel_entry_mitigations`, `src/security/hardening/spectre_mitigations/hooks.rs:22-26`), then decodes the number with `SyscallNumber::from_u64`, counts the call and hands it to the contract dispatch (`src/arch/x86_64/syscall/manager/entry.rs:23-61`).
 5. An unknown number goes to `redirect` (`src/arch/x86_64/syscall/manager/entry.rs:38-53`). For a process hosted under the [Linux personality](../overview/glossary-linux-personality.md#linux-personality), `redirect` parks the call and wakes the supervising capsule, which answers it; for any other process it returns nothing and the call gets `ENOSYS` (`src/process/foreign/trap.rs:28-41`).
 6. On the way out the entry code restores every register it saved, from the frame, in reverse, with nothing called in between, and sets `IF` in the returned flags (`src/arch/x86_64/asm/syscall.S:98-133`; `userland/kernel_proofs/src/syscall_frame_tests.rs` holds the order). It returns with `sysretq` only when bits 63 to 47 of the return address are clear, and with `iretq` otherwise, because `sysretq` faults in ring 0 on a non-canonical address (`src/arch/x86_64/asm/syscall.S:135-158`).
 
 ## Dispatch and the capability check
 
-`dispatch` is the single way into the handlers: it runs `Capability::resolve` and returns `EPERM` when the caller's token does not admit the call (`src/syscall/contract/dispatch.rs:25-40`). The five checks inside `resolve` are on [Capabilities](capabilities.md).
+`dispatch` is the single way into the handlers: it runs `Capability::resolve` and returns `EPERM` when the caller token does not admit the call (`src/syscall/contract/dispatch.rs:25-40`). The five checks inside `resolve` are on [Capabilities](capabilities.md).
 
 `handle_syscall_dispatch` counts every call, successes and failures, and writes an audit record when the handler asks for one (`src/syscall/dispatch/router/entry.rs:29-52`). `dispatch_syscall` then picks the family: the 12 crypto calls, the admin calls, the 154 calls `microkernel_ops` matches, the graphics query, the 6 surface calls and the 3 input calls (`src/syscall/dispatch/router/dispatch_fn.rs:22-59`). The 154 are listed in `matches`, in four parts (`src/syscall/dispatch/router/microkernel_ops.rs:25-27`, `src/syscall/dispatch/router/microkernel_ops/`).
 
@@ -88,7 +88,7 @@ Then run `scripts/check_syscall_abi.py` and `scripts/check_syscall_caps.py`; [Co
 
 ## Other architectures
 
-The aarch64 `svc` handler and the riscv64 `syscall` handler decode the number the same way and call the same `dispatch` (`src/syscall/contract/mod.rs:17-24`). Each first refuses a guest's native number with EPERM, as x86_64 does (`process::foreign::seal::native`). Both architectures need the `nonos-arch-preview` feature; without it `compile_error` stops the build (`src/lib.rs:28-35`). Even with it, only aarch64 boots to Core ready: riscv64 builds, and boots under QEMU only as far as its unported VM layer (`make nonos-mk-riscv-boot-check`). See [aarch64](../architectures/aarch64.md) and [riscv64](../architectures/riscv64.md).
+The aarch64 `svc` handler and the riscv64 `syscall` handler decode the number the same way and call the same `dispatch` (`src/syscall/contract/mod.rs:17-24`). Each first refuses the native number of a guest with EPERM, as x86_64 does (`process::foreign::seal::native`). Both architectures need the `nonos-arch-preview` feature; without it `compile_error` stops the build (`src/lib.rs:28-35`). Even with it, only aarch64 boots to Core ready: riscv64 builds, and boots under QEMU only as far as its unported VM layer (`make nonos-mk-riscv-boot-check`). See [aarch64](../architectures/aarch64.md) and [riscv64](../architectures/riscv64.md).
 
 ## See also
 
@@ -96,5 +96,5 @@ The aarch64 `svc` handler and the riscv64 `syscall` handler decode the number th
 - [Capabilities](capabilities.md): the check in front of every handler.
 - [IPC](ipc.md): the eight IPC calls.
 - [Hardware broker](hardware-broker.md): the device calls.
-- [Linux personality](../userland/linux-personality.md): what a Linux program's system calls become.
+- [Linux personality](../userland/linux-personality.md): what the system of a Linux program calls become.
 - [x86_64](../architectures/x86_64.md): the release architecture.

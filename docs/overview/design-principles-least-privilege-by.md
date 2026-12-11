@@ -6,20 +6,20 @@ Part of [Design principles](design-principles.md).
 
 Every process holds a [capability word](glossary-boot-root-record.md#capability-word), a mask
 over the 40 capability bits the kernel defines (`capability_table` in
-`src/capabilities/types/defs.rs:21-83`). A [capsule](glossary-boot-root-record.md#capsule)'s word
+`src/capabilities/types/defs.rs:21-83`). A [capsule](glossary-boot-root-record.md#capsule) word
 comes from its signed [manifest](glossary-linux-personality.md#manifest): its required bits, plus
 those of its optional bits the spawning code allows (`install_caps` in
 `src/security/capsule_manifest/verify/caps_bits.rs:38-47`). At spawn, a grant
 outside the manifest is refused with `GrantOutsideManifest` (`check_grant` in
 `src/security/capsule_manifest/verify/caps.rs:31-39`). Every syscall the kernel
-knows then passes `dispatch`, which refuses with EPERM when the caller's
+knows then passes `dispatch`, which refuses with EPERM when the caller
 capability does not resolve for that call
 (`src/syscall/contract/dispatch.rs:25-40`).
 
 Services hold the same line. The file store answers only the kernel and holders
 of FileSystem (`CAP_FILE_SYSTEM` in
 `userland/capsule_vfs/src/server/fs_gate.rs:17-40`). The NVMe, AHCI and
-virtio-blk drivers serve raw sectors only to the kernel's own client and to
+virtio-blk drivers serve raw sectors only to the client of the kernel and to
 holders of StoreWrite (`permits` in
 `userland/capsule_driver_nvme/src/server/medium.rs:17-30`). Each asks the kernel
 on every request instead of caching the answer, so a verdict never outlives the
@@ -38,7 +38,7 @@ reports no mask wider than its manifest. `static-tree` still fails on this
 commit, on another rule. It refuses an import named `read` or `write` in a
 listed set of capsules, since such names look like the Linux calls
 (`forbidden_import_dirs` in `nonos-ci/run-static-checks.sh:4493-4512`), and the
-AHCI driver's eMMC handler imports its own `read` and `write`
+The eMMC handler of AHCI driver imports its own `read` and `write`
 (`userland/capsule_driver_ahci/src/server/handlers/emmc/dispatch.rs:29`).
 
 The limits: two bits, `IO` and `Hardware`, enforce nothing
@@ -50,5 +50,5 @@ no particular bit, only a valid [capability
 token](glossary-boot-root-record.md#capability-token), which is one that holds at least one bit
 (`check` in `src/syscall/contract/cap_table/mk.rs:23-39`). After spawn, a
 process that holds Admin can add to another process any bit it holds itself,
-whether or not that process's manifest declares it (`sys_cap_grant` in
+whether or not the manifest of that process declares it (`sys_cap_grant` in
 `src/syscall/microkernel/capability/handlers.rs:33-52`).

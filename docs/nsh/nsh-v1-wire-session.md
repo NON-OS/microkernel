@@ -24,26 +24,26 @@ and the handshake are in [nsh-v1-wire.md](nsh-v1-wire.md).
 - A `SIGNAL` with a value other than 1 or 2 is refused, and so is an empty
   one or a longer one.
 - `ESCALATE` carries an escalation grant. A base grant is refused
-  (`PROTOCOL`). Whether it belongs to this session's base grant is the
-  server's check ([nsh-v1-roles.md](nsh-v1-roles.md)).
+  (`PROTOCOL`). Whether it belongs to the base grant of this session is the
+  the check of the server ([nsh-v1-roles.md](nsh-v1-roles.md)).
 - `ESCALATE_RESULT` with `reason` = `OK` (0) must carry `expires_ms` other
   than 0: the time the escalation ends. With any other reason it must carry
   `expires_ms` = 0, and the reason must be one that refuses an escalation
   (16 to 24, 32 to 35).
-- `EXIT` carries the shell's exit status.
+- `EXIT` carries the exit status of the shell.
 - `RECORD` carries one part of the session record. The part flagged
   `last` = 1 ends it. The parts joined in order are one `nsh-record/1`
   ([nsh-v1-record.md](nsh-v1-record.md)).
 
 - `SIGNAL` reaches the host as it came. 1 (`Interrupt`) is delivered to
-  the shell's foreground program. 2 (`End`) asks the shell to end; when it
+  the foreground program of the shell. 2 (`End`) asks the shell to end; when it
   exits, the session ends as any exit does (end reason 2).
 - A server that has sent `EXIT` takes no more input: anything the client
   sent before it read `EXIT` is dropped.
 - After its own `CLOSE` the client sends nothing more. Any frame but
   `ABORT` after it is out of order.
 - An `ESCALATE` that arrives while the shell is being stopped is not
-  started and not answered; the session's `EXIT` follows.
+  started and not answered; the session `EXIT` follows.
 
 Implemented in: `userland/nsh_wire/src/session.rs`, `userland/nsh_wire/src/session_codes.rs`, `userland/nsh_wire/src/escalate.rs`, `userland/nsh_wire/src/escalate_result.rs`, `userland/nsh_wire/src/record/part.rs`, `userland/nsh_client/src/client/api.rs`.
 
@@ -61,7 +61,7 @@ Implemented in: `userland/nsh_wire/src/session.rs`, `userland/nsh_wire/src/sessi
 | `ServerSession` | server | `INPUT`, `WINDOW`, `SIGNAL`, `ESCALATE`, `CLOSE`, `ABORT` |
 | `ClientSession` | client | `OUTPUT`, `ESCALATE_RESULT`, `EXIT`, `RECORD`, `CLOSE`, `ABORT` |
 
-A known type outside its stage's set is refused as out of order and
+A known type outside the set of its stage is refused as out of order and
 answered `PROTOCOL`.
 
 Implemented in: `userland/nsh_wire/src/expect.rs`.
@@ -109,7 +109,7 @@ Implemented in: `userland/nsh_client/src/client/api.rs`, `userland/nsh_client/sr
 The server ends a session in this order:
 
 1. `EXIT`, when the shell has exited. `OUTPUT` stops at `EXIT`.
-2. The record's `RECORD` parts, in order, the last flagged `last` = 1.
+2. The record `RECORD` parts, in order, the last flagged `last` = 1.
 3. `CLOSE`.
 
 - `EXIT` comes before the first `RECORD` part, or not at all. A client
@@ -122,9 +122,9 @@ The server ends a session in this order:
 - The joined record is held to 64 MiB. A part that would pass it is
   answered `ABORT(LIMIT)`.
 - When the last part arrives, the client checks that the record is this
-  session's: the header's `session_id` is the one `AUTH_OK` gave, its
-  `transcript` is this handshake's `TH(SERVER_HELLO)`, its `subject` is
-  the user's key digest, and its `doc_hash` is SHA-512 of the document
+  those of session: the header `session_id` is the one `AUTH_OK` gave, its
+  `transcript` is this handshake `TH(SERVER_HELLO)`, its `subject` is
+  the user key digest, and its `doc_hash` is SHA-512 of the document
   `HOST_PROOF` carried. A mismatch is answered `ABORT(PROTOCOL)`.
 - The client hands the record to its caller. It is checked with the
   offline checker ([nsh-v1-record.md](nsh-v1-record.md), "Checking a record offline").
@@ -169,7 +169,7 @@ A reason is a `u16`. An unknown code is refused, not shown as a number.
 | `ESCALATE_RESULT` | 0 (with `expires_ms` ≠ 0); 16 to 24 and 32 to 35 (with `expires_ms` = 0) |
 | record entry `ESC_REFUSED` | 16 to 24, 32 to 35 |
 
-A code outside its carrier's set is refused (`PROTOCOL`). A peer cannot end
+A code outside the set of its carrier is refused (`PROTOCOL`). A peer cannot end
 a session "because the grant expired", or refuse a login "because of the
 version".
 
@@ -190,8 +190,8 @@ version".
 
 | Wire refusal | Told |
 |---|---|
-| A hello's version or suite | `VERSION` |
-| An encoder's buffer too small for the frame | `LIMIT` |
+| A hello version or suite | `VERSION` |
+| The buffer of an encoder too small for the frame | `LIMIT` |
 | Anything else: short, trailing, oversize, reserved, magic, body version, unknown type, out of order, value out of range | `PROTOCOL` |
 
 What each server-side and client-side refusal is told is in

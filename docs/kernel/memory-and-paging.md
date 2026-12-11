@@ -1,6 +1,6 @@
 # Memory and paging
 
-Where things live in the NONOS kernel's virtual address space, how page tables are built and changed, which hardware protections the kernel turns on, and how it copies to and from user memory.
+Where things live in the virtual address space of the NONOS kernel, how page tables are built and changed, which hardware protections the kernel turns on, and how it copies to and from user memory.
 
 ## Address layout
 
@@ -34,7 +34,7 @@ The bootloader builds the first tables. The directmap maps the first 256 GiB of 
 5. maps the local APIC registers uncached in the kernel half, so they stay reachable;
 6. once the kernel half holds at least the directmap and the kernel image, calls `clear_low_half`, which zeroes PML4 entries 0 to 255 and reloads CR3 (`src/arch/x86_64/paging/clear_low_half.rs:42-58`).
 
-From then on the kernel runs only from the upper half. Every new address space copies entries 256 to 511 from the kernel's table with `clone_kernel_half_into` (`src/memory/paging/manager/address_space/clone.rs:35-50`), so no process inherits a low mapping by accident. A failure in any step is a [boot stop](../overview/glossary-amnesic-boot.md#boot-stop) with `memory: init_unified_vm failed`.
+From then on the kernel runs only from the upper half. Every new address space copies entries 256 to 511 from the table of the kernel with `clone_kernel_half_into` (`src/memory/paging/manager/address_space/clone.rs:35-50`), so no process inherits a low mapping by accident. A failure in any step is a [boot stop](../overview/glossary-amnesic-boot.md#boot-stop) with `memory: init_unified_vm failed`.
 
 Pages are 4 KiB, with `HUGE_PAGE_2M` and `HUGE_PAGE_1G` leaves possible (`src/memory/layout/constants/page.rs:17-21`). One low mapping comes back for a while: the trampoline that starts each [application processor](../overview/glossary-amnesic-boot.md#application-processor) (AP). `install` maps the 16 pages at physical `0x8000` read and execute while the other CPUs start, and `remove` unmaps them and clears the low half again (`src/smp/init/ap_identity.rs:40-71`).
 
@@ -42,11 +42,11 @@ When a mapping changes, every CPU that may still cache the old translation has t
 
 ## W^X
 
-The kernel's paging manager refuses a mapping that is writable and executable at once. `map_page` returns `WXViolation` for such a request (`src/memory/paging/manager/mapping/map.rs:41-43`), and a protection change is checked the same way with `is_wx_violation` (`src/memory/paging/manager/protection/update.rs:33-34`).
+The paging manager of the kernel refuses a mapping that is writable and executable at once. `map_page` returns `WXViolation` for such a request (`src/memory/paging/manager/mapping/map.rs:41-43`), and a protection change is checked the same way with `is_wx_violation` (`src/memory/paging/manager/protection/update.rs:33-34`).
 
-One mapping never passes through that check: the loader's identity window over the first 64 GiB, which `map_identity_low` builds writable and without the NX bit (`nonos-bootloader/src/paging/map_identity.rs:39-46`). It is live from the jump until `clear_low_half` removes it, so the kernel's first stages run with that window writable and executable.
+One mapping never passes through that check: the identity window of the loader over the first 64 GiB, which `map_identity_low` builds writable and without the NX bit (`nonos-bootloader/src/paging/map_identity.rs:39-46`). It is live from the jump until `clear_low_half` removes it, so the first stages of the kernel run with that window writable and executable.
 
-The kernel image has three load segments in the linker script's `PHDRS`: text read and execute, read-only data, and data read and write (`linker.ld:11-15`). `report_kernel_sections` compares the live mappings with the four entries `kernel_sections` returns, text, read-only data, data and bss (`src/memory/layout/manager/state.rs:49-80`), and prints `[KSEC] 4/4 sections mapped as declared`, or names the first page that differs in each section that does not and ends with `WARNING W^X not held` (`src/kernel_core/init/entry/report_sections.rs:33-51`). It reports and does not stop the boot.
+The kernel image has three load segments in the linker script `PHDRS`: text read and execute, read-only data, and data read and write (`linker.ld:11-15`). `report_kernel_sections` compares the live mappings with the four entries `kernel_sections` returns, text, read-only data, data and bss (`src/memory/layout/manager/state.rs:49-80`), and prints `[KSEC] 4/4 sections mapped as declared`, or names the first page that differs in each section that does not and ends with `WARNING W^X not held` (`src/kernel_core/init/entry/report_sections.rs:33-51`). It reports and does not stop the boot.
 
 ## CPU protections
 
@@ -66,19 +66,19 @@ On aarch64 the same properties come from the PXN, UXN and AP bits in each descri
 
 Each fault stack of the boot CPU is a `GuardedStack` with a 4096-byte `GUARD_BYTES` page below it (`src/arch/x86_64/gdt/guarded_stack.rs:27-34`). Once paging is up, `arm_stack_guards` unmaps those pages and prints `[STACK-GUARD] bsp armed n/m`, with a warning when not every guard was taken out (`src/kernel_core/init/entry/init_vm_and_protection.rs:59-73`). Each secondary CPU arms its own with `arm_ap_guards` and prints no count (`src/smp/ap/bring_up.rs:55-56`).
 
-The 64 KiB kernel stacks of secondary CPUs are mapped back to back by `allocate`, with no unmapped page between them (`src/smp/init/stack.rs:22-32`). An overflow there runs into the next CPU's stack.
+The 64 KiB kernel stacks of secondary CPUs are mapped back to back by `allocate`, with no unmapped page between them (`src/smp/init/stack.rs:22-32`). An overflow there runs into the stack of the next CPU.
 
-Each process's 32 KiB kernel stack, the one its system calls run on, has no guard page either. `allocate_kernel_stack` takes it from the page allocator, which keeps no unmapped page between the ranges it hands out (`src/kernel_core/process_spawn/kernel_stack.rs:44-56`).
+The 32 KiB kernel stack of each process, the one its system calls run on, has no guard page either. `allocate_kernel_stack` takes it from the page allocator, which keeps no unmapped page between the ranges it hands out (`src/kernel_core/process_spawn/kernel_stack.rs:44-56`).
 
 ## KASLR
 
-There is no kernel address randomisation in this release. The image is static at `0xFFFFFFFF80000000`. The slide code exists, with `MIN_SLIDE` 256 MiB and `MAX_SLIDE` 2 GiB (`src/memory/kaslr/constants.rs:24-28`), but nothing calls `randomize_layout_from_kaslr` (`src/memory/layout/manager/kaslr_ops.rs:117-125`), so no kernel region moves. Capsule images in user space do get a random base, as described under the address layout above. On a CPU without RDRAND, `random_offset` steps a fixed sequence instead, so that base repeats from boot to boot (`src/elf/aslr/manager/entropy.rs:28-39`). A capsule's stack and its `MkMmap` ranges are not randomised: they start at the fixed addresses given above.
+There is no kernel address randomisation in this release. The image is static at `0xFFFFFFFF80000000`. The slide code exists, with `MIN_SLIDE` 256 MiB and `MAX_SLIDE` 2 GiB (`src/memory/kaslr/constants.rs:24-28`), but nothing calls `randomize_layout_from_kaslr` (`src/memory/layout/manager/kaslr_ops.rs:117-125`), so no kernel region moves. Capsule images in user space do get a random base, as described under the address layout above. On a CPU without RDRAND, `random_offset` steps a fixed sequence instead, so that base repeats from boot to boot (`src/elf/aslr/manager/entropy.rs:28-39`). A capsule stack and its `MkMmap` ranges are not randomised: they start at the fixed addresses given above.
 
-What does run is the per-boot nonce. `init_boot_entropy` is the first stage of kernel init and calls `seed_boot_nonce` (`src/kernel_core/init/entry/init_boot_entropy.rs:32-47`). `collect_entropy` mixes cycle-counter jitter with RDRAND and RDSEED where the CPU has them (`src/memory/kaslr/manager/entropy.rs:31-61`). The serial line says `[BOOT-ENTROPY] nonce drawn, hardware generator present` or `absent`. Little reads the nonce in this release. The physical allocator's `derive_seed` turns it into `random_seed` (`src/memory/phys/allocator/random.rs:16-22`), a field no allocation path reads. `create_proof` mixes it into the `memory::proof` audit records that the interrupt controller setup writes (`src/memory/proof/manager/proof.rs:25-28`). The stack-canary code in `memory::hardening` also reads it in `generate_stack_canary`, but nothing on the boot path calls that code (`src/memory/hardening/manager/init.rs:68-77`). The compiler adds no stack canaries either: neither `x86_64-nonos.json` nor `.cargo/config.toml` asks for a stack protector.
+What does run is the per-boot nonce. `init_boot_entropy` is the first stage of kernel init and calls `seed_boot_nonce` (`src/kernel_core/init/entry/init_boot_entropy.rs:32-47`). `collect_entropy` mixes cycle-counter jitter with RDRAND and RDSEED where the CPU has them (`src/memory/kaslr/manager/entropy.rs:31-61`). The serial line says `[BOOT-ENTROPY] nonce drawn, hardware generator present` or `absent`. Little reads the nonce in this release. The physical allocator `derive_seed` turns it into `random_seed` (`src/memory/phys/allocator/random.rs:16-22`), a field no allocation path reads. `create_proof` mixes it into the `memory::proof` audit records that the interrupt controller setup writes (`src/memory/proof/manager/proof.rs:25-28`). The stack-canary code in `memory::hardening` also reads it in `generate_stack_canary`, but nothing on the boot path calls that code (`src/memory/hardening/manager/init.rs:68-77`). The compiler adds no stack canaries either: neither `x86_64-nonos.json` nor `.cargo/config.toml` asks for a stack protector.
 
 ## Kernel heap
 
-The global allocator is `KERNEL_HEAP`, a `SecureHeapAllocator` around a linked-list heap (`src/memory/heap/manager/globals.rs:21-22`). It is set up early by `init_bootstrap` over a static `BOOTSTRAP_HEAP_SIZE` of 64 MiB in the kernel's `.bss` (`src/memory/heap/constants.rs:30`, `src/boot/main/core_init/cpu_tables.rs:43`).
+The global allocator is `KERNEL_HEAP`, a `SecureHeapAllocator` around a linked-list heap (`src/memory/heap/manager/globals.rs:21-22`). It is set up early by `init_bootstrap` over a static `BOOTSTRAP_HEAP_SIZE` of 64 MiB in the kernel `.bss` (`src/memory/heap/constants.rs:30`, `src/boot/main/core_init/cpu_tables.rs:43`).
 
 That bootstrap heap is the only heap for the whole run. The `KHEAP_BASE` window would be mapped by `init`, but `init` returns early because the bootstrap heap already set `KERNEL_HEAP` up (`src/memory/heap/manager/init.rs:26-29`). The shutdown wipe therefore erases the range `extent` reports, not the layout window (`src/security/hardening/memory_sanitization/api.rs:102-109`).
 
@@ -98,10 +98,10 @@ This is also why SMAP is safe to turn on: the kernel reaches user memory only th
 ## Limits
 
 - The kernel image sits at the same address on every boot. Only capsule images get a random base.
-- The 64 KiB stacks of secondary CPUs and each process's 32 KiB kernel stack have no guard page, so an overflow there runs into the next stack.
+- The 64 KiB stacks of secondary CPUs and the 32 KiB kernel stack of each process have no guard page, so an overflow there runs into the next stack.
 - The kernel heap is the fixed 64 MiB bootstrap heap. An allocation it cannot satisfy halts the CPU that asked.
 - Kernel functions carry no stack canaries.
-- Until `clear_low_half` runs, the loader's identity window is writable and executable.
+- Until `clear_low_half` runs, the identity window of the loader is writable and executable.
 
 ## See also
 

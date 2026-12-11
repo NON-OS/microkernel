@@ -14,7 +14,7 @@ Every widget is in `nonos_toolkit::widgets`, one module each, re-exported from `
 | `text` | measure, place, truncate, tail, wrap | `userland/toolkit/src/widgets/text/mod.rs:32-40` |
 | `rect` | inset, split, centre, contains, share | `userland/toolkit/src/widgets/rect.rs` |
 | `Pointer` | hover and press from pointer input | `userland/toolkit/src/widgets/pointer.rs:23-75` |
-| `Controls` | a surface's hit boxes, giving each control's `State` and the action a click fires | `userland/toolkit/src/widgets/controls/` |
+| `Controls` | the hit boxes of a surface, giving each control `State` and the action a click fires | `userland/toolkit/src/widgets/controls/` |
 | `Scrolled` | a `Surface` for a pane drawn at a scroll offset | `userland/toolkit/src/widgets/scrolled/paint.rs:24` |
 
 ## The contract
@@ -41,7 +41,7 @@ The states draw in one order everywhere. `disabled` takes the `disabled` role an
 
 The skeleton subscribes every app to absolute pointer moves, button down and up, wheel and touch (`userland/app_skeleton/src/setup/input_mask.rs:27-29`). The app passes each one to a `Pointer` it keeps per window, through `moved`, `pressed`, `touched`, `released` and `left` (`userland/toolkit/src/widgets/pointer.rs:36-64`). `Pointer::state(hit)` then answers for any widget: hovered when the pointer is over it, not for a finger; pressed only when the press began on that same widget, so a press dragged off a button and released does not click it (`userland/toolkit/src/widgets/pointer.rs:70-74`).
 
-`Controls<A>` packs that with the hit boxes. An app pushes each control's rect and action once per layout (`userland/toolkit/src/widgets/controls/targets.rs:38`), reads back `state(action)` to draw it (`userland/toolkit/src/widgets/controls/look.rs:39`), and gets a `Step<A>` from each input: `Idle`, `Repaint` when a hover or press changed, or `Act(A)` on a click (`userland/toolkit/src/widgets/controls/step.rs:21-27`). The skeleton's `feed` turns a window's pointer events into those calls (`userland/app_skeleton/src/input/feed.rs:28-35`). Moving within one control repaints nothing; crossing to the next repaints once.
+`Controls<A>` packs that with the hit boxes. An app pushes each control rect and action once per layout (`userland/toolkit/src/widgets/controls/targets.rs:38`), reads back `state(action)` to draw it (`userland/toolkit/src/widgets/controls/look.rs:39`), and gets a `Step<A>` from each input: `Idle`, `Repaint` when a hover or press changed, or `Act(A)` on a click (`userland/toolkit/src/widgets/controls/step.rs:21-27`). The skeleton `feed` turns a window pointer events into those calls (`userland/app_skeleton/src/input/feed.rs:28-35`). Moving within one control repaints nothing; crossing to the next repaints once.
 
 Keyboard focus belongs to the app. It keeps the focused index, moves it on Tab and Shift-Tab, and acts on Enter or Space; the widget only draws the ring. Settings keeps a cursor per page and a search focus this way (`userland/capsule_settings/src/settings/ui/hover_look.rs:32-44`).
 
@@ -58,7 +58,7 @@ Keyboard focus belongs to the app. It keeps the focused index, moves it on Tab a
 - each ink, read back from drawn pixels, reaches its contrast floor on its fill in every state;
 - the states draw in the order above.
 
-The whole crate has 283 tests, and all passed at 8cf2e318a. `scripts/check_ui_literals.py` fails on a new ARGB literal in the widgets or in an app's UI.
+The whole crate has 283 tests, and all passed. `scripts/check_ui_literals.py` fails on a new ARGB literal in the widgets or in the UI of an app.
 
 ## Adding a widget
 

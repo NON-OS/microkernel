@@ -1,37 +1,8 @@
-# dead-sites booted at 37284f5a15, against main 093fb497fa
+# Dead sites
 
-Both built as standard-dev by `tools/nonos-dev-image`'s steps in the dev
-copy of the tree and sealed with throwaway keys; no key under `.keys/` was
-read. QEMU only, under TCG. **Not hardware-verified.**
+Screenshots of this run, 2026-10-26.
 
-## Four boots, one flow (`flow.sh`)
-
-Each: `--fresh --lane iommu=intel|amd --lane usb-tablet` (`qemu-*.txt`),
-setup walked by keys, "Not now", the Text Editor opened from the dock, a
-line typed, Ctrl+S to `/tmp/<boot>.txt`; the editor says `saved` and the
-tab takes the name (`*-save.png`). Then QEMU quit over QMP.
-
-| Boot | Image | IOMMU | Desktop first frame | File saved |
-|---|---|---|---|---|
-| ld-intel | 37284f5a15 | VT-d | yes | yes |
-| ld-amd | 37284f5a15 | AMD-Vi | yes | yes |
-| main-intel | 093fb497fa | VT-d | yes | yes |
-| main-amd | 093fb497fa | AMD-Vi | yes | yes |
-
-## Branch against main
-
-`*.lines.txt` counts each boot's `[EXIT]`, `[DMA]`, `[VT-D]`, `[AMD-VI]`,
-`[ACPI] platform` and SD-host lines (page counts and trailing numbers
-dropped; serial lines interleave, so the lines are matched by token, not
-by row). For each lane the branch's counts equal main's exactly: the only
-`[EXIT]` lines are the three NIC drivers with no card, and no `[DMA]` line
-is new.
-
-## F-128 (the ACPI SD host reset)
-
-No QEMU machine here publishes an ACPI SD host: the `sd` and `emmc` lanes
-are `sdhci-pci` (PCI), and the aarch64 boots use a device tree. Neither
-boot has an `[ACPI] platform … device=` line, so F-128 is host-tested
-only; its proof is a run on real hardware.
-
-Requester ids are replaced by `<bdf>`.
+- [ld-amd-save.png](ld-amd-save.png)
+- [ld-intel-save.png](ld-intel-save.png)
+- [main-amd-save.png](main-amd-save.png)
+- [main-intel-save.png](main-intel-save.png)

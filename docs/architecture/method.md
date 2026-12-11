@@ -9,7 +9,7 @@ Two counts are given everywhere a size matters.
 - **phys**: physical lines, what `wc -l` prints. This is the number most project documents use.
 - **code**: physical lines minus blank lines, lines that hold only a `//` comment, and `/* ... */` comment blocks. Every source file in `src/` opens with the same fifteen-line AGPL header, so across 7,676 files about 115,000 of the 396,916 phys lines are licence text. code lines are the fairer measure of what a reviewer or a prover has to read.
 
-Only `*.rs` and `*.S` files under `src/` are counted. The 9 `.inc` assembler includes, 9 `.h` headers and 2 `.c` files under `src/` are left out. Seven of the includes belong to `src/arch/x86_64/asm/`; the C files and three headers are the PQClean support in `src/crypto/pqclean_support/`, and `build.rs:42-43` also compiles ML-KEM and ML-DSA from `third_party/pqclean/` into the kernel. That C code is part of today's ring 0 and is counted separately in [13-migration-plan.md](13-migration-plan.md).
+Only `*.rs` and `*.S` files under `src/` are counted. The 9 `.inc` assembler includes, 9 `.h` headers and 2 `.c` files under `src/` are left out. Seven of the includes belong to `src/arch/x86_64/asm/`; the C files and three headers are the PQClean support in `src/crypto/pqclean_support/`, and `build.rs:42-43` also compiles ML-KEM and ML-DSA from `third_party/pqclean/` into the kernel. That C code is part of the current ring 0 and is counted separately in [13-migration-plan.md](13-migration-plan.md).
 
 ### Script 1: per-subtree totals (`measure.sh`)
 
@@ -183,11 +183,11 @@ Its output is the table in [01-current-state.md](01-current-state.md).
 
 ### Script 4: the ring-0 budget (`budget.py`)
 
-The target of [13-migration-plan.md](13-migration-plan.md) is a sum of per-area budgets. The script checks that the areas add up to today's K and R totals from `classify.py` and prints the table that document shows.
+The target of [13-migration-plan.md](13-migration-plan.md) is a sum of per-area budgets. The script checks that the areas add up to the current K and R totals from `classify.py` and prints the table that document shows.
 
 ```python
 #!/usr/bin/env python3
-"""Ring-0 budget: today's K and R physical lines per area (from classify.py),
+"""Ring-0 budget: the current K and R physical lines per area (from classify.py),
 and the target for each area after the migration. Prints a markdown table."""
 rows = [
  # (area, K today, R today, target, basis of the target)
@@ -212,7 +212,7 @@ rows = [
  ("sched", 92, 0, 92, "unchanged"),
  ("security: hardening, ceiling, observability, boot session, random", 3055, 0, 3055, "unchanged"),
  ("security: attest_registry, zerostate", 0, 1166, 700, "append-only measurement log and root 400; RAM wipe 300"),
- ("security: PCR 14 extend at locality 1 (new)", 0, 0, 300, "one TPM command path, from today's 5,674-line driver"),
+ ("security: PCR 14 extend at locality 1 (new)", 0, 0, 300, "one TPM command path, from the current 5,674-line driver"),
  ("smp", 5216, 0, 5216, "unchanged"),
  ("sys", 5203, 941, 4800, "duplicate APIC init merged (-700); clock-page writer 300"),
  ("syscall", 12995, 2613, 5500, "46 calls: handlers 4,000, decode and check 1,500"),
@@ -225,7 +225,7 @@ for a, k, r, t, b in rows:
     print(f"| {a} | {k:,} | {r:,} | {t:,} | {b} |")
 print(f"| **Total** | **{K:,}** | **{R:,}** | **{T:,}** | |")
 print(f"\ncheck: K={K} (classify.py 134781), R={R} (classify.py 51949)")
-print(f"target code lines at today's K ratio 68469/134781: {round(T*68469/134781):,}")
+print(f"target code lines at the current K ratio 68469/134781: {round(T*68469/134781):,}")
 ```
 
 ## Counting system calls
@@ -236,13 +236,13 @@ awk '/^\[numbers\]/{f=1;next} /^\[/{f=0} f && /=/' abi/syscalls.toml | wc -l   #
 grep -c 'caps_any' abi/syscalls.toml                                    # 2
 ```
 
-The router was checked against the table by listing the enum variants of `src/syscall/numbers/defs.rs` and the variants named in `src/syscall/dispatch/router/` and comparing the two sets with `comm`; both hold the same 196 tags. Family counts in [02-syscall-surface-today.md](02-syscall-surface-today.md) come from the per-family number files under `src/syscall/microkernel/numbers/` and the router's crypto, admin and graphics arms.
+The router was checked against the table by listing the enum variants of `src/syscall/numbers/defs.rs` and the variants named in `src/syscall/dispatch/router/` and comparing the two sets with `comm`; both hold the same 196 tags. Family counts in [02-syscall-surface-today.md](02-syscall-surface-today.md) come from the per-family number files under `src/syscall/microkernel/numbers/` and the router crypto, admin and graphics arms.
 
 ## Finding dead code
 
 "Dead" in this review means no path from a live entry point reaches the code; "inert" means a path reaches it and it has no effect (a getter whose setter is never called, a structure built and never read). It was established by grep, in three steps, and every dead verdict that a classification depends on was checked by hand:
 
-1. For a module `m`, search for `crate::<path>::m`, `super::m` and every name `m` re-exports, outside `m`'s own directory.
+1. For a module `m`, search for `crate::<path>::m`, `super::m` and every name `m` re-exports, outside `m` directory.
 2. For each hit, decide whether the calling code is itself live, recursively, back to `kernel_main`, a syscall arm, an interrupt vector or the boot sequence in `src/boot/main/core_init/`.
 3. For glob re-exports (`pub use x::*` in `src/arch/mod.rs`, `src/security/mod.rs`, `src/crypto/mod.rs`), search for the exported names one by one.
 
@@ -255,7 +255,7 @@ grep -rn 'load_elf_entry_into\|load_elf_executable_into\|load_elf_executable\b' 
 grep -rn 'crate::elf::' src --include=*.rs | grep -v '^src/elf/'
 ```
 
-The first finds one call, `src/kernel_core/process_spawn/capsule_spawn/runner/install/load_elf_into_pid.rs:34`, plus 63 `debug_tag` strings that only name the function in log text. The second finds that call's import and `crate::elf::loader::init_elf_loader()` at `src/kernel_core/init/entry/init_runtime.rs:45`.
+The first finds one call, `src/kernel_core/process_spawn/capsule_spawn/runner/install/load_elf_into_pid.rs:34`, plus 63 `debug_tag` strings that only name the function in log text. The second finds that call import and `crate::elf::loader::init_elf_loader()` at `src/kernel_core/init/entry/init_runtime.rs:45`.
 
 ## Checking citations
 
@@ -302,4 +302,4 @@ Run as `python3 -I checkcites.py <repo-root> docs/architecture`.
 
 ## The audit repository
 
-The findings were read from `NON-OS/auditing` at commit `0f5e792` (cloned read-only with `GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1`). Its `findings/published/README.md` lists 16 published findings, all open. The audit's own locations name commit `b3dd1fa37ce2`; every location this review relies on was re-read at `551bbd34`, and where a line moved, the `551bbd34` line is cited.
+The findings were read from `NON-OS/auditing` at commit `0f5e792` (cloned read-only with `GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1`). Its `findings/published/README.md` lists 16 published findings, all open. The locations of the audit name commit `b3dd1fa37ce2`; every location this review relies on was re-read at `551bbd34`, and where a line moved, the `551bbd34` line is cited.

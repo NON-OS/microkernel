@@ -37,17 +37,17 @@ The ops are `userland/toolkit/src/protocol/ops.rs:23-24`, the status codes `STAT
 | `0x0003` | `TOOLKIT_OP_COMPONENT_RENDER` | drew a button or label for the caller |
 | `0x0004` | `TOOLKIT_OP_THEME_GET` | gave the stored theme to an app each frame |
 
-Each app now does that work for itself: the theme follows the policy store in every app ([Themes](themes.md)), and every app draws its own widgets. Commit 8e85fdc67 removed them, with the service's component code and the app skeleton's client for it. A request naming one is refused with `E_BAD_OP`, the same as an op never assigned, and the numbers are never reused (`userland/toolkit/src/protocol/ops.rs:19-22`).
+Each app now does that work for itself: the theme follows the policy store in every app ([Themes](themes.md)), and every app draws its own widgets. Commit a later change removed them, with the service component code and the client of the app skeleton for it. A request naming one is refused with `E_BAD_OP`, the same as an op never assigned, and the numbers are never reused (`userland/toolkit/src/protocol/ops.rs:19-22`).
 
 ## Who waits for it
 
-No app does. The app skeleton waits at start only for the compositor, the window manager and the input router (`userland/app_skeleton/src/discover/require.rs:22-44`, `require_peers`). It used to wait for the toolkit too, so a toolkit service that came up late, or not at all, kept every app from opening; commit 556d094d9 removed the wait.
+No app does. The app skeleton waits at start only for the compositor, the window manager and the input router (`userland/app_skeleton/src/discover/require.rs:22-44`, `require_peers`). It used to wait for the toolkit too, so a toolkit service that came up late, or not at all, kept every app from opening; removed the wait.
 
 ## What proves it
 
 - `a_retired_op_is_refused_as_unknown` sends 0x0001, 0x0003, 0x0004, the next number after them and `u16::MAX`, and checks each gets `(E_BAD_OP, 0)` with the reply buffer untouched, then that the health check still answers (`userland/theme_proofs/src/toolkit_refusal_tests.rs:128-136`).
 - `an_app_waits_for_the_compositor_wm_and_input_router_only` holds the skeleton to its three peers (`userland/desktop_proofs/tests/skeleton_peers.rs:25-26`).
-- The static checks fail if either op stops being routed, if a retired op name appears anywhere under `userland/`, if `component_dispatch` or the skeleton's toolkit client comes back, or if the skeleton looks the toolkit up at start (`nonos-ci/run-static-checks.sh:2737-2827`).
+- The static checks fail if either op stops being routed, if a retired op name appears anywhere under `userland/`, if `component_dispatch` or the toolkit client of the skeleton comes back, or if the skeleton looks the toolkit up at start (`nonos-ci/run-static-checks.sh:2737-2827`).
 
 ## What it does not do
 

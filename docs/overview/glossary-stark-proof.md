@@ -7,7 +7,7 @@ Part of [Glossary](glossary.md).
 A proof, checked by the `nox_verify` verifier from the STARKs repository the
 flake pins, that a measurement and its context fill a slot of an enrolled tree.
 Every attestation trailer carries one beside its Merkle path, except a
-development image's, and a gate admits only when both the path and the proof
+those of development image, and a gate admits only when both the path and the proof
 pass. Explained in [STARK
 attestation](../security/stark-attestation.md#the-statement). Code:
 `src/security/capsule_attest/path.rs`.
@@ -42,7 +42,7 @@ check and an animation tick, and is no longer started at boot. Explained in
 
 The Tor onion network, route value `TOR` (stored as 1) and labelled `Tor`,
 reached through `net.anon`, whose circuits always have three relays. It trusts
-Tor's nine directory authorities and reaches onion services at `.onion`
+the nine directory authorities of Tor and reaches onion services at `.onion`
 addresses. Qwen model downloads and Linux package installs take it whatever the
 default network is, with two exceptions: `qwen get --direct`, or `d` in the
 Marketplace, sends one model download directly, and a package mirror at a
@@ -73,10 +73,10 @@ keys](../userland/signing-and-publisher-keys.md#the-keys). Code:
 
 ## Trust set
 
-The public files the seal writes under `nonos-data/trust`: each capsule's NONOS
+The public files the seal writes under `nonos-data/trust`: each capsule NONOS
 ID certificate, signed manifest and STARK trailer, the attestation roots and
-policies, and the kernel's public keys. The kernel embeds the capsule files and
-the loader compiles in the kernel's keys; for a tree that lacks a capsule's
+policies, and the public keys of the kernel. The kernel embeds the capsule files and
+the loader compiles in the keys of the kernel; for a tree that lacks a capsule
 files, the flake builds no kernel and writes a note naming the capsule.
 Explained in [Build](../build/README.md). Code: `tools/nix/image.nix`,
 `tools/nix/artifacts.nix`.
@@ -99,7 +99,7 @@ file system caches, the key vault, the RAM log and the kernel heap, then hands
 the machine to the firmware. A forced power-off or a power cut skips it, and a
 kernel panic wipes only the kernel heap before it powers off. Apart from the RAM
 log it does not reach kernel statics outside the heap, the data volume key among
-them, or a live stick's in-memory volume. The desktop's Power Off and the
+them, or a live stick in-memory volume. The desktop Power Off and the
 installers' restart run it, through the power capsule. Explained in [Device secrets and
 keys](../security/device-secrets-and-keys.md#wiped-at-shutdown-and-reboot).
 Code: `src/security/zerostate/terminate.rs`,

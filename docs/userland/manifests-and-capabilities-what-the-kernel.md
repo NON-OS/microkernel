@@ -10,8 +10,8 @@ refuses the capsule (`src/security/capsule_manifest/verify/mod.rs:37-63`,
 
 1. The manifest decodes.
 2. Its certificate id equals the BLAKE3 of the certificate presented with it.
-3. Its namespace matches one of the certificate's namespace globs.
-4. Its required and optional capabilities stay under the certificate's ceiling.
+3. Its namespace matches one of the namespace globs of the certificate.
+4. Its required and optional capabilities stay under the ceiling of the certificate.
 5. For each algorithm the production policy requires, one signature verifies
    under a publisher key the certificate carries and the [trust
    anchor](../overview/glossary-stark-proof.md#trust-anchor) policy has not
@@ -19,14 +19,14 @@ refuses the capsule (`src/security/capsule_manifest/verify/mod.rs:37-63`,
    (`src/security/nonos_id_cert/policy.rs:30-32`, `NONOS_PRODUCTION_POLICY`).
 6. The payload hash equals the BLAKE3 of the ELF being loaded.
 7. The target triple equals the one the spawn site names. A capsule in the
-   kernel image is held to the kernel's user target; a capsule loaded from the
+   kernel image is held to the user target of the kernel; a capsule loaded from the
    [file store](../overview/glossary-dma-pool.md#file-store) names its own, so
    for it this check adds nothing
    (`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/spawn.rs:65`,
    `target_triple`).
 8. Every endpoint the spawn site is about to register is declared in the
    manifest.
-9. The grant stays inside the manifest's required and optional sets.
+9. The grant stays inside the manifest required and optional sets.
 
 Each failure has its own variant of `ManifestVerifyError`, from
 `NonosIdCertIdMismatch` to `GrantOutsideManifest`
@@ -50,7 +50,7 @@ capsule meets most:
 | 2 | `0x4` | Network | the eleven network services |
 | 3 | `0x8` | IPC | sending to a service at all |
 | 4 | `0x10` | Memory | `MkMmap` and `MkMunmap` |
-| 5 | `0x20` | Crypto | the kernel's hash, cipher and random calls |
+| 5 | `0x20` | Crypto | the hash of the kernel, cipher and random calls |
 | 6 | `0x40` | FileSystem | being served by `vfs_pool` |
 | 8 | `0x100` | Debug | lines on the kernel log |
 | 15 | `0x8000` | DeviceEnum | listing devices |

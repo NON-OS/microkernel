@@ -20,35 +20,35 @@ Not tested in this release.
 
 | profile | kernel features it starts from | loader policy | takes out | for |
 |---|---|---|---|---|
-| `standard`, `tools/nix/config.nix:73-80` | `microkernel-full-gui`, `nonos-server` | `standard` | `capsule-serial-debug` | a person's own machine, every day; it carries the nsh/1 host, which serves no one on a machine with no TPM or no enrolment |
+| `standard`, `tools/nix/config.nix:73-80` | `microkernel-full-gui`, `nonos-server` | `standard` | `capsule-serial-debug` | the machine of a person, every day; it carries the nsh/1 host, which serves no one on a machine with no TPM or no enrolment |
 | `server`, `tools/nix/config.nix:109-116` | `microkernel-full-gui`, `nonos-server` | `standard` | `capsule-serial-debug` | a machine with a TPM its operator logs in to over nsh: nsh.front serves on TCP 2222 over the Direct route, and nsh.attest holds the host keys the machine makes at its first boot ([nsh-server-runbook.md](../nsh/nsh-server-runbook.md)) |
 | `hardened`, `tools/nix/config.nix:81-88` | `microkernel-full-gui` | `production` | `capsule-serial-debug` | a machine that may be seized or tampered with |
 | `airgapped`, `tools/nix/config.nix:89-96` | `microkernel-full-gui` | `production` | `capsule-serial-debug` and every network feature | keys and documents that must never touch a network |
-| `qemu`, `tools/nix/config.nix:97-104` | `microkernel-desktop-gui`, `microkernel-setup-wizard` | `standard-qemu` | nothing | trying NONOS in a virtual machine, and CI's boot smoke test |
+| `qemu`, `tools/nix/config.nix:97-104` | `microkernel-desktop-gui`, `microkernel-setup-wizard` | `standard-qemu` | nothing | trying NONOS in a virtual machine, and the boot smoke test of CI |
 | `dev`, `tools/nix/config.nix:105-112` | the qemu set and `nonos-dev-attest` | `dev-qemu` | nothing | working on NONOS itself |
 | `selftest`, `tools/nix/config.nix:113-120` | the dev set and `nonos-capsule-attack` | `dev-qemu` | nothing | the self-test: a capsule that tries what an attacker would at boot ([self-test.md](../security/self-test.md)) |
-| `gauntlet`, `tools/nix/config.nix:132-139` | `microkernel-desktop-gui` and `nonos-dev-attest`, with no first-boot setup | `dev-qemu` | nothing | the AgentProof Gauntlet: its apps start at boot, and a job's headless Terminal runs one agent in a box and exits ([gauntlet.md](../agentproof/gauntlet.md)) |
-| `lab`, `tools/nix/config.nix:166-175` | `microkernel-desktop-gui`, `nonos-dev-attest`, `nonos-capsule-net-raw`, `nonos-capsule-lab-probe` and `nonos-capsule-attack` | `dev-qemu` | nothing | raw sockets on a separate lab segment: net.raw sends hand-built packets on a second card, the lab card, and reads every frame it hears, for programs holding RawNetInject or RawNetCapture. `nonos.toml` names the lab under `[lab]`: `nic`, the lab card's PCI location; `addr`, its own address; `nets`, the networks it may send to. No other profile may name one, and the build refuses the lab under any other loader ([frame-path.md](../drivers/ethernet/frame-path.md)) |
-| `recon-lab`, `tools/nix/config.nix:179-188` | `microkernel-desktop-gui`, `nonos-dev-attest` and `nonos-recon-probe-lab`, with no first-boot setup | `dev-qemu` | nothing | the recon probe's lab run: init runs the probe once at boot against an HTTP server on the QEMU host, with the scope, signature and test trust root a development vfs seeds, and `ci-recon-lab` checks it reached the server ([capsule_recon_probe](../../userland/capsule_recon_probe/README.md)) |
+| `gauntlet`, `tools/nix/config.nix:132-139` | `microkernel-desktop-gui` and `nonos-dev-attest`, with no first-boot setup | `dev-qemu` | nothing | the AgentProof Gauntlet: its apps start at boot, and the headless Terminal of a job runs one agent in a box and exits ([gauntlet.md](../agentproof/gauntlet.md)) |
+| `lab`, `tools/nix/config.nix:166-175` | `microkernel-desktop-gui`, `nonos-dev-attest`, `nonos-capsule-net-raw`, `nonos-capsule-lab-probe` and `nonos-capsule-attack` | `dev-qemu` | nothing | raw sockets on a separate lab segment: net.raw sends hand-built packets on a second card, the lab card, and reads every frame it hears, for programs holding RawNetInject or RawNetCapture. `nonos.toml` names the lab under `[lab]`: `nic`, the PCI location of the lab card; `addr`, its own address; `nets`, the networks it may send to. No other profile may name one, and the build refuses the lab under any other loader ([frame-path.md](../drivers/ethernet/frame-path.md)) |
+| `recon-lab`, `tools/nix/config.nix:179-188` | `microkernel-desktop-gui`, `nonos-dev-attest` and `nonos-recon-probe-lab`, with no first-boot setup | `dev-qemu` | nothing | the lab run of the recon probe: init runs the probe once at boot against an HTTP server on the QEMU host, with the scope, signature and test trust root a development vfs seeds, and `ci-recon-lab` checks it reached the server ([capsule_recon_probe](../../userland/capsule_recon_probe/README.md)) |
 | `core`, `tools/nix/config.nix:121-128` | `microkernel-capsules` | `standard-qemu` | nothing | kernel work and the smallest image that boots |
 
 `microkernel-full-gui`, the set `make` builds by default, is the desktop with every production hardware driver [capsule](../overview/glossary-boot-root-record.md#capsule), the market and first-boot setup (`Cargo.toml:627-646`). `microkernel-capsules`, the set of the `core` profile, is the core kernel with three capsules embedded: proof I/O, the RAM file system and the keyring (`Cargo.toml:251-257`).
 
-`capsule-serial-debug` lets service capsules write to the [serial console](../overview/glossary-rollback-index.md#serial-console), which no release image allows: `standard`, `hardened` and `airgapped` take it out, and only `qemu`, `dev`, `selftest`, `gauntlet` and a profile's development twin keep it (`debugFeatures`, `tools/nix/config.nix:63-65`). The network features the airgapped profile removes are everything that reaches a network: the drivers, the stack, and the programs whose only job is to go online, such as the browser, the market and the model fetcher (`networkFeatures`, `tools/nix/config.nix:48-61`).
+`capsule-serial-debug` lets service capsules write to the [serial console](../overview/glossary-rollback-index.md#serial-console), which no release image allows: `standard`, `hardened` and `airgapped` take it out, and only `qemu`, `dev`, `selftest`, `gauntlet` and the development of a profile twin keep it (`debugFeatures`, `tools/nix/config.nix:63-65`). The network features the airgapped profile removes are everything that reaches a network: the drivers, the stack, and the programs whose only job is to go online, such as the browser, the market and the model fetcher (`networkFeatures`, `tools/nix/config.nix:48-61`).
 
-The profile's own description says the `production` loader refuses to start without [Secure Boot](../overview/glossary-rollback-index.md#secure-boot) and a [TPM](../overview/glossary-stark-proof.md#tpm) to measure into (`privacy`, `tools/nix/config.nix:81-88`). The build only selects that policy, by building the loader with the cargo feature of the same name (`cargo`, `tools/nix/image.nix:161-162`); the refusal itself is in the loader's verification code and is not checked on this page.
+The description of the profile says the `production` loader refuses to start without [Secure Boot](../overview/glossary-rollback-index.md#secure-boot) and a [TPM](../overview/glossary-stark-proof.md#tpm) to measure into (`privacy`, `tools/nix/config.nix:81-88`). The build only selects that policy, by building the loader with the cargo feature of the same name (`cargo`, `tools/nix/image.nix:161-162`); the refusal itself is in the verification code of the loader and is not checked on this page.
 
 ## The keys of `nonos.toml`
 
 | key | default | what it does |
 |---|---|---|
 | `profile` | `standard` | the kind of image (`profile`, `nonos.toml:17`) |
-| `dev` | `false` | builds the profile's development twin, with path-only attestation and the `dev-qemu` loader, under the name `<profile>-dev`; `nonos.toml` does not list this key (`dev`, `tools/nix/config.nix:133-137`) |
+| `dev` | `false` | builds the development twin of the profile, with path-only attestation and the `dev-qemu` loader, under the name `<profile>-dev`; `nonos.toml` does not list this key (`dev`, `tools/nix/config.nix:133-137`) |
 | `smp` | `true` | brings up every CPU the firmware enables, through the `nonos-smp` feature; no profile turns it off, and with `false` the kernel runs on the boot CPU alone (`smp`, `nonos.toml:19-20`) |
 | `install` | `true` | keeps first-boot setup and the installer; `false` takes both out (`install`, `nonos.toml:22-25`) |
 | `rollback_index` | `1` | the [rollback index](../overview/glossary-rollback-index.md#rollback-index) bound into the signed kernel (`rollback_index`, `nonos.toml:27-29`) |
 | `features` | none | extra kernel features, checked against `Cargo.toml` (`features`, `nonos.toml:31-32`) |
-| `loader` | the profile's | a stricter loader policy than the profile's own (`loader`, `nonos.toml:34-36`) |
+| `loader` | the profile | a stricter loader policy than the profile (`loader`, `nonos.toml:34-36`) |
 | `linux_packages` | empty | the package mirror, as `name:port`, that the in-tree Linux tools the image does not carry install from (`linux_packages`, `nonos.toml:38-44`) |
 | `store.linux`, `store.media` | `true`, `true` | whether the [package store](../overview/glossary-linux-personality.md#package-store) carries the Linux tools and the Qwen runner, and the sample films (`store`, `nonos.toml:46-49`) |
 
@@ -60,7 +60,7 @@ The defaults live in the flake as well, and a key the flake does not know fails 
 
 The flake turns a profile into kernel features in one place (`resolve`, `tools/nix/config.nix:147-203`):
 
-1. Start from the profile's `kernel` features.
+1. Start from the profile `kernel` features.
 2. Add `nonos-smp` when `smp` is true, and the extra `features`.
 3. Add `nonos-dev-attest` for a development twin, and `nonos-release` when the loader is not `dev-qemu`.
 4. Take out everything the profile drops, and with `install = false` the setup and installer features too, replacing any feature that would bring one back by its own members.
@@ -73,9 +73,9 @@ A profile sets floors, not defaults. A `nonos.toml` that asks a profile for less
 
 - a key is unknown, or a feature is not in `Cargo.toml`;
 - a feature the profile takes out comes back in through another feature;
-- the loader is weaker than the profile's, in the order `dev-qemu`, `standard-qemu`, `standard`, `production` (`loaders`, `tools/nix/config.nix:69`), unless `dev` is true;
+- the loader is weaker than that of the profile, in the order `dev-qemu`, `standard-qemu`, `standard`, `production` (`loaders`, `tools/nix/config.nix:69`), unless `dev` is true;
 - `rollback_index` is not an integer of at least 1, or `linux_packages` is not empty or a host name with an optional `:port`;
-- `nonos-dev-attest`, which admits capsules without their [STARK proof](../overview/glossary-stark-proof.md#stark-proof), the wallet test vectors, or the attack suite's capsule, would reach an image whose loader is not `dev-qemu`;
+- `nonos-dev-attest`, which admits capsules without their [STARK proof](../overview/glossary-stark-proof.md#stark-proof), the wallet test vectors, or the capsule of the attack suite, would reach an image whose loader is not `dev-qemu`;
 - `nonos-capsule-nsh-front` or `nonos-capsule-nsh-attest` would reach an image that carries neither `nonos-server` (the `standard` and `server` profiles) nor a development twin; the kernel refuses the same at compile time (`src/lib.rs`, `make check-nsh-release-refused`).
 
 For example, this `nonos.toml` fails with `nonos.toml: profile hardened needs at least loader production, not standard` (`level`, `tools/nix/config.nix:171`):
@@ -87,11 +87,11 @@ loader = "standard"
 
 When a feature the kernel tests by name pulls back something the profile takes out, the flake still evaluates, but the kernel refuses to build and says which features are tangled and that the profile builds only with `install = false` (`blocked`, `tools/nix/config.nix:193-197`, `refuse`, `tools/nix/image.nix:78-88`).
 
-The `kernel-profile-<profile>` checks type-check the kernel with exactly each profile's features (`profileChecks`, `tools/nix/checks.nix:169-193`), and the build receipt reads the kernel's bytes to confirm that no capsule a profile takes out is inside it (`enforcement`, `tools/nonos-receipt:103-126`).
+The `kernel-profile-<profile>` checks type-check the kernel with exactly the features of each profile (`profileChecks`, `tools/nix/checks.nix:169-193`), and the build receipt reads the bytes of the kernel to confirm that no capsule a profile takes out is inside it (`enforcement`, `tools/nonos-receipt:103-126`).
 
 ## The image capability ceiling
 
-Each build writes the OR of the [capability ceilings](../overview/glossary-boot-root-record.md#capability-ceiling) of the capsules its profile ships into the trust policy the kernel embeds (`ceilingOf`, `tools/nix/image.nix:59-64`), and the kernel bakes that value in (`BAKED`, `src/security/image_ceiling/value.rs:19-21`). In this release the ceiling is not enforced. Capsule spawn calls only `would_refuse`, which prints `[CEILING] not enforced, would refuse` and the capsule's name when a capsule asks for more, then lets the spawn go on (`would_refuse`, `src/security/image_ceiling/admits.rs:53-60`, `src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:68`). Until it is, the image-wide limit adds nothing at spawn. [Capabilities](../kernel/capabilities.md) describes the bits.
+Each build writes the OR of the [capability ceilings](../overview/glossary-boot-root-record.md#capability-ceiling) of the capsules its profile ships into the trust policy the kernel embeds (`ceilingOf`, `tools/nix/image.nix:59-64`), and the kernel bakes that value in (`BAKED`, `src/security/image_ceiling/value.rs:19-21`). In this release the ceiling is not enforced. Capsule spawn calls only `would_refuse`, which prints `[CEILING] not enforced, would refuse` and the name of the capsule when a capsule asks for more, then lets the spawn go on (`would_refuse`, `src/security/image_ceiling/admits.rs:53-60`, `src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:68`). Until it is, the image-wide limit adds nothing at spawn. [Capabilities](../kernel/capabilities.md) describes the bits.
 
 ## Build profiles and boot modes
 

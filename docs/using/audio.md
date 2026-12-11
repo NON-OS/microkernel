@@ -16,12 +16,12 @@ flowchart LR
 
 - Music and the desktop shell send sound to the audio service, `audio.server`. It mixes up to four streams at once, at most two from any one program, into 16-bit stereo, and applies the master volume.
 - The audio service is the only program the kernel lets send to the sound driver, `driver.hda0`. Apps never reach the hardware.
-- The driver plays one output stream at 48 kHz, 16-bit, stereo, on an HD Audio controller: PCI class 0x04 subclass 0x03 from any vendor, or Intel's subclass 0x01.
+- The driver plays one output stream at 48 kHz, 16-bit, stereo, on an HD Audio controller: PCI class 0x04 subclass 0x03 from any vendor, or the subclass 0x01 of Intel.
 - Nothing records sound. The driver opens no input stream, so no microphone is read.
 
 ## The volume
 
-There is one master volume, from 0 to 100. Every sound passes through it, the desktop's tones included.
+There is one master volume, from 0 to 100. Every sound passes through it, the tones of the desktop included.
 
 - The volume keys step it by 5, and Mute switches it off and on. They work whatever window has focus. A step up or down also unmutes.
 - Each press shows a notice: `Volume 45%`, `Muted`, or `No sound output` with the reason in a few words.
@@ -29,7 +29,7 @@ There is one master volume, from 0 to 100. Every sound passes through it, the de
 - The level is applied as the square of the setting, so each step down sounds about as much quieter as the last: 50 is 12 dB below full, and 0 is silence.
 - The audio service starts at full volume, and the level is not kept across a reboot.
 
-The `Volume` row in [Settings](settings.md) is something else: how loud the desktop's own tones are, before the master volume. `System sound` switches those tones off, and `Alert sounds` adds a tone for warnings and errors.
+The `Volume` row in [Settings](settings.md) is something else: how loud the tones of the desktop are, before the master volume. `System sound` switches those tones off, and `Alert sounds` adds a tone for warnings and errors.
 
 The volume keys: Works on an x86_64 laptop (Intel Gemini Lake, 8 GB), maintainer hardware report, 6 October 2026; the image commit was not recorded.
 
@@ -48,14 +48,14 @@ When a machine cannot play, the driver says why rather than staying silent. Sett
 | Short form | Sentence |
 |---|---|
 | `No sound hardware` | No sound hardware was found on this computer. |
-| `Needs Intel SOF firmware` | This laptop's audio needs Intel's DSP firmware (SOF), which NONOS does not support. |
+| `Needs Intel SOF firmware` | the audio of this laptop needs the DSP firmware of Intel (SOF), which NONOS does not support. |
 | `No sound chip found` | The sound controller answered, but no sound chip (codec) is connected to it. |
 | `HDMI audio only` | Only HDMI or DisplayPort audio was found; NONOS plays through speakers, headphones and line out only. |
 | `No usable output` | The sound chip has no speaker, headphone or line output NONOS can drive. |
-| `Needs AMD ACP driver` | This computer's audio runs through AMD's audio coprocessor (ACP), which NONOS does not support. |
+| `Needs AMD ACP driver` | the audio of this computer runs through the audio coprocessor of AMD (ACP), which NONOS does not support. |
 | `Driver not answering` | The sound driver is not answering. |
 
-Some machines wire their speakers to an audio DSP rather than to an HD Audio codec. Running that DSP needs firmware NONOS does not load: Intel's Sound Open Firmware, or Intel's older Smart Sound Technology engines (PCI 8086:9c36, 8086:9cb6, 8086:0f28, 8086:22a8 and 8086:119a), which the driver never runs as HD Audio controllers. The reasons are on [Audio drivers](../drivers/audio.md).
+Some machines wire their speakers to an audio DSP rather than to an HD Audio codec. Running that DSP needs firmware NONOS does not load: Intel Sound Open Firmware, or the older Smart Sound Technology engines of Intel (PCI 8086:9c36, 8086:9cb6, 8086:0f28, 8086:22a8 and 8086:119a), which the driver never runs as HD Audio controllers. The reasons are on [Audio drivers](../drivers/audio.md).
 
 Intel HD Audio: Works on an x86_64 laptop (Intel Gemini Lake, 8 GB), maintainer hardware report, 6 October 2026; the image commit was not recorded.
 
@@ -84,7 +84,7 @@ Music (`app.audio_player`) is the music player; its window is titled `Resonare`.
 
 Video (`app.video_player`) plays Motion-JPEG AVI files and nothing else.
 
-- It has no sound. The AVI's audio stream is not read, and the player shows `Picture only, no sound` where a volume control would be.
+- It has no sound. The audio stream of the AVI is not read, and the player shows `Picture only, no sound` where a volume control would be.
 - The library lists the `.avi` files in `/`, `/Movies`, `/Series`, `/Downloads` and `/Clips`, up to 256. MP4, MKV and MOV files are not listed, since they would only refuse to play.
 - An image built from this tree carries sample films under `/Movies`: five AVI files Video plays, and one MP4 it does not list.
 - Where you stopped in a video is remembered while the window stays open, and forgotten when it closes.
@@ -99,7 +99,7 @@ Video (`app.video_player`) plays Motion-JPEG AVI files and nothing else.
 
 ## Pictures
 
-Pictures do not open in this release. Image Viewer, the gallery and picture viewer, is in no image a build profile makes: no profile turns it on. Its Launchpad tile, and a picture opened on the desk, end in the notice `Image Viewer is not running; it has one window`, and Files, when its hand-off fails, shows the picture's bytes in its own preview pane. See [Image Viewer and Clock](apps.md#image-viewer-and-clock).
+Pictures do not open in this release. Image Viewer, the gallery and picture viewer, is in no image a build profile makes: no profile turns it on. Its Launchpad tile, and a picture opened on the desk, end in the notice `Image Viewer is not running; it has one window`, and Files, when its hand-off fails, shows the bytes of the picture in its own preview pane. See [Image Viewer and Clock](apps.md#image-viewer-and-clock).
 
 ## Where this comes from
 

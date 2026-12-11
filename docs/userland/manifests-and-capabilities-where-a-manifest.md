@@ -14,14 +14,14 @@ variable is missing (`nonos-mk/capsule.mk:28-54`, `CAPSULE_NAMESPACE`).
 | `CAPSULE_SLUG` | yes | the name make targets use | |
 | `CAPSULE_BIN_NAME` | yes | the ELF name, and the prefix of every artifact and key file | |
 | `CAPSULE_DIR` | yes | the crate directory | |
-| `CAPSULE_HANDLE`, `CAPSULE_DOMAIN` | yes | hashed into the [publisher](../overview/glossary-peer-list.md#publisher)'s NONOS ID | |
+| `CAPSULE_HANDLE`, `CAPSULE_DOMAIN` | yes | hashed into the [publisher](../overview/glossary-peer-list.md#publisher) NONOS ID | |
 | `CAPSULE_RECOVERY` | no | a recovery string hashed into the NONOS ID with them | empty |
 | `CAPSULE_NAMESPACE` | yes | reverse-domain name; the certificate is issued for it | |
 | `CAPSULE_SERVICE_ENDPOINT` | yes | `service:<port>:<name>` | |
 | `CAPSULE_REPLY_ENDPOINT` | yes | `reply:<port>:<inbox name>` | |
 | `CAPSULE_REQUIRED_CAPS` | yes | capabilities the capsule cannot run without | |
 | `CAPSULE_OPTIONAL_CAPS` | no | capabilities a spawn site may add | `0x0` |
-| `CAPSULE_CAPS_CEILING` | no | the certificate's ceiling | required and optional bits together |
+| `CAPSULE_CAPS_CEILING` | no | the ceiling of the certificate | required and optional bits together |
 | `CAPSULE_INSTANCE_ENDPOINTS` | no | extra [endpoint](../overview/glossary-dma-pool.md#endpoint) pairs for on-demand instances, such as a second Terminal window | none |
 | `CAPSULE_TARGET` | no | target triple | `x86_64-nonos-user` |
 | `CAPSULE_VERSION` | no | `major.minor.patch` | `0.1.0` |

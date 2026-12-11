@@ -26,7 +26,7 @@ primary key whose policy binds PCRs 0, 4, 7 and 9. Nothing is stored: one
 machine in one boot state gets the same key every time, and a firmware, Secure
 Boot, loader or kernel change gives another. The data volume key and the key
 that seals saved Wi-Fi networks are machine keys; a capsule holding Crypto asks
-for one with `CryptoMachineKey`, under any label except the kernel's own, which
+for one with `CryptoMachineKey`, under any label except the kernel, which
 start with a zero byte. Explained in [Device secrets and
 keys](../security/device-secrets-and-keys.md#the-machine-key). Code:
 `src/security/tpm/machine_key/mod.rs`, `src/security/tpm/machine_key/pcrs.rs`,
@@ -38,8 +38,8 @@ keys](../security/device-secrets-and-keys.md#the-machine-key). Code:
 
 ## NONOS ID certificate
 
-A publisher's certificate, signed by the trust anchor with both Ed25519 and
-ML-DSA-65. It binds the publisher's NONOS ID to its public keys, the namespaces
+A publisher certificate, signed by the trust anchor with both Ed25519 and
+ML-DSA-65. It binds the NONOS ID of the publisher to its public keys, the namespaces
 it may publish under, its capability ceiling and the trust-anchor epoch it was
 issued under. Explained in [Signing and publisher
 keys](../userland/signing-and-publisher-keys.md). Code:
@@ -56,7 +56,7 @@ Direct. Explained in [Privacy networks](../using/privacy-network.md). Code:
 
 ## Package store
 
-<a id="store"></a>The region of a NONOS disk from sector 256 up to the disk plan at sector 245,760, headed by the magic `NONOSTR1`. The seal fills it with what `tools/nix/store.json` declares, the Linux userland, demo capsules, sample films and wallpapers among them; on a boot that keeps data, the file store adds each file a program asks it to keep, setup's answers and kept settings among them. It is written unencrypted, and a Linux package install is not added to it but held in memory until restart. Explained in [Storage drivers](../drivers/storage/README.md#the-disk-layout). Code: `userland/nonos_disk_map/src/places.rs`, `userland/capsule_vfs/src/server/handlers/store_persist.rs`, `userland/capsule_linux/src/linux/install/place.rs`.
+<a id="store"></a>The region of a NONOS disk from sector 256 up to the disk plan at sector 245,760, headed by the magic `NONOSTR1`. The seal fills it with what `tools/nix/store.json` declares, the Linux userland, demo capsules, sample films and wallpapers among them; on a boot that keeps data, the file store adds each file a program asks it to keep, the answers of the setup and kept settings among them. It is written unencrypted, and a Linux package install is not added to it but held in memory until restart. Explained in [Storage drivers](../drivers/storage/README.md#the-disk-layout). Code: `userland/nonos_disk_map/src/places.rs`, `userland/capsule_vfs/src/server/handlers/store_persist.rs`, `userland/capsule_linux/src/linux/install/place.rs`.
 
 ## PCR
 

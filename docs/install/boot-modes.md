@@ -39,25 +39,25 @@ The default entry is Standard, or Hardened on an image whose build floor is Hard
 
 Above the list the loader shows four facts about this machine: `SECURE BOOT` on or off, `TPM 2.0` measuring or not found, `ROLLBACK` with a TPM counter or none, and the `BUILD FLOOR`.
 
-Under the selected entry it shows one sentence, a line naming the checks the loader makes for that entry, and a verdict: `READY ON THIS MACHINE`, or `REFUSED HERE: NO` followed by what is missing. The names it can list are crypto self-test, signing keys, hardware RNG, Secure Boot, PK, db and TPM 2.0. The verdict names what the loader's own checks will refuse, and decides nothing itself.
+Under the selected entry it shows one sentence, a line naming the checks the loader makes for that entry, and a verdict: `READY ON THIS MACHINE`, or `REFUSED HERE: NO` followed by what is missing. The names it can list are crypto self-test, signing keys, hardware RNG, Secure Boot, PK, db and TPM 2.0. The verdict names what the checks of the loader will refuse, and decides nothing itself.
 
 ## What each entry changes
 
 | Entry | What the loader requires | What the kernel starts | First-boot setup |
 |---|---|---|---|
-| Standard | a signed kernel (Ed25519 and ML-DSA-65), its STARK attestation, the rollback check, a hardware RNG | everything the image carries | runs, unless the disk keeps setup's answers, as an installed disk does |
+| Standard | a signed kernel (Ed25519 and ML-DSA-65), its STARK attestation, the rollback check, a hardware RNG | everything the image carries | runs, unless the disk keeps the answers of the setup, as an installed disk does |
 | Hardened | Standard, plus Secure Boot with PK and db, and a TPM 2.0 | the same as Standard | the same as Standard |
 | Safe Mode | the same as Standard | no network driver or service, no audio driver or service (playback or microphone), no optional app | the same as Standard |
 | Air-Gapped | Standard, plus a TPM whose rollback floor it can read | no network driver or service; Browser and Marketplace stay off | the same as Standard |
 | Recovery | the same as Standard | no network; a Terminal opens, with Files and the Editor | skipped |
-| `Install NØNOS` | the same as Standard, raised to the build floor | the same as Standard, then the installer | runs, starting on Install; when the disk keeps setup's answers, the installer opens at once |
+| `Install NØNOS` | the same as Standard, raised to the build floor | the same as Standard, then the installer | runs, starting on Install; when the disk keeps the answers of the setup, the installer opens at once |
 | Shut down | nothing | nothing: the machine powers off | does not run |
 
-On the loader's side, every entry that boots except Hardened shows the same checks line, `ED25519 · ML-DSA-65 · STARK · ROLLBACK · RNG`. Hardened shows `STANDARD + SECURE BOOT · PK · DB · TPM 2.0`. The menu can raise the image's build floor and never lower it, so on a `hardened` or `airgapped` image every entry needs [Secure Boot](../overview/glossary-rollback-index.md#secure-boot) and a [TPM](../overview/glossary-stark-proof.md#tpm). These lines say what each entry asks for. The signature, Secure Boot and RNG checks themselves run in the loader's verification code, which these pages do not describe; see [Boot chain and signatures](../security/boot-chain-and-signatures.md) for what is known of them.
+On the side of the loader, every entry that boots except Hardened shows the same checks line, `ED25519 · ML-DSA-65 · STARK · ROLLBACK · RNG`. Hardened shows `STANDARD + SECURE BOOT · PK · DB · TPM 2.0`. The menu can raise the build floor of the image and never lower it, so on a `hardened` or `airgapped` image every entry needs [Secure Boot](../overview/glossary-rollback-index.md#secure-boot) and a [TPM](../overview/glossary-stark-proof.md#tpm). These lines say what each entry asks for. The signature, Secure Boot and RNG checks themselves run in the verification code of the loader, which these pages do not describe; see [Boot chain and signatures](../security/boot-chain-and-signatures.md) for what is known of them.
 
-Hardened and Air-Gapped are the two modes that need a TPM, because it holds the [rollback floor](../overview/glossary-peer-list.md#rollback-floor). The menu does not list the TPM under Air-Gapped, but the loader stops an Air-Gapped boot that cannot read the floor, with the reason `Air-Gapped needs a TPM: its rollback floor keeps an older signed kernel from booting`. On every entry, a TPM floor above the kernel's signed rollback index stops the boot.
+Hardened and Air-Gapped are the two modes that need a TPM, because it holds the [rollback floor](../overview/glossary-peer-list.md#rollback-floor). The menu does not list the TPM under Air-Gapped, but the loader stops an Air-Gapped boot that cannot read the floor, with the reason `Air-Gapped needs a TPM: its rollback floor keeps an older signed kernel from booting`. On every entry, a TPM floor above the signed rollback index of the kernel stops the boot.
 
-On the kernel's side, Hardened changes nothing: the kernel treats it as Standard for the network and the apps. The other modes change what starts:
+On the side of the kernel, Hardened changes nothing: the kernel treats it as Standard for the network and the apps. The other modes change what starts:
 
 - On Safe Mode, Air-Gapped and Recovery boots the [spawn gate](../overview/glossary-rollback-index.md#spawn-gate) refuses every network driver, every `net.` service and the model fetcher. Safe Mode also refuses every audio driver, playback and capture alike (`driver.hda0`, `driver.ac97_0`, `driver.usb_audio0`, `driver.usb_mic0`), `audio.server` and `app.hello`.
 - On those three boots every program that does start loses the Network [capability](../overview/glossary-boot-root-record.md#capability), so none can bring a network up later.
@@ -81,11 +81,11 @@ flowchart LR
 
 The chosen entry travels to the kernel as one bit of the handoff flags: bit 12 for Hardened, 13 for Safe Mode, 14 for Air-Gapped and 15 for Recovery, and none for Standard or Install. The kernel reads them into one `BootProfile`, checking Recovery first, then Safe Mode, Air-Gapped and Hardened, and a kernel started with no handoff runs Standard.
 
-The spawn gate, the app choice and the setup plan above all ask that profile. Programs read the mode from the process stat header, bits `BOOT_PROFILE_HARDENED` to `BOOT_PROFILE_RECOVERY`. The Terminal's splash shows it, for example `NONOS, Recovery boot: no network`.
+The spawn gate, the app choice and the setup plan above all ask that profile. Programs read the mode from the process stat header, bits `BOOT_PROFILE_HARDENED` to `BOOT_PROFILE_RECOVERY`. The splash of the Terminal shows it, for example `NONOS, Recovery boot: no network`.
 
 ## Development boots
 
-The menu has no development entry, on purpose. A loader built with the development [policy](../overview/glossary-linux-personality.md#loader-policy), which only the `dev` profile and the development twins use, looks for F12 three times, 50 ms apart, as it starts. With F12 held and Secure Boot off it skips the menu and boots in Development mode, whose description reads `Unsigned kernel allowed; the kernel's STARK is still required`. With Secure Boot on it prints `[SECURITY] F12 dev mode blocked: Secure Boot is enabled` and shows the menu. A Development boot also takes a kernel whose rollback index is below the TPM floor. A `--release` seal refuses a profile that uses the development loader.
+The menu has no development entry, on purpose. A loader built with the development [policy](../overview/glossary-linux-personality.md#loader-policy), which only the `dev` profile and the development twins use, looks for F12 three times, 50 ms apart, as it starts. With F12 held and Secure Boot off it skips the menu and boots in Development mode, whose description reads `Unsigned kernel allowed; the STARK of the kernel is still required`. With Secure Boot on it prints `[SECURITY] F12 dev mode blocked: Secure Boot is enabled` and shows the menu. A Development boot also takes a kernel whose rollback index is below the TPM floor. A `--release` seal refuses a profile that uses the development loader.
 
 ## Where this comes from
 
@@ -100,10 +100,10 @@ The menu has no development entry, on purpose. A loader built with the developme
 - What each entry changes
   - The checks lines: `STD`, `nonos-bootloader/src/bootmenu/entries.rs:59`, and `SecurityMode::Hardened`, `nonos-bootloader/src/bootmenu/entries.rs:40-45`.
   - The build floor is raised, never lowered: `policy_of`, `nonos-bootloader/src/bootmenu/ready.rs:40-49`.
-  - The loader's column of the table rests on the checks lines and on `missing`, which mirrors the loader's policy check, `nonos-bootloader/src/bootmenu/ready.rs:51-65`. The signature, Secure Boot and RNG checks themselves run in the loader's verification module, which these pages do not cover; the TPM and rollback rules are read from the code.
+  - The loader column of the table rests on the checks lines and on `missing`, which mirrors the policy check of the loader, `nonos-bootloader/src/bootmenu/ready.rs:51-65`. The signature, Secure Boot and RNG checks themselves run in the verification module of the loader, which these pages do not cover; the TPM and rollback rules are read from the code.
   - The modes that need a TPM: `requires_tpm`, `nonos-bootloader/src/menu/types/mode.rs:56-59`.
   - Air-Gapped without a readable floor: `Floor::Refuse`, `nonos-bootloader/src/boot/crypto/rollback/floor.rs:41-51`.
-  - A floor above the kernel's index: `Floor::Held`, `nonos-bootloader/src/boot/crypto/rollback/floor.rs:30-40`.
+  - A floor above the index of the kernel: `Floor::Held`, `nonos-bootloader/src/boot/crypto/rollback/floor.rs:30-40`.
   - Hardened is Standard to the kernel: `network` and `minimal`, `src/boot/handoff/api/profile.rs:44-52`.
   - What the spawn gate refuses: `NETWORK_TOOLS`, the card table and `NOT_SAFE`, `src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs:22-42`; every audio capsule on `NOT_SAFE` is proven by `userland/kernel_proofs/src/safe_mode/mod.rs`.
   - The Network capability dropped: `caps`, `src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs:48-55`.
@@ -117,7 +117,7 @@ The menu has no development entry, on purpose. A loader built with the developme
   - The mode bits: `PROFILE_RECOVERY`, `src/boot/handoff/types/constants.rs:51-54`.
   - The reading order and the no-handoff default: `boot_profile`, `src/boot/handoff/api/profile.rs:60-75`.
   - The process stat header: `BOOT_PROFILE_HARDENED`, `src/syscall/microkernel/procstat_header.rs:66-69`.
-  - The Terminal's splash: `os_line`, `userland/capsule_terminal/src/paint/fetch_boot.rs:17-35`.
+  the splash of - The Terminal: `os_line`, `userland/capsule_terminal/src/paint/fetch_boot.rs:17-35`.
 - Development boots
   - The development loader on the `dev` profile and its twins: `loader`, `tools/nix/config.nix:102-107`, `tools/nix/config.nix:142`.
   - Looking for F12: `check_dev_key_held`, `nonos-bootloader/src/menu/dev_check.rs:20-41`.
@@ -125,7 +125,7 @@ The menu has no development entry, on purpose. A loader built with the developme
   - A Development boot past the floor: `Floor::Held`, `nonos-bootloader/src/boot/crypto/rollback/floor.rs:30-40`.
   - The release seal: `args.release`, `tools/nonos_seal/__main__.py:119-120`.
 
-## The loader's entry handlers
+## The loader entry handlers
 
 ### `resolve_action` (`nonos-bootloader/src/entry/action.rs`)
 
@@ -135,11 +135,11 @@ On an Install action the mode resolves to Standard, never less: enforcement rais
 
 The two regions the installer writes to a disk, and the partition the loader came from, recorded for the kernel.
 
-The loader is recorded as the file the firmware read, not the image it built from that file: what sits at LoadedImage's base is the PE after section placement and relocation, a megabyte larger than BOOTX64.EFI and not a bootable file. So the file is read again here, from the volume this loader came from, into loader memory the kernel never reclaims. The kernel image is the buffer that was read and verified above. A loader whose file cannot be found records a zero region, and the installer then says so instead of writing a disk with no bootloader on it.
+The loader is recorded as the file the firmware read, not the image it built from that file: what sits at the base of LoadedImage is the PE after section placement and relocation, a megabyte larger than BOOTX64.EFI and not a bootable file. So the file is read again here, from the volume this loader came from, into loader memory the kernel never reclaims. The kernel image is the buffer that was read and verified above. A loader whose file cannot be found records a zero region, and the installer then says so instead of writing a disk with no bootloader on it.
 
 `boot_media` is leaked into loader memory like the loader file, so it outlives boot services; a zero region when the firmware named no partition.
 
-`boot_disk` reads the package store here for a kernel whose own disk drivers may not reach the disk it lies on, and from the same disk the live plan's model files; a zero region for either the disk does not carry.
+`boot_disk` reads the package store here for a kernel whose own disk drivers may not reach the disk it lies on, and from the same disk the model files of the live plan; a zero region for either the disk does not carry.
 
 ### `secure_boot_enabled` (`nonos-bootloader/src/entry/dev.rs`)
 

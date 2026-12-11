@@ -15,16 +15,16 @@ flowchart TD
     B & C & D & E & F -->|fails| H[EPERM]
 ```
 
-Before any handler runs, `Capability::resolve` takes the caller's [capability
+Before any handler runs, `Capability::resolve` takes the caller [capability
 token](../overview/glossary-boot-root-record.md#capability-token) and runs five checks in order
 (`src/syscall/contract/resolver/resolve.rs:31-43`). `check_token` verifies the
-token's signature, its expiry and that it is not revoked
+token signature, its expiry and that it is not revoked
 (`src/syscall/contract/resolver/check_token.rs:21-32`). `check_session_binding`
-compares the token's boot session nonce with the live one
+compares the boot session nonce of the token with the live one
 (`src/syscall/contract/resolver/check_session.rs:23-32`). `check_asid_binding`
-requires the token to name the caller's address space
+requires the token to name the caller address space
 (`src/syscall/contract/resolver/check_asid.rs:22-30`). `check_revocation_epoch`
-refuses a token whose revocation epoch is below the process's current one, which
+refuses a token whose revocation epoch is below the current one of the process, which
 every revoke raises (`src/syscall/contract/resolver/check_epoch.rs:22-30`).
 `check_syscall_allowed` asks the cap table
 (`src/syscall/contract/resolver/check_syscall.rs:23-31`). Any failure is
@@ -38,7 +38,7 @@ Read the Capability column this way:
 
 - A single name means the token must grant that capability.
 - "A or B" means either is enough. No [broker](../overview/glossary-hardware-broker.md#broker)
-  or input gate accepts `Admin` in place of the call's own capability:
+  or input gate accepts `Admin` in place of the capability of the call:
   predicates such as `can_driver` ask for their bit alone
   (`src/capabilities/token/types/authority_broker.rs:29-31`).
 - "A and B" means both.

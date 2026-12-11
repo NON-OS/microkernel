@@ -5,7 +5,7 @@ Keep an Ethereum account on NONOS: create it or restore it from recovery words, 
 ## Read this first: recovery words
 
 - The recovery words are the account. Whoever has them can take everything it holds, on every network, and nothing can undo that.
-- NONOS shows a new wallet's words once, on the `Recovery phrase` screen, straight after the wallet is made. The screen has no back button. `I wrote them down` is the only way on, and it wipes the words from the screen.
+- NONOS shows a new wallet words once, on the `Recovery phrase` screen, straight after the wallet is made. The screen has no back button. `I wrote them down` is the only way on, and it wipes the words from the screen.
 - Write them on paper, in order. Never type them into a website, and never take a picture of them.
 - The copy NONOS keeps is sealed to this machine, its firmware and its kernel. After a firmware or kernel update, or on another machine, the sealed copy does not open. A live boot keeps nothing past power off, and a failed seal keeps nothing past reboot. In each case only the words bring the account back. If you lose the words then, the account is gone. NONOS cannot recover it.
 - A wallet imported from a private key has no words. Keep the key itself written down, offline, before you import it.
@@ -16,7 +16,7 @@ The first screen offers three buttons:
 
 | Button | What happens |
 |---|---|
-| `Create a wallet` | The keyring draws 128 bits of entropy from the machine's mixed hardware sources and makes a 12-word BIP39 phrase. The phrase is shown once. |
+| `Create a wallet` | The keyring draws 128 bits of entropy from the mixed hardware sources of the machine and makes a 12-word BIP39 phrase. The phrase is shown once. |
 | `Import a private key` | Type the key as 64 hex digits, `0x` optional. Each digit shows as a dot, and the key goes straight to the keyring. |
 | `Restore from recovery words` | Type 12, 15, 18, 21 or 24 words in order, separated by spaces. They show as dots unless you choose `Show the words`. The BIP39 checksum is checked before anything is derived, so a mistyped phrase is refused and never opens a wrong account. |
 
@@ -24,7 +24,7 @@ The words derive the account at `m/44'/60'/0'/0/0`, the standard Ethereum path, 
 
 `Add account` opens further accounts of the same phrase, `m/44'/60'/0'/0/1` to `m/44'/60'/0'/0/7`: eight accounts in all.
 
-The wallet's own `Settings` screen picks the network (`Ethereum mainnet` or `Sepolia`), says whether the key is `sealed to this machine` or `RAM only, gone at reboot`, and offers `Show the private key`, `Restore from recovery words`, `Import a private key` and `Lock the screen`.
+The wallet `Settings` screen picks the network (`Ethereum mainnet` or `Sepolia`), says whether the key is `sealed to this machine` or `RAM only, gone at reboot`, and offers `Show the private key`, `Restore from recovery words`, `Import a private key` and `Lock the screen`.
 
 ## Networks and assets
 
@@ -42,7 +42,7 @@ One address serves two networks. You switch between them in the wallet; every si
 
 The hosts and contracts are fixed in the code; the wallet has no field to add a network, a token or an RPC host.
 
-Sepolia is Ethereum's test network, and the wallet says so: nothing on it has value. The NOX Shield is a private pool that runs only on Sepolia in this release. The `Receive` screen puts the difference this way: paid at the private address, "the sender, the amount, your balance and the notes you hold stay out of sight"; at the `0x` address, "anyone can see what this address holds and sends". The shield's keys and notes are kept by a separate capsule, `capsule_shield`. `Receive` shows the `0x` address, and on Sepolia the private address once the shield has opened for the account. `Copy address` puts the address shown on the clipboard every app shares, where any running program can read it until the clipboard clears, ten minutes after the last copy or paste. The wallet copies only a whole address, `0x` and 40 hex digits or a whole `nox1` private address, and refuses anything else with `only an address is ever copied`, so it never copies a key or the recovery words. See [Copy and paste](desktop.md#copy-and-paste).
+Sepolia is the test network of Ethereum, and the wallet says so: nothing on it has value. The NOX Shield is a private pool that runs only on Sepolia in this release. The `Receive` screen puts the difference this way: paid at the private address, "the sender, the amount, your balance and the notes you hold stay out of sight"; at the `0x` address, "anyone can see what this address holds and sends". The shield keys and notes are kept by a separate capsule, `capsule_shield`. `Receive` shows the `0x` address, and on Sepolia the private address once the shield has opened for the account. `Copy address` puts the address shown on the clipboard every app shares, where any running program can read it until the clipboard clears, ten minutes after the last copy or paste. The wallet copies only a whole address, `0x` and 40 hex digits or a whole `nox1` private address, and refuses anything else with `only an address is ever copied`, so it never copies a key or the recovery words. See [Copy and paste](desktop.md#copy-and-paste).
 
 ## Send
 
@@ -53,14 +53,14 @@ Sepolia is Ethereum's test network, and the wallet says so: nothing on it has va
 
 The result reads `Sent. Waiting for the network to put it in a block.`, then `Confirmed: the payment is in a block, and twelve blocks hold it.` A transfer that reverts says `In a block, and the transfer reverted. Only the fee was spent.`
 
-The wallet refuses to sign when the node gives no fee, a fee of zero, or a fee above 1000 gwei. A plain transfer to an account is signed at 21,000 gas; a contract call gets the node's estimate plus 20 percent.
+The wallet refuses to sign when the node gives no fee, a fee of zero, or a fee above 1000 gwei. A plain transfer to an account is signed at 21,000 gas; a contract call gets the node estimate plus 20 percent.
 
 ## Where keys live and how signing works
 
 - The private key lives in `capsule_keyring`, in memory. The wallet window asks the keyring for an address, a signature or a sealed copy over IPC. The keyring answers a request only for the process that stored the key, and the kernel stamps who sent each message.
 - The window holds secret text only while it is on screen or being typed: the words on the `Recovery phrase` screen, a key or words you type to import or restore, and the key while `Show the private key` displays it. It wipes that copy when you hide the key.
 - The keyring holds at most 128 keys, 16 for any one program. A wallet made from words takes two of them: its key and its words.
-- Signing runs in the keyring: EIP-1559 transactions for transfers and staking, with secp256k1 in the keyring's own process.
+- Signing runs in the keyring: EIP-1559 transactions for transfers and staking, with secp256k1 in the process of the keyring.
 
 ```mermaid
 sequenceDiagram
@@ -101,7 +101,7 @@ The wallet reads the chain over TLS, one batch of calls per refresh, and never o
 
 The shield is stricter: it uses Nym or Tor only when the default names one of them, and under a Direct default it does not connect.
 
-The RPC node sees which addresses are asked about. Through Nym or Tor it does not see this machine's address. See [Privacy networks](privacy-network.md).
+The RPC node sees which addresses are asked about. Through Nym or Tor it does not see the address of this machine. See [Privacy networks](privacy-network.md).
 
 ## What the wallet does not do
 
@@ -113,7 +113,7 @@ The RPC node sees which addresses are asked about. Through Nym or Tor it does no
 - No shield on mainnet.
 - No recovery of an account whose words and key are both lost.
 
-Setup's app list has a `Wallet` switch. When it is turned off, the wallet does not start, and Safe Mode and Recovery boots do not start it either.
+The app list of Setup has a `Wallet` switch. When it is turned off, the wallet does not start, and Safe Mode and Recovery boots do not start it either.
 
 ## Where this comes from
 
@@ -125,10 +125,10 @@ The code behind each section, at the commit in the footer.
   - The checksum checked before anything is derived: `wallet_recover` in `userland/capsule_keyring/src/server/handlers/wallet_recover.rs:32-66`.
   - The path `m/44'/60'/0'/0/0` and the empty passphrase: `account_key_at` in `userland/capsule_keyring/src/server/hd.rs:46-60`.
   - Eight accounts: `MAX_ACCOUNT_INDEX` in `userland/capsule_keyring/src/server/words_own.rs:24`.
-  - The wallet's `Settings` rows: `ROWS` in `userland/capsule_wallet_nonos/src/wallet/screen/settings/mod.rs:42-47`.
+  - The wallet `Settings` rows: `ROWS` in `userland/capsule_wallet_nonos/src/wallet/screen/settings/mod.rs:42-47`.
 - Networks and assets
   - Chain ids, contracts and RPC hosts: `MAINNET` and `SEPOLIA` in `userland/capsule_wallet_nonos/src/wallet/chain.rs:73-97`.
-  - The `Receive` screen's words: `PUBLIC` and `PRIVATE` in `userland/capsule_wallet_nonos/src/wallet/screen/receive.rs:39-43`.
+  - The words of the `Receive` screen: `PUBLIC` and `PRIVATE` in `userland/capsule_wallet_nonos/src/wallet/screen/receive.rs:39-43`.
   - Only an address is copied: `copy_address` in `userland/capsule_wallet_nonos/src/wallet/copy/mod.rs`, by `copyable` in `copy/rule.rs`; `wallet_proofs` checks that no other wallet, keyring or shield code writes the clipboard.
 - Send
   - The 1000 gwei fee ceiling: `FEE_CEILING_WEI` in `userland/capsule_wallet_nonos/src/wallet/send/gas.rs:34`.

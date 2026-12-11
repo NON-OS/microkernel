@@ -17,7 +17,7 @@ NONOS resolves keys for six layouts. The table holds every one there is:
 
 The right `Alt` key is AltGr on every layout but US. AltGr over a key with nothing on its third level gives the ordinary character.
 
-The policy store's label list also names `US Dvorak`, `Russian`, `Japanese` and `Chinese`. No key table exists for them, so setup does not offer them, and a driver that is told one keeps the layout it has.
+The label list of the policy store also names `US Dvorak`, `Russian`, `Japanese` and `Chinese`. No key table exists for them, so setup does not offer them, and a driver that is told one keeps the layout it has.
 
 Known limits of the key tables:
 
@@ -50,7 +50,7 @@ The first step of setup is `Keyboard layout`.
 
 The layout takes effect the moment you leave that step, not at the end of setup. The name and the Wi-Fi passphrase you type later in setup are typed in the layout you chose.
 
-On an amnesic boot, setup asks again at every boot. On a system installed to a disk, the choice is kept with setup's other answers.
+On an amnesic boot, setup asks again at every boot. On a system installed to a disk, the choice is kept with the other answers of the setup.
 
 ## Switching while you type
 
@@ -58,7 +58,7 @@ On an amnesic boot, setup asks again at every boot. On a system installed to a d
 
 - The switch lasts until the next one, or until the layout stored in the policy store changes.
 - Each keyboard driver keeps its own switch. A layout chosen with the chord on a PS/2 keyboard does not change a USB keyboard plugged into the same machine, and the other way round.
-- No notice appears on screen. The driver writes the new layout's short name only to its debug channel.
+- No notice appears on screen. The driver writes the short name of the new layout only to its debug channel.
 
 Settings has no keyboard layout row in this release, and setup is the only program that writes the layout to the policy store. On an installed system, each boot starts with the layout chosen at setup, and this release has no way to change that choice afterwards. Use the chord after each boot instead.
 
@@ -80,7 +80,7 @@ The layout is resolved in the keyboard driver and nowhere else. The PS/2 driver,
 
 Each driver asks the [policy store](../overview/glossary-peer-list.md#policy-store) for the `Keyboard layout` field on a key press, at most once a second. The input router and the focused window then receive the final character. No app applies a layout of its own, so the Terminal, Settings, the browser and Linux programs all type the same characters.
 
-A key's release is sent with the same code as its press, even when Shift was let go in between, so a held key never sticks in an app that tracks held keys.
+The release of a key is sent with the same code as its press, even when Shift was let go in between, so a held key never sticks in an app that tracks held keys.
 
 The PS/2 keyboard with its layouts: Works on an x86_64 laptop (Intel Gemini Lake, 8 GB), maintainer hardware report, 6 October 2026; the image commit was not recorded.
 
@@ -99,16 +99,16 @@ The code behind each section, at the commit in the footer.
   - The letters each accent makes, and Space: `compose` in `userland/nonos_keymap/src/dead.rs`.
   - The accent held for the next key, Shift waited through, a repeat of the letter: `dead_press` and `accented` in `userland/nonos_keymap/src/held.rs`.
 - Choosing a layout at first boot
-  - The step's keys: `on_key` in `userland/capsule_setup_wizard/src/render/screens/keyboard.rs:45-46`, and `list_nav` in `userland/capsule_setup_wizard/src/server/step.rs:32`.
+  - The step keys: `on_key` in `userland/capsule_setup_wizard/src/render/screens/keyboard.rs:45-46`, and `list_nav` in `userland/capsule_setup_wizard/src/server/step.rs:32`.
   - The layout written as you leave the step: `write_on_advance` in `userland/capsule_setup_wizard/src/render/screens/keyboard_live.rs:13-22`.
 - Switching while you type
   - The cycle order: `Layout::next` in `userland/nonos_keymap/src/layout.rs:55-57`.
-  - Each driver's own switch, and the debug line: `LAYOUT_INDEX` and `cycle` in `userland/capsule_driver_usb_hid/src/hid/active.rs:28-52`.
+  - The switch of each driver, and the debug line: `LAYOUT_INDEX` and `cycle` in `userland/capsule_driver_usb_hid/src/hid/active.rs:28-52`.
   - No keyboard layout row in Settings: `ALL_FIELDS` in `userland/capsule_settings/src/settings/schema/all_fields.rs:24-41`.
 - How keyboards apply the layout
   - USB interface class 0x03: `CLASS_HID` in `userland/capsule_driver_usb_hid/src/descriptors/types.rs:20`.
   - The policy store asked at most once a second: `POLICY` in `userland/capsule_driver_ps2_input/src/keymap/active.rs:31`.
-  - A release sent with its press's code: `HeldKeys` in `userland/nonos_keymap/src/held.rs:32`.
+  - A release sent with the code of its press: `HeldKeys` in `userland/nonos_keymap/src/held.rs:32`.
   - Host tests that check the tables and the held-key rule, and pass on this commit: `userland/input_proofs` (`layout_tests.rs`, `held_keys_tests.rs`), 96 tests, and `userland/ps2_input_proofs`, 38 tests.
 
 ## See also

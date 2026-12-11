@@ -6,14 +6,14 @@ Part of [GPUs](gpu.md).
 
 Every NVIDIA display function (vendor 10de, class 03) is enumerate-only
 (`src/hardware/inventory/support.rs`). The desktop runs on the UEFI GOP framebuffer
-that the card's option ROM sets up. The loader chooses the mode in order: the panel's
-EDID native timing, then firmware's mode if it has at least 720 lines, then the largest
+that the option ROM of the card sets up. The loader chooses the mode in order: the panel
+EDID native timing, then the mode of the firmware if it has at least 720 lines, then the largest
 offered mode (`choose`, `nonos-bootloader/src/display/gop/pick.rs`). The kernel maps it
 write-combining (`src/arch/x86_64/pat/program.rs`). A card whose option ROM has no GOP
 driver shows nothing. On a laptop whose panel is wired to an iGPU, the desktop is on the
 iGPU and the NVIDIA GPU is unused.
 
-The GOP gives no vertical blank, so the kernel's copy into the framebuffer is not
+The GOP gives no vertical blank, so the copy of the kernel into the framebuffer is not
 synchronised to the scan, and fast motion can tear. Nothing on the GOP path can fix
 that: there is no vblank to wait on. How long a whole-frame copy takes on a given card
 is for a real machine to measure; this tree has no figure for it yet.
@@ -28,9 +28,9 @@ licence:
   on Turing; `C670` and `C770` on Ampere and Ada; and `CA70` on Blackwell (GB20x).
 - `manuals/`: register references. TU104 has the widest set (display, head, bus,
   FIFO, PBDMA, MMU, RAM, timer, top). GA102 has display, VM, trim (clocks), copy engine
-  and context switch. GV100 and TU102 have fewer. GA102's display reference alone
+  and context switch. GV100 and TU102 have fewer. The display reference of GA102 alone
   holds 10,627 definitions.
-- `BIOS-Information-Table`, `DCB` (4.x) and `Devinit`: how to read the VBIOS's tables,
+- `BIOS-Information-Table`, `DCB` (4.x) and `Devinit`: how to read the tables of the VBIOS,
   including which outputs the board wires and the init scripts it carries.
 - `Falcon-Security`: from Maxwell on, some registers can be written only by
   microcode NVIDIA has signed.
@@ -38,13 +38,13 @@ licence:
 
 ## What native display would still need
 
-The references read for this page (GA102's display manual and the `C67D` core channel
+The references read for this page (GA102 display manual and the `C67D` core channel
 header) name registers, fields and methods, with short notes. They give no bring-up
-order, no link training steps and no clock programming procedure like Intel's Vol 12.
+order, no link training steps and no clock programming procedure like Intel Vol 12.
 A native driver for the first realistic target, Turing (NVD_30, RTX 20 and GTX 16,
 with the widest manuals), would need all of this:
 
-1. **A takeover at firmware's mode.** Read the head's raster and the scanout surface
+1. **A takeover at firmware mode.** Read the head raster and the scanout surface
    from PDISP, then flip the surface address through the core and window channels. This
    needs a pushbuffer and its instance memory in IOVA pages, confined by the IOMMU.
    The order in which channels are allocated and started is not given there.

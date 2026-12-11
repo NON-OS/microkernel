@@ -9,7 +9,7 @@ How to put `nonos.img` on a USB stick, check that it arrived whole, and boot fro
 - The image, built and sealed: `target/release/<profile>/nonos.img` ([Get an image](get-an-image.md)). Write `nonos.img`, not `nonos.iso`.
 - Without the signing keys, `make dev-image PROFILE=standard` gives a [development image](../overview/glossary-claim-epoch.md#development-image) at `target/dev/tree/target/release/standard-dev/nonos.img` ([The seal](../build/seal.md#without-the-release-keys)). `make usb` looks only under `target/release/`, so write that file by hand as below, with its path in place of `target/release/standard/nonos.img`. A plain `make dev-image` builds the `qemu` profile, which leaves out the Wi-Fi, Intel and Realtek Ethernet and I2C touchpad drivers.
 
-Find the stick's device name first, and check its size, so that you do not write over a disk you need. On Linux:
+Find the device name of the stick first, and check its size, so that you do not write over a disk you need. On Linux:
 
 ```
 lsblk
@@ -43,7 +43,7 @@ When more than one profile is sealed, `make usb` takes the first image it finds 
 
 ## By hand on Linux
 
-Replace `sdX` with the stick's name from `lsblk`: the whole disk, not a partition such as `sdX1`.
+Replace `sdX` with the name of the stick from `lsblk`: the whole disk, not a partition such as `sdX1`.
 
 ```
 sudo dd if=target/release/standard/nonos.img of=/dev/sdX bs=4M status=progress conv=fsync
@@ -53,7 +53,7 @@ Not tested in this release.
 
 ## By hand on macOS
 
-Replace `disk4` with the stick's name from `diskutil list`.
+Replace `disk4` with the name of the stick from `diskutil list`.
 
 ```
 diskutil unmountDisk /dev/disk4
@@ -85,25 +85,25 @@ sudo cmp -n "$(stat -f %z target/release/standard/nonos.img)" target/release/sta
 
 Not tested in this release.
 
-`same` means the write arrived whole. Check before the first boot. The kernel keeps a boot's state on a USB stick that carries NONOS before any internal disk, so a boot whose setup chose Install keeps its answers in the stick's own package [store](../overview/glossary-linux-personality.md#store), and a used stick no longer matches the image.
+`same` means the write arrived whole. Check before the first boot. The kernel keeps the state of a boot on a USB stick that carries NONOS before any internal disk, so a boot whose setup chose Install keeps its answers in the package of the stick [store](../overview/glossary-linux-personality.md#store), and a used stick no longer matches the image.
 
 ## Boot from the stick
 
 1. Plug the stick in and turn the machine on.
-2. Open the firmware's boot menu and choose the stick. The key for that menu depends on the machine.
+2. Open the boot menu of the firmware and choose the stick. The key for that menu depends on the machine.
 3. The NONOS boot menu appears and counts down 10 seconds on its default entry. Pick an entry, or let the countdown start the default ([Boot modes](boot-modes.md)).
 
-If the firmware will not start the stick with [Secure Boot](../overview/glossary-rollback-index.md#secure-boot) on, turn Secure Boot off and try again: the loader carries no Secure Boot signature but the NONOS db key's, which your firmware trusts only if that certificate was enrolled ([Requirements](requirements.md#secure-boot-and-the-tpm)). Not tested in this release. If no NONOS screen appears at all, see [Troubleshooting](troubleshooting.md#the-firmware-does-not-start-the-stick).
+If the firmware will not start the stick with [Secure Boot](../overview/glossary-rollback-index.md#secure-boot) on, turn Secure Boot off and try again: the loader carries no Secure Boot signature but the NONOS db those of key, which your firmware trusts only if that certificate was enrolled ([Requirements](requirements.md#secure-boot-and-the-tpm)). Not tested in this release. If no NONOS screen appears at all, see [Troubleshooting](troubleshooting.md#the-firmware-does-not-start-the-stick).
 
 ## Where this comes from
 
 - Before you start
-  - The `qemu` profile's kernel and the drivers the full set adds: `qemu` in `tools/nix/config.nix:94-101`, and the feature lists in `Cargo.toml:612-642`.
+  - The `qemu` profile kernel and the drivers the full set adds: `qemu` in `tools/nix/config.nix:94-101`, and the feature lists in `Cargo.toml:612-642`.
 - With make, on Linux or macOS
   - The `usb` target, its prompts and both `dd` lines: `USB_IMG` in `Makefile:106-122`.
 - Check the write
   - A USB stick that carries NONOS comes first: `ORDER` in `src/hardware/block_device/select.rs:39-48`.
-  - Install keeps setup's answers in this boot's store: `WHY` in `userland/capsule_setup_wizard/src/render/screens/mode.rs:21-38`.
+  - Install keeps the answers of the setup in the store of this boot: `WHY` in `userland/capsule_setup_wizard/src/render/screens/mode.rs:21-38`.
 
 ## See also
 

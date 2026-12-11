@@ -1,10 +1,10 @@
 # The pack unit, booted: vim installed from packs
 
 Two boots of a qemu-dev image, on 2026-10-26. The image was linux/pack (installer, reader,
-vfs hold, nonos_linux_pack) on main 1bd589a16, through the host relay on 8080.
+vfs hold, nonos_linux_pack), through the host relay on 8080.
 
 **Not as shipped:** one local commit, never pushed, made `dev_market.chosen()` false.
-Since f6fc7351f a development seal lists only the four devtest entries, so `linux.vim` was
+Since a later change a development seal lists only the four devtest entries, so `linux.vim` was
 not in the market. The developers ruled the fix as b/dev-market-union. The commit changes which
 catalogue the seal signs, nothing in the install or the run.
 
@@ -25,21 +25,21 @@ catalogue the seal signs, nothing in the install or the run.
   Each pack is two names, the pack and the trailer over its index. The whole install took
   the store from 231 to 255 names. As files, the same closure is 1940 names (the design
   note, section 2), and the boot of 2026-10-25 stopped at the 512-name owner budget.
-  The names between packs are vim's own program (a market program held until its policy is
+  The names between packs are the program of vim (a market program held until its policy is
   bound stays a file, with PENDING beside it), the package records and the link table.
-  vim's pack is empty because the package's one file is that program.
+  the pack of vim is empty because the one file of the package is that program.
 - **Memory.** The install heap peaked at 51158 KiB of 327680, unpacking vim-common.
 - **A program that runs out of packs.** `linux vim --version` printed its feature list and
   exited 0 (vim-version.png, boot 1). Its loader, `ld-musl`, and `libncursesw` are both
   served from packs. `linux /usr/bin/xxd -v`, an ELF that is itself in a pack, printed
   "xxd 2024-05-10 by Juergen Weigert et al." and exited 0 (xxd-and-defaults.png, boot 2).
 - **A data file read out of a pack.** `linux vim -es -c 1p -c q
-  /usr/share/vim/vim91/defaults.vim` printed the file's first line, `" The default vimrc
-  file.`, and exited 0. The file is one of vim-common's 1803.
+  /usr/share/vim/vim91/defaults.vim` printed the first line of the file, `" The default vimrc
+  file.`, and exited 0. The file is one of vim-common 1803.
 - **No refusals.** Neither serial log has a pack that was not served or a file that was not
-  its digest.
+  the third step typed `+1p +qa!` of its digest.
 
-Boot 1's third step typed `+1p +qa!`, and the drive types neither `+` nor `!`. vim waited
+Boot 1, and the drive types neither `+` nor `!`. vim waited
 on its input, and xxd never ran. Boot 2 runs xxd first and reads the file with `-c` alone.
 
 ## Not shown here

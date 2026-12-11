@@ -31,6 +31,6 @@ printed at this commit.
 - [Manifests and capabilities](../userland/manifests-and-capabilities.md): how a
   capsule asks for bits.
 - [IPC](ipc.md): endpoint requirements, held endpoints and the peer list.
-- [Processes and capsule spawn](processes-and-spawn.md): where a capsule's token
+- [Processes and capsule spawn](processes-and-spawn.md): where a capsule token
   is installed.
 - [Boot modes](../install/boot-modes.md): the profiles that remove `Network`.

@@ -4,10 +4,10 @@ Part of [Glossary](glossary.md).
 
 ## Boot-root record
 
-The 104-byte file `boot_root.approval` on the ESP: the bootloader tree's root
-and an epoch, the release's rollback index, signed with the device policy key,
-ECDSA P-256. The kernel checks its loader's slot under that root and the epoch
-against the TPM's rollback floor; with no TPM log to replay, it hashes the
+The 104-byte file `boot_root.approval` on the ESP: the bootloader tree root
+and an epoch, the rollback index of the release, signed with the device policy key,
+ECDSA P-256. The kernel checks the slot of its loader under that root and the epoch
+against the rollback floor of the TPM; with no TPM log to replay, it hashes the
 loader file it was handed instead and checks the epoch against a floor of 0.
 Explained in [Measured boot and the
 TPM](../security/measured-boot-and-tpm.md#the-kernel-checks-its-loader). Code:
@@ -21,7 +21,7 @@ TPM](../security/measured-boot-and-tpm.md#the-kernel-checks-its-loader). Code:
 ## Capability
 
 One named right, one bit of a 64-bit word. The kernel defines 36, from
-`CoreExec` at bit 0 to `DeviceSecret` at bit 35, and checks the caller's bits
+`CoreExec` at bit 0 to `DeviceSecret` at bit 35, and checks the caller bits
 before it runs a system call; `IO` and `Hardware` enforce nothing. Explained in
 [Capabilities](../kernel/capabilities-what-each-bit.md#what-each-bit-admits),
 with every bit in [Capabilities ABI](../abi/capabilities.md). Code:
@@ -29,7 +29,7 @@ with every bit in [Capabilities ABI](../abi/capabilities.md). Code:
 
 ## Capability ceiling
 
-The most capability bits something may hold. A publisher's NONOS ID certificate
+The most capability bits something may hold. A publisher NONOS ID certificate
 carries one, and the spawn gate refuses a manifest whose required or optional
 bits go past it. Each build also writes an image-wide ceiling into the kernel,
 but in this release a capsule above it only logs `[CEILING] not enforced` and
@@ -40,10 +40,10 @@ starts anyway. Explained in
 
 ## Capability token
 
-The kernel's record of a process's capabilities, bound to its pid, its address
+The kernel record of the capabilities of a process, bound to its pid, its address
 space, a nonce drawn for this boot and a revocation epoch, and sealed with a
 64-byte MAC made of two keyed BLAKE3 hashes that only the kernel can make. Every
-system call the kernel knows resolves the caller's token first, and a bad MAC, a
+system call the kernel knows resolves the caller token first, and a bad MAC, a
 broken binding, a revoked token or a missing capability is refused with EPERM.
 Explained in [Capabilities](../kernel/capabilities-the-token.md#the-token).
 Code: `src/capabilities/token/types/defs.rs`,
@@ -52,7 +52,7 @@ Code: `src/capabilities/token/types/defs.rs`,
 ## Capability word
 
 The 64-bit mask of capability bits a process holds. At spawn it is the
-manifest's required bits plus the optional bits the spawn site grants, with
+manifest required bits plus the optional bits the spawn site grants, with
 Network removed on a boot profile without network; a Linux guest gets 0.
 Explained in [Manifests and
 capabilities](../userland/manifests-and-capabilities-how-the-word.md#how-the-word-is-fixed).

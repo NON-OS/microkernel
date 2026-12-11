@@ -44,9 +44,9 @@ The tree-wide script takes longer:
 NONOS_STATIC_SKIP_KEYS=1 bash nonos-ci/run-static-checks.sh
 ```
 
-One gate compares the market operator's public key in `.keys/` with the bytes
-it must hold. With `NONOS_STATIC_SKIP_KEYS=1` that gate checks the trust list's
-shape and opens nothing under `.keys/`; every session runs it that way. the project's run, without it, compares the bytes. `nonos-ci/check-skip-keys.py` holds
+One gate compares the public key of the market operator in `.keys/` with the bytes
+it must hold. With `NONOS_STATIC_SKIP_KEYS=1` that gate checks the trust list
+shape and opens nothing under `.keys/`; every session runs it that way. the run of the project, without it, compares the bytes. `nonos-ci/check-skip-keys.py` holds
 both sides.
 
 ## Kani

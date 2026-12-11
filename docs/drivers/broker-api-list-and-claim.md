@@ -8,7 +8,7 @@ Part of [Broker API](broker-api.md).
 class 0, through `list_by_class` (`src/hardware/broker/table/list.rs:29-34`).
 `sys_device_list` returns the number of records when `count` is 0 and copies at
 most `count` records otherwise (`src/syscall/microkernel/device.rs:40-65`). Most
-drivers in the tree pass a buffer of 128 records, as virtio-rng's `MAX_DEVICES`
+drivers in the tree pass a buffer of 128 records, as virtio-rng `MAX_DEVICES`
 does; the device list holds ACPI and fabricated records as well as PCI functions
 (`userland/capsule_driver_virtio_rng/src/discover/find.rs:22-24`).
 
@@ -16,12 +16,12 @@ does; the device list holds ACPI and fabricated records as well as PCI functions
 epoch](../overview/glossary-claim-epoch.md#claim-epoch) or a negative errno, and
 `sys_device_claim` answers -19 for an unknown device, -16 when another process
 holds it and -1 when the device cannot be confined
-(`src/syscall/microkernel/device.rs:67-82`). The broker's `claim` does four
+(`src/syscall/microkernel/device.rs:67-82`). The broker `claim` does four
 things in order (`src/hardware/broker/claim/claim.rs:23-45`):
 
 1. It refuses a device someone already holds and records the caller with a fresh
    epoch.
-2. It attaches a PCI device to the caller's own [IOMMU
+2. It attaches a PCI device to the caller [IOMMU
    domain](../overview/glossary-hardware-broker.md#iommu-domain) through `attach`, which gives a
    record with no PCI address, such as the PS/2 or an ACPI I2C record, no domain
    (`src/hardware/broker/confine/attach.rs:30-101`).
@@ -38,7 +38,7 @@ when the answer is no it logs `unconfined: no remapping unit in service covers
 it, reaches all memory` and lets the claim through, but only in a kernel built
 with `nonos-dev-unconfined-dma`; otherwise the claim is refused
 (`src/hardware/broker/confine/decide.rs`, `verdict`). That is every device on a
-machine with no unit in service, and a device outside every unit's scope (see
+machine with no unit in service, and a device outside the scope of every unit (see
 [Platform](platform-vt-d-and.md#vt-d-and-amd-vi)). A claim is refused as well where
 interrupts are not remapped (`src/hardware/broker/confine/interrupts.rs`). Any
 other attach failure refuses the claim.

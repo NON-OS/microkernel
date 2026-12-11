@@ -3,8 +3,8 @@
 A box policy is a short text file that says what a program run in an AgentProof box may
 write and which destinations it may connect to. `agentproof policy check` reads it, refuses
 it with the line and the reason, or says in plain words what it allows, with the
-`linux --box` word it means and that box's policy hash. The hash is the one the run's `BOX REPORT`
-shows, because the word is checked and hashed by `capsule_linux`'s own code, not a copy of
+`linux --box` word it means and the policy hash of that box. The hash is the one the run `BOX REPORT`
+shows, because the word is checked and hashed by `capsule_linux` code, not a copy of
 it.
 
 ## An example
@@ -27,13 +27,13 @@ Run the program in it with `linux --box allow:/home/work,/tmp/out python3 build.
 
 ## The lines
 
-- The first line that is not blank or a comment is `nonos-box 1`, the format's version.
+- The first line that is not blank or a comment is `nonos-box 1`, the version of the format.
   A reader refuses any other version.
-- `base strict`: the run's own `/tmp` only. The same box as `linux --box strict`.
-- `base offline`: the run's own `/tmp`, `/home`, `/root`, `/run`, `/var/tmp` and `/dev/shm`.
+- `base strict`: the `/tmp` only of the run. The same box as `linux --box strict`.
+- `base offline`: the `/tmp` of the run, `/home`, `/root`, `/run`, `/var/tmp` and `/dev/shm`.
   The same box as `linux --box offline`.
 - `base folders`: only the folders the `write` lines name; at least one is needed.
-- `write <folder>`: a folder from `/`, inside one of the run's own folders above, in printable
+- `write <folder>`: a folder from `/`, inside one of the folders above of the run, in printable
   ASCII, with no `.`, `..` or empty part and no `/` at its end. At most 16, each named once.
   Only with `base folders`.
 - `network none`: no network. A file has either this line or `connect` lines.
@@ -66,9 +66,9 @@ $ agentproof policy word api.box
 allow:/tmp/out,net:api.example.com:443,net:10.0.2.2:80
 ```
 
-Every box runs in the personality's terminal role, which holds no network. A box naming
+Every box runs in the terminal role of the personality, which holds no network. A box naming
 destinations is granted the anonymity network by net.anon and net.socks5, which read the
-box from the run's command line as the kernel set it and open a stream only to a
+box from the command line of the run as the kernel set it and open a stream only to a
 destination it names. In it:
 
 - A program may open TCP connections to the destinations listed and to no other. A
@@ -78,7 +78,7 @@ destination it names. In it:
 - A name is answered by NONOS itself; the lookup never leaves the machine.
 - A program with no policy of its own gets the network the box names. A program with a
   published policy gets it only if its own policy grants the network, and is then held to
-  its own destinations and the box's both; a box never widens a published policy. A program
+  its own destinations and the box both; a box never widens a published policy. A program
   with a published policy and no network starts in a box naming destinations, and each
   connection it tries is refused as needing `NET_ANON`.
 - Each program the run starts is held to the same list.
@@ -98,7 +98,7 @@ here before you run anything in it.
 Every box gives a terminal and execve, and each program the run starts is held to the same
 box. The image is read-only. A box without `connect` lines has no network. A program gets
 what both the box and its own policy allow, so a folder in `/home` or `/root` is writable
-only when the program's own policy gives it a home. The run's folders are new at its start
+only when the policy of the program gives it a home. The folders of the run are new at its start
 and wiped at its end. See [Run a program in a box](../using/linux-box.md).
 
 ## The command
@@ -115,7 +115,7 @@ cannot be read. It builds on the host: `cargo build --release` in `userland/agen
 
 ## What this does not claim
 
-The counts in a box's report are capsule_linux's enforcement, not the kernel's sealed record.
+The counts in the report of a box are the enforcement of capsule_linux, not the sealed record of the kernel.
 A policy file is not signed and is not carried in any receipt in this release.
 
 ## Where this comes from

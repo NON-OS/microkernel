@@ -21,7 +21,7 @@ Every storage driver is a [capsule](../../overview/glossary-boot-root-record.md#
 
 ## How a disk becomes the NONOS disk
 
-The kernel block layer asks the drivers in a fixed order and keeps the first disk that carries NONOS: a USB stick first, then NVMe, then SATA or eMMC, then virtio-blk (`src/hardware/block_device/select.rs:39-48`, `ORDER`). The firmware does not tell the kernel which disk it booted, so this order stands in for that answer. A stick goes first because a person who boots from a stick keeps that boot's state on it.
+The kernel block layer asks the drivers in a fixed order and keeps the first disk that carries NONOS: a USB stick first, then NVMe, then SATA or eMMC, then virtio-blk (`src/hardware/block_device/select.rs:39-48`, `ORDER`). The firmware does not tell the kernel which disk it booted, so this order stands in for that answer. A stick goes first because a person who boots from a stick keeps the state of that boot on it.
 
 The cost falls on machines with an xHCI controller: every disk waits while `driver.usb_msc0` looks for a stick. With no stick plugged in, that look ends once the ports have had 1.5 s to report a device (`userland/capsule_driver_usb_msc/src/scan/scanner.rs:38-44`, `SETTLE_MS`).
 
@@ -50,7 +50,7 @@ flowchart TD
 
 The first disk that passes is kept for the rest of the boot. A driver that cannot answer yet stops the search instead of letting a later disk win, so reads and writes never split across two disks (`src/hardware/block_device/select.rs:59-72`, `Found::Refused`). The disk plan sits at `PLAN_LBA`, 120 MiB in (`src/fs/blockfs_volume/plan_types.rs:35-37`, `PLAN_LBA`).
 
-Until a disk is kept, and for as long as the kept disk is a USB stick, a read that the loader's copy in memory can answer is answered from that copy (`src/hardware/block_device/read.rs:25-41`, `copy_answers`). The copy holds the live plan's sector and the model files it names, in at most 31 ranges (`src/hardware/block_device/mirror/record.rs:19-20`, `EXTENTS`). So a live boot opens its volume even from a stick no kernel driver serves.
+Until a disk is kept, and for as long as the kept disk is a USB stick, a read that the copy of the loader in memory can answer is answered from that copy (`src/hardware/block_device/read.rs:25-41`, `copy_answers`). The copy holds the live plan sector and the model files it names, in at most 31 ranges (`src/hardware/block_device/mirror/record.rs:19-20`, `EXTENTS`). So a live boot opens its volume even from a stick no kernel driver serves.
 
 ## What the console shows
 
@@ -84,7 +84,7 @@ A disk plan whose volume base and size are both 0 belongs to a live stick: the v
 
 Every caller in NONOS addresses 512-byte sectors, and a disk whose blocks cannot be mapped onto them is passed over by name in the log (`src/hardware/block_device/fit.rs:22-30`, `sectors_fit`). What each driver maps:
 
-- NVMe: namespaces of 512 or 4096-byte LBAs. The kernel's NVMe client reads a 4096-byte LBA whole and writes part of one by reading it, patching it and writing it back (`src/hardware/nvme_capsule/client/write_blocks.rs:27-35`, `write_blocks`).
+- NVMe: namespaces of 512 or 4096-byte LBAs. The NVMe client of the kernel reads a 4096-byte LBA whole and writes part of one by reading it, patching it and writing it back (`src/hardware/nvme_capsule/client/write_blocks.rs:27-35`, `write_blocks`).
 - SATA: 512-byte logical sectors only (`userland/capsule_driver_ahci/src/identity/refusal.rs:23-24`, `SectorSize`).
 - USB: logical blocks of 512, 1024, 2048 or 4096 bytes (`userland/capsule_driver_usb_msc/src/span/mod.rs:27-34`, `sectors_per_block`).
 - eMMC: 512-byte sectors (`userland/capsule_driver_ahci/src/emmc/disk/sizes.rs:19-21`, `SECTOR_SIZE`).
@@ -92,7 +92,7 @@ Every caller in NONOS addresses 512-byte sectors, and a disk whose blocks cannot
 
 ## Who may read and write a disk
 
-Raw sectors hold every partition on a disk, other systems' files among them. The NVMe, SATA and virtio-blk drivers therefore answer only the kernel's own client, which arrives as sender pid 0, and a sender the kernel says holds the `StoreWrite` capability (`userland/capsule_driver_nvme/src/server/medium_rule.rs:25-29`, `allows`). For any other sender the driver asks the kernel with `mk_cap_check` on each request and keeps no answer, so a right cannot outlive the process that held it (`userland/capsule_driver_nvme/src/server/medium.rs:25-29`, `CAP_STORE_WRITE`). The SATA driver has the same rule in `userland/capsule_driver_ahci/src/server/medium_rule.rs` and the virtio-blk driver in `userland/capsule_driver_virtio_blk/src/server/acl/rule.rs`. On these three a health check is open to any sender. `StoreWrite` is bit 26 of the capability word (`abi/caps.toml:32`, `STORE_WRITE`).
+Raw sectors hold every partition on a disk, other systems' files among them. The NVMe, SATA and virtio-blk drivers therefore answer only the client of the kernel, which arrives as sender pid 0, and a sender the kernel says holds the `StoreWrite` capability (`userland/capsule_driver_nvme/src/server/medium_rule.rs:25-29`, `allows`). For any other sender the driver asks the kernel with `mk_cap_check` on each request and keeps no answer, so a right cannot outlive the process that held it (`userland/capsule_driver_nvme/src/server/medium.rs:25-29`, `CAP_STORE_WRITE`). The SATA driver has the same rule in `userland/capsule_driver_ahci/src/server/medium_rule.rs` and the virtio-blk driver in `userland/capsule_driver_virtio_blk/src/server/acl/rule.rs`. On these three a health check is open to any sender. `StoreWrite` is bit 26 of the capability word (`abi/caps.toml:32`, `STORE_WRITE`).
 
 The USB mass-storage driver serves its block operations to the kernel alone (`userland/capsule_driver_usb_msc/src/server/handlers/block.rs:38-43`, `E_ACCES`), and the kernel lets no capsule send to it at all (`src/services/registry/held_table.rs:27-30`, `KERNEL_ONLY`).
 
@@ -100,22 +100,22 @@ The USB mass-storage driver serves its block operations to the kernel alone (`us
 
 The kernel starts a storage driver only when its inventory has seen that kind of controller, and logs `no controller present, not spawned` otherwise (`src/userspace/init/spawn_plan/device_present.rs:29-35`, `present`). The SATA capsule also starts for an Intel eMMC host (`src/userspace/init/spawn_plan/drivers_storage.rs:26-41`, `spawn_ahci`). The USB mass-storage driver starts wherever there is an xHCI controller, because a stick is known only after USB enumeration (`src/userspace/init/spawn_plan/drivers_usb.rs:51-70`, `spawn_usb_msc`).
 
-The NVMe, SATA and virtio-blk drivers share one bring-up schedule. A driver that finds no controller exits with code 2 before claiming anything. A driver whose controller fails to come up tries 7 times, sleeping 100 ms after the first failure and doubling up to 3200 ms, then exits with code 6 (`userland/libc/src/bringup/policy.rs:30-41`, `BRINGUP_ATTEMPTS`, `EXIT_ABSENT`, `EXIT_GAVE_UP`). Each failed try releases what it claimed, so the next one can claim the controller again. A controller that comes up with no disk behind it is given back and the driver exits with code 3, `EXIT_EMPTY`, not 2: the SATA driver once no attempt found a disk (`userland/capsule_driver_ahci/src/exit_code.rs`, `exit_code`), and the virtio-scsi, PVSCSI, BusLogic, MPT, PIIX IDE and Hyper-V storvsc drivers when their scan found none (each capsule's `src/main.rs`).
+The NVMe, SATA and virtio-blk drivers share one bring-up schedule. A driver that finds no controller exits with code 2 before claiming anything. A driver whose controller fails to come up tries 7 times, sleeping 100 ms after the first failure and doubling up to 3200 ms, then exits with code 6 (`userland/libc/src/bringup/policy.rs:30-41`, `BRINGUP_ATTEMPTS`, `EXIT_ABSENT`, `EXIT_GAVE_UP`). Each failed try releases what it claimed, so the next one can claim the controller again. A controller that comes up with no disk behind it is given back and the driver exits with code 3, `EXIT_EMPTY`, not 2: the SATA driver once no attempt found a disk (`userland/capsule_driver_ahci/src/exit_code.rs`, `exit_code`), and the virtio-scsi, PVSCSI, BusLogic, MPT, PIIX IDE and Hyper-V storvsc drivers when their scan found none (each capsule `src/main.rs`).
 
-## The installer's disk list
+## The installer disk list
 
 The installer reaches disks through `nonos_blk_client`, which knows three drivers: NVMe, SATA and virtio-blk (`userland/nonos_blk_client/src/driver/table.rs:24-31`, `Driver`). It also looks up `driver.nvme1` to `driver.nvme3` and `driver.ahci1` to `driver.ahci3`, but each driver registers only its `0` name in this release (`userland/nonos_blk_client/src/driver/table.rs:41-57`, `service`). USB disks are never offered as install targets.
 
-The list also names a storage controller that should be serving a disk and is not, so it can say why a disk is missing: an Intel RST or VMD controller, or an Intel eMMC host whose driver did not come up (`userland/nonos_blk_client/src/driver/pci.rs:27-38`, `IntelRaid`). The disk the machine booted from, by the loader's record, is left off the list; one recognised only as a copy of the running loader stays on it but is never a target (`userland/nonos_blk_client/src/disks/scan.rs:86-91`, `survey`).
+The list also names a storage controller that should be serving a disk and is not, so it can say why a disk is missing: an Intel RST or VMD controller, or an Intel eMMC host whose driver did not come up (`userland/nonos_blk_client/src/driver/pci.rs:27-38`, `IntelRaid`). The disk the machine booted from, by the record of the loader, is left off the list; one recognised only as a copy of the running loader stays on it but is never a target (`userland/nonos_blk_client/src/disks/scan.rs:86-91`, `survey`).
 
 ## How each driver is verified
 
-Each [proof crate](../../overview/glossary-peer-list.md#proof-crate) runs the driver's own source on the host. The counts are the flake check results for this commit. The QEMU column names the device each setup attaches; none of these QEMU setups has a run reported for this commit.
+Each [proof crate](../../overview/glossary-peer-list.md#proof-crate) runs the source of the driver on the host. The counts are the flake check results for this commit. The QEMU column names the device each setup attaches; none of these QEMU setups has a run reported for this commit.
 
 | Driver | Host proofs | QEMU | Real hardware |
 |---|---|---|---|
 | `driver.nvme0` | `userland/nvme_proofs`, 81 tests pass | blank `nvme` install target | see below |
-| `driver.ahci0`, SATA | `userland/ahci_link_proofs`, 99 tests pass | the q35 machine's own AHCI controller, see [AHCI and Intel RST](ahci-and-rst.md#how-it-was-verified) | not tested in this release |
+| `driver.ahci0`, SATA | `userland/ahci_link_proofs`, 99 tests pass | the AHCI controller of the q35 machine, see [AHCI and Intel RST](ahci-and-rst.md#how-it-was-verified) | not tested in this release |
 | `driver.sdhci0`, eMMC | `userland/emmc_proofs`, 90 tests pass | none | not tested in this release |
 | VMD bring-up | `userland/kernel_proofs`, 388 tests pass for the crate | none | not tested in this release |
 | `driver.rtsx0` | `userland/rtsx_proofs`, 26 tests pass | none | not tested in this release |

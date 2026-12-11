@@ -15,8 +15,8 @@ The measurement moves when any input moves:
   names a new checksum;
 - the pack tool cuts a package at other places, because the size a pack
   takes changed (`tools/nonos_market_catalogue/pack_size.py`, which follows
-  the device's pack format);
-- the files the image ships, or GTK's caches, change;
+  the device pack format);
+- the files the image ships, or the caches of GTK, change;
 - a file the NONOS image itself carries in its Linux tree (the "linux"
   group of `tools/nix/store.json`) is in the closure, or stops being one:
   the device refuses any package that would replace one of those files
@@ -44,9 +44,9 @@ python3 -m nonos_linux_pack image --package libreoffice \
   --out OUT --cache CACHE
 ```
 
-Nothing in LibreOffice's closure depends on a font, so the two `--with`
+Nothing in the closure of LibreOffice depends on a font, so the two `--with`
 lines are part of the recipe: without them the image has no fonts and
-draws no text. The shipped files are LibreOffice's Work path,
+draws no text. The shipped files are the Work path of LibreOffice,
 `$(home)/Documents`, in a registry file under its share/registry
 (`nonos-files-20be4d6acbd6e3c2`).
 
@@ -79,7 +79,7 @@ changed is the pack format: since the per-page digest change a NONOSPK2 pack car
 digest for each 4 KiB page and starts each file of a page or more on a page,
 and `pack_size.py` counts that. libreoffice-common is cut into six members,
 each the most its 64 MiB pack holds, so the larger count moves the cuts
-after its second member. Cutting today's package with `pack_size.py` as it
+after its second member. Cutting the package of the today with `pack_size.py` as it
 was before that change gives exactly the six cuts of the old entry; with it
 as it is now, the old third and fifth members no longer fit. The package
 list is the same 245, and every other member, the shipped files among
@@ -101,10 +101,10 @@ then the install failed at python3, a package of the closure:
 `[LINUX] python3: refused member usr/bin/python3: the image carries it,
 or a file under it; nothing of it is written`. The NONOS image carries
 its own `/usr/bin/python3`. The image is now built without that one
-symlink; Alpine's `python3.12` and `libpython3.12.so.1.0`, which
+symlink; Alpine `python3.12` and `libpython3.12.so.1.0`, which
 LibreOffice loads, stay. Every other member is the one it was, and the
 Telegram image built the same way comes out as its pin, 720f7756..., as
-its closure holds none of the image's files.
+its closure holds none of the files of the image.
 
 | | before | after |
 |---|---|---|

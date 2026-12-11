@@ -1,8 +1,8 @@
 # elf
 
-`src/elf/` is the kernel's ELF loader: it parses and validates an ELF image, maps its PT_LOAD segments into a target address space, applies its RELATIVE relocations and seals its RELRO pages, and returns the entry point. It does no trust checking. [security](security.md) wraps it from outside: it measures and attests the same ELF bytes, and the manifest check decides whether a load happens at all.
+`src/elf/` is the ELF loader of the kernel: it parses and validates an ELF image, maps its PT_LOAD segments into a target address space, applies its RELATIVE relocations and seals its RELRO pages, and returns the entry point. It does no trust checking. [security](security.md) wraps it from outside: it measures and attests the same ELF bytes, and the manifest check decides whether a load happens at all.
 
-The loader's job ends where execution begins. It returns an entry point in a target address space, and the spawn path takes it from there; it keeps nothing of the image afterwards.
+The job of the loader ends where execution begins. It returns an entry point in a target address space, and the spawn path takes it from there; it keeps nothing of the image afterwards.
 
 ## From bytes to an entry point
 
@@ -28,7 +28,7 @@ src/elf/
             image/segment.rs (LoadedSegment)
   types/    header, program, section, symbol, dynamic, reloc, constants
   errors/   ElfError
-  aslr/     the PIE base, drawn from the CPU's random source or the kernel RNG
+  aslr/     the PIE base, drawn from the CPU random source or the kernel RNG
 ```
 
 ## Key items
@@ -37,7 +37,7 @@ src/elf/
 |---|---|---|
 | `load_elf_entry_into` | `src/elf/loader/global.rs:43` | Load an executable into a target address space and return its entry point. |
 | `init_elf_loader` / `get_elf_loader` | `src/elf/loader/global.rs:31` / `:39` | Initialize and fetch the global loader. |
-| `struct ElfLoader` | `src/elf/loader/core/loader/state.rs:21` | The loader's state: its ASLR source. |
+| `struct ElfLoader` | `src/elf/loader/core/loader/state.rs:21` | the state of the loader: its ASLR source. |
 | `program_header_bounds` | `src/elf/loader/core/parse_header/bounds.rs:18` | The program-header table lies inside the image (proven, `Nonos.ElfPhdr`). |
 | `entry_point` | `src/elf/loader/core/entry.rs:31` | `e_entry` lies inside an executable PT_LOAD; the base is added checked. |
 | `map_image` | `src/elf/loader/core/map_image.rs:39` | Refuses PT_LOADs that share a page, then maps each one. |
@@ -52,7 +52,7 @@ src/elf/
 - **Calls into crypto for ASLR only:** `aslr/manager/entropy.rs:26` falls back to the kernel RNG when the CPU has no random source. Nothing else in `src/elf` imports crypto or security code.
 - **Called by:** [kernel_core](kernel-core.md): `init/entry/init_runtime.rs` and the capsule-spawn path (`capsule_spawn/runner/install/load_elf_into_pid.rs`).
 - **Wrapped by [security](security.md):** `capsule_attest::measure` BLAKE3-hashes the same ELF bytes, and the manifest/attest verification decides whether the loader runs at all.
-- **Tested on the host by** `userland/elf_loader_proofs` (relocation, entry, RELRO, segment mapping and the store over a model of consecutive frames) and `userland/mechanism_proofs` (Kani over `covers` and the store's page split).
+- **Tested on the host by** `userland/elf_loader_proofs` (relocation, entry, RELRO, segment mapping and the store over a model of consecutive frames) and `userland/mechanism_proofs` (Kani over `covers` and the store page split).
 
 ## See also
 

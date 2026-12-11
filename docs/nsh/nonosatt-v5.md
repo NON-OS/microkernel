@@ -31,15 +31,15 @@ Implemented in: `src/security/attest_doc/document.rs`, `src/security/attest_doc/
 | 356 | `log_len`, `log` | `u32` + 0 to 1 048 576 | the TCG event log |
 | | `attest_len`, `attest` | `u32` + 1 to 1024 | `TPMS_ATTEST`, byte for byte as the TPM signed it |
 | | `sig_len`, `signature` | `u32` + 1 to 72 | `TPMT_SIGNATURE`, whole |
-| | `ak_len`, `ak_public` | `u32` + 64 | the AK's uncompressed P-256 point, x then y; `ak_len` is exactly 64 |
+| | `ak_len`, `ak_public` | `u32` + 64 | the uncompressed P-256 point of the AK, x then y; `ak_len` is exactly 64 |
 
 - Nothing may follow `ak_public`.
 - The whole document is at most 1 114 112 bytes (1 MiB of log and 64 KiB
   for the rest).
 - A reader judges each length against its cap before it takes the bytes.
 - The minimum for `attest` and `signature`, the maximum of each, the fixed
-  `ak_len` and the document cap are the reader's (`nsh_attest`); the
-  kernel's encoder writes each field's length as it is.
+  `ak_len` and the document cap are the reader (`nsh_attest`); the
+  the encoder of the kernel writes the length of each field as it is.
 
 Implemented in: `src/security/attest_doc/document_encode.rs`, `userland/nsh_attest/src/doc/parse.rs`, `userland/nsh_attest/src/consts.rs`.
 
@@ -48,15 +48,15 @@ Implemented in: `src/security/attest_doc/document_encode.rs`, `userland/nsh_atte
 | Field | Meaning | Bound by the quote |
 |---|---|---|
 | `challenge` | The 32 bytes the requester asked the document to carry. In nsh/1, the attestation challenge. | yes, through `extraData` |
-| `registry_root` | The registry's root over every capsule that passed the spawn gate and has not exited. | yes, through `extraData` |
+| `registry_root` | the root of the registry over every capsule that passed the spawn gate and has not exited. | yes, through `extraData` |
 | `capsule_count` | How many entries the registry holds. | no |
 | `registry_complete` | 1 while every running capsule is in the registry. The kernel refuses to produce a document otherwise, so it always writes 1. | no |
 | `iommu_vendor` | 0 none, 1 Intel VT-d, 2 AMD-Vi, 3 ARM SMMUv3. Any other value is refused. | yes |
-| `iommu_enforcing` | The IOMMU translates with this kernel's tables. | yes |
+| `iommu_enforcing` | The IOMMU translates with the tables of this kernel. | yes |
 | `unconfined_grants` | Device mappings no IOMMU domain confines. | yes |
 | `identity_devices` | Devices found and not claimed that the IOMMU still lets reach all of memory. | yes |
 | PCR values | Read just before the quote and matched against its digest. | yes, through `pcrDigest` |
-| `log` | The firmware's TCG event log as the loader carried it, with the kernel's PCR 14 events after it. Empty when the loader carried none. | through the replay to the quoted PCRs |
+| `log` | the TCG event of the firmware log as the loader carried it, with the kernel PCR 14 events after it. Empty when the loader carried none. | through the replay to the quoted PCRs |
 | `attest`, `signature` | The quote. | |
 | `ak_public` | The key `signature` verifies under. | |
 
@@ -71,7 +71,7 @@ Implemented in: `src/security/attest_doc/document.rs`, `src/security/attest_doc/
 |---|---|---|
 | 0, 1, 2, 7 | firmware | Replay of the log; equal to the enrolment certificate. |
 | 4 | firmware: boot manager and loader Authenticode digests | Replay of the log; applications held to the release loader and the enrolled boot applications. |
-| 8 | the loader | Equal to the accepted release's value. |
+| 8 | the loader | Equal to the value of the accepted release. |
 | 9 | the loader: the admitted kernel | Picks the accepted release. |
 | 14 | the kernel: capsule events | Replay of the log; every capsule kind 1. |
 
@@ -97,8 +97,7 @@ qualifying_data = BLAKE3(
 )                                 = 32 bytes
 ```
 
-The quote's `extraData` is this value. A verifier recomputes it from the
-document's own fields and compares. Replacing the challenge, the root or
+The quote `extraData` is this value. A verifier recomputes it from the fields of the document and compares. Replacing the challenge, the root or
 any posture value gives a different value than the one the TPM signed.
 
 Implemented in: `src/security/attest_doc/binding.rs` (compiled unchanged into `userland/nsh_attest/src/steps/mod.rs`).
@@ -119,7 +118,7 @@ The kernel produces a document as follows:
    between the read and the quote, it takes the pair once more. A second
    disagreement is refused.
 5. It refuses if the registry became incomplete before the quote.
-6. It writes `registry_complete` = 1 and `capsule_count` = the registry's
+6. It writes `registry_complete` = 1 and `capsule_count` = the registry
    count.
 
 - A log over 1 048 576 bytes is refused, never cut.
@@ -131,7 +130,7 @@ Implemented in: `src/security/attest_doc/produce.rs`, `src/security/attest_doc/p
 ## The event log
 
 The log is the TCG crypto-agile format (TCG PC Client Platform Firmware
-Profile). Its structures are little-endian, unlike the TPM's.
+Profile). Its structures are little-endian, unlike those of the TPM.
 
 The first event is a `TCG_PCClientPCREvent` in the SHA-1 shape:
 
@@ -157,7 +156,7 @@ Every later event is a `TCG_PCR_EVENT2`:
 | PCR | `u32`, below 24 |
 | type | `u32` |
 | digest count | `u32`, equal to the number of declared banks |
-| digests | each `alg: u16` and the bank's digest size; each declared bank once, in any order |
+| digests | each `alg: u16` and the digest size of the bank; each declared bank once, in any order |
 | body size | `u32`, at most 65 536 |
 | body | |
 
@@ -167,31 +166,31 @@ Implemented in: `userland/nsh_attest/src/log/header.rs`, `userland/nsh_attest/sr
 
 ## PCR 14
 
-PCR 14 holds only the kernel's capsule events, appended to the firmware's
+PCR 14 holds the capsule events of only the kernel, appended to the firmware
 log. There is one event per distinct admitted capsule.
 
 | Field | Value |
 |---|---|
 | PCR | 14 |
 | type | `EV_NONOS_CAPSULE` = `0x4E4F4E01` |
-| digests | one per bank the firmware log declares, each the bank's digest of the body |
+| digests | one per bank the firmware log declares, each the bank digest of the body |
 | body size | 65 |
 | body | `cert: 32`, `verifier: 32`, `kind: u8` |
 
 | Kind | Name | Admitted by |
 |---|---|---|
-| 1 | `vendor` | its STARK proof, under the vendor's root |
+| 1 | `vendor` | its STARK proof, under the root of the vendor |
 | 2 | `path-only` | its Merkle path alone, on a development image |
 | 3 | `developer` | its STARK proof, under a root a person enrolled on this machine |
-| 4 | `local-build` | this machine's own tag on a local build, with no proof |
+| 4 | `local-build` | the tag of this machine on a local build, with no proof |
 
-- `cert` is the capsule certificate's digest.
+- `cert` is the digest of the capsule certificate.
 - `verifier` is `SHA-256("nonos capsule path-only")` for a kind 2 capsule,
-  and SHA-256 of the capsule's trailer for any other kind.
-- The event's SHA-256 digest is SHA-256 of the body, so the kind is under
+  and SHA-256 of the trailer of the capsule for any other kind.
+- The SHA-256 digest of the event is SHA-256 of the body, so the kind is under
   what the TPM extended.
 - A path or a local tag sets kind 2 or 4 whatever root took the capsule.
-  Only the vendor's root makes kind 1.
+  Only the root of the vendor makes kind 1.
 
 Implemented in: `src/security/capsule_measure/event.rs`, `src/security/capsule_measure/kind.rs`, `userland/nsh_attest/src/log/pcr14.rs`, `userland/nsh_attest/src/log/admitted.rs`.
 
@@ -206,7 +205,7 @@ Each entry is 45 bytes:
 | Offset | Field | Size | Encoding |
 |---|---|---|---|
 | 0 | `pid` | 4 | `u32` BE |
-| 4 | `measurement` | 32 | the value the capsule's proof was checked against |
+| 4 | `measurement` | 32 | the value the proof of the capsule was checked against |
 | 36 | `caps` | 8 | `u64` BE capability mask, bit *i* = kernel capability *i* |
 | 44 | `authority` | 1 | 0 vendor; 1 + slot for a developer root; 255 publisher |
 

@@ -11,8 +11,8 @@ The code behind each section, at the commit in the footer.
   - Host tests that pass: `rtl8821ce_proofs` (171 tests), `nonos_wifi_core_proofs` (70), `wifi_panel_proofs` (23), `iwlwifi_proofs` (205) and `net_core_proofs` (31).
 - Join a Wi-Fi network
   - The four cards: `WIFI` in `userland/capsule_settings/src/settings/schema/blocks/wifi.rs:21-46`.
-  - The page's keys: `wifi_key` in `userland/capsule_settings/src/settings/event/wifi_key.rs:42-63`.
-  - The Terminal's network commands: `GROUPS` in `userland/capsule_terminal/src/command/builtin/help_layout.rs:33-41`.
+  - The keys of the page: `wifi_key` in `userland/capsule_settings/src/settings/event/wifi_key.rs:42-63`.
+  - The network of the Terminal commands: `GROUPS` in `userland/capsule_terminal/src/command/builtin/help_layout.rs:33-41`.
   - Setup starts on no network: `NO_NETWORK` in `userland/capsule_setup_wizard/src/render/screens/network.rs:10`, and the wired-card line is in `userland/capsule_setup_wizard/src/render/screens/network_lines.rs`.
 - Which networks can be joined
   - The join engine `nonos_wifi_core` and its WPA2, WPA3 and CCMP-128 choice: `select` in `userland/nonos_wifi_core/src/rsn/select.rs:87-104`.
@@ -22,9 +22,9 @@ The code behind each section, at the commit in the footer.
 - Remember networks
   - Four saved networks: `SLOTS` in `userland/nonos_wifi_client/src/saved/list.rs:18-19`.
   - Saved only on a boot that keeps data: `commit` in `userland/capsule_setup_wizard/src/render/screens/commit.rs:17-48` and `apply` in `userland/capsule_policy/src/restore/apply.rs:30-32`.
-  - The sealing key's label: `LABEL` in `userland/nonos_wifi_client/src/saved/key.rs:18`.
+  - The label of the sealing key: `LABEL` in `userland/nonos_wifi_client/src/saved/key.rs:18`.
   - PCRs 0, 4, 7 and 9: `BOUND_PCRS` in `src/security/tpm/machine_key/pcrs.rs:24`.
-  - The sealed record's path: `PATH` in `userland/nonos_wifi_client/src/saved/file.rs:20-23`.
+  - The path of the sealed record: `PATH` in `userland/nonos_wifi_client/src/saved/file.rs:20-23`.
   - Eight empty scans at boot: `EMPTY_PASSES_MAX` in `userland/capsule_net_core/src/autojoin/machine.rs:41`.
 - What the status shows
   - The `Status` lines: `link` in `userland/capsule_settings/src/settings/ui/live_wifi.rs:21-53` and `no_driver` in `userland/capsule_settings/src/settings/ui/live_wifi.rs:115-130`.

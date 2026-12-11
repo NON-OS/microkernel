@@ -6,18 +6,18 @@ catalogue ships, and how its logs become the apps' measured boxes.
 ## The image
 
 - A debug build of the merged main, sealed with a throwaway operator key
-  made for the run, never the production key, so that the market's
+  made for the run, never the production key, so that the market
   baseline index carries the 17 listings (mk/21 and the seal pass
   `--catalogue` now). The log says which key it was. Re-signing with the
-  real key is the project's, offline.
+  real key is the project, offline.
 - QEMU with the IOMMU on, Tor up (installs leave through it),
   and the serial log kept. Then the test-matrix hardware where it can run.
 
 ## For each app: one boot, one log
 
-1. In the App Store's Linux tab, install `linux.<app>`. The log must show
-   `[LINUX-INSTALL] started, in its release's box linux.<app>` and no
-   `[LINUX] refused the market's policy` (I-C5 at work).
+1. In the Linux tab of the App Store, install `linux.<app>`. The log must show
+   `[LINUX-INSTALL] started, in its release box linux.<app>` and no
+   `[LINUX] refused the market policy` (I-C5 at work).
 2. In the Terminal, run its workload below, as the person would use it.
 3. Quit it; let the family seal; say yes to the proof; keep the log, which
    ends with `[PROVE] syscall buckets ok=<130 hex>`.
@@ -35,7 +35,7 @@ catalogue ships, and how its logs become the apps' measured boxes.
 | fzf | `ls /usr/bin \| fzf --filter=sh`; `fzf` by hand |
 | git | `git init r`, add, commit, branch, merge, `git log`, `git diff` |
 | tig | in `r`: `tig`, browse the log, quit |
-| lazygit | install `linux.git` first (Alpine's lazygit does not pull it); in `r`: stage, commit, quit |
+| lazygit | install `linux.git` first (the lazygit of Alpine does not pull it); in `r`: stage, commit, quit |
 | age | `age -p -o a.age notes.txt`, then `age -d -o back.txt a.age`; compare |
 | minisign | `minisign -GW`; sign a file; verify it |
 | flac | `head -c 16000 /dev/urandom > in.raw`; encode it raw (16-bit mono 8 kHz); decode |
@@ -47,13 +47,13 @@ catalogue ships, and how its logs become the apps' measured boxes.
 ## Three checks that must fail closed
 
 - Install a listing whose release carries a policy naming another program;
-  the install must end with the market's refusal, not a default-box install.
+  the install must end with the refusal of the market, not a default-box install.
 - Install `linux.vim`: the log must show vim installed, never gvim (the
   provider fix in install/index_find.rs).
 - With `linux.age` installed, run `/usr/bin/age-keygen`: it must be refused, not run
   in the default box. A program of a market package that its policy does
   not name stays held (install/market/minted.rs). Then do the same with an install
-  cut off part way: power off during `linux.flac`'s install, boot again, run
+  cut off part way: power off during `linux.flac` install, boot again, run
   `/usr/bin/flac`. It must be refused, or not found if the cut came before
   it landed, and uninstall then reinstall must work.
 
@@ -62,7 +62,7 @@ catalogue ships, and how its logs become the apps' measured boxes.
     PYTHONPATH=tools python3 -m nonos_market_catalogue.verdict --write \
         helix=helix.log micro=micro.log ... geth=geth.log
 
-Every app must PASS. --write puts each app's measured set into its recipe.
+Every app must PASS. --write puts the measured set of each app into its recipe.
 The next seal lists it with that set, and the catalogue documents are
 regenerated. Repeat the runs on the hardware matrix, adding each log to its
 app (`helix=qemu.log helix=t480.log`): the sets unite. An app that fails

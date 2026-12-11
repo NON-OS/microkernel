@@ -32,17 +32,17 @@ flowchart LR
   img --> stick[make usb]
 ```
 
-The seal writes into `target/release/<name>/`, where the name is the profile's, so `target/release/standard/` for the default profile. A development twin adds `-dev` to the name, and an image built with `install = false` adds `-live`:
+The seal writes into `target/release/<name>/`, where the name is that of the profile, so `target/release/standard/` for the default profile. A development twin adds `-dev` to the name, and an image built with `install = false` adds `-live`:
 
 | File | What it is |
 |---|---|
 | `nonos.img` | the USB stick image: a GPT, the package store, the ESP and the Qwen3 0.6B model |
-| `nonos.iso` | a UEFI ISO of the ESP's `EFI` directory alone, for a disc or `qemu -cdrom` |
+| `nonos.iso` | a UEFI ISO of the ESP `EFI` directory alone, for a disc or `qemu -cdrom` |
 | `esp/` | the files of the EFI system partition |
 | `nonos-release.json` | the release record: the configuration, the build manifest, and the sha256 of each sealed file |
 | `build-receipt.json` | the receipt of what the build and the seal produced |
 
-Write `nonos.img` to a stick with `make usb` or `dd` ([Write a USB stick](usb-stick.md)). The ISO holds the boot files and nothing else, with no package store and no model. The build's own notes say firmware reads a plain El Torito ISO less dependably than a GPT disk.
+Write `nonos.img` to a stick with `make usb` or `dd` ([Write a USB stick](usb-stick.md)). The ISO holds the boot files and nothing else, with no package store and no model. The notes of the build say firmware reads a plain El Torito ISO less dependably than a GPT disk.
 
 ## Choose a profile
 
@@ -56,18 +56,18 @@ Not tested in this release.
 
 | Profile | For | What the image carries |
 |---|---|---|
-| `standard` | a person's own machine | every driver, the desktop, first-boot setup and the installer; no capsule writes to the serial console, so the Terminal's `log` keeps nothing (a development image keeps it) |
+| `standard` | the machine of a person | every driver, the desktop, first-boot setup and the installer; no capsule writes to the serial console, so the Terminal `log` keeps nothing (a development image keeps it) |
 | `hardened` | a machine that may be seized | standard, with Secure Boot and a TPM required at boot |
 | `airgapped` | keys and documents that must never touch a network | `hardened`, with no network driver, stack or online program compiled in |
 | `qemu` | trying NONOS in a virtual machine | the desktop, without the drivers only real hardware has |
-| `dev` | working on NONOS | the `qemu` image with the loader's development policy and path-only attestation; a `--release` seal refuses it |
+| `dev` | working on NONOS | the `qemu` image with the loader development policy and path-only attestation; a `--release` seal refuses it |
 | `core` | kernel work | the microkernel and its base capsules, no desktop |
 
-`make profiles` prints the same table, with each profile's privacy posture. [Profiles](../build/profiles.md) has the details.
+`make profiles` prints the same table, with the privacy posture of each profile. [Profiles](../build/profiles.md) has the details.
 
 ## A development image, without the signing keys
 
-`make dev-image` seals a profile's [development twin](../overview/glossary-claim-epoch.md#development-image), the `qemu` profile's unless `PROFILE=` names another, in a copy of the tree under `target/dev`, with throwaway keys and path-only attestation: its capsules are admitted on their path, without a [STARK proof](../overview/glossary-stark-proof.md#stark-proof). Its loader has the development override compiled in, and it is never a release. `make dev-boot` boots it under QEMU with a software TPM.
+`make dev-image` seals a profile [development twin](../overview/glossary-claim-epoch.md#development-image), the `qemu` profile unless `PROFILE=` names another, in a copy of the tree under `target/dev`, with throwaway keys and path-only attestation: its capsules are admitted on their path, without a [STARK proof](../overview/glossary-stark-proof.md#stark-proof). Its loader has the development override compiled in, and it is never a release. `make dev-boot` boots it under QEMU with a software TPM.
 
 ```
 make dev-image
@@ -76,7 +76,7 @@ make dev-boot
 
 Not tested in this release.
 
-For a laptop, `make dev-image PROFILE=standard` seals the `standard` profile's twin, which carries the real hardware drivers, at `target/dev/tree/target/release/standard-dev/nonos.img`. [Write a USB stick](usb-stick.md#before-you-start) says how to write it.
+For a laptop, `make dev-image PROFILE=standard` seals the twin of the `standard` profile, which carries the real hardware drivers, at `target/dev/tree/target/release/standard-dev/nonos.img`. [Write a USB stick](usb-stick.md#before-you-start) says how to write it.
 
 ## Check the image
 
@@ -98,14 +98,14 @@ The two values must be the same. Whether a build gives the same bytes as another
   - The seal needs keys a build never holds: `seal` in `Makefile:10-14`.
   - The seal names each missing key file: `require` in `tools/nonos_seal/keys.py:46-49`.
   - The output folder, named for the profile with `-dev` or `-live`: `name` in `tools/nonos_seal/__main__.py:113` and `tools/nix/config.nix:184`.
-  - The ISO holds the ESP's `EFI` directory alone: `iso` in `tools/nonos_seal/media.py:126-141`.
+  - The ISO holds the ESP `EFI` directory alone: `iso` in `tools/nonos_seal/media.py:126-141`.
   - The El Torito note, above `NONOS_ISO`: `mk/30-image.mk:6-20`.
 - Choose a profile
   - The profile table: `profiles` in `tools/nix/config.nix:69-118`, printed by `profiles` in `Makefile:101-102`.
 - A development image, without the signing keys
-  - The twin, the `qemu` profile's unless named, sealed under `target/dev` with throwaway keys: `DEV_ATTR` in `Makefile:70-78`.
+  - The twin, the `qemu` profile unless named, sealed under `target/dev` with throwaway keys: `DEV_ATTR` in `Makefile:70-78`.
   - Path-only attestation and the development loader: `defaults` in `tools/nix/config.nix:120-126`, and `loaders` in `tools/nix/config.nix:64-66`.
-  - The `standard` twin's path: `main` in `tools/nonos-dev-image:146-160`.
+  - The path of the `standard` twin: `main` in `tools/nonos-dev-image:146-160`.
 - Check the image
   - The sha256 of each sealed file in `nonos-release.json`: `record` and `sealed` in `tools/nonos_seal/verify.py:89-104`.
   - The stick image recorded as `usb`: `record` in `tools/nonos_seal/__main__.py:166`.

@@ -23,13 +23,13 @@ So on every real machine the desktop takes one of two paths:
    path ([Requirements](../install/requirements.md)), so a VBIOS-only card cannot help.
 
 The inventory sorts display functions by vendor (`src/hardware/inventory/classify_display.rs`).
-Intel's go to `driver_intel_display` where the image has it; AMD's and NVIDIA's are
+Intel go to `driver_intel_display` where the image has it; AMD and NVIDIA are
 enumerate-only, with a `native modeset and scanout driver` missing
 (`src/hardware/inventory/support.rs`).
 
 ## Summary by family
 
-"Takeover": the native driver serves firmware's mode with flips, a hardware cursor and
+"Takeover": the native driver serves the mode of the firmware with flips, a hardware cursor and
 hot plug; "mode set": it can change the mode too. The Intel profile is
 `microkernel-driver-intel-display`, which no release ships yet.
 
@@ -53,7 +53,7 @@ and NONOS shows nothing on those; [Reporting a machine](report.md) says how to r
 ## Machines with two GPUs
 
 A laptop with an Intel iGPU and an AMD or NVIDIA dGPU usually wires the panel to the
-iGPU, and its GOP is then the iGPU's. The loader takes the GOP on the handle that carries
+iGPU, and its GOP is then that of the iGPU. The loader takes the GOP on the handle that carries
 the firmware console first (`nonos-bootloader/src/display/gop/order.rs`), so the
 desktop appears where the firmware drew its own screen. The Intel capsule takes the
 first Intel function its id files list

@@ -50,16 +50,16 @@ Implemented in: `userland/nsh_crypto/src/challenge.rs`, `userland/nsh_attest/src
 | Step | Check | Refusal names |
 |---|---|---|
 | 1 | The document parses as `NONOSATT` version 5. Any other version is refused, versions 3 and 4 included. | `format`, `version` |
-| 2 | The document's challenge is this handshake's. | `challenge` |
-| 3 | The quote is a TPM quote, binds the document's challenge, registry root and DMA posture, is signed by the document's AK, selects exactly the eight PCRs, and its digest covers the document's PCR values. | `quote`, `binding`, `signer`, `signature`, `selection`, `pcr-digest` |
+| 2 | the challenge of the document is that of this handshake. | `challenge` |
+| 3 | The quote is a TPM quote, binds the document challenge, registry root and DMA posture, is signed by the AK of the document, selects exactly the eight PCRs, and its digest covers the PCR values of the document. | `quote`, `binding`, `signer`, `signature`, `selection`, `pcr-digest` |
 | 4 | The enrolment certificate: the fleet authority signed it, for this fleet, host, AK and host keys; it has not run out; it is not revoked. | `enrol`, `enrol-authority`, `enrol-signature`, `enrol-fleet`, `enrol-host`, `enrol-ak`, `enrol-host-keys`, `enrol-expired`, `enrol-revoked` |
-| 5 | The boot chain: PCR 9 names an accepted release, PCR 8 is that release's, the event log replays to the quoted PCRs, PCR 4 holds the release's loader and only enrolled boot applications, PCR 14 records only vendor-admitted capsules, and PCRs 0, 1, 2 and 7 are the enrolled values. | `pcr9`, `pcr8`, `log`, `replay`, `boot-application`, `loader`, `pcr14`, `path-only`, `developer`, `local-build`, `pcr0`, `pcr1`, `pcr2`, `pcr7` |
+| 5 | The boot chain: PCR 9 names an accepted release, PCR 8 is that of that release, the event log replays to the quoted PCRs, PCR 4 holds the loader of the release and only enrolled boot applications, PCR 14 records only vendor-admitted capsules, and PCRs 0, 1, 2 and 7 are the enrolled values. | `pcr9`, `pcr8`, `log`, `replay`, `boot-application`, `loader`, `pcr14`, `path-only`, `developer`, `local-build`, `pcr0`, `pcr1`, `pcr2`, `pcr7` |
 | 6 | Device DMA is confined. | `dma` |
-| 7 | The registry entries fold to the quoted root, the registry is complete, the count matches, every entry is vendor-admitted, and every entry holding Network is the release's: its `nsh.front`, exactly once, or one of its network stack. | `registry`, `registry-complete`, `capsule-count`, `not-vendor`, `network-capsule`, `front` |
+| 7 | The registry entries fold to the quoted root, the registry is complete, the count matches, every entry is vendor-admitted, and every entry holding Network is that of the release: its `nsh.front`, exactly once, or one of its network stack. | `registry`, `registry-complete`, `capsule-count`, `not-vendor`, `network-capsule`, `front` |
 | 8 | The device proof, when the client policy asks for it. | |
 
 Within step 5 the checks run in the order: PCR 9, PCR 8, the log and its
-replay, PCR 4's applications, the loader, PCR 14's capsules, then the
+replay, PCR 4 applications, the loader, the capsules of PCR 14, then the
 firmware PCRs.
 
 The step numbers are fixed. The order in which the checks run differs
@@ -99,7 +99,7 @@ Implemented in: `userland/nsh_attest/src/doc/parse.rs`, `userland/nsh_attest/src
 
 ### Step 3: the quote
 
-The quote is `TPMS_ATTEST` as the TPM signed it, and the AK's
+The quote is `TPMS_ATTEST` as the TPM signed it, and the AK
 `TPMT_SIGNATURE` over it. TPM structures are big-endian.
 
 `TPMS_ATTEST` is read to its last byte:
@@ -148,12 +148,12 @@ The certificate is `nsh-enrol/1` (below). The client checks:
 | It parses. | `enrol` |
 | `authority` names a key id the client policy holds. | `enrol-authority` |
 | Both halves of `sig` verify under that key over `SHA-512("nsh/1 enrol\0" \|\| signed bytes)`. | `enrol-signature` |
-| `fleet_id` is the policy's fleet. | `enrol-fleet` |
+| `fleet_id` is the fleet of the policy. | `enrol-fleet` |
 | `host` is the host name the user typed. | `enrol-host` |
-| `ak_public` is the document's AK. | `enrol-ak` |
+| `ak_public` is the AK of the document. | `enrol-ak` |
 | `host_keys` is `H(host keys)` of `HOST_PROOF`. | `enrol-host-keys` |
 | `now_ms < not_after_ms`. A certificate is refused from `now_ms >= not_after_ms`. | `enrol-expired` |
-| SHA-512 of the whole certificate (signed bytes and both signatures) is not in the policy's revoked list. | `enrol-revoked` |
+| SHA-512 of the whole certificate (signed bytes and both signatures) is not in the revoked list of the policy. | `enrol-revoked` |
 
 - The authority and signature checks come first. Then the rest, in the
   order above.
@@ -169,19 +169,19 @@ Implemented in: `userland/nsh_attest/src/steps/enrol.rs`, `userland/nsh_client/s
 
 **Release.** PCR 9 names the admitted kernel and so picks the one accepted
 release. A PCR 9 that is all zeros, or matches no release, is `pcr9`. PCR 8
-(the loader's own measurement) must then be that release's, and not all
-zeros, else `pcr8`. A release carries the loader's Authenticode digest,
+(the measurement of the loader) must then be that of that release, and not all
+zeros, else `pcr8`. A release carries the Authenticode digest of the loader,
 PCR 8, PCR 9 and the `nsh.front` measurement, not a PCR 4 or PCR 14 value.
 It carries no rollback index: the document has none to compare, and the
 loader enforces it against the TPM before PCR 9 can name the kernel.
 
 **Replay.** The event log must parse ([nonosatt-v5.md](nonosatt-v5.md),
 "The event log"), else `log`. PCRs 0, 1, 2, 4, 7 and 14 must each equal the
-log's replay, else `replay`. PCRs 8 and 9 are extended by NØNOS code
+the replay of the log, else `replay`. PCRs 8 and 9 are extended by NØNOS code
 outside the log and are held to the release instead.
 
 - Every PCR starts at zero. Each extending event, in log order, sets
-  `pcr = SHA-256(pcr || event's SHA-256 digest)`. `EV_NO_ACTION` is logged
+  `pcr = SHA-256(pcr || event SHA-256 digest)`. `EV_NO_ACTION` is logged
   and never extended.
 - The header must be PCR 0, `EV_NO_ACTION`, a 20-byte zero digest, and a
   body that is exactly a `TCG_EfiSpecIDEvent`: signature
@@ -194,33 +194,33 @@ outside the log and are held to the release instead.
   `StartupLocality\0`) is honoured once, in PCR 0, before any extend of
   PCR 0, with a 17-byte body naming locality 0, 3 or 4. PCR 0 then starts
   with its last byte set to that locality. Any other placement is refused.
-- Caps are the loader's: 1 048 576 bytes of log, 4096 events after the
+- Caps are the loader: 1 048 576 bytes of log, 4096 events after the
   header, 65 536 bytes per event body. A log over a cap is refused, never
   cut.
 
 **PCR 4.** PCR 4 differs between machines, so it is pinned through the log
 rather than to a release value:
 
-- the log's replay must equal the quoted PCR 4;
+- the replay of the log must equal the quoted PCR 4;
 - PCR 4 may hold only `EV_NO_ACTION` (`0x00000003`), `EV_SEPARATOR`
   (`0x00000004`), `EV_EFI_ACTION` (`0x80000007`) and
   `EV_EFI_BOOT_SERVICES_APPLICATION` (`0x80000003`) events. The TPM extends
   digests and never types, so any other type could hide a measurement;
 - a separator or action must carry the SHA-256 of its own body;
 - an event that breaks either of these two rules is refused as `log`;
-- every application digest in PCR 4 must be the release's loader or a boot
-  application the machine's enrolment lists (its boot manager, pinned and
+- every application digest in PCR 4 must be the release loader or a boot
+  application the enrolment lists of the machine (its boot manager, pinned and
   signed at enrolment), else `boot-application`;
 - the loader must be present among them, else `loader`. Which application
   ran last is not enough: an earlier application could load the loader
   and never start it.
 
-**PCR 14.** PCR 14 holds the kernel's own events, after the firmware's:
+**PCR 14.** PCR 14 holds the events of the kernel, after those of the firmware:
 one per distinct admitted capsule ([nonosatt-v5.md](nonosatt-v5.md), "PCR 14").
 
 - An event in PCR 14, or of type `0x4E4F4E01`, must be both, with a
-  65-byte body whose SHA-256 is the event's digest, a kind of 1 to 4, and
-  the path-only tag's digest as its verifier exactly when its kind is 2.
+  65-byte body whose SHA-256 is the digest of the event, a kind of 1 to 4, and
+  the digest of the path-only tag as its verifier exactly when its kind is 2.
   Else `log`.
 - A release host must have admitted at least one capsule, else `pcr14`.
 - Every capsule must be kind 1 (vendor proof). The first that is not is
@@ -242,7 +242,7 @@ All of these must hold, else `dma`:
 - `unconfined_grants` is 0;
 - `identity_devices` is 0.
 
-All four values are bound into the quote's `extraData`.
+All four values are bound into the quote `extraData`.
 
 Implemented in: `userland/nsh_attest/src/steps/dma.rs`.
 
@@ -251,7 +251,7 @@ Implemented in: `userland/nsh_attest/src/steps/dma.rs`.
 The entries come from `HOST_PROOF` ([nonosatt-v5.md](nonosatt-v5.md),
 "Registry entries").
 
-1. The entries fold to the document's `registry_root`, else `registry`.
+1. The entries fold to the document `registry_root`, else `registry`.
    The root is bound by the quote.
 2. `registry_complete` is 1, else `registry-complete`. The flag is not
    bound into the quote and is not the evidence: the kernel quotes only
@@ -260,11 +260,11 @@ The entries come from `HOST_PROOF` ([nonosatt-v5.md](nonosatt-v5.md),
 3. `capsule_count` equals the number of entries sent, else
    `capsule-count`. `capsule_count` is not bound into the quote; the
    entries are.
-4. Every entry's authority byte is 0 (vendor), Network or not, else
-   `not-vendor`. This matches step 5's rule that PCR 14's capsules are all
+4. The authority byte of every entry is 0 (vendor), Network or not, else
+   `not-vendor`. This matches step the rule of 5 that the capsules of PCR 14 are all
    kind 1.
 5. Every entry holding Network (bit 2 of the capability mask) has the
-   release's `nsh.front` measurement or one in the release's network set,
+   release `nsh.front` measurement or one in the network set of the release,
    else `network-capsule`.
 6. Exactly one entry holding Network has the `nsh.front` measurement, else
    `front`.
@@ -276,7 +276,7 @@ Implemented in: `userland/nsh_attest/src/steps/registry.rs`.
 
 ## nsh-enrol/1
 
-The enrolment certificate: the fleet's enrolment authority states that
+The enrolment certificate: the enrolment authority of the fleet states that
 this TPM attestation key, these host keys, this host name, these firmware
 PCRs and these boot applications belong together, until `not_after_ms`.
 All integers are little-endian.
@@ -288,7 +288,7 @@ All integers are little-endian.
 | reserved | 2 | zero |
 | `fleet_id` | 16 | not all zeros |
 | `host` | `bytes8(1..253)` | host name shape |
-| `ak_public` | 64 | the quote's P-256 AK, x then y |
+| `ak_public` | 64 | the P-256 AK of the quote, x then y |
 | `host_keys` | 64 | `H(host keys)`: SHA-512 of the host `HybridPublic` |
 | `pcr0` | 32 | SHA-256 bank |
 | `pcr1` | 32 | |
@@ -320,22 +320,22 @@ checked it gives:
 |---|---|
 | `fleet_id` | 16 bytes, not all zeros |
 | enrolment authorities | 1 to 16 hybrid public keys, none twice (by key id) |
-| accepted releases | 1 to 64; each has a version, PCR 8, PCR 9, loader digest, `nsh.front` measurement and network set (0 to 32 measurements of the release's network stack, each once, never the front), none all zeros; no two share a PCR 9 |
+| accepted releases | 1 to 64; each has a version, PCR 8, PCR 9, loader digest, `nsh.front` measurement and network set (0 to 32 measurements of the network stack of the release, each once, never the front), none all zeros; no two share a PCR 9 |
 | revoked enrolments | 0 to 65 536 SHA-512 certificate digests |
 
 A policy that could never admit a host, or could admit an unmeasured one,
 is refused before use.
 
 > **Not settled by the code:** the `nsh-client-policy/1` file. The code
-> defines the policy's contents once read and checked. It does not define
-> the file's byte layout, its signer or its signature label.
+> defines the policy contents once read and checked. It does not define
+> the byte layout of the file, its signer or its signature label.
 
 Implemented in: `userland/nsh_attest/src/policy/`, `userland/nsh_client/src/policy.rs`.
 
-## The client's split of the steps
+## The client split of the steps
 
 `nsh_client` takes the attestation check through its `Attester`
-interface. In go the document, this handshake's challenge, the registry
+interface. In go the document, the challenge of this handshake, the registry
 entries and the enrolment certificate as sent, not yet checked. Out come
 the AK, the quoted PCRs 0, 1, 2 and 7, and the offset of the challenge in
 the document, or a refusal.
@@ -348,12 +348,12 @@ the document, or a refusal.
   given and compares it itself, so an attester cannot echo back the
   challenge it was handed.
 - The client performs step 4 and the firmware half of step 5 itself, in
-  that order, including the certificate's signature.
+  that order, including the signature of the certificate.
 - The same check serves the offline record checker, with no registry
   entries, no typed host name and no clock.
-- `NonosAttester` (feature `nonos`) is `nsh_attest` as the client's
+- `NonosAttester` (feature `nonos`) is `nsh_attest` as the client
   attester. It runs steps 1, 2, 3, 5 (release, log, PCR 14), 6 and 7, in
-  that order, against the fleet's releases. It runs step 7 only when
+  that order, against the releases of the fleet. It runs step 7 only when
   registry entries are given. It does not run step 8.
 
 Implemented in: `userland/nsh_client/src/attest.rs`, `userland/nsh_client/src/host_check.rs`, `userland/nsh_client/src/nonos.rs`.
@@ -361,24 +361,24 @@ Implemented in: `userland/nsh_client/src/attest.rs`, `userland/nsh_client/src/ho
 ## Enrolment
 
 A machine is enrolled by the fleet operator with `nsh-enrol`, on the
-operator's own machine.
+the machine of the operator.
 
 1. **keygen.** A new enrolment authority key: `authority.secret` (mode
    0600) and `authority.public` (1984 bytes, Ed25519 then ML-DSA-65). The
    tool prints the key id.
 2. **challenge.** A fresh 32-byte nonce and the enrolment challenge for
-   the machine's host keys:
+   the host of the machine keys:
    `SHA-256("nsh-enrol challenge\0" || nonce || H(host keys))`.
    The machine is asked for a `NONOSATT` version 5 document over it.
 3. **body.** From the document, the nonce, the AK, the host keys, the host
    name, the fleet id, the release loader digests, the expected boot
-   applications, a validity of 1 to 3650 days and the authority's public
+   applications, a validity of 1 to 3650 days and the authority public
    key, the tool makes every field of the certificate before `sig`. It
    refuses unless:
    - the document parses as version 5, answers the enrolment challenge,
      its quote passes step 3, and its log replays to PCRs 0, 1, 2, 4, 7
      and 14;
-   - the document's AK is the one given, the AK the registrar activated;
+   - the AK of the document is the one given, the AK the registrar activated;
    - exactly one of the given release loaders is in PCR 4;
    - every other PCR 4 application is one the operator expects and is not
      all zeros; these become the boot applications, each once, in the
@@ -387,15 +387,15 @@ operator's own machine.
      `not_after_ms` is in the future.
 
    PCRs 0, 1, 2 and 7 are taken from the document. `authority` is the key
-   id of the authority's public key. The body is shown with its SHA-256.
+   id of the public key of the authority. The body is shown with its SHA-256.
 4. **sign.** Only the body whose SHA-256 is given as `--expect`, only
-   while it has not run out, and only if its `authority` is this key's id.
+   while it has not run out, and only if its `authority` is this key id.
    Both halves sign `SHA-512("nsh/1 enrol\0" || body)`. The certificate is
    then parsed and verified as the client will, shown, and written.
 5. **show** and **inspect** check and describe a certificate or a document.
 
-- The tool does not show that the AK lives in the machine's TPM. That is
-  the registrar's job: MakeCredential to the machine's EK, answered by
+- The tool does not show that the AK lives in the TPM of the machine. That is
+  the job of the registrar: MakeCredential to the EK of the machine, answered by
   `src/security/tpm/enroll` (`activate_credential`).
 - A file is written whole or not at all, and never over an existing one.
 

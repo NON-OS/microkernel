@@ -4,7 +4,7 @@ Look up any `make` target here: what each top-level target runs, the options a Q
 
 ## How the Makefile works
 
-The top-level [Makefile](../../Makefile) is the short way to type the flake's commands: each build, check, seal and boot target runs `nix`, and Nix is the one tool you install for them (`Makefile:3-4`). With no target, `make` runs `build` (`.DEFAULT_GOAL`, `Makefile:40`). Try the read-only ones first:
+The top-level [Makefile](../../Makefile) is the short way to type the commands of the flake: each build, check, seal and boot target runs `nix`, and Nix is the one tool you install for them (`Makefile:3-4`). With no target, `make` runs `build` (`.DEFAULT_GOAL`, `Makefile:40`). Try the read-only ones first:
 
 ```
 make help
@@ -23,7 +23,7 @@ make -n build
 | `shell` | `nix develop`, the pinned toolchain for work by hand (`shell`, `Makefile:104-105`) |
 | `doctor` | checks that Nix is installed and can read the flake, with flakes turned on for that check alone, and whether QEMU has hardware virtualization (`doctor`, `Makefile:124-136`) |
 | `clean` | removes `result`, every `result-*` link and the whole `target` directory (`clean`, `Makefile:138-139`) |
-| `help` | prints the Makefile's own summary (`help`, `Makefile:141-142`) |
+| `help` | prints the summary of the Makefile (`help`, `Makefile:141-142`) |
 
 `make clean` also removes what lives under `target`: sealed images, the development checkout and its throwaway keys, the QEMU data disk, the software [TPM](../overview/glossary-stark-proof.md#tpm) state and the Qwen files fetched into `target/models/files`.
 
@@ -98,28 +98,28 @@ Without `DISK`, `make usb` prints the path of the sealed image, or says there is
 
 The machine is a q35 with UEFI firmware, a virtio VGA at 1920 by 1080, a USB controller, a virtio RNG, a virtio network card when `--net nat`, the TPM on a CRB interface when `--tpm`, and Intel HD Audio (`devices`, `tools/nonos_qemu/machine.py:91-103`). The blank install disk is `INSTALL_TARGET_GB` gibibytes (`tools/nonos_qemu/machine.py:23`).
 
-A boot runs from the [ESP](../overview/glossary-dma-pool.md#esp), copied out of the image into a folder QEMU serves as a FAT drive, and from a virtio data disk that carries the [package store](../overview/glossary-linux-personality.md#package-store). The data disk, and the encrypted volume on it, is kept from one boot to the next; an image with another path or another modification time, or `--fresh`, starts it again (`needs_copy`, `tools/nonos_qemu/disk.py:53-62`). The software TPM's state is kept as well, and a new TPM cannot open a volume an earlier TPM made, so the runner warns when that happens (`made`, `tools/nonos_qemu/__main__.py:133-139`).
+A boot runs from the [ESP](../overview/glossary-dma-pool.md#esp), copied out of the image into a folder QEMU serves as a FAT drive, and from a virtio data disk that carries the [package store](../overview/glossary-linux-personality.md#package-store). The data disk, and the encrypted volume on it, is kept from one boot to the next; an image with another path or another modification time, or `--fresh`, starts it again (`needs_copy`, `tools/nonos_qemu/disk.py:53-62`). The state of the software TPM is kept as well, and a new TPM cannot open a volume an earlier TPM made, so the runner warns when that happens (`made`, `tools/nonos_qemu/__main__.py:133-139`).
 
-`--model auto` takes the largest Qwen3 tier whose file, plus a fifth, plus 512 MiB for the runtime, fits in the memory less 1 GiB (`fits`, `tools/nonos_qemu/disk.py:128-142`). The runner fetches the tier's pinned files once into `target/models/files`, checks them against their pins, and lays them only on a new data disk (`lay_models`, `tools/nonos_qemu/disk.py:154-163`). Fetching needs the network.
+`--model auto` takes the largest Qwen3 tier whose file, plus a fifth, plus 512 MiB for the runtime, fits in the memory less 1 GiB (`fits`, `tools/nonos_qemu/disk.py:128-142`). The runner fetches the tier pinned files once into `target/models/files`, checks them against their pins, and lays them only on a new data disk (`lay_models`, `tools/nonos_qemu/disk.py:154-163`). Fetching needs the network.
 
 With `--headless --timeout N`, a boot passes when every `--expect` pattern appears on the serial console before the deadline. With no pattern, a boot still running at the deadline passes and one that stopped fails (`watch`, `tools/nonos_qemu/__main__.py:88-106`).
 
 ## The targets in `mk/`
 
-The files in [mk/](../../mk) hold the older make build: it calls `cargo` directly instead of the flake. The Makefile includes them only inside the flake's shell; outside it, any `make nonos-mk-<name>` or `make ci-<name>` re-runs itself inside `nix develop` (`NONOS_IN_FLAKE`, `Makefile:145-150`).
+The files in [mk/](../../mk) hold the older make build: it calls `cargo` directly instead of the flake. The Makefile includes them only inside the shell of the flake; outside it, any `make nonos-mk-<name>` or `make ci-<name>` re-runs itself inside `nix develop` (`NONOS_IN_FLAKE`, `Makefile:145-150`).
 
-These targets sign with a local development key. The first target that needs one generates an Ed25519 seed (`SIGNING_KEY`, `mk/10-qemu.mk:163-167`) and an ML-DSA-65 key (`KERNEL_MLDSA65_KEY`, `mk/10-qemu.mk:172-175`) in the loader's key directory (`KEYS_DIR`, `mk/00-config.mk:18`). An image built this way carries those local keys and is never a release. `nonos-mk-distclean` deletes the Ed25519 and ML-DSA-65 key files at those paths, whoever made them (`SIGNING_KEY`, `mk/00-config.mk:76-79`).
+These targets sign with a local development key. The first target that needs one generates an Ed25519 seed (`SIGNING_KEY`, `mk/10-qemu.mk:163-167`) and an ML-DSA-65 key (`KERNEL_MLDSA65_KEY`, `mk/10-qemu.mk:172-175`) in the key directory of the loader (`KEYS_DIR`, `mk/00-config.mk:18`). An image built this way carries those local keys and is never a release. `nonos-mk-distclean` deletes the Ed25519 and ML-DSA-65 key files at those paths, whoever made them (`SIGNING_KEY`, `mk/00-config.mk:76-79`).
 
 | target | what it does |
 |---|---|
 | `nonos-mk-run` | builds the kernel and the ESP, then boots under QEMU with a software TPM and NAT networking; quit with Ctrl+A then X (`nonos_kernel_and_esp`, `mk/40-run.mk:107-120`) |
-| `nonos-mk-run-net` | the same with port forwards to the guest's SSH and HTTP ports (`QEMU_NET_MODE`, `mk/40-run.mk:122-123`) |
+| `nonos-mk-run-net` | the same with port forwards to the guest SSH and HTTP ports (`QEMU_NET_MODE`, `mk/40-run.mk:122-123`) |
 | `nonos-mk-run-serial-log` | a headless boot that writes the serial console to `QEMU_SERIAL_LOG` (`QEMU_SERIAL_LOG`, `mk/40-run.mk:205-215`) |
 | `nonos-mk-run-smp-serial-log` | the same with `QEMU_SMP` CPUs and a kernel built with `nonos-smp` (`QEMU_SMP`, `mk/40-run.mk:419-429`) |
 | `nonos-mk-debug` | waits for GDB on port 1234 before the first instruction (`nonos_kernel_and_esp`, `mk/40-run.mk:228-235`) |
 | `nonos-mk-run-iommu-serial-log` | boots under TCG with an emulated Intel [IOMMU](../overview/glossary-hardware-broker.md#iommu), so the DMA remapping code runs (`QEMU_IOMMU_OPTS`, `mk/40-run.mk:489-501`) |
 | `nonos-mk-boot-matrix` | boots every cell of the machine matrix `BOOT_MATRIX_REPEAT` times, 5 by default, each within `BOOT_MATRIX_TIMEOUT` seconds, 300 by default (`BOOT_MATRIX_REPEAT`, `mk/40-run.mk:514-536`) |
-| `nonos-mk-desktop-gui-prod` then `nonos-mk-esp` | the contributor path to a desktop: a kernel with the desktop's capsules built in, then its ESP. `nonos-mk-esp` alone packs whatever kernel is on disk, by default `microkernel-core`, which starts no capsules; it names the kernel it packs and warns when it is that one (`KERNEL_PROFILE_RECORD`, `mk/20-build.mk`) |
+| `nonos-mk-desktop-gui-prod` then `nonos-mk-esp` | the contributor path to a desktop: a kernel with the capsules of the desktop built in, then its ESP. `nonos-mk-esp` alone packs whatever kernel is on disk, by default `microkernel-core`, which starts no capsules; it names the kernel it packs and warns when it is that one (`KERNEL_PROFILE_RECORD`, `mk/20-build.mk`) |
 | `nonos-mk-iso` | a UEFI ISO from the ESP, with every timestamp pinned (`NONOS_ISO`, `mk/30-image.mk:19-37`) |
 | `nonos-mk-usb-img`, `nonos-mk-usb-run` | a GPT disk image (`USB_IMG`, `mk/20-build.mk:1351-1354`), and a boot of it as a real disk rather than a FAT folder (`USB_IMG`, `mk/30-image.mk:41-51`) |
 | `nonos-mk-static`, `nonos-mk-verify-fast` | the [capability](../overview/glossary-boot-root-record.md#capability) parity check `check_cap_parity`, the assumption register and the tree checks of `run-static-checks.sh`, with no kernel build (`mk/40-run.mk:345-356`); at this commit `run-static-checks.sh` fails on one file, as the `static-tree` check does ([CI](ci.md#state-of-the-checks-at-this-commit)) |
@@ -130,7 +130,7 @@ These targets sign with a local development key. The first target that needs one
 | `nonos-mk-distclean` | removes everything `nonos-mk-clean-all` does, and the local signing keys (`SIGNING_KEY`, `mk/50-ci.mk:93-101`) |
 | `nonos-mk-capsule-catalogue`, `nonos-mk-store-catalogue` | print the JSON the flake reads about the capsules and the store (`nonos_catalogue_print`, `mk/60-nix.mk:52-79`) |
 
-The QEMU of these targets has its own settings: 2 GiB of memory (`QEMU_MEM`, `mk/10-qemu.mk:13`), KVM when `/dev/kvm` is readable and writable, the macOS hypervisor on macOS, TCG otherwise (`QEMU_ACCEL_AUTO`, `mk/10-qemu.mk:19-31`), a 1920 by 1080 display (`QEMU_XRES`, `mk/10-qemu.mk:81-82`), and NAT networking captured to `target/qemu-net.pcap` (`QEMU_NET_CAPTURE`, `mk/10-qemu.mk:35-39`). `QEMU_NET_MODE=hostfwd` forwards host port 2222 to the guest's port 22 and 8080 to its port 80 (`QEMU_HOST_SSH_PORT`, `mk/10-qemu.mk:33-35`, `mk/10-qemu.mk:134-136`).
+The QEMU of these targets has its own settings: 2 GiB of memory (`QEMU_MEM`, `mk/10-qemu.mk:13`), KVM when `/dev/kvm` is readable and writable, the macOS hypervisor on macOS, TCG otherwise (`QEMU_ACCEL_AUTO`, `mk/10-qemu.mk:19-31`), a 1920 by 1080 display (`QEMU_XRES`, `mk/10-qemu.mk:81-82`), and NAT networking captured to `target/qemu-net.pcap` (`QEMU_NET_CAPTURE`, `mk/10-qemu.mk:35-39`). `QEMU_NET_MODE=hostfwd` forwards host port 2222 to the guest port 22 and 8080 to its port 80 (`QEMU_HOST_SSH_PORT`, `mk/10-qemu.mk:33-35`, `mk/10-qemu.mk:134-136`).
 
 Make runs as many jobs as the smaller of the core count and the memory in GiB divided by 4, and caps each cargo at 2 jobs; `NONOS_JOBS=1` runs one at a time (`NONOS_JOBS`, `mk/00-config.mk:38-44`).
 

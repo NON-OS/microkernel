@@ -14,7 +14,7 @@ flowchart LR
     T -->|MkLogTail| L[Terminal log]
 ```
 
-The [serial console](../overview/glossary-rollback-index.md#serial-console) is the main record. Kernel code writes `[TAG]` lines to it, the `boot_log` helpers write the same lines there and, when the on-screen log is built in, to the panel, and a [capsule](../overview/glossary-boot-root-record.md#capsule) with the `Debug` [capability](../overview/glossary-boot-root-record.md#capability) can add its own. On images built with `nonos-log-tail`, which the `standard` [build profile](../overview/glossary-boot-root-record.md#build-profile) keeps, or with `capsule-serial-debug`, which only development images keep, the kernel also keeps a copy in memory, the serial tail, which the Terminal's `log` command reads back. On a standard image the console carries only the kernel's own lines: no capsule may write to it there, so the tail holds no app's output.
+The [serial console](../overview/glossary-rollback-index.md#serial-console) is the main record. Kernel code writes `[TAG]` lines to it, the `boot_log` helpers write the same lines there and, when the on-screen log is built in, to the panel, and a [capsule](../overview/glossary-boot-root-record.md#capsule) with the `Debug` [capability](../overview/glossary-boot-root-record.md#capability) can add its own. On images built with `nonos-log-tail`, which the `standard` [build profile](../overview/glossary-boot-root-record.md#build-profile) keeps, or with `capsule-serial-debug`, which only development images keep, the kernel also keeps a copy in memory, the serial tail, which the Terminal `log` command reads back. On a standard image the console carries the lines of only the kernel: no capsule may write to it there, so the tail holds the output of no app.
 
 ### The serial console
 
@@ -24,15 +24,15 @@ On x86_64 the console is the 16550 UART at I/O port `0x3F8`, which `init` sets t
 
 Every byte the console takes is also kept in memory: the first `HEAD`, 64 KiB, of the boot, which is never pushed out, and the latest `CAPACITY`, 64 KiB (`src/sys/serial/tail.rs:27-32`). `write_byte` keeps the byte before it tries the UART, so the tail fills on a machine with no serial port too (`src/sys/serial/core.rs:63-66`). A byte that arrives while the tail is being read is dropped from the tail, not waited for.
 
-The tail exists only in kernels built with the `capsule-serial-debug` feature: without it, `keep` returns at once and nothing is kept (`src/sys/serial/tail.rs:49-54`). The `standard` build profile has the feature through `microkernel-desktop-base` (`Cargo.toml:591-594`). The `hardened` and `airgapped` build profiles drop it through `debugFeatures` (`tools/nix/config.nix:62`, `tools/nix/config.nix:84`, `tools/nix/config.nix:92`), so on those images the kernel's lines stay on the serial port only. These are build profiles, chosen when the image is made. The Hardened and Air-Gapped [boot profiles](../overview/glossary-amnesic-boot.md#boot-profile) in the boot menu do not change what a kernel was built with.
+The tail exists only in kernels built with the `capsule-serial-debug` feature: without it, `keep` returns at once and nothing is kept (`src/sys/serial/tail.rs:49-54`). The `standard` build profile has the feature through `microkernel-desktop-base` (`Cargo.toml:591-594`). The `hardened` and `airgapped` build profiles drop it through `debugFeatures` (`tools/nix/config.nix:62`, `tools/nix/config.nix:84`, `tools/nix/config.nix:92`), so on those images the lines of the kernel stay on the serial port only. These are build profiles, chosen when the image is made. The Hardened and Air-Gapped [boot profiles](../overview/glossary-amnesic-boot.md#boot-profile) in the boot menu do not change what a kernel was built with.
 
 ### The panel
 
-The kernel's on-screen boot log is off. `init_after_fb` prints `[fbconsole] on-screen log disabled; serial only` unless the kernel was built with `NONOS_FBCONSOLE=1` (`src/sys/boot_log/init.rs:22-39`). The panel is still used when the [boot stops](../overview/glossary-amnesic-boot.md#boot-stop) or the kernel panics; see [panic and boot stop](panic-and-boot-stop.md).
+The kernel on-screen boot log is off. `init_after_fb` prints `[fbconsole] on-screen log disabled; serial only` unless the kernel was built with `NONOS_FBCONSOLE=1` (`src/sys/boot_log/init.rs:22-39`). The panel is still used when the [boot stops](../overview/glossary-amnesic-boot.md#boot-stop) or the kernel panics; see [panic and boot stop](panic-and-boot-stop.md).
 
 ### Capsule lines
 
-A capsule holding the `Debug` capability writes one line of up to `MAX_LEN`, 256 bytes, with `MkDebug` (`src/syscall/microkernel/debug.rs:37-69`). Its number is the tag `SYS_MK_DEBUG`, `0x4742444D` (`src/syscall/microkernel/numbers/hardware.rs:49`). A spawn grants it only in a kernel built with `capsule-serial-debug`; otherwise `serial_debug_cap` returns 0 (`src/capabilities/serial_debug.rs:34-50`). A Terminal's run of a Linux program is private: `sys_mk_debug` sends its lines only to that process's own inbox and never to the console (`src/syscall/microkernel/debug.rs:39-66`).
+A capsule holding the `Debug` capability writes one line of up to `MAX_LEN`, 256 bytes, with `MkDebug` (`src/syscall/microkernel/debug.rs:37-69`). Its number is the tag `SYS_MK_DEBUG`, `0x4742444D` (`src/syscall/microkernel/numbers/hardware.rs:49`). A spawn grants it only in a kernel built with `capsule-serial-debug`; otherwise `serial_debug_cap` returns 0 (`src/capabilities/serial_debug.rs:34-50`). A Terminal run of a Linux program is private: `sys_mk_debug` sends its lines only to the inbox of that process and never to the console (`src/syscall/microkernel/debug.rs:39-66`).
 
 ### The structured log and the debug ring
 
@@ -43,7 +43,7 @@ Two more facilities exist and are not active on a normal image:
 
 ## Reading the log on a running system
 
-The Terminal's `log` command reads the serial tail:
+The Terminal `log` command reads the serial tail:
 
 ```sh
 log
@@ -92,10 +92,10 @@ Each kernel line starts with a tag in square brackets. These are the ones a read
 
 ## What is never written
 
-- The bootloader's random seed. `log_entropy` says only whether it arrived (`src/entry/security.rs:33-36`).
-- A private Linux run's output, as above.
+- The random seed of the bootloader. `log_entropy` says only whether it arrived (`src/entry/security.rs:33-36`).
+- The output of a private Linux run, as above.
 
-Fault lines do print addresses: the `[TRAP xx]` line from `dump_trap` carries the instruction and stack pointers, CR3 and, for a page fault, the faulting address (`src/arch/x86_64/diag/dump_trap.rs:23-63`). At shutdown the [ZeroState](../overview/glossary-stark-proof.md#zerostate) wipe calls `wipe_ram_log` for the structured log's buffer (`src/security/hardening/memory_sanitization/api.rs:92-96`); the serial tail is a separate static buffer, and the wipe does not clear it.
+Fault lines do print addresses: the `[TRAP xx]` line from `dump_trap` carries the instruction and stack pointers, CR3 and, for a page fault, the faulting address (`src/arch/x86_64/diag/dump_trap.rs:23-63`). At shutdown the [ZeroState](../overview/glossary-stark-proof.md#zerostate) wipe calls `wipe_ram_log` for the buffer of the structured log (`src/security/hardening/memory_sanitization/api.rs:92-96`); the serial tail is a separate static buffer, and the wipe does not clear it.
 
 ## Limits
 

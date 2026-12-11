@@ -38,9 +38,9 @@ The crate root re-exports one module per area (`userland/libc/src/lib.rs:64-137`
 | storage | `mk_store_read`, `mk_store_write`, the [data volume](../overview/glossary-claim-epoch.md#data-volume) calls |
 | Linux guests | the `mk_foreign_*` calls the [Linux personality](../overview/glossary-linux-personality.md#linux-personality) uses |
 | logging | `mk_debug`, one line of at most 256 bytes on the serial log, refused to a capsule without Debug |
-| other | reboot and shutdown, attestation queries, capability checks, process statistics, the terminal's standard streams |
+| other | reboot and shutdown, attestation queries, capability checks, process statistics, the standard streams of the terminal |
 
-The 256-byte bound is `MAX_LEN` in the kernel's handler (`src/syscall/microkernel/debug.rs:37-45`, `MAX_LEN`). Having a function does not mean a capsule may call it. Each call has a gate in the kernel, most of them a capability, and a capsule that fails it gets an error back; see [Manifests and capabilities](manifests-and-capabilities.md).
+The 256-byte bound is `MAX_LEN` in the handler of the kernel (`src/syscall/microkernel/debug.rs:37-45`, `MAX_LEN`). Having a function does not mean a capsule may call it. Each call has a gate in the kernel, most of them a capability, and a capsule that fails it gets an error back; see [Manifests and capabilities](manifests-and-capabilities.md).
 
 ### Heap and panics
 
@@ -64,7 +64,7 @@ The platform layer in `toolchain/nonos-std/sys/` gives `std` its NONOS backends:
 - Symbolic and hard links, and reading a link, return `Unsupported`, because the [file store](../overview/glossary-dma-pool.md#file-store) does not model links (`toolchain/nonos-std/sys/fs/nonos/ops/links.rs:24-34`, `symlink`).
 - There is no process module in the layer, so `std::process::Command` cannot start a program.
 - `TcpStream` goes to `net.sockets` and DNS to `net.dns` by name (`toolchain/nonos-std/sys/net/connection/nonos/transport/consts.rs:21-24`, `SK_NAME`). A `std` capsule still needs Network for either service to answer it.
-- `TcpStream` opens a plain stream socket, kind 1, never a mixnet socket, so a `std` program's connections do not follow the default network chosen in Settings (`toolchain/nonos-std/sys/net/connection/nonos/tcp_stream/connect.rs:41-48`, `connect_addr`). A name resolves through `net.dns` to one IPv4 address.
+- `TcpStream` opens a plain stream socket, kind 1, never a mixnet socket, so the connections of a `std` program do not follow the default network chosen in Settings (`toolchain/nonos-std/sys/net/connection/nonos/tcp_stream/connect.rs:41-48`, `connect_addr`). A name resolves through `net.dns` to one IPv4 address.
 
 `remove_dir_all` is implemented, by walking the directory (`toolchain/nonos-std/sys/fs/nonos/ops/remove_dir_all.rs:27-38`, `remove_dir_all`).
 
@@ -84,7 +84,7 @@ No capsule in this release uses it. Its users are the crates in `userland/nonos_
 
 ## The toolkit
 
-`userland/toolkit/` is the drawing library the desktop apps link, and the same crate builds a small `toolkit` service capsule (`userland/toolkit/Cargo.toml:11-17`, `nonos_toolkit`). Because it is linked into each app, its drawing code runs in that app's process, with that app's capabilities. Twenty-five crates directly under `userland/` name it in their `Cargo.toml`, `app_skeleton`, the shared base of the desktop apps, among them.
+`userland/toolkit/` is the drawing library the desktop apps link, and the same crate builds a small `toolkit` service capsule (`userland/toolkit/Cargo.toml:11-17`, `nonos_toolkit`). Because it is linked into each app, its drawing code runs in the process of that app, with the capabilities of that app. Twenty-five crates directly under `userland/` name it in their `Cargo.toml`, `app_skeleton`, the shared base of the desktop apps, among them.
 
 ## See also
 

@@ -16,10 +16,10 @@ proofs](../contributing/tests-and-proofs.md) says how to run them.
 ## The licence
 
 NONOS is free software under the GNU Affero General Public License, version 3
-([LICENSE](../../LICENSE)). Each source file's header adds "or (at your option)
+([LICENSE](../../LICENSE)). The header of each source file adds "or (at your option)
 any later version". Vendored code under `third_party/` keeps its own licence, as
 in `third_party/minimp3/LICENSE`, and device firmware under
-`nonos-bootloader/firmware/` keeps its vendor's terms, as in
+`nonos-bootloader/firmware/` keeps the terms of its vendor, as in
 `nonos-bootloader/firmware/realtek/LICENSE`.
 
 ## Contributing
@@ -43,7 +43,7 @@ Report it privately, not in a public issue. [SECURITY.md](../../SECURITY.md) and
 The source behind the answers above, at the commit in the footer.
 
 - Running Linux programs
-  - The store's Linux tools: `linux` in `tools/nix/store.json:100`.
+  - The Linux tools of the store: `linux` in `tools/nix/store.json:100`.
 - Hardware NONOS runs on
   - The RTL8821CE id: `PCI_DEVICE_RTL8821CE` in
     `userland/capsule_driver_rtl8821ce/src/constants/mod.rs:26`.
@@ -57,7 +57,7 @@ The source behind the answers above, at the commit in the footer.
   - The Power key notice: `POWER_OFF_UNAVAILABLE` in
     `userland/capsule_desktop_shell/src/state/system_key.rs:42-47`.
 - Without a TPM
-  - The Hardened entry's text: `Hardened` in
+  - The text of the Hardened entry: `Hardened` in
     `nonos-bootloader/src/bootmenu/entries.rs:41-43`.
   - The modes that need a TPM: `requires_tpm` in
     `nonos-bootloader/src/menu/types/mode.rs:57-58`.

@@ -12,7 +12,7 @@ Which build carries which Ethernet driver, and what the host tests show on this 
 
 ## Tests on this commit
 
-Each [proof crate](../../overview/glossary-peer-list.md#proof-crate) compiles its driver's own source with `#[path]` and runs it on the host against models. The flake runs `cargo test --release` with overflow checks on, then clippy with warnings denied (`tools/nix/checks.nix:85-94`, `testArgs`, `clippy`). `net_core_proofs` now runs `net.core`'s receive-batch probe against drivers that answer operation 6 with counters, the exchange where [the receive fault](README.md#the-receive-fault) sat; no test runs a driver and `net.core` together.
+Each [proof crate](../../overview/glossary-peer-list.md#proof-crate) compiles the source of its driver with `#[path]` and runs it on the host against models. The flake runs `cargo test --release` with overflow checks on, then clippy with warnings denied (`tools/nix/checks.nix:85-94`, `testArgs`, `clippy`). `net_core_proofs` now runs `net.core` receive-batch probe against drivers that answer operation 6 with counters, the exchange where [the receive fault](README.md#the-receive-fault) sat; no test runs a driver and `net.core` together.
 
 | Check | Result |
 |---|---|

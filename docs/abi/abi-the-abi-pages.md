@@ -12,12 +12,12 @@ Part of [The NONOS ABI](README.md).
   the groups `abi/caps.toml` publishes.
 - [Broker](broker.md): the calls a driver makes to the device
   [broker](../overview/glossary-hardware-broker.md#broker), the records they exchange, and the
-  broker's constants.
+  the constants of the broker.
 - [IPC](ipc.md): the IPC calls, the message envelope, the limits, and the
   well-known service ports.
 
 [Driver broker ABI](driver_broker_abi.md) in this directory is the broker call
-reference built from the dispatch arms: every broker call's registers, the
+reference built from the dispatch arms: the registers of every broker call, the
 output records, the device record, the class IDs and the errors.
 `nonos-ci/run-static-checks.sh` greps it for the broker call names (`abi_doc`,
 `nonos-ci/run-static-checks.sh:1850`), so it is kept in step with the handlers.

@@ -22,8 +22,8 @@ one kind.
 Every machine is booted twice: once with VT-d or AMD-Vi on in the firmware setup, and once
 with it off. With it off, the first boot must stop and say to turn on VT-d or AMD-Vi or to
 allow Device memory in the boot menu; allow it there and boot again. That boot is the
-no-IOMMU posture: the boot log must carry `[IOMMU] posture=dma-unconfined` with `consent=1`, About's DMA row must read red, the splash must say
-`device DMA not confined by hardware` in red, and the compositor's band must have a red edge.
+no-IOMMU posture: the boot log must carry `[IOMMU] posture=dma-unconfined` with `consent=1`, the DMA row of About must read red, the splash must say
+`device DMA not confined by hardware` in red, and the band of the compositor must have a red edge.
 
 ## The stick
 
@@ -45,7 +45,7 @@ no-IOMMU posture: the boot log must carry `[IOMMU] posture=dma-unconfined` with 
 ## Sending it back
 
 Put the checklist, the report file and the photos in one folder per machine, named by the
-machine's number above and the date, and send it to the maintainers. Never include serial
+machine number above and the date, and send it to the maintainers. Never include serial
 numbers, MAC addresses, network names, passwords or anything from your own files; the
 [report rules](report.md#what-not-to-include) say what to leave out. The maintainers file each
 report, and each one becomes matrix rows and fixes.

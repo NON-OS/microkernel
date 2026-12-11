@@ -3,7 +3,7 @@
 This runbook covers a NØNOS image that serves nsh/1 for real: the `standard`
 profile, which carries the nsh capsules, or the `server` profile, which is the
 same system, sealed with the release keys like every other release image, and
-the operator's steps to enrol each machine that boots it. The development
+the steps of the operator to enrol each machine that boots it. The development
 twin of the same profile is the test image (section 6); it uses throwaway
 keys only.
 
@@ -20,8 +20,8 @@ with `nonos-server`, which turns on both nsh capsules:
 - **nsh.attest** holds CoreExec, IPC, Memory, Crypto, FileSystem and
   AttestRead, and **not** Network. It answers nsh.front alone (the pid the
   kernel bound the `nsh.front` name to). It quotes the TPM for each
-  handshake, as before; it holds the host's hybrid keys and signs for
-  nsh.front; and it reads the machine's own records for each connection.
+  handshake, as before; it holds the host hybrid keys and signs for
+  nsh.front; and it reads the records of the machine for each connection.
 
 The keys sit in nsh.attest rather than in a third capsule. The split the
 kernel enforces is that no process holding Network is quoted to; the host
@@ -47,7 +47,7 @@ development twin, and nsh.front refused without nsh.attest.
 ## 2. The seal
 
 The build has no input that is an uncommitted secret. The nsh capsules
-build from committed files alone, so the seal's build of every capsule runs
+build from committed files alone, so the seal build of every capsule runs
 with no identity file present.
 
 1. `tools/nix/capsules.json` lists 168 release capsules (`dev_only`
@@ -76,8 +76,8 @@ under QEMU: `--tpm`).
    that keeps state: the host keys are kept in the store only once setup
    has chosen to keep.
 2. nsh.attest makes the host keys on the machine: an Ed25519 seed and an
-   ML-DSA-65 key pair from the kernel's generator. It seals them under the
-   TPM's machine key, derived under a label bound to nsh.attest's own
+   ML-DSA-65 key pair from the generator of the kernel. It seals them under the
+   The machine key of TPM, derived under a label bound to nsh.attest
    namespace (`capsule_nsh_attest/src/keys/label.rs`), so no other capsule
    can derive the key that opens them, and keeps the sealed file at
    `/nonos/nsh/host.keys`. Nothing is ever written in the clear. Until the
@@ -87,8 +87,8 @@ under QEMU: `--tpm`).
    writes the **enrolment request** under `/nonos/nsh`:
    - `host.public`: the host keys, the Ed25519 key then the ML-DSA-65 key
      (1984 bytes), as `nsh-enrol --host-keys` reads them;
-   - `enrol.nonce`: a nonce from the kernel's generator, in hex;
-   - `enrol.doc`: the kernel's NONOSATT v5 document, quoted by the TPM over
+   - `enrol.nonce`: a nonce from the generator of the kernel, in hex;
+   - `enrol.doc`: the NONOSATT v5 document of the kernel, quoted by the TPM over
      `SHA-256("nsh-enrol challenge\0" || nonce || H(host keys))`, the
      challenge `nsh-enrol challenge` computes.
 
@@ -132,7 +132,7 @@ keys and PCRs, and the client refuses it.
 ## 4. Enrol the machine (operator, off the machine)
 
 Copy the three request files off the machine (the Files app, or the
-Terminal, onto removable media). On the operator's own machine, with
+Terminal, onto removable media). On the machine of the operator, with
 `tools/nsh-enrol`:
 
 ```
@@ -145,20 +145,19 @@ nsh-enrol sign --body body --expect BODY_SHA256 --key authority.secret --out enr
 ```
 
 `inspect` prints the attestation key the TPM quoted with. Pass `body` only
-an AK the registrar activated against the machine's EK
+an AK the registrar activated against the machine EK
 (`src/security/tpm/enroll`, `activate_credential`); `nsh-enrol` checks the
 quote, the binding to these host keys and the event log, not that the AK is
-the TPM's own. The nonce is the machine's: the document is as fresh as the
-machine's first boot, and it names exactly the keys in `host.public`.
+the TPM. The nonce is that of the machine: the document is as fresh as the first boot of the machine, and it names exactly the keys in `host.public`.
 
-## 5. The machine's records
+## 5. The machine records
 
 nsh.attest reads four files from `/nonos/nsh` for **every** connection and
 hands them to nsh.front, which checks them before it serves:
 
 | file | what | made by |
 |---|---|---|
-| `enrol` | the machine's `nsh-enrol/1` certificate | `nsh-enrol sign` (section 4) |
+| `enrol` | the machine `nsh-enrol/1` certificate | `nsh-enrol sign` (section 4) |
 | `roles` | the signed role table (`nsh-policy/1`) | `nsh-roles table` |
 | `roles.anchor` | the key id the table is pinned under: the hex `nsh-roles table` prints, or the 32 bytes raw | `nsh-roles table` |
 | `revocations` | the signed revocation list (`nsh-revoke/1`) | `nsh-roles revoke` |
@@ -168,10 +167,10 @@ pinned data: a file that does not open is refused, never trusted.
 
 **Freshness.** The role table says how long a revocation list is trusted
 (`revocation_max_age_ms`, at most one day). The rule is applied to the list
-the machine holds, at each login, against the machine's clock: a stale
+the machine holds, at each login, against the clock of the machine: a stale
 list refuses every login `REVOCATION_STALE` until a fresh one is put in
 place. The image itself never ages, since it carries no list: refresh
-`/nonos/nsh/revocations` with `nsh-roles revoke` within the table's age,
+`/nonos/nsh/revocations` with `nsh-roles revoke` within the age of the table,
 and the next login reads it, with no reboot.
 
 **Rollback.** nsh.front keeps the newest table serial and list issue time
@@ -181,7 +180,7 @@ rule keeps an old list out.
 
 ## 6. The development twin (test image)
 
-Build the profile's development twin with the scratch keys CI uses, in the
+Build the development twin of the profile with the scratch keys CI uses, in the
 copy under `target/dev/tree`; it is a test artifact, never committed,
 never signed with release keys, never sealed:
 
@@ -189,12 +188,12 @@ never signed with release keys, never sealed:
 nix develop --command python3 tools/nonos-dev-image --profile server --offline
 ```
 
-or any profile's twin with `--nsh`, which adds the two capsules. With
-`--nsh`, `nsh-devkit` writes a development machine's records to
+or the twin of any profile with `--nsh`, which adds the two capsules. With
+`--nsh`, `nsh-devkit` writes the records of a development machine to
 `target/dev/nsh-records` (`roles`, `roles.anchor`, `revocations`) and the
-client files to `target/dev/nsh-client`; given the machine's request
+client files to `target/dev/nsh-client`; given the machine request
 (`--nsh-request DIR --nsh-loader HEX`), it also writes the `enrol` for
-that machine's own keys. Nothing goes into the image.
+the keys of that machine. Nothing goes into the image.
 
 Boot it with a vTPM and the 127.0.0.1-only forward; `tools/nonos-drive`
 attaches the software TPM itself and walks setup by its steps:
@@ -207,7 +206,7 @@ tools/nonos-drive --image target/dev/tree/target/release/server-dev/nonos.img \
 A development twin admits its capsules on their Merkle path alone, so the
 client refuses it at PCR 14 (`[Host(Attest(PathOnly))]`) before any
 credential is sent, as `nsh-vps-runbook.md` describes. A sealed server
-image's capsules are vendor-admitted, and the same client passes that
+the capsules of the image are vendor-admitted, and the same client passes that
 check with no exception for path-only capsules.
 
 ## 7. What the client says
@@ -220,7 +219,7 @@ check with no exception for path-only capsules.
 | holds a stale revocation list | `the host refused the login: its own revocation list is out of date; ...` |
 | is a development twin | `refused the host before sending any credential: PCR 14 holds capsules admitted on their path alone ...` |
 
-Each ends with the refusal's name in brackets and exit status 255.
+Each ends with the name of the refusal in brackets and exit status 255.
 
 Implemented in: `userland/capsule_nsh_attest/src/keys/`,
 `userland/capsule_nsh_attest/src/request.rs`,

@@ -8,7 +8,7 @@ kernel driver framework: the kernel validates and records every grant, and the
 driver logic lives in the capsule.
 
 Every call below is a microkernel syscall routed by
-`src/syscall/microkernel/dispatch/route.rs` to the arm named in the call's
+`src/syscall/microkernel/dispatch/route.rs` to the arm named in the call
 section. Arguments are given in register order, `a0` to `a5` (on x86_64
 `rdi, rsi, rdx, r10, r8, r9`, as `abi/syscalls.toml [wire]` publishes them). A
 call returns a non-negative value on success and a negative errno on failure.
@@ -17,11 +17,11 @@ The `nonos_libc` wrapper of each call is named beside it
 
 ## Authority model
 
-Each call passes two checks. The syscall contract first asks the caller's
-capability token for the call's bit (`src/syscall/contract/cap_table/mk_device.rs`);
+Each call passes two checks. The syscall contract first asks the caller
+capability token for the bit of the call (`src/syscall/contract/cap_table/mk_device.rs`);
 a caller without it gets `EPERM` before any handler runs. The handler then
 checks device ownership: a call on a device must come from the pid that holds
-the device's claim and must name the claim's current epoch, and a call on a
+the device claim and must name the current epoch of the claim, and a call on a
 grant must come from the pid that holds the grant.
 
 | Capability | Gate | Calls |
@@ -83,8 +83,8 @@ DeviceRecord                       Bar
   carries the DesignWare source clock in Hz.
 - `flags`: `DEVICE_FLAG_CLAIMED` (1) and `DEVICE_FLAG_DISABLED` (2) are
   defined (`device/flags.rs`); no path sets either, so a listed record never
-  reports a claim. `DEVICE_FLAG_DMA_NONCOHERENT` (4) says the device's DMA
-  does not snoop the CPU's caches (no `dma-coherent` in the tree, for it or
+  reports a claim. `DEVICE_FLAG_DMA_NONCOHERENT` (4) says the device DMA
+  does not snoop the caches of the CPU (no `dma-coherent` in the tree, for it or
   its PCI host bridge). Its `MkDmaMap` COHERENT and WC grants come from the
   uncached pool, which the kernel too maps Non-cacheable, and fail with
   `-ENOMEM` when that pool is empty or absent. Its cacheable grants need
@@ -112,13 +112,12 @@ MkDeviceClaim(device_id: u64) -> epoch                                  MDCL 0x4
 MkDeviceRelease(device_id: u64) -> 0                                    MDRL 0x4C52444D
 ```
 
-`mk_device_claim`, `mk_device_release`. A claim makes the caller the device's
-only holder and returns the claim epoch, a positive counter drawn fresh for
+`mk_device_claim`, `mk_device_release`. A claim makes the caller the only holder of the device and returns the claim epoch, a positive counter drawn fresh for
 every claim (`src/hardware/broker/claim/`). Every grant call on the device
 names that epoch, so a grant cannot be replayed against a device that was
 released and claimed again. Claiming also:
 
-- puts the device in the caller's IOMMU domain when a remapping unit in
+- puts the device in the IOMMU domain of the caller when a remapping unit in
   service covers it (`src/hardware/broker/confine/attach.rs`). A device no unit
   covers stays on physical addresses and the broker logs it; a unit that will
   not take the device refuses the claim with `EPERM`;
@@ -126,7 +125,7 @@ released and claimed again. Claiming also:
 - makes sure none of its requests are no-snoop
   (`src/hardware/broker/claim/no_snoop.rs`).
 
-`MkDeviceRelease` first turns bus mastering off, then drops the holder's MMIO,
+`MkDeviceRelease` first turns bus mastering off, then drops the MMIO of the holder,
 IRQ, DMA and port I/O grants on the device, then removes the claim and leaves
 the IOMMU domain (`src/syscall/microkernel/device.rs`). Process exit does the
 same for every claim the capsule held: its MMIO grants and claims go first,
@@ -153,7 +152,7 @@ Offset and length need not be page aligned, and the BAR need not start on a
 page: a 2 KiB AHCI ABAR at a base ending in 0x800 is mapped by its whole page.
 `MmioMapOut.user_va` is the VA of the requested first byte (it carries the same
 offset inside its page as the physical address), and `length` is the bytes
-usable from there. No mapped page may hold any device's MSI-X table or PBA: the
+usable from there. No mapped page may hold any device MSI-X table or PBA: the
 mapping is cut short at the page below the first one it would reach, and
 refused with `EPERM` when its first page holds one
 (`src/hardware/broker/mmio/window.rs`). Pages are mapped user, read-write,
@@ -181,9 +180,9 @@ time (`src/hardware/broker/irq/types.rs`):
 
 | Mode | `flags` | `irq_source` | `vector_count` |
 |---|---|---|---|
-| INTx | 0 | the record's `irq_line` | 0 |
+| INTx | 0 | the record `irq_line` | 0 |
 | MSI | `BIND_MSI` (2) | 0 | 1 |
-| MSI-X | `BIND_MSIX` (1) | 0 | 1 up to the broker's vector count, and no more than the device's MSI-X table |
+| MSI-X | `BIND_MSIX` (1) | 0 | 1 up to the vector count of the broker, and no more than the device MSI-X table |
 
 An INTx bind resolves the line through the MADT interrupt overrides to a GSI
 and routes it to a broker vector with the line masked. Only `MkIrqAck` unmasks
@@ -194,7 +193,7 @@ contiguous run: the grant ids are `grant_id + i` and the vectors `vector + i`
 for `i` in `0..N`. MSI and MSI-X have no line mask, so `MkIrqAck` on them
 changes nothing on the hardware.
 
-`MkIrqPoll` copies the grant's delivery counter (`seq`) and overflow counter.
+`MkIrqPoll` copies the delivery counter of the grant (`seq`) and overflow counter.
 `MkIrqWait` blocks until the counter moves past `last_seq`, the timeout lapses
 (0 means 100 ms), or another wake reaches the process, and writes the current
 sequence to `out_seq` for the next call. `grant_id == 0` waits on every grant
@@ -217,10 +216,10 @@ DmaMapOut { u64 user_va; u64 device_addr; u64 length; u64 grant_id; }   // 32 by
 does not pin a caller buffer: it allocates `length` bytes of physically
 contiguous frames, zeroes them, maps them into the caller and returns where the
 driver sees them (`user_va`) and where the device does (`device_addr`): an IOVA
-in the capsule's domain when the device is confined, the physical address when
+in the domain of the capsule when the device is confined, the physical address when
 it is not (`src/hardware/broker/dma/map/`, `confine/map.rs`).
 
-- `length` is a non-zero multiple of 4096 and at most the device class's
+- `length` is a non-zero multiple of 4096 and at most the device class
   ceiling (`src/hardware/broker/dma/limits.rs`): RNG, INPUT and SERIAL 1 page;
   AUDIO 16; NETWORK 64; USB_HOST and USB_HOST_XHCI 256; BLOCK 1024; DISPLAY
   8192; any other class 16.
@@ -235,7 +234,7 @@ it is not (`src/hardware/broker/dma/map/`, `confine/map.rs`).
   together, is `ENOTSUP`, as is any unknown bit.
 
 `MkDmaUnmap` takes the grant from the device first, then scrubs the frames and
-frees them; frames the device's domain will not give up are kept out of use
+frees them; frames the domain of the device will not give up are kept out of use
 (`src/hardware/broker/dma/teardown.rs`).
 
 ## Surface imports (direct scanout)
@@ -254,17 +253,17 @@ A display driver lends its device a surface another capsule drew, so the
 plane scans it out with no copy. Both calls need `Dma` and
 `GraphicsSurfaceMap`.
 
-- The caller holds the device's claim at `claim_epoch` (`EPERM`, `ESTALE`)
+- The caller holds the claim of the device at `claim_epoch` (`EPERM`, `ESTALE`)
   and an IOMMU is in service and confines the device (`ENODEV`): there is no
   physical-address fallback, whatever the boot posture.
-- The caller holds `handle` attached (`EPERM`): the surface's owner named it
+- The caller holds `handle` attached (`EPERM`): the owner of the surface named it
   a receiver, and the attach is what keeps the frames allocated.
-- The surface's frames are mapped read only into the device's domain at one
+- The frames of the surface are mapped read only into the domain of the device at one
   IOVA run, page 0 first, and written out of the CPU caches before the call
   returns. Eight imports a holder at most (`ENOSPC`).
 - `MkDmaUnimportSurface` takes the run out of the domain and waits for the
-  IOTLB invalidation before it returns. The holder's release of the attach,
-  a device release or revoke, and the holder's exit do the same first.
+  IOTLB invalidation before it returns. The holder release of the attach,
+  a device release or revoke, and the exit of the holder do the same first.
 - An unmap the unit does not confirm leaves the frames quarantined: the
   allocator never hands them out again (`src/memory/phys/quarantine.rs`).
 
@@ -280,8 +279,8 @@ MkPciConfigWrite(device_id: u64, claim_epoch: u64, offset: u32,
 `mk_pci_config_read`, `mk_pci_config_write`. A read is 1, 2 or 4 bytes, aligned
 to its width, inside the first 256 bytes, and returns the value
 (`src/hardware/broker/pci/read.rs`). A write is one 16-bit register and may
-change only the Command register's Memory Space (bit 1), Bus Master (bit 2) and
-Interrupt Disable (bit 10) bits, the MSI-X Message Control register's Function
+change the Memory Space of only the Command register (bit 1), Bus Master (bit 2) and
+Interrupt Disable (bit 10) bits, the MSI-X Message Control register Function
 Mask and Enable bits, and the vendor bits `pci/quirk_bits/` names for audio
 and network functions (`src/hardware/broker/pci/allowlist.rs`). Anything else
 is `EINVAL`. A value too wide to be a 16-bit register is refused by the
@@ -289,7 +288,7 @@ dispatch arm with `EINVAL` rather than written with its top half dropped.
 
 A Command value holding only those three bits is ORed onto the register, so
 the plain call turns them on but never off. Bits 16 to 31 of `offset` carry a
-change mask instead (`mk_pci_config_update`): each named bit takes the value's
+change mask instead (`mk_pci_config_update`): each named bit takes the value
 setting, every other bit stays, and a value bit outside the mask is `EINVAL`
 (`src/hardware/broker/pci/change.rs`). Bits 12 to 15 of `offset` are `EINVAL`.
 The masked register is then judged by the same rules.
@@ -314,7 +313,7 @@ BAR of the claimed device, whole; `flags` must be 0, and a BAR that is not a
 port I/O BAR is `ENOTSUP`. Reads and writes name an offset inside the grant and
 a width of 1, 2 or 4 bytes, and the kernel runs the `in` or `out` instruction
 itself. Each access checks again that the caller still holds the claim at the
-grant's epoch (`src/hardware/broker/pio/`).
+the epoch of grant (`src/hardware/broker/pio/`).
 
 ## Errors
 
@@ -329,7 +328,7 @@ grant's epoch (`src/hardware/broker/pio/`).
 | `ERANGE` | -34 | a `DMA_MAP_DMA32` map whose device address would not fit below 4 GiB |
 | `ENOSYS` | -38 | a port I/O call on an architecture without port I/O |
 | `ENOTSUP` | -95 | an unknown flag bit, or two flags that exclude each other; `MkPioGrant` on a BAR that is not a port I/O BAR |
-| `ESTALE` | -116 | the epoch named is not the claim's current one |
+| `ESTALE` | -116 | the epoch named is not the claim current one |
 
 The mappings are in `src/syscall/microkernel/{device.rs, mmio/errno_map.rs,
 irq/errno_map.rs, dma.rs, pci.rs, pio/errno.rs}`.
@@ -340,7 +339,7 @@ irq/errno_map.rs, dma.rs, pci.rs, pio/errno.rs}`.
   ownership.
 - Grants are scoped to one owner process and one claim epoch, and are dropped
   when the claim is released or the process exits.
-- MMIO grants stay inside the claimed device's BARs and never map an MSI-X
+- MMIO grants stay inside the BARs of the claimed device and never map an MSI-X
   table or PBA.
 - IRQ grants are polled, acknowledged, waited on and released by grant id, by
   their holder only.
@@ -369,7 +368,7 @@ broker enumerated. `EPERM` on a claim that is not a capability refusal means
 the IOMMU would not take the device.
 
 Once claimed, `EPERM` on a grant call has two causes that look identical from
-the return value: the capsule's manifest did not declare the capability the
+the return value: the manifest of the capsule did not declare the capability the
 call needs (`Mmio` for a map, `Irq` for a bind or poll, `Dma` for a DMA map),
 or the call named a claim or grant the caller does not hold. `ESTALE` means the
 epoch is from an earlier claim of the device. Interrupts that bind cleanly but
@@ -409,7 +408,7 @@ userland/libc/src/broker/          the mk_* wrappers and the record types
   record, class and error reference beside `abi/syscalls.toml`.
 - [Broker](broker.md): the fuller narrative of the same surface, with the
   constant tables.
-- [Syscalls](syscalls.md) and [Capabilities](capabilities.md): every call's tag
+- [Syscalls](syscalls.md) and [Capabilities](capabilities.md): every call tag
   and gate.
 - [The broker API for drivers](../drivers/broker-api.md) and
   [Writing a driver](../drivers/writing-a-driver.md).

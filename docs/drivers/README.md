@@ -4,7 +4,7 @@ Which page covers each kind of device, how NONOS finds a device and starts and c
 
 ## Pages in this section
 
-To check one machine's devices, look them up in the [support matrix](../hardware/MATRIX.md) first. These pages explain the drivers behind each row.
+To check the devices of one machine, look them up in the [support matrix](../hardware/MATRIX.md) first. These pages explain the drivers behind each row.
 
 | Page | What it covers |
 |---|---|
@@ -38,7 +38,7 @@ To check one machine's devices, look them up in the [support matrix](../hardware
 
 A device driver in NONOS is a [driver capsule](../overview/glossary-dma-pool.md#driver-capsule): a signed, unprivileged program under `userland/capsule_driver_<name>`, started by the kernel like any other [capsule](../overview/glossary-boot-root-record.md#capsule). The few platform pieces that stay in the kernel are listed under [Drivers inside the kernel](#drivers-inside-the-kernel). A driver capsule never maps physical memory and never runs `in` or `out` itself. It asks the [hardware broker](../overview/glossary-hardware-broker.md#hardware-broker) in `src/hardware/broker` for each window it needs, and the broker records every [grant](../overview/glossary-dma-pool.md#grant) so it can take it back.
 
-A driver's life has five steps. It lists the devices the broker knows, claims one, takes MMIO, DMA, IRQ and PIO grants for its registers, buffers, interrupts and ports, serves the device to its clients over IPC on a named service [endpoint](../overview/glossary-dma-pool.md#endpoint), and releases everything when it stops or exits.
+The life of a driver has five steps. It lists the devices the broker knows, claims one, takes MMIO, DMA, IRQ and PIO grants for its registers, buffers, interrupts and ports, serves the device to its clients over IPC on a named service [endpoint](../overview/glossary-dma-pool.md#endpoint), and releases everything when it stops or exits.
 
 ```mermaid
 flowchart TD
@@ -56,7 +56,7 @@ The kernel fills the broker table at boot, the spawn plan asks `present` whether
 
 ## How a device is found
 
-`seed_hardware_broker` scans PCI, hands the functions to `init_from_pci`, adds the PS/2 records with `register_legacy_platform_devices`, and on x86_64 registers the I2C controllers, I2C-HID touchpads and GPIO controllers that only ACPI describes (`src/kernel_core/init/platform/hardware_broker.rs:19-38`). A PCI function's `device_id` is its index in the scan (`src/hardware/broker/table/init.rs:28-43`). `register_platform_device` gives a platform record the next id above the largest one, or `0x1_0000_0000` when the table is empty (`src/hardware/broker/table/init.rs:45-51`).
+`seed_hardware_broker` scans PCI, hands the functions to `init_from_pci`, adds the PS/2 records with `register_legacy_platform_devices`, and on x86_64 registers the I2C controllers, I2C-HID touchpads and GPIO controllers that only ACPI describes (`src/kernel_core/init/platform/hardware_broker.rs:19-38`). A PCI function `device_id` is its index in the scan (`src/hardware/broker/table/init.rs:28-43`). `register_platform_device` gives a platform record the next id above the largest one, or `0x1_0000_0000` when the table is empty (`src/hardware/broker/table/init.rs:45-51`).
 
 The i8042 keyboard controller cannot be enumerated, so `register_legacy` always writes a keyboard record on ports 0x60 to 0x64 with IRQ 1 and a mouse record on IRQ 12 (`src/hardware/broker/platform.rs:40-74`). The PS/2 driver claims the record, asks with `controller_answers` whether an i8042 is behind it, and leaves when none is (`userland/capsule_driver_ps2_input/src/setup/probe.rs:22-42`).
 
@@ -78,7 +78,7 @@ Each entry is a 176-byte `DeviceRecord` (`src/hardware/broker/device/record.rs:2
 
 Some spawns are gated on hardware. `present` in the spawn plan refuses a driver whose device family the boot scan did not find and logs `no controller present, not spawned` (`src/userspace/init/spawn_plan/device_present.rs:29-35`). The gated drivers are virtio-blk, virtio-net, iwlwifi, RTL8821CE, NVMe, AHCI, SDHCI and USB mass storage; the SDHCI capsule starts for an Intel eMMC host, which the AHCI capsule no longer serves, and `spawn_usb_msc` needs only an xHCI controller (`src/userspace/init/spawn_plan/drivers_storage.rs`, `src/userspace/init/spawn_plan/drivers_sdhci.rs:22-34`, `src/userspace/init/spawn_plan/drivers_usb.rs:57-70`). The others always start and leave on their own when the device is missing. Every spawn passes through `capsule`, which skips a program the person turned off in first-boot setup (`src/userspace/init/spawn_plan/boot.rs:20-32`), but `capsule_off` names only apps, so no driver is skipped that way (`src/userspace/init/app_choice/names.rs:24-36`).
 
-The [boot mode](../install/boot-modes.md), which the kernel reads as the [boot profile](../overview/glossary-amnesic-boot.md#boot-profile), can refuse a driver at spawn. On an Air-Gapped, Safe Mode or Recovery boot, `refused` turns away the six drivers in `NETWORK_DRIVERS`: e1000, RTL8139, RTL8169, virtio-net, iwlwifi and RTL8821CE. Safe Mode also refuses `driver.hda0` and `audio.server` through `NOT_SAFE` (`src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs:21-40`). The boot profile's `network` and `minimal` say which modes those are (`src/boot/handoff/api/profile.rs:44-52`). `check` logs each refusal as `[PROFILE] <mode>: not started: <name>` (`src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs:31-44`).
+The [boot mode](../install/boot-modes.md), which the kernel reads as the [boot profile](../overview/glossary-amnesic-boot.md#boot-profile), can refuse a driver at spawn. On an Air-Gapped, Safe Mode or Recovery boot, `refused` turns away the six drivers in `NETWORK_DRIVERS`: e1000, RTL8139, RTL8169, virtio-net, iwlwifi and RTL8821CE. Safe Mode also refuses `driver.hda0` and `audio.server` through `NOT_SAFE` (`src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs:21-40`). The boot profile `network` and `minimal` say which modes those are (`src/boot/handoff/api/profile.rs:44-52`). `check` logs each refusal as `[PROFILE] <mode>: not started: <name>` (`src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs:31-44`).
 
 The kernel side of a driver is a small [kernel mirror](../overview/glossary-hardware-broker.md#kernel-mirror) under `src/hardware/<name>_capsule`, or under `src/userspace/capsule_driver_<name>` for I2C-HID, USB HID and USB mass storage. It embeds the capsule ELF, `DRIVER_VIRTIO_RNG_ELF` in the virtio-rng mirror, with its certificate, [manifest](../overview/glossary-linux-personality.md#manifest) and [attestation trailer](../overview/glossary-amnesic-boot.md#attestation-trailer) when the Cargo feature is on, and empty slices when it is off (`src/hardware/virtio_rng_capsule/embed.rs:23-52`). Its spawn function fills a `CapsuleSpecVerified` and calls `spawn_verified` (`src/hardware/virtio_rng_capsule/spawn.rs:37-63`).
 
@@ -92,7 +92,7 @@ A driver serves its device raw, so the kernel makes most driver endpoints [held 
 |---|---|
 | `driver.virtio_net0`, `driver.e1000_0`, `driver.rtl8169_0`, `driver.rtl8139_0` | `net.core`, `net.l2` |
 | `driver.iwlwifi0`, `driver.rtl8821ce0` | `net.core`, `app.settings` and its two later windows, `app.setup_wizard` |
-| `driver.ps2_kbd0`, `driver.usb_hid0`, `driver.i2c_hid0`, `driver.usb_msc0`, `driver.virtio_rng` | no capsule; only the kernel's own sends |
+| `driver.ps2_kbd0`, `driver.usb_hid0`, `driver.i2c_hid0`, `driver.usb_msc0`, `driver.virtio_rng` | no capsule; only the kernel sends |
 | `driver.xhci0` | `driver.usb_hid0`, `driver.usb_msc0` |
 | `driver.i2c_pci0` | `driver.i2c_hid0` |
 | `driver.virtio_gpu0` | `compositor` |
@@ -125,7 +125,7 @@ Nine of the 28 directories are in the tree with their proofs but are not built i
 | `capsule_driver_e1000e` | Ethernet | `driver.e1000e_0` | no | Intel 82574, 82583 and the I217, I218 and I219 PHYs |
 | `capsule_driver_hda` | Audio | `driver.hda0` | desktop-offline | HD Audio controllers of any vendor, one output stream for `audio.server`, see [Audio](audio.md) |
 | `capsule_driver_i2c_hid` | Input | `driver.i2c_hid0` | full-gui | HID over I2C touchpads, through `driver.i2c_pci0`, see [I2C-HID touchpads](input/i2c-hid.md) |
-| `capsule_driver_i2c_pci` | I2C bus | `driver.i2c_pci0` | full-gui | DesignWare I2C controllers, Intel LPSS on PCI and the Intel and AMD ones ACPI declares, and the touchpad's GPIO line |
+| `capsule_driver_i2c_pci` | I2C bus | `driver.i2c_pci0` | full-gui | DesignWare I2C controllers, Intel LPSS on PCI and the Intel and AMD ones ACPI declares, and the GPIO line of the touchpad |
 | `capsule_driver_igc` | Ethernet | `driver.igc_0` | no | Intel I225 and I226 2.5 GbE |
 | `capsule_driver_iwlwifi` | Wi-Fi | `driver.iwlwifi0` | full-gui | Intel Wi-Fi cards, see [Intel Wi-Fi](wifi/iwlwifi.md) |
 | `capsule_driver_nvme` | Storage | `driver.nvme0` | desktop-offline | NVMe, the admin queue and one I/O queue pair |
@@ -149,7 +149,7 @@ Nine of the 28 directories are in the tree with their proofs but are not built i
 
 ## Drivers inside the kernel
 
-Three driver modules stay in the kernel: PCI enumeration, the validators in `security` such as `validate_dma_buffer`, and a small virtio-rng entropy driver, `init_virtio_rng` (`src/drivers/mod.rs:25-35`). `init_entropy` brings that driver up at boot and falls back to the software RNG without it (`src/kernel_core/init/platform/entropy.rs:19-25`). It drives the same PCI function that `capsule_driver_virtio_rng` later claims through the broker, and in this release nothing in the kernel calls the capsule's client. The static checks fail if anything else appears under `src/drivers/`, through the `unexpected_drivers` test (`nonos-ci/run-static-checks.sh:179-190`).
+Three driver modules stay in the kernel: PCI enumeration, the validators in `security` such as `validate_dma_buffer`, and a small virtio-rng entropy driver, `init_virtio_rng` (`src/drivers/mod.rs:25-35`). `init_entropy` brings that driver up at boot and falls back to the software RNG without it (`src/kernel_core/init/platform/entropy.rs:19-25`). It drives the same PCI function that `capsule_driver_virtio_rng` later claims through the broker, and in this release nothing in the kernel calls the client of the capsule. The static checks fail if anything else appears under `src/drivers/`, through the `unexpected_drivers` test (`nonos-ci/run-static-checks.sh:179-190`).
 
 The other hardware code the [support matrix](../hardware/MATRIX.md) marks as kernel lives outside `src/drivers/`: the processor bring-up, the IOMMU, the TPM transport and the ACPI power button, which [Platform](platform.md) covers, and the firmware framebuffer, which [Display](display.md) covers. The Intel VMD bring-up is part of the PCI code in `src/drivers/pci` ([Intel VMD](storage/vmd.md)).
 
@@ -157,7 +157,7 @@ The other hardware code the [support matrix](../hardware/MATRIX.md) marks as ker
 
 - No native AMD or NVIDIA display driver. `classify_display` sorts display functions by vendor (`src/hardware/inventory/classify_display.rs`); those two families are enumerate-only, and for them `missing_path` says `native modeset and scanout driver` (`src/hardware/inventory/missing.rs`). The desktop draws through the firmware framebuffer instead. Intel graphics is dispatched to `driver_intel_display` (`src/hardware/inventory/driver.rs`), written and tested on the host and not yet signed.
 - No EHCI, OHCI or UHCI USB host driver and no SPI controller driver: for `UsbEhci` the inventory lists an `EHCI host controller driver` as missing, and the same for the other three (`src/hardware/inventory/missing.rs:28-31`).
-- An Intel VMD function, `StorageVmd`, is listed and never spawned for (`src/hardware/inventory/family.rs:23-25`). The kernel's PCI layer brings up the drives behind it instead, untested on a machine with a VMD; [Intel VMD](storage/vmd.md) has the details.
+- An Intel VMD function, `StorageVmd`, is listed and never spawned for (`src/hardware/inventory/family.rs:23-25`). The PCI layer of the kernel brings up the drives behind it instead, untested on a machine with a VMD; [Intel VMD](storage/vmd.md) has the details.
 - The nine capsules marked "no" above run on no machine in this release.
 - No wired network on real hardware. Read from the code, `net.core` drops every frame received through the e1000, RTL8139 and RTL8169 drivers, so DHCP gets no lease through them; only virtio-net receives (`userland/capsule_net_core/src/device/rx_batch.rs:65-67`, `batch_frames`). [Ethernet drivers](ethernet/README.md#the-receive-fault) has the cause.
 

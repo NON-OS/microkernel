@@ -1,6 +1,6 @@
 # ASUS NUC 15 Pro
 
-Arrow Lake-H (Core Ultra 200H), Intel I226-V or I226-LM 2.5 GbE, Intel Wi-Fi 7 BE201 or BE202 on the Arrow Lake CNVi (8086:7740), Intel HD Audio 8086:7728, M.2 NVMe, Thunderbolt 4. Parts: [ASUS's specifications][nuc15]. Build and stick: [common steps](README.md#common-to-every-plan).
+Arrow Lake-H (Core Ultra 200H), Intel I226-V or I226-LM 2.5 GbE, Intel Wi-Fi 7 BE201 or BE202 on the Arrow Lake CNVi (8086:7740), Intel HD Audio 8086:7728, M.2 NVMe, Thunderbolt 4. Parts: [ASUS specifications][nuc15]. Build and stick: [common steps](README.md#common-to-every-plan).
 
 ## Firmware setup
 
@@ -11,12 +11,12 @@ Arrow Lake-H (Core Ultra 200H), Intel I226-V or I226-LM 2.5 GbE, Intel Wi-Fi 7 B
 ## Steps
 
 1. Lead a cable from the I226 port to a router that gives DHCP. Boot the stick. Note how long the desktop takes.
-2. Before NONOS, from a Linux live stick: `lspci -nn > lspci.txt` and `lsusb > lsusb.txt` (NONOS's own device report is not built yet). Check the Wi-Fi is 8086:7740 and the NIC 8086:125c or 125b.
-3. Network: `log igc net-core dhcp > igc-1.txt`. Then load any HTTPS page in the browser once on each network: `Nym mixnet`, `Tor`, `Direct, not anonymised`, chosen in the browser's network panel ([Privacy networks](../../using/privacy-network.md)).
+2. Before NONOS, from a Linux live stick: `lspci -nn > lspci.txt` and `lsusb > lsusb.txt` (the device report of NONOS is not built yet). Check the Wi-Fi is 8086:7740 and the NIC 8086:125c or 125b.
+3. Network: `log igc net-core dhcp > igc-1.txt`. Then load any HTTPS page in the browser once on each network: `Nym mixnet`, `Tor`, `Direct, not anonymised`, chosen in the network panel of the browser ([Privacy networks](../../using/privacy-network.md)).
 4. Pull the cable for ten seconds, put it back: `log igc net-core dhcp > igc-2.txt`.
-5. Storage: the installer's disk list (do not install). If firmware had VMD on: `log VMD BLOCK > vmd.txt`, then turn VMD off, boot again, and save the disk list again.
+5. Storage: the disk list of the installer (do not install). If firmware had VMD on: `log VMD BLOCK > vmd.txt`, then turn VMD off, boot again, and save the disk list again.
 6. Wi-Fi: Settings, Wi-Fi. `log iwlwifi > wifi.txt`. Until the Bz port lands the driver refuses this card by name; the line says why.
-7. Reboot with VT-d off in the firmware: `log IOMMU > iommu-off.txt`, and a photo of About's DMA row.
+7. Reboot with VT-d off in the firmware: `log IOMMU > iommu-off.txt`, and a photo of the DMA row of About.
 8. Sound: play the test sound in Settings through HDMI or the headphone jack; `log hda audio > audio.txt`.
 9. USB: a stick and a keyboard in a Thunderbolt port, then through a hub: `log xhci usb > usb.txt`.
 

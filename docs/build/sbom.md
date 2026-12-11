@@ -11,13 +11,13 @@ jq '.components | length' result
 
 Not tested in this release.
 
-`nix build .#sbom` writes `nonos.cdx.json`, a CycloneDX 1.5 document (`bom`, `tools/nix/sbom.nix:53-67`). The same file sits in every build's `result/` (`sbom`, `tools/nix/artifacts.nix:66`), is published with every release (`assets`, `.github/workflows/ci-release-artifacts.yml:60-64`), and is kept with the reports of the supply chain workflow, which fails when it is not CycloneDX or lists no component (`jq`, `.github/workflows/ci-supply-chain.yml:37-44`). `make check` ends by printing how many components it lists and how many are pinned by hash (`sbom_out`, `tools/nonos-check-report:92-110`).
+`nix build .#sbom` writes `nonos.cdx.json`, a CycloneDX 1.5 document (`bom`, `tools/nix/sbom.nix:53-67`). The same file sits in every build `result/` (`sbom`, `tools/nix/artifacts.nix:66`), is published with every release (`assets`, `.github/workflows/ci-release-artifacts.yml:60-64`), and is kept with the reports of the supply chain workflow, which fails when it is not CycloneDX or lists no component (`jq`, `.github/workflows/ci-supply-chain.yml:37-44`). `make check` ends by printing how many components it lists and how many are pinned by hash (`sbom_out`, `tools/nonos-check-report:92-110`).
 
 It is computed from the pins themselves, the `lockFiles` and the other pin files, not from what one run happened to fetch, so it is the same file on every machine (`tools/nix/sbom.nix:1-6`). No SPDX document is produced.
 
 ## What it lists
 
-The document's own component is the operating system `nonos`, at the version in [VERSION](../../VERSION) (`metadata`, `tools/nix/sbom.nix:57-60`). The components are:
+The component of the document is the operating system `nonos`, at the version in [VERSION](../../VERSION) (`metadata`, `tools/nix/sbom.nix:57-60`). The components are:
 
 | component | type | identified by |
 |---|---|---|
@@ -28,7 +28,7 @@ The document's own component is the operating system `nonos`, at the version in 
 
 Crates that appear in several locks are listed once for each name, version and source (`crates`, `tools/nix/sbom.nix:8-10`).
 
-The lock files it reads are the kernel's, the loader's, the standard library's for `-Zbuild-std`, those of ripgrep and fd, of every [capsule](../overview/glossary-boot-root-record.md#capsule) built from source, of the crates.io tools packaged as capsules, of `nonos-rt`, the startup object of `std` capsules, and of the host tools: the signing and enrollment tools, `embed-trailer`, `sign-kernel`, `nonos-mk`, `nonos-pack` and `nonos-verify` (`lockFiles`, `tools/nix/default.nix:26-34`).
+The lock files it reads are those of the kernel, those of the loader, the standard library for `-Zbuild-std`, those of ripgrep and fd, of every [capsule](../overview/glossary-boot-root-record.md#capsule) built from source, of the crates.io tools packaged as capsules, of `nonos-rt`, the startup object of `std` capsules, and of the host tools: the signing and enrollment tools, `embed-trailer`, `sign-kernel`, `nonos-mk`, `nonos-pack` and `nonos-verify` (`lockFiles`, `tools/nix/default.nix:26-34`).
 
 ## What it leaves out
 
@@ -48,7 +48,7 @@ The supply chain workflow also runs `nonos-verify supply-chain` in the developme
 | `git submodule status --recursive` | fails when a submodule is off its committed pin |
 | `cargo cyclonedx --format json` | a second, cargo generated CycloneDX SBOM |
 
-The tools come from the flake's shell (`tools/nix/shell.nix`). Each command runs in the folder the tool was started from (`run_logged`, `nonos-verify/src/sh.rs:8-9`), and the root `Cargo.toml` declares no workspace, so the four cargo steps read the kernel crate and its `Cargo.lock` alone. The loader, the capsules and the host tools keep their own locks, which these steps do not scan; the bill of materials above lists their crates.
+The tools come from the shell of the flake (`tools/nix/shell.nix`). Each command runs in the folder the tool was started from (`run_logged`, `nonos-verify/src/sh.rs:8-9`), and the root `Cargo.toml` declares no workspace, so the four cargo steps read the kernel crate and its `Cargo.lock` alone. The loader, the capsules and the host tools keep their own locks, which these steps do not scan; the bill of materials above lists their crates.
 
 The `deny.toml` policy, for the kernel crate:
 
@@ -61,7 +61,7 @@ The `deny.toml` policy, for the kernel crate:
 
 | record | what it pins or lists |
 |---|---|
-| each crate's `Cargo.lock` | every dependency by name, version and sha256; the tree has no workspace, so every crate keeps its own (`Cargo.lock`, `tools/nix/vendor.nix:1-9`) |
+| each crate `Cargo.lock` | every dependency by name, version and sha256; the tree has no workspace, so every crate keeps its own (`Cargo.lock`, `tools/nix/vendor.nix:1-9`) |
 | [flake.lock](../../flake.lock) | the three flake inputs by commit and NAR hash |
 | [tools/nix/sources.txt](../../tools/nix/sources.txt) | 47 sources and toolchain releases by URL and hash |
 | [tools/nix/git-sources.json](../../tools/nix/git-sources.json) | every git dependency other than STARKs by tree hash |

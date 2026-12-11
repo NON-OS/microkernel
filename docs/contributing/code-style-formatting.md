@@ -23,7 +23,7 @@ Not tested in this release.
 
 CI checks formatting on one crate only. `nonos-verify` calls `run_logged` with
 `cargo fmt --check` on its own manifest, and its comment gives the reason the
-kernel is left out: rustfmt cannot resolve the kernel's cfg-gated architecture
+kernel is left out: rustfmt cannot resolve the kernel cfg-gated architecture
 modules (`nonos-verify/src/build.rs:14-22`).
 
 ## File header

@@ -21,7 +21,7 @@ The bar runs across the top of the screen and stays there, even over a full-scre
 | `Go` | `Terminal`, `Browser`, `Settings` |
 | `Help` | `About this system`, `Processes` |
 
-- A menu row that opens an app brings that app's window forward if it has one, and opens a window only when it has none.
+- A menu row that opens an app brings the window of that app forward if it has one, and opens a window only when it has none.
 - The status area at the right end holds, in order, the battery label, a network mark that dims while there is no DHCP lease, the magnifier, and the date and time.
 - Apps may put short text labels in the tray, just left of the status area. Labels that do not fit are counted as `+N`.
 - The magnifier opens the Launchpad with its search field, and closes it when it is open.
@@ -33,7 +33,7 @@ The battery label never shows a charge. It reads `No battery` when the firmware 
 
 The dock sits at the bottom of the screen. It holds fifteen app tiles and, last, the Launchpad button.
 
-- A click on a tile raises the app's window, restoring it if it was minimised. If the app has no window, a new one opens and a notice says `opening a new window`.
+- A click on a tile raises the window of the app, restoring it if it was minimised. If the app has no window, a new one opens and a notice says `opening a new window`.
 - If nothing opens, a notice names the app and the reason, for example `did not open: no window in 30 s`, or `turned off at setup` for an app turned off during first-boot setup.
 - While a full-screen window is up, the dock is hidden. Touch the bottom edge of the screen with the pointer to bring it back over the window. It hides again when the pointer leaves it. A click on the brand shows it for 1.8 seconds.
 
@@ -48,7 +48,7 @@ The Launchpad is a full-screen grid of everything you can start. Open it with th
 There are four kinds of tile:
 
 - An app opens its window.
-- A tool opens the [Terminal](terminal.md) with the tool's command line. `pastel` runs at once; every other tool is typed at the prompt with the cursor after it, ready for its arguments.
+- A tool opens the [Terminal](terminal.md) with the command line of the tool. `pastel` runs at once; every other tool is typed at the prompt with the cursor after it, ready for its arguments.
 - An installed program asks `Launch third-party app?` each time, and starts only on `Approve`.
 - A `.nonos` package file waiting in `/pkgs` shows what it holds and asks you to confirm its install. See [Install a package file](marketplace.md#install-a-package-file).
 
@@ -75,7 +75,7 @@ Every app window has a title bar with its name at the left and three controls at
 - A name too long for the bar ends in `…` before the controls.
 - Drag the title bar to move the window. A window cannot be dragged under the menu bar.
 - Drag any edge or corner to resize: the pointer becomes a two-headed arrow over each, and the edge you hold follows it while the opposite one stays. The top edge is the thin band above the controls. The new size and place are applied together when you let go, never as a move and then a resize. A window cannot be made smaller than its app allows, or dragged above the menu bar.
-- Full screen makes the window the whole width, from the foot of the menu bar to the bottom edge, over the dock's band. Press it again to get the old size back.
+- Full screen makes the window the whole width, from the foot of the menu bar to the bottom edge, over the band of the dock. Press it again to get the old size back.
 - A click in a window raises it and gives it the keyboard in one step. `Alt+Tab` does the same from the keyboard (see [Keys the desktop answers](#keys-the-desktop-answers)).
 - The first new window opens in the middle of the work area, between the menu bar and the dock. Each later one, in runs of five, steps down and to the right so its title bar stays reachable.
 
@@ -92,7 +92,7 @@ These are the apps the dock and the Launchpad know, in dock order:
 | Editor | `app.text_editor` | A text and code editor. See [Everyday apps](apps.md#editor). |
 | Settings | `app.settings` | The settings window. See [Settings](settings.md). |
 | Processes | `app.process_manager` | Every process with its CPU, memory, capabilities and state; it can end one. See [Everyday apps](apps.md#processes). |
-| About | `app.about` | The machine's account of itself. See [About and its Proofs screen](#about-and-its-proofs-screen). |
+| About | `app.about` | The machine account of itself. See [About and its Proofs screen](#about-and-its-proofs-screen). |
 | Marketplace | `app.store` | Browse and install signed apps. See [Marketplace](marketplace.md). |
 | Calculator | `app.calculator` | Arithmetic, scientific and programmer modes, and unit conversion. See [Everyday apps](apps.md#calculator). |
 | Wallet | `app.nonos_wallet` | Keys and payments. See [Wallet](wallet.md). |
@@ -115,14 +115,14 @@ These keys go to the desktop shell whatever window has focus:
 |---|---|
 | `Ctrl+Alt+Esc` | Closes the Launchpad and menus, and brings Processes forward, opening it if needed. No window ever sees this chord. |
 | `Ctrl+Alt+T` | Brings the Terminal forward, opening it if it is not running. The focused window never sees it; a window that grabs the keyboard keeps it, and while a prompt is up the shell ignores it. |
-| `Alt+Tab` | Raises the window you used before this one and gives it the keyboard, and shows a strip of the open windows with that one ringed. Each press while the strip is up goes on to the next window, in the order they last had focus; `Shift+Alt+Tab` goes back. The strip leaves 1.2 seconds after the last press. The focused window never sees the chord, and `Tab` and `Ctrl+Tab` stay the window's; a window that grabs the keyboard keeps it, and while a prompt is up the shell ignores it. |
+| `Alt+Tab` | Raises the window you used before this one and gives it the keyboard, and shows a strip of the open windows with that one ringed. Each press while the strip is up goes on to the next window, in the order they last had focus; `Shift+Alt+Tab` goes back. The strip leaves 1.2 seconds after the last press. The focused window never sees the chord, and `Tab` and `Ctrl+Tab` stay those of the window; a window that grabs the keyboard keeps it, and while a prompt is up the shell ignores it. |
 | Volume Up, Volume Down | Steps the master volume by 5 out of 100 and shows a notice such as `Volume 45%`. See [Sound and media](audio.md). |
 | Mute | Mutes or unmutes, and shows `Muted` or the level. |
 | Power | Asks `Power off and wipe memory?`; Power Off wipes memory and turns the machine off. |
 
 One more chord never reaches a window: `Ctrl+Alt+Space` cycles the keyboard layout inside the keyboard driver. See [Keyboard layouts](keyboard-layouts.md).
 
-The power key asks before it powers anything off, whether it comes from a keyboard or from the machine's ACPI power button, which the kernel turns into the same key; so does Power Off in the desktop's menu. Confirmed, the power service runs the shutdown that wipes memory first.
+The power key asks before it powers anything off, whether it comes from a keyboard or from the ACPI power button of the machine, which the kernel turns into the same key; so does Power Off in the menu of the desktop. Confirmed, the power service runs the shutdown that wipes memory first.
 
 The power button and the volume keys: Works on an x86_64 laptop (Intel Gemini Lake, 8 GB), maintainer hardware report, 6 October 2026; the image commit was not recorded.
 
@@ -154,9 +154,9 @@ What the clipboard holds, and for how long:
 
 ## About and its Proofs screen
 
-About is the machine's account of itself. Its sidebar has seven sections: Overview, Proofs, System, Trust, Verify, Display and Licenses.
+About is the machine account of itself. Its sidebar has seven sections: Overview, Proofs, System, Trust, Verify, Display and Licenses.
 
-- Overview shows the version and this window's admission badge. The badge reads `Verified` only when the kernel admitted the window under a proof. `Signed, no proof`, `Not admitted` and `Unknown` are never drawn as a pass.
+- Overview shows the version and the admission badge of this window. The badge reads `Verified` only when the kernel admitted the window under a proof. `Signed, no proof`, `Not admitted` and `Unknown` are never drawn as a pass.
 - Proofs answers two questions in one headline: is this boot [attested](../overview/glossary-amnesic-boot.md#attestation), and is its traffic anonymous. It reads the boot verdicts and the process table from the kernel, the chosen network from the policy store, and the latest route proof from the `attest` service.
 - System shows the build, memory and uptime. Trust decodes the [capability word](../overview/glossary-boot-root-record.md#capability-word) the kernel recorded for this window. Verify runs the checks the machine can do on itself. Display names the framebuffer size and whether the compositor presents through virtio-gpu or the firmware framebuffer. Licenses holds the text of the AGPL-3.0-or-later licence the image is under, and the third-party licences.
 
@@ -175,9 +175,9 @@ A part that could not be read is shown as unknown, never as a pass. About writes
 
 ## Type
 
-The desktop sets text in the brand's two faces, from nonos.software/brand. Both are under the SIL Open Font License 1.1.
+The desktop sets text in the two faces of the brand, from nonos.software/brand. Both are under the SIL Open Font License 1.1.
 
-- Geist for everything people read, and Geist Medium for titles and the focused app's name.
+- Geist for everything people read, and Geist Medium for titles and the name of the focused app.
 - JetBrains Mono for data: hashes, addresses, versions, sizes and paths.
 - A character Geist lacks, such as the wider Latin or Greek, is drawn from Noto Sans. A sign or arrow neither of those has comes from JetBrains Mono, not as a box.
 - Nothing is drawn smaller than 14 px, except mono labels, which may go down to 12. Text asked for at a smaller size is drawn at that floor. The text-size setting scales every size together, the floor included. Settings has no row for it yet.
@@ -187,11 +187,11 @@ The desktop sets text in the brand's two faces, from nonos.software/brand. Both 
 
 Three capsules make the desktop, and every pixel reaches the display through the compositor.
 
-- The compositor draws every pixel a window shows. It presents through the virtio-gpu driver when one answers, otherwise through the kernel's copy to the UEFI framebuffer.
-- The window manager keeps each window's place, size, stacking order and focus. It never sees pixels.
+- The compositor draws every pixel a window shows. It presents through the virtio-gpu driver when one answers, otherwise through the copy of the kernel to the UEFI framebuffer.
+- The window manager keeps the place of each window, size, stacking order and focus. It never sees pixels.
 - The desktop shell owns two full-screen layers: the desk under every window, with the desktop icons, and the chrome over every window, with the menu bar, the dock, the Launchpad, menus and notices.
 
-The compositor keeps a band at the top right of the screen, inside the menu bar and in its colour, that no window can cover or imitate. It holds five small glyphs: a camera (green while the camera is on), a microphone (amber), two arrows (red while a lab build's `net.raw` has a raw socket open, sending hand-built packets on the lab card or reading every frame it hears; no other build can light it), a screen (blue just after a screenshot) and a lock (white while a system prompt or the lock screen holds the trusted band). Each is dim grey while off, so the band is always there to look at. When the machine runs without an IOMMU, so device DMA is not confined by hardware, the band's bottom edge is red for the whole session, and the boot splash says `device DMA not confined by hardware` in red under its attestation panel. Both read the kernel's `BOOT_DMA_UNCONFINED` flag (`userland/compositor/src/frame_pacer/indicator_band.rs`, `userland/capsule_boot_splash/src/warning.rs`).
+The compositor keeps a band at the top right of the screen, inside the menu bar and in its colour, that no window can cover or imitate. It holds five small glyphs: a camera (green while the camera is on), a microphone (amber), two arrows (red while a lab build `net.raw` has a raw socket open, sending hand-built packets on the lab card or reading every frame it hears; no other build can light it), a screen (blue just after a screenshot) and a lock (white while a system prompt or the lock screen holds the trusted band). Each is dim grey while off, so the band is always there to look at. When the machine runs without an IOMMU, so device DMA is not confined by hardware, the bottom edge of the band is red for the whole session, and the boot splash says `device DMA not confined by hardware` in red under its attestation panel. Both read the kernel `BOOT_DMA_UNCONFINED` flag (`userland/compositor/src/frame_pacer/indicator_band.rs`, `userland/capsule_boot_splash/src/warning.rs`).
 
 The keyboard and pointer drivers send their events to the input router. A window gets the keys while it has focus. A small set of reserved keys never reaches a window and always goes to the desktop shell: they are listed under [Keys the desktop answers](#keys-the-desktop-answers). The app tells the window manager its geometry, and the window manager keeps the stacking the compositor draws.
 
@@ -224,7 +224,7 @@ The code behind each section, at the commit in the footer.
 - The Launchpad
   - The four kinds of tile: `launch` in `userland/capsule_desktop_shell/src/server/handlers/launchpad.rs:75-102`.
   - The package file prompt: `begin` in `userland/capsule_desktop_shell/src/server/handlers/pkg_install.rs:18-24`.
-  - Search over every tile's name, in any case: `rebuild` in `userland/capsule_desktop_shell/src/render/launchpad/view.rs:20-43`.
+  - Search over the name of every tile, in any case: `rebuild` in `userland/capsule_desktop_shell/src/render/launchpad/view.rs:20-43`.
 - Desktop icons
   - The desk lists the home folder: `HOME` in `userland/capsule_desktop_shell/src/server/desktop/home.rs:28`.
   - A folder goes with everything in it: `RECURSIVE` in `userland/capsule_desktop_shell/src/vfs_client/remove.rs:29-31`.
@@ -235,7 +235,7 @@ The code behind each section, at the commit in the footer.
 - Windows
   - The three title bar buttons: `DecorationHit` in `userland/toolkit/src/decorations/hit_test.rs:22-31`.
   - A resize applied on release: `ResizeTo` in `userland/app_skeleton/src/runner/drag.rs:133-140`.
-  - The full-screen control's frame: `full_screen` in `userland/app_skeleton/src/runner/chrome.rs:110-121`.
+  - The frame of the full-screen control: `full_screen` in `userland/app_skeleton/src/runner/chrome.rs:110-121`.
   - New windows centred, then stepped in runs of five: `cascade` and `CASCADE_WRAP` in `userland/capsule_wm/src/server/handlers/window_open/cascade.rs:21-29`.
 - Apps that ship
   - Labels, services and dock order: `LAUNCHER_APPS` in `userland/capsule_desktop_shell/src/state/apps.rs:47-132`.
@@ -247,10 +247,10 @@ The code behind each section, at the commit in the footer.
   - `Ctrl+Alt+Esc` held back from every window: `is_reserved_chord` in `userland/capsule_input_router/src/route/chord.rs:48-50`.
   - Mute, volume and power keys sent to the shell: `is_shell_key` in `userland/capsule_input_router/src/route/shell_keys.rs:26-34`.
   - The ACPI power button posted as the Power key: `KEYCODE_POWER` in `src/arch/x86_64/acpi/power_button/deliver.rs`.
-  - The Power key's confirmation and its request: `ask` in `userland/capsule_desktop_shell/src/server/handlers/power_off.rs:36`, served by `power.off` in `userland/capsule_power/src/off/mod.rs:38`.
+  - The Power key confirmation and its request: `ask` in `userland/capsule_desktop_shell/src/server/handlers/power_off.rs:36`, served by `power.off` in `userland/capsule_power/src/off/mod.rs:38`.
 - Copy and paste
   - In every desktop image: `nonos-capsule-clipboard` in the `microkernel-desktop-offline` list of `Cargo.toml`.
-  - The Terminal's Shift keys: `clip_key` in `userland/capsule_terminal/src/event/clip.rs:24`.
+  - The Shift of the Terminal keys: `clip_key` in `userland/capsule_terminal/src/event/clip.rs:24`.
   - A one-line field takes the first line, trimmed: `first_line` in `userland/app_skeleton/src/input/text/paste_line.rs:33-35`.
   - The wallet takes one whole address only: `pasted` in `userland/capsule_wallet_nonos/src/wallet/event/address_text.rs:27-29`.
   - 16 copies, 64 KiB each, 256 KiB in all, ten minutes idle: `MAX_DEPTH` to `DEFAULT_IDLE_TIMEOUT_MS` in `userland/capsule_clipboard/src/protocol/limits.rs:17-24`.

@@ -23,8 +23,8 @@ The page keeps its own keys:
 | Tab, `[` and `]` | Tab and `]` go to the next section, `[` to the previous one. |
 | Esc | Close Settings, or cancel the passphrase. |
 
-Each network sees its own hardware (MAC) address, made up for this machine and new on every boot. The address depends on the network's name and its security (open, WPA2 or WPA3), so two networks cannot tell they met the same machine. A network sees the same address on every join within one boot. After a restart it sees a new device. So a router that reserves a lease or filters by MAC address cannot recognise this machine from one boot to the next. This release changed how the address is made, but that adds nothing to the change each restart already brings.
+Each network sees its own hardware (MAC) address, made up for this machine and new on every boot. The address depends on the network name and its security (open, WPA2 or WPA3), so two networks cannot tell they met the same machine. A network sees the same address on every join within one boot. After a restart it sees a new device. So a router that reserves a lease or filters by MAC address cannot recognise this machine from one boot to the next. This release changed how the address is made, but that adds nothing to the change each restart already brings.
 
-There is no Terminal command to scan or join Wi-Fi in this release. The Terminal's network commands are `ping`, `ifconfig`, `nslookup`, `curl` and `nym`.
+There is no Terminal command to scan or join Wi-Fi in this release. The network commands of the Terminal are `ping`, `ifconfig`, `nslookup`, `curl` and `nym`.
 
 First-boot setup has its own Network step. It starts on `No network (default, private)`, so setup joins no Wi-Fi network unless you pick one. A plugged-in cable is used without asking, and setup says so when it sees a wired card. Setup says it for the e1000, RTL8139 and RTL8169 drivers too, which get no address in this release (see [Ethernet](wired.md#ethernet)).

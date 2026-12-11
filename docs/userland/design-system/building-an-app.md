@@ -9,9 +9,9 @@ The Clock is four tabs, Clock, Stopwatch, Timer and Set, over a tab strip, with 
 | Piece | Where | What it does |
 |---|---|---|
 | Entry | `src/main.rs` | `run(clock::Clock::new)` hands the app to the skeleton |
-| App | `src/clock/app.rs` | the skeleton's `App` trait: manifest, events, paint, tick |
+| App | `src/clock/app.rs` | the skeleton `App` trait: manifest, events, paint, tick |
 | Manifest | `src/clock/manifest.rs` | the window: title, logical size, input |
-| Controls | `src/clock/controls.rs` | every button's logical rect and the one hit test |
+| Controls | `src/clock/controls.rs` | every button logical rect and the one hit test |
 | Hover | `src/clock/hover.rs` | the `Pointer`, what is under it and how each control looks |
 | Paint | `src/clock/paint*.rs` | widgets drawn into the controls' rects |
 
@@ -21,11 +21,11 @@ The manifest asks for 360 by 440 (`userland/capsule_clock/src/clock/manifest.rs:
 
 ## 2. Controls: one rect, one hit test
 
-Each tab's buttons are constant logical rects, the Stopwatch's two at `(40, 300)` and `(190, 300)`, 130 by 46 (`userland/capsule_clock/src/clock/controls.rs:38-55`). `keys(tab)` turns them into screen rects through `scale().px`, and `target_at` answers what is at a point, the tab strip first and then the keys (`userland/capsule_clock/src/clock/controls.rs:57-76`). The painter draws into `keys()` and the click handler asks `target_at`, which asks `keys()`: one function, so a click always lands on the control drawn there.
+The buttons of each tab are constant logical rects, the Stopwatch two at `(40, 300)` and `(190, 300)`, 130 by 46 (`userland/capsule_clock/src/clock/controls.rs:38-55`). `keys(tab)` turns them into screen rects through `scale().px`, and `target_at` answers what is at a point, the tab strip first and then the keys (`userland/capsule_clock/src/clock/controls.rs:57-76`). The painter draws into `keys()` and the click handler asks `target_at`, which asks `keys()`: one function, so a click always lands on the control drawn there.
 
 ## 3. Drawing with widgets
 
-`paint` clears the window to the theme's `bg` role, draws the tab in force, then the strip (`userland/capsule_clock/src/clock/paint.rs:41-50`). The Stopwatch's buttons are two widgets:
+`paint` clears the window to the theme `bg` role, draws the tab in force, then the strip (`userland/capsule_clock/src/clock/paint.rs:41-50`). The buttons of the Stopwatch are two widgets:
 
 ```rust
 let k = keys(Tab::Stopwatch);
@@ -41,14 +41,14 @@ The Clock keeps a toolkit `Pointer` and the control under it in its state (`user
 
 ## 5. Theme and scale, for free
 
-Nothing in the Clock reads the theme setting or the display. The skeleton's loop follows the theme the person picks ([Themes](themes.md)) and sets the scale from the display ([Display scale](scaling.md)); the widgets and `scale().px` pick both up on the next paint.
+Nothing in the Clock reads the theme setting or the display. The loop of the skeleton follows the theme the person picks ([Themes](themes.md)) and sets the scale from the display ([Display scale](scaling.md)); the widgets and `scale().px` pick both up on the next paint.
 
 ## 6. Proving it
 
-`apps_proofs` mounts the Clock's own source and runs it at 1x, 1.25x, 1.5x and 2x. It checks that the tab bar and every button are their 1x rects through `scale().px`, that a click or a hover names the control drawn there, and that one tab's buttons never overlap (`userland/apps_proofs/tests/clock_controls_scale.rs:17-26`; `:86-87`, `the_controls_scale_and_still_name_what_is_drawn_at_every_scale`). It is its own test binary, so moving the process-wide scale races no other test.
+`apps_proofs` mounts the source of the Clock and runs it at 1x, 1.25x, 1.5x and 2x. It checks that the tab bar and every button are their 1x rects through `scale().px`, that a click or a hover names the control drawn there, and that one tab buttons never overlap (`userland/apps_proofs/tests/clock_controls_scale.rs:17-26`; `:86-87`, `the_controls_scale_and_still_name_what_is_drawn_at_every_scale`). It is its own test binary, so moving the process-wide scale races no other test.
 
 ## What the Clock does not show
 
 - Keyboard focus. The Clock has none; Settings keeps a focus cursor per page ([Widgets](widgets.md#hover-press-and-focus)).
-- A scrolled pane. A list longer than its window draws through `Scrolled` and hit-tests at the pointer's y plus the scroll.
+- A scrolled pane. A list longer than its window draws through `Scrolled` and hit-tests at the y of the pointer plus the scroll.
 - `Controls`, which packs the pointer and the hit boxes into one value. The Clock keeps the two apart, which reads more plainly at this size.

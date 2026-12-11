@@ -7,7 +7,7 @@ Every proof NØNOS claims can be run again on your own machine, from the tree, w
 | Layer | Where | Tool and pin | What a pass means |
 |---|---|---|---|
 | Lean specification | `verification/lean` | Lean 4.15.0, no mathlib | The theorems about capabilities, isolation, the spawn path, page-table permissions, attestation and the power-off wipe check, and none uses `sorry` or an axiom beyond the standard three. |
-| Rust to Lean extraction | `verification/extraction` | Charon `nightly-2026.07.02`, Aeneas `nightly-2026.07.06-45061fa`, Rust `nightly-2026-06-01`, Lean `v4.30.0-rc2` with mathlib | The Lean in the tree is exactly what the extraction tools produce from the kernel's own source, and the refinement theorems about it check. |
+| Rust to Lean extraction | `verification/extraction` | Charon `nightly-2026.07.02`, Aeneas `nightly-2026.07.06-45061fa`, Rust `nightly-2026-06-01`, Lean `v4.30.0-rc2` with mathlib | The Lean in the tree is exactly what the extraction tools produce from the source of the kernel, and the refinement theorems about it check. |
 | Verus | `verification/verus` | Verus `0.2026.06.28.1847ab3`, Rust 1.96.0 | The theorems about capability bits, page-table permission bits and IPC length gates, as restated in that crate, verify. |
 | Kani | `userland/*_proofs`, `nonos-attest-path`, `nonos-bootloader/boot_proofs` | Kani 0.67.0 | The model-checking harnesses hold. |
 | Host proof crates | `userland/*_proofs` | the pinned Rust nightly | Each crate runs the shipped source through `#[path]` and its tests pass. |
@@ -37,7 +37,7 @@ This builds and runs every proof crate and static check that does not need its o
 
 ## 1. The Lean specification
 
-Install `elan`, the Lean toolchain manager, without a default toolchain; the directory's `lean-toolchain` file selects Lean 4.15.0 by itself.
+Install `elan`, the Lean toolchain manager, without a default toolchain; the directory `lean-toolchain` file selects Lean 4.15.0 by itself.
 
 ```sh
 curl --proto '=https' --tlsv1.2 -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
@@ -48,13 +48,13 @@ lake build                      # builds every theorem; no output beyond "Build 
 ./proof-corpus-root.sh          # builds again, then refuses unless the axiom profile is clean
 ```
 
-`proof-corpus-root.sh` fails if any theorem `AxiomProfile.lean` names depends on an axiom outside `propext`, `Classical.choice` and `Quot.sound` (`sorryAx` included), if a theorem it names has no record in the output, or if any source in the corpus declares an axiom or writes `sorry`. `check_axiom_profile.py` reads each theorem's bracketed axiom list; Lean quotes only the theorem's name, so a check of the quoted names passed every axiom until NKA-2026-014. `AxiomCensus.lean` lists every theorem in the built environment with its axioms, and `check_axiom_profile.py --census` holds each to the same three, so a theorem the profile does not name is checked too; the census is a gate and is not hashed into the root. On success it prints the corpus root, the hash the kernel attestation binds to. The root covers the corpus sources, the toolchain and the axiom digest, and every source file under `verification/extraction` and `formal/`, build output aside, since the level-1 bindings rest on them; it hashes those two trees without building them, and the extraction gate below is what checks them. `python3 -m unittest test_check_axiom_profile`, run in `verification/lean`, tests the parser.
+`proof-corpus-root.sh` fails if any theorem `AxiomProfile.lean` names depends on an axiom outside `propext`, `Classical.choice` and `Quot.sound` (`sorryAx` included), if a theorem it names has no record in the output, or if any source in the corpus declares an axiom or writes `sorry`. `check_axiom_profile.py` reads the bracketed axiom list of each theorem; Lean quotes the name of only the theorem, so a check of the quoted names passed every axiom until NKA-2026-014. `AxiomCensus.lean` lists every theorem in the built environment with its axioms, and `check_axiom_profile.py --census` holds each to the same three, so a theorem the profile does not name is checked too; the census is a gate and is not hashed into the root. On success it prints the corpus root, the hash the kernel attestation binds to. The root covers the corpus sources, the toolchain and the axiom digest, and every source file under `verification/extraction` and `formal/`, build output aside, since the level-1 bindings rest on them; it hashes those two trees without building them, and the extraction gate below is what checks them. `python3 -m unittest test_check_axiom_profile`, run in `verification/lean`, tests the parser.
 
 At this release the corpus has 201 modules and 1604 theorems (`verification/evidence/EVIDENCE.json`, `lean_specification`).
 
 ## 2. Rust to Lean extraction
 
-This is the part that ties the Lean to the code that ships. Charon turns the kernel's own source (included by `#[path]`, never copied) into an intermediate form; Aeneas turns that into Lean; hand-written refinement theorems then say what the generated functions do.
+This is the part that ties the Lean to the code that ships. Charon turns the source of the kernel (included by `#[path]`, never copied) into an intermediate form; Aeneas turns that into Lean; hand-written refinement theorems then say what the generated functions do.
 
 Install the toolchain once:
 

@@ -1,6 +1,6 @@
 ## Security a join accepts
 
-The choice is made by `select` from the access point's RSN element and the flags (`userland/nonos_wifi_core/src/rsn/select.rs:87-134`).
+The choice is made by `select` from the access point RSN element and the flags (`userland/nonos_wifi_core/src/rsn/select.rs:87-134`).
 
 - WPA3-Personal (SAE) whenever the access point offers it and can protect management frames (`userland/nonos_wifi_core/src/rsn/select.rs:100-105`, `Akm::Sae`).
 - SAE runs over group 19 only, NIST P-256 (`userland/nonos_wifi_core/src/sae/group.rs:32`, `GROUP_19`), with the password element from hash-to-element or from hunting and pecking (`userland/nonos_wifi_core/src/sae/mod.rs:17-25`, `h2e`, `hnp`).
@@ -12,17 +12,17 @@ The choice is made by `select` from the access point's RSN element and the flags
 
 ## Which access point a join takes
 
-The hunt hears every beacon and probe response for the network before a join starts, and each becomes a candidate if this station could join it as it claims to be; the rule is the join's own (`userland/nonos_wifi_core/src/mlme/beacon/judge.rs`, `judge`). Candidates rank by security (SAE, then PSK-SHA256, then PSK), then signal, then how often each was heard (`userland/nonos_wifi_core/src/bss/candidate.rs`, `Candidate::key`). A frame naming a known BSSID with other RSN elements is a candidate of its own, so a forged beacon never replaces the access point's (`userland/nonos_wifi_core/src/bss/list.rs`, `Candidates::hear`). At most eight are kept and a better one replaces the worst (`MAX_CANDIDATES`). A join the access point ended (a refusal, silence, a password it could not prove, message 3 elements unlike its beacon) goes on to the next, at most three joins in all, each under fresh randomness (`userland/nonos_wifi_core/src/bss/next.rs`, `moves_on`; `userland/nonos_wifi_core/src/bss/list.rs`, `MAX_TRIES`). A failure on this side ends the request. A network heard only as one that cannot be joined answers with the reason the last such frame gave (`userland/nonos_wifi_core/src/bss/take.rs`, `Candidates::refusal`).
+The hunt hears every beacon and probe response for the network before a join starts, and each becomes a candidate if this station could join it as it claims to be; the rule is the join (`userland/nonos_wifi_core/src/mlme/beacon/judge.rs`, `judge`). Candidates rank by security (SAE, then PSK-SHA256, then PSK), then signal, then how often each was heard (`userland/nonos_wifi_core/src/bss/candidate.rs`, `Candidate::key`). A frame naming a known BSSID with other RSN elements is a candidate of its own, so a forged beacon never replaces the access point (`userland/nonos_wifi_core/src/bss/list.rs`, `Candidates::hear`). At most eight are kept and a better one replaces the worst (`MAX_CANDIDATES`). A join the access point ended (a refusal, silence, a password it could not prove, message 3 elements unlike its beacon) goes on to the next, at most three joins in all, each under fresh randomness (`userland/nonos_wifi_core/src/bss/next.rs`, `moves_on`; `userland/nonos_wifi_core/src/bss/list.rs`, `MAX_TRIES`). A failure on this side ends the request. A network heard only as one that cannot be joined answers with the reason the last such frame gave (`userland/nonos_wifi_core/src/bss/take.rs`, `Candidates::refusal`).
 
-On a joined link the access point may run the four-way handshake again for a new pairwise key. A message 1 is answered while the keys in use carry on; a message 3 naming a new ANonce is checked under the PTK of that ANonce, and only if it verifies does that key take over, after message 4 has gone out under the old one, with packet numbers and replay counters started afresh (`userland/nonos_wifi_core/src/wpa/supplicant/rekey.rs`, `on_rekey_message3`; `userland/nonos_wifi_core/src/station/rekey.rs`, `LinkStation::set_pairwise_key`). Nothing waits between message 1 and message 3, so a forged message 1 costs one message 2 and can neither change a key nor stop the access point's rekey. The rekey's SNonce is derived under the current KCK and KEK from the ANonce, a seed of fresh randomness and the count of rekeys finished; the join's randomness gives the first seed and the driver draws a new one after each rekey that finishes (`userland/nonos_wifi_core/src/wpa/supplicant/seed.rs`, `Supplicant::reseed_rekey`).
+On a joined link the access point may run the four-way handshake again for a new pairwise key. A message 1 is answered while the keys in use carry on; a message 3 naming a new ANonce is checked under the PTK of that ANonce, and only if it verifies does that key take over, after message 4 has gone out under the old one, with packet numbers and replay counters started afresh (`userland/nonos_wifi_core/src/wpa/supplicant/rekey.rs`, `on_rekey_message3`; `userland/nonos_wifi_core/src/station/rekey.rs`, `LinkStation::set_pairwise_key`). Nothing waits between message 1 and message 3, so a forged message 1 costs one message 2 and can neither change a key nor stop the rekey of the access point. The SNonce of the rekey is derived under the current KCK and KEK from the ANonce, a seed of fresh randomness and the count of rekeys finished; the randomness of the join gives the first seed and the driver draws a new one after each rekey that finishes (`userland/nonos_wifi_core/src/wpa/supplicant/seed.rs`, `Supplicant::reseed_rekey`).
 
-The core's frame parsers, the join's judge and candidate list, the supplicant, SAE and a joined link are fed noise and mutated well-formed frames from a seeded generator (`userland/nonos_wifi_core_proofs/src/fuzz.rs`, `Rng::mutate`; `parser_fuzz_tests/`, `supplicant_fuzz_tests.rs`, `mlme_tests/fuzz_judge.rs`, `mlme_tests/fuzz_sae.rs`, `receive_tests/fuzz.rs`). Nothing may panic, a parser's answer must lie inside its frame, and no frame altered where a MIC or confirm covers it may be answered, change a key or carry a join forward. A beacon whose SSID element is longer than 32 octets is not a beacon (`userland/nonos_wifi_core/src/dot11/parse/beacon.rs`, `parse_beacon`).
+The frame parsers of the core, the join judge and candidate list, the supplicant, SAE and a joined link are fed noise and mutated well-formed frames from a seeded generator (`userland/nonos_wifi_core_proofs/src/fuzz.rs`, `Rng::mutate`; `parser_fuzz_tests/`, `supplicant_fuzz_tests.rs`, `mlme_tests/fuzz_judge.rs`, `mlme_tests/fuzz_sae.rs`, `receive_tests/fuzz.rs`). Nothing may panic, the answer of a parser must lie inside its frame, and no frame altered where a MIC or confirm covers it may be answered, change a key or carry a join forward. A beacon whose SSID element is longer than 32 octets is not a beacon (`userland/nonos_wifi_core/src/dot11/parse/beacon.rs`, `parse_beacon`).
 
 On a joined link a received frame reaches the stack only from the access point, protected and above the replay counter; fragments and A-MSDUs are dropped (`userland/nonos_wifi_core/src/station/receive.rs:47-61`, `RxDrop`).
 
 ## What a join answers
 
-The panel turns the driver's code into one line with `join_text` (`userland/nonos_wifi_client/src/driver/join_text.rs:15-36`).
+The panel turns the code of the driver into one line with `join_text` (`userland/nonos_wifi_client/src/driver/join_text.rs:15-36`).
 
 | Code | Panel text |
 |---|---|
@@ -33,10 +33,10 @@ The panel turns the driver's code into one line with `join_text` (`userland/nono
 | -5 | `The access point refused the association` |
 | -6 | `The handshake did not finish; check the passphrase` |
 | -7 | `Saved as WPA3, but the network now offers only WPA2; not joined` |
-| -8 | `The network's security is not supported (open, TKIP or Enterprise)` |
+| -8 | `The network security is not supported (open, TKIP or Enterprise)` |
 | -9 | `A passphrase is 8 to 63 characters, or 64 hex digits` |
 | -10 | `WPA3: the access point did not accept the password` |
-| -11 | `The handshake did not match the network's beacon; not joined` |
+| -11 | `The handshake did not match the beacon of the network; not joined` |
 | -12 | `No randomness for the handshake; not joined` |
 | -38 | `This driver cannot join networks yet`, the code `CANNOT_JOIN` |
 | -101 | `The driver did not answer`, the code `NO_REPLY` |

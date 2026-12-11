@@ -28,7 +28,7 @@ The capsule claims the function through the [hardware broker](../../overview/glo
 
 It then resets the controller (CC.EN to 0), programs the admin queue, and enables it with the CC that `cc_value` computes from CAP alone (`userland/capsule_driver_nvme/src/admin/cc_value.rs:33-47`): the NVM command set, round robin arbitration, 64-byte submission and 16-byte completion entries, and CC.MPS at MPSMIN. A controller whose CAP.CSS lacks the NVM command set is refused as `NoNvmCommandSet`. One whose smallest memory page is larger than the 4 KiB the driver builds its queues and PRPs in is refused as `UnsupportedPageSize` (`DRIVER_PAGE_SHIFT`, `userland/capsule_driver_nvme/src/constants/page.rs`). After the enable it sends Identify Controller, then SET FEATURES Number of Queues and the host memory buffer, then Identify Namespace, reads the SMART health log and creates one I/O queue pair (`userland/capsule_driver_nvme/src/setup/sequence/after_enable.rs:29-58`, `after_enable`). Only then does it serve block requests. A drive that refuses the SMART health log leaves a zeroed snapshot and is served all the same (`userland/capsule_driver_nvme/src/setup/sequence/served.rs:44-55`, `SmartHealth::unread`).
 
-Every completion is polled. MSI-X is asked for but not needed: a refused bind leaves the driver polling, and the driver then sets INTMS so the controller's pin and MSI interrupts stay masked (`userland/capsule_driver_nvme/src/setup/irq.rs:23-46`, `mask_unbound`).
+Every completion is polled. MSI-X is asked for but not needed: a refused bind leaves the driver polling, and the driver then sets INTMS so the controller pin and MSI interrupts stay masked (`userland/capsule_driver_nvme/src/setup/irq.rs:23-46`, `mask_unbound`).
 
 ## NVMe versions
 
@@ -42,7 +42,7 @@ One namespace is served per controller: the first active NSID the list names. It
 - FLBAS selects a format the namespace has;
 - that format carries no metadata;
 - its block size is 512 or 4096 bytes;
-- the controller's MDTS lets one command move at least one block.
+- the MDTS of the controller lets one command move at least one block.
 
 Otherwise the controller is still served for identify and health, and read and write requests answer `E_NODEV` (`userland/capsule_driver_nvme/src/server/handlers/read.rs:28-31`, `E_NODEV`). The kernel addresses 512-byte sectors and maps them onto a 4096-byte namespace itself; see [Storage drivers](README.md#sector-sizes).
 
@@ -53,13 +53,13 @@ Otherwise the controller is still served for identify and health, and read and w
 - One command moves at most 64 sectors of 512 bytes, the 32 KiB data buffer (`userland/capsule_driver_nvme/src/nvm/constants.rs:22-24`, `MAX_SECTORS`, `DATA_BYTES`). A smaller MDTS lowers that, and MDTS 0 means the whole buffer (`userland/capsule_driver_nvme/src/nvm/geometry/transfer.rs:21-37`, `max_transfer_bytes`).
 - A transfer of more than two 4 KiB pages uses a PRP list (`userland/capsule_driver_nvme/src/nvm/prp.rs:20-35`, `build_prp`).
 - Every queue, PRP list, data buffer and host memory buffer piece is one broker DMA grant, taken only when it is as long as asked and starts on a page on both sides; any other grant is given straight back as `DmaGrantShort`, which fails the attempt for a queue or buffer and ends the host memory buffer at the pieces already mapped (`userland/capsule_driver_nvme/src/dma/region.rs`, `DmaRegion::map`).
-- The kernel's client cuts larger requests into commands of that size (`src/hardware/nvme_capsule/client/write_blocks.rs:47-52`, `chunks`).
+- The client of the kernel cuts larger requests into commands of that size (`src/hardware/nvme_capsule/client/write_blocks.rs:47-52`, `chunks`).
 
 ## Host memory buffer
 
 A DRAM-less SSD keeps its mapping tables in host memory when the host offers some. The driver offers what Identify Controller asks for (`userland/capsule_driver_nvme/src/admin/hmb/ask.rs:20-31`, `HmbAsk`):
 
-- the preferred size up to 64 MiB, raised to the controller's minimum when that is larger, and never more than 128 MiB (`userland/capsule_driver_nvme/src/admin/hmb/plan.rs:24-27`, `BUDGET_PAGES`, `CEILING_PAGES`);
+- the preferred size up to 64 MiB, raised to the minimum of the controller when that is larger, and never more than 128 MiB (`userland/capsule_driver_nvme/src/admin/hmb/plan.rs:24-27`, `BUDGET_PAGES`, `CEILING_PAGES`);
 - in pieces of at most 4 MiB, each one broker DMA map, and at most 256 pieces, as many as one 4 KiB page of descriptors names (`userland/capsule_driver_nvme/src/admin/hmb/plan.rs:28-31`, `MAX_CHUNK_PAGES`, `MAX_DESCRIPTORS`);
 - nothing when the controller asks for none, needs more than 128 MiB, or wants pieces larger than 4 MiB (`userland/capsule_driver_nvme/src/admin/hmb/plan.rs:51-57`, `plan`).
 
@@ -75,7 +75,7 @@ SET FEATURES Host Memory Buffer gets 30 s, because a controller may copy its tab
 | SET FEATURES Host Memory Buffer | 30 s | `ENABLE_TIMEOUT_MS` in `userland/capsule_driver_nvme/src/admin/hmb/budget.rs:22-26` |
 | A read, write or flush | 30 s | `COMPLETION_TIMEOUT_MS` in `userland/capsule_driver_nvme/src/nvm/constants.rs:26-29` |
 
-A completion wait reads the clock once every 1024 polls, so the loop makes no system call per poll (`userland/capsule_driver_nvme/src/admin/completion_wait.rs:22-24`, `DEADLINE_CHECK_SPINS`). A command that completes within those polls never sleeps; past them an admin command's wait idles a millisecond before each look at the clock, and an I/O wait parks on its MSI-X vector or yields (`userland/capsule_driver_nvme/src/admin/queue/wait_ms.rs`, `userland/capsule_driver_nvme/src/nvm/park.rs`). The CSTS waits, for ready, for disabled, before the reset clears CC.EN and for shutdown, idle a millisecond after every read that says wait, so a controller that takes all of CAP.TO costs wakeups, not a core (`userland/capsule_driver_nvme/src/clock/mod.rs`, `idle`). A CSTS that reads all ones, a device gone from the bus, ends a wait at once, and CSTS.CFS ends the enable wait (`userland/capsule_driver_nvme/src/admin/ready_step.rs:53-75`, `ready_step`). A completion entry is taken only when its phase tag, queue id and command id all match the command, and any other entry is consumed while the wait goes on (`userland/capsule_driver_nvme/src/admin/completion_wait.rs:48-92`, `wait_noting_foreign`). A read or write whose wait ran out is waited out before the data buffer is used again, so a late completion cannot land under the next request (`userland/capsule_driver_nvme/src/nvm/wait.rs:41-53`, `settle`).
+A completion wait reads the clock once every 1024 polls, so the loop makes no system call per poll (`userland/capsule_driver_nvme/src/admin/completion_wait.rs:22-24`, `DEADLINE_CHECK_SPINS`). A command that completes within those polls never sleeps; past them the wait of an admin command idles a millisecond before each look at the clock, and an I/O wait parks on its MSI-X vector or yields (`userland/capsule_driver_nvme/src/admin/queue/wait_ms.rs`, `userland/capsule_driver_nvme/src/nvm/park.rs`). The CSTS waits, for ready, for disabled, before the reset clears CC.EN and for shutdown, idle a millisecond after every read that says wait, so a controller that takes all of CAP.TO costs wakeups, not a core (`userland/capsule_driver_nvme/src/clock/mod.rs`, `idle`). A CSTS that reads all ones, a device gone from the bus, ends a wait at once, and CSTS.CFS ends the enable wait (`userland/capsule_driver_nvme/src/admin/ready_step.rs:53-75`, `ready_step`). A completion entry is taken only when its phase tag, queue id and command id all match the command, and any other entry is consumed while the wait goes on (`userland/capsule_driver_nvme/src/admin/completion_wait.rs:48-92`, `wait_noting_foreign`). A read or write whose wait ran out is waited out before the data buffer is used again, so a late completion cannot land under the next request (`userland/capsule_driver_nvme/src/nvm/wait.rs:41-53`, `settle`).
 
 ## Operations and access
 
@@ -91,9 +91,9 @@ The capsule serves `driver.nvme0` on service [endpoint](../../overview/glossary-
 | `OP_CAPACITY` | the namespace size in LBAs |
 | `OP_READ_BLOCKS`, `OP_WRITE_BLOCKS`, `OP_FLUSH` | block I/O |
 
-Every operation but the health check answers only the kernel's own client and a sender holding `StoreWrite`; see [Storage drivers](README.md#who-may-read-and-write-a-disk).
+Every operation but the health check answers only the client of the kernel and a sender holding `StoreWrite`; see [Storage drivers](README.md#who-may-read-and-write-a-disk).
 
-The capsule holds the [capabilities](../../overview/glossary-boot-root-record.md#capability) IPC, Memory, Driver, DeviceEnum, Mmio, Irq and Dma, the word 0xF8018 (`userland/capsule_driver_nvme/Capsule.mk:15-16`, `CAPSULE_REQUIRED_CAPS`). A kernel compiled with `capsule-serial-debug` also grants Debug, 0x100, and only then do the capsule's own lines reach the [serial console](../../overview/glossary-rollback-index.md#serial-console): each controller it saw, each admin command that failed with its status, and why a namespace got no I/O queue (`userland/capsule_driver_nvme/Capsule.mk:17-21`, `CAPSULE_OPTIONAL_CAPS`). The standard, qemu and dev profiles compile that feature in; the hardened and air-gapped profiles do not (`tools/nix/config.nix:60-62`, `debugFeatures`).
+The capsule holds the [capabilities](../../overview/glossary-boot-root-record.md#capability) IPC, Memory, Driver, DeviceEnum, Mmio, Irq and Dma, the word 0xF8018 (`userland/capsule_driver_nvme/Capsule.mk:15-16`, `CAPSULE_REQUIRED_CAPS`). A kernel compiled with `capsule-serial-debug` also grants Debug, 0x100, and only then do the lines of the capsule reach the [serial console](../../overview/glossary-rollback-index.md#serial-console): each controller it saw, each admin command that failed with its status, and why a namespace got no I/O queue (`userland/capsule_driver_nvme/Capsule.mk:17-21`, `CAPSULE_OPTIONAL_CAPS`). The standard, qemu and dev profiles compile that feature in; the hardened and air-gapped profiles do not (`tools/nix/config.nix:60-62`, `debugFeatures`).
 
 ## When it gives up
 
@@ -101,7 +101,7 @@ On a machine whose inventory shows no NVMe controller the kernel does not start 
 
 ## How it was verified
 
-`userland/nvme_proofs` is the [proof crate](../../overview/glossary-peer-list.md#proof-crate). It runs the driver's parsers, completion waits, readiness steps, namespace geometry, host memory buffer plan and controller choice on the host against scripted and hostile controllers: 81 tests pass on this commit. The register and DMA accesses themselves are not part of the proofs.
+`userland/nvme_proofs` is the [proof crate](../../overview/glossary-peer-list.md#proof-crate). It runs the driver parsers, completion waits, readiness steps, namespace geometry, host memory buffer plan and controller choice on the host against scripted and hostile controllers: 81 tests pass on this commit. The register and DMA accesses themselves are not part of the proofs.
 
 Under QEMU, the install target is a blank 8 GiB NVMe disk, `-device nvme,drive=tgt,serial=NONOS-TARGET` (`tools/nonos_qemu/machine.py:61-77`, `disks`; `tools/nonos_qemu/machine.py:23`, `INSTALL_TARGET_GB`). From a checkout with a sealed image, the first command boots the image beside that disk and the second boots the disk the installer wrote, alone. Both run `nix run .#qemu` with a software TPM, passing `--install-target` or `--installed` in `QEMU_ARGS` (`Makefile:80-86`). The `make nonos-mk-run-install` target attaches the same disk (`mk/40-run.mk:463-464`, `INSTALL_TARGET_IMG`).
 

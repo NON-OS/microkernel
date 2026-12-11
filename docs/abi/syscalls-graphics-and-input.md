@@ -22,17 +22,17 @@ layouts match `abi/wire.toml`.
 | `stride` | 8 | `u32` | Row stride |
 | `format` | 12 | `u32` | Pixel format; `FMT_ARGB8888`, 1, is the only one |
 | `byte_len` | 16 | `u64` | Bytes of backing memory |
-| `base_va` | 24 | `u64` | Page-aligned start of the caller's own writable memory |
+| `base_va` | 24 | `u64` | Page-aligned start of the writable memory of the caller |
 | `flags` | 32 | `u64` | Flags word |
 | `owner_pid` | 40 | `u32` | Written by `MSAT`: the process that registered the surface (`descriptor` in `src/kernel_core/surface_registry/share/descriptor.rs`) |
-| `writable` | 44 | `u32` | Written by `MSAT`: 1 when the caller's view is writable, 0 when read-only (`attach_surface` in `src/kernel_core/surface_registry/share/attach_surface.rs`) |
+| `writable` | 44 | `u32` | Written by `MSAT`: 1 when the view of the caller is writable, 0 when read-only (`attach_surface` in `src/kernel_core/surface_registry/share/attach_surface.rs`) |
 
 ### `InputEvent`, 32 bytes
 
 | Field | Offset | Type | Meaning |
 |---|---|---|---|
 | `kind` | 0 | `u16` | 0 key down, 1 key up, 2 relative pointer, 3 absolute pointer, 4 wheel, 5 button down, 6 button up, 7 touch |
-| `flags` | 2 | `u16` | Bits 0 to 7, the modifiers the poster set; bits 8 to 13, the source the kernel writes over the poster's; bits 14 and 15, a Bluetooth bond's marks the Bluetooth capsule sets; input_router clears bits 8 to 15 before an app sees the event |
+| `flags` | 2 | `u16` | Bits 0 to 7, the modifiers the poster set; bits 8 to 13, the source the kernel writes over those of the poster; bits 14 and 15, a Bluetooth bond marks the Bluetooth capsule sets; input_router clears bits 8 to 15 before an app sees the event |
 | `code` | 4 | `u32` | Key or button code |
 | `x` | 8 | `i32` | Position |
 | `y` | 12 | `i32` | Position |
@@ -52,7 +52,7 @@ the kinds are the `INPUT_KIND_KEY_DOWN` to `INPUT_KIND_TOUCH` constants of
   in [Broker](broker.md) and [IPC](ipc.md) are read from the handlers.
 - When no microkernel group handles a number, `route_tail` returns -1, which
   reads as `EPERM` (`src/syscall/microkernel/dispatch/route.rs:52-68`). The
-  router's own default, `util::errno` with 38, is `ENOSYS`
+  the default of the router, `util::errno` with 38, is `ENOSYS`
   (`src/syscall/dispatch/router/dispatch_fn.rs:58`). Neither is reached by a
   number in `REGISTRY` at this commit; `scripts/check_syscall_abi.py` checks
   that every published call reaches a handler.

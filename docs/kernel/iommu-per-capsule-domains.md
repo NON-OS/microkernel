@@ -20,7 +20,7 @@ flowchart TD
     S -->|yes| X[claim refused, EPERM]
     S -->|no| A{attach_device}
     A -->|fails| X
-    A -->|ok| D[device in the capsule's domain]
+    A -->|ok| D[device in the domain of the capsule]
 ```
 
 - If `translates` says no unit in service covers the device, the claim is
@@ -33,7 +33,7 @@ flowchart TD
   `nonos-dev-unremapped-interrupts` (`admit` in
   `src/hardware/broker/confine/interrupts.rs`).
 - If a unit covers it, the device leaves the blocked domain, or its reserved
-  one, and `attach_device` puts it in the capsule's domain
+  one, and `attach_device` puts it in the capsule domain
   (`src/hardware/broker/confine/join.rs`).
 - Drives behind one VMD share a requester id; one capsule may hold several of
   them, and a second capsule is refused the shared id with `Refused`
@@ -44,10 +44,10 @@ flowchart TD
   under the development opt-in.
 
 A DMA [grant](../overview/glossary-dma-pool.md#grant) in a confined domain is mapped with
-`IommuProtection::READ_WRITE` at an I/O virtual address from the capsule's own
+`IommuProtection::READ_WRITE` at an I/O virtual address from the capsule
 range (`src/hardware/broker/confine/map.rs:22-50`). When the capsule releases
 the device, `detach` puts it back to denied, not to the identity domain, and the
-domain goes with the capsule's last device
+domain goes with the last device of the capsule
 (`src/hardware/broker/confine/detach.rs:21-46`).
 
 ## When remapping is not in service
@@ -67,7 +67,7 @@ AMD-Vi backend, since `microkernel-core` carries `nonos-iommu-amdvi`
 With no unit in service at all, a boot takes the no-IOMMU posture when its image
 carries `nonos-dma-unconfined-posture`, which the standard, qemu and dev
 profiles do, the boot is not Hardened or Air-Gapped, and the person has allowed
-it. The consent is the boot menu's Device memory entry: Enter switches it, the
+it. The consent is the Device memory entry of the boot menu: Enter switches it, the
 loader keeps it in the `NonosDmaConsent` firmware variable, non-volatile and
 readable and writable only while boot services run, and hands it over as the
 `DMA_CONSENT` handoff flag (`nonos-bootloader/src/boot_entry/vars.rs`,
@@ -83,7 +83,7 @@ firmware or to allow Device memory in the boot menu (NKA-2026-030). A Hardened
 or Air-Gapped boot prints `[IOMMU] posture=refused` and stops. A
 boot under QEMU with no IOMMU shows the posture line and `device DMA not
 confined by hardware` on the splash
-(`docs/release-evidence/0.9.3/gpu-469dddb58-no-iommu/`).
+(`docs/release-evidence/0.9.3/gpu-no-iommu-1/`).
 
 Under the posture or the development opt-in the device then reaches all of memory, and the
 kernel counts it instead of hiding it. Each DMA grant made without a confining domain adds one to the count

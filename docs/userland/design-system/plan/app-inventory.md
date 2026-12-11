@@ -1,6 +1,6 @@
 # App inventory: what each app still draws itself
 
-Measured on `feat/toolkit-design-system` at `25d8f1177`. Paths are under each app's `src/`.
+Measured on `feat/toolkit-design-system`. Paths are under each app `src/`.
 
 **Content** is drawing only that app does, such as a board, a document, a chart, terminal text or
 album art. It stays private. Everything else moves to a shared widget, from version 1 or from
@@ -10,13 +10,13 @@ album art. It stays private. Everything else moves to a shared widget, from vers
 whose `chrome_pill` users took `Button` and `NavItem`, and whose chips took `Pill`; and Process
 Manager, whose tables and matrix are `Table`, findings `Row`s with a toned `Pill`, and help and
 inspector `Card`s and `Row`s. Its overview authority card and status strip stay its own. The
-Audio player's kit is gone for Button, Card, Pill, Row, Slider, Switch, Tabs and Progress; it
-keeps its signed `Rect` and metrics, its glow and the round play disc. The Video player's kit and
+The kit of Audio player is gone for Button, Card, Pill, Row, Slider, Switch, Tabs and Progress; it
+keeps its signed `Rect` and metrics, its glow and the round play disc. The Video player kit and
 painters are gone for Field, Pill, Progress, Slider, Scrollbar, SectionHeader, NavItem, Card,
 Table and Tabs; it keeps the poster, the frame and its glyphs. Phase 12 is done. mdview keeps
 `layout/wrap.rs` and its metrics: they lay out rich text, spans in two faces, styled blocks and
 code, which `text::wrap` over one plain string does not; so it is content, and phase 11 is done. Their rows below record what each replaced.
-Calculator's rail took `NavItem`, not `Row`, to keep its mode icons.
+The rail of Calculator took `NavItem`, not `Row`, to keep its mode icons.
 
 | App | Replace with shared widgets | Drop | Keeps as content |
 |---|---|---|---|

@@ -1,6 +1,6 @@
 # kernel_core
 
-`src/kernel_core/` is the microkernel's core: it owns the ordered bring-up that runs after the handoff is accepted, the transition into userspace, the spawn path that turns a verified capsule image into a process, and the shared-surface registry through which the framebuffer and input are handed to capsules. It is where "the kernel starts running the system" lives.
+`src/kernel_core/` is the core of the microkernel: it owns the ordered bring-up that runs after the handoff is accepted, the transition into userspace, the spawn path that turns a verified capsule image into a process, and the shared-surface registry through which the framebuffer and input are handed to capsules. It is where "the kernel starts running the system" lives.
 
 Two functions are the spine. `microkernel_init` runs the staged init pipeline once; `microkernel_main` never returns: it creates the init process and enters userspace. Both are called from `kernel_entry` in `src/nonos_main.rs` after [boot](boot.md) produces the `KernelHandoff`.
 
@@ -24,7 +24,7 @@ flowchart TB
     cp --> ri["userspace::run_init()"]
 ```
 
-`microkernel_init` walks the stages in a fixed order: boot entropy first, then the architecture's memory and framebuffer, firmware tables, the core services (the scheduler and the boot CPU's SMP state), the VM and memory protections, extended CPU state and the crypto self-test, the platform baseline, the process runtime, and finally the other CPUs. `microkernel_main` then refuses an unchecked install or loader, waits briefly, creates the `init` process and calls `userspace::run_init`, which starts the capsules and never comes back.
+`microkernel_init` walks the stages in a fixed order: boot entropy first, then the architecture memory and framebuffer, firmware tables, the core services (the scheduler and the boot CPU SMP state), the VM and memory protections, extended CPU state and the crypto self-test, the platform baseline, the process runtime, and finally the other CPUs. `microkernel_main` then refuses an unchecked install or loader, waits briefly, creates the `init` process and calls `userspace::run_init`, which starts the capsules and never comes back.
 
 ## The subtree
 

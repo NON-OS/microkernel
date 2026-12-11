@@ -4,14 +4,14 @@
 the network, storage or devices right now, and on whose signature. It is a
 Terminal built-in (`userland/capsule_terminal/src/command/builtin/audit/`).
 
-Every word it prints comes from the kernel, not from any capsule's account of
+Every word it prints comes from the kernel, not from any capsule account of
 itself: the process table (`MkProcStat`) for names, and the attestation registry
-(`MkAttestEntries`) for each capsule's capability mask and signer, the same
+(`MkAttestEntries`) for each capsule capability mask and signer, the same
 entries `receipt` lists and a TPM-signed attestation folds.
 
 ## Reading the table
 
-The ACPI capsule's row on a standard image, as its spawn site requests it
+The row of the ACPI capsule on a standard image, as its spawn site requests it
 (`src/userspace/capsule_acpi/spawn.rs`); its pid differs per boot:
 
 ```
@@ -32,18 +32,18 @@ audit v2
   accepts for starting a capsule whose manifest grants more than the starter
   holds (`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/bound.rs`).
   `SpawnBroker` does not open it.
-- `Admin`, `Hardware` and `DeviceEnum` open none of the four: the kernel's
+- `Admin`, `Hardware` and `DeviceEnum` open none of the four: the kernel
   checks take their own capability.
 - `signed by`: who signed the ceiling the kernel recorded when the spawn gate
   admitted the capsule: `vendor`, `publisher`, or `developer` for a key enrolled
   on this machine.
-- A process the registry does not list reads `not in the kernel's registry: no
+- A process the registry does not list reads `not in the registry of the kernel: no
   signed ceiling recorded`, and its reach is not counted.
-- `; debug withheld (holds InputSource)` after the capabilities: the kernel's
+- `; debug withheld (holds InputSource)` after the capabilities: the kernel
   spawn gate withheld the `Debug` its manifest offered, because it holds
   `InputSource`, `Keyring`, `DeviceSecret` or `InputConsumer` and this is not
-  the dev image. The missing bit is the gate's, not a change to the signed
-  manifest. The process table says so (`MkProcStat`'s `flags`, bit 0), and
+  the dev image. The missing bit is the gate, not a change to the signed
+  manifest. The process table says so (`MkProcStat` `flags`, bit 0), and
   `receipt` prints the same note.
 
 Under the table, one line per column counts the capsules that reach it, of those
@@ -60,7 +60,7 @@ The same capsule; the measurement is the first six bytes of its own, in hex:
 ```
 audit v2
 acpi, pid 7
-  authority  its signed manifest's ceiling, signed by vendor, measurement <12 hex digits>
+  authority  the ceiling of its signed manifest, signed by vendor, measurement <12 hex digits>
   network    no
   storage    no
   devices*   YES, through Driver, Irq
@@ -78,11 +78,11 @@ The first line is always `audit v2` (v1, without the `launch` column, was
 never released). A script that reads the table should check
 it and refuse any other. In v2:
 
-- the heading's columns start at character 2 (`pid`), 7 (`name`), 29
+- the columns of the heading start at character 2 (`pid`), 7 (`name`), 29
   (`network`), 38 (`storage`), 47 (`devices*`), 56 (`launch`), 65 (`signed
   by`) and 76 (`capabilities`); `pid` is right-aligned in five places; a name longer than 20
   characters is cut;
-- a reach cell is `YES` or `no`; capabilities are the kernel's names, joined by
+- a reach cell is `YES` or `no`; capabilities are the names of the kernel, joined by
   `, `, in bit order, and a bit this build has no name for prints as `unknown
   bit N`, never dropped (so do `receipt` and `capsules`);
 - a row the gate withheld `Debug` from ends `; debug withheld (holds <names>)`;
@@ -100,7 +100,7 @@ A change to any of these is v3.
 | `audit: unexpected <word>; usage: ...` | any other word after `audit` |
 | `audit: the kernel did not hand over its registry` | `MkAttestEntries` refused |
 | `audit: the kernel did not hand over its process table` | `MkProcStat` answered nothing |
-| `audit: the kernel's registry is not whole entries; refused` | the registry's length is not a multiple of its 45-byte entry, so this build and the kernel disagree |
+| `audit: the registry of the kernel is not whole entries; refused` | the length of the registry is not a multiple of its 45-byte entry, so this build and the kernel disagree |
 | `audit: no running capsule has that name; ...` | `--agent` named no running process |
 
 ## What it does not show
@@ -112,7 +112,7 @@ A change to any of these is v3.
 ## How this is checked
 
 `exposure_proofs` runs the shipping sources on the host: every verdict against
-the kernel's own capability bits, the join over seeded and hostile tables
+the capability bits of the kernel, the join over seeded and hostile tables
 (registries of any length, names of any bytes), the v2 heading and refusals, and
 the About and attest holder checks ([What a running machine shows about
 itself](../security/checking-the-claims-what-a-running.md)).

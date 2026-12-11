@@ -4,7 +4,7 @@ Status: proposal. Nothing here is built, deployed or scheduled.
 
 ## The idea in one paragraph
 
-On most systems, "this program only touched what it said it would" is a vendor's promise. On NØNOS it is
+On most systems, "this program only touched what it said it would" is the promise of a vendor. On NØNOS it is
 a fact the kernel enforces, records and can have a TPM sign. A boxed run is sealed into a 240-byte record
 (`src/process/foreign/seal/record.rs`), an AgentProof receipt carries that record under a TPM quote of a
 measured release kernel (`docs/agentproof/receipt.md`), a STARK can show that no call outside the declared
@@ -50,28 +50,28 @@ and a chunk that fails its hash is disputable (`userland/nonos_nox_chunks`). A p
 correctly yet fails verification needs one addition: a dispute path whose evidence is the failing
 verification, judged off chain under a bonded arbiter, or on chain once a verifier contract is affordable.
 
-**The limit.** This is only for statements whose witness the buyer can hand over. A capsule's bytes are
+**The limit.** This is only for statements whose witness the buyer can hand over. The bytes of a capsule are
 public, so trailers qualify. A private Shield spend does not: handing its witness to a stranger gives
-away the payment's privacy, so Shield spends stay on the buyer's own machine.
+away the privacy of the payment, so Shield spends stay on the machine of the buyer.
 
 ### 2. Attested sessions
 
-**The good.** Time on someone else's NØNOS machine, over nsh/1, priced per `second`.
+**The good.** Time on someone else NØNOS machine, over nsh/1, priced per `second`.
 
 **Why NØNOS.** The nsh client checks the host before it sends any credential: a NONOSATT v5 document,
-a TPM quote, the release's PCRs, PCR 4's event rules, and an IOMMU that was enforcing
+a TPM quote, the PCRs of the release, PCR 4 event rules, and an IOMMU that was enforcing
 (`docs/nsh/nsh-v1-attest.md`, `userland/nsh_attest`). The session runs under a role grant that names
 what it may do (`docs/nsh/nsh-v1-roles.md`). The host signs a chained session record that can be
 checked offline (`docs/nsh/nsh-v1-record.md`). A live session keeps nothing after power-off. A rented
 Linux VPS offers none of this.
 
-**Payment.** The buyer's meter opens a prefunded channel to the host's payee and signs a cumulative
+**Payment.** the meter of the buyer opens a prefunded channel to the payee of the host and signs a cumulative
 voucher each minute. The host keeps serving while vouchers keep arriving and stops when they stop. The
 signed session record is the evidence if the two disagree about time served.
 
 **What is missing.**
 - A payee side for vouchers. Today the meter is the payer and settles its own vouchers through
-  `nox_settle`'s DRAIN path (`userland/capsule_payment/README.md`). A host needs to receive, check and
+  `nox_settle` DRAIN path (`userland/capsule_payment/README.md`). A host needs to receive, check and
   later redeem them.
 - A listing type in `ListingRegistry` and `marketplace_abi` for a host.
 - A way for a buyer to choose among hosts without learning who they are (see *Seller identity* below).
@@ -98,7 +98,7 @@ An isolation STARK can be added to show that no call outside the declared set su
 revealing counts (`userland/isolation_stark`).
 
 **What is missing, and is required before this can be sold.**
-- **The receipt does not bind the job's input or output.** The NFSR record holds the supervisor, the
+- **The receipt does not bind the job input or output.** The NFSR record holds the supervisor, the
   app_id, a trace digest and a histogram commitment (`src/process/foreign/seal/record.rs`). `MkSealNote`
   admits only the APP_ID and DIAG slots (`src/process/foreign/seal/sys_note.rs:34`). A seller could run
   the right program on the wrong input and still produce a valid receipt. A receipt v1 needs a job slot
@@ -112,7 +112,7 @@ revealing counts (`userland/isolation_stark`).
   either EK certificate validation or the anonymous device proof against a registry of enrolled devices.
 - **Confidentiality against the operator is not offered.** The box confines the program. It does not
   confine the person who owns the hardware, who can read memory with physical access (adversary A3 in
-  the audit's threat model). The listing must say so, and buyers with secret inputs should not use it.
+  the audit threat model). The listing must say so, and buyers with secret inputs should not use it.
 
 ## Seller identity
 
@@ -126,7 +126,7 @@ worked through in [nox-marketplace-seller-enrollment.md](nox-marketplace-seller-
 
 ## What NOX does here
 
-- **The settlement asset** for channels and escrow. The suite's contracts must be fee exempt, because
+- **The settlement asset** for channels and escrow. The contracts of the suite must be fee exempt, because
   NOX takes up to 300 bps on transfer between non-exempt parties (`userland/nonos_nox_config/README.md`).
   The settle capsule already refuses a contract that is not (`userland/capsule_nox_settle/README.md`).
 - **The bond asset.** Sellers of sessions and sealed runs post a ListingBond. A receipt that fails
@@ -138,16 +138,16 @@ This proposal adds no emissions, no staking yield and no governance role for the
 
 ## Why the kernel work comes first
 
-Every guarantee above is the kernel's. NKA-2026-020 shows an enrolled capsule writing across a physical
+Every guarantee above is that of the kernel. NKA-2026-020 shows an enrolled capsule writing across a physical
 frame boundary from the in-kernel ELF relocator. As the owner reports it, the write reaches a forged
 page-table entry. A capsule with that primitive can rewrite the seal record, the registry and the
 histogram, and every receipt it touches would still verify. A market that sells receipts sells the
-kernel's TCB. The TCB reduction under way in this initiative is the precondition for this market. It
+the TCB of kernel. The TCB reduction under way in this initiative is the precondition for this market. It
 cannot ship in parallel.
 
 ## Order of work
 
-1. **Precondition.** NKA-2026-020 and the rest of the audit's kernel findings fixed. ELF parsing and
+1. **Precondition.** NKA-2026-020 and the rest of the kernel findings of the audit fixed. ELF parsing and
    relocation out of ring 0. The contract suite redeployed with the listing kinds below in mind.
 2. **Proof work.** It is the smallest trust surface, because proofs check themselves. It needs escrow, a
    proof listing type and the verification-dispute path.
@@ -164,16 +164,16 @@ cannot ship in parallel.
 ## Risks and open questions
 
 - **Demand.** No evidence yet that people will pay for any of these. The cheapest test is proof work for
-  the project's own publishers, before any public listing.
-- **Law.** Selling compute and software for a token raises questions about the marketplace operator's
+  the publishers of the project, before any public listing.
+- **Law.** Selling compute and software for a token raises questions about the marketplace operator
   obligations in each jurisdiction. This needs legal review before anything is listed.
 - **Token control.** The mainnet NOX contract lets a Safe change the transfer fee and blacklist
   addresses (`userland/nonos_nox_config/README.md`). Every buyer and seller is exposed to that, and the
-  market's documentation must say so.
+  the documentation of the market must say so.
 - **Dispute judging.** Escrow can judge a chunk that fails its hash. It cannot judge "the proof does not
   verify" or "the receipt is invalid" on chain at an acceptable gas cost. Who arbitrates those, and how
   they are bonded, is open.
-- **RPC linkability.** Settle's reads share net.anon's circuits, so an RPC operator can link what one
+- **RPC linkability.** the reads of Settle share the circuits of the net.anon, so an RPC operator can link what one
   device reads (`userland/capsule_nox_settle/README.md`). The market inherits this.
 - **Pricing unit.** NOX only, or NOX with a stable unit beside it. The fee on transfer and price
   volatility both bear on whether sellers will quote in NOX.
@@ -183,7 +183,7 @@ cannot ship in parallel.
 The redeployed suite carries the extension points for every listing kind
 now, even where a kind is switched on later. Redeploying a second time costs more than these extension points do.
 
-- **Listings name a kind and a unit.** The catalogue's commerce block already carries payee, bond id,
+- **Listings name a kind and a unit.** the commerce block of the catalogue already carries payee, bond id,
   unit, unit price, price kind, settle mode and proof kind (`userland/marketplace_abi/README.md`, schema
   3). Units are 32-byte tags (`userland/nonos_nox_config/src/units.rs`), so a new kind adds a tag
   without changing the format. ListingRegistry should store the kind and unit tags as given, and refuse
@@ -191,7 +191,7 @@ now, even where a kind is switched on later. Redeploying a second time costs mor
 - **Activation is per kind.** Each kind starts inactive. Activating one binds it, once and permanently,
   to the dispute judge it uses. Proof work activates first; sessions and sealed runs stay inactive until
   their gaps above are closed.
-- **Escrow takes a dispute judge per kind.** Today's chunk-hash dispute is one judge. A proof-verification
+- **Escrow takes a dispute judge per kind.** The current chunk-hash dispute is one judge. A proof-verification
   judge and a receipt judge plug into the same interface later, without moving the escrow.
 - **ProofAnchor anchors several kinds of root.** Proofs, receipts and seller-registry roots
   ([seller enrollment](nox-marketplace-seller-enrollment.md)) each get a kind tag.
@@ -203,7 +203,7 @@ now, even where a kind is switched on later. Redeploying a second time costs mor
 Date: 2026-11-23.
 
 1. **First listing kind: proof work.** Sealed runs do not go live until two gaps are closed: the
-   receipt's binding of job input and output, and the stranger-receipt forgery gap.
+   receipt binding of job input and output, and the stranger-receipt forgery gap.
 2. **Seller enrollment** gets its own design pass, which must not block proof work:
    [nox-marketplace-seller-enrollment.md](nox-marketplace-seller-enrollment.md). It records its own
    decisions.

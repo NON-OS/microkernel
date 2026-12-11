@@ -5,7 +5,7 @@ Part of [Broker API](broker-api.md).
 ## Configuration space
 
 `mk_pci_config_read(device_id, epoch, offset, width)` returns the value read.
-The broker's `read` accepts widths 1, 2 and 4, aligned, inside the first
+The broker `read` accepts widths 1, 2 and 4, aligned, inside the first
 `CONFIG_LIMIT` (256) bytes (`src/hardware/broker/pci/read.rs:22-48`).
 
 `mk_pci_config_write(device_id, epoch, offset, value)` writes 16 bits, and only
@@ -54,7 +54,7 @@ that starts in one is refused with -1, `WouldExposeMsixTable`
 `src/syscall/microkernel/mmio/errno_map.rs:33`). `mk_mmio_unmap(grant_id)` gives
 a grant back.
 
-Grants land in two windows of every capsule's address space: `USER_MMIO_BASE` to
+Grants land in two windows of the address space of every capsule: `USER_MMIO_BASE` to
 `USER_MMIO_END` for registers and `USER_DMA_BASE` to `USER_DMA_END` for DMA
 buffers (`src/hardware/broker/windows.rs:31-34`). `MkMunmap` and a fixed-address
 `MkMmap` refuse any range that `touches_device_window`, so a generic unmap

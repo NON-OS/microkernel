@@ -8,11 +8,11 @@ device is in [Input drivers](README.md).
 
 The [proof crates](../../overview/glossary-peer-list.md#proof-crate) compile the shipping
 driver source on the host and run it against models of the hardware. Their flake
-checks pass at commit bff12b97:
+checks pass:
 
 | Proof crate | What it holds | Tests |
 |---|---|---|
-| `input_proofs` | PS/2 packets, touchpad decode, gestures, layout tables, the router's routing | 96 |
+| `input_proofs` | PS/2 packets, touchpad decode, gestures, layout tables, the routing of the router | 96 |
 | `ps2_input_proofs` | i8042 presence, bring-up sequence, keyboard and mouse setup | 38 |
 | `i2c_hid_proofs` | touchpad bind, wake, report descriptor, input mode | 51 |
 | `i2c_pci_proofs` | LPSS reset, clocks, id tables, doorbell | 35 |
@@ -30,7 +30,7 @@ The check for `input_proofs` runs its tests without clippy, which the flake
 allows for that crate (`lintNone`, `tools/nix/checks.nix:64`).
 
 The QEMU run target gives the guest its keyboard and mouse through the q35
-machine's i8042, and attaches xHCI on its own (`QEMU_USB`,
+machine i8042, and attaches xHCI on its own (`QEMU_USB`,
 `mk/10-qemu.mk:99-102`).
 
 For the PS/2 keyboard with its layouts, the I2C-HID touchpad on Intel LPSS, the

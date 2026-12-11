@@ -10,7 +10,7 @@ Use the Browser to open web pages and search over the network you choose, and le
 - Init keeps it off on the Safe Mode, Air-Gapped and Recovery [boot profiles](../overview/glossary-amnesic-boot.md#boot-profile).
 - An image built with the `airgapped` [build profile](../overview/glossary-boot-root-record.md#build-profile) does not carry it at all: that profile drops `nonos-capsule-browser` with every other network feature.
 
-The toolbar holds, from the left, Back, Forward, Reload (a Stop cross while a page loads), Home, the address bar, and at the right end the menu button that opens the Browser's own Settings panel. The right end of the address bar always names the network the next request leaves through, for example `Network: Nym mixnet`.
+The toolbar holds, from the left, Back, Forward, Reload (a Stop cross while a page loads), Home, the address bar, and at the right end the menu button that opens the Settings panel of the Browser. The right end of the address bar always names the network the next request leaves through, for example `Network: Nym mixnet`.
 
 ## Open a page or search
 
@@ -27,9 +27,9 @@ Type in the address bar and press `Enter`. What you typed decides what happens:
 
 Searches go to `https://html.duckduckgo.com/html/?q=%s`, the version of DuckDuckGo that works without scripts. The Settings panel shows it as `Search: html.duckduckgo.com`, and nothing changes it. Another scheme typed in the bar, such as `ftp:` or `file:`, is searched for, not opened.
 
-A `.onion` name opens over plain http because the onion circuit already encrypts the stream end to end and proves the service's key, and few certificate authorities sign `.onion` names.
+A `.onion` name opens over plain http because the onion circuit already encrypts the stream end to end and proves the key of the service, and few certificate authorities sign `.onion` names.
 
-While a page loads, Reload turns into a Stop cross, and the page on screen, or the home page, stays until the new page arrives to replace it. The stage a load has reached and its host, `Connecting to`, `Securing`, `Requesting`, `Downloading` or `Rendering`, go to the window's status line, which the page area shows only while it has no page to draw. Short messages, such as the notice when you change network, also show for six seconds in a bubble at the foot of the page, when a page is on screen.
+While a page loads, Reload turns into a Stop cross, and the page on screen, or the home page, stays until the new page arrives to replace it. The stage a load has reached and its host, `Connecting to`, `Securing`, `Requesting`, `Downloading` or `Rendering`, go to the status line of the window, which the page area shows only while it has no page to draw. Short messages, such as the notice when you change network, also show for six seconds in a bubble at the foot of the page, when a page is on screen.
 
 ## Keys
 
@@ -51,13 +51,13 @@ While the page has the keyboard, its scripts hear each key first, and a script t
 - A click on a link opens it in the same window, and a link to another part of the page scrolls there. Links to `javascript:`, `mailto:`, `tel:` or any scheme other than http and https do nothing. Pointing at a link shows its address at the bottom of the page.
 - Text fields, text areas, check boxes, radio buttons, lists and buttons work. A form is sent as a GET or a urlencoded POST. A file field is left out, so nothing can be uploaded, and a form with more than 512 fields is not sent.
 - There are no tabs. Each window is a process of its own, with its own cookies, history and network choice.
-- One process, `app.browser`, starts at boot with the other apps and waits without a window. A window you open is normally a new process, `app.browser.1`, `app.browser.2` or `app.browser.3`, each an [endpoint](../overview/glossary-dma-pool.md#endpoint) declared in the Browser's signed [manifest](../overview/glossary-linux-personality.md#manifest). With all three open, a request for another raises one of them instead.
+- One process, `app.browser`, starts at boot with the other apps and waits without a window. A window you open is normally a new process, `app.browser.1`, `app.browser.2` or `app.browser.3`, each an [endpoint](../overview/glossary-dma-pool.md#endpoint) declared in the Browser signed [manifest](../overview/glossary-linux-personality.md#manifest). With all three open, a request for another raises one of them instead.
 - The dock tile and `Go` then `Browser` raise a Browser window that is already open, and open a new one only when there is none. `Browser` in the Launchpad asks for a new window each time.
 - Closing a window ends its process, and what the process held in memory goes with it. The boot-time `app.browser` process draws a window only when the kernel will not queue a new one; it then goes back to waiting when that window closes, and keeps what it holds in memory.
 
 ## The about: pages
 
-- `about:loads` lists how this window's page loads ended, newest last: the stage each stopped in and why, how long it took, how much arrived, and the network it went over. It keeps the last 60. Open it when a page will not load.
+- `about:loads` lists how the page loads of this window ended, newest last: the stage each stopped in and why, how long it took, how much arrived, and the network it went over. It keeps the last 60. Open it when a page will not load.
 - The same lines go to the [serial console](../overview/glossary-rollback-index.md#serial-console) as `[BROWSER]` lines, but only in an image built with `capsule-serial-debug`, which gives the Browser its optional Debug [capability](../overview/glossary-boot-root-record.md#capability). The `hardened` and `airgapped` build profiles leave it out.
 - `about:engine` is a demo page for the layout and script engines, and every other `about:` name shows it too.
 - Both are served from memory and never touch the network.
@@ -69,7 +69,7 @@ The Browser uses the same three networks as the rest of NONOS: the [Nym mixnet](
 ```mermaid
 flowchart TD
     bar["address bar"] --> about["about: page, served from memory"]
-    bar --> host["each connection's host"]
+    bar --> host["each connection host"]
     host -->|".onion name"| anon["net.anon"]
     host -->|"Nym mixnet chosen"| socks["net.socks5"]
     host -->|"Tor chosen"| anon
@@ -80,14 +80,14 @@ flowchart TD
 
 ### The network a window starts on
 
-A Browser process reads the system's `Default network` once, when it starts, from the [policy store](../overview/glossary-peer-list.md#policy-store). With no value, a value it does not know, or no answer, it starts on Nym. Each new window is a new process, so a window opened after you change `Default network` in [Settings](settings.md) starts on the new network, and a window already open keeps the one it has.
+A Browser process reads the system `Default network` once, when it starts, from the [policy store](../overview/glossary-peer-list.md#policy-store). With no value, a value it does not know, or no answer, it starts on Nym. Each new window is a new process, so a window opened after you change `Default network` in [Settings](settings.md) starts on the new network, and a window already open keeps the one it has.
 
 ### Switch the network for this window
 
 1. Open the menu at the right end of the toolbar. The Settings panel lists the three networks with the chosen one marked, then the proxy row and the search engine.
 2. Click a network. The panel closes and a notice says, for example, `Tor from the next request.`
 
-A page already loading keeps the network it started on, with one exception: once you leave Direct, nothing more of it leaves directly (see No fallback below). While the panel is open, keys do nothing, and a click outside it closes it. The choice lasts as long as the window's process, is written nowhere, and leaves the system default as it was.
+A page already loading keeps the network it started on, with one exception: once you leave Direct, nothing more of it leaves directly (see No fallback below). While the panel is open, keys do nothing, and a click outside it closes it. The choice lasts as long as the process of the window, is written nowhere, and leaves the system default as it was.
 
 ### How each connection leaves
 
@@ -101,7 +101,7 @@ Every connection takes its way from its own host when it opens:
 
 ### No fallback
 
-When the chosen network's service is not running, the page fails and nothing is sent: `The Nym mixnet is chosen, but its service net.socks5 is not running, so nothing was sent.` Nothing is tried over another network. Nothing leaves directly unless the page's network is Direct and Direct is still your choice.
+When the service of the chosen network is not running, the page fails and nothing is sent: `The Nym mixnet is chosen, but its service net.socks5 is not running, so nothing was sent.` Nothing is tried over another network. Nothing leaves directly unless the network of the page is Direct and Direct is still your choice.
 
 The Browser offers one switch of its own. When Nym exits stop answering, or the mixnet does not connect within its wait, the error page carries a link, `Switch to Tor and load this page again`, which points at `about:tor`. The switch lasts until you choose another network in the panel. A page cannot make it for you: the link works only on that error page.
 
@@ -109,10 +109,10 @@ The Browser offers one switch of its own. When Nym exits stop answering, or the 
 ## Your own SOCKS5 proxy
 
 - Type `proxy socks5://host:port` in the address bar and press `Enter`, or click `Set proxy (type host:port)` in the Settings panel, which fills in `proxy socks5://` for you. Type `proxy off`, or click `Turn proxy off`, to clear it.
-- It carries traffic only on Direct: with a proxy set and Direct chosen, connections go to your proxy instead of straight to the site, and the address bar reads `Network: direct, SOCKS5 proxy host:port`. With Nym or Tor chosen it is kept for Direct and carries nothing: a network's own proxy is never stacked on yours.
+- It carries traffic only on Direct: with a proxy set and Direct chosen, connections go to your proxy instead of straight to the site, and the address bar reads `Network: direct, SOCKS5 proxy host:port`. With Nym or Tor chosen it is kept for Direct and carries nothing: the proxy of a network is never stacked on yours.
 - The proxy must take connections without a password: the Browser offers only the no-authentication method. One that asks gets `The SOCKS proxy you set asks for a password, which this browser cannot give.`
 - The host may not hold `/`, `@` or spaces, and the port must be 1 to 65535.
-- The site's name travels to the proxy inside the SOCKS5 request, so the proxy looks it up.
+- The name of the site travels to the proxy inside the SOCKS5 request, so the proxy looks it up.
 - Each window opens without a proxy, and the proxy is forgotten when its window closes.
 
 ## How long a page may wait
@@ -132,26 +132,26 @@ A mixnet holds every packet at every hop on purpose, so its waits are the longes
 ## Secure connections
 
 - HTTPS is TLS 1.3 only, through the shared `nonos_tls` client, with ChaCha20-Poly1305 or AES-128-GCM and an X25519 or P-256 key exchange. A site that speaks only TLS 1.2 fails with `This site only speaks TLS 1.2, which this browser does not support yet.`
-- The Browser accepts a server's certificates only when the first names the host among the DNS names of its subjectAltName (a `*.` name covers one label), every certificate is inside its validity window by this machine's clock, each is signed by the next, each issuer is a CA, there are at most ten, and the top one is a trusted root or was signed by one.
-- The roots are fixed at build: 145 root certificates, Mozilla's root set as last updated by Mozilla on 11 February 2026, compiled into `nonos_tls`. Nothing adds a root, removes one, or lets you go past a refused certificate.
+- The Browser accepts a server certificates only when the first names the host among the DNS names of its subjectAltName (a `*.` name covers one label), every certificate is inside its validity window by the clock of this machine, each is signed by the next, each issuer is a CA, there are at most ten, and the top one is a trusted root or was signed by one.
+- The roots are fixed at build: 145 root certificates, the root of Mozilla set as last updated by Mozilla on 11 February 2026, compiled into `nonos_tls`. Nothing adds a root, removes one, or lets you go past a refused certificate.
 - There is no revocation check, no OCSP and no CRL. A revoked certificate still inside its validity window is accepted.
 - A wrong clock makes good certificates look expired or not yet valid. The message then shows the time the check used, as `it reads 2026-10-06 12:00 UTC` or `the clock could not be read`.
 
 ## What a site learns
 
 - Every request carries `Host`, `User-Agent`, `Accept`, `Accept-Language: en-US,en;q=0.5`, `Accept-Encoding: gzip, deflate` and `Connection`, plus `Cookie` when the jar holds one and the form headers on a POST. It carries no `Referer` and nothing else.
-- The `User-Agent` is the Firefox 128 ESR on Windows string that Tor Browser sends from every platform, so a site sees a common string, not one only NONOS sends. A page's `navigator.userAgent` says the same.
-- Over Direct with no proxy of your own, every site sees this machine's address and your local network sees each name looked up. Over Nym or Tor, the exit sees the host name and the content of a plain http page. A `.onion` service is reached inside the Tor network, with no exit.
+- The `User-Agent` is the Firefox 128 ESR on Windows string that Tor Browser sends from every platform, so a site sees a common string, not one only NONOS sends. A page `navigator.userAgent` says the same.
+- Over Direct with no proxy of your own, every site sees this machine address and your local network sees each name looked up. Over Nym or Tor, the exit sees the host name and the content of a plain http page. A `.onion` service is reached inside the Tor network, with no exit.
 
 ## What renders
 
-- HTML goes through a tokenizer and a tree builder with the standard's insertion modes, tables and SVG content. Text is converted to UTF-8 from the encoding its header, a `meta` tag or its bytes declare.
+- HTML goes through a tokenizer and a tree builder with the insertion of the standard modes, tables and SVG content. Text is converted to UTF-8 from the encoding its header, a `meta` tag or its bytes declare.
 - CSS: selectors with hover, focus and target states, custom properties with `var()`, `calc()` and `clamp()`, nesting and `@media` queries.
 - Layout: block and inline flow with bidirectional text, flexbox, grid with named areas, tables, floats, positioned boxes and transforms.
 - Images: PNG, JPEG, GIF (its first frame only), BMP, WebP lossy and lossless, SVG, ICO and `data:` images.
 - Web fonts: TrueType, OpenType, WOFF and WOFF2. EOT and SVG fonts are passed over.
 - `text/html` and XHTML show as pages, other `text/` types and JSON as plain text, and a response with no `Content-Type` as a page. Anything else, an image address opened on its own included, shows `Unsupported content:` with its status and size, and cannot be saved.
-- Pages get no video or audio playback, no `canvas` drawing and no frames: nothing in the Browser's fetch code loads the source of a `video`, `audio` or `iframe` element, and scripts get no `canvas` context.
+- Pages get no video or audio playback, no `canvas` drawing and no frames: nothing in the Browser fetch code loads the source of a `video`, `audio` or `iframe` element, and scripts get no `canvas` context.
 
 ## What page scripts can do
 
@@ -162,17 +162,17 @@ A mixnet holds every packet at every hop on purpose, so its waits are the longes
 - A script cannot open a connection of its own: there is no `fetch`, `XMLHttpRequest` or `WebSocket`. It can still send the window to another address through `location`, and that page loads under the same network rules as any other.
 - `localStorage` and `sessionStorage` last only as long as the page. There is no WebAssembly, WebGL or worker.
 - `alert`, `confirm` and `prompt` open no dialog. The page is answered at once, `confirm` with No and `prompt` with no text, and a notice says what it asked, for example `This page says:` followed by its message.
-- A page's scripts share 32 MiB of heap. Each script may run 10 seconds as the page loads, and each later call, an event or a timer, 2 seconds.
+- The scripts of a page share 32 MiB of heap. Each script may run 10 seconds as the page loads, and each later call, an event or a timer, 2 seconds.
 - A script past either limit is stopped, the page stays as it left it, and a notice says `A script on this page ran too long and was stopped.` or `A script on this page ran out of memory and was stopped.`
 - A page runs at most 24 external scripts.
 
 ## What the Browser keeps
 
-The Browser is a [capsule](../overview/glossary-boot-root-record.md#capsule) whose manifest requires `0x187d`: CoreExec, Network, IPC, Memory, Crypto, FileSystem, GraphicsDisplayQuery and GraphicsSurfaceCreate. Its only optional bit is Debug, so its [capability word](../overview/glossary-boot-root-record.md#capability-word) is `0x187d`, or `0x197d` in an image built with `capsule-serial-debug`. FileSystem is what lets it keep bookmarks in `/home/.browser/state.bin` and save downloads to `/home/Downloads`. History is not saved, and nothing is cached on disk. To fetch a URL outside the Browser, the Terminal's `curl` uses the network chosen in Settings; see [Terminal](terminal.md).
+The Browser is a [capsule](../overview/glossary-boot-root-record.md#capsule) whose manifest requires `0x187d`: CoreExec, Network, IPC, Memory, Crypto, FileSystem, GraphicsDisplayQuery and GraphicsSurfaceCreate. Its only optional bit is Debug, so its [capability word](../overview/glossary-boot-root-record.md#capability-word) is `0x187d`, or `0x197d` in an image built with `capsule-serial-debug`. FileSystem is what lets it keep bookmarks in `/home/.browser/state.bin` and save downloads to `/home/Downloads`. History is not saved, and nothing is cached on disk. To fetch a URL outside the Browser, the Terminal `curl` uses the network chosen in Settings; see [Terminal](terminal.md).
 
 | What | Held | Gone |
 |---|---|---|
-| Cookies | in memory, one jar per network | when the window's process ends, which is when you close it |
+| Cookies | in memory, one jar per network | when the process of the window ends, which is when you close it |
 | History, for Back and Forward | in memory, up to 100 entries a window | when the window closes |
 | `localStorage`, `sessionStorage` | in memory | when the page is left |
 | Network choice, `about:loads` | in memory, per process | when the process ends |
@@ -190,7 +190,7 @@ The Browser is a [capsule](../overview/glossary-boot-root-record.md#capsule) who
 | Browser heap | 96 MiB |
 | One response, as received | 4 MiB |
 | A body after gzip or deflate | 4 MiB, a page cut there shows what arrived |
-| A server's TLS handshake | 512 KiB |
+| The TLS handshake of a server | 512 KiB |
 | Redirects | five followed, then `too many redirects` |
 | Connections | eight in all, six to one host |
 | Connections through Nym or Tor | four |
@@ -205,7 +205,7 @@ The error page reads `Navigation failed`, then the reason, then `The browser sto
 
 | The page says | What it means |
 |---|---|
-| `The Nym mixnet is chosen, but its service net.socks5 is not running, so nothing was sent.` | The mixnet's service is down. Choose another network in the panel, or wait. Tor says the same of `net.anon`. |
+| `The Nym mixnet is chosen, but its service net.socks5 is not running, so nothing was sent.` | the service of the mixnet is down. Choose another network in the panel, or wait. Tor says the same of `net.anon`. |
 | `A .onion address is reached only over Tor, through net.anon, which is not running.` | `net.anon` is down, and a `.onion` page goes no other way. |
 | `The Nym mixnet did not finish connecting in 3 minutes, so nothing was sent.` | The mixnet never came up. The page offers the switch to Tor. |
 | `Nym exits are not answering right now; try Tor.` | `net.socks5` gave up on exits that stayed silent. The page offers the switch to Tor. |
@@ -215,7 +215,7 @@ The error page reads `Navigation failed`, then the reason, then `The browser sto
 | `Name lookup is not answering: no DNS server is reachable` | Direct: no DNS server answered. Check the network, or choose Nym or Tor, whose exits look names up. |
 | `certificate not trusted: it was issued by an authority this browser does not trust` | The chain ends at a root that is not compiled in. |
 | `certificate name mismatch: the certificate is for a different name, not example.org` | The certificate belongs to another host. |
-| `certificate expired: the site's certificate has expired, or this machine's clock is wrong` | Check the clock the message shows. |
+| `certificate expired: the certificate of the site has expired, or the clock of this machine is wrong` | Check the clock the message shows. |
 | `This site only speaks TLS 1.2, which this browser does not support yet.` | The site offers no TLS 1.3. |
 | `The page is larger than 4 MB, the most this browser reads.` | The response passed the size limit. |
 | `The SOCKS proxy you set did not take the request.` | Your own proxy is not running or refused. Type `proxy off` to clear it. |
@@ -223,7 +223,7 @@ The error page reads `Navigation failed`, then the reason, then `The browser sto
 
 ## What is tested
 
-The [proof crates](../overview/glossary-peer-list.md#proof-crate) that compile the Browser's own modules on the host pass on this commit: `capsule_browser_proofs` (612 tests), `capsule_browser_html_proofs` (43) and `browser_http_proofs` (32), with `tls_proofs` (129) for the TLS client, `route_link_proofs` (73) for the route rules, and the `qjs-prelude` check of the script bindings. They hold, among other rules, the way each connection takes and the sentence each failure gets. A booted image loading pages through a live Nym gateway or a live Tor circuit is not tested in this release.
+The [proof crates](../overview/glossary-peer-list.md#proof-crate) that compile the modules of the Browser on the host pass on this commit: `capsule_browser_proofs` (612 tests), `capsule_browser_html_proofs` (43) and `browser_http_proofs` (32), with `tls_proofs` (129) for the TLS client, `route_link_proofs` (73) for the route rules, and the `qjs-prelude` check of the script bindings. They hold, among other rules, the way each connection takes and the sentence each failure gets. A booted image loading pages through a live Nym gateway or a live Tor circuit is not tested in this release.
 
 The real-hardware report for this path covers browser traffic over Wi-Fi on the Realtek RTL8821CE, PCI `10ec:c821`: Works on an x86_64 laptop (Intel Gemini Lake, 8 GB), maintainer hardware report, 6 October 2026; the image commit was not recorded. See [Wi-Fi and networking](wifi-and-networking.md).
 
@@ -244,13 +244,13 @@ The real-hardware report for this path covers browser traffic over Wi-Fi on the 
   - Link schemes: `link_action` in `userland/capsule_browser/src/browser/omnibox/link_action.rs`; the 512-field cap: `MAX_FIELDS` in `userland/capsule_browser/src/browser/event/form_fields.rs:27`.
   - Three window endpoints: `CAPSULE_INSTANCE_ENDPOINTS` in `userland/capsule_browser/Capsule.mk:13-16`; a fourth request raises one: `spawn_next` in `src/kernel_core/process_spawn/capsule_spawn/instance/mod.rs:67-88`.
   - Dock and menu bar raise an open window: `handle` in `userland/capsule_desktop_shell/src/server/handlers/launcher_focus.rs:26-47`, `launch` in `userland/capsule_desktop_shell/src/server/handlers/menubar_action.rs:47-55`; the Launchpad opens a new one: `open` in `userland/capsule_desktop_shell/src/apps_off/open.rs:42-60`.
-  - A closed window's memory goes with it: `ephemeral` in `userland/app_skeleton/src/runner/entry.rs:70-74`; when the boot-time process draws a window: `request_service` in `userland/capsule_desktop_shell/src/server/handlers/launcher_request.rs:59-71`.
+  - A the memory of closed window goes with it: `ephemeral` in `userland/app_skeleton/src/runner/entry.rs:70-74`; when the boot-time process draws a window: `request_service` in `userland/capsule_desktop_shell/src/server/handlers/launcher_request.rs:59-71`.
 - The about: pages
   - The last 60 loads: `KEPT` in `userland/capsule_browser/src/browser/fetch/load_log.rs:32`; the optional Debug capability: `CAPSULE_OPTIONAL_CAPS` in `userland/capsule_browser/Capsule.mk:19-21`.
   - Left out of hardened and airgapped images: `debugFeatures` in `tools/nix/config.nix:62`; every other `about:` name: `about_page` in `userland/capsule_browser/src/browser/fetch/about_page.rs:30-41`.
 - Which network a page leaves through
-  - The panel's labels: `label` in `userland/capsule_browser/src/browser/net/mixnet/choice.rs:38-44`; the starting network: `from_system_default` in `userland/capsule_browser/src/browser/net/mixnet/system_default.rs:24-33`.
-  - The switch notice: `on_click` in `userland/capsule_browser/src/browser/settings/click.rs:32-40`; each connection's way: `way` in `userland/capsule_browser/src/browser/net/mixnet/way.rs:104-117`.
+  - The labels of the panel: `label` in `userland/capsule_browser/src/browser/net/mixnet/choice.rs:38-44`; the starting network: `from_system_default` in `userland/capsule_browser/src/browser/net/mixnet/system_default.rs:24-33`.
+  - The switch notice: `on_click` in `userland/capsule_browser/src/browser/settings/click.rs:32-40`; the way of each connection: `way` in `userland/capsule_browser/src/browser/net/mixnet/way.rs:104-117`.
   - The `.onion` names: `is_onion` and `for_host` in `userland/nonos_route_link/src/pick.rs:71-109`; everything a `.onion` page loads: `for_page` in `userland/capsule_browser/src/browser/net/mixnet/way.rs:97-100`.
   - No fallback: `absent` in `userland/capsule_browser/src/browser/net/mixnet/refusal.rs:58-72`, `direct` in `userland/capsule_browser/src/browser/net/mixnet/way.rs:123-125`; the switch to Tor: `SWITCH` in `userland/capsule_browser/src/browser/fetch/exits/rule.rs:55`, `switch_to_anyone` in `userland/capsule_browser/src/browser/fetch/exits/offer.rs:53-63`.
 - Your own SOCKS5 proxy
@@ -283,7 +283,7 @@ The real-hardware report for this path covers browser traffic over Wi-Fi on the 
 - When a page does not load
   - The error page: `render_error` in `userland/capsule_browser/src/browser/fetch/render_error.rs:26-41`; the reasons: `words` in `userland/capsule_browser/src/browser/fetch/words.rs` and `reason` in `userland/capsule_browser/src/browser/fetch/tls_reason.rs`.
 - What is tested
-  - The Wi-Fi chip's PCI ID: `PCI_DEVICE_RTL8821CE` in `userland/capsule_driver_rtl8821ce/src/constants/mod.rs:25-26`.
+  - The PCI ID of the Wi-Fi chip: `PCI_DEVICE_RTL8821CE` in `userland/capsule_driver_rtl8821ce/src/constants/mod.rs:25-26`.
 
 ## See also
 

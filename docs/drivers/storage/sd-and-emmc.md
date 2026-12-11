@@ -27,7 +27,7 @@ flowchart TD
     Hosts -->|none| Retry[the attempt fails and is retried]
 ```
 
-The capsule tries the hosts in discovery order, Intel eMMC ones first, and serves the first whose card comes up, naming the part on the console (`driver.emmc: serving <maker> <product>, OCR 0x...`); the card's serial number stays out of the boot log and goes only to the identify reply, which StoreWrite gates. When none gives a disk, the attempt fails and is retried on the shared schedule (`userland/capsule_driver_sdhci/src/served/bring_up.rs`, `bring_up`). The kernel block layer reaches the disk through its block wire client, asked right after SATA (`src/hardware/block_device/wire/`, `Backend::Wire`). The installer's disk list, `nonos_blk_client`, still looks for eMMC behind `driver.ahci0`; until it speaks the block wire it does not list the eMMC disk.
+The capsule tries the hosts in discovery order, Intel eMMC ones first, and serves the first whose card comes up, naming the part on the console (`driver.emmc: serving <maker> <product>, OCR 0x...`); the serial number of the card stays out of the boot log and goes only to the identify reply, which StoreWrite gates. When none gives a disk, the attempt fails and is retried on the shared schedule (`userland/capsule_driver_sdhci/src/served/bring_up.rs`, `bring_up`). The kernel block layer reaches the disk through its block wire client, asked right after SATA (`src/hardware/block_device/wire/`, `Backend::Wire`). The disk list of the installer, `nonos_blk_client`, still looks for eMMC behind `driver.ahci0`; until it speaks the block wire it does not list the eMMC disk.
 
 ### Which hosts
 
@@ -37,7 +37,7 @@ A PCI function of class 08h, subclass 05h with prog-if up to 02h is an SD host c
 - any other SD host, but only when its slot reports the embedded slot type (`userland/capsule_driver_sdhci/src/emmc/platform/open/embedded.rs:28-44`, `check_embedded`);
 - never the 14 Intel SD card and SDIO hosts (`userland/capsule_driver_sdhci/src/emmc/pci/ids.rs:41-57`, `INTEL_NOT_EMMC`).
 
-The kernel's start list holds the same 13 Intel ids as the capsule's table; `userland/emmc_proofs` holds the two equal.
+The start list of the kernel holds the same 13 Intel ids as the table of the capsule; `userland/emmc_proofs` holds the two equal.
 
 ### How it talks to the card
 
@@ -52,19 +52,19 @@ The host is driven as SDHCI 3.0 or 4.x and the card as JEDEC eMMC 5.1 (`userland
 
 ### How it was verified
 
-`userland/emmc_proofs` runs the real bring-up, read, write, flush and recovery against a register-level model of an SDHCI host with an eMMC device behind it (`userland/emmc_proofs/src/lib.rs:17-21`, `model`). It is the [proof crate](../../overview/glossary-peer-list.md#proof-crate) for this path, and also holds the capsule's block wire to the kernel client's source; its 90 tests pass on this commit. eMMC has not been tested on hardware in this release, and no QEMU target in `mk/` attaches an SD host.
+`userland/emmc_proofs` runs the real bring-up, read, write, flush and recovery against a register-level model of an SDHCI host with an eMMC device behind it (`userland/emmc_proofs/src/lib.rs:17-21`, `model`). It is the [proof crate](../../overview/glossary-peer-list.md#proof-crate) for this path, and also holds the block wire of the capsule to the source of the kernel client; its 90 tests pass on this commit. eMMC has not been tested on hardware in this release, and no QEMU target in `mk/` attaches an SD host.
 
 ## USB card readers
 
-A USB card reader is a USB mass-storage device, and the one way to read an SD card in this release. `driver.usb_msc0` serves the first logical unit that has a card in it (`userland/capsule_driver_usb_msc/src/scan/probe.rs:80-91`, `max_lun`). An empty slot that is not the reader's last unit is given up at once rather than waited on (`userland/capsule_driver_usb_msc/src/disk/ready.rs:51-58`, `unit_ready`). Plug the reader into a port of the machine, not a hub; see [USB mass storage](usb-mass-storage.md).
+A USB card reader is a USB mass-storage device, and the one way to read an SD card in this release. `driver.usb_msc0` serves the first logical unit that has a card in it (`userland/capsule_driver_usb_msc/src/scan/probe.rs:80-91`, `max_lun`). An empty slot that is not the last unit of the reader is given up at once rather than waited on (`userland/capsule_driver_usb_msc/src/disk/ready.rs:51-58`, `unit_ready`). Plug the reader into a port of the machine, not a hub; see [USB mass storage](usb-mass-storage.md).
 
 ## Realtek PCIe card readers
 
-`userland/capsule_driver_rtsx` is a driver for the Realtek RTS5227 (10ec:5227) and RTS522A (10ec:522a) PCIe SD card readers, matched with PCI class FFh (`userland/capsule_driver_rtsx/src/chip/id.rs:44-54`, `family`). It recognises 14 Realtek reader ids, a table its comment takes from Linux's rtsx_pci driver. A reader of the other 12 is named and left alone, rather than driven with another chip's register values (`userland/capsule_driver_rtsx/src/chip/id.rs:17-28`, `LINUX_IDS`).
+`userland/capsule_driver_rtsx` is a driver for the Realtek RTS5227 (10ec:5227) and RTS522A (10ec:522a) PCIe SD card readers, matched with PCI class FFh (`userland/capsule_driver_rtsx/src/chip/id.rs:44-54`, `family`). It recognises 14 Realtek reader ids, a table its comment takes from the rtsx_pci driver of Linux. A reader of the other 12 is named and left alone, rather than driven with the register values of another chip (`userland/capsule_driver_rtsx/src/chip/id.rs:17-28`, `LINUX_IDS`).
 
 What it does: it takes the reader, brings the chip up and looks at the slot every 500 ms. A card that arrives is identified, its size logged and its first block read. A card that fails is powered down until it is reinserted (`userland/capsule_driver_rtsx/src/watch.rs:17-46`, `LOOK_MS`; `userland/capsule_driver_rtsx/src/report.rs:38-59`, `read_blocks`). It serves no block requests, and the kernel block layer has no backend for it (`src/hardware/block_device/backend.rs:17-23`, `Backend`). It holds no IRQ [capability](../../overview/glossary-boot-root-record.md#capability) and polls the reader (`userland/capsule_driver_rtsx/Capsule.mk:14-15`, `CAPSULE_REQUIRED_CAPS`).
 
-It is not in the image. The driver capsules the build includes are listed in `mk/20-build.mk:528-547`, from `capsule_driver_virtio_rng` to `capsule_driver_nvme`; `capsule_driver_rtsx` is not among them, and no kernel feature or image build step names it. Its pure modules run in `userland/rtsx_proofs`, checked against values the crate takes from Linux's rtsx code and the SD specification; 26 tests pass on this commit.
+It is not in the image. The driver capsules the build includes are listed in `mk/20-build.mk:528-547`, from `capsule_driver_virtio_rng` to `capsule_driver_nvme`; `capsule_driver_rtsx` is not among them, and no kernel feature or image build step names it. Its pure modules run in `userland/rtsx_proofs`, checked against values the crate takes from Linux rtsx code and the SD specification; 26 tests pass on this commit.
 
 ## The sd capsule is a text tool
 

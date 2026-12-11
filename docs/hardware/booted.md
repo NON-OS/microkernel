@@ -1,7 +1,7 @@
 # Hardware support by class, and the gaps in order (2026-10-24)
 
-What NONOS drives on the PCs of the last ten years, measured on main at
-1536ccef3, and the order in which the gaps are closed. The
+What NONOS drives on the PCs of the last ten years, measured on main,
+and the order in which the gaps are closed. The
 user-facing 0.9.2 matrix is docs/hardware/MATRIX.md; this is the engineering
 view, every class against mainstream chips with its blocker. Procedures for
 testing on a real machine sit beside it, one per driver (procedure-*.md).
@@ -45,24 +45,24 @@ than any code can:
 | gpio seal (touchpad interrupts instead of polling) | common: every I2C-HID touchpad |
 | ehci trust files (Haswell/Broadwell ports routed to EHCI) | common in 2014-2015 machines |
 | sdhci trust files (listed in full-gui, unsigned) | common: eMMC laptops, SD slots |
-| intel_display seal, and bootfb's kernel record | very common for native modes; GOP covers display meanwhile |
+| intel_display seal, and the kernel record of the bootfb | very common for native modes; GOP covers display meanwhile |
 
 The second is code, in this order (each line names
 the matrix row):
 
 1. Display fallback, done on main: a firmware with no linear GOP mode is
    named by the loader, the kernel and the compositor, which keeps waiting
-   for a driver (ad5e07483a; booted with no display device, the
-   other reasons host-tested); a surface's cap follows the boot framebuffer
-   from 64 MiB to 128 MiB, so 6K and 8K register (ea62f427f; booted
+   for a driver (booted with no display device, the
+   other reasons host-tested); the cap of a surface follows the boot framebuffer
+   from 64 MiB to 128 MiB, so 6K and 8K register (booted
    on the default QEMU machine, the raised range host-tested). Evidence in
    docs/hardware/evidence/2026-10-25/. (display-input-audio.md)
 2. Wired: igc (I225/I226) into the kernel, scope row and spawn, once its
-   endpoints are decided; rtl8169's per-revision PHY and ePHY setup
-   from Realtek's datasheets; e1000e's NVM-driven LCD configuration.
+   endpoints are decided; rtl8169 per-revision PHY and ePHY setup
+   from the datasheets of Realtek; e1000e NVM-driven LCD configuration.
 3. Intel Wi-Fi: the 22000-family transport (AX200, AX201, 9560 on CNVi),
    the bulk of Intel laptops 2018-2022; only SO-platform AX211 boots today.
-4. Power-off: the leave phase is on main (8a345b50e, host-tested, not
+4. Power-off: the leave phase is on main (host-tested, not
    booted): NVMe CC.SHN, AHCI flush and standby, flushes for the rest,
    within 15 s (6 s when critical), once per boot. Reached today by the
    reboot and admin shutdown paths; the desktop power-off waits on

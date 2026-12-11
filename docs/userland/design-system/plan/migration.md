@@ -14,7 +14,7 @@ then move over one per commit, in this order.
 | 7 | desktop shell | its own loop, translucent glass and raw fills; needs a boot |
 
 Steps 1 to 7 are done, one commit per app, and need a boot to confirm on screen. Toasts, the
-shell's Delete button and its shadow keep their literals for a follow-up.
+shell Delete button and its shadow keep their literals for a follow-up.
 
 The installer, the wallet and `boot_splash` keep their own brand look and are not migrated. The
 setup wizard keeps its own constants: it runs before any choice exists.
@@ -25,7 +25,7 @@ setup wizard keeps its own constants: it runs before any choice exists.
    widget. The commit carries the mapping table.
 2. Replace each hand-drawn widget with the shared one, and delete the private file.
 3. Delete the `theme.rs` and `metrics.rs` entries left unused.
-4. Run `cargo check` for the user target. The app's proofs crate must still pass.
+4. Run `cargo check` for the user target. The proofs crate of the app must still pass.
 5. Record the UI line count before and after.
 
 ## Settings, mapped
@@ -51,14 +51,14 @@ setup wizard keeps its own constants: it runs before any choice exists.
 
 - The Browser (#621), the Text Editor and the Terminal keep their own theme picker, and each
   gains "System" as its first option. "System" follows the OS theme and is the default.
-- Colours shift slightly where an app's value and the shared formula differ. For example, App
-  Store's cards become round. A migration accepts that shift; it does not add a role to match
+- Colours shift slightly where an app value and the shared formula differ. For example, App
+  The cards of Store become round. A migration accepts that shift; it does not add a role to match
   one app.
 
 ## Keeping it clean
 
 - `scripts/check_ui_literals.py`, beside `check_allows.py`, fails on a new ARGB literal under
-  `toolkit/src/widgets/` and in each migrated app's UI folder, against
+  `toolkit/src/widgets/` and in the UI folder of each migrated app, against
   `scripts/baselines/ui-literals.txt`. An app joins its `SCOPES` as it moves.
 - `theme_proofs` and the check are proposed for CI in a separate change, since that binds everyone.
 

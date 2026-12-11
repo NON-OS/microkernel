@@ -32,7 +32,7 @@ keys](../security/device-secrets-and-keys.md#the-data-volume). Code:
 
 ## Development image
 
-A profile's development twin, `<profile>-dev`: the same kernel features,
+The development twin of a profile, `<profile>-dev`: the same kernel features,
 path-only attestation and the `dev-qemu` loader policy, sealed with throwaway
 keys by `make dev-image` in a copy of the checkout under `target/dev/tree`. Its
 gates take a capsule on its Merkle path without the STARK proof, and the seal
@@ -52,7 +52,7 @@ scale](../userland/design-system/scaling.md#in-a-web-page). Code:
 ## Device secret
 
 Four field words the TPM derives as the witness of the anonymous device proof,
-under a policy the release approves over PCR 9 and this machine's PCRs 0, 4 and
+under a policy the release approves over PCR 9 and this machine PCRs 0, 4 and
 7. It is never stored; a firmware or loader change gives a new one, while a
 kernel update the release approved keeps it. In this release only `app.prove`
 holds the `DeviceSecret` capability that receives it. Explained in [Device
@@ -61,7 +61,7 @@ Code: `src/security/tpm/device_secret/mod.rs`.
 
 ## Directmap
 
-The kernel's linear, never executable mapping of the first 256 GiB of physical
+The linear of the kernel, never executable mapping of the first 256 GiB of physical
 memory at 0xFFFF_8000_0000_0000, PML4 slot 256. The bootloader builds it, and
 the kernel reaches page tables, user frames and the handoff through it.
 Explained in [Memory and paging](../kernel/memory-and-paging.md). Code:
@@ -70,8 +70,8 @@ Explained in [Memory and paging](../kernel/memory-and-paging.md). Code:
 ## Disk plan
 
 One plain sector at LBA 245,760, with the magic `NONOSDP1`, that names the data
-volume's range and up to 30 files to import. The kernel checks every range in it
-against the disk and against each other before it uses any; a live stick's plan
+volume range and up to 30 files to import. The kernel checks every range in it
+against the disk and against each other before it uses any; a live stick plan
 names no volume. Explained in [Storage
 drivers](../drivers/storage/README.md#the-disk-layout). Code:
 `src/fs/blockfs_volume/plan_types.rs`.
@@ -80,7 +80,7 @@ drivers](../drivers/storage/README.md#the-disk-layout). Code:
 
 How many screen pixels an app draws per logical pixel, counted in quarters: 4 is
 1x, 6 is 1.5x, 8 is 2x. The app skeleton sets it once per process from the
-display's short side, and every widget converts its logical sizes through
+display short side, and every widget converts its logical sizes through
 `scale().px`, so an app comes out the same size to the eye on any panel.
 Explained in [Display scale](../userland/design-system/scaling.md). Code:
 `userland/toolkit/src/design/scale.rs`,

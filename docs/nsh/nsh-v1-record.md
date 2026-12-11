@@ -4,7 +4,7 @@ The host keeps a record of every session: who logged in, under which
 attestation and grant, with what capabilities, then what happened. The
 host keys sign it. The server sends it in `RECORD` parts at the end of the
 session ([nsh-v1-wire-session.md](nsh-v1-wire-session.md)), and anyone
-holding it, the attestation document and the fleet's keys can check it
+holding it, the attestation document and the keys of the fleet can check it
 offline. All integers are little-endian.
 
 Implemented in: `userland/nsh_wire/src/record/mod.rs`, `userland/nsh_client/src/record/mod.rs`.
@@ -27,7 +27,7 @@ A record is a header, zero or more entries, and a footer.
 | reserved | 2 | zero |
 | `session_id` | 16 | the id `AUTH_OK` gave |
 | `start_ms` | `u64` | |
-| `transcript` | 64 | `TH(SERVER_HELLO)` of the session's handshake |
+| `transcript` | 64 | `TH(SERVER_HELLO)` of the handshake of the session |
 | `host` | `HybridPublic`, 1984 | the host keys |
 | `enrol` | `bytes16(1..4205)` | the `nsh-enrol/1` certificate `HOST_PROOF` carried |
 | `doc_hash` | 64 | SHA-512 of the attestation document `HOST_PROOF` carried |
@@ -47,7 +47,7 @@ Implemented in: `userland/nsh_wire/src/record/header.rs`, `userland/nsh_wire/src
 | Field | Size | Rule |
 |---|---|---|
 | `seq` | `u32` | 0 for the first entry, then counting up by one, without a gap |
-| `at_ms` | `u64` | not before the previous entry's, nor before `start_ms` |
+| `at_ms` | `u64` | not before those of the previous entry, nor before `start_ms` |
 | `kind` | `u8` | 1 to 9 |
 | `body` | `bytes16(1..4096)` | read exactly, by kind |
 
@@ -68,7 +68,7 @@ Implemented in: `userland/nsh_wire/src/record/header.rs`, `userland/nsh_wire/src
 - A role with `record-commands: digest` keeps `COMMAND_DIGEST` entries in
   place of command text.
 - In `ESC_GRANTED`, `ESC_REFUSED` and `ESC_ENDED`, `grant` is the
-  escalation grant's hash, `H(grant)`.
+  the hash of escalation grant, `H(grant)`.
 
 - `OUTPUT` covers one run of terminal output: every byte the host sent in
   `OUTPUT` frames since the entry before it. `bytes` counts them and
@@ -77,13 +77,13 @@ Implemented in: `userland/nsh_wire/src/record/header.rs`, `userland/nsh_wire/src
   once.
 
 - `REFUSED_CALL` names a call the kernel refused the session capsule: `tag`
-  is the kernel's identifier for the syscall, as its refused-call report
+  is the identifier of the kernel for the syscall, as its refused-call report
   gives it, and `cap` the capability the capsule lacked.
 - `COMMAND` holds a command line as the shell ran it, 1 to 4096 bytes. A
   role whose flags keep digests, and any line over 4096 bytes, is written
-  as `COMMAND_DIGEST`, the line's SHA-256, instead.
+  as `COMMAND_DIGEST`, the SHA-256 of the line, instead.
 
-- `ESC_ENDED`'s `why`: 1, the escalation grant's window closed; 2, the
+- `ESC_ENDED` `why`: 1, the window of the escalation grant closed; 2, the
   session it belonged to ended first; 3, the escalation grant or its base
   grant was revoked. When a session ends with an escalation running, its
   `ESC_ENDED` (why 2) comes before `EXIT`.
@@ -92,19 +92,19 @@ Implemented in: `userland/nsh_wire/src/record/entry.rs`, `userland/nsh_wire/src/
 
 ### BOX entries
 
-A `BOX` entry records one Linux program's run in a box, as `capsule_linux`
+A `BOX` entry records the run of one Linux program in a box, as `capsule_linux`
 enforced it. It carries BOX REPORT v1 field for field, without the
 examples. Its body is exactly 110 bytes:
 
 | Field | Size | Rule |
 |---|---|---|
 | `preset` | `u8` | 0 strict, 1 offline, 2 allow |
-| `policy` | 32 | BLAKE3 hash of the box's policy |
+| `policy` | 32 | BLAKE3 hash of the policy of the box |
 | `started` | `u8` | 0 or 1 |
 | `exit` | `i32` | |
 | `counts` | 9 × `u64` | refusals by kind, in this order: `write`, `network`, `exec`, `jit`, `display`, `models`, `call`, `barred`, `unserved` |
 
-The run's total refusals are the sum of the counts, held at `u64::MAX`.
+The total refusals of the run are the sum of the counts, held at `u64::MAX`.
 
 Kind 9 is provisional. While it is, a host does not sign a record that
 holds a `BOX` entry. A checker reads it and reports that the record holds one: a
@@ -120,7 +120,7 @@ remains.
 | Field | Size | Rule |
 |---|---|---|
 | `count` | `u32` | the number of entries |
-| `end_ms` | `u64` | not before the last entry's `at_ms`, nor before `start_ms` |
+| `end_ms` | `u64` | not before the last entry `at_ms`, nor before `start_ms` |
 | `end_reason` | `u8` | 1 to 6 |
 | `chain` | 64 | the chain after the last entry |
 | `sig` | `HybridSig`, 3373 | |
@@ -131,7 +131,7 @@ The host keys sign:
 SHA-512("nsh/1 record-sig\0" || SHA-512(every record byte before sig))
 ```
 
-Both halves must verify under the header's `host`.
+Both halves must verify under the header `host`.
 
 `end_reason`:
 
@@ -139,10 +139,10 @@ Both halves must verify under the header's `host`.
 |---|---|
 | 1 | the client sent `CLOSE` |
 | 2 | the shell exited on its own |
-| 3 | no input arrived within `AUTH_OK`'s `idle_s` |
-| 4 | the grant ran out, or the role's longest session was reached |
-| 5 | it was aborted: a broken frame, a spent direction, or the client's `ABORT` |
-| 6 | the host ended it: the grant was revoked, the record reached the host's cap, or the host could not keep the session |
+| 3 | no input arrived within `AUTH_OK` `idle_s` |
+| 4 | the grant ran out, or the longest session of the role was reached |
+| 5 | it was aborted: a broken frame, a spent direction, or the client `ABORT` |
+| 6 | the host ended it: the grant was revoked, the record reached the cap of the host, or the host could not keep the session |
 
 A host holds each record to a cap of its choosing, from 64 KiB to 64 MiB.
 It keeps room back for the entries a session ends with (`OUTPUT`,
@@ -161,9 +161,9 @@ c(n+1) = SHA-512(c(n) || entry n bytes)
 ```
 
 - The header bytes are the whole header, from `magic` to the end of `caps`.
-- An entry's bytes are the whole entry: `seq`, `at_ms`, `kind`, the
-  body's length field and the body.
-- The footer's `chain` is `c(count)`.
+- The bytes of an entry are the whole entry: `seq`, `at_ms`, `kind`, the
+  body length field and the body.
+- The footer `chain` is `c(count)`.
 
 Implemented in: `userland/nsh_client/src/record/walk.rs`, `userland/nsh_wire/src/record/entry.rs`.
 
@@ -178,7 +178,7 @@ far as the checkpoint.
 | magic | 4 | `NSHC` |
 | version | `u16` | 1 |
 | reserved | 2 | zero |
-| `session_id` | 16 | the record's |
+| `session_id` | 16 | the record |
 | `seq` | `u32` | the last entry it covers |
 | `chain` | 64 | `c(seq + 1)`: the chain after entry `seq` |
 | `sig` | `HybridSig`, 3373 | |
@@ -202,7 +202,7 @@ Implemented in: `userland/nsh_client/src/record/ckpt.rs`.
 
 ## Checking a record offline
 
-A checker is given the record, the attestation document, the fleet's
+A checker is given the record, the attestation document, the fleet
 client policy (fleet id, enrolment authorities, withdrawn enrolments, and
 the accepted releases its attestation checker holds), any checkpoints,
 and optionally the session id, `TH(SERVER_HELLO)` and subject the record
@@ -218,24 +218,24 @@ must name.
    caller names.
 2. **The document.** SHA-512 of the document given equals `doc_hash`. The
    document passes steps 1 to 6 of [nsh-v1-attest.md](nsh-v1-attest.md).
-   The registry root is bound through the quote, since the quote's
+   The registry root is bound through the quote, since the quote
    `extraData` covers it. A record does not carry the registry entries,
-   so step 7's entries, `nsh.front`'s included, are checked only online.
-3. **The challenge.** The challenge is recomputed from the header's
+   so step 7 entries, `nsh.front` included, are checked only online.
+3. **The challenge.** The challenge is recomputed from the header
    `transcript` and `host`, and the document carries it.
-4. **The enrolment.** The header's certificate passes step 4 of
-   [nsh-v1-attest.md](nsh-v1-attest.md) against the document's AK and the
-   header's `host`, and is not revoked. Its host name and expiry are
+4. **The enrolment.** the certificate of the header passes step 4 of
+   [nsh-v1-attest.md](nsh-v1-attest.md) against the document AK and the
+   header `host`, and is not revoked. Its host name and expiry are
    checked online only: offline there is no typed host and no clock. PCRs
-   0, 1, 2 and 7 in the document equal the certificate's.
-5. **The chain.** Every checkpoint given parses, names the header's
-   `session_id`, and verifies under the header's `host`. The chain is
+   0, 1, 2 and 7 in the document equal those of the certificate.
+5. **The chain.** Every checkpoint given parses, names the header
+   `session_id`, and verifies under the header `host`. The chain is
    recomputed over the entries. After each entry a checkpoint names, the
-   chain equals the checkpoint's `chain`. Every checkpoint names an entry
-   the record holds. The chain after the last entry equals the footer's
+   chain equals the checkpoint `chain`. Every checkpoint names an entry
+   the record holds. The chain after the last entry equals the footer
    `chain`.
-6. **The signature.** Both halves of the footer's `sig` verify under the
-   header's `host`.
+6. **The signature.** Both halves of the footer `sig` verify under the
+   header `host`.
 
 A record with a footer is complete only if all six steps pass.
 
@@ -257,7 +257,7 @@ is. Such a record is never reported complete.
 
 ### The result
 
-A checker reports the header's `session_id`, `subject` and `start_ms`, and
+A checker reports the header `session_id`, `subject` and `start_ms`, and
 one verdict:
 
 | Verdict | Meaning |
@@ -291,18 +291,18 @@ Implemented in: `userland/nsh_client/src/record/verify.rs`, `userland/nsh_client
 
 ## Keeping records on a host
 
-`userland/nsh_record_store` keeps each session's record on a host that has a
-filesystem. A `Keeper` follows one connection's server events and writes,
+`userland/nsh_record_store` keeps the record of each session on a host that has a
+filesystem. A `Keeper` follows one connection server events and writes,
 into a directory the host owns (made `0700` if new):
 
 | File | Holds |
 |---|---|
-| `<session id in hex>.record` | every `Record` event's bytes, in order |
+| `<session id in hex>.record` | the bytes of every `Record` event, in order |
 | `<session id in hex>.ckpts` | every `nsh-ckpt/1`, end to end, 3465 bytes each |
 
 - Both files are created new and owner-only (`0600`). A second session with
   the same id is refused; nothing is written over.
-- The record's header comes before `Started` names the session, so it is held
+- The header of the record comes before `Started` names the session, so it is held
   until then, never more than the largest header (`RECORD_HEADER_MAX`,
   16 KiB): a keeper handed more before `Started` fails.
 - Before a checkpoint is written, the record bytes it covers are synced. A
@@ -318,7 +318,7 @@ into a directory the host owns (made `0700` if new):
 **nsh.front keeps no record in this version.** It holds no filesystem
 capability, so the record and checkpoints the server hands it are dropped,
 and it writes no checkpoints (`ckpt_every: 0`). The client still receives the
-whole record, signed by the host keys, at the session's end (`RECORD`), and
+whole record, signed by the host keys, at the end of the session (`RECORD`), and
 keeps it with `--records`. A session cut short before its end leaves no
 record anywhere. Keeping one in the guest needs a store nsh.front can write,
 which changes its capability mask and so its measurement.

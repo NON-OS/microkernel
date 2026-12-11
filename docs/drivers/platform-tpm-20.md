@@ -14,11 +14,11 @@ one for measuring the boot chain, as the module comment says above `transact`
 0xFED40000, from two sources (`src/security/tpm/transport/detect.rs:29-79`,
 `src/security/tpm/mmio/map.rs:25`):
 
-- The ACPI TPM2 table's start method: 6 is `START_FIFO` (TIS), 7 and 8 are CRB
+- The start method of the ACPI TPM2 table: 6 is `START_FIFO` (TIS), 7 and 8 are CRB
   (`src/security/tpm/transport/tpm2_start.rs:23-25`). A table whose length or
   checksum is wrong is ignored by `tpm2_table`
   (`src/security/tpm/transport/acpi.rs:30-48`).
-- The part's own interface id register.
+- The interface of the part id register.
 
 When the two disagree the TPM is refused, because the two register files
 overlap. A CRB control area outside the window, as an AMD firmware TPM has, is
@@ -29,7 +29,7 @@ an ACPI `_DSM` call and the kernel has no AML interpreter
 (`src/security/tpm/transport/detect.rs:81-92`).
 
 Two host proof crates cover part of this driver. The key crate takes the
-kernel's FIFO (TIS) protocol in by `#[path]` and drives it against a modelled
+kernel FIFO (TIS) protocol in by `#[path]` and drives it against a modelled
 register file (`userland/tpm_key_proofs/src/security/tpm/fifo/mod.rs:17-19`).
 Both `tpm_key_proofs` and `tpm_enroll_proofs` run live tests against a software
 TPM, and the flake fails when a live test is skipped, through `needsTpm`

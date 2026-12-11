@@ -13,9 +13,9 @@ NØNOS is an operating system for x86_64 computers. Its kernel is a capability
 microkernel written in Rust. The kernel runs in ring 0. Device drivers, the
 network stack, the desktop and the apps run in ring 3, each as a signed
 capsule. A capsule starts with the capabilities its signed manifest asks for,
-cut down by the publisher's certificate and by a ceiling baked into the image,
+cut down by the certificate of the publisher and by a ceiling baked into the image,
 and with nothing else. On machines with Intel VT-d or AMD-Vi enabled, the IOMMU
-confines each device's DMA to the buffers granted to the driver that claimed
+confines the DMA of each device to the buffers granted to the driver that claimed
 it. A boot keeps nothing on a disk unless the person installs, and the browser
 and terminal reach the network through the Nym mixnet unless the person picks
 another route. [The overview](README.md) and [the architecture
@@ -29,7 +29,7 @@ A kernel like this makes a small number of promises that everything else
 depends on. A capsule holds only the authority it was admitted with. A system
 call reaches its handler only if the caller holds the capability the call
 needs. No page is writable and executable at once. One capsule cannot read or
-write another capsule's memory, except through a surface the project chose to
+write the memory of another capsule, except through a surface the project chose to
 share. These are the properties this page is about.
 
 ## The checks that existed before
@@ -44,7 +44,7 @@ relate.
 
 When this work started, `verification/lean` held 191 Lean modules with 1,503
 theorems in 21,474 lines. Each module models one mechanism. `Nonos.SpawnCaps` proves that the
-word `install_caps` puts on a new process is under the publisher's ceiling.
+word `install_caps` puts on a new process is under the ceiling of the publisher.
 `Nonos.Dispatch` proves that an unregistered syscall is refused. `Nonos.Paging`
 proves facts about page permission flags. The `Stark` directory proves the
 field arithmetic, Merkle binding, FRI folding and constraint soundness that the
@@ -54,9 +54,8 @@ that checks the code, listed in its README.
 Below the Lean layer, Verus and Kani check the bit operations themselves
 (`verification/verus/src/capabilities.rs`, `page_permissions.rs`,
 `page_global.rs`, `ipc_lengths.rs`). `verification/extraction` lowers kernel
-functions through rustc's MIR with Charon and translates them to Lean with
-Aeneas; at the start it covered 978 functions in 285 crates. The `userland/*_proofs` crates include the
-kernel's own source files with `#[path]` and run them on the host with
+functions through rustc MIR with Charon and translates them to Lean with
+Aeneas; at the start it covered 978 functions in 285 crates. The `userland/*_proofs` crates include the source files of the kernel with `#[path]` and run them on the host with
 `cargo test`; `kernel_proofs` alone has more than two thousand tests.
 
 What the tree did not have was a model of the kernel as a whole. Each Lean
@@ -94,8 +93,8 @@ The step relation lists every way the state changes. Spawn adds a capsule if
 the admission decision passes. Load maps a fresh frame for the ELF loader or a
 stack. Call runs a handler for a capsule that passed the syscall gate. Deny is
 a refused call, which leaves the state alone for a Linux-personality process
-and tears down a native capsule. Protect changes a page's permissions.
-Quarantine is the kernel's own revoke. Teardown removes a process and
+and tears down a native capsule. Protect changes the permissions of a page.
+Quarantine is the revoke of the kernel. Teardown removes a process and
 everything it held. Surface free reclaims a slot whose last view is gone.
 
 The handlers with an effect in the model are capability grant and revoke, mmap
@@ -135,7 +134,7 @@ The script reads four things:
 - the algorithms `NONOS_PRODUCTION_POLICY` requires a signature for, which
   are Ed25519 and ML-DSA-65.
 
-It writes them as Lean data under `formal/Formal/Data`. A syscall's
+It writes them as Lean data under `formal/Formal/Data`. A syscall
 requirement becomes a small expression over `has i`, `valid`, `launcher`,
 `not`, `and` and `or`. MkCapsuleLoad, for example, becomes
 `valid and has CoreExec and has IPC and has Memory`. The parser refuses any
@@ -155,7 +154,7 @@ which is what they are for.
 
 `formal/Formal/Headline.lean` states each property, and `formal/Axioms.lean`
 prints the axioms each proof uses. Every headline theorem uses `propext` and
-`Quot.sound`, two of Lean's three standard axioms, and nothing else. The
+`Quot.sound`, two of the three standard axioms of Lean, and nothing else. The
 script `formal/scripts/check_axioms.sh` fails the build on `sorry`, on any
 other axiom, and on an axiom declaration anywhere in `formal/`.
 
@@ -163,7 +162,7 @@ other axiom, and on an axiom declaration anywhere in `formal/`.
 
 `capability_monotonicity` says that in every reachable state, a capsule holds
 no capability outside what its manifest declared, required or optional, under
-the image ceiling. It also holds nothing above its publisher's certificate
+the image ceiling. It also holds nothing above its publisher certificate
 ceiling, and nothing outside the envelope recorded when it was spawned. The
 proof runs over every step, including the grant syscall, and needs no
 assumption about who holds Admin. The first version of the model could not
@@ -197,29 +196,29 @@ a small bridge between bit words and bit sets.
 
 *Figure 5. From a trap to a handler. Sources: [`src/syscall/entry.rs`](../../src/syscall/entry.rs), [`src/syscall/contract/`](../../src/syscall/contract/).*
 
-Every architecture's trap handler calls `syscall::entry::handle_syscall`. It
+The trap handler of every architecture calls `syscall::entry::handle_syscall`. It
 refuses a number the ABI registry does not know, then calls
-`contract::dispatch`, which runs the resolver: the token's signature, expiry
+`contract::dispatch`, which runs the resolver: the signature of the token, expiry
 and revocation, the boot session, the ASID binding, the revocation epoch, and
 the allowlist bit for the call. Only then does `handle_syscall_dispatch` reach
 a handler.
 
 `syscall_gate_completeness` says that in every reachable state, a handler runs
-for a capsule and a syscall number only if the capsule's token is its own and
-current, and the token's allowlist permits the number. The allowlist is the one
+for a capsule and a syscall number only if the capsule token is its own and
+current, and the allowlist of the token permits the number. The allowlist is the one
 derived from the word the capsule holds, so the generated table passes on that
-word, and the handler's effect is one that belongs to that number.
+word, and the effect of the handler is one that belongs to that number.
 `syscall_outside_allowlist_denied` gives the other side: outside the list, no
 handler runs, and the only outcomes are a refusal with nothing changed or the
 caller torn down.
 
 The gate in the model follows its allowlist as it ships
 (`src/syscall/contract/allowlist/`): `derive.rs` computes two bitmaps over the
-registry's slots, one per launcher answer, from `cap_table::is_allowed` each
+the slots of the registry, one per launcher answer, from `cap_table::is_allowed` each
 time a token is installed, and `decide.rs` tests one bit per call. The model
-mints a token's list the same way at spawn, grant and revoke.
+mints a token list the same way at spawn, grant and revoke.
 `formal_model::allowlist_tests` checks that the shipped bitmaps and the
-model's list agree on every slot. Two pieces of this are now proved on the
+the list of model agree on every slot. Two pieces of this are now proved on the
 extracted Rust: the table `derive` asks, and the bitmap it fills and `decide`
 reads. [From the model to the code](#from-the-model-to-the-code) gives the
 detail.
@@ -259,7 +258,7 @@ bounds it.
 
 `isolation_preservation` says that the invariant holds at boot and that every
 step preserves it. In a reachable state, two different capsules share a frame
-only as views of one surface, and each of them is the surface's owner or a
+only as views of one surface, and each of them is the surface owner or a
 receiver the project named. A private frame is mapped in one address space at
 one address. Every token is bound to its own capsule. `caps_change_only_by_target`
 adds that only an operation aimed at a capsule changes its capabilities.
@@ -275,7 +274,7 @@ to anyone else and that teardown and release drop the rights they should.
 
 The first attempt to prove capability monotonicity failed. The reason was in
 `sys_cap_grant`. A capsule holding Admin could OR any bits it held into any
-live process, and nothing compared those bits with the target's manifest.
+live process, and nothing compared those bits with the manifest of the target.
 `capsule_acpi`, `capsule_policy` and `capsule_power` all requested Admin then.
 `capsule_acpi` also holds Driver and Irq, and it parses firmware AML. A fault
 in that parser could have handed Driver, Irq and Admin to any process on the
@@ -293,12 +292,12 @@ two signed capsules are admitted, the one holding Admin grants Admin to the
 other, and the other ends up holding a capability its manifest never named.
 Every step of the trace passes the real admission decision and the real gate.
 
-The fix records an envelope for each capsule once, at spawn: the manifest's
+The fix records an envelope for each capsule once, at spawn: the manifest
 required and optional bits under the image ceiling, trimmed by the boot
 profile, together with the installed word. The value is set once through a
 compare-and-swap and cannot change afterwards. `sys_cap_grant` now calls
 `grant_rule::grant_decision`, which refuses a grant unless the caller holds
-Admin and every bit it grants, and every bit lies inside the target's
+Admin and every bit it grants, and every bit lies inside the target
 envelope. A process no manifest admitted has an empty envelope, so nothing can
 be granted to it. No code in the tree calls the grant syscall today, so the
 fix changes nothing that runs.
@@ -306,7 +305,7 @@ fix changes nothing that runs.
 `AdminGrant.fixed_rule_refuses_the_old_witness` shows that the new rule refuses
 the grant the old trace made. `capability_monotonicity` then holds in full.
 The regression tests in `formal_model::capability_tests` cover a grant outside
-the target's manifest, a grant inside it, a caller lacking the bit, and a
+the manifest of the target, a grant inside it, a caller lacking the bit, and a
 grant to or from a process that does not exist.
 
 ### One page-table writer had no W^X refusal
@@ -323,7 +322,7 @@ its rule and its encoder.
 from any process. The least trusted Admin holder could take IPC from the
 compositor or Network from the net stack. the project adopted a bound, and it
 is built: a process may drop its own bits with a valid token alone; revoking
-from another process needs Admin and being init or the target's parent; a
+from another process needs Admin and being init or the parent of the target; a
 process that owns the compositor, the input router, policy or a net stack
 service answers to init alone. The rule is `grant_rule::revoke_decision`.
 `revoke_bound` and `protected_service_answers_to_init` prove it over the
@@ -353,7 +352,7 @@ needs one of them is refused to it in the very next state. The revoke bumps
 the epoch and mints a new token with a new allowlist in the same step, so no
 token minted before the revoke can still be used.
 
-`ipc_touches_only_receiver` says that an IPC send changes the receiver's inbox
+`ipc_touches_only_receiver` says that an IPC send changes the receiver inbox
 and nothing else. A message carries bytes; no capability and no frame moves
 with it, which matches `IpcMessage` in `src/ipc/nonos_channel/message.rs`.
 
@@ -361,12 +360,12 @@ Four theorems are about the shipped table as a whole and are checked by Lean
 over all 190 entries:
 
 - `empty_word_reaches_only_tty_query_or_random`: a token with no capability
-  reaches MkTtyQuery and CryptoRandom (random bytes, every process's by a project decision) and no other syscall.
+  reaches MkTtyQuery and CryptoRandom (random bytes, every process by a project decision) and no other syscall.
 - `launcher_matters_only_for_app_launch`: only MkAppLaunch reads whether the
   caller is a launcher.
 - `every_abi_number_is_claimed`: every number the registry resolves is claimed
   by some group of the table.
-- `only_attest_doc_negates`: only MkAttestDoc's requirement contains a
+- `only_attest_doc_negates`: only the requirement of MkAttestDoc contains a
   negation.
 
 ## Growing the corpus
@@ -378,11 +377,11 @@ model:
 
 - `GrantEnvelope`, the grant rule and its envelope. It proves that no
   sequence of passing grants takes a process past its envelope and keeps the
-  old rule's counterexample as a theorem.
+  the counterexample of old rule as a theorem.
 - `SecretLog`, the spawn rule that withholds Debug from a holder of keys,
   input or a device secret. It removes Debug and nothing else, and only from
   such a holder.
-- `ProfileTrim`, the boot profile's trim. No capsule keeps Network on an
+- `ProfileTrim`, the trim of the boot profile. No capsule keeps Network on an
   offline boot, and the secret bits pass through untouched.
 - `ImageCeilingGate`, the image ceiling gate. It admits a request exactly
   when nothing is over the ceiling, and names only forbidden bits.
@@ -394,8 +393,8 @@ model:
   no surface exceeds its receiver limit.
 - `InheritBound`, what a process the kernel creates inherits. None starts
   with Admin or any other bit the ambient set forbids.
-- `ResolverChain`, the resolver's five checks. A stale epoch, a foreign ASID
-  or another boot's token is refused.
+- `ResolverChain`, the five checks of the resolver. A stale epoch, a foreign ASID
+  or another boot token is refused.
 - `WordSet`, the bit-set lemmas the others share.
 
 The tree now holds 201 modules and 1,604 theorems, with `RevokeBound` added for the revoke rule below.
@@ -437,8 +436,7 @@ itself.
 
 *Figure 8. From the Rust to the model. Sources: [`verification/extraction/lean/NonosExtraction/CapTableRefinement.lean`](../../verification/extraction/lean/NonosExtraction/CapTableRefinement.lean), [`AllowlistRefinement.lean`](../../verification/extraction/lean/NonosExtraction/AllowlistRefinement.lean).*
 
-`verification/extraction/sweep/cap_table` builds the kernel's own
-`src/syscall/contract/cap_table`, the token type and every `can_*` check it
+`verification/extraction/sweep/cap_table` builds the `src/syscall/contract/cap_table` of the kernel, the token type and every `can_*` check it
 reads, by `#[path]` from the kernel tree. Charon lowers that code and Aeneas
 translates it into `verification/extraction/lean/CapTable`. The theorem
 `NonosExtraction.CapTable.is_allowed_is_the_model` then states, for every
@@ -451,23 +449,23 @@ syscall.contract.is_allowed t n l =
 
 The left side is the code rustc compiles, translated. The right side is the
 function the gate theorem in `formal/` is stated over. `word` is the
-capability word a token's list stands for, and `bit_is_two_pow` proves that
-it is the word the kernel's own `Capability::bit` builds. `tag` is the
-syscall's ABI number, read from the enum's discriminant. A process token
+capability word the list of a token stands for, and `bit_is_two_pow` proves that
+it is the word the `Capability::bit` builds of the kernel. `tag` is the
+the ABI number of syscall, read from the discriminant of the enum. A process token
 carries no expiry, and the theorem takes that as its one hypothesis.
 
 The allowlist the gate actually consults is proved the same way.
 `verification/extraction/sweep/allowlist` extracts
 `src/syscall/contract/allowlist/set.rs` and `decide.rs`. Each process keeps
-two bitmaps over the registry's slots, one answer for a caller that launches
+two bitmaps over the slots of the registry, one answer for a caller that launches
 apps and one for a caller that does not. `AllowlistRefinement` proves that
 `plain` and `launcher` read bit `s % 64` of word `s / 64`, and that a slot
 past the count is refused. It proves that `set` raises exactly the bits it
-is asked to and leaves every other slot's answer as it was, which is the
+is asked to and leaves the answer of every other slot as it was, which is the
 step `derive` repeats once per registered slot. `EMPTY`, the list a token
 gets when its MAC check fails, permits nothing. `allowed` refuses a number
-with no registry slot, and otherwise reads the map the caller's standing
-selects. The registry's hash table is built by `const fn` at compile time
+with no registry slot, and otherwise reads the map the caller standing
+selects. The hash table of the registry is built by `const fn` at compile time
 and Aeneas does not translate it. The theorems are stated for any slot
 lookup and any count that fits the bitmap, so they do not depend on it.
 
@@ -496,11 +494,11 @@ changed names between them. `formal/Formal/Bits.lean` now proves those two
 facts itself, so the extraction project imports the model unchanged.
 
 The proof is one theorem per syscall. `tools/extraction/cap_table_rows.py`
-writes the 190 rows from the extracted enum and the model's table, ten to a
+writes the 190 rows from the extracted enum and the table of the model, ten to a
 module, and lake checks the 19 modules side by side. Each row is handed its model
 entry, which Lean checks against the table by `rfl`. A shared tactic then
 unfolds the extracted table and the token checks down to membership in the
-token's list, and compares the two sides. CI reruns the script with
+token list, and compares the two sides. CI reruns the script with
 `--check`, so a syscall or capability added to the kernel fails the build
 until its row is written and proved.
 
@@ -525,12 +523,12 @@ tests.
 
 The capability table and the allowlist bitmap are proved on the extracted
 code. Three parts of the gate are still held to the model by tests alone:
-`derive`'s loop over the slots, the token MAC check, and the resolver's
+`derive` loop over the slots, the token MAC check, and the resolver
 binding checks. The same is true of the handlers.
 
 Tokens are modelled by subject, epoch, word and allowlist. Signature, boot
-session, ASID and expiry checks are taken to pass for a capsule's own token.
-The token's MAC is checked once, when its allowlist is derived at install,
+session, ASID and expiry checks are taken to pass for the token of a capsule.
+The MAC of the token is checked once, when its allowlist is derived at install,
 and a token that fails the check gets an empty list and permits nothing. The
 per-call check is opt-in. The model mints every token itself and takes the
 MAC check to pass.

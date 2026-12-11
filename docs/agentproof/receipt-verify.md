@@ -14,17 +14,17 @@ when the receipt verifies, 1 when it is refused, naming the check (`agentproof-r
 refused: <name>`), and 2 when a file cannot be used. It checks, in order:
 
 1. `format`: the receipt is one NAPR v0 receipt.
-2. `doc`: the document is one v5 document (nsh_attest's own reader).
-3. `challenge`: the document answers this receipt's challenge.
+2. `doc`: the document is one v5 document (the reader of nsh_attest).
+3. `challenge`: the document answers the challenge of this receipt.
 4. `unsigned`: the document carries no part its quote does not sign.
-5. `doc`: its TPM quote verifies under the AK it carries (nsh_attest's own check).
+5. `doc`: its TPM quote verifies under the AK it carries (the check of nsh_attest).
 6. `ak`: the AK is the one the trust file pinned.
-7. `release`: PCR 9 names a trusted release, and PCR 8 is that release's (nsh_attest's rule;
+7. `release`: PCR 9 names a trusted release, and PCR 8 is that release (the rule of nsh_attest;
    PCR 14 is not pinned, it is replayed).
 8. `dma`: an IOMMU was present and enforcing, with no grant around it and no device left
-   in a domain that reaches all of memory (nsh_attest's `steps::dma`). Then `registry`: the
-   receipt's entries fold to the root the quote signed. Then `capsules`: the capsules
-   replay to the quoted PCR 14 from zero, each kind is one of nsh_attest's four, and a
+   in a domain that reaches all of memory (nsh_attest `steps::dma`). Then `registry`: the
+   the entries of the receipt fold to the root the quote signed. Then `capsules`: the capsules
+   replay to the quoted PCR 14 from zero, each kind is one of nsh_attest four, and a
    capsule names the path-only tag exactly when its path alone admitted it.
 9. `record`, `unfinished`, `supervisor`: the record is one NFSR v1 record, finished, with no
    count saturated and no overflow, sealed under the vendor authority by a trusted
@@ -35,7 +35,7 @@ refused: <name>`), and 2 when a file cannot be used. It checks, in order:
 
 Then the release verdict, apart from verification, as nsh_attest gives it: `kind release`
 when PCR 14 records at least one capsule and every one was admitted on its STARK proof
-under the vendor's root; otherwise `kind not a release: 28 path-only capsules` (each kind a
+under the root of the vendor; otherwise `kind not a release: 28 path-only capsules` (each kind a
 release does not admit, with how many), or `PCR 14 records no capsule`. A development
 image admits every capsule by its path alone, so its receipts verify and are not from a
 release. With `--release` such a receipt exits 1; without it, 0.
@@ -57,7 +57,7 @@ ak <attestation key>
 
 All values are hex, and `#` starts a comment. Name at least one release and one
 supervisor, and one AK. v0 pins the AK on first use and checks no EK certificate chain, so
-a receipt never says the TPM's maker vouched for the key.
+a receipt never says the maker of the TPM vouched for the key.
 
 `pin` writes the trust file a receipt verifies under, taken from that receipt: its AK, its
 PCR 8 and 9 as release `first-use`, and the supervisor that sealed its record. It writes
@@ -70,12 +70,12 @@ in its comments. Pin once, keep the file, and verify later receipts against it.
 - A record is genuine if every capsule allowed to ask for an attestation document is release
   code that asks only for a challenge it computed from a record it read. A later version
   should have the kernel compute the challenge from the record itself.
-- The launcher is the measurement nonos.prove read from the kernel's registry for the pid
+- The launcher is the measurement nonos.prove read from the registry of the kernel for the pid
   that asked. The verifier checks it is one of the capsules the signed registry lists, not
   that it was that pid that asked.
-- The registry's complete flag is not under the quote, so a receipt carries it clear and
+- The complete flag of the registry is not under the quote, so a receipt carries it clear and
   claims nothing of it: the entries are the ones the signed root names.
-- No counts: v0 carries no opening of the record's histogram.
+- No counts: v0 carries no opening of the histogram of the record.
 
 ## Where this comes from
 
@@ -92,6 +92,6 @@ in its comments. Pin once, keep the file, and verify later receipts against it.
   --cfg fuzzing -Cdebug-assertions -Coverflow-checks" cargo build --release --target
   x86_64-unknown-linux-gnu --bin napr`, then `napr -max_total_time=540 -max_len=8192 corpus/`.
 - The slot-0 rule: `userland/capsule_linux/src/linux/seal_slot.rs`.
-- The job: `userland/capsule_prove/src/job/receipt*.rs`. The Terminal's side:
-  `userland/capsule_terminal/src/term/terminal/agentproof/receipt*.rs`. The Gauntlet's:
+- The job: `userland/capsule_prove/src/job/receipt*.rs`. The side of the Terminal:
+  `userland/capsule_terminal/src/term/terminal/agentproof/receipt*.rs`. those of The Gauntlet:
   `tools/agentproof_gauntlet/receipt.py`.

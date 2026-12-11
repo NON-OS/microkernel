@@ -15,7 +15,7 @@ Each Wi-Fi driver is a [capsule](../../overview/glossary-boot-root-record.md#cap
 | Intel AX210 discrete, Intel Meteor Lake Wi-Fi | 8086:2725, 2729, 7e40 | `driver.iwlwifi0` | Refused: firmware file not in the tree | [iwlwifi.md](iwlwifi.md) |
 | Intel 7260 to 9560, AX200, AX201 on Qu and QuZ platforms, two AX210 family ids without transport values | listed on the iwlwifi page | `driver.iwlwifi0` | Refused: no firmware boot path in this driver | [iwlwifi.md](iwlwifi.md) |
 | Realtek RTL8852BE | 10ec:b852, 10ec:b85b | `driver.rtl8852be0` | Partial: host-proven only, never run on the card; 20 MHz legacy rates, TX power open loop | [rtl8852be.md](rtl8852be.md) |
-| MediaTek MT7921, MT7922 (AMD RZ608, RZ616) and MT7920 | 14c3:7961, 7922, 0608, 0616, 7920; 0b48:7922 | `driver.mt7921e0` | Partial: boots, scans and joins WPA2 against a modelled chip only; never booted on a card; firmware from the boot medium's package | [mt7921](mt7921.md) |
+| MediaTek MT7921, MT7922 (AMD RZ608, RZ616) and MT7920 | 14c3:7961, 7922, 0608, 0616, 7920; 0b48:7922 | `driver.mt7921e0` | Partial: boots, scans and joins WPA2 against a modelled chip only; never booted on a card; firmware from the package of the boot medium | [mt7921](mt7921.md) |
 | Other MediaTek, Qualcomm, Broadcom, other Realtek Wi-Fi | listed on the page | none | Not supported | [not-supported.md](not-supported.md) |
 
 Wi-Fi on Realtek RTL8821CE (scan, join, DHCP, DNS, browser traffic). Works on an x86_64 laptop (Intel Gemini Lake, 8 GB), maintainer hardware report, 6 October 2026; the image commit was not recorded.
@@ -25,9 +25,9 @@ That is the only hardware report for Wi-Fi in this release. Every other statemen
 ## What no Wi-Fi driver does
 
 - No 6 GHz. The RTL8821CE scans 2.4 GHz channels 1 to 13 only; the iwlwifi path keeps the 2.4 and 5 GHz channels the world-safe domain allows (`userland/capsule_driver_iwlwifi/src/firmware/gen3/nvm/layout.rs`, `NVM_CHANNELS`; `userland/nonos_wifi_core/src/regdom/world.rs`, `world`).
-- No country setting. Both drivers keep to one world-safe domain: 2.4 GHz channels 1 to 11 may be probed; 12 and 13, and 5 GHz channels 36 to 64, 100 to 144 and 149 to 165, are listened on and joined only after the network's beacon is heard there; 14 is never used.
+- No country setting. Both drivers keep to one world-safe domain: 2.4 GHz channels 1 to 11 may be probed; 12 and 13, and 5 GHz channels 36 to 64, 100 to 144 and 149 to 165, are listened on and joined only after the beacon of the network is heard there; 14 is never used.
 - No open, TKIP or Enterprise networks. The [security a join accepts](overview/security.md#security-a-join-accepts) is WPA2-Personal or WPA3-Personal with CCMP.
-- No access point, mesh or monitor mode, no roaming. Only the iwlwifi path saves power (Linux's balanced scheme); the RTL8821CE's power save is built but switched off until a hardware run.
+- No access point, mesh or monitor mode, no roaming. Only the iwlwifi path saves power (Linux balanced scheme); the power save of the RTL8821CE is built but switched off until a hardware run.
 - No USB Wi-Fi adapters.
 
 ## Parts

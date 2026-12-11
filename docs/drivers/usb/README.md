@@ -7,14 +7,14 @@ How NONOS drives USB: one xHCI capsule owns every USB controller, and class caps
 | Hardware | Matched by | Capsule | State |
 |---|---|---|---|
 | xHCI host controller, USB 2 and USB 3 ports | PCI class 0Ch, subclass 03h, prog-if 30h | `driver.xhci0` | Written and tested on the host; boot evidence pending |
-| Intel Thunderbolt and USB4 xHCI controllers | 15 Intel device ids | `driver.xhci0` | Written and tested on the host, after the chipset's controller, best effort |
+| Intel Thunderbolt and USB4 xHCI controllers | 15 Intel device ids | `driver.xhci0` | Written and tested on the host, after the controller of the chipset, best effort |
 | EHCI, OHCI and UHCI host controllers | prog-if 20h, 10h and 00h | `driver.ehci0`, `driver.ohci0`, `driver.uhci0` | Written and tested on the host; not in the shipped images until their publisher keys are made. EHCI hands full- and low-speed devices to its companions. |
 | Keyboards and mice in boot protocol | interface class 03h | `driver.usb_hid0` | Written and tested on the host, on root ports. See [USB keyboards and mice](hid.md). |
 | USB sticks and disks, Bulk-Only | interface class 08h | `driver.usb_msc0` | Written and tested on the host, on root ports. See [USB mass storage](../storage/usb-mass-storage.md). |
 | Hubs | interface class 09h | `driver.usb_hub0`, over `nonos_usb_hub` | Wired, not signed: hubs on every host (xHCI, EHCI with TTs, UHCI and OHCI behind full-speed hubs); each device behind one is listed as a virtual port every class driver claims as a root port. Proven on models only. See [USB hubs](hubs.md). |
 | USB network adapters | per adapter | none in the image | Not supported: not in the image. See [USB network adapters](../ethernet/usb-net.md). |
 | Speakers and headsets (USB Audio Class) | interface class 01h | `driver.usb_audio0` | Written and tested on the host; not in the shipped images until its publisher key is made. See [Audio](../audio.md#usb-speakers-and-headsets). |
-| Cameras (USB Video Class) | interface class 0Eh | `driver.uvc0` | Written and tested on the host; not in the shipped images until its publisher key is made. A frame may take at most a quarter of the driver's 16 MiB heap (4 MiB, `frame_cap` in `userland/nonos_uvc/src/bound.rs`), since it keeps two: 1080p YUY2 fits, and a larger frame size (4K) is refused at negotiation with a log line. A stream starts only after the compositor has answered that its capture indicator is shown, and one whose client dies is stopped, and its indicator taken down, within a second. |
+| Cameras (USB Video Class) | interface class 0Eh | `driver.uvc0` | Written and tested on the host; not in the shipped images until its publisher key is made. A frame may take at most a quarter of the 16 MiB heap of the driver (4 MiB, `frame_cap` in `userland/nonos_uvc/src/bound.rs`), since it keeps two: 1080p YUY2 fits, and a larger frame size (4K) is refused at negotiation with a log line. A stream starts only after the compositor has answered that its capture indicator is shown, and one whose client dies is stopped, and its indicator taken down, within a second. |
 
 ## How the pieces fit
 
@@ -32,18 +32,18 @@ flowchart LR
 
 ## Finding controllers
 
-`driver.xhci0` takes every PCI function of class 0Ch, subclass 03h, prog-if 30h with a memory BAR0 (`userland/capsule_driver_xhci/src/discover.rs:59-77`, `raw_xhci`). The chipset's controller comes first, ahead of the 15 Intel Thunderbolt and USB4 controllers, whose ports are the Type-C ones only (`userland/capsule_driver_xhci/src/discover.rs:30-37`, `INTEL_THUNDERBOLT_XHCI`). Discovery reads at most 64 device records (`userland/capsule_driver_xhci/src/discover.rs:25`, `MAX_DEVICES`).
+`driver.xhci0` takes every PCI function of class 0Ch, subclass 03h, prog-if 30h with a memory BAR0 (`userland/capsule_driver_xhci/src/discover.rs:59-77`, `raw_xhci`). The controller of the chipset comes first, ahead of the 15 Intel Thunderbolt and USB4 controllers, whose ports are the Type-C ones only (`userland/capsule_driver_xhci/src/discover.rs:30-37`, `INTEL_THUNDERBOLT_XHCI`). Discovery reads at most 64 device records (`userland/capsule_driver_xhci/src/discover.rs:25`, `MAX_DEVICES`).
 
-The kernel starts `driver.xhci0` at every boot (`src/userspace/init/spawn_plan/drivers_usb.rs:23-32`, `spawn_xhci`). Without a controller it exits with code 2. The first controller must come up, on the shared bring-up schedule of 7 tries; the others are best effort, so a Thunderbolt controller that is powered down leaves the chipset's ports served (`userland/capsule_driver_xhci/src/main.rs:49-63`, `start_driver`). All controllers sit behind the one endpoint `driver.xhci0`: root ports are numbered across them, the first controller's from 1, and slot ids are the capsule's own (`userland/capsule_driver_xhci/src/server/mux.rs:17-26`, `driver.xhci0`).
+The kernel starts `driver.xhci0` at every boot (`src/userspace/init/spawn_plan/drivers_usb.rs:23-32`, `spawn_xhci`). Without a controller it exits with code 2. The first controller must come up, on the shared bring-up schedule of 7 tries; the others are best effort, so a Thunderbolt controller that is powered down leaves the ports of the chipset served (`userland/capsule_driver_xhci/src/main.rs:49-63`, `start_driver`). All controllers sit behind the one endpoint `driver.xhci0`: root ports are numbered across them, the first controller from 1, and slot ids are the capsule (`userland/capsule_driver_xhci/src/server/mux.rs:17-26`, `driver.xhci0`).
 
 ## Bring-up
 
 For each controller (`userland/capsule_driver_xhci/src/setup/sequence.rs:41-94`, `run`):
 
-- It claims the controller from the [hardware broker](../../overview/glossary-hardware-broker.md#hardware-broker), turns on bus mastering and maps BAR0 up to 512 KiB, enough for Intel's doorbells at 0x3000 and extended capabilities near 0x8000 (`userland/capsule_driver_xhci/src/setup/mmio_map.rs:19-31`, `REGISTER_WINDOW_LEN`).
+- It claims the controller from the [hardware broker](../../overview/glossary-hardware-broker.md#hardware-broker), turns on bus mastering and maps BAR0 up to 512 KiB, enough for the doorbells of Intel at 0x3000 and extended capabilities near 0x8000 (`userland/capsule_driver_xhci/src/setup/mmio_map.rs:19-31`, `REGISTER_WINDOW_LEN`).
 - It asks for one MSI-X vector. Every completion is decided from the event ring, and the interrupt only parks the driver between polls (`userland/capsule_driver_xhci/src/setup/irq_bind.rs:20-31`, `irq_bind`).
-- It takes the controller from the firmware's legacy USB support through USBLEGSUP before the reset (`userland/capsule_driver_xhci/src/controller/legacy_handoff/legacy_handoff.rs:24-43`, `legacy_handoff`).
-- It waits for CNR to clear, halts and resets the controller, and touches nothing for 1 ms after HCRST, the wait Linux's XHCI_INTEL_HOST quirk gives Intel controllers (`userland/capsule_driver_xhci/src/controller/reset.rs:22-41`, `POST_HCRST_MS`).
+- It takes the controller from the legacy USB support of the firmware through USBLEGSUP before the reset (`userland/capsule_driver_xhci/src/controller/legacy_handoff/legacy_handoff.rs:24-43`, `legacy_handoff`).
+- It waits for CNR to clear, halts and resets the controller, and touches nothing for 1 ms after HCRST, the wait the XHCI_INTEL_HOST quirk of Linux gives Intel controllers (`userland/capsule_driver_xhci/src/controller/reset.rs:22-41`, `POST_HCRST_MS`).
 - It keeps all DMA below 4 GiB on a controller without 64-bit addressing, and refuses one with no device slots (`userland/capsule_driver_xhci/src/controller/refuse_unsupported.rs:19-28`, `refuse_unsupported`).
 - It sets up the scratchpads, the device context array, the command ring and the event ring, starts the controller, powers every root port and runs a No-op command.
 
@@ -70,7 +70,7 @@ Every port is reset before it is addressed, a USB 3 port that is already enabled
 | Interrupt IN | keyboard and mouse reports, HCI events | 4 endpoints per device beside one bulk pair, one packet of at most 64 bytes per read, `MAX_INTERRUPT_ENDPOINTS` in `userland/capsule_driver_xhci/src/slots/resources.rs`, `INTERRUPT_IN_MAX` in `userland/capsule_driver_xhci/src/protocol/limits.rs` and `interrupt_limit` in `userland/capsule_driver_xhci/src/slots/admit.rs` |
 | Bulk IN and OUT | mass storage | 4096 bytes per transfer, `BULK_MAX` in `userland/capsule_driver_xhci/src/protocol/limits.rs:37-38`, and 5 s, `BULK_TIMEOUT_MS` in `userland/capsule_driver_xhci/src/controller/bulk/wait.rs:28` |
 
-Isochronous transfers serve USB audio and cameras: a batch of at most 31 packets and 4096 bytes, with two batches sharing an endpoint's ring, one in flight while the next is queued (`OP_ISOCH_OUT`, `OP_ISOCH_IN` in `userland/capsule_driver_xhci/src/protocol/ops.rs`; `ISOCH_PACKETS_MAX`, `ISOCH_MAX` in `userland/capsule_driver_xhci/src/protocol/limits.rs`). Interrupt OUT carries one report per request (`OP_INTERRUPT_OUT`).
+Isochronous transfers serve USB audio and cameras: a batch of at most 31 packets and 4096 bytes, with two batches sharing the ring of an endpoint, one in flight while the next is queued (`OP_ISOCH_OUT`, `OP_ISOCH_IN` in `userland/capsule_driver_xhci/src/protocol/ops.rs`; `ISOCH_PACKETS_MAX`, `ISOCH_MAX` in `userland/capsule_driver_xhci/src/protocol/limits.rs`). Interrupt OUT carries one report per request (`OP_INTERRUPT_OUT`).
 
 A command such as Address Device gets 5 s (`userland/capsule_driver_xhci/src/controller/wait_command_completion.rs:24-26`, `COMPLETION_TIMEOUT_MS`), and one that does not complete is aborted so the commands behind it are not stuck (`userland/capsule_driver_xhci/src/controller/run_command.rs:37`, `abort`). After a STALL, another error or a timeout, the endpoint is reset or stopped and its ring moved past the failed transfer (`userland/capsule_driver_xhci/src/controller/recover_endpoint.rs:51-77`, `recover_endpoint`).
 
@@ -82,14 +82,14 @@ The capsule holds the capabilities IPC, Memory, Driver, DeviceEnum, Mmio, Irq an
 
 ## Controllers without a driver
 
-EHCI, OHCI and UHCI controllers are listed by the kernel's inventory and get no driver (`src/hardware/inventory/missing.rs:28-30`, `UsbEhci`; `src/hardware/inventory/classify_serial_bus.rs:19-28`, `classify_serial_bus`). On a machine whose ports hang off such a controller, USB devices do not work in NONOS.
+EHCI, OHCI and UHCI controllers are listed by the inventory of the kernel and get no driver (`src/hardware/inventory/missing.rs:28-30`, `UsbEhci`; `src/hardware/inventory/classify_serial_bus.rs:19-28`, `classify_serial_bus`). On a machine whose ports hang off such a controller, USB devices do not work in NONOS.
 
 The USB network adapter capsules (CDC-ECM, CDC-NCM, RNDIS, ASIX AX88179, Realtek RTL8153) exist as source under `userland/`, but the build includes none of them (`mk/20-build.mk:528-547`, `capsule_driver_xhci`), and the kernel would not let them send to `driver.xhci0` (`src/services/registry/held_table.rs:32`, `driver.xhci0`).
 
 ## How it was verified
 
 - `userland/xhci_proofs` is the [proof crate](../../overview/glossary-peer-list.md#proof-crate) for the controller. It runs the TRB layer, the event ring and the bring-up against a register window and host DMA memory. Its flake check fails on this commit: clippy, run with warnings as errors, rejects two assertions in its tests (`userland/xhci_proofs/src/conformance/silicon_tests.rs:255`, `slept_ms`; `userland/xhci_proofs/src/event_ring/address_tests.rs:39`, `SET_ADDRESS_SETTLE_MS`). The check recorded no test count.
-- `userland/usb_proofs` covers the class side, with keyboards, mice and tablets checked against the controller's request limits: 74 tests pass on this commit. `userland/usb_hub_proofs` covers the hub class, its walk and the virtual ports: 24 tests.
+- `userland/usb_proofs` covers the class side, with keyboards, mice and tablets checked against the request limits of the controller: 74 tests pass on this commit. `userland/usb_hub_proofs` covers the hub class, its walk and the virtual ports: 24 tests.
 - Ten of the twelve QEMU command lines in `mk/40-run.mk` attach a `qemu-xhci` controller (`mk/10-qemu.mk:99-102`, `QEMU_USB`), and so does every `make boot` (`tools/nonos_qemu/machine.py:91-93`, `devices`). Those boots take the keyboard and mouse from PS/2. The comment on `QEMU_USB` gives the reason: USB HID interrupt-IN transfers were not serviced under the macOS hvf accelerator. That host behaviour is not tested in this release.
 - USB has not been tested on hardware in this release.
 

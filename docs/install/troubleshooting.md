@@ -12,7 +12,7 @@ Find the last thing the machine showed, then read its section.
 | `REFUSED HERE: NO` under a boot menu entry | [The boot menu says REFUSED HERE](#the-boot-menu-says-refused-here) |
 | `BOOT REFUSED` and a title | [The loader stops](#the-loader-stops) |
 | a notice band, such as `NONOS BOOT STOPPED` | [The kernel stops](#the-kernel-stops) |
-| the boot menu or the loader's proofs panel, then a screen that never changes | [The kernel stops](#the-kernel-stops) |
+| the boot menu or the proofs panel of the loader, then a screen that never changes | [The kernel stops](#the-kernel-stops) |
 | a `[PROFILE]` line, or an app that does not open | [Programs that do not start](#programs-that-do-not-start) |
 | a message in setup, or a Wi-Fi join that fails | [Setup and Wi-Fi](#setup-and-wi-fi) |
 | a message in the installer | [The installer](#the-installer) |
@@ -34,7 +34,7 @@ log > boot-log.txt
 
 Not tested in this release.
 
-The kernel keeps that log on `standard`, `qemu` and development images. On a `standard` image it holds the kernel's own lines only, since no capsule writes to the console there. A `hardened` or `airgapped` image keeps nothing, and `log` prints `log: no line matches`. If `log` prints `log: the kernel would not hand over its log (this terminal needs AttestRead)`, this Terminal was not granted the log.
+The kernel keeps that log on `standard`, `qemu` and development images. On a `standard` image it holds the lines only of the kernel, since no capsule writes to the console there. A `hardened` or `airgapped` image keeps nothing, and `log` prints `log: no line matches`. If `log` prints `log: the kernel would not hand over its log (this terminal needs AttestRead)`, this Terminal was not granted the log.
 
 To report a machine, follow [Reporting a machine](../hardware/report.md).
 
@@ -52,7 +52,7 @@ Under each entry the menu says whether this machine meets what that entry needs.
 
 | Name | What to do |
 |---|---|
-| `CRYPTO SELF-TEST` | the loader's own BLAKE3 or Ed25519 gave a wrong answer; write the stick again |
+| `CRYPTO SELF-TEST` | the BLAKE3 of the loader or Ed25519 gave a wrong answer; write the stick again |
 | `SIGNING KEYS` | this loader carries no key to check the kernel with; use a sealed image |
 | `HARDWARE RNG` | turn on RDRAND or the TPM in the firmware; a virtual machine needs virtio-rng |
 | `SECURE BOOT`, `PK`, `DB` | Hardened, or any entry on a `hardened` or `airgapped` image: turn Secure Boot on, with its keys enrolled, or pick Standard on a `standard` image |
@@ -69,19 +69,19 @@ A loader refusal shows `BOOT REFUSED`, a title, then three numbered parts: `WHAT
 | No kernel on this disk | no `EFI/nonos/kernel.bin` on the EFI partition | boot the stick you made, or write it again |
 | The kernel is not signed | the kernel carries no release signature | boot a sealed image |
 | The kernel signature does not match | Ed25519 and ML-DSA-65 did not both verify | write the stick again from one release: loader and kernel must match |
-| The kernel's STARK attestation failed | the proof did not verify against the root this loader enrolled | use the loader and kernel of one release together |
+| The STARK attestation of the kernel failed | the proof did not verify against the root this loader enrolled | use the loader and kernel of one release together |
 | The kernel has no STARK attestation | this loader boots only an enrolled kernel | the same |
 | The kernel could not be read | its program headers did not load | the media may be damaged; write it again |
-| This kernel is older than allowed | its [rollback index](../overview/glossary-rollback-index.md#rollback-index) is below this machine's [TPM floor](../overview/glossary-peer-list.md#rollback-floor); the reason reads `Rollback: tpm floor` and the two numbers | boot a release at least as new as the last one used here ([Update](update.md)) |
-| This machine lacks what the entry requires | the entry's policy check failed; the reason reads `Security policy enforcement failed`, and the menu's `REFUSED HERE` line names what is missing | pick an entry the menu shows as ready, or turn on Secure Boot, the TPM and RDRAND |
-| Not enough randomness | the hardware gave too little randomness for the boot's keys | turn on RDRAND or the TPM |
+| This kernel is older than allowed | its [rollback index](../overview/glossary-rollback-index.md#rollback-index) is below this machine [TPM floor](../overview/glossary-peer-list.md#rollback-floor); the reason reads `Rollback: tpm floor` and the two numbers | boot a release at least as new as the last one used here ([Update](update.md)) |
+| This machine lacks what the entry requires | the policy check of the entry failed; the reason reads `Security policy enforcement failed`, and the menu `REFUSED HERE` line names what is missing | pick an entry the menu shows as ready, or turn on Secure Boot, the TPM and RDRAND |
+| Not enough randomness | the hardware gave too little randomness for the boot keys | turn on RDRAND or the TPM |
 | Boot stopped | any other reason; the reason itself says what stopped | keep the reason and report it |
 
 Three reasons, as the screen gives them:
 
 - `This CPU has no NX bit` or `This CPU addresses under 36 bits of physical memory`, under `Boot stopped`. The processor lacks a feature NONOS needs. If the firmware can turn NX off, check that it is on.
 - `Air-Gapped needs a TPM: its rollback floor keeps an older signed kernel from booting`, under `Boot stopped`, and the same for Hardened. Turn the TPM on, or pick another entry.
-- `Rollback floor could not be raised to index` and a number, on Hardened and Air-Gapped. The TPM did not take the new floor. Because the reason starts with `Rollback`, the screen's title reads `This kernel is older than allowed`, though the kernel was not refused for its age. On other entries the loader only warns `Rollback floor not raised: an older kernel may still boot`.
+- `Rollback floor could not be raised to index` and a number, on Hardened and Air-Gapped. The TPM did not take the new floor. Because the reason starts with `Rollback`, the title of the screen reads `This kernel is older than allowed`, though the kernel was not refused for its age. On other entries the loader only warns `Rollback floor not raised: an older kernel may still boot`.
 
 The loader also has titles for each missing Secure Boot key, the TPM and the random source, but in this release every policy refusal reaches the screen as `Security policy enforcement failed`, so those titles are not shown.
 
@@ -92,7 +92,7 @@ The kernel draws a notice band when it cannot go on, and halts:
 | On screen | Meaning | What to do |
 |---|---|---|
 | `NONOS BOOT STOPPED`, with a step and a detail | an early kernel step failed | keep the step and detail and report them |
-| `The bootloader failed the kernel's check` | the loader's measurement, [boot-root record](../overview/glossary-boot-root-record.md#boot-root-record) or [STARK proof](../overview/glossary-stark-proof.md#stark-proof) did not verify | boot an image whose loader is enrolled, written from one release |
+| `The bootloader failed the kernel check` | the loader measurement, [boot-root record](../overview/glossary-boot-root-record.md#boot-root-record) or [STARK proof](../overview/glossary-stark-proof.md#stark-proof) did not verify | boot an image whose loader is enrolled, written from one release |
 | `The bootloader could not be checked` | the boot carried no boot-root record or no loader trailer | boot a sealed image |
 | `Install NONOS: this image has no installer` | the image was built without setup or the installer | restart and pick another entry; nothing was written |
 
@@ -122,12 +122,12 @@ A Wi-Fi join ends with one of these lines:
 | `The access point refused the association` | the access point said no; try again |
 | `The handshake did not finish; check the passphrase` | a wrong passphrase ends here; type it again |
 | `A passphrase is 8 to 63 characters, or 64 hex digits` | the passphrase has the wrong length |
-| `The network's security is not supported (open, TKIP or Enterprise)` | NONOS cannot join this network |
+| `The network security is not supported (open, TKIP or Enterprise)` | NONOS cannot join this network |
 | `WPA3: the access point did not accept the password` | type the password again |
 | `This driver cannot join networks yet` | the iwlwifi driver cannot join on this card |
 | `The driver did not answer` | the driver stopped answering; collect the log |
 
-Remembering a network can fail with `No NONOS store on this boot's disk`, `This boot keeps nothing across reboots` (Amnesic chosen), `No TPM to seal the passphrase with`, or, after a firmware or kernel change, `Sealed before a kernel, firmware or Secure Boot change`.
+Remembering a network can fail with `No NONOS store on this boot disk`, `This boot keeps nothing across reboots` (Amnesic chosen), `No TPM to seal the passphrase with`, or, after a firmware or kernel change, `Sealed before a kernel, firmware or Secure Boot change`.
 
 ## The installer
 
@@ -140,7 +140,7 @@ Remembering a network can fail with `No NONOS store on this boot's disk`, `This 
 | Disks | `holds the loader this boot ran, so it may be the boot disk: not offered` | the disk carries this same build and the firmware gave no record of the boot partition |
 | Confirm | `NONOS needs a disk of at least` | use a disk of 2177 MiB or more |
 | Confirm | `this disk uses 4096-byte blocks` | use a disk with 512-byte blocks |
-| Confirm | `this boot's store is still loading; choose the disk again` | press Escape, wait, choose the disk again |
+| Confirm | `this boot store is still loading; choose the disk again` | press Escape, wait, choose the disk again |
 | Stopped | `the disk refused a transfer (status` and a number | the drive failed a write; the next lines name the request |
 | Stopped | `sector` and a number, `read back different from what was written` | install again; if the read-back fails twice, the disk is failing |
 | Stopped | `stopped by you before the table was written` | you pressed Escape; the disk has no partition table now |
@@ -156,15 +156,15 @@ When a write stops, the Stopped screen says whether the disk has a complete tabl
 | `[DATA] live boot:` and `no volume in memory` | a boot from the stick with too little free memory for the data volume in RAM |
 | `[VFS] refused persist: amnesic boot` | the Mode step chose Amnesic, so nothing is kept |
 
-The two `refused with EIO` lines print when a program, such as the model fetcher, asks for the volume. The kernel's own lines for the first two, `[DATA] no machine key` and `[DATA] the volume holds data this key cannot open`, go to its structured log, which nothing installs in this release, so they never print ([Logging](../kernel/logging.md#the-structured-log-and-the-debug-ring)). `[DATA] formatted a volume of` goes straight to the console and does print.
+The two `refused with EIO` lines print when a program, such as the model fetcher, asks for the volume. The lines of the kernel for the first two, `[DATA] no machine key` and `[DATA] the volume holds data this key cannot open`, go to its structured log, which nothing installs in this release, so they never print ([Logging](../kernel/logging.md#the-structured-log-and-the-debug-ring)). `[DATA] formatted a volume of` goes straight to the console and does print.
 
 ## Where this comes from
 
 - Collect what NONOS says
   - 30 seconds or a key: `HOLD_S` in `nonos-bootloader/src/display/boot/refusal/hold.rs:17-31`.
-  - The refusal's title and its three parts: `draw_card` in `nonos-bootloader/src/display/boot/refusal/draw.rs:29-48`.
+  - The refusal title and its three parts: `draw_card` in `nonos-bootloader/src/display/boot/refusal/draw.rs:29-48`.
   - `log`, its words and `>`: `NEWEST` in `userland/capsule_terminal/src/command/builtin/log.rs:17-31`, and its two refusals in `run` at `userland/capsule_terminal/src/command/builtin/log.rs:33-50`.
-  - The first and the last 64 KiB: `HEAD` and `CAPACITY` in `src/sys/serial/tail.rs:27-32`, kept with `nonos-log-tail` or capsule serial output by `keep` in `src/sys/serial/tail.rs:51-52`; `hardened` and `airgapped` drop both, `standard` only the second: `tailFeatures` and each profile's `drop` in `tools/nix/config.nix:81-118`.
+  - The first and the last 64 KiB: `HEAD` and `CAPACITY` in `src/sys/serial/tail.rs:27-32`, kept with `nonos-log-tail` or capsule serial output by `keep` in `src/sys/serial/tail.rs:51-52`; `hardened` and `airgapped` drop both, `standard` only the second: `tailFeatures` and each profile `drop` in `tools/nix/config.nix:81-118`.
   - The serial log of a headless boot: `serial` in `tools/nonos_qemu/__main__.py:68-69`.
 - The firmware does not start the stick
   - The menu needs a graphics display: `run` in `nonos-bootloader/src/bootmenu/run.rs:35-38`.
