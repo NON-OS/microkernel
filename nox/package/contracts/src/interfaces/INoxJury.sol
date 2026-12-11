@@ -3,8 +3,9 @@
 // Copyright (C) 2026 NONOS Contributors
 pragma solidity 0.8.31;
 
-/// @notice NoxJury's interface (abi/NOX_WORK_V1.md section 9). The jury holds
-/// no funds; the settlement pays from what each verdict reports.
+/// @notice NoxJury's interface (abi/NOX_WORK_V1.md section 9, with the
+/// appeal of abi/NOX_WORK_V1_2.md). The settlement or a client pays from what
+/// each verdict reports; the jury holds only appeal deposits and their credit.
 interface INoxJury {
     enum PanelState {
         None,
