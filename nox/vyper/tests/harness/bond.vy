@@ -155,7 +155,7 @@ def verifyStatement(s: Statement, sig: Bytes[96]) -> bool:
 
 @external
 def lock(machine_id: bytes32, amount: uint256):
-    assert msg.sender == self.settlement or msg.sender == self.jury
+    assert msg.sender == self.settlement or msg.sender == self.jury or self.isClient[msg.sender]
     m: Machine = self.machines[machine_id]
     assert m.bond - m.locked >= amount, "bond too small"
     self.machines[machine_id].locked += amount
@@ -163,13 +163,13 @@ def lock(machine_id: bytes32, amount: uint256):
 
 @external
 def unlock(machine_id: bytes32, amount: uint256):
-    assert msg.sender == self.settlement or msg.sender == self.jury
+    assert msg.sender == self.settlement or msg.sender == self.jury or self.isClient[msg.sender]
     self.machines[machine_id].locked -= amount
 
 
 @external
 def slashFor(machine_id: bytes32, prover: address) -> uint256:
-    assert msg.sender == self.settlement or msg.sender == self.jury
+    assert msg.sender == self.settlement or msg.sender == self.jury or self.isClient[msg.sender]
     amount: uint256 = self.machines[machine_id].bond
     self.machines[machine_id].bond = 0
     self.machines[machine_id].locked = 0

@@ -1,0 +1,208 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+"""NoxReleaseRegistry against the reference forge-built registry, each
+over its own bond and a jury stand-in that delivers the verdicts the run
+chooses. In fuzzed runs of anchors, attestations, lock releases,
+challenges, verdicts and withdrawals, the two accept and refuse the same
+calls and agree on every credit, on what is held, on the state of each claim and
+attesters, on every machine bond and lock, and on which releases are
+reproduced; the token balance of the registry is always what it holds plus what
+it owes, to the wei. The Vyper registry has no fee setter, pause or
+guardian; the reference are never called."""
+
+import os
+
+import boa
+from eth_abi import encode
+from hypothesis import settings, strategies as st
+from hypothesis.stateful import RuleBasedStateMachine, invariant, rule
+
+from conftest import SRC, load
+from market import next_address
+from reference import _deploy_artifact
+
+REF = os.path.join(os.path.dirname(__file__), "..", "..", "package", "contracts", "out",
+                   "NoxReleaseRegistry.sol", "NoxReleaseRegistry.json")
+FEE, STAKE, SEAT, WEEK = 10**17, 10**18, 10**16, 7 * 86400
+PEOPLE = [boa.env.generate_address(f"p{i}") for i in range(4)]
+TREASURY = boa.env.generate_address("treasury")
+MACHINES = [bytes([i + 1]) * 32 for i in range(6)]
+SOURCES = [bytes([0x40 + i]) * 32 for i in range(2)]
+DIGESTS = [bytes([0x80 + i]) * 32 for i in range(2)]
+
+
+class World:
+    def __init__(self, reference):
+        self.token = load("token.vy", 0)
+        eoa = str(boa.env.eoa)
+        self.bond = load("bond.vy", eoa, SEAT)
+        self.jury = load("jury_stub.vy")
+        self.bond.pair_jury(self.jury.address, self.token.address)
+        planned = next_address(eoa, 0)
+        self.bond.set_client(planned, True)
+        if reference:
+            types = ["address"] * 6 + ["uint256", "uint256"]
+            self.r = _deploy_artifact(REF, types, [self.token.address, self.bond.address,
+                                      self.jury.address, TREASURY, eoa, eoa, FEE, STAKE],
+                                      "NoxReleaseRegistry")
+        else:
+            self.r = boa.load(os.path.join(SRC, "NoxReleaseRegistry.vy"), self.bond.address,
+                              self.jury.address, TREASURY, FEE, STAKE)
+        assert self.r.address == planned
+        for i, m in enumerate(MACHINES):
+            self.bond.enrol(m, PEOPLE[i % 4], b"\x00" * 32, 10 * SEAT)
+        for p in PEOPLE:
+            self.token.mint(p, 10**21)
+            with boa.env.prank(p):
+                self.token.approve(self.r.address, 10**21)
+        self.anchors = []
+        self.juries = []
+
+    def call(self, who, fn, *args):
+        try:
+            with boa.env.prank(who):
+                return True, getattr(self.r, fn)(*args)
+        except boa.BoaError:
+            return False, None
+
+
+def both(worlds, f):
+    out = [f(w) for w in worlds]
+    assert out[0][0] == out[1][0], out
+    return out
+
+
+class Registry(RuleBasedStateMachine):
+    def __init__(self):
+        super().__init__()
+        self.w = [World(False), World(True)]
+
+    @rule(p=st.integers(0, 3), s=st.integers(0, 1), d=st.integers(0, 1))
+    def publish(self, p, s, d):
+        out = both(self.w, lambda w: w.call(PEOPLE[p], "publish", SOURCES[s], b"\x01" * 32, DIGESTS[d]))
+        if out[0][0]:
+            for w, (_, aid) in zip(self.w, out):
+                w.anchors.append(aid)
+
+    @rule(a=st.integers(0, 7), m=st.integers(0, 5), d=st.integers(0, 1), op=st.integers(0, 4))
+    def attest(self, a, m, d, op):
+        def f(w):
+            aid = w.anchors[a % len(w.anchors)] if w.anchors else b"\x09" * 32
+            return w.call(PEOPLE[op % 4], "attest", aid, MACHINES[m], DIGESTS[d])
+        both(self.w, f)
+
+    @rule(a=st.integers(0, 7), m=st.integers(0, 5))
+    def release(self, a, m):
+        def f(w):
+            aid = w.anchors[a % len(w.anchors)] if w.anchors else b"\x09" * 32
+            return w.call(PEOPLE[0], "releaseLock", aid, MACHINES[m])
+        both(self.w, f)
+
+    @rule(a=st.integers(0, 7), d=st.integers(0, 1), p=st.integers(0, 3))
+    def challenge(self, a, d, p):
+        def f(w):
+            aid = w.anchors[a % len(w.anchors)] if w.anchors else b"\x09" * 32
+            return w.call(PEOPLE[p], "challenge", aid, DIGESTS[d])
+        for w, (ok, jid) in zip(self.w, both(self.w, f)):
+            if ok:
+                w.juries.append(jid)
+
+    @rule(j=st.integers(0, 7), outcome=st.integers(0, 3), failed=st.booleans(),
+          n=st.integers(0, 5))
+    def verdict(self, j, outcome, failed, n):
+        if not self.w[0].juries:
+            return
+        for w in self.w:
+            jid = w.juries.pop(j % len(w.juries))
+            w.jury.deliver(jid, outcome, failed, PEOPLE[:n % 5])
+
+    @rule(days=st.integers(0, 9))
+    def wait(self, days):
+        boa.env.time_travel(seconds=days * 86400)
+
+    @rule(p=st.integers(0, 4))
+    def withdraw(self, p):
+        who = (PEOPLE + [TREASURY])[p]
+        both(self.w, lambda w: w.call(who, "withdrawCredit", who))
+
+    @invariant()
+    def the_two_agree_and_hold_what_they_owe(self):
+        v, r = self.w
+        for who in PEOPLE + [TREASURY]:
+            assert v.r.credit(who) == r.r.credit(who)
+        assert v.r.held() == r.r.held() and v.r.totalCredit() == r.r.totalCredit()
+        for w in self.w:
+            assert w.token.balanceOf(w.r.address) == w.r.held() + w.r.totalCredit()
+        for m in MACHINES:
+            assert v.bond.machineOf(m)[9:11] == r.bond.machineOf(m)[9:11]
+        for va, ra in zip(v.anchors, r.anchors):
+            for d in DIGESTS:
+                assert v.r.reproduced(va, d) == r.r.reproduced(ra, d)
+
+
+TestRegistry = Registry.TestCase
+TestRegistry.settings = settings(max_examples=40, stateful_step_count=30, deadline=None)
+
+
+def test_constants_fixed_and_no_setter():
+    w = World(False)
+    assert (w.r.juryFee(), w.r.stake()) == (FEE, STAKE)
+    assert not hasattr(w.r, "setFees") and not hasattr(w.r, "pause")
+
+
+def anchored(w, d=0):
+    with boa.env.prank(PEOPLE[0]):
+        aid = w.r.publish(SOURCES[d], b"\x01" * 32, DIGESTS[d])
+    for m in range(3):
+        with boa.env.prank(PEOPLE[m % 4]):
+            w.r.attest(aid, MACHINES[m], DIGESTS[d])
+    return aid
+
+
+def test_a_release_counts_after_quorum_and_window_and_locks_then_release():
+    w = World(False)
+    aid = anchored(w)
+    assert not w.r.reproduced(aid, DIGESTS[0])
+    assert w.bond.machineOf(MACHINES[0])[10] == SEAT
+    boa.env.time_travel(seconds=WEEK)
+    assert w.r.reproduced(aid, DIGESTS[0])
+    w.r.releaseLock(aid, MACHINES[0])
+    assert w.bond.machineOf(MACHINES[0])[10] == 0
+
+
+def test_a_refuted_release_slashes_its_attesters_and_returns_the_stake():
+    w = World(False)
+    aid = anchored(w)
+    with boa.env.prank(PEOPLE[3]):
+        jid = w.r.challenge(aid, DIGESTS[0])
+    assert [w.jury.excluded(jid, i) for i in range(3)] == MACHINES[:3]
+    boa.env.time_travel(seconds=WEEK)
+    assert not w.r.reproduced(aid, DIGESTS[0])
+    with boa.reverts("wrong claim state"):
+        w.r.releaseLock(aid, MACHINES[0])
+    w.jury.deliver(jid, 0, False, PEOPLE[:2])
+    assert not w.r.reproduced(aid, DIGESTS[0])
+    assert w.r.credit(PEOPLE[3]) == STAKE
+    assert w.r.credit(PEOPLE[0]) == FEE // 2 and w.r.credit(PEOPLE[1]) == FEE // 2
+    for m in MACHINES[:3]:
+        assert w.bond.machineOf(m)[9] == 0
+    assert w.bond.credit(PEOPLE[3]) == 3 * (10 * SEAT // 2)
+
+
+def test_an_upheld_release_pays_the_stake_to_its_attesters_and_a_failed_jury_refunds():
+    w = World(False)
+    aid = anchored(w)
+    with boa.env.prank(PEOPLE[3]):
+        jid = w.r.challenge(aid, DIGESTS[0])
+    w.jury.deliver(jid, 1, False, [])
+    assert w.r.reproduced(aid, DIGESTS[0])
+    assert w.r.credit(TREASURY) == FEE + STAKE - 3 * (STAKE // 3)
+    aid2 = anchored(w, 1)
+    before = w.r.credit(PEOPLE[3])
+    with boa.env.prank(PEOPLE[3]):
+        jid2 = w.r.challenge(aid2, DIGESTS[1])
+    w.jury.deliver(jid2, 0, True, [])
+    assert w.r.credit(PEOPLE[3]) == before + FEE + STAKE
+    with boa.reverts("unknown jury"):
+        w.jury.deliver(jid2, 0, True, [])

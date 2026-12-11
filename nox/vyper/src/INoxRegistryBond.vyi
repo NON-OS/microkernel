@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# The machine bond functions the release registry calls.
+
+struct Machine:
+    operator: address
+    slot: uint32
+    attestations: uint32
+    status: uint8
+    exitAt: uint64
+    owner: address
+    akX: bytes32
+    akY: bytes32
+    release: bytes32
+    bond: uint256
+    locked: uint256
+    rewardDebt: uint256
+
+@view
+@external
+def nox() -> address:
+    ...
+
+@view
+@external
+def isClient(who: address) -> bool:
+    ...
+
+@view
+@external
+def seatLock() -> uint256:
+    ...
+
+@view
+@external
+def machineOf(machineId: bytes32) -> Machine:
+    ...
+
+@view
+@external
+def operatorOf(machineId: bytes32) -> address:
+    ...
+
+@view
+@external
+def ownerOf(machineId: bytes32) -> address:
+    ...
+
+@external
+def lock(machineId: bytes32, amount: uint256):
+    ...
+
+@external
+def unlock(machineId: bytes32, amount: uint256):
+    ...
+
+@external
+def slashFor(machineId: bytes32, prover: address) -> uint256:
+    ...
