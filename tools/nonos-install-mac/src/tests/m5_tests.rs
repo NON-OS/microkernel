@@ -177,8 +177,10 @@ fn a_volume_named_nonos_the_installer_did_not_make_is_never_taken() {
         prepare(&mut mac, false, REC),
         Err(Stop::Refused(Refusal::AlreadyThere("disk3s9".into())))
     );
+    // A recorded volume that does not exist is gone: the other NONOS is
+    // still never taken.
     recorded_volume(&mut mac, "disk3s10");
-    assert_eq!(uninstall(&mut mac, REC), Err(Stop::Refused(Refusal::NoRecord)));
+    assert_eq!(uninstall(&mut mac, REC), Ok(()));
     assert!(!mac.ran.iter().any(|c| c.contains("delete") || c.contains("addVolume")));
 }
 

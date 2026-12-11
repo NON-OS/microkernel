@@ -80,8 +80,10 @@ fn nothing_is_removed_without_a_record_or_against_one_that_is_wrong() {
     let mut mac2 = Recorded::new(&[MACOS.as_slice(), &odd].concat(), MIN_FREE, true);
     record(&mut mac2, None, Some(NONOS_GROUP));
     assert_eq!(uninstall(&mut mac2, REC), Err(Stop::Refused(Refusal::NotOurs("disk3s8".into()))));
+    // A group that is not there is gone, not wrong: nothing is deleted.
     record(&mut mac2, None, Some("11111111-2222-4333-8444-555555555555"));
-    assert_eq!(uninstall(&mut mac2, REC), Err(Stop::Refused(Refusal::NotThere)));
+    assert_eq!(uninstall(&mut mac2, REC), Ok(()));
+    assert!(deletes(&mac2).is_empty(), "{:?}", deletes(&mac2));
     for m in [&mac, &mac2] {
         assert!(deletes(m).is_empty());
     }
@@ -104,4 +106,19 @@ fn a_build_without_partition_code_leaves_a_partition_record_whole() {
     assert_eq!(uninstall(&mut mac, REC), Err(Stop::Refused(Refusal::PartitionsNeedTheirBuild)));
     assert!(mac.ran.is_empty(), "{:?}", mac.ran);
     assert_eq!(crate::record::parse(&mac.files[REC]).unwrap(), r);
+}
+
+/// The NONOS group or the added volume, on record but already deleted: it
+/// counts as removed, nothing is deleted, and the record is cleared.
+#[test]
+fn a_recorded_group_or_volume_already_gone_counts_as_removed() {
+    for (volume, group) in [(Some("disk3s7"), Some(NONOS_GROUP)), (Some("disk3s7"), None)] {
+        let mut mac = Recorded::new(&[MACOS.as_slice(), &DECOY].concat(), MIN_FREE, true);
+        record(&mut mac, volume, group);
+        assert_eq!(uninstall(&mut mac, REC), Ok(()), "{volume:?} {group:?}");
+        assert!(deletes(&mac).is_empty(), "{:?}", mac.ran);
+        assert_eq!(mac.vols, [MACOS.as_slice(), &DECOY].concat());
+        let r = crate::record::parse(&mac.files[REC]).unwrap();
+        assert_eq!(r, crate::record::Record::default());
+    }
 }

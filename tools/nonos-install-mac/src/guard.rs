@@ -94,6 +94,10 @@ pub fn nonos_group(default_group: &str, nonos: &Info) -> Result<String, Refusal>
 pub enum Removal {
     Group(String),
     Volume(String),
+    /// What the record names is no longer there (deleted from Disk Utility,
+    /// or by an uninstall that stopped later): nothing to delete, and the
+    /// rest of the uninstall goes on.
+    Gone,
 }
 
 const SHARED: [&str; 3] = ["Preboot", "Recovery", "VM"];
@@ -120,6 +124,7 @@ pub fn plan_remove(
             }
             None => return Err(Refusal::NotOurs(v.device.clone())),
         },
+        (None, None) if record.volume.is_some() => return Ok(Removal::Gone),
         (None, None) => return Err(Refusal::NoRecord),
     };
     if group.eq_ignore_ascii_case(default_group) {
@@ -130,7 +135,7 @@ pub fn plan_remove(
         .filter(|v| group_of(v).is_some_and(|g| g.eq_ignore_ascii_case(&group)))
         .collect();
     if members.is_empty() {
-        return Err(Refusal::NotThere);
+        return Ok(Removal::Gone);
     }
     for v in members {
         if !is_nonos(&v.name) || v.roles.iter().any(|r| SHARED.contains(&r.as_str())) {

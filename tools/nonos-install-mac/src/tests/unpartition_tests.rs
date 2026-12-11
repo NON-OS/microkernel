@@ -84,3 +84,18 @@ fn the_store_is_held_to_its_size_before_the_shrink() {
     assert!(short.logged.contains(&said), "{:?}", short.logged);
     assert!(parse(&short.files[REC]).unwrap().store.is_some());
 }
+
+/// The NONOS group on record but already deleted: uninstall still erases
+/// the recorded partitions and grows macOS back.
+#[test]
+fn a_group_already_gone_still_gives_macos_its_space_back() {
+    let mut mac = Recorded::m5();
+    let before = mac.parts.clone();
+    partition(&mut mac, 0, REC, NOW).unwrap();
+    let mut r = parse(&mac.files[REC]).unwrap();
+    r.group = Some("11111111-2222-4333-8444-555555555555".into());
+    mac.put_record(REC, crate::record::render(&r));
+    assert_eq!(uninstall(&mut mac, REC), Ok(()));
+    assert_eq!(mac.parts, before);
+    assert_eq!(parse(&mac.files[REC]).unwrap(), Record::default());
+}

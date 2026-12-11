@@ -37,6 +37,10 @@ pub fn uninstall<M: Mac>(mac: &mut M, record_at: &str) -> Result<(), Stop> {
         let ran = match &removal {
             Removal::Group(g) => mac.run("diskutil", &["apfs", "deleteVolumeGroup", g]),
             Removal::Volume(uuid) => mac.run("diskutil", &["apfs", "deleteVolume", uuid]),
+            Removal::Gone => {
+                mac.log("the NONOS volumes on record are already gone: nothing to delete");
+                crate::mac::Ran { ok: true, out: Vec::new() }
+            }
         };
         if !ran.ok {
             return Err(Stop::Command("diskutil apfs delete"));
