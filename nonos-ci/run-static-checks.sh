@@ -13,8 +13,22 @@ helper="nonos-ci/check-baseline.sh"
 profiles_check="nonos-ci/check-feature-profiles.py"
 
 fail=0
-note() { printf '[%s] %s\n' "$1" "$2"; }
-fail_with() { printf '::error::%s\n' "$1" >&2; fail=1; }
+# The wall time of each check: the time since the line before it, in ms, one row
+# per verdict line in ${static_times} (tab-separated), and the slowest
+# printed at the end, so a slow check is named rather than guessed at.
+static_times="${NONOS_STATIC_TIMES:-target/static-times.tsv}"
+mkdir -p "$(dirname "${static_times}")"
+: > "${static_times}"
+static_t0="$(date +%s%N)"
+static_mark() {
+    local now ms
+    now="$(date +%s%N)"
+    ms=$(( (now - static_t0) / 1000000 ))
+    static_t0="${now}"
+    printf '%s\t%s\t%s\n' "${ms}" "$1" "$2" >> "${static_times}"
+}
+note() { static_mark "$1" "$2"; printf '[%s] %s\n' "$1" "$2"; }
+fail_with() { static_mark fail "$1"; printf '::error::%s\n' "$1" >&2; fail=1; }
 
 # Cargo.toml shape
 if grep -Fxq 'default = ["microkernel-core"]' "${cargo_toml}"; then
@@ -5904,6 +5918,10 @@ else
     fail_with "check_msi_builders: a builder that writes an unremapped MSI message is back"
 fi
 unset msib_out
+
+echo
+echo "static-checks: the slowest checks (ms, verdict, check); all in ${static_times}"
+sort -t "$(printf '\t')" -k1,1nr "${static_times}" | head -n 15 | cut -c1-160
 
 if [ "${fail}" -ne 0 ]; then
     echo
