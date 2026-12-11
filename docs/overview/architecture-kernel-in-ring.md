@@ -21,7 +21,7 @@ boundary (`src/syscall/`), process creation and capsule spawn
 [`src/drivers/mod.rs:29-38`](../../src/drivers/mod.rs#L29-L38 "init_pci")), and it drives no RNG device.
 
 Every syscall number the kernel knows goes through `dispatch`, which resolves
-the caller capability for that call and refuses with EPERM when it does not
+the capability of the caller for that call and refuses with EPERM when it does not
 resolve (`src/syscall/contract/dispatch.rs:29-44`). A number it does not know is
 parked for the supervisor of the caller, as for a Linux program, or else answered
 with ENOSYS (`syscall_handler` in

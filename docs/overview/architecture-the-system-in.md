@@ -42,7 +42,7 @@ Under every entry that boots, the menu names what the loader checks before the
 kernel runs: Ed25519, ML-DSA-65, STARK, rollback and RNG, with [Secure
 Boot](glossary-rollback-index.md#secure-boot) and [TPM](glossary-stark-proof.md#tpm) 2.0 added under
 Hardened (`STD` in `nonos-bootloader/src/bootmenu/entries.rs:40-59`). The code
-that runs those checks is the verification module of the loader, which these pages do
+that runs those checks is the loader verification module, which these pages do
 not describe; the security pages say what the loader does with its verdict. The
 loader then hands the kernel a boot record (`BootHandoffV1` in
 [`src/boot/handoff/types/handoff.rs:28`](../../src/boot/handoff/types/handoff.rs#L28 "BootHandoffV1")). Before init, the kernel checks the

@@ -5,9 +5,9 @@ Part of [Glossary](glossary.md).
 ## Boot-root record
 
 The 104-byte file `boot_root.approval` on the ESP: the bootloader tree root
-and an epoch, the rollback index of the release, signed with the device policy key,
-ECDSA P-256. The kernel checks the slot of its loader under that root and the epoch
-against the rollback floor of the TPM; with no TPM log to replay, it hashes the
+and an epoch, the release rollback index, signed with the device policy key,
+ECDSA P-256. The kernel checks its loader slot under that root and the epoch
+against the TPM rollback floor; with no TPM log to replay, it hashes the
 loader file it was handed instead and checks the epoch against a floor of 0.
 Explained in [Measured boot and the
 TPM](../security/measured-boot-and-tpm.md#the-kernel-checks-its-loader). Code:
@@ -21,7 +21,7 @@ TPM](../security/measured-boot-and-tpm.md#the-kernel-checks-its-loader). Code:
 ## Capability
 
 One named right, one bit of a 64-bit word. The kernel defines 36, from
-`CoreExec` at bit 0 to `DeviceSecret` at bit 35, and checks the caller bits
+`CoreExec` at bit 0 to `DeviceSecret` at bit 35, and checks the bits of the caller
 before it runs a system call; `IO` and `Hardware` enforce nothing. Explained in
 [Capabilities](../kernel/capabilities-what-each-bit.md#what-each-bit-admits),
 with every bit in [Capabilities ABI](../abi/capabilities.md). Code:

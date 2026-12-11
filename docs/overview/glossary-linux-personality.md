@@ -39,7 +39,7 @@ keys](../security/device-secrets-and-keys.md#the-machine-key). Code:
 ## NONOS ID certificate
 
 A publisher certificate, signed by the trust anchor with both Ed25519 and
-ML-DSA-65. It binds the NONOS ID of the publisher to its public keys, the namespaces
+ML-DSA-65. It binds the publisher NONOS ID to its public keys, the namespaces
 it may publish under, its capability ceiling and the trust-anchor epoch it was
 issued under. Explained in [Signing and publisher
 keys](../userland/signing-and-publisher-keys.md). Code:

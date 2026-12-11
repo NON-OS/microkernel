@@ -59,9 +59,9 @@ not built say so in the drawing, with a dashed outline.
 
 *Figure 12. How a driver capsule gets at its device. Sources: [`docs/kernel/hardware-broker.md`](../kernel/hardware-broker.md), [`docs/kernel/hardware-broker-mmio-dma.md`](../kernel/hardware-broker-mmio-dma.md).*
 
-![Where the DMA of a driver can go](../media/diagram-iommu-domains.svg)
+![Where a driver DMA can go](../media/diagram-iommu-domains.svg)
 
-*Figure 13. Where the DMA of a driver can go. Sources: [`docs/kernel/iommu-per-capsule-domains.md`](../kernel/iommu-per-capsule-domains.md), [`docs/release/0.9.3-security-limits.md`](../release/0.9.3-security-limits.md).*
+*Figure 13. Where a driver DMA can go. Sources: [`docs/kernel/iommu-per-capsule-domains.md`](../kernel/iommu-per-capsule-domains.md), [`docs/release/0.9.3-security-limits.md`](../release/0.9.3-security-limits.md).*
 
 ![The one way the machine powers off](../media/diagram-power-off-wipe.svg)
 
@@ -75,7 +75,7 @@ not built say so in the drawing, with a dashed outline.
 
 ![Who holds the wallet keys](../media/diagram-keyring-wallet.svg)
 
-*Figure 16. Who holds the keys of the wallet. Sources: [`userland/capsule_keyring/README.md`](../../userland/capsule_keyring/README.md), [`docs/security/device-secrets-and-keys.md`](../security/device-secrets-and-keys.md).*
+*Figure 16. Who holds the wallet keys. Sources: [`userland/capsule_keyring/README.md`](../../userland/capsule_keyring/README.md), [`docs/security/device-secrets-and-keys.md`](../security/device-secrets-and-keys.md).*
 
 ![A machine and Ethereum](../media/diagram-machine-and-ethereum.svg)
 

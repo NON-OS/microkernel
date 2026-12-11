@@ -39,7 +39,7 @@ sequenceDiagram
    in the publisher tier and reaches the same gate through `publisher_gate`
    ([`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:84-89`](../../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L84-L89 "publisher_gate"),
    [`src/kernel_core/process_spawn/capsule_spawn/runner/publisher_gate.rs:24-37`](../../src/kernel_core/process_spawn/capsule_spawn/runner/publisher_gate.rs#L24-L37 "publisher_gate")).
-4. Once a pid exists, `record_attested` writes the measurement of the capsule and
+4. Once a pid exists, `record_attested` writes the capsule measurement and
    capabilities into the attestation registry
    ([`src/security/attest_registry/record.rs:31`](../../src/security/attest_registry/record.rs#L31 "record_attested")). The measurement is the BLAKE3
    digest of the ELF (`measure` in
@@ -51,10 +51,10 @@ beside it verifies, and an exec of one that does not gets EPERM (`resolve` in
 [`userland/capsule_linux/src/linux/call/spawn/exec_resolve.rs:46-66`](../../userland/capsule_linux/src/linux/call/spawn/exec_resolve.rs#L46-L66 "resolve")). The
 built-in BusyBox is part of the measured image of the personality.
 
-The kernel image comes before any of this. The menu of the loader names Ed25519,
+The kernel image comes before any of this. The loader menu names Ed25519,
 ML-DSA-65, STARK, rollback and RNG as the checks for every entry that boots
 (`STD` in `nonos-bootloader/src/bootmenu/entries.rs:58-59`), and [Boot chain and
-signatures](../security/boot-chain-and-signatures.md) covers the side of the loader.
+signatures](../security/boot-chain-and-signatures.md) covers the loader side.
 The loader itself carries no NONOS signature: it is signed only for [Secure
 Boot](glossary-rollback-index.md#secure-boot), when the [seal](glossary-rollback-index.md#seal) holds a db
 key. It is held to its own [STARK proof](glossary-stark-proof.md#stark-proof) slot instead,

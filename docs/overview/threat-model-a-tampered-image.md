@@ -12,7 +12,7 @@ the kernel or, when that refuses, under a root a person enrolled on this
 machine, where a capsule built on this machine carries a keyed tag the kernel
 minted instead of a STARK proof (`enrolled` in
 [`src/security/capsule_attest/against_root.rs:38-49`](../../src/security/capsule_attest/against_root.rs#L38-L49 "enrolled")). The `[ZK-ATTEST] ok` line
-names which authority admitted each capsule. The boot of the loader menu names the
+names which authority admitted each capsule. The loader boot menu names the
 checks it makes on the kernel image before the kernel runs, and [Boot chain and
 signatures](../security/boot-chain-and-signatures.md) and [Rollback
 protection](../security/rollback-protection.md) cover that path. On a machine

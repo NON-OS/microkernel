@@ -15,7 +15,7 @@ The Linux personality runs x86_64 Linux programs in processes that hold no NONOS
 capabilities. A program read from the store runs only if the proof kept beside
 it verifies; the built-in BusyBox, which provides `sh`, is part of the
 the signed image of the personality. With `linux = true` under `[store]` in
-`nonos.toml`, the default, the store of the image carries Linux tools, python3,
+`nonos.toml`, the default, the image store carries Linux tools, python3,
 sqlite3 and john among them. A Linux call the personality does not serve gets
 ENOSYS, and the log names the call. A program started from the Terminal
 `linux` command reaches no network. See [Linux

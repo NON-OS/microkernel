@@ -43,7 +43,7 @@ Report it privately, not in a public issue. [SECURITY.md](../../SECURITY.md) and
 The source behind the answers above, at the commit in the footer.
 
 - Running Linux programs
-  - The Linux tools of the store: `linux` in `tools/nix/store.json:100`.
+  - The store Linux tools: `linux` in `tools/nix/store.json:100`.
 - Hardware NONOS runs on
   - The RTL8821CE ids: `RTL8821CE_DEVICE_IDS` in
     [`userland/capsule_driver_rtl8821ce/src/constants/pci.rs:25`](../../userland/capsule_driver_rtl8821ce/src/constants/pci.rs#L25 "RTL8821CE_DEVICE_IDS").

@@ -32,7 +32,7 @@ keys](../security/device-secrets-and-keys.md#the-data-volume). Code:
 
 ## Development image
 
-The development twin of a profile, `<profile>-dev`: the same kernel features,
+A profile development twin, `<profile>-dev`: the same kernel features,
 path-only attestation and the `dev-qemu` loader policy, sealed with throwaway
 keys by `make dev-image` in a copy of the checkout under `target/dev/tree`. Its
 gates take a capsule on its Merkle path without the STARK proof, and the seal
@@ -61,7 +61,7 @@ Code: `src/security/tpm/device_secret/mod.rs`.
 
 ## Directmap
 
-The linear of the kernel, never executable mapping of the first 256 GiB of physical
+The kernel linear, never executable mapping of the first 256 GiB of physical
 memory at 0xFFFF_8000_0000_0000, PML4 slot 256. The bootloader builds it, and
 the kernel reaches page tables, user frames and the handoff through it.
 Explained in [Memory and paging](../kernel/memory-and-paging.md). Code:
