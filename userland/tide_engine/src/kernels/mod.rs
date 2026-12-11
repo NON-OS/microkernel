@@ -68,6 +68,8 @@ arch_mods!("x86_64";
     x86_avx2_tile_sums,
     x86_avx2_blocks,
     x86_avx512,
+    x86_avx512_tile,
+    x86_avx512_tile_sums,
     x86_gate,
     x86_q5,
     x86_split_block,

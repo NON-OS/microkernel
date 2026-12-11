@@ -15,8 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! AVX-512BW: The byte products of Q8_0 by maddubs and pair sums by madd, as AVX2
 //! forms them; the K-quants on 512-bit registers (`x86_wide_k`), and a
-//! the batch of wave through the tile pass of AVX2 (`x86_avx2_tile`), which every
-//! AVX-512BW CPU runs.
+//! the batch of wave through the tile pass (`x86_avx512_tile`).
 
 use core::arch::x86_64::{
     __m256i, _mm256_madd_epi16, _mm256_maddubs_epi16, _mm256_set1_epi16, _mm256_sign_epi8,
@@ -35,6 +34,6 @@ super::x86_wide::wide_class!(
     "avx512f,avx512bw,avx2,f16c",
     tide_abi::CpuClass::X86Avx512,
     AVX512,
-    Some(super::x86_avx2_tile::rows),
-    Some(super::x86_avx2_out::rows_by_act)
+    Some(super::x86_avx512_tile::rows),
+    Some(super::x86_avx512_tile::rows_by_act)
 );
