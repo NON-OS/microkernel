@@ -23,6 +23,7 @@ pub mod changed_runs;
 pub mod chrome;
 mod click_focus;
 mod control;
+mod control_frame;
 mod decorations;
 mod dispatch;
 mod drag;

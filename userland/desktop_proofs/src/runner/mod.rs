@@ -14,19 +14,24 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! app_skeleton's runner pieces the pointer path goes through. Their items
+//! app_skeleton runner pieces the pointer path goes through. Their items
 //! are visible to `runner` only, as in app_skeleton, so the tests that drive
 //! them live under it too, and nothing outside the tests reaches them.
 
-// The runtime's bar and dock, taken from app_skeleton itself rather than by
-// path: the file carries its own copy of the brand's scale rule, and the
-// shell's scale included below carries another, so the two can only meet in
+// The runtime bar and dock, taken from app_skeleton itself rather than by
+// path: the file carries its own copy of the scale rule of the brand, and the
+// the scale of shell included below carries another, so the two can only meet in
 // one crate as two crates.
 pub use nonos_app_skeleton::runner::chrome;
 
-// How small any app's window may be made; the drag takes its minimum from it.
+// How small the window of any app may be made; the drag takes its minimum from it.
 #[path = "../../../app_skeleton/src/runner/min_size.rs"]
 pub mod min_size;
+
+// The control frames an app takes from the desktop shell, read and judged.
+#[cfg(test)]
+#[path = "../../../app_skeleton/src/runner/control_frame.rs"]
+mod control_frame;
 
 #[cfg(test)]
 #[path = "../../../app_skeleton/src/runner/dispatch.rs"]
@@ -43,7 +48,7 @@ mod press_part;
 #[cfg(test)]
 mod desk;
 
-// An app's ask for full screen, followed the way the green button goes.
+// The ask of an app for full screen, followed the way the green button goes.
 #[cfg(test)]
 pub use nonos_app_skeleton::runner::full_screen_ask;
 pub use nonos_app_skeleton::runner::{rect_ask, work_rect};

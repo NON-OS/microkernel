@@ -38,6 +38,11 @@ pub mod ui_font;
 #[path = "../../../capsule_desktop_shell/src/state/launchpad_pick.rs"]
 pub mod launchpad_pick;
 
+/// One scene request of a composed shot, parsed and bounded, and who may send
+/// it.
+#[path = "../../../capsule_desktop_shell/src/state/scene/mod.rs"]
+pub mod shell_scene;
+
 /// How the wheel turns the pages of the Launchpad.
 #[path = "../../../capsule_desktop_shell/src/state/launchpad_wheel.rs"]
 pub mod launchpad_wheel;

@@ -14,21 +14,25 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The control frames of the desktop shell (control_frame.rs reads them):
+//! OP_FOCUS_SELF brings the window up here; OP_PLACE_SELF is handed to the
+//! frame loop, which places the window through its own move and resize paths
+//! (window_ops/place_self.rs).
+
 use crate::clients::wm;
 use crate::discover::lookup_service;
 
+use super::control_frame::{decide, Ask};
 use super::request_id::next;
 
-const CONTROL_LEN: usize = 8;
-const CONTROL_MAGIC: u32 = u32::from_le_bytes(*b"NCTL");
-const CONTROL_VERSION: u16 = 1;
 const DESKTOP_SHELL: &[u8] = b"desktop_shell";
-const OP_FOCUS_SELF: u16 = 1;
 
 pub(super) enum ControlOutcome {
     NotControl,
     Handled,
     FocusSelf,
+    /// x, y, width, height.
+    PlaceSelf(u32, u32, u32, u32),
 }
 
 pub(super) fn handle_control(
@@ -38,30 +42,17 @@ pub(super) fn handle_control(
     window_id: u32,
     request_id: &mut u32,
 ) -> ControlOutcome {
-    let Some(op) = control_op(buf) else { return ControlOutcome::NotControl };
-    if !from_desktop_shell(sender_pid) {
-        return ControlOutcome::Handled;
+    match decide(buf, || from_desktop_shell(sender_pid)) {
+        Ask::NotControl => ControlOutcome::NotControl,
+        Ask::Dropped => ControlOutcome::Handled,
+        Ask::FocusSelf => {
+            let _ = wm::window_restore(wm_port, next(request_id), window_id);
+            let _ = wm::window_raise(wm_port, next(request_id), window_id);
+            let _ = wm::window_focus(wm_port, next(request_id), window_id);
+            ControlOutcome::FocusSelf
+        }
+        Ask::PlaceSelf(x, y, w, h) => ControlOutcome::PlaceSelf(x, y, w, h),
     }
-    if op == OP_FOCUS_SELF {
-        let _ = wm::window_restore(wm_port, next(request_id), window_id);
-        let _ = wm::window_raise(wm_port, next(request_id), window_id);
-        let _ = wm::window_focus(wm_port, next(request_id), window_id);
-        return ControlOutcome::FocusSelf;
-    }
-    ControlOutcome::Handled
-}
-
-fn control_op(buf: &[u8]) -> Option<u16> {
-    if buf.len() != CONTROL_LEN {
-        return None;
-    }
-    let magic = u32::from_le_bytes(buf[0..4].try_into().ok()?);
-    let version = u16::from_le_bytes(buf[4..6].try_into().ok()?);
-    let op = u16::from_le_bytes(buf[6..8].try_into().ok()?);
-    if magic != CONTROL_MAGIC || version != CONTROL_VERSION {
-        return None;
-    }
-    Some(op)
 }
 
 fn from_desktop_shell(sender_pid: u32) -> bool {

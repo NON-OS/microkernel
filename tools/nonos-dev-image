@@ -28,9 +28,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from nonos_dev_image import cli, devkit, drive, features, network, paths, place, sources, tree, trust  # noqa: E402
 from nonos_dev_image.devkit import NSH_CLIENT, NSH_FEATURES, NSH_RECORDS, devkit_args, nsh  # noqa: E402,F401
+from nonos_dev_image.catalogue import panicking, scene_direct, selftest_panic  # noqa: E402,F401
 from nonos_dev_image.features import (  # noqa: E402,F401
-    add_features, agentproof_job, bringup_trace, cargo_features, extra_features, panicking,
-    selftest_panic, unknown_features, with_features)
+    add_features, agentproof_job, bringup_trace, cargo_features, extra_features, unknown_features,
+    with_features)
 from nonos_dev_image.network import (  # noqa: E402,F401
     KEY, OFFLINE, RELAY, ImageError, go_offline, go_relay, offline, set_keys, to_relay)
 from nonos_dev_image.paths import (  # noqa: E402,F401
@@ -73,6 +74,8 @@ def main():
         selftest_panic()
     if a.bringup_trace:
         bringup_trace()
+    if a.scene:
+        scene_direct()
     if a.tide:
         features.add_features(["nonos-capsule-tide"], "the engine")
     if a.with_feature:

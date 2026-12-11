@@ -58,6 +58,8 @@ pub mod power_off;
 pub mod prompt_click;
 pub mod relay_table;
 pub mod run_linux;
+#[cfg(feature = "scene-direct")]
+pub mod scene;
 pub mod settings_relay;
 pub mod spotlight_open;
 pub mod spotlight_toggle;

@@ -15,8 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What one drain asked of the frame loop, in order: keyboard, place, resize,
-//! a drag out of full screen, move, then close, minimise or maximise, or restore and repaint: whole or
-//! by the app's damage, or the lit control alone when only that changed.
+//! a drag out of full screen, move, a placement the desktop shell asked for,
+//! then close, minimise or maximise, or restore and repaint: whole or
+//! by the damage of the app, or the lit control alone when only that changed.
 
 use crate::app::App;
 use crate::discover::Peers;
@@ -27,7 +28,7 @@ use super::inbox::DrainResult;
 use super::repaint::{repaint, repaint_hover};
 use super::teardown::close;
 use super::window_ops::{
-    apply_move, apply_place, apply_resize, minimize, restore, toggle, unmaximize,
+    apply_move, apply_place, apply_place_self, apply_resize, minimize, restore, toggle, unmaximize,
 };
 
 /// True when the window closed and the frame loop must end.
@@ -51,6 +52,9 @@ pub(super) fn apply<A: App>(
     }
     if let Some((mx, my)) = result.move_to {
         apply_move(booted, peers, request_id, mx, my);
+    }
+    if let Some(rect) = result.place_self {
+        apply_place_self(booted, peers, request_id, rect);
     }
     if result.close {
         // Once the user closes the window we must leave the frame loop no matter

@@ -15,7 +15,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """Keep the copy-only capsule features out of every committed build: each is
-built only into a dev image's own copy, by tools/nonos-dev-image behind one
+built only into the copy of a dev image, by tools/nonos-dev-image behind one
 gate. No committed capsules.json, Capsule.mk or default features may name one.
 """
 
@@ -25,14 +25,16 @@ import re
 import sys
 from pathlib import Path
 
-# feature: (its capsule's Cargo.toml, the one gate that turns it on)
+# feature: (the Cargo.toml of each capsule that has it, the one gate that turns it on)
 FEATURES = {
-    "selftest-panic": ("userland/capsule_linux/Cargo.toml",
+    "selftest-panic": (("userland/capsule_linux/Cargo.toml",),
                        'if a.profile == "selftest":\n        selftest_panic()'),
-    "bringup-trace": ("userland/capsule_acpi/Cargo.toml",
+    "bringup-trace": (("userland/capsule_acpi/Cargo.toml",),
                       "if a.bringup_trace:\n        bringup_trace()"),
-    "agentproof-headless": ("userland/capsule_terminal/Cargo.toml",
+    "agentproof-headless": (("userland/capsule_terminal/Cargo.toml",),
                             "if a.agentproof_job:\n        agentproof_job("),
+    "scene-direct": (("userland/capsule_desktop_shell/Cargo.toml", "userland/capsule_terminal/Cargo.toml"),
+                     "if a.scene:\n        scene_direct()"),
 }
 
 
@@ -41,15 +43,16 @@ def problems(root: Path) -> list:
     catalogue = json.loads((root / "tools/nix/capsules.json").read_text())
     mks = sorted(root.glob("userland/*/Capsule.mk"))
     tool = (root / "tools/nonos-dev-image").read_text()
-    for feature, (cargo, gate) in FEATURES.items():
+    for feature, (cargos, gate) in FEATURES.items():
         out += [f"capsules.json builds {e['slug']} with {feature}" for e in catalogue
                 if feature in e.get("cargo_features", "")]
         out += [f"{mk.relative_to(root)} turns on {feature}" for mk in mks
                 if any(line.startswith("CAPSULE_CARGO_FEATURES") and feature in line
                        for line in mk.read_text().splitlines())]
-        default = re.search(r"^default\s*=\s*\[([^\]]*)\]", (root / cargo).read_text(), re.M)
-        if default and feature in default.group(1):
-            out.append(f"{cargo}'s default features name {feature}")
+        for cargo in cargos:
+            default = re.search(r"^default\s*=\s*\[([^\]]*)\]", (root / cargo).read_text(), re.M)
+            if default and feature in default.group(1):
+                out.append(f"{cargo}'s default features name {feature}")
         if tool.count(gate) != 1:
             out.append(f"tools/nonos-dev-image turns on {feature} outside its gate")
     return out

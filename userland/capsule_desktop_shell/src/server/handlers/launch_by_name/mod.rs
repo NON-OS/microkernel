@@ -18,11 +18,11 @@
 //! can be opened (OP_LAUNCH_LIST) and the opening (OP_LAUNCH), as
 //! nonos_launch_proto lays them out. The launch goes through the paths the
 //! menus and the Launchpad take: a window of the app raised when it has one,
-//! the app opened when it has none, a tool's command handed to a Terminal,
-//! and an installed app's consent asked on the screen.
+//! the app opened when it has none, the command of a tool handed to a Terminal,
+//! and the consent of an installed app asked on the screen.
 //!
 //! Only a Terminal process with a window on this desktop is answered: the
-//! pid the kernel stamps on the request is one of the Terminal's instances
+//! pid the kernel stamps on the request is one of the Terminal instances
 //! and owns a window the window manager has told the shell of. Anyone else,
 //! a headless nsh session included, is refused with E_PERM.
 
@@ -31,7 +31,7 @@ mod installed;
 mod launch;
 mod list;
 mod may_ask;
-mod sender;
+pub(crate) mod sender;
 mod targets;
 
 pub use launch::handle as launch;

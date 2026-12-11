@@ -19,6 +19,7 @@
 
 mod maximize;
 mod move_window;
+mod place_self;
 mod place_window;
 mod resize_window;
 mod restore;
@@ -27,6 +28,7 @@ mod unmaximize;
 
 pub(in crate::runner) use maximize::{follow_ask, toggle};
 pub(in crate::runner) use move_window::apply_move;
+pub(in crate::runner) use place_self::apply_place_self;
 pub(in crate::runner) use place_window::apply_place;
 pub(in crate::runner) use resize_window::apply_resize;
 pub(in crate::runner) use restore::{minimize, restore};

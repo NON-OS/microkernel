@@ -21,7 +21,7 @@ use crate::server::handlers::instances::each_live_pid;
 use crate::state::open_arg::TERMINAL;
 use crate::state::Context;
 
-pub(super) fn from_terminal_window(ctx: &Context, sender: u32) -> bool {
+pub(crate) fn from_terminal_window(ctx: &Context, sender: u32) -> bool {
     let windows = ctx.taskbar.windows.iter().map(|w| w.pid);
     may_ask(sender, windows, |pid| each_live_pid(TERMINAL, |live| live == pid))
 }
