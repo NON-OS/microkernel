@@ -54,4 +54,18 @@ contract RegistryInvariants is RegistryFixture {
             }
         }
     }
+
+    /// I1 and I8 where attesters are slashed and jurors forfeit seats: the
+    /// bond holds at least every bond, and no machine has more locked than
+    /// bonded.
+    function invariant_bondSolventUnderSlashesAndForfeits() public view {
+        uint256 bonds;
+        for (uint256 i; i < city.length; ++i) {
+            B.Machine memory m = bond.machineOf(city[i].machineId);
+            assertLe(m.locked, m.bond);
+            bonds += m.bond;
+        }
+        assertEq(bonds, bond.totalBonded());
+        assertGe(nox.balanceOf(address(bond)), bonds);
+    }
 }

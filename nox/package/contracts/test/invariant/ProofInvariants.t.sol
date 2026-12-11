@@ -2,11 +2,13 @@
 // NONOS Operating System
 // Copyright (C) 2026 NONOS Contributors
 pragma solidity 0.8.31;
+import {INoxMachineBondTypes} from "../../src/interfaces/INoxMachineBondTypes.sol";
 import {INoxProofBounty as P} from "../../src/interfaces/INoxProofBounty.sol";
 import {WorkFixture} from "../helpers/WorkFixture.sol";
 import {ProofHandler} from "./ProofHandler.sol";
 
-/// @notice PROOF-BOUNTY.md P14 to P16, and INVARIANTS I21 for the jury,
+/// @notice PROOF-BOUNTY.md P14 to P16, INVARIANTS I1 and I8 for the bond
+/// and I21 for the jury,
 /// under random sequences with appeals.
 contract ProofInvariants is WorkFixture {
     ProofHandler internal handler;
@@ -24,6 +26,20 @@ contract ProofInvariants is WorkFixture {
         vm.prank(poster);
         nox.approve(address(proofs), type(uint256).max);
         targetContract(address(handler));
+    }
+
+    /// I1 and I8 where juries forfeit seats and appeals reverse verdicts:
+    /// the bond holds at least every bond, and no machine has more locked
+    /// than bonded.
+    function invariant_bondSolventUnderForfeits() public view {
+        uint256 bonds;
+        for (uint256 i; i < city.length; ++i) {
+            INoxMachineBondTypes.Machine memory m = bond.machineOf(city[i].machineId);
+            assertLe(m.locked, m.bond);
+            bonds += m.bond;
+        }
+        assertEq(bonds, bond.totalBonded());
+        assertGe(nox.balanceOf(address(bond)), bonds);
     }
 
     /// I21: the jury holds exactly its appeal deposits and its credit.
