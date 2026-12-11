@@ -38,7 +38,8 @@ pub fn compose(g: &Gbuf, b: &Bloom, wet: &[u32], out: &mut [u32]) {
     let (dmin, dmax) = g
         .depth
         .iter()
-        .filter(|&&d| d > i32::MIN)
+        // Neither empty pixels nor plates, which stand over everything.
+        .filter(|&&d| d > i32::MIN && d < i32::MAX)
         .fold((i32::MAX, i32::MIN), |(a, z), &d| (a.min(d), z.max(d)));
     let span = (dmax - dmin).max(1) as i64;
     for y in 0..g.h {
@@ -59,7 +60,7 @@ pub fn compose(g: &Gbuf, b: &Bloom, wet: &[u32], out: &mut [u32]) {
                 if k == kind::STREET || k == kind::WALK {
                     c = add(c, if k == kind::STREET { wet[i] } else { scale(wet[i], 90) });
                 }
-                let far = ((dmax - g.depth[i]) as i64 * 170 / span) as u32;
+                let far = ((dmax as i64 - g.depth[i] as i64).max(0) * 170 / span) as u32;
                 let low = (60 - g.lift[i].clamp(0, 60) as u32) * 60 / 60;
                 mix(mix(c, DUSK, far), NIGHT, low / 2)
             };
