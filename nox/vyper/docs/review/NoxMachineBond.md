@@ -7,8 +7,8 @@ independent audit. The contracts have received no third-party audit.
 
 | Item | Value |
 |---|---|
-| Commit | `ebb52b99e3` (kernel-full main) for the first pass |
-| Re-read | `82ef8a79f` (kernel-full main): `bond_admit.vy`, `bond_draw.vy`, `bond_state.vy` (draw weight, seats, the epoch record), `bond_exit.vy` (`requestExit`, `withdrawBond`), `bond_slash.vy` (`slashFor`), and the seat and prune functions of `NoxMachineBond.vy` |
+| Pass | the first pass, on the sources before this tree was published |
+| Re-read | a second pass, before this tree was published: `bond_admit.vy`, `bond_draw.vy`, `bond_state.vy` (draw weight, seats, the epoch record), `bond_exit.vy` (`requestExit`, `withdrawBond`), `bond_slash.vy` (`slashFor`), and the seat and prune functions of `NoxMachineBond.vy` |
 | Files | `src/NoxMachineBond.vy`, `bond_state.vy`, `bond_admit.vy`, `bond_exit.vy`, `bond_slash.vy`, `bond_reward.vy`, `bond_draw.vy` (the quote path `bond_tpm.vy`, `bond_blake3.vy` and `NoxQuoteCheck.vy` has its own review) |
 | Compiler | Vyper 0.4.3, `compiler.lock` |
 | Specification | `formal/Formal/Nox/Bond.lean`, `BondLedger.lean`, `Reward.lean`, `DrawEpoch.lean`, `DrawCap.lean`; `docs/specification-bond.md` |
@@ -46,24 +46,24 @@ Note (a property to state, no change).
 
 ### B1 (Medium, fixed) A registration can be taken by another owner
 
-At `ebb52b99e3` anyone could send a registration seen in the mempool
+At the first pass anyone could send a registration seen in the mempool
 under another owner, and the machine id was then spent for good (B5).
 `register` now accepts only the operator the quote binds
-(`bond_admit.vy`, `_r_not_operator`). In the tree since `9941cd2d0`,
-the earliest commit in this checkout. Test:
+(`bond_admit.vy`, `_r_not_operator`).
+Test:
 `test_a_copied_registration_under_another_owner_is_refused`
 (`tests/test_bond_register_sender.py`). The id can still be taken by
 another path; see B10.
 
 ### B2 (Medium, fixed) An exit removes draw weight at once
 
-At `ebb52b99e3` `requestExit` and a slash took the weight out of the
+At the first pass `requestExit` and a slash took the weight out of the
 draw tree in the same transaction. Each word of the tree now holds the
 value at the epoch start and the live value; a draw reads the epoch
 start (`bond_draw.vy`, `_read`), and `drawable` reads the status and free
 bond each machine had when the epoch began (`bond_state.vy`, `_touch`,
 `_drawable`). A seat takes what is free now and records the rest as
-owed. In the tree since `9941cd2d0`; see `NoxJury.md` J1. Tests:
+owed. See `NoxJury.md` J1. Tests:
 `test_an_exit_after_the_seed_leaves_the_seats`,
 `test_a_seat_reserves_the_bond_of_the_epoch_start`,
 `test_a_lock_after_the_seed_leaves_a_debt_and_the_lost_seat_is_taken_whole`,
@@ -117,7 +117,7 @@ Tests: `test_only_lockers_lock_and_slash_and_only_the_jury_forfeits`,
 
 ### B8 (Note) No list admits a machine
 
-Enrolment roots were removed in `37f68c87c`. Any key that signs a quote
+Enrolment roots were removed. Any key that signs a quote
 the quote check accepts registers a machine. That the attestation key
 lives in a TPM whose endorsement key hashes to `ekHash` is not checked
 on chain. It is checked off chain by the jurors of a TPM challenge, who

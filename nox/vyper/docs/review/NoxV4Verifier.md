@@ -7,7 +7,7 @@ independent audit. The contracts have received no third-party audit.
 
 | Item | Value |
 |---|---|
-| Commit | `ebb52b99e3` (kernel-full main) |
+| Pass | the first pass, on the sources before this tree was published |
 | Files | `src/NoxV4Verifier.vy`, `src/NoxV4Openings.vy`, `v4_header.vy`, `v4_decode.vy`, `v4_transcript.vy`, `v4_program.vy`, `v4_compose.vy`, `v4_deep.vy`, `v4_trees.vy`, `v4_merkle.vy`, `v4_fri.vy` (1,182 lines) |
 | Compiler | Vyper 0.4.3, `compiler.lock` |
 | Specification | `docs/specification-verifier.md` |

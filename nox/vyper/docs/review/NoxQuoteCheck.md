@@ -7,8 +7,8 @@ independent audit. The contracts have received no third-party audit.
 
 | Item | Value |
 |---|---|
-| Commit | `ebb52b99e3` (kernel-full main) |
-| Re-read | `82ef8a79f`: only how `bond_admit.vy` calls `check` (Q5, Q7); the parser, the fold and BLAKE3 were not read again |
+| Pass | the first pass, on the sources before this tree was published |
+| Re-read | a second pass, before this tree was published: only how `bond_admit.vy` calls `check` (Q5, Q7); the parser, the fold and BLAKE3 were not read again |
 | Files | `src/NoxQuoteCheck.vy`, `bond_tpm.vy`, `bond_blake3.vy` (368 lines) |
 | Compiler | Vyper 0.4.3, `compiler.lock` |
 | Specification | `docs/specification-verifier.md` (`check`); the kernel binding in `src/security/attest_doc` |
@@ -73,8 +73,8 @@ of one machine.
 ### Q5 (Note) The attestation key is not tied to a TPM on chain
 
 `check` verifies the signature with the key it is given, and nothing on
-chain shows that the key lives in a TPM. Enrolment roots were removed in
-`37f68c87c`: the bond passes any key a registration names, so a software
+chain shows that the key lives in a TPM. Enrolment roots were
+removed: the bond passes any key a registration names, so a software
 key passes `check`. That the key belongs to the TPM of the endorsement
 key is checked off chain by the jurors of a TPM challenge
 (TPM2_MakeCredential and TPM2_ActivateCredential, and the endorsement
@@ -92,8 +92,8 @@ in Q1 and Q2 therefore holds for a fake only until it is challenged.
 
 ### Q7 (Note) The owner is not in the challenge
 
-The challenge the bond passes binds the operator, not the owner. Since
-`9941cd2d0` the bond accepts `register` only from that operator, which
+The challenge the bond passes binds the operator, not the owner. Now
+the bond accepts `register` only from that operator, which
 closes `NoxMachineBond.md` B1 without a change to the challenge or to
 this contract.
 

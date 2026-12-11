@@ -3,9 +3,9 @@
 #
 # The deep profile of nox/vyper stateful suites, nightly: 5,000 random
 # sequences per suite, run as four slices of 1,250 (NOX_DEEP, tests/conftest.py
-# runs()) with distinct Hypothesis seeds, so every job stays under a hosted
-# the six hours of runner (the market machine takes about 9 s a sequence, 1,250 in
-# about 3.2 h). Each job prints its seed; a failure replays with the same
+# runs()) with distinct Hypothesis seeds, so every job stays under the six
+# hours of a hosted runner (the market machine takes about 9 s a sequence,
+# 1,250 in about 3.2 h). Each job prints its seed; a failure replays with the same
 # NOX_DEEP and --hypothesis-seed. The reference is built and required as in
 # nox-vyper.yml.
 name: nox-vyper-deep

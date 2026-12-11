@@ -7,8 +7,8 @@ independent audit. The contracts have received no third-party audit.
 
 | Item | Value |
 |---|---|
-| Commit | `ebb52b99e3` (kernel-full main) for the first pass |
-| Re-read | `82ef8a79f` (kernel-full main): `NoxJury.vy`, `jury_state.vy`, `jury_draw.vy`, `draw` in `jury_verdict.vy`, and the bond draw (`bond_draw.vy`, `seat`, `drawable`, `prune`) |
+| Pass | the first pass, on the sources before this tree was published |
+| Re-read | a second pass, before this tree was published: `NoxJury.vy`, `jury_state.vy`, `jury_draw.vy`, `draw` in `jury_verdict.vy`, and the bond draw (`bond_draw.vy`, `seat`, `drawable`, `prune`) |
 | Files | `src/NoxJury.vy`, `jury_state.vy`, `jury_draw.vy`, `jury_seats.vy`, `jury_votes.vy`, `jury_verdict.vy`, `jury_appeal.vy` (752 lines), and the bond views and calls it uses (`seatLock`, `drawWeight`, `sample`, `drawable`, `seat`, `prune`, `drawCounts`, `forfeit`, `ownerOf`, `operatorOf`) |
 | Compiler | Vyper 0.4.3, `compiler.lock` |
 | Specification | `formal/Formal/Nox/Jury.lean`, `DrawEpoch.lean`, `DrawCap.lean`, `DrawCount.lean`; `docs/specification-jury.md` |
@@ -43,16 +43,15 @@ Note (a property to state, no change).
 
 ### J1 (Medium, fixed) Draw weight can be removed after the seed is public
 
-At `ebb52b99e3` the draw read live weight, so an owner who saw the seed
+At the first pass the draw read live weight, so an owner who saw the seed
 could exit, warm or move bond to steer the seats. A panel is now drawn
 only in the bond epoch of its draw block (`jury_draw.vy`, `_draw`), on
 the tree as it stood when that epoch began (`bond_draw.vy`, `_read`),
 and `drawable` reads the status and free bond of the epoch start. Past
 the epoch, or once the hash is gone, the draw block moves. A seat
 reserves against the bond of the epoch start; a lock taken after the
-seed leaves a debt paid from bond as it frees. In the tree since
-`9941cd2d0`; the Solidity reference follows in `0370e7b62` ("the
-reference jury draws as J1 does"). Tests:
+seed leaves a debt paid from bond as it frees. The Solidity
+reference draws the same way. Tests:
 `test_an_exit_after_the_seed_leaves_the_seats`,
 `test_a_warm_after_the_seed_leaves_the_seats`,
 `test_a_forfeit_resolved_after_the_seed_leaves_the_seats`,
@@ -66,8 +65,8 @@ that, not an owner.
 
 ### J2 (Medium, fixed) A draw that cannot seat five fails the jury at once
 
-At `ebb52b99e3` every jury on a young network failed, and each client
-then decided for the party who opened it. Since `52bbf91ef` the jury
+At the first pass every jury on a young network failed, and each client
+then decided for the party who opened it. Now the jury
 publishes `juryReady`: at least `MIN_JURY_MACHINES` (25) machines had
 draw weight when the epoch began, less those that lost it since. Every
 client refuses new jury work while it is false: escrowed orders, score

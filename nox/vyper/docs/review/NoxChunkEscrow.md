@@ -7,7 +7,7 @@ independent audit. The contracts have received no third-party audit.
 
 | Item | Value |
 |---|---|
-| Commit | `ebb52b99e3` (kernel-full main) |
+| Pass | the first pass, on the sources before this tree was published |
 | Files | `src/NoxChunkEscrow.vy`, `src/NoxDepositForwarder.vy`, `src/escrow_chunk.vy` (617 lines), and the parts of `nox_flow.vy`, `settle_ledger.vy`, `settle_pools.vy` and `fee_split.vy` the escrow initializes |
 | Compiler | Vyper 0.4.3, `compiler.lock` |
 | Specification | `formal/Formal/Nox/Escrow.lean`, `EscrowInv.lean`, `EscrowRun.lean`, `Forwarder.lean`; `docs/specification-escrow.md` |

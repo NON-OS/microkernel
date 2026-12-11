@@ -8,7 +8,7 @@ audit.
 
 | Item | Value |
 |---|---|
-| Commit | `82ef8a79f` (kernel-full main) |
+| Pass | a second pass, before this tree was published |
 | Files | `NoxTpmChallenge.vy`, `tpm_state.vy`, `tpm_challenges.vy`, `tpm_audit.vy` (333 lines), the interface `INoxTpmBond.vyi`, and the bond functions it calls (`juryReady`, `machineOf`, `slashFor`, `drawWeight`, `sample`) |
 | Compiler | Vyper 0.4.3, `compiler.lock` |
 | Specification | [TPM challenge](../specification-tpm-challenge.md); no Lean model |

@@ -7,8 +7,8 @@ independent audit. The contracts have received no third-party audit.
 
 | Item | Value |
 |---|---|
-| Commit | `ebb52b99e3` (kernel-full main) for the first pass |
-| Re-read | `82ef8a79f` (kernel-full main): `registry_challenges.vy`, `reproduced` in `registry_anchors.vy`, the claim state in `registry_state.vy` |
+| Pass | the first pass, on the sources before this tree was published |
+| Re-read | a second pass, before this tree was published: `registry_challenges.vy`, `reproduced` in `registry_anchors.vy`, the claim state in `registry_state.vy` |
 | Files | `src/NoxReleaseRegistry.vy`, `registry_state.vy`, `registry_anchors.vy`, `registry_challenges.vy` (484 lines), and how `NoxMachineBond` reads `reproduced` |
 | Compiler | Vyper 0.4.3, `compiler.lock` |
 | Specification | `docs/specification-releases.md` |
@@ -35,15 +35,15 @@ Note (a property to state, no change).
 
 ### R1 (Medium, fixed) Repeated challenges can keep a release suspended
 
-At `ebb52b99e3` a challenge suspended the release at once, and a failed
+At the first pass a challenge suspended the release at once, and a failed
 jury refunded the challenger in full, so repeated challenges with
 failing juries kept the machines of a release inactive at no cost. Now
 a claim that counted when challenged keeps counting until a refutation
-lands (`4670b847d`, `counted`); a failed jury burns the fee and returns
+lands (`counted`); a failed jury burns the fee and returns
 only the stake, so each challenge costs its fee; a claim whose jury
 failed may face a new challenge, one jury at a time, each with a
-distinct jury subject (`dbc41baeb`); and `challenge` writes its effects
-before it calls the jury (`8d3298662`). Tests:
+distinct jury subject; and `challenge` writes its effects
+before it calls the jury. Tests:
 `test_repeated_challenges_keep_the_machines_active_and_each_costs_its_fee`,
 `test_a_claim_whose_jury_failed_is_challenged_again_one_jury_at_a_time`,
 `test_a_challenge_writes_its_effects_before_it_calls_the_jury`,

@@ -7,7 +7,7 @@ independent audit. The contracts have received no third-party audit.
 
 | Item | Value |
 |---|---|
-| Commit | `ebb52b99e3` (kernel-full main) |
+| Pass | the first pass, on the sources before this tree was published |
 | Files | `src/NoxProofAnchor.vy` (61 lines) |
 | Compiler | Vyper 0.4.3, `compiler.lock` |
 | Tests | `tests/test_proof_anchor.py`, halmos `check_first_anchor_kept` (`symbolic/test/ProofAnchor.t.sol`) |

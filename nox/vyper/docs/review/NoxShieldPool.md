@@ -9,6 +9,7 @@ audit. The contracts have received no third-party audit.
 
 | Item | Value |
 |---|---|
+| Pass | the sources at `018843115` |
 | Files | `NoxShieldPool.vy`, `shield_record.vy`, `shield_statement.vy`, `shield_ring.vy`, `shield_payout.vy`, `tools/shield_plan.py` |
 | Compiler | Vyper 0.4.3, `compiler.lock`; titanoboa on the Prague EVM |
 | Specification | [shield](../specification-shield.md), `docs/security/private-transfers/spec.md` |
