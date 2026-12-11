@@ -1,0 +1,20 @@
+	case SYS_read:    return do_rw(a, (void *)b, c, 0);
+	case SYS_getuid: case SYS_geteuid: return 1000;
+	case SYS_getresuid: case SYS_getresgid:
+		*(unsigned *)a = 1000;
+		return 0;
+	case SYS_madvise:     return 0;    /* advice */
+	case SYS_setuid: case SYS_setgid:
+	case SYS_setfsuid:
+		return -EPERM;
+#ifdef SYS_fork
+	case SYS_fork: case SYS_vfork:
+#endif
+	/* No copy of a process. */
+	case SYS_clone3:
+		return -ENOSYS;
+	case SYS_getrandom: {
+		return fill(a, b);
+	}
+	default:
+		return -ENOSYS;

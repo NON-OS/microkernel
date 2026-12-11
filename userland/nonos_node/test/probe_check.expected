@@ -1,0 +1,13 @@
+thread: done
+pipe: done
+euid: 1000
+fork: Function not implemented
+anonymous map: done
+file map: No such device
+writable and executable map: Invalid argument
+unix socket: done
+unix bind: Not supported
+inet6 socket: Address family not supported by protocol
+tcp socket: done
+mptcp socket: Protocol not supported
+no case (acct): Function not implemented
