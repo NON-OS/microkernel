@@ -18,5 +18,9 @@ CAPSULE_REQUIRED_CAPS    := 0x404000058
 # (the stats records the event log reads, the workers, a failed wave).
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_tide
+# A development capsule until the ceremony of the owner signs its release
+# artifacts: no make lane signs or enrolls it, and the flake seal enrolls
+# it only in a development image, where the gates of the engine are measured.
+CAPSULE_DEV_ONLY         := 1
 
 include nonos-mk/capsule.mk

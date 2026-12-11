@@ -21,6 +21,7 @@
     tools/nonos-dev-image --keys-only        the copy and its keys, no image
     tools/nonos-dev-image --nsh              with the nsh host capsules
     tools/nonos-dev-image --offline          no package mirror, no source recipes
+    tools/nonos-dev-image --tide             with engine.tide, the Tide engine
 
 With the package mirror on, the copy's guest fetches it from the host's
 relay at 10.0.2.2:8080, as it fetches Alpine's packages. The copy's kernel
@@ -434,6 +435,9 @@ def main():
     ap.add_argument("--offline", action="store_true",
                     help="no package mirror and no source recipes (DarkFi, SimpleX): for a machine "
                          "that cannot reach either; the Marketplace lists no Linux tool")
+    ap.add_argument("--tide", action="store_true",
+                    help="engine.tide, the Tide engine capsule, in the kernel: a development capsule "
+                         "until its release artifacts are signed")
     ap.add_argument("--agentproof-job", metavar="DIR",
                     help="a Gauntlet image: the Terminal built headless, running the job in DIR")
     a = ap.parse_args()
@@ -462,6 +466,8 @@ def main():
         selftest_panic()
     if a.bringup_trace:
         bringup_trace()
+    if a.tide:
+        add_features(["nonos-capsule-tide"], "the engine")
     nsh(a.nsh, a.nsh_request, a.nsh_loader)
     if a.agentproof_job:
         agentproof_job(Path(a.agentproof_job).resolve())
