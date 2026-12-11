@@ -23,19 +23,23 @@
 use nonos_app_skeleton::PaintBuffer;
 
 use super::city::hud::style::{
-    glass, ACCENT, BANNER, EMBER, GOLD, INK, MUTED, ON_FILL, SEALED, SELECT, WARM,
+    glass, ACCENT, EMBER, GOLD, INK, MUTED, ON_FILL, SEALED, SELECT, WARM,
 };
-#[path = "../../../theme_proofs/src/wcag.rs"]
-#[allow(dead_code)]
-mod wcag;
+use super::wcag;
 
 /// Every colour the display writes text in on its glass.
-const ON_GLASS: [(&str, u32); 6] =
-    [("ink", INK), ("muted", MUTED), ("accent", ACCENT), ("ember", EMBER), ("gold", GOLD), ("warm", WARM)];
+const ON_GLASS: [(&str, u32); 6] = [
+    ("ink", INK),
+    ("muted", MUTED),
+    ("accent", ACCENT),
+    ("ember", EMBER),
+    ("gold", GOLD),
+    ("warm", WARM),
+];
 
 /// The colour a 64x64 panel shows at its centre, painted by `paint` over
 /// `behind`, read back through the shipping blend.
-fn painted(behind: u32, paint: impl Fn(&mut PaintBuffer, u32)) -> u32 {
+pub(super) fn painted(behind: u32, paint: impl Fn(&mut PaintBuffer, u32)) -> u32 {
     let (w, h) = (64u32, 64u32);
     let mut px = vec![behind; (w * h) as usize];
     let mut fb = PaintBuffer { pixels: &mut px, stride_words: w, width: w, height: h };
@@ -43,7 +47,7 @@ fn painted(behind: u32, paint: impl Fn(&mut PaintBuffer, u32)) -> u32 {
     px[(h / 2 * w + w / 2) as usize] & 0x00FF_FFFF
 }
 
-fn glass_over(behind: u32) -> u32 {
+pub(super) fn glass_over(behind: u32) -> u32 {
     painted(behind, |fb, w| glass(fb, 0, 0, w, w))
 }
 
@@ -72,16 +76,6 @@ fn dark_type_holds_body_contrast_on_every_filled_chip() {
     for (name, fill) in [("accent", ACCENT), ("ember", EMBER), ("warm", WARM), ("sealed", SEALED)] {
         let r = wcag::ratio(ON_FILL & 0x00FF_FFFF, fill & 0x00FF_FFFF);
         assert!(r >= wcag::BODY, "dark on {name} {fill:08x}: {r:.2}:1");
-    }
-}
-
-#[test]
-fn the_recording_banner_holds_dark_type_over_any_pixel() {
-    // Dark type: the worst ground is the banner over black.
-    for behind in [0xFF00_0000, 0xFFFF_FFFF] {
-        let ground = painted(behind, |fb, w| fb.fill_round(0, 0, w, w, w / 4, BANNER));
-        let r = wcag::ratio(ON_FILL & 0x00FF_FFFF, ground);
-        assert!(r >= wcag::BODY, "dark on banner {ground:06x}: {r:.2}:1");
     }
 }
 

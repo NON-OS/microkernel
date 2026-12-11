@@ -21,19 +21,22 @@
 extern crate alloc;
 
 mod agora_shots;
-mod contrast;
 mod city;
+mod contrast;
+mod contrast_dots;
 mod faults;
 mod keys;
 mod layout;
-mod proof_shots;
 #[path = "../../../demo_screen_proofs/tests/screens/png.rs"]
 mod png;
+mod proof_shots;
 mod receipt_shots;
 mod scaled;
 mod shots;
 mod street;
 mod timeline;
+#[path = "../../../theme_proofs/src/wcag.rs"]
+mod wcag;
 
 /// Screen pixels to a street pixel at 720 rows, as the capsule scales.
 pub const K: usize = 3;
