@@ -28,10 +28,7 @@ use core::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use spin::Once;
 
 pub static BSP_DATA: Once<PerCpuData> = Once::new();
-pub static AP_DATA: [Once<PerCpuData>; MAX_CPUS] = {
-    const INIT: Once<PerCpuData> = Once::new();
-    [INIT; MAX_CPUS]
-};
+pub static AP_DATA: [Once<PerCpuData>; MAX_CPUS] = [const { Once::new() }; MAX_CPUS];
 pub static CPU_ID: Once<CpuId> = Once::new();
 pub static CPU_FEATURES: Once<CpuFeatures> = Once::new();
 pub static CACHE_INFO: Once<CacheInfo> = Once::new();

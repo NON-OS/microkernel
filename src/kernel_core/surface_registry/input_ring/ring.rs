@@ -66,8 +66,6 @@ pub(super) static INPUT_CONSUMER_READY: AtomicBool = AtomicBool::new(false);
 ///   slot 7: the touchpad acknowledged RESET (wake handshake confirmed)
 pub const KIND_DIAG_BASE: u16 = 0xFE00;
 pub(super) const DIAG_SLOTS: usize = 8;
-#[allow(clippy::declare_interior_mutable_const)]
-const DIAG_INIT: AtomicU64 = AtomicU64::new(0);
-pub(super) static DIAG: [AtomicU64; DIAG_SLOTS] = [DIAG_INIT; DIAG_SLOTS];
+pub(super) static DIAG: [AtomicU64; DIAG_SLOTS] = [const { AtomicU64::new(0) }; DIAG_SLOTS];
 
 pub(super) static DRAINED: AtomicU64 = AtomicU64::new(0);

@@ -34,9 +34,8 @@ pub(super) struct Ring {
     pub sequence: u64,
 }
 
-const IDLE: Mutex<Ring> = Mutex::new(Ring { phys: 0, store_phys: 0, tail: 0, sequence: 0 });
-
-pub(super) static RINGS: [Mutex<Ring>; MAX_AMD_IOMMUS] = [IDLE; MAX_AMD_IOMMUS];
+pub(super) static RINGS: [Mutex<Ring>; MAX_AMD_IOMMUS] =
+    [const { Mutex::new(Ring { phys: 0, store_phys: 0, tail: 0, sequence: 0 }) }; MAX_AMD_IOMMUS];
 
 /// Point the unit at a fresh command buffer with head and tail at zero
 /// before CMD_BUF_EN, so the unit fetches nothing the kernel did not write.
