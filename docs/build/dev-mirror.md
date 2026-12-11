@@ -1,6 +1,6 @@
 # The development mirror
 
-A development image can install the Linux apps of the catalogue from a mirror on
+A development image can install the catalogue Linux apps from a mirror on
 the machine that boots it, where [Tor](../overview/glossary-stark-proof.md#tor-network) cannot be reached. No release image can.
 
 ## Release builds never dial a mirror directly
@@ -51,7 +51,7 @@ development capsule set is in any release.
 ## Installing from it
 
 In a development image, capsule_linux fetches the packages of Alpine from
-`10.0.2.2:8080`. That is the host, as the user network of QEMU shows it to the
+`10.0.2.2:8080`. That is the host, as the QEMU user network shows it to the
 guest, and the guest asks with `dl-cdn.alpinelinux.org` as the Host line.
 The fetch is dialled directly and logged as
 `[LINUX] mirror 10.0.2.2 is on the local network: reached directly`.
@@ -61,16 +61,16 @@ The host serves it with `tools/nonos-mirror-relay`
 
     nix develop --command python3 tools/nonos-mirror-relay --cache target/mirror-cache
 
-The relay fetches over HTTPS through the proxy of the host. A package the market
+The relay fetches over HTTPS through the host proxy. A package the market
 catalogue lists is served only as the bytes its lock pins
 (`linux-catalogue.lock.json`, `B`), or not at all. The guest still checks
 Alpine signature and the market pin itself.
 
-`--tamper APP` serves that the package of app with one byte changed, so a boot
+`--tamper APP` serves that app package with one byte changed, so a boot
 shows the guest refusing bytes its pin does not name.
 
 The Debian archive (`linux_debian`, Kali) is dialled at the same relay in
-a development build, and asked with the name of the archive, `kali.download`,
+a development build, and asked with the name of the archive itself, `kali.download`,
 as the Host line (`dialled`, `install/mirror.rs`; `source`,
 `install/deb/source.rs`), so a Debian-family listing such as SimpleX installs
 from it too. The guest still checks the signed index of the archive against the

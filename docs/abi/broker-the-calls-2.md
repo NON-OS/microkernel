@@ -31,7 +31,7 @@ Part of [Broker](broker.md).
   (`src/syscall/microkernel/dispatch/unpack.rs:23-44`). One flag is accepted,
   `MK_MMIO_MAP_WC` (bit 0): write-combining, only on a BAR with
   `BAR_FLAG_PREFETCH` and for pages wholly inside it (`EINVAL` otherwise), and
-  uncached until the PAT of every CPU has its WC entry
+  uncached until every CPU PAT has its WC entry
   (`src/hardware/broker/mmio/cache.rs`). Where the kernel maps the range
   itself (the boot frame buffer, write-combining) the capsule gets the kernel
   memory type whatever it asked, since one page under two memory types is
@@ -42,12 +42,12 @@ Part of [Broker](broker.md).
   ([`src/hardware/broker/irq/types.rs:28-40`](../../src/hardware/broker/irq/types.rs#L28-L40 "BIND_MSI")). For INTx `vector_count` is 0, and
   for MSI-X `irq_source` is 0 and `vector_count` is 1 or more, with vector i on
   grant `grant_id + i` ([`src/hardware/broker/irq/types.rs:43-57`](../../src/hardware/broker/irq/types.rs#L43-L57 "vector_count")).
-  `validate_msix_request` also refuses more vectors than the pool of the broker or
+  `validate_msix_request` also refuses more vectors than the broker pool or
   the device MSI-X table holds
   ([`src/hardware/broker/irq/validate/msix.rs:46-64`](../../src/hardware/broker/irq/validate/msix.rs#L46-L64 "validate_msix_request")). `validate_msi_request`
   takes exactly one vector, with `irq_source` 0
   ([`src/hardware/broker/irq/validate/msi.rs:40-47`](../../src/hardware/broker/irq/validate/msi.rs#L40-L47 "irq_source")). For INTx on x86_64,
-  `validate_intx_request` wants the record `irq_line` as `irq_source`
+  `validate_intx_request` wants the `irq_line` of the record as `irq_source`
   ([`src/hardware/broker/irq/validate/intx.rs:38-41`](../../src/hardware/broker/irq/validate/intx.rs#L38-L41 "irq_source")). On aarch64 and riscv64
   only INTx exists: `bind` refuses any flag, and `irq_source` must equal the
   record `irq_source`, on aarch64 a GIC SPI from 32 to 1019

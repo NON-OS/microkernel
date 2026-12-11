@@ -193,7 +193,7 @@ file byte for byte, under userland/capsule_market/logos/, fetched from:
   logo.png is 1246x592, which no tile shows at its own pixels, so age keeps
   its NONOS-drawn icon, as the decision above says.
 - No logo (eza, ncdu, tig, lazygit, minisign, geth) and age: the store
-  draws a NONOS icon from the mask set of the toolkit, tinted, by kind.
+  draws a NONOS icon from the toolkit mask set, tinted, by kind.
 the credit of - git ("Git Logo by Jason Long, CC BY 3.0"), the ™ and vim
   licence text are recorded in userland/capsule_market/logos/README.md;
   logos-design.md section 3 says where the store shows them.

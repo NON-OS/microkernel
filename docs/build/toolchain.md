@@ -79,7 +79,7 @@ CMake, Go and clang come from nixpkgs, and each version below is asserted when t
 | Zig | 0.16.0, the ziglang.org release | the C programs of the Linux userland, and BusyBox |
 | CMake | 4.4.3 | the CMake builds of the Linux userland |
 | Go | 1.26.8 | the Go programs of the Linux userland, such as gojq |
-| clang | major version 21 | every C file built into a NONOS binary, such as the PQClean code of the kernel |
+| clang | major version 21 | every C file built into a NONOS binary, such as the kernel PQClean code |
 
 Python is 3.12, with the `cryptography` package for the scripts that need it (`pythonTools`, [`tools/nix/pins.nix:55-59`](../../tools/nix/pins.nix#L55-L59 "swtpm")). On Linux the software [TPM](../overview/glossary-stark-proof.md#tpm) is swtpm 0.9.0 on libtpms 0.9.6, the released pair the live TPM proofs run against; on macOS it is the swtpm nixpkgs builds (`swtpm`, [`tools/nix/pins.nix:55-59`](../../tools/nix/pins.nix#L55-L59 "swtpm")). QEMU and its UEFI firmware come from nixpkgs, and the firmware is the QEMU own build of edk2 (`firmware`, [`tools/nix/shell.nix:10-11`](../../tools/nix/shell.nix#L10-L11 "firmware")).
 

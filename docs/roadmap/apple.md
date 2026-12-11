@@ -39,8 +39,8 @@ None of this has yet run on Apple hardware.
    and DART for all DMA.
 
 Only the NØNOS volume group is set to Permissive; macOS keeps Full
-Security. Nothing touches the Secure Enclave or the keys of macOS, and nothing
-writes the volume group of macOS. `sudo nonos-install-mac uninstall` removes NØNOS.
+Security. Nothing touches the Secure Enclave or the macOS keys, and nothing
+writes the macOS volume group. `sudo nonos-install-mac uninstall` removes NØNOS.
 
 ## The program
 
@@ -53,11 +53,11 @@ nodes and macOS drivers are in [the M5 device map](../apple/m5-map.md)
 
 | # | Row | What it covers | Evidence |
 |---|---|---|---|
-| 0 | Installer and boot chain | `nonos-install-mac`; stage 1 installed once, gaining a read-only ANS3 NVMe path (RTKit, SART) and a reader for the NØNOS boot area, so it loads and verifies the kernel from disk and updates never need recoveryOS; two kernel slots with fallback (as O-UPD); rollback protection without a TPM (`docs/apple/rollback.md`); the production stage signed by the release signer, CI stages by dev keys | the log of the installer on the M5; a kernel update booted from disk; a fallback forced and seen |
+| 0 | Installer and boot chain | `nonos-install-mac`; stage 1 installed once, gaining a read-only ANS3 NVMe path (RTKit, SART) and a reader for the NØNOS boot area, so it loads and verifies the kernel from disk and updates never need recoveryOS; two kernel slots with fallback (as O-UPD); rollback protection without a TPM (`docs/apple/rollback.md`); the production stage signed by the release signer, CI stages by dev keys | the installer log on the M5; a kernel update booted from disk; a fallback forced and seen |
 | 1 | CPU and memory (A-CPU, A-SME) | all 10 cores; capacity-aware placement on performance and efficiency cores; DVFS through pmgr; deep idle; SME2 and ZA in the context switch; PAC, BTI and FPAC in kernel and userland; MTE tags on the kernel heap and capsule allocations, its cost measured; 16 KiB pages end to end | per-core markers; MTE fault caught; cost table |
 | 2 | Interrupts and timers (A-AIC) | AIC3, the FIQ timer, fast IPIs through the system registers | interrupt and IPI latency measured |
 | 3 | Coprocessors (A-RTK) | the ASC mailbox and RTKit: crash-log capture, power states, a fuzzed message parser | a coprocessor started, its crash log read |
-| 4 | Storage (A-NVMe) | ANS3 NVMe at rated speed; the NØNOS data area, a raw partition or a file-backed area inside the NONOS volume read through extents (a decision, with its tradeoffs); never a write to the group of macOS | throughput and latency against macOS |
+| 4 | Storage (A-NVMe) | ANS3 NVMe at rated speed; the NØNOS data area, a raw partition or a file-backed area inside the NONOS volume read through extents (a decision, with its tradeoffs); never a write to the macOS group | throughput and latency against macOS |
 | 5 | Display (A-FB, A-DCP) | the framebuffer at native resolution (the A1 photograph settles 2560x1664 against 2048x1332), then DCP: brightness, modes, sleep, external displays over DP alt mode | the desktop at native resolution; an external display |
 | 6 | Input (A-IN) | keyboard and trackpad over MTP and DockChannel, multitouch gestures, Force Touch haptics | the desktop driven from the machine |
 | 7 | Power and thermals (A-PWR) | the Air has no fan, so thermal control is safety: DVFS throttling from the sensors; battery gauge and charging through SMC; lid, sleep and resume with every coprocessor state | hours on battery against macOS on the same workload |
@@ -68,7 +68,7 @@ nodes and macOS drivers are in [the M5 device map](../apple/m5-map.md)
 | 12 | Tide on the M5 | SME2 kernels for every quant; unified-memory bandwidth measured; against MLX and llama.cpp under macOS on the same models | the table published |
 
 Outside 0.9.4: the GPU, the Neural Engine, the camera, Touch ID and the
-Secure Enclave. Nothing ever touches the Secure Enclave or the keys of macOS.
+Secure Enclave. Nothing ever touches the Secure Enclave or the macOS keys.
 
 ## Tide on the M5
 

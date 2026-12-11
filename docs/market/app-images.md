@@ -137,7 +137,7 @@ its own `/usr/bin/python3`. The image is now built without that one
 symlink; Alpine `python3.12` and `libpython3.12.so.1.0`, which
 LibreOffice loads, stay. Every other member is the one it was, and the
 Telegram image built the same way comes out as its pin, 720f7756..., as
-its closure holds none of the files of the image.
+its closure holds none of the image files.
 
 | | before | after |
 |---|---|---|

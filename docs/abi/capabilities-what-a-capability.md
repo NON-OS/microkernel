@@ -12,7 +12,7 @@ rather than written down ([`src/capabilities/types/table.rs:42-46`](../../src/ca
 [capability token](../overview/glossary-boot-root-record.md#capability-token) of a capsule carries the
 capabilities it holds as `permissions`
 ([`src/capabilities/token/types/defs.rs:25-28`](../../src/capabilities/token/types/defs.rs#L25-L28 "permissions")), and the syscall gates ask the
-token. The kernel installs the mask of a capsule when it starts it, with
+token. The kernel installs a capsule mask when it starts it, with
 `install_caps`
 ([`src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs:115-116`](../../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L115-L116 "install_caps")).
 On a [boot profile](../overview/glossary-amnesic-boot.md#boot-profile) that runs no network,
@@ -44,7 +44,7 @@ checks it instead.
 | 8 | `0x100` | `Debug` | `DEBUG` | Write diagnostic lines to the boot serial. | `MDBG` |
 | 9 | `0x200` | `Admin` | `ADMIN` | Grant capabilities, and revoke them from another process (the revoke handler asks it). No capsule holds it. Accepted in place of `ProcessControl` in `MkKill` and of `RegisterService`; never of the window right, of `DeviceEnum`, or of a [broker](../overview/glossary-hardware-broker.md#broker) or input right. | `MCGT` |
 | 10 | `0x400` | `RegisterService` | `REGISTER_SERVICE` | Register a service name at run time, from a short fixed list. | none |
-| 11 | `0x800` | `GraphicsDisplayQuery` | `GRAPHICS_DISPLAY_QUERY` | Read the display size and wait on the frame clock of the kernel. | `MDVW`, `GDIM` |
+| 11 | `0x800` | `GraphicsDisplayQuery` | `GRAPHICS_DISPLAY_QUERY` | Read the display size and wait on the kernel frame clock. | `MDVW`, `GDIM` |
 | 12 | `0x1000` | `GraphicsSurfaceCreate` | `GRAPHICS_SURFACE_CREATE` | Register, share and release surfaces, and wait on the release fence of a surface. | `MSRG`, `MSSH`, `MSRL`, `MSFW`, `MPPN`, `MPUP` |
 | 13 | `0x2000` | `GraphicsSurfaceMap` | `GRAPHICS_SURFACE_MAP` | Map a surface another capsule shared, and release its fence once done reading it; with `Dma`, lend it to a claimed device for scanout. | `MSAT`, `MSFR`, `MDIS`, `MDUS` |
 | 14 | `0x4000` | `GraphicsPresent` | `GRAPHICS_PRESENT` | Present a surface to the display. | `MSPR` |
@@ -57,11 +57,11 @@ checks it instead.
 | 21 | `0x200000` | `InputSource` | `INPUT_SOURCE` | Post input events. | `MIEP` |
 | 22 | `0x400000` | `TimeSet` | `TIME_SET` | Correct the wall clock. | `MTAD` |
 | 23 | `0x800000` | `SpawnBroker` | `SPAWN_BROKER` | Attribute the parent of a capsule load to a live pid other than the caller, and ask whether the sender of a message holds SpawnWindow or AppInstall. | `MCOF` |
-| 24 | `0x1000000` | `SpawnWindow` | `SPAWN_WINDOW` | Launch a capsule for the user beyond the capabilities of the launcher, or spawn another instance of an embedded app. | `MSPI`, `MCLD`, `MTRN` |
+| 24 | `0x1000000` | `SpawnWindow` | `SPAWN_WINDOW` | Launch a capsule for the user beyond the capabilities of the launcher itself, or spawn another instance of an embedded app. | `MSPI`, `MCLD`, `MTRN` |
 | 25 | `0x2000000` | `ProcessControl` | `PROCESS_CONTROL` | Terminate a process the caller does not parent, and read the full process table. | none |
 | 26 | `0x4000000` | `StoreWrite` | `STORE_WRITE` | Read and write the package store; with FileSystem, import into, key and hand over the data volume. | `MSWR`, `MSRR`, `MDIM`, `MDPW`, `MDHO` |
 | 27 | `0x8000000` | `EnrolDevRoot` | `ENROL_DEV_ROOT` | Enrol a signing root, so capsules built on this machine run on it. `Admin` does not imply it. | `MDRQ`, `MDRC`, `MDRO`, `MLCG`, `MLCR` |
-| 28 | `0x10000000` | `Keyring` | `KEYRING` | Meant to gate the keyring capsule. Only the keyring client of the kernel asks for it, and no kernel code calls that client in 0.9.2. | none |
+| 28 | `0x10000000` | `Keyring` | `KEYRING` | Meant to gate the keyring capsule. Only the kernel keyring client asks for it, and no kernel code calls that client in 0.9.2. | none |
 | 29 | `0x20000000` | `Entropy` | `ENTROPY` | Meant to gate the entropy capsule. Only the kernel client statistics and health check ask for it, and no kernel code calls them in 0.9.2. | none |
 | 30 | `0x40000000` | `AppInstall` | `APP_INSTALL` | Ask for a marketplace install, launch or removal, and reach the marketplace. | `MAIN`, `MAPL`, `MAIS`, `MAUN` |
 | 31 | `0x80000000` | `AttestRead` | `ATTEST_READ` | Read the attestation registry, the kernel log tail, the boot census and the full process table. The signed document also needs the caller to lack Network. | `MADC`, `MAEN`, `MLOG`, `MCEN` |
@@ -70,14 +70,14 @@ checks it instead.
 | 34 | `0x400000000` | `StreamImport` | `STREAM_IMPORT` | Stream a file into the data volume, kept only if it hashes to the digest named first. Grants no read. | `MDFB`, `MDFD`, `MDRM` |
 | 35 | `0x800000000` | `DeviceSecret` | `DEVICE_SECRET` | Receive this machine TPM-derived device secret and its boot slots, and run the TPM half of the enrolment. | `MDVS`, `MBSL`, `MENR`, `MSLR` |
 | 36 | `0x1000000000` | `InputConsumer` | `INPUT_CONSUMER` | Drain and wait on the input ring, which carries every keystroke. Held by input_router alone. | `MIED`, `MIEW` |
-| 37 | `0x2000000000` | `CameraCapture` | `CAMERA_CAPTURE` | Take frames from a camera. The kernel gates no call with it; the USB stack and the indicator of the compositor check a peer with `MkCapCheck`. Held by no capsule until a signed policy (`scripts/check_capture_caps.py`). | none |
+| 37 | `0x2000000000` | `CameraCapture` | `CAMERA_CAPTURE` | Take frames from a camera. The kernel gates no call with it; the USB stack and the compositor indicator check a peer with `MkCapCheck`. Held by no capsule until a signed policy (`scripts/check_capture_caps.py`). | none |
 | 38 | `0x4000000000` | `MicrophoneCapture` | `MICROPHONE_CAPTURE` | Take samples from a microphone, checked as `CameraCapture` is by the audio service and the indicator. Held by no capsule until a signed policy. | none |
 | 39 | `0x8000000000` | `ScreenCapture` | `SCREEN_CAPTURE` | Copy the whole screen through the compositor, which shows a notice while it does. Held by no capsule until a signed policy. | none |
 | 40 | `0x10000000000` | `UserFiles` | `USER_FILES` | Keep the files of the person on the data volume, as numbered objects under `/u/`. Held by the user-files broker alone. | `MUOP`, `MUOR`, `MUOS`, `MUOD` |
-| 41 | `0x20000000000` | `AcpiOwner` | `ACPI_OWNER` | Run the AML of the firmware: its tables, regions, ports and configuration space, its events, and the late PCI probe. The calls also ask that the caller own the `acpi` service. Held by the ACPI capsule alone; `Admin` does not imply it. | `MTBL`, `MRGN`, `MRIO`, `MRPC`, `MAPW`, `MAEV`, `MASL`, `MSMB`, `MACP`, `MAHO`, `MPPF`, `MPDP`, `MAFO`, `MAHE`, `MAPD`, `MAUP`, `MAXP`, `MAMR`, `MAPX`, `MAOG`, `MALP`, `MAFP`, `MRSL`, `MALD`, `MATL` |
+| 41 | `0x20000000000` | `AcpiOwner` | `ACPI_OWNER` | Run the firmware AML: its tables, regions, ports and configuration space, its events, and the late PCI probe. The calls also ask that the caller own the `acpi` service. Held by the ACPI capsule alone; `Admin` does not imply it. | `MTBL`, `MRGN`, `MRIO`, `MRPC`, `MAPW`, `MAEV`, `MASL`, `MSMB`, `MACP`, `MAHO`, `MPPF`, `MPDP`, `MAFO`, `MAHE`, `MAPD`, `MAUP`, `MAXP`, `MAMR`, `MAPX`, `MAOG`, `MALP`, `MAFP`, `MRSL`, `MALD`, `MATL` |
 | 42 | `0x40000000000` | `PolicyPush` | `POLICY_PUSH` | Push a policy decision to the kernel. Held by the policy capsule alone; `Admin` does not imply it. | `APPS` |
 | 43 | `0x80000000000` | `PowerControl` | `POWER_CONTROL` | Power the machine off or reset it, wiping on the way. Held by the power and ACPI capsules; `Admin` does not imply it. | `ARBT`, `ASDN` |
-| 44 | `0x100000000000` | `ProcessSpawn` | `PROCESS_SPAWN` | Start a signed program as the child of the caller, inside the capabilities of the caller. Held by no capsule yet. | |
+| 44 | `0x100000000000` | `ProcessSpawn` | `PROCESS_SPAWN` | Start a signed program as the child of the caller itself, inside the capabilities of the caller. Held by no capsule yet. | |
 | 45 | `0x200000000000` | `Workbench` | `WORKBENCH` | Seal and admit what a developer workbench built, for that workbench alone. Reserved for the workbench personality; held by no capsule yet. Never ambient. | |
 | 46 | `0x400000000000` | `RawNetInject` | `RAW_NET_INJECT` | Put a hand-built IP packet on the lab card, past the stack. The net.raw of a lab build alone; a standard build never lets a spawn keep it. | |
 | 47 | `0x800000000000` | `RawNetCapture` | `RAW_NET_CAPTURE` | Read every frame the lab card hears, other hosts' included. The net.raw of a lab build alone; a standard build never lets a spawn keep it. | |

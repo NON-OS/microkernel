@@ -21,7 +21,7 @@ is `EINVAL`. A frame is at most 1 MiB, the IPC message limit.
 | `ENOSYS` | An op this engine version does not know |
 | `ENOENT` | No such model handle, session, prefix or request, or a session or request record another process opened |
 | `EACCES` | A model digest the signed catalogue does not pin, or bytes that do not hash to it |
-| `ENOMEM` | No room for the cache of the session even after hibernating idle ones |
+| `ENOMEM` | No room for the session cache even after hibernating idle ones |
 | `EBUSY` | The session already has a request running |
 | `ERANGE` | The request would run past the context of the model |
 | `E2BIG` | More tokens than one frame can carry |
@@ -90,13 +90,13 @@ token, by `cancel`, or by reaching the context limit.
 
 A wave is one pass of the layers of the model. Each layer is read once, from
 memory or by direct NVMe DMA into a pinned buffer while the previous layer
-computes, and applied to the hidden state of every waiting session; one wave is
+computes, and applied to every waiting session hidden state; one wave is
 one step for every session riding it. With a draft model a session draft
 proposes `draft_k` tokens before the wave, and the wave checks them all, so
 a session can advance up to `draft_k + 1` tokens per wave.
 
 `put_source` gives a session a span of a file its agent was granted, as
-tokens. When the draft model of a session proposes nothing, the engine looks up
+tokens. When a session draft model proposes nothing, the engine looks up
 the last three tokens of the context in its spans and, where they occur (the
 longest match back to 32 tokens, the latest among equals), proposes up to
 32 tokens that follow them. The wave keeps a proposal only while it is the
@@ -134,8 +134,8 @@ speculation changes how many waves a request takes, never its tokens.
 
 ## Deterministic mode
 
-The tokens of a deterministic session depend only on the models, the CPU class,
-the tokens of the session, its seed and the sampling settings. The engine holds
+A deterministic session tokens depend only on the models, the CPU class,
+the session tokens, its seed and the sampling settings. The engine holds
 that by computing every row with the kernel set of one CPU class whatever
 the machine also offers, by fixed reduction orders that do not depend on
 how many sessions share a wave (the kernels are batch-invariant), by fixed
@@ -156,7 +156,7 @@ statement carries these digests; the engine itself signs nothing.
 
 `record` (op 13, added to version 1 with nothing before it changed) takes a
 request id and returns the inference record of the request:
-`inference_record_v1`, then the whole context of the session before the
+`inference_record_v1`, then the session whole context before the
 the output of the request (prefix included, `start_position + n_input` tokens) and
 the output. The head holds the receipt of the request whole (the model, fitted
 model and adapter digests, the seed, the sampling, the CPU class and the
@@ -170,14 +170,14 @@ is what the build link lists of the receipt chain (link 3,
 A record is proof by re-execution, not a zero-knowledge proof of
 inference. A machine of the CPU class of the receipt, running an engine of the
 same kernel set, checks it by running the context as one request of a
-fresh deterministic session with the receipt seed, sampling and cache
+fresh deterministic session with the seed of the receipt, sampling and cache
 width, for `n_output` tokens with no stop tokens, and comparing the output
 token for token: the answer is a match, or the index of the first token
 that differs. That holds because the result of a row is the same alone or in a
 batch, and the draw of the sampler depends only on the seed and the position;
 every class computes the same bits, so a record re-runs on any class. A
 record of a fast-mode request is not checkable this way. The engine holds
-a request record until the next submit of the session, and replies `ENOENT`
+the record of a request until the session next submit, and replies `ENOENT`
 after that.
 
 ## Status
@@ -191,7 +191,7 @@ gates are measured with.
 
 `[tiers_v1]` (added to version 1 with nothing before it changed) is the set
 of models the engine serves on each machine class: 4 GB, 8 GB, 16 GB, 32 GB
-and 64 GB. At start the engine reads the free memory of the machine and takes the
+and 64 GB. At start the engine reads the machine free memory and takes the
 largest class whose `free_mib` it has: what a machine of the class has free
 once the system is up, not its size (a 4096 MiB machine has 1831 MiB free
 when engine.tide starts). Each class names its members by

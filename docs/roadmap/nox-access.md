@@ -16,7 +16,7 @@ is open (row E-12 in `docs/release/0.9.4/privacy.md`).
 |---|---|---|---|
 | Bonding a machine | one machine per TPM; a quote from an enrolled key over a release the registry accepts, with device DMA confined by the IOMMU; at least the minimum bond | `NoxMachineBond`, `NoxQuoteCheck` | `test_nox_deploy.py`, `test_bond.py` |
 | Earnings from bonding | a share of every bond slashed for lying, spread over active bonds and withdrawn | `NoxMachineBond` (`bond_reward`, rounding proved in `Reward.lean`) | `test_nox_access.py::test_a_bonded_machine_earns_its_share_of_a_slash` |
-| Selling applications, skill packs and model packs | a listing signed by the operator of the machine, stake locked from its bond | `NoxWorkSettlement` | `test_nox_access.py::test_a_paid_install_and_an_escrowed_purchase_pay_the_seller` |
+| Selling applications, skill packs and model packs | a listing signed by the machine operator, stake locked from its bond | `NoxWorkSettlement` | `test_nox_access.py::test_a_paid_install_and_an_escrowed_purchase_pay_the_seller` |
 | Paying for installs and packs | paid at once, or held in escrow until the buyer confirms; 10% fee, split 50% work, 20% creators, 30% team | `NoxWorkSettlement` | same test; the split is proved in `Fee.lean` |
 | Pay-per-use | a channel the payer opens and settles with signed vouchers | `NoxWorkSettlement` | `test_channels.py` |
 | Bounties | a reward and a sealed test vault; bonded machines claim; a jury re-runs the hidden tests | `NoxWorkSettlement`, `NoxJury` | `test_nox_access.py::test_a_bounty_is_judged_by_the_jury_and_paid_and_jurors_are_paid` |
@@ -48,7 +48,7 @@ is open (row E-12 in `docs/release/0.9.4/privacy.md`).
   was retired so that holders keep one token and claim nothing.
 - The genesis releases named at deployment are trusted for their first 180
   days.
-- A party share of jury seats is its share of drawn bond, bounded by the
+- The share of a party of jury seats is its share of drawn bond, bounded by the
   yearly cap and by the TPMs it has enrolled.
 
 The trust rows are E-1, E-6 and E-9 in `docs/release/0.9.4/privacy.md`.

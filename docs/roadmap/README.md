@@ -12,7 +12,7 @@ built on the machine and published to the Agora, where they install
 through the same six gates as Linux packages.
 
 As a machine for AI, one prompt lets local agents write, compile, test and
-ship software in any language on the machine of the person, on the CPU,
+ship software in any language on a machine the person owns, on the CPU,
 with no cloud. Models larger than RAM run through Tide. Work the machine
 does can be sold for NOX, and every claim in the sale can be re-checked by
 a third party.
@@ -70,7 +70,7 @@ The release rows and their status are in
   - the Tor and Nym clients against Arti, C Tor and the client of Nym.
 - The desktop at 60 frames per second at 1080p and 4K; first boot to a
   working desktop in under two minutes; no crash in a 24-hour soak.
-- Drivers at the rated speed of the device on real hardware.
+- Drivers at the device rated speed on real hardware.
 - No packet out without a yes over 24 hours idle.
 
 ## Order of work

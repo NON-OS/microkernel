@@ -11,10 +11,10 @@ machines. This page is the design; the rows are DC-1 to DC-9 in
 | Function | Without a server |
 |---|---|
 | Updates | release images and deltas are content-addressed and signed by the release signer; any machine may mirror them; a client fetches from any mirror or peer over Tor or Nym and trusts the signature and the rollback floor, never the source ([updates.md](updates.md)) |
-| Packages | the same: content-addressed, signed, mirrored by any machine, verified offline against the tree of the package drive ([pkg drive](../userland/package-drive/operations.md)) |
+| Packages | the same: content-addressed, signed, mirrored by any machine, verified offline against the package drive tree ([pkg drive](../userland/package-drive/operations.md)) |
 | The Agora index | listings carried between machines over Nym ([world.md](world.md)); settlement and bonds on the NOX contracts ([nox-agora.md](nox-agora.md)); a listing, its receipt and its package verify offline |
 | City visits | over Nym and onion services, with no accounts ([world.md](world.md)) |
-| Backups | to the machines of the user over the local Mesh link ([mesh.md](mesh.md)), or to any storage the user names, encrypted before it leaves |
+| Backups | to the machines of the user itself over the local Mesh link ([mesh.md](mesh.md)), or to any storage the user names, encrypted before it leaves |
 | The bot | GitHub only when the user enables it and names the account ([bot.md](bot.md)) |
 | Time | from the Tor and Nym consensus, not clear NTP |
 
@@ -30,7 +30,7 @@ flowchart LR
 
 A machine trusts keys, not hosts. The keys it holds are the release
 signer (for images and the package drive) and each publisher (for
-listings). No other key holder exists, and the identity of no server is ever a
+listings). No other key holder exists, and no server identity is ever a
 reason to accept bytes. The release signer ceremony and key backup are
 documented in [the Apple release signing page](../apple/release-signing.md)
 and are never automated.
@@ -44,7 +44,7 @@ switched off, two real machines, one fresh, each do all of:
 2. update to a newer signed image fetched from a mirror;
 3. browse the Agora and install an application;
 4. publish an application;
-5. visit the city of the other machine.
+5. visit the other machine city.
 
 The run is recorded with captures that show every connection went over Tor
 or Nym to peers, mirrors or the Nym and Tor networks themselves.

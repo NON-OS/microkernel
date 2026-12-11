@@ -33,7 +33,7 @@ on the desktop. The finished program waits with its receipt.
 9. Learning. Every green merge is a verified example; overnight these train
    adapters and the drafter ([tide.md](tide.md), T11).
 10. Shipping. The program is packaged with its receipt chain: the sealed
-    test hash, commits, build digest, test results and the quote of the machine.
+    test hash, commits, build digest, test results and the machine quote.
 
 ## Persistent agents
 

@@ -22,7 +22,7 @@ expected value ([`src/syscall/microkernel/dispatch/process.rs:78`](../../src/sys
 On x86_64 the header of the entry stub gives the convention: `rax` holds the
 number and `r10` the fourth argument, because the CPU overwrites `rcx`
 ([`src/arch/x86_64/asm/syscall.S:2-5`](../../src/arch/x86_64/asm/syscall.S#L2-L5 "rcx")). The `syscall` instruction clobbers `rcx`
-and `r11`, and the stub restores the caller `rdi`, `rsi` and `rdx` before it
+and `r11`, and the stub restores the `rdi` of the caller, `rsi` and `rdx` before it
 returns ([`src/arch/x86_64/asm/syscall.S:109-116`](../../src/arch/x86_64/asm/syscall.S#L109-L116 "rdx")). `setup_fmask` masks IF, TF,
 DF and AC on entry ([`src/arch/x86_64/syscall/msr.rs:65-68`](../../src/arch/x86_64/syscall/msr.rs#L65-L68 "setup_fmask")). `syscall_handler`
 sends a number it does not know to `redirect`, which hands the call of a

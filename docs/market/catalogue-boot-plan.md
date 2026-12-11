@@ -62,7 +62,7 @@ catalogue ships, and how its logs become the apps' measured boxes.
     PYTHONPATH=tools python3 -m nonos_market_catalogue.verdict --write \
         helix=helix.log micro=micro.log ... geth=geth.log
 
-Every app must PASS. --write puts the measured set of each app into its recipe.
+Every app must PASS. --write puts each app measured set into its recipe.
 The next seal lists it with that set, and the catalogue documents are
 regenerated. Repeat the runs on the hardware matrix, adding each log to its
 app (`helix=qemu.log helix=t480.log`): the sets unite. An app that fails

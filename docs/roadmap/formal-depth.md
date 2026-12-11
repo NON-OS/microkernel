@@ -146,7 +146,7 @@ The last five are ledger H-01. Without this theorem, a driver can remap other de
 
 **P2, user memory in system calls.**
 
-- **(a) One way in.** Every ring-0 access to a user address goes through `usercopy`. This is checked syntactically over the sources of the image, with a named allowlist for the foreign peer writes (`process/foreign/peer_chunk.rs`, `peer_fill.rs`, `guest_name.rs`). Those write guest frames after `translate_in_asid`, by design.
+- **(a) One way in.** Every ring-0 access to a user address goes through `usercopy`. This is checked syntactically over the image sources, with a named allowlist for the foreign peer writes (`process/foreign/peer_chunk.rs`, `peer_fill.rs`, `guest_name.rs`). Those write guest frames after `translate_in_asid`, by design.
 - **(b) Single fetch.** Each user struct is read once (`read_user_value`). The re-walk in `surface_registry/pin/register_check.rs` is modelled as a check, not as a second read.
 - **(c) Frames.**
 
@@ -196,7 +196,7 @@ Size: 3 to 5 person-years. Comparable work exists (HACL*, libcrux), but none is 
 
 ### M8. Binary-level assurance
 
-Option A: translation validation of rustc/LLVM output for the object code of the core against the Aeneas-extracted semantics. This needs a Lean x86-64 (and AArch64) ISA model and a per-function symbolic equivalence. It is about 3 to 5 person-years and the riskiest milestone.
+Option A: translation validation of rustc/LLVM output for the core object code against the Aeneas-extracted semantics. This needs a Lean x86-64 (and AArch64) ISA model and a per-function symbolic equivalence. It is about 3 to 5 person-years and the riskiest milestone.
 
 Option B, which is honest and cheap: state the assumption precisely in `ASSUMPTIONS.md` and pin the toolchain hash in the corpus root:
 

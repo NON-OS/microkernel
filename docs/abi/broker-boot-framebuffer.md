@@ -10,7 +10,7 @@ device `0x0001`, class display (`src/hardware/broker/bootfb/`). Bar 0 is the
 window from the page the first pixel lies in to the end of the last row,
 `BAR_KIND_MMIO` and `BAR_FLAG_PREFETCH`, and its `aux` is the first pixel
 offset into that page; `MkMmioMap` with `MK_MMIO_MAP_WC` maps it with whatever
-type the mapping of the kernel has. Only the process serving `driver.bootfb0` may
+type the mapping of the kernel itself has. Only the process serving `driver.bootfb0` may
 claim it (`hold_for_firmware`, `src/hardware/broker/claim/hold_rule.rs`), since
 whoever holds it can read the screen. `MkBootFramebuffer` answers the holder
 with six little-endian u32s: width, height, row pitch in bytes, the loader

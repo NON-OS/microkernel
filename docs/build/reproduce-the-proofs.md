@@ -7,7 +7,7 @@ Every proof NØNOS claims can be run again on your own machine, from the tree, w
 | Layer | Where | Tool and pin | What a pass means |
 |---|---|---|---|
 | Lean specification | `verification/lean` | Lean 4.15.0, no mathlib | The theorems about capabilities, isolation, the spawn path, page-table permissions, attestation and the power-off wipe check, and none uses `sorry` or an axiom beyond the standard three. |
-| Rust to Lean extraction | `verification/extraction` | Charon `nightly-2026.07.02`, Aeneas `nightly-2026.07.06-45061fa`, Rust `nightly-2026-06-01`, Lean `v4.30.0-rc2` with mathlib | The Lean in the tree is exactly what the extraction tools produce from the source of the kernel, and the refinement theorems about it check. |
+| Rust to Lean extraction | `verification/extraction` | Charon `nightly-2026.07.02`, Aeneas `nightly-2026.07.06-45061fa`, Rust `nightly-2026-06-01`, Lean `v4.30.0-rc2` with mathlib | The Lean in the tree is exactly what the extraction tools produce from the source of the kernel itself, and the refinement theorems about it check. |
 | Verus | `verification/verus` | Verus `0.2026.06.28.1847ab3`, Rust 1.96.0 | The theorems about capability bits, page-table permission bits and IPC length gates, as restated in that crate, verify. |
 | Kani | `userland/*_proofs`, `nonos-attest-path`, `nonos-bootloader/boot_proofs` | Kani 0.67.0 | The model-checking harnesses hold. |
 | Host proof crates | `userland/*_proofs` | the pinned Rust nightly | Each crate runs the shipped source through `#[path]` and its tests pass. |
@@ -54,7 +54,7 @@ At this release the corpus has 201 modules and 1604 theorems (`verification/evid
 
 ## 2. Rust to Lean extraction
 
-This is the part that ties the Lean to the code that ships. Charon turns the source of the kernel (included by `#[path]`, never copied) into an intermediate form; Aeneas turns that into Lean; hand-written refinement theorems then say what the generated functions do.
+This is the part that ties the Lean to the code that ships. Charon turns the source of the kernel itself (included by `#[path]`, never copied) into an intermediate form; Aeneas turns that into Lean; hand-written refinement theorems then say what the generated functions do.
 
 With Nix, `nix develop .#proofs` is this toolchain already, pinned by hash (`tools/nix/proof-tools.nix`): Charon with its nightly, Aeneas, and `lean`, `lake` and `leanc` picking the release the nearest `lean-toolchain` names, as elan does. Run the commands below in it and skip the install. Without Nix, install the toolchain once:
 

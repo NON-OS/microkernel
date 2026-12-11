@@ -43,6 +43,6 @@ hardware figure.
 | H1 | the HP boots NØNOS bare metal from USB to the desktop; photograph and log |
 | H2 | the installer writes NØNOS to the NVMe of the HP beside or instead of Windows, encrypted, and it boots |
 | H3 | Wi-Fi, keyboard, touchpad, battery and suspend work on the HP |
-| X2 | the boot of every lab machine recorded with commit and image hash |
+| X2 | every lab machine boot recorded with commit and image hash |
 | BK | Vault backups to a paired machine and a USB drive, restored |
 | T15 | the choice of the hardware planner on each lab machine within 10% of the best found by search |

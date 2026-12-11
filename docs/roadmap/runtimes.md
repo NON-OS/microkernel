@@ -6,7 +6,7 @@ arm64.
 
 ## What exists
 
-The standard library of Rust through `-Zbuild-std`, with crates.io tools built
+The Rust standard library through `-Zbuild-std`, with crates.io tools built
 against it; the NØNOS C library with libc-test; CPython 3.14 native; a Go
 port for amd64; QuickJS in the browser; the Linux personality for
 unmodified Linux binaries.

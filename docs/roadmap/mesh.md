@@ -21,7 +21,7 @@ each machine holds and streams its own share.
    that entry is the consent. Keys go into both keyrings. Only paired
    machines communicate, over an authenticated encrypted link, on the local
    network only.
-2. The pool. The hardware planner of each machine reports RAM, bandwidth, cores
+2. The pool. Each machine hardware planner reports RAM, bandwidth, cores
    and drive speed. The split is chosen so each machine share of the
    layers takes the same time.
 3. Pipelined waves. Machine 1 computes its layers for a wave and sends the

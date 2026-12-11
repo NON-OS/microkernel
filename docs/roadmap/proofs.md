@@ -14,7 +14,7 @@ attestation; signed agent receipts; `nonos-verify` for releases.
 One format links the sealed-test hash, the source commit, the build
 digest, the admission event in PCR 14, the test results, the thought
 receipts that wrote the code (model, adapters, seed, inputs, outputs) and
-the TPM quote of the machine. A change to any byte makes the check fail and
+the machine TPM quote. A change to any byte makes the check fail and
 name the step that broke. The format is specified in
 `abi/receipt_chain.md`.
 

@@ -27,7 +27,7 @@ Part of [Broker](broker.md).
   the access width, as 1, 2 or 4 bytes and refuses anything else
   ([`src/syscall/microkernel/pio/width.rs:23-30`](../../src/syscall/microkernel/pio/width.rs#L23-L30 "from_arg")).
 - `MkHvBackdoor` makes one VMware backdoor call, on a host that answers it:
-  VMware, or the vmport of QEMU under KVM or TCG; elsewhere it returns `ENODEV`
+  VMware, or the QEMU vmport under KVM or TCG; elsewhere it returns `ENODEV`
   (`src/arch/x86_64/hypervisor/backdoor_rule.rs`). Only the absolute pointer
   calls are allowed: GETVERSION (10), ABSPOINTER_DATA (39) for 1 to 4 words,
   ABSPOINTER_STATUS (40), and ABSPOINTER_COMMAND (41) with enable, disable,

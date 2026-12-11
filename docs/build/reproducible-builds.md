@@ -14,7 +14,7 @@ The sealed image still traces back to the source. The seal last check rebuilds t
 |---|---|
 | nixpkgs, rust-overlay and STARKs | commit and NAR hash in [flake.lock](../../flake.lock) |
 | Rust | the nightly in [rust-toolchain.toml](../../rust-toolchain.toml), read by the flake through rust-overlay |
-| every crate | the sha256 in the `Cargo.lock` of the crate; each crate is a fixed output derivation keyed by it (`vendor.nix`, `tools/nix/vendor.nix:1-14`) |
+| every crate | the sha256 in the `Cargo.lock` of the crate itself; each crate is a fixed output derivation keyed by it (`vendor.nix`, `tools/nix/vendor.nix:1-14`) |
 | git dependencies | STARKs by the flake input, and every other one by tree hash in [git-sources.json](../../tools/nix/git-sources.json) |
 | C sources and the Zig, CMake and llama.cpp releases | name, URL and hash in [sources.txt](../../tools/nix/sources.txt), 47 entries: a sha256 for each tarball, a commit and Nix tree hash for llama.cpp |
 | CMake, Go and clang from nixpkgs | a version asserted when the flake evaluates (`assert`, [`tools/nix/pins.nix:75-78`](../../tools/nix/pins.nix#L75-L78 "assert")) |
@@ -100,7 +100,7 @@ A development image (`make dev-image`, [Seal](seal.md)) is sealed too, so it
 falls past the boundary, but three of its differences came from the tooling
 rather than from signing, and are gone:
 
-- the GPT of the stick drew a fresh disk and ESP GUID on each run; each is now a
+- the stick GPT drew a fresh disk and ESP GUID on each run; each is now a
   name-based UUID over the files of the ESP (`tools/nonos_seal/gpt_ids.py`);
 - the copy trust anchor and publisher keys were made anew on each run; a
   pair already made is now kept (`NONOS_SCRATCH_KEEP` in
@@ -117,7 +117,7 @@ deterministic mode, and every P-256 approval takes RFC 6979 nonce
 With the same commit, keys and inputs, a sealed image rebuilds to the same
 bytes; what no build reproduces is the enrollment of a machine at install
 time.
-`tools/nonos-image-twice` builds the development image of a profile twice and,
+`tools/nonos-image-twice` builds a profile development image twice and,
 when the two differ, names each region that does (the GPT, a partition by
 name, or the space outside them); `--compare A B` does the same for two
 images already built.
@@ -129,9 +129,9 @@ makes the kernel ML-DSA-65 seed, `KERNEL_MLDSA65_KEY`, by default
 whenever it is missing
 ([`mk/10-qemu.mk:180-183`](../../mk/10-qemu.mk#L180-L183 "KERNEL_MLDSA65_KEY")), so a clean that removes it, `git clean -x` for one,
 signs the kernel with a new key, the loader embeds the new public key, and
-the root changes of the loader with it. Keep that seed with `.keys`, or name one
+the loader root changes with it. Keep that seed with `.keys`, or name one
 with `KERNEL_MLDSA65_KEY`. `tools/nonos-image-twice` hashes every file under
-the copy `.keys` and `nonos-bootloader/keys` after each build and names
+the `.keys` of the copy and `nonos-bootloader/keys` after each build and names
 any that differs.
 
 ## See also

@@ -38,7 +38,7 @@ Read the Capability column this way:
 
 - A single name means the token must grant that capability.
 - "A or B" means either is enough. No [broker](../overview/glossary-hardware-broker.md#broker)
-  or input gate accepts `Admin` in place of the capability of the call:
+  or input gate accepts `Admin` in place of the capability of the call itself:
   predicates such as `can_driver` ask for their bit alone
   ([`src/capabilities/token/types/authority_broker.rs:29-31`](../../src/capabilities/token/types/authority_broker.rs#L29-L31 "can_driver")).
 - "A and B" means both.

@@ -4,7 +4,7 @@ Look up what each program under `tools/` does, what runs it and how to call it y
 
 ## How to run them
 
-Run every tool from the root of the checkout. The Python tools run as `python3 tools/<name>`, the shell tools as `tools/<name>`. Tools that need the pinned toolchain run inside the shell of the flake, which `make shell` opens with `nix develop` (`shell`, `Makefile:104-105`).
+Run every tool from the root of the checkout. The Python tools run as `python3 tools/<name>`, the shell tools as `tools/<name>`. Tools that need the pinned toolchain run inside the flake shell, which `make shell` opens with `nix develop` (`shell`, `Makefile:104-105`).
 
 The tables below say what runs each tool:
 
@@ -14,7 +14,7 @@ The tables below say what runs each tool:
 - the [seal](../overview/glossary-rollback-index.md#seal), which calls several of them in turn;
 - you, by hand, when nothing in the tree calls it.
 
-`tools/` holds 65 entries. Some are a launcher and the package it starts, such as `tools/nonos-qemu` and `tools/nonos_qemu`; those share a row. `tools/nix` holds the files of the flake, described in [The Nix flake](nix-flake.md).
+`tools/` holds 65 entries. Some are a launcher and the package it starts, such as `tools/nonos-qemu` and `tools/nonos_qemu`; those share a row. `tools/nix` holds the files of the flake itself, described in [The Nix flake](nix-flake.md).
 
 Where the text says an example was run, it was run on this tree at this commit. Every other example was not tested in this release.
 
@@ -48,7 +48,7 @@ A Linux program reaches a disk image in one of two ways. The build compiles the 
 
 ### Drive a booted image
 
-`nonos-drive` starts `nix run .#qemu` with your image, `--tpm`, `--headless` and the [serial console](../overview/glossary-rollback-index.md#serial-console) written to `serial.log` in the output folder. It waits up to 600 seconds for the control socket of QEMU, runs the steps in order, and stops the machine at the end (`main`, `tools/nonos-drive:95-128`). Each step is a word and an argument (`run`, `tools/nonos-drive:67-92`):
+`nonos-drive` starts `nix run .#qemu` with your image, `--tpm`, `--headless` and the [serial console](../overview/glossary-rollback-index.md#serial-console) written to `serial.log` in the output folder. It waits up to 600 seconds for the QEMU control socket, runs the steps in order, and stops the machine at the end (`main`, `tools/nonos-drive:95-128`). Each step is a word and an argument (`run`, `tools/nonos-drive:67-92`):
 
 | step | what it does |
 |---|---|
@@ -114,7 +114,7 @@ The first check marks the entry `ok`, ends with `loaded 6 of 100663296 bytes, st
 
 ### Pack a Linux program from Alpine
 
-`nonos-linux-fetch` reads the `main` and `community` indexes of an Alpine release (`BRANCHES`, `tools/nonos-linux-fetch:40-41`), `v3.20` for `x86_64` unless `--release` and `--arch` say otherwise. It gives up after 16 rounds unless `--rounds` says otherwise, and sooner when no package provides a missing library (`main`, `tools/nonos-linux-fetch:164-220`). It takes the index as fetched over TLS and does not check the signature of the index (`index`, `tools/nonos-linux-fetch:53-60`). Each package must chain to its index entry or the run stops: the SHA-1 of the control section must match the index checksum, and the SHA-256 of the data section must match the hash the control section names (`verify`, `tools/nonos-linux-fetch:94-109`). `install` then unpacks the package into the sysroot, leaving out the members whose names start with a dot, and runs nothing it unpacks (`install`, `tools/nonos-linux-fetch:148-160`). `safe` strips the leading dots and slashes from the name of each member, drops a member whose name still holds `..`, and points an absolute link target back inside the sysroot (`safe`, `tools/nonos-linux-fetch:128-146`). Downloads go to `.apk-cache` in the current folder unless `--cache` names another. When the closure is whole, `nonos-linux-pack` turns it into store entries:
+`nonos-linux-fetch` reads the `main` and `community` indexes of an Alpine release (`BRANCHES`, `tools/nonos-linux-fetch:40-41`), `v3.20` for `x86_64` unless `--release` and `--arch` say otherwise. It gives up after 16 rounds unless `--rounds` says otherwise, and sooner when no package provides a missing library (`main`, `tools/nonos-linux-fetch:164-220`). It takes the index as fetched over TLS and does not check the signature of the index itself (`index`, `tools/nonos-linux-fetch:53-60`). Each package must chain to its index entry or the run stops: the SHA-1 of the control section must match the index checksum, and the SHA-256 of the data section must match the hash the control section names (`verify`, `tools/nonos-linux-fetch:94-109`). `install` then unpacks the package into the sysroot, leaving out the members whose names start with a dot, and runs nothing it unpacks (`install`, `tools/nonos-linux-fetch:148-160`). `safe` strips the leading dots and slashes from the name of each member, drops a member whose name still holds `..`, and points an absolute link target back inside the sysroot (`safe`, `tools/nonos-linux-fetch:128-146`). Downloads go to `.apk-cache` in the current folder unless `--cache` names another. When the closure is whole, `nonos-linux-pack` turns it into store entries:
 
 ```
 python3 tools/nonos-linux-fetch --sysroot target/alpine --package jq --program usr/bin/jq
