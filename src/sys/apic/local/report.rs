@@ -44,7 +44,7 @@ use crate::sys::serial;
 /// interrupts at 0x40 and no timer at 0x20 looks exactly like that.
 fn in_service() -> Option<u32> {
     for word in 0..LAPIC_ISR_WORDS {
-        // SAFETY: eKisNonos <ekisanon@proton.me> - reads of this CPU in-service
+        // SAFETY: reads of this CPU in-service
         // register, which has no side effects. EOI is the only write that
         // changes it and nothing here writes.
         let bits = unsafe { lapic_read_raw(LAPIC_ISR_BASE + word * 0x10) };
@@ -70,13 +70,14 @@ fn in_service() -> Option<u32> {
 /// The divider of the timer makes a few thousand cycles plenty: the count moves
 /// once per sixteen bus cycles and any decrement at all answers the question.
 fn counter_moves() -> bool {
-    // SAFETY: eKisNonos <ekisanon@proton.me> - a read of the LAPIC current-count of this CPU
+    // SAFETY: a read of the LAPIC current-count of this CPU
     // register, which has no side effects.
     let first = unsafe { lapic_read_raw(LAPIC_TIMER_CURRENT) };
     for _ in 0..2_000 {
         core::hint::spin_loop();
     }
-    // SAFETY: eKisNonos <ekisanon@proton.me> - as above.
+    // SAFETY: a second read of the LAPIC current-count of this CPU
+    // register, which has no side effects.
     let second = unsafe { lapic_read_raw(LAPIC_TIMER_CURRENT) };
     first != second
 }
@@ -90,7 +91,7 @@ pub fn report_local_timer(cpu_id: u32) {
         l.end();
         return;
     }
-    // SAFETY: eKisNonos <ekisanon@proton.me> - reads of the LAPIC registers of this CPU.
+    // SAFETY: reads of the LAPIC registers of this CPU.
     let (svr, lvt, init) = unsafe {
         (
             lapic_read_raw(LAPIC_SVR),
@@ -122,7 +123,7 @@ pub fn report_local_timer(cpu_id: u32) {
     l.str(b" lvt_timer=").hex(lvt as u64);
     l.str(b" init=").dec(init as u64);
     l.str(b" counting=").dec(u64::from(counting));
-    // SAFETY: eKisNonos <ekisanon@proton.me> - a read of the priority register of this CPU.
+    // SAFETY: a read of the priority register of this CPU.
     l.str(b" ppr=").hex(unsafe { lapic_read_raw(LAPIC_PPR) } as u64);
     match isr {
         Some(v) => l.str(b" in_service=").hex(v as u64),
