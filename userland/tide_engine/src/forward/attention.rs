@@ -54,22 +54,7 @@ pub fn attend(cx: Ctx, layer: usize, rows: &[Row], q: &[f32], kvs: &[KvCache]) -
 /// The one head of one row over its `ks` and `vs`, every position up to its own
 /// decoded, into `o`.
 pub(super) fn one(cx: Ctx, q: &[f32], ks: &[f32], vs: &[f32], o: &mut [f32]) {
-    let (hd, hv, scale) = (cx.cfg.head_dim, cx.cfg.head_dim_v, cx.cfg.attn_scale);
     // The query meets f16 keys in f16, as ggml rounds it.
     let qh: Vec<f32> = q.iter().map(|v| f16_to_f32(f32_to_f16(*v))).collect();
-    let mut scores: Vec<f32> =
-        ks.chunks_exact(hd).map(|k| cx.kernels.dot8(&qh, k) * scale).collect();
-    let max = scores.iter().fold(f32::NEG_INFINITY, |m, s| m.max(*s));
-    let mut sum = 0f32;
-    for s in scores.iter_mut() {
-        *s = libm::expf(*s - max);
-        sum += *s;
-    }
-    let inv = 1.0 / sum;
-    for (s, v) in scores.iter().zip(vs.chunks_exact(hv)) {
-        let p = s * inv;
-        for (acc, x) in o.iter_mut().zip(v) {
-            *acc += p * x;
-        }
-    }
+    crate::kernels::attend::head(cx.kernels, &qh, ks, vs, cx.cfg.attn_scale, o);
 }

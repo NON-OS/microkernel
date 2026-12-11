@@ -20,6 +20,7 @@ mod agents;
 mod agents_record;
 mod ahead;
 mod ahead_host;
+mod attend_classes;
 mod attention_rows;
 mod batch;
 mod classes;

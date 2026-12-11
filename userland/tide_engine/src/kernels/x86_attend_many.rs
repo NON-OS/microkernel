@@ -1,0 +1,85 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! Many queries of one cache head at once (`attend::heads`) on AVX2: each
+//! block of keys, and each block of values, is met by every query that
+//! reaches it while it is in cache, instead of every query reading every
+//! key. Each score is `x86_attend::block8` or `dot8`, and each output
+//! adds its keys' terms in key order, so the bits are `attend::head`.
+
+use super::x86::{dot8, lanes, load_ps};
+use super::x86_attend::block8;
+use core::arch::x86_64::*;
+
+/// Values a block of the weighing takes.
+const VALUES: usize = 16;
+
+/// `s[i * n + k]`: query i score against key k, for k below `upto[i]`;
+/// the queries are `hd` values each in `qs`.
+#[target_feature(enable = "avx2")]
+pub(super) fn scores(qs: &[f32], ks: &[f32], upto: &[usize], scale: f32, n: usize, s: &mut [f32]) {
+    let hd = qs.len() / upto.len();
+    for first in (0..n).step_by(8) {
+        for (i, u) in upto.iter().enumerate() {
+            let q = &qs[i * hd..(i + 1) * hd];
+            let row = &mut s[i * n..i * n + u];
+            if first + 8 <= *u && hd.is_multiple_of(8) {
+                row[first..first + 8].copy_from_slice(&block8(q, ks, first, scale));
+            } else {
+                for k in first..(first + 8).min(*u) {
+                    row[k] = dot8(q, &ks[k * hd..(k + 1) * hd]) * scale;
+                }
+            }
+        }
+    }
+}
+
+/// `o[i * hv + d] += p[i * n + k] * vs[k * hv + d]` for each query i and
+/// each key k below `upto[i]`, in key order.
+#[target_feature(enable = "avx2")]
+pub(super) fn weigh(p: &[f32], vs: &[f32], upto: &[usize], n: usize, o: &mut [f32]) {
+    let hv = o.len() / upto.len();
+    let whole = hv - hv % 8;
+    for first in (0..n).step_by(VALUES) {
+        for (i, u) in upto.iter().enumerate() {
+            let keys = first..(first + VALUES).min(*u);
+            let (pi, oi) = (&p[i * n..], &mut o[i * hv..(i + 1) * hv]);
+            for d0 in (0..whole).step_by(64) {
+                let w = (whole - d0).min(64) / 8;
+                let mut acc: [__m256; 8] = core::array::from_fn(|j| {
+                    if j < w {
+                        load_ps(&oi[d0 + 8 * j..])
+                    } else {
+                        _mm256_setzero_ps()
+                    }
+                });
+                for k in keys.clone() {
+                    let (pv, v) = (_mm256_set1_ps(pi[k]), &vs[k * hv + d0..]);
+                    for (j, a) in acc.iter_mut().enumerate().take(w) {
+                        *a = _mm256_add_ps(*a, _mm256_mul_ps(pv, load_ps(&v[8 * j..])));
+                    }
+                }
+                for (j, a) in acc.iter().enumerate().take(w) {
+                    oi[d0 + 8 * j..d0 + 8 * j + 8].copy_from_slice(&lanes(*a));
+                }
+            }
+            for k in keys {
+                for d in whole..hv {
+                    oi[d] += pi[k] * vs[k * hv + d];
+                }
+            }
+        }
+    }
+}

@@ -19,32 +19,58 @@
 //! scalar code in the same order (`fold`). So a deterministic session may
 //! run on any class, and its receipt names the one it ran on.
 
-#[cfg(target_arch = "aarch64")]
-mod arm;
-#[cfg(target_arch = "aarch64")]
-mod arm_dot;
-#[cfg(target_arch = "aarch64")]
-mod arm_float;
-#[cfg(target_arch = "aarch64")]
-mod arm_neon;
-#[cfg(target_arch = "aarch64")]
-mod arm_sme;
-#[cfg(target_arch = "aarch64")]
-mod arm_sme_k;
-#[cfg(target_arch = "aarch64")]
-mod arm_sme_rows;
-#[cfg(target_arch = "aarch64")]
-mod arm_sme_table;
-#[cfg(target_arch = "aarch64")]
-mod arm_table;
-#[cfg(target_arch = "aarch64")]
-mod arm_table_k;
+/// Declares each module for one target architecture.
+macro_rules! arch_mods {
+    ($arch:literal; $($m:ident),* $(,)?) => { $( #[cfg(target_arch = $arch)] mod $m; )* };
+}
+
+arch_mods!("aarch64";
+    arm,
+    arm_dot,
+    arm_float,
+    arm_neon,
+    arm_sme,
+    arm_sme_k,
+    arm_sme_rows,
+    arm_sme_table,
+    arm_table,
+    arm_table_k,
+    class_arm
+);
+arch_mods!("x86_64";
+    class_x86,
+    x86,
+    x86_attend,
+    x86_attend_many,
+    x86_amx,
+    x86_amx_k,
+    x86_amx_kfold,
+    x86_amx_pair,
+    x86_amx_q6,
+    x86_amx_rows,
+    x86_amx_split,
+    x86_amx_tile,
+    x86_avx2,
+    x86_avx2_batch,
+    x86_avx2_blocks,
+    x86_avx512,
+    x86_gate,
+    x86_q5,
+    x86_split_block,
+    x86_vnni,
+    x86_vnni_k,
+    x86_vnni_k4,
+    x86_vnni_k4_sums,
+    x86_vnni_q6,
+    x86_vnni_tile,
+    x86_wide,
+    x86_wide_k,
+    x86_wide_q6,
+    x86_wide_spread
+);
+pub mod attend;
 mod batch;
 mod class;
-#[cfg(target_arch = "aarch64")]
-mod class_arm;
-#[cfg(target_arch = "x86_64")]
-mod class_x86;
 mod declared;
 mod fold;
 mod gate;
@@ -53,58 +79,6 @@ pub(crate) mod plain_low;
 mod scalar;
 mod set;
 mod tiles;
-#[cfg(target_arch = "x86_64")]
-mod x86;
-#[cfg(target_arch = "x86_64")]
-mod x86_amx;
-#[cfg(target_arch = "x86_64")]
-mod x86_amx_k;
-#[cfg(target_arch = "x86_64")]
-mod x86_amx_kfold;
-#[cfg(target_arch = "x86_64")]
-mod x86_amx_pair;
-#[cfg(target_arch = "x86_64")]
-mod x86_amx_q6;
-#[cfg(target_arch = "x86_64")]
-mod x86_amx_rows;
-#[cfg(target_arch = "x86_64")]
-mod x86_amx_split;
-#[cfg(target_arch = "x86_64")]
-mod x86_amx_tile;
-#[cfg(target_arch = "x86_64")]
-mod x86_avx2;
-#[cfg(target_arch = "x86_64")]
-mod x86_avx2_batch;
-#[cfg(target_arch = "x86_64")]
-mod x86_avx2_blocks;
-#[cfg(target_arch = "x86_64")]
-mod x86_avx512;
-#[cfg(target_arch = "x86_64")]
-mod x86_gate;
-#[cfg(target_arch = "x86_64")]
-mod x86_q5;
-#[cfg(target_arch = "x86_64")]
-mod x86_split_block;
-#[cfg(target_arch = "x86_64")]
-mod x86_vnni;
-#[cfg(target_arch = "x86_64")]
-mod x86_vnni_k;
-#[cfg(target_arch = "x86_64")]
-mod x86_vnni_k4;
-#[cfg(target_arch = "x86_64")]
-mod x86_vnni_k4_sums;
-#[cfg(target_arch = "x86_64")]
-mod x86_vnni_q6;
-#[cfg(target_arch = "x86_64")]
-mod x86_vnni_tile;
-#[cfg(target_arch = "x86_64")]
-mod x86_wide;
-#[cfg(target_arch = "x86_64")]
-mod x86_wide_k;
-#[cfg(target_arch = "x86_64")]
-mod x86_wide_q6;
-#[cfg(target_arch = "x86_64")]
-mod x86_wide_spread;
 
 pub use batch::{ActRow, BatchKind};
 
