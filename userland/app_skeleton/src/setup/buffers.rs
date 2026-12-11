@@ -24,14 +24,19 @@ use super::backing::alloc_backing;
 use super::binding::{Buffer, BUFFERS};
 use super::register::register_and_share;
 
-/// The buffers, each `stride` bytes a row and `byte_len` long.
-pub(super) fn open_buffers(w: u32, h: u32) -> Result<([Buffer; BUFFERS], u32, u64), &'static str> {
+/// The buffers, each `stride` bytes a row and `byte_len` long; a refusal
+/// is said under the app `title`.
+pub(super) fn open_buffers(
+    title: &[u8],
+    w: u32,
+    h: u32,
+) -> Result<([Buffer; BUFFERS], u32, u64), &'static str> {
     let mut bufs = [Buffer { sid: 0, handle: 0, va: 0 }; BUFFERS];
     let (mut stride, mut byte_len) = (0, 0);
     for n in 0..BUFFERS {
         let opened = alloc_backing(w, h).and_then(|(va, s, len)| {
             (stride, byte_len) = (s, len);
-            match register_and_share(va, w, h, s, len) {
+            match register_and_share(title, va, w, h, s, len) {
                 Ok((sid, handle)) => Ok(Buffer { sid, handle, va }),
                 Err(e) => {
                     let _ = mk_munmap(va as *mut u8, len as usize);

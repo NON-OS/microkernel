@@ -15,11 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::discover::lookup_service;
+use crate::log_line::{refused, say};
 use nonos_libc::{
-    slice::surface::surface_register, mk_surface_share, SurfaceDescriptor, SURFACE_FORMAT_ARGB8888,
+    mk_surface_share, slice::surface::surface_register, SurfaceDescriptor, SURFACE_FORMAT_ARGB8888,
 };
 
 pub(super) fn register_and_share(
+    title: &[u8],
     backing_va: u64,
     width: u32,
     height: u32,
@@ -39,12 +41,14 @@ pub(super) fn register_and_share(
     };
     let sid = surface_register(&desc);
     if sid < 0 {
+        let _ = say(&refused(title, b"surface register", sid));
         return Err("surface register rejected");
     }
     // Only the compositor maps it, read-only.
     let compositor = lookup_service(b"compositor").ok_or("compositor not announced")?;
     let handle = mk_surface_share(sid as u64, compositor.pid, 0);
     if handle <= 0 {
+        let _ = say(&refused(title, b"surface share", handle));
         return Err("surface share rejected");
     }
     Ok((sid as u64, handle as u64))

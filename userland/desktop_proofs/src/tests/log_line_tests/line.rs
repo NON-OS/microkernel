@@ -62,3 +62,18 @@ fn log_area_finds_the_line_and_only_it() {
         [b"[APP-FAIL] Calculator: no window: wm open failed; the app ends (exit 3)".to_vec()]
     );
 }
+
+#[test]
+fn a_refused_window_step_names_the_app_the_step_and_its_errno() {
+    use nonos_app_skeleton::log_line::refused;
+    assert_eq!(
+        refused(b"City", b"surface register", -12).bytes(),
+        b"[APP] City: surface register refused: errno 12\n"
+    );
+    assert_eq!(
+        refused(b"City", b"surface share", 0).bytes(),
+        b"[APP] City: surface share refused: errno 0\n"
+    );
+    let found = found_by(refused(b"Files", b"surface share", -1).bytes(), b"[APP]");
+    assert_eq!(found, vec![b"[APP] Files: surface share refused: errno 1".to_vec()]);
+}

@@ -28,12 +28,12 @@ use super::submit_scene::{submit_scene, APP_LAYER_Z};
 pub fn reopen_surface(
     peers: &Peers,
     old: &WindowBinding,
-    placement: WindowPlacement,
+    (title, placement): (&[u8], WindowPlacement),
     request_id: &mut u32,
     paint: impl FnOnce(&mut WindowBinding),
 ) -> Result<WindowBinding, &'static str> {
     let WindowPlacement { x, y, width: w, height: h } = placement;
-    let (bufs, _, byte_len) = open_buffers(w, h)?;
+    let (bufs, _, byte_len) = open_buffers(title, w, h)?;
     let pairs: [(u64, u64); BUFFERS] = core::array::from_fn(|i| (bufs[i].sid, bufs[i].handle));
     let Some(swap) = Swap::new(&pairs, APP_LAYER_Z) else {
         release_buffers(&bufs, byte_len);

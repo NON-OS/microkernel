@@ -99,6 +99,15 @@ impl Line {
     }
 }
 
+/// `[APP] <title>: <what> refused: errno <n>`: the kernel refused a step an
+/// the window needs of app, with the error it answered (a syscall negative
+/// answer said as its errno), so the log has the cause beside the APP-FAIL
+/// that follows.
+pub fn refused(title: &[u8], what: &[u8], answer: i64) -> Line {
+    let line = Line::new(b"APP").text(title).text(b": ").text(what);
+    line.text(b" refused: errno ").num(answer.saturating_abs())
+}
+
 /// Write `line` to the log of the kernel; false when the kernel refused it (the
 /// caller holds no Debug), the one case it is not there for `log` to find.
 pub fn say(line: &Line) -> bool {

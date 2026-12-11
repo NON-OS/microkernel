@@ -37,9 +37,10 @@ pub(super) fn reopen<A: App>(
 ) -> bool {
     let state = FrameState { hover: booted.drag.hover, focused: booted.focused };
     let (app, manifest) = (&mut booted.app, &booted.manifest);
-    let opened = reopen_surface(peers, &booted.binding, placement, request_id, |b| {
-        draw_whole(app, manifest, b, 0, (state, maximized))
-    });
+    let opened =
+        reopen_surface(peers, &booted.binding, (manifest.title, placement), request_id, |b| {
+            draw_whole(app, manifest, b, 0, (state, maximized))
+        });
     let Ok(binding) = opened else { return false };
     booted.binding = binding;
     booted.maximized = maximized;

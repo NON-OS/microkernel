@@ -28,7 +28,7 @@ pub fn open_window(
     manifest: &AppManifest,
     request_id: &mut u32,
 ) -> Result<WindowBinding, &'static str> {
-    let (bufs, _, byte_len) = open_buffers(manifest.width, manifest.height)?;
+    let (bufs, _, byte_len) = open_buffers(manifest.title, manifest.width, manifest.height)?;
     let pairs: [(u64, u64); BUFFERS] = core::array::from_fn(|i| (bufs[i].sid, bufs[i].handle));
     let Some(mut swap) = Swap::new(&pairs, APP_LAYER_Z) else {
         release_buffers(&bufs, byte_len);
