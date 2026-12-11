@@ -45,7 +45,9 @@ fn the_index_is_read_from_argv_and_a_bad_one_is_no_instance() {
     assert_eq!(parse(b"--other\0"), Some(0));
     assert_eq!(parse(b"--nonos-blk-instance=1\0"), Some(1));
     assert_eq!(parse(b"x\0--nonos-blk-instance=2"), Some(2));
-    for bad in [&b"--nonos-blk-instance=4"[..], b"--nonos-blk-instance=", b"--nonos-blk-instance=+1"] {
+    for bad in
+        [&b"--nonos-blk-instance=4"[..], b"--nonos-blk-instance=", b"--nonos-blk-instance=+1"]
+    {
         assert_eq!(parse(bad), None, "{}", String::from_utf8_lossy(bad));
     }
 }

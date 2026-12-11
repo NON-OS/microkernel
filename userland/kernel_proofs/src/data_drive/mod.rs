@@ -20,10 +20,22 @@
  * disks built here, and the select pass held to skipping such a disk.
  */
 
-#[path = "../../../../src/hardware/block_device/data_drive/rule.rs"]
-pub mod rule;
+#[cfg(test)]
+mod floor_tests;
+#[cfg(test)]
+mod generation_tests;
 #[path = "../../../../src/hardware/block_device/data_drive/header_rule.rs"]
 pub mod header_rule;
+#[cfg(test)]
+mod header_tests;
+#[cfg(test)]
+mod layout_tests;
+#[cfg(test)]
+mod linux_exec_tests;
+#[path = "../../../../src/hardware/block_device/data_drive/rule.rs"]
+pub mod rule;
+#[cfg(test)]
+mod seal_kind_tests;
 #[cfg(test)]
 #[path = "../../../../src/hardware/block_device/data_drive/serial_rule.rs"]
 mod serial_rule;
@@ -32,16 +44,4 @@ mod serial_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
-mod header_tests;
-#[cfg(test)]
-mod generation_tests;
-#[cfg(test)]
 mod walk_tests;
-#[cfg(test)]
-mod seal_kind_tests;
-#[cfg(test)]
-mod linux_exec_tests;
-#[cfg(test)]
-mod floor_tests;
-#[cfg(test)]
-mod layout_tests;

@@ -69,7 +69,8 @@ fn the_kernel_the_capsule_and_the_manifest_agree_on_every_instance() {
         assert!(CAPSULE.contains(&format!("\"{}\"", at.name)), "{} not in the capsule", at.name);
         let n: u64 = at.reply_inbox["endpoint.".len()..].parse().expect("numbered");
         let hex = format!("0x1_0000_{:04X}", n - (1 << 32));
-        let held = CAPSULE.contains(&hex) || (n == 0x1_0000_0008 && CAPSULE.contains("KERNEL_REPLY"));
+        let held =
+            CAPSULE.contains(&hex) || (n == 0x1_0000_0008 && CAPSULE.contains("KERNEL_REPLY"));
         assert!(held, "{} answers on {hex} in the capsule", at.name);
         assert!(MK.contains(&format!("service:{}:{}", at.port, at.name)), "{}", at.name);
         assert!(MK.contains(&format!("reply:{}:{}", at.reply_port, at.reply_inbox)), "{}", at.name);

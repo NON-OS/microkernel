@@ -35,7 +35,9 @@ fn serial(s: &[u8]) -> [u8; 20] {
 fn a_serial_names_its_role_padded_or_not() {
     assert_eq!(role_named(&serial(b"NONOS-PACKAGES")), Some(PACKAGES));
     assert_eq!(role_named(b"NONOS-MODELS"), Some(MODELS));
-    for other in [&b"NONOS-DATA"[..], b"NONOS-PACKAGESX", b"nonos-packages", b"", b"\0NONOS-PACKAGES"] {
+    for other in
+        [&b"NONOS-DATA"[..], b"NONOS-PACKAGESX", b"nonos-packages", b"", b"\0NONOS-PACKAGES"]
+    {
         assert_eq!(role_named(other), None, "{}", String::from_utf8_lossy(other));
     }
 }
@@ -80,6 +82,9 @@ fn the_data_volume_is_chosen_as_before() {
     assert!(s.contains("[&USB_MSC,&NVME,&AHCI]"), "the rows before virtio-blk moved");
     assert!(first < later, "a later instance is asked before the first");
     assert!(SELECT.contains("for backend in order() {"), "the NONOS disk's pass changed order");
-    assert!(SELECT.contains("super::data_drive::is_data_drive(backend)"), "a data drive is offered");
+    assert!(
+        SELECT.contains("super::data_drive::is_data_drive(backend)"),
+        "a data drive is offered"
+    );
     assert!(PASS.contains("for b in by_serial() {"), "the data drive pass is not by serial");
 }
