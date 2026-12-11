@@ -25,7 +25,7 @@ use nonos_toolkit::design::city_theme::CityTheme;
 
 #[path = "grade_ink.rs"]
 mod ink;
-pub use ink::{persist, scale};
+pub use ink::{cells, persist, scale, trail as trail_px};
 
 /// What the grade keeps between frames: the last graded frame, for the trail,
 /// held only while the decoration moves; and the trail of the other size it
@@ -36,8 +36,9 @@ pub struct Grade {
     last: Vec<u32>,
     size: (usize, usize),
     other: (Vec<u32>, (usize, usize)),
-    /// A picture graded at its own size (`small`), and whether the frame it
-    /// is laid into is graded already, so the next `apply` leaves it.
+    /// The row of cells a halved trail gathers (grade_ink.rs trail).
+    acc: Vec<u32>,
+    /// A picture graded at its size (`small`); `done`: the next `apply` skips.
     pub(super) copy: Vec<u32>,
     pub(super) done: bool,
     /// The heap the trail may take (None: no bound); short of it, no trail.
@@ -48,6 +49,8 @@ pub struct Grade {
 /// a trail held is let go, so a look that needs the heap back (the neon
 /// city buffers, after the model look) finds it rather than the reserve.
 const SPARE: usize = 8 << 20;
+/// Past this many pixels a trail cell holds a 2x2 block (4K: 8 MB, not 33).
+pub const HALF_AT: usize = 4 << 20;
 
 impl Grade {
     /// Grade the `w` by `h` pixels of `px`, rows `stride` apart, in `theme`.
@@ -68,7 +71,7 @@ impl Grade {
         if !moving && self.size != (0, 0) {
             (self.last, self.size, self.other) = Default::default();
         }
-        let trail = moving && theme.persist > 0 && self.ready(w, h);
+        let (trail, half) = (moving && theme.persist > 0 && self.ready(w, h), w * h > HALF_AT);
         for y in 0..h {
             let dim = if theme.scanline > 0 && y % 2 == 1 { 256 - theme.scanline } else { 256 };
             let mut seen: Option<(u32, u32)> = None;
@@ -80,9 +83,8 @@ impl Grade {
                 };
                 seen = Some((*p, c));
                 if trail {
-                    let held = &mut self.last[y * w + x];
-                    c = persist(c, *held, theme.persist);
-                    *held = c;
+                    let cells = (&mut self.last[..], &mut self.acc[..]);
+                    c = trail_px(cells, c, theme.persist, (x, y), (w, h, half));
                 }
                 if dim != 256 {
                     c = scale(c, dim);
@@ -101,20 +103,22 @@ impl Grade {
             core::mem::swap(&mut self.last, &mut self.other.0);
             core::mem::swap(&mut self.size, &mut self.other.1);
         }
+        self.acc.resize(w.div_ceil(2), 0);
         let short = |need: usize| self.room.is_some_and(|r| r < need);
         if self.size == (w, h) && !short(SPARE) {
             return true;
         }
-        if short(w * h * 4 + SPARE) {
+        let n = cells(w, h, w * h > HALF_AT);
+        if short(n * 4 + SPARE) {
             (self.last, self.size, self.other) = Default::default();
             return false;
         }
         self.last.clear();
-        if self.last.try_reserve_exact(w * h).is_err() {
+        if self.last.try_reserve_exact(n).is_err() {
             self.size = (0, 0);
             return false;
         }
-        self.last.resize(w * h, 0);
+        self.last.resize(n, 0);
         self.size = (w, h);
         true
     }

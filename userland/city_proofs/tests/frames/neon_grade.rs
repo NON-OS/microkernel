@@ -16,14 +16,17 @@
 
 //! The Neon look graded at its own size reaches the screen as the frame
 //! graded whole: in every art direction, moving and still, over frames that
-//! carry a trail, at the 1080p and the 4K window.
+//! carry a trail, at the 1080p window, and still at the 4K one. A frame past
+//! grade::HALF_AT keeps its trail a cell to each 2x2 block, so with motion
+//! the whole 4K frame graded is no longer the reference: the Neon look
+//! picture, under it, keeps a cell to each pixel.
 
 use city_neon::iso::TILE;
 use city_neon::Neon;
 use nonos_toolkit::design::city_theme::CITY_THEMES;
 
 use super::neon::neon_city;
-use crate::city::grade::Grade;
+use crate::city::grade::{Grade, HALF_AT};
 use crate::city::looks::{Look, Looks, NEON_OUT};
 
 #[test]
@@ -31,7 +34,8 @@ fn the_neon_look_graded_small_is_the_frame_graded_whole() {
     let city = neon_city();
     for (w, h) in [(1916u32, 994u32), (3836, 1994)] {
         for theme in 0..CITY_THEMES.len() {
-            for moving in [true, false] {
+            for moving in [true, false].into_iter().filter(|&m| !m || ((w * h) as usize) <= HALF_AT)
+            {
                 let (mut looks, mut plain, mut whole) =
                     (Looks::default(), Neon::default(), Grade::default());
                 let (sw, sh, k) = screen(w as usize, h as usize);

@@ -15,17 +15,18 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What the caches of the City may take of its heap: what the heap has free,
-//! less a reserve kept for the buffers of each frame. A cache that would not
+//! less a quarter of the heap, kept for the buffers of each frame and for
+//! the blocks a heap that has held others can no longer give in one run. A cache that would not
 //! fit is not kept, and the frame is drawn the uncached way, the same
 //! picture: the City runs out of nothing it could do without.
 
 use nonos_libc::heap_stats;
 
-/// Kept free for a frame buffers whatever the caches hold.
-const RESERVE: usize = 16 << 20;
+/// The share of the heap kept free whatever the caches hold: a quarter.
+const RESERVE_SHARE: usize = 4;
 
 /// The bytes a cache may take now.
 pub fn room() -> Option<usize> {
     let s = heap_stats();
-    Some(s.size.saturating_sub(s.used).saturating_sub(RESERVE))
+    Some(s.size.saturating_sub(s.used).saturating_sub(s.size / RESERVE_SHARE))
 }

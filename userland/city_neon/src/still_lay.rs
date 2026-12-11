@@ -24,7 +24,7 @@ use super::super::iso::View;
 use super::super::tower::Placed;
 use super::super::tower_kept::{keeps, look, Kept};
 use super::super::tower_sprite::TICKS;
-use super::{area, lay_owned, repatch, Area, Still};
+use super::{area, repatch, Area, Still};
 
 /// The smallest area holding `a` and `b`.
 fn union(a: Area, b: Area) -> Area {
@@ -44,7 +44,9 @@ impl Still {
         ground: impl Fn(&mut Gbuf, &View),
     ) -> bool {
         // Every sprite is asked for, so none goes unmarked and swept.
-        let ready = placed.iter().fold(!kept.straight, |ok, (s, at)| keeps(s) && kept.ready(view, s, *at) && ok);
+        let ready = placed
+            .iter()
+            .fold(!kept.straight, |ok, (s, at)| keeps(s) && kept.ready(view, s, *at) && ok);
         let areas: Option<Vec<Area>> = placed
             .iter()
             .map(|(s, at)| kept.sprite(s.id).map(|sp| area(sp, view.at(at.0, at.1, 0))))
@@ -67,14 +69,24 @@ impl Still {
                 }
             }
             let still = self.g.as_mut().expect("laid before");
-            for (k, (s, at)) in placed.iter().enumerate().filter(|(k, _)| self.ticks[*k] != ticks[*k]) {
+            for (k, (s, at)) in
+                placed.iter().enumerate().filter(|(k, _)| self.ticks[*k] != ticks[*k])
+            {
                 if let Some(sp) = kept.sprite(s.id) {
-                    repatch(sp, still, &self.owner, k as u32 + 1, view.at(at.0, at.1, 0), (self.ticks[k], ticks[k]));
+                    repatch(
+                        sp,
+                        still,
+                        &self.owner,
+                        k as u32 + 1,
+                        view.at(at.0, at.1, 0),
+                        (self.ticks[k], ticks[k]),
+                    );
                 }
             }
         } else {
             self.view = Some((*view, g.w, g.h));
-            self.towers = placed.iter().zip(&areas).map(|((s, at), a)| (look(s), *at, *a)).collect();
+            self.towers =
+                placed.iter().zip(&areas).map(|((s, at), a)| (look(s), *at, *a)).collect();
             redo.push([0, 0, g.w as i64, g.h as i64]);
         }
         self.ticks = ticks;
@@ -88,44 +100,5 @@ impl Still {
         g.kind.copy_from_slice(&still.kind);
         g.lift.copy_from_slice(&still.lift);
         true
-    }
-
-    /// Lay area `r` of the scene afresh: the ground and every tower over it,
-    /// in order, into a buffer of `r` alone through the view moved to it,
-    /// copied into the kept scene with who holds each pixel.
-    fn recompose(&mut self, r: Area, (w, h): (usize, usize), view: &View, placed: &[Placed], kept: &Kept, ground: &impl Fn(&mut Gbuf, &View)) {
-        let [x0, y0] = [r[0].max(0), r[1].max(0)];
-        let [x1, y1] = [r[2].min(w as i64), r[3].min(h as i64)];
-        if x1 <= x0 || y1 <= y0 {
-            return;
-        }
-        let (pw, ph) = ((x1 - x0) as usize, (y1 - y0) as usize);
-        let mut part = Gbuf::new(pw, ph);
-        let mut owner = alloc::vec![0u32; pw * ph];
-        let at = View { ox: view.ox - x0, oy: view.oy - y0, out: view.out };
-        ground(&mut part, &at);
-        for (k, (s, foot)) in placed.iter().enumerate() {
-            let a = self.towers[k].2;
-            if a[2] <= x0 || a[0] >= x1 || a[3] <= y0 || a[1] >= y1 {
-                continue;
-            }
-            if let Some(sp) = kept.sprite(s.id) {
-                lay_owned(sp, &mut part, &mut owner, k as u32 + 1, at.at(foot.0, foot.1, 0), self.ticks[k]);
-            }
-        }
-        let still = self.g.get_or_insert_with(|| Gbuf::new(w, h));
-        if still.w != w || still.h != h {
-            *still = Gbuf::new(w, h);
-        }
-        self.owner.resize(w * h, 0);
-        for y in 0..ph {
-            let (from, to) = (y * pw..(y + 1) * pw, (y0 as usize + y) * w + x0 as usize..(y0 as usize + y) * w + x1 as usize);
-            still.albedo[to.clone()].copy_from_slice(&part.albedo[from.clone()]);
-            still.emit[to.clone()].copy_from_slice(&part.emit[from.clone()]);
-            still.depth[to.clone()].copy_from_slice(&part.depth[from.clone()]);
-            still.kind[to.clone()].copy_from_slice(&part.kind[from.clone()]);
-            still.lift[to.clone()].copy_from_slice(&part.lift[from.clone()]);
-            self.owner[to].copy_from_slice(&owner[from]);
-        }
     }
 }

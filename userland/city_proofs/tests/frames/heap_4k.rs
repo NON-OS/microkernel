@@ -14,15 +14,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The heap of the City at 4K: each look D steps to, drawn and graded at
-//! 3840x2160 (the whole screen, the most a full screen window paints) with its decoration
-//! moving and the trail on, holds at most what the 128 MiB heap leaves the
-//! looks, the trail kept under the neon looks. The frame itself is the
-//! the surface of the window, mapped, not the heap.
+//! 3840x2160 (the whole screen, the most a full screen window paints) with
+//! its decoration moving and the trail on, peaks with the City other
+//! blocks at three quarters of the 128 MiB heap at most, the quarter
+//! budget.rs keeps back left free, and keeps the trail (a cell to each 2x2
+//! block at 4K) under the neon looks. The frame itself is the window
+//! surface, mapped, not the heap.
 
 use nonos_toolkit::design::city_theme::CITY_THEMES;
 
 use super::counted::{blocks, from_now, live, peak, LARGE_BLOCK};
 use super::neon::neon_city;
+use crate::city::grade::cells;
 use crate::city::looks::{Look, Looks};
 
 const W: u32 = 3840;
@@ -58,12 +61,12 @@ fn peaks(room: impl Fn(isize) -> Option<usize>, frames: u64) -> Vec<(&'static st
 const CAP: isize = 128 * MIB;
 /// What budget.rs keeps back, and what the City holds besides the looks
 /// (its city, recordings, timeline and HUD), taken generously.
-const RESERVE: isize = 16 * MIB;
+const RESERVE: isize = CAP / 4;
 const OTHER: isize = 24 * MIB;
-/// The least the heap keeps free at the peak of any look. The caches fill to the
-/// budget reserve and the lists of a frame spend into it, so a look peaks
-/// above the cap less the reserve by design, never past the heap.
-const HEADROOM: isize = 4 * MIB;
+/// The least the heap keeps free at the peak of any look, the City other
+/// blocks counted: a quarter, the share budget.rs keeps back, so a peak
+/// never reaches into the blocks a fragmented heap may not have.
+const HEADROOM: isize = CAP / 4;
 
 #[test]
 fn every_look_at_4k_holds_within_the_heap() {
@@ -72,7 +75,7 @@ fn every_look_at_4k_holds_within_the_heap() {
         std::env::var("CITY_4K_FRAMES").ok().and_then(|f| f.parse().ok()).unwrap_or(FRAMES);
     let got = peaks(room, frames);
     eprintln!("4K, motion on, {frames} frames a look: (look, peak, held) MiB {got:?}");
-    let trail = (W * H * 4) as isize / MIB;
+    let trail = (cells(W as usize, H as usize, true) * 4) as isize / MIB;
     for (look, peak, held) in got {
         assert!(OTHER + peak * MIB <= CAP - HEADROOM, "{look} at 4K peaked at {peak} MiB");
         if look != "Blueprint" && look != "Model city" {
@@ -107,7 +110,8 @@ fn a_second_round_of_the_looks_asks_for_no_large_block() {
         blocks()
     };
     let (largest, _) = round(0, &mut looks);
-    assert_eq!(largest, (W * H * 4) as usize, "the trail is the largest block");
+    let trail = cells(W as usize, H as usize, true) * 4;
+    assert_eq!(largest, trail, "the trail, a cell to each 2x2 block, is the largest block");
     let (largest, large) = round(1 << 20, &mut looks);
     assert_eq!(large, 0, "the second round asked for {large} blocks of {LARGE_BLOCK} B or more, the largest {largest}");
 }

@@ -31,3 +31,42 @@ pub fn scale(c: u32, k: u32) -> u32 {
     let ch = |s: u32| ((((c >> s) & 0xFF) * k / 256) & 0xFF) << s;
     ch(16) | ch(8) | ch(0)
 }
+
+/// The brighter of `a` and `b`, channel by channel.
+pub fn brighter(a: u32, b: u32) -> u32 {
+    let ch = |s: u32| ((a >> s) & 0xFF).max((b >> s) & 0xFF) << s;
+    ch(16) | ch(8) | ch(0)
+}
+
+/// Pixel (x, y) of a `w` by `h` frame graded `c`, kept at `k` of 256 over
+/// its trail in `last`: a cell a pixel, or with `halved` a cell to each 2x2
+/// block. Every pixel of a block reads what its cell held from the frame
+/// before; the brightest result of the block, gathered a row at a time in `acc`,
+/// is written into the cell once its last pixel is graded.
+pub fn trail(
+    (last, acc): (&mut [u32], &mut [u32]),
+    c: u32,
+    k: u32,
+    (x, y): (usize, usize),
+    (w, h, halved): (usize, usize, bool),
+) -> u32 {
+    let s = halved as usize;
+    let i = (y >> s) * ((w + s) >> s) + (x >> s);
+    let c = persist(c, last[i], k);
+    if s == 0 {
+        last[i] = c;
+        return c;
+    }
+    let a = &mut acc[x >> 1];
+    *a = if x & 1 == 0 && y & 1 == 0 { c } else { brighter(*a, c) };
+    if (y & 1 == 1 || y + 1 == h) && (x & 1 == 1 || x + 1 == w) {
+        last[i] = *a;
+    }
+    c
+}
+
+/// The cells a trail of a `w` by `h` frame holds.
+pub fn cells(w: usize, h: usize, halved: bool) -> usize {
+    let s = halved as usize;
+    ((w + s) >> s) * ((h + s) >> s)
+}
