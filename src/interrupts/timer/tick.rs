@@ -79,8 +79,7 @@ pub fn tick() {
 /// what comes next; a firing that is the deadline of only a sleeper sweeps the
 /// sleepers and counts no tick. Elsewhere every firing is the tick.
 pub fn on_timer_fire() {
-    #[cfg(target_arch = "x86_64")]
-    if crate::arch::x86_64::interrupt::apic::preemption::wake_timer::fired() == Some(false) {
+    if crate::arch::wake_timer::fired() == Some(false) {
         return on_wake_interrupt();
     }
     on_timer_interrupt();

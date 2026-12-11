@@ -65,6 +65,7 @@ mod time_counter;
 mod tpm_window;
 pub mod trap;
 pub mod user_access;
+pub mod wake_timer;
 pub mod wall_clock;
 pub mod write_combining;
 #[cfg(target_arch = "x86_64")]
