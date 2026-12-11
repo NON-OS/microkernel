@@ -1,0 +1,27 @@
+# 0.9.4 rows: proofs
+
+Every proof is a transparent STARK and every claimed bit is proven. Each
+bound names its source: the FRI bound of BCIKS20 at the Johnson radius, and
+Fiat-Shamir with Keccak as a random oracle. No bit rests on the
+up-to-capacity conjecture.
+
+A pin is one commit of NON-OS/STARKs: the parameters, the circuits and
+every verifier built from them. Each row below holds for the pin a release
+ships.
+
+| Row | Gate | Area | Status |
+|---|---|---|---|
+| PF-1 | the shielded pool at tree depth 26: one direct transfer at the proven bits of the pin, its whole-transaction gas measured, a wasm prover whose proof bytes equal the native ones, cover notes on by default, and the liveness test (`contracts/test/test_liveness.py`) passing | release | open |
+| PF-2 | every verifier of the pin (Rust, Vyper, Yul, wasm and the Lean model) accepts and refuses the same proofs, shown by one cross-test over the pinned vectors and their forgeries | release | open |
+| PF-3 | the red team (bit flips, forgery families, the chain run and the fuzzer) runs in CI on every pin change, with 0 forgeries accepted | release | open |
+| PF-4 | each pin publishes its gas, prove time and peak memory, each with the machine it was measured on and the command that measured it | release | open |
+| PF-5 | the release seal enrols exactly the shipped capsules: a transcript slot without a committed trailer and manifest, or a shipped capsule without a slot, stops the seal. Today the capsule transcript has 168 slots and 167 trailers; slot 49 has neither trailer nor manifest | release | open |
+| PF-6 | every enrolled slot proves from cold within the measured budget: 170 slots in 100.1 s on 4 cores, peak RSS 32,112 KiB (`tools/nonos-proving-bench --slots 170`, [aarch64-measured.md](../../architectures/aarch64-measured.md)) | release | open |
+
+## Sources
+
+- T1 at rate 2^-7 and 23 queries: 100.24 proven bits, proof 55,594 B,
+  NON-OS/STARKs `04dacbb`; the sum of the bits is checked in Lean
+  (`Shield.T1.t1_summed_bits`).
+- Depth 26 is approved as the next pin; until it is pinned, the pool runs
+  the depth of the current pin.
