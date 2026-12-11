@@ -1,0 +1,24 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# The street of the City in pixel art: the city the agents build, from the NEVL
+# event log, drawn as the neon street of the terminal is drawn, with its art, so
+# the owner walks among the agents in the same world. no_std with alloc,
+# no unsafe, no floats.
+[package]
+name = "city_scene"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nonos_scene = { path = "../nonos_scene" }
+nonos_city = { path = "../nonos_city" }
+nonos_eventlog = { path = "../nonos_eventlog" }
+
+[package.metadata.nonos]
+test-lane = true
