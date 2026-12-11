@@ -19,6 +19,7 @@
 
 use core::sync::atomic::Ordering::SeqCst;
 
+use super::record::record;
 use super::screen::blank;
 use super::state::{now_ms, Asks, Verdict, ASKING};
 use crate::security::workbench::rule::answer;
@@ -39,8 +40,20 @@ pub(super) fn missed(asks: &mut Asks) {
 /// The ask voided: gone, the strip blanked if it was shown, and the wait
 /// started unless a decline already started it.
 pub(super) fn void(asks: &mut Asks) {
+    let why = match asks.pending.as_ref().map(|p| p.verdict) {
+        Some(Verdict::Approved { .. }) => "approved, not collected in time",
+        Some(Verdict::Declined) => "declined",
+        _ => "unanswered",
+    };
+    void_as(asks, why);
+}
+
+/// `void`, recording the end of a publish ask as `why`.
+pub(super) fn void_as(asks: &mut Asks, why: &str) {
     let verdict = asks.pending.as_ref().map(|p| p.verdict);
-    asks.pending = None;
+    if let Some(p) = asks.pending.take() {
+        record(&p, why);
+    }
     ASKING.store(false, SeqCst);
     match verdict {
         Some(Verdict::Asking) => {

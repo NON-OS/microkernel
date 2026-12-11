@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! MkWorkbenchConsent(op, a, b, c): the desktop shell asks the person for a
-//! workbench widening, and applies it once they have typed back the code.
+//! workbench widening, and the keyring for a release to sign, each applied
+//! once the person has typed back the code.
 //!
 //! - ASK_CREATE (1): make a workbench.
 //! - ASK_GRANT (2, id, grants): grant capabilities.
@@ -31,13 +32,25 @@
 //!   the result of the widening: the new id for ASK_CREATE, 0 for the rest. An
 //!   approval lapses ten seconds after the person gives it.
 //! - WITHDRAW (6, ticket): takes the ask back.
+//! - ASK_PUBLISH (7, release, app, app_len): a release record of 56 bytes
+//!   (digest, nonce, release id little-endian) for a printable app name.
+//! - APPLY_PUBLISH (8, ticket, binding): as APPLY, with the 48 bytes of
+//!   digest and nonce about to be signed; 0 once, for exactly the pair asked
+//!   with. Any other pair ends the ask with EACCES.
+//! - WITHDRAW_PUBLISH (9, ticket): as WITHDRAW.
 //!
-//! Only the process owning the `desktop_shell` endpoint may call, and a
-//! ticket answers only the process that asked for it. Nothing the caller
-//! passes at APPLY reaches the registry: the kernel applies what it showed.
+//! Only the process owning the `keyring` endpoint may make 7 to 9, only the
+//! process owning `desktop_shell` the rest, and a ticket answers only the
+//! process that asked for it. Nothing the caller passes at APPLY reaches the
+//! registry: the kernel applies what it showed.
 
 mod errno;
 mod host;
 mod ops;
+mod publish;
 
-pub use ops::{sys_workbench_consent, APPLY, ASK_ALLOW, ASK_CREATE, ASK_CRED, ASK_GRANT, WITHDRAW};
+pub use ops::{
+    caller_for, sys_workbench_consent, APPLY, APPLY_PUBLISH, ASK_ALLOW, ASK_CREATE, ASK_CRED,
+    ASK_GRANT, ASK_PUBLISH, WITHDRAW, WITHDRAW_PUBLISH,
+};
+pub use publish::{BINDING_LEN, RELEASE_LEN};

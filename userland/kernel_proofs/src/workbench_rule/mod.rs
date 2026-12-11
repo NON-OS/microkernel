@@ -24,11 +24,18 @@ mod answer_tests;
 #[cfg(test)]
 mod consent_pin_tests;
 #[cfg(test)]
+mod consent_publish_tests;
+#[cfg(test)]
 mod consent_screen_tests;
 #[cfg(test)]
 mod consent_sources;
 #[cfg(test)]
 mod cred_tests;
+#[cfg(test)]
+#[path = "../../../../src/security/workbench/ask/publish.rs"]
+mod publish;
+#[cfg(test)]
+mod publish_tests;
 #[cfg(test)]
 mod reach_tests;
 #[cfg(test)]

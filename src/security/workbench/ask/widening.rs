@@ -22,9 +22,25 @@ use crate::security::workbench::registry::RegistryError;
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Widening {
     Create,
-    Grant { id: u64, grants: u64 },
-    Allow { id: u64, port: u32 },
-    Cred { id: u64, host: [u8; 32] },
+    Grant {
+        id: u64,
+        grants: u64,
+    },
+    Allow {
+        id: u64,
+        port: u32,
+    },
+    Cred {
+        id: u64,
+        host: [u8; 32],
+    },
+    /// A release of an app, signed by the keyring for the Agora once
+    /// approved; its name is held beside the ask (publish::app_named).
+    Publish {
+        release: u64,
+        digest: [u8; 32],
+        nonce: [u8; 16],
+    },
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

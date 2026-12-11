@@ -16,6 +16,7 @@
 
 //! The line the strip shows for an ask, worded by the kernel.
 
+use super::publish::digest_prefix;
 use super::state::Pending;
 use super::widening::Widening;
 use crate::security::workbench::strip::Line;
@@ -48,6 +49,10 @@ pub(super) fn describe(p: &Pending) -> Line {
                 l.text(b"...");
             }
             l.text(b"\".");
+        }
+        Widening::Publish { release, digest, .. } => {
+            l.text(b"Publish \"").text(&p.host[..p.host_len]).text(b"\" release ");
+            l.dec(release).text(b" to the Agora, digest ").hex(digest_prefix(&digest)).text(b".");
         }
     }
     l

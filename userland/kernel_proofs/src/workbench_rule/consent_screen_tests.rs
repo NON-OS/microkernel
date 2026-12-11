@@ -78,11 +78,20 @@ fn nothing_reads_the_framebuffer_back_to_a_process() {
 #[test]
 fn every_void_starts_the_wait_and_an_approval_lapses() {
     let a = code(ASK);
-    let void = a.split("fn void(asks: &mut Asks)").nth(1).unwrap().split("\n}").next().unwrap();
+    let void = a
+        .split("fn void_as(asks: &mut Asks, why: &str)")
+        .nth(1)
+        .unwrap()
+        .split("\n}")
+        .next()
+        .unwrap();
     assert!(void.contains("Some(Verdict::Asking) => {\n            missed(asks);"));
     assert!(void.contains("Some(Verdict::Approved { .. }) => missed(asks),"));
     let withdraw = a.split("pub fn withdraw(").nth(1).unwrap().split("\n}").next().unwrap();
-    assert!(withdraw.contains("void(&mut asks);"), "withdrawing no longer counts");
+    assert!(
+        withdraw.contains("void_as(&mut asks, \"withdrawn\");"),
+        "withdrawing no longer counts"
+    );
     assert!(a.contains("Verdict::Approved { until_ms } => answer::lapsed(now, until_ms),"));
     // The registry applies an approval only to the workbench as it stood.
     let reg = include_str!("../../../../src/security/workbench/registry.rs");

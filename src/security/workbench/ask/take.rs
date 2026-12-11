@@ -36,5 +36,7 @@ pub(super) fn would_take(what: Widening) -> Option<u64> {
         }
         Widening::Allow { id, port } => standing(id, &|r| record::allow(r, port).is_ok()),
         Widening::Cred { id, host } => standing(id, &|r| record::grant_cred(r, host).is_ok()),
+        // The registry holds nothing for a release: the answer is the grant.
+        Widening::Publish { .. } => Some(0),
     }
 }
