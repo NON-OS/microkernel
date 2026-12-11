@@ -111,9 +111,21 @@ def leaving(g, k, mids):
 
 
 def table():
-    # The scenario addresses and its clock, the same run after run.
+    # The scenario addresses, its deployer, its block and its clock, the same
+    # run after run whatever ran before it in the process. The deployer of
+    # the process is put back at the end.
+    eoa = boa.env.eoa
     boa.env.set_random_seed(7)
+    boa.env.eoa = boa.env.generate_address("gas table deployer")
     boa.env.evm.patch.timestamp = 1_800_000_000
+    boa.env.evm.patch.block_number = 25_000_000
+    try:
+        return scenario()
+    finally:
+        boa.env.eoa = eoa
+
+
+def scenario():
     g = Gas()
     k = deploy(N)
     mids = bond_and_registry(g, k)
