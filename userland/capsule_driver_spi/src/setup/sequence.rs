@@ -18,7 +18,7 @@
 
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_idle_ms, mk_mmio_map, MmioMapOut};
+use nonos_libc::{mk_idle_ms, slice::into::mmio_map_into, MmioMapOut};
 
 use super::claim::{Claim, CLAIM_REFUSED};
 use super::prove::{prove, ready};
@@ -64,7 +64,7 @@ fn up(f: &Found) -> Result<Host, &'static str> {
     let claim = Claim::take(f.device_id)?;
     let mut out = MmioMapOut { user_va: 0, length: 0, grant_id: 0 };
     let len = f.bar_size.min(0x1000);
-    if mk_mmio_map(f.device_id, claim.epoch, 0, 0, 0, len, &mut out) < 0 {
+    if mmio_map_into(f.device_id, claim.epoch, 0, 0, 0, len, &mut out) < 0 {
         return Err("spi: BAR 0 would not map");
     }
     let regs = Mmio::new(out.user_va, out.length);

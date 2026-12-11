@@ -24,7 +24,7 @@
 
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_device_list, DeviceRecord, BAR_KIND_MMIO};
+use nonos_libc::{slice::broker::device_list, DeviceRecord, BAR_KIND_MMIO};
 
 const CLASSES: [(u8, u8); 2] = [(0x0C, 0x80), (0x11, 0x80)];
 /// The private block ends at 0x300; LPSS BARs are 4 KiB.
@@ -40,7 +40,7 @@ pub struct Found {
 
 pub fn candidates() -> Option<Vec<Found>> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = mk_device_list(0, buf.as_mut_ptr(), MAX_DEVICES as u64);
+    let n = device_list(0, &mut buf[..MAX_DEVICES as usize]);
     let n = usize::try_from(n).ok()?.min(MAX_DEVICES);
     let found: Vec<Found> = buf[..n]
         .iter()
