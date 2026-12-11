@@ -298,6 +298,8 @@ let
       "-m unittest discover -s tools/nonos_qemu -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_records -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_privacy -t tools -p 'test_*.py'"
+      "-m unittest discover -s tools/doc_audit -p 'test_*.py'"
+      "-m unittest discover -s tools/nonos_proofs_affected -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/bench_receive -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/hwmatrix -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/acpi_corpus -t tools -p 'test_*.py'"

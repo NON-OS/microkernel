@@ -436,6 +436,20 @@
   "md": [],
   "signed": []
  },
+ "tools/docs_pack": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "docs",
+   "tools/docs_pack",
+   "userland/docs_core"
+  ],
+  "md": [
+   "tools/docs_pack/README.md",
+   "userland/docs_core/README.md"
+  ],
+  "signed": []
+ },
  "tools/nonos-apple-boot-object": {
   "exclude": [
    "nonos-attest-path/fuzz",
@@ -6843,6 +6857,18 @@
    "userland/net_proofs/shim"
   ],
   "md": [],
+  "signed": []
+ },
+ "userland/docs_core": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "docs",
+   "userland/docs_core"
+  ],
+  "md": [
+   "userland/docs_core/README.md"
+  ],
   "signed": []
  },
  "userland/download_proofs": {
