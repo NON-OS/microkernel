@@ -11,7 +11,7 @@ endian = "little"
 size_bytes = 16
 magic      = {offset = 0,  type = "u8[8]"}
 version    = {offset = 8,  type = "u16"}
-link_count = {offset = 10, type = "u16", const = 6}
+link_count = {offset = 10, type = "u16", const = 7}
 reserved   = {offset = 12, type = "u32", const = 0}
 
 [link_head]
@@ -25,7 +25,7 @@ hash = "blake3"
 genesis = "NONOS.receipt.genesis.v1"
 link = "NONOS.receipt.link.v1"
 recipe = "NONOS.receipt.recipe.v1"
-head_after = 5
+head_after = 6
 
 [limits]
 max_text = 1024
@@ -71,8 +71,19 @@ fields = [
   {name = "inferences",       type = "[u8[32]] * inference_count"},
 ]
 
-[links.admission]
+[links.proofs]
 kind = 4
+fields = [
+  {name = "lean_tree_hash", type = "u8[32]", layout = "task graph tree hash over formal/, verification/lean, verification/extraction/lean"},
+  {name = "profile_digest", type = "u8[32]", layout = "BLAKE3 of the profile check_axioms.sh writes"},
+  {name = "toolchain",      type = "text", layout = "the lean-toolchain line"},
+  {name = "theorems",       type = "u32"},
+  {name = "extra_axioms",   type = "u32"},
+  {name = "sorry_count",    type = "u32", must = 0},
+]
+
+[links.admission]
+kind = 5
 fields = [
   {name = "event_body", type = "u8[65]", layout = "sha256(cert) | sha256(trailer) | kind"},
   {name = "cert",       type = "bytes"},
@@ -80,7 +91,7 @@ fields = [
 kinds = {1 = "vendor", 2 = "path only", 3 = "developer root", 4 = "local build"}
 
 [links.results]
-kind = 5
+kind = 6
 fields = [
   {name = "seal_root",  type = "u8[32]"},
   {name = "elf_digest", type = "u8[32]"},
@@ -97,9 +108,9 @@ outcome = [
 ]
 
 [links.quote]
-kind = 6
+kind = 7
 fields = [
-  {name = "document", type = "u8[len]", format = "NONOSATT v5, challenge = L5"},
+  {name = "document", type = "u8[len]", format = "NONOSATT v5, challenge = L6"},
 ]
 
 [attachment_head]
@@ -115,3 +126,4 @@ source    = {kind = 3, once = true,  body = "per file in path byte order: text p
 test_file = {kind = 4, once = false, body = "text path | the file's bytes to the end"}
 inference = {kind = 5, once = false, body = "an engine inference record (engine.toml)"}
 events    = {kind = 6, once = true,  body = "a NEVL log holding first_seq..last_seq"}
+proofs    = {kind = 7, once = true,  body = "per file in path byte order: text path | u32 len | bytes; the Lean sources link 4 hashes"}
