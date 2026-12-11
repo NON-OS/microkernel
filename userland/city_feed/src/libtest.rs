@@ -33,30 +33,40 @@ pub struct Tally {
 }
 
 /// The number before `word` in a result line, as in `23 passed`.
-fn count(line: &str, word: &str) -> u32 {
-    let at = line.find(&format!(" {word}")).unwrap_or(0);
-    line[..at].rsplit(' ').next().and_then(|n| n.parse().ok()).unwrap_or(0)
+fn count(line: &str, word: &str) -> Result<u32, String> {
+    let odd = || format!("no count before `{word}` in {line:?}");
+    let at = line.find(&format!(" {word}")).ok_or_else(odd)?;
+    line[..at].rsplit(' ').next().and_then(|n| n.parse().ok()).ok_or_else(odd)
 }
 
-pub fn tally(output: &str) -> Tally {
+/// The run time at the end of a result line, as in `finished in 0.97s`.
+fn millis(line: &str) -> Result<u32, String> {
+    let odd = || format!("no run time in {line:?}");
+    let secs = line.split_once("finished in ").ok_or_else(odd)?.1;
+    let secs = secs.strip_suffix('s').ok_or_else(odd)?;
+    let (whole, frac) = secs.split_once('.').unwrap_or((secs, "0"));
+    let frac: String = frac.chars().chain("000".chars()).take(3).collect();
+    Ok(whole.parse::<u32>().map_err(|_| odd())? * 1000 + frac.parse::<u32>().map_err(|_| odd())?)
+}
+
+/// The sum of every `test result:` line in `output`; a line that does not
+/// read is named.
+pub fn tally(output: &str) -> Result<Tally, String> {
     let mut t = Tally::default();
     for line in output.lines().filter(|l| l.starts_with("test result: ")) {
-        t.passed += count(line, "passed;");
-        t.failed += count(line, "failed;");
-        t.ignored += count(line, "ignored;");
-        let secs = line.rsplit("finished in ").next().unwrap_or("").trim_end_matches('s');
-        let (whole, frac) = secs.split_once('.').unwrap_or((secs, "0"));
-        let frac: String = frac.chars().chain("000".chars()).take(3).collect();
-        t.ms += whole.parse::<u32>().unwrap_or(0) * 1000 + frac.parse::<u32>().unwrap_or(0);
+        t.passed += count(line, "passed;")?;
+        t.failed += count(line, "failed;")?;
+        t.ignored += count(line, "ignored;")?;
+        t.ms += millis(line)?;
         t.binaries += 1;
     }
-    t
+    Ok(t)
 }
 
 pub fn run(path: &str, task: u32, suite: &str) -> Result<String, String> {
     let mut output = String::new();
     std::io::stdin().read_to_string(&mut output).map_err(|e| format!("stdin: {e}"))?;
-    let t = tally(&output);
+    let t = tally(&output)?;
     if t.binaries == 0 {
         return Err(String::from("no `test result:` line on stdin"));
     }

@@ -94,9 +94,13 @@ fn libtest_result_lines_sum_into_one_run() {
     let out = "running 3 tests\n\
         test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.97s\n\
         test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.05s\n";
-    let t = libtest::tally(out);
+    let t = libtest::tally(out).unwrap();
     assert_eq!((t.passed, t.failed, t.ignored, t.ms, t.binaries), (8, 2, 1, 13_020, 2));
-    assert_eq!(libtest::tally("no tests here").binaries, 0);
+    assert_eq!(libtest::tally("no tests here").unwrap().binaries, 0);
+    let odd = "test result: ok. many passed; 0 failed; 0 ignored; finished in 1s";
+    assert!(libtest::tally(odd).is_err(), "a count that does not read is named");
+    let odd = "test result: ok. 1 passed; 0 failed; 0 ignored; finished in soon";
+    assert!(libtest::tally(odd).is_err(), "and so is a time");
 }
 
 #[test]

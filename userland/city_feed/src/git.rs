@@ -46,7 +46,13 @@ pub fn run(repo: &str, path: &str) -> Result<String, String> {
             TaskOpen { task, agent, role: Role::Builder, parent: task, title: fit(&c.subject) };
         log.append(t, &Event::TaskOpen(open)).map_err(|e| format!("{e:?}"))?;
         for (file, added, removed, blob) in &c.files {
-            let size = size.get(blob).copied().unwrap_or(0);
+            // The blob of a deleted file is all zeros: nothing is left of it.
+            let gone = blob.bytes().all(|b| b == b'0');
+            let size = match size.get(blob) {
+                Some(n) => *n,
+                None if gone => 0,
+                None => return Err(format!("no size for blob {blob} of {file}")),
+            };
             let edit =
                 Edit { task, agent, added: *added, removed: *removed, size, path: fit(file) };
             log.append(t, &Event::Edit(edit)).map_err(|e| format!("{e:?}"))?;
