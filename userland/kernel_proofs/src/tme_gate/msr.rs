@@ -14,15 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Refuse privileged register reads in a userspace proof process.
+
+use super::error::{MemEncryptionError, MemEncryptionResult};
+
 /// # Safety
-/// `msr` exists on this part (CPUID reported the feature it belongs to),
-/// so the read cannot raise #GP.
-pub(super) unsafe fn rdmsr(msr: u32) -> u64 {
-    let (low, high): (u32, u32);
-    // SAFETY: the MSR exists (this function contract); a read changes no
-    // machine state.
-    unsafe {
-        core::arch::asm!("rdmsr", in("ecx") msr, out("eax") low, out("edx") high);
-    }
-    ((high as u64) << 32) | (low as u64)
+/// The caller uses a register selected for its detected capability.
+pub(super) unsafe fn read(_msr: u32) -> MemEncryptionResult<u64> {
+    Err(MemEncryptionError::MsrAccessDenied)
 }

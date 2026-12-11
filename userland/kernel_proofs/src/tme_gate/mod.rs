@@ -14,21 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * enable_tme reads and writes the TME MSRs, which exist only where CPUID
- * reports TME; on any other part the read raises #GP. It now asks the
- * capability itself. The kernel tme.rs, error.rs and types.rs, mounted as
- * the tree of the memory::encryption; a test that reached rdmsr here would die on
- * the instruction in user mode.
- */
+//! Memory encryption admission with unavailable privileged reads on the host.
 
 #[path = "../../../../src/memory/encryption/error.rs"]
 pub mod error;
-#[path = "../../../../src/memory/encryption/types.rs"]
-pub mod types;
-#[path = "../../../../src/memory/encryption/tme.rs"]
-pub mod tme;
-/// The SME files as memory::encryption::sme, under the same tree.
+mod msr;
 pub mod sme;
 #[cfg(test)]
 mod tests;
+#[path = "../../../../src/memory/encryption/tme.rs"]
+pub mod tme;
+#[path = "../../../../src/memory/encryption/types.rs"]
+pub mod types;

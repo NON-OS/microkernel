@@ -4,6 +4,9 @@
 #[path = "../../../../../../../src/memory/encryption/error.rs"]
 pub mod error;
 
+#[path = "../../../../../../../src/memory/encryption/msr.rs"]
+pub mod msr;
+
 #[path = "../../../../../../../src/memory/encryption/tme.rs"]
 pub mod tme;
 

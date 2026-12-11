@@ -50,13 +50,12 @@ axiom spin.relax.Spin.Insts.SpinRelaxRelaxStrategy.relax : Result Unit
 axiom arch.x86_64.cpu.cpuid_core.cpuid_count
   : Std.U32 → Std.U32 → Result (Std.U32 × Std.U32 × Std.U32 × Std.U32)
 
-/-- [nonos_m_memory_encryption_api::memory::encryption::tme::rdmsr]:
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 64:0-72:1 -/
-axiom memory.encryption.tme.rdmsr : Std.U32 → Result Std.U64
-
-/-- [nonos_m_memory_encryption_api::memory::encryption::sme::rdmsr::rdmsr]:
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/sme/rdmsr.rs', lines 20:0-28:1 -/
-axiom memory.encryption.sme.rdmsr.rdmsr : Std.U32 → Result Std.U64
+/-- [nonos_m_memory_encryption_api::memory::encryption::msr::read]:
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/msr.rs', lines 26:0-34:1 -/
+axiom memory.encryption.msr.read
+  :
+  Std.U32 → Result (core.result.Result Std.U64
+    memory.encryption.error.MemEncryptionError)
 
 /-- [nonos_m_memory_encryption_api::memory::encryption::api::init_memory_encryption]:
     Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/api.rs', lines 30:0-57:1

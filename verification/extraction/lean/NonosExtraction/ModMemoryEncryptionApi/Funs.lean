@@ -123,22 +123,22 @@ def memory.encryption.types.EncryptionCapability.best_available
         else ok memory.encryption.types.MemEncryption.None
 
 /-- [nonos_m_memory_encryption_api::memory::encryption::tme::TME_LOCKED_BIT]
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 24:0-24:35 -/
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 25:0-25:35 -/
 @[global_simps, irreducible]
 def memory.encryption.tme.TME_LOCKED_BIT : Result Std.U64 := 1#u64 <<< 0#i32
 
 /-- [nonos_m_memory_encryption_api::memory::encryption::tme::TME_ENABLE_BIT]
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 23:0-23:35 -/
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 24:0-24:35 -/
 @[global_simps, irreducible]
 def memory.encryption.tme.TME_ENABLE_BIT : Result Std.U64 := 1#u64 <<< 1#i32
 
 /-- [nonos_m_memory_encryption_api::memory::encryption::tme::MSR_IA32_TME_ACTIVATE]
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 21:0-21:41 -/
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 22:0-22:41 -/
 @[global_simps, irreducible]
 def memory.encryption.tme.MSR_IA32_TME_ACTIVATE : Std.U32 := 2434#u32
 
 /-- [nonos_m_memory_encryption_api::memory::encryption::tme::enable_tme]:
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 39:0-56:1
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 42:0-59:1
     Visibility: public -/
 def memory.encryption.tme.enable_tme
   (cap : memory.encryption.types.EncryptionCapability) :
@@ -146,33 +146,40 @@ def memory.encryption.tme.enable_tme
   := do
   if cap.tme_supported
   then
-    let activate ←
-      memory.encryption.tme.rdmsr memory.encryption.tme.MSR_IA32_TME_ACTIVATE
-    let i ← memory.encryption.tme.TME_LOCKED_BIT
-    let i1 ← lift (activate &&& i)
-    if i1 != 0#u64
-    then
-      let i2 ← memory.encryption.tme.TME_ENABLE_BIT
-      let i3 ← lift (activate &&& i2)
-      if i3 != 0#u64
-      then ok (core.result.Result.Ok ())
+    let r ←
+      memory.encryption.msr.read memory.encryption.tme.MSR_IA32_TME_ACTIVATE
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let i ← memory.encryption.tme.TME_LOCKED_BIT
+      let i1 ← lift (val &&& i)
+      if i1 != 0#u64
+      then
+        let i2 ← memory.encryption.tme.TME_ENABLE_BIT
+        let i3 ← lift (val &&& i2)
+        if i3 != 0#u64
+        then ok (core.result.Result.Ok ())
+        else
+          ok (core.result.Result.Err
+            memory.encryption.error.MemEncryptionError.NotSupported)
       else
         ok (core.result.Result.Err
           memory.encryption.error.MemEncryptionError.NotSupported)
-    else
-      ok (core.result.Result.Err
-        memory.encryption.error.MemEncryptionError.NotSupported)
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+        Unit (core.convert.FromSame memory.encryption.error.MemEncryptionError)
+        residual
   else
     ok (core.result.Result.Err
       memory.encryption.error.MemEncryptionError.NotSupported)
 
 /-- [nonos_m_memory_encryption_api::memory::encryption::tme::MSR_IA32_TME_CAPABILITY]
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 20:0-20:43 -/
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 21:0-21:43 -/
 @[global_simps, irreducible]
 def memory.encryption.tme.MSR_IA32_TME_CAPABILITY : Std.U32 := 2433#u32
 
 /-- [nonos_m_memory_encryption_api::memory::encryption::tme::init_tme]:
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 26:0-37:1
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 28:0-39:1
     Visibility: public -/
 def memory.encryption.tme.init_tme
   (cap : memory.encryption.types.EncryptionCapability) :
@@ -180,13 +187,20 @@ def memory.encryption.tme.init_tme
   := do
   if cap.tme_supported
   then
-    let tme_cap ←
-      memory.encryption.tme.rdmsr memory.encryption.tme.MSR_IA32_TME_CAPABILITY
-    if tme_cap = 0#u64
-    then
-      ok (core.result.Result.Err
-        memory.encryption.error.MemEncryptionError.HardwareError)
-    else ok (core.result.Result.Ok ())
+    let r ←
+      memory.encryption.msr.read memory.encryption.tme.MSR_IA32_TME_CAPABILITY
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      if val = 0#u64
+      then
+        ok (core.result.Result.Err
+          memory.encryption.error.MemEncryptionError.HardwareError)
+      else ok (core.result.Result.Ok ())
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+        Unit (core.convert.FromSame memory.encryption.error.MemEncryptionError)
+        residual
   else
     ok (core.result.Result.Err
       memory.encryption.error.MemEncryptionError.NotSupported)
@@ -214,7 +228,7 @@ def memory.encryption.sme.constants.MSR_AMD_SEV_STATUS : Std.U32 :=
 def memory.encryption.sme.constants.MSR_AMD_SYSCFG : Std.U32 := 3221291024#u32
 
 /-- [nonos_m_memory_encryption_api::memory::encryption::sme::init_sme::init_sme]:
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/sme/init_sme.rs', lines 22:0-52:1
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/sme/init_sme.rs', lines 25:0-55:1
     Visibility: public -/
 def memory.encryption.sme.init_sme.init_sme
   (cap : memory.encryption.types.EncryptionCapability) :
@@ -226,30 +240,44 @@ def memory.encryption.sme.init_sme.init_sme
     then
       if cap.sev_supported
       then
-        let status ←
-          memory.encryption.sme.rdmsr.rdmsr
+        let r ←
+          memory.encryption.msr.read
             memory.encryption.sme.constants.MSR_AMD_SEV_STATUS
-        let i ←
-          lift (status &&& memory.encryption.sme.constants.SEV_STATUS_ENABLED)
-        if i != 0#u64
-        then ok (core.result.Result.Ok ())
-        else
-          ok (core.result.Result.Err
-            memory.encryption.error.MemEncryptionError.NotSupported)
+        let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+        match cf with
+        | core.ops.control_flow.ControlFlow.Continue val =>
+          let i ←
+            lift (val &&& memory.encryption.sme.constants.SEV_STATUS_ENABLED)
+          if i != 0#u64
+          then ok (core.result.Result.Ok ())
+          else
+            ok (core.result.Result.Err
+              memory.encryption.error.MemEncryptionError.NotSupported)
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+            Unit (core.convert.FromSame
+            memory.encryption.error.MemEncryptionError) residual
       else
         ok (core.result.Result.Err
           memory.encryption.error.MemEncryptionError.NotSupported)
     else
-      let syscfg ←
-        memory.encryption.sme.rdmsr.rdmsr
+      let r ←
+        memory.encryption.msr.read
           memory.encryption.sme.constants.MSR_AMD_SYSCFG
-      let i ← memory.encryption.sme.constants.SYSCFG_MEM_ENCRYPT_BIT
-      let i1 ← lift (syscfg &&& i)
-      if i1 = 0#u64
-      then
-        ok (core.result.Result.Err
-          memory.encryption.error.MemEncryptionError.NotSupported)
-      else ok (core.result.Result.Ok ())
+      let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+      match cf with
+      | core.ops.control_flow.ControlFlow.Continue val =>
+        let i ← memory.encryption.sme.constants.SYSCFG_MEM_ENCRYPT_BIT
+        let i1 ← lift (val &&& i)
+        if i1 = 0#u64
+        then
+          ok (core.result.Result.Err
+            memory.encryption.error.MemEncryptionError.NotSupported)
+        else ok (core.result.Result.Ok ())
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+          Unit (core.convert.FromSame
+          memory.encryption.error.MemEncryptionError) residual
   else
     ok (core.result.Result.Err
       memory.encryption.error.MemEncryptionError.NotSupported)

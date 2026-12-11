@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::error::MemEncryptionError;
+use super::sme::init_sme::init_sme;
 use super::tme::{enable_tme, init_tme};
 use super::types::EncryptionCapability;
 
@@ -26,11 +27,7 @@ fn a_part_without_tme_is_refused_before_any_msr() {
     assert!(matches!(enable_tme(&cap), Err(MemEncryptionError::NotSupported)));
 }
 
-use super::sme::init_sme::init_sme;
-
-/// A guest sees the CPUID bits of SME, but SYSCFG is the host: read there, it
-/// is a #GP under some hypervisors and a #VC under SEV-ES. A guest without
-/// SEV is refused before any MSR; reaching rdmsr here would kill the test.
+/// A guest without SEV is refused before an MSR read.
 #[test]
 fn a_guest_without_sev_is_refused_before_any_msr() {
     let mut cap = EncryptionCapability::none();
@@ -43,5 +40,25 @@ fn a_guest_without_sev_is_refused_before_any_msr() {
 #[test]
 fn tme_is_never_turned_on_by_the_kernel() {
     let tme = include_str!("../../../../src/memory/encryption/tme.rs");
-    assert!(!tme.contains("wrmsr"), "a TME MSR written");
+    let msr = include_str!("../../../../src/memory/encryption/msr.rs");
+    assert!(!tme.contains("wrmsr"));
+    assert!(!msr.contains("wrmsr"));
+}
+
+#[test]
+fn tme_refuses_when_privileged_register_reads_are_unavailable() {
+    let mut cap = EncryptionCapability::none();
+    cap.tme_supported = true;
+    assert_eq!(init_tme(&cap), Err(MemEncryptionError::MsrAccessDenied));
+    assert_eq!(enable_tme(&cap), Err(MemEncryptionError::MsrAccessDenied));
+}
+
+#[test]
+fn sme_refuses_when_privileged_register_reads_are_unavailable() {
+    let mut cap = EncryptionCapability::none();
+    cap.sme_supported = true;
+    assert_eq!(init_sme(&cap), Err(MemEncryptionError::MsrAccessDenied));
+    cap.hypervisor = true;
+    cap.sev_supported = true;
+    assert_eq!(init_sme(&cap), Err(MemEncryptionError::MsrAccessDenied));
 }
