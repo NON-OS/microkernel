@@ -27,6 +27,7 @@ mod landmarks;
 mod paving;
 mod place;
 pub mod raster;
+pub mod road;
 pub mod scene;
 pub mod stride;
 pub mod surface;

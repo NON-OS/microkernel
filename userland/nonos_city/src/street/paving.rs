@@ -38,8 +38,14 @@ fn rect(t: &mut Target, cam: &Camera, (x0, z0): (i64, i64), (x1, z1): (i64, i64)
 /// The pavement around plots from (x0, z0) `plots` wide, and the dashes of
 /// the road beyond them, which is `road` wide.
 pub fn paving(t: &mut Target, cam: &Camera, (x0, z0): (i64, i64), plots: i64, road: i64) {
-    let p = PAVEMENT;
-    rect(t, cam, (x0 - p, z0 - p), (x0 + plots + p, z0 + plots + p), KERB, by_night(0xFF8A_8A90));
+    let (p, stone) = (PAVEMENT, by_night(0xFF8A_8A90));
+    // A ring around the plots, not a slab under them: what the plots cover
+    // is never drawn twice.
+    let (a, b) = (-p, plots + p);
+    rect(t, cam, (x0 + a, z0 + a), (x0 + b, z0), KERB, stone);
+    rect(t, cam, (x0 + a, z0 + plots), (x0 + b, z0 + b), KERB, stone);
+    rect(t, cam, (x0 + a, z0), (x0, z0 + plots), KERB, stone);
+    rect(t, cam, (x0 + plots, z0), (x0 + b, z0 + plots), KERB, stone);
     let mid = plots + road / 2;
     let paint = by_night(LANE);
     let mut at = 0;

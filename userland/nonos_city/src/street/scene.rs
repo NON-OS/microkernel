@@ -19,17 +19,19 @@
 
 use super::avatar::{self, Person, Pose};
 use super::camera::Camera;
-use super::place::TILE;
+use super::place::{building_base, TILE};
 use super::target::Target;
 use super::trig::{cos, sin, v3, ONE, V3};
 use super::{ground, landmarks, tower, walk};
 use crate::render::frame::Frame;
 use crate::render::material::HAZE;
-use crate::render::palette::agent;
+use crate::render::palette::{agent, ROAD};
 use crate::render::scene::blocks;
 use crate::world::layout::block_origin;
 use crate::world::City;
 use nonos_eventlog::Role;
+
+use alloc::vec::Vec;
 
 /// How far the street view draws, in world units.
 pub const REACH: i64 = 30 * TILE;
@@ -67,9 +69,13 @@ pub fn camera(city: &City, w: &Walker, width: i32, height: i32) -> Camera {
     Camera::new(eye, w.yaw, PITCH + ((BACK - back) * 40 / BACK) as i32, width, height)
 }
 
-fn near(cam: &Camera, p: V3) -> bool {
+/// Whether something within `r` of `p` on the ground can be in sight:
+/// within reach, and inside the camera sideways field of view, which
+/// height does not change.
+fn seen(cam: &Camera, p: V3, r: i64) -> bool {
     let d = p.minus(cam.eye);
-    d.x.abs() + d.z.abs() < REACH && cam.view(p).z > -4 * TILE
+    let v = cam.view(p);
+    d.x.abs() + d.z.abs() < REACH + r && v.z > -r && v.x.abs() <= (v.z + r) * cam.cx / cam.focal + r
 }
 
 /// Draws the street at `now` as `owner` sees it; `depth` holds a word per
@@ -84,28 +90,43 @@ pub fn render_street(
     let cam = camera(city, owner, f.width(), f.height());
     crate::render::sky::sky(f);
     let mut t = Target::new(f, depth, HAZE);
-    for b in 0..blocks(city) {
-        let (bx, by) = block_origin(b);
-        let mid = v3((bx as i64 + 4) * TILE, 0, (by as i64 + 4) * TILE);
-        if near(&cam, mid) {
-            ground::block(&mut t, &cam, b);
-        }
-    }
-    landmarks::draw(&mut t, &cam, city);
-    for id in 0..city.buildings.len() {
-        if near(&cam, super::place::building_base(city, id).0) {
-            tower::draw(&mut t, &cam, city, id, now, 256);
-        }
-    }
+    super::road::road(&mut t, &cam, ROAD);
+    // Nearest first, so what is hidden fails the depth test before its
+    // surface is worked out; light last, so it falls only on what is there.
+    let pose = if owner.moving { Pose::Walking } else { Pose::Standing };
+    let me = Person { at: owner.at, yaw: owner.yaw, colour: 0xFFE8_E4F0, builder: false, pose };
+    avatar::draw(&mut t, &cam, &me, now);
     for a in &city.agents {
         let (at, yaw, pose) = walk::where_is(city, a, now);
-        if near(&cam, at) {
+        if seen(&cam, at, 300) {
             let p = Person { at, yaw, colour: agent(a.id), builder: a.role == Role::Builder, pose };
             avatar::draw(&mut t, &cam, &p, now);
         }
     }
-    let pose = if owner.moving { Pose::Walking } else { Pose::Standing };
-    let me = Person { at: owner.at, yaw: owner.yaw, colour: 0xFFE8_E4F0, builder: false, pose };
-    avatar::draw(&mut t, &cam, &me, now);
+    landmarks::solids(&mut t, &cam, city);
+    let mut towers: Vec<(i64, usize)> = (0..city.buildings.len())
+        .filter_map(|id| {
+            let (at, half) = building_base(city, id);
+            let d = at.minus(cam.eye);
+            seen(&cam, at, half * 3 / 2).then_some((d.x.abs() + d.z.abs(), id))
+        })
+        .collect();
+    towers.sort_unstable();
+    for (_, id) in towers {
+        tower::draw(&mut t, &cam, city, id, now, 256);
+    }
+    let near: Vec<u32> = (0..blocks(city))
+        .filter(|&b| {
+            let (bx, by) = block_origin(b);
+            seen(&cam, v3((bx as i64 + 4) * TILE, 0, (by as i64 + 4) * TILE), 6 * TILE)
+        })
+        .collect();
+    for &b in &near {
+        ground::block(&mut t, &cam, b);
+    }
+    landmarks::lights(&mut t, &cam, city);
+    for &b in &near {
+        ground::lights(&mut t, &cam, b);
+    }
     cam
 }

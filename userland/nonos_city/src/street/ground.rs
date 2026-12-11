@@ -19,8 +19,8 @@
 
 use super::camera::Camera;
 use super::draw::quad;
+use super::glow::{pool, project_glow};
 use super::place::TILE;
-use super::project_glow;
 use super::surface::Flat;
 use super::target::Target;
 use super::trig::{v3, V3};
@@ -37,7 +37,6 @@ pub fn block(t: &mut Target, cam: &Camera, b: u32) {
     let (bx, by) = block_origin(b);
     let (x0, z0) = (bx as i64 * TILE, by as i64 * TILE);
     let side = BLOCK as i64 * TILE;
-    ground(t, cam, (x0, z0), (x0 + side, z0 + side), 0, ROAD);
     let plots = PLOTS as i64 * TILE;
     let (c, edge) = match b {
         HARBOUR_BLOCK => (WATER, -30),
@@ -48,17 +47,28 @@ pub fn block(t: &mut Target, cam: &Camera, b: u32) {
         super::paving::paving(t, cam, (x0, z0), plots, side - plots);
     }
     ground(t, cam, (x0 + 40, z0 + 40), (x0 + plots - 40, z0 + plots - 40), edge, c);
-    let kerb = plots + super::paving::PAVEMENT / 2;
-    for (dx, dz) in [(kerb, kerb), (kerb, plots / 2), (plots / 2, kerb)] {
-        lamp(t, cam, v3(x0 + dx, 0, z0 + dz));
+    for at in lamps(b) {
+        let post = super::draw::OBox { base: at, hx: 18, hz: 18, h: 900, yaw: 0 };
+        let dark = Flat(POLE);
+        super::draw::obox(t, cam, &post, [&dark, &dark, &dark, &dark], &dark);
     }
 }
 
-/// A post and its lamp, and the pool of light at its foot.
-fn lamp(t: &mut Target, cam: &Camera, at: V3) {
-    let post = super::draw::OBox { base: at, hx: 18, hz: 18, h: 900, yaw: 0 };
-    let dark = Flat(POLE);
-    super::draw::obox(t, cam, &post, [&dark, &dark, &dark, &dark], &dark);
-    project_glow(t, cam, at.plus(v3(0, 900, 0)), 120, LAMP, 240);
-    project_glow(t, cam, at.plus(v3(0, 10, 0)), 900, LAMP, 70);
+/// Where block `b` street lamps stand: at its corner on the pavement and
+/// half way along each side that faces a road.
+fn lamps(b: u32) -> [V3; 3] {
+    let (bx, by) = block_origin(b);
+    let (x0, z0) = (bx as i64 * TILE, by as i64 * TILE);
+    let plots = PLOTS as i64 * TILE;
+    let kerb = plots + super::paving::PAVEMENT / 2;
+    [(kerb, kerb), (kerb, plots / 2), (plots / 2, kerb)].map(|(dx, dz)| v3(x0 + dx, 0, z0 + dz))
+}
+
+/// Block `b` lamps lit, and the pools of light at their feet: drawn once
+/// everything solid is, so the light falls only on what is there.
+pub fn lights(t: &mut Target, cam: &Camera, b: u32) {
+    for at in lamps(b) {
+        project_glow(t, cam, at.plus(v3(0, 900, 0)), 120, LAMP, 240);
+        pool(t, cam, at, 900, LAMP, 85);
+    }
 }
