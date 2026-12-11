@@ -18,8 +18,7 @@
 //! bloom and the light pass.
 
 use alloc::vec::Vec;
-use nonos_city::world::layout::block_origin;
-use nonos_city::City;
+use nonos_city::{world::layout::block_origin, City};
 
 use super::chunks::Chunks;
 use super::crowd::crowd;
@@ -35,8 +34,7 @@ pub struct Neon {
     pub out: Vec<u32>,
     /// Whether the picture softens toward its top and bottom.
     pub focus: bool,
-    /// What `out` was lit from, so only what changed is lit again
-    /// (relight.rs).
+    /// What `out` was lit from, so only what changed is lit again (relight.rs).
     pub lit: super::relight::Relight,
     /// The names and the agents the last frame showed, where it put them,
     /// for the ASCII look to set over the type (marks.rs).
@@ -111,11 +109,13 @@ impl Neon {
         let placed = super::tower::placed(&view, (w as i64, h as i64), city, chunks, (now, deco));
         // The still scene from its kept copy (still.rs), or drawn afresh.
         let ground = |g: &mut Gbuf, v: &View| super::ground::ground(g, v, &tiles);
-        if !self.still.lay(&mut self.g, &view, &placed, &mut self.kept, ground) {
+        let (done, rising) = super::still::finished(&placed);
+        if !self.still.lay(&mut self.g, &view, &done, &mut self.kept, ground) {
             self.g.clear();
             ground(&mut self.g, &view);
-            super::tower::towers(&mut self.g, &view, &placed, &mut self.kept, deco);
+            super::tower::towers(&mut self.g, &view, &done, &mut self.kept, deco);
         }
+        super::tower::towers(&mut self.g, &view, &rising, &mut self.kept, deco);
         self.kept.sweep();
         furniture(&mut self.g, &view, &tiles, city.power.load_permille, deco);
         super::hall::draw(&mut self.g, &view, city, deco);

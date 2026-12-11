@@ -50,6 +50,14 @@ pub struct Still {
     pub sea: super::sea::Sea,
 }
 
+/// The finished towers of `placed`, which the still scene keeps, and the
+/// rising ones, drawn over it each frame; each in `placed` order.
+pub fn finished(
+    placed: &[super::tower::Placed],
+) -> (Vec<super::tower::Placed>, Vec<super::tower::Placed>) {
+    placed.iter().partition(|(s, _)| super::tower_kept::keeps(s))
+}
+
 /// The pixel of `g` a sprite box pixel `at` lands on, its foot at `foot`.
 fn spot(s: &Sprite, g: &Gbuf, foot: (i64, i64), at: (i64, i64)) -> Option<usize> {
     let (x, y) = (foot.0 + s.d.0 + at.0, foot.1 + s.d.1 + at.1);
