@@ -29,26 +29,6 @@ use alloc::collections::BTreeMap;
 pub(super) static SLEEPING_PROCESSES: spin::RwLock<BTreeMap<u32, u64>> =
     spin::RwLock::new(BTreeMap::new());
 
-pub fn is_sleeping(pid: u32) -> bool {
-    let _irq = disable_interrupts_guard();
-    SLEEPING_PROCESSES.read().contains_key(&pid)
-}
-
-pub fn get_remaining_sleep(pid: u32) -> Option<u64> {
-    let _irq = disable_interrupts_guard();
-    let sleeping = SLEEPING_PROCESSES.read();
-    if let Some(&wake_time) = sleeping.get(&pid) {
-        let now = crate::time::timestamp_millis();
-        if wake_time > now {
-            Some(wake_time - now)
-        } else {
-            Some(0)
-        }
-    } else {
-        None
-    }
-}
-
 /// The next millisecond a timer has to fire for a sleeper: its deadline, or
 /// the millisecond after `now_ms` for one already due, whose wake the sweep
 /// had to put off (a busy state lock). Called from the timer interrupt.

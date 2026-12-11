@@ -25,9 +25,9 @@ mod runtime;
 mod stats;
 mod types;
 
-pub use admission::{bandwidth_utilization, can_admit};
+pub use admission::can_admit;
 pub use queue::{init, spawn_deadline};
-pub use queue_ops::{enqueue, has_runnable, pick_next, remove_task, task_count};
+pub use queue_ops::{enqueue, pick_next, remove_task, task_count};
 pub use runtime::{replenishment_timer, run_deadline_tasks, update_runtime};
 pub use stats::get_stats;
 pub use types::{AdmissionError, DeadlineStatsSnapshot};

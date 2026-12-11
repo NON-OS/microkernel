@@ -18,6 +18,4 @@
 
 mod core;
 
-pub use core::{
-    has_realtime_tasks, init, pending_realtime_tasks, run_realtime_tasks, spawn_realtime,
-};
+pub use core::{has_realtime_tasks, init, run_realtime_tasks, spawn_realtime};

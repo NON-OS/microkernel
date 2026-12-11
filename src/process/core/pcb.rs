@@ -231,10 +231,6 @@ impl ProcessControlBlock {
         self.ppid.load(Ordering::Relaxed)
     }
     #[inline]
-    pub fn process_group(&self) -> Pid {
-        self.pgid.load(Ordering::Relaxed)
-    }
-    #[inline]
     pub fn session_id(&self) -> Pid {
         self.sid.load(Ordering::Relaxed)
     }
@@ -262,10 +258,6 @@ impl ProcessControlBlock {
     }
     #[inline]
     pub fn name(&self) -> String {
-        self.name.lock().clone()
-    }
-    #[inline]
-    pub fn get_name(&self) -> String {
         self.name.lock().clone()
     }
     #[inline]

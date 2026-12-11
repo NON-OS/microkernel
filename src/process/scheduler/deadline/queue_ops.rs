@@ -75,9 +75,6 @@ pub fn remove_task(task_id: u64) {
     }
 }
 
-pub fn has_runnable() -> bool {
-    !get_scheduler().lock().runqueue.is_empty()
-}
 pub fn task_count() -> u64 {
     get_scheduler().lock().active_count
 }

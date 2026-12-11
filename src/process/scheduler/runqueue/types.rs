@@ -48,12 +48,4 @@ impl RunQueue {
     pub fn is_empty(&self) -> bool {
         self.queue.is_empty()
     }
-
-    pub fn remove_by_id(&mut self, task_id: u64) -> Option<Task> {
-        if let Some(pos) = self.queue.iter().position(|t| t.id == task_id) {
-            self.queue.remove(pos)
-        } else {
-            None
-        }
-    }
 }

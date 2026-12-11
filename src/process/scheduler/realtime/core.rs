@@ -16,7 +16,7 @@
 
 //! The realtime class: its own run queue, `spawn_realtime` for
 //! `Priority::RealTime` tasks, `run_realtime_tasks` running each until
-//! complete, and pending-count queries.
+//! complete, and whether any is queued.
 
 use super::super::runqueue::RunQueue;
 use super::super::task::{Priority, Task};
@@ -46,10 +46,6 @@ pub fn run_realtime_tasks() {
             rq.push(task);
         }
     }
-}
-
-pub fn pending_realtime_tasks() -> usize {
-    get_rt_queue().lock().len()
 }
 
 pub fn has_realtime_tasks() -> bool {

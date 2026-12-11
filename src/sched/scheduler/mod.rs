@@ -20,21 +20,17 @@
 
 pub use crate::process::scheduler::core;
 pub use crate::process::scheduler::dispatch as process;
-pub use crate::process::scheduler::module_tasks;
 pub use crate::process::scheduler::preemption;
 pub use crate::process::scheduler::selection;
 pub use crate::process::scheduler::stats;
 pub use crate::process::scheduler::types;
 
 pub use core::{enter, get, init, run, spawn};
-pub use module_tasks::{
-    force_kill_module_tasks, has_running_tasks, spawn_module_task, terminate_module_tasks,
-};
 pub use preemption::{clear_reschedule, need_reschedule, tick, yield_now};
 pub use process::{
-    add_to_run_queue, get_remaining_sleep, get_runnable_pids, is_in_run_queue, is_sleeping,
-    remove_from_run_queue, runnable_process_count, sleep_until, sleep_until_unless_woken,
-    wake_process, wake_token, wakeup,
+    add_to_run_queue, get_runnable_pids, is_in_run_queue, remove_from_run_queue,
+    runnable_process_count, sleep_until, sleep_until_unless_woken, wake_process, wake_token,
+    wakeup,
 };
 pub use stats::get_scheduler_stats;
-pub use types::{ModuleTaskError, ModuleTaskResult, Scheduler, SchedulerStatsSnapshot};
+pub use types::{Scheduler, SchedulerStatsSnapshot};

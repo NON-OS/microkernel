@@ -27,7 +27,6 @@ pub mod cpu_stats;
 pub mod deadline;
 pub mod dispatch;
 pub mod loadavg;
-pub mod module_tasks;
 pub mod preemption;
 pub mod realtime;
 pub mod runqueue;

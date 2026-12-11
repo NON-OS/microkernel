@@ -52,12 +52,6 @@ impl ProcessTable {
     pub fn try_find_by_pid(&self, pid: Pid) -> Option<Option<Arc<ProcessControlBlock>>> {
         Some(self.inner.try_read()?.iter().find(|p| p.pid == pid).cloned())
     }
-    pub fn is_active_name(&self, name: &str) -> bool {
-        self.inner.read().iter().any(|p| p.name.lock().as_str() == name)
-    }
-    pub fn is_active_pid(&self, pid: u64) -> bool {
-        self.inner.read().iter().any(|p| p.pid as u64 == pid)
-    }
     /// Whether `pid` names a process in the table, or the thread group of
     /// one: a leader reaped while its threads run on leaves its pid as their
     /// tgid, and a new process given that pid would join their group.

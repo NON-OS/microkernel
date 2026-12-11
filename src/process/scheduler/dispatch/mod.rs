@@ -28,12 +28,10 @@ mod wake;
 mod wake_gen;
 mod wakeup;
 
-pub use run_queue::{
-    add_to_run_queue, add_to_run_queue_front, is_in_run_queue, remove_from_run_queue,
-};
+pub use run_queue::{add_to_run_queue, is_in_run_queue, remove_from_run_queue};
 pub use run_queue::{get_runnable_pids, runnable_process_count};
 pub use sleep::{sleep_until, sleep_until_unless_woken};
-pub use sleep_table::{get_remaining_sleep, is_sleeping, next_wake};
+pub use sleep_table::next_wake;
 pub use sweep::check_sleeping_processes;
 pub use wake::wake_process;
 pub use wake_gen::wake_token;

@@ -25,10 +25,6 @@ pub struct Task {
     pub priority: Priority,
     pub affinity: CpuAffinity,
     pub complete: bool,
-    pub module_id: Option<u64>,
-    /// Set only by new_module_task, whose caller vouches for it.
-    pub(super) entry_point: u64,
-    pub stack_pointer: u64,
     pub policy: SchedPolicy,
     pub deadline_params: Option<DeadlineParams>,
     pub exec_start: u64,
@@ -49,9 +45,6 @@ impl Task {
             priority,
             affinity,
             complete: false,
-            module_id: None,
-            entry_point: 0,
-            stack_pointer: 0,
             policy: SchedPolicy::Normal,
             deadline_params: None,
             exec_start: 0,
@@ -74,46 +67,8 @@ impl Task {
             priority: Priority::Deadline,
             affinity,
             complete: false,
-            module_id: None,
-            entry_point: 0,
-            stack_pointer: 0,
             policy: SchedPolicy::Deadline,
             deadline_params: Some(DeadlineParams::new(runtime, deadline, period)),
-            exec_start: 0,
-            sum_exec_runtime: 0,
-        }
-    }
-
-    /// # Safety
-    /// `entry_point` is the address of an `extern "C" fn()` mapped
-    /// executable in the kernel for as long as the task may run, and safe
-    /// to call with no arguments on the stack of the scheduler.
-    pub unsafe fn new_module_task(
-        task_id: u64,
-        module_id: u64,
-        entry_point: u64,
-        stack_pointer: u64,
-        priority: u8,
-    ) -> Self {
-        let prio = match priority {
-            0..=50 => Priority::Low,
-            51..=100 => Priority::Normal,
-            101..=150 => Priority::High,
-            151..=200 => Priority::Critical,
-            _ => Priority::RealTime,
-        };
-        Self {
-            id: task_id,
-            name: "module_task",
-            func: None,
-            priority: prio,
-            affinity: CpuAffinity::any(),
-            complete: false,
-            module_id: Some(module_id),
-            entry_point,
-            stack_pointer,
-            policy: SchedPolicy::Normal,
-            deadline_params: None,
             exec_start: 0,
             sum_exec_runtime: 0,
         }

@@ -20,11 +20,6 @@ pub fn current_scheduler() -> Option<&'static Scheduler> {
     super::core::get()
 }
 
-pub fn yield_cpu() {
-    super::preemption::yield_now();
-}
-
-
 pub fn current_cpu_id() -> u32 {
     // Callers index per-CPU tables with this: the dense index where the arch
     // has one (aarch64 hardware id is an affinity, sparse across clusters).

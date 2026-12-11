@@ -30,23 +30,19 @@ pub use crate::process::scheduler::task;
 pub mod scheduler;
 
 pub use crate::process::context::Context;
-pub use api::{current_cpu_id, current_scheduler, yield_cpu};
+pub use api::{current_cpu_id, current_scheduler};
 pub use cpu_stats::CpuStats;
 pub use deadline::{
-    bandwidth_utilization, get_stats as get_deadline_stats, has_runnable as has_deadline_tasks,
-    init as deadline_init, run_deadline_tasks, spawn_deadline, task_count as deadline_task_count,
-    AdmissionError, DeadlineStatsSnapshot,
+    get_stats as get_deadline_stats, init as deadline_init, run_deadline_tasks, spawn_deadline,
+    task_count as deadline_task_count, AdmissionError, DeadlineStatsSnapshot,
 };
-pub use realtime::{
-    has_realtime_tasks, init as realtime_init, pending_realtime_tasks, run_realtime_tasks,
-    spawn_realtime,
-};
+pub use realtime::{has_realtime_tasks, init as realtime_init, run_realtime_tasks, spawn_realtime};
 pub use runqueue::RunQueue;
 pub use scheduler::runnable_process_count as get_runnable_count;
 pub use scheduler::{
-    add_to_run_queue, clear_reschedule, enter, get, get_remaining_sleep, get_runnable_pids,
-    get_scheduler_stats, init, is_in_run_queue, is_sleeping, need_reschedule,
-    remove_from_run_queue, run, runnable_process_count, sleep_until, sleep_until_unless_woken,
-    spawn, tick, wake_process, wake_token, wakeup, yield_now, SchedulerStatsSnapshot,
+    add_to_run_queue, clear_reschedule, enter, get, get_runnable_pids, get_scheduler_stats, init,
+    is_in_run_queue, need_reschedule, remove_from_run_queue, run, runnable_process_count,
+    sleep_until, sleep_until_unless_woken, spawn, tick, wake_process, wake_token, wakeup,
+    yield_now, SchedulerStatsSnapshot,
 };
 pub use task::{CpuAffinity, Priority, Task};

@@ -15,8 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Deadline admission: `can_admit` refuses invalid parameters, too-short
-//! periods and tasks that would push total bandwidth past the cap;
-//! `bandwidth_utilization` reports the percentage in use.
+//! periods and tasks that would push total bandwidth past the cap.
 
 use super::super::task::DeadlineParams;
 use super::queue::get_scheduler;
@@ -35,9 +34,4 @@ pub fn can_admit(params: &DeadlineParams) -> Result<(), AdmissionError> {
         return Err(AdmissionError::InsufficientBandwidth);
     }
     Ok(())
-}
-
-pub fn bandwidth_utilization() -> u64 {
-    let s = get_scheduler().lock();
-    (s.total_bandwidth * 100) >> 20
 }

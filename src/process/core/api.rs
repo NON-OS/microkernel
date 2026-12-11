@@ -17,7 +17,7 @@
 extern crate alloc;
 use super::pcb::ProcessControlBlock;
 use super::table::{ProcessTable, CURRENT_PID, PROCESS_TABLE};
-use super::types::{Pid, ProcessState};
+use super::types::Pid;
 use alloc::sync::Arc;
 use core::sync::atomic::Ordering;
 
@@ -46,19 +46,25 @@ pub fn current_process() -> Option<Arc<ProcessControlBlock>> {
 /// (its thread group). Per-process state such as a program stdin and
 /// stdout is named by this, not by whichever thread is running.
 pub fn stdout_route(pid: u32) -> crate::process::stdio_route::Route {
-    let bits = PROCESS_TABLE.find_by_pid(pid).map_or(0, |p| p.stdio_route.load(core::sync::atomic::Ordering::Acquire));
+    let bits = PROCESS_TABLE
+        .find_by_pid(pid)
+        .map_or(0, |p| p.stdio_route.load(core::sync::atomic::Ordering::Acquire));
     crate::process::stdio_route::Route::from_bits(bits)
 }
 
 /// Where `pid` stdin comes from (process::stdio_route).
 pub fn stdin_route(pid: u32) -> crate::process::stdio_route::StdinRoute {
-    let bits = PROCESS_TABLE.find_by_pid(pid).map_or(0, |p| p.stdio_route.load(core::sync::atomic::Ordering::Acquire));
+    let bits = PROCESS_TABLE
+        .find_by_pid(pid)
+        .map_or(0, |p| p.stdio_route.load(core::sync::atomic::Ordering::Acquire));
     crate::process::stdio_route::Routes::from_bits(bits).stdin
 }
 
 /// Where `pid` stderr goes (process::stdio_route).
 pub fn stderr_route(pid: u32) -> crate::process::stdio_route::ErrRoute {
-    let bits = PROCESS_TABLE.find_by_pid(pid).map_or(0, |p| p.stdio_route.load(core::sync::atomic::Ordering::Acquire));
+    let bits = PROCESS_TABLE
+        .find_by_pid(pid)
+        .map_or(0, |p| p.stdio_route.load(core::sync::atomic::Ordering::Acquire));
     crate::process::stdio_route::ErrRoute::from_bits(bits)
 }
 
@@ -74,14 +80,6 @@ pub fn set_stdio_routes(pid: u32, routes: crate::process::stdio_route::Routes) {
 pub fn current_process_id() -> Option<u32> {
     let pid = current_pid()?;
     Some(PROCESS_TABLE.find_by_pid(pid).map_or(pid, |p| p.thread_group_id()))
-}
-#[inline]
-pub fn is_process_active(name: &str) -> bool {
-    PROCESS_TABLE.is_active_name(name)
-}
-#[inline]
-pub fn is_process_active_by_id(pid: u64) -> bool {
-    PROCESS_TABLE.is_active_pid(pid)
 }
 
 /// Clear `CURRENT_PID` if the calling CPU still has `pid` recorded
@@ -101,21 +99,6 @@ pub struct ProcessManagementStats {
     pub running: u64,
     pub sleeping: u64,
     pub stopped: u64,
-}
-
-pub fn get_process_stats() -> ProcessManagementStats {
-    let mut s = ProcessManagementStats::default();
-    let list = get_process_table().get_all_processes();
-    s.total = list.len() as u64;
-    for p in list {
-        match *p.state.lock() {
-            ProcessState::Running => s.running += 1,
-            ProcessState::Sleeping => s.sleeping += 1,
-            ProcessState::Stopped => s.stopped += 1,
-            _ => {}
-        }
-    }
-    s
 }
 
 pub mod syscalls {

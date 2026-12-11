@@ -44,12 +44,6 @@ pub fn add_to_run_queue(pid: u32) {
     }
 }
 
-pub fn add_to_run_queue_front(pid: u32) {
-    if insert(pid, true) {
-        super::super::selection::wake_for(pid);
-    }
-}
-
 /// Enqueue `pid` unless it is already queued. Returns whether it went in, so
 /// the caller can tell a real arrival from a duplicate and only then pay for
 /// waking a CPU.

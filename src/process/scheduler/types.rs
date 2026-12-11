@@ -67,12 +67,3 @@ pub struct SchedulerStatsSnapshot {
     pub total_scheduled: usize,
     pub runnable_count: usize,
 }
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ModuleTaskError {
-    SpawnFailed,
-    NotFound,
-    TerminateFailed,
-}
-
-pub type ModuleTaskResult<T> = Result<T, ModuleTaskError>;
