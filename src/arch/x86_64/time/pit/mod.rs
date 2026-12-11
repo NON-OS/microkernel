@@ -14,12 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The 8254 PIT driver: channel 0 system timer, channel 2 one-shots,
-//! speaker tones and TSC calibration, divisor conversions, tick-based
-//! sleeps, channel queries and statistics.
+//! The 8254 PIT driver: the channel 0 system timer, channel 2 one-shots,
+//! speaker shutdown on reset, divisor conversions, channel status and
+//! statistics.
 
 mod access;
-mod calibrate;
 mod channel;
 mod channel_state;
 mod command;
@@ -32,7 +31,6 @@ mod mode;
 mod oneshot;
 mod ports;
 mod query;
-mod sleep;
 mod speaker;
 mod state;
 mod stats;
@@ -40,7 +38,6 @@ mod system_control;
 mod timer;
 mod types;
 
-pub use calibrate::{calibrate_tsc, calibrate_tsc_accurate, calibrate_tsc_with_duration};
 pub use constants::{
     DEFAULT_FREQUENCY, MAX_DIVISOR, MAX_TIMER_FREQUENCY, MIN_DIVISOR, MIN_TIMER_FREQUENCY,
     PIT_FREQUENCY,
@@ -49,16 +46,10 @@ pub use conversion::{
     divisor_to_frequency, divisor_to_period_ns, frequency_error, frequency_to_divisor,
     period_us_to_divisor,
 };
-pub use init::{init, init_pit, init_with_frequency, is_initialized, reset};
+pub use init::{init, init_with_frequency, is_initialized, reset};
 pub use oneshot::{oneshot_delay_us, start_oneshot, wait_oneshot};
-pub use query::{
-    find_best_divisor, get_channel_config, get_statistics, is_output_high, max_frequency,
-    min_frequency, oscillator_frequency, read_count, read_status,
-};
-pub use sleep::{pit_sleep, pit_sleep_ms, pit_sleep_ticks, pit_sleep_us};
-pub use speaker::{beep, start_tone, stop_tone};
+pub use query::{get_statistics, read_status};
 pub use timer::{
-    elapsed_ms, elapsed_ns, get_system_timer_frequency, get_system_timer_ticks, init_system_timer,
-    init_system_timer_with_divisor, system_timer_tick,
+    elapsed_ms, elapsed_ns, init_system_timer, init_system_timer_with_divisor, system_timer_tick,
 };
 pub use types::{AccessMode, Channel, Mode, PitError, PitResult, PitStatistics};

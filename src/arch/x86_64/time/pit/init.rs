@@ -15,8 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! PIT init: `init` and `init_with_frequency` start the system timer once,
-//! `init_pit` ignores the result, and `reset` silences the speaker and
-//! clears the state of every channel.
+//! and `reset` silences the speaker and clears every channel state.
 
 use super::constants::DEFAULT_FREQUENCY;
 use super::speaker::disable_speaker;
@@ -37,10 +36,6 @@ pub fn init_with_frequency(frequency_hz: u32) -> PitResult<()> {
     init_system_timer(frequency_hz)?;
 
     Ok(())
-}
-
-pub fn init_pit(freq_hz: u32) {
-    let _ = init_with_frequency(freq_hz);
 }
 
 pub fn is_initialized() -> bool {
