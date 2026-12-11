@@ -44,11 +44,48 @@ theorem the_is_canonical_wrapper_is_its_method (a : Std.U64) :
 theorem the_selfref_l4_va_wrapper_is_its_method :
     selfref_l4_va = memory.layout.manager.address.selfref_l4_va := rfl
 
+/-! ### User and kernel halves of the address space
+
+The usercopy and mapping paths ask `in_user_space` before they accept an address
+from a caller. The theorems say the user half is exactly `[0, 2^47)`, the kernel
+half exactly `[2^64 - 2^47, 2^64)`, that no address is in both, and that
+`is_canonical` is exactly the union of the two: the 48-bit canonical forms. None
+of them fails. -/
+
+open memory.layout.constants.canonical
+
+theorem in_user_space_is_below_2_pow_47 (va : Std.U64) :
+    memory.layout.manager.address.in_user_space va = ok (decide (va.val < 2 ^ 47)) := by
+  simp only [memory.layout.manager.address.in_user_space, USER_TOP, CANONICAL_LOW_MAX]
+  by_cases h : va.val < 2 ^ 47 <;> simp [UScalar.le_equiv] <;> omega
+
+theorem in_kernel_space_is_top_2_pow_47 (va : Std.U64) :
+    memory.layout.manager.address.in_kernel_space va = ok (decide (2 ^ 64 - 2 ^ 47 ≤ va.val)) := by
+  simp only [memory.layout.manager.address.in_kernel_space, CANONICAL_HIGH_MIN]
+  by_cases h : 2 ^ 64 - 2 ^ 47 ≤ va.val <;> simp [UScalar.le_equiv] <;> omega
+
+theorem no_address_is_user_and_kernel (va : Std.U64) :
+    memory.layout.manager.address.in_user_space va = ok true → memory.layout.manager.address.in_kernel_space va = ok false := by
+  rw [in_user_space_is_below_2_pow_47, in_kernel_space_is_top_2_pow_47]
+  intro h
+  simp at h ⊢
+  omega
+
+theorem is_canonical_is_either_half (va : Std.U64) :
+    memory.layout.manager.address.is_canonical va = ok (decide (va.val < 2 ^ 47 ∨ 2 ^ 64 - 2 ^ 47 ≤ va.val)) := by
+  simp only [memory.layout.manager.address.is_canonical, in_user_space_is_below_2_pow_47, in_kernel_space_is_top_2_pow_47,
+    bind_tc_ok]
+  by_cases h : va.val < 140737488355328 <;> simp [h]
+
 /-! ### Axiom profile -/
 
 #print axioms NonosExtraction.MemoryLayoutManagerAddress.the_in_kernel_space_wrapper_is_its_method
 #print axioms NonosExtraction.MemoryLayoutManagerAddress.the_in_user_space_wrapper_is_its_method
 #print axioms NonosExtraction.MemoryLayoutManagerAddress.the_is_canonical_wrapper_is_its_method
 #print axioms NonosExtraction.MemoryLayoutManagerAddress.the_selfref_l4_va_wrapper_is_its_method
+#print axioms NonosExtraction.MemoryLayoutManagerAddress.in_user_space_is_below_2_pow_47
+#print axioms NonosExtraction.MemoryLayoutManagerAddress.in_kernel_space_is_top_2_pow_47
+#print axioms NonosExtraction.MemoryLayoutManagerAddress.no_address_is_user_and_kernel
+#print axioms NonosExtraction.MemoryLayoutManagerAddress.is_canonical_is_either_half
 
 end NonosExtraction.MemoryLayoutManagerAddress

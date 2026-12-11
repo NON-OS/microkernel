@@ -21,6 +21,7 @@ them take are stated once in NonosExtraction.Shapes.
 -/
 
 import NonosExtraction.MemoryPhysBitmapIndex
+import NonosExtraction.Bits
 
 open Aeneas Aeneas.Std Result
 open nonos_x_memory_phys_bitmap_index
@@ -38,9 +39,45 @@ theorem the_byte_of_wrapper_is_its_method (a : Std.Usize) :
 theorem the_bit_mask_wrapper_is_its_method (a : Std.Usize) :
     bit_mask a = memory.phys.bitmap.index.bit_mask a := rfl
 
+/-! ### The frame bitmap bit index
+
+`bit_test`, `bit_set` and `bit_clear` in `memory::phys::bitmap::bit_ops` compute
+the byte and the mask with these before they touch the bitmap. Frame `idx` is
+bit `idx % 8` of byte `idx / 8`: the mask has exactly that one bit set, so a set
+or clear of one frame never changes the bit of a neighbour. Neither ever fails. -/
+
+theorem byte_of_is_idx_div_8 (idx : Std.Usize) :
+    ∃ b : Std.Usize, memory.phys.bitmap.index.byte_of idx = ok b ∧ b.val = idx.val / 8 := by
+  unfold memory.phys.bitmap.index.byte_of
+  simp only [memory.phys.constants.pages.BITS_PER_BYTE]
+  obtain ⟨b, hb, hv⟩ := WP.spec_imp_exists (Usize.div_spec idx (y := 8#usize) (by simp))
+  exact ⟨b, hb, by simpa using hv⟩
+
+theorem bit_mask_is_one_bit_at_idx_mod_8 (idx : Std.Usize) :
+    ∃ m : Std.U8, memory.phys.bitmap.index.bit_mask idx = ok m ∧
+      m.val = 2 ^ (idx.val % 8) ∧ ∀ i, m.val.testBit i = decide (i = idx.val % 8) := by
+  unfold memory.phys.bitmap.index.bit_mask
+  have hs : (idx &&& 7#usize).val = idx.val % 8 := Bits.land_low_mask idx 7#usize 3 (by simp)
+  have h8 : (idx &&& 7#usize).val < 8 := by rw [hs]; exact Nat.mod_lt _ (by decide)
+  obtain ⟨m, hm, hv, -⟩ := WP.spec_imp_exists (U8.ShiftLeft_spec 1#u8 (idx &&& 7#usize) h8)
+  have hval : m.val = 2 ^ (idx.val % 8) := by
+    rw [hv, hs, Nat.shiftLeft_eq, show (1#u8 : Std.U8).val = 1 from rfl, one_mul]
+    have : 2 ^ (idx.val % 8) < U8.size := by
+      have := Nat.mod_lt idx.val (show 0 < 8 by decide)
+      have : 2 ^ (idx.val % 8) < 2 ^ 8 := Nat.pow_lt_pow_right (by decide) this
+      simpa [U8.size, U8.numBits] using this
+    exact Nat.mod_eq_of_lt this
+  refine ⟨m, by simp [lift, hm], hval, fun i => ?_⟩
+  rw [hval, Nat.testBit_two_pow]
+  by_cases h : idx.val % 8 = i
+  · simp [h]
+  · simp [h, Ne.symm h]
+
 /-! ### Axiom profile -/
 
 #print axioms NonosExtraction.MemoryPhysBitmapIndex.the_byte_of_wrapper_is_its_method
 #print axioms NonosExtraction.MemoryPhysBitmapIndex.the_bit_mask_wrapper_is_its_method
+#print axioms NonosExtraction.MemoryPhysBitmapIndex.byte_of_is_idx_div_8
+#print axioms NonosExtraction.MemoryPhysBitmapIndex.bit_mask_is_one_bit_at_idx_mod_8
 
 end NonosExtraction.MemoryPhysBitmapIndex
