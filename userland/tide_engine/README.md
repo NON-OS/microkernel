@@ -64,6 +64,16 @@ runs, threads and batches is, and holds on every prompt.
 Speed in this state, scalar kernels on 4 threads: prefill 30 to 40 tokens/s,
 decode 8.7 to 9.3 tokens/s.
 
+Llama, whose heads rotate adjacent pairs and whose Llama 3 files divide
+the angle of each pair by a `rope_freqs` factor: Llama-3.2-1B-Instruct Q8_0
+(`bartowski/Llama-3.2-1B-Instruct-GGUF`, 1321083008 bytes), the first
+prompt above in the chat template of Llama 3, 128 greedy tokens. Tide gives
+llama.cpp flash-attention tokens, all 128; the two attention of llama.cpp
+paths part from each other at token 51, and Tide from its plain path at
+the same token. Before Tide took Llama rotary layout it parted from
+both at the first token. This is the layout the R1 Llama 70B planner
+uses.
+
 Reproduce: `cargo build --release` in `userland/tide_bench`, then
 `tide-run MODEL 151644,872,198,... 64 4` prints the token ids.
 
