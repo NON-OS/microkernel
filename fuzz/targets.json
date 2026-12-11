@@ -202,6 +202,10 @@
       "target": "cdc_ecm_rx"
     },
     {
+      "crate": "userland/cdc_ecm_proofs",
+      "target": "cdc_ecm_notice"
+    },
+    {
       "crate": "userland/ax88179_proofs",
       "target": "ax88179_rx",
       "seed": true
