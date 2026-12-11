@@ -41,6 +41,15 @@ def run():
             ("file", "src/v.rs", None, None, None),
         ]
         assert sorted(got, key=str) == sorted(want, key=str), got
+        fenced = (
+            "````markdown\n"
+            "```\n`src/w.rs:1`\n```\n"
+            "~~~~\n`src/w.rs:2`\n~~~~\n"
+            "````python\n`src/w.rs:3`\n"
+            "`````\n`src/v.rs:2`\n"
+        )
+        outside = page_cites(root, "docs/p.md", fenced, {"src", "docs"})
+        assert [(c.path, c.first) for c in outside] == [("src/v.rs", 2)]
         assert symbol_of("pub fn open_vault(x: u32) {}") == "open_vault"
         assert symbol_of("theorem step_safe : x = x := rfl") == "step_safe"
         assert find(CODE.split("\n"), "LIMIT", 1) == 3

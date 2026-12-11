@@ -20,7 +20,7 @@ citation.
 import os
 import re
 
-FENCE = re.compile(r"^\s*(```|~~~)")
+FENCE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
 LINK = re.compile(r"\[((?:[^\[\]]|\[[^\]]*\])*)\]\(([^)\s]+)(?:\s+\"([^\"]*)\")?\)")
 TICK = re.compile(r"`([A-Za-z0-9_][A-Za-z0-9_./+-]*\.[A-Za-z0-9]+)(?::(\d+)(?:-(\d+))?)?`")
 LINES = re.compile(r"^L(\d+)(?:-L?(\d+))?$")
@@ -53,16 +53,29 @@ def repo_path(root, page, target):
     return None if rel.startswith("..") else rel
 
 
+def prose_lines(text):
+    """Yield numbered lines outside fenced code blocks."""
+    opened = ""
+    for n, line in enumerate(text.split("\n"), 1):
+        match = FENCE.match(line)
+        if opened:
+            if match:
+                marker, tail = match.groups()
+                if marker[0] == opened[0] and len(marker) >= len(opened) and not tail.strip():
+                    opened = ""
+            continue
+        if match:
+            marker, tail = match.groups()
+            if marker[0] == "~" or "`" not in tail:
+                opened = marker
+                continue
+        yield n, line
+
+
 def page_cites(root, page, text, tops):
     """Every citation on a page, in order."""
     out = []
-    fenced = False
-    for n, line in enumerate(text.split("\n"), 1):
-        if FENCE.match(line):
-            fenced = not fenced
-            continue
-        if fenced:
-            continue
+    for n, line in prose_lines(text):
         spans = []
         for m in LINK.finditer(line):
             spans.append(m.span())
