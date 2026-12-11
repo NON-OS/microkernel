@@ -21,7 +21,6 @@
  * already released or bits already cleared. The shelf of the kernel, mounted.
  */
 
-#[allow(dead_code)]
 #[path = "../../../../src/capabilities/undelivered/shelf.rs"]
 pub mod shelf;
 #[cfg(test)]
