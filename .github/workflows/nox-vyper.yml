@@ -55,6 +55,11 @@ jobs:
           forge build --no-lint
       - name: The symbolic suite's bytecode matches the pinned compiler
         run: python3 -I tools/gen_bytecode.py --check
+      - name: Halmos checks of the compiled bytecode
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/venv/bin/pip" install halmos==0.3.3
+          tools/run_halmos.sh
       - name: No privileged or upgrade function
         run: python3 -I tools/check_no_privilege.py src/*.vy
       - name: Every external that reaches an external call is non-reentrant
