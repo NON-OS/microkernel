@@ -19,15 +19,13 @@
 
 use alloc::vec;
 
-use nonos_libc::{slice::bytes::proc_stat_into, mk_syscall_raw, ProcStatEntry, ProcStatHeader};
+use nonos_libc::{slice::bytes::proc_stat_into, mk_thread_group, ProcStatEntry, ProcStatHeader};
 
 use crate::focus::{may_take, Asker, Holder};
 use crate::state::Context;
 
 use super::shell_pid::shell_pid;
 
-/// MkThreadGroup: a thread process, or the pid of a process.
-const THREAD_GROUP: i64 = u32::from_le_bytes(*b"MTGR") as i64;
 /// The most processes one read of the table returns.
 const MAX_PROCS: usize = 256;
 const HEADER_LEN: usize = core::mem::size_of::<ProcStatHeader>();
@@ -38,7 +36,7 @@ pub(crate) fn group_of(pid: u32) -> Option<u32> {
     if pid == 0 {
         return None;
     }
-    let g = mk_syscall_raw(THREAD_GROUP, [u64::from(pid), 0, 0, 0, 0, 0]);
+    let g = mk_thread_group(pid);
     u32::try_from(g).ok().filter(|g| *g != 0)
 }
 
