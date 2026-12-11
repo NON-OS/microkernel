@@ -17,8 +17,9 @@
 //! The review of a payment, read from the network without stopping the window.
 //! The checks of the form run at the press; the nonce, the fee, the node gas
 //! estimate and the recent blocks' fees then come in one batched request on
-//! one connection. The review shows only once
-//! all three are in and the payment still adds up. A staking transaction
+//! one connection, with the code of a pinned contract the transaction goes
+//! to (review_gate.rs). The review shows only once all are in, the code is
+//! the pinned one, and the payment still adds up. A staking transaction
 //! is reviewed the same way, on the stake screen.
 
 use alloc::vec::Vec;
@@ -59,12 +60,13 @@ fn begin(state: &mut State, plan: Plan) -> Result<(), &'static str> {
     }
     let gas =
         rpc::request_estimate_gas(&state.acct.address, &plan.to, plan.value, &plan.data, ID_GAS);
-    let parts: [Vec<u8>; 4] = [
+    let mut parts: Vec<Vec<u8>> = alloc::vec![
         rpc::request_nonce(&state.acct.address, ID_NONCE),
         rpc::request_fee(ID_FEE),
         gas,
         rpc::request_fee_history(ID_HISTORY),
     ];
+    parts.extend(super::review_gate::gate_reads(plan.chain_id, &plan.to));
     let refs: Vec<&[u8]> = parts.iter().map(Vec::as_slice).collect();
     let body = rpc::request_batch(&refs);
     super::action::claim_network(state);

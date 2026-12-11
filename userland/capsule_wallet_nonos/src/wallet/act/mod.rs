@@ -32,6 +32,7 @@ mod broadcast_record;
 mod broadcast_show;
 mod review;
 mod review_finish;
+mod review_gate;
 mod review_refuse;
 mod step;
 

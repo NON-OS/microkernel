@@ -58,7 +58,11 @@ pub(super) fn finish(state: &mut State, plan: Plan, ended: Ended) {
     if let Err(why) = taken {
         return refuse(state, core::str::from_utf8(why).unwrap_or(NO_ANSWER));
     }
-    match crate::wallet::send::finish(state, plan, field(ID_GAS)) {
+    let (chain, to) = (plan.chain_id, plan.to);
+    let draft = super::review_gate::gated(chain, &to, &resp, keccak, || {
+        crate::wallet::send::finish(state, plan, field(ID_GAS))
+    });
+    match draft {
         Ok(d) if purpose == Purpose::Pay => {
             state.send.draft = Some(d);
             state.send.stage = STAGE_REVIEW;
@@ -72,4 +76,14 @@ pub(super) fn finish(state: &mut State, plan: Plan, ended: Ended) {
         }
         Err(why) => refuse(state, why),
     }
+}
+
+/* The crypto service keccak; a hash it did not give is all zero, which
+ * matches no pin. */
+fn keccak(data: &[u8]) -> [u8; 32] {
+    let mut out = [0u8; 32];
+    if nonos_libc::keccak256_into(data, &mut out) != 32 {
+        out = [0u8; 32];
+    }
+    out
 }
