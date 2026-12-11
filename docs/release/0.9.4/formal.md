@@ -8,14 +8,14 @@ with the theorem beside it. Roadmap: [formal.md](../../roadmap/formal.md),
 | Row | Gate | Area | Status |
 |---|---|---|---|
 | F-1 | proof holes at 0 (21 today, each trusted and stated: inline assembly, model-specific registers, raw pointers, linker symbols; `verification/extraction/holes.md`, held by `tools/ratchets/proof_holes.py`) | kernel | open |
-| F-2 | 0 sorry, 0 admit, no axiom beyond Lean three in a claimed theorem (S4) | kernel | open |
+| F-2 | 0 sorry, 0 admit, no axiom beyond the three of Lean in a claimed theorem (S4) | kernel | open |
 | F-3 | the extraction refuses a module with a hole (`tools/extraction/regen.py` stops on `holes.refusal` before it writes or compares a file; the ratchet holds the 21 listed) | kernel | built |
 | F-4 | the scoreboard in every report: holes, functions tied to the model, functions refined | kernel | built |
 | F-5 | M1: the full abstract specification | kernel | open |
 | F-6 | M2: the whole capability core refined to the specification, Revoke and IPC included | kernel | open |
 | F-7 | M3: integrity and confinement over the refined core | kernel | open |
 | F-8 | M4: multicore | kernel | open |
-| F-9 | M5: the boot chain and admission | kernel | open |
+| F-9 | M5: the boot chain and admission. A bounded slice in two parts. The signed chain as the nonos-sign verifier checks it, the one verify.nonos.software and the offline tools use (`formal/Formal/Boot/Admit.lean`, `AdmitChecks.lean`, `AdmitRun.lean`): over every reachable state, re-checked against the policy and time in force, each admitted capsule has a manifest naming its certificate, verifies under both Ed25519 and ML-DSA-65 (trust anchor over the certificate, an unrevoked certificate key over the manifest), has a certificate not revoked and inside its window, and asks only caps under its ceiling; with either scheme unforgeable the key holders signed (EUF-CMA, idealized: the theorems hold except with the forgery advantage of the scheme; one scheme holding is enough, the hybrid). Capsule spawn in the kernel (`Spawn.lean`, the preflight of `capsule_spawn/runner`): each running capsule passed that chain, runs the image its signed payload hash names, was installed caps inside its declared caps, its certificate ceiling and the image ceiling, and its v5 trailer opens its own context at its slot under the kernel root, so two capsules at one slot run images that measure the same. The kernel verifier and nonos-sign are separate code held to one model, not to each other. Not proved of the Rust code; the decoders, the measurement and the schemes themselves (F-11) are out of scope | kernel | partial |
 | F-10 | M6: DMA through the IOMMU and user memory. A bounded slice: the DMA grants of the broker as a model (`formal/Formal/Cap/DmaGrant.lean`, `DmaGrantRun.lean`); over every reachable state no frame a device reaches is free, a device reaches only frames of its own grant or quarantined ones, each under the claim it holds now, a device with no claim reaches nothing, and quarantine is never lifted. Not proved of the Rust code; the surface imports of user memory and the remapping hardware are out of scope | kernel | partial |
 | F-11 | M7: Ed25519 and ML-DSA-65 verification | kernel | open |
 | F-12 | M8: the compiler assumption stated per theorem | kernel | open |
