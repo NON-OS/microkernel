@@ -24,5 +24,5 @@ extern crate alloc;
 pub mod render;
 pub mod world;
 
-pub use render::{render, Frame};
+pub use render::{render, Frame, Renderer};
 pub use world::City;

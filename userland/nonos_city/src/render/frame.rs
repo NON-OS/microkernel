@@ -17,10 +17,10 @@
 //! `stride`, and the clipped spans everything else is built from.
 
 pub struct Frame<'a> {
-    px: &'a mut [u32],
-    stride: usize,
-    w: i32,
-    h: i32,
+    pub(super) px: &'a mut [u32],
+    pub(super) stride: usize,
+    pub(super) w: i32,
+    pub(super) h: i32,
 }
 
 /// Mixes `src` over `dst` with `alpha` of 256.
@@ -97,14 +97,6 @@ impl<'a> Frame<'a> {
     pub fn rect(&mut self, x: i32, y: i32, w: i32, h: i32, c: u32) {
         for row in y..y + h {
             self.hspan(row, x, x + w, c);
-        }
-    }
-
-    /// Scales every pixel by `num` of 256: the city in a brownout.
-    pub fn dim(&mut self, num: u32) {
-        for y in 0..self.h as usize {
-            let row = &mut self.px[y * self.stride..y * self.stride + self.w as usize];
-            row.iter_mut().for_each(|p| *p = shade(*p, num));
         }
     }
 }

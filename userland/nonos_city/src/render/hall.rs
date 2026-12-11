@@ -13,79 +13,90 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The town hall, where the owner decides: the hall itself, a sealed pillar
-//! for each approved suite and an ember one for each refused, the treasury
-//! as a stack as tall as what was earned, and idle agents waiting outside.
+//! The town hall, where the owner decides: a colonnaded hall on a stepped
+//! podium under a dome. Its grounds are hall_grounds.rs.
 
-use super::figure::figure;
-use super::frame::{shade, Frame};
+use super::facade::{Blank, Facade, Pane};
+use super::frame::{mix, Frame};
 use super::iso::Camera;
+use super::light::{face, LEFT, RIGHT, ROOF};
 use super::palette::*;
-use super::prism::{prism, Blank, Prism};
+use super::prism::{prism, Prism};
+use super::shadow::cast;
+use super::shapes::{dome, drum};
 use crate::world::layout::{block_origin, HALL_BLOCK};
 use crate::world::City;
 
-pub const PILLARS: u32 = 6;
+/// Columns and the shadowed recesses between them, the full height.
+struct Colonnade(i32);
 
-/// A plain box at a plot of a landmark block.
-pub fn block_box(
-    f: &mut Frame,
-    cam: &Camera,
-    block: u32,
-    plot: (i32, i32),
-    a: i32,
-    h: i32,
-    c: u32,
-) {
-    let (bx, by) = block_origin(block);
-    let (cx, cy) = cam.centre(bx + plot.0, by + plot.1);
-    let p = Prism { cx, cy, a, h, top: c, left: shade(c, 190), right: shade(c, 140) };
-    prism(f, &p, &Blank);
+impl Facade for Colonnade {
+    fn floor_px(&self) -> i32 {
+        self.0
+    }
+
+    fn window(&self, right: bool, _: i32, _: i32) -> Option<Pane> {
+        let deep = if right { 0xFF2A_2630 } else { 0xFF3C_3644 };
+        Some(Pane { c: deep, lit: false })
+    }
 }
 
-/// Bits needed to write `v`: the height of the treasury grows by doublings.
-fn bits(v: u128) -> i32 {
-    (128 - v.leading_zeros()) as i32
+fn centre(cam: &Camera) -> (i32, i32) {
+    let (bx, by) = block_origin(HALL_BLOCK);
+    cam.centre(bx + 3, by + 3)
+}
+
+pub fn shadows(f: &mut Frame, cam: &Camera) {
+    let (cx, cy) = centre(cam);
+    cast(f, cx, cy, cam.hw * 5 / 2, cam.hw * 3);
 }
 
 pub fn draw(f: &mut Frame, cam: &Camera, city: &City, now: u64) {
     let hw = cam.hw;
-    let h = &city.hall;
-    for i in 0..h.approvals.min(PILLARS) {
-        block_box(f, cam, HALL_BLOCK, (1, i as i32), hw / 3, hw, SEALED);
-    }
-    for i in 0..h.rejections.min(PILLARS) {
-        block_box(f, cam, HALL_BLOCK, (i as i32, 1), hw / 3, hw, EMBER);
-    }
-    block_box(f, cam, HALL_BLOCK, (3, 3), hw * 2, hw * 2, HALL);
-    for (k, step) in [(0, 0), (1, hw / 3), (2, hw * 2 / 3)] {
-        let (bx, by) = block_origin(HALL_BLOCK);
-        let (cx, cy) = cam.centre(bx + 3, by + 3);
-        let a = hw - k * hw / 4;
+    let (cx, cy) = centre(cam);
+    let step = (hw / 4).max(1);
+    let stone = mix(HALL, 0xFF60_5850, 90);
+    for (k, a) in [(0, hw * 5 / 2), (1, hw * 9 / 4)] {
         let p = Prism {
             cx,
-            cy: cy - hw * 2 - step,
+            cy: cy - k * step,
             a,
-            h: hw / 3,
-            top: HALL,
-            left: shade(HALL, 210),
-            right: shade(HALL, 170),
+            h: step,
+            top: face(stone, ROOF),
+            left: face(stone, LEFT),
+            right: face(stone, RIGHT),
         };
         prism(f, &p, &Blank);
     }
-    let held = bits(h.earned.saturating_sub(h.spent)) * hw / 16;
-    if held > 0 {
-        block_box(f, cam, HALL_BLOCK, (5, 5), hw / 2, held, PLANT_GLOW);
-    }
-    if h.escrowed > 0 {
-        block_box(f, cam, HALL_BLOCK, (5, 4), hw / 2, bits(h.escrowed) * hw / 16, SEALED);
-    }
-    let idle = city.agents.iter().filter(|a| a.building.is_none() || a.halted);
-    for (n, a) in idle.enumerate() {
-        let (bx, by) = block_origin(HALL_BLOCK);
-        let (x, y) = cam.centre(bx + (n as i32 % 6) + 1, by + 6);
-        let sway = ((now / 400 + n as u64) % 3) as i32 - 1;
-        let c = if a.halted { shade(agent(a.id), 110) } else { agent(a.id) };
-        figure(f, x + sway, y, hw, c);
-    }
+    let floor = cy - 2 * step;
+    let body_h = hw * 3 / 2;
+    let body = Prism {
+        cx,
+        cy: floor,
+        a: hw * 2,
+        h: body_h,
+        top: face(HALL, ROOF),
+        left: face(HALL, LEFT),
+        right: face(HALL, RIGHT),
+    };
+    prism(f, &body, &Colonnade(body_h));
+    let cornice = Prism {
+        cx,
+        cy: floor - body_h,
+        a: hw * 17 / 8,
+        h: step,
+        top: face(HALL, ROOF),
+        left: face(HALL, 230),
+        right: face(HALL, 170),
+    };
+    prism(f, &cornice, &Blank);
+    let roof = floor - body_h - step - hw / 2;
+    drum(f, cx, roof, hw, hw / 2, face(HALL, LEFT), face(HALL, ROOF));
+    dome(f, cx, roof - hw / 2, hw, mix(0xFF6A_8C9A, SEALED, 40));
+    let top = roof - hw / 2 - hw * 7 / 8;
+    f.vspan(cx, top - hw / 2, top + 1, GOLD);
+    f.glow(cx, top - hw / 2, (hw / 4).max(2), GOLD, 200, 256);
+    super::hall_grounds::obelisks(f, cam, city);
+    super::hall_grounds::vault(f, cam, city);
+    super::hall_grounds::waiting(f, cam, city, now);
 }

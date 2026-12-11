@@ -19,7 +19,7 @@
 use crate::world::layout::{block_origin, BLOCK};
 
 /// Half the width of a tile in pixels, from the closest zoom to the farthest.
-pub const ZOOMS: [i32; 7] = [16, 12, 8, 6, 4, 3, 2];
+pub const ZOOMS: [i32; 12] = [24, 20, 18, 16, 14, 12, 10, 8, 6, 4, 3, 2];
 /// Room left above the city for its tallest towers, in half-tile widths.
 const HEADROOM: i32 = 6;
 

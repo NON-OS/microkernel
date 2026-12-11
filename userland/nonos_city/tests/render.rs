@@ -16,9 +16,10 @@
 //! The parts of the renderer: colour mixing, the camera fit, and the shapes
 //! everything is built of.
 
+use nonos_city::render::facade::Blank;
 use nonos_city::render::frame::{mix, shade};
 use nonos_city::render::iso::{Camera, ZOOMS};
-use nonos_city::render::prism::{diamond, prism, Blank, Prism};
+use nonos_city::render::prism::{diamond, prism, Prism};
 use nonos_city::Frame;
 
 fn canvas(w: u32, h: u32) -> Vec<u32> {
@@ -75,7 +76,7 @@ fn a_prism_shows_its_roof_above_its_two_walls() {
     prism(&mut f, &p, &Blank);
     let at = |x: u32, y: u32| px[(y * w + x) as usize];
     assert_eq!(at(32, 28), 0xFF00_00FF, "roof");
-    assert_eq!(at(26, 45), 0xFF00_FF00, "left wall");
-    assert_eq!(at(38, 45), 0xFFFF_0000, "right wall");
+    assert_eq!(at(26, 40), 0xFF00_FF00, "left wall");
+    assert_eq!(at(38, 40), 0xFFFF_0000, "right wall");
     assert_eq!(at(32, 60), 0xFF00_0000, "nothing below the footprint");
 }

@@ -13,34 +13,42 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The kernel quarter: a house for each capsule the kernel runs, ember for
-//! one it ended, and the invisible wall around the quarter that a refused
-//! call strikes with a spark.
+//! The kernel quarter: a pod for each capsule the kernel runs, its roof
+//! lit cyan and its light on the ground; an ember ruin for one it ended;
+//! and the invisible wall round the quarter, seen only where a refused
+//! call strikes it, as a spark and rings running out across the field.
 
+use alloc::vec::Vec;
+
+use super::boxes::block_box;
 use super::frame::Frame;
-use super::hall::block_box;
 use super::iso::Camera;
 use super::palette::*;
 use crate::world::layout::{block_origin, plot_wrapped, KERNEL_BLOCK, PLOTS};
 use crate::world::{City, Spark};
 
-/// How long a spark burns, and how long the house of an ended capsule stands.
+/// How long a spark burns, and how long the ruin of an ended capsule stands.
 pub const SPARK_MS: u64 = 2000;
 pub const RUIN_MS: u64 = 5000;
+const POD: u32 = 0xFF3A_4A5C;
 
 pub fn draw(f: &mut Frame, cam: &Camera, city: &City, now: u64) {
     let hw = cam.hw;
     for c in &city.capsules {
-        let colour = match c.exited_ms {
-            None => KERNEL,
-            Some(t) if c.killed && now.saturating_sub(t) < RUIN_MS => EMBER,
+        let (body, light) = match c.exited_ms {
+            None => (POD, KERNEL),
+            Some(t) if c.killed && now.saturating_sub(t) < RUIN_MS => (0xFF3A_2A28, EMBER),
             Some(_) => continue,
         };
-        block_box(f, cam, KERNEL_BLOCK, plot_wrapped(c.plot), hw / 2, hw / 2, colour);
+        let (bx, by) = block_origin(KERNEL_BLOCK);
+        let (gx, gy) = cam.centre(bx + plot_wrapped(c.plot).0, by + plot_wrapped(c.plot).1);
+        f.glow(gx, gy, hw, light, 70, 128);
+        let p = block_box(f, cam, KERNEL_BLOCK, plot_wrapped(c.plot), hw / 2, hw / 2 + 2, body);
+        f.glow(p.cx, p.cy - p.h, hw / 3 + 1, light, 220, 160);
     }
 }
 
-/// Where a spark strikes: on the wall beside the house of its capsule, or for a
+/// Where a spark strikes: on the wall beside the pod of its capsule, or, for a
 /// box refusals, at the near corner of the quarter.
 fn strike(cam: &Camera, city: &City, s: &Spark) -> (i32, i32) {
     let (bx, by) = block_origin(KERNEL_BLOCK);
@@ -54,29 +62,46 @@ fn strike(cam: &Camera, city: &City, s: &Spark) -> (i32, i32) {
 
 /// The sparks still burning and, while any burns, the wall they show.
 pub fn sparks(f: &mut Frame, cam: &Camera, city: &City, now: u64) {
-    let live: alloc::vec::Vec<&Spark> =
+    let live: Vec<&Spark> =
         city.sparks.iter().filter(|s| now >= s.t_ms && now - s.t_ms < SPARK_MS).collect();
     if live.is_empty() {
         return;
     }
-    wall(f, cam);
+    wall(f, cam, live.len() as u32);
     for s in live {
         let age = (now - s.t_ms) as i32;
-        let alpha = (256 - age * 256 / SPARK_MS as i32) as u32;
+        let left = (SPARK_MS as i32 - age) as u32 * 256 / SPARK_MS as u32;
         let (x, y) = strike(cam, city, s);
         let c = if s.killed { EMBER } else { SPARK };
-        let reach = 2 + (32 - s.weight.leading_zeros()) as i32 + age * cam.hw / SPARK_MS as i32;
-        for d in 0..reach {
-            let fade = alpha * (reach - d) as u32 / reach as u32;
-            for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1)] {
-                f.blend(x + dx * d, y + dy * d / 2, c, fade);
+        let ripple = 2 + age * cam.hw * 2 / SPARK_MS as i32;
+        for k in 0..3 {
+            let r = ripple - k * cam.hw / 2;
+            if r > 1 {
+                ellipse(f, x, y, r, c, left / (k as u32 + 2));
+            }
+        }
+        let size = 2 + (32 - s.weight.leading_zeros()) as i32;
+        f.glow(x, y, size * 2 + cam.hw / 2, c, left, 256);
+        for d in 0..size * 2 {
+            let fade = left * (size * 2 - d) as u32 / (size * 2) as u32;
+            for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+                f.add_px(x + dx * d, y + dy * d, 0xFFFF_FFFF, fade);
             }
         }
     }
 }
 
-/// The boundary of the quarter as a faint shimmer, shown only when struck.
-fn wall(f: &mut Frame, cam: &Camera) {
+/// An upright ellipse outline, as a ring of the field seen edge-on.
+fn ellipse(f: &mut Frame, cx: i32, cy: i32, r: i32, c: u32, alpha: u32) {
+    let steps = r * 8;
+    for i in 0..steps {
+        let (s, co) = super::shapes::unit_circle(i, steps);
+        f.add_px(cx + co * r / 1024, cy + s * r / 2048, c, alpha);
+    }
+}
+
+/// The field round the quarter, faint, brighter for each spark burning.
+fn wall(f: &mut Frame, cam: &Camera, burning: u32) {
     let (bx, by) = block_origin(KERNEL_BLOCK);
     let n = PLOTS;
     let corners = [
@@ -85,15 +110,14 @@ fn wall(f: &mut Frame, cam: &Camera) {
         cam.corner(bx + n, by + n),
         cam.corner(bx, by + n),
     ];
+    let strength = (24 + burning * 8).min(80) as i32;
     for i in 0..4 {
-        let (x0, y0) = corners[i];
-        let (x1, y1) = corners[(i + 1) % 4];
+        let ((x0, y0), (x1, y1)) = (corners[i], corners[(i + 1) % 4]);
         let steps = (x1 - x0).abs().max(1);
         for k in 0..=steps {
-            let x = x0 + (x1 - x0) * k / steps;
-            let y = y0 + (y1 - y0) * k / steps;
-            for up in 0..cam.hw {
-                f.blend(x, y - up, KERNEL, (40 - up * 40 / cam.hw) as u32);
+            let (x, y) = (x0 + (x1 - x0) * k / steps, y0 + (y1 - y0) * k / steps);
+            for up in 0..cam.hw * 2 {
+                f.add_px(x, y - up, KERNEL, (strength - up * strength / (cam.hw * 2)) as u32);
             }
         }
     }

@@ -17,20 +17,35 @@
 //! any ARGB frame.
 
 mod agora;
+mod boxes;
 pub mod building;
+mod cached;
 mod damage;
+pub mod facade;
 mod figure;
 pub mod frame;
-pub mod ground;
+mod frame_rows;
 mod hall;
+mod hall_grounds;
 mod harbour;
 pub mod iso;
 pub mod kernel;
+pub mod light;
+pub mod material;
 pub mod palette;
 pub mod plant;
+mod plinth;
+mod poly;
 pub mod prism;
+mod scaffold;
 mod scene;
+mod shadow;
+pub mod shapes;
+mod sky;
+mod tower;
+mod water;
 
+pub use cached::Renderer;
 pub use frame::Frame;
 pub use iso::Camera;
 pub use scene::{render, BROWNOUT_LIGHT};

@@ -13,14 +13,18 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! A person: an agent on scaffolding, a visitor in the Agora, an idle
-//! worker at the Hall. A head and a body in the colour of the agent, sized to
-//! the zoom, standing with its feet at (x, y).
+//! A person, sized to the zoom: legs, a body in their colour lit from the
+//! left, and a head, standing with their feet at (x, y).
 
-use super::frame::Frame;
+use super::frame::{mix, Frame};
 
 pub fn figure(f: &mut Frame, x: i32, y: i32, hw: i32, c: u32) {
-    let body = (hw / 4).max(2);
-    f.rect(x, y - body, 2, body, c);
-    f.rect(x, y - body - 3, 2, 2, c);
+    let s = (hw / 8).max(1);
+    let legs = s * 2;
+    let body = s * 3;
+    f.rect(x, y - legs, s, legs, 0xFF1C_1E28);
+    f.rect(x + s, y - legs, s, legs, 0xFF24_2632);
+    f.rect(x, y - legs - body, s, body, c);
+    f.rect(x + s, y - legs - body, s, body, mix(c, 0xFF00_0000, 90));
+    f.rect(x, y - legs - body - s * 2, s * 2, s * 2 - (s > 1) as i32, 0xFFE8_C8A8);
 }

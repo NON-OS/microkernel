@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A box standing on a diamond footprint, drawn one column at a time: each
-//! column is a span of roof and a span of wall, and a wall pixel may be a
-//! window the facade decides.
+//! column is a span of roof and a span of wall. The far edge of the roof takes a
+//! rim of light, the near corner an edge of it, the wall foot the dark of
+//! the ground it meets, and a wall pixel may be a window the facade decides.
 
-use super::frame::Frame;
-
-/// Pixels between window columns on a wall, and the width of a window.
-pub const WINDOW_PITCH: i32 = 4;
+use super::facade::{Facade, WINDOW_PITCH};
+use super::frame::{mix, Frame};
+use super::light::add;
 
 #[derive(Debug, Clone, Copy)]
 pub struct Prism {
@@ -36,26 +36,6 @@ pub struct Prism {
     pub right: u32,
 }
 
-/// What a wall shows at a window: `col` counts windows from the wall
-/// near corner, `floor` from the roof down. None draws plain wall.
-pub trait Facade {
-    /// Pixels per floor; under 3 the walls are drawn without windows.
-    fn floor_px(&self) -> i32;
-    fn window(&self, right: bool, col: i32, floor: i32) -> Option<u32>;
-}
-
-pub struct Blank;
-
-impl Facade for Blank {
-    fn floor_px(&self) -> i32 {
-        0
-    }
-
-    fn window(&self, _: bool, _: i32, _: i32) -> Option<u32> {
-        None
-    }
-}
-
 /// The screen row of the near edge of the roof above column offset `dx`.
 pub fn eave(p: &Prism, dx: i32) -> i32 {
     p.cy - p.h + p.a / 2 - dx.abs() / 2
@@ -64,6 +44,8 @@ pub fn eave(p: &Prism, dx: i32) -> i32 {
 pub fn prism(f: &mut Frame, p: &Prism, facade: &impl Facade) {
     let fp = facade.floor_px();
     let b = p.a / 2;
+    let ao = (p.a / 2).clamp(1, 10).min(p.h.max(1));
+    let rim = add(p.top, 0xFFFF_FFFF, 40);
     for dx in -p.a..p.a {
         let x = p.cx + dx;
         let half = dx.abs() / 2;
@@ -71,23 +53,28 @@ pub fn prism(f: &mut Frame, p: &Prism, facade: &impl Facade) {
         let wall_top = p.cy - p.h + b - half;
         let wall_end = p.cy + b - half;
         f.vspan(x, roof_top, wall_top, p.top);
+        f.put(x, roof_top, rim);
         let right = dx >= 0;
-        let wall = if right { p.right } else { p.left };
-        f.vspan(x, wall_top, wall_end, wall);
+        let mut wall = if right { p.right } else { p.left };
+        if dx == -1 {
+            wall = mix(wall, p.top, 90);
+        }
+        f.vspan(x, wall_top, wall_end - ao, wall);
+        for k in 0..ao {
+            f.put(x, wall_end - ao + k, mix(wall, 0xFF05_0710, (k + 1) as u32 * 110 / ao as u32));
+        }
         let fx = if right { dx } else { dx + p.a };
         if fp < 3 || fx % WINDOW_PITCH == 0 || fx % WINDOW_PITCH == WINDOW_PITCH - 1 {
             continue;
         }
-        let col = fx / WINDOW_PITCH;
-        for y in wall_top..wall_end {
-            let r = y - wall_top;
-            if r % fp == 0 || r % fp == fp - 1 {
-                continue;
-            }
-            if let Some(c) = facade.window(right, col, r / fp) {
-                f.put(x, y, c);
-            }
-        }
+        super::facade::windows(
+            f,
+            facade,
+            (x, right, fx / WINDOW_PITCH),
+            wall_top,
+            wall_end - ao / 2,
+            fp,
+        );
     }
 }
 
