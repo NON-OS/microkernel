@@ -65,9 +65,11 @@ pub fn stdin_read(buf: &mut [u8]) -> i64 {
     call(N_MK_STDIN_READ, [buf.as_mut_ptr() as u64, buf.len() as u64, 0, 0, 0, 0])
 }
 
-/// The arguments of this process, into `buf`.
+/// The arguments of this process, into `buf`; an empty `buf` passes address 0,
+/// as the length probe always has, so the kernel only says the length.
 pub fn args_into(buf: &mut [u8]) -> i64 {
-    call(N_MK_ARGS, [buf.as_mut_ptr() as u64, buf.len() as u64, 0, 0, 0, 0])
+    let at = if buf.is_empty() { 0 } else { buf.as_mut_ptr() as u64 };
+    call(N_MK_ARGS, [at, buf.len() as u64, 0, 0, 0, 0])
 }
 
 /// One diagnostic line on the boot serial; empty is refused.

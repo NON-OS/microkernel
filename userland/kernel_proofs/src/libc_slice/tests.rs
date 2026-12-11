@@ -47,6 +47,8 @@ fn each_buffer_goes_with_its_own_length() {
     assert_eq!(last(), (N_MK_STDIN_READ, [p(&b), 4, 0, 0, 0, 0]));
     args_into(&mut b);
     assert_eq!(last(), (N_MK_ARGS, [p(&b), 33, 0, 0, 0, 0]));
+    args_into(&mut []);
+    assert_eq!(last(), (N_MK_ARGS, [0; 6]), "the probe passes address 0");
     store_read(9, &mut b[..32]);
     assert_eq!(last(), (N_MK_STORE_READ, [9, p(&b), 32, 0, 0, 0]));
     store_write(10, &b[..16]);

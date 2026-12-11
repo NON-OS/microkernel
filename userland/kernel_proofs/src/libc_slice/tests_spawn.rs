@@ -57,5 +57,6 @@ fn empty_files_and_args_are_passed_as_empty() {
     proc_spawn(&p, 0, &[], 0);
     let r = read();
     assert_eq!([48, 52, 56, 60, 64].map(|o| u32_at(&r, o)), [0; 5]);
+    assert_eq!([0, 8, 16, 24, 40].map(|o| u64_at(&r, o)), [0; 5], "empty goes as address 0");
     read_arg0(0);
 }

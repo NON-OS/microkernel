@@ -43,6 +43,15 @@ pub struct Request {
     pub last: u32,
 }
 
+/// An empty slice goes as address 0, as the requests built by hand did.
+fn addr(s: &[u8]) -> u64 {
+    if s.is_empty() {
+        0
+    } else {
+        s.as_ptr() as u64
+    }
+}
+
 fn len(s: &[u8]) -> Option<u32> {
     u32::try_from(s.len()).ok()
 }
@@ -50,9 +59,9 @@ fn len(s: &[u8]) -> Option<u32> {
 fn request(p: &Signed<'_>, caps: u64, args: &[u8], last: u32) -> Option<Request> {
     let files = [p.elf, p.cert, p.manifest, p.trailer];
     Some(Request {
-        ptrs: files.map(|f| f.as_ptr() as u64),
+        ptrs: files.map(addr),
         requested_caps: caps,
-        args_ptr: args.as_ptr() as u64,
+        args_ptr: addr(args),
         lens: [len(p.elf)?, len(p.cert)?, len(p.manifest)?, len(p.trailer)?],
         args_len: len(args)?,
         last,
