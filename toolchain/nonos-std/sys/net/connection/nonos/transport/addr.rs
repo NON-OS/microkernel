@@ -41,3 +41,13 @@ pub(crate) fn endpoint(handle: u32, ip: [u8; 4], port: u16) -> [u8; 10] {
 pub(crate) fn unspecified() -> SocketAddr {
     SocketAddr::V4(SocketAddrV4::new(Ipv4Addr::new(0, 0, 0, 0), 0))
 }
+
+/// The peer an ACCEPT answer names after the handle, the IPv4 address then
+/// its port, little endian (NKA-2026-143); unspecified when the answer is
+/// the handle alone, as an older net.sockets gives it.
+pub(crate) fn accepted_peer(rx: &[u8]) -> SocketAddr {
+    rx.get(super::BODY + 4..super::BODY + 10).map_or_else(unspecified, |p| {
+        let ip = Ipv4Addr::new(p[0], p[1], p[2], p[3]);
+        SocketAddr::V4(SocketAddrV4::new(ip, u16::from_le_bytes([p[4], p[5]])))
+    })
+}

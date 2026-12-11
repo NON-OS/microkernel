@@ -29,10 +29,12 @@ pub mod refuse;
 #[path = "../../capsule_net_core/src/server/respond.rs"]
 pub mod respond;
 // The turn of the serve loop: a poll or the once-a-second probes, never both.
-#[path = "../../capsule_net_core/src/server/runner/turn.rs"]
-pub mod turn;
+#[cfg(test)]
+mod accept_peer_tests;
 #[cfg(test)]
 mod passive_body_tests;
+#[path = "../../capsule_net_core/src/server/runner/turn.rs"]
+pub mod turn;
 // The receive half of the loop, and the request id it keeps.
 #[cfg(test)]
 mod reply_to_tests;

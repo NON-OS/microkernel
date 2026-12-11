@@ -68,7 +68,8 @@ pub(crate) fn connect(socket: &net::TcpStream, addr: SocketAddr) -> io::Result<(
 pub(crate) fn bind(socket: &net::TcpListener, addr: SocketAddr) -> io::Result<()> {
     let handle = handle_of(socket.as_raw_fd())?;
     let (ip, port) = v4_parts(addr)?;
-    sk(OP_BIND, &endpoint(handle, ip, port), 0).ok_or_else(|| other("net.sockets OP_BIND failed"))?;
+    sk(OP_BIND, &endpoint(handle, ip, port), 0)
+        .ok_or_else(|| other("net.sockets OP_BIND failed"))?;
     Ok(())
 }
 
@@ -88,18 +89,22 @@ pub(crate) fn accept(listener: &net::TcpListener) -> io::Result<(net::TcpStream,
     let handle = handle_of(listener.as_raw_fd())?;
     // No connection waiting is answered at once with status 6 (17 once the
     // service names it): a nonblocking accept, as mio's always is.
-    let rx = match sk_code(OP_ACCEPT, &handle.to_le_bytes(), 8, BLOCKING_TIMEOUT_MS) {
+    let rx = match sk_code(OP_ACCEPT, &handle.to_le_bytes(), 16, BLOCKING_TIMEOUT_MS) {
         Ok(rx) => rx,
         Err(Some(6 | 17)) => return Err(io::ErrorKind::WouldBlock.into()),
         Err(_) => return Err(other("net.sockets OP_ACCEPT failed")),
     };
-    let child = handle_at(&rx, BODY).ok_or_else(|| other("net.sockets OP_ACCEPT named no handle"))?;
+    let child =
+        handle_at(&rx, BODY).ok_or_else(|| other("net.sockets OP_ACCEPT named no handle"))?;
     let fd = std::os::fd::nonos_register_socket(child)?;
     // SAFETY: `fd` was just installed for `child` and is owned by no other
     // value, so handing sole ownership to the returned stream cannot
     // double-close it.
     let stream = unsafe { net::TcpStream::from_raw_fd(fd) };
-    // net.sockets does not report the peer address; the unspecified address is
-    // the same value the PAL accept path returns.
-    Ok((stream, SocketAddr::from(([0, 0, 0, 0], 0))))
+    // The answer names the peer after the handle (NKA-2026-143); an older
+    // net.sockets answers the handle alone, and the address is unspecified.
+    let peer = rx.get(BODY + 4..BODY + 10).map_or(([0, 0, 0, 0], 0), |p| {
+        ([p[0], p[1], p[2], p[3]], u16::from_le_bytes([p[4], p[5]]))
+    });
+    Ok((stream, SocketAddr::from(peer)))
 }

@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The bodies of LISTEN and ACCEPT as net.core decodes them: LISTEN carries
-//! the port to listen on, ACCEPT the handle of the listener, both little endian.
-//! Bytes past them are not read.
+//! the port to listen on, ACCEPT the listener handle, both little endian.
+//! Bytes past them are not read. ACCEPT answers with `accept_reply`.
 
 use crate::protocol::tcp::{E_BAD_ADDR, E_BAD_LEN};
 
@@ -38,4 +38,15 @@ pub fn accept_handle(body: &[u8]) -> Result<u32, u16> {
         [a, b, c, d, ..] => Ok(u32::from_le_bytes([*a, *b, *c, *d])),
         _ => Err(E_BAD_LEN),
     }
+}
+
+/// The body of an ACCEPT answer: the new connection handle, then the peer
+/// IPv4 address and its port, little endian (NKA-2026-143). A reader that
+/// takes the handle alone reads the first four bytes, as before.
+pub fn accept_reply(child: u32, ip: [u8; 4], port: u16) -> [u8; 10] {
+    let mut out = [0u8; 10];
+    out[..4].copy_from_slice(&child.to_le_bytes());
+    out[4..8].copy_from_slice(&ip);
+    out[8..].copy_from_slice(&port.to_le_bytes());
+    out
 }

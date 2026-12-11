@@ -175,7 +175,8 @@ Direct route is chosen (`src/listeners/gate.rs`); any other caller gets
 `E_REFUSED` 14. A port has one listener; after each poll a listening socket
 that took a SYN moves to its backlog of 4 and a fresh socket listens in its
 place (`src/listeners/arm.rs`). `OP_ACCEPT` hands out the oldest connection
-whose handshake is done and answers `E_RX_EMPTY` at once when none is;
+whose handshake is done, as its handle then the peer IPv4 address and port
+(10 bytes), and answers `E_RX_EMPTY` at once when none is;
 `OP_POLL` on a listener is readable while one waits. A route other than
 Direct, or the owner of the listener ending, closes every listener at the next
 reap.
@@ -195,4 +196,4 @@ Not done: no AAAA lookups, no IPv6, and one thread for every caller.
 - Runtime proof: DHCP/DNS/TCP socket transaction followed by a browser fetch
   rendered in the GUI through `net.core`.
 
-See [the network stack](../../docs/handbook/network/stack.md).
+See [the network stack](../../docs/using/wifi-and-networking.md).

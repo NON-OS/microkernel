@@ -21,7 +21,7 @@ it is in the desktop image, where `net.tcp`, `net.udp` and `net.dns` all
 resolve to `net.core`, and in the `microkernel-net-sockets`,
 `microkernel-net-nym` and `microkernel-input-e2e-ps2` profiles. the capsule
 catalog is
-[docs/handbook/apps/capsule-catalog.md](../../docs/handbook/apps/capsule-catalog.md).
+[docs/using/apps.md](../../docs/using/apps.md).
 
 ## Microkernel contract
 
@@ -51,7 +51,7 @@ header shared by the stack capsules, magic `0x4E534B54` ("NSKT"), version 1.
 | `OP_SOCKET` | 2 | a handle: family 4, kind 1 stream, 2 datagram, 3 mixnet |
 | `OP_BIND` | 3 | bind a local port |
 | `OP_LISTEN` | 4 | listen on a stream socket |
-| `OP_ACCEPT` | 5 | take a connection off a listener |
+| `OP_ACCEPT` | 5 | take a connection off a listener; the answer is the new handle, then the peer IPv4 address and its port (10 bytes) |
 | `OP_CONNECT` | 6 | connect to an address |
 | `OP_SEND` | 7 | send bytes |
 | `OP_RECV` | 8 | receive bytes |

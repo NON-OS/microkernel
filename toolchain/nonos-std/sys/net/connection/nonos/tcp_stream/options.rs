@@ -26,13 +26,13 @@
 use super::TcpStream;
 use crate::io;
 use crate::net::{Shutdown, SocketAddr};
-use crate::sys::net::connection::nonos::transport::{OP_SHUTDOWN, TTL, no, sk};
+use crate::sys::net::connection::nonos::transport::{no, sk, OP_SHUTDOWN, TTL};
 use crate::time::Duration;
 
 impl TcpStream {
     pub fn peer_addr(&self) -> io::Result<SocketAddr> {
         if self.peer.ip().is_unspecified() {
-            return no("net.sockets does not report an accepted connection's peer address");
+            return no("no peer address is known for this connection");
         }
         Ok(self.peer)
     }
@@ -51,19 +51,31 @@ impl TcpStream {
         sk(OP_SHUTDOWN, &body, 0).map(|_| ())
     }
     pub fn set_linger(&self, linger: Option<Duration>) -> io::Result<()> {
-        if linger.is_none() { Ok(()) } else { no("the NONOS TCP stack does not linger on close") }
+        if linger.is_none() {
+            Ok(())
+        } else {
+            no("the NONOS TCP stack does not linger on close")
+        }
     }
     pub fn linger(&self) -> io::Result<Option<Duration>> {
         Ok(None)
     }
     pub fn set_nodelay(&self, nodelay: bool) -> io::Result<()> {
-        if nodelay { Ok(()) } else { no("the NONOS TCP stack has no Nagle delay to turn on") }
+        if nodelay {
+            Ok(())
+        } else {
+            no("the NONOS TCP stack has no Nagle delay to turn on")
+        }
     }
     pub fn nodelay(&self) -> io::Result<bool> {
         Ok(true)
     }
     pub fn set_ttl(&self, ttl: u32) -> io::Result<()> {
-        if ttl == TTL { Ok(()) } else { no("the NONOS network stack sends with a fixed time to live of 64") }
+        if ttl == TTL {
+            Ok(())
+        } else {
+            no("the NONOS network stack sends with a fixed time to live of 64")
+        }
     }
     pub fn ttl(&self) -> io::Result<u32> {
         Ok(TTL)

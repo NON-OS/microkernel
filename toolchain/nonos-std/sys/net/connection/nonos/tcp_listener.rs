@@ -18,21 +18,20 @@
 // address, and accept a connection into a fresh TcpStream. The handle is
 // owned through a `Socket` descriptor so close is RAII in the fd table. The
 // local address is remembered for socket_addr. Nonblocking is kept on the
-// listener; ttl takes the stack 64 and only_v6 answers Unsupported, the
-// stack being IPv4 only.
+// listener; ttl answers the fixed 64, and only_v6 answers Unsupported.
 
+use super::shared::Shared;
 use crate::fmt;
 use crate::io;
 use crate::net::{SocketAddr, ToSocketAddrs};
-use crate::sys::FromInner;
+use crate::sync::Arc;
 use crate::sys::net::connection::nonos::socket::Socket;
 use crate::sys::net::connection::nonos::tcp_stream::TcpStream;
 use crate::sys::net::connection::nonos::transport::{
-    BODY, OP_ACCEPT, OP_LISTEN, TTL, bind_port, close, err, no, open_socket, read_u32, sk,
-    sk_status, status_error, unspecified, v4_parts,
+    accepted_peer, bind_port, close, err, no, open_socket, read_u32, sk, sk_status, status_error,
+    unspecified, v4_parts, BODY, OP_ACCEPT, OP_LISTEN, TTL,
 };
-use super::shared::Shared;
-use crate::sync::Arc;
+use crate::sys::FromInner;
 use core::ops::Deref;
 use core::sync::atomic::Ordering::Relaxed;
 
@@ -87,18 +86,15 @@ impl TcpListener {
     pub fn socket_addr(&self) -> io::Result<SocketAddr> {
         Ok(self.local)
     }
-    /// net.sockets does not report the peer of an accepted connection, so
-    /// the address returned is 0.0.0.0:0, and the peer_addr of the stream says
-    /// Unsupported rather than repeat it.
-    ///
-    /// net.sockets answers an accept with no connection waiting at once,
-    /// with E_NO_TRANSPORT or E_RX_EMPTY, so a blocking accept waits here and
-    /// asks again; a nonblocking one answers WouldBlock.
+    /// The answer names the peer after the handle (transport accepted_peer).
+    /// With no connection waiting, net.sockets answers E_NO_TRANSPORT or
+    /// E_RX_EMPTY: a blocking accept waits and asks again; a nonblocking one
+    /// answers WouldBlock.
     pub fn accept(&self) -> io::Result<(TcpStream, SocketAddr)> {
         let handle = self.socket.handle()?;
         let mut nap = 1u64;
         let rx = loop {
-            match sk_status(OP_ACCEPT, &handle.to_le_bytes(), 8, 0)? {
+            match sk_status(OP_ACCEPT, &handle.to_le_bytes(), 16, 0)? {
                 Ok(rx) => break rx,
                 Err(6 | 18) if self.nonblocking.load(Relaxed) => {
                     return Err(io::Error::from(io::ErrorKind::WouldBlock));
@@ -110,8 +106,8 @@ impl TcpListener {
                 Err(status) => return Err(status_error(OP_ACCEPT, status)),
             }
         };
-        let child = read_u32(&rx, BODY);
-        Ok((TcpStream::wrap(child, unspecified())?, unspecified()))
+        let (child, peer) = (read_u32(&rx, BODY), accepted_peer(&rx));
+        Ok((TcpStream::wrap(child, peer)?, peer))
     }
     // The same listener, as a second value: its descriptor dup'd and its
     // nonblocking mode shared. A connection is accepted by one of them.
@@ -120,7 +116,11 @@ impl TcpListener {
         Ok(TcpListener { socket, local: self.local, shared: Arc::clone(&self.shared) })
     }
     pub fn set_ttl(&self, ttl: u32) -> io::Result<()> {
-        if ttl == TTL { Ok(()) } else { no("the NONOS network stack sends with a fixed time to live of 64") }
+        if ttl == TTL {
+            Ok(())
+        } else {
+            no("the NONOS network stack sends with a fixed time to live of 64")
+        }
     }
     pub fn ttl(&self) -> io::Result<u32> {
         Ok(TTL)
