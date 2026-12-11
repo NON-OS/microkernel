@@ -10,6 +10,7 @@ forge fmt --check
 forge build --force --skip test --skip script --deny warnings
 forge build --deny warnings
 python3 tools/export.py --check
+python3 tools/named_tests.py
 forge test --no-match-path 'test/fork/*'
 if command -v halmos >/dev/null; then
     halmos --match-contract SymbolicTest --loop 24 --solver-timeout-assertion 0
