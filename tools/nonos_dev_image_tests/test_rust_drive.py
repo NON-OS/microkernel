@@ -32,7 +32,14 @@ class RustDrive(unittest.TestCase):
     def test_the_drive_is_packed_and_signed_with_the_copys_keys(self):
         with tempfile.TemporaryDirectory() as d:
             tree = Path(d) / "target/dev/tree"
-            build, pack = nonos_dev_drive.commands(tree, "/sysroot", "rust nightly-2026-01-16")
+            commands = nonos_dev_drive.commands(tree, "/sysroot", "rust nightly-2026-01-16")
+            rt = tree.resolve() / "target/dev/rust-startup"
+            self.assertEqual(commands[:2], [
+                ["nix", "build", ".#nonos-rt", "--out-link", str(rt)],
+                ["nix", "develop", "--command", "python3", "-m", "tools.nonos_rust_sysroot",
+                 "/sysroot", "--rt", str(rt / "nonos_rt.o")],
+            ])
+            build, pack = commands[2:]
             self.assertEqual(build[:3], ["cargo", "build", "--release"])
             self.assertEqual(pack[1:3], ["/sysroot", str(tree.resolve() / "target/dev/pkg-rust.img")])
             keys = [pack[i + 1] for i, w in enumerate(pack) if w.startswith("--sign-")]
@@ -51,7 +58,7 @@ class RustDrive(unittest.TestCase):
             whl.write_bytes(b"PK")
             extra = nonos_dev_drive.adds(d)
             self.assertEqual(extra, ["--add", f"python/wheels/{whl.name}={whl}"])
-            pack = nonos_dev_drive.commands(Path(d) / "tree", "/sysroot", "rust", extra)[1]
+            pack = nonos_dev_drive.commands(Path(d) / "tree", "/sysroot", "rust", extra)[-1]
             self.assertEqual(pack[-2:], extra)
 
     def test_a_key_outside_the_copy_is_refused(self):
