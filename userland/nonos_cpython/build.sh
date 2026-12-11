@@ -6,10 +6,11 @@
 # libraries its modules link (zlib, OpenSSL, sqlite, libffi, xz, bzip2,
 # zstd) built for NONOS, then CPython itself.
 #
-#   userland/nonos_cpython/build.sh [out-dir]     (default target/nonos_cpython)
+#   userland/nonos_cpython/build.sh [out-dir [arch]]  (default target/nonos_cpython, x86_64)
 #
-# It needs userland/nonos_musl/build.sh to have run (target/nonos_musl), or
-# NONOS_CC naming its nonos-cc. CPYTHON_TARBALL, ZLIB_TARBALL,
+# It needs userland/nonos_musl/build.sh to have run for the same arch
+# (target/nonos_musl, or target/nonos_musl-<arch> past x86_64), or NONOS_CC
+# naming its nonos-cc. CPYTHON_TARBALL, ZLIB_TARBALL,
 # OPENSSL_TARBALL, SQLITE_TARBALL, LIBFFI_TARBALL, XZ_TARBALL, BZIP2_TARBALL
 # and ZSTD_TARBALL name the release tarballs instead of fetching them, and
 # HOST_PYTHON a python of the same major.minor instead of building one (the
@@ -22,7 +23,15 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 OUT="${1:-$ROOT/target/nonos_cpython}"
-CC_NONOS="${NONOS_CC:-$ROOT/target/nonos_musl/nonos-cc}"
+# The machine: x86_64 (the default) or aarch64, as the C library is built.
+ARCH="${2:-x86_64}"
+case "$ARCH" in
+	x86_64) MUSL_DIR=nonos_musl ;;
+	aarch64) MUSL_DIR=nonos_musl-aarch64 ;;
+	*) echo "build.sh: no port for $ARCH (x86_64, aarch64)" >&2; exit 2 ;;
+esac
+TRIPLE="$ARCH-unknown-linux-musl"
+CC_NONOS="${NONOS_CC:-$ROOT/target/$MUSL_DIR/nonos-cc}"
 # Both made absolute: the steps below run from inside the trees they build.
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
@@ -126,14 +135,14 @@ if [ ! -f "$DEPS/lib/libz.a" ]; then
 	tar -xzf "$ZLIB_TAR" -C "$OUT/src"
 	cd "$OUT/src/zlib-$ZLIB"
 	step configure.log env CC="$CC_NONOS" AR=llvm-ar RANLIB=llvm-ranlib \
-		CHOST=x86_64-unknown-linux-musl ./configure --static --prefix="$DEPS"
+		CHOST="$TRIPLE" ./configure --static --prefix="$DEPS"
 	step make.log make -j"$JOBS" libz.a
 	step install.log make install
 fi
 # Every tool named: configure would otherwise look for the host triple
-# prefixed ones (x86_64-unknown-linux-musl-ld and the like), which no
+# prefixed ones ($TRIPLE-ld and the like), which no
 # toolchain here provides.
-NONOS_HOST=(--host=x86_64-unknown-linux-musl CC="$CC_NONOS" AR=llvm-ar RANLIB=llvm-ranlib
+NONOS_HOST=(--host="$TRIPLE" CC="$CC_NONOS" AR=llvm-ar RANLIB=llvm-ranlib
 	LD=ld.lld NM=llvm-nm STRIP=llvm-strip OBJDUMP=llvm-objdump)
 # One autoconf library for NONOS into $DEPS, static only. It is built once:
 # its archive in $DEPS/lib says it is there.
@@ -196,7 +205,7 @@ if [ ! -f "$DEPS/lib/libssl.a" ]; then
 	cd "$OUT/src/openssl-$OPENSSL"
 	# Through perl itself: Configure #! names /usr/bin/env, which a Nix
 	# build sandbox has none of.
-	step configure.log env CC="$CC_NONOS" AR=llvm-ar RANLIB=llvm-ranlib perl ./Configure linux-x86_64 \
+	step configure.log env CC="$CC_NONOS" AR=llvm-ar RANLIB=llvm-ranlib perl ./Configure "linux-$ARCH" \
 		no-shared no-dso no-async no-engine no-afalgeng no-tests no-docs no-apps \
 		no-secure-memory --prefix="$DEPS" --libdir=lib
 	step make.log make -j"$JOBS" build_libs
@@ -214,7 +223,7 @@ step configure.log env PKG_CONFIG_LIBDIR="$DEPS/lib/pkgconfig" PKG_CONFIG_PATH= 
 	CPPFLAGS="-I$DEPS/include -D__NONOS__" LDFLAGS="-L$DEPS/lib" \
 	CONFIG_SITE="$HERE/config.site" MODULE_BUILDTYPE=static \
 	CC="$CC_NONOS" AR=llvm-ar RANLIB=llvm-ranlib READELF=llvm-readelf \
-	"$SRC/configure" --host=x86_64-unknown-linux-musl --build="$("$SRC/config.guess")" \
+	"$SRC/configure" --host="$TRIPLE" --build="$("$SRC/config.guess")" \
 	--with-build-python="$HOSTPY" --prefix=/usr --disable-shared --without-ensurepip \
 	--enable-ipv6 --with-openssl="$DEPS"
 step make.log make -j"$JOBS"
@@ -266,9 +275,9 @@ printf '%s\n' /tmp/p > "$OUT/lib/nonos-regrtest.pth"
 # capsule), so the entries naming them go.
 mkdir -p "$OUT/lib/python${PY%.*}"
 "$HOSTPY" -I - "$SRC/Include/patchlevel.h" "$B/$(cat "$B/pybuilddir.txt")/build-details.json" \
-	"$OUT/lib/python${PY%.*}/build-details.json" <<'EOF'
+	"$OUT/lib/python${PY%.*}/build-details.json" "$ARCH" <<'EOF'
 import json, re, sys
-header, src, dst = sys.argv[1:]
+header, src, dst, arch = sys.argv[1:]
 h = open(header, encoding="utf-8").read()
 def define(name):
     return re.search(r"#define\s+%s\s+(\S+)" % name, h).group(1)
@@ -279,7 +288,7 @@ names = {"ALPHA": ("alpha", 0xA), "BETA": ("beta", 0xB), "GAMMA": ("candidate", 
 releaselevel, levelnum = names[level]
 info = {"major": major, "minor": minor, "micro": micro, "releaselevel": releaselevel, "serial": serial}
 d = json.load(open(src, encoding="utf-8"))
-d["platform"] = "nonos-x86_64"
+d["platform"] = "nonos-" + arch
 d["language"]["version"] = "%d.%d" % (major, minor)
 d["language"]["version_info"] = info
 d["implementation"]["version"] = dict(info)

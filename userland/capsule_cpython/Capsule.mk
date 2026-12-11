@@ -18,14 +18,22 @@ CAPSULE_REPLY_ENDPOINT     := reply:5213:endpoint.tool.cpython.reply
 CAPSULE_REQUIRED_CAPS      := 0x5D
 CAPSULE_OPTIONAL_CAPS      := 0x100
 CAPSULE_CAPS_CEILING       := 0x15D
-CAPSULE_PREBUILT_BIN       := target/upstream-cpython/bin/cpython
+# Built for the machine the user target names: the C library and CPython
+# both, each into a directory of its own. A machine the C library has no
+# port for stops its build, so this capsule is never built for one target
+# as another.
+CPYTHON_ARCH               := $(firstword $(subst -, ,$(or $(NONOS_USER_TARGET),x86_64-nonos-user)))
+CPYTHON_SUFFIX             := $(if $(filter x86_64,$(CPYTHON_ARCH)),,-$(CPYTHON_ARCH))
+CPYTHON_OUT                := target/upstream-cpython$(CPYTHON_SUFFIX)
+CPYTHON_MUSL               := target/nonos_musl$(CPYTHON_SUFFIX)
+CAPSULE_PREBUILT_BIN       := $(CPYTHON_OUT)/bin/cpython
 CAPSULE_METADATA           := CPython 3.14, NONOS C library
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
 include nonos-mk/capsule.mk
 
 # Outside Nix: the C library, then CPython against it. The standard library
-# lands beside the interpreter, in target/upstream-cpython/lib.
-# The C library comes from its one rule in mk/24-nonos-musl.mk.
-target/upstream-cpython/bin/cpython: target/nonos_musl/nonos-cc userland/nonos_cpython/build.sh $(wildcard userland/nonos_cpython/patches/*)
-	NONOS_CC=target/nonos_musl/nonos-cc userland/nonos_cpython/build.sh target/upstream-cpython
+# lands beside the interpreter, in $(CPYTHON_OUT)/lib. The C library comes
+# from its one rule in mk/24-nonos-musl.mk, for the machine CPYTHON_ARCH names.
+$(CPYTHON_OUT)/bin/cpython: $(CPYTHON_MUSL)/nonos-cc userland/nonos_cpython/build.sh $(wildcard userland/nonos_cpython/patches/*)
+	NONOS_CC=$(CPYTHON_MUSL)/nonos-cc userland/nonos_cpython/build.sh $(CPYTHON_OUT) $(CPYTHON_ARCH)
