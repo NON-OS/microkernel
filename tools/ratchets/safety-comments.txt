@@ -248,8 +248,6 @@ bare 1 src/boot/handoff/types/handoff.rs
 bare 1 src/boot/handoff/types/info.rs
 bare 1 src/boot/handoff/types/memory.rs
 bare 2 src/boot/handoff/types/memory_read.rs
-bare 4 src/bus/pci/find.rs
-bare 3 src/bus/pci/init.rs
 bare 2 src/crypto/application/vault/key_vault.rs
 bare 3 src/crypto/application/vault/zeroize.rs
 bare 1 src/crypto/asymmetric/ed25519/signature.rs
@@ -261,7 +259,6 @@ bare 3 src/crypto/pqc/ml_dsa_65/verify_stack/dedicated.rs
 bare 1 src/crypto/pqc/ml_dsa_65/verify_stack/mod.rs
 bare 1 src/crypto/pqc/ml_dsa_65/verify_stack/x86_64.rs
 bare 2 src/crypto/pqc/ntru/types.rs
-bare 4 src/crypto/pqc/sphincs/types.rs
 bare 1 src/crypto/random_api/wallet/csprng.rs
 bare 1 src/crypto/random_api/wallet/pool.rs
 bare 1 src/crypto/symmetric/aes_gcm/aes128.rs
@@ -271,11 +268,9 @@ bare 2 src/crypto/util/hmac/core.rs
 bare 1 src/crypto/util/hmac/hkdf.rs
 bare 1 src/crypto/util/hmac/pbkdf2.rs
 bare 1 src/crypto/util/hmac/streaming.rs
-bare 1 src/crypto/util/misc.rs
 bare 1 src/crypto/util/rng/global/init.rs
 bare 1 src/elf/loader/core/parse_header/header.rs
 bare 1 src/elf/loader/core/parse_header/program_entry.rs
-bare 4 src/fs/cryptoblock/ram.rs
 bare 1 src/hardware/broker/confine/import_map.rs
 bare 1 src/interrupts/handlers/exceptions/debug/clear.rs
 bare 1 src/interrupts/handlers/exceptions/debug/read.rs

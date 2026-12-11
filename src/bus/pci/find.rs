@@ -16,13 +16,10 @@
 
 extern crate alloc;
 
-use super::types::{PciDevice, DEVICES, DEVICE_COUNT, PCI_INIT};
-use core::sync::atomic::Ordering;
+use super::types::{devices, PciDevice, SCAN};
 
 pub fn find_device_by_id(vendor: u16, device_id: u16) -> Option<PciDevice> {
-    let count = DEVICE_COUNT.load(Ordering::Relaxed) as usize;
-    for i in 0..count {
-        let dev = unsafe { DEVICES[i] };
+    for &dev in devices() {
         if dev.vendor_id == vendor && dev.device_id == device_id {
             return Some(dev);
         }
@@ -31,9 +28,7 @@ pub fn find_device_by_id(vendor: u16, device_id: u16) -> Option<PciDevice> {
 }
 
 pub fn find_device(class: u8, subclass: u8, prog_if: Option<u8>) -> Option<PciDevice> {
-    let count = DEVICE_COUNT.load(Ordering::Relaxed) as usize;
-    for i in 0..count {
-        let dev = unsafe { DEVICES[i] };
+    for &dev in devices() {
         if dev.class == class && dev.subclass == subclass {
             if let Some(pi) = prog_if {
                 if dev.prog_if == pi {
@@ -48,9 +43,7 @@ pub fn find_device(class: u8, subclass: u8, prog_if: Option<u8>) -> Option<PciDe
 }
 
 pub fn find_devices(class: u8, subclass: u8) -> impl Iterator<Item = PciDevice> {
-    let count = DEVICE_COUNT.load(Ordering::Relaxed) as usize;
-    (0..count).filter_map(move |i| {
-        let dev = unsafe { DEVICES[i] };
+    devices().iter().filter_map(move |&dev| {
         if dev.class == class && dev.subclass == subclass {
             Some(dev)
         } else {
@@ -60,19 +53,18 @@ pub fn find_devices(class: u8, subclass: u8) -> impl Iterator<Item = PciDevice> 
 }
 
 pub fn device_count() -> usize {
-    DEVICE_COUNT.load(Ordering::Relaxed) as usize
+    devices().len()
 }
 
 pub fn is_init() -> bool {
-    PCI_INIT.load(Ordering::Relaxed)
+    SCAN.is_completed()
 }
 
 pub fn enumerate_devices() -> alloc::vec::Vec<PciDeviceExt> {
     extern crate alloc;
-    let count = DEVICE_COUNT.load(Ordering::Relaxed) as usize;
-    (0..count)
-        .filter_map(|i| {
-            let dev = unsafe { DEVICES[i] };
+    devices()
+        .iter()
+        .filter_map(|dev| {
             if dev.is_valid() {
                 Some(PciDeviceExt {
                     bus: dev.bus,

@@ -14,16 +14,40 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use core::sync::atomic::{AtomicBool, AtomicU32};
+use core::ptr::{addr_of, addr_of_mut};
+use spin::Once;
 
 /// Room for every function a laptop or desktop enumerates. VT-d bring-up gives
 /// a context entry only to devices listed here and denies the rest, so a
 /// device past the end of a short table would lose DMA outright.
 pub(super) const MAX_DEVICES: usize = 256;
 
-pub(super) static PCI_INIT: AtomicBool = AtomicBool::new(false);
-pub(super) static DEVICE_COUNT: AtomicU32 = AtomicU32::new(0);
-pub(super) static mut DEVICES: [PciDevice; MAX_DEVICES] = [PciDevice::empty(); MAX_DEVICES];
+/// The scan, run once: it alone writes DEVICES, and its result is how many
+/// entries it filled. Nothing writes DEVICES after it completes.
+pub(super) static SCAN: Once<usize> = Once::new();
+static mut DEVICES: [PciDevice; MAX_DEVICES] = [PciDevice::empty(); MAX_DEVICES];
+
+/// Stores `dev` as entry `i`. Only the scan calls it, inside SCAN
+/// call_once, so no other access to DEVICES runs meanwhile.
+pub(super) fn put(i: usize, dev: PciDevice) {
+    if i < MAX_DEVICES {
+        // SAFETY: a raw-pointer store to an in-bounds entry; the scan is the
+        // only writer and runs before SCAN completes, and no reader looks
+        // at DEVICES until it has (devices()), so nothing overlaps it.
+        unsafe { (*addr_of_mut!(DEVICES))[i] = dev };
+    }
+}
+
+/// The devices the scan listed, none before it has run.
+pub(super) fn devices() -> &'static [PciDevice] {
+    match SCAN.get() {
+        // SAFETY: SCAN is complete, so the writes of the scan happen before this
+        // read (the Once release and acquire) and none follows; the shared
+        // borrow is of entries never written again. `n` <= MAX_DEVICES.
+        Some(&n) => unsafe { &(&*addr_of!(DEVICES))[..n.min(MAX_DEVICES)] },
+        None => &[],
+    }
+}
 
 #[derive(Clone, Copy, Debug)]
 #[repr(C)]

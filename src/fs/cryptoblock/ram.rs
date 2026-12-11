@@ -161,6 +161,7 @@ fn base(frame: u64) -> Option<*mut u8> {
 
 fn slot(leaf: u64, i: usize) -> u64 {
     match base(leaf) {
+        // SAFETY: the rule above; `leaf` is a table frame, i < PER_LEAF / PER_FRAME.
         Some(p) => unsafe { core::ptr::read((p as *const u64).add(i)) },
         None => 0,
     }
@@ -168,6 +169,7 @@ fn slot(leaf: u64, i: usize) -> u64 {
 
 fn set_slot(leaf: u64, i: usize, frame: u64) {
     if let Some(p) = base(leaf) {
+        // SAFETY: the rule above; `leaf` is a table frame, i < PER_LEAF / PER_FRAME.
         unsafe { core::ptr::write((p as *mut u64).add(i), frame) };
     }
 }
@@ -175,6 +177,8 @@ fn set_slot(leaf: u64, i: usize, frame: u64) {
 fn load(frame: u64, at: u64, out: &mut [u8]) -> Result<(), BlockDeviceError> {
     let p = base(frame).ok_or(BlockDeviceError::DeviceFailure)?;
     let from = ((at % PER_FRAME) as usize) * SECTOR;
+    // SAFETY: the rule above; `from` + SECTOR <= 4096, and `out` is a
+    // the sector buffer of the caller, SECTOR long (Ram::check), never in a frame here.
     unsafe { core::ptr::copy_nonoverlapping(p.add(from), out.as_mut_ptr(), SECTOR) };
     Ok(())
 }
@@ -182,6 +186,8 @@ fn load(frame: u64, at: u64, out: &mut [u8]) -> Result<(), BlockDeviceError> {
 fn store(frame: u64, at: u64, bytes: &[u8]) -> Result<(), BlockDeviceError> {
     let p = base(frame).ok_or(BlockDeviceError::DeviceFailure)?;
     let from = ((at % PER_FRAME) as usize) * SECTOR;
+    // SAFETY: the rule above; `from` + SECTOR <= 4096, and `bytes` is a
+    // the sector buffer of the caller, SECTOR long (Ram::check), never in a frame here.
     unsafe { core::ptr::copy_nonoverlapping(bytes.as_ptr(), p.add(from), SECTOR) };
     Ok(())
 }

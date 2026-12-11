@@ -36,21 +36,11 @@ pub struct SphincsSecretKey {
 
 impl Drop for SphincsSecretKey {
     fn drop(&mut self) {
-        // SAFETY: Volatile writes prevent compiler from optimizing away the zeroing.
-        // This ensures secret key material is securely erased from memory.
-        for b in &mut self.sk_seed {
-            unsafe { core::ptr::write_volatile(b, 0) };
-        }
-        for b in &mut self.sk_prf {
-            unsafe { core::ptr::write_volatile(b, 0) };
-        }
-        for b in &mut self.pk_seed {
-            unsafe { core::ptr::write_volatile(b, 0) };
-        }
-        for b in &mut self.pk_root {
-            unsafe { core::ptr::write_volatile(b, 0) };
-        }
-        core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
+        use crate::crypto::util::misc::secure_zero;
+        secure_zero(&mut self.sk_seed);
+        secure_zero(&mut self.sk_prf);
+        secure_zero(&mut self.pk_seed);
+        secure_zero(&mut self.pk_root);
     }
 }
 

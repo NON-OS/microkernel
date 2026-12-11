@@ -27,6 +27,8 @@ pub fn secure_random_u32() -> RngResult<u32> {
 
 pub fn secure_zero(buffer: &mut [u8]) {
     for byte in buffer.iter_mut() {
+        // SAFETY: `byte` is a live &mut u8 into the buffer of the caller; the
+        // volatile store keeps the wipe from being dropped as a dead write.
         unsafe { core::ptr::write_volatile(byte, 0) };
     }
     core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);

@@ -15,14 +15,30 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::device::{device_exists, read_device};
-use super::types::{DEVICES, DEVICE_COUNT, MAX_DEVICES, PCI_INIT};
+use super::types::{devices, put, MAX_DEVICES, SCAN};
 use crate::sys::serial;
-use core::sync::atomic::Ordering;
 
+/// Lists every PCI function, once; a later call, or one racing the first,
+/// waits for that scan and returns.
 pub fn init() {
-    if PCI_INIT.load(Ordering::Relaxed) {
+    let mut fresh = false;
+    SCAN.call_once(|| {
+        fresh = true;
+        scan()
+    });
+    if !fresh {
         return;
     }
+    let mut l = serial::Line::new();
+    l.str(b"[PCI] Found ").dec(devices().len() as u64).str(b" devices").end();
+    for dev in devices() {
+        if dev.is_valid() {
+            log_device(dev);
+        }
+    }
+}
+
+fn scan() -> usize {
     serial::println(b"[PCI] Enumerating PCI devices...");
     let mut count: u32 = 0;
     for bus in 0..=255u8 {
@@ -30,9 +46,7 @@ pub fn init() {
             if device_exists(bus, device, 0) {
                 let dev = read_device(bus, device, 0);
                 if count < MAX_DEVICES as u32 {
-                    unsafe {
-                        DEVICES[count as usize] = dev;
-                    }
+                    put(count as usize, dev);
                     count += 1;
                 } else {
                     super::listed::left_out_on(bus);
@@ -42,9 +56,7 @@ pub fn init() {
                         if device_exists(bus, device, function) {
                             let dev = read_device(bus, device, function);
                             if count < MAX_DEVICES as u32 {
-                                unsafe {
-                                    DEVICES[count as usize] = dev;
-                                }
+                                put(count as usize, dev);
                                 count += 1;
                             } else {
                                 super::listed::left_out_on(bus);
@@ -55,16 +67,7 @@ pub fn init() {
             }
         }
     }
-    DEVICE_COUNT.store(count, Ordering::SeqCst);
-    PCI_INIT.store(true, Ordering::SeqCst);
-    let mut l = serial::Line::new();
-    l.str(b"[PCI] Found ").dec(count as u64).str(b" devices").end();
-    for i in 0..count as usize {
-        let dev = unsafe { DEVICES[i] };
-        if dev.is_valid() {
-            log_device(&dev);
-        }
-    }
+    count as usize
 }
 
 fn log_device(dev: &super::types::PciDevice) {
