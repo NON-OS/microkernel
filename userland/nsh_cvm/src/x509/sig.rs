@@ -36,19 +36,32 @@ pub fn verify_pss_sha384(n: &[u8], e: &[u8], msg: &[u8], sig: &[u8]) -> bool {
     rsa::pss::VerifyingKey::<Sha384>::new_with_salt_len(key, 48).verify(msg, &sig).is_ok()
 }
 
-/// ECDSA over P-384 of a SHA-384 digest; r and s big-endian, 48 bytes each.
-pub fn verify_p384(q: &[u8; 97], digest: &[u8; 48], r: &[u8; 48], s: &[u8; 48]) -> bool {
+/// RSASSA-PKCS1-v1_5 with SHA-256 (RFC 8017, 8.2.2).
+pub fn verify_pkcs1_sha256(n: &[u8], e: &[u8], msg: &[u8], sig: &[u8]) -> bool {
+    use rsa::signature::Verifier as _;
+    let bits = (n.len() * 8) as u32;
+    let (Ok(n), Ok(e)) =
+        (rsa::BoxedUint::from_be_slice(n, bits), rsa::BoxedUint::from_be_slice(e, bits))
+    else {
+        return false;
+    };
+    let Ok(key) = rsa::PublicKey::new(n, e) else { return false };
+    let Ok(sig) = rsa::pkcs1v15::Signature::try_from(sig) else { return false };
+    rsa::pkcs1v15::VerifyingKey::<sha2::Sha256>::new(key).verify(msg, &sig).is_ok()
+}
+
+/// ECDSA over P-384 of a SHA-256 or SHA-384 digest; r and s big-endian.
+pub fn verify_p384(q: &[u8; 97], digest: &[u8], r: &[u8; 48], s: &[u8; 48]) -> bool {
     let Ok(key) = p384::ecdsa::VerifyingKey::from_sec1_bytes(q) else { return false };
     let Ok(sig) = p384::ecdsa::Signature::from_scalars(*r, *s) else { return false };
     key.verify_prehash(digest, &sig).is_ok()
 }
 
-/// ECDSA over P-256 of SHA-256 of `msg`; r and s big-endian, 32 bytes each.
-pub fn verify_p256(q: &[u8; 65], msg: &[u8], r: &[u8; 32], s: &[u8; 32]) -> bool {
-    use p256::ecdsa::signature::Verifier as _;
+/// ECDSA over P-256 of a SHA-256 or SHA-384 digest; r and s big-endian.
+pub fn verify_p256(q: &[u8; 65], digest: &[u8], r: &[u8; 32], s: &[u8; 32]) -> bool {
     let Ok(key) = p256::ecdsa::VerifyingKey::from_sec1_bytes(q) else { return false };
     let Ok(sig) = p256::ecdsa::Signature::from_scalars(*r, *s) else { return false };
-    key.verify(msg, &sig).is_ok()
+    key.verify_prehash(digest, &sig).is_ok()
 }
 
 /// An ECDSA-Sig-Value (RFC 5758, 3.2): two INTEGERs, each at most 48 bytes.

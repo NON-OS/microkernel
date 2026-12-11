@@ -26,7 +26,7 @@ mod sig;
 pub use ext::Extensions;
 pub use key::Key;
 pub use parse::parse;
-pub use sig::{verify_p256, verify_p384, verify_pss_sha384};
+pub use sig::{verify_p256, verify_p384, verify_pkcs1_sha256, verify_pss_sha384};
 
 /// RSASSA-PSS with SHA-384, MGF1 with SHA-384, a 48-byte salt and trailer
 /// field 1 (RFC 4055, 3.1), as the vendor encodes the AlgorithmIdentifier:
@@ -45,6 +45,10 @@ pub fn is_pss_sha384(alg: &[u8]) -> bool {
     let short = [&[0x30, 0x41][..], &PSS_SHA384[2..13], &[0x30, 0x34], &PSS_SHA384[15..67]];
     alg == PSS_SHA384 || alg.iter().eq(short.iter().flat_map(|s| s.iter()))
 }
+
+/// sha256WithRSAEncryption (RFC 4055, 5), as the TPM vendor chains sign.
+pub const RSA_SHA256: [u8; 15] =
+    [0x30, 0x0d, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x0b, 0x05, 0x00];
 
 /// ECDSA with SHA-384 (RFC 5758, 3.2), as an Intel PCK chain signs.
 pub const ECDSA_SHA384: [u8; 12] =

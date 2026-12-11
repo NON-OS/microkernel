@@ -65,7 +65,7 @@ pub fn check(
     let sd = sigdata::parse(q.sig_data).ok_or(R::CertData)?;
     let pck = pck::check(sd.pem).ok_or(R::PckChain)?;
     let (r, s) = halves(sd.qe_sig);
-    if !verify_p256(&pck.key, sd.qe_report, &r, &s) {
+    if !verify_p256(&pck.key, &Sha256::digest(sd.qe_report), &r, &s) {
         return Err(R::QeSignature);
     }
     let qe = sd.qe_report;
@@ -86,7 +86,7 @@ pub fn check(
         return Err(R::QeIdentity);
     }
     let (r, s) = halves(sd.quote_sig);
-    if !verify_p256(&point(sd.attest_key), q.signed, &r, &s) {
+    if !verify_p256(&point(sd.attest_key), &Sha256::digest(q.signed), &r, &s) {
         return Err(R::Signature);
     }
     judge(q.version, q.body, &pck, report_data, policy)

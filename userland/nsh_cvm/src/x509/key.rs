@@ -17,9 +17,11 @@
 //! Subject keys: RSA, P-384 and P-256, and which signature each verifies.
 
 use super::is_pss_sha384;
-use super::sig::{ecdsa_der, ecdsa_der32, verify_p256, verify_p384, verify_pss_sha384};
+use super::sig::{ecdsa_der, ecdsa_der32, verify_p256, verify_p384};
+use super::sig::{verify_pkcs1_sha256, verify_pss_sha384};
 use crate::der::{unsigned, Der, INTEGER, NULL, OID, SEQUENCE};
-use sha2::{Digest, Sha384};
+use alloc::vec::Vec;
+use sha2::{Digest, Sha256, Sha384};
 
 /// 1.2.840.113549.1.1.1, rsaEncryption.
 const RSA: [u8; 9] = [0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01];
@@ -71,15 +73,25 @@ impl Key<'_> {
     /// Whether this key signed `tbs` with signature `sig` under `alg`.
     pub fn verifies(&self, alg: &[u8], tbs: &[u8], sig: &[u8]) -> bool {
         match self {
-            Key::Rsa { n, e } => is_pss_sha384(alg) && verify_pss_sha384(n, e, tbs, sig),
+            Key::Rsa { n, e } if is_pss_sha384(alg) => verify_pss_sha384(n, e, tbs, sig),
+            Key::Rsa { n, e } => alg == super::RSA_SHA256 && verify_pkcs1_sha256(n, e, tbs, sig),
             Key::P384(q) => {
                 let Some((r, s)) = ecdsa_der(sig) else { return false };
-                alg == super::ECDSA_SHA384 && verify_p384(q, &Sha384::digest(tbs).into(), &r, &s)
+                ecdsa_digest(alg, tbs).is_some_and(|d| verify_p384(q, &d, &r, &s))
             }
             Key::P256(q) => {
                 let Some((r, s)) = ecdsa_der32(sig) else { return false };
-                alg == super::ECDSA_SHA256 && verify_p256(q, tbs, &r, &s)
+                ecdsa_digest(alg, tbs).is_some_and(|d| verify_p256(q, &d, &r, &s))
             }
         }
+    }
+}
+
+/// The digest an ECDSA AlgorithmIdentifier names, over `tbs`.
+fn ecdsa_digest(alg: &[u8], tbs: &[u8]) -> Option<Vec<u8>> {
+    match alg {
+        a if a == super::ECDSA_SHA256 => Some(Sha256::digest(tbs).to_vec()),
+        a if a == super::ECDSA_SHA384 => Some(Sha384::digest(tbs).to_vec()),
+        _ => None,
     }
 }

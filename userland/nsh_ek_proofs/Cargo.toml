@@ -1,0 +1,38 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+#
+# Host proofs for nsh_ek: the pinned TPM vendor roots and genuine Infineon
+# manufacturing CAs under them, an EK certificate checked against its own
+# EK public area, MakeCredential refusing what it cannot make, and the KDFs
+# against values computed independently (vectors/SOURCES.md). That a TPM
+# recovers what MakeCredential makes is shown against the kernel and a
+# software TPM in tpm_enroll_proofs.
+
+[package]
+name = "nsh_ek_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nsh_ek = { path = "../nsh_ek" }
+nsh_cvm = { path = "../nsh_cvm" }
+
+[profile.dev]
+opt-level = 2
