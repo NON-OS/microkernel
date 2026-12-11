@@ -77,6 +77,9 @@ dev-qemu = ["dev-mode"]
 standard-qemu = ["standard"]
 production = ["hardened"]
 hardened-production = ["production"]
+# Release media: every boot starts quietly, sticks and virtual disks too,
+# the menu one key away (src/bootmenu/start_rule.rs).
+quiet-boot = []
 nonos-syscall-msr = []
 nonos-cet = []
 

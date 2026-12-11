@@ -23,7 +23,7 @@ use core::sync::atomic::{AtomicBool, Ordering};
 use uefi::prelude::*;
 use uefi::proto::console::text::Input;
 
-use super::start_rule::{start_for, Start};
+use super::start_rule::{start_for, Start, QUIET_EVERYWHERE};
 use crate::boot_entry::{menu_next, write_menu_next};
 use crate::display::boot::quiet::{draw_quiet_hint, set_quiet};
 use crate::loader::file::boot_device;
@@ -40,7 +40,7 @@ pub fn plan(st: &SystemTable<Boot>) -> Start {
     if refused {
         let _ = write_menu_next(rt, false);
     }
-    let start = start_for(boot_device(st.boot_services()), refused);
+    let start = start_for(boot_device(st.boot_services()), refused, QUIET_EVERYWHERE);
     let quiet = start == Start::Quiet;
     QUIET.store(quiet, Ordering::Relaxed);
     set_quiet(quiet);

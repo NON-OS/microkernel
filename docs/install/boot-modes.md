@@ -12,6 +12,7 @@ How a boot starts depends on the disk the loader is read from:
 
 - From a USB stick, or from a disk the loader cannot name (a virtual machine disk, an SD card), the menu opens first, before anything is checked.
 - From an internal NVMe or SATA disk, an installed machine, the boot starts quietly: the Ø, one bar of the checks done, and `ANY KEY FOR BOOT OPTIONS`. The checks start at once. A key pressed at any time before the handoff turns the line to `BOOT OPTIONS OPEN WHEN THE CHECKS ARE DONE`, and the menu opens once the kernel is loaded and checked, before the rollback floor is committed. An entry that runs under another mode than the default runs the policy and the checks again under that mode. Without a key, the default entry boots with no wait.
+- A loader built with the `quiet-boot` feature, for release media, starts quietly from every disk, the stick included, and keeps the menu one key away.
 - After a refused boot, the next boot opens the menu first wherever it starts from, so another entry can be chosen before the same refusal comes round again.
 
 Without a graphics display the loader boots Standard.
@@ -100,7 +101,7 @@ The menu has no development entry, on purpose. A loader built with the developme
   - The entries, in order: `ENTRIES`, `nonos-bootloader/src/bootmenu/entries.rs:33-56`.
   - The default entry: `default_index`, `nonos-bootloader/src/bootmenu/keys.rs:42-47`.
   - The countdown: `TIMEOUT_S`, `nonos-bootloader/src/bootmenu/run.rs`.
-  - Quiet or menu first: `start_for`, `nonos-bootloader/src/bootmenu/start_rule.rs`; the plan and the key watch, `nonos-bootloader/src/bootmenu/watch.rs`; the menu after the checks, `nonos-bootloader/src/entry/late.rs`; the request a refusal leaves, `NonosMenuNext`, `nonos-bootloader/src/boot_entry/vars.rs`.
+  - Quiet or menu first: `start_for` and `QUIET_EVERYWHERE`, `nonos-bootloader/src/bootmenu/start_rule.rs`; the plan and the key watch, `nonos-bootloader/src/bootmenu/watch.rs`; the menu after the checks, `nonos-bootloader/src/entry/late.rs`; the request a refusal leaves, `NonosMenuNext`, `nonos-bootloader/src/boot_entry/vars.rs`.
   - The keys: `special` and `printable`, `nonos-bootloader/src/bootmenu/input.rs:36-55`, and `apply`, `nonos-bootloader/src/bootmenu/keys.rs:23-35`.
   - The four machine facts: `secure_boot_enabled` and `measured_boot_active`, `nonos-bootloader/src/bootmenu/platform.rs:31-48`.
   - What the verdict can name: `missing`, `nonos-bootloader/src/bootmenu/ready.rs:51-65`.

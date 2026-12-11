@@ -30,16 +30,23 @@ pub enum Start {
 }
 
 /*
- * An installed machine starts quietly: it boots from its internal disk and
- * the person at it chose that system long ago. A stick, or a disk the loader
- * cannot name (a virtual machine, an SD card), shows the menu first, since
- * installing and the other entries are the point of booting it. A boot after
- * a refused one shows the menu first too, so the person can choose another
- * entry before the same refusal comes round again.
+ * A loader built with quiet-boot, for release media, starts quietly from
+ * every disk. Otherwise an installed machine starts quietly: it boots from
+ * its internal disk and the person at it chose that system long ago, while
+ * a stick, or a disk the loader cannot name (a virtual machine, an SD card),
+ * shows the menu first, since installing and the other entries are the
+ * point of booting it. A boot after a refused one always shows the menu
+ * first, so the person can choose another entry before the same refusal
+ * comes round again.
  */
-pub fn start_for(boot: BootDevice, refused_last: bool) -> Start {
-    match (boot, refused_last) {
-        (BootDevice::InternalDisk, false) => Start::Quiet,
+pub fn start_for(boot: BootDevice, refused_last: bool, quiet_everywhere: bool) -> Start {
+    match (boot, refused_last, quiet_everywhere) {
+        (_, true, _) => Start::MenuFirst,
+        (BootDevice::InternalDisk, false, _) | (_, false, true) => Start::Quiet,
         _ => Start::MenuFirst,
     }
 }
+
+/// Whether this loader was built for release media that start quietly from
+/// every disk (the quiet-boot feature).
+pub const QUIET_EVERYWHERE: bool = cfg!(feature = "quiet-boot");

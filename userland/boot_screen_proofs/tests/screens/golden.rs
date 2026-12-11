@@ -69,7 +69,12 @@ fn the_menu_matches_its_goldens() {
 fn the_refusal_card_matches_its_goldens() {
     let reason: &[u8] = b"Signature invalid";
     for (w, h) in [(1920, 1080), (3840, 2160)] {
-        check("refusal_signature", &shoot(w, h, PAD, || drop(draw_card(&advice(reason), reason))));
+        check(
+            "refusal_signature",
+            &shoot(w, h, PAD, || {
+                draw_card(&advice(reason), reason);
+            }),
+        );
     }
 }
 

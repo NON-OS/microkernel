@@ -38,6 +38,7 @@ standard = []
 hardened = []
 dev-mode = []
 dev-attest = []
+quiet-boot = []
 
 [dev-dependencies]
 # Reads the goldens back (tests/screens/png.rs).

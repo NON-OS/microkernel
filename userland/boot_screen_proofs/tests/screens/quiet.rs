@@ -29,11 +29,19 @@ use crate::png::save;
 
 #[test]
 fn only_an_installed_machine_after_a_clean_boot_starts_quietly() {
-    assert_eq!(start_for(BootDevice::InternalDisk, false), Start::Quiet);
-    assert_eq!(start_for(BootDevice::InternalDisk, true), Start::MenuFirst);
+    assert_eq!(start_for(BootDevice::InternalDisk, false, false), Start::Quiet);
+    assert_eq!(start_for(BootDevice::InternalDisk, true, false), Start::MenuFirst);
     for refused in [false, true] {
-        assert_eq!(start_for(BootDevice::UsbStick, refused), Start::MenuFirst);
-        assert_eq!(start_for(BootDevice::ThisDisk, refused), Start::MenuFirst);
+        assert_eq!(start_for(BootDevice::UsbStick, refused, false), Start::MenuFirst);
+        assert_eq!(start_for(BootDevice::ThisDisk, refused, false), Start::MenuFirst);
+    }
+}
+
+#[test]
+fn release_media_start_quietly_everywhere_but_after_a_refusal() {
+    for boot in [BootDevice::InternalDisk, BootDevice::UsbStick, BootDevice::ThisDisk] {
+        assert_eq!(start_for(boot, false, true), Start::Quiet);
+        assert_eq!(start_for(boot, true, true), Start::MenuFirst);
     }
 }
 
