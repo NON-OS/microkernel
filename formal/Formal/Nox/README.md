@@ -76,3 +76,11 @@ that hold, settle, refund, pay a pool share and withdraw.
   credit; every closing credits exactly the reward and the fee; a closed
   bounty never changes; nothing revealed refunds the poster (P8); a default
   pays only claimants, jurors and the treasury (P22, P24).
+- `orders_solvent`, `orders_held`, `refund_whole`, `closes_once`
+  (`Orders.lean`, `OrdersInv.lean`, `OrdersRun.lean`): purchases and their
+  contests, as `settle_orders.vy` and the order half of `settle_disputes.vy`
+  move money. In every reachable state the ledger is solvent and holds
+  exactly every held order price and the price of every contested order and
+  jury fee; a verdict that refunds credits the buyer the whole price, with
+  the jury fee too when the jury failed; a paid or refunded order never
+  changes again, so a paid order has no refund.
