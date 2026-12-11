@@ -40,12 +40,15 @@ pub struct Sending {
     pub signed: Option<(Quote, [u8; 32])>,
     /// The answer of BROADCAST when it names another hash: shown, never followed.
     pub echo: Option<[u8; 32]>,
+    /// The id machineIdOf answered for a registration: machineOf reads it.
+    pub machine: Option<[u8; 32]>,
 }
 
 impl Sending {
     pub fn new(call: Publisher, send: PublisherSend, step: IntentStep, q: Vec<Publisher>) -> Self {
-        let (raw, signed, echo) = (None, None, None);
-        Sending { call, send, step, queue: q, next_ms: 0, pressed: false, raw, signed, echo }
+        let (raw, signed, echo, machine) = (None, None, None, None);
+        let (queue, next_ms, pressed) = (q, 0, false);
+        Sending { call, send, step, queue, next_ms, pressed, raw, signed, echo, machine }
     }
 }
 

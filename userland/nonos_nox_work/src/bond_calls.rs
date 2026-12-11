@@ -26,10 +26,8 @@
 
 use alloc::vec::Vec;
 
-use nonos_marketplace_abi::Keccak;
-use nonos_nox_config::MACHINE_TAG;
-
 use crate::abi::{addr_word, encode, u128_word, u64_word, word, Arg};
+use crate::machine::quote_nonce;
 
 /// register((bytes32,bytes32,bytes32,address,address,bytes32,bytes32,uint64),
 /// (bytes32,bytes32,uint8,bool,uint32,uint32),bytes,bytes32,bytes32,uint256).
@@ -64,9 +62,16 @@ impl BondRegistration {
         ]
     }
 
-    /// keccak256(abi.encode(MACHINE_TAG, ekHash)): one TPM, one machine.
-    pub fn machine_id(&self, k: &impl Keccak) -> [u8; 32] {
-        k.keccak256(&[MACHINE_TAG, self.ek_hash].concat())
+    /// The extraData of the quote for `machine_id`, the id the bond reports
+    /// for this key now (view 87, machine.rs): never an id derived here.
+    pub fn quote_nonce(
+        &self,
+        chain_id: u64,
+        bond: &[u8; 20],
+        machine_id: &[u8; 32],
+        ref_hash: &[u8; 32],
+    ) -> [u8; 32] {
+        quote_nonce(chain_id, bond, machine_id, &self.operator, self.ref_block, ref_hash)
     }
 }
 

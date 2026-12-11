@@ -62,7 +62,7 @@ fn registration() -> Registration {
 }
 
 fn statement(kind: u8, subject: [u8; 32], body: [u8; 32]) -> Statement {
-    let machine_id = registration().machine_id(&Host);
+    let machine_id = registration().first_machine_id(&Host);
     Statement { machine_id, kind, subject, seq: 0, body, release: [0x55; 32], attestation: 0 }
 }
 
@@ -70,12 +70,12 @@ fn statement(kind: u8, subject: [u8; 32], body: [u8; 32]) -> Statement {
 fn every_id_and_call_is_the_contracts() {
     let (l, r) = (listing(), registration());
     let sig = [[0x66u8; 64].as_slice(), &[0x1b]].concat().try_into().unwrap();
-    let machine = r.machine_id(&Host);
+    let machine = r.first_machine_id(&Host);
     let id = l.id(&Host, DEVNET, &SETTLEMENT, &machine);
     let body = l.body(&Host);
     let lines = [
         ("machine_id", machine.to_vec()),
-        ("quote_nonce", r.quote_nonce(&Host, DEVNET, &BOND, &[0xee; 32]).to_vec()),
+        ("quote_nonce", r.quote_nonce(DEVNET, &BOND, &machine, &[0xee; 32]).to_vec()),
         ("listing_body", body.to_vec()),
         ("listing_id", id.to_vec()),
         ("list", list(&l, &statement(STATEMENT_LISTING, id, body), &sig)),

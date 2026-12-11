@@ -18,11 +18,10 @@
 //! the operator that will sign its Statements, the owner its bond answers
 //! to, and the release its quote proves (nox/package/contracts/spec/TPM-QUOTE.md).
 
-use nonos_hash::sha256;
 use nonos_marketplace_abi::Keccak;
-use nonos_nox_config::{MACHINE_TAG, QUOTE_TAG};
 
 use crate::abi::{addr_word, u64_word, word};
+use crate::machine::{machine_id_at, quote_nonce};
 
 /// What the kernel folds beside the challenge into the quote
 /// qualifyingData (src/security/attest_doc/binding.rs), as its attest
@@ -72,30 +71,21 @@ impl Registration {
         ]
     }
 
-    /// keccak256(abi.encode(MACHINE_TAG, ekHash)): one TPM, one machine.
-    pub fn machine_id(&self, k: &impl Keccak) -> [u8; 32] {
-        k.keccak256(&[MACHINE_TAG, self.ek_hash].concat())
+    /// The id of this key before any not-genuine TPM verdict on it. The id
+    /// it registers under now is the answer of view 87 (machine.rs).
+    pub fn first_machine_id(&self, k: &impl Keccak) -> [u8; 32] {
+        machine_id_at(k, &self.ek_hash, 0)
     }
 
-    /// The 32 bytes the TPM must put in the extraData of the quote: SHA-256 of
-    /// abi.encode(QUOTE_TAG, chainId, bond, machineId, operator, refBlock,
-    /// blockhash(refBlock)). `ref_hash` is the hash of that block, read by settle.
+    /// The extraData of the quote for `machine_id`, the id the bond reports
+    /// for this key now (machine.rs, quote_nonce).
     pub fn quote_nonce(
         &self,
-        k: &impl Keccak,
         chain_id: u64,
         bond: &[u8; 20],
+        machine_id: &[u8; 32],
         ref_hash: &[u8; 32],
     ) -> [u8; 32] {
-        let words = [
-            QUOTE_TAG,
-            u64_word(chain_id),
-            addr_word(bond),
-            self.machine_id(k),
-            addr_word(&self.operator),
-            u64_word(self.ref_block),
-            *ref_hash,
-        ];
-        sha256(&words.concat())
+        quote_nonce(chain_id, bond, machine_id, &self.operator, self.ref_block, ref_hash)
     }
 }

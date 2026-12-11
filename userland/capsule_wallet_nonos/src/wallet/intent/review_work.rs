@@ -72,7 +72,7 @@ pub fn work_rows(p: &Publisher, k: &impl Keccak, nox: fn(u128) -> String) -> Opt
         Publisher::Register { registration: r, posture: p, quote, amount, .. } => Vec::from([
             ("action", s("register this machine and bond NOX behind it")),
             ("bond", format!("{} NOX, withdrawable 21 days after exit", nox(*amount))),
-            ("machine", hex(&r.machine_id(k))),
+            ("TPM endorsement key hash", hex(&r.ek_hash)),
             ("image it boots", hex(&r.image)),
             ("release anchor", hex(&r.anchor_id)),
             ("signs as", addr_text(k, &r.operator)),

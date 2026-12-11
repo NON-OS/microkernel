@@ -32,6 +32,7 @@ pub struct Deployment {
     pub jury: Option<Pin>,
     pub release_registry: Option<Pin>,
     pub proof_bounty: Option<Pin>,
+    pub tpm_challenge: Option<Pin>,
 }
 
 impl Deployment {
@@ -48,6 +49,7 @@ impl Deployment {
             Contract::Jury => self.jury,
             Contract::ReleaseRegistry => self.release_registry,
             Contract::ProofBounty => self.proof_bounty,
+            Contract::TpmChallenge => self.tpm_challenge,
         }
     }
 

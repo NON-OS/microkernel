@@ -20,20 +20,24 @@
 //! and 33 are the bond of the Listing market, which shares the Bond slot with
 //! NoxMachineBond and has no source there; views 60 and 61 are the deployed
 //! those of Sepolia pool, not those of NoxShieldPool.
+//! View 87 is the id an endorsement key hash registers under now, which a
+//! not-genuine TPM verdict changes; 88 is the open challenge of a machine
+//! on NoxTpmChallenge.
 
 use nonos_nox_config::Contract;
 
 use crate::view::{Arg, View};
 
 use Arg::{Address as A, Bool, Word as W, U64, U8};
-use Contract::{AmountPolicy as Y, PublisherBond as B, Settlement as S, ShieldPool as X};
+use Contract::{AmountPolicy as Y, Settlement as S, ShieldPool as X};
 use Contract::{Escrow as E, ListingRegistry as R, NoxToken as N, ProofAnchor as P};
+use Contract::{PublisherBond as B, TpmChallenge as C};
 
 const fn v(id: u16, contract: Contract, sig: &'static str, sel: u32, args: &'static [Arg]) -> View {
     View { id, contract, signature: sig, selector: sel.to_be_bytes(), args }
 }
 
-pub const VIEWS: [View; 44] = [
+pub const VIEWS: [View; 46] = [
     v(1, N, "balanceOf(address)", 0x70a08231, &[A]),
     v(2, N, "allowance(address,address)", 0xdd62ed3e, &[A, A]),
     v(3, N, "feeExempt(address)", 0x398daa85, &[A]),
@@ -78,4 +82,6 @@ pub const VIEWS: [View; 44] = [
     v(84, S, "pool_share(uint8,uint256,address)", 0x382489f0, &[U8, W, A]),
     v(85, E, "epoch_now()", 0x556fbf7b, &[]),
     v(86, E, "pool_share(uint8,uint256,address)", 0x382489f0, &[U8, W, A]),
+    v(87, B, "machineIdOf(bytes32)", 0x895fdc90, &[W]),
+    v(88, C, "challengeOf(bytes32)", 0xee9e9c4b, &[W]),
 ];

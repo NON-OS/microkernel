@@ -14,16 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! INTENT kinds 25 to 31, the calls of the work contracts (kinds.rs).
+//! INTENT kinds 25 to 32, the calls of the work contracts (kinds.rs).
 
 use nonos_nox_config::Contract;
 
 use Contract::{Jury as J, PublisherBond as B, Settlement as S};
-use Contract::{ProofBounty as Q, ReleaseRegistry as G};
+use Contract::{ProofBounty as Q, ReleaseRegistry as G, TpmChallenge as C};
 
 use crate::kinds::{k, Kind};
 
-pub(crate) const WORK: [Kind; 7] = [
+pub(crate) const WORK: [Kind; 8] = [
     k(
         25,
         S,
@@ -97,6 +97,15 @@ pub(crate) const WORK: [Kind; 7] = [
             ("judge(bytes32)", 0xe4103143),
             ("setSealKey(bytes32,bytes32)", 0x1b6ef167),
             ("seal(bytes32,bytes32,bytes[5])", 0x58df6d38),
+            ("withdrawCredit(address)", 0x6c8cc9d9),
+        ],
+    ),
+    k(
+        32,
+        C,
+        &[
+            ("challenge(bytes32)", 0xcffd46dc),
+            ("audit()", 0x1ddc0ef0),
             ("withdrawCredit(address)", 0x6c8cc9d9),
         ],
     ),

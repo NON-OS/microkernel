@@ -21,7 +21,10 @@
  * (30), deliveryAgentOf (32) and credit (35); Publish and Withdraw the
  * registry releaseOf (40); Anchor anchoredAt (50); a work listing the
  * the listingOf of the settlement (80) by the subject of the Statement; a registration
- * the machineOf of the machine bond (81). landed.rs reads the answer.
+ * first machineIdOf (87) of the bond for its endorsement key hash, since a
+ * not-genuine TPM verdict moves a key to a fresh id (review B10), then
+ * machineOf (81) for the id answered (machine_read). landed.rs reads the
+ * answers.
  */
 
 use alloc::vec::Vec;
@@ -62,6 +65,12 @@ pub fn landed_read(
         WithdrawEscrowCredit { to } => (22, Vec::from([addr(to)])),
         WithdrawBondCredit { to } => (35, Vec::from([addr(to)])),
         List { statement, .. } => (80, Vec::from([statement.subject])),
-        Register { registration, .. } => (81, Vec::from([registration.machine_id(k)])),
+        Register { registration, .. } => (87, Vec::from([registration.ek_hash])),
     })
+}
+
+/// The second read of a registration: machineOf (81) for the id that
+/// machineIdOf answered (landed.rs, registers_under).
+pub fn machine_read(id: &[u8; 32]) -> (u16, Vec<[u8; 32]>) {
+    (81, Vec::from([*id]))
 }

@@ -24,7 +24,7 @@ use nonos_settle_proto::{view, view_calldata, KINDS};
 
 use super::fixture::{at, n, K};
 use super::kinds::every;
-use crate::intent::{landed_read, listing_of, Publisher};
+use crate::intent::{landed_read, listing_of, machine_read, registers_under, Publisher};
 
 const FROM: [u8; 20] = [9; 20];
 
@@ -36,7 +36,7 @@ fn addr(a: [u8; 20]) -> [u8; 32] {
 
 #[test]
 fn each_kind_reads_its_own_view() {
-    let ids = [2, 30, 32, 30, 30, 40, 40, 50, 35, 80, 81];
+    let ids = [2, 30, 32, 30, 30, 40, 40, 50, 35, 80, 87];
     for (p, id) in every().iter().zip(ids) {
         let (got, args) = landed_read(&K, p, &FROM, &at).unwrap();
         let v = view(got).unwrap();
@@ -60,4 +60,23 @@ fn each_kind_reads_its_own_view() {
     assert_eq!(landed_read(&K, &sale, &FROM, &at).unwrap(), (15, vec![addr(FROM)]));
     let escrow = Publisher::WithdrawEscrowCredit { to: FROM };
     assert_eq!(landed_read(&K, &escrow, &FROM, &at).unwrap(), (22, vec![addr(FROM)]));
+}
+
+/// A key once found not genuine registers under a fresh id (review B10):
+/// the wallet reads the id of the key, then the machine at that id.
+#[test]
+fn a_registration_reads_the_id_of_its_key_then_that_machine() {
+    let e = every();
+    let p = e.iter().find(|p| p.kind() == 27).unwrap();
+    let Publisher::Register { registration: r, .. } = p else { panic!("kind 27 is Register") };
+    assert_eq!(landed_read(&K, p, &FROM, &at).unwrap(), (87, vec![r.ek_hash]));
+    let id = nonos_nox_work::machine_id_at(&K, &r.ek_hash, 1);
+    assert_ne!(id, nonos_nox_work::machine_id_at(&K, &r.ek_hash, 0));
+    assert_eq!(registers_under(p, &[id]), Some(id));
+    assert_eq!(registers_under(p, &[[0; 32]]), None, "zero is no machine");
+    assert_eq!(registers_under(p, &[id; 12]), None, "the words of machineOf are no id");
+    assert_eq!(registers_under(&e[0], &[id]), None, "only a registration reads one");
+    let (v, args) = machine_read(&id);
+    assert_eq!((v, args.clone()), (81, vec![id]));
+    assert!(view_calldata(view(v).unwrap(), &args).is_some());
 }

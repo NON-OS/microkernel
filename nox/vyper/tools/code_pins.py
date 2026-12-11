@@ -52,6 +52,7 @@ SLOTS = [
     ("NoxChunkEscrow", "ESCROW"),
     ("NoxListingRegistry", "LISTINGS"),
     ("NoxProofAnchor", "ANCHOR"),
+    ("NoxTpmChallenge", "TPM"),
 ]
 
 

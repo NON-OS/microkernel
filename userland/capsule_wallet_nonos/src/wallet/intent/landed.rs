@@ -22,7 +22,9 @@
  * credit: one uint256. listingOf: machineId, the nine words of the listing,
  * active, stakeLocked, open. machineOf: operator, slot, attestations,
  * status, exitAt, owner, akX, akY, release, bond, locked, rewardDebt. Any
- * other count or shape is not landed.
+ * other count or shape is not landed. machineIdOf, the first read of a
+ * registration: one word, the id its key registers under now, never zero
+ * (registers_under); machineOf is then read for that id.
  */
 
 use super::abi::{uint, word_u64};
@@ -62,5 +64,13 @@ pub fn landed(p: &Publisher, words: &[[u8; 32]]) -> bool {
             who && key && *status == uint(1) && amount(held).is_some_and(|h| h >= *a)
         }
         _ => false,
+    }
+}
+
+/// The id in the answer of machineIdOf, the first read of a registration.
+pub fn registers_under(p: &Publisher, words: &[[u8; 32]]) -> Option<[u8; 32]> {
+    match p {
+        Publisher::Register { .. } => nonos_nox_work::machine_id_read(words),
+        _ => None,
     }
 }

@@ -39,6 +39,7 @@ pub const MAINNET: Deployment = Deployment {
     jury: None,
     release_registry: None,
     proof_bounty: None,
+    tpm_challenge: None,
 };
 
 const _: () = assert!(MAINNET.all_read(), "every mainnet slot pins its code");

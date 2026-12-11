@@ -53,7 +53,10 @@ fn every_view_selector_is_its_signatures_and_ids_are_unique() {
         );
     }
     assert_eq!(view(5).unwrap().contract, Contract::NoxToken, "the final token's version");
-    for id in [0, 4, 6, 17, 19, 28, 34, 36, 38, 42, 51, 52, 62, 69, 76, 87, 0xffff] {
+    assert_eq!(view(87).unwrap().signature, "machineIdOf(bytes32)", "the id of a key now");
+    assert_eq!(view(87).unwrap().contract, Contract::PublisherBond);
+    assert_eq!(view(88).unwrap().contract, Contract::TpmChallenge, "the open challenge");
+    for id in [0, 4, 6, 17, 19, 28, 34, 36, 38, 42, 51, 52, 62, 69, 76, 89, 0xffff] {
         assert_eq!(view(id), None, "{id}");
     }
     assert!(
@@ -63,7 +66,7 @@ fn every_view_selector_is_its_signatures_and_ids_are_unique() {
 }
 
 #[test]
-fn every_kind_selector_is_its_signatures_and_kinds_run_1_to_31() {
+fn every_kind_selector_is_its_signatures_and_kinds_run_1_to_32() {
     for (i, k) in KINDS.iter().enumerate() {
         assert_eq!(k.id as usize, i + 1);
         for (sig, sel) in k.calls {
@@ -89,6 +92,7 @@ fn every_kind_selector_is_its_signatures_and_kinds_run_1_to_31() {
     assert_eq!(KINDS[28].contract, Contract::Jury, "the work jury");
     assert_eq!(KINDS[29].contract, Contract::ReleaseRegistry, "the jury's first client");
     assert_eq!(KINDS[30].contract, Contract::ProofBounty, "the jury's second client");
+    assert_eq!(KINDS[31].contract, Contract::TpmChallenge, "the third client of the jury");
 }
 
 #[test]

@@ -37,6 +37,7 @@ pub static EVERY: Deployment = Deployment {
     jury: at(10),
     release_registry: at(11),
     proof_bounty: at(12),
+    tpm_challenge: at(13),
 };
 
 /// EVERY without the two contracts the keyring signs under.
