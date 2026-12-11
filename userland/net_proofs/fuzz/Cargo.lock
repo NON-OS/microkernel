@@ -109,6 +109,9 @@ checksum = "0ca88d725a0a943b096803bd34e73a4437208b6077654cc4ecb2947a5f91618d"
 [[package]]
 name = "net_proofs"
 version = "0.3.0"
+dependencies = [
+ "nonos_htp_time",
+]
 
 [[package]]
 name = "net_proofs-fuzz"
@@ -119,6 +122,10 @@ dependencies = [
  "nonos_policy_proto",
  "smoltcp",
 ]
+
+[[package]]
+name = "nonos_htp_time"
+version = "0.1.0"
 
 [[package]]
 name = "nonos_policy_proto"

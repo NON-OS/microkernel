@@ -1,0 +1,15 @@
+# NONOS userland: nonos_htp_time
+#
+# The offset of the clock from HTTP Date answers fetched through an anonymity
+# network, with no clear NTP: the interval each answer allows, the offset
+# most hosts agree on, and when to send so a request lands on a second
+# boundary. no_std with alloc, no dependencies.
+[package]
+name = "nonos_htp_time"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+path = "src/lib.rs"

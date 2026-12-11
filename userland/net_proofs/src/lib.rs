@@ -59,6 +59,10 @@ pub mod lease_admin;
 // The NTP client request and reply checks, from capsule source.
 #[path = "../../capsule_net_ntp/src/sntp.rs"]
 pub mod sntp;
+// The offset of the clock from HTTP Date answers, with no clear NTP.
+pub use nonos_htp_time as htp;
+#[cfg(test)]
+mod htp_tests;
 
 #[cfg(test)]
 mod arp_learn_tests;

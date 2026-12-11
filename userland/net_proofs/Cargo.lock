@@ -5,3 +5,10 @@ version = 4
 [[package]]
 name = "net_proofs"
 version = "0.3.0"
+dependencies = [
+ "nonos_htp_time",
+]
+
+[[package]]
+name = "nonos_htp_time"
+version = "0.1.0"
