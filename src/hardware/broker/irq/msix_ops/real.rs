@@ -41,13 +41,13 @@ impl MsixOps for RealMsixOps {
 
     fn teardown_vector(
         &self,
-        _address: &PciAddress,
+        address: &PciAddress,
         msix: &MsixInfo,
         bars: &[PciBar; 6],
         device_vector: u16,
     ) {
-        let _ = mask_msix_vector(msix, bars, device_vector);
-        zero_table_entry(msix, bars, device_vector);
+        let _ = mask_msix_vector(address, msix, bars, device_vector);
+        zero_table_entry(address, msix, bars, device_vector);
     }
 
     fn disable_for_device(&self, address: &PciAddress, msix: &MsixInfo) {

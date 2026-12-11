@@ -17,6 +17,8 @@
 mod controller;
 mod core;
 mod msix;
+mod bar_live;
+mod bar_match;
 mod msix_entry;
 mod msix_mask;
 mod msix_window;

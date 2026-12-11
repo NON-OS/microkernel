@@ -19,7 +19,7 @@
 use super::super::config::ConfigSpace;
 use super::super::constants::*;
 use super::super::error::Result;
-use super::super::types::{MsixInfo, PciBar};
+use super::super::types::{MsixInfo, PciAddress, PciBar};
 use super::msix_entry::map_msix_table_entry;
 
 pub fn mask_all_msix(config: &ConfigSpace, msix: &MsixInfo) -> Result<()> {
@@ -38,8 +38,13 @@ pub fn unmask_all_msix(config: &ConfigSpace, msix: &MsixInfo) -> Result<()> {
     Ok(())
 }
 
-pub fn mask_msix_vector(msix: &MsixInfo, bars: &[PciBar; 6], vector: u16) -> Result<()> {
-    let entry = map_msix_table_entry(msix, bars, vector)?;
+pub fn mask_msix_vector(
+    address: &PciAddress,
+    msix: &MsixInfo,
+    bars: &[PciBar; 6],
+    vector: u16,
+) -> Result<()> {
+    let entry = map_msix_table_entry(address, msix, bars, vector)?;
     let ctrl_addr = entry.addr + MSIX_ENTRY_VECTOR_CTRL as u64;
 
     /*
@@ -58,8 +63,13 @@ pub fn mask_msix_vector(msix: &MsixInfo, bars: &[PciBar; 6], vector: u16) -> Res
     Ok(())
 }
 
-pub fn unmask_msix_vector(msix: &MsixInfo, bars: &[PciBar; 6], vector: u16) -> Result<()> {
-    let entry = map_msix_table_entry(msix, bars, vector)?;
+pub fn unmask_msix_vector(
+    address: &PciAddress,
+    msix: &MsixInfo,
+    bars: &[PciBar; 6],
+    vector: u16,
+) -> Result<()> {
+    let entry = map_msix_table_entry(address, msix, bars, vector)?;
     let ctrl_addr = entry.addr + MSIX_ENTRY_VECTOR_CTRL as u64;
 
     /*

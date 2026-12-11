@@ -17,8 +17,13 @@
 // x86-only: MSI-X entry layout (msg-addr-lo/hi, data, vector-control).
 #![cfg(target_arch = "x86_64")]
 
-use crate::drivers::pci::types::{MsixInfo, PciBar};
+use crate::drivers::pci::types::{MsixInfo, PciAddress, PciBar};
 
-pub(super) fn zero_table_entry(msix: &MsixInfo, bars: &[PciBar; 6], device_vector: u16) {
-    let _ = crate::drivers::pci::msi::zero_msix_vector(msix, bars, device_vector);
+pub(super) fn zero_table_entry(
+    address: &PciAddress,
+    msix: &MsixInfo,
+    bars: &[PciBar; 6],
+    device_vector: u16,
+) {
+    let _ = crate::drivers::pci::msi::zero_msix_vector(address, msix, bars, device_vector);
 }

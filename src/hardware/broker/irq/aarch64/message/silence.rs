@@ -35,8 +35,8 @@ pub(super) fn vector(b: &MessageBind, handle: Option<&PciHandle>, i: usize) {
             let _ = clear(&h.address, &msi);
         }
     } else if let Some(msix) = h.msix {
-        let _ = mask_msix_vector(&msix, &h.bars, i as u16);
-        let _ = zero_msix_vector(&msix, &h.bars, i as u16);
+        let _ = mask_msix_vector(&h.address, &msix, &h.bars, i as u16);
+        let _ = zero_msix_vector(&h.address, &msix, &h.bars, i as u16);
     }
 }
 

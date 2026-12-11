@@ -20,16 +20,17 @@
 //! __pci_write_msi_msg writes MSI-X address and data the same way).
 
 use super::super::error::Result;
-use super::super::types::{MsiMessage, MsixInfo, PciBar};
+use super::super::types::{MsiMessage, MsixInfo, PciAddress, PciBar};
 use super::msix_entry::map_msix_table_entry;
 
 pub fn write_msix_message(
+    address: &PciAddress,
     msix: &MsixInfo,
     bars: &[PciBar; 6],
     vector: u16,
     msg: MsiMessage,
 ) -> Result<()> {
-    let entry = map_msix_table_entry(msix, bars, vector)?;
+    let entry = map_msix_table_entry(address, msix, bars, vector)?;
     /*
      * SAFETY: map_msix_window mapped the BAR page(s) holding the 16-byte entry
      * with device attributes, and `entry` keeps them mapped until it drops at

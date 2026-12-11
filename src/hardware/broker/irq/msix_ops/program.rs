@@ -39,9 +39,9 @@ pub(super) fn program_run(
     enable_msix(&cfg, msix).map_err(|_| IrqBindError::MsixProgramFailed)?;
     for (i, msg) in messages.iter().enumerate() {
         let vector = i as u16;
-        write_msix_message(msix, bars, vector, *msg)
+        write_msix_message(address, msix, bars, vector, *msg)
             .map_err(|_| IrqBindError::MsixProgramFailed)?;
-        unmask_msix_vector(msix, bars, vector).map_err(|_| IrqBindError::MsixProgramFailed)?;
+        unmask_msix_vector(address, msix, bars, vector).map_err(|_| IrqBindError::MsixProgramFailed)?;
     }
     unmask_all_msix(&cfg, msix).map_err(|_| IrqBindError::MsixProgramFailed)
 }

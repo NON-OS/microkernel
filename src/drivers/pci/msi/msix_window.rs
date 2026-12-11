@@ -21,7 +21,7 @@ use crate::memory::layout::{PAGE_SIZE, PAGE_SIZE_U64};
 use crate::memory::mmio::{map_device_memory, unmap_mmio};
 
 use super::super::error::{PciError, Result};
-use super::super::types::PciBar;
+use super::super::types::{PciAddress, PciBar};
 
 const PAGE_OFFSET_MASK: u64 = PAGE_SIZE_U64 - 1;
 
@@ -37,6 +37,7 @@ impl Drop for MappedMsixWindow {
 }
 
 pub(super) fn map_msix_window(
+    address: &PciAddress,
     bars: &[PciBar; 6],
     bar_index: u8,
     offset: u64,
@@ -47,6 +48,9 @@ pub(super) fn map_msix_window(
     }
     let bar = bars.get(bar_index as usize).ok_or(PciError::MsixTableAccessFailed)?;
     let bar_base = bar.address().ok_or(PciError::MsixTableAccessFailed)?;
+    if !super::bar_live::still_decodes(address, bar_index, bar_base.as_u64()) {
+        return Err(PciError::MsixTableAccessFailed);
+    }
     let bar_size = bar.size();
     let end = offset.checked_add(access_len).ok_or(PciError::MsixTableAccessFailed)?;
     if end > bar_size {

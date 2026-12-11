@@ -19,10 +19,11 @@
 
 use super::super::constants::*;
 use super::super::error::{PciError, Result};
-use super::super::types::{MsixInfo, PciBar};
+use super::super::types::{MsixInfo, PciAddress, PciBar};
 use super::msix_window::{map_msix_window, MappedMsixWindow};
 
 pub(super) fn map_msix_table_entry(
+    address: &PciAddress,
     msix: &MsixInfo,
     bars: &[PciBar; 6],
     vector: u16,
@@ -33,10 +34,15 @@ pub(super) fn map_msix_table_entry(
     let entry_offset = (msix.table_offset as u64)
         .checked_add((vector as u64) * (MSIX_ENTRY_SIZE as u64))
         .ok_or(PciError::MsixTableAccessFailed)?;
-    map_msix_window(bars, msix.table_bar, entry_offset, MSIX_ENTRY_SIZE as u64)
+    map_msix_window(address, bars, msix.table_bar, entry_offset, MSIX_ENTRY_SIZE as u64)
 }
 
-pub fn is_msix_vector_pending(msix: &MsixInfo, bars: &[PciBar; 6], vector: u16) -> Result<bool> {
+pub fn is_msix_vector_pending(
+    address: &PciAddress,
+    msix: &MsixInfo,
+    bars: &[PciBar; 6],
+    vector: u16,
+) -> Result<bool> {
     if vector > msix.table_size {
         return Err(PciError::MsixVectorOutOfRange { vector, max: msix.table_size });
     }
@@ -46,7 +52,7 @@ pub fn is_msix_vector_pending(msix: &MsixInfo, bars: &[PciBar; 6], vector: u16) 
     let pba_offset = (msix.pba_offset as u64)
         .checked_add(qword_index as u64 * 8)
         .ok_or(PciError::MsixTableAccessFailed)?;
-    let pba = map_msix_window(bars, msix.pba_bar, pba_offset, 8)?;
+    let pba = map_msix_window(address, bars, msix.pba_bar, pba_offset, 8)?;
 
     /*
      * SAFETY: map_msix_window mapped the BAR page(s) holding the PBA qword, 8
@@ -65,14 +71,19 @@ pub fn is_msix_vector_pending(msix: &MsixInfo, bars: &[PciBar; 6], vector: u16) 
     Ok((pending & (1u64 << bit_index)) != 0)
 }
 
-pub fn zero_msix_vector(msix: &MsixInfo, bars: &[PciBar; 6], vector: u16) -> Result<()> {
+pub fn zero_msix_vector(
+    address: &PciAddress,
+    msix: &MsixInfo,
+    bars: &[PciBar; 6],
+    vector: u16,
+) -> Result<()> {
     // A vector still set in the pending bit array is an interrupt the device
     // raised that no handler has taken yet; masking and zeroing the entry drops
     // it, so name the device that loses it rather than let it vanish silently.
-    if is_msix_vector_pending(msix, bars, vector)? {
+    if is_msix_vector_pending(address, msix, bars, vector)? {
         crate::log::info!("[PCI] MSI-X vector {} pending at teardown; interrupt dropped", vector);
     }
-    let entry = map_msix_table_entry(msix, bars, vector)?;
+    let entry = map_msix_table_entry(address, msix, bars, vector)?;
     /*
      * SAFETY: map_msix_window mapped the BAR page(s) holding the 16-byte entry
      * with device attributes, and `entry` keeps them mapped until it drops at

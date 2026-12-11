@@ -87,3 +87,7 @@ mod mmio_hold_tests;
 /// No PERM_COW mapping before a share count; an uncleared frame is not used as cleared.
 #[path = "cow_refused_tests.rs"]
 mod cow_refused_tests;
+
+/// An MSI-X access checks its BAR still decodes where it was described.
+#[path = "msix_bar_live/mod.rs"]
+pub mod msix_bar_live;

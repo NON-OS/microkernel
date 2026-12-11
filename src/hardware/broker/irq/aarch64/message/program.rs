@@ -65,11 +65,11 @@ fn run(
     mask_all_msix(&cfg, msix)?;
     enable_msix(&cfg, msix)?;
     for rest in count..msix.vector_count() {
-        mask_msix_vector(msix, &handle.bars, rest)?;
+        mask_msix_vector(&handle.address, msix, &handle.bars, rest)?;
     }
     for (i, msg) in messages.enumerate() {
-        write_msix_message(msix, &handle.bars, i as u16, msg)?;
-        unmask_msix_vector(msix, &handle.bars, i as u16)?;
+        write_msix_message(&handle.address, msix, &handle.bars, i as u16, msg)?;
+        unmask_msix_vector(&handle.address, msix, &handle.bars, i as u16)?;
     }
     unmask_all_msix(&cfg, msix)
 }
