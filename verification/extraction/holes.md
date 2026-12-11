@@ -24,7 +24,7 @@ every entry in it, in the same order.
   pointer, an atomic or a mutable global. These stay holes. Each is part of
   the trusted base, listed here so that no claim leans on it unawares.
 
-Totals: 21 trusted and stated, 20 awaiting Aeneas support, 8 awaiting a
+Totals: 21 trusted and stated, 21 awaiting Aeneas support, 7 awaiting a
 subsystem rewrite. `program_this_cpu` and `setup_star` appear twice because two
 modules include them.
 
@@ -84,4 +84,4 @@ so no extracted module reaches `all` and nothing about it is proved.
 | `sys.policy.hostname.names_clear.clear` | `src/sys/policy/hostname/names_clear.rs:23` | raw pointer | trusted, stated |
 | `syscall.microkernel.app_launch_rule.admit_launch.closure` | `src/syscall/microkernel/app_launch_rule.rs:36` | closure | subsystem rewrite |
 | `userspace.capsule_linux.terminal.tier.package` | `src/userspace/capsule_linux/terminal/tier.rs:72` | string | Aeneas support |
-| `userspace.capsule_linux.terminal.tier.parse` | `src/userspace/capsule_linux/terminal/tier.rs:53` | iterator | subsystem rewrite |
+| `userspace.capsule_linux.terminal.tier.parse` | `src/userspace/capsule_linux/terminal/tier.rs:53` | static slice | Aeneas support |
