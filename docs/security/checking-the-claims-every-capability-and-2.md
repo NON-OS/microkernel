@@ -8,7 +8,7 @@ It printed `cap-parity: 37 capabilities, kernel and 2 mirrors agree` and exited
 0. A difference prints `cap-parity: the capability tables disagree`, one line
 per mismatch, and exits 1.
 
-`scripts/cap_audit.py --strict` holds the mask of each capsule to what its code can
+`scripts/cap_audit.py --strict` holds each capsule mask to what its code can
 be shown to need. It fails a capsule whose own code makes a call its mask has no
 bit for, a capsule that requires `Debug` outside `DEBUG_REQUIRED`, and a
 crates.io tool whose manifest lacks part of the tool sandbox or that is spawned

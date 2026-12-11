@@ -21,7 +21,7 @@ policy, the certificate checked after its window and before it, the certificate
 cut in half, and the certificate of a second capsule under the first its manifest
 (`attacks`, [`nonos-verify/src/adversarial.rs:110-182`](../../nonos-verify/src/adversarial.rs#L110-L182 "attacks")). Each must be denied.
 `trust-chain` and `adversarial` both check with the verifier of the
-`nonos_capsule_sign` crate on the build machine, not the code of the kernel
+`nonos_capsule_sign` crate on the build machine, not the code of the kernel itself
 ([`nonos-verify/src/adversarial.rs:7-11`](../../nonos-verify/src/adversarial.rs#L7-L11 "nonos_capsule_sign"),
 `nonos-verify/src/trust_chain.rs:7-11`). Certificate windows are checked at a
 fixed time, `NOW_MS`, midnight UTC on 6 May 2026

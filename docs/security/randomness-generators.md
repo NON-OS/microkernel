@@ -21,7 +21,7 @@ flowchart LR
     KG --> KEYS["kernel keys and nonces"]
 ```
 
-Every seed of either generator hashes the CPU RDSEED and RDRAND words with the held bytes of the capsule, and the loader seed reaches only the kernel generator.
+Every seed of either generator hashes the CPU RDSEED and RDRAND words with the capsule held bytes, and the loader seed reaches only the kernel generator.
 
 ### The fast generator
 

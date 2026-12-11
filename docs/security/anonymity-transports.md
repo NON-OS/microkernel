@@ -7,7 +7,7 @@ A security reviewer account of the two anonymity transports in NONOS, `net.nym` 
 NONOS links neither the Nym client nor a Tor client. Both transports are `no_std` [capsules](../overview/glossary-boot-root-record.md#capsule) written for NONOS, and both are new code:
 
 - `net.nym` (`userland/capsule_net_nym`) is the client for the [Nym mixnet](../overview/glossary-linux-personality.md#nym-mixnet). Its `README.md` gives the reason: Sphinx "is reimplemented here in `no_std` against the published format, because the reference stack cannot be linked into a kernel userland" ([`userland/capsule_net_nym/README.md:9-11`](../../userland/capsule_net_nym/README.md#L9-L11 "no_std")).
-- `net.anon` (`userland/capsule_net_anon`) is the client for the [Tor network](../overview/glossary-stark-proof.md#tor-network). It speaks Tor link, circuit and directory protocols and the v3 onion service client of Tor, and records what it took from Tor, and from where, in `userland/capsule_net_anon/PROTOCOL.md`.
+- `net.anon` (`userland/capsule_net_anon`) is the client for the [Tor network](../overview/glossary-stark-proof.md#tor-network). It speaks the Tor link, circuit and directory protocols and the Tor v3 onion service client, and records what it took from Tor, and from where, in `userland/capsule_net_anon/PROTOCOL.md`.
 
 In an image built with them, the kernel starts both at boot from its network spawn plan, `spawn_nym` then `spawn_anon`, and only then `spawn_socks5`, because the SOCKS front resolves the transport by name at startup ([`src/userspace/init/spawn_plan/network/spawn.rs:32-40`](../../src/userspace/init/spawn_plan/network/spawn.rs#L32-L40 "spawn_socks5")).
 
@@ -34,9 +34,9 @@ A program asks `nonos_route_link` which network to use. A Nym stream goes to `ne
 
 | Primitive | `net.nym` | `net.anon` |
 |---|---|---|
-| X25519, HMAC-SHA256, HKDF-SHA256 | `crypto_pool`, through the crypto system calls of the kernel, which require Crypto | Same |
+| X25519, HMAC-SHA256, HKDF-SHA256 | `crypto_pool`, through the kernel crypto system calls, which require Crypto | Same |
 | Hashing through those calls | BLAKE3 | SHA-256 of short inputs |
-| Random bytes | the random system call of the kernel, not `crypto_pool` | Same |
+| Random bytes | The kernel random system call, not `crypto_pool` | Same |
 | Ed25519 | `nonos_ed25519`, linked into the capsule | Same |
 | RSA and ECDSA signature checks | `crypto_pool` over IPC, from `nonos_tls`, for the certificate chain of the directory | `crypto_pool` over IPC, for authority certificates, consensus signatures and the relay TLS signatures |
 | AES | Its own AES-128 and AES-256 (`userland/capsule_net_nym/src/crypto/aes`) | `nonos_aes`, AES-128 and AES-256 |
@@ -79,7 +79,7 @@ These [proof crates](../overview/glossary-peer-list.md#proof-crate) build the co
 
 | Proof crate | Tests | What it holds |
 |---|---|---|
-| `anon_ntor_proofs` | 248 | ntor against values from `ntor_ref.py` in the tree of Tor (tor-0.4.9.17), relay cell crypto, SHA-1 and SHA-256, authority certificates, a recorded live consensus, microdescriptors and their exit policy summaries, the path draw and /16 exclusion, the exit drawn for a port, the refusals remembered, the retry rule, the guard pick, the refresh rule, circuit build answers, SENDME windows, RELAY_BEGIN, the onion service parts, the SOCKS front of `net.anon` |
+| `anon_ntor_proofs` | 248 | ntor against values from `ntor_ref.py` in the Tor tree (tor-0.4.9.17), relay cell crypto, SHA-1 and SHA-256, authority certificates, a recorded live consensus, microdescriptors and their exit policy summaries, the path draw and /16 exclusion, the exit drawn for a port, the refusals remembered, the retry rule, the guard pick, the refresh rule, circuit build answers, SENDME windows, RELAY_BEGIN, the onion service parts, the SOCKS front of `net.anon` |
 | `anon_link_proofs` | 14 | VERSIONS, the Ed25519 certificates and `bind`, on a CERTS cell and TLS leaf recorded from a live relay |
 | `anon_tls12_proofs` | 34 | The TLS 1.2 fallback client against recorded handshakes |
 | `anon_onion_proofs` | 68 | The onion service client against a simulated network, and the choice of circuit by port, the wait and the one retry against exits of chosen policies |
@@ -98,7 +98,7 @@ The counts come from the `nix flake check` results on this commit. The Sphinx he
 
 - [How the Nym transport is built](anonymity-transports-nym.md)
 - [How the Tor transport is built](anonymity-transports-tor.md)
-- [Privacy networks](../using/privacy-network.md): the user view of the three choices
+- [Privacy networks](../using/privacy-network.md): the view of the user of the three choices
 - [TLS and certificate trust](tls-and-certificates.md)
 - [Capsule isolation](capsule-isolation.md)
 - [Randomness and cryptography](randomness-and-cryptography.md)

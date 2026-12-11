@@ -4,7 +4,7 @@ Part of [Capsule isolation](capsule-isolation.md).
 
 ## The capability check on every NONOS system call
 
-The authority of a capsule is a [capability
+A capsule authority is a [capability
 word](../overview/glossary-boot-root-record.md#capability-word): a 64-bit mask in which 44 bits
 are defined, one per entry of the `capability_table!` list that defines
 `Capability` (`src/capabilities/types/defs.rs:19-83`). A compile-time check over
@@ -55,7 +55,8 @@ order ([`src/syscall/contract/resolver/resolve.rs:34-46`](../../src/syscall/cont
    and its pid and nonce are not on the revocation list.
 2. `check_session_binding`: the token was minted in this boot.
 3. `check_asid_binding`: the token belongs to the address space that is running.
-4. `check_revocation_epoch`: the token is not older than the last revocation of the process.
+4. `check_revocation_epoch`: the token is not older than the last of the process
+   revocation.
 5. `check_syscall_allowed`: the cap table admits this call for these bits.
 
 The cap table, `is_allowed`, answers false for any number no table names

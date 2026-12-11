@@ -22,7 +22,7 @@ pool token, which the AIR derives from the public asset), written on
 chain as 32 bytes in canonical encoding. The id names one token because a
 pool has one: `settle` refuses any asset but zero and its fixed `TOKEN`
 (tested in `test_refusals`), each pool has its own tree, and the pool, the
-chain and the asset words all enter the transcript of the proof. Every hash is a
+chain and the asset words all enter the proof transcript. Every hash is a
 tagged Poseidon2 sponge, lane 6 the tag and lane 7 the input length, exactly
 as NON-OS/STARKs' transfer AIR computes it; the wallet hashes
 (`tests/shield_notes.py`) are held to its vectors (`tests/vectors/shield`).

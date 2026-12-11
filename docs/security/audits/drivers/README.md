@@ -18,7 +18,7 @@ network, audio, graphics, SD, entropy, and Wi-Fi with its shared core and client
    defects; the kernel reply route was then verified on its own.
 3. Grouping into 56 fixes, each with a label: policy P1 to P9 and capsule rules C1 to C8;
    D1 to D12, the drivers; K1 to K11 and A12, the kernel; W1 to W7, Wi-Fi. The labels are
-   this audit and name no ticket outside it.
+   the own of this audit and name no ticket outside it.
 
 ## Counts
 

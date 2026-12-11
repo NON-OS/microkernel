@@ -11,7 +11,7 @@ Proofs shows whether the running system is attested and whether its network rout
 Broken when any piece is broken, and Unknown otherwise, and Unknown is never
 drawn as a pass (`all`,
 [`userland/capsule_about/src/about/data/proofs/session/verdict.rs:49-57`](../../userland/capsule_about/src/about/data/proofs/session/verdict.rs#L49-L57 "all")). The boot
-part is the record of the bootloader as the kernel reports it, which the kernel does
+part is the bootloader record as the kernel reports it, which the kernel does
 not verify again (`recorded`,
 [`userland/capsule_about/src/about/data/verify/mod.rs:25-29`](../../userland/capsule_about/src/about/data/verify/mod.rs#L25-L29 "recorded")). The [proof
 crate](../overview/glossary-peer-list.md#proof-crate) `attest_doc_proofs` tests
@@ -71,6 +71,6 @@ unchecked, never as a pass (`NotAtRuntime`,
 holds `CoreExec`, `IPC`, `Memory` and `AttestRead` and nothing else
 (`CAPSULE_REQUIRED_CAPS`, [`userland/capsule_attest/Capsule.mk:17`](../../userland/capsule_attest/Capsule.mk#L17 "CAPSULE_REQUIRED_CAPS")), and nothing
 in a reply is signed. `OP_PROOF_BOOT` returns the time and a fixed bootloader
-label, not the verdict of the loader (`bootloader`,
+label, not the loader verdict (`bootloader`,
 [`userland/capsule_attest/src/server/handlers/proof_boot.rs:28-29`](../../userland/capsule_attest/src/server/handlers/proof_boot.rs#L28-L29 "bootloader")). Its verdicts
-are a report from the table of the kernel, not a proof to anyone else.
+are a report from the table of the kernel itself, not a proof to anyone else.

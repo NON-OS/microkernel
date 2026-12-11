@@ -38,12 +38,12 @@ Turn MAC spoofing on for the adapter of the VM to keep the drawn address
 | `54.38.81.30`, `207.148.68.94`, `162.55.174.117` | `net_nym` | Layer-two mix nodes, the same | `Air-Gapped` boot |
 | `15.235.208.197`, `23.128.116.127`, `152.53.236.228` | `net_nym` | Layer-three mix nodes, the same | `Air-Gapped` boot |
 
-The name of the directory and address are pinned in
+The name of the directory itself and address are pinned in
 `directory_sync/live.rs`; the gateways are in `state/bootstrap.rs`, the mix
 nodes in `state/bootstrap_mix/table.rs`. This machine never connects to a mix
 node: its packets are wrapped for them and handed to the gateway, which sends
 them on. After the directory arrives, the client dials the gateways it names,
-which this list cannot know ahead. The identity of the client is made new each boot
+which this list cannot know ahead. The client identity is made new each boot
 and kept nowhere.
 
 ## The Tor client
@@ -55,7 +55,7 @@ and kept nowhere.
 | `199.58.81.140` (longclaw, 80), `216.218.219.41` (faravahar, 80), `204.13.164.118` (sekhmet, 80) | `net_anon` | The same | `Air-Gapped` boot |
 
 The list is `directory/authority/list.rs`; a consensus counts only with five of
-the nine signatures. The client of Tor asks fallback relays first; this one
+the nine signatures. The Tor own client asks fallback relays first; this one
 asks the authorities themselves. The client then builds circuits through
 relays the consensus names. It keeps one guard for the boot and writes nothing, so no guard
 survives a reboot.

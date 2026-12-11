@@ -61,7 +61,7 @@ new control called from nothing; `stray_writer` now calls it
 ([`src/arch/x86_64/iommu/amd_vi/dte.rs:73-75`](../../src/arch/x86_64/iommu/amd_vi/dte.rs#L73-L75 "stray_writer")). `--list` prints all 74 sites,
 `can_read`, `can_write` and `can_hardware` among them.
 
-`scripts/check_cap_parity.py` compares the bits of the kernel with the two userland
+`scripts/check_cap_parity.py` compares the kernel bits with the two userland
 tables a capsule names them through (`KERNEL_BITS`, `USER_BITS` and
 `MANIFEST_BITS`, [`scripts/check_cap_parity.py:38-40`](../../scripts/check_cap_parity.py#L38-L40 "MANIFEST_BITS")).
 

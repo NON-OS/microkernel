@@ -11,9 +11,9 @@ its test shows.
 | Who | What they hold |
 |---|---|
 | A1, the finder | The machine or its disk, powered off: every sector |
-| A2, the cold reader | the RAM of the machine right after a shutdown or restart |
+| A2, the cold reader | The machine RAM right after a shutdown or restart |
 | A3, the local network | Every frame this machine sends: an ISP, a café, a Wi-Fi owner |
-| A4, the relay of a network | One Nym gateway, a Tor guard or exit, or an RPC node |
+| A4, a network relay | One Nym gateway, a Tor guard or exit, or an RPC node |
 | A5, a hostile capsule | Code running with the capabilities its manifest asked for |
 | A6, the verifier | The signed health report this machine hands out |
 | A7, the far end | Each site, mirror and peer you choose to reach |
@@ -23,7 +23,7 @@ its test shows.
 | Claim | Against | What holds it |
 |---|---|---|
 | C1. Until you choose to keep things, the kernel lets no write record anything on the disk store, whichever capsule calls the store write: only an erase, every changed byte a zero, passes; only the policy capsule the kernel spawned can turn keeping on, and nothing turns it off within a boot | A1, A5 | `zerostate_proofs`, with the mutant "keeping turned on by another capsule" caught; `src/security/zerostate/keep.rs` |
-| C2. The data volume of an installed disk opens only under the key of the TPM for this machine in this boot state | A1 | the key is derived by the TPM under PCRs 0, 4, 7 and 9 (`src/security/tpm/machine_key/pcrs.rs`); no booted test in this unit |
+| C2. An installed disk data volume opens only under the TPM key for this machine in this boot state | A1 | the key is derived by the TPM under PCRs 0, 4, 7 and 9 (`src/security/tpm/machine_key/pcrs.rs`); no booted test in this unit |
 | C3. After Power Off, what you typed this boot is not in RAM | A2 | booted at: 8 copies before, 0 after (`privacy-evidence/2026-10-25/zs`) |
 | C4. Nothing that lasts across boots reaches the wire: hardware address, DHCP, Nym and Tor identities are new each boot | A3, A4 | `nonos_mac`, held by `e1000_proofs`, `e1000e_proofs` and `igb_proofs`; the options of DHCP are not yet held by a test |
 | C5. Every connection made without your asking is listed, with why and how to stop it | A3 | `tools/nonos-egress-audit`, in the static checks |
@@ -36,7 +36,7 @@ its test shows.
 - A power cut, or holding the power button, skips the RAM wipe. A panic wipes
   the kernel heap but not process memory (`src/security/zerostate/panic_wipe.rs`).
   Cold-boot reading after any of these is not fully defended against.
-- A verifier who holds the endorsement certificate of this TPM can link reports the
+- A verifier who holds this TPM endorsement certificate can link reports the
   attestation key signs, since that key is the same every boot.
 - Someone watching both this machine and the far end at once can match the
   traffic by its timing, through Nym as through Tor.

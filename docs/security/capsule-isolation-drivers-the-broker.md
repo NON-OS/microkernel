@@ -12,7 +12,7 @@ own bit, starting with `can_device_enum` for the device list
 |---|---|---|
 | `DeviceEnum` | `MkDeviceList` | the device list |
 | `Driver` | `MkDeviceClaim`, `MkDeviceRelease`, `MkPciConfigRead`, `MkPciConfigWrite` | one device, and its config space within the allowlist |
-| `Mmio` | `MkMmioMap`, `MkMmioUnmap` | a slice of the BAR of a claimed device |
+| `Mmio` | `MkMmioMap`, `MkMmioUnmap` | a slice of a claimed device BAR |
 | `Irq` | `MkIrqBind`, `MkIrqUnbind`, `MkIrqWait`, `MkIrqPoll`, `MkIrqAck` | the device interrupt |
 | `Dma` | `MkDmaMap`, `MkDmaUnmap` | a zeroed buffer the device may read and write |
 | `Pio` | `MkPioGrant`, `MkPioRead`, `MkPioWrite`, `MkPioRelease` | kernel-run port I/O on the device, x86_64 only |
@@ -21,7 +21,7 @@ own bit, starting with `can_device_enum` for the device list
 the claiming capsule [IOMMU domain](../overview/glossary-hardware-broker.md#iommu-domain)
 before powering it, and sets it so that no request it makes is no-snoop
 (`src/hardware/broker/claim/claim.rs:27-49`). The domain maps nothing until
-`MkDmaMap` grants a buffer, so the device reaches that the buffers of the capsule and
+`MkDmaMap` grants a buffer, so the device reaches that capsule buffers and
 faults on everything else (`src/hardware/broker/confine/mod.rs`).
 
 Confinement depends on the hardware. `detect` selects Intel VT-d when the
@@ -50,7 +50,7 @@ Where confinement is not possible:
 
 Each claim on a PCI device prints a line on the serial console that starts with
 `[VT-D]` and says `confined`, `unconfined` or `refused` with the reason. It
-names neither the process nor the address of the device, since the log leaves the
+names neither the process nor the device address, since the log leaves the
 machine (`say` in [`src/hardware/broker/confine/say.rs:21-24`](../../src/hardware/broker/confine/say.rs#L21-L24 "say")). `posture_line` prints the summary
 as `[IOMMU] <vendor> present, enforcing=<0|1>, unconfined grants=<n>`
 (`src/memory/iommu/posture_line.rs`). Device DMA is confined only when that

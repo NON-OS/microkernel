@@ -1,9 +1,9 @@
 # Private transfers: gas
 
-[Private NOX transfers](../private-transfers.md) · the execution of the pool,
+[Private NOX transfers](../private-transfers.md) · the execution of the pool itself,
 the whole transaction, and the end to end on a local node. Every figure is
 measured on `NoxShieldPool` and pinned or printed by the test named with it;
-none is modelled except where the cost of the verifier is stated as an input.
+none is modelled except where the verifier cost is stated as an input.
 Each measured call starts with empty access sets (`tests/gas_fresh.py`,
 review G1), as a real transaction does; before G1 the accounts and slots a
 deploy or setup had touched counted as warm, and the figures read low by

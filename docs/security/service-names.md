@@ -2,14 +2,14 @@
 
 Many checks decide who a caller is by the service name it holds:
 
-- the held drivers of the kernel, reachable only by the services that drive them
+- the kernel held drivers, reachable only by the services that drive them
   (`src/services/registry/held.rs`);
 - the administrative calls of the network stack (`authz.rs` in `capsule_net_dns`,
   `capsule_net_ip`, `capsule_net_l2` and `capsule_net_nym`);
-- the installer gate of the file store (`capsule_vfs`);
+- the file store installer gate (`capsule_vfs`);
 - the policy and wallpaper setters;
 - `input_router` pointer grabs;
-- the check of every app that a control message came from `desktop_shell`.
+- every app check that a control message came from `desktop_shell`.
 
 A name is only as good as the rule for who may hold one.
 
@@ -26,7 +26,7 @@ before anything is spawned (`load/names.rs`, `load/name_rule.rs` under
 `src/kernel_core/process_spawn/capsule_spawn/from_vfs/`). A reply inbox
 `endpoint.<x>.reply` counts as the name `<x>`.
 
-- The kernel inboxes (`endpoint.<number>`) and `proc.` names are
+- The inboxes of the kernel itself (`endpoint.<number>`) and `proc.` names are
   those of nobody.
 - Every name a spawn site in this image declares, and every name under it,
   belongs to the namespace that the capsule of spawn site is signed under
@@ -34,7 +34,7 @@ before anything is spawned (`load/names.rs`, `load/name_rule.rs` under
   `systems.nonos.*`.
 - Every `driver.*` and `net.*` name belongs to `systems.nonos.<that name>`,
   whether or not the image carries it.
-- The capsule of a publisher, one whose namespace is not `systems.nonos.*`,
+- A publisher capsule, one whose namespace is not `systems.nonos.*`,
   declares only its own namespace, or names under it:
   `com.example.game_2048` or `com.example.game_2048.worker`, and the reply
   `endpoint.com.example.game_2048.reply`.

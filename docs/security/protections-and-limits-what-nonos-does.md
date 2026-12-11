@@ -48,12 +48,12 @@ default.
 | Profile | Security posture from the profile definition |
 |---|---|
 | `standard` | every driver, the desktop, first-boot setup and the installer; built without `capsule-serial-debug`, so no capsule writes to the serial console; the kernel keeps its own console lines in memory for `log` |
-| `hardened` | the standard system with [loader policy](../overview/glossary-linux-personality.md#loader-policy) `production`, keeping none of the console lines of the kernel in memory, and with no boot that goes on without an IOMMU or shares an isolation group |
+| `hardened` | the standard system with [loader policy](../overview/glossary-linux-personality.md#loader-policy) `production`, keeping none of the kernel console lines in memory, and with no boot that goes on without an IOMMU or shares an isolation group |
 | `airgapped` | hardened, with no network driver, stack or online program compiled in |
 | `qemu` | the desktop for virtual machines; the host sees everything the guest does |
 | `dev` | the development loader policy and path-only attestation; never sealed for release |
 | `core` | the microkernel and its base capsules, no desktop |
 
-The profile `drop` list is taken out of the features of the kernel at build time,
+The profile `drop` list is taken out of the kernel features at build time,
 so a dropped feature is absent from the binary rather than switched off at run
 time. [Build profiles](../build/profiles.md) has the details.

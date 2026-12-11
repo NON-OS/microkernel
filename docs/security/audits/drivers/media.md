@@ -1,7 +1,7 @@
 # Media
 
 hda, virtio_gpu, bga, rtsx, and virtio-rng both as a capsule and as the in-kernel driver.
-The entropy plumbing of the kernel is in kernel-grants-and-ipc.md. Notation: README.md.
+The kernel entropy plumbing is in kernel-grants-and-ipc.md. Notation: README.md.
 
 ## capsule_driver_hda: near
 
@@ -55,7 +55,7 @@ virtio-rng capsule serving raw bytes to the kernel only (held endpoint); the ker
 - **critical** `init.rs:59`: under an IOMMU the legacy transport (QEMU default virtio-rng-pci) and a modern device without ACCESS_PLATFORM are given IOVAs, so the self-test fill writes entropy and the used ring into foreign guest RAM near 1 MiB; reachable in the boot matrix q35-iommu cells. -> K5, D7
 - **medium**, was high (latent: the endpoint is kernel-only and the kernel never calls it; high once wired into the pool) `fill.rs:39`: after one timeout the queue runs one completion behind and can serve the same bytes to two callers. -> D7
 - **medium**, was high (a window of a few syscalls; it faults under VT-d) `setup/driver.rs:44`: release() unmaps the buffer and ring before the device is reset or released, right after a timed-out fill. -> D7
-- **medium** `init.rs:55`: legacy bring-up shrinks the queue size of the device, which a legacy driver cannot do; a device with more than 16 entries is never served. -> wave 4
+- **medium** `init.rs:55`: legacy bring-up shrinks the device queue size, which a legacy driver cannot do; a device with more than 16 entries is never served. -> wave 4
 - **medium** `main.rs:68`: only an all-zero check on the first fill; no continuous health tests. -> K9 (the kernel tests the bytes it credits)
 - **medium** `fill.rs:22`: the completion deadline is a count of 100,000 yields, not a time. -> wave 4
 - **medium** [`userland/virtio_rng_proofs/src/tests/queue_tests.rs:61`](../../../../userland/virtio_rng_proofs/src/tests/queue_tests.rs#L61 "a_ring_past_the_32_bit_page_number_is_refused"): the proofs assert the legacy queue shrink and never run a late completion. -> D7 in part
@@ -64,7 +64,7 @@ virtio-rng capsule serving raw bytes to the kernel only (held endpoint); the ker
 
 ## kernel src/drivers/virtio_rng: skeleton
 
-Ring-0 legacy virtio-rng driver every kernel entropy consumer calls; it drives the PCI function of the capsule outside the broker. A11, not in this tree, closes its gate; K9 deletes it. Paths under src/drivers/virtio_rng/.
+Ring-0 legacy virtio-rng driver every kernel entropy consumer calls; it drives the capsule PCI function outside the broker. A11, not in this tree, closes its gate; K9 deletes it. Paths under src/drivers/virtio_rng/.
 
 - **medium**, was high (on x86_64 the truncated PFN names no RAM, so nothing lands; HARDWARE_ENTROPY_VERIFIED is never read) `queue/core.rs:59`: the device gets kernel virtual addresses as DMA addresses, so the source never delivers, yet it is reported available. The copy of the PCI audit is rated low in kernel-grants-and-ipc.md. -> K9
 - **medium**, was high (its DMA never lands, so not exploitable on its own today) `init.rs:49`: a ring-0 duplicate driver enables Bus Master and owns the same function as the capsule, outside the broker and unconfined. -> K9

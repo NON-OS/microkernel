@@ -12,7 +12,7 @@ profile), SC-7 (on-chain verification), in `docs/release/0.9.4/security.md`.
 The kernel capsule and self-attestation gates and the bootloader check
 verify with `nox_verify` from NON-OS/STARKs, pinned at commit
 `a41bb8bb0dacfea614acc6fb500d0b96abd78d2b` in `Cargo.lock`. Figures in this
-section are from that commit `PARAMS.md` (section 3),
+section are from the `PARAMS.md` of that commit (section 3),
 `12-soundness.md` in its `docs` directory (sections 1 and 2) and its `spec/attest/` proofs.
 
 | | attestation point |
@@ -27,7 +27,7 @@ section are from that commit `PARAMS.md` (section 3),
 | conjectured | 184 |
 | proof size, measured | 115,024 B (`spec/attest/kernel/proof.bin`), 114,576 B capsule, 115,280 B bootloader |
 
-The target of the release is at least 100 provable bits, with the commit-phase
+The release target is at least 100 provable bits, with the commit-phase
 error included, and at least 128 conjectured. The query phase already meets
 it; the fold and DEEP rounds do not, because their error divides by the size
 of the challenge field.
@@ -94,7 +94,7 @@ measured on its own.
 commitments and the transcript are keccak256, the periodic root is pinned,
 and the public words are given, not hashed. Poseidon is needed on chain only
 where a contract itself computes an in-circuit commitment, such as inserting
-the leaf of a machine into a Poseidon membership tree the bond keeps. A naive
+a machine leaf into a Poseidon membership tree the bond keeps. A naive
 Vyper Goldilocks Poseidon permutation measured 777k gas here, so a depth-16
 insertion would cost several million gas. The NOX design will choose between
 an on-chain insertion (once per machine), a STARK-proven batch insertion, or

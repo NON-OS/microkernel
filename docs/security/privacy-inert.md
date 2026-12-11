@@ -2,7 +2,7 @@
 
 Part of [Privacy](privacy.md).
 
-The audit finds every address-shaped value in the source of a networked capsule.
+The audit finds every address-shaped value in a networked capsule source.
 These are such values that never become a connection, each with what it is.
 
 | Literal | Where | What it is |
@@ -20,7 +20,7 @@ These are such values that never become a connection, each with what it is.
 | `127.000.0.1` | Recon probe | A malformed target a unit test expects refused |
 | `[::1]:80` | Recon probe | An IPv6 target a unit test expects refused |
 | `evil` | Recon probe | The host in a malformed target a unit test expects refused |
-| `asp.net` | Recon probe | Part of the cookie name `asp.net_sessionid`, which names the framework of the server in a report |
+| `asp.net` | Recon probe | Part of the cookie name `asp.net_sessionid`, which names the server framework in a report |
 | `example.test` | JavaScript engine fuzzing | The page address a fuzz target hands the engine; not built into NONOS |
 | `mforujillfk4w5h2zqgxdzendn3qb2zes4r2h57ownojshhmtcdzgdyd.onion` | Shield | the pool landers of the host build; not compiled into NONOS |
 | `lfpw5uoslfiqmwsc7o2d2qts3grmfnixrhae3hkgkv6x4dlxpvafp4yd.onion` | Shield | The same |

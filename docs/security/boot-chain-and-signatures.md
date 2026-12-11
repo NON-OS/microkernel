@@ -72,7 +72,7 @@ A key id is BLAKE3 in derive-key mode over the public key, under the context `NO
 |---|---|---|---|---|
 | Kernel signing | Ed25519 and ML-DSA-65 | the kernel image | compiled into the loader | the loader |
 | [Trust anchor](../overview/glossary-stark-proof.md#trust-anchor) | Ed25519 and ML-DSA-65 | every [NONOS ID certificate](../overview/glossary-linux-personality.md#nonos-id-certificate) | sealed into the trust-anchor policy, compiled into the kernel | the kernel, at spawn |
-| [Publisher](../overview/glossary-peer-list.md#publisher), one per capsule | Ed25519 and ML-DSA-65 | that capsule manifest | inside the certificate of the capsule | the kernel, at spawn |
+| [Publisher](../overview/glossary-peer-list.md#publisher), one per capsule | Ed25519 and ML-DSA-65 | that capsule manifest | inside the capsule certificate | the kernel, at spawn |
 | Device policy | ECDSA P-256 | the [boot-root record](../overview/glossary-boot-root-record.md#boot-root-record) and the kernel approval | compiled into the kernel | the kernel and the TPM |
 | Secure Boot db | as enrolled in the firmware | `BOOTX64.EFI` | enrolled in the firmware | the firmware |
 
@@ -122,11 +122,11 @@ The certificate `verify` refuses a certificate whose trust-anchor epoch is below
 
 | Check | Refusal |
 |---|---|
-| BLAKE3 of the certificate file equals the certificate of the manifest id | `NonosIdCertIdMismatch` |
+| BLAKE3 of the certificate file equals the manifest certificate id | `NonosIdCertIdMismatch` |
 | the namespace matches one of the certificate globs | `NamespaceOutsideCert` |
 | required and optional capabilities sit inside the ceiling of the certificate | `CapsExceedCeiling` |
 | one valid publisher signature per required algorithm, from a key in the certificate, not revoked | `PublisherBadSig`, `PublisherKeyRevoked`, `PublisherPolicy` |
-| BLAKE3 of the ELF equals the payload hash of the manifest | `PayloadHashMismatch` |
+| BLAKE3 of the ELF equals the manifest payload hash | `PayloadHashMismatch` |
 | the target triple matches the spawn site | `TargetTripleMismatch` |
 | every endpoint the spawn site registers is declared | `EndpointDeclDrift` |
 | the grant sits inside required and optional | `GrantOutsideManifest` |
@@ -147,13 +147,13 @@ At build time `capsule-sign sign-id-cert` signs each certificate with the two tr
 | Loader | in Development, a kernel that is not enrolled | `kernel attestation required`, then `[FATAL] kernel self-attestation missing` |
 | Kernel | the loader failed the check of the kernel | the notice `The bootloader failed the kernel check`; no program starts |
 | Kernel | no boot-root record or no loader trailer | the notice `The bootloader could not be checked`; no program starts |
-| Kernel | the trailer of a capsule is refused | `[ZK-ATTEST] FAIL` with the capsule name and reason on the serial line; that spawn fails |
+| Kernel | a capsule trailer is refused | `[ZK-ATTEST] FAIL` with the capsule name and reason on the serial line; that spawn fails |
 
 The loader messages come from `handle_no_signature` and its neighbours ([`nonos-bootloader/src/boot/crypto/signature/error.rs:27-74`](../../nonos-bootloader/src/boot/crypto/signature/error.rs#L27-L74 "handle_no_signature")) and from `enforce_floor` ([`nonos-bootloader/src/boot/crypto/rollback/floor.rs:30-62`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L30-L62 "enforce_floor")). The on-screen lines appear only when the loader has a graphics console; the `[FATAL]` line and the warm reset happen either way. `attest_kernel` gives the Development line ([`nonos-bootloader/src/boot/attestation/kernel_gate.rs:34-59`](../../nonos-bootloader/src/boot/attestation/kernel_gate.rs#L34-L59 "attest_kernel")). The kernel come from `refuse_unchecked_loader` ([`src/kernel_core/init/entry/loader_refusal.rs:31-52`](../../src/kernel_core/init/entry/loader_refusal.rs#L31-L52 "refuse_unchecked_loader")) and `attest_gate` ([`src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs:27-65`](../../src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs#L27-L65 "attest_gate")).
 
 ## Limits
 
-- The verification module of the loader (the signature checks, the key-id comparison, the footer validation, the Secure Boot chain check, and the TPM extend and NV code) is not described in these pages. The order of its checks and its internal refusal reasons are not stated here.
+- The loader verification module (the signature checks, the key-id comparison, the footer validation, the Secure Boot chain check, and the TPM extend and NV code) is not described in these pages. The order of its checks and its internal refusal reasons are not stated here.
 - In the make flow, a loader built with `NONOS_TRUST_ANCHOR_PUBKEY` compiles in the Ed25519 key that file holds, while `sign-kernel` signs with `SIGNING_KEY`; a kernel signature can only verify under the compiled-in key when the two are one key pair ([`mk/20-build.mk:137-152`](../../mk/20-build.mk#L137-L152 "SIGNING_KEY")). The flake sets that variable to the public half of the kernel signing key (`NONOS_TRUST_ANCHOR_PUBKEY`, `tools/nix/image.nix:155-157`).
 - `mk-trust-policy` always writes empty revocation lists and zero flags, though the kernel reads all three lists, as `TrustAnchorPolicyInput` shows ([`nonos-sign/src/cli/trust_policy/run.rs:47-54`](../../nonos-sign/src/cli/trust_policy/run.rs#L47-L54 "TrustAnchorPolicyInput")).
 - Revocation is baked, not live: the three lists the kernel reads (certificate serials, NONOS ids, publisher key ids) are in the trust-anchor policy compiled into the kernel image, and nothing loads a list at run time, so a capsule is revoked by shipping a new kernel whose policy names it, under the rollback protection of the image. A serial revokes only the certificates issued with it: `sign-id-cert` takes the serial from its caller and defaults it to 0, so revoking one capsule by serial needs its certificate issued with a serial of its own, and a revocation by NONOS id is the narrower one meanwhile (NKA-2026-028).

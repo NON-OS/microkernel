@@ -61,7 +61,7 @@ Before boot services end, `BOOTX64.EFI` gathers the firmware TCG event log, its 
 
 - No record or no trailer: `NoEvidence`.
 - A log, and a TPM that answers both `pcr4` and `rollback_floor`: the measured path, whatever it finds.
-- Otherwise, with the image of the loader: the self-reported path. Without it: `NoEvidence`.
+- Otherwise, with the loader image: the self-reported path. Without it: `NoEvidence`.
 
 `measured` replays the log, requires the replayed PCR 4 to equal the live one, takes the last application the log names as the loader measurement, checks the record against the TPM [rollback floor](../overview/glossary-peer-list.md#rollback-floor), and checks the loader slot under the root of the record; it returns `Admitted`, with the measurement, root and epoch, or a `BootError` ([`nonos-boot-measure/src/gate/verdict.rs:17-53`](../../nonos-boot-measure/src/gate/verdict.rs#L17-L53 "BootError")). The last application must be the enrolled loader, so anything started after the loader fails its enrollment. Applications measured before the loader are not examined, since the kernel holds no list of the machine boot managers: an earlier application could load the loader, which the firmware measures at load, and never start it, and the verdict is still `Measured` (NKA-2026-012, `an_application_measured_before_the_loader_is_not_examined`, `nonos-boot-measure/src/tests/gate_tests.rs`). `Measured` therefore says the last application in PCR 4 is enrolled, not that the loader ran. The remote nsh verifier checks every PCR 4 application against the machine enrolment ([nsh attestation](../nsh/nsh-v1-attest.md)). `replay` extends a zero PCR 4 with the SHA-256 digest of each PCR 4 event in log order, skips `EV_NO_ACTION`, and refuses a log that does not parse to its last byte ([`nonos-boot-measure/src/tcg/replay.rs:37-64`](../../nonos-boot-measure/src/tcg/replay.rs#L37-L64 "EV_NO_ACTION")).
 
@@ -69,7 +69,7 @@ The boot-root record is 104 bytes, `RECORD_LEN` ([`nonos-boot-measure/src/record
 
 | Offset | Size | Field |
 |---|---|---|
-| 0 | 32 | the root of the bootloader tree, four canonical little-endian words |
+| 0 | 32 | the bootloader tree root, four canonical little-endian words |
 | 32 | 8 | the epoch, the release [rollback index](../overview/glossary-rollback-index.md#rollback-index), little-endian |
 | 40 | 32 | ECDSA r, big-endian |
 | 72 | 32 | ECDSA s, big-endian |
@@ -101,7 +101,7 @@ The kernel creates no sealed TPM object to keep on disk. It asks the TPM to deri
 The [device secret](../overview/glossary-claim-epoch.md#device-secret) is the witness of the anonymous device proof. It is derived like the machine key, under a `PolicyAuthorize` policy that the release must approve ([`src/security/tpm/device_secret/mod.rs:24-44`](../../src/security/tpm/device_secret/mod.rs#L24-L44 "PolicyAuthorize")):
 
 1. `PolicyPCR` over PCR 9 alone, and `PolicyGetDigest` reads the approved policy back.
-2. `TPM2_LoadExternal` loads the P-256 policy key of the release, and `TPM2_VerifySignature` checks the signature of the release over SHA-256 of the approved policy and `NONOS-DEVICE-SECRET-v1`, returning a ticket; the kernel checks that the name of the TPM for the key is the one the policy binds.
+2. `TPM2_LoadExternal` loads the release P-256 policy key, and `TPM2_VerifySignature` checks the release signature over SHA-256 of the approved policy and `NONOS-DEVICE-SECRET-v1`, returning a ticket; the kernel checks that the TPM name for the key is the one the policy binds.
 3. `PolicyAuthorize` takes the ticket, then `PolicyPCR` binds PCRs 0, 4 and 7 as they are on this machine.
 4. A primary key is created under that policy, and HMAC blocks computed under the same policy give the secret.
 
@@ -125,7 +125,7 @@ The attestation key is the same on every boot and across a reinstall, so a quote
 
 The quote covers PCR 4, 8, 9 and 14, so it says which loader, kernel and capsule measurements booted; a verifier replays the event log to PCR 4 to find the loader among the applications the firmware started.
 
-The kernel extends PCR 14 once for each distinct capsule the spawn gate admits in a boot (`admit`, `src/security/capsule_measure/admit.rs`, called from `src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs`). The type of the event is `0x4E4F4E01`, in the space TCG PC Client PFP 1.06 r52, Table 27 leaves to application and OS use. Its 65-byte body is the SHA-256 of the certificate of the capsule, the SHA-256 of what verified it, and a kind: 1 for a STARK proof under the root of the vendor, 2 for the Merkle path of a development image alone, with the digest of the fixed tag `nonos capsule path-only` in the trailer place, 3 for a STARK proof under a root a person enrolled, and 4 for this machine local-build tag (`src/security/capsule_measure/kind.rs`). Each bank the firmware log declares gets that bank hash of the same body (`TPM2_PCR_Extend`, `src/security/tpm/pcr_extend.rs`); a log declaring a bank the kernel cannot hash extends nothing. A respawn with the same bytes adds no event. At 1024 distinct capsules it stops, as for a failure. A failed extend is sticky: the kernel log no longer describes PCR 14, so every later document is refused with `MeasureFailed` until reboot, and the serial console says `[MEASURE]`. The boot goes on. Only when no TPM was found is there nothing to extend, and no document to refuse.
+The kernel extends PCR 14 once for each distinct capsule the spawn gate admits in a boot (`admit`, `src/security/capsule_measure/admit.rs`, called from `src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs`). The type of the event is `0x4E4F4E01`, in the space TCG PC Client PFP 1.06 r52, Table 27 leaves to application and OS use. Its 65-byte body is the SHA-256 of the capsule certificate, the SHA-256 of what verified it, and a kind: 1 for a STARK proof under the root of the vendor, 2 for a development image Merkle path alone, with the digest of the fixed tag `nonos capsule path-only` in the place of the trailer, 3 for a STARK proof under a root a person enrolled, and 4 for this machine local-build tag (`src/security/capsule_measure/kind.rs`). Each bank the firmware log declares gets the hash of that bank of the same body (`TPM2_PCR_Extend`, `src/security/tpm/pcr_extend.rs`); a log declaring a bank the kernel cannot hash extends nothing. A respawn with the same bytes adds no event. At 1024 distinct capsules it stops, as for a failure. A failed extend is sticky: the kernel log no longer describes PCR 14, so every later document is refused with `MeasureFailed` until reboot, and the serial console says `[MEASURE]`. The boot goes on. Only when no TPM was found is there nothing to extend, and no document to refuse.
 
 ## Without a TPM
 
@@ -141,12 +141,12 @@ The kernel extends PCR 14 once for each distinct capsule the spawn gate admits i
 
 ## Limits
 
-- The TPM code of the loader (detection, the TCG2 extend, the event log copy and the NV counter) is in its verification module and is not described in these pages.
+- The loader TPM code (detection, the TCG2 extend, the event log copy and the NV counter) is in its verification module and is not described in these pages.
 - A boot without a TPM or without a log checks the loader file that the loader itself handed over: the word of the loader itself, which the verdict says. Whether a log arrives is up to the loader, and `decide` takes the self-reported path whenever none did, with a TPM present and on a Hardened boot too, and `refuse_unchecked_loader` lets that verdict through ([`src/security/boot/loader_check/run.rs:34-55`](../../src/security/boot/loader_check/run.rs#L34-L55 "decide")). A changed loader that withholds the log is therefore checked on its own word; its changed PCR 4 still gives it another machine key.
 - The attestation key has no `noDA`, so on a TPM built from the reference code its first authorization after each startup costs a retry.
 - The machine key and the device secret both come from a primary key that `build_create` makes in the storage hierarchy ([`src/security/tpm/machine_key/create.rs:36-39`](../../src/security/tpm/machine_key/create.rs#L36-L39 "build_create")). Clearing the TPM changes the seed of that hierarchy and every key with it, so a data volume keyed by the TPM cannot be opened again; the module comment above `derive` calls this the way to make the data unrecoverable on purpose ([`src/security/tpm/machine_key/mod.rs:36-53`](../../src/security/tpm/machine_key/mod.rs#L36-L53 "derive")).
 - The device secret stays sealed until a `kernel.approval` signed with the device policy key sits on the ESP; no make rule puts it there. Without one, a new data volume is keyed way 1 and does not outlive an update.
-- Between a handover prepare and the next boot, an approved kernel opens the data volume on this machine whatever bootloader measured it. With Secure Boot off, a bootloader that lies about PCR 9 could start another kernel that does, and a copy of the disk taken then keeps the record ([Device secrets and keys](device-secrets-and-keys.md#the-handover)).
+- Between the prepare of a handover and the next boot, an approved kernel opens the data volume on this machine whatever bootloader measured it. With Secure Boot off, a bootloader that lies about PCR 9 could start another kernel that does, and a copy of the disk taken then keeps the record ([Device secrets and keys](device-secrets-and-keys.md#the-handover)).
 - In this release the command sequences, the rollback floor reads and the device secret were tested against swtpm over a socket, and the FIFO protocol against a modelled register file. The CRB and FIFO transports did not run against a hardware TPM.
 - `nonos-boot-measure`, which holds the log replay, the record check and the verdicts above, has its own host tests under `nonos-boot-measure/src/tests` and five fuzz targets, but `proofDirs` does not name it, so no flake check runs them ([`tools/nix/checks.nix:22-32`](../../tools/nix/checks.nix#L22-L32 "proofDirs")), and the nightly fuzz workflow does not list its targets. They did not run for this release.
 
@@ -154,11 +154,11 @@ The kernel extends PCR 14 once for each distinct capsule the spawn gate admits i
 
 ### The proofs panel (`nonos-bootloader/src/entry/proofs.rs`)
 
-The proofs panel of the boot screen is fed from what this boot verified and the evidence it gathered for the kernel.
+The boot screen proofs panel is fed from what this boot verified and the evidence it gathered for the kernel.
 
 ### The kernel approval (`nonos-bootloader/src/entry/approval.rs`)
 
-The release approval of this kernel, read from beside it. It is a signature over the PCR 9 policy of the kernel, so it cannot live inside the image it approves. The loader reads it and hands it on untouched; it checks nothing, because the TPM does, under a key the kernel holds itself.
+The release approval of this kernel, read from beside it. It is a signature over the kernel PCR 9 policy, so it cannot live inside the image it approves. The loader reads it and hands it on untouched; it checks nothing, because the TPM does, under a key the kernel holds itself.
 
 The approval file is `APPROVAL_LEN` bytes: key x, y, then r, s. `with_approval` returns the policy with the approval file attached, when there is one of the right length. Absent or malformed, the kernel simply has no approval, and the device secret stays sealed.
 

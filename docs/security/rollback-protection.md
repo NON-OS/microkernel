@@ -6,7 +6,7 @@ NONOS keeps an older signed kernel, an older bootloader tree and a certificate f
 
 | What could come back | The number | Where the floor is kept | Who compares |
 |---|---|---|---|
-| an older signed kernel | the kernel [rollback index](../overview/glossary-rollback-index.md#rollback-index), signed into the image | a [TPM](../overview/glossary-stark-proof.md#tpm) NV counter and its base, raised to the floor shadow of the data volume | the loader, before the jump |
+| an older signed kernel | the kernel [rollback index](../overview/glossary-rollback-index.md#rollback-index), signed into the image | a [TPM](../overview/glossary-stark-proof.md#tpm) NV counter and its base, raised to the data volume floor shadow | the loader, before the jump |
 | an older bootloader tree | the epoch in the [boot-root record](../overview/glossary-boot-root-record.md#boot-root-record) | the same TPM NV pair | the kernel, at boot |
 | a certificate from an older trust anchor | the certificate trust-anchor epoch | the trust-anchor policy compiled into the kernel | the kernel, at every [capsule](../overview/glossary-boot-root-record.md#capsule) spawn |
 
@@ -20,7 +20,7 @@ The number comes from `rollback_index` in `nonos.toml`, 1 by default; the commen
 
 The [rollback floor](../overview/glossary-peer-list.md#rollback-floor) is kept in TPM NV, and it is not the counter itself. It is how far the counter at `0x01000022` has risen above a base at `0x01000023`, the value of the counter when this machine floor began, as `ROLLBACK_INDEX` and `BASE_INDEX` say ([`src/security/tpm/boot_reads/floor.rs:38-39`](../../src/security/tpm/boot_reads/floor.rs#L38-L39 "BASE_INDEX")). A TPM starts every new counter above the highest value any counter on it has held, even after `TPM2_Clear`, so a counter alone would start high on a used TPM; the base makes the floor start at 0, as `a_tpm_whose_counters_counted_starts_the_floor_at_zero_through_a_clear` shows against swtpm ([`userland/tpm_enroll_proofs/src/security/tpm/live/floor_tests.rs:151`](../../userland/tpm_enroll_proofs/src/security/tpm/live/floor_tests.rs#L151 "a_tpm_whose_counters_counted_starts_the_floor_at_zero_through_a_clear")).
 
-The pair is written only under a policy the release approved for the loader PCR 4, and the loader uses an index only when its public area is the definition of the loader. How that works, the migration from the old pair at `0x01000020` and `0x01000021`, and the release steps it needs are on [Rollback floor authorisation](rollback-floor-authorisation.md) (NKA-2026-006).
+The pair is written only under a policy the release approved for the loader PCR 4, and the loader uses an index only when its public area is the definition of the loader itself. How that works, the migration from the old pair at `0x01000020` and `0x01000021`, and the release steps it needs are on [Rollback floor authorisation](rollback-floor-authorisation.md) (NKA-2026-006).
 
 The kernel only reads the pair, each index with `TPM2_NV_Read` under an empty password, eight bytes from offset 0, in `read` ([`src/security/tpm/boot_reads/floor.rs:66`](../../src/security/tpm/boot_reads/floor.rs#L66 "rollback_floor")). `rollback_floor` returns 0 for a counter never incremented, and an error for a counter without its base or a base above its counter ([`src/security/tpm/boot_reads/floor.rs:66`](../../src/security/tpm/boot_reads/floor.rs#L66 "rollback_floor")).
 
@@ -28,7 +28,7 @@ Beside the TPM floor the data volume keeps a floor shadow, the highest index thi
 
 The tests that pin this:
 
-- `nonos-bootloader/boot_proofs`, on the host: the pair definition and authPolicy (`floor_pair_tests.rs`), the shadow place and format (`floor_shadow_tests.rs`), and the rule that combines the two floors for each profile (`floor_rule_tests.rs`).
+- `nonos-bootloader/boot_proofs`, on the host: the definition of the pair and authPolicy (`floor_pair_tests.rs`), the place of the shadow and format (`floor_shadow_tests.rs`), and the rule that combines the two floors for each profile (`floor_rule_tests.rs`).
 - `userland/tpm_enroll_proofs`, against swtpm with the code of the loader itself: `floor_tests.rs`, `floor_authorisation_tests.rs`, `floor_shadow_tests.rs` and `owner_state_tests.rs` under `src/security/tpm/live/`. The flake check fails when a live TPM test is skipped (`needsTpm`, [`tools/nix/checks.nix:32-34`](../../tools/nix/checks.nix#L32-L34 "needsX86Linux")).
 
 ## How the loader uses it
@@ -78,14 +78,14 @@ The STARK contexts carry an epoch too. `POLICY_EPOCH`, for capsules, is 1 in the
 
 ## Without a TPM
 
-- The loader reads no TPM floor. Hardened and Air-Gapped refuse to boot; every other mode is held to the floor shadow of the data volume when the disk has one, and otherwise boots with rollback protection off, and says which on the panel.
+- The loader reads no TPM floor. Hardened and Air-Gapped refuse to boot; every other mode is held to the data volume floor shadow when the disk has one, and otherwise boots with rollback protection off, and says which on the panel.
 - No TPM floor is raised after admission, and `raise_failed` stays silent because `tpm_present` is false ([`nonos-bootloader/src/boot/crypto/rollback/raise.rs:36-41`](../../nonos-bootloader/src/boot/crypto/rollback/raise.rs#L36-L41 "tpm_present")). The kernel still raises the shadow.
 - The kernel check of the loader takes the self-reported path and holds the boot-root record to a floor of 0.
 
 ## Limits
 
-- Until the owner and lockout authorisations are sealed, any program that can send TPM commands can delete the protected pair under the empty owner password, and the TPM floor starts again at 0; the shadow then holds the floor. Whoever clears the TPM and also rewrites the shadow on the disk starts the floor at 0. The pair takes no write without the approval of the release for the loader PCR 4, so until a release ships `floor.approval` for a machine, the floor cannot be started or raised there. See [Rollback floor authorisation](rollback-floor-authorisation.md).
-- The footer `image_version` is always 1, and `check_rollback` and `commit_rollback` do not read it.
+- Until the owner and lockout authorisations are sealed, any program that can send TPM commands can delete the protected pair under the empty owner password, and the TPM floor starts again at 0; the shadow then holds the floor. Whoever clears the TPM and also rewrites the shadow on the disk starts the floor at 0. The pair takes no write without the release approval for the loader PCR 4, so until a release ships `floor.approval` for a machine, the floor cannot be started or raised there. See [Rollback floor authorisation](rollback-floor-authorisation.md).
+- The `image_version` of the footer is always 1, and `check_rollback` and `commit_rollback` do not read it.
 - `check_rollback` returns without comparing anything when `has_production_footer` refuses the image or its footer does not parse, and `commit_rollback` then raises nothing; in a mode that requires signatures a footer that does not parse stops the boot at `commit_rollback` ([`nonos-bootloader/src/boot/crypto/rollback/check.rs:24-31`](../../nonos-bootloader/src/boot/crypto/rollback/check.rs#L24-L31 "has_production_footer"), [`nonos-bootloader/src/boot/crypto/rollback/commit.rs:28-41`](../../nonos-bootloader/src/boot/crypto/rollback/commit.rs#L28-L41 "commit_rollback")). What `has_production_footer` accepts is decided in the loader verification module and is not covered here.
 - A comment beside `NONOS_ROLLBACK_INDEX` says the loader rejects index 0 as unset (`mk/00-config.mk:133-136`). That check would sit in the verification module of the loader and is not confirmed here.
 - Raising the index is a release decision; nothing in the build raises it.
