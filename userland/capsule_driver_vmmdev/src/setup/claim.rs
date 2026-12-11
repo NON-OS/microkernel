@@ -18,7 +18,7 @@
 //! page. A failing step gives back what the earlier ones took.
 
 use nonos_libc::{
-    mk_device_claim, mk_mmio_map, mk_pci_config_write, mk_pio_grant, DmaMapOut, MmioMapOut,
+    mk_device_claim, slice::into::mmio_map_into, mk_pci_config_write, slice::into::pio_grant_into, DmaMapOut, MmioMapOut,
     PioGrantOut, MK_PCI_CFG_COMMAND, MK_PCI_CMD_BUS_MASTER, MK_PCI_CMD_INTX_DISABLE,
     MK_PCI_CMD_MEMORY_SPACE,
 };
@@ -54,7 +54,7 @@ pub fn claim(device_id: u64) -> Result<Held, &'static str> {
         return Err(back(&g, "pci command setup failed"));
     }
     let mut pio = PioGrantOut { port_base: 0, port_count: 0, _pad: 0, grant_id: 0 };
-    if mk_pio_grant(device_id, epoch, PORT_BAR, 0, &mut pio) < 0 {
+    if pio_grant_into(device_id, epoch, PORT_BAR, 0, &mut pio) < 0 {
         return Err(back(&g, "port grant failed"));
     }
     g.pio = Some(pio.grant_id);
@@ -62,7 +62,7 @@ pub fn claim(device_id: u64) -> Result<Held, &'static str> {
         return Err(back(&g, "request port too small"));
     }
     let mut memory = MmioMapOut { user_va: 0, length: 0, grant_id: 0 };
-    let r = mk_mmio_map(device_id, epoch, MEMORY_BAR, 0, 0, MEMORY_MAP_BYTES, &mut memory);
+    let r = mmio_map_into(device_id, epoch, MEMORY_BAR, 0, 0, MEMORY_MAP_BYTES, &mut memory);
     if r < 0 {
         return Err(back(&g, "event page map failed"));
     }
