@@ -24,6 +24,8 @@ mod pre_ds;
 mod pre_ds3;
 mod pre_ds3_cases;
 mod pre_ds_cases;
+mod pre_kimi;
+mod pre_kimi_cases;
 mod pre_smollm;
 mod unicode;
 mod vocab;
