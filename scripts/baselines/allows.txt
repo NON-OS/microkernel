@@ -260,3 +260,13 @@ userland/vmbus_proofs/libc_shim/src/lib.rs:29
 userland/vmbus_proofs/libc_shim/src/lib.rs:32
 userland/wm_proofs/src/window_share_tests.rs:40
 userland/xhci_proofs/src/lib.rs:49
+# helpers shared by 10 test binaries, each using part
+userland/nonos_amdgpu/tests/vram_model/mod.rs:20
+# helpers shared by 10 test binaries, each using part
+userland/nonos_pkg_drive/tests/common/mod.rs:20
+# helpers shared by 7 test binaries, each using part
+userland/nonos_receipt/tests/common/mod.rs:19
+# helpers shared by 5 test binaries, each using part
+userland/nonos_receipt_check/tests/common/mod.rs:21
+# helpers shared by 3 test binaries, each using part
+userland/world_record/tests/common/mod.rs:21

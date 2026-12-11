@@ -71,7 +71,9 @@ def run(name, phrase, sites, baseline, args):
     # One entry per line, not per whitespace-separated word: an entry may
     # carry a name beside its site, and splitting on spaces tore those in two
     # so that every site read as new and the whole baseline read as closed.
+    # A line that starts with # says why the entry after it stays.
     known = path.read_text().splitlines() if path.exists() else []
+    known = [e for e in known if not e.lstrip().startswith("#")]
 
     # Compared by identity rather than by text, so a site that moved is the
     # same site, and counted per identity, so a file that gains a second site
