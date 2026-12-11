@@ -31,7 +31,10 @@ pub const fn through(c: u32, alpha: u32) -> u32 {
     (alpha << 24) | (c & 0x00FF_FFFF)
 }
 
-pub const GLASS: u32 = through(R.surface, 0xB8);
+/// Opaque enough that every colour the display writes on it holds 4.5:1
+/// even over a white pixel (city_proofs tests/hud/contrast.rs); the ember is
+/// the colour that sets the floor.
+pub const GLASS: u32 = through(R.surface, 0xDC);
 pub const EDGE: u32 = R.rule;
 pub const INK: u32 = R.text;
 pub const MUTED: u32 = R.text2;

@@ -31,7 +31,7 @@ mod slider;
 mod spectate;
 mod state;
 mod street;
-mod style;
+pub(crate) mod style;
 mod tags;
 mod top;
 

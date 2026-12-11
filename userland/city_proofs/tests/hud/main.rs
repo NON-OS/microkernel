@@ -21,6 +21,7 @@
 extern crate alloc;
 
 mod agora_shots;
+mod contrast;
 mod city;
 mod faults;
 mod keys;
