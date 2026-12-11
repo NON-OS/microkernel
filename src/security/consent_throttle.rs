@@ -14,51 +14,54 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! How often a capsule may ask for a send consent code, pure.
+//! How often a console confirmation code may be asked for, pure. Two
+//! codes use it: a send consent (send_consent) and a capability grant
+//! for an app built here (dev_grants).
 //!
 //! Each ask arms a fresh six-digit code and allows one guess at it, so
-//! without a limit a capsule holding AttestRead could loop ask and redeem
-//! and approve its own send in about a million tries, with nobody at the
+//! without a limit a capsule able to ask and answer could loop the two and
+//! confirm its own request in about a million tries, with nobody at the
 //! machine. Two limits close that:
 //!
-//! - After a failed redeem the next ask waits, 1 s after the first failure
-//!   and twice as long after each further one, up to an hour. Only an
-//!   approval clears it.
-//! - A boot allows `OPEN_ASKS_PER_BOOT` asks that have not ended in an
-//!   approval. An approval gives its ask back, so a person who sends many
-//!   receipts is never stopped; a loop of wrong guesses is.
+//! - After a wrong answer the next ask waits, 1 s after the first and twice
+//!   as long after each further one, up to an hour. Only a confirmation
+//!   clears it.
+//! - A boot allows `OPEN_ASKS_PER_BOOT` asks that have not ended in a
+//!   confirmation. A confirmation gives its ask back, so a person who
+//!   confirms many requests is never stopped; a loop of wrong guesses is.
 //!
-//! A capsule therefore gets at most `OPEN_ASKS_PER_BOOT` guesses a boot,
-//! a chance of at most 64 in a million to find a code, and the 63 waits
+//! A caller therefore gets at most `OPEN_ASKS_PER_BOOT` guesses a boot, a
+//! chance of at most 64 in a million to find a code, and the 63 waits
 //! between them add up to about 52 hours: 4095 s for the twelve that
-//! double, then an hour each.
+//! double, then an hour each. Each user keeps its own `Throttle`, so a loop
+//! against one code does not slow the other.
 //! kernel_proofs::send_consent holds this.
 
-/// The wait after the first failed redeem, in milliseconds.
-pub(super) const FIRST_WAIT_MS: u64 = 1_000;
+/// The wait after the first wrong answer, in milliseconds.
+pub(crate) const FIRST_WAIT_MS: u64 = 1_000;
 /// The longest wait between asks, in milliseconds: one hour.
-pub(super) const LONGEST_WAIT_MS: u64 = 3_600_000;
-/// Asks a boot may hold that have not ended in an approval.
-pub(super) const OPEN_ASKS_PER_BOOT: u32 = 64;
+pub(crate) const LONGEST_WAIT_MS: u64 = 3_600_000;
+/// Asks a boot may hold that have not ended in a confirmation.
+pub(crate) const OPEN_ASKS_PER_BOOT: u32 = 64;
 
 /// Why an ask is refused.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum Refused {
-    /// A redeem failed; no ask before `until_ms`.
+pub(crate) enum Refused {
+    /// An answer was wrong; no ask before `until_ms`.
     Wait { until_ms: u64 },
-    /// This boot asks without an approval are spent.
+    /// This boot asks without a confirmation are spent.
     Spent,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) struct Throttle {
+pub(crate) struct Throttle {
     open_asks: u32,
     failures: u32,
     not_before_ms: u64,
 }
 
-/// The wait after `failures` failed redeems in a row.
-pub(super) const fn wait_after(failures: u32) -> u64 {
+/// The wait after `failures` wrong answers in a row.
+pub(crate) const fn wait_after(failures: u32) -> u64 {
     if failures == 0 {
         return 0;
     }
@@ -76,12 +79,12 @@ pub(super) const fn wait_after(failures: u32) -> u64 {
 }
 
 impl Throttle {
-    pub(super) const fn new() -> Self {
+    pub(crate) const fn new() -> Self {
         Self { open_asks: 0, failures: 0, not_before_ms: 0 }
     }
 
     /// May an ask be armed at `now_ms`? Counts it when it may.
-    pub(super) fn admit(&mut self, now_ms: u64) -> Result<(), Refused> {
+    pub(crate) fn admit(&mut self, now_ms: u64) -> Result<(), Refused> {
         if self.open_asks >= OPEN_ASKS_PER_BOOT {
             return Err(Refused::Spent);
         }
@@ -92,14 +95,14 @@ impl Throttle {
         Ok(())
     }
 
-    /// A redeem that guessed wrong, at `now_ms`: the next ask waits longer.
-    pub(super) fn failed(&mut self, now_ms: u64) {
+    /// A wrong answer at `now_ms`: the next ask waits longer.
+    pub(crate) fn failed(&mut self, now_ms: u64) {
         self.failures = self.failures.saturating_add(1);
         self.not_before_ms = now_ms.saturating_add(wait_after(self.failures));
     }
 
-    /// A redeem that approved: its ask is given back and the wait cleared.
-    pub(super) fn approved(&mut self) {
+    /// A confirmation: its ask is given back and the wait cleared.
+    pub(crate) fn approved(&mut self) {
         self.open_asks = self.open_asks.saturating_sub(1);
         self.failures = 0;
         self.not_before_ms = 0;

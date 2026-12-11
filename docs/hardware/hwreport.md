@@ -100,7 +100,7 @@ image carries it.
    digest once (`src/security/send_consent`). Asks are throttled, which
    bounds the guesses of a capsule at the code: after a wrong code the next ask waits
    1 s, doubling each time to an hour, until an approval clears it, and a
-   boot allows 64 asks that did not end in an approval (`throttle.rs`;
+   boot allows 64 asks that did not end in an approval (`src/security/consent_throttle.rs`;
    `kernel_proofs` `send_consent::throttle_tests` runs the loop of a
    million tries and finds 64 guesses over about 52 hours, a chance of
    64 in a million). Where the code

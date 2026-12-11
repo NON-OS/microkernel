@@ -2,7 +2,7 @@
 //! The per-send consent rule, from the source of the kernel.
 #[path = "../../../../src/security/send_consent/rule.rs"]
 pub mod rule;
-#[path = "../../../../src/security/send_consent/throttle.rs"]
+#[path = "../../../../src/security/consent_throttle.rs"]
 pub mod throttle;
 #[cfg(test)]
 mod tests;

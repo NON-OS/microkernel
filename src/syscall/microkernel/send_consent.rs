@@ -26,7 +26,7 @@
 //! ERRNO_FAULT for one the caller cannot be read from, ERRNO_AGAIN when the
 //! generator will not answer, ERRNO_PERM for a wrong code or no ask open.
 //! An ask after a wrong code waits, and a boot asks without an approval
-//! are capped (security/send_consent/throttle.rs): ERRNO_BUSY while the
+//! are capped (security/consent_throttle.rs): ERRNO_BUSY while the
 //! wait runs, ERRNO_ACCES once the cap is spent.
 
 use super::errnos::{ERRNO_ACCES, ERRNO_AGAIN, ERRNO_BUSY, ERRNO_FAULT, ERRNO_INVAL, ERRNO_PERM};

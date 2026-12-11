@@ -23,13 +23,14 @@
 use spin::Mutex;
 
 use super::rule::{Consent, Digest};
-use super::throttle::{Refused, Throttle};
+use crate::security::consent_throttle::{Refused, Throttle};
 
 /// Six digits: short to retype, a millionth a guess, one guess an ask.
 const MODULUS: u32 = 1_000_000;
 
 /// The ask, its approval and the throttle on asks, under one lock so a
-/// redeem outcome and the wait it sets cannot be separated.
+/// redeem outcome and the wait it sets cannot be separated. This
+/// throttle is the send consent; dev_grants keeps another.
 static STATE: Mutex<(Consent, Throttle)> = Mutex::new((Consent::new(), Throttle::new()));
 
 /// Why no code was armed.
@@ -69,7 +70,7 @@ pub fn ask(digest: Digest) -> Result<(), AskRefused> {
 }
 
 /// One try at the open ask; true when it approved `digest`. A wrong try
-/// at an open ask makes the next ask wait (throttle.rs).
+/// at an open ask makes the next ask wait (security/consent_throttle.rs).
 pub fn redeem(digest: Digest, answer: u32) -> bool {
     let mut state = STATE.lock();
     if !state.0.is_open() {

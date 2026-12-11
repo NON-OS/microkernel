@@ -18,7 +18,6 @@
 
 mod console;
 mod rule;
-mod throttle;
 
 pub use console::{ask, redeem, take, AskRefused};
 pub use rule::Digest;

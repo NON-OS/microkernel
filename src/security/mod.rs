@@ -37,6 +37,7 @@ pub mod keyring_capsule;
 pub mod local_build;
 pub mod market_capsule;
 pub mod module_db;
+pub(crate) mod consent_throttle;
 pub mod monitoring;
 pub mod nonos_id_cert;
 pub mod nonos_trust_anchor;
