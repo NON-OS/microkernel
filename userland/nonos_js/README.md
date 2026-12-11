@@ -40,7 +40,7 @@ NONOS_USER_TARGET=<arch>-nonos-user userland/capsule_js/target/<arch>-nonos-user
 builds it for x86_64 and aarch64 today. It is not included from
 `mk/20-build.mk` yet, because an included capsule must ship a committed
 cert, manifest and trailer, and those are signed under publisher keys only
-the release signer holds. Per `nonos-data/trust/CEREMONY.md`, the steps of the release signer are:
+the release signer holds. The steps of the release signer are:
 
 | Slug | Publisher keys | Committed artifacts |
 |---|---|---|
@@ -61,3 +61,17 @@ the release signer holds. Per `nonos-data/trust/CEREMONY.md`, the steps of the r
 
 Until the release signer steps above are done, `js` is built here and carried as
 any locally built program is: it starts under a LocalSign vouch.
+
+## test262
+
+`test262/build.sh OUT` builds the test262 runner of QuickJS-ng, `run-test262` from the same
+v0.15.1 release, against the NONOS C library (`CC` gives the host for the Linux baseline), and
+lays out the test262 commit that release pins as a packages drive tree in `OUT/drive`: 53463
+test files, 234 MB, more than the store carries. Every download is held to its sha256, and the
+test262 tree, fetched by git at the pinned commit, to one digest over its files
+(`tools/nonos_test262`, `tree.py`). The drive `test262.conf` is the release without its list
+of known errors, so every failure is printed by name. On NONOS, `run-test262 -c
+/pkg/test262.conf -d /pkg/test262/test`; on Linux the same over `OUT/drive`; `cd tools &&
+python3 -m nonos_test262 compare LINUX_LOG NONOS_LOG` gives the pass counts against Linux and
+each test that fails on NONOS and not on Linux. On the host, Annex B passes 1052 of 1059.
+
