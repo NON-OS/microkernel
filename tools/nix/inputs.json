@@ -2935,6 +2935,7 @@
  },
  "userland/capsule_desktop_shell": {
   "exclude": [
+   "userland/market_proto/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -2956,6 +2957,7 @@
    "userland/capsule_model_fetch/src/tiers/memory.rs",
    "userland/launch_proto",
    "userland/libc",
+   "userland/market_proto",
    "userland/nonos_lock",
    "userland/nonos_surface/src/present.rs",
    "userland/nonos_surface/src/swap_driver.rs",
@@ -12165,12 +12167,15 @@
  },
  "userland/shell_trusted_proofs": {
   "exclude": [
+   "userland/market_proto/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
    ".cargo",
    "src/hardware/broker/acpi/dgon_wire.rs",
    "userland/assets/icons",
+   "userland/capsule_app_store/src/store/developer_key.rs",
+   "userland/capsule_app_store/src/store/source.rs",
    "userland/capsule_desktop_shell/src/power_off_client/frame.rs",
    "userland/capsule_desktop_shell/src/protocol/ops.rs",
    "userland/capsule_desktop_shell/src/render/chrome",
@@ -12178,12 +12183,17 @@
    "userland/capsule_desktop_shell/src/render/toasts/claim.rs",
    "userland/capsule_desktop_shell/src/render/toasts/layer.rs",
    "userland/capsule_desktop_shell/src/render/toasts/press.rs",
+   "userland/capsule_desktop_shell/src/server/dispatch.rs",
+   "userland/capsule_desktop_shell/src/server/handlers/dialog_key.rs",
    "userland/capsule_desktop_shell/src/server/handlers/notify.rs",
    "userland/capsule_desktop_shell/src/server/handlers/notify_from.rs",
+   "userland/capsule_desktop_shell/src/server/handlers/prompt_click.rs",
    "userland/capsule_desktop_shell/src/server/handlers/relay_table.rs",
+   "userland/capsule_desktop_shell/src/server/handlers/trust_key/answer.rs",
    "userland/capsule_desktop_shell/src/server/runner/on_tick.rs",
    "userland/capsule_desktop_shell/src/server/trusted_band.rs",
    "userland/capsule_desktop_shell/src/state/attention.rs",
+   "userland/capsule_desktop_shell/src/state/ctx/consent_guard.rs",
    "userland/capsule_desktop_shell/src/state/dialog_keys.rs",
    "userland/capsule_desktop_shell/src/state/input_menu.rs",
    "userland/capsule_desktop_shell/src/state/input_menu_rule.rs",
@@ -12193,12 +12203,15 @@
    "userland/capsule_desktop_shell/src/state/notify.rs",
    "userland/capsule_desktop_shell/src/state/power_off.rs",
    "userland/capsule_desktop_shell/src/state/toast",
+   "userland/capsule_desktop_shell/src/state/trust_ask.rs",
+   "userland/capsule_desktop_shell/src/state/trust_words.rs",
    "userland/capsule_desktop_shell/src/state/trusted_rule.rs",
    "userland/capsule_desktop_shell/src/wm_client/window_close.rs",
    "userland/compositor/src/display/arrange_wire.rs",
    "userland/compositor/src/display/input_list.rs",
    "userland/compositor/src/protocol/ops.rs",
    "userland/libc",
+   "userland/market_proto",
    "userland/shell_trusted_proofs",
    "userland/toolkit"
   ],

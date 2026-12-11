@@ -23,8 +23,8 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use super::developer_key::{grouped, hex};
 use super::source::Source;
+use nonos_market_proto::key_id::grouped;
 
 pub const HEADING: &str = "Built on this machine";
 pub const SENTENCE: &str = "The kernel checks this start tag every time the app starts.";
@@ -47,7 +47,7 @@ pub fn shown(
     let mut tag = false;
     for (at, label) in ROWS.iter().enumerate() {
         let Some(a) = anchors.get(at).filter(|a| **a != [0; 32]) else { continue };
-        rows.push((*label, grouped(&hex(a))));
+        rows.push((*label, grouped(a)));
         tag |= at == START_TAG;
     }
     (!rows.is_empty()).then_some((rows, tag))

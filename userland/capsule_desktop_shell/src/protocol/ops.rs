@@ -24,18 +24,18 @@ pub const OP_NOTIFY: u16 = 0x0005;
 pub const OP_SPOTLIGHT_OPEN: u16 = 0x0006;
 pub const OP_OPEN_WITH: u16 = 0x0007;
 pub const OP_TAKE_OPEN_ARG: u16 = 0x0008;
-/// From Settings only: one output's accessibility, passed to the compositor.
+/// From Settings only: the accessibility of one output, passed to the compositor.
 pub const OP_ACCESSIBILITY: u16 = 0x0009;
-/// From Settings only: one output's accessibility as the compositor has it.
+/// From Settings only: the accessibility of one output as the compositor has it.
 pub const OP_ACCESSIBILITY_GET: u16 = 0x000A;
 /// From Settings only: mirror or extend, passed to the compositor.
 pub const OP_DISPLAY_LAYOUT: u16 = 0x000B;
-/// From Settings only: one output's scale, passed to the compositor.
+/// From Settings only: the scale of one output, passed to the compositor.
 pub const OP_DISPLAY_SCALE: u16 = 0x000C;
 /// From Settings only: the displays as the compositor lays them out now.
 pub const OP_DISPLAY_ARRANGEMENT: u16 = 0x000D;
 pub const OP_DISPLAY_BRIGHTNESS: u16 = 0x000E;
-/// The asker's own freshly loaded app given its focus frame (focus_child.rs).
+/// The freshly loaded app of the asker given its focus frame (focus_child.rs).
 pub const OP_FOCUS_CHILD: u16 = 0x000F;
 /// From app.linux.run only: a package whose program is for a terminal, run
 /// in the Terminal instead of with no window (run_linux.rs).
@@ -47,3 +47,6 @@ pub const OP_LOCK_STANDING: u16 = 0x0012;
 /// From app.linux.run only: the package the run started for, so the dock
 /// awaits its window as the tile the package names (linux_window.rs).
 pub const OP_LINUX_WINDOW: u16 = 0x0013;
+/// From the Marketplace only: ask the person to trust a developer key, and
+/// on a click on Trust hand it to the market (server/handlers/trust_key).
+pub const OP_ASK_TRUST_KEY: u16 = 0x0016;

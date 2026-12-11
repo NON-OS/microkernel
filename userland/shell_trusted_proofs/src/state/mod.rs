@@ -14,11 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The shell's pure trusted-path rules, under the `state` path they name
+//! The shell pure trusted-path rules, under the `state` path they name
 //! each other by.
 
 #[path = "../../../capsule_desktop_shell/src/state/attention.rs"]
 pub mod attention;
+#[cfg(test)]
+#[path = "../../../capsule_desktop_shell/src/state/ctx/consent_guard.rs"]
+pub mod consent_guard;
 #[path = "../../../capsule_desktop_shell/src/state/dialog_keys.rs"]
 pub mod dialog_keys;
 #[path = "../../../capsule_desktop_shell/src/state/input_menu.rs"]
@@ -37,6 +40,10 @@ pub mod notify;
 pub mod power_off;
 #[path = "../../../capsule_desktop_shell/src/state/toast/mod.rs"]
 pub mod toast;
+#[path = "../../../capsule_desktop_shell/src/state/trust_ask.rs"]
+pub mod trust_ask;
+#[path = "../../../capsule_desktop_shell/src/state/trust_words.rs"]
+pub mod trust_words;
 #[path = "../../../capsule_desktop_shell/src/state/trusted_rule.rs"]
 pub mod trusted_rule;
 

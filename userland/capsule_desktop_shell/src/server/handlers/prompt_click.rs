@@ -6,7 +6,7 @@
 //! Act, and anywhere else, the other button included, answers Leave. Either
 //! way the press goes no further. While the prompt hides part of a body it
 //! must show whole, a press on the acting button answers nothing. The
-//! button is the one the prompt's `Dialog` draws under the point
+//! button is the one the prompt `Dialog` draws under the point
 //! (render/prompts.rs).
 
 use super::dialog_key::{answer, Prompt};
@@ -23,6 +23,8 @@ pub fn click(ctx: &mut Context, by: Routed, px: u32, py: u32) -> bool {
     if let Some(choice) = press(button, crate::render::prompts::cut(ctx)) {
         if which == Prompt::Consent {
             super::consent::click(ctx, choice);
+        } else if which == Prompt::Trust {
+            super::trust_key::click(ctx, choice);
         } else {
             answer(ctx, by, which, choice);
         }

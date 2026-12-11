@@ -23,8 +23,8 @@
 use nonos_toolkit::widgets::text::{width, wrap, wrap_hard};
 
 use crate::store::built_here::{shown, HEADING, ROWS, SENTENCE};
-use crate::store::developer_key::hex;
 use crate::store::ui::metrics::metrics;
+use nonos_market_proto::key_id::hex;
 
 const ID: &[u8] = b"community.hello";
 

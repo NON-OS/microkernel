@@ -13,11 +13,11 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! An installed app named by a Terminal: the shell's consent prompt, as from
+//! An installed app named by a Terminal: the consent prompt of the shell, as from
 //! its Launchpad tile, never a launch by name alone. The prompt is marked as
-//! the request's, so it ignores input at first and only a click approves it
+//! those of the request, so it ignores input at first and only a click approves it
 //! (state/ctx/consent_guard.rs). A prompt already up is never replaced: the
-//! name would change under the person's pointer, so the request is refused.
+//! name would change under the pointer of the person, so the request is refused.
 
 use alloc::vec::Vec;
 
@@ -30,7 +30,8 @@ use crate::state::Context;
 pub(super) const PROMPT_UP: &[u8] = b"A prompt is already open: answer it first";
 
 pub(super) fn installed(ctx: &mut Context, name: Vec<u8>) -> (Status, Vec<u8>) {
-    if ctx.pending.pending_consent.is_some() || ctx.pending.pending_pkg_install.is_some() {
+    let up = ctx.pending.pending_pkg_install.is_some() || ctx.pending.trust_ask.is_some();
+    if ctx.pending.pending_consent.is_some() || up {
         return (Status::Refused, PROMPT_UP.to_vec());
     }
     let words = said(&name, b": allow it on the screen to open it");

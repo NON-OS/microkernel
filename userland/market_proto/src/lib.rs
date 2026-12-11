@@ -40,6 +40,7 @@ pub mod commerce;
 mod commerce_parse;
 pub mod header;
 pub mod install;
+pub mod key_id;
 pub mod linux_policy;
 pub mod listing;
 pub mod logo;

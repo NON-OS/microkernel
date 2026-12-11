@@ -72,6 +72,7 @@ wm / wallpaper / market (peer IPC)
 | `OP_LINUX_WINDOW` | 0x0013 | from app.linux.run only (E_PERM otherwise, by the pid the kernel stamps): the package a window run started for, sent before its guest starts; the body is the package name, at most 64 bytes. A Qwen tier (`qwen-<tier>`) awaits the window of the run as those of the Qwen tile, however Qwen was opened, so its icon raises a minimised one; any other package ends the wait, so its window is no tile (`server/handlers/linux_window.rs`, `state/taskbar/linux_run.rs`) |
 | `OP_LAUNCH_LIST` | 0x0014 | from a Terminal process with a window on this desktop only (E_PERM otherwise, by the pid the kernel stamps and the windows the wm reported): the apps, tools and installed apps that can be opened by name, each with whether it is open, and a generation that moves only when they change; a request holding the generation now is answered "unchanged" (`server/handlers/launch_by_name/`, wire in `userland/launch_proto`) |
 | `OP_LAUNCH` | 0x0015 | from the same Terminal only: open one label exactly as listed, through the menus' paths (an open app raised, else opened; the command of a tool handed to a Terminal; the consent of an installed app asked on screen), answered with opened, raised, awaiting consent or refused and the words of the shell, the same line a refusal shows on screen |
+| `OP_ASK_TRUST_KEY` | 0x0016 | from a window of the Marketplace (`app.store`) only (E_PERM otherwise, by the pid the kernel stamps): ask the person to trust the developer key that signed an app built on this machine. The body is the 32-byte Ed25519 key, one byte giving the length of the app name, the name (1 to 64 bytes of printable ASCII), then the listing id (a `community.` id, at most 64 bytes, no space); anything else is E_INVAL, and a request while any prompt, the hidden screen or the lock is up is E_BUSY. Answered 0 before the prompt opens (`server/handlers/trust_key/`, `state/trust_ask.rs`) |
 
 ## Lock screen
 
@@ -93,6 +94,25 @@ keeps what is written; the shell is its only writer and hands it back to a
 keyring that restarted. A boot with a passphrase set starts locked, so the
 passphrase is the login; a shell that restarts while the router holds the
 lock covers the screen again at once.
+
+## Trust prompt
+
+`OP_ASK_TRUST_KEY` raises the prompt "Trust this developer key?" in the
+trusted band: the app name, "Apps signed by this key run on this machine
+with the rights they ask for.", and "Developer key" with its id, BLAKE3-256
+of the key in 64 lowercase hex digits in groups of four, spelt by
+`nonos_market_proto::key_id` exactly as the Marketplace card shows it. The
+buttons are Trust and Not now. Another program raised it, so it takes the
+answers of `state/ctx/consent_guard.rs`: no input for its first 600 ms,
+then only a click on Trust approves it; Enter or any other key never does,
+and Esc or a press outside declines. While the panel cuts the id, Trust is
+held. On Trust the shell sends the key alone to `market.index` as
+OP_TRUST_LOCAL (11), which the market takes only from the pid that owns
+`desktop_shell`, and says "Trusted the developer key of <app>" on status 0,
+else "The market did not take the key (<status>)"; a decline says "Not
+trusted" (`state/trust_words.rs`). Host proofs:
+`userland/shell_trusted_proofs` (`trust_ask_tests.rs`,
+`trust_prompt_tests.rs`).
 
 ## Authority
 

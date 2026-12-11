@@ -15,7 +15,7 @@ path = "src/main.rs"
 [features]
 default = []
 shell-frametime = []
-# The dock of app icons at the foot of the screen and the Launchpad's grid,
+# The dock of app icons at the foot of the screen and the grid of the Launchpad,
 # with the band the window manager keeps clear for the dock. Off: neither is
 # drawn, registered with the window manager or listening, and windows size and
 # place against the whole height below the menu bar. Capsule.mk turns it on.
@@ -25,15 +25,19 @@ desktop-dock = []
 # The tone the alert and the startup chime ask the audio service for, and the
 # two switches that decide whether either is heard.
 nonos_audio_proto = { path = "../audio_proto" }
-# The launch requests a Terminal makes by an app's name (server/handlers/launch_by_name).
+# The launch requests a Terminal makes by the name of an app (server/handlers/launch_by_name).
 nonos_launch_proto = { path = "../launch_proto" }
 nonos_policy_client = { path = "../policy_client" }
 nonos_policy_proto = { path = "../policy_proto" }
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
-# The lock screen's passphrase rules and the keyring's lock wire.
+# The lock screen passphrase rules and the lock wire of the keyring.
 nonos_lock = { path = "../nonos_lock" }
+# The market request that trusts a developer key, and the key id the
+# Marketplace card shows, hashed here with BLAKE3 (server/handlers/trust_key).
+nonos_market_proto = { path = "../market_proto" }
+blake3 = { version = "=1.8.7", default-features = false, features = ["pure"] }
 nonos_toolkit = { path = "../toolkit" }
-# The clipboard client the apps use, for Ctrl+V in the shell's own fields.
+# The clipboard client the apps use, for Ctrl+V in the fields of the shell.
 # Without the runtime: the shell brings up its own heap and frame loop.
 nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
 

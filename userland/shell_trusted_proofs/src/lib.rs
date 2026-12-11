@@ -17,7 +17,11 @@
 //! Host proofs for the desktop shell half of the trusted path, on the
 //! the rule files of shell (`../capsule_desktop_shell/src/state/`).
 
+extern crate alloc;
+
 pub mod state;
+#[cfg(test)]
+pub mod store;
 
 #[cfg(test)]
 #[path = "../../compositor/src/display/arrange_wire.rs"]
@@ -61,10 +65,14 @@ mod power_off_frame_tests;
 #[cfg(test)]
 mod power_off_tests;
 #[cfg(test)]
-mod toast_order_tests;
-#[cfg(test)]
 mod relay_tests;
 #[cfg(test)]
 mod router_tests;
 #[cfg(test)]
 mod toast_claim_tests;
+#[cfg(test)]
+mod toast_order_tests;
+#[cfg(test)]
+mod trust_ask_tests;
+#[cfg(test)]
+mod trust_prompt_tests;

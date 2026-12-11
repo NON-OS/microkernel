@@ -63,6 +63,7 @@ pub mod text_aa;
 mod toast_view;
 pub mod toasts;
 pub mod topbar;
+mod trust_prompt;
 pub mod ui_font;
 mod whole_frame;
 mod whole_prompt;

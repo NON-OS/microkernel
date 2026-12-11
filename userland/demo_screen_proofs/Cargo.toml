@@ -49,6 +49,8 @@ nonos_git = { path = "../nonos_git" }
 nonos_gitcred = { path = "../nonos_gitcred" }
 nonos_http = { path = "../nonos_http" }
 nonos_market_proto = { path = "../market_proto" }
+# The desktop shell names a developer key by its BLAKE3 digest.
+blake3 = { version = "=1.8.7", default-features = false, features = ["pure"] }
 nonos_nox_config = { path = "../nonos_nox_config" }
 nonos_socket = { path = "../nonos_socket" }
 nonos_tls = { path = "../nonos_tls" }

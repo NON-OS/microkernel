@@ -1,10 +1,10 @@
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
 #
-# Host-runnable proofs for the desktop shell's half of the trusted path:
-# the secure attention chord's states, when the chrome belongs in the
-# compositor's trusted band and how it moves there, and whose input is
-# believed. The shell's own files, included via #[path].
+# Host-runnable proofs for the desktop shell half of the trusted path:
+# the states of the secure attention chord, when the chrome belongs in the
+# compositor trusted band and how it moves there, and whose input is
+# believed. The files of the shell, included via #[path].
 [package]
 name = "shell_trusted_proofs"
 version = "0.3.0"
@@ -14,6 +14,10 @@ edition = "2021"
 path = "src/lib.rs"
 
 [dependencies]
-# The notice levels name the toolkit's tones, which the shell's toasts are
+# The notice levels name the tones of the toolkit, which the toasts of the shell are
 # drawn in; built for the host without the capsule runtime.
 nonos_toolkit = { path = "../toolkit", default-features = false }
+# The trust prompt frames its market request and names the developer key
+# as the Marketplace card does.
+nonos_market_proto = { path = "../market_proto" }
+blake3 = { version = "=1.8.7", default-features = false, features = ["pure"] }
