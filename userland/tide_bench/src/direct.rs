@@ -18,11 +18,11 @@
 //! the page cache, into buffers whose data starts on a 4 KiB boundary as
 //! direct I/O requires. NONOS reads by NVMe DMA instead (the same trait).
 
+use crate::direct_queue::Queue;
 use crate::parts::{fill, Part};
 use std::fs::File;
 use std::os::unix::fs::OpenOptionsExt;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::Arc;
 use tide_engine::tide::{IoError, Prefetch, SpanBuf};
 
@@ -41,50 +41,32 @@ pub fn open(path: &std::path::Path, direct: bool) -> std::io::Result<File> {
         .open(path)
 }
 
-/// Fills `buf` with the bytes of the file from `start` (rounded down to ALIGN)
-/// through `end`: the data begins at an aligned address inside the vector,
-/// and a read that meets the end of the file leaves zeros after it.
-type Job = (u64, u64, SpanBuf);
-
 pub struct Direct {
     parts: Arc<Vec<Part>>,
-    jobs: Sender<Job>,
-    done: Receiver<Result<SpanBuf, IoError>>,
+    queue: Queue,
     free: Vec<SpanBuf>,
     read: Arc<AtomicU64>,
     scratch: SpanBuf,
 }
 
 impl Direct {
-    pub fn new(parts: Vec<Part>) -> Direct {
+    /// The parts, read with up to `depth` reads in flight at once.
+    pub fn new(parts: Vec<Part>, depth: usize) -> Direct {
         let parts = Arc::new(parts);
         let read = Arc::new(AtomicU64::new(0));
-        let (jobs, inbox) = channel::<Job>();
-        let (outbox, done) = channel();
-        let (f, n) = (parts.clone(), read.clone());
-        std::thread::spawn(move || {
-            for (start, end, mut buf) in inbox {
-                let r = fill(&f, start, end, &mut buf).map(|()| buf);
-                n.fetch_add(end - start, Ordering::Relaxed);
-                if outbox.send(r).is_err() {
-                    break;
-                }
-            }
-        });
-        Direct { parts, jobs, done, free: Vec::new(), read, scratch: SpanBuf::new() }
+        let queue = Queue::new(parts.clone(), read.clone(), depth);
+        Direct { parts, queue, free: Vec::new(), read, scratch: SpanBuf::new() }
     }
 }
 
 impl Prefetch for Direct {
     fn start(&mut self, start: u64, end: u64) {
         let buf = self.free.pop().unwrap_or_default();
-        // The reader thread lives as long as `jobs`; a send fails only after
-        // it stopped, and the matching take reports that.
-        let _ = self.jobs.send((start, end, buf));
+        self.queue.start(start, end, buf);
     }
 
     fn take(&mut self) -> Result<SpanBuf, IoError> {
-        self.done.recv().map_err(|_| IoError::Device)?
+        self.queue.take()
     }
 
     fn give(&mut self, buf: SpanBuf) {

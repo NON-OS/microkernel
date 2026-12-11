@@ -28,7 +28,7 @@ fn spans_read_back_exactly() {
     std::fs::write(&path, &data).unwrap();
     // tmpfs refuses O_DIRECT; the buffered path reads through the same code.
     let file = open(&path, true).or_else(|_| open(&path, false)).unwrap();
-    let mut io = Direct::new(vec![Part { start: 0, len: data.len() as u64, file }]);
+    let mut io = Direct::new(vec![Part { start: 0, len: data.len() as u64, file }], 1);
     let spans = [(0u64, 10u64), (5, 4100), (4096, 8192), (100, data.len() as u64)];
     for (s, e) in spans {
         io.start(s, e);

@@ -22,12 +22,16 @@ mod blocks;
 mod class;
 pub mod det;
 pub mod direct;
+mod direct_queue;
 pub mod drafts;
 #[cfg(test)]
 mod drafts_tests;
+#[cfg(test)]
+mod direct_tests;
 pub mod fitted;
 pub mod forced;
 mod header;
+mod keeping;
 mod load;
 pub mod parts;
 #[cfg(test)]
@@ -43,8 +47,9 @@ mod workload;
 pub use blocks::blocks;
 pub use class::{best, class_named, table};
 pub use header::header;
+pub use keeping::Keeping;
 pub use load::Loaded;
 pub use rss::peak_rss_text;
-pub use streamed::{Keeping, Streamed};
+pub use streamed::Streamed;
 pub use threads::Threads;
 pub use workload::{run_prompts, workload, Run};

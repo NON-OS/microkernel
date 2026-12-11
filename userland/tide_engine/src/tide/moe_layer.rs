@@ -40,9 +40,6 @@ pub(super) fn moe_layer(
     ahead: Option<(usize, &Spans)>,
 ) -> Result<(), IoError> {
     let (c, cx) = (t.cfg, t.cx(core));
-    if let Some(r) = t.hooks.recent {
-        r.borrow_mut().arrive(io)?;
-    }
     attention_block(cx, l, rows, h, kvs);
     let xf = ffn_input(cx, l, h);
     let routes = route(cx, l, &xf);
@@ -50,6 +47,12 @@ pub(super) fn moe_layer(
         p.borrow_mut().record(l, &routes);
     }
     let (ffn, kept, recent) = (&t.refs.layers[l].ffn, t.hooks.experts, t.hooks.recent);
+    // Experts the layer before read ahead for this one: taken once its
+    // attention has run, so their reads overlap it. Nothing was started
+    // since, so they are next in line.
+    if let Some(r) = recent {
+        r.borrow_mut().arrive(io)?;
+    }
     let needed: Vec<usize> = routes
         .needed()
         .into_iter()

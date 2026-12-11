@@ -19,8 +19,9 @@
 //! the model in memory or, with "streamed", riding the tide, and prints
 //! them with the time each phase took. After "streamed", "held=<MiB>" holds
 //! whole units in memory and "cache=<MiB>" keeps routed experts across
-//! waves, each within that many MiB, and "predict" reads the next layer
-//! predicted experts ahead; what was kept and read is printed.
+//! waves, each within that many MiB, "predict" reads the next layer
+//! predicted experts ahead, and "depth=<n>" keeps n reads in flight; what
+//! was kept and read is printed.
 
 use std::path::Path;
 use std::time::Instant;
@@ -64,7 +65,7 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 4 {
         eprintln!(
-            "usage: tide-run MODEL TOKENS N [THREADS [CLASS [streamed [held=MiB] [cache=MiB] [predict]]]]"
+            "usage: tide-run MODEL TOKENS N [THREADS [CLASS [streamed [held=MiB] [cache=MiB] [predict] [depth=N]]]]"
         );
         std::process::exit(2);
     }
@@ -84,7 +85,10 @@ fn main() {
     let path = Path::new(&args[1]);
     let last = |cfg: &Config, h: Vec<f32>| h[h.len() - cfg.n_embd..].to_vec();
     let (out, prefill, decode) = if args.get(6).map(String::as_str) == Some("streamed") {
-        let (cfg, refs, plan, mut io) = Streamed::open(path).unwrap_or_else(|e| fail(e));
+        let depth = args.iter().skip(7).find_map(|w| w.strip_prefix("depth="));
+        let depth = depth.map_or(1, |d| number("depth", d));
+        let (cfg, refs, plan, mut io) =
+            Streamed::open_at_depth(path, depth).unwrap_or_else(|e| fail(e));
         let keep = Keeping::from_words(&args[7..], &plan, &mut io).unwrap_or_else(|e| fail(e));
         let hooks = keep.hooks();
         let t = Tide { pool: &threads, kernels, cfg: &cfg, refs: &refs, plan: &plan, hooks };

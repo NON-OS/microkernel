@@ -53,10 +53,15 @@ sequenceDiagram
   A `Recent` made `predicting` reads experts ahead. When the next layer
   is a held mixture-of-experts layer, the current layer runs that layer
   router on its own post-attention hidden state, and starts reads for the
-  predicted experts behind its own. The next layer takes them first and
-  keeps them. Prediction is off unless asked for (`predict` on
-  `tide-run`): with one read in flight at a time, wrong guesses cost more
-  than the overlap saves.
+  predicted experts behind its own. The next layer takes them once its
+  attention has run, so their reads overlap it, and keeps them. Prediction
+  is off unless asked for (`predict` on `tide-run`). It is right about
+  nine times in ten on Qwen3-30B-A3B, but so far its wrong guesses cost
+  more than the overlap saves, at one read in flight or several.
+
+  On the host, `tide_bench` reader keeps up to `depth` reads in flight
+  (`depth=<n>` on `tide-run`) and hands them back in the order they were
+  started.
 - **`Held`** and **`Riding`** are the owning forms the capsule uses, on
   the same forward pass.
 
