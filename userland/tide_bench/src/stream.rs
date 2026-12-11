@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Weight rows for timing kernels: bytes that read as blocks of a format,
 //! The machine read bandwidth, as a stream test measures it: every thread
 //! reads its own share of a buffer far past any cache once, 64 bytes at a
 //! time into four independent sums, so the loads and not the adds set the

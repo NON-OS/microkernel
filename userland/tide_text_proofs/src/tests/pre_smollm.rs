@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Weight rows for timing kernels: bytes that read as blocks of a format,
 //! SmolLM cuts each case where the reference cuts it: every number
 //! character alone, then the GPT-2 pattern over each run between them,
 //! the expected words as the Python `regex` module gives them.

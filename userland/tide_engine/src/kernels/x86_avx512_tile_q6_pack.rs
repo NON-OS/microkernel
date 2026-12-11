@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Weight rows for timing kernels: bytes that read as blocks of a format,
 //! The weights of the AVX-512BW Q6_K tile pass: sixteen rows of a block, the
 //! first eight as `x86_avx2_tile_q6_pack` lays them in the low 32 bytes
 //! of a step and the next eight in the high 32, so row r is in 32-bit

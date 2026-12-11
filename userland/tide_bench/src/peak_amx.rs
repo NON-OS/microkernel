@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Weight rows for timing kernels: bytes that read as blocks of a format,
 //! The limit of AMX on one core: tdpbusd into six independent 16 x 16 sums,
 //! each a 16 x 64 byte tile by a 64 x 16 one (16 384 products), back to
 //! back. The tiles load once; the loop runs the multiplier alone.

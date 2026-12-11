@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Weight rows for timing kernels: bytes that read as blocks of a format,
 //! The product limits of one core, for each x86 class the CPU runs: the
 //! clock, and the product sequence of the class run back to back
 //! (`tide_bench::peak`), in billions of byte products a second and per

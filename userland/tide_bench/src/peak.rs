@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Weight rows for timing kernels: bytes that read as blocks of a format,
 //! The limits the products of a kernel class meet on one core: the clock, from a
 //! chain of dependent multiplies, and each class byte multiplier run back
 //! to back with no dependence between results, so its rate is the units'

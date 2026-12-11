@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Weight rows for timing kernels: bytes that read as blocks of a format,
 //! AVX2 tile products for Q8_0: eight weight rows to a register, the four
 //! values of row r in a step in 32-bit lane r, met by four activations at a
 //! time, each broadcast a step. The weights are signed, so a step takes

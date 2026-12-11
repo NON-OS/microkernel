@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Weight rows for timing kernels: bytes that read as blocks of a format,
 //! The SmolLM pre-tokenizer, as llama.cpp cascades it: every number
 //! character a word of its own (`\p{N}`), then each run between them cut
 //! by the GPT-2 pattern, the first alternative that matches taken: an
