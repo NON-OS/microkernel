@@ -23,11 +23,13 @@ use super::state::CPU_COUNT;
 
 /// Resolved from the id of the interrupt controller, not from the per-CPU register.
 /// A `gs:`-relative read would be one load instead of this scan, but it is only
-/// correct while kernel code always runs on the kernel GS base, and this tree
-/// does not yet enforce that: NMI, #NM, #MF, #VE and the keyboard, mouse and
-/// int-0x80 vectors are reachable from CPL=3 and have no swapgs trampoline, so
-/// they run with the user base and a `gs:` read there faults. Move to the
-/// per-CPU register once every one of those vectors swapgs-es.
+/// correct while kernel code always runs on the kernel GS base, and two kinds
+/// of entry still do not: NMI, which may land between an entry and its swapgs
+/// and stays on a plain wrapper (interrupts/idt/table_ist.rs), and the
+/// broker driver-line vectors, `x86-interrupt` wrappers with no swapgs
+/// (table_irqs.rs). Every exception and the timer, keyboard, mouse and
+/// int-0x80 vectors swapgs in their trampolines. Move to the per-CPU register
+/// once those two do too (NKA-2026-033).
 ///
 /// The answer is never guessed. This used to end in `unwrap_or(0)`, and 0 is
 /// the one answer that must never be assumed: the current process is tracked
