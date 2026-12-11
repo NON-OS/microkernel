@@ -30,7 +30,9 @@ use super::slot::{get, handle_ok, put};
 use super::types::{CapError, Handle, Pid, SlotRef, Table};
 
 /// Revoke everything derived from `slot` in `caller` table. BadHandle,
-/// Empty and ClockExhausted are found before anything is written.
+/// Empty and ClockExhausted are found before anything is written. On
+/// IndexBroken some of the derivations of the slot may already be cleared, and
+/// nothing outside them: a refused revoke only ever removes rights.
 pub(super) fn revoke(
     tables: &mut [Table],
     clock: &mut u64,
