@@ -37,6 +37,26 @@ pub fn command(path: &str) -> Option<Vec<String>> {
     Some(argv.iter().map(|a| a.to_string()).chain([path.to_string()]).collect())
 }
 
+/// The command that only checks the test file at `path` is well formed.
+pub fn parse_command(path: &str) -> Option<Vec<String>> {
+    let ext = path.rsplit_once('.').map(|(_, e)| e)?;
+    let argv: &[&str] = match ext {
+        "py" => &["python3", "-c", "import ast, sys; ast.parse(open(sys.argv[1]).read())"],
+        "sh" => &["sh", "-n"],
+        "js" | "mjs" => &["node", "--check"],
+        _ => return None,
+    };
+    Some(argv.iter().map(|a| a.to_string()).chain([path.to_string()]).collect())
+}
+
+/// Whether the test file at `path` is well formed, checked in the box: a
+/// file its language cannot even read tests nothing.
+pub fn parses(b: &Boxed, path: &str) -> bool {
+    let Some(argv) = parse_command(path) else { return false };
+    let argv: Vec<&str> = argv.iter().map(String::as_str).collect();
+    run(b, &argv, TEST_TIME).is_ok_and(|r| r.passed())
+}
+
 /// Runs each test file, a worktree path or one under /tmp/added.
 pub fn run_tests(b: &Boxed, paths: &[String]) -> Vec<Outcome> {
     paths

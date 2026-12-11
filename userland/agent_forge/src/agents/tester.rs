@@ -20,7 +20,7 @@
 
 use crate::engine::Message;
 
-const RULES: &str = "You are a testing agent. Write one small file of extra tests for the \
+const RULES: &str = "You are a testing agent. Write one small file of at most six short extra tests for the \
 behaviour the task describes, written like the sealed test (the same language and test style), \
 using only what the sealed test already shows the code exposes. Test only behaviour the task \
 asks for. A .sh file is run by sh, which may be a strict POSIX shell. Answer only with the one file, \

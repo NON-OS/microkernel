@@ -145,3 +145,17 @@ fn with_the_sealed_tests_as_the_only_judge_no_model_reviews() {
         .collect();
     assert_eq!(merged, [2]);
 }
+
+#[test]
+fn a_testers_file_that_does_not_parse_is_no_evidence() {
+    let cut_off = "FILE: test_extra.sh\n```\nif [ \"$(sh src/add.sh 1 1)\" = 2 ]; then\n```\n";
+    let mut engine = Script::default()
+        .answer("planner", PLAN)
+        .answer("coder", GOOD)
+        .answer("tester", cut_off)
+        .answer("reviewer", APPROVE);
+    let (outcome, s) = run(&mut engine, &config(true));
+    assert!(outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
+    assert_eq!(tested(&s), [(0, 0)]);
+    assert!(!engine.shown("reviewer")[0].contains("A tester's extra tests failed"));
+}
