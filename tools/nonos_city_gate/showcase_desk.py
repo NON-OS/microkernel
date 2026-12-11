@@ -24,7 +24,7 @@ import time
 
 from .lines import readings
 from .qmp import Qmp
-from .run import DESKTOP, OFFER, OFFER_WAIT, City
+from .run import DESKTOP, OFFER, OFFER_WAIT, TERMINAL_CHORD, City
 from .showcase_apps import SHOWN_WAIT, stored
 from .showcase_judge import up
 
@@ -52,7 +52,7 @@ def step(desk, s):
     if s[0] == "key":
         desk.qmp.key(s[1], 4)
     elif s[0] == "open":
-        desk.qmp.key("ctrl+grave_accent", 4)
+        desk.qmp.key(TERMINAL_CHORD, 4)
         desk.qmp.type(s[1])
         desk.qmp.key("ret", 8)
     elif s[0] == "city":

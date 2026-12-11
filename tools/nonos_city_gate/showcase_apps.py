@@ -15,11 +15,13 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """What the showcase can shoot, by name (--apps), and the text size it can
 set first (--text-size). Each app opens as a user opens it: a name typed
-in a Terminal brought up with Ctrl+`, or the chord of the desktop (Super+L
+in the Terminal the desktop brings forward with Ctrl+Alt+T, or the chord of the desktop (Super+L
 locks the screen, Super+Space brings up the Launchpad). The text size is
 set in Settings by the keys a user presses, Tab to Appearance, down to
 Text size and Right to the size, and is taken only when Settings says on
 the serial line that it stored it."""
+
+from .run import TERMINAL_CHORD
 
 # name: (screen, steps), a step as showcase.step takes it.
 APPS = {
@@ -32,7 +34,7 @@ APPS = {
     "store": ("store", [("open", "marketplace")]),
     "about": ("about", [("open", "about")]),
     "browser": ("browser", [("open", "browser")]),
-    "terminal": ("terminal", [("key", "ctrl+grave_accent")]),
+    "terminal": ("terminal", [("key", TERMINAL_CHORD)]),
     "wallet": ("wallet", [("open", "wallet")]),
     "settings": ("settings", [("open", "settings")]),
     "launchpad": ("launchpad", [("key", "meta_l+spc")]),

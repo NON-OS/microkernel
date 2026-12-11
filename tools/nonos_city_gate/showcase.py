@@ -28,22 +28,23 @@ import os
 import time
 
 from .input_lines import LINE, spread as input_spread
+from .run import TERMINAL_CHORD
 from .showcase_apps import SIZES, WINDOWS, screens, text_size_steps, waited
 from .showcase_desk import Desktop, hold, step
 from .showcase_judge import against, own, said
 from .showcase_lines import frame_time, spread
 
-# (screen, steps): a step is ("key", chord), ("open", label) typed in a
-# Terminal brought up with Ctrl+`, ("city",) to wait for its first frame,
-# or ("shown", title, service) to wait for an app (showcase_apps.waited).
-# The City opens first, from the desktop, as the frame-rate gate opens it
-# (run.py): opened after other apps, its Terminal keys went to them.
+# (screen, steps): a step is ("key", chord), ("open", label) typed in the
+# Terminal the desktop brings forward with Ctrl+Alt+T (run.TERMINAL_CHORD),
+# ("city",) to wait for its first frame, or ("shown", title, service) to
+# wait for an app (showcase_apps.waited). The City opens first, from the
+# desktop, as the frame-rate gate opens it (run.py).
 SCREENS = [
     ("desktop", []),
     ("city", [("open", "city"), ("city",)]),
     ("agora", [("key", "a")]),
     ("receipt", [("key", "a"), ("key", "k")]),
-    ("terminal", [("key", "ctrl+grave_accent")]),
+    ("terminal", [("key", TERMINAL_CHORD)]),
     ("files", [("open", "files")]),
     ("browser", [("open", "browser")]),
     ("settings", [("open", "settings")]),

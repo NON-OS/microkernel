@@ -26,6 +26,12 @@ from .qmp import Qmp
 from .stages import trail
 
 QMP = "target/qemu/qmp.sock"
+# The desktop chord that opens the Terminal or brings it forward, which
+# the input router hands the shell whatever window has focus
+# (capsule_input_router route/chord.rs). Ctrl+` is no desktop chord: the
+# Terminal and the City take it as their own key, so typed after an app
+# opened it reached that app, and the open step after it never ran.
+TERMINAL_CHORD = "ctrl+alt+t"
 DESKTOP = "stepped aside at"  # the splash, once the shell is up (stages.py)
 # The installer offer of the shell, which the Esc closes of the gate; it waits on the
 # policy store, so the gate gives it OFFER_WAIT seconds and goes on without it.
@@ -67,7 +73,7 @@ class City:
         time.sleep(self.args.settle)
         self.qmp.key("esc", 5)
         self.qmp.key("esc", 8)
-        self.qmp.key("ctrl+grave_accent", 4)
+        self.qmp.key(TERMINAL_CHORD, 4)
         if self.clip:
             # The Terminal copies its line (Ctrl+Shift+C); the City pastes it.
             self.qmp.type(self.clip)

@@ -34,6 +34,24 @@ def read(path):
 
 
 class Apps(unittest.TestCase):
+    def test_the_terminal_is_brought_forward_by_the_routers_chord_over_focus(self):
+        from nonos_city_gate.run import TERMINAL_CHORD
+        from nonos_city_gate.showcase import SCREENS
+        self.assertEqual(TERMINAL_CHORD, "ctrl+alt+t")
+        chord = read("capsule_input_router/src/route/chord.rs")
+        self.assertIn("let t = code == KEY_T || code == KEY_T_UP;", chord)
+        self.assertIn("kind == KEY_DOWN && t && flags & MOD_CTRL != 0 && flags & MOD_ALT != 0", chord)
+        self.assertIn("if escape::is_terminal_chord(kind, code, flags) {",
+                      read("capsule_desktop_shell/src/server/input/chords.rs"))
+        # Ctrl+` is the Terminal and the key of the City, which the app
+        # with focus takes: no step may press it.
+        steps = [s for _, st in list(APPS.values()) + SCREENS for s in st if s[0] == "key"]
+        self.assertTrue(steps)
+        self.assertFalse([s for s in steps if "grave" in s[1]])
+        for name in ("run.py", "showcase_desk.py"):
+            with open(os.path.join(HERE, name)) as f:
+                self.assertNotIn("grave", f.read(), name)
+
     def test_every_typed_name_is_one_the_shell_launches(self):
         labels = {l.lower() for l in re.findall(r'tile\(LauncherIcon::\w+, b"([^"]+)"', read("capsule_desktop_shell/src/state/apps/table.rs"))}
         for _, steps in APPS.values():
