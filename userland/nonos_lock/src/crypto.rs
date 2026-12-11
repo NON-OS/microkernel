@@ -16,12 +16,12 @@
 
 //! The part of the kernel `crate::crypto` that its Argon2 source names:
 //! `secure_zero`, and the `volatile_write` of the kernel from its barriers
-//! file, compiled unchanged.
+//! file, compiled unchanged. The barriers are mounted public, as the kernel
+//! has them, so the ones Argon2 does not name are part of the crate
+//! surface rather than dead code.
 
-// Only volatile_write is named here; the rest of the file is unused.
-#[allow(dead_code)]
 #[path = "../../../src/crypto/util/constant_time/barriers.rs"]
-mod barriers;
+pub mod barriers;
 
 pub mod constant_time {
     pub use super::barriers::volatile_write;

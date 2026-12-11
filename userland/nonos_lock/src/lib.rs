@@ -23,7 +23,7 @@
 extern crate alloc;
 
 /* The Argon2 of the kernel names its wipes by crate::crypto::constant_time. */
-mod crypto;
+pub mod crypto;
 
 #[path = "../../../src/crypto/util/argon2/mod.rs"]
 pub mod argon2;
