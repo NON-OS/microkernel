@@ -1,0 +1,115 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! One t8110 DART, programmed as Linux driver programs it
+//! (drivers/iommu/apple-dart.c): `reset` refuses a DART firmware locked,
+//! turns the translation of every stream off, clears every TTBR, enables the
+//! streams, clears and unmasks errors and flushes every stream; `attach`
+//! writes the TTBR of a stream before its TCR, then flushes it; `detach` turns
+//! it off again. A stream is translated or off, never in bypass. Every wait
+//! on the busy bit of the TLB is bounded. Pure over `DartRegs`: tested and
+//! fuzzed against a model (userland/apple_proofs).
+
+use super::geometry::{self, Geometry, PAGE};
+use super::regs::*;
+use super::table::Space;
+pub use super::unit_types::{DartError, DartRegs, Fault, FLUSH_READS};
+
+/// Tables built for `a` walk as the DART of `b` walks: the same input
+/// width, so the same levels and indices.
+fn same_walk(a: &Geometry, b: &Geometry) -> bool {
+    a.ias == b.ias && a.levels == b.levels
+}
+
+pub struct Dart<R: DartRegs> {
+    regs: R,
+    pub geometry: Geometry,
+}
+
+impl<R: DartRegs> Dart<R> {
+    /// Read the geometry of the DART and reset it: no stream translates after.
+    pub fn reset(regs: R) -> Result<Self, DartError> {
+        let g = geometry::from_params(regs.read32(PARAMS3), regs.read32(PARAMS4))
+            .map_err(DartError::Geometry)?;
+        if regs.read32(PROTECT) & PROTECT_TTBR_TCR != 0 {
+            return Err(DartError::Locked);
+        }
+        let dart = Dart { regs, geometry: g };
+        for sid in 0..g.streams {
+            dart.regs.write32(tcr(sid as u8), 0);
+            dart.regs.write32(ttbr(sid as u8), 0);
+        }
+        for word in 0..g.streams.div_ceil(32) {
+            dart.regs.write32(enable_word(word), u32::MAX);
+        }
+        dart.regs.write32(ERROR, dart.regs.read32(ERROR));
+        dart.regs.write32(ERROR_MASK, 0);
+        for sid in 0..g.streams {
+            dart.flush(sid as u8)?;
+        }
+        Ok(dart)
+    }
+
+    fn stream(&self, sid: u8) -> Result<(), DartError> {
+        (u32::from(sid) < self.geometry.streams).then_some(()).ok_or(DartError::NoStream(sid))
+    }
+
+    /// Invalidate `sid` TLB and wait, boundedly, for the DART to finish.
+    pub fn flush(&self, sid: u8) -> Result<(), DartError> {
+        self.regs.write32(TLB_CMD, tlb_flush(sid));
+        for _ in 0..FLUSH_READS {
+            if self.regs.read32(TLB_CMD) & TLB_CMD_BUSY == 0 {
+                return Ok(());
+            }
+        }
+        Err(DartError::FlushStuck(sid))
+    }
+
+    /// Translate stream `sid` through `space`.
+    pub fn attach(&self, sid: u8, space: &Space) -> Result<(), DartError> {
+        self.stream(sid)?;
+        let root = space.root;
+        if !same_walk(&space.geometry, &self.geometry)
+            || root % PAGE != 0
+            || root >> (32 + TTBR_SHIFT - 2) != 0
+        {
+            return Err(DartError::Root);
+        }
+        let ttbr_value = TTBR_VALID | (((root >> TTBR_SHIFT) as u32) << TTBR_ADDR_FIELD_SHIFT);
+        self.regs.write32(ttbr(sid), ttbr_value);
+        let four = if self.geometry.four_level() { TCR_FOUR_LEVEL } else { 0 };
+        self.regs.write32(tcr(sid), TCR_TRANSLATE_ENABLE | four);
+        self.flush(sid)
+    }
+
+    /// Stop stream `sid` DMA: its translation off, its TTBR cleared.
+    pub fn detach(&self, sid: u8) -> Result<(), DartError> {
+        self.stream(sid)?;
+        self.regs.write32(tcr(sid), 0);
+        self.regs.write32(ttbr(sid), 0);
+        self.flush(sid)
+    }
+
+    /// The fault recorded, if any, cleared as it is read.
+    pub fn fault(&self) -> Option<Fault> {
+        let value = self.regs.read32(ERROR);
+        let (stream, code) = error(value)?;
+        let lo = u64::from(self.regs.read32(ERROR_ADDR_LO));
+        let hi = u64::from(self.regs.read32(ERROR_ADDR_HI));
+        self.regs.write32(ERROR, value);
+        Some(Fault { stream, code, iova: (hi << 32) | lo })
+    }
+}
