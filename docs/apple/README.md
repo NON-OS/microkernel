@@ -19,3 +19,4 @@ program of work, row by row, is [the roadmap](../roadmap/apple.md).
 | [input.md](input.md) | The keyboard and trackpad: the DockChannel MTP speaks HID over |
 | [dart.md](dart.md) | The DART t8110: geometry, page tables, the unit, and how an unmapped page comes back |
 | [m5-map.md](m5-map.md) | the device tree of the M5, node by node, against the rows of the roadmap |
+| [m5-decode.md](m5-decode.md) | the decode of Tide on the M5 under macOS, SME class included, beside llama.cpp CPU and Metal builds |
