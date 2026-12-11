@@ -6,7 +6,7 @@ Part of [Broker API](broker-api.md).
 
 A driver calls the [hardware broker](../overview/glossary-hardware-broker.md#hardware-broker)
 through `nonos_libc`, the crate in `userland/libc` that every driver depends on
-([`userland/capsule_driver_virtio_rng/Cargo.toml:22`](../../userland/capsule_driver_virtio_rng/Cargo.toml#L22 "nonos_libc")). The wrappers are in
+([`userland/capsule_driver_virtio_rng/Cargo.toml:26`](../../userland/capsule_driver_virtio_rng/Cargo.toml#L26 "nonos_libc")). The wrappers are in
 `userland/libc/src/broker/`, re-exported as `mk_device_list`, `mk_mmio_map` and
 the rest ([`userland/libc/src/broker/mod.rs:55-74`](../../userland/libc/src/broker/mod.rs#L55-L74 "mk_mmio_map")). Each makes one system call
 whose number is four ASCII letters read as a little-endian integer by `tag4`,

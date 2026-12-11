@@ -57,7 +57,7 @@ flowchart TD
    ([`nonos-bootloader/src/handoff/jump/entry.rs:30`](../../nonos-bootloader/src/handoff/jump/entry.rs#L30 "jump_to_kernel"), [`src/nonos_main.rs:56`](../../src/nonos_main.rs#L56 "kernel_entry"), [`src/boot/handoff/api/init.rs:51`](../../src/boot/handoff/api/init.rs#L51 "init_handoff")).
 6. `microkernel_main` checks the loader that started it and refuses an
    unchecked one before init runs
-   ([`src/kernel_core/init/entry/microkernel_main.rs:31`](../../src/kernel_core/init/entry/microkernel_main.rs#L31 "refuse_unchecked_loader"), [`src/security/boot/loader_check/run.rs:28`](../../src/security/boot/loader_check/run.rs#L28 "check_bootloader")).
+   ([`src/kernel_core/init/entry/microkernel_main.rs:32`](../../src/kernel_core/init/entry/microkernel_main.rs#L32 "refuse_unchecked_loader"), [`src/security/boot/loader_check/run.rs:28`](../../src/security/boot/loader_check/run.rs#L28 "check_bootloader")).
 7. `run_init` starts the system capsules in order, ramfs first
    ([`src/userspace/init/entry.rs:21`](../../src/userspace/init/entry.rs#L21 "run_init"), [`src/fs/ramfs_capsule/spawn.rs:42`](../../src/fs/ramfs_capsule/spawn.rs#L42 "spawn_ramfs_capsule")).
 

@@ -68,7 +68,7 @@ Read them in order for the whole story, from the bootloader jump to a fatal stop
 
 ## A map of src
 
-`src/` holds 27 folders and two files. `src/lib.rs` declares 26 of the folders as modules, from `arch` to `userspace` ([`src/lib.rs:108`](../../src/lib.rs#L108 "userspace")); `src/nonos_time` is not declared, so it is not compiled. `src/nonos_main.rs` holds `kernel_entry`. The file and line counts are of the `.rs` files in each folder at this commit.
+`src/` holds 27 folders and two files. `src/lib.rs` declares 26 of the folders as modules, from `arch` to `userspace` ([`src/lib.rs:105`](../../src/lib.rs#L105 "userspace")); `src/nonos_time` is not declared, so it is not compiled. `src/nonos_main.rs` holds `kernel_entry`. The file and line counts are of the `.rs` files in each folder at this commit.
 
 | Folder | Files | Lines | What it holds |
 |---|---:|---:|---|

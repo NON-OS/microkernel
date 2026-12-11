@@ -43,7 +43,7 @@ These are the steps that stop the boot this way, with the step text the `[FATAL]
 | `memory: init_unified_vm failed` | `init_unified_vm` ([`src/kernel_core/init/entry/init_vm_and_protection.rs:27`](../../src/kernel_core/init/entry/init_vm_and_protection.rs#L27 "init_unified_vm")) |
 | `memory: init_mmu failed` | `init_mmu`, a CPU without NX ([`src/kernel_core/init/entry/init_vm_and_protection.rs:40`](../../src/kernel_core/init/entry/init_vm_and_protection.rs#L40 "init_mmu")) |
 | `memory: protection flags unreadable` | `protection_flags` ([`src/memory/mmu/mmu/api.rs:54`](../../src/memory/mmu/mmu/api.rs#L54 "protection_flags")) |
-| `cpu: SSE bring-up failed` | `enable_sse_avx` ([`src/arch/x86_64/boot/validation/sse_avx.rs:59`](../../src/arch/x86_64/boot/validation/sse_avx.rs#L59 "enable_sse_avx")) |
+| `cpu: SSE bring-up failed` | `enable_sse_avx` ([`src/arch/x86_64/boot/validation/sse_avx.rs:74`](../../src/arch/x86_64/boot/validation/sse_avx.rs#L74 "enable_sse_avx")) |
 | `Init process creation failed` | `boot::stop` after `create_process` ([`src/process/core/table/create.rs:32`](../../src/process/core/table/create.rs#L32 "create_process")) |
 | `Init address space creation failed` | `create_address_space` ([`src/process/core/table/create.rs:32`](../../src/process/core/table/create.rs#L32 "create_process")) |
 | `Init kernel stack allocation failed` | `allocate_kernel_stack` ([`src/kernel_core/process_spawn/kernel_stack.rs:56`](../../src/kernel_core/process_spawn/kernel_stack.rs#L56 "allocate_kernel_stack")) |
@@ -99,7 +99,7 @@ This path paints nothing on the panel, so on a machine without a serial port the
 
 ## Kernel heap exhausted
 
-When the kernel heap cannot satisfy an allocation, `alloc_error_handler` calls `handle_oom` ([`src/lib.rs:80-84`](../../src/lib.rs#L80-L84 "handle_oom")). `handle_oom` prints `[OOM] ALLOCATION FAILED` with the requested size and alignment, dumps the memory-map and surface accounting, prints `[OOM] to the panic path: wipe, power off` and leaves through `fatal`, as a kernel fault does ([`src/entry/oom.rs:33-42`](../../src/entry/oom.rs#L33-L42 "fatal")). The module forbids allocation on this path, which is why `handle_oom` prints the size through the `print_dec` of the console itself and not the formatter. The heap is the 64 MiB described on [memory and paging](memory-and-paging.md).
+When the kernel heap cannot satisfy an allocation, `alloc_error_handler` calls `handle_oom` ([`src/lib.rs:77-81`](../../src/lib.rs#L77-L81 "handle_oom")). `handle_oom` prints `[OOM] ALLOCATION FAILED` with the requested size and alignment, dumps the memory-map and surface accounting, prints `[OOM] to the panic path: wipe, power off` and leaves through `fatal`, as a kernel fault does ([`src/entry/oom.rs:33-42`](../../src/entry/oom.rs#L33-L42 "fatal")). The module forbids allocation on this path, which is why `handle_oom` prints the size through the `print_dec` of the console itself and not the formatter. The heap is the 64 MiB described on [memory and paging](memory-and-paging.md).
 
 ## TLB shootdown timeout
 

@@ -69,7 +69,7 @@ Unrelated to the kernel shape. It is the target model working: a parser bug in a
 
 ### NKA-2026-026: `nonos-dev-attest` compiles beside `nonos-production`
 
-- **What fails.** A compile-time feature changes what ring 0 admits, and the guard is incomplete ([`src/lib.rs:44-48`](../../src/lib.rs#L44-L48 "profile_guards"), `src/security/capsule_attest/path.rs:86-109`).
+- **What fails.** A compile-time feature changes what ring 0 admits, and the guard is incomplete ([`src/lib.rs:41-45`](../../src/lib.rs#L41-L45 "profile_guards"), `src/security/capsule_attest/path.rs:86-109`).
 - **Target.** No admission policy is compiled into the kernel. Path-only admission is a property of a verifier build; the release kernel pins the release verifier digest and grants verdict authority to nothing else, so a development verifier in a release image fails closed.
 - **In-place fix.** Stays until the verifier leaves ring 0, then is deleted with the kernel copy of the verification code.
 
@@ -85,7 +85,7 @@ Moves. The replay keeps only the last `EV_EFI_BOOT_SERVICES_APPLICATION` digest 
 
 ### NKA-2026-006: the NV indices of the rollback floor have empty authorisation
 
-Unrelated to the kernel shape: the weakness is in how the bootloader defines the NV indices (`nonos-bootloader/src/security/tpm_nv/floor_cmd.rs:25-46`). The kernel only reads the floor ([`src/security/tpm/boot_reads/floor.rs:66-72`](../../src/security/tpm/boot_reads/floor.rs#L66-L72 "rollback_floor")), and in the target that read moves to the tpm service. [migration/tpm-rollback-floor.md](migration/tpm-rollback-floor.md) covers what the kernel side must still do once the indices are protected. The remediation of the audit of `POLICY_DELETE` on the base cannot be applied, because the TPM refuses it on an owner index; the spec protects deletion with the owner and lockout authorisations and adds a floor shadow. The fix stays necessary.
+Unrelated to the kernel shape: the weakness is in how the bootloader defines the NV indices ([`nonos-bootloader/src/security/tpm_nv/floor_cmd.rs:25-46`](../../nonos-bootloader/src/security/tpm_nv/floor_cmd.rs#L25-L46 "FloorRead")). The kernel only reads the floor ([`src/security/tpm/boot_reads/floor.rs:66-72`](../../src/security/tpm/boot_reads/floor.rs#L66-L72 "rollback_floor")), and in the target that read moves to the tpm service. [migration/tpm-rollback-floor.md](migration/tpm-rollback-floor.md) covers what the kernel side must still do once the indices are protected. The remediation of the audit of `POLICY_DELETE` on the base cannot be applied, because the TPM refuses it on an owner index; the spec protects deletion with the owner and lockout authorisations and adds a floor shadow. The fix stays necessary.
 
 ## Process, documentation and parameter findings
 

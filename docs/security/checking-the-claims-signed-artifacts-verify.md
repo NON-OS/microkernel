@@ -53,7 +53,7 @@ the result of job for this commit is recorded here.
 broken copies of the `proof_io` capsule, each of which the
 [attestation](../overview/glossary-amnesic-boot.md#attestation) check must
 refuse; the kernel refuses to compile it beside `nonos-production`
-(`compile_error`, `src/lib.rs:36-40`). Its probe spawns `flip`, `extra_cap`,
+(`compile_error`, [`src/lib.rs:36-40`](../../src/lib.rs#L36-L40 "compile_error")). Its probe spawns `flip`, `extra_cap`,
 `kernel_kind` and `stale_epoch`, then the honest capsule, through the [spawn
 gate](../overview/glossary-rollback-index.md#spawn-gate), with one
 `[ATTEST-PROBE]` line each (`run`,

@@ -107,7 +107,7 @@ These are the userland components that receive what leaves ring 0. Their trust a
 | Group | phys | Why |
 |---|---:|---|
 | Dead today (no live caller) | 63,816 | Listed below |
-| Inert today (reached, with no effect) | 766 | `src/context`, whose getter is called on every user copy and always returns `None` because no setter is ever called (`src/usercopy/walk/root.rs:28`, src/context/current.rs:95 (deleted), src/context/current.rs:106 (deleted)); and the per-process descriptor table in `process/fd_table.rs`, `process_fd_table.rs` and `fd_types.rs`, which every PCB carries (`src/process/core/pcb.rs:107`) and only the dead src/fs/api.rs (deleted) reads |
+| Inert today (reached, with no effect) | 766 | `src/context`, whose getter is called on every user copy and always returns `None` because no setter is ever called ([`src/usercopy/walk/root.rs:28`](../../src/usercopy/walk/root.rs#L28 "page_table_root"), src/context/current.rs:95 (deleted), src/context/current.rs:106 (deleted)); and the per-process descriptor table in `process/fd_table.rs`, `process_fd_table.rs` and `fd_types.rs`, which every PCB carries (`src/process/core/pcb.rs:107`) and only the dead src/fs/api.rs (deleted) reads |
 | Never compiled | 382 | `ipc/nonos_channel/bus.rs`, `channel.rs`, `stats.rs` are not declared in their `mod.rs` |
 | Crypto system-call proxy | 1,094 | `syscall/dispatch/crypto`: a capsule that wants a hash or an AEAD calls the crypto capsule directly |
 | Clients whose callers are deleted | 1,009 | The crypto and entropy capsule clients, used only by the proxy above |

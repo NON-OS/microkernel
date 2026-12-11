@@ -37,7 +37,7 @@ src/capabilities/
 | `caps_to_bits` | [`src/capabilities/bits.rs:43`](../../src/capabilities/bits.rs#L43 "caps_to_bits") | Fold a capability slice into a `u64` mask. |
 | `has_capability` | [`src/capabilities/bits.rs:61`](../../src/capabilities/bits.rs#L61 "has_capability") | Test a bit in a capability word. |
 | `sign_token` | `src/capabilities/token/sign.rs` | MAC-sign a token; `process::caps::mint` is the one minter. |
-| `verify_token` | [`src/capabilities/token/verify.rs:27`](../../src/capabilities/token/verify.rs#L27 "verify_token") | MAC-verify a token. |
+| `verify_token` | [`src/capabilities/token/verify.rs:30`](../../src/capabilities/token/verify.rs#L30 "verify_token") | MAC-verify a token. |
 
 ## Wiring
 

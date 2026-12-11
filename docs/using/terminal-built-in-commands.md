@@ -171,7 +171,7 @@ The source behind the facts above, at the commit in the footer.
   - What the prompt shows while searching: `head` in `userland/capsule_terminal/src/paint/search_head.rs`.
   - The keys list: `KEYS` in `userland/capsule_terminal/src/command/builtin/help_pages.rs`.
   - The keys the bar names in each state: `hints` in `userland/capsule_terminal/src/paint/hint_sets.rs`.
-  - `Ctrl+K` opens the palette, `Ctrl+Shift+K` cuts: `opens` in [`userland/capsule_terminal/src/term/terminal/palette_key.rs:68-70`](../../userland/capsule_terminal/src/term/terminal/palette_key.rs#L68-L70 "opens").
+  - `Ctrl+K` opens the palette, `Ctrl+Shift+K` cuts: `opens` in [`userland/capsule_terminal/src/palette/keys.rs:72-74`](../../userland/capsule_terminal/src/palette/keys.rs#L72-L74 "opens").
 - The list of Tab
   - Its columns, rows and place: `grid`, `cell`, `label` and `top` in `userland/capsule_terminal/src/term/complete_list.rs`.
 - Pipes, redirects and chains

@@ -28,7 +28,7 @@ The attestation statement covers the manifest required capabilities, passed at `
 
 ### The development attestation path
 
-[`src/lib.rs:44-48`](../../../src/lib.rs#L44-L48 "profile_guards") refuses `nonos-dev-attest` only beside `nonos-release`. `nonos-production` does not imply `nonos-release`, so the combination compiles and admits path-only trailers, while three comments say it is refused (`Cargo.toml:343`, `src/security/capsule_attest/path.rs:86-92`; NKA-2026-026).
+[`src/lib.rs:41-45`](../../../src/lib.rs#L41-L45 "profile_guards") refuses `nonos-dev-attest` only beside `nonos-release`. `nonos-production` does not imply `nonos-release`, so the combination compiles and admits path-only trailers, while three comments say it is refused (`Cargo.toml:343`, `src/security/capsule_attest/path.rs:86-92`; NKA-2026-026).
 
 ### The measured-boot verdict
 

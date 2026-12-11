@@ -48,7 +48,7 @@ src/kernel_core/
 | Item | Where | What it does |
 |---|---|---|
 | `microkernel_init` | [`src/kernel_core/init/entry/microkernel_init.rs:33`](../../src/kernel_core/init/entry/microkernel_init.rs#L33 "microkernel_init") | Runs the ordered post-handoff bring-up once. |
-| `microkernel_main` | [`src/kernel_core/init/entry/microkernel_main.rs:26`](../../src/kernel_core/init/entry/microkernel_main.rs#L26 "microkernel_main") | Creates the init process and enters userspace; never returns. |
+| `microkernel_main` | [`src/kernel_core/init/entry/microkernel_main.rs:27`](../../src/kernel_core/init/entry/microkernel_main.rs#L27 "microkernel_main") | Creates the init process and enters userspace; never returns. |
 | `init_platform_baseline` | [`src/kernel_core/init/platform/baseline.rs:39`](../../src/kernel_core/init/platform/baseline.rs#L39 "init_platform_baseline") | Brings up the platform baseline (broker, signing key, boot nonce). |
 | `spawn_verified` | `src/kernel_core/process_spawn/capsule_spawn/` (`mod.rs`) | Spawns a capsule only after its manifest verifies. |
 | `dump_surface_accounting` | `src/kernel_core/surface_registry/dump.rs` | Dumps the shared-surface accounting; also used by the OOM handler. |

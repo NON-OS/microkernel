@@ -37,7 +37,7 @@ The mask is 0xB8018: IPC, Memory, Driver, DeviceEnum, Mmio and Dma, with Debug l
 - It draws a station address every boot and writes it into the IDR registers; the factory address is not a fallback ([`userland/capsule_driver_rtl8169/src/init/mac.rs:39-49`](../../../userland/capsule_driver_rtl8169/src/init/mac.rs#L39-L49 "program"), `program`).
 - Operation 6 serves receive batches, and the register snapshot is at operation 7 ([`userland/capsule_driver_rtl8169/src/protocol/ops.rs:23-26`](../../../userland/capsule_driver_rtl8169/src/protocol/ops.rs#L23-L26 "OP_RX_BATCH"), `OP_RX_BATCH`, `OP_STATS`). The snapshot answered at 6, read as a batch, was the cause of [the receive fault](README.md#the-receive-fault).
 
-The kernel starts it on every boot of the full image. The make target `nonos-mk-ethernet-prod` carries it to show that a driver whose chip is absent exits and lets the boot go on; the build comment gives the reason as QEMU having no model of this chip ([`mk/20-build.mk:1591-1595`](../../../mk/20-build.mk#L1591-L1595 "ETHERNET_DRIVER_ARTIFACTS"), `ETHERNET_DRIVER_ARTIFACTS`).
+The kernel starts it on every boot of the full image. The make target `nonos-mk-ethernet-prod` carries it to show that a driver whose chip is absent exits and lets the boot go on; the build comment gives the reason as QEMU having no model of this chip ([`mk/20-build.mk:1597-1601`](../../../mk/20-build.mk#L1597-L1601 "ETHERNET_DRIVER_ARTIFACTS"), `ETHERNET_DRIVER_ARTIFACTS`).
 
 ## Tests
 
