@@ -52,6 +52,11 @@ testing (Q4_K_M, Q8_0 for Qwen3), through the server of llama.cpp.
   is now dropped, and testers are asked for at most six short tests. Nothing else runs on the
   machine during a benchmark.
 
+- **bench5**, stopped at 1 of 2: in 02-slugify the test of the tester called the
+  function without importing it, and the reviewer took the NameError as evidence against a
+  correct change. A tester test that never reaches the code, when the sealed tests already
+  did, is now dropped as the mistake of the tester.
+
 How often the test of a tester fails on a change whose sealed tests all pass is measured from the
 logs with `forge testers <runs>`. On the seven runs of bench3 it was 6 of 7 such attempts (85.7%),
 with Qwen3 1.7B as the tester: a weakness of the tester, published as it is, and the reason its
