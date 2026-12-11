@@ -65,7 +65,6 @@ mod wayland_subsurface_tests;
 mod surface_damage_scale_tests;
 mod display_give_tests;
 mod display_ready_tests;
-mod display_pump_due_tests;
 mod dnd_action_tests;
 mod kde_decoration_tests;
 mod keymap_extra_tests;

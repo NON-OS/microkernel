@@ -61,8 +61,6 @@ pub mod frame_cost;
 pub mod geometry_crop;
 #[path = "../../capsule_linux/src/linux/unix/ready_rule.rs"]
 pub mod display_ready;
-#[path = "../../capsule_linux/src/linux/unix/pump_due.rs"]
-pub mod display_pump_due;
 #[path = "../../capsule_linux/src/linux/unix/give_rule.rs"]
 pub mod display_give;
 #[path = "../../capsule_linux/src/linux/unix/path_rule.rs"]
