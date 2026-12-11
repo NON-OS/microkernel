@@ -18,6 +18,7 @@ from bond_kit import MIN_BOND, Kit
 from conftest import load, runs
 
 N = 5
+EPOCH_BLOCKS = 7200
 PROVER = boa.env.generate_address("prover")
 
 
@@ -108,8 +109,16 @@ class Bond(RuleBasedStateMachine):
         assert all(m[10] <= m[9] for m in ms)
         assert b.totalActiveBond() == sum(m[9] for m in ms if m[3] == 1)
         assert b.totalBonded() == sum(m[9] for m in ms if m[3] in (1, 2))
-        assert b.drawWeight() == sum(m[9] - b.warming(mid) for m, mid in zip(ms, self.mids)
-                                     if m[3] == 1)
+        # The draw reads the weights as the epoch began (review J1): in the
+        # next epoch they are the warmed active bonds of now.
+        patch = boa.env.evm.patch
+        now = patch.block_number
+        patch.block_number = now + EPOCH_BLOCKS
+        try:
+            nxt = b.drawWeight()
+        finally:
+            patch.block_number = now
+        assert nxt == sum(m[9] - b.warming(mid) for m, mid in zip(ms, self.mids) if m[3] == 1)
 
 
 TestBond = Bond.TestCase

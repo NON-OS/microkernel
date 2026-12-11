@@ -41,14 +41,16 @@ event Decided:
 @nonreentrant
 def draw(jid: bytes32):
     """
-    @notice Draws five jurors for an open panel after its draw block. If that
-            the hash of the block is no longer available, the draw block moves forward
-            instead. A panel that cannot seat five jurors fails.
+    @notice Draws five jurors for the oldest panel waiting, after its draw
+            block and in the epoch of that block, on the draw weights of the
+            epoch start. Past that epoch, or once the block hash is gone, the
+            draw block moves forward instead. A panel that cannot seat five
+            jurors fails, and the next panel waiting may then be drawn.
     @param jid The panel id.
-    @dev Reverts if the panel is unknown or not open, or if its draw block has
-         not passed.
+    @dev Reverts if the panel is not the oldest waiting, is unknown or not
+         open, or if its draw block has not passed.
     """
-    if not jury_draw._draw(jid):
+    if jury_draw._draw(jid) == jury_draw.SHORT:
         self._fail(jid)
 
 

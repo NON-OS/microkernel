@@ -77,6 +77,9 @@ def test_the_four_contracts_work_together():
     boa.env.time_travel(seconds=7 * DAY)
     for m in mids:
         k.b.warm(m)
+    # Warmed weight joins the draw from the next epoch on (review J1).
+    assert k.b.drawWeight() == 0
+    mine_with_hashes(7200)
     assert k.b.drawWeight() == 10 * N * MIN_BOND
 
     # A new release, rebuilt by three machines, accepted after the window.

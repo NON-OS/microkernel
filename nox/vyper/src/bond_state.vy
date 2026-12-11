@@ -97,6 +97,16 @@ attestedRelease: public(HashMap[bytes32, HashMap[uint32, bytes32]])
 anchorOf: public(HashMap[bytes32, HashMap[uint32, bytes32]])
 warming: public(HashMap[bytes32, uint256])
 warmAt: public(HashMap[bytes32, uint64])
+# Each machine as it stood when the current epoch began, for the jury
+# draw (review J1): free bond in bits 0..95, the seats reserved on it in
+# this epoch in 96..191, the tag of the epoch (its number plus one) in
+# 192..223 and the status in 224..231. Written before any change of the
+# status, bond, locks or owing of the machine in a later epoch than it records.
+start: HashMap[bytes32, uint256]
+# Seat bond a machine still owes: the part of a jury seat its free bond
+# could not lock when it was seated (bits 0..95), and the part of a
+# forfeited seat not yet taken (debt, bits 96..191).
+owing: HashMap[bytes32, uint256]
 
 
 @deploy
@@ -146,7 +156,8 @@ def __init__(treasury_: address, settlement_: address, jury_: address, registry_
 @internal
 @view
 def _locker(who: address) -> bool:
-    return who != empty(address) and (who == settlement or who == jury or who in clients)
+    # The jury holds seats through seat and unseat, not lock and unlock.
+    return who != empty(address) and (who == settlement or who in clients)
 
 
 @internal
@@ -258,3 +269,79 @@ def _weigh_out(mid: bytes32):
     bond_draw._sub(convert(m.slot, uint256), m.bond - self.warming[mid])
     bond_reward.totalActiveBond -= m.bond
     self.warming[mid] = 0
+
+
+AMOUNT_MAX: constant(uint256) = 2**96 - 1
+TAG_MAX: constant(uint256) = 2**32 - 1
+
+
+@internal
+@view
+def _seat_owed(mid: bytes32) -> uint256:
+    return self.owing[mid] & AMOUNT_MAX
+
+
+@internal
+@view
+def _seat_debt(mid: bytes32) -> uint256:
+    return (self.owing[mid] >> 96) & AMOUNT_MAX
+
+
+@internal
+def _set_owing(mid: bytes32, owed: uint256, debt: uint256):
+    assert owed <= AMOUNT_MAX and debt <= AMOUNT_MAX, "amount"
+    self.owing[mid] = owed | (debt << 96)
+
+
+@internal
+@view
+def _free_now(mid: bytes32) -> uint256:
+    """Bond neither locked nor owed to a seat."""
+    m: Machine = self.machines[mid]
+    held: uint256 = m.locked + self._seat_owed(mid) + self._seat_debt(mid)
+    if held >= m.bond:
+        return 0
+    return m.bond - held
+
+
+@internal
+def _touch(mid: bytes32):
+    """Record the machine as it stands, once per epoch, before it changes."""
+    w: uint256 = self.start[mid]
+    t: uint256 = bond_draw._tag()
+    if (w >> 192) & TAG_MAX < t:
+        free: uint256 = self._free_now(mid)
+        assert free <= AMOUNT_MAX, "amount"
+        status: uint256 = convert(self.machines[mid].status, uint256)
+        self.start[mid] = free | (t << 192) | (status << 224)
+
+
+@internal
+@view
+def _drawable(mid: bytes32, seat: uint256) -> bool:
+    """The machine may take a seat of `seat` in this epoch: active when the
+    epoch began, on a release that counts now, with free bond at the epoch
+    start covering the seats reserved on it in this epoch and this one."""
+    w: uint256 = self.start[mid]
+    status: uint8 = self.machines[mid].status
+    free: uint256 = self._free_now(mid)
+    seated: uint256 = 0
+    if (w >> 192) & TAG_MAX >= bond_draw._tag():
+        status = convert((w >> 224) & 255, uint8)
+        free = w & AMOUNT_MAX
+        seated = (w >> 96) & AMOUNT_MAX
+    if status != ACTIVE:
+        return False
+    if not self._live(mid, self.machines[mid].attestations - 1):
+        return False
+    return free >= seated + seat
+
+
+@internal
+def _reserve(mid: bytes32, seat: uint256):
+    """Count a seat taken in this epoch against the start bond of the machine."""
+    self._touch(mid)
+    w: uint256 = self.start[mid]
+    seated: uint256 = ((w >> 96) & AMOUNT_MAX) + seat
+    assert seated <= AMOUNT_MAX, "amount"
+    self.start[mid] = (w & ~(AMOUNT_MAX << 96)) | (seated << 96)

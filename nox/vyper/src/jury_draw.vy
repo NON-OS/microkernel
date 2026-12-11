@@ -40,29 +40,44 @@ def open(kind: uint8, subject: bytes32, exclude: DynArray[bytes32, 9]) -> bytes3
     jury_state.clientOf[jid] = msg.sender
     # A panel never opened is all zero (state 0 is asserted above), so only
     # the fields that become non-zero are written, not the whole record.
-    draw_block: uint64 = convert(block.number + jury_state.DRAW_DELAY, uint64)
+    draw_block: uint64 = jury_state._draw_block()
     jury_state.panels[jid].subjectKind = kind
     jury_state.panels[jid].subjectId = subject
     jury_state.panels[jid].state = jury_state.OPEN
     jury_state.panels[jid].drawBlock = draw_block
     for m: bytes32 in exclude:
         jury_state.panels[jid].exclude.append(m)
+    jury_state._enqueue(jid)
     log jury_state.JuryOpened(juryId=jid, subjectKind=kind, subjectId=subject, drawBlock=draw_block)
     return jid
 
 
+# What `_draw` did: moved its draw block, seated five, or could not.
+MOVED: constant(uint8) = 0
+DRAWN: constant(uint8) = 1
+SHORT: constant(uint8) = 2
+
+
 @internal
-def _draw(jid: bytes32) -> bool:
-    """Seats five jurors; False when it could not seat five."""
+def _draw(jid: bytes32) -> uint8:
+    """Seats five jurors on the oldest panel waiting (review J1). The seed is
+    the hash of the draw block; the draw runs in the epoch of that block,
+    on the bond draw weights and eligibility as they stood when the epoch
+    began, so nothing done after the seed is public moves the seats. Past
+    that epoch, or once the hash is gone, the draw block moves instead."""
+    assert jury_state.queueHead < jury_state.queueTail and \
+        jury_state.queued[jury_state.queueHead] == jid, "not first"
     p: jury_state.Panel = jury_state._panel(jid)
     assert p.state == jury_state.OPEN, "wrong state"
     assert block.number > convert(p.drawBlock, uint256), "too early"
     seed: bytes32 = empty(bytes32)
-    if block.number - convert(p.drawBlock, uint256) <= 256:
+    same_epoch: bool = (block.number // jury_state.EPOCH_BLOCKS
+                        == convert(p.drawBlock, uint256) // jury_state.EPOCH_BLOCKS)
+    if same_epoch and block.number - convert(p.drawBlock, uint256) <= 256:
         seed = blockhash(convert(p.drawBlock, uint256))
     if seed == empty(bytes32):
-        jury_state.panels[jid].drawBlock = convert(block.number + jury_state.DRAW_DELAY, uint64)
-        return True
+        jury_state.panels[jid].drawBlock = jury_state._draw_block()
+        return MOVED
     p.seat = staticcall jury_state.bond.seatLock()
     weight: uint256 = staticcall jury_state.bond.drawWeight()
     seed = keccak256(abi_encode(seed, jid, p.round))
@@ -70,21 +85,20 @@ def _draw(jid: bytes32) -> bool:
         if weight == 0 or p.seated == 5:
             break
         m: bytes32 = staticcall jury_state.bond.sample(convert(keccak256(abi_encode(seed, t)), uint256) % weight)
-        if jury_state._excluded(p, m) or not staticcall jury_state.bond.isActive(m):
+        if jury_state._excluded(p, m) or not staticcall jury_state.bond.drawable(m, p.seat):
             continue
-        if staticcall jury_state.bond.freeBond(m) < p.seat:
-            continue
-        extcall jury_state.bond.lock(m, p.seat)
+        extcall jury_state.bond.seat(m, p.seat)
         p.jurors[convert(p.seated, uint256)] = m
         p.seated += 1
     jury_state.panels[jid] = p
+    jury_state.queueHead += 1
     if p.seated < 5:
-        return False
+        return SHORT
     jury_state.panels[jid].state = jury_state.DRAWN
     jury_state.panels[jid].commitEnd = convert(block.timestamp + jury_state.COMMIT_WINDOW, uint64)
     jury_state.panels[jid].revealEnd = convert(block.timestamp + jury_state.COMMIT_WINDOW + jury_state.REVEAL_WINDOW, uint64)
     log JuryDrawn(juryId=jid, jurors=p.jurors)
-    return True
+    return DRAWN
 
 
 @internal
@@ -98,5 +112,6 @@ def _reopen(jid: bytes32):
     p.revealed = 0
     p.round = 1
     p.state = jury_state.OPEN
-    p.drawBlock = convert(block.number + jury_state.DRAW_DELAY, uint64)
+    p.drawBlock = jury_state._draw_block()
     jury_state.panels[jid] = p
+    jury_state._enqueue(jid)

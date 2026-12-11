@@ -69,12 +69,15 @@ def _split(p: jury_state.Panel, decided: bool, outcome: uint256) -> (DynArray[ad
 
 @internal
 def _settle_seats(jid: bytes32, decided: bool, outcome: uint256):
-    # Releases the seats of the panel, then charges the losers to the keepers.
-    jury_state._unseat(jid)
+    # Keepers get their seats back; losers forfeit theirs to the keepers,
+    # the part still owed included (NoxMachineBond.forfeit releases them).
     p: jury_state.Panel = jury_state.panels[jid]
     keepers: DynArray[address, 5] = []
     losers: DynArray[bytes32, 5] = []
     keepers, losers = self._split(p, decided, outcome)
+    for i: uint256 in range(jury_state.SIZE):
+        if self._kept(p, i, decided, outcome):
+            extcall jury_state.bond.unseat(p.jurors[i], p.seat)
     if len(losers) == 0:
         return
     taken: uint256 = extcall jury_state.bond.forfeit(losers, p.seat, keepers)

@@ -145,6 +145,7 @@ def register(r: Registration, posture: bond_state.Posture, quote: Bytes[256], si
                                posture, quote, sigR, sigS)
     bond_state.slots += 1
     slot: uint32 = bond_state.slots
+    bond_state._touch(mid)
     bond_state.machines[mid] = bond_state.Machine(
         operator=r.operator, slot=slot, attestations=1, status=bond_state.ACTIVE, exitAt=0,
         owner=r.owner, akX=r.akX, akY=r.akY, release=rid, bond=amount, locked=0, rewardDebt=0)

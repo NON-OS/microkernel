@@ -51,6 +51,7 @@ def topUpBond(machineId: bytes32, amount: uint256):
     assert m.status == bond_state.ACTIVE, "not active"
     bond_state._within_cap(amount)
     assert bond_state._solvent(nox_flow.nox.address), "insolvent"
+    bond_state._touch(machineId)
     bond_state._harvest(machineId)
     bond_state.machines[machineId].bond = m.bond + amount
     bond_state.totalBonded += amount
@@ -91,6 +92,7 @@ def requestExit(machineId: bytes32):
     m: bond_state.Machine = bond_state._machine(machineId)
     assert msg.sender == m.owner, "not owner"
     assert m.status == bond_state.ACTIVE, "not active"
+    bond_state._touch(machineId)
     bond_state._harvest(machineId)
     bond_state._weigh_out(machineId)
     exit_at: uint64 = convert(block.timestamp, uint64) + bond_state.EXIT_DELAY
@@ -107,14 +109,17 @@ def withdrawBond(machineId: bytes32):
             the owner, to be pulled with withdrawCredit.
     @param machineId The machine closed.
     @dev Reverts if the machine is unknown, if the caller is not its owner,
-         if it is not exiting, if its exit time has not come, or if any of
-         its bond is still locked.
+         if it is not exiting, if its exit time has not come, if any of
+         its bond is still locked, or if it still owes a jury seat
+         (`settleOwing` pays it from free bond).
     """
     m: bond_state.Machine = bond_state._machine(machineId)
     assert msg.sender == m.owner, "not owner"
     assert m.status == bond_state.EXITING, "not exiting"
     assert block.timestamp >= convert(m.exitAt, uint256), "exit pending"
     assert m.locked == 0, "still locked"
+    assert bond_state.owing[machineId] == 0, "still owed"
+    bond_state._touch(machineId)
     bond_state.machines[machineId].bond = 0
     bond_state.machines[machineId].status = bond_state.CLOSED
     bond_state.totalBonded -= m.bond

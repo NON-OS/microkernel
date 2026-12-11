@@ -78,6 +78,7 @@ compiled ABI.
 | taking a pending registration under another owner | `register` accepts only the operator the quote binds as its sender (`tests/test_bond_register_sender.py`) |
 | buying jury seats just before a draw | new bond weighs in the draw only after 7 days |
 | choosing the draw seed | the seed is the hash of a block fixed 5 blocks after the panel opens; past 256 blocks the draw block moves forward |
+| moving seats once the seed is public (an exit, a warm, a forfeit, a lock elsewhere) | the draw reads the bond draw tree and each machine eligibility as they stood when the epoch of the draw block began, and runs in that epoch or moves its draw block; panels draw in the order they opened; a seat locks what is free and owes the rest, paid first from any bond that frees, and a lost seat takes the owed part too (`Formal/Nox/DrawEpoch.lean`, `tests/test_jury_epoch.py`, `tests/test_bond_seat.py`) |
 | a false release challenge | the challenger loses the stake to the attesters' owners |
 | reentrancy | every external function reaching a non-static external call is `@nonreentrant` (`tools/check_reentrancy.py`) |
 | rounding that pays out more than set aside | shares set aside rounded up, harvests rounded down (`Reward.lean`); every token in the bond is a bond, credit, reserve or carry (`BondLedger.lean`, `bond_ledger`) |

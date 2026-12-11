@@ -95,14 +95,24 @@ REASON = {"bond": "not locker", "jury": "not settlement", "settlement": "not jur
           "registry": "not jury", "proofBounty": "not jury", "forwarder": "not escrow"}
 
 
+def reason(c, n):
+    """The refusal of a paired gate: the jury seats (review J1) say "not
+    jury", the slash gate "not slasher", the rest the contract default."""
+    if n == "slashFor":
+        return "not slasher"
+    if c == "bond" and n in ("seat", "unseat"):
+        return "not jury"
+    return REASON[c]
+
+
 def test_every_paired_function_refuses_an_ordinary_account():
     deployed = deployed_set()
     surface, _ = lean()
     stranger = boa.env.generate_address("stranger")
     paired = [(c, n) for c, n, g in surface if g.startswith("paired")]
-    assert len(paired) == 9
+    assert len(paired) == 11
     for c, n in paired:
-        why = "not slasher" if n == "slashFor" else REASON[c]
+        why = reason(c, n)
         with boa.env.prank(stranger), boa.reverts(why):
             getattr(deployed[c], n)(*args(NAMES[c], n))
 
@@ -116,7 +126,7 @@ def test_each_gate_refuses_the_contracts_lean_leaves_out():
         if not g.startswith("paired"):
             continue
         named = set(g[len("paired ["):-1].replace(" ", "").split(","))
-        why = "not slasher" if n == "slashFor" else REASON[c]
+        why = reason(c, n)
         for key in NAMES.keys() - named - {c}:
             with boa.env.prank(d[key].address), boa.reverts(why):
                 getattr(d[c], n)(*args(NAMES[c], n))

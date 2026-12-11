@@ -79,6 +79,7 @@ def _slash(mid: bytes32, reason: uint8, prover: address) -> uint256:
     m: bond_state.Machine = bond_state._machine(mid)
     assert m.status == bond_state.ACTIVE or m.status == bond_state.EXITING, "nothing to slash"
     assert prover != empty(address), "zero address"
+    bond_state._touch(mid)
     bond_state._harvest(mid)
     if m.status == bond_state.ACTIVE:
         bond_state._weigh_out(mid)
@@ -96,15 +97,10 @@ def _slash(mid: bytes32, reason: uint8, prover: address) -> uint256:
 
 
 @internal
-def _take(mid: bytes32, want: uint256) -> uint256:
-    """Up to `want` of the free bond of a machine; nothing from one slashed,
-    closed or fully locked, and never a revert."""
+def _cut(mid: bytes32, amount: uint256):
+    """Take `amount` out of the bond of an active or exiting machine, with the
+    draw, warming and reward accounting a smaller bond needs."""
     m: bond_state.Machine = bond_state.machines[mid]
-    if m.status != bond_state.ACTIVE and m.status != bond_state.EXITING:
-        return 0
-    amount: uint256 = min(want, m.bond - m.locked)
-    if amount == 0:
-        return 0
     bond_state._harvest(mid)
     if m.status == bond_state.ACTIVE:
         w: uint256 = bond_state.warming[mid]
@@ -116,8 +112,51 @@ def _take(mid: bytes32, want: uint256) -> uint256:
     bond_state.totalBonded -= amount
     bond_state._rebase(mid)
     log Forfeited(machineId=mid, amount=amount)
-    log bond_state.BondChanged(machineId=mid, bond=m.bond - amount, locked=m.locked)
-    return amount
+    log bond_state.BondChanged(machineId=mid, bond=m.bond - amount,
+                               locked=bond_state.machines[mid].locked)
+
+
+@internal
+def _forfeit_seat(mid: bytes32, seat: uint256) -> uint256:
+    """A lost seat: the part of it locked is taken now, the part still owed
+    becomes debt, taken from whatever bond frees later (`_settle`)."""
+    m: bond_state.Machine = bond_state.machines[mid]
+    if m.status != bond_state.ACTIVE and m.status != bond_state.EXITING:
+        return 0
+    bond_state._touch(mid)
+    owed: uint256 = bond_state._seat_owed(mid)
+    from_owed: uint256 = min(owed, seat)
+    held: uint256 = min(seat - from_owed, m.locked)
+    bond_state._set_owing(mid, owed - from_owed, bond_state._seat_debt(mid) + from_owed)
+    bond_state.machines[mid].locked = m.locked - held
+    if held != 0:
+        self._cut(mid, held)
+    return held + self._settle(mid)
+
+
+@internal
+def _settle(mid: bytes32) -> uint256:
+    """Bond that is free pays first what the machine owes its seats, into
+    the seat locks, then its debt from forfeited seats, which is taken and
+    returned (review J1). Nothing for a slashed or closed machine."""
+    m: bond_state.Machine = bond_state.machines[mid]
+    if m.status != bond_state.ACTIVE and m.status != bond_state.EXITING:
+        return 0
+    owed: uint256 = bond_state._seat_owed(mid)
+    debt: uint256 = bond_state._seat_debt(mid)
+    if owed == 0 and debt == 0:
+        return 0
+    bond_state._touch(mid)
+    raw: uint256 = 0
+    if m.bond > m.locked:
+        raw = m.bond - m.locked
+    paid: uint256 = min(owed, raw)
+    taken: uint256 = min(debt, raw - paid)
+    bond_state._set_owing(mid, owed - paid, debt - taken)
+    bond_state.machines[mid].locked = m.locked + paid
+    if taken != 0:
+        self._cut(mid, taken)
+    return taken
 
 
 @external
@@ -198,11 +237,13 @@ def slashFor(machineId: bytes32, prover: address) -> uint256:
 @nonreentrant
 def forfeit(losers: DynArray[bytes32, 5], each: uint256, winners: DynArray[address, 5]) -> uint256:
     """
-    @notice Takes up to `each` from the free bond of every loser, credits an equal
-            share of the total to every winner, and spreads the remainder
-            over the active bonds, or credits it to the treasury if none. A
-            loser that is slashed, closed or fully
-            locked gives nothing.
+    @notice Takes the seat of `each` from every loser: the part locked now, and the
+            part it still owes as debt taken when its bond frees (review
+            J1). Credits an equal share of what is taken now to every
+            winner, and spreads the remainder over the active bonds, or
+            credits it to the treasury if none. A loser that is slashed or
+            closed gives nothing. The seats of the losers are released by
+            this call, not by `unseat`.
     @param losers The machines that lost.
     @param each The most taken from each loser.
     @param winners The accounts sharing the amount taken.
@@ -212,7 +253,7 @@ def forfeit(losers: DynArray[bytes32, 5], each: uint256, winners: DynArray[addre
     assert bond_state._is_jury(msg.sender), "not locker"
     taken: uint256 = 0
     for m: bytes32 in losers:
-        taken += self._take(m, each)
+        taken += self._forfeit_seat(m, each)
     if taken == 0:
         return 0
     share: uint256 = 0
@@ -222,3 +263,17 @@ def forfeit(losers: DynArray[bytes32, 5], each: uint256, winners: DynArray[addre
         bond_reward._credit(w, share)
     bond_reward._distribute(taken - share * len(winners), bond_state.treasury)
     return taken
+
+
+@external
+@nonreentrant
+def settleOwing(machineId: bytes32):
+    """
+    @notice Pays what a machine owes its jury seats from its free bond, then
+            takes its debt from forfeited seats and spreads it over the
+            active bonds. Anyone may call it.
+    @param machineId The machine.
+    """
+    taken: uint256 = self._settle(machineId)
+    if taken != 0:
+        bond_reward._distribute(taken, bond_state.treasury)

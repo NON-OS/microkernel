@@ -56,11 +56,12 @@ def appeal(jid: bytes32) -> bytes32:
     a.subjectId = p.subjectId
     a.round = jury_state.ROUND_APPEAL
     a.state = jury_state.OPEN
-    a.drawBlock = convert(block.number + jury_state.DRAW_DELAY, uint64)
+    a.drawBlock = jury_state._draw_block()
     a.exclude = p.exclude
     for i: uint256 in range(jury_state.SIZE):
         a.exclude.append(p.jurors[i])
     jury_state.panels[aid] = a
+    jury_state._enqueue(aid)
     nox_flow.pull(msg.sender, deposit)
     log Appealed(juryId=jid, appealId=aid, appellant=msg.sender, deposit=deposit)
     log jury_state.JuryOpened(juryId=aid, subjectKind=a.subjectKind, subjectId=a.subjectId, drawBlock=a.drawBlock)

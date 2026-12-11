@@ -107,6 +107,8 @@ def forfeit(losers: DynArray[bytes32, 5], each: uint256, winners: DynArray[addre
     assert msg.sender == self.jury
     taken: uint256 = 0
     for m: bytes32 in losers:
+        # The seat of the loser is released here, as the real bond does.
+        self.machines[m].locked -= min(each, self.machines[m].locked)
         free: uint256 = self.machines[m].bond - self.machines[m].locked
         amount: uint256 = min(each, free)
         self.machines[m].bond -= amount
@@ -176,3 +178,24 @@ def slashFor(machine_id: bytes32, prover: address) -> uint256:
     self.machines[machine_id].status = 4
     self.credit[prover] += amount // 2
     return amount
+
+
+@external
+@view
+def drawable(machine_id: bytes32, amount: uint256) -> bool:
+    m: Machine = self.machines[machine_id]
+    return m.status == 1 and m.bond - m.locked >= amount
+
+
+@external
+def seat(machine_id: bytes32, amount: uint256):
+    assert msg.sender == self.jury
+    m: Machine = self.machines[machine_id]
+    assert m.bond - m.locked >= amount, "bond too small"
+    self.machines[machine_id].locked += amount
+
+
+@external
+def unseat(machine_id: bytes32, amount: uint256):
+    assert msg.sender == self.jury
+    self.machines[machine_id].locked -= amount
