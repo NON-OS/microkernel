@@ -1,0 +1,28 @@
+# NONOS userland: nonos_dev_listing
+#
+# The listing nonos dev publish hands the market for an app built on this
+# machine: the entry and release documents marketplace_abi reads, the
+# release signed by the developer key. Pure and no_std; the signature is
+# made by whoever holds the key and passed in.
+
+[package]
+name = "nonos_dev_listing"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+description = "The Agora listing of an app built with nonos dev; no_std"
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
+nonos_dev = { path = "../nonos_dev" }
+nonos_marketplace_abi = { path = "../marketplace_abi", features = ["canonical-encode"] }
+blake3 = { version = "=1.8.7", default-features = false, features = ["pure"] }
+
+[dev-dependencies]
+nonos_ed25519 = { path = "../nonos_ed25519" }
+
+[package.metadata.nonos]
+test-lane = true
