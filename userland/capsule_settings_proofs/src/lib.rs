@@ -83,6 +83,12 @@ mod hover_tests;
 #[cfg(test)]
 pub mod tests;
 
+// The default network as Settings offers it, over nonos_route_choice.
+#[path = "../../capsule_settings/src/settings/state/route_offer.rs"]
+pub mod route_offer;
+#[cfg(test)]
+mod route_offer_tests;
+
 // What the Privacy page reads of the sent ledger, without the IPC call.
 #[path = "../../capsule_settings/src/settings/state/sent.rs"]
 pub mod sent;

@@ -17,6 +17,7 @@
 use nonos_policy_proto::wallpaper_labels::WALLPAPER_LABELS;
 use nonos_policy_proto::{enum_label, max_of, Field};
 
+use crate::settings::state::route_offer::route_taken;
 use crate::settings::state::{FieldValue, State};
 
 use super::valbuf::ValBuf;
@@ -27,6 +28,7 @@ use super::valbuf::ValBuf;
 pub fn choice_text(field: Field, value: FieldValue) -> Option<ValBuf> {
     let FieldValue::U8(v) = value else { return None };
     let mut b = ValBuf::new();
+    let v = if field == Field::NetworkRoute { route_taken(v) } else { v };
     match enum_label(field, v) {
         Some(label) => b.push_bytes(label),
         None => b.push_u32(v as u32),

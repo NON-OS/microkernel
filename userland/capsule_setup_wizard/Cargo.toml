@@ -21,4 +21,7 @@ nonos_wifi_client = { path = "../nonos_wifi_client" }
 nonos_brand = { path = "../capsule_install/brand" }
 
 [features]
+# Direct, the route that leaves in the clear, offered as a row: development
+# and lab builds only, through CAPSULE_DEV_CARGO_FEATURES.
+direct-route = []
 default = []

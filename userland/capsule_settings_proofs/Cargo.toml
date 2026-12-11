@@ -13,6 +13,8 @@ edition = "2021"
 path = "src/lib.rs"
 
 [dependencies]
+# The routes a build carries, which Settings' default network offers.
+nonos_route_choice = { path = "../route_choice" }
 # The pages of the sent ledger, which the Privacy page reads.
 nonos_sent_ledger = { path = "../sent_ledger" }
 nonos_seal = { path = "../nonos_seal" }
@@ -31,3 +33,12 @@ opt-level = 3
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }
+
+[features]
+# The proofs as a development build compiles Settings, with Direct
+# (nonos_route_choice direct-route); without it, as a release does.
+direct-route = ["nonos_route_choice/direct-route"]
+
+# The proofs again with direct-route on, as a development build.
+[package.metadata.nonos]
+feature-lanes = ["direct-route"]

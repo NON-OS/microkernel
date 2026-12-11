@@ -18,6 +18,7 @@ use nonos_policy_proto::{max_of, wallpapers_kept, Field};
 
 use crate::settings::ipc::op_get::op_get;
 use crate::settings::ipc::op_set_u8;
+use crate::settings::state::route_offer::route_max;
 use crate::settings::state::status::StatusKind;
 use crate::settings::state::{cached_value, store_value, FieldValue, State};
 
@@ -25,7 +26,7 @@ use super::clamp_u8::clamp_u8;
 use super::report::report;
 
 pub(super) fn adjust_u8(state: &mut State, field: Field, delta: i32) {
-    let max = max_of(field) as i32;
+    let max = if field == Field::NetworkRoute { route_max() } else { max_of(field) } as i32;
     let current = match cached_value(state, field) {
         FieldValue::U8(v) => v as i32,
         _ => 0,

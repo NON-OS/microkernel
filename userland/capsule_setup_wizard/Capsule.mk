@@ -30,4 +30,7 @@ CAPSULE_EXTRA_DEPS       := $(CAPSULE_DIR)/build.rs \
                             $(wildcard userland/capsule_linux/src/linux/file/models/pinned*.rs)
 
 CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell driver.ax88179_0 driver.cdc_ecm0 driver.cdc_ncm0 driver.e1000_0 driver.e1000e_0 driver.igb_0 driver.igc_0 driver.iwlwifi0 driver.ixgbe_0 driver.mt7921e0 driver.netvsc0 driver.pcnet0 driver.rndis0 driver.rtl8139_0 driver.rtl8153_0 driver.rtl8169_0 driver.rtl8821ce0 driver.rtl8822ce0 driver.rtl8852be0 driver.tulip0 driver.virtio_net0 driver.virtio_net1 driver.vmxnet3_0 input_router keyring net.dns net.sockets policy power tool.tokei vfs_pool wm
+# Direct, offered as a route: the development set alone.
+CAPSULE_DEV_CARGO_FEATURES := direct-route
+
 include nonos-mk/capsule.mk

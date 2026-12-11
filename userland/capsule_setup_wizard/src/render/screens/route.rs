@@ -2,14 +2,21 @@
 //! browser starts on it and Qwen downloads take it. Each row says plainly
 //! what it hides and what it costs; the mixnet is first and the default.
 
-use nonos_policy_proto::route::{TOR, DIRECT, NYM};
+#[cfg(feature = "direct-route")]
+use nonos_policy_proto::route::DIRECT;
+use nonos_policy_proto::route::{NYM, TOR};
 
 use crate::render::theme::FG;
 use crate::render::{self, widgets::lines, widgets::rows};
 use crate::server::step::{default_key, list_nav, Outcome};
 use crate::state::Context;
 
+/// The rows offered: Direct only in a development or lab build, the one kind
+/// that carries it (nonos_route_choice direct-route).
+#[cfg(feature = "direct-route")]
 const ROUTES: &[&[u8]] = &[b"Nym mixnet (default)", b"Tor", b"Direct"];
+#[cfg(not(feature = "direct-route"))]
+const ROUTES: &[&[u8]] = &[b"Nym mixnet (default)", b"Tor"];
 
 const WHY: [&[&[u8]]; 3] = [
     &[
@@ -34,10 +41,12 @@ const AFTER: &[&[u8]] = &[
     b"changes this later. A route that fails never falls back to another.",
 ];
 
-/// The route the row stands for, as nonos_policy_proto::route has it.
+/// The route the row stands for, as nonos_policy_proto::route has it. A
+/// row past the ones offered is the default, the mixnet.
 pub fn route(sel: u8) -> u8 {
     match sel {
         1 => TOR,
+        #[cfg(feature = "direct-route")]
         2 => DIRECT,
         _ => NYM,
     }

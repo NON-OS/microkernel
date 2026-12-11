@@ -5127,6 +5127,7 @@
    "userland/nonos_wifi_client",
    "userland/policy_client",
    "userland/policy_proto",
+   "userland/route_choice",
    "userland/sent_ledger",
    "userland/toolkit"
   ],
@@ -5237,6 +5238,7 @@
    "userland/nonos_wifi_client/src/wire.rs",
    "userland/policy_client",
    "userland/policy_proto",
+   "userland/route_choice",
    "userland/sent_ledger",
    "userland/toolkit"
   ],
