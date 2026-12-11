@@ -22,41 +22,14 @@ the run, and copy the file to a USB drive or to the Mac.
 
 ## Installing it, once
 
-The lab run installs it with `nonos-install-mac`, step by step in
-[install-a1-dev.md](install-a1-dev.md). The manual steps below are what the
-installer and its recoveryOS script do.
-
 The stage is installed as the boot object of a second macOS installation,
-in its own volume group, with that group alone set to Permissive Security.
-The macOS installation the machine already has is not changed and stays
-the default. This is the supported path of Apple for a custom kernel; nothing
-here has been done on an M5 before, so the output of each step is worth a
-photograph.
-
-1. In macOS, in Disk Utility, add an APFS volume named `NONOS` to the
-   the container of internal disk (about 40 GB is enough for macOS).
-2. Shut down. Hold the power button until "Loading startup options"
-   appears, open Options, choose Reinstall macOS, and install macOS onto
-   `NONOS`. Finish its setup with a local administrator account; the next
-   step asks for the password of that account.
-3. Shut down, hold the power button again, open Options, and choose
-   Utilities, Terminal. Find the volume group of `NONOS`:
-
-       diskutil apfs listVolumeGroups
-
-   Note its group UUID, then lower the security of that group only:
-
-       bputil -nc -v <NONOS group UUID>
-
-   When asked, choose the `NONOS` installation and give its
-   the password of the administrator.
-4. In the same Terminal, register the stage as that installation boot
-   object (with the USB drive plugged in, it is under `/Volumes`):
-
-       kmutil configure-boot -c /Volumes/<drive>/boot.bin --raw \
-           --entry-point 2048 --lowest-virtual-address 0 -v /Volumes/NONOS
-
-5. Restart. macOS still starts by default.
+in its own volume group, with that group alone set to Permissive Security;
+the macOS installation the machine already has is not changed and stays
+the default. The procedure is [install-a1-dev.md](install-a1-dev.md), which
+`nonos-install-mac` and its recoveryOS script carry out. It is the only
+procedure: the checks it makes before each step (the group of macOS refused,
+the script run only in the paired recoveryOS of NONOS) are in the
+installer, not in a list of commands typed by hand.
 
 ## The run
 

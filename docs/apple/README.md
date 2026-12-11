@@ -1,0 +1,13 @@
+# Apple silicon
+
+NØNOS on Apple silicon Macs, with the MacBook Air M5 as the reference
+machine. The pages here are for the person installing NØNOS on that
+machine and for anyone changing the first stage or the installer. The
+program of work, row by row, is [the roadmap](../roadmap/apple.md).
+
+| Page | What it covers |
+|---|---|
+| [install-a1-dev.md](install-a1-dev.md) | Installing the first stage with the development build of the installer, step by step, and removing it |
+| [a1-stage1-on-the-panel.md](a1-stage1-on-the-panel.md) | Row A1: what the first stage must show on the panel, and how the run is filed |
+| [rollback.md](rollback.md) | Rollback protection without a TPM: the stage compiled floor and the recorded floor of the boot area |
+| [m5-map.md](m5-map.md) | the device tree of the M5, node by node, against the rows of the roadmap |
