@@ -86,7 +86,9 @@ included:
 - A release is accepted for bonding when independent bonded machines
   reproduce its build through `NoxReleaseRegistry` and no challenge
   stands, not when someone publishes it. A release is withdrawn by a
-  permissionless challenge that proves it wrong.
+  permissionless challenge that proves it wrong. So that the first
+  machines can bond at all, up to four releases named at deployment count
+  for 180 days; after that, only reproduced releases do.
 - The TPM manufacturers' roots accepted for enrolment are fixed at
   deployment.
 - A new version is a new deployment that people choose to move to; the
