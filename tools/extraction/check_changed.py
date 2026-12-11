@@ -62,11 +62,6 @@ def main(argv):
     if not files:
         print("check-changed: no kernel source changed")
         return 0
-    missing = [t for t in ("charon", "aeneas") if shutil.which(t) is None]
-    if missing:
-        print("check-changed: %s not installed, not checked here (CI runs module_crate.py --check)"
-              % " and ".join(missing))
-        return 0
     import json
     import module_crate as mc
     sources = json.loads((ROOT / "verification/extraction/modules.json").read_text())["modules"]
@@ -75,6 +70,18 @@ def main(argv):
         d = ROOT / "verification/extraction/module" / mc.names(s)[1]
         if s in files or (d.exists() and any(reaches(mounts(d), f) for f in files)):
             want.append(s)
+    # Without the tools a unit that reaches an extracted module cannot be
+    # held to its Lean, and passing it let drift onto main; one that reaches
+    # none has nothing to check.
+    missing = [t for t in ("charon", "aeneas") if shutil.which(t) is None]
+    if missing:
+        tools = " and ".join(missing)
+        if want:
+            print("check-changed: FAIL, %s not found and %d extracted modules reached: %s%s"
+                  % (tools, len(want), ", ".join(want[:8]), ", ..." if len(want) > 8 else ""))
+            return 1
+        print("check-changed: %s not found; no extracted module reached" % tools)
+        return 0
     bad = 0
     for i, s in enumerate(want):
         out = ROOT / "verification/extraction" / ("modulecheck%d" % i)
