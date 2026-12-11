@@ -29,10 +29,6 @@ pub struct CpuState {
 
 impl CpuState {
     pub fn capture() -> Self {
-        let mut state = Self::default();
-        state.sp = read_sp();
-        state.pc = read_pc();
-        state.pstate = read_spsr_el1();
-        state
+        Self { sp: read_sp(), pc: read_pc(), pstate: read_spsr_el1(), ..Self::default() }
     }
 }

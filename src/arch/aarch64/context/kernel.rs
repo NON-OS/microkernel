@@ -104,12 +104,9 @@ impl Context {
     /// starting point rather than have one recovered from it, so shared code can
     /// ask for that without naming a register file.
     pub fn for_resume(stack_top: u64, entry: u64) -> Self {
-        let mut ctx = Context::default();
-        ctx.sp = stack_top;
         // The link register is where `restore_from` lands, which is this
         // the resume point of the context.
-        ctx.x30 = entry;
-        ctx
+        Context { sp: stack_top, x30: entry, ..Context::default() }
     }
 
     /// Save the calling frame and hand it back.

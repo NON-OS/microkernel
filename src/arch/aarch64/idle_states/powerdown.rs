@@ -53,7 +53,7 @@ pub(super) fn enter(cpu: usize, param: u32) -> Result<bool, PsciError> {
         (*ctx).words[MPIDR] = mpidr_affinity();
         (*ctx).words[FLAGS] = flags();
     }
-    let entry = image_pa(_aarch64_resume_start as unsafe extern "C" fn() as u64);
+    let entry = image_pa(_aarch64_resume_start as unsafe extern "C" fn() as usize as u64);
     let smc = u64::from(via == PsciMethod::Smc);
     // SAFETY: suspend.S keeps AAPCS64 whichever way the call goes: it
     // returns once, on this stack, with the callee-saved registers, the

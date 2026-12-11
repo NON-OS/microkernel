@@ -28,6 +28,12 @@ pub struct KernelStack {
     data: [u8; KERNEL_STACK_SIZE],
 }
 
+impl Default for KernelStack {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl KernelStack {
     pub const fn new() -> Self {
         Self { data: [0; KERNEL_STACK_SIZE] }
@@ -41,4 +47,3 @@ impl KernelStack {
         self.base() + KERNEL_STACK_SIZE as u64
     }
 }
-

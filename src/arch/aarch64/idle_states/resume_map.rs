@@ -40,7 +40,7 @@ pub(super) fn verified() -> bool {
 
 /// The physical span from one label to another in the image.
 fn span(from: unsafe extern "C" fn(), to: unsafe extern "C" fn()) -> (u64, u64) {
-    (image_pa(from as u64), image_pa(to as u64))
+    (image_pa(from as usize as u64), image_pa(to as usize as u64))
 }
 
 /// Check the resume entry, and the rest of the resume too while the kernel

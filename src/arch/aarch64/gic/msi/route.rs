@@ -42,7 +42,10 @@ pub fn bind(device_id: u32, out: &mut [Vector]) -> Result<(), MsiError> {
 pub fn enable(device_id: u32, vectors: &[Vector]) -> Result<(), MsiError> {
     match kind() {
         ITS => its::enable(device_id, vectors),
-        V2M => Ok(v2m::enable(vectors)),
+        V2M => {
+            v2m::enable(vectors);
+            Ok(())
+        }
         _ => Err(MsiError::NotReady),
     }
 }
@@ -53,7 +56,10 @@ pub fn enable(device_id: u32, vectors: &[Vector]) -> Result<(), MsiError> {
 pub fn unbind(device_id: u32, vectors: &[Vector]) -> Result<(), MsiError> {
     match kind() {
         ITS => its::unbind(device_id, vectors),
-        V2M => Ok(v2m::unbind(vectors)),
+        V2M => {
+            v2m::unbind(vectors);
+            Ok(())
+        }
         _ => Err(MsiError::NotReady),
     }
 }

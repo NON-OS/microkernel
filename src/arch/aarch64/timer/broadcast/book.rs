@@ -33,6 +33,12 @@ pub struct Book<const N: usize> {
     due: [Option<u64>; N],
 }
 
+impl<const N: usize> Default for Book<N> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl<const N: usize> Book<N> {
     pub const fn new() -> Self {
         Self { due: [None; N] }
