@@ -2,7 +2,8 @@
 # Copyright (C) 2026 NONOS Contributors
 #
 # Fuzz targets for the parsers of the package drive: the header, the entry table,
-# and the group and chunk checks, over bytes a drive could hold.
+# the group and chunk checks, over bytes a drive could hold, and a models
+# drive read as the engine reads one.
 [package]
 name = "nonos_pkg_drive-fuzz"
 version = "0.0.0"
@@ -14,7 +15,7 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
-nonos_pkg_drive = { path = "..", features = ["std"] }
+nonos_pkg_drive = { path = "..", features = ["std", "testing"] }
 
 [[bin]]
 name = "pkg_header"
@@ -33,6 +34,13 @@ bench = false
 [[bin]]
 name = "pkg_chunks"
 path = "fuzz_targets/pkg_chunks.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "pkg_models"
+path = "fuzz_targets/pkg_models.rs"
 test = false
 doc = false
 bench = false

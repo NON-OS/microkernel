@@ -559,6 +559,10 @@
     {
       "crate": "userland/tide_engine",
       "target": "q4k_block"
+    },
+    {
+      "crate": "userland/nonos_pkg_drive",
+      "target": "pkg_models"
     }
   ],
   "not_in_ci": [
