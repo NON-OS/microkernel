@@ -2343,6 +2343,9 @@ else
 fi
 
 boot_build='nonos-bootloader/build.rs'
+# The files go to grep itself, not through a pipe: under pipefail, grep -q
+# quitting at its first match could end cat with SIGPIPE and fail the check
+# on a loaded machine though the line was there.
 # The trust anchors' generation lives in build_trust.rs and the parts under
 # build_trust/ it includes, which build.rs includes and nonos-apple-stage1
 # build script includes too: the checks below read all of them, and hold
@@ -2353,13 +2356,13 @@ if [ ! -f "${boot_build}" ] || [ ! -f "${boot_trust}" ]; then
     fail_with "missing ${boot_build} or ${boot_trust}"
 elif ! grep -qF 'include!("build_trust.rs");' "${boot_build}"; then
     fail_with "bootloader build.rs does not include build_trust.rs"
-elif ! cat "${boot_build}" "${boot_trust}" ${boot_parts} | grep -q 'production bootloader requires NONOS_SIGNING_KEY'; then
+elif ! grep -qF -- 'production bootloader requires NONOS_SIGNING_KEY' "${boot_build}" "${boot_trust}" ${boot_parts}; then
     fail_with "bootloader production build must require NONOS_SIGNING_KEY"
-elif ! cat "${boot_build}" "${boot_trust}" ${boot_parts} | grep -q 'NONOS_KERNEL_ATTEST_ROOT is not set; enroll the kernel'; then
+elif ! grep -qF -- 'NONOS_KERNEL_ATTEST_ROOT is not set; enroll the kernel' "${boot_build}" "${boot_trust}" ${boot_parts}; then
     fail_with "bootloader build must require the enrolled kernel attestation root"
-elif ! cat "${boot_build}" "${boot_trust}" ${boot_parts} | grep -q 'NONOS_KERNEL_ATTEST_ROOT must be 32 bytes'; then
+elif ! grep -qF -- 'NONOS_KERNEL_ATTEST_ROOT must be 32 bytes' "${boot_build}" "${boot_trust}" ${boot_parts}; then
     fail_with "bootloader build must reject a malformed kernel attestation root"
-elif ! cat "${boot_build}" "${boot_trust}" ${boot_parts} | grep -q 'NONOS_KERNEL_ATTEST_ROOT is all zeroes'; then
+elif ! grep -qF -- 'NONOS_KERNEL_ATTEST_ROOT is all zeroes' "${boot_build}" "${boot_trust}" ${boot_parts}; then
     fail_with "bootloader build must reject an all-zero kernel attestation root"
 else
     note ok "bootloader fails closed on its signing key and the enrolled kernel root"
