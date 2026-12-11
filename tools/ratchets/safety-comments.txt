@@ -278,7 +278,6 @@ bare 1 src/crypto/asymmetric/p256/ecdsa.rs
 bare 2 src/crypto/core/aead.rs
 bare 3 src/crypto/hash/unified/hkdf.rs
 bare 3 src/crypto/hash/unified/hkdf_sha384.rs
-bare 12 src/crypto/pqc/ml_dsa_65/ffi.rs
 bare 3 src/crypto/pqc/ml_dsa_65/verify_stack/dedicated.rs
 bare 1 src/crypto/pqc/ml_dsa_65/verify_stack/mod.rs
 bare 1 src/crypto/pqc/ml_dsa_65/verify_stack/x86_64.rs
