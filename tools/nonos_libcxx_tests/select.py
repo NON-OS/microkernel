@@ -24,10 +24,11 @@ STD = ("03", "11", "14", "17", "20", "23")
 # One feature set for NONOS and the Linux baseline: C++23, libc++ 21 built
 # with every part on (userland/nonos_libcxx/build.sh), clang 21, musl. No
 # locale beyond C and POSIX, no long tests, no symlinks asked of the file
-# system, no hardening mode.
+# system, no hardening mode. Clang takes -fconstexpr-steps; -fconstexpr-ops-limit
+# is that of GCC, so has-fconstexpr-ops-limit is not a feature here.
 FEATURES = frozenset(
     ["c++23", "stdlib=libc++", "stdlib=llvm-libc++", "clang", "clang-21", "clang-21.1",
-     "clang-21.1.8", "has-unix-headers", "has-fconstexpr-steps", "has-fconstexpr-ops-limit",
+     "clang-21.1.8", "has-unix-headers", "has-fconstexpr-steps",
      "libcpp-hardening-mode=none", "target=x86_64-unknown-linux-musl"]
     + [f"std-at-least-c++{v}" for v in STD])
 DIRECTIVE = re.compile(r"^//\s*(UNSUPPORTED|XFAIL|REQUIRES|ADDITIONAL_COMPILE_FLAGS(?:\(([^)]*)\))?"
