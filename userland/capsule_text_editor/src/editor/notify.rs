@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_app_skeleton::discover::lookup_service;
-use nonos_libc::mk_ipc_send;
+use nonos_libc::ipc_send;
 
 use super::state::State;
 
@@ -51,5 +51,5 @@ fn send_notify(port: u32, level: u32, text: &[u8]) {
     let n = text.len().min(NOTIFY_BODY_MAX);
     frame[24..28].copy_from_slice(&(n as u32).to_le_bytes());
     frame[28..28 + n].copy_from_slice(&text[..n]);
-    let _ = mk_ipc_send(port as u64, frame.as_ptr(), frame.len());
+    let _ = ipc_send(port as u64, &frame);
 }
