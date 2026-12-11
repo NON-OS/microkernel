@@ -319,7 +319,7 @@ Each fix below came with a test that fails on the old code.
  which put every RPC call open to a man in the middle; it now uses the fixed matcher.
 - **TCP.** Two reordered full segments crashed net.tcp. The connection of a listener never sent first.
  A blind reset could kill a connection, an ACK reopening a zero window was ignored, data after
- our FIN was dropped, and segments from broadcast or impossible sources were taken. The peer
+ the FIN of net.tcp was dropped, and segments from broadcast or impossible sources were taken. The peer
  MSS is read and honoured, and the reassembly buffer drains across the sequence wrap. A closed
  window holding data back with nothing in flight is probed (RFC 9293 3.8.6.1), from the
  retransmission timeout doubling to 60 s; a peer that answers is kept however long its reader
@@ -445,7 +445,7 @@ to 295 tests.
  Each is built from a pinned upstream source (each pin says what it was checked against), as a
  static, non-PIE executable with no build path in it, and a rebuild gives the same bytes. Each
  the build of the program now sees only its own recipe and pins (`tools/linux-userland/`), so an edit to
- one no longer rebuilds Python. `docs/handbook/linux/tools-0.9.2.md` lists every tool with its
+ one no longer rebuilds Python. `docs/using/linux-programs.md` lists every tool with its
  pin, size, licence and how it reaches a machine.
 - **An install leaves through the network the person chose, to a named mirror.** Package fetches
  went over the Nym mixnet whatever the setting, to the CDN of Alpine by the literal address
@@ -713,6 +713,6 @@ this release. Their tests grew.
  until reboot.
 - A distribution package installed on a live boot is unvouched, as any installed package is
  there, so the exec gate refuses to run it; every tool the image carries runs, since each proves
- itself through its publisher (`docs/handbook/linux/tools-0.9.2.md`, "Trust").
+ itself through its publisher (`docs/using/linux-programs.md`, "Trust").
 - An install shows Queued, Installing, then the result; there is no byte count while a package
  downloads, which needs a progress field in the install status of the kernel.
