@@ -26,6 +26,8 @@ pub mod placement;
 pub mod unit_rule;
 #[cfg(test)]
 mod unit_tests;
+#[cfg(test)]
+mod import_unit_tests;
 #[path = "../../../../src/hardware/broker/dma/sources.rs"]
 pub mod sources;
 mod sources_tests;

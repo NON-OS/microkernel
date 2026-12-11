@@ -62,3 +62,10 @@ pub(crate) const fn trim(start: u64, unit: u64) -> Option<(u64, u64)> {
         None => None,
     }
 }
+
+/// Whether every `(phys, len)` run starts on a unit boundary and is whole
+/// units long: what a unit of `unit`-byte leaves can map without one leaf
+/// reaching frames outside the runs. Every run fits 4 KiB frames.
+pub(crate) fn whole_units(runs: &[(u64, u64)], unit: u64) -> bool {
+    runs.iter().all(|&(phys, len)| phys & (unit - 1) == 0 && len & (unit - 1) == 0)
+}

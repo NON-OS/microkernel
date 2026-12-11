@@ -22,6 +22,7 @@ use super::iova;
 use super::map::NoAddress;
 use super::table::CAPSULES;
 use crate::hardware::broker::dma::import::runs::{map_runs, Mapped, Space, Step};
+use crate::hardware::broker::dma::unit_rule::{grant_unit, whole_units};
 use crate::memory::addr::PhysAddr;
 use crate::memory::iommu::{IommuDomain, IommuError, IommuProtection};
 
@@ -66,6 +67,13 @@ pub(in crate::hardware::broker) fn map_import(
     let Some(c) = all.iter_mut().filter(|c| c.pid == pid).find(held) else {
         return Err(NoAddress::Unconfined);
     };
+    // A unit of leaves wider than a frame maps only whole leaves: runs that
+    // are not whole units are refused here, before an IOVA is taken, as
+    // the unit itself would refuse them (unit_rule::whole_units).
+    let unit = grant_unit(crate::memory::iommu::capabilities().page_sizes);
+    if !whole_units(runs, unit) {
+        return Err(NoAddress::Failed);
+    }
     let at = iova::take(c, length).ok_or(NoAddress::Failed)?;
     match map_runs(&mut InDomain(&c.domain, access), at, runs) {
         Mapped::All => Ok(at),
