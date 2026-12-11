@@ -107,7 +107,9 @@ fn a_freed_block_goes_back_and_serves_again_without_a_map() {
     let b = unsafe { h.alloc(l) };
     assert!(!b.is_null());
     let mapped = maps();
+    // SAFETY: `b` came from `h.alloc(l)` above, non-null, freed once in `l`.
     unsafe { h.dealloc(b, l) };
+    // SAFETY: `l` is a valid nonzero layout, freed by the test below.
     let again = unsafe { h.alloc(l) };
     assert_eq!((again, maps()), (b, mapped));
 }

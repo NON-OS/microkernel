@@ -59,7 +59,7 @@ fn a_block_freed_while_its_region_grows_is_never_lost() {
                         }
                     }
                     for p in held {
-                        // SAFETY: as above.
+                        // SAFETY: each held block came from `r.alloc(l)` and is freed once.
                         unsafe { r.dealloc(p as *mut u8, l) };
                     }
                 });
@@ -78,7 +78,7 @@ fn a_block_freed_while_its_region_grows_is_never_lost() {
         // SAFETY: a nonzero layout, freed at once.
         let p = unsafe { r.alloc(whole) };
         assert!(!p.is_null(), "round {round}: a block freed during growth was lost");
-        // SAFETY: as above.
+        // SAFETY: `p` came from `r.alloc(whole)` just above and is freed once.
         unsafe { r.dealloc(p, whole) };
         // SAFETY: `base` came from the system allocator with `layout`.
         unsafe { std::alloc::dealloc(base, layout) };

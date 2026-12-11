@@ -56,6 +56,8 @@ fn the_region_table_has_a_bound_and_a_meeting_range_extends() {
     assert!(r.full());
     // SAFETY: as above; the second half of the buffer of the last region.
     assert!(!unsafe { r.add(bufs[MAX], 4 * KIB) }, "no slot left");
+    // SAFETY: the upper 4 KiB of the 8 KiB host buffer of the last region,
+    // starting where that region ends, unused by anything else.
     assert!(unsafe { r.add(bufs[MAX - 1].wrapping_add(4 * KIB), 4 * KIB) }, "meets the last");
 }
 
@@ -74,10 +76,15 @@ fn a_freed_block_goes_back_to_the_region_whose_range_holds_it() {
     // SAFETY: valid layouts; each block is freed in the layout it was taken in.
     let x = unsafe { r.alloc(l) };
     assert!((b as usize..b as usize + 64 * KIB).contains(&(x as usize)), "too big for a");
+    // SAFETY: `x` came from `r.alloc(l)` above and is freed once, in `l`.
     unsafe { r.dealloc(x, l) };
+    // SAFETY: `l` is a valid nonzero layout; the block is left to the leaked test heap.
     assert_eq!(unsafe { r.alloc(l) }, x, "back in b, where it came from");
     // A pointer no region holds is never handed to the list of any region.
+    // SAFETY: Regions::dealloc only compares the address with each range;
+    // one outside them all is dropped unread, which is what this checks.
     unsafe { r.dealloc(0x1000 as *mut u8, l) };
     let small = Layout::from_size_align(1024, 16).unwrap();
+    // SAFETY: `small` is a valid nonzero layout; the block stays with the test heap.
     assert!((a as usize..a as usize + 4 * KIB).contains(&(unsafe { r.alloc(small) } as usize)));
 }
