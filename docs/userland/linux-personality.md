@@ -53,7 +53,7 @@ A number that nothing serves returns `ENOSYS`, 38, and puts `[LINUX] unserved` o
 
 ## What is refused, and why
 
-Seventeen calls are refused on purpose. Each one logs `[LINUX] refused` with its reason ([`userland/capsule_linux/src/linux/serve/refused.rs:25-51`](../../userland/capsule_linux/src/linux/serve/refused.rs#L25-L51 "REFUSED"), `REFUSED`).
+Fifty-three calls are refused on purpose. Each one logs `[LINUX] refused` with its reason ([`userland/capsule_linux/src/linux/serve/refused.rs:25-81`](../../userland/capsule_linux/src/linux/serve/refused.rs#L25-L81 "REFUSED"), `REFUSED`).
 
 | Calls | Errno | Reason |
 |---|---|---|
@@ -65,8 +65,22 @@ Seventeen calls are refused on purpose. Each one logs `[LINUX] refused` with its
 | `unshare`, `setns` | `EPERM` | namespaces are the personality |
 | `io_uring_setup`, `io_uring_enter`, `io_uring_register` | `ENOSYS` | a second call path around the gate |
 | `inotify_init`, `inotify_init1`, `inotify_add_watch`, `inotify_rm_watch` | `ENOSYS` | the store sends no change events to watch |
+| `syslog` | `EPERM` | no guest reads or clears the kernel log |
+| `vhangup` | `EPERM` | the personality keeps the terminals |
+| `pivot_root` | `EPERM` | the tree is laid out by the personality |
+| `acct` | `EPERM` | no guest keeps process accounting |
+| `settimeofday`, `clock_settime` | `EPERM` | the clock is set by the kernel alone |
+| `swapon`, `swapoff` | `EPERM` | the kernel alone pages memory |
+| `reboot` | `EPERM` | only the person restarts the machine |
+| `sethostname`, `setdomainname` | `EPERM` | the machine names itself |
+| `iopl`, `ioperm` | `EPERM` | no guest reaches I/O ports |
+| `init_module`, `finit_module`, `delete_module` | `EPERM` | no guest loads code into the kernel |
+| `quotactl` | `EPERM` | the store keeps its own budget |
+| `kexec_load`, `kexec_file_load` | `EPERM` | no guest replaces the kernel |
+| `uselib`, `ustat`, `sysfs`, `_sysctl`, `create_module`, `get_kernel_syms`, `query_module`, `nfsservctl`, `lookup_dcookie` | `ENOSYS` | removed from Linux, which answers `ENOSYS` too |
+| `getpmsg`, `putpmsg`, `afs_syscall`, `tuxcall`, `security`, `epoll_ctl_old`, `epoll_wait_old`, `vserver` | `ENOSYS` | numbers Linux reserves and never served |
 
-That is ten `EPERM` refusals and seven `ENOSYS` ones. Among the 143 unserved calls, these seventeen are the only ones answered with a reason; the rest get the plain `ENOSYS` above. System V shared memory and semaphores, for example, are unserved.
+That is twenty-nine `EPERM` refusals and twenty-four `ENOSYS` ones. The privileged ones answer what Linux answers a program without the capability, and the removed ones what Linux itself answers. `tools/nonos-linux-coverage` counts them apart from the served calls and fails when a refusal names a call that is also served, names a number by another name, or answers anything but `EPERM` or `ENOSYS`. Of the 373 calls, 231 are served, 53 are refused on purpose and 89 get the plain `ENOSYS` above. System V shared memory and semaphores, for example, are unserved.
 
 ## What it runs
 

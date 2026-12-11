@@ -32,7 +32,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "ratchets"))
-from linux_calls import defined, served  # noqa: E402
+from linux_calls import defined, refused, served  # noqa: E402
 
 UNSERVED = re.compile(rb"\[LINUX\] unserved (\S+)")
 TOTALS = re.compile(rb"\[LINUX\] calls served=(\d+) unserved=(\d+)")
@@ -49,8 +49,12 @@ def main():
     table, have = defined(a.root), served(a.root)
     have &= set(table)
     print(f"[syscalls] {len(have)} of {len(table)} served ({100 * len(have) / len(table):.1f}%)")
+    barred = refused(a.root)
+    print(f"[syscalls] {len(barred)} refused on purpose, {len(set(table) - have - set(barred))} unserved")
+    if not refusals_hold(table, have, barred):
+        return 1
     if a.list:
-        for n in sorted(set(table) - have):
+        for n in sorted(set(table) - have - set(barred)):
             print(f"[syscalls]   unserved {n:3} {table[n]}")
     asked, calls, missed = Counter(), 0, 0
     for log in a.serial:
@@ -70,6 +74,20 @@ def main():
             print(f"::error::syscall coverage fell: {len(have)} < {want}", file=sys.stderr)
             return 1
     return 0
+
+
+def refusals_hold(table, have, barred):
+    """Whether each refusal names an x86_64 call by its own name, answers
+    EPERM or ENOSYS, and is not served as well; each one that does not,
+    said."""
+    wrong = [
+        f"{n} {name}: " + ("served as well" if n in have else f"answers {code}" if code not in ("EPERM", "ENOSYS") else "not its name")
+        for n, (code, name) in sorted(barred.items())
+        if n in have or code not in ("EPERM", "ENOSYS") or table.get(n) != name
+    ]
+    for w in wrong:
+        print(f"::error::refused.rs: {w}", file=sys.stderr)
+    return not wrong
 
 
 def needed_served(path, table, have):

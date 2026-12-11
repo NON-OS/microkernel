@@ -16,7 +16,7 @@
 """The syscalls the Linux personality serves, and the ones x86_64 defines.
 
 --self-test builds a personality whose table sits in a family directory
-(serve/table/), as capsule_linux's does, and fails unless its calls count.
+(serve/table/), as the does of capsule_linux, and fails unless its calls count.
 """
 
 import argparse
@@ -51,6 +51,21 @@ def served(root):
     return {numbers[u] for u in used if u in numbers}
 
 
+REFUSAL = re.compile(r'\((\d+), (PERM|errno::E[A-Z]+), "([a-z_0-9]+):')
+
+
+def refused(root):
+    """Each call refused on purpose (serve/refused.rs): its number, to the
+    errno it answers and the name its reason starts with."""
+    text = (root / LINUX / "src/linux/serve/refused.rs").read_text()
+    out = {}
+    for n, code, name in REFUSAL.findall(text):
+        if int(n) in out:
+            raise ValueError(f"refused.rs: call {n} is refused twice")
+        out[int(n)] = ("EPERM" if code == "PERM" else code.split("::")[1], name)
+    return out
+
+
 def defined(root):
     out = {}
     for line in (root / LINUX / "abi/x86_64-syscalls.txt").read_text().splitlines():
@@ -66,6 +81,7 @@ FIXTURE = {
     "src/linux/abi/nr_file.rs": "pub const WRITE: u64 = 1;\npub const OPEN: u64 = 2;\n",
     "src/linux/serve/dispatch.rs": "match n { nr::READ => read(), _ => table::answer(n) }\n",
     "src/linux/serve/table/file.rs": "use super::nr_file as nf;\nmatch n { nf::WRITE => write() }\n",
+    "src/linux/serve/refused.rs": '(2, PERM, "open: a fixture"),\n',
 }
 
 
@@ -78,6 +94,10 @@ def self_test():
             path.write_text(text)
         got = served(root)
         names = sorted(defined(root)[n] for n in got)
+        barred = refused(root)
+    if barred != {2: ("EPERM", "open")}:
+        print(f"linux_calls: self-test failed, refused {barred}, want open with EPERM")
+        return 1
     if names != ["read", "write"]:
         print(f"linux_calls: self-test failed, served {names}, want read and write")
         return 1
