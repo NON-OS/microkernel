@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+#[cfg(test)]
+mod cap_check_tests;
 #[allow(dead_code)]
 #[path = "../../../../../src/syscall/microkernel/errnos.rs"]
 pub mod errnos;

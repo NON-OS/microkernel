@@ -52,6 +52,7 @@ pub(super) fn deliver(
         super::enqueued_at::enqueued_uptime(now.0, now.1, msg.timestamp_ms)
     };
     let sender = from_envelope(&msg.from);
+    crate::syscall::microkernel::capability::note_heard(pid, sender);
     let written = match outs {
         Outs::From(sender_out, enqueued_out) => put(sender_out, &sender.to_le_bytes())
             .and_then(|()| put(enqueued_out, &enqueued().to_le_bytes())),
