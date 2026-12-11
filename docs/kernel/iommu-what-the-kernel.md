@@ -10,7 +10,7 @@ Part of [IOMMU](iommu.md).
   RMRR), which keeps those ranges alone; anything the scan did not find is
   denied.
 - When a [driver capsule](../overview/glossary-dma-pool.md#driver-capsule) claims a
-  device behind a unit in service, the device moves into that capsule
+  device behind a unit in service, the device moves into the own of that capsule
   [IOMMU domain](../overview/glossary-hardware-broker.md#iommu-domain), which maps only the DMA
   buffers the capsule was granted.
 - AMD-Vi units are taken back from firmware and driven the same way: every
@@ -21,7 +21,7 @@ Part of [IOMMU](iommu.md).
   console](../overview/glossary-rollback-index.md#serial-console).
 
 Everything here is read from the code. No hardware report for this release
-covers whether the units of a given machine come into service; the build provides the
+covers whether a given machine units come into service; the build provides the
 QEMU boot described below.
 
 ## Which IOMMU

@@ -1,6 +1,6 @@
 # IPC and syscall gate: record figures
 
-Every figure on this page is a host measurement of the code of the capability core and a modelled syscall gate, not a time measured on a booted NONOS kernel.
+Every figure on this page is a host measurement of the capability core code and a modelled syscall gate, not a time measured on a booted NONOS kernel.
 
 Part of [IPC](ipc.md).
 
@@ -18,8 +18,8 @@ Measured on an Intel Xeon at 2.30 GHz, 4 CPUs, release build, at
 
 | Path | Median | p90 | Count per run | What one unit is |
 |---|---|---|---|---|
-| IPC call and reply, capability core | 53 ns | 56 ns | 100 000 | the receive of a server, the call of a client, the server poll and reply, the poll of the client for the reply |
-| IPC one-way send, capability core | 37 ns | 38 ns | 100 000 | the receive of a server, a client send that meets it, the poll of the server |
+| IPC call and reply, capability core | 53 ns | 56 ns | 100 000 | a server receive, a client call, the server poll and reply, the client poll for the reply |
+| IPC one-way send, capability core | 37 ns | 38 ns | 100 000 | a server receive, a client send that meets it, the server poll |
 | Syscall gate, default build | 18.9 ns | | 2 000 000 | registry lookup, capability decision, witness and audit name for one call, modelled from its timed parts |
 | Syscall gate, token MAC on every call | 322.8 ns | | 2 000 000 | as above with `nonos-syscall-token-mac-every-call` |
 | `MkTimeMonotonic`, gate and handler | 35.0 ns | | 5 000 000 | the gate and the handler body, without the trap |
@@ -43,7 +43,7 @@ every call as a guard against kernel memory changed under a live token.
 
 That MAC is `mac64` (`src/capabilities/token/material.rs`): one keyed BLAKE3
 hash over the 128 byte token material, read to 64 bytes of extended output, on
-the portable BLAKE3 of the kernel with no SIMD: two compressions a call. Measured in
+the kernel portable BLAKE3 with no SIMD: two compressions a call. Measured in
 one run of the gate phase of the bench, the MAC takes 302.7 ns and the gate with it
 on every call 322.8 ns. Tokens live for one boot (`boot_session_nonce`), so
 no token outlives the form that minted it.
@@ -51,7 +51,7 @@ no token outlives the form that minted it.
 ## Booted figures
 
 `userland/capsule_spawn_proof/latency.sh` builds a development image with
-`spawn_proof`, boots it under KVM and prints the figures of the booted kernel, trap
+`spawn_proof`, boots it under KVM and prints the booted kernel figures, trap
 and switch included: an endpoint call and its reply between two threads of one
 process, and MkGetPid through the whole gate, p50 and p90 over 2,000 rounds
 each, every round timed alone on the TSC

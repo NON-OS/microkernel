@@ -1,6 +1,6 @@
 # Memory and paging
 
-Where things live in the virtual address space of the NONOS kernel, how page tables are built and changed, which hardware protections the kernel turns on, and how it copies to and from user memory.
+Where things live in the NONOS kernel virtual address space, how page tables are built and changed, which hardware protections the kernel turns on, and how it copies to and from user memory.
 
 ## Address layout
 
@@ -101,7 +101,7 @@ This is also why SMAP is safe to turn on: the kernel reaches user memory only th
 - The 64 KiB stacks of secondary CPUs and the 32 KiB kernel stack of each process have no guard page, so an overflow there runs into the next stack.
 - The kernel heap is the fixed 64 MiB bootstrap heap. An allocation it cannot satisfy halts the CPU that asked.
 - Kernel functions carry no stack canaries.
-- Until `clear_low_half` runs, the identity window of the loader is writable and executable.
+- Until `clear_low_half` runs, the loader identity window is writable and executable.
 
 ## See also
 

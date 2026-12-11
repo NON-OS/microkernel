@@ -33,7 +33,7 @@ The result is one line on the [serial console](../overview/glossary-rollback-ind
 [MEM] 3967 MiB free to allocate, in a span of 0x100000..0x180000000
 ```
 
-The numbers depend on the machine; the example is the one in the comment of the code. If the bitmap cannot be set up, `init_fallback` tries fixed spans of 1 MiB to 2 GiB, 1 MiB to 1 GiB and 2 MiB to 256 MiB in turn and prints `[MEM] fallback OK` when one works (`src/kernel_core/init/memory/fallback.rs:20-32`).
+The numbers depend on the machine; the example is the one in the comment of the code itself. If the bitmap cannot be set up, `init_fallback` tries fixed spans of 1 MiB to 2 GiB, 1 MiB to 1 GiB and 2 MiB to 256 MiB in turn and prints `[MEM] fallback OK` when one works (`src/kernel_core/init/memory/fallback.rs:20-32`).
 
 Last, `find_low_dma_region` picks usable memory between `DMA_POOL_MIN_BASE`, 16 MiB, and `DMA_CEILING_32BIT`, 4 GiB, for the 32-bit DMA pool, and those frames are reserved so the bitmap never hands them out ([`src/kernel_core/init/memory/low_dma.rs:24-28`](../../src/kernel_core/init/memory/low_dma.rs#L24-L28 "DMA_CEILING_32BIT"), [`src/kernel_core/init/memory/setup.rs:70-75`](../../src/kernel_core/init/memory/setup.rs#L70-L75 "init_display_pool")). The display pool is one high contiguous run that `init_display_pool` takes from the bitmap with `HIGH` ([`src/hardware/broker/dma/pool/display.rs:37-55`](../../src/hardware/broker/dma/pool/display.rs#L37-L55 "init_display_pool")). Both pools belong to the [hardware broker](hardware-broker.md).
 

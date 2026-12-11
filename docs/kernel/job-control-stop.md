@@ -2,15 +2,15 @@
 
 A shell stops the program in the foreground on Ctrl-Z, continues it in the
 foreground on `fg` and in the background on `bg`. The kernel gives it one
-call for that, `MkJob`, which stops or continues one of the child processes of the caller, every thread of it. The call arguments, answers and
+call for that, `MkJob`, which stops or continues one of the child processes of the caller, every thread of it. The arguments of the call, answers and
 authority are on [the call](job-control-stop-call.md); this page says how a
 stop works and what holds it.
 
 Children running under the [Linux personality](../overview/glossary-linux-personality.md#linux-personality)
 are not stopped this way: their supervisor delivers SIGTSTP and SIGCONT
-inside the personality, and `MkJob` refuses the thread of a foreign guest.
+inside the personality, and `MkJob` refuses a foreign guest thread.
 
-The line editor of the shell reports Ctrl-Z as `Event::Suspend`
+The shell line editor reports Ctrl-Z as `Event::Suspend`
 (`userland/nonos_shell/src/edit/editor.rs`); the terminal does not yet act
 on it (`userland/nonos_shell/src/term.rs`).
 
@@ -110,13 +110,13 @@ holds nothing to release. A stopped process stays killable in every state.
   - `flag_change_keeps_state`: stop and continue change the flag and
     nothing else, no scheduling, capability or IPC state;
   - `job_authorized`: the parent of only a thread changes its flag, and only for
-    a native thread outside the group of the parent;
+    a native thread outside the group of the parent itself;
   - `base_reachable`: every state the job steps reach is a reachable state
     of the base model, so its capability theorems still hold.
 - **The decision, extracted** (`verification/extraction`, module
   `ModSyscallMicrokernelJobDecide`): `JobDecideRefinement.lean` proves
   `authorize_eq`, that `authorize` is the table on every input;
-  `authorize_stop_continue`, that the parent of only the target is ever told to
+  `authorize_stop_continue`, that only the parent of the target is ever told to
   stop or continue it; `authorize_not_child`, one answer for every pid that
   is not the child of the caller; and `decode_spec`.
 - **Host tests** (`userland/kernel_proofs/src/job_control`): the decision

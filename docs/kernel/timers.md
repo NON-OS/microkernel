@@ -50,8 +50,8 @@ The pickers and the TSC arithmetic are compiled into the `clock_resolve_proofs` 
 
 Each tick enters `timer_tick`, which signals end-of-interrupt to the local APIC first, so the timer keeps firing while a switch runs another task ([`src/arch/x86_64/interrupt/apic/preemption/tick_handler.rs:30-39`](../../src/arch/x86_64/interrupt/apic/preemption/tick_handler.rs#L30-L39 "timer_tick")). Then `on_timer_interrupt` runs ([`src/interrupts/timer/tick.rs:21-76`](../../src/interrupts/timer/tick.rs#L21-L76 "on_timer_interrupt")):
 
-1. It records the tick time of this CPU in its per-CPU block.
-2. On the boot CPU only, it advances the tick count of the machine.
+1. It records this CPU tick time in its per-CPU block.
+2. On the boot CPU only, it advances the machine tick count.
 3. It runs the scheduler tick, wakes sleepers whose deadline passed, and finishes deferred wakes.
 4. On the boot CPU only, it runs the paced work.
 5. If the tick interrupted user mode and a reschedule is due, it switches; see [scheduler and SMP](scheduler-and-smp.md).

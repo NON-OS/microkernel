@@ -32,11 +32,11 @@ flowchart TD
     K -->|messages, device grants| D
 ```
 
-An app capsule reaches a service capsule, and a service reaches a driver capsule, only through the IPC of the kernel. A device is held by the one driver capsule that claimed it. The pages below describe each part.
+An app capsule reaches a service capsule, and a service reaches a driver capsule, only through the kernel IPC. A device is held by the one driver capsule that claimed it. The pages below describe each part.
 
 ## Kernel pages
 
-Read them in order for the whole story, from the jump of the bootloader to a fatal stop, or go straight to the part you need.
+Read them in order for the whole story, from the bootloader jump to a fatal stop, or go straight to the part you need.
 
 ### Boot and memory
 

@@ -12,7 +12,7 @@ Part of [Capabilities](capabilities.md).
   word is every required bit plus the optional bits the spawn site asked for, as
   `install_caps` computes, and both sets must lie under the [capability
   ceiling](../overview/glossary-boot-root-record.md#capability-ceiling), the
-  `allowed_caps_ceiling` of the identity certificate of the publisher, which
+  `allowed_caps_ceiling` of the publisher identity certificate, which
   `within_ceiling` checks
   ([`src/security/capsule_manifest/verify/caps_bits.rs:29-47`](../../src/security/capsule_manifest/verify/caps_bits.rs#L29-L47 "within_ceiling")). A spawn site that
   asks for a bit the manifest does not declare is refused with
@@ -36,7 +36,7 @@ Part of [Capabilities](capabilities.md).
   mints a new token with the bits added ([`src/process/caps/calls.rs:41-48`](../../src/process/caps/calls.rs#L41-L48 "grant")).
 - `MkCapRevoke(pid, mask)` lets a process drop its own bits with a valid
   token alone. Revoking from another process needs `Admin` and being init or
-  the target parent, and a process that owns the compositor, the input
+  the parent of the target, and a process that owns the compositor, the input
   router, policy or a net stack service answers to init alone
   (`grant_rule::revoke_decision`, `capability/revoke_target.rs`). `revoke` raises the target
   revocation epoch and mints a token without the bits, so any copy of the old

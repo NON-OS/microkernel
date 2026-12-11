@@ -32,7 +32,7 @@ flowchart TD
 | IVRS | the AMD IOMMU bases and the requester ids they cover | taking AMD-Vi units back from firmware |
 | HPET | the HPET base address | timers |
 | SRAT | memory and processor affinity | recorded |
-| TPM2 | the control area of the TPM | the TPM driver |
+| TPM2 | the TPM control area | the TPM driver |
 | DSDT and SSDTs | AML for `\_S5`, power devices, I2C and GPIO controllers | soft off, the power button, the touchpad and its controllers |
 
 The sources, one per table:

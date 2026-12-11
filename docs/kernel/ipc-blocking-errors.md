@@ -36,4 +36,4 @@ A second direct reply to one request finds no entry and is dropped while the nex
 | `ENOMEM` | -12 | The registry is full for `MkServiceRegister`, or the kernel could not build the message. |
 | `ETIMEDOUT` | -110 | A receive or a call waited out its timeout. |
 
-The constants of the router sit beside `EACCES` in `kernel_ipc.rs` (`src/ipc/kernel_ipc.rs`, `const EACCES`), and the syscall handlers use `ERRNO_PERM` and its neighbours (`src/syscall/microkernel/errnos.rs`, `const ERRNO_PERM`). The full table is on [Errors](../abi/errors.md). `ETIMEDOUT` is returned by these calls but is not listed in the `[errors]` table of [abi/syscalls.toml](../../abi/syscalls.toml).
+The router constants sit beside `EACCES` in `kernel_ipc.rs` (`src/ipc/kernel_ipc.rs`, `const EACCES`), and the syscall handlers use `ERRNO_PERM` and its neighbours (`src/syscall/microkernel/errnos.rs`, `const ERRNO_PERM`). The full table is on [Errors](../abi/errors.md). `ETIMEDOUT` is returned by these calls but is not listed in the `[errors]` table of [abi/syscalls.toml](../../abi/syscalls.toml).

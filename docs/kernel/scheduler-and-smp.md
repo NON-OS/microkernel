@@ -38,7 +38,7 @@ For each AP the boot CPU prints `[SMP] ap=N apic=M` followed by `online`, `no re
 
 ### An AP that misses its online deadline
 
-An AP that entered runs kernel code on the tables of the kernel, so it cannot simply be reset: INIT landing inside a step of `bring_up` that holds the paging manager or the allocator would leave that lock held for good. It is parked in three steps (`src/smp/init/ap_unit.rs`, `src/smp/ap/park.rs`, `src/smp/boot_claim.rs`):
+An AP that entered runs kernel code on the kernel tables, so it cannot simply be reset: INIT landing inside a step of `bring_up` that holds the paging manager or the allocator would leave that lock held for good. It is parked in three steps (`src/smp/init/ap_unit.rs`, `src/smp/ap/park.rs`, `src/smp/boot_claim.rs`):
 
 1. The boot CPU moves the claim word of the AP from `ENTERED` to `PARK_ASKED`.
 2. The AP, at the `checkpoint` that follows every step of `bring_up`, where it holds no lock, moves it to `PARKED` and halts with interrupts masked. `scripts/check_ap_checkpoints.py` holds `bring_up` to that shape.

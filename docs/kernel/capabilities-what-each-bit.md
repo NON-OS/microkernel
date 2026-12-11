@@ -39,7 +39,7 @@ holds `Admin`.
 | 21 | `InputSource` | `MkInputEventPost`. |
 | 22 | `TimeSet` | `MkTimeAdjust`. `Admin` does not stand in for it. |
 | 23 | `SpawnBroker` | `MkCapsuleLoad`, and naming another live pid as the parent of the load. |
-| 24 | `SpawnWindow` | `MkSpawnInstance`; launching a capsule for the user beyond the capabilities of the launcher (`MkCapsuleLoad`, `MkToolRun`). `Admin` does not stand in. |
+| 24 | `SpawnWindow` | `MkSpawnInstance`; launching a capsule for the user beyond the capabilities of the launcher itself (`MkCapsuleLoad`, `MkToolRun`). `Admin` does not stand in. |
 | 25 | `ProcessControl` | `MkKill` on a process the caller does not parent, and every field of other processes in `MkProcStat`. |
 | 26 | `StoreWrite` | `MkStoreWrite`, `MkStoreRead`; with `FileSystem`, the data import calls. |
 | 27 | `EnrolDevRoot` | `MkDevRootRequest`, `MkDevRootConfirm`, `MkDevRootLocal`, `MkLocalConsent`, `MkLocalRestore`. `Admin` does not imply it. |
@@ -53,13 +53,13 @@ holds `Admin`.
 | 35 | `DeviceSecret` | `MkDeviceSecret`, `MkBootSlots`, `MkEnroll`. |
 | 36 | `InputConsumer` | `MkInputEventDrain`, `MkInputEventWait`; input_router alone holds it. |
 | 37 | `CameraCapture` | No call. Services check it with `MkCapCheck`: the USB stack before it hands a video interface, the compositor before it takes a camera indicator. No capsule holds it until a signed policy (`scripts/check_capture_caps.py`). |
-| 38 | `MicrophoneCapture` | No call. Checked as `CameraCapture` is, by the audio service and the microphone indicator of the compositor. |
+| 38 | `MicrophoneCapture` | No call. Checked as `CameraCapture` is, by the audio service and the compositor microphone indicator. |
 | 39 | `ScreenCapture` | No call. The compositor checks it with `MkCapCheck` before a screenshot (NCMP 0x000C) and shows a notice while it takes one. No capsule holds it until a signed policy. |
 | 40 | `UserFiles` | `MkUserObjPut`, `MkUserObjRead`, `MkUserObjSize`, `MkUserObjDrop`; the user-files broker alone holds it. |
 | 41 | `AcpiOwner` | `MkAcpiTable`, `MkAcpiRegion`, `MkAcpiPort`, `MkAcpiPci`, `MkAcpiPower`, `MkAcpiEvent`, `MkAcpiSleep`, `MkSmbiosTable`, `MkAcpiCpu`, `MkAcpiHolds`, `MkPciProbeFunction`, `MkPciDepart`, `MkAcpiFunctionOf`, `MkAcpiHwError`, `MkAcpiPlatformDevice`, `MkAcpiUsbPorts`, `MkAcpiExternalPort`, `MkAcpiReserved`, `MkAcpiProximity`, `MkAcpiOscGrant`, `MkAcpiLpit`, `MkAcpiFirstPass`, `MkAcpiSlot`, `MkAcpiLoaded`, `MkAcpiThermalLimit`; the dispatch also asks that the caller own the `acpi` service. capsule_acpi alone holds it. `Admin` does not imply it. |
 | 42 | `PolicyPush` | `AdminPolicyPush`; capsule_policy alone holds it. `Admin` does not imply it. |
 | 43 | `PowerControl` | `AdminReboot`, `AdminShutdown`; capsule_power and capsule_acpi hold it. `Admin` does not imply it. |
-| 44 | `ProcessSpawn` | With `CoreExec`, `IPC` and `Memory`, `MkProcSpawn`: a signed program as the child of the caller, inside the set of the caller. Also `MkCapsuleLoad` with the caller as the parent, the alternative to `SpawnBroker` the handler accepts. No capsule holds it. Never ambient. `Admin` does not imply it. |
+| 44 | `ProcessSpawn` | With `CoreExec`, `IPC` and `Memory`, `MkProcSpawn`: a signed program as the child of the caller itself, inside the set of the caller. Also `MkCapsuleLoad` with the caller as the parent, the alternative to `SpawnBroker` the handler accepts. No capsule holds it. Never ambient. `Admin` does not imply it. |
 | 45 | `Workbench` | Reserved for the personality of the developer workbench: sealing and admitting what a workbench built, for that workbench alone. No capsule holds it yet and no syscall is gated on it yet. Never ambient. |
 | 46 | `RawNetInject` | Nothing in the kernel: net.raw asks for it before it puts a hand-built IP packet on the lab card. Only a lab build lets a spawn keep it. Never ambient; no nsh role may hold it. `Admin` does not imply it. |
 | 47 | `RawNetCapture` | Nothing in the kernel: net.raw asks for it before it hands back the frames the lab card hears, other hosts' among them. Only a lab build lets a spawn keep it. Never ambient; no nsh role may hold it. `Admin` does not imply it. |
