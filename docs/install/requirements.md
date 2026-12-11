@@ -1,8 +1,8 @@
 # Requirements
 
-What a machine needs to boot NONOS 0.9.3 from a USB stick, and to install it on a disk.
+What a machine needs to boot NONOS 0.9.4 from a USB stick, and to install it on a disk.
 
-| Need | What NONOS 0.9.3 asks for |
+| Need | What NONOS 0.9.4 asks for |
 |---|---|
 | [Processor](#processor-and-firmware) | x86_64, with NX and at least 36 bits of physical address |
 | [Firmware](#processor-and-firmware) | UEFI; there is no legacy BIOS path |
@@ -63,7 +63,7 @@ Use a stick of 2 GB or more. Writing the image erases everything on the stick.
 
 ## A disk to install to
 
-- An NVMe disk or a SATA disk on an AHCI controller. Under QEMU, a virtio disk. A USB disk is never a target. eMMC and UFS installs are not in 0.9.3: their driver capsules have no publisher key and are not in a shipped image. The installer would list their disks (`ALL` in `userland/nonos_blk_client/src/driver/table.rs`), but no image starts `driver.sdhci0` or `driver.ufs0`.
+- An NVMe disk or a SATA disk on an AHCI controller. Under QEMU, a virtio disk. A USB disk is never a target. An eMMC disk on an Intel SDHCI host, or a UFS disk, is listed too: the standard image carries `driver.sdhci0` and `driver.ufs0`. Both disks have been listed by the installer under QEMU only; no install onto either is recorded in this release ([storage coverage](../hardware/coverage-storage.md)).
 - At least 2177 MiB, which a drive label calls 2.3 GB.
 - 512-byte logical blocks. A disk with 4096-byte blocks is listed and refused.
 - Preferably, the storage mode of the firmware set to AHCI. With Intel RST in RAID mode the SATA driver still takes the controller, and with VMD on the kernel brings up the drives behind it, but that bring-up has not run on a machine with a VMD ([Intel VMD](../drivers/storage/vmd.md)). When an RST or VMD controller is on the bus and no disk shows, the installer says so; set the mode to AHCI then.
@@ -75,7 +75,7 @@ Which controllers and chips have drivers, and what has been seen working, is in 
 
 A network is optional: the default of the setup is no network at all.
 
-- Wi-Fi goes through two drivers ([Wi-Fi drivers](../drivers/wifi/README.md)). The Realtek RTL8821CE driver takes PCI ids 10ec:b821 and 10ec:c821. The Intel iwlwifi driver takes more Intel cards than it can join on, and on those it reports `card not supported yet` ([iwlwifi](../drivers/wifi/iwlwifi.md)). NONOS 0.9.3 has no USB Wi-Fi driver.
+- Wi-Fi goes through the drivers [Wi-Fi drivers](../drivers/wifi/README.md) lists, each with its status: Intel iwlwifi, Realtek RTL8821CE, RTL8822CE and RTL8852BE, and MediaTek MT7921. On an Intel card the driver takes but cannot join on, the Wi-Fi row reads `card not supported yet` ([iwlwifi](../drivers/wifi/iwlwifi.md)). NONOS 0.9.4 has no USB Wi-Fi driver.
 - A wired card served by the e1000, RTL8169, RTL8139 or virtio-net driver is used as soon as a cable is plugged in. Read from the code, only virtio-net, in a virtual machine, gets an address that way: `net.core` drops every frame received through the other three, so DHCP gets no lease through them ([the receive fault](../drivers/ethernet/README.md#the-receive-fault)).
 
 ## Reported on real hardware
@@ -113,7 +113,7 @@ These items were reported working on one machine: Wi-Fi on the Realtek RTL8821CE
   - The size of the model file: `QWEN3` in [`userland/capsule_linux/src/linux/file/models/pinned_qwen3.rs:29-33`](../../userland/capsule_linux/src/linux/file/models/pinned_qwen3.rs#L29-L33 "QWEN3").
 - A disk to install to
   - The drivers the installer asks: `ALL` in `userland/nonos_blk_client/src/driver/table.rs`.
-  - The capsules an image carries: `DESKTOP_BASE_SLUGS` in `mk/20-build.mk`, which names no `driver-sdhci` or `driver-ufs`.
+  - The capsules an image carries: `shipped` in [`tools/nix/image.nix:64-67`](../../tools/nix/image.nix#L64-L67 "shipped"), every capsule of `tools/nix/capsules.json` whose feature the kernel enables; `microkernel-full-gui` in `Cargo.toml`, which the `standard` profile builds, enables `nonos-capsule-driver-sdhci` and `nonos-capsule-driver-ufs`.
   - 2177 MiB: `MIN_DISK_SECTORS` in [`userland/nonos_disk/src/layout/sizes.rs:38`](../../userland/nonos_disk/src/layout/sizes.rs#L38 "MIN_DISK_SECTORS").
   - 4096-byte blocks refused: `refusal` in [`userland/nonos_blk_client/src/disks/describe.rs:50-58`](../../userland/nonos_blk_client/src/disks/describe.rs#L50-L58 "refusal").
   - RST in RAID mode taken by the SATA driver: `is_ahci_function` in [`userland/capsule_driver_ahci/src/discover/rule.rs:49-58`](../../userland/capsule_driver_ahci/src/discover/rule.rs#L49-L58 "is_ahci_function").
@@ -121,7 +121,7 @@ These items were reported working on one machine: Wi-Fi on the Realtek RTL8821CE
 - Network
   - The two Wi-Fi drivers: `SERVICES` in [`userland/nonos_wifi_client/src/driver/services.rs:34-36`](../../userland/nonos_wifi_client/src/driver/services.rs#L34-L36 "SERVICES").
   - PCI ids 10ec:b821 and 10ec:c821: `RTL8821CE_DEVICE_IDS` in `userland/capsule_driver_rtl8821ce/src/constants/pci.rs`.
-  - `card not supported yet`: `NoAirPath` in `userland/nonos_wifi_client/src/driver/stage.rs:60`.
+  - `card not supported yet`: `NoAirPath` in [`userland/nonos_wifi_client/src/driver/stage_kind.rs:66`](../../userland/nonos_wifi_client/src/driver/stage_kind.rs#L66 "NoAirPath").
   - The wired drivers, used once a cable is in: `WIRED` in `userland/capsule_setup_wizard/src/network/wired.rs:3-14`.
 
 ## See also
