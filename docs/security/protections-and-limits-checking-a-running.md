@@ -6,10 +6,10 @@ Part of [Protections and limits](protections-and-limits.md).
 
 The Terminal `log` command reads the copy of the serial console that the
 kernel keeps in memory, through `mk_log_tail`, which needs `AttestRead`
-(`userland/capsule_terminal/src/command/builtin/log.rs:32-40`). Only a standard,
+([`userland/capsule_terminal/src/command/builtin/log.rs:38-46`](../../userland/capsule_terminal/src/command/builtin/log.rs#L38-L46 "AttestRead")). Only a standard,
 qemu or dev image keeps that copy; on a hardened or air-gapped image the kernel
 keeps no copy, so `log` finds no lines (`keep` in
-`src/sys/serial/tail.rs:51-54`).
+[`src/sys/serial/tail.rs:51-54`](../../src/sys/serial/tail.rs#L51-L54 "keep")).
 
 ```sh
 log iommu vt-d

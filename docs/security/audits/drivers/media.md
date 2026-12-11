@@ -35,7 +35,7 @@ Bochs Graphics Adapter driver. When audited it was parked source with no Capsule
 - **low**, was high (the documented parked state) `main.rs:33`: once the mode is set it only sleeps holding the claim, with no IPC and no surface. -> wave 4 (named there)
 - **medium** `dispi/set_mode.rs:30`: the DISPI mode is written blind: no ID handshake, no read-back, no video-memory check. -> wave 4
 - **medium** `setup/pci.rs:22`: Bus Master is enabled for a device that never does DMA, and Memory Space is not. -> wave 4 (K6 refuses Bus Master without Dma)
-- low: the clear was tested against its own span, not the mapping. That test is gone, and `a_mapping_one_pixel_short_of_the_mode_is_refused` now checks that the clear stops at the end of the mapping (`userland/bga_proofs/src/tests/bring_up/setup_bound_tests.rs:30-31`).
+- low: the clear was tested against its own span, not the mapping. That test is gone, and `a_mapping_one_pixel_short_of_the_mode_is_refused` now checks that the clear stops at the end of the mapping ([`userland/bga_proofs/src/tests/bring_up/setup_bound_tests.rs:31-32`](../../../../userland/bga_proofs/src/tests/bring_up/setup_bound_tests.rs#L31-L32 "a_mapping_one_pixel_short_of_the_mode_is_refused")).
 
 ## capsule_driver_rtsx: partial, not in the image
 
@@ -58,8 +58,8 @@ virtio-rng capsule serving raw bytes to the kernel only (held endpoint); the ker
 - **medium** `init.rs:55`: legacy bring-up shrinks the queue size of the device, which a legacy driver cannot do; a device with more than 16 entries is never served. -> wave 4
 - **medium** `main.rs:68`: only an all-zero check on the first fill; no continuous health tests. -> K9 (the kernel tests the bytes it credits)
 - **medium** `fill.rs:22`: the completion deadline is a count of 100,000 yields, not a time. -> wave 4
-- **medium** `userland/virtio_rng_proofs/src/tests/queue_tests.rs:61`: the proofs assert the legacy queue shrink and never run a late completion. -> D7 in part
-- The dead kernel client (`src/hardware/virtio_rng_capsule/client/fill_random.rs:31`, medium, was high) is in kernel-grants-and-ipc.md, K9.
+- **medium** [`userland/virtio_rng_proofs/src/tests/queue_tests.rs:61`](../../../../userland/virtio_rng_proofs/src/tests/queue_tests.rs#L61 "a_ring_past_the_32_bit_page_number_is_refused"): the proofs assert the legacy queue shrink and never run a late completion. -> D7 in part
+- The dead kernel client ([`src/hardware/virtio_rng_capsule/client/fill_random.rs:31`](../../../../src/hardware/virtio_rng_capsule/client/fill_random.rs#L31 "fill_random"), medium, was high) is in kernel-grants-and-ipc.md, K9.
 - low: `queue/used.rs:89` raw-pointer Queue is Copy, two conflicting Safety sections, four files over 75 lines.
 
 ## kernel src/drivers/virtio_rng: skeleton

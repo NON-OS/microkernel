@@ -24,9 +24,9 @@ signature fails or its [rollback
 index](../overview/glossary-rollback-index.md#rollback-index) is below the TPM
 floor, in every mode but Development, and when its STARK trailer fails, in every
 mode (`verify_signature` in
-`nonos-bootloader/src/boot/crypto/signature/verify.rs:25-40`, `enforce_floor` in
-`nonos-bootloader/src/boot/crypto/rollback/floor.rs:28-40`, `attest_kernel` in
-`nonos-bootloader/src/boot/attestation/kernel_gate.rs:34-60`). The checks that
+[`nonos-bootloader/src/boot/crypto/signature/verify.rs:25-40`](../../nonos-bootloader/src/boot/crypto/signature/verify.rs#L25-L40 "verify_signature"), `enforce_floor` in
+[`nonos-bootloader/src/boot/crypto/rollback/floor.rs:30-42`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L30-L42 "enforce_floor"), `attest_kernel` in
+[`nonos-bootloader/src/boot/attestation/kernel_gate.rs:34-60`](../../nonos-bootloader/src/boot/attestation/kernel_gate.rs#L34-L60 "attest_kernel")). The checks that
 reach those verdicts sit in the verification module of the loader, which these pages
 do not describe; [Boot chain and signatures](boot-chain-and-signatures.md) and
 [Rollback protection](rollback-protection.md) say what the loader does with each
@@ -34,7 +34,7 @@ one. Before any program starts, the kernel checks the bootloader in turn against
 the signed [boot-root
 record](../overview/glossary-boot-root-record.md#boot-root-record), and stops
 when that check fails (`check_bootloader` in
-`src/kernel_core/init/entry/microkernel_main.rs:28-31`).
+[`src/security/boot/loader_check/run.rs:28-31`](../../src/security/boot/loader_check/run.rs#L28-L31 "check_bootloader")).
 
 The kernel runs in ring 0 and is trusted. It admits a
 [capsule](../overview/glossary-boot-root-record.md#capsule) only after
@@ -44,23 +44,23 @@ certificate](../overview/glossary-linux-personality.md#nonos-id-certificate) and
 [manifest](../overview/glossary-linux-personality.md#manifest) and its image
 (`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:41-66`). The
 signature policy it passes, `NONOS_PRODUCTION_POLICY`, requires both an Ed25519
-and an ML-DSA-65 signature (`src/security/nonos_id_cert/policy.rs:33-35`). The
+and an ML-DSA-65 signature ([`src/security/nonos_id_cert/policy.rs:28-29`](../../src/security/nonos_id_cert/policy.rs#L28-L29 "NONOS_PRODUCTION_POLICY")). The
 [capabilities](../overview/glossary-boot-root-record.md#capability) a manifest
 asks for must fit under the
 [ceiling](../overview/glossary-boot-root-record.md#capability-ceiling) in that
 certificate, or `check_ceiling` refuses the capsule
-(`src/security/capsule_manifest/verify/caps.rs:25-33`).
+([`src/security/capsule_manifest/verify/caps.rs:25-33`](../../src/security/capsule_manifest/verify/caps.rs#L25-L33 "check_ceiling")).
 
 Capsules run in ring 3, each in its own address space, and hold only the
 capability bits their verified manifest granted. Every NONOS system call passes
 through one `dispatch` function, which refuses with `EPERM` when the caller
 [capability token](../overview/glossary-boot-root-record.md#capability-token)
-does not admit that call (`src/syscall/contract/dispatch.rs:35-44`). A capsule
+does not admit that call ([`src/syscall/contract/dispatch.rs:35-44`](../../src/syscall/contract/dispatch.rs#L35-L44 "dispatch")). A capsule
 with no bits can compute, and every call it makes except `MkTtyQuery` is
 refused.
 
 Linux programs run as guests of the [Linux
 personality](../overview/glossary-linux-personality.md#linux-personality). The
 kernel creates each guest with an empty capability set through `install_spawn`
-(`src/process/foreign/spawn_guest.rs:42-44`), so a guest reaches nothing except
+([`src/process/foreign/spawn_guest.rs:42-44`](../../src/process/foreign/spawn_guest.rs#L42-L44 "install_spawn")), so a guest reaches nothing except
 through the capsule that answers its system calls.

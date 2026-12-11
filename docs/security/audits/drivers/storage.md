@@ -13,7 +13,7 @@ NVMe SSD capsule behind driver.nvme0: one controller, one namespace, one 8-entry
 - **medium** `admin/command/create_io_cq.rs:30`: I/O completions are busy-polled with interrupts disabled. -> wave 4
 - **medium** `nvm/constants.rs:18`: one controller, one namespace, one command in flight, 32 KiB per command. -> wave 4
 - **medium** `admin/controller.rs:34`: no TRIM, Write Zeroes, orderly shutdown (CC.SHN), power states or asynchronous events. -> wave 4
-- **medium** `userland/nvme_proofs/src/nvm/mod.rs:4`: the I/O data path (settle, PRP builder, transfer, handlers) has no tests. -> D5 in part
+- **medium** [`userland/nvme_proofs/src/nvm/mod.rs:4`](../../../../userland/nvme_proofs/src/nvm/mod.rs#L4 "alloc"): the I/O data path (settle, PRP builder, transfer, handlers) has no tests. -> D5 in part
 - low: `server/handlers/identify_controller.rs:33` full serial over IPC (refuted: only pid 0 and StoreWrite holders get it, and they can read every sector); `setup/say/serving.rs:27` device model string written unfiltered to the console; `server/handlers/smart_health/handle.rs:30` SMART never refreshed; `nvm/setup.rs:33` queue size not checked against CAP.MQES; `nvm/submit.rs:33` doorbell ordering only correct on x86; `admin/queue/identify_controller.rs:33` &[u8] over device-writable DMA; `regs/mmio.rs:31` 43 unsafe sites, 5 SAFETY comments; `userland/capsule_driver_nvme/Cargo.toml:7` rule violations, stale description.
 
 ## capsule_driver_ahci: partial

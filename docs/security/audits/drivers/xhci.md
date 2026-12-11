@@ -26,7 +26,7 @@ PCI xHCI controllers behind driver.xhci0: root ports only, boot-protocol HID and
 - **medium** `regs/op/portsc_read.rs:19`: PORTSC accesses are not bounded by the mapped window (MaxPorts up to 255). -> wave 4
 - **medium** `controller/get_config_descriptor.rs:26`: configuration descriptors are capped at 512 bytes and index 0, control data at 512 bytes. -> wave 4
 - **medium** `setup/irq_bind.rs:27`: only MSI-X is bound, so Intel PCH controllers poll; bulk moves one 4 KiB TRB per IPC. -> wave 4
-- **medium** `userland/xhci_proofs/src/lib.rs:44`: the IPC handlers, the Mux, the setup failure path and the abort events are untested. -> D9, D10 in part (each reproduces its findings first)
+- **medium** [`userland/xhci_proofs/src/lib.rs:44`](../../../../userland/xhci_proofs/src/lib.rs#L44 "server"): the IPC handlers, the Mux, the setup failure path and the abort events are untested. -> D9, D10 in part (each reproduces its findings first)
 - low: `regs/op/crcr_program.rs:20` 64-bit registers written as one qword; `regs/mmio_read32.rs:17` safe functions dereference raw addresses, 15 unsafe sites without SAFETY comments; `controller/poll_interrupt_in/mod.rs:21` 14 files over 75 lines and code in a mod.rs; `server/handlers/controller_status.rs:59` DCBAA and scratchpad bus addresses sent to class capsules; `contexts/configure_ep.rs:64` interrupt endpoints ignore Mult and MaxBurst; `rings/event/has_event.rs:20` event ordering correct on x86 only.
 
 ## Verification
