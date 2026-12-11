@@ -42,17 +42,28 @@ pub(crate) fn admit_launch(
     if free {
         return Launch::Free;
     }
-    let mut found = false;
-    let mut i = 0;
-    while i < listings.len() && !found {
-        let (capsule, own) = listings[i];
-        if owns(capsule) && own == listing {
-            found = true;
-        }
-        i += 1;
-    }
-    match found {
+    match served(&owns, listing, listings, 0) {
         true => Launch::Served,
         false => Launch::Refused,
     }
+}
+
+/// Whether a pair from `i` on is one the caller owns and names `listing`.
+/// Recursive, not a loop: the extraction cannot translate a `&str` read
+/// inside a loop body. The depth is at most the length of `listings`, the
+/// compile-time SERVES table.
+fn served(
+    owns: &impl Fn(&str) -> bool,
+    listing: &str,
+    listings: &[(&str, &str)],
+    i: usize,
+) -> bool {
+    if i >= listings.len() {
+        return false;
+    }
+    let (capsule, own) = listings[i];
+    if owns(capsule) && own == listing {
+        return true;
+    }
+    served(owns, listing, listings, i + 1)
 }
