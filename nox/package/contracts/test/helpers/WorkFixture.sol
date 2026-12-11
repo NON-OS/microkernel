@@ -11,13 +11,13 @@ import {INoxJury} from "../../src/interfaces/INoxJury.sol";
 import {IWorkTypes} from "../../src/interfaces/IWorkTypes.sol";
 import {Ids} from "../../src/lib/Ids.sol";
 import {Statements} from "../../src/lib/Statements.sol";
-import {AppealWait} from "./AppealWait.sol";
 import {BondFixture} from "./BondFixture.sol";
+import {JuryDriver} from "./JuryDriver.sol";
 
 /// @notice Every contract, paired the way a deployment pairs them: the bond
 /// is built with the addresses the settlement, jury and registry will be
 /// created at, and each refuses to deploy unless the others name it back.
-abstract contract WorkFixture is BondFixture, AppealWait {
+abstract contract WorkFixture is BondFixture, JuryDriver {
     uint16 internal constant FEE_BPS = 500;
     uint256 internal constant JURY_FEE = 50 ether;
     uint256 internal constant CAP = 10_000_000 ether;
@@ -102,42 +102,11 @@ abstract contract WorkFixture is BondFixture, AppealWait {
         }
     }
 
-    /// @dev decide(), then lets the appeal window pass unappealed.
-    function judge(bytes32 juryId, uint256[5] memory votes) internal {
-        decide(juryId, votes);
-        settleAppeal(jury, juryId);
+    function drivenJury() internal view override returns (INoxJury) {
+        return jury;
     }
 
-    /// @dev Draws the panel, has juror i commit and reveal votes[i] (a vote
-    /// of type(uint256).max abstains), and resolves.
-    function decide(bytes32 juryId, uint256[5] memory votes) internal {
-        vm.roll(block.number + 6);
-        jury.draw(juryId);
-        voteOn(juryId, votes);
-    }
-
-    /// @dev decide() for a panel already drawn.
-    function voteOn(bytes32 juryId, uint256[5] memory votes) internal {
-        INoxJury.Panel memory p = jury.panelOf(juryId);
-        for (uint256 i; i < 5; ++i) {
-            if (votes[i] == type(uint256).max) continue;
-            bytes32 m = p.jurors[i];
-            vm.prank(rigOf[m].operator);
-            jury.commitVote(juryId, m, Ids.voteCommit(juryId, m, votes[i], bytes32(i)));
-        }
-        vm.warp(p.commitEnd);
-        for (uint256 i; i < 5; ++i) {
-            if (votes[i] == type(uint256).max) continue;
-            vm.prank(rigOf[p.jurors[i]].operator);
-            jury.revealVote(juryId, p.jurors[i], votes[i], bytes32(i));
-        }
-        vm.warp(p.revealEnd);
-        jury.resolve(juryId);
-    }
-
-    function all(uint256 v) internal pure returns (uint256[5] memory votes) {
-        for (uint256 i; i < 5; ++i) {
-            votes[i] = v;
-        }
+    function operatorFor(bytes32 machineId) internal view override returns (address) {
+        return rigOf[machineId].operator;
     }
 }
