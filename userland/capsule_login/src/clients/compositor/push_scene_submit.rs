@@ -16,7 +16,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::mk_ipc_call;
+use nonos_libc::ipc_call;
 
 use super::constants::{HDR_LEN, MAGIC, OP_SCENE_SUBMIT, SCENE_REQ_LEN, VERSION};
 use super::status;
@@ -53,6 +53,6 @@ pub fn push_scene_submit(
     tx.extend_from_slice(&0u32.to_le_bytes());
 
     let mut rx = vec![0u8; HDR_LEN + 4];
-    let rc = mk_ipc_call(port as u64, tx.as_ptr(), tx.len(), rx.as_mut_ptr(), rx.len());
+    let rc = ipc_call(port as u64, &tx, &mut rx[..], 0);
     status::check(rc, &rx)
 }

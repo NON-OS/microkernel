@@ -21,7 +21,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_ipc_call, SURFACE_FORMAT_ARGB8888};
+use nonos_libc::{ipc_call, SURFACE_FORMAT_ARGB8888};
 
 use super::constants::{HDR_LEN, MAGIC, VERSION};
 
@@ -40,7 +40,7 @@ pub fn display_info(port: u32, request_id: u32) -> Result<(u32, u32), &'static s
     tx.extend_from_slice(&0u32.to_le_bytes());
 
     let mut rx = vec![0u8; HDR_LEN + RESP_LEN];
-    let rc = mk_ipc_call(port as u64, tx.as_ptr(), tx.len(), rx.as_mut_ptr(), rx.len());
+    let rc = ipc_call(port as u64, &tx, &mut rx[..], 0);
     if rc < (HDR_LEN + RESP_LEN) as i64 {
         return Err("compositor display_info short reply");
     }

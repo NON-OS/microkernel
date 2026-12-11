@@ -16,7 +16,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::mk_ipc_call;
+use nonos_libc::ipc_call;
 
 use super::constants::{DAMAGE_REQ_LEN, HDR_LEN, MAGIC, OP_DAMAGE_COMMIT, VERSION};
 use super::status;
@@ -36,6 +36,6 @@ pub fn ping_damage(port: u32, request_id: u32) -> Result<(), i32> {
     tx.extend_from_slice(&1u32.to_le_bytes());
 
     let mut rx = vec![0u8; HDR_LEN + 4];
-    let rc = mk_ipc_call(port as u64, tx.as_ptr(), tx.len(), rx.as_mut_ptr(), rx.len());
+    let rc = ipc_call(port as u64, &tx, &mut rx[..], 0);
     status::check(rc, &rx)
 }

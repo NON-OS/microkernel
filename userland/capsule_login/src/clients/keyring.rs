@@ -1,7 +1,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::mk_ipc_call;
+use nonos_libc::ipc_call;
 
 const HDR_LEN: usize = 8;
 const STATUS_LEN: usize = 4;
@@ -17,7 +17,7 @@ fn call(port: u32, op: u16, request_id: u32, caller_pid: u32, key_id: u32) -> Re
     tx.extend_from_slice(&key_id.to_le_bytes());
 
     let mut rx = vec![0u8; HDR_LEN + STATUS_LEN];
-    let rc = mk_ipc_call(port as u64, tx.as_ptr(), tx.len(), rx.as_mut_ptr(), rx.len());
+    let rc = ipc_call(port as u64, &tx, &mut rx[..], 0);
     if rc < (HDR_LEN + STATUS_LEN) as i64 {
         return Err(-11);
     }
