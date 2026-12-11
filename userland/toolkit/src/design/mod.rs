@@ -1,3 +1,4 @@
+pub mod city_theme;
 pub mod motion;
 pub mod roles;
 mod roles_set;
