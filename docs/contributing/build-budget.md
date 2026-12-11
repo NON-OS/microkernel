@@ -44,4 +44,21 @@ same on every build of that sysroot, but not the bytes of the
 `-Zbuild-std` build: one more 24-byte entry in `.data.rel.ro`.
 
 121 capsules build with one release profile (core and alloc, opt-level 2,
-no LTO, 16 codegen units, panic abort); nine profiles cover all of them.
+no LTO, 16 codegen units, panic abort).
+
+## One standard library per profile
+
+The standard library a capsule `-Zbuild-std` compiles depends only on its
+release profile, the build-std crates and features, the toolchain and the
+flags std is built with. A crate with nothing in it and the same profile gets
+the same `core`, `alloc` and `compiler_builtins`, byte for byte. So
+`tools/nix/capsules.nix` can build each such combination once, as a sysroot
+(12 for the 148 capsules compiled from source), and have each capsule link
+against its own with `--sysroot` instead of compiling the library again.
+
+That is off (`sharedStd`) until the receipts are regenerated with it. On, a
+capsule crates no longer list `core` as a dependency, so their
+identity, and the bytes of the capsule, differ from the `-Zbuild-std` build;
+they are the same on every build of a commit. The hash of every capsule then
+changes once, in the same series as the receipts, and the next seal signs
+the new hashes.

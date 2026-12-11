@@ -141,6 +141,69 @@ let
     if [ -f nonos-data/trust/COMMIT ]; then export NONOS_BUILD_SHA=$(cat nonos-data/trust/COMMIT); fi
   '';
 
+  # The standard library a capsule -Zbuild-std compiles depends only on its
+  # release profile, the build-std crates and features, the toolchain and the
+  # flags std is built with, never on the capsule: a crate with nothing in it
+  # and that profile gets the same core, alloc and compiler_builtins, byte for
+  # byte. So each such combination is built once, as a sysroot (12 for 148
+  # capsules), and the capsules of it link against that instead of compiling
+  # core and alloc again, each in its own derivation: 22.8 of capsule_vfs
+  # 36.2 CPU-seconds (docs/contributing/build-budget.md). A capsule
+  # crates no longer list core as a dependency, so its identity and its bytes
+  # are not those of the -Zbuild-std build, and are the same on every build.
+  # Off until the receipts are regenerated with it: on, every capsule bytes
+  # change once (docs/release/next-seal.md).
+  sharedStd = false;
+  stdFlags = e: "--cfg curve25519_dalek_backend=\"serial\" -Zlocation-detail=none${lib.optionalString (lib.hasInfix "panic_unwind" e.build_std) " -Cpanic=unwind"}";
+  releaseProfile = e: ((builtins.fromTOML (builtins.readFile (src.root + "/${e.dir}/Cargo.toml"))).profile or { }).release or { };
+  tomlValue = v: if builtins.isString v then builtins.toJSON v else if builtins.isBool v then lib.boolToString v else toString v;
+  stdKey = e: builtins.substring 0 16 (builtins.hashString "sha256" (builtins.toJSON {
+    profile = releaseProfile e;
+    inherit (e) build_std build_std_features needs_rt;
+    flags = stdFlags e;
+  }));
+  stdSysroot = e: build {
+    name = "nonos-capsule-std-${stdKey e}";
+    src = src.paths [ targetJson ];
+    lockFiles = [ ];
+    rust = if e.needs_rt then rustStd else pins.rust;
+    script = ''
+      mkdir -p crate/src
+      cd crate
+      cat > Cargo.toml <<'EOF'
+      [package]
+      name = "nonos_capsule_std"
+      version = "0.0.0"
+      edition = "2021"
+
+      [profile.release]
+      ${lib.concatStrings (lib.mapAttrsToList (k: v: "${k} = ${tomlValue v}\n") (releaseProfile e))}
+      EOF
+      printf 'version = 4\n\n[[package]]\nname = "nonos_capsule_std"\nversion = "0.0.0"\n' > Cargo.lock
+      printf '#![no_std]\n' > src/lib.rs
+      export RUSTFLAGS='${stdFlags e}'
+      cargo build --frozen --release --lib --target ../${targetJson} \
+        -Zbuild-std=${e.build_std} \
+        ${lib.optionalString (e.build_std_features != "") "-Zbuild-std-features=${e.build_std_features}"}
+      # rustc finds the target libraries under the sysroot, and its host
+      # tools (rust-lld) there too, so the rustlib of the toolchain is linked
+      # beside those of the target.
+      mkdir -p $out/lib/rustlib
+      for d in $(rustc --print sysroot)/lib/rustlib/*; do ln -s "$d" $out/lib/rustlib/; done
+      lib=$out/lib/rustlib/${userTarget}/lib
+      mkdir -p $lib
+      for f in target/${userTarget}/release/deps/lib*.rlib; do
+        crate=$(basename $f | sed 's/-[0-9a-f]*\.rlib$//')
+        case "$crate" in libnonos_capsule_std) continue ;; esac
+        kept=
+        for g in $lib/$crate-*.rlib; do [ -e "$g" ] && kept=1; done
+        [ -n "$kept" ] || cp $f $lib/
+      done
+    '';
+  };
+  stdSysroots = lib.listToAttrs (map (e: lib.nameValuePair (stdKey e) (stdSysroot e)) (lib.filter (e: e.prebuilt == "") catalogue));
+  sysrootOf = e: stdSysroots.${stdKey e};
+
   compiled =
     e:
     let
@@ -197,15 +260,15 @@ let
         # and linked with the .eh_frame_hdr table the std PAL hands the
         # unwinder (toolchain/nonos-std/sys/pal/nonos/unwind.rs), as
         # nonos-mk/capsule.mk does.
-        export RUSTFLAGS='--cfg curve25519_dalek_backend="serial" -Zlocation-detail=none${lib.optionalString e.needs_rt " -Clink-arg=${rt}/nonos_rt.o"}${lib.optionalString unwinds " -Cpanic=unwind -Clink-arg=--eh-frame-hdr"}'
+        export RUSTFLAGS='--cfg curve25519_dalek_backend="serial" -Zlocation-detail=none${lib.optionalString e.needs_rt " -Clink-arg=${rt}/nonos_rt.o"}${lib.optionalString unwinds " -Cpanic=unwind -Clink-arg=--eh-frame-hdr"}${lib.optionalString sharedStd " --sysroot ${sysrootOf e}"}'
         # A libtest harness capsule (CAPSULE_TEST_HARNESS) compiles its binary
         # with rustc --test, as nonos-mk/capsule.mk does; the field is absent
         # from every other row, so their entries are unchanged.
         cargo ${if e.test_harness or false then "rustc --bin ${e.bin}" else "build"} \
           --frozen --release --target ../${userTarget}.json \
           ${lib.optionalString (e.cargo_features != "") "--features ${e.cargo_features}"} \
-          -Zbuild-std=${e.build_std} \
-          ${lib.optionalString (e.build_std_features != "") "-Zbuild-std-features=${e.build_std_features}"} \
+          ${lib.optionalString (!sharedStd) "-Zbuild-std=${e.build_std}"} \
+          ${lib.optionalString (!sharedStd && e.build_std_features != "") "-Zbuild-std-features=${e.build_std_features}"} \
           ${lib.optionalString (e.test_harness or false) "-- --test${lib.optionalString (!unwinds) " -Zpanic-abort-tests"}"}
         mkdir -p $out
         cp target/${e.target}/release/${e.bin} $out/${e.bin}
