@@ -15,8 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The PIT channel 0 system timer: init by frequency or divisor in rate
-//! generator mode, `system_timer_tick` counting, tick and frequency
-//! getters, and elapsed ns and ms.
+//! generator mode, `system_timer_tick` counting, and elapsed ns and ms.
 
 use super::conversion::{divisor_to_frequency, divisor_to_period_ns, frequency_to_divisor};
 use super::io::configure_channel_raw;
@@ -53,14 +52,6 @@ pub fn init_system_timer_with_divisor(divisor: u16) -> PitResult<()> {
 pub fn system_timer_tick() {
     let channels = CHANNELS.read();
     channels[0].tick_count.fetch_add(1, Ordering::Relaxed);
-}
-
-pub fn get_system_timer_ticks() -> u64 {
-    CHANNELS.read()[0].tick_count.load(Ordering::Relaxed)
-}
-
-pub fn get_system_timer_frequency() -> u32 {
-    CHANNELS.read()[0].frequency_hz
 }
 
 pub fn elapsed_ns() -> u64 {

@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! PIT port access: `inb`, `outb`, `io_delay`, `configure_channel_raw`
-//! writing a mode command and 16-bit divisor, and read-back of a channel
-//! latched count and status.
+//! writing a mode command and 16-bit divisor, and read-back of the status
+//! of a channel.
 
 use super::types::{AccessMode, Channel, Mode};
 use super::{command, ports};
@@ -70,23 +70,6 @@ pub(super) fn configure_channel_raw(channel: Channel, mode: Mode, divisor: u16) 
 
         outb(channel.data_port(), ((divisor >> 8) & 0xFF) as u8);
         io_delay();
-    }
-}
-
-pub(super) fn read_channel_count(channel: Channel) -> u16 {
-    let latch_command = channel.select_bits() | AccessMode::Latch.bits();
-
-    // SAFETY: Reading PIT channel count via latch command.
-    unsafe {
-        outb(ports::COMMAND, latch_command);
-        io_delay();
-
-        let low = inb(channel.data_port());
-        io_delay();
-
-        let high = inb(channel.data_port());
-
-        ((high as u16) << 8) | (low as u16)
     }
 }
 
