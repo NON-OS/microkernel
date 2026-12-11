@@ -24,7 +24,9 @@
 //! (`nonos-ci/attack_suite_check.py`) finds the kernel `[TRAP PF]` line for
 //! this pid and that the log went on after it.
 
-use nonos_libc::{mk_exit, mk_getpid, mk_proc_stat, mk_uptime_ms, ProcStatEntry, ProcStatHeader};
+use nonos_libc::slice::bytes::proc_stat_one;
+use nonos_libc::slice::out::Plain;
+use nonos_libc::{mk_exit, mk_getpid, mk_uptime_ms, ProcStatEntry, ProcStatHeader};
 
 use crate::line::{counted, marker, note, verdict};
 
@@ -36,16 +38,19 @@ const CHECK_EVERY: u32 = 1 << 20;
 const NOWHERE: u64 = 0;
 
 #[repr(C)]
-#[derive(Default)]
+#[derive(Clone, Copy, Default)]
 struct Snapshot {
     head: ProcStatHeader,
     first: ProcStatEntry,
 }
 
+// SAFETY: two Plain fields in a row, repr(C): any bytes are a value.
+unsafe impl Plain for Snapshot {}
+
 /// Every syscall the machine has taken, this capsule included.
 fn syscalls() -> Option<u64> {
     let mut s = Snapshot::default();
-    match mk_proc_stat(&mut s as *mut Snapshot as *mut u8, 1) {
+    match proc_stat_one(&mut s) {
         n if n >= 1 => Some(s.head.syscalls),
         _ => None,
     }

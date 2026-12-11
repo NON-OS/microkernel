@@ -20,7 +20,9 @@
 //! returned, so no thread that had run was freed: about 12 kB of heap each,
 //! 12 MB here. Now the blocks go when the threads end.
 
-use nonos_libc::{mk_proc_stat, mk_time_millis, mk_yield, ProcStatEntry, ProcStatHeader, WorkerSeat};
+use nonos_libc::slice::bytes::proc_stat_one;
+use nonos_libc::slice::out::Plain;
+use nonos_libc::{mk_time_millis, mk_yield, ProcStatEntry, ProcStatHeader, WorkerSeat};
 
 use crate::line::{counted, escaped_counted, note};
 
@@ -34,15 +36,18 @@ const SETTLE_MS: i64 = 500;
 static SEAT: WorkerSeat = WorkerSeat::new();
 
 #[repr(C)]
-#[derive(Default)]
+#[derive(Clone, Copy, Default)]
 struct Stat {
     header: ProcStatHeader,
     entry: ProcStatEntry,
 }
 
+// SAFETY: two Plain fields in a row, repr(C): any bytes are a value.
+unsafe impl Plain for Stat {}
+
 fn heap_used_kib() -> Option<u64> {
     let mut stat = Stat::default();
-    let rc = mk_proc_stat(&mut stat as *mut Stat as *mut u8, 1);
+    let rc = proc_stat_one(&mut stat);
     (rc >= 0).then_some(stat.header.heap_used_kb)
 }
 

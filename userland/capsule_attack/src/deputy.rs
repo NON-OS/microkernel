@@ -19,7 +19,7 @@
 //! files. Asked for the installer, it answers ENOENT with its own
 //! `[CAP-DENY] pid=<this pid> open-with:` line, and nothing is started.
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use crate::deputy_port::shell_port;
 use crate::line::{escaped, note, verdict};
@@ -51,8 +51,7 @@ pub fn deputy_escape() {
     tx[HDR + 2..HDR + 2 + APP.len()].copy_from_slice(APP);
     tx[HDR + 2 + APP.len()..body].copy_from_slice(PATH);
     let mut rx = [0u8; HDR + 4];
-    let (to, back) = (u64::from(port), rx.as_mut_ptr());
-    let rc = mk_ipc_call_timeout(to, tx.as_ptr(), body, back, rx.len(), SHELL_MS);
+    let rc = ipc_call(u64::from(port), &tx[..body], &mut rx, SHELL_MS);
     if rc < (HDR + 4) as i64 {
         verdict(b"deputy-escape", WHAT, rc.min(-1));
         return;
