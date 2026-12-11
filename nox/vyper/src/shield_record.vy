@@ -1,0 +1,79 @@
+# pragma version 0.4.3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+"""
+@title Shielded transfer records and the batch digest
+@notice A transfer is a fixed 1,730-byte record: eleven 32-byte words, then
+        1,378 bytes of note ciphertext. Its digest is keccak256 of the
+        record; the digest D of a batch binds the chained record digests, the
+        chain, the pool, the ERC-4337 gas words and the payee. The final
+        the only public input of the proof is D (docs/security/private-transfers.md).
+        Values are in units of 10**9 base units, each below 2**62.
+"""
+
+WORDS: constant(uint256) = 11
+NOTES: constant(uint256) = 1378
+RECORD: constant(uint256) = 1730
+NMAX: constant(uint256) = 32
+VALUE_LIMIT: constant(uint256) = 2**62
+UNIT: constant(uint256) = 10**9
+
+ROOT: constant(uint256) = 0
+NF0: constant(uint256) = 32
+NF1: constant(uint256) = 64
+CM0: constant(uint256) = 96
+CM1: constant(uint256) = 128
+CM2: constant(uint256) = 160
+FEE: constant(uint256) = 192
+TIP: constant(uint256) = 224
+ASSET: constant(uint256) = 256
+AMOUNT: constant(uint256) = 288
+TO: constant(uint256) = 320
+CIPHER: constant(uint256) = 352
+
+
+@internal
+@pure
+def count(size: uint256) -> uint256:
+    """Records in a packed run of `size` bytes; refuses a partial or empty run."""
+    n: uint256 = size // RECORD
+    assert n > 0 and n <= NMAX and n * RECORD == size, "record shape"
+    return n
+
+
+@internal
+@pure
+def value_ok(v: uint256) -> uint256:
+    """A fee, tip or amount, refused at or above 2**62 units."""
+    assert v < VALUE_LIMIT, "value range"
+    return v
+
+
+@internal
+@pure
+def address_ok(w: bytes32) -> address:
+    """An address word, refused unless its top 12 bytes are zero."""
+    assert convert(w, uint256) < 2**160, "address word"
+    return convert(convert(w, uint256), address)
+
+
+@internal
+@pure
+def link(h: bytes32, d: bytes32) -> bytes32:
+    """One step of the chain over record digests: h_i = keccak256(h_{i-1} || d_i)."""
+    return keccak256(concat(h, d))
+
+
+@internal
+@view
+def batch(h: bytes32, gasbind: bytes32, payee: address) -> bytes32:
+    """D = keccak256(abi.encode(chain id, this contract, h_N, gasbind, payee))."""
+    return keccak256(abi_encode(chain.id, self, h, gasbind, payee))
+
+
+@internal
+@pure
+def gasbind(account_gas_limits: bytes32, pre_verification_gas: uint256, gas_fees: bytes32) -> bytes32:
+    """The ERC-4337 gas words a batch binds; zero on the direct path."""
+    return keccak256(abi_encode(account_gas_limits, pre_verification_gas, gas_fees))
