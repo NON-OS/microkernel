@@ -15,11 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A frame: the moment the slider stands at, from the live tape, from the
 //! recording being replayed, or in Spectate from the city of the picked
-//! peer as far as its seals prove, drawn through the renderer, and the
-//! display over it.
+//! peer as far as its seals prove, drawn through the renderer, or in
+//! Street from where the owner stands, and the display over it.
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_city::recorder::Bounds;
+use nonos_city::street::render_street;
 use nonos_city::{Frame, Stats};
 
 use alloc::vec::Vec;
@@ -65,7 +66,12 @@ pub fn paint(app: &mut CityApp, fb: &mut PaintBuffer) {
         }
     };
     if let Some(mut frame) = Frame::new(fb.pixels, stride, w, h) {
-        app.renderer.render(city, at, &mut frame);
+        if app.hud.mode == Mode::Street {
+            app.depth.resize((w * h) as usize, 0);
+            render_street(city, at, &app.feet.walker, &mut frame, &mut app.depth);
+        } else {
+            app.renderer.render(city, at, &mut frame);
+        }
     }
     let slider = Slider { playhead, bounds, label };
     let view = AgoraView { address, status, open, peers: &lines, picked, draft: draft.as_deref() };

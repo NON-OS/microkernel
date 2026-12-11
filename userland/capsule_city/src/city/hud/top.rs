@@ -13,14 +13,14 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The top left: the name of the city, the three modes, the one in play lit.
+//! The top left: the name of the city, the four modes, the one in play lit.
 
 use nonos_app_skeleton::PaintBuffer;
 
 use super::style::*;
 use crate::city::mode::Mode;
 
-pub const WIDTH: u32 = 300;
+pub const WIDTH: u32 = 384;
 
 pub fn paint(fb: &mut PaintBuffer, mode: Mode) {
     let (x, y) = (MARGIN, MARGIN);
@@ -28,9 +28,13 @@ pub fn paint(fb: &mut PaintBuffer, mode: Mode) {
     fb.text_ttf((x + PAD) as i32, (y + 12) as i32, "NØNOS", ACCENT, SMALL);
     fb.text_ttf((x + PAD) as i32, (y + 26) as i32, "City", INK, TITLE);
     let mut cx = x + PAD;
-    for (m, label) in
-        [(Mode::Watch, "W  Watch"), (Mode::Command, "C  Command"), (Mode::Spectate, "S  Spectate")]
-    {
+    let modes = [
+        (Mode::Watch, "W  Watch"),
+        (Mode::Command, "C  Command"),
+        (Mode::Spectate, "S  Spectate"),
+        (Mode::Street, "E  Street"),
+    ];
+    for (m, label) in modes {
         cx += chip(fb, cx, y + 58, label, m == mode) + 6;
     }
 }

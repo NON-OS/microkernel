@@ -26,6 +26,7 @@ mod recordings;
 mod slider;
 mod spectate;
 mod state;
+mod street;
 mod style;
 mod top;
 

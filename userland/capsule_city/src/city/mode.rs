@@ -13,19 +13,24 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The three ways to play and the keys that move between them. Watch: one
+//! The four ways to play and the keys that move between them. Watch: one
 //! prompt, hands off, the city as it happens. Command: the owner at the
 //! town hall, choosing an agent and halting or resuming it. Spectate:
-//! walking the city of another person, read-only. In every mode the time
-//! the keys rewind of slider, play back and fork, and R lists the recordings.
+//! walking the city of another person, read-only. Street: the owner on foot
+//! among the agents, where the walking keys are the feet and Tab goes to
+//! the next agent. In every mode the keys rewind of the time slider, play back
+//! and fork, and R lists the recordings.
 
-use nonos_app_skeleton::{KEY_DOWN, KEY_END, KEY_ENTER, KEY_ESC, KEY_LEFT, KEY_RIGHT, KEY_UP};
+use nonos_app_skeleton::{
+    KEY_DOWN, KEY_END, KEY_ENTER, KEY_ESC, KEY_LEFT, KEY_RIGHT, KEY_TAB, KEY_UP,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mode {
     Watch,
     Command,
     Spectate,
+    Street,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -39,6 +44,8 @@ pub enum Action {
     /// Open or close the list of recordings, and open the one picked.
     Recordings,
     Open,
+    /// Go and stand behind the next agent, in Street.
+    NextAgent,
     /// Halt the picked agent, or set it back to its task if halted.
     Toggle,
     /// Approve (true) or refuse the next sealed suite awaiting the owner.
@@ -72,6 +79,9 @@ pub fn on_key(mode: Mode, code: u32) -> Action {
         (_, Some('w')) => Action::Switch(Mode::Watch),
         (_, Some('c')) => Action::Switch(Mode::Command),
         (_, Some('s')) => Action::Switch(Mode::Spectate),
+        (_, Some('e')) if mode == Mode::Street => Action::Switch(Mode::Watch),
+        (_, Some('e')) => Action::Switch(Mode::Street),
+        (KEY_TAB, _) if mode == Mode::Street => Action::NextAgent,
         (_, Some('l')) => Action::Legend,
         (KEY_LEFT, _) => Action::Seek(-SEEK_MS),
         (KEY_RIGHT, _) => Action::Seek(SEEK_MS),

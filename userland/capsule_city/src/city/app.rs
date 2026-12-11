@@ -18,13 +18,15 @@
 //! time slider stands at, from the live tape or from a recording being
 //! replayed, with the heads-up display over it.
 
-use nonos_app_skeleton::{App, AppManifest, EventOutcome, InputEvent, InputKind, PaintBuffer};
 use nonos_city::{City, Renderer, Tape};
 use nonos_eventlog::{LogHeader, LogWriter};
 use nonos_libc::crypto_random;
 
+use alloc::vec::Vec;
+
 use super::agora::Square;
 use super::clock::Clock;
+use super::feet::Feet;
 use super::hud::Hud;
 use super::look::Eyes;
 use super::recordings::Replay;
@@ -46,7 +48,11 @@ pub struct CityApp {
     pub(super) square: Square,
     pub(super) eyes: Eyes,
     pub(super) renderer: Renderer,
-    clock: Clock,
+    /// The owner on foot in Street, and the depth buffer its view is drawn
+    /// with, a word a pixel.
+    pub(super) feet: Feet,
+    pub(super) depth: Vec<u32>,
+    pub(super) clock: Clock,
     pub(super) last_look: Option<u64>,
     pub(super) now: u64,
 }
@@ -70,43 +76,12 @@ impl CityApp {
             square: Square::new(),
             eyes: Eyes::new(),
             renderer: Renderer::new(),
+            feet: Feet::new(),
+            depth: Vec::new(),
             clock,
             last_look: None,
             now: 0,
         }
-    }
-}
-
-impl App for CityApp {
-    fn manifest(&self) -> AppManifest {
-        super::manifest::manifest()
-    }
-
-    fn wants_full_screen(&self) -> bool {
-        true
-    }
-
-    fn tick_interval_ms(&self) -> i64 {
-        16
-    }
-
-    fn on_tick(&mut self) -> bool {
-        self.now = self.clock.now();
-        if self.last_look.is_none_or(|t| self.now >= t + LOOK_EVERY_MS) {
-            self.look();
-        }
-        true
-    }
-
-    fn on_event(&mut self, event: InputEvent) -> EventOutcome {
-        if event.kind != InputKind::KeyDown {
-            return EventOutcome::Idle;
-        }
-        super::act::on_key(self, event.code)
-    }
-
-    fn paint(&mut self, fb: &mut PaintBuffer) {
-        super::paint::paint(self, fb);
     }
 }
 

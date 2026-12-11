@@ -17,11 +17,13 @@
 //! modes and the display drawn over the city.
 
 mod act;
+mod act_time;
 mod agora;
 mod app;
 mod app_look;
 mod clock;
 mod command;
+mod feet;
 mod hud;
 mod look;
 mod manifest;
@@ -31,5 +33,6 @@ mod recordings;
 mod square;
 mod store;
 mod timeline;
+mod window;
 
 pub use app::CityApp;

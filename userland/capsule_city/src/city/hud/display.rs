@@ -22,7 +22,7 @@ use nonos_city::{City, Stats};
 use super::agora::{self, AgoraView};
 use super::state::{Hud, Slider};
 use super::style::{MARGIN, MUTED, SMALL};
-use super::{agents, legend, numbers, recordings, slider, spectate, top};
+use super::{agents, legend, numbers, recordings, slider, spectate, street, top};
 use crate::city::mode::Mode;
 
 pub fn paint(
@@ -40,6 +40,7 @@ pub fn paint(
         Mode::Watch => {}
         Mode::Command => agents::paint(fb, city, hud.picked),
         Mode::Spectate => spectate::paint(fb, city),
+        Mode::Street => street::paint(fb, city, hud.picked),
     }
     if hud.legend {
         legend::paint(fb);
