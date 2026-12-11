@@ -20,6 +20,12 @@ IMPL_SLOT=0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc
 PORT=${ANVIL_PORT:-8611}
 L=http://127.0.0.1:$PORT
 
+case "$R" in
+  *127.0.0.1*|*localhost*|*0.0.0.0*|*"[::1]"*) echo "refused: RPC_URL must be the chain, not a local endpoint"; exit 2 ;;
+esac
+[ "$R" != "$L" ] || { echo "refused: RPC_URL is the fork"; exit 2; }
+case "$L" in http://127.0.0.1:*) ;; *) echo "refused: the fork must be local"; exit 2 ;; esac
+
 call() { cast call "$T" "$@" --block "$B" --rpc-url "$R"; }
 want() { [ "$2" = "$3" ] || { echo "FAIL $1: $2 (expected $3)"; exit 1; }; echo "ok   $1: $2"; }
 
