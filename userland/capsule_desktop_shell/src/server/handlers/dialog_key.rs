@@ -28,7 +28,7 @@ use crate::state::Context;
 
 /// The prompts, in the order a key or a press is offered to them.
 #[derive(Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Prompt {
+pub enum Prompt {
     Attention,
     PowerOff,
     Live,
