@@ -16,5 +16,10 @@
 
 #[path = "../../../../../src/drivers/pci/types/address.rs"]
 mod address;
+#[cfg(test)]
+#[path = "../../../../../src/drivers/pci/types/class_display.rs"]
+mod class_display;
+#[cfg(test)]
+mod class_display_tests;
 
 pub use address::PciAddress;

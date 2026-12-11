@@ -18,36 +18,6 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_drivers_pci_types_device
 
-/-- [core::fmt::{impl core::fmt::Display for &'_0 T}::fmt]:
-    Source: '/rustc/library/core/src/fmt/mod.rs', lines 2872:12-2872:58
-    Name pattern: [core::fmt::{core::fmt::Display<&'0 @T>}::fmt]
-    Visibility: public -/
-@[rust_fun "core::fmt::{core::fmt::Display<&'0 @T>}::fmt"]
-axiom Shared0T.Insts.CoreFmtDisplay.fmt
-  {T : Type} (DisplayInst : core.fmt.Display T) :
-  T → core.fmt.Formatter → Result ((core.result.Result Unit core.fmt.Error)
-    × core.fmt.Formatter)
-
-/-- [core::fmt::{impl core::fmt::Display for str}::fmt]:
-    Source: '/rustc/library/core/src/fmt/mod.rs', lines 2966:4-2966:50
-    Name pattern: [core::fmt::{core::fmt::Display<str>}::fmt]
-    Visibility: public -/
-@[rust_fun "core::fmt::{core::fmt::Display<str>}::fmt"]
-axiom Str.Insts.CoreFmtDisplay.fmt
-  :
-  Str → core.fmt.Formatter → Result ((core.result.Result Unit
-    core.fmt.Error) × core.fmt.Formatter)
-
-/-- [core::fmt::num::{impl core::fmt::LowerHex for u8}::fmt]:
-    Source: '/rustc/library/core/src/fmt/num.rs', lines 14:12-14:68
-    Name pattern: [core::fmt::num::{core::fmt::LowerHex<u8>}::fmt]
-    Visibility: public -/
-@[rust_fun "core::fmt::num::{core::fmt::LowerHex<u8>}::fmt"]
-axiom U8.Insts.CoreFmtLowerHex.fmt
-  :
-  Std.U8 → core.fmt.Formatter → Result ((core.result.Result Unit
-    core.fmt.Error) × core.fmt.Formatter)
-
 /-- [core::option::{impl core::fmt::Debug for core::option::Option<T>}::fmt]:
     Source: '/rustc/library/core/src/option.rs', lines 591:15-591:20
     Name pattern: [core::option::{core::fmt::Debug<core::option::Option<@T>>}::fmt]

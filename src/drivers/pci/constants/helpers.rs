@@ -15,39 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::capabilities::*;
-use super::classes::*;
 use super::registers::CFG_BAR0;
 
 #[inline]
 pub const fn bar_offset(index: u8) -> u16 {
     CFG_BAR0 + (index as u16 * 4)
-}
-
-pub fn class_name(class: u8) -> &'static str {
-    match class {
-        CLASS_UNCLASSIFIED => "Unclassified",
-        CLASS_MASS_STORAGE => "Mass Storage",
-        CLASS_NETWORK => "Network",
-        CLASS_DISPLAY => "Display",
-        CLASS_MULTIMEDIA => "Multimedia",
-        CLASS_MEMORY => "Memory",
-        CLASS_BRIDGE => "Bridge",
-        CLASS_SIMPLE_COMM => "Simple Communication",
-        CLASS_BASE_PERIPHERAL => "Base Peripheral",
-        CLASS_INPUT => "Input",
-        CLASS_DOCKING => "Docking Station",
-        CLASS_PROCESSOR => "Processor",
-        CLASS_SERIAL_BUS => "Serial Bus",
-        CLASS_WIRELESS => "Wireless",
-        CLASS_INTELLIGENT_IO => "Intelligent I/O",
-        CLASS_SATELLITE_COMM => "Satellite Communication",
-        CLASS_ENCRYPTION => "Encryption",
-        CLASS_SIGNAL_PROCESSING => "Signal Processing",
-        CLASS_PROCESSING_ACCELERATOR => "Processing Accelerator",
-        CLASS_NON_ESSENTIAL => "Non-Essential",
-        CLASS_COPROCESSOR => "Coprocessor",
-        _ => "Unknown",
-    }
 }
 
 pub fn capability_name(id: u8) -> &'static str {

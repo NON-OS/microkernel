@@ -17,7 +17,6 @@
 extern crate alloc;
 
 use alloc::vec::Vec;
-use core::fmt;
 
 use super::address::PciAddress;
 use super::bar::PciBar;
@@ -53,18 +52,4 @@ pub struct PciDevice {
     pub class: u8,
     pub subclass: u8,
     pub progif: u8,
-}
-
-impl fmt::Display for PciDevice {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(
-            f,
-            "{} {:04x}:{:04x} {} [{}]",
-            self.address,
-            self.device_id_info.vendor_id,
-            self.device_id_info.device_id,
-            self.class_code,
-            self.class_code.name()
-        )
-    }
 }

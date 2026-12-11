@@ -14,9 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+#[path = "../../../../../src/drivers/pci/constants/classes.rs"]
+mod classes;
 #[path = "../../../../../src/drivers/pci/constants/registers.rs"]
 mod registers;
 
 // Mounted once already, for the requester-id proofs.
 pub use crate::proofs_2::pci_address::address_packing::pci_config_address;
+pub use classes::*;
 pub use registers::*;

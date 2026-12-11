@@ -29,10 +29,6 @@ impl ClassCode {
         Self { class, subclass, prog_if }
     }
 
-    pub fn name(&self) -> &'static str {
-        class_name(self.class)
-    }
-
     pub fn is_bridge(&self) -> bool {
         self.class == CLASS_BRIDGE
     }

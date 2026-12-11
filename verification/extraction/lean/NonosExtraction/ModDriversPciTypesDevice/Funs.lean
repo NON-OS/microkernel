@@ -19,47 +19,6 @@ noncomputable section
 
 namespace nonos_m_drivers_pci_types_device
 
-/-- Trait implementation: [core::fmt::{impl core::fmt::Display for &'_0 T}]
-    Source: '/rustc/library/core/src/fmt/mod.rs', lines 2871:8-2871:46
-    Name pattern: [core::fmt::Display<&'0 @T>] -/
-@[reducible, rust_trait_impl "core::fmt::Display<&'0 @T>"]
-def Shared0T.Insts.CoreFmtDisplay {T : Type} (DisplayInst : core.fmt.Display T)
-  : core.fmt.Display T := {
-  fmt := Shared0T.Insts.CoreFmtDisplay.fmt DisplayInst
-}
-
-/-- Trait implementation: [core::fmt::{impl core::fmt::Display for str}]
-    Source: '/rustc/library/core/src/fmt/mod.rs', lines 2965:0-2965:20
-    Name pattern: [core::fmt::Display<str>] -/
-@[reducible, rust_trait_impl "core::fmt::Display<str>"]
-def Str.Insts.CoreFmtDisplay : core.fmt.Display Str := {
-  fmt := Str.Insts.CoreFmtDisplay.fmt
-}
-
-/-- Trait implementation: [core::fmt::num::{impl core::fmt::LowerHex for u16}]
-    Source: '/rustc/library/core/src/fmt/num.rs', lines 12:8-12:38
-    Name pattern: [core::fmt::LowerHex<u16>] -/
-@[reducible, rust_trait_impl "core::fmt::LowerHex<u16>"]
-def U16.Insts.CoreFmtLowerHex : core.fmt.LowerHex Std.U16 := {
-  fmt := core.fmt.num.LowerHexU16.fmt
-}
-
-/-- Trait implementation: [core::fmt::num::{impl core::fmt::LowerHex for u8}]
-    Source: '/rustc/library/core/src/fmt/num.rs', lines 12:8-12:38
-    Name pattern: [core::fmt::LowerHex<u8>] -/
-@[reducible, rust_trait_impl "core::fmt::LowerHex<u8>"]
-def U8.Insts.CoreFmtLowerHex : core.fmt.LowerHex Std.U8 := {
-  fmt := U8.Insts.CoreFmtLowerHex.fmt
-}
-
-/-- Trait implementation: [core::fmt::num::imp::{impl core::fmt::Display for u8}]
-    Source: '/rustc/library/core/src/fmt/num.rs', lines 134:8-134:39
-    Name pattern: [core::fmt::Display<u8>] -/
-@[reducible, rust_trait_impl "core::fmt::Display<u8>"]
-def U8.Insts.CoreFmtDisplay : core.fmt.Display Std.U8 := {
-  fmt := core.fmt.num.imp.DisplayU8.fmt
-}
-
 /-- Trait implementation: [core::option::{impl core::fmt::Debug for core::option::Option<T>}]
     Source: '/rustc/library/core/src/option.rs', lines 591:15-591:20
     Name pattern: [core::fmt::Debug<core::option::Option<@T>>] -/
@@ -68,13 +27,6 @@ def core.option.Option.Insts.CoreFmtDebug {T : Type} (fmtDebugInst :
   core.fmt.Debug T) : core.fmt.Debug (Option T) := {
   fmt := core.option.Option.Insts.CoreFmtDebug.fmt fmtDebugInst
 }
-
-/-- [nonos_m_drivers_pci_types_device::drivers::pci::constants::helpers::class_name]:
-    Source: 'src/drivers/pci/../../../../../../../src/drivers/pci/constants/helpers.rs', lines 26:0-51:1
-    Visibility: public -/
-def drivers.pci.constants.helpers.class_name
-  (class1 : Std.U8) : Result Str := do
-  sorry
 
 /-- [nonos_m_drivers_pci_types_device::drivers::pci::types::address::{impl core::clone::Clone for nonos_m_drivers_pci_types_device::drivers::pci::types::address::PciAddress}::clone]:
     Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/address.rs', lines 20:9-20:14
@@ -106,67 +58,6 @@ def drivers.pci.types.address.PciAddress.Insts.CoreFmtDebug.fmt
 def drivers.pci.types.address.PciAddress.Insts.CoreFmtDebug : core.fmt.Debug
   drivers.pci.types.address.PciAddress := {
   fmt := drivers.pci.types.address.PciAddress.Insts.CoreFmtDebug.fmt
-}
-
-/-- [nonos_m_drivers_pci_types_device::drivers::pci::types::address::{impl core::fmt::Display for nonos_m_drivers_pci_types_device::drivers::pci::types::address::PciAddress}::fmt]:
-    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/address.rs', lines 59:4-64:5
-    Visibility: public -/
-def drivers.pci.types.address.PciAddress.Insts.CoreFmtDisplay.fmt
-  (self : drivers.pci.types.address.PciAddress) (f : core.fmt.Formatter) :
-  Result ((core.result.Result Unit core.fmt.Error) × core.fmt.Formatter)
-  := do
-  if self.segment != 0#u16
-  then
-    let a ←
-      core.fmt.rt.Argument.new_lower_hex U16.Insts.CoreFmtLowerHex self.segment
-    let a1 ←
-      core.fmt.Arguments.new
-        (Array.make 10#usize [
-          195#u8, 32#u8, 0#u8, 0#u8, 105#u8, 4#u8, 0#u8, 1#u8, 58#u8, 0#u8
-          ]) (Array.make 1#usize [ a ])
-    let (r, f1) ← core.fmt.Formatter.write_fmt f a1
-    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
-    match cf with
-    | core.ops.control_flow.ControlFlow.Continue _ =>
-      let a2 ←
-        core.fmt.rt.Argument.new_lower_hex U8.Insts.CoreFmtLowerHex self.bus
-      let a3 ←
-        core.fmt.rt.Argument.new_lower_hex U8.Insts.CoreFmtLowerHex self.device
-      let a4 ←
-        core.fmt.rt.Argument.new_display U8.Insts.CoreFmtDisplay self.function
-      let a5 ←
-        core.fmt.Arguments.new
-          (Array.make 20#usize [
-            195#u8, 32#u8, 0#u8, 0#u8, 105#u8, 2#u8, 0#u8, 1#u8, 58#u8, 195#u8,
-            32#u8, 0#u8, 0#u8, 105#u8, 2#u8, 0#u8, 1#u8, 46#u8, 192#u8, 0#u8
-            ]) (Array.make 3#usize [ a2, a3, a4 ])
-      core.fmt.Formatter.write_fmt f1 a5
-    | core.ops.control_flow.ControlFlow.Break residual =>
-      let r1 ←
-        core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
-          Unit (core.convert.FromSame core.fmt.Error) residual
-      ok (r1, f1)
-  else
-    let a ←
-      core.fmt.rt.Argument.new_lower_hex U8.Insts.CoreFmtLowerHex self.bus
-    let a1 ←
-      core.fmt.rt.Argument.new_lower_hex U8.Insts.CoreFmtLowerHex self.device
-    let a2 ←
-      core.fmt.rt.Argument.new_display U8.Insts.CoreFmtDisplay self.function
-    let a3 ←
-      core.fmt.Arguments.new
-        (Array.make 20#usize [
-          195#u8, 32#u8, 0#u8, 0#u8, 105#u8, 2#u8, 0#u8, 1#u8, 58#u8, 195#u8,
-          32#u8, 0#u8, 0#u8, 105#u8, 2#u8, 0#u8, 1#u8, 46#u8, 192#u8, 0#u8
-          ]) (Array.make 3#usize [ a, a1, a2 ])
-    core.fmt.Formatter.write_fmt f a3
-
-/-- Trait implementation: [nonos_m_drivers_pci_types_device::drivers::pci::types::address::{impl core::fmt::Display for nonos_m_drivers_pci_types_device::drivers::pci::types::address::PciAddress}]
-    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/address.rs', lines 58:0-65:1 -/
-@[reducible]
-def drivers.pci.types.address.PciAddress.Insts.CoreFmtDisplay :
-  core.fmt.Display drivers.pci.types.address.PciAddress := {
-  fmt := drivers.pci.types.address.PciAddress.Insts.CoreFmtDisplay.fmt
 }
 
 /-- [nonos_m_drivers_pci_types_device::drivers::pci::types::bar::{impl core::clone::Clone for nonos_m_drivers_pci_types_device::drivers::pci::types::bar::PciBar}::clone]:
@@ -366,43 +257,6 @@ def drivers.pci.types.class_code.ClassCode.Insts.CoreFmtDebug : core.fmt.Debug
   fmt := drivers.pci.types.class_code.ClassCode.Insts.CoreFmtDebug.fmt
 }
 
-/-- [nonos_m_drivers_pci_types_device::drivers::pci::types::class_code::{nonos_m_drivers_pci_types_device::drivers::pci::types::class_code::ClassCode}::name]:
-    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/class_code.rs', lines 32:4-34:5
-    Visibility: public -/
-def drivers.pci.types.class_code.ClassCode.name
-  (self : drivers.pci.types.class_code.ClassCode) : Result Str := do
-  sorry
-
-/-- [nonos_m_drivers_pci_types_device::drivers::pci::types::class_code::{impl core::fmt::Display for nonos_m_drivers_pci_types_device::drivers::pci::types::class_code::ClassCode}::fmt]:
-    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/class_code.rs', lines 46:4-48:5
-    Visibility: public -/
-def drivers.pci.types.class_code.ClassCode.Insts.CoreFmtDisplay.fmt
-  (self : drivers.pci.types.class_code.ClassCode) (f : core.fmt.Formatter) :
-  Result ((core.result.Result Unit core.fmt.Error) × core.fmt.Formatter)
-  := do
-  let a ←
-    core.fmt.rt.Argument.new_lower_hex U8.Insts.CoreFmtLowerHex self.«class»
-  let a1 ←
-    core.fmt.rt.Argument.new_lower_hex U8.Insts.CoreFmtLowerHex self.subclass
-  let a2 ←
-    core.fmt.rt.Argument.new_lower_hex U8.Insts.CoreFmtLowerHex self.prog_if
-  let a3 ←
-    core.fmt.Arguments.new
-      (Array.make 26#usize [
-        195#u8, 32#u8, 0#u8, 0#u8, 105#u8, 2#u8, 0#u8, 1#u8, 46#u8, 195#u8,
-        32#u8, 0#u8, 0#u8, 105#u8, 2#u8, 0#u8, 1#u8, 46#u8, 195#u8, 32#u8,
-        0#u8, 0#u8, 105#u8, 2#u8, 0#u8, 0#u8
-        ]) (Array.make 3#usize [ a, a1, a2 ])
-  core.fmt.Formatter.write_fmt f a3
-
-/-- Trait implementation: [nonos_m_drivers_pci_types_device::drivers::pci::types::class_code::{impl core::fmt::Display for nonos_m_drivers_pci_types_device::drivers::pci::types::class_code::ClassCode}]
-    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/class_code.rs', lines 45:0-49:1 -/
-@[reducible]
-def drivers.pci.types.class_code.ClassCode.Insts.CoreFmtDisplay :
-  core.fmt.Display drivers.pci.types.class_code.ClassCode := {
-  fmt := drivers.pci.types.class_code.ClassCode.Insts.CoreFmtDisplay.fmt
-}
-
 /-- [nonos_m_drivers_pci_types_device::drivers::pci::types::power::{impl core::clone::Clone for nonos_m_drivers_pci_types_device::drivers::pci::types::power::PowerManagementInfo}::clone]:
     Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/power.rs', lines 17:9-17:14
     Visibility: public -/
@@ -491,7 +345,7 @@ def drivers.pci.types.device_id.DeviceId.Insts.CoreCloneClone.clone
   ok self
 
 /-- [nonos_m_drivers_pci_types_device::drivers::pci::types::device::{impl core::clone::Clone for nonos_m_drivers_pci_types_device::drivers::pci::types::device::PciDevice}::clone]:
-    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/device.rs', lines 32:9-32:14
+    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/device.rs', lines 31:9-31:14
     Visibility: public -/
 def drivers.pci.types.device.PciDevice.Insts.CoreCloneClone.clone
   (self : drivers.pci.types.device.PciDevice) :
@@ -571,7 +425,7 @@ def drivers.pci.types.device.PciDevice.Insts.CoreCloneClone.clone
     }
 
 /-- Trait implementation: [nonos_m_drivers_pci_types_device::drivers::pci::types::device::{impl core::clone::Clone for nonos_m_drivers_pci_types_device::drivers::pci::types::device::PciDevice}]
-    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/device.rs', lines 32:9-32:14 -/
+    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/device.rs', lines 31:9-31:14 -/
 @[reducible]
 def drivers.pci.types.device.PciDevice.Insts.CoreCloneClone : core.clone.Clone
   drivers.pci.types.device.PciDevice := {
@@ -824,7 +678,7 @@ def drivers.pci.types.device_id.DeviceId.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- [nonos_m_drivers_pci_types_device::drivers::pci::types::device::{impl core::fmt::Debug for nonos_m_drivers_pci_types_device::drivers::pci::types::device::PciDevice}::fmt]:
-    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/device.rs', lines 32:16-32:21
+    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/device.rs', lines 31:16-31:21
     Visibility: public -/
 def drivers.pci.types.device.PciDevice.Insts.CoreFmtDebug.fmt
   (self : drivers.pci.types.device.PciDevice) (f : core.fmt.Formatter) :
@@ -898,28 +752,11 @@ def drivers.pci.types.device.PciDevice.Insts.CoreFmtDebug.fmt
   core.fmt.Formatter.debug_struct_fields_finish f (toStr "PciDevice") s values
 
 /-- Trait implementation: [nonos_m_drivers_pci_types_device::drivers::pci::types::device::{impl core::fmt::Debug for nonos_m_drivers_pci_types_device::drivers::pci::types::device::PciDevice}]
-    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/device.rs', lines 32:16-32:21 -/
+    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/device.rs', lines 31:16-31:21 -/
 @[reducible]
 def drivers.pci.types.device.PciDevice.Insts.CoreFmtDebug : core.fmt.Debug
   drivers.pci.types.device.PciDevice := {
   fmt := drivers.pci.types.device.PciDevice.Insts.CoreFmtDebug.fmt
-}
-
-/-- [nonos_m_drivers_pci_types_device::drivers::pci::types::device::{impl core::fmt::Display for nonos_m_drivers_pci_types_device::drivers::pci::types::device::PciDevice}::fmt]:
-    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/device.rs', lines 59:4-69:5
-    Visibility: public -/
-def drivers.pci.types.device.PciDevice.Insts.CoreFmtDisplay.fmt
-  (self : drivers.pci.types.device.PciDevice) (f : core.fmt.Formatter) :
-  Result ((core.result.Result Unit core.fmt.Error) × core.fmt.Formatter)
-  := do
-  sorry
-
-/-- Trait implementation: [nonos_m_drivers_pci_types_device::drivers::pci::types::device::{impl core::fmt::Display for nonos_m_drivers_pci_types_device::drivers::pci::types::device::PciDevice}]
-    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/device.rs', lines 58:0-70:1 -/
-@[reducible]
-def drivers.pci.types.device.PciDevice.Insts.CoreFmtDisplay : core.fmt.Display
-  drivers.pci.types.device.PciDevice := {
-  fmt := drivers.pci.types.device.PciDevice.Insts.CoreFmtDisplay.fmt
 }
 
 end nonos_m_drivers_pci_types_device

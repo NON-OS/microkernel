@@ -171,7 +171,7 @@ structure drivers.pci.types.device_id.DeviceId where
   revision : Std.U8
 
 /-- [nonos_m_drivers_pci_types_device_query::drivers::pci::types::device::PciDevice]
-    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/device.rs', lines 33:0-56:1
+    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/device.rs', lines 32:0-55:1
     Visibility: public -/
 structure drivers.pci.types.device.PciDevice where
   address : drivers.pci.types.address.PciAddress
