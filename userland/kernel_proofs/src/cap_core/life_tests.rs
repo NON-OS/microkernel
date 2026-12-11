@@ -84,3 +84,17 @@ fn a_second_close_does_nothing_and_a_reused_pid_starts_clean() {
     assert_eq!((h.ipc.th[1], h.ipc.reply_to[1], h.ipc.inbox[1]), (TState::Running, None, None));
     close(&mut h, 9, KEY);
 }
+
+#[test]
+fn a_table_closed_with_the_clock_spent_still_relinks_what_it_held() {
+    let mut h = Held::new(0, 0);
+    open(&mut h, 1, KEY, u64::MAX, 4);
+    open(&mut h, 2, KEY + 1, u64::MAX, 4);
+    let root = Cap { object: 7, kind: KIND_ENDPOINT, class: 2, rights: 7, badge: 0, parent: None, born: 0 };
+    h.tables[1].slots[1] = Some(root);
+    h.tables[2].slots[1] = Some(Cap { parent: Some(SlotRef { pid: 1, handle: 1 }), born: 1, ..root });
+    h.clock = u64::MAX;
+    close(&mut h, 1, KEY);
+    assert!(!h.tables[1].live);
+    assert_eq!(h.tables[2].slots[1].unwrap().parent, None, "its child hangs off its parent, not a dead slot");
+}

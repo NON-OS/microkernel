@@ -24,7 +24,8 @@ use alloc::vec::Vec;
 use super::ipc::{cancel_gone, Ipc, Notes, TState};
 use super::objects::Objects;
 use super::step::step;
-use super::types::{Call, CapError, Pid, Table};
+use super::slot::reparent;
+use super::types::{Call, CapError, Pid, SlotRef, Table};
 use super::waits::{Refused, Waits};
 
 /// Everything the core holds, as the kernel keeps it: every process
@@ -119,8 +120,17 @@ pub fn close(h: &mut Held, pid: Pid, key: usize) {
     }
     let mut slot = 1;
     while slot < h.tables[i].slots.len() {
-        if h.tables[i].slots[slot].is_some() {
-            let _ = step(&mut h.tables, &mut h.clock, pid, Call::Delete { slot: slot as u32 });
+        if let Some(k) = h.tables[i].slots[slot] {
+            /*
+             * A Delete of an occupied slot of a live table is refused only
+             * when the step clock is spent (2^64 steps). The slot goes all
+             * the same, and its children hang off its parent as Delete would
+             * leave them, so no capability names a slot of a dead table.
+             */
+            if step(&mut h.tables, &mut h.clock, pid, Call::Delete { slot: slot as u32 }).is_err() {
+                reparent(&mut h.tables, SlotRef { pid, handle: slot as u32 }, k.parent);
+                h.tables[i].slots[slot] = None;
+            }
         }
         slot += 1;
     }
