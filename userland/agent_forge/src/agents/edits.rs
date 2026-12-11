@@ -53,11 +53,15 @@ pub fn edits(answer: &str) -> Vec<Edit> {
 
 /// The path a `FILE:` line names, cleaned of the marks models put round it.
 fn named(line: &str) -> Option<String> {
+    named_after(line, "FILE:")
+}
+
+/// The path a line opening with `mark` (`FILE:`, `EDIT:`, in any case)
+/// names, cleaned of the marks models put round it.
+pub(super) fn named_after(line: &str, mark: &str) -> Option<String> {
     let t = line.trim().trim_start_matches(['#', '*', ' ']);
-    let rest = t
-        .strip_prefix("FILE:")
-        .or_else(|| t.strip_prefix("File:"))
-        .or_else(|| t.strip_prefix("file:"))?;
+    let head = t.get(..mark.len())?;
+    let rest = head.eq_ignore_ascii_case(mark).then(|| &t[mark.len()..])?;
     let p = rest.trim().trim_matches(['`', '*', '"', '\'', ' ']);
     let p = p.strip_prefix("/tmp/wt/").or_else(|| p.strip_prefix("./")).unwrap_or(p);
     clean(p)

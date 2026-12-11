@@ -18,6 +18,7 @@
 
 mod coder;
 mod edits;
+mod patch;
 mod planner;
 mod reviewer;
 mod spec;
@@ -27,6 +28,7 @@ mod view;
 
 pub use coder::{coder, titled, written, CoderBrief};
 pub use edits::{edits, Edit};
+pub use patch::{patched, patches, Patch};
 pub use planner::planner;
 pub use reviewer::reviewer;
 pub use spec::spec_writer;

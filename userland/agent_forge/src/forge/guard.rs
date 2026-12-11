@@ -20,6 +20,7 @@
 use agent_graph::event::{Event, Spent, Why};
 use agent_graph::rules::{loop_ended, repeats};
 
+use super::apply::Applied;
 use super::error::ForgeError;
 use super::steps::Work;
 use crate::engine::Engine;
@@ -44,13 +45,17 @@ pub fn guard<E: Engine>(
     (i, n, base): (u16, u16, [u8; 32]),
     change: &[Change],
     diff: [u8; 32],
-    refused: &[String],
+    applied: &Applied,
     failed: &Failed,
     before: Option<&str>,
 ) -> Result<Option<Next>, ForgeError> {
     if change.is_empty() {
+        let refused = &applied.refused;
         let (why, told) = match refused.is_empty() {
-            true => (Why::Stuck, "You wrote no file. Answer with FILE: blocks.".to_string()),
+            true if !applied.missed.is_empty() => (Why::Stuck, applied.told()),
+            true => {
+                (Why::Stuck, "You wrote no file. Answer with FILE: or EDIT: blocks.".to_string())
+            }
             false => (
                 Why::Outside,
                 format!(

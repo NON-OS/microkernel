@@ -71,12 +71,12 @@ pub fn attempt<E: Engine>(
     };
     let asked = coder(&brief);
     let Step::Go(answer) = w.ask(i, n, Role::Coder, &asked)? else { return Ok(Next::Ended) };
-    let refused = apply(w, i, n, &wt, &answer)?;
+    let applied = apply(w, i, n, &wt, &answer)?;
     let after = Tree::read(&wt)?;
     let change = changes(&w.green, &after);
     let diff = diff_hash(&change);
     edits(w, i, &change)?;
-    if let Some(end) = guard(w, (i, n, base), &change, diff, &refused, failed, told)? {
+    if let Some(end) = guard(w, (i, n, base), &change, diff, &applied, failed, told)? {
         return Ok(end);
     }
 
@@ -92,7 +92,7 @@ pub fn attempt<E: Engine>(
         (0..w.sealed.len()).map(|s| task.proves.contains(&(s as u16))).collect();
     if !bound_green(&proves, &w.passing, &now) {
         failed.push((base, diff));
-        return rewind(w, (i, n, base), Why::Red, red(&change, &refused, &report, told));
+        return rewind(w, (i, n, base), Why::Red, red(&change, &applied, &report, told));
     }
     // Every sealed test passed; what failed, if anything, is that of the tester.
     let evidence = (!report.is_empty()).then_some(report.as_str());

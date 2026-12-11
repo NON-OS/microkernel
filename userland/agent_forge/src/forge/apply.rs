@@ -14,10 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The files of the coder, written into the worktree where the box of the task lets
-//! them be (the folder rule capsule_linux holds every write in a box to) and
-//! no sealed test is touched (agent_graph::rules), and refused, with a
-//! `refused` event each, where not.
+//! The coder files and edits, written into the worktree where the task
+//! box lets them be (the folder rule capsule_linux holds every write in a
+//! box to) and no sealed test is touched (agent_graph::rules), and refused,
+//! with a `refused` event each, where not. An edit (`EDIT:`, agents::patch)
+//! applies to the file as the worktree has it, or not at all.
 
 use std::fs;
 use std::path::Path;
@@ -29,23 +30,45 @@ use agent_graph::rules::write_allowed;
 use super::error::ForgeError;
 use super::feed_steps::wrote;
 use super::steps::Work;
-use crate::agents::edits;
+use crate::agents::{edits, patched, patches};
 use crate::engine::Engine;
 
-/// Writes what `answer` writes; returns the paths that were refused.
+/// What the writes of an answer came to: the paths refused, and the edits that
+/// did not apply, each with the hunk that missed.
+#[derive(Default)]
+pub struct Applied {
+    pub refused: Vec<String>,
+    pub missed: Vec<(String, usize)>,
+}
+
+impl Applied {
+    /// What the coder is told of its edits that did not apply.
+    pub fn told(&self) -> String {
+        if self.missed.is_empty() {
+            return String::new();
+        }
+        let each: Vec<String> =
+            self.missed.iter().map(|(p, k)| format!("{p} (hunk {})", k + 1)).collect();
+        format!(
+            "These EDIT hunks did not apply, and their files are as they were: {}. A hunk's \
+             SEARCH lines must be copied exactly from the file as it is, and occur in it once; \
+             add lines round them to make them unique, or write the whole file with FILE:.\n",
+            each.join(", ")
+        )
+    }
+}
+
+/// Writes what `answer` writes: whole files, then edits.
 pub fn apply<E: Engine>(
     w: &mut Work<E>,
     i: u16,
     n: u16,
     wt: &Path,
     answer: &str,
-) -> Result<Vec<String>, ForgeError> {
-    let task = &w.graph.tasks[usize::from(i)];
-    let sealed: Vec<Vec<u8>> = w.sealed.iter().map(|(p, _)| p.clone().into_bytes()).collect();
-    let mut refused = Vec::new();
+) -> Result<Applied, ForgeError> {
+    let mut done = Applied::default();
     for e in edits(answer) {
-        let path = e.path.as_bytes();
-        if write_allowed(writable(task, path), path, &sealed) {
+        if allowed(w, (i, n), &e.path)? {
             let at = wt.join(&e.path);
             at.parent().map(fs::create_dir_all).transpose()?;
             // A task may name a file as what it writes; the worktree made an
@@ -57,18 +80,41 @@ pub fn apply<E: Engine>(
             wrote(w, (i, n), &e.path, None)?;
             fs::write(at, &e.content)?;
         } else {
-            w.rec.emit(
-                i,
-                n,
-                Event::Refused { what: What::Write, path: inside(e.path.as_bytes()) },
-            )?;
-            let why = match sealed.iter().any(|s| s == path) {
-                true => (1, "a sealed test is never written by an agent"),
-                false => (0, "outside the folders the task writes"),
-            };
-            wrote(w, (i, n), &e.path, Some(why))?;
-            refused.push(e.path);
+            done.refused.push(e.path);
         }
     }
-    Ok(refused)
+    for p in patches(answer) {
+        if !allowed(w, (i, n), &p.path)? {
+            done.refused.push(p.path);
+            continue;
+        }
+        let at = wt.join(&p.path);
+        let old = fs::read(&at).ok().and_then(|b| String::from_utf8(b).ok());
+        match old.as_deref().map(|old| patched(old, &p.hunks)) {
+            Some(Ok(new)) => {
+                wrote(w, (i, n), &p.path, None)?;
+                fs::write(at, new)?;
+            }
+            Some(Err(k)) => done.missed.push((p.path, k)),
+            None => done.missed.push((p.path, 0)),
+        }
+    }
+    Ok(done)
+}
+
+/// Whether the task may write `path`; a refusal is recorded and fed.
+fn allowed<E: Engine>(w: &mut Work<E>, (i, n): (u16, u16), path: &str) -> Result<bool, ForgeError> {
+    let task = &w.graph.tasks[usize::from(i)];
+    let sealed: Vec<Vec<u8>> = w.sealed.iter().map(|(p, _)| p.clone().into_bytes()).collect();
+    let bytes = path.as_bytes();
+    if write_allowed(writable(task, bytes), bytes, &sealed) {
+        return Ok(true);
+    }
+    w.rec.emit(i, n, Event::Refused { what: What::Write, path: inside(bytes) })?;
+    let why = match sealed.iter().any(|s| s == bytes) {
+        true => (1, "a sealed test is never written by an agent"),
+        false => (0, "outside the folders the task writes"),
+    };
+    wrote(w, (i, n), path, Some(why))?;
+    Ok(false)
 }

@@ -1,0 +1,103 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The edits a model made to files that exist: each `EDIT: <path>` line
+//! followed by a fenced block of one or more hunks,
+//!
+//! ```text
+//! <<<<<<< SEARCH
+//! lines as they are in the file
+//! =======
+//! the lines that replace them
+//! >>>>>>> REPLACE
+//! ```
+//!
+//! A hunk applies only where its search lines occur exactly once in the
+//! file as the hunks before it left it, so an edit never lands where the
+//! model did not mean; one that does not is no edit, and the file stays as
+//! it was. Writing a changed function this way costs its lines, not the
+//! those of file.
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Patch {
+    pub path: String,
+    /// (search, replace), each whole lines ending in a newline.
+    pub hunks: Vec<(String, String)>,
+}
+
+const SEARCH: &str = "<<<<<<< SEARCH";
+const SPLIT: &str = "=======";
+const REPLACE: &str = ">>>>>>> REPLACE";
+
+pub fn patches(answer: &str) -> Vec<Patch> {
+    let lines: Vec<&str> = answer.lines().collect();
+    let mut out: Vec<Patch> = Vec::new();
+    let mut i = 0;
+    while i < lines.len() {
+        let Some(path) = super::edits::named_after(lines[i], "EDIT:") else {
+            i += 1;
+            continue;
+        };
+        let Some(open) =
+            (i + 1..lines.len().min(i + 3)).find(|k| lines[*k].trim_start().starts_with("```"))
+        else {
+            i += 1;
+            continue;
+        };
+        let close =
+            (open + 1..lines.len()).find(|k| lines[*k].trim() == "```").unwrap_or(lines.len());
+        let hunks = hunks(&lines[open + 1..close]);
+        if !hunks.is_empty() {
+            match out.iter_mut().find(|p| p.path == path) {
+                Some(p) => p.hunks.extend(hunks),
+                None => out.push(Patch { path, hunks }),
+            }
+        }
+        i = close + 1;
+    }
+    out
+}
+
+fn hunks(body: &[&str]) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    let mut i = 0;
+    while let Some(s) = (i..body.len()).find(|k| body[*k].trim_end() == SEARCH) {
+        let Some(m) = (s + 1..body.len()).find(|k| body[*k].trim_end() == SPLIT) else { break };
+        let Some(e) = (m + 1..body.len()).find(|k| body[*k].trim_end() == REPLACE) else { break };
+        let joined = |part: &[&str]| part.iter().map(|l| format!("{l}\n")).collect::<String>();
+        out.push((joined(&body[s + 1..m]), joined(&body[m + 1..e])));
+        i = e + 1;
+    }
+    out
+}
+
+/// The file `old` with `hunks` applied in order, or the index of the first
+/// hunk whose search lines do not occur exactly once (or are empty).
+pub fn patched(old: &str, hunks: &[(String, String)]) -> Result<String, usize> {
+    let mut text = old.to_string();
+    if !text.is_empty() && !text.ends_with('\n') {
+        text.push('\n');
+    }
+    for (k, (search, replace)) in hunks.iter().enumerate() {
+        if search.is_empty() || text.matches(search.as_str()).count() != 1 {
+            return Err(k);
+        }
+        text = text.replacen(search.as_str(), replace, 1);
+    }
+    if !old.ends_with('\n') && text.ends_with('\n') && !old.is_empty() {
+        text.pop();
+    }
+    Ok(text)
+}

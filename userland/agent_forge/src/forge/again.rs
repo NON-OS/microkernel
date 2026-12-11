@@ -19,6 +19,7 @@
 //! last change did not reach the cause of the error is all the forge can add
 //! without reading the code for it.
 
+use super::apply::Applied;
 use super::shadow::shadows;
 use crate::agents::written;
 use crate::tree::Change;
@@ -26,17 +27,18 @@ use crate::tree::Change;
 /// What the next attempt is told of a red one: what it wrote, the files it
 /// wrote outside its folders that were refused, the report, and what the
 /// forge can add to it.
-pub fn red(change: &[Change], refused: &[String], report: &str, told: Option<&str>) -> String {
+pub fn red(change: &[Change], applied: &Applied, report: &str, told: Option<&str>) -> String {
     let (again, hidden) = (again(told, report), shadows(change));
-    let refused = match refused.is_empty() {
+    let refused = match applied.refused.is_empty() {
         true => String::new(),
         false => format!(
             "These files were outside this task's folders and were not written: {}. \
              Write only in your folders; another task writes the rest.\n",
-            refused.join(", ")
+            applied.refused.join(", ")
         ),
     };
-    format!("{}{refused}\nThe tests failed:\n{report}{again}{hidden}", written(change))
+    let missed = applied.told();
+    format!("{}{refused}{missed}\nThe tests failed:\n{report}{again}{hidden}", written(change))
 }
 
 /// The lines of a test report that name its errors: pytest `E` lines, the

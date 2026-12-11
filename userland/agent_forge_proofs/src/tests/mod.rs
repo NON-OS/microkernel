@@ -23,6 +23,8 @@ mod box_submount_tests;
 mod box_tests;
 mod box_tty_tests;
 mod edit_tests;
+mod patch_run_tests;
+mod patch_tests;
 mod example_tests;
 mod feed_loop_tests;
 mod feed_refusal_tests;

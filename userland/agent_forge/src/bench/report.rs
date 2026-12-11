@@ -87,8 +87,14 @@ pub fn summary(entries: &[Entry], engine: &str) -> (Value, String) {
     }
     let tokens: u64 = entries.iter().map(|e| e.tokens).sum();
     let planned = entries.iter().filter(|e| e.planned).count();
-    text.push_str(&format!("  planner's own plan used in {planned}/{n}; {tokens} tokens in all\n"));
-    let v = json!({"engine": engine, "autonomous": ok, "projects": n, "rate": pct(ok, n), "tiers": tiers, "tokens": tokens});
+    // Tokens per finished project: what one merged change costs, every
+    // attempt and every task of the project counted (T19).
+    let per = tokens.checked_div(ok as u64);
+    let each = per.map_or(String::from("none finished"), |p| format!("{p} per finished project"));
+    text.push_str(&format!(
+        "  planner's own plan used in {planned}/{n}; {tokens} tokens in all, {each}\n"
+    ));
+    let v = json!({"engine": engine, "autonomous": ok, "projects": n, "rate": pct(ok, n), "tiers": tiers, "tokens": tokens, "tokens_per_finished": per});
     (v, text)
 }
 
