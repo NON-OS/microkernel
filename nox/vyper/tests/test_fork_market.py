@@ -110,7 +110,7 @@ def test_a_listing_is_bought_and_paid_on_a_mainnet_fork(final):
     me = boa.env.generate_address("deployer")
     cfg = {
         "deployer": str(me), "nonce": boa.env.evm.vm.state.get_nonce(bytes.fromhex(str(me)[2:])),
-        "token": NOX,
+        "token": NOX, "token_final_required": final,
         "treasury": str(boa.env.generate_address("treasury")),
         "team": str(boa.env.generate_address("team")),
         "enrol_roots": [k.levels[-1][0].hex()],

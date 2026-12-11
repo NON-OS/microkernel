@@ -25,7 +25,12 @@ nonce, it:
 The token must have 18 decimals and a total supply below 2**61 * 10**9 base
 units, the records of the bound NOX Shield need (values in units of 10**9, each
 below 2**61). $NOX supply, about 795.46 million NOX, is about 2.9 times
-below it, and the final $NOX implementation cannot mint.
+below it, and the final $NOX implementation cannot mint. On mainnet the
+plan also requires $NOX to run its final implementation (noxVersion
+"NONOS_NOX_FINAL": no upgrade, blacklist or pause), since the set
+holdings are only as safe as the powers of the token allow; a configuration may
+waive this only with "token_final_required": false, which the fork test of
+the live token sets of the today.
 
 `plan(config)` returns the transactions and the runtime code hash of each
 contract; `self_check(plan)` checks a deployment against it: each address
@@ -52,6 +57,7 @@ ORDER = ["NoxV4Openings", "NoxV4Verifier", "NoxQuoteCheck",
          "NoxMachineBond", "NoxWorkSettlement", "NoxJury", "NoxReleaseRegistry"]
 NOX_MAINNET = "0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA"
 SUPPLY_BOUND = 2**61 * 10**9
+FINAL_VERSION = "NONOS_NOX_FINAL"
 
 
 def compiled(name, fmt):
@@ -138,7 +144,7 @@ def plan(cfg):
     out = {"deployer": me, "genesis_releases": ["0x" + g.hex() for g in genesis],
            "transactions": txs, "runtime_hashes": runtime, "config": cfg}
     if boa.env.evm.get_code(Address(token)):
-        token_ok(token)
+        token_ok(token, cfg.get("token_final_required", True))
     with boa.env.anchor():
         boa.env.evm.vm.state.set_nonce(bytes.fromhex(me[2:]), n)
         for tx in txs:
@@ -156,16 +162,20 @@ def _at(name, address):
     return ABIContractFactory.from_abi_dict(abi, name=name).at(address)
 
 
-def token_ok(token):
-    """The token the set will hold: 18 decimals and a supply under the bound."""
+def token_ok(token, final_required=True):
+    """The token the set will hold: 18 decimals, a supply under the bound,
+    and, for mainnet $NOX, its final implementation."""
     from boa.contracts.abi.abi_contract import ABIContractFactory
     erc20 = [{"type": "function", "name": n, "inputs": [], "stateMutability": "view",
-              "outputs": [{"type": t, "name": ""}]} for n, t in (("decimals", "uint8"), ("totalSupply", "uint256"))]
+              "outputs": [{"type": t, "name": ""}]}
+             for n, t in (("decimals", "uint8"), ("totalSupply", "uint256"), ("noxVersion", "string"))]
     t = ABIContractFactory.from_abi_dict(erc20, name="NOX").at(token)
     if t.decimals() != 18:
         raise SystemExit(f"{token}: {t.decimals()} decimals, the set needs 18")
     if t.totalSupply() >= SUPPLY_BOUND:
         raise SystemExit(f"{token}: supply {t.totalSupply()} is not below {SUPPLY_BOUND}")
+    if final_required and token.lower() == NOX_MAINNET.lower() and t.noxVersion() != FINAL_VERSION:
+        raise SystemExit(f"{token} runs {t.noxVersion()}, not {FINAL_VERSION}: upgrade it before the set")
     return t
 
 
@@ -183,7 +193,7 @@ def self_check(p):
     v, b = _at("NoxV4Verifier", a["NoxV4Verifier"]), _at("NoxMachineBond", a["NoxMachineBond"])
     s, j = _at("NoxWorkSettlement", a["NoxWorkSettlement"]), _at("NoxJury", a["NoxJury"])
     r = _at("NoxReleaseRegistry", a["NoxReleaseRegistry"])
-    t = token_ok(c["token"])
+    t = token_ok(c["token"], c.get("token_final_required", True))
     eq = lambda x, y: str(x).lower() == str(y).lower()
     checks = [
         ("verifier openings", eq(v.openings(), a["NoxV4Openings"])),
