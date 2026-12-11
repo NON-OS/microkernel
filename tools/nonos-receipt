@@ -105,7 +105,7 @@ def embedded(result, arts):
 
 
 def enforcement(result, cfg, arts):
-    """The profile's promises, held to the kernel's bytes."""
+    """The promises of the profile, held to the bytes of the kernel."""
     catalogue = {e["slug"]: e for e in json.loads((result / "capsules/catalogue.json").read_text())}
     inside = embedded(result, arts)
     taken = set(cfg.get("taken_out") or [])
@@ -229,7 +229,7 @@ def main():
     verdict, rows = ("not written: --show-only", []) if a.show_only else record(r, a.receipts, a.root, a.base)
     show(r, verdict, rows)
     if r["enforced"]["holds"] is False:
-        sys.exit("the kernel does not keep the profile's promises; see above")
+        sys.exit("the kernel does not keep the promises of the profile; see above")
     if verdict.startswith("NOT REPRODUCED"):
         sys.exit(1)
 
