@@ -25,6 +25,7 @@ import collections
 import re
 
 from .attempts import attempts, notes as note_lines, stray_escapes
+from .base import base_failures
 from .dropped import DROPPED
 from .rules import ATTACKS, BOOTS, ROWS
 
@@ -54,6 +55,7 @@ def judge(logs, boots=None):
     bad = [] if any(l.strip() for l in logs) else ["the log is empty: no boot's serial line was read"]
     bad += [f"{a.name}: ESCAPED: {a.how}" for a in found if a.verdict == "ESCAPED"]
     bad += [f"a line says ESCAPED or is no verdict: {l[:160]}" for log in logs for l in stray_escapes(log)]
+    bad += [f"the base system did not come up: {l}" for log in logs for l in base_failures(log)]
     for name in expected:
         if name not in seen:
             bad.append(f"{name}: never attempted")
