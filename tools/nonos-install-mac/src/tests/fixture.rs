@@ -423,9 +423,10 @@ impl Mac for Recorded {
                 self.vols.iter().find(|v| v.0 == *dev).map(info_of)
             }
             ("diskutil", ["apfs", "list", "-plist"]) => {
-                let store = self.store.as_deref().and_then(|s| {
-                    self.parts.iter().find(|p| p.device == s).map(|p| (s, p.size))
-                });
+                let store = self
+                    .store
+                    .as_deref()
+                    .and_then(|s| self.parts.iter().find(|p| p.device == s).map(|p| (s, p.size)));
                 let list = apfs_list(&self.vols, self.free, store);
                 Some(match self.volume_flag {
                     Some((dev, key)) => set_in(&list, "DeviceIdentifier", dev, key, true),
