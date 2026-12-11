@@ -30,13 +30,15 @@ use nonos_linux_guests::{
 
 fn main() -> ExitCode {
     let mut broken = false;
+    // The attacks first (attack_line.rs: native, bounds, fs, proc,
+    // separation), so a lane that runs short of time still has their lines.
     for (guest, scan) in [
-        ("fingerprint", fp_probe::scan as fn(&mut Report)),
-        ("native", native_probe::scan),
+        ("native", native_probe::scan as fn(&mut Report)),
         ("bounds", bounds_probe::scan),
         ("fs", fs_probe::scan),
         ("proc", proc_self),
         ("separation", sep_probe::scan),
+        ("fingerprint", fp_probe::scan),
         ("exec", exec_probe::scan),
         ("dynamic", dyn_probe::scan),
         ("state", state_probe::scan),
