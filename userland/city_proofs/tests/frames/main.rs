@@ -24,6 +24,7 @@ mod bounds;
 mod egress;
 mod grade;
 mod neon;
+mod present;
 #[path = "../../../demo_screen_proofs/tests/screens/png.rs"]
 mod png;
 mod recorder;

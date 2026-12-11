@@ -30,11 +30,23 @@ impl Neon {
         k: usize,
     ) {
         let k = k.max(1);
-        for y in oy..(oy + self.g.h * k).min(h) {
-            let src = &self.out[(y - oy) / k * self.g.w..][..self.g.w];
-            let Some(dst) = px.get_mut(y * stride..y * stride + w) else { return };
-            for x in ox..(ox + self.g.w * k).min(w) {
-                dst[x] = src[(x - ox) / k];
+        let (x_end, y_end) = ((ox + self.g.w * k).min(w), (oy + self.g.h * k).min(h));
+        if x_end <= ox {
+            return;
+        }
+        // Each picture row is widened once, then that screen row is copied to
+        // the k - 1 rows under it: no division a pixel, one copy a row.
+        for (row, src) in self.out.chunks_exact(self.g.w).enumerate() {
+            let top = oy + row * k;
+            if top >= y_end {
+                break;
+            }
+            let Some(dst) = px.get_mut(top * stride + ox..top * stride + x_end) else { return };
+            for (i, cell) in dst.chunks_mut(k).enumerate() {
+                cell.fill(src[i]);
+            }
+            for y in top + 1..(top + k).min(y_end) {
+                px.copy_within(top * stride + ox..top * stride + x_end, y * stride + ox);
             }
         }
     }
