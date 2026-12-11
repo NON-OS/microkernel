@@ -511,7 +511,7 @@ let
   # each case with; stdenvNoCC has neither.
   libcxxTest = pkgs.stdenvNoCC.mkDerivation {
     name = "nonos-upstream-libcxx-test";
-    src = src.paths [ "userland/nonos_musl" "userland/nonos_libcxx" "tools/nonos_libcxx_tests" ];
+    src = src.paths [ "userland/nonos_musl" "userland/nonos_libcxx" "tools/nonos_libcxx_tests" "tools/nonos-native-check" "tools/nonos_native_check" ];
     nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.binutils pins.cmake pkgs.ninja pkgs.gnumake pins.python ];
     dontConfigure = true;
     dontFixup = true;

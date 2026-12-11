@@ -36,9 +36,41 @@ libc++ 21 does: the dev shell clang 21 is.
 Every program `nonos-c++` links is a static PIE whose only relocations are
 relative, as the loader of the kernel applies them.
 
+## Native, checked
+
+The runtime reaches the kernel only through the C library. `build.sh` ends
+by holding `libc++.a`, `libc++abi.a`, `libc++experimental.a` and
+`libunwind.a` to `tools/nonos-native-check objects`: an archive member with
+a trap of its own (`svc` on aarch64; `syscall`, `sysenter` or `int` on
+x86_64, where the kernel keeps a user-callable gate at vector 0x80; read
+with `llvm-objdump`) stops the build and removes the archives.
+
+```
+userland/nonos_libcxx/test/check-native.sh                                    # x86_64
+userland/nonos_libcxx/test/check-native.sh target/nonos_libcxx-aarch64 aarch64
+```
+
+checks the archives again, links `test/native/program.cc` (streams, a
+thread, an atomic wait, the clock, an exception) and holds it to
+`tools/nonos-native-check program`: a static PIE for the machine, no
+loader, only `R_X86_64_RELATIVE` or `R_AARCH64_RELATIVE` relocations, every
+trap in a function of the C library. A name does not make a function one of
+the C library: each function that traps is compared, instruction for
+instruction, with the function of that name in `libc.a` or the start files
+(`tools/nonos_native_check/traps.awk`), and before any program is taken the
+check must refuse `tools/nonos_native_check/traps.c`, whose functions trap
+under a name of their own, under a public name of the library, under the
+name of a file-local function of it, and on x86_64 through `int $0x80` and
+`sysenter`. `test/native/trap.cc`, which traps by itself, must be refused
+as an object and as a program. `test/build-libcxx-test.sh` holds the test
+program it links to the same check before it writes it. Nothing is run, so
+the check is the same for both machines; the build machine runs no aarch64
+program. `make nonos-mk-native-check` runs the check of every runtime that
+is built, for both machines.
+
 ## libc++'s own tests
 
-`test/build-libcxx-test.sh LIBCXX OUT` builds libc++'s tests (`libcxx/test/std` of the same
+`test/build-libcxx-test.sh LIBCXX OUT [arch]` builds the tests of libc++ (`libcxx/test/std` of the same
 release, under `$OUT/src/libcxx` once `build.sh` has run) as one program, `OUT/libcxx-test`, as
 `userland/nonos_musl/test/build-libc-test.sh` builds libc-test, and around the same runner:
 `RUN`/`PASS`/`FAIL`/`CRASH`/`SKIP`/`TIMEOUT` lines, a `SUMMARY`, and `libcxx-test resume` after
@@ -61,6 +93,9 @@ a test that ends the process.
   use module sources installed beside the matching runtime. Set `TEST_MODULES` to that
   directory when the baseline runtime lives elsewhere. `ONLY`, a regular expression over the names,
   builds one part (`std/containers`, `std/strings`, ...); `JOBS` compiles in parallel.
+- For aarch64 the defaults are the compilers in `target/nonos_libcxx-aarch64` and
+  `target/nonos_musl-aarch64`, and the symbols are renamed with `llvm-nm` and `llvm-objcopy`.
+  `userland/capsule_libcxx_test` builds for the machine `NONOS_USER_TARGET` names.
 - `cd tools && python3 -m nonos_libc_compare --suite libcxx-test LINUX_LOG NONOS_LOG` holds a
   booted run against the baseline test by test. Keep every Linux batch through the final
   `SUMMARY` so each verdict is present in the reference log.

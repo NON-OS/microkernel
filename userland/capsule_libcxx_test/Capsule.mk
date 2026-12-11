@@ -27,7 +27,13 @@ CAPSULE_REQUIRED_CAPS      := 0x59
 CAPSULE_OPTIONAL_CAPS      := 0x100
 CAPSULE_CAPS_CEILING       := 0x159
 CAPSULE_FEATURE            := nonos-capsule-libcxx-test
-LIBCXX_TEST_OUT            := target/upstream-libcxx-test
+# Built for the machine the user target names, as capsule_zig_test is: the
+# C library, libc++ and the program each in a directory of its own.
+LIBCXX_TEST_ARCH           := $(firstword $(subst -, ,$(or $(NONOS_USER_TARGET),x86_64-nonos-user)))
+LIBCXX_TEST_SUFFIX         := $(if $(filter x86_64,$(LIBCXX_TEST_ARCH)),,-$(LIBCXX_TEST_ARCH))
+LIBCXX_TEST_OUT            := target/upstream-libcxx-test$(LIBCXX_TEST_SUFFIX)
+LIBCXX_TEST_LIB            := target/nonos_libcxx$(LIBCXX_TEST_SUFFIX)
+LIBCXX_TEST_MUSL           := target/nonos_musl$(LIBCXX_TEST_SUFFIX)
 CAPSULE_PREBUILT_BIN       := $(LIBCXX_TEST_OUT)/bin/libcxx-test
 CAPSULE_METADATA           := libc++ std/containers tests, libc++ on the NONOS C library
 
@@ -37,9 +43,10 @@ include nonos-mk/capsule.mk
 # The make build of the binary the Nix build makes in capsules.nix: the C
 # library, libc++ on it (userland/nonos_libcxx/build.sh fetches and checks the
 # pinned LLVM tarball), then the std/containers tests as one program.
-$(LIBCXX_TEST_OUT)/bin/libcxx-test: target/nonos_musl/nonos-cc userland/nonos_libcxx/build.sh \
+$(LIBCXX_TEST_OUT)/bin/libcxx-test: $(LIBCXX_TEST_MUSL)/nonos-cc userland/nonos_libcxx/build.sh \
 		$(wildcard userland/nonos_libcxx/test/* userland/nonos_musl/test/runner*)
-	userland/nonos_libcxx/build.sh target/nonos_libcxx x86_64
-	ONLY=std/containers userland/nonos_libcxx/test/build-libcxx-test.sh \
-		target/nonos_libcxx/src/libcxx $(LIBCXX_TEST_OUT)/build
+	NONOS_SYSROOT=$(LIBCXX_TEST_MUSL)/sysroot userland/nonos_libcxx/build.sh $(LIBCXX_TEST_LIB) $(LIBCXX_TEST_ARCH)
+	ONLY=std/containers TEST_CXX=$(LIBCXX_TEST_LIB)/nonos-c++ TEST_CC=$(LIBCXX_TEST_MUSL)/nonos-cc \
+		userland/nonos_libcxx/test/build-libcxx-test.sh \
+		$(LIBCXX_TEST_LIB)/src/libcxx $(LIBCXX_TEST_OUT)/build $(LIBCXX_TEST_ARCH)
 	mkdir -p $(@D) && cp $(LIBCXX_TEST_OUT)/build/libcxx-test $@
