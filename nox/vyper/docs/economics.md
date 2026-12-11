@@ -6,25 +6,23 @@ number on this page can change after deployment: none has a setter.
 
 ## Supply
 
-The supply of NOX v2 is the total supply of the old token at the snapshot block. All
-of it is created once, to `NoxClaim`, and is never minted or burned again.
-The supply must be below `2^61 · 10^9` base units: at 18 decimals, about
-2.3 billion NOX. `NoxToken` refuses any larger supply at construction.
+The set holds $NOX, the existing token at
+`0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA`, and deploys no token of its
+own: holders claim nothing and keep the token they have. After its final
+upgrade $NOX has no mint, no upgrade, no blacklist and no pause, so its
+supply can only fall, by burns.
 
-The supply of the old token today fits with room to spare. `totalSupply()` of
-`0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA` at Ethereum mainnet block
-26,571,166 is 795,461,437,198,953,677,663,408,004 base units with 18
-decimals: about 795.46 million NOX. In units of 10^9 base units that is
-a 60-bit number, and the bound is about 2.9 times the supply. The figure
-that counts is the supply at the snapshot block. The Safe of the old token can
-change it before then, and the snapshot tool and `NoxToken` refuse it if
-it reaches the bound.
-Each snapshot holder claims their own balance once. What is never claimed
-stays in the claim contract permanently: there is no sweep. v2 credited to
-a contract (an AMM pair, a burn address, a bridge) can be claimed only to
-that contract, so part of the supply may never circulate. The snapshot
-tool lists each such holder for the deployer. The supply of
-v2 in circulation is therefore the amount claimed so far.
+NOX Shield needs the supply below `2^61 · 10^9` base units: at 18
+decimals, about 2.3 billion NOX. `totalSupply()` at Ethereum mainnet block
+26,571,166 is 795,461,437,198,953,677,663,408,004 base units, about 795.46
+million NOX: in units of 10^9 base units a 60-bit number, about 2.9 times
+below the bound. `tools/deploy_plan.py` reads the decimals and the supply
+before it plans and again in its self-check, and refuses a token that
+breaks either.
+
+Payments into the set are wallet-to-contract transfers, which $NOX never
+taxes (its tax applies only to the listed Uniswap V2 pair), so a payment
+arrives whole; `nox_flow.vy` refuses one that does not.
 
 ## Fees on work
 

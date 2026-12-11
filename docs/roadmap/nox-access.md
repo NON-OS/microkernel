@@ -36,19 +36,15 @@ is open (row E-12 in `docs/release/0.9.4/privacy.md`).
 
 ## What it relies on
 
-- NOX is a plain fixed-supply ERC-20. The NOX token deployed today
-  (`0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA`, `abi/NOX_WORK_V1.md`
-  section 2) is not one: a 3-of-5 Safe holds its transfer fee, blacklist,
-  pause and emergency stop, and can upgrade the token (THREAT-MODEL-FUNDS
-  X15). So the set is built on NOX v2 (`nox/vyper/src/NoxToken.vy`), a
-  plain ERC-20 with no admin. Its whole supply is the old token total
-  supply at one snapshot block, and `NoxClaim.vy` pays each old holder its
-  balance at that block once, by Merkle proof. A one-for-one exchange was
-  not used: an upgrade able to mint old NOX or move others' balances would
-  have drained v2 through it. Nothing done to the old token after the
-  snapshot, a mint, an upgrade, a pause or a blacklist, reaches v2
-  (`formal/Formal/Nox/Token.lean`). Whether to deploy v2 is the deployer
-  decision.
+- The set holds $NOX (`0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA`) and
+  deploys no token of its own. Today a 3-of-5 Safe holds the token
+  transfer fee, blacklist, pause and emergency stop, and can upgrade it
+  (THREAT-MODEL-FUNDS X15). The set is therefore deployed only after the
+  the final upgrade of token, which removes every one of those powers except
+  lowering the tax and ends every upgrade path; `nox/vyper/tools/deploy_plan.py`
+  refuses mainnet $NOX until `noxVersion()` reports that implementation.
+  An earlier design moved holders to a new token by balance snapshot; it
+  was retired so that holders keep one token and claim nothing.
 - The genesis releases named at deployment are trusted for their first 180
   days.
 - A party share of jury seats is its share of drawn bond, bounded by the

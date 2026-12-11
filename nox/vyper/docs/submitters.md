@@ -29,7 +29,6 @@ address from the endpoint. It does not hide anything above from the chain.
 
 | Role | Call | Made public beyond the sender |
 |---|---|---|
-| holder | `NoxClaim.claim` | the address, its snapshot balance and that it claimed; anyone may submit the call, so the claiming address need not be the one that pays gas |
 | holder | `transfer`, `approve` | sender, receiver or spender, amount |
 | buyer | `buy`, `buyEscrowed`, `confirm`, channel `open`, `topUp`, `close` | the listing bought, price, escrow choice, payee, deposit, expiry; for a channel, each settled cumulative total |
 | creator | listing through its machine | kind, price model, price, payout address, content and claim hashes |

@@ -67,8 +67,8 @@ targets are set by this table.
 
 ## End to end on a local node
 
-`tests/test_shield_fork.py` spawns anvil (Prague) on localhost, deploys NOX
-v2 at its real snapshot supply and the pool, and sends signed transactions
+`tests/test_shield_fork.py` spawns anvil (Prague) on localhost, deploys a
+plain ERC-20 with $NOX supply and the pool, and sends signed transactions
 over JSON-RPC. A fresh pool (every ring slot new), the stand-in verifier, a
 32-byte proof:
 

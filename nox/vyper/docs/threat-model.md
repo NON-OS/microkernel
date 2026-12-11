@@ -12,27 +12,17 @@ public release.
 
 | Assumption | Why it is needed | What bounds it |
 |---|---|---|
-| NOX v2 is a plain fixed-supply ERC-20, claimed by balance snapshot | the old NOX token 3-of-5 Safe holds a fee, a blacklist, a pause and an emergency stop, and can upgrade it; a bond holding that token could be frozen or drained | v2 has no function beyond the three ERC-20 calls; nothing done to the old token after the snapshot block reaches v2 (`Token.lean`) |
-| The snapshot root is the balances of the old token at the stated block | the holders of v2 are whoever the root names | anyone can recompute the root from chain data with `tools/snapshot_root.py`; it refuses balances that miss the total supply |
-| The snapshot block is chosen after a public announcement | a block known in advance lets a holder arrange balances for it | a deployer decision, stated before deployment |
+| $NOX runs its final implementation before the set is deployed | the bond and the settlement hold $NOX; while the token can be upgraded, blacklisted or paused, its Safe could freeze or drain what the set holds | `tools/deploy_plan.py` refuses to plan on mainnet $NOX unless `noxVersion()` is `NONOS_NOX_FINAL`, whose only power is lowering the tax; the self-check reads it again after deployment |
+| A transfer between an account and the set moves exactly the amount asked | the ledger counts what it receives | $NOX taxes only its listed Uniswap V2 pair; `nox_flow.vy` refuses any pull or send that does not move the exact amount, so a payout to that pair address is refused rather than short |
 | The genesis releases are what their published PCR values say | the first machines need a release to bond on before any release is attested | at most four, named at deployment, accepted for 180 days only; after that only releases the registry reports reproduced count |
 | The TPM enrolment roots name genuine TPMs | the bond counts machines by TPM | up to four roots, fixed at deployment; one TPM is one machine |
 | The TPM signs only what the kernel measured | a quote is evidence of the kernel and capsules that ran | a TPM that can be made to sign arbitrary PCR values defeats attestation for that machine; its bond is what is at stake |
 | Jury seats follow drawn bond | a jury of five decides disputes and challenges | seats are weighted by warmed bond, bounded by the cap and by the enrolled TPMs; bond added within 7 days of a draw buys no seat |
 | The STARK verifier releases no funds below 100 provable bits | the v4 verifier gives 78, the round errors summed | `RELEASES_FUNDS` is derived from the constants and is False; no contract moves funds on its answer |
 
-**Balances held by contracts.** the v2 of a contract is claimable only to that
-the address of the contract. For an AMM pair, a burn or dead address, or a
-contract that cannot call `claim` and move v2, that v2 stays locked
-permanently. The same applies to the old token Safe, bridges and
-exchange wallets, whose v2 reaches their users only if the contract
-controllers act. How each class is treated is a deployer decision, stated
-before deployment. `tools/snapshot_root.py` requires the deployer to name
-every holder with code and lists each one with its balance, largest first.
-
-**The old token upgrade powers.** The NOX v2 switch rests on the old
-token Safe being able to upgrade it. This was confirmed at mainnet block
-26,571,166 by `tools/check_old_token.sh`:
+**$NOX upgrade powers.** Until its final upgrade, $NOX Safe can
+upgrade it. This was confirmed at mainnet block 26,571,166 by
+`tools/check_old_token.sh`:
 
 - The token (`noxVersion()` is `NONOS_NOX_MAINNET_V3_1`) is an ERC-1967
   UUPS proxy (OpenZeppelin 5.0.0) over implementation `0x9bf9…fb3c`.
@@ -41,11 +31,13 @@ token Safe being able to upgrade it. This was confirmed at mainnet block
 - On a local fork, `upgradeToAndCall` from any other address reverts with
   `AccessControlUnauthorizedAccount`, and from the Safe it succeeds.
 
-So the Safe can replace the code of the token at any time. Anyone can rerun
-the script at a later block.
+So the Safe can replace the code of the token until the final upgrade, which
+ends every upgrade path; the set is deployed only after it. Anyone can
+rerun the script at a later block.
 
-**Supply bound.** `NoxToken` refuses a supply of `2^61 · 10^9` base units
-or more (`MAX_SUPPLY`), and the snapshot tool refuses the same. A shielded
+**Supply bound.** `tools/deploy_plan.py` refuses a token whose supply is
+`2^61 · 10^9` base units or more; $NOX is about 2.9 times below it and,
+after the final upgrade, can only fall. A shielded
 note, counted in units of 10^9 base units and range-checked below 2^61,
 therefore holds the whole supply, and six such values sum below the field
 modulus.

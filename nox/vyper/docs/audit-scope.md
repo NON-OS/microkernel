@@ -12,7 +12,6 @@ Every file in `nox/vyper/src`, compiled with the Vyper release pinned in
 
 | Area | Files | Lines |
 |---|---|---|
-| token and claim | `NoxToken.vy`, `NoxClaim.vy` | 143 |
 | STARK verifier | `NoxV4Verifier.vy`, `NoxV4Openings.vy`, `v4_*.vy` | 1,170 |
 | quote check | `NoxQuoteCheck.vy`, `bond_tpm.vy`, `bond_blake3.vy` | 350 |
 | machine bond | `NoxMachineBond.vy`, `bond_state.vy`, `bond_admit.vy`, `bond_exit.vy`, `bond_slash.vy`, `bond_reward.vy`, `bond_draw.vy` | 1,037 |
@@ -23,10 +22,10 @@ Every file in `nox/vyper/src`, compiled with the Vyper release pinned in
 
 Also in scope:
 
-- `tools/deploy_plan.py`, which builds the nine deployment transactions
-  and the read-only self-check the deployer runs afterwards;
-- `tools/snapshot_root.py`, which builds the claim root from the old
-  the balances of token.
+- `tools/deploy_plan.py`, which builds the seven deployment transactions,
+  checks the token ($NOX: 18 decimals, the supply bound, its final
+  implementation) and the read-only self-check the deployer runs
+  afterwards.
 
 ## Questions for the auditors
 
@@ -69,7 +68,9 @@ Also in scope:
 ## Out of scope
 
 - The Solidity reference in `nox/package/contracts`.
-- The old NOX token, except for the snapshot it supplies.
+- The $NOX token itself (its final implementation is reviewed with its own
+  proofs), except for the three properties the set relies on, listed in
+  `specification.md`.
 - The kernel, the TPM firmware, the Rust prover and verifier, and the
   wallet. The encoders of the wallet are held to the compiled ABI by
   `tests/test_bond_calls.py`.

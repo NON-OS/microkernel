@@ -5,8 +5,9 @@ operator, juror or challenger sends to the NOX contracts.
 `tests/test_gas_table.py` measured each figure on the contracts as
 deployed together, in one scenario that registers ten machines, attests a
 release, sells and escrows a listing, runs a pay-per-use channel, judges a
-bounty with a jury, challenges a release, slashes a machine, exits another,
-and claims and moves NOX v2.
+bounty with a jury, challenges a release, slashes a machine and exits
+another. Token transfers inside these calls are those of a plain ERC-20
+(the test token); on $NOX each costs more.
 
 Each call is measured as its own transaction: earlier writes are committed
 first, so a slot first write costs what it does on chain (EIP-2200), and

@@ -83,8 +83,6 @@ rather than spend that margin.
 | `src/NoxMachineBond.vy`, `src/bond_state.vy`, `src/bond_admit.vy`, `src/bond_exit.vy`, `src/bond_slash.vy` | the machine bond (E-1): one TPM, one machine, registered with a quote signed by a P-256 attestation key enrolled under roots fixed at deployment, answering a challenge bound to a recent block, this chain, this bond, the machine and its operator, folded by BLAKE3 with the capsule registry root, the release set and the DMA posture as a NØNOS kernel folds them (`src/security/attest_doc/binding.rs`, nonos.attest.bind.v4), refused unless device DMA is confined (a known IOMMU, 1 to 4, enforcing, no unconfined grant and no device left in an identity domain, the definition of the kernel) by `NoxQuoteCheck` at a pinned code hash, the posture recorded in an event, while running a release the registry reports reproduced, a release being the measured image with the set of capsules it runs (`release_set.rs`), so a capsule missing, extra or changed is another release; exit in 21 days; equivocation and contradiction provable by anyone from EIP-712 statements; slashes by lockers only, forfeits by the jury only; no owner, pause, release admin or setter, the cap doubling yearly by time alone; up to four genesis releases named at deployment count, with no anchor, for 180 days only, so the first machines can bond and attest the releases after them. NOX must be a plain fixed-supply ERC-20: `solvent()` says whether the balance of the bond covers bonds, credits, reserved and carried, and no new bond is taken when it does not. 17,655 bytes deployed |
 | `src/bond_blake3.vy` | BLAKE3 of one chunk (up to 1024 bytes), G written out on sixteen local words: its gas measured on the kernel 126-byte v4 binding |
 | `src/NoxQuoteCheck.vy` | the quote check of the bond as its own stateless contract: the DMA judgment, the BLAKE3 binding and the TPM quote and P-256 check; the bond takes only this code, by its pinned hash (`QUOTE_CHECK_CODEHASH`). 7,984 bytes |
-| `src/NoxToken.vy` | NOX v2: a plain ERC-20 whose whole supply, the total supply of the old token at the snapshot block, is created once to NoxClaim; no mint, burn, owner, pause, blacklist, fee or upgrade |
-| `src/NoxClaim.vy` | NOX v2 for old holders by balance snapshot: a Merkle root of every old balance at one block, each address paid its balance once, to itself, by proof; unclaimed v2 stays forever; nothing done to the old token after the snapshot reaches v2 (`formal/Formal/Nox/Token.lean`). `tools/snapshot_root.py` builds the root and refuses balances that do not sum to the supply |
 | `src/INoxMachineBond.vyi` | the bond functions the settlement calls |
 | `src/NoxWorkSettlement.vy` | the settlement contract: the modules above, initialised once |
 | `tools/gen_bytecode.py` | writes the bytecode of the symbolic suite from the pinned compiler; `--check` in CI |
@@ -131,10 +129,9 @@ The deployer alone deploys; this repository never sends a transaction.
 configuration. The configuration gives:
 
 - the deployer address and next nonce;
-- the snapshot built by `tools/snapshot_root.py` from the old token
-  balances at one block, announced in advance, with every holder that has
-  code named (the tool lists them with their balances), and NOX v2 name, symbol and decimals, which must
-  be that of the old token;
+- the token: $NOX, `0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA` on mainnet,
+  which the plan reads for 18 decimals and a supply below 2^61 · 10^9 base
+  units (NOX Shield record bound). The set deploys no token of its own;
 - the treasury and team addresses;
 - the TPM enrolment roots;
 - each genesis release published PCR selection hash and PCR digest;
@@ -149,17 +146,16 @@ The tool works in four steps:
    SHA-256 of the PCR selection and the PCR digest, which anyone can
    recompute from the published image.
 3. It predicts every address from the nonces of the deployer and builds the
-   nine transactions in order: NOX v2 (its whole supply, those of the snapshot,
-   to the claim predicted address), the claim, openings, verifier, quote check, bond,
-   settlement, jury and registry, the set using NOX v2.
+   seven transactions in order: openings, verifier, quote check, bond,
+   settlement, jury and registry, the bond and settlement holding $NOX.
 4. It sends them in a local EVM and runs the self-check.
 
-The deployer sends the nine transactions as planned, from that address
+The deployer sends the seven transactions as planned, from that address
 and those nonces, and then runs `deploy_plan.self_check(PLAN)` read-only
 against the chain. It confirms that each address holds the planned runtime
 code, followed only by its immutable data. It also reads back every
-pairing and parameter: 27 checks, the supply of v2, the claim root and block among them, with the verifier `RELEASES_FUNDS`
-False among them. A nonce spent elsewhere first, or other code at a
+pairing and parameter: 23 checks, the token decimals and supply bound
+and the verifier `RELEASES_FUNDS` False among them. A nonce spent elsewhere first, or other code at a
 planned address, fails it (`tests/test_deploy_plan.py`, local EVM only).
 
 ## Symbolic checks
@@ -257,8 +253,7 @@ not yet run on GitHub.
 | `test_nox_access.py` | what NOX unlocks, on the four contracts as deployed (`docs/roadmap/nox-access.md`), each path ending in tokens withdrawn: a bonded machine share of the slash of another; a paid install with the fee split and an escrowed purchase confirmed; a bounty claimed by two machines, judged by the real jury and paid, its jurors paid | |
 | `test_anvil_quote.py` | run only with `NOX_ANVIL_RPC` set to a local anvil: the compiled NoxQuoteCheck deployed there and checked on the P256VERIFY of the node. With `--hardfork osaka` (EIP-7951) a quote signed by the attestation key passes and the same quote with its signature, challenge, release or posture changed is refused; with `--hardfork prague`, which has no P256VERIFY, the signed quote is refused, so a chain without the precompile admits no machine | |
 | `test_gas_table.py` | the gas of all 35 calls users, operators, jurors and challengers send, in one scenario on the set deployed together, each measured as its own transaction (earlier writes committed, warm sets emptied, the refund capped as EIP-3529 caps it), equal to the table in `docs/gas.md`; any change that moves a figure fails until the table is regenerated with `NOX_WRITE_GAS=1` | |
-| `test_fork_market.py` | run only with `NOX_FORK_RPC` set: on a fork of Ethereum mainnet (block 26,571,166 by default), the nine contracts deployed as `tools/deploy_plan.py` plans them and its 27 self-checks passed; NOX v2 at the real total supply of the old token, claimed by two holders; a machine registered and warmed, a paid listing bought and the seller paid the price less the fee. The P-256 check runs on the EIP-7951 stand-in, since the Python EVM has no P256VERIFY | |
-| `test_token.py` | NOX v2 has only transfer, transferFrom and approve; the claim must hold the whole supply; each holder claims its balance once, to itself, whoever submits; another amount, another address or a second claim is refused; the snapshot tool refuses balances that miss the supply or name an address twice; 40 fuzzed runs of 30 claims and transfers keep the supply fixed and paid plus held equal to it | |
+| `test_fork_market.py` | run only with `NOX_FORK_RPC` set (and `NOX_FORK_BLOCK`, a block the RPC still serves): on a fork of Ethereum mainnet, the seven contracts deployed on live $NOX as `tools/deploy_plan.py` plans them and its 23 self-checks passed; a buyer paid real $NOX from a holder; a machine registered and warmed, a paid listing bought, the payment arriving whole and the seller paid the price less the fee. With `NOX_FINAL_BIN`, the fork is first upgraded to the token final implementation and the run repeats. The P-256 check runs on the EIP-7951 stand-in, since the Python EVM has no P256VERIFY | |
 | `test_deploy_privilege.py` | `formal/Formal/Nox/Deploy.lean` tables held to the compiled code: each contract state-changing ABI exactly, every edge joining real functions, every paired function refusing an ordinary account with its own reason on the deployed set | |
 | `test_reentrancy_check.py` | the reentrancy check passes `src/` and finds unguarded external calls directly, through an internal function and through a module | |
 | `test_differential_jury.py` | 80 fuzzed cases of a contested delivery, a score challenge or a bounty, judged by NoxJury and by the reference pair on the same votes by seat and the same reveals: the verdict, the credit of every party, the order, listing and bounty states, the bond of the losing machine and held funds agree. Covered: contests upheld, refunded with a slash and refunded after a failed jury; score challenges lost, upheld and failed; bounties won, unmet and void. Jurors differ (each seed binds the address of its jury) and are not compared | `majority_decides` |
