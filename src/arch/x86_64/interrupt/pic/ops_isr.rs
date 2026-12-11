@@ -18,6 +18,8 @@ use super::constants::*;
 use super::io::{inb, outb};
 
 pub fn read_irr() -> (u8, u8) {
+    // SAFETY: OCW3 selects which register the command port reads back; the
+    // reads change no interrupt state and no memory.
     unsafe {
         outb(PIC1_CMD, OCW3_READ_IRR);
         outb(PIC2_CMD, OCW3_READ_IRR);
@@ -30,6 +32,7 @@ pub fn read_isr() -> (u8, u8) {
 }
 
 pub(crate) fn read_isr_internal() -> (u8, u8) {
+    // SAFETY: as read_irr, selecting the in-service register.
     unsafe {
         outb(PIC1_CMD, OCW3_READ_ISR);
         outb(PIC2_CMD, OCW3_READ_ISR);

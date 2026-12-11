@@ -68,6 +68,9 @@ unsafe fn write() {
     // SAFETY: WBINVD and WRMSR at ring 0 touch the caches of only this CPU and
     // its PAT; the value keeps entries 0, 2 and 3 as reset left them.
     unsafe { core::arch::asm!("wbinvd", options(nostack, preserves_flags)) };
-    wrmsr(IA32_PAT, with_wc(rdmsr(IA32_PAT)));
+    // SAFETY: as above: this CPU has the PAT (the fn contract), and only
+    // entry WC_INDEX changes; the MMIO mapper selects that entry only once
+    // wc_ready() says every CPU has been given it.
+    unsafe { wrmsr(IA32_PAT, with_wc(rdmsr(IA32_PAT))) };
     unsafe { core::arch::asm!("wbinvd", options(nostack, preserves_flags)) };
 }

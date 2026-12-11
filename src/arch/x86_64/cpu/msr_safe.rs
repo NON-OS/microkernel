@@ -24,10 +24,13 @@ pub fn try_rdmsr(msr: u32) -> Result<u64, CpuError> {
     Ok(rdmsr(msr))
 }
 
-pub fn try_wrmsr(msr: u32, value: u64) -> Result<(), CpuError> {
+/// # Safety
+/// As wrmsr, except that a number in the refused range is refused instead.
+pub unsafe fn try_wrmsr(msr: u32, value: u64) -> Result<(), CpuError> {
     if msr > 0xC0002FFF && msr < 0xC0010000 {
         return Err(CpuError::InvalidMsr);
     }
-    wrmsr(msr, value);
+    // SAFETY: the contract of this fn, passed on.
+    unsafe { wrmsr(msr, value) };
     Ok(())
 }

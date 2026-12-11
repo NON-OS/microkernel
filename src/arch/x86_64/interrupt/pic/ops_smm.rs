@@ -20,7 +20,11 @@ use super::io::outb;
 use super::state::is_initialized;
 use crate::memory::proof::{self, CapTag};
 
+/// # Safety
+/// The caller accepts special mask mode: lower-priority lines may nest.
 pub unsafe fn enable_smm() -> PicResult<()> {
+    // SAFETY: OCW3 0x68 sets special mask mode; a mode change on the
+    // command ports touches no memory.
     unsafe {
         if !is_initialized() {
             return Err(PicError::NotInitialized);
@@ -32,7 +36,10 @@ pub unsafe fn enable_smm() -> PicResult<()> {
     }
 }
 
+/// # Safety
+/// As enable_smm.
 pub unsafe fn disable_smm() -> PicResult<()> {
+    // SAFETY: OCW3 0x48 clears special mask mode; touches no memory.
     unsafe {
         if !is_initialized() {
             return Err(PicError::NotInitialized);

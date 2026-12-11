@@ -21,7 +21,11 @@ use super::state::*;
 use crate::memory::proof::{self, CapTag};
 use core::sync::atomic::Ordering;
 
+/// # Safety
+/// Every line the saved masks leave open has its handler installed.
 pub unsafe fn restore_saved_masks() -> PicResult<()> {
+    // SAFETY: OCW1 writes of the masks firmware left (this fn contract
+    // covers the lines they open); no memory touched.
     unsafe {
         if let Some((m1, m2)) = MASK_SNAPSHOT.get() {
             outb(PIC1_DATA, *m1);
@@ -36,7 +40,12 @@ pub unsafe fn restore_saved_masks() -> PicResult<()> {
     }
 }
 
+/// # Safety
+/// Interrupts off, and vectors `off1..+8`, `off2..+8` have gates.
 pub(super) unsafe fn reinit_with_icw4(off1: u8, off2: u8, icw4_master: u8, icw4_slave: u8) {
+    // SAFETY: the ICW1-4 sequence the 8259 takes, then the masks read first
+    // are put back; interrupts are off (this fn contract), so nothing is
+    // taken while ICW1 has the mask cleared. No memory touched.
     unsafe {
         let m1 = inb(PIC1_DATA);
         let m2 = inb(PIC2_DATA);

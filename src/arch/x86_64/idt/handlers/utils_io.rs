@@ -28,6 +28,8 @@ pub(crate) fn read_cr2() -> u64 {
 }
 
 pub(crate) fn send_eoi(irq: u8) {
+    // SAFETY: a non-specific EOI on the 8259 command ports only ends the
+    // in-service interrupt; no memory touched.
     unsafe {
         if irq >= 8 {
             outb(PIC2_COMMAND, PIC_EOI);
@@ -50,6 +52,8 @@ pub(crate) unsafe fn inb(port: u16) -> u8 {
 
 #[inline]
 pub(crate) fn io_wait() {
+    // SAFETY: port 0x80 is the POST diagnostic port, which no device the
+    // kernel drives decodes; a write there only spends an I/O cycle.
     unsafe {
         outb(0x80, 0);
     }

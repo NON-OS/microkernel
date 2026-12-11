@@ -70,19 +70,29 @@ pub fn init() -> Result<(), &'static str> {
         return Err("not on VP 0");
     }
     choose_instruction();
-    wrmsr(MSR_GUEST_OS_ID, GUEST_OS_ID);
+    // SAFETY: the Hyper-V synthetic MSRs exist where CPUID offered SynIC
+    // (checked above); the guest id write only names this kernel to the
+    // hypervisor.
+    unsafe { wrmsr(MSR_GUEST_OS_ID, GUEST_OS_ID) };
     let hypercall = Page::new().ok_or("no frame for the hypercall page")?;
-    wrmsr(MSR_HYPERCALL, page(hypercall.phys));
+    // SAFETY: the hypercall page goes to a frame this module owns and keeps
+    // for good (Page), so the overlay of the hypervisor replaces nothing else.
+    unsafe { wrmsr(MSR_HYPERCALL, page(hypercall.phys)) };
     if rdmsr(MSR_HYPERCALL) & 1 == 0 {
         return Err("hypercall page refused");
     }
     let simp = Page::new().ok_or("no frame for the message page")?;
     let siefp = Page::new().ok_or("no frame for the event flags page")?;
     let post = Page::new().ok_or("no frame for the post page")?;
-    wrmsr(MSR_SIMP, page(simp.phys));
-    wrmsr(MSR_SIEFP, page(siefp.phys));
-    wrmsr(MSR_SINT0 + SINT_VMBUS, sint(VECTOR_HV_SYNIC, true));
-    wrmsr(MSR_SCONTROL, scontrol_enabled());
+    // SAFETY: the message and event-flag pages are frames this module owns
+    // and keeps in SYNIC for good; the SINT is written masked, and
+    // SCONTROL only turns the SynIC on. None of it touches paging.
+    unsafe {
+        wrmsr(MSR_SIMP, page(simp.phys));
+        wrmsr(MSR_SIEFP, page(siefp.phys));
+        wrmsr(MSR_SINT0 + SINT_VMBUS, sint(VECTOR_HV_SYNIC, true));
+        wrmsr(MSR_SCONTROL, scontrol_enabled());
+    }
     SYNIC.call_once(|| Synic { simp, siefp, post: Mutex::new(post) });
     Ok(())
 }
@@ -95,7 +105,9 @@ pub fn ready() -> bool {
 /// gate exists. Before, the core polls.
 pub fn unmask() {
     if SYNIC.get().is_some() {
-        wrmsr(MSR_SINT0 + SINT_VMBUS, sint(VECTOR_HV_SYNIC, false));
+        // SAFETY: SynIC is set up (SYNIC is set), and the gate of the vector is
+        // installed before this is called; the write only unmasks the SINT.
+        unsafe { wrmsr(MSR_SINT0 + SINT_VMBUS, sint(VECTOR_HV_SYNIC, false)) };
     }
 }
 
@@ -167,7 +179,9 @@ pub fn service() {
             if !pending {
                 break;
             }
-            wrmsr(MSR_EOM, 0);
+            // SAFETY: an end-of-message write to the SynIC, set up here; it
+            // only lets the hypervisor deliver the next message.
+            unsafe { wrmsr(MSR_EOM, 0) };
         }
     }
     clean_up();

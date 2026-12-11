@@ -21,7 +21,11 @@ use super::ops_reinit::reinit_with_icw4;
 use super::state::{is_disabled, is_initialized};
 use crate::memory::proof::{self, CapTag};
 
+/// # Safety
+/// Interrupts off: the 8259s are reprogrammed in place.
 pub unsafe fn enable_aeoi() -> PicResult<()> {
+    // SAFETY: the contract of this fn; reinit_with_icw4 keeps the vector offsets
+    // and masks, changing only ICW4 to auto end-of-interrupt.
     unsafe {
         if !is_initialized() {
             return Err(PicError::NotInitialized);
@@ -36,7 +40,11 @@ pub unsafe fn enable_aeoi() -> PicResult<()> {
     }
 }
 
+/// # Safety
+/// Interrupts off: the 8259s are reprogrammed in place.
 pub unsafe fn disable_aeoi() -> PicResult<()> {
+    // SAFETY: the contract of this fn; the reinit keeps the offsets, puts back the
+    // normal ICW4, then masks every line.
     unsafe {
         if !is_initialized() {
             return Err(PicError::NotInitialized);

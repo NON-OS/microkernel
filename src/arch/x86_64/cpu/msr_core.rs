@@ -34,11 +34,19 @@ pub fn rdmsr(msr: u32) -> u64 {
     ((high as u64) << 32) | (low as u64)
 }
 
+/// Writes `value` to MSR `msr`.
+///
+/// # Safety
+/// Ring 0, `msr` exists on this CPU, and the write keeps what the kernel
+/// relies on: no change to paging, segment bases, the syscall entry or the
+/// memory type of memory the caller does not own.
 #[inline]
-pub fn wrmsr(msr: u32, value: u64) {
+pub unsafe fn wrmsr(msr: u32, value: u64) {
     increment_writes();
     let low = value as u32;
     let high = (value >> 32) as u32;
+    // SAFETY: WRMSR at ring 0 of an MSR this CPU has (this fn contract);
+    // what the new value means is the caller to answer for.
     unsafe {
         asm!(
             "wrmsr",

@@ -24,6 +24,8 @@ pub fn mask(irq: u8) -> PicResult<()> {
     if irq > MAX_IRQ {
         return Err(PicError::InvalidIrq);
     }
+    // SAFETY: a read and write of the mask register of one 8259 (OCW1) that only
+    // sets the bit of the line, so it only stops that line; no memory touched.
     unsafe {
         if irq < 8 {
             let current = inb(PIC1_DATA);
@@ -45,6 +47,9 @@ pub fn unmask(irq: u8) -> PicResult<()> {
     if irq > MAX_IRQ {
         return Err(PicError::InvalidIrq);
     }
+    // SAFETY: OCW1 writes that clear the bit of the line (and those of the cascade, for
+    // a slave line): every vector the PIC raises has a gate in the IDT, so
+    // an unmasked line lands in a handler. No memory touched.
     unsafe {
         if irq < 8 {
             let current = inb(PIC1_DATA);

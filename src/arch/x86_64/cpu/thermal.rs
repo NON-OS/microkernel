@@ -54,20 +54,25 @@ pub fn tj_max() -> u8 {
 pub fn set_power_state(state: PowerState) -> Result<(), CpuError> {
     let misc_enable = rdmsr(MSR_MISC_ENABLE);
 
-    match state {
-        PowerState::Performance => {
-            wrmsr(MSR_MISC_ENABLE, misc_enable & !(1 << 38));
-            wrmsr(MSR_PERF_CTL, 0);
-        }
-        PowerState::Balanced => {
-            wrmsr(MSR_PERF_CTL, 0x400);
-        }
-        PowerState::PowerSave => {
-            wrmsr(MSR_MISC_ENABLE, misc_enable | (1 << 38));
-            wrmsr(MSR_PERF_CTL, 0x800);
-        }
-        PowerState::Minimal => {
-            wrmsr(MSR_PERF_CTL, 0xF00);
+    // SAFETY: IA32_MISC_ENABLE bit 38 (turbo off) and IA32_PERF_CTL pick a
+    // performance state; neither touches paging, segments or memory types,
+    // and both exist where this CPU reported thermal and P-state support.
+    unsafe {
+        match state {
+            PowerState::Performance => {
+                wrmsr(MSR_MISC_ENABLE, misc_enable & !(1 << 38));
+                wrmsr(MSR_PERF_CTL, 0);
+            }
+            PowerState::Balanced => {
+                wrmsr(MSR_PERF_CTL, 0x400);
+            }
+            PowerState::PowerSave => {
+                wrmsr(MSR_MISC_ENABLE, misc_enable | (1 << 38));
+                wrmsr(MSR_PERF_CTL, 0x800);
+            }
+            PowerState::Minimal => {
+                wrmsr(MSR_PERF_CTL, 0xF00);
+            }
         }
     }
 
