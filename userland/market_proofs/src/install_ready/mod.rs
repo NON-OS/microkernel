@@ -31,6 +31,9 @@ pub mod market;
 #[path = "../../../capsule_market/src/install_ready/pin.rs"]
 pub mod pin;
 
+#[path = "../../../capsule_market/src/install_ready/withdrawn.rs"]
+pub mod withdrawn;
+
 /* It reads the chain hosts, which only the tests mount. */
 #[cfg(test)]
 #[path = "../../../capsule_market/src/install_ready/ready.rs"]

@@ -16,9 +16,9 @@
 //! OP_GET_REBUILT: whether bonded machines rebuilt the package of a release
 //! to its exact bytes, from the readings of the work cache; what is missing
 //! is queued for the chain and answered Unread until it is read. The body is
-//! that of INSTALL_READY, whose chain the registry is read on. Which signer
-//! named an anchor does not matter: `reproduced` is true only for the
-//! bytes rebuilt from it, whoever names it.
+//! that of INSTALL_READY, whose chain the registry is read on, or else the
+//! chain the listing is sold on. The anchors count as the signed catalogue
+//! names them; `reproduced` is true only for the bytes rebuilt from one.
 
 use super::install_ready::find_release::find_release;
 use super::install_ready::parse_ready::parse_ready;
@@ -36,10 +36,11 @@ pub(crate) fn handle(store: &Store, bonds: &mut Bonds, body: &[u8], req: &Reques
     let Some(accepted) = store.holding(listing_id) else {
         return reply_status(tx, req, E_NODATA);
     };
-    let Some((_, _, release)) = find_release(&accepted.index, listing_id, release_id) else {
+    let Some((at, _, release)) = find_release(&accepted.index, listing_id, release_id) else {
         return reply_status(tx, req, E_NODATA);
     };
-    let said = bonds.work.rebuilt_release(release, chain, now_ms() / 1000);
+    let sold_on = accepted.index.entries.get(at).map_or(0, |e| e.token.chain_id);
+    let said = bonds.work.rebuilt_release(release, chain.unwrap_or(sold_on), now_ms() / 1000);
     let Some(slot) = body_slot(tx, 1) else { return reply_status(tx, req, E_MSGSIZE) };
     slot.copy_from_slice(&[said.byte()]);
     reply_with_body(tx, req, 1);

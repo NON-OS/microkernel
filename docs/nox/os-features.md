@@ -59,7 +59,7 @@ new purchases; existing orders stand.
 | | |
 |---|---|
 | Purpose | A release digest counts once bonded machines that rebuilt it have attested it and no challenge stands. After `GENESIS_PERIOD` the bond accepts registrations only on such releases. |
-| Called by | Kind 30, encoded by `userland/nonos_nox_work/src/v12_calls.rs`; the wallet names the contract (`capsule_wallet_nonos/src/wallet/intent/text.rs`). The market reads `reproduced`, view 90, for each proof anchor word of a release and its package hash, and the Marketplace card says whether the release was rebuilt elsewhere (`capsule_market/src/work/rebuilt.rs`, `capsule_app_store/src/store/rebuilt.rs`). No OS updater reads it. |
+| Called by | Kind 30, encoded by `userland/nonos_nox_work/src/v12_calls.rs`; the wallet names the contract (`capsule_wallet_nonos/src/wallet/intent/text.rs`). The market reads `reproduced`, view 90, and `claimOf`, view 91, for each proof anchor word of a release and its package hash: the Marketplace card says whether the release was rebuilt elsewhere, and a release whose claim a jury refuted is withdrawn and not installed (`capsule_market/src/work/rebuilt.rs`, `install_ready/withdrawn.rs`, `capsule_app_store/src/store/rebuilt.rs`). No OS updater reads it. |
 | Contract | `NoxReleaseRegistry.vy`. |
 | NOX flows | An attester locks one seat lock behind the digest for `WINDOW`. A challenger pays the jury fee and a stake. If the release reproduces, the stake goes to the attesters' owners; if not, the stake returns and each attester is slashed, half to the challenger. The jury fee goes to the majority jurors; a failed jury refunds both. |
 | Trust | Attesters rebuilt the release; a challenge reaches a jury within `WINDOW`. |

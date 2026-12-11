@@ -15,5 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 mod gate;
 mod rebuilt;
+mod rebuilt_claim;
+mod rebuilt_fixture;
 mod rebuilt_release;
 mod words;

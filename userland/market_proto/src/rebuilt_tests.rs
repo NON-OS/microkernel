@@ -17,10 +17,16 @@ use super::rebuilt::Rebuilt;
 
 #[test]
 fn each_answer_reads_back_and_nothing_else_does() {
-    for r in [Rebuilt::NoAnchor, Rebuilt::Unread, Rebuilt::Reproduced, Rebuilt::NotReproduced] {
+    for r in [
+        Rebuilt::NoAnchor,
+        Rebuilt::Unread,
+        Rebuilt::Reproduced,
+        Rebuilt::NotReproduced,
+        Rebuilt::Withdrawn,
+    ] {
         assert_eq!(Rebuilt::parse(&[r.byte()]), Some(r));
     }
-    for bad in [&[][..], &[4], &[255], &[2, 0], &[0, 0]] {
+    for bad in [&[][..], &[5], &[255], &[2, 0], &[0, 0]] {
         assert_eq!(Rebuilt::parse(bad), None, "{bad:?}");
     }
 }

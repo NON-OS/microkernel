@@ -15,9 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The answer of OP_GET_REBUILT: one byte, what NoxReleaseRegistry says of
 //! the package of a release. The market asks `reproduced(anchor, package
-//! hash)` for each proof anchor word the signed release names; one true
-//! answer is enough, since a word that is no anchor of the registry is
-//! never reproduced.
+//! hash)` and the claim of that pair for each proof anchor word the signed
+//! release names; a claim a jury refuted withdraws the release, otherwise
+//! one true answer is enough, since a word that is no anchor of the
+//! registry is never reproduced.
 
 /// What the chain says of a release being rebuilt elsewhere.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -31,6 +32,9 @@ pub enum Rebuilt {
     Reproduced = 2,
     /// The chain was read: no anchor it names is reproduced.
     NotReproduced = 3,
+    /// A jury found the package does not rebuild from the source an anchor
+    /// names: the registry withdrew it, and the market installs it no more.
+    Withdrawn = 4,
 }
 
 impl Rebuilt {
@@ -45,6 +49,7 @@ impl Rebuilt {
             [1] => Some(Rebuilt::Unread),
             [2] => Some(Rebuilt::Reproduced),
             [3] => Some(Rebuilt::NotReproduced),
+            [4] => Some(Rebuilt::Withdrawn),
             _ => None,
         }
     }
