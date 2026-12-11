@@ -62,10 +62,20 @@ pub fn setpriority(guest: &Guest, which: u64, who: u64, value: u64) -> u64 {
     if all.iter().any(|k| want < nice_of(*k)) {
         return errno::fail(errno::EACCES);
     }
-    let mut table = NICE.0.borrow_mut();
     for k in all {
-        table.retain(|(p, _)| *p != k);
-        table.push((k, want));
+        keep_nice(k, want);
     }
     errno::ok(0)
+}
+
+/* One process by pid, 0 for the caller: its kernel pid and nice value. */
+pub fn nice_by_pid(guest: &Guest, pid: u64) -> Result<(u32, i64), i64> {
+    let kernel = named(guest, 0, pid)?[0];
+    Ok((kernel, nice_of(kernel)))
+}
+
+pub fn keep_nice(kernel: u32, nice: i64) {
+    let mut table = NICE.0.borrow_mut();
+    table.retain(|(p, _)| *p != kernel);
+    table.push((kernel, nice));
 }

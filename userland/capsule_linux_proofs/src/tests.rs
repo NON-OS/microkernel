@@ -44,6 +44,7 @@ mod rlimit_same_tests;
 mod routed_opening_tests;
 mod routed_quiet_tests;
 mod rr_interval_tests;
+mod sched_attr_tests;
 mod serve_one;
 mod shared_maps;
 mod sockets_reply_tests;

@@ -19,11 +19,14 @@
 //! guest names changes nothing, and a real-time one is refused, since no
 //! guest holds the privilege Linux asks for it.
 
+mod attr;
+mod attr_word;
 mod interval;
 mod interval_value;
 mod param;
 mod policy;
 
+pub use attr::{sched_getattr, sched_setattr};
 pub use interval::sched_rr_get_interval;
 pub use param::{priority_bound, sched_getparam, sched_setaffinity, sched_setparam};
 pub use policy::{sched_getscheduler, sched_setscheduler};
