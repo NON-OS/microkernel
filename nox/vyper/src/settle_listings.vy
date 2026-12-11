@@ -1,0 +1,141 @@
+# pragma version 0.4.3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+"""
+@title settle_listings
+@notice What a bonded machine offers: signed as a LISTING statement by its
+        operator and backed by stake locked from its bond for as long as
+        the listing, or any order open against it, lasts.
+"""
+
+from . import INoxMachineBond
+
+TAG_LISTING: constant(bytes32) = keccak256("NONOS.nox.listing.v1")
+STATEMENT_LISTING: constant(uint8) = 1
+FREE: constant(uint8) = 0
+PAID: constant(uint8) = 1
+PER_USE: constant(uint8) = 2
+ESCROWED: constant(uint8) = 3
+
+
+struct Listing:
+    kind: uint8
+    priceModel: uint8
+    unit: bytes32
+    price: uint256
+    payout: address
+    contentHash: bytes32
+    claimHash: bytes32
+    stake: uint256
+    salt: bytes32
+
+
+struct Entry:
+    machineId: bytes32
+    listing: Listing
+    active: bool
+    stakeLocked: bool
+    open: uint32
+
+
+bond: public(immutable(INoxMachineBond))
+listings: HashMap[bytes32, Entry]
+
+event Listed:
+    listingId: indexed(bytes32)
+    machineId: indexed(bytes32)
+    kind: uint8
+    priceModel: uint8
+    price: uint256
+    payout: address
+
+event Delisted:
+    listingId: indexed(bytes32)
+
+
+@deploy
+def __init__(bond_: INoxMachineBond):
+    assert bond_.address != empty(address), "zero address"
+    bond = bond_
+
+
+@external
+def list(l: Listing, s: INoxMachineBond.Statement, sig: Bytes[96]) -> bytes32:
+    lid: bytes32 = keccak256(abi_encode(TAG_LISTING, chain.id, self, s.machineId, l.contentHash, l.salt))
+    assert self.listings[lid].machineId == empty(bytes32), "listing exists"
+    assert l.priceModel <= ESCROWED and l.kind != 0 and l.kind <= 4, "bad listing"
+    assert l.payout != empty(address), "zero address"
+    assert l.stake >= staticcall bond.seatLock(), "stake too small"
+    self._check_statement(s, sig, STATEMENT_LISTING, lid, keccak256(abi_encode(l)))
+    extcall bond.lock(s.machineId, l.stake)
+    self.listings[lid] = Entry(machineId=s.machineId, listing=l, active=True, stakeLocked=True, open=0)
+    log Listed(listingId=lid, machineId=s.machineId, kind=l.kind, priceModel=l.priceModel, price=l.price, payout=l.payout)
+    return lid
+
+
+@external
+def delist(lid: bytes32):
+    e: Entry = self._entry(lid)
+    assert msg.sender == staticcall bond.operatorOf(e.machineId), "not operator"
+    assert e.active, "wrong state"
+    self._close(lid)
+
+
+@external
+@view
+def listingOf(lid: bytes32) -> Entry:
+    return self.listings[lid]
+
+
+@internal
+@view
+def _check_statement(s: INoxMachineBond.Statement, sig: Bytes[96], kind: uint8, subject: bytes32, body: bytes32):
+    # The machine must be active and say it runs the release it is attested
+    # to now, under its newest attestation.
+    assert s.kind == kind and s.subject == subject and s.body == body, "bad statement"
+    assert staticcall bond.isActive(s.machineId), "machine inactive"
+    m: INoxMachineBond.Machine = staticcall bond.machineOf(s.machineId)
+    assert s.release == m.release and convert(s.attestation, uint256) + 1 == convert(m.attestations, uint256), "bad statement"
+    assert staticcall bond.verifyStatement(s, sig), "bad statement"
+
+
+@internal
+@view
+def _entry(lid: bytes32) -> Entry:
+    e: Entry = self.listings[lid]
+    assert e.machineId != empty(bytes32), "unknown listing"
+    return e
+
+
+@internal
+@view
+def _usable(lid: bytes32, price_model: uint8) -> Entry:
+    e: Entry = self._entry(lid)
+    assert e.active and staticcall bond.isActive(e.machineId), "machine inactive"
+    assert e.listing.priceModel == price_model, "wrong price model"
+    return e
+
+
+@internal
+def _close(lid: bytes32):
+    # Delists, and frees the stake once nothing open still rests on it.
+    if self.listings[lid].active:
+        self.listings[lid].active = False
+        log Delisted(listingId=lid)
+    e: Entry = self.listings[lid]
+    if e.open == 0 and e.stakeLocked:
+        self.listings[lid].stakeLocked = False
+        extcall bond.unlock(e.machineId, e.listing.stake)
+
+
+@internal
+def _open(lid: bytes32):
+    self.listings[lid].open += 1
+
+
+@internal
+def _settle_open(lid: bytes32):
+    self.listings[lid].open -= 1
+    if not self.listings[lid].active:
+        self._close(lid)

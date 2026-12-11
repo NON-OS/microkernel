@@ -1,0 +1,64 @@
+# pragma version 0.4.3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+"""
+@title NoxWorkSettlement
+@notice One escrow for what NONOS machines sell each other, with pull-only
+        payouts. The fee is 10% of each payment, split 50% work, 20%
+        creators, 30% the address of the team, fixed in code. No owner, admin,
+        pause, proxy or upgrade path: every parameter is set here, once.
+"""
+
+from ethereum.ercs import IERC20
+import nox_flow
+import settle_ledger
+import settle_pools
+import settle_listings
+import settle_orders
+from . import INoxMachineBond
+
+initializes: nox_flow
+initializes: settle_ledger
+initializes: settle_pools[nox_flow := nox_flow, settle_ledger := settle_ledger]
+initializes: settle_listings
+initializes: settle_orders[nox_flow := nox_flow, settle_ledger := settle_ledger, settle_listings := settle_listings]
+
+exports: (
+    nox_flow.nox,
+    settle_ledger.team,
+    settle_ledger.genesis,
+    settle_ledger.cap_start,
+    settle_ledger.cap_ceiling,
+    settle_ledger.cap,
+    settle_ledger.epoch_now,
+    settle_ledger.credit,
+    settle_ledger.total_credit,
+    settle_ledger.held,
+    settle_ledger.pooled,
+    settle_ledger.pool_pot,
+    settle_ledger.pool_weight,
+    settle_ledger.weight_of,
+    settle_pools.withdraw_credit,
+    settle_pools.claim_pool,
+    settle_pools.roll_pool,
+    settle_pools.pool_share,
+    settle_pools.pool_claimed,
+    settle_listings.bond,
+    settle_listings.list,
+    settle_listings.delist,
+    settle_listings.listingOf,
+    settle_orders.buy,
+    settle_orders.buyEscrowed,
+    settle_orders.confirm,
+    settle_orders.collect,
+    settle_orders.orderOf,
+)
+
+
+@deploy
+def __init__(token: IERC20, bond_: INoxMachineBond, team: address, cap_start: uint256, cap_ceiling: uint256):
+    assert staticcall bond_.settlement() == self, "not paired"
+    nox_flow.__init__(token)
+    settle_ledger.__init__(team, cap_start, cap_ceiling)
+    settle_listings.__init__(bond_)

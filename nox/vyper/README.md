@@ -28,8 +28,12 @@ Nothing here is deployed on any network, and nothing here has been audited.
 | `src/nox_flow.vy` | token pulls that must arrive whole, and sends |
 | `src/settle_ledger.vy` | credit, held funds, pools, the cap schedule |
 | `src/settle_pools.vy` | credit withdrawal, pool claims and rolls |
+| `src/settle_listings.vy` | signed listings backed by stake locked from the bond |
+| `src/settle_orders.vy` | paid and escrowed purchases: buy, confirm, collect |
+| `src/INoxMachineBond.vyi` | the bond functions the settlement calls |
+| `src/NoxWorkSettlement.vy` | the settlement contract: the modules above, initialised once |
 | `tools/check_no_privilege.py` | fails on any privileged or upgrade path |
-| `tests/harness/` | test-only contracts: the modules initialised, a token |
+| `tests/harness/` | test-only contracts: the modules initialised, a token, a bond |
 | `tests/spec.py` | the Lean specification as a Python oracle |
 
 ## Build and test
@@ -51,4 +55,5 @@ CI runs the same steps in `.github/workflows/nox-vyper.yml`.
 | `test_fee_split.py` | the split equals the spec on 7,000 fuzzed amounts over all of `uint256` and 12 boundaries | `split_sum`, `team_bounds`, `creators_bounds`, `work_bounds`, `split_exact` |
 | `test_ledger.py` | cap schedule, exact settlement credits, pull payouts, exact pool shares, rolls, fee tokens refused | `capAt_eq`, `settle_pays`, `withdraw_own` |
 | `test_no_privilege.py` | the check passes `src/` and refuses 13 privileged patterns and 500 fuzzed stored-address gates; allows per-object roles | `caller_irrelevant`, `team_no_power` |
+| `test_orders.py` | pairing with the bond, signed listings and refused statements, a paid install settled with the exact split, escrow by confirmation and by window, stake freed after delisting | `settle_pays` |
 | `test_ledger_invariant.py` | 300 random sequences of 40 calls: balance equals credit plus held plus pooled, held under the cap, team credit falls only on its own withdrawal | `reachable_solvent`, `reachable_held_le_cap`, `team_only_receives` |
