@@ -23,7 +23,7 @@
 
 use spin::Mutex;
 
-use super::core::life::{close, open, run as run_as, Held};
+use super::core::life::{join, leave, open, run as run_as, Held};
 use super::core::{Call, CapError, Handle, Pid};
 use crate::process::nonos_core::ProcessControlBlock;
 
@@ -50,11 +50,19 @@ pub fn open_process(pid: Pid, key: usize, classes: u64) {
     open(held, pid, key, classes, OPEN_SLOTS);
 }
 
-/// Close `pid` table if the process `key` opened it: a thread ending, a
-/// second call, or a stale call after the pid was reused does nothing.
-pub fn close_process(pid: Pid, key: usize) {
+/// Thread `tid` joins its process `key`, whose table is at `group`.
+pub fn join_thread(group: Pid, key: usize, tid: Pid) {
     if let Some(held) = HELD.lock().as_mut() {
-        close(held, pid, key);
+        join(held, group, key, tid);
+    }
+}
+
+/// `pid`, of the process `key` whose table is at `group`, ends. The table
+/// closes when the last of the pids of the process has ended; a second call for
+/// the same pid, or a stale one after the pid was reused, does nothing.
+pub fn leave_process(group: Pid, key: usize, pid: Pid) {
+    if let Some(held) = HELD.lock().as_mut() {
+        let _ = leave(held, group, key, pid);
     }
 }
 
@@ -77,4 +85,10 @@ pub fn identify(caller: Pid, key: usize, h: Handle) -> Option<(u8, u16, u64)> {
     }
     let k = (*held.tables[caller as usize].slots.get(h as usize)?)?;
     Some((k.kind, k.rights, k.badge))
+}
+
+/// Whether `pid` capability table is open: the pid allocator keeps such
+/// a pid from a new process while the threads of the old one still run.
+pub fn holds(pid: Pid) -> bool {
+    HELD.lock().as_ref().is_some_and(|h| h.tables.get(pid as usize).is_some_and(|t| t.live))
 }

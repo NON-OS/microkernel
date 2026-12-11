@@ -23,12 +23,14 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-const ENTRIES: [&str; 2] = ["held::open_process(", "held::close_process("];
+const ENTRIES: [&str; 4] = ["capabilities::held::open_process(", "capabilities::held::join_thread(", "capabilities::held::leave_process(", "capabilities::held::holds("];
 
 /// (file, entry, what the caller holds at the call)
 const REVIEWED: &[(&str, &str, &str)] = &[
-    ("src/process/core/table/create.rs", "held::open_process(", "nothing: after the table add"),
-    ("src/process/exit/finalize.rs", "held::close_process(", "nothing: release_names, from teardown and finalize"),
+    ("src/process/core/table/create.rs", "capabilities::held::open_process(", "nothing: after the table add"),
+    ("src/process/core/table/pid.rs", "capabilities::held::holds(", "PID_ALLOC_LOCK, taken before HELD and never under it"),
+    ("src/process/core/table/thread_spawn.rs", "capabilities::held::join_thread(", "nothing: after the group join"),
+    ("src/process/exit/finalize.rs", "capabilities::held::leave_process(", "nothing: release_names, from teardown and finalize"),
 ];
 
 fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {

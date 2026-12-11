@@ -28,7 +28,13 @@ pub fn allocate_tid() -> Option<Pid> {
     /* The single serialized PID allocator. */
     let _guard = PID_ALLOC_LOCK.lock();
     let current = NEXT_PID.load(Ordering::SeqCst);
-    match super::pid_alloc::choose_pid(current, |p| PROCESS_TABLE.is_taken_pid(p)) {
+    /*
+     * A pid whose capability table is open is taken: the table of a process stays
+     * at the pid of its leader until its last thread ends, after the leader has
+     * left the process table.
+     */
+    let taken = |p| PROCESS_TABLE.is_taken_pid(p) || crate::capabilities::held::holds(p);
+    match super::pid_alloc::choose_pid(current, taken) {
         Some((pid, next)) => {
             NEXT_PID.store(next, Ordering::SeqCst);
             crate::process::exit::purge_for_new_pid(pid);

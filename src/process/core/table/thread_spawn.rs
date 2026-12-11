@@ -96,6 +96,13 @@ pub fn spawn_thread_parked(parent_pid: Pid, entry: u64, stack: u64) -> Result<Pi
         return Err(unstarted(tid, "thread authority"));
     }
     /*
+     * One of the pids of its process in the capability table: it acts on the
+     * process table and keeps it open past the leader. A step below that
+     * fails ends the thread, and its teardown leaves the table again.
+     */
+    let key = crate::capabilities::held::key_of(&thread);
+    crate::capabilities::held::join_thread(thread.thread_group_id(), key, tid);
+    /*
      * Where the IPC calls of the thread are answered. A process has
      * `proc.<pid>` from its spawn; a thread had none, so every call it made
      * was sent and its answer lost. It goes with the thread at teardown.

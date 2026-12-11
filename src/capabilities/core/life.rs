@@ -33,6 +33,9 @@ use super::types::{Call, CapError, Pid, Table};
 pub struct Held {
     pub tables: Vec<Table>,
     pub owners: Vec<usize>,
+    /// The pids of each open table process still running: the leader and
+    /// every thread that joined. The table closes when the last one leaves.
+    pub members: Vec<Vec<Pid>>,
     pub ipc: Ipc,
     pub notes: Notes,
     pub clock: u64,
@@ -42,7 +45,7 @@ impl Held {
     /// Nothing held, room for `endpoints` endpoints and `notifications`
     /// notifications. The clock starts at 1.
     pub fn new(endpoints: usize, notifications: usize) -> Held {
-        Held { tables: Vec::new(), owners: Vec::new(), ipc: Ipc::new(0, endpoints), notes: Notes::new(notifications), clock: 1 }
+        Held { tables: Vec::new(), owners: Vec::new(), members: Vec::new(), ipc: Ipc::new(0, endpoints), notes: Notes::new(notifications), clock: 1 }
     }
 
     /// Whether `pid` table is open and was opened by the process `key`.
@@ -69,9 +72,11 @@ pub fn open(h: &mut Held, pid: Pid, key: usize, mask: u64, capacity: usize) {
     if h.tables.len() <= i {
         h.tables.resize(i + 1, Table::EMPTY);
         h.owners.resize(i + 1, 0);
+        h.members.resize(i + 1, Vec::new());
     }
     h.tables[i] = Table::new(mask, capacity);
     h.owners[i] = key;
+    h.members[i] = alloc::vec![pid];
     h.ipc.reset(pid);
 }
 
@@ -107,4 +112,29 @@ pub fn close(h: &mut Held, pid: Pid, key: usize) {
     h.ipc.reset(pid);
     h.tables[i] = Table::EMPTY;
     h.owners[i] = 0;
+    h.members[i] = Vec::new();
+}
+
+/// Thread `tid` joins the process `key` whose table is at `group`.
+pub fn join(h: &mut Held, group: Pid, key: usize, tid: Pid) {
+    if h.owned(group, key) && !h.members[group as usize].contains(&tid) {
+        h.members[group as usize].push(tid);
+    }
+}
+
+/// Thread `tid` of the process `key` (table at `group`) ends; when it is
+/// the last, the table closes. The leader may end first: the process runs
+/// on in its threads, as a process outlives its main thread. A thread that
+/// already left, or a stale call after reuse, does nothing. True when the
+/// table closed.
+pub fn leave(h: &mut Held, group: Pid, key: usize, tid: Pid) -> bool {
+    if !h.owned(group, key) {
+        return false;
+    }
+    h.members[group as usize].retain(|&t| t != tid);
+    if !h.members[group as usize].is_empty() {
+        return false;
+    }
+    close(h, group, key);
+    true
 }
