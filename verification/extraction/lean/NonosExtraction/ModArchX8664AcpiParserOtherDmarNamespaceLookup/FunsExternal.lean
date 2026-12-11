@@ -51,14 +51,6 @@ axiom core.slice.Slice.strip_prefix
   (cmpPartialEqInst : core.cmp.PartialEq T T) :
   Slice T → P → Result (Option (Slice T))
 
-/-- [core::slice::{impl core::slice::SlicePattern<T> for [T; N]}::as_slice]:
-    Source: '/rustc/library/core/src/slice/mod.rs', lines 5678:4-5678:39
-    Name pattern: [core::slice::{core::slice::SlicePattern<[@T; @N], @T>}::as_slice]
-    Visibility: public -/
-@[rust_fun "core::slice::{core::slice::SlicePattern<[@T; @N], @T>}::as_slice"]
-axiom Array.Insts.CoreSliceSlicePattern.as_slice
-  {T : Type} {N : Std.Usize} : Array T N → Result (Slice T)
-
 /-- [heapless::vec::{heapless::vec::Vec<T, N>}::new]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/heapless-0.8.0/src/vec.rs', lines 60:4-60:30
     Name pattern: [heapless::vec::{heapless::vec::Vec<@T, @N>}::new]

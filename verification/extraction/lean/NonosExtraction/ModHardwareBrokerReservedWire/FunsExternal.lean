@@ -82,15 +82,3 @@ axiom
   core.ops.function.FnMut F (Slice T) B) :
   core.slice.iter.ChunksExact T → F → Result (core.iter.adapters.map.Map
     (core.slice.iter.ChunksExact T) F)
-
-/-- [alloc::vec::partial_eq::{impl core::cmp::PartialEq<[U]> for alloc::vec::Vec<T>}::eq]:
-    Source: '/rustc/library/alloc/src/vec/partial_eq.rs', lines 15:12-15:46
-    Name pattern: [alloc::vec::partial_eq::{core::cmp::PartialEq<alloc::vec::Vec<@T>, [@U]>}::eq]
-    Visibility: public -/
-@[rust_fun
-  "alloc::vec::partial_eq::{core::cmp::PartialEq<alloc::vec::Vec<@T>, [@U]>}::eq"]
-axiom alloc.vec.Vec.Insts.CoreCmpPartialEqSlice.eq
-  {T : Type} {U : Type} (A : Type) (corecmpPartialEqInst : core.cmp.PartialEq T
-  U) :
-  alloc.vec.Vec T → Slice U → Result Bool
-

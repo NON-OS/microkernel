@@ -1138,6 +1138,17 @@ def alloc.vec.Vec.retain {T : Type} (_A : Type) {F : Type}
   | .fail e => .fail e
   | .div => .div
 
+def core.mem.drop {T : Type} (_ : T) : Result Unit := Aeneas.Std.Result.ok ()
+
+def Array.Insts.CoreSliceSlicePattern.as_slice {T : Type} {N : Std.Usize} (a : Array T N) :
+    Result (Slice T) := Aeneas.Std.Result.ok a.to_slice
+
+/-- `Vec<T> == [U]`: equal lengths and equal elements, compared front to back. -/
+def alloc.vec.Vec.Insts.CoreCmpPartialEqSlice.eq {T U : Type} (_A : Type)
+    (inst : core.cmp.PartialEq T U) (v : alloc.vec.Vec T) (s : Slice U) : Result Bool :=
+  if v.val.length = s.val.length then NonosExtraction.Std.listEq inst v.val s.val
+  else Aeneas.Std.Result.ok false
+
 @[rust_fun "core::hint::must_use"]
 def core.hint.must_use {T : Type} (x : T) : Result T := Aeneas.Std.Result.ok x
 

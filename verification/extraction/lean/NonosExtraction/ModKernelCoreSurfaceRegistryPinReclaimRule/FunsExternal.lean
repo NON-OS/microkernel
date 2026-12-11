@@ -18,10 +18,3 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_kernel_core_surface_registry_pin_reclaim_rule
 
-/-- [core::mem::drop]:
-    Source: '/rustc/library/core/src/mem/mod.rs', lines 1000:0-1002:24
-    Name pattern: [core::mem::drop]
-    Visibility: public -/
-@[rust_fun "core::mem::drop"]
-axiom core.mem.drop {T : Type} : T → Result Unit
-
