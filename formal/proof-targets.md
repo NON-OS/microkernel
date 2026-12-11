@@ -119,6 +119,34 @@ theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (r ≠ .Ok () → t' = t ∧ clock' = clock)
 ```
 
+### E6. Members refine threadJoin and threadLeave
+
+- Module: a new `NonosExtraction/CapCoreMemberRefinement.lean` over a new
+  `ModCapabilitiesCoreMember`, the module_crate extraction of
+  `src/capabilities/core/member.rs` and `life.rs`, using `abs` from
+  `CapCoreRefinesRefinement.lean`.
+- Caller: thread create and thread exit, through `capabilities::held`
+  (`join` and `leave`), and spawn and the last exit (`open` and `close`).
+- `join` refines `Step.threadJoin` when the thread is `Fresh` and the
+  process `Acts`; the kernel does not check freshness itself, so `hfresh`
+  takes it as given, and that the thread id allocator gives it is a further
+  target.
+- `leave` of a thread that is not the last refines `Step.threadLeave`;
+  of the last, `threadLeave` then `exit` (two steps). The kernel sets the
+  the space of the leaver to `NO_TABLE` where `threadLeavePost` sets it to the thread
+  itself: `abs` must read `NO_TABLE` as the pid of the thread, or the
+  specification changes first, reviewed.
+- `open` refines the spawn side of `create` for a process object, and
+  `close` refines `exit` table half.
+
+```lean
+-- join: hinv, hfresh : Fresh (abs ..) tid, hacts : Acts (abs ..) group,
+--   join t group key tid = ok t' → Step P (abs .. t) (abs .. t').
+-- leave: hmember, hinv, leave t group key tid = ok (closed, t') →
+--   (¬closed → Step P (abs .. t) (abs .. t')) ∧
+--   (closed → ∃ m, Step P (abs .. t) m ∧ Step P m (abs .. t')).
+```
+
 ## Spec (formal/Formal/Cap)
 
 ### F1. A received badge was minted by a holder of the unbadged capability: proved
@@ -174,3 +202,47 @@ every authority the capabilities of `s` confer.
 closed under transfer over a shared endpoint and reflexive, and each new object
 takes the label of its holder; `fresh_unique` shows a new object has exactly one
 holding slot, so that label is well defined.
+
+### F4. The class mask of a table changes
+
+The specification keeps the mask of a table fixed from the step that makes it.
+The kernel changes it whenever the capability word of a process changes
+(`core::mask::set_mask`, from `caps::apply` and `install_spawn`):
+narrowing deletes every capability of a class the new mask leaves out, each
+as `Step.delete` does, then sets the mask; widening only sets it.
+
+- Module: `formal/Formal/Cap/Spec.lean` gains `Step.maskSet`, with
+  `maskSetPost s p m` after the deletes; `Inv`, `IpcInv`, `MemInv` and
+  `label_confinement` are to be shown preserved.
+- Refinement: an extraction entry over `core/mask.rs` showing `set_mask` is
+  a sequence of `delete` steps then `maskSet` (or, on a clock that runs out,
+  the reparent and removal it falls back to, also as deletes).
+
+```lean
+-- | maskSet (s : St) (p : Pid) (m : Mask) :
+--     s.maskOf p ≠ none →
+--     (∀ h k, s.lookup ⟨p, h⟩ = some k → P.allows m k) →
+--     Step P s (maskSetPost s p m)
+theorem maskSet_inv {P : Plat} {s : St} {p : Pid} {m : Mask} (I : Inv P s)
+    (hp : s.maskOf p ≠ none) (hk : ∀ h k, s.lookup ⟨p, h⟩ = some k → P.allows m k) :
+    Inv P (maskSetPost s p m)
+```
+
+`Mask`, `P.allows` and `maskSetPost` are to be defined with it, `allows`
+reading a capability class off `P.classOf` as `create` does.
+
+## Kernel contracts without a model yet
+
+### K1. Freeing an address space
+
+`memory::paging::manager::cleanup_address_space_keeping` is an unsafe fn.
+Its contract: no CPU runs on the tables of the space or will switch to them,
+nothing reads or writes its frames from elsewhere (a foreign guest
+supervisor copy), and every frame another process still maps is in `keep`,
+sorted. Taking the space out of the manager stops new switches and maps; it
+cannot stop a CPU already on it. Its two callers discharge it by argument
+(process release after the last thread of the group is off every CPU, under
+`without_peer_calls`, with `take_kept` sorted list; the relocation attack
+on a space it made and never ran). A target: a model of the paging
+manager table and the CPUs' current spaces in which the release order
+(finalize, then release) is shown to establish the first clause.

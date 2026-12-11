@@ -80,6 +80,10 @@ mod class_mask_follow_tests;
 #[path = "phys_own_frames_tests.rs"]
 mod phys_own_frames_tests;
 
+/// Freeing an address space is an unsafe fn; each caller says why it holds.
+#[path = "cleanup_contract_tests.rs"]
+mod cleanup_contract_tests;
+
 /// The boot manages only what the map calls usable and keeps its live tables.
 #[path = "boot_memory/mod.rs"]
 pub mod boot_memory;

@@ -59,7 +59,9 @@ fn load(r_offset: u64) -> Option<Outcome> {
             unsafe { core::ptr::read_volatile((frame.as_u64() + 0xff8) as *const u64) }
         });
     // A failed teardown leaves the frames allocated, which the line says.
-    if cleanup_address_space_keeping(asid, &[]).is_err() {
+    // SAFETY: this function made the space and never ran it: no CPU was
+    // ever on it, nothing else maps its frames, and nothing is shared.
+    if unsafe { cleanup_address_space_keeping(asid, &[]) }.is_err() {
         Line::new().str(b"[ATTACK-NOTE] elf-reloc-straddle: the test address space was not freed").end();
     }
     Some(Outcome { loaded, last_word })

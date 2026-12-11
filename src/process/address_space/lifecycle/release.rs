@@ -45,7 +45,11 @@ pub fn release(pcb: &Arc<ProcessControlBlock>) {
      * them. They are freed with no such copy in progress (`peer_lock.rs`).
      */
     let cleaned = crate::process::foreign::without_peer_calls(asid, || {
-        crate::memory::paging::manager::cleanup_address_space_keeping(asid, &keep)
+        // SAFETY: release runs once no CPU runs a thread of the group
+        // (process/exit/finalize.rs, devices::release_if_last), so none is
+        // on these tables; without_peer_calls holds off the copy of a supervisor;
+        // take_kept gives every frame another process maps, sorted.
+        unsafe { crate::memory::paging::manager::cleanup_address_space_keeping(asid, &keep) }
     });
     if cleaned.is_err() {
         crate::sys::serial::println(b"[EXIT] address_space_cleanup_failed");

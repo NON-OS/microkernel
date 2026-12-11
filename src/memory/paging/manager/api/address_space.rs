@@ -37,12 +37,24 @@ pub fn create_address_space(process_id: u32) -> PagingResult<u32> {
     })
 }
 
-pub fn cleanup_address_space_keeping(
+/// Take `asid` out of the manager and zero and free its tables and leaf
+/// frames, except the frames in `keep`.
+///
+/// # Safety
+///
+/// No CPU runs on `asid` tables or will switch to them (no thread of the
+/// group that holds them is on a CPU), nothing reads or writes its frames
+/// from elsewhere (a foreign guest supervisor copy), and every frame
+/// another process still maps is in `keep`, which is sorted. Taking the
+/// space stops new switches and maps; it cannot stop a CPU already on it.
+pub unsafe fn cleanup_address_space_keeping(
     asid: u32,
     keep: &[crate::memory::addr::PhysAddr],
 ) -> PagingResult<()> {
     let cr3 = without_interrupts(|| lock_responsive(&PAGING_MANAGER).take_address_space(asid))?;
-    Ok(cr3.map_or((), |cr3| super::super::address_space::free_taken(cr3, keep)))
+    // SAFETY: the contract of this function, passed on: free_taken relies on it
+    // for what take_address_space cannot see.
+    Ok(cr3.map_or((), |cr3| unsafe { super::super::address_space::free_taken(cr3, keep) }))
 }
 
 /// Make `process_id` the project of the tables `asid` names, so its release is
