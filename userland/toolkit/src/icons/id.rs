@@ -109,4 +109,5 @@ pub enum IconId {
     ChevronLeft,
     SettingsBluetooth,
     Simplex,
+    City,
 }

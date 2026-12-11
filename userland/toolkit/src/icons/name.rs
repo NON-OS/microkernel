@@ -111,6 +111,7 @@ impl IconId {
             IconId::ChevronLeft => "action_chevron_left",
             IconId::SettingsBluetooth => "settings_bluetooth",
             IconId::Simplex => "simplex",
+            IconId::City => "city",
         }
     }
 }
