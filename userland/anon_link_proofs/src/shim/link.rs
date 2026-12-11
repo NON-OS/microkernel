@@ -16,6 +16,9 @@
 
 //! The link certificate chain, included from the real capsule source.
 
+#[path = "../../../capsule_net_anon/src/link/budget.rs"]
+pub mod budget;
+
 #[path = "../../../capsule_net_anon/src/link/certs.rs"]
 pub mod certs;
 

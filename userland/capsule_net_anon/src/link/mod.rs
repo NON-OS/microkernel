@@ -17,6 +17,7 @@
 //! An authenticated link to one relay.
 
 mod bind;
+mod budget;
 mod certs;
 pub(crate) mod constants;
 pub(crate) mod ed_cert;

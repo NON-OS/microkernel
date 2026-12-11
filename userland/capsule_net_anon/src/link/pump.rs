@@ -16,11 +16,14 @@
 
 //! Reading to NETINFO, verifying CERTS on the way.
 
+use nonos_libc::mk_uptime_ms;
+
 use crate::cell::Frame;
 use crate::path::Relay;
 use crate::trace;
 
 use super::bind::bind;
+use super::budget::Budget;
 use super::netinfo::ours;
 use super::session::{Link, LinkError};
 use super::step::{classify, Next};
@@ -33,10 +36,16 @@ pub(super) fn drain(
     now: u64,
 ) -> Result<(), LinkError> {
     let mut bound = false;
+    let mut budget = Budget::new(mk_uptime_ms(), HANDSHAKE_MS);
     loop {
-        /* A relay that says nothing within the handshake budget has not
-         * finished the handshake; that is a failed link, named as such. */
-        let Some(frame) = link.recv(HANDSHAKE_MS)? else {
+        /* A relay that has not finished the handshake within its budget,
+         * whether silent or sending cells, has failed the link, named as
+         * such. The budget is one for the whole drain (NKA-2026-122). */
+        let frame = match budget.wait(mk_uptime_ms()) {
+            Some(wait) => link.recv(wait)?,
+            None => None,
+        };
+        let Some(frame) = frame else {
             trace::say(b"link handshake timed out");
             return Err(LinkError::Protocol);
         };
@@ -54,7 +63,11 @@ pub(super) fn drain(
                 bound = true;
                 trace::say(b"link identity proved");
             }
-            Next::Ignore => {}
+            Next::Ignore if budget.ignore() => {}
+            Next::Ignore => {
+                trace::say(b"link handshake sent too many cells");
+                return Err(LinkError::Protocol);
+            }
             Next::Finish => {
                 let netinfo = ours(relay.address);
                 link.send(&netinfo.encode())?;

@@ -17,6 +17,7 @@
 //! Every link handshake proof.
 
 mod bind_reject_tests;
+mod budget_tests;
 mod bind_tamper_tests;
 mod bind_tests;
 mod cert_tests;

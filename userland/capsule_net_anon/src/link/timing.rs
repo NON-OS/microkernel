@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! How long the relay gets for each stage of the handshake.
+//! How long the relay gets for each stage of the handshake: the VERSIONS
+//! reply, then every cell to NETINFO together (budget.rs).
 
 pub(super) const HANDSHAKE_MS: i64 = 10_000;
