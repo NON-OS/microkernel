@@ -18,15 +18,17 @@
 //! one, every one is some task to prove, and every NOX a run may spend is
 //! committed before it starts.
 
+use alloc::vec::Vec;
+
 use super::draft::Draft;
 use super::error::Error;
 use crate::graph::Unit;
-use crate::rules::under;
+use crate::rules::folder_clear;
 
 pub fn sealed(d: &Draft) -> Result<(), Error> {
+    let paths: Vec<Vec<u8>> = d.seals.iter().map(|s| s.v.path.clone()).collect();
     for w in &d.writes {
-        let folder = &w.v.1;
-        if d.seals.iter().any(|s| under(&s.v.path, folder) || under(folder, &s.v.path)) {
+        if !folder_clear(&w.v.1, &paths) {
             return Err(Error::at(
                 w.line,
                 "a task may not write a folder that holds a sealed test",

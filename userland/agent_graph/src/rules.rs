@@ -17,6 +17,7 @@
 //! decide on, so the code that runs is the code the Lean proofs are about
 //! (verification/extraction/sweep/agent_rules includes this file as it is):
 //!
+//! - no task is given a folder that is, holds or lies inside a sealed test;
 //! - a write the box allows is still refused when its path is a sealed test
 //!   or lies inside one, whatever folders the task was given;
 //! - a change merges only when every sealed test it binds passed (each one
@@ -124,4 +125,17 @@ pub fn loop_ended(repeats: u8) -> bool {
 /// shows.
 pub fn rewind_allowed(base: &[u8; 32], tree: &[u8; 32], cause_shown: bool) -> bool {
     cause_shown && same(base, tree)
+}
+
+/// A task may be given `folder` to write: no sealed test is the folder, lies
+/// inside it, or holds it. The graph reader refuses any other.
+pub fn folder_clear(folder: &[u8], sealed: &[Vec<u8>]) -> bool {
+    let mut i = 0;
+    while i < sealed.len() {
+        if under(&sealed[i], folder) || under(folder, &sealed[i]) {
+            return false;
+        }
+        i += 1;
+    }
+    true
 }

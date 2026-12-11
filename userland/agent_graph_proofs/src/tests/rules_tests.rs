@@ -21,7 +21,8 @@
 //! promises, stated in the plain terms of task_graph.md.
 
 use agent_graph::rules::{
-    bound_green, loop_ended, may_merge, repeats, rewind_allowed, same, under, write_allowed,
+    bound_green, folder_clear, loop_ended, may_merge, repeats, rewind_allowed, same, under,
+    write_allowed,
 };
 
 fn paths(max: usize) -> Vec<Vec<u8>> {
@@ -148,4 +149,21 @@ fn a_rewind_puts_back_exactly_the_base_for_a_shown_cause() {
         assert!(!same(&hash(7), &h), "byte {i}");
         h[i] ^= 1;
     }
+}
+
+#[test]
+fn no_folder_given_to_a_task_is_holds_or_lies_inside_a_sealed_test() {
+    let all = paths(3);
+    let mut checked = 0u32;
+    for s in all.iter().filter(|s| !s.is_empty()) {
+        for t in all.iter().filter(|t| t.len() <= 2) {
+            let sealed = vec![s.clone(), t.clone()];
+            for f in &all {
+                let clash = sealed.iter().any(|s| touches(s, f) || touches(f, s));
+                assert_eq!(folder_clear(f, &sealed), !clash, "{f:?} {sealed:?}");
+                checked += 1;
+            }
+        }
+    }
+    assert!(checked > 10_000, "{checked}");
 }
