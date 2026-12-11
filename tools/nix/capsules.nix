@@ -421,7 +421,10 @@ let
     pkgs.runCommand "nonos-capsule-${e.slug}" { } ''
       mkdir -p $out
       cp ${prebuiltFrom e} $out/${e.bin}
-      ${lib.optionalString (e.slug == "cpython") "cp -r ${upstream.cpython}/lib $out/lib"}
+      ${lib.optionalString (e.slug == "cpython") ''
+        cp -r ${upstream.cpython}/lib $out/lib
+        cp ${upstream.cpython}/pip.conf $out/pip.conf
+      ''}
     '';
 
   one = e: if e.prebuilt != "" then prebuilt e else compiled e;

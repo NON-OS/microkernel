@@ -1,0 +1,65 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+"""The development image stopped at its store: nonos-store-pack was handed
+target/upstream-cpython/pip.conf, a path no build writes. The seal took a
+tool files from the output of its capsule only under lib/, and the capsule
+output carried lib/ alone, so pip.conf, at the prefix of CPython, was neither
+mapped nor there. These tests hold every file the store names under
+target/upstream-<slug>/ to a place in that capsule output that
+tools/nix/capsules.nix fills."""
+
+import json
+import re
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+
+from nonos_seal import media  # noqa: E402
+
+STORE = json.loads((ROOT / "tools/nix/store.json").read_text())
+CAPSULES = (ROOT / "tools/nix/capsules.nix").read_text()
+
+
+def upstream_entries():
+    for group in STORE.values():
+        for entry in group:
+            if entry["file"].startswith("target/upstream-"):
+                yield entry["file"]
+
+
+class UpstreamFiles(unittest.TestCase):
+    def test_every_upstream_file_maps_into_its_capsule_output(self):
+        for src in upstream_entries():
+            slug, rest = src[len("target/upstream-"):].split("/", 1)
+            self.assertEqual(media.upstream_file("/out", src), f"/out/{slug}/{rest}", src)
+
+    def test_the_capsule_output_carries_what_the_store_names(self):
+        # What the cpython capsule copies from the upstream build, by its
+        # first component under the prefix: lib/ whole, pip.conf alone.
+        copied = set(re.findall(r"cp (?:-r )?\$\{upstream\.cpython\}/([\w.]+)", CAPSULES))
+        self.assertIn("pip.conf", copied)
+        for src in upstream_entries():
+            slug, rest = src[len("target/upstream-"):].split("/", 1)
+            self.assertEqual(slug, "cpython", src)
+            self.assertIn(rest.split("/", 1)[0], copied, src)
+
+
+if __name__ == "__main__":
+    unittest.main()

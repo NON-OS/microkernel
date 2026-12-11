@@ -111,11 +111,8 @@ def store_entries(store, capsules_out, linux_out, catalogue, enabled, out):
             src = entry["file"]
             if src in by_bin:
                 src = by_bin[src]
-            elif src.startswith("target/upstream-") and "/lib/" in src:
-                # A tool files beside its binary (CPython standard
-                # library), in the output of the tool capsule.
-                slug, rest = src[len("target/upstream-"):].split("/", 1)
-                src = os.path.join(capsules_out, slug, rest)
+            elif src.startswith("target/upstream-"):
+                src = upstream_file(capsules_out, src)
             elif src.startswith("target/linux-userland/"):
                 src = os.path.join(linux_out, os.path.relpath(src, "target/linux-userland"))
             elif src == "target/wallpapers/collection":
@@ -123,6 +120,14 @@ def store_entries(store, capsules_out, linux_out, catalogue, enabled, out):
                 subprocess.run(["python3", "tools/nonos-wallpaper-pack", "pack", src], check=True)
             entries += ["--entry", f"{entry['path']}={src}"]
     return entries
+
+
+def upstream_file(capsules_out, src):
+    """The file of a tool beside its binary (the standard library of CPython, and the
+    pip.conf at its prefix), in the output of the tool capsule: whatever its
+    place under target/upstream-<slug>/, not only under lib/."""
+    slug, rest = src[len("target/upstream-"):].split("/", 1)
+    return os.path.join(capsules_out, slug, rest)
 
 
 def usb(step, out, esp_root, entries):
