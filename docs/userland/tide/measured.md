@@ -64,6 +64,16 @@ design they change is in [design.md](design.md).
   to 69.3 tok/s (+10%, three faster); llama.cpp built for AVX2 alone at
   108.4 in the same loop, so the prefill of the class is still 0.64x.
 
+- **An AVX2 tile pass for Q4_K.** Eight rows a register, row r four
+  values of a step in 32-bit lane r, met by four activations at a time
+  with the four values of each one broadcast: the eight steps add of a sub-block in
+  i16 and one `vpmaddwd` scales them, where the batched kernel spent one
+  `vpmaddwd` and one add for every `vpmaddubsw`; lane r folds row r
+  block term in `q4_k_step` order. pp512 on the AVX2 class, three
+  pairs, 57.8 to 65.4 tok/s (+13%, three faster), llama.cpp built for
+  AVX2 alone at 90.2 in the same loop (0.73x). One activation a weight
+  load was slower (47.5).
+
 ## Set aside
 
 Each was bit-exact and measured in interleaved pairs at pp2048 on an

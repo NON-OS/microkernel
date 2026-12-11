@@ -1,0 +1,92 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The tile pass of AVX2 for Q4_K: eight rows a register (`x86_avx2_tile_pack`)
+//! against the packed batch (`tiles::pack`), the four values of one activation
+//! broadcast a step. The eight steps add of a sub-block in i16 (the lane of a step is
+//! two products of at most 15 x 128, so eight steps stay under 2^15) and
+//! one vpmaddwd scales them into i32, exact; the minimums' sums come from
+//! the group of the activation sums the same way. Lane r then folds row r
+//! block term in `fold::q4_k_step` order, so each output has the bits of
+//! the row kernels. Q8_0 and Q6_K go row by row.
+
+use super::batch::{ActRow, BatchKind};
+use super::x86_avx2_tile_pack::{eight, ROWS};
+use super::x86_avx2_tile_sums::{mins, sums4};
+use core::arch::x86_64::*;
+
+/// The table whole tiles of sixteen rows: `Kernels::rows` checked the
+/// lengths and that `packed` is that of the batch.
+pub(super) fn rows(
+    kind: BatchKind,
+    w: &[u8],
+    row_bytes: usize,
+    acts: &[ActRow],
+    packed: &[i8],
+    out: &mut [f32],
+) {
+    match kind {
+        // SAFETY: reached only through the AVX2 table, which `kernels`
+        // hands out once CPUID shows AVX2 and F16C.
+        BatchKind::Q4K => unsafe { q4_k(w, row_bytes, acts, packed, out) },
+        _ => {
+            let rows = w.chunks_exact(row_bytes).zip(out.chunks_exact_mut(acts.len().max(1)));
+            for (row, o) in rows {
+                super::x86_avx2_batch::batch(&super::x86_avx2::AVX2, kind, row, acts, o);
+            }
+        }
+    }
+}
+
+#[target_feature(enable = "avx2,f16c")]
+fn q4_k(w: &[u8], row_bytes: usize, acts: &[ActRow], packed: &[i8], out: &mut [f32]) {
+    let (len, batch) = (256 * (row_bytes / 144), acts.len());
+    // Whole fours of the packed groups; the packing zero-fills a group
+    // missing activations, so a four past the batch reads zeros, unused.
+    let fours = batch.div_ceil(4) * 4;
+    for first in (0..w.len() / row_bytes).step_by(ROWS) {
+        let blocks = eight(w, row_bytes, first);
+        for j in (0..fours).step_by(4) {
+            let mut acc = [_mm256_setzero_ps(); 4];
+            for (b, blk) in blocks.iter().enumerate() {
+                let isum = sums4(blk, packed, (len, j), b);
+                // SAFETY: eight readable f32 each; no alignment rule.
+                let (dw, mw) =
+                    unsafe { (_mm256_loadu_ps(blk.dw.as_ptr()), _mm256_loadu_ps(blk.mw.as_ptr())) };
+                for (i, a) in acts.iter().enumerate().skip(j).take(4) {
+                    let (imin, da) = (mins(blk, a, b), _mm256_set1_ps(a.d[b]));
+                    // acc += (dw * da) * isum; acc -= (mw * da) * imin: q4_k_step.
+                    let c = &mut acc[i - j];
+                    *c = _mm256_add_ps(
+                        *c,
+                        _mm256_mul_ps(_mm256_mul_ps(dw, da), _mm256_cvtepi32_ps(isum[i - j])),
+                    );
+                    *c = _mm256_sub_ps(
+                        *c,
+                        _mm256_mul_ps(_mm256_mul_ps(mw, da), _mm256_cvtepi32_ps(imin)),
+                    );
+                }
+            }
+            for (i, c) in acc.iter().enumerate().take(batch.saturating_sub(j).min(4)) {
+                let mut lanes = [0f32; ROWS];
+                // SAFETY: eight writable f32; no alignment rule.
+                unsafe { _mm256_storeu_ps(lanes.as_mut_ptr(), *c) };
+                for (r, v) in lanes.iter().enumerate() {
+                    out[(first + r) * batch + j + i] = *v;
+                }
+            }
+        }
+    }
+}
