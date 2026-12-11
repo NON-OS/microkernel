@@ -16,7 +16,7 @@ ships.
 | PF-3 | the red team (bit flips, forgery families, the chain run and the fuzzer) runs in CI on every pin change, with 0 forgeries accepted | release | open |
 | PF-4 | each pin publishes its gas, prove time and peak memory, each with the machine it was measured on and the command that measured it | release | open |
 | PF-5 | the release seal enrols exactly the shipped capsules: a transcript slot without a committed trailer and manifest, or a shipped capsule without a slot, stops the seal. Today the capsule transcript has 168 slots and 167 trailers; slot 49 has neither trailer nor manifest | release | open |
-| PF-6 | every enrolled slot proves from cold within the measured budget: 170 slots in 100.1 s on 4 cores, peak RSS 32,112 KiB (`tools/nonos-proving-bench --slots 170`, [aarch64-measured.md](../../architectures/aarch64-measured.md)) | release | open |
+| PF-6 | every enrolled slot is enrolled and checked from cold within the measured budget. A capsule slot is a native path and proves nothing: 170 slots enrol in 0.07 s and verify in 0.04 s; the kernel and loader slots carry a format 8 proof, 193 ms and a peak of 6,720 KiB each, verified in 28 ms (`nonos-stark-enroll` on a 4-core x86_64 host, 10 December 2026; [README](../../../nonos-stark-enroll/README.md)). Passes on the release image with its own figures | release | open |
 
 ## Sources
 
