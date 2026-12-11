@@ -76,6 +76,7 @@ pub fn gather_system_info(
             smap,
             umip,
             dma_consent,
+            crate::entropy::seed_from_firmware(),
         ),
         entry_point: kernel.entry_point as u64,
         cmdline_addr: allocs.cmdline_addr,

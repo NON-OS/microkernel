@@ -32,13 +32,19 @@ fn the_flag_is_bit_16_on_both_sides_and_every_other_flag_still_agrees() {
     ];
     assert!(pairs.iter().all(|(k, l)| k == l));
     assert_eq!(kernel::flag_names(kernel::FB_REFUSED).len(), 17);
-    assert_eq!(kernel::flag_names(u64::MAX).last(), Some(&"DMA-CONSENT"));
+    assert_eq!(kernel::flag_names(u64::MAX).last(), Some(&"RNG-FW"));
 }
 
 #[test]
 fn the_device_memory_consent_is_bit_17_on_both_sides() {
     assert_eq!((kernel::DMA_CONSENT, loader::DMA_CONSENT), (1 << 17, 1 << 17));
     assert_eq!(kernel::flag_names(kernel::DMA_CONSENT).len(), 18);
+}
+
+#[test]
+fn the_firmware_rng_seed_is_bit_18_on_both_sides() {
+    assert_eq!((kernel::RNG_FIRMWARE, loader::RNG_FIRMWARE), (1 << 18, 1 << 18));
+    assert_eq!(kernel::flag_names(kernel::RNG_FIRMWARE).len(), 19);
 }
 
 #[test]

@@ -57,6 +57,10 @@ pub mod flags {
     /* The boot menu "Device memory" setting: full memory access allowed to
      * devices when no IOMMU is in service. Set only by the loader. */
     pub const DMA_CONSENT: u64 = 1 << 17;
+    /* The handed-over seed holds EFI_RNG_PROTOCOL output: the firmware
+     * generator answered when the loader drew it. Without it the seed is
+     * mixed in and never counted (crypto::util::rng::entropy::vouched). */
+    pub const RNG_FIRMWARE: u64 = 1 << 18;
 
     pub use super::super::flag_names::flag_names;
 }

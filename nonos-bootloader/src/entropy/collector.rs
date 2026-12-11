@@ -79,6 +79,7 @@ pub fn collect_boot_entropy(bs: &BootServices) -> Result<[u8; 64], &'static str>
     let mut h = blake3::Hasher::new_derive_key(DS_ENTROPY_ACCUM);
 
     let firmware = collect_efi_rng(bs, &mut h);
+    super::vouch::answered(firmware);
 
     let mut hw = [0u8; 64];
     let cpu_draws = collect_hw_rng_bytes(&mut hw, HW_RNG_ITERATIONS);

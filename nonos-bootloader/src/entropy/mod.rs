@@ -23,6 +23,7 @@ mod strong;
 mod strong_rule;
 mod types;
 mod util;
+mod vouch;
 mod wipe;
 
 pub use types::{
@@ -36,6 +37,8 @@ pub use collector::{
 pub use core::{collect_boot_entropy_64, collect_entropy_no_st, get_rtc_timestamp};
 
 pub use getrandom::getrandom;
+
+pub use vouch::{keep_for_seed, seed_from_firmware};
 
 pub use sources::{rdrand64, rdseed64, rdtsc_serialized};
 pub use strong::efi_rng_word;
