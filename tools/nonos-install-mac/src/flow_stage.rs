@@ -98,7 +98,7 @@ pub fn stage<M: Mac>(
     }
     let script_sha = sha256_hex(text.as_bytes());
     mac.log(&format!("recovery.sh SHA-256 {script_sha}: write it down."));
-    mac.log("in NONOS's recoveryOS (1TR), check it first: shasum -a 256 (or openssl dgst -sha256) on it");
+    mac.log("in the recoveryOS of NONOS (1TR), check it first: sha256sum on it (no shasum there)");
     mac.log(&format!("must print {script_sha}; then run: sh \"{dir}/recovery.sh\""));
     Ok(group)
 }

@@ -119,8 +119,8 @@ fn stage_writes_the_verified_object_script_and_record_for_nonos_group() {
     assert!(String::from_utf8_lossy(&mac.written[3].1).contains(NONOS_GROUP));
     let r = parse(&mac.files[REC]).unwrap();
     assert_eq!(r.group.as_deref(), Some(NONOS_GROUP));
-    let script_sha = sha256_hex(&mac.written[2].1);
-    assert!(mac.logged.iter().any(|l| l.contains(&script_sha)), "the script's SHA-256 is said");
+    let said = |s: &str| mac.logged.iter().any(|l| l.contains(s));
+    assert!(said(&sha256_hex(&mac.written[2].1)) && said("sha256sum on it"));
     assert!(mac.ran.contains(&format!("make folder {dir}")), "the folder made through files.rs");
     assert!(!mac.ran.iter().any(|c| c.starts_with("mkdir")), "never by mkdir, which follows links");
     never_names_default(&mac);
