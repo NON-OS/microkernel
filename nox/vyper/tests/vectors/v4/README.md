@@ -30,3 +30,10 @@ the verifier of every transcript event v4 makes, up to the last position drawn:
 logged with the `kat` feature of `nonos-stark` at that commit, in the same
 copy. `tests/v4_transcript.py` reproduces every state, and from them the
 positions in `positions.json`.
+
+`comp_z.json` holds, for each proof, the value of the composition at z that v4
+verifier computes from the program image (`compose_ext`), with the trace
+length 2^14 and the 48 constraint coefficients. It was recorded through the
+same `kat` log, with one added record in the copy. `tests/test_v4_deep.py`
+takes it as given. The composition unit is to compute it itself and be
+tested against this file.
