@@ -22,7 +22,7 @@ use crate::protocol::{
 pub fn reply_with_status(tx: &mut [u8], req: &crate::protocol::Request, status: i32) {
     encode_response_header(tx, req, STATUS_LEN as u32);
     write_status(&mut tx[RESP_HDR_LEN..], status);
-    let _ = crate::server::reply_to::send(tx.as_ptr(), RESP_HDR_LEN + 4);
+    let _ = crate::server::reply_to::send(&tx[..RESP_HDR_LEN + 4]);
 }
 
 pub fn reply_decode_failed(tx: &mut [u8], status: i32) {

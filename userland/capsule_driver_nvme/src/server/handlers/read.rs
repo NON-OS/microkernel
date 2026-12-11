@@ -51,5 +51,5 @@ fn reply_with_blocks(tx: &mut [u8], req: &Request, bytes: usize) {
     let payload = STATUS_LEN + bytes;
     encode_response_header(tx, req, payload as u32);
     write_status(&mut tx[RESP_HDR_LEN..], 0);
-    let _ = crate::server::reply_to::send(tx.as_ptr(), RESP_HDR_LEN + payload);
+    let _ = crate::server::reply_to::send(&tx[..RESP_HDR_LEN + payload]);
 }

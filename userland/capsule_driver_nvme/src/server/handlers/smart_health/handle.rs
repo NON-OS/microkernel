@@ -56,5 +56,5 @@ pub fn handle(driver: &Driver, req: &Request, tx: &mut [u8]) {
     }
     put32(tx, &mut o, h.warning_temp_time);
     put32(tx, &mut o, h.critical_temp_time);
-    let _ = crate::server::reply_to::send(tx.as_ptr(), RESP_HDR_LEN + payload_len as usize);
+    let _ = crate::server::reply_to::send(&tx[..RESP_HDR_LEN + payload_len as usize]);
 }

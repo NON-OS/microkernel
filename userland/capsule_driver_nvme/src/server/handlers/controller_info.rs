@@ -54,5 +54,5 @@ pub fn handle(driver: &Driver, req: &Request, tx: &mut [u8]) {
     tx[o + 7] = 0;
     tx[o + 8] = 0;
     tx[o + 9] = 0;
-    let _ = crate::server::reply_to::send(tx.as_ptr(), RESP_HDR_LEN + payload_len as usize);
+    let _ = crate::server::reply_to::send(&tx[..RESP_HDR_LEN + payload_len as usize]);
 }

@@ -35,7 +35,7 @@ pub fn handle(driver: &Driver, req: &Request, tx: &mut [u8]) {
     put16(tx, &mut o, ns.metadata_size);
     tx[o] = ns.format_index;
     tx[o + 1] = ns.formatted_lba_count;
-    let _ = crate::server::reply_to::send(tx.as_ptr(), RESP_HDR_LEN + payload_len as usize);
+    let _ = crate::server::reply_to::send(&tx[..RESP_HDR_LEN + payload_len as usize]);
 }
 
 fn put16(tx: &mut [u8], o: &mut usize, v: u16) {

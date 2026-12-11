@@ -22,7 +22,7 @@
 
 use core::sync::atomic::{AtomicU32, Ordering};
 
-use nonos_libc::{mk_ipc_reply, mk_ipc_send};
+use nonos_libc::{ipc_reply, ipc_send};
 
 use super::reply_dest::{dest, Dest};
 use crate::protocol::KERNEL_REPLY_ENDPOINT;
@@ -35,10 +35,10 @@ pub fn serving(sender: u32) {
     SERVING.store(sender, Ordering::Relaxed);
 }
 
-/// Send `len` bytes at `buf` to whoever sent the request being served.
-pub fn send(buf: *const u8, len: usize) -> i64 {
+/// Send `msg` to whoever sent the request being served.
+pub fn send(msg: &[u8]) -> i64 {
     match dest(SERVING.load(Ordering::Relaxed)) {
-        Dest::Kernel => mk_ipc_send(KERNEL_REPLY_ENDPOINT, buf, len),
-        Dest::Sender(pid) => mk_ipc_reply(pid, buf, len),
+        Dest::Kernel => ipc_send(KERNEL_REPLY_ENDPOINT, msg),
+        Dest::Sender(pid) => ipc_reply(pid, msg),
     }
 }

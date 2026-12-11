@@ -40,7 +40,7 @@ pub fn handle(driver: &Driver, req: &Request, tx: &mut [u8]) {
     tx[o + 2] = id.cq_entry_size;
     put16_at(tx, o + 3, id.optional_nvm);
     tx[o + 5] = id.volatile_write_cache;
-    let _ = crate::server::reply_to::send(tx.as_ptr(), RESP_HDR_LEN + payload_len as usize);
+    let _ = crate::server::reply_to::send(&tx[..RESP_HDR_LEN + payload_len as usize]);
 }
 
 fn copy(tx: &mut [u8], o: &mut usize, src: &[u8]) {
