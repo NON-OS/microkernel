@@ -32,9 +32,7 @@ pub fn draw(l: &Ledger) {
     let (w, h) = get_dimensions();
     let m = at(MARGIN);
     let t = at(1).max(1);
-    for i in 0..=COLUMNS {
-        vline(edge(i, w, h).min(w - 1), 0, h, HAIRLINE);
-    }
+    hairlines(0, 0, w, h);
     let arm = at(MARK_ARM);
     for cx in [m, w - m] {
         for cy in [m, h - m] {
@@ -53,4 +51,27 @@ pub fn draw(l: &Ledger) {
     let y = base.saturating_sub(role_metrics(Role::Telemetry).ascent);
     let tr = track(Role::Telemetry, TELEMETRY_TRACKING_MILLI);
     set(m, y, &caps[..n], Role::Telemetry, FAINT, tr);
+}
+
+/// What the field holds at column `x`, under anything drawn on it: a
+/// hairline on a column edge, black elsewhere. The mark blends over this
+/// rather than reading the framebuffer back, which is slow on hardware.
+pub fn ground(x: u32) -> u32 {
+    let (w, h) = get_dimensions();
+    if (0..=COLUMNS).any(|i| edge(i, w, h).min(w - 1) == x) {
+        HAIRLINE
+    } else {
+        0xFF00_0000
+    }
+}
+
+/// The column hairlines that cross the box at (x, y), `w` by `h`.
+pub fn hairlines(x: u32, y: u32, w: u32, h: u32) {
+    let (sw, sh) = get_dimensions();
+    for i in 0..=COLUMNS {
+        let e = edge(i, sw, sh).min(sw - 1);
+        if e >= x && e < x + w {
+            vline(e, y, h, HAIRLINE);
+        }
+    }
 }

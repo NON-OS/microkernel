@@ -15,7 +15,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::super::uefi::TOTAL_BOOT_STAGES;
-use super::super::util::mini_delay;
 use super::{attestation::generate_boot_attestation, crypto::build_crypto_handoff};
 use super::{
     display::{show_completion_status, show_handoff_status},
@@ -57,7 +56,6 @@ pub fn run_handoff_prepare(
     if gop {
         show_completion_status(ki);
     }
-    mini_delay();
     audit(AuditEvent::ExitBootServices, 0, b"handoff");
     seal_audit_log();
     log_info("handoff", "transferring control to kernel");

@@ -18,7 +18,10 @@ use super::{
     delay::mini_delay,
     display_status::{print_kernel_size, print_verification_failure, print_verification_success},
     footer::handle_missing_footer,
-    helpers::{compute_and_display_hash, initialize_crypto_if_needed, validate_kernel_size, verify_and_display_signature},
+    helpers::{
+        compute_and_display_hash, initialize_crypto_if_needed, measurement_ready,
+        verify_and_display_signature,
+    },
     trailer::verify_kernel_self_attestation,
     types::CryptoVerifyResult,
 };
@@ -26,20 +29,18 @@ use crate::image_format::{has_production_footer, validate_image};
 use crate::log::logger::{log_error, log_info};
 use uefi::prelude::*;
 
-pub fn verify_kernel_crypto(kernel_data: &[u8], st: &mut SystemTable<Boot>) -> CryptoVerifyResult {
+/// Measure the supplied kernel bytes and report the signature and proof verdicts.
+/// Return an error if initialization or the image size check prevents measurement.
+pub fn verify_kernel_crypto(
+    kernel_data: &[u8],
+    st: &mut SystemTable<Boot>,
+) -> Result<CryptoVerifyResult, &'static str> {
     log_info("kernel_verify", "Starting cryptographic verification");
+    measurement_ready(initialize_crypto_if_needed(st), kernel_data.len())?;
     let mut result = CryptoVerifyResult::new();
-    if !initialize_crypto_if_needed(st) {
-        log_error("kernel_verify", "Crypto initialization failed");
-        return result;
-    }
-    if !validate_kernel_size(kernel_data, st) {
-        log_error("kernel_verify", "Kernel size validation failed");
-        return result;
-    }
     if !has_production_footer(kernel_data) {
         handle_missing_footer(kernel_data, &mut result, st);
-        return result;
+        return Ok(result);
     }
     let parsed = match validate_image(kernel_data) {
         Ok(p) => p,
@@ -47,7 +48,7 @@ pub fn verify_kernel_crypto(kernel_data: &[u8], st: &mut SystemTable<Boot>) -> C
             log_error("kernel_verify", "Image validation failed");
             log_error("kernel_verify", e.as_str());
             compute_and_display_hash(kernel_data, &mut result, st);
-            return result;
+            return Ok(result);
         }
     };
     result.kernel_code_size = parsed.kernel_bytes.len();
@@ -71,5 +72,5 @@ pub fn verify_kernel_crypto(kernel_data: &[u8], st: &mut SystemTable<Boot>) -> C
     }
     verify_kernel_self_attestation(&parsed, &mut result);
     log_info("kernel_verify", "Cryptographic verification complete");
-    result
+    Ok(result)
 }

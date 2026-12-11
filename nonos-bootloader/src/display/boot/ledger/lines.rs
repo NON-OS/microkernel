@@ -57,7 +57,10 @@ pub fn state(x: u32, y: u32, s: u32, st: Status, k: u32) {
     let t = at(1).max(1);
     match st {
         Status::Passed => fill_rect(x, y, s, s, fade(CYAN, k)),
-        Status::Pending => {
+        Status::Unchecked => {
+            fill_rect(x, y + s / 2, s, t, fade(crate::display::ink::palette::WARN, k))
+        }
+        Status::Pending | Status::Running => {
             let c = fade(FAINT, k);
             fill_rect(x, y, s, t, c);
             fill_rect(x, y + s - t, s, t, c);
@@ -89,11 +92,13 @@ fn line(l: &Ledger, n: &Line, y: u32) {
     /* The square sits on the cap height of the label, centred. */
     let cap = lm.px * 7 / 10;
     state(x1 - s, y + lm.ascent - cap / 2 - s / 2, s, n.status, k);
-    if n.status == Status::Passed && !l.compact {
-        let ms = Text::new().dec(n.ms as u64).push(b" ms");
-        let mw = set_width(ms.as_bytes(), Role::Value, 0);
-        set(x1 - s - at(16) - mw, vy, ms.as_bytes(), Role::Value, tone(LABEL), 0);
-    }
+    let caption = match n.status {
+        Status::Passed if !l.compact => Text::new().dec(n.ms as u64).push(b" ms"),
+        Status::Unchecked => Text::new().push(b"NOT CHECKED"),
+        _ => return,
+    };
+    let width = set_width(caption.as_bytes(), Role::Value, 0);
+    set(x1 - s - at(16) - width, vy, caption.as_bytes(), Role::Value, tone(LABEL), 0);
 }
 
 pub fn draw(l: &Ledger) {
@@ -102,7 +107,9 @@ pub fn draw(l: &Ledger) {
     }
     let (top, row) = rows();
     /* The lines reached: every passed one and the one running or refused. */
-    let reached = (l.passed() + 1).min(l.lines.len());
+    let reached = l.lines.iter().rposition(|line| line.status != Status::Pending).map_or(1, |i| {
+        (i + 1 + usize::from(l.lines[i].status == Status::Passed)).min(l.lines.len())
+    });
     for (i, n) in l.lines.iter().take(reached).enumerate() {
         line(l, n, top + i as u32 * row);
     }

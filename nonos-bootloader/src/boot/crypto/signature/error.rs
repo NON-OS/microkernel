@@ -37,7 +37,11 @@ pub fn handle_no_signature(st: &mut SystemTable<Boot>, mode: SecurityMode, gop: 
         if gop {
             log_warn(b"Ed25519 signature SKIPPED (dev mode)");
         }
-        update_stage(STAGE_ED25519_VERIFY, StageStatus::Success);
+        crate::display::boot::ledger::live::note(
+            crate::display::boot::ledger::SIGNATURE,
+            crate::display::text::Text::new().push(b"unsigned image"),
+        );
+        update_stage(STAGE_ED25519_VERIFY, StageStatus::Unchecked);
     }
 }
 
@@ -54,7 +58,11 @@ pub fn handle_invalid_signature(st: &mut SystemTable<Boot>, mode: SecurityMode, 
         if gop {
             log_warn(b"Ed25519 signature INVALID (dev mode - continuing)");
         }
-        update_stage(STAGE_ED25519_VERIFY, StageStatus::Success);
+        crate::display::boot::ledger::live::note(
+            crate::display::boot::ledger::SIGNATURE,
+            crate::display::text::Text::new().push(b"signature invalid"),
+        );
+        update_stage(STAGE_ED25519_VERIFY, StageStatus::Unchecked);
     }
 }
 

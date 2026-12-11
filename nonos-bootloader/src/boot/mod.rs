@@ -34,4 +34,4 @@ pub use prepare::{run_handoff_prepare, HandoffParams};
 pub use security::{enforce_policy, run_security_checks};
 pub use shell::exit_to_shell;
 pub use uefi::{run_boot_screen_init, run_uefi_init};
-pub use util::{fatal_reset, micro_delay, mini_delay, print_u64};
+pub use util::{fatal_reset, print_u64};

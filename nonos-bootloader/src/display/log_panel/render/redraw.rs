@@ -33,7 +33,7 @@ fn shown(level: LogLevel) -> bool {
 }
 
 pub fn redraw_all() {
-    if crate::display::boot::is_quiet() {
+    if crate::display::boot::panels_off() {
         return;
     }
     let count = get_count();
@@ -43,7 +43,7 @@ pub fn redraw_all() {
 }
 
 pub fn render_after_log(count: usize) {
-    if count == 0 || crate::display::boot::is_quiet() {
+    if count == 0 || crate::display::boot::panels_off() {
         return;
     }
     let i = (count - 1) % MAX_LOG_LINES;

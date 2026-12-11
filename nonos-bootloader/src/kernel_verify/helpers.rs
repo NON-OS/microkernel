@@ -17,4 +17,4 @@
 pub use super::hash::compute_and_display_hash;
 pub use super::key::initialize_crypto_if_needed;
 pub use super::signature::verify_and_display_signature;
-pub use super::size::validate_kernel_size;
+pub use super::size::measurement_ready;

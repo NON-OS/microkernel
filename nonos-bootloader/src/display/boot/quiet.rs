@@ -104,3 +104,9 @@ pub fn draw_quiet_hint(asked: bool) {
     };
     label_centered(0, w, q.hint_y, text, color);
 }
+
+/// Whether the step list, the log line and the footer stay off the screen:
+/// a quiet boot, or the ledger drawing the boot.
+pub fn panels_off() -> bool {
+    is_quiet() || super::ledger::live::on()
+}

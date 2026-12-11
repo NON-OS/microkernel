@@ -25,6 +25,8 @@ use nonos_brand_spec::motion::{ease, progress, Curve, ONE};
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Status {
     Pending,
+    Running,
+    Unchecked,
     Passed,
     Refused,
 }

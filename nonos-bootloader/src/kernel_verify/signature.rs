@@ -41,10 +41,18 @@ pub fn verify_and_display_signature(
     let message = signed_kernel_message(kernel_hash, rollback_index);
     match algorithm {
         SignatureAlgorithm::Ed25519 => {
+            crate::display::boot::ledger::live::note(
+                crate::display::boot::ledger::SIGNATURE,
+                crate::display::text::Text::new().push(b"Ed25519"),
+            );
             print(st, cstr16!("  [CRYPTO] Extracting Ed25519 signature...\r\n"));
             verify_ed25519_signature(&message, signature, result, st);
         }
         SignatureAlgorithm::Ed25519MlDsa65 => {
+            crate::display::boot::ledger::live::note(
+                crate::display::boot::ledger::SIGNATURE,
+                crate::display::text::Text::new().push(b"Ed25519 + ML-DSA-65"),
+            );
             print(st, cstr16!("  [CRYPTO] Extracting Ed25519 + ML-DSA-65 signatures...\r\n"));
             verify_hybrid_signature(&message, signature, result, st);
         }

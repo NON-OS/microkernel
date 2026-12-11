@@ -21,6 +21,7 @@ use crate::display::log_panel::{log_error, log_info, log_ok};
 pub enum StageStatus {
     Pending,
     Running,
+    Unchecked,
     Success,
     Failed,
 }
@@ -43,9 +44,11 @@ pub fn update_stage(stage: u8, status: StageStatus) {
     let name =
         if (stage as usize) < STAGE_NAMES.len() { STAGE_NAMES[stage as usize] } else { b"unknown" };
     super::steps::set(stage, status);
+    super::ledger::live::stage(stage, status);
     crate::bootmenu::watch();
     match status {
         StageStatus::Pending => {}
+        StageStatus::Unchecked => crate::display::log_warn(name),
         StageStatus::Running => log_info(name),
         StageStatus::Success => log_ok(name),
         StageStatus::Failed => log_error(name),

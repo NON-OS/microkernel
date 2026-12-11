@@ -38,6 +38,9 @@ pub fn run_uefi_init(st: &mut SystemTable<Boot>) -> UefiInitResult {
     log_info("firmware", "detected firmware quirks");
     crate::bootmenu::plan(st);
     if gop_available {
+        crate::display::boot::ledger::calibrate(|us| {
+            st.boot_services().stall(us);
+        });
         init_boot_screen();
     }
     update_stage(STAGE_UEFI, StageStatus::Success);

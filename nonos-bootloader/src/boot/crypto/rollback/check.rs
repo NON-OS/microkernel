@@ -21,12 +21,19 @@ use crate::image_format::{has_production_footer, parse_image_footer};
 use crate::menu::SecurityMode;
 
 pub fn check_rollback(st: &mut SystemTable<Boot>, data: &[u8], mode: SecurityMode, gop: bool) {
+    use crate::display::boot::ledger::{live, ROLLBACK};
+    use crate::display::{text::Text, StageStatus};
+    live::event(ROLLBACK, StageStatus::Running);
     if !has_production_footer(data) {
-        return;
+        live::note(ROLLBACK, Text::new().push(b"no footer: development image"));
+        return live::event(ROLLBACK, StageStatus::Unchecked);
     }
     let parsed = match parse_image_footer(data) {
         Ok(parsed) => parsed,
-        Err(_) => return,
+        Err(_) => {
+            live::note(ROLLBACK, Text::new().push(b"footer unreadable"));
+            return live::event(ROLLBACK, StageStatus::Unchecked);
+        }
     };
     // Gate on rollback_index, the field bound into the kernel signature
     // (hash || rollback_index). image_version is not signed, so a replayed

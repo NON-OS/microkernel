@@ -46,5 +46,3 @@ impl BootCryptoState {
         }
     }
 }
-
-pub fn animate_hash_reveal() {}

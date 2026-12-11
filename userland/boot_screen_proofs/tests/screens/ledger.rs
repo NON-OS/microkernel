@@ -82,7 +82,8 @@ fn every_beat_of_the_storyboard_draws() {
             save(&name, &shot);
             /* The beats the site and the films hold as stills. */
             let still = ["ledger_3_passed", "ledger_6_verified", "ledger_7_refused"];
-            if w == 1920 && still.contains(&name.as_str()) {
+            let hero = w == 3840 && name == "ledger_6_verified";
+            if (w == 1920 && still.contains(&name.as_str())) || hero {
                 check(&name, &shot);
             }
             assert!(inked(&shot, &ground(w, h)).is_some(), "{name} draws");
