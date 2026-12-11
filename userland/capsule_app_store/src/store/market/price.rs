@@ -41,11 +41,12 @@ pub fn fetch(port: u32, request_id: u32, listing: &[u8]) -> Result<Price, Failur
             unit_price: 0,
             payee: [0; 20],
             trusted: true,
+            chain_id: got.chain_id,
         });
     }
     let c = commerce_from_bytes(&got.block).map_err(|_| Failure::Malformed)?;
     let unit = UNITS.iter().find(|(_, w)| *w == c.unit).map_or(&b"unit"[..], |(n, _)| n.as_bytes());
     let mode = c.settle_mode as u8;
     let (unit_price, payee, trusted) = (c.unit_price, c.payee, got.trusted());
-    Ok(Price { mode, unit, unit_price, payee, trusted })
+    Ok(Price { mode, unit, unit_price, payee, trusted, chain_id: got.chain_id })
 }

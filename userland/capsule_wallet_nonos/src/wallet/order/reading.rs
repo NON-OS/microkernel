@@ -38,6 +38,6 @@ pub fn advance(names: &Names, at: Reading) -> Read {
 }
 
 fn one(names: &Names, at: Reading) -> Result<Read, &'static str> {
-    let (op, body) = call(names, &at)?;
+    let (op, body) = call(names, &at, crate::wallet::chain::current().id)?;
     answered(&Kec, names, at, &ask(op, &body)?)
 }

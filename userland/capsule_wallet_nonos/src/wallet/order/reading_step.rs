@@ -30,6 +30,7 @@ use nonos_market_proto::{listing_body, pair_body, ready_body, Commerce, ReleaseE
 use nonos_market_proto::{OP_GET_APP, OP_GET_COMMERCE, OP_GET_RELEASE, OP_INSTALL_READY};
 use nonos_payment_proto::Names;
 
+use super::network_said::on_network;
 use super::read::Named;
 use super::terms::asked::Record;
 
@@ -58,8 +59,10 @@ pub enum Read {
     Done(Result<Box<Terms>, &'static str>),
 }
 
-/// The market call `at` stands for: its op, and its body for `names`.
-pub fn call(names: &Names, at: &Reading) -> Result<(u16, Vec<u8>), &'static str> {
+/// The market call `at` stands for: its op, and its body for `names`; none
+/// while the wallet is on `here`, another network than the names.
+pub fn call(names: &Names, at: &Reading, here: u64) -> Result<(u16, Vec<u8>), &'static str> {
+    on_network(names.chain_id, here)?;
     let (l, r) = (&names.listing[..], &names.release[..]);
     Ok(match at {
         Reading::Commerce => (OP_GET_COMMERCE, pair_body(l, r).ok_or(TOO_LONG)?),
