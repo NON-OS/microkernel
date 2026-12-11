@@ -1930,7 +1930,8 @@ nonos-mk-apple-stage-evidence: $(NONOS_STARK_ENROLL)
 # mutants; a second build trusts an ET_EXEC kernel, which it must admit and
 # then refuse to place. The carrying boots run on the boot object
 # tools/nonos-apple-boot-object writes from public material, which must be
-# the layout byte of the script for byte. Nothing under .keys or the trust
+# the layout byte of the script for byte. The enroll key is made here with
+# the other keys, for this run alone. Nothing under .keys or the trust
 # tree is read or written.
 APPLE_STAGE1_SIGN = $(SIGN_TOOL) --key $(APPLE_STAGE1_SCRATCH)/ed25519.seed \
 	--mldsa65-key $(APPLE_STAGE1_SCRATCH)/mldsa65.seed --mldsa65-pub $(APPLE_STAGE1_SCRATCH)/mldsa65.pub \
@@ -1941,11 +1942,13 @@ nonos-mk-apple-stage1-check: $(SIGN_TOOL) $(EMBED_TOOL) $(NONOS_STARK_ENROLL) $(
 		$(APPLE_BOOT_OBJECT_TOOL)
 	@rm -rf $(APPLE_STAGE1_SCRATCH) && mkdir -p $(APPLE_STAGE1_SCRATCH)
 	@head -c 32 /dev/urandom > $(APPLE_STAGE1_SCRATCH)/ed25519.seed
+	@(umask 077 && head -c 32 /dev/urandom > $(APPLE_STAGE1_SCRATCH)/enroll_key.bin)
 	@$(CAPSULE_SIGN_BIN) keygen --alg mldsa65 --out $(APPLE_STAGE1_SCRATCH)/mldsa65 >/dev/null
 	@python3 scripts/apple_stage1_test_kernel.py --entered $(APPLE_STAGE1_SCRATCH)/kernel.elf
 	@python3 scripts/apple_stage1_test_kernel.py $(APPLE_STAGE1_SCRATCH)/exec.elf
 	@echo "Enrolling the two test kernels (about a minute each)..."
 	@for k in kernel exec; do \
+		NONOS_ENROLL_KEY=$(abspath $(APPLE_STAGE1_SCRATCH)/enroll_key.bin) \
 		$(NONOS_STARK_ENROLL) kernel $(APPLE_STAGE1_SCRATCH)/$$k.elf \
 			$(APPLE_STAGE1_SCRATCH)/$$k-root.bin $(APPLE_STAGE1_SCRATCH)/$$k-trailer.bin || exit 1; \
 		$(APPLE_STAGE1_SIGN) --input $(APPLE_STAGE1_SCRATCH)/$$k.elf \
