@@ -78,8 +78,9 @@ does not offer NØNOS.
   `NONOS_APPLE_ROLLBACK_FLOOR` when the stage is built (`make
   nonos-mk-apple-stage1 APPLE_ROLLBACK_FLOOR=<n>`; 0 when unset), and the
   the console of the stage says it beside the index of the kernel.
-- Option 2: the header of the boot area carries the highest rollback index the
-  kernel has booted at; the kernel writes it after it comes up, and the
-  stage tells the kernel in its handoff when the kernel it entered is
-  below it, so the kernel warns at the boot menu, or refuses under the
-  Hardened and Air-Gapped profiles.
+- Option 2, next, with the read path of the stage from the boot area: the boot
+  the header of the area will carry the highest rollback index the kernel has
+  booted at, written by the kernel once it is up; the stage will tell the
+  kernel in its handoff when the kernel it entered is below it, and the
+  kernel will warn at the boot menu, or refuse under the Hardened and
+  Air-Gapped profiles.
