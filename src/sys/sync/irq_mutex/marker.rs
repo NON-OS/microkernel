@@ -19,4 +19,6 @@ use super::state::IrqMutex;
 // SAFETY: The interior Mutex is Send when T: Send. IrqMutex adds only
 // the IF mask on top, which does not change Send/Sync semantics.
 unsafe impl<T: Send> Send for IrqMutex<T> {}
+// SAFETY: as for spin::Mutex: the inner lock lets one holder at a time reach
+// the T, so sharing the IrqMutex across CPUs needs only T: Send.
 unsafe impl<T: Send> Sync for IrqMutex<T> {}

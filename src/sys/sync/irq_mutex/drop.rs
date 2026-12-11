@@ -20,6 +20,8 @@ use super::guard::IrqMutexGuard;
 
 impl<'a, T> Drop for IrqMutexGuard<'a, T> {
     fn drop(&mut self) {
+        // SAFETY: `inner` is dropped here once, in the drop of the guard, and
+        // not touched after; the lock is released before interrupts return.
         unsafe {
             core::mem::ManuallyDrop::drop(&mut self.inner);
         }

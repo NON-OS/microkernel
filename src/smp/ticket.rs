@@ -38,6 +38,7 @@ pub struct TicketMutex<T> {
 // SAFETY: the data is reached only through a guard, and only the taker whose
 // number is being served holds one.
 unsafe impl<T: Send> Sync for TicketMutex<T> {}
+// SAFETY: moving the mutex moves the T it owns, which T: Send allows.
 unsafe impl<T: Send> Send for TicketMutex<T> {}
 
 impl<T> TicketMutex<T> {

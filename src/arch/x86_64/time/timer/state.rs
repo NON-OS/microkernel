@@ -21,7 +21,9 @@ use spin::Mutex;
 pub static BOOT_TIME: AtomicU64 = AtomicU64::new(0);
 pub(crate) static TSC_FREQUENCY: AtomicU64 = AtomicU64::new(0);
 pub(crate) static TIMER_INITIALIZED: AtomicBool = AtomicBool::new(false);
-pub(crate) static HPET_BASE: AtomicU64 = AtomicU64::new(0);
+/// Zero, or the HPET block init found answering as one (is_valid_hpet_base)
+/// and detect_hpet mapped; only init stores it.
+pub(super) static HPET_BASE: AtomicU64 = AtomicU64::new(0);
 pub(crate) static ACTIVE_TIMERS: Mutex<BTreeMap<u64, TimerCallback>> = Mutex::new(BTreeMap::new());
 pub(crate) static NEXT_TIMER_ID: AtomicU64 = AtomicU64::new(1);
 

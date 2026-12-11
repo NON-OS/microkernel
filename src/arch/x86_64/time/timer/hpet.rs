@@ -77,6 +77,8 @@ pub fn get_hpet_counter() -> Option<u64> {
     if hpet_base == 0 {
         return None;
     }
+    // SAFETY: a non-zero HPET_BASE is the mapped HPET block (see there); the
+    // main counter is its aligned u64 at 0xF0, and reading it has no effect.
     unsafe {
         let counter_reg = (hpet_base + 0xF0) as *const u64;
         Some(core::ptr::read_volatile(counter_reg))
@@ -88,6 +90,7 @@ pub fn hpet_to_ns(hpet_ticks: u64) -> Option<u64> {
     if hpet_base == 0 {
         return None;
     }
+    // SAFETY: as get_hpet_counter, for the capabilities register at 0.
     unsafe {
         let capabilities = core::ptr::read_volatile(hpet_base as *const u64);
         let period_fs = (capabilities >> 32) as u32;

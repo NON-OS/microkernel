@@ -50,3 +50,6 @@ impl IrqStack {
         self.data.as_ptr() as u64 + IRQ_STACK_SIZE as u64
     }
 }
+
+const _: () = assert!(core::mem::size_of::<KernelStack>() == KERNEL_STACK_SIZE);
+const _: () = assert!(core::mem::size_of::<IrqStack>() == IRQ_STACK_SIZE);

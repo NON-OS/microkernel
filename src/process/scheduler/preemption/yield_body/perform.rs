@@ -29,8 +29,9 @@ pub(crate) fn perform_yield_inline() {
     let Some(pid) = current_pid() else { return };
     adopt_current(pid);
 
-    let mut ctx: crate::sched::Context = unsafe { core::mem::zeroed() };
+    let mut ctx = crate::sched::Context::default();
     crate::sched::Context::clear_restored_flag();
+    // SAFETY: `ctx` is a live, aligned local Context, which save_to fills.
     unsafe { crate::sched::Context::save_to(&mut ctx as *mut crate::sched::Context) };
     if crate::sched::Context::was_just_restored() {
         /*

@@ -34,6 +34,9 @@ pub struct UefiManager {
 
 // SAFETY: RuntimeServices pointer is only accessed through synchronized methods
 unsafe impl Send for UefiManager {}
+// SAFETY: every field sits behind a RwLock or is atomic, so shared access
+// from several CPUs goes through their synchronization; the raw runtime
+// services pointer is only read under its lock.
 unsafe impl Sync for UefiManager {}
 
 impl UefiManager {

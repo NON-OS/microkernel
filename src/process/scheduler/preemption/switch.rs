@@ -35,7 +35,8 @@ pub(crate) fn preempt_current_process() {
     save_fpu_state(curr_pid);
     crate::arch::keep_outgoing_user_state();
     crate::sched::Context::clear_restored_flag();
-    let mut ctx: crate::sched::Context = unsafe { core::mem::zeroed() };
+    let mut ctx = crate::sched::Context::default();
+    // SAFETY: `ctx` is a live, aligned local Context, which save_to fills.
     unsafe { crate::sched::Context::save_to(&mut ctx as *mut crate::sched::Context) };
     if crate::sched::Context::was_just_restored() {
         /*

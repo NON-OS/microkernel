@@ -24,7 +24,7 @@
 /// A saved kernel execution point. Restoring it returns from `save_to` a
 /// second time, which is how the scheduler tells a fresh save from a resume.
 #[repr(C)]
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, Default)]
 pub struct Context {
     /// s0 to s11; s0 is the frame pointer.
     pub s: [u64; 12],

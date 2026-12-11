@@ -34,7 +34,7 @@ use super::restored::{current_cpu_index, CONTEXT_JUST_RESTORED};
 /// registers, and the stack pointer. Restoring it returns from `save_to` a second
 /// time, which is how the scheduler tells a fresh save from a resume.
 #[repr(C)]
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, Default)]
 pub struct Context {
     pub x19: u64,
     pub x20: u64,
@@ -104,7 +104,7 @@ impl Context {
     /// starting point rather than have one recovered from it, so shared code can
     /// ask for that without naming a register file.
     pub fn for_resume(stack_top: u64, entry: u64) -> Self {
-        let mut ctx: Context = unsafe { core::mem::zeroed() };
+        let mut ctx = Context::default();
         ctx.sp = stack_top;
         // The link register is where `restore_from` lands, which is this
         // the resume point of the context.
@@ -115,7 +115,7 @@ impl Context {
     /// Save the calling frame and hand it back.
     #[inline(never)]
     pub fn save() -> Self {
-        let mut ctx: Context = unsafe { core::mem::zeroed() };
+        let mut ctx = Context::default();
         // SAFETY: `ctx` is a live, aligned local.
         unsafe { Self::save_to(&mut ctx as *mut Context) };
         ctx

@@ -25,12 +25,21 @@ use super::types::ExecContext;
 // place that can turn a protection on is a second place that can be reached
 // with a different idea of what is already on.
 
-pub fn exec_process(ctx: &ExecContext) -> ! {
+/// Loads `ctx.cr3` and enters user mode at `ctx.entry` on `ctx.stack`.
+///
+/// # Safety
+/// `ctx.cr3` is a live root that maps the running kernel and this
+/// process image and stack, and `ctx.entry`/`ctx.stack` are user addresses
+/// in it; this CPU TSS and GS hold the kernel stack of the thread.
+pub unsafe fn exec_process(ctx: &ExecContext) -> ! {
     x86_64::instructions::interrupts::disable();
+    // SAFETY: the contract of this fn: the root maps the kernel, so the code
+    // after the load still runs.
     unsafe {
         core::arch::asm!("mov cr3, {}", in(reg) ctx.cr3, options(nostack));
     }
     crate::security::speculation::kernel_exit();
+    // SAFETY: the contract of this fn: user entry and stack in the loaded space.
     unsafe {
         jump_to_usermode(ctx.entry, ctx.stack, ctx.argc);
     }

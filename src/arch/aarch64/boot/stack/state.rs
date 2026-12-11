@@ -26,6 +26,9 @@ struct StackBank<T, const N: usize> {
     slots: UnsafeCell<[T; N]>,
 }
 
+// SAFETY: the bank is only ever asked for addresses (base, top); no
+// reference into a slot is formed, so CPUs running on their stacks share
+// nothing the type system sees.
 unsafe impl<T, const N: usize> Sync for StackBank<T, N> {}
 
 impl<T, const N: usize> StackBank<T, N> {
@@ -33,12 +36,14 @@ impl<T, const N: usize> StackBank<T, N> {
         Self { slots: UnsafeCell::new(slots) }
     }
 
-    fn get(&self, index: usize) -> Option<&T> {
+    /// Where slot `index` starts and ends, without forming a reference to
+    /// it: a slot is a stack some CPU may be running on.
+    fn span(&self, index: usize) -> Option<(u64, u64)> {
         if index >= N {
-            None
-        } else {
-            unsafe { Some(&(*self.slots.get())[index]) }
+            return None;
         }
+        let base = self.slots.get().cast::<T>().wrapping_add(index) as u64;
+        Some((base, base + core::mem::size_of::<T>() as u64))
     }
 }
 
@@ -46,11 +51,11 @@ static KERNEL_STACKS: StackBank<KernelStack, MAX_CPUS> =
     StackBank::new([const { KernelStack::new() }; MAX_CPUS]);
 
 pub(super) fn kernel_top(cpu_id: usize) -> Option<u64> {
-    KERNEL_STACKS.get(cpu_id).map(KernelStack::top)
+    KERNEL_STACKS.span(cpu_id).map(|(_, top)| top)
 }
 
 /// Where CPU `cpu_id` slot of the bank is, by the address it is reached at
 /// now: the stack window maps the stack onto it.
 pub fn bank_base(cpu_id: usize) -> Option<u64> {
-    KERNEL_STACKS.get(cpu_id).map(KernelStack::base)
+    KERNEL_STACKS.span(cpu_id).map(|(base, _)| base)
 }
