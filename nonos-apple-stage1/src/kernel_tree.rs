@@ -46,13 +46,13 @@ pub struct Plan {
 }
 
 /// A node name, `prefix@hex`, in a fixed buffer.
-struct Name {
+pub(crate) struct Name {
     buf: [u8; 48],
     len: usize,
 }
 
 impl Name {
-    fn new(prefix: &str, unit: Option<u64>) -> Self {
+    pub(crate) fn new(prefix: &str, unit: Option<u64>) -> Self {
         let mut n = Name { buf: [0; 48], len: 0 };
         n.push(prefix.as_bytes());
         if let Some(addr) = unit {
@@ -78,7 +78,7 @@ impl Name {
         }
     }
 
-    fn as_str(&self) -> &str {
+    pub(crate) fn as_str(&self) -> &str {
         // Only ASCII is ever pushed.
         core::str::from_utf8(&self.buf[..self.len]).unwrap_or("")
     }
@@ -88,7 +88,7 @@ fn hi_lo(v: u64) -> [u32; 2] {
     [(v >> 32) as u32, v as u32]
 }
 
-fn reg2(a: u64, s: u64) -> [u32; 4] {
+pub(crate) fn reg2(a: u64, s: u64) -> [u32; 4] {
     let ([ah, al], [sh, sl]) = (hi_lo(a), hi_lo(s));
     [ah, al, sh, sl]
 }
@@ -205,6 +205,9 @@ pub fn write(
         w.prop_strings("compatible", &["apple,s5l-uart"])?;
         w.prop_cells("reg", &reg2(base, size))?;
         w.end_node()?;
+    }
+    if let Ok(darts) = &m.darts {
+        crate::kernel_tree_dart::write(&mut w, darts)?;
     }
     w.end_node()?;
 
