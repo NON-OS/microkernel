@@ -57,13 +57,20 @@ theorem putV_some_occ {t : Tables} {x : SlotRef} {k : Cap} (hc : cell t x ≠ no
   simp [Option.isSome_iff_ne_none.mpr hc]
 
 theorem reparent_body_post (u : Tables) (fr : SlotRef) (tp : Option SlotRef) (c : SlotRef) (kc : Cap)
-    (hf : (lnk u fr).first = some c) (hc : cell u c = some kc) :
-    capabilities.core.slot.reparent_loop.body fr tp u ⦃ r =>
-      r = cont (putV u c (some { kc with parent := tp })) ⦄ := by
+    (fuel : Std.Usize) (rebuilt : Bool)
+    (hf : (lnk u fr).first = some c) (hc : cell u c = some kc) (hpc : kc.parent = some fr)
+    (ha : addrB u c = true) (hfuel : fuel ≠ 0#usize) :
+    capabilities.core.slot.reparent_loop.body fr tp u fuel rebuilt ⦃ r =>
+      ∃ f1 : Std.Usize, f1.val + 1 = fuel.val ∧
+        r = cont (putV u c (some { kc with parent := tp }), f1, rebuilt) ⦄ := by
   have hcn : cell u c ≠ none := by rw [hc]; simp
   have hok := okB_of_cell hcn
   unfold capabilities.core.slot.reparent_loop.body
-  rw [at_spec]; simp only [bind_tc_ok, hf]
+  rw [at_spec]; simp only [bind_tc_ok, hf, hfuel, if_false]
+  step as ⟨fuel1, hf1⟩
+  rw [parent_of_eq, parentV_eq hcn ha]
+  have hpv : parV u c = some fr := by unfold parV; rw [hc]; exact hpc
+  rw [hpv]; simp only [bind_tc_ok, opt_eq, decide_true, if_true]
   rw [unlink_eq]; simp only [bind_tc_ok, lift]
   rw [putV_some_occ hcn]
   -- the row of `c` before and after the unlink
@@ -88,16 +95,18 @@ theorem reparent_body_post (u : Tables) (fr : SlotRef) (tp : Option SlotRef) (c 
         { V with slots := V.slots.set (UScalar.cast .Usize c.handle) (some { kc with parent := tp }) } := by
     simp [setSlot, eV]
   rw [hw]
-  simp only [alloc.vec.Vec.index_slice_index, alloc.vec.Vec.index_mut_slice_index]
+  try simp only [alloc.vec.Vec.index_slice_index, alloc.vec.Vec.index_mut_slice_index]
   step*
-  have ho : o = some k := ‹o = some k›
+  have ho : o1 = some k := ‹o1 = some k›
   have hk : k = kc := by
     subst t_post
-    simp only [cast_u32_usize, hV, hVs] at o_post
-    rw [ho] at o_post
-    exact Option.some.inj (o_post.trans (by simpa using hUc))
+    simp only [cast_u32_usize, hV, hVs] at o1_post
+    rw [ho] at o1_post
+    exact Option.some.inj (o1_post.trans (by simpa using hUc))
   have ht1 : t1 = V := by subst t1_post1; simp only [cast_u32_usize, hV]
   subst hk ht1 t1_post2 __post2
-  simp [link_eq]
+  rw [link_eq, bind_tc_ok, WP.spec_ok]
+  have h0 : fuel.val ≠ 0 := fun h => hfuel (UScalar.eq_of_val_eq (by rw [h]; rfl))
+  exact ⟨fuel1, by omega, rfl⟩
 
 end NonosExtraction.CapCoreView

@@ -30,7 +30,8 @@ def ParAddr (t : Tables) : Prop := ∀ y z, parV t y = some z → addrB t z = tr
 
 theorem delete_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (t : Tables) (clock : Std.U64) (c h : Std.U32)
-    (O : IdxOk t) (hpa : ParAddr t) (hacts : Formal.Cap.Acts (abs kd base t clock) c.val) :
+    (O : IdxOk t) (hpa : ParAddr t) (hsz : 2 * total t + 2 ≤ Usize.max)
+    (hacts : Formal.Cap.Acts (abs kd base t clock) c.val) :
     capabilities.core.relink.delete t clock c h ⦃ r =>
       (r.1 = .Ok () → Formal.Cap.Step P (abs kd base t clock)
         (Formal.Cap.cancelled (abs kd base t clock) (abs kd base r.2.1 r.2.2))) ∧
@@ -56,9 +57,10 @@ theorem delete_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
           have hpz : parV t ⟨c, h⟩ = some z := by unfold parV; rw [hk]; exact hz
           exact ⟨hpa _ _ hpz, fun e => O.acyc _ (e ▸ DescV.child hpz),
             fun hd => O.acyc _ (descV_trans hd (DescV.child hpz))⟩
-        step with reparent_spec t ⟨c, h⟩ k.parent O hto
-        have hrows := tables1_post2
-        have hcells := tables1_post4
+        step with reparent_spec t ⟨c, h⟩ k.parent O hto hsz
+        have hrows := b2_post3
+        have hcells := b2_post5
+        simp only [b2_post1, if_true]
         simp only [put_spec, bind_tc_ok]
         unfold capabilities.core.relink.tick
         simp only [lift, hn1, bind_tc_ok]

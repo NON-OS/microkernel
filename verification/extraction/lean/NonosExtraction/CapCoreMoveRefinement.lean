@@ -31,6 +31,7 @@ theorem move_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (t : Tables) (clock : Std.U64) (c hs hd : Std.U32)
     (hslots : P.slots = 4096) (hrow : ∀ T ∈ t.val, T.slots.length ≤ 4096)
     (hcls : ClassesNamed P kd t) (O : IdxOk t) (hlc : LinksCover t)
+    (hsz : 2 * total t + 2 ≤ Usize.max)
     (hacts : Formal.Cap.Acts (abs kd base t clock) c.val) :
     capabilities.core.relink.move_cap t clock c hs hd ⦃ r =>
       (r.1 = .Ok () → Formal.Cap.Step P (abs kd base t clock)
@@ -82,10 +83,11 @@ theorem move_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
                   intro z hz
                   cases hz
                   exact ⟨hlc _ hod, hsd, fun h => descV_occupied h hdnone⟩
-                step with reparent_spec t ⟨c, hs⟩ (some ⟨c, hd⟩) O hto
-                have hrows := tables1_post2
-                have hoks := tables1_post3
-                have hcells := tables1_post4
+                step with reparent_spec t ⟨c, hs⟩ (some ⟨c, hd⟩) O hto hsz
+                have hrows := b5_post3
+                have hoks := b5_post4
+                have hcells := b5_post5
+                simp only [b5_post1, if_true]
                 simp only [put_spec, bind_tc_ok]
                 unfold capabilities.core.relink.tick
                 simp only [lift, hn1, bind_tc_ok]

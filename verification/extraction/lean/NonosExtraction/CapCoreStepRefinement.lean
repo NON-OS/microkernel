@@ -99,12 +99,12 @@ theorem step_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
   | .Move hs hd =>
     unfold capabilities.core.step.step; rw [live_spec]; simp only [bind_tc_ok]
     split
-    · exact fin _ _ hc (move_refines P kd base t clock c hs hd hslots hrow hcls O hlc hacts)
+    · exact fin _ _ hc (move_refines P kd base t clock c hs hd hslots hrow hcls O hlc hsz hacts)
     · simp
   | .Delete h =>
     unfold capabilities.core.step.step; rw [live_spec]; simp only [bind_tc_ok]
     split
-    · exact fin _ _ hc (delete_refines P kd base t clock c h O hpa hacts)
+    · exact fin _ _ hc (delete_refines P kd base t clock c h O hpa hsz hacts)
     · simp
   | .Revoke h =>
     unfold capabilities.core.step.step; rw [live_spec]; simp only [bind_tc_ok]
