@@ -34,3 +34,4 @@ mod press;
 mod publish_golden;
 mod release;
 mod work;
+mod work_kinds;
