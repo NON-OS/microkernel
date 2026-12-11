@@ -71,3 +71,42 @@ fn an_error_raised_elsewhere_is_told_as_before() {
     let first = raiser(&change, &REPORT.replace(":3:", ":1:")).expect("line one");
     assert!(first.contains("line 1, ValueError:\n    def get_path"), "{first}");
 }
+
+/// The decoder of the tier-1 run-length run on the 16 GB class, which
+/// raised on a space four attempts over: the cause is the `if` of the
+/// `else` the error is raised in.
+const DECODE: &str = "def decode(s):\n\
+    \x20   i = 0\n\
+    \x20   while i < len(s):\n\
+    \x20       count = \"\"\n\
+    \x20       if i < len(s) and s[i].isalpha():\n\
+    \x20           i += 1\n\
+    \n\
+    \x20       elif s[i] == \"-\":\n\
+    \x20           i += 2\n\
+    \x20       else:\n\
+    \x20           n = 0\n\
+    \x20           raise ValueError(\"Malformed\")\n\
+    \x20   return s\n";
+
+#[test]
+fn an_error_raised_in_a_branch_is_told_with_the_conditions_before_it() {
+    let change = wrote("src/rle.py", DECODE);
+    let told = raiser(&change, "src/rle.py:12: ValueError\n").expect("raised in the code");
+    let said = "line 12, ValueError:\n\
+                \x20           if i < len(s) and s[i].isalpha():\n\
+                \x20   ...\n\
+                \x20           elif s[i] == \"-\":\n\
+                \x20   ...\n\
+                \x20           else:\n\
+                \x20   ...\n\
+                \x20               raise ValueError(\"Malformed\")\n";
+    assert!(told.contains(said), "{told}");
+    let looped = raiser(&change, "src/rle.py:4: ValueError\n").expect("in the loop");
+    assert!(looped.contains(":\n        while i < len(s):\n            count"), "{looped}");
+    let looped = "for c in s:\n    pass\nelse:\n    raise ValueError\n";
+    let told = raiser(&wrote("a.py", looped), "a.py:4: ValueError\n").expect("for else");
+    assert!(told.contains(":\n    for c in s:\n    ...\n    else:\n        raise"), "{told}");
+    let plain = raiser(&change, "src/rle.py:3: ValueError\n").expect("in no branch");
+    assert!(plain.contains(":\n        i = 0\n        while"), "{plain}");
+}

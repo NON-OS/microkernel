@@ -24,8 +24,9 @@
 use crate::tree::Change;
 
 /// What a repeated error raised in a file of `change` adds to the report:
-/// the place, and the line with the one before it as the file holds them.
-/// Nothing, when no frame of `report` is in such a file.
+/// the place, and the line with the branch that leads to it as the file
+/// holds them (`led`). Nothing, when no frame of `report` is in such a
+/// file.
 pub fn raiser(change: &[Change], report: &str) -> Option<String> {
     report.lines().rev().find_map(|line| {
         let (at, name) = line.trim().rsplit_once(": ")?;
@@ -37,14 +38,50 @@ pub fn raiser(change: &[Change], report: &str) -> Option<String> {
         let n: usize = n.parse().ok()?;
         let text = change.iter().find(|c| c.path == path)?.after.as_deref()?;
         let lines: Vec<&str> = core::str::from_utf8(text).ok()?.lines().collect();
-        let raised = lines.get(n.checked_sub(1)?)?;
-        let before = n.checked_sub(2).and_then(|i| lines.get(i));
-        let quoted: String =
-            before.into_iter().chain([raised]).map(|l| format!("    {l}\n")).collect();
+        lines.get(n.checked_sub(1)?)?;
+        let mut shown = led(&lines, n - 1);
+        shown.push(n - 1);
+        let quoted: String = shown
+            .iter()
+            .enumerate()
+            .map(|(k, &i)| {
+                let gap = k > 0 && shown[k - 1] + 1 < i;
+                format!("{}    {}\n", if gap { "    ...\n" } else { "" }, lines[i])
+            })
+            .collect();
         Some(format!(
             "\nThis is the same error the attempt before failed with, and the code that was \
              written raises it: {path} line {n}, {name}:\n{quoted}The cause is in that line or in \
              the code that leads to it, for the input of the test: change it there.\n"
         ))
     })
+}
+
+/// The lines before line `at` (from 0) that lead to it: the branch it is
+/// in, with the lines that head the branches before an `else` or `elif`
+/// branch, as an error raised under a condition its input should not meet
+/// has its cause in that condition. The line before, when it is in no branch.
+fn led(lines: &[&str], at: usize) -> Vec<usize> {
+    let indent = |i: usize| lines[i].len() - lines[i].trim_start().len();
+    let up = |from: usize, most: usize| {
+        (0..from).rev().find(|&i| !lines[i].trim().is_empty() && indent(i) <= most)
+    };
+    let before = || at.checked_sub(1).into_iter().collect();
+    let Some(head) = indent(at).checked_sub(1).and_then(|most| up(at, most)) else {
+        return before();
+    };
+    if lines[head].trim_start().starts_with("def ") {
+        return before();
+    }
+    let chained = |i: usize| {
+        let l = lines[i].trim_start();
+        l.starts_with("else:") || l.starts_with("elif ")
+    };
+    let mut shown = vec![head];
+    while chained(shown[shown.len() - 1]) {
+        let Some(i) = up(shown[shown.len() - 1], indent(head)) else { break };
+        shown.push(i);
+    }
+    shown.reverse();
+    shown
 }
