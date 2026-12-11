@@ -26,7 +26,7 @@ use super::http::request;
 use super::llama::Llama;
 
 /// How long a model may take to load.
-const START: Duration = Duration::from_secs(120);
+const START: Duration = Duration::from_secs(300);
 
 impl Llama {
     /// Makes sure the server is up with `model` loaded.

@@ -73,7 +73,11 @@ impl Drop for Llama {
 
 impl Engine for Llama {
     fn ask(&mut self, ask: &Ask) -> Result<Answer, EngineError> {
-        self.serve(ask.model)?;
+        // A server that failed to load is started once more before the
+        // question is given up on: a load can lose to a busy disk.
+        if self.serve(ask.model).is_err() {
+            self.serve(ask.model)?;
+        }
         let messages: Vec<Value> = ask
             .messages
             .iter()
