@@ -20,6 +20,7 @@
 pub mod args;
 pub mod boot;
 pub mod code;
+pub mod drivers;
 pub mod pci;
 pub mod rate;
 pub mod records;

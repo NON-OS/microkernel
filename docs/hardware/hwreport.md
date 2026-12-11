@@ -11,7 +11,7 @@ need the maintainers' decision before they can exist.
 
 | Part | Where | State |
 |---|---|---|
-| The report: one line per fact, scrubbed, parsed to the byte | `userland/nonos_hwreport` (`build`, `posture`, `pci`, `acpi`, `census`, `log`, and now `cpu` and `bench`) | done, `hwreport_proofs` |
+| The report: one line per fact, scrubbed, parsed to the byte | `userland/nonos_hwreport` (`build`, `posture`, `pci`, `acpi`, `census`, `log`, `cpu`, `bench` and `driver`) | done, `hwreport_proofs` |
 | The challenge the TPM quotes over: BLAKE3 over a domain and the report | `userland/hwreport_seal` `challenge` | done, `hwreport_proofs` |
 | The receipt bundle: the report and the NONOSATT document | `userland/hwreport_seal` `bundle`, version 1 | done, `hwreport_proofs` |
 | The tool that reads the machine and writes the report, or with `--seal` the receipt | `userland/capsule_hwreport` | builds for x86_64; its argv, boot-flag, device-record, log and bandwidth decisions are tested exhaustively in `hwreport_proofs`; not yet registered as a Terminal tool |
@@ -60,6 +60,33 @@ image carries it.
   `mk_log_tail`, under the AttestRead capability it already needs for the
   quote. This needs no new endpoint and no change to who `capsule_acpi`
   answers. That line never carries a serial number or the UUID.
+- **Drivers.** One `driver <name> <vvvv:dddd> bound|failed <reason>` line
+  for each PCI function the kernel names a driver for. The data is the boot
+  log, read from `mk_log_tail` as the `[SMBIOS] ` line is: the
+  `[HW] vvvv:dddd cc/ss driven by driver_<x>` line
+  (`src/hardware/inventory/report_text.rs`), joined to the last line the
+  spawn plan wrote for the prefix `DRIVER-<X>`: `capsule spawned` or
+  `restarted after it ended` is bound; `[ERROR] DRIVER-<X>: <message>`
+  (`src/userspace/init/capsule_boot/error.rs`) is failed, a refusal by
+  policy as `spawn-refused` and a set-up failure as `init-failed`;
+  `<why>, not spawned` is `no-device`, or `spawn-refused` when the person
+  turned it off at setup; `ended again after` from the supervisor is
+  `crashed`; a `[BRINGUP]` `ev=gave-up` is `timeout`, read for its `dev=`
+  and `ev=` fields alone, never its time. The name is the lifecycle
+  name of the driver without `driver_` (`virtio_blk`, `vmware_svga`), at most
+  32 bytes of `[a-z0-9_.]`. A reason outside the fixed set is written
+  `other`, so no text of a log reaches the line, and the parser refuses any
+  other word. A driver whose lines have left the kept tail of the log gets
+  no line, and the log does not say which instance of a driver took which
+  function, so the line names the driver, not the instance
+  (`userland/capsule_hwreport/src/pure/drivers.rs`).
+- **What a log line may not carry.** Besides MACs, addresses, UUIDs and
+  long hex or decimal runs, the scrub masks a base64 run of twenty or more
+  bytes, drops a line that names a certificate, an endorsement or
+  attestation key, or carries PEM armour, and drops a line holding eight or
+  more bytes outside printable ASCII, as a DER certificate or a quote does.
+  The seeded sweeps plant all of these, with driver lines beside them, and
+  find none in a report.
 - **CPU features.** CPUID is unprivileged. The capsule reads leaves 0, 1, 7
   and 0x80000001 itself, and never leaf 3.
 - **Selftest.** The capsule records the boot census (`mk_boot_census`) as

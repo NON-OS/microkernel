@@ -20,10 +20,11 @@
 
 use crate::bench::Bench;
 use crate::cpu::Cpu;
+use crate::driver::Driver;
 use crate::pci::Function;
-use crate::tpm::Tpm;
 use crate::redact::{scrub, Scrubbed};
 use crate::sink::Sink;
+use crate::tpm::Tpm;
 use crate::{acpi, pci, MAX_LINE};
 
 /// Room kept for `end <count> cut`.
@@ -58,6 +59,16 @@ impl<'a> Report<'a> {
 
     pub fn tpm(&mut self, t: &Tpm) {
         self.put(|s| crate::tpm::line(t, s));
+    }
+
+    /// A driver and how it came up. False, and nothing written, when its
+    /// name is not one a driver line may carry.
+    pub fn driver(&mut self, d: &Driver) -> bool {
+        if !crate::driver::name_ok(d.name) {
+            return false;
+        }
+        self.put(|s| crate::driver::line(d, s));
+        true
     }
 
     /// A benchmark measured on this machine. False, and nothing written,

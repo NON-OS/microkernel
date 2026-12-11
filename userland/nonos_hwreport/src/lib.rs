@@ -27,6 +27,7 @@
 //! cpu <vendor, 24 hex> <leaf 1 eax> l1=<ecx>.<edx> l7=<ebx>.<ecx>.<edx> x1=<ecx>.<edx>
 //! bench <mem-read|mem-copy|nvme-seq-read|tide-wave> <value> <MB/s|tok/s> <runs>
 //! tpm <manufacturer> v=<w1>.<w2>.<w3>.<w4> type=<w> fw=<w1>.<w2>
+//! driver <name> <vendor>:<device> bound|failed <reason>
 //! log <a boot log line, scrubbed>
 //! end <the number of lines before this one>
 //! ```
@@ -42,6 +43,7 @@ pub mod acpi;
 pub mod bench;
 pub mod census;
 pub mod cpu;
+pub mod driver;
 pub mod parse;
 mod parse_fields;
 mod parse_line;

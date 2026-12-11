@@ -25,7 +25,7 @@ use nonos_hwreport::report::Report;
 use crate::failed::Failed;
 use crate::pure::boot::{profile, unconfined};
 use crate::pure::records::{records, Ragged};
-use crate::pure::smbios;
+use crate::pure::{drivers, smbios};
 use crate::read::{bench, boot, cpu, devices, kernel, tpm};
 
 const REPORT_ROOM: usize = 64 * 1024;
@@ -62,6 +62,9 @@ pub fn report(bench_buf: &mut [u8]) -> Result<Vec<u8>, Failed> {
     if let Some(t) = tpm {
         r.tpm(&t);
     }
+    drivers::each(&log, |d| {
+        r.driver(&d);
+    });
     for b in bench::memory(bench_buf).into_iter().flatten() {
         r.bench(&b);
     }
