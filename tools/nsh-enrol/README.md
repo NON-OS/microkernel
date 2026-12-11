@@ -13,6 +13,9 @@ nsh-enrol body --doc DOC --nonce HEX --ak HEX --host-keys FILE --host NAME \
 nsh-enrol sign --body FILE --expect HEX --key FILE --out FILE
 nsh-enrol show --cert FILE --authority FILE
 nsh-enrol inspect --doc FILE | --serial FILE [--challenge HEX]
+nsh-enrol client-policy --key FILE --fleet HEX --serial N --authority FILE \
+    [--authority FILE ...] --releases FILE [--revoked FILE ...] \
+    [--host NAME=ADDR[,ADDR...]@PORT ...] --out FILE
 ```
 
 - **`keygen`** writes a new fleet authority key to `authority.secret`
@@ -48,6 +51,17 @@ nsh-enrol inspect --doc FILE | --serial FILE [--challenge HEX]
   release would take them all. The entries of the registry come with the
   the proof of the session, not the document, so their authority is not shown. `--serial` reads the one a development
   image prints after its boot.
+- **`client-policy`** writes the signed `nsh-client-policy/1` file the
+  clients of a fleet hold
+  ([docs/nsh/nsh-v1-client-policy.md](../../docs/nsh/nsh-v1-client-policy.md)).
+  `--key` is the fleet policy key, a `keygen` key kept apart from the
+  enrolment authorities it lists. `--releases` is the file `nsh
+  --releases` reads; `--revoked` files are lists of SHA-512 certificate
+  digests. Each `--host` names a host, its addresses and its port; names
+  are lowercased. Lists are sorted, so flag order does not matter. The
+  file is opened as a client pinned to that key would open it; a file a
+  client would refuse is not written. It prints the serial, the host
+  count and the policy key id each client pins.
 
 A public key, an authority or those of a host, is the Ed25519 key then the
 ML-DSA-65 key: 1984 bytes. A file is written whole or not at all, and

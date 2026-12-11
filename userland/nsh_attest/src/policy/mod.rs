@@ -16,12 +16,14 @@
 
 //! The client policy, `nsh-client-policy/1`, as the checks read it: the
 //! fleet, the enrolment authorities, the accepted releases and the revoked
-//! enrolments. Reading the signed policy file is the client's; this is the
-//! policy once its signature has been checked, and `Policy::new` refuses
-//! one that could never admit a host or could admit an unmeasured one.
+//! enrolments. `file` reads and opens the signed policy file; `Policy` is
+//! the policy once its signature has been checked, and `Policy::new`
+//! refuses one that could never admit a host or could admit an unmeasured
+//! one.
 
 mod build;
 mod error;
+pub mod file;
 mod lookup;
 mod network;
 mod types;

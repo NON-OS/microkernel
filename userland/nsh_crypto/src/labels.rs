@@ -32,6 +32,7 @@ pub enum Label {
     Enrol,
     Policy,
     Revoke,
+    ClientPolicy,
 }
 
 impl Label {
@@ -46,6 +47,7 @@ impl Label {
             Label::Enrol => b"nsh/1 enrol\0",
             Label::Policy => b"nsh/1 policy\0",
             Label::Revoke => b"nsh/1 revoke\0",
+            Label::ClientPolicy => b"nsh/1 client-policy\0",
         }
     }
 }

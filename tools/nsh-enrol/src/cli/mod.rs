@@ -29,15 +29,22 @@
 //! - `show --cert F --authority F`: a checked certificate, field by field.
 //! - `inspect --doc F | --serial F [--challenge HEX]`: the document of a machine,
 //!   checked as far as it can be without an enrolment, and described.
+//! - `client-policy --key F --fleet HEX --serial N --authority F
+//!   [--authority F ...] --releases F [--revoked F ...]
+//!   [--host NAME=ADDR[,ADDR...]@PORT ...] --out F`: the signed
+//!   `nsh-client-policy/1` file, opened as a client would before it is
+//!   written.
 //!
 //! No command overwrites a file, so a key or a certificate is never lost
 //! to a mistyped path.
 
 mod args;
 mod challenge;
+mod client_policy;
 mod inspect;
 mod keygen;
 mod make;
+mod policy_read;
 mod sign;
 
 mod dispatch;
