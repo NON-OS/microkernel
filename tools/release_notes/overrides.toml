@@ -1,0 +1,39 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Commits whose subject names no area taxonomy.toml takes, each given its
+# area by hand. The key is the commit, abbreviated to ten hex digits.
+
+[override]
+"db29c252d5" = "release"
+"c314d8b0e7" = "platform"
+"98537219c5" = "release"
+"c633e42afc" = "kernel"
+"54f594f16b" = "proofs"
+"20bb4c8c28" = "platform"
+"ecb4c15d47" = "release"
+"148597f4e4" = "platform"
+"0a10ccae61" = "platform"
+"0e0981d669" = "release"
+"fbf410d156" = "platform"
+"91a7e48360" = "kernel"
+"994361eadf" = "kernel"
+"acc651e868" = "kernel"
+"56ab428aaa" = "kernel"
+"fdb01e97d2" = "kernel"
+"ed14dae3d6" = "kernel"
+"269481a6da" = "kernel"
+"4ebf2ad334" = "kernel"
+"9547d20b72" = "kernel"
+"5b0a494052" = "kernel"
+"8f44183709" = "kernel"
+"0a895e858e" = "kernel"
+"41a750a7bd" = "kernel"
+"414666bff8" = "kernel"
+"703f6365a3" = "kernel"
+"2cae14e982" = "kernel"
+"5b9aa3c273" = "kernel"
+"39a9e36dd6" = "kernel"
+"05db52d618" = "kernel"
+"572c8fedbc" = "engine"
