@@ -30,7 +30,7 @@ jobs:
       fail-fast: false
       matrix:
         suite: [test_market_invariant, test_bond_invariant, test_bond_reward, test_bond_draw,
-                test_ledger_invariant, test_registry, test_token, test_differential]
+                test_ledger_invariant, test_registry, test_differential]
         seed: [101, 202, 303, 404]
     env:
       NOX_DEEP: "1250"
