@@ -13,26 +13,42 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Rotary position embedding in the NeoX layout Qwen and Llama use: within
-//! each head, dimension i turns with dimension i + head_dim / 2. The angles
-//! are built as ggml builds them, multiplying by the step each pair.
+//! Rotary position embedding, as ggml computes it. Qwen turns dimension i
+//! of a head with dimension i + head_dim / 2 (the NeoX layout); Llama turns
+//! dimension 2i with 2i + 1 (ggml normal layout). The angles are built as
+//! ggml builds them, multiplying by the step each pair, and Llama 3 divides
+//! the angle of each pair by its factor from the rope_freqs tensor of the model.
 
-use crate::model::MAX_HEAD_DIM;
+use crate::model::{RopeStyle, MAX_HEAD_DIM};
 
-pub fn rope_neox(x: &mut [f32], head_dim: usize, pos: usize, base: f32) {
+/// Turns every head of `x` to position `pos`.
+pub fn rope(
+    x: &mut [f32],
+    head_dim: usize,
+    pos: usize,
+    base: f32,
+    style: RopeStyle,
+    factors: Option<&[f32]>,
+) {
     let half = head_dim / 2;
     let step = libm::powf(base, -2.0 / head_dim as f32);
     let mut cs = [(0f32, 0f32); MAX_HEAD_DIM / 2];
     let mut theta = pos as f32;
-    for c in cs.iter_mut().take(half) {
-        *c = (libm::cosf(theta), libm::sinf(theta));
+    for (i, c) in cs.iter_mut().take(half).enumerate() {
+        let t = factors.map_or(theta, |f| theta / f[i]);
+        *c = (libm::cosf(t), libm::sinf(t));
         theta *= step;
     }
+    let (stride, apart) = match style {
+        RopeStyle::Neox => (1, half),
+        RopeStyle::Normal => (2, 1),
+    };
     for head in x.chunks_exact_mut(head_dim) {
         for (i, (cos, sin)) in cs.iter().take(half).enumerate() {
-            let (a, b) = (head[i], head[i + half]);
-            head[i] = a * cos - b * sin;
-            head[i + half] = a * sin + b * cos;
+            let (j, k) = (i * stride, i * stride + apart);
+            let (a, b) = (head[j], head[k]);
+            head[j] = a * cos - b * sin;
+            head[k] = a * sin + b * cos;
         }
     }
 }

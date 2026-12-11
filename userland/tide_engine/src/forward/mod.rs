@@ -34,5 +34,5 @@ pub use logits::logits;
 pub use matmul::matmul;
 pub use moe::{apply_experts, route, Routes};
 pub use norm::rms_norm;
-pub use rope::rope_neox;
+pub use rope::rope;
 pub use wave::{embed, forward, forward_between, Row};

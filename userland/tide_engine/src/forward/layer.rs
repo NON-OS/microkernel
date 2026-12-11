@@ -19,7 +19,7 @@
 use super::attention::attend;
 use super::moe::{apply_experts, route};
 use super::Ctx;
-use super::{matmul, rms_norm, rope_neox, Row};
+use super::{matmul, rms_norm, rope, Row};
 use crate::kv::KvCache;
 use crate::model::{Config, Ffn, Store, TensorRef};
 use alloc::vec;
@@ -80,9 +80,24 @@ pub fn attention_block(cx: Ctx, layer: usize, rows: &[Row], h: &mut [f32], kvs: 
         norm_heads(&mut k, &store.f32s(kn), c.rms_eps);
     }
     let (qd, kd) = (c.q_dim(), c.kv_dim());
+    let factors = l.rope_freqs.map(|t| store.f32s(&t));
     for (i, row) in rows.iter().enumerate() {
-        rope_neox(&mut q[i * qd..(i + 1) * qd], c.head_dim, row.pos, c.rope_base);
-        rope_neox(&mut k[i * kd..(i + 1) * kd], c.head_dim, row.pos, c.rope_base);
+        rope(
+            &mut q[i * qd..(i + 1) * qd],
+            c.head_dim,
+            row.pos,
+            c.rope_base,
+            c.rope,
+            factors.as_deref(),
+        );
+        rope(
+            &mut k[i * kd..(i + 1) * kd],
+            c.head_dim,
+            row.pos,
+            c.rope_base,
+            c.rope,
+            factors.as_deref(),
+        );
         kvs[row.slot].write(layer, row.pos, &k[i * kd..(i + 1) * kd], &v[i * kd..(i + 1) * kd]);
     }
     let attended = attend(cx, layer, rows, &q, kvs);

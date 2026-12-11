@@ -32,6 +32,7 @@ mod moe;
 mod prefix;
 mod quant_k;
 mod quant_q8;
+mod rope;
 mod sampler;
 mod service;
 mod service_refusals;

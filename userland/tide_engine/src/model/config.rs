@@ -33,6 +33,15 @@ pub enum Arch {
     Qwen3Moe,
 }
 
+/// How rotary embedding pairs the dimensions of a head.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RopeStyle {
+    /// Dimension i with i + head_dim / 2: Qwen.
+    Neox,
+    /// Dimension 2i with 2i + 1: Llama.
+    Normal,
+}
+
 /// A mixture of experts' shape.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Experts {
@@ -57,6 +66,7 @@ pub struct Config {
     pub rope_base: f32,
     pub rms_eps: f32,
     pub experts: Option<Experts>,
+    pub rope: RopeStyle,
 }
 
 impl Config {
@@ -84,6 +94,7 @@ impl Config {
             n_ctx: u(b"context_length")?,
             rope_base: g.arch_key(b"rope.freq_base").and_then(|k| g.f32(&k)).unwrap_or(10_000.0),
             rms_eps: g.arch_key(b"attention.layer_norm_rms_epsilon").and_then(|k| g.f32(&k))?,
+            rope: if arch == Arch::Llama { RopeStyle::Normal } else { RopeStyle::Neox },
             experts: match arch {
                 Arch::Qwen3Moe => Some(Experts {
                     count: u(b"expert_count")?,

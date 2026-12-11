@@ -33,6 +33,9 @@ pub struct LayerRefs {
     pub o: TensorRef,
     pub ffn_norm: TensorRef,
     pub ffn: Ffn,
+    /// Llama 3 per-pair rotary factors, shared by every layer and read
+    /// with each, as they are a few hundred bytes.
+    pub rope_freqs: Option<TensorRef>,
 }
 
 /// The feed-forward part of a layer: one SwiGLU, or many experts and the
@@ -61,6 +64,7 @@ impl LayerRefs {
         let mut all = Vec::from([self.attn_norm, self.q, self.k, self.v, self.o, self.ffn_norm]);
         all.extend(self.qkv_bias.iter().flatten());
         all.extend(self.qk_norm.iter().flatten());
+        all.extend(self.rope_freqs);
         match &self.ffn {
             Ffn::Dense { gate, up, down } => all.extend([*gate, *up, *down]),
             Ffn::Moe { router, .. } => all.push(*router),
@@ -68,7 +72,12 @@ impl LayerRefs {
         all
     }
 
-    fn read(g: &Gguf, c: &Config, i: usize) -> Result<LayerRefs, GgufError> {
+    fn read(
+        g: &Gguf,
+        c: &Config,
+        i: usize,
+        rope_freqs: Option<TensorRef>,
+    ) -> Result<LayerRefs, GgufError> {
         let t = |n: &str| TensorRef::find(g, format!("blk.{i}.{n}").as_bytes());
         let (e, q, kv, hd) = (c.n_embd, c.q_dim(), c.kv_dim(), c.head_dim);
         Ok(LayerRefs {
@@ -93,6 +102,7 @@ impl LayerRefs {
             },
             o: t("attn_output.weight")?.shaped(q, e)?,
             ffn_norm: t("ffn_norm.weight")?.shaped(e, 1)?,
+            rope_freqs,
             ffn: match c.experts {
                 None => Ffn::Dense {
                     gate: t("ffn_gate.weight")?.shaped(e, c.n_ff)?,
@@ -127,11 +137,18 @@ impl ModelRefs {
             Err(GgufError::Missing) => embd,
             Err(e) => return Err(e),
         };
+        let rope_freqs = match TensorRef::find(g, b"rope_freqs.weight") {
+            Ok(t) => Some(t.shaped(c.head_dim / 2, 1)?),
+            Err(GgufError::Missing) => None,
+            Err(e) => return Err(e),
+        };
         Ok(ModelRefs {
             embd,
             out_norm: TensorRef::find(g, b"output_norm.weight")?.shaped(c.n_embd, 1)?,
             output,
-            layers: (0..c.n_layer).map(|i| LayerRefs::read(g, c, i)).collect::<Result<_, _>>()?,
+            layers: (0..c.n_layer)
+                .map(|i| LayerRefs::read(g, c, i, rope_freqs))
+                .collect::<Result<_, _>>()?,
         })
     }
 }

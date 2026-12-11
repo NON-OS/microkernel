@@ -23,7 +23,7 @@ mod ranges;
 mod refs;
 mod store;
 
-pub use config::{Arch, Config, Experts, MAX_HEAD_DIM};
+pub use config::{Arch, Config, Experts, RopeStyle, MAX_HEAD_DIM};
 pub use layer::{Ffn, LayerRefs, ModelRefs};
 pub use ranges::ranges;
 pub use refs::TensorRef;

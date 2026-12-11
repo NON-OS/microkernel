@@ -61,7 +61,9 @@ fn layer(r: &mut Rng, arch: &str, i: usize) -> Vec<Tensor> {
     for n in ["attn_norm", "ffn_norm"] {
         ts.push(t(w(n), &[EMBD], 0, f32s(&r.floats(EMBD as usize, 1.0))));
     }
-    if arch == "qwen2" {
+    if arch == "llama" {
+        // Llama: neither QKV biases nor QK norms.
+    } else if arch == "qwen2" {
         for (n, len) in [("attn_q", q), ("attn_k", kv), ("attn_v", kv)] {
             ts.push(t(format!("blk.{i}.{n}.bias"), &[len], 0, f32s(&r.floats(len as usize, 0.1))));
         }
@@ -100,6 +102,10 @@ pub fn model(arch: &'static str, seed: u64) -> Vec<u8> {
         ),
         t("output_norm.weight".into(), &[EMBD], 0, f32s(&r.floats(EMBD as usize, 1.0))),
     ];
+    if arch == "llama" {
+        let factors: Vec<f32> = (0..HEAD_DIM / 2).map(|i| 1.0 + i as f32 / 8.0).collect();
+        ts.push(t("rope_freqs.weight".into(), &[HEAD_DIM / 2], 0, f32s(&factors)));
+    }
     for i in 0..LAYERS {
         ts.extend(layer(&mut r, arch, i));
     }
