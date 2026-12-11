@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! Per-process VA allocator for `MkMmap`. A bump cursor between
 //! [`USER_MMAP_BASE`] and [`USER_MMAP_END`] gives fresh ranges; a
 //! sorted free list reclaims released ranges and coalesces
@@ -43,9 +42,9 @@ mod types;
 
 // The two device windows of the broker, by path from this file, so the kernel,
 // its host proofs and the extraction crate all read the one definition.
-// Only the bounds are used here.
-#[allow(dead_code, unreachable_pub)]
+// Public as the test of the broker is (hardware::broker::touches_device_window);
+// the allocator reads the bounds.
 #[path = "../../hardware/broker/windows.rs"]
-mod windows;
+pub mod windows;
 
 pub use types::MmapVa;
