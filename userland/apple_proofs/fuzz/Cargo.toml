@@ -96,4 +96,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "dockchannel"
+path = "fuzz_targets/dockchannel.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]

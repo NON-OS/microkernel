@@ -1,0 +1,55 @@
+# The keyboard and trackpad
+
+On the MacBook Air M5 the keyboard and trackpad sit behind MTP, a
+coprocessor (`mtp@84600000`, `iop,ascwrap-v6`) that speaks HID to the
+application processor over a DockChannel (`dockchannel-mtp@84B00000`,
+`dockchannel,t8002`). Its DMA goes through `dart-mtp@84800000`. This page
+covers the DockChannel; MTP itself is started as every coprocessor is
+([coprocessors.md](coprocessors.md)).
+
+| File | What it holds | Touches hardware |
+|---|---|---|
+| `src/arch/aarch64/apple/dockchannel.rs` | the byte FIFOs of the DockChannel, polled | no |
+
+## The DockChannel
+
+The layout is that of the driver of Asahi Linux (AsahiLinux/linux at 201be96,
+`drivers/soc/apple/dockchannel.c`). A DockChannel has a config window and
+a data window; the device tree gives both, and the size of the FIFO as
+`apple,fifo-size`.
+
+| Register | Window | Offset | Use |
+|---|---|---|---|
+| TX threshold | config | 0x0 | free bytes at which the TX interrupt fires |
+| RX threshold | config | 0x4 | held bytes at which the RX interrupt fires |
+| TX8 | data | 0x4 | one byte out |
+| TX32 | data | 0x10 | four bytes out, little-endian |
+| TX free | data | 0x14 | bytes the FIFO toward MTP has room for |
+| RX8 | data | 0x1c | one byte in, in bits 15:8 |
+| RX32 | data | 0x28 | four bytes in, little-endian |
+| RX count | data | 0x2c | bytes the FIFO from MTP holds |
+
+`send` puts in as much of a message as TX free allows, words first and
+the remainder as bytes, and says how much went. `recv` takes out as much
+as RX count holds and the buffer takes, words first. Neither waits: with
+nothing to move, each arms its threshold, half the FIFO or what is left,
+as Linux does, and returns 0. A count is believed no further than the
+FIFO size or the buffer of the caller.
+
+## What is shown, and what is not
+
+| Property | Shown by |
+|---|---|
+| Bytes out in order, never past the room, the FIFO size or the message; bytes in in order, never past the count, the FIFO size or the buffer; an empty FIFO arms its threshold | `dockchannel_tests.rs`; fuzz target `dockchannel` |
+
+Fuzz ran 5.4 million inputs with `cargo fuzz run dockchannel --
+-max_total_time=60` in `userland/apple_proofs/fuzz`, none failing.
+
+Not yet shown:
+
+- the interrupt window of the DockChannel (mask at 0x0, flags at 0x4), through
+  which TX and RX are signalled;
+- the HID transport MTP speaks over the FIFOs, and the keyboard and
+  trackpad reports in it;
+- the DockChannel and MTP nodes in the kernel tree of the first stage;
+- a run on the M5.

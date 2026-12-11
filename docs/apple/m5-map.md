@@ -90,9 +90,11 @@ Reserved in the memory map of the handoff. Missing: a panel left at depth 30,
 10 bits a channel, which the console of the kernel does not draw.
 
 **A-IN.** Nodes: `mtp@84600000`, `dockchannel-mtp@84B00000`
-(`dockchannel,t8002`), `dart-mtp@84800000`, `mtp-aop-mux`. Today: nothing.
-Missing: MTP started through RTKit, DockChannel FIFOs, and the HID reports
-for the keyboard and trackpad.
+(`dockchannel,t8002`), `dart-mtp@84800000`, `mtp-aop-mux`. Today: the
+The FIFOs of DockChannel, tested and fuzzed on the host ([input.md](input.md)).
+Missing: MTP started through RTKit on the M5, the DockChannel
+interrupts, and the HID transport with the keyboard and trackpad
+reports.
 
 **A-PWR.** macOS: `AppleSMC` with `AppleSMCChargerUtil` and
 `AppleSMCSensorDispatcher`; four `AppleSPMIController`s carry eight SPMI
