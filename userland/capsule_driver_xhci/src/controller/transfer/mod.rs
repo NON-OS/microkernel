@@ -27,5 +27,5 @@ pub use bulk::{
 pub use get_device_descriptor::{
     get_device_descriptor, read_device_descriptor, DEVICE_DESCRIPTOR_LEN, DEVICE_DESCRIPTOR_PREFIX,
 };
-pub use issue_control_transfer::{issue_control_transfer, ControlRequest};
+pub use issue_control_transfer::{issue_control_transfer, ControlRequest, CONTROL_TD_TRBS};
 pub use poll_interrupt_in::{poll_interrupt_in, IntrPoll};

@@ -18,8 +18,8 @@
 //! control transfer and Enable Slot. Each gets its own event posted behind
 //! the noise, so each wait ends.
 
-use xhci_proofs::controller::DEVICE_DESCRIPTOR_LEN;
 use xhci_proofs::controller::{bulk_transfer, get_device_descriptor, issue_enable_slot};
+use xhci_proofs::controller::{CONTROL_TD_TRBS, DEVICE_DESCRIPTOR_LEN};
 use xhci_proofs::error::XhciError;
 use xhci_proofs::event_ring::events::{command, transfer, CC_SHORT_PACKET, CC_SUCCESS};
 use xhci_proofs::event_ring::fixture::{BULK_IN_DCI, EP0_DCI, SLOT, TRB};
@@ -48,9 +48,11 @@ pub fn bulk(w: &mut World, b: &mut Bytes) {
     let event = own(b, issued, BULK_IN_DCI, len);
     w.post(event);
     let (db, intr) = (w.fx.db(), w.fx.intr());
+    let full = w.pipes.in_ring.room_for(1).is_err();
     match bulk_transfer(db, intr, &mut w.fx.ring, &mut w.pipes, SLOT, true, len) {
         Ok(n) => assert!(n <= len, "{n} bytes moved for {len}"),
         Err(XhciError::TransferCompletionFailed(_)) => {}
+        Err(XhciError::TransferRingFull) => assert!(full, "refused with room on the ring"),
         Err(e) => panic!("the bulk transfer failed: {e:?}"),
     }
 }
@@ -63,9 +65,14 @@ pub fn control(w: &mut World, b: &mut Bytes) {
     let event = own(b, status, EP0_DCI, DEVICE_DESCRIPTOR_LEN as u32);
     w.post(event);
     let (db, intr) = (w.fx.db(), w.fx.intr());
+    // A failed TD stays queued until the recovery of the endpoint moves the
+    // dequeue pointer, which this world never runs: once enough have
+    // failed the driver refuses a TD it has no room for, as it must.
+    let full = w.ep0.room_for(CONTROL_TD_TRBS).is_err();
     match get_device_descriptor(db, intr, &mut w.fx.ring, SLOT, &mut w.ep0, &w.desc) {
         Ok(n) => assert!(n <= DEVICE_DESCRIPTOR_LEN as usize, "{n} bytes for 18"),
         Err(XhciError::TransferCompletionFailed(_)) => {}
+        Err(XhciError::TransferRingFull) => assert!(full, "refused with room on the ring"),
         Err(e) => panic!("the control transfer failed: {e:?}"),
     }
 }
