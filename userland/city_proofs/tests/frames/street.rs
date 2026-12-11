@@ -17,6 +17,8 @@
 //! and among the towers, at the sizes the city window opens at.
 
 use city_proofs::{replay, TERMINAL16};
+use nonos_city::street::stride::{blocked, start, step};
+use nonos_city::street::walk::spot;
 use nonos_city::street::{plot_centre, render_street, trig::v3, Walker, TILE};
 use nonos_city::world::layout::HALL_BLOCK;
 use nonos_city::Frame;
@@ -36,12 +38,17 @@ fn shot(name: &str, w: Walker, width: u32, height: u32) -> Vec<u32> {
 #[test]
 fn the_street_by_the_hall_and_among_the_towers() {
     let hall = plot_centre(HALL_BLOCK, (3, 3));
+    let city = replay(TERMINAL16);
+    let door = spot(&city, city.agents[0].building, city.agents[0].id);
     let views = [
+        ("street_start", start()),
         ("street_hall", Walker { at: hall.plus(v3(0, 0, -4 * TILE)), yaw: 0 }),
-        ("street_east", Walker { at: hall.plus(v3(-2 * TILE, 0, 4 * TILE)), yaw: 1024 }),
-        ("street_north", Walker { at: hall.plus(v3(TILE, 0, 6 * TILE)), yaw: 2048 }),
+        ("street_avenue", step(&city, start(), 0, 1024)),
+        ("street_back", step(&city, start(), 0, -1024)),
+        ("street_agents", Walker { at: door.plus(v3(450, 0, 450)), yaw: 2048 }),
     ];
     for (name, w) in views {
+        assert!(!blocked(&city, w.at), "{name} stands in the open");
         let px = shot(&format!("{name}_1280x720"), w, 1280, 720);
         assert!(px.iter().any(|&p| p != px[0]), "{name} draws something");
     }

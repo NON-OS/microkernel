@@ -21,7 +21,7 @@ use super::avatar::{self, Person, Pose};
 use super::camera::Camera;
 use super::place::TILE;
 use super::target::Target;
-use super::trig::{v3, V3};
+use super::trig::{cos, sin, v3, ONE, V3};
 use super::{ground, landmarks, tower, walk};
 use crate::render::frame::Frame;
 use crate::render::material::HAZE;
@@ -37,6 +37,8 @@ pub const REACH: i64 = 30 * TILE;
 pub const BACK: i64 = 1500;
 pub const UP: i64 = 700;
 pub const PITCH: i32 = 90;
+/// The camera never comes nearer the owner back than this.
+pub const NEAREST: i64 = 420;
 
 /// The owner walking the street: where they stand and which way they face.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -45,14 +47,17 @@ pub struct Walker {
     pub yaw: i32,
 }
 
-pub fn camera(w: &Walker, width: i32, height: i32) -> Camera {
-    let ahead = Camera::new(w.at, w.yaw, 0, width, height).ahead();
-    let eye = w.at.plus(v3(
-        -ahead.0 * BACK / super::trig::ONE,
-        avatar::HEIGHT + UP,
-        -ahead.1 * BACK / super::trig::ONE,
-    ));
-    Camera::new(eye, w.yaw, PITCH, width, height)
+/// The camera riding behind `w`. Where a wall stands behind them it is
+/// drawn in, and rises and looks down as it comes, so the owner stays in
+/// sight over their own shoulder.
+pub fn camera(city: &City, w: &Walker, width: i32, height: i32) -> Camera {
+    let back = super::stride::boom(city, w, BACK);
+    let short = BACK - back;
+    let (s, c) = (sin(w.yaw), cos(w.yaw));
+    let up = avatar::HEIGHT + UP + short / 3;
+    let ride = back.max(NEAREST);
+    let eye = w.at.plus(v3(-s * ride / ONE, up, -c * ride / ONE));
+    Camera::new(eye, w.yaw, PITCH + (short * 600 / BACK) as i32, width, height)
 }
 
 fn near(cam: &Camera, p: V3) -> bool {
@@ -69,7 +74,7 @@ pub fn render_street(
     f: &mut Frame,
     depth: &mut [u32],
 ) -> Camera {
-    let cam = camera(owner, f.width(), f.height());
+    let cam = camera(city, owner, f.width(), f.height());
     crate::render::sky::sky(f);
     let mut t = Target::new(f, depth, HAZE);
     for b in 0..blocks(city) {
