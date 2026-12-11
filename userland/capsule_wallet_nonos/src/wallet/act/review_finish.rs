@@ -80,7 +80,7 @@ pub(super) fn finish(state: &mut State, plan: Plan, ended: Ended) {
 
 /* The crypto service keccak; a hash it did not give is all zero, which
  * matches no pin. */
-fn keccak(data: &[u8]) -> [u8; 32] {
+pub(crate) fn keccak(data: &[u8]) -> [u8; 32] {
     let mut out = [0u8; 32];
     if nonos_libc::keccak256_into(data, &mut out) != 32 {
         out = [0u8; 32];

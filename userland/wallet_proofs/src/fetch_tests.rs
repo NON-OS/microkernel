@@ -18,8 +18,11 @@
 //! hosts answer parses into every field, and an answer is believed only
 //! whole. The helpers here build those replies.
 
+use crate::mounts_market::review_gate::{ID_CODE, ID_SLOT, ID_VERSION};
+use crate::tests_send::review_gate_fixture::{final_like, hex, kec, slot_of};
 use crate::wallet::chain;
 use crate::wallet::net::read_snapshot::{parse_snapshot, snapshot_request};
+use nonos_nox_config::NOX_FINAL_IMPLEMENTATION;
 
 /* The network picked is one global, as in the capsule; a test holds it. */
 static PICKED: std::sync::Mutex<()> = std::sync::Mutex::new(());
@@ -56,6 +59,23 @@ fn reply(parts: &[String]) -> Vec<u8> {
     format!("[{}]", parts.join(",")).into_bytes()
 }
 
+/* The gate answers for the mainnet token: its proxy slot naming the pinned
+ * implementation, and that implementation holding the pinned code. */
+fn gate_answers() -> Vec<String> {
+    let mut version = [0; 96];
+    let name = nonos_nox_config::NOX_FINAL_VERSION.as_bytes();
+    version[31] = 32;
+    version[63] = name.len() as u8;
+    version[64..64 + name.len()].copy_from_slice(name);
+    let slot = hex(&slot_of(&NOX_FINAL_IMPLEMENTATION));
+    let code = hex(&final_like(&NOX_FINAL_IMPLEMENTATION));
+    vec![
+        quantity(ID_VERSION, &hex(&version)[2..]),
+        format!("{{\"jsonrpc\":\"2.0\",\"id\":{ID_SLOT},\"result\":\"{slot}\"}}"),
+        format!("{{\"jsonrpc\":\"2.0\",\"id\":{ID_CODE},\"result\":\"{code}\"}}"),
+    ]
+}
+
 fn q(hex: &str) -> [u8; 32] {
     let v = u128::from_str_radix(hex, 16).unwrap();
     let mut w = [0u8; 32];
@@ -65,6 +85,8 @@ fn q(hex: &str) -> [u8; 32] {
 
 #[path = "fetch_answer_tests.rs"]
 mod fetch_answer_tests;
+#[path = "fetch_gate_tests.rs"]
+mod fetch_gate_tests;
 #[path = "fetch_reading_tests.rs"]
 mod fetch_reading_tests;
 #[path = "fetch_snapshot_tests.rs"]

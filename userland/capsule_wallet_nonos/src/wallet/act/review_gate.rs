@@ -30,7 +30,7 @@ use nonos_settle_proto::{view, view_calldata};
 pub const ID_SLOT: u64 = 8;
 pub const ID_CODE: u64 = 9;
 /// Batch id for the version returned by the NOX token proxy.
-pub const ID_VERSION: u64 = 10;
+pub const ID_VERSION: u64 = 17;
 /// View table entry for the final token version.
 const NOX_VERSION: u16 = 5;
 

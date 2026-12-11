@@ -29,6 +29,10 @@ pub struct Snapshot {
     pub nonce: Option<u64>,
     pub fee: Option<u64>,
     pub nox_balance: Option<[u8; 32]>,
+    /// The code at the token is not the pinned code: no NOX balance is
+    /// taken from this reply, and the screen says the token is not
+    /// recognised (act/review_gate.rs).
+    pub nox_unrecognised: bool,
     pub usdc_balance: Option<[u8; 32]>,
     pub claimable: Option<[u8; 32]>,
     pub positions: Option<u64>,

@@ -46,14 +46,12 @@ pub(super) const ID_HEAD: u64 = 16;
 
 /// The single batched request that asks for every displayed field of
 /// `addr` on the network picked now.
-pub fn snapshot_request(addr: &[u8; 20]) -> Vec<u8> {
-    let chain = crate::wallet::chain::current();
+pub fn snapshot_request(addr: &[u8; 20], chain: &crate::wallet::chain::Chain) -> Vec<u8> {
     let balance_of = calldata_addr(&SEL_BALANCE_OF, addr);
     let mut parts: Vec<Vec<u8>> = Vec::from([
         rpc::request_balance(addr, ID_ETH_BALANCE),
         rpc::request_nonce(addr, ID_NONCE),
         rpc::request_fee(ID_FEE),
-        rpc::request_eth_call(&chain.nox, &balance_of, ID_NOX_BALANCE),
         rpc::request_eth_call(&chain.usdc, &balance_of, ID_USDC_BALANCE),
         rpc::request_block_number(ID_HEAD),
     ]);
@@ -66,6 +64,12 @@ pub fn snapshot_request(addr: &[u8; 20]) -> Vec<u8> {
         parts.push(rpc::request_eth_call(&staking, &positions, ID_POSITIONS));
         parts.push(rpc::request_eth_call(&staking, &SEL_PROTOCOL_STATS, ID_STATS));
         parts.push(rpc::request_eth_call(&staking, &info, ID_STAKE_INFO));
+    }
+    // The code at the token, held to its pin before its balance is shown.
+    let evidence = crate::wallet::act::review_gate::gate_reads(chain.id, &chain.nox);
+    if !evidence.is_empty() {
+        parts.push(rpc::request_eth_call(&chain.nox, &balance_of, ID_NOX_BALANCE));
+        parts.extend(evidence);
     }
     let refs: Vec<&[u8]> = parts.iter().map(Vec::as_slice).collect();
     rpc::request_batch(&refs)

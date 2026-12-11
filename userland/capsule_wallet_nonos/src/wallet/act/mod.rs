@@ -32,11 +32,12 @@ mod broadcast_record;
 mod broadcast_show;
 mod review;
 mod review_finish;
-mod review_gate;
+pub(crate) mod review_gate;
 mod review_refuse;
 mod step;
 
 pub use action::{running, working, Action};
 pub use broadcast::{broadcast, Purpose};
 pub use review::{review, review_stake};
+pub(crate) use review_finish::keccak;
 pub use step::step;

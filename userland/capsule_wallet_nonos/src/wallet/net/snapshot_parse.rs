@@ -16,6 +16,7 @@
 
 //! Reading the batch reply to `snapshot_request` back into its fields.
 
+use crate::wallet::act::review_gate::gate_passes;
 use crate::wallet::nox::constants::{
     STATS_EMISSION_RATE, STATS_REWARDS_DISTRIBUTED, STATS_TOTAL_STAKED,
 };
@@ -29,14 +30,23 @@ use super::read_snapshot::{
 use super::snapshot_fields::{NoxStats, Snapshot};
 
 /// The fields the batch reply to `snapshot_request` holds. A field it does
-/// not hold is None, and leaves that value untouched for the caller.
-pub fn parse_snapshot(resp: &[u8]) -> Snapshot {
+/// not hold is None, and leaves that value untouched for the caller. The
+/// NOX balance is taken only when the reply shows the pinned token code;
+/// `keccak` hashes it.
+pub fn parse_snapshot(
+    resp: &[u8],
+    chain: &crate::wallet::chain::Chain,
+    keccak: impl FnOnce(&[u8]) -> [u8; 32],
+) -> Snapshot {
     let obj = |id| rpc::object_for_id(resp, id);
+    let nox_ok = nonos_nox_config::pinned_at(chain.id, &chain.nox).is_some_and(|pin| pin.read())
+        && gate_passes(chain.id, &chain.nox, resp, keccak);
     Snapshot {
         eth_balance: obj(ID_ETH_BALANCE).and_then(rpc::parse_quantity32),
         nonce: obj(ID_NONCE).and_then(rpc::parse_u64),
         fee: obj(ID_FEE).and_then(rpc::parse_u64),
-        nox_balance: obj(ID_NOX_BALANCE).and_then(rpc::parse_quantity32),
+        nox_balance: obj(ID_NOX_BALANCE).and_then(rpc::parse_quantity32).filter(|_| nox_ok),
+        nox_unrecognised: !nox_ok,
         usdc_balance: obj(ID_USDC_BALANCE).and_then(rpc::parse_quantity32),
         claimable: obj(ID_CLAIMABLE).and_then(rpc::parse_quantity32),
         positions: obj(ID_POSITIONS)
