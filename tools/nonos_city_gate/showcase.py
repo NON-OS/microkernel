@@ -25,7 +25,7 @@ from .lines import readings
 from .qmp import Qmp
 from .run import DESKTOP, City
 from .shots import judge
-from .showcase_lines import frame_time
+from .showcase_lines import frame_time, spread
 
 # (screen, steps): a step is ("key", chord), ("open", label) typed in a
 # Terminal brought up with Ctrl+`, or ("city",) to wait for its first frame.
@@ -90,9 +90,11 @@ def run_showcase(args):
                 verdict = "shows a picture"
             except RuntimeError as e:
                 verdict = f"FAILED: {e}"
-            source, ms = frame_time(before, desk.serial.text())
-            shots.append({"size": args.size, "screen": screen, "file": name,
-                          "source": source, "ms": ms, "verdict": verdict})
-            print(f"[SHOWCASE] {args.size} {screen}: {verdict}; "
-                  f"frame {ms if ms is not None else '-'} ms from {source or 'no line'}", flush=True)
-        return desk.keep({"size": args.size, "shots": shots}, "-FT]")
+            after = desk.serial.text()
+            source, ms = frame_time(before, after)
+            p50, p99 = spread(before, after)
+            shots.append({"size": args.size, "screen": screen, "file": name, "source": source,
+                          "ms": ms, "p50": p50, "p99": p99, "verdict": verdict})
+            print(f"[SHOWCASE] {args.size} {screen}: {verdict}; frame {ms if ms is not None else '-'} ms "
+                  f"from {source or 'no line'}, p50 {p50} p99 {p99}", flush=True)
+        return desk.keep({"size": args.size, "shots": shots}, "-F")

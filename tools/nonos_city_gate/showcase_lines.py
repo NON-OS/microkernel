@@ -33,6 +33,21 @@ def shell_readings(log):
     return [(int(n), int(total)) for n, _, total in SHELL.findall(log)]
 
 
+# The City per-frame spread of its last 60 paints (capsule_city
+# city/frametime.rs, frame_spread.rs).
+FRAMES = re.compile(r"\[CITY-FRAMES\] last \d+ paints: p50_ms=(\d+) p99_ms=(\d+) max_ms=(\d+)")
+
+
+def spread(log_before, log_after):
+    """(p50, p99) ms of the newest [CITY-FRAMES] line said after `log_before`
+    ends, or (None, None) when none was."""
+    lines = FRAMES.findall(log_after[len(log_before):]) if log_after.startswith(log_before) else []
+    if not lines:
+        return None, None
+    p50, p99, _ = lines[-1]
+    return int(p50), int(p99)
+
+
 def mean_ms(before, after):
     """Mean ms a frame took between two readings of (frames, total ms), or
     None when no frame was painted between them."""
@@ -66,13 +81,15 @@ def index(head, shots):
     verdict)."""
     out = ["# City showcase", ""]
     out += [f"- {k}: `{v}`" for k, v in head]
-    out += ["", "| size | screen | shot | frame time from | mean ms | 60 fps | verdict |",
-            "|---|---|---|---|---|---|---|"]
+    out += ["", "| size | screen | shot | frame time from | mean ms | p50 ms | p99 ms | 60 fps | verdict |",
+            "|---|---|---|---|---|---|---|---|---|"]
     for s in shots:
         ms = "" if s["ms"] is None else f"{s['ms']}"
         fps = "" if s["ms"] is None else ("yes" if s["ms"] <= 1000 / 60 else "no")
+        p50, p99 = s.get("p50"), s.get("p99")
         out.append(f"| {s['size']} | {s['screen']} | [{s['file']}]({s['file']}) | "
-                   f"{s['source'] or 'no line'} | {ms} | {fps} | {s['verdict']} |")
+                   f"{s['source'] or 'no line'} | {ms} | {'' if p50 is None else p50} | "
+                   f"{'' if p99 is None else p99} | {fps} | {s['verdict']} |")
     return "\n".join(out) + "\n"
 
 

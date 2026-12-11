@@ -14,8 +14,10 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The art directions as booted shots: the City opened over its 16-agent
-recorded log, one screendump of each look, D stepping between them. The
-key line on each shot names the look it shows."""
+recorded log, one screendump of each look, D stepping between them. Each
+shot waits for the City to say it painted that look ([CITY-LOOK]), since at
+3840x2160 a frame can outlast any fixed wait, and the shots must differ
+from each other by more than the clock."""
 
 import os
 import time
@@ -25,6 +27,12 @@ from nonos_selftest import frame
 from .run import City
 
 LOOKS = ("model", "neon", "blueprint")
+# The names the City says each look by (capsule_city city/looks.rs).
+NAMES = {"model": "Model city", "neon": "Neon megacity", "blueprint": "Blueprint"}
+# Two looks of one city differ over far more of the screen than the clock,
+# the only moving text of the HUD, which is under one percent of it.
+DIFFER = 0.05
+STEP = 7
 
 
 def names(out, size):
@@ -43,14 +51,44 @@ def judge(path):
         raise RuntimeError(f"{why}: {path}")
 
 
+def painted(log, look):
+    """How many times the City said it painted `look`."""
+    return log.count(f"[CITY-LOOK] {NAMES[look]} painted")
+
+
+def differ(a, b):
+    """The share of sampled pixels that differ between two screendumps."""
+    (wa, ha, pa), (wb, hb, pb) = (frame.read(a), frame.read(b))
+    if (wa, ha) != (wb, hb):
+        return 1.0
+    seen = range(0, min(len(pa), len(pb)) - 2, 3 * STEP)
+    return sum(pa[i:i + 3] != pb[i:i + 3] for i in seen) / max(1, len(seen))
+
+
+def distinct(paths):
+    """Fail when two looks' shots are the same picture but for the clock: a
+    look switch that did not take."""
+    data = {p: open(p, "rb").read() for p in paths}
+    for i, a in enumerate(paths):
+        for b in paths[i + 1:]:
+            share = differ(data[a], data[b])
+            if share < DIFFER:
+                raise RuntimeError(f"{a} and {b} differ over {share:.1%}: the look did not change")
+
+
 def run_shots(args):
     with City(args) as city:
         time.sleep(args.warm)
         shots = names(args.out, args.size)
-        for i, path in enumerate(shots):
+        for i, (look, path) in enumerate(zip(LOOKS, shots)):
+            seen = painted(city.serial.text(), look)
             if i:
-                city.qmp.key("d", 4)
+                city.qmp.key("d", 1)
+            city.serial.wait(lambda t: painted(t, look) > seen or (i == 0 and seen), 2, 90,
+                             f"the City's [CITY-LOOK] {NAMES[look]} line")
+            time.sleep(2)
             city.qmp.cmd("screendump", {"filename": path, "format": "png"})
             judge(path)
+        distinct(shots)
         out = {"size": args.size, "shots": shots}
-        return city.keep(out, "[CITY-FT]")
+        return city.keep(out, "[CITY-")

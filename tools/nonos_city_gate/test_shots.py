@@ -22,7 +22,7 @@ import unittest
 
 from nonos_selftest.test_png import encode
 
-from .shots import LOOKS, judge, names
+from .shots import LOOKS, NAMES, distinct, judge, names, painted
 
 SOURCE = os.path.join(os.path.dirname(__file__), "../../userland/capsule_city/src/city/looks.rs")
 
@@ -69,6 +69,31 @@ class Judge(unittest.TestCase):
         self.write(b"\x89PNG\r\n\x1a\n")
         with self.assertRaises(ValueError):
             judge(self.png)
+
+class Looks(unittest.TestCase):
+    def test_the_names_waited_for_are_the_ones_the_city_says(self):
+        with open(SOURCE) as f:
+            src = f.read()
+        for look in LOOKS:
+            self.assertIn(f'=> "{NAMES[look]}"', src)
+        with open(os.path.join(os.path.dirname(SOURCE), "look_lines.rs")) as f:
+            self.assertIn('"[CITY-LOOK] {} painted at {w}x{h}\\n", look.name()', f.read())
+
+    def test_painted_counts_each_line_of_that_look_only(self):
+        log = "[CITY-LOOK] Model city painted at 3840x2160\n[CITY-LOOK] Neon megacity painted at 3840x2160\n"
+        self.assertEqual((painted(log, "model"), painted(log, "neon"), painted(log, "blueprint")), (1, 1, 0))
+
+    def test_two_looks_that_are_one_picture_fail_and_two_pictures_pass(self):
+        d = tempfile.mkdtemp()
+        paths = [os.path.join(d, f"{n}.png") for n in ("a", "b", "c")]
+        for path, rows in zip(paths, (12, 12, 30)):
+            with open(path, "wb") as f:
+                f.write(shot(64, 36, rows))
+        with self.assertRaises(RuntimeError) as e:
+            distinct(paths)
+        self.assertIn("did not change", str(e.exception))
+        distinct([paths[0], paths[2]])
+
 
 if __name__ == "__main__":
     unittest.main()

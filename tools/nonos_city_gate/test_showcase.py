@@ -22,7 +22,7 @@ import tempfile
 import unittest
 
 from nonos_city_gate.showcase import SCREENS
-from nonos_city_gate.showcase_lines import frame_time, index, shell_readings, write_index
+from nonos_city_gate.showcase_lines import frame_time, index, shell_readings, spread, write_index
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHELL_FT = os.path.join(HERE, "../../userland/capsule_desktop_shell/src/frametime.rs")
@@ -60,15 +60,24 @@ class Showcase(unittest.TestCase):
         self.assertEqual(frame_time("", ""), (None, None))
         self.assertEqual(frame_time(SHELL_A, SHELL_A), (None, None))
 
+    def test_the_spread_is_the_newest_frames_line_said_while_the_screen_was_up(self):
+        line = "[CITY-FRAMES] last 60 paints: p50_ms={} p99_ms={} max_ms={} at 3840x2160\n"
+        before = line.format(40, 90, 120)
+        after = before + line.format(18, 31, 40) + line.format(17, 29, 33)
+        self.assertEqual(spread(before, after), (17, 29))
+        self.assertEqual(spread(before, before), (None, None), "nothing said while it was up")
+        with open(os.path.join(HERE, "../../userland/capsule_city/src/city/frametime.rs")) as f:
+            self.assertIn('"[CITY-FRAMES] last {WINDOW} paints: p50_ms={p50} p99_ms={p99} max_ms={max} at {w}x{h}', f.read())
+
     def test_the_index_names_the_build_and_judges_each_shot(self):
         shot = {"size": "1920x1080", "screen": "city", "file": "city-1920x1080.png",
                 "source": "city", "ms": 15.0, "verdict": "shows a picture"}
         bad = dict(shot, screen="files", ms=None, source=None, verdict="FAILED: one colour")
         text = index([("commit", "abc"), ("image sha256", "123")], [shot, bad])
         self.assertIn("- commit: `abc`", text)
-        self.assertIn("| 1920x1080 | city | [city-1920x1080.png](city-1920x1080.png) | city | 15.0 | yes | shows a picture |", text)
+        self.assertIn("| 1920x1080 | city | [city-1920x1080.png](city-1920x1080.png) | city | 15.0 |  |  | yes | shows a picture |", text)
         self.assertIn("| files | ", text)
-        self.assertIn("| no line |  |  | FAILED: one colour |", text)
+        self.assertIn("| no line |  |  |  |  | FAILED: one colour |", text)
         with tempfile.TemporaryDirectory() as d:
             with open(os.path.join(d, "showcase-1920x1080.json"), "w") as f:
                 json.dump({"shots": [shot, bad]}, f)
