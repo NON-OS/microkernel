@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The address of the shielded pool account at tree depth 26 that the
-//! recovery words open: account 0 under the pool path, its nonos1 text and
+//! recovery words open: account 0 under the pool path, its nox1 text and
 //! the short fingerprint to compare two copies by eye. The words arrive
 //! with the request and are dropped with it; nothing is stored.
 

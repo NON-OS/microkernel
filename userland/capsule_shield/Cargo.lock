@@ -25,7 +25,7 @@ dependencies = [
 [[package]]
 name = "air8"
 version = "0.1.0"
-source = "git+https://github.com/NON-OS/shielded-pool.git?rev=a34169137cc6a090f3427d0a72e961328aab0d20#a34169137cc6a090f3427d0a72e961328aab0d20"
+source = "git+https://github.com/NON-OS/shielded-pool.git?rev=146af890e6f1b697993052f390c164a24db68b7d#146af890e6f1b697993052f390c164a24db68b7d"
 dependencies = [
  "stark8",
 ]
@@ -584,7 +584,7 @@ dependencies = [
 [[package]]
 name = "nonos_hd"
 version = "0.3.0"
-source = "git+https://github.com/NON-OS/shielded-pool.git?rev=a34169137cc6a090f3427d0a72e961328aab0d20#a34169137cc6a090f3427d0a72e961328aab0d20"
+source = "git+https://github.com/NON-OS/shielded-pool.git?rev=146af890e6f1b697993052f390c164a24db68b7d#146af890e6f1b697993052f390c164a24db68b7d"
 
 [[package]]
 name = "nonos_nox_config"
@@ -626,7 +626,7 @@ version = "0.3.0"
 [[package]]
 name = "nonos_seal"
 version = "0.3.0"
-source = "git+https://github.com/NON-OS/shielded-pool.git?rev=a34169137cc6a090f3427d0a72e961328aab0d20#a34169137cc6a090f3427d0a72e961328aab0d20"
+source = "git+https://github.com/NON-OS/shielded-pool.git?rev=146af890e6f1b697993052f390c164a24db68b7d#146af890e6f1b697993052f390c164a24db68b7d"
 
 [[package]]
 name = "nonos_shield"
@@ -927,13 +927,13 @@ version = "0.1.0"
 [[package]]
 name = "shielded-pool-core"
 version = "0.1.0"
-source = "git+https://github.com/NON-OS/shielded-pool.git?rev=a34169137cc6a090f3427d0a72e961328aab0d20#a34169137cc6a090f3427d0a72e961328aab0d20"
+source = "git+https://github.com/NON-OS/shielded-pool.git?rev=146af890e6f1b697993052f390c164a24db68b7d#146af890e6f1b697993052f390c164a24db68b7d"
 dependencies = [
  "air8",
  "getrandom",
  "hkdf 0.12.4",
- "nonos_hd 0.3.0 (git+https://github.com/NON-OS/shielded-pool.git?rev=a34169137cc6a090f3427d0a72e961328aab0d20)",
- "nonos_seal 0.3.0 (git+https://github.com/NON-OS/shielded-pool.git?rev=a34169137cc6a090f3427d0a72e961328aab0d20)",
+ "nonos_hd 0.3.0 (git+https://github.com/NON-OS/shielded-pool.git?rev=146af890e6f1b697993052f390c164a24db68b7d)",
+ "nonos_seal 0.3.0 (git+https://github.com/NON-OS/shielded-pool.git?rev=146af890e6f1b697993052f390c164a24db68b7d)",
  "sha2 0.10.9",
  "stark8",
  "x-wing",
@@ -965,7 +965,7 @@ checksum = "3a0219bd7d979d58245a4f41f695e1ac9f8befdffadd7f61f1bae9e39abc6620"
 [[package]]
 name = "stark8"
 version = "0.1.0"
-source = "git+https://github.com/NON-OS/shielded-pool.git?rev=a34169137cc6a090f3427d0a72e961328aab0d20#a34169137cc6a090f3427d0a72e961328aab0d20"
+source = "git+https://github.com/NON-OS/shielded-pool.git?rev=146af890e6f1b697993052f390c164a24db68b7d#146af890e6f1b697993052f390c164a24db68b7d"
 
 [[package]]
 name = "stark_proofs"
