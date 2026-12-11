@@ -12,13 +12,15 @@ verdict through its `onVerdict`.
 
 State: panels (subject, round, state, draw block, windows, seat lock,
 jurors, commits, votes, exclusions), the opener of each panel, decisions
-of first panels, appeal links, `credit`, `held`, `totalCredit`.
+of first panels, appeal links, `credit`, `held`, `totalCredit`, and the
+draw queue (`queued`, `queueHead`, `queueTail`): every panel waiting for
+a draw, in the order it opened.
 Immutables: bond, settlement, up to four clients, token.
 
 | Function | Caller | Effect |
 |---|---|---|
-| `open(kind, subject, exclude) -> bytes32` | settlement or a client | Opens a first panel, drawn 5 blocks later; at most 9 exclusions. |
-| `draw(jid)` | anyone | After the draw block, seats five distinct jurors by weight from the hash of that block, in at most 64 tries, locking a seat lock from each; skips excluded, inactive and under-bonded machines. If the hash is older than 256 blocks the draw block moves 5 blocks ahead. Fewer than five seated fails the panel. |
+| `open(kind, subject, exclude) -> bytes32` | settlement or a client | Opens a first panel and queues it, its draw block 5 blocks later inside the current epoch, or 5 blocks into the next when the epoch ends first; at most 9 exclusions. |
+| `draw(jid)` | anyone | Only the oldest panel queued. After the draw block and in its epoch, seats five distinct jurors by the bond draw weights of that epoch start, from the hash of the draw block, in at most 64 tries, through the bond `seat`; skips excluded machines and machines the bond does not report `drawable`. Past that epoch, or once the hash is older than 256 blocks, the draw block moves (as `open` sets it) and the panel stays first. Fewer than five seated fails the panel; either way the next panel queued may then be drawn. |
 | `commitVote(jid, m, commit)` | juror operator | Within 2 days of the draw, commits `keccak256(abi_encode(jid, m, vote, salt))`. |
 | `revealVote(jid, m, vote, salt)` | juror operator | In the following 2 days, reveals the vote. |
 | `resolve(jid)` | anyone | After the reveal window, or once all five revealed. Fewer than 3 reveals: seats are settled, and a first panel in its first round is drawn once more, while a redrawn or appeal panel fails. Otherwise each outcome bit set by at least 3 reveals is set; the decision of a first panel is appealable for 2 days, an appeal panel is final at once. |
@@ -45,12 +47,13 @@ Events: `JuryOpened`, `JuryDrawn`, `VoteCommitted`, `VoteRevealed`,
 Reverts: `"not paired"`, `"not settlement"`, `"wrong state"`, `"unknown
 jury"`, `"too early"`, `"too late"`, `"not operator"`, `"not juror"`,
 `"already voted"`, `"bad reveal"`, `"zero address"`, `"nothing to
-withdraw"`, and `nox_flow` reasons.
+withdraw"`, `"not first"`, and the reasons of `nox_flow`.
 
 | Constant | Value |
 |---|---|
 | panel size, majority | 5, 3 |
 | draw delay | 5 blocks |
+| epoch | 7,200 blocks (`bond_draw.vy`) |
 | draw tries | 64 |
 | commit, reveal and appeal windows | 2 days each |
 | appeal deposit | 5 seat locks |

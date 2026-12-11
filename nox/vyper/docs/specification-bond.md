@@ -35,20 +35,34 @@ release and fewer than 180 days have passed since deployment.
 | `topUpBond(machineId, amount)` | anyone | Adds to the bond of an active machine after harvesting its share; requires room under the cap and a solvent bond. |
 | `warm(machineId)` | anyone | Moves warming bond into the draw 7 days after it was added. |
 | `requestExit(machineId)` | owner | Harvests, takes the bond out of the draw and the reward base, starts the 21-day exit. |
-| `withdrawBond(machineId)` | owner | After the exit time, with nothing locked, closes the machine and credits its bond. |
+| `withdrawBond(machineId)` | owner | After the exit time, with nothing locked and nothing owed to a jury seat, closes the machine and credits its bond. |
 | `claimRewards(machineId)` | anyone | Moves the pending slash share to the credit of the owner. |
 | `withdrawCredit(to)` | credit holder | Sends all of the credit of the caller. |
 | `proveEquivocation(a, sigA, b, sigB)` | anyone | Two signed statements with equal machine, kind, subject and seq and different bodies: slashes the machine, half to the caller. |
 | `proveContradiction(s, sig)` | anyone | A signed statement naming an attestation the machine never made, or a release other than the one that attestation recorded: slashes the machine, half to the caller. |
 | `slashFor(machineId, prover) -> uint256` | settlement or registry | Slashes on a verdict the caller received, half to `prover`. |
-| `forfeit(losers, each, winners) -> uint256` | jury | Takes up to `each` from the free bond of each loser, shares the total equally over `winners`, and distributes the remainder. |
-| `lock(machineId, amount)` | settlement, jury or a client | Locks more of the bond of an active machine; the locked total may not exceed the bond. |
-| `unlock(machineId, amount)` | settlement, jury or a client | Releases locked bond; does nothing for a slashed machine. |
+| `forfeit(losers, each, winners) -> uint256` | jury | Takes the seat of `each` from every loser: the part locked now, and the part still owed as debt taken when its bond frees; shares what is taken now equally over `winners`, and distributes the remainder. Releases the seats of the losers. |
+| `seat(machineId, amount)` | jury | Seats a machine that is `drawable`: reserves `amount` against its epoch-start bond, locks what is free of it now, and records the rest as owed. |
+| `unseat(machineId, amount)` | jury | Releases a seat: the part owed first, then its lock; the bond that frees then pays other seats owed. Does nothing for a slashed machine. |
+| `settleOwing(machineId)` | anyone | Pays what the machine owes its seats from free bond into the seat locks, then takes its debt from forfeited seats and distributes it. |
+| `lock(machineId, amount)` | settlement or a client | Locks more of the bond of an active machine; `amount` may not exceed the bond that is neither locked nor owed to a jury seat. |
+| `unlock(machineId, amount)` | settlement or a client | Releases locked bond, which pays first what the machine owes its jury seats; does nothing for a slashed machine. |
 
 Views: `verifyStatement`, `solvent`, `machineOf`, `isActive` (active and
 the release of the latest attestation still counts), `isClient`, `freeBond`,
-`ownerOf`, `operatorOf`, `seatLock` (`minBond // 10`), `drawWeight`,
-`sample`, `pendingRewards`, and the getters of the state above.
+`ownerOf`, `operatorOf`, `seatLock` (`minBond // 10`), `drawWeight` and
+`sample` (both on the draw tree as it stood when the current epoch
+began), `drawable` (active when the epoch began, on a release that counts,
+with epoch-start free bond covering the seats reserved in the epoch and
+this one), `owingOf` (seat bond owed and debt), `pendingRewards`, and the
+getters of the state above.
+
+Epochs are `EPOCH_BLOCKS` = 7,200 blocks. Every change of draw weight
+(warm, exit, slash, forfeit) takes effect for draws from the next epoch;
+the draw tree and the eligibility of each machine are read as they stood when
+the current epoch began (`bond_draw.vy`, `Formal/Nox/DrawEpoch.lean`).
+Amounts in the epoch words are at most 2^96 - 1 (2^112 - 1 in the tree);
+a larger one is refused (`"amount"`).
 
 Statements are EIP-712 typed data under the domain name `"NONOS Bond"`,
 version `"1"`, this chain and this contract: `Statement(bytes32
@@ -68,8 +82,9 @@ roots"`, `"quote check"`, `"already registered"`, `"not enrolled"`,
 owner"`, `"not active"`, `"not exiting"`, `"exit pending"`, `"still
 locked"`, `"nothing warming"`, `"not warm"`, `"nothing to withdraw"`,
 `"bad signature"`, `"not lying"`, `"nothing to slash"`, `"not slasher"`,
-`"not locker"` (also the jury-only check of `forfeit`), `"slot"`,
-`"target"`, and the reasons of NoxQuoteCheck.
+`"not locker"` (also the jury-only check of `forfeit`), `"not jury"`,
+`"not drawable"`, `"still owed"`, `"amount"`, `"slot"`, `"target"`, and
+the reasons of NoxQuoteCheck.
 
 | Constant | Value |
 |---|---|

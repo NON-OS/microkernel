@@ -132,11 +132,41 @@ def unlock(machineId: bytes32, amount: uint256):
 @external
 def forfeit(losers: DynArray[bytes32, 5], each: uint256, winners: DynArray[address, 5]) -> uint256:
     """
-    @notice Takes up to `each` from every loser's free bond and credits
-            equal shares of the total to `winners`.
+    @notice Takes the seat of `each` from every loser, owed part as debt, and
+            credits equal shares of what is taken now to `winners`.
     @param losers The machines that forfeit.
     @param each The most taken from each loser.
     @param winners The accounts credited.
     @return The total taken.
+    """
+    ...
+
+@view
+@external
+def drawable(machineId: bytes32, amount: uint256) -> bool:
+    """
+    @notice Returns whether a machine may take a seat of `amount` in this
+            epoch, as it stood when the epoch began.
+    @param machineId The machine id.
+    @param amount The seat lock.
+    @return True if it may be seated.
+    """
+    ...
+
+@external
+def seat(machineId: bytes32, amount: uint256):
+    """
+    @notice Seats a machine: locks what is free of `amount`, owes the rest.
+    @param machineId The machine id.
+    @param amount The seat lock.
+    """
+    ...
+
+@external
+def unseat(machineId: bytes32, amount: uint256):
+    """
+    @notice Releases a seat of `amount`, owed part first.
+    @param machineId The machine id.
+    @param amount The seat lock.
     """
     ...

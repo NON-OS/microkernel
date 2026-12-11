@@ -3,20 +3,84 @@
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
 """
-@title The jury draw weights by machine slot
+@title The weights of the jury draw by machine slot, fixed for each epoch
 @notice A Fenwick tree over slots 1..CAPACITY holding each machine warmed
         bond, as the DrawTree of the reference: adding, removing and sampling by
         weight each cost at most DEPTH + 1 storage operations. `_find` gives
         the slot whose cumulative range holds a target below the total:
         prefix(slot - 1) <= target < prefix(slot). Refuses with "slot" a
         slot outside the tree and with "target" a target not below the total.
+
+        Reads see the tree as it stood when the current epoch began
+        (EPOCH_BLOCKS blocks); writes take effect for reads from the next
+        epoch on. Each node, and the total, is one word {live, base, epoch}:
+        a write in a later epoch than the word records first copies live
+        into base, and a read in the epoch the word records returns base,
+        otherwise live (Formal/Nox/DrawEpoch.lean, `read_is_start`). A draw
+        seed made public inside an epoch so maps onto a tree no call inside
+        that epoch can move. Values above 2^112 - 1 are refused ("amount").
 """
 
 DEPTH: constant(uint256) = 20
 CAPACITY: constant(uint256) = 2**DEPTH
+# About a day of 12-second blocks, longer than the 256 blocks a draw seed
+# stays readable.
+EPOCH_BLOCKS: constant(uint256) = 7200
+VALUE_BITS: constant(uint256) = 112
+VALUE_MAX: constant(uint256) = 2**112 - 1
 
+# Node i and the total: live in bits 0..111, base in 112..223, and in
+# 224..255 the tag of the last write, its epoch plus one (zero: never
+# written).
 node: HashMap[uint256, uint256]
-drawTotal: public(uint256)
+total: uint256
+
+
+@internal
+@view
+def _epoch() -> uint256:
+    return block.number // EPOCH_BLOCKS
+
+
+@internal
+@view
+def _tag() -> uint256:
+    """The tag of the current epoch: its number plus one."""
+    return block.number // EPOCH_BLOCKS + 1
+
+
+@internal
+@view
+def _read(w: uint256) -> uint256:
+    """The value of a word as it stood when the current epoch began."""
+    if (w >> 224) < self._tag():
+        return w & VALUE_MAX
+    return (w >> VALUE_BITS) & VALUE_MAX
+
+
+@internal
+@view
+def _write(w: uint256, live: uint256) -> uint256:
+    """The word after setting its live value in the current epoch."""
+    assert live <= VALUE_MAX, "amount"
+    t: uint256 = self._tag()
+    base: uint256 = (w >> VALUE_BITS) & VALUE_MAX
+    if (w >> 224) < t:
+        base = w & VALUE_MAX
+    return live | (base << VALUE_BITS) | (t << 224)
+
+
+@internal
+@view
+def _total() -> uint256:
+    """The draw weight as it stood when the current epoch began."""
+    return self._read(self.total)
+
+
+@internal
+@view
+def _live_total() -> uint256:
+    return self.total & VALUE_MAX
 
 
 @internal
@@ -29,39 +93,44 @@ def _low(i: uint256) -> uint256:
 @internal
 def _add(slot: uint256, amount: uint256):
     assert slot != 0 and slot <= CAPACITY, "slot"
-    self.drawTotal += amount
+    self.total = self._write(self.total, (self.total & VALUE_MAX) + amount)
     i: uint256 = slot
     for _: uint256 in range(DEPTH + 1):
         if i > CAPACITY:
             break
-        self.node[i] += amount
+        w: uint256 = self.node[i]
+        self.node[i] = self._write(w, (w & VALUE_MAX) + amount)
         i += self._low(i)
 
 
 @internal
 def _sub(slot: uint256, amount: uint256):
     assert slot != 0 and slot <= CAPACITY, "slot"
-    self.drawTotal -= amount
+    self.total = self._write(self.total, (self.total & VALUE_MAX) - amount)
     i: uint256 = slot
     for _: uint256 in range(DEPTH + 1):
         if i > CAPACITY:
             break
-        self.node[i] -= amount
+        w: uint256 = self.node[i]
+        self.node[i] = self._write(w, (w & VALUE_MAX) - amount)
         i += self._low(i)
 
 
 @internal
 @view
 def _find(target: uint256) -> uint256:
-    assert target < self.drawTotal, "target"
+    """The slot holding `target` in the tree of the current epoch start."""
+    assert target < self._total(), "target"
     pos: uint256 = 0
     rest: uint256 = target
     step: uint256 = CAPACITY
     for _: uint256 in range(DEPTH + 1):
         nxt: uint256 = pos + step
-        if nxt <= CAPACITY and self.node[nxt] <= rest:
-            pos = nxt
-            rest -= self.node[nxt]
+        if nxt <= CAPACITY:
+            v: uint256 = self._read(self.node[nxt])
+            if v <= rest:
+                pos = nxt
+                rest -= v
         step >>= 1
     return pos + 1
 
@@ -69,12 +138,13 @@ def _find(target: uint256) -> uint256:
 @internal
 @view
 def _prefix(slot: uint256) -> uint256:
+    """The weight of slots 1..slot at the current epoch start."""
     assert slot != 0 and slot <= CAPACITY, "slot"
-    total: uint256 = 0
+    acc: uint256 = 0
     i: uint256 = slot
     for _: uint256 in range(DEPTH + 1):
         if i == 0:
             break
-        total += self.node[i]
+        acc += self._read(self.node[i])
         i -= self._low(i)
-    return total
+    return acc

@@ -65,6 +65,7 @@ exports: (
     bond_slash.proveContradiction,
     bond_slash.slashFor,
     bond_slash.forfeit,
+    bond_slash.settleOwing,
 )
 
 
@@ -96,15 +97,17 @@ def lock(machineId: bytes32, amount: uint256):
     @notice Locks `amount` more of the bond of an active machine for a client.
     @param machineId The machine whose bond is locked.
     @param amount The amount added to the locked bond of the machine.
-    @dev Reverts if the caller is not the settlement, the jury or a client,
+    @dev Reverts if the caller is not the settlement or a client,
          if the machine is not active or its latest attested release no
-         longer counts, or if the locked total would exceed the bond.
+         longer counts, or if `amount` exceeds the bond that is neither
+         locked nor owed to a jury seat.
     """
     assert bond_state._locker(msg.sender), "not locker"
     assert self._eligible(machineId), "not active"
+    assert amount <= bond_state._free_now(machineId), "bond too small"
+    bond_state._touch(machineId)
     bond: uint256 = bond_state.machines[machineId].bond
     locked: uint256 = bond_state.machines[machineId].locked + amount
-    assert locked <= bond, "bond too small"
     bond_state.machines[machineId].locked = locked
     log bond_state.BondChanged(machineId=machineId, bond=bond, locked=locked)
 
@@ -113,11 +116,12 @@ def lock(machineId: bytes32, amount: uint256):
 @nonreentrant
 def unlock(machineId: bytes32, amount: uint256):
     """
-    @notice Releases `amount` of the locked bond of a machine. A slash already
-            voided every lock, so unlocking a slashed machine does nothing.
+    @notice Releases `amount` of the locked bond of a machine, which pays first
+            what the machine owes its jury seats. A slash already voided
+            every lock, so unlocking a slashed machine does nothing.
     @param machineId The machine whose bond is unlocked.
     @param amount The amount taken off the locked bond of the machine.
-    @dev Reverts if the caller is not the settlement, the jury or a client,
+    @dev Reverts if the caller is not the settlement or a client,
          if the machine is unknown, or if `amount` exceeds its locked bond.
     """
     assert bond_state._locker(msg.sender), "not locker"
@@ -125,10 +129,94 @@ def unlock(machineId: bytes32, amount: uint256):
     assert status != bond_state.UNREGISTERED, "unknown machine"
     if status == bond_state.SLASHED:
         return
+    bond_state._touch(machineId)
     locked: uint256 = bond_state.machines[machineId].locked - amount
     bond_state.machines[machineId].locked = locked
     log bond_state.BondChanged(machineId=machineId, bond=bond_state.machines[machineId].bond,
                                locked=locked)
+    taken: uint256 = bond_slash._settle(machineId)
+    if taken != 0:
+        bond_reward._distribute(taken, bond_state.treasury)
+
+
+@external
+@nonreentrant
+def seat(machineId: bytes32, amount: uint256):
+    """
+    @notice Seats a machine on a jury panel (review J1): reserves `amount`
+            against its bond as it stood when the epoch began, locks what is
+            free of it now, and records the rest as owed, paid first from
+            any bond that frees later.
+    @param machineId The machine seated.
+    @param amount The seat lock.
+    @dev Reverts if the caller is not the jury, or if the machine may not
+         take the seat in this epoch (`drawable`).
+    """
+    assert bond_state._is_jury(msg.sender), "not jury"
+    assert bond_state._drawable(machineId, amount), "not drawable"
+    bond_state._reserve(machineId, amount)
+    held: uint256 = min(amount, bond_state._free_now(machineId))
+    bond_state._set_owing(machineId, bond_state._seat_owed(machineId) + amount - held,
+                          bond_state._seat_debt(machineId))
+    locked: uint256 = bond_state.machines[machineId].locked + held
+    bond_state.machines[machineId].locked = locked
+    log bond_state.BondChanged(machineId=machineId, bond=bond_state.machines[machineId].bond,
+                               locked=locked)
+
+
+@external
+@nonreentrant
+def unseat(machineId: bytes32, amount: uint256):
+    """
+    @notice Releases a seat of `amount`: what is still owed on it first,
+            then its lock; the bond that frees then pays other seats owed.
+            Does nothing for a slashed machine.
+    @param machineId The machine unseated.
+    @param amount The seat lock.
+    @dev Reverts if the caller is not the jury.
+    """
+    assert bond_state._is_jury(msg.sender), "not jury"
+    status: uint8 = bond_state.machines[machineId].status
+    if status == bond_state.SLASHED or status == bond_state.UNREGISTERED:
+        return
+    bond_state._touch(machineId)
+    owed: uint256 = bond_state._seat_owed(machineId)
+    from_owed: uint256 = min(owed, amount)
+    bond_state._set_owing(machineId, owed - from_owed, bond_state._seat_debt(machineId))
+    locked: uint256 = bond_state.machines[machineId].locked - (amount - from_owed)
+    bond_state.machines[machineId].locked = locked
+    log bond_state.BondChanged(machineId=machineId, bond=bond_state.machines[machineId].bond,
+                               locked=locked)
+    taken: uint256 = bond_slash._settle(machineId)
+    if taken != 0:
+        bond_reward._distribute(taken, bond_state.treasury)
+
+
+@external
+@view
+def drawable(machineId: bytes32, amount: uint256) -> bool:
+    """
+    @notice Whether the jury may seat a machine for `amount` in this epoch:
+            active when the epoch began, on a release that counts, and with
+            free bond at the epoch start covering this seat and the seats
+            already reserved on it in the epoch.
+    @param machineId The machine.
+    @param amount The seat lock.
+    @return True if it may be seated.
+    """
+    return bond_state._drawable(machineId, amount)
+
+
+@external
+@view
+def owingOf(machineId: bytes32) -> (uint256, uint256):
+    """
+    @notice What a machine owes its jury seats, and its debt from seats it
+            forfeited, both paid from bond as it frees.
+    @param machineId The machine.
+    @return The amount owed and the debt.
+    """
+    return bond_state._seat_owed(machineId), bond_state._seat_debt(machineId)
 
 
 @external
@@ -224,10 +312,11 @@ def seatLock() -> uint256:
 @view
 def drawWeight() -> uint256:
     """
-    @notice Returns the total warmed bond in the jury draw.
-    @return The sum of the draw weight of every machine.
+    @notice Returns the total warmed bond in the jury draw as it stood when
+            the current epoch began (bond_draw.vy).
+    @return The sum of the draw weights of all machines at the epoch start.
     """
-    return bond_draw.drawTotal
+    return bond_draw._total()
 
 
 @external

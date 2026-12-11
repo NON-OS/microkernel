@@ -7,7 +7,6 @@
 import bond_draw
 
 initializes: bond_draw
-exports: bond_draw.drawTotal
 
 
 @external
@@ -30,3 +29,15 @@ def find(target: uint256) -> uint256:
 @external
 def prefix(slot: uint256) -> uint256:
     return bond_draw._prefix(slot)
+
+
+@view
+@external
+def drawTotal() -> uint256:
+    return bond_draw._total()
+
+
+@view
+@external
+def liveTotal() -> uint256:
+    return bond_draw._live_total()

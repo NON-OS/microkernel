@@ -15,6 +15,7 @@ from bond_kit import ANCHOR, CAP_START, MIN_BOND, POSTURE, Kit, proof
 from conftest import load
 
 DAY = 86400
+EPOCH = 7200
 
 
 @pytest.fixture
@@ -114,7 +115,15 @@ def test_only_lockers_lock_and_slash_and_only_the_jury_forfeits(k):
     with boa.reverts("not active"):
         k.reg.lock(k.b.address, mid, 1)
     k.reg.set_live(ANCHOR, k.release, True)
+    # A forfeit takes a seat, so the jury seats the machine first, once an
+    # epoch has begun since it registered (review J1).
+    with boa.reverts("not jury"):
+        k.b.seat(mid, MIN_BOND)
     with boa.env.prank(k.jury):
+        with boa.reverts("not drawable"):
+            k.b.seat(mid, MIN_BOND)
+        boa.env.time_travel(blocks=EPOCH)
+        k.b.seat(mid, MIN_BOND)
         assert k.b.forfeit([mid], MIN_BOND, [k.treasury]) == MIN_BOND
     assert k.b.machineOf(mid)[9] == MIN_BOND
     k.reg.slash(k.b.address, mid, k.treasury)

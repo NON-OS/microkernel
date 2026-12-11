@@ -21,6 +21,9 @@ MAX_EXCLUDE: constant(uint256) = 9
 MAX_CLIENTS: constant(uint256) = 4
 BITS: constant(uint256) = 8
 DRAW_DELAY: constant(uint256) = 5
+# The bond epoch (bond_draw.vy EPOCH_BLOCKS): a panel is drawn in the epoch
+# of its draw block, on the draw weights of that epoch start.
+EPOCH_BLOCKS: constant(uint256) = 7200
 COMMIT_WINDOW: constant(uint256) = 172800
 REVEAL_WINDOW: constant(uint256) = 172800
 APPEAL_WINDOW: constant(uint256) = 172800
@@ -90,6 +93,12 @@ appealOf: public(HashMap[bytes32, bytes32])
 credit: public(HashMap[address, uint256])
 held: public(uint256)
 totalCredit: public(uint256)
+# Panels waiting for a draw, in the order they opened (review J1): only the
+# oldest is drawn, so every panel sees the seats of the panels before it,
+# whoever calls draw.
+queued: public(HashMap[uint256, bytes32])
+queueHead: public(uint256)
+queueTail: public(uint256)
 
 
 @deploy
@@ -155,10 +164,27 @@ def _unseat(jid: bytes32):
     seat: uint256 = self.panels[jid].seat
     for i: uint256 in range(SIZE):
         if i < seated:
-            extcall bond.unlock(self.panels[jid].jurors[i], seat)
+            extcall bond.unseat(self.panels[jid].jurors[i], seat)
 
 
 @internal
 def _credit(to: address, amount: uint256):
     self.credit[to] += amount
     self.totalCredit += amount
+
+
+@internal
+def _enqueue(jid: bytes32):
+    self.queued[self.queueTail] = jid
+    self.queueTail += 1
+
+
+@internal
+@view
+def _draw_block() -> uint64:
+    """A draw block DRAW_DELAY ahead, inside the current epoch, or the same
+    delay into the next epoch when the current one ends first."""
+    b: uint256 = block.number + DRAW_DELAY
+    if b // EPOCH_BLOCKS != block.number // EPOCH_BLOCKS:
+        b = (block.number // EPOCH_BLOCKS + 1) * EPOCH_BLOCKS + DRAW_DELAY
+    return convert(b, uint64)

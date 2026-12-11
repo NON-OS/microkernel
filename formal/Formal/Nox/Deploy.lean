@@ -61,10 +61,12 @@ structure Edge where
 open C Gate in
 /-- Every state-changing external function of the set, and its gate. -/
 def surface : List Entry :=
-  [ ⟨bond, "lock", paired [settlement, jury, registry, proofBounty]⟩,
-    ⟨bond, "unlock", paired [settlement, jury, registry, proofBounty]⟩,
+  [ ⟨bond, "lock", paired [settlement, registry, proofBounty]⟩,
+    ⟨bond, "unlock", paired [settlement, registry, proofBounty]⟩,
     ⟨bond, "slashFor", paired [settlement, registry]⟩,
     ⟨bond, "forfeit", paired [jury]⟩,
+    ⟨bond, "seat", paired [jury]⟩, ⟨bond, "unseat", paired [jury]⟩,
+    ⟨bond, "settleOwing", open_⟩,
     ⟨bond, "register", open_⟩, ⟨bond, "reattest", open_⟩, ⟨bond, "topUpBond", open_⟩,
     ⟨bond, "warm", open_⟩, ⟨bond, "requestExit", open_⟩, ⟨bond, "withdrawBond", open_⟩,
     ⟨bond, "claimRewards", open_⟩, ⟨bond, "withdrawCredit", open_⟩,
@@ -105,7 +107,8 @@ open C in
 /-- Every call into a paired function, from the external function it
 starts in (internal steps elided). -/
 def edges : List Edge :=
-  [ ⟨jury, "draw", bond, "lock"⟩, ⟨jury, "resolve", bond, "unlock"⟩,
+  [ ⟨jury, "draw", bond, "seat"⟩, ⟨jury, "resolve", bond, "unseat"⟩,
+    ⟨jury, "finalize", bond, "unseat"⟩,
     ⟨jury, "resolve", bond, "forfeit"⟩, ⟨jury, "finalize", bond, "forfeit"⟩,
     ⟨jury, "finalize", settlement, "onVerdict"⟩, ⟨jury, "finalize", registry, "onVerdict"⟩,
     ⟨jury, "resolve", settlement, "onVerdict"⟩, ⟨jury, "resolve", registry, "onVerdict"⟩,
