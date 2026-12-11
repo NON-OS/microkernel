@@ -44,6 +44,8 @@ abstract contract ForkFixture is WorkFixture {
         NOX.setExemptions(address(bond), true, true);
         NOX.setExemptions(address(work), true, true);
         NOX.setExemptions(address(jury), true, true);
+        NOX.setExemptions(address(registry), true, true);
+        NOX.setExemptions(address(proofs), true, true);
         vm.stopPrank();
     }
 
