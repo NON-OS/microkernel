@@ -75,7 +75,6 @@ dev-qemu = ["dev-mode"]
 standard-qemu = ["standard"]
 production = ["hardened"]
 hardened-production = ["production"]
-efi-rng = []
 nonos-syscall-msr = []
 nonos-cet = []
 

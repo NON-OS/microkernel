@@ -125,10 +125,6 @@ fn configure_optimization() {
 }
 
 fn configure_crypto() {
-    if cfg!(feature = "efi-rng") {
-        println!("cargo:rustc-cfg=feature=\"hardware_rng\"");
-        println!("cargo:rustc-env=NONOS_HW_RNG=1");
-    }
     println!("cargo:rustc-cfg=blake3_no_sse2");
     println!("cargo:rustc-cfg=blake3_no_sse41");
     println!("cargo:rustc-cfg=blake3_no_avx2");

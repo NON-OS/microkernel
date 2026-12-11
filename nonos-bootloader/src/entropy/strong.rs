@@ -20,9 +20,9 @@
 use uefi::table::boot::BootServices;
 
 /// 64 bytes from EFI_RNG_PROTOCOL into `h`; whether the firmware gave them.
-/// Built where the feature asks for it, and always on aarch64, where the
-/// The generator of CPU is optional and the firmware is often the only one.
-#[cfg(any(feature = "efi-rng", target_arch = "aarch64"))]
+/// Read on every architecture: on a CPU without a random instruction the
+/// the generator of the firmware is the one source the kernel will count from the
+/// loader (the RNG_FIRMWARE of the handoff, docs/hardware/failures.md HW-T1-001).
 pub fn collect_efi_rng(bs: &BootServices, h: &mut blake3::Hasher) -> bool {
     use uefi::proto::rng::Rng;
     use uefi::table::boot::{OpenProtocolAttributes, OpenProtocolParams};
@@ -43,11 +43,6 @@ pub fn collect_efi_rng(bs: &BootServices, h: &mut blake3::Hasher) -> bool {
     }
     super::util::scrub(&mut buf);
     ok
-}
-
-#[cfg(not(any(feature = "efi-rng", target_arch = "aarch64")))]
-pub fn collect_efi_rng(_bs: &BootServices, _h: &mut blake3::Hasher) -> bool {
-    false
 }
 
 /// One word from EFI_RNG_PROTOCOL, hashed; None where the firmware gives
