@@ -22,7 +22,8 @@
 
 use crate::gate_call::{body, call, open_tier};
 use crate::gate_speed::rate;
-use crate::gate_timed::{timed, Timed};
+use crate::gate_stock::timed;
+use crate::gate_timed::Timed;
 use crate::host::TideHost;
 use crate::stats::note;
 use alloc::format;

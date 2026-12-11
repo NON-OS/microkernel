@@ -34,7 +34,7 @@ path = "src/main.rs"
 [features]
 # The Tide gate at start (src/gate.rs), for development images only:
 # Capsule.mk names it among CAPSULE_DEV_CARGO_FEATURES.
-gate = []
+gate = ["dep:agent_tokens"]
 
 [dependencies]
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
@@ -42,6 +42,8 @@ nonos_hash = { path = "../nonos_hash" }
 blake3 = { version = "1.8", default-features = false, features = ["pure"] }
 tide_abi = { path = "../tide_abi" }
 tide_engine = { path = "../tide_engine" }
+# The gate tokenizes the text it asks models about with their own vocabularies.
+agent_tokens = { path = "../agent_tokens", optional = true }
 
 [profile.release]
 panic = "abort"

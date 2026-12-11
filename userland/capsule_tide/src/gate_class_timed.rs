@@ -15,9 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The timed runs of a class, after its counts so they do not carry their
 //! sessions: each member alone (`[TIDE-SPEED]`), then each member with each
-//! of the drafts of the class (`[TIDE-DRAFT]`), then the line that ends the
-//! ladder boot of the class, written whatever came before it.
+//! of the drafts of the class (`[TIDE-DRAFT]`), then each coder editing a file
+//! with and without copy drafts (`[TIDE-COPY]`), then the line that ends
+//! the ladder boot of the class, written whatever came before it.
 
+use crate::gate_copy::copy;
 use crate::gate_draft::draft;
 use crate::gate_speed::speed;
 use crate::host::TideHost;
@@ -32,6 +34,7 @@ pub fn run(
     class: &str,
     members: &[(&str, ModelInfo)],
     drafts: &[(&str, ModelInfo)],
+    coders: &[u32],
 ) {
     for (tier, info) in members {
         let label = format!("class {class} {tier}");
@@ -48,6 +51,12 @@ pub fn run(
                         .as_bytes(),
                 );
             }
+        }
+    }
+    for (tier, info) in members.iter().filter(|(_, i)| coders.contains(&i.handle)) {
+        let label = format!("class {class} {tier}");
+        if let Err((step, e)) = copy(host, s, &label, info) {
+            note(format!("[TIDE-COPY] {label}: failed at {step}: errno {e}\n").as_bytes());
         }
     }
     note(format!("[TIDE-GATE] class {class}: timed runs done\n").as_bytes());

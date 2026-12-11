@@ -38,6 +38,9 @@ pub struct Opened {
     pub mib: u32,
     /// SHA-256 over the token texts of the vocabulary.
     pub vocab: [u8; 32],
+    /// Its tokenizer, for the text of the gate.
+    #[cfg(feature = "gate")]
+    pub words: Option<agent_tokens::Vocab>,
     pub runner: Box<dyn Runner>,
 }
 
@@ -57,6 +60,12 @@ impl TideHost {
 
     fn held(&self) -> u64 {
         self.models.iter().map(|m| m.held).sum()
+    }
+
+    /// The tokenizer of the open model `handle`, if its file has one.
+    #[cfg(feature = "gate")]
+    pub fn words(&self, handle: u32) -> Option<&agent_tokens::Vocab> {
+        self.models.iter().find(|m| m.handle == handle)?.words.as_ref()
     }
 }
 

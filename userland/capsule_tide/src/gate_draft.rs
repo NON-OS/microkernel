@@ -23,7 +23,7 @@
 //! share is refused by the engine, and the line says so.
 
 use crate::gate_speed::rate;
-use crate::gate_timed::timed;
+use crate::gate_stock::timed;
 use crate::host::TideHost;
 use crate::stats::note;
 use alloc::format;

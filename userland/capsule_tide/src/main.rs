@@ -33,6 +33,8 @@ mod gate_class;
 #[cfg(feature = "gate")]
 mod gate_class_timed;
 #[cfg(feature = "gate")]
+mod gate_copy;
+#[cfg(feature = "gate")]
 mod gate_draft;
 #[cfg(feature = "gate")]
 mod gate_fit;
@@ -40,6 +42,10 @@ mod gate_fit;
 mod gate_run;
 #[cfg(feature = "gate")]
 mod gate_speed;
+#[cfg(feature = "gate")]
+mod gate_steps;
+#[cfg(feature = "gate")]
+mod gate_stock;
 #[cfg(feature = "gate")]
 mod gate_timed;
 mod host;

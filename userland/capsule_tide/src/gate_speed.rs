@@ -20,7 +20,7 @@
 //! step as llama.cpp sends it as one batch. The rate of the prompt counts the
 //! time to the first token, which holds the prompt and one decode step.
 
-use crate::gate_timed::{timed, PROMPT};
+use crate::gate_stock::{timed, PROMPT};
 use crate::host::TideHost;
 use crate::stats::note;
 use alloc::format;

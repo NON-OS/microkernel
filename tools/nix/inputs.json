@@ -5327,6 +5327,7 @@
   "include": [
    ".cargo",
    "src/hardware/broker/acpi/dgon_wire.rs",
+   "userland/agent_tokens",
    "userland/capsule_tide",
    "userland/libc",
    "userland/nonos_hash",

@@ -138,5 +138,17 @@ pub fn open(
     let id = ModelId { sha256: req.model_sha256, cpu_class: kernels.class, engine_version: 1 };
     let mut engine = Engine::new(cfg, id);
     engine.set_fitted(fitted);
-    Ok((Opened { handle, tier, held, mib, vocab, runner }, info, engine))
+    #[cfg(feature = "gate")]
+    let words = agent_tokens::Vocab::read(&g).ok();
+    let opened = Opened {
+        handle,
+        tier,
+        held,
+        mib,
+        vocab,
+        #[cfg(feature = "gate")]
+        words,
+        runner,
+    };
+    Ok((opened, info, engine))
 }

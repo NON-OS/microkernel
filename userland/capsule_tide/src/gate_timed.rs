@@ -13,30 +13,19 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! One session on a model, alone and timed: a PROMPT-token prompt, the time
-//! to its first token, then DECODE more, greedily (top_k 1) so a run is
+//! One session on a model, alone and timed: its prompt, the time to its
+//! first token, then the tokens after it, greedily (top_k 1) so a run is
 //! the same work every time and the proposals of a draft are checked against
-//! one answer. The prompt is the four Qwen prompts of the gate repeated to
-//! length: what the tokens say does not change what a prompt of that
-//! length costs. Times are the milliseconds of the monotonic clock; the
+//! one answer (`gate_stock` gives the stock prompt). Times are the
+//! the milliseconds of monotonic clock; the
 //! the counters of the engine are read before and after. `gate_speed`, `gate_draft`
 //! and `gate_fit` write what it measures.
 
-use crate::gate_call::{body, call, Nothing};
+use crate::gate_call::{body, call};
+use crate::gate_steps::{status, steps};
 use crate::host::TideHost;
-use alloc::vec::Vec;
-use tide_abi::{Handle, KvBits, Mode, Op, OpenSession, Priority, Receipt, Status, Submit};
+use tide_abi::{Handle, KvBits, Mode, Op, OpenSession, Priority, PutSource, Receipt, Submit};
 use tide_engine::service::{Host, Service};
-
-/// the default prompt length of llama-bench (pp512).
-pub const PROMPT: usize = 512;
-/// The tokens timed after the first (with it, llama-bench tg128).
-pub const DECODE: u32 = 128;
-/// The tokens the prompt repeats (the four prompts of the gate in a row).
-const TEXT: [u32; 22] = [
-    785, 6722, 315, 9625, 374, 7985, 264, 6386, 38242, 911, 279, 9396, 13, 17, 488, 220, 17,
-    284, 750, 15801, 1445, 1648,
-];
 
 /// What one timed session measured: milliseconds to the first token; the
 /// tokens after it and their milliseconds; the waves of the engine, tokens,
@@ -52,15 +41,25 @@ pub struct Timed {
     pub output: [u8; 32],
 }
 
+/// What a timed session asks: its prompt and stop tokens, the tokens it
+/// may make, and a granted span it copies drafts from (empty for none).
+pub struct Ask<'a> {
+    pub prompt: &'a [u32],
+    pub stop: &'a [u32],
+    pub max_new: u32,
+    pub source: &'a [u32],
+}
+
 /// The session on `model`, at `priority`, with `draft` proposing `draft_k`
-/// tokens a wave (0 and 0 for none). The session is closed whatever the
-/// run did, so later counts of sessions alive do not carry it.
-pub fn timed(
+/// tokens a wave (0 and 0 for none), asked `ask`. The session is closed
+/// whatever the run did, so later counts of sessions alive do not carry it.
+pub fn timed_ask(
     host: &mut TideHost,
     s: &mut Service,
     model: u32,
     priority: Priority,
     draft: (u32, u32),
+    ask: &Ask,
 ) -> Result<Timed, (&'static str, i32)> {
     let spec = OpenSession {
         model,
@@ -75,19 +74,27 @@ pub fn timed(
     let sess: Handle = call(s, host, Op::OpenSession, &spec, &[])
         .and_then(|b| body(&b))
         .map_err(|e| ("session", e))?;
-    let prompt: Vec<u32> = TEXT.iter().copied().cycle().take(PROMPT).collect();
-    let ask = Submit {
+    let granted = match ask.source.is_empty() {
+        true => Ok(()),
+        false => {
+            let put = PutSource { session: sess.id, n_tokens: ask.source.len() as u32 };
+            call(s, host, Op::PutSource, &put, &[ask.source, &[]])
+                .map(|_| ())
+                .map_err(|e| ("source", e))
+        }
+    };
+    let submit = Submit {
         session: sess.id,
-        max_new: DECODE + 1,
-        n_input: PROMPT as u32,
-        n_stop: 0,
+        max_new: ask.max_new,
+        n_input: ask.prompt.len() as u32,
+        n_stop: ask.stop.len() as u32,
         temperature_16: 0,
         top_k: 1,
         top_p_16: 65_536,
     };
-    let run = status(host, s).and_then(|before| {
+    let run = granted.and_then(|()| status(host, s)).and_then(|before| {
         let begun = host.now_ms();
-        let req: Handle = call(s, host, Op::Submit, &ask, &[&prompt, &[]])
+        let req: Handle = call(s, host, Op::Submit, &submit, &[ask.prompt, ask.stop])
             .and_then(|b| body(&b))
             .map_err(|e| ("submit", e))?;
         let (first, made, ended) = steps(host, s)?;
@@ -110,22 +117,4 @@ pub fn timed(
     let t = run?;
     closed?;
     Ok(t)
-}
-
-fn status(host: &mut TideHost, s: &mut Service) -> Result<Status, (&'static str, i32)> {
-    call(s, host, Op::Status, &Nothing, &[]).and_then(|b| body(&b)).map_err(|e| ("status", e))
-}
-
-/// Steps until the session is done: the clock at its first token, the
-/// tokens it made, the clock at its last.
-fn steps(host: &mut TideHost, s: &mut Service) -> Result<(u64, usize, u64), (&'static str, i32)> {
-    let (mut first, mut made) = (None, 0);
-    while s.busy() {
-        made += s.step(host, 1).map_err(|_| ("wave", -5))?;
-        if made > 0 && first.is_none() {
-            first = Some(host.now_ms());
-        }
-    }
-    let ended = host.now_ms();
-    Ok((first.unwrap_or(ended), made, ended))
 }

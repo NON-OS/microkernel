@@ -34,7 +34,7 @@ use tide_engine::tiers::{Class, Mode};
 pub fn run(host: &mut TideHost, s: &mut Service, class: &Class, mem: u64) {
     let need = class.need_mib().map_or(String::from("unknown"), |n| format!("{n} MiB"));
     note(format!("[TIDE-GATE] class {}: machine memory {mem} MiB, the class needs {need}, {} agents, {} resident\n", class.name, class.agents, class.agents_resident).as_bytes());
-    let (mut opened, mut drafts) = (Vec::new(), Vec::new());
+    let (mut opened, mut drafts, mut coders) = (Vec::new(), Vec::new(), Vec::new());
     for m in class.members {
         let kept = match m.mode {
             Mode::Held => String::from("held"),
@@ -52,7 +52,12 @@ pub fn run(host: &mut TideHost, s: &mut Service, class: &Class, mem: u64) {
                 // A draft proposes for the others and runs no agents of its own.
                 match m.role {
                     "draft" => drafts.push((m.tier, info)),
-                    _ => opened.push((m.tier, info)),
+                    role => {
+                        if matches!(role, "coder" | "all") {
+                            coders.push(info.handle);
+                        }
+                        opened.push((m.tier, info));
+                    }
                 }
             }
             Err((step, e)) => {
@@ -80,7 +85,7 @@ pub fn run(host: &mut TideHost, s: &mut Service, class: &Class, mem: u64) {
             format!("[TIDE-GATE] class {}: failed at status: errno {e}\n", class.name).as_bytes(),
         ),
     }
-    crate::gate_class_timed::run(host, s, class.name, &opened, &drafts);
+    crate::gate_class_timed::run(host, s, class.name, &opened, &drafts, &coders);
 }
 
 /// What the class holds once its agents have run: its models open once
