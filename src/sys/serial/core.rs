@@ -117,4 +117,5 @@ pub fn write_fatal_line(bytes: &[u8]) {
     let parts = [super::column::opening(), bytes];
     let lock = || SERIAL_LOCK.try_lock();
     super::fatal::write_bounded(tries, &LOST, lock, write_byte, &parts);
+    crate::sys::boot_log::fatal_line(bytes);
 }

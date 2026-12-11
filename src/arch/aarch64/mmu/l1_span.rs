@@ -98,7 +98,7 @@ unsafe fn l1_at(index: usize, install: bool) -> Option<&'static mut PageTable> {
     if !install || l0.is_valid(index) {
         return None;
     }
-    let slot = NEXT.fetch_add(1, Ordering::Relaxed);
+    let slot = crate::arch::aarch64::boot_cell::fetch_add(&NEXT, 1);
     if slot >= L1_POOL {
         NEXT.store(L1_POOL, Ordering::Relaxed);
         return None;

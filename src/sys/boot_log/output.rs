@@ -57,3 +57,15 @@ pub fn stage(tag: &str, msg: &str) {
     serial_line(tag, msg);
     write_line(tag, msg, TAG_STAGE);
 }
+
+/// A fatal serial line, on the screen as well once the boot log is: a
+/// machine with no serial in reach, a Mac, shows why it stopped. Drawn only,
+/// the serial already has it (serial/print.rs, serial/core.rs).
+pub fn fatal_line(bytes: &[u8]) {
+    if !super::on_screen() {
+        return;
+    }
+    let text = bytes.strip_prefix(b"[FATAL] ").unwrap_or(bytes);
+    let text = core::str::from_utf8(text).unwrap_or("a fatal line that is not text");
+    write_line("FATAL", text.trim_end(), TAG_ERR);
+}
