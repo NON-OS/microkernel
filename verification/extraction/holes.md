@@ -24,7 +24,7 @@ every entry in it, in the same order.
   pointer, an atomic or a mutable global. These stay holes. Each is part of
   the trusted base, listed here so that no claim leans on it unawares.
 
-Totals: 21 trusted and stated, 20 awaiting Aeneas support, 13 awaiting a
+Totals: 21 trusted and stated, 20 awaiting Aeneas support, 12 awaiting a
 subsystem rewrite. `program_this_cpu` and `setup_star` appear twice because two
 modules include them.
 
@@ -32,7 +32,6 @@ modules include them.
 
 | Function | Source | Construct | Closed by |
 |---|---|---|---|
-| `arch.aarch64.acpi.sdev_entry.entry.closure_1` | `src/arch/aarch64/acpi/sdev_entry.rs:49` | closure | subsystem rewrite |
 | `arch.x86_64.acpi.devices.i2c.walk.devices` | `src/arch/x86_64/acpi/devices/i2c/walk.rs:79` | closure | subsystem rewrite |
 | `arch.x86_64.acpi.parser.other.dmar_ioapic_source.source_id` | `src/arch/x86_64/acpi/parser/other/dmar_ioapic_source.rs:25` | closure, iterator | subsystem rewrite |
 | `arch.x86_64.acpi.parser.other.dmar_walk.walk_structures` | `src/arch/x86_64/acpi/parser/other/dmar_walk.rs:43` | iterator | subsystem rewrite |

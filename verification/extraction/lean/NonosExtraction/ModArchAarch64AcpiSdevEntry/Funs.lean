@@ -311,132 +311,104 @@ def arch.aarch64.acpi.sdev_entry.SdevEntry.Insts.CoreCmpEq : core.cmp.Eq
     arch.aarch64.acpi.sdev_entry.SdevEntry.Insts.CoreCmpEq.assert_fields_are_eq
 }
 
-/-- [nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::{impl core::ops::function::FnMut<(&'_ [u8],), (u8, u8)> for nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::closure#3}::call_mut]:
-    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/sdev_entry.rs', lines 57:71-57:87 -/
-def
-  arch.aarch64.acpi.sdev_entry.entry.closure_3.Insts.CoreOpsFunctionFnMutTupleSharedSliceU8PairU8U8.call_mut
-  (c : arch.aarch64.acpi.sdev_entry.entry.closure_3)
-  (tupled_args : Slice Std.U8) :
-  Result ((Std.U8 × Std.U8) × arch.aarch64.acpi.sdev_entry.entry.closure_3)
-  := do
-  let i ← Slice.index_usize tupled_args 0#usize
-  let i1 ← Slice.index_usize tupled_args 1#usize
-  ok ((i, i1), c)
-
-/-- [nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::{impl core::ops::function::FnOnce<(&'_ [u8],), (u8, u8)> for nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::closure#3}::call_once]:
-    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/sdev_entry.rs', lines 57:71-57:87 -/
-def
-  arch.aarch64.acpi.sdev_entry.entry.closure_3.Insts.CoreOpsFunctionFnOnceTupleSharedSliceU8PairU8U8.call_once
-  (c : arch.aarch64.acpi.sdev_entry.entry.closure_3) (s : Slice Std.U8) :
-  Result (Std.U8 × Std.U8)
-  := do
-  let (p, _) ←
-    arch.aarch64.acpi.sdev_entry.entry.closure_3.Insts.CoreOpsFunctionFnMutTupleSharedSliceU8PairU8U8.call_mut
-      c s
-  ok p
-
-/-- Trait implementation: [nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::{impl core::ops::function::FnOnce<(&'_ [u8],), (u8, u8)> for nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::closure#3}]
-    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/sdev_entry.rs', lines 57:71-57:87 -/
-@[reducible]
-def
-  arch.aarch64.acpi.sdev_entry.entry.closure_3.Insts.CoreOpsFunctionFnOnceTupleSharedSliceU8PairU8U8
-  : core.ops.function.FnOnce arch.aarch64.acpi.sdev_entry.entry.closure_3
-  (Slice Std.U8) (Std.U8 × Std.U8) := {
-  call_once :=
-    arch.aarch64.acpi.sdev_entry.entry.closure_3.Insts.CoreOpsFunctionFnOnceTupleSharedSliceU8PairU8U8.call_once
-}
-
-/-- Trait implementation: [nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::{impl core::ops::function::FnMut<(&'_ [u8],), (u8, u8)> for nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::closure#3}]
-    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/sdev_entry.rs', lines 57:71-57:87 -/
-@[reducible]
-def
-  arch.aarch64.acpi.sdev_entry.entry.closure_3.Insts.CoreOpsFunctionFnMutTupleSharedSliceU8PairU8U8
-  : core.ops.function.FnMut arch.aarch64.acpi.sdev_entry.entry.closure_3 (Slice
-  Std.U8) (Std.U8 × Std.U8) := {
-  FnOnceInst :=
-    arch.aarch64.acpi.sdev_entry.entry.closure_3.Insts.CoreOpsFunctionFnOnceTupleSharedSliceU8PairU8U8
-  call_mut :=
-    arch.aarch64.acpi.sdev_entry.entry.closure_3.Insts.CoreOpsFunctionFnMutTupleSharedSliceU8PairU8U8.call_mut
-}
-
-/-- [nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::{impl core::ops::function::FnMut<(&'_ u8,), bool> for nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::closure#2}::call_mut]:
-    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/sdev_entry.rs', lines 53:40-53:51 -/
-def
-  arch.aarch64.acpi.sdev_entry.entry.closure_2.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut
-  (c : arch.aarch64.acpi.sdev_entry.entry.closure_2) (tupled_args : Std.U8) :
-  Result (Bool × arch.aarch64.acpi.sdev_entry.entry.closure_2)
-  := do
-  ok (tupled_args = 0#u8, c)
-
-/-- [nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::{impl core::ops::function::FnOnce<(&'_ u8,), bool> for nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::closure#2}::call_once]:
-    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/sdev_entry.rs', lines 53:40-53:51 -/
-def
-  arch.aarch64.acpi.sdev_entry.entry.closure_2.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once
-  (c : arch.aarch64.acpi.sdev_entry.entry.closure_2) (i : Std.U8) :
-  Result Bool
-  := do
-  let (b, _) ←
-    arch.aarch64.acpi.sdev_entry.entry.closure_2.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut
-      c i
-  ok b
-
-/-- Trait implementation: [nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::{impl core::ops::function::FnOnce<(&'_ u8,), bool> for nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::closure#2}]
-    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/sdev_entry.rs', lines 53:40-53:51 -/
-@[reducible]
-def
-  arch.aarch64.acpi.sdev_entry.entry.closure_2.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool
-  : core.ops.function.FnOnce arch.aarch64.acpi.sdev_entry.entry.closure_2
-  Std.U8 Bool := {
-  call_once :=
-    arch.aarch64.acpi.sdev_entry.entry.closure_2.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once
-}
-
-/-- Trait implementation: [nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::{impl core::ops::function::FnMut<(&'_ u8,), bool> for nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::closure#2}]
-    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/sdev_entry.rs', lines 53:40-53:51 -/
-@[reducible]
-def
-  arch.aarch64.acpi.sdev_entry.entry.closure_2.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool
-  : core.ops.function.FnMut arch.aarch64.acpi.sdev_entry.entry.closure_2 Std.U8
-  Bool := {
-  FnOnceInst :=
-    arch.aarch64.acpi.sdev_entry.entry.closure_2.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool
-  call_mut :=
-    arch.aarch64.acpi.sdev_entry.entry.closure_2.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut
-}
-
-/-- [nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::closure#1::{impl core::ops::function::FnOnce<(&'_ &'_ [u8],), bool> for nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::closure#1::closure<'_0>}::call_once]:
-    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/sdev_entry.rs', lines 49:79-49:91 -/
-def
-  arch.aarch64.acpi.sdev_entry.entry.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedSliceU8Bool.call_once
-  (c : arch.aarch64.acpi.sdev_entry.entry.closure_1.closure)
-  (tupled_args : Slice Std.U8) :
-  Result Bool
-  := do
-  ok (c >= 12#usize)
-
-/-- Trait implementation: [nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::closure#1::{impl core::ops::function::FnOnce<(&'_ &'_ [u8],), bool> for nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::closure#1::closure<'_0>}]
-    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/sdev_entry.rs', lines 49:79-49:91 -/
-@[reducible]
-def
-  arch.aarch64.acpi.sdev_entry.entry.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedSliceU8Bool
-  : core.ops.function.FnOnce
-  arch.aarch64.acpi.sdev_entry.entry.closure_1.closure (Slice Std.U8) Bool := {
-  call_once :=
-    arch.aarch64.acpi.sdev_entry.entry.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedSliceU8Bool.call_once
-}
-
-/-- [nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::{impl core::ops::function::Fn<(usize, usize), core::option::Option<&'_ [u8]>> for nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::closure#1<'_0>}::call]:
-    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/sdev_entry.rs', lines 49:16-49:92 -/
-def
-  arch.aarch64.acpi.sdev_entry.entry.closure_1.Insts.CoreOpsFunctionFnPairUsizeUsizeOptionSharedSliceU8.call
-  (c : arch.aarch64.acpi.sdev_entry.entry.closure_1)
-  (tupled_args : (Std.Usize × Std.Usize)) :
+/-- [nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::slice]:
+    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/sdev_entry.rs', lines 85:0-90:1 -/
+def arch.aarch64.acpi.sdev_entry.slice
+  (e : Slice Std.U8) (at1 : Std.Usize) (len : Std.Usize) :
   Result (Option (Slice Std.U8))
   := do
-  sorry
+  if at1 < 12#usize
+  then ok none
+  else
+    let o ← lift (Usize.checked_add at1 len)
+    let cf ← core.option.Option.Insts.CoreOpsTry_traitTry.branch o
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      core.slice.Slice.get (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)
+        e { start := at1, «end» := val }
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual
+        (Slice Std.U8) residual
+
+/-- [nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::field]:
+    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/sdev_entry.rs', lines 79:0-82:1 -/
+def arch.aarch64.acpi.sdev_entry.field
+  (e : Slice Std.U8) (at1 : Std.Usize) : Result (Option Std.Usize) := do
+  let o ← arch.aarch64.acpi.le.u16_at e at1
+  let cf ← core.option.Option.Insts.CoreOpsTry_traitTry.branch o
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let i ← lift (core.convert.num.FromUsizeU16.from val)
+    ok (some i)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual
+      Std.Usize residual
+
+/-- [nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry]: loop body 0:
+    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/sdev_entry.rs', lines 53:12-55:13 -/
+@[rust_loop_body]
+def arch.aarch64.acpi.sdev_entry.entry_loop0.body
+  (id : Slice Std.U8) (n : Std.Usize) :
+  Result (ControlFlow Std.Usize Std.Usize)
+  := do
+  let i := Slice.len id
+  if n < i
+  then
+    let i1 ← Slice.index_usize id n
+    if i1 != 0#u8
+    then let n1 ← n + 1#usize
+         ok (cont n1)
+    else ok (done n)
+  else ok (done n)
+
+/-- [nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry]: loop 0:
+    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/sdev_entry.rs', lines 53:12-55:13 -/
+@[rust_loop]
+def arch.aarch64.acpi.sdev_entry.entry_loop0
+  (id : Slice Std.U8) (n : Std.Usize) : Result Std.Usize := do
+  loop
+    (fun n1 => arch.aarch64.acpi.sdev_entry.entry_loop0.body id n1)
+    n
+
+/-- [nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry]: loop body 1:
+    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/sdev_entry.rs', lines 63:12-66:13 -/
+@[rust_loop_body]
+def arch.aarch64.acpi.sdev_entry.entry_loop1.body
+  (hops : Slice Std.U8) (path : alloc.vec.Vec (Std.U8 × Std.U8))
+  (k : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec (Std.U8 × Std.U8)) × Std.Usize)
+    (alloc.vec.Vec (Std.U8 × Std.U8)))
+  := do
+  let i ← k + 1#usize
+  let i1 := Slice.len hops
+  if i < i1
+  then
+    let i2 := alloc.vec.Vec.len path
+    if i2 < arch.aarch64.acpi.sdev_entry.MAX_HOPS
+    then
+      let i3 ← Slice.index_usize hops k
+      let i4 ← Slice.index_usize hops i
+      let path1 ← alloc.vec.Vec.push path (i3, i4)
+      let k1 ← k + 2#usize
+      ok (cont (path1, k1))
+    else ok (done path)
+  else ok (done path)
+
+/-- [nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry]: loop 1:
+    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/sdev_entry.rs', lines 63:12-66:13 -/
+@[rust_loop]
+def arch.aarch64.acpi.sdev_entry.entry_loop1
+  (hops : Slice Std.U8) (path : alloc.vec.Vec (Std.U8 × Std.U8))
+  (k : Std.Usize) :
+  Result (alloc.vec.Vec (Std.U8 × Std.U8))
+  := do
+  loop
+    (fun (path1, k1) => arch.aarch64.acpi.sdev_entry.entry_loop1.body hops
+      path1 k1)
+    (path, k)
 
 /-- [nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry]:
-    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/sdev_entry.rs', lines 47:0-65:1 -/
+    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/sdev_entry.rs', lines 47:0-76:1 -/
 def arch.aarch64.acpi.sdev_entry.entry
   (e : Slice Std.U8) :
   Result (Option arch.aarch64.acpi.sdev_entry.SdevEntry)
@@ -447,37 +419,26 @@ def arch.aarch64.acpi.sdev_entry.entry
   | core.ops.control_flow.ControlFlow.Continue val =>
     match val with
     | 0#uscalar =>
-      let o1 ←
-        arch.aarch64.acpi.sdev_entry.entry.closure.Insts.CoreOpsFunctionFnTupleUsizeOptionUsize.call
-          e 4#usize
+      let o1 ← arch.aarch64.acpi.sdev_entry.field e 4#usize
       let cf1 ← core.option.Option.Insts.CoreOpsTry_traitTry.branch o1
       match cf1 with
       | core.ops.control_flow.ControlFlow.Continue val1 =>
-        let o2 ←
-          arch.aarch64.acpi.sdev_entry.entry.closure.Insts.CoreOpsFunctionFnTupleUsizeOptionUsize.call
-            e 6#usize
+        let o2 ← arch.aarch64.acpi.sdev_entry.field e 6#usize
         let cf2 ← core.option.Option.Insts.CoreOpsTry_traitTry.branch o2
         match cf2 with
         | core.ops.control_flow.ControlFlow.Continue val2 =>
-          let o3 ←
-            arch.aarch64.acpi.sdev_entry.entry.closure_1.Insts.CoreOpsFunctionFnPairUsizeUsizeOptionSharedSliceU8.call
-              e (val1, val2)
+          let o3 ← arch.aarch64.acpi.sdev_entry.slice e val1 val2
           let cf3 ← core.option.Option.Insts.CoreOpsTry_traitTry.branch o3
           match cf3 with
           | core.ops.control_flow.ControlFlow.Continue val3 =>
+            let n ← arch.aarch64.acpi.sdev_entry.entry_loop0 val3 0#usize
             let s ←
-              core.slice.Slice.split
-                arch.aarch64.acpi.sdev_entry.entry.closure_2.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool
-                val3 ()
-            let (o4, _) ←
-              core.slice.iter.Split.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next
-                arch.aarch64.acpi.sdev_entry.entry.closure_2.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool
-                s
-            let s1 ← lift (Array.to_slice (Std.Array.empty Std.U8))
-            let s2 ← lift (core.option.Option.unwrap_or o4 s1)
-            let v ← alloc.slice.Slice.to_vec core.clone.CloneU8 s2
-            let o5 ← arch.aarch64.acpi.le.u8_at e 1#usize
-            let cf4 ← core.option.Option.Insts.CoreOpsTry_traitTry.branch o5
+              core.slice.index.Slice.index
+                (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) val3
+                { «end» := n }
+            let v ← alloc.slice.Slice.to_vec core.clone.CloneU8 s
+            let o4 ← arch.aarch64.acpi.le.u8_at e 1#usize
+            let cf4 ← core.option.Option.Insts.CoreOpsTry_traitTry.branch o4
             match cf4 with
             | core.ops.control_flow.ControlFlow.Continue val4 =>
               let i ← lift (val4 &&& 1#u8)
@@ -499,42 +460,22 @@ def arch.aarch64.acpi.sdev_entry.entry
         core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual
           arch.aarch64.acpi.sdev_entry.SdevEntry residual
     | 1#uscalar =>
-      let o1 ←
-        arch.aarch64.acpi.sdev_entry.entry.closure.Insts.CoreOpsFunctionFnTupleUsizeOptionUsize.call
-          e 8#usize
+      let o1 ← arch.aarch64.acpi.sdev_entry.field e 8#usize
       let cf1 ← core.option.Option.Insts.CoreOpsTry_traitTry.branch o1
       match cf1 with
       | core.ops.control_flow.ControlFlow.Continue val1 =>
-        let o2 ←
-          arch.aarch64.acpi.sdev_entry.entry.closure.Insts.CoreOpsFunctionFnTupleUsizeOptionUsize.call
-            e 10#usize
+        let o2 ← arch.aarch64.acpi.sdev_entry.field e 10#usize
         let cf2 ← core.option.Option.Insts.CoreOpsTry_traitTry.branch o2
         match cf2 with
         | core.ops.control_flow.ControlFlow.Continue val2 =>
-          let o3 ←
-            arch.aarch64.acpi.sdev_entry.entry.closure_1.Insts.CoreOpsFunctionFnPairUsizeUsizeOptionSharedSliceU8.call
-              e (val1, val2)
+          let o3 ← arch.aarch64.acpi.sdev_entry.slice e val1 val2
           let cf3 ← core.option.Option.Insts.CoreOpsTry_traitTry.branch o3
           match cf3 with
           | core.ops.control_flow.ControlFlow.Continue val3 =>
-            let ce ← core.slice.Slice.chunks_exact val3 2#usize
-            let t ←
-              core.slice.iter.IteratorChunksExact.take ce
-                arch.aarch64.acpi.sdev_entry.MAX_HOPS
-            let m ←
-              core.iter.adapters.take.Take.Insts.CoreIterTraitsIteratorIterator.map
-                (core.iter.traits.iterator.IteratorChunksExact Std.U8)
-                arch.aarch64.acpi.sdev_entry.entry.closure_3.Insts.CoreOpsFunctionFnMutTupleSharedSliceU8PairU8U8
-                t ()
             let path ←
-              core.iter.adapters.map.Map.Insts.CoreIterTraitsIteratorIterator.collect
-                (core.iter.traits.iterator.IteratorTake
-                (core.iter.traits.iterator.IteratorChunksExact Std.U8))
-                arch.aarch64.acpi.sdev_entry.entry.closure_3.Insts.CoreOpsFunctionFnMutTupleSharedSliceU8PairU8U8
-                (core.iter.traits.collect.FromIteratorVec (Std.U8 × Std.U8)) m
-            let o4 ←
-              arch.aarch64.acpi.sdev_entry.entry.closure.Insts.CoreOpsFunctionFnTupleUsizeOptionUsize.call
-                e 6#usize
+              arch.aarch64.acpi.sdev_entry.entry_loop1 val3 (alloc.vec.Vec.new
+                (Std.U8 × Std.U8)) 0#usize
+            let o4 ← arch.aarch64.acpi.sdev_entry.field e 6#usize
             let cf4 ← core.option.Option.Insts.CoreOpsTry_traitTry.branch o4
             match cf4 with
             | core.ops.control_flow.ControlFlow.Continue val4 =>
@@ -546,23 +487,19 @@ def arch.aarch64.acpi.sdev_entry.entry
               match cf5 with
               | core.ops.control_flow.ControlFlow.Continue val5 =>
                 let b ← alloc.vec.Vec.is_empty Global path
-                let o6 ← core.bool.Bool.then_some (¬ b) ()
-                let cf6 ←
-                  core.option.Option.Insts.CoreOpsTry_traitTry.branch o6
-                match cf6 with
-                | core.ops.control_flow.ControlFlow.Continue _ =>
-                  let o7 ←
-                    arch.aarch64.acpi.sdev_entry.entry.closure.Insts.CoreOpsFunctionFnTupleUsizeOptionUsize.call
-                      e 4#usize
-                  let cf7 ←
-                    core.option.Option.Insts.CoreOpsTry_traitTry.branch o7
-                  match cf7 with
+                if b
+                then ok none
+                else
+                  let o6 ← arch.aarch64.acpi.sdev_entry.field e 4#usize
+                  let cf6 ←
+                    core.option.Option.Insts.CoreOpsTry_traitTry.branch o6
+                  match cf6 with
                   | core.ops.control_flow.ControlFlow.Continue val6 =>
                     let i ← lift (UScalar.cast .U16 val6)
-                    let o8 ← arch.aarch64.acpi.le.u8_at e 1#usize
-                    let cf8 ←
-                      core.option.Option.Insts.CoreOpsTry_traitTry.branch o8
-                    match cf8 with
+                    let o7 ← arch.aarch64.acpi.le.u8_at e 1#usize
+                    let cf7 ←
+                      core.option.Option.Insts.CoreOpsTry_traitTry.branch o7
+                    match cf7 with
                     | core.ops.control_flow.ControlFlow.Continue val7 =>
                       let i1 ← lift (val7 &&& 1#u8)
                       ok (some
@@ -580,9 +517,6 @@ def arch.aarch64.acpi.sdev_entry.entry
                   | core.ops.control_flow.ControlFlow.Break residual =>
                     core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual
                       arch.aarch64.acpi.sdev_entry.SdevEntry residual
-                | core.ops.control_flow.ControlFlow.Break residual =>
-                  core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual
-                    arch.aarch64.acpi.sdev_entry.SdevEntry residual
               | core.ops.control_flow.ControlFlow.Break residual =>
                 core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual
                   arch.aarch64.acpi.sdev_entry.SdevEntry residual
@@ -602,130 +536,5 @@ def arch.aarch64.acpi.sdev_entry.entry
   | core.ops.control_flow.ControlFlow.Break residual =>
     core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual
       arch.aarch64.acpi.sdev_entry.SdevEntry residual
-
-/-- [nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::{impl core::ops::function::FnMut<(usize,), core::option::Option<usize>> for nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::closure<'_0>}::call_mut]:
-    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/sdev_entry.rs', lines 48:16-48:58 -/
-def
-  arch.aarch64.acpi.sdev_entry.entry.closure.Insts.CoreOpsFunctionFnMutTupleUsizeOptionUsize.call_mut
-  (state : arch.aarch64.acpi.sdev_entry.entry.closure) (args : Std.Usize) :
-  Result ((Option Std.Usize) × arch.aarch64.acpi.sdev_entry.entry.closure)
-  := do
-  let o ←
-    arch.aarch64.acpi.sdev_entry.entry.closure.Insts.CoreOpsFunctionFnTupleUsizeOptionUsize.call
-      state args
-  ok (o, state)
-
-/-- [nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::{impl core::ops::function::FnOnce<(usize,), core::option::Option<usize>> for nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::closure<'_0>}::call_once]:
-    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/sdev_entry.rs', lines 48:16-48:58 -/
-def
-  arch.aarch64.acpi.sdev_entry.entry.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeOptionUsize.call_once
-  (c : arch.aarch64.acpi.sdev_entry.entry.closure) (i : Std.Usize) :
-  Result (Option Std.Usize)
-  := do
-  let (o, _) ←
-    arch.aarch64.acpi.sdev_entry.entry.closure.Insts.CoreOpsFunctionFnMutTupleUsizeOptionUsize.call_mut
-      c i
-  ok o
-
-/-- Trait implementation: [nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::{impl core::ops::function::FnOnce<(usize,), core::option::Option<usize>> for nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::closure<'_0>}]
-    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/sdev_entry.rs', lines 48:16-48:58 -/
-@[reducible]
-def
-  arch.aarch64.acpi.sdev_entry.entry.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeOptionUsize
-  : core.ops.function.FnOnce arch.aarch64.acpi.sdev_entry.entry.closure
-  Std.Usize (Option Std.Usize) := {
-  call_once :=
-    arch.aarch64.acpi.sdev_entry.entry.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeOptionUsize.call_once
-}
-
-/-- Trait implementation: [nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::{impl core::ops::function::FnMut<(usize,), core::option::Option<usize>> for nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::closure<'_0>}]
-    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/sdev_entry.rs', lines 48:16-48:58 -/
-@[reducible]
-def
-  arch.aarch64.acpi.sdev_entry.entry.closure.Insts.CoreOpsFunctionFnMutTupleUsizeOptionUsize
-  : core.ops.function.FnMut arch.aarch64.acpi.sdev_entry.entry.closure
-  Std.Usize (Option Std.Usize) := {
-  FnOnceInst :=
-    arch.aarch64.acpi.sdev_entry.entry.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeOptionUsize
-  call_mut :=
-    arch.aarch64.acpi.sdev_entry.entry.closure.Insts.CoreOpsFunctionFnMutTupleUsizeOptionUsize.call_mut
-}
-
-/-- Trait implementation: [nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::{impl core::ops::function::Fn<(usize,), core::option::Option<usize>> for nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::closure<'_0>}]
-    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/sdev_entry.rs', lines 48:16-48:58 -/
-@[reducible]
-def
-  arch.aarch64.acpi.sdev_entry.entry.closure.Insts.CoreOpsFunctionFnTupleUsizeOptionUsize
-  : core.ops.function.Fn arch.aarch64.acpi.sdev_entry.entry.closure Std.Usize
-  (Option Std.Usize) := {
-  FnMutInst :=
-    arch.aarch64.acpi.sdev_entry.entry.closure.Insts.CoreOpsFunctionFnMutTupleUsizeOptionUsize
-  call :=
-    arch.aarch64.acpi.sdev_entry.entry.closure.Insts.CoreOpsFunctionFnTupleUsizeOptionUsize.call
-}
-
-/-- [nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::{impl core::ops::function::FnMut<(usize, usize), core::option::Option<&'_ [u8]>> for nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::closure#1<'_0>}::call_mut]:
-    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/sdev_entry.rs', lines 49:16-49:92 -/
-def
-  arch.aarch64.acpi.sdev_entry.entry.closure_1.Insts.CoreOpsFunctionFnMutPairUsizeUsizeOptionSharedSliceU8.call_mut
-  (state : arch.aarch64.acpi.sdev_entry.entry.closure_1)
-  (args : (Std.Usize × Std.Usize)) :
-  Result ((Option (Slice Std.U8)) ×
-    arch.aarch64.acpi.sdev_entry.entry.closure_1)
-  := do
-  let o ←
-    arch.aarch64.acpi.sdev_entry.entry.closure_1.Insts.CoreOpsFunctionFnPairUsizeUsizeOptionSharedSliceU8.call
-      state args
-  ok (o, state)
-
-/-- [nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::{impl core::ops::function::FnOnce<(usize, usize), core::option::Option<&'_ [u8]>> for nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::closure#1<'_0>}::call_once]:
-    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/sdev_entry.rs', lines 49:16-49:92 -/
-def
-  arch.aarch64.acpi.sdev_entry.entry.closure_1.Insts.CoreOpsFunctionFnOncePairUsizeUsizeOptionSharedSliceU8.call_once
-  (c : arch.aarch64.acpi.sdev_entry.entry.closure_1)
-  (p : (Std.Usize × Std.Usize)) :
-  Result (Option (Slice Std.U8))
-  := do
-  let (o, _) ←
-    arch.aarch64.acpi.sdev_entry.entry.closure_1.Insts.CoreOpsFunctionFnMutPairUsizeUsizeOptionSharedSliceU8.call_mut
-      c p
-  ok o
-
-/-- Trait implementation: [nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::{impl core::ops::function::FnOnce<(usize, usize), core::option::Option<&'_ [u8]>> for nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::closure#1<'_0>}]
-    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/sdev_entry.rs', lines 49:16-49:92 -/
-@[reducible]
-def
-  arch.aarch64.acpi.sdev_entry.entry.closure_1.Insts.CoreOpsFunctionFnOncePairUsizeUsizeOptionSharedSliceU8
-  : core.ops.function.FnOnce arch.aarch64.acpi.sdev_entry.entry.closure_1
-  (Std.Usize × Std.Usize) (Option (Slice Std.U8)) := {
-  call_once :=
-    arch.aarch64.acpi.sdev_entry.entry.closure_1.Insts.CoreOpsFunctionFnOncePairUsizeUsizeOptionSharedSliceU8.call_once
-}
-
-/-- Trait implementation: [nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::{impl core::ops::function::FnMut<(usize, usize), core::option::Option<&'_ [u8]>> for nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::closure#1<'_0>}]
-    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/sdev_entry.rs', lines 49:16-49:92 -/
-@[reducible]
-def
-  arch.aarch64.acpi.sdev_entry.entry.closure_1.Insts.CoreOpsFunctionFnMutPairUsizeUsizeOptionSharedSliceU8
-  : core.ops.function.FnMut arch.aarch64.acpi.sdev_entry.entry.closure_1
-  (Std.Usize × Std.Usize) (Option (Slice Std.U8)) := {
-  FnOnceInst :=
-    arch.aarch64.acpi.sdev_entry.entry.closure_1.Insts.CoreOpsFunctionFnOncePairUsizeUsizeOptionSharedSliceU8
-  call_mut :=
-    arch.aarch64.acpi.sdev_entry.entry.closure_1.Insts.CoreOpsFunctionFnMutPairUsizeUsizeOptionSharedSliceU8.call_mut
-}
-
-/-- Trait implementation: [nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::{impl core::ops::function::Fn<(usize, usize), core::option::Option<&'_ [u8]>> for nonos_m_arch_aarch64_acpi_sdev_entry::arch::aarch64::acpi::sdev_entry::entry::closure#1<'_0>}]
-    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/sdev_entry.rs', lines 49:16-49:92 -/
-@[reducible]
-def
-  arch.aarch64.acpi.sdev_entry.entry.closure_1.Insts.CoreOpsFunctionFnPairUsizeUsizeOptionSharedSliceU8
-  : core.ops.function.Fn arch.aarch64.acpi.sdev_entry.entry.closure_1
-  (Std.Usize × Std.Usize) (Option (Slice Std.U8)) := {
-  FnMutInst :=
-    arch.aarch64.acpi.sdev_entry.entry.closure_1.Insts.CoreOpsFunctionFnMutPairUsizeUsizeOptionSharedSliceU8
-  call :=
-    arch.aarch64.acpi.sdev_entry.entry.closure_1.Insts.CoreOpsFunctionFnPairUsizeUsizeOptionSharedSliceU8.call
-}
 
 end nonos_m_arch_aarch64_acpi_sdev_entry

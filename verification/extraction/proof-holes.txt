@@ -2,7 +2,6 @@
 # and wrote as `sorry`: named, not extracted, and no theorem over them closes.
 # Each is explained, with what closes it, in holes.md.
 # The list may only shrink (tools/ratchets/proof_holes.py).
-ModArchAarch64AcpiSdevEntry/Funs arch.aarch64.acpi.sdev_entry.entry.closure_1.Insts.CoreOpsFunctionFnPairUsizeUsizeOptionSharedSliceU8.call
 ModArchX8664AcpiDevicesI2cWalk/Funs arch.x86_64.acpi.devices.i2c.walk.devices
 ModArchX8664AcpiParserOtherDmarIoapicSource/Funs arch.x86_64.acpi.parser.other.dmar_ioapic_source.source_id
 ModArchX8664AcpiParserOtherDmarWalk/Funs arch.x86_64.acpi.parser.other.dmar_walk.walk_structures
