@@ -23,7 +23,7 @@
 //! interrupts are masked is enough); an emulator almost never does. Delivered
 //! to a not-present gate it is a segment-not-present fault in whatever was
 //! running. The handler does nothing and sends no EOI: a spurious interrupt
-//! sets no in-service bit, and an EOI would retire someone else's (SDM 10.9).
+//! sets no in-service bit, and an EOI would retire someone else (SDM 10.9).
 
 use core::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 
@@ -38,13 +38,16 @@ pub(crate) static ERROR_COUNT: AtomicU64 = AtomicU64::new(0);
 pub(crate) static LAST_ESR: AtomicU32 = AtomicU32::new(0);
 
 // Both clear AC first, as every gate does; see `interrupt::entry_flags`.
-extern "x86-interrupt" fn spurious(_frame: InterruptStackFrame) {
+// Then, taken from ring 3, both run the entry speculation work.
+extern "x86-interrupt" fn spurious(frame: InterruptStackFrame) {
     super::super::clear_ac();
+    crate::security::hardening::speculation::gate_entry(frame.code_segment);
     SPURIOUS_COUNT.fetch_add(1, Ordering::Relaxed);
 }
 
-extern "x86-interrupt" fn apic_error(_frame: InterruptStackFrame) {
+extern "x86-interrupt" fn apic_error(frame: InterruptStackFrame) {
     super::super::clear_ac();
+    crate::security::hardening::speculation::gate_entry(frame.code_segment);
     LAST_ESR.store(crate::sys::apic::ack_error(), Ordering::Relaxed);
     ERROR_COUNT.fetch_add(1, Ordering::Relaxed);
     crate::sys::apic::eoi();

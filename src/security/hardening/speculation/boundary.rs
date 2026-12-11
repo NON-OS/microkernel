@@ -38,6 +38,20 @@ extern "C" fn nonos_user_entry_spec() {
     kernel_entry();
 }
 
+/// Entering the kernel through a Rust interrupt gate, which runs on whatever
+/// the interrupted code left behind. `cs` is the code segment the CPU pushed
+/// in the gate frame; its low two bits are the privilege level it came from.
+/// From ring 3 the gate takes the same entry work as a syscall, before the
+/// handler makes its first indirect branch or return. From ring 0 the
+/// predictors were already those of the kernel, so nothing is done.
+#[cfg(target_arch = "x86_64")]
+#[inline(always)]
+pub fn gate_entry(cs: u64) {
+    if cs & 3 == 3 {
+        kernel_entry();
+    }
+}
+
 /// Returning to user code.
 #[inline]
 pub fn kernel_exit() {

@@ -16,6 +16,8 @@
 
 //! The body every broker entry shares, as a macro so each vector gets its
 //! own `extern "x86-interrupt"` function with the vector baked in.
+//! The body clears AC, then, taken from ring 3, runs the entry speculation
+//! work before the dispatcher makes its first indirect branch.
 //!
 //! Hard-IRQ rules in this path:
 //!   * never take a sleeping or contended lock
@@ -27,8 +29,9 @@
 
 macro_rules! broker_irq_entry {
     ($name:ident, $vector:expr) => {
-        pub extern "x86-interrupt" fn $name(_frame: InterruptStackFrame) {
+        pub extern "x86-interrupt" fn $name(frame: InterruptStackFrame) {
             crate::arch::x86_64::interrupt::clear_ac();
+            crate::security::hardening::speculation::gate_entry(frame.code_segment);
             dispatch::on_vector($vector);
         }
     };
