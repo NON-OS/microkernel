@@ -1,0 +1,79 @@
+# Internal review: NoxReleaseRegistry
+
+Internal code review. See `docs/audit-scope.md` for the scope of an
+independent audit. The contracts have received no third-party audit.
+
+## Scope
+
+| Item | Value |
+|---|---|
+| Commit | `ebb52b99e3` (kernel-full main) |
+| Files | `src/NoxReleaseRegistry.vy`, `registry_state.vy`, `registry_anchors.vy`, `registry_challenges.vy` (484 lines), and how `NoxMachineBond` reads `reproduced` |
+| Compiler | Vyper 0.4.3, `compiler.lock` |
+| Specification | `docs/specification-releases.md` |
+| Tests | `tests/test_registry.py` (4), `tests/test_market_invariant.py` |
+| Audit-scope questions | 1, 2, 5 |
+
+## Surface
+
+| Function | Caller | Effect |
+|---|---|---|
+| `publish(sourceHash, recipeDigest, digest)` | anyone | an anchor of a source and recipe under the caller |
+| `attest(anchorId, machineId, digest)` | the operator of a machine | a claim that the anchor reproduces to `digest`; locks a seat lock for 7 days |
+| `releaseLock(anchorId, machineId)` | anyone, after 7 days, claim not challenged | the attester lock released |
+| `reproduced(anchorId, digest)` | view | true for an upheld claim, or an open claim with 3 or more attesters whose window has ended |
+| `challenge(anchorId, digest)` | anyone, claim open, with the jury fee and stake | a jury that excludes the attesters |
+| `onVerdict(...)` | the paired jury only | upheld: stake to the attester owners; refuted: attesters slashed, stake back; failed: claim open again, fee and stake back |
+| `withdrawCredit(to)` | a credit holder | credit sent |
+
+## Findings
+
+Severity: High (funds lost or taken), Medium (funds locked or a rule
+broken under a plausible condition), Low (a narrow condition or a cost),
+Note (a property to state, no change).
+
+### R1 (Medium) Repeated challenges can keep a release suspended
+
+Repeated challenges can keep a release suspended when juries fail to return a verdict. Define a bounded challenge lifecycle that preserves authenticated challenges and restores liveness when a jury cannot decide.
+
+### R2 (Note) A refuted release stops its machines at once
+
+The bond does not cache the answer: `isActive` asks `reproduced` (or
+the genesis rule) for the latest attestation of the machine each time,
+so a refuted release, or a genesis release past 180 days, makes its
+machines inactive in the same block. This answers audit question 5
+for machines already bonded.
+
+### R3 (Note) Attesters can leave before a late challenge
+
+An attester lock lasts 7 days and is then released if no challenge is
+open; the machine may exit 21 days after that. A challenge after that still
+refutes the claim, but `slashFor` finds no bond to take
+(`machineOf(m).bond == 0`) and skips it. The deterrent covers the 7-day
+window and the exit delay, not the life of the release.
+
+### R4 (Note) Quorum by any three machines
+
+Three attesting machines, each locking one seat lock for 7 days, make a
+digest count. They need not be independent; a challenge with a jury
+that excludes them is the remedy, and a refuted claim slashes the whole
+bond of each attester that still has one. Tests:
+`test_a_release_counts_after_quorum_and_window_and_locks_then_release`,
+`test_a_refuted_release_slashes_its_attesters_and_returns_the_stake`,
+`test_an_upheld_release_pays_the_stake_to_its_attesters_and_a_failed_jury_refunds`.
+
+### R5 (Note) Pairing, reentry and fixed parameters
+
+`onVerdict` accepts only the paired jury; `attest`, `releaseLock`,
+`challenge`, `onVerdict` and `withdrawCredit` are `@nonreentrant`; the
+quorum, window, fee and stake are fixed at deployment
+(`test_constants_fixed_and_no_setter`). Up to 9 attesters, which the
+jury exclusion list holds.
+
+## Open
+
+- R1 needs a contract change and an owner decision before deployment.
+
+## Residual assumptions
+
+- The jury as its own review states, J1 and J2 included.
