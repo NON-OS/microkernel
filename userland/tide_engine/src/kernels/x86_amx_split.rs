@@ -32,19 +32,15 @@ pub(super) type HiLo = [[i32; 256]; 2];
 
 /// Sixteen Q4_K rows' values times their sub-blocks' hi and lo scales,
 /// 256 bytes a block each, row-major: row m, block b at 256 (blocks m + b).
+#[target_feature(enable = "avx2")]
 pub(super) fn split(w: &[u8], row_bytes: usize) -> (Vec<i8>, Vec<i8>) {
     let blocks = row_bytes / q4_k::BLOCK;
     let (mut hi, mut lo) = (vec![0i8; T * 256 * blocks], vec![0i8; T * 256 * blocks]);
     for m in 0..T {
         for b in 0..blocks {
             let blk = &w[m * row_bytes + q4_k::BLOCK * b..][..q4_k::BLOCK];
-            let (sc, _) = q4_k::scales_mins(&blk[4..16]);
             let at = m * 256 * blocks + 256 * b;
-            for (j, v) in q4_k::unpack(blk).iter().enumerate() {
-                let s = sc[j / 32];
-                hi[at + j] = (v * (s >> 3)) as i8;
-                lo[at + j] = (v * (s & 7)) as i8;
-            }
+            super::x86_split_block::split_block(blk, &mut hi[at..], &mut lo[at..]);
         }
     }
     (hi, lo)
