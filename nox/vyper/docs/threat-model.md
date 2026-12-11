@@ -82,6 +82,7 @@ compiled ABI.
 | a false release challenge | the challenger loses the stake to the owners of the attesters |
 | suspending a release by challenging it | a claim that counted before its challenge keeps counting until a refutation lands, and a failed jury burns the fee, so every challenge costs it (`tests/test_registry_challenge.py`) |
 | making a release unchallengeable by failing its first jury | each challenge opens a jury of its own subject, so a claim whose jury failed can be challenged again (`tests/test_registry_rechallenge.py`) |
+| making a score unchallengeable by failing its first jury | each score challenge opens a jury of its own subject, so a listing whose score jury failed can be challenged again, one jury at a time (`tests/test_score_rechallenge.py`) |
 | reentrancy | every external function reaching a non-static external call is `@nonreentrant` (`tools/check_reentrancy.py`) |
 | rounding that pays out more than set aside | shares set aside rounded up, harvests rounded down (`Reward.lean`); every token in the bond is a bond, credit, reserve or carry (`BondLedger.lean`, `bond_ledger`) |
 | a payout recipient that reverts or burns gas in the shielded pool | payouts forward 2,300 gas for ETH and 60,000 for the token, and a failed payout becomes a credit |

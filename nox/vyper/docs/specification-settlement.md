@@ -49,7 +49,7 @@ any order or challenge against it is open. Price models: 0 free, 1 paid,
 | `confirm(oid)` | buyer | Pays a held order. |
 | `collect(oid)` | anyone | Pays a held order after its window. |
 | `contest(oid)` | buyer | Within the window, pays the jury fee and opens a jury on the order, the machine of the listing excluded. |
-| `challengeScore(lid) -> bytes32` | anyone | Pays the jury fee and a deposit equal to the stake of the listing and opens a jury on the claim hash of the listing. |
+| `challengeScore(lid) -> bytes32` | anyone | Pays the jury fee and a deposit equal to the stake of the listing and opens a jury on the claim hash of the listing. Challenge n of a listing (`scoreChallenges`, at most 2^32) opens its jury on the subject keccak256(abi_encode(lid, n)), so a listing whose score jury failed can be challenged again; one at a time ("challenge open"). |
 
 ### Channels
 

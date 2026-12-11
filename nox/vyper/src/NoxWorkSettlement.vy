@@ -78,6 +78,7 @@ exports: (
     settle_channel_views.closed,
     settle_disputes.jury,
     settle_disputes.juryFee,
+    settle_disputes.scoreChallenges,
     settle_disputes.contest,
     settle_disputes.challengeScore,
     settle_bounties.post,
