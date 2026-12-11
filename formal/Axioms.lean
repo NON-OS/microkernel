@@ -73,6 +73,9 @@ import Formal
 #print axioms Formal.Cap.max_inherited
 #print axioms Formal.Cap.level_bounded
 #print axioms Formal.Cap.pick_highest
+#print axioms Formal.Cap.holds_origin
+#print axioms Formal.Cap.authority_confinement
+#print axioms Formal.Cap.authority_confinement_reachable
 #print axioms Formal.Cap.Job.qinv_reachable
 #print axioms Formal.Cap.Job.base_reachable
 #print axioms Formal.Cap.Job.never_starts_stopped
