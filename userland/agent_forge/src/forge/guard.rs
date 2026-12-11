@@ -36,7 +36,8 @@ pub enum Next {
 /// The diffs of the failed attempts of the task, each with the base it was made on.
 pub type Failed = Vec<([u8; 32], [u8; 32])>;
 
-/// The end of an attempt that changed nothing or repeated a failure, if it is one.
+/// The end of an attempt that changed nothing or repeated a failure, if it
+/// is one; `before` is what the attempt was told of the failure it repeated.
 pub fn guard<E: Engine>(
     w: &mut Work<E>,
     (i, n, base): (u16, u16, [u8; 32]),
@@ -44,6 +45,7 @@ pub fn guard<E: Engine>(
     diff: [u8; 32],
     refused: &[String],
     failed: &Failed,
+    before: Option<&str>,
 ) -> Result<Option<Next>, ForgeError> {
     if change.is_empty() {
         let (why, told) = match refused.is_empty() {
@@ -66,7 +68,11 @@ pub fn guard<E: Engine>(
         w.rec.emit(i, n, Event::Exhausted { spent: Spent::Loop })?;
         return Ok(Some(Next::Ended));
     }
-    let told = "You made the same change as an attempt that failed. Try another way.".to_string();
+    let mut told =
+        "You made the same change as an attempt that failed. Try another way.".to_string();
+    if let Some(before) = before {
+        told.push_str(&format!("\n\nThat attempt failed so:\n{before}"));
+    }
     rewind(w, (i, n, base), Why::Stuck, told).map(Some)
 }
 

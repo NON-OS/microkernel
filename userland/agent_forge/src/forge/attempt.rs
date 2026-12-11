@@ -73,7 +73,7 @@ pub fn attempt<E: Engine>(
     let change = changes(&w.green, &after);
     let diff = diff_hash(&change);
     edits(w, i, &change)?;
-    if let Some(end) = guard(w, (i, n, base), &change, diff, &refused, failed)? {
+    if let Some(end) = guard(w, (i, n, base), &change, diff, &refused, failed, told)? {
         return Ok(end);
     }
 

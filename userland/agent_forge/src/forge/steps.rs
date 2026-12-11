@@ -73,7 +73,7 @@ impl<E: Engine> Work<'_, '_, E> {
             model: &self.cfg.models[role as usize],
             messages,
             max_tokens: self.cfg.answer_tokens[role as usize],
-            temperature_milli: if n == 1 { 0 } else { 300 },
+            temperature_milli: if n == 1 { 0 } else { 700 },
             seed: self.cfg.seed + u64::from(n),
         };
         let (text, tokens) = match self.engine.ask(&ask) {
