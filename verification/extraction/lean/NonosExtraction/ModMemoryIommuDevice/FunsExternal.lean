@@ -42,3 +42,11 @@ axiom U32.Insts.CoreHashHash.hash
 axiom U16.Insts.CoreHashHash.hash
   {H : Type} (HasherInst : core.hash.Hasher H) : Std.U16 → H → Result H
 
+/-- [core::hash::impls::{impl core::hash::Hash for u8}::hash]:
+    Source: '/rustc/library/core/src/hash/mod.rs', lines 812:16-812:56
+    Name pattern: [core::hash::impls::{core::hash::Hash<u8>}::hash]
+    Visibility: public -/
+@[rust_fun "core::hash::impls::{core::hash::Hash<u8>}::hash"]
+axiom U8.Insts.CoreHashHash.hash
+  {H : Type} (HasherInst : core.hash.Hasher H) : Std.U8 → H → Result H
+

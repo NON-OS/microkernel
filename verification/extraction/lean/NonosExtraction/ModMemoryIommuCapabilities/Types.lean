@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_memory_iommu_capabilities
 
 /-- [nonos_m_memory_iommu_capabilities::memory::iommu::vendor::IommuVendor]
-    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/vendor.rs', lines 24:0-33:1
+    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/vendor.rs', lines 24:0-35:1
     Visibility: public -/
 @[discriminant isize]
 inductive memory.iommu.vendor.IommuVendor where
@@ -23,6 +23,7 @@ inductive memory.iommu.vendor.IommuVendor where
 | IntelVtd : memory.iommu.vendor.IommuVendor
 | AmdVi : memory.iommu.vendor.IommuVendor
 | ArmSmmuV3 : memory.iommu.vendor.IommuVendor
+| AppleDart : memory.iommu.vendor.IommuVendor
 
 /-- [nonos_m_memory_iommu_capabilities::memory::iommu::capabilities::IommuCapabilities]
     Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/capabilities.rs', lines 33:0-51:1

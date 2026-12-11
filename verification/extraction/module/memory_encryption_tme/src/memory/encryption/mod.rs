@@ -10,6 +10,5 @@ pub mod tme;
 pub mod types;
 
 pub use error::{MemEncryptionError, MemEncryptionResult};
-pub use tme::is_tme_enabled;
-pub use tme::{enable_tme, get_mktme_keyid_partitioning, get_tme_keyid_bits, init_tme};
+pub use tme::{enable_tme, get_tme_keyid_bits, init_tme};
 pub use types::{EncryptionCapability, EncryptionStatus, MemEncryption};

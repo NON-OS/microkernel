@@ -20,7 +20,7 @@ noncomputable section
 namespace nonos_m_memory_mmio_ordering_ops
 
 /-- [nonos_m_memory_mmio_ordering_ops::arch::common::mmio_order::imp::access::read_relaxed]:
-    Source: 'src/arch/common/../../../../../../../src/arch/common/../x86_64/mmio_order/access.rs', lines 28:0-31:1 -/
+    Source: 'src/arch/common/../../../../../../../src/arch/common/../x86_64/mmio_order/access.rs', lines 26:0-30:1 -/
 def arch.common.mmio_order.imp.access.read_relaxed
   {T : Type} (coremarkerCopyInst : core.marker.Copy T) (ptr : ConstRawPtr T) :
   Result T
@@ -28,7 +28,7 @@ def arch.common.mmio_order.imp.access.read_relaxed
   core.ptr.read_volatile ptr
 
 /-- [nonos_m_memory_mmio_ordering_ops::arch::common::mmio_order::imp::access::write_relaxed]:
-    Source: 'src/arch/common/../../../../../../../src/arch/common/../x86_64/mmio_order/access.rs', lines 42:0-45:1 -/
+    Source: 'src/arch/common/../../../../../../../src/arch/common/../x86_64/mmio_order/access.rs', lines 39:0-43:1 -/
 def arch.common.mmio_order.imp.access.write_relaxed
   {T : Type} (coremarkerCopyInst : core.marker.Copy T) (ptr : MutRawPtr T)
   (value : T) :
@@ -81,7 +81,7 @@ def memory.mmio.stats.record.MmioStats.record_write
   ok ()
 
 /-- [nonos_m_memory_mmio_ordering_ops::memory::mmio::ordering::ops::{nonos_m_memory_mmio_ordering_ops::memory::mmio::ordering::accessor::Mmio<T>}::write_relaxed]:
-    Source: 'src/memory/mmio/ordering/../../../../../../../../src/memory/mmio/ordering/ops.rs', lines 34:4-38:5
+    Source: 'src/memory/mmio/ordering/../../../../../../../../src/memory/mmio/ordering/ops.rs', lines 35:4-40:5
     Visibility: public -/
 def memory.mmio.ordering.ops.Mmio.write_relaxed
   {T : Type} (coremarkerCopyInst : core.marker.Copy T)
@@ -94,7 +94,7 @@ def memory.mmio.ordering.ops.Mmio.write_relaxed
     self.ptr value
 
 /-- [nonos_m_memory_mmio_ordering_ops::memory::mmio::ordering::ops::{nonos_m_memory_mmio_ordering_ops::memory::mmio::ordering::accessor::Mmio<T>}::write_release]:
-    Source: 'src/memory/mmio/ordering/../../../../../../../../src/memory/mmio/ordering/ops.rs', lines 56:4-61:5
+    Source: 'src/memory/mmio/ordering/../../../../../../../../src/memory/mmio/ordering/ops.rs', lines 59:4-65:5
     Visibility: public -/
 def memory.mmio.ordering.ops.Mmio.write_release
   {T : Type} (coremarkerCopyInst : core.marker.Copy T)

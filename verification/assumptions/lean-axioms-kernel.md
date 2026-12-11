@@ -111,7 +111,6 @@ named in its row. `tools/nonos-assumptions` reads this page with the register.
 | `lean-axiom:memory.encryption.api.init_memory_encryption` | lean-axiom | the Aeneas opaque model of `memory.encryption.api.init_memory_encryption`, an axiom of the extracted module ModMemoryEncryptionApi. |
 | `lean-axiom:memory.encryption.sme.rdmsr.rdmsr` | lean-axiom | the Aeneas opaque model of `memory.encryption.sme.rdmsr.rdmsr`, an axiom of the extracted module ModMemoryEncryptionApi. |
 | `lean-axiom:memory.encryption.tme.rdmsr` | lean-axiom | the Aeneas opaque model of `memory.encryption.tme.rdmsr`, an axiom of the extracted modules ModMemoryEncryptionApi, ModMemoryEncryptionTme. |
-| `lean-axiom:memory.encryption.tme.wrmsr` | lean-axiom | the Aeneas opaque model of `memory.encryption.tme.wrmsr`, an axiom of the extracted modules ModMemoryEncryptionApi, ModMemoryEncryptionTme. |
 | `lean-axiom:memory.heap.types.front.Front.pop` | lean-axiom | the Aeneas opaque model of `memory.heap.types.front.Front.pop`, an axiom of the extracted module ModMemoryHeapTypesFront. |
 | `lean-axiom:memory.heap.types.front.Front.push` | lean-axiom | the Aeneas opaque model of `memory.heap.types.front.Front.push`, an axiom of the extracted module ModMemoryHeapTypesFront. |
 | `lean-axiom:memory.layout.manager.state.__kernel_bss_end` | lean-axiom | the Aeneas opaque model of `memory.layout.manager.state.__kernel_bss_end`, an axiom of the extracted module ModMemoryLayoutManagerState. |

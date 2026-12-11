@@ -50,7 +50,7 @@ inductive memory.encryption.types.MemEncryption where
 | Pending : Std.U8 → memory.encryption.types.MemEncryption
 
 /-- [nonos_m_memory_encryption_api::memory::encryption::types::EncryptionStatus]
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/types.rs', lines 68:0-73:1
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/types.rs', lines 72:0-77:1
     Visibility: public -/
 structure memory.encryption.types.EncryptionStatus where
   enabled : core.sync.atomic.Atomic Bool (core.sync.atomic.private.Align1
@@ -62,7 +62,7 @@ structure memory.encryption.types.EncryptionStatus where
     (core.sync.atomic.private.Align8 Std.U64)
 
 /-- [nonos_m_memory_encryption_api::memory::encryption::types::EncryptionCapability]
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/types.rs', lines 30:0-38:1
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/types.rs', lines 30:0-41:1
     Visibility: public -/
 structure memory.encryption.types.EncryptionCapability where
   sme_supported : Bool
@@ -72,6 +72,7 @@ structure memory.encryption.types.EncryptionCapability where
   c_bit_position : Std.U8
   phys_addr_reduction : Std.U8
   keyid_bits : Std.U8
+  hypervisor : Bool
 
 /-- [nonos_m_memory_encryption_api::memory::encryption::error::MemEncryptionError]
     Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/error.rs', lines 18:0-28:1

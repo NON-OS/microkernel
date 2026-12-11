@@ -29,24 +29,18 @@ def memory.encryption.tme.MSR_IA32_TME_CAPABILITY : Std.U32 := 2433#u32
 @[global_simps, irreducible]
 def memory.encryption.tme.MSR_IA32_TME_ACTIVATE : Std.U32 := 2434#u32
 
-/-- [nonos_m_memory_encryption_tme::memory::encryption::tme::MSR_IA32_MKTME_KEYID_PARTITIONING]
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 22:0-22:52 -/
-@[global_simps, irreducible]
-def memory.encryption.tme.MSR_IA32_MKTME_KEYID_PARTITIONING : Std.U32 :=
-  135#u32
-
 /-- [nonos_m_memory_encryption_tme::memory::encryption::tme::TME_ENABLE_BIT]
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 24:0-24:35 -/
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 23:0-23:35 -/
 @[global_simps, irreducible]
 def memory.encryption.tme.TME_ENABLE_BIT : Result Std.U64 := 1#u64 <<< 1#i32
 
 /-- [nonos_m_memory_encryption_tme::memory::encryption::tme::TME_LOCKED_BIT]
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 25:0-25:35 -/
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 24:0-24:35 -/
 @[global_simps, irreducible]
 def memory.encryption.tme.TME_LOCKED_BIT : Result Std.U64 := 1#u64 <<< 0#i32
 
 /-- [nonos_m_memory_encryption_tme::memory::encryption::tme::init_tme]:
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 27:0-36:1
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 26:0-37:1
     Visibility: public -/
 def memory.encryption.tme.init_tme
   (cap : memory.encryption.types.EncryptionCapability) :
@@ -66,63 +60,39 @@ def memory.encryption.tme.init_tme
       memory.encryption.error.MemEncryptionError.NotSupported)
 
 /-- [nonos_m_memory_encryption_tme::memory::encryption::tme::enable_tme]:
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 38:0-50:1
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 39:0-56:1
     Visibility: public -/
 def memory.encryption.tme.enable_tme
-  (_cap : memory.encryption.types.EncryptionCapability) :
+  (cap : memory.encryption.types.EncryptionCapability) :
   Result (core.result.Result Unit memory.encryption.error.MemEncryptionError)
   := do
-  let activate ←
-    memory.encryption.tme.rdmsr memory.encryption.tme.MSR_IA32_TME_ACTIVATE
-  let i ← memory.encryption.tme.TME_LOCKED_BIT
-  let i1 ← lift (activate &&& i)
-  if i1 != 0#u64
+  if cap.tme_supported
   then
-    let i2 ← memory.encryption.tme.TME_ENABLE_BIT
-    let i3 ← lift (activate &&& i2)
-    if i3 != 0#u64
-    then ok (core.result.Result.Ok ())
+    let activate ←
+      memory.encryption.tme.rdmsr memory.encryption.tme.MSR_IA32_TME_ACTIVATE
+    let i ← memory.encryption.tme.TME_LOCKED_BIT
+    let i1 ← lift (activate &&& i)
+    if i1 != 0#u64
+    then
+      let i2 ← memory.encryption.tme.TME_ENABLE_BIT
+      let i3 ← lift (activate &&& i2)
+      if i3 != 0#u64
+      then ok (core.result.Result.Ok ())
+      else
+        ok (core.result.Result.Err
+          memory.encryption.error.MemEncryptionError.NotSupported)
     else
       ok (core.result.Result.Err
         memory.encryption.error.MemEncryptionError.NotSupported)
   else
-    let i2 ← memory.encryption.tme.TME_ENABLE_BIT
-    let i3 ← lift (activate ||| i2)
-    let new_value ← lift (i3 ||| i)
-    memory.encryption.tme.wrmsr memory.encryption.tme.MSR_IA32_TME_ACTIVATE
-      new_value
-    ok (core.result.Result.Ok ())
+    ok (core.result.Result.Err
+      memory.encryption.error.MemEncryptionError.NotSupported)
 
 /-- [nonos_m_memory_encryption_tme::memory::encryption::tme::get_tme_keyid_bits]:
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 52:0-54:1
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 58:0-60:1
     Visibility: public -/
 def memory.encryption.tme.get_tme_keyid_bits
   (cap : memory.encryption.types.EncryptionCapability) : Result Std.U8 := do
   ok cap.keyid_bits
-
-/-- [nonos_m_memory_encryption_tme::memory::encryption::tme::get_mktme_keyid_partitioning]:
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 56:0-61:1
-    Visibility: public -/
-def memory.encryption.tme.get_mktme_keyid_partitioning
-  : Result (Std.U32 × Std.U32) := do
-  let partitioning ←
-    memory.encryption.tme.rdmsr
-      memory.encryption.tme.MSR_IA32_MKTME_KEYID_PARTITIONING
-  let i ← lift (partitioning &&& 65535#u64)
-  let num_tme_keys ← lift (UScalar.cast .U32 i)
-  let i1 ← partitioning >>> 16#i32
-  let i2 ← lift (i1 &&& 65535#u64)
-  let num_mktme_keys ← lift (UScalar.cast .U32 i2)
-  ok (num_tme_keys, num_mktme_keys)
-
-/-- [nonos_m_memory_encryption_tme::memory::encryption::tme::is_tme_enabled]:
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 63:0-66:1
-    Visibility: public -/
-def memory.encryption.tme.is_tme_enabled : Result Bool := do
-  let activate ←
-    memory.encryption.tme.rdmsr memory.encryption.tme.MSR_IA32_TME_ACTIVATE
-  let i ← memory.encryption.tme.TME_ENABLE_BIT
-  let i1 ← lift (activate &&& i)
-  ok (i1 != 0#u64)
 
 end nonos_m_memory_encryption_tme

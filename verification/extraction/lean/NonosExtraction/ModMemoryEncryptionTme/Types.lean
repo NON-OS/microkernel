@@ -30,7 +30,7 @@ inductive memory.encryption.error.MemEncryptionError where
 | HardwareError : memory.encryption.error.MemEncryptionError
 
 /-- [nonos_m_memory_encryption_tme::memory::encryption::types::EncryptionCapability]
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/types.rs', lines 30:0-38:1
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/types.rs', lines 30:0-41:1
     Visibility: public -/
 structure memory.encryption.types.EncryptionCapability where
   sme_supported : Bool
@@ -40,5 +40,6 @@ structure memory.encryption.types.EncryptionCapability where
   c_bit_position : Std.U8
   phys_addr_reduction : Std.U8
   keyid_bits : Std.U8
+  hypervisor : Bool
 
 end nonos_m_memory_encryption_tme

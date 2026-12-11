@@ -70,7 +70,7 @@ def memory.addr.phys.PhysAddr.as_u64
   ok self
 
 /-- [nonos_m_memory_encryption_api::memory::encryption::types::{nonos_m_memory_encryption_api::memory::encryption::types::EncryptionStatus}::new]:
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/types.rs', lines 76:4-83:5
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/types.rs', lines 80:4-87:5
     Visibility: public -/
 def memory.encryption.types.EncryptionStatus.new
   : Result memory.encryption.types.EncryptionStatus := do
@@ -103,7 +103,7 @@ def memory.encryption.api.ENCRYPTION_CAP
     spin.relax.Spin
 
 /-- [nonos_m_memory_encryption_api::memory::encryption::types::{nonos_m_memory_encryption_api::memory::encryption::types::EncryptionCapability}::best_available]:
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/types.rs', lines 53:4-65:5
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/types.rs', lines 57:4-69:5
     Visibility: public -/
 def memory.encryption.types.EncryptionCapability.best_available
   (self : memory.encryption.types.EncryptionCapability) :
@@ -123,12 +123,12 @@ def memory.encryption.types.EncryptionCapability.best_available
         else ok memory.encryption.types.MemEncryption.None
 
 /-- [nonos_m_memory_encryption_api::memory::encryption::tme::TME_LOCKED_BIT]
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 25:0-25:35 -/
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 24:0-24:35 -/
 @[global_simps, irreducible]
 def memory.encryption.tme.TME_LOCKED_BIT : Result Std.U64 := 1#u64 <<< 0#i32
 
 /-- [nonos_m_memory_encryption_api::memory::encryption::tme::TME_ENABLE_BIT]
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 24:0-24:35 -/
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 23:0-23:35 -/
 @[global_simps, irreducible]
 def memory.encryption.tme.TME_ENABLE_BIT : Result Std.U64 := 1#u64 <<< 1#i32
 
@@ -138,32 +138,33 @@ def memory.encryption.tme.TME_ENABLE_BIT : Result Std.U64 := 1#u64 <<< 1#i32
 def memory.encryption.tme.MSR_IA32_TME_ACTIVATE : Std.U32 := 2434#u32
 
 /-- [nonos_m_memory_encryption_api::memory::encryption::tme::enable_tme]:
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 38:0-50:1
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 39:0-56:1
     Visibility: public -/
 def memory.encryption.tme.enable_tme
-  (_cap : memory.encryption.types.EncryptionCapability) :
+  (cap : memory.encryption.types.EncryptionCapability) :
   Result (core.result.Result Unit memory.encryption.error.MemEncryptionError)
   := do
-  let activate ←
-    memory.encryption.tme.rdmsr memory.encryption.tme.MSR_IA32_TME_ACTIVATE
-  let i ← memory.encryption.tme.TME_LOCKED_BIT
-  let i1 ← lift (activate &&& i)
-  if i1 != 0#u64
+  if cap.tme_supported
   then
-    let i2 ← memory.encryption.tme.TME_ENABLE_BIT
-    let i3 ← lift (activate &&& i2)
-    if i3 != 0#u64
-    then ok (core.result.Result.Ok ())
+    let activate ←
+      memory.encryption.tme.rdmsr memory.encryption.tme.MSR_IA32_TME_ACTIVATE
+    let i ← memory.encryption.tme.TME_LOCKED_BIT
+    let i1 ← lift (activate &&& i)
+    if i1 != 0#u64
+    then
+      let i2 ← memory.encryption.tme.TME_ENABLE_BIT
+      let i3 ← lift (activate &&& i2)
+      if i3 != 0#u64
+      then ok (core.result.Result.Ok ())
+      else
+        ok (core.result.Result.Err
+          memory.encryption.error.MemEncryptionError.NotSupported)
     else
       ok (core.result.Result.Err
         memory.encryption.error.MemEncryptionError.NotSupported)
   else
-    let i2 ← memory.encryption.tme.TME_ENABLE_BIT
-    let i3 ← lift (activate ||| i2)
-    let new_value ← lift (i3 ||| i)
-    memory.encryption.tme.wrmsr memory.encryption.tme.MSR_IA32_TME_ACTIVATE
-      new_value
-    ok (core.result.Result.Ok ())
+    ok (core.result.Result.Err
+      memory.encryption.error.MemEncryptionError.NotSupported)
 
 /-- [nonos_m_memory_encryption_api::memory::encryption::tme::MSR_IA32_TME_CAPABILITY]
     Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 20:0-20:43 -/
@@ -171,7 +172,7 @@ def memory.encryption.tme.enable_tme
 def memory.encryption.tme.MSR_IA32_TME_CAPABILITY : Std.U32 := 2433#u32
 
 /-- [nonos_m_memory_encryption_api::memory::encryption::tme::init_tme]:
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 27:0-36:1
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 26:0-37:1
     Visibility: public -/
 def memory.encryption.tme.init_tme
   (cap : memory.encryption.types.EncryptionCapability) :
@@ -191,10 +192,21 @@ def memory.encryption.tme.init_tme
       memory.encryption.error.MemEncryptionError.NotSupported)
 
 /-- [nonos_m_memory_encryption_api::memory::encryption::sme::constants::SYSCFG_MEM_ENCRYPT_BIT]
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/sme/constants.rs', lines 19:0-19:55 -/
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/sme/constants.rs', lines 21:0-21:55 -/
 @[global_simps, irreducible]
 def memory.encryption.sme.constants.SYSCFG_MEM_ENCRYPT_BIT : Result Std.U64 :=
   1#u64 <<< 23#i32
+
+/-- [nonos_m_memory_encryption_api::memory::encryption::sme::constants::SEV_STATUS_ENABLED]
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/sme/constants.rs', lines 20:0-20:45 -/
+@[global_simps, irreducible]
+def memory.encryption.sme.constants.SEV_STATUS_ENABLED : Std.U64 := 1#u64
+
+/-- [nonos_m_memory_encryption_api::memory::encryption::sme::constants::MSR_AMD_SEV_STATUS]
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/sme/constants.rs', lines 19:0-19:54 -/
+@[global_simps, irreducible]
+def memory.encryption.sme.constants.MSR_AMD_SEV_STATUS : Std.U32 :=
+  3221291313#u32
 
 /-- [nonos_m_memory_encryption_api::memory::encryption::sme::constants::MSR_AMD_SYSCFG]
     Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/sme/constants.rs', lines 17:0-17:50 -/
@@ -202,7 +214,7 @@ def memory.encryption.sme.constants.SYSCFG_MEM_ENCRYPT_BIT : Result Std.U64 :=
 def memory.encryption.sme.constants.MSR_AMD_SYSCFG : Std.U32 := 3221291024#u32
 
 /-- [nonos_m_memory_encryption_api::memory::encryption::sme::init_sme::init_sme]:
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/sme/init_sme.rs', lines 22:0-31:1
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/sme/init_sme.rs', lines 22:0-52:1
     Visibility: public -/
 def memory.encryption.sme.init_sme.init_sme
   (cap : memory.encryption.types.EncryptionCapability) :
@@ -210,16 +222,34 @@ def memory.encryption.sme.init_sme.init_sme
   := do
   if cap.sme_supported
   then
-    let syscfg ←
-      memory.encryption.sme.rdmsr.rdmsr
-        memory.encryption.sme.constants.MSR_AMD_SYSCFG
-    let i ← memory.encryption.sme.constants.SYSCFG_MEM_ENCRYPT_BIT
-    let i1 ← lift (syscfg &&& i)
-    if i1 = 0#u64
+    if cap.hypervisor
     then
-      ok (core.result.Result.Err
-        memory.encryption.error.MemEncryptionError.NotSupported)
-    else ok (core.result.Result.Ok ())
+      if cap.sev_supported
+      then
+        let status ←
+          memory.encryption.sme.rdmsr.rdmsr
+            memory.encryption.sme.constants.MSR_AMD_SEV_STATUS
+        let i ←
+          lift (status &&& memory.encryption.sme.constants.SEV_STATUS_ENABLED)
+        if i != 0#u64
+        then ok (core.result.Result.Ok ())
+        else
+          ok (core.result.Result.Err
+            memory.encryption.error.MemEncryptionError.NotSupported)
+      else
+        ok (core.result.Result.Err
+          memory.encryption.error.MemEncryptionError.NotSupported)
+    else
+      let syscfg ←
+        memory.encryption.sme.rdmsr.rdmsr
+          memory.encryption.sme.constants.MSR_AMD_SYSCFG
+      let i ← memory.encryption.sme.constants.SYSCFG_MEM_ENCRYPT_BIT
+      let i1 ← lift (syscfg &&& i)
+      if i1 = 0#u64
+      then
+        ok (core.result.Result.Err
+          memory.encryption.error.MemEncryptionError.NotSupported)
+      else ok (core.result.Result.Ok ())
   else
     ok (core.result.Result.Err
       memory.encryption.error.MemEncryptionError.NotSupported)
@@ -269,7 +299,7 @@ def memory.encryption.sme.enable_sme.enable_sme
       memory.encryption.error.MemEncryptionError.NotSupported)
 
 /-- [nonos_m_memory_encryption_api::memory::encryption::types::{nonos_m_memory_encryption_api::memory::encryption::types::EncryptionCapability}::none]:
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/types.rs', lines 41:4-51:5
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/types.rs', lines 44:4-55:5
     Visibility: public -/
 def memory.encryption.types.EncryptionCapability.none
   : Result memory.encryption.types.EncryptionCapability := do
@@ -281,22 +311,23 @@ def memory.encryption.types.EncryptionCapability.none
       mktme_supported := false,
       c_bit_position := 0#u8,
       phys_addr_reduction := 0#u8,
-      keyid_bits := 0#u8
+      keyid_bits := 0#u8,
+      hypervisor := false
     }
 
+/-- [nonos_m_memory_encryption_api::memory::encryption::detect::cpuid]:
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/detect.rs', lines 77:0-79:1 -/
+def memory.encryption.detect.cpuid
+  (leaf : Std.U32) : Result (Std.U32 × Std.U32 × Std.U32 × Std.U32) := do
+  arch.x86_64.cpu.cpuid_core.cpuid leaf
+
 /-- [nonos_m_memory_encryption_api::memory::encryption::detect::cpuid_subleaf]:
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/detect.rs', lines 80:0-82:1 -/
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/detect.rs', lines 81:0-83:1 -/
 def memory.encryption.detect.cpuid_subleaf
   (leaf : Std.U32) (subleaf : Std.U32) :
   Result (Std.U32 × Std.U32 × Std.U32 × Std.U32)
   := do
   arch.x86_64.cpu.cpuid_core.cpuid_count leaf subleaf
-
-/-- [nonos_m_memory_encryption_api::memory::encryption::detect::cpuid]:
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/detect.rs', lines 76:0-78:1 -/
-def memory.encryption.detect.cpuid
-  (leaf : Std.U32) : Result (Std.U32 × Std.U32 × Std.U32 × Std.U32) := do
-  arch.x86_64.cpu.cpuid_core.cpuid leaf
 
 /-- [nonos_m_memory_encryption_api::memory::encryption::detect::CPUID_INTEL_TME_LEAF]
     Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/detect.rs', lines 20:0-20:39 -/
@@ -304,7 +335,7 @@ def memory.encryption.detect.cpuid
 def memory.encryption.detect.CPUID_INTEL_TME_LEAF : Std.U32 := 19#u32
 
 /-- [nonos_m_memory_encryption_api::memory::encryption::detect::detect_intel_encryption]:
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/detect.rs', lines 54:0-66:1 -/
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/detect.rs', lines 55:0-67:1 -/
 def memory.encryption.detect.detect_intel_encryption
   (cap : memory.encryption.types.EncryptionCapability) :
   Result memory.encryption.types.EncryptionCapability
@@ -342,7 +373,7 @@ def memory.encryption.detect.detect_intel_encryption
 def memory.encryption.detect.CPUID_AMD_SME_LEAF : Std.U32 := 2147483679#u32
 
 /-- [nonos_m_memory_encryption_api::memory::encryption::detect::detect_amd_encryption]:
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/detect.rs', lines 42:0-52:1 -/
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/detect.rs', lines 43:0-53:1 -/
 def memory.encryption.detect.detect_amd_encryption
   (cap : memory.encryption.types.EncryptionCapability) :
   Result memory.encryption.types.EncryptionCapability
@@ -372,7 +403,7 @@ def memory.encryption.detect.detect_amd_encryption
       }
 
 /-- [nonos_m_memory_encryption_api::memory::encryption::detect::is_intel_cpu]:
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/detect.rs', lines 37:0-40:1 -/
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/detect.rs', lines 38:0-41:1 -/
 def memory.encryption.detect.is_intel_cpu : Result Bool := do
   let (_, ebx, ecx, edx) ← memory.encryption.detect.cpuid 0#u32
   if ebx = 1970169159#u32
@@ -382,7 +413,7 @@ def memory.encryption.detect.is_intel_cpu : Result Bool := do
   else ok false
 
 /-- [nonos_m_memory_encryption_api::memory::encryption::detect::is_amd_cpu]:
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/detect.rs', lines 32:0-35:1 -/
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/detect.rs', lines 33:0-36:1 -/
 def memory.encryption.detect.is_amd_cpu : Result Bool := do
   let (_, ebx, ecx, edx) ← memory.encryption.detect.cpuid 0#u32
   if ebx = 1752462657#u32
@@ -392,19 +423,26 @@ def memory.encryption.detect.is_amd_cpu : Result Bool := do
   else ok false
 
 /-- [nonos_m_memory_encryption_api::memory::encryption::detect::detect_encryption_support]:
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/detect.rs', lines 22:0-30:1
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/detect.rs', lines 22:0-31:1
     Visibility: public -/
 def memory.encryption.detect.detect_encryption_support
   : Result memory.encryption.types.EncryptionCapability := do
   let cap ← memory.encryption.types.EncryptionCapability.none
+  let (_, _, i, _) ← memory.encryption.detect.cpuid 1#u32
+  let i1 ← 1#u32 <<< 31#i32
+  let i2 ← lift (i &&& i1)
   let b ← memory.encryption.detect.is_amd_cpu
   if b
-  then memory.encryption.detect.detect_amd_encryption cap
+  then
+    memory.encryption.detect.detect_amd_encryption
+      { cap with hypervisor := (i2 != 0#u32) }
   else
     let b1 ← memory.encryption.detect.is_intel_cpu
     if b1
-    then memory.encryption.detect.detect_intel_encryption cap
-    else ok cap
+    then
+      memory.encryption.detect.detect_intel_encryption
+        { cap with hypervisor := (i2 != 0#u32) }
+    else ok { cap with hypervisor := (i2 != 0#u32) }
 
 /-- [nonos_m_memory_encryption_api::memory::encryption::api::is_encryption_enabled]:
     Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/api.rs', lines 59:0-61:1

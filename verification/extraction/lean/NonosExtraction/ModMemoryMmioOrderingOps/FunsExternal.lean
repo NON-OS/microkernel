@@ -33,26 +33,26 @@ axiom core.ptr.read_volatile {T : Type} : ConstRawPtr T → Result T
 axiom core.ptr.write_volatile {T : Type} : MutRawPtr T → T → Result Unit
 
 /-- [nonos_m_memory_mmio_ordering_ops::arch::common::mmio_order::imp::access::read_acquire]:
-    Source: 'src/arch/common/../../../../../../../src/arch/common/../x86_64/mmio_order/access.rs', lines 58:0-68:1 -/
+    Source: 'src/arch/common/../../../../../../../src/arch/common/../x86_64/mmio_order/access.rs', lines 54:0-65:1 -/
 axiom arch.common.mmio_order.imp.access.read_acquire
   {T : Type} (coremarkerCopyInst : core.marker.Copy T) :
   ConstRawPtr T → Result T
 
 /-- [nonos_m_memory_mmio_ordering_ops::arch::common::mmio_order::imp::access::write_release]:
-    Source: 'src/arch/common/../../../../../../../src/arch/common/../x86_64/mmio_order/access.rs', lines 81:0-91:1 -/
+    Source: 'src/arch/common/../../../../../../../src/arch/common/../x86_64/mmio_order/access.rs', lines 76:0-86:1 -/
 axiom arch.common.mmio_order.imp.access.write_release
   {T : Type} (coremarkerCopyInst : core.marker.Copy T) :
   MutRawPtr T → T → Result Unit
 
 /-- [nonos_m_memory_mmio_ordering_ops::memory::mmio::ordering::ops::{nonos_m_memory_mmio_ordering_ops::memory::mmio::ordering::accessor::Mmio<T>}::read_relaxed]:
-    Source: 'src/memory/mmio/ordering/../../../../../../../../src/memory/mmio/ordering/ops.rs', lines 25:4-29:5
+    Source: 'src/memory/mmio/ordering/../../../../../../../../src/memory/mmio/ordering/ops.rs', lines 25:4-30:5
     Visibility: public -/
 axiom memory.mmio.ordering.ops.Mmio.read_relaxed
   {T : Type} (coremarkerCopyInst : core.marker.Copy T) :
   memory.mmio.ordering.accessor.Mmio T → Result T
 
 /-- [nonos_m_memory_mmio_ordering_ops::memory::mmio::ordering::ops::{nonos_m_memory_mmio_ordering_ops::memory::mmio::ordering::accessor::Mmio<T>}::read_acquire]:
-    Source: 'src/memory/mmio/ordering/../../../../../../../../src/memory/mmio/ordering/ops.rs', lines 44:4-49:5
+    Source: 'src/memory/mmio/ordering/../../../../../../../../src/memory/mmio/ordering/ops.rs', lines 46:4-52:5
     Visibility: public -/
 axiom memory.mmio.ordering.ops.Mmio.read_acquire
   {T : Type} (coremarkerCopyInst : core.marker.Copy T) :

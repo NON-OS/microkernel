@@ -79,20 +79,20 @@ def memory.layout.manager.state.LAYOUT
      } : memory.layout.types.config.LayoutConfig)
 
 /-- [nonos_m_memory_layout_manager_state::memory::layout::manager::state::kernel_sections]:
-    Source: 'src/memory/layout/manager/../../../../../../../../src/memory/layout/manager/state.rs', lines 47:0-84:1
+    Source: 'src/memory/layout/manager/../../../../../../../../src/memory/layout/manager/state.rs', lines 47:0-86:1
     Visibility: public -/
 def memory.layout.manager.state.kernel_sections
   : Result (Array memory.layout.types.section.Section 4#usize) := do
   sorry
 
 /-- [nonos_m_memory_layout_manager_state::memory::layout::manager::state::kernel_start]:
-    Source: 'src/memory/layout/manager/../../../../../../../../src/memory/layout/manager/state.rs', lines 86:0-88:1
+    Source: 'src/memory/layout/manager/../../../../../../../../src/memory/layout/manager/state.rs', lines 88:0-91:1
     Visibility: public -/
 def memory.layout.manager.state.kernel_start : Result Std.U64 := do
   sorry
 
 /-- [nonos_m_memory_layout_manager_state::memory::layout::manager::state::kernel_end]:
-    Source: 'src/memory/layout/manager/../../../../../../../../src/memory/layout/manager/state.rs', lines 89:0-91:1
+    Source: 'src/memory/layout/manager/../../../../../../../../src/memory/layout/manager/state.rs', lines 92:0-95:1
     Visibility: public -/
 def memory.layout.manager.state.kernel_end : Result Std.U64 := do
   sorry

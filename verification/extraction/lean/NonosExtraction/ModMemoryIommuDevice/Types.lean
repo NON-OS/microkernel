@@ -15,11 +15,12 @@ set_option maxRecDepth 2048
 namespace nonos_m_memory_iommu_device
 
 /-- [nonos_m_memory_iommu_device::memory::iommu::device::DeviceAddress]
-    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/device.rs', lines 22:0-27:1
+    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/device.rs', lines 22:0-32:1
     Visibility: public -/
 @[discriminant isize]
 inductive memory.iommu.device.DeviceAddress where
 | Pci : Std.U16 → Std.U16 → memory.iommu.device.DeviceAddress
 | Stream : Std.U32 → memory.iommu.device.DeviceAddress
+| Dart : Std.U32 → Std.U8 → memory.iommu.device.DeviceAddress
 
 end nonos_m_memory_iommu_device

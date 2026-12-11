@@ -35,6 +35,11 @@ def memory.iommu.device.DeviceAddress.Insts.CoreFmtDebug.fmt
   | memory.iommu.device.DeviceAddress.Stream __self_0 =>
     let __self_01 := Dyn.mk _ (core.fmt.DebugShared core.fmt.DebugU32) __self_0
     core.fmt.Formatter.debug_tuple_field1_finish f (toStr "Stream") __self_01
+  | memory.iommu.device.DeviceAddress.Dart __self_0 __self_1 =>
+    let __self_01 := Dyn.mk _ core.fmt.DebugU32 __self_0
+    let __self_11 := Dyn.mk _ (core.fmt.DebugShared core.fmt.DebugU8) __self_1
+    core.fmt.Formatter.debug_struct_field2_finish f (toStr "Dart") (toStr
+      "unit") __self_01 (toStr "stream") __self_11
 
 /-- Trait implementation: [nonos_m_memory_iommu_device::memory::iommu::device::{impl core::fmt::Debug for nonos_m_memory_iommu_device::memory::iommu::device::DeviceAddress}]
     Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/device.rs', lines 21:9-21:14 -/
@@ -97,11 +102,22 @@ def memory.iommu.device.DeviceAddress.Insts.CoreCmpPartialEqDeviceAddress.eq
         then lift (core.cmp.impls.PartialEqU16.eq __self_1 __arg1_1)
         else ok false
       | memory.iommu.device.DeviceAddress.Stream _ => fail panic
+      | memory.iommu.device.DeviceAddress.Dart _ _ => fail panic
     | memory.iommu.device.DeviceAddress.Stream __self_0 =>
       match other with
       | memory.iommu.device.DeviceAddress.Pci _ _ => fail panic
       | memory.iommu.device.DeviceAddress.Stream __arg1_0 =>
         lift (core.cmp.impls.PartialEqU32.eq __self_0 __arg1_0)
+      | memory.iommu.device.DeviceAddress.Dart _ _ => fail panic
+    | memory.iommu.device.DeviceAddress.Dart __self_0 __self_1 =>
+      match other with
+      | memory.iommu.device.DeviceAddress.Pci _ _ => fail panic
+      | memory.iommu.device.DeviceAddress.Stream _ => fail panic
+      | memory.iommu.device.DeviceAddress.Dart __arg1_0 __arg1_1 =>
+        let b ← lift (core.cmp.impls.PartialEqU32.eq __self_0 __arg1_0)
+        if b
+        then lift (core.cmp.impls.PartialEqU8.eq __self_1 __arg1_1)
+        else ok false
   else ok false
 
 /-- Trait implementation: [nonos_m_memory_iommu_device::memory::iommu::device::{impl core::cmp::PartialEq<nonos_m_memory_iommu_device::memory::iommu::device::DeviceAddress> for nonos_m_memory_iommu_device::memory::iommu::device::DeviceAddress}]
@@ -156,11 +172,23 @@ def memory.iommu.device.DeviceAddress.Insts.CoreCmpOrd.cmp
         | Ordering.eq => ok (core.cmp.impls.OrdU16.cmp __self_1 __arg1_1)
         | Ordering.gt => ok Ordering.gt
       | memory.iommu.device.DeviceAddress.Stream _ => fail panic
+      | memory.iommu.device.DeviceAddress.Dart _ _ => fail panic
     | memory.iommu.device.DeviceAddress.Stream __self_0 =>
       match other with
       | memory.iommu.device.DeviceAddress.Pci _ _ => fail panic
       | memory.iommu.device.DeviceAddress.Stream __arg1_0 =>
         ok (core.cmp.impls.OrdU32.cmp __self_0 __arg1_0)
+      | memory.iommu.device.DeviceAddress.Dart _ _ => fail panic
+    | memory.iommu.device.DeviceAddress.Dart __self_0 __self_1 =>
+      match other with
+      | memory.iommu.device.DeviceAddress.Pci _ _ => fail panic
+      | memory.iommu.device.DeviceAddress.Stream _ => fail panic
+      | memory.iommu.device.DeviceAddress.Dart __arg1_0 __arg1_1 =>
+        let o1 ← lift (core.cmp.impls.OrdU32.cmp __self_0 __arg1_0)
+        match o1 with
+        | Ordering.lt => ok Ordering.lt
+        | Ordering.eq => ok (core.cmp.impls.OrdU8.cmp __self_1 __arg1_1)
+        | Ordering.gt => ok Ordering.gt
   | Ordering.gt => ok Ordering.gt
 
 /-- [nonos_m_memory_iommu_device::memory::iommu::device::{impl core::cmp::PartialOrd<nonos_m_memory_iommu_device::memory::iommu::device::DeviceAddress> for nonos_m_memory_iommu_device::memory::iommu::device::DeviceAddress}::partial_cmp]:
@@ -215,6 +243,10 @@ def memory.iommu.device.DeviceAddress.Insts.CoreHashHash.hash
     U16.Insts.CoreHashHash.hash corehashHasherInst __self_1 state2
   | memory.iommu.device.DeviceAddress.Stream __self_0 =>
     U32.Insts.CoreHashHash.hash corehashHasherInst __self_0 state1
+  | memory.iommu.device.DeviceAddress.Dart __self_0 __self_1 =>
+    let state2 ←
+      U32.Insts.CoreHashHash.hash corehashHasherInst __self_0 state1
+    U8.Insts.CoreHashHash.hash corehashHasherInst __self_1 state2
 
 /-- Trait implementation: [nonos_m_memory_iommu_device::memory::iommu::device::{impl core::hash::Hash for nonos_m_memory_iommu_device::memory::iommu::device::DeviceAddress}]
     Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/device.rs', lines 21:61-21:65 -/
@@ -227,7 +259,7 @@ def memory.iommu.device.DeviceAddress.Insts.CoreHashHash : core.hash.Hash
 }
 
 /-- [nonos_m_memory_iommu_device::memory::iommu::device::{nonos_m_memory_iommu_device::memory::iommu::device::DeviceAddress}::pci_in]:
-    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/device.rs', lines 37:4-40:5
+    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/device.rs', lines 42:4-45:5
     Visibility: public -/
 def memory.iommu.device.DeviceAddress.pci_in
   (segment : Std.U16) (bus : Std.U8) (device : Std.U8) (function : Std.U8) :
@@ -245,7 +277,7 @@ def memory.iommu.device.DeviceAddress.pci_in
   ok (memory.iommu.device.DeviceAddress.Pci segment rid)
 
 /-- [nonos_m_memory_iommu_device::memory::iommu::device::{nonos_m_memory_iommu_device::memory::iommu::device::DeviceAddress}::pci]:
-    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/device.rs', lines 31:4-33:5
+    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/device.rs', lines 36:4-38:5
     Visibility: public -/
 def memory.iommu.device.DeviceAddress.pci
   (bus : Std.U8) (device : Std.U8) (function : Std.U8) :
@@ -254,32 +286,43 @@ def memory.iommu.device.DeviceAddress.pci
   memory.iommu.device.DeviceAddress.pci_in 0#u16 bus device function
 
 /-- [nonos_m_memory_iommu_device::memory::iommu::device::{nonos_m_memory_iommu_device::memory::iommu::device::DeviceAddress}::stream]:
-    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/device.rs', lines 42:4-44:5
+    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/device.rs', lines 47:4-49:5
     Visibility: public -/
 def memory.iommu.device.DeviceAddress.stream
   (sid : Std.U32) : Result memory.iommu.device.DeviceAddress := do
   ok (memory.iommu.device.DeviceAddress.Stream sid)
 
+/-- [nonos_m_memory_iommu_device::memory::iommu::device::{nonos_m_memory_iommu_device::memory::iommu::device::DeviceAddress}::dart]:
+    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/device.rs', lines 51:4-53:5
+    Visibility: public -/
+def memory.iommu.device.DeviceAddress.dart
+  (unit : Std.U32) (stream : Std.U8) :
+  Result memory.iommu.device.DeviceAddress
+  := do
+  ok (memory.iommu.device.DeviceAddress.Dart unit stream)
+
 /-- [nonos_m_memory_iommu_device::memory::iommu::device::{nonos_m_memory_iommu_device::memory::iommu::device::DeviceAddress}::segment]:
-    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/device.rs', lines 46:4-51:5
+    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/device.rs', lines 55:4-60:5
     Visibility: public -/
 def memory.iommu.device.DeviceAddress.segment
   (self : memory.iommu.device.DeviceAddress) : Result (Option Std.U16) := do
   match self with
   | memory.iommu.device.DeviceAddress.Pci segment _ => ok (some segment)
   | memory.iommu.device.DeviceAddress.Stream _ => ok none
+  | memory.iommu.device.DeviceAddress.Dart _ _ => ok none
 
 /-- [nonos_m_memory_iommu_device::memory::iommu::device::{nonos_m_memory_iommu_device::memory::iommu::device::DeviceAddress}::rid]:
-    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/device.rs', lines 53:4-58:5
+    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/device.rs', lines 62:4-67:5
     Visibility: public -/
 def memory.iommu.device.DeviceAddress.rid
   (self : memory.iommu.device.DeviceAddress) : Result (Option Std.U16) := do
   match self with
   | memory.iommu.device.DeviceAddress.Pci _ rid => ok (some rid)
   | memory.iommu.device.DeviceAddress.Stream _ => ok none
+  | memory.iommu.device.DeviceAddress.Dart _ _ => ok none
 
 /-- [nonos_m_memory_iommu_device::memory::iommu::device::{nonos_m_memory_iommu_device::memory::iommu::device::DeviceAddress}::bdf]:
-    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/device.rs', lines 61:4-68:5
+    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/device.rs', lines 70:4-77:5
     Visibility: public -/
 def memory.iommu.device.DeviceAddress.bdf
   (self : memory.iommu.device.DeviceAddress) :
@@ -296,5 +339,6 @@ def memory.iommu.device.DeviceAddress.bdf
     let i6 ← lift (UScalar.cast .U8 i5)
     ok (some (i1, i4, i6))
   | memory.iommu.device.DeviceAddress.Stream _ => ok none
+  | memory.iommu.device.DeviceAddress.Dart _ _ => ok none
 
 end nonos_m_memory_iommu_device

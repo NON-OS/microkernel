@@ -19,10 +19,6 @@ set_option maxRecDepth 2048
 open nonos_m_memory_encryption_tme
 
 /-- [nonos_m_memory_encryption_tme::memory::encryption::tme::rdmsr]:
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 68:0-74:1 -/
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 64:0-72:1 -/
 axiom memory.encryption.tme.rdmsr : Std.U32 → Result Std.U64
-
-/-- [nonos_m_memory_encryption_tme::memory::encryption::tme::wrmsr]:
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 76:0-82:1 -/
-axiom memory.encryption.tme.wrmsr : Std.U32 → Std.U64 → Result Unit
 

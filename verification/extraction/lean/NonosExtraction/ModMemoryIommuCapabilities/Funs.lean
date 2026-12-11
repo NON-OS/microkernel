@@ -31,6 +31,8 @@ def memory.iommu.vendor.IommuVendor.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter.write_str f (toStr "AmdVi")
   | memory.iommu.vendor.IommuVendor.ArmSmmuV3 =>
     core.fmt.Formatter.write_str f (toStr "ArmSmmuV3")
+  | memory.iommu.vendor.IommuVendor.AppleDart =>
+    core.fmt.Formatter.write_str f (toStr "AppleDart")
 
 /-- Trait implementation: [nonos_m_memory_iommu_capabilities::memory::iommu::vendor::{impl core::fmt::Debug for nonos_m_memory_iommu_capabilities::memory::iommu::vendor::IommuVendor}]
     Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/vendor.rs', lines 23:9-23:14 -/
