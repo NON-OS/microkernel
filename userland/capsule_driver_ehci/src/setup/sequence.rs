@@ -17,7 +17,7 @@
 //! One bring-up attempt: claim, PCI side, the registers and the schedule
 //! region granted, firmware let go, the controller started on them.
 
-use nonos_libc::{mk_dma_map, mk_mmio_map, DmaMapOut, MmioMapOut};
+use nonos_libc::{slice::into::dma_map_into, slice::into::mmio_map_into, DmaMapOut, MmioMapOut};
 use nonos_libc::{MK_DMA_MAP_COHERENT, MK_DMA_MAP_DMA32};
 
 use super::claim::Claim;
@@ -45,12 +45,12 @@ pub fn run(dev: Found) -> Result<Driver, &'static str> {
     pci::enable(&claim)?;
     let mut regs = MmioMapOut { user_va: 0, length: 0, grant_id: 0 };
     let len = register_grant(dev.size);
-    if mk_mmio_map(claim.device_id, claim.epoch, MMIO_BAR, 0, 0, len, &mut regs) < 0 {
+    if mmio_map_into(claim.device_id, claim.epoch, MMIO_BAR, 0, 0, len, &mut regs) < 0 {
         return Err("ehci: the broker refused the register grant");
     }
     let mut map = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
     let flags = MK_DMA_MAP_DMA32 | MK_DMA_MAP_COHERENT;
-    if mk_dma_map(claim.device_id, claim.epoch, REGION as u64, flags, &mut map) < 0 {
+    if dma_map_into(claim.device_id, claim.epoch, REGION as u64, flags, &mut map) < 0 {
         return Err("ehci: the broker refused the schedule region");
     }
     let region = Region::new(&map).ok_or("ehci: schedule region not below 4 GiB")?;
