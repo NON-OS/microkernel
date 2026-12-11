@@ -29,8 +29,8 @@ mod chord;
 
 pub use crate::state::trusted_rule::opens_terminal;
 pub use chord::{
-    is_lock_chord, is_reserved_chord, is_secure_attention, is_switch_chord, is_terminal_chord,
-    is_trace_chord,
+    is_launchpad_chord, is_lock_chord, is_reserved_chord, is_secure_attention, is_switch_chord,
+    is_terminal_chord, is_trace_chord,
 };
 
 const PROCESS_MANAGER: &[u8] = b"app.process_manager";

@@ -23,10 +23,10 @@
 mod router_auto_lock_tests;
 #[path = "router_bond_hold_tests.rs"]
 mod router_bond_hold_tests;
-#[path = "router_bond_lock_tests.rs"]
-mod router_bond_lock_tests;
 #[path = "router_bond_kit.rs"]
 pub(crate) mod router_bond_kit;
+#[path = "router_bond_lock_tests.rs"]
+mod router_bond_lock_tests;
 #[path = "router_bond_tests.rs"]
 mod router_bond_tests;
 #[path = "router_bond_wire_tests.rs"]
@@ -43,20 +43,22 @@ mod router_hold_end_tests;
 mod router_idle_focus_tests;
 #[path = "router_idle_tests.rs"]
 mod router_idle_tests;
-#[path = "router_policy_turn_tests.rs"]
-mod router_policy_turn_tests;
+#[path = "router_launchpad_tests.rs"]
+mod router_launchpad_tests;
 #[path = "router_lid_key_tests.rs"]
 pub mod router_lid_key_tests;
-#[path = "router_lock_tests.rs"]
-mod router_lock_tests;
 #[path = "router_lock_drain_tests.rs"]
 mod router_lock_drain_tests;
+#[path = "router_lock_tests.rs"]
+mod router_lock_tests;
 #[path = "router_mode_tests.rs"]
 mod router_mode_tests;
 #[path = "router_pad_hold_tests.rs"]
 mod router_pad_hold_tests;
 #[path = "router_pad_tests.rs"]
 pub(crate) mod router_pad_tests;
+#[path = "router_policy_turn_tests.rs"]
+mod router_policy_turn_tests;
 #[path = "router_trusted_tests.rs"]
 pub(crate) mod router_trusted_tests;
 #[path = "secure_chord_tests.rs"]

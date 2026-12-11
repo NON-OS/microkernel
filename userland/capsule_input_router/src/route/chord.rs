@@ -30,6 +30,8 @@
 //!
 //! Alt+Tab moves focus to the next window (Shift+Alt+Tab, the one before),
 //! the switcher the shell draws. Like Ctrl+Alt+T it goes over focus only.
+//! So do Super+L, which locks the screen, and Super+Space, which opens the
+//! Launchpad or puts it away.
 
 /// nonos_libc INPUT_KIND_KEY_DOWN.
 const KEY_DOWN: u16 = 0;
@@ -86,6 +88,15 @@ pub fn is_lock_chord(kind: u16, code: u32, flags: u16) -> bool {
     let l = code == KEY_L || code == KEY_L_UP;
     let others = MOD_CTRL | MOD_ALT | MOD_SHIFT;
     kind == KEY_DOWN && l && flags & MOD_META != 0 && flags & others == 0
+}
+
+const KEY_SPACE: u32 = 0x20;
+
+/// Super+Space: open the Launchpad, or put it away. Super alone of the
+/// modifiers, as for Super+L.
+pub fn is_launchpad_chord(kind: u16, code: u32, flags: u16) -> bool {
+    let others = MOD_CTRL | MOD_ALT | MOD_SHIFT;
+    kind == KEY_DOWN && code == KEY_SPACE && flags & MOD_META != 0 && flags & others == 0
 }
 
 const KEY_TAB: u32 = 0x09;

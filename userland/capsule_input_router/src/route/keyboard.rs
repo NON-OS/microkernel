@@ -32,13 +32,14 @@ pub fn route_keyboard(ctx: &mut Context, event: &InputEvent) -> u32 {
     // whatever has focus; a release follows its press there through the press
     // table, like any other key.
     let (kind, code, flags) = (event.kind, event.code, event.flags);
-    // Ctrl+Alt+T, Alt+Tab, Ctrl+Alt+Shift+F and Super+L go to the shell over focus
-    // alone, never over a grab or a hold.
+    // Ctrl+Alt+T, Alt+Tab, Ctrl+Alt+Shift+F, Super+L and Super+Space go to the
+    // shell over focus alone, never over a grab or a hold.
     let chord = super::chord::is_reserved_chord(kind, code, flags)
         || super::chord::is_terminal_chord(kind, code, flags)
         || super::chord::is_switch_chord(kind, code, flags)
         || super::chord::is_trace_chord(kind, code, flags)
-        || super::chord::is_lock_chord(kind, code, flags);
+        || super::chord::is_lock_chord(kind, code, flags)
+        || super::chord::is_launchpad_chord(kind, code, flags);
     let system = super::shell_keys::is_shell_key(event.code);
     // A the release of system key with no press on record (the press went before
     // the shell was up) still goes to the shell, never to a window that did
