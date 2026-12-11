@@ -13,6 +13,11 @@ edition = "2021"
 [lib]
 path = "src/lib.rs"
 
+[features]
+# Exposes the in-memory rings (memory) and the batch reader of net.core to the fuzz
+# targets in fuzz/.
+fuzzing = []
+
 [dependencies]
 nonos_devmodel = { path = "../nonos_devmodel" }
 nonos_mac = { path = "../nonos_mac" }

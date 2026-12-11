@@ -1,0 +1,26 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Fuzz target for the igc receive path: the advanced RX write-back and the
+# buffers the part fills, read by the consume of the driver and take_batch.
+[package]
+name = "igc_proofs-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+igc_proofs = { path = "..", features = ["fuzzing"] }
+
+[[bin]]
+name = "igc_rx"
+path = "fuzz_targets/igc_rx.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]

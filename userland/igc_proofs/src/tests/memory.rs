@@ -20,7 +20,7 @@
 use nonos_devmodel::FakeBar;
 use nonos_libc::Deadline;
 
-use crate::constants::queue::{RX_DESC_COUNT, TX_DESC_COUNT};
+use crate::constants::queue::{RX_BUFFER_POOL_BYTES, RX_DESC_COUNT, TX_DESC_COUNT};
 use crate::constants::timeouts::TX_HANG_MS;
 use crate::constants::MAC_LEN;
 use crate::queue::layout::{RxDesc, TxDesc};
@@ -50,6 +50,12 @@ impl Memory {
 
     pub fn rx_ring(&mut self) -> RxRing {
         RxRing::new(self.rx.as_mut_ptr() as u64, 0, RX_BUF_PHYS)
+    }
+
+    /// The RX ring over these descriptors with `buf` as the slots' buffers.
+    pub fn rx_ring_over(&mut self, buf: &mut [u8]) -> RxRing {
+        assert!(buf.len() >= RX_BUFFER_POOL_BYTES, "a buffer for every slot");
+        RxRing::new(self.rx.as_mut_ptr() as u64, buf.as_mut_ptr() as u64, RX_BUF_PHYS)
     }
 
     pub fn tx_ring(&mut self) -> TxRing {

@@ -20,9 +20,9 @@
 
 mod clock_edge;
 mod held_look;
-mod memory;
+use crate::memory;
 mod model;
-mod net_reader;
+use crate::net_reader;
 mod order;
 mod phy_model;
 mod probe;
