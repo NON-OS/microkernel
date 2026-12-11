@@ -15,9 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! AMX: the int8 products of the tile unit. TDPBSSD forms a block exact
 //! integer sums for sixteen weight rows against sixteen activations in one
-//! instruction; `x86_amx_rows` and `x86_amx_k` fold them with the shared scalar steps, so
-//! the class gives the bits of every other. Rows one at a time, and Q5_0,
-//! run on the AVX2 kernels, which a CPU with AMX also has.
+//! instruction; `x86_amx_rows`, `x86_amx_k` and `x86_amx_q6` fold them
+//! with the shared scalar steps, so the class gives the bits of every
+//! other. Rows one at a time, and Q5_0, run on the AVX2 kernels, which a
+//! CPU with AMX also has.
 //!
 //! The tile instructions are written as assembly: the assembler takes them
 //! without the target features of the compiler, and `kernels` hands this table
@@ -25,7 +26,7 @@
 //! ARCH_REQ_XCOMP_PERM, declared) all say the unit is that of this process.
 
 use super::batch::{ActRow, BatchKind};
-use super::{x86_amx_k, x86_amx_rows};
+use super::{x86_amx_k, x86_amx_q6, x86_amx_rows};
 use super::{x86_avx2 as avx2, Kernels};
 use core::arch::asm;
 use tide_abi::CpuClass;
@@ -118,7 +119,7 @@ fn rows16(
         match kind {
             BatchKind::Q8_0 => x86_amx_rows::q8_0(w, row_bytes, acts, packed, out),
             BatchKind::Q4K => x86_amx_k::q4_k(w, row_bytes, acts, packed, out),
-            BatchKind::Q6K => x86_amx_k::q6_k(w, row_bytes, acts, packed, out),
+            BatchKind::Q6K => x86_amx_q6::q6_k(w, row_bytes, acts, packed, out),
             BatchKind::Q5_0 => {}
         }
     }

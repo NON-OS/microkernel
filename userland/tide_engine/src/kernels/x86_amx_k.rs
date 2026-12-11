@@ -23,14 +23,14 @@ use super::batch::ActRow;
 use super::tiles::TILE_ROWS as T;
 use super::x86_amx::Tiles;
 use super::x86_amx_rows::{add_scaled, per_act, plus, store, Acc, Sums};
-use crate::quant::{q4_k, q6_k};
+use crate::quant::q4_k;
 use alloc::vec;
 use alloc::vec::Vec;
 use core::arch::x86_64::*;
 
 /// Sixteen rows' values as signed bytes, 256 per block, and each block
 /// row facts (`read`), block-major: `facts[T b + m]`.
-fn unpacked<F>(
+pub(super) fn unpacked<F>(
     w: &[u8],
     row_bytes: usize,
     block: usize,
@@ -111,51 +111,6 @@ pub(super) unsafe fn q4_k(
                 let taken =
                     _mm512_mul_ps(_mm512_cvtepi32_ps(imin), _mm512_mul_ps(_mm512_set1_ps(mw), da));
                 *row = _mm512_sub_ps(plus(*row, isum[m], dw, da), taken);
-            }
-        }
-        store(&acc, g, group.len(), acts.len(), out);
-    }
-}
-
-/// # Safety
-/// As `x86_amx_rows::q8_0`.
-#[target_feature(enable = "avx512f,avx512bw,avx512vl")]
-pub(super) unsafe fn q6_k(
-    w: &[u8],
-    row_bytes: usize,
-    acts: &[ActRow],
-    packed: &[i8],
-    out: &mut [f32],
-) {
-    let blocks = row_bytes / q6_k::BLOCK;
-    let len = 256 * blocks;
-    let (q, facts) = unpacked(
-        w,
-        row_bytes,
-        q6_k::BLOCK,
-        |b, d| d.copy_from_slice(&q6_k::unpack(b)),
-        |b| (core::array::from_fn::<i32, 16, _>(|s| b[192 + s] as i8 as i32), q6_k::multiplier(b)),
-    );
-    // SAFETY: the contract of the caller.
-    let tiles = unsafe { Tiles::begin(16) };
-    let mut c = [0i32; T * T];
-    for (g, group) in acts.chunks(T).enumerate() {
-        let mut acc: Acc = [_mm512_setzero_ps(); T];
-        for b in 0..blocks {
-            let rows = &facts[T * b..T * (b + 1)];
-            let mut isum: Sums = [_mm512_setzero_si512(); T];
-            for s in 0..16 {
-                let at = 256 * b + 16 * s;
-                // SAFETY: as in `q4_k`, sixteen values and 256 packed bytes.
-                unsafe {
-                    let b = packed.as_ptr().add(T * (g * len + at));
-                    tiles.product(q.as_ptr().add(at).cast(), len, b, &mut c)
-                };
-                add_scaled(&mut isum, &c, |m| rows[m].0[s]);
-            }
-            let da = per_act(group, |a| a.d[b]);
-            for (m, row) in acc.iter_mut().enumerate() {
-                *row = plus(*row, isum[m], rows[m].1, da);
             }
         }
         store(&acc, g, group.len(), acts.len(), out);

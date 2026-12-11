@@ -41,6 +41,8 @@ mod batch;
 mod class;
 #[cfg(target_arch = "aarch64")]
 mod class_arm;
+#[cfg(target_arch = "x86_64")]
+mod class_x86;
 mod declared;
 mod fold;
 mod scalar;
@@ -52,6 +54,8 @@ mod x86;
 mod x86_amx;
 #[cfg(target_arch = "x86_64")]
 mod x86_amx_k;
+#[cfg(target_arch = "x86_64")]
+mod x86_amx_q6;
 #[cfg(target_arch = "x86_64")]
 mod x86_amx_rows;
 #[cfg(target_arch = "x86_64")]

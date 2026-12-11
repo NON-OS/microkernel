@@ -13,84 +13,24 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Which classes this CPU can run, asked of the CPU itself: no_std has no
-//! feature cache, so CPUID and XGETBV are read directly.
+//! Which classes this CPU can run (`class_x86`, `class_arm`), their
+//! tables, and the one preferred.
 
 use super::Kernels;
 use tide_abi::CpuClass;
-
-#[cfg(target_arch = "x86_64")]
-mod x86 {
-    use core::arch::x86_64::{__cpuid_count, _xgetbv};
-
-    /// (leaf 1 ECX, leaf 7 EBX, leaf 7 ECX)
-    fn ids() -> (u32, u32, u32) {
-        let one = __cpuid_count(1, 0);
-        let seven = __cpuid_count(7, 0);
-        (one.ecx, seven.ebx, seven.ecx)
-    }
-
-    /// Whether the OS saves the register state a class uses: XMM and YMM
-    /// for AVX2, and the opmask and ZMM state too for AVX-512.
-    fn os_saves(mask: u64) -> bool {
-        let (ecx, _, _) = ids();
-        const OSXSAVE: u32 = 1 << 27;
-        if ecx & OSXSAVE == 0 {
-            return false;
-        }
-        // SAFETY: OSXSAVE is set, so XGETBV is enabled and reading XCR0 is defined.
-        let xcr0 = unsafe { _xgetbv(0) };
-        xcr0 & mask == mask
-    }
-
-    pub fn avx2() -> bool {
-        let (ecx, ebx, _) = ids();
-        const FMA: u32 = 1 << 12;
-        const F16C: u32 = 1 << 29;
-        const AVX2: u32 = 1 << 5;
-        ecx & FMA != 0 && ecx & F16C != 0 && ebx & AVX2 != 0 && os_saves(0b110)
-    }
-
-    pub fn avx512bw() -> bool {
-        let (_, ebx, _) = ids();
-        const F: u32 = 1 << 16;
-        const BW: u32 = 1 << 30;
-        const VL: u32 = 1 << 31;
-        avx2() && ebx & (F | BW | VL) == F | BW | VL && os_saves(0b1110_0110)
-    }
-
-    pub fn avx512vnni() -> bool {
-        let (_, _, ecx) = ids();
-        const VNNI: u32 = 1 << 11;
-        avx512bw() && ecx & VNNI != 0
-    }
-
-    /// The tile unit with its int8 products, its state saved by the OS
-    /// (XCR0 bits 17 and 18), and granted to this process: Linux grants
-    /// the tile data only on request, so the host must have declared it.
-    pub fn amx() -> bool {
-        let edx = __cpuid_count(7, 0).edx;
-        const TILE: u32 = 1 << 24;
-        const INT8: u32 = 1 << 25;
-        avx512vnni()
-            && edx & (TILE | INT8) == TILE | INT8
-            && os_saves(0b11 << 17)
-            && super::super::declared::declared(super::CpuClass::X86Amx)
-    }
-}
 
 /// Whether this CPU can run `class`.
 pub fn available(class: CpuClass) -> bool {
     match class {
         CpuClass::Scalar => true,
         #[cfg(target_arch = "x86_64")]
-        CpuClass::X86V3 => x86::avx2(),
+        CpuClass::X86V3 => super::class_x86::avx2(),
         #[cfg(target_arch = "x86_64")]
-        CpuClass::X86Avx512 => x86::avx512bw(),
+        CpuClass::X86Avx512 => super::class_x86::avx512bw(),
         #[cfg(target_arch = "x86_64")]
-        CpuClass::X86Vnni => x86::avx512vnni(),
+        CpuClass::X86Vnni => super::class_x86::avx512vnni(),
         #[cfg(target_arch = "x86_64")]
-        CpuClass::X86Amx => x86::amx(),
+        CpuClass::X86Amx => super::class_x86::amx(),
         #[cfg(target_arch = "aarch64")]
         CpuClass::ArmNeon | CpuClass::ArmDot | CpuClass::ArmSme => {
             super::class_arm::available(class)
