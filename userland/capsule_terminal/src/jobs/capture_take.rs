@@ -36,7 +36,7 @@ impl Capture {
 
     /// Output the program wrote.
     pub fn take(&mut self, bytes: &[u8]) {
-        if self.path.is_empty() {
+        if self.path.is_empty() && self.after.is_none() {
             return;
         }
         let room = REDIRECT_MAX - self.held.len();
