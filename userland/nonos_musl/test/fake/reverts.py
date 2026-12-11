@@ -72,9 +72,9 @@ REVERTS = {
                "\t(void)o; (void)start;\n\treturn 0;"),
     ]),
     "recv-empty-not-eof": ("stream_empty_then_data", "tests", [
-        (SOCK, "\t\t\tif (r < 0 && !is_status(r, S_NO_TRANSPORT)) return sk_result(OP_RECV, r);",
+        (SOCK, "\t\t\tif (r < 0 && !is_status(r, S_NO_TRANSPORT) && !is_status(r, S_RX_EMPTY))",
                "\t\t\tif (r == 0 && o->sock_type == SOCK_STREAM) return 0;\n"
-               "\t\t\tif (r < 0 && !is_status(r, S_NO_TRANSPORT)) return sk_result(OP_RECV, r);"),
+               "\t\t\tif (r < 0 && !is_status(r, S_NO_TRANSPORT) && !is_status(r, S_RX_EMPTY))"),
     ]),
     "recv-poll-fin": ("stream_fin", "tests", [
         (SOCK, "\t\t\t\tif (sk_call(OP_POLL, &o->handle, 4, &bits, 1) == 1 && (bits & POLL_FINISHED))\n"
@@ -382,6 +382,13 @@ REVERTS = {
     ]),
     "statfs-free-past-budget": ("statfs_lies", "tests", [
         (FD, "\tif (free_bytes > budget) return -EIO;\n", ""),
+    ]),
+    "loop-rx-empty": ("loop_rx_empty", "tests", [
+        (SOCK, " && !is_status(r, S_RX_EMPTY))\n\t\t\t\treturn sk_result(OP_RECV, r);",
+              ")\n\t\t\t\treturn sk_result(OP_RECV, r);"),
+    ]),
+    "loop-refused": ("loop_refused", "tests", [
+        (SOCK, "\tcase S_CONN_REFUSED: return -ECONNREFUSED;", ""),
     ]),
     "utime-zero-access": ("utime_times", "tests", [
         (FD, "\tk->st_atime_sec = v->atime_ms / 1000;\n\tk->st_atime_nsec = (v->atime_ms % 1000) * 1000000;",

@@ -1,0 +1,48 @@
+/*
+ * Loopback sockets as net.sockets answers them (capsule_net_sockets
+ * loopback/): a stream read answered RX_EMPTY is "nothing yet", so the
+ * read waits for what comes next instead of failing, and a connect to a
+ * port no loopback listener holds is ECONNREFUSED.
+ */
+#include <errno.h>
+#include <netinet/in.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/socket.h>
+#include <sys/syscall.h>
+#include "fake.h"
+
+#define CHECK(c, ...) do { if (!(c)) { printf("  " __VA_ARGS__); printf("\n"); return 1; } } while (0)
+
+static long stream_to(unsigned addr)
+{
+	struct sockaddr_in a = { .sin_family = AF_INET, .sin_port = htons(8080) };
+	a.sin_addr.s_addr = htonl(addr);
+	long s = sk(SYS_socket, AF_INET, SOCK_STREAM, 0, 0, 0, 0);
+	if (s < 0) return s;
+	long r = sk(SYS_connect, s, (long)&a, sizeof a, 0, 0, 0);
+	return r < 0 ? r : s;
+}
+
+int loop_rx_empty(void)
+{
+	static const unsigned char hello[] = "hello";
+	char buf[16];
+	long s = stream_to(0x0a000001);
+	CHECK(s >= 0, "socket and connect: %ld", s);
+	fake_lie((struct fake_lie){ .sockets = 1, .op = 8, .status = 18, .set_status = 1,
+	                            .set_body = 1, .body_len = 0 });
+	fake_lie((struct fake_lie){ .sockets = 1, .op = 8, .status = 0, .set_status = 1,
+	                            .set_body = 1, .body = hello, .body_len = 5 });
+	long r = sk(SYS_recvfrom, s, (long)buf, sizeof buf, 0, 0, 0);
+	CHECK(r == 5 && !memcmp(buf, "hello", 5), "read returned %ld after RX_EMPTY, not the 5 bytes", r);
+	return 0;
+}
+
+int loop_refused(void)
+{
+	fake_lie((struct fake_lie){ .sockets = 1, .op = 6, .status = 19, .set_status = 1 });
+	long r = stream_to(0x7f000001);
+	CHECK(r == -ECONNREFUSED, "a connect to a port no listener holds returned %ld", r);
+	return 0;
+}

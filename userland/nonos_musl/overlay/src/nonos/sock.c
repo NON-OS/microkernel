@@ -42,7 +42,7 @@ enum { OP_CONNECT_HOST_NB = 20 };
 enum { S_OK = 0, S_BAD_MAGIC, S_BAD_VERSION, S_BAD_OP, S_BAD_LEN, S_NO_HANDLE,
        S_NO_TRANSPORT, S_TABLE_FULL, S_BAD_FAMILY, S_BAD_KIND, S_NOT_BOUND,
        S_NOT_CONNECTED = 12, S_ALREADY_BOUND, S_BAD_ADDR, S_NAME_REFUSED,
-       S_NO_DNS, S_BAD_WAITER };
+       S_NO_DNS, S_BAD_WAITER, S_RX_EMPTY, S_CONN_REFUSED };
 enum { ST_BOUND = 1, ST_LISTENING = 2, ST_CONNECTED = 4 };
 /* The answer of POLL (net.core protocol/tcp.rs): bit 0 readable, bit 1 writable,
  * bit 2 the peer has finished and nothing is left to read. */
@@ -75,6 +75,8 @@ static long sk_errno(uint16_t op, uint16_t s)
 	case S_BAD_ADDR: return -EADDRNOTAVAIL;
 	case S_NAME_REFUSED: return -EACCES;
 	case S_NO_DNS: return -EHOSTUNREACH;   /* no DNS server is reachable */
+	case S_RX_EMPTY: return -EAGAIN;       /* nothing queued yet (raw_recv waits on it) */
+	case S_CONN_REFUSED: return -ECONNREFUSED;   /* no loopback listener on the port */
 	case S_NO_TRANSPORT:
 		switch (op) {
 		/* Not ECONNREFUSED: on connect it also covers a reset, a lost
@@ -501,10 +503,9 @@ static long do_connect(int fd, const struct sockaddr *sa, socklen_t len)
 	memcpy(b + 4, ip, 4);
 	memcpy(b + 8, &port, 2);
 	/* A non-blocking stream connects in the background (CONNECT_NB), but
-	 * not to 127.0.0.0/8: net.ip refuses loopback, which CONNECT answers
-	 * at once and CONNECT_NB never does (the connect would stay in
-	 * progress for ever). A local connect has no network to wait on, so
-	 * asking CONNECT keeps the answer of the service, whatever it is. */
+	 * not to 127.0.0.0/8: net.sockets pairs a loopback connect with its
+	 * listener at once, or refuses it (ECONNREFUSED), with no network to
+	 * wait on, so asking CONNECT gives that answer now. */
 	int background = o->sock_type == SOCK_STREAM && (ofd_flags(o) & O_NONBLOCK) && ip[0] != 127;
 	/* An address this process gave a name off Direct (names.c) goes by that
 	 * name, which net.sockets sends through the tunnel unresolved. */
@@ -643,7 +644,8 @@ static long raw_recv(struct nonos_ofd *o, void *buf, size_t len, int flags)
 			 * fails (the legacy split stack has no op 10) nothing is
 			 * inferred, neither end of file nor a reset: the read waits,
 			 * or ends by SO_RCVTIMEO or O_NONBLOCK. */
-			if (r < 0 && !is_status(r, S_NO_TRANSPORT)) return sk_result(OP_RECV, r);
+			if (r < 0 && !is_status(r, S_NO_TRANSPORT) && !is_status(r, S_RX_EMPTY))
+				return sk_result(OP_RECV, r);
 			if (o->sock_type == SOCK_STREAM) {
 				unsigned char bits;
 				if (sk_call(OP_POLL, &o->handle, 4, &bits, 1) == 1 && (bits & POLL_FINISHED))

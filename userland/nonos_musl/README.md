@@ -114,14 +114,15 @@ the LIST of - vfs_pool carries at most 64 KiB and leaves out what does not fit,
   there a read at the end of a stream waits until SO_RCVTIMEO or O_NONBLOCK
   ends it. On net.core a reset sets POLL finished bit as a FIN does, so a
   reset connection reads as end of file, not ECONNRESET.
-- Only nsh.front may listen: net.sockets refuses LISTEN from any other
-  program (capsule_net_sockets server/handlers/listen_who.rs), so no
-  program can take connections from outside a mixnet while Direct is
-  chosen. The refusal comes back as NO_TRANSPORT, which the contract maps
-  to EADDRINUSE for LISTEN; until net.sockets reports it with its own
-  status, a refused listen reads as an address in use.
-- net.ip and net.tcp drop 127.0.0.0/8 (never seen on a wire), so nothing
-  connects to localhost: no loopback TCP or UDP between or within programs.
+- Only nsh.front listens on the network. A listen by any other program is
+  for this machine alone (capsule_net_sockets loopback/listen.rs): net.tcp
+  is never asked, and only a connect to 127.0.0.0/8 reaches it, so no
+  program takes connections from outside a mixnet while Direct is chosen.
+- Loopback, 127.0.0.0/8, is net.sockets' own: a datagram goes to the socket
+  bound to its port, and a stream connect pairs at once with the listener
+  on its port, or is ECONNREFUSED when none holds it. Nothing reaches
+  net.core or a wire, whatever network is chosen. Its queues are bounded,
+  and so are the loopback listeners of each process (8) and streams (64).
 - Sockets are IPv4 only (net.sockets takes family 4 alone): an AF_INET6
   socket is EAFNOSUPPORT. getaddrinfo still answers AAAA lookups.
 - Of the terminal settings, ICANON, ECHO and the input mapping (ISTRIP,
