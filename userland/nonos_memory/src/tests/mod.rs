@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Host tests: sealing and opening, the refusals, and forgetting.
 
+mod amnesic;
 mod fixtures;
 mod forget;
 mod records;

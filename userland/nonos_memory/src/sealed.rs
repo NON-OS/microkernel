@@ -52,12 +52,17 @@ pub struct Opened {
 /// The table sealed at `generation` under `root`, the machine root the TPM
 /// derives, with a nonce from the TPM. The plaintext is wiped before this
 /// returns.
+/// The table of an amnesic session is refused before a byte of it is
+/// encoded.
 pub fn seal_table(
     keys: &KeyTable,
     generation: u64,
     root: &[u8; 32],
     nonce: &[u8; NONCE_LEN],
 ) -> Result<Vec<u8>, MemoryError> {
+    if keys.is_amnesic() {
+        return Err(MemoryError::Amnesic);
+    }
     let mut plain = encode(keys, generation);
     let mut out = vec![0u8; plain.len() + nonos_vault::OVERHEAD];
     let sealed = nonos_vault::seal(root, TABLE_RECORD, &plain, nonce, &mut out);

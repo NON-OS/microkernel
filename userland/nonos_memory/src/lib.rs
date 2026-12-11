@@ -23,6 +23,10 @@
 //! [`KeyTable::forget`] and [`KeyTable::forget_label`] erase the only copy,
 //! and the sealed record then opens under no key that remains.
 //!
+//! An amnesic session holds its keys in [`KeyTable::amnesic`], which
+//! [`seal_table`] refuses: no key of the session can reach a disk, so a
+//! record it sealed opens under nothing once the table is dropped.
+//!
 //! The crate draws no randomness of its own; the capsule hands in the
 //! randomness of the TPM, and an all-zero key or nonce is refused as dead.
 
