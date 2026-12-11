@@ -44,21 +44,22 @@ pub fn depths(g: &Gbuf) -> (i32, i32) {
 
 /// Lights `g` into `out`, with the street mirrored light `wet`.
 pub fn compose(g: &Gbuf, b: &Bloom, wet: &[u32], out: &mut [u32]) {
-    compose_rows(g, b, wet, out, depths(g), &alloc::vec![true; g.h]);
+    compose_some(g, b, wet, out, depths(g), &alloc::vec![true; g.w * g.h]);
 }
 
-/// Lights the rows of `g` that `rows` names into `out`, the fog measured
-/// between `depths` (`depths(g)`): each row reads only its own row of `g`
-/// and `wet` and the bloom at it, so a row lit alone is the row lit whole.
-pub fn compose_rows(g: &Gbuf, b: &Bloom, wet: &[u32], out: &mut [u32], (dmin, dmax): (i32, i32), rows: &[bool]) {
+/// Lights the pixels of `g` that `dirty` names into `out`, the fog measured
+/// between `depths` (`depths(g)`): each pixel reads only its own pixel of
+/// `g` and `wet` and the bloom at it, so a pixel lit alone is the pixel lit
+/// with the rest.
+pub fn compose_some(g: &Gbuf, b: &Bloom, wet: &[u32], out: &mut [u32], (dmin, dmax): (i32, i32), dirty: &[bool]) {
     let span = (dmax - dmin).max(1) as i64;
     let (mut tight, mut wide) = (alloc::vec::Vec::new(), alloc::vec::Vec::new());
-    for y in (0..g.h).filter(|&y| rows[y]) {
+    for y in (0..g.h).filter(|&y| dirty[y * g.w..(y + 1) * g.w].contains(&true)) {
         // Both halos for the whole row at once (Layer::row), each read
         // once a pixel.
         b.tight.row(y, 2, g.w, &mut tight);
         b.wide.row(y, 4, g.w, &mut wide);
-        for x in 0..g.w {
+        for x in (0..g.w).filter(|&x| dirty[y * g.w + x]) {
             let i = y * g.w + x;
             let k = g.kind[i];
             let mut c = if k == kind::SKY {
