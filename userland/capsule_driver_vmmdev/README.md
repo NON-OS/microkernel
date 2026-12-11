@@ -42,7 +42,7 @@ once per new position, and only while the integration of the host is on.
 ```text
 allowed:   VMMDev request port, event page, one request page; posting pointer positions
 forbidden: HGCM (shared clipboard, folders, guest properties), display hints,
-           seamless mode, ballooning, credentials, host time
+           guest windows on the host desktop, ballooning, credentials, host time
 ```
 
 ## Privacy and persistence
@@ -126,8 +126,8 @@ flagged, and integration off. A boot is that of the project.
 
 ## Explicit non-goals today
 
-No display change hints (the compositor takes its size once), no seamless
-mode, no HGCM services, no ballooning, no host time, no heartbeat.
+No display change hints (the compositor takes its size once), no guest
+windows on the host desktop, no HGCM services, no ballooning, no host time, no heartbeat.
 
 ## Verification
 

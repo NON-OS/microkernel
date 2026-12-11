@@ -14,7 +14,7 @@ bit for, a capsule that requires `Debug` outside `DEBUG_REQUIRED`, and a
 crates.io tool whose manifest lacks part of the tool sandbox or that is spawned
 without the bits the [file store](../overview/glossary-dma-pool.md#file-store)
 asks for; the `attack` and `toolkit` capsules are exempt (`strict_failures`,
-[`scripts/cap_audit.py:322-347`](../../scripts/cap_audit.py#L322-L347 "strict_failures")). It can miss a use reached through a function
+[`scripts/cap_audit.py:321-346`](../../scripts/cap_audit.py#L321-L346 "strict_failures")). It can miss a use reached through a function
 pointer, a computed system call number or a kernel check not listed in
 `cap_audit_kernel`, so a bit with no evidence is one to read, not one to drop
 ([`scripts/cap_audit.py:47-56`](../../scripts/cap_audit.py#L47-L56 "cap_audit_kernel")).
@@ -32,7 +32,7 @@ before anything is built (`mk/40-run.mk:345-356`). The flake check `static-abi`
 runs it, `check_unenforced` and the next two tools in one list after
 `check_prebuilt` ([`tools/nix/checks.nix:271-282`](../../tools/nix/checks.nix#L271-L282 "staticChecks")). `cap_audit.py --strict` is
 one gate of `run-static-checks.sh` (`cap_audit_out`,
-`nonos-ci/run-static-checks.sh:4825-4830`), which the flake check `static-tree`
+[`nonos-ci/run-static-checks.sh:5147-5154`](../../nonos-ci/run-static-checks.sh#L5147-L5154 "cap_audit_out")), which the flake check `static-tree`
 runs.
 
 

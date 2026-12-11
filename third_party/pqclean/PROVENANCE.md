@@ -14,11 +14,11 @@ NKA-2026-017.
 ## Why it is vendored
 
 Upstream PQClean enters read-only archive status in July 2026. The kernel
-build cannot depend on a moving target, and we need byte-stable inputs to
-the signing pipeline. The snapshot is committed in full so the trust chain
+build cannot depend on a moving target, and the signing pipeline needs
+byte-stable inputs. The snapshot is committed in full so the trust chain
 audit can replay any past kernel build without external network access.
 
-## What we actually compile
+## What the build compiles
 
 Only the algorithms used by NONOS:
 

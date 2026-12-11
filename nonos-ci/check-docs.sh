@@ -39,8 +39,12 @@ voice='\b(we|our|us(?= to| a | the ))\b'
 fail=0
 for page in "${pages[@]}"; do
     [ -f "$page" ] || continue
-    # The two pages that state the rules quote what the rules keep out.
+    # The pages that state the rules quote what the rules keep out.
     case "$page" in docs/contributing/writing-documentation.md|tools/doc_audit/README.md) continue ;; esac
+    case "$page" in docs/contributing/code-style-ui-copy.md) continue ;; esac
+    # Upstream sources are kept as their authors wrote them; the standard is
+    # for the pages of NONOS (tools/doc_audit/doc_audit.py skips them too).
+    case "$page" in */upstream-src/*) continue ;; esac
     if grep -nPi "$filler" "$page" >/tmp/check-docs.$$ 2>/dev/null; then
         sed "s|^|$page: filler: |" /tmp/check-docs.$$
         fail=1

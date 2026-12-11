@@ -17,9 +17,9 @@ make nonos-mk-riscv-boot-check
 ## How far a boot gets
 
 The serial log after the OpenSBI banner, from the
-`riscv64-virt` row of the hardware matrix (QEMU 11.1, `-cpu rv64,zkr=true`, ;
-record, log
-`docs/hardware/evidence/hwmatrix/logs/riscv64-virt.log.gz`), its
+`riscv64-virt` row of the hardware matrix (QEMU 11.1, `-cpu rv64,zkr=true`;
+the row is in `docs/hardware/emulated-matrix.md`, its log is not in the
+tree), its
 `[BENCH]` lines and the PCI scan left out:
 
 ```

@@ -60,7 +60,7 @@ Every boot writes one `[HW]` line for each device the kernel found, before it st
 - `needs no driver` is a bridge or platform function the firmware has already set up.
 - `unknown` is a part no table names. Those lines are the ones worth sending: each is a driver to write.
 
-The lines hold no serial number, MAC address or other value that names one machine (`report_text.rs`, the proofs in `userland/kernel_proofs/src/inventory_ids/report_tests.rs`), so the file can be sent as written. USB devices are not in it: the USB host drivers find them after the list is written. Added on 27 October 2026; seen on QEMU under KVM (`docs/release-evidence/0.9.3/wallet-no-tpm-kvm/serial.log`), not yet on a real machine.
+The lines hold no serial number, MAC address or other value that names one machine (`report_text.rs`, the proofs in `userland/kernel_proofs/src/inventory_ids/report_tests.rs`), so the file can be sent as written. USB devices are not in it: the USB host drivers find them after the list is written. Added on 27 October 2026; seen on QEMU under KVM (in the serial log of the run that `docs/release-evidence/0.9.3/wallet-no-tpm-kvm/README.md` records; the log is not in the tree), not yet on a real machine.
 
 ## What the lines mean
 
