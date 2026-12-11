@@ -11,8 +11,7 @@
         "nonos_caps::capabilities::bits::has_capability",
         "nonos_caps::capabilities::bits::add_capability",
         "nonos_caps::capabilities::bits::remove_capability",
-        "nonos_caps::capabilities::bits::fold_caps",
-        "nonos_caps::capabilities::bits::select_caps"
+        "nonos_caps::capabilities::bits::fold_caps"
       ]
     },
     {

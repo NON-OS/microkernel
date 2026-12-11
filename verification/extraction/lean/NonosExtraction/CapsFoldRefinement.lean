@@ -19,18 +19,16 @@ granted.
 `fold_caps_spec` is the whole content: the extracted loop computes the fold of
 the table bits into the starting word. `folding_grants_exactly` is what a caller
 relies on: the word it returns grants a capability exactly when the starting word
-already granted it or the table lists it, and nothing else. `folding_then_resolving`
-closes the loop with the resolver in `CapsComplete`: fold a table from the empty
-word and resolve the result against the same table, and every entry comes back.
+already granted it or the table lists it, and nothing else. The resolver that
+reads a word back is `bits_to_caps`, proved in `CapsResolveRefinement.lean`.
 
 What these theorems do not say: that a table is the whole enumeration. The table is
 an argument, and `Capability::all` is a static Charon leaves opaque; that it is
-complete is the `capability_table!` macro job, as `CapsComplete` states.
+complete is the `capability_table!` macro job.
 -/
 
 import NonosExtraction.Caps
 import NonosExtraction.Refinement
-import NonosExtraction.CapsComplete
 import Nonos.CapabilityBits
 
 open Aeneas Aeneas.Std Result
@@ -40,6 +38,9 @@ open nonos_caps
 set_option linter.hashCommand false
 
 namespace NonosExtraction
+
+/-- The extracted enumeration, abbreviated. -/
+abbrev Cap := capabilities.types.defs.Capability
 
 /-! ### Distinct capabilities own distinct bits -/
 
@@ -237,23 +238,6 @@ theorem folding_grants_exactly (table : Slice Cap) (bits : Std.U64) :
   rw [hr]
   exact folded_grants table.val bits.val c
 
-/-- Fold a table from the empty word, resolve the word against the same table, and
-    every entry comes back in order. This is `caps_to_bits` followed by the
-    resolver, both on extracted code: a capability a capsule declares is one it
-    holds when the kernel reads its token back. -/
-theorem folding_then_resolving (table : Slice Cap) :
-    ∃ r, capabilities.bits.fold_caps table 0#u64 = ok r ∧
-      ∃ out, capabilities.bits.select_caps table r = ok out ∧ out.val = table.val := by
-  obtain ⟨r, hcall, hr⟩ := fold_caps_eq table 0#u64
-  obtain ⟨out, hsel, hout⟩ := select_caps_eq table r
-  refine ⟨r, hcall, out, hsel, ?_⟩
-  rw [hout]
-  unfold selected
-  refine List.filter_eq_self.mpr ?_
-  intro c hc
-  rw [hr]
-  exact (folded_grants table.val (0#u64).val c).mpr (Or.inr hc)
-
 end NonosExtraction
 
 /-! ### Axiom profile
@@ -266,4 +250,3 @@ end NonosExtraction
 #print axioms NonosExtraction.fold_caps_loop_spec
 #print axioms NonosExtraction.fold_caps_spec
 #print axioms NonosExtraction.folding_grants_exactly
-#print axioms NonosExtraction.folding_then_resolving

@@ -18,7 +18,7 @@ hardware access.
 
 | crate | what it carries | proven in |
 | --- | --- | --- |
-| `caps/` | capability bit operations and `Capability::bit`, the resolver `select_caps`, the folder `fold_caps` | `Refinement`, `CapsComplete`, `CapsFoldRefinement` |
+| `caps/` | capability bit operations and `Capability::bit`, the folder `fold_caps` | `Refinement`, `CapsFoldRefinement` |
 | `policy/` | the user-copy range policy `check_range` with the exact error variant on every rejecting path, and the page-permission encoding `to_pte_flags` and `is_wx_violation` | `PolicyRefinement` |
 | `irq/` | the MSI-X bind validator | `IrqRefinement` |
 | `vectors/` | the interrupt vector classification and the two conversions between a line and a vector | `VectorsRefinement` |
@@ -53,13 +53,12 @@ test
 `kernel_proofs::elf_tests::program_header_table_never_overflows_or_escapes_the_file`
 still runs.
 
-`select_caps` was written with iterator adapters, which are outside Aeneas
-supported fragment, so it could not be extracted at all; it takes its table as
-an argument and walks it now, and `CapsComplete.lean` proves the resulting loop
-against a specification. `Capability::all` is a static, so Charon leaves it
-opaque: the resolver is proven faithful to the table it is handed, and that the
-table is the whole enumeration is the `capability_table!` macro job, checked
-at compile time by `guard.rs`. The unsafe hardware glue is out of extraction
+The resolver the kernel calls is `bits_to_caps`, which walks the 64 bits of a
+token word and maps each set bit through `Capability::from_bit`.
+`CapsResolveRefinement.lean` proves, on its extraction, that the list is exactly
+the capabilities the word grants, in bit order, so a capability missing from
+`from_bit` would fail `granting_resolves`. The earlier table-driven resolver,
+`select_caps`, is no longer called and its theorems are retired with it. The unsafe hardware glue is out of extraction
 scope by design and remains under Kani and Verus.
 
 One external definition is provided by hand, as Aeneas prescribes for core

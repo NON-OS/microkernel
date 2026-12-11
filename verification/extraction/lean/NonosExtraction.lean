@@ -23,7 +23,7 @@ import NonosExtraction.AllowanceRuleRefinement
 import NonosExtraction.Align
 import NonosExtraction.AlignRefinement
 import NonosExtraction.Caps
-import NonosExtraction.CapsComplete
+import NonosExtraction.CapsResolveRefinement
 import NonosExtraction.Closure
 import NonosExtraction.Ct
 import NonosExtraction.CtPrimitivesRefinement

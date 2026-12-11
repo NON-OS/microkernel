@@ -27,7 +27,6 @@ charon cargo --preset=aeneas \
   --start-from 'nonos_caps::capabilities::bits::add_capability' \
   --start-from 'nonos_caps::capabilities::bits::remove_capability' \
   --start-from 'nonos_caps::capabilities::bits::fold_caps' \
-  --start-from 'nonos_caps::capabilities::bits::select_caps' \
   --dest-file caps.llbc
 aeneas -backend lean caps.llbc -dest ../lean/NonosExtraction
 
