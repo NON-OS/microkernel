@@ -1,0 +1,97 @@
+# Mainnet dossier of the NOX set
+
+This page is the deployment of the Vyper set on Ethereum mainnet as it is
+prepared, not as it is done. Nothing here deploys or sends a transaction:
+every step below runs in a local EVM or reads public chain state. The set
+is deployed only after every NOX row of
+[`docs/release/0.9.4/privacy.md`](../release/0.9.4/privacy.md) has passed
+and on an explicit decision taken at that time (row E-10).
+
+## Inputs the deployment needs
+
+`nox/vyper/tools/deploy_plan.py` builds the twelve transactions from one
+configuration. Its mainnet values are not in the tree yet; each is a
+decision.
+
+| Key | What it is |
+|---|---|
+| `deployer`, `nonce` | the account that sends the twelve transactions and its next nonce; every address follows from these two |
+| `token` | $NOX, `0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA` |
+| `treasury`, `team` | the receive-only addresses the constructors name for fees and the team share |
+| `enrol_roots` | the TPM enrolment roots the bond admits machines under |
+| `genesis_images` | the release images whose ids count for the first 180 days |
+| `min_bond`, `bond_cap_start`, `bond_cap_ceiling` | the bond floor and cap schedule |
+| `cap_start`, `cap_ceiling`, `jury_fee` | the settlement cap schedule and jury fee |
+| `registry_jury_fee`, `registry_stake`, `bounty_jury_fee` | the registry and bounty fees and stake |
+| `escrow_cap_start`, `escrow_cap_ceiling` | the escrow cap schedule |
+
+The devnet values, the only complete configuration in the tree, are
+`config()` in `nox/vyper/tools/devnet.py`.
+
+## The dossier
+
+`nox/vyper/tools/mainnet_dossier.py CONFIG.json [CHAIN_ID]` prints, for
+each transaction in nonce order: the predicted address, the keccak-256 of
+the initcode the deployer signs, the keccak-256 of the compiled runtime,
+and the pin the OS carries for the address in `nonos_nox_config` (the
+keccak-256 of the full deployed runtime, immutables included). It runs
+`deploy_plan.plan()` and deploys the set in a local titanoboa EVM twice, a
+week apart. A contract whose runtime differs between the two holds the
+time of its deploy block and is reported `after deploy`.
+
+| Order | Contract | Pin known before the deploy |
+|---|---|---|
+| 0 | NoxV4Openings | yes |
+| 1 | NoxV4Verifier | yes |
+| 2 | NoxQuoteCheck | yes |
+| 3 | NoxMachineBond | no: genesis time |
+| 4 | NoxWorkSettlement | no: cap schedule starts at its deploy time |
+| 5 | NoxJury | yes |
+| 6 | NoxReleaseRegistry | yes |
+| 7 | NoxProofBounty | yes |
+| 8 | NoxDepositForwarder | yes |
+| 9 | NoxChunkEscrow | no: cap schedule starts at its deploy time |
+| 10 | NoxListingRegistry | yes |
+| 11 | NoxProofAnchor | yes |
+
+`nox/vyper/tests/test_mainnet_dossier.py` runs the tool on the devnet
+configuration and holds it to what the OS already carries: every address
+is the one `userland/nonos_nox_config/src/deploy/devnet.rs` names, every
+pin is the hash in `devnet_pins.rs`, and exactly these three contracts are
+`after deploy`.
+
+## Steps, in order
+
+1. Fix the configuration above and run the dossier on it. Keep its output
+   with the commit it ran at.
+2. Dry-run on a fork of mainnet at a recent block: `deploy_plan.plan()`
+   with the configuration, against the forked chain, runs the three final
+   checks of $NOX on chain (`final_ok`) and sends the twelve transactions
+   to the fork only. `nox/vyper/tools/devnet.py` does the same on the local
+   dev chain.
+3. Pin in the OS: a `MAINNET` slot for each contract in
+   `userland/nonos_nox_config/src/deploy/mainnet.rs`, at its predicted
+   address, with the dossier pin; the three `after deploy` contracts are
+   pinned from `eth_getCode` once deployed, after checking that the code
+   starts with the compiled runtime and that its immutables decode to the
+   configured arguments and their deploy block time. The OS refuses any
+   slot whose code is not pinned at build time (`all_read`), and the wallet and settle
+   refuse other code at runtime.
+4. Bytecode verification: anyone can recompute every hash above from the
+   tree with the pinned compiler (`nox/vyper/compiler.lock`, vyper 0.4.3)
+   and the configuration; the source and compiler settings go to a public
+   verifier only after the deployment.
+5. Deploy: only on the decision of row E-10, from the configured deployer,
+   in the planned nonce order. Any address that differs from the dossier
+   stops the deployment.
+
+## Open
+
+The dossier and its test make no network call. Every step that touches
+mainnet, the fork dry-run included, waits for the explicit decision of
+row E-10 taken at that time.
+
+- The mainnet configuration values.
+- The fork dry-run at a recent block, recorded with its block, command and
+  log hash.
+- The three `after deploy` pins, read once deployed.
