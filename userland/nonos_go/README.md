@@ -1,0 +1,71 @@
+# nonos_go
+
+The Go port: Go 1.27.4 with twelve patches that add `GOOS=nonos` for
+`amd64` and `arm64`. The result is an ordinary Go installation for the build
+machine that also targets NONOS:
+
+```
+GOOS=nonos GOARCH=amd64 $OUT/go/bin/go build -o prog .
+```
+
+gives a static PIE that runs as a NONOS capsule. The runtime and the
+`syscall` package call the kernel through the Mk syscalls (nonos-sys-v1);
+files, time and randomness go to the NONOS services, sockets and names to
+`net.sockets` and `net.dns`, and child processes start with `MkProcSpawn`.
+
+## The patches
+
+In `patches/`, applied in order to the source of the release tarball:
+
+| Patch | What it adds |
+|---|---|
+| 0001, 0012 | the `nonos/amd64` and `nonos/arm64` targets in `cmd` and the runtime |
+| 0002 | the runtime for `nonos/amd64` |
+| 0003 | `syscall` and `os`: files, time and randomness over NONOS services |
+| 0004, 0005 | `net`: sockets and names over `net.sockets` and `net.dns`; an unconnected UDP socket has no destination |
+| 0006 | `syscall` and `os`: processes and pipes |
+| 0007 | building the tests of the standard library for NONOS |
+| 0008, 0010 | `cmd/compile`: nil checks on closure pointers, and a nil check `sigpanic` returns to its own frame |
+| 0009, 0011 | test skips: the fault-catching runtime tests, and links, which NONOS does not have |
+
+## Build
+
+```
+userland/nonos_go/build.sh [out-dir]       # default target/nonos_go
+```
+
+It needs a Go of 1.24.6 or later on the build machine (`GOROOT_BOOTSTRAP`,
+or `go` on the PATH), fetches `go1.27.4.src.tar.gz` from go.dev and checks
+its sha256 (or takes `GO_SRC_TARBALL`), applies the patches to a fresh tree,
+runs `make.bash`, and then builds every standard library package with code
+for both `nonos/amd64` and `nonos/arm64`; a package that does not compile
+fails the build.
+
+## Test
+
+`userland/nonos_go/test-std.sh [K...]` runs the tests of the standard library on
+NONOS: per batch, a development image whose `go_tests` capsule
+(`userland/capsule_go_tests`) runs the batch test binaries under QEMU, then
+`gotests.py report` over the serial log of every batch, written to
+`target/go-tests/`. `userland/capsule_go_proof` is the smaller check: one
+native Go program that prints a `GO-PROOF PASS` or `GO-PROOF FAIL` line per
+check.
+
+## Figures
+
+On a 4-core cloud container, host Go 1.24.7, at b46ed37e2b:
+
+| What | Command | Result |
+|---|---|---|
+| toolchain build, both targets' std | `userland/nonos_go/build.sh $OUT` | 215 s |
+| toolchain size | `du -sh $OUT/go` | 283 MB, and 399 MB of build cache |
+| hello world, `fmt.Println`, warm cache | `GOOS=nonos GOARCH=amd64 $OUT/go/bin/go build` | 0.22 s, 2 461 027 bytes, static PIE |
+| the same for arm64 | `GOOS=nonos GOARCH=arm64 ...` | 0.23 s, 2 426 929 bytes, static PIE |
+
+The standard library test totals come from `test-std.sh`, which boots one
+image per batch, and are not taken on that container.
+
+## License
+
+AGPL-3.0, like the rest of NONOS. The Go source the patches change keeps
+The license of Go.
