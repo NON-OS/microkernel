@@ -6,8 +6,9 @@ nobody can change.
 ## Immutable core
 
 - No proxies, no `selfdestruct`, no delegatecall, no owner.
-- The NOX address, the treasury, the timelock, the guardian, the jury and
-  the bond/settlement pairing are constructor immutables.
+- The NOX address, the treasury, the timelock, the guardian, the jury,
+  the bond/settlement pairing and the two clients of the jury (the release
+  registry and the proof bounty) are constructor immutables.
 - The constants in SPEC (exit delay, jury size, the fee cap of 1000 bps,
   epochs, windows) are compile-time constants.
 - Changing any of them means deploying new contracts. Users move by choice:
@@ -41,7 +42,7 @@ cites the evidence for the stage:
    fixed or accepted in writing. Owner action.
 3. **Bug bounty.** The bounty is live before any cap is raised above the
    initial cap. Owner action.
-4. **Fee exemption.** The token Safe makes both contracts fee exempt, and
+4. **Fee exemption.** The token Safe makes all five contracts fee exempt, and
    anyone can verify it on chain.
 5. **Initial caps.** The bond cap and the settlement cap are each set to a
    small total, chosen so that the worst case is an acceptable loss.

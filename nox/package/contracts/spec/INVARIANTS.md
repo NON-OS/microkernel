@@ -13,8 +13,8 @@ handler that warps time.
   Σ open channel balances (`deposited − settled`) + Σ escrowed order prices
   + Σ open bounty pots + Σ unclaimed pool balances + Σ held dispute
   deposits.
-- **I3 No mint.** Neither contract can raise the NOX total supply, and
-  neither ever holds more NOX than was transferred in.
+- **I3 No mint.** No contract here can raise the NOX total supply, and
+  none ever holds more NOX than was transferred in.
 - **I4 Pull only.** NOX leaves a contract only through `withdrawCredit`
   (bond, settlement, jury, release registry, proof bounty) or `claimPool`;
   `withdrawBond` pays by way of credit. Each sends at most the caller
