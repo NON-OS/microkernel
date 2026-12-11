@@ -18,6 +18,8 @@ hash, so two orders have two addresses while those hashes do not collide.
 Results, for every call:
 * `fwd_own`: a call changes the deposit balance of no order but its own: a
   deposit to it, or its `fundFrom`.
+* `sweep_exact`: `refund` sweep credits exactly what is left at the
+  deposit address, never for a delivered order.
 * `fundFrom_exact`: `fundFrom` takes exactly the funded amount from that
   order deposit address, and funds the escrow as `fund` does.
 * `fwd_inv`, `fwd_solv`: every call keeps the escrow invariant and its
@@ -43,16 +45,34 @@ inductive Call
   /-- Tokens sent to `id` deposit address. -/
   | deposit (id amount : Nat)
   /-- `fundFrom(T, amount)`: the order funded from its deposit address. -/
-  | fundFrom (id amount : Nat) (payee refundTo : Addr)
+  | fundFrom (id amount deadline : Nat) (payee refundTo : Addr)
+  /-- `refund` sweep: what is left at `id` deposit address credited to
+      `to`, unless the order is delivered. -/
+  | sweep (id : Nat) (to : Addr)
   /-- Any escrow call. -/
   | esc (k : Escrow.Call)
 
+/-- Whether an order is delivered, the one state a sweep refuses. -/
+def isDelivered : Option Order → Bool
+  | some o => match o.status with
+    | .delivered _ => true
+    | _ => false
+  | none => false
+
+/-- The ledger with `v` tokens come in and credited to `to`. -/
+def creditIn (L : Ledger) (to : Addr) (v : Nat) : Ledger :=
+  { L with credit := bump L.credit to v, balance := L.balance + v }
+
 def step (P : Params) (t : Nat) (c : Addr) (s : FE) : Call → Option FE
   | .deposit id amount => some { s with fwd := addF s.fwd id amount }
-  | .fundFrom id amount payee refundTo =>
+  | .fundFrom id amount deadline payee refundTo =>
     if amount ≤ s.fwd id then
-      (Escrow.step P t c s.e (.fund id amount payee refundTo)).map fun e' =>
+      (Escrow.step P t c s.e (.fund id amount deadline payee refundTo)).map fun e' =>
         { e := e', fwd := subF s.fwd id amount }
+    else none
+  | .sweep id to =>
+    if 0 < s.fwd id ∧ isDelivered (s.e.orders id) = false then
+      some { e := { s.e with led := creditIn s.e.led to (s.fwd id) }, fwd := subF s.fwd id (s.fwd id) }
     else none
   | .esc k => (Escrow.step P t c s.e k).map fun e' => { s with e := e' }
 
@@ -65,17 +85,25 @@ theorem map_ok {α β : Type} {f : α → β} {x : Option α} {y : β} (h : x.ma
 /-- **A deposit address funds only its own order.** -/
 theorem fwd_own {P : Params} {t : Nat} {c : Addr} {s s' : FE} {k : Call} {j : Nat}
     (h : step P t c s k = some s')
-    (hj : ∀ a, k ≠ .deposit j a) (hf : ∀ a p r, k ≠ .fundFrom j a p r) : s'.fwd j = s.fwd j := by
+    (hj : ∀ a, k ≠ .deposit j a) (hf : ∀ a d p r, k ≠ .fundFrom j a d p r)
+    (hw : ∀ r, k ≠ .sweep j r) : s'.fwd j = s.fwd j := by
   cases k with
   | deposit id amount =>
     simp only [step, Option.some.injEq] at h; subst h
     have : id ≠ j := fun e => hj amount (by rw [e])
     simp [addF, Ne.symm this]
-  | fundFrom id amount payee refundTo =>
+  | fundFrom id amount deadline payee refundTo =>
     simp only [step] at h
     split at h
     · obtain ⟨e', -, rfl⟩ := map_ok h
-      have : id ≠ j := fun e => hf amount payee refundTo (by rw [e])
+      have : id ≠ j := fun e => hf amount deadline payee refundTo (by rw [e])
+      simp [subF, Ne.symm this]
+    · cases h
+  | sweep id to =>
+    simp only [step] at h
+    split at h
+    · cases h
+      have : id ≠ j := fun e => hw to (by rw [e])
       simp [subF, Ne.symm this]
     · cases h
   | esc k =>
@@ -83,10 +111,10 @@ theorem fwd_own {P : Params} {t : Nat} {c : Addr} {s s' : FE} {k : Call} {j : Na
     obtain ⟨e', -, rfl⟩ := map_ok h; rfl
 
 /-- **`fundFrom` takes exactly what it funds.** -/
-theorem fundFrom_exact {P : Params} {t : Nat} {c : Addr} {s s' : FE} {id amount : Nat}
-    {payee refundTo : Addr} (h : step P t c s (.fundFrom id amount payee refundTo) = some s') :
+theorem fundFrom_exact {P : Params} {t : Nat} {c : Addr} {s s' : FE} {id amount deadline : Nat}
+    {payee refundTo : Addr} (h : step P t c s (.fundFrom id amount deadline payee refundTo) = some s') :
     s'.fwd id + amount = s.fwd id ∧
-      Escrow.step P t c s.e (.fund id amount payee refundTo) = some s'.e := by
+      Escrow.step P t c s.e (.fund id amount deadline payee refundTo) = some s'.e := by
   simp only [step] at h
   split at h
   · rename_i hle
@@ -102,7 +130,12 @@ theorem fwd_inv {P : Params} {t : Nat} {c : Addr} {s s' : FE} {k : Call} (I : In
     (h : step P t c s k = some s') : Inv s'.e := by
   cases k with
   | deposit id amount => simp only [step, Option.some.injEq] at h; subst h; exact I
-  | fundFrom id amount payee refundTo => exact step_inv I (fundFrom_exact h).2
+  | fundFrom id amount deadline payee refundTo => exact step_inv I (fundFrom_exact h).2
+  | sweep id to =>
+    simp only [step] at h
+    split at h
+    · cases h; obtain ⟨hnd, hmem, hh⟩ := I; exact ⟨hnd, hmem, hh⟩
+    · cases h
   | esc k =>
     simp only [step] at h
     obtain ⟨e', he, rfl⟩ := map_ok h
@@ -112,12 +145,34 @@ theorem fwd_solv {P : Params} {t : Nat} {c : Addr} {s s' : FE} {k : Call} (hs : 
     (h : step P t c s k = some s') : Solvent s'.e.led := by
   cases k with
   | deposit id amount => simp only [step, Option.some.injEq] at h; subst h; exact hs
-  | fundFrom id amount payee refundTo => exact step_solv hs (fundFrom_exact h).2
+  | fundFrom id amount deadline payee refundTo => exact step_solv hs (fundFrom_exact h).2
+  | sweep id to =>
+    simp only [step] at h
+    split at h
+    · cases h
+      intro L hL
+      have b := sumOn_bump s.e.led.credit to (s.fwd id) L hL
+      have a := hs L hL
+      show sumOn (bump s.e.led.credit to (s.fwd id)) L + s.e.led.held + s.e.led.workPot +
+        s.e.led.creatorPot ≤ s.e.led.balance + s.fwd id
+      omega
+    · cases h
   | esc k =>
     simp only [step] at h
     obtain ⟨e', he, rfl⟩ := map_ok h
     exact step_solv hs he
 
+/-- **A sweep credits exactly what was left**, and empties the address. -/
+theorem sweep_exact {P : Params} {t : Nat} {c : Addr} {s s' : FE} {id : Nat} {to : Addr}
+    (h : step P t c s (.sweep id to) = some s') :
+    s'.e.led.credit to = s.e.led.credit to + s.fwd id ∧ s'.fwd id = 0 ∧
+      s'.e.led.held = s.e.led.held ∧ s'.e.orders = s.e.orders := by
+  simp only [step] at h
+  split at h
+  · cases h; simp [creditIn, bump, subF]
+  · cases h
+
+#print axioms sweep_exact
 #print axioms fwd_own
 #print axioms fundFrom_exact
 #print axioms fwd_inv

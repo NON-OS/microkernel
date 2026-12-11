@@ -49,12 +49,11 @@ theorem move_led {P : Params} {t : Nat} {c : Addr} {e e' : Esc} {id : Nat} {o : 
   | none => rw [eL] at h; cases h
   | some L => rw [eL] at h; simp only [Option.map_some'] at h; cases h; exact ⟨rfl, rfl⟩
 
-/-- **A refund pays the whole amount**: a refund, or a won dispute, credits
-    `refundTo` with the amount of the order, takes no fee and leaves the pools
-    and the balance alone. -/
+/-- **A refund pays the whole amount**: a refund, of a disputed order or of
+    one not delivered by its deadline, credits `refundTo` with the order
+    amount, takes no fee and leaves the pools and the balance alone. -/
 theorem refund_whole {P : Params} {t : Nat} {c : Addr} {e e' : Esc} {id : Nat} {o : Order}
-    {valid : Bool} (ho : e.orders id = some o)
-    (h : step P t c e (.refund id) = some e' ∨ step P t c e (.dispute id valid) = some e') :
+    (ho : e.orders id = some o) (h : step P t c e (.refund id) = some e') :
     e'.led.credit = bump e.led.credit o.refundTo o.amount ∧ e'.led.held = e.led.held - o.amount ∧
       e'.led.workPot = e.led.workPot ∧ e'.led.creatorPot = e.led.creatorPot ∧
       e'.led.balance = e.led.balance := by
@@ -67,15 +66,10 @@ theorem refund_whole {P : Params} {t : Nat} {c : Addr} {e e' : Esc} {id : Nat} {
     split at eL
     · rw [← Option.some.inj eL]; exact ⟨rfl, rfl, rfl, rfl, rfl⟩
     · cases eL
-  rcases h with h | h <;> simp only [step, ho] at h
-  · split at h
-    · exact fin (move_led h).1
-    · cases h
-  · split at h
-    · split at h
-      · exact fin (move_led h).1
-      · cases h
-    · cases h
+  simp only [step, ho] at h
+  split at h
+  · exact fin (move_led h).1
+  · cases h
 
 /-- **An order settles once**: a released or refunded order is the same
     after every call. -/
@@ -88,7 +82,7 @@ theorem settles_once {P : Params} {t : Nat} {c : Addr} {e e' : Esc} {k : Call} {
       ¬ (o'.status = .released ∨ o'.status = .refunded) → j ≠ id := by
     intro j o' hj hs hji; subst hji; rw [ho] at hj; cases hj; exact hs hfin
   cases k with
-  | fund j amount payee refundTo =>
+  | fund j amount deadline payee refundTo =>
     simp only [step] at h
     split at h
     · rename_i hc
@@ -124,7 +118,8 @@ theorem settles_once {P : Params} {t : Nat} {c : Addr} {e e' : Esc} {k : Call} {
     · rename_i o' ho'
       split at h
       · rename_i hc
-        rw [(move_led h).2]; exact keep _ (ne ho' (by rw [hc.1]; simp))
+        rw [(move_led h).2]
+        exact keep _ (ne ho' (by rcases hc with ⟨h1, -⟩ | h1 <;> rw [h1] <;> simp))
       · cases h
     · cases h
   | dispute j valid =>
@@ -134,7 +129,7 @@ theorem settles_once {P : Params} {t : Nat} {c : Addr} {e e' : Esc} {k : Call} {
       split at h
       · rename_i d hd
         split at h
-        · rw [(move_led h).2]; exact keep _ (ne ho' (by rw [hd]; simp))
+        · cases h; exact keep _ (ne ho' (by rw [hd]; simp))
         · cases h
       · cases h
     · cases h

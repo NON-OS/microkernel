@@ -60,11 +60,12 @@ that hold, settle, refund, pay a pool share and withdraw.
   withdrawal reaches the credit of only the caller; the credit of the team only grows
   unless it withdraws; a settlement credits the team exactly its 30%.
 - `held_exact`, `esc_solvent`, `never_stuck`, `refund_whole`,
-  `settles_once` (`Escrow.lean`, `EscrowInv.lean`, `EscrowRun.lean`): the
-  proposed `NoxChunkEscrow` over the ledger. In every reachable state the
+  `settles_once` (`Escrow.lean`, `EscrowInv.lean`, `EscrowRun.lean`):
+  `NoxChunkEscrow.vy` over the ledger, each order with the deadline its terms
+  carry; a proven bad chunk marks the order disputed and `refund` pays it. In every reachable state the
   ledger is solvent and holds exactly the open orders' amounts, so a release
-  or refund of an open order never reverts for want of funds; a refund or a
-  won dispute credits the whole amount to `refundTo` with no fee; a
+  or refund of an open order never reverts for want of funds; a refund
+  credits the whole amount to `refundTo` with no fee; a
   released or refunded order never changes again.
 - `bounty_balance`, `bounty_held`, `bounty_cover`, `payout_whole`,
   `closes_once`, `no_proof_refund`, `default_pays_claimants`
@@ -84,9 +85,12 @@ that hold, settle, refund, pay a pool share and withdraw.
   jury fee; a verdict that refunds credits the buyer the whole price, with
   the jury fee too when the jury failed; a paid or refunded order never
   changes again, so a paid order has no refund.
-- `fwd_own`, `fundFrom_exact`, `fwd_inv`, `fwd_solv` (`Forwarder.lean`):
-  the proposed `NoxDepositForwarder`, one deposit address per order. No
-  call moves the deposit balance of an order but its own; `fundFrom` takes
-  exactly the amount it funds, as `fund` does from the buyer; and every
+- `fwd_own`, `fundFrom_exact`, `sweep_exact`, `fwd_inv`, `fwd_solv`
+  (`Forwarder.lean`): `NoxDepositForwarder.vy`, one deposit address per
+  order. No call moves the deposit balance of an order but its own;
+  `fundFrom` takes exactly the amount it funds, as `fund` does from the
+  buyer; `refund` sweep credits exactly what is left there, never for a
+  delivered order (the model allows the sweep without the contract
+  deadline check, so it covers more runs than the contract has); and every
   call keeps the escrow invariant and solvency, so the escrow results
   hold with the forwarder.

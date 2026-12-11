@@ -18,12 +18,13 @@ namespace Formal.Nox.Escrow
 
 open Formal.Nox
 
-/-- What an order still holds: its amount while funded or delivered. -/
+/-- What an order still holds: its amount while funded, delivered or disputed. -/
 def openAmt : Option Order → Nat
   | some o =>
     match o.status with
     | .funded => o.amount
     | .delivered _ => o.amount
+    | .disputed => o.amount
     | _ => 0
   | none => 0
 
@@ -111,11 +112,32 @@ theorem move_inv {P : Params} {t : Nat} {c : Addr} {e e' : Esc} {id : Nat} {o : 
       simp only [hz, ho, hopen] at this
       unfold heldBy; omega
 
+/-- An order relabelled in place, holding what it held, the ledger
+    untouched. -/
+theorem relabel_inv {e : Esc} {id : Nat} {o o' : Order} (I : Inv e) (ho : e.orders id = some o)
+    (he : openAmt (some o') = openAmt (some o)) :
+    Inv { e with orders := setO e.orders id o' } := by
+  obtain ⟨hnd, hmem, hh⟩ := I
+  have hid : id ∈ e.ids := (hmem id).1 (by rw [ho]; rfl)
+  refine ⟨hnd, fun j => ?_, ?_⟩
+  · show (setO e.orders id o' j).isSome = true ↔ j ∈ e.ids
+    rw [setO_isSome]; split
+    · rename_i hj; subst hj; simp [hid]
+    · exact hmem j
+  · show e.led.held = (e.ids.map (fun i => openAmt (setO e.orders id o' i))).sum
+    rw [hh]; unfold heldBy
+    congr 1
+    apply List.map_congr_left
+    intro x _
+    by_cases hx : x = id
+    · subst hx; simp only [setO, if_true]; rw [he, ho]
+    · simp [setO, hx]
+
 /-- **Every call keeps the invariant.** -/
 theorem step_inv {P : Params} {t : Nat} {c : Addr} {e e' : Esc} {k : Call} (I : Inv e)
     (h : step P t c e k = some e') : Inv e' := by
   cases k with
-  | fund id amount payee refundTo =>
+  | fund id amount deadline payee refundTo =>
     obtain ⟨hnd, hmem, hh⟩ := I
     simp only [step] at h
     split at h
@@ -138,7 +160,7 @@ theorem step_inv {P : Params} {t : Nat} {c : Addr} {e e' : Esc} {k : Call} (I : 
         · show L.held = ((id :: e.ids).map (fun i => openAmt (setO e.orders id _ i))).sum
           rw [hL, hh]
           simp only [List.map_cons, List.sum_cons]
-          have : e.ids.map (fun i => openAmt (setO e.orders id ⟨amount, payee, refundTo, t, .funded⟩ i)) =
+          have : e.ids.map (fun i => openAmt (setO e.orders id ⟨amount, payee, refundTo, t, deadline, .funded⟩ i)) =
               e.ids.map (fun i => openAmt (e.orders i)) :=
             List.map_congr_left fun x hx => by simp [setO, show x ≠ id from fun e' => hnot (e' ▸ hx)]
           rw [this]; simp [setO, openAmt, heldBy]; omega
@@ -185,7 +207,7 @@ theorem step_inv {P : Params} {t : Nat} {c : Addr} {e e' : Esc} {k : Call} (I : 
     · rename_i o ho
       split at h
       · rename_i hc
-        exact move_inv I ho (by simp [openAmt, hc.1]) (Or.inr rfl)
+        exact move_inv I ho (by rcases hc with ⟨h1, -⟩ | h1 <;> simp [openAmt, h1]) (Or.inr rfl)
           (fun L' eL' => ((led_held eL').2.1 _ _ rfl).2) h
       · cases h
     · cases h
@@ -196,8 +218,8 @@ theorem step_inv {P : Params} {t : Nat} {c : Addr} {e e' : Esc} {k : Call} (I : 
       split at h
       · rename_i d hd
         split at h
-        · exact move_inv I ho (by simp [openAmt, hd]) (Or.inr rfl)
-            (fun L' eL' => ((led_held eL').2.1 _ _ rfl).2) h
+        · cases h
+          exact relabel_inv I ho (by simp [openAmt, hd])
         · cases h
       · cases h
     · cases h
@@ -220,7 +242,7 @@ theorem step_solv {P : Params} {t : Nat} {c : Addr} {e e' : Esc} {k : Call}
     | none => rw [eL] at hm; cases hm
     | some L => rw [eL] at hm; simp only [Option.map_some'] at hm; cases hm; exact step_solvent hs eL
   cases k with
-  | fund id amount payee refundTo =>
+  | fund id amount deadline payee refundTo =>
     simp only [step] at h
     split at h
     · cases eL : Formal.Nox.step P t c e.led (.hold amount) with
@@ -255,7 +277,7 @@ theorem step_solv {P : Params} {t : Nat} {c : Addr} {e e' : Esc} {k : Call}
     split at h
     · split at h
       · split at h
-        · exact viaMove h
+        · cases h; exact hs
         · cases h
       · cases h
     · cases h

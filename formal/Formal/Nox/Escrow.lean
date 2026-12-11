@@ -10,11 +10,12 @@ later version. See <https://www.gnu.org/licenses/>.
 The proposed `NoxChunkEscrow` (docs/nox/os-contracts.md, piece 6), not yet
 written: an order book over the settlement ledger it reuses
 (settle_ledger.vy). A buyer funds an order, which the ledger holds; the
-seller delivers the key before `MAX_DELIVERY` runs out; after
+seller delivers the key before the deadline of the order, at most `MAX_DELIVERY`
+after funding; after
 `DISPUTE_WINDOW` anyone releases it, and the ledger settles it to the payee
-with the 10% fee split; a valid chunk dispute inside the window, or no
-delivery by the deadline, refunds the whole amount to the committed
-`refundTo`. Payouts are credits, pulled through the ledger `withdraw`. The
+with the 10% fee split; a valid chunk dispute inside the window marks the
+order disputed, and `refund` of a disputed order, or of one not delivered by
+its deadline, credits the whole amount to the committed `refundTo`. Payouts are credits, pulled through the ledger `withdraw`. The
 the slash of the bond on a dispute is that of the bond contract, outside this model.
 
 Main results (`EscrowRun.lean`), for every state a run reaches:
@@ -22,8 +23,8 @@ Main results (`EscrowRun.lean`), for every state a run reaches:
 * `held_exact`: what the ledger holds is exactly the open orders' amounts.
 * `never_stuck`: so a release or refund of an open order never reverts for
   want of funds.
-* `refund_whole`: a refund or a won dispute credits the whole amount to
-  `refundTo`, with no fee.
+* `refund_whole`: a refund credits the whole amount to `refundTo`, with no
+  fee.
 * `settles_once`: a released or refunded order never changes again.
 -/
 
@@ -44,6 +45,8 @@ inductive Status
   | delivered (at_ : Nat)
   | released
   | refunded
+  /-- A chunk proven bad: the amount stays held until `refund`. -/
+  | disputed
   deriving DecidableEq
 
 structure Order where
@@ -51,6 +54,8 @@ structure Order where
   payee : Addr
   refundTo : Addr
   fundedAt : Nat
+  /-- The terms' delivery deadline, within `MAX_DELIVERY` of funding. -/
+  deadline : Nat
   status : Status
 
 /-- The escrow: its orders, the ledger it settles through, and, as ghost
@@ -66,7 +71,7 @@ def setO (f : Nat → Option Order) (id : Nat) (o : Order) : Nat → Option Orde
   fun j => if j = id then some o else f j
 
 inductive Call
-  | fund (id amount : Nat) (payee refundTo : Addr)
+  | fund (id amount deadline : Nat) (payee refundTo : Addr)
   | deliver (id : Nat)
   | release (id : Nat)
   | refund (id : Nat)
@@ -83,15 +88,16 @@ def move (P : Params) (t : Nat) (c : Addr) (e : Esc) (id : Nat) (o : Order) (st 
 
 /-- One call by `c` at time `t`; `none` is a revert. -/
 def step (P : Params) (t : Nat) (c : Addr) (e : Esc) : Call → Option Esc
-  | .fund id amount payee refundTo =>
-    if (e.orders id).isNone ∧ 0 < amount then
+  | .fund id amount deadline payee refundTo =>
+    if (e.orders id).isNone ∧ 0 < amount ∧ t ≤ deadline ∧ deadline ≤ t + MAX_DELIVERY then
       (Formal.Nox.step P t c e.led (.hold amount)).map fun L =>
-        { orders := setO e.orders id ⟨amount, payee, refundTo, t, .funded⟩, ids := id :: e.ids, led := L }
+        { orders := setO e.orders id ⟨amount, payee, refundTo, t, deadline, .funded⟩, ids := id :: e.ids,
+          led := L }
     else none
   | .deliver id =>
     match e.orders id with
     | some o =>
-      if o.status = .funded ∧ c = o.payee ∧ t ≤ o.fundedAt + MAX_DELIVERY then
+      if o.status = .funded ∧ c = o.payee ∧ t ≤ o.deadline then
         some { e with orders := setO e.orders id { o with status := .delivered t } }
       else none
     | none => none
@@ -106,7 +112,7 @@ def step (P : Params) (t : Nat) (c : Addr) (e : Esc) : Call → Option Esc
   | .refund id =>
     match e.orders id with
     | some o =>
-      if o.status = .funded ∧ o.fundedAt + MAX_DELIVERY < t then
+      if (o.status = .funded ∧ o.deadline < t) ∨ o.status = .disputed then
         move P t c e id o .refunded (.refund o.amount o.refundTo)
       else none
     | none => none
@@ -116,7 +122,7 @@ def step (P : Params) (t : Nat) (c : Addr) (e : Esc) : Call → Option Esc
       match o.status with
       | .delivered d =>
         if valid = true ∧ t ≤ d + DISPUTE_WINDOW then
-          move P t c e id o .refunded (.refund o.amount o.refundTo)
+          some { e with orders := setO e.orders id { o with status := .disputed } }
         else none
       | _ => none
     | none => none
