@@ -93,6 +93,25 @@ Every statement is closed without placeholders or new axioms.
 4. The frontier: the root computed after a batch equals the root of the full
    tree over the inserted leaves.
 
+Proved so far, in `formal/Formal/Nox/Shield.lean` and `ShieldLedger.lean`,
+over the state machine of the design (no contract exists yet), with the hashes
+as parameters and their injectivity as hypotheses:
+
+- `exec_nodup`: no nullifier is accepted twice.
+- `paid_from_notes`: an executed record spends only unspent leaves of the
+  tree, two different ones, and per asset pays out (withdrawal, fee, tip)
+  at most their value plus its deposit.
+- `pool_ledger`: over every run, per asset, the pool holds exactly the
+  unspent notes, plus payouts credited but not claimed, plus for ETH the
+  gas reserve, plus `burned`; and never less than zero.
+
+`burned` exists because of a design gap the model found. A dummy input
+nullifier has no path check, so a holder can name their own unspent note as
+a dummy and spend its nullifier at value 0. A leaf can also be inserted at a
+position its key already spent a nullifier for. Either way only the
+the value of holder is lost. Deriving the nullifier of a dummy under a separate
+domain tag would close the first. The frontier (item 4) is not yet proved.
+
 Lean does not prove that the AIR implements the relation. That is held by
 differential vectors between the Rust relation, the AIR and a Python model.
 It does not prove the soundness of the proof layers either, which is
