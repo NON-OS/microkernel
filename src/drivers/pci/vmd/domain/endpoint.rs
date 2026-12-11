@@ -17,6 +17,7 @@
 //! An endpoint behind the VMD: decode off, every memory BAR sized and
 //! placed, then memory decode back on with mastering left to its driver.
 
+use super::place::SizedBar;
 use super::port::ConfigPort;
 use super::regs::{CMD_IO, CMD_MASTER, CMD_MEM, REG_BAR0};
 use super::walk::Walk;
@@ -51,7 +52,7 @@ impl<C: ConfigPort> Walk<'_, C> {
             }
             let mask = ((high as u64) << 32) | low as u64;
             let size = (!mask).wrapping_add(1);
-            self.place(bus, device, function, reg, original, wide, size);
+            self.place(bus, device, function, SizedBar { reg, original, wide, size });
             index += if wide { 2 } else { 1 };
         }
         self.set_command(bus, device, function, (command & !(CMD_IO | CMD_MASTER)) | CMD_MEM);
