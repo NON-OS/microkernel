@@ -93,3 +93,17 @@ Passes: nine lines of `0 of <n> differ`, then
 
 File: the output. A pass lets the engine rank SME by its measured speed;
 any difference, with its first row and activation, goes to the engine.
+
+## 7. Proving on the M5
+
+In macOS, from the same checkout:
+
+    tools/nonos-proving-bench --slots 170
+    tools/nonos-proving-bench --slots 6
+
+The first proves as many capsule slots as the x86_64 image carries, the
+second as many as the aarch64 esp-capsules build. Passes: each run prints
+a `machine:` line naming Darwin arm64, a `proofs:` line ending in
+`170 proved` or `6 proved` with its wall time and peak RSS, then
+`root verifies`. File: both outputs. The 4-core x86_64 figures they are
+read against are in [aarch64: measured](../architectures/aarch64-measured.md).

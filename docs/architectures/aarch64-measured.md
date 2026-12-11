@@ -54,6 +54,24 @@ build proves nothing: the records of the capsules and the loader are
 current, and the proof of the kernel comes from `target/proof-cache` in 3 ms
 (`proof: slot 0 kind Kernel format 8 3 ms peak 7512 KiB cache`).
 
+## Proving at the size of the x86_64 set
+
+`tools/nonos-proving-bench` proves N capsule slots cold, on N distinct
+4 KiB inputs under a throwaway enroll key: a slot depends only on the hash
+of its binary and its capabilities, so the cost is that of N capsules. On
+the same 4-core host, for the 170 slots the x86_64 image carries:
+
+```
+tools/nonos-proving-bench --slots 170
+```
+
+```
+proofs: 170 total, 0 from the cache, 170 proved, 3 workers, 100.1 s wall, peak RSS 32112 KiB
+```
+
+A proof took 1.75 s on average, 0.27 to 4.97 s. The same command is step
+7 of [the M5 runs](../apple/m5-runs.md).
+
 ## See also
 
 - [aarch64](aarch64.md)

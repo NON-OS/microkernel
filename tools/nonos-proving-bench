@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""Time the capsule proving step on this machine, cold, at a given count.
+
+    tools/nonos-proving-bench [--slots 170] [--tool PATH] [--jobs N]
+
+A capsule slot depends only on the hash of its binary and its capabilities,
+so N distinct 4 KiB inputs cost what N capsules of the image cost to prove.
+The run uses a throwaway enroll key and no proof cache, in a temporary
+directory it removes, and prints the totals of the enroll tool, with the
+machine they came from. 170 is the size of the x86_64 capsule set; the
+aarch64 esp-capsules build proves 6.
+
+Exit 0 when every slot is proved and the root verifies, else 1."""
+
+import argparse
+import os
+import platform
+import secrets
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TOOL_DIR = ROOT / "nonos-stark-enroll"
+
+
+def built_tool():
+    """The release enroll tool, built for this host when it is not there."""
+    subprocess.run(["cargo", "build", "--release", "--quiet"], cwd=TOOL_DIR, check=True)
+    for p in sorted((TOOL_DIR / "target").glob("**/release/nonos-stark-enroll")):
+        if p.is_file() and os.access(p, os.X_OK):
+            return p
+    sys.exit("nonos-proving-bench: no release nonos-stark-enroll after the build")
+
+
+def machine():
+    """The host the figures belong to: system, CPU type, cores, memory."""
+    mem = ""
+    if hasattr(os, "sysconf") and "SC_PHYS_PAGES" in os.sysconf_names:
+        mem = f", {os.sysconf('SC_PHYS_PAGES') * os.sysconf('SC_PAGE_SIZE') >> 30} GiB"
+    return f"{platform.system()} {platform.machine()}, {os.cpu_count()} cores{mem}"
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--slots", type=int, default=170, help="capsule slots to prove")
+    ap.add_argument("--tool", type=Path, help="a built nonos-stark-enroll; built when absent")
+    ap.add_argument("--jobs", type=int, help="NONOS_JOBS for the run; the tool picks when absent")
+    a = ap.parse_args()
+    if a.slots < 1:
+        sys.exit("nonos-proving-bench: --slots must be at least 1")
+    tool = a.tool or built_tool()
+    with tempfile.TemporaryDirectory(prefix="nonos-proving-bench-") as d:
+        d = Path(d)
+        key = d / "enroll_key.bin"
+        key.write_bytes(secrets.token_bytes(32))
+        key.chmod(0o600)
+        specs = []
+        for i in range(a.slots):
+            b = d / f"capsule{i}"
+            b.write_bytes(secrets.token_bytes(4096))
+            specs.append(f"0x1:{b}:{d / f'capsule{i}.att'}")
+        env = {k: v for k, v in os.environ.items() if k != "NONOS_PROOF_CACHE"}
+        env["NONOS_ENROLL_KEY"] = str(key)
+        if a.jobs:
+            env["NONOS_JOBS"] = str(a.jobs)
+        root = d / "root.bin"
+        run = subprocess.run([str(tool), "capsules", str(root), *specs], cwd=d, env=env,
+                             capture_output=True, text=True)
+        totals = [ln for ln in run.stderr.splitlines() + run.stdout.splitlines()
+                  if ln.startswith("proofs:")]
+        print(f"machine: {machine()}")
+        print(*totals, sep="\n")
+        if run.returncode != 0:
+            sys.stderr.write(run.stderr[-2000:])
+            return 1
+        check = subprocess.run([str(tool), "verify", str(root), *specs], cwd=d, env=env,
+                               capture_output=True, text=True)
+        print("root verifies" if check.returncode == 0 else "root does not verify")
+        return check.returncode and 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
