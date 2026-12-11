@@ -18,6 +18,20 @@ nonos-drive-pack models/ target/models.img --role models --sha256 --serial 1
 
 The tool prints the entry count, data bytes, chunk count and image size.
 
+## Boot with a drive
+
+`nix run .#qemu` attaches a packages drive, a models drive, or both,
+read-only, each on a virtio-blk device of its own:
+
+```
+nix run .#qemu -- --package-drive target/rust.img --model-drive target/models.img
+```
+
+An image whose header is not a package drive of that role is refused before
+QEMU starts (`tools/nonos_qemu/pkg_drive.py`). The kernel keeps a drive only
+once its header verifies against the release anchor, so a drive packed
+unsigned, as `nonos-drive-pack` writes it, is not mounted.
+
 ## Test
 
 ```

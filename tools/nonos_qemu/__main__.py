@@ -48,7 +48,7 @@ import subprocess
 import sys
 import time
 
-from . import disk, extra, iommu, lanes, machine, siblings, tpm
+from . import disk, extra, iommu, lanes, machine, pkg_drive, siblings, tpm
 
 TARGET = "target/qemu"
 
@@ -98,6 +98,8 @@ def args():
     ap.add_argument("--capture", metavar="PCAP",
                     help="write every frame the guest sends to this capture, and what it is sent to "
                          "PCAP-in.pcap beside it (tools/nonos-pcap-egress reads both)")
+    ap.add_argument("--package-drive", metavar="IMG", help="a packages drive image, read-only (/pkg)")
+    ap.add_argument("--model-drive", metavar="IMG", help="a models drive image, read-only (engine.tide)")
     ap.add_argument("--install-target", action="store_true", help="attach a blank NVMe disk to install to")
     ap.add_argument("--installed", action="store_true", help="boot the NVMe disk the installer wrote, alone")
     ap.add_argument("--lane", action="append", default=[], metavar="LANE",
@@ -226,6 +228,7 @@ def main():
            *machine.devices(a.net, sock, os.path.join(TARGET, "qmp.sock"), lane.swaps, forwards, screen(a), a.lab), *capture, *lane.args,
            *(machine.usb_stick(stick) if a.usb else []),
            *(machine.usb_data_disk() if a.usb_data else []),
+           *pkg_drive.args(a.package_drive, a.model_drive),
            *machine.serial(a.serial, to_file), *vnc_secret, *machine.display(a.headless, a.shown, a.vnc),
            "-no-reboot", *extra.words()]
     print(" ".join(cmd := iommu.apply(siblings.apply(cmd, lane.swaps), lane.swaps.get("iommu"))), flush=True)
