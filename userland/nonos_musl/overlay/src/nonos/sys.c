@@ -7,13 +7,13 @@
  * No NONOS meaning, refused:
  *   fork, vfork, clone without CLONE_VM, execve/execveat   ENOSYS (no fork, no exec in place)
  *   setuid/setgid and kin                                  EPERM  (no users to become)
- *   signal delivery (kill of self or others, sigsuspend,   ENOSYS (no signals reach a native process)
- *     signalfd, timer_create)
+ *   signal delivery to another thread or process,         ENOSYS (no signals reach a native process)
+ *     sigsuspend, signalfd, timer_create
  *   ptrace, mount, chroot, pivot_root, reboot, init_module ENOSYS
  *   SysV IPC, POSIX message queues                         ENOSYS
- * Recorded, never delivered: sigaction, sigprocmask and sigaltstack keep what
- * the caller set so it reads back, and no handler runs, because nothing sends
- * a signal to a native process; an alternate stack is therefore never used.
+ * A signal a thread raises at itself (raise, abort, kill of this process,
+ * tkill of this thread) the library delivers, as Linux would, with the
+ * sigaction, mask and alternate stack it keeps (sig.c).
  */
 #define _GNU_SOURCE
 #include <errno.h>
@@ -491,56 +491,20 @@ static _Noreturn void exit_group(int code)
 	for (;;) __nonos_trap(MK_EXIT, code, 0, 0, 0, 0, 0);
 }
 
+/* The end of a program a signal default action ends (sig.c). */
+hidden _Noreturn void __nonos_exit_group(int code)
+{
+	exit_group(code);
+}
+
 /* ------------------------------------------------------------ signals */
 
-static struct k_sigaction { void *handler; unsigned long flags; void *restorer; unsigned mask[2]; } actions[_NSIG];
-static volatile int sig_lock[1];
-
-static long do_rt_sigaction(int sig, const struct k_sigaction *act, struct k_sigaction *old, size_t sz)
-{
-	if (sig < 1 || sig >= _NSIG || sz != 8) return -EINVAL;
-	if (act && (sig == SIGKILL || sig == SIGSTOP)) return -EINVAL;
-	LOCK(sig_lock);
-	if (old) *old = actions[sig];
-	if (act) actions[sig] = *act;
-	UNLOCK(sig_lock);
-	return 0;
-}
-
-/* sigaltstack: checked as Linux checks it, and kept per thread. */
-static long do_sigaltstack(const stack_t *ss, stack_t *old)
-{
-	static __thread stack_t alt = { .ss_flags = SS_DISABLE };
-	if (old) *old = alt;
-	if (ss) {
-		if (ss->ss_flags & ~SS_DISABLE) return -EINVAL;
-		if (ss->ss_flags & SS_DISABLE) {
-			alt = (stack_t){ .ss_flags = SS_DISABLE };
-		} else {
-			if (ss->ss_size < MINSIGSTKSZ) return -ENOMEM;
-			alt = *ss;
-			alt.ss_flags = 0;
-		}
-	}
-	return 0;
-}
-
-static long do_rt_sigprocmask(int how, const uint64_t *set, uint64_t *old, size_t sz)
-{
-	static __thread uint64_t mask;   /* per thread, as on Linux */
-	if (sz != 8) return -EINVAL;
-	if (old) *old = mask;
-	if (set) {
-		switch (how) {
-		case SIG_BLOCK: mask |= *set; break;
-		case SIG_UNBLOCK: mask &= ~*set; break;
-		case SIG_SETMASK: mask = *set; break;
-		default: return -EINVAL;
-		}
-		mask &= ~((1ULL << (SIGKILL - 1)) | (1ULL << (SIGSTOP - 1)));
-	}
-	return 0;
-}
+struct k_sigaction;
+hidden long __nonos_sigaction(int, const struct k_sigaction *, struct k_sigaction *, size_t);
+hidden long __nonos_sigaltstack(const stack_t *, stack_t *);
+hidden long __nonos_sigprocmask(int, const uint64_t *, uint64_t *, size_t);
+hidden long __nonos_sigpending(uint64_t *, size_t);
+hidden long __nonos_raise_self(int);
 
 /* ------------------------------------------------------------ processes */
 
@@ -579,13 +543,14 @@ static long do_kill(int pid, int sig)
 		return __nonos_trap(MK_PID_ALIVE, pid, 0, 0, 0, 0, 0) == 1 ? 0 : -ESRCH;
 	}
 	if (pid <= 0) return -ENOSYS;          /* no process groups */
-	if ((uint32_t)pid == __nonos_pid) return -ENOSYS;   /* no signal to self */
+	if ((uint32_t)pid == __nonos_pid) return __nonos_raise_self(sig);   /* sig.c */
 	if (sig != SIGINT && sig != SIGTERM && sig != SIGKILL) return -ENOSYS;
 	long r = __nonos_trap(MK_KILL, pid, sig, 0, 0, 0, 0);
 	return r == -EINVAL ? -ESRCH : r;
 }
 
-/* tkill and tgkill. No signal reaches a thread on NONOS. Two that musl
+/* tkill and tgkill. No signal reaches a thread on NONOS but one it raises
+ * at itself, which sig.c delivers. Two that musl
  * threads send need none: 0, which asks whether the thread is there, and
  * SIGCANCEL, which pthread_cancel sends once it has set the thread cancel
  * flag. The flag is what cancels: the thread acts on it at its next
@@ -602,6 +567,7 @@ static long do_tkill(int tgid, int tid, int sig)
 	if (tgid != -1 && (uint32_t)tgid != __nonos_pid) return -ESRCH;
 	if (!our_thread(tid)) return -ESRCH;
 	if (sig == 0 || sig == SIGCANCEL) return 0;
+	if ((uint32_t)tid == (uint32_t)__nonos_trap(MK_GETPID, 0, 0, 0, 0, 0, 0)) return __nonos_raise_self(sig);
 	return -ENOSYS;
 }
 
@@ -762,10 +728,10 @@ static long dispatch(long n, long a, long b, long c, long d, long e, long f)
 		return done;
 	}
 	case SYS_futex:       return do_futex((void *)a, b, c, (void *)d, (void *)e, f);
-	case SYS_rt_sigaction:   return do_rt_sigaction(a, (void *)b, (void *)c, d);
-	case SYS_rt_sigprocmask: return do_rt_sigprocmask(a, (void *)b, (void *)c, d);
-	case SYS_sigaltstack:    return do_sigaltstack((const stack_t *)a, (stack_t *)b);
-	case SYS_rt_sigpending:  if (b != 8) return -EINVAL; *(uint64_t *)a = 0; return 0;
+	case SYS_rt_sigaction:   return __nonos_sigaction(a, (void *)b, (void *)c, d);
+	case SYS_rt_sigprocmask: return __nonos_sigprocmask(a, (void *)b, (void *)c, d);
+	case SYS_sigaltstack:    return __nonos_sigaltstack((const stack_t *)a, (stack_t *)b);
+	case SYS_rt_sigpending:  return __nonos_sigpending((uint64_t *)a, b);
 	case SYS_wait4:       return do_wait4(a, (void *)b, c, (void *)d);
 	case SYS_kill:        return do_kill(a, b);
 	case SYS_tkill:       return do_tkill(-1, a, b);

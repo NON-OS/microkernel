@@ -17,6 +17,8 @@ FD = "src/nonos/fd.c"
 FDH = "src/nonos/fd.h"
 PIPE = "src/nonos/pipe.c"
 TIMER = "src/nonos/timer.c"
+SIG = "src/nonos/sig.c"
+SIGC = "src/nonos/sig_calls.h"
 UNIX = "src/nonos/unix.c"
 POLL = "src/nonos/poll.c"
 LOCKS = "src/nonos/locks.c"
@@ -362,6 +364,18 @@ REVERTS = {
     ]),
     "enotdir": ("enotdir_prefix", "tests", [
         (FD, "\t\tif (file) return -ENOTDIR;\n", ""),
+    ]),
+    "sig-unblock-delivers": ("sig_pending", "tests", [
+        (SIGC, "\t\tmask &= ~UNBLOCKABLE;\n\t\tdeliver_pending();", "\t\tmask &= ~UNBLOCKABLE;"),
+    ]),
+    "sig-handler-mask": ("sig_handler_mask", "tests", [
+        (SIG, "\tif (!(a.flags & SA_NODEFER)) mask |= BIT(sig);\n", ""),
+    ]),
+    "sig-alt-stack": ("sig_alt_stack", "tests", [
+        (SIG, "if ((a.flags & SA_ONSTACK) && !(alt.ss_flags & SS_DISABLE) && !on_alt())", "if (0)"),
+    ]),
+    "sig-default-ignore": ("sig_defaults", "tests", [
+        (SIG, "\tcase SIGCHLD: case SIGCONT: case SIGURG: case SIGWINCH:\n", "\tcase SIGCONT: case SIGURG:\n"),
     ]),
     "dev-null": ("dev_null", "tests", [
         (FD, "\tif (dev) {\n\t\t/* The store has no devices", "\tif (0) {\n\t\t/* The store has no devices"),

@@ -1,8 +1,10 @@
 /*
- * NONOS delivers no signals to a native process, so no handler ever returns
- * through a signal frame and this is never reached. sigaction still names it
- * when it fills a kernel sigaction, which src/nonos/signal.c records and
- * never passes to the kernel. Reaching it would be a fault, and it faults.
+ * NONOS delivers no signal to a native process: the library calls a handler
+ * itself for a signal a thread raises at itself (src/nonos/sig.c), and the
+ * handler returns to it, so none returns through a signal frame and this is
+ * never reached. sigaction still names it when it fills a kernel sigaction,
+ * which sig.c records and never passes to the kernel. Reaching it would be a
+ * fault, and it faults.
  */
 .global __restore_rt
 .hidden __restore_rt

@@ -58,6 +58,7 @@ the code of - musl asks for Linux-numbered system calls through
 | random | CRND |
 | posix_spawn, posix_spawnp | MSPN (MkProcSpawn), with the child stdin and output by the stdio routes it sets, MPIN and MOUT for pipes (`spawn.c`) |
 | wait for a child, kill a child | MWAT, MKIL |
+| a signal a thread raises at itself (raise, abort, kill of this process, tkill of this thread) | delivered here (`sig.c`): pending while masked, delivered before the call that unmasks it returns; the handler with its mask, SA_NODEFER, SA_RESETHAND, SA_SIGINFO and SA_ONSTACK on the sigaltstack; a default that ends the program exits 128 + the signal; no signal frame is built |
 
 ## Refused, with the errno and why
 
@@ -67,7 +68,7 @@ the code of - musl asks for Linux-numbered system calls through
 | posix_spawn without ProcessSpawn | EPERM | the kernel ends a capsule that calls outside its manifest, so the library asks first (MCCK) |
 | posix_spawn with a file, socket, another child pipe or a device other than `/dev/null` as a stream | ENOTSUP | a child has stdin and one output stream; such a stream needs a relay |
 | posix_spawn into a process group or session, or a scheduling class | ENOTSUP | none exist |
-| signal delivery, kill of self, tgkill of any signal but 0 and pthread_cancel | ENOSYS | no signals reach a native process; sigaction is recorded only |
+| a signal to another thread or process, but 0 and pthread_cancel | ENOSYS | no signals reach a native process from outside it |
 | link, symlink | EPERM | the store has no links |
 | chown; chmod to a mode other than 0644 or 0444 (a file) or 0755 (a directory) | EPERM | the store keeps no owners, and of the mode STAT of a file gives back only the write bit S_IWUSR, which chmod sets (CHMOD) and stat, access and open honour |
 | setuid and kin | EPERM | there are no users to become; getuid is 1000 |

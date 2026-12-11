@@ -23,8 +23,8 @@ CF=(-DVFS_MAX_FILE=1048576UL -g -O1 -fsanitize=address,undefined -fno-sanitize-r
 # time instead of whatever the stack held (the error of sock_get, for one).
 
 build() { # SRC-OVERLAY OUT-DIR
-	"$CC" "${CF[@]}" "$1/src/nonos/fd.c" "$1/src/nonos/sock.c" "$1/src/nonos/pipe.c" "$1/src/nonos/unix.c" "$1/src/nonos/poll.c" "$1/src/nonos/spawn.c" "$1/src/nonos/locks.c" "$1/src/nonos/names.c" "$1/src/nonos/timer.c" "$here/fake.c" \
-		"$here/tests.c" -lpthread -o "$2/tests"
+	"$CC" "${CF[@]}" "$1/src/nonos/fd.c" "$1/src/nonos/sock.c" "$1/src/nonos/pipe.c" "$1/src/nonos/unix.c" "$1/src/nonos/poll.c" "$1/src/nonos/spawn.c" "$1/src/nonos/locks.c" "$1/src/nonos/names.c" "$1/src/nonos/timer.c" "$1/src/nonos/sig.c" \
+		"$1/src/signal/x86_64/__nonos_call_on_stack.s" "$here/fake.c" "$here/tests.c" "$here/sig_tests.c" -lpthread -o "$2/tests"
 	"$CC" "${CF[@]}" -D__libc_start_main=fake_libc_start_main "$1/crt/crt1.c" \
 		"$here/fake.c" "$here/crt_tests.c" -lpthread -o "$2/crt_tests"
 }
@@ -72,8 +72,8 @@ echo "== under ThreadSanitizer: the threaded tests pass, each race fix taken out
 TF=(-g -O1 -fsanitize=thread -fno-omit-frame-pointer -ftrivial-auto-var-init=pattern
     -include "$here/shim.h" -I"$here/include" -I"$here" -Werror)
 tbuild() { # SRC-OVERLAY OUT-DIR
-	"$CC" "${TF[@]}" "$1/src/nonos/fd.c" "$1/src/nonos/sock.c" "$1/src/nonos/pipe.c" "$1/src/nonos/unix.c" "$1/src/nonos/poll.c" "$1/src/nonos/spawn.c" "$1/src/nonos/locks.c" "$1/src/nonos/names.c" "$1/src/nonos/timer.c" "$here/fake.c" \
-		"$here/tests.c" -lpthread -o "$2/tests"
+	"$CC" "${TF[@]}" "$1/src/nonos/fd.c" "$1/src/nonos/sock.c" "$1/src/nonos/pipe.c" "$1/src/nonos/unix.c" "$1/src/nonos/poll.c" "$1/src/nonos/spawn.c" "$1/src/nonos/locks.c" "$1/src/nonos/names.c" "$1/src/nonos/timer.c" "$1/src/nonos/sig.c" \
+		"$1/src/signal/x86_64/__nonos_call_on_stack.s" "$here/fake.c" "$here/tests.c" "$here/sig_tests.c" -lpthread -o "$2/tests"
 }
 export TSAN_OPTIONS="halt_on_error=1 exitcode=66"
 mkdir -p "$work/tsan-now"
