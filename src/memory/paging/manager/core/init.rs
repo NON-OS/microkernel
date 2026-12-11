@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::types::PagingManager;
-use crate::arch::paging::{descriptor, read_root};
+use crate::arch::paging::read_root;
 use crate::memory::addr::PhysAddr;
 use crate::memory::paging::error::PagingResult;
 
@@ -24,12 +24,14 @@ impl PagingManager {
         if self.initialized {
             return Ok(());
         }
-        // Adopt whatever table the boot path left installed. The low bits of
-        // the root register carry an ASID or PCID rather than address, so they
-        // are masked off the same way a descriptor are.
-        self.active_page_table = Some(PhysAddr::new(descriptor::address(read_root())));
+        // Adopt whatever table the boot path left installed. read_root
+        // already masks the ASID or PCID off the register and returns the
+        // the physical base of the table. It is not an entry: on riscv64 an entry
+        // address sits at bit 10, so descriptor::address would misread it.
+        let root = read_root();
+        self.active_page_table = Some(PhysAddr::new(root));
         let mut l = crate::sys::serial::Line::new();
-        l.str(b"[VM] adopted root ").hex(descriptor::address(read_root())).end();
+        l.str(b"[VM] adopted root ").hex(root).end();
         self.initialized = true;
         self.create_kernel_address_space()?;
         Ok(())
