@@ -1136,7 +1136,9 @@
    "src/arch/aarch64/apple/aic_layout.rs",
    "src/arch/aarch64/apple/fiq_sources.rs",
    "src/arch/aarch64/apple/rtkit.rs",
+   "src/arch/aarch64/apple/rtkit_boot.rs",
    "src/arch/aarch64/apple/rtkit_endpoints.rs",
+   "src/arch/aarch64/apple/rtkit_out.rs",
    "src/arch/aarch64/apple/rtkit_system.rs",
    "userland/apple_proofs"
   ],
