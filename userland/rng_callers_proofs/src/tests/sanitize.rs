@@ -44,7 +44,9 @@ fn the_erase_passes_wipe_with_no_seeded_draw() {
     for erase in [dod_5220_erase, gutmann_erase] {
         let mut buf = [0x33u8; 64];
         rng::refuse();
-        erase(buf.as_mut_ptr(), buf.len());
+        // SAFETY: buf is the 64 bytes of this frame, readable and writable,
+        // and nothing else touches it while the pass erases it.
+        unsafe { erase(buf.as_mut_ptr(), buf.len()) };
         assert_eq!(buf, [0; 64]);
         assert_eq!((rng::draws(), rng::weak()), (0, 1));
     }
