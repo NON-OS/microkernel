@@ -1,7 +1,6 @@
 # Declarations in the extraction corpus whose body Aeneas could not translate
 # and wrote as `sorry`: named, not extracted, and no theorem over them closes.
 # The list may only shrink (tools/ratchets/proof_holes.py).
-ModArchAarch64AcpiPcct/Funs arch.aarch64.acpi.pcct.pcct
 ModArchAarch64AcpiSdevEntry/Funs arch.aarch64.acpi.sdev_entry.entry.closure_1.Insts.CoreOpsFunctionFnPairUsizeUsizeOptionSharedSliceU8.call
 ModArchCpuRandomAvailable/Funs arch.cpu_random.available.entropy_available
 ModArchCpuRandomAvailable/Funs arch.cpu_random.available.random_available

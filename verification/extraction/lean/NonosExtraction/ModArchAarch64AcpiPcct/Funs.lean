@@ -1209,34 +1209,110 @@ def arch.aarch64.acpi.pcct_subspace.subspace
     core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual
       arch.aarch64.acpi.pcct_types.Subspace residual
 
-/-- [nonos_m_arch_aarch64_acpi_pcct::arch::aarch64::acpi::pcct::pcct::{impl core::ops::function::FnOnce<(&'_ &'_ [u8],), bool> for nonos_m_arch_aarch64_acpi_pcct::arch::aarch64::acpi::pcct::pcct::closure<'_0>}::call_once]:
-    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/pcct.rs', lines 47:43-47:55 -/
-def
-  arch.aarch64.acpi.pcct.pcct.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedSliceU8Bool.call_once
-  (c : arch.aarch64.acpi.pcct.pcct.closure) (tupled_args : Slice Std.U8) :
-  Result Bool
+/-- [nonos_m_arch_aarch64_acpi_pcct::arch::aarch64::acpi::pcct::pcct]: loop body 0:
+    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/pcct.rs', lines 49:4-57:5
+    Visibility: public -/
+@[rust_loop_body]
+def arch.aarch64.acpi.pcct.pcct_loop.body
+  (t : Slice Std.U8)
+  (v : alloc.vec.Vec (Option arch.aarch64.acpi.pcct_types.Subspace))
+  (at1 : Std.Usize) (bad : Bool) :
+  Result (ControlFlow ((alloc.vec.Vec (Option
+    arch.aarch64.acpi.pcct_types.Subspace)) × Std.Usize × Bool)
+    ((alloc.vec.Vec (Option arch.aarch64.acpi.pcct_types.Subspace)) ×
+    Std.Usize × Bool))
   := do
-  ok (c >= 2#usize)
+  if bad
+  then ok (done (v, at1, true))
+  else
+    let i := Slice.len t
+    if at1 < i
+    then
+      let i1 := alloc.vec.Vec.len v
+      if i1 < arch.aarch64.acpi.pcct.MAX_SUBSPACES
+      then
+        let i2 ← at1 + 1#usize
+        let i3 := Slice.len t
+        let len ←
+          if i2 < i3
+          then
+            do
+            let i4 ← Slice.index_usize t i2
+            ok (core.convert.num.FromUsizeU8.from i4)
+          else ok 0#usize
+        if len < 2#usize
+        then ok (cont (v, at1, true))
+        else
+          let i4 ← at1 + len
+          let i5 := Slice.len t
+          if i4 > i5
+          then ok (cont (v, at1, true))
+          else
+            let s ←
+              core.slice.index.Slice.index
+                (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) t
+                { start := at1, «end» := i4 }
+            let o ← arch.aarch64.acpi.pcct_subspace.subspace s
+            let v1 ← alloc.vec.Vec.push v o
+            ok (cont (v1, i4, false))
+      else ok (done (v, at1, false))
+    else ok (done (v, at1, false))
 
-/-- Trait implementation: [nonos_m_arch_aarch64_acpi_pcct::arch::aarch64::acpi::pcct::pcct::{impl core::ops::function::FnOnce<(&'_ &'_ [u8],), bool> for nonos_m_arch_aarch64_acpi_pcct::arch::aarch64::acpi::pcct::pcct::closure<'_0>}]
-    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/pcct.rs', lines 47:43-47:55 -/
-@[reducible]
-def
-  arch.aarch64.acpi.pcct.pcct.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedSliceU8Bool
-  : core.ops.function.FnOnce arch.aarch64.acpi.pcct.pcct.closure (Slice Std.U8)
-  Bool := {
-  call_once :=
-    arch.aarch64.acpi.pcct.pcct.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedSliceU8Bool.call_once
-}
+/-- [nonos_m_arch_aarch64_acpi_pcct::arch::aarch64::acpi::pcct::pcct]: loop 0:
+    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/pcct.rs', lines 49:4-57:5
+    Visibility: public -/
+@[rust_loop]
+def arch.aarch64.acpi.pcct.pcct_loop
+  (t : Slice Std.U8)
+  (v : alloc.vec.Vec (Option arch.aarch64.acpi.pcct_types.Subspace))
+  (at1 : Std.Usize) (bad : Bool) :
+  Result ((alloc.vec.Vec (Option arch.aarch64.acpi.pcct_types.Subspace)) ×
+    Std.Usize × Bool)
+  := do
+  loop
+    (fun (v1, at2, bad1) => arch.aarch64.acpi.pcct.pcct_loop.body t v1 at2
+      bad1)
+    (v, at1, bad)
 
 /-- [nonos_m_arch_aarch64_acpi_pcct::arch::aarch64::acpi::pcct::pcct]:
-    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/pcct.rs', lines 40:0-52:1
+    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/pcct.rs', lines 40:0-62:1
     Visibility: public -/
 def arch.aarch64.acpi.pcct.pcct
   (t : Slice Std.U8) :
   Result (core.result.Result arch.aarch64.acpi.pcct.Pcct
     arch.aarch64.acpi.sdt.TableError)
   := do
-  sorry
+  let r ←
+    arch.aarch64.acpi.sdt.table t
+      (Array.make 4#usize [ 80#u8, 67#u8, 67#u8, 84#u8 ])
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let o ← arch.aarch64.acpi.le.u32_at val 36#usize
+    let r1 ←
+      core.option.Option.ok_or o arch.aarch64.acpi.sdt.TableError.Short
+    let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+    match cf1 with
+    | core.ops.control_flow.ControlFlow.Continue val1 =>
+      let i ← lift (val1 &&& 1#u32)
+      let (v, at1, bad) ←
+        arch.aarch64.acpi.pcct.pcct_loop val (alloc.vec.Vec.new (Option
+          arch.aarch64.acpi.pcct_types.Subspace))
+          arch.aarch64.acpi.pcct.SUBSPACES_AT false
+      if bad
+      then
+        ok (core.result.Result.Err (arch.aarch64.acpi.sdt.TableError.Structure
+          at1))
+      else
+        ok (core.result.Result.Ok
+          { interrupt_completion := (i != 0#u32), subspaces := v })
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+        arch.aarch64.acpi.pcct.Pcct (core.convert.FromSame
+        arch.aarch64.acpi.sdt.TableError) residual
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+      arch.aarch64.acpi.pcct.Pcct (core.convert.FromSame
+      arch.aarch64.acpi.sdt.TableError) residual
 
 end nonos_m_arch_aarch64_acpi_pcct

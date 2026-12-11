@@ -77,9 +77,4 @@ inductive arch.aarch64.acpi.sdt.TableError where
 @[reducible]
 def arch.aarch64.acpi.pcct_subspace.subspace.closure := Slice Std.U8
 
-/-- [nonos_m_arch_aarch64_acpi_pcct::arch::aarch64::acpi::pcct::pcct::closure]
-    Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/pcct.rs', lines 47:43-47:55 -/
-@[reducible]
-def arch.aarch64.acpi.pcct.pcct.closure := Std.Usize
-
 end nonos_m_arch_aarch64_acpi_pcct

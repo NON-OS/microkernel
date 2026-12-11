@@ -42,11 +42,21 @@ pub fn pcct(t: &[u8]) -> Result<Pcct, TableError> {
     let flags = u32_at(t, 36).ok_or(TableError::Short)?;
     let mut out = Pcct { interrupt_completion: flags & 1 != 0, subspaces: Vec::new() };
     let mut at = SUBSPACES_AT;
-    while at < t.len() && out.subspaces.len() < MAX_SUBSPACES {
-        let len = usize::from(*t.get(at + 1).ok_or(TableError::Structure(at))?);
-        let s = t.get(at..at + len).filter(|_| len >= 2).ok_or(TableError::Structure(at))?;
-        out.subspaces.push(subspace(s));
-        at += len;
+    // Bounds checked by hand and a flag in place of an early return: neither
+    // `?` nor `return` inside the loop is in the fragment the extraction
+    // translates. A missing length byte reads as length 0, refused below.
+    let mut bad = false;
+    while !bad && at < t.len() && out.subspaces.len() < MAX_SUBSPACES {
+        let len = if at + 1 < t.len() { usize::from(t[at + 1]) } else { 0 };
+        if len < 2 || at + len > t.len() {
+            bad = true;
+        } else {
+            out.subspaces.push(subspace(&t[at..at + len]));
+            at += len;
+        }
+    }
+    if bad {
+        return Err(TableError::Structure(at));
     }
     Ok(out)
 }
