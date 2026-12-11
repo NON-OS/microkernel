@@ -23,6 +23,9 @@ CAPSULE_REQUIRED_CAPS    := 0x1B8018
 # serial_debug_cap(), so the lines of the driver reach the console there
 # and nowhere else.
 CAPSULE_OPTIONAL_CAPS    := 0x100
+# NONOS_DMA_ESCAPE_PROBE=1 builds the out-of-map DMA probe (src/escape.rs)
+# for the IOMMU lane; never set for a shipping image.
+CAPSULE_CARGO_FEATURES   := $(if $(NONOS_DMA_ESCAPE_PROBE),dma-escape-probe,)
 CAPSULE_KERNEL_MIRROR    := src/hardware/virtio_rng_capsule
 
 CAPSULE_IPC_PEERS        := app.browser app.terminal net.dns net.sockets power tool.tokei vfs_pool

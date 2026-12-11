@@ -22,6 +22,7 @@ extern crate alloc;
 mod clock;
 mod constants;
 mod discover;
+mod escape;
 mod fill;
 mod init;
 mod protocol;
@@ -36,7 +37,7 @@ use nonos_libc::{bring_up, heap_init, mk_exit, EXIT_ABSENT, EXIT_GAVE_UP};
 
 /// # Safety
 ///
-/// The capsule's entry point: the kernel calls it once, on a fresh stack,
+/// The entry point of the capsule: the kernel calls it once, on a fresh stack,
 /// and nothing else may.
 #[no_mangle]
 pub unsafe extern "C" fn _start() -> ! {
@@ -67,5 +68,7 @@ pub unsafe extern "C" fn _start() -> ! {
         let _ = driver.quiesce();
         mk_exit(if filled.is_ok() { 4 } else { 3 });
     }
+    #[cfg(feature = "dma-escape-probe")]
+    escape::run(&mut driver);
     server::run(&mut driver);
 }

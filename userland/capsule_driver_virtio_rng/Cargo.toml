@@ -18,6 +18,10 @@ description = "NONOS userland virtio-rng driver capsule"
 name = "driver_virtio_rng"
 path = "src/main.rs"
 
+[features]
+# A test image only: one device write posted outside every grant (src/escape.rs).
+dma-escape-probe = []
+
 [dependencies]
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nonos_virtio = { path = "../nonos_virtio" }
