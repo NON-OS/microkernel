@@ -45,6 +45,9 @@ def test_gas_end_to_end(v):
 
 
 def test_it_releases_no_funds(v):
+    """The funds gate follows from the provable bits of the point, 80, below the
+    100 the release requires; nothing can switch it."""
+    assert v.PROVABLE_BITS() == 80 and v.FUNDS_THRESHOLD_BITS() == 100
     assert v.RELEASES_FUNDS() is False
 
 

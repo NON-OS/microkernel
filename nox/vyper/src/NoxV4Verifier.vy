@@ -15,8 +15,9 @@
         proof it refuses.
         The attestation point is 80 provable bits, below the 100 the release
         requires of anything that releases funds (SC-7, SC-9). So
-        `RELEASES_FUNDS` is False, and no NOX contract may move funds on
-        its answer. No owner, no state, nothing to change.
+        `RELEASES_FUNDS`, which follows from `PROVABLE_BITS` and
+        `FUNDS_THRESHOLD_BITS`, is False, and no NOX contract may move funds
+        on its answer. No owner, no state, nothing to change.
 """
 
 import v4_header
@@ -27,7 +28,15 @@ import v4_compose
 import v4_deep
 from . import INoxV4Openings
 
-RELEASES_FUNDS: public(constant(bool)) = False
+# The provable soundness of the attestation point this verifier checks
+# (nox_verify v4 PARAMS.md section 3; docs/security/kernel-profile-v2.md),
+# and the least at which any answer may move funds (SC-7). Funds follow from
+# the two, not from a switch anyone holds: a verifier of a point at 100
+# provable bits or more releases funds from its deployment, and this one,
+# at 80, never does.
+PROVABLE_BITS: public(constant(uint256)) = 80
+FUNDS_THRESHOLD_BITS: public(constant(uint256)) = 100
+RELEASES_FUNDS: public(constant(bool)) = PROVABLE_BITS >= FUNDS_THRESHOLD_BITS
 ATTEST_PARAMS: constant(bytes32) = 0xca819110ed337eeeb9dfa3282d9c0a6c37e5e6eabb45170c2158be0c12117f89
 # keccak256 of NoxV4Openings' runtime code under the pinned compiler
 # (compiler.lock); `tests/test_v4_verifier.py` recompiles it and compares.
