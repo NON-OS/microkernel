@@ -21,12 +21,12 @@ import sys
 from nonos_qwen_tier.pins import pins
 
 from .plan import argv, missing
-from . import compare, fit, llama, prov
+from . import compare, energy, fit, llama, prov
 from .copies import copy_table
 from .draft import draft_table
 from .memo import memo_table
 from .train import train_table
-from .speed import speed_table
+from .speed import SPEED, speed_table
 from .summary import table, twice
 from .table import MEMORY, ROOT, classes, files
 
@@ -34,7 +34,11 @@ from .table import MEMORY, ROOT, classes, files
 def boot(name, args, serial):
     """One boot of a class: the launcher rc and the text of the serial log."""
     print(f"nonos_tide_ladder: class {name}: nix run .#qemu -- {' '.join(args)}", flush=True)
+    watch = energy.Watch(serial, energy.packages())
+    watch.start()
     rc = subprocess.call(["nix", "run", ".#qemu", "--", *args], cwd=ROOT)
+    watch.stop()
+    energy.keep(serial + ".watts.json", energy.per_run(watch, SPEED))
     text = open(serial, errors="replace").read() if os.path.exists(serial) else ""
     return rc, text
 
@@ -106,11 +110,12 @@ def against_llama(a, ladder, pinned, set_files):
     serial logs under --out set beside it."""
     found = [r for c in ladder for r in llama.run(c, pinned, set_files, a.models,
                                                   a.llama_bench, a.smp, a.reps, a.out)]
-    serials = {}
+    serials, watts = {}, {}
     for c in ladder:
         path = os.path.join(a.out, c[0], "serial.log")
         serials[c[0]] = open(path, errors="replace").read() if os.path.exists(path) else ""
-    text = compare.table(serials, found)
+        watts.update(energy.kept(path + ".watts.json"))
+    text = compare.table(serials, found, watts)
     with open(os.path.join(a.out, "compare.md"), "w") as f:
         f.write(prov.here(ROOT, sys.argv[1:]) + text)
     print(text, end="")

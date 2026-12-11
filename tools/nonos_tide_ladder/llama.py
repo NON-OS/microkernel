@@ -13,7 +13,6 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""The class lines of the gate from the serial log of each class, as a table."""
 """llama.cpp on the same machine and the same files as the boots of the ladder:
 llama-bench pp512 and tg128 for each class member, with the class
 memory as a hard cap (`cap`) and the boots' thread count. The llama-bench given is built by the caller at the
@@ -23,7 +22,9 @@ JSON names that commit and the CPU, and both go into the table."""
 import json
 import os
 import subprocess
+import time
 
+from . import energy
 from .cap import capped, scope_works
 from .table import MEMORY, ROOT
 
@@ -56,7 +57,7 @@ def parse(text):
 
 
 def run(cls, pinned, set_files, models_dir, bench, threads, reps, out, scope=None):
-    """[(class, tier, result or error, cap)] for every member of `cls` but
+    """[(class, tier, result or error, cap, watts)] for every member of `cls` but
     its drafts, which propose for the others and are not compared alone, each
     run JSON and stderr kept under OUT/<class>/llama-<tier>.*"""
     name, _, _, members = cls
@@ -69,14 +70,19 @@ def run(cls, pinned, set_files, models_dir, bench, threads, reps, out, scope=Non
         plain = command(bench, model_path(tier, pinned, set_files, models_dir), threads, reps)
         argv, preexec, cap = capped(plain, MEMORY[name], scope)
         print(f"nonos_tide_ladder: llama.cpp {name} {tier} ({cap}): {' '.join(argv)}", flush=True)
+        pkgs = energy.packages()
+        t0, e0 = time.monotonic(), energy.read(pkgs)
         p = subprocess.run(argv, capture_output=True, text=True, preexec_fn=preexec)
+        t1, e1 = time.monotonic(), energy.read(pkgs)
+        # The whole run mean power, its loading and warm-up included.
+        w = round(energy.joules(pkgs, e0, e1) / (t1 - t0), 1) if e0 and e1 and t1 > t0 else None
         base = os.path.join(out, name, f"llama-{tier}")
         with open(base + ".json", "w") as f:
             f.write(p.stdout)
         with open(base + ".err", "w") as f:
             f.write(p.stderr)
         try:
-            found.append((name, tier, parse(p.stdout), cap))
+            found.append((name, tier, parse(p.stdout), cap, w))
         except (ValueError, KeyError, StopIteration):
-            found.append((name, tier, f"rc {p.returncode}, see {base}.err", cap))
+            found.append((name, tier, f"rc {p.returncode}, see {base}.err", cap, w))
     return found

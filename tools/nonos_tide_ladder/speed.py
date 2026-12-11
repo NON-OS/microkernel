@@ -13,7 +13,6 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""The class lines of the gate from the serial log of each class, as a table."""
 """The timed runs of the gate (`[TIDE-SPEED]`, capsule_tide gate_speed.rs):
 each member alone, a 512-token prompt then 128 decoded tokens, as
 llama-bench pp512 and tg128 measure them."""

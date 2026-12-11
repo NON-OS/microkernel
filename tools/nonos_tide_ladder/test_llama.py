@@ -84,11 +84,13 @@ class Llama(unittest.TestCase):
         serial = ("[TIDE-SPEED] class 8g coder-7b: prompt 512 tokens, first token 1800 ms, "
                   "284.44 tokens/s prompt; 128 tokens in 5120 ms, 25.00 tokens/s decode\n")
         scope = "systemd scope MemoryMax=8192M, swap off"
-        got = [("8g", "coder-7b", llama.parse(bench_json()), scope),
-               ("8g", "r1-qwen-7b", "rc 1, see e", scope)]
-        out = compare.table({"8g": serial}, got)
-        self.assertIn("| 8g | coder-7b | 1800 / 2050 | 284.44 / 256.00 | 25.00 / 20.00 | 1.25 |", out)
-        self.assertIn("| 8g | r1-qwen-7b | - / - | - / - | - / - | llama.cpp: rc 1, see e |", out)
+        got = [("8g", "coder-7b", llama.parse(bench_json()), scope, 80.0),
+               ("8g", "r1-qwen-7b", "rc 1, see e", scope, None)]
+        out = compare.table({"8g": serial}, got, {"8g coder-7b": 50.0})
+        self.assertIn("| 8g | coder-7b | 1800 / 2050 | 284.44 / 256.00 | 25.00 / 20.00 | 1.25 "
+                      "| 50.0 / 80.0 | 2.000 / 4.000 |", out)
+        self.assertIn("| 8g | r1-qwen-7b | - / - | - / - | - / - | llama.cpp: rc 1, see e "
+                      "| - / - | - / - |", out)
         self.assertIn("llama.cpp 00af635 on AMD EPYC 7763", out)
         self.assertIn(f"llama.cpp memory cap: {scope} (8g)", out)
 
