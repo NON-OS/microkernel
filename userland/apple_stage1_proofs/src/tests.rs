@@ -2,6 +2,7 @@
 //! The proofs, a module for each of the modules of the stage.
 
 mod adt_dart_tests;
+mod adt_dart_iommus_tests;
 mod adt_tests;
 mod boot_args_tests;
 mod fbcon_tests;

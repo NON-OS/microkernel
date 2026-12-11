@@ -19,7 +19,8 @@
 //! panic; every mapper kept is on a kept DART, below its 256 streams, with
 //! a phandle no other mapper has; and the tree of the kernel written from the
 //! machine reads back, by the finder of the kernel, as exactly the windows
-//! the stage kept, each with the phandle the stage gave it.
+//! the stage kept, each with the phandle the stage gave it; every kept
+//! the phandle of mapper resolves to the `iommus` of its own DART and stream.
 
 #![no_main]
 
@@ -31,6 +32,7 @@ use apple_stage1_proofs::arch::fdt::find::dart as kernel_dart;
 use apple_stage1_proofs::arch::fdt::parser::Fdt;
 use apple_stage1_proofs::fixture::*;
 use apple_stage1_proofs::kernel_tree::{self, Plan};
+use apple_stage1_proofs::kernel_tree_dart::iommus;
 use apple_stage1_proofs::machine;
 use libfuzzer_sys::fuzz_target;
 
@@ -83,6 +85,8 @@ fuzz_target!(|data: &[u8]| {
         assert!(mp.dart < darts.count && u32::from(mp.stream) < STREAMS && mp.phandle != 0);
         let earlier = darts.mappers[..i].iter().flatten();
         assert!(earlier.clone().all(|e| e.phandle != mp.phandle), "a mapper phandle twice");
+        let want = [PHANDLE_BASE + mp.dart as u32, u32::from(mp.stream)];
+        assert_eq!(iommus(&m.darts, mp.phandle), Some(want), "a mapper resolves to its DART");
     }
     let (mut out, mut strings) = (vec![0u8; 65536], vec![0u8; 4096]);
     let Ok(len) = kernel_tree::write(&m, &PLAN, &mut out, &mut strings) else { return };

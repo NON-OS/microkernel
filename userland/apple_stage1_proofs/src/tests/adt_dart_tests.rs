@@ -14,7 +14,7 @@ use crate::machine;
 
 const PLAN: Plan = Plan { reserved: (0x100_0000_0000, 0x40_0000), spin_table: 0x100_0010_0000 };
 
-fn mapper(name: &str, phandle: u32, stream: u32) -> N {
+pub(crate) fn mapper(name: &str, phandle: u32, stream: u32) -> N {
     let props = vec![
         ("compatible", strs(&["iommu-mapper"])),
         ("AAPL,phandle", u32v(phandle)),
@@ -24,20 +24,20 @@ fn mapper(name: &str, phandle: u32, stream: u32) -> N {
 }
 
 /// A DART at child address `at`, one window of `windows` each 0x4000 long.
-fn dart(name: &str, at: u64, windows: usize, mappers: Vec<N>) -> N {
+pub(crate) fn dart(name: &str, at: u64, windows: usize, mappers: Vec<N>) -> N {
     let reg: Vec<u64> = (0..windows as u64).flat_map(|i| [at + i * 0x4000, 0x4000]).collect();
     let props =
         vec![("compatible", strs(&["dart,t8110"])), ("reg", u64s(&reg)), ("vm-base", u32v(0))];
     node(name, props, mappers)
 }
 
-fn adt_with(darts: Vec<N>) -> Vec<u8> {
+pub(crate) fn adt_with(darts: Vec<N>) -> Vec<u8> {
     let mut t = m5_tree();
     at(&mut t, &["arm-io"]).children.extend(darts);
     bytes(&t)
 }
 
-fn two() -> Vec<N> {
+pub(crate) fn two() -> Vec<N> {
     vec![
         dart("dart-usb0", 0x0_8f00_0000, 1, vec![mapper("mapper-usb0", 0x50, 1)]),
         dart(

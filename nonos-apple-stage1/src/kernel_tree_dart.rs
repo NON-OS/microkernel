@@ -20,8 +20,14 @@
 //! names it by. No `dma-coherent` is written: the ADT carries none, and
 //! the kernel treats the table of a t8110 walk as coherent by the driver rule
 //! (Linux apple-dart.c sets `coherent_walk` for every DART).
+//!
+//! A device the stage copies names its DART as `iommus = <&dart stream>`,
+//! resolved from the ADT `iommu-parent` through the mappers. A device
+//! whose mapper is not found, or sits on a DART left out, gets no
+//! `iommus`: the caller leaves the device out, so no DMA master is ever
+//! described without the DART in front of it.
 
-use crate::adt_dart::{Darts, PHANDLE_BASE};
+use crate::adt_dart::{DartError, Darts, PHANDLE_BASE};
 use crate::fdt_write::{FdtWriteError, FdtWriter};
 use crate::kernel_tree::{reg2, Name};
 
@@ -35,4 +41,28 @@ pub fn write(w: &mut FdtWriter<'_>, darts: &Darts) -> Result<(), FdtWriteError> 
         w.end_node()?;
     }
     Ok(())
+}
+
+/// The `iommus` cells for a device whose ADT `iommu-parent` is `parent`:
+/// the kernel tree phandle of its DART and its stream. None when the
+/// DARTs were refused or no kept mapper has that phandle.
+// Called by the writer of each DMA device; the tree copies no such device until
+// the kernel has a driver for it.
+#[allow(dead_code)]
+pub fn iommus(darts: &Result<Darts, DartError>, parent: u32) -> Option<[u32; 2]> {
+    let (dart, stream) = darts.as_ref().ok()?.resolve(parent)?;
+    let dart = u32::try_from(dart).ok()?;
+    Some([PHANDLE_BASE.checked_add(dart)?, u32::from(stream)])
+}
+
+/// Write a device `iommus`, or refuse it with `None` (see `iommus`).
+#[allow(dead_code)]
+pub fn write_iommus(
+    w: &mut FdtWriter<'_>,
+    darts: &Result<Darts, DartError>,
+    parent: u32,
+) -> Result<Option<()>, FdtWriteError> {
+    let Some(cells) = iommus(darts, parent) else { return Ok(None) };
+    w.prop_cells("iommus", &cells)?;
+    Ok(Some(()))
 }
