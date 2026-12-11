@@ -12,7 +12,7 @@
 
 use core::sync::atomic::{AtomicU32, Ordering};
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 pub(super) use super::reply::WIFI_HDR;
 use super::reply::{answer, header};
@@ -48,14 +48,7 @@ pub(super) fn call(
     let mut req = [0u8; WIFI_HDR + BODY_MAX];
     req[..WIFI_HDR].copy_from_slice(&header(op, rid));
     req[WIFI_HDR..WIFI_HDR + body.len()].copy_from_slice(body);
-    let n = mk_ipc_call_timeout(
-        port as u64,
-        req.as_ptr(),
-        WIFI_HDR + body.len(),
-        resp.as_mut_ptr(),
-        resp.len(),
-        timeout_ms,
-    );
+    let n = ipc_call(port as u64, &req[..(WIFI_HDR + body.len())], &mut resp[..], timeout_ms);
     wipe(&mut req);
     answer(resp, n, op, rid)
 }
