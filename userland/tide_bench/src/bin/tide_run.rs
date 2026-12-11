@@ -13,18 +13,20 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! tide-run MODEL TOKENS N [THREADS [CLASS]]: prefills the comma-separated
-//! prompt token ids, decodes N tokens greedily on the CPU class named (the
-//! best this CPU runs by default), and prints them with the time each phase
-//! took.
+//! tide-run MODEL TOKENS N [THREADS [CLASS [streamed]]]: prefills the
+//! comma-separated prompt token ids, decodes N tokens greedily on the CPU
+//! class named (the best this CPU runs by default; "best" names it too),
+//! the model in memory or, with "streamed", riding the tide, and prints
+//! them with the time each phase took.
 
 use std::path::Path;
 use std::time::Instant;
-use tide_bench::{class_named, Loaded, Threads};
+use tide_bench::{class_named, Loaded, Streamed, Threads};
 use tide_engine::forward::{forward, logits, Ctx, Row};
 use tide_engine::kv::KvCache;
-use tide_engine::model::Resident;
+use tide_engine::model::{Config, Resident};
 use tide_engine::sample::{sample, Sampling};
+use tide_engine::tide::{wave, Hooks, Tide};
 
 fn fail(why: String) -> ! {
     eprintln!("tide-run: {why}");
@@ -35,13 +37,32 @@ fn number<T: std::str::FromStr>(what: &str, text: &str) -> T {
     text.trim().parse().unwrap_or_else(|_| fail(format!("{what}: not a number: {text}")))
 }
 
+/// The greedy tokens after `prompt`, `step(rows, tokens)` giving the last
+/// row logits; and the prefill and the times of the decode.
+fn generate(
+    prompt: &[u32],
+    n: usize,
+    mut step: impl FnMut(&[Row], &[u32]) -> Vec<f32>,
+) -> (Vec<u32>, f64, f64) {
+    let t0 = Instant::now();
+    let rows: Vec<Row> = (0..prompt.len()).map(|pos| Row { slot: 0, pos }).collect();
+    let mut token = sample(&step(&rows, prompt), &Sampling::GREEDY, prompt.len() as u64);
+    let prefill = t0.elapsed().as_secs_f64();
+    let t1 = Instant::now();
+    let mut out = vec![token];
+    for pos in prompt.len()..prompt.len() + n - 1 {
+        token = sample(&step(&[Row { slot: 0, pos }], &[token]), &Sampling::GREEDY, pos as u64 + 1);
+        out.push(token);
+    }
+    (out, prefill, t1.elapsed().as_secs_f64())
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 4 {
-        eprintln!("usage: tide-run MODEL TOKENS N [THREADS [CLASS]]");
+        eprintln!("usage: tide-run MODEL TOKENS N [THREADS [CLASS [streamed]]]");
         std::process::exit(2);
     }
-    let m = Loaded::open(Path::new(&args[1])).unwrap_or_else(|e| fail(e));
     let prompt: Vec<u32> = args[2].split(',').map(|t| number("token", t)).collect();
     let n: usize = number("count", &args[3]);
     let threads =
@@ -49,41 +70,48 @@ fn main() {
     if prompt.is_empty() || n == 0 {
         fail("an empty prompt or a count of 0".into());
     }
-    let kernels = match args.get(5) {
-        None => tide_bench::best(),
+    let kernels = match args.get(5).map(String::as_str) {
+        None | Some("best") => tide_bench::best(),
         Some(name) => class_named(name)
             .and_then(tide_bench::table)
             .unwrap_or_else(|| fail(format!("{name}: no such class on this CPU"))),
     };
-    let store = Resident { file: &m.file };
-    let cx = Ctx { pool: &threads, kernels, store: &store, cfg: &m.cfg, refs: &m.refs };
-    let mut kvs = [KvCache::f16(&m.cfg)];
-
-    let t0 = Instant::now();
-    let rows: Vec<Row> = (0..prompt.len()).map(|pos| Row { slot: 0, pos }).collect();
-    let h = forward(cx, &rows, &prompt, &mut kvs);
-    let last = &h[(prompt.len() - 1) * m.cfg.n_embd..];
-    let mut token = sample(&logits(cx, last), &Sampling::GREEDY, prompt.len() as u64);
-    let prefill = t0.elapsed();
-
-    let t1 = Instant::now();
-    let mut out = vec![token];
-    for pos in prompt.len()..prompt.len() + n - 1 {
-        let h = forward(cx, &[Row { slot: 0, pos }], &[token], &mut kvs);
-        token = sample(&logits(cx, &h), &Sampling::GREEDY, pos as u64 + 1);
-        out.push(token);
-    }
-    let decode = t1.elapsed();
+    let path = Path::new(&args[1]);
+    let last = |cfg: &Config, h: Vec<f32>| h[h.len() - cfg.n_embd..].to_vec();
+    let (out, prefill, decode) = if args.get(6).map(String::as_str) == Some("streamed") {
+        let (cfg, refs, plan, mut io) = Streamed::open(path).unwrap_or_else(|e| fail(e));
+        let t = Tide {
+            pool: &threads,
+            kernels,
+            cfg: &cfg,
+            refs: &refs,
+            plan: &plan,
+            hooks: Hooks::default(),
+        };
+        let mut kvs = [KvCache::f16(&cfg)];
+        generate(&prompt, n, |rows, tokens| {
+            wave(&t, &mut io, rows, tokens, &mut kvs, &[rows.len() - 1])
+                .unwrap_or_else(|e| fail(format!("{e:?}")))
+        })
+    } else {
+        let m = Loaded::open(path).unwrap_or_else(|e| fail(e));
+        let store = Resident { file: &m.file };
+        let cx = Ctx { pool: &threads, kernels, store: &store, cfg: &m.cfg, refs: &m.refs };
+        let mut kvs = [KvCache::f16(&m.cfg)];
+        generate(&prompt, n, |rows, tokens| {
+            logits(cx, &last(&m.cfg, forward(cx, rows, tokens, &mut kvs)))
+        })
+    };
     let ids: Vec<String> = out.iter().map(u32::to_string).collect();
     println!("out {}", ids.join(" "));
     println!("class {:?}", kernels.class);
     println!(
         "prefill {} tokens {:.3}s ({:.1} tok/s); decode {} tokens {:.3}s ({:.2} tok/s)",
         prompt.len(),
-        prefill.as_secs_f64(),
-        prompt.len() as f64 / prefill.as_secs_f64(),
+        prefill,
+        prompt.len() as f64 / prefill,
         n - 1,
-        decode.as_secs_f64(),
-        (n - 1) as f64 / decode.as_secs_f64()
+        decode,
+        (n - 1) as f64 / decode
     );
 }
