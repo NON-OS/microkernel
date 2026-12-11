@@ -126,10 +126,11 @@ theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
 
 ### E6. Members refine threadJoin and threadLeave
 
-- Module: a new `NonosExtraction/CapCoreMemberRefinement.lean` over a new
-  `ModCapabilitiesCoreMember`, the module_crate extraction of
-  `src/capabilities/core/member.rs` and `life.rs`, using the core `abs`
-  once M2 rebuilds it.
+- Module: `NonosExtraction/CapCoreMemberRefinement.lean`, over the core step
+  module, which extracts `member::join` with `Held` (modules.json `with`).
+  `join_refines` is proved there: a join that returns either leaves `Held`
+  as it was or moves `absI` by `threadJoin` (ghost base `joinBase`). `leave`
+  is next.
 - Caller: thread create and thread exit, through `capabilities::held`
   (`join` and `leave`), and spawn and the last exit (`open` and `close`).
 - `join` refines `Step.threadJoin` when the thread is `Fresh` and the
