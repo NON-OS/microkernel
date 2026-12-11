@@ -35,9 +35,9 @@ pub(super) const SETTLEMENT: [u8; 32] =
 pub(super) const JURY: [u8; 32] =
     crate::hex::hex32("71c3ebaf2053ec27c0388159b64bca14bbbbefb642839cb4fdebca4182c96842");
 
-/// NoxReleaseRegistry at 0x0165878a594ca255338adfa4d48449f69242eb8f: 8658 bytes.
+/// NoxReleaseRegistry at 0x0165878a594ca255338adfa4d48449f69242eb8f: 8921 bytes.
 pub(super) const REGISTRY: [u8; 32] =
-    crate::hex::hex32("c570d79b19361f6a7ddd5b1961ba0ecd731f50e942800ef783e94b2a3cd82489");
+    crate::hex::hex32("286bffb31d4ce268d4bb01d0c35ca03fb025e59a5f826fc7ee834c8de2dd1bc2");
 
 /// NoxProofBounty at 0xa513e6e4b8f2a923d98304ec87f64353c4d5c853: 13852 bytes.
 pub(super) const PROOFS: [u8; 32] =

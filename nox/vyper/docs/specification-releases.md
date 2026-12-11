@@ -21,7 +21,7 @@ Claim states: unclaimed, open, challenged, refuted, upheld.
 | `publish(sourceHash, recipeDigest, digest) -> bytes32` | anyone | Anchors a source and recipe with the digest the caller claims. |
 | `attest(anchorId, machineId, digest)` | machine operator | Records a rebuild to `digest`, once per machine and anchor, at most 9 attesters per claim, while the claim is open or upheld; locks one seat lock of bond for 7 days. |
 | `releaseLock(anchorId, machineId)` | anyone | After the 7 days, unless the claim is challenged, unlocks the bond of the attester. |
-| `challenge(anchorId, digest) -> bytes32` | anyone | For an open claim with attesters, pulls `juryFee + stake` and opens a jury excluding the attesters. |
+| `challenge(anchorId, digest) -> bytes32` | anyone | For an open claim with attesters, pulls `juryFee + stake` and opens a jury excluding the attesters, on the subject `keccak256(abi_encode(claimId, n))` for its n-th challenge (at most 2^32), so a claim whose jury failed can be challenged again; one jury at a time per claim. |
 | `onVerdict(juryId, outcome, failed, winners)` | jury | Applies the verdict, below. |
 | `withdrawCredit(to)` | credit holder | Sends all of the credit of the caller. |
 
@@ -32,7 +32,8 @@ it, and every attester with bond left is slashed for the challenger. A
 failed jury reopens the claim. The table in `economics.md` gives where the
 fee and stake go.
 
-Views: `reproduced`, `claimOf`, and the getters of the state above.
+Views: `reproduced`, `claimOf`, `challenges` (challenges opened per
+claim), and the getters of the state above.
 
 Events: `Anchored`, `Attested`, `LockReleased`, `Challenged`, `Upheld`,
 `Refuted`, `ChallengeFailed`, `AttesterSlashed`, `AttesterGone`,

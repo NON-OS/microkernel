@@ -66,7 +66,13 @@ def challenge(anchorId: bytes32, digest: bytes32) -> bytes32:
     assert len(c.attesters) != 0, "no attesters"
     fee: uint256 = registry_state.juryFee
     s: uint256 = registry_state.stake
-    jid: bytes32 = extcall registry_state.jury.open(registry_state.SUBJECT_RELEASE, cid, c.attesters)
+    # One jury at a time per claim: an open one leaves the claim CHALLENGED,
+    # which the state check above refuses.
+    n: uint256 = registry_state.challenges[cid]
+    assert n < registry_state.MAX_CHALLENGES, "too many challenges"
+    registry_state.challenges[cid] = n + 1
+    jid: bytes32 = extcall registry_state.jury.open(registry_state.SUBJECT_RELEASE,
+                                                    keccak256(abi_encode(cid, n)), c.attesters)
     registry_state.claims[cid].state = registry_state.CHALLENGED
     registry_state.claims[cid].challenger = msg.sender
     registry_state.claims[cid].fee = fee
