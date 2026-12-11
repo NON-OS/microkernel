@@ -41,4 +41,9 @@ impl Fit {
 
 /// The fits pinned so far. A row is added when tide-fit has run on the
 /// pinned file of its tier, with the digest and length it printed.
-pub static FITS: &[Fit] = &[];
+pub static FITS: &[Fit] = &[Fit {
+    tier: "qwen3-30b-a3b",
+    budget_mib: 4096,
+    bytes: 814,
+    sha256: "7c3f03134d09d364e4acd6dd217791df50578e85e14b3ed610af7922979afe34",
+}];
