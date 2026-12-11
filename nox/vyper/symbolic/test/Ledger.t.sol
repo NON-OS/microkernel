@@ -77,6 +77,16 @@ contract LedgerSymbolic {
         }
     }
 
+    /// Control, not a claim: the work part reaches 1.5 wei over half the fee
+    /// (amount 30), so a bound of 1.4 is false. tools/run_halmos.sh requires
+    /// a counterexample here from the solver command the wide checks use.
+    function control_split_work_bound(uint256 amount) public view {
+        (uint256 fee, uint256 work,,) = ledger.split(amount);
+        unchecked {
+            assert(10 * work <= 5 * fee + 14);
+        }
+    }
+
     /// The bytecode computes exactly the parts Fee.lean defines (parts,
     /// feeOf), so every bound Lean proves of them holds of the bytecode.
     function check_split_is_lean_parts(uint256 amount) public view {

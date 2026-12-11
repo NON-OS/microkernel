@@ -4,9 +4,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # The halmos checks of the compiled bytecode that finish within seconds on
-# halmos 0.3.3 default solver. Each must PASS; anything else fails. The
-# split bounds and the slash coverage checks need bitwuzla and minutes to
-# hours, and are run by hand (README, "Symbolic checks").
+# halmos 0.3.3. Each must PASS; anything else fails. Most run on the
+# default solver. The split bounds and the two-staker slash coverage check
+# multiply and divide 256-bit words and run under tools/halmos_solver.sh,
+# as do two controls: false claims the same solver command must not prove.
+# The three-staker slash coverage check has no recorded pass on any solver
+# and is run by hand (docs/verification.md).
 #
 #   tools/run_halmos.sh   (from nox/vyper; halmos, forge on PATH)
 set -euo pipefail
@@ -41,5 +44,28 @@ for c in "${shares[@]}"; do
   grep -q "\[PASS\]" <<<"$line" || fail=1
   grep -q "loop unrolling bound" <<<"$out" && { echo "$c: not fully explored"; fail=1; }
 done
-[ "$fail" -eq 0 ] && echo "halmos: all $(( ${#checks[@]} + 2 + ${#shares[@]} )) checks passed"
+solver="$(cd ../tools && pwd)/halmos_solver.sh"
+wide=(check_split_team check_split_creators check_split_work check_slash_two_covered)
+for c in "${wide[@]}"; do
+  out=$(halmos --function "$c" --solver-command "$solver" --solver-timeout-assertion 120000 2>&1 || true)
+  line=$(grep -E "\[(PASS|FAIL|TIMEOUT|ERROR)\]" <<<"$out" | sed 's/\x1b\[[0-9;]*m//g' || true)
+  echo "${line:-$c: no result}"
+  grep -q "\[PASS\]" <<<"$line" || fail=1
+done
+# Controls. The work part is over half the fee by up to 1.5 wei, so the
+# bound of 1.4 must be refuted with a counterexample. The strict slash
+# bound is false and must not be proved.
+out=$(halmos --function control_split_work_bound --solver-command "$solver" --solver-timeout-assertion 120000 2>&1 || true)
+line=$(grep -E "\[(PASS|FAIL|TIMEOUT|ERROR)\]" <<<"$out" | sed 's/\x1b\[[0-9;]*m//g' || true)
+echo "${line:-control_split_work_bound: no result}"
+if ! grep -q "\[FAIL\]" <<<"$line" || ! grep -q "Counterexample" <<<"$out"; then
+  echo "control_split_work_bound: a false bound was not refuted"; fail=1
+fi
+out=$(halmos --function control_slash_two_strict --solver-command "$solver" --solver-timeout-assertion 120000 2>&1 || true)
+line=$(grep -E "\[(PASS|FAIL|TIMEOUT|ERROR)\]" <<<"$out" | sed 's/\x1b\[[0-9;]*m//g' || true)
+echo "${line:-control_slash_two_strict: no result}"
+if ! grep -qE "\[(FAIL|TIMEOUT)\]" <<<"$line"; then
+  echo "control_slash_two_strict: a false bound was not left unproved"; fail=1
+fi
+[ "$fail" -eq 0 ] && echo "halmos: all $(( ${#checks[@]} + 2 + ${#shares[@]} + ${#wide[@]} )) checks passed, 2 controls held"
 exit "$fail"

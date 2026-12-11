@@ -94,20 +94,26 @@ cap, privilege, on `tests/harness/ledger_harness.vy`) and
 tools/run_halmos.sh
 ```
 
-runs the fourteen checks below on the default of the halmos solver and fails unless
-each passes; the three share checks run with `--storage-layout generic
---loop 4` and fail if a loop is left unexplored, and
-`check_first_anchor_kept` with `--storage-layout generic`.
+runs the nineteen checks below and fails unless each passes. Fifteen run
+on the default solver of halmos; the three share checks run with
+`--storage-layout generic --loop 4` and fail if a loop is left
+unexplored, and `check_first_anchor_kept` with `--storage-layout
+generic`. The three split bounds and `check_slash_two_covered` run under
+`tools/halmos_solver.sh` (below).
 
 | Check | Property | Lean |
 |---|---|---|
 | `check_split_sum` | the parts sum to a tenth of the amount | `split_sum` |
 | `check_split_is_lean_parts` | the bytecode fee and parts equal `feeOf` and `parts` for every amount | `parts`, `feeOf` |
+| `check_split_team` | the team part is 30% of the fee, under one wei short | `team_bounds` |
+| `check_split_creators` | the creators part is 20% of the fee, under one wei short | `creators_bounds` |
+| `check_split_work` | the work part is 50% of the fee, at most 1.8 wei over | `work_bounds` |
 | `check_cap_bounds` | start <= cap <= ceiling at every time | `capAt_le_ceiling` |
 | `check_cap_monotone` | the cap never falls | `capAt_mono` |
 | `check_cap_doubles` | one more year doubles the cap, up to the ceiling | `capAt_eq` |
 | `check_no_caller_changes_parameters` | no caller, through any ledger function or an unknown selector with any arguments, changes `team` or the cap schedule | `caller_irrelevant` |
 | `check_slash_two_accounted`, `check_slash_three_accounted` | after a slash with two or three stakers, every token is a bond, credit, reserve or carry | `Reward.lean` |
+| `check_slash_two_covered` | two stakers, one slashed: what the survivor may harvest is within the reserve | `Reward.pending_le_owed` |
 | `check_slash_last_burns` | slashing the last active staker credits half to the prover and burns the rest; the supply drops by exactly that (review T1) | `Reward.lean` |
 | `check_harvest_two_covered` | after the survivor harvests, what it is still owed is within the reserve | `Reward.lean`, `harvest` |
 | `check_harvest_two_accounted` | the same, every token accounted | `Reward.lean` |
@@ -121,18 +127,46 @@ cap the checks above cover; no escrow-specific halmos check is added.
 `NoxListingRegistry` has no halmos check: its rules depend on answers of
 the bond, which the stateful suite above covers with the test bond.
 
-Five checks are run by hand with bitwuzla, from `nox/vyper/symbolic`:
+### The integer solver
+
+The split bounds and the slash coverage checks multiply and divide 256-bit
+words. On the default solver of halmos each times out; bitwuzla, run by
+hand, passed the team and creators bounds and gave no result on the
+others. Read as integers the same claims are linear, or nearly so.
+`tools/halmos_solver.sh` is the solver command of these checks. halmos
+first asks about a path with multiplication and division left as unknown
+functions; that question goes to yices, as by default. When the answer
+needs them halmos asks again with both defined, and that question goes to
+z3 with its integer solver for bit-vectors (`smt.bv.solver=2`). Both
+binaries are the ones halmos 0.3.3 pins (z3 4.12.6, yices 2.6.4). The four
+checks pass in under a second each.
+
+A solver that answered unsat to everything would pass them too, so
+`tools/run_halmos.sh` also runs two controls, false claims on the same
+bytecode under the same solver command:
+
+| Control | False claim | Required |
+|---|---|---|
+| `control_split_work_bound` | the work part is at most 1.4 wei over half the fee (it reaches 1.5, as at amount 30) | `[FAIL]` with a counterexample |
+| `control_slash_two_strict` | the share of the survivor is strictly under the reserve | not proved: `[FAIL]` or `[TIMEOUT]` |
+
+On the slash harness the integer solver proves a true claim but builds no
+model for a false one: it answers unknown, which halmos prints as a
+timeout. So the second control shows the claim is not proved, and gives
+no counterexample.
+
+`check_slash_three_covered` (three stakers, one slashed, both survivors
+together within the reserve) has no recorded pass on any solver: the sum
+of two rounded shares against one rounded total is not linear. It is run
+by hand, from `nox/vyper/symbolic`:
 
 ```sh
-HALMOS_ALLOW_DOWNLOAD=1 halmos --solver bitwuzla --solver-timeout-assertion 0 --function check_split_team
+halmos --function check_slash_three_covered --solver-command ../tools/halmos_solver.sh --solver-timeout-assertion 0
 ```
 
-and likewise for `check_split_creators`, `check_split_work`,
-`check_slash_two_covered` and `check_slash_three_covered`.
-`check_split_team` and `check_split_creators` pass. `check_split_work`,
-`check_slash_two_covered` and `check_slash_three_covered` have no recorded
-pass. None of the five runs in CI; each is carried by a CI check on the
-same bytecode and by named Lean theorems:
+It is carried by a CI check on the same bytecode and by named Lean
+theorems. The four checks above keep their carriers as well, so none of
+them rests on the integer solver alone:
 
 | Check | CI check | Lean theorems |
 |---|---|---|
@@ -150,8 +184,9 @@ slashed stake is shared out, `leave` keeps it when the slashed staker
 goes, and `pending_le_owed` bounds what each survivor can claim; the
 fuzzed bond suites run the same claim on the bytecode.
 `tests/test_carried_checks.py` fails when a check leaves CI without a
-carrier, or a carrier theorem is lost or rests on an axiom beyond
-`propext`, `Quot.sound` and `Classical.choice`.
+carrier, when one of the four leaves the integer solver run or its
+controls go, or when a carrier theorem is lost or rests on an axiom
+beyond `propext`, `Quot.sound` and `Classical.choice`.
 
 ## Lean theorems
 
