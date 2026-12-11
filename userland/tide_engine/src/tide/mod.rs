@@ -18,12 +18,21 @@
 //! the next is read. Memory holds two units, the rows and their caches.
 
 mod buf;
+mod cache;
+mod fitted;
 mod head;
+mod hooks;
+mod moe_layer;
 mod plan;
 mod prefetch;
+mod reads;
 mod wave;
 
 pub use buf::{SpanBuf, Spans};
+pub use cache::{ExpertCache, ReadOrKept};
+pub use fitted::{Fitted, Profile};
+pub use hooks::Hooks;
 pub use plan::{Plan, Unit, UnitKind};
 pub use prefetch::{IoError, Prefetch};
-pub use wave::{wave, Tide};
+pub use reads::Tide;
+pub use wave::wave;

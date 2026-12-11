@@ -42,6 +42,12 @@ impl Engine {
         self.receipts.push_back((request, r));
     }
 
+    /// Names the fitted model the runner of the engine serves the model with in
+    /// every receipt from now on; all zero names none.
+    pub fn set_fitted(&mut self, fitted_sha256: [u8; 32]) {
+        self.base.fitted_sha256 = fitted_sha256;
+    }
+
     /// The digest every receipt names the model of this engine by.
     pub fn model_sha256(&self) -> [u8; 32] {
         self.base.model_sha256

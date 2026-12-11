@@ -1,0 +1,81 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! A fitted model experts in memory, and a store that finds a tensor in
+//! what a wave read or in the cache.
+
+use super::{Fitted, IoError, Prefetch, SpanBuf, Spans};
+use crate::model::{ranges, Config, ModelRefs, Store, TensorRef};
+use alloc::vec;
+use alloc::vec::Vec;
+
+pub struct ExpertCache {
+    /// (layer, expert), ascending, beside the buffers holding its rows.
+    kept: Vec<((usize, usize), Vec<SpanBuf>)>,
+}
+
+impl ExpertCache {
+    /// Reads every expert `fitted` keeps.
+    pub fn load(
+        fitted: &Fitted,
+        cfg: &Config,
+        refs: &ModelRefs,
+        io: &mut dyn Prefetch,
+    ) -> Result<ExpertCache, IoError> {
+        let mut kept = Vec::new();
+        let Some(m) = cfg.experts else { return Ok(ExpertCache { kept }) };
+        for (l, experts) in fitted.keep.iter().enumerate() {
+            for e in experts {
+                let Some(tensors) = m.of(&refs.layers[l].ffn, *e, cfg.n_embd) else { continue };
+                let mut bufs = Vec::new();
+                for (start, end) in ranges(&tensors) {
+                    let mut bytes = vec![0u8; (end - start) as usize];
+                    io.read_at(start, &mut bytes)?;
+                    bufs.push(SpanBuf { base: start, len: bytes.len(), bytes, start: 0 });
+                }
+                kept.push(((l, *e), bufs));
+            }
+        }
+        Ok(ExpertCache { kept })
+    }
+
+    pub fn has(&self, layer: usize, expert: usize) -> bool {
+        self.kept.binary_search_by(|k| k.0.cmp(&(layer, expert))).is_ok()
+    }
+
+    pub fn bytes(&self) -> u64 {
+        self.kept.iter().flat_map(|k| k.1.iter()).map(|b| b.len as u64).sum()
+    }
+
+    fn find(&self, t: &TensorRef) -> Option<&SpanBuf> {
+        self.kept.iter().flat_map(|k| k.1.iter()).find(|b| b.holds(t))
+    }
+}
+
+/// The reads of a wave, then the cache.
+pub struct ReadOrKept<'a> {
+    pub read: &'a Spans,
+    pub kept: Option<&'a ExpertCache>,
+}
+
+impl Store for ReadOrKept<'_> {
+    /// A tensor in neither comes back empty, as `Spans` returns it.
+    fn bytes(&self, t: &TensorRef) -> &[u8] {
+        if let Some(b) = self.read.0.iter().find(|b| b.holds(t)) {
+            return b.bytes(t);
+        }
+        self.kept.and_then(|c| c.find(t)).map_or(&[], |b| b.bytes(t))
+    }
+}

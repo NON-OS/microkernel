@@ -30,7 +30,7 @@ use tide_engine::engine::{Engine, ModelId, Resident, Runner, SessionSpec, Stream
 use tide_engine::forward::Ctx;
 use tide_engine::kernels::{self, Kernels};
 use tide_engine::model::Resident as Whole;
-use tide_engine::tide::Tide;
+use tide_engine::tide::{Hooks, Tide};
 
 fn fail(why: String) -> ! {
     eprintln!("tide-det: {why}");
@@ -103,8 +103,14 @@ fn main() {
         let (cfg, refs, plan, mut io) = Open::open(path).unwrap_or_else(|e| fail(e));
         let mut e =
             Engine::new(cfg, ModelId { sha256: sha, cpu_class: k.class, engine_version: 1 });
-        let tide =
-            Tide { pool: &pool, kernels: k, cfg: &cfg, refs: &refs, plan: &plan, between: None };
+        let tide = Tide {
+            pool: &pool,
+            kernels: k,
+            cfg: &cfg,
+            refs: &refs,
+            plan: &plan,
+            hooks: Hooks::default(),
+        };
         run(&mut e, &mut Streamed { tide, io: &mut io }, n, want)
     } else {
         let m = Loaded::open(path).unwrap_or_else(|e| fail(e));

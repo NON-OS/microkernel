@@ -28,7 +28,7 @@ use tide_engine::kernels::SCALAR;
 use tide_engine::kv::KvCache;
 use tide_engine::model::{Ffn, Resident};
 use tide_engine::pool::Serial;
-use tide_engine::tide::{wave, Plan, Prefetch, Tide};
+use tide_engine::tide::{wave, Hooks, Plan, Prefetch, Tide};
 
 #[test]
 fn routes_are_the_most_probable_experts() {
@@ -84,7 +84,7 @@ fn streamed_reads_only_the_experts_it_needs() {
         cfg: &m.cfg,
         refs: &m.refs,
         plan: &plan,
-        between: None,
+        hooks: Hooks::default(),
     };
     let rows = [Row { slot: 0, pos: 0 }];
     let (mut a, mut b) = ([KvCache::f16(&m.cfg)], [KvCache::f16(&m.cfg)]);

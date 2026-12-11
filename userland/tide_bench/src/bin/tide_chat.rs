@@ -31,7 +31,7 @@ use tide_engine::engine::{Engine, ModelId, Resident, Runner, Streamed};
 use tide_engine::forward::Ctx;
 use tide_engine::kernels;
 use tide_engine::model::Resident as Whole;
-use tide_engine::tide::Tide;
+use tide_engine::tide::{Hooks, Tide};
 
 fn fail(why: String) -> ! {
     eprintln!("tide-chat: {why}");
@@ -145,8 +145,14 @@ fn main() {
             None => {
                 let (cfg, refs, plan, mut io) =
                     Open::open(Path::new(&args[1])).unwrap_or_else(|e| fail(e));
-                let tide =
-                    Tide { pool: &pool, kernels: k, cfg: &cfg, refs: &refs, plan: &plan, between };
+                let tide = Tide {
+                    pool: &pool,
+                    kernels: k,
+                    cfg: &cfg,
+                    refs: &refs,
+                    plan: &plan,
+                    hooks: Hooks { between, ..Hooks::default() },
+                };
                 agents(&mut Streamed { tide, io: &mut io }, &mut Engine::new(cfg, id), n, want)
             }
         }

@@ -23,7 +23,7 @@ use tide_engine::kernels::SCALAR;
 use tide_engine::kv::KvCache;
 use tide_engine::model::{ranges, Resident};
 use tide_engine::pool::Serial;
-use tide_engine::tide::{wave, Plan, Prefetch, Tide, UnitKind};
+use tide_engine::tide::{wave, Hooks, Plan, Prefetch, Tide, UnitKind};
 
 #[test]
 fn streamed_equals_resident() {
@@ -36,7 +36,7 @@ fn streamed_equals_resident() {
         cfg: &m.cfg,
         refs: &m.refs,
         plan: &plan,
-        between: None,
+        hooks: Hooks::default(),
     };
     let store = Resident { file: &m.file };
     let cx = Ctx { pool: &Serial, kernels: &SCALAR, store: &store, cfg: &m.cfg, refs: &m.refs };
@@ -104,7 +104,7 @@ fn the_plan_covers_the_model_once() {
             cfg: &m.cfg,
             refs: &m.refs,
             plan: &plan,
-            between: None,
+            hooks: Hooks::default(),
         },
         &mut io,
         &rows,

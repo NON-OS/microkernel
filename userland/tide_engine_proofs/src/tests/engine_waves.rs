@@ -25,7 +25,7 @@ use tide_engine::forward::Ctx;
 use tide_engine::kernels::SCALAR;
 use tide_engine::model::Resident as Whole;
 use tide_engine::pool::Serial;
-use tide_engine::tide::{Plan, Tide};
+use tide_engine::tide::{Hooks, Plan, Tide};
 
 /// The receipt of seed 3 asking [5, 6, 7] for 8 tokens, after `others`
 /// sessions were opened, used and closed, beside `beside` busy ones.
@@ -62,7 +62,7 @@ fn nothing_but_the_request_changes_its_receipt() {
         cfg: &m.cfg,
         refs: &m.refs,
         plan: &plan,
-        between: None,
+        hooks: Hooks::default(),
     };
     assert_eq!(receipt(&m, &mut Streamed { tide, io: &mut io }, 1, 2), alone, "through the tide");
     let mut e = Engine::new(m.cfg, ID);

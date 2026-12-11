@@ -19,45 +19,15 @@
 //! of the wave uses, while the next layer is read.
 
 use super::head::head;
-use super::{IoError, Plan, Prefetch, Spans, Unit, UnitKind};
-use crate::forward::{apply_experts, apply_layer, attention_block, ffn_input, route, Ctx, Row};
-use crate::kernels::Kernels;
+use super::moe_layer::moe_layer;
+use super::reads::{give, start, take};
+use super::{IoError, Prefetch, Tide, Unit, UnitKind};
+use crate::forward::{apply_layer, Row};
 use crate::kv::KvCache;
-use crate::model::{ranges, Config, Ffn, ModelRefs, Store};
-use crate::pool::Pool;
+use crate::model::Ffn;
 use crate::quant::dequantize_row;
 use alloc::vec;
 use alloc::vec::Vec;
-
-/// What stays the same from wave to wave.
-pub struct Tide<'a> {
-    pub pool: &'a dyn Pool,
-    pub kernels: &'a Kernels,
-    pub cfg: &'a Config,
-    pub refs: &'a ModelRefs,
-    pub plan: &'a Plan,
-    /// Called after each unit: where an interactive lane runs its own
-    /// tokens, so a chat waits for a unit and never for a whole wave.
-    pub between: Option<&'a dyn Fn()>,
-}
-
-impl Tide<'_> {
-    fn cx<'b>(&'b self, store: &'b dyn Store) -> Ctx<'b> {
-        Ctx { pool: self.pool, kernels: self.kernels, store, cfg: self.cfg, refs: self.refs }
-    }
-}
-
-fn start(io: &mut dyn Prefetch, ranges: &[(u64, u64)]) {
-    ranges.iter().for_each(|(s, e)| io.start(*s, *e));
-}
-
-fn take(io: &mut dyn Prefetch, n: usize) -> Result<Spans, IoError> {
-    (0..n).map(|_| io.take()).collect::<Result<_, _>>().map(Spans)
-}
-
-fn give(io: &mut dyn Prefetch, s: Spans) {
-    s.0.into_iter().for_each(|b| io.give(b));
-}
 
 /// Runs one wave over `rows`, the i-th carrying `tokens[i]`, and returns the
 /// logits of the rows `logits_for` names, `n_vocab` each, in that order.
@@ -90,33 +60,14 @@ pub fn wave(
         let core = take(io, unit.ranges.len())?;
         let cx = t.cx(&core);
         match unit.kind {
-            UnitKind::Layer(l) if moe => {
-                attention_block(cx, l, rows, &mut h, kvs);
-                let xf = ffn_input(cx, l, &h);
-                let routes = route(cx, l, &xf);
-                let ffn = &t.refs.layers[l].ffn;
-                let needed = routes.needed();
-                let tensors: Vec<_> = c
-                    .experts
-                    .iter()
-                    .flat_map(|m| needed.iter().filter_map(|e| m.of(ffn, *e, c.n_embd)))
-                    .flatten()
-                    .collect();
-                let wanted = ranges(&tensors);
-                start(io, &wanted);
-                next.into_iter().for_each(|n| start(io, &n.ranges));
-                let experts = take(io, wanted.len())?;
-                let out = apply_experts(t.cx(&experts), l, &xf, &routes);
-                h.iter_mut().zip(&out).for_each(|(a, b)| *a += b);
-                give(io, experts);
-            }
+            UnitKind::Layer(l) if moe => moe_layer(t, io, &core, l, (rows, &mut h, kvs), next)?,
             UnitKind::Layer(l) => apply_layer(cx, l, rows, &mut h, kvs),
             UnitKind::Head { first, rows: n } => {
                 head(cx, &t.plan.out_norm, &h, logits_for, first, n, &mut logits)
             }
         }
         give(io, core);
-        if let Some(f) = t.between {
+        if let Some(f) = t.hooks.between {
             f();
         }
     }

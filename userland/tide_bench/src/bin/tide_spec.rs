@@ -28,7 +28,7 @@ use tide_engine::engine::{Engine, ModelId, Resident, Runner, Streamed};
 use tide_engine::forward::Ctx;
 use tide_engine::kernels;
 use tide_engine::model::Resident as Whole;
-use tide_engine::tide::Tide;
+use tide_engine::tide::{Hooks, Tide};
 
 fn fail(why: String) -> ! {
     eprintln!("tide-spec: {why}");
@@ -60,8 +60,14 @@ fn main() {
         cfg: &d.cfg,
         refs: &d.refs,
     });
-    let tide =
-        Tide { pool: &pool, kernels: kern, cfg: &cfg, refs: &refs, plan: &plan, between: None };
+    let tide = Tide {
+        pool: &pool,
+        kernels: kern,
+        cfg: &cfg,
+        refs: &refs,
+        plan: &plan,
+        hooks: Hooks::default(),
+    };
     let mut target = Streamed { tide, io: &mut io };
     let mut e =
         Engine::new(cfg, ModelId { sha256: [0; 32], cpu_class: kern.class, engine_version: 1 });

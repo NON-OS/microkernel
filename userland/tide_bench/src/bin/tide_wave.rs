@@ -27,7 +27,7 @@ use tide_engine::forward::Row;
 use tide_engine::kernels;
 use tide_engine::kv::KvCache;
 use tide_engine::sample::{sample, Sampling};
-use tide_engine::tide::{wave, Prefetch, Tide};
+use tide_engine::tide::{wave, Hooks, Prefetch, Tide};
 
 fn fail(why: String) -> ! {
     eprintln!("tide-wave: {why}");
@@ -55,7 +55,7 @@ fn main() {
         cfg: &cfg,
         refs: &refs,
         plan: &plan,
-        between: None,
+        hooks: Hooks::default(),
     };
     println!(
         "model {} layers, {} units, largest {:.1} MiB, class {:?}",
