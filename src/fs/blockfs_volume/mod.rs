@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod create;
+mod direct_pick;
 mod direct_read;
 mod error;
 mod floor_shadow;

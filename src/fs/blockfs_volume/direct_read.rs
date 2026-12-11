@@ -24,6 +24,7 @@
 //! I/O and only for sectors of that import (the bounds rule), and the lend
 //! is given back on every path out.
 
+use super::direct_pick::one_of_length;
 use super::error::VolumeError;
 use super::plan_read::read_plan;
 use crate::hardware::block_device::import_read_rule::{plan, Ask, Extent, Refusal, SECTOR};
@@ -50,10 +51,7 @@ pub(crate) fn direct_read(
     len: u64,
 ) -> Result<u64, DirectError> {
     let laid = read_plan().map_err(DirectError::Volume)?;
-    let mut fits = laid.imports().iter().filter(|&&(_, b)| b == import_bytes);
-    let (Some(&(lba, bytes)), None) = (fits.next(), fits.next()) else {
-        return Err(DirectError::NoImport);
-    };
+    let (lba, bytes) = one_of_length(laid.imports(), import_bytes).ok_or(DirectError::NoImport)?;
     let _io = crate::fs::cryptoblock::volume_scope().map_err(DirectError::Device)?;
     let (lent_read, driver) = lent_reader().map_err(DirectError::Device)?;
     let lent = lend_surface(lender, handle, driver).map_err(DirectError::Lend)?;

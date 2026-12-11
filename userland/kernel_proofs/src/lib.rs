@@ -80,6 +80,7 @@ pub mod idt_vectors;
 // Capsule against capsule over the surface rules: a standing regression.
 #[cfg(test)]
 pub mod block_lend;
+pub mod direct_pick;
 pub mod import_read;
 pub mod iommu_command;
 #[cfg(test)]
