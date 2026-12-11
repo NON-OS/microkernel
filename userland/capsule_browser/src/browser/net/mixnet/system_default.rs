@@ -19,15 +19,14 @@
 use super::choice::{choose, Network};
 
 /// Start from the default network of the system, which setup asks for and
-/// Settings changes. Left on the mixnet when the policy store holds none or
-/// cannot be asked; the choice of the reader in the browser still wins after.
+/// Settings changes, as nonos_route_choice reads and maps it: the mixnet when
+/// the store holds none or cannot be asked. The choice of the reader in the
+/// browser still wins after.
 pub fn from_system_default() {
-    use nonos_policy_proto::{route, Field};
-    let default = nonos_policy_client::lookup()
-        .and_then(|port| nonos_policy_client::get_u8(port, Field::NetworkRoute));
-    match default {
-        Some(route::DIRECT) => choose(Network::Direct),
-        Some(route::TOR) => choose(Network::Tor),
-        Some(_) | None => choose(Network::Nym),
+    use nonos_route_choice::Choice;
+    match nonos_route_choice::read().choice {
+        Choice::Direct => choose(Network::Direct),
+        Choice::Tor => choose(Network::Tor),
+        Choice::Nym => choose(Network::Nym),
     }
 }

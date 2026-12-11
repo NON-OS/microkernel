@@ -389,6 +389,7 @@ dependencies = [
  "nonos_policy_client",
  "nonos_policy_proto",
  "nonos_qjs",
+ "nonos_route_choice",
  "nonos_route_link",
  "nonos_tls",
  "nonos_toolkit",
