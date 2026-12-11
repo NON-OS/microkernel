@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_input_event_post, InputEvent};
+use nonos_libc::{slice::surface::input_event_post, InputEvent};
 
 // Diagnostic sentinel (kernel diag slot 6, rendered as an on-screen bar): a
 // non-empty report arrived from the pad, counted before any decode. A photo
@@ -33,5 +33,5 @@ pub(super) fn signal_raw_report() {
         delta_y: 0,
         timestamp_ns: 0,
     };
-    let _ = mk_input_event_post(&ev);
+    let _ = input_event_post(&ev);
 }
