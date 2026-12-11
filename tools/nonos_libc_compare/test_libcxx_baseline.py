@@ -17,45 +17,48 @@ RESUME = "RUN 1 second\nPASS second\nSUMMARY total 2 pass 2 fail 0 crash 0 timeo
 COMPLETE = BATCH + RESUME
 
 
-def compare_logs(linux, nonos):
+def compare_logs(suite, linux, nonos):
     with TemporaryDirectory() as work:
         root = Path(work)
         (root / "linux").write_text(linux)
         (root / "nonos").write_text(nonos)
         out, err = StringIO(), StringIO()
         with redirect_stdout(out), redirect_stderr(err):
-            code = cli.main(["--suite", "libcxx-test", str(root / "linux"), str(root / "nonos")])
+            code = cli.main(["--suite", suite, str(root / "linux"), str(root / "nonos")])
     return code, out.getvalue(), err.getvalue()
 
 
 class LibcxxBaseline(unittest.TestCase):
+    suite = "libcxx-test"
+    reference = "Linux libc++"
+
     def test_refuses_a_cleanly_stopped_linux_batch(self):
         invalid = (BATCH, COMPLETE + BATCH, BATCH + "SUMMARY total 1\n",
                    BATCH + "SUMMARY total 1 pass 1 fail 1 crash 0 timeout 0 skip 0\n",
                    COMPLETE + "[libcxx-test] SUMMARY total 2 pass\n")
         for log in invalid:
             with self.subTest(log=log):
-                code, out, err = compare_logs(log, BATCH)
+                code, out, err = compare_logs(self.suite, log, BATCH)
                 self.assertEqual(code, 1)
                 self.assertEqual(out, "")
-                self.assertIn("Linux libc++ reference has no final summary", err)
+                self.assertIn(f"{self.reference} reference has no final summary", err)
 
     def test_refuses_a_linux_summary_with_named_verdicts_missing(self):
-        code, out, err = compare_logs(RESUME, BATCH)
+        code, out, err = compare_logs(self.suite, RESUME, BATCH)
         self.assertEqual(code, 1)
         self.assertEqual(out, "")
-        self.assertIn("Linux libc++ summary declares 2 tests but the log names 1", err)
+        self.assertIn(f"{self.reference} summary declares 2 tests but the log names 1", err)
 
     def test_refuses_a_summary_with_wrong_category_counts(self):
         false_footer = COMPLETE.replace("pass 2 fail 0", "pass 0 fail 2")
-        code, out, err = compare_logs(false_footer, BATCH)
+        code, out, err = compare_logs(self.suite, false_footer, BATCH)
         self.assertEqual(code, 1)
         self.assertEqual(out, "")
         self.assertIn("pass 2 != 0", err)
         self.assertIn("fail 0 != 2", err)
 
     def test_compares_partial_guest_results_against_a_completed_linux_run(self):
-        code, out, err = compare_logs(COMPLETE + "SUMMARY already complete in this boot\n", BATCH)
+        code, out, err = compare_logs(self.suite, COMPLETE + "SUMMARY already complete in this boot\n", BATCH)
         self.assertEqual(code, 0)
         self.assertEqual(err, "")
         self.assertIn("NONOS 1 pass of 2, Linux 2", out)
@@ -66,7 +69,12 @@ class LibcxxBaseline(unittest.TestCase):
                  "CRASH fault (its thread died)\nRUN 2 timeout\nFAIL timeout (timed out after 120 s)\n"
                  "RUN 3 wrong\nFAIL wrong (status 1)\n"
                  "SUMMARY total 5 pass 1 fail 1 crash 1 timeout 1 skip 1\n")
-        code, out, err = compare_logs(linux, BATCH)
+        code, out, err = compare_logs(self.suite, linux, BATCH)
         self.assertEqual(code, 0)
         self.assertEqual(err, "")
         self.assertIn("Linux crash 1, fail 1, pass 1, skip 1, timeout 1", out)
+
+
+class LibcBaseline(LibcxxBaseline):
+    suite = "libc-test"
+    reference = "Linux libc-test"
