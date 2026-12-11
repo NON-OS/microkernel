@@ -58,23 +58,33 @@ def kernel_args(elf, cell):
     img_path.write_bytes(img)
     return direct_flags(cell) + ["-kernel", str(img_path)]
 
+# A virtio device behind the SMMU: the kernel confines every bus master to
+# a domain and stops a boot with DMA it cannot confine
+# (src/memory/iommu/no_iommu_stop.rs).
+CONFINED = ",disable-legacy=on,iommu_platform=on"
+
+
 def esp_args(esp, firmware, varstore):
     """edk2 booting the ESP, with acpi=off so it publishes the device tree the
-    loader needs. The variable store is a copy, and leaves the firmware file intact."""
+    loader needs, on virt with an SMMUv3 in front of the RNG and of the ESP
+    disk, as nonos-qemu --arch aarch64 boots it (tools/nonos_qemu/arm.py).
+    The variable store is a copy, and leaves the firmware file intact."""
     vars_copy = Path(tempfile.mkdtemp()) / "vars.fd"
     vars_copy.write_bytes(Path(varstore).read_bytes())
-    flags = [f if f != "virt,gic-version=3" else "virt,gic-version=3,acpi=off" for f in QEMU_FLAGS]
-    flags = [f if f != "512" else "1024" for f in flags]
-    return flags + ["-smp", "4",
+    machine = {"virt,gic-version=3": "virt,gic-version=3,acpi=off,iommu=smmuv3",
+               "512": "1024", "virtio-rng-pci": "virtio-rng-pci" + CONFINED}
+    flags = [machine.get(f, f) for f in QEMU_FLAGS]
+    return flags + ["-smp", "4", "-nic", "none",
                     "-drive", f"if=pflash,format=raw,readonly=on,file={firmware}",
                     "-drive", f"if=pflash,format=raw,file={vars_copy}",
-                    "-drive", f"format=raw,file=fat:rw:{esp}"]
+                    "-drive", f"if=none,id=esp,format=raw,file=fat:rw:{esp}",
+                    "-device", "virtio-blk-pci,drive=esp" + CONFINED]
 
 
 def uboot_args(esp, uboot):
     """The U-Boot qemu_arm64 build as the firmware, finding the ESP on a
     virtio disk as its distro boot does, with no variable store: U-Boot keeps
-    none on virt. The machine is the one esp_args boots."""
+    none on virt, on virt without an SMMU."""
     flags = [f if f != "512" else "1024" for f in QEMU_FLAGS]
     return flags + ["-smp", "4", "-bios", str(uboot),
                     "-drive", f"if=none,id=esp,format=raw,file=fat:rw:{esp}",
