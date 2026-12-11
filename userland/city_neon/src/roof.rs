@@ -44,7 +44,7 @@ fn metal(f: Face, a: i64, b: i64) -> Texel {
 }
 
 /// The gear on a top of side `w` with its corner at (u, v), `z` up.
-pub fn gear(g: &mut Gbuf, view: &View, s: &Spec, (u, v, z): (i64, i64, i64), w: i64, now: u64) {
+pub fn gear(g: &mut Gbuf, view: &View, s: &Spec, (u, v, z): (i64, i64, i64), w: i64) {
     let pick = |k: u32| scramble(s.seed, k, 3);
     if w >= 6 && pick(1) % 3 != 0 {
         for n in 0..(1 + pick(2) % 3) as i64 {
@@ -71,9 +71,8 @@ pub fn gear(g: &mut Gbuf, view: &View, s: &Spec, (u, v, z): (i64, i64, i64), w: 
         _ => None,
     };
     if let Some(c) = beacon {
-        let on = !(now / 600 + s.seed as u64).is_multiple_of(3);
         let tip = view.at(au, av, z + tall);
-        let t = Texel { albedo: c, emit: if on { ramp(c).hot } else { ramp(c).glow } };
+        let t = Texel { albedo: c, emit: ramp(c).hot };
         g.put(tip, super::iso::depth(au, av) + 1, super::gbuf::kind::TOP, (z + tall) as i16, t);
     }
 }

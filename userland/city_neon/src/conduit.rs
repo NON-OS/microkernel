@@ -29,7 +29,8 @@ use super::plant::load_colour;
 /// Conduits down the middle of the two streets of the plant block, pulsing.
 pub fn conduits(g: &mut Gbuf, view: &View, (bx, by): (i64, i64), load: u16, now: u64) {
     let c = load_colour(load);
-    let speed = 20 + load as i64 / 10;
+    // No load, no flow: the pulses stand still until the engine reports.
+    let speed = load as i64 / 8;
     let side = (PLOTS as i64 + 1) * TILE;
     let line = |n: i64| -> (i64, i64) {
         let mid = PLOTS as i64 * TILE + TILE / 2;

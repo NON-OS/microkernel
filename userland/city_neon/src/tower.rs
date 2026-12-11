@@ -86,7 +86,7 @@ pub fn tower(g: &mut Gbuf, view: &View, s: &Spec, (cu, cv): (i64, i64), now: u64
                 let accent = if s.seed.is_multiple_of(2) { AMBER } else { CYAN };
                 billboard(g, view, (u, v, z), w, &s.sign.0[..s.sign.1 as usize], accent);
             }
-            _ => gear(g, view, s, (u, v, z), w, now),
+            _ => gear(g, view, s, (u, v, z), w),
         }
     }
 }

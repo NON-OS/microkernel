@@ -63,15 +63,17 @@ Milestone pictures are in `docs/shots/`.
    - Landmarks:
      - The town hall (`hall`): a stepped podium and a tower of warm
        chambers. A rib lights up its front for each law. Its crown burns
-       amber while a sealed suite waits on the owner, and cyan once none do.
+       amber and breathes while a sealed suite waits on the owner, and burns
+       steady cyan once none do.
      - The power plant (`plant`): cooling towers that narrow to a waist,
        their cores glowing the colour of the load (cyan, amber, red), with steam
-       rising. Conduits down its streets pulse faster with the load and
-       stutter in a brownout.
+       rising while the engine reports load. Conduits down its streets pulse
+       faster with the load, stand still with none, and stutter in a
+       brownout.
    - The street (`ground`, `furniture`):
      - zebra crossings at every junction and lines along the kerbs;
      - vending machines lit while the grid holds;
-     - steam vents that breathe with the load of the machine.
+     - steam vents that breathe with the load of the machine, and rest with none.
    - Windows also stay lit warm for ten minutes after a file is written,
      fading.
    - Street lamps (`lamps`) stand on the kerbs, powered by the plant, and

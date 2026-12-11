@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! What stands in the street: vending machines at the edge of the plots
 //! that face a street, lit while the grid holds; and steam vents in the
-//! asphalt that breathe with the load of the machine, a puff more for each
-//! quarter of it. Every light and every puff has its cause.
+//! asphalt that breathe with the load of the machine, a puff for each quarter
+//! of it begun, and none with no load. Every light and every puff has its cause.
 
 use nonos_city::render::building::scramble;
 use nonos_city::world::layout::{BLOCK, PLOTS};
@@ -75,7 +75,7 @@ fn vent(g: &mut Gbuf, view: &View, (u, v): (i64, i64), load: u16, now: u64) {
         albedo: if (a + b) % 2 == 0 { VOID } else { SLATE },
         emit: 0,
     });
-    let puffs = 1 + load as u64 * 4 / 1000;
+    let puffs = (load as u64 * 4).div_ceil(1000);
     for k in 0..puffs {
         let age = ((now / 45 + k * 11) as i64 + u * 7 + v).rem_euclid(36) as u64;
         let (x, y) = view.at(u + 2, v + 2, age as i64);

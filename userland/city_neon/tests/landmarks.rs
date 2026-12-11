@@ -16,7 +16,8 @@
 //! The landmarks: the crown burns of the hall amber while a sealed suite waits
 //! and cyan once none does; the colour of the plant follows the load of the engine,
 //! its cooling towers narrow to a waist and flare to a rim, and its
-//! conduits pulse faster under load.
+//! conduits pulse faster under load; with no load and nothing waiting,
+//! nothing on them moves.
 
 use city_neon::gbuf::Gbuf;
 use city_neon::iso::View;
@@ -54,4 +55,17 @@ fn the_plant_follows_the_load() {
         g.emit.clone()
     };
     assert_ne!(pulses(300, 0), pulses(300, 400), "the conduits' pulses move");
+}
+
+#[test]
+fn with_no_record_driving_them_the_landmarks_stand_still() {
+    let (u, v) = hall::middle();
+    let frame = |now: u64| {
+        let mut g = Gbuf::new(320, 400);
+        let view = View::centred(u + 70, v, (160, 300), 1);
+        hall::draw(&mut g, &view, &City::new(), now);
+        plant::draw(&mut g, &view, 0, now);
+        (g.albedo, g.emit)
+    };
+    assert_eq!(frame(1_000), frame(7_300), "no load and nothing pending: nothing moves");
 }

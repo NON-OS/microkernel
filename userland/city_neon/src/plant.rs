@@ -61,7 +61,7 @@ fn shell(c: u32, z: i64, (f, a, up): (Face, i64, i64)) -> Texel {
     }
 }
 
-fn cooling(g: &mut Gbuf, view: &View, (u, v): (i64, i64), c: u32, now: u64) {
+fn cooling(g: &mut Gbuf, view: &View, (u, v): (i64, i64), (c, load): (u32, u16), now: u64) {
     for z in (0..HIGH).step_by(6) {
         let (h, n) = (half(z), half(z) * 7 / 10);
         // Two crossed boxes make each slice an octagon, so it reads round.
@@ -70,7 +70,8 @@ fn cooling(g: &mut Gbuf, view: &View, (u, v): (i64, i64), c: u32, now: u64) {
             block(g, view, b, &mut |f, a, up| shell(c, z, (f, a, up)));
         }
     }
-    for k in 0..6u64 {
+    // Steam only while the engine reports load.
+    for k in 0..if load == 0 { 0 } else { 6u64 } {
         let age = (now / 60 + k * 13) % 60;
         let (x, y) = view.at(u, v, HIGH + age as i64);
         let r = 2 + age as i64 / 8;
@@ -98,7 +99,7 @@ pub fn draw(g: &mut Gbuf, view: &View, load: u16, now: u64) {
         _ if up == 16 || up == 17 => Texel { albedo: c, emit: ramp(c).core },
         _ => Texel { albedo: mix(STEEL, VOID, 40 + (a % 6 == 0) as u32 * 40), emit: 0 },
     });
-    cooling(g, view, at(1, 5), c, now);
-    cooling(g, view, at(5, 1), c, now + 700);
+    cooling(g, view, at(1, 5), (c, load), now);
+    cooling(g, view, at(5, 1), (c, load), now + 700);
     super::conduit::conduits(g, view, (bx as i64, by as i64), load, now);
 }
