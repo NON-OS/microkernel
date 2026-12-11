@@ -5,7 +5,7 @@
 //! order and nothing else; the container of macOS lives on that one store and
 //! spans all of it. Anything else (the partitions of another OS, free space
 //! already carved out, a container on several stores) is refused before
-//! anything changes: the shrink and the adds are planned for this layout
+//! anything changes: the shrink and the adds are worked out for this layout
 //! only.
 
 use crate::apfs::Container;
