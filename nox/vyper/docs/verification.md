@@ -128,8 +128,27 @@ and likewise for `check_split_creators`, `check_split_work`,
 `check_slash_two_covered` and `check_slash_three_covered`.
 `check_split_team` and `check_split_creators` pass. `check_split_work`,
 `check_slash_two_covered` and `check_slash_three_covered` have no recorded
-pass; their claims rest on `check_split_is_lean_parts` with `work_bounds`,
-and on `Reward.lean` (`distribute`, `harvest`) with the fuzzed bond suites.
+pass. None of the five runs in CI; each is carried by a CI check on the
+same bytecode and by named Lean theorems:
+
+| Check | CI check | Lean theorems |
+|---|---|---|
+| `check_split_team` | `check_split_is_lean_parts` | `team_bounds` |
+| `check_split_creators` | `check_split_is_lean_parts` | `creators_bounds` |
+| `check_split_work` | `check_split_is_lean_parts` | `work_bounds` |
+| `check_slash_two_covered` | `check_slash_two_accounted` | `Reward.distribute`, `Reward.leave`, `Reward.pending_le_owed` |
+| `check_slash_three_covered` | `check_slash_three_accounted` | `Reward.distribute`, `Reward.leave`, `Reward.pending_le_owed` |
+
+For the split, the CI check proves the bytecode computes exactly the
+`parts` of `Fee.lean`, so the Lean bounds hold of the bytecode. For a
+slash, the CI check proves every token is a bond, credit, reserve or
+carry; `distribute` keeps the reserve covering what is owed when the
+slashed stake is shared out, `leave` keeps it when the slashed staker
+goes, and `pending_le_owed` bounds what each survivor can claim; the
+fuzzed bond suites run the same claim on the bytecode.
+`tests/test_carried_checks.py` fails when a check leaves CI without a
+carrier, or a carrier theorem is lost or rests on an axiom beyond
+`propext`, `Quot.sound` and `Classical.choice`.
 
 ## Lean theorems
 
