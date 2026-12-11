@@ -40,6 +40,17 @@ pub fn for_ram(total: u64) -> usize {
     usize::try_from(total / 4).unwrap_or(usize::MAX).clamp(DATA_BYTES_MAX, DATA_BYTES_CEIL)
 }
 
+/// The client budgets vfs may start on, largest first: the floor, then
+/// less when memory is short as it starts, down to the least it serves on.
+/// The budget then grows toward the share of this machine between requests, as
+/// memory frees.
+pub const START_BUDGETS: [usize; 4] = [DATA_BYTES_MAX, 96 << 20, 64 << 20, 32 << 20];
+
+/// The first start budget whose heap (it and HEAP_BESIDE) `map` makes.
+pub fn first_heap(mut map: impl FnMut(usize) -> bool) -> Option<usize> {
+    START_BUDGETS.iter().copied().find(|&b| map(b + HEAP_BESIDE))
+}
+
 /// One growth step: 64 MiB, so the receive loop is held for one piece at
 /// a time (16 384 pages backed), not for the budget whole.
 pub const GROW_PIECE: usize = 64 << 20;

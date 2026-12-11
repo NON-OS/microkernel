@@ -22,6 +22,8 @@ mod budget;
 #[allow(dead_code)]
 #[path = "../../../capsule_vfs/src/store/fdtable/budget_size.rs"]
 mod budget_size;
+#[cfg(test)]
+mod budget_start_tests;
 #[path = "../../../capsule_vfs/src/store/fdtable/chmod.rs"]
 mod chmod;
 #[path = "../../../capsule_vfs/src/store/fdtable/close.rs"]

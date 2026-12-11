@@ -36,7 +36,7 @@ use alloc::vec::Vec;
 use super::budget_size::limit;
 use super::types::{Store, StoreError, StoreResult, MAX_FILES, MAX_FILE_BYTES};
 
-/// The least every machine gives every client file together.
+/// The least every machine gives client files together (budget_size.rs).
 pub const DATA_BYTES_MAX: usize = 160 << 20;
 /// The names one owner may hold.
 pub const NAMES_PER_OWNER: usize = MAX_FILES / 4;

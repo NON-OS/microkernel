@@ -24,10 +24,11 @@ mod pkg;
 mod protocol;
 mod ram;
 mod server;
+mod start_note;
 mod store;
 
 use nonos_libc::{heap_init_sized, mk_exit};
-use store::budget_size::{for_ram, DATA_BYTES_MAX, HEAP_BESIDE};
+use store::budget_size::{first_heap, for_ram, set, DATA_BYTES_MAX};
 
 /// # Safety
 /// The kernel enters here once, on the fresh stack of the capsule.
@@ -40,8 +41,15 @@ pub unsafe extern "C" fn _start() -> ! {
      * budget is grown to between requests (server/grow.rs).
      */
     let wanted = ram::total().map_or(DATA_BYTES_MAX, for_ram);
-    if heap_init_sized(DATA_BYTES_MAX + HEAP_BESIDE).is_err() {
+    // Memory short as vfs starts takes a smaller first budget, never a
+    // restart that meets the same shortage; growth catches up as it frees.
+    let Some(budget) = first_heap(|bytes| heap_init_sized(bytes).is_ok()) else {
+        start_note::no_heap();
         mk_exit(1);
+    };
+    if budget < DATA_BYTES_MAX {
+        set(budget);
+        start_note::smaller(budget);
     }
     server::run(wanted);
 }
