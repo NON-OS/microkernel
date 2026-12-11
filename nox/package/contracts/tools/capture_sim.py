@@ -9,8 +9,12 @@ It draws as NoxJury._fill does: up to 64 tries, each a target uniform over
 the warmed bond, skipping a machine already seated or excluded. Every
 input below is a SIMULATION INPUT chosen to show the shape of the curve,
 not a forecast of how many machines or how much bond there will be.
+`--check` fails unless every row of the capture table of ECONOMICS.md is this
+those of run, so the page never shows a number the simulation does not give.
 """
+import pathlib
 import random
+import re
 import sys
 
 HONEST_MACHINES = 100          # SIMULATION INPUT
@@ -61,16 +65,39 @@ def run(q, k, rng):
     return first / TRIALS, both / TRIALS
 
 
-def main() -> int:
+def rows():
     rng = random.Random(SEED)
+    return {(f"{q:.2f}", str(k)): run(q, k, rng) for q in SHARES for k in SPLITS}
+
+
+def check(computed) -> int:
+    """The table of ECONOMICS.md, each row equal to those of the simulation."""
+    page = (pathlib.Path(__file__).resolve().parent.parent / "spec" / "ECONOMICS.md").read_text()
+    quoted = re.findall(r"^\| (0\.\d\d) \| (\d+) \| (0\.\d{4}) \| (0\.\d{4}) \|$", page, re.M)
+    bad = 0
+    for q, k, p1, p2 in quoted:
+        got = computed.get((q, k))
+        if got is None or (f"{got[0]:.4f}", f"{got[1]:.4f}") != (p1, p2):
+            print(f"capture sim: ECONOMICS row q={q} k={k} says {p1} {p2}, the run gives {got}",
+                  file=sys.stderr)
+            bad += 1
+    if not quoted:
+        print("capture sim: ECONOMICS.md has no capture table", file=sys.stderr)
+        return 1
+    print(f"capture sim: ECONOMICS.md's {len(quoted)} rows are the simulation's")
+    return 1 if bad else 0
+
+
+def main() -> int:
+    computed = rows()
+    if sys.argv[1:] == ["--check"]:
+        return check(computed)
     print(f"honest machines {HONEST_MACHINES} x {HONEST_BOND_EACH} minBond; "
           f"{TRIALS} trials per row; seed {SEED}")
     print("| q | k machines | P(first panel) | P(first and appeal) |")
     print("|---|---:|---:|---:|")
-    for q in SHARES:
-        for k in SPLITS:
-            p1, p2 = run(q, k, rng)
-            print(f"| {q:.2f} | {k} | {p1:.4f} | {p2:.4f} |")
+    for (q, k), (p1, p2) in computed.items():
+        print(f"| {q} | {k} | {p1:.4f} | {p2:.4f} |")
     return 0
 
 
