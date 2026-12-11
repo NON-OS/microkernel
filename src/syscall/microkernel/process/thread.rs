@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::process::current_pid;
-use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOMEM, ERRNO_PERM};
+use crate::syscall::microkernel::errnos::{ERRNO_AGAIN, ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOMEM, ERRNO_PERM};
 
 pub fn sys_thread_spawn(entry: u64, stack: u64) -> i64 {
     // Refused before anything is built, on the terms of the user entry builder.
@@ -24,6 +24,7 @@ pub fn sys_thread_spawn(entry: u64, stack: u64) -> i64 {
     }
     match crate::process::core::spawn_thread(entry, stack) {
         Ok(tid) => tid as i64,
+        Err(crate::process::core::NO_THREAD_ROOM) => ERRNO_AGAIN,
         Err(_) => ERRNO_NOMEM,
     }
 }

@@ -25,6 +25,7 @@ use super::build_pcb::{build_pcb, Standing};
 use super::current_pid::CURRENT_PID;
 use super::pid::allocate_tid;
 use super::thread_end::{parent_ended, unstarted};
+use super::thread_room_check::room_for_thread;
 use super::thread_start::start_in_user_half;
 use super::types::PROCESS_TABLE;
 
@@ -46,6 +47,7 @@ pub fn spawn_thread_parked(parent_pid: Pid, entry: u64, stack: u64) -> Result<Pi
         return Err("thread start outside the user half");
     }
     let parent = PROCESS_TABLE.find_by_pid(parent_pid).ok_or("no such process")?;
+    room_for_thread(&parent)?;
     let tid = allocate_tid().ok_or("pid space exhausted")?;
     /*
      * A thread is its process, not a child of it: it runs in the same address

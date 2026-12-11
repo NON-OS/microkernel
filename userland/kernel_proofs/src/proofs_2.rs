@@ -28,6 +28,8 @@ pub mod futex_waiters;
 pub mod guest_room;
 #[path = "inbox_budget/mod.rs"]
 pub mod inbox_budget;
+#[path = "thread_room/mod.rs"]
+pub mod thread_room;
 #[path = "install_stages/mod.rs"]
 pub mod install_stages;
 #[path = "ioapic_line_mode/mod.rs"]
