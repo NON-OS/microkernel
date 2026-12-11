@@ -54,6 +54,7 @@ mod quant_q8;
 mod records;
 mod rope;
 mod sampler;
+mod sampler_spec;
 mod service;
 mod service_owner;
 mod service_refusals;
