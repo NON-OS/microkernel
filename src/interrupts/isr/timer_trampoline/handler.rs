@@ -95,7 +95,7 @@ pub(crate) extern "C" fn timer_trap_handler(ctx: *mut UserContext, fx: *mut u8) 
         send_eoi();
     }
     crate::process::accounting::set_tick_origin(from_user);
-    timer::on_timer_interrupt();
+    timer::on_timer_fire();
     /*
      * Back here means this frame, not the snapshot, is what resumes: either
      * no switch happened or the task came back on its kernel context. A

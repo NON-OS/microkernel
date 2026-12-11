@@ -75,6 +75,18 @@ pub fn tick() {
     on_timer_interrupt();
 }
 
+/// A timer interrupt, from whichever entry took it. On x86_64 each CPU
+/// timer is one-shot (wake_timer) and is re-armed here, before the work, for
+/// what comes next; a firing that is the deadline of only a sleeper sweeps the
+/// sleepers and counts no tick. Elsewhere every firing is the tick.
+pub fn on_timer_fire() {
+    #[cfg(target_arch = "x86_64")]
+    if crate::arch::x86_64::interrupt::apic::preemption::wake_timer::fired() == Some(false) {
+        return on_wake_interrupt();
+    }
+    on_timer_interrupt();
+}
+
 /// A timer firing between ticks, for the deadline of a sleeper: the sweep that
 /// wakes it, and nothing a tick counts (time slice, clock, load average).
 pub fn on_wake_interrupt() {

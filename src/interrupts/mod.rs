@@ -82,7 +82,7 @@ pub use stats::{
 
 #[cfg(target_arch = "x86_64")]
 pub use timer::{
-    clear_tick_hook, init as init_timer, on_timer_interrupt, on_wake_interrupt, reset_ticks, set_tick_hook, tick,
+    clear_tick_hook, init as init_timer, on_timer_interrupt, reset_ticks, set_tick_hook, tick,
     tick_count, TickHook, TICK_COUNT,
 };
 
