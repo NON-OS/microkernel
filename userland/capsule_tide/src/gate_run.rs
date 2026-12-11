@@ -13,8 +13,8 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! What the gate runs on a model it opened: four deterministic sessions
-//! through the waves, the inference record of each request taken and re-run
+//! What the gate runs on a model it opened: deterministic sessions through
+//! the waves, the inference record of each request taken and re-run
 //! (`replay`), and on the kernel log, each line naming the model, the
 //! tokens per wave and the determinism rate.
 
@@ -38,15 +38,20 @@ const PROMPTS: [&[u32]; 4] = [
     &[750, 15801, 1445, 1648],
 ];
 const TOKENS: u32 = 8;
+/// The records each run re-runs: as many as the four prompts.
+const REPLAYS: usize = 4;
 
+/// `count` sessions on the model, the prompts in turn, each its own seed,
+/// all riding the same waves, and the first REPLAYS records re-run.
 pub fn sessions(
     host: &mut TideHost,
     s: &mut Service,
     tier: &str,
     info: &ModelInfo,
+    count: usize,
 ) -> Result<(), (&'static str, i32)> {
     let mut requests = Vec::new();
-    for (i, prompt) in PROMPTS.iter().enumerate() {
+    for (i, prompt) in PROMPTS.iter().cycle().take(count).enumerate() {
         let spec = OpenSession {
             model: info.handle,
             draft: 0,
@@ -79,22 +84,22 @@ pub fn sessions(
     };
     let before = status(s, host)?;
     while s.busy() {
-        s.step(host, PROMPTS.len()).map_err(|_| ("wave", -5))?;
+        s.step(host, count).map_err(|_| ("wave", -5))?;
     }
     let after = status(s, host)?;
     let (waves, tokens) = (after.waves - before.waves, after.tokens - before.tokens);
     let per = (tokens * 100).checked_div(waves).unwrap_or(0);
     note(
         format!(
-            "[TIDE-GATE] {tier}: {} sessions, {waves} waves, {tokens} tokens, {}.{:02} tokens per wave\n",
-            PROMPTS.len(),
+            "[TIDE-GATE] {tier}: {count} sessions, {waves} waves, {tokens} tokens, {}.{:02} tokens per wave\n",
             per / 100,
             per % 100
         )
         .as_bytes(),
     );
     let mut matched = 0;
-    for req in &requests {
+    let replayed = requests.len().min(REPLAYS);
+    for req in &requests[..replayed] {
         let rec = call(s, host, Op::Record, req, &[]).map_err(|e| ("record", e))?;
         let mut r = tide_abi::Reader::new(&rec);
         let head: RecordHead = tide_abi::Body::get(&mut r).map_err(|e| ("record", e.errno()))?;
@@ -112,8 +117,7 @@ pub fn sessions(
     }
     note(
         format!(
-            "[TIDE-GATE] {tier}: determinism rate {matched} of {} records re-ran byte for byte\n",
-            requests.len()
+            "[TIDE-GATE] {tier}: determinism rate {matched} of {replayed} records re-ran byte for byte\n"
         )
         .as_bytes(),
     );

@@ -62,3 +62,17 @@ fn holding_and_windows() {
     assert!(!w.window_fits(u64::MAX), "no overflow");
     assert!(Keep::Held.window_fits(u64::MAX) && Keep::Room(0).window_fits(u64::MAX));
 }
+
+#[test]
+fn the_agents_are_shared_among_the_members() {
+    use crate::sizing::shares;
+    assert_eq!(shares(4, 1), [4]);
+    assert_eq!(shares(8, 2), [4, 4]);
+    assert_eq!(shares(64, 3), [22, 21, 21]);
+    assert_eq!(shares(1, 3), [1, 1, 1], "every member runs at least one");
+    assert!(shares(5, 0).is_empty());
+    for c in &CLASSES {
+        let s = shares(c.agents, c.members.len());
+        assert_eq!(s.iter().sum::<usize>(), c.agents as usize, "{}", c.name);
+    }
+}

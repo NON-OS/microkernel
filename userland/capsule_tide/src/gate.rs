@@ -15,15 +15,16 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The Tide gate on a booted development image, built with the `gate`
 //! feature only. At start the capsule drives its own service through the
-//! the bytes of engine ABI, as a client would. First the headline: it opens the
-//! smallest of the gate Qwen3 models that is larger than this machine
-//! memory and that the disk carries. Then the stock mix: it opens
-//! coder-0.5b, the Q4_K_M of Qwen whose tensors are mostly Q5_0 and Q8_0,
-//! if the disk carries it. On each it runs the sessions and replays of
-//! `gate_run`, and writes on the kernel log what the gate measures: the
-//! model against the memory, the tokens per wave, and the determinism
-//! rate. A model the disk does not carry is said and skipped. Then it
-//! serves as always.
+//! the bytes of engine ABI, as a client would. First the machine class
+//! (`gate_class`): its set opened as the class keeps it, and its agents.
+//! Then the headline: the smallest of the gate Qwen3 models that is
+//! larger than the memory of this machine and that the disk carries. Then the
+//! stock mix: coder-0.5b, the Q4_K_M of Qwen whose tensors are mostly Q5_0
+//! and Q8_0, if the disk carries it. On each it runs the sessions and
+//! replays of `gate_run`, and writes on the kernel log what the gate
+//! measures: the model against the memory, the tokens per wave, and the
+//! determinism rate. A model the disk does not carry is said and skipped.
+//! Then it serves as always.
 
 use crate::gate_call::{open_larger, open_tier};
 use crate::gate_run::sessions;
@@ -41,6 +42,10 @@ type Opened = Result<(&'static Entry, ModelInfo), (&'static str, i32)>;
 
 pub fn run(host: &mut TideHost, s: &mut Service) {
     let mem = crate::memory::stat().map_or(0, |h| h.mem_total_kb / 1024);
+    match host.class {
+        Some(class) => crate::gate_class::run(host, s, class, mem),
+        None => note(b"[TIDE-GATE] class: none on this machine\n"),
+    }
     gate(host, s, "larger than memory", mem, |host, s| open_larger(host, s, mem));
     for tier in STOCK {
         gate(host, s, tier, mem, |host, s| open_tier(host, s, tier));
@@ -63,7 +68,7 @@ fn gate(
             )
             .as_bytes(),
         );
-        sessions(host, s, tier, &info)
+        sessions(host, s, tier, &info, 4)
     });
     if let Err((step, e)) = run {
         note(format!("[TIDE-GATE] {what}: failed at {step}: errno {e}\n").as_bytes());
