@@ -48,7 +48,10 @@ def tools(root):
 def proof_escapes(root):
     out = set()
     for p in (root / "verification").rglob("*.lean"):
-        if not ours(p):
+        # Aeneas *_Template.lean is the starting point of a split crate
+        # External files and nothing imports it; its axioms are the holes the
+        # committed TypesExternal.lean and FunsExternal.lean fill or keep.
+        if not ours(p) or p.name.endswith("_Template.lean"):
             continue
         for m in re.finditer(r"^\s*(?:private |protected )?axiom\s+([\w.']+)\s*[{(\[:]", p.read_text(errors="ignore"), re.M):
             out.add(f"lean-axiom:{m.group(1)}")
