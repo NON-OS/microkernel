@@ -18,7 +18,7 @@
 //! on-screen log only in `NONOS_FBCONSOLE=1` builds, and `on_screen` reports
 //! whether it is drawn.
 
-use super::state::{DISPLAY_ENABLED, LOG_Y, MIN_LOG_Y};
+use super::state::{BAND_PITCH, DISPLAY_ENABLED, LOG_Y, MIN_LOG_Y};
 use core::sync::atomic::Ordering;
 
 const TOP: u32 = 24;
@@ -31,16 +31,19 @@ const TOP: u32 = 24;
 const FBCONSOLE: Option<&'static str> = option_env!("NONOS_FBCONSOLE");
 
 pub fn init_after_fb(_cursor_y: u32) {
-    let (band, next) = start_rows();
+    let on = matches!(FBCONSOLE, Some("1"));
+    // Said before the rows are taken, so the panel console draws it on a row
+    // of its own and the log starts under it.
+    crate::sys::serial::println(if on {
+        b"[fbconsole] on-screen log enabled (bring-up build)"
+    } else {
+        b"[fbconsole] on-screen log disabled; serial only"
+    });
+    let (band, next, pitch) = start_rows();
     LOG_Y.store(next, Ordering::SeqCst);
     MIN_LOG_Y.store(band, Ordering::SeqCst);
-    if matches!(FBCONSOLE, Some("1")) {
-        crate::sys::serial::println(b"[fbconsole] on-screen log enabled (bring-up build)");
-        DISPLAY_ENABLED.store(true, Ordering::Release);
-        return;
-    }
-    crate::sys::serial::println(b"[fbconsole] on-screen log disabled; serial only");
-    DISPLAY_ENABLED.store(false, Ordering::Release);
+    BAND_PITCH.store(pitch, Ordering::SeqCst);
+    DISPLAY_ENABLED.store(on, Ordering::Release);
 }
 
 /// Whether the boot log is being drawn on the framebuffer: only in a
@@ -53,13 +56,14 @@ pub fn disable_display() {
     DISPLAY_ENABLED.store(false, Ordering::Release);
 }
 
-/// The top the log keeps and the row it starts on: under the loader lines
-/// and whatever the panel console drew there (aarch64), else the top.
-fn start_rows() -> (u32, u32) {
+/// The top the log keeps, the row it starts on, and the row pitch of what
+/// is drawn above it (0 for none): under the loader lines and whatever the
+/// panel console drew there (aarch64), else the top.
+fn start_rows() -> (u32, u32, u32) {
     #[cfg(target_arch = "aarch64")]
-    if let Some((band, next)) = crate::arch::aarch64::boot::panel_rows::rows() {
+    if let Some((band, next, pitch)) = crate::arch::aarch64::boot::panel_rows::rows() {
         let band = band.max(TOP);
-        return (band, next.max(band));
+        return (band, next.max(band), pitch);
     }
-    (TOP, TOP)
+    (TOP, TOP, 0)
 }
