@@ -18,7 +18,7 @@ extern crate alloc;
 use alloc::vec;
 
 use nonos_avi::AviFile;
-use nonos_libc::{heap_init_sized, mk_debug, mk_exit, HeapError};
+use nonos_libc::{heap_init_sized, slice::bytes::debug_line, mk_exit, HeapError};
 
 use crate::player::{column_map, letterbox, scale_into, FrameDecoder};
 
@@ -69,7 +69,7 @@ pub fn run() -> ! {
 }
 
 fn emit(msg: &[u8]) {
-    let _ = mk_debug(msg.as_ptr(), msg.len());
+    let _ = debug_line(&msg);
 }
 
 fn fail(msg: &[u8]) -> ! {
