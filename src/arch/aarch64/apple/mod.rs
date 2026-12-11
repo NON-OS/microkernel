@@ -29,6 +29,8 @@ pub mod asc_window;
 pub mod coproc_memory;
 pub mod coproc_memory_kernel;
 pub mod coproc_memory_types;
+pub mod dchid_event;
+mod dchid_event_blocks;
 pub mod dchid_frame;
 pub mod dockchannel;
 pub mod fiq_sources;

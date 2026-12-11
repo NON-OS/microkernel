@@ -110,4 +110,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "dchid_event"
+path = "fuzz_targets/dchid_event.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]

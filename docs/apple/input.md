@@ -11,6 +11,7 @@ covers the DockChannel; MTP itself is started as every coprocessor is
 |---|---|---|
 | `src/arch/aarch64/apple/dockchannel.rs` | the byte FIFOs of the DockChannel, polled | no |
 | `src/arch/aarch64/apple/dchid_frame.rs` | the packets of the HID transport: header, checksum, commands | no |
+| `src/arch/aarch64/apple/dchid_event.rs`, `dchid_event_blocks.rs` | What a packet says: events about the transport, or the report of a device | no |
 
 ## The DockChannel
 
@@ -61,22 +62,45 @@ refused. Linux logs an interface past its table and indexes it all the
 same; here it is refused before anything reads it. `encode_cmd` frames a
 command, and `sub_header` reads those of a reply.
 
+## Events and reports
+
+On the report channel, a sub-header whose flags have 0 in their top two
+bits carries an input report. From interface 0 it is an event about the
+transport; from any other interface, a report of the device of that interface.
+
+| Event | First byte | Carries |
+|---|---|---|
+| init | 0xf0 | the interface, its name (16 bytes, NUL padded), whether more init packets follow, then blocks |
+| ready | 0xf1 | the interface now ready |
+| GPIO command | 0xa0 | the interface, the GPIO and the command (3 pulses it) |
+
+The blocks of an init event are each a le16 type, a le16 length and that many
+bytes: 0 the HID descriptor of the interface, 1 a GPIO it needs (an id and a
+32-byte name), 2 the terminator, 7 its product name, NUL terminated. The
+blocks end at the terminator or at a block longer than what is left. An
+interface of 16 or more, or a field cut short, is refused.
+
 ## What is shown, and what is not
 
 | Property | Shown by |
 |---|---|
 | Bytes out in order, never past the room, the FIFO size or the message; bytes in in order, never past the count, the FIFO size or the buffer; an empty FIFO arms its threshold | `dockchannel_tests.rs`; fuzz target `dockchannel` |
 | A command framed as Linux frames it reads back whole; a packet not whole and right is refused | `dchid_frame_tests.rs`; fuzz target `dchid_frame` |
+| Events on interface 0 and reports on the others; init blocks to the terminator, each inside the packet; interfaces below 16 | `dchid_event_tests.rs`; fuzz target `dchid_event` |
 
 Fuzz runs with `cargo fuzz run <target> -- -max_total_time=60` in
 `userland/apple_proofs/fuzz`: `dockchannel` 5.4 million inputs and
-`dchid_frame` 10.3 million, none failing.
+`dchid_frame` 10.3 million and `dchid_event` 8 million, none failing.
 
 Not yet shown:
 
 - the interrupt window of the DockChannel (mask at 0x0, flags at 0x4), through
   which TX and RX are signalled;
-- the start of the HID transport (MTP init and ready events, each
-  interface descriptor) and the keyboard and trackpad reports;
+- the start of the transport driven end to end: the STM interface enabled
+  first, the others after it, each GPIO command answered;
+- the firmware of the trackpad, which the transport sends to the multi-touch
+  interface and which comes from macOS;
+- the keyboard and trackpad reports read through each interface HID
+  descriptor;
 - the DockChannel and MTP nodes in the kernel tree of the first stage;
 - a run on the M5.
