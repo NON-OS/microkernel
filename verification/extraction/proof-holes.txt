@@ -94,7 +94,6 @@ ModSmpTicketGuard/Funs smp.ticket_guard.TicketGuard.Insts.CoreOpsDerefDerefMut.d
 ModSmpTypes/Funs smp.types.CpuStats.utilization
 ModSmpTypes/Funs smp.types.Stage.as_str
 ModSysPolicyHostnameNamesClear/Funs sys.policy.hostname.names_clear.clear
-ModSysSerialColumn/Funs sys.serial.column.opening
 ModSyscallMicrokernelAppLaunchRule/Funs syscall.microkernel.app_launch_rule.admit_launch.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairSharedStrSharedStrBool.call_mut
 ModUserspaceCapsuleLinuxTerminalTier/Funs userspace.capsule_linux.terminal.tier.package
 ModUserspaceCapsuleLinuxTerminalTier/Funs userspace.capsule_linux.terminal.tier.parse

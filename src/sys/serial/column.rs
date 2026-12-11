@@ -34,8 +34,12 @@ pub fn note(ch: u8) {
 /// the newline the partial line before it never sent.
 pub fn opening() -> &'static [u8] {
     if AT_START.load(Ordering::Relaxed) {
-        b""
+        &CRLF[..0]
     } else {
-        b"\r\n"
+        &CRLF
     }
 }
+
+/// An array, not a byte-string literal: the extraction translates the one
+/// and not the other.
+static CRLF: [u8; 2] = *b"\r\n";

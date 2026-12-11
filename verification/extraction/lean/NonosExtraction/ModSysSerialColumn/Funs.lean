@@ -37,10 +37,25 @@ def sys.serial.column.note (ch : Std.U8) : Result Unit := do
   core.sync.atomic.AtomicBoolAlign1U8.store a (ch = 10#u8)
     core.sync.atomic.Ordering.Relaxed
 
+/-- [nonos_m_sys_serial_column::sys::serial::column::CRLF]
+    Source: 'src/sys/serial/../../../../../../../src/sys/serial/column.rs', lines 45:0-45:32 -/
+@[global_simps, irreducible]
+def sys.serial.column.CRLF : Array Std.U8 2#usize :=
+  Array.make 2#usize [ 13#u8, 10#u8 ]
+
 /-- [nonos_m_sys_serial_column::sys::serial::column::opening]:
     Source: 'src/sys/serial/../../../../../../../src/sys/serial/column.rs', lines 35:0-41:1
     Visibility: public -/
 def sys.serial.column.opening : Result (Slice Std.U8) := do
-  sorry
+  let a ← sys.serial.column.AT_START
+  let b ←
+    core.sync.atomic.AtomicBoolAlign1U8.load a
+      core.sync.atomic.Ordering.Relaxed
+  if b
+  then
+    core.array.Array.index (core.ops.index.IndexSlice
+      (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8))
+      sys.serial.column.CRLF { «end» := 0#usize }
+  else ok (Array.to_slice sys.serial.column.CRLF)
 
 end nonos_m_sys_serial_column
