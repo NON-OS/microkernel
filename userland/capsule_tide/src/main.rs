@@ -39,6 +39,8 @@ mod gate_draft;
 #[cfg(feature = "gate")]
 mod gate_fit;
 #[cfg(feature = "gate")]
+mod gate_memo;
+#[cfg(feature = "gate")]
 mod gate_run;
 #[cfg(feature = "gate")]
 mod gate_speed;

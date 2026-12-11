@@ -19,7 +19,7 @@
 
 import unittest
 
-from . import copies
+from . import copies, memo
 from .draft import draft_table, drafts
 from .table import classes, files
 
@@ -50,6 +50,15 @@ class Runs(unittest.TestCase):
         self.assertIn("| 8g | coder-7b | 1312 | 39.84 / 10.00 | 4.00 | 89% | 8.53 | the same |", out)
         self.assertIn("| 8g | r1-qwen-7b | - | failed at vocabulary, errno -22 |", out)
         self.assertEqual(copies.copy_table([("4g", "4096M", 0, "")]), "")
+
+
+    def test_memo_runs_become_their_table(self):
+        serial = ("[TIDE-MEMO] class 8g coder-7b: 129 tokens in 9000 ms over 129 waves; again in 2 ms "
+                  "over 0 waves, answered from the memo; the same tokens\n")
+        self.assertEqual(memo.memos(serial), [("8g", "coder-7b", 129, 9000, 129, 2, 0, True, True)])
+        self.assertIn("| 8g | coder-7b | 129 | 9000, 129 | 2, 0 | from the memo | the same |",
+                      memo.memo_table([("8g", "8192M", 0, serial)]))
+        self.assertEqual(memo.memo_table([("4g", "4096M", 0, "")]), "")
 
 
 if __name__ == "__main__":
