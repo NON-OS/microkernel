@@ -27,6 +27,11 @@ pub enum ResumeError {
     NotFromUMode,
 }
 
+/// Returns to U-mode with the registers `saved` holds.
+///
+/// # Safety
+/// As enter_user: the address space of the thread is loaded and `saved.kernel_sp`
+/// is its kernel stack top, for the traps that come back.
 pub unsafe fn resume_user(saved: &SavedUser) -> Result<core::convert::Infallible, ResumeError> {
     if saved.kernel_sp == 0 {
         return Err(ResumeError::NoKernelStack);
@@ -34,5 +39,8 @@ pub unsafe fn resume_user(saved: &SavedUser) -> Result<core::convert::Infallible
     if (saved.sstatus & SSTATUS_SPP as u64) != 0 {
         return Err(ResumeError::NotFromUMode);
     }
+    // SAFETY: the saved state returns to U-mode with a kernel stack set (checked
+    // above); address space and stack are the contract of this fn. The stub reads
+    // `saved` and does not return.
     unsafe { riscv64_resume_user(saved as *const _) }
 }

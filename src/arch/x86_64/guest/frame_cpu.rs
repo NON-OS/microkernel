@@ -31,7 +31,7 @@ pub(super) fn user_rsp() -> u64 {
             "mov {0}, gs:[{off}]",
             out(reg) rsp,
             off = const crate::smp::percpu::layout::USER_STACK_SAVED,
-            options(nomem, nostack, preserves_flags),
+            options(readonly, nostack, preserves_flags),
         );
     }
     rsp

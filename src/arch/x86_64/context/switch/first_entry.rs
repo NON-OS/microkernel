@@ -43,6 +43,8 @@ pub(super) fn try_first_entry(pcb: Arc<ProcessControlBlock>, pid: u32) -> Option
     }
 
     let cpu = percpu::current().cpu_id;
+    // SAFETY: on this CPU (its own id) before it returns to the thread;
+    // `kstack` is the kernel of the thread stack top, mapped while it runs.
     unsafe {
         if gdt::set_kernel_stack(cpu, kstack).is_err() {
             pcb.mark_failed();
@@ -73,5 +75,7 @@ pub(super) fn try_first_entry(pcb: Arc<ProcessControlBlock>, pid: u32) -> Option
 
     // The jump never returns: the block goes now, or never.
     drop(pcb);
+    // SAFETY: `frame` is the first user frame of the thread, a live local; the
+    // the address space of the process, kernel stack and FPU state were loaded above.
     unsafe { return_to_usermode(&frame as *const _) }
 }

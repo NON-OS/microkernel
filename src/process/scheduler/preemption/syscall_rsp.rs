@@ -22,12 +22,15 @@ use core::sync::atomic::Ordering;
 #[cfg(target_arch = "x86_64")]
 pub(crate) fn save_syscall_user_rsp(pid: u32) {
     let rsp: u64;
+    // SAFETY: reads PerCpuData.user_stack_saved at its layout offset, with
+    // the kernel GS base live (the scheduler runs after swapgs); readonly,
+    // as the load touches memory.
     unsafe {
         core::arch::asm!(
             "mov {0}, gs:[{off}]",
             out(reg) rsp,
             off = const crate::smp::percpu::layout::USER_STACK_SAVED,
-            options(nomem, nostack, preserves_flags),
+            options(readonly, nostack, preserves_flags),
         );
     }
     if let Some(pcb) = PROCESS_TABLE.find_by_pid(pid) {

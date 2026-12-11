@@ -31,6 +31,12 @@ pub enum EnterError {
     NoKernelStack,
 }
 
+/// Leaves the kernel for `ctx` first entry at EL0.
+///
+/// # Safety
+/// The user address space `ctx` runs in is loaded on this CPU, and
+/// `ctx.kernel_sp` is the top of the kernel stack of this thread, mapped and
+/// unused, for the traps that come back.
 pub unsafe fn enter_user(ctx: &UserEntry) -> Result<core::convert::Infallible, EnterError> {
     if ctx.entry == 0 || ctx.entry > USER_VA_MAX {
         return Err(EnterError::NonUserEntry);
@@ -41,5 +47,8 @@ pub unsafe fn enter_user(ctx: &UserEntry) -> Result<core::convert::Infallible, E
     if ctx.kernel_sp == 0 {
         return Err(EnterError::NoKernelStack);
     }
+    // SAFETY: entry and stack are user addresses and the kernel stack is set
+    // (checked above), the address space and kernel stack are this fn
+    // contract; the stub reads `ctx` and does not return.
     unsafe { aarch64_enter_user(ctx as *const _) }
 }

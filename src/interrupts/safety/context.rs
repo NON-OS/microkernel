@@ -42,6 +42,8 @@ fn cpu_id() -> usize {
     #[cfg(target_arch = "x86_64")]
     {
         let id: u32;
+        // SAFETY: the contract of the fn above: kernel GS is loaded, and CPU_ID
+        // is the cpu_id field offset in PerCpuData; a 4-byte load.
         unsafe {
             core::arch::asm!(
                 "mov {0:e}, gs:[{off}]",

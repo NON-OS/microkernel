@@ -50,6 +50,8 @@ pub(super) fn try_resume(pcb: Arc<ProcessControlBlock>, pid: u32) -> Option<Arc<
     }
 
     let cpu = percpu::current().cpu_id;
+    // SAFETY: on this CPU (its own id) before it returns to the thread;
+    // `kstack` is the kernel of the thread stack top, mapped while it runs.
     unsafe {
         if gdt::set_kernel_stack(cpu, kstack).is_err() {
             pcb.mark_failed();
@@ -77,5 +79,7 @@ pub(super) fn try_resume(pcb: Arc<ProcessControlBlock>, pid: u32) -> Option<Arc<
 
     // The jump never returns: the block goes now, or never.
     drop(pcb);
+    // SAFETY: `saved` is the saved user state of the thread, a live local; its
+    // address space, kernel stack and FPU state were loaded above.
     unsafe { restore_user_context_iretq(&saved as *const _) }
 }

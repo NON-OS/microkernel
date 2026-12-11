@@ -59,6 +59,8 @@ pub(super) fn try_first_entry(pcb: Arc<ProcessControlBlock>, pid: u32) -> Option
 
     // The entry never returns: the block goes now, or never (NKA-2026-079).
     drop(pcb);
+    // SAFETY: swap_address_space loaded the space of this process above, and the
+    // the kernel stack of the entry is this thread.
     if unsafe { enter_user(&entry) }.is_err() {
         mark_failed(pid);
     }

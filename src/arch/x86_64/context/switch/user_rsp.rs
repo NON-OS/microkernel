@@ -28,11 +28,14 @@ pub(super) fn restore_syscall_user_rsp(pcb: &Arc<ProcessControlBlock>) {
     if rsp == 0 {
         return;
     }
+    // SAFETY: gs:0x28 is PerCpuData.user_stack_saved (layout.rs asserts the
+    // offset), and the kernel GS base is live on this switch path. Not
+    // `nomem`: the store is to memory other code reads.
     unsafe {
         core::arch::asm!(
             "mov gs:0x28, {0}",
             in(reg) rsp,
-            options(nomem, nostack, preserves_flags),
+            options(nostack, preserves_flags),
         );
     }
 }

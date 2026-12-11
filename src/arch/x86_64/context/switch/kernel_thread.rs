@@ -48,6 +48,8 @@ pub(super) fn resume_kernel_thread(pcb: Arc<ProcessControlBlock>, pid: u32) {
     }
 
     let cpu = percpu::current().cpu_id;
+    // SAFETY: on this CPU (its own id) before it returns to the thread;
+    // `kstack` is the kernel of the thread stack top, mapped while it runs.
     unsafe {
         if gdt::set_kernel_stack(cpu, kstack).is_err() {
             pcb.mark_failed();

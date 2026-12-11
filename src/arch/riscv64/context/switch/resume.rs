@@ -56,6 +56,8 @@ pub(super) fn try_resume(pcb: Arc<ProcessControlBlock>, pid: u32) -> Option<Arc<
 
     // The entry never returns: the block goes now, or never (NKA-2026-079).
     drop(pcb);
+    // SAFETY: as first_entry: the space of the process is loaded above and the
+    // saved kernel stack is this thread.
     if unsafe { resume_user(&saved) }.is_err() {
         super::first_entry::mark_failed(pid);
     }

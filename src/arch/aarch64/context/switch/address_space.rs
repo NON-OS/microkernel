@@ -27,6 +27,8 @@ pub(super) fn swap_address_space(pcb: &Arc<ProcessControlBlock>) -> Result<(), (
         return Ok(());
     }
 
+    // SAFETY: a non-zero cr3 in a live PCB is the root its address space
+    // was built with (kernel half mapped), alive while the PCB is held.
     unsafe {
         <crate::arch::Arch as ArchOps>::switch_address_space(PhysAddr::new(root));
     }

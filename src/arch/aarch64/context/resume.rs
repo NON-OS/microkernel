@@ -26,6 +26,11 @@ pub enum ResumeError {
     NotFromEl0,
 }
 
+/// Returns to EL0 with the registers `saved` holds.
+///
+/// # Safety
+/// As enter_user: the address space of the thread is loaded and `saved.kernel_sp`
+/// is its kernel stack top, for the traps that come back.
 pub unsafe fn resume_user(saved: &SavedUser) -> Result<core::convert::Infallible, ResumeError> {
     if saved.kernel_sp == 0 {
         return Err(ResumeError::NoKernelStack);
@@ -33,5 +38,8 @@ pub unsafe fn resume_user(saved: &SavedUser) -> Result<core::convert::Infallible
     if (saved.spsr_el1 & 0xf) != 0 {
         return Err(ResumeError::NotFromEl0);
     }
+    // SAFETY: the saved state returns to EL0 with a kernel stack set (checked
+    // above); address space and stack are the contract of this fn. The stub reads
+    // `saved` and does not return.
     unsafe { aarch64_resume_user(saved as *const _) }
 }

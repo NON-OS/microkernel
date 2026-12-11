@@ -48,7 +48,7 @@ fn read_kernel_stack_top() -> u64 {
         core::arch::asm!(
             "mov {0}, gs:0x20",
             out(reg) v,
-            options(nomem, nostack, preserves_flags),
+            options(readonly, nostack, preserves_flags),
         );
     }
     v
