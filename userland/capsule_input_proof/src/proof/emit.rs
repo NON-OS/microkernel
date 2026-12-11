@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 const TAG: &[u8] = b"[INPUT-PROOF] ";
 const CAP: usize = 96;
@@ -61,6 +61,6 @@ impl Line {
     }
 
     pub fn emit(&self) {
-        let _ = mk_debug(self.buf.as_ptr(), self.len);
+        let _ = debug_line(&self.buf[..self.len]);
     }
 }
