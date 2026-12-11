@@ -31,24 +31,34 @@ static ENTROPY: AtomicU8 = AtomicU8::new(UNKNOWN);
 
 /// True iff the CPU can produce conditioned DRBG output.
 pub(crate) fn random_available() -> bool {
-    memoise(&RANDOM, probe_random)
+    match recalled(&RANDOM) {
+        Some(present) => present,
+        None => remember(&RANDOM, probe_random()),
+    }
 }
 
 /// True iff the CPU can produce reseeded entropy suitable for seeding a DRBG.
 pub(crate) fn entropy_available() -> bool {
-    memoise(&ENTROPY, probe_entropy)
+    match recalled(&ENTROPY) {
+        Some(present) => present,
+        None => remember(&ENTROPY, probe_entropy()),
+    }
 }
 
-fn memoise(slot: &AtomicU8, probe: fn() -> bool) -> bool {
+/// The memoised answer, if a probe has run. Split from the probe call rather
+/// than taking the probe as a function pointer, which the extraction does
+/// not translate.
+fn recalled(slot: &AtomicU8) -> Option<bool> {
     match slot.load(Ordering::Relaxed) {
-        PRESENT => true,
-        ABSENT => false,
-        _ => {
-            let present = probe();
-            slot.store(if present { PRESENT } else { ABSENT }, Ordering::Relaxed);
-            present
-        }
+        PRESENT => Some(true),
+        ABSENT => Some(false),
+        _ => None,
     }
+}
+
+fn remember(slot: &AtomicU8, present: bool) -> bool {
+    slot.store(if present { PRESENT } else { ABSENT }, Ordering::Relaxed);
+    present
 }
 
 fn probe_random() -> bool {

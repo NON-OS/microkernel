@@ -2,10 +2,6 @@
 # and wrote as `sorry`: named, not extracted, and no theorem over them closes.
 # The list may only shrink (tools/ratchets/proof_holes.py).
 ModArchAarch64AcpiSdevEntry/Funs arch.aarch64.acpi.sdev_entry.entry.closure_1.Insts.CoreOpsFunctionFnPairUsizeUsizeOptionSharedSliceU8.call
-ModArchCpuRandomAvailable/Funs arch.cpu_random.available.entropy_available
-ModArchCpuRandomAvailable/Funs arch.cpu_random.available.random_available
-ModArchCpuRandomRead/Funs arch.cpu_random.available.entropy_available
-ModArchCpuRandomRead/Funs arch.cpu_random.available.random_available
 ModArchX8664AcpiDevicesI2cWalk/Funs arch.x86_64.acpi.devices.i2c.walk.devices
 ModArchX8664AcpiParserOtherDmarIoapicSource/Funs arch.x86_64.acpi.parser.other.dmar_ioapic_source.source_id
 ModArchX8664AcpiParserOtherDmarWalk/Funs arch.x86_64.acpi.parser.other.dmar_walk.walk_structures

@@ -104,14 +104,50 @@ def arch.x86_64.cpu_random.detect.has_rdrand : Result Bool := do
   ok (i1 != 0#u32)
 
 /-- [nonos_m_arch_cpu_random_available::arch::cpu_random::available::probe_random]:
-    Source: 'src/arch/cpu_random/../../../../../../../src/arch/cpu_random/available.rs', lines 54:0-61:1 -/
+    Source: 'src/arch/cpu_random/../../../../../../../src/arch/cpu_random/available.rs', lines 64:0-71:1 -/
 def arch.cpu_random.available.probe_random : Result Bool := do
   arch.x86_64.cpu_random.detect.has_rdrand
 
+/-- [nonos_m_arch_cpu_random_available::arch::cpu_random::available::remember]:
+    Source: 'src/arch/cpu_random/../../../../../../../src/arch/cpu_random/available.rs', lines 59:0-62:1 -/
+def arch.cpu_random.available.remember
+  (slot : core.sync.atomic.Atomic Std.U8 (core.sync.atomic.private.Align1
+  Std.U8)) (present : Bool) :
+  Result Bool
+  := do
+  let i ←
+    if present
+    then ok arch.cpu_random.available.PRESENT
+    else ok arch.cpu_random.available.ABSENT
+  core.sync.atomic.AtomicU8Align1U8.store slot i
+    core.sync.atomic.Ordering.Relaxed
+  ok present
+
+/-- [nonos_m_arch_cpu_random_available::arch::cpu_random::available::recalled]:
+    Source: 'src/arch/cpu_random/../../../../../../../src/arch/cpu_random/available.rs', lines 51:0-57:1 -/
+def arch.cpu_random.available.recalled
+  (slot : core.sync.atomic.Atomic Std.U8 (core.sync.atomic.private.Align1
+  Std.U8)) :
+  Result (Option Bool)
+  := do
+  let i ←
+    core.sync.atomic.AtomicU8Align1U8.load slot
+      core.sync.atomic.Ordering.Relaxed
+  match i with
+  | 1#uscalar => ok (some true)
+  | 2#uscalar => ok (some false)
+  | _ => ok none
+
 /-- [nonos_m_arch_cpu_random_available::arch::cpu_random::available::random_available]:
-    Source: 'src/arch/cpu_random/../../../../../../../src/arch/cpu_random/available.rs', lines 33:0-35:1 -/
+    Source: 'src/arch/cpu_random/../../../../../../../src/arch/cpu_random/available.rs', lines 33:0-38:1 -/
 def arch.cpu_random.available.random_available : Result Bool := do
-  sorry
+  let a ← arch.cpu_random.available.RANDOM
+  let o ← arch.cpu_random.available.recalled a
+  match o with
+  | none =>
+    let b ← arch.cpu_random.available.probe_random
+    arch.cpu_random.available.remember a b
+  | some present => ok present
 
 /-- [nonos_m_arch_cpu_random_available::arch::x86_64::cpu_random::detect::EBX_RDSEED]
     Source: 'src/arch/x86_64/cpu_random/../../../../../../../../src/arch/x86_64/cpu_random/detect.rs', lines 24:0-24:32 -/
@@ -136,13 +172,19 @@ def arch.x86_64.cpu_random.detect.has_rdseed : Result Bool := do
   ok (i1 != 0#u32)
 
 /-- [nonos_m_arch_cpu_random_available::arch::cpu_random::available::probe_entropy]:
-    Source: 'src/arch/cpu_random/../../../../../../../src/arch/cpu_random/available.rs', lines 63:0-72:1 -/
+    Source: 'src/arch/cpu_random/../../../../../../../src/arch/cpu_random/available.rs', lines 73:0-82:1 -/
 def arch.cpu_random.available.probe_entropy : Result Bool := do
   arch.x86_64.cpu_random.detect.has_rdseed
 
 /-- [nonos_m_arch_cpu_random_available::arch::cpu_random::available::entropy_available]:
-    Source: 'src/arch/cpu_random/../../../../../../../src/arch/cpu_random/available.rs', lines 38:0-40:1 -/
+    Source: 'src/arch/cpu_random/../../../../../../../src/arch/cpu_random/available.rs', lines 41:0-46:1 -/
 def arch.cpu_random.available.entropy_available : Result Bool := do
-  sorry
+  let a ← arch.cpu_random.available.ENTROPY
+  let o ← arch.cpu_random.available.recalled a
+  match o with
+  | none =>
+    let b ← arch.cpu_random.available.probe_entropy
+    arch.cpu_random.available.remember a b
+  | some present => ok present
 
 end nonos_m_arch_cpu_random_available
