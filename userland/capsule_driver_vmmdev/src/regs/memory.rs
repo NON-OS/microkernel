@@ -48,7 +48,8 @@ impl Memory {
     }
 
     pub fn have_events(&self) -> bool {
-        // SAFETY: as for `word`.
+        // SAFETY: `at` is one of the first three words of the page, inside the mapping `new` was
+        // given.
         unsafe { read_volatile((self.base as usize + MEMORY_HAVE_EVENTS) as *const u8) != 0 }
     }
 }

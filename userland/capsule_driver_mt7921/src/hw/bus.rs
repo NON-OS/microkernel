@@ -48,7 +48,8 @@ impl Bus for Mmio {
     /// A write outside the window is dropped.
     fn write32(&self, off: u32, val: u32) {
         if let Some(addr) = self.inside(off) {
-            // SAFETY: as `read32`.
+            // SAFETY: `new` caller vouched for the window, and `inside` put the aligned word
+            // within it.
             unsafe { mmio_write32(addr, val) }
         }
     }

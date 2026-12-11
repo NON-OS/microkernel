@@ -42,7 +42,8 @@ pub fn call(req: u64, out: u64) -> i64 {
     // SAFETY: mk_capsule_verify passes a live request, whose pointer and
     // length pairs name slices of the package held for this call.
     let r = unsafe { *(req as *const CapsuleVerifyRequest) };
-    // SAFETY: as above.
+    // SAFETY: mk_capsule_verify passes a live request, whose pointer and length pairs name slices
+    // of the package held for this call.
     let copy = |p: u64, n: u32| unsafe { std::slice::from_raw_parts(p as *const u8, n as usize) };
     let s = [(r.elf_ptr, r.elf_len), (r.cert_ptr, r.cert_len)];
     let t = [(r.manifest_ptr, r.manifest_len), (r.trailer_ptr, r.trailer_len)];

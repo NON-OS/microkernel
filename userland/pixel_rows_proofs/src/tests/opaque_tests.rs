@@ -41,7 +41,7 @@ fn every_path_sets_alpha_as_the_old_loop_did() {
                 assert_eq!(v, want, "sse2");
                 if std::is_x86_feature_detected!("avx2") {
                     let mut v = row[off..off + len * 4].to_vec();
-                    // SAFETY: checked just now.
+                    // SAFETY: AVX2 was detected on this CPU just above.
                     let done = unsafe { crate::avx2::opaque(&mut v) };
                     scalar(&mut v[done..]);
                     assert_eq!(v, want, "avx2");

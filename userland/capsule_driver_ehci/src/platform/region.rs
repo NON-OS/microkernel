@@ -54,7 +54,7 @@ impl Mem for Region {
         self.at(off, 4).map_or(!0, |p| unsafe { read_volatile(p as *const u32) })
     }
     fn wr(&self, off: usize, v: u32) {
-        // SAFETY: as for `rd`.
+        // SAFETY: in the region, and every word the layout uses is aligned.
         let _ = self.at(off, 4).map(|p| unsafe { write_volatile(p as *mut u32, v) });
     }
     fn read_bytes(&self, off: usize, out: &mut [u8]) {

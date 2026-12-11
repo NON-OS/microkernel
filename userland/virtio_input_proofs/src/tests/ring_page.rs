@@ -32,8 +32,9 @@ impl Page {
         unsafe { ((self.va() as usize + off) as *const u16).read() }
     }
     pub fn set(&mut self, off: usize, bytes: &[u8]) {
+        assert!(off + bytes.len() <= RING_BYTES, "a write past the ring page");
         let p = (self.va() as usize + off) as *mut u8;
-        // SAFETY: inside the page.
+        // SAFETY: the span was checked against RING_BYTES, the length of the vector.
         unsafe { std::ptr::copy_nonoverlapping(bytes.as_ptr(), p, bytes.len()) };
     }
     /// The device returns buffer `id` as the `n`th used element.

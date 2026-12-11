@@ -42,7 +42,7 @@ impl Regs32 for Mmio {
         if off + 4 > self.len {
             return;
         }
-        // SAFETY: as for read32.
+        // SAFETY: the broker mapped `len` bytes at `base`; `off` is inside.
         unsafe { core::ptr::write_volatile((self.base + off) as *mut u32, v) }
     }
 }

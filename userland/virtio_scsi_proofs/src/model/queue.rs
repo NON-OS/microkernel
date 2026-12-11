@@ -47,7 +47,8 @@ fn rd<T: Copy>(addr: u64) -> T {
 }
 
 fn wr<T: Copy>(addr: u64, v: T) {
-    // SAFETY: as above.
+    // SAFETY: every address the driver hands the device is in the grant the test allocated, whose
+    // bus address is its host address.
     unsafe { write_volatile(addr as *mut T, v) }
 }
 

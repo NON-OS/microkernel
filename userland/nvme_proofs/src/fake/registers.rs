@@ -54,7 +54,8 @@ pub(crate) fn register(regs: Regs, off: u32) -> u32 {
 /// Write register `off`, as the controller does.
 pub(crate) fn set_register(regs: Regs, off: u32, value: u32) {
     assert!((off as usize) < BLOCK_BYTES, "register {off:#x} is past the block");
-    // SAFETY: as for `register`.
+    // SAFETY: every Regs the tests use is a block from `registers`, and the offset lies inside it
+    // (the assert above).
     unsafe { regs.w32(off, value) }
 }
 

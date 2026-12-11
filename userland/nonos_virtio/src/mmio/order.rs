@@ -31,7 +31,7 @@ use core::sync::atomic::{compiler_fence, Ordering};
 #[inline(always)]
 pub(super) fn before_store() {
     #[cfg(target_arch = "aarch64")]
-    // SAFETY: a barrier only.
+    // SAFETY: a barrier instruction, which touches no memory or stack.
     unsafe {
         core::arch::asm!("dmb oshst", options(nostack, preserves_flags))
     };
@@ -43,7 +43,7 @@ pub(super) fn before_store() {
 #[inline(always)]
 pub(super) fn after_load() {
     #[cfg(target_arch = "aarch64")]
-    // SAFETY: a barrier only.
+    // SAFETY: a barrier instruction, which touches no memory or stack.
     unsafe {
         core::arch::asm!("dmb oshld", options(nostack, preserves_flags))
     };

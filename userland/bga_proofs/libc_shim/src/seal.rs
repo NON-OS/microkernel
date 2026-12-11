@@ -47,7 +47,8 @@ pub(crate) fn seal() {
     let Some((va, len, _)) = registers() else { return };
     if KEPT.with(|k| k.borrow().is_none()) {
         KEPT.with(|k| *k.borrow_mut() = Some(bytes(va, 0..len)));
-        // SAFETY: as for `bytes`.
+        // SAFETY: `0..len` is the mapping the test made with `map_bar`, which it
+        // holds until the driver has given its grants back.
         unsafe { std::ptr::write_bytes(va as *mut u8, POISON, len) };
     }
 }

@@ -47,7 +47,7 @@ fn every_copy_the_state_hands_out_is_wiped_when_it_is_dropped() {
     let mut copy = ManuallyDrop::new(client_identity().expect("the same one"));
     assert_eq!(copy.seed, first.seed, "one identity for the boot");
     let at = copy.seed.as_ptr();
-    // SAFETY: as above.
+    // SAFETY: dropped once, and the storage is read only after, never used.
     unsafe { ManuallyDrop::drop(&mut copy) };
     assert_eq!(read_back(at), [0u8; 32]);
     assert_eq!(client_identity().expect("still held").seed, first.seed, "the held one survives");

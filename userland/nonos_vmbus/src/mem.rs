@@ -86,7 +86,7 @@ impl Shared for Pages {
 
     fn store32(&mut self, at: usize, v: u32) {
         assert!(at.is_multiple_of(4) && at + 4 <= self.len);
-        // SAFETY: as `load32`.
+        // SAFETY: in bounds and aligned (the grant is page aligned).
         unsafe { &*(self.base.add(at) as *const AtomicU32) }.store(v, Ordering::Release)
     }
 }

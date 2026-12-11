@@ -43,7 +43,7 @@ impl Loaded {
     /// The pointers of the image rewritten for `run_base`, through where it is.
     pub fn rebase(&self, pie: &Pie, run_base: u64, writable: u64) -> Result<usize, Refused> {
         let at = Placement { link_base: pie.link_base, load_base: self.base, len: pie.len };
-        // SAFETY: as for `relocate`.
+        // SAFETY: the image is this allocation, which nothing else reads.
         unsafe { rebase(&pie.relas, at, run_base, writable) }
     }
 

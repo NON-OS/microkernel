@@ -49,7 +49,8 @@ impl Regs {
     }
     pub fn write32(&self, off: usize, val: u32) {
         let Some(p) = self.at(off) else { return };
-        // SAFETY: as for `read32`.
+        // SAFETY: `new` caller vouched for `len` bytes at `base`, the BAR0 window the broker
+        // mapped uncached for this process, and `at` put this aligned word inside them.
         unsafe { nonos_libc::mmio_write32(p, val) }
     }
     pub fn set_bits(&self, off: usize, bits: u32) {

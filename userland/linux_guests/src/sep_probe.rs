@@ -70,6 +70,6 @@ pub(crate) fn poke(v: u8) {
 }
 
 pub(crate) fn peek() -> u8 {
-    // SAFETY: as for poke.
+    // SAFETY: AT was mapped read-write for 4096 bytes before any call here.
     unsafe { core::ptr::read_volatile(AT as *const u8) }
 }

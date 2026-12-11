@@ -27,7 +27,7 @@ impl Svga {
     }
 
     fn set_word(&self, i: u32, v: u32) {
-        // SAFETY: as for `word`.
+        // SAFETY: inside the host memory of the FIFO, which outlives the model.
         unsafe { ((self.fifo.0 as usize + i as usize * 4) as *mut u32).write_volatile(v) }
     }
 

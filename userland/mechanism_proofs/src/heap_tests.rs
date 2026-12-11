@@ -99,7 +99,7 @@ fn an_extended_heap_serves_from_its_new_end() {
     // SAFETY: the second half begins where the region ends and is this
     // those of test, unaliased, for the rest of the run.
     unsafe { allocator.extend(HALF) };
-    // SAFETY: as above.
+    // SAFETY: `big` is a valid layout; null means it did not fit.
     let block = unsafe { allocator.alloc(big) };
     assert!(!block.is_null(), "fits once grown");
     let end = backing as usize + 2 * HALF;

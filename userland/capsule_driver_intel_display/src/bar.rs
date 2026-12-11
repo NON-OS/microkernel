@@ -43,20 +43,21 @@ impl Mmio for Bar0 {
 
     fn write(&mut self, offset: u32, value: u32) {
         if let Some(a) = self.at(offset, 4) {
-            // SAFETY: as for `read`.
+            // SAFETY: `at` keeps the access aligned and inside the mapping.
             unsafe { write_volatile(a as *mut u32, value) };
         }
     }
 
     fn write64(&mut self, offset: u32, value: u64) {
         if let Some(a) = self.at(offset, 8) {
-            // SAFETY: as for `read`; a GGTT entry is one 64-bit store.
+            // SAFETY: `at` keeps the 8-byte access aligned and inside the mapping; a
+            // GGTT entry is one 64-bit store.
             unsafe { write_volatile(a as *mut u64, value) };
         }
     }
 
     fn read64(&mut self, offset: u32) -> u64 {
-        // SAFETY: as for `read`.
+        // SAFETY: `at` keeps the 8-byte access aligned and inside the mapping.
         self.at(offset, 8).map_or(0, |a| unsafe { read_volatile(a as *const u64) })
     }
 }

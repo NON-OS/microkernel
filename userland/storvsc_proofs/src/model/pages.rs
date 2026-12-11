@@ -31,7 +31,7 @@ pub(super) fn gather(g: Grant, pfns: &[u64], len: usize) -> Vec<u8> {
 
 pub(super) fn scatter(g: Grant, pfns: &[u64], data: &[u8]) {
     for (i, chunk) in data.chunks(PAGE).enumerate() {
-        // SAFETY: as above.
+        // SAFETY: a page of the grant (Grant::at_pfn checks).
         unsafe { std::ptr::copy_nonoverlapping(chunk.as_ptr(), g.at_pfn(pfns[i]), chunk.len()) };
     }
 }

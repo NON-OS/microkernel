@@ -62,7 +62,7 @@ fn a_frame_left_as_painted_still_gets_the_whole_content_again() {
     let (cw, ch) = (8u32, 4u32);
     let a = around_at(cw, ch, 4, false, false);
     let mut out = vec![0u32; (a.w * a.h) as usize];
-    // SAFETY: as above.
+    // SAFETY: a u32 buffer viewed as bytes, the way the frame of the capsule is.
     let bytes =
         unsafe { core::slice::from_raw_parts_mut(out.as_mut_ptr() as *mut u8, out.len() * 4) };
     let look = Look { title: b"t", hover: DecorationHit::None, focused: false };

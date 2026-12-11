@@ -45,7 +45,8 @@ impl Window for Mmio {
 
     fn write(&mut self, offset: u32, value: u32) {
         if self.inside(offset) {
-            // SAFETY: as for `read`.
+            // SAFETY: `va` is the start of an MMIO mapping of `len` bytes the broker granted this
+            // capsule, and the access lies inside it, dword aligned.
             unsafe { core::ptr::write_volatile((self.va + u64::from(offset)) as *mut u32, value) }
         }
     }

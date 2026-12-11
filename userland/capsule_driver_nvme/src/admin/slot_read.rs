@@ -36,7 +36,7 @@ pub unsafe fn read_slot(slot: u64) -> Completion {
         // SAFETY: the status half-word lies inside the slot of the caller.
         || unsafe { read_volatile(status) },
         dma_rmb,
-        // SAFETY: the slot of the caller.
+        // SAFETY: the caller `slot` is a whole completion entry in a mapped DMA ring.
         || unsafe { read_volatile(slot as *const Completion) },
     )
 }

@@ -45,7 +45,8 @@ impl Medium {
             let n = (bytes - at).min(SECTOR_SIZE as u64);
             let target = lba + at / SECTOR_SIZE as u64;
             let mut s = self.sector(target);
-            // SAFETY: as in `read_into`.
+            // SAFETY: `to` is a buffer of the rig, `bytes` long at least: the PRD that named it
+            // holds no more.
             unsafe {
                 core::ptr::copy_nonoverlapping((from + at) as *const u8, s.as_mut_ptr(), n as usize)
             };

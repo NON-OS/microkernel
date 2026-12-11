@@ -105,7 +105,8 @@ fn rd<T: Copy>(a: u64) -> T {
 }
 
 fn wr<T: Copy>(a: u64, v: T) {
-    // SAFETY: as above.
+    // SAFETY: the rings and buffers are in the grant the test allocated, whose bus address is its
+    // host address.
     unsafe { write_volatile(a as *mut T, v) }
 }
 

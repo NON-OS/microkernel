@@ -45,7 +45,7 @@ impl Page {
     }
 
     fn get(&self, at: usize) -> u32 {
-        // SAFETY: as for `put`.
+        // SAFETY: `at` is inside the header and body, which fit the page.
         u32::from_le(unsafe { read_volatile((self.va as usize + at) as *const u32) })
     }
 

@@ -48,7 +48,7 @@ fn wipe_path(p: &mut Path) {
         unsafe { ptr::write_volatile(s, zero) };
     }
     for r in p.right.iter_mut() {
-        // SAFETY: as above.
+        // SAFETY: a valid, aligned element of a vector borrowed mutably.
         unsafe { ptr::write_volatile(r, false) };
     }
 }

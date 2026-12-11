@@ -14,10 +14,12 @@ fn a_fresh_arena_is_one_free_block() {
 fn an_arena_is_trimmed_in_to_whole_grains() {
     let mut a = Arena::new(1 << 12);
     let base = a.base();
-    // SAFETY: inside the arena.
+    // SAFETY: the range lies inside `a` buffer, owned by this test and
+    // used by nothing but the heap made over it.
     let h = unsafe { Heap::new(base + 3, (1 << 12) - 3 - 5) };
     assert_eq!(blocks(&h), vec![(base + 16, (1 << 12) - 32)]);
-    // SAFETY: an empty range.
+    // SAFETY: the range lies inside `a` buffer and trims to no grain, so
+    // the heap never touches it.
     let h = unsafe { Heap::new(base + 1, 14) };
     assert_eq!((h.capacity(), blocks(&h).len()), (0, 0));
     let _ = &mut a;

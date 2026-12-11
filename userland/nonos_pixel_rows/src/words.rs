@@ -28,6 +28,8 @@ pub fn bytes_mut(px: &mut [u32]) -> &mut [u8] {
 
 /// `px` as bytes, read only.
 pub fn bytes(px: &[u32]) -> &[u8] {
-    // SAFETY: as `bytes_mut`.
+    // SAFETY: the bytes are the words' own, borrowed for as long as they are; `u8` has no
+    // alignment or validity requirement. The pixels are little-endian, which is what the rows
+    // assume, on every target here.
     unsafe { core::slice::from_raw_parts(px.as_ptr().cast::<u8>(), px.len() * 4) }
 }

@@ -76,7 +76,7 @@ impl Grants {
 
     pub fn write(&self, pfns: &[u64], at: usize, data: &[u8]) {
         for (i, b) in data.iter().enumerate() {
-            // SAFETY: as above.
+            // SAFETY: each byte through `at`, which checks it.
             unsafe { *self.at(pfns, at + i) = *b };
         }
     }

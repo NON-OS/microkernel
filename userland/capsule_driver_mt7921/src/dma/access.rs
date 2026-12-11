@@ -33,7 +33,7 @@ impl Grant {
     pub fn fill(&self, off: usize, n: usize, byte: u8) {
         if self.inside(off, n) {
             for i in 0..n {
-                // SAFETY: as `write`.
+                // SAFETY: `inside` checked the whole span, so each byte is in the region.
                 unsafe { write_volatile((self.va + off + i) as *mut u8, byte) }
             }
         }
@@ -51,7 +51,7 @@ impl Grant {
 
     pub fn wr32(&self, off: usize, v: u32) {
         if let Some(a) = self.word(off) {
-            // SAFETY: as `rd32`.
+            // SAFETY: an aligned word inside the region (`word`).
             unsafe { write_volatile(a as *mut u32, v.to_le()) }
         }
     }

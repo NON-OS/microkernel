@@ -130,7 +130,8 @@ fn a_desync_subsurface_leaves_its_framed_parent_row_for_row() {
     // SAFETY: a plain memfd of `size` bytes, mapped shared and written here.
     let fd = unsafe { libc::memfd_create(c"pool".as_ptr(), 0) };
     assert!(fd >= 0);
-    // SAFETY: as above.
+    // SAFETY: `fd` is the memfd just made: it is sized to `size`, mapped
+    // shared for `size` bytes, and written only inside them.
     unsafe {
         assert_eq!(libc::ftruncate(fd, size as i64), 0);
         let p = libc::mmap(

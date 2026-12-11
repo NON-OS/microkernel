@@ -39,7 +39,7 @@ impl Mmio {
             if self.registers {
                 before_store();
             }
-            // SAFETY: as in `read`.
+            // SAFETY: `slot` returns only in-range, aligned addresses.
             unsafe { write_volatile(p, value) }
         }
     }

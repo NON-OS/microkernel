@@ -146,7 +146,8 @@ fn rd<T: Copy>(bus: u32) -> T {
 }
 
 fn wr<T: Copy>(bus: u32, v: T) {
-    // SAFETY: as above.
+    // SAFETY: the driver names bus addresses in its DMA grant; dma_at checks they are in one and
+    // returns the host memory behind them.
     unsafe { std::ptr::write_unaligned(dma_at(bus as u64) as *mut T, v) }
 }
 

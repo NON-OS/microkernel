@@ -55,7 +55,8 @@ pub fn dma_write(iova: u64, data: &[u8]) -> bool {
     let Some(p) = reach(iova, data.len()) else {
         return false;
     };
-    // SAFETY: as dma_read.
+    // SAFETY: `reach` found `len` bytes from `p` inside the leaked allocation of a live grant, which
+    // is never freed.
     unsafe { std::ptr::copy_nonoverlapping(data.as_ptr(), p, data.len()) };
     true
 }

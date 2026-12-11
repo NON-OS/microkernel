@@ -39,7 +39,7 @@ pub fn mk_service_lookup(name: *const u8, len: usize, port: *mut u32, pid: *mut 
     let name = unsafe { std::slice::from_raw_parts(name, len) };
     match (name == b"compositor", COMPOSITOR.with(Cell::get)) {
         (true, Some(p)) => {
-            // SAFETY: as above.
+            // SAFETY: `port` and `pid` are the out-slots of the caller, live for the call.
             unsafe { (*port, *pid) = (4100, p) };
             0
         }

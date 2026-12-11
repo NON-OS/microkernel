@@ -61,7 +61,8 @@ impl Region {
         if offset >= self.len {
             return 0;
         }
-        // SAFETY: as write_u32.
+        // SAFETY: inside the mapping the broker returned (checked against `len`), which lives
+        // until the claim is released.
         unsafe { core::ptr::read_volatile((self.user_va + offset) as *const u8) }
     }
 }

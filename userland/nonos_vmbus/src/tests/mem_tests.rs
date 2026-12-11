@@ -56,7 +56,7 @@ fn bytes_and_indexes_land_where_they_are_put() {
 fn no_pages_are_empty() {
     assert!(Buffer(vec![]).is_empty());
     let mut none = [0u8; 0];
-    // SAFETY: zero bytes.
+    // SAFETY: a zero-length range of a live array, which is never read or written.
     assert!(unsafe { Pages::new(none.as_mut_ptr(), 0) }.is_empty());
 }
 

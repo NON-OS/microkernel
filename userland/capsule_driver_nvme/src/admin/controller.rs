@@ -31,13 +31,15 @@ pub fn reset_to_disabled(regs: Regs, info: ControllerInfo) -> NvmeResult<()> {
     // SAFETY: CSTS lies in the first 0x40 bytes of the register block, inside the
     // window bring-up mapped (ControllerInfo::read).
     let csts = || unsafe { regs.r32(REG_CSTS) };
-    // SAFETY: CC, likewise.
+    // SAFETY: CC lies in the first 0x40 bytes of the register block, inside the
+    // window bring-up mapped (ControllerInfo::read).
     match disable_start(unsafe { regs.r32(REG_CC) }, csts()) {
         DisableStart::Gone => return Err(NvmeError::UnsupportedController),
         DisableStart::AwaitReady => await_ready_before_disable(info.cap, csts, uptime_ms)?,
         DisableStart::Clear => {}
     }
-    // SAFETY: CC, likewise.
+    // SAFETY: CC lies in the first 0x40 bytes of the register block, inside the
+    // window bring-up mapped (ControllerInfo::read).
     unsafe { regs.w32(REG_CC, 0) };
     wait_ready(info.cap, false, csts, uptime_ms)
 }
@@ -47,7 +49,8 @@ pub fn enable(regs: Regs, info: ControllerInfo) -> NvmeResult<()> {
     // SAFETY: CC and CSTS lie in the first 0x40 bytes of the register block,
     // inside the window bring-up mapped (ControllerInfo::read).
     unsafe { regs.w32(REG_CC, cc) };
-    // SAFETY: as above.
+    // SAFETY: CC and CSTS lie in the first 0x40 bytes of the register block, inside the window bring-
+    // up mapped (ControllerInfo::read).
     wait_ready(info.cap, true, || unsafe { regs.r32(REG_CSTS) }, uptime_ms)
 }
 
@@ -62,9 +65,11 @@ pub fn shut_down(regs: Regs, rtd3e_us: u32) -> NvmeResult<()> {
     if cc == u32::MAX {
         return Err(NvmeError::UnsupportedController);
     }
-    // SAFETY: as above.
+    // SAFETY: CC and CSTS lie in the first 0x40 bytes of the register block, inside the window bring-
+    // up mapped (ControllerInfo::read).
     unsafe { regs.w32(REG_CC, (cc & !CC_SHN_MASK) | CC_SHN_NORMAL) };
     let budget = shutdown_budget_ms(rtd3e_us);
-    // SAFETY: as above.
+    // SAFETY: CC and CSTS lie in the first 0x40 bytes of the register block, inside the window bring-
+    // up mapped (ControllerInfo::read).
     await_shutdown(budget, || unsafe { regs.r32(REG_CSTS) }, uptime_ms)
 }

@@ -60,7 +60,8 @@ impl BtHba {
     }
 
     fn get<T: Copy>(&self, off: usize) -> T {
-        // SAFETY: as above.
+        // SAFETY: `off` is a field of the mailboxes or the CCB, inside the grant, which stays
+        // mapped while the driver lives.
         unsafe { read_volatile((self.va as usize + off) as *const T) }
     }
 

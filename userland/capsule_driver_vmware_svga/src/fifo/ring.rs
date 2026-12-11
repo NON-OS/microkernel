@@ -46,7 +46,7 @@ impl Fifo {
     }
 
     pub fn set(&self, word: usize, value: u32) {
-        // SAFETY: as for `get`.
+        // SAFETY: `at` holds the word inside the broker-mapped FIFO.
         unsafe { write_volatile(self.at(word), value) }
     }
 }

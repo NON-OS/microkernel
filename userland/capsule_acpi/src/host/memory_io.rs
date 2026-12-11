@@ -47,7 +47,8 @@ pub fn write(va: u64, width: u32, v: u64) -> bool {
         return matches!(width, 2 | 4 | 8)
             && (0..width as u64).all(|i| write(va + i, 1, v >> (8 * i)));
     }
-    // SAFETY: as for `read`.
+    // SAFETY: `va` lies in a mapping the kernel made for this capsule (`Windows::va`), aligned to
+    // the width; volatile so the access happens exactly once.
     unsafe {
         match width {
             1 => core::ptr::write_volatile(va as *mut u8, v as u8),

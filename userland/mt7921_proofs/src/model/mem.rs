@@ -14,7 +14,7 @@ pub fn read_mem(dev: u32, len: usize) -> Option<Vec<u8>> {
 
 pub fn write_mem(dev: u32, bytes: &[u8]) -> bool {
     let Some(p) = dma_at(dev, bytes.len()) else { return false };
-    // SAFETY: as `read_mem`.
+    // SAFETY: `dma_at` found `len` bytes of a live grant at `p`.
     unsafe { std::ptr::copy_nonoverlapping(bytes.as_ptr(), p, bytes.len()) };
     true
 }

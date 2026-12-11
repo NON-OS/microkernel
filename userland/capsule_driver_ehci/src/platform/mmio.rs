@@ -49,7 +49,7 @@ impl Regs for Registers {
 
     fn w32(&mut self, off: u32, v: u32) {
         if let Some(p) = self.at(off) {
-            // SAFETY: as for `r32`.
+            // SAFETY: `at` checked the word lies in the grant, aligned.
             unsafe { write_volatile(p, v) }
         }
     }

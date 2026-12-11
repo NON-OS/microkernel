@@ -70,7 +70,7 @@ impl<R: Regs> PvHba<R> {
     }
 
     fn set_state(&self, off: usize, v: u32) {
-        // SAFETY: as above.
+        // SAFETY: a word of the rings state page in the grant, mapped for the life of the driver.
         unsafe { write_volatile(self.at::<u32>(STATE_OFF + off), v) }
     }
 
@@ -81,7 +81,8 @@ impl<R: Regs> PvHba<R> {
     }
 
     fn get<T: Copy>(&self, off: usize) -> T {
-        // SAFETY: as above.
+        // SAFETY: `off` lies in the ring pages of the grant (callers add a field offset inside one
+        // descriptor slot).
         unsafe { read_volatile(self.at::<T>(off)) }
     }
 

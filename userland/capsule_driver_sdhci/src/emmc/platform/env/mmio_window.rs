@@ -43,23 +43,33 @@ impl Mmio for MmioWindow {
         unsafe { nonos_libc::mmio_read8((self.base + off as u64) as usize) }
     }
     fn r16(&self, off: u32) -> u16 {
-        // SAFETY: as in `r8`.
+        // SAFETY: `new` contract keeps the 256-byte register set mapped at `base`, and the
+        // engine passes only the SDHCI register offsets (`sdhci::regs`), the last HOST_VERSION at
+        // 0xfe, so the access lies inside it, at the alignment of the register.
         unsafe { nonos_libc::mmio_read16((self.base + off as u64) as usize) }
     }
     fn r32(&self, off: u32) -> u32 {
-        // SAFETY: as in `r8`.
+        // SAFETY: `new` contract keeps the 256-byte register set mapped at `base`, and the
+        // engine passes only the SDHCI register offsets (`sdhci::regs`), the last HOST_VERSION at
+        // 0xfe, so the access lies inside it, at the alignment of the register.
         unsafe { nonos_libc::mmio_read32((self.base + off as u64) as usize) }
     }
     fn w8(&self, off: u32, v: u8) {
-        // SAFETY: as in `r8`.
+        // SAFETY: `new` contract keeps the 256-byte register set mapped at `base`, and the
+        // engine passes only the SDHCI register offsets (`sdhci::regs`), the last HOST_VERSION at
+        // 0xfe, so the access lies inside it, at the alignment of the register.
         unsafe { nonos_libc::mmio_write8((self.base + off as u64) as usize, v) }
     }
     fn w16(&self, off: u32, v: u16) {
-        // SAFETY: as in `r8`.
+        // SAFETY: `new` contract keeps the 256-byte register set mapped at `base`, and the
+        // engine passes only the SDHCI register offsets (`sdhci::regs`), the last HOST_VERSION at
+        // 0xfe, so the access lies inside it, at the alignment of the register.
         unsafe { nonos_libc::mmio_write16((self.base + off as u64) as usize, v) }
     }
     fn w32(&self, off: u32, v: u32) {
-        // SAFETY: as in `r8`.
+        // SAFETY: `new` contract keeps the 256-byte register set mapped at `base`, and the
+        // engine passes only the SDHCI register offsets (`sdhci::regs`), the last HOST_VERSION at
+        // 0xfe, so the access lies inside it, at the alignment of the register.
         unsafe { nonos_libc::mmio_write32((self.base + off as u64) as usize, v) }
     }
 }
