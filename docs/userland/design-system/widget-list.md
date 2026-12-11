@@ -24,7 +24,7 @@ Every widget in `nonos_toolkit::widgets`, with what it takes, what its hit test 
 | `Slider` | `(value, max)` | none | `Option<u32>`, the value at `x` | a track and knob |
 | `Field` | `(text)` | `.icon`, `.placeholder`, `.caret`, `.selection`, `.role`; `caret_at(at, x)` | `bool` | a one-line text or search field |
 
-`Kind` is `Secondary` (the default), `Primary`, `Plain`, `Quiet`, `Danger` or `Tonal` (`userland/toolkit/src/widgets/button/kind.rs:21`).
+`Kind` is `Secondary` (the default), `Primary`, `Plain`, `Quiet`, `Danger` or `Tonal` ([`userland/toolkit/src/widgets/button/kind.rs:21`](../../../userland/toolkit/src/widgets/button/kind.rs#L21 "Kind")).
 
 ## Navigation and lists
 
@@ -54,8 +54,8 @@ Every widget in `nonos_toolkit::widgets`, with what it takes, what its hit test 
 
 ## Meanings
 
-An app picks a meaning and the theme supplies the colour. `Ink` names a text role: `Text`, `Text2`, `Muted`, `Quiet`, `Accent`, `Ok`, `Warn` and `Danger`. `Tone` names a status: `Plain`, `Accent`, `Ok`, `Warn` and `Danger` (`userland/toolkit/src/widgets/ink.rs:25-61`).
+An app picks a meaning and the theme supplies the colour. `Ink` names a text role: `Text`, `Text2`, `Muted`, `Quiet`, `Accent`, `Ok`, `Warn` and `Danger`. `Tone` names a status: `Plain`, `Accent`, `Ok`, `Warn` and `Danger` ([`userland/toolkit/src/widgets/ink.rs:32-68`](../../../userland/toolkit/src/widgets/ink.rs#L32-L68 "Danger")).
 
 ## Icons
 
-`IconId` names 92 icons, from `About` to `ChevronLeft` (`userland/toolkit/src/icons/id.rs:18-111`). Each is an 8-bit coverage mask built into the toolkit from `userland/assets/icons/<name>.a8`, drawn from the `.svg` beside it (`userland/toolkit/src/icons/table.rs:17-113`, `MASKS`). `widgets::draw::icon(fb, id, x, y, size, ink)` draws one at any size, area-averaging the mask and blending it with an opaque ink (`userland/toolkit/src/widgets/draw/painters.rs:59`; `userland/toolkit/src/icons/draw.rs:25-65`). `Button`, `IconButton`, `NavItem`, `Row`, `Pill`, `Tabs` and `Field` take an `IconId` and draw it the same way.
+`IconId` names 92 icons, from `About` to `ChevronLeft` ([`userland/toolkit/src/icons/id.rs:109-113`](../../../userland/toolkit/src/icons/id.rs#L109-L113 "ChevronLeft")). Each is an 8-bit coverage mask built into the toolkit from `userland/assets/icons/<name>.a8`, drawn from the `.svg` beside it ([`userland/toolkit/src/icons/table.rs:17-113`](../../../userland/toolkit/src/icons/table.rs#L17-L113 "IconId"), `MASKS`). `widgets::draw::icon(fb, id, x, y, size, ink)` draws one at any size, area-averaging the mask and blending it with an opaque ink ([`userland/toolkit/src/widgets/draw/painters.rs:59`](../../../userland/toolkit/src/widgets/draw/painters.rs#L59 "IconId"); [`userland/toolkit/src/icons/draw.rs:25-65`](../../../userland/toolkit/src/icons/draw.rs#L25-L65 "IconId")). `Button`, `IconButton`, `NavItem`, `Row`, `Pill`, `Tabs` and `Field` take an `IconId` and draw it the same way.

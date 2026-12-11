@@ -17,15 +17,15 @@ The Clock is four tabs, Clock, Stopwatch, Timer and Set, over a tab strip, with 
 
 ## 1. The window, in logical pixels
 
-The manifest asks for 360 by 440 (`userland/capsule_clock/src/clock/manifest.rs:19-38`). Those are [logical pixels](sizes.md): the skeleton multiplies them by the [display scale](scaling.md) before it opens the window, so the Clock gets 720 by 880 of content on a 2x panel without saying anything about it (`userland/app_skeleton/src/runner/fit_display.rs:58-60`). It also asks for pointer moves and button presses, which hover needs.
+The manifest asks for 360 by 440 ([`userland/capsule_clock/src/clock/manifest.rs:19-38`](../../../userland/capsule_clock/src/clock/manifest.rs#L19-L38 "WIDTH")). Those are [logical pixels](sizes.md): the skeleton multiplies them by the [display scale](scaling.md) before it opens the window, so the Clock gets 720 by 880 of content on a 2x panel without saying anything about it (`userland/app_skeleton/src/runner/fit_display.rs:58-60`). It also asks for pointer moves and button presses, which hover needs.
 
 ## 2. Controls: one rect, one hit test
 
-The buttons of each tab are constant logical rects, the Stopwatch two at `(40, 300)` and `(190, 300)`, 130 by 46 (`userland/capsule_clock/src/clock/controls.rs:38-55`). `keys(tab)` turns them into screen rects through `scale().px`, and `target_at` answers what is at a point, the tab strip first and then the keys (`userland/capsule_clock/src/clock/controls.rs:57-76`). The painter draws into `keys()` and the click handler asks `target_at`, which asks `keys()`: one function, so a click always lands on the control drawn there.
+The buttons of each tab are constant logical rects, the two of the Stopwatch at `(40, 300)` and `(190, 300)`, 130 by 46 ([`userland/capsule_clock/src/clock/controls.rs:71-76`](../../../userland/capsule_clock/src/clock/controls.rs#L71-L76 "target_at")). `keys(tab)` turns them into screen rects through `scale().px`, and `target_at` answers what is at a point, the tab strip first and then the keys ([`userland/capsule_clock/src/clock/controls.rs:71-76`](../../../userland/capsule_clock/src/clock/controls.rs#L71-L76 "target_at")). The painter draws into `keys()` and the click handler asks `target_at`, which asks `keys()`: one function, so a click always lands on the control drawn there.
 
 ## 3. Drawing with widgets
 
-`paint` clears the window to the theme `bg` role, draws the tab in force, then the strip (`userland/capsule_clock/src/clock/paint.rs:41-50`). The buttons of the Stopwatch are two widgets:
+`paint` clears the window to the `bg` role of the theme, draws the tab in force, then the strip ([`userland/capsule_clock/src/clock/paint.rs:41-50`](../../../userland/capsule_clock/src/clock/paint.rs#L41-L50 "paint")). The buttons of the Stopwatch are two widgets:
 
 ```rust
 let k = keys(Tab::Stopwatch);
@@ -33,11 +33,11 @@ Button::new(label).kind(Kind::Primary).state(look(state, Target::Key(0))).draw(f
 Button::new("Reset").state(look(state, Target::Key(1))).draw(fb, k[1]);
 ```
 
-(`userland/capsule_clock/src/clock/paint_stopwatch.rs:34-43`). The strip is `Tabs::new(&LABELS, index)` drawn into `bar(width)`, a rect whose top and height go through `scale().px` (`userland/capsule_clock/src/clock/tabs.rs:45-52`; `userland/capsule_clock/src/clock/paint_tabbar.rs:24-30`). Colour comes only from `roles()`, inside the widgets or, for the readout, as `roles().text`.
+([`userland/capsule_clock/src/clock/paint_stopwatch.rs:38-44`](../../../userland/capsule_clock/src/clock/paint_stopwatch.rs#L38-L44 "roles")). The strip is `Tabs::new(&LABELS, index)` drawn into `bar(width)`, a rect whose top and height go through `scale().px` ([`userland/capsule_clock/src/clock/tabs.rs:45-52`](../../../userland/capsule_clock/src/clock/tabs.rs#L45-L52 "bar"); [`userland/capsule_clock/src/clock/paint_tabbar.rs:24-30`](../../../userland/capsule_clock/src/clock/paint_tabbar.rs#L24-L30 "paint")). Colour comes only from `roles()`, inside the widgets or, for the readout, as `roles().text`.
 
 ## 4. Hover and press
 
-The Clock keeps a toolkit `Pointer` and the control under it in its state (`userland/capsule_clock/src/clock/state.rs:45-47`). `on_pointer` passes each move, release and leave to the pointer, then `rehover` names the control under it again and asks for a repaint only if that changed (`userland/capsule_clock/src/clock/hover.rs:28-47`). `look(t)` gives a control its `State`, asking the pointer only for the control under it (`userland/capsule_clock/src/clock/hover.rs:50-56`). A press is recorded in `on_event` before the click is handled (`userland/capsule_clock/src/clock/app.rs:39-53`).
+The Clock keeps a toolkit `Pointer` and the control under it in its state ([`userland/capsule_clock/src/clock/state.rs:46-48`](../../../userland/capsule_clock/src/clock/state.rs#L46-L48 "Pointer")). `on_pointer` passes each move, release and leave to the pointer, then `rehover` names the control under it again and asks for a repaint only if that changed ([`userland/capsule_clock/src/clock/hover.rs:42-56`](../../../userland/capsule_clock/src/clock/hover.rs#L42-L56 "rehover")). `look(t)` gives a control its `State`, asking the pointer only for the control under it ([`userland/capsule_clock/src/clock/hover.rs:50-56`](../../../userland/capsule_clock/src/clock/hover.rs#L50-L56 "State")). A press is recorded in `on_event` before the click is handled ([`userland/capsule_clock/src/clock/app.rs:40-54`](../../../userland/capsule_clock/src/clock/app.rs#L40-L54 "on_event")).
 
 ## 5. Theme and scale, for free
 
@@ -45,7 +45,7 @@ Nothing in the Clock reads the theme setting or the display. The loop of the ske
 
 ## 6. Proving it
 
-`apps_proofs` mounts the source of the Clock and runs it at 1x, 1.25x, 1.5x and 2x. It checks that the tab bar and every button are their 1x rects through `scale().px`, that a click or a hover names the control drawn there, and that one tab buttons never overlap (`userland/apps_proofs/tests/clock_controls_scale.rs:17-26`; `:86-87`, `the_controls_scale_and_still_name_what_is_drawn_at_every_scale`). It is its own test binary, so moving the process-wide scale races no other test.
+`apps_proofs` mounts the source of the Clock itself and runs it at 1x, 1.25x, 1.5x and 2x. It checks that the tab bar and every button are their 1x rects through `scale().px`, that a click or a hover names the control drawn there, and that the buttons of one tab never overlap ([`userland/apps_proofs/tests/clock_controls_scale.rs:24-33`](../../../userland/apps_proofs/tests/clock_controls_scale.rs#L24-L33 "apps_proofs"); `:86-87`, `the_controls_scale_and_still_name_what_is_drawn_at_every_scale`). It is its own test binary, so moving the process-wide scale races no other test.
 
 ## What the Clock does not show
 
