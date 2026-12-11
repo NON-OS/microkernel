@@ -21,11 +21,11 @@ use super::{IoError, Prefetch, SpanBuf};
 
 impl<R: PartRead> Prefetch for Parts<R> {
     fn start(&mut self, start: u64, end: u64) {
-        let mut buf = self.free.pop().unwrap_or_default();
-        buf.bytes.clear();
-        buf.bytes.resize(end.saturating_sub(start) as usize, 0);
-        (buf.base, buf.start, buf.len) = (start, 0, buf.bytes.len());
-        let r = self.read_into(start, &mut buf.bytes).map(|()| buf);
+        let len = end.saturating_sub(start) as usize;
+        let r = super::buf_pick::pick(&mut self.free, len).and_then(|mut buf| {
+            (buf.base, buf.start, buf.len) = (start, 0, len);
+            self.read_into(start, &mut buf.bytes[..len]).map(|()| buf)
+        });
         self.ready.push_back(r);
     }
 

@@ -19,7 +19,7 @@
 //! this one computes. Waiting, on either side, polls a while and then
 //! sleeps as the host `Park` says.
 
-use super::ahead_shared::{Reader, Shared, Slot, FAILED, WANTED};
+use super::ahead_shared::{Reader, Shared, Slot, FAILED, NO_MEMORY, WANTED};
 use super::{IoError, PartRead, Parts, Prefetch, SpanBuf};
 use crate::pool::{settle, Park};
 use alloc::collections::VecDeque;
@@ -53,11 +53,16 @@ impl<R: PartRead, P: Park> Reader<R, P> {
 impl<P: Park> Ahead<P> {
     /// Posts `start..end` into a free buffer; the slot it is read into.
     fn post(&mut self, start: u64, end: u64) -> Arc<Slot> {
-        let mut buf = self.free.pop().unwrap_or_default();
         let len = end.saturating_sub(start) as usize;
-        if buf.bytes.len() < len {
-            buf.bytes.resize(len, 0);
-        }
+        let Ok(mut buf) = super::buf_pick::pick(&mut self.free, len) else {
+            // No room for the span: a slot that is never posted, already failed.
+            let none = SpanBuf::new();
+            return Arc::new(Slot {
+                state: AtomicU32::new(NO_MEMORY),
+                start,
+                buf: UnsafeCell::new(none),
+            });
+        };
         (buf.base, buf.start, buf.len) = (start, 0, len);
         let slot =
             Arc::new(Slot { state: AtomicU32::new(WANTED), start, buf: UnsafeCell::new(buf) });
@@ -75,6 +80,7 @@ impl<P: Park> Ahead<P> {
         let buf = core::mem::take(unsafe { &mut *slot.buf.get() });
         match slot.state.load(Ordering::Acquire) {
             FAILED => Err(IoError::Device),
+            NO_MEMORY => Err(IoError::Memory),
             _ => Ok(buf),
         }
     }

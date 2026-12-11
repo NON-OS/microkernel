@@ -20,6 +20,7 @@
 mod ahead;
 mod ahead_shared;
 mod buf;
+mod buf_pick;
 mod cache;
 mod fitted;
 mod fitted_file;

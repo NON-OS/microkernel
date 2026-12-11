@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 use super::text::{
-    heap_sizes, sleep_name, stats_line, volume_name, workers_line, HEAP_MAX, HEAP_MIN,
+    heap_sizes, sleep_name, stats_line, steps_down, volume_name, workers_line, HEAP_MAX, HEAP_MIN,
 };
 use tide_engine::catalogue::MODELS;
 
@@ -54,6 +54,16 @@ fn the_stats_line_reads_back() {
         .collect();
     assert_eq!(back, body);
     assert_eq!(stats_line(1, 2, &[]), b"[TIDE] nevl 0001 0002 \n");
+}
+
+#[test]
+fn a_refused_class_heap_steps_down_in_eighths_to_half() {
+    // The 16g class 11221 MiB heap the kernel would not map.
+    let heap = 11221u64 << 20;
+    let steps = steps_down(heap);
+    assert_eq!(steps.map(|b| b >> 20), [9818, 8415, 7013, 5610]);
+    assert!(steps.windows(2).all(|w| w[0] > w[1]) && steps[0] < heap);
+    assert!(steps.iter().all(|b| b % (1 << 20) == 0), "whole MiB");
 }
 
 #[test]

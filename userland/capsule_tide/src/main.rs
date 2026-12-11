@@ -56,6 +56,7 @@ mod gate_stock;
 mod gate_timed;
 #[cfg(feature = "gate")]
 mod gate_train;
+mod heap_steps;
 mod host;
 mod memory;
 mod night;

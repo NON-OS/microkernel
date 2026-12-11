@@ -67,6 +67,12 @@ pub fn workers_line(n: u32) -> Vec<u8> {
 pub const HEAP_MIN: usize = 64 << 20;
 pub const HEAP_MAX: usize = 4 << 30;
 
+/// The heaps to try below a class `heap` bytes the kernel would not map:
+/// seven eighths, three quarters, five eighths and half, each a whole MiB.
+pub fn steps_down(heap: u64) -> [u64; 4] {
+    [7, 6, 5, 4].map(|e| (heap / 8 * e) >> 20 << 20)
+}
+
 /// The heaps to try, largest first, for `free` bytes free: a quarter of it
 /// between 64 MiB and 4 GiB, then half that, then the least. The engine
 /// is one service among many on the machine; a model larger than its

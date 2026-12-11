@@ -24,9 +24,7 @@ use crate::sizing::{heap_bytes, model_bytes};
 use crate::stats::{note, say};
 use core::mem::size_of;
 use nonos_libc::procstat::PROC_STAT_VERSION;
-use nonos_libc::{
-    heap_init, heap_init_sized, mk_proc_stat, HeapError, ProcStatEntry, ProcStatHeader,
-};
+use nonos_libc::{heap_init, heap_init_sized, mk_proc_stat, ProcStatEntry, ProcStatHeader};
 use tide_engine::tiers::{self, Class};
 
 /// The kernel process-stat header: memory and processors.
@@ -76,8 +74,18 @@ pub fn init() -> Option<Sized> {
                     "[TIDE] tier {}: no heap of {} MiB of {free_mib} MiB free ({})\n",
                     class.name,
                     heap >> 20,
-                    refused(e)
+                    crate::heap_steps::refused(e)
                 ));
+                if let Some(got) = crate::heap_steps::smaller(heap, models) {
+                    say(format_args!(
+                        "[TIDE] tier {}: heap {} MiB of the class's {} MiB, its models' {} MiB held\n",
+                        class.name,
+                        got >> 20,
+                        heap >> 20,
+                        models >> 20
+                    ));
+                    return Some(Sized { budget: models as usize, class: Some(class) });
+                }
             }
             Err(_) => say(format_args!(
                 "[TIDE] tier {}: a heap of {} MiB is past the address space\n",
@@ -99,13 +107,4 @@ pub fn init() -> Option<Sized> {
         note(b"[TIDE] memory: no sized heap; every model rides the tide\n");
     }
     fallback.map(|()| Sized { budget: 0, class: None })
-}
-
-/// Why the heap was not made, in words.
-fn refused(e: HeapError) -> &'static str {
-    match e {
-        HeapError::AlreadyInitialized => "a heap was made already",
-        HeapError::MmapFailed => "the kernel mapped no such region",
-        HeapError::NotInitialized | HeapError::NotContiguous => "the region was not one run",
-    }
 }

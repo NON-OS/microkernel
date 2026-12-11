@@ -25,6 +25,8 @@ use core::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 pub(super) const WANTED: u32 = 0;
 pub(super) const READ: u32 = 1;
 pub(super) const FAILED: u32 = 2;
+/// A slot never posted: the heap had no room for its span.
+pub(super) const NO_MEMORY: u32 = 3;
 
 /// One span to read: its range and the buffer it is read into.
 pub(super) struct Slot {
@@ -91,7 +93,6 @@ pub struct Reader<R, P> {
 }
 
 impl<R: PartRead, P: Park> Reader<R, P> {
-
     /// Reads each queued span in order into its slot, sleeping while none
     /// waits; returns once the side of the tide is gone.
     pub fn serve(mut self) {

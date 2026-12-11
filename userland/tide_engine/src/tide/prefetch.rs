@@ -25,6 +25,8 @@ pub enum IoError {
     Device,
     /// The span lies outside the file of the model.
     Range,
+    /// The heap had no room for the buffer the span is read into.
+    Memory,
 }
 
 pub trait Prefetch {

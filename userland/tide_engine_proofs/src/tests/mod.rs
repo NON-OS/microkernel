@@ -59,6 +59,7 @@ mod quant_q5;
 mod quant_q5_more;
 mod quant_q8;
 mod recent;
+mod read_buffers;
 mod records;
 mod rope;
 mod sampler;

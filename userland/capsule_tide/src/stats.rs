@@ -59,6 +59,9 @@ pub fn fault(e: tide_engine::tide::IoError) {
     let l: &[u8] = match e {
         tide_engine::tide::IoError::Device => b"[TIDE] wave: the volume failed a read\n",
         tide_engine::tide::IoError::Range => b"[TIDE] wave: a read past a model's file\n",
+        tide_engine::tide::IoError::Memory => {
+            b"[TIDE] wave: no room in the heap for a read of the model; the wave is refused\n"
+        }
     };
     note(l);
 }
