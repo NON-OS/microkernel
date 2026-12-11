@@ -20,7 +20,7 @@
 
 use alloc::vec;
 use alloc::vec::Vec;
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 use nsh_front_wire::{parse, write_header, HDR_LEN, ST_OK};
 
 use crate::relay_said::Fault;
@@ -39,7 +39,7 @@ pub fn call(
     write_header(&mut req, op, ST_OK, body.len()).ok_or(Fault::Unframed)?;
     req[HDR_LEN..].copy_from_slice(body);
     let n =
-        mk_ipc_call_timeout(port, req.as_ptr(), req.len(), resp.as_mut_ptr(), resp.len(), wait_ms);
+        ipc_call(port, &req, &mut resp[..], wait_ms);
     if n < 0 {
         return Err(Fault::NoAnswer(n));
     }

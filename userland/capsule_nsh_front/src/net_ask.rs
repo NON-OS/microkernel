@@ -22,7 +22,7 @@
 
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_idle_ms, mk_ipc_call_timeout, slice::service::service_lookup_into, mk_uptime_ms};
+use nonos_libc::{mk_idle_ms, ipc_call, slice::service::service_lookup_into, mk_uptime_ms};
 use nonos_shell::host::{Echo, Resolve};
 
 use crate::net_rule::{
@@ -49,7 +49,7 @@ fn port_of(name: &[u8]) -> Option<u64> {
 
 fn call(port: u64, req: &[u8], rx: &mut [u8], wait_ms: u64) -> Option<(u16, Vec<u8>)> {
     let got =
-        mk_ipc_call_timeout(port, req.as_ptr(), req.len(), rx.as_mut_ptr(), rx.len(), wait_ms);
+        ipc_call(port, &req, &mut rx[..], wait_ms);
     answer(rx, got).map(|(errno, body)| (errno, body.to_vec()))
 }
 

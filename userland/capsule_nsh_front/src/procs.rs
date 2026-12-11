@@ -23,7 +23,7 @@ use alloc::vec;
 use alloc::vec::Vec;
 use core::mem::{offset_of, size_of};
 
-use nonos_libc::{mk_proc_stat, ProcStatEntry, ProcStatHeader, PROC_NAME_LEN};
+use nonos_libc::{slice::bytes::proc_stat_into, ProcStatEntry, ProcStatHeader, PROC_NAME_LEN};
 use nonos_shell::host::Proc;
 
 /// The most rows one `ps` reads; a table longer than this is cut, as the
@@ -31,11 +31,11 @@ use nonos_shell::host::Proc;
 const MAX_ROWS: usize = 512;
 
 pub fn table() -> Option<Vec<Proc>> {
-    let count = usize::try_from(mk_proc_stat(core::ptr::null_mut(), 0)).ok()?;
+    let count = usize::try_from(proc_stat_into(&mut [])).ok()?;
     let max = count.checked_add(8)?.min(MAX_ROWS);
     let row = size_of::<ProcStatEntry>();
     let mut buf = vec![0u8; size_of::<ProcStatHeader>().checked_add(max.checked_mul(row)?)?];
-    let got = usize::try_from(mk_proc_stat(buf.as_mut_ptr(), u32::try_from(max).ok()?)).ok()?;
+    let got = usize::try_from(proc_stat_into(&mut buf[..])).ok()?;
     let rows = buf.get(size_of::<ProcStatHeader>()..)?;
     Some(rows.chunks_exact(row).take(got.min(max)).filter_map(proc).collect())
 }
