@@ -19,7 +19,7 @@
 
 use alloc::format;
 
-use nonos_libc::{mk_debug, mk_ipc_recv_from, mk_time_millis};
+use nonos_libc::{slice::bytes::debug_line, ipc_recv_from, mk_time_millis};
 
 use crate::listen::Heard;
 
@@ -28,7 +28,7 @@ pub(crate) const OWN_PORT: u64 = 4454;
 
 pub(crate) fn say(text: &str) {
     let line = format!("[LAB-PROBE] {text}\n");
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(line.as_bytes());
 }
 
 pub(crate) fn now() -> i64 {
@@ -38,7 +38,7 @@ pub(crate) fn now() -> i64 {
 pub(crate) fn pause(ms: u64) {
     let mut buf = [0u8; 16];
     let mut from = 0u32;
-    let _ = mk_ipc_recv_from(OWN_PORT, buf.as_mut_ptr(), buf.len(), ms, &mut from);
+    let _ = ipc_recv_from(OWN_PORT, &mut buf[..], ms, &mut from, None);
 }
 
 /// Say what was heard.
