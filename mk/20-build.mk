@@ -1828,7 +1828,7 @@ apple_named = case "$(origin $(1))" in "command line"|environment*) ;; \
 	*) echo "$(1) is unset: name it; this target never makes a key"; exit 1;; esac; \
 	test -f "$($(1))" || { echo "$(1): $($(1)) does not exist"; exit 1; }
 
-.PHONY: nonos-mk-apple-stage1 nonos-mk-apple-stage1-check
+.PHONY: nonos-mk-apple-stage1 nonos-mk-apple-stage1-check nonos-mk-apple-kernel-check
 nonos-mk-apple-stage1:
 	@$(call apple_named,$(if $(NONOS_TRUST_ANCHOR_PUBKEY),NONOS_TRUST_ANCHOR_PUBKEY,SIGNING_KEY))
 	@$(call apple_named,KERNEL_MLDSA65_PUB)
@@ -1951,3 +1951,47 @@ nonos-mk-apple-stage1-check: $(SIGN_TOOL) $(EMBED_TOOL) $(NONOS_STARK_ENROLL) $(
 		--object $(APPLE_STAGE1_SCRATCH)/boot-object.bin \
 		--exec-stage $(APPLE_STAGE1_OUT)/stage1-exec.bin --exec-elf $(APPLE_STAGE1_OUT)/stage1-exec.elf \
 		--exec-kernel $(APPLE_STAGE1_SCRATCH)/exec-attested.bin
+
+# The real aarch64 kernel, built with its console kept in RAM
+# (nonos-log-tail), signed and attested under throwaway keys made here,
+# carried by a stage built to trust them and booted under QEMU as iBoot
+# would (scripts/check_apple_kernel.py): the stage must enter it, its log
+# must reach the AIC3 brought up, and its console must be on the panel.
+# Nothing under .keys or the trust tree is read or written; the kernel
+# under target/aarch64-nonos is rebuilt with these features.
+APPLE_KERNEL_CHECK := $(APPLE_STAGE1_OUT)/kernel-check
+.PHONY: nonos-mk-apple-kernel-check
+nonos-mk-apple-kernel-check: $(SIGN_TOOL) $(EMBED_TOOL) $(NONOS_STARK_ENROLL) $(CAPSULE_SIGN_BIN)
+	@rm -rf $(APPLE_KERNEL_CHECK) && mkdir -p $(APPLE_KERNEL_CHECK)
+	@head -c 32 /dev/urandom > $(APPLE_KERNEL_CHECK)/ed25519.seed
+	@$(CAPSULE_SIGN_BIN) keygen --alg mldsa65 --out $(APPLE_KERNEL_CHECK)/mldsa65 >/dev/null
+	@$(MAKE) --no-print-directory nonos-mk-arm ARM_KERNEL_EXTRA_FEATURES=nonos-log-tail \
+		SIGNING_KEY=$(abspath $(APPLE_KERNEL_CHECK)/ed25519.seed)
+	@cp $(ARM_KERNEL_ELF) $(APPLE_KERNEL_CHECK)/kernel.elf
+	@echo "Enrolling the kernel (about a minute)..."
+	@$(NONOS_STARK_ENROLL) kernel $(APPLE_KERNEL_CHECK)/kernel.elf \
+		$(APPLE_KERNEL_CHECK)/root.bin $(APPLE_KERNEL_CHECK)/trailer.bin
+	@$(SIGN_TOOL) --key $(APPLE_KERNEL_CHECK)/ed25519.seed \
+		--mldsa65-key $(APPLE_KERNEL_CHECK)/mldsa65.seed --mldsa65-pub $(APPLE_KERNEL_CHECK)/mldsa65.pub \
+		--rollback-index 0 --verify --input $(APPLE_KERNEL_CHECK)/kernel.elf \
+		--output $(APPLE_KERNEL_CHECK)/signed.bin >/dev/null
+	@$(EMBED_TOOL) --input $(APPLE_KERNEL_CHECK)/signed.bin --output $(APPLE_KERNEL_CHECK)/attested.bin \
+		--proof-file $(APPLE_KERNEL_CHECK)/trailer.bin >/dev/null
+	@# The stage is built from the public key alone, as a release stage is.
+	@$(SIGN_TOOL) --key $(APPLE_KERNEL_CHECK)/ed25519.seed --input $(APPLE_KERNEL_CHECK)/kernel.elf \
+		--output /dev/null | sed -n 's/^Public Key (hex): //p' \
+		| python3 -c 'import sys; sys.stdout.buffer.write(bytes.fromhex(sys.stdin.read().strip()))' \
+		> $(APPLE_KERNEL_CHECK)/ed25519.pub
+	@(cd $(APPLE_STAGE1_DIR) && \
+		NONOS_TRUST_ANCHOR_PUBKEY=$(abspath $(APPLE_KERNEL_CHECK)/ed25519.pub) \
+		NONOS_MLDSA65_PUBKEY=$(abspath $(APPLE_KERNEL_CHECK)/mldsa65.pub) \
+		NONOS_KERNEL_ATTEST_ROOT=$(abspath $(APPLE_KERNEL_CHECK)/root.bin) \
+		NONOS_APPLE_ROLLBACK_FLOOR=0 \
+		RUSTUP_TOOLCHAIN=$(TOOLCHAIN) cargo build --release --locked \
+		--features semihosting --target-dir target/kernel-check)
+	@cp $(APPLE_STAGE1_DIR)/target/kernel-check/aarch64-unknown-none-softfloat/release/nonos-apple-stage1 \
+		$(APPLE_KERNEL_CHECK)/stage.elf
+	@$(LLVM_OBJCOPY) -O binary $(APPLE_KERNEL_CHECK)/stage.elf $(APPLE_KERNEL_CHECK)/stage.bin
+	@python3 scripts/check_apple_kernel.py --stage $(APPLE_KERNEL_CHECK)/stage.bin \
+		--elf $(APPLE_KERNEL_CHECK)/stage.elf --kernel $(APPLE_KERNEL_CHECK)/attested.bin \
+		--kernel-elf $(APPLE_KERNEL_CHECK)/kernel.elf
