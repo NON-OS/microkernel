@@ -70,6 +70,20 @@ def store_entries(store, capsules_out, linux_out, catalogue, enabled, out):
                 src = os.path.join(out, "wallpapers", "collection")
                 subprocess.run(["python3", "tools/nonos-wallpaper-pack", "pack", src], check=True)
             entries += ["--entry", f"{entry['path']}={src}"]
+    return entries + zoneinfo_entries()
+
+
+def zoneinfo_entries():
+    """Place the pinned rules and leap seconds at the libc++ data paths."""
+    root = os.environ.get("NONOS_TIMEZONE_DATA")
+    if not root:
+        sys.exit("  native time zone data requires the pinned seal environment")
+    entries = []
+    for name in ("tzdata.zi", "leap-seconds.list"):
+        source = os.path.join(root, name)
+        if not os.path.isfile(source) or os.path.getsize(source) == 0:
+            sys.exit(f"  native time zone data is missing or empty: {name}")
+        entries += ["--entry", f"/usr/share/zoneinfo/{name}={source}"]
     return entries
 
 

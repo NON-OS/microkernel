@@ -78,6 +78,7 @@ pkgs.mkShell {
   NONOS_ZIG = "${userland.zig}/zig";
   NONOS_CMAKE = "${pins.cmake}/bin/cmake";
   NONOS_STD_PATCHED = "1";
+  NONOS_TIMEZONE_DATA = pins.zoneinfo.directory;
   # The Linux guests the linux lane boots of the selftest (userland/linux_guests/
   # Guests.mk): built against musl by zig, as nixpkgs' musl-gcc wrapper does
   # not link with the gcc of this shell; and the libc.so of musl, also its loader,
