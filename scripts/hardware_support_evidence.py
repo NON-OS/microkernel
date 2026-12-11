@@ -22,6 +22,17 @@ for path in sorted(glob.glob("src/**/*.rs", recursive=True)):
         src_text.append((path, fh.read()))
 capsules = []
 failures = []
+
+
+def embedded(hay, name, piece):
+    """Whether the kernel source embeds this trust piece of the capsule: by
+    its path under nonos-data/trust, or through capsule_trust!, which builds
+    that path from the capsule name and the piece
+    (src/kernel_core/capsule_piece.rs)."""
+    call = rf'capsule_trust!\(\s*"{re.escape(name)}"\s*,\s*"{piece}"\s*,?\s*\)'
+    return f"capsules/{name}.{piece}.bin" in hay or re.search(call, hay) is not None
+
+
 for mk in sorted(glob.glob("userland/capsule_driver_*/Capsule.mk")):
     with open(mk, encoding="utf-8") as fh:
         text = fh.read()
@@ -74,11 +85,11 @@ for mk in sorted(glob.glob("userland/capsule_driver_*/Capsule.mk")):
         missing.append(readme)
     if f"{cdir}/target/" not in hay:
         missing.append("kernel embed userland target")
-    if f"capsules/{name}.nonos_id_cert.bin" not in hay:
+    if not embedded(hay, name, "nonos_id_cert"):
         missing.append("kernel embed identity cert")
-    if f"capsules/{name}.manifest.bin" not in hay:
+    if not embedded(hay, name, "manifest"):
         missing.append("kernel embed manifest")
-    if f"capsules/{name}.zk_trailer.bin" not in hay:
+    if not embedded(hay, name, "zk_trailer"):
         missing.append("kernel embed zk trailer")
     if service not in hay or "spawn_verified" not in hay:
         missing.append("kernel spawn_verified service wiring")
