@@ -25,6 +25,8 @@ pub mod table_allow;
 pub mod table_check;
 
 #[cfg(test)]
+mod raw_tests;
+#[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod tests_allow;

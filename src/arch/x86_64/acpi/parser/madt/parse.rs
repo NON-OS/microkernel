@@ -38,6 +38,11 @@ pub fn parse_madt(registry: &mut TableRegistry) {
         let len = u64::from(madt.header.length).min(MAX_TABLE_BYTES) as usize;
         (madt, core::slice::from_raw_parts(addr as *const u8, len))
     };
+    // Kept on a bad sum, as the FADT and the root tables are: without the
+    // MADT the machine has no IO-APIC routing and one CPU. The log says so.
+    if crate::hardware::broker::acpi::verify_table(table, *b"APIC").is_err() {
+        crate::log_warn!("[ACPI] MADT checksum or length mismatch, using it anyway");
+    }
     registry.data.lapic_address = madt.local_apic_address as u64;
     registry.data.has_legacy_pics = madt.has_legacy_pics();
     let ctx = CpuContext {
