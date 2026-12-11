@@ -545,6 +545,54 @@
       "target": "dart_unit"
     },
     {
+      "crate": "userland/apple_proofs",
+      "target": "dart_set"
+    },
+    {
+      "crate": "userland/apple_proofs",
+      "target": "coproc_memory"
+    },
+    {
+      "crate": "userland/apple_proofs",
+      "target": "rtkit_session"
+    },
+    {
+      "crate": "userland/apple_proofs",
+      "target": "dockchannel"
+    },
+    {
+      "crate": "userland/apple_proofs",
+      "target": "dchid_frame"
+    },
+    {
+      "crate": "userland/apple_proofs",
+      "target": "dchid_event"
+    },
+    {
+      "crate": "userland/apple_proofs",
+      "target": "dchid_start"
+    },
+    {
+      "crate": "userland/apple_proofs",
+      "target": "dchid_pump"
+    },
+    {
+      "crate": "userland/apple_proofs",
+      "target": "mtp_bring_up"
+    },
+    {
+      "crate": "userland/apple_proofs",
+      "target": "hid_relay"
+    },
+    {
+      "crate": "userland/apple_proofs",
+      "target": "firmware"
+    },
+    {
+      "crate": "userland/apple_proofs",
+      "target": "smc"
+    },
+    {
       "crate": "userland/nonos_pkg_drive",
       "target": "pkg_header"
     },
