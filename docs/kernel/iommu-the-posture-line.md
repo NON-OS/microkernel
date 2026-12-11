@@ -29,6 +29,28 @@ hardware the boot prints `[IOMMU] no DMAR remapping unit and no IVRS table;
 IOMMU domains refused; DMA is unrestricted` and selects `IommuVendor::Absent`
 (`src/arch/x86_64/iommu/backend/select.rs:62-65`).
 
+## Before the kernel tables
+
+From kernel entry until DMA protection is brought up, after paging
+(`src/kernel_core/init/entry/microkernel_init.rs:52`), the tables of the kernel
+confine nothing. In that window:
+
+- PCI is enumerated and interrupts are on (`init_core_systems.rs:49-53`).
+- The boot pass clears Bus Master on every endpoint but a display
+  (`src/bus/pci/assign/boot_command.rs`); a display keeps it, because the
+  firmware scanout the boot console draws on reads through it. Bridges are
+  skipped (`src/bus/pci/assign/run.rs`).
+- Bus Master is a request to a device. A function firmware left mastering,
+  until the boot pass rewrites its Command register, and a display until the
+  IOMMU blocks it or a capsule claims it, can reach memory. A hostile device
+  ignores the bit at any time.
+
+What covers the window is the pre-boot DMA protection of the firmware: VT-d
+protected memory regions or translation, or the tables of an AMD-Vi unit, kept
+until the tables of the kernel are live (`src/arch/x86_64/iommu/handover.rs`). On
+firmware that leaves none, the window is open to a device that masters on its
+own (NKA-2026-140).
+
 ## AMD-Vi
 
 `init` for AMD-Vi first takes every unit back from firmware, because a unit left
