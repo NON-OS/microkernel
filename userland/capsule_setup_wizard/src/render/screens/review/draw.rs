@@ -14,7 +14,7 @@ pub fn draw(ctx: &Context) {
     } else {
         b"ENTER applies these and starts the desktop"
     };
-    render::frame(ctx, b"Review", then, b"ENTER FINISH  ESC BACK");
+    render::frame(ctx, b"Review", then, b"1-9 EDIT  ENTER FINISH  ESC BACK");
     let l = render::layout_of(ctx);
     let (cv, x) = (&mut render::canvas(ctx), l.col_x);
     let mut tz = [0u8; 6];
@@ -31,17 +31,25 @@ pub fn draw(ctx: &Context) {
     let wall = cat(&mut wall, &[appearance::name(ctx), kept.as_bytes()]);
     let names: [&[u8]; 7] =
         [keyboard::label(ctx.kbd_sel), name, ctx.host.shown(), &tz[..tz_len], net, wall, qwen];
-    let heads: [&[u8]; 7] =
-        [b"Keyboard", b"Name", b"Computer", b"Time zone", b"Network", b"Wallpaper", b"Qwen model"];
+    let heads: [&[u8]; 7] = [
+        b"1 Keyboard",
+        b"2 Name",
+        b"3 Computer",
+        b"4 Time zone",
+        b"5 Network",
+        b"6 Wallpaper",
+        b"7 Qwen model",
+    ];
     let mut y = l.body_y;
     for (head, name) in heads.iter().zip(names.iter()) {
         lines::text(cv, x, y, &[head], HINT);
         y = lines::text(cv, x + REVIEW_VALUE_AT * l.unit, y, &[name], FG);
     }
     let mut apps = [0u8; 96];
+    let (mut mode_row, mut software_row) = ([0u8; 96], [0u8; 96]);
     let said = [
-        mode_line(ctx),
-        local_line(ctx),
+        cat(&mut mode_row, &[b"8 ", mode_line(ctx)]),
+        cat(&mut software_row, &[b"9 ", local_line(ctx)]),
         net_line(ctx),
         route_line(ctx),
         name_line(ctx),

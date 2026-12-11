@@ -22,7 +22,7 @@
 use alloc::string::String;
 
 use nonos_app_skeleton::PaintBuffer;
-use nonos_brand::{label, line_h, marker, text, Face};
+use nonos_brand::{label, line_h, text, Face};
 
 use super::canvas::Canvas;
 use super::layout::layout;
@@ -54,13 +54,6 @@ pub fn draw_label(cv: &mut Canvas, x: u32, y: u32, s: &[u8], c: u32) -> u32 {
     let mut fb = surface(cv);
     let caps: String = s.iter().map(|&b| (b as char).to_ascii_uppercase()).collect();
     label(&mut fb, x, y, &caps, c, px)
-}
-
-/// The section marker of the brand: a dot in `lamp`, then a caption-size label.
-pub fn draw_marker(cv: &mut Canvas, x: u32, y: u32, s: &str, lamp: u32, c: u32) {
-    let px = layout(cv.w, cv.h).caption_px;
-    let mut fb = surface(cv);
-    marker(&mut fb, x, y, s, lamp, c, px);
 }
 
 /// The height of one line of body text on this canvas.

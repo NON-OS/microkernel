@@ -1,6 +1,6 @@
 use crate::render::theme::{FG, HINT};
 use crate::render::{self, widgets::lines, widgets::rows};
-use crate::server::step::{default_key, list_nav, Outcome, K_ENTER, K_ENTER_LF};
+use crate::server::step::{default_key, list_nav, Outcome, K_ENTER, K_ENTER_LF, K_ESC};
 use crate::state::Context;
 
 /// Rows after the first, which is amnesic, defined beside their rule.
@@ -40,11 +40,11 @@ const WHY: [&[&[u8]]; 3] = [
 /// Whether this mode keeps state across boots: Install, on the disk the
 /// installer writes. Its answers stay out of the store of this boot (`keep::answers_for`).
 pub fn keeps(ctx: &Context) -> bool {
-    ctx.mode_sel == INSTALL
+    ctx.mode_confirmed == INSTALL
 }
 
 pub fn exit_code(ctx: &Context) -> i32 {
-    let what = if ctx.mode_sel == INSTALL { EXIT_INSTALLER } else { EXIT_DESKTOP };
+    let what = if keeps(ctx) { EXIT_INSTALLER } else { EXIT_DESKTOP };
     nonos_policy_proto::apps::exit_status(what, ctx.apps_off)
 }
 
@@ -67,8 +67,13 @@ pub fn on_key(ctx: &mut Context, code: u32) -> Outcome {
     if let Some(o) = list_nav(&mut ctx.mode_sel, MODES.len() as u8, code) {
         return o;
     }
-    if ctx.mode_sel == USB_LIVE && (code == K_ENTER || code == K_ENTER_LF) {
-        return Outcome::Stay;
+    if code == K_ENTER || code == K_ENTER_LF {
+        let Some(chosen) = crate::keep::confirm_mode(ctx.mode_sel) else {
+            return Outcome::Stay;
+        };
+        ctx.mode_confirmed = chosen;
+    } else if code == K_ESC {
+        ctx.mode_sel = ctx.mode_confirmed;
     }
     default_key(code)
 }

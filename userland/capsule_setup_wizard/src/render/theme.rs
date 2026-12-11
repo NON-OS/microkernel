@@ -25,20 +25,3 @@ pub const ROW_BORDER: u32 = p::RULE;
 pub const ROW_SEL_BG: u32 = p::CYAN_SOFT;
 pub const SUB: u32 = p::TEXT_2;
 pub const RULE: u32 = p::RULE;
-
-pub const STEP_LABELS: &[&[u8]] = &[
-    b"Keyboard",
-    b"Your name",
-    b"Time zone",
-    b"Mode",
-    b"Network",
-    b"Network route",
-    b"Privacy",
-    b"Appearance",
-    b"Qwen model",
-    b"Apps",
-    b"Installed software",
-    b"Computer name",
-    b"Lock screen",
-    b"Review",
-];

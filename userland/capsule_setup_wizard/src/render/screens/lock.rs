@@ -25,7 +25,7 @@ use crate::lock::{Keyed, Stage};
 use crate::render;
 use crate::render::theme::{FG, HINT};
 use crate::render::widgets::{lines, rows, text::cat};
-use crate::server::step::Outcome;
+use crate::server::step::{Outcome, K_ENTER, K_ENTER_LF};
 use crate::state::Context;
 
 const RULES: &[&[u8]] = &[
@@ -37,6 +37,10 @@ const RULES: &[&[u8]] = &[
 
 pub fn draw(ctx: &Context) {
     let (title, keys): (&[u8], &[u8]) = match ctx.lock.stage {
+        Stage::New if ctx.navigation.can_defer_lock() && ctx.lock.new.is_empty() => (
+            b"Type a passphrase or press Enter to choose the mode first.",
+            b"TYPE  ENTER NEXT  ESC BACK",
+        ),
         Stage::New => (b"Type a passphrase for the lock screen.", b"TYPE  ENTER NEXT  ESC BACK"),
         Stage::Again => (b"Type the same passphrase again.", b"TYPE  ENTER NEXT  ESC RETYPE"),
         Stage::Chosen => (
@@ -69,6 +73,13 @@ pub fn draw(ctx: &Context) {
 }
 
 pub fn on_key(ctx: &mut Context, code: u32) -> Outcome {
+    if matches!(code, K_ENTER | K_ENTER_LF)
+        && ctx.lock.stage == Stage::New
+        && ctx.lock.new.is_empty()
+        && ctx.navigation.can_defer_lock()
+    {
+        return Outcome::DeferLock;
+    }
     match ctx.lock.key(code) {
         Keyed::Advance => Outcome::Advance,
         Keyed::Back => Outcome::Back,

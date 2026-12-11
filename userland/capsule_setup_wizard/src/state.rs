@@ -10,12 +10,16 @@ pub struct Context {
     pub router_port: u32,
     pub policy_port: u32,
     pub step: u8,
+    /// Review edit and lock-screen history for this setup run.
+    pub navigation: crate::server::step::Navigation,
     /// Row on the keyboard screen: an index into the layouts the drivers have.
     pub kbd_sel: u8,
     /// Hours from UTC.
     pub tz_off: i8,
     /// Row on the mode screen: amnesic, USB live, or install.
     pub mode_sel: u8,
+    /// Mode accepted with Enter, initially the boot menu choice.
+    pub mode_confirmed: u8,
     /* The boot menu asked to install, so the mode screen starts on Install. */
     pub install_boot: bool,
     /* The account name typed on the name step. */
@@ -61,6 +65,7 @@ impl Context {
         policy_port: u32,
     ) -> Self {
         let install_boot = crate::setup::machine::install_boot();
+        let mode = if install_boot { crate::render::screens::mode::INSTALL } else { 0 };
         Self {
             base,
             back: 0,
@@ -71,9 +76,11 @@ impl Context {
             router_port,
             policy_port,
             step: 0,
+            navigation: crate::server::step::Navigation::default(),
             kbd_sel: 0,
             tz_off: 0,
-            mode_sel: if install_boot { crate::render::screens::mode::INSTALL } else { 0 },
+            mode_sel: mode,
+            mode_confirmed: mode,
             install_boot,
             name: crate::name::NameState::new(),
             host: crate::host::HostState::new(),

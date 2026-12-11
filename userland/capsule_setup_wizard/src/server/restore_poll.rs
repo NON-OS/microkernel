@@ -17,7 +17,6 @@
 //! Picking up consent given on an earlier boot, once the disk has loaded.
 
 use crate::consent::{self, Restore};
-use crate::server::order::LOCAL_SOFTWARE;
 use crate::state::Context;
 
 /// Ask the disk once. True when the answer changed what is on screen.
@@ -34,7 +33,7 @@ pub fn poll(ctx: &mut Context) -> bool {
                 super::say::say(b"[SETUP] consent restored from an earlier boot\n");
             }
             /* Past the step that asks, what the person chose stands. */
-            if was && ctx.step < LOCAL_SOFTWARE {
+            if was && ctx.navigation.may_restore_software() {
                 ctx.local_sel = 1;
             }
             was
