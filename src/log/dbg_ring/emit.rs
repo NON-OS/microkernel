@@ -23,7 +23,7 @@ use super::storage::ring;
 use super::types::{MAGIC, RING_MASK};
 
 #[inline(never)]
-pub fn dbg_emit(tag: u32, payload: &[u8]) {
+fn dbg_emit(tag: u32, payload: &[u8]) {
     let ring = ring();
     ring.magic.store(MAGIC, Ordering::Relaxed);
     let idx = (ring.head.fetch_add(1, Ordering::Relaxed) & RING_MASK) as usize;
@@ -36,11 +36,6 @@ pub fn dbg_emit(tag: u32, payload: &[u8]) {
         byte.store(payload.get(i).copied().unwrap_or(0), Ordering::Relaxed);
     }
     compiler_fence(Ordering::Release);
-}
-
-#[inline(never)]
-pub fn dbg_emit_u64(tag: u32, v: u64) {
-    dbg_emit(tag, &v.to_le_bytes());
 }
 
 #[inline(never)]

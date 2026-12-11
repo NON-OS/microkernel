@@ -20,6 +20,8 @@
 
 pub mod backend;
 mod compat;
+/// Debug trace emission and panic drain for diagnostic builds.
+#[cfg(feature = "dbg-ring")]
 pub mod dbg_ring;
 mod helpers;
 mod macros;
