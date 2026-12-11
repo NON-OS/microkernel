@@ -32,13 +32,13 @@ pub fn client_flight(host: &[u8]) -> Option<ClientFlight> {
     let mut public = [0u8; 32];
     let mut random = [0u8; 32];
     let mut session = [0u8; 32];
-    if nonos_libc::crypto_random(private.as_mut_ptr(), private.len()) != private.len() as i64 {
+    if nonos_libc::random_fill(&mut private[..]) != private.len() as i64 {
         return None;
     }
-    if nonos_libc::crypto_random(random.as_mut_ptr(), random.len()) != random.len() as i64 {
+    if nonos_libc::random_fill(&mut random[..]) != random.len() as i64 {
         return None;
     }
-    if nonos_libc::crypto_random(session.as_mut_ptr(), session.len()) != session.len() as i64 {
+    if nonos_libc::random_fill(&mut session[..]) != session.len() as i64 {
         return None;
     }
     #[cfg(feature = "inproc-crypto")]

@@ -26,7 +26,7 @@ use p256::{FieldBytes, PublicKey, SecretKey};
  */
 pub fn generate(scalar: &mut [u8; 32]) -> Option<[u8; 65]> {
     for _ in 0..8 {
-        if nonos_libc::crypto_random(scalar.as_mut_ptr(), scalar.len()) != scalar.len() as i64 {
+        if nonos_libc::random_fill(&mut scalar[..]) != scalar.len() as i64 {
             break;
         }
         let mut bytes = FieldBytes::from(*scalar);

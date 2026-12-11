@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The clock a certificate is judged against.
 
-use nonos_libc::{mk_time_rtc, RtcTime};
+use nonos_libc::{time_rtc_into, RtcTime};
 
 /// The wall clock as `YYYYMMDDhhmmss`, which is the shape the validity check
 /// compares against a certificate notBefore and notAfter.
@@ -25,7 +25,7 @@ use nonos_libc::{mk_time_rtc, RtcTime};
 /// safe direction to fail.
 pub fn rtc_now() -> u64 {
     let mut t = RtcTime::default();
-    if mk_time_rtc(&mut t as *mut RtcTime) != 0 {
+    if time_rtc_into(&mut t) != 0 {
         return 0;
     }
     (t.year as u64) * 10_000_000_000
