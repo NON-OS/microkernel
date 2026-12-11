@@ -29,6 +29,8 @@ pub enum WriteError {
         total_sectors: u64,
         needed_sectors: u64,
     },
+    /// The prepared target changed or its data volume no longer permits the update.
+    UpdateTargetChanged,
     Volume(WriteVolumeError),
     Sink(SinkError),
     /// The read-back differed from the source, first at this sector.

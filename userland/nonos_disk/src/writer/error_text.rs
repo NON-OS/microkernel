@@ -34,6 +34,9 @@ impl fmt::Display for WriteError {
                 bytes(needed_sectors),
                 needed_sectors.saturating_mul(SECTOR_SIZE as u64) >> 20
             ),
+            WriteError::UpdateTargetChanged => {
+                f.write_str("the disk changed or its data is no longer ready to keep")
+            }
             WriteError::Volume(v) => write!(f, "the boot partition could not be laid out ({v:?})"),
             WriteError::Sink(s) => write!(f, "the disk refused a transfer (status {})", s.0),
             WriteError::Mismatch { lba } => {
