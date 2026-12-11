@@ -94,8 +94,11 @@ def set_history():
     boa.env.evm.patch.prev_hashes = [keccak(b"block%d" % i) for i in range(256)]
 
 
+ZERO_ADDRESS = "0x" + "00" * 20
+
+
 class Kit:
-    def __init__(self, token, n=6, genesis=False):
+    def __init__(self, token, n=6, genesis=False, enrolment=None):
         p256.install()
         set_history()
         if boa.env.evm.patch.block_number < 300:
@@ -116,7 +119,7 @@ class Kit:
         self.b = nox_load(os.path.join(SRC, "NoxMachineBond.vy"), token.address,
                           self.settlement, self.jury, self.reg.address, self.check.address, [],
                           [self.levels[-1][0]], [self.release] if genesis else [], MIN_BOND,
-                          CAP_START, CAP_CEILING)
+                          CAP_START, CAP_CEILING, enrolment or ZERO_ADDRESS)
         self.reg.set_live(ANCHOR, self.release, True)
         self.ops = [keys.PrivateKey(keccak(b"op%d" % i)) for i in range(n)]
 

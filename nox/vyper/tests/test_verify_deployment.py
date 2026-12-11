@@ -33,7 +33,7 @@ def plan():
 def test_before_passes_on_an_untouched_deployer(plan):
     out = verify_deployment.before(plan)
     assert out["deployer_nonce"] == plan["transactions"][0]["nonce"]
-    assert out["addresses_empty"] == 12
+    assert out["addresses_empty"] == 13
 
 
 def test_before_refuses_a_spent_nonce(plan):
@@ -64,7 +64,7 @@ def test_after_refuses_a_parameter_other_than_the_plan(plan):
 
 def test_the_commands_send_each_initcode_at_its_nonce(plan, tmp_path):
     lines = deploy_commands.write(plan, str(tmp_path))
-    assert len(lines) == 12
+    assert len(lines) == 13
     sums = (tmp_path / "SHA3SUMS").read_text().split("\n")[:-1]
     for i, (line, tx, row) in enumerate(zip(lines, plan["transactions"], sums)):
         name = f"{i:02d}-{tx['contract']}.hex"

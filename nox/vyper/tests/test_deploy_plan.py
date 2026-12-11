@@ -35,7 +35,7 @@ def config(token):
         "min_bond": 10**18, "bond_cap_start": 10**22, "bond_cap_ceiling": 10**24,
         "cap_start": 10**24, "cap_ceiling": 10**27, "jury_fee": 10**17,
         "registry_jury_fee": 10**17, "registry_stake": 10**18,
-        "bounty_jury_fee": 2 * 10**17, "escrow_cap_start": 10**23, "escrow_cap_ceiling": 10**26,
+        "bounty_jury_fee": 2 * 10**17, "enrol_jury_fee": 10**17, "escrow_cap_start": 10**23, "escrow_cap_ceiling": 10**26,
     }
 
 
@@ -55,7 +55,7 @@ def test_the_plan_deploys_and_checks_itself():
     assert len(deploy_plan.self_check(p)) == CHECKS
 
 
-CHECKS = 40
+CHECKS = 45
 
 
 def test_the_first_seven_keep_their_nonces():
@@ -71,17 +71,18 @@ def test_the_first_seven_keep_their_nonces():
         assert tx["address"] == deploy_plan.address_at(p["deployer"], c["nonce"] + i)
 
 
-def test_the_ten_before_the_registry_and_anchor_keep_their_nonces():
-    """The listing registry and the proof anchor come last, so the ten
-    contracts before them are at the addresses their nonces gave them
-    before the two were added, and the bond names no new client."""
+def test_the_twelve_before_the_enrolment_keep_their_nonces():
+    """The listing registry and the proof anchor follow the ten, and the
+    enrolment comes last, so each of the twelve is at the address its
+    nonce gave it before the enrolment was added."""
     c = config(load("token.vy", 0))
     p = deploy_plan.plan(c)
-    assert deploy_plan.ORDER[10:] == ["NoxListingRegistry", "NoxProofAnchor"]
-    assert len(deploy_plan.ORDER) == 12
+    assert deploy_plan.ORDER[10:] == ["NoxListingRegistry", "NoxProofAnchor", "NoxEnrolment"]
+    assert len(deploy_plan.ORDER) == 13
     a = {tx["contract"]: tx for tx in p["transactions"]}
     assert a["NoxListingRegistry"]["nonce"] == c["nonce"] + 10
     assert a["NoxProofAnchor"]["nonce"] == c["nonce"] + 11
+    assert a["NoxEnrolment"]["nonce"] == c["nonce"] + 12
 
 
 def test_the_registry_and_anchor_serve_the_os_on_the_deployed_set():
@@ -130,7 +131,7 @@ def test_the_clients_are_paired_on_the_deployed_set():
     assert e.depositAddress(oid) == to_checksum_address(keccak(pre)[12:])
 
 
-@pytest.mark.parametrize("key", ["bounty_jury_fee", "escrow_cap_start", "escrow_cap_ceiling",
+@pytest.mark.parametrize("key", ["bounty_jury_fee", "enrol_jury_fee", "escrow_cap_start", "escrow_cap_ceiling",
                                  "jury_fee", "registry_stake"])
 def test_a_parameter_other_than_the_configurations_fails_the_check(key):
     c = config(load("token.vy", 0))

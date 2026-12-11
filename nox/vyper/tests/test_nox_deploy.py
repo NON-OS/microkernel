@@ -50,7 +50,7 @@ def deploy(n=N):
     team = boa.env.generate_address("team")
     k.b = nox_load(os.path.join(SRC, "NoxMachineBond.vy"), k.token.address, s_at,
                    jury_at, reg_at, check.address, [], [k.levels[-1][0]], [k.release], MIN_BOND, CAP_START,
-                   CAP_CEILING)
+                   CAP_CEILING, "0x" + "00" * 20)
     k.s = nox_load(os.path.join(SRC, "NoxWorkSettlement.vy"), k.token.address, k.b.address,
                    jury_at, team, CAP_START, CAP_CEILING, JURY_FEE)
     k.jury = nox_load(os.path.join(SRC, "NoxJury.vy"), k.b.address, k.s.address, [reg_at])

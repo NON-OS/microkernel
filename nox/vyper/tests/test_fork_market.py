@@ -136,7 +136,7 @@ def deployed(final):
         "min_bond": MIN_BOND, "bond_cap_start": 10**25, "bond_cap_ceiling": 10**26,
         "cap_start": 10**24, "cap_ceiling": 10**27, "jury_fee": 10**17,
         "registry_jury_fee": 10**17, "registry_stake": 10**18,
-        "bounty_jury_fee": 10**17, "escrow_cap_start": 10**24, "escrow_cap_ceiling": 10**27,
+        "bounty_jury_fee": 10**17, "enrol_jury_fee": 10**17, "escrow_cap_start": 10**24, "escrow_cap_ceiling": 10**27,
     }
     p = deploy_plan.plan(cfg)
     assert p["genesis_releases"] == ["0x" + k.release.hex()]

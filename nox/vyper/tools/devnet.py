@@ -247,7 +247,7 @@ def config():
         "min_bond": BOND, "bond_cap_start": 10**25, "bond_cap_ceiling": 10**27,
         "cap_start": 10**25, "cap_ceiling": 10**27, "jury_fee": 50 * E18,
         "registry_jury_fee": 50 * E18, "registry_stake": 100 * E18,
-        "bounty_jury_fee": 50 * E18, "escrow_cap_start": 10**25, "escrow_cap_ceiling": 10**27,
+        "bounty_jury_fee": 50 * E18, "enrol_jury_fee": 50 * E18, "escrow_cap_start": 10**25, "escrow_cap_ceiling": 10**27,
     }
 
 

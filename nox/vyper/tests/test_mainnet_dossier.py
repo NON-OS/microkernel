@@ -26,10 +26,10 @@ def both():
     return {r["contract"]: r for r in d["transactions"]}, code_pins.devnet_code(), d
 
 
-def test_the_twelve_transactions_in_nonce_order(both):
+def test_the_thirteen_transactions_in_nonce_order(both):
     _, _, d = both
     rows = d["transactions"]
-    assert [r["nonce"] for r in rows] == list(range(12))
+    assert [r["nonce"] for r in rows] == list(range(13))
     assert [r["contract"] for r in rows] == mainnet_dossier.deploy_plan.ORDER
     assert d["deployer"].lower() == devnet.DEPLOYER.lower()
 

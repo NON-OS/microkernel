@@ -23,7 +23,8 @@ NAMES = {"openings": "NoxV4Openings", "verifier": "NoxV4Verifier",
          "quoteCheck": "NoxQuoteCheck", "bond": "NoxMachineBond",
          "settlement": "NoxWorkSettlement", "jury": "NoxJury", "registry": "NoxReleaseRegistry",
          "proofBounty": "NoxProofBounty", "forwarder": "NoxDepositForwarder",
-         "escrow": "NoxChunkEscrow", "listings": "NoxListingRegistry", "anchor": "NoxProofAnchor"}
+         "escrow": "NoxChunkEscrow", "listings": "NoxListingRegistry", "anchor": "NoxProofAnchor",
+         "enrolment": "NoxEnrolment"}
 
 
 def lean():
@@ -81,7 +82,7 @@ def args(contract, name):
 
 
 def deployed_set():
-    """The twelve contracts as the deploy plan deploys them, by Lean name."""
+    """The thirteen contracts as the deploy plan deploys them, by Lean name."""
     from conftest import load
     from test_deploy_plan import config, send
     import deploy_plan
@@ -92,7 +93,8 @@ def deployed_set():
 
 
 REASON = {"bond": "not locker", "jury": "not settlement", "settlement": "not jury",
-          "registry": "not jury", "proofBounty": "not jury", "forwarder": "not escrow"}
+          "registry": "not jury", "proofBounty": "not jury", "forwarder": "not escrow",
+          "enrolment": "not jury"}
 
 
 def reason(c, n):
@@ -110,7 +112,7 @@ def test_every_paired_function_refuses_an_ordinary_account():
     surface, _ = lean()
     stranger = boa.env.generate_address("stranger")
     paired = [(c, n) for c, n, g in surface if g.startswith("paired")]
-    assert len(paired) == 11
+    assert len(paired) == 12
     for c, n in paired:
         why = reason(c, n)
         with boa.env.prank(stranger), boa.reverts(why):

@@ -79,6 +79,9 @@ event BondChanged:
 settlement: public(immutable(address))  # paired: the settlement that locks and slashes
 jury: public(immutable(address))  # paired: the jury that locks and forfeits
 registry: public(immutable(Registry))  # paired: the release registry, also a client
+# Paired: the jury client whose admitted keys register like keys under a root;
+# zero where only the roots admit.
+enrolment: public(immutable(address))
 quoteCheck: public(immutable(QuoteCheck))
 clients: public(immutable(address[MAX_CLIENTS]))  # paired: the registry, then up to three other clients that lock
 enrolRoots: public(immutable(bytes32[MAX_ROOTS]))
@@ -113,7 +116,7 @@ def __init__(settlement_: address, jury_: address, registry_: address,
              quote_check: address,
              clients_: DynArray[address, MAX_CLIENTS - 1], roots: DynArray[bytes32, MAX_ROOTS],
              genesis_releases: DynArray[bytes32, MAX_GENESIS], min_bond: uint256,
-             cap_start: uint256, cap_ceiling: uint256):
+             cap_start: uint256, cap_ceiling: uint256, enrolment_: address):
     self._r_zero_address(settlement_ != empty(address))
     self._r_zero_address(jury_ != empty(address) and registry_ != empty(address))
     assert min_bond != 0 and cap_start != 0 and cap_start <= cap_ceiling, "bad parameters"
@@ -149,6 +152,7 @@ def __init__(settlement_: address, jury_: address, registry_: address,
     genesis = block.timestamp
     capStart = cap_start
     capCeiling = cap_ceiling
+    enrolment = enrolment_
 
 
 @internal
