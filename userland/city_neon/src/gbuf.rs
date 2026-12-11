@@ -90,6 +90,29 @@ impl Gbuf {
         self.emit[i] = t.emit;
     }
 
+    /// Writes `t` at (x, y) as `put` does; where something nearer stands,
+    /// adds `ghost` to its light instead, so a figure behind a wall shows
+    /// through it as a silhouette.
+    pub fn put_or_ghost(
+        &mut self,
+        at: (i64, i64),
+        depth: i32,
+        k: u8,
+        lift: i16,
+        t: Texel,
+        ghost: u32,
+    ) {
+        let (x, y) = at;
+        if x < 0 || y < 0 || x >= self.w as i64 || y >= self.h as i64 {
+            return;
+        }
+        if depth < self.depth[y as usize * self.w + x as usize] {
+            self.shine(at, ghost);
+        } else {
+            self.put(at, depth, k, lift, t);
+        }
+    }
+
     /// Adds light at (x, y) without changing what is there: a sign halo
     /// or the pool of a lamp.
     pub fn shine(&mut self, (x, y): (i64, i64), c: u32) {

@@ -26,6 +26,7 @@ use nonos_city::City;
 use super::bloom::bloom;
 use super::building::{spec, FLOOR, MOST};
 use super::chunks::{key, Chunks, Key};
+use super::crowd::crowd;
 use super::gbuf::Gbuf;
 use super::ground::tile;
 use super::iso::{View, TILE};
@@ -93,6 +94,9 @@ impl Neon {
             }
             let s = spec(city, id, now, STYLES.len());
             tower(&mut self.g, &view, &s, (u, v), now);
+        }
+        for p in crowd(city, now) {
+            super::avatar::draw(&mut self.g, &view, &p);
         }
         street_lights(&mut self.g, &view, &tiles, city.power.load_permille, now);
         let wet = reflect(&self.g);

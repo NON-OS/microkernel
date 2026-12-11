@@ -79,3 +79,24 @@ pub fn on(c: u8, x: i64, y: i64) -> bool {
 pub fn has(c: u8) -> bool {
     FONT.iter().any(|g| g.0 == c.to_ascii_uppercase())
 }
+
+/// Digits 3 by 5, for the name plates over people: each row three bits.
+const DIGITS: [[u8; 5]; 10] = [
+    [7, 5, 5, 5, 7],
+    [2, 6, 2, 2, 7],
+    [7, 1, 7, 4, 7],
+    [7, 1, 3, 1, 7],
+    [5, 5, 7, 1, 1],
+    [7, 4, 7, 1, 7],
+    [7, 4, 7, 5, 7],
+    [7, 1, 1, 2, 2],
+    [7, 5, 7, 5, 7],
+    [7, 5, 7, 1, 7],
+];
+
+/// Whether pixel (x, y) of digit `d`, 3 by 5, is lit.
+pub fn digit(d: u8, x: i64, y: i64) -> bool {
+    (0..3).contains(&x)
+        && (0..5).contains(&y)
+        && DIGITS[d as usize % 10][y as usize] >> (2 - x) & 1 == 1
+}
