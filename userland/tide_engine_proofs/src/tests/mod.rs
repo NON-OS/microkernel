@@ -49,4 +49,5 @@ mod split;
 mod stats;
 mod tide;
 mod tiles;
+mod wave_slots;
 mod yarn;
