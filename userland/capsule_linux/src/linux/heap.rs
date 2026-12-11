@@ -61,7 +61,7 @@ pub fn init() {
     if heap_init_sized(RUN_HEAP).is_ok() {
         return;
     }
-    let line = b"[LINUX] no room for a 40 MiB heap, running in the default 16 MiB\n";
+    let line = b"[LINUX] no room for the 64 MiB run heap, running in the default 16 MiB\n";
     let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
     let _ = heap_init();
 }
