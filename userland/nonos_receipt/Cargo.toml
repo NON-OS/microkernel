@@ -1,0 +1,22 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# NRC v1, the receipt chain (abi/receipt_chain.md): from the sealed tests a
+# person approved to the TPM quote of the machine that ran the program.
+# The codec, the L0..L7 chain and the attachments of the proof bundle. no_std
+# with alloc; BLAKE3 is the one hash of the chain.
+[package]
+name = "nonos_receipt"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+blake3 = { version = "=1.8.6", default-features = false, features = ["pure"] }
+
+[package.metadata.nonos]
+test-lane = true
