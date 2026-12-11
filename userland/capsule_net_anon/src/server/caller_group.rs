@@ -19,14 +19,13 @@
 //! threads are one app, and keyed apart they would each take circuits of
 //! their own out of the eight.
 
-use nonos_libc::mk_syscall_raw;
+use nonos_libc::mk_thread_group;
 
-const THREAD_GROUP: i64 = u32::from_le_bytes(*b"MTGR") as i64;
 
 /// The thread group of `pid`, its process. `pid` itself when the kernel
 /// names none: a pid is in one process only, so that divides an app
 /// streams further, and never joins two apps' streams.
 pub fn group(pid: u32) -> u32 {
-    let g = mk_syscall_raw(THREAD_GROUP, [u64::from(pid), 0, 0, 0, 0, 0]);
+    let g = mk_thread_group(pid);
     u32::try_from(g).ok().filter(|g| *g != 0).unwrap_or(pid)
 }
