@@ -120,6 +120,9 @@ driver.usb_mic0
 driver.usb_msc0
 driver.uvc0
 driver.virtio_blk0
+driver.virtio_blk1
+driver.virtio_blk2
+driver.virtio_blk3
 driver.virtio_gpu0
 driver.virtio_input0
 driver.virtio_net0
@@ -209,6 +212,9 @@ endpoint.4294967483
 endpoint.4294967484
 endpoint.4294967485
 endpoint.4294967490
+endpoint.4294967544
+endpoint.4294967545
+endpoint.4294967546
 endpoint.acpi.reply
 endpoint.app.about.1.reply
 endpoint.app.about.2.reply

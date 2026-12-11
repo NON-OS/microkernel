@@ -27,12 +27,12 @@ use super::seq::next_request_id;
 use super::status_map::lift;
 use super::transport::round_trip;
 
-pub fn flush() -> Result<(), DriverBlkError> {
+pub fn flush(n: usize) -> Result<(), DriverBlkError> {
     let _caller = gate_call()?;
     let body: [u8; 0] = [];
     let request_id = next_request_id();
     let frame = encode_request(OP_FLUSH, 0, request_id, &body);
-    let resp = round_trip(request_id, frame)?;
+    let resp = round_trip(n, request_id, frame)?;
     if resp.status == 0 {
         Ok(())
     } else {

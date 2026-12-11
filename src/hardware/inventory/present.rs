@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Whether the machine has a device of one family, from the list of the broker.
+//! Whether the machine has a device of one family, and how many, from the
+//! broker list.
 
 use super::classify_device::classify_device;
 use super::family::HardwareFamily;
@@ -25,4 +26,10 @@ use crate::hardware::broker::list;
 /// init asks this before starting one.
 pub fn present(family: HardwareFamily) -> bool {
     list().iter().any(|rec| classify_device(rec) == family)
+}
+
+/// How many devices of `family` the broker lists: a driver that runs one
+/// instance per function (virtio-blk) starts this many.
+pub fn count(family: HardwareFamily) -> usize {
+    list().iter().filter(|rec| classify_device(rec) == family).count()
 }

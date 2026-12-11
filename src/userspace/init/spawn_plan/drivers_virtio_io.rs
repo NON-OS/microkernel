@@ -34,17 +34,22 @@ fn spawn_rng() {}
 
 #[cfg(feature = "nonos-capsule-driver-virtio-blk")]
 fn spawn_blk() {
-    use crate::hardware::inventory::HardwareFamily;
+    use crate::hardware::inventory::{count, HardwareFamily};
     use crate::hardware::virtio_blk_capsule as c;
     if !super::device_present::present("DRIVER-VIRTIO-BLK", HardwareFamily::StorageVirtioBlk) {
         return;
     }
-    super::boot::capsule(
-        "DRIVER-VIRTIO-BLK",
-        "driver_virtio_blk",
-        c::spawn_driver_virtio_blk_capsule,
-        c::shared_state,
-    );
+    // One instance per virtio-blk function, in the order the broker lists them, which
+    // each instance counts in to find its own (instances.rs): a package
+    // drive beside the data disk gets a driver of its own.
+    let functions = count(HardwareFamily::StorageVirtioBlk);
+    let started = c::instances::count(functions);
+    for (n, at) in c::instances::INSTANCES.iter().enumerate().take(started) {
+        super::boot::capsule(at.prefix, at.label, c::SPAWNS[n], c::STATE_FNS[n]);
+    }
+    if functions > started {
+        crate::log::warn!("[DRIVER-VIRTIO-BLK] {} functions, {} driven", functions, started);
+    }
 }
 #[cfg(not(feature = "nonos-capsule-driver-virtio-blk"))]
 fn spawn_blk() {}

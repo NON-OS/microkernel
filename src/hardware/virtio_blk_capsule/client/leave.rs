@@ -14,37 +14,38 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! This driver leg of the leave phase (block_device::leave): a flush, as
-//! the host holds the cache.
+//! The legs of this driver in the leave phase (block_device::leave): a flush on
+//! each instance started, as the host holds a cache for each disk.
 
 use alloc::vec;
+use alloc::vec::Vec;
 
+use super::super::instances::INSTANCES;
 use super::super::protocol::{decode_response, encode_request, OP_FLUSH};
 use super::super::state;
 use super::seq::next_request_id;
-use super::transport::{REPLY_INBOX, SENDER_NAME, TRANSPORT_LOCK};
+use super::transport::{SENDER_NAME, TRANSPORT_LOCKS};
 use crate::hardware::block_device::leave::{Leg, Wire};
 
 const BUDGET_MS: u64 = 5_000;
 
-pub(crate) fn leave_leg() -> Option<Leg> {
-    let id = next_request_id();
-    Leg::new(
-        "driver.virtio_blk0",
-        BUDGET_MS,
-        wire(),
-        vec![(id, encode_request(OP_FLUSH, 0, id, &[]))],
-    )
-}
-
-/// The wire as the leave phase holds it: the lock of the round trip, so its
-/// request is never sent behind another caller or its reply taken by one.
-fn wire() -> Wire {
-    Wire {
-        lock: &TRANSPORT_LOCK,
-        sender: SENDER_NAME,
-        reply_inbox: REPLY_INBOX,
-        state: state::shared_state(),
-        decode: decode_response,
+pub(crate) fn leave_leg() -> Vec<Leg> {
+    let mut legs = Vec::new();
+    for ((at, lock), n) in INSTANCES.iter().zip(TRANSPORT_LOCKS.iter()).zip(0..state::started()) {
+        let Some(st) = state::state(n) else { continue };
+        let id = next_request_id();
+        let request = vec![(id, encode_request(OP_FLUSH, 0, id, &[]))];
+        // The wire as the leave phase holds it: the lock of the round trip itself, so
+        // its request is never sent behind the request of another caller or its reply
+        // taken by one.
+        let wire = Wire {
+            lock,
+            sender: SENDER_NAME,
+            reply_inbox: at.reply_inbox,
+            state: st,
+            decode: decode_response,
+        };
+        legs.extend(Leg::new(at.name, BUDGET_MS, wire, request));
     }
+    legs
 }

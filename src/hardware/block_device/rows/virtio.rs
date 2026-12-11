@@ -14,25 +14,32 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! virtio-blk (driver.virtio_blk0).
+//! virtio-blk: one row for every instance (virtio_blk_capsule/instances.rs),
+//! the backend key naming which.
 
 use core::sync::atomic::AtomicU64;
 
 use super::super::disk::Disk;
 use super::super::map_virtio::map_virtio_error;
 use crate::hardware::virtio_blk_capsule as c;
+use c::instances::{instance, MAX};
 
-static SAID: AtomicU64 = AtomicU64::new(0);
+static SAID: [AtomicU64; MAX] =
+    [AtomicU64::new(0), AtomicU64::new(0), AtomicU64::new(0), AtomicU64::new(0)];
+
+fn shown(k: u32) -> &'static str {
+    instance(k as usize).map_or("virtio-blk", |i| i.shown)
+}
 
 pub(in super::super) static VIRTIO_BLK: Disk = Disk {
-    shown: |_| "virtio-blk (driver.virtio_blk0)",
-    announced: |_| "virtio-blk (driver.virtio_blk0)",
-    capacity: |_| c::capacity().map_err(map_virtio_error),
-    read: |_, lba, out| c::read_blocks(lba, out).map_err(map_virtio_error),
-    write: |_, lba, data| c::write_blocks(lba, data).map_err(map_virtio_error),
-    flush: |_| c::flush().map_err(map_virtio_error),
+    shown,
+    announced: shown,
+    capacity: |k| c::capacity(k as usize).map_err(map_virtio_error),
+    read: |k, lba, out| c::read_blocks(k as usize, lba, out).map_err(map_virtio_error),
+    write: |k, lba, data| c::write_blocks(k as usize, lba, data).map_err(map_virtio_error),
+    flush: |k| c::flush(k as usize).map_err(map_virtio_error),
     fits: |_| true,
-    said: |_| &SAID,
+    said: |k| SAID.get(k as usize).unwrap_or(&SAID[0]),
     copy_answers: false,
     report: None,
     lent: None,

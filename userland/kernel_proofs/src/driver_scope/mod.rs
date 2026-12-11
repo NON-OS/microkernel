@@ -20,11 +20,16 @@
 #[path = "../../../../src/hardware/broker/scope.rs"]
 mod scope;
 
+#[cfg(test)]
+mod blk_instances;
 mod claims_nothing;
 mod display_rows;
 mod edges;
 mod host_rows;
 mod hostile;
+#[cfg(test)]
+#[path = "../../../../src/hardware/virtio_blk_capsule/instances.rs"]
+mod instances;
 mod lab_pins;
 #[cfg(test)]
 mod nic_rows;

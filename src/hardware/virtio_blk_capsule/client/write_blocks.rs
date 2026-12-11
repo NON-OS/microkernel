@@ -30,7 +30,7 @@ use super::transport::round_trip;
 
 const RW_HEADER_LEN: usize = 12;
 
-pub fn write_blocks(lba: u64, data: &[u8]) -> Result<(), DriverBlkError> {
+pub fn write_blocks(n: usize, lba: u64, data: &[u8]) -> Result<(), DriverBlkError> {
     let _caller = gate_call()?;
     if data.is_empty() || data.len() % SECTOR_SIZE != 0 {
         return Err(DriverBlkError::InvalidArgument);
@@ -47,7 +47,7 @@ pub fn write_blocks(lba: u64, data: &[u8]) -> Result<(), DriverBlkError> {
 
     let request_id = next_request_id();
     let frame = encode_request(OP_WRITE_BLOCKS, 0, request_id, &body);
-    let resp = round_trip(request_id, frame)?;
+    let resp = round_trip(n, request_id, frame)?;
     if resp.status == 0 {
         Ok(())
     } else {

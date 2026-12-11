@@ -23,3 +23,5 @@ pub(in super::super) const OP_CAPACITY: u16 = 2;
 pub(in super::super) const OP_READ_BLOCKS: u16 = 3;
 pub(in super::super) const OP_WRITE_BLOCKS: u16 = 4;
 pub(in super::super) const OP_FLUSH: u16 = 5;
+/// The disk serial, twenty bytes zero padded (handlers/serial.rs).
+pub(in super::super) const OP_SERIAL: u16 = 6;

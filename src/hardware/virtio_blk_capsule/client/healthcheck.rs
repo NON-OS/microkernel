@@ -27,12 +27,12 @@ use super::transport::round_trip;
 /// completes and the capsule reports status 0. Boot harness uses
 /// this before any I/O so a partial setup (e.g. virtqueue
 /// programmed but device idle) shows up as a distinct failure.
-pub fn healthcheck() -> Result<(), DriverBlkError> {
+pub fn healthcheck(n: usize) -> Result<(), DriverBlkError> {
     let _caller = gate_call()?;
     let body: [u8; 0] = [];
     let request_id = next_request_id();
     let frame = encode_request(OP_HEALTHCHECK, 0, request_id, &body);
-    let resp = round_trip(request_id, frame)?;
+    let resp = round_trip(n, request_id, frame)?;
     if resp.status != 0 {
         return Err(DriverBlkError::DeviceFailure);
     }

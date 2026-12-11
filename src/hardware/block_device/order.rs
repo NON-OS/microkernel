@@ -33,7 +33,9 @@ use super::rows::{AHCI, NVME, USB_MSC, VIRTIO_BLK};
 /// disk. Then NVMe before SATA, so a machine with an NVMe data disk and a
 /// SATA boot disk settles on the NVMe one without reading the other. The
 /// block-wire drivers (eMMC and SD) follow SATA, where eMMC was asked while
-/// the AHCI capsule served it; virtio-blk last.
+/// the AHCI capsule served it; virtio-blk last, its first instance where
+/// the one driver always was and each later instance after it, so a
+/// package drive on a second function never comes before the data disk.
 /// The cost: on a machine with an xHCI controller, every disk waits while
 /// driver.usb_msc0 looks for a device, about 1.5 s when none is plugged in.
 pub(super) fn order() -> impl Iterator<Item = Backend> {
@@ -43,4 +45,11 @@ pub(super) fn order() -> impl Iterator<Item = Backend> {
         .into_iter()
         .chain(super::wire::rows())
         .chain([row(&VIRTIO_BLK)])
+        .chain(virtio_after_first().map(|k| Backend::of(&VIRTIO_BLK, k)))
+}
+
+/// The keys of the virtio-blk instances started after the first.
+fn virtio_after_first() -> impl Iterator<Item = u32> {
+    let started = crate::hardware::virtio_blk_capsule::started();
+    (1..started).filter_map(|k| u32::try_from(k).ok())
 }

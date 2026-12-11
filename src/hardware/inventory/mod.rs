@@ -55,7 +55,7 @@ pub use intel_ethernet_ids::{
     E1000E_DEVICE_IDS, E1000_DEVICE_IDS, IGB_DEVICE_IDS, IGC_DEVICE_IDS, IXGBE_DEVICE_IDS,
 };
 pub use missing::missing_path;
-pub use present::present;
+pub use present::{count, present};
 pub use realtek_ids::RTL8852BE_DEVICE_IDS;
 pub use realtek_ids::{
     RTL8139_DEVICE_ID, RTL8169_DEVICE_IDS, RTL8821CE_DEVICE_IDS, RTL8822CE_DEVICE_IDS,

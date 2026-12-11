@@ -15,21 +15,22 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Kernel-side glue for the virtio-blk userland driver capsule.
-//! Embed, spawn, and a thin IPC client that mirrors the userland
-//! endpoint surface (healthcheck, capacity, read_blocks,
-//! write_blocks, flush). The kernel does not touch the device:
+//! Embed, spawn one instance per virtio-blk function, and a thin IPC
+//! client per instance that mirrors the userland endpoint surface
+//! (healthcheck, capacity, read_blocks, write_blocks, flush, serial). The kernel does not touch the device:
 //! the capsule speaks broker syscalls and owns the queue.
 
 mod capability;
 pub mod client;
 mod embed;
 mod error;
+pub mod instances;
 mod protocol;
 mod spawn;
 mod state;
 
 pub(crate) use client::leave_leg;
-pub use client::{capacity, flush, healthcheck, read_blocks, write_blocks};
+pub use client::{capacity, flush, healthcheck, read_blocks, serial, write_blocks};
 pub use error::DriverBlkError;
-pub use spawn::{spawn_driver_virtio_blk_capsule, SpawnError};
-pub use state::shared_state;
+pub use spawn::{spawn_driver_virtio_blk_capsule, SpawnError, SPAWNS};
+pub use state::{shared_state, started, STATE_FNS};

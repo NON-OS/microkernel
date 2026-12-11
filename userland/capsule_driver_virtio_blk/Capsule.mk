@@ -13,6 +13,10 @@ CAPSULE_FEATURE          := nonos-capsule-driver-virtio-blk
 CAPSULE_NAMESPACE        := systems.nonos.driver.virtio_blk0
 CAPSULE_SERVICE_ENDPOINT := service:4202:driver.virtio_blk0
 CAPSULE_REPLY_ENDPOINT   := reply:4203:endpoint.4294967304
+# One instance per virtio-blk function: the kernel starts driver.virtio_blk1
+# and up on the second function and after (virtio_blk_capsule/instances.rs),
+# so a package drive beside the data disk has a driver of its own.
+CAPSULE_INSTANCE_ENDPOINTS := service:4344:driver.virtio_blk1 reply:4345:endpoint.4294967544 service:4346:driver.virtio_blk2 reply:4347:endpoint.4294967545 service:4348:driver.virtio_blk3 reply:4349:endpoint.4294967546
 # CoreExec|IPC|Memory|Driver|DeviceEnum|Mmio|Irq|Dma|Pio = 0x1F8019
 CAPSULE_REQUIRED_CAPS    := 0x1F8019
 # Debug, so the setup retry loop can say which step it is stuck on (a silent

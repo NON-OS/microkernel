@@ -15,6 +15,8 @@ use super::rule::Match::{self, Acpi, Class, Ids, Virt};
 
 pub(super) use super::pins::PINS;
 
+const VIRTIO_BLK: &[Match] = &[Ids(VIRTIO, &[0x1001, 0x1001, 0x1042, 0x1042])];
+
 pub(super) const SCOPE: &[(&str, &[Match])] = &[
     ("driver.e1000_0", &[Ids(INTEL, E1000)]),
     ("driver.e1000e_0", &[Ids(INTEL, E1000E)]),
@@ -36,7 +38,12 @@ pub(super) const SCOPE: &[(&str, &[Match])] = &[
     ("driver.ahci0", AHCI),
     ("driver.sdhci0", SDHCI),
     ("driver.ufs0", &[Class { vendor: ANY, class: 0x01, sub: 0x09, progif: None }]),
-    ("driver.virtio_blk0", &[Ids(VIRTIO, &[0x1001, 0x1001, 0x1042, 0x1042])]),
+    // One instance per virtio-blk function (virtio_blk_capsule/instances.rs);
+    // each takes the function its index names, and a claim holds it.
+    ("driver.virtio_blk0", VIRTIO_BLK),
+    ("driver.virtio_blk1", VIRTIO_BLK),
+    ("driver.virtio_blk2", VIRTIO_BLK),
+    ("driver.virtio_blk3", VIRTIO_BLK),
     ("driver.xhci0", XHCI),
     ("driver.ehci0", &[Class { vendor: ANY, class: 0x0C, sub: 0x03, progif: Some(0x20) }]),
     ("driver.ohci0", &[Class { vendor: ANY, class: 0x0C, sub: 0x03, progif: Some(0x10) }]),

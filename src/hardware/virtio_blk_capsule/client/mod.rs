@@ -14,9 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel client of the virtio-blk capsule: capacity, flush,
-//! healthcheck, block read and write, and `leave_leg`, over a shared
-//! request sequence, status map and transport.
+//! The kernel client of each virtio-blk instance: capacity, flush,
+//! healthcheck, block read and write, the disk serial, and `leave_leg`,
+//! over a shared request sequence and status map, and a transport per
+//! instance.
 
 mod capacity;
 mod flush;
@@ -24,15 +25,15 @@ mod healthcheck;
 mod leave;
 mod read_blocks;
 mod seq;
+mod serial;
 mod status_map;
 mod transport;
 mod write_blocks;
-
-pub(super) use transport::REPLY_INBOX;
 
 pub use capacity::capacity;
 pub use flush::flush;
 pub use healthcheck::healthcheck;
 pub(crate) use leave::leave_leg;
 pub use read_blocks::read_blocks;
+pub use serial::serial;
 pub use write_blocks::write_blocks;

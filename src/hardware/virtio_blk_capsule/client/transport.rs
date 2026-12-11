@@ -14,44 +14,49 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The virtio-blk client transport: reply inbox and sender name, a lock that
-//! serializes `round_trip`, and the map from transport errors to
+//! The virtio-blk client transport: the sender name, a lock per instance that
+//! serializes its `round_trip`, and the map from transport errors to
 //! `DriverBlkError`.
 
 use alloc::vec::Vec;
 use spin::Mutex;
 
 use super::super::error::DriverBlkError;
+use super::super::instances::{instance, MAX};
 use super::super::protocol::decode_response;
 use super::super::state;
 use crate::services::lifecycle::transport;
 
-// 0x1_0000_0008 = 4294967304. Slot 8 in the per-service reply
-// numbering (ramfs=1, keyring=2, entropy=3, crypto=4, vfs=5,
-// virtio_rng=6, market=7, virtio_blk=8). Matches the userland
-// mirror at userland/capsule_driver_virtio_blk/src/protocol/
-// endpoint.rs.
-pub(crate) const REPLY_INBOX: &str = "endpoint.4294967304";
 pub(super) const SENDER_NAME: &str = "kernel.driver_virtio_blk";
 
-pub(super) static TRANSPORT_LOCK: Mutex<()> = Mutex::new(());
+/// One lock per instance: a round trip holds the reply inbox of its instance,
+/// and two instances never share one.
+pub(super) static TRANSPORT_LOCKS: [Mutex<()>; MAX] =
+    [Mutex::new(()), Mutex::new(()), Mutex::new(()), Mutex::new(())];
 
 pub(super) struct ResponseBytes {
     pub status: i32,
     pub body: Vec<u8>,
 }
 
+/// One request to instance `n` and its reply. An instance never declared
+/// is `Dead`, as one that is not running is.
 pub(super) fn round_trip(
+    n: usize,
     request_id: u32,
     request: Vec<u8>,
 ) -> Result<ResponseBytes, DriverBlkError> {
-    let _guard = transport::lock_yielding(&TRANSPORT_LOCK);
+    let (Some(at), Some(lock), Some(st)) = (instance(n), TRANSPORT_LOCKS.get(n), state::state(n))
+    else {
+        return Err(DriverBlkError::Dead);
+    };
+    let _guard = transport::lock_yielding(lock);
     let resp = transport::round_trip(
         request_id,
         &request,
         SENDER_NAME,
-        REPLY_INBOX,
-        state::shared_state(),
+        at.reply_inbox,
+        st,
         decode_response,
     )
     .map_err(map_err)?;
