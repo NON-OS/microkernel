@@ -19,6 +19,17 @@
 //! last change did not reach the cause of the error is all the forge can add
 //! without reading the code for it.
 
+use super::shadow::shadows;
+use crate::agents::written;
+use crate::tree::Change;
+
+/// What the next attempt is told of a red one: what it wrote, the report,
+/// and what the forge can add to it.
+pub fn red(change: &[Change], report: &str, told: Option<&str>) -> String {
+    let (again, hidden) = (again(told, report), shadows(change));
+    format!("{}\nThe tests failed:\n{report}{again}{hidden}", written(change))
+}
+
 /// The lines of a test report that name its errors: pytest `E` lines and
 /// any line naming an error or a failed assertion.
 fn errors(report: &str) -> Vec<&str> {

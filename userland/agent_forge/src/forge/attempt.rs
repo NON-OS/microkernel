@@ -24,7 +24,7 @@ use agent_graph::event::{Event, Verdict, Why};
 use agent_graph::rules::{bound_green, may_merge};
 use agent_graph::{Role, Unit};
 
-use super::again::again;
+use super::again::red;
 use super::apply::apply;
 use super::error::ForgeError;
 use super::guard::{guard, rewind, Failed, Next};
@@ -93,12 +93,7 @@ pub fn attempt<E: Engine>(
         (0..w.sealed.len()).map(|s| task.proves.contains(&(s as u16))).collect();
     if !bound_green(&proves, &w.passing, &now) {
         failed.push((base, diff));
-        return rewind(
-            w,
-            (i, n, base),
-            Why::Red,
-            format!("{}\nThe tests failed:\n{report}{}", written(&change), again(told, &report)),
-        );
+        return rewind(w, (i, n, base), Why::Red, red(&change, &report, told));
     }
     // Every sealed test passed; what failed, if anything, is that of the tester.
     let evidence = (!report.is_empty()).then_some(report.as_str());
