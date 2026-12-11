@@ -17,6 +17,7 @@
 //! The proofs, one module each, over the code the crate root mounts.
 
 mod blend_rect_tests;
+mod role_contrast_tests;
 mod brightness_tests;
 mod changed_rows_tests;
 mod chord_chrome_tests;
