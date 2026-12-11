@@ -5,7 +5,7 @@
 //! keeps the high bits zero (`ring::bd`), so a region above 4 GiB would be
 //! truncated and the card would reach other memory.
 
-use nonos_libc::{mk_dma_map, mk_dma_unmap, DmaMapOut, MK_DMA_MAP_COHERENT, MK_DMA_MAP_DMA32};
+use nonos_libc::{slice::into::dma_map_into, mk_dma_unmap, DmaMapOut, MK_DMA_MAP_COHERENT, MK_DMA_MAP_DMA32};
 
 use super::mem::{inside, DmaMem};
 
@@ -21,7 +21,7 @@ pub fn map_dma32(device_id: u64, epoch: u64, bytes: usize) -> Option<Grant> {
     let pages = (bytes as u64).div_ceil(0x1000) * 0x1000;
     let mut out = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
     let flags = MK_DMA_MAP_COHERENT | MK_DMA_MAP_DMA32;
-    if mk_dma_map(device_id, epoch, pages, flags, &mut out) < 0 {
+    if dma_map_into(device_id, epoch, pages, flags, &mut out) < 0 {
         return None;
     }
     let end = out.device_addr.checked_add(out.length);

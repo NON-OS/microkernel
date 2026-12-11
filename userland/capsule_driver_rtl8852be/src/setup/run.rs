@@ -4,7 +4,7 @@
 //! through the broker. A failure after the claim gives the claim back, so
 //! the next attempt can claim it again.
 
-use nonos_libc::{mk_device_claim, mk_device_release, mk_mmio_map, MmioMapOut};
+use nonos_libc::{mk_device_claim, mk_device_release, slice::into::mmio_map_into, MmioMapOut};
 
 use super::claim_note::{clear, note, STEP_CLAIM, STEP_MAP, STEP_MEMORY};
 use super::master::command_rc;
@@ -33,7 +33,7 @@ pub fn run(dev: Found) -> Result<Claimed, &'static str> {
         return Err("rtl8852be: memory space refused");
     }
     let mut out = MmioMapOut { user_va: 0, length: 0, grant_id: 0 };
-    let r = mk_mmio_map(dev.device_id, epoch as u64, dev.bar_index, 0, 0, dev.bar_size, &mut out);
+    let r = mmio_map_into(dev.device_id, epoch as u64, dev.bar_index, 0, 0, dev.bar_size, &mut out);
     if r < 0 {
         note(STEP_MAP, r);
         let _ = mk_device_release(dev.device_id);

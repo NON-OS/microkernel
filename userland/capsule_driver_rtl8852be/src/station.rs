@@ -19,7 +19,7 @@ pub fn draw() -> Option<[u8; MAC_LEN]> {
 }
 
 fn fill(out: &mut [u8]) -> bool {
-    let rc = nonos_libc::crypto_random(out.as_mut_ptr(), out.len());
+    let rc = nonos_libc::random_fill(&mut out[..]);
     rc >= 0 && rc as usize == out.len()
 }
 

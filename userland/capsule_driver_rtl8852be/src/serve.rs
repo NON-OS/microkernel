@@ -12,7 +12,7 @@ use crate::stage::Stage;
 use crate::start::Up;
 use crate::station::CapsuleEnv;
 use crate::status;
-use nonos_libc::{mk_ipc_recv_from, ipc_reply, mk_service_lookup};
+use nonos_libc::{mk_ipc_recv_from, ipc_reply, slice::service::service_lookup_into};
 use nonos_wifi_core::netif::{is_link, link_admits, refuse_link, wire, MAX_RESPONSE};
 use nonos_wifi_core::softmac::SoftStation;
 
@@ -27,7 +27,7 @@ const NET_CORE: &[u8] = b"net.core";
 fn net_core_pid() -> Option<u32> {
     let mut pid = 0u32;
     let found =
-        mk_service_lookup(NET_CORE.as_ptr(), NET_CORE.len(), core::ptr::null_mut(), &mut pid);
+        service_lookup_into(&NET_CORE, None, Some(&mut pid));
     (found >= 0 && pid != 0).then_some(pid)
 }
 
