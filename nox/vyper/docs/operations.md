@@ -1,8 +1,9 @@
 # Operations
 
-This page covers deployment and the release check. The repository never
-sends a transaction: the tools print unsigned transactions, and the
-deployer sends them.
+This page covers deployment, the local devnet and the release check. The
+repository sends no transaction to a public network: the deploy tools
+print unsigned transactions, and the deployer sends them. `tools/devnet.py`
+sends only to a local anvil node at 127.0.0.1.
 
 The Vyper set in `nox/vyper/src` is the only deployable set, and
 `tools/deploy_plan.py` (with `tools/shield_plan.py` for the shielded
@@ -109,6 +110,36 @@ local EVM with the code of the verifier placed at its address.
 `shield_plan.self_check(plan, code)` checks deployed code against the
 plan: the planned runtime followed by exactly two immutable words, the
 verifier and the token (`tests/test_shield_plan.py`).
+
+## The local devnet
+
+`tools/devnet.py` brings up the devnet the OS development builds use
+(chain 31337, `userland/nonos_nox_config/src/deploy/devnet.rs`) and
+re-records the userland fixtures read on it. From the repository root,
+on a fresh anvil fork of mainnet:
+
+```sh
+anvil --port 8761 --chain-id 31337 --hardfork osaka \
+    --fork-url https://mainnet.gateway.tenderly.co --fork-block-number 26578595
+python3 -I nox/vyper/tools/devnet.py http://127.0.0.1:8761
+```
+
+The tool refuses a node with another chain id or fork block, or one that
+has mined past the fork block. It sets the first anvil account to nonce
+0 and sends the twelve planned transactions from it, runs `self_check`
+against the node, registers and warms one machine on a quote from a fixed
+P-256 key, lists a 25 NOX paid install and buys it, and sends the meter
+channel calls. NOX comes from the listed Uniswap V2 pair, impersonated on
+the node only. It then writes `devnet_buy.json` (nonos_nox_receipt),
+`devnet_work_reads.txt` (market_proofs) and `meter_devnet.txt`
+(nonos_nox_meter), and prints each address and block for `devnet.rs`.
+`--out DIR` writes the fixtures under DIR instead. Every key, timestamp
+and fee is fixed, so two runs on fresh nodes write the same bytes. After
+a change to the set, rerun it, copy the printed addresses and blocks
+into `devnet.rs` and its test and the order and listing ids of the buy
+into `userland/settle_proto/tests/purchased.rs`, then run the tests of
+market_proofs, nonos_nox_receipt, nonos_nox_meter, settle_proto and
+nonos_nox_config (with `--features devnet`).
 
 ## Release check
 

@@ -19,18 +19,17 @@ the funds are still held in escrow.
 It is a `no_std` library with no capsule, service or capability word. Its one
 user in this tree is `nonos_nox_broker`, and no capsule links either crate
 yet. The wallet and NOX are described in
-[docs/handbook/apps/wallet.md](../../docs/handbook/apps/wallet.md).
+[docs/using/wallet.md](../../docs/using/wallet.md).
 
 ## Tests
 
 15 host tests in `src/tests/` and three Kani harnesses in
 `src/kani_proofs.rs`. Four tests check purchases against
-`src/tests/fixtures/devnet_buy.json`. That is the receipt a local anvil
-fork of mainnet returned for a buy against the Solidity reference in
-`nox/package/contracts`, saved verbatim. That reference is never deployed,
-and the devnet scripts that produced the receipt are no longer in the
-tree; the deployable Vyper set is planned by
-`nox/vyper/tools/deploy_plan.py`.
+`src/tests/fixtures/devnet_buy.json`. That is the receipt a buy against
+the Vyper `NoxWorkSettlement` returned on the local devnet, an anvil fork
+of mainnet run as chain 31337, saved verbatim by
+`nox/vyper/tools/devnet.py`, which deploys the set as
+`nox/vyper/tools/deploy_plan.py` plans it.
 
 ```sh
 cd userland/nonos_nox_receipt
