@@ -14,117 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Kernel-side capsule IPC round-trip. The crypto, entropy, and vfs
-//! capsules all need the same protocol-agnostic dance: capture the
-//! the generation of capsule, enqueue the request, drain the reply inbox
-//! while re-checking liveness and generation, reject stale or foreign
-//! replies. The four wire-shape errors live here as `TransportError`;
-//! per-capsule error types map them through `.map_err`.
 
-extern crate alloc;
+//! One request to a capsule and its reply, under the generation of the capsule.
 
-use alloc::format;
-use alloc::vec::Vec;
-use core::sync::atomic::{AtomicU32, Ordering};
-
-use super::state::CapsuleState;
+use super::alloc::format;
+use super::super::state::CapsuleState;
 use crate::ipc::nonos_channel::IpcMessage;
 use crate::ipc::nonos_inbox;
+use super::frame::{DecodedResponse, ResponseBytes, TransportError};
 
 const RECV_YIELDS: u32 = 50_000;
-
-pub use super::transport_lock::lock_yielding;
-
-/// Bump a per-capsule request-id counter, skipping zero so `0` means none in
-/// flight; each capsule `seq` module owns its own, so none contend.
-pub fn next_request_id(seq: &AtomicU32) -> u32 {
-    let v = seq.fetch_add(1, Ordering::Relaxed);
-    if v == 0 {
-        seq.fetch_add(1, Ordering::Relaxed)
-    } else {
-        v
-    }
-}
-
-/// Wire header for the v1 capsule framing. 20 bytes, little-endian:
-/// magic[0..4], version[4..6], op[6..8], flags[8..10], reserved[10..12],
-/// request_id[12..16], payload_len[16..20]. The crypto, entropy, and
-/// vfs capsules all use this layout; each picks its own `magic` and
-/// `max_payload`.
-pub const FRAME_HDR_LEN: usize = 20;
-
-pub fn encode_request(
-    magic: u32,
-    version: u16,
-    op: u16,
-    flags: u16,
-    request_id: u32,
-    body: &[u8],
-) -> Vec<u8> {
-    let payload_len = body.len() as u32;
-    let mut out = Vec::with_capacity(FRAME_HDR_LEN + body.len());
-    out.extend_from_slice(&magic.to_le_bytes());
-    out.extend_from_slice(&version.to_le_bytes());
-    out.extend_from_slice(&op.to_le_bytes());
-    out.extend_from_slice(&flags.to_le_bytes());
-    out.extend_from_slice(&0u16.to_le_bytes());
-    out.extend_from_slice(&request_id.to_le_bytes());
-    out.extend_from_slice(&payload_len.to_le_bytes());
-    out.extend_from_slice(body);
-    out
-}
-
-pub fn decode_v1_response<'a>(
-    buf: &'a [u8],
-    magic: u32,
-    version: u16,
-    max_payload: u32,
-) -> Option<DecodedResponse<'a>> {
-    if buf.len() < FRAME_HDR_LEN + 4 {
-        return None;
-    }
-    let m = u32::from_le_bytes([buf[0], buf[1], buf[2], buf[3]]);
-    if m != magic {
-        return None;
-    }
-    let v = u16::from_le_bytes([buf[4], buf[5]]);
-    if v != version {
-        return None;
-    }
-    let op = u16::from_le_bytes([buf[6], buf[7]]);
-    let request_id = u32::from_le_bytes([buf[12], buf[13], buf[14], buf[15]]);
-    let payload_len = u32::from_le_bytes([buf[16], buf[17], buf[18], buf[19]]);
-    if payload_len > max_payload + 4 {
-        return None;
-    }
-    let total = FRAME_HDR_LEN.saturating_add(payload_len as usize);
-    if buf.len() < total || (payload_len as usize) < 4 {
-        return None;
-    }
-    let status = i32::from_le_bytes(buf[FRAME_HDR_LEN..FRAME_HDR_LEN + 4].try_into().ok()?);
-    let body = &buf[FRAME_HDR_LEN + 4..total];
-    Some(DecodedResponse { op, request_id, status, body })
-}
-
-pub struct DecodedResponse<'a> {
-    pub op: u16,
-    pub request_id: u32,
-    pub status: i32,
-    pub body: &'a [u8],
-}
-
-pub struct ResponseBytes {
-    pub status: i32,
-    pub body: Vec<u8>,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum TransportError {
-    Dead,
-    Stale,
-    TransportFailure,
-    ProtocolMismatch,
-}
 
 pub fn round_trip(
     request_id: u32,
@@ -161,7 +60,7 @@ pub fn round_trip(
     }
     let capsule = nonos_inbox::sender_group(&target);
     let started_ms = crate::time::timestamp_millis();
-    let _waiting = super::waiting::Waiting::on(reply_inbox);
+    let _waiting = super::super::waiting::Waiting::on(reply_inbox);
     for round in 0..RECV_YIELDS {
         // A caller killed meanwhile returns now, the guard of its lock dropped on
         // the way out; it says nothing of the capsule, which may be up.
@@ -176,10 +75,10 @@ pub fn round_trip(
         if state.generation() != gen_at_send {
             return Err(TransportError::Stale);
         }
-        let mark = super::reply_wait::wake_mark();
+        let mark = super::super::reply_wait::wake_mark();
         if let Some(reply) = nonos_inbox::try_dequeue_existing(reply_inbox) {
             // Only the capsule asked answers; anything else is dropped.
-            if !super::reply_from::from_capsule(nonos_inbox::sender_group(&reply.from), capsule) {
+            if !super::super::reply_from::from_capsule(nonos_inbox::sender_group(&reply.from), capsule) {
                 continue;
             }
             if state.generation() != gen_at_send {
@@ -191,7 +90,7 @@ pub fn round_trip(
             }
             return Ok(ResponseBytes { status: resp.status, body: resp.body.to_vec() });
         }
-        if !super::reply_wait::pause(round, started_ms, mark) {
+        if !super::super::reply_wait::pause(round, started_ms, mark) {
             break;
         }
     }

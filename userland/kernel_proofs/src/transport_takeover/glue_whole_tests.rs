@@ -20,7 +20,7 @@
 //! answering a transport failure, not a dead capsule, before it pauses.
 
 const HOLDER: &str = include_str!("../../../../src/services/lifecycle/transport_holder.rs");
-const TRIP: &str = include_str!("../../../../src/services/lifecycle/transport.rs");
+const TRIP: &str = include_str!("../../../../src/services/lifecycle/transport/round_trip.rs");
 const PURGE: &str = include_str!("../../../../src/process/exit/purge.rs");
 
 use super::text::{between, code};

@@ -23,7 +23,7 @@ mod reply_from;
 
 use reply_from::from_capsule;
 
-const TRANSPORT: &str = include_str!("../../../src/services/lifecycle/transport.rs");
+const TRANSPORT: &str = include_str!("../../../src/services/lifecycle/transport/round_trip.rs");
 const NOWAIT: &str = include_str!("../../../src/services/lifecycle/transport_nowait.rs");
 
 #[test]
