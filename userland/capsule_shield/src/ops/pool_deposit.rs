@@ -29,10 +29,7 @@ use super::{refuse, Answer};
 pub(super) fn made(session: &Session, asset: &[u8; 20], amount: u64, unit: u128) -> Answer {
     let d = session.deposit(asset, amount, unit).map_err(|stop| stop.to_string())?;
     let mut v = Values::new();
-    v.put("unit", &unit.to_string())
-        .put("cost", &d.cost.to_string())
-        .put("fee", &d.fee.to_string())
-        .put("cm", &hex(&d.cm));
+    v.put("unit", &unit.to_string()).put("cost", &d.cost.to_string()).put("cm", &hex(&d.cm));
     keep(&mut v, d.approve.into_iter().chain([d.pay]).collect())?;
     Ok(v)
 }
