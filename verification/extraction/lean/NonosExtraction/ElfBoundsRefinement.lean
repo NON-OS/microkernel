@@ -60,7 +60,7 @@ Word width is left open, as Aeneas leaves it. On a sixty-four bit target every
 what the code does on a thirty-two bit one.
 -/
 
-import NonosExtraction.Elf
+import Elf.Funs
 import Nonos.ElfPhdr
 
 open Aeneas Aeneas.Std Result
@@ -84,7 +84,7 @@ theorem bind_eq_ok {α β : Type} (x : Result α) (f : α → Result β) (v : β
     widths: the value when it fits, an error when it does not. -/
 def TryFromIsTheConversion : Prop :=
   ∀ x : Std.U64,
-    nonos_elf.Usize.Insts.CoreConvertTryFromU64TryFromIntError.try_from x =
+    Usize.Insts.CoreConvertTryFromU64TryFromIntError.try_from x =
       core.num.tryFromUScalar .Usize x
 
 /-- `Result::map_err` passes a value through and applies its closure to an error. -/
@@ -109,6 +109,18 @@ def OkOrIsTheMatch : Prop :=
 def OkOrInventsNothing : Prop :=
   ∀ (o : Option Std.Usize) (e : ElfError) (x : Std.Usize),
     core.option.Option.ok_or o e = ok (.Ok x) → o = some x
+
+/-- The three are no longer assumptions: the shared library defines each one as
+    the standard library documents it. -/
+theorem try_from_is_the_conversion : TryFromIsTheConversion := fun _ => rfl
+
+theorem map_err_maps_the_error : MapErrMapsTheError := by
+  intro T E F O inst r c
+  cases r <;> rfl
+
+theorem ok_or_is_the_match : OkOrIsTheMatch := by
+  intro T E o e
+  cases o <;> rfl
 
 theorem OkOrIsTheMatch.inventsNothing (hok : OkOrIsTheMatch) : OkOrInventsNothing := by
   intro o e x h

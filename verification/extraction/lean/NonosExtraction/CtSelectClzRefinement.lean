@@ -33,7 +33,7 @@ These are value statements. That the compiler keeps the computation free of
 branches is a property of the generated code, and nothing here says it.
 -/
 
-import NonosExtraction.Ct
+import Ct.Funs
 
 open Aeneas Aeneas.Std Result
 open nonos_ct

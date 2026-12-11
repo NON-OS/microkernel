@@ -20,7 +20,7 @@ the point. The properties that matter go beneath them, and the shapes most of
 them take are stated once in NonosExtraction.Shapes.
 -/
 
-import NonosExtraction.Riscv64CpuCapsQuery
+import Riscv64CpuCapsQuery.Funs
 
 open Aeneas Aeneas.Std Result
 open nonos_x_riscv64_cpu_caps_query

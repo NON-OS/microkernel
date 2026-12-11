@@ -44,7 +44,7 @@ pair of operands, and the leading-zero count given the Rust meaning of
 `wrapping_neg`, which the extraction leaves opaque.
 -/
 
-import NonosExtraction.Ct
+import Ct.Funs
 
 open Aeneas Aeneas.Std Result
 open nonos_ct

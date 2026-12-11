@@ -20,7 +20,7 @@ the point. The properties that matter go beneath them, and the shapes most of
 them take are stated once in NonosExtraction.Shapes.
 -/
 
-import NonosExtraction.IrqReserved
+import IrqReserved.Funs
 import NonosExtraction.Bits
 
 open Aeneas Aeneas.Std Result

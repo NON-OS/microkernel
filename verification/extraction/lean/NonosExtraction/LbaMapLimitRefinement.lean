@@ -21,7 +21,7 @@ limit. The theorems:
   allows fit in the buffer.
 -/
 
-import NonosExtraction.ClientLbaMap
+import ClientLbaMap.Funs
 
 open Aeneas Aeneas.Std Result
 open nonos_x_client_lba_map

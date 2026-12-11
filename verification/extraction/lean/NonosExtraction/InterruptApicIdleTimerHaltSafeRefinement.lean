@@ -20,7 +20,7 @@ the point. The properties that matter go beneath them, and the shapes most of
 them take are stated once in NonosExtraction.Shapes.
 -/
 
-import NonosExtraction.InterruptApicIdleTimerHaltSafe
+import InterruptApicIdleTimerHaltSafe.Funs
 
 open Aeneas Aeneas.Std Result
 open nonos_x_interrupt_apic_idle_timer_halt_safe

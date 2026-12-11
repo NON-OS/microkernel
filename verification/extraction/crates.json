@@ -36,10 +36,16 @@
       "crate": "nonos_irq",
       "dir": "verification/extraction/irq",
       "lean": "Irq",
-      "generated": "Irq.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_irq::irq::validate::msix::validate_msix_request"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "vectors",
@@ -62,7 +68,11 @@
       "crate": "nonos_ct",
       "dir": "verification/extraction/ct",
       "lean": "Ct",
-      "generated": "Ct.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_ct::crypto::util::constant_time::compare::ct_lt_u64",
         "nonos_ct::crypto::util::constant_time::compare::ct_gt_u64",
@@ -91,7 +101,9 @@
         "nonos_ct::crypto::util::constant_time::math::ct_conditional_negate",
         "nonos_ct::crypto::util::constant_time::compare::ct_eq_32",
         "nonos_ct::crypto::util::constant_time::compare::ct_eq_64"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "iommu",
@@ -151,11 +163,17 @@
       "crate": "nonos_elf",
       "dir": "verification/extraction/elf",
       "lean": "Elf",
-      "generated": "Elf.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_elf::elf::loader::core::parse_header::bounds::program_header_bounds",
         "nonos_elf::elf::loader::core::writable::covers"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "uefi_attrs",
@@ -274,7 +292,11 @@
       "crate": "nonos_x_memory_stats",
       "dir": "verification/extraction/sweep/memory_stats",
       "lean": "MemoryStats",
-      "generated": "MemoryStats.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_memory_stats::init",
         "nonos_x_memory_stats::add_used",
@@ -285,7 +307,9 @@
         "nonos_x_memory_stats::total_mb",
         "nonos_x_memory_stats::free_mb",
         "nonos_x_memory_stats::usage_percent"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "uefi_crc",
@@ -444,13 +468,19 @@
       "crate": "nonos_x_observability_policy",
       "dir": "verification/extraction/sweep/observability_policy",
       "lean": "ObservabilityPolicy",
-      "generated": "ObservabilityPolicy.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_observability_policy::is_production_mode",
         "nonos_x_observability_policy::set_production_mode",
         "nonos_x_observability_policy::should_log_debug",
         "nonos_x_observability_policy::should_emit_serial"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "key_management_types",
@@ -501,14 +531,20 @@
       "crate": "nonos_x_types_zone_stats",
       "dir": "verification/extraction/sweep/types_zone_stats",
       "lean": "TypesZoneStats",
-      "generated": "TypesZoneStats.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_types_zone_stats::zonestats_new",
         "nonos_x_types_zone_stats::zonestats_frames_allocated",
         "nonos_x_types_zone_stats::zonestats_usage_percent",
         "nonos_x_types_zone_stats::zonestats_total_bytes",
         "nonos_x_types_zone_stats::zonestats_free_bytes"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "census_buf",
@@ -624,13 +660,19 @@
       "crate": "nonos_x_nonos_inbox_stats",
       "dir": "verification/extraction/sweep/nonos_inbox_stats",
       "lean": "NonosInboxStats",
-      "generated": "NonosInboxStats.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_nonos_inbox_stats::inboxstats_new",
         "nonos_x_nonos_inbox_stats::inboxstats_record_enqueue",
         "nonos_x_nonos_inbox_stats::inboxstats_record_dequeue",
         "nonos_x_nonos_inbox_stats::inboxstats_record_dropped"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "tables_memory_desc",
@@ -663,13 +705,19 @@
       "crate": "nonos_x_cpu_msr_stats",
       "dir": "verification/extraction/sweep/cpu_msr_stats",
       "lean": "CpuMsrStats",
-      "generated": "CpuMsrStats.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_cpu_msr_stats::increment_reads",
         "nonos_x_cpu_msr_stats::increment_writes",
         "nonos_x_cpu_msr_stats::msr_reads",
         "nonos_x_cpu_msr_stats::msr_writes"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "tables_srat_other",
@@ -723,10 +771,16 @@
       "crate": "nonos_x_constant_time_aes",
       "dir": "verification/extraction/sweep/constant_time_aes",
       "lean": "ConstantTimeAes",
-      "generated": "ConstantTimeAes.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_constant_time_aes::sbox_ct"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "verify_caps_bits",
@@ -790,23 +844,35 @@
       "crate": "nonos_x_timer_state",
       "dir": "verification/extraction/sweep/timer_state",
       "lean": "TimerState",
-      "generated": "TimerState.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_timer_state::get_ticks",
         "nonos_x_timer_state::increment_ticks",
         "nonos_x_timer_state::reset_ticks"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "irq_reserved",
       "crate": "nonos_x_irq_reserved",
       "dir": "verification/extraction/sweep/irq_reserved",
       "lean": "IrqReserved",
-      "generated": "IrqReserved.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_irq_reserved::reserve",
         "nonos_x_irq_reserved::is_reserved"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "field_types",
@@ -952,24 +1018,36 @@
       "crate": "nonos_x_gic_state",
       "dir": "verification/extraction/sweep/gic_state",
       "lean": "GicState",
-      "generated": "GicState.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_gic_state::set_bases",
         "nonos_x_gic_state::dist_base",
         "nonos_x_gic_state::redist_base"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "ed_field",
       "crate": "nonos_ed_field",
       "dir": "verification/extraction/ed_field",
       "lean": "EdField",
-      "generated": "EdField.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "llbc": "ed_field",
       "starts": [
         "nonos_ed_field::ed25519_ct_eq_32",
         "nonos_ed_field::shared_ct_eq_32"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "align",
@@ -1573,10 +1651,16 @@
       "crate": "nonos_x_syscall_microkernel_battery",
       "dir": "verification/extraction/tree/syscall_microkernel_battery",
       "lean": "SyscallMicrokernelBattery",
-      "generated": "SyscallMicrokernelBattery.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_syscall_microkernel_battery::sys_battery_status"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "syscall_microkernel_pio_unsupported",
@@ -1607,12 +1691,18 @@
       "crate": "nonos_x_memory_paging_constants_align_funcs",
       "dir": "verification/extraction/tree/memory_paging_constants_align_funcs",
       "lean": "MemoryPagingConstantsAlignFuncs",
-      "generated": "MemoryPagingConstantsAlignFuncs.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_memory_paging_constants_align_funcs::page_align_down",
         "nonos_x_memory_paging_constants_align_funcs::page_align_up",
         "nonos_x_memory_paging_constants_align_funcs::pages_needed"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "memory_paging_constants_index_funcs",
@@ -1780,24 +1870,36 @@
       "crate": "nonos_x_memory_buddy_alloc_stats_query",
       "dir": "verification/extraction/tree/memory_buddy_alloc_stats_query",
       "lean": "MemoryBuddyAllocStatsQuery",
-      "generated": "MemoryBuddyAllocStatsQuery.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_memory_buddy_alloc_stats_query::allocationstatistics_total_allocated",
         "nonos_x_memory_buddy_alloc_stats_query::allocationstatistics_peak_allocated",
         "nonos_x_memory_buddy_alloc_stats_query::allocationstatistics_allocation_count",
         "nonos_x_memory_buddy_alloc_stats_query::allocationstatistics_free_count"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "memory_buddy_alloc_stats_record",
       "crate": "nonos_x_memory_buddy_alloc_stats_record",
       "dir": "verification/extraction/tree/memory_buddy_alloc_stats_record",
       "lean": "MemoryBuddyAllocStatsRecord",
-      "generated": "MemoryBuddyAllocStatsRecord.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_memory_buddy_alloc_stats_record::allocationstatistics_record_allocation",
         "nonos_x_memory_buddy_alloc_stats_record::allocationstatistics_record_deallocation"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "memory_frame_alloc_types_range",
@@ -1815,7 +1917,11 @@
       "crate": "nonos_x_memory_hardening_stats_record",
       "dir": "verification/extraction/tree/memory_hardening_stats_record",
       "lean": "MemoryHardeningStatsRecord",
-      "generated": "MemoryHardeningStatsRecord.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_memory_hardening_stats_record::hardeningstats_increment_guard_violations",
         "nonos_x_memory_hardening_stats_record::hardeningstats_increment_wx_violations",
@@ -1823,14 +1929,20 @@
         "nonos_x_memory_hardening_stats_record::hardeningstats_increment_heap_corruptions",
         "nonos_x_memory_hardening_stats_record::hardeningstats_increment_double_frees",
         "nonos_x_memory_hardening_stats_record::hardeningstats_increment_use_after_free"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "memory_hardening_stats_query",
       "crate": "nonos_x_memory_hardening_stats_query",
       "dir": "verification/extraction/tree/memory_hardening_stats_query",
       "lean": "MemoryHardeningStatsQuery",
-      "generated": "MemoryHardeningStatsQuery.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_memory_hardening_stats_query::hardeningstats_guard_violations",
         "nonos_x_memory_hardening_stats_query::hardeningstats_wx_violations",
@@ -1838,7 +1950,9 @@
         "nonos_x_memory_hardening_stats_query::hardeningstats_heap_corruptions",
         "nonos_x_memory_hardening_stats_query::hardeningstats_double_frees",
         "nonos_x_memory_hardening_stats_query::hardeningstats_use_after_free"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "memory_heap_types_header",
@@ -1899,27 +2013,39 @@
       "crate": "nonos_x_memory_mmio_stats_query",
       "dir": "verification/extraction/tree/memory_mmio_stats_query",
       "lean": "MemoryMmioStatsQuery",
-      "generated": "MemoryMmioStatsQuery.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_memory_mmio_stats_query::mmiostats_total_regions",
         "nonos_x_memory_mmio_stats_query::mmiostats_total_mapped_size",
         "nonos_x_memory_mmio_stats_query::mmiostats_read_operations",
         "nonos_x_memory_mmio_stats_query::mmiostats_write_operations"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "memory_mmio_stats_record",
       "crate": "nonos_x_memory_mmio_stats_record",
       "dir": "verification/extraction/tree/memory_mmio_stats_record",
       "lean": "MemoryMmioStatsRecord",
-      "generated": "MemoryMmioStatsRecord.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_memory_mmio_stats_record::mmiostats_next_id",
         "nonos_x_memory_mmio_stats_record::mmiostats_record_mapping",
         "nonos_x_memory_mmio_stats_record::mmiostats_record_unmapping",
         "nonos_x_memory_mmio_stats_record::mmiostats_record_read",
         "nonos_x_memory_mmio_stats_record::mmiostats_record_write"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "memory_mmu_constants_helpers",
@@ -2048,13 +2174,19 @@
       "crate": "nonos_x_drivers_pci_stats_getters",
       "dir": "verification/extraction/tree/drivers_pci_stats_getters",
       "lean": "DriversPciStatsGetters",
-      "generated": "DriversPciStatsGetters.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_drivers_pci_stats_getters::get_total_devices",
         "nonos_x_drivers_pci_stats_getters::get_pcie_devices",
         "nonos_x_drivers_pci_stats_getters::get_msi_capable_devices",
         "nonos_x_drivers_pci_stats_getters::get_msix_capable_devices"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "drivers_pci_stats_device_class",
@@ -2072,19 +2204,29 @@
       "crate": "nonos_x_drivers_pci_stats_pci_stats",
       "dir": "verification/extraction/tree/drivers_pci_stats_pci_stats",
       "lean": "DriversPciStatsPciStats",
-      "generated": "DriversPciStatsPciStats.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_drivers_pci_stats_pci_stats::pcistats_new",
         "nonos_x_drivers_pci_stats_pci_stats::pcistats_snapshot",
         "nonos_x_drivers_pci_stats_pci_stats::pcistats_average_enumeration_time_us"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "drivers_pci_stats_record",
       "crate": "nonos_x_drivers_pci_stats_record",
       "dir": "verification/extraction/tree/drivers_pci_stats_record",
       "lean": "DriversPciStatsRecord",
-      "generated": "DriversPciStatsRecord.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_drivers_pci_stats_record::record_enumeration",
         "nonos_x_drivers_pci_stats_record::record_config_read",
@@ -2096,7 +2238,9 @@
         "nonos_x_drivers_pci_stats_record::record_link_state_change",
         "nonos_x_drivers_pci_stats_record::record_error_event",
         "nonos_x_drivers_pci_stats_record::reset_stats"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "drivers_pci_types_address",
@@ -2377,10 +2521,16 @@
       "crate": "nonos_x_acpi_tables_slit_neighbors",
       "dir": "verification/extraction/tree/acpi_tables_slit_neighbors",
       "lean": "AcpiTablesSlitNeighbors",
-      "generated": "AcpiTablesSlitNeighbors.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_acpi_tables_slit_neighbors::numadistances_is_reachable"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "x86_64_acpi_tables_srat_types",
@@ -2485,10 +2635,16 @@
       "crate": "nonos_x_x86_64_idt_ops_stats",
       "dir": "verification/extraction/tree/x86_64_idt_ops_stats",
       "lean": "X8664IdtOpsStats",
-      "generated": "X8664IdtOpsStats.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_x86_64_idt_ops_stats::get_vector_count"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "arch_x86_64_idt_table",
@@ -2505,10 +2661,16 @@
       "crate": "nonos_x_interrupt_apic_idle_timer_halt_safe",
       "dir": "verification/extraction/tree/interrupt_apic_idle_timer_halt_safe",
       "lean": "InterruptApicIdleTimerHaltSafe",
-      "generated": "InterruptApicIdleTimerHaltSafe.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_interrupt_apic_idle_timer_halt_safe::halt_safe"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "interrupt_ioapic_types_rte_ctor",
@@ -2668,7 +2830,11 @@
       "crate": "nonos_x_x86_64_uefi_signature_types",
       "dir": "verification/extraction/tree/x86_64_uefi_signature_types",
       "lean": "X8664UefiSignatureTypes",
-      "generated": "X8664UefiSignatureTypes.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_x86_64_uefi_signature_types::signatureentry_data_len",
         "nonos_x_x86_64_uefi_signature_types::signatureentry_total_size",
@@ -2676,7 +2842,9 @@
         "nonos_x_x86_64_uefi_signature_types::signaturelist_is_empty",
         "nonos_x_x86_64_uefi_signature_types::signaturelist_signature_size",
         "nonos_x_x86_64_uefi_signature_types::signaturelist_total_size"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "x86_64_uefi_variable_iterator",
@@ -2708,20 +2876,32 @@
       "crate": "nonos_x_interrupts_handlers_irq_syscall",
       "dir": "verification/extraction/tree/interrupts_handlers_irq_syscall",
       "lean": "InterruptsHandlersIrqSyscall",
-      "generated": "InterruptsHandlersIrqSyscall.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_interrupts_handlers_irq_syscall::handle"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "interrupts_stats_query",
       "crate": "nonos_x_interrupts_stats_query",
       "dir": "verification/extraction/tree/interrupts_stats_query",
       "lean": "InterruptsStatsQuery",
-      "generated": "InterruptsStatsQuery.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_interrupts_stats_query::reset_stats"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "services_caps_types",
@@ -2741,7 +2921,11 @@
       "crate": "nonos_x_services_lifecycle_state_respawn",
       "dir": "verification/extraction/tree/services_lifecycle_state_respawn",
       "lean": "ServicesLifecycleStateRespawn",
-      "generated": "ServicesLifecycleStateRespawn.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_services_lifecycle_state_respawn::capsulestate_restart_count",
         "nonos_x_services_lifecycle_state_respawn::capsulestate_last_exit_ms",
@@ -2749,7 +2933,9 @@
         "nonos_x_services_lifecycle_state_respawn::capsulestate_should_respawn",
         "nonos_x_services_lifecycle_state_respawn::capsulestate_set_max_restarts",
         "nonos_x_services_lifecycle_state_respawn::capsulestate_set_debounce_ms"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "init_spawn_plan_desktop_fleet_spawn_gui_core",
@@ -2776,27 +2962,43 @@
       "crate": "nonos_x_fdt_find_timer_intid",
       "dir": "verification/extraction/tree/fdt_find_timer_intid",
       "lean": "FdtFindTimerIntid",
-      "generated": "FdtFindTimerIntid.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_fdt_find_timer_intid::gic_intid"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "riscv64_boot_hart_id_store",
       "crate": "nonos_x_riscv64_boot_hart_id_store",
       "dir": "verification/extraction/tree/riscv64_boot_hart_id_store",
       "lean": "Riscv64BootHartIdStore",
-      "generated": "Riscv64BootHartIdStore.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_riscv64_boot_hart_id_store::store"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "riscv64_cpu_caps_query",
       "crate": "nonos_x_riscv64_cpu_caps_query",
       "dir": "verification/extraction/tree/riscv64_cpu_caps_query",
       "lean": "Riscv64CpuCapsQuery",
-      "generated": "Riscv64CpuCapsQuery.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_riscv64_cpu_caps_query::is_configured",
         "nonos_x_riscv64_cpu_caps_query::has_f",
@@ -2804,21 +3006,29 @@
         "nonos_x_riscv64_cpu_caps_query::has_v",
         "nonos_x_riscv64_cpu_caps_query::has_a",
         "nonos_x_riscv64_cpu_caps_query::has_c"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "riscv64_cpu_extensions_query",
       "crate": "nonos_x_riscv64_cpu_extensions_query",
       "dir": "verification/extraction/tree/riscv64_cpu_extensions_query",
       "lean": "Riscv64CpuExtensionsQuery",
-      "generated": "Riscv64CpuExtensionsQuery.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_riscv64_cpu_extensions_query::has_vector",
         "nonos_x_riscv64_cpu_extensions_query::has_compressed",
         "nonos_x_riscv64_cpu_extensions_query::has_atomics",
         "nonos_x_riscv64_cpu_extensions_query::has_float",
         "nonos_x_riscv64_cpu_extensions_query::has_double"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "arch_riscv64_fpu_slot",
@@ -2856,7 +3066,11 @@
       "crate": "nonos_x_sys_timer_tsc_convert",
       "dir": "verification/extraction/tree/sys_timer_tsc_convert",
       "lean": "SysTimerTscConvert",
-      "generated": "SysTimerTscConvert.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_sys_timer_tsc_convert::tsc_frequency",
         "nonos_x_sys_timer_tsc_convert::ticks_to_ns",
@@ -2864,7 +3078,9 @@
         "nonos_x_sys_timer_tsc_convert::ticks_to_ms",
         "nonos_x_sys_timer_tsc_convert::us_to_ticks",
         "nonos_x_sys_timer_tsc_convert::ms_to_ticks"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "encode_attrs",
@@ -3223,11 +3439,17 @@
       "crate": "nonos_x_multiboot_stats",
       "dir": "verification/extraction/sweep/multiboot_stats",
       "lean": "MultibootStats",
-      "generated": "MultibootStats.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_multiboot_stats::multibootstats_new",
         "nonos_x_multiboot_stats::multibootstats_reset"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "pat_value",
@@ -3246,11 +3468,17 @@
       "crate": "nonos_x_smm_stats",
       "dir": "verification/extraction/sweep/smm_stats",
       "lean": "SmmStats",
-      "generated": "SmmStats.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_smm_stats::smmstats_new",
         "nonos_x_smm_stats::smmstats_reset"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "calibration_math",
@@ -3341,22 +3569,34 @@
       "crate": "nonos_x_gpt_array",
       "dir": "verification/extraction/sweep/gpt_array",
       "lean": "GptArray",
-      "generated": "GptArray.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_gpt_array::array_sectors",
         "nonos_x_gpt_array::shaped",
         "nonos_x_gpt_array::within"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "store_copy_span",
       "crate": "nonos_x_store_copy_span",
       "dir": "verification/extraction/sweep/store_copy_span",
       "lean": "StoreCopySpan",
-      "generated": "StoreCopySpan.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_store_copy_span::held"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "block_device_volume_rule",
@@ -3384,10 +3624,16 @@
       "crate": "nonos_x_acpi_critical_watch",
       "dir": "verification/extraction/sweep/acpi_critical_watch",
       "lean": "AcpiCriticalWatch",
-      "generated": "AcpiCriticalWatch.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_acpi_critical_watch::watch_new"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "acpi_sleep_request",
@@ -3489,10 +3735,16 @@
       "crate": "nonos_x_confine_virtio_rule",
       "dir": "verification/extraction/sweep/confine_virtio_rule",
       "lean": "ConfineVirtioRule",
-      "generated": "ConfineVirtioRule.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_confine_virtio_rule::is_modern_virtio"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "dma_acpi_stop",
@@ -3529,11 +3781,17 @@
       "crate": "nonos_x_pool_sizing",
       "dir": "verification/extraction/sweep/pool_sizing",
       "lean": "PoolSizing",
-      "generated": "PoolSizing.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_pool_sizing::low32_floor",
         "nonos_x_pool_sizing::pressure_quarter"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "broker_firmware_flash",
@@ -3663,12 +3921,18 @@
       "crate": "nonos_x_client_lba_map",
       "dir": "verification/extraction/sweep/client_lba_map",
       "lean": "ClientLbaMap",
-      "generated": "ClientLbaMap.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_client_lba_map::addressable",
         "nonos_x_client_lba_map::max_transfer_bytes",
         "nonos_x_client_lba_map::lbas_per_request"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "framebuffer_hidpi",
@@ -3726,11 +3990,17 @@
       "crate": "nonos_x_encryption_types",
       "dir": "verification/extraction/sweep/encryption_types",
       "lean": "EncryptionTypes",
-      "generated": "EncryptionTypes.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_encryption_types::encryptioncapability_none",
         "nonos_x_encryption_types::encryptionstatus_new"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "manager_sizing",
@@ -3758,20 +4028,32 @@
       "crate": "nonos_x_directory_slot",
       "dir": "verification/extraction/sweep/directory_slot",
       "lean": "DirectorySlot",
-      "generated": "DirectorySlot.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_directory_slot::slot_empty"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "stats_state",
       "crate": "nonos_x_stats_state",
       "dir": "verification/extraction/sweep/stats_state",
       "lean": "StatsState",
-      "generated": "StatsState.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_stats_state::pagingstatistics_new"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "table_thread_start",
@@ -3869,22 +4151,34 @@
       "crate": "nonos_x_smp_boot_budget",
       "dir": "verification/extraction/sweep/smp_boot_budget",
       "lean": "SmpBootBudget",
-      "generated": "SmpBootBudget.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_smp_boot_budget::budget_ticks"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "smp_boot_claim",
       "crate": "nonos_x_smp_boot_claim",
       "dir": "verification/extraction/sweep/smp_boot_claim",
       "lean": "SmpBootClaim",
-      "generated": "SmpBootClaim.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_smp_boot_claim::bootclaim_new",
         "nonos_x_smp_boot_claim::bootclaim_arm",
         "nonos_x_smp_boot_claim::bootclaim_entered"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "smp_spin_watch",
@@ -3902,20 +4196,32 @@
       "crate": "nonos_x_core_scale",
       "dir": "verification/extraction/sweep/core_scale",
       "lean": "CoreScale",
-      "generated": "CoreScale.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_core_scale::ticks_to_ms"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "acpi_owner_gate",
       "crate": "nonos_x_acpi_owner_gate",
       "dir": "verification/extraction/sweep/acpi_owner_gate",
       "lean": "AcpiOwnerGate",
-      "generated": "AcpiOwnerGate.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_acpi_owner_gate::owner_only"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "capability_grant_rule",

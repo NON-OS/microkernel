@@ -20,7 +20,7 @@ the point. The properties that matter go beneath them, and the shapes most of
 them take are stated once in NonosExtraction.Shapes.
 -/
 
-import NonosExtraction.TypesZoneStats
+import TypesZoneStats.Funs
 
 open Aeneas Aeneas.Std Result
 open nonos_x_types_zone_stats

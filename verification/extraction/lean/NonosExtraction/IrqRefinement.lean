@@ -22,7 +22,7 @@ that returns before reaching it. It is a faithful stand-in for the core method,
 not a `sorry`.
 -/
 
-import NonosExtraction.Irq
+import Irq.Funs
 
 open Aeneas Aeneas.Std Result
 open nonos_irq

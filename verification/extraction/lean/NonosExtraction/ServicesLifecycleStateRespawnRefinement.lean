@@ -20,7 +20,7 @@ the point. The properties that matter go beneath them, and the shapes most of
 them take are stated once in NonosExtraction.Shapes.
 -/
 
-import NonosExtraction.ServicesLifecycleStateRespawn
+import ServicesLifecycleStateRespawn.Funs
 
 open Aeneas Aeneas.Std Result
 open nonos_x_services_lifecycle_state_respawn

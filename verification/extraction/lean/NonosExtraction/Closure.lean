@@ -48,7 +48,7 @@ None of it reaches the core corpus under `verification/lean`, and
 -/
 
 import NonosExtraction.Caps
-import NonosExtraction.Ct
+import Ct.Funs
 import NonosExtraction.Iommu
 
 open Aeneas Aeneas.Std Result

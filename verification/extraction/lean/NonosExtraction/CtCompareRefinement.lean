@@ -24,7 +24,7 @@ time does not depend on where the arrays differ is outside a value-level proof,
 as `CtEqRefinement` states.
 -/
 
-import NonosExtraction.Ct
+import Ct.Funs
 import NonosExtraction.Bits
 
 open Aeneas Aeneas.Std Result

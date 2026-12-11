@@ -42,7 +42,7 @@ relating return values decides it. The fence is the part of that argument this
 file can point at, and pointing at it is the whole reason the duplicate mattered.
 -/
 
-import NonosExtraction.EdField
+import EdField.Funs
 
 open Aeneas Aeneas.Std Result
 open nonos_ed_field

@@ -20,7 +20,7 @@ the point. The properties that matter go beneath them, and the shapes most of
 them take are stated once in NonosExtraction.Shapes.
 -/
 
-import NonosExtraction.ConstantTimeAes
+import ConstantTimeAes.Funs
 
 open Aeneas Aeneas.Std Result
 open nonos_x_constant_time_aes

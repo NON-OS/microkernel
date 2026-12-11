@@ -35,6 +35,11 @@ globs = ["NonosExtraction.+"]
 [[lean_lib]]
 name = "Policy"
 
+# The MSI-X request check, translated split so the shared library
+# definitions stand in for the library calls it makes.
+[[lean_lib]]
+name = "Irq"
+
 # Tide direct-read rules (the bounds rule and the lend rule), translated
 # split so its FunsExternal.lean defines div_ceil and ok_or.
 [[lean_lib]]
@@ -49,3 +54,153 @@ name = "CapTable"
 # registry index opaque.
 [[lean_lib]]
 name = "Allowlist"
+
+[[lean_lib]]
+name = "FdtFindTimerIntid"
+
+[[lean_lib]]
+name = "Elf"
+
+[[lean_lib]]
+name = "AcpiCriticalWatch"
+
+[[lean_lib]]
+name = "AcpiOwnerGate"
+
+[[lean_lib]]
+name = "AcpiTablesSlitNeighbors"
+
+[[lean_lib]]
+name = "ClientLbaMap"
+
+[[lean_lib]]
+name = "ConfineVirtioRule"
+
+[[lean_lib]]
+name = "ConstantTimeAes"
+
+[[lean_lib]]
+name = "CoreScale"
+
+[[lean_lib]]
+name = "CpuMsrStats"
+
+[[lean_lib]]
+name = "Ct"
+
+[[lean_lib]]
+name = "DirectorySlot"
+
+[[lean_lib]]
+name = "DriversPciStatsGetters"
+
+[[lean_lib]]
+name = "DriversPciStatsPciStats"
+
+[[lean_lib]]
+name = "DriversPciStatsRecord"
+
+[[lean_lib]]
+name = "EdField"
+
+[[lean_lib]]
+name = "EncryptionTypes"
+
+[[lean_lib]]
+name = "GicState"
+
+[[lean_lib]]
+name = "GptArray"
+
+[[lean_lib]]
+name = "InterruptApicIdleTimerHaltSafe"
+
+[[lean_lib]]
+name = "InterruptsHandlersIrqSyscall"
+
+[[lean_lib]]
+name = "InterruptsStatsQuery"
+
+[[lean_lib]]
+name = "IrqReserved"
+
+[[lean_lib]]
+name = "MemoryBuddyAllocStatsQuery"
+
+[[lean_lib]]
+name = "MemoryBuddyAllocStatsRecord"
+
+[[lean_lib]]
+name = "MemoryHardeningStatsQuery"
+
+[[lean_lib]]
+name = "MemoryHardeningStatsRecord"
+
+[[lean_lib]]
+name = "MemoryMmioStatsQuery"
+
+[[lean_lib]]
+name = "MemoryMmioStatsRecord"
+
+[[lean_lib]]
+name = "MemoryPagingConstantsAlignFuncs"
+
+[[lean_lib]]
+name = "MemoryStats"
+
+[[lean_lib]]
+name = "MultibootStats"
+
+[[lean_lib]]
+name = "NonosInboxStats"
+
+[[lean_lib]]
+name = "ObservabilityPolicy"
+
+[[lean_lib]]
+name = "PoolSizing"
+
+[[lean_lib]]
+name = "Riscv64BootHartIdStore"
+
+[[lean_lib]]
+name = "Riscv64CpuCapsQuery"
+
+[[lean_lib]]
+name = "Riscv64CpuExtensionsQuery"
+
+[[lean_lib]]
+name = "ServicesLifecycleStateRespawn"
+
+[[lean_lib]]
+name = "SmmStats"
+
+[[lean_lib]]
+name = "SmpBootBudget"
+
+[[lean_lib]]
+name = "SmpBootClaim"
+
+[[lean_lib]]
+name = "StatsState"
+
+[[lean_lib]]
+name = "StoreCopySpan"
+
+[[lean_lib]]
+name = "SysTimerTscConvert"
+
+[[lean_lib]]
+name = "SyscallMicrokernelBattery"
+
+[[lean_lib]]
+name = "TimerState"
+
+[[lean_lib]]
+name = "TypesZoneStats"
+
+[[lean_lib]]
+name = "X8664IdtOpsStats"
+
+[[lean_lib]]
+name = "X8664UefiSignatureTypes"

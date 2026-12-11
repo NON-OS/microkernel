@@ -20,7 +20,7 @@ the point. The properties that matter go beneath them, and the shapes most of
 them take are stated once in NonosExtraction.Shapes.
 -/
 
-import NonosExtraction.X8664IdtOpsStats
+import X8664IdtOpsStats.Funs
 
 open Aeneas Aeneas.Std Result
 open nonos_x_x86_64_idt_ops_stats

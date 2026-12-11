@@ -40,7 +40,7 @@ returned the larger of the two on about a quarter of random pairs. Those four
 witnesses are the true minimum now.
 -/
 
-import NonosExtraction.Ct
+import Ct.Funs
 
 open Aeneas Aeneas.Std Result
 open nonos_ct

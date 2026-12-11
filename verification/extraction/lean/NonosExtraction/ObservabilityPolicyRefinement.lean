@@ -20,7 +20,7 @@ the point. The properties that matter go beneath them, and the shapes most of
 them take are stated once in NonosExtraction.Shapes.
 -/
 
-import NonosExtraction.ObservabilityPolicy
+import ObservabilityPolicy.Funs
 
 open Aeneas Aeneas.Std Result
 open nonos_x_observability_policy
@@ -137,8 +137,6 @@ theorem leaving_production_touches_only_the_flag :
   unfold set_production_mode policy.set_production_mode
   simp only [Bool.false_eq_true, ite_false]
   congr 1
-  funext a
-  cases core.sync.atomic.AtomicBoolAlign1U8.store a false .Release <;> rfl
 
 /-- The statics: the production flag is built from `true` and the level from the
     minimal value, 0. -/

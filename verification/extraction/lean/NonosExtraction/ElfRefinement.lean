@@ -31,7 +31,7 @@ whole function over lists of segments.
 non-empty table ends inside the image, and on every header whose offset fits a
 `usize` the function returns the verdict of the `Nonos.ElfPhdr` model.
 -/
-import NonosExtraction.Elf
+import Elf.Funs
 import Nonos.Bounds
 
 open Aeneas Aeneas.Std Result
