@@ -31,7 +31,7 @@ fn no_bit_is_dropped_and_the_unknown_are_said() {
     let row = join(&super::model::entry(3, 1 << 63 | 1 << 2, 0), &[(3, b"x", false)]).unwrap();
     assert!(String::from_utf8(line(&row[0])).unwrap().ends_with("Network, unknown bit 63"));
     println!("{unknown} unknown bits named");
-    // 14 of the 64 bits are ones the build does not know, each set in about half
-    // the 19,936 random words: about 139,550 expected, 139,270 on this seed.
-    assert!(unknown >= 130_000, "{unknown}");
+    // 13 of the 64 bits are ones the build does not know, each set in about half
+    // the 19,936 random words: about 129,580 expected, 129,354 on this seed.
+    assert!(unknown >= 120_000, "{unknown}");
 }

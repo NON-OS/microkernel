@@ -16,7 +16,7 @@
 
 //! The capability names of the crate are those of the kernel, each at its own bit, read
 //! from the kernel source itself, and every one fits a wire list; and the
-//! nineteen forbidden ones are among them.
+//! twenty forbidden ones are among them.
 
 use nsh_roles::caps::{bit, forbidden_mask, FORBIDDEN, KERNEL_CAPS};
 use nsh_roles::CapSet;
@@ -46,9 +46,9 @@ fn every_name_is_the_kernels_at_its_bit() {
 }
 
 #[test]
-fn the_forbidden_nineteen_are_kernel_names() {
+fn the_forbidden_twenty_are_kernel_names() {
     assert!(FORBIDDEN.iter().all(|n| bit(n.as_bytes()).is_some()));
-    assert_eq!(forbidden_mask().count_ones(), 19);
+    assert_eq!(forbidden_mask().count_ones(), 20);
 }
 
 #[test]

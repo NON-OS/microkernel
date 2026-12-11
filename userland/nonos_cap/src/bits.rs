@@ -95,3 +95,6 @@ pub const CAP_RAW_NET_CAPTURE: u64 = 140737488355328;
 pub const CAP_DRIVE_PACKAGES: u64 = 281474976710656;
 /// Read the models data drive. Held by engine.tide alone.
 pub const CAP_DRIVE_MODELS: u64 = 562949953421312;
+/// Redirect a thread of its own process at its next return to user mode
+/// (MkThreadRedirect, ADR 0002). Held by no capsule yet.
+pub const CAP_THREAD_REDIRECT: u64 = 1125899906842624;

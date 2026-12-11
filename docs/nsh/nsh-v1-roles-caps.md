@@ -22,19 +22,19 @@ name stands for the bit at its index:
 | 8 | `Debug` | 21 | `InputSource` | 34 | `StreamImport` | 47 | `RawNetCapture` |
 | 9 | `Admin` | 22 | `TimeSet` | 35 | `DeviceSecret` | 48 | `DrivePackages` |
 | 10 | `RegisterService` | 23 | `SpawnBroker` | 36 | `InputConsumer` | 49 | `DriveModels` |
-| 11 | `GraphicsDisplayQuery` | 24 | `SpawnWindow` | 37 | `CameraCapture` |  |  |
+| 11 | `GraphicsDisplayQuery` | 24 | `SpawnWindow` | 37 | `CameraCapture` | 50 | `ThreadRedirect` |
 | 12 | `GraphicsSurfaceCreate` | 25 | `ProcessControl` | 38 | `MicrophoneCapture` |  |  |
 
 A name not on this list is unknown.
 
 ### Forbidden capabilities
 
-No role ceiling and no escalation ceiling may name any of these nineteen:
+No role ceiling and no escalation ceiling may name any of these twenty:
 
 `AcpiOwner`, `Admin`, `CameraCapture`, `Debug`, `DeviceSecret`, `DriveModels`,
 `DrivePackages`, `EnrolDevRoot`, `Keyring`, `LocalSign`, `MicrophoneCapture`,
 `PolicyPush`, `PowerControl`, `RawNetCapture`, `RawNetInject`, `ScreenCapture`,
-`SpawnWindow`, `UserFiles`, `Workbench`.
+`SpawnWindow`, `ThreadRedirect`, `UserFiles`, `Workbench`.
 
 `SpawnWindow` makes a process a launcher, which the kernel lets load
 capsules beyond its own capabilities; a session holding it could pass its
@@ -45,8 +45,10 @@ microphone or screen), or reach the files of the person on the volume past the
 broker, or put hand-built packets on the wire and read other hosts'
 frames (`RawNetInject`, `RawNetCapture`, which only a lab build net.raw
 holds), or read a whole data drive (`DrivePackages`, `DriveModels`, the vfs
-and engine.tide alone). A table whose ceiling names one is refused. With
-nineteen of the 50 forbidden, a ceiling names at most 31 capabilities.
+and engine.tide alone), or send the threads of its process to a handler
+(`ThreadRedirect`, which only a manifest grants). A table whose ceiling names
+one is refused. With twenty of the 51 forbidden, a ceiling names at most 31
+capabilities.
 
 Implemented in: `userland/nsh_roles/src/caps.rs`, `userland/nsh_roles/src/cap_set.rs`.
 

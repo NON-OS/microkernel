@@ -65,3 +65,4 @@ holds `Admin`.
 | 47 | `RawNetCapture` | Nothing in the kernel: net.raw asks for it before it hands back the frames the lab card hears, other hosts' among them. Only a lab build lets a spawn keep it. Never ambient; no nsh role may hold it. `Admin` does not imply it. |
 | 48 | `DrivePackages` | `MkDriveRead` of role 1, the packages data drive (toolchain trees): those of the vfs. Never ambient. |
 | 49 | `DriveModels` | `MkDriveRead` of role 2, the models data drive: those of engine.tide. Never ambient. |
+| 50 | `ThreadRedirect` | Reserved for `MkThreadRedirect` (ADR 0002): redirect a thread of its own process at its next return to user mode, for asynchronous `pthread_cancel`. Optional: no capsule holds it yet and no syscall is gated on it yet. Never ambient. |

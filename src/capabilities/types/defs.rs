@@ -93,4 +93,7 @@ capability_table! {
     DrivePackages = 1 << 48,
     /// Read the models data drive: those of engine.tide.
     DriveModels = 1 << 49,
+    /// Redirect a thread of its own process at its next return to user mode
+    /// (MkThreadRedirect, ADR 0002). Optional, and never ambient.
+    ThreadRedirect = 1 << 50,
 }

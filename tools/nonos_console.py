@@ -73,6 +73,7 @@ CAPABILITIES = [
     (1 << 45, "Workbench"),
     (1 << 46, "RawNetInject"), (1 << 47, "RawNetCapture"),
     (1 << 48, "DrivePackages"), (1 << 49, "DriveModels"),
+    (1 << 50, "ThreadRedirect"),
 ]
 SCARCE = {"Admin", "RegisterService", "GfxPresent", "TimeSet",
           "SpawnBroker", "SpawnWindow", "ProcessControl"}

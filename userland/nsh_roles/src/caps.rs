@@ -15,13 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The capability names of the kernel, each at the index of its bit in a
-//! `caps_bits` mask (`src/capabilities/types/defs.rs`), and the nineteen that no
+//! `caps_bits` mask (`src/capabilities/types/defs.rs`), and the twenty that no
 //! role may ever hold. Names, not bits, cross the wire, so this list is how
 //! a host knows a name: a name not on it is unknown.
 
 /// Every kernel capability, at the index of its bit.
 #[rustfmt::skip]
-pub const KERNEL_CAPS: [&str; 50] = [
+pub const KERNEL_CAPS: [&str; 51] = [
     "CoreExec", "IO", "Network", "IPC", "Memory", "Crypto", "FileSystem", "Hardware",
     "Debug", "Admin", "RegisterService", "GraphicsDisplayQuery", "GraphicsSurfaceCreate",
     "GraphicsSurfaceMap", "GraphicsPresent", "DeviceEnum", "Driver", "Mmio", "Irq", "Dma",
@@ -30,7 +30,7 @@ pub const KERNEL_CAPS: [&str; 50] = [
     "ForeignExec", "LocalSign", "StreamImport", "DeviceSecret", "InputConsumer",
     "CameraCapture", "MicrophoneCapture", "ScreenCapture", "UserFiles", "AcpiOwner",
     "PolicyPush", "PowerControl", "ProcessSpawn", "Workbench", "RawNetInject", "RawNetCapture",
-    "DrivePackages", "DriveModels",
+    "DrivePackages", "DriveModels", "ThreadRedirect",
 ];
 
 /// Never in any ceiling: a login must never be able to mint authority,
@@ -47,11 +47,11 @@ pub const KERNEL_CAPS: [&str; 50] = [
 /// rights, `DrivePackages` and `DriveModels`: a whole data drive is read by
 /// the vfs and engine.tide alone.
 #[rustfmt::skip]
-pub const FORBIDDEN: [&str; 19] = [
+pub const FORBIDDEN: [&str; 20] = [
     "AcpiOwner", "Admin", "CameraCapture", "Debug", "DeviceSecret", "DriveModels",
     "DrivePackages", "EnrolDevRoot", "Keyring", "LocalSign", "MicrophoneCapture", "PolicyPush",
-    "PowerControl", "RawNetCapture", "RawNetInject", "ScreenCapture", "SpawnWindow", "UserFiles",
-    "Workbench",
+    "PowerControl", "RawNetCapture", "RawNetInject", "ScreenCapture", "SpawnWindow",
+    "ThreadRedirect", "UserFiles", "Workbench",
 ];
 
 /// The bit a capability name stands for, or `None` for a name the kernel

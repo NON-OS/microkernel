@@ -18,7 +18,7 @@
 //! from `src/capabilities/types/defs.rs`. `scripts/check_userland_caps.py`
 //! holds this table to those of the kernel.
 
-pub(super) const NAMES: [&[u8]; 50] = [
+pub(super) const NAMES: [&[u8]; 51] = [
     b"CoreExec",
     b"IO",
     b"Network",
@@ -69,4 +69,5 @@ pub(super) const NAMES: [&[u8]; 50] = [
     b"RawNetCapture",
     b"DrivePackages",
     b"DriveModels",
+    b"ThreadRedirect",
 ];

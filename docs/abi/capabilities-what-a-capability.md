@@ -83,3 +83,4 @@ checks it instead.
 | 47 | `0x800000000000` | `RawNetCapture` | `RAW_NET_CAPTURE` | Read every frame the lab card hears, other hosts' included. The net.raw of a lab build alone; a standard build never lets a spawn keep it. | |
 | 48 | `0x1000000000000` | `DrivePackages` | `DRIVE_PACKAGES` | Read the packages data drive (`MkDriveRead` role 1). those of The vfs. | |
 | 49 | `0x2000000000000` | `DriveModels` | `DRIVE_MODELS` | Read the models data drive (`MkDriveRead` role 2). those of engine.tide. | |
+| 50 | `0x4000000000000` | `ThreadRedirect` | `THREAD_REDIRECT` | Redirect a thread of its own process at its next return to user mode (`MkThreadRedirect`, ADR 0002). Optional; held by no capsule yet. Never ambient. | |

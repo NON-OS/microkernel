@@ -71,6 +71,7 @@ impl Capability {
             Self::RawNetCapture => "RawNetCapture",
             Self::DrivePackages => "DrivePackages",
             Self::DriveModels => "DriveModels",
+            Self::ThreadRedirect => "ThreadRedirect",
         }
     }
 }

@@ -64,7 +64,8 @@ def capabilityBits : List (String × Nat) := [
   ("RawNetInject", 46),
   ("RawNetCapture", 47),
   ("DrivePackages", 48),
-  ("DriveModels", 49)
+  ("DriveModels", 49),
+  ("ThreadRedirect", 50)
 ]
 
 /-- `Capability::CoreExec`. -/
@@ -167,8 +168,10 @@ def capRawNetCapture : Nat := 47
 def capDrivePackages : Nat := 48
 /-- `Capability::DriveModels`. -/
 def capDriveModels : Nat := 49
+/-- `Capability::ThreadRedirect`. -/
+def capThreadRedirect : Nat := 50
 
 /-- The number of capabilities the kernel defines. -/
-def capabilityCount : Nat := 50
+def capabilityCount : Nat := 51
 
 end Formal.Data
