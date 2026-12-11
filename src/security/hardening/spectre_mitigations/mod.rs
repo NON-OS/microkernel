@@ -39,13 +39,13 @@ mod state;
 mod switch;
 mod types;
 
-pub use barriers::{array_access_nospec, array_index_mask_nospec, lfence, mfence, sfence};
+pub use barriers::{lfence, mfence, sfence};
 pub use cpu_apply::apply_on_this_cpu;
 pub use detect::detect_vulnerabilities;
 pub use enable::enable_mitigations;
-pub use hooks::{context_switch_mitigations, kernel_entry_mitigations, kernel_exit_mitigations};
+pub use hooks::{kernel_entry_mitigations, kernel_exit_mitigations};
 pub use ibpb::ibpb;
-pub use init::{are_mitigations_enabled, get_mitigation_status, get_vulnerabilities, init};
+pub use init::init;
 pub use l1d::l1d_flush;
 pub use mds::mds_clear;
 pub(crate) use mds::verw_to_user;

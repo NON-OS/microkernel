@@ -21,8 +21,6 @@
 
 const TYPES: &str =
     include_str!("../../../../../src/security/hardening/spectre_mitigations/types.rs");
-const STATE: &str =
-    include_str!("../../../../../src/security/hardening/spectre_mitigations/state.rs");
 const ENABLE: &str =
     include_str!("../../../../../src/security/hardening/spectre_mitigations/enable.rs");
 const TARGET: &str = include_str!("../../../../../x86_64-nonos.json");
@@ -35,7 +33,7 @@ fn code(src: &str) -> String {
 fn retpoline_is_reported_off_while_no_build_generates_it() {
     assert!(!TARGET.contains("retpoline"), "retpoline codegen is on: report it");
     assert!(code(TYPES).contains("retpoline_enabled: false,"));
-    assert!(code(STATE).contains("retpoline_enabled: false,"));
+    assert!(code(ENABLE).contains("MitigationStatus::default()"), "enable skips the default");
     assert!(!code(ENABLE).contains("retpoline_enabled"), "enable sets retpoline");
 }
 
@@ -44,5 +42,5 @@ fn the_l1d_flush_is_never_reported_from_cpuid() {
     let enable = code(ENABLE);
     assert!(!enable.contains("l1d_flush_enabled"), "enable reports an L1D flush");
     assert!(code(TYPES).contains("l1d_flush_enabled: false,"));
-    assert!(code(STATE).contains("l1d_flush_enabled: false,"));
+    assert!(code(ENABLE).contains("MitigationStatus::default()"), "enable skips the default");
 }

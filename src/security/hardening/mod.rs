@@ -30,11 +30,9 @@ pub mod spectre_mitigations;
 #[cfg(target_arch = "x86_64")]
 pub use spectre_mitigations::{
     __x86_indirect_thunk_rax, __x86_indirect_thunk_rbx, __x86_indirect_thunk_rcx,
-    __x86_indirect_thunk_rdx, __x86_indirect_thunk_rsi, are_mitigations_enabled,
-    array_access_nospec, array_index_mask_nospec, context_switch_mitigations,
-    detect_vulnerabilities, enable_mitigations, get_mitigation_status, get_vulnerabilities, ibpb,
-    init as spectre_init, kernel_entry_mitigations, kernel_exit_mitigations, l1d_flush, lfence,
-    mds_clear, mfence, rsb_clear, rsb_fill, sfence, CpuVulnerabilities, MitigationStatus,
+    __x86_indirect_thunk_rdx, __x86_indirect_thunk_rsi, detect_vulnerabilities, enable_mitigations,
+    ibpb, init as spectre_init, kernel_entry_mitigations, kernel_exit_mitigations, l1d_flush,
+    lfence, mds_clear, mfence, rsb_clear, rsb_fill, sfence, CpuVulnerabilities, MitigationStatus,
     __x86_indirect_thunk_r8, __x86_indirect_thunk_rdi,
 };
 
