@@ -30,18 +30,6 @@ mod rules;
 #[path = "../../../../../../capsule_linux/src/linux/file/calls/openat2/walked.rs"]
 mod walked;
 
-use alloc::vec::Vec;
+mod drive;
 
-use crate::linux::guest::Guest;
-
-/// the answer of openat2 short of the open: the name to open, its flags and
-/// its mode, or the errno the call fails with.
-pub fn check(
-    guest: &Guest,
-    dirfd: u64,
-    path_ptr: u64,
-    how: u64,
-    size: u64,
-) -> Result<(Vec<u8>, u64, u64), i64> {
-    check::check(guest, dirfd, path_ptr, how, size)
-}
+pub use drive::check;
