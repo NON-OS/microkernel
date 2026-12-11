@@ -31,14 +31,27 @@ def volume_sectors(sizes):
     return data + data // (FANOUT - 1) + SPARE
 
 
-def plan(files, into, image, fresh):
+def command(files, into, image, fresh, extra=()):
+    """The nonos-data-plan.py call that lays `files` (name, size, digest),
+    found in `into`, and the `extra` files beside them, on `image`. An extra
+    file carries no pin here: the capsule that imports it names its digest,
+    and the kernel holds it to that, as it holds every import."""
+    sizes = [s for _, s, _ in files] + [os.path.getsize(x) for x in extra]
+    cmd = [sys.executable, os.path.join(TOOLS, "nonos-data-plan.py"), image,
+           "--volume-sectors", str(volume_sectors(sizes))]
+    cmd += [x for n, _, _ in files for x in ("--import", os.path.join(into, n))]
+    cmd += [x for e in extra for x in ("--import", e)]
+    return cmd + (["--fresh"] if fresh else [])
+
+
+def plan(files, into, image, fresh, extra=()):
     # Fetched under the names they are published by; the volume matches
     # each by its length and SHA-256, not its name.
     files = [(upstream(n), s, d) for n, s, d in files]
     for name, size, digest in files:
         if not check(os.path.join(into, name), size, digest):
             sys.exit(f"{name}: missing, or its length or SHA-256 differs from the pin")
-    cmd = [sys.executable, os.path.join(TOOLS, "nonos-data-plan.py"), image,
-           "--volume-sectors", str(volume_sectors([s for _, s, _ in files]))]
-    cmd += [x for n, _, _ in files for x in ("--import", os.path.join(into, n))]
-    sys.exit(subprocess.call(cmd + (["--fresh"] if fresh else [])))
+    for e in extra:
+        if not os.path.isfile(e):
+            sys.exit(f"{e}: no such file")
+    sys.exit(subprocess.call(command(files, into, image, fresh, extra)))

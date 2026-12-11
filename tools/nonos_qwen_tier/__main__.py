@@ -37,6 +37,8 @@ def main():
     ap.add_argument("--dir", default=".")
     ap.add_argument("--image")
     ap.add_argument("--fresh", action="store_true")
+    ap.add_argument("--with", action="append", default=[], dest="extra", metavar="FILE",
+                    help="plan: lay FILE beside the tiers' files, as tide-fit's fitted model")
     ap.add_argument("--all", action="store_true", help="mirror: every tier")
     ap.add_argument("--out", help="catalogue: the file to write")
     ap.add_argument("--nonos-mirror", default="", help="base URL of the NONOS repository")
@@ -66,7 +68,8 @@ def main():
         for name, size, digest in files:
             fetch(upstream(name), size, digest, a.dir)
         return
-    plan(files, a.dir, a.image or ap.error("plan needs --image (a raw image or a disk)"), a.fresh)
+    plan(files, a.dir, a.image or ap.error("plan needs --image (a raw image or a disk)"), a.fresh,
+         a.extra)
 
 
 if __name__ == "__main__":

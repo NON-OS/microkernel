@@ -75,6 +75,9 @@ def args():
     ap.add_argument("--model", action="append", default=[], metavar="TIER",
                     help="lay a Qwen tier on a new data disk: a tier nonos-qwen-tier.py list names, "
                          "or auto for the one setup picks for --mem")
+    ap.add_argument("--with", action="append", default=[], dest="extra", metavar="FILE",
+                    help="with --model, lay FILE on the new data disk beside the tier's files, "
+                         "as tide-fit's fitted model")
     ap.add_argument("--smp", type=int, default=0, help="CPUs (default: 8, or this machine's cores when fewer)")
     ap.add_argument("--mem", default="8G", help="memory: Qwen, Linux programs and a second window need more than 2G")
     ap.add_argument("--net", choices=["nat", "isolated", "off"], default="nat",
@@ -160,7 +163,10 @@ def main():
             shutil.copyfile(source, stick)
         else:
             boot = (os.path.join(TARGET, "esp"), os.path.join(TARGET, "data.img"))
-            disk.prepare(source, *boot, a.fresh, disk.resolve(a.model, a.mem), a.keep_machine)
+            if a.extra and not a.model:
+                sys.exit("nonos-qemu: --with lays a file beside a tier: name one with --model")
+            disk.prepare(source, *boot, a.fresh, disk.resolve(a.model, a.mem), a.keep_machine,
+                         a.extra)
     target = os.path.join(TARGET, "install-target.img")
     if a.install_target and not os.path.exists(target):
         with open(target, "wb") as f:

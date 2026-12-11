@@ -151,14 +151,16 @@ def resolve(tiers, mem):
     return [t for t in tiers if t != "auto"] + [t for t in picked if t not in tiers]
 
 
-def lay_models(data, tiers):
+def lay_models(data, tiers, extra=()):
     """Fetch each tier pinned files once into target/models/files, checked
     against their pins, and lay them on the data disk as imports for their
-    first use, as nonos-qwen-tier.py plan does for any disk."""
+    first use, as nonos-qwen-tier.py plan does for any disk, with each extra
+    file after them."""
     os.makedirs(MODELS, exist_ok=True)
     tool = [sys.executable, "tools/nonos-qwen-tier.py"]
-    for verb, extra in (("fetch", []), ("plan", ["--image", data, "--fresh"])):
-        rc = subprocess.call(tool + [verb, *tiers, "--dir", MODELS, *extra])
+    beside = [x for e in extra for x in ("--with", os.path.abspath(e))]
+    for verb, more in (("fetch", []), ("plan", ["--image", data, "--fresh", *beside])):
+        rc = subprocess.call(tool + [verb, *tiers, "--dir", MODELS, *more])
         if rc != 0:
             sys.exit(f"nonos-qemu: nonos-qwen-tier.py {verb} {' '.join(tiers)} failed ({rc})")
 
@@ -176,7 +178,7 @@ def vars_store(target, pristine, keep=False):
     return store_
 
 
-def prepare(source, esp_dir, data, fresh, tiers, keep=False):
+def prepare(source, esp_dir, data, fresh, tiers, keep=False, extra=()):
     if not keep:
         esp(source, esp_dir)
     elif not os.path.isdir(esp_dir):
@@ -185,7 +187,7 @@ def prepare(source, esp_dir, data, fresh, tiers, keep=False):
         print(f"nonos-qemu: a new data disk from {source}", flush=True)
         store(source, data)
         if tiers:
-            lay_models(data, tiers)
+            lay_models(data, tiers, extra)
         return
     print("nonos-qemu: the data disk of the last boot, its volume kept (--fresh starts again)", flush=True)
     if drop_gpt(data):
