@@ -29,6 +29,7 @@ mod chown;
 mod chown_rule;
 mod stamp;
 mod times;
+mod timeval;
 
 pub(super) use chown::refused;
 pub use chown::{fchown_ids, fchownat};

@@ -31,5 +31,6 @@ pub const FCHOWNAT: u64 = 260;
 pub const UTIME: u64 = 132;
 pub const UTIMES: u64 = 235;
 pub const UTIMENSAT: u64 = 280;
+pub const FUTIMESAT: u64 = 261;
 pub const MKNOD: u64 = 133;
 pub const MKNODAT: u64 = 259;
