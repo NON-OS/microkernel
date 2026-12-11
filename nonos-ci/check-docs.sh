@@ -21,8 +21,8 @@ if [ "${#pages[@]}" -eq 0 ]; then
     exit 0
 fi
 
-filler=''
-voice=''
+filler='\b(delve[sd]?|dive into|seamless(ly)?|robust(?!(?: list| futex|-detach|[\w -]*mutex))|leverag(e|es|ed|ing)|utiliz(e|es|ed|ing)|cutting-edge|state-of-the-art|pivotal|holistic|it is (important|worth) (to note|noting)|in (summary|conclusion)|stands as|serves as a testament|plays a (key|crucial|vital) role)\b'
+voice='\b(we|our|us(?= to| a | the ))\b'
 
 fail=0
 for page in "${pages[@]}"; do
@@ -45,6 +45,12 @@ for page in "${pages[@]}"; do
     fi
 done
 rm -f /tmp/check-docs.$$
+
+# Each code citation on a line the unit adds holds: the file, the line and
+# the name it cites (tools/doc_cite/README.md).
+if ! python3 tools/doc_cite/doc_cite.py --changed "$base"; then
+    fail=1
+fi
 
 if [ "$fail" -ne 0 ]; then
     echo "check-docs: FAIL (see docs/contributing/writing-documentation.md)"
