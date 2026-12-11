@@ -113,7 +113,8 @@ bash "$HERE/link-inputs.sh" "$OBJ" "$OUT/built.txt"
 	echo '	{ 0, 0 } };'
 	echo 'const char *t_known[][2] = { { 0, 0 } };'
 } > "$OBJ/table.c"
-RUNNER_DEFS=(-DAT_FILE='"/tmp/libcxx-test.at"' -DDONE_FILE='"/tmp/libcxx-test.done"')
+RUNNER_DEFS=(-DAT_FILE='"/tmp/libcxx-test.at"' -DDONE_FILE='"/tmp/libcxx-test.done"'
+	-DRUNNER_ROOT_WORKSPACE='"/tmp/libcxx-test.XXXXXX"')
 "$CC" -O1 -w -include "$HERE/initializers.h" -c "$OBJ/table.c" -o "$OBJ/table.o"
 "$CC" -O1 -w "${RUNNER_DEFS[@]}" -D_GNU_SOURCE -c "$ROOT/userland/nonos_musl/test/runner.c" -o "$OBJ/runner.o"
 "$CC" -O1 -w -c "$HERE/assert_glue.c" -o "$OBJ/assert_glue.o"

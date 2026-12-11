@@ -34,6 +34,7 @@ extern volatile int t_status;
 #include "runner_records.h"
 #include "runner_session.h"
 #include "runner_resume.h"
+#include "runner_workspace.h"
 
 #include "runner_worker.h"
 
@@ -63,6 +64,12 @@ int main(int argc, char **argv)
 	} else if (argc > 1) {
 		from = atoi(argv[1]);
 	}
+#ifdef RUNNER_ROOT_WORKSPACE
+	if (prepare_root_workspace()) {
+		record("could not prepare the test workspace: %s\n", strerror(errno));
+		return 2;
+	}
+#endif
 	at_fd = open(AT_FILE, O_RDWR | O_CREAT, 0644);
 	if (start_worker()) {
 		record("could not start the worker thread for tests that start threads\n");
