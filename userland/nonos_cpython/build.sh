@@ -86,6 +86,7 @@ fetch() { # URL FILE SHA256
 }
 
 [ -x "$CC_NONOS" ] || { echo "build.sh: no $CC_NONOS; run userland/nonos_musl/build.sh first" >&2; exit 1; }
+. "$HERE/neutral_cc.sh"
 mkdir -p "$OUT/dl"
 PY_TAR="${CPYTHON_TARBALL:-$OUT/dl/Python-$PY.tar.xz}"
 ZLIB_TAR="${ZLIB_TARBALL:-$OUT/dl/zlib-$ZLIB.tar.gz}"
@@ -145,7 +146,7 @@ if [ ! -f "$DEPS/lib/libz.a" ]; then
 	rm -rf "$OUT/src/zlib-$ZLIB"
 	tar -xzf "$ZLIB_TAR" -C "$OUT/src"
 	cd "$OUT/src/zlib-$ZLIB"
-	step configure.log env CC="$CC_NONOS" AR=llvm-ar RANLIB=llvm-ranlib \
+	step configure.log env CC="$CC_NEUTRAL" AR=llvm-ar RANLIB=llvm-ranlib \
 		CHOST="$TRIPLE" ./configure --static --prefix="$DEPS"
 	step make.log make -j"$JOBS" libz.a
 	step install.log make install
@@ -153,7 +154,7 @@ fi
 # Every tool named: configure would otherwise look for the host triple
 # prefixed ones ($TRIPLE-ld and the like), which no
 # toolchain here provides.
-NONOS_HOST=(--host="$TRIPLE" CC="$CC_NONOS" AR=llvm-ar RANLIB=llvm-ranlib
+NONOS_HOST=(--host="$TRIPLE" CC="$CC_NEUTRAL" AR=llvm-ar RANLIB=llvm-ranlib
 	LD=ld.lld NM=llvm-nm STRIP=llvm-strip OBJDUMP=llvm-objdump)
 # One autoconf library for NONOS into $DEPS, static only. It is built once:
 # its archive in $DEPS/lib says it is there.
@@ -191,7 +192,7 @@ if [ ! -f "$DEPS/lib/libbz2.a" ]; then
 	rm -rf "$OUT/src/bzip2-$BZIP2"
 	tar -xzf "$BZIP2_TAR" -C "$OUT/src"
 	cd "$OUT/src/bzip2-$BZIP2"
-	step make.log make CC="$CC_NONOS" AR=llvm-ar RANLIB=llvm-ranlib \
+	step make.log make CC="$CC_NEUTRAL" AR=llvm-ar RANLIB=llvm-ranlib \
 		CFLAGS="-O2 -D_FILE_OFFSET_BITS=64" libbz2.a
 	mkdir -p "$DEPS/lib" "$DEPS/include"
 	cp libbz2.a "$DEPS/lib/"
@@ -201,31 +202,18 @@ if [ ! -f "$DEPS/lib/libzstd.a" ]; then
 	rm -rf "$OUT/src/zstd-$ZSTD"
 	tar -xzf "$ZSTD_TAR" -C "$OUT/src"
 	cd "$OUT/src/zstd-$ZSTD/lib"
-	step make.log make -j"$JOBS" CC="$CC_NONOS" AR=llvm-ar libzstd.a
+	step make.log make -j"$JOBS" CC="$CC_NEUTRAL" AR=llvm-ar libzstd.a
 	cp libzstd.a "$DEPS/lib/"
 	cp zstd.h zdict.h zstd_errors.h "$DEPS/include/"
 fi
-# OpenSSL: the libraries only (no apps, docs or tests). Its secure heap
-# locks pages with mlock through the headers of Linux, and its async jobs swap
-# stacks with makecontext; NONOS has neither, so both are left out
-# (no-secure-memory, no-async). No engines or loadable modules: NONOS loads
-# no shared objects.
-if [ ! -f "$DEPS/lib/libssl.a" ]; then
-	rm -rf "$OUT/src/openssl-$OPENSSL"
-	tar -xzf "$OPENSSL_TAR" -C "$OUT/src"
-	cd "$OUT/src/openssl-$OPENSSL"
-	# Through perl itself: Configure #! names /usr/bin/env, which a Nix
-	# build sandbox has none of.
-	step configure.log env CC="$CC_NONOS" AR=llvm-ar RANLIB=llvm-ranlib perl ./Configure "linux-$ARCH" \
-		no-shared no-dso no-async no-engine no-afalgeng no-tests no-docs no-apps \
-		no-secure-memory --prefix="$DEPS" --libdir=lib
-	step make.log make -j"$JOBS" build_libs
-	step install.log make install_dev
-fi
+. "$HERE/openssl.sh"
 
 # CPython for NONOS. MODULE_BUILDTYPE=static links every extension module
 # into python. pkg-config sees only the NONOS prefix, so a library on the
 # build machine is never taken for one NONOS has.
+# configure is named relative to the build directory, so the source directory
+# the interpreter keeps for a run from its build tree (VPATH, Modules/getpath.c)
+# is ../src/Python-$PY wherever $OUT is (neutral_cc.sh).
 B="$OUT/build"
 rm -rf "$B"
 mkdir -p "$B"
@@ -233,8 +221,8 @@ cd "$B"
 step configure.log env PKG_CONFIG_LIBDIR="$DEPS/lib/pkgconfig" PKG_CONFIG_PATH= \
 	CPPFLAGS="-I$DEPS/include -D__NONOS__" LDFLAGS="-L$DEPS/lib" \
 	CONFIG_SITE="$HERE/config.site" MODULE_BUILDTYPE=static \
-	CC="$CC_NONOS" AR=llvm-ar RANLIB=llvm-ranlib READELF=llvm-readelf \
-	"$SRC/configure" --host="$TRIPLE" --build="$("$SRC/config.guess")" \
+	CC="$CC_NEUTRAL" AR=llvm-ar RANLIB=llvm-ranlib READELF=llvm-readelf \
+	"../src/Python-$PY/configure" --host="$TRIPLE" --build="$("$SRC/config.guess")" \
 	--with-build-python="$HOSTPY" --prefix=/usr --disable-shared --without-ensurepip \
 	--enable-ipv6 --with-openssl="$DEPS"
 step make.log make -j"$JOBS"

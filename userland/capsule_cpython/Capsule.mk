@@ -35,5 +35,5 @@ include nonos-mk/capsule.mk
 # Outside Nix: the C library, then CPython against it. The standard library
 # lands beside the interpreter, in $(CPYTHON_OUT)/lib. The C library comes
 # from its one rule in mk/24-nonos-musl.mk, for the machine CPYTHON_ARCH names.
-$(CPYTHON_OUT)/bin/cpython: $(CPYTHON_MUSL)/nonos-cc userland/nonos_cpython/build.sh $(wildcard userland/nonos_cpython/patches/*)
+$(CPYTHON_OUT)/bin/cpython: $(CPYTHON_MUSL)/nonos-cc $(wildcard userland/nonos_cpython/*.sh userland/nonos_cpython/patches/*)
 	NONOS_CC=$(CPYTHON_MUSL)/nonos-cc userland/nonos_cpython/build.sh $(CPYTHON_OUT) $(CPYTHON_ARCH)
