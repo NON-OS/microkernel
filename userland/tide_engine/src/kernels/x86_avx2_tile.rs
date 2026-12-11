@@ -23,9 +23,11 @@
 //! the row kernels. Q6_K takes `x86_avx2_tile_q6`; Q8_0 goes row by row.
 
 use super::batch::{ActRow, BatchKind};
+use super::tiles::TILE_ROWS as T;
 use super::x86_avx2_out::Out;
 use super::x86_avx2_tile_pack::{eight, ROWS};
 use super::x86_avx2_tile_sums::{mins, sums4};
+use alloc::vec::Vec;
 use core::arch::x86_64::*;
 
 /// Activations a row meets at a time on the row-by-row kinds.
@@ -72,31 +74,42 @@ pub(super) fn q4_k(w: &[u8], row_bytes: usize, acts: &[ActRow], packed: &[i8], m
     // Whole fours of the packed groups; the packing zero-fills a group
     // missing activations, so a four past the batch reads zeros, unused.
     let fours = batch.div_ceil(4) * 4;
-    for first in (0..w.len() / row_bytes).step_by(ROWS) {
-        let blocks = eight(w, row_bytes, first);
-        for j in (0..fours).step_by(4) {
-            let mut acc = [_mm256_setzero_ps(); 4];
+    // Every eight rows' blocks first, so each packed group then meets all
+    // of them while it is in L2, rather than every eight rows streaming
+    // the whole batch.
+    let all: Vec<_> =
+        (0..w.len() / row_bytes).step_by(ROWS).map(|f| eight(w, row_bytes, f)).collect();
+    for g0 in (0..fours).step_by(T) {
+        for (e, blocks) in all.iter().enumerate() {
+            let first = ROWS * e;
+            // The four quads of the group meet each block back to back, while
+            // the lines of the group for that block are in L1.
+            let quads = (fours - g0).min(T) / 4;
+            let mut acc = [[_mm256_setzero_ps(); 4]; T / 4];
             for (b, blk) in blocks.iter().enumerate() {
-                let isum = sums4(blk, packed, (len, j), b);
                 // SAFETY: eight readable f32 each; no alignment rule.
                 let (dw, mw) =
                     unsafe { (_mm256_loadu_ps(blk.dw.as_ptr()), _mm256_loadu_ps(blk.mw.as_ptr())) };
-                for (i, a) in acts.iter().enumerate().skip(j).take(4) {
-                    let (imin, da) = (mins(blk, a, b), _mm256_set1_ps(a.d[b]));
-                    // acc += (dw * da) * isum; acc -= (mw * da) * imin: q4_k_step.
-                    let c = &mut acc[i - j];
-                    *c = _mm256_add_ps(
-                        *c,
-                        _mm256_mul_ps(_mm256_mul_ps(dw, da), _mm256_cvtepi32_ps(isum[i - j])),
-                    );
-                    *c = _mm256_sub_ps(
-                        *c,
-                        _mm256_mul_ps(_mm256_mul_ps(mw, da), _mm256_cvtepi32_ps(imin)),
-                    );
+                for (q, quad) in acc.iter_mut().enumerate().take(quads) {
+                    let j = g0 + 4 * q;
+                    let isum = sums4(blk, packed, (len, j), b);
+                    for (i, a) in acts.iter().enumerate().skip(j).take(4) {
+                        let (imin, da) = (mins(blk, a, b), _mm256_set1_ps(a.d[b]));
+                        // acc += (dw * da) * isum; acc -= (mw * da) * imin: q4_k_step.
+                        let c = &mut quad[i - j];
+                        *c = _mm256_add_ps(
+                            *c,
+                            _mm256_mul_ps(_mm256_mul_ps(dw, da), _mm256_cvtepi32_ps(isum[i - j])),
+                        );
+                        *c = _mm256_sub_ps(
+                            *c,
+                            _mm256_mul_ps(_mm256_mul_ps(mw, da), _mm256_cvtepi32_ps(imin)),
+                        );
+                    }
                 }
             }
-            for (i, c) in acc.iter().enumerate().take(batch.saturating_sub(j).min(4)) {
-                out.put(first, (j + i, batch), *c);
+            for (i, c) in acc.iter().flatten().enumerate().take(batch.saturating_sub(g0).min(T)) {
+                out.put(first, (g0 + i, batch), *c);
             }
         }
     }

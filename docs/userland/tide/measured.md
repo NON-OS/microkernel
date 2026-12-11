@@ -100,6 +100,15 @@ design they change is in [design.md](design.md).
   matmul goes, as on the VNNI and AMX classes. AVX2 class, three pairs
   each: pp2048 78.6 to 81.4 tok/s against the AVX2 build of llama.cpp at 85.2
   (0.96x), pp512 95.4 to 97.8 against 90.6 (1.08x), all six faster.
+- **Each packed group against all of the rows of a task in AVX2 Q4_K
+  tiles.** Past L2 the packed batch is 18 MB for the FFN down matrix,
+  and each eight rows streamed all of it; now a task packs its rows'
+  blocks first and each sixteen-activation group (143 KB there) meets
+  every one of them while it is in L2, its four quads back to back on
+  each block. pp2048 on the AVX2 class, three pairs, 84.9 to 93.1 tok/s
+  (three faster); against the AVX2 build of llama.cpp, three more, 89.4
+  against 84.3 (1.06x). pp512 103.6 to 107.7 (two of three faster);
+  decode unchanged.
 
 ## Set aside
 
@@ -182,3 +191,10 @@ it; none won, so none is in the engine.
   weight loads but hold sixteen accumulators, more than the sixteen
   registers leave room for: pp512, three pairs, 87.8 to 85.2 tok/s
   against the AVX2 build of llama.cpp at 92.5.
+- **Prefetching AVX2 activation-major stores.** A write prefetch of
+  each output line before the sums, as the VNNI store does: pp2048, six
+  pairs, 83.3 to 83.7 tok/s (four faster), within noise.
+- **A packed group quads back to back alone.** The four quads of a
+  sixteen-activation group on each block in turn, each eight rows still
+  streaming the whole batch: pp2048, six pairs, 82.6 to 82.6 tok/s. The
+  win came with the group held across all of the rows of a task (above).
