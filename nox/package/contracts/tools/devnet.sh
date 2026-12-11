@@ -28,7 +28,7 @@ JURY=$(cast compute-address "$DEPLOYER" --nonce 2 | awk '{print $NF}')
 REGISTRY=$(cast compute-address "$DEPLOYER" --nonce 3 | awk '{print $NF}')
 PROOFS=$(cast compute-address "$DEPLOYER" --nonce 4 | awk '{print $NF}')
 cast rpc anvil_impersonateAccount "$SAFE" --rpc-url "$LOCAL" >/dev/null
-for c in "$BOND" "$WORK" "$REGISTRY" "$PROOFS"; do
+for c in "$BOND" "$WORK" "$JURY" "$REGISTRY" "$PROOFS"; do
     cast send "$NOX" 'setExemptions(address,bool,bool)' "$c" true true \
         --from "$SAFE" --unlocked --rpc-url "$LOCAL" >/dev/null
 done
@@ -42,6 +42,7 @@ for tx, rc in zip(run["transactions"], run["receipts"]):
 PY
 echo "exempt bond $(cast call "$NOX" 'feeExempt(address)(bool)' "$BOND" --rpc-url "$LOCAL")" \
     "settlement $(cast call "$NOX" 'feeExempt(address)(bool)' "$WORK" --rpc-url "$LOCAL")" \
+    "jury $(cast call "$NOX" 'feeExempt(address)(bool)' "$JURY" --rpc-url "$LOCAL")" \
     "registry $(cast call "$NOX" 'feeExempt(address)(bool)' "$REGISTRY" --rpc-url "$LOCAL")" \
     "proof bounty $(cast call "$NOX" 'feeExempt(address)(bool)' "$PROOFS" --rpc-url "$LOCAL")"
 echo "devnet up on $LOCAL (chain 31337); stop it with: kill %1"

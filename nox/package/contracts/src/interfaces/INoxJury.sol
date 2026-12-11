@@ -14,6 +14,24 @@ interface INoxJury {
         Failed
     }
 
+    enum DecisionState {
+        None,
+        Appealable,
+        Appealed,
+        Final
+    }
+
+    /// A verdict waiting out its appeal window, and what an appeal holds.
+    struct Decision {
+        DecisionState state;
+        uint64 appealEnd;
+        address appellant;
+        uint256 outcome;
+        uint256 deposit;
+        bytes32 appealId;
+        address[] winners;
+    }
+
     struct Panel {
         uint8 subjectKind;
         uint8 round;
@@ -39,6 +57,12 @@ interface INoxJury {
     event VoteRevealed(bytes32 indexed juryId, bytes32 indexed machineId, uint256 vote);
     event Verdict(bytes32 indexed juryId, uint256 outcome, uint8 majority);
     event JuryFailed(bytes32 indexed juryId);
+    event Decided(bytes32 indexed juryId, uint256 outcome, uint64 appealEnd);
+    event Appealed(
+        bytes32 indexed juryId, bytes32 indexed appealId, address appellant, uint256 deposit
+    );
+    event VerdictFinal(bytes32 indexed juryId, uint256 outcome, bool reversed);
+    event SeatsForfeited(bytes32 indexed juryId, bytes32[] jurors, uint256 taken);
 
     error NotSettlement();
     error NotPaired();
@@ -50,6 +74,7 @@ interface INoxJury {
     error NotOperator();
     error AlreadyVoted();
     error BadReveal();
+    error NothingToWithdraw();
 
     function open(uint8 subjectKind, bytes32 subjectId, bytes32[] calldata exclude)
         external
@@ -58,6 +83,12 @@ interface INoxJury {
     function commitVote(bytes32 juryId, bytes32 machineId, bytes32 commit) external;
     function revealVote(bytes32 juryId, bytes32 machineId, uint256 vote, bytes32 salt) external;
     function resolve(bytes32 juryId) external;
+    function appeal(bytes32 juryId) external returns (bytes32 appealId);
+    function finalize(bytes32 juryId) external;
+    function withdrawCredit(address to) external;
+    function decisionOf(bytes32 juryId) external view returns (Decision memory);
+    function appealOf(bytes32 appealId) external view returns (bytes32);
+    function credit(address who) external view returns (uint256);
     function panelOf(bytes32 juryId) external view returns (Panel memory);
     function settlement() external view returns (address);
     function isClient(address who) external view returns (bool);

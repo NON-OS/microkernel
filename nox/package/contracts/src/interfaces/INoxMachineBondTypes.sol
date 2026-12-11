@@ -81,6 +81,7 @@ interface INoxMachineBondTypes {
     event BondChanged(bytes32 indexed machineId, uint256 bond, uint256 locked);
     event Warming(bytes32 indexed machineId, uint256 warming, uint64 warmAt);
     event Warmed(bytes32 indexed machineId, uint256 amount);
+    event Forfeited(bytes32 indexed machineId, uint256 amount);
     event ExitRequested(bytes32 indexed machineId, uint64 withdrawableAt);
     event BondWithdrawn(bytes32 indexed machineId, address indexed to, uint256 amount);
     event Slashed(

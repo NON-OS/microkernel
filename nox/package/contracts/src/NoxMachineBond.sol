@@ -8,6 +8,7 @@ import {Guarded} from "./common/Guarded.sol";
 import {BondAdmin} from "./bond/BondAdmin.sol";
 import {BondBound} from "./bond/BondBound.sol";
 import {BondExit} from "./bond/BondExit.sol";
+import {BondForfeit} from "./bond/BondForfeit.sol";
 import {BondLocks} from "./bond/BondLocks.sol";
 import {BondRegister} from "./bond/BondRegister.sol";
 import {BondSlash} from "./bond/BondSlash.sol";
@@ -18,7 +19,15 @@ import {BondState} from "./bond/BondState.sol";
 /// juries: NOX locked behind everything it signs, registered once per TPM
 /// with a quote of a published NØNOS release, slashed whole for provable
 /// lying, released 21 days after exit. No owner, no proxy, no emission.
-contract NoxMachineBond is BondAdmin, BondRegister, BondBound, BondExit, BondLocks, BondSlash {
+contract NoxMachineBond is
+    BondAdmin,
+    BondRegister,
+    BondBound,
+    BondExit,
+    BondForfeit,
+    BondLocks,
+    BondSlash
+{
     constructor(
         IERC20 nox_,
         address treasury_,

@@ -2,6 +2,7 @@
 // NONOS Operating System
 // Copyright (C) 2026 NONOS Contributors
 pragma solidity 0.8.31;
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {Statements} from "../lib/Statements.sol";
 import {INoxMachineBondTypes} from "./INoxMachineBondTypes.sol";
 
@@ -72,8 +73,12 @@ interface INoxMachineBond is INoxMachineBondTypes {
     function operatorOf(bytes32 machineId) external view returns (address);
     function settlement() external view returns (address);
     function jury() external view returns (address);
+    function nox() external view returns (IERC20);
     function isClient(address who) external view returns (bool);
     function warm(bytes32 machineId) external;
     function warming(bytes32 machineId) external view returns (uint256);
     function warmAt(bytes32 machineId) external view returns (uint64);
+    function forfeit(bytes32[] calldata losers, uint256 each, address[] calldata winners)
+        external
+        returns (uint256 taken);
 }
