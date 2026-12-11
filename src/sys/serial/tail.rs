@@ -96,3 +96,20 @@ fn tail_into(out: &mut [u8]) -> usize {
         n
     }
 }
+
+//those of / The shutdown wipe: zero both buffers and forget what they held. It never
+/// waits for a lock, as a holder may be the CPU that is shutting down; false
+/// when either was held, and that buffer keeps its bytes until power goes
+/// (NKA-2026-044).
+pub fn wipe() -> bool {
+    let first = FIRST.try_lock().map(|mut h| {
+        h.bytes.fill(0);
+        h.len = 0;
+    });
+    let tail = TAIL.try_lock().map(|mut t| {
+        t.bytes.fill(0);
+        t.next = 0;
+        t.wrapped = false;
+    });
+    first.is_some() && tail.is_some()
+}

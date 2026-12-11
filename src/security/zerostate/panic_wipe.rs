@@ -47,7 +47,11 @@ use crate::security::hardening::memory_sanitization::erase::secure_zero;
 /// (`smp::others_halted` says whether they confirmed it).
 pub(crate) fn panic_wipe_and_off() -> ! {
     let off = crate::arch::power::prepare();
+    // The log ring and the serial tail are statics the heap span below
+    // misses. The lines of a panic are already printed; a held lock leaves that
+    // buffer as it is (NKA-2026-044).
     let _ = crate::log::wipe_ram_log();
+    let _ = crate::sys::serial::tail::wipe();
 
     for (start, size) in crate::memory::heap::get_allocator().extents().into_iter().flatten() {
         let heap = Span { start: start as u64, end: (start as u64).saturating_add(size as u64) };

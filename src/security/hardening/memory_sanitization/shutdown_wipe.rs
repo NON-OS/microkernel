@@ -71,10 +71,17 @@ pub fn zerostate_shutdown_wipe(others_halted: bool) {
     SANITIZATION_LEVEL.store(saved_level, Ordering::SeqCst);
     crate::log::info!("[SANITIZE] ZeroState shutdown wipe complete");
 
-    // The RAM buffer of the kernel log is a static, outside the heap, so the erase
-    // below never reaches it. It goes after the last line above, so nothing
-    // logged during the wipe survives it.
-    crate::log::wipe_ram_log();
+    // The kernel log RAM buffer and the serial tail MkLogTail reads are
+    // statics, outside the heap, so the erase below never reaches them. They
+    // go after the last line above, so nothing logged during the wipe
+    // survives them, and a buffer whose lock was held, so not wiped, is said
+    // before the tail goes (NKA-2026-044).
+    if !crate::log::wipe_ram_log() {
+        crate::sys::serial::print(b"[ZS] kernel log not wiped: its lock was held\n");
+    }
+    if !crate::sys::serial::tail::wipe() {
+        crate::sys::serial::print(b"[ZS] serial tail not wiped: its lock was held\n");
+    }
 
     // The heap goes last and nothing may allocate afterwards, because the
     // erase covers the free list of the allocator. terminate() calls into the

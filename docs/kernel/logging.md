@@ -24,7 +24,7 @@ On x86_64 the console is the 16550 UART at I/O port `0x3F8`, which `init` sets t
 
 Every byte the console takes is also kept in memory: the first `HEAD`, 64 KiB, of the boot, which is never pushed out, and the latest `CAPACITY`, 64 KiB (`src/sys/serial/tail.rs:27-32`). `write_byte` keeps the byte before it tries the UART, so the tail fills on a machine with no serial port too (`src/sys/serial/core.rs:63-66`). A byte that arrives while the tail is being read is dropped from the tail, not waited for.
 
-The tail exists only in kernels built with the `capsule-serial-debug` feature: without it, `keep` returns at once and nothing is kept (`src/sys/serial/tail.rs:49-54`). The `standard` build profile has the feature through `microkernel-desktop-base` (`Cargo.toml:591-594`). The `hardened` and `airgapped` build profiles drop it through `debugFeatures` (`tools/nix/config.nix:62`, `tools/nix/config.nix:84`, `tools/nix/config.nix:92`), so on those images the lines of the kernel stay on the serial port only. These are build profiles, chosen when the image is made. The Hardened and Air-Gapped [boot profiles](../overview/glossary-amnesic-boot.md#boot-profile) in the boot menu do not change what a kernel was built with.
+The tail exists only in kernels built with `nonos-log-tail` or `capsule-serial-debug`: without either, `keep` returns at once and nothing is kept (`src/sys/serial/tail.rs`, `keep`). The `standard` build profile keeps `nonos-log-tail`. The `hardened` and `airgapped` build profiles drop it through `debugFeatures` (`tools/nix/config.nix:62`, `tools/nix/config.nix:84`, `tools/nix/config.nix:92`), so on those images the lines of the kernel stay on the serial port only. These are build profiles, chosen when the image is made. The Hardened and Air-Gapped [boot profiles](../overview/glossary-amnesic-boot.md#boot-profile) in the boot menu do not change what a kernel was built with.
 
 ### The panel
 
@@ -38,7 +38,7 @@ A capsule holding the `Debug` capability writes one line of up to `MAX_LEN`, 256
 
 Two more facilities exist and are not active on a normal image:
 
-- The `log_info!`, `log_warn!` and related macros format a message and pass it to `log::log` (`src/log/macros.rs:17-80`). A `LogManager` would keep the last `RAM_BUF_SIZE`, 1024, entries with a SHA3 hash chain and show warnings on the VGA text screen (`src/log/backend/ram_buffer.rs:20`, `src/log/manager/state.rs:30-83`). But `log` writes only when a manager is installed, and nothing in the kernel calls `init` (`src/log/manager/api.rs:26-53`). In this release these messages are dropped. The lines that reach the console are the ones written to it directly.
+- The `log_info!`, `log_warn!` and related macros format a message and pass it to `log::log` (`src/log/macros.rs:17-80`). A `LogManager` is installed when the kernel image is loaded (`LOGGER`, `src/log/manager/state.rs:27`) and keeps the last `RAM_BUF_SIZE`, 1024, entries with a SHA3 hash chain (`src/log/backend/ram_buffer.rs:20`); `log::init` runs once the heap is up (`src/boot/main/core_init/cpu_tables.rs:47`), and adds a serial echo only on attack-suite and serial-debug images (`src/log/manager/lifecycle.rs:28-34`). So on every build these messages fill the RAM ring, and reach the console only on those images (NKA-2026-044).
 - With the `dbg-ring` feature, `RING_LEN`, 4096, fixed 32-byte records go to a ring in the `.nonos.dbg_ring` section, and the panic handler drains them to the console (`src/log/dbg_ring/types.rs:19-31`, `src/log/dbg_ring/drain.rs:24-39`). Without the feature, every ring call compiles to nothing.
 
 ## Reading the log on a running system
@@ -95,11 +95,11 @@ Each kernel line starts with a tag in square brackets. These are the ones a read
 - The random seed of the bootloader. `log_entropy` says only whether it arrived (`src/entry/security.rs:33-36`).
 - The output of a private Linux run, as above.
 
-Fault lines do print addresses: the `[TRAP xx]` line from `dump_trap` carries the instruction and stack pointers, CR3 and, for a page fault, the faulting address (`src/arch/x86_64/diag/dump_trap.rs:23-63`). At shutdown the [ZeroState](../overview/glossary-stark-proof.md#zerostate) wipe calls `wipe_ram_log` for the buffer of the structured log (`src/security/hardening/memory_sanitization/shutdown_wipe.rs:60-64`); the serial tail is a separate static buffer, and the wipe does not clear it.
+Fault lines do print addresses: the `[TRAP xx]` line from `dump_trap` carries the instruction and stack pointers, CR3 and, for a page fault, the faulting address (`src/arch/x86_64/diag/dump_trap.rs:23-63`). At shutdown the [ZeroState](../overview/glossary-stark-proof.md#zerostate) wipe clears the ring of the structured log (`wipe_ram_log`) and then the serial tail (`tail::wipe`), both statics outside the heap. Neither waits for its lock, since its holder may be the CPU shutting down; one that was held keeps its bytes until power goes, and the wipe prints `[ZS] kernel log not wiped` or `[ZS] serial tail not wiped` when that happens (`src/security/hardening/memory_sanitization/shutdown_wipe.rs`, NKA-2026-044). The panic wipe clears both the same way before it powers off (`src/security/zerostate/panic_wipe.rs`).
 
 ## Limits
 
-- The structured log is not initialised in this release, so `log_info!` and its relatives write nothing.
+- The structured log fills a 1024-entry RAM ring on every build and reaches the console only on attack-suite and serial-debug images.
 - The serial tail exists only on images built with `nonos-log-tail` or `capsule-serial-debug`. The `hardened` and `airgapped` build profiles drop both (`tools/nix/config.nix`), so they keep no tail and `log` has nothing to show there.
 - The tail keeps 128 KiB: the start of the boot and the latest lines. The middle of a long run is lost.
 - The on-screen boot log is a build-time choice.
