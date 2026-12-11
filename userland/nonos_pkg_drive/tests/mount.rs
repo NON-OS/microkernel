@@ -92,6 +92,7 @@ fn a_process_holds_at_most_its_share_and_ends_with_its_handles_closed() {
     assert!(mt.open("bin/rustc", 4).is_ok(), "another process's share");
     mt.reap(3);
     assert!(mt.open("bin/rustc", 3).is_ok());
+    assert_eq!(mt.close_ended(|o| o == 3), 1, "process 4 ended; its one handle closes");
 }
 
 #[test]

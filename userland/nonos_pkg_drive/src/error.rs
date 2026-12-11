@@ -36,4 +36,6 @@ pub enum Error {
     Signature,
     /// A serial below the floor the reader holds for this drive.
     Rollback,
+    /// The device refused a read, or answered short.
+    Device,
 }

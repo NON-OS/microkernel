@@ -106,6 +106,16 @@ impl<S: Sectors> Mount<S> {
 
     /// Closes every handle `owner` holds: the process ended.
     pub fn reap(&mut self, owner: u32) {
-        self.open.iter_mut().filter(|o| o.as_ref().is_some_and(|o| o.owner == owner)).for_each(|o| *o = None);
+        self.close_ended(|o| o != owner);
+    }
+
+    /// Closes every handle whose owner `alive` says has ended; how many.
+    pub fn close_ended(&mut self, alive: impl Fn(u32) -> bool) -> usize {
+        let mut closed = 0;
+        for slot in self.open.iter_mut().filter(|o| o.as_ref().is_some_and(|o| !alive(o.owner))) {
+            *slot = None;
+            closed += 1;
+        }
+        closed
     }
 }
