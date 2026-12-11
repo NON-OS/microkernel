@@ -545,11 +545,10 @@ $(GO_TESTS_BIN): $(GO_NONOS) $(wildcard userland/capsule_go_tests/src/*.go) user
 # The Go port bring-up proof (userland/capsule_go_proof), built by that
 # toolchain from its source in the tree.
 GO_PROOF_BIN := $(TARGET_DIR)/upstream-go-proof$(GO_NONOS_SUFFIX)/bin/go_proof
-$(GO_PROOF_BIN): $(GO_NONOS) $(wildcard userland/capsule_go_proof/src/*.go) userland/capsule_go_proof/src/go.mod
+$(GO_PROOF_BIN): $(GO_NONOS) $(wildcard userland/capsule_go_proof/src/*.go) userland/capsule_go_proof/src/go.mod userland/capsule_go_proof/build.sh
 	@echo "Building the Go proof capsule for NONOS..."
-	@mkdir -p $(dir $@)
-	@cd userland/capsule_go_proof/src && GOOS=nonos GOARCH=$(GO_NONOS_ARCH) CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS= \
-		GOCACHE=$(abspath $(GO_NONOS_DIR))/cache $(abspath $(GO_NONOS)) build -trimpath -buildvcs=false -o $(abspath $@) .
+	@GOCACHE=$(abspath $(GO_NONOS_DIR))/cache bash userland/capsule_go_proof/build.sh $(GO_NONOS) $@ \
+		$(firstword $(subst -, ,$(or $(NONOS_USER_TARGET),x86_64-nonos-user)))
 
 # Installed crates.io command-line tools, cross-compiled unmodified for
 # x86_64-nonos from the byte-identical source vendored under upstream-src (cargo
