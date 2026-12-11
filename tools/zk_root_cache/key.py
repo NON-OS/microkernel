@@ -24,12 +24,23 @@ def _file(h, path):
             h.update(chunk)
 
 
-def input_key(enroll, slots):
-    """SHA-256, hex, over the bytes of the enroll tool and, in order, each
-    capsule caps and binary; the trailer paths are where results go, not
-    inputs, so they do not count."""
-    h = hashlib.sha256(b"nonos-zk-root-cache-v1\0")
+# What, besides the binaries and caps, the proof is a function of at run
+# time: whether the enroll tool records paths, and the user target the
+# capsules were built for. The prover and verifier, the STARK parameters
+# and the format of the root are compiled into the enroll tool, whose bytes the
+# key covers.
+CONTEXT = ("NONOS_ENROLL_PATHS", "NONOS_USER_TARGET")
+
+
+def input_key(enroll, slots, env=None):
+    """SHA-256, hex, over the cache format, the bytes of the enroll tool, the
+    CONTEXT variables and, in order, each capsule caps and binary; the
+    trailer paths are where results go, not inputs, so they do not count."""
+    env = {} if env is None else env
+    h = hashlib.sha256(b"nonos-zk-root-cache-v2\0")
     _file(h, enroll)
+    for name in CONTEXT:
+        h.update(("%s=%s\0" % (name, env.get(name, ""))).encode())
     for caps, bin_, _ in slots:
         h.update(caps.encode() + b"\0")
         inner = hashlib.sha256()

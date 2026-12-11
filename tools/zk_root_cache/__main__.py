@@ -23,9 +23,12 @@ it. Proving the whole set takes over an hour on the KVM host, which once
 ran inside a selftest lane bound and ended it before its guest booted.
 So, in order:
   1. ROOT and the trailers already in place and verifying: kept.
-  2. CACHE/<key>/ holds them for this input set (key: the enroll tool
-     bytes, then each capsule caps and binary): copied in, then verified,
-     and kept only if they verify; a cache entry is never trusted unchecked.
+  2. CACHE/<key>/ holds them for this input set (key.py: the enroll tool,
+     which carries the prover, verifier, STARK parameters and root format,
+     the run-time context, then each capsule caps and binary): copied in,
+     then verified against the current binaries and caps, which the enroll
+     the verify of the tool reads afresh, and kept only if they verify; a cache
+     entry is never trusted unchecked.
   3. Otherwise proved, verified, and stored under CACHE/<key>/.
 Exit 0 with ROOT in place and verifying; the enroll tool status otherwise."""
 
@@ -46,7 +49,7 @@ def main(argv=None):
     for s in specs:
         caps, bin_, trailer = s.split(":", 2)
         slots.append((caps, bin_, trailer))
-    key = input_key(enroll, slots)
+    key = input_key(enroll, slots, os.environ)
     return run(enroll, root, os.path.join(cache, key), specs, slots)
 
 

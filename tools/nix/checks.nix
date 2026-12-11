@@ -291,6 +291,7 @@ let
       "-m unittest discover -s tools/nonos_data_plan -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_linux_pack -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_linux_sources -t tools -p 'test_*.py'"
+      "-m unittest discover -s tools/zk_root_cache -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_office_roundtrip -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_qemu -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_privacy -t tools -p 'test_*.py'"

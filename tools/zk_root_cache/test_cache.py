@@ -88,6 +88,15 @@ class Cache(unittest.TestCase):
         self.enroll_in("three")
         self.assertEqual(self.proofs(), 3, "a binary is an input")
 
+    def test_one_changed_byte_of_caps_or_context_misses(self):
+        self.enroll_in("one", caps="0x19")
+        self.enroll_in("two", caps="0x18")
+        self.assertEqual(self.proofs(), 2, "one byte of caps")
+        os.environ["NONOS_USER_TARGET"] = "aarch64-nonos-user"
+        self.addCleanup(os.environ.pop, "NONOS_USER_TARGET", None)
+        self.enroll_in("three", caps="0x19")
+        self.assertEqual(self.proofs(), 3, "another target")
+
     def test_a_cache_entry_that_does_not_verify_is_not_used(self):
         self.enroll_in("one")
         entry = os.path.join(self.p("cache"), os.listdir(self.p("cache"))[0])
