@@ -33,3 +33,14 @@ pub fn set_pc(c: &mut SavedUser, pc: u64) {
 pub fn set_sp(c: &mut SavedUser, sp: u64) {
     c.rsp = sp;
 }
+
+/// A clean context entering `pc` as a call with first argument `arg0`, on
+/// the stack of `from` below its 128-byte red zone: rsp 16-aligned less the
+/// 8 the return address of a call takes, as the ABI has it at a function first
+/// instruction.
+pub fn enter_call(pc: u64, from: &SavedUser, arg0: u64) -> SavedUser {
+    let sp = (from.rsp.saturating_sub(128) & !15).saturating_sub(8);
+    let mut c = super::start::fresh(pc, sp);
+    c.rdi = arg0;
+    c
+}

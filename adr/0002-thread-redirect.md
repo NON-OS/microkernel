@@ -34,13 +34,39 @@ pattern above.
 At the next timer return of the marked thread to user mode, the kernel:
 
 1. takes the mark (one load when no thread is marked, as `marks.rs` does);
-2. saves the whole interrupted context, general registers, flags, program
-   counter, stack pointer and FPU state, in the control block of the thread, never
-   on the user stack, so nothing the handler writes reaches it;
-3. returns to the handler of the process, with the stack pointer below the
+2. asks again that the process still has a handler and that it lies in the
+   user half (op 0 stores no other, and the check costs one compare), and
+   drops the mark, counted, when either fails;
+3. saves the whole interrupted context, general registers, flags, program
+   counter, stack pointer and FPU state, in the save slot of the thread in the
+   kernel, never on the user stack, so nothing the handler writes reaches it;
+4. returns to the handler of the process, with the stack pointer below the
    interrupted the red zone of one (128 bytes) and aligned to 16, and its first
    argument the id of the thread. Flags, code and stack segments are forced as
-   `signal_regs::from_words` forces them.
+   `signal_regs::from_words` forces them. Every other register is zero.
+
+**The handler entry.** On x86_64, rsp = ((rsp - 128) & !15) - 8: the red
+zone skipped, then the alignment a function sees just after a `call`. The
+slot at rsp is not written, as the kernel writes no user memory at the tick
+(a fault there could not be taken in the interrupt path), so it holds
+whatever the stack held. On aarch64, once it delivers, sp = (sp - 128) & !15
+(AAPCS64 has no red zone; the gap is spare) and x30 = 0. So the handler never returns: it
+calls op 2 or ends the thread, and the C library types it `fn(u32) -> !`.
+A handler that returned anyway would jump to address 0 on aarch64, and on
+x86_64 to the value of the stale slot, a word of its own stack: an address its own
+process put there, never one the kernel chose. The handler address
+is checked to be in the user half when set and again at delivery; whether
+it is mapped and executable is the concern of the process, and a fault there
+takes the ordinary user fault path, like any bad jump.
+
+**No allocation at delivery.** The tick path cannot take the heap lock or
+fail for want of memory, so op 1 makes the save slot of the thread, the context
+and an FPU area, in the system call, and it stays until the thread ends
+(`forget_thread`). Delivery only clears the mark and saves into that slot
+(`process/redirect/slots.rs`); a mark found on a slot still holding an
+unresumed context is dropped and counted. A kernel_proofs test runs the
+tick and the resume slot steps under a counting allocator and asserts
+they allocate nothing.
 
 A second mark while the first is being handled waits until op 2 or the
 the end of thread. op 2 restores exactly what was saved; the handler cannot change
@@ -61,23 +87,57 @@ Two ways:
 - or `can_ipc()`, as `MkThreadSpawn` is gated: a process that may start a
   thread may redirect one of its own.
 
-The first is proposed: asynchronous cancellation is rare, and a capsule that
+The first is taken: asynchronous cancellation is rare, and a capsule that
 never asks for it then cannot be redirected by a thread of its own that has
 been taken over. The C library asks first (`MkCapCheck`) and, without the
 bit, keeps cancellation deferred.
 
-## SME on aarch64
+**Who holds it.** The bit is never ambient (`FORBIDDEN_AMBIENT`). A capsule
+holds it only by naming it in its signed manifest, an opt-in, and only when
+its ceiling admits it; no profile or nsh login ceiling grants it. Until the
+C library asynchronous `pthread_cancel` lands, no manifest names it, so in
+a release image the call answers EPERM to every caller: the path exists and
+is tested, and the manifest opt-in arrives with the musl change that uses it.
 
-A redirect interrupts code that may be in streaming mode or hold ZA. The
-saved context then includes SVCR, and while SVCR.SM is set the streaming
-Z, P and FFR registers, and while SVCR.ZA is set ZA and, with SME2, ZT0.
-The handler starts with both off, as AAPCS64 asks at a public call, and op
-2 restores both, entering streaming mode before the Z registers are loaded
-back, since entering it zeroes them. A thread whose state cannot be saved
-is not redirected: the mark stays until it can be, or the thread ends.
-Signals the C library delivers itself need none of this. A thread raises
-them inside an ordinary library call, whose caller has already left
-streaming mode and made ZA dormant.
+## aarch64: refused until its SME work lands
+
+On aarch64 the call answers ENOSYS for now, as on riscv64
+(`process/redirect_absent.rs`); x86_64 delivers. The aarch64 review found
+three things the first design got wrong, and a known liveness bug is not
+shipped behind a note:
+
+1. TPIDR2_EL0 is user-writable and per task. A tick can land between
+   `smstop za` and the TPIDR2 clear of a lazy-save sequence, and a handler
+   may write it, so op 2 must restore the value of the thread: it is kept
+   with the context, set to 0 for the handler, and put back by op 2.
+2. Waiting for SME to go quiet starves a thread that never leaves streaming
+   mode or ZA, and asynchronous cancellation must reach it. Delivery
+   instead runs the switch-out half (Z, P, ZA, ZT0 and SVCR into the SME area of the task), moves the Box of that area into the kept context, and
+   leaves the handler a slot with SME shut; op 2 drops whatever area the
+   handler grew and moves the kept one back. A pointer moves, nothing is
+   allocated, and the tick path stays allocation-free.
+3. Op 2 with the SME of the handler on must not end the thread with SIGILL: the
+   the SME state of the handler is its own and is discarded (streaming mode and ZA
+   left, its area dropped, SME closed, as a fresh image does), then the kept
+   state is put back.
+
+aarch64 delivery lands when all three do and the proof-sme cell passes: a
+thread marked mid-SME is delivered at once with ZA, Z0, P0, ZT0, SVCR,
+TPIDR2, Q, FPSR and FPCR patterned, its handler uses SME, and after op 2
+every byte is checked equal; a handler that leaves SME on before op 2 is
+not killed. Signals the C library delivers itself need none of this. A
+thread raises them inside an ordinary library call, whose caller has
+already left streaming mode and made ZA dormant.
+
+**The handler FPU.** On x86_64 the unit is made clean (an XRSTOR of an
+area whose empty XSTATE_BV resets every component, then FCW 0x037F and MXCSR
+0x1F80) after the interrupted state is kept, and `tick_enter` then FXSAVEs
+it into the area the timer trampoline FXRSTORs on its way out, so the
+trampoline restores the clean state, not the interrupted one. The kernel is
+built soft-float, so nothing between changes the unit. On aarch64, once it
+delivers: the kernel is built without FP and SIMD, the exception path saves and restores none,
+and the FP state of the thread lives in its slot (`fpu/current.rs`), which the
+clean step zeroes and loads: the slot is what the handler starts with.
 
 ## Where it is delivered, and where not
 

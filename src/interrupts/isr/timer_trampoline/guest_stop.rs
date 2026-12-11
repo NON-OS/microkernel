@@ -27,4 +27,9 @@ pub(super) fn on_user_tick(ctx: *mut UserContext, fx: *mut u8) {
      * words are exactly that frame, nothing past it.
      */
     crate::process::foreign::on_user_tick(unsafe { &mut *words }, fx);
+    // A native thread its process redirected (adr/0002-thread-redirect.md);
+    // a guest is never marked there, so at most one of the two acts.
+    // SAFETY: the same 160-byte trampoline frame on this thread kernel
+    // stack; the guest hook above has returned, so no other reference to it lives.
+    crate::process::redirect::on_user_tick(unsafe { &mut *words }, fx);
 }

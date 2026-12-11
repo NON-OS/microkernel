@@ -20,11 +20,13 @@
 //! carries its capabilities and has its own reply inbox, `proc.<tid>`, so it
 //! can make the slow IPC call a window thread would otherwise sit in, and
 //! hand the answer back through memory both can see. See `seat.rs` for what a
-//! thread is to the services it calls.
+//! thread is to the services it calls. `redirect` sends one of them to the
+//! the handler of the process at its next timer return (MkThreadRedirect).
 
 mod entry;
 mod handoff;
 mod name;
+pub mod redirect;
 mod seat;
 mod spawn;
 

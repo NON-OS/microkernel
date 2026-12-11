@@ -49,6 +49,10 @@
     },
     {
       "crate": "userland/kernel_proofs",
+      "target": "thread_redirect"
+    },
+    {
+      "crate": "userland/kernel_proofs",
       "target": "syscall_gate",
       "seed": true
     },

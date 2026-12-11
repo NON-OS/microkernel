@@ -74,3 +74,7 @@ pub mod thread_room;
 /// The bounds a capsule blob is held to before a slice of it is made.
 #[path = "capsule_blobs/mod.rs"]
 pub mod capsule_blobs;
+
+/// The decision of MkThreadRedirect, every refusal of adr/0002-thread-redirect.md.
+#[path = "thread_redirect/mod.rs"]
+pub mod thread_redirect;

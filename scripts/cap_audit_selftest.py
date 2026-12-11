@@ -124,8 +124,8 @@ def check_wrappers(tmp):
     # the same name (capsule_crypto in-process hmac_sha256 was read as
     # libc syscall wrapper).
     _write(tmp, {"userland/app/src/own.rs": (
-        "use super::alloc::heap_init;\nfn mk_debug() {}\n"
-        "fn run() { heap_init(); mk_debug(); }\n")})
+        "use super::alloc::heap_init;\nuse crate::app::debug;\nfn mk_debug() {}\n"
+        "fn run() { heap_init(); mk_debug(); debug::mk_debug(); }\n")})
     own = user.crate_uses(tmp, "app", [tmp / "userland/app/src/own.rs"], w,
                           {"nonos_libc": "libc"})
     assert not [u for u in own if u.tags], [(u.via, u.tags) for u in own if u.tags]

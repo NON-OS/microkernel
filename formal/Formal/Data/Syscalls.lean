@@ -178,6 +178,7 @@ def abiSyscalls : List (Nat × String × String) := [
   (1480803917, "MFCX", "MkForeignContext"),
   (1196639821, "MFSG", "MkForeignSignal"),
   (1313424973, "MFIN", "MkForeignInterrupt"),
+  (1146246221, "MTRD", "MkThreadRedirect"),
   (1347244109, "MPMP", "MkPeerMap"),
   (1346588749, "MPCP", "MkPeerCopy"),
   (1414549581, "MPPT", "MkPeerProtect"),
@@ -411,6 +412,7 @@ def capTable : List (Nat × Req) := [
   (1480803917, (.and (.has 32) .valid)), -- MkForeignContext (mk_device)
   (1196639821, (.and (.has 32) .valid)), -- MkForeignSignal (mk_device)
   (1313424973, (.and (.has 32) .valid)), -- MkForeignInterrupt (mk_device)
+  (1146246221, (.and (.has 50) .valid)), -- MkThreadRedirect (mk_device)
   (1347244109, (.and (.has 32) .valid)), -- MkPeerMap (mk_device)
   (1346588749, (.and (.has 32) .valid)), -- MkPeerCopy (mk_device)
   (1414549581, (.and (.has 32) .valid)), -- MkPeerProtect (mk_device)
@@ -641,6 +643,7 @@ def sysMkForeignReply : Nat := 1347569229 -- MFRP
 def sysMkForeignContext : Nat := 1480803917 -- MFCX
 def sysMkForeignSignal : Nat := 1196639821 -- MFSG
 def sysMkForeignInterrupt : Nat := 1313424973 -- MFIN
+def sysMkThreadRedirect : Nat := 1146246221 -- MTRD
 def sysMkPeerMap : Nat := 1347244109 -- MPMP
 def sysMkPeerCopy : Nat := 1346588749 -- MPCP
 def sysMkPeerProtect : Nat := 1414549581 -- MPPT
@@ -711,8 +714,8 @@ def sysMkSendConsentAsk : Nat := 1094931277 -- MSCA
 def sysMkSendConsentRedeem : Nat := 1380143949 -- MSCR
 def sysMkSendConsentTake : Nat := 1413698381 -- MSCT
 
-/-- Syscalls in the ABI: 227; claimed by the table: 227. -/
-def abiCount : Nat := 227
-def claimedCount : Nat := 227
+/-- Syscalls in the ABI: 228; claimed by the table: 228. -/
+def abiCount : Nat := 228
+def claimedCount : Nat := 228
 
 end Formal.Data

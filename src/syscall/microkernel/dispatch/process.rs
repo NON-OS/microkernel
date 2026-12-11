@@ -19,8 +19,8 @@ use crate::process::foreign::seal::{sys_seal_drop, sys_seal_note, sys_seal_peek,
 use crate::process::foreign::{
     sys_foreign_context, sys_foreign_exec, sys_foreign_fork, sys_foreign_interrupt,
     sys_foreign_reply, sys_foreign_signal, sys_foreign_spawn, sys_foreign_start,
-    sys_foreign_thread, sys_foreign_wait, sys_peer_copy, sys_peer_map, sys_peer_protect,
-    sys_peer_pin, sys_peer_read_rows, sys_peer_tls, sys_peer_unmap, sys_peer_unpin,
+    sys_foreign_thread, sys_foreign_wait, sys_peer_copy, sys_peer_map, sys_peer_pin,
+    sys_peer_protect, sys_peer_read_rows, sys_peer_tls, sys_peer_unmap, sys_peer_unpin,
 };
 use crate::syscall::microkernel::app_install::sys_app_install;
 use crate::syscall::microkernel::app_install_status::sys_app_install_status;
@@ -31,6 +31,7 @@ use crate::syscall::microkernel::attest_doc::sys_attest_doc;
 use crate::syscall::microkernel::attest_entries::sys_attest_entries;
 use crate::syscall::microkernel::attest_policy::sys_attest_policy;
 use crate::syscall::microkernel::battery::sys_battery_status;
+use crate::syscall::microkernel::boot_census::sys_boot_census;
 use crate::syscall::microkernel::caps_of::sys_caps_of;
 use crate::syscall::microkernel::capsule_load::sys_capsule_load;
 use crate::syscall::microkernel::capsule_verify::sys_capsule_verify;
@@ -44,19 +45,12 @@ use crate::syscall::microkernel::install_source::sys_install_source;
 use crate::syscall::microkernel::job::sys_job;
 use crate::syscall::microkernel::kill::sys_kill;
 use crate::syscall::microkernel::local_consent::{sys_local_consent, sys_local_restore};
-use crate::syscall::microkernel::tpm_owner::sys_tpm_owner;
-use crate::syscall::microkernel::workbench_consent::sys_workbench_consent;
-use crate::syscall::microkernel::workbench_of::sys_workbench_of;
-use crate::syscall::microkernel::boot_census::sys_boot_census;
-use crate::syscall::microkernel::tpm_vendor::sys_tpm_vendor;
-use crate::syscall::microkernel::send_consent::{
-    sys_send_consent_ask, sys_send_consent_redeem, sys_send_consent_take,
-};
 use crate::syscall::microkernel::log_tail::sys_log_tail;
 use crate::syscall::microkernel::memory::{sys_mmap, sys_munmap};
 use crate::syscall::microkernel::narrow::u32_arg;
 use crate::syscall::microkernel::numbers::*;
 use crate::syscall::microkernel::proc_output::{sys_proc_error, sys_proc_output};
+use crate::syscall::microkernel::proc_spawn::sys_proc_spawn;
 use crate::syscall::microkernel::proc_stdin::{sys_proc_input, sys_stdin_read};
 use crate::syscall::microkernel::process::{
     sys_args, sys_exit, sys_file_root, sys_getpid, sys_pid_alive, sys_set_tls, sys_thread_name,
@@ -64,17 +58,22 @@ use crate::syscall::microkernel::process::{
 };
 use crate::syscall::microkernel::procstat::sys_proc_stat;
 use crate::syscall::microkernel::prove_job::sys_prove_job;
+use crate::syscall::microkernel::send_consent::{
+    sys_send_consent_ask, sys_send_consent_redeem, sys_send_consent_take,
+};
 use crate::syscall::microkernel::spawn_instance::sys_spawn_instance;
 use crate::syscall::microkernel::stdout_write::{sys_stderr_write, sys_stdout_write};
 use crate::syscall::microkernel::time::{
     sys_clock_page, sys_time_adjust, sys_time_millis, sys_time_monotonic, sys_time_rtc,
 };
-use crate::syscall::microkernel::proc_spawn::sys_proc_spawn;
 use crate::syscall::microkernel::tool_run::sys_tool_run;
 use crate::syscall::microkernel::tty::{sys_tty_query, sys_tty_set};
 use crate::syscall::microkernel::wait::sys_wait;
+use crate::syscall::microkernel::workbench_consent::sys_workbench_consent;
+use crate::syscall::microkernel::workbench_of::sys_workbench_of;
 use crate::syscall::microkernel::{local_sign::sys_local_sign, local_verify::sys_local_verify};
 use crate::syscall::microkernel::{store_read::sys_store_read, store_write::sys_store_write};
+use crate::syscall::microkernel::{tpm_owner::sys_tpm_owner, tpm_vendor::sys_tpm_vendor};
 
 pub(super) fn handle(nr: u64, a: Args) -> Option<i64> {
     Some(match nr {
@@ -130,6 +129,7 @@ pub(super) fn handle(nr: u64, a: Args) -> Option<i64> {
         SYS_FOREIGN_CONTEXT => sys_foreign_context(a.a0, a.a1),
         SYS_FOREIGN_SIGNAL => sys_foreign_signal(a.a0, a.a1, a.a2),
         SYS_FOREIGN_INTERRUPT => sys_foreign_interrupt(a.a0),
+        SYS_THREAD_REDIRECT => crate::process::redirect::sys_thread_redirect(a.a0, a.a1, a.a2),
         SYS_PEER_MAP => sys_peer_map(a.a0, a.a1, a.a2, a.a3),
         SYS_PEER_COPY => sys_peer_copy(a.a0, a.a1, a.a2, a.a3, a.a4),
         SYS_PEER_PROTECT => sys_peer_protect(a.a0, a.a1, a.a2, a.a3),

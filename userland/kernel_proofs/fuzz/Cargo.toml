@@ -92,3 +92,9 @@ doc = false
 bench = false
 
 [workspace]
+
+[[bin]]
+name = "thread_redirect"
+path = "fuzz_targets/thread_redirect.rs"
+test = false
+doc = false

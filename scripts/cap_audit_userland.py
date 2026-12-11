@@ -269,8 +269,8 @@ def _imports(src, aliases):
 
 def _own_names(src):
     """Names a file defines as functions or imports from its own crate
-    (`crate::`, `super::`, `self::`): a bare call to one of them is that
-    function, never a wrapper export of the same name."""
+    (`crate::`, `super::`, `self::`): a bare call to one of them, or a path
+    that starts with one, is the crate, that of never a wrapper."""
     own = {name for name, _, _ in src.functions()}
     for m in USE_STMT.finditer(src.code):
         path = m.group(1) or m.group(3)
@@ -304,7 +304,7 @@ def crate_uses(root, label, files, wrappers, wrapper_aliases):
             target = None
             if segs and segs[0] in wrapper_aliases:
                 target = name
-            elif segs and any(segs[-1] in f.modules and f.crate in keys
+            elif segs and segs[0] not in own and any(segs[-1] in f.modules and f.crate in keys
                               for f in wrappers.fns.get(name, ())):
                 target = name
             elif not segs and name in imported:

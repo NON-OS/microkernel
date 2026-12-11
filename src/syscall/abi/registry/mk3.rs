@@ -31,6 +31,7 @@ pub(super) const ENTRIES: &[AbiEntry] = &[
     e(b"MFCX", SyscallNumber::MkForeignContext, "MkForeignContext"),
     e(b"MFSG", SyscallNumber::MkForeignSignal, "MkForeignSignal"),
     e(b"MFIN", SyscallNumber::MkForeignInterrupt, "MkForeignInterrupt"),
+    e(b"MTRD", SyscallNumber::MkThreadRedirect, "MkThreadRedirect"),
     e(b"MPMP", SyscallNumber::MkPeerMap, "MkPeerMap"),
     e(b"MPCP", SyscallNumber::MkPeerCopy, "MkPeerCopy"),
     e(b"MPPT", SyscallNumber::MkPeerProtect, "MkPeerProtect"),

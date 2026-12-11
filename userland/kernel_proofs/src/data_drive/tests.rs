@@ -71,7 +71,10 @@ const DRIVE: &str = include_str!("../../../../src/hardware/block_device/data_dri
 fn a_data_drive_is_never_written() {
     let s: String = SELECT.split_whitespace().collect();
     assert!(s.contains("||super::data_drive::is_data_drive(backend){continue;}"));
-    assert!(!DRIVE.contains("write(") && !DRIVE.contains("write::") && !DRIVE.contains("write_"), "no write in the drive module");
+    assert!(
+        !DRIVE.contains("write(") && !DRIVE.contains("write::") && !DRIVE.contains("write_"),
+        "no write in the drive module"
+    );
 }
 
 const HANDLER: &str = include_str!("../../../../src/syscall/microkernel/drive_read.rs");
@@ -88,12 +91,17 @@ fn flat(s: &str) -> String {
 #[test]
 fn each_role_is_read_under_its_own_right() {
     let r = flat(RIGHTS);
-    assert!(r.contains("1=>Some(Capability::DrivePackages),2=>Some(Capability::DriveModels),_=>None,"));
+    assert!(
+        r.contains("1=>Some(Capability::DrivePackages),2=>Some(Capability::DriveModels),_=>None,")
+    );
     assert!(r.contains("drive_right(role).is_some_and(|c|self.grants(c))&&self.is_valid()"));
     let h = flat(HANDLER);
     let gate = h.find("if!crate::syscall::caps::current_caps_or_default().can_drive_role(role){returnERRNO_PERM;}").expect("gate");
     assert!(gate < h.find("read_drive(role,lba,&mutbuf)").expect("read"), "asked first");
     assert!(flat(TABLE).contains("SyscallNumber::MkDriveRead=>caps.can_drive_read(),"));
     let a = flat(AMBIENT);
-    assert!(a.contains("|Capability::DrivePackages.bit()|Capability::DriveModels.bit();"), "never ambient");
+    assert!(
+        a.contains("|Capability::DrivePackages.bit()|Capability::DriveModels.bit()|"),
+        "never ambient"
+    );
 }

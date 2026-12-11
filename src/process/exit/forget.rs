@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What a torn-down thread is forgotten by once it is a zombie: its tick and
-//! time counts, every futex queue it waited on (L77e), and any surface
-//! release fence.
+//! time counts, every futex queue it waited on (L77e), any surface release
+//! fence, and its thread redirect state.
 
 use crate::process::core::Pid;
 
@@ -25,4 +25,8 @@ pub(super) fn forget(pid: Pid) {
     crate::process::accounting::clear(pid);
     crate::syscall::microkernel::futex::forget(pid);
     crate::kernel_core::surface_registry::forget_fence_waiter(pid);
+    // Its redirect mark and kept context; and, for the leader of a group, whose
+    // id the handler of the group is kept under, that handler.
+    crate::process::redirect::forget_thread(pid);
+    crate::process::redirect::forget_process(pid);
 }

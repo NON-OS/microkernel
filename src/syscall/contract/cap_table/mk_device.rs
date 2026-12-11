@@ -88,6 +88,9 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
         | SyscallNumber::MkForeignFork
         | SyscallNumber::MkPeerUnmap
         | SyscallNumber::MkForeignExec => caps.can_foreign_exec(),
+        /* A thread of the process of the caller sent to the handler the
+         * process set (adr/0002-thread-redirect.md); optional. */
+        SyscallNumber::MkThreadRedirect => caps.can_thread_redirect(),
         /*
          * A pin makes a surface of the pages of a guest: both rights, as either
          * alone hosts no guest or makes no surface.

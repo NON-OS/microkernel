@@ -17,6 +17,8 @@
 //! IPC payloads zeroed before they are freed (C8), over the kernel
 //! message.rs and wipe.rs. hash.rs stands in for the IPC secret.
 
+#[cfg(test)]
+mod fallible_tests;
 pub mod hash;
 #[path = "../../../../src/ipc/nonos_channel/limits.rs"]
 pub mod limits;
@@ -25,8 +27,6 @@ pub mod message;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
-mod fallible_tests;
-#[cfg(test)]
-mod watch;
+pub(crate) mod watch;
 #[path = "../../../../src/ipc/nonos_channel/wipe.rs"]
 pub mod wipe;

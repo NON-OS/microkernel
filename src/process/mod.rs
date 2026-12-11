@@ -31,6 +31,11 @@ pub mod job;
 pub mod manager;
 pub mod mmap_va;
 pub mod operations_exec;
+#[cfg(target_arch = "x86_64")]
+pub mod redirect;
+#[cfg(not(target_arch = "x86_64"))]
+#[path = "redirect_absent.rs"]
+pub mod redirect;
 pub mod scheduler;
 pub mod signal;
 pub mod stdio_route;

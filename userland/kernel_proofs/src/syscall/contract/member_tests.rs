@@ -17,6 +17,8 @@
 //! The calls a workbench member may make, over the whole ABI registry.
 
 use super::member::member_may_call;
+use super::member_handlers_a::HANDLERS_A;
+use super::member_handlers_b::HANDLERS_B;
 use crate::syscall::abi::REGISTRY;
 use crate::syscall::numbers::SyscallNumber as N;
 
@@ -84,6 +86,7 @@ fn the_member_list_is_exactly_these_calls() {
         "MkStdoutWrite",
         "MkThreadGroup",
         "MkThreadName",
+        "MkThreadRedirect",
         "MkThreadSpawn",
         "MkTimeMillis",
         "MkTimeMonotonic",
@@ -127,187 +130,10 @@ fn a_member_signs_nothing_installs_nothing_and_draws_nothing() {
     }
 }
 
-/// Each call on the list and the file or files its handler is written in,
-/// mapped by hand: what the dispatch arm calls, found by its `fn` name.
-const HANDLERS: &[(&str, &[&str])] = &[
-    ("CryptoRandom", &[include_str!("../../../../../src/syscall/dispatch/crypto/random.rs")]),
-    ("MkIpcSend", &[include_str!("../../../../../src/syscall/microkernel/ipc/send.rs")]),
-    ("MkIpcRecv", &[include_str!("../../../../../src/syscall/microkernel/ipc/recv.rs")]),
-    (
-        "MkIpcCall",
-        &[include_str!("../../../../../src/syscall/microkernel/ipc/call/sys_ipc_call.rs")],
-    ),
-    ("MkIpcRecvFrom", &[include_str!("../../../../../src/syscall/microkernel/ipc/recv_from.rs")]),
-    ("MkIpcReply", &[include_str!("../../../../../src/syscall/microkernel/ipc/reply.rs")]),
-    (
-        "MkIpcSendToPid",
-        &[include_str!("../../../../../src/syscall/microkernel/ipc/send_to_pid.rs")],
-    ),
-    ("MkIpcRecvReq", &[include_str!("../../../../../src/syscall/microkernel/ipc/recv_req.rs")]),
-    ("MkIpcReplyTo", &[include_str!("../../../../../src/syscall/microkernel/ipc/reply_to.rs")]),
-    ("MkServiceLookup", &[include_str!("../../../../../src/syscall/microkernel/ipc/lookup.rs")]),
-    (
-        "MkThreadGroup",
-        &[include_str!("../../../../../src/syscall/microkernel/ipc/thread_group.rs")],
-    ),
-    ("MkMmap", &[include_str!("../../../../../src/syscall/microkernel/memory/mmap.rs")]),
-    ("MkMunmap", &[include_str!("../../../../../src/syscall/microkernel/memory/munmap.rs")]),
-    (
-        "MkExit",
-        &[
-            include_str!("../../../../../src/syscall/microkernel/process.rs"),
-            include_str!("../../../../../src/process/core/api.rs"),
-        ],
-    ),
-    ("MkPidAlive", &[include_str!("../../../../../src/syscall/microkernel/process/alive.rs")]),
-    ("MkWait", &[include_str!("../../../../../src/syscall/microkernel/wait.rs")]),
-    ("MkKill", &[include_str!("../../../../../src/syscall/microkernel/kill.rs")]),
-    ("MkGetPid", &[include_str!("../../../../../src/syscall/microkernel/process.rs")]),
-    ("MkArgs", &[include_str!("../../../../../src/syscall/microkernel/process/args.rs")]),
-    ("MkThreadSpawn", &[include_str!("../../../../../src/syscall/microkernel/process/thread.rs")]),
-    ("MkSetTls", &[include_str!("../../../../../src/syscall/microkernel/process/thread.rs")]),
-    (
-        "MkThreadName",
-        &[include_str!("../../../../../src/syscall/microkernel/process/thread_name.rs")],
-    ),
-    ("MkYield", &[include_str!("../../../../../src/syscall/microkernel/process.rs")]),
-    ("MkFutexWait", &[include_str!("../../../../../src/syscall/microkernel/futex/wait.rs")]),
-    ("MkFutexWake", &[include_str!("../../../../../src/syscall/microkernel/futex/wake.rs")]),
-    ("MkTimeMillis", &[include_str!("../../../../../src/syscall/microkernel/time/read.rs")]),
-    ("MkTimeMonotonic", &[include_str!("../../../../../src/syscall/microkernel/time/read.rs")]),
-    ("MkClockPage", &[include_str!("../../../../../src/syscall/microkernel/time/clock_page.rs")]),
-    ("MkTimeRtc", &[include_str!("../../../../../src/syscall/microkernel/time/rtc.rs")]),
-    ("MkProcStat", &[include_str!("../../../../../src/syscall/microkernel/procstat.rs")]),
-    ("MkProcOutput", &[include_str!("../../../../../src/syscall/microkernel/proc_output.rs")]),
-    ("MkProcInput", &[include_str!("../../../../../src/syscall/microkernel/proc_stdin.rs")]),
-    ("MkStdinRead", &[include_str!("../../../../../src/syscall/microkernel/proc_stdin/read.rs")]),
-    ("MkStdoutWrite", &[include_str!("../../../../../src/syscall/microkernel/stdout_write.rs")]),
-    ("MkCapsOf", &[include_str!("../../../../../src/syscall/microkernel/caps_of/mod.rs")]),
-    (
-        "MkCapCheck",
-        &[include_str!("../../../../../src/syscall/microkernel/capability/handlers.rs")],
-    ),
-    (
-        "MkForeignSpawn",
-        &[
-            include_str!("../../../../../src/process/foreign_absent.rs"),
-            include_str!("../../../../../src/process/foreign/spawn.rs"),
-        ],
-    ),
-    (
-        "MkForeignStart",
-        &[
-            include_str!("../../../../../src/process/foreign_absent.rs"),
-            include_str!("../../../../../src/process/foreign/spawn_start.rs"),
-        ],
-    ),
-    (
-        "MkForeignWait",
-        &[
-            include_str!("../../../../../src/process/foreign_absent.rs"),
-            include_str!("../../../../../src/process/foreign/wait.rs"),
-        ],
-    ),
-    (
-        "MkForeignReply",
-        &[
-            include_str!("../../../../../src/process/foreign_absent.rs"),
-            include_str!("../../../../../src/process/foreign/trap_reply.rs"),
-        ],
-    ),
-    (
-        "MkForeignContext",
-        &[
-            include_str!("../../../../../src/process/foreign_absent_query.rs"),
-            include_str!("../../../../../src/process/foreign/signal_call.rs"),
-        ],
-    ),
-    (
-        "MkForeignSignal",
-        &[
-            include_str!("../../../../../src/process/foreign_absent_query.rs"),
-            include_str!("../../../../../src/process/foreign/signal_call.rs"),
-        ],
-    ),
-    (
-        "MkForeignInterrupt",
-        &[
-            include_str!("../../../../../src/process/foreign_absent_query.rs"),
-            include_str!("../../../../../src/process/foreign/interrupt/call.rs"),
-        ],
-    ),
-    (
-        "MkPeerMap",
-        &[
-            include_str!("../../../../../src/process/foreign_absent_peer.rs"),
-            include_str!("../../../../../src/process/foreign/peer_map.rs"),
-        ],
-    ),
-    (
-        "MkPeerCopy",
-        &[
-            include_str!("../../../../../src/process/foreign_absent_peer.rs"),
-            include_str!("../../../../../src/process/foreign/peer_copy.rs"),
-        ],
-    ),
-    (
-        "MkPeerProtect",
-        &[
-            include_str!("../../../../../src/process/foreign_absent_peer.rs"),
-            include_str!("../../../../../src/process/foreign/peer_protect.rs"),
-        ],
-    ),
-    (
-        "MkPeerReadRows",
-        &[
-            include_str!("../../../../../src/process/foreign_absent_peer.rs"),
-            include_str!("../../../../../src/process/foreign/peer_rows.rs"),
-        ],
-    ),
-    (
-        "MkPeerUnpin",
-        &[
-            include_str!("../../../../../src/process/foreign_absent_peer.rs"),
-            include_str!("../../../../../src/process/foreign/peer_pin.rs"),
-        ],
-    ),
-    (
-        "MkForeignThread",
-        &[
-            include_str!("../../../../../src/process/foreign_absent.rs"),
-            include_str!("../../../../../src/process/foreign/thread.rs"),
-        ],
-    ),
-    (
-        "MkPeerTls",
-        &[
-            include_str!("../../../../../src/process/foreign_absent_peer.rs"),
-            include_str!("../../../../../src/process/foreign/peer_tls.rs"),
-        ],
-    ),
-    (
-        "MkForeignFork",
-        &[
-            include_str!("../../../../../src/process/foreign_absent.rs"),
-            include_str!("../../../../../src/process/foreign/fork.rs"),
-        ],
-    ),
-    (
-        "MkPeerUnmap",
-        &[
-            include_str!("../../../../../src/process/foreign_absent_peer.rs"),
-            include_str!("../../../../../src/process/foreign/peer_unmap.rs"),
-        ],
-    ),
-    (
-        "MkForeignExec",
-        &[
-            include_str!("../../../../../src/process/foreign_absent.rs"),
-            include_str!("../../../../../src/process/foreign/exec.rs"),
-        ],
-    ),
-    ("MkServeOne", &[include_str!("../../../../../src/syscall/microkernel/ipc/serve_one.rs")]),
-];
+/// Each call on the list with its handler file or files.
+fn handlers() -> impl Iterator<Item = &'static (&'static str, &'static [&'static str])> {
+    HANDLERS_A.iter().chain(HANDLERS_B)
+}
 
 /// What a handler names when the kernel answers by asking a capsule for the
 /// caller: the two transports and the capsule clients.
@@ -341,10 +167,10 @@ const PROXIES: &[&str] = &[
 /// bytes without a request, and is outside what this test reads.
 #[test]
 fn no_call_on_the_list_is_answered_by_a_capsule() {
-    let mut mapped: Vec<&str> = HANDLERS.iter().map(|(n, _)| *n).collect();
+    let mut mapped: Vec<&str> = handlers().map(|(n, _)| *n).collect();
     mapped.sort_unstable();
     assert_eq!(mapped, allowed(), "every call on the list has its handler mapped here");
-    for (name, files) in HANDLERS {
+    for (name, files) in handlers() {
         assert!(!files.is_empty(), "{name}");
         for src in *files {
             for proxy in PROXIES {

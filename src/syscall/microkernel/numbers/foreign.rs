@@ -33,6 +33,9 @@ pub const SYS_FOREIGN_SIGNAL: u64 = tag4(b"MFSG");
 /// Stop a guest thread that is running its own code at its next timer tick,
 /// and hand it over parked, so a signal can be delivered to it.
 pub const SYS_FOREIGN_INTERRUPT: u64 = tag4(b"MFIN");
+/// Set the thread handler of the process, mark one of its threads for it, or
+/// return from it (adr/0002-thread-redirect.md).
+pub const SYS_THREAD_REDIRECT: u64 = tag4(b"MTRD");
 /// Back a span of the address space of a guest with fresh frames.
 pub const SYS_PEER_MAP: u64 = tag4(b"MPMP");
 /// Copy bytes between the caller and a guest it supervises.

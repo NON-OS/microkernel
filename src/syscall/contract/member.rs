@@ -90,6 +90,7 @@ pub(crate) const fn member_may_call(n: N) -> bool {
             | N::MkForeignContext
             | N::MkForeignSignal
             | N::MkForeignInterrupt
+            | N::MkThreadRedirect
             | N::MkPeerMap
             | N::MkPeerCopy
             | N::MkPeerProtect

@@ -15,9 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A pass-through allocator that, for the one block a test names, keeps
-//! what the block held at the moment it was freed.
+//! what the block held at the moment it was freed, and counts each thread
+//! allocations so a test can show a path makes none.
 
 use std::alloc::{GlobalAlloc, Layout, System};
+use std::cell::Cell;
 use std::sync::atomic::{AtomicUsize, Ordering::SeqCst};
 use std::sync::Mutex;
 
@@ -29,10 +31,15 @@ static WATCHED: AtomicUsize = AtomicUsize::new(0);
 static SEEN: spin::Mutex<([u8; KEEP], usize)> = spin::Mutex::new(([0; KEEP], 0));
 static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
 
+std::thread_local! {
+    static ALLOCS: Cell<u64> = const { Cell::new(0) };
+}
+
 // SAFETY: every block comes from System and goes back to it with the
 // same layout; the watch only copies bytes out before the free.
 unsafe impl GlobalAlloc for Watching {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+        ALLOCS.with(|n| n.set(n.get() + 1));
         // SAFETY: the `alloc` request of the caller, passed to System unchanged.
         unsafe { System.alloc(layout) }
     }
@@ -63,4 +70,11 @@ pub(super) fn freed_bytes(p: *const u8, f: impl FnOnce()) -> Vec<u8> {
     WATCHED.store(0, SeqCst);
     let seen = SEEN.lock();
     seen.0[..seen.1].to_vec()
+}
+
+/// How many allocations this thread made during `f`, with its result.
+pub fn allocs_during<R>(f: impl FnOnce() -> R) -> (u64, R) {
+    let before = ALLOCS.with(Cell::get);
+    let r = f();
+    (ALLOCS.with(Cell::get) - before, r)
 }

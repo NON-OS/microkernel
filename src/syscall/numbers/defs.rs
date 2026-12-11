@@ -1,7 +1,6 @@
 // NONOS Operating System
 // Copyright (C) 2026 NONOS Contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
-
 #[repr(u64)]
 pub enum SyscallNumber {
     CryptoRandom = crate::syscall::abi::tag4(b"CRND"),
@@ -162,6 +161,7 @@ pub enum SyscallNumber {
     MkForeignContext = crate::syscall::abi::tag4(b"MFCX"),
     MkForeignSignal = crate::syscall::abi::tag4(b"MFSG"),
     MkForeignInterrupt = crate::syscall::abi::tag4(b"MFIN"),
+    MkThreadRedirect = crate::syscall::abi::tag4(b"MTRD"),
     MkPeerMap = crate::syscall::abi::tag4(b"MPMP"),
     MkPeerCopy = crate::syscall::abi::tag4(b"MPCP"),
     MkPeerProtect = crate::syscall::abi::tag4(b"MPPT"),

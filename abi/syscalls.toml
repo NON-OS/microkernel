@@ -166,6 +166,7 @@ MTSP = 0x5053544D
 MTTQ = 0x5154544D
 MTTY = 0x5954544D
 MWAT = 0x5441574D
+MTRD = 0x4452544D
 
 ARBT = 0x54425241
 ASDN = 0x4E445341
@@ -962,6 +963,12 @@ ret  = {type="i64"}
 nr   = 0x4E49464D
 caps = ["ForeignExec"]
 args = [{name="pid",type="u32",dir="in"}]
+ret  = {type="i64"}
+
+[desc.MTRD]
+nr   = 0x4452544D
+caps = ["ThreadRedirect"]
+args = [{name="op",type="u64",dir="in"},{name="arg",type="u64",dir="in"},{name="unused",type="u64",dir="in"}]
 ret  = {type="i64"}
 
 [desc.MPMP]

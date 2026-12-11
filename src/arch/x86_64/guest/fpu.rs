@@ -31,6 +31,24 @@ pub fn fpu_keep() -> Box<FpuState> {
     f
 }
 
+/// A zeroed area to keep a state in later, made where allocating may
+/// happen; None when memory is short, so the caller can refuse.
+pub fn fpu_blank() -> Option<Box<FpuState>> {
+    let layout = core::alloc::Layout::new::<FpuState>();
+    // SAFETY: FpuState has a nonzero size, so the layout is a valid request.
+    let p = unsafe { alloc::alloc::alloc_zeroed(layout) }.cast::<FpuState>();
+    // SAFETY: a non-null `p` is a block from the global allocator with
+    // FpuState layout, and all zeros is a valid FpuState (plain bytes, a
+    // clear XSAVE header), so the Box owns a valid value.
+    (!p.is_null()).then(|| unsafe { Box::from_raw(p) })
+}
+
+/// The state of the thread as it is now, into `f`: no allocation, for the timer
+/// the path of the tick.
+pub fn fpu_keep_into(f: &mut FpuState) {
+    f.save();
+}
+
 /// Make `f` the state of the thread.
 pub fn fpu_put(f: &FpuState) {
     f.restore();
@@ -39,4 +57,10 @@ pub fn fpu_put(f: &FpuState) {
 /// The unit of a handler: every register zero, FCW 0x037F, MXCSR 0x1F80.
 pub fn fpu_clean() {
     FpuState::init();
+}
+
+/// Whether `fpu_keep` saves the whole unit: always, the FXSAVE area being
+/// all of it here.
+pub fn fpu_keepable() -> bool {
+    true
 }

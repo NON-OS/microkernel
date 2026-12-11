@@ -39,6 +39,7 @@ pub(super) fn matches(nr: SyscallNumber) -> bool {
             | MkForeignContext
             | MkForeignSignal
             | MkForeignInterrupt
+            | MkThreadRedirect
             | MkPeerMap
             | MkPeerCopy
             | MkPeerProtect
