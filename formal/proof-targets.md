@@ -141,6 +141,11 @@ theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
   the space of the leaver to `NO_TABLE` where `threadLeavePost` sets it to the thread
   itself: `abs` must read `NO_TABLE` as the pid of the thread, or the
   specification changes first, reviewed.
+- Ghost state, like `created` in E5: `ipc.got` lives in the base state and
+  the kernel never stores it. Its single writer is the wait refinement
+  (`CapCoreNotifyRefinement`, which records the word a wait took); `join`
+  base (`joinBase`) resets it for the joining thread, as `threadJoinPost`
+  does, so a later reader cannot take it for kernel state.
 - `open` refines the spawn side of `create` for a process object, and
   `close` refines `exit` table half.
 
