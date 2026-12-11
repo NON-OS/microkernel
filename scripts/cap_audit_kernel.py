@@ -214,7 +214,7 @@ def key_services(root):
 
 def endpoint_owner_cite(root):
     """Where registering an endpoint refuses an owner lacking its requirement."""
-    return (_anchor(root, REGISTRY, "owner_has_required(pid, caps)") + ", " +
+    return (_anchor(root, REGISTRY, "owner_has_required(pid, owner_caps(name, caps))") + ", " +
             _anchor(root, INSTALL, "register_endpoint(params.name"))
 
 
