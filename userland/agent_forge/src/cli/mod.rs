@@ -16,7 +16,9 @@
 
 //! The `forge` command: what each word does, as functions the binary calls.
 
+mod apply;
 mod args;
+mod base;
 mod bench;
 mod bench_check;
 mod describe;
@@ -25,7 +27,9 @@ mod project;
 mod replay;
 mod run;
 
+pub use apply::apply;
 pub use args::Args;
+pub use base::read_base;
 pub use bench::bench;
 pub use bench_check::bench_check;
 pub use examples::examples;

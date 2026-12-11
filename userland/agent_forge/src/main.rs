@@ -20,13 +20,14 @@
 //! replay <run> [--events on]`: the log of the run, checked and folded. `forge
 //! bench <benchmark> <runs> --approver <key> ...`: the autonomy benchmark;
 //! `forge bench-check <benchmark> <scratch>`: that each of its projects is fair.
-//! `forge examples <runs> <out>`: the verified examples the runs gave.
+//! `forge examples <runs> <out>`: the verified examples the runs gave. `forge
+//! apply <project> <run> --repo <repo>`: the changes of a shipped run, written back.
 
 use std::path::Path;
 use std::process::ExitCode;
 
 use agent_forge::cli::{
-    bench, bench_check, config, examples, read_project, replay, run, seal_root_of, Args,
+    apply, bench, bench_check, config, examples, read_project, replay, run, seal_root_of, Args,
 };
 use agent_graph::hash::hex;
 
@@ -47,6 +48,10 @@ fn main() -> ExitCode {
         ["bench", suite, runs] => bench(&args, Path::new(suite), Path::new(runs)).map(|s| print!("{s}")),
         ["bench-check", suite, scratch] => config(&args).and_then(|c| bench_check(Path::new(suite), Path::new(scratch), &c.tools)).map(|s| print!("{s}")),
         ["examples", runs, out] => examples(Path::new(runs), Path::new(out)).map(|s| print!("{s}")),
+        ["apply", project, run] => args
+            .need("repo")
+            .and_then(|repo| apply(Path::new(project), Path::new(run), Path::new(repo)))
+            .map(|s| print!("{s}")),
         ["replay", dir] => {
             replay(Path::new(dir), args.get("events") == Some("on")).map(|s| print!("{s}"))
         }

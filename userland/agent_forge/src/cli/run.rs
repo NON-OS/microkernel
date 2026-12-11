@@ -23,6 +23,7 @@ use agent_graph::hash::{hex, unhex};
 use agent_graph::Unit;
 
 use super::args::Args;
+use super::base::read_base;
 use super::project::{read_project, seal_root_of};
 use crate::engine::{Llama, ModelFile};
 use crate::forge::{run_project, Config, Order, Outcome};
@@ -76,7 +77,8 @@ pub fn config(a: &Args) -> Result<Config, String> {
     let models = ROLES.map(|(role, default)| a.get(role).unwrap_or(default).to_string());
     let mut cfg = Config::new(models);
     cfg.testers = a.get("testers") != Some("off");
-    cfg.tools = a.get("tools").map(|t| t.split(',').map(PathBuf::from).collect()).unwrap_or_default();
+    cfg.tools =
+        a.get("tools").map(|t| t.split(',').map(PathBuf::from).collect()).unwrap_or_default();
     for (flag, unit) in
         [("attempts", Unit::Attempts), ("tokens", Unit::Tokens), ("wall", Unit::Wall)]
     {
@@ -91,6 +93,7 @@ pub fn config(a: &Args) -> Result<Config, String> {
 /// the one approval of owner, after reading them.
 pub fn run(a: &Args, project: &Path, dir: &Path) -> Result<Outcome, String> {
     let (prompt, seals) = read_project(project)?;
+    let base = read_base(project, a.get("repo").map(Path::new))?;
     let root = seal_root_of(&seals);
     let approved = a.need("approve").map(|h| unhex(h.as_bytes()))?;
     if approved != Some(root) {
@@ -104,7 +107,7 @@ pub fn run(a: &Args, project: &Path, dir: &Path) -> Result<Outcome, String> {
     let name = project.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     let cfg = config(a)?;
     let mut engine = engine(a)?;
-    let order = Order { project: &name, prompt: &prompt, seals: &seals, approver };
+    let order = Order { project: &name, prompt: &prompt, seals: &seals, approver, base: &base };
     run_project(&mut engine, &mut HostKeyring::default(), &cfg, dir, &order)
         .map_err(|e| e.to_string())
 }

@@ -56,6 +56,9 @@ pub struct Order<'a> {
     pub prompt: &'a str,
     pub seals: &'a [(String, String)],
     pub approver: [u8; 32],
+    /// The code the project starts from, if any: an existing tree the tasks
+    /// change rather than a blank one.
+    pub base: &'a Tree,
 }
 
 /// Runs an order in `dir`, which must not exist yet, asking `engine` for
@@ -67,7 +70,7 @@ pub fn run_project<E: Engine>(
     dir: &Path,
     order: &Order,
 ) -> Result<Outcome, ForgeError> {
-    let Order { project, prompt, seals, approver } = *order;
+    let Order { project, prompt, seals, approver, base } = *order;
     fs::create_dir_all(dir)?;
     let Plan { graph, text, tokens: planner_tokens, planned } =
         plan(engine, dir, cfg, project, prompt, seals)?;
@@ -77,7 +80,7 @@ pub fn run_project<E: Engine>(
     rec.emit(PROJECT, 0, Event::Sealed { root })?;
     rec.emit(PROJECT, 0, Event::Approved { root, key: approver })?;
     let agents = allow(keyring, &graph, cfg)?;
-    let mut green = Tree::default();
+    let mut green = base.clone();
     seals.iter().for_each(|(p, t)| {
         green.files.insert(p.clone(), t.clone().into_bytes());
     });

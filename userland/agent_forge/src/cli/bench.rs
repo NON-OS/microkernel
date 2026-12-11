@@ -33,6 +33,7 @@ use crate::bench::{grade, projects, summary, BenchProject, Entry};
 use crate::engine::Llama;
 use crate::forge::{run_project, Config, Order};
 use crate::purse::HostKeyring;
+use crate::tree::Tree;
 
 pub fn bench(a: &Args, suite: &Path, runs: &Path) -> Result<String, String> {
     let approver = agent_graph::hash::unhex(a.need("approver")?.as_bytes())
@@ -85,7 +86,13 @@ fn one(
     // A run left by an earlier pass is replaced whole.
     let _ = fs::remove_dir_all(dir);
     let since = Instant::now();
-    let order = Order { project: &p.name, prompt: &p.prompt, seals: &p.seals, approver };
+    let order = Order {
+        project: &p.name,
+        prompt: &p.prompt,
+        seals: &p.seals,
+        approver,
+        base: &Tree::default(),
+    };
     let outcome = run_project(llama, &mut HostKeyring::default(), cfg, dir, &order);
     let (passed, sealed) = grade(dir, &p.seals, &cfg.tools)?;
     let mut e = Entry {
