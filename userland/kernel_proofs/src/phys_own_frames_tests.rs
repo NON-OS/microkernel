@@ -34,7 +34,7 @@ fn a_running_allocator_is_not_initialized_again() {
     let refuse = init.find("ifstate.is_initialized(){returnErr(PhysAllocError::AlreadyInitialized);}").expect("init refuses");
     assert!(refuse < init.find("state.frame_start=").expect("before any field is set"));
     let heap = flat(HEAP_INIT);
-    assert!(heap.contains("ifALLOCATOR.lock().is_initialized(){returnErr(PhysAllocError::AlreadyInitialized);}"));
+    assert!(heap.contains("iflocked(|s|s.is_initialized()){returnErr(PhysAllocError::AlreadyInitialized);}"));
 }
 
 #[test]
@@ -42,7 +42,20 @@ fn its_own_frames_are_found_first_and_reserved_before_it_returns() {
     let heap = flat(HEAP_INIT);
     let found = heap.find("own_frames::own_frames(bitmap,bytes)").expect("found");
     let init = heap.find("phys_init_with_bitmap(managed_start,managed_end,bitmap,bytes)?").expect("init");
-    let kept = heap.find("forframeinown{reserve_range(&mutstate,frame,frame+PAGE_SIZEasu64);}").expect("reserved");
+    let kept = heap.find("locked(|state|{forframeinown{reserve_range(state,frame,frame+PAGE_SIZEasu64);}});").expect("reserved");
     assert!(found < init && init < kept && heap[kept..].contains("Ok(())"));
     assert!(heap.contains("Noneifcfg!(target_arch=\"x86_64\")=>returnErr(PhysAllocError::InvalidBitmapPointer)"));
+}
+
+const API: &str = include_str!("../../../src/memory/phys/allocator/api.rs");
+
+/// The lock of the allocator is a plain spin lock: a handler on a cpu that holds
+/// it, allocating, would spin for good. It is private to api.rs and taken in
+/// one place, with interrupts off for as long as it is held.
+#[test]
+fn the_allocator_lock_is_held_only_with_interrupts_off() {
+    let api = flat(API);
+    assert!(api.contains("staticALLOCATOR:Mutex<AllocatorState>") && !api.contains("pub(super)staticALLOCATOR"));
+    assert_eq!(api.matches("ALLOCATOR.lock()").count(), 1, "one taker");
+    assert!(api.contains("crate::arch::run_without_interrupts(||f(&mutALLOCATOR.lock()))"));
 }

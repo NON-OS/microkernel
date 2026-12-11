@@ -40,7 +40,7 @@ pub fn reserve_range(state: &mut AllocatorState, start: u64, end: u64) {
 
 /// Frames in `[start, end)` are never handed out.
 pub fn phys_reserve(start: u64, end: u64) {
-    reserve_range(&mut super::api::ALLOCATOR.lock(), start, end)
+    super::api::locked(|s| reserve_range(s, start, end))
 }
 
 /*
@@ -50,12 +50,12 @@ pub fn phys_reserve(start: u64, end: u64) {
  * usable regions, ordered by start.
  */
 pub fn phys_keep_usable(sorted: &[(u64, u64)]) {
-    let mut guard = super::api::ALLOCATOR.lock();
-    let state = &mut *guard;
-    if !state.is_initialized() {
-        return;
-    }
-    let (start, end) = super::managed_range(state);
-    let bytes = walk_usable(sorted, start, end, |a, b| reserve_range(state, a, b));
-    state.usable_frames = ((bytes / PAGE_SIZE_U64) as usize).min(state.frame_count);
+    super::api::locked(|state| {
+        if !state.is_initialized() {
+            return;
+        }
+        let (start, end) = super::managed_range(state);
+        let bytes = walk_usable(sorted, start, end, |a, b| reserve_range(state, a, b));
+        state.usable_frames = ((bytes / PAGE_SIZE_U64) as usize).min(state.frame_count);
+    })
 }

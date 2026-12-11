@@ -18,15 +18,15 @@ use super::super::bitmap::Bits;
 
 #[derive(Debug)]
 pub struct AllocatorState {
-    pub frame_start: u64,
+    pub(in crate::memory::phys) frame_start: u64,
     /* The bits of the bitmap: set only by init_with_bitmap, with bitmap_ptr. */
     pub(in crate::memory::phys) frame_count: usize,
     /* Frames of usable RAM in the span: the span less its holes. */
-    pub usable_frames: usize,
+    pub(in crate::memory::phys) usable_frames: usize,
     pub(in crate::memory::phys) bitmap_ptr: *mut u8,
     pub(in crate::memory::phys) bitmap_bytes: usize,
-    pub next_hint: u64,
-    pub random_seed: u64,
+    pub(in crate::memory::phys) next_hint: u64,
+    pub(in crate::memory::phys) random_seed: u64,
 }
 
 impl AllocatorState {

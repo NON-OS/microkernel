@@ -17,7 +17,7 @@ extern crate alloc;
 
 use super::super::constants::{bitmap_bytes_for_frames, BITS_PER_BYTE, PAGE_SIZE};
 use super::super::error::{PhysAllocError, PhysAllocResult};
-use super::api::{phys_init_with_bitmap, ALLOCATOR};
+use super::api::{locked, phys_init_with_bitmap};
 use super::reserve_range;
 use crate::memory::addr::PhysAddr;
 
@@ -26,7 +26,7 @@ use crate::memory::addr::PhysAddr;
 /// the frames of bitmap cannot be found; those frames and the kernel
 /// image are reserved before anything is allocated (own_frames.rs).
 pub fn phys_init(managed_start: PhysAddr, managed_end: PhysAddr) -> PhysAllocResult<()> {
-    if ALLOCATOR.lock().is_initialized() {
+    if locked(|s| s.is_initialized()) {
         return Err(PhysAllocError::AlreadyInitialized);
     }
     let size = ((managed_end.as_u64().saturating_sub(managed_start.as_u64())) as usize / PAGE_SIZE)
@@ -48,9 +48,10 @@ pub fn phys_init(managed_start: PhysAddr, managed_end: PhysAddr) -> PhysAllocRes
     // SAFETY: the leaked vector is `bytes` bytes that nothing frees and
     // nothing else names: the allocator for the life of the kernel.
     unsafe { phys_init_with_bitmap(managed_start, managed_end, bitmap, bytes)? };
-    let mut state = ALLOCATOR.lock();
-    for frame in own {
-        reserve_range(&mut state, frame, frame + PAGE_SIZE as u64);
-    }
+    locked(|state| {
+        for frame in own {
+            reserve_range(state, frame, frame + PAGE_SIZE as u64);
+        }
+    });
     Ok(())
 }
