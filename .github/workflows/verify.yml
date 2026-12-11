@@ -241,8 +241,9 @@ jobs:
           cd verification/extraction/lean
           lake exe cache get
           lake build 2>&1 | tee /tmp/extraction-build.log
-      - name: Every axiom is stated
+      - name: Every axiom is stated and in the register
         run: |
           set -euo pipefail
           if [ ! -d verification/extraction ]; then exit 0; fi
           python3 tools/ratchets/stated_axioms.py --log /tmp/extraction-build.log --root .
+          python3 tools/nonos-assumptions
