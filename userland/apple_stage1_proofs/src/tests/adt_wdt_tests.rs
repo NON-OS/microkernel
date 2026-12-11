@@ -1,0 +1,43 @@
+// NONOS Operating System (AGPL-3.0-or-later)
+//! The watchdog read from an ADT laid out as the M5 (`wdt,t8142`,
+//! `wdt,s5l8960x`, its first window 0x4000 long) and written into the
+//! the tree of kernel as `apple,wdt` with that window; one of another kind or
+//! too short a window is not written.
+
+use super::adt_dart_tests::adt_with;
+use crate::adt::Adt;
+use crate::arch::fdt::parser::Fdt;
+use crate::fixture::*;
+use crate::kernel_tree::{self, Plan};
+use crate::kernel_tree_wdt::find;
+use crate::machine;
+
+const PLAN: Plan = Plan { reserved: (0x100_0000_0000, 0x40_0000), spin_table: 0x100_0010_0000 };
+const IO: u64 = 0x2_1000_0000;
+
+fn wdt(compat: &[&str], len: u64) -> N {
+    let reg = u64s(&[0x782b_0000, len, 0x782b_c230, 4]);
+    node("wdt", vec![("compatible", strs(compat)), ("reg", reg)], vec![])
+}
+
+#[test]
+fn the_watchdog_is_handed_to_the_kernel_with_its_window() {
+    let blob = adt_with(vec![wdt(&["wdt,t8142", "wdt,s5l8960x"], 0x4000)]);
+    let adt = Adt::new(&blob).unwrap();
+    assert_eq!(find(&adt), Some((IO + 0x782b_0000, 0x4000)));
+    let m = machine::read(&adt).unwrap();
+    let (mut out, mut strings) = (vec![0u8; 16384], vec![0u8; 1024]);
+    let len = kernel_tree::write(&m, &PLAN, &mut out, &mut strings).unwrap();
+    let fdt = Fdt::from_bytes(&out[..len]).unwrap();
+    let n = fdt.nodes().flatten().find(|n| n.name.starts_with(b"watchdog@")).expect("written");
+    assert!(fdt.property(&n, b"compatible").unwrap().unwrap().compatible_matches(b"apple,wdt"));
+    assert_eq!(fdt.mmio(&n, 0).unwrap(), Some((IO + 0x782b_0000, 0x4000)));
+}
+
+#[test]
+fn a_watchdog_of_another_kind_or_too_small_a_window_is_not_written() {
+    for w in [wdt(&["wdt,t9999"], 0x4000), wdt(&["wdt,s5l8960x"], 0x1c)] {
+        let blob = adt_with(vec![w]);
+        assert_eq!(find(&Adt::new(&blob).unwrap()), None);
+    }
+}

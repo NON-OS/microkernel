@@ -6,6 +6,7 @@ mod adt_dart_iommus_tests;
 mod adt_dart_tests;
 mod adt_mtp_tests;
 mod adt_tests;
+mod adt_wdt_tests;
 mod boot_args_tests;
 mod fbcon_tests;
 mod fdt_write_tests;

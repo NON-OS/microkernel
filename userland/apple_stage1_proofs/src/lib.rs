@@ -33,6 +33,8 @@ pub mod kernel_tree;
 pub mod kernel_tree_dart;
 #[path = "../../../nonos-apple-stage1/src/kernel_tree_mtp.rs"]
 pub mod kernel_tree_mtp;
+#[path = "../../../nonos-apple-stage1/src/kernel_tree_wdt.rs"]
+pub mod kernel_tree_wdt;
 #[path = "../../../nonos-apple-stage1/src/machine.rs"]
 pub mod machine;
 #[path = "../../../nonos-apple-stage1/src/mmu.rs"]

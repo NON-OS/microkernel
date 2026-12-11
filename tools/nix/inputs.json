@@ -1279,6 +1279,7 @@
    "nonos-apple-stage1/src/kernel_tree.rs",
    "nonos-apple-stage1/src/kernel_tree_dart.rs",
    "nonos-apple-stage1/src/kernel_tree_mtp.rs",
+   "nonos-apple-stage1/src/kernel_tree_wdt.rs",
    "nonos-apple-stage1/src/machine.rs",
    "nonos-apple-stage1/src/mmu.rs",
    "nonos-apple-stage1/src/ram_map.rs",
