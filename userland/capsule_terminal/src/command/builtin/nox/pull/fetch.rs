@@ -39,7 +39,7 @@ pub use fetch_keep::get_on;
 pub use fetch_retry::get;
 pub use fetch_reuse::get_reuse;
 
-pub const MAX_FETCH: usize = 64 * 1024 * 1024;
+pub const MAX_FETCH: usize = super::framing::MAX_BODY;
 const CLOSE_WAIT: u8 = 4;
 const EMPTY_BUDGET: u32 = 64;
 const RETRIES: u32 = 3;
@@ -67,7 +67,10 @@ fn finish(raw: &[u8]) -> Result<Fetched, &'static str> {
         return Err("chunked transfer unsupported");
     }
     let body = match head.content_length {
-        Some(len) => raw.get(head.body_off..head.body_off + len).ok_or("truncated body")?,
+        Some(len) => {
+            let end = head.body_off.checked_add(len).filter(|_| len <= MAX_FETCH);
+            raw.get(head.body_off..end.ok_or("content-length too large")?).ok_or("truncated body")?
+        }
         None => &raw[head.body_off..],
     };
     decode(body, head.gzip).map(Fetched::Body).map_err(|(_, e)| e)

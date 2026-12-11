@@ -19,6 +19,10 @@ use core::ops::Range;
 
 use super::http;
 
+/// The longest body a reply may state: the most a pull reads (fetch.rs,
+/// MAX_FETCH, is this).
+pub const MAX_BODY: usize = 64 * 1024 * 1024;
+
 pub struct Framed {
     pub body: Range<usize>,
     pub gzip: bool,
@@ -38,7 +42,14 @@ pub fn frame(raw: &[u8]) -> Result<Option<Framed>, (bool, &'static str)> {
         Some(l) => l,
         None => return Err((true, "keep-alive needs content-length")),
     };
-    let end = head.body_off + len;
+    /*
+     * A length past the most a pull reads is refused, and so the end can
+     * never wrap below the start of the body: a range that ran backwards panicked
+     * the terminal at the slice (NKA-2026-129).
+     */
+    let Some(end) = head.body_off.checked_add(len).filter(|_| len <= MAX_BODY) else {
+        return Err((false, "content-length too large"));
+    };
     if raw.len() < end {
         return Ok(None);
     }

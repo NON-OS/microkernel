@@ -31,3 +31,20 @@ fn frame_rejects_missing_content_length_for_keepalive() {
         Ok(_) => panic!("expected keep-alive framing rejection"),
     }
 }
+
+/// A Content-Length whose end wraps past usize::MAX, or one past the most a
+/// pull reads, is refused, never framed as a range that runs backwards
+/// (NKA-2026-129).
+#[test]
+fn frame_refuses_a_length_that_wraps_or_passes_the_cap() {
+    let head = b"HTTP/1.1 200 OK\r\nContent-Length: ";
+    let body_off = head.len() + "\r\n\r\n".len();
+    let wraps = usize::MAX - body_off + 1;
+    for len in [wraps, wraps + 1, usize::MAX, framing::MAX_BODY + 1] {
+        let reply = [head.as_slice(), len.to_string().as_bytes(), b"\r\n\r\nabc"].concat();
+        let got = framing::frame(&reply);
+        assert!(matches!(got, Err((false, _))), "{len}: {:?}", got.map(|f| f.map(|f| f.body)));
+    }
+    let edge = [head.as_slice(), framing::MAX_BODY.to_string().as_bytes(), b"\r\n\r\n"].concat();
+    assert!(framing::frame(&edge).unwrap().is_none(), "the cap itself waits for its body");
+}
