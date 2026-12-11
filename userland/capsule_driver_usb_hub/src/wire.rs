@@ -19,7 +19,7 @@
 
 use core::sync::atomic::{AtomicU32, Ordering};
 
-use nonos_libc::mk_ipc_call;
+use nonos_libc::ipc_call;
 
 pub const HDR_LEN: usize = 20;
 const MAGIC: u32 = 0x4E58_4843;
@@ -56,7 +56,7 @@ pub fn call(port: u32, op: u16, body: &[u8], data: &mut [u8]) -> (i32, usize) {
     out[16..20].copy_from_slice(&(body.len() as u32).to_le_bytes());
     out[HDR_LEN..].copy_from_slice(body);
     let mut resp = [0u8; HDR_LEN + 4 + REPLY_MAX];
-    let n = mk_ipc_call(port as u64, out.as_ptr(), out.len(), resp.as_mut_ptr(), resp.len());
+    let n = ipc_call(port as u64, &out, &mut resp[..], 0);
     let ok = n >= (HDR_LEN + 4) as i64 && resp[0..4] == MAGIC.to_le_bytes();
     if !ok {
         return (E_IO, 0);
