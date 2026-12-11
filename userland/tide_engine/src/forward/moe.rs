@@ -70,6 +70,13 @@ pub fn apply_experts(cx: Ctx, layer: usize, x: &[f32], routes: &Routes) -> Vec<f
     let (ffn, e) = (&cx.refs.layers[layer].ffn, cx.cfg.n_embd);
     let Some(m) = cx.cfg.experts else { return vec![0.0; x.len()] };
     let rows = x.len() / e;
+    if rows == 1 {
+        let picks = &routes.picks[..routes.used];
+        let mats: Option<Vec<_>> = picks.iter().map(|p| m.of(ffn, p.0, e)).collect();
+        if let Some(out) = mats.and_then(|mats| super::moe_one::one_row(cx, x, picks, &mats)) {
+            return out;
+        }
+    }
     // Each (row, pick) expert output, filled expert by expert.
     let mut outs = vec![0f32; rows * routes.used * e];
     for expert in routes.needed() {

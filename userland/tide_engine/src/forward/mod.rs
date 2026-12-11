@@ -25,6 +25,7 @@ mod logits;
 mod matmul;
 mod mla;
 mod moe;
+mod moe_one;
 mod norm;
 mod rope;
 mod swiglu;

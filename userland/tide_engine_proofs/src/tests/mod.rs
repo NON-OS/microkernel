@@ -46,6 +46,7 @@ mod machines;
 mod memo;
 mod models;
 mod moe;
+mod moe_one;
 mod owned;
 mod prefix;
 mod predicted;
