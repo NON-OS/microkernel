@@ -145,6 +145,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
       - name: Generated tables match the Rust
         run: python3 -I formal/scripts/gen_tables.py --check
+      - name: Format 8 constants match NON-OS/STARKs at the pinned revision
+        run: |
+          set -euo pipefail
+          rev=$(grep -m1 -o 'git+https://github.com/NON-OS/STARKs.git[^#]*#[0-9a-f]*' Cargo.lock | sed 's/.*#//')
+          git init -q "$RUNNER_TEMP/starks"
+          git -C "$RUNNER_TEMP/starks" fetch -q --depth 1 https://github.com/NON-OS/STARKs.git "$rev"
+          git -C "$RUNNER_TEMP/starks" checkout -q FETCH_HEAD
+          python3 -I formal/scripts/check_format8.py "$RUNNER_TEMP/starks/spec/format8/params.txt"
       - name: Install elan
         run: |
           set -euo pipefail

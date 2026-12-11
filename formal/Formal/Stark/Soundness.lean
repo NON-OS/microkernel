@@ -35,7 +35,9 @@ Proof format 8 (NON-OS/STARKs at a612765, `spec/format8/params.txt`; caps in
 `stark8/src/stark/caps.rs`): `p` the Goldilocks prime, `k = 3`, `b = 3`,
 radix 8, `q = 54`, grinding 20 in every round, `m = 64`; at most `2^22` in
 the FRI domain, six folds, 1024 composition terms (constraints and
-boundaries), degree 16 and `2^19` rows.
+boundaries), degree 16 and `2^19` rows. `formal/scripts/check_format8.py`
+holds `format8` and `format8Caps` to that file at the revision `Cargo.lock`
+pins, in CI.
 
 - `format8_provable_100`: each round at the caps gives at least 100 bits;
   `format8_fold_120` and `format8_deep_123` give the margins of the fold and
