@@ -17,7 +17,7 @@
 extern crate alloc;
 use alloc::vec;
 
-use nonos_libc::{heap_init, mk_debug, mk_exit, HeapError};
+use nonos_libc::{heap_init, slice::bytes::debug_line, mk_exit, HeapError};
 
 use crate::viewer::flip::flip_h;
 use crate::viewer::rotate::rotate_cw;
@@ -87,7 +87,7 @@ pub fn run() -> ! {
 }
 
 fn emit(msg: &[u8]) {
-    let _ = mk_debug(msg.as_ptr(), msg.len());
+    let _ = debug_line(&msg);
 }
 
 fn exit_fail(msg: &[u8]) -> ! {
