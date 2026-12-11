@@ -30,6 +30,34 @@ python3 tools/arm_kernel_report.py --fast
 
 With no kernel built, it says so, prints `build one with: make nonos-mk-arm` and exits with status 1 (`KERNEL`, [`tools/arm_kernel_report.py:43-47`](../../tools/arm_kernel_report.py#L43-L47 "KERNEL")).
 
+### The aarch64 machine of nonos-qemu
+
+`nonos-qemu --arch aarch64` boots an ESP directory, such as
+`target/esp-aarch64`, on QEMU virt with an SMMUv3 and edk2, a virtio GPU at
+1920x1080 (or `--size`), a virtio keyboard and tablet, and the serial
+console, QMP socket and display modes of the x86_64 machine, so
+`tools/nonos-drive` steps it the same way (`tools/nonos_qemu/arm.py`). Each
+virtio device reaches memory through the SMMU, which the kernel brings into
+service and confines every device with; a virtio device without
+ACCESS_PLATFORM is refused under it. It runs under the emulator on an x86_64
+host, and natively where the host is arm64 with KVM or the hypervisor
+framework.
+
+An ESP built with the desktop capsules (`ARM_CAPSULES` naming compositor,
+wm, desktop-shell, toolkit, the virtio drivers and the apps) boots on it to
+`[INIT] Capsules spawned` with `[KSEC] 4/4 sections mapped as declared`, at
+1, 2 and 4 GiB. Its screen shows nothing of NONOS yet: edk2 drives the
+virtio GPU without a linear framebuffer, and the virtio-gpu capsule does not
+reach a scanout on aarch64.
+
+```
+python3 -m unittest tools/nonos_qemu/test_arm.py
+```
+
+That test starts the machine on an empty ESP and reads a 1920x1080 frame
+back over QMP; it skips where `qemu-system-aarch64` or edk2 for aarch64 is
+missing.
+
 ### The desktop
 
 `nonos-mk-arm-gui` builds the desktop base capsules for `aarch64-nonos-user` and a kernel with `microkernel-desktop-base` (`NONOS_USER_TARGET`, `mk/20-build.mk:1171-1182`). `nonos-mk-arm-gui-run` boots it with `ARM_GUI_QEMU_FLAGS`: a virtio GPU, keyboard, tablet and RNG, and 2048 MB ([`mk/20-build.mk:1016-1027`](../../mk/20-build.mk#L1016-L1027 "NONOS_USER_TARGET")). The kernel gets no device tree on this path either, so it uses its 512 MB default rather than the 2048 MB QEMU provides; the list at the end of this page says why. No CI job boots the desktop, and this release has not tested it.
