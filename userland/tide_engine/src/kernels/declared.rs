@@ -35,6 +35,8 @@ pub fn declare(class: CpuClass) {
     DECLARED.fetch_or(bit(class), Ordering::Relaxed);
 }
 
+// Read by the x86 and Arm class checks; a wasm32 build has none to check.
+#[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
 pub fn declared(class: CpuClass) -> bool {
     DECLARED.load(Ordering::Relaxed) & bit(class) != 0
 }

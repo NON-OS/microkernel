@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- Tide in a page: a user message, the streamed reply, and its rate. With
+     ?bench, the fixed ids run and the rate is the page title. -->
+<meta charset="utf-8">
+<title>Tide</title>
+<input id="ask" size="60" value="What is the capital of France?"> <button id="go">Ask</button>
+<pre id="out"></pre>
+<script type="module">
+import { Tide } from "./tide.js";
+const tide = await Tide.load("tide_wasm.wasm", "model.gguf");
+const out = document.getElementById("out");
+if (new URLSearchParams(location.search).has("bench")) {
+  const x = tide.x;
+  const p = x.tide_alloc(16);
+  new Uint32Array(x.memory.buffer, p, 4).set([1, 2, 3, 4]);
+  const t0 = performance.now();
+  const got = [Number(x.tide_ids(p, 4))];
+  const t1 = performance.now();
+  while (got.length < 33) got.push(Number(x.tide_next()));
+  const rate = (got.length - 1) / ((performance.now() - t1) / 1000);
+  out.textContent = got.join(" ");
+  document.title = `decode ${rate.toFixed(2)} tok/s prefill ${(t1 - t0).toFixed(0)} ms out ${got.join(" ")}`;
+} else {
+  document.getElementById("go").onclick = async () => {
+    out.textContent = "";
+    for (const piece of tide.chat(document.getElementById("ask").value)) {
+      out.textContent += piece;
+      await new Promise((r) => setTimeout(r));
+    }
+  };
+}
+</script>

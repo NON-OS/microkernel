@@ -30,6 +30,8 @@ pub enum Pre {
     Llama3,
     /// DeepSeek-V2 cascade of patterns (`pre_ds`).
     DeepSeekLlm,
+    /// Each number character alone, then the GPT-2 pattern (`pre_gpt2`).
+    SmolLm,
 }
 
 /// The words of `text`, in order; together they are the whole text.
@@ -39,12 +41,13 @@ pub fn split(text: &str, pre: Pre) -> Vec<&str> {
     let digits = match pre {
         Pre::Qwen2 => 1,
         Pre::Llama3 => 3,
-        Pre::DeepSeekLlm => {
+        Pre::DeepSeekLlm | Pre::SmolLm => {
             let chars: Vec<char> = cs.iter().map(|c| c.1).collect();
-            return crate::pre_ds::pieces(&chars)
-                .into_iter()
-                .map(|r| &text[at(r.start)..at(r.end)])
-                .collect();
+            let pieces = match pre {
+                Pre::SmolLm => crate::pre_gpt2::pieces(&chars),
+                _ => crate::pre_ds::pieces(&chars),
+            };
+            return pieces.into_iter().map(|r| &text[at(r.start)..at(r.end)]).collect();
         }
     };
     let mut out = Vec::new();

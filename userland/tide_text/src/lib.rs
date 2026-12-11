@@ -28,6 +28,7 @@ pub mod chat;
 pub mod pre;
 mod pre_ds;
 mod pre_ds_classes;
+mod pre_gpt2;
 mod special;
 mod tokenizer;
 mod unicode;

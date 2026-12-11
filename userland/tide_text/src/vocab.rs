@@ -68,6 +68,7 @@ impl Vocab {
             b"qwen2" | b"deepseek-r1-qwen" => Pre::Qwen2,
             b"llama3" | b"llama-v3" | b"llama-bpe" => Pre::Llama3,
             b"deepseek-llm" => Pre::DeepSeekLlm,
+            b"smollm" => Pre::SmolLm,
             _ => return Err(TextError::Unknown),
         };
         let texts: Vec<String> = g
@@ -85,10 +86,13 @@ impl Vocab {
         let ids: BTreeMap<String, u32> =
             texts.iter().enumerate().map(|(i, t)| (t.clone(), i as u32)).collect();
         let mut byte_ids = [None; 256];
+        // Every byte UTF-8 uses has its token, so any text can be spelt,
+        // but bytes no text in practice holds (C0 controls besides NUL and
+        // whitespace, lead bytes of planes 4 to 15), which SmolLM2 drops.
+        let spare = |b: usize| matches!(b, 1..=8 | 0x0B | 0x0C | 0x0E..=0x1F | 0xC0 | 0xC1 | 0xF1..=0xF3 | 0xF5..);
         for (b, id) in byte_ids.iter_mut().enumerate() {
             *id = ids.get(&char_of(b as u8).to_string()).copied();
-            let in_utf8 = !matches!(b, 0xC0 | 0xC1 | 0xF5..=0xFF);
-            if in_utf8 && id.is_none() {
+            if !spare(b) && id.is_none() {
                 return Err(TextError::Malformed);
             }
         }

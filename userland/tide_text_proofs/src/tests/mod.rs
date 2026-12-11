@@ -21,5 +21,6 @@ mod pre;
 mod pre_cases;
 mod pre_ds;
 mod pre_ds_cases;
+mod pre_smollm;
 mod unicode;
 mod vocab;
