@@ -16,19 +16,20 @@ provable: change it here first, with the reason, and have it reviewed again.
 over the module_crate extraction of `owner_gate.rs`, whose `Iter::any` is the
 shared definition. Axioms: propext, Classical.choice, Quot.sound.
 
-### E2. Surface slices cover the range exactly: open
+### E2. Surface slices cover the range exactly: proved
 
-- Module: a new `NonosExtraction/SurfaceCapSlicesRefinement.lean` over
-  `ModSyscallDispatchRouterSurfaceHandlersCap`.
-- Caller: the surface handlers validate a surface one usercopy range at a time.
-- Open: `Range::map` and its iteration are opaque in the extraction, so the
-  statement has no definition to unfold.
-
-```lean
--- For max ≠ 0 and base + len < 2^64: the slices, in order, are
--- (base + i * max, min max (len - i * max)) for i < ⌈len / max⌉; consecutive
--- slices abut, none is empty, none exceeds max, and their lengths sum to len.
-```
+`NonosExtraction/SurfaceCapSlicesRefinement.lean`, over
+`ModSyscallDispatchRouterSurfaceHandlersCap`. `cap::slices` maps a closure
+over `0..div_ceil(len, max)`; the surface handlers validate a surface one
+usercopy range at a time through it. `slice_spec`: on the extracted closure,
+for `i * max < len` and `base + len < 2^64`, the call never fails and returns
+`(base + i * max, min(len - i * max, max))`. `count_spec`: the extracted
+`div_ceil` is `⌈len / max⌉`. `slices_tile`: for `i < ⌈len / max⌉` each slice
+is non-empty and at most `max` long, each ends where the next begins, the
+first begins at `base`, and the lengths sum to `len`. `Range::map` is opaque
+in the extraction, so that the iterator yields the values of the closure for
+`0..n` in order is its documented semantics, a premise of the composition.
+Axioms: propext, Classical.choice, Quot.sound.
 
 ### E3. Usable RAM runs: proved
 
