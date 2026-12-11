@@ -72,9 +72,24 @@ At the commit `tools/nix/sources.txt` pins:
 
 `pp512` and `tg128` are llama.cpp prompt and decode rates.
 
+## 5. SME against dot, bit for bit
+
+    cargo build --release --manifest-path userland/tide_bench/Cargo.toml \
+      --bin tide-sme-check
+    userland/tide_bench/target/release/tide-sme-check
+
+The SME class tiled products against the dot-product class on the
+The unit of M5: Q8_0, Q4_K and Q6_K at 16, 32 and 64 activations. It ends
+`sme against dot: bit-identical` and exits 0, or names the first
+difference and exits 1. This run is the authority for the two classes'
+equality: The SME emulation of QEMU 8.2 computes a 4-way SMOPA in the wrong ZA
+rows (the probe in `userland/capsule_proof_io/src/tide_class/probe.rs`),
+so no boot cell under it can judge the tiles. Until it passes, the engine
+keeps dot ranked above SME.
+
 ## How the run is filed
 
-The output of all four steps, as text, with the macOS version
+The output of all five steps, as text, with the macOS version
 (`sw_vers`) and the repository commit the bench was built at, goes in the
 the results table as row A-11 figures: prompt and decode tokens per
 second, Tide by class, then llama.cpp CPU and Metal, with Tide best over

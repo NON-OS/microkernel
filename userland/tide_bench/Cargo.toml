@@ -88,6 +88,10 @@ path = "src/bin/tide_install.rs"
 name = "tide-tok"
 path = "src/bin/tide_tok.rs"
 
+[[bin]]
+name = "tide-sme-check"
+path = "src/bin/tide_sme_check.rs"
+
 [dependencies]
 nonos_hash = { path = "../nonos_hash" }
 tide_abi = { path = "../tide_abi" }
