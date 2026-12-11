@@ -34,6 +34,6 @@ impl Held {
 
 pub fn lookup(name: &str) -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = nonos_libc::mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);
+    let rc = nonos_libc::slice::service::service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid));
     (rc == 0).then_some(port)
 }
