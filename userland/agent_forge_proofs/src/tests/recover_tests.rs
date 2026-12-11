@@ -93,3 +93,13 @@ fn a_task_past_its_tokens_ends() {
     let last = records.last().map(|r| r.event.clone());
     assert_eq!(last, Some(Event::Exhausted { spent: Spent::Unit(Unit::Tokens) }));
 }
+
+#[test]
+fn a_retry_is_told_which_of_its_files_were_refused() {
+    let outside = format!("{BAD}FILE: lib/helper.sh\n```\ntrue\n```\n");
+    let mut engine = script(&[&outside, GOOD]);
+    let (outcome, _dir) = run(&mut engine, &config(false));
+    assert!(outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
+    let second = &engine.shown("coder")[1];
+    assert!(second.contains("outside this task's folders and were not written: lib/helper.sh"));
+}

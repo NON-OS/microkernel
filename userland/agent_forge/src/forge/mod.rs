@@ -46,7 +46,7 @@ mod told;
 mod trace;
 mod verify;
 
-pub use again::again;
+pub use again::{again, red};
 pub use audit::audit;
 pub use compose::compose;
 pub use config::Config;

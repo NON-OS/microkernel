@@ -23,11 +23,20 @@ use super::shadow::shadows;
 use crate::agents::written;
 use crate::tree::Change;
 
-/// What the next attempt is told of a red one: what it wrote, the report,
-/// and what the forge can add to it.
-pub fn red(change: &[Change], report: &str, told: Option<&str>) -> String {
+/// What the next attempt is told of a red one: what it wrote, the files it
+/// wrote outside its folders that were refused, the report, and what the
+/// forge can add to it.
+pub fn red(change: &[Change], refused: &[String], report: &str, told: Option<&str>) -> String {
     let (again, hidden) = (again(told, report), shadows(change));
-    format!("{}\nThe tests failed:\n{report}{again}{hidden}", written(change))
+    let refused = match refused.is_empty() {
+        true => String::new(),
+        false => format!(
+            "These files were outside this task's folders and were not written: {}. \
+             Write only in your folders; another task writes the rest.\n",
+            refused.join(", ")
+        ),
+    };
+    format!("{}{refused}\nThe tests failed:\n{report}{again}{hidden}", written(change))
 }
 
 /// The lines of a test report that name its errors: pytest `E` lines and

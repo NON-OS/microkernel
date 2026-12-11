@@ -93,7 +93,7 @@ pub fn attempt<E: Engine>(
         (0..w.sealed.len()).map(|s| task.proves.contains(&(s as u16))).collect();
     if !bound_green(&proves, &w.passing, &now) {
         failed.push((base, diff));
-        return rewind(w, (i, n, base), Why::Red, red(&change, &report, told));
+        return rewind(w, (i, n, base), Why::Red, red(&change, &refused, &report, told));
     }
     // Every sealed test passed; what failed, if anything, is that of the tester.
     let evidence = (!report.is_empty()).then_some(report.as_str());
