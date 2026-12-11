@@ -14,62 +14,62 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+extern crate alloc;
+use alloc::vec::Vec;
+
 use crate::boot::handoff::BootHandoffV1;
 use crate::memory::addr::PhysAddr;
 use crate::sys::serial;
 
-use super::fallback::init_fallback;
+use super::boot_frames::reserve_boot_frames;
+use super::fallback::{clipped, largest, whole_span};
 use super::low_dma::find_low_dma_region;
 use super::span::{reserve_gaps, say_managed};
 
 pub(crate) fn init_memory(handoff: &BootHandoffV1) {
     /*
-     * The allocator used to be given only the largest usable region, so a
-     * machine with its memory in several regions ran on one of them: on q35
-     * the 2 GiB below the PCI hole whatever the machine had, and a model
-     * that needed more than what was left there could not load. It now
-     * manages the span from the lowest usable frame to the highest, with
-     * every frame between regions marked in use before anything allocates.
+     * The allocator manages the span from the lowest usable frame to the
+     * highest, every frame between regions marked in use before anything
+     * allocates. When the bitmap of that span cannot be had it manages the
+     * largest usable region alone. Both come from the map of the firmware and
+     * nothing else: with no usable memory in it the kernel does not boot.
      */
-    let (mut mem_start, mut mem_end) = (u64::MAX, 0u64);
-    unsafe {
-        for (start, end) in handoff.mmap.usable_regions() {
-            let start = start.max(0x100000);
-            if end > start {
-                mem_start = mem_start.min(start);
-                mem_end = mem_end.max(end);
-            }
+    // SAFETY: the handoff is that of the loader, checked by the entry; its map is
+    // the entry array the loader left, read through the direct map.
+    let raw: Vec<(u64, u64)> = unsafe { handoff.mmap.usable_regions().collect() };
+    let usable = clipped(&raw, crate::memory::phys::MAX_PHYSICAL_MEMORY);
+    let Some(span) = whole_span(&usable) else {
+        refuse(b"[MEM] FATAL: the loader's memory map has no usable memory; not booting")
+    };
+    let managed = if manage(span) {
+        span
+    } else {
+        serial::println(b"[MEM] the whole span refused; managing the largest region");
+        match largest(&usable) {
+            Some(r) if manage(r) => r,
+            _ => refuse(b"[MEM] FATAL: the frame allocator could not start; not booting"),
         }
+    };
+    reserve_gaps(handoff);
+    if !reserve_boot_frames(handoff) {
+        refuse(b"[MEM] FATAL: the live page tables could not be read; not booting");
     }
-    if mem_end <= mem_start || mem_end - mem_start < 0x100000 {
-        mem_start = 0x100000;
-        mem_end = 0x8000_0000;
-    }
-    mem_end = mem_end.min(crate::memory::phys::MAX_PHYSICAL_MEMORY);
-    let start = PhysAddr::new(mem_start);
-    let end = PhysAddr::new(mem_end);
-    match crate::memory::phys::init(start, end) {
-        Ok(()) => {
-            reserve_gaps(handoff);
-            say_managed(mem_start, mem_end);
-        }
-        Err(_) => {
-            serial::println(b"[MEM] phys init failed, using fallback");
-            init_fallback();
-        }
-    }
-    if !crate::memory::phys::is_initialized() {
-        serial::println(b"[MEM] CRITICAL: phys not initialized");
-        init_fallback();
-    }
+    say_managed(managed.0, managed.1);
     /*
      * The low DMA pool is carved from usable memory below 4 GiB and its
      * frames are reserved, so the allocator never hands one out twice.
      */
     let (dma_base, dma_pages) = find_low_dma_region(handoff);
     crate::memory::phys::reserve(dma_base, dma_base + dma_pages as u64 * 0x1000);
-    if crate::memory::phys::is_initialized() {
-        crate::hardware::broker::dma::init_display_pool();
-        crate::hardware::broker::dma::init_low32_pool(dma_base, dma_pages);
-    }
+    crate::hardware::broker::dma::init_display_pool();
+    crate::hardware::broker::dma::init_low32_pool(dma_base, dma_pages);
+}
+
+fn manage((start, end): (u64, u64)) -> bool {
+    crate::memory::phys::init(PhysAddr::new(start), PhysAddr::new(end)).is_ok()
+}
+
+fn refuse(why: &[u8]) -> ! {
+    serial::println(why);
+    crate::arch::halt_loop()
 }

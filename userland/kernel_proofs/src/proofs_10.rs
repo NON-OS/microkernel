@@ -80,6 +80,10 @@ mod class_mask_follow_tests;
 #[path = "phys_own_frames_tests.rs"]
 mod phys_own_frames_tests;
 
+/// The boot manages only what the map calls usable and keeps its live tables.
+#[path = "boot_memory/mod.rs"]
+pub mod boot_memory;
+
 /// An MMIO access is made under the lock it was checked under.
 #[path = "mmio_hold_tests.rs"]
 mod mmio_hold_tests;

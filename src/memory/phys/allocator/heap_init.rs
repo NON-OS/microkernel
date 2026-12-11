@@ -17,8 +17,8 @@ extern crate alloc;
 
 use super::super::constants::{bitmap_bytes_for_frames, BITS_PER_BYTE, PAGE_SIZE};
 use super::super::error::{PhysAllocError, PhysAllocResult};
-use super::api::{locked, phys_init_with_bitmap};
-use super::reserve_range;
+use super::api::locked;
+use super::{init_with_bitmap, reserve_range};
 use crate::memory::addr::PhysAddr;
 
 /// Take `[managed_start, managed_end)` under management, with a bitmap
@@ -45,13 +45,18 @@ pub fn phys_init(managed_start: PhysAddr, managed_end: PhysAddr) -> PhysAllocRes
             alloc::vec::Vec::new()
         }
     };
-    // SAFETY: the leaked vector is `bytes` bytes that nothing frees and
-    // nothing else names: the allocator for the life of the kernel.
-    unsafe { phys_init_with_bitmap(managed_start, managed_end, bitmap, bytes)? };
+    /*
+     * Init and the reservation of its own frames under one hold of the
+     * lock: no allocation on another cpu or in a handler can come between
+     * and take a frame the bitmap or the image stands on.
+     */
     locked(|state| {
+        // SAFETY: the leaked vector is `bytes` bytes that nothing frees and
+        // nothing else names: the allocator for the life of the kernel.
+        unsafe { init_with_bitmap(state, managed_start, managed_end, bitmap, bytes)? };
         for frame in own {
             reserve_range(state, frame, frame + PAGE_SIZE as u64);
         }
-    });
-    Ok(())
+        Ok(())
+    })
 }

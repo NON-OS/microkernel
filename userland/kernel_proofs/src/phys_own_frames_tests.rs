@@ -37,13 +37,16 @@ fn a_running_allocator_is_not_initialized_again() {
     assert!(heap.contains("iflocked(|s|s.is_initialized()){returnErr(PhysAllocError::AlreadyInitialized);}"));
 }
 
+/// Init and the reservation of its own frames are one hold of the lock.
 #[test]
-fn its_own_frames_are_found_first_and_reserved_before_it_returns() {
+fn its_own_frames_are_found_first_and_reserved_under_the_init_lock() {
     let heap = flat(HEAP_INIT);
     let found = heap.find("own_frames::own_frames(bitmap,bytes)").expect("found");
-    let init = heap.find("phys_init_with_bitmap(managed_start,managed_end,bitmap,bytes)?").expect("init");
-    let kept = heap.find("locked(|state|{forframeinown{reserve_range(state,frame,frame+PAGE_SIZEasu64);}});").expect("reserved");
-    assert!(found < init && init < kept && heap[kept..].contains("Ok(())"));
+    let one = heap.find("locked(|state|{").expect("one hold");
+    let init = heap.find("init_with_bitmap(state,managed_start,managed_end,bitmap,bytes)?").expect("init");
+    let kept = heap.find("forframeinown{reserve_range(state,frame,frame+PAGE_SIZEasu64);}Ok(())})").expect("kept");
+    assert!(found < one && one < init && init < kept);
+    assert_eq!(heap.matches("locked(").count(), 2, "the early check and the one hold");
     assert!(heap.contains("Noneifcfg!(target_arch=\"x86_64\")=>returnErr(PhysAllocError::InvalidBitmapPointer)"));
 }
 

@@ -321,7 +321,6 @@ bare 1 src/interrupts/idt/table_irqs.rs
 bare 1 src/interrupts/idt/table_ist.rs
 bare 1 src/interrupts/idt/table_trampolines.rs
 bare 1 src/interrupts/safety/context.rs
-bare 1 src/kernel_core/init/memory/setup.rs
 bare 2 src/kernel_core/init/memory/span.rs
 bare 1 src/log/dbg_ring/emit.rs
 bare 2 src/log/dbg_ring/storage.rs

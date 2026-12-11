@@ -14,9 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+mod boot_frames;
 mod fallback;
 mod low_dma;
 mod setup;
 mod span;
+mod table_walk;
 
 pub(crate) use setup::init_memory;

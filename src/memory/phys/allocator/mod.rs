@@ -17,6 +17,7 @@ mod contiguous;
 mod init;
 mod heap_init;
 mod own_frames;
+mod own_frames_of;
 mod query;
 mod random;
 mod reserve;

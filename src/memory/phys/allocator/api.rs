@@ -17,10 +17,8 @@ use super::super::error::PhysAllocResult;
 use super::super::types::{AllocFlags, AllocatorState, Frame, ZoneStats};
 use super::{
     allocate_contiguous, allocate_frame, deallocate_frame, deallocate_frame_zeroed, free_contiguous,
-    get_zone_stats,
-    init_with_bitmap, largest_free_run, managed_range, total_memory,
+    get_zone_stats, largest_free_run, managed_range, total_memory,
 };
-use crate::memory::addr::PhysAddr;
 use spin::Mutex;
 
 static ALLOCATOR: Mutex<AllocatorState> = Mutex::new(AllocatorState::new());
@@ -31,23 +29,6 @@ static ALLOCATOR: Mutex<AllocatorState> = Mutex::new(AllocatorState::new());
 /// private to this file so none can go round it.
 pub(super) fn locked<R>(f: impl FnOnce(&mut AllocatorState) -> R) -> R {
     crate::arch::run_without_interrupts(|| f(&mut ALLOCATOR.lock()))
-}
-
-/// `init_with_bitmap` on the allocator of the kernel.
-///
-/// # Safety
-///
-/// As `init_with_bitmap`: `bitmap_ptr` is valid for reads and writes of
-/// `bitmap_bytes` bytes for the rest of the life of the kernel, and only the
-/// allocator uses them from now on.
-pub unsafe fn phys_init_with_bitmap(
-    managed_start: PhysAddr,
-    managed_end: PhysAddr,
-    bitmap_ptr: *mut u8,
-    bitmap_bytes: usize,
-) -> PhysAllocResult<()> {
-    // SAFETY: the contract of this function is that of init_with_bitmap, passed on.
-    locked(|s| unsafe { init_with_bitmap(s, managed_start, managed_end, bitmap_ptr, bitmap_bytes) })
 }
 
 pub fn phys_allocate_frame(flags: AllocFlags) -> Option<Frame> {

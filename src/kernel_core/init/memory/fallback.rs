@@ -14,19 +14,41 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::memory::addr::PhysAddr;
+//! Which span the allocator is given, read from the firmware usable
+//! regions alone. There is no guessed span: a fixed one would hand out
+//! frames the map gives to the loader stack and page tables, to ACPI, or
+//! to no RAM at all, and a machine whose map is empty does not boot.
 
-/* Fixed spans tried in turn when the map of the firmware gave nothing usable. */
-pub(super) fn init_fallback() {
-    let regions = [
-        (0x100000u64, 0x8000_0000u64),
-        (0x100000u64, 0x4000_0000u64),
-        (0x200000u64, 0x1000_0000u64),
-    ];
-    for (start, end) in regions {
-        if crate::memory::phys::init(PhysAddr::new(start), PhysAddr::new(end)).is_ok() {
-            crate::sys::serial::println(b"[MEM] fallback OK");
-            return;
+extern crate alloc;
+use alloc::vec::Vec;
+
+/// Below this the real-mode and legacy BIOS areas lie: never managed.
+pub(crate) const LOW: u64 = 0x100000;
+
+/// The usable regions clipped to `[LOW, max)`, the empty ones dropped.
+pub(crate) fn clipped(usable: &[(u64, u64)], max: u64) -> Vec<(u64, u64)> {
+    usable
+        .iter()
+        .map(|&(s, e)| (s.max(LOW), e.min(max)))
+        .filter(|&(s, e)| e > s)
+        .collect()
+}
+
+/// From the lowest usable frame to the highest; None when none is usable.
+pub(crate) fn whole_span(usable: &[(u64, u64)]) -> Option<(u64, u64)> {
+    let lo = usable.iter().map(|r| r.0).min()?;
+    let hi = usable.iter().map(|r| r.1).max()?;
+    Some((lo, hi))
+}
+
+/// The largest single usable region, tried when the whole span bitmap
+/// cannot be had; the earliest of equal ones. None when none is usable.
+pub(crate) fn largest(usable: &[(u64, u64)]) -> Option<(u64, u64)> {
+    let mut best: Option<(u64, u64)> = None;
+    for &(s, e) in usable {
+        if best.map_or(true, |(bs, be)| e - s > be - bs) {
+            best = Some((s, e));
         }
     }
+    best
 }
