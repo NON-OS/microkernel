@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-use nonos_libc::crypto_decrypt;
+use nonos_libc::decrypt_into;
 
 use crate::store::types::StoreError;
 
@@ -25,14 +25,12 @@ pub(in crate::store) fn open(
     cipher: &[u8],
     plain: &mut [u8],
 ) -> Result<usize, StoreError> {
-    let n = crypto_decrypt(
-        ALGO_CHACHA20_POLY1305,
-        key.as_ptr(),
-        nonce.as_ptr(),
-        cipher.as_ptr(),
-        cipher.len() as u64,
-        plain.as_mut_ptr(),
-    );
+    // The key and nonce must be that of exactly an AEAD: a short one would have
+    // had the kernel read past it.
+    let (Ok(key), Ok(nonce)) = (key.try_into(), nonce.try_into()) else {
+        return Err(StoreError::CryptoFailure);
+    };
+    let n = decrypt_into(ALGO_CHACHA20_POLY1305, key, nonce, cipher, plain);
     if n < 0 {
         return Err(StoreError::CryptoFailure);
     }
