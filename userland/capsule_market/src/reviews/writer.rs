@@ -27,6 +27,10 @@ use nonos_ed25519::KeyPair;
 use nonos_review::{sign, Refused, Review};
 
 pub const RECEIPT_CONTEXT: &str = "NONOS install receipt v1";
+/// The receipt is keyed by a secret drawn from the seed of the review key,
+/// so only this machine can make it, and the seed itself is never hashed
+/// beside public bytes.
+pub const RECEIPT_KEY_CONTEXT: &str = "NONOS install receipt key v1";
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum NotWritten {
@@ -35,13 +39,20 @@ pub enum NotWritten {
     NoClock,
 }
 
-pub fn receipt(key: &[u8; 32], listing: &[u8], package: &[u8; 32]) -> [u8; 32] {
-    let mut h = blake3::Hasher::new_derive_key(RECEIPT_CONTEXT);
-    h.update(key);
+pub fn receipt(seed: &[u8; 32], listing: &[u8], package: &[u8; 32]) -> [u8; 32] {
+    let key = blake3::derive_key(RECEIPT_KEY_CONTEXT, seed);
+    let mut h = blake3::Hasher::new_keyed(&key);
+    h.update(RECEIPT_CONTEXT.as_bytes());
     h.update(&(listing.len() as u64).to_le_bytes());
     h.update(listing);
     h.update(package);
     *h.finalize().as_bytes()
+}
+
+/// The time to write a review at: now, or just after the review of the
+/// same app it replaces, which every other machine asks to be later.
+pub fn time_after(now: u64, was: Option<u64>) -> u64 {
+    was.map_or(now, |was| now.max(was.saturating_add(1)))
 }
 
 /// The signed record, written at `now` in unix seconds.
@@ -59,7 +70,7 @@ pub fn written(
     let review = Review {
         stars,
         release: package,
-        receipt: receipt(&kp.public, listing, &package),
+        receipt: receipt(&kp.private, listing, &package),
         written_at: now,
         key: kp.public,
         listing: Vec::from(listing),

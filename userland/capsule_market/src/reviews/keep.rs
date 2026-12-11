@@ -37,17 +37,22 @@ use super::files::File;
 use super::pool::Pool;
 use crate::boot_index::say;
 
-pub fn save<P: Pool>(pool: &P, f: &File) {
+/// Write the pool whole to its file; false when it is not on the disk.
+pub fn save<P: Pool>(pool: &P, f: &File) -> bool {
     if !pool.loaded() {
-        return;
+        return false;
     }
     let Some(body) = reviews_body(&pool.records()) else {
-        return say(
-            &[b"[MARKET] ", f.what, b" did not fit their file; kept this boot only\n"].concat()
-        );
+        say(&[b"[MARKET] ", f.what, b" did not fit their file; kept this boot only\n"].concat());
+        return false;
     };
-    if let Err(why) = write(f.path, f.side, &body) {
-        say(&[b"[MARKET] ", f.what, b" were not written to disk: ", why.as_bytes(), b"\n"].concat());
+    match write(f.path, f.side, &body) {
+        Ok(()) => true,
+        Err(why) => {
+            let said = [b"[MARKET] ", f.what, b" were not written to disk: ", why.as_bytes()];
+            say(&[&said.concat()[..], b"\n"].concat());
+            false
+        }
     }
 }
 
@@ -103,7 +108,7 @@ pub fn restore<P: Pool>(pool: &mut P, f: &File) -> bool {
     // Written when what is held is not the file, record for record: reviews
     // that came early, records refused, or a file set aside.
     if aside || pool.records() != records {
-        save(pool, f);
+        let _ = save(pool, f);
     }
     true
 }

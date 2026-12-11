@@ -152,13 +152,23 @@ shown.
   names the release an install of it takes, the first of its listing. A
   release pinned by its chunk root alone names no package and gets no
   review.
-- The receipt of a review written here is BLAKE3 in derive-key mode,
-  context `NONOS install receipt v1`, over the review key, the length of
-  the listing id as a `u64`, the listing id and the package: this
-  machine, this app, this release. No other machine can make it.
+- The receipt of a review written here is BLAKE3 keyed with a key
+  derived (context `NONOS install receipt key v1`) from the secret seed
+  of the review key, over `NONOS install receipt v1`, the length of the
+  listing id as a `u64`, the listing id and the package: this machine,
+  this app, this release. Every input but the seed is public, so no
+  other machine can make it.
 - The machine keeps one review per app, its latest, in a space of its own
   (128 apps), so no review from another machine pushes it out; it is
-  kept in `reviews.mine.nrvs` as the other reviews are kept.
+  kept in `reviews.mine.nrvs` as the other reviews are kept. A review
+  that replaces one is written at least a second after it, as every
+  reader asks. A review the disk does not take is not kept: the answer
+  is `EIO` (-5), and nothing is written before the kept reviews are read
+  back (`ESTALE`).
+- A kept key file that is not 32 bytes is set aside to `review.key.bad`
+  before a new key is made, never written over; a new key that did not
+  reach the disk is taken back, so no review is signed by a key the next
+  boot does not have.
 - `OP_GET_REVIEWS` answers `u16 mine` and then the records as section 5
   lays them out: the first `mine` were written here.
 

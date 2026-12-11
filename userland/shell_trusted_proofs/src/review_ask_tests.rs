@@ -105,11 +105,12 @@ fn the_prompt_and_the_toasts_say_what_happens_in_words() {
     assert_eq!(toast(Some(0)), "Posted the review of community.hello");
     let cases = [
         (-61, "the app is not installed here, or names no release"),
-        (-116, "the clock or the review key of this machine is not ready"),
+        (-116, "the clock, the review key or the reviews of this machine are not ready"),
+        (-5, "the disk of this machine did not keep it"),
         (-22, "the market refused the words or the stars"),
         (-90, "this machine keeps reviews of 128 apps already"),
         (-1, "the market takes reviews only from this desktop"),
-        (-5, "status -5"),
+        (-7, "status -7"),
     ];
     for (status, why) in cases {
         assert_eq!(toast(Some(status)), format!("Review not posted: {why}"));

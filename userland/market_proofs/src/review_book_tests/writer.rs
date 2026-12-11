@@ -21,7 +21,7 @@
 use nonos_review::{read, Refused};
 
 use super::fixture::key;
-use crate::reviews_writer::{receipt, written, NotWritten};
+use crate::reviews_writer::{receipt, time_after, written, NotWritten};
 
 const PKG: [u8; 32] = [7; 32];
 
@@ -32,12 +32,31 @@ fn a_review_written_here_reads_back_as_written() {
     let r = read(&b.expect("written")).expect("a review");
     assert_eq!((r.stars, r.release, r.key), (4, PKG, kp.public));
     assert_eq!((r.written_at, &r.text[..]), (1_796_990_000, "Fast.\nLocal."));
-    assert_eq!(r.receipt, receipt(&kp.public, b"community.notes", &PKG));
+    assert_eq!(r.receipt, receipt(&kp.private, b"community.notes", &PKG));
 }
 
 #[test]
-fn the_receipt_names_the_key_the_app_and_the_release() {
-    let (a, b) = (key(1).public, key(2).public);
+fn no_one_makes_the_receipt_from_what_a_review_shows() {
+    let kp = key(1);
+    let b = written(&kp, (b"community.notes", PKG), 4, b"ok", 1_796_990_000).expect("written");
+    let r = read(&b).expect("a review");
+    for public in [r.key, r.release, r.receipt] {
+        assert_ne!(r.receipt, receipt(&public, b"community.notes", &PKG), "{public:?}");
+    }
+}
+
+#[test]
+fn a_review_replacing_one_is_written_later_than_it() {
+    assert_eq!(time_after(500, None), 500);
+    assert_eq!(time_after(500, Some(400)), 500);
+    assert_eq!(time_after(500, Some(500)), 501, "the same second");
+    assert_eq!(time_after(500, Some(900)), 901, "a clock stepped back");
+    assert_eq!(time_after(500, Some(u64::MAX)), u64::MAX, "no wrap; the reader refuses it");
+}
+
+#[test]
+fn the_receipt_names_the_machine_the_app_and_the_release() {
+    let (a, b) = (key(1).private, key(2).private);
     let base = receipt(&a, b"community.notes", &PKG);
     assert_ne!(base, receipt(&b, b"community.notes", &PKG), "another machine");
     assert_ne!(base, receipt(&a, b"community.other", &PKG), "another app");
