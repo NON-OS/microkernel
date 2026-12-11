@@ -65,8 +65,22 @@ recovery words. The keys stay in the capsule (`shield_pool_wallet`) until
 logs of the pool to the head over Tor, each node of the list tried in turn
 (`src/ops/pool_node.rs`), and answers the block read to, the transfers and
 waiting payments seen, and one `held` line per asset
-(`asset|spendable|pending|notes`). `OP_POOL_STATE` (22) answers at once with
-what the last open or sync left, or `open=0`.
+(`asset|spendable|pending|notes|unit`). `OP_POOL_STATE` (22) answers at once
+with what the last open or sync left, or `open=0`.
+
+`OP_POOL_DEPOSIT` (23) is a job that asks the pool for the unit of the
+asset and answers the calls of a public payment into a note of the account:
+for a token the approval of exactly the cost and then `pay`, with the cost
+and the 0.3% fee inside it. `OP_POOL_SPEND` (24) is a job that plans a
+private payment, an insert of pending notes or a withdrawal on the view,
+proves it, and keeps the one call that settles it: `settle` on the pool
+from the sender named, or, for an operation, `handleOps` on the ERC-4337
+EntryPoint, which pays the sender back out of the note. The keys are held
+only while the transfer is planned and its call written; a lock during the
+proof ends the job with no call (`src/ops/pool_spend.rs`). `OP_POOL_CALL`
+(25) hands the calldata of a kept call to the window in pieces of 6,000
+bytes. The capsule signs and sends nothing on this path: the account of the
+wallet sends the calls, and any account can.
 
 | Status | Meaning |
 |---|---|

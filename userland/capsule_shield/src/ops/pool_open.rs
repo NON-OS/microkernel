@@ -19,7 +19,6 @@
 use shield_pool_wallet::{Pool, Session};
 use shield_wire::unhex;
 
-use super::pool_session::{remember, SESSION};
 use super::{refuse, Answer};
 
 /// Fields: the chain id, the 0x address of the pool, the block of its
@@ -38,9 +37,7 @@ pub fn pool_open(f: &[&str]) -> Answer {
     }
     let session = Session::open(words, Pool { chain_id, address }, deployed)
         .map_err(|stop| stop.to_string())?;
-    let v = remember(&session, false)?;
-    *SESSION.lock().map_err(|_| String::from("the shield is busy"))? = Some(session);
-    Ok(v)
+    super::pool_session::open(session)
 }
 
 #[cfg(test)]

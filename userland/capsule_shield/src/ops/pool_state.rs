@@ -34,7 +34,10 @@ pub(super) fn values(session: &Session, read: bool) -> Result<Values, String> {
             .put("transfers", &view.tree().count().to_string())
             .put("waiting", &view.waiting().len().to_string());
         for h in session.held() {
-            let line = format!("{}|{}|{}|{}", hex(&h.asset), h.spendable, h.pending, h.notes);
+            let unit =
+                super::pool_units::known(&h.asset).map(|u| u.to_string()).unwrap_or_default();
+            let line =
+                format!("{}|{}|{}|{}|{unit}", hex(&h.asset), h.spendable, h.pending, h.notes);
             v.put("held", &line);
         }
     }

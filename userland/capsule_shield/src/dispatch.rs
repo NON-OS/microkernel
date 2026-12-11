@@ -35,6 +35,9 @@ pub(crate) fn dispatch(op: u16, body: &str) -> (i32, String) {
         OP_POOL_OPEN => now(opening(f, ops::pool_open)()),
         OP_POOL_STATE => now(ops::pool_state()),
         OP_POOL_SYNC => job("pool sync", ops::pool_sync),
+        OP_POOL_DEPOSIT => job("pool deposit", move || ops::pool_deposit(&borrowed(&f))),
+        OP_POOL_SPEND => job("pool prove", move || ops::pool_spend(&borrowed(&f))),
+        OP_POOL_CALL => now(ops::pool_call(&fields)),
         OP_RESULT => answer(STATUS_OK, &jobs::result()),
         OP_CANCEL => now(ops::cancel()),
         OP_FRESH_ADDRESS if fields.first() == Some(&FRESH_ONCE) => {

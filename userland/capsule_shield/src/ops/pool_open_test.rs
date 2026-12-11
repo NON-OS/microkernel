@@ -27,6 +27,7 @@ const POOL: &str = "0x7070707070707070707070707070707070707070";
 // One test: the open account is one for the whole service.
 #[test]
 fn an_account_opens_on_a_pool_answers_its_state_and_closes_at_lock() {
+    let _gate = super::super::pool_session::GATE.lock().unwrap_or_else(|e| e.into_inner());
     let closed = pool_state().expect("a state");
     assert_eq!(closed.text().trim_end(), "open=0");
 
