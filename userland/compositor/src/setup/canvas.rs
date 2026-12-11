@@ -25,7 +25,7 @@
 //! it, shrunk when presented (canvas_floor). Otherwise the canvas is the
 //! screen, unless output 0 is magnified.
 
-use nonos_libc::mk_mmap;
+use nonos_libc::slice::service::mmap_fresh;
 
 use super::canvas_floor::{backing, floor_canvas};
 use super::canvas_scale::scale_for_panel;
@@ -59,7 +59,7 @@ pub fn fit_canvas(ctx: &mut Context) {
     };
     let Some((stride, byte_len)) = backing(width, height) else { return };
     let Ok(size) = usize::try_from(byte_len) else { return };
-    let va = mk_mmap(core::ptr::null_mut(), size, PROT_READ_WRITE, MAP_PRIVATE_ANON, -1, 0);
+    let va = mmap_fresh(size, (PROT_READ_WRITE) as u32).unwrap_or_else(|e| e as *mut u8);
     // A refused map answers a negative errno, never null (sys_mmap).
     if (va as isize) <= 0 {
         return;

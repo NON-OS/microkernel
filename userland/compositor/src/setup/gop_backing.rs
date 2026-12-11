@@ -18,7 +18,7 @@
 //! an anonymous mapping of its own, registered as a surface and attached
 //! back so the present path of the kernel resolves it.
 
-use nonos_libc::{mk_mmap, slice::into::surface_attach_into, slice::surface::surface_register, nonos_display_dimensions};
+use nonos_libc::{slice::service::mmap_fresh, slice::into::surface_attach_into, slice::surface::surface_register, nonos_display_dimensions};
 use nonos_libc::{SurfaceDescriptor, SURFACE_FORMAT_ARGB8888};
 
 use crate::state::Primary;
@@ -40,7 +40,7 @@ pub fn display_dimensions() -> Result<(u32, u32), &'static str> {
 // base_va, which the present path resolves; a heap allocation never would.
 fn alloc_backing(byte_len: u64) -> Result<u64, &'static str> {
     let size = usize::try_from(byte_len).map_err(|_| "gop: backing too large")?;
-    let ptr = mk_mmap(core::ptr::null_mut(), size, PROT_READ_WRITE, MAP_PRIVATE_ANON, -1, 0);
+    let ptr = mmap_fresh(size, (PROT_READ_WRITE) as u32).unwrap_or_else(|e| e as *mut u8);
     // A refused map answers a negative errno, never null (sys_mmap).
     if (ptr as isize) <= 0 {
         return Err("gop: backing mmap failed");

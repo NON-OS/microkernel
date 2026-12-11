@@ -22,7 +22,7 @@
 //! from DISPLAY_INFO as after a resize. A canvas that cannot be mapped
 //! leaves the outputs mirrored.
 
-use nonos_libc::mk_mmap;
+use nonos_libc::slice::service::mmap_fresh;
 
 use super::canvas_scale::scale_for;
 use crate::display::layout_rule::plan;
@@ -62,7 +62,7 @@ pub fn fit(ctx: &mut Context) {
     let stride = p.size.0 * 4;
     let len = stride as u64 * p.size.1 as u64;
     let Ok(size) = usize::try_from(len) else { return };
-    let va = mk_mmap(core::ptr::null_mut(), size, PROT_READ_WRITE, MAP_PRIVATE_ANON, -1, 0);
+    let va = mmap_fresh(size, (PROT_READ_WRITE) as u32).unwrap_or_else(|e| e as *mut u8);
     // A refused map answers a negative errno, never null (sys_mmap).
     if (va as isize) <= 0 {
         return;
