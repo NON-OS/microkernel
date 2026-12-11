@@ -35,8 +35,34 @@ namespace NonosExtraction.SchedulerTaskTypesAffinity
 theorem the_cpuaffinity_any_wrapper_is_its_method :
     cpuaffinity_any = process.scheduler.task.types.affinity.CpuAffinity.any := rfl
 
+/-! ### What `any` allows -/
+
+/-- `CpuAffinity::any` allows exactly the CPUs `0` to `15`, in order: the loop
+    pushes `cpu` while it is below sixteen. -/
+theorem any_allows_cpus_below_16 :
+    process.scheduler.task.types.affinity.CpuAffinity.any ⦃ a =>
+      a.allowed_cpus.val.map (·.val) = List.range 16 ⦄ := by
+  unfold process.scheduler.task.types.affinity.CpuAffinity.any
+  have hl : process.scheduler.task.types.affinity.CpuAffinity.any_loop
+      (alloc.vec.Vec.new Std.U32) 0#u32 ⦃ v => v.val.map (·.val) = List.range 16 ⦄ := by
+    unfold process.scheduler.task.types.affinity.CpuAffinity.any_loop
+    apply loop.spec_decr_nat (measure := fun s => 16 - s.2.val)
+      (inv := fun s => s.2.val ≤ 16 ∧ s.1.val.map (·.val) = List.range s.2.val)
+    · rintro ⟨v, c⟩ ⟨hc, hv⟩
+      simp only at hc hv
+      unfold process.scheduler.task.types.affinity.CpuAffinity.any_loop.body
+      split
+      · have hlen : v.val.length < Usize.max := by
+          have := congrArg List.length hv; simp at this; scalar_tac
+        step*
+        refine ⟨by scalar_tac, ?_, by scalar_tac⟩
+        simp_all [List.range_succ]
+    · simp
+  step*
+
 /-! ### Axiom profile -/
 
 #print axioms NonosExtraction.SchedulerTaskTypesAffinity.the_cpuaffinity_any_wrapper_is_its_method
+#print axioms NonosExtraction.SchedulerTaskTypesAffinity.any_allows_cpus_below_16
 
 end NonosExtraction.SchedulerTaskTypesAffinity

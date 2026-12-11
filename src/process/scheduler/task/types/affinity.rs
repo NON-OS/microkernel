@@ -23,7 +23,13 @@ pub struct CpuAffinity {
 
 impl CpuAffinity {
     pub fn any() -> Self {
-        Self { allowed_cpus: (0..16).collect() }
+        let mut allowed_cpus = alloc::vec::Vec::new();
+        let mut cpu = 0;
+        while cpu < 16 {
+            allowed_cpus.push(cpu);
+            cpu += 1;
+        }
+        Self { allowed_cpus }
     }
 
     pub fn new(cpus: alloc::vec::Vec<u32>) -> Self {

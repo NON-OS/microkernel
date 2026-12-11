@@ -36533,6 +36533,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.SchedulerTaskTypesAffinity.any_allows_cpus_below_16",
+  "file": "NonosExtraction/SchedulerTaskTypesAffinityRefinement.lean",
+  "area": "Scheduler",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.SchedulerTaskTypesAffinity.the_cpuaffinity_any_wrapper_is_its_method",
   "file": "NonosExtraction/SchedulerTaskTypesAffinityRefinement.lean",
   "area": "Scheduler",
@@ -36540,12 +36553,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.collect"
+   "Quot.sound"
   ],
-  "externals": [
-   "core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.collect"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {
