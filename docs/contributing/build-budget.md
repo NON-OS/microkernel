@@ -51,6 +51,11 @@ The store must be a directory no other user can write to, not under
 `/tmp`; nix refuses a store below a world-writable directory. A new
 directory is a clean store, so the store of the host is never collected.
 
+On a host without Actions, run it from a fresh clone, since the incremental
+phase touches the checkout, and give each night a new store directory so the
+clean phase starts empty. The files of an old store are read-only:
+`chmod -R u+w` before `rm -r` frees it, about 30 GB per night kept.
+
 ## Where the time goes
 
 Every capsule is a nix derivation of its own (`tools/nix/capsules.nix`),

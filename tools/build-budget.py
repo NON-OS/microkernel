@@ -17,7 +17,7 @@
 """tools/build-budget.py: the small-machine build budget, tools/nonos_build_budget
 run from a checkout. `tools/build-budget.py run --out r.json --set store=DIR
 --set checkout=.` measures the clean, warm and incremental development image
-as 4 CPUs with 8 GiB; `check r.json` holds a record to the limits."""
+on 8 CPUs with 8 GiB; `check r.json` holds a record to the limits."""
 
 import os
 import sys
