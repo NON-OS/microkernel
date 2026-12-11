@@ -87,7 +87,7 @@ profile = "hardened"
 loader = "standard"
 ```
 
-When a feature the kernel tests by name pulls back something the profile takes out, the flake still evaluates, but the kernel refuses to build and says which features are tangled and that the profile builds only with `install = false` (`blocked`, [`tools/nix/config.nix:359-363`](../../tools/nix/config.nix#L359-L363 "blocked"), `refuse`, [`tools/nix/image.nix:101-111`](../../tools/nix/image.nix#L101-L111 "refuse")).
+When a feature the kernel tests by name pulls back something the profile takes out, the flake still evaluates, but the kernel refuses to build and says which features are tangled and that the profile builds only with `install = false` (`blocked`, [`tools/nix/config.nix:366-370`](../../tools/nix/config.nix#L366-L370 "blocked"), `refuse`, [`tools/nix/image.nix:101-111`](../../tools/nix/image.nix#L101-L111 "refuse")).
 
 The `kernel-profile-<profile>` checks type-check the kernel with exactly each profile features (`profileChecks`, [`tools/nix/checks.nix:234-258`](../../tools/nix/checks.nix#L234-L258 "profileChecks")), and the build receipt reads the kernel bytes to confirm that no capsule a profile takes out is inside it (`enforcement`, `tools/nonos-receipt:103-126`).
 

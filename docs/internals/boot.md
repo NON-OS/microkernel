@@ -66,7 +66,7 @@ src/boot/
 | Item | Where | What it does |
 |---|---|---|
 | `handle_oom` | [`src/entry/oom.rs:28`](../../src/entry/oom.rs#L28 "handle_oom") | The alloc-error handler: dumps the memory map and surface accounting, then halts. |
-| wired as `#[alloc_error_handler]` | [`src/lib.rs:80-81`](../../src/lib.rs#L80-L81 "handle_oom") | The crate global allocation-failure handler calls `entry::handle_oom`. |
+| wired as `#[alloc_error_handler]` | [`src/lib.rs:77-78`](../../src/lib.rs#L77-L78 "handle_oom") | The crate global allocation-failure handler calls `entry::handle_oom`. |
 | `vga_fallback` | [`src/entry/fallback.rs:17`](../../src/entry/fallback.rs#L17 "vga_fallback") | Writes to the VGA buffer and halts when there is no usable framebuffer. |
 | `log_security_status` | [`src/entry/security.rs:17`](../../src/entry/security.rs#L17 "log_security_status") | Logs the secure-boot of the boot and signature status. |
 | `apply_boot_seed` | [`src/entry/security.rs:36`](../../src/entry/security.rs#L36 "apply_boot_seed") | Applies the loader RNG seed, from `init_core_systems`, before the baseline draws. |
@@ -75,7 +75,7 @@ src/boot/
 
 ## Wiring
 
-- **Called by:** the `_start` trampoline (through `kernel_entry`), the global alloc handler ([`src/lib.rs:79`](../../src/lib.rs#L79 "alloc_error_handler")), and every panic.
+- **Called by:** the `_start` trampoline (through `kernel_entry`), the global alloc handler ([`src/lib.rs:76`](../../src/lib.rs#L76 "alloc_error_handler")), and every panic.
 - **Calls into:** [kernel_core](kernel-core.md) (hands it the `KernelHandoff`, and `microkernel_main` calls `boot::stop` on a refusal), [crypto](crypto.md) (the RNG seed), [memory](memory.md) and the surface registry (the OOM report), and `src/sys/` serial for output.
 
 ## See also

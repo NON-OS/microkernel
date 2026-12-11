@@ -49,7 +49,7 @@ Every process has a **class mask** fixed at creation:
 class_mask(child) = verified_set(child) ∩ class_mask(creator) ∩ CEILING
 ```
 
-where `verified_set` is what the verifier approved from the manifest ([migration/spawn-gate.md](migration/spawn-gate.md)) and `CEILING` is baked into the kernel image. The kernel refuses, at transfer time, any capability whose class is not in the class mask of the receiver: in `Copy` to another table, in a transfer over IPC, and in creation. This one check is the kernel whole enforcement of the ceiling, and it is monotone: no operation increases a class mask.
+where `verified_set` is what the verifier approved from the manifest ([migration/spawn-gate.md](migration/spawn-gate.md)) and `CEILING` is baked into the kernel image. The kernel refuses, at transfer time, any capability whose class is not in the class mask of the receiver: in `Copy` to another table, in a transfer over IPC, and in creation. This one check is the whole enforcement of the ceiling in the kernel, and it is monotone: no operation increases a class mask.
 
 ## Object kinds
 
@@ -59,7 +59,7 @@ where `verified_set` is what the verifier approved from the manifest ([migration
 | **AddressSpace** | A page-table tree, an ASID and PCID; frames come from the page-table pool | `Map`, `Unmap`, `Protect`, `Copy` (into it), `Start` | `memory/paging` address spaces, `process/address_space/lifecycle` |
 | **Thread** | Registers, FPU state, priority, a fault endpoint, an optional syscall-redirect endpoint | `ReadRegs`, `WriteRegs`, `Resume`, `Suspend`, `SetPriority` up to the maximum of the caller itself | TIDs and thread groups, the foreign trap and context calls ([`src/process/foreign/trap.rs:28`](../../src/process/foreign/trap.rs#L28 "redirect"), `src/process/foreign/signal_call.rs`) |
 | **Endpoint** | A synchronous rendezvous: a sender blocks until a receiver takes its message, a call creates a one-shot reply capability | `Send`, `Receive`, `Grant` (may carry capabilities) | Named inboxes and the correlation table ([`src/ipc/nonos_channel/message.rs:29`](../../src/ipc/nonos_channel/message.rs#L29 "IpcMessage"), [`src/syscall/microkernel/ipc/call/sys_ipc_call.rs:33`](../../src/syscall/microkernel/ipc/call/sys_ipc_call.rs#L33 "sys_ipc_call")) |
-| **Notification** | A 64-bit word of pending bits; signal ORs bits in, wait takes and clears them | `Signal`, `Wait` | IRQ wait slots (`src/hardware/broker/irq/slots.rs:34-38`), futex-style wakeups between processes |
+| **Notification** | A 64-bit word of pending bits; signal ORs bits in, wait takes and clears them | `Signal`, `Wait` | IRQ wait slots ([`src/hardware/broker/irq/slots/table.rs:24-31`](../../src/hardware/broker/irq/slots/table.rs#L24-L31 "IrqSlot")), futex-style wakeups between processes |
 | **MemoryObject** | A list of frames that can be mapped into several address spaces and given to IOMMU domains; may be sealed read-only | `Map`, `MapWrite`, `Seal`, `Read`, `DmaMap` | The surface registry (`kernel_core/surface_registry`), DMA buffers (`hardware/broker/dma`), the frame of the clock page, boot package frames |
 | **IrqHandler** | One interrupt source bound to a Notification bit, with ack | `Bind`, `Ack` | `MkIrqBind`, `MkIrqWait`, `MkIrqAck` |
 | **IommuDomain** | One translation context; devices attach, MemoryObjects map at IOVAs | `Attach`, `Map`, `Unmap` | `hardware/broker/confine` per-holder domains (`src/hardware/broker/confine/capsule.rs:46`) |

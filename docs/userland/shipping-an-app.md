@@ -70,7 +70,7 @@ For hello it finds a use of each of the five required bits, marks Debug as diagn
 
 ## 2. The include line and the catalogues
 
-hello is built because `mk/20-build.mk` includes its declaration, between `capsule_linux` and `capsule_gui_demo` ([`mk/20-build.mk:731`](../../mk/20-build.mk#L731 "capsule_hello"), `capsule_hello`). Without the line nothing builds, signs or enrolls the capsule. With it the template gives the capsule its make targets, among them `nonos-mk-<slug>`, which builds the ELF, and `nonos-mk-<slug>-sign` ([`nonos-mk/capsule.mk:223-225`](../../nonos-mk/capsule.mk#L223-L225 "NONOS_CAPSULE_RULES"), `NONOS_CAPSULE_RULES`).
+hello is built because `mk/20-build.mk` includes its declaration, between `capsule_linux` and `capsule_gui_demo` ([`mk/20-build.mk:733`](../../mk/20-build.mk#L733 "capsule_hello"), `capsule_hello`). Without the line nothing builds, signs or enrolls the capsule. With it the template gives the capsule its make targets, among them `nonos-mk-<slug>`, which builds the ELF, and `nonos-mk-<slug>-sign` ([`nonos-mk/capsule.mk:223-225`](../../nonos-mk/capsule.mk#L223-L225 "NONOS_CAPSULE_RULES"), `NONOS_CAPSULE_RULES`).
 
 Then regenerate two committed files:
 
@@ -168,7 +168,7 @@ make dev-boot
 
 Not tested in this release.
 
-With the row from step 6 in place, open the Launchpad in the running image, type part of the app label and press `Enter`. The search keeps every tile whose label holds what you typed, in any case ([`userland/capsule_desktop_shell/src/render/launchpad/view.rs:12-22`](../../userland/capsule_desktop_shell/src/render/launchpad/view.rs#L12-L22 "matches"), `matches`), and `Enter` starts the first one left ([`userland/capsule_desktop_shell/src/server/handlers/launchpad.rs:70-75`](../../userland/capsule_desktop_shell/src/server/handlers/launchpad.rs#L70-L75 "launch_first"), `launch_first`). In the Terminal, `log APP-HELLO` prints the kernel console lines that name the word, for a machine with no serial port ([`userland/capsule_terminal/src/command/builtin/log.rs:18-21`](../../userland/capsule_terminal/src/command/builtin/log.rs#L18-L21 "mk_log_tail"), `mk_log_tail`).
+With the row from step 6 in place, open the Launchpad in the running image, type part of the app label and press `Enter`. The search keeps every tile whose label holds what you typed, in any case ([`userland/capsule_desktop_shell/src/render/launchpad/view.rs:12-22`](../../userland/capsule_desktop_shell/src/render/launchpad/view.rs#L12-L22 "matches"), `matches`), and `Enter` starts the selected tile, or the first one left when none is selected ([`userland/capsule_desktop_shell/src/server/handlers/launchpad.rs:70-77`](../../userland/capsule_desktop_shell/src/server/handlers/launchpad.rs#L70-L77 "launch_selected"), `launch_selected`). In the Terminal, `log APP-HELLO` prints the kernel console lines that name the word, for a machine with no serial port ([`userland/capsule_terminal/src/command/builtin/log.rs:18-21`](../../userland/capsule_terminal/src/command/builtin/log.rs#L18-L21 "mk_log_tail"), `mk_log_tail`).
 
 To check the spawn without a window, run the same image headless and wait for the boot line:
 

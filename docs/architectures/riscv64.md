@@ -82,7 +82,7 @@ As written, the boot would go like this:
 
 `linker_riscv64.ld` places the image at `0x80200000`, above the 2 MB its comment leaves to the SBI firmware, in three `PT_LOAD` segments, and sets the global pointer for gp-relative addressing (`PHDRS`, `linker_riscv64.ld:9-36`). It defines the `__kernel_text_start` to `__kernel_bss_end` pairs the other two scripts define, which the boot tables and the kernel W^X check read. `userland/riscv64-nonos-user.json` builds capsules for `generic-rv64` with the M, A, F, D and C extensions in its `features` and the `lp64d` ABI ([`userland/riscv64-nonos-user.json:21-23`](../../userland/riscv64-nonos-user.json#L21-L23 "lp64d")).
 
-Seven extraction crates lower small riscv64 functions to Lean, among them `riscv64_boot_hart_id_store`, `riscv64_cpu_caps_query`, `riscv64_cpu_extensions_query` and `riscv64_sbi_extensions_extension` ([`verification/extraction/crates.json:3049-3104`](../../verification/extraction/crates.json#L3049-L3104 "riscv64_sbi_extensions_extension")), each with a refinement module in `verification/extraction/lean/NonosExtraction/`. They reason about those functions in Lean; they do not make the port build.
+Seven extraction crates lower small riscv64 functions to Lean, among them `riscv64_boot_hart_id_store`, `riscv64_cpu_caps_query`, `riscv64_cpu_extensions_query` and `riscv64_sbi_extensions_extension` ([`verification/extraction/crates.json:3037-3092`](../../verification/extraction/crates.json#L3037-L3092 "riscv64_sbi_extensions_extension")), each with a refinement module in `verification/extraction/lean/NonosExtraction/`. They reason about those functions in Lean; they do not make the port build.
 
 ## What the shared code answers on riscv64
 

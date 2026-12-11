@@ -4,7 +4,7 @@ This section maps the kernel source tree itself: one page for each top-level mod
 
 Every file and line this section names is read from the current source. When a page and the code disagree, the code is what runs; line numbers drift as the tree changes, so each anchor names the function or type as well, which is what to search for if the line has moved.
 
-NONOS is a `no_std` Rust microkernel. The crate root is `src/lib.rs`, which is where the 26 top-level modules below are declared ([`src/lib.rs:83-108`](../../src/lib.rs#L83-L108 "arch")). x86_64 is the only release target: any other architecture is refused at compile time unless the `nonos-arch-preview` feature is set (`src/lib.rs:30-34`).
+NONOS is a `no_std` Rust microkernel. The crate root is `src/lib.rs`, which is where the 26 top-level modules below are declared ([`src/lib.rs:80-105`](../../src/lib.rs#L80-L105 "arch")). x86_64 is the only release target: any other architecture is refused at compile time unless the `nonos-arch-preview` feature is set (`src/lib.rs:30-34`).
 
 ## The tree in one diagram
 

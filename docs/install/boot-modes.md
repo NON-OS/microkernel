@@ -131,7 +131,7 @@ The menu has no development entry, on purpose. A loader built with the developme
   - Looking for F12: `check_dev_key_held`, [`nonos-bootloader/src/menu/dev_check.rs:20-41`](../../nonos-bootloader/src/menu/dev_check.rs#L20-L41 "check_dev_key_held").
   - The F12 override and its description: `dev_override`, [`nonos-bootloader/src/entry/dev.rs:23-38`](../../nonos-bootloader/src/entry/dev.rs#L23-L38 "dev_override"), and `description`, [`nonos-bootloader/src/menu/types/mode.rs:41-44`](../../nonos-bootloader/src/menu/types/mode.rs#L41-L44 "description").
   - A Development boot past the floor: `Floor::Held`, [`nonos-bootloader/src/menu/types/mode.rs:41-51`](../../nonos-bootloader/src/menu/types/mode.rs#L41-L51 "description").
-  - The release seal: `args.release`, `tools/nonos_seal/__main__.py:119-120`.
+  - The release seal: `args.release`, [`tools/nonos_seal/__main__.py:50-51`](../../tools/nonos_seal/__main__.py#L50-L51 "release").
 
 ## The loader entry handlers
 
