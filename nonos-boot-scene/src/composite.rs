@@ -19,17 +19,11 @@
 //! in 16 bit lanes so one multiply blends all three.
 
 use alloc::vec;
+use alloc::vec::Vec;
 
 use crate::lanes::{axis, lerp, sat, NONE};
+pub use crate::place::Place;
 use crate::tile::{Tile, COVER};
-
-/// Where the tile lands: its top left in frame pixels, and tile pixels per
-/// frame pixel.
-pub struct Place {
-    pub x0: f32,
-    pub y0: f32,
-    pub scale: f32,
-}
 
 pub fn composite(
     px: &mut [u32],
@@ -54,6 +48,11 @@ pub fn composite(
     let (mut upper, mut lower) = (vec![0u64; span], vec![0u64; span]);
     let (mut ucover, mut lcover) = (vec![0u8; span], vec![0u8; span]);
     let mut cached = usize::MAX;
+    let sq = |v: f32| (v * v * 0.55 * 4096.0) as u32;
+    let vcol: Vec<u32> = (0..w).map(|x| sq(((x as f32 + 0.5) / w as f32 - 0.5) * 1.6)).collect();
+    let vrow: Vec<u32> = (0..h).map(|y| sq((y as f32 + 0.5) / h as f32 - 0.5)).collect();
+    let root: [u32; 257] =
+        core::array::from_fn(|i| (crate::math::sqrt(i as f32 / 256.0) * 256.0) as u32);
     let across = |out: &mut [u64], cov: &mut [u8], j: usize| {
         let j = j.min(ts - 1);
         for (k, x) in (xa..xb).enumerate() {
@@ -102,8 +101,12 @@ pub fn composite(
                 wide[x] = sat(lerp(wide[x], 0, cv + (cv >> 7)) + m);
             }
         }
+        /* The lens vignette: 1 less 0.55 of the squared distance from the
+        centre, as a column and a row table; in display bytes, its root. */
+        let vy = vrow[y];
         let out = &mut px[y * stride..y * stride + w as usize];
-        for (o, &c) in out.iter_mut().zip(&wide) {
+        for ((o, &c), &vx) in out.iter_mut().zip(&wide).zip(&vcol) {
+            let c = lerp(0, c, root[((4096 - vx - vy) >> 4) as usize]);
             *o = 0xFF00_0000
                 | ((c >> 16) & 0xFF_0000) as u32
                 | ((c >> 8) & 0xFF00) as u32
