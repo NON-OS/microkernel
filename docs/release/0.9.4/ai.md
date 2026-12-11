@@ -41,6 +41,22 @@ the AMX of llama.cpp build, the file mapped and its weights not repacked
 | B-20 | no hand-written tide source file over 125 lines; a generated Unicode table may be longer | engine | built |
 | B-21 | the tile path fuzzed with any kind, row and activation length, its inputs ending at a guard page (`tile_rows`): no read past them | engine | built |
 
+## Small machines
+
+Every class Tide serves fits the machine it is chosen on, with no GPU: the
+classes, their floors and their members are `CLASSES` in
+`userland/tide_engine/src/tiers/table.rs`, the models are pinned by
+SHA-256 in [MODELS.md](../../../userland/tide_engine/MODELS.md), and
+`tiers::choose` in `userland/tide_engine/src/tiers/choose.rs` picks the set
+from the free memory `capsule_tide` reads (`userland/capsule_tide/src/memory.rs`).
+
+| Row | Gate | Area | Status |
+|---|---|---|---|
+| B-S1 | the smallest class, 4g: x86-64 with AVX2, 2 cores, 4 GB RAM, no GPU; Tide serves it when at least 1,700 MiB is free. Held: coder-1.5b, qwen2.5-coder-1.5b-instruct-q4_k_m.gguf, 1,117,320,768 bytes, SHA-256 cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046, for 4 agents (3 resident, 64 MiB of KV each). Gate: booted in a 4 GB, 2-vCPU guest, the heap peak under 1,700 MiB and decode tokens per second recorded beside llama.cpp on the same guest | engine | open |
+| B-S2 | the 8g class: 4 cores, 8 GB RAM, no GPU, at least 5,632 MiB free. Held: coder-7b, two parts of 3,993,201,376 and 689,872,288 bytes (SHA-256 89f120544682078148c5a86117de9af3a65c339111262f2d3ff01d80d48b14be and 0183b3c850cfa96c31082c3af0123115300d3f62798c4448fa8f57bd0eac05e0); streamed in a 384 MiB window: the planner r1-qwen-7b, 4,683,073,248 bytes (SHA-256 78272d8d32084548bd450394a560eb2d70de8232ab96a725769b1f9171235c1c); 8 agents. Gate: booted in an 8 GB, 4-vCPU guest, the heap peak under 5,632 MiB and tokens per second recorded per member | engine | open |
+| B-S3 | the model set chosen by free memory: `tiers::choose(free_mib)` takes the largest class whose floor the free memory reaches and checks that every held model, window and KV cache fits, the reserve included; under 1,700 MiB free it refuses (`TooSmall`) and loads nothing, never paging. Host proof: `tide_engine_proofs` `tiers.rs` (each machine class gets its set, each fits the memory it is chosen at) and `tiers_refused.rs` (`choose(1699)` and `choose(0)` refused). Booted proof: a 3 GB guest refuses and a 4 GB guest serves 4g | engine | built |
+| B-S4 | the browser model: SmolLM2-135M-Instruct Q4_K_M, 105,454,432 bytes, SHA-256 2e8040ceae7815abe0dcb3540b9995eaa1fa0d2ca9e797d0a635ae4433c68c2d, run by `userland/tide_wasm` in a browser tab on any machine; `check.sh` gives the native scalar tokens from the simd128 and the threaded module | engine | built |
+
 ## The records
 
 Each published beside llama.cpp on the same machine, with a recorded run and
@@ -61,7 +77,7 @@ read past the page cache of the host (`cache=none`, O_DIRECT):
 
 | Field | Value |
 |---|---|
-| Commit | pending 009 (on or after a later change) |
+| Commit | pending 009 |
 | Image sha256 | pending 009 |
 | Machine | pending 009 (CPU model, cores, RAM, drive) |
 | NONOS command | `python3 tools/nonos-tide-ladder.py --image <image> --models <dir> --smp 8 --r4 --out target/tide-ladder-r4` |
