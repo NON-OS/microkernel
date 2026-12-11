@@ -40,7 +40,13 @@ class RustDrive(unittest.TestCase):
                  "/sysroot", "--rt", str(rt / "nonos_rt.o")],
             ])
             build, pack = commands[2:]
-            self.assertEqual(build[:3], ["cargo", "build", "--release"])
+            packer = tree.resolve() / "tools/nonos-drive-pack"
+            self.assertEqual(build, [
+                "nix", "develop", "--command", "cargo", "build", "--release",
+                "--manifest-path", str(packer / "Cargo.toml"),
+                "--target-dir", str(packer / "target"),
+            ])
+            self.assertEqual(pack[0], str(packer / "target/release/nonos-drive-pack"))
             self.assertEqual(pack[1:3], ["/sysroot", str(tree.resolve() / "target/dev/pkg-rust.img")])
             keys = [pack[i + 1] for i, w in enumerate(pack) if w.startswith("--sign-")]
             self.assertEqual(len(keys), 2)

@@ -44,12 +44,14 @@ def commands(tree: Path, sysroot: str, label: str, extra=()):
         if tree not in key.resolve().parents:
             raise SystemExit(f"{key}: a key outside the copy; the drive is signed with the copy's alone")
     startup = tree / RUST_STARTUP
+    packer = tree / PACKER
     return [
         ["nix", "build", ".#nonos-rt", "--out-link", str(startup)],
         ["nix", "develop", "--command", "python3", "-m", "tools.nonos_rust_sysroot",
          sysroot, "--rt", str(startup / "nonos_rt.o")],
-        ["cargo", "build", "--release", "--manifest-path", f"{PACKER}/Cargo.toml"],
-        [str(tree / PACKER / "target/release/nonos-drive-pack"), sysroot, str(tree / IMAGE),
+        ["nix", "develop", "--command", "cargo", "build", "--release",
+         "--manifest-path", str(packer / "Cargo.toml"), "--target-dir", str(packer / "target")],
+        [str(packer / "target/release/nonos-drive-pack"), sysroot, str(tree / IMAGE),
          "--label", label[:32], "--serial", "1",
          "--sign-ed25519", str(ed), "--sign-mldsa65", str(ml), *extra],
     ]
