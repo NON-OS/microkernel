@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_input_event_drain, InputEvent};
+use nonos_libc::slice::surface::input_event_drain;
+use nonos_libc::InputEvent;
 
 // Kernel ring batch drain. The kernel surface registry MPSC ring is
 // the single ingress: driver capsules call mk_input_event_post, this
@@ -25,7 +26,7 @@ use nonos_libc::{mk_input_event_drain, InputEvent};
 pub const MAX_BATCH: usize = 32;
 
 pub fn drain_batch(scratch: &mut [InputEvent; MAX_BATCH]) -> usize {
-    let rc = mk_input_event_drain(scratch.as_mut_ptr(), MAX_BATCH as u64);
+    let rc = input_event_drain(&mut scratch[..]);
     if rc <= 0 {
         return 0;
     }

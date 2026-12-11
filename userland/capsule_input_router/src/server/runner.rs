@@ -16,7 +16,8 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_input_event_wait, mk_uptime_ms, InputEvent};
+use nonos_libc::slice::into::input_event_wait_into;
+use nonos_libc::{mk_uptime_ms, InputEvent};
 
 use crate::clients::compositor;
 use crate::protocol::{HDR_LEN, IPC_PAYLOAD_MAX};
@@ -71,7 +72,7 @@ pub fn run() -> ! {
         tell_auto_lock(&mut ctx);
         if n == 0 {
             crate::route::settle_hover(&mut ctx);
-            let _ = mk_input_event_wait(last_seq, INPUT_WAIT_MS, &mut last_seq);
+            let _ = input_event_wait_into(last_seq, INPUT_WAIT_MS, &mut last_seq);
         }
     }
 }
