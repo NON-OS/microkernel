@@ -18,6 +18,7 @@ mod fixture;
 mod fuzz_tests;
 mod image_bind_tests;
 mod kat_tests;
+mod layout_tests;
 mod root_tests;
 mod tamper_tests;
 mod tree_tests;
