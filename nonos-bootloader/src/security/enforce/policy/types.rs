@@ -25,19 +25,15 @@ impl SecurityPolicy {
     pub fn from_build() -> Self {
         #[cfg(feature = "hardened")]
         {
-            return SecurityPolicy::Hardened;
+            SecurityPolicy::Hardened
         }
         #[cfg(all(feature = "standard", not(feature = "hardened")))]
         {
-            return SecurityPolicy::Standard;
+            SecurityPolicy::Standard
         }
-        #[cfg(all(
-            feature = "dev-mode",
-            not(feature = "standard"),
-            not(feature = "hardened")
-        ))]
+        #[cfg(all(feature = "dev-mode", not(feature = "standard"), not(feature = "hardened")))]
         {
-            return SecurityPolicy::Development;
+            SecurityPolicy::Development
         }
         #[cfg(not(any(feature = "standard", feature = "hardened", feature = "dev-mode")))]
         {

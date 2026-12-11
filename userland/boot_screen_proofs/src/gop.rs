@@ -31,4 +31,5 @@ pub mod state;
 
 pub use draw::{clear_screen, draw_rect, fill_rect, hline, put_pixel, vline};
 pub use read::get_pixel;
+pub use refusal_word::mask_bits;
 pub use state::{get_dimensions, get_stride, is_initialized};

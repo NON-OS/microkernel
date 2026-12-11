@@ -30,7 +30,7 @@ use super::text::metrics;
 pub fn draw_emblem(s: &Scene, progress: u32, color: u32, lit: bool) {
     let (x, y, w, h) = s.frame;
     if progress > 0 {
-        draw_frame(x, y, w, h, w * 20 / 100, (s.u / 3).max(2), color, progress);
+        draw_frame(s.frame, w * 20 / 100, (s.u / 3).max(2), color, progress);
     }
     if progress >= 1000 {
         let (c, glow) = if lit { (color, 190) } else { (TEXT_3, 0) };

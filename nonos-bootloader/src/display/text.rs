@@ -25,6 +25,12 @@ pub struct Text {
     len: usize,
 }
 
+impl Default for Text {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Text {
     pub const fn new() -> Self {
         Self { buf: [0u8; TEXT_LEN], len: 0 }

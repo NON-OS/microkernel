@@ -26,7 +26,6 @@ use crate::display::ink::{metrics, scene, Scene, Style};
 pub(super) struct Layout {
     pub s: Scene,
     pub u: u32,
-    pub frame: (u32, u32, u32, u32),
     pub col_x: u32,
     pub col_w: u32,
     pub list_y: u32,
@@ -57,7 +56,6 @@ pub(super) fn layout() -> Layout {
     Layout {
         s,
         u,
-        frame: s.frame,
         col_x: s.col_x,
         col_w: s.col_w,
         list_y,

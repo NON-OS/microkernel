@@ -51,7 +51,7 @@ pub fn glyph(f: &Face, code: u8) -> Option<Glyph> {
 pub fn coverage(g: &Glyph, x: u32, y: u32) -> u32 {
     let i = (y * g.w + x) as usize;
     let b = ATLAS.get(g.data + i / 2).copied().unwrap_or(0) as u32;
-    if i % 2 == 0 {
+    if i.is_multiple_of(2) {
         b >> 4
     } else {
         b & 15

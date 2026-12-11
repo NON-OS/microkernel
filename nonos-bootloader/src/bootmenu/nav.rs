@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[derive(Clone, Copy)]
-pub(super) enum Nav {
+/// Navigation actions decoded from the boot menu input.
+pub enum Nav {
     Up,
     Down,
     First,
