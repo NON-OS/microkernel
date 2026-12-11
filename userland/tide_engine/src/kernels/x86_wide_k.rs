@@ -57,28 +57,6 @@ pub(super) fn load512_i8(a: &[i8]) -> __m512i {
     unsafe { _mm512_loadu_si512(a.as_ptr().cast()) }
 }
 
-/// How many blocks ahead `ahead` asks for. A decoding step reads every
-/// weight once, and one thread does not keep enough loads in flight to
-/// read at the rate of the memory on its own; twelve blocks, measured, cover
-/// the latency of the memory of this host, rows running on into the next.
-pub(super) const AHEAD: usize = 12;
-
-/// Asks for every cache line of the block `AHEAD` past the one at `w`, a
-/// byte every 64 through it: the last line asked for reaches at least 63
-/// bytes short of the end of the block, which the first line of the next block
-/// covers. The weights of a row are so on their way from memory while this
-/// block computes. A prefetch past
-/// the weights' end reads nothing it is not given.
-#[target_feature(enable = "avx512f,avx512bw,avx2,f16c")]
-pub(super) fn ahead(w: &[u8]) {
-    for far in (AHEAD * w.len()..(AHEAD + 1) * w.len()).step_by(64) {
-        // SAFETY: a prefetch is a hint: it neither faults nor reads into
-        // the program, whatever the address; wrapping_add makes no claim
-        // the address is in the slice.
-        unsafe { _mm_prefetch::<_MM_HINT_T0>(w.as_ptr().wrapping_add(far).cast()) };
-    }
-}
-
 /// The four steps of a block summed as a tree, so no step waits on the one
 /// before it.
 #[target_feature(enable = "avx512f,avx512bw,avx2,f16c")]
@@ -93,7 +71,7 @@ pub(super) fn tree(s: [__m512i; 4]) -> __m512i {
 /// shifted down under a mask, so no step shuffles across lanes.
 #[target_feature(enable = "avx512f,avx512bw,avx2,f16c")]
 fn q4_k_isums(w: &[u8], a: &[i8], bsums: &[i16]) -> (i32, i32) {
-    ahead(w);
+    super::x86::ahead(w);
     let (sc, mn) = q4_k::scales_mins(&w[4..16]);
     // SAFETY: `sc` is eight readable bytes, as the 64-bit load reads.
     let eight = unsafe { _mm_loadl_epi64(sc.as_ptr().cast()) };

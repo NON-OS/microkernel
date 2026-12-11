@@ -55,12 +55,18 @@ fn q8_0_simd(row: &[u8], d: &[f32], qs: &[i8]) -> f32 {
 
 #[target_feature(enable = "avx2")]
 fn q4_k_simd(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
-    fold_q4_k!(row, d, qs, bsums, |w, a, s| q4_k_isums(w, a, s))
+    fold_q4_k!(row, d, qs, bsums, |w, a, s| {
+        super::x86::ahead(w);
+        q4_k_isums(w, a, s)
+    })
 }
 
 #[target_feature(enable = "avx2")]
 fn q6_k_simd(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
-    fold_q6_k!(row, d, qs, bsums, |w, a, s| q6_k_isum(w, a, s))
+    fold_q6_k!(row, d, qs, bsums, |w, a, s| {
+        super::x86::ahead(w);
+        q6_k_isum(w, a, s)
+    })
 }
 
 // The table below is handed out only by `kernels`, after CPUID says AVX2 is

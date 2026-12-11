@@ -95,3 +95,25 @@ pub fn widen(h: &[u16], out: &mut [f32]) {
         *o = crate::quant::f16_to_f32(*h);
     }
 }
+
+/// How many blocks ahead `ahead` asks for. A decoding step reads every
+/// weight once, and one thread does not keep enough loads in flight to
+/// read at the rate of the memory on its own; twelve blocks, measured, cover
+/// the latency of the memory of this host, rows running on into the next.
+const AHEAD: usize = 12;
+
+/// Asks for every cache line of the block `AHEAD` past the one at `w`, a
+/// byte every 64 through it: the last line asked for reaches at least 63
+/// bytes short of the end of the block, which the first line of the next block
+/// covers. The weights of a row are so on their way from memory while this
+/// block computes. A prefetch past the weights' end reads nothing it is
+/// not given. Every x86-64 CPU has the prefetch instruction.
+#[inline(always)]
+pub(super) fn ahead(w: &[u8]) {
+    for far in (AHEAD * w.len()..(AHEAD + 1) * w.len()).step_by(64) {
+        // SAFETY: a prefetch is a hint: it neither faults nor reads into
+        // the program, whatever the address; wrapping_add makes no claim
+        // the address is in the slice.
+        unsafe { _mm_prefetch::<_MM_HINT_T0>(w.as_ptr().wrapping_add(far).cast()) };
+    }
+}
