@@ -30,18 +30,18 @@ use super::headline::headline;
 use super::metrics::metrics;
 
 /// At most this many lines of the sentence: a reason a person must act on
-/// is read whole, not cut at the pane's edge.
+/// is read whole, not cut at the edge of the pane.
 const SENTENCE_LINES: usize = 3;
 
-/// A sentence line's step, the air after the sentence and after the gates,
+/// The step of a sentence line, the air after the sentence and after the gates,
 /// and how far a one-line notice drops what follows, in logical pixels.
 const LINE: u32 = 22;
 const AFTER_SENTENCE: u32 = 8;
 const AFTER_GATES: u32 = 14;
 const NOTICE_DROP: u32 = 26;
 
-/// Paints from `span`'s top, no gate row below its bottom, and returns the
-/// y to carry on from. `room` is the pane's width for text.
+/// Paints from `span` top, no gate row below its bottom, and returns the
+/// y to carry on from. `room` is the width of the pane for text.
 pub fn paint(fb: &mut PaintBuffer, state: &State, left: u32, room: u32, span: (i32, i32)) -> i32 {
     let (mut top, bottom) = span;
     let Some(listing) = state.current() else { return top };
@@ -61,7 +61,8 @@ pub fn paint(fb: &mut PaintBuffer, state: &State, left: u32, room: u32, span: (i
              * Where the gates end, not a guess at their height: a guess once
              * put the measurement on top of the last gate.
              */
-            top = gates::paint(fb, (left, room), (top, bottom), &r) + drop(AFTER_GATES);
+            top = gates::paint(fb, (left, room), (top, bottom), (&r, listing.known.vouched))
+                + drop(AFTER_GATES);
         }
         /*
          * Asked and not answered, or the market went quiet before this one
@@ -80,7 +81,7 @@ pub fn paint(fb: &mut PaintBuffer, state: &State, left: u32, room: u32, span: (i
     top
 }
 
-/// The role a tone of the store's words is painted in.
+/// The role a tone of the words of the store is painted in.
 pub(super) fn ink(tone: Tone) -> Opaque {
     let r = roles();
     match tone {

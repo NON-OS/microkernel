@@ -36,12 +36,13 @@ const INSTALLED_DROP: u32 = 24;
 /// Paints and returns the y just below the last gate, drawing no row below
 /// `bottom`. The verdict itself is the sentence above and the card
 /// button, so it is not repeated here. Each gate is one line in the text
-/// column `left` and `room` describe, in the colour of its verdict.
+/// column `left` and `room` describe, in the colour of its verdict. A
+/// release vouched for on this machine says so on the gates its trust met.
 pub fn paint(
     fb: &mut PaintBuffer,
     (left, room): (u32, u32),
     span: (i32, i32),
-    r: &Readiness,
+    (r, vouched): (&Readiness, bool),
 ) -> i32 {
     let ((mut top, bottom), m, look) = (span, metrics(), roles());
     if Verdict::of(r) == Verdict::Installed {
@@ -55,7 +56,7 @@ pub fn paint(
     for i in rows {
         let pass = r.gates[i];
         let ink = if pass { look.ok } else { look.danger };
-        let line = text::truncate(as_str(said(i, pass, r.bond)), room, m.small_px);
+        let line = text::truncate(as_str(said(i, pass, r.bond, vouched)), room, m.small_px);
         let y = text::centre_top(top.max(0) as u32, row_h, m.small_px);
         text::left(fb, left, y, &line, ink, m.small_px);
         top += row_h as i32;

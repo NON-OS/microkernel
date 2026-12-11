@@ -73,5 +73,6 @@ mod tier_fit;
 mod tone;
 mod ui;
 mod verdict;
+mod vouched;
 
 pub use app::Store;

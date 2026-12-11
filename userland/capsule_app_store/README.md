@@ -5,6 +5,9 @@ market capsule serves on `market.index`, filtered into NONOS, Linux and Communit
 selected listing shows its publisher, release, and each install gate as a sentence, passing or
 failing. It is for a desktop user browsing what can be installed. It holds no install or payment
 logic of its own: it displays the answers of the market and asks the kernel to queue an install.
+A release that names `this machine` as its validator (a local listing of a developer key the
+person trusted) reads `Published and signed on this machine` on the catalogue gate and `You
+trusted this developer key on this machine` on the validation gate, not the operator sentences.
 
 ## Role
 

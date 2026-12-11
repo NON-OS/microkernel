@@ -49,7 +49,8 @@ impl State {
         }
         if selected && !l.known.judged {
             let release = market::get_release(port, market::next_id(), &l.id);
-            l.known.release = kept(release, &mut silent);
+            l.known.vouched = matches!(release, Ok((_, true)));
+            l.known.release = kept(release.map(|(r, _)| r), &mut silent);
             l.known.price = kept(market::get_price(port, market::next_id(), &l.id), &mut silent);
         }
         if selected {

@@ -16,7 +16,9 @@
 
 //! Each install gate as a sentence, both when it passes and when it fails,
 //! short enough for one gate row of the detail pane. The bond row says what
-//! the market read of the bond, or that it has not read one yet.
+//! the market read of the bond, or that it has not read one yet. A release
+//! vouched for on this machine passes the catalogue and validation gates on
+//! the trust of the person, and its rows say so rather than name the operator.
 
 use nonos_market_proto::BondCode;
 
@@ -50,9 +52,21 @@ pub const FAILED: [&[u8]; 10] = [
     b"Its shown price contradicts what it sells",
 ];
 
+/// What a passing gate says in place of its `PASSED` sentence when the
+/// release names this machine as its validator, by gate.
+pub const VOUCHED: [(usize, &[u8]); 2] = [
+    (0, b"Published and signed on this machine"),
+    (3, b"You trusted this developer key on this machine"),
+];
+
 /// The sentence on a gate row. The bond row reads its code, so a bond not
-/// read yet says so rather than reading as a failure.
-pub fn said(gate: usize, pass: bool, bond: BondCode) -> &'static [u8] {
+/// read yet says so rather than reading as a failure. `vouched` is whether
+/// the release shown names this machine as its validator.
+pub fn said(gate: usize, pass: bool, bond: BondCode, vouched: bool) -> &'static [u8] {
+    let local = VOUCHED.iter().find(|(g, _)| pass && vouched && *g == gate);
+    if let Some((_, words)) = local {
+        return words;
+    }
     let words = if pass { PASSED } else { FAILED };
     match gate {
         BOND_GATE => bond_said(bond),

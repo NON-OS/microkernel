@@ -26,7 +26,7 @@ use crate::store::ui::metrics::metrics;
 use crate::store::verdict::BOND_GATE;
 
 fn words(gate: usize, pass: bool, bond: BondCode) -> &'static str {
-    core::str::from_utf8(said(gate, pass, bond)).unwrap()
+    core::str::from_utf8(said(gate, pass, bond, false)).unwrap()
 }
 
 #[test]
