@@ -14,12 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One page of a PCI function's memory BAR, mapped uncached into the kernel
-//! for the length of one closure and unmapped after it: the broker's read of
-//! a virtio device's ACCESS_PLATFORM bit before the device is confined
+//! One page of the memory BAR of a PCI function, mapped uncached into the kernel
+//! for the length of one closure and unmapped after it: the broker read of
+//! the ACCESS_PLATFORM bit of a virtio device before the device is confined
 //! (hardware/broker/confine/virtio.rs, K5). The device mapping lives here,
-//! in the PCI driver, as map_ecam_bus's does, so the broker's gate on kernel
-//! device mappings finds them in the driver tree.
+//! in the PCI driver, as the extended config window mapping of
+//! config/extended.rs does, so the broker gate on kernel device mappings
+//! finds them in the driver tree.
 
 use crate::memory::addr::PhysAddr;
 use crate::memory::mmio::{map_device_memory, unmap_mmio};

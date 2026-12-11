@@ -2,16 +2,6 @@ src/arch/x86_64/acpi/data/acpi_data_methods.rs:40 irq_to_gsi
 src/arch/x86_64/acpi/data/acpi_data_methods.rs:44 find_numa_node
 src/arch/x86_64/acpi/devices/i2c/enumerate.rs:56 find_touchpads
 src/arch/x86_64/acpi/devices/i2c/enumerate.rs:60 find_touchscreens
-src/arch/x86_64/acpi/devices/irq.rs:22 irq_to_gsi
-src/arch/x86_64/acpi/devices/irq.rs:31 is_irq_level_triggered
-src/arch/x86_64/acpi/devices/irq.rs:40 is_irq_active_low
-src/arch/x86_64/acpi/devices/pci/enumerate.rs:31 enumerate_pci_devices
-src/arch/x86_64/acpi/devices/pci/raw.rs:27 enumerate_pci_raw
-src/arch/x86_64/acpi/parser/other/dmar_source_store.rs:63 ioapic_unit_source
-src/arch/x86_64/acpi/parser/other/dmar_source_store.rs:68 hpet_source
-src/arch/x86_64/acpi/power_query.rs:23 is_sleep_state_supported
-src/arch/x86_64/acpi/power_query.rs:36 current_profile
-src/arch/x86_64/acpi/power_sleep.rs:25 enter_sleep_state
 src/arch/x86_64/acpi/tables/sdt/header.rs:37 signature_bytes
 src/arch/x86_64/acpi/tables/sdt/header.rs:60 data_length
 src/arch/x86_64/boot/cpu_ops/control_regs_cr4.rs:37 read_cr8
@@ -169,6 +159,7 @@ src/drivers/pci/capabilities/helpers.rs:116 has_ats_capability
 src/drivers/pci/capabilities/helpers.rs:96 has_aer_capability
 src/drivers/pci/config/bridge.rs:71 memory_window
 src/drivers/pci/config/config_space.rs:124 set_bar
+src/drivers/pci/config/config_space.rs:156 is_multifunction
 src/drivers/pci/config/config_space.rs:31 from_bdf
 src/drivers/pci/manager/global.rs:102 count_devices
 src/drivers/pci/manager/global.rs:106 get_pci_stats
