@@ -5057,6 +5057,22 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.close_loop_back",
+  "file": "NonosExtraction/CloseBackRefinement.lean",
+  "area": "Close",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "externals": [
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.close_loop_spec",
   "file": "NonosExtraction/CapCoreCloseLoopRefinement.lean",
   "area": "Cap",
