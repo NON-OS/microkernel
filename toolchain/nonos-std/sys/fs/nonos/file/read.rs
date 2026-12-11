@@ -19,24 +19,30 @@
 
 use super::File;
 use crate::io::{self, BorrowedCursor, IoSliceMut};
-use crate::sys::fs::nonos::transport::{BODY_OFF, OP_READ, call, getpid};
+use crate::sys::fs::nonos::transport::{call, getpid, BODY_OFF, OP_READ};
 use crate::vec::Vec;
 
+const MAX_READ: usize = 65_536;
+
 impl File {
+    /// Read up to one VFS payload and refuse a reply larger than requested.
     pub fn read(&self, buf: &mut [u8]) -> io::Result<usize> {
         if buf.is_empty() {
             return Ok(0);
         }
-        let want = buf.len().min(65536) as u32;
+        let want = buf.len().min(MAX_READ);
         let mut body = Vec::with_capacity(12);
         body.extend_from_slice(&getpid().to_le_bytes());
         body.extend_from_slice(&self.fd.to_le_bytes());
-        body.extend_from_slice(&want.to_le_bytes());
-        let rx = call(self.port, OP_READ, &body, 65536)?;
-        let data = &rx[BODY_OFF..];
-        let n = data.len().min(buf.len());
-        buf[..n].copy_from_slice(&data[..n]);
-        Ok(n)
+        body.extend_from_slice(&(want as u32).to_le_bytes());
+        // Leave space to detect an oversized reply before copying any bytes.
+        let rx = call(self.port, OP_READ, &body, want + 1)?;
+        let data = rx.get(BODY_OFF..).filter(|data| data.len() <= want);
+        let Some(data) = data else {
+            return Err(io::Error::new(io::ErrorKind::InvalidData, "invalid VFS read reply size"));
+        };
+        buf[..data.len()].copy_from_slice(data);
+        Ok(data.len())
     }
 
     pub fn read_buf(&self, mut cursor: BorrowedCursor<'_>) -> io::Result<()> {
