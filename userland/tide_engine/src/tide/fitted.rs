@@ -91,15 +91,12 @@ pub struct Fitted {
 
 impl Fitted {
     /// The digest receipts name a fitted model by: those of the full model, and
-    /// every layer kept experts.
+    /// every layer kept experts as its file holds them (`fitted_file`).
     pub fn digest(&self, model_sha256: &[u8; 32]) -> [u8; 32] {
         let mut h = Sha256::new();
         h.update(DOMAIN);
         h.update(model_sha256);
-        for k in &self.keep {
-            h.update(&(k.len() as u32).to_le_bytes());
-            k.iter().for_each(|e| h.update(&(*e as u32).to_le_bytes()));
-        }
+        h.update(&self.to_bytes());
         h.finalize()
     }
 

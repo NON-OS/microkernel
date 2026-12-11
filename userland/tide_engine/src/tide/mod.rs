@@ -20,6 +20,7 @@
 mod buf;
 mod cache;
 mod fitted;
+mod fitted_file;
 mod head;
 mod hooks;
 mod moe_layer;
@@ -32,6 +33,7 @@ mod wave;
 pub use buf::{SpanBuf, Spans};
 pub use cache::{ExpertCache, ReadOrKept};
 pub use fitted::{Fitted, Profile};
+pub use fitted_file::FittedError;
 pub use hooks::Hooks;
 pub use parts::{HeadError, PartRead, Parts};
 pub use plan::{Plan, Unit, UnitKind};

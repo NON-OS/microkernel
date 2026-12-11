@@ -22,6 +22,7 @@ mod engine;
 mod engine_waves;
 mod f16;
 mod fitted;
+mod fitted_file;
 pub(crate) mod forward;
 mod forward_batch;
 mod gguf;
