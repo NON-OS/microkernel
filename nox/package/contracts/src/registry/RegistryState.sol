@@ -40,6 +40,10 @@ abstract contract RegistryState is INoxReleaseRegistry, Guarded, ReentrancyGuard
     mapping(bytes32 => mapping(bytes32 => Attestation)) internal attestations;
     mapping(bytes32 => uint64) public windowEnd;
     mapping(bytes32 => bytes32) public claimOfJury;
+    /// Challenges opened on each claim (review R2): challenge n opens its
+    /// jury on keccak256(abi.encode(claimId, n)), so a claim whose jury
+    /// failed can be challenged again; the claim state keeps one open.
+    mapping(bytes32 => uint256) public challenges;
     mapping(address => uint256) public credit;
 
     constructor(IERC20 nox_, INoxMachineBond bond_, INoxJury jury_, address treasury_) {

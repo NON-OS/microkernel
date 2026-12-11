@@ -4,7 +4,10 @@
 # Copyright (C) 2026 NONOS Contributors
 """
 @notice Test jury only: records each panel a client opens and delivers the
-        verdict the test chooses, as NoxJury delivers one. Never deployed.
+        verdict the test chooses, as NoxJury delivers one. As NoxJury, the
+        jury id is taken from the subject and a subject opens once ("wrong
+        state"), so a client that reused a subject is refused here too.
+        Never deployed.
 """
 
 interface Sink:
@@ -24,7 +27,8 @@ def isClient(who: address) -> bool:
 @external
 def open(kind: uint8, subject: bytes32, exclude: DynArray[bytes32, 9]) -> bytes32:
     self.opened += 1
-    jid: bytes32 = keccak256(abi_encode(kind, subject, self.opened))
+    jid: bytes32 = keccak256(abi_encode(kind, subject))
+    assert self.clientOf[jid] == empty(address), "wrong state"
     self.excluded[jid] = exclude
     self.clientOf[jid] = msg.sender
     return jid

@@ -265,3 +265,28 @@ def test_an_upheld_verdict_leaves_the_claim_reproduced_counted_or_not():
         w.jury.deliver(jid, 1, False, [])
         assert w.r.claimOf(cid)[2] == 4 and not w.r.claimOf(cid)[8]
         assert w.r.reproduced(aid, DIGESTS[0])
+
+
+def test_a_failed_jury_then_a_second_challenge_match():
+    """A claim challenged, its jury failed, challenged again and upheld, on
+    both registries with a jury that refuses a subject it already opened,
+    as NoxJury does (review R2): without the per-claim counter on either
+    side the second challenge is refused there. The Vyper registry burns
+    the fee of the failed jury (review R1), where the reference credits it
+    back."""
+    got = []
+    for reference in (False, True):
+        w = World(reference)
+        aid = anchored(w, 1)
+        cid = keccak(encode(["bytes32", "bytes32"], [aid, DIGESTS[1]]))
+        with boa.env.prank(PEOPLE[3]):
+            first = w.r.challenge(aid, DIGESTS[1])
+        w.jury.deliver(first, 0, True, [])
+        with boa.env.prank(PEOPLE[3]):
+            second = w.r.challenge(aid, DIGESTS[1])
+        assert second != first
+        w.jury.deliver(second, 1, False, [])
+        refund = FEE if reference else 0
+        got.append((w.r.challenges(cid), w.r.held(),
+                    w.r.credit(PEOPLE[3]) - refund, w.r.reproduced(aid, DIGESTS[1])))
+    assert got[0] == got[1] and got[0][0] == 2

@@ -60,9 +60,15 @@
     "type": "mapping(bytes32 => bytes32)"
   },
   {
-    "label": "credit",
+    "label": "challenges",
     "offset": 0,
     "slot": 10,
+    "type": "mapping(bytes32 => uint256)"
+  },
+  {
+    "label": "credit",
+    "offset": 0,
+    "slot": 11,
     "type": "mapping(address => uint256)"
   }
 ]

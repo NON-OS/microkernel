@@ -21,7 +21,12 @@ contract RegistryEventsTest is RegistryFixture {
     }
 
     function _challenge() private returns (bytes32 juryId) {
-        bytes32 expected = Ids.jury(address(jury), registry.SUBJECT_RELEASE(), claimId(BAD), 0);
+        bytes32 expected = Ids.jury(
+            address(jury),
+            registry.SUBJECT_RELEASE(),
+            keccak256(abi.encode(claimId(BAD), uint256(0))),
+            0
+        );
         vm.expectEmit(address(registry));
         emit R.Challenged(claimId(BAD), challenger, expected);
         vm.prank(challenger);
