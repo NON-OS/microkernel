@@ -137,6 +137,12 @@ any `seq` is a pure function of the graph and the records up to it.
 | 15 | `example` | example hash [32] |
 | 16 | `shipped` | tree [32], package [32] |
 
+A `spend` records a payment an agent asked for and the answer of the keyring to
+it. The recipient is the 20-byte address as the chain writes it in a word:
+twelve zero bytes, then the address. An amount past `u64` is recorded as
+`u64::MAX` and is never granted, being past any limit. The keyring knows a
+the agent of task as BLAKE3(`NONOS.forge.agent.v1` | graph hash | task `u16`).
+
 `approved` must follow `sealed`, and no task event comes before `approved`:
 nothing runs until the owner has approved the sealed tests.
 
