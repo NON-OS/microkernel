@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `latency`: how long keys take to reach the screen, over the last keys
-//! typed in this tab, from the arrival of the event to its frame being painted.
+//! Report the interval from the first key to the end of each measured
+//! paint in the current terminal tab.
 
 use alloc::format;
 
@@ -25,10 +25,10 @@ use crate::term::state::State;
 pub fn run(state: &mut State) {
     let said = match state.key_lat.spread() {
         Some(s) => format!(
-            "keys to screen, last {}: middle {} ms, 95% {} ms, worst {} ms",
-            s.keys, s.p50, s.p95, s.max
+            "key to paint, last {} frames: middle {} ms, 95% {} ms, worst {} ms",
+            s.frames, s.p50, s.p95, s.max
         ),
-        None => "keys to screen: no key timed yet in this tab".into(),
+        None => "key to paint: no frame sample in this tab".into(),
     };
     Output::new(&mut state.scrollback).writeln(said.as_bytes());
 }

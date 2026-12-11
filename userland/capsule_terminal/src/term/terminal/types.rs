@@ -75,7 +75,8 @@ pub struct Terminal {
     /// Where the cells of the body were drawn, and what the pointer is doing.
     pub(crate) cells: Option<super::pointer::CellGeom>,
     pub(crate) ptr: super::pointer::Pointer,
-    pub(crate) key_at: i64, // when the last key came, until its frame is painted
+    /// The first key waiting for the next paint, or zero.
+    pub(crate) key_at: i64,
     /// When the window started, and when it next asks the shell for a
     /// handed command (take_handed.rs, handed::cadence).
     pub(crate) started_ms: i64,
