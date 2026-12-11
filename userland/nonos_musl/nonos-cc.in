@@ -7,7 +7,7 @@ SYSROOT="@SYSROOT@"
 link=1
 for a in "$@"; do
 	case "$a" in
-	-c|-S|-E|-M|-MM) link=0 ;;
+	-c|-S|-E|-M|-MM|-fsyntax-only) link=0 ;;
 	-shared)
 		echo "nonos-cc: NONOS has no shared objects (no dynamic loader): link it into the program" >&2
 		exit 1 ;;

@@ -10,7 +10,7 @@ link=1
 experimental=""
 for a in "$@"; do
 	case "$a" in
-	-c|-S|-E|-M|-MM) link=0 ;;
+	-c|-S|-E|-M|-MM|-fsyntax-only) link=0 ;;
 	-fexperimental-library) experimental="$SYSROOT/lib/libc++experimental.a" ;;
 	-shared)
 		echo "nonos-c++: NONOS has no shared objects (no dynamic loader): link it into the program" >&2
