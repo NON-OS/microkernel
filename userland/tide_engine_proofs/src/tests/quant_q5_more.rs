@@ -26,7 +26,7 @@ use tide_engine::quant::{dequantize_row, f16_to_f32, f32_to_f16, Act, GgmlType};
 use tide_engine::CpuClass;
 
 /// Blocks of `values` (32 each) under scale `d` and, for Q5_1, minimum `m`.
-fn pack(ty: GgmlType, values: &[u8], d: f32, m: f32) -> Vec<u8> {
+pub(super) fn pack(ty: GgmlType, values: &[u8], d: f32, m: f32) -> Vec<u8> {
     let mut out = Vec::new();
     for b in values.chunks(32) {
         out.extend_from_slice(&f32_to_f16(d).to_le_bytes());
@@ -40,7 +40,7 @@ fn pack(ty: GgmlType, values: &[u8], d: f32, m: f32) -> Vec<u8> {
     out
 }
 
-fn every_class_agrees(act: &Act, row: &[u8], what: &str) -> u32 {
+pub(super) fn every_class_agrees(act: &Act, row: &[u8], what: &str) -> u32 {
     let want = act.dot(&SCALAR, row).to_bits();
     let mut ran = 0;
     for class in CpuClass::ALL {
@@ -56,7 +56,7 @@ fn every_class_agrees(act: &Act, row: &[u8], what: &str) -> u32 {
 }
 
 /// The dequantized row against the values of the activation, in f64.
-fn near(ty: GgmlType, act: &Act, row: &[u8], n: usize, got: f32) {
+pub(super) fn near(ty: GgmlType, act: &Act, row: &[u8], n: usize, got: f32) {
     let mut w = vec![0f32; n];
     dequantize_row(ty, row, &mut w);
     let (d, qs, per) = match act {

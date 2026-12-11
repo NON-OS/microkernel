@@ -24,7 +24,7 @@ use alloc::vec;
 use alloc::vec::Vec;
 
 pub enum Act {
-    /// For Q8_0, Q4_0, Q5_0 and Q5_1 weights: per-32 scales (the stored
+    /// For Q8_0, Q4_0, Q5_0, Q5_1 and IQ4_NL weights: per-32 scales (the stored
     /// f16, widened) and values, and the type of the rows it meets.
     Q8_0 {
         ty: GgmlType,
@@ -48,7 +48,7 @@ impl Act {
     /// `x` in the form `ty` rows multiply; `x.len()` must be whole blocks.
     pub fn quantize(ty: GgmlType, x: &[f32]) -> Act {
         match ty {
-            GgmlType::Q8_0 | GgmlType::Q4_0 | GgmlType::Q5_0 | GgmlType::Q5_1 => {
+            GgmlType::Q8_0 | GgmlType::Q4_0 | GgmlType::Q5_0 | GgmlType::Q5_1 | GgmlType::IQ4NL => {
                 let (mut d, mut qs) = (vec![0f32; x.len() / q8_0::QK], vec![0i8; x.len()]);
                 q8_0::quantize(x, &mut d, &mut qs);
                 Act::Q8_0 { ty, d, qs }
