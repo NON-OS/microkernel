@@ -19,6 +19,12 @@ CAP_START = 10**24
 CAP_CEILING = 10**27
 
 
+def runs(n):
+    """A stateful suite number of random sequences: n, or NOX_DEEP when
+    it is larger (the deep profile, nightly: NOX_DEEP=5000)."""
+    return max(n, int(os.environ.get("NOX_DEEP", "0")))
+
+
 def load(name, *args):
     return boa.load(os.path.join(HERE, "harness", name), *args)
 

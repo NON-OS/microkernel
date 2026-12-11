@@ -15,7 +15,7 @@ from hypothesis import settings, strategies as st
 from hypothesis.stateful import RuleBasedStateMachine, invariant, rule
 
 from bond_kit import MIN_BOND, Kit
-from conftest import load
+from conftest import load, runs
 
 N = 5
 PROVER = boa.env.generate_address("prover")
@@ -113,4 +113,4 @@ class Bond(RuleBasedStateMachine):
 
 
 TestBond = Bond.TestCase
-TestBond.settings = settings(max_examples=40, stateful_step_count=40, deadline=None)
+TestBond.settings = settings(max_examples=runs(40), stateful_step_count=40, deadline=None)

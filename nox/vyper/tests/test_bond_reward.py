@@ -12,7 +12,7 @@ import boa
 from hypothesis import settings, strategies as st
 from hypothesis.stateful import RuleBasedStateMachine, invariant, rule
 
-from conftest import load
+from conftest import load, runs
 
 WHO = [boa.env.generate_address(f"m{i}") for i in range(5)]
 PROVER = boa.env.generate_address("prover")
@@ -59,7 +59,7 @@ class Accounting(RuleBasedStateMachine):
 
 
 TestAccounting = Accounting.TestCase
-TestAccounting.settings = settings(max_examples=60, stateful_step_count=40, deadline=None)
+TestAccounting.settings = settings(max_examples=runs(60), stateful_step_count=40, deadline=None)
 
 
 def overdraw(rounding_up, bonds, pots, seed):

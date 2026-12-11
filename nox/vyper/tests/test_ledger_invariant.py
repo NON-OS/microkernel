@@ -12,7 +12,7 @@ import boa
 from hypothesis import settings, strategies as st
 from hypothesis.stateful import RuleBasedStateMachine, invariant, rule
 
-from conftest import CAP_CEILING, CAP_START, EPOCH, YEAR, fund, load
+from conftest import CAP_CEILING, CAP_START, EPOCH, YEAR, fund, load, runs
 
 ACTORS = [boa.env.generate_address(f"actor{i}") for i in range(4)]
 ZERO = "0x" + "00" * 20
@@ -93,5 +93,5 @@ class Ledger(RuleBasedStateMachine):
         self.team_credit = c
 
 
-Ledger.TestCase.settings = settings(max_examples=300, stateful_step_count=40, deadline=None)
+Ledger.TestCase.settings = settings(max_examples=runs(300), stateful_step_count=40, deadline=None)
 TestLedger = Ledger.TestCase

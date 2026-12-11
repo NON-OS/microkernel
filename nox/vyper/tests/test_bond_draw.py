@@ -11,7 +11,7 @@ import boa
 from hypothesis import settings, strategies as st
 from hypothesis.stateful import RuleBasedStateMachine, invariant, rule
 
-from conftest import load
+from conftest import load, runs
 
 CAP = 2**20
 SLOTS = [1, 2, 3, 7, 8, 1000, 2**19, CAP - 1, CAP]
@@ -56,7 +56,7 @@ class Draw(RuleBasedStateMachine):
 
 
 TestDraw = Draw.TestCase
-TestDraw.settings = settings(max_examples=40, stateful_step_count=30, deadline=None)
+TestDraw.settings = settings(max_examples=runs(40), stateful_step_count=30, deadline=None)
 
 
 def test_slots_outside_the_tree_are_refused():

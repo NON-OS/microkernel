@@ -1,0 +1,57 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# The deep profile of nox/vyper stateful suites, nightly: each suite
+# random sequences raised to 5,000 (NOX_DEEP, tests/conftest.py runs()), one
+# suite per job, the reference built and required as in nox-vyper.yml.
+name: nox-vyper-deep
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+    working-directory: nox/vyper
+
+jobs:
+  deep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [test_market_invariant, test_bond_invariant, test_bond_reward, test_bond_draw,
+                test_ledger_invariant, test_registry, test_token, test_differential]
+    env:
+      NOX_DEEP: "5000"
+      NOX_REQUIRE_REFERENCE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
+      - name: Install the pinned compiler and test tools
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/venv"
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/venv/bin/pip" install --require-hashes -r compiler.lock
+          "$RUNNER_TEMP/venv/bin/pip" install -r tests/requirements.txt
+      - name: Install foundry 1.8.6, pinned by hash
+        working-directory: .
+        run: |
+          set -euo pipefail
+          url=https://github.com/foundry-rs/foundry/releases/download/v1.8.6/foundry_v1.8.6_linux_amd64.tar.gz
+          curl -fsSL -o "$RUNNER_TEMP/foundry.tgz" "$url"
+          echo "58850106984038f3a7200f38a4182c8cb423d3a4f4c7848eacbc2453e6bc35fc  $RUNNER_TEMP/foundry.tgz" \
+            | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/foundry"
+          tar xzf "$RUNNER_TEMP/foundry.tgz" -C "$RUNNER_TEMP/foundry" forge
+          echo "$RUNNER_TEMP/foundry" >> "$GITHUB_PATH"
+      - name: Build the Solidity reference
+        working-directory: nox/package/contracts
+        run: python3 -I tools/fetch_deps.py && forge build --no-lint
+      - name: ${{ matrix.suite }}, 5,000 sequences
+        run: python3 -m pytest -q -p no:cacheprovider -rs "tests/${{ matrix.suite }}.py"

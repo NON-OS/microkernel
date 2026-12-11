@@ -19,7 +19,7 @@ from eth_abi import encode
 from hypothesis import settings, strategies as st
 from hypothesis.stateful import RuleBasedStateMachine, invariant, rule
 
-from conftest import SRC, load
+from conftest import SRC, load, runs
 from market import next_address
 from reference import _deploy_artifact, gate
 
@@ -145,7 +145,7 @@ class Registry(RuleBasedStateMachine):
 # Differential against the forge build of the reference (reference.gate: a skip
 # with the build command locally, a failure in CI).
 TestRegistry = gate(REF)(Registry.TestCase)
-TestRegistry.settings = settings(max_examples=40, stateful_step_count=30, deadline=None)
+TestRegistry.settings = settings(max_examples=runs(40), stateful_step_count=30, deadline=None)
 
 
 def test_constants_fixed_and_no_setter():

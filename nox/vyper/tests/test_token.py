@@ -22,7 +22,7 @@ import pytest
 from hypothesis import settings, strategies as st
 from hypothesis.stateful import RuleBasedStateMachine, invariant, rule
 
-from conftest import SRC
+from conftest import SRC, runs
 from market import next_address
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
@@ -146,4 +146,4 @@ class Claims(RuleBasedStateMachine):
 
 
 TestClaims = Claims.TestCase
-TestClaims.settings = settings(max_examples=40, stateful_step_count=30, deadline=None)
+TestClaims.settings = settings(max_examples=runs(40), stateful_step_count=30, deadline=None)

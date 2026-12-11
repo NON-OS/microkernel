@@ -22,7 +22,7 @@ from hypothesis.stateful import RuleBasedStateMachine, invariant, precondition, 
 import reference
 from eth_account import Account
 
-from conftest import load
+from conftest import load, runs
 from market import Operator
 from vouchers import sign, voucher
 
@@ -179,5 +179,5 @@ def _as(sender, fn):
         return fn()
 
 
-Pair.TestCase.settings = settings(max_examples=200, stateful_step_count=30, deadline=None)
+Pair.TestCase.settings = settings(max_examples=runs(200), stateful_step_count=30, deadline=None)
 TestDifferential = Pair.TestCase
