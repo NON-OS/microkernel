@@ -17,12 +17,12 @@ asking for more memory than the runner has runs on file-backed memory when
 the disk of the runner can hold it, and says so; past both, it is a runner limit.
 Failures are listed with their codes in [failures.md](failures.md).
 
-Records: 3 fail, 2 needs-kvm, 19 pass, 1 runner-limit.
+Records: 1 fail, 2 needs-kvm, 21 pass, 1 runner-limit.
 
 | Row | Axis | Configuration | Status | Codes | Record |
 |---|---|---|---|---|---|
-| `x86-baseline` | baseline | x86_64, q35, launcher default, ovmf, 4 GiB, 1 CPU | pass | - | `7d2cccc56266364c` |
-| `x86-cpu-qemu64` | cpu | x86_64, q35, qemu64, ovmf, 4 GiB, 1 CPU | fail | HWM-DEVICE | `0d7b1e683218412c` |
+| `x86-baseline` | baseline | x86_64, q35, launcher default, ovmf, 4 GiB, 1 CPU | pass | - | `ef96cb272207a0af` |
+| `x86-cpu-qemu64` | cpu | x86_64, q35, qemu64, ovmf, 4 GiB, 1 CPU | pass | - | `e1764990ce5de845` |
 | `x86-cpu-Skylake-Client` | cpu | x86_64, q35, Skylake-Client, ovmf, 4 GiB, 1 CPU | pass | - | `702490115c4dbf7a` |
 | `x86-cpu-Icelake-Server` | cpu | x86_64, q35, Icelake-Server, ovmf, 4 GiB, 1 CPU | needs-kvm | TCG lacks avx512f, avx512dq, avx512cd, avx512bw, avx512vl, avx512vbmi, avx512vbmi2, avx512vnni, avx512bitalg, avx512-vpopcntdq | `0e94e8191b13e577` |
 | `x86-cpu-SapphireRapids` | cpu | x86_64, q35, SapphireRapids, ovmf, 4 GiB, 1 CPU | needs-kvm | TCG lacks avx512f, avx512dq, avx512ifma, avx512cd, avx512bw, avx512vl, avx512vbmi, avx512vbmi2, avx512vnni, avx512bitalg, avx512-vpopcntdq, amx-bf16, avx512-fp16, amx-tile, amx-int8, avx512-bf16 | `0bb8aaf1f6fa35a3` |
@@ -45,4 +45,4 @@ Records: 3 fail, 2 needs-kvm, 19 pass, 1 runner-limit.
 | `x86-smp-8` | smp | x86_64, q35, launcher default, ovmf, 4 GiB, 8 CPU | pass | - | `c22e29c14ffd7b6f` |
 | `aarch64-virt-gicv2` | arch | aarch64, virt,gic-version=2, max, direct, 1 GiB, 1 CPU | pass | - | `7325000afac1aea8` |
 | `aarch64-virt-gicv3` | arch | aarch64, virt,gic-version=3, max, direct, 1 GiB, 1 CPU | pass | - | `ac1a0223738de8f0` |
-| `riscv64-virt` | arch | riscv64, virt, rv64, opensbi, 1 GiB, 1 CPU | fail | HWM-NOT-PORTED | `001c371c775659ac` |
+| `riscv64-virt` | arch | riscv64, virt, rv64,zkr=true, opensbi, 1 GiB, 1 CPU | pass | - | `fa648a28f93b19f4` |
