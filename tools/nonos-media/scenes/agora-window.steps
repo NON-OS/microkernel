@@ -1,0 +1,29 @@
+# The Marketplace window on a development image: opened from the Terminal
+# by its name, the catalogue listed, a search, and the card of the listing
+# found, with every install gate said as a sentence. It installs and pays
+# nothing. The open waits for the line the Terminal logs for it.
+until:stepped aside at:1500
+until:live session: offering the installer:180
+wait:4
+key:esc
+wait:6
+key:esc
+wait:4
+key:ctrl+alt+t
+wait:6
+type:marketplace
+key:ret
+until:[TERM-OPEN] Marketplace opened:60
+wait:20
+shot:agora-list
+key:down
+wait:4
+shot:agora-card
+key:slash
+wait:2
+type:age
+wait:6
+shot:agora-search
+key:right
+wait:4
+shot:agora-tab
