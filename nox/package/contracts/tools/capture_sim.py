@@ -84,8 +84,10 @@ def check(computed) -> int:
     if not quoted:
         print("capture sim: ECONOMICS.md has no capture table", file=sys.stderr)
         return 1
+    if bad:
+        return 1
     print(f"capture sim: ECONOMICS.md's {len(quoted)} rows are the simulation's")
-    return 1 if bad else 0
+    return 0
 
 
 def main() -> int:
