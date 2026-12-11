@@ -18,7 +18,7 @@
 //! broker device id. The record has no room for it, and it picks the
 //! the register model of controller.
 
-use nonos_libc::mk_syscall_raw;
+use nonos_libc::syscall_raw;
 
 const DEVICE_NAME: i64 = u32::from_le_bytes(*b"MADN") as i64;
 /// `_HID` (8), `_UID` (8), path length (1), path (up to 127).
@@ -28,7 +28,9 @@ const LOOK: u64 = 0;
 pub fn hid_of(device_id: u64) -> Option<[u8; 8]> {
     let mut b = [0u8; NAME_MAX];
     let out = b.as_mut_ptr() as u64;
-    let n = mk_syscall_raw(DEVICE_NAME, [LOOK, 0, device_id, out, 0, 0]);
+    // SAFETY: the kernel writes at most NAME_MAX bytes, its longest name record, at `out`, the
+    // start of `b`, a local array of exactly NAME_MAX.
+    let n = unsafe { syscall_raw(DEVICE_NAME, [LOOK, 0, device_id, out, 0, 0]) };
     if usize::try_from(n).ok()? < 17 {
         return None;
     }
