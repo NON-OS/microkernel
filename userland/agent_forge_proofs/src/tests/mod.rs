@@ -32,5 +32,6 @@ mod sealed_tests;
 mod spec_tests;
 mod spend_tests;
 mod tide_tests;
+mod tokens_tests;
 mod tree_tests;
 mod view_tests;

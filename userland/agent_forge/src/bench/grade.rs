@@ -20,6 +20,7 @@
 //! What the tasks of the run spent is read from its log the same way.
 
 use std::fs;
+use std::io;
 use std::path::{Path, PathBuf};
 
 use agent_graph::encode::graph_hash;
@@ -57,15 +58,18 @@ pub fn grade(
     Ok((outcomes.iter().filter(|o| o.passed).count(), seals.len()))
 }
 
-/// The tokens the tasks of the run used, from its log.
-pub fn tokens(dir: &Path) -> u64 {
-    let (Ok(text), Ok(log)) = (fs::read(dir.join("graph.txt")), fs::read(dir.join("log.ntge")))
-    else {
-        return 0;
+/// The tokens the tasks of the run used, from its log: none when the run made no
+/// plan, and an error when it has a plan whose log cannot be read back.
+pub fn tokens(dir: &Path) -> Result<u64, String> {
+    let text = match fs::read(dir.join("graph.txt")) {
+        Ok(t) => t,
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(0),
+        Err(e) => return Err(format!("graph.txt: {e}")),
     };
-    let Ok(g) = parse(&text) else { return 0 };
-    let Ok(records) = read_log(graph_hash(&g), &log) else { return 0 };
-    Project::replay(&g, &records)
-        .map(|p| p.runs.iter().map(|r| r.used.get(Unit::Tokens)).sum())
-        .unwrap_or(0)
+    let log = fs::read(dir.join("log.ntge")).map_err(|e| format!("log.ntge: {e}"))?;
+    let g = parse(&text).map_err(|e| format!("graph.txt:{}: {}", e.line, e.why))?;
+    let records =
+        read_log(graph_hash(&g), &log).map_err(|(seq, why)| format!("record {seq}: {why}"))?;
+    let p = Project::replay(&g, &records).map_err(|r| format!("record {}: {}", r.seq, r.why))?;
+    Ok(p.runs.iter().map(|r| r.used.get(Unit::Tokens)).sum())
 }

@@ -20,16 +20,12 @@
 
 use std::fs;
 use std::path::Path;
-use std::time::Instant;
 
 use super::args::Args;
+use super::bench_one::one;
 use super::machine::keyring;
 use super::run::{config, engine};
-use crate::bench::{grade, projects, summary, tokens, BenchProject, Entry};
-use crate::engine::Engines;
-use crate::forge::{resume_project, run_project, Config, Order};
-use crate::purse::HostKeyring;
-use crate::tree::{clear, Tree};
+use crate::bench::{projects, summary, Entry};
 
 pub fn bench(a: &Args, suite: &Path, runs: &Path) -> Result<String, String> {
     let approver = agent_graph::hash::unhex(a.need("approver")?.as_bytes())
@@ -71,59 +67,4 @@ pub fn bench(a: &Args, suite: &Path, runs: &Path) -> Result<String, String> {
     fs::write(runs.join("summary.json"), json.to_string()).map_err(|e| e.to_string())?;
     fs::write(runs.join("summary.txt"), &text).map_err(|e| e.to_string())?;
     Ok(text)
-}
-
-/// One project run and graded. The owner of the benchmark approved its sealed
-/// tests when they wrote it, with the key `approver`.
-fn one(
-    llama: &mut Engines,
-    cfg: &Config,
-    p: &BenchProject,
-    dir: &Path,
-    approver: [u8; 32],
-    resume: bool,
-    keyring: &mut HostKeyring,
-) -> Result<Entry, String> {
-    // A run an interrupted pass left is taken up when asked; otherwise it
-    // is replaced whole.
-    let resume = resume && dir.join("log.ntge").exists();
-    if !resume {
-        clear(dir).map_err(|e| e.to_string())?;
-    }
-    let since = Instant::now();
-    let order = Order {
-        project: &p.name,
-        prompt: &p.prompt,
-        seals: &p.seals,
-        approver,
-        base: &Tree::default(),
-    };
-    let outcome = match resume {
-        true => resume_project(llama, keyring, cfg, dir, &order),
-        false => run_project(llama, keyring, cfg, dir, &order),
-    };
-    let (passed, sealed) = grade(dir, &p.seals, &cfg.tools)?;
-    let mut e = Entry {
-        name: p.name.clone(),
-        tier: p.tier,
-        shipped: false,
-        passed,
-        sealed,
-        tasks: 0,
-        merged: 0,
-        planned: false,
-        tokens: tokens(dir),
-        wall_s: since.elapsed().as_secs(),
-        error: None,
-    };
-    match outcome {
-        Ok(o) => {
-            (e.shipped, e.tasks, e.merged, e.planned) = (o.shipped, o.tasks, o.merged, o.planned);
-            e.tokens += o.planner_tokens;
-        }
-        Err(why) => e.error = Some(why.to_string()),
-    }
-    fs::create_dir_all(dir).map_err(|e| e.to_string())?;
-    fs::write(dir.join("result.json"), e.json().to_string()).map_err(|e| e.to_string())?;
-    Ok(e)
 }

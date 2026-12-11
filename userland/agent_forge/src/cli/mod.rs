@@ -21,6 +21,7 @@ mod args;
 mod base;
 mod bench;
 mod bench_check;
+mod bench_one;
 mod check;
 mod describe;
 mod examples;
