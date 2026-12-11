@@ -21,7 +21,7 @@
 
 use super::batch::ActRow;
 use super::tiles::TILE_ROWS as T;
-use super::x86_amx::Tiles;
+use super::x86_amx_tile::Tiles;
 use super::x86_amx_four::Four;
 use super::x86_amx_rows::{add_scaled, per_act, plus, store, Acc, Sums};
 use crate::quant::q4_k;

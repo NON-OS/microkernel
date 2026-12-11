@@ -23,7 +23,7 @@
 
 use super::batch::ActRow;
 use super::tiles::TILE_ROWS as T;
-use super::x86_amx::Tiles;
+use super::x86_amx_tile::Tiles;
 use crate::quant::q8_0;
 use core::arch::x86_64::*;
 

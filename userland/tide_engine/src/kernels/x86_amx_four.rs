@@ -17,7 +17,7 @@
 //! products issued before their stores keep the unit busy while the first
 //! sums land, and the caller reads them only after the last store.
 
-use super::x86_amx::Tiles;
+use super::x86_amx_tile::Tiles;
 use core::arch::asm;
 
 /// The sums of four consecutive passes: `c[p][16 m + n]`.

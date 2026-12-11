@@ -62,6 +62,8 @@ mod x86_amx_q6;
 #[cfg(target_arch = "x86_64")]
 mod x86_amx_rows;
 #[cfg(target_arch = "x86_64")]
+mod x86_amx_tile;
+#[cfg(target_arch = "x86_64")]
 mod x86_avx2;
 #[cfg(target_arch = "x86_64")]
 mod x86_avx2_batch;
