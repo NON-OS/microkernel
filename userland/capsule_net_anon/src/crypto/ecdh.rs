@@ -16,7 +16,7 @@
 
 //! An ephemeral X25519 keypair, one per hop, wiped when the hop ends.
 
-use nonos_libc::{random_fill, crypto_x25519_public, crypto_x25519_shared};
+use nonos_libc::{random_fill, x25519_public_into, x25519_shared_into};
 
 use super::CryptoError;
 
@@ -36,7 +36,7 @@ impl Ephemeral {
             return Err(CryptoError::Random);
         }
         let mut public = [0u8; POINT_BYTES];
-        if crypto_x25519_public(secret.as_ptr(), public.as_mut_ptr()) != POINT_BYTES as i64 {
+        if x25519_public_into(&secret, &mut public) != POINT_BYTES as i64 {
             return Err(CryptoError::Ecdh);
         }
         Ok(Self { secret, public })
@@ -46,7 +46,7 @@ impl Ephemeral {
     ///
     pub fn shared(&self, peer: &[u8; POINT_BYTES]) -> Result<[u8; POINT_BYTES], CryptoError> {
         let mut out = [0u8; POINT_BYTES];
-        let n = crypto_x25519_shared(self.secret.as_ptr(), peer.as_ptr(), out.as_mut_ptr());
+        let n = x25519_shared_into(&self.secret, &peer, &mut out);
         if n != POINT_BYTES as i64 {
             return Err(CryptoError::Ecdh);
         }
@@ -61,7 +61,7 @@ impl Ephemeral {
 /// `peer`, refusing the all zero result.
 pub fn x25519(secret: &[u8; SCALAR_BYTES], peer: &[u8; POINT_BYTES]) -> Result<[u8; POINT_BYTES], CryptoError> {
     let mut out = [0u8; POINT_BYTES];
-    if crypto_x25519_shared(secret.as_ptr(), peer.as_ptr(), out.as_mut_ptr()) != POINT_BYTES as i64 {
+    if x25519_shared_into(&secret, &peer, &mut out) != POINT_BYTES as i64 {
         return Err(CryptoError::Ecdh);
     }
     if out.iter().all(|b| *b == 0) {

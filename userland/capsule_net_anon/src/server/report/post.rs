@@ -18,7 +18,7 @@
 
 use core::ptr;
 
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup, mk_time_millis};
+use nonos_libc::{ipc_call, mk_service_lookup, mk_time_millis};
 use nonos_route_proof::{post_frame, reply_body, ATTEST_SERVICE, OP_ROUTE_REPORT, POST_LEN};
 
 use super::build::build;
@@ -60,14 +60,7 @@ pub fn report_due(r: &mut Reporter, state: &Manager, now_s: u64) {
     r.request_id = r.request_id.wrapping_add(1);
     let frame = post_frame(&report, r.request_id);
     let mut reply = [0u8; POST_LEN];
-    let n = mk_ipc_call_timeout(
-        r.port as u64,
-        frame.as_ptr(),
-        frame.len(),
-        reply.as_mut_ptr(),
-        reply.len(),
-        REPLY_MS,
-    );
+    let n = ipc_call(r.port as u64, &frame, &mut reply[..], REPLY_MS);
     let answered = n > 0
         && reply_body(&reply[..(n as usize).min(reply.len())], OP_ROUTE_REPORT, r.request_id)
             .is_some();

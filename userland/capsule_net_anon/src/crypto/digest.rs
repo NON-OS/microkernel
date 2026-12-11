@@ -17,7 +17,7 @@
 //! Hashing through the crypto pool, and Ed25519 checking in the capsule.
 
 use nonos_ed25519::{verify, Signature};
-use nonos_libc::crypto_hash;
+use nonos_libc::hash_into;
 
 use super::CryptoError;
 
@@ -26,7 +26,7 @@ const ALGO_SHA256: u64 = 1;
 
 pub fn sha256(data: &[u8]) -> Result<[u8; 32], CryptoError> {
     let mut out = [0u8; 32];
-    let n = crypto_hash(ALGO_SHA256, data.as_ptr(), data.len(), out.as_mut_ptr(), out.len());
+    let n = hash_into(ALGO_SHA256, &data, &mut out[..]);
     if n == out.len() as i64 {
         Ok(out)
     } else {
