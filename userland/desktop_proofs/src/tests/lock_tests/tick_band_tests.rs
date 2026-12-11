@@ -80,7 +80,9 @@ fn the_clock_shows_the_band_while_locked_and_tick_adds_no_second_commit() {
     assert!(CLOCK[at..].contains("Changed::Part(r.0, r.1, r.2, r.3)"));
     assert!(CLOCK[at..].contains("paint_chrome_in(ctx, changed).owed().of(&[r])"));
     assert!(CLOCK[at..].contains("push_damage_commit(ctx.ports.compositor_port, rid, x, y, w, h)"));
-    assert!(BAND.contains("tick_bounds(&ctx.lock.outputs, whole, crate::render::lock::unit(), note_h)"));
+    assert!(
+        BAND.contains("tick_bounds(&ctx.lock.outputs, whole, crate::render::lock::unit(), note_h)")
+    );
     assert!(!CLOCK.contains("!ctx.lock.screen.covers()"), "locked no longer means whole");
     assert!(!TICK.contains("push_damage_commit"), "refresh_clock commits the band");
 }
