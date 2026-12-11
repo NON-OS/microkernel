@@ -32,7 +32,10 @@ DOTTED = re.compile(r'"(\d{1,3}(?:\.\d{1,3}){3})(?::\d{1,5})?"')
 PORT_AFTER = re.compile(r"\s*,\s*\d{2,5}\s*\)")
 # Words that mark a file as one about addresses; four bytes elsewhere are
 # tables, colours and test data.
-ADDRESSY = re.compile(r"u8; ?4|ipv4|\bip\b|addr|gateway|mix|authorit|relay|server|host"
+# "mix" is the mixnet (mix node, bootstrap_mix), never a colour blend:
+# mix(a, b, t) in a palette names no node, and four shares in a table of
+# such a file are not an address.
+ADDRESSY = re.compile(r"u8; ?4|ipv4|\bip\b|addr|gateway|mix(?!\s*\()|authorit|relay|server|host"
                       r"|peer|resolver|dns|ntp")
 SETTING = re.compile(r'option_env!\(\s*"([A-Z0-9_]*'
                      r'(?:MIRROR|HOST|URL|RPC|PEER|ENDPOINT)[A-Z0-9_]*)"')

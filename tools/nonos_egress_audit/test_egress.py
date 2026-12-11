@@ -21,6 +21,7 @@ new path can land, or the list go stale, is caught. Run with
 import unittest
 
 from .__main__ import audit
+from . import scan
 from .case import REPO, Case, run
 
 
@@ -65,6 +66,14 @@ class Egress(Case):
         self.assertIn("198.51.100.10", found, "an address written as a dotted string, port and all")
         self.assertIn("upper.example.net", found)
         self.assertNotIn("hidden.example.org", found)
+
+    def test_a_colour_blend_does_not_make_a_table_an_address(self):
+        palette = ("pub const LIT: u32 = mix(LAMP, CYAN, 120);\n"
+                   "const OCCUPANCY: [u32; 4] = [20, 60, 110, 170];\n")
+        self.assertEqual(list(scan.in_file("rooms.rs", palette)), [])
+        mixnet = "const GATEWAY: [u8; 4] = [203, 0, 113, 170];\n"
+        self.assertEqual([lit for lit, *_ in scan.in_file("bootstrap_mix/table.rs", mixnet)],
+                         ["203.0.113.170"])
 
     def test_this_repository_agrees_with_its_list(self):
         self.assertEqual(run(REPO), [])
