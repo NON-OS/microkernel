@@ -19,6 +19,7 @@ import json
 import os
 import time
 
+from .console import to_console
 from .guest import Serial, boot, stop
 from .lines import readings, result
 from .motion import still
@@ -74,6 +75,7 @@ class City:
         self.qmp.key("esc", 5)
         self.qmp.key("esc", 8)
         self.qmp.key(TERMINAL_CHORD, 4)
+        to_console(self.qmp, serial)
         if self.clip:
             # The Terminal copies its line (Ctrl+Shift+C); the City pastes it.
             self.qmp.type(self.clip)

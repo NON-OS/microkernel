@@ -11,7 +11,10 @@ development features (`city-frametime,city-recorder,city-agora`).
 
 Boots the image in QEMU (`nix run .#qemu`, KVM where the host has it),
 waits for the desktop, opens the City from the Terminal and leaves it on
-Watch over the 16-agent recorded log. After `--warm` seconds (120) it
+Watch over the 16-agent recorded log. A Terminal opens on its street, so
+the gate first steps into its console with Ctrl+` and waits for the
+`[WORLD] stepped: the shell in front` line (`console.py`) before it types
+`city`; the showcase opens every app the same way. After `--warm` seconds (120) it
 takes two `[CITY-FT]` lines `--window` seconds (300) apart and writes:
 
 - `per_second`: paints over the milliseconds the City spent painting, by

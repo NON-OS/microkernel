@@ -22,6 +22,7 @@ import itertools
 import os
 import time
 
+from .console import to_console
 from .lines import readings
 from .qmp import Qmp
 from .run import DESKTOP, OFFER, OFFER_WAIT, TERMINAL_CHORD, City
@@ -53,6 +54,7 @@ def step(desk, s):
         desk.qmp.key(s[1], 4)
     elif s[0] == "open":
         desk.qmp.key(TERMINAL_CHORD, 4)
+        to_console(desk.qmp, desk.serial)
         desk.qmp.type(s[1])
         desk.qmp.key("ret", 8)
     elif s[0] == "city":
