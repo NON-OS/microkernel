@@ -14,22 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `enter_sleep_state` and `shutdown`: S5 soft-off through PM1 control or
-//! the hardware-reduced sleep register; S1 to S4 are refused.
+//! `shutdown`: S5 soft-off through PM1 control or the hardware-reduced
+//! sleep register.
 
-use super::error::{AcpiError, AcpiResult};
+use super::error::AcpiResult;
 use super::parser;
 use super::power_prepared::{prepare_shutdown, shutdown_prepared};
-use super::power_types::SleepState;
-
-pub fn enter_sleep_state(state: SleepState) -> AcpiResult<()> {
-    match state {
-        SleepState::S0 => Ok(()),
-        SleepState::S5 => shutdown(),
-        // S1..S4 need _PTS, _WAK and a resume path; none exists.
-        _ => Err(AcpiError::PowerStateNotSupported),
-    }
-}
 
 /// Enter S5 (soft off).
 ///

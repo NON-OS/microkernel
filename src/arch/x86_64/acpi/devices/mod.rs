@@ -14,11 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! ACPI device lookups for drivers: I2C HID enumeration and classing, ISA
-//! IRQ overrides, table-derived addresses and counts, and PCI enumeration.
+//! ACPI device lookups for drivers: I2C HID enumeration and classing,
+//! table-derived addresses and counts, and the PCI device record.
 
 pub mod i2c;
-pub mod irq;
 pub mod lookup;
 pub mod pci;
 
@@ -26,9 +25,8 @@ pub use i2c::{
     classify_hid_device, enumerate_i2c_hid_devices, find_touchpads, find_touchscreens,
     I2cHidDevice, I2cHidDeviceType,
 };
-pub use irq::{irq_to_gsi, is_irq_active_low, is_irq_level_triggered};
 pub use lookup::{
     enabled_processor_count, get_hpet_base, get_ioapic_addresses, get_ioapic_for_gsi,
     get_lapic_base, get_pcie_ecam, has_8042, has_legacy_pics, numa_domains, processor_count,
 };
-pub use pci::{enumerate_pci_devices, enumerate_pci_raw, PciDevice};
+pub use pci::PciDevice;

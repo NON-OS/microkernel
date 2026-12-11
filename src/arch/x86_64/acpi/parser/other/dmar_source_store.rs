@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The interrupt sources DMAR scopes to a remapping unit: each I/O APIC and
-//! MSI-capable HPET with the requester id its interrupt messages carry. An
-//! entry remapping one of their lines must name that id, so a strict
-//! remapping is possible only for a source listed here.
+//! MSI-capable HPET, up to MAX_SOURCES of each kind, and the count of
+//! scopes past that bound, which the remapping report prints. The requester
+//! id that remapping an I/O APIC line names comes from dmar_ioapic_table.
 
 use core::sync::atomic::{AtomicUsize, Ordering};
 
@@ -27,7 +27,7 @@ use super::dmar_namespace_scope::{NamespaceScope, SCOPE_HPET, SCOPE_IOAPIC};
 use super::dmar_namespace_walk::walk_numbered_scopes;
 
 const MAX_SOURCES: usize = 16;
-/// A DRHD's device scopes start after its 16-byte header (VT-d 8.3).
+/// The device scopes of a DRHD start after its 16-byte header (VT-d 8.3).
 const DRHD_SCOPES_AT: usize = 16;
 
 /// (index of the unit in `remap_unit_bases`, the scope it lists).
@@ -49,24 +49,6 @@ pub(super) fn record_source_scopes(unit: u8, drhd: &[u8]) {
         }
         DROPPED.fetch_add(lost, Ordering::AcqRel);
     }
-}
-
-fn find(store: &Mutex<Scoped>, number: u8) -> Option<(u8, (u8, u8, u8))> {
-    let kept = store.lock();
-    let (unit, scope) = kept.iter().find(|(_, s)| s.number == number)?;
-    Some((*unit, scope.requester()?))
-}
-
-/// The unit and requester id of the I/O APIC with APIC id `id`, when DMAR
-/// scopes it with a one-hop path. The lines' own entries take the id from
-/// dmar_ioapic_table, which also reads a path through bridges.
-pub fn ioapic_unit_source(id: u8) -> Option<(u8, (u8, u8, u8))> {
-    find(&IOAPICS, id)
-}
-
-/// The same for HPET block `number`.
-pub fn hpet_source(number: u8) -> Option<(u8, (u8, u8, u8))> {
-    find(&HPETS, number)
 }
 
 /// Scopes of either kind DMAR listed that were not kept.
