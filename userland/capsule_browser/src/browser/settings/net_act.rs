@@ -56,7 +56,9 @@ pub(super) fn set_proxy(tabs: &mut Tabs, shell: &mut Shell) {
     tabs.active_mut().tell(line);
 }
 
-/// Turns the proxy off for every tab of the window.
+/// Turns the proxy off for every tab of the window. The control that asks
+/// for it is in a build that carries Direct alone.
+#[cfg(feature = "direct-route")]
 pub(super) fn proxy_off(tabs: &mut Tabs, shell: &mut Shell) {
     if tabs.active().proxy.is_none() {
         return;

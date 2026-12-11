@@ -36,7 +36,9 @@ pub fn caption(s: &Shows, c: Control) -> String {
         Control::Search(i) => pick(&ENGINES, i),
         Control::ReaderTheme(i) => pick(&THEMES, i),
         Control::ReaderWidth(i) => pick(&WIDTHS, i),
+        #[cfg(feature = "direct-route")]
         Control::ProxySet => String::from("Set"),
+        #[cfg(feature = "direct-route")]
         Control::ProxyOff => String::from("Off"),
         Control::SearchUse => String::from("Use"),
         Control::ClearHistory => String::from("Clear history now"),

@@ -30,6 +30,7 @@ use crate::browser::ui::rect::{area, Rect};
 use crate::browser::ui::settings_geom::Line;
 
 const DOT: u32 = 8;
+#[cfg(feature = "direct-route")]
 const PROXY_HINT: &str = "A SOCKS5 proxy as host:port. It carries Direct requests only.";
 const SEARCH_HINT: &str = "An address with %s where the search words go.";
 const ENGINE: &str = "Own HTML, CSS and layout engine; QuickJS runs page scripts";
@@ -38,6 +39,7 @@ pub fn paint(fb: &mut PaintBuffer, state: &State, shell: &Shell, l: Line, r: Rec
     let (s, ink): (String, Ink) = match l {
         Line::SizeDots => return dots(fb, shell.reader.size, r),
         Line::Route => (network_line(state), Ink::Text2),
+        #[cfg(feature = "direct-route")]
         Line::ProxyHint => hint(shell.settings.proxy_err, PROXY_HINT),
         Line::SearchHint => hint(shell.settings.search_err, SEARCH_HINT),
         Line::HistoryNote => (String::from("History clears at shutdown"), Ink::Text2),

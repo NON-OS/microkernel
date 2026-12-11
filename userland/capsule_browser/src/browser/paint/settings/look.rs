@@ -60,12 +60,15 @@ pub fn look(s: &Shows, c: Control) -> Look {
         Control::ReaderWidth(i) => pick(i == s.width),
         Control::Smaller => can(s.size > 0),
         Control::Larger => can(s.size < MAX_SIZE),
+        #[cfg(feature = "direct-route")]
         Control::ProxyOff => can(s.proxy),
         Control::ClearHistory => can(s.history),
         Control::ClearDownloads => can(s.downloads),
         Control::RemoveBookmarks if s.bookmarks == 0 => Look::Dim,
         Control::RemoveBookmarks if s.armed => Look::Armed,
         Control::RemoveBookmarks => Look::Danger,
-        Control::ProxySet | Control::SearchUse | Control::Field(_) => Look::Plain,
+        Control::SearchUse | Control::Field(_) => Look::Plain,
+        #[cfg(feature = "direct-route")]
+        Control::ProxySet => Look::Plain,
     }
 }

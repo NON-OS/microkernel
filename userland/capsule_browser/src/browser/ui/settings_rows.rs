@@ -30,7 +30,9 @@ pub enum Control {
     Appearance(u8),
     Network(u8),
     Field(Field),
+    #[cfg(feature = "direct-route")]
     ProxySet,
+    #[cfg(feature = "direct-route")]
     ProxyOff,
     Search(u8),
     SearchUse,
@@ -47,6 +49,7 @@ pub enum Control {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Line {
     Route,
+    #[cfg(feature = "direct-route")]
     ProxyHint,
     SearchHint,
     HistoryNote,

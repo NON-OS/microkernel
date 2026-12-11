@@ -30,7 +30,9 @@ pub(super) fn act(tabs: &mut Tabs, shell: &mut Shell, ctl: Control) {
             tokens::set_mode(shell.appearance);
         }
         Control::Network(i) => return super::net_act::choose(tabs, i),
+        #[cfg(feature = "direct-route")]
         Control::ProxySet => return super::net_act::set_proxy(tabs, shell),
+        #[cfg(feature = "direct-route")]
         Control::ProxyOff => return super::net_act::proxy_off(tabs, shell),
         Control::Search(i) => return super::search_act::pick(tabs, shell, i),
         Control::SearchUse => return super::search_act::apply(tabs, shell),
