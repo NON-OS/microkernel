@@ -35,7 +35,13 @@ sequenceDiagram
   output matrix in row chunks no larger than a layer. `tide::wave` starts
   the read of unit i+1 while unit i computes, and holds at most two
   units. A mixture-of-experts layer reads its router first and then only
-  the experts some row chose (`tide::moe_layer`).
+  the experts some row chose (`tide::moe_layer`). Experts come from
+  memory instead of the drive in two cases:
+  - a fitted model keeps a fixed set (`ExpertCache`);
+  - `Recent` keeps routed experts across waves within a byte budget,
+    dropping the least recently used first and counting hits and misses.
+    With `Recent`, each expert is read in spans of its own so it is kept
+    whole. `tide-run ... streamed cache=<MiB>` reports its hits.
 - **`Held`** and **`Riding`** are the owning forms the capsule uses, on
   the same forward pass.
 

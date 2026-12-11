@@ -54,6 +54,7 @@ mod quant_low;
 mod quant_q5;
 mod quant_q5_more;
 mod quant_q8;
+mod recent;
 mod records;
 mod rope;
 mod sampler;

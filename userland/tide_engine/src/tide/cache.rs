@@ -16,7 +16,7 @@
 //! A fitted model experts in memory, and a store that finds a tensor in
 //! what a wave read or in the cache.
 
-use super::{Fitted, IoError, Prefetch, SpanBuf, Spans};
+use super::{Fitted, IoError, Prefetch, Recent, SpanBuf, Spans};
 use crate::model::{ranges, Config, ModelRefs, Store, TensorRef};
 use alloc::vec;
 use alloc::vec::Vec;
@@ -83,10 +83,11 @@ impl ExpertCache {
     }
 }
 
-/// The reads of a wave, then the cache.
+/// The reads of a wave, then the experts of the fitted model, then the recent ones.
 pub struct ReadOrKept<'a> {
     pub read: &'a Spans,
     pub kept: Option<&'a ExpertCache>,
+    pub recent: Option<&'a Recent>,
 }
 
 impl Store for ReadOrKept<'_> {
@@ -95,6 +96,9 @@ impl Store for ReadOrKept<'_> {
         if let Some(b) = self.read.0.iter().find(|b| b.holds(t)) {
             return b.bytes(t);
         }
-        self.kept.and_then(|c| c.find(t)).map_or(&[], |b| b.bytes(t))
+        if let Some(b) = self.kept.and_then(|c| c.find(t)) {
+            return b.bytes(t);
+        }
+        self.recent.and_then(|c| c.find(t)).map_or(&[], |b| b.bytes(t))
     }
 }

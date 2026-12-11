@@ -14,9 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! What a host may add to a wave besides its rows: a lane to run between
-//! units, the experts of a fitted model kept in memory, a profile to record.
+//! units, the experts of a fitted model kept in memory, routed experts kept
+//! across waves, a profile to record.
 
-use super::{ExpertCache, Profile};
+use super::{ExpertCache, Profile, Recent};
 use core::cell::RefCell;
 
 #[derive(Clone, Copy, Default)]
@@ -26,6 +27,8 @@ pub struct Hooks<'a> {
     pub between: Option<&'a dyn Fn()>,
     /// The experts of a fitted model, read from memory rather than the drive.
     pub experts: Option<&'a ExpertCache>,
+    /// Routed experts kept across waves within a budget (`Recent`).
+    pub recent: Option<&'a RefCell<Recent>>,
     /// Where the wave records which experts its rows chose.
     pub profile: Option<&'a RefCell<Profile>>,
 }

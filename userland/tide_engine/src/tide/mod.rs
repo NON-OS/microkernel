@@ -31,6 +31,7 @@ mod parts_prefetch;
 mod plan;
 mod prefetch;
 mod reads;
+mod recent;
 mod wave;
 
 pub use ahead::{ahead, Ahead};
@@ -44,4 +45,5 @@ pub use parts::{HeadError, PartRead, Parts};
 pub use plan::{Plan, Unit, UnitKind};
 pub use prefetch::{IoError, Prefetch};
 pub use reads::Tide;
+pub use recent::Recent;
 pub use wave::wave;

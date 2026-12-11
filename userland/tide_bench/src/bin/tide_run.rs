@@ -17,8 +17,10 @@
 //! comma-separated prompt token ids, decodes N tokens greedily on the CPU
 //! class named (the best this CPU runs by default; "best" names it too),
 //! the model in memory or, with "streamed", riding the tide, and prints
-//! them with the time each phase took.
+//! them with the time each phase took. "cache=<MiB>" after "streamed" keeps
+//! routed experts across waves within that many MiB and prints its hits.
 
+use std::cell::RefCell;
 use std::path::Path;
 use std::time::Instant;
 use tide_bench::{class_named, Loaded, Streamed, Threads};
@@ -26,7 +28,7 @@ use tide_engine::forward::{forward, logits, Ctx, Row};
 use tide_engine::kv::KvCache;
 use tide_engine::model::{Config, Resident};
 use tide_engine::sample::{sample, Sampling};
-use tide_engine::tide::{wave, Hooks, Tide};
+use tide_engine::tide::{wave, Hooks, Prefetch, Recent, Tide};
 
 fn fail(why: String) -> ! {
     eprintln!("tide-run: {why}");
@@ -60,7 +62,7 @@ fn generate(
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 4 {
-        eprintln!("usage: tide-run MODEL TOKENS N [THREADS [CLASS [streamed]]]");
+        eprintln!("usage: tide-run MODEL TOKENS N [THREADS [CLASS [streamed [cache=MiB]]]]");
         std::process::exit(2);
     }
     let prompt: Vec<u32> = args[2].split(',').map(|t| number("token", t)).collect();
@@ -80,19 +82,23 @@ fn main() {
     let last = |cfg: &Config, h: Vec<f32>| h[h.len() - cfg.n_embd..].to_vec();
     let (out, prefill, decode) = if args.get(6).map(String::as_str) == Some("streamed") {
         let (cfg, refs, plan, mut io) = Streamed::open(path).unwrap_or_else(|e| fail(e));
-        let t = Tide {
-            pool: &threads,
-            kernels,
-            cfg: &cfg,
-            refs: &refs,
-            plan: &plan,
-            hooks: Hooks::default(),
-        };
+        let cache = args.get(7).and_then(|a| a.strip_prefix("cache="));
+        let recent = cache.map(|m| RefCell::new(Recent::new(number::<u64>("cache", m) << 20)));
+        let hooks = Hooks { recent: recent.as_ref(), ..Hooks::default() };
+        let t = Tide { pool: &threads, kernels, cfg: &cfg, refs: &refs, plan: &plan, hooks };
         let mut kvs = [KvCache::f16(&cfg)];
-        generate(&prompt, n, |rows, tokens| {
+        let done = generate(&prompt, n, |rows, tokens| {
             wave(&t, &mut io, rows, tokens, &mut kvs, &[rows.len() - 1])
                 .unwrap_or_else(|e| fail(format!("{e:?}")))
-        })
+        });
+        if let Some(r) = recent.map(RefCell::into_inner) {
+            let (held, read) = (r.held() >> 20, io.bytes_read() >> 20);
+            println!(
+                "experts kept {held} MiB: {} hits, {} misses; read {read} MiB",
+                r.hits, r.misses
+            );
+        }
+        done
     } else {
         let m = Loaded::open(path).unwrap_or_else(|e| fail(e));
         let store = Resident { file: &m.file };

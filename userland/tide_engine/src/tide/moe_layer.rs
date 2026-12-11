@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A mixture of experts' layer on the tide: attention from the layer
 //! read, the rows routed, then only the experts some row chose read (those
-//! a fitted model keeps come from memory) while the next unit is read.
+//! a fitted model keeps, or the recent cache holds, come from memory) while
+//! the next unit is read.
 
 use super::reads::{give, start, take};
 use super::{IoError, Prefetch, ReadOrKept, Spans, Tide, Unit};
@@ -42,22 +43,40 @@ pub(super) fn moe_layer(
     if let Some(p) = t.hooks.profile {
         p.borrow_mut().record(l, &routes);
     }
-    let (ffn, kept) = (&t.refs.layers[l].ffn, t.hooks.experts);
-    let needed: Vec<usize> =
-        routes.needed().into_iter().filter(|e| !kept.is_some_and(|k| k.has(l, *e))).collect();
-    let tensors: Vec<_> = c
-        .experts
-        .iter()
-        .flat_map(|m| needed.iter().filter_map(|e| m.of(ffn, *e, c.n_embd)))
-        .flatten()
+    let (ffn, kept, recent) = (&t.refs.layers[l].ffn, t.hooks.experts, t.hooks.recent);
+    let needed: Vec<usize> = routes
+        .needed()
+        .into_iter()
+        .filter(|e| !kept.is_some_and(|k| k.has(l, *e)))
+        .filter(|e| !recent.is_some_and(|r| r.borrow_mut().ask(l, *e)))
         .collect();
-    let wanted = ranges(&tensors);
-    start(io, &wanted);
+    let of = |e: usize| c.experts.iter().flat_map(move |m| m.of(ffn, e, c.n_embd)).flatten();
+    // Kept across waves, each expert is read in spans of its own, so it is
+    // kept whole; otherwise the spans of every expert are read merged.
+    let groups: Vec<Vec<(u64, u64)>> = match recent {
+        Some(_) => needed.iter().map(|&e| ranges(&of(e).collect::<Vec<_>>())).collect(),
+        None => alloc::vec![ranges(&needed.iter().flat_map(|&e| of(e)).collect::<Vec<_>>())],
+    };
+    groups.iter().for_each(|g| start(io, g));
     next.into_iter().for_each(|n| start(io, &n.ranges));
-    let experts = take(io, wanted.len())?;
-    let mut out = apply_experts(t.cx(&ReadOrKept { read: &experts, kept }), l, &xf, &routes);
+    let experts = take(io, groups.iter().map(Vec::len).sum())?;
+    let mut out = {
+        let held = recent.map(|r| r.borrow());
+        let store = ReadOrKept { read: &experts, kept, recent: held.as_deref() };
+        apply_experts(t.cx(&store), l, &xf, &routes)
+    };
     add_shared(cx, l, &xf, &mut out);
     h.iter_mut().zip(&out).for_each(|(a, b)| *a += b);
-    give(io, experts);
+    match recent {
+        Some(r) => {
+            let (mut r, mut bufs) = (r.borrow_mut(), experts.0.into_iter());
+            for (e, g) in needed.iter().zip(&groups) {
+                let mine: Vec<_> = bufs.by_ref().take(g.len()).collect();
+                let back = if mine.is_empty() { mine } else { r.keep(l, *e, mine) };
+                back.into_iter().for_each(|b| io.give(b));
+            }
+        }
+        None => give(io, experts),
+    }
     Ok(())
 }
