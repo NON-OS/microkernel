@@ -2773,6 +2773,297 @@ def capabilities.core.life.close
       }
   else ok h
 
+/-- [nonos_m_capabilities_core_step::capabilities::core::make::CLASS_IPC]
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/make.rs', lines 30:0-30:28
+    Visibility: public -/
+@[global_simps, irreducible]
+def capabilities.core.make.CLASS_IPC : Std.U8 := 3#u8
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::make_steps::rights_of]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/make_steps.rs', lines 28:0-34:1
+    Visibility: public -/
+def capabilities.core.make_steps.rights_of
+  (kind : Std.U8) : Result (Option Std.U16) := do
+  match kind with
+  | 3#uscalar =>
+    let i ← capabilities.core.ipc.types.RIGHT_SEND
+    let i1 ← capabilities.core.ipc.types.RIGHT_RECV
+    let i2 ← lift (i ||| i1)
+    let i3 ← capabilities.core.ipc.types.RIGHT_GRANT
+    let i4 ← lift (i2 ||| i3)
+    ok (some i4)
+  | 4#uscalar =>
+    let i ← capabilities.core.ipc.notify.RIGHT_SIGNAL
+    let i1 ← capabilities.core.ipc.notify.RIGHT_WAIT
+    let i2 ← lift (i ||| i1)
+    ok (some i2)
+  | _ => ok none
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::quota::{nonos_m_capabilities_core_step::capabilities::core::quota::Quota}::charge]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/quota.rs', lines 69:4-78:5
+    Visibility: public -/
+def capabilities.core.quota.Quota.charge
+  (self : capabilities.core.quota.Quota) (pid : Std.U32) (i : Std.Usize) :
+  Result capabilities.core.quota.Quota
+  := do
+  let i1 := alloc.vec.Vec.len self.maker
+  let v ←
+    if i1 <= i
+    then
+      do
+      let i2 ← i + 1#usize
+      alloc.vec.Vec.resize core.clone.CloneU32 self.maker i2
+        capabilities.core.quota.NONE
+    else ok self.maker
+  let i2 := alloc.vec.Vec.len self.count
+  let i3 ← lift (UScalar.cast .Usize pid)
+  let v1 ←
+    if i2 <= i3
+    then
+      do
+      let i4 ← lift (UScalar.cast .Usize pid)
+      let i5 ← i4 + 1#usize
+      alloc.vec.Vec.resize core.clone.CloneU32 self.count i5 0#u32
+    else ok self.count
+  let (_, index_mut_back) ←
+    alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice Std.U32) v i
+  let i4 ← lift (UScalar.cast .Usize pid)
+  let (i5, index_mut_back1) ←
+    alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice Std.U32) v1
+      i4
+  let i6 ← i5 + 1#u32
+  let v2 := index_mut_back1 i6
+  let v3 := index_mut_back pid
+  ok { count := v2, maker := v3 }
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::quota::{nonos_m_capabilities_core_step::capabilities::core::quota::Quota}::of]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/quota.rs', lines 59:4-61:5
+    Visibility: public -/
+def capabilities.core.quota.Quota.of
+  (self : capabilities.core.quota.Quota) (pid : Std.U32) : Result Std.U32 := do
+  let s := alloc.vec.Vec.deref self.count
+  let i ← lift (UScalar.cast .Usize pid)
+  let o ←
+    core.slice.Slice.get (core.slice.index.SliceIndexUsizeSlice Std.U32) s i
+  let o1 ← core.option.OptionShared0T.copied core.marker.CopyU32 o
+  ok (core.option.Option.unwrap_or o1 0#u32)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::quota::{nonos_m_capabilities_core_step::capabilities::core::quota::Quota}::room]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/quota.rs', lines 64:4-66:5
+    Visibility: public -/
+def capabilities.core.quota.Quota.room
+  (self : capabilities.core.quota.Quota) (pid : Std.U32) (limit : Std.U32) :
+  Result Bool
+  := do
+  let i ← capabilities.core.quota.Quota.of self pid
+  ok (i < limit)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::objects::OBJECTS]
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/objects.rs', lines 31:0-31:47
+    Visibility: public -/
+@[global_simps, irreducible]
+def capabilities.core.objects.OBJECTS : Result Std.Usize :=
+  1#usize <<< capabilities.core.ipc.types.OBJ_INDEX_BITS
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::objects::{nonos_m_capabilities_core_step::capabilities::core::objects::Objects}::take]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/objects.rs', lines 52:4-66:5
+    Visibility: public -/
+def capabilities.core.objects.Objects.take
+  (self : capabilities.core.objects.Objects) (kind : Std.U8) :
+  Result ((Option Std.U64) × capabilities.core.objects.Objects)
+  := do
+  let (o, v) ← alloc.vec.Vec.pop Global self.free
+  match o with
+  | none =>
+    let i := alloc.vec.Vec.len self.used
+    let i1 ← capabilities.core.objects.OBJECTS
+    if i < i1
+    then
+      let v1 ← alloc.vec.Vec.push self.gen 0#u64
+      let v2 ← alloc.vec.Vec.push self.kind 0#u8
+      let v3 ← alloc.vec.Vec.push self.used false
+      let i2 := alloc.vec.Vec.len v3
+      let i3 ← i2 - 1#usize
+      let (_, index_mut_back) ←
+        alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice Bool) v3
+          i3
+      let (_, index_mut_back1) ←
+        alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice Std.U8)
+          v2 i3
+      let i4 ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U64) v1
+          i3
+      let i5 ← i4 <<< capabilities.core.ipc.types.OBJ_INDEX_BITS
+      let i6 ← lift (UScalar.cast .U64 i3)
+      let i7 ← lift (i5 ||| i6)
+      let v4 := index_mut_back1 kind
+      let v5 := index_mut_back true
+      ok (some i7, { gen := v1, kind := v4, used := v5, free := v })
+    else ok (none, { self with free := v })
+  | some i =>
+    let i1 ← lift (UScalar.cast .Usize i)
+    let (_, index_mut_back) ←
+      alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice Bool)
+        self.used i1
+    let (_, index_mut_back1) ←
+      alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice Std.U8)
+        self.kind i1
+    let i2 ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U64)
+        self.gen i1
+    let i3 ← i2 <<< capabilities.core.ipc.types.OBJ_INDEX_BITS
+    let i4 ← lift (UScalar.cast .U64 i1)
+    let i5 ← lift (i3 ||| i4)
+    let v1 := index_mut_back1 kind
+    let v2 := index_mut_back true
+    ok (some i5, { self with kind := v1, used := v2, free := v })
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::make_steps::pick]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/make_steps.rs', lines 39:0-56:1
+    Visibility: public -/
+def capabilities.core.make_steps.pick
+  (objects : capabilities.core.objects.Objects)
+  (quota : capabilities.core.quota.Quota) (pid : Std.U32) (kind : Std.U8)
+  (limit : Std.U32) :
+  Result ((core.result.Result Std.U64 capabilities.core.make.MakeError) ×
+    capabilities.core.objects.Objects × capabilities.core.quota.Quota)
+  := do
+  let b ← capabilities.core.quota.Quota.room quota pid limit
+  if b
+  then
+    let (o, objects1) ← capabilities.core.objects.Objects.take objects kind
+    match o with
+    | none =>
+      ok (core.result.Result.Err capabilities.core.make.MakeError.Full,
+        objects1, quota)
+    | some id =>
+      let i ← capabilities.core.ipc.types.ix id
+      let quota1 ← capabilities.core.quota.Quota.charge quota pid i
+      ok (core.result.Result.Ok id, objects1, quota1)
+  else
+    ok (core.result.Result.Err capabilities.core.make.MakeError.Quota, objects,
+      quota)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::make_steps::root]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/make_steps.rs', lines 60:0-75:1
+    Visibility: public -/
+def capabilities.core.make_steps.root
+  (tables : Slice capabilities.core.types.Table) (clock : Std.U64)
+  (pid : Std.U32) (dst : Std.U32) (id : Std.U64) (kind : Std.U8) :
+  Result ((core.result.Result Unit capabilities.core.make.MakeError) × (Slice
+    capabilities.core.types.Table) × Std.U64)
+  := do
+  let o ← capabilities.core.make_steps.rights_of kind
+  match o with
+  | none =>
+    ok (core.result.Result.Err capabilities.core.make.MakeError.NotMade,
+      tables, clock)
+  | some rights =>
+    let (r, tables1, clock1) ←
+      capabilities.core.create.create tables clock pid dst id kind
+        capabilities.core.make.CLASS_IPC rights
+    match r with
+    | core.result.Result.Ok _ => ok (core.result.Result.Ok (), tables1, clock1)
+    | core.result.Result.Err e =>
+      ok (core.result.Result.Err (capabilities.core.make.MakeError.Cap e),
+        tables1, clock1)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::mask::shut_out]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/mask.rs', lines 33:0-35:1 -/
+def capabilities.core.mask.shut_out
+  (mask : Std.U64) (class1 : Std.U8) : Result Bool := do
+  if class1 >= 64#u8
+  then ok true
+  else let i ← mask >>> class1
+       let i1 ← lift (i &&& 1#u64)
+       ok (i1 = 0#u64)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::mask::narrow]: loop body 0:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/mask.rs', lines 58:4-78:5
+    Visibility: public -/
+@[rust_loop_body]
+def capabilities.core.mask.narrow_loop.body
+  (pid : Std.U32) (mask : Std.U64) (i : Std.Usize)
+  (tables : Slice capabilities.core.types.Table) (clock : Std.U64)
+  (gone : Std.Usize) (slot : Std.Usize) :
+  Result (ControlFlow ((Slice capabilities.core.types.Table) × Std.U64 ×
+    Std.Usize × Std.Usize) (Std.Usize × (Slice capabilities.core.types.Table)
+    × Std.U64))
+  := do
+  let t ← Slice.index_usize tables i
+  let i1 := alloc.vec.Vec.len t.slots
+  if slot < i1
+  then
+    let o ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (Option
+        capabilities.core.types.Cap)) t.slots slot
+    let (tables1, clock1, gone1) ←
+      match o with
+      | none => ok (tables, clock, gone)
+      | some k =>
+        do
+        let b ← capabilities.core.mask.shut_out mask k.«class»
+        if b
+        then
+          let i2 ← lift (UScalar.cast .U32 slot)
+          let (r, tables2, clock2) ←
+            capabilities.core.step.step tables clock pid
+              (capabilities.core.types.Call.Delete i2)
+          let b1 ← core.result.Result.is_err r
+          let (tables3, clock3) ←
+            if b1
+            then
+              do
+              let i3 ← lift (UScalar.cast .U32 slot)
+              let (b2, tables4) ←
+                capabilities.core.slot.reparent tables2 { pid, handle := i3 }
+                  k.parent
+              let tables5 ←
+                if b2
+                then ok tables4
+                else
+                  capabilities.core.slot.adopt_all tables4
+                    { pid, handle := i3 } k.parent
+              let tables6 ←
+                capabilities.core.slot.put tables5 { pid, handle := i3 } none
+              ok (tables6, clock2)
+            else ok (tables2, clock2)
+          let gone2 ← gone + 1#usize
+          ok (tables3, clock3, gone2)
+        else ok (tables, clock, gone)
+    let slot1 ← slot + 1#usize
+    ok (cont (tables1, clock1, gone1, slot1))
+  else ok (done (gone, tables, clock))
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::mask::narrow]: loop 0:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/mask.rs', lines 58:4-78:5
+    Visibility: public -/
+@[rust_loop]
+def capabilities.core.mask.narrow_loop
+  (tables : Slice capabilities.core.types.Table) (clock : Std.U64)
+  (pid : Std.U32) (mask : Std.U64) (i : Std.Usize) (gone : Std.Usize)
+  (slot : Std.Usize) :
+  Result (Std.Usize × (Slice capabilities.core.types.Table) × Std.U64)
+  := do
+  loop
+    (fun (tables1, clock1, gone1, slot1) =>
+      capabilities.core.mask.narrow_loop.body pid mask i tables1 clock1 gone1
+      slot1)
+    (tables, clock, gone, slot)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::mask::narrow]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/mask.rs', lines 53:0-80:1
+    Visibility: public -/
+def capabilities.core.mask.narrow
+  (tables : Slice capabilities.core.types.Table) (clock : Std.U64)
+  (pid : Std.U32) (mask : Std.U64) :
+  Result (Std.Usize × (Slice capabilities.core.types.Table) × Std.U64)
+  := do
+  let i ← lift (UScalar.cast .Usize pid)
+  let (t, index_mut_back) ← Slice.index_mut_usize tables i
+  let s := index_mut_back { t with mask }
+  capabilities.core.mask.narrow_loop s clock pid mask i 0#usize 1#usize
+
 /-- [nonos_m_capabilities_core_step::capabilities::core::waits::{nonos_m_capabilities_core_step::capabilities::core::waits::Waits}::reach]:
     Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/waits.rs', lines 67:4-74:5
     Visibility: public -/

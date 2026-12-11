@@ -490,7 +490,10 @@
    "src/capabilities/core/ipc/rule.rs::send",
    "src/capabilities/core/ipc/transfer.rs::transfer",
    "src/capabilities/core/member.rs::join",
-   "src/capabilities/core/member.rs::leave"
+   "src/capabilities/core/member.rs::leave",
+   "src/capabilities/core/make_steps.rs::pick",
+   "src/capabilities/core/make_steps.rs::root",
+   "src/capabilities/core/mask.rs::narrow"
   ]
  },
  "exclude": {

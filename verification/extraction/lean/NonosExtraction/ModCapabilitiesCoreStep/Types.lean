@@ -234,6 +234,16 @@ inductive capabilities.core.types.Call where
 | Delete : Std.U32 → capabilities.core.types.Call
 | Revoke : Std.U32 → capabilities.core.types.Call
 
+/-- [nonos_m_capabilities_core_step::capabilities::core::make::MakeError]
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/make.rs', lines 34:0-43:1
+    Visibility: public -/
+@[discriminant isize]
+inductive capabilities.core.make.MakeError where
+| Cap : capabilities.core.types.CapError → capabilities.core.make.MakeError
+| NotMade : capabilities.core.make.MakeError
+| Full : capabilities.core.make.MakeError
+| Quota : capabilities.core.make.MakeError
+
 /-- [nonos_m_capabilities_core_step::capabilities::core::waits::{nonos_m_capabilities_core_step::capabilities::core::waits::Waits}::unlist::closure]
     Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/waits.rs', lines 106:32-106:45 -/
 @[reducible]

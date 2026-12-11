@@ -15,6 +15,15 @@ pub mod life;
 #[path = "../../../../../../../src/capabilities/core/links.rs"]
 pub mod links;
 
+#[path = "../../../../../../../src/capabilities/core/make.rs"]
+pub mod make;
+
+#[path = "../../../../../../../src/capabilities/core/make_steps.rs"]
+pub mod make_steps;
+
+#[path = "../../../../../../../src/capabilities/core/mask.rs"]
+pub mod mask;
+
 #[path = "../../../../../../../src/capabilities/core/member.rs"]
 pub mod member;
 
