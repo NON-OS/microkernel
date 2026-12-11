@@ -1,0 +1,21 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Memory with walls, the record store: each memory record sealed under its
+# own key, the keys held per label, so forgetting a record or a label erases
+# the only key that opens it. no_std.
+[package]
+name = "nonos_memory"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[package.metadata.nonos]
+test-lane = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nonos_seal = { path = "../nonos_seal" }

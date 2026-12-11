@@ -9750,6 +9750,16 @@
   "md": [],
   "signed": []
  },
+ "userland/nonos_memory": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "userland/nonos_memory",
+   "userland/nonos_seal"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/nonos_nox_broker": {
   "exclude": [],
   "include": [

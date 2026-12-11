@@ -1,0 +1,45 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! Memory with walls, the record store (docs/roadmap/memory.md).
+//!
+//! Every memory record carries a label, the capability that covers it, and
+//! is sealed with ChaCha20-Poly1305 (`nonos_seal`) under a key of its own.
+//! The keys live in a [`KeyTable`], one partition per label. A record key is
+//! random, from the caller, and never derived: a key derived from one that is
+//! kept could be derived again, so erasing it would make nothing unreadable.
+//! [`KeyTable::forget`] and [`KeyTable::forget_label`] erase the only copy,
+//! and the sealed record then opens under no key that remains.
+//!
+//! The crate draws no randomness of its own; the capsule hands in the
+//! randomness of the TPM, and an all-zero key or nonce is refused as dead.
+
+#![no_std]
+
+extern crate alloc;
+
+mod error;
+mod keys;
+mod label;
+mod record;
+mod wipe;
+
+pub use error::MemoryError;
+pub use keys::KeyTable;
+pub use label::{Label, RecordId};
+pub use record::{open, seal, Header, HEADER_LEN, OVERHEAD};
+
+#[cfg(test)]
+mod tests;

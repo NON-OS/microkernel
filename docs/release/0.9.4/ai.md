@@ -77,7 +77,7 @@ read past the page cache of the host (`cache=none`, O_DIRECT):
 
 | Field | Value |
 |---|---|
-| Commit | pending 009 |
+| Commit | pending 009 (on or after a later change) |
 | Image sha256 | pending 009 |
 | Machine | pending 009 (CPU model, cores, RAM, drive) |
 | NONOS command | `python3 tools/nonos-tide-ladder.py --image <image> --models <dir> --smp 8 --r4 --out target/tide-ladder-r4` |
@@ -120,7 +120,7 @@ read past the page cache of the host (`cache=none`, O_DIRECT):
 | M-1 | everything the user does remembered, encrypted per record | engine | open |
 | M-2 | recall filtered by the kernel grants before ranking | kernel | open |
 | M-3 | the filter proved in Lean over the code that runs | kernel | open |
-| M-4 | forgetting erases the key of the record; the record no longer decrypts | engine | open |
+| M-4 | forgetting erases the key of the record; the record no longer decrypts. `userland/nonos_memory`: each record sealed with ChaCha20-Poly1305 under a random key of its own, the keys held once per label in a `KeyTable`; `forget` and `forget_label` drop the only copy and overwrite it. Host proof (`cargo test --release`, `userland/nonos_memory/src/tests/forget.rs`): a forgotten record or label opens under no key left in the table, tried on the AEAD directly, and every other record still opens. Open: the table sealed to the machine with `nonos_vault`, and a disk scan after forgetting (M3) | engine | built |
 | M-5 | amnesic mode: nothing persists after a session | engine | open |
 | M-6 | an injected instruction in recalled text cannot widen a grant: attack suite row | kernel | open |
 
