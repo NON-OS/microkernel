@@ -47,17 +47,6 @@ src/arch/x86_64/multiboot/ops/init.rs:37 init_with_info
 src/arch/x86_64/multiboot/ops/memory.rs:29 get_safe_memory_regions
 src/arch/x86_64/multiboot/ops/memory.rs:62 get_fallback_memory_regions
 src/arch/x86_64/multiboot/structures_memory.rs:45 type_name
-src/arch/x86_64/port/api.rs:29 port_read_only
-src/arch/x86_64/port/api.rs:34 port_write_only
-src/arch/x86_64/port/ops_basic.rs:31 io_delay_n
-src/arch/x86_64/port/ops_paused.rs:23 inb_p
-src/arch/x86_64/port/ops_paused.rs:30 outb_p
-src/arch/x86_64/port/ops_paused.rs:36 inw_p
-src/arch/x86_64/port/ops_paused.rs:43 outw_p
-src/arch/x86_64/port/ops_string.rs:39 insl
-src/arch/x86_64/port/ops_string.rs:60 outsl
-src/arch/x86_64/port/stats_api.rs:28 get_snapshot
-src/arch/x86_64/port/stats_api.rs:31 reset_stats
 src/arch/x86_64/smm/advanced/mitigations.rs:44 apply_mitigations
 src/arch/x86_64/smm/advanced/mitigations.rs:70 minimize_smi_surface
 src/arch/x86_64/smm/advanced/runtime.rs:26 enable_runtime_protection

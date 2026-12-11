@@ -34,16 +34,6 @@ pub unsafe fn io_delay() {
 }
 
 /// # Safety
-/// Ring 0. Port 0x80 is the POST diagnostic port, which no driver owns.
-#[inline]
-pub unsafe fn io_delay_n(count: u32) {
-    for _ in 0..count {
-        // SAFETY: ring 0 and port 0x80 (the contract of this function).
-        unsafe { io_delay() };
-    }
-}
-
-/// # Safety
 /// `port` is one the caller may drive: the access has no effect on memory, or on a device
 /// another driver owns, that the kernel relies on.
 #[inline]

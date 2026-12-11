@@ -31,7 +31,6 @@ mod manager_api;
 mod manager_core;
 pub mod ops;
 mod ops_basic;
-mod ops_paused;
 mod ops_string;
 pub mod stats;
 mod stats_api;
@@ -39,15 +38,12 @@ mod stats_snapshot;
 mod stats_types;
 pub mod types;
 
-pub use api::{get_stats, port, port_read_only, port_write_only};
+pub use api::{get_stats, port};
 pub use constants::*;
 pub use error::PortError;
 pub use manager::{
     init, is_initialized, is_reserved, release_range, reserve_range, PortManager, PORT_MANAGER,
 };
-pub use ops::{
-    inb, inb_p, inl, insb, insl, insw, inw, inw_p, io_delay, io_delay_n, outb, outb_p, outl, outsb,
-    outsl, outsw, outw, outw_p,
-};
+pub use ops::{inb, inl, insb, insw, inw, io_delay, outb, outl, outsb, outsw, outw};
 pub use stats::{PortStats, PortStatsSnapshot, PORT_STATS};
 pub use types::{Port, PortRange, PortReadOnly, PortValue, PortWriteOnly};

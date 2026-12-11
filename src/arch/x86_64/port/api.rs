@@ -14,25 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Port handle constructors `port`, `port_read_only` and `port_write_only`
-//! for any `PortValue` width, and `get_stats` for the port I/O counters.
+//! The port handle constructor `port` for any `PortValue` width, and
+//! `get_stats` for the port I/O counters.
 
 use super::stats::{PortStats, PORT_STATS};
-use super::types::{Port, PortReadOnly, PortValue, PortWriteOnly};
+use super::types::{Port, PortValue};
 
 #[inline]
 pub const fn port<T: PortValue>(port: u16) -> Port<T> {
     Port::new(port)
-}
-
-#[inline]
-pub const fn port_read_only<T: PortValue>(port: u16) -> PortReadOnly<T> {
-    PortReadOnly::new(port)
-}
-
-#[inline]
-pub const fn port_write_only<T: PortValue>(port: u16) -> PortWriteOnly<T> {
-    PortWriteOnly::new(port)
 }
 
 pub fn get_stats() -> &'static PortStats {
