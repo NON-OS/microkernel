@@ -1,0 +1,18 @@
+# The kernel and its proofs: the audit and proof screens, from Processes.
+until:stepped aside at:1500
+until:live session: offering the installer:180
+wait:4
+key:esc
+wait:6
+key:esc
+wait:4
+shot:desktop
+key:ctrl+alt+esc
+wait:8
+shot:processes
+key:ctrl+alt+t
+wait:4
+type:audit
+key:ret
+wait:10
+shot:audit

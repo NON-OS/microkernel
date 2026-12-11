@@ -1,0 +1,20 @@
+# A private transfer on Sepolia: the Wallet, the NOX Shield, a shielded
+# payment to the dev recipient and its proof. Needs the network lane and
+# the funded dev wallet (README).
+until:stepped aside at:1500
+until:live session: offering the installer:180
+wait:4
+key:esc
+wait:6
+key:esc
+wait:4
+shot:desktop
+key:ctrl+alt+t
+wait:4
+type:wallet
+key:ret
+wait:10
+shot:wallet
+type:{shield_steps}
+wait:120
+shot:proof

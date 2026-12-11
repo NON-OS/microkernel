@@ -1,0 +1,20 @@
+# Python in the Linux personality: the tour mandelbrot, then pip listing
+# what the image carries (no network: nothing is fetched on camera).
+until:stepped aside at:1500
+until:live session: offering the installer:180
+wait:4
+key:esc
+wait:6
+key:esc
+wait:4
+shot:desktop
+key:ctrl+alt+t
+wait:4
+type:linux python3 /usr/share/nonos/tour/mandelbrot.py
+key:ret
+wait:40
+shot:mandelbrot
+type:linux python3 -m pip list
+key:ret
+wait:30
+shot:pip

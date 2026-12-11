@@ -1,0 +1,219 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+"""Writes every film EDL in this folder from the shot lists below, so the
+hero, its cuts and the chapters share their shots. A master is named by
+its take folder, takes/<scene>-<raster>; once that take exists its master
+sha256 goes into the EDL, and until then the EDL says `pending`, which a
+build refuses.
+
+    python3 tools/nonos-media/films/make.py [--takes DIR]   write the EDLs
+    python3 tools/nonos-media/films/make.py --check          they are current
+
+Times are frames at 60 per second. A point "@STEP+F" is F frames after
+the step of the take that starts with STEP began (edl.py)."""
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+LICENCE = "CC-BY-4.0"
+TITLE = "NØNOS 0.9.4"
+DESK = "@shot:desktop"
+
+# Each shot: (scene, in, out, caption key or "", fade frames into the next).
+HERO = [
+    ("card", {"kind": "mark", "headline": "NØNOS", "label": "0.9.4"}, 150, "", 20),
+    ("boot", 60, 600, "media.hero.boot", 12),
+    ("boot", "@shot:desktop-first-240", "@shot:desktop-first+60", "", 12),
+    ("desktop", "@key:ctrl+alt+t-60", "@key:ctrl+alt+t+240", "media.hero.desktop", 0),
+    ("card", {"kind": "card", "label": "City / Agora", "headline": "The machine at work"}, 120, "", 12),
+    ("city", "@until:[CITY-FT]", "@until:[CITY-FT]+360", "media.hero.city", 8),
+    ("city", "@key:a", "@key:a+300", "", 12),
+    ("card", {"kind": "card", "label": "Tide", "headline": "A model on the metal"}, 120, "", 12),
+    ("tide", "@type:qwen qwen3", "@type:qwen qwen3+300", "media.hero.tide", 8),
+    ("tide", "@shot:answer-240", "@shot:answer", "", 12),
+    ("python", "@type:linux python3 /usr", "@type:linux python3 /usr+360", "media.hero.python", 8),
+    ("python", "@type:linux python3 -m pip", "@type:linux python3 -m pip+240", "", 12),
+    ("docs", "@type:docs", "@type:docs+300", "media.hero.docs", 12),
+    ("nsh", "@type:nsh", "@type:nsh+300", "media.hero.nsh", 12),
+    ("transfer", "@shot:proof-300", "@shot:proof+60", "media.hero.transfer", 20),
+    ("card", {"kind": "mark", "headline": "NØNOS", "label": "Boot it and check"}, 240, "media.hero.end", 0),
+]
+# The cuts take shots of the hero by index, with their own lengths.
+CUT_30 = [(0, 90), (1, 300), (5, 240), (8, 300), (10, 240), (14, 300), (15, 180)]
+CUT_15 = [(1, 240), (5, 180), (8, 180), (14, 180), (15, 120)]
+
+# Each chapter: number, label, headline, and its take windows, each one
+# hung from a single step so its length is fixed here, not by the take.
+CHAPTERS = {
+    "kernel": ("01", "Kernel and proofs", "Proven from the first instruction",
+               [("kernel", "@key:ctrl+alt+esc", "@key:ctrl+alt+esc+600"), ("kernel", "@type:audit", "@type:audit+900")]),
+    "city": ("02", "City and Agora", "The machine at work, in the open",
+             [("city", "@until:[CITY-FT]", "@until:[CITY-FT]+900"), ("city", "@key:a", "@key:a+600"),
+              ("city", "@key:k", "@key:k+600")]),
+    "tide": ("03", "Tide", "A model on the metal",
+             [("tide", "@type:qwen tiers", "@type:qwen tiers+360"), ("tide", "@type:qwen qwen3", "@type:qwen qwen3+600"),
+              ("tide", "@shot:answer-600", "@shot:answer+60")]),
+    "privacy": ("04", "Privacy", "Amnesic by default", [("privacy", "@type:settings", "@type:settings+1200")]),
+    "shield": ("05", "Shielded pool", "Private, and proven sound",
+               [("transfer", "@shot:wallet-120", "@shot:wallet+480"), ("transfer", "@shot:proof-600", "@shot:proof+180")]),
+    "nox": ("06", "NOX", "Stake, settle, shield", [("transfer", "@shot:wallet-120", "@shot:wallet+1200")]),
+    "nsh": ("07", "nsh and confidential compute", "Check the host, then trust the shell",
+            [("nsh", "@type:nsh", "@type:nsh+1500")]),
+    "linux": ("08", "Linux personality", "Linux programs, in a box",
+              [("linux", "@type:linux", "@type:linux+900"), ("python", "@type:linux python3 /usr", "@type:linux python3 /usr+900"),
+               ("python", "@type:linux python3 -m pip", "@type:linux python3 -m pip+600")]),
+    "apple": ("09", "Apple silicon", "The same system on an M-series Mac",
+              [("boot", 0, 600), ("boot", "@shot:desktop-first-120", "@shot:desktop-first+120")]),
+}
+VERTICAL = [1312, 0, 1215, 2160]
+SQUARE = [840, 0, 2160, 2160]
+
+
+def pinned(path):
+    """The sha256 of a sound once `media sound` has written it."""
+    p = Path(path)
+    return hashlib.sha256(p.read_bytes()).hexdigest() if p.exists() else "pending"
+
+
+def masters(scenes, raster, takes):
+    out = {}
+    for s in sorted(scenes):
+        folder = f"takes/{s}-{raster}"
+        info = Path(takes) / f"{s}-{raster}" / "take.json"
+        sha = json.loads(info.read_text()).get("master_sha256") if info.exists() else None
+        out[s] = {"take": "../" + folder, "sha256": sha or "pending"}
+    return out
+
+
+def q(v):
+    return json.dumps(v, ensure_ascii=False)
+
+
+def card_toml(c):
+    return "{ " + ", ".join(f"{k} = {q(v)}" for k, v in c.items()) + " }"
+
+
+def toml(film, ms, shots, audio=None):
+    lines = ["# Written by tools/nonos-media/films/make.py; do not edit.", "[film]"]
+    lines += [f"{k} = {q(v)}" for k, v in film.items()]
+    lines += ["", "[masters]"] + [f"{k} = {{ take = {q(v['take'])}, sha256 = {q(v['sha256'])} }}" for k, v in ms.items()]
+    for s in shots:
+        lines += ["", "[[shot]]"]
+        if s[0] == "card":
+            lines += [f"card = {card_toml(s[1])}", f"frames = {s[2]}"]
+        else:
+            lines += [f"master = {q(s[0])}", f"in = {q(s[1])}", f"out = {q(s[2])}"]
+            if len(s) > 5 and s[5]:
+                lines.append(f"crop = {q(s[5])}")
+        if s[3]:
+            lines.append(f"caption = {q(s[3])}")
+        if s[4]:
+            lines.append(f"fade = {s[4]}")
+    for a in audio or []:
+        lines += ["", "[[audio]]"] + [f"{k} = {q(v)}" for k, v in a.items()]
+    return "\n".join(lines) + "\n"
+
+
+def later(point, frames):
+    """A point `frames` later: a frame number, or a step mark with its
+    offset moved."""
+    if isinstance(point, int):
+        return point + frames
+    m = re.match(r"^(@.+?)([+-]\d+)?$", point)
+    off = int(m.group(2) or 0) + frames
+    return f"{m.group(1)}{off:+d}"
+
+
+def length_of(shot):
+    """Frames of a card, or of a take window hung from one step."""
+    if shot[0] == "card":
+        return shot[2]
+    if isinstance(shot[1], int):
+        return shot[2] - shot[1]
+    off = lambda p: int(re.match(r"^@.+?([+-]\d+)?$", p).group(1) or 0)
+    return off(shot[2]) - off(shot[1])
+
+
+def trimmed(shot, frames):
+    """A hero shot cut to `frames`: a card held that long, a take from its
+    in point that many frames on."""
+    if shot[0] == "card":
+        return ("card", shot[1], frames, shot[3], min(shot[4], frames // 4))
+    return (shot[0], shot[1], later(shot[1], frames), shot[3], min(shot[4], 8))
+
+
+def films(takes):
+    out = {}
+    scenes = {s[0] for s in HERO if s[0] != "card"}
+    bed = {"file": "../sound/bed.wav", "sha256": pinned(HERE.parent / "sound/bed.wav"), "at": 0, "gain_db": -6, "licence": "CC0-1.0",
+           "origin": "media sound bed --seconds 90"}
+    for raster, size in (("1080p60", "1920x1080"), ("2160p60", "3840x2160")):
+        name = "hero" if raster == "1080p60" else "hero-4k"
+        film = {"id": name, "title": TITLE, "licence": LICENCE, "raster": size, "fps": 60, "grade": "film",
+                "style": "plate", "deliver": [f"h264:{size}", f"av1:{size}"], "poster_frame": 900}
+        out[name] = toml(film, masters(scenes, raster, takes), HERO, [bed])
+    for length, cut in (("30", CUT_30), ("15", CUT_15)):
+        for aspect, size, raster, crop in (("16x9", "1920x1080", "1080p60", None), ("9x16", "1080x1920", "2160p60", VERTICAL),
+                                           ("1x1", "1080x1080", "2160p60", SQUARE)):
+            shots = []
+            for i, n in cut:
+                s = trimmed(HERO[i], n)
+                shots.append(s if s[0] == "card" else (*s, crop))
+            # The end card takes up the rest, so the cut runs exactly its length.
+            run = sum(length_of(x) for x in shots) - sum(x[4] for x in shots[:-1])
+            end = shots[-1]
+            shots[-1] = (end[0], end[1], end[2] + int(length) * 60 - run, end[3], end[4])
+            used = {s[0] for s in shots if s[0] != "card"}
+            film = {"id": f"hero-{length}-{aspect}", "title": TITLE, "licence": LICENCE, "raster": size, "fps": 60,
+                    "grade": "film", "style": "plate", "deliver": [f"h264:{size}", f"av1:{size}"], "poster_frame": 60}
+            out[film["id"]] = toml(film, masters(used, raster, takes), shots,
+                                   [dict(bed, origin=f"media sound pulse --seconds {length}", file="../sound/pulse.wav",
+                                         sha256=pinned(HERE.parent / "sound/pulse.wav"))])
+    for key, (num, label, head, parts) in CHAPTERS.items():
+        shots = [("card", {"kind": "card", "label": f"Chapter {num} / {label}", "headline": head}, 180, "", 12)]
+        shots += [(sc, a, b, "", 12) for sc, a, b in parts]
+        shots.append(("card", {"kind": "mark", "headline": "NØNOS", "label": "0.9.4"}, 150, "", 0))
+        film = {"id": f"chapter-{num}-{key}", "title": f"{TITLE}: {label}", "licence": LICENCE, "raster": "1920x1080",
+                "fps": 60, "grade": "film", "style": "plate", "deliver": ["h264:1920x1080", "av1:1920x1080",
+                                                                          "h264:1280x720"], "poster_frame": 240}
+        out[film["id"]] = toml(film, masters({p[0] for p in parts}, "1080p60", takes), shots,
+                               [bed])
+    for loop in (0, 60):
+        for raster, size in (("1080p60", "1920x1080"), ("2160p60", "3840x2160")):
+            name = f"boot-{'loop' if loop else 'once'}-{size.split('x')[1]}"
+            film = {"id": name, "title": TITLE, "licence": LICENCE, "raster": size, "fps": 60, "grade": "neutral",
+                    "style": "plate", "audio": False, "deliver": [f"h264:{size}", f"av1:{size}"], "poster_frame": 0}
+            if loop:
+                film["loop"] = loop
+            out[name] = toml(film, masters({"boot"}, raster, takes), [("boot", 0, "@shot:desktop-first+120", "", 0)])
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--takes", default=str(HERE.parent / "takes"))
+    ap.add_argument("--check", action="store_true")
+    a = ap.parse_args()
+    stale = []
+    for name, text in films(a.takes).items():
+        p = HERE / f"{name}.toml"
+        if a.check:
+            if not p.exists() or p.read_text(encoding="utf-8") != text:
+                stale.append(p.name)
+        else:
+            p.write_text(text, encoding="utf-8")
+    if stale:
+        sys.exit(f"films: not current, run films/make.py: {', '.join(stale)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

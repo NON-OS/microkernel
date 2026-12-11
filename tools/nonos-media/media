@@ -1,0 +1,200 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+"""The NØNOS film pipeline, one stage per command (README.md has the walk):
+
+    media capture --image IMG --scene NAME --raster 1080p60|2160p60 --out DIR
+    media cards   FILM.toml --out DIR [--raster WxH]      every card as a still
+    media sound   chime|bed|pulse|tick --seconds N --out FILE.wav
+    media build   FILM.toml --out EDIT.mkv                the cut, byte for byte
+    media encode  FILM.toml EDIT.mkv --out DIR [--i18n DIR]
+    media check   FILE ...                                fields and text leaks
+    media manifest FILM.toml OUTPUT ... --out MANIFEST.json
+    media storyboard FILM.toml ... --out DIR [--i18n DIR]   shot lists, cards
+
+capture boots the image and films the scene (scenes/NAME.steps); it needs
+Xvfb, ffmpeg and QEMU through nix, on the build host only. Every other
+stage runs anywhere ffmpeg and Python with numpy and Pillow do."""
+
+import argparse
+import re
+import shutil
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+from nonos_media import captions, capture, cards, edl, encode, leaks, manifest, meta, sound, storyboard  # noqa: E402
+
+
+def steps_of(scene, values=None):
+    """A scene with each {name} set from --set name=value. A name left
+    unset, or a typed line that would put a host name, a path or an
+    address on screen, stops the capture before the image boots."""
+    path = HERE / "scenes" / f"{scene}.steps"
+    lines = (l.strip() for l in path.read_text(encoding="utf-8").splitlines())
+    steps = [l for l in lines if l and not l.startswith("#")]
+    for k, v in (values or {}).items():
+        steps = [s.replace("{" + k + "}", v) for s in steps]
+    left = [s for s in steps if re.search(r"\{[a-z_]+\}", s)]
+    if left:
+        sys.exit(f"media: {scene} needs --set for {left}")
+    typed = "\n".join(s for s in steps if s.startswith("type:"))
+    found = leaks.scan(typed, scene, leaks.own_names())
+    if found:
+        sys.exit(f"media: {scene} would type {found} into the guest")
+    return steps
+
+
+# A take writes a lossless grab and its master side by side; the build
+# host films only with this much free beside them.
+FREE_GB = 250
+
+
+def do_capture(a):
+    Path(a.out).mkdir(parents=True, exist_ok=True)
+    free = shutil.disk_usage(a.out).free // 10**9
+    if free < FREE_GB:
+        print(f"media: {free} GB free at the take folder; a capture needs {FREE_GB} GB")
+        return 2
+    command = (f"tools/nonos-media/media capture --image {a.image} --scene {a.scene} --raster {a.raster} "
+               f"--out {a.out}")
+    values = dict(v.split("=", 1) for v in a.set)
+    ok = capture.take(a.image, steps_of(a.scene, values), a.out, a.raster, a.qemu_arg, a.scene, command)
+    print(f"media: capture {'kept' if ok else 'FAILED'}: {(Path(a.out) / 'take.json').read_text()}")
+    return 0 if ok else 1
+
+
+def do_cards(a):
+    e = edl.load_edl(a.film)
+    size = edl.size_of(a.raster or e["film"]["raster"])
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    for i, s in enumerate(e.get("shot", []), 1):
+        if "card" not in s:
+            continue
+        spec = s["card"]
+        if "measure" in spec:
+            spec = dict(spec, figure="--", source="measured at build from the take", kind=spec["kind"])
+            spec.pop("measure")
+        style = e["film"].get("style", "plate")
+        draw = cards.STYLES["card" if spec["kind"] != "card" and style == "plate" else style]
+        draw(cards.title.Card.of(spec), *size).convert("RGB").save(out / f"{e['film']['id']}-{i:02d}.png")
+    return 0
+
+
+def do_sound(a):
+    sig = {"chime": lambda: sound.chime(), "tick": lambda: sound.tick(),
+           "bed": lambda: sound.bed(a.seconds), "pulse": lambda: sound.pulse(a.seconds)}[a.kind]()
+    sound.write(a.out, sig)
+    print(f"media: {a.out} {capture.sha256(a.out)} {sound.LICENCE} ({sound.LICENCES[a.kind]})")
+    return 0
+
+
+def do_build(a):
+    r = edl.build(a.film, a.out)
+    print(f"media: {a.out} {r['frames']} frames {capture.sha256(a.out)}")
+    return 0
+
+
+def do_encode(a):
+    e = edl.load_edl(a.film)
+    f = e["film"]
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    made = []
+    for item in f.get("deliver", [f"h264:{f['raster']}", f"av1:{f['raster']}"]):
+        codec, raster = item.split(":")
+        target = out / f"{f['id']}-{raster}-{codec}.mp4"
+        encode.web(a.edit, target, codec, raster, f["title"], f["licence"], f["fps"], f.get("audio", True))
+        made.append(target)
+    poster = out / f"{f['id']}-poster.png"
+    encode.poster(a.edit, poster, f.get("poster_frame", 0))
+    made.append(poster)
+    if a.i18n:
+        table = captions.strings(a.i18n)
+        pieces = edl.resolve(e)
+        cue = captions.cues(e, edl.timeline(pieces))
+        missing = []
+        for loc in table:
+            (out / f"{f['id']}.{loc}.vtt").write_text(captions.vtt(cue, table, loc, f["fps"], missing),
+                                                       encoding="utf-8")
+        for loc, key in sorted(set(missing)):
+            print(f"media: caption {key} has no {loc} text; {captions.FALLBACK} stands in")
+    for m in made:
+        print(f"media: {m.name} {capture.sha256(m)}")
+    return 0
+
+
+def do_check(a):
+    bad = 0
+    names = leaks.own_names()
+    for p in a.files:
+        left = meta.check(p)
+        if p.endswith((".vtt", ".json", ".toml", ".steps", ".ass")):
+            left += [f"{k}: {s}" for _, k, s in leaks.scan(Path(p).read_text(errors="replace"), p, names)]
+        print(f"media: {'clean' if not left else 'LEAK'} {p}" + "".join(f"\n    {x}" for x in left))
+        bad |= bool(left)
+    return 1 if bad else 0
+
+
+def do_storyboard(a):
+    table = captions.strings(a.i18n)["en"] if a.i18n else None
+    for f in a.films:
+        print(f"media: storyboard {storyboard.make(f, a.out, table)}")
+    return 0
+
+
+def do_manifest(a):
+    _, text = manifest.make(a.film, a.outputs)
+    Path(a.out).write_text(text, encoding="utf-8")
+    print(f"media: manifest {a.out}")
+    return 0
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0],
+                                 formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    c = sub.add_parser("capture")
+    c.add_argument("--image", required=True)
+    c.add_argument("--scene", required=True)
+    c.add_argument("--raster", default="1080p60", choices=sorted(capture.RASTERS))
+    c.add_argument("--out", required=True)
+    c.add_argument("--qemu-arg", action="append", default=[])
+    c.add_argument("--set", action="append", default=[], metavar="NAME=VALUE")
+    c = sub.add_parser("cards")
+    c.add_argument("film")
+    c.add_argument("--out", required=True)
+    c.add_argument("--raster")
+    c = sub.add_parser("sound")
+    c.add_argument("kind", choices=sorted(sound.LICENCES))
+    c.add_argument("--seconds", type=float, default=30)
+    c.add_argument("--out", required=True)
+    c = sub.add_parser("build")
+    c.add_argument("film")
+    c.add_argument("--out", required=True)
+    c = sub.add_parser("encode")
+    c.add_argument("film")
+    c.add_argument("edit")
+    c.add_argument("--out", required=True)
+    c.add_argument("--i18n")
+    c = sub.add_parser("check")
+    c.add_argument("files", nargs="+")
+    c = sub.add_parser("storyboard")
+    c.add_argument("films", nargs="+")
+    c.add_argument("--out", required=True)
+    c.add_argument("--i18n")
+    c = sub.add_parser("manifest")
+    c.add_argument("film")
+    c.add_argument("outputs", nargs="*")
+    c.add_argument("--out", required=True)
+    a = ap.parse_args()
+    return globals()[f"do_{a.cmd}"](a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

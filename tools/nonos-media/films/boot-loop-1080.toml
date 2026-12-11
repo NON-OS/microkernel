@@ -1,0 +1,21 @@
+# Written by tools/nonos-media/films/make.py; do not edit.
+[film]
+id = "boot-loop-1080"
+title = "NØNOS 0.9.4"
+licence = "CC-BY-4.0"
+raster = "1920x1080"
+fps = 60
+grade = "neutral"
+style = "plate"
+audio = false
+deliver = ["h264:1920x1080", "av1:1920x1080"]
+poster_frame = 0
+loop = 60
+
+[masters]
+boot = { take = "../takes/boot-1080p60", sha256 = "pending" }
+
+[[shot]]
+master = "boot"
+in = 0
+out = "@shot:desktop-first+120"

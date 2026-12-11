@@ -1,0 +1,5 @@
+takes/
+out/
+.cards/
+sound/*.wav
+__pycache__/

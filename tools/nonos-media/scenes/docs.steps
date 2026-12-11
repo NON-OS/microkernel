@@ -1,0 +1,22 @@
+# The docs app: opened by name, a page turned.
+until:stepped aside at:1500
+until:live session: offering the installer:180
+wait:4
+key:esc
+wait:6
+key:esc
+wait:4
+shot:desktop
+key:ctrl+alt+t
+wait:4
+type:docs
+key:ret
+wait:12
+shot:docs
+key:down
+wait:2
+key:down
+wait:2
+key:ret
+wait:6
+shot:docs-page

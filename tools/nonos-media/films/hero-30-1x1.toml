@@ -1,0 +1,76 @@
+# Written by tools/nonos-media/films/make.py; do not edit.
+[film]
+id = "hero-30-1x1"
+title = "NØNOS 0.9.4"
+licence = "CC-BY-4.0"
+raster = "1080x1080"
+fps = 60
+grade = "film"
+style = "plate"
+deliver = ["h264:1080x1080", "av1:1080x1080"]
+poster_frame = 60
+
+[masters]
+boot = { take = "../takes/boot-2160p60", sha256 = "pending" }
+city = { take = "../takes/city-2160p60", sha256 = "pending" }
+python = { take = "../takes/python-2160p60", sha256 = "pending" }
+tide = { take = "../takes/tide-2160p60", sha256 = "pending" }
+transfer = { take = "../takes/transfer-2160p60", sha256 = "pending" }
+
+[[shot]]
+card = { kind = "mark", headline = "NØNOS", label = "0.9.4" }
+frames = 90
+fade = 20
+
+[[shot]]
+master = "boot"
+in = 60
+out = 360
+crop = [840, 0, 2160, 2160]
+caption = "media.hero.boot"
+fade = 8
+
+[[shot]]
+master = "city"
+in = "@until:[CITY-FT]"
+out = "@until:[CITY-FT]+240"
+crop = [840, 0, 2160, 2160]
+caption = "media.hero.city"
+fade = 8
+
+[[shot]]
+master = "tide"
+in = "@type:qwen qwen3"
+out = "@type:qwen qwen3+300"
+crop = [840, 0, 2160, 2160]
+caption = "media.hero.tide"
+fade = 8
+
+[[shot]]
+master = "python"
+in = "@type:linux python3 /usr"
+out = "@type:linux python3 /usr+240"
+crop = [840, 0, 2160, 2160]
+caption = "media.hero.python"
+fade = 8
+
+[[shot]]
+master = "transfer"
+in = "@shot:proof-300"
+out = "@shot:proof+0"
+crop = [840, 0, 2160, 2160]
+caption = "media.hero.transfer"
+fade = 8
+
+[[shot]]
+card = { kind = "mark", headline = "NØNOS", label = "Boot it and check" }
+frames = 390
+caption = "media.hero.end"
+
+[[audio]]
+file = "../sound/pulse.wav"
+sha256 = "pending"
+at = 0
+gain_db = -6
+licence = "CC0-1.0"
+origin = "media sound pulse --seconds 30"

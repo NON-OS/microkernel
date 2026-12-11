@@ -1,0 +1,246 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+"""The edit decision list: one TOML file per film, the whole cut as data.
+
+    [film]      id, title, licence, raster "1920x1080", fps 60, grade
+                ("neutral" or "film", lut.py), style ("plate" or "card")
+    [masters]   name = { take = "DIR", sha256 = "..." }: a capture folder
+                (capture.py) and its master sha256, checked before a build
+    [[shot]]    master, in, out: a stretch of a master. A point is a frame
+                number or a step mark, "@STEP[#N][+F|-F]": the frame the
+                Nth step starting with STEP began on (marks.tsv), moved F
+                frames. crop = [x, y, w, h] reframes it (a 9:16 cut);
+                fade = frames of cross-fade into the next shot (0 cuts);
+                caption = an i18n key shown over it (captions.py)
+    [[shot]]    card = { kind, label, headline, ... }, frames: a title
+    [[audio]]   file, sha256, at (frame), gain_db: a sound under the cut
+
+build() checks every master and sound against its sha256, draws the cards
+(cards.py) and runs one ffmpeg graph to an FFV1 and FLAC edit master in
+Matroska, with fixed threads and the bitexact flags, so the same EDL and
+the same masters give the same bytes. The timeline (the first
+frame of each shot and its length in the cut) comes back with it, for the captions and the
+manifest. There are no speed changes: a wait is cut out, never sped up,
+so every moving frame runs at the time the machine took. `loop = N` in
+[film] makes a cut that plays in a loop: its first N frames are faded in
+over its last N, so the end runs on into the start (the website hero)."""
+
+import json
+import re
+import subprocess
+import tomllib
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from . import cards, clean, lut, meta, presets
+from .capture import read_marks, sha256
+
+MARK = re.compile(r"^@(?P<step>.+?)(?:#(?P<nth>\d+))?(?P<off>[+-]\d+)?$")
+
+
+class EdlError(ValueError):
+    pass
+
+
+@dataclass
+class Piece:
+    kind: str  # "take" or "card"
+    src: Path
+    start: int
+    frames: int
+    shot: dict = field(default_factory=dict)
+    held: int = 0  # card frames drawn; the rest is the last one held
+
+
+def load_edl(path):
+    with open(path, "rb") as f:
+        edl = tomllib.load(f)
+    film = edl.get("film", {})
+    for k in ("id", "title", "licence", "raster", "fps"):
+        if k not in film:
+            raise EdlError(f"edl: [film] has no {k}")
+    edl["_dir"] = Path(path).resolve().parent
+    return edl
+
+
+def point(p, marks):
+    """A shot point as a frame of its master."""
+    if isinstance(p, int):
+        return p
+    m = MARK.match(str(p))
+    if not m:
+        raise EdlError(f"edl: {p!r} is neither a frame nor a step mark")
+    hits = [f for f, s in marks if s.startswith(m["step"])]
+    nth = int(m["nth"] or 1)
+    if len(hits) < nth:
+        raise EdlError(f"edl: no step {nth} starting {m['step']!r} in the take")
+    return hits[nth - 1] + int(m["off"] or 0)
+
+
+def size_of(raster):
+    w, h = raster.split("x")
+    return int(w), int(h)
+
+
+def measured(spec, base, masters):
+    """A card with its figure read from a take: `measure = { master,
+    pattern }` takes the last match of the pattern (its first group) in
+    that take serial log, and the source line names the take image and
+    command (take.json). A stat card with a typed figure is refused: every
+    number on screen comes from a run."""
+    spec = dict(spec)
+    m = spec.pop("measure", None)
+    if spec.get("kind") == "stat" and m is None:
+        raise EdlError("edl: a stat card reads its figure from a take (measure), never from the EDL")
+    if m is None:
+        return spec
+    if m["master"] not in masters:
+        raise EdlError(f"edl: a card measures unknown master {m['master']}")
+    take = base / masters[m["master"]]["take"]
+    found = re.findall(m["pattern"], (take / "serial.log").read_text(errors="replace"))
+    if not found:
+        raise EdlError(f"edl: no {m['pattern']!r} in the {m['master']} take")
+    info = json.loads((take / "take.json").read_text())
+    last = found[-1]
+    spec["figure"] = last if isinstance(last, str) else last[0]
+    spec["source"] = (f"main {info.get('commit', '?')[:10]} / image {info['image_sha256'][:8]} / "
+                      f"{info.get('measure_command', m['master'])}")
+    return spec
+
+
+def resolve(edl, base=None, cache=None, check=True):
+    """Each shot as a Piece, masters checked and cards drawn."""
+    base = Path(base or edl["_dir"])
+    film = edl["film"]
+    size, fps = size_of(film["raster"]), film["fps"]
+    takes = {}
+    for name, m in edl.get("masters", {}).items():
+        take = base / m["take"]
+        if check and sha256(take / "master.mkv") != m["sha256"]:
+            raise EdlError(f"edl: master {name} is not the one the edit names (sha256)")
+        takes[name] = (take / "master.mkv", read_marks(take / "marks.tsv"))
+    pieces = []
+    for i, s in enumerate(edl.get("shot", [])):
+        if "card" in s:
+            spec = measured(s["card"], base, edl.get("masters", {}))
+            d, n = cards.frames(spec, size, fps, cache or base / ".cards", film.get("style", "plate"))
+            pieces.append(Piece("card", d, 0, int(s["frames"]), s, n))
+            continue
+        if s.get("master") not in takes:
+            raise EdlError(f"edl: shot {i + 1} names no known master")
+        src, marks = takes[s["master"]]
+        a, b = point(s["in"], marks), point(s["out"], marks)
+        if b <= a:
+            raise EdlError(f"edl: shot {i + 1} ends before it starts ({a} to {b})")
+        pieces.append(Piece("take", src, a, b - a, s))
+    return pieces
+
+
+def timeline(pieces):
+    """(first frame in the cut, frames) of each piece: a cross-fade
+    overlaps a piece with the one before it."""
+    out, at = [], 0
+    for i, p in enumerate(pieces):
+        fade = pieces[i - 1].shot.get("fade", 0) if i else 0
+        at -= fade
+        out.append((at, p.frames))
+        at += p.frames
+    return out
+
+
+def chain(p, i, size, fps, grade):
+    w, h = size
+    # One rate and one time base on every chain, so xfade and concat take
+    # a card (image frames) beside a take (Matroska) alike.
+    even = f"fps={fps},settb=1/{fps},format=gbrp"
+    fit = (f"scale={w}:{h}:force_original_aspect_ratio=decrease:flags=lanczos,"
+           f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=black")
+    if p.kind == "card":
+        hold = max(0, p.frames - p.held)
+        return (f"[{i}:v]{fit},tpad=stop_mode=clone:stop={hold},trim=end_frame={p.frames},"
+                f"setpts=PTS-STARTPTS,{even}[v{i}]")
+    crop = p.shot.get("crop")
+    cut = f"crop={crop[2]}:{crop[3]}:{crop[0]}:{crop[1]}," if crop else ""
+    look = f",lut3d=file='{grade}'" if grade else ""
+    return (f"[{i}:v]trim=start_frame={p.start}:end_frame={p.start + p.frames},setpts=PTS-STARTPTS,"
+            f"{cut}{fit}{look},{even}[v{i}]")
+
+
+def graph(pieces, size, fps, grade, sounds, loop=0):
+    parts = [chain(p, i, size, fps, grade) for i, p in enumerate(pieces)]
+    acc, at = "v0", pieces[0].frames
+    for i in range(1, len(pieces)):
+        fade = pieces[i - 1].shot.get("fade", 0)
+        nxt = f"x{i}"
+        if fade:
+            off = (at - fade) / fps
+            parts.append(f"[{acc}][v{i}]xfade=transition=fade:duration={fade / fps}:offset={off}[{nxt}]")
+            at += pieces[i].frames - fade
+        else:
+            parts.append(f"[{acc}][v{i}]concat=n=2:v=1:a=0[{nxt}]")
+            at += pieces[i].frames
+        acc = nxt
+    if loop:
+        # The first `loop` frames are cut from the head and cross-faded in
+        # over the tail: the last frame runs on into the new first one.
+        if sounds or at < 3 * loop:
+            raise EdlError("edl: a loop takes no sound and a cut three times the loop or longer")
+        parts.append(f"[{acc}]split[la][lb];[la]trim=start_frame={loop},setpts=PTS-STARTPTS[lt];"
+                     f"[lb]trim=end_frame={loop},setpts=PTS-STARTPTS[lh];"
+                     f"[lt][lh]xfade=transition=fade:duration={loop / fps}:offset={(at - 2 * loop) / fps}[lp]")
+        acc, at = "lp", at - loop
+    parts.append(f"[{acc}]trim=end_frame={at},format=bgr0[vout]")
+    n = len(pieces)
+    if sounds:
+        mixes = []
+        for j, (a, frame, gain) in enumerate(sounds):
+            ms = round(frame * 1000 / fps)
+            parts.append(f"[{n + j}:a]aresample=48000,volume={gain}dB,adelay={ms}|{ms},"
+                         f"aformat=sample_fmts=fltp:channel_layouts=stereo[a{j}]")
+            mixes.append(f"[a{j}]")
+        parts.append(f"{''.join(mixes)}amix=inputs={len(mixes)}:normalize=0:duration=longest,"
+                     f"atrim=end={at / fps}[aout]")
+    return ";".join(parts), at
+
+
+def command(edl, pieces, out, base=None):
+    """The one ffmpeg command line of the cut."""
+    film = edl["film"]
+    size, fps = size_of(film["raster"]), film["fps"]
+    base = Path(base or edl["_dir"])
+    inputs = []
+    for p in pieces:
+        if p.kind == "card":
+            inputs += ["-framerate", str(fps), "-i", str(p.src / "%06d.png")]
+        else:
+            inputs += ["-i", str(p.src)]
+    sounds = []
+    for a in edl.get("audio", []):
+        f = base / a["file"]
+        if sha256(f) != a["sha256"]:
+            raise EdlError(f"edl: sound {a['file']} is not the one the edit names (sha256)")
+        inputs += ["-i", str(f)]
+        sounds.append((f, int(a.get("at", 0)), float(a.get("gain_db", 0))))
+    grade = lut.path(film.get("grade", "neutral"), base / ".cards")
+    fg, frames = graph(pieces, size, fps, grade, sounds, int(film.get("loop", 0)))
+    maps = ["-map", "[vout]"] + (["-map", "[aout]", *presets.master_audio()] if sounds else [])
+    cmd = ["ffmpeg", "-hide_banner", "-nostdin", "-y", "-filter_threads", "1",
+           "-filter_complex_threads", "1", *inputs, "-filter_complex", fg, *maps,
+           "-r", str(fps), *presets.master(), *presets.STRIP,
+           *meta.tags(film["title"], film["licence"], "mkv"), str(out)]
+    return cmd, frames
+
+
+def build(path, out, base=None, cache=None):
+    """Cut the film the EDL at `path` names to `out`; its timeline."""
+    edl = load_edl(path)
+    pieces = resolve(edl, base, cache)
+    cmd, frames = command(edl, pieces, out, base)
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise EdlError(f"edl: ffmpeg could not cut {edl['film']['id']}: {r.stderr.strip()[-800:]}")
+    clean.clean(out)
+    return {"frames": frames, "timeline": timeline(pieces), "pieces": pieces}

@@ -1,0 +1,24 @@
+# City: opened from the Terminal by name, its first frame line awaited,
+# then the Agora (a) and its receipt panel (k), as the showcase opens them.
+until:stepped aside at:1500
+until:live session: offering the installer:180
+wait:4
+key:esc
+wait:6
+key:esc
+wait:4
+shot:desktop
+key:ctrl+alt+t
+wait:4
+type:city
+key:ret
+until:[CITY-FT]:120
+wait:10
+shot:city
+key:a
+wait:8
+shot:agora
+key:k
+wait:8
+shot:receipt
+wait:6

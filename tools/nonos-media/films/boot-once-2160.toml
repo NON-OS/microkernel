@@ -1,0 +1,20 @@
+# Written by tools/nonos-media/films/make.py; do not edit.
+[film]
+id = "boot-once-2160"
+title = "NØNOS 0.9.4"
+licence = "CC-BY-4.0"
+raster = "3840x2160"
+fps = 60
+grade = "neutral"
+style = "plate"
+audio = false
+deliver = ["h264:3840x2160", "av1:3840x2160"]
+poster_frame = 0
+
+[masters]
+boot = { take = "../takes/boot-2160p60", sha256 = "pending" }
+
+[[shot]]
+master = "boot"
+in = 0
+out = "@shot:desktop-first+120"

@@ -1,0 +1,186 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+"""A master take: one scene of steps on a booted image, filmed lossless at
+a fixed rate, with the frame each step began on.
+
+The path, and why: QEMU shows the guest full screen in a GTK window on an
+Xvfb display of exactly the master raster (1920x1080 or 3840x2160), the
+guest given the same raster (nonos-qemu --size), so a guest pixel is a
+screen pixel with no scaling. The guest GPU is virtio-gpu, which pushes
+each frame it draws to QEMU (no polled framebuffer, so no 30 Hz refresh
+cap). ffmpeg grabs the display with x11grab on a 60 Hz clock and encodes
+lossless (presets.capture), then the take is transcoded to the FFV1 master
+and both are compared frame by frame (framemd5), so the master is the
+grab, bit for bit. A take passes only when ffmpeg reports no frame dropped
+and none duplicated: a host that fell behind its clock fails the take, it
+is not papered over. QMP screendump stepping cannot hold 60 frames a
+second at 4K (a 33 MB dump each), and a VNC recording is lossy and paced
+by its client, so neither is used for motion; screendump stays the source
+of stills (shot: steps) and of poster frames.
+
+Nothing but the guest is on that display: no window manager, no host
+desktop, no pointer (draw_mouse 0; the guest draws its own). The serial
+log goes to a file, never to the screen.
+
+Each step is logged with the frame it began on (marks.tsv), so an edit
+names its in and out points by step (edl.py: `@city+30`) and a take of the
+same scene on the same image lines up with the last one."""
+
+import contextlib
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from . import presets
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "userland/capsule_install/e2e"))
+
+RASTERS = {"1080p60": (1920, 1080), "2160p60": (3840, 2160)}
+FPS = 60
+
+
+def grab_cmd(display, size, out, progress):
+    w, h = size
+    return ["ffmpeg", "-hide_banner", "-nostats", "-y", "-progress", str(progress),
+            "-f", "x11grab", "-framerate", str(FPS), "-video_size", f"{w}x{h}", "-draw_mouse", "0",
+            "-thread_queue_size", "4096", "-i", f":{display}",
+            *presets.capture(FPS), "-fps_mode", "cfr", *presets.STRIP, str(out)]
+
+
+def counters(progress_text):
+    """The last frame, dup_frames and drop_frames ffmpeg reported."""
+    last = {}
+    for k, v in re.findall(r"^(frame|dup_frames|drop_frames)=(\d+)$", progress_text, re.M):
+        last[k] = int(v)
+    return last.get("frame", 0), last.get("dup_frames", 0), last.get("drop_frames", 0)
+
+
+def whole(progress_text):
+    """Whether a take kept its clock: frames written, none dropped or
+    duplicated. (passed, why)."""
+    frames, dup, drop = counters(progress_text)
+    if frames == 0:
+        return False, "no frames"
+    if dup or drop:
+        return False, f"{dup} frames duplicated, {drop} dropped of {frames}: the host fell behind"
+    return True, f"{frames} frames, none dropped or duplicated"
+
+
+def qemu_args(size, extra=()):
+    """The guest at the master raster, with an absolute pointer for abs:
+    steps."""
+    w, h = size
+    return ["--size", f"{w}x{h}", "--lane", "usb-tablet", *extra]
+
+
+class Marks:
+    """marks.tsv: each step, the frame it began on, and its text."""
+
+    def __init__(self, path, started):
+        self.path, self.started = Path(path), started
+        self.path.write_text("frame\tstep\n", encoding="utf-8")
+
+    def note(self, step):
+        frame = round((time.time() - self.started) * FPS)
+        with open(self.path, "a", encoding="utf-8") as f:
+            f.write(f"{frame}\t{step}\n")
+        return frame
+
+
+def read_marks(path):
+    """marks.tsv as a list of (frame, step)."""
+    rows = Path(path).read_text(encoding="utf-8").splitlines()[1:]
+    return [(int(a), b) for a, b in (r.split("\t", 1) for r in rows if r)]
+
+
+def sha256(path, block=1 << 22):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(block), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def framemd5(path):
+    out = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-map", "0:v", "-f", "framemd5",
+                          "-pix_fmt", "bgr24", "-"], capture_output=True, text=True, check=True).stdout
+    return [l.rsplit(",", 1)[-1].strip() for l in out.splitlines() if l and not l.startswith("#")]
+
+
+def to_master(grab, master):
+    """The grab transcoded to the FFV1 master, then checked frame for frame."""
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(grab), "-map", "0:v", *presets.master(),
+                    *presets.STRIP, str(master)], check=True)
+    a, b = framemd5(grab), framemd5(master)
+    if a != b:
+        raise RuntimeError(f"capture: the master differs from the grab ({len(a)} against {len(b)} frames)")
+    return len(b)
+
+
+def take(image, steps, out, raster="1080p60", extra=(), scene="", command=""):
+    """Boot `image`, film `steps`, write the master and take.json to `out`.
+    True when every step happened and the take kept its clock."""
+    from nonos_drive import fill, machine, record
+    from nonos_drive.step import run
+    from qmp import Qmp
+
+    size = RASTERS[raster]
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    serial = out / "serial.log"
+    serial.write_text("")
+    qmp_path = ROOT / "target/qemu/qmp.sock"
+    qmp_path.unlink(missing_ok=True)
+    record.WIDTH, record.HEIGHT = size
+    record.SIZE = f"{size[0]}x{size[1]}"
+    display, xvfb = record.xvfb(open(out / "xvfb.log", "w"))
+    filler = fill.Filler(display, *size).start()
+    grab, progress = out / "grab.mkv", out / "grab.progress"
+    ff = subprocess.Popen(grab_cmd(display, size, grab, progress), stdin=subprocess.PIPE,
+                          stdout=open(out / "ffmpeg.log", "w"), stderr=subprocess.STDOUT)
+    started = time.time()
+    marks = Marks(out / "marks.tsv", started)
+    qemu = machine.start(ROOT, image, out, serial, qemu_args(size, extra), display)
+    ok = False
+    try:
+        q = Qmp(str(qmp_path), wait=600)
+        ok = True
+        for s in steps:
+            marks.note(s)
+            if not run(q, s, out, str(serial)):
+                ok = False
+                break
+        marks.note("end")
+        with contextlib.suppress(OSError):
+            ff.stdin.write(b"q")
+            ff.stdin.close()
+        ff.wait(timeout=600)
+        q.quit()
+    finally:
+        record.stop(ff)
+        machine.stop(qemu)
+        filler.stop()
+        record.stop(xvfb)
+    kept, why = whole(progress.read_text() if progress.exists() else "")
+    frames = to_master(grab, out / "master.mkv") if kept and ok else 0
+    commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True,
+                            text=True).stdout.strip()
+    dirty = bool(subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--untracked-files=no"],
+                                capture_output=True, text=True).stdout.strip())
+    steps_hash = hashlib.sha256("\n".join(steps).encode()).hexdigest()
+    info = {"commit": commit, "tree_dirty": dirty, "scene": scene, "steps_sha256": steps_hash,
+            "command": command, "measure_command": command, "raster": raster, "fps": FPS, "steps_done": ok, "clock": why, "frames": frames,
+            "image_sha256": sha256(image), "master_sha256": sha256(out / "master.mkv") if frames else None,
+            "serial_sha256": sha256(serial)}
+    (out / "take.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
+    if frames:
+        grab.unlink()
+    return ok and kept

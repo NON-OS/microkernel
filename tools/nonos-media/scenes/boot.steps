@@ -1,0 +1,5 @@
+# Power on to the desktop: the boot scene (the Ø in its cipher field),
+# each verified stage, the splash stepping aside. Nothing is typed.
+until:stepped aside at:1500
+wait:6
+shot:desktop-first

@@ -1,0 +1,82 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+"""What a film says in words, and the sound under it: leaks caught (a host
+path, an address, a prompt, a dev key notice, this machine name) and guest
+paths let through; captions timed from the cut, in every locale, falling
+back to English and saying so; every sound the same bytes twice."""
+
+import hashlib
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from . import captions, leaks, sound
+
+
+class LeakTest(unittest.TestCase):
+    def test_each_kind_is_caught(self):
+        for text, kind in (("see /home/alice/build", "host path"), ("at 192.168.1.20", "ipv4"),
+                           ("alice@forge:~$ ls", "prompt"), ("DEV KEY: not for release", "dev key"),
+                           ("qemu-system-x86_64 -m 8G", "serial host")):
+            self.assertIn(kind, [k for _, k, _ in leaks.scan(text)], text)
+
+    def test_guest_paths_and_plain_words_pass(self):
+        self.assertEqual(leaks.scan("linux python3 /home/nonos/tour.py 1.5x faster in 0.9.4"), [])
+
+    def test_this_machine_is_named(self):
+        found = leaks.scan("filmed on forge-7 by alice", names={"forge-7", "alice"})
+        self.assertEqual(sorted(s for _, _, s in found), ["alice", "forge-7"])
+
+    def test_the_shipped_scenes_and_strings_are_clean(self):
+        here = Path(__file__).resolve().parents[1]
+        files = list((here / "scenes").glob("*.steps")) + list((here / "i18n").glob("*.json"))
+        self.assertTrue(files)
+        self.assertEqual(leaks.scan_files(files, names=set()), [])
+
+
+class CaptionTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        d = Path(self.tmp.name)
+        (d / "en.json").write_text(json.dumps({"a": "Booted.", "b": "Proven."}), encoding="utf-8")
+        (d / "de.json").write_text(json.dumps({"a": "Gestartet."}), encoding="utf-8")
+        self.table = captions.strings(d)
+        self.edl = {"shot": [{"caption": "a"}, {}, {"caption": "b"}]}
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_cues_follow_the_cut(self):
+        cues = captions.cues(self.edl, [(0, 120), (110, 60), (170, 90)])
+        self.assertEqual(cues, [(0, 120, "a"), (170, 260, "b")])
+
+    def test_vtt_in_a_locale_with_its_fallback_named(self):
+        missing = []
+        text = captions.vtt([(0, 120, "a"), (170, 260, "b")], self.table, "de", 60, missing)
+        self.assertTrue(text.startswith("WEBVTT\n"))
+        self.assertIn("00:00:00.000 --> 00:00:02.000\nGestartet.", text)
+        self.assertIn("00:00:02.833 --> 00:00:04.333\nProven.", text)
+        self.assertEqual(missing, [("de", "b")])
+
+    def test_ass_uses_the_brand_face(self):
+        text = captions.ass([(0, 60, "a")], self.table, "en", 60, (1920, 1080))
+        self.assertIn("Style: Default,Geist,", text)
+        self.assertIn("Dialogue: 0,0:00:00.00,0:00:01.00,Default,,0,0,0,,Booted.", text)
+
+
+class SoundTest(unittest.TestCase):
+    def test_every_sound_repeats_to_the_byte(self):
+        with tempfile.TemporaryDirectory() as d:
+            for name, sig in (("chime", sound.chime), ("tick", sound.tick), ("bed", lambda: sound.bed(4))):
+                a, b = Path(d) / f"{name}1.wav", Path(d) / f"{name}2.wav"
+                sound.write(a, sig())
+                sound.write(b, sig())
+                self.assertEqual(hashlib.sha256(a.read_bytes()).digest(), hashlib.sha256(b.read_bytes()).digest())
+                self.assertIn(name, sound.LICENCES)
+
+
+if __name__ == "__main__":
+    unittest.main()

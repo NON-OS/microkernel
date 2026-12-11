@@ -1,0 +1,43 @@
+# Written by tools/nonos-media/films/make.py; do not edit.
+[film]
+id = "chapter-05-shield"
+title = "NØNOS 0.9.4: Shielded pool"
+licence = "CC-BY-4.0"
+raster = "1920x1080"
+fps = 60
+grade = "film"
+style = "plate"
+deliver = ["h264:1920x1080", "av1:1920x1080", "h264:1280x720"]
+poster_frame = 240
+
+[masters]
+transfer = { take = "../takes/transfer-1080p60", sha256 = "pending" }
+
+[[shot]]
+card = { kind = "card", label = "Chapter 05 / Shielded pool", headline = "Private, and proven sound" }
+frames = 180
+fade = 12
+
+[[shot]]
+master = "transfer"
+in = "@shot:wallet-120"
+out = "@shot:wallet+480"
+fade = 12
+
+[[shot]]
+master = "transfer"
+in = "@shot:proof-600"
+out = "@shot:proof+180"
+fade = 12
+
+[[shot]]
+card = { kind = "mark", headline = "NØNOS", label = "0.9.4" }
+frames = 150
+
+[[audio]]
+file = "../sound/bed.wav"
+sha256 = "pending"
+at = 0
+gain_db = -6
+licence = "CC0-1.0"
+origin = "media sound bed --seconds 90"

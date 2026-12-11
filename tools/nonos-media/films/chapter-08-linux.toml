@@ -1,0 +1,50 @@
+# Written by tools/nonos-media/films/make.py; do not edit.
+[film]
+id = "chapter-08-linux"
+title = "NØNOS 0.9.4: Linux personality"
+licence = "CC-BY-4.0"
+raster = "1920x1080"
+fps = 60
+grade = "film"
+style = "plate"
+deliver = ["h264:1920x1080", "av1:1920x1080", "h264:1280x720"]
+poster_frame = 240
+
+[masters]
+linux = { take = "../takes/linux-1080p60", sha256 = "pending" }
+python = { take = "../takes/python-1080p60", sha256 = "pending" }
+
+[[shot]]
+card = { kind = "card", label = "Chapter 08 / Linux personality", headline = "Linux programs, in a box" }
+frames = 180
+fade = 12
+
+[[shot]]
+master = "linux"
+in = "@type:linux"
+out = "@type:linux+900"
+fade = 12
+
+[[shot]]
+master = "python"
+in = "@type:linux python3 /usr"
+out = "@type:linux python3 /usr+900"
+fade = 12
+
+[[shot]]
+master = "python"
+in = "@type:linux python3 -m pip"
+out = "@type:linux python3 -m pip+600"
+fade = 12
+
+[[shot]]
+card = { kind = "mark", headline = "NØNOS", label = "0.9.4" }
+frames = 150
+
+[[audio]]
+file = "../sound/bed.wav"
+sha256 = "pending"
+at = 0
+gain_db = -6
+licence = "CC0-1.0"
+origin = "media sound bed --seconds 90"

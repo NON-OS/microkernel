@@ -1,0 +1,23 @@
+# nsh into a server: the client checks the host attestation, then a
+# shell on it. The server is the nsh lane guest (see README).
+until:stepped aside at:1500
+until:live session: offering the installer:180
+wait:4
+key:esc
+wait:6
+key:esc
+wait:4
+shot:desktop
+key:ctrl+alt+t
+wait:4
+type:nsh {server}
+key:ret
+wait:20
+shot:nsh-attest
+type:uname -a
+key:ret
+wait:4
+shot:nsh-shell
+type:exit
+key:ret
+wait:4
