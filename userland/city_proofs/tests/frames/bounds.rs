@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The renderer stays inside its frame: any size down to one pixel draws
 //! without a fault, the padding of a row past the width is never written, and a
-//! frame too small for its stride is refused rather than drawn.
+//! frame too small for its stride is refused rather than drawn. A window
+//! content area, whose last row ends at its width, draws like a whole frame.
 
 use city_proofs::{replay, TERMINAL16};
 use nonos_city::{render, Frame};
@@ -42,4 +43,19 @@ fn a_frame_that_does_not_fit_its_pixels_is_refused() {
     assert!(Frame::new(&mut px, 10, 11, 10).is_none(), "wider than its stride");
     assert!(Frame::new(&mut px, 10, 10, 11).is_none(), "more rows than its pixels");
     assert!(Frame::new(&mut px, 10, 10, 10).is_some());
+    assert!(Frame::new(&mut px[..93], 10, 4, 10).is_none(), "a last row one short");
+}
+
+#[test]
+fn a_windows_content_area_draws_what_a_whole_frame_draws() {
+    let city = replay(TERMINAL16).expect("the recorded log reads");
+    let (w, h, stride) = (300u32, 200u32, 320usize);
+    let mut whole = vec![PAD; stride * h as usize];
+    render(&city, city.t_ms, &mut Frame::new(&mut whole, stride, w, h).unwrap());
+    // The area a window hands its app ends at the width of the last row.
+    let end = (h as usize - 1) * stride + w as usize;
+    let mut area = vec![PAD; end];
+    let mut f = Frame::new(&mut area, stride, w, h).expect("a content area is a frame");
+    render(&city, city.t_ms, &mut f);
+    assert_eq!(area[..], whole[..end]);
 }

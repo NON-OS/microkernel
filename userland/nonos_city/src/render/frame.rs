@@ -38,9 +38,14 @@ pub fn shade(c: u32, num: u32) -> u32 {
 }
 
 impl<'a> Frame<'a> {
-    /// None when the pixels cannot hold `h` rows of `stride`.
+    /// None when the pixels cannot hold `h` rows of `w`, `stride` apart. The
+    /// last row ends at its width: the content area of a window, cut from a wider
+    /// buffer, holds no pixels past it.
     pub fn new(px: &'a mut [u32], stride: usize, w: u32, h: u32) -> Option<Frame<'a>> {
-        let need = stride.checked_mul(h as usize)?;
+        let need = match (h as usize).checked_sub(1) {
+            Some(rows) => stride.checked_mul(rows)?.checked_add(w as usize)?,
+            None => 0,
+        };
         if (w as usize) > stride || px.len() < need {
             return None;
         }
