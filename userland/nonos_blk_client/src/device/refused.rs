@@ -27,7 +27,7 @@ pub fn refused(op: &str, lba: u64, sectors: usize, e: &BlkError) {
     crate::refusal::note(op_of(op), lba, sectors as u32, e.code());
     let line =
         alloc::format!("[BLK] {op} failed lba={lba} sectors={sectors} code={} {e:?}\n", e.code());
-    let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+    let _ = nonos_libc::slice::bytes::debug_line(line.as_bytes());
 }
 
 /// A driver request that failed, in the blocks of the disk as it was sent.
@@ -43,7 +43,7 @@ pub fn refused_blocks(op: &str, dev: &BlockDevice, lba: u64, bytes: usize, e: &B
         bytes / size as usize,
         e.code()
     );
-    let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+    let _ = nonos_libc::slice::bytes::debug_line(line.as_bytes());
 }
 
 fn op_of(op: &str) -> crate::refusal::Op {

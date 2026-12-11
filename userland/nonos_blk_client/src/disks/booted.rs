@@ -86,7 +86,7 @@ impl Booted {
         };
         let (d, n, u) = (device.driver, device.instance, device.unit);
         let line = alloc::format!("[BLK] {d:?}{n}.{u} disk is the boot media by {how}\n");
-        let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+        let _ = nonos_libc::slice::bytes::debug_line(line.as_bytes());
         Some(by)
     }
 }
