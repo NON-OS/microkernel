@@ -20,6 +20,7 @@ mod chmod;
 mod close;
 mod copy;
 mod dirstat;
+mod grow;
 mod held;
 mod ino;
 mod install;
