@@ -90,15 +90,16 @@ Two ways:
 
 The first is taken: asynchronous cancellation is rare, and a capsule that
 never asks for it then cannot be redirected by a thread of its own that has
-been taken over. The C library asks first (`MkCapCheck`) and, without the
-bit, keeps cancellation deferred.
+been taken over. The C library asks once, by setting its handler (op 0,
+which the gate refuses with EPERM without the bit), and on a refusal keeps
+cancellation deferred (`userland/nonos_musl/overlay/src/nonos/cancel_async.c`).
 
 **Who holds it.** The bit is never ambient (`FORBIDDEN_AMBIENT`). A capsule
 holds it only by naming it in its signed manifest, an opt-in, and only when
-its ceiling admits it; no profile or nsh login ceiling grants it. Until the
-C library asynchronous `pthread_cancel` lands, no manifest names it, so in
-a release image the call answers EPERM to every caller: the path exists and
-is tested, and the manifest opt-in arrives with the musl change that uses it.
+its ceiling admits it; no profile or nsh login ceiling grants it. libc-test
+is the one capsule that names it, in CAPSULE_DEV_OPTIONAL_CAPS, and the development image
+alone grants it (`src/userspace/tool_capsules/dev_tools.rs`), so in a release
+image the call answers EPERM to every caller and cancellation stays deferred.
 
 ## aarch64: SME held across the handler
 

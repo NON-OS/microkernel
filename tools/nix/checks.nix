@@ -357,6 +357,7 @@ let
       "scripts/check_copy_only_features.py --self-test" "scripts/check_copy_only_features.py"
       "tools/nonos-cap-audit --self-test" "tools/nonos-cap-audit"
       "tools/nonos-pcap-egress --self-test" "tools/nonos_egress/mutants.py" "tools/nonos-efi-vars --self-test" "scripts/check_sealed_caps.py --self-test"
+      "scripts/check_thread_redirect_cap.py --self-test" "scripts/check_thread_redirect_cap.py"
       "scripts/check_kernel_wait.py --self-test" "scripts/check_kernel_wait.py"
       "scripts/check_redacted_addresses.py --self-test" "scripts/check_redacted_addresses.py"
       "scripts/check_volume_io.py --self-test" "scripts/check_volume_io.py"

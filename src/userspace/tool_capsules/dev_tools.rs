@@ -48,14 +48,17 @@ pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
     ]);
 }
 
-/// The development store carries the signed child used by the libc spawn test.
+/// The development store carries the signed child used by the libc spawn test,
+/// and libc-test holds ThreadRedirect there for asynchronous cancellation
+/// (ADR 0002); a release image grants it neither.
 #[cfg(feature = "nonos-tool-capsules")]
 pub(super) fn configure_embedded(tools: Vec<ToolCapsule>) -> Vec<ToolCapsule> {
     #[cfg(feature = "nonos-dev-attest")]
     {
         let mut tools = tools;
         if let Some(libc_test) = tools.iter_mut().find(|tool| tool.name == "tool.libc-test") {
-            libc_test.caps |= crate::capabilities::Capability::ProcessSpawn.bit();
+            libc_test.caps |= crate::capabilities::Capability::ProcessSpawn.bit()
+                | crate::capabilities::Capability::ThreadRedirect.bit();
         }
         tools
     }

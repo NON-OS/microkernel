@@ -25,6 +25,11 @@ CAPSULE_REQUIRED_CAPS      := 0x5D
 # the echo of the test (userland/capsule_echo): without either only those fail.
 CAPSULE_OPTIONAL_CAPS      := 0x100000000100
 CAPSULE_CAPS_CEILING       := 0x10000000015D
+# ThreadRedirect (1 << 50), for asynchronous cancellation
+# (overlay/src/nonos/cancel_async.c), only on a development image: the
+# development seal adds it, capsules.json never carries it
+# (scripts/check_thread_redirect_cap.py). Without it only that test fails.
+CAPSULE_DEV_OPTIONAL_CAPS  := 0x4000000000000
 # Built for the machine the user target names: the C library and the suite
 # both, each into a directory of its own.
 # A machine the C library has no port for stops build.sh, so this capsule is

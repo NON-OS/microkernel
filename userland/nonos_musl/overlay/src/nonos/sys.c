@@ -7,8 +7,8 @@
  * No NONOS meaning, refused:
  *   fork, vfork, clone without CLONE_VM, execve/execveat   ENOSYS (no fork, no exec in place)
  *   setuid/setgid and kin                                  EPERM  (no users to become)
- *   signal delivery to another thread or process,         ENOSYS (no signals reach a native process)
- *     sigsuspend, signalfd, timer_create
+ *   signal delivery to another thread or process,         ENOSYS (no signals reach a native process;
+ *     sigsuspend, signalfd, timer_create                          a cancel to a thread, do_tkill below)
  *   ptrace, mount, chroot, pivot_root, reboot, init_module ENOSYS
  *   SysV IPC, POSIX message queues                         ENOSYS
  * A signal a thread raises at itself (raise, abort, kill of this process,
@@ -592,9 +592,13 @@ static long do_kill(int pid, int sig)
  * (cancel_wake) and ends with EINTR, and a sleep ends within 20 ms
  * (do_futex, do_nanosleep). A wait inside the
  * library calls (a pipe read, poll) is not ended early: the thread
- * is cancelled at its next cancellation point after it. Any other signal
- * is ENOSYS. A thread is this process main thread or one started here. */
+ * is cancelled at its next cancellation point after it. A thread that
+ * never calls the library is also marked to be sent, at its next timer
+ * tick, to cancel_async.c, which cancels it when its cancellation is
+ * asynchronous. Any other signal is ENOSYS. A thread is the main thread of
+ * this process or one started here. */
 static int our_thread(uint32_t tid);
+hidden long __nonos_cancel_async(uint32_t tid);
 
 static long do_tkill(int tgid, int tid, int sig)
 {
@@ -602,6 +606,10 @@ static long do_tkill(int tgid, int tid, int sig)
 	if (tgid != -1 && (uint32_t)tgid != __nonos_pid) return -ESRCH;
 	if (!our_thread(tid)) return -ESRCH;
 	if (sig == SIGCANCEL) cancel_wake((uint32_t)tid);
+	/* A thread that never calls the library is reached at its next timer
+	 * tick (cancel_async.c); a refusal leaves the cancel deferred. */
+	if (sig == SIGCANCEL && (uint32_t)tid != (uint32_t)__nonos_trap(MK_GETPID, 0, 0, 0, 0, 0, 0))
+		(void)__nonos_cancel_async((uint32_t)tid);
 	if (sig == 0 || sig == SIGCANCEL) return 0;
 	if ((uint32_t)tid == (uint32_t)__nonos_trap(MK_GETPID, 0, 0, 0, 0, 0, 0)) return __nonos_raise_self(sig);
 	return -ENOSYS;

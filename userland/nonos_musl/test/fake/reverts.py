@@ -20,6 +20,7 @@ TIMER = "src/nonos/timer.c"
 SIG = "src/nonos/sig.c"
 SIGC = "src/nonos/sig_calls.h"
 SYS = "src/nonos/sys.c"
+ASYNC = "src/nonos/cancel_async.c"
 UNIX = "src/nonos/unix.c"
 POLL = "src/nonos/poll.c"
 LOCKS = "src/nonos/locks.c"
@@ -419,6 +420,21 @@ REVERTS = {
     ]),
     "cancel-timed-slice": ("cancel_timed_slice", "sys_tests", [
         (SYS, "\t\tif (cancellable && (!left || left > CANCEL_SLICE_MS)) left = CANCEL_SLICE_MS;\n", ""),
+    ]),
+    "async-from-tkill": ("cancel_marks_thread", "sys_tests", [
+        (SYS, "\t\t(void)__nonos_cancel_async((uint32_t)tid);\n", "\t\t(void)0;\n"),
+    ]),
+    "async-mark": ("async_set_once_and_marks", "async_tests", [
+        (ASYNC, "long r = __nonos_trap(MK_THREAD_REDIRECT, REDIRECT_MARK, tid, 0, 0, 0, 0);", "long r = 0;"),
+    ]),
+    "async-refused-deferred": ("async_refused_stays_deferred", "async_tests", [
+        (ASYNC, "r == 0 ? 1 : -1", "1"),
+    ]),
+    "async-cancel": ("async_redirected_cancels", "async_tests", [
+        (ASYNC, "\t\tpthread_exit(PTHREAD_CANCELED);\n", "\t\t(void)0;\n"),
+    ]),
+    "async-only-async": ("async_redirected_resumes_others", "async_tests", [
+        (ASYNC, "\n\t    && __pthread_self()->cancelasync)", ")"),
     ]),
     "dev-null": ("dev_null", "tests", [
         (FD, "\tif (dev) {\n\t\t/* The store has no devices", "\tif (0) {\n\t\t/* The store has no devices"),
