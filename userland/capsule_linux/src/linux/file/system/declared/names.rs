@@ -28,8 +28,11 @@ pub const VERSION: &[u8] = b"NONOS Linux personality";
 /* uname sysname and /proc/sys/kernel/ostype. */
 pub const OSTYPE: &[u8] = b"Linux";
 
-/* the machine of uname. */
+/* the machine of uname: the architecture of the programs this build runs. */
+#[cfg(target_arch = "x86_64")]
 pub const MACHINE: &[u8] = b"x86_64";
+#[cfg(target_arch = "aarch64")]
+pub const MACHINE: &[u8] = b"aarch64";
 
 /* the domainname of uname. */
 pub const DOMAIN: &[u8] = b"nonos";
