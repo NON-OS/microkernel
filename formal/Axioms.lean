@@ -222,6 +222,10 @@ import Formal
 #print axioms Formal.Nox.V4.weeks_independent
 #print axioms Formal.Nox.V4.keys_independent
 #print axioms Formal.Nox.V4.tag_not_key
+#print axioms Formal.Nox.AttestSlot.leafAt_binds
+#print axioms Formal.Nox.AttestSlot.leafAt_ne_leaf
+#print axioms Formal.Nox.AttestSlot.fold_binds
+#print axioms Formal.Nox.AttestSlot.verify_rebuilds
 #print axioms Formal.Nox.Reward.distribute
 #print axioms Formal.Nox.Reward.harvest
 #print axioms Formal.Nox.Reward.join
