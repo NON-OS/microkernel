@@ -37,7 +37,9 @@ pub fn set_acs_groups(ports: &[Port]) -> Vec<(u8, u8)> {
 pub(super) fn peers(a: DeviceAddress, b: DeviceAddress) -> bool {
     let bus = |d: DeviceAddress| match d {
         DeviceAddress::Pci { segment: 0, rid } => Some((rid >> 8) as u8),
-        _ => None,
+        // No switch group is read for another segment, a stream or a DART
+        // device: none of them is the peer of anyone.
+        DeviceAddress::Pci { .. } | DeviceAddress::Stream(_) | DeviceAddress::Dart { .. } => None,
     };
     let groups = GROUPS.get().map(Vec::as_slice).unwrap_or(&[]);
     match (bus(a), bus(b)) {

@@ -24,6 +24,11 @@ pub enum DeviceAddress {
     Pci { segment: u16, rid: u16 },
     /// The SMMU of a platform device StreamID, from the device tree `iommus`.
     Stream(u32),
+    /// A device behind an Apple DART: the DART, by its device-tree
+    /// phandle, and the stream of the device on it, from the tree `iommus`.
+    /// Each DART numbers its own streams from 0, so the stream alone names
+    /// no device.
+    Dart { unit: u32, stream: u8 },
 }
 
 impl DeviceAddress {
@@ -43,17 +48,21 @@ impl DeviceAddress {
         Self::Stream(sid)
     }
 
+    pub const fn dart(unit: u32, stream: u8) -> Self {
+        Self::Dart { unit, stream }
+    }
+
     pub const fn segment(&self) -> Option<u16> {
         match *self {
             Self::Pci { segment, .. } => Some(segment),
-            Self::Stream(_) => None,
+            Self::Stream(_) | Self::Dart { .. } => None,
         }
     }
 
     pub const fn rid(&self) -> Option<u16> {
         match *self {
             Self::Pci { rid, .. } => Some(rid),
-            Self::Stream(_) => None,
+            Self::Stream(_) | Self::Dart { .. } => None,
         }
     }
 
@@ -63,7 +72,7 @@ impl DeviceAddress {
             Self::Pci { rid, .. } => {
                 Some(((rid >> 8) as u8, ((rid >> 3) & 0x1F) as u8, (rid & 0x7) as u8))
             }
-            Self::Stream(_) => None,
+            Self::Stream(_) | Self::Dart { .. } => None,
         }
     }
 }

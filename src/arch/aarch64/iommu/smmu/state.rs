@@ -71,6 +71,8 @@ impl Smmu {
             DeviceAddress::Stream(sid) => sid,
             DeviceAddress::Pci { segment: 0, rid } => self.map?.stream_id(rid, self.phandle)?,
             DeviceAddress::Pci { .. } => return None,
+            // A DART device is no stream of this SMMU.
+            DeviceAddress::Dart { .. } => return None,
         };
         self.strtab.covers(sid).then_some(sid)
     }

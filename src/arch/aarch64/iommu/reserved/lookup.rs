@@ -33,6 +33,9 @@ pub fn collect(entries: &[TreeRange], device: DeviceAddress) -> Reserved {
             DeviceAddress::Pci { segment: 0, rid } => entry.owner.names_pci(rid),
             DeviceAddress::Pci { .. } => false,
             DeviceAddress::Stream(sid) => entry.owner.names_stream(sid),
+            // Reserved regions are described for PCI requesters and SMMU
+            // streams only: a DART device is owed none.
+            DeviceAddress::Dart { .. } => false,
         };
         if !named {
             continue;
