@@ -61,9 +61,15 @@ mod x86_amx_four;
 #[cfg(target_arch = "x86_64")]
 mod x86_amx_k;
 #[cfg(target_arch = "x86_64")]
+mod x86_amx_kfold;
+#[cfg(target_arch = "x86_64")]
+mod x86_amx_pair;
+#[cfg(target_arch = "x86_64")]
 mod x86_amx_q6;
 #[cfg(target_arch = "x86_64")]
 mod x86_amx_rows;
+#[cfg(target_arch = "x86_64")]
+mod x86_amx_split;
 #[cfg(target_arch = "x86_64")]
 mod x86_amx_tile;
 #[cfg(target_arch = "x86_64")]

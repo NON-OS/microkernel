@@ -21,8 +21,10 @@
 
 use super::batch::ActRow;
 use super::tiles::TILE_ROWS as T;
-use super::x86_amx_four::Four;
-use super::x86_amx_rows::{add_scaled, per_act, plus, store, Acc, Sums};
+use super::x86_amx_kfold::fold_block;
+use super::x86_amx_pair::Pair;
+use super::x86_amx_rows::{store, Acc};
+use super::x86_amx_split::{split, HiLo};
 use super::x86_amx_tile::Tiles;
 use crate::quant::q4_k;
 use alloc::vec;
@@ -63,60 +65,43 @@ pub(super) unsafe fn q4_k(
 ) {
     let blocks = row_bytes / q4_k::BLOCK;
     let len = 256 * blocks;
-    let (q, facts) = unpacked(
-        w,
-        row_bytes,
-        q4_k::BLOCK,
-        |b, d| d.iter_mut().zip(q4_k::unpack(b)).for_each(|(o, v)| *o = v as i8),
-        |b| (q4_k::scales_mins(&b[4..16]), q4_k::multipliers(b)),
-    );
+    let (hi, lo) = split(w, row_bytes);
+    let facts: Vec<_> = (0..blocks)
+        .flat_map(|b| (0..T).map(move |m| (m, b)))
+        .map(|(m, b)| {
+            let blk = &w[m * row_bytes + q4_k::BLOCK * b..][..q4_k::BLOCK];
+            (q4_k::scales_mins(&blk[4..16]), q4_k::multipliers(blk))
+        })
+        .collect();
     // SAFETY: the contract of the caller.
-    let tiles = unsafe { Tiles::begin(32) };
-    let mut c: [Four; 2] = [[[0; T * T]; 4]; 2];
-    for (g, group) in acts.chunks(T).enumerate() {
-        let mut acc: Acc = [_mm512_setzero_ps(); T];
+    let tiles = unsafe { Tiles::begin(64) };
+    let groups: Vec<&[ActRow]> = acts.chunks(T).collect();
+    let (mut c2, mut c4): (HiLo, Pair) = ([[0; T * T]; 2], [[0; T * T]; 4]);
+    for (k, pair) in groups.chunks(2).enumerate() {
+        let mut acc: [Acc; 2] = [[_mm512_setzero_ps(); T]; 2];
         for b in 0..blocks {
             let rows = &facts[T * b..T * (b + 1)];
-            let mut isum: Sums = [_mm512_setzero_si512(); T];
-            for (h, c) in c.iter_mut().enumerate() {
-                let at = 256 * b + 128 * h;
-                // SAFETY: sixteen rows of `len` unpacked values, four runs
-                // of 32 from `at`; the values of the group at..at + 128 are four
-                // runs of 512 packed bytes.
-                unsafe {
-                    let b = packed.as_ptr().add(T * (g * len + at));
-                    tiles.four(q.as_ptr().add(at).cast(), 32, len, b, T * 32, c)
-                };
-            }
-            for (s, c) in c.iter().flatten().enumerate() {
-                add_scaled(&mut isum, c, |m| rows[m].0 .0[s] as i32);
-            }
-            // Each minimum covers two groups of 16: their sums in pairs,
-            // the -= half of `fold::q4_k_step`, lane by lane.
-            let pairs: [__m512i; 8] = core::array::from_fn(|j| {
-                let v: [i32; T] = core::array::from_fn(|n| {
-                    group.get(n).map_or(0, |a| {
-                        a.bsums[16 * b + 2 * j] as i32 + a.bsums[16 * b + 2 * j + 1] as i32
-                    })
-                });
-                // SAFETY: sixteen readable i32; no alignment rule.
-                unsafe { _mm512_loadu_si512(v.as_ptr().cast()) }
-            });
-            let da = per_act(group, |a| a.d[b]);
-            for (m, row) in acc.iter_mut().enumerate() {
-                let ((_, mn), (dw, mw)) = rows[m];
-                let mut imin = _mm512_setzero_si512();
-                for (j, pair) in pairs.iter().enumerate() {
-                    imin = _mm512_add_epi32(
-                        imin,
-                        _mm512_mullo_epi32(*pair, _mm512_set1_epi32(mn[j] as i32)),
-                    );
+            let at = 256 * b;
+            // SAFETY: sixteen rows of `len` split values, 256 from `at`;
+            // the values of each group at..at + 256 are 4096 packed bytes.
+            unsafe {
+                let (h, l) = (hi.as_ptr().add(at), lo.as_ptr().add(at));
+                let p0 = packed.as_ptr().add(T * (2 * k * len + at));
+                if pair.len() == 2 {
+                    let p1 = packed.as_ptr().add(T * ((2 * k + 1) * len + at));
+                    tiles.hi_lo2(h, l, len, p0, p1, &mut c4);
+                } else {
+                    tiles.hi_lo(h, l, len, p0, &mut c2);
                 }
-                let taken =
-                    _mm512_mul_ps(_mm512_cvtepi32_ps(imin), _mm512_mul_ps(_mm512_set1_ps(mw), da));
-                *row = _mm512_sub_ps(plus(*row, isum[m], dw, da), taken);
+            }
+            for (j, group) in pair.iter().enumerate() {
+                let (h, l) =
+                    if pair.len() == 2 { (&c4[2 * j], &c4[2 * j + 1]) } else { (&c2[0], &c2[1]) };
+                fold_block(&mut acc[j], h, l, rows, group, b);
             }
         }
-        store(&acc, g, group.len(), acts.len(), out);
+        for (j, group) in pair.iter().enumerate() {
+            store(&acc[j], 2 * k + j, group.len(), acts.len(), out);
+        }
     }
 }
