@@ -5480,7 +5480,6 @@
   "include": [
    ".cargo",
    "userland/capsule_tide/Capsule.mk",
-   "userland/capsule_tide/src/crew",
    "userland/capsule_tide/src/direct/blocks.rs",
    "userland/capsule_tide/src/direct/checked.rs",
    "userland/capsule_tide/src/fitted/rule.rs",

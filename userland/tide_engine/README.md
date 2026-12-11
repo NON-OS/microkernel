@@ -29,7 +29,7 @@ memory and sizes.
 | `kernels` | The hot loops once per CPU class: scalar, AVX2, AVX-512BW, AVX-512 VNNI; CPUID detection |
 | `engine` | the semantics of the ABI: sessions, requests, waves, drafts, shared prefixes, receipts, status |
 | `tide` | Streamed waves: the plan of units, the reader interface, the wave that reads unit i+1 while unit i computes |
-| `pool` | The worker interface, and the serial pool |
+| `pool` | The worker interface, the serial pool, and the crew the capsule and the bench run |
 
 ## Why results do not depend on the batch
 

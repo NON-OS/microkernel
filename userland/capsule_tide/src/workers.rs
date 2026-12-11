@@ -18,10 +18,9 @@
 //! the futex of kernel between jobs. The workers only compute: they make no IPC
 //! call, so no service ever sees the id of a worker in place of those of the engine.
 
-use crate::crew::{Crew, Park};
 use core::sync::atomic::AtomicU32;
 use nonos_libc::{mk_syscall_raw, WorkerSeat};
-use tide_engine::pool::Pool;
+use tide_engine::pool::{Crew, Park, Pool};
 
 /// The syscall tag of the kernel, as the numbers table of libc builds it.
 const fn tag4(b: &[u8; 4]) -> i64 {

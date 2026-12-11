@@ -16,9 +16,9 @@
 //! The side of the poster: publishing a job, taking chunks beside the workers,
 //! and waiting until every worker has counted out of the round.
 
-use super::state::{Crew, Job, Park, Task};
+use super::crew_state::{settle, Crew, Job, Park, Task};
 use core::sync::atomic::Ordering;
-use tide_engine::pool::Pool;
+use super::Pool;
 
 impl<P: Park> Pool for Crew<P> {
     fn chunks(&self, data: &mut [f32], chunk_len: usize, f: &Task<'_>) {
@@ -42,7 +42,7 @@ impl<P: Park> Pool for Crew<P> {
         self.park.wake_all(&self.round);
         self.take_chunks(job);
         loop {
-            let left = self.left.load(Ordering::Acquire);
+            let left = settle(&self.left, |v| v == 0);
             if left == 0 {
                 break;
             }

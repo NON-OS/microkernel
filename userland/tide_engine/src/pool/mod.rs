@@ -13,18 +13,16 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The workers of the engine: threads that wait for a job, take its chunks one
-//! at a time with the thread that posted it, and say when they are done.
-//! Nothing here makes a system call; the host supplies how a thread sleeps
-//! on a word and wakes those sleeping on it (`Park`), so the proofs run the
-//! same code on host threads.
-//!
-//! One job runs at a time. A worker takes part in every job: the poster
-//! counts them all out and waits until each has finished touching it, so
-//! the job borrowed closure and buffer outlive every use.
+//! The engine has no threads of its own: whoever runs it hands it a pool.
+//! Work is always split by output, each element computed whole by one
+//! worker, so the number of workers never changes a result. `Crew` is the
+//! pool NONOS capsule and the host bench both run, its threads sleeping
+//! as the host says (`Park`).
 
-mod post;
-mod state;
-mod work;
+mod chunks;
+mod crew_post;
+mod crew_state;
+mod crew_work;
 
-pub use state::{Crew, Park};
+pub use chunks::{each, Pool, Serial};
+pub use crew_state::{Crew, Park};

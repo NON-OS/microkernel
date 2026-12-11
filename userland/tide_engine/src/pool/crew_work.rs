@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The side of a worker: waiting for a round, taking chunks, counting out.
 
-use super::state::{Crew, Job, Park};
+use super::crew_state::{settle, Crew, Job, Park};
 use core::sync::atomic::Ordering;
 
 impl<P: Park> Crew<P> {
@@ -23,7 +23,7 @@ impl<P: Park> Crew<P> {
     pub fn work(&self) -> ! {
         let mut seen = 0;
         loop {
-            let round = self.round.load(Ordering::Acquire);
+            let round = settle(&self.round, |r| r != seen);
             if round == seen {
                 self.park.wait(&self.round, round);
                 continue;

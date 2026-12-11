@@ -13,9 +13,8 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The engine has no threads of its own: whoever runs it hands it a pool.
-//! Work is always split by output, each element computed whole by one
-//! worker, so the number of workers never changes a result.
+//! The pool the engine is handed, the serial one, and `each`, items of
+//! any type spread over a pool.
 
 pub trait Pool: Sync {
     /// Calls `f(i, chunk)` once for every `chunk_len`-sized chunk of `data`

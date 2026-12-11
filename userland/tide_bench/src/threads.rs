@@ -13,26 +13,61 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The Pool of the engine on a fixed set of rayon workers, started once.
+//! The Pool of the engine on the host: the crew NONOS capsule runs
+//! (`tide_engine::pool::Crew`), its workers started once and sleeping on a
+//! condition variable where the sleep of the capsule on the futex of the kernel, so
+//! the bench times the pool the capsule has.
 
-use rayon::prelude::*;
-use rayon::{ThreadPool, ThreadPoolBuilder};
-use tide_engine::pool::Pool;
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::{Arc, Condvar, Mutex};
+use tide_engine::pool::{Crew, Park, Pool};
+
+/// A sleep on a word, for every word the crew has: a waiter checks the
+/// word under the lock and the waker takes the lock before it wakes, so a
+/// change made before a wake is never missed.
+#[derive(Default)]
+pub struct Sleep {
+    lock: Mutex<()>,
+    bell: Condvar,
+}
+
+impl Park for Sleep {
+    fn wait(&self, word: &AtomicU32, expected: u32) {
+        let mut held = self.lock.lock().unwrap_or_else(|p| p.into_inner());
+        while word.load(Ordering::Acquire) == expected {
+            held = self.bell.wait(held).unwrap_or_else(|p| p.into_inner());
+        }
+    }
+
+    fn wake_all(&self, _: &AtomicU32) {
+        let held = self.lock.lock().unwrap_or_else(|p| p.into_inner());
+        self.bell.notify_all();
+        drop(held);
+    }
+}
 
 pub struct Threads {
-    pool: ThreadPool,
+    crew: Arc<Crew<Sleep>>,
 }
 
 impl Threads {
+    /// A pool of `n` threads: this one and `n - 1` workers.
     pub fn new(n: usize) -> Result<Threads, String> {
-        let pool =
-            ThreadPoolBuilder::new().num_threads(n.max(1)).build().map_err(|e| e.to_string())?;
-        Ok(Threads { pool })
+        let crew = Arc::new(Crew::new(Sleep::default()));
+        for i in 1..n.max(1) {
+            let c = Arc::clone(&crew);
+            std::thread::Builder::new()
+                .name(format!("tide-{i}"))
+                .spawn(move || c.work())
+                .map_err(|e| format!("worker {i}: {e}"))?;
+            crew.joined();
+        }
+        Ok(Threads { crew })
     }
 }
 
 impl Pool for Threads {
     fn chunks(&self, data: &mut [f32], chunk_len: usize, f: &(dyn Fn(usize, &mut [f32]) + Sync)) {
-        self.pool.install(|| data.par_chunks_mut(chunk_len).enumerate().for_each(|(i, c)| f(i, c)));
+        self.crew.chunks(data, chunk_len, f)
     }
 }

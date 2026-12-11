@@ -19,7 +19,7 @@ for tokens finds the engine moving.
   `MkDataRead`).
 - **Workers.** A worker thread for every processor beyond the first (the
   kernel process-stat count, at most 15), each on libc guarded worker
-  stack, shares the chunks of every matmul with the serving thread (`crew`,
+  stack, shares the chunks of every matmul with the serving thread (`tide_engine::pool::Crew`,
   `workers`). They sleep on the kernel futex between jobs and make no IPC
   call. The count leaves once as `[TIDE] workers <n>`.
 - **Memory.** The heap is backed when it is made, so it is sized once at

@@ -18,11 +18,10 @@
 //! made from inside a job runs in place; and the engine sixteen-row tile
 //! kernels fit the 64 KiB stacks NONOS gives each worker.
 
-use crate::crew::{Crew, Park};
 use std::sync::atomic::{AtomicU32, AtomicUsize, Ordering};
 use std::sync::Arc;
 use tide_engine::kernels::{pack, TILE_ROWS};
-use tide_engine::pool::Pool;
+use tide_engine::pool::{Crew, Park, Pool};
 use tide_engine::quant::{Act, GgmlType};
 
 /// The worker stack of NONOS (libc `WORKER_STACK`).

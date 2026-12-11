@@ -26,8 +26,6 @@ extern crate alloc;
 mod blocks;
 #[path = "../../capsule_tide/src/direct/checked.rs"]
 mod checked;
-#[path = "../../capsule_tide/src/crew/mod.rs"]
-mod crew;
 #[path = "../../capsule_tide/src/fitted/rule.rs"]
 mod fitted_rule;
 #[path = "../../capsule_tide/src/host/keep.rs"]

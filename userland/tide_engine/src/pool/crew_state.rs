@@ -25,6 +25,28 @@ pub trait Park: Sync {
     fn wake_all(&self, word: &AtomicU32);
 }
 
+/// Polls before a thread parks. A decoding step posts a job every few
+/// microseconds; a pool whose workers slept between jobs lost about a
+/// seventh of each step on four threads to waking them (measured on the
+/// bench host). A thread that polls this long first finds most jobs
+/// awake, and still sleeps while the engine is idle.
+const POLLS: u32 = 1 << 14;
+
+/// `word` value once `done` holds for it, or its value after `POLLS`
+/// polls, for the caller to park on.
+#[inline]
+pub(super) fn settle(word: &AtomicU32, done: impl Fn(u32) -> bool) -> u32 {
+    let mut v = word.load(Ordering::Acquire);
+    for _ in 0..POLLS {
+        if done(v) {
+            break;
+        }
+        core::hint::spin_loop();
+        v = word.load(Ordering::Acquire);
+    }
+    v
+}
+
 pub(super) type Task<'a> = dyn Fn(usize, &mut [f32]) + Sync + 'a;
 
 /// The job being run: `data` cut into `count` chunks of `chunk`.
