@@ -26,7 +26,8 @@ Roadmap: [supply-chain.md](../../roadmap/supply-chain.md),
 | SC-4 | the release image rebuilt by a second machine to the same digest (O-I3) | release | open |
 | SC-5 | no binary without a recorded source and hash | release | open |
 | SC-6 | third-party licences listed; AGPL obligations met in the image and the source release | release | open |
-| SC-7 | an on-chain STARK verifier releases bonds or funds only at a provable soundness the deployer has set. Open risk: the parameters of stark-attest give 45.2 provable bits (unique decoding) against 128 conjectured (`stark-attest/bench/soundness.json`); until a target is set from the query, blowup and fold table, the NOX verifier (E-7) stays behind a flag that cannot release funds | release | open |
+| SC-7 | an on-chain STARK verifier releases bonds or funds only at a provable soundness the deployer has set. Target set: at least 100 provable bits under the Johnson bound, commit-phase error included, and 128 conjectured. The parameters of the NOX profile (`stark-attest/bench/soundness-nox.json`) give 104.9 provable bits with grinding, 88.9 without, and 208 conjectured, so far on paper; until a built NOX verifier meets the target, measured within the 24,576-byte limit with calldata, it stays behind a flag that cannot release funds (E-7) | release | open |
+| SC-8 | the stated soundness of the kernel attestation profile holds. Open risk: corrected in `stark-attest/bench/soundness.json`, its provable floor is 29.2 bits under unique decoding and 56.9 under Johnson, held by the DEEP query set, which grinding does not cover; the earlier record stated 45.2 by adding grinding to both sets (`docs/security/stark-transcripts.md`). The profile is unchanged until the release decides on new parameters | release | open |
 
 ## Incidents and release
 
