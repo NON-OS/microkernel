@@ -41,8 +41,8 @@ audit v2
   signed ceiling recorded`, and its reach is not counted.
 - `; debug withheld (holds InputSource)` after the capabilities: the kernel
   spawn gate withheld the `Debug` its manifest offered, because it holds
-  `InputSource`, `Keyring`, `DeviceSecret` or `InputConsumer` and this is not
-  the dev image. The missing bit belongs to the gate, not a change to the signed
+  `InputSource`, `Keyring`, `DeviceSecret`, `InputConsumer` or `Enrol` and this
+  is not the dev image. The missing bit belongs to the gate, not a change to the signed
   manifest. The process table says so (`MkProcStat` `flags`, bit 0), and
   `receipt` prints the same note.
 

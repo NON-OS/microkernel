@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel's `MkEnroll` files but `call.rs`, which only copies to and from
+//! The kernel `MkEnroll` files but `call.rs`, which only copies to and from
 //! user memory, with the tests beside them.
 
 #[path = "../../../../../../src/syscall/microkernel/device_proof/enroll/answer.rs"]
@@ -28,4 +28,5 @@ mod request;
 
 mod frame_tests;
 mod live_tests;
+mod permit_tests;
 mod request_tests;

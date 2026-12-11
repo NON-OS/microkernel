@@ -25,8 +25,8 @@ pub(super) enum Request<'a> {
     EkPublic(EkKind),
     EkCertificate(EkKind),
     AkPublic,
-    /// The EK the challenge was made for, its ID object's body, and its
-    /// encrypted secret's body.
+    /// The EK the challenge was made for, its ID object body, and its
+    /// encrypted the body of the secret.
     Activate(EkKind, &'a [u8], &'a [u8]),
     AkSign(&'a [u8; 32]),
 }
@@ -49,6 +49,12 @@ pub(super) fn request(op: u64, kind: u64, input: &[u8]) -> Option<Request<'_>> {
     })
 }
 
+/// Whether a caller may make `req`: the DeviceSecret holder every operation,
+/// the Enrol holder every one but AkSign, any other caller none.
+pub(super) fn permitted(device_secret: bool, enrol: bool, req: &Request<'_>) -> bool {
+    device_secret || (enrol && !matches!(req, Request::AkSign(_)))
+}
+
 /// 0 for the RSA 2048 EK, 1 for the ECC P-256 one.
 fn ek_kind(kind: u64) -> Option<EkKind> {
     match kind {
@@ -58,9 +64,9 @@ fn ek_kind(kind: u64) -> Option<EkKind> {
     }
 }
 
-/// The TPM2B_ID_OBJECT's body and the TPM2B_ENCRYPTED_SECRET's, each after
-/// its length as two little-endian bytes, and nothing after them. The TPM's
-/// bounds on each are `activate_credential`'s to hold.
+/// The TPM2B_ID_OBJECT body and those of the TPM2B_ENCRYPTED_SECRET, each after
+/// its length as two little-endian bytes, and nothing after them. The TPM
+/// bounds on each are `activate_credential` to hold.
 fn challenge(input: &[u8]) -> Option<(&[u8], &[u8])> {
     let (blob, rest) = sized(input)?;
     let (secret, rest) = sized(rest)?;

@@ -72,6 +72,7 @@ impl Capability {
             Self::DrivePackages => "DrivePackages",
             Self::DriveModels => "DriveModels",
             Self::ThreadRedirect => "ThreadRedirect",
+            Self::Enrol => "Enrol",
         }
     }
 }

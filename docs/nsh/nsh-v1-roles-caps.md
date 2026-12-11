@@ -29,10 +29,10 @@ A name not on this list is unknown.
 
 ### Forbidden capabilities
 
-No role ceiling and no escalation ceiling may name any of these twenty:
+No role ceiling and no escalation ceiling may name any of these twenty-one:
 
 `AcpiOwner`, `Admin`, `CameraCapture`, `Debug`, `DeviceSecret`, `DriveModels`,
-`DrivePackages`, `EnrolDevRoot`, `Keyring`, `LocalSign`, `MicrophoneCapture`,
+`DrivePackages`, `Enrol`, `EnrolDevRoot`, `Keyring`, `LocalSign`, `MicrophoneCapture`,
 `PolicyPush`, `PowerControl`, `RawNetCapture`, `RawNetInject`, `ScreenCapture`,
 `SpawnWindow`, `ThreadRedirect`, `UserFiles`, `Workbench`.
 
@@ -46,9 +46,10 @@ broker, or put hand-built packets on the wire and read other hosts'
 frames (`RawNetInject`, `RawNetCapture`, which only a lab build net.raw
 holds), or read a whole data drive (`DrivePackages`, `DriveModels`, the vfs
 and engine.tide alone), or send the threads of its process to a handler
-(`ThreadRedirect`, which only a manifest grants). A table whose ceiling names
-one is refused. With twenty of the 51 forbidden, a ceiling names at most 31
-capabilities.
+(`ThreadRedirect`, which only a manifest grants), or read the TPM
+identity keys or activate an enrolment credential (`Enrol`, nsh.attest
+alone). A table whose ceiling names one is refused. With twenty-one of the
+52 forbidden, a ceiling names at most 31 capabilities.
 
 Implemented in: `userland/nsh_roles/src/caps.rs`, `userland/nsh_roles/src/cap_set.rs`.
 

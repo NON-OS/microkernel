@@ -91,6 +91,7 @@ def bidx : BCap → Nat
   | .DrivePackages => 48
   | .DriveModels => 49
   | .ThreadRedirect => 50
+  | .Enrol => 51
 
 /-- The capability at bit `j`, none past the enumeration. -/
 def capAt : Nat → Option BCap
@@ -145,11 +146,12 @@ def capAt : Nat → Option BCap
   | 48 => some .DrivePackages
   | 49 => some .DriveModels
   | 50 => some .ThreadRedirect
+  | 51 => some .Enrol
   | _ => none
 
 theorem capAt_bidx (c : BCap) : capAt (bidx c) = some c := by cases c <;> rfl
 
-theorem bidx_lt (c : BCap) : bidx c < 51 := by cases c <;> decide
+theorem bidx_lt (c : BCap) : bidx c < 52 := by cases c <;> decide
 
 theorem pow_lt_u64 (k : Nat) (hk : k < 64) : 2 ^ k ≤ UScalar.cMax UScalarTy.U64 :=
   le_trans (Nat.pow_le_pow_right (by decide) (by omega : k ≤ 63)) (by decide)

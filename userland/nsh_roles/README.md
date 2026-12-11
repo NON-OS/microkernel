@@ -7,7 +7,7 @@ The crate covers:
 
 - the role table, `nsh-policy/1`, and the revocation list, `nsh-revoke/1`:
   each is read exactly, and trusted only once its hybrid signature verifies;
-- the kernel capability names, and the twenty no role may ever hold;
+- the capability names of the kernel, and the twenty-one no role may ever hold;
 - the three roles shipped: `auditor`, `deploy` and `operator`;
 - the checks on a login and on an escalation, in the order roles.md gives,
   each refusal its own typed `Refusal` with the one reason code it is told.

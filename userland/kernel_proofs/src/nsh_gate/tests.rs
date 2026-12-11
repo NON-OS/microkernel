@@ -97,12 +97,15 @@ fn nonos_server_turns_on_both_capsules_and_only_the_standard_and_server_profiles
 
 #[test]
 fn nsh_attest_asks_for_what_it_declares_and_never_the_network() {
-    assert!(SPAWN.contains("const REQUIRED_CAPS: u64 = 0x8000_0079;"));
+    assert!(SPAWN.contains("const REQUIRED_CAPS: u64 = 0x0008_0000_8000_0079;"));
     assert!(
         SPAWN.contains("requested_caps: REQUIRED_CAPS | crate::capabilities::serial_debug_cap(),")
     );
     let declared = mask(ATTEST_MK, "CAPSULE_REQUIRED_CAPS");
-    assert_eq!(declared, 0x8000_0079);
+    assert_eq!(declared, 0x0008_0000_8000_0079);
+    const ENROL: u64 = 1 << 51;
+    const DEVICE_SECRET: u64 = 1 << 35;
+    assert_eq!(declared & (ENROL | DEVICE_SECRET), ENROL, "Enrol, never the device secret");
     assert_eq!(declared & NETWORK, 0, "nsh.attest never reaches the network");
     assert_eq!(mask(ATTEST_MK, "CAPSULE_OPTIONAL_CAPS"), 0x100, "Debug, a development twin's");
 }

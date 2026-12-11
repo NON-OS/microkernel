@@ -50,7 +50,7 @@ holds `Admin`.
 | 32 | `ForeignExec` | The 15 `MkForeign` and `MkPeer` calls that host a Linux guest, and `MkLocalVerify`. |
 | 33 | `LocalSign` | `MkLocalSign`; `MkAppInstallStatus` only to leave the line of its failed install. |
 | 34 | `StreamImport` | `MkDataFeedBegin`, `MkDataFeed`, `MkDataRemove`. |
-| 35 | `DeviceSecret` | `MkDeviceSecret`, `MkBootSlots`, `MkEnroll`. |
+| 35 | `DeviceSecret` | `MkDeviceSecret`, `MkBootSlots`, `MkEnroll` (every operation). |
 | 36 | `InputConsumer` | `MkInputEventDrain`, `MkInputEventWait`; input_router alone holds it. |
 | 37 | `CameraCapture` | No call. Services check it with `MkCapCheck`: the USB stack before it hands a video interface, the compositor before it takes a camera indicator. No capsule holds it until a signed policy (`scripts/check_capture_caps.py`). |
 | 38 | `MicrophoneCapture` | No call. Checked as `CameraCapture` is, by the audio service and the compositor microphone indicator. |
@@ -66,3 +66,4 @@ holds `Admin`.
 | 48 | `DrivePackages` | `MkDriveRead` of role 1, the packages data drive (toolchain trees), for the vfs. Never ambient. |
 | 49 | `DriveModels` | `MkDriveRead` of role 2, the models data drive, for engine.tide. Never ambient. |
 | 50 | `ThreadRedirect` | Reserved for `MkThreadRedirect` (ADR 0002): redirect a thread of its own process at its next return to user mode, for asynchronous `pthread_cancel`. Optional: no capsule holds it yet and no syscall is gated on it yet. Never ambient. |
+| 51 | `Enrol` | `MkEnroll` without `AkSign`: the EK public area, the EK certificate, the AK public area and credential activation, for nsh/1 enrolment (`request::permitted`). Held by nsh.attest alone, vendor-signed as DeviceSecret is. Never ambient; Debug is withheld from its holder off the dev profile. |

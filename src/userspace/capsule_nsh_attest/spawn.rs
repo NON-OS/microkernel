@@ -26,18 +26,20 @@ use super::embed::{
 use super::state;
 use crate::kernel_core::process_spawn::capsule_spawn::{self, CapsuleSpecVerified, SpawnError};
 use crate::security::nonos_id_cert::IdCertVerifyError;
-use crate::security::nonos_trust_anchor::{decode as decode_trust_anchor, BAKED_TRUST_ANCHOR_POLICY};
+use crate::security::nonos_trust_anchor::{
+    decode as decode_trust_anchor, BAKED_TRUST_ANCHOR_POLICY,
+};
 
 const SERVICE_NAME: &str = "nsh.attest";
 const SERVICE_PORT: u32 = 4486;
 const REPLY_INBOX: &str = "endpoint.nsh.attest.reply";
 const REPLY_PORT: u32 = 4487;
 const TARGET_TRIPLE: &str = env!("NONOS_USER_TARGET");
-/// AttestRead, Crypto (the TPM's machine key and the generator, for the host
-/// keys), FileSystem (the sealed keys and the machine's records), IPC, Memory
+/// AttestRead, Crypto (the TPM machine key and the generator, for the host
+/// keys), FileSystem (the sealed keys and the machine records), IPC, Memory
 /// and CoreExec (bit 0, which MkExit needs). No Network: that is the whole
 /// point of the split.
-const REQUIRED_CAPS: u64 = 0x8000_0079;
+const REQUIRED_CAPS: u64 = 0x0008_0000_8000_0079;
 
 pub fn spawn_nsh_attest_capsule() -> Result<(), SpawnError> {
     let trust_anchor = decode_trust_anchor(BAKED_TRUST_ANCHOR_POLICY)

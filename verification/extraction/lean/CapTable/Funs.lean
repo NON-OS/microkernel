@@ -314,6 +314,7 @@ def capabilities.types.defs.Capability.bit
   | capabilities.types.defs.Capability.DrivePackages => 1#u64 <<< 48#i32
   | capabilities.types.defs.Capability.DriveModels => 1#u64 <<< 49#i32
   | capabilities.types.defs.Capability.ThreadRedirect => 1#u64 <<< 50#i32
+  | capabilities.types.defs.Capability.Enrol => 1#u64 <<< 51#i32
 
 /-- [nonos_x_cap_table::syscall::caps::checks::drive::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::can_drive_read]:
     Source: 'src/../../../../../src/syscall/caps/checks/drive.rs', lines 35:4-37:5
@@ -679,6 +680,18 @@ def syscall.caps.checks.system.CapabilityToken.can_device_secret
   let b ←
     capabilities.token.types.query.CapabilityToken.grants self
       capabilities.types.defs.Capability.DeviceSecret
+  if b
+  then capabilities.token.types.query.CapabilityToken.is_valid self
+  else ok false
+
+/-- [nonos_x_cap_table::syscall::caps::checks::system::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::can_enrol]:
+    Source: 'src/../../../../../src/syscall/caps/checks/system.rs', lines 102:4-104:5
+    Visibility: public -/
+def syscall.caps.checks.system.CapabilityToken.can_enrol
+  (self : capabilities.token.types.defs.CapabilityToken) : Result Bool := do
+  let b ←
+    capabilities.token.types.query.CapabilityToken.grants self
+      capabilities.types.defs.Capability.Enrol
   if b
   then capabilities.token.types.query.CapabilityToken.is_valid self
   else ok false
@@ -1587,7 +1600,11 @@ def syscall.contract.cap_table.mk.check
     ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkEnroll =>
     let b ← syscall.caps.checks.system.CapabilityToken.can_device_secret caps
-    ok (some b)
+    if b
+    then ok (some true)
+    else
+      let b1 ← syscall.caps.checks.system.CapabilityToken.can_enrol caps
+      ok (some b1)
   | syscall.numbers.defs.SyscallNumber.MkInstallSource =>
     let b ←
       syscall.caps.checks.hardware.CapabilityToken.can_install_source caps

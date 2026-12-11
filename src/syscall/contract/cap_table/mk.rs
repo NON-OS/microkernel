@@ -81,7 +81,7 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
         /* Its boot slots, which narrow down the release: for the prover alone too. */
         SyscallNumber::MkBootSlots => caps.can_device_secret(),
         /* The EK and the AK name this machine for its the life of TPM: those of the prover. */
-        SyscallNumber::MkEnroll => caps.can_device_secret(),
+        SyscallNumber::MkEnroll => caps.can_device_secret() || caps.can_enrol(),
         /*
          * The bytes of the image this machine booted, for writing to a
          * disk. Public bytes, but a hundred megabytes of them; the same

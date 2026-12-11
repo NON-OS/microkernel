@@ -98,3 +98,7 @@ pub const CAP_DRIVE_MODELS: u64 = 562949953421312;
 /// Redirect a thread of its own process at its next return to user mode
 /// (MkThreadRedirect, ADR 0002). Held by no capsule yet.
 pub const CAP_THREAD_REDIRECT: u64 = 1125899906842624;
+/// Read the TPM endorsement key, its certificate and the attestation key,
+/// and activate a registrar credential (MkEnroll without AkSign). Held by
+/// nsh.attest alone.
+pub const CAP_ENROL: u64 = 2251799813685248;

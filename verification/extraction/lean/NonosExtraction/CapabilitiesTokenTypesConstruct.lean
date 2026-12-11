@@ -70,6 +70,7 @@ inductive capabilities.types.defs.Capability where
 | DrivePackages : capabilities.types.defs.Capability
 | DriveModels : capabilities.types.defs.Capability
 | ThreadRedirect : capabilities.types.defs.Capability
+| Enrol : capabilities.types.defs.Capability
 
 /-- [nonos_x_capabilities_token_types_construct::capabilities::token::types::defs::CapabilityToken]
     Source: 'src/capabilities/token/types/../../../../../../../../src/capabilities/token/types/defs.rs', lines 23:0-39:1

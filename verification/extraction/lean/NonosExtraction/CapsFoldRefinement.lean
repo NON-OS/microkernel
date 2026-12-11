@@ -97,6 +97,7 @@ def ofIdx : Nat → Option Cap
   | 48 => some .DrivePackages
   | 49 => some .DriveModels
   | 50 => some .ThreadRedirect
+  | 51 => some .Enrol
   | _ => none
 
 theorem ofIdx_idx (c : Cap) : ofIdx (idx c) = some c := by

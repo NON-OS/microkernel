@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The serial lines nsh.attest writes about the host keys and the machine's
+//! The serial lines nsh.attest writes about the host keys and the machine
 //! records: when the keys were made, opened or kept, and why they could
 //! not be. They are where an operator learns the host key id to compare
 //! with what nsh-enrol is given, and why a host serves no one. A line
@@ -37,7 +37,7 @@ pub enum Event {
     /// Made earlier this boot, and now kept.
     Kept,
     /// The keys in the store were sealed under another boot state, or are
-    /// not this machine's; they were set aside and new ones made.
+    /// those of not this machine; they were set aside and new ones made.
     Replaced,
     /// The machine has no TPM: no keys, no attestation.
     NoTpm,
@@ -45,7 +45,7 @@ pub enum Event {
     Tpm(i64),
     /// The store did not answer; asked again later.
     Store,
-    /// The kernel's generator did not give the bytes.
+    /// The generator of the kernel did not give the bytes.
     Entropy,
     /// The enrolment request was written for the operator.
     Request,
@@ -65,7 +65,7 @@ pub fn line(e: Event, key_id: Option<&[u8; 32]>) -> Vec<u8> {
         Event::Tpm(_) => b"the TPM did not give the sealing key, errno ".as_slice(),
         Event::Store => b"the store did not answer for the host keys; asked again later".as_slice(),
         Event::Entropy => b"the kernel's generator did not answer; no host keys made".as_slice(),
-        Event::Request => b"enrolment request written to /nonos/nsh: host.public, enrol.nonce, enrol.doc".as_slice(),
+        Event::Request => b"enrolment request written to /nonos/nsh: host.public, enrol.nonce, enrol.doc, ek.public, ek.cert, ak.public".as_slice(),
     });
     if let Event::Tpm(rc) = e {
         if rc < 0 {

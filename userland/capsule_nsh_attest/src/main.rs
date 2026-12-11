@@ -38,8 +38,9 @@ mod rng;
 mod said;
 mod server;
 mod store;
+mod tpm_keys;
 
-use nonos_libc::{heap_init, slice::bytes::debug_line, mk_exit};
+use nonos_libc::{heap_init, mk_exit, slice::bytes::debug_line};
 
 /// Write one line about the host keys to the serial console. Lines need
 /// Debug, which only a development twin grants; elsewhere this is a no-op.
