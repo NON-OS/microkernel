@@ -1,0 +1,50 @@
+# Each case: a line the fixture has, what it becomes, the start of the line
+# the reader refuses (empty for line 0, a trailing \n for the whole line) and
+# why. Fields are separated by " | "; \n, \t and \r are those bytes.
+
+nonos-taskgraph 1\n | nonos-taskgraph 2\n | nonos-taskgraph 2 | this reader knows nonos-taskgraph 1 only
+nonos-taskgraph 1\n | project x\n | project x | the first line is nonos-taskgraph 1
+project adder\n | project adder\nnonos-taskgraph 1\n | nonos-taskgraph 1\n | the header is given once
+project adder\n | project Adder\n | project Adder | a project name is 1 to 64 of a-z, 0-9 and -
+project adder\n | project adder\nproject adder\n | project adder\n | the line is given once
+project adder\n | project  adder\n | project  adder | words are separated by single spaces
+project adder\n | project adder \n | project adder  | words are separated by single spaces
+project adder\n | project adder\tx\n | project adder\t | a graph file is printable ASCII, spaces and newlines
+project adder\n | project adder\r\n | project adder\r | a graph file is printable ASCII, spaces and newlines
+project adder\n | project adder x\n | project adder x | the line has the wrong number of words
+project adder\n | projects adder\n | projects adder | the line is not one a graph file has
+project adder\n |  |  | the file has no project line
+prompt  | prompt 0 | prompt 0 | a hash is 64 lower-case hex digits
+role coder qwen2.5-coder-7b\n | role coder Qwen\n | role coder Qwen | a model name is 1 to 64 of a-z, 0-9, . and -
+role coder qwen2.5-coder-7b\n | role author x\n | role author | a role is planner, coder, tester or reviewer
+role coder qwen2.5-coder-7b\n |  |  | the file has no role coder line
+role reviewer deepseek-coder-6.7b\n |  |  | the file has no role reviewer line
+budget wall 3600\n | budget hours 1\n | budget hours | a unit is nox, tokens, wall or attempts
+budget wall 3600\n | budget wall 03600\n | budget wall 03600 | a number is decimal, with no sign or leading zero, at most 9223372036854775807
+budget wall 3600\n | budget wall 9223372036854775808\n | budget wall 9223372036854775808 | a number is decimal, with no sign or leading zero, at most 9223372036854775807
+budget wall 3600\n | budget wall -1\n | budget wall -1 | a number is decimal, with no sign or leading zero, at most 9223372036854775807
+budget wall 3600\n |  |  | the file has no budget wall line
+task core the add function\n | task core the add function\ntask core again\n | task core again | a task id is given once
+task core the add function\n | task Core x\n | task Core | a task id is 1 to 32 of a-z, 0-9 and -
+task core the add function\n | task core\n | task core\n | the line has the wrong number of words
+after cli core\n | after cli cli\n | after cli cli | a task does not wait for itself
+after cli core\n | after cli lib\n | after cli lib | the line names a task the file does not define
+after cli core\n | after cli core\nafter cli core\n | after cli core\n | the line is given once
+after cli core\n | after cli core\nafter core cli\n | after cli core | the after lines make a cycle
+writes core src/adder\n | writes core src/adder\nwrites lib x\n | writes lib | the line names a task the file does not define
+writes core src/adder\n | writes core /src\n | writes core /src | a path is relative, with no empty, . or .. part
+writes core src/adder\n | writes core src/../tests\n | writes core src/.. | a path is relative, with no empty, . or .. part
+writes core src/adder\n | writes core src/\n | writes core src/ | a path is relative, with no empty, . or .. part
+writes core src/adder\n | writes core src,tests\n | writes core src, | a path has no comma
+writes core src/adder\n | writes core tests\n | writes core tests | a task may not write a folder that holds a sealed test
+writes core src/adder\n | writes core tests/sealed/test_add.py/x\n | writes core tests/sealed | a task may not write a folder that holds a sealed test
+writes core src/adder\n | writes core tests/sealed/test_add.py\n | writes core tests/sealed | a task may not write a folder that holds a sealed test
+writes core src/adder\n |  | task core | a task writes at least one folder
+proves core tests/sealed/test_add.py\n | proves core tests/x.py\n | proves core tests/x.py | proves names a test the file does not seal
+proves core tests/sealed/test_add.py\n |  | seal tests/sealed/test_add.py | a sealed test is proved by no task
+seal tests/sealed/test_cli.py  | seal tests/sealed/test_add.py  | seal tests/sealed/test_add.py | a sealed test is named once
+limit core wall 600\n | limit core wall 600\nlimit core wall 5\n | limit core wall 5 | a task has one limit in each unit
+limit core wall 600\n | limit core days 600\n | limit core days | a unit is nox, tokens, wall or attempts
+limit core wall 600\n |  | task core | a task has a limit line for each of nox, tokens, wall and attempts
+limit core wall 600\n | limit core wall 3601\n | limit core wall 3601 | a task's limit is over the project's budget
+limit core nox 40\n | limit core nox 41\n | budget nox | the tasks' nox limits together are over the project's nox budget

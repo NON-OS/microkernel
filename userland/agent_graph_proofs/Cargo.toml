@@ -1,0 +1,22 @@
+# NØNOS userland: agent_graph_proofs
+#
+# Host proofs for agent_graph: every refusal of the task graph reader with its
+# line, the hashes pinned against an independent BLAKE3, each task box
+# checked against agentproof_policy reading of the same policy file, the
+# NTGE codec and its chain under every flipped byte, and the replay fold
+# gates: nothing runs before approval, no red change merges, a loop ends.
+
+[package]
+name = "agent_graph_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+agent_graph = { path = "../agent_graph" }
+# The box the policy file of a task means, read the way the file of a person is.
+agentproof_policy = { path = "../agentproof_policy" }
