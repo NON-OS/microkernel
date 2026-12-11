@@ -52,23 +52,32 @@ class Serial:
         return readings(self.text())[-1], time.monotonic()
 
 
-def boot(args, serial):
-    cmd = ["nix", "run", ".#qemu", "--", "--image", args.image, "--fresh", "--headless",
-           "--smp", str(args.smp), "--net", args.net, "--size", args.size, "--serial", serial]
-    log = open(args.out + ".boot.log", "w")
-    return subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT), cmd
+def boot(args, serial, out, at):
+    """QEMU on the image, run from the checkout `at`: the wrapper keeps its
+    disks and QMP socket under that checkout target/qemu, so two guests run
+    side by side from two worktrees."""
+    cmd = ["nix", "run", ".#qemu", "--", "--image", os.path.abspath(args.image), "--fresh",
+           "--headless", "--smp", str(args.smp), "--net", args.net, "--size", args.size,
+           "--serial", serial]
+    log = open(out + ".boot.log", "w")
+    return subprocess.Popen(cmd, cwd=at, stdout=log, stderr=subprocess.STDOUT), cmd
 
 
 class City:
     """A booted image with the City open from the Terminal, on Watch."""
 
-    def __init__(self, args):
-        os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-        path = args.out + ".serial.log"
+    def __init__(self, args, out=None, at="."):
+        out = os.path.abspath(out or args.out)
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        if not os.path.exists(os.path.join(at, ".git")):
+            raise RuntimeError(f"{at} is not a checkout of the repository (git worktree add)")
+        path = out + ".serial.log"
         if os.path.exists(path):
             os.remove(path)
-        self.args, self.serial = args, Serial(path)
-        self.qemu, self.cmd = boot(args, path)
+        self.args, self.out, self.serial = args, out, Serial(path)
+        self.qmp_path = os.path.join(at, QMP)
+        self.clip = None
+        self.qemu, self.cmd = boot(args, path, out, at)
 
     def __enter__(self):
         try:
@@ -79,14 +88,20 @@ class City:
 
     def open(self):
         serial = self.serial
-        serial.wait(lambda t: os.path.exists(QMP) and "[NONOS]" in t, 2, 600, "the first serial line")
+        ready = lambda t: os.path.exists(self.qmp_path) and "[NONOS]" in t
+        serial.wait(ready, 2, 600, "the first serial line")
         time.sleep(8)
-        self.qmp = Qmp(QMP)
+        self.qmp = Qmp(self.qmp_path)
         serial.wait(lambda t: DESKTOP in t, 6, 200, "the desktop")
         time.sleep(self.args.settle)
         self.qmp.key("esc", 5)
         self.qmp.key("esc", 8)
         self.qmp.key("ctrl+grave_accent", 4)
+        if self.clip:
+            # The Terminal copies its line (Ctrl+Shift+C); the City pastes it.
+            self.qmp.type(self.clip)
+            self.qmp.key("ctrl+shift+c", 2)
+            self.qmp.key("ctrl+u", 2)
         self.qmp.type("city")
         self.qmp.key("ret", 5)
         serial.wait(lambda t: readings(t), 10, 120, "the City's first [CITY-FT] line")
@@ -95,9 +110,9 @@ class City:
     def keep(self, out, tag):
         """Writes `out` with the QEMU command, and the serial lines tagged `tag`."""
         out["qemu"] = self.cmd
-        with open(self.args.out, "w") as f:
+        with open(self.out, "w") as f:
             json.dump(out, f, indent=1)
-        with open(self.args.out + ".lines.txt", "w") as f:
+        with open(self.out + ".lines.txt", "w") as f:
             f.write("".join(l + "\n" for l in self.serial.text().splitlines() if tag in l))
         self.qmp.cmd("quit")
         return out

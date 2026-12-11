@@ -3,7 +3,7 @@
 The gates of the City, measured on a booted development image, never on the
 host. Run from the repository root after
 `tools/nonos-dev-image --profile city`, which builds the City with its
-development features (`city-frametime,city-recorder`).
+development features (`city-frametime,city-recorder,city-agora`).
 
 ## Frame rate
 
@@ -32,6 +32,29 @@ forks, opens the fork from the recordings list and reads the `[CITY-REC]` verdic
 live city at the record the saved file ends on. Any other outcome fails
 the run.
 
+## Agora
+
+    git worktree add --detach ../city-peer HEAD
+    tools/nonos-city-gate --agora --peer-at ../city-peer --net nat --size 1920x1080 --out gate/agora.json
+
+Boots two guests of the same image, each from its own checkout (the QEMU
+wrapper keeps its disks and QMP socket under the checkout `target/qemu`),
+both with the network. The host needs a QEMU user network that reaches the
+internet: the cities go through net.nym to the Nym mixnet.
+
+1. The first city opens its Agora panel and opens itself to visitors, and
+   says its address on the serial line (`[CITY-AGORA] address`).
+2. That address is typed into the Terminal of the second guest, copied with
+   Ctrl+Shift+C, and the line cleared; the second City is opened from it.
+3. The second city pastes the address (P) and greets (G); the first greets
+   back, so each knows the log of the other.
+4. The second visits (V). The run passes when the first city says it served
+   its log and the second says it made the visit of that log, proven
+   through a record.
+
+Each guest serial log and `[CITY-AGORA]` lines are kept, the second
+beside `--out` with `.peer`.
+
 ## Exit
 
 0 with the result printed as JSON; 1 with the reason when the image does
@@ -42,6 +65,7 @@ not boot, the City does not open, a line does not come or a check fails.
     python3 -m unittest discover -s tools/nonos_city_gate -t tools -p 'test_*.py'
 
 They read the lines in the form the capsule writes them
-(`src/city/frametime.rs`, `src/city/recorder_lines.rs`) and check the
+(`src/city/frametime.rs`, `src/city/recorder_lines.rs`,
+`src/city/agora_lines.rs`) and check the
 arithmetic and the refusals. The static checks and the flake checks
 run them.
