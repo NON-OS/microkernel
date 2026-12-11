@@ -12,7 +12,7 @@ audit.
 | Files | `NoxTpmChallenge.vy`, `tpm_state.vy`, `tpm_challenges.vy`, `tpm_audit.vy` (333 lines), the interface `INoxTpmBond.vyi`, and the bond functions it calls (`juryReady`, `machineOf`, `slashFor`, `drawWeight`, `sample`) |
 | Compiler | Vyper 0.4.3, `compiler.lock` |
 | Specification | [TPM challenge](../specification-tpm-challenge.md); no Lean model |
-| Tests | `tests/test_tpm_challenge.py` (9), `tests/test_tpm_audit.py` (3), `tests/test_tpm_split_panel.py` (5) |
+| Tests | `tests/test_tpm_challenge.py` (9), `tests/test_tpm_audit.py` (3), `tests/test_tpm_split_panel.py` (5), `tests/test_tpm_key_moves.py` (6), `tests/test_tpm_audit_world.py` (4) |
 | Audit-scope questions | 1, 2, 6 |
 
 ## Method
@@ -45,46 +45,37 @@ Severity: High (funds lost or taken), Medium (funds locked or a rule
 broken under a plausible condition), Low (a narrow condition or a cost),
 Note (a property to state, no change).
 
-### T1 (Low) The proposer of the seed block can bias the audit draw
+### T1 (Low, open) The builder of the seed block picks the audited machine
 
-The audit seed is `keccak256(AUDIT_TAG, blockhash(seed_block), epoch)`
-where `seed_block` is the first block of the epoch. Whoever proposes
-or builds that block chooses its contents, so it can try many hashes
-and publish the one that draws the machine it wants, or withhold the
-block. It can steer the free audit of that day away from its own fakes,
-or onto a machine of another party (see T2). The draw weights are those
-of the epoch start, fixed before the seed block, so only the seed moves.
-The bias holds only for the epochs whose first block the party produces,
-and a paid `challenge` of any machine stays open to anyone. A seed from
-a later `prevrandao`, or from several blocks, would narrow it. No test
-covers it.
+The seed is the hash of the first block of the epoch, and the weights it
+lands on are fixed before that block exists. Whoever builds the block,
+not only a validator, can try hashes off chain and publish one that
+draws the machine it wants: away from its own fakes, or onto a machine
+of another party (T2). The independent review drew chosen machines of 27
+in 2 to 79 hashes. The bound, what the lever is worth to a fake and to a
+victim, and the fix the review proposed (`prevrandao` of a later block,
+proved with its RLP header) are in [the audit seed](tpm-audit-seed.md).
+The fix is not applied: whether T1 stays an accepted Low is a decision
+before deployment. A paid `challenge` of any machine stays open to
+anyone whatever the seed. Test:
+`test_the_builder_of_the_seed_block_picks_the_audited_machine`.
 
 ### T2 (Low, was Medium) A genuine machine that is offline loses its whole bond
 
-The specification treats a machine that does not answer as not genuine.
-Nothing on chain or in `userland/nsh_ek` defines how the jurors reach
-the machine, how long it has to answer, or how often they retry; the
-jurors must vote before the commit window closes, two days after the
-draw. An honest machine that is down for that time when it is drawn by
-the audit, or challenged, is slashed in full, half to the caller. The
-audit costs the caller nothing, so this exposure exists every day for
-the machine the seed draws. A stated answer window and a juror protocol
-with retries are needed before deployment; the contract needs no change
-for them.
-
-Now stated: the answer window is the commit window, a juror retries
-through it and votes not genuine on silence only at its end, and an
-appeal gives a second window (`specification-tpm-challenge.md`). Since
-B10 the key of a machine slashed this way may register again under a
-fresh id, so an honest machine that was down loses its bond, not its
-place. What is left is the duty of any bonded validator to stay
-reachable. The juror side implements the retries
-(`userland/nsh_ek/src/juror.rs`): a send that fails is never a vote, the
-next try follows after 60 seconds doubling to 3,600, and silence is voted
-only 169,200 seconds after the draw, the last 3,600 of the window being
-kept to commit the vote. `userland/nsh_ek_proofs` holds a machine down
-for a day and a half to a genuine verdict and an unreachable one to at
-least 48 tries before the silent vote.
+The specification treats a machine that does not answer as not genuine,
+and the audit costs its caller nothing, so a machine that is down when
+drawn is slashed in full, half to the caller. The answer window is now
+the commit window: a juror retries through it, votes not genuine on
+silence only at its end, and an appeal gives a second window
+(`specification-tpm-challenge.md`). The key of a machine slashed this
+way may register again under a fresh id (B10), so the machine loses its
+bond, not its place; staying reachable is the duty of any bonded
+validator. `userland/nsh_ek/src/juror.rs` implements the retries: a send
+that fails is never a vote, tries follow after 60 seconds doubling to
+3,600, and silence is voted only 169,200 seconds after the draw, the last
+3,600 of the window kept to commit. `userland/nsh_ek_proofs` holds a
+machine down for a day and a half to a genuine verdict, and an
+unreachable one to at least 48 tries before the silent vote.
 
 ### T3 (Low) The owner of a drawn fake can audit it and keep half
 
@@ -167,14 +158,15 @@ and only for a jury this contract opened. Tests:
 `test_no_audit_without_draw_weight`,
 `test_the_bond_admits_with_no_list_and_its_challenge_slashes`.
 
-### T11 (Note) The tests use a stub bond and a stub jury
+### T11 (Note) Which tests use stubs
 
-Every test but the last of `test_tpm_challenge.py` runs against
-`tpm_bond_stub.vy` and `jury_stub.vy`. The stub `sample` returns one
-machine whatever the target, so no test checks that the audit draws by
-weight, that it reads the tree of the epoch start, or that a challenge
-runs through the real jury and bond to a slash. An end to end test
-would close this.
+`test_tpm_challenge.py` and `test_tpm_audit.py` run against
+`tpm_bond_stub.vy` and `jury_stub.vy`, whose `sample` returns one
+machine. `test_tpm_split_panel.py`, `test_tpm_key_moves.py` and
+`test_tpm_audit_world.py` run the real bond, jury and TPM challenge
+together (`tpm_world_kit.py`): a challenge goes through a drawn panel to
+its verdict, and the audit draws by weight in the tree of the epoch
+start, checked against a model written from the specification.
 
 ### T12 (Medium, fixed) A minority of not-genuine votes slashed a genuine machine
 
@@ -206,7 +198,37 @@ forfeits its seat lock to those who match it, so in a split panel the
 jurors who voted genuine still lose their seat locks to the minority,
 though no machine is slashed.
 
+### T13 (Low) The owner of a fake takes each fresh id first
+
+The next id of a key is known before the verdict that frees it, and
+`register` has no delay and no priority. The owner of a fake can
+register the fresh id in the block of the verdict and challenge it at
+once, so the real owner is refused (`"pending"`) and is never the
+challenger who takes half. Each round of at least four days costs the
+attacker half a bond less its share of the other half, and a fee. A
+start in a contested state, with no rights until a panel finds the
+registrant genuine, would give the real TPM priority; it is not applied.
+
+### T14 (Low) A machine that keeps no draw weight is never audited
+
+The audit samples draw weight. A machine with none, because its owner
+tops up its bond before each warmup ends or keeps less than a seat lock
+free, is active and can sell work, and the audit never draws it. Only a
+paid challenge reaches it.
+
+### T15 (Note) Smaller points of the independent review
+
+- A machine slashed while seated on a panel can still commit and reveal
+  its vote there, with nothing at stake (a matter of the jury).
+- The slash share a fake earned from other slashes goes to its owner
+  inside the slash that ends it.
+- NOX sent to the contract by a plain transfer is in neither `held` nor
+  a credit, and no path moves it.
+
 ## Open
+
+- T1: keep the seed as it is, an accepted Low with the bound stated, or
+  apply the header-proof fix. A decision before deployment.
 
 - A split TPM panel still moves the seat locks of the jurors who voted
   genuine to the minority (T12); changing it is a change to the jury.

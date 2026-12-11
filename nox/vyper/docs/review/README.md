@@ -14,13 +14,13 @@ keeps its number and names the commit and the test that close it.
 | NoxQuoteCheck | [NoxQuoteCheck.md](NoxQuoteCheck.md) | 0 | 0 | 1 | |
 | NoxMachineBond | [NoxMachineBond.md](NoxMachineBond.md) | 0 | 0 | 0 | B1, B2, B10, B11, B12, B13 |
 | NoxWorkSettlement | [NoxWorkSettlement.md](NoxWorkSettlement.md) | 0 | 0 | 2 | W4 |
-| NoxJury | [NoxJury.md](NoxJury.md) | 0 | 0 | 0 | J1, J2, J9 |
+| NoxJury | [NoxJury.md](NoxJury.md) | 1 | 0 | 0 | J1, J2, J9 |
 | NoxReleaseRegistry | [NoxReleaseRegistry.md](NoxReleaseRegistry.md) | 0 | 0 | 0 | R1 |
 | NoxProofBounty | [NoxProofBounty.md](NoxProofBounty.md) | 0 | 0 | 1 | |
 | NoxDepositForwarder, NoxChunkEscrow | [NoxChunkEscrow.md](NoxChunkEscrow.md) | 0 | 0 | 4 | |
 | NoxListingRegistry | [NoxListingRegistry.md](NoxListingRegistry.md) | 0 | 0 | 1 | |
 | NoxProofAnchor | [NoxProofAnchor.md](NoxProofAnchor.md) | 0 | 0 | 0 | |
-| NoxTpmChallenge | [NoxTpmChallenge.md](NoxTpmChallenge.md) | 0 | 0 | 3 | T8, T12; new at `82ef8a79f` |
+| NoxTpmChallenge | [NoxTpmChallenge.md](NoxTpmChallenge.md) | 0 | 0 | 5 | T8, T12; new at `82ef8a79f` |
 | NoxShieldPool | [NoxShieldPool.md](NoxShieldPool.md) | 0 | 3 | 5 | S1, S9; not one of the thirteen deployed |
 
 ## Fixed since the first pass
@@ -45,6 +45,8 @@ part of J1 are in the tree there.
 
 | Finding | What | Needs |
 |---|---|---|
+| NoxJury J10 | the builder of the draw block, or anyone who buys it, tries hashes and seats three of its machines; with a tenth of the draw weight, about 117 tries | a seed the builder cannot choose (`prevrandao` with a header proof, at the price of a dependence on the header encoding); a decision of the owner |
+| NoxTpmChallenge T1 | the builder of the seed block picks the machine the audit challenges | the same decision as J10, for the audit seed ([the audit seed](tpm-audit-seed.md)) |
 | NoxTpmChallenge T2 | a genuine machine offline for the whole answer window loses its bond | the retries are in `userland/nsh_ek/src/juror.rs`; the transport between juror and machine, and an OS component that drives the check |
 | NoxTpmChallenge T7, NoxMachineBond B8 | the per-machine cap holds only against fakes that have been challenged | a stated assumption: an honest majority of bonded stake |
 | NoxMachineBond B13 | a fake that slashes itself keeps half its bond and the challenger is paid nothing; anyone who pays the jury fee can hold a withdrawal until the verdict | a stated trade: the key moves and the hold ends with the verdict |
