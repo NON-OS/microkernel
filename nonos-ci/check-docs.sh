@@ -27,7 +27,7 @@ for page in "${pages[@]}"; do
     [ -f "$page" ] || continue
     # The style guide quotes the phrases it bans.
     [ "$page" = docs/contributing/writing-documentation.md ] && continue
-    if grep -nEi "$filler" "$page" >/tmp/check-docs.$$ 2>/dev/null; then
+    if grep -nPi "$filler" "$page" >/tmp/check-docs.$$ 2>/dev/null; then
         sed "s|^|$page: filler: |" /tmp/check-docs.$$
         fail=1
     fi
