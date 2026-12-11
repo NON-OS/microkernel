@@ -1,0 +1,42 @@
+# Where the street art of the City comes from
+
+Every sprite and background the Street of the City draws comes from one source:
+**Warped City** and **Warped City 2**, pixel art packs by Luis Zuno
+(@ansimuz). None was drawn here. Their licence, as the packs publish it, is
+copied beside this file as `LICENSE-warped-city.txt`; the copy the sources
+sit beside is `userland/nonos_scene/art/city/src/LICENSE.txt`.
+
+- Warped City: "Public domain and free to use on whatever you want, personal
+  or commercial. Credit is not required but appreciated."
+- Warped City 2: "You may use these assets in personal or commercial
+  projects. You can modify these assets to suit your needs. You can
+  re-distribute the file."
+
+The packs' music is the only part that asks for credit, and none of it is
+used. The publisher pages the licence names are ansimuz.itch.io and
+pixelgameart.org. The repository keeps the source images as published, in
+`userland/nonos_scene/art/city/src`, and does not record which of the two
+packs each file came in; both are under the terms above.
+
+## Each image the Street draws
+
+The baked `.npx` files are made from those sources by Pillow scripts, which
+crop, split into frames, recolour and add an unlit twin of each window
+pane; they add no drawing of their own.
+
+| In `city_scene` (`src/art.rs`) | Baked file | Made from (`nonos_scene/art/city/src`) | Baked by |
+|---|---|---|---|
+| `sky` (the dusk and the far blocks) | `nonos_scene/art/city/baked/sky-1..3.npx` | `bg-1.png`, `bg-2.png`, `bg-3.png` | `nonos_scene/art/city/bake.py` |
+| `walk` (the catwalk) | `nonos_scene/art/city/baked/catwalk.npx` | `catwalk-tiles.png`, cropped | `nonos_scene/art/city/bake.py` |
+| `strut` | `nonos_scene/art/city/baked/strut.npx` | `catwalk-tiles.png`, cropped | `nonos_scene/art/city/bake.py` |
+| `lamp` | `nonos_scene/art/city/baked/lamp.npx` | `lights1.png` to `lights4.png` | `nonos_scene/art/city/bake.py` |
+| `board` (the jobs board) | `nonos_scene/art/city/baked/board.npx` | `board-1.png` to `board-4.png` | `nonos_scene/art/city/bake.py` |
+| `antenna` | `nonos_scene/art/city/baked/antenna.npx` | `antenna.png` | `nonos_scene/art/city/bake.py` |
+| `owner` (the shinobi, run and idle) | `nonos_scene/art/city/baked/hero-run.npx`, `hero-idle.npx` | `Run1.png` to `Run8.png`, `Idle1.png` to `Idle4.png`, recoloured | `nonos_scene/art/city/bake.py` |
+| `keeper` (the keeper of the hall) | `nonos_scene/art/city/baked/vendor.npx` | `cop1.png`, with a breathing frame made from it | `nonos_scene/art/city/bake.py` |
+| `towers` (seven) | `city_scene/art/baked/tower-0..6.npx` | `towers-tiles.png` cut by `towers-map.json` | `city_scene/art/bake.py` |
+| `worker` (run and idle) | `city_scene/art/baked/worker-run.npx`, `worker-idle.npx` | `Run1.png` to `Run8.png`, `Idle1.png` to `Idle4.png`, with each agent six colours | `city_scene/art/bake.py` |
+| `builder` (run and idle, under a hard hat) | `city_scene/art/baked/builder-run.npx`, `builder-idle.npx` | the same runner frames, the script cutting the spiked hair of the runner to a hard hat with a brim | `city_scene/art/bake.py` |
+
+The isometric view of the City (`nonos_city` renderer) draws no image: every
+shape in it is computed from the event log, so it has no art to source.

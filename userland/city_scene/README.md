@@ -26,6 +26,9 @@ sources `nonos_scene` already carries (`../nonos_scene/art/city/src`).
 
 Art that does not decode is left blank and named in `Art::broken`.
 
+`art/PROVENANCE.md` names the source file of every image the Street draws,
+with the packs' licence copied beside it.
+
 ## How a frame is made (`Scene::render`)
 
 - `street`: the square of the town hall at the west end, then every district
