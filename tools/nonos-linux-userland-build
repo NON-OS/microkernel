@@ -56,13 +56,17 @@ fetch() {
 		# ftp.gnu.org resets or stalls often enough to fail a build, so a
 		# GNU pin falls back to the kernel.org GNU mirror, as the flake's
 		# fetch does (tools/nix/userland.nix); the sha256 below decides.
-		get="curl -fsSL --retry 3 --connect-timeout 30 --max-time 600 -o $file.part"
+		# Each download lands in a part file of its own process, so two
+		# programs that pin one source (sqlite3 and nano both take ncurses)
+		# can fetch it at once; the rename is atomic and the bytes are equal.
+		part="$file.part.$$"
+		get="curl -fsSL --retry 3 --connect-timeout 30 --max-time 600 -o $part"
 		case $1 in
 		https://ftp.gnu.org/gnu/*)
 			$get "$1" || $get "https://mirrors.kernel.org/gnu/${1#https://ftp.gnu.org/gnu/}" ;;
 		*) $get "$1" ;;
-		esac
-		mv "$file.part" "$file"
+		esac || { rm -f "$part"; exit 1; }
+		mv "$part" "$file"
 	fi
 	got=$(sha "$file")
 	if [ "$got" != "$2" ]; then
