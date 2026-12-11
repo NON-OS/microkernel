@@ -80,7 +80,7 @@ theorem row_MkDriveRead (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
 theorem row_MkDriveProof (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkDriveProof l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkDriveProof)) := by
-  have e : Formal.lookupReq (tag .MkDriveProof) = some ((.and (.has 48) .valid) : Formal.Req) := rfl
+  have e : Formal.lookupReq (tag .MkDriveProof) = some ((.and (.or (.has 48) (.has 32)) .valid) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 
