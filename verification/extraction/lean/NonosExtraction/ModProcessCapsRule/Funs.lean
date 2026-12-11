@@ -64,4 +64,43 @@ def process.caps.rule.next_epoch
   (seen : Std.U64) : Result (Option Std.U64) := do
   ok (U64.checked_add seen 1#u64)
 
+/-- [nonos_m_process_caps_rule::process::caps::rule::{impl core::clone::Clone for nonos_m_process_caps_rule::process::caps::rule::Issue}::clone]:
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 54:9-54:14
+    Visibility: public -/
+def process.caps.rule.Issue.Insts.CoreCloneClone.clone
+  (self : process.caps.rule.Issue) : Result process.caps.rule.Issue := do
+  ok self
+
+/-- Trait implementation: [nonos_m_process_caps_rule::process::caps::rule::{impl core::clone::Clone for nonos_m_process_caps_rule::process::caps::rule::Issue}]
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 54:9-54:14 -/
+@[reducible]
+def process.caps.rule.Issue.Insts.CoreCloneClone : core.clone.Clone
+  process.caps.rule.Issue := {
+  clone := process.caps.rule.Issue.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [nonos_m_process_caps_rule::process::caps::rule::{impl core::marker::Copy for nonos_m_process_caps_rule::process::caps::rule::Issue}]
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 54:16-54:20 -/
+@[reducible]
+def process.caps.rule.Issue.Insts.CoreMarkerCopy : core.marker.Copy
+  process.caps.rule.Issue := {
+  cloneInst := process.caps.rule.Issue.Insts.CoreCloneClone
+}
+
+/-- [nonos_m_process_caps_rule::process::caps::rule::issue]:
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 66:0-74:1 -/
+def process.caps.rule.issue
+  (set : Std.U64) (change : process.caps.rule.Change) (current : Std.U64)
+  (advanced : Option Std.U64) :
+  Result process.caps.rule.Issue
+  := do
+  let b ← process.caps.rule.advances_epoch change
+  if b
+  then
+    match advanced with
+    | none =>
+      ok { epoch := core.num.U64.MAX, held := 0#u64, exhausted := true }
+    | some epoch => ok { epoch, held := set, exhausted := false }
+  else ok { epoch := current, held := set, exhausted := false }
+
 end nonos_m_process_caps_rule

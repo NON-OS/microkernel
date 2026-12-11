@@ -20,7 +20,7 @@ use super::authority::{publish, withdraw, Cells};
 use super::epoch::advance;
 use super::mint::{mint, Binding};
 pub(crate) use super::rule::Change;
-use super::rule::{advances_epoch, new_set};
+use super::rule::{advances_epoch, issue, new_set};
 
 /// One PCB of a thread group: its authority cells and what its token binds.
 pub(crate) struct Member<'a> {
@@ -50,18 +50,12 @@ pub(crate) fn reissue(members: &[Member], from: u64, change: Change) -> Result<(
     let bits = new_set(from, change);
     let mut outcome = Ok(());
     for m in members {
-        let (epoch, held) = if advances_epoch(change) {
-            match advance(m.cells.epoch) {
-                Some(e) => (e, bits),
-                None => {
-                    outcome = Err(Refusal::EpochExhausted);
-                    (u64::MAX, 0)
-                }
-            }
-        } else {
-            (m.cells.epoch.load(Ordering::Acquire), bits)
-        };
-        match mint(held, Binding { epoch, ..m.binding }) {
+        let advanced = if advances_epoch(change) { advance(m.cells.epoch) } else { None };
+        let given = issue(bits, change, m.cells.epoch.load(Ordering::Acquire), advanced);
+        if given.exhausted {
+            outcome = Err(Refusal::EpochExhausted);
+        }
+        match mint(given.held, Binding { epoch: given.epoch, ..m.binding }) {
             Some(token) => publish(&m.cells, token),
             None => {
                 if advances_epoch(change) {

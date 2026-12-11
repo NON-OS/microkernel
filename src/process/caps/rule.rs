@@ -49,3 +49,26 @@ pub(crate) const fn advances_epoch(change: Change) -> bool {
 pub(crate) const fn next_epoch(seen: u64) -> Option<u64> {
     seen.checked_add(1)
 }
+
+/// The new token binds of What one member: the epoch and the bits it holds.
+#[derive(Clone, Copy)]
+pub(crate) struct Issue {
+    pub epoch: u64,
+    pub held: u64,
+    /// The epoch of the member was at its top; it holds nothing.
+    pub exhausted: bool,
+}
+
+/// The issue of one member after `change` gave the group `set`. `current` is the
+/// member epoch, and `advanced` what a revoke moved it to, none at the top.
+/// A member whose epoch cannot advance holds nothing: a refused revoke never
+/// leaves more authority than the revoke asked for.
+pub(crate) const fn issue(set: u64, change: Change, current: u64, advanced: Option<u64>) -> Issue {
+    if !advances_epoch(change) {
+        return Issue { epoch: current, held: set, exhausted: false };
+    }
+    match advanced {
+        Some(epoch) => Issue { epoch, held: set, exhausted: false },
+        None => Issue { epoch: u64::MAX, held: 0, exhausted: true },
+    }
+}

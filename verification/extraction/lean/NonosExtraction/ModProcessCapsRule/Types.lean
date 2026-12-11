@@ -22,4 +22,11 @@ inductive process.caps.rule.Change where
 | Revoke : Std.U64 → process.caps.rule.Change
 | Set : Std.U64 → process.caps.rule.Change
 
+/-- [nonos_m_process_caps_rule::process::caps::rule::Issue]
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 55:0-60:1 -/
+structure process.caps.rule.Issue where
+  epoch : Std.U64
+  held : Std.U64
+  exhausted : Bool
+
 end nonos_m_process_caps_rule
