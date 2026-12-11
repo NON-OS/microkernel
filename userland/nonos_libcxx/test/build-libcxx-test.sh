@@ -38,6 +38,7 @@ if [ -n "${ONLY:-}" ]; then
 	mv "$OUT/skips.only" "$OUT/skips.txt"
 fi
 
+# The upstream suite enables the experimental library for tests and imports.
 source_path_flag="-ffile-prefix-map=$LCX=libcxx"
 module_path_flag=""
 module="$(awk -F '\t' '$4 == "std.compat" {mode=$4; exit} $4 == "std" {mode=$4} END {print mode}' "$OUT/tests.txt")"
@@ -50,10 +51,10 @@ if [ -n "$module" ]; then
 	fi
 	modules="$(cd "$modules" && pwd)"
 	module_path_flag="-ffile-prefix-map=$modules=libcxx/modules"
-	$CXX "$source_path_flag" "$module_path_flag" -std=c++23 -O1 -Wno-reserved-module-identifier \
+	$CXX -fexperimental-library "$source_path_flag" "$module_path_flag" -std=c++23 -O1 -Wno-reserved-module-identifier \
 		-c "$modules/std.cppm" -fmodule-output="$OBJ/std.pcm" -o "$OBJ/std.o"
 	if [ "$module" = "std.compat" ]; then
-		$CXX "$source_path_flag" "$module_path_flag" -std=c++23 -O1 -Wno-reserved-module-identifier \
+		$CXX -fexperimental-library "$source_path_flag" "$module_path_flag" -std=c++23 -O1 -Wno-reserved-module-identifier \
 			-c "$modules/std.compat.cppm" "-fmodule-file=std=$OBJ/std.pcm" -fmodule-output="$OBJ/std.compat.pcm" -o "$OBJ/std.compat.o"
 	fi
 fi
@@ -69,7 +70,7 @@ one() {
 		module_flags+=("-fmodule-file=std.compat=$OBJ/std.compat.pcm")
 	fi
 	# shellcheck disable=SC2086
-	if ! $CXX "$source_path_flag" -std=c++23 -O1 -w -I"$LCX/test/support" -D__assert_fail=t_assert_fail "${module_flags[@]}" $flags \
+	if ! $CXX -fexperimental-library "$source_path_flag" -std=c++23 -O1 -w -I"$LCX/test/support" -D__assert_fail=t_assert_fail "${module_flags[@]}" $flags \
 		-c "$LCX/test/$name.pass.cpp" -o "$o.tmp" 2> "$o.err"; then
 		echo "$name build-failed" >> "$OUT/build-failures.txt"
 		rm -f "$o.tmp"
@@ -117,6 +118,6 @@ RUNNER_DEFS=(-DAT_FILE='"/tmp/libcxx-test.at"' -DDONE_FILE='"/tmp/libcxx-test.do
 $CC -O1 -w -c "$OBJ/table.c" -o "$OBJ/table.o"
 $CC -O1 -w "${RUNNER_DEFS[@]}" -D_GNU_SOURCE -c "$ROOT/userland/nonos_musl/test/runner.c" -o "$OBJ/runner.o"
 $CC -O1 -w -c "$HERE/assert_glue.c" -o "$OBJ/assert_glue.o"
-$CXX -o "$OUT/libcxx-test" @"$OBJ/link.rsp" "$OBJ/table.o" "$OBJ/runner.o" "$OBJ/assert_glue.o" -lpthread
+$CXX -fexperimental-library -o "$OUT/libcxx-test" @"$OBJ/link.rsp" "$OBJ/table.o" "$OBJ/runner.o" "$OBJ/assert_glue.o" -lpthread
 echo "libcxx-test: $(wc -l < "$OUT/built.txt") tests linked, $(wc -l < "$OUT/skips.txt") left out," \
 	"$(wc -l < "$OUT/build-failures.txt") failed to build"

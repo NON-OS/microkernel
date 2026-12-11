@@ -7,9 +7,11 @@
 set -euo pipefail
 SYSROOT="@SYSROOT@"
 link=1
+experimental=""
 for a in "$@"; do
 	case "$a" in
 	-c|-S|-E|-M|-MM) link=0 ;;
+	-fexperimental-library) experimental="$SYSROOT/lib/libc++experimental.a" ;;
 	-shared)
 		echo "nonos-c++: NONOS has no shared objects (no dynamic loader): link it into the program" >&2
 		exit 1 ;;
@@ -24,6 +26,10 @@ common=(--target=@TRIPLE@ --sysroot="$SYSROOT" -nostdinc -nostdinc++ -isystem "$
 if [ $link = 0 ]; then
 	exec clang++ "${common[@]}" "$@"
 fi
+if [ -n "$experimental" ] && [ ! -f "$experimental" ]; then
+	echo "nonos-c++: the experimental archive is missing from the sysroot" >&2
+	exit 1
+fi
 # compiler-rt's builtins, found as nonos-cc finds them.
 rt="${NONOS_RT:-$(clang --target=@TRIPLE@ -print-libgcc-file-name 2>/dev/null || true)}"
 [ -f "$rt" ] || rt="$SYSROOT/lib/libnonos_c_rt.a"
@@ -31,5 +37,5 @@ rt="${NONOS_RT:-$(clang --target=@TRIPLE@ -print-libgcc-file-name 2>/dev/null ||
 exec clang++ "${common[@]}" -nostdlib -L"$SYSROOT/lib" -static-pie -fuse-ld=lld \
 	-Wl,--no-dynamic-linker -Wl,-z,text -Wl,-z,max-page-size=0x1000 -Wl,--eh-frame-hdr \
 	"$SYSROOT/lib/crt1.o" "$SYSROOT/lib/crti.o" "$@" \
-	"$SYSROOT/lib/libc++.a" "$SYSROOT/lib/libc++abi.a" "$SYSROOT/lib/libunwind.a" \
+	${experimental:+"$experimental"} "$SYSROOT/lib/libc++.a" "$SYSROOT/lib/libc++abi.a" "$SYSROOT/lib/libunwind.a" \
 	"$SYSROOT/lib/libc.a" ${rt:+"$rt"} "$SYSROOT/lib/crtn.o"

@@ -11,6 +11,6 @@ WORK="$1"
 ARCH="${2:-x86_64}"
 bash "$HERE/../build.sh" "$WORK/first" "$ARCH"
 bash "$HERE/../build.sh" "$WORK/second" "$ARCH"
-for library in libc++.a libc++abi.a libunwind.a; do
+for library in libc++.a libc++abi.a libc++experimental.a libunwind.a; do
 	cmp "$WORK/first/sysroot/lib/$library" "$WORK/second/sysroot/lib/$library"
 done
