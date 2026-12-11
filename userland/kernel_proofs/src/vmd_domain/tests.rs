@@ -76,6 +76,11 @@ fn cfgbar_holds_one_mib_per_bus_from_the_first() {
     assert_eq!(cfg_offset(224, 32, 224, 32, 0, 0), None);
     assert_eq!(cfg_offset(224, 32, 224, 0, 8, 0), None);
     assert_eq!(cfg_offset(224, 32, 224, 0, 0, 0x1000), None);
+    // A 32-bit register is 4-aligned; anything else is refused.
+    for off in [1, 2, 3, 0x11, 0xFFD] {
+        assert_eq!(cfg_offset(224, 32, 224, 0, 0, off), None, "{off:#x}");
+    }
+    assert_eq!(cfg_offset(224, 32, 224, 0, 0, 0xFFC), Some(0xFFC));
 }
 
 #[test]

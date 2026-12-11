@@ -46,9 +46,10 @@ pub fn bus_count(bus_start: u8, cfgbar_size: u64) -> u16 {
     decoded.min(256 - bus_start as u16)
 }
 
-/// Offset of the register of a child function inside CFGBAR, ECAM-shaped but
-/// relative to the first bus of the domain. `None` outside the decoded buses or
-/// past the 4 KiB of one function.
+/// Offset of a child function 32-bit register inside CFGBAR, ECAM-shaped
+/// but relative to the first bus of the domain. `None` outside the decoded buses,
+/// past the 4 KiB of one function, or for an offset that is not 4-aligned:
+/// every offset it returns is a 4-aligned register inside the mapping.
 pub fn cfg_offset(
     bus_start: u8,
     bus_count: u16,
@@ -60,7 +61,7 @@ pub fn cfg_offset(
     if bus < bus_start || (bus - bus_start) as u16 >= bus_count {
         return None;
     }
-    if device > 31 || function > 7 || offset > 0xFFC {
+    if device > 31 || function > 7 || offset > 0xFFC || offset & 3 != 0 {
         return None;
     }
     let rel = (bus - bus_start) as u64;

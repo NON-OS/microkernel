@@ -49,16 +49,19 @@ macro_rules! access {
     ($read:ident, $write:ident, $ty:ty, $width:expr) => {
         pub fn $read(address: PciAddress, offset: u16) -> Result<$ty> {
             let va = locate(address, offset, $width)?;
-            // SAFETY: eKisNonos <ekisanon@proton.me> - `va` lies inside the CFGBAR mapping
-            // the domain was registered with (cfg_offset bounds bus, device,
-            // function and register), which is uncached device memory mapped
+            // SAFETY: `va` lies inside the CFGBAR mapping the domain was
+            // registered with (cfg_offset bounds bus, device, function and
+            // register) and is aligned to the access width (locate refuses
+            // an unaligned offset); the mapping is uncached device memory
             // for the life of the kernel.
             Ok(unsafe { core::ptr::read_volatile(va as *const $ty) })
         }
 
         pub fn $write(address: PciAddress, offset: u16, value: $ty) -> Result<()> {
             let va = locate(address, offset, $width)?;
-            // SAFETY: eKisNonos <ekisanon@proton.me> - as the read: inside the mapped CFGBAR.
+            // SAFETY: `va` is inside the CFGBAR mapping and aligned to the
+            // access width, as locate checks for the read; the mapping is
+            // writable device memory for the life of the kernel.
             unsafe { core::ptr::write_volatile(va as *mut $ty, value) };
             Ok(())
         }

@@ -28,8 +28,10 @@ pub(super) struct Cfgbar {
 impl ConfigPort for Cfgbar {
     fn read32(&mut self, bus: u8, device: u8, function: u8, offset: u16) -> u32 {
         match cfg_offset(self.bus_start, self.bus_count, bus, device, function, offset) {
-            // SAFETY: eKisNonos <ekisanon@proton.me> - the offset is bounded to the decoded
-            // buses of the CFGBAR mapped below, uncached and never unmapped.
+            // SAFETY: cfg_offset returns only a 4-aligned register offset
+            // inside the decoded buses of this CFGBAR, which is mapped
+            // uncached for the life of the kernel, so the u32 is in bounds
+            // and aligned.
             Some(at) => unsafe { core::ptr::read_volatile((self.va + at) as *const u32) },
             None => 0xFFFF_FFFF,
         }
@@ -38,7 +40,9 @@ impl ConfigPort for Cfgbar {
     fn write32(&mut self, bus: u8, device: u8, function: u8, offset: u16, value: u32) {
         if let Some(at) = cfg_offset(self.bus_start, self.bus_count, bus, device, function, offset)
         {
-            // SAFETY: eKisNonos <ekisanon@proton.me> - as the read.
+            // SAFETY: cfg_offset returns only a 4-aligned register offset
+            // inside the decoded buses of this CFGBAR, mapped uncached and
+            // writable for the life of the kernel.
             unsafe { core::ptr::write_volatile((self.va + at) as *mut u32, value) };
         }
     }
