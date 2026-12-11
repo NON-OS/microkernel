@@ -4443,7 +4443,8 @@
    "userland/capsule_net_dns",
    "userland/libc",
    "userland/policy_client",
-   "userland/policy_proto"
+   "userland/policy_proto",
+   "userland/route_choice"
   ],
   "md": [],
   "signed": []
