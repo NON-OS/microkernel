@@ -81,3 +81,31 @@ serial boot to attach no network card, but `QEMU_NET_MODE` defaults to `nat`
 Only make runs the boot forms: the target `ci-soak` runs the capture and
 `ci-security` the audit (`mk/50-ci.mk`). No GitHub workflow calls either target.
 The results of a booted run are in [Privacy guarantees](privacy-guarantees.md).
+
+### The release rows PV1 and PV2
+
+`tools/nonos_privacy` runs both release rows of
+[the privacy roadmap](../roadmap/privacy.md) as one command each, from the
+root of a checkout, on a machine with KVM:
+
+```
+python3 -m tools.nonos_privacy pv2 --image <nonos.img> --out <dir> [--hours 1]
+python3 -m tools.nonos_privacy pv1 --image <nonos.img> --out <dir> [--hours 24]
+```
+
+Each boots the image fresh and headless on a `nat` card for `--hours`,
+captured as above, then judges the capture with `tools/nonos-pcap-egress`.
+PV2 holds every frame to the rules in the table: no DNS, and no TCP or UDP
+peer that is neither pinned nor a relay the consensus of an authority named
+(`peer`). PV1 adds `--expect-silence`: no frame at all. `--dry-run` prints the
+boot and judge commands and runs nothing.
+
+The boot opens no TCP port on the host: the console goes to
+`<dir>/serial.log` and the monitor of QEMU to the socket `target/qemu/qmp.sock`
+of the checkout it runs from, so two runs need two checkouts, not two port
+ranges. `<dir>` receives `egress.pcap`, `egress-in.pcap`, `serial.log`,
+`judge.json`, and `pv1.json` or `pv2.json` with the verdict, the commit, the
+image SHA-256 and the exit code of the judge. The command exits 0 on `PASS`, 1 on
+`FAIL` and 2 when there is no image or the boot left no capture.
+`python3 tools/nonos-pcap-egress --self-test` checks the judge itself on
+captures it builds.
