@@ -60,7 +60,8 @@ def run(a, pinned, set_files, boot):
     rc, text = boot(NAME, args, serial)
     said = [line for line in text.splitlines() if "[TIDE-R4]" in line]
     found = [(NAME, MEMORY, rc, text)]
-    report = table(found) + "\n" + speed_table(found) + "\n" + "\n".join(said) + "\n"
+    report = (table(found) + "\n" + speed_table(found) + "\n" + "\n".join(said) + "\n"
+              + f"\nNONOS guest: {MEMORY} RAM, data disk cache=none (O_DIRECT).\n")
     with open(os.path.join(a.out, "r4.md"), "w") as f:
         f.write(report)
     return report

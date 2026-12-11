@@ -105,7 +105,7 @@ def run(cls, mem, parts, guest, smp, reps, out, timeout):
     except subprocess.TimeoutExpired:
         rc = "timed out"
     text = open(serial, errors="replace").read() if os.path.exists(serial) else ""
-    cap = f"KVM guest, {mem} RAM, {smp} vCPUs"
+    cap = f"KVM guest, {mem} RAM, {smp} vCPUs, model disks cache=none (O_DIRECT)"
     found = []
     for tag, parse, bad in (("bench", llama.parse, (ValueError, KeyError, StopIteration)),
                             ("batched", batched.parse, (ValueError, KeyError, ZeroDivisionError))):

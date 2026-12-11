@@ -84,7 +84,7 @@ class Guest(unittest.TestCase):
             finally:
                 del os.environ["SERIAL"]
             job = open(os.path.join(d, "16g-r4", "llama-guest-job.img"), "rb").read()
-        cap = "KVM guest, 16384M RAM, 8 vCPUs"
+        cap = "KVM guest, 16384M RAM, 8 vCPUs, model disks cache=none (O_DIRECT)"
         self.assertEqual(bench, [("16g-r4", "r1-llama-70b",
                                   ("00af6356", "Intel Xeon", 5.69, 0.1, 100000), cap, None)])
         self.assertEqual(many, [("16g-r4", "r1-llama-70b", {1: 0.1, 32: 1.6}, cap)])

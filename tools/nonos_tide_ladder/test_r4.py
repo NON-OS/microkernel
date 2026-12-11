@@ -59,6 +59,7 @@ class R4(unittest.TestCase):
         self.assertIn("| 16g-r4 | 16384M | 16g (4096) | r1-llama-70b | 32 | 9 | 28.44 | 1.42 "
                       "| 32 of 32 | 0 |", report)
         self.assertIn("| 16g-r4 | 16384M | r1-llama-70b | 512 | 90000 | 5.69 | 128 | 0.10 |", report)
+        self.assertIn("data disk cache=none (O_DIRECT)", report)
         self.assertIn("[TIDE-R4] done", report)
         self.assertIn("read 5539840 MiB in 1370000 ms over 129 waves, 4240 MB/s", report)
 
