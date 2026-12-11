@@ -19,6 +19,8 @@
 
 #![allow(dead_code)]
 
+pub mod dev;
+
 use std::io::Cursor;
 
 use nonos_pkg_drive::groups::Group;

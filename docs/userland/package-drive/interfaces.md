@@ -24,6 +24,18 @@ and hands the bytes in.
 | `sig::verify(block, &Keys)` | both header signatures, against the anchor ed25519 and ML-DSA-65 keys |
 | `sig::at_least(&Header, floor)` | the serial at or above the floor |
 
+The reader, over a device `Sectors` (`read(lba, out)` of whole sectors,
+at most `MAX_BYTES`):
+
+| Item | What it does |
+|---|---|
+| `Drive::open(dev, capacity, &Keys, floor, cache_bytes)` | the drive, signed, at or above the floor, its group list and table checked |
+| `Drive::file(path) -> Option<Span>` | the place of a file, by path |
+| `Drive::model(&sha256) -> Option<Span>` | the place of a file, by its catalogue SHA-256 |
+| `Drive::read_at(span, at, out)` | bytes through the cache of checked chunks |
+| `Drive::stream_at(span, at, out)` | bytes straight into `out`, checked in place, nothing cached |
+| `Drive::cached()` | the bytes of checked chunks held |
+
 An `Entry` gives `path`, `kind`, `mode`, `offset`, `size`, `link` and
 `sha256`. Every refusal is an `Error`: `Magic`, `Unsupported`, `Geometry`,
 `Length`, `Digest`, `Range`, `Signature`, `Rollback`, or `Table` with the

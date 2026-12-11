@@ -48,3 +48,7 @@ required-features = ["pack"]
 [[test]]
 name = "sig"
 required-features = ["pack"]
+
+[[test]]
+name = "reader"
+required-features = ["pack"]

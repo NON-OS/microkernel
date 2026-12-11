@@ -47,6 +47,7 @@ pub mod header;
 mod header_geometry;
 pub mod layout;
 mod le;
+pub mod reader;
 pub mod sig;
 pub mod table;
 pub mod table_check;

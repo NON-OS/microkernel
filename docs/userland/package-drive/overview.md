@@ -41,7 +41,8 @@ the first time it is read (`userland/nonos_pkg_drive/tests/roundtrip.rs`,
 | Packing tool | `tools/nonos-drive-pack` | built, tested |
 | Header signatures and the floor of the serial | `userland/nonos_pkg_drive/src/sig.rs` | built, tested; the reader keys and floor are open |
 | The kernel read of a drive found by its role | `src/hardware/block_device` | open |
-| The vfs mount, with a page cache | `userland/capsule_vfs` | open |
+| The reader: open, cached and streamed reads over any sector read | `userland/nonos_pkg_drive/src/reader` | built, tested on a device in memory |
+| The vfs mount over the kernel read | `userland/capsule_vfs` | open |
 | `engine.tide` direct reads from a models drive | `userland/capsule_tide/src/direct` | open |
 | The Linux personality paths into the mount | `userland/capsule_linux` | open |
 

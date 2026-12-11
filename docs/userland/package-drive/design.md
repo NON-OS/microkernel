@@ -75,8 +75,23 @@ To read bytes `a..b` of a file, a reader:
 3. reads the chunk whole and checks it with `Group::chunk`;
 4. copies the bytes of the range out of the checked chunk.
 
-Nothing is used before step 3 passes. `tests/common/mod.rs` (`Drive::read`)
-is this procedure over an image in memory.
+Nothing is used before step 3 passes. `reader::Drive`
+(`src/reader/`) is this procedure over any device that reads whole sectors
+(`reader::Sectors`, at most `MAX_BYTES` a read, as the kernel drive read):
+
+- `Drive::open` reads the header and checks both signatures and the serial
+  floor, then reads and checks the group list and the table.
+- `read_at` keeps each chunk it checks in a cache bounded in bytes, dropping
+  the least recently used first. A chunk enters the cache only after it
+  passes, so a later read of it is a copy and an unchecked byte is never
+  kept.
+- `stream_at` reads whole chunks straight into the caller buffer and checks
+  them there, the edges through one chunk of scratch, and keeps nothing but
+  digest groups (at most 64, 8 GiB of data worth). A chunk that fails is
+  zeroed where it was read, so the buffer holds no unchecked byte.
+
+The packer pads the image file to a whole 4096 bytes, so the last chunk
+tail is read as whole sectors.
 
 ## The entry table
 

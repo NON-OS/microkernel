@@ -22,7 +22,7 @@ use std::io::{self, Read, Seek, SeekFrom, Write};
 
 use crate::digest;
 use crate::header::{Header, Role};
-use crate::layout::{CHUNK_BYTES, DIGEST_BYTES, LABEL_BYTES};
+use crate::layout::{ALIGN, CHUNK_BYTES, DIGEST_BYTES, LABEL_BYTES};
 
 use super::chunker::Chunker;
 use super::header_out::encode;
@@ -83,6 +83,13 @@ pub fn pack<W: Write + Seek>(
     for (at, bytes) in [(0, &head[..]), (p.table_off, &p.table), (p.groups_off, &groups), (p.digests_off, &digests)] {
         out.seek(SeekFrom::Start(at))?;
         out.write_all(bytes)?;
+    }
+    // The file ends on a whole 4096 bytes, so a disk made of it has no part
+    // sector: the tail of the last chunk is read as whole sectors.
+    let end = h.image_bytes.div_ceil(ALIGN) * ALIGN;
+    if end > h.image_bytes {
+        out.seek(SeekFrom::Start(end - 1))?;
+        out.write_all(&[0])?;
     }
     out.flush()?;
     Ok(h)
