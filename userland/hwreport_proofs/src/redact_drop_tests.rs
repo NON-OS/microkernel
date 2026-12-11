@@ -47,6 +47,45 @@ fn a_line_that_names_something_personal_is_dropped_whole() {
     }
 }
 
+/*
+ * A name run into the next word is still the name: a capital before a small
+ * letter starts the next word, and the long names of a unit identity match
+ * at the start of any word. A short serial is dropped with its line, so its
+ * length does not matter.
+ */
+#[test]
+fn a_name_joined_to_the_next_word_is_dropped_whole() {
+    for line in [
+        "SerialNumber: PF2ABCDE",
+        "Serial_Number AB12",
+        "serialnumber AB12",
+        "DiskSerialNumber X9",
+        "MACAddress 0",
+        "macaddress 0",
+        "UUIDValue 1",
+        "uuidvalue 1",
+        "HostName box",
+        "SN: A1",
+        "[NVME] sn=Z",
+    ] {
+        assert_eq!(run(line), None, "{line}");
+    }
+}
+
+/*
+ * Words that only begin with the letters of a short name are kept: a capital
+ * run ("MACHINE", "SNMP") is no joined name, and neither is a small letter
+ * after the name ("machine", "snapshot"). "serialize" begins with "serial"
+ * and is dropped, as every word starting with a long identity name is.
+ */
+#[test]
+fn ordinary_words_are_kept_and_long_name_starts_are_not() {
+    for line in ["[ACPI] MACHINE CHECK off", "machine ok", "snapshot taken", "SNMP off"] {
+        assert!(run(line).is_some(), "{line}");
+    }
+    assert_eq!(run("serialize done"), None);
+}
+
 #[test]
 fn a_line_of_binary_is_dropped_whole() {
     let mut der = vec![0x30, 0x82, 0x01, 0x0a];

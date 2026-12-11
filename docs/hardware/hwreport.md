@@ -132,6 +132,12 @@ to the same answers, at the same line.
   more bytes outside printable ASCII, as a DER certificate or a quote does.
   The scrub also masks clock times, ISO and slash-separated dates, and boot
   timing stamps. Lines naming uptime, time zone or locale are dropped.
+  A name run into the next word is still the name: a capital before a
+  small letter starts the next word (`SerialNumber`, `MACAddress`,
+  `UUIDValue`), and a word starting with a long identity name (`serial`,
+  `uuid`, `guid`, `hwaddr`, `macaddr`, `hostname`, `username`, `imei`,
+  `iccid`, `bssid`) is dropped with its line, whatever follows, so a short
+  value after it is never shown (`userland/nonos_hwreport/src/redact_words.rs`).
   The seeded sweeps plant all of these, with driver lines beside them, and
   find none in a report.
 - **CPU features.** CPUID is unprivileged. The capsule reads leaves 0, 1, 7
