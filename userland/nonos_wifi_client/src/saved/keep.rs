@@ -6,7 +6,7 @@
 //! Forgetting saved networks, reading and pinning their flags, and sealing
 //! the list before vfs keeps it.
 
-use nonos_libc::crypto_random;
+use nonos_libc::random_fill;
 use nonos_seal::NONCE_LEN;
 
 use super::closed::SavedFlags;
@@ -49,7 +49,7 @@ pub(super) fn write(list: &SavedList) -> Result<(), SavedError> {
     let mut file = [0u8; FILE_LEN];
     if !list.is_empty() {
         let mut nonce = [0u8; NONCE_LEN];
-        if crypto_random(nonce.as_mut_ptr(), nonce.len()) < 0 {
+        if random_fill(&mut nonce[..]) < 0 {
             return Err(SavedError::KeyFailed);
         }
         if !with_key(|key| seal_file(list, key, &nonce, &mut file))? {

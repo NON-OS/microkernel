@@ -11,7 +11,7 @@
 //! for the driver it spawned; the process that owns the name when it is found
 //! must still own it, on the same port, when each request goes out.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 use super::call::call;
 use super::services::SERVICES;
@@ -37,7 +37,7 @@ pub fn find() -> Option<Driver> {
 // The port and owning process of the service `name`, both nonzero.
 fn holder(name: &[u8]) -> Option<(u32, u32)> {
     let (mut port, mut owner) = (0u32, 0u32);
-    let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut owner);
+    let rc = service_lookup_into(&name, Some(&mut port), Some(&mut owner));
     (rc == 0 && port != 0 && owner != 0).then_some((port, owner))
 }
 
