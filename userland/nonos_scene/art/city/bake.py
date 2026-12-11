@@ -15,8 +15,9 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""Bake the art of the city (src/, Warped City by Luis Zuno, public domain) into
-the palette-indexed, run-length images nonos_scene reads (baked/*.npx).
+"""Bake the pack art of the city (src/, Warped City by Luis Zuno, public domain)
+into the palette-indexed, run-length images nonos_scene reads
+(baked/*.npx). The sky, the catwalk and the struts are drawn by draw_sky.py.
 
 Run from this directory with Pillow installed; commit baked/ with src/.
 
@@ -258,15 +259,10 @@ def shinobi(img, step, running):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for n in ("bg-1", "bg-2", "bg-3"):
-        write(n.replace("bg-", "sky-"), load(n + ".png"))
     t = towers()
     write("towers", t, dark=unlit)
     grid, n = rooms(t)
     write("towers-rooms", None, plain=(grid, t.size))
-    walk = load("catwalk-tiles.png")
-    write("catwalk", walk.crop((0, 16, 48, 58)))
-    write("strut", walk.crop((32, 56, 150, 112)))
     for name in ("control-box-1", "control-box-2", "control-box-3", "hotel-sign", "antenna"):
         write(name, load(name + ".png"))
     write("monitor", strip([load(f"monitor-face-{i}.png") for i in range(1, 5)]), frames=4)

@@ -9,11 +9,14 @@ word of its own. `capsule_terminal` uses it.
 
 ## The art
 
-The city is Warped City and Warped City 2 by Luis Zuno (@ansimuz), public
-domain and free to modify and redistribute (`art/city/src/LICENSE.txt`;
-only the packs' music asks for credit, and none is used). `art/city/src`
-holds the source images as published; `art/city/bake.py` (Pillow) turns
-them into `art/city/baked/*.npx`, which the crate builds in. The bake:
+The sky, the far and near skylines, the catwalk and its struts are drawn
+for NØNOS by `art/city/draw_sky.py`, in code with no source image. The
+rest of the city is Warped City and Warped City 2 by Luis Zuno (@ansimuz),
+public domain and free to modify and redistribute
+(`art/city/src/LICENSE.txt`; only the packs' music asks for credit, and
+none is used). `art/city/src` holds the source images as published;
+`art/city/bake.py` (Pillow) turns them into `art/city/baked/*.npx`, which
+the crate builds in. The bake:
 
 - assembles the towers from the tile map of the pack and finds each window, a
   joined patch of glass, numbering them west to east, and gives every
@@ -106,4 +109,5 @@ build and frame time and bytes per frame at three sizes and colour depths.
 pixels, a cell), for drawing it to an image off the machine. The tests
 under `tests/` hold the art to decoding, the street to its places, every
 counter to showing, and `Drive` to its rules. To change the art, edit
-`art/city/bake.py` or the sources and run it from `art/city`.
+`art/city/draw_sky.py` or `art/city/bake.py` (and its sources) and run
+it from `art/city`.

@@ -27,9 +27,9 @@ pane; they add no drawing of their own.
 
 | In `city_scene` (`src/art.rs`) | Baked file | Made from (`nonos_scene/art/city/src`) | Baked by |
 |---|---|---|---|
-| `sky` (the dusk and the far blocks) | `nonos_scene/art/city/baked/sky-1..3.npx` | `bg-1.png`, `bg-2.png`, `bg-3.png` | `nonos_scene/art/city/bake.py` |
-| `walk` (the catwalk) | `nonos_scene/art/city/baked/catwalk.npx` | `catwalk-tiles.png`, cropped | `nonos_scene/art/city/bake.py` |
-| `strut` | `nonos_scene/art/city/baked/strut.npx` | `catwalk-tiles.png`, cropped | `nonos_scene/art/city/bake.py` |
+| `sky` (the night and the far city) | `nonos_scene/art/city/baked/sky-1..3.npx` | drawn for NØNOS: a dithered night with stars, a far and a near skyline with lit windows and masts | `nonos_scene/art/city/draw_sky.py` |
+| `walk` (the catwalk) | `nonos_scene/art/city/baked/catwalk.npx` | drawn for NØNOS: a deck plate with a lit edge, tread and rail | `nonos_scene/art/city/draw_sky.py` |
+| `strut` | `nonos_scene/art/city/baked/strut.npx` | drawn for NØNOS: a braced truss with a service light | `nonos_scene/art/city/draw_sky.py` |
 | `lamp` | `nonos_scene/art/city/baked/lamp.npx` | `lights1.png` to `lights4.png` | `nonos_scene/art/city/bake.py` |
 | `board` (the jobs board) | `nonos_scene/art/city/baked/board.npx` | `board-1.png` to `board-4.png` | `nonos_scene/art/city/bake.py` |
 | `antenna` | `nonos_scene/art/city/baked/antenna.npx` | `antenna.png` | `nonos_scene/art/city/bake.py` |
