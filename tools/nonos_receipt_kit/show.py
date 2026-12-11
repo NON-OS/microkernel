@@ -18,12 +18,12 @@
 
 def enforced(r, e):
     p = print
-    p(f"\nwhat the kernel's bytes hold ({len(e['capsules_in_kernel'])} capsules embedded)")
+    p(f"\nwhat the bytes of the kernel hold ({len(e['capsules_in_kernel'])} capsules embedded)")
     p(f"  taken out by the profile: {len(e['taken_out'])} features; present anyway: "
       f"{', '.join(e['taken_out_but_present']) or 'none'}")
     if r["installer"]["carried"]:
         p(f"  installer in the kernel: {'yes' if not e['installer_missing'] else 'MISSING ' + ', '.join(e['installer_missing'])}")
-    p(f"  the profile's promises {'HOLD' if e['holds'] else 'DO NOT HOLD'}")
+    p(f"  the promises of the profile {'HOLD' if e['holds'] else 'DO NOT HOLD'}")
 
 
 def show(r, verdict, rows):
@@ -53,7 +53,7 @@ def show(r, verdict, rows):
     e = r["enforced"]
     if e["holds"] is None:
         p(f"\nthe kernel: {r['config'].get('kernel')}")
-        p("  the profile's promises are held to the kernel's bytes once it is built")
+        p("  the promises of the profile are held to the bytes of the kernel once it is built")
     else:
         enforced(r, e)
     p("\nwhat the seal enrolls and signs (the release keys; never this build)")
