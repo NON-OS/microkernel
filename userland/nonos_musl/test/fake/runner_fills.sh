@@ -49,7 +49,7 @@ if check "$here/runner.c" as-is; then
 else
 	echo "FAIL runner_fills"; cat "$work/as-is/out1.log" "$work/as-is/out2.log" 2>/dev/null; fails=1
 fi
-sed '/if ((t_table\[i\].flags & T_FILLS) && i + 1 < n) {/,/^\t\t}$/d' "$here/runner.c" > "$work/reverted.c"
+sed '/if (i + 1 < n && ((t_table\[i\].flags & T_FILLS) || lost_standard_streams())) {/,/^\t\t}$/d' "$here/runner.c" > "$work/reverted.c"
 if cmp -s "$here/runner.c" "$work/reverted.c"; then
 	echo "STALE runner_fills: the revert no longer applies"; fails=1
 elif check "$work/reverted.c" reverted; then
