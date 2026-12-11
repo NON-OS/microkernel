@@ -20,11 +20,12 @@ use crate::term::state::State;
 
 #[path = "unknown_open.rs"]
 mod open;
+pub(super) use open::open as launch_named;
 
 /// A name nothing runs: an app of the desktop opened by it, else said to
 /// be not found. True when an app opened.
 pub fn run(state: &mut State, verb: &[u8], rest: &[&[u8]]) -> bool {
-    if let Some(opened) = open::open(state, verb, rest) {
+    if let Some(opened) = launch_named(state, verb, rest) {
         return opened;
     }
     let mut line = Vec::new();
