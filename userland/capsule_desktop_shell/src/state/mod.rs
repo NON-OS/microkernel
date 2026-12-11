@@ -19,6 +19,7 @@ pub mod attention;
 pub mod brightness;
 pub mod chrome;
 pub mod context;
+pub mod person_input;
 pub mod ctx;
 pub mod delete_prompt;
 pub mod dialog_keys;

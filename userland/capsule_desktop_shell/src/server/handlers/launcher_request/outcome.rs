@@ -56,7 +56,12 @@ pub fn request_service(service: &[u8]) -> LaunchOutcome {
     if first_open(lookup_pid(service), focus_pid) == FirstOpen::Woken {
         return LaunchOutcome::Queued;
     }
-    let rc = if is_single_instance(service) { NOT_ASKED } else { mk_spawn_instance(service) };
+    let rc = if is_single_instance(service) {
+        NOT_ASKED
+    } else {
+        let _ = crate::wm_client::grant_starting(service);
+        mk_spawn_instance(service)
+    };
     if rc >= 0 {
         return LaunchOutcome::Queued;
     }

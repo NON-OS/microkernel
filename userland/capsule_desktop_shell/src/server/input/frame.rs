@@ -21,7 +21,7 @@ use crate::protocol::{read_u16, read_u32};
 use crate::server::handlers;
 use crate::state::input_source_rule::Routed;
 use crate::state::Context;
-use nonos_libc::{INPUT_KIND_KEY_DOWN, INPUT_KIND_WHEEL};
+use nonos_libc::{INPUT_KIND_BUTTON_DOWN, INPUT_KIND_KEY_DOWN, INPUT_KIND_TOUCH, INPUT_KIND_WHEEL};
 
 pub fn handle(ctx: &mut Context, by: Routed, buf: &[u8]) -> bool {
     if buf.len() < 40 || read_u32(buf, 0) != Some(0x4E49_4E50) {
@@ -52,6 +52,11 @@ pub fn handle(ctx: &mut Context, by: Routed, buf: &[u8]) -> bool {
     // Ctrl+Alt+Delete and the hidden screen come before anything else the shell does.
     if let Some(done) = super::super::handlers::attention::filter(ctx, kind, buf) {
         return done;
+    }
+    // The press of a person, past the lock and the attention screen: the shell may
+    // grant focus to an app it opens for it (state/person_input.rs).
+    if matches!(kind, INPUT_KIND_KEY_DOWN | INPUT_KIND_BUTTON_DOWN | INPUT_KIND_TOUCH) {
+        crate::state::person_input::pressed(nonos_libc::mk_uptime_ms());
     }
     // A key press while an inline rename is active edits the name; keys carry no
     // pointer position, so this is handled before the x/y checks below.

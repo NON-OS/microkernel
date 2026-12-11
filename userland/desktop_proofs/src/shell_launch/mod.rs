@@ -28,8 +28,14 @@ pub mod may_ask;
 #[path = "../../../capsule_desktop_shell/src/state/ctx/consent_guard.rs"]
 pub mod consent_guard;
 
+// When a person last pressed, for the focus grants of the shell.
+#[path = "../../../capsule_desktop_shell/src/state/person_input.rs"]
+pub mod person_input;
+
 #[cfg(test)]
 mod consent_tests;
+#[cfg(test)]
+mod grant_tests;
 #[cfg(test)]
 mod generation_tests;
 #[cfg(test)]

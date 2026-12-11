@@ -65,6 +65,8 @@ pub(crate) fn focus_pid(pid: u32) -> bool {
 }
 
 fn send_focus(pid: u32) -> i64 {
+    // Just after a person press the woken app may take focus (wm focus/grant.rs).
+    let _ = crate::wm_client::grant_running(pid);
     let frame = focus_frame();
     mk_ipc_send_to_pid(pid, frame.as_ptr(), frame.len())
 }

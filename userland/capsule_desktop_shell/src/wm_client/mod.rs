@@ -16,6 +16,7 @@
 
 #[cfg(feature = "desktop-dock")]
 mod bottom_band_set;
+mod focus_grant;
 mod lifecycle_subscribe;
 mod window_close;
 mod window_open;
@@ -27,6 +28,7 @@ use nonos_libc::mk_ipc_call_timeout;
 
 #[cfg(feature = "desktop-dock")]
 pub use bottom_band_set::bottom_band_set;
+pub use focus_grant::{grant_running, grant_starting};
 pub use lifecycle_subscribe::lifecycle_subscribe;
 pub use window_close::window_close;
 pub use window_open::window_open;
