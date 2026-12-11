@@ -25,6 +25,7 @@
 extern crate alloc;
 
 mod check;
+mod gate;
 mod hashes;
 mod report;
 mod steps;
@@ -32,6 +33,7 @@ mod strict;
 mod why;
 
 pub use check::check;
+pub use gate::{admit, Admitted, Refused};
 pub use hashes::{seal_root, tree_hash, SEAL_DOMAIN, TREE_DOMAIN};
 pub use report::{Note, Report, Status, Step};
 pub use strict::Mode;

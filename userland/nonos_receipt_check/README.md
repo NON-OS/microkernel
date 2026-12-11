@@ -38,6 +38,16 @@ reported after the link that holds its byte.
 is a note. `Mode::Bundle` checks a proof bundle, which must carry every
 artifact its links name; a missing one fails its step.
 
+## The install gate
+
+`admit(receipt, elf_digest)` is what the Agora calls before every install.
+It admits a receipt or a proof bundle only when every step passes in
+receipt mode and link 3 `elf_digest` is the BLAKE3 of the bytes about to
+be installed. It returns the receipt id, the admission kind exactly as link
+5 carries it, and the extra-axiom count for the seal. A failed step is
+refused as `Refused::Step` with its link, field and reason; another
+the receipt of program is `Refused::OtherElf`. Nothing installs with a warning.
+
 ## What it does not do
 
 - The STARK proof of a kind 1 or 3 trailer is verified by the host
@@ -66,6 +76,8 @@ keys) over the L6 of the receipt.
 - `tests/passes.rs`: an honest bundle passes every step and says what it
   did not re-check.
 - `tests/steps.rs` and `tests/quote.rs`: the failures of each step, by field.
+- `tests/gate.rs`: the gate admits an honest receipt for its ELF and
+  refuses the receipt of another program, a failed step and a cut receipt.
 - `tests/one_byte.rs`: every byte of a bundle changed once. Measured on the
   test bundle (3,209 bytes; `cargo test --test one_byte -- --nocapture`,
   an x86_64 container): 2,284 fail at the step that reads them or earlier,
