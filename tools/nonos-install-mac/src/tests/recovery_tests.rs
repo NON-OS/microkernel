@@ -9,6 +9,7 @@
 use super::fixture::{uuid_of, DEFAULT_GROUP, NONOS_GROUP};
 use crate::recovery::{script, Target};
 use std::path::{Path, PathBuf};
+use std::process::Command;
 
 const SHA: &str = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 
@@ -71,6 +72,7 @@ enum Show {
 enum Digest {
     Shasum,
     Openssl,
+    Sha256sum,
     Neither,
 }
 
@@ -107,28 +109,25 @@ fn stand_ins(
         ("bputil", format!("case \"$1\" in -d) printf 'Paired: Paired\\nOS environment: one true recoveryOS\\n' ;; *) echo \"bputil $*\" >>{d}/calls ;; esac\n")),
         ("shasum", format!("echo \"{SHA}  $3\"\n")),
         ("openssl", format!("echo \"SHA2-256($3)= {SHA}\"\n")),
+        ("sha256sum", format!("echo \"{SHA}  $1\"\n")),
         ("kmutil", format!("echo \"kmutil $*\" >>{d}/calls\n")),
     ];
-    let absent = match digest {
-        Digest::Shasum => "openssl",
-        Digest::Openssl => "shasum",
+    let keep = match digest {
+        Digest::Shasum => "shasum",
+        Digest::Openssl => "openssl",
+        Digest::Sha256sum => "sha256sum",
         Digest::Neither => "",
     };
-    for (name, body) in tools.into_iter().filter(|t| t.0 != absent) {
-        if digest == Digest::Neither && (name == "shasum" || name == "openssl") {
-            continue;
-        }
+    let digests = ["shasum", "openssl", "sha256sum"];
+    for (name, body) in tools.into_iter().filter(|t| t.0 == keep || !digests.contains(&t.0)) {
         let p = bin.join(name);
         std::fs::write(&p, format!("#!/bin/sh\n{body}")).unwrap();
-        std::process::Command::new("chmod").arg("+x").arg(&p).status().unwrap();
+        Command::new("chmod").arg("+x").arg(&p).status().unwrap();
     }
     // The script ordinary tools, and nothing else from this host.
     for tool in ["sed", "grep", "cut", "date", "cp", "cat", "tee"] {
-        let found = std::process::Command::new("sh")
-            .arg("-c")
-            .arg(format!("command -v {tool}"))
-            .output()
-            .unwrap();
+        let found =
+            Command::new("sh").arg("-c").arg(format!("command -v {tool}")).output().unwrap();
         let at = String::from_utf8(found.stdout).unwrap();
         std::os::unix::fs::symlink(at.trim(), bin.join(tool)).unwrap();
     }
@@ -183,12 +182,8 @@ fn run_full(
     let _ = std::fs::remove_dir_all(&dir);
     stand_ins(&dir, sys, data, show, digest);
     let s = script(&target(NONOS_GROUP, sys.0, data.0), "test").unwrap();
-    let ran = std::process::Command::new("/bin/sh")
-        .arg("-c")
-        .arg(s)
-        .env("PATH", dir.join("bin"))
-        .output()
-        .unwrap();
+    let ran =
+        Command::new("/bin/sh").arg("-c").arg(s).env("PATH", dir.join("bin")).output().unwrap();
     let calls = std::fs::read_to_string(dir.join("calls")).unwrap_or_default();
     let log_kept = dir.join("data/nonos-install/recovery.log").exists();
     std::fs::remove_dir_all(&dir).unwrap();
@@ -229,8 +224,7 @@ fn a_volume_of_another_group_or_name_stops_the_script_before_either_command() {
 fn the_script_is_valid_sh() {
     let (sys, data) = (uuid_of("disk3s8"), uuid_of("disk3s7"));
     let s = script(&target(NONOS_GROUP, &sys, &data), "nonos-install-mac 0.1.0").unwrap();
-    let ok =
-        std::process::Command::new("sh").arg("-n").arg("-c").arg(s).status().unwrap().success();
+    let ok = Command::new("sh").arg("-n").arg("-c").arg(s).status().unwrap().success();
     assert!(ok, "sh -n refused the script");
 }
 
@@ -257,12 +251,14 @@ fn a_system_volume_that_moves_after_bputil_is_never_given_to_kmutil() {
 }
 
 #[test]
-fn openssl_stands_in_for_a_missing_shasum_and_neither_stops_the_script() {
+fn openssl_or_sha256sum_stands_in_for_a_missing_shasum_and_none_stops_the_script() {
     let (sys, data) = (uuid_of("disk3s8"), uuid_of("disk3s7"));
     let nonos = (sys.as_str(), NONOS_GROUP, "NONOS");
     let nonos_data = (data.as_str(), NONOS_GROUP, "NONOS - Data");
-    let (ok, calls) = run_with(nonos, nonos_data, "openssl", Show::Mounted, Digest::Openssl);
-    assert!(ok && calls.lines().count() == 2, "{calls}");
+    for (tag, d) in [("openssl", Digest::Openssl), ("sha256sum", Digest::Sha256sum)] {
+        let (ok, calls) = run_with(nonos, nonos_data, tag, Show::Mounted, d);
+        assert!(ok && calls.lines().count() == 2, "{tag}: {calls}");
+    }
     let (ok, calls) = run_with(nonos, nonos_data, "neither", Show::Mounted, Digest::Neither);
     assert!(!ok && calls.is_empty(), "{calls}");
 }

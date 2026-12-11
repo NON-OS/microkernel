@@ -154,16 +154,29 @@ SHA-256 of `recovery.sh`: write that SHA-256 down.
 
 ## 6. The recoveryOS step
 
-Shut down. Hold the power button until "Loading startup options" appears
-and choose `NONOS`, then Options, then Continue: this is the recoveryOS of NONOS, entered as 1TR. It asks for a user and the password of that user:
-the NONOS account from step 4. If `NONOS - Data` is not mounted (FileVault),
-mount it from Disk Utility (File, Mount; it asks for the same password),
-then quit Disk Utility. Open Utilities, Terminal, and check the script:
+Options in the startup options starts the recoveryOS paired with the
+current startup disk, not with the volume selected in the list. On the M5,
+with `Macintosh HD` as startup disk, Options gave the 26.6 recoveryOS of
+macOS, and the script stopped at its first check, "not NONOS paired
+recoveryOS", with nothing changed. So first, in the default macOS: System
+Settings, General, Startup Disk, choose `NONOS` and authenticate, without
+restarting from there.
 
-    shasum -a 256 "/Volumes/NONOS - Data/nonos-install/recovery.sh"
+Shut down. Hold the power button until "Loading startup options" appears,
+choose Options, then Continue. It asks for a user and the password of that
+user: the NONOS account from step 4. Open Utilities, Terminal. `sw_vers` must
+print the macOS version installed on NONOS in step 4; if it prints the
+version of `Macintosh HD`, this is the wrong recoveryOS: stop. If `ls
+/Volumes` has no `NONOS - Data` (FileVault), unlock it with the same password:
 
-(or `openssl dgst -sha256` on it, if `shasum` is not there). It must print
-the SHA-256 from step 5; if it does not, stop here. Then run:
+    diskutil apfs unlockVolume <the NONOS group UUID that stage printed>
+
+Then check the script. The 26.x recoveryOS on the M5 has neither `shasum`
+nor `openssl`; it has `sha256sum`:
+
+    sha256sum "/Volumes/NONOS - Data/nonos-install/recovery.sh"
+
+It must print the SHA-256 from step 5; if it does not, stop here. Then run:
 
     sh "/Volumes/NONOS - Data/nonos-install/recovery.sh"
 
@@ -177,8 +190,11 @@ It ends with "done". Photograph the terminal. Its log is kept beside
 
 ## 7. The run
 
-Restart, hold the power button, choose `NONOS`. What the photograph must
-show is in [a1-stage1-on-the-panel.md](a1-stage1-on-the-panel.md).
+Restart: `NONOS` is the startup disk, so the stage is entered directly. What
+the photograph must show is in [a1-stage1-on-the-panel.md](a1-stage1-on-the-panel.md).
+Then hold the power button until the startup options appear, choose
+`Macintosh HD`, and set it back as the startup disk (System Settings,
+General, Startup Disk).
 
 ## When a step stops
 
