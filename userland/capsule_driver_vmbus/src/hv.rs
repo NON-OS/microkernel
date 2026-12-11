@@ -16,7 +16,7 @@
 
 //! The SynIC through the kernel, for the VMBus root this core holds.
 
-use nonos_libc::{mk_hv_post, mk_hv_recv, MK_HV_MESSAGE_BYTES};
+use nonos_libc::{slice::broker_hv::hv_post, slice::broker_hv::hv_recv, MK_HV_MESSAGE_BYTES};
 
 use crate::constants::{MESSAGE_TYPE_CHANNEL, POST_MS};
 use crate::wait;
@@ -45,13 +45,7 @@ impl Hv {
     /// A channel message to the host, waiting a while for room.
     pub fn post(&self, connection: u32, payload: &[u8]) -> Result<(), &'static str> {
         let rc = wait::until(POST_MS, || {
-            let rc = mk_hv_post(
-                self.device_id,
-                connection,
-                MESSAGE_TYPE_CHANNEL,
-                payload.as_ptr(),
-                payload.len(),
-            );
+            let rc = hv_post(self.device_id, connection, MESSAGE_TYPE_CHANNEL, &payload);
             (rc != E_AGAIN).then_some(rc)
         });
         match rc {
@@ -65,7 +59,7 @@ impl Hv {
     /// and dropped: The SINT of VMBus carries none.
     pub fn recv(&self) -> Option<Msg> {
         let mut raw = [0u8; MK_HV_MESSAGE_BYTES];
-        let n = mk_hv_recv(self.device_id, &mut raw);
+        let n = hv_recv(self.device_id, &mut raw);
         if n < HEADER as i64 {
             return None;
         }
