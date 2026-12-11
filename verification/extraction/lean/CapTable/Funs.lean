@@ -783,6 +783,7 @@ def syscall.contract.cap_table.admin.check
   | syscall.numbers.defs.SyscallNumber.MkDataImport => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataStat => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataRead => ok none
+  | syscall.numbers.defs.SyscallNumber.MkDataImportRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataPassphrase => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataHandover => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataFeedBegin => ok none
@@ -1019,6 +1020,7 @@ def syscall.contract.cap_table.crypto.check
   | syscall.numbers.defs.SyscallNumber.MkDataImport => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataStat => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataRead => ok none
+  | syscall.numbers.defs.SyscallNumber.MkDataImportRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataPassphrase => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataHandover => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataFeedBegin => ok none
@@ -1240,6 +1242,7 @@ def syscall.contract.cap_table.graphics.check
     | syscall.numbers.defs.SyscallNumber.MkDataImport => ok none
     | syscall.numbers.defs.SyscallNumber.MkDataStat => ok none
     | syscall.numbers.defs.SyscallNumber.MkDataRead => ok none
+    | syscall.numbers.defs.SyscallNumber.MkDataImportRead => ok none
     | syscall.numbers.defs.SyscallNumber.MkDataPassphrase => ok none
     | syscall.numbers.defs.SyscallNumber.MkDataHandover => ok none
     | syscall.numbers.defs.SyscallNumber.MkDataFeedBegin => ok none
@@ -1479,6 +1482,7 @@ def syscall.contract.cap_table.mk.check
   | syscall.numbers.defs.SyscallNumber.MkDataImport => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataStat => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataRead => ok none
+  | syscall.numbers.defs.SyscallNumber.MkDataImportRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataPassphrase => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataHandover => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataFeedBegin => ok none
@@ -1648,7 +1652,7 @@ def syscall.contract.cap_table.mk.check
   | syscall.numbers.defs.SyscallNumber.MkAcpiThermalLimit => ok none
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk_device::check]:
-    Source: 'src/../../../../../src/syscall/contract/cap_table/mk_device.rs', lines 22:0-97:1 -/
+    Source: 'src/../../../../../src/syscall/contract/cap_table/mk_device.rs', lines 22:0-99:1 -/
 def syscall.contract.cap_table.mk_device.check
   (caps : capabilities.token.types.defs.CapabilityToken)
   (number : syscall.numbers.defs.SyscallNumber) :
@@ -1738,6 +1742,9 @@ def syscall.contract.cap_table.mk_device.check
     let b ← syscall.caps.checks.fs.CapabilityToken.can_open_files caps
     ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkDataRead =>
+    let b ← syscall.caps.checks.fs.CapabilityToken.can_open_files caps
+    ok (some b)
+  | syscall.numbers.defs.SyscallNumber.MkDataImportRead =>
     let b ← syscall.caps.checks.fs.CapabilityToken.can_open_files caps
     ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkDataPassphrase =>
@@ -2150,6 +2157,7 @@ def syscall.contract.cap_table.mk_ipc.check
   | syscall.numbers.defs.SyscallNumber.MkDataImport => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataStat => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataRead => ok none
+  | syscall.numbers.defs.SyscallNumber.MkDataImportRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataPassphrase => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataHandover => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataFeedBegin => ok none
@@ -2370,6 +2378,7 @@ def syscall.contract.cap_table.mk_platform.check
   | syscall.numbers.defs.SyscallNumber.MkDataImport => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataStat => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataRead => ok none
+  | syscall.numbers.defs.SyscallNumber.MkDataImportRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataPassphrase => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataHandover => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataFeedBegin => ok none
@@ -2737,6 +2746,7 @@ def syscall.contract.cap_table.mk_proc.check
   | syscall.numbers.defs.SyscallNumber.MkDataImport => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataStat => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataRead => ok none
+  | syscall.numbers.defs.SyscallNumber.MkDataImportRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataPassphrase => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataHandover => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataFeedBegin => ok none
@@ -2985,6 +2995,7 @@ def syscall.contract.cap_table.mk_surface.check
   | syscall.numbers.defs.SyscallNumber.MkDataImport => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataStat => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataRead => ok none
+  | syscall.numbers.defs.SyscallNumber.MkDataImportRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataPassphrase => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataHandover => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataFeedBegin => ok none
@@ -3242,6 +3253,7 @@ def syscall.contract.cap_table.mk_trust.check
   | syscall.numbers.defs.SyscallNumber.MkDataImport => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataStat => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataRead => ok none
+  | syscall.numbers.defs.SyscallNumber.MkDataImportRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataPassphrase => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataHandover => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataFeedBegin => ok none
