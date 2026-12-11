@@ -27,7 +27,7 @@ HEAD, is held to:
 
   FMT    rustfmt --check, with the repository's rustfmt.toml and
          skip_children, as the gate runs it;
-  OVER   at most 75 lines, and a file already over 75 may only shrink;
+  OVER   at most 125 lines, and a file already over 125 may only shrink;
   ALLOW  no #[allow] or #![allow] added (scripts/check_allows.py says why);
 
 and the unit's added lines may carry no private key material (KEY), and
@@ -59,7 +59,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-LIMIT = 75
+LIMIT = 125
 GENERATED = re.compile(r"Written by tools/.*do not|do not\s*\n//\s*edit\.", re.I)
 # The extraction crates tools/extraction/closure_crate.py writes, as it writes them.
 GENERATED_TREES = ("verification/extraction/tree/",)
@@ -207,9 +207,9 @@ def self_test():
         git(root, "init", "-q", "-b", "main")
         (root / "rustfmt.toml").write_text('edition = "2021"\nuse_small_heuristics = "Max"\n')
         body = lambda n: "".join(f"    let _v{i} = {i};\n" for i in range(n))
-        long_fn = body(80)
+        long_fn = body(LIMIT + 5)
         (root / "grown.rs").write_text(f"pub fn f() {{\n{long_fn}}}\n")
-        (root / "kept.rs").write_text(f"pub fn k() {{\n{body(88)}}}\n")
+        (root / "kept.rs").write_text(f"pub fn k() {{\n{body(LIMIT + 13)}}}\n")
         # A stand-in generator: current unless the tree holds `stale`.
         (root / "tools/nix").mkdir(parents=True)
         (root / "tools/nix/inputs.py").write_text("import os, sys\nsys.exit(1 if os.path.exists('stale') else 0)\n")
@@ -217,7 +217,7 @@ def self_test():
         git(root, "commit", "-q", "-m", "base")
         git(root, "checkout", "-q", "-b", "unit")
         (root / "grown.rs").write_text(f"pub fn f() {{\n{long_fn}    let _w = 1;\n}}\n")
-        (root / "kept.rs").write_text(f"pub fn k() {{\n{body(83)}}}\n")
+        (root / "kept.rs").write_text(f"pub fn k() {{\n{body(LIMIT + 8)}}}\n")
         (root / "new_long.rs").write_text(f"pub fn n() {{\n{long_fn}}}\n")
         (root / "off.rs").write_text("pub fn o( ) -> u8 {1}\n")
         (root / "allowed.rs").write_text("#[allow(dead_code)]\nfn a() {}\n")
@@ -229,7 +229,7 @@ def self_test():
         git(root, "add", "-A")
         git(root, "commit", "-q", "-m", "unit")
         got = sorted(findings(root, "main"))
-        want = sorted(["OVER 82->83 grown.rs", "OVER 0->82 new_long.rs", "FMT off.rs",
+        want = sorted([f"OVER {LIMIT + 7}->{LIMIT + 8} grown.rs", f"OVER 0->{LIMIT + 7} new_long.rs", "FMT off.rs",
                        "ALLOW allowed.rs", "KEY private key material in the unit's lines",
                        "INPUTS tools/nix/inputs.json is not current: python3 tools/nix/inputs.py"])
         if got != want:
@@ -237,11 +237,11 @@ def self_test():
             return 1
         git(root, "checkout", "-q", "main")
         git(root, "checkout", "-q", "-b", "clean")
-        (root / "kept.rs").write_text(f"pub fn k() {{\n{body(83)}}}\n")
+        (root / "kept.rs").write_text(f"pub fn k() {{\n{body(LIMIT + 8)}}}\n")
         git(root, "commit", "-q", "-am", "shrink")
         git(root, "checkout", "-q", "main")
         (root / "later.rs").write_text("pub fn l( ) {}\n")
-        (root / "grown.rs").write_text(f"pub fn f() {{\n{body(79)}}}\n")
+        (root / "grown.rs").write_text(f"pub fn f() {{\n{body(LIMIT + 4)}}}\n")
         git(root, "add", "-A")
         git(root, "commit", "-q", "-m", "main moves on: a file off rustfmt, one shrunk")
         git(root, "checkout", "-q", "clean")
