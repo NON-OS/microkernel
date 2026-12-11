@@ -38,6 +38,7 @@ mod parse;
 mod piece;
 mod refused;
 mod verify;
+mod whole;
 mod write;
 
 pub use build::{build, Source};
@@ -49,4 +50,5 @@ pub use index::Index;
 pub use kind::Kind;
 pub use parse::Pack;
 pub use piece::Piece;
+pub use whole::whole;
 pub use refused::Refused;

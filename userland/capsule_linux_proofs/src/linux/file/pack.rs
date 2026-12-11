@@ -15,12 +15,15 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The order the pack of a package goes in and out of the store in, and the name
-//! the pack of each family has, and the closure a run loads packs by, as they ship.
+//! the pack of each family has, the closure a run loads packs by, and the pages of
+//! a file in pieces, as they ship.
 
 #[path = "../../../../capsule_linux/src/linux/file/store/pack/closure.rs"]
 pub mod closure;
 #[path = "../../../../capsule_linux/src/linux/file/store/pack/paths.rs"]
 pub mod paths;
+#[path = "../../../../capsule_linux/src/linux/file/store/pack/piece_pages.rs"]
+pub mod piece_pages;
 #[path = "../../../../capsule_linux/src/linux/file/store/pack/refused.rs"]
 pub mod refused;
 #[path = "../../../../capsule_linux/src/linux/file/store/pack/shelf.rs"]
@@ -37,5 +40,7 @@ pub mod pages;
 mod pack_tests;
 #[cfg(test)]
 mod pages_tests;
+#[cfg(test)]
+mod pieces_tests;
 #[cfg(test)]
 mod refused_tests;

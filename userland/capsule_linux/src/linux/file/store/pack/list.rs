@@ -35,7 +35,9 @@ pub fn list(dir: &[u8]) -> Vec<Vec<u8>> {
                 true => 0..p.index.len(),
                 false => p.index.under(n),
             };
-            let names = range.filter_map(|i| p.index.entry(i).ok().map(|e| e.name));
+            // A file in pieces is listed once, by its first.
+            let first = |e: &nonos_linux_pack::Entry| e.piece.is_none_or(|p| p.number == 0);
+            let names = range.filter_map(|i| p.index.entry(i).ok().filter(first).map(|e| e.name));
             out.extend(names.map(|m| [b"/", m].concat()));
         }
         out

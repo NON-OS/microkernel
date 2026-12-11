@@ -21,7 +21,7 @@
 mod common;
 
 use common::{src, vimish};
-use nonos_linux_pack::{build, build_version, Kind, Pack, Piece, Refused, Source};
+use nonos_linux_pack::{build, build_version, whole as made, Kind, Pack, Piece, Refused, Source};
 use nonos_linux_pack::{PAGE, PIECE_LEN, VERSION, VERSION_V3};
 
 /// A whole of 5.5 pages, cut after page 3: two pieces.
@@ -140,4 +140,22 @@ fn a_piece_table_held_to_the_format() {
     assert_eq!(edited(|a, t| a[t..t + 4].copy_from_slice(&0u32.to_le_bytes())), Err(Refused::Data));
     let short = (3 * PAGE as u64).to_le_bytes();
     assert_eq!(edited(|a, t| a[t + 16..t + 24].copy_from_slice(&short)), Err(Refused::Data));
+}
+
+#[test]
+fn pieces_make_one_whole_only_when_every_one_is_there_once_and_in_place() {
+    let w = whole();
+    let cut = 3 * PAGE;
+    let (a, b) = ((piece(0, 0, &w), cut as u64), (piece(1, cut, &w), (w.len() - cut) as u64));
+    assert_eq!(made(&[a, b]), Some(vec![0, 1]));
+    assert_eq!(made(&[b, a]), Some(vec![1, 0]));
+    // One missing, one twice, one of another whole, or one out of place.
+    assert_eq!(made(&[a]), None);
+    assert_eq!(made(&[a, a]), None);
+    assert_eq!(made(&[]), None);
+    let mut other = b;
+    other.0.id[0] ^= 1;
+    assert_eq!(made(&[a, other]), None);
+    let short = (a.0, a.1 - PAGE as u64);
+    assert_eq!(made(&[short, b]), None);
 }
