@@ -71,6 +71,8 @@ impl App for CityApp {
     fn paint(&mut self, fb: &mut PaintBuffer) {
         let start = super::frametime::begin();
         super::paint::paint(self, fb);
+        let moving = super::deco::moving(self.still);
+        super::look_lines::motion_painted(&mut self.motion_said, moving, (fb.width, fb.height));
         super::frametime::end(start, (fb.width, fb.height));
     }
 }

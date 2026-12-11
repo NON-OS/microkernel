@@ -64,8 +64,11 @@ pub struct CityApp {
     pub(super) clock: Clock,
     pub(super) last_look: Option<u64>,
     pub(super) now: u64,
-    /// The clock decoration is drawn at (deco.rs).
+    /// The clock decoration is drawn at (deco.rs), whether Z holds it
+    /// still, and whether it last said it moves (look_lines.rs).
     pub(super) deco: u64,
+    pub(super) still: bool,
+    pub(super) motion_said: Option<bool>,
 }
 
 pub fn new_id() -> [u8; 16] {
@@ -98,6 +101,8 @@ impl CityApp {
             last_look: None,
             now: 0,
             deco: 0,
+            still: false,
+            motion_said: None,
         };
         app.hud.look = app.look.name();
         match super::frametime::recorded() {

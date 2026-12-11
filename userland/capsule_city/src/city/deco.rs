@@ -22,6 +22,11 @@
 /// How far one painted frame moves the decorative clock, in its own ms.
 pub const STEP_MS: u64 = 16;
 
+/// Whether the decoration moves: Motion is on and Z does not hold it still.
+pub fn moving(still: bool) -> bool {
+    nonos_toolkit::animation::enabled() && !still
+}
+
 /// The decorative clock after one more painted frame.
 pub fn advance(deco: u64, motion: bool) -> u64 {
     if motion {

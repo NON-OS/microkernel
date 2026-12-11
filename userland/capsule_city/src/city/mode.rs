@@ -13,14 +13,13 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The four ways to play and the keys that move between them. Watch: one
-//! prompt, hands off, the city as it happens. Command: the user at the
-//! town hall, choosing an agent and halting or resuming it. Spectate:
-//! walking the city of another person, read-only. Street: the user on foot
-//! among the agents, where the walking keys are those of the feet, Tab goes to
-//! the next agent, and H, Y and N work as in Command once the user has
-//! walked up to the agent or onto the plaza of the hall. In every mode the keys rewind of the time slider, play back
-//! and fork, and R lists the recordings.
+//! The four ways to play and the keys that move between them. Watch: one prompt, hands off, the
+//! city as it happens. Command: the user at the town hall, choosing an agent and halting or
+//! resuming it. Spectate: walking the city of another person, read-only. Street: the user on foot among
+//! the agents, where the walking keys are those of the feet, Tab goes to the next agent, and H, Y and N
+//! work as in Command once the user has walked up to the agent or onto the plaza of the hall. In every
+//! mode the keys rewind of the time slider, play back and fork, and R lists the recordings. Z stills the
+//! decoration, or lets Motion move it again.
 
 use nonos_app_skeleton::{
     KEY_DOWN, KEY_END, KEY_ENTER, KEY_ESC, KEY_LEFT, KEY_RIGHT, KEY_TAB, KEY_UP,
@@ -39,7 +38,6 @@ pub enum Action {
     Nothing,
     Switch(Mode),
     Legend,
-    /// Show the next art direction.
     Look,
     /// Step to the next art direction (nonos_toolkit design::city_theme).
     Theme,
@@ -78,6 +76,7 @@ pub enum Action {
     Paste,
     Gate,
     Close,
+    Still,
 }
 
 /// Whether the hand of the user reaches the agents and the hall: from the hall
@@ -123,6 +122,7 @@ pub fn on_key(mode: Mode, code: u32) -> Action {
         (KEY_DOWN, _) => Action::Pick(1),
         (KEY_ENTER, _) => Action::Open,
         (_, Some('r')) => Action::Recordings,
+        (_, Some('z')) => Action::Still,
         (_, Some('h')) if hands(mode) => Action::Toggle,
         (_, Some('y')) if hands(mode) => Action::Approve(true),
         (_, Some('n')) if hands(mode) => Action::Approve(false),

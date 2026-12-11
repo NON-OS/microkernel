@@ -13,12 +13,11 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! What each key does to the window: modes, the legend, the recordings
-//! list, the time slider of whichever tape is shown, forks of the live
-//! one, and the hand of the user in Command.
+//! What each key does to the window: modes, the legend, the recordings list, the time slider of
+//! whichever tape is shown, forks of the live one, the user hand in Command, and stillness.
 
-use nonos_toolkit::design::city_theme::CITY_THEMES;
 use nonos_app_skeleton::EventOutcome;
+use nonos_toolkit::design::city_theme::CITY_THEMES;
 
 use super::app::CityApp;
 use super::fault::Fault;
@@ -51,6 +50,7 @@ pub fn on_key(app: &mut CityApp, code: u32) -> EventOutcome {
             }
         }
         Action::Legend => app.hud.legend = !app.hud.legend,
+        Action::Still => app.still = !app.still,
         Action::Look => {
             app.look = app.look.next();
             app.hud.look = app.look.name();

@@ -35,6 +35,17 @@ pub fn painted(said: &mut Option<Look>, look: Look, (w, h): (u32, u32)) {
     debug_line(line.as_ref());
 }
 
+/// Say whether the decoration moves once a frame painted that way is
+/// painted, so a gate that presses Z waits for the still city it asked for.
+pub fn motion_painted(said: &mut Option<bool>, moving: bool, (w, h): (u32, u32)) {
+    if *said == Some(moving) {
+        return;
+    }
+    *said = Some(moving);
+    let line = format!("[CITY-MOTION] {} at {w}x{h}\n", if moving { "on" } else { "off" });
+    debug_line(line.as_ref());
+}
+
 /// Say the art direction `key` (index `theme`) once the first frame graded in
 /// it is painted, as the look is said above.
 pub fn theme_painted(said: &mut Option<usize>, theme: usize, key: &str, (w, h): (u32, u32)) {

@@ -19,12 +19,12 @@
 //! Street as the user stretch of the street in the art of the terminal, and
 //! the display over it.
 
-use nonos_toolkit::design::city_theme::CITY_THEMES;
 use city_scene::scene::BELOW;
 use city_scene::{Owner, Scene};
 use nonos_app_skeleton::PaintBuffer;
 use nonos_city::recorder::Bounds;
 use nonos_city::{City, Stats};
+use nonos_toolkit::design::city_theme::CITY_THEMES;
 
 use alloc::vec::Vec;
 
@@ -36,7 +36,7 @@ use super::mode::Mode;
 pub fn paint(app: &mut CityApp, fb: &mut PaintBuffer) {
     let (w, h, stride) = (fb.width, fb.height, fb.stride_words as usize);
     let now = app.now;
-    app.deco = super::deco::advance(app.deco, nonos_toolkit::animation::enabled());
+    app.deco = super::deco::advance(app.deco, super::deco::moving(app.still));
     let deco = app.deco;
     let visiting = match app.hud.mode {
         Mode::Spectate => app.square.agora.peers.get(app.square.picked).map(|p| p.log_id),

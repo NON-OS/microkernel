@@ -22,6 +22,7 @@
 
 #[path = "../../../capsule_city/src/city/deco.rs"]
 mod deco;
+mod still;
 
 use city_neon::iso::TILE;
 use city_neon::Neon;
@@ -74,8 +75,7 @@ fn a_replay_draws_its_decoration_on_the_records_clock() {
 
 #[test]
 fn with_motion_off_the_decorative_clock_stands_still() {
-    let mut on = 0;
-    let mut off = 640;
+    let (mut on, mut off) = (0, 640);
     for _ in 0..100 {
         on = deco::advance(on, true);
         off = deco::advance(off, false);
