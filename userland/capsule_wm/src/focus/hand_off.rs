@@ -15,7 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Where keyboard focus goes when the window holding it closes, is minimised
-//! or its process dies: to the window on top of what is still showing.
+//! or its process dies: to the window the person used last of those still
+//! showing, never to one that only put itself on top (raise, restore and
+//! maximise need no permission).
 //!
 //! It went nowhere. Focus was cleared, and the input router, told no window
 //! had focus, sent each key to the last process it had delivered one to: the
@@ -33,14 +35,15 @@ fn takes_handed_focus(w: &Window) -> bool {
     w.visibility == Visibility::Visible && matches!(w.kind, Kind::Normal | Kind::Dialog)
 }
 
-/// The window keyboard focus belongs on when nothing chose one: the highest
-/// in the stack of those `takes_handed_focus` allows.
-pub fn next_focus(table: &WindowTable) -> Option<(u32, u32)> {
-    table
-        .windows()
-        .filter(|w| takes_handed_focus(w))
-        .max_by_key(|w| w.z)
-        .map(|w| (w.owner_pid, w.window_id))
+/// The window keyboard focus belongs on when nothing chose one: the one the
+/// person focused most recently of those `takes_handed_focus` allows. A
+/// window never focused is never handed it.
+pub fn next_focus(table: &WindowTable, focus: &FocusModel) -> Option<(u32, u32)> {
+    focus
+        .recent()
+        .filter(|r| table.find(r.owner_pid, r.window_id).is_some_and(takes_handed_focus))
+        .map(|r| (r.owner_pid, r.window_id))
+        .next()
 }
 
 /// Move focus on when the window holding it is gone from the table or no
@@ -53,7 +56,7 @@ pub fn hand_off(table: &WindowTable, focus: &mut FocusModel) -> Option<u32> {
             return None;
         }
     }
-    match next_focus(table) {
+    match next_focus(table, focus) {
         Some((pid, window_id)) => focus.set(pid, window_id).then_some(pid),
         None => focus.clear().then_some(0),
     }

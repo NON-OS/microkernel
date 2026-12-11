@@ -20,15 +20,18 @@ pub struct FocusedRef {
     pub window_id: u32,
 }
 
+/// How many windows the person last used are remembered, newest first.
+pub const RECENT: usize = 16;
+
 pub struct FocusModel {
     focused: Option<FocusedRef>,
-    /// The window that held focus last, kept when focus clears.
-    last: Option<FocusedRef>,
+    /// The windows that held focus, newest first, kept when focus clears.
+    recent: [Option<FocusedRef>; RECENT],
 }
 
 impl FocusModel {
     pub const fn new() -> Self {
-        Self { focused: None, last: None }
+        Self { focused: None, recent: [None; RECENT] }
     }
 
     pub fn set(&mut self, owner_pid: u32, window_id: u32) -> bool {
@@ -37,7 +40,9 @@ impl FocusModel {
             return false;
         }
         self.focused = Some(next);
-        self.last = Some(next);
+        let at = self.recent.iter().position(|r| *r == Some(next)).unwrap_or(RECENT - 1);
+        self.recent.copy_within(0..at, 1);
+        self.recent[0] = Some(next);
         true
     }
 
@@ -54,7 +59,12 @@ impl FocusModel {
     /// The window that held focus last, now or before it cleared; None
     /// while nothing has held focus.
     pub fn last(&self) -> Option<FocusedRef> {
-        self.last
+        self.recent[0]
+    }
+
+    /// The windows that held focus, newest first.
+    pub fn recent(&self) -> impl Iterator<Item = FocusedRef> + '_ {
+        self.recent.iter().flatten().copied()
     }
 }
 

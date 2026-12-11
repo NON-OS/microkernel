@@ -118,7 +118,7 @@ fn minimising_the_focused_window_takes_focus_off_it() {
 }
 
 #[test]
-fn focus_skips_minimised_windows_and_goes_by_the_stack() {
+fn focus_skips_minimised_windows_and_goes_by_last_use() {
     let mut desk = Desk::new();
     desk.open(TERMINAL);
     desk.open(FILES);
@@ -165,20 +165,35 @@ fn instances_of_one_app_are_told_apart_by_pid() {
 }
 
 #[test]
-fn a_dialog_can_be_handed_focus_a_tooltip_cannot() {
+fn a_dialog_the_person_used_can_be_handed_focus_a_tooltip_cannot() {
     let mut desk = Desk::new();
     desk.open(TERMINAL);
     desk.add((50, 1), Kind::Dialog);
+    desk.focus.set(50, 1);
     desk.add((51, 1), Kind::Tooltip);
+    desk.focus.set(51, 1);
     desk.open(EDITOR);
     desk.close(EDITOR);
     assert_eq!(desk.focused(), Some((50, 1)));
 }
 
-/// Random desks: after any close or minimise, focus is on the highest visible
-/// normal or dialog window, or on nothing when none is left.
 #[test]
-fn focus_always_lands_on_the_top_window_still_showing() {
+fn a_window_that_only_put_itself_on_top_is_never_handed_focus() {
+    let mut desk = Desk::new();
+    desk.open(TERMINAL);
+    desk.open(EDITOR);
+    // Opened without focus (refused by the focus rule), then raised: on top.
+    desk.add(FILES, Kind::Normal);
+    desk.close(EDITOR);
+    assert_eq!(desk.focused(), Some(TERMINAL), "the person's last window, not the top one");
+    desk.close(TERMINAL);
+    assert_eq!(desk.focused(), None, "a window never focused is not handed it");
+}
+
+/// Random desks: after any close or minimise, focus is on the window the
+/// person used most recently of those still showing, or on nothing.
+#[test]
+fn focus_always_lands_on_the_last_used_window_still_showing() {
     let mut seed = 0x9E37_79B9_7F4A_7C15u64;
     let mut below = |n: u32| {
         seed ^= seed << 13;
@@ -189,12 +204,15 @@ fn focus_always_lands_on_the_top_window_still_showing() {
     for _ in 0..300 {
         let mut desk = Desk::new();
         let mut open: Vec<(u32, u32)> = Vec::new();
+        // Newest first: each open focuses its window.
+        let mut used: Vec<(u32, u32)> = Vec::new();
         for step in 0..30 {
             match below(4) {
                 0 | 1 => {
                     let who = (100 + step, 1);
                     desk.open(who);
                     open.push(who);
+                    used.insert(0, who);
                 }
                 2 if !open.is_empty() => {
                     let who = open.remove(below(open.len() as u32) as usize);
@@ -206,10 +224,10 @@ fn focus_always_lands_on_the_top_window_still_showing() {
                 }
                 _ => continue,
             }
-            let showing = open
+            let showing = used
                 .iter()
-                .filter(|w| desk.windows.find(w.0, w.1).unwrap().visibility == Visibility::Visible)
-                .max_by_key(|w| desk.windows.find(w.0, w.1).unwrap().z)
+                .take(crate::focus::model::RECENT)
+                .find(|w| open.contains(w) && desk.windows.find(w.0, w.1).unwrap().visibility == Visibility::Visible)
                 .copied();
             if let Some(f) = desk.focused() {
                 let w = desk.windows.find(f.0, f.1).expect("focus is on a window in the table");
@@ -217,7 +235,7 @@ fn focus_always_lands_on_the_top_window_still_showing() {
             } else {
                 assert_eq!(showing, None, "a window is showing, so one has focus");
             }
-            assert_eq!(next_focus(&desk.windows), showing);
+            assert_eq!(next_focus(&desk.windows, &desk.focus), showing);
         }
     }
 }
