@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""The kernel's final link, recorded once and replayed: what splits the
+nonos-capsule-blobs kernel into a compile that no capsule change touches and
+a link that a capsule change reruns in seconds.
+
+    tools/nonos-kernel-link record OUT LINKER-ARGS...
+    tools/nonos-kernel-link replay OUT LINKER KERNEL [OBJECT...]
+
+`record` is the linker rustc runs (CARGO_TARGET_X86_64_NONOS_LINKER points a
+wrapper at it): it copies every file the link line names into OUT/in and
+writes the line itself to OUT/link.json with those files and the output
+named by place, then leaves an empty output where rustc expects the kernel.
+`replay` runs LINKER (rust-lld) on the recorded line with its files from
+OUT, the output at KERNEL and each OBJECT added at the end: the capsule
+pieces tools/nonos-capsule-blobs made.
+"""
+
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+
+def expand(args):
+    """The arguments with any @response file read in, one argument a line."""
+    out = []
+    for a in args:
+        if a.startswith("@") and Path(a[1:]).is_file():
+            out += Path(a[1:]).read_text().splitlines()
+        else:
+            out.append(a)
+    return out
+
+
+def record(out, args):
+    out = Path(out)
+    (out / "in").mkdir(parents=True, exist_ok=True)
+    line, kernel, i = [], None, 0
+    args = expand(args)
+    while i < len(args):
+        a = args[i]
+        if a == "-o":
+            kernel = args[i + 1]
+            line.append({"output": True})
+            i += 2
+            continue
+        flag, _, path = a.partition("=") if a.startswith("--script=") else ("", "", a)
+        if Path(path).is_file():
+            name = f"{len(line):04d}-{Path(path).name}"
+            shutil.copyfile(path, out / "in" / name)
+            line.append({"file": name, "flag": f"{flag}=" if flag else ""})
+        else:
+            line.append({"arg": a})
+        i += 1
+    (out / "link.json").write_text(json.dumps(line, indent=1) + "\n")
+    if kernel is None:
+        sys.exit("kernel-link: the link line names no output")
+    Path(kernel).write_bytes(b"")
+
+
+def replay(out, linker, kernel, objects):
+    out = Path(out)
+    args = []
+    for item in json.loads((out / "link.json").read_text()):
+        if "output" in item:
+            args += ["-o", str(kernel)]
+        elif "file" in item:
+            args.append(item["flag"] + str(out / "in" / item["file"]))
+        else:
+            args.append(item["arg"])
+    subprocess.run([linker, *args, *map(str, objects)], check=True)
+
+
+def main(argv):
+    if len(argv) >= 2 and argv[0] == "record":
+        record(argv[1], argv[2:])
+    elif len(argv) >= 4 and argv[0] == "replay":
+        replay(argv[1], argv[2], argv[3], argv[4:])
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

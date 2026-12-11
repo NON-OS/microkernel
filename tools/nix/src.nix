@@ -19,11 +19,11 @@ let
   # Markdown is for people. No build reads it unless its Rust names the file.
   md = fs.fileFilter (f: f.hasExt "md") root;
 
-  crate =
-    dir: extra:
+  crateWithout =
+    dir: extra: without:
     let
       e = inputs.${dir} or (throw "tools/nix/inputs.json has no entry for ${dir}: add it to ROOTS in tools/nix/inputs.py and run that");
-      read = fs.difference (fs.unions (map at e.include)) (fs.unions ([ md ] ++ map at e.exclude));
+      read = fs.difference (fs.unions (map at e.include)) (fs.unions ([ md ] ++ map at e.exclude ++ map maybe without));
     in
     # e.md: the markdown its Rust names, and the files it names inside a
     # nested crate it does not otherwise read.
@@ -32,6 +32,7 @@ let
     # when present: they are not committed on a fresh clone, and a capsule
     # built without them embeds an empty catalogue.
     fs.toSource { inherit root; fileset = fs.unions ([ read ] ++ map at (e.md ++ extra) ++ map maybe (e.signed or [ ])); };
+  crate = dir: extra: crateWithout dir extra [ ];
 
   # The checks read the tree the way a reviewer does: everything but the
   # media, the screenshots and the wallpapers. Each is maybe-missing, so a
@@ -47,7 +48,10 @@ let
   set = name: files: fs.toSource { inherit root; fileset = files; };
 in
 {
-  inherit crate;
+  # crateWithout: the source of a crate less some of what it reads, for a build
+  # that must not depend on them (the kernel object, without the capsule
+  # pieces the seal rewrites).
+  inherit crate crateWithout;
   # A few named files, for a build that reads nothing else of the tree.
   paths = files: fs.toSource { inherit root; fileset = fs.unions (map at files); };
   everything = fs.toSource { inherit root; fileset = everything; };

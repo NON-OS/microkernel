@@ -12,7 +12,7 @@ let
 
   # The kernel crates and what they name (tools/nix/inputs.py), its target,
   # and the script that lists its unenforced controls into the output.
-  kernelSource = src.crate "." [
+  kernelExtras = [
     "x86_64-nonos.json"
     "scripts/check_sealed_caps.py"
     "tools/nix/capsules.json"
@@ -22,8 +22,9 @@ let
     "scripts/unenforced_scan.py"
     "scripts/unreachable_mounts.py"
     "scripts/unreachable_scan.py"
-    "tools/nonos-capsule-blobs"
+    "tools/nonos-kernel-link"
   ];
+  kernelSource = src.crate "." kernelExtras;
 
   # The build script of the kernel asks git for the commit it names in its build
   # identity. There is no repository in the sandbox, so this answers with the
@@ -46,11 +47,12 @@ let
   # The build script of the kernel signs a legacy manifest section with
   # NONOS_SIGNING_KEY and refuses a release build without one. Nothing reads
   # that section (the loader checks the signature the seal adds), so the build
-  # passes the published CI placeholder from nonos-ci/setup-signing-key.sh:
-  # not a secret, and the same on every machine, so the kernel stays
-  # reproducible and no build ever needs a key.
+  # passes the public build placeholder, 32 zero bytes, the value
+  # nonos-ci/setup-signing-key.sh uses in scratch mode: not a secret, and the
+  # same on every machine, so the kernel stays reproducible and no build
+  # ever needs a key.
   placeholder = ''
-    printf 'NONOS-CI-FORK-DEV-SEED-32-BYTE!!' > $TMPDIR/build-placeholder.seed
+    head -c 32 /dev/zero > $TMPDIR/build-placeholder.seed
     export NONOS_SIGNING_KEY=$TMPDIR/build-placeholder.seed
   '';
 
@@ -106,9 +108,12 @@ let
 
   # A configuration with `capsuleBlobs = true` (default.nix *-blobs
   # outputs) links its capsule pieces.
-  kernel = cfg: if cfg.blocked != null then refuse cfg "kernel" else kernelFor cfg { blobs = cfg.capsuleBlobs or false; };
+  kernel = cfg:
+    if cfg.blocked != null then refuse cfg "kernel"
+    else if cfg.capsuleBlobs or false then kernelLink cfg { }
+    else kernelFor cfg { };
   kernelBlobs = cfg: kernel (cfg // { capsuleBlobs = true; });
-  kernelBlobsDropTest = cfg: kernelFor cfg { blobs = true; drop = "vfs.manifest"; };
+  kernelBlobsDropTest = cfg: kernelLink cfg { drop = "vfs.manifest"; };
 
   # The kernel embeds each shipped capsule certificate, manifest and STARK
   # trailer from nonos-data/trust, which the seal writes and a maintainer commits. A
@@ -120,36 +125,34 @@ let
       (shipped enabled));
   kernelReady = cfg: unsealed cfg.enabled == [ ];
 
-  # With `blobs` (feature nonos-capsule-blobs, off by default) every capsule
-  # piece is linked from an object tools/nonos-capsule-blobs makes, and read
-  # back out of the linked kernel byte for byte; `drop` names one piece left
-  # out, and then the build succeeds only if the link fails naming it.
+  # The capsule pieces the seal rewrites. The kernel object never reads them,
+  # so a capsule change or a reseal leaves it built.
+  pieceSources = [ "nonos-data/trust/capsules" "nonos-data/trust/policy/zk_capsule_policy_root.bin" ];
+  kernelObjectSource = src.crateWithout "." kernelExtras pieceSources;
+
+  # `object` (feature nonos-capsule-blobs, off by default): the compile alone,
+  # from a source without the pieces, its final link recorded by
+  # tools/nonos-kernel-link in place of being run. kernelLink runs it.
   kernelFor =
     cfg:
-    { blobs ? false, drop ? null }:
-    let
-      blobDir = "$TMPDIR/capsule-blobs";
-      features = cfg.features ++ lib.optional blobs "nonos-capsule-blobs";
-      cargoBuild = ''
-        cargo build --frozen --release --target x86_64-nonos.json \
-          -Zbuild-std=core,alloc -Zbuild-std-features=compiler-builtins-mem \
-          --no-default-features --features ${lib.concatStringsSep "," features}'';
-    in
+    { object ? false }:
     rustBuild {
-      name = "nonos-kernel-${cfg.name}${lib.optionalString blobs "-blobs"}${lib.optionalString (drop != null) "-drop-test"}";
-      src = kernelSource;
+      name = "nonos-kernel-${lib.optionalString object "object-"}${cfg.name}";
+      src = if object then kernelObjectSource else kernelSource;
       lockFiles = [ (src.root + "/Cargo.lock") ];
       buildStd = true;
       nativeBuildInputs = [ llvm.clang-unwrapped llvm.llvm gitShim ];
       script = ''
-        ${lib.optionalString (!kernelReady cfg) ''
-          echo "the kernel embeds the trust set of every capsule it ships, and the tree has none for: ${toString (unsealed cfg.enabled)}; the seal writes it (tools/nix/README.md, Seal)" >&2
-          exit 1
+        ${lib.optionalString (!object) ''
+          ${lib.optionalString (!kernelReady cfg) ''
+            echo "the kernel embeds the trust set of every capsule it ships, and the tree has none for: ${toString (unsealed cfg.enabled)}; the seal writes it (tools/nix/README.md, Seal)" >&2
+            exit 1
+          ''}
+          # A sealed manifest granting other caps than its Capsule.mk now says
+          # would ship the old grant under the new code: the seal runs first.
+          python3 scripts/check_sealed_caps.py ${lib.optionalString (!cfg.release) "--development "}${toString (map (e: e.slug) (shipped cfg.enabled))}
+          ${placeCapsules cfg}
         ''}
-        # A sealed manifest granting other caps than its Capsule.mk now says
-        # would ship the old grant under the new code: the seal runs first.
-        python3 scripts/check_sealed_caps.py ${lib.optionalString (!cfg.release) "--development "}${toString (map (e: e.slug) (shipped cfg.enabled))}
-        ${placeCapsules cfg}
         ${placeholder}
         python3 -c 'import struct; open("nonos-data/trust/policy/image_capability_ceiling.bin", "wb").write(struct.pack("<Q", ${toString (ceilingOf cfg)}))'
         # build.rs compiles the arch C with "clang" by name; on macOS the first
@@ -161,26 +164,63 @@ let
           export NONOS_LAB_NIC_BDF=${lib.escapeShellArg cfg.lab.nic} NONOS_LAB_ADDR=${lib.escapeShellArg cfg.lab.addr} NONOS_LAB_NETS=${lib.escapeShellArg cfg.lab.nets}
         ''}
         export LLVM_AR=${llvm.llvm}/bin/llvm-ar LLVM_RANLIB=${llvm.llvm}/bin/llvm-ranlib
-        ${lib.optionalString blobs ''
-          export OBJCOPY=${llvm.llvm}/bin/llvm-objcopy NONOS_CAPSULE_BLOBS=${blobDir}
-          python3 tools/nonos-capsule-blobs make ${blobDir} ${toString (map (e: e.slug) (shipped cfg.enabled))} \
-            ${lib.optionalString (drop != null) "--drop ${drop}"}
+        mkdir -p $out
+        ${lib.optionalString object ''
+          printf '#!/bin/sh\nexec python3 %s record %s "$@"\n' "$PWD/tools/nonos-kernel-link" "$out/link" > $TMPDIR/record-link
+          chmod +x $TMPDIR/record-link
+          export CARGO_TARGET_X86_64_NONOS_LINKER=$TMPDIR/record-link
         ''}
-        ${if drop != null then ''
-          if ${cargoBuild} 2> $TMPDIR/link.log; then
-            echo "the kernel linked without ${drop}" >&2; exit 1
-          fi
-          grep -F "undefined symbol: __nonos_capsule_${builtins.replaceStrings [ "." ] [ "_" ] drop}_start" $TMPDIR/link.log
-          mkdir -p $out && cp $TMPDIR/link.log $out/link.log
-        '' else ''
-          ${cargoBuild}
-          mkdir -p $out
-          cp target/x86_64-nonos/release/nonos-kernel $out/nonos-kernel
-          ${lib.optionalString blobs "python3 tools/nonos-capsule-blobs check $out/nonos-kernel ${blobDir} | tee $out/capsule-blobs.txt"}
-          python3 scripts/check_unenforced.py --list > $out/unenforced.txt
-        ''}
+        cargo build --frozen --release --target x86_64-nonos.json \
+          -Zbuild-std=core,alloc -Zbuild-std-features=compiler-builtins-mem \
+          --no-default-features --features ${lib.concatStringsSep "," (cfg.features ++ lib.optional object "nonos-capsule-blobs")}
+        ${lib.optionalString (!object) "cp target/x86_64-nonos/release/nonos-kernel $out/nonos-kernel"}
+        python3 scripts/check_unenforced.py --list > $out/unenforced.txt
       '';
     };
+
+  # The nonos-capsule-blobs kernel: the recorded link of the object of kernelFor,
+  # run with one object per capsule piece (tools/nonos-capsule-blobs), then
+  # every piece read back out of the kernel byte for byte. Seconds, and the
+  # only part a capsule change or a reseal reruns. With `drop` one piece is
+  # left out, and the derivation succeeds only if the link fails naming it.
+  kernelLink =
+    cfg:
+    { drop ? null }:
+    let
+      object = kernelFor cfg { object = true; };
+      linkSource = src.paths ([ "tools/nonos-capsule-blobs" "tools/nonos-kernel-link" "tools/nix/capsules.json"
+        "tools/nix/capsules-dev.json" "scripts/check_sealed_caps.py" ] ++ pieceSources);
+      slugs = toString (map (e: e.slug) (shipped cfg.enabled));
+      lld = "${pins.rust}/lib/rustlib/${pkgs.stdenv.hostPlatform.rust.rustcTarget}/bin/rust-lld";
+      replay = "python3 tools/nonos-kernel-link replay ${object}/link ${lld} $TMPDIR/nonos-kernel $TMPDIR/capsule-blobs/*.o";
+    in
+    pkgs.runCommand "nonos-kernel-${cfg.name}-blobs${lib.optionalString (drop != null) "-drop-test"}" {
+      nativeBuildInputs = [ pins.python llvm.llvm ];
+    } ''
+      cp -r ${linkSource} tree && chmod -R u+w tree && cd tree
+      ${lib.optionalString (!kernelReady cfg) ''
+        echo "the kernel links the trust set of every capsule it ships, and the tree has none for: ${toString (unsealed cfg.enabled)}; the seal writes it (tools/nix/README.md, Seal)" >&2
+        exit 1
+      ''}
+      python3 scripts/check_sealed_caps.py ${lib.optionalString (!cfg.release) "--development "}${slugs}
+      ${placeCapsules cfg}
+      export OBJCOPY=${llvm.llvm}/bin/llvm-objcopy
+      python3 tools/nonos-capsule-blobs make $TMPDIR/capsule-blobs ${slugs} ${lib.optionalString (drop != null) "--drop ${drop}"}
+      mkdir -p $out
+      ${if drop != null then ''
+        if ${replay} 2> $TMPDIR/link.log; then
+          echo "the kernel linked without ${drop}" >&2; exit 1
+        fi
+        grep -F "undefined symbol: __nonos_capsule_${builtins.replaceStrings [ "." ] [ "_" ] drop}_start" $TMPDIR/link.log
+        cp $TMPDIR/link.log $out/link.log
+      '' else ''
+        ${replay}
+        # As the postBuild of rustBuild does for every ELF it emits (rustbuild.nix).
+        llvm-objcopy --remove-section .comment $TMPDIR/nonos-kernel $out/nonos-kernel
+        python3 tools/nonos-capsule-blobs check $out/nonos-kernel $TMPDIR/capsule-blobs | tee $out/capsule-blobs.txt
+        cp ${object}/unenforced.txt $out/unenforced.txt
+      ''}
+    '';
 
   # The public halves the bootloader compiles in. The kernel signing keys live
   # with the maintainers (nonos-bootloader/keys/, never committed); the seal copies their
