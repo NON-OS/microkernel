@@ -25,6 +25,11 @@ pub mod rule;
 #[path = "../../../../src/hardware/block_device/data_drive/header_rule.rs"]
 pub mod header_rule;
 #[cfg(test)]
+#[path = "../../../../src/hardware/block_device/data_drive/serial_rule.rs"]
+mod serial_rule;
+#[cfg(test)]
+mod serial_tests;
+#[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod header_tests;

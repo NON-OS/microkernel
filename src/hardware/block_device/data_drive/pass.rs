@@ -15,17 +15,18 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The pass that finds data drives: every backend but the NONOS disk is
-//! asked for a header, and a drive is kept only once its header verifies.
+//! asked for a header, those whose serial names a role first (serial.rs),
+//! and a drive is kept only once its header verifies.
 
 use alloc::boxed::Box;
 use core::sync::atomic::Ordering;
 
 use super::super::backend::Backend;
 use super::super::capacity::capacity_on;
-use super::super::order::order;
 use super::super::read::read_on;
 use super::header_rule::{shape, Refused, HEADER_BYTES};
 use super::rule::Offer;
+use super::serial::by_serial;
 use super::{verify, CHECKED_MS, DRIVES, HEADERS};
 
 /// Ask every backend but the NONOS disk for a header, and keep each drive
@@ -34,7 +35,7 @@ use super::{verify, CHECKED_MS, DRIVES, HEADERS};
 pub(super) fn pass() {
     let nonos = super::super::kept::chosen();
     let mut block = Box::new([0u8; HEADER_BYTES]);
-    for b in order() {
+    for b in by_serial() {
         if Some(b) == nonos || read_on(b, 0, &mut block[..]).is_err() {
             continue;
         }
@@ -63,10 +64,20 @@ pub(super) fn pass() {
             Offer::Kept => {
                 HEADERS.lock()[usize::from(role) - 1] = Some(block.clone());
                 super::generation::bump(role);
-                CHECKED_MS[usize::from(role) - 1].store(crate::time::timestamp_millis(), Ordering::Release);
-                crate::log::info!("[DRIVE] role {} on {}: {} sectors, read-only, header verified", role, b.shown(), sectors);
+                CHECKED_MS[usize::from(role) - 1]
+                    .store(crate::time::timestamp_millis(), Ordering::Release);
+                crate::log::info!(
+                    "[DRIVE] role {} on {}: {} sectors, read-only, header verified",
+                    role,
+                    b.shown(),
+                    sectors
+                );
             }
-            Offer::Duplicate => crate::log::warn!("[DRIVE] role {} on {} refused: the role has a drive", role, b.shown()),
+            Offer::Duplicate => crate::log::warn!(
+                "[DRIVE] role {} on {} refused: the role has a drive",
+                role,
+                b.shown()
+            ),
             Offer::Again | Offer::NonosDisk => {}
         }
     }

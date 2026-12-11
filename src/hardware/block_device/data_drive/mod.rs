@@ -23,11 +23,13 @@
 
 mod floor;
 pub(crate) mod generation;
-pub(crate) mod walk;
 pub(crate) mod header_rule;
-pub(crate) mod rule;
 mod pass;
+pub(crate) mod rule;
+mod serial;
+pub(crate) mod serial_rule;
 mod verify;
+pub(crate) mod walk;
 
 use core::sync::atomic::{AtomicU64, Ordering};
 
