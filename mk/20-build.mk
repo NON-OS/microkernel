@@ -1816,6 +1816,10 @@ APPLE_STAGE1_OUT := target/apple-stage1
 APPLE_STAGE1_ELF = $(APPLE_STAGE1_DIR)/target/aarch64-unknown-none-softfloat/release/nonos-apple-stage1
 # The trust of the check, made fresh each run and used for nothing else.
 APPLE_STAGE1_SCRATCH := $(APPLE_STAGE1_OUT)/scratch-trust
+# The lowest signed kernel rollback index the stage admits
+# (docs/apple/rollback.md); empty is 0. A release that must stop an older
+# kernel raises it and ships a new stage.
+APPLE_ROLLBACK_FLOOR ?=
 
 .PHONY: nonos-mk-apple-stage1 nonos-mk-apple-stage1-check
 nonos-mk-apple-stage1: $(if $(NONOS_TRUST_ANCHOR_PUBKEY),$(NONOS_TRUST_ANCHOR_PUBKEY),$(SIGNING_KEY)) \
@@ -1826,6 +1830,7 @@ nonos-mk-apple-stage1: $(if $(NONOS_TRUST_ANCHOR_PUBKEY),$(NONOS_TRUST_ANCHOR_PU
 		$(if $(NONOS_TRUST_ANCHOR_PUBKEY),NONOS_TRUST_ANCHOR_PUBKEY=$(abspath $(NONOS_TRUST_ANCHOR_PUBKEY)),NONOS_SIGNING_KEY=$(SIGNING_KEY_ABS)) \
 		NONOS_MLDSA65_PUBKEY=$(abspath $(KERNEL_MLDSA65_PUB)) \
 		NONOS_KERNEL_ATTEST_ROOT=$(if $(ARM_KERNEL_ATTEST_ROOT_BIN),$(abspath $(ARM_KERNEL_ATTEST_ROOT_BIN))) \
+		NONOS_APPLE_ROLLBACK_FLOOR=$(APPLE_ROLLBACK_FLOOR) \
 		RUSTUP_TOOLCHAIN=$(TOOLCHAIN) cargo build --release --locked
 	@mkdir -p $(APPLE_STAGE1_OUT)
 	@$(LLVM_OBJCOPY) -O binary $(APPLE_STAGE1_ELF) $(APPLE_STAGE1_OUT)/boot.bin

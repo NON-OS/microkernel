@@ -82,6 +82,8 @@ pub enum Stop {
     NoSeed = 0x5A,
     /// The memory map for the kernel could not be written.
     NoHandoffMap = 0x5B,
+    /// The signed rollback index of the kernel is below the floor of the stage.
+    KernelBelowFloor = 0x5C,
 }
 
 #[no_mangle]
@@ -161,6 +163,9 @@ impl Stop {
             Stop::NoKernelRoom => b"no room in RAM for the kernel clear of what is in use",
             Stop::NoSeed => b"no random-seed in /chosen for the kernel's entropy",
             Stop::NoHandoffMap => b"the kernel's memory map could not be written",
+            Stop::KernelBelowFloor => {
+                b"the kernel is older than this stage's rollback floor allows"
+            }
         }
     }
 }
@@ -555,7 +560,9 @@ fn admit<'a>(con: &mut Option<Console>, image: &'a [u8]) -> Admitted<'a> {
     if let Some(c) = con {
         c.write(b"signed by both trusted keys, rollback index ");
         c.dec(u64::from(signed.rollback_index));
-        c.write(b", BLAKE3 ");
+        c.write(b" (floor ");
+        c.dec(u64::from(crate::floor::ROLLBACK_FLOOR));
+        c.write(b"), BLAKE3 ");
         let mut text = [0u8; 16];
         for (i, b) in signed.hash[..8].iter().enumerate() {
             text[2 * i] = b"0123456789abcdef"[usize::from(b >> 4)];
@@ -567,11 +574,15 @@ fn admit<'a>(con: &mut Option<Console>, image: &'a [u8]) -> Admitted<'a> {
     show(con);
     #[cfg(feature = "semihosting")]
     let rollback_index = signed.rollback_index;
-    let admitted = match admitted::admit(signed, crate::self_attest::verify_kernel_self_attestation)
-    {
+    let admitted = match admitted::admit(
+        signed,
+        crate::floor::ROLLBACK_FLOOR,
+        crate::self_attest::verify_kernel_self_attestation,
+    ) {
         Ok(a) => a,
         Err(NotAdmitted::NoProof) => stop(con, Stop::KernelNoProof),
         Err(NotAdmitted::Attestation) => stop(con, Stop::KernelAttestation),
+        Err(NotAdmitted::BelowFloor { .. }) => stop(con, Stop::KernelBelowFloor),
     };
     if let Some(c) = con {
         c.write(b"self-attestation holds; arena peak ");

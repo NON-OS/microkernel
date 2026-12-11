@@ -38,12 +38,29 @@ fn main() {
         "NONOS_TRUST_ANCHOR_PUBKEY",
         "NONOS_MLDSA65_PUBKEY",
         "NONOS_KERNEL_ATTEST_ROOT",
+        "NONOS_APPLE_ROLLBACK_FLOOR",
         "SOURCE_DATE_EPOCH",
     ] {
         println!("cargo:rerun-if-env-changed={var}");
     }
     generate_keys();
     generate_kernel_attest_root();
+    generate_floor();
+}
+
+/// The rollback floor (docs/apple/rollback.md, option 1): the lowest signed
+/// rollback index the stage admits, from NONOS_APPLE_ROLLBACK_FLOOR, 0 when
+/// unset. Raising it is building and installing a new stage, which takes
+/// the owner in recoveryOS.
+fn generate_floor() {
+    let floor: u32 = match env::var("NONOS_APPLE_ROLLBACK_FLOOR") {
+        Ok(v) if !v.trim().is_empty() => {
+            v.trim().parse().expect("NONOS_APPLE_ROLLBACK_FLOOR is not a u32")
+        }
+        _ => 0,
+    };
+    let out = Path::new(&env::var("OUT_DIR").unwrap()).join("floor.rs");
+    fs::write(out, format!("pub const ROLLBACK_FLOOR: u32 = {floor};\n")).unwrap();
 }
 
 include!("../nonos-bootloader/build_trust.rs");

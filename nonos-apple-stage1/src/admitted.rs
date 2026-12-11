@@ -20,6 +20,9 @@ pub enum NotAdmitted {
     NoProof,
     /// The proof does not hold for this kernel.
     Attestation,
+    /// The signed rollback index of the kernel is below the floor the stage was
+    /// built with (docs/apple/rollback.md, option 1).
+    BelowFloor { index: u32, floor: u32 },
 }
 
 impl<'a> Admitted<'a> {
@@ -34,12 +37,19 @@ impl<'a> Admitted<'a> {
     }
 }
 
-/// `signed` admitted when `attests(kernel, proof)` holds of its proof: on
-/// the stage, the loader self-attestation verifier.
+/// `signed` admitted when its signed rollback index is at least `floor` and
+/// `attests(kernel, proof)` holds of its proof: on the stage, the floor it
+/// was built with and the loader self-attestation verifier. The floor is
+/// checked first, so an older kernel is refused without its proof being
+/// run.
 pub fn admit<'a>(
     signed: Signed<'a>,
+    floor: u32,
     attests: impl FnOnce(&[u8], &[u8]) -> bool,
 ) -> Result<Admitted<'a>, NotAdmitted> {
+    if signed.rollback_index < floor {
+        return Err(NotAdmitted::BelowFloor { index: signed.rollback_index, floor });
+    }
     let proof = signed.proof.ok_or(NotAdmitted::NoProof)?;
     if !attests(signed.kernel, proof) {
         return Err(NotAdmitted::Attestation);

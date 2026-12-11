@@ -17,9 +17,19 @@ fn admission<'a>(
     holds: bool,
     calls: &Cell<u32>,
 ) -> Result<Admitted<'a>, Result<Refused, NotAdmitted>> {
+    admission_at(img, k, holds, calls, 0)
+}
+
+fn admission_at<'a>(
+    img: &'a [u8],
+    k: &Keys,
+    holds: bool,
+    calls: &Cell<u32>,
+    floor: u32,
+) -> Result<Admitted<'a>, Result<Refused, NotAdmitted>> {
     let s = signed(img, &anchors(k)).map_err(Ok)?;
     let (kernel, proof) = (s.kernel, s.proof);
-    admit(s, |seen_kernel, seen_proof| {
+    admit(s, floor, |seen_kernel, seen_proof| {
         calls.set(calls.get() + 1);
         assert_eq!(seen_kernel, kernel, "the verifier sees the signed kernel");
         assert_eq!(Some(seen_proof), proof, "and the footer's proof");
@@ -71,4 +81,19 @@ fn an_image_refused_at_its_signatures_never_reaches_the_attestation() {
     let other = keys(25);
     assert!(matches!(admission(&img, &other, true, &calls), Err(Ok(Refused::Signer))));
     assert_eq!(calls.get(), 0, "a refused image is never attested, so never admitted");
+}
+
+#[test]
+fn a_kernel_below_the_stage_floor_is_refused_before_its_proof_runs() {
+    let k = keys(26);
+    let (img, _) = image(&k, &kernel(), Some(&proof()), ROLLBACK);
+    let calls = Cell::new(0);
+    let r = admission_at(&img, &k, true, &calls, ROLLBACK + 1);
+    assert_eq!(
+        r.unwrap_err(),
+        Err(NotAdmitted::BelowFloor { index: ROLLBACK, floor: ROLLBACK + 1 })
+    );
+    assert_eq!(calls.get(), 0, "the proof is never run for an older kernel");
+    assert!(admission_at(&img, &k, true, &calls, ROLLBACK).is_ok(), "at the floor it boots");
+    assert!(admission_at(&img, &k, true, &calls, 0).is_ok());
 }

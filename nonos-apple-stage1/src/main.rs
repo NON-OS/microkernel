@@ -84,6 +84,11 @@ mod trust {
     include!(concat!(env!("OUT_DIR"), "/keys_generated.rs"));
 }
 
+/// The rollback floor this stage was built with (build.rs).
+mod floor {
+    include!(concat!(env!("OUT_DIR"), "/floor.rs"));
+}
+
 use core::arch::global_asm;
 use core::panic::PanicInfo;
 

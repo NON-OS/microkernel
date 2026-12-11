@@ -5,8 +5,8 @@ raises it to the signed rollback index of the booted kernel, and a kernel below
 it is refused (`docs/install/update.md`, the rollback floor). The Mac has
 no TPM NØNOS may use, and its one monotonic store, the Secure Enclave
 anti-replay storage, is off limits: nothing in NØNOS touches the Secure
-Enclave. This page is the threat model and the options. Which option ships
-is a decision, not made here.
+Enclave. This page is the threat model, the options, and the owner
+decision: options 1 and 2 together.
 
 ## What there is to build on
 
@@ -55,7 +55,7 @@ be.
    closed: no public interface, and NØNOS never touches the Secure
    Enclave. Not offered.
 
-## Recommended for the decision
+## Decided: options 1 and 2
 
 Option 1 as the guarantee, with option 2 beside it as a warning: a kernel
 below the floor of the file but at or above the stage is booted only on the
@@ -69,3 +69,17 @@ What this leaves open: between floor raises, A and B can boot any signed
 kernel at or above the floor of the stage, with the owner warned at the boot
 menu. Closing that needs storage only the stage can write, which the Mac
 does not offer NØNOS.
+
+## Where it is built
+
+- Option 1: the stage refuses, with status 0x5C, a kernel whose signed
+  rollback index is below the floor it was built with, before the kernel
+  proof runs (`nonos-apple-stage1/src/admitted.rs`). The floor is
+  `NONOS_APPLE_ROLLBACK_FLOOR` when the stage is built (`make
+  nonos-mk-apple-stage1 APPLE_ROLLBACK_FLOOR=<n>`; 0 when unset), and the
+  the console of the stage says it beside the index of the kernel.
+- Option 2: the header of the boot area carries the highest rollback index the
+  kernel has booted at; the kernel writes it after it comes up, and the
+  stage tells the kernel in its handoff when the kernel it entered is
+  below it, so the kernel warns at the boot menu, or refuses under the
+  Hardened and Air-Gapped profiles.
