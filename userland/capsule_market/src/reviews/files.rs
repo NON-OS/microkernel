@@ -52,3 +52,7 @@ pub const MINE: File = File {
 
 pub const KEY: &[u8] = b"/nonos/marketplace/local/review.key";
 pub const KEY_SIDE: &[u8] = b"/nonos/marketplace/local/review.key.new";
+/// Where a kept key that is not 32 bytes is set aside, never written over.
+pub const KEY_ASIDE: &[u8] = b"/nonos/marketplace/local/review.key.bad";
+/// The most of a bad key file read to set it aside.
+pub const KEY_READ_MOST: usize = 4096;

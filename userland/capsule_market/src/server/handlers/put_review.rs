@@ -46,6 +46,9 @@ pub(crate) fn handle(
         return reply_status(tx, req, no);
     }
     let put = reviews.book.put(body, |listing, package| store.lists_release(listing, package));
-    let put = put.map(|()| save(&reviews.book, &PEERS));
+    // Kept this boot even when the disk refuses: the next put writes it again.
+    let put = put.map(|()| {
+        let _ = save(&reviews.book, &PEERS);
+    });
     reply_status(tx, req, status(put));
 }

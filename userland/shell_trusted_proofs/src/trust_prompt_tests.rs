@@ -56,7 +56,8 @@ fn the_toasts_say_what_happened() {
     assert_eq!(answered(b"Hello", Some(0)), b"Trusted the developer key of Hello");
     assert_eq!(answered(b"Hello", Some(-1)), b"The market did not take the key (EPERM)");
     assert_eq!(answered(b"Hello", Some(-90)), b"The market did not take the key (EMSGSIZE)");
-    assert_eq!(answered(b"Hello", Some(-5)), b"The market did not take the key (-5)");
+    assert_eq!(answered(b"Hello", Some(-5)), b"The market did not take the key (EIO)");
+    assert_eq!(answered(b"Hello", Some(-7)), b"The market did not take the key (-7)");
     assert_eq!(answered(b"Hello", None), b"The market did not take the key (no reply)");
     assert_eq!(NOT_TRUSTED, b"Not trusted");
 }

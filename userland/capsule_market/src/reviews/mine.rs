@@ -57,6 +57,14 @@ impl Mine {
         Ok(())
     }
 
+    /// Put back what was kept of `listing` before a write the disk refused.
+    pub fn put_back(&mut self, listing: &[u8], before: Option<&[u8]>) {
+        self.kept.retain(|k| k.review.listing != listing);
+        if let Some(bytes) = before {
+            let _ = self.put(bytes);
+        }
+    }
+
     /// The review written here of `listing`, if there is one.
     pub fn of(&self, listing: &[u8]) -> Option<&Kept> {
         self.kept.iter().find(|k| k.review.listing == listing)

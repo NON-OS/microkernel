@@ -27,8 +27,9 @@ use nonos_libc::slice::service::service_lookup_into;
 use nonos_market_proto::{parse_write_review, REVIEW_WRITER};
 
 use crate::clock::now_ms;
-use crate::protocol::{Request, E_INVAL, E_MSGSIZE, E_NODATA, E_STALE};
-use crate::reviews::{from_only, save, written, NotMine, NotWritten, Reviews, MINE};
+use crate::protocol::{Request, E_INVAL, E_IO, E_MSGSIZE, E_NODATA, E_STALE};
+use crate::reviews::MINE;
+use crate::reviews::{from_only, save, time_after, written, NotMine, NotWritten, Pool, Reviews};
 use crate::server::error::reply_status;
 use crate::store::Store;
 
@@ -62,16 +63,27 @@ fn write(store: &Store, reviews: &mut Reviews, body: &[u8]) -> i32 {
         return E_NODATA;
     }
     let Some(package) = store.default_package(listing) else { return E_NODATA };
+    // Nothing is written before the reviews kept here are read back.
+    if !reviews.mine.loaded() {
+        return E_STALE;
+    }
+    let before = reviews.mine.of(listing).map(|k| (k.review.written_at, k.bytes.clone()));
     let Some(kp) = reviews.key() else { return E_STALE };
-    let record = match written(kp, (listing, package), stars, text, now_ms() / 1000) {
+    let now = now_ms() / 1000;
+    if now == 0 {
+        return E_STALE;
+    }
+    let at = time_after(now, before.as_ref().map(|(was, _)| *was));
+    let record = match written(kp, (listing, package), stars, text, at) {
         Ok(r) => r,
         Err(NotWritten::NoClock) => return E_STALE,
         Err(NotWritten::Refused(_)) => return E_INVAL,
     };
     match reviews.mine.put(&record) {
+        Ok(()) if save(&reviews.mine, &MINE) => 0,
         Ok(()) => {
-            save(&reviews.mine, &MINE);
-            0
+            reviews.mine.put_back(listing, before.as_ref().map(|(_, b)| &b[..]));
+            E_IO
         }
         Err(NotMine::Full) => E_MSGSIZE,
         Err(NotMine::NotPut(_)) => E_INVAL,

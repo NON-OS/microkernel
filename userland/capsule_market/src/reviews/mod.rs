@@ -30,6 +30,7 @@ pub use book::PER_LISTING;
 pub use files::{MINE, PEERS};
 pub use keep::save;
 pub use mine::NotMine;
+pub use pool::Pool;
 pub use state::Reviews;
 pub use status::{from_only, status};
-pub use writer::{written, NotWritten};
+pub use writer::{time_after, written, NotWritten};
