@@ -15,7 +15,7 @@ Mac where the release signer signs, and only signatures leave it.
 ```mermaid
 sequenceDiagram
     participant B as Build host (public keys)
-    participant O as the Mac of Owner (release keys)
+    participant O as the Mac of Release signer (release keys)
     B->>B: build and enrol the aarch64 kernel
     B->>O: enrolled kernel ELF, attestation root, trailer
     O->>O: sign-kernel --rollback-index N

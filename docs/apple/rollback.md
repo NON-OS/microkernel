@@ -5,8 +5,8 @@ raises it to the signed rollback index of the booted kernel, and a kernel below
 it is refused (`docs/install/update.md`, the rollback floor). The Mac has
 no TPM NØNOS may use, and its one monotonic store, the Secure Enclave
 anti-replay storage, is off limits: nothing in NØNOS touches the Secure
-Enclave. This page is the threat model, the options, and the owner
-decision: options 1 and 2 together.
+Enclave. This page is the threat model, the options, and the two NØNOS uses:
+options 1 and 2 together.
 
 ## What there is to build on
 
@@ -28,9 +28,9 @@ decision: options 1 and 2 together.
 | Attacker | Can | Cannot |
 |---|---|---|
 | A. Code running as root in NØNOS | write the NONOS volume, its kernel slots and any file there | change the stage, enter 1TR |
-| B. Code running as root in the owner macOS | mount and write the NONOS volume | change the stage without the credentials of the owner in 1TR |
+| B. Code running as root in the user macOS | mount and write the NONOS volume | change the stage without the credentials of the user in 1TR |
 | C. Someone holding the machine, without the credentials | boot the startup options, replace the contents of the disk from another Mac | change the LocalPolicy |
-| D. The owner, with the credentials | everything | (a downgrade by the owner is allowed by design) |
+| D. The user, with the credentials | everything | (a downgrade by the user is allowed by design) |
 
 The floor matters against A, B and C putting back an older signed kernel
 with a known hole. Against D it is not a protection and is not meant to
@@ -40,7 +40,7 @@ be.
 
 1. **A floor compiled into the stage.** The stage refuses a kernel whose
    index is below its own constant. Raising the floor is installing a new
-   stage, which `nonos-install-mac` prepares and the owner completes in
+   stage, which `nonos-install-mac` prepares and the user completes in
    1TR. Holds against A, B and C, because the floor lives in the one
    object they cannot change. Cost: each raise is a recoveryOS trip, so
    the floor moves only at security releases, and between raises any
@@ -55,18 +55,18 @@ be.
    closed: no public interface, and NØNOS never touches the Secure
    Enclave. Not offered.
 
-## Decided: options 1 and 2
+## Options 1 and 2 together
 
 Option 1 as the guarantee, with option 2 beside it as a warning: a kernel
 below the floor of the file but at or above the stage is booted only on the
-owner word at the boot menu, and refused outright under the Hardened and
+user word at the boot menu, and refused outright under the Hardened and
 Air-Gapped profiles, as a PC without a TPM is today. A security release
 that must stop an older kernel raises the floor of the stage and ships a new
 stage; the installer `stage` step and the recoveryOS script are already
 the way to install one.
 
 What this leaves open: between floor raises, A and B can boot any signed
-kernel at or above the floor of the stage, with the owner warned at the boot
+kernel at or above the floor of the stage, with the user warned at the boot
 menu. Closing that needs storage only the stage can write, which the Mac
 does not offer NØNOS.
 

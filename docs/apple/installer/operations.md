@@ -39,9 +39,9 @@ Both run in CI as the lanes `tools/nonos-install-mac` and
 The recorded Mac models what matters to the decisions, each checked by the
 tests that use it:
 
-- The M5 of the owner as recorded (`src/tests/fixtures/m5/`): `diskutil apfs
+- An Apple M5 Mac as recorded (`src/tests/fixtures/m5/`): `diskutil apfs
   list`, `apfs listVolumeGroups`, `list` and `info /`, with UUIDs replaced
-  by stable values and the volume names of the owner replaced by generic
+  by stable values and its own volume names replaced by generic
   ones. the root of macOS is the sealed snapshot of its System volume.
 - On the M5, a volume named `NONOS-DECOY` and a user volume in macOS
   container, in no group, which no command may touch (`m5_tests.rs`); and
@@ -70,7 +70,7 @@ On the machine, in macOS:
     diskutil list -plist > disk-list.plist
     diskutil info -plist / > info-root.plist
 
-Replace every UUID with a stable value and every volume name the owner
+Replace every UUID with a stable value and every volume name the user
 chose with a generic one before the files enter the repository, then add a
 constructor beside `Recorded::m5()`.
 

@@ -1,6 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! What is left of the place of NONOS in the boot once its volume group is gone,
-//! said to the owner at uninstall. The startup picker offers the volume
+//! said to the user at uninstall. The startup picker offers the volume
 //! groups that hold a bootable system, so it stops offering NONOS when the
 //! group goes. The boot policy recoveryOS made for NONOS (its LocalPolicy,
 //! which the Secure Enclave signed, in the iSC partition preboot volume
@@ -16,7 +16,7 @@ pub fn policy_folder(group: &str) -> String {
     format!("/System/Volumes/iSCPreboot/{group}")
 }
 
-/// Tell the owner, once `group` has been removed, what became of NONOS
+/// Tell the user, once `group` has been removed, what became of NONOS
 /// picker entry and boot policy, and how to see that macOS is unchanged.
 pub fn after_removal<M: Mac>(mac: &mut M, group: &str) {
     mac.log(&format!(
