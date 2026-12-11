@@ -17,7 +17,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::mk_ipc_call;
+use nonos_libc::ipc_call;
 
 use super::header::{parse_response, write_request};
 use super::seq;
@@ -43,7 +43,7 @@ pub fn poll_segment(ip_port: u32) -> Result<IpPacket, RecvError> {
     write_request(&mut req, OP_POLL_PACKET, seq::next(), 1);
     req[IP_HDR_LEN] = IP_PROTO_TCP;
     let mut resp = vec![0u8; IP_HDR_LEN + 9 + 1500];
-    let n = mk_ipc_call(ip_port as u64, req.as_ptr(), req.len(), resp.as_mut_ptr(), resp.len());
+    let n = ipc_call(ip_port as u64, &req, &mut resp[..], 0);
     if n < 0 {
         return Err(RecvError::Send);
     }

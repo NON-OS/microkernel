@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_call;
+use nonos_libc::ipc_call;
 
 use super::header::{parse_response, write_request};
 use super::seq;
@@ -33,7 +33,7 @@ pub fn read_ipv4(ip_port: u32) -> Result<[u8; 4], ConfigError> {
     let mut req = [0u8; IP_HDR_LEN];
     write_request(&mut req, OP_GET_CONFIG, seq::next(), 0);
     let mut resp = [0u8; IP_HDR_LEN + BODY_LEN];
-    let n = mk_ipc_call(ip_port as u64, req.as_ptr(), req.len(), resp.as_mut_ptr(), resp.len());
+    let n = ipc_call(ip_port as u64, &req, &mut resp[..], 0);
     if n < 0 {
         return Err(ConfigError::Send);
     }
