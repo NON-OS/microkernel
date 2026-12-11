@@ -31,8 +31,9 @@ const TOP: u32 = 24;
 const FBCONSOLE: Option<&'static str> = option_env!("NONOS_FBCONSOLE");
 
 pub fn init_after_fb(_cursor_y: u32) {
-    LOG_Y.store(TOP, Ordering::SeqCst);
-    MIN_LOG_Y.store(TOP, Ordering::SeqCst);
+    let (band, next) = start_rows();
+    LOG_Y.store(next, Ordering::SeqCst);
+    MIN_LOG_Y.store(band, Ordering::SeqCst);
     if matches!(FBCONSOLE, Some("1")) {
         crate::sys::serial::println(b"[fbconsole] on-screen log enabled (bring-up build)");
         DISPLAY_ENABLED.store(true, Ordering::Release);
@@ -50,4 +51,15 @@ pub fn on_screen() -> bool {
 
 pub fn disable_display() {
     DISPLAY_ENABLED.store(false, Ordering::Release);
+}
+
+/// The top the log keeps and the row it starts on: under the loader lines
+/// and whatever the panel console drew there (aarch64), else the top.
+fn start_rows() -> (u32, u32) {
+    #[cfg(target_arch = "aarch64")]
+    if let Some((band, next)) = crate::arch::aarch64::boot::panel_rows::rows() {
+        let band = band.max(TOP);
+        return (band, next.max(band));
+    }
+    (TOP, TOP)
 }

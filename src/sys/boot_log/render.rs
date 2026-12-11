@@ -15,10 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `write_line`: draws a tagged boot log line on the framebuffer at the
-//! current row, scaled for the panel, clearing back to the top when the
+//! current row, scaled for the panel, moving the older half up when the
 //! screen fills.
 
-use super::draw::{draw_char, fill_rect, scale};
+use super::draw::{draw_char, fill_rect, scale, scroll_up};
 use super::state::{DISPLAY_ENABLED, LOG_Y, MIN_LOG_Y};
 use crate::kernel_core::init::framebuffer::{drawable, KernelFramebuffer};
 use core::sync::atomic::Ordering;
@@ -38,9 +38,16 @@ pub(super) fn write_line(tag: &str, msg: &str, color: u32) {
     let line_h = LINE_H * s;
     let mut y = LOG_Y.load(Ordering::Relaxed);
     if y + line_h + 4 >= fb.height {
-        let top = MIN_LOG_Y.load(Ordering::Relaxed);
-        fill_rect(fb, 0, top, fb.width, fb.height - top, 0x0000_0000);
-        y = top;
+        // Full: the older half of the log moves up and the rest is cleared,
+        // so the newest lines stay on screen and the band above is kept.
+        let top = MIN_LOG_Y.load(Ordering::Relaxed).min(y);
+        let shift = ((y - top) / 2 / line_h * line_h).max(line_h).min(y - top);
+        if shift == 0 {
+            fill_rect(fb, 0, top, fb.width, fb.height - top, 0x0000_0000);
+        } else {
+            scroll_up(fb, top, shift);
+        }
+        y -= shift;
     }
     let mut x = 24 * s;
     draw_char(fb, x, y, b'[', color);

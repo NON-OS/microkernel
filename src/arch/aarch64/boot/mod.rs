@@ -31,6 +31,7 @@ mod memory;
 pub mod multicore;
 pub(crate) mod panel;
 mod panel_draw;
+pub(crate) mod panel_rows;
 mod pci_windows;
 mod platform_windows;
 mod refuse;
