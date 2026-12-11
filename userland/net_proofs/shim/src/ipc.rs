@@ -19,6 +19,7 @@
 use std::sync::Mutex;
 
 mod req;
+pub use crate::slices::{ipc_recv_req, ipc_reply_to};
 pub use req::*;
 
 type Responder = Box<dyn FnMut(u64, &[u8]) -> Vec<u8> + Send>;
