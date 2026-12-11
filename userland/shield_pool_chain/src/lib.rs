@@ -15,10 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The depth 26 shielded pool as the chain shows it. A `Pay` log with the
-//! `pay` call that made it, and a `Transfer` log with its `settle` call, are
-//! read into the [`Event`]s the pool core scans, in chain order. Every byte
-//! string a call carries is checked against the keccak-256 its log holds, so
-//! a call that does not match its log is refused before the core sees it.
+//! `pay` call that made it, and a `Transfer` log with its `settle` or
+//! `handleOps` call, are read into the [`Event`]s the pool core scans, in
+//! chain order. Every byte string a call carries is checked against the
+//! keccak-256 its log holds, so a call that does not match its log is
+//! refused before the core sees it.
 
 mod calldata;
 mod log;

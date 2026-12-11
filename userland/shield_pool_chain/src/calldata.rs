@@ -71,3 +71,13 @@ pub(crate) fn uints_at(args: &[u8], i: usize) -> Option<Vec<u64>> {
         .map(|k| word_from(args, first.checked_add(k.checked_mul(32)?)?).and_then(|w| u64_of(&w)))
         .collect()
 }
+
+/// The elements of the dynamic array of dynamic tuples named by head word
+/// `i`: each element from its own start, where its offsets count from.
+pub(crate) fn items_at(args: &[u8], i: usize) -> Option<Vec<&[u8]>> {
+    let at = tail_at(args, i)?;
+    let len = usize::try_from(u64_of(&word_from(args, at)?)?).ok()?;
+    let first = at.checked_add(32)?;
+    let elements = args.get(first..)?;
+    (0..len).map(|k| elements.get(tail_at(elements, k)?..)).collect()
+}
