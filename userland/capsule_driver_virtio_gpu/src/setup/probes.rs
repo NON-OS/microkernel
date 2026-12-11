@@ -25,7 +25,7 @@
 //! the device, so the caller is told, and drives the device without it.
 
 use nonos_gfx_serve::Panel;
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 use nonos_virtio::common::NotifyArea;
 
 use super::{edid, probe_3d};
@@ -71,6 +71,6 @@ fn in_service(
     if !q.is_reset() {
         return Ok((q, features));
     }
-    mk_debug(RESTARTED.as_ptr(), RESTARTED.len());
+    debug_line(&RESTARTED);
     restart(&q, notify)
 }

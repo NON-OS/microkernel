@@ -13,10 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 pub fn log(msg: &[u8]) {
-    mk_debug(msg.as_ptr(), msg.len());
+    debug_line(&msg);
 }
 
 pub fn log_err(prefix: &[u8], e: &str) {
@@ -24,7 +24,7 @@ pub fn log_err(prefix: &[u8], e: &str) {
     let mut n = 0;
     push(&mut buf, &mut n, prefix);
     push(&mut buf, &mut n, e.as_bytes());
-    mk_debug(buf.as_ptr(), n);
+    debug_line(&buf[..n]);
 }
 
 pub fn log_caps(id: u32, ver: u32, size: u32) {
@@ -36,7 +36,7 @@ pub fn log_caps(id: u32, ver: u32, size: u32) {
     push_dec(&mut buf, &mut n, ver);
     push(&mut buf, &mut n, b" max=");
     push_dec(&mut buf, &mut n, size);
-    mk_debug(buf.as_ptr(), n);
+    debug_line(&buf[..n]);
 }
 
 pub(crate) fn push(buf: &mut [u8], n: &mut usize, bytes: &[u8]) {

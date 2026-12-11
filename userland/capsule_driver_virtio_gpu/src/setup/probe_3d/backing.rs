@@ -17,7 +17,7 @@ use super::ids::{PROBE_BYTES, PROBE_RESOURCE_ID};
 use crate::device::cmd::attach_backing;
 use crate::device::ControlQueue;
 use crate::state::FenceCounter;
-use nonos_libc::{mk_dma_map, DmaMapOut};
+use nonos_libc::{slice::into::dma_map_into, DmaMapOut};
 
 /// Guest pages the host reads back into. Without these the render is only
 /// provable by the acknowledgement of the host.
@@ -28,7 +28,7 @@ pub fn map(
     claim_epoch: u64,
 ) -> Result<DmaMapOut, &'static str> {
     let mut out = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
-    if mk_dma_map(device_id, claim_epoch, PROBE_BYTES, 0, &mut out) < 0 {
+    if dma_map_into(device_id, claim_epoch, PROBE_BYTES, 0, &mut out) < 0 {
         return Err("virtio-gpu: probe dma map failed");
     }
     if out.user_va == 0 || out.device_addr == 0 || out.length < PROBE_BYTES {

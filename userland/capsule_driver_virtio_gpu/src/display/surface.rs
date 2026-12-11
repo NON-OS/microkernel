@@ -19,7 +19,7 @@
 
 use nonos_gfx_wire::errno::{ENOMEM, ETIMEDOUT};
 use nonos_gfx_wire::Errno;
-use nonos_libc::{mk_dma_map, mk_dma_unmap, DmaMapOut, MK_DMA_MAP_HIGH};
+use nonos_libc::{slice::into::dma_map_into, mk_dma_unmap, DmaMapOut, MK_DMA_MAP_HIGH};
 
 use super::gpu::Gpu;
 use crate::constants::VG_FORMAT_B8G8R8A8_UNORM;
@@ -44,7 +44,7 @@ impl Gpu {
         let len = width as u64 * height as u64 * 4;
         let mut map = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
         let (dev, epoch) = self.device;
-        let mapped = mk_dma_map(dev, epoch, len.next_multiple_of(4096), MK_DMA_MAP_HIGH, &mut map);
+        let mapped = dma_map_into(dev, epoch, len.next_multiple_of(4096), MK_DMA_MAP_HIGH, &mut map);
         if mapped < 0 || map.user_va == 0 || map.device_addr == 0 {
             return Err(ENOMEM);
         }

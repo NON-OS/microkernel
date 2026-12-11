@@ -16,7 +16,7 @@
 //! The tries one stall gets, each logged, and the state they end in.
 
 use nonos_gfx_serve::Platform;
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use super::restore::attempt;
 use crate::clock::now_ms;
@@ -59,5 +59,5 @@ pub fn down<P: Platform>(driver: &mut Driver<P>, say: &[u8]) {
 }
 
 fn log(line: &[u8]) {
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(&line);
 }

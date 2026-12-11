@@ -17,7 +17,7 @@
 //! The DMA grant of the control queue: the rings and the staging page. A failure
 //! leaves the claim to the caller, which releases it; nothing is unmapped.
 
-use nonos_libc::{mk_dma_map, DmaMapOut};
+use nonos_libc::{slice::into::dma_map_into, DmaMapOut};
 use nonos_virtio::Mmio;
 
 use crate::constants::VQ_REGION_SIZE;
@@ -32,7 +32,7 @@ pub struct QueueGrant {
 pub fn map_queue(device_id: u64, claim_epoch: u64) -> Result<QueueGrant, &'static str> {
     const FAILED: &str = "virtio-gpu: queue dma failed";
     let mut out = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
-    let rc = mk_dma_map(device_id, claim_epoch, VQ_REGION_SIZE as u64, 0, &mut out);
+    let rc = dma_map_into(device_id, claim_epoch, VQ_REGION_SIZE as u64, 0, &mut out);
     let base = usize::try_from(out.user_va).map_err(|_| FAILED)?;
     if rc < 0 || base == 0 || out.length < VQ_REGION_SIZE as u64 {
         return Err(FAILED);

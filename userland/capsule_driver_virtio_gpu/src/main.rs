@@ -28,7 +28,7 @@ mod server;
 mod setup;
 mod state;
 mod virgl;
-use nonos_libc::{bring_up, heap_init, mk_exit, mk_service_register, EXIT_ABSENT, EXIT_GAVE_UP};
+use nonos_libc::{bring_up, heap_init, mk_exit, slice::service::service_register, EXIT_ABSENT, EXIT_GAVE_UP};
 
 const SERVICE_NAME: &[u8] = b"driver.virtio_gpu0";
 const SERVICE_PORT: u32 = 4226;
@@ -58,7 +58,7 @@ pub unsafe extern "C" fn _start() -> ! {
     let Ok(driver) = bring_up(SERVICE_NAME, setup::run) else {
         mk_exit(EXIT_GAVE_UP);
     };
-    if mk_service_register(SERVICE_NAME.as_ptr(), SERVICE_NAME.len(), SERVICE_PORT) < 0 {
+    if service_register(&SERVICE_NAME, SERVICE_PORT) < 0 {
         // The compositor is handed the surface only over the service, so
         // nothing holds it yet: the device is stopped and given back before
         // the capsule leaves, not left live on grants the exit frees.

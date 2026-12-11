@@ -20,7 +20,7 @@
 //! MODES, and the boot log says which it was.
 
 use nonos_gfx_serve::Panel;
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use crate::device::cmd::get_edid;
 use crate::device::cmd::get_edid::EDID_MAX_LEN;
@@ -36,6 +36,6 @@ pub fn panel(q: &ControlQueue, offered: bool) -> Panel {
         (Ok(_), 0) => b"[GPU-EDID] EDID read, no mode that fits",
         (Ok(_), _) => b"[GPU-EDID] EDID read: its modes offered",
     };
-    mk_debug(line.as_ptr(), line.len());
+    debug_line(&line);
     p
 }
