@@ -37131,6 +37131,54 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.SpaceMember.join_member",
+  "file": "NonosExtraction/SpaceJoinRefinement.lean",
+  "area": "Space",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "externals": [
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpaceMember.join_shape",
+  "file": "NonosExtraction/JoinShapeRefinement.lean",
+  "area": "Join",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "externals": [
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpaceMember.spaceIdle_of_member",
+  "file": "NonosExtraction/SpaceMemberRefinement.lean",
+  "area": "Space",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "externals": [
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.SpecCtrlBits.spec_ctrl_bits_is_what_the_part_offers",
   "file": "NonosExtraction/SpecCtrlBitsRefinement.lean",
   "area": "Spec",

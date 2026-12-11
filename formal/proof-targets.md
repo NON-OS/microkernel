@@ -157,8 +157,14 @@ theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
   `fresh_absI` (`JoinFreshRefinement.lean`) derives all of `Fresh` from
   the kernel state: no live table at the id and a space slot that is
   `NO_TABLE` or the id; `join_refines_held` is `join_refines` with
-  `hfresh` replaced by those two facts. Open: that thread create meets
-  them, with the tables staying as read from the allocation to the join.
+  `hfresh` replaced by those two facts. `SpaceListed`
+  (`SpaceMemberRefinement.lean`): every space slot other than `NO_TABLE`
+  names a group whose member list holds the thread, so a thread in no
+  member list has an idle slot (`spaceIdle_of_member`); `join_member`
+  (`SpaceJoinRefinement.lean`) proves that `member::join` keeps it. Open:
+  `leave`, `open` and `close` keeping it, and that thread create meets the
+  two facts with the tables staying as read from the allocation to the
+  join.
 - `leave` of a thread that is not the last refines `Step.threadLeave`;
   of the last, `threadLeave` then `exit` (two steps). The kernel sets the
   the space of the leaver to `NO_TABLE` where `threadLeavePost` sets it to the thread
