@@ -20,14 +20,14 @@ noncomputable section
 namespace nonos_m_security_hardening_memory_sanitization_primitives
 
 /-- [nonos_m_security_hardening_memory_sanitization_primitives::security::hardening::memory_sanitization::primitives::volatile_write_u8]:
-    Source: 'src/security/hardening/memory_sanitization/../../../../../../../../src/security/hardening/memory_sanitization/primitives.rs', lines 20:0-25:1
+    Source: 'src/security/hardening/memory_sanitization/../../../../../../../../src/security/hardening/memory_sanitization/primitives.rs', lines 22:0-27:1
     Visibility: public -/
 def security.hardening.memory_sanitization.primitives.volatile_write_u8
   (ptr : MutRawPtr Std.U8) (value : Std.U8) : Result Unit := do
   core.ptr.write_volatile ptr value
 
 /-- [nonos_m_security_hardening_memory_sanitization_primitives::security::hardening::memory_sanitization::primitives::volatile_read_u8]:
-    Source: 'src/security/hardening/memory_sanitization/../../../../../../../../src/security/hardening/memory_sanitization/primitives.rs', lines 28:0-31:1
+    Source: 'src/security/hardening/memory_sanitization/../../../../../../../../src/security/hardening/memory_sanitization/primitives.rs', lines 32:0-35:1
     Visibility: public -/
 def security.hardening.memory_sanitization.primitives.volatile_read_u8
   (ptr : ConstRawPtr Std.U8) : Result Std.U8 := do

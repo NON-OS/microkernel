@@ -33,7 +33,7 @@ axiom core.ptr.read_volatile {T : Type} : ConstRawPtr T → Result T
 axiom core.ptr.write_volatile {T : Type} : MutRawPtr T → T → Result Unit
 
 /-- [nonos_m_security_hardening_memory_sanitization_primitives::security::hardening::memory_sanitization::primitives::memory_fence]:
-    Source: 'src/security/hardening/memory_sanitization/../../../../../../../../src/security/hardening/memory_sanitization/primitives.rs', lines 34:0-41:1
+    Source: 'src/security/hardening/memory_sanitization/../../../../../../../../src/security/hardening/memory_sanitization/primitives.rs', lines 38:0-45:1
     Visibility: public -/
 axiom security.hardening.memory_sanitization.primitives.memory_fence
   : Result Unit

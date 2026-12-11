@@ -20,60 +20,60 @@ noncomputable section
 namespace nonos_m_security_local_build_rules_admit
 
 /-- [nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::CORE_EXEC]
-    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 24:0-24:34
+    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 25:0-25:34
     Visibility: public -/
 @[global_simps, irreducible]
 def security.local_build.rules_admit.CORE_EXEC : Result Std.U64 :=
   1#u64 <<< 0#i32
 
 /-- [nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::NETWORK]
-    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 25:0-25:32
+    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 26:0-26:32
     Visibility: public -/
 @[global_simps, irreducible]
 def security.local_build.rules_admit.NETWORK : Result Std.U64 :=
   1#u64 <<< 2#i32
 
 /-- [nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::IPC]
-    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 26:0-26:28
+    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 27:0-27:28
     Visibility: public -/
 @[global_simps, irreducible]
 def security.local_build.rules_admit.IPC : Result Std.U64 := 1#u64 <<< 3#i32
 
 /-- [nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::MEMORY]
-    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 27:0-27:31
+    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 28:0-28:31
     Visibility: public -/
 @[global_simps, irreducible]
 def security.local_build.rules_admit.MEMORY : Result Std.U64 := 1#u64 <<< 4#i32
 
 /-- [nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::FILE_SYSTEM]
-    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 28:0-28:36
+    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 29:0-29:36
     Visibility: public -/
 @[global_simps, irreducible]
 def security.local_build.rules_admit.FILE_SYSTEM : Result Std.U64 :=
   1#u64 <<< 6#i32
 
 /-- [nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::DEBUG]
-    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 29:0-29:30
+    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 30:0-30:30
     Visibility: public -/
 @[global_simps, irreducible]
 def security.local_build.rules_admit.DEBUG : Result Std.U64 := 1#u64 <<< 8#i32
 
 /-- [nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::LOCAL_SIGN]
-    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 30:0-30:36
+    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 31:0-31:36
     Visibility: public -/
 @[global_simps, irreducible]
 def security.local_build.rules_admit.LOCAL_SIGN : Result Std.U64 :=
   1#u64 <<< 33#i32
 
 /-- [nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::PROCESS_SPAWN]
-    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 31:0-31:39
+    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 32:0-32:39
     Visibility: public -/
 @[global_simps, irreducible]
 def security.local_build.rules_admit.PROCESS_SPAWN : Result Std.U64 :=
   1#u64 <<< 44#i32
 
 /-- [nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::LOCAL_CEILING]
-    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 38:0-38:70
+    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 39:0-39:70
     Visibility: public -/
 @[global_simps, irreducible]
 def security.local_build.rules_admit.LOCAL_CEILING : Result Std.U64 := do
@@ -86,7 +86,7 @@ def security.local_build.rules_admit.LOCAL_CEILING : Result Std.U64 := do
   ok (i4 ||| i5)
 
 /-- [nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::_]
-    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 42:0-45:2 -/
+    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 43:0-46:2 -/
 @[global_simps, irreducible]
 def security.local_build.rules_admit._ : Result Unit := do
   let i ← security.local_build.rules_admit.LOCAL_CEILING
@@ -104,7 +104,7 @@ def security.local_build.rules_admit._ : Result Unit := do
   massert (i10 = 0#u64)
 
 /-- [nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::{impl core::clone::Clone for nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::Refusal}::clone]:
-    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 48:9-48:14
+    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 49:9-49:14
     Visibility: public -/
 def security.local_build.rules_admit.Refusal.Insts.CoreCloneClone.clone
   (self : security.local_build.rules_admit.Refusal) :
@@ -113,7 +113,7 @@ def security.local_build.rules_admit.Refusal.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::{impl core::clone::Clone for nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::Refusal}]
-    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 48:9-48:14 -/
+    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 49:9-49:14 -/
 @[reducible]
 def security.local_build.rules_admit.Refusal.Insts.CoreCloneClone :
   core.clone.Clone security.local_build.rules_admit.Refusal := {
@@ -121,7 +121,7 @@ def security.local_build.rules_admit.Refusal.Insts.CoreCloneClone :
 }
 
 /-- Trait implementation: [nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::{impl core::marker::Copy for nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::Refusal}]
-    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 48:16-48:20 -/
+    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 49:16-49:20 -/
 @[reducible]
 def security.local_build.rules_admit.Refusal.Insts.CoreMarkerCopy :
   core.marker.Copy security.local_build.rules_admit.Refusal := {
@@ -129,7 +129,7 @@ def security.local_build.rules_admit.Refusal.Insts.CoreMarkerCopy :
 }
 
 /-- Trait implementation: [nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::{impl core::marker::StructuralPartialEq for nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::Refusal}]
-    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 48:22-48:31 -/
+    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 49:22-49:31 -/
 @[reducible]
 def
   security.local_build.rules_admit.Refusal.Insts.CoreMarkerStructuralPartialEq
@@ -138,7 +138,7 @@ def
 }
 
 /-- [nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::{impl core::cmp::PartialEq<nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::Refusal> for nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::Refusal}::eq]:
-    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 48:22-48:31
+    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 49:22-49:31
     Visibility: public -/
 def security.local_build.rules_admit.Refusal.Insts.CoreCmpPartialEqRefusal.eq
   (self : security.local_build.rules_admit.Refusal)
@@ -150,7 +150,7 @@ def security.local_build.rules_admit.Refusal.Insts.CoreCmpPartialEqRefusal.eq
   ok (self1 = other1)
 
 /-- Trait implementation: [nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::{impl core::cmp::PartialEq<nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::Refusal> for nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::Refusal}]
-    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 48:22-48:31 -/
+    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 49:22-49:31 -/
 @[reducible]
 def security.local_build.rules_admit.Refusal.Insts.CoreCmpPartialEqRefusal :
   core.cmp.PartialEq security.local_build.rules_admit.Refusal
@@ -160,7 +160,7 @@ def security.local_build.rules_admit.Refusal.Insts.CoreCmpPartialEqRefusal :
 }
 
 /-- [nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::{impl core::cmp::Eq for nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::Refusal}::assert_fields_are_eq]:
-    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 48:33-48:35
+    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 49:33-49:35
     Visibility: public -/
 def
   security.local_build.rules_admit.Refusal.Insts.CoreCmpEq.assert_fields_are_eq
@@ -168,7 +168,7 @@ def
   ok ()
 
 /-- Trait implementation: [nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::{impl core::cmp::Eq for nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::Refusal}]
-    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 48:33-48:35 -/
+    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 49:33-49:35 -/
 @[reducible]
 def security.local_build.rules_admit.Refusal.Insts.CoreCmpEq : core.cmp.Eq
   security.local_build.rules_admit.Refusal := {
@@ -179,7 +179,7 @@ def security.local_build.rules_admit.Refusal.Insts.CoreCmpEq : core.cmp.Eq
 }
 
 /-- [nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::{impl core::fmt::Debug for nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::Refusal}::fmt]:
-    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 48:37-48:42
+    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 49:37-49:42
     Visibility: public -/
 def security.local_build.rules_admit.Refusal.Insts.CoreFmtDebug.fmt
   (self : security.local_build.rules_admit.Refusal) (f : core.fmt.Formatter) :
@@ -196,7 +196,7 @@ def security.local_build.rules_admit.Refusal.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter.write_str f (toStr "BeyondCaller")
 
 /-- Trait implementation: [nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::{impl core::fmt::Debug for nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::Refusal}]
-    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 48:37-48:42 -/
+    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 49:37-49:42 -/
 @[reducible]
 def security.local_build.rules_admit.Refusal.Insts.CoreFmtDebug :
   core.fmt.Debug security.local_build.rules_admit.Refusal := {
@@ -204,7 +204,7 @@ def security.local_build.rules_admit.Refusal.Insts.CoreFmtDebug :
 }
 
 /-- [nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::local_admit]:
-    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 63:0-77:1
+    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 64:0-78:1
     Visibility: public -/
 def security.local_build.rules_admit.local_admit
   (local_build : Bool) (requested : Std.U64) (caller_caps : Std.U64) :
@@ -239,7 +239,7 @@ def security.local_build.rules_admit.local_admit
       security.local_build.rules_admit.Refusal.NotLocalBuild)
 
 /-- [nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::may_read_root]:
-    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 83:0-85:1
+    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 84:0-86:1
     Visibility: public -/
 def security.local_build.rules_admit.may_read_root
   (caller : Std.U32) (target : Std.U32) (file_service : Option Std.U32) :
