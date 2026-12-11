@@ -20,7 +20,7 @@
 
 mod common;
 
-use city_agora::{Agora, Note, Outcome, Own};
+use city_agora::{Agora, Note, Outcome, Own, PEERS_MAX};
 use common::{address, city_log, run};
 
 #[test]
@@ -111,4 +111,18 @@ fn a_long_name_is_cut_at_a_character_and_still_greets() {
         }
         other => panic!("a hello, not {other:?}"),
     }
+}
+
+#[test]
+fn a_full_agora_forgets_the_peer_heard_from_longest_ago() {
+    let mut a = Agora::new("a");
+    for n in 0..PEERS_MAX as u8 {
+        a.meet(address(n), u64::from(n) * 10);
+    }
+    a.meet(address(0), 500);
+    a.meet(address(100), 600);
+    assert_eq!(a.peers.len(), PEERS_MAX);
+    assert!(a.peers.iter().all(|p| p.address != address(1)), "peer 1 was heard from longest ago");
+    assert!(a.peers.iter().any(|p| p.address == address(0)), "peer 0 spoke again since");
+    assert!(a.peers.iter().any(|p| p.address == address(100)));
 }

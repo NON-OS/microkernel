@@ -75,10 +75,10 @@ impl Agora {
         let at = match self.peers.iter().position(|p| p.address == address) {
             Some(at) => at,
             None => {
-                if self.peers.len() == PEERS_MAX {
-                    let oldest =
-                        (0..self.peers.len()).min_by_key(|i| self.peers[*i].heard_ms).unwrap_or(0);
-                    self.peers.remove(oldest);
+                let full = self.peers.len() == PEERS_MAX;
+                let oldest = self.peers.iter().enumerate().min_by_key(|(_, p)| p.heard_ms);
+                if let Some((at, _)) = oldest.filter(|_| full) {
+                    self.peers.remove(at);
                 }
                 let blank = Peer {
                     address,
