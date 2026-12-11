@@ -16,7 +16,8 @@
 
 //! nonos.prove.fetch ops and their bodies, all little-endian, in
 //! the same header under "NPFT". One transfer at a time: another is EBUSY.
-//! PUT answers app.store only; GET and STATUS app.store and market.index.
+//! PUT answers app.store only; GET and STATUS app.store and market.index;
+//! RECEIPT (receipt.rs) anyone, carried only once the person approves it.
 //!
 //!   1 PUT     listing_id[32] | total u32 | offset u32 | chunk   -> anchor[32] on the last
 //!   2 GET     listing_id[32] | anchor[32] | offset u32          -> container[offset..]

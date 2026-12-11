@@ -28,6 +28,11 @@ pub const ANCHOR: i32 = -1204;
 pub const NOT_CONTAINER: i32 = -1205;
 /// The relay did not answer within the budgets, or refused.
 pub const RELAY: i32 = -1206;
+/// The person has not approved the digest of this receipt on the console
+/// (MkSendConsentTake refused it): nothing was sent.
+pub const NOT_APPROVED: i32 = -1207;
+/// The bytes of the RECEIPT are not a sealed hardware receipt (hwreport_seal).
+pub const NOT_RECEIPT: i32 = -1208;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 #[repr(u8)]

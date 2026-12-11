@@ -16,8 +16,11 @@
 
 mod bodies;
 mod ops;
+mod receipt;
 mod status;
 
 pub use bodies::{anchor_of_body, get_body, get_of, put_bodies};
 pub use ops::{Put, CHUNK_MAX, FETCH_MAGIC, GET, GET_BODY, PUT, PUT_HEAD, STATUS};
-pub use status::{status_body, Stage, ANCHOR, NOT_CONTAINER, NO_RELAY, PENDING, RELAY, ROUTE};
+pub use receipt::{receipt_bodies, Chunk, RECEIPT, RECEIPT_HEAD, RECEIPT_MAX};
+pub use status::{status_body, Stage, ANCHOR, NOT_APPROVED, NOT_CONTAINER, NOT_RECEIPT, NO_RELAY};
+pub use status::{PENDING, RELAY, ROUTE};

@@ -28,6 +28,7 @@ mod delivery_verify_tests;
 mod device_tests;
 mod fetch_desk_tests;
 mod fetch_put_tests;
+mod fetch_receipt_wire_tests;
 mod fetch_refusal_tests;
 mod fetch_relay_tests;
 mod fetch_reply_tests;
