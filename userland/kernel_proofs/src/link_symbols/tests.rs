@@ -75,3 +75,19 @@ fn an_arch_file_needs_only_its_own_script_or_its_own_label() {
     std::fs::write(root.join("src/arch/aarch64/vec.S"), ".global __v\n__v:\n").expect("asm");
     assert!(undefined(&root).is_empty());
 }
+
+#[test]
+fn a_link_name_is_the_name_checked_and_a_macro_built_one_is_the_links() {
+    let root = tree("named", "memory/named.rs", "x");
+    let named = "extern \"C\" {\n    #[link_name = \"__a\"]\n    static X: u8;\n    #[link_name = \"__gone\"]\n    static Y: u8;\n}\n";
+    std::fs::write(root.join("src/memory/named.rs"), named).expect("src");
+    assert_eq!(
+        undefined(&root).len(),
+        3,
+        "__gone on each arch, and X is __a: {:?}",
+        undefined(&root)
+    );
+    let built = "extern \"C\" {\n    #[link_name = concat!(\"__p_\", $stem, \"_start\")]\n    static START: u8;\n}\n";
+    std::fs::write(root.join("src/memory/named.rs"), built).expect("src");
+    assert!(undefined(&root).is_empty(), "{:?}", undefined(&root));
+}

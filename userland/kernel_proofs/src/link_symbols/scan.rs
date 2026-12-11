@@ -24,23 +24,42 @@ use std::path::{Path, PathBuf};
 const SCRIPTS: [(&str, &str); 3] =
     [("x86_64", "linker.ld"), ("aarch64", "linker_aarch64.ld"), ("riscv64", "linker_riscv64.ld")];
 
-/// Every (file, name) declared as a static inside an `extern "C"` block.
+/// Every (file, name) declared as a static inside an `extern "C"` block, by
+/// its `#[link_name]` when it has one. A link name a macro builds from its
+/// arguments (capsule_linkthose of !, per capsule piece) is no script to define:
+/// the piece objects define it, and a missing one fails the link itself.
 pub(super) fn declared(src: &Path) -> Vec<(PathBuf, String)> {
     let mut out = Vec::new();
     for path in files(src, "rs") {
         let text = std::fs::read_to_string(&path).expect("readable");
         for block in text.split("extern \"C\" {").skip(1) {
             let body = &block[..block.find('}').unwrap_or(block.len())];
+            let mut link_name = None;
             for line in body.lines().map(str::trim) {
+                if let Some(attr) = line.strip_prefix("#[link_name") {
+                    link_name = Some(attr.to_string());
+                    continue;
+                }
                 let rest = line.strip_prefix("pub ").unwrap_or(line);
                 if let Some(decl) = rest.strip_prefix("static ") {
-                    let name = decl.trim_start_matches("mut ").split(':').next().unwrap_or("");
-                    out.push((path.clone(), name.trim().to_string()));
+                    let own = decl.trim_start_matches("mut ").split(':').next().unwrap_or("");
+                    match link_name.take().as_deref().map(literal) {
+                        None => out.push((path.clone(), own.trim().to_string())),
+                        Some(Some(name)) => out.push((path.clone(), name)),
+                        Some(None) => {}
+                    }
                 }
             }
         }
     }
     out
+}
+
+/// The name a `#[link_name = "..."]` gives, or None for one built by a macro.
+fn literal(attr: &str) -> Option<String> {
+    let value = attr.split_once('=')?.1.trim().trim_end_matches(']').trim();
+    let name = value.strip_prefix('"')?.strip_suffix('"')?;
+    (!name.contains('"')).then(|| name.to_string())
 }
 
 /// The architectures a file links into: its own, or all three.
