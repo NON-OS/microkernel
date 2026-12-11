@@ -23,11 +23,11 @@ extern crate alloc;
 use alloc::vec::Vec;
 
 use super::records::RECORDS;
-use super::table_rule::{take_where, Import};
+use super::table_rule::{for_attach, for_device, for_pid, take_where, Import};
 
 /// `pid` lets its attach of `handle` go: under the gate of the registry.
 pub fn drop_for_attach(pid: u32, handle: u64) {
-    let gone = take_where(&mut RECORDS.lock(), |i| i.pid == pid && i.handle == handle);
+    let gone = take_where(&mut RECORDS.lock(), |i| for_attach(i, pid, handle));
     take_all(gone);
 }
 
@@ -39,13 +39,13 @@ pub fn drop_for_handle(handle: u64) {
 
 /// `device_id`, held by `pid`, is released or revoked.
 pub(in crate::hardware::broker) fn drop_for_device(pid: u32, device_id: u64) {
-    let gone = take_where(&mut RECORDS.lock(), |i| i.pid == pid && i.device_id == device_id);
+    let gone = take_where(&mut RECORDS.lock(), |i| for_device(i, pid, device_id));
     take_all(gone);
 }
 
-/// The holder `pid` exits.
+/// The holder `pid` exits, as a device holder or a lender.
 pub fn drop_for_pid(pid: u32) {
-    let gone = take_where(&mut RECORDS.lock(), |i| i.pid == pid);
+    let gone = take_where(&mut RECORDS.lock(), |i| for_pid(i, pid));
     take_all(gone);
 }
 

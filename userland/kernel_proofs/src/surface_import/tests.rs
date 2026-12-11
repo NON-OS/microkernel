@@ -23,7 +23,9 @@ use super::model::Domain;
 use super::quarantine_rule::{add, meets};
 use super::rule::{admit, admit_surface, Facts, ImportError, DEVICE_WRITES, MAX_IMPORTS};
 use super::runs::{map_runs, runs, Mapped, Space, Step, PAGE};
-use super::table_rule::{held_by, take_one, take_where, Import, UnimportError};
+use super::table_rule::{
+    for_attach, for_device, for_pid, held_by, take_one, take_where, Import, UnimportError,
+};
 
 const IOVA: u64 = 0x10_0000;
 
@@ -39,7 +41,18 @@ fn frames() -> Vec<u64> {
 fn import(id: u64, pid: u32, device_id: u64, handle: u64) -> Import {
     let r = runs(frames().into_iter());
     let length = frames().len() as u64 * PAGE;
-    Import { id, pid, device_id, epoch: 1, handle, iova: IOVA + id * 0x10_0000, length, runs: r }
+    Import {
+        id,
+        pid,
+        lender: pid,
+        device_writes: false,
+        device_id,
+        epoch: 1,
+        handle,
+        iova: IOVA + id * 0x10_0000,
+        length,
+        runs: r,
+    }
 }
 
 #[test]
@@ -105,7 +118,8 @@ fn an_unconfirmed_map_is_taken_back_or_stranded() {
     let mut d = Domain { fail_map: Some((1, Step::Uncommitted)), ..Domain::default() };
     assert_eq!(map_runs(&mut d, IOVA, &r), Mapped::Undone);
     assert!(d.pages.is_empty() && d.cached.is_empty());
-    let mut stuck = Domain { fail_map: Some((1, Step::Uncommitted)), stuck: true, ..Domain::default() };
+    let mut stuck =
+        Domain { fail_map: Some((1, Step::Uncommitted)), stuck: true, ..Domain::default() };
     assert_eq!(map_runs(&mut stuck, IOVA, &r), Mapped::Stranded);
     let mut stranded = Domain { fail_map: Some((0, Step::Stranded)), ..Domain::default() };
     assert_eq!(map_runs(&mut stranded, IOVA, &r), Mapped::Stranded);
@@ -153,11 +167,11 @@ fn exit_device_release_and_attach_release_each_drain_their_own() {
         import(4, 9, 40, 0x11),
     ];
     assert_eq!(held_by(&list, 7), 3);
-    let attach = take_where(&mut list, |i| i.pid == 7 && i.handle == 0x12);
+    let attach = take_where(&mut list, |i| for_attach(i, 7, 0x12));
     assert_eq!(attach.iter().map(|i| i.id).collect::<Vec<_>>(), [2]);
-    let device = take_where(&mut list, |i| i.pid == 7 && i.device_id == 41);
+    let device = take_where(&mut list, |i| for_device(i, 7, 41));
     assert_eq!(device.iter().map(|i| i.id).collect::<Vec<_>>(), [3]);
-    let exit = take_where(&mut list, |i| i.pid == 7);
+    let exit = take_where(&mut list, |i| for_pid(i, 7));
     assert_eq!(exit.iter().map(|i| i.id).collect::<Vec<_>>(), [1]);
     assert_eq!(list.iter().map(|i| i.id).collect::<Vec<_>>(), [4], "another holder's stays");
 }
@@ -169,7 +183,7 @@ fn an_exit_leaves_nothing_in_the_domain() {
     for i in &list {
         assert_eq!(map_runs(&mut d, i.iova, &i.runs), Mapped::All);
     }
-    for i in take_where(&mut list, |i| i.pid == 7) {
+    for i in take_where(&mut list, |i| for_pid(i, 7)) {
         assert!(d.unmap(i.iova, i.length));
     }
     assert!(d.pages.is_empty() && d.cached.is_empty());

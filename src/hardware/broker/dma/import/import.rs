@@ -55,6 +55,8 @@ pub fn import_surface(
         let record = Import {
             id,
             pid,
+            lender: pid,
+            device_writes: false,
             device_id,
             epoch: claim_epoch,
             handle,

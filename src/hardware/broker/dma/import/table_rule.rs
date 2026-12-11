@@ -24,8 +24,15 @@ use alloc::vec::Vec;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Import {
     pub id: u64,
-    /// The holder (thread group) that imported it.
+    /// The holder (thread group) of the device, in whose domain the
+    /// frames sit.
     pub pid: u32,
+    /// The holder that keeps the surface attached: the importer of a
+    /// scanout, the same as `pid`; the reader of a block lend, which the
+    /// kernel lends to the driver of the drive for one call.
+    pub lender: u32,
+    /// The device writes the frames (a block lend) rather than reads them.
+    pub device_writes: bool,
     pub device_id: u64,
     pub epoch: u64,
     pub handle: u64,
@@ -41,8 +48,26 @@ pub enum UnimportError {
     NotHolder,
 }
 
+/// The scanout imports `pid` holds: a block lend in flight takes no slot
+/// of those of a display.
 pub(crate) fn held_by(list: &[Import], pid: u32) -> usize {
-    list.iter().filter(|i| i.pid == pid).count()
+    list.iter().filter(|i| i.pid == pid && !i.device_writes).count()
+}
+
+/// Taken out when `pid` lets its attach of `handle` go: every import of
+/// the frames it lent, whichever device holds them.
+pub(crate) fn for_attach(i: &Import, pid: u32, handle: u64) -> bool {
+    i.lender == pid && i.handle == handle
+}
+
+/// Taken out when `pid` releases or loses `device_id`.
+pub(crate) fn for_device(i: &Import, pid: u32, device_id: u64) -> bool {
+    i.pid == pid && i.device_id == device_id
+}
+
+/// Taken out when `pid` exits: what it holds and what it lent.
+pub(crate) fn for_pid(i: &Import, pid: u32) -> bool {
+    i.pid == pid || i.lender == pid
 }
 
 /// The import of the holder `id`, out of the list.

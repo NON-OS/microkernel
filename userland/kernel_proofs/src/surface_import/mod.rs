@@ -17,17 +17,20 @@
 //! A surface lent to a display device for direct scanout
 //! (src/hardware/broker/dma/import): what an import is refused for, the map
 //! of its runs into a domain read only and its undo, the drains that take it
-//! out, and the frame quarantine an unconfirmed unmap leaves.
+//! out, and the frame quarantine an unconfirmed unmap leaves; and the block
+//! lend beside it, which a drive writes for one call.
 
+#[path = "../../../../src/memory/phys/quarantine_rule.rs"]
+pub mod quarantine_rule;
 #[path = "../../../../src/hardware/broker/dma/import/rule.rs"]
 pub mod rule;
 #[path = "../../../../src/hardware/broker/dma/import/runs.rs"]
 pub mod runs;
 #[path = "../../../../src/hardware/broker/dma/import/table_rule.rs"]
 pub mod table_rule;
-#[path = "../../../../src/memory/phys/quarantine_rule.rs"]
-pub mod quarantine_rule;
 
+#[cfg(test)]
+mod lend_tests;
 #[cfg(test)]
 mod model;
 #[cfg(test)]
