@@ -161,5 +161,5 @@ fn the_wire_numbers_agree_on_both_sides() {
         "the router's IDLE_BLANK is the compositor's"
     );
     let handler = include_str!("../../compositor/src/server/handlers/idle_blank.rs");
-    assert!(handler.contains("router_pid() != Some(sender)"), "only the router may blank");
+    assert!(handler.contains("if !admits(sender, router_pid()) {"), "only the router may blank");
 }
