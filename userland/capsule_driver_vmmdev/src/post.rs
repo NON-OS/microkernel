@@ -18,7 +18,7 @@
 //! from the PS/2 mouse, which the host keeps feeding them; a click lands at
 //! the position posted here.
 
-use nonos_libc::{mk_input_event_post, InputEvent, INPUT_KIND_POINTER_ABS};
+use nonos_libc::{slice::surface::input_event_post, InputEvent, INPUT_KIND_POINTER_ABS};
 
 /// False when the ring refused it; the next event carries the position anew.
 pub fn post_position(at: (i32, i32)) -> bool {
@@ -32,5 +32,5 @@ pub fn post_position(at: (i32, i32)) -> bool {
         delta_y: 0,
         timestamp_ns: 0,
     };
-    mk_input_event_post(&ev) >= 0
+    input_event_post(&ev) >= 0
 }
