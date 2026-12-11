@@ -19,7 +19,7 @@
 //! both ways, and the record the kernel writes for them with its own encoders.
 
 use nonos_attest_path::{
-    boot_context, digest_to_bytes, encode_v4, leaf, pad_leaf, Kind, Poseidon, Tree,
+    boot_context, digest_to_bytes, encode_v5, leaf_at, pad_leaf, Kind, Poseidon, Tree,
 };
 use nonos_boot_measure::gate::{BOOT_EPOCH, DEPTH};
 
@@ -28,8 +28,8 @@ use crate::kernel_slots::slot::slot;
 
 pub const LOADER: [u8; 32] = [0x4C; 32];
 pub const KERNEL: [u8; 32] = [0x4B; 32];
-const LOADER_AT: usize = 5;
-const KERNEL_AT: usize = 154;
+const LOADER_AT: u8 = 5;
+const KERNEL_AT: u8 = 154;
 
 pub struct Release {
     pub record: [u8; RECORD_LEN],
@@ -37,26 +37,26 @@ pub struct Release {
     pub kernel_root: [u8; 32],
 }
 
-fn tree(kind: Kind, measured: &[u8; 32], at: usize) -> ([u8; 32], Tree) {
+fn tree(kind: Kind, measured: &[u8; 32], at: u8) -> ([u8; 32], Tree) {
     let h = Poseidon::new();
     let mut leaves: Vec<_> = (0..1u32 << DEPTH).map(|i| pad_leaf(&h, &[0x5a; 32], i)).collect();
-    leaves[at] = leaf(&h, kind, &boot_context(measured, BOOT_EPOCH)).expect("leaf");
+    leaves[usize::from(at)] =
+        leaf_at(&h, kind, &boot_context(measured, BOOT_EPOCH), at).expect("leaf");
     let tree = Tree::commit(&h, &leaves, DEPTH).expect("tree");
     (digest_to_bytes(&tree.root().expect("root")), tree)
-}
-
-/// The v4 trailer of slot `at`; the proof is a stand-in, as the slot is read
-/// from the path alone.
-fn trailer(t: &Tree, kind: Kind, at: usize) -> Vec<u8> {
-    encode_v4(kind, &t.trailer(at).expect("path"), &[0xAB; 96]).expect("v4")
 }
 
 pub fn release() -> Release {
     let (boot_root, bt) = tree(Kind::Bootloader, &LOADER, LOADER_AT);
     let (kernel_root, kt) = tree(Kind::Kernel, &KERNEL, KERNEL_AT);
-    let b = slot(Kind::Bootloader, &LOADER, &trailer(&bt, Kind::Bootloader, LOADER_AT));
-    let k = slot(Kind::Kernel, &KERNEL, &trailer(&kt, Kind::Kernel, KERNEL_AT));
+    let b =
+        slot(Kind::Bootloader, &LOADER, &encode_v5(&bt, LOADER_AT).expect("native loader path"));
+    let k = slot(Kind::Kernel, &KERNEL, &encode_v5(&kt, KERNEL_AT).expect("native kernel path"));
     let (b, k) = (b.expect("loader slot"), k.expect("kernel slot"));
-    assert_eq!((b.root, k.root), (boot_root, kernel_root), "the kernel's roots are the trees'");
+    assert_eq!(
+        (b.root, k.root),
+        (boot_root, kernel_root),
+        "the exported roots match the enrolled roots"
+    );
     Release { record: encode(&b, &k), boot_root, kernel_root }
 }

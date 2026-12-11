@@ -24,4 +24,4 @@ mod path;
 
 #[cfg(any(feature = "alloc", test))]
 pub use encode::encode_v5;
-pub use path::{leaf_at, slot_of, verify_v5, DEPTH_V5, LEN_V5, MAGIC_V5};
+pub use path::{leaf_at, root_of_v5, slot_of, verify_v5, DEPTH_V5, LEN_V5, MAGIC_V5};

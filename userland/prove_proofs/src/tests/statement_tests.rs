@@ -39,8 +39,8 @@ fn the_statement_is_the_one_its_parts_give() {
     let slots = parse_boot_slots(&d.record).expect("record");
     assert_eq!(w.bootloader.digest, slots.bootloader.digest);
     assert_eq!(w.kernel.digest, slots.kernel.digest);
-    assert_eq!(w.bootloader.path.right.len(), 8);
-    assert!(w.kernel.path.right.iter().any(|&r| r) && w.kernel.path.right.iter().any(|&r| !r));
+    assert_eq!(w.bootloader.path.slot(), Some(5));
+    assert_eq!(w.kernel.path.slot(), Some(154));
 }
 
 /// Another verifier is another scope, and the same device has another tag in
@@ -70,4 +70,13 @@ fn wipe_leaves_nothing_of_the_witness() {
         assert!(slot.path.right.iter().all(|r| !r));
     }
     assert!(w.device.siblings.iter().all(|s| *s == zero) && w.device.right.iter().all(|r| !r));
+}
+
+#[test]
+fn the_device_witness_requires_native_paths() {
+    let mut d = device();
+    for offset in [8 + 112, 8 + 380 + 112] {
+        d.record[offset..offset + 8].copy_from_slice(b"NZKPATH1");
+    }
+    assert!(matches!(d.assemble(), Err(crate::assemble::error::Refusal::Slots)));
 }

@@ -28,6 +28,22 @@ pub struct Path {
     pub right: Vec<bool>,
 }
 
+impl Path {
+    /// Return the enrolment slot, or refuse a path with unequal lengths or
+    /// more than eight levels. The direction at each level sets one slot bit.
+    pub fn slot(&self) -> Option<u8> {
+        if self.right.len() != self.siblings.len() || self.right.len() > u8::BITS as usize {
+            return None;
+        }
+        let slot = self
+            .right
+            .iter()
+            .enumerate()
+            .fold(0, |slot, (level, &right)| slot | (u8::from(right) << level));
+        Some(slot)
+    }
+}
+
 /// An enrolled slot: its context digest and its path.
 #[derive(Clone, Debug)]
 pub struct Slot {

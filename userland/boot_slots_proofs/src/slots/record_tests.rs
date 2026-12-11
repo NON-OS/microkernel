@@ -72,3 +72,32 @@ fn slots_out_of_order_or_another_length_are_refused() {
     assert_eq!(parse_boot_slots(&r[..RECORD_LEN - 1]), None);
     assert_eq!(parse_boot_slots(&[&r[..], &[0]].concat()), None);
 }
+
+#[test]
+fn native_boot_slots_keep_their_roots_and_exact_slot_bytes() {
+    use nonos_attest_path::{
+        boot_context, digest_to_bytes, encode_v5, leaf_at, pad_leaf, Poseidon, Tree,
+    };
+
+    let native = |kind, locator: u8| {
+        let measurement = [7; 32];
+        let h = Poseidon::new();
+        let mut leaves: Vec<_> = (0..256).map(|i| pad_leaf(&h, &[4; 32], i)).collect();
+        let context = boot_context(&measurement, 1);
+        leaves[usize::from(locator)] = leaf_at(&h, kind, &context, locator).expect("native leaf");
+        let tree = Tree::commit(&h, &leaves, 8).expect("tree");
+        let path = encode_v5(&tree, locator).expect("native path");
+        let exported = slot(kind, &measurement, &path).expect("exported path");
+        assert_eq!(exported.root, digest_to_bytes(&tree.root().expect("root")));
+        exported
+    };
+
+    let loader = native(Kind::Bootloader, 5);
+    let kernel = native(Kind::Kernel, 154);
+    let bytes = encode(&loader, &kernel);
+    let read = parse_boot_slots(&bytes).expect("native record");
+    same(&loader, &read.bootloader);
+    same(&kernel, &read.kernel);
+    assert_eq!(read.bootloader.native_slot(), Some(5));
+    assert_eq!(read.kernel.native_slot(), Some(154));
+}

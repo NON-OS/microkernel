@@ -46,11 +46,11 @@
     "starks": {
       "flake": false,
       "locked": {
-        "lastModified": 1796656588,
-        "narHash": "sha256-tEK5fJD5I9Yjdhu/7BeawM6wdaw1HlsgzkUP2Psieco=",
+        "lastModified": 1796667162,
+        "narHash": "sha256-/6Q9TI8DKnI0ykMQFF8y5XbQKrmh4kiPNA16WXvEuZ0=",
         "owner": "NON-OS",
         "repo": "STARKs",
-        "rev": "02e2f90bc3bcc190d932235b456a9011d401461e",
+        "rev": "c97dd0ece0ae363f522672cfffbece8b001b73af",
         "type": "github"
       },
       "original": {

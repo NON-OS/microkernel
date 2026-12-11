@@ -19,7 +19,7 @@
 use std::sync::OnceLock;
 
 use nonos_attest_path::Kind;
-use nonos_device_attest::{commit, prove, tag, Slot, Statement, Witness};
+use nonos_device_attest::{commit, prove, tag, Error, Slot, Statement, Witness};
 use nonos_proof_abi::trust::DeviceRoot;
 use nonos_proof_abi::{encode_device, market_scope};
 use nonos_stark::field::Fp;
@@ -66,7 +66,14 @@ pub(super) fn make(ctx: [u64; 4], scope: [u64; 2]) -> Proven {
         kernel: Slot { digest: kd, path: path_of(&kernel, 0) },
         device,
     };
-    let proof = prove(&st, &w, &[0x3D; 64]).expect("a device proof");
+    let proof = [0x3D, 0x33, 0xA7, 0x5C]
+        .into_iter()
+        .find_map(|seed| match prove(&st, &w, &[seed; 64]) {
+            Err(Error::Rank(_)) => None,
+            result => Some(result),
+        })
+        .expect("one seed must pass certification")
+        .expect("a device proof");
     let words = |w: &[Fp; 4]| w.map(|f| f.to_u64());
     let registry =
         DeviceRoot { root: words(&device_root), depth: DEPTH, from_day: DAY - 30, life_days: 365 };

@@ -29,7 +29,7 @@
 use crate::leaf::{context_digest, Kind, LEAF_DOMAIN};
 use crate::params::{Digest, RATE, WIDTH};
 use crate::poseidon::Poseidon;
-use crate::trailer::bytes_to_digest;
+use crate::trailer::{bytes_to_digest, digest_to_bytes};
 use crate::Fp;
 
 pub const MAGIC_V5: [u8; 8] = *b"NZKPATH2";
@@ -78,21 +78,30 @@ pub fn slot_of(trailer: &[u8]) -> Option<u8> {
  */
 #[must_use = "an image must not run unless its path folds to the root"]
 pub fn verify_v5(root: &[u8; 32], kind: Kind, ctx: &[u8], trailer: &[u8]) -> bool {
-    if *root == [0u8; 32] || kind == Kind::Pad {
+    let root_bytes = blake3::Hash::from_bytes(*root);
+    if root_bytes == [0u8; 32] {
         return false;
     }
-    let (Some(want), Some(slot)) = (bytes_to_digest(root), slot_of(trailer)) else {
-        return false;
-    };
+    bytes_to_digest(root).is_some()
+        && root_of_v5(kind, ctx, trailer).is_some_and(|folded| root_bytes == folded)
+}
+
+/// Fold a native path to a root. Refuse padding, malformed bytes or a context
+/// without a leaf. The caller must match the root against its trust anchor.
+pub fn root_of_v5(kind: Kind, ctx: &[u8], trailer: &[u8]) -> Option<[u8; 32]> {
+    if kind == Kind::Pad {
+        return None;
+    }
+    let slot = slot_of(trailer)?;
     let h = Poseidon::new();
-    let Some(mut node) = leaf_at(&h, kind, ctx, slot) else {
-        return false;
-    };
+    let mut node = leaf_at(&h, kind, ctx, slot)?;
     for k in 0..DEPTH_V5 {
-        let Some(sib) = trailer.get(9 + k * 32..9 + k * 32 + 32).and_then(bytes_to_digest) else {
-            return false;
+        let sibling = bytes_to_digest(trailer.get(9 + k * 32..9 + k * 32 + 32)?)?;
+        node = if (slot >> k) & 1 == 1 {
+            h.compress(&sibling, &node)
+        } else {
+            h.compress(&node, &sibling)
         };
-        node = if (slot >> k) & 1 == 1 { h.compress(&sib, &node) } else { h.compress(&node, &sib) };
     }
-    node == want
+    Some(digest_to_bytes(&node))
 }

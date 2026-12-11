@@ -34,13 +34,15 @@ pub fn words_of(d: &[u8; 32]) -> [Fp; RATE] {
     out
 }
 
-/// The leaf of a slot from its context digest: `nonos_attest_path::leaf_of`,
-/// written as the one compression the circuit walks first.
-pub fn leaf(kind: u64, d: &[u8; 32]) -> [Fp; RATE] {
+/// A leaf from its context digest at its slot: `nonos_attest_path::leaf_at`,
+/// `[NONOSLV3, d0, d1, d2, d3, kind, slot + 1, 0]`, written as the one
+/// compression the circuit walks first. The nonzero slot word separates this
+/// input layout from the previous slot-free layout.
+pub fn leaf(kind: u64, d: &[u8; 32], slot: u8) -> [Fp; RATE] {
     let w = words_of(d);
     hasher().compress(
         &[Fp::from_u64(LEAF_DOMAIN), w[0], w[1], w[2]],
-        &[w[3], Fp::from_u64(kind), Fp::ZERO, Fp::ZERO],
+        &[w[3], Fp::from_u64(kind), Fp::from_u64(u64::from(slot) + 1), Fp::ZERO],
     )
 }
 

@@ -15,9 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The two slots of this boot as the witness takes them, from the `MkBootSlots`
-//! record through the reader of libc. A v3 path is a 9-byte header, then one
-//! 32-byte sibling per level, then the directions: bit k of byte k/8 set when
-//! the running node is the right child at level k.
+//! record through libc. The native path ends in a slot byte whose bit at
+//! each level sets the direction of that level.
 
 use alloc::vec::Vec;
 
@@ -27,10 +26,10 @@ use super::error::Refusal;
 use crate::abi::{parse_boot_slots, BootSlot, PATH_LEN};
 
 const HEADER: usize = 9;
-const DIRS: usize = HEADER + 32 * BOOT_DEPTH;
+const PATH_END: usize = HEADER + 32 * BOOT_DEPTH;
 
 /* The path of the record is exactly the depth of the circuit, for both trees. */
-const _: () = assert!(PATH_LEN == DIRS + BOOT_DEPTH.div_ceil(8));
+const _: () = assert!(PATH_LEN == PATH_END + 1);
 const _: () = assert!(KERNEL_DEPTH == BOOT_DEPTH);
 
 pub struct Slots {
@@ -52,13 +51,12 @@ pub fn slots(record: &[u8]) -> Result<Slots, Refusal> {
 }
 
 fn slot(s: &BootSlot) -> Option<Slot> {
+    let index = s.native_slot()?;
     let mut siblings = Vec::with_capacity(BOOT_DEPTH);
     for k in 0..BOOT_DEPTH {
         let at = HEADER + 32 * k;
         siblings.push(words_of(s.path.get(at..at + 32)?.try_into().ok()?));
     }
-    let dirs = s.path.get(DIRS..)?;
-    let right: Option<Vec<bool>> =
-        (0..BOOT_DEPTH).map(|k| dirs.get(k / 8).map(|d| d >> (k % 8) & 1 == 1)).collect();
-    Some(Slot { digest: s.digest, path: Path { siblings, right: right? } })
+    let right = (0..BOOT_DEPTH).map(|k| (index >> k) & 1 == 1).collect();
+    Some(Slot { digest: s.digest, path: Path { siblings, right } })
 }

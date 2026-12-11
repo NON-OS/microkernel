@@ -19,12 +19,13 @@
 //! to. Built from the measurement here, never read from the trailer, exactly
 //! as the gate that admitted the image built it.
 
-use nonos_attest_path::{boot_context, context_digest, parse_v4, root_of, Kind, MAX_PROOF_V4};
+use nonos_attest_path::{
+    boot_context, context_digest, parse_v4, root_of, root_of_v5, Kind, MAGIC_V5, MAX_PROOF_V4,
+};
 use nonos_boot_measure::gate::{BOOT_EPOCH, DEPTH};
 
-/// The v3 path inside a v4 trailer at the boot trees' depth: magic, depth,
-/// eight siblings, one byte of directions.
-pub const PATH_LEN: usize = 9 + DEPTH * 32 + DEPTH.div_ceil(8);
+/// A boot path has magic, depth, siblings and one slot byte.
+pub const PATH_LEN: usize = nonos_attest_path::LEN_V5;
 
 /// The kind of the circuit for a kernel slot and for a bootloader slot.
 pub const KIND_KERNEL: u8 = 0;
@@ -41,22 +42,26 @@ pub struct Slot {
 }
 
 /// The slot of the image measured as `measurement` and carrying `trailer`.
-/// `None` when the trailer is not a v4 trailer of that kind, or its path does
-/// not have the boot trees' shape.
+/// Refuse an unreadable path or a trailer of another kind.
 pub fn slot(kind: Kind, measurement: &[u8; 32], trailer: &[u8]) -> Option<Slot> {
     let code = match kind {
         Kind::Kernel => KIND_KERNEL,
         Kind::Bootloader => KIND_BOOTLOADER,
         _ => return None,
     };
-    let v = parse_v4(trailer, kind, MAX_PROOF_V4)?;
     let ctx = boot_context(measurement, BOOT_EPOCH);
+    let (path, root) = if trailer.starts_with(&MAGIC_V5) {
+        (trailer, root_of_v5(kind, &ctx, trailer)?)
+    } else {
+        let v = parse_v4(trailer, kind, MAX_PROOF_V4)?;
+        (v.path, root_of(DEPTH, kind, &ctx, v.path)?)
+    };
     Some(Slot {
         kind: code,
         epoch: BOOT_EPOCH,
         measurement: *measurement,
         digest: context_digest(&ctx)?,
-        root: root_of(DEPTH, kind, &ctx, v.path)?,
-        path: v.path.try_into().ok()?,
+        root,
+        path: path.try_into().ok()?,
     })
 }
