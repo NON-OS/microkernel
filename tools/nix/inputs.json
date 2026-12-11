@@ -11584,6 +11584,7 @@
   ],
   "include": [
    ".cargo",
+   "abi/services.toml",
    "src/userspace/init/app_choice/bits.rs",
    "userland/capsule_net_core/src/protocol/tcp.rs",
    "userland/capsule_net_core/src/server/handlers/tcp/accept.rs",
@@ -11640,6 +11641,7 @@
    "userland/capsule_net_sockets/src/watch/table",
    "userland/capsule_net_sockets/src/watch/waiter_gone.rs",
    "userland/net_proofs/shim",
+   "userland/nonos_go/patches/0004-net-sockets-and-names-over-net.sockets-and-net.dns-o.patch",
    "userland/policy_proto",
    "userland/sockets_proofs"
   ],

@@ -23,17 +23,22 @@ accept (a datagram read gets its source, which the service puts
 in front of it). No half-close, socket options, interface
 list or Unix sockets: those answer ENOTSUP or ENOPROTOOPT. Ports are
 bound from the dynamic range here, since the service has no ephemeral
-ports. Listen is the service's to allow, and it allows only the system's
-front end. net.dns answers A records, so the resolver serves addresses
-and canonical names, /etc/hosts first and localhost itself, and reports
-other record types as not served.
+ports. A listener of any program but the system's front end is a
+loopback listener in the service, which only a connect to 127.0.0.0/8
+reaches; tcp6 is EAFNOSUPPORT, as on Linux with IPv6 disabled, and the
+stack probe reports IPv4 alone, so Go never reaches for [::1]. Each
+service status is the errno abi/services.toml gives it. net.dns answers
+A records, so the resolver serves addresses and canonical names,
+/etc/hosts first and localhost itself, and reports other record types
+as not served.
 
 crypto/x509 looks for roots in /etc/ssl and in the Linux personality's
 tree, where a NONOS image keeps the Mozilla bundle.
 ---
  src/crypto/x509/root_nonos.go               |  19 +
  src/go/build/deps_test.go                   |   2 +-
- src/internal/syscall/nonos/net.go           | 499 +++++++++++++++++++
+ src/internal/syscall/nonos/net.go           | 508 +++++++++++++++++++
+ src/internal/syscall/nonos/status_test.go   |  51 ++
  src/net/cgo_stub.go                         |   2 +-
  src/net/error_posix.go                      |   2 +-
  src/net/error_unix.go                       |   2 +-
@@ -47,6 +52,7 @@ tree, where a NONOS image keeps the Mozilla bundle.
  src/net/iprawsock_posix.go                  |   2 +-
  src/net/ipsock_posix.go                     |  76 +--
  src/net/ipsock_probe_posix.go               |  84 ++++
+ src/net/loopback_nonos_test.go              |  81 ++
  src/net/lookup_nonos.go                     | 150 ++++++
  src/net/main_nonos_test.go                  |  19 +
  src/net/net_nonos.go                        | 159 ++++++
@@ -63,14 +69,16 @@ tree, where a NONOS image keeps the Mozilla bundle.
  src/net/unixsock_readmsg_other.go           |   2 +-
  src/net/unixsock_test.go                    |   2 +-
  src/syscall/net_nonos.go                    |  64 +++
- 32 files changed, 1626 insertions(+), 93 deletions(-)
+ 34 files changed, 1767 insertions(+), 93 deletions(-)
  create mode 100644 src/crypto/x509/root_nonos.go
  create mode 100644 src/internal/syscall/nonos/net.go
+ create mode 100644 src/internal/syscall/nonos/status_test.go
  create mode 100644 src/net/fd_nonos.go
  create mode 100644 src/net/file_nonos.go
  create mode 100644 src/net/hook_nonos.go
  create mode 100644 src/net/interface_nonos.go
  create mode 100644 src/net/ipsock_probe_posix.go
+ create mode 100644 src/net/loopback_nonos_test.go
  create mode 100644 src/net/lookup_nonos.go
  create mode 100644 src/net/main_nonos_test.go
  create mode 100644 src/net/net_nonos.go
@@ -118,10 +126,10 @@ index 4959a421..594f80a1 100644
  
 diff --git a/src/internal/syscall/nonos/net.go b/src/internal/syscall/nonos/net.go
 new file mode 100644
-index 00000000..dc368dc0
+index 00000000..8384c3e2
 --- /dev/null
 +++ b/src/internal/syscall/nonos/net.go
-@@ -0,0 +1,499 @@
+@@ -0,0 +1,508 @@
 +// Copyright 2026 The Go Authors. All rights reserved.
 +// Use of this source code is governed by a BSD-style
 +// license that can be found in the LICENSE file.
@@ -234,9 +242,13 @@ index 00000000..dc368dc0
 +	stBadAddr      = 14
 +	stNameRefused  = 15
 +	stNoDNS        = 16
++	stBadWaiter    = 17
++	stRxEmpty      = 18
++	stConnRefused  = 19
 +)
 +
-+// statusErr maps a net.sockets status to an errno. Status 6, "no
++// statusErr maps a net.sockets status to the errno abi/services.toml
++// gives it, which the C library and Rust's std report too. Status 6, "no
 +// transport", means something different for each operation, so the
 +// caller names the errno it stands for there.
 +func statusErr(st uint16, noTransport syscall.Errno) error {
@@ -246,7 +258,7 @@ index 00000000..dc368dc0
 +	case stNoHandle:
 +		return syscall.EBADF
 +	case stTableFull:
-+		return syscall.EMFILE
++		return syscall.ENFILE
 +	case stBadFamily:
 +		return syscall.EAFNOSUPPORT
 +	case stBadKind:
@@ -256,15 +268,20 @@ index 00000000..dc368dc0
 +	case stNotConnected:
 +		return syscall.ENOTCONN
 +	case stAlreadyBound:
-+		return syscall.EADDRINUSE
++		return syscall.EINVAL
 +	case stBadAddr:
 +		return syscall.EADDRNOTAVAIL
 +	case stNameRefused:
 +		return syscall.EACCES
 +	case stNoDNS:
-+		return syscall.EAGAIN
-+	case stBadLen:
++		return syscall.EHOSTUNREACH
++	case stBadLen, stBadWaiter:
 +		return syscall.EINVAL
++	case stRxEmpty:
++		// An open stream with nothing queued yet: a read waits.
++		return syscall.EAGAIN
++	case stConnRefused:
++		return syscall.ECONNREFUSED
 +	}
 +	// Bad magic, version or op, or a status this client does not know:
 +	// the two ends disagree about the protocol.
@@ -439,16 +456,16 @@ index 00000000..dc368dc0
 +	return nil
 +}
 +
-+// Listen makes a bound stream socket accept connections. The service
-+// allows it only for the system's front end and only on a direct route;
-+// any other caller gets EACCES.
++// Listen makes a bound stream socket accept connections. For any program
++// but the system's front end the service makes it a loopback listener,
++// which only a connect to 127.0.0.0/8 reaches.
 +func Listen(h uint32) error {
 +	st, _, err := sockCall(opListen, handleBody(h, 0), 0, callMs)
 +	if err != nil {
 +		return err
 +	}
 +	if st != 0 {
-+		return statusErr(st, syscall.EACCES)
++		return statusErr(st, syscall.EADDRINUSE)
 +	}
 +	return nil
 +}
@@ -2108,4 +2125,148 @@ index 00000000..e112919e
 +
 +type SockaddrUnix struct {
 +	Name string
++}
+diff --git a/src/internal/syscall/nonos/status_test.go b/src/internal/syscall/nonos/status_test.go
+new file mode 100644
+index 00000000..a10cc40d
+--- /dev/null
++++ b/src/internal/syscall/nonos/status_test.go
+@@ -0,0 +1,51 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build nonos
++
++package nonos
++
++import (
++	"syscall"
++	"testing"
++)
++
++// TestStatusErr holds statusErr to the errno abi/services.toml gives each
++// net.sockets status. A status this client did not know became EPROTO,
++// which failed every read of an open loopback stream with nothing queued
++// yet, and a LISTEN the service could not make read as EACCES.
++func TestStatusErr(t *testing.T) {
++	for _, c := range []struct {
++		st   uint16
++		want syscall.Errno
++	}{
++		{stBadMagic, syscall.EPROTO},
++		{stBadVersion, syscall.EPROTO},
++		{stBadOp, syscall.EPROTO},
++		{stBadLen, syscall.EINVAL},
++		{stNoHandle, syscall.EBADF},
++		{stTableFull, syscall.ENFILE},
++		{stBadFamily, syscall.EAFNOSUPPORT},
++		{stBadKind, syscall.EPROTONOSUPPORT},
++		{stNotBound, syscall.EINVAL},
++		{11, syscall.EPROTO},
++		{stNotConnected, syscall.ENOTCONN},
++		{stAlreadyBound, syscall.EINVAL},
++		{stBadAddr, syscall.EADDRNOTAVAIL},
++		{stNameRefused, syscall.EACCES},
++		{stNoDNS, syscall.EHOSTUNREACH},
++		{stBadWaiter, syscall.EINVAL},
++		{stRxEmpty, syscall.EAGAIN},
++		{stConnRefused, syscall.ECONNREFUSED},
++		{20, syscall.EPROTO},
++	} {
++		if got := statusErr(c.st, syscall.EIO); got != c.want {
++			t.Errorf("status %d: %v, want %v", c.st, got, c.want)
++		}
++	}
++	// Status 6 is the operation's own: LISTEN names EADDRINUSE.
++	if got := statusErr(stNoTransport, syscall.EADDRINUSE); got != syscall.EADDRINUSE {
++		t.Errorf("status 6 for LISTEN: %v", got)
++	}
++}
+diff --git a/src/net/loopback_nonos_test.go b/src/net/loopback_nonos_test.go
+new file mode 100644
+index 00000000..f629ef56
+--- /dev/null
++++ b/src/net/loopback_nonos_test.go
+@@ -0,0 +1,81 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package net
++
++import (
++	"errors"
++	"io"
++	"testing"
++	"time"
++)
++
++// TestLoopbackListenNonos is what httptest.NewServer needs of net.sockets:
++// a listener on 127.0.0.1 port 0, a connect to it, bytes both ways with a
++// read that waits for them, the end of stream on close, and an Accept that
++// returns once its listener is closed. tcp6 is EAFNOSUPPORT, as on Linux
++// with IPv6 disabled, so nothing here may fall back to [::1].
++func TestLoopbackListenNonos(t *testing.T) {
++	ln, err := Listen("tcp", "127.0.0.1:0")
++	if err != nil {
++		t.Fatal(err)
++	}
++	accepted := make(chan Conn, 1)
++	go func() {
++		c, err := ln.Accept()
++		if err != nil {
++			t.Error(err)
++		}
++		accepted <- c
++	}()
++	c, err := Dial("tcp", ln.Addr().String())
++	if err != nil {
++		t.Fatal(err)
++	}
++	s := <-accepted
++	if s == nil {
++		t.FailNow()
++	}
++	// The server reads before the client sends: the read waits.
++	got := make(chan string, 1)
++	go func() {
++		b := make([]byte, 4)
++		n, err := io.ReadFull(s, b)
++		if err != nil {
++			t.Error(err)
++		}
++		got <- string(b[:n])
++	}()
++	time.Sleep(50 * time.Millisecond)
++	if _, err := c.Write([]byte("ping")); err != nil {
++		t.Fatal(err)
++	}
++	if g := <-got; g != "ping" {
++		t.Fatalf("read %q", g)
++	}
++	c.Close()
++	if n, err := s.Read(make([]byte, 1)); n != 0 || err != io.EOF {
++		t.Fatalf("after the peer's close: %d, %v", n, err)
++	}
++	s.Close()
++
++	done := make(chan error, 1)
++	go func() {
++		_, err := ln.Accept()
++		done <- err
++	}()
++	time.Sleep(50 * time.Millisecond)
++	ln.Close()
++	select {
++	case err := <-done:
++		if !errors.Is(err, ErrClosed) {
++			t.Fatalf("Accept on a closed listener: %v", err)
++		}
++	case <-time.After(10 * time.Second):
++		t.Fatal("Accept did not return once its listener closed")
++	}
++	if _, err := Listen("tcp6", "[::1]:0"); err == nil {
++		t.Fatal("tcp6 listened")
++	}
 +}

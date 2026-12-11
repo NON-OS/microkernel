@@ -58,6 +58,10 @@ mod envelope_tests;
 #[cfg(test)]
 mod fresh_table;
 #[cfg(test)]
+mod go_listen_tests;
+#[cfg(test)]
+mod go_status_tests;
+#[cfg(test)]
 mod held_reply_tests;
 #[cfg(test)]
 mod loopback_bounds_tests;
