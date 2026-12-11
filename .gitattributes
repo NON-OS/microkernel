@@ -10,3 +10,5 @@ nonos-data/trust/**/*.bin binary
 nonos-proof-verify/tests/fixture/*.trailer binary
 nonos-proof-verify/tests/fixture/*.dev binary
 nonos-proof-verify/tests/fixture/*.bin binary
+# Fuzz corpora are inputs as bytes, kept beside their targets: binary too.
+**/fuzz/corpus/** binary
