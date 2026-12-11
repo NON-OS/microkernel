@@ -24,9 +24,16 @@ use crate::memory::paging::constants::{
     pte_address, pte_is_huge, pte_is_present, PAGE_TABLE_ENTRIES,
 };
 
+/// # Safety
+/// `pd_phys` is the physical address of a live page directory of the kernel tables,
+/// mapped by the directmap, which no other CPU walks or changes while this
+/// runs, and `c_bit_mask` is the validated C-bit of this machine.
 pub(super) unsafe fn walk_pd(pd_phys: u64, c_bit_mask: u64) -> u64 {
     let table_va = DIRECTMAP_BASE + (pd_phys & !c_bit_mask);
-    let table = &mut *(table_va as *mut [u64; PAGE_TABLE_ENTRIES]);
+    // SAFETY: the table this address names is live and mapped by the
+    // directmap, and nothing else holds it while this walks (the contract
+    // of this function), so the one mutable reference is unaliased.
+    let table = unsafe { &mut *(table_va as *mut [u64; PAGE_TABLE_ENTRIES]) };
     let mut touched = 0u64;
     for slot in table.iter_mut() {
         let value = *slot;
@@ -40,7 +47,9 @@ pub(super) unsafe fn walk_pd(pd_phys: u64, c_bit_mask: u64) -> u64 {
             continue;
         }
         let child_phys = pte_address(value);
-        touched += walk_pt(child_phys, c_bit_mask);
+        // SAFETY: a present, not huge PD entry names the next page table of
+        // the same live tables, under the same contract.
+        touched += unsafe { walk_pt(child_phys, c_bit_mask) };
     }
     touched
 }

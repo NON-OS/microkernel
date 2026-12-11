@@ -21,16 +21,24 @@ use super::walk_pdpt::walk_pdpt;
 use crate::memory::layout::DIRECTMAP_BASE;
 use crate::memory::paging::constants::{pte_address, pte_is_present, PAGE_TABLE_ENTRIES};
 
+/// # Safety
+/// `pml4_phys` is the physical address of the live PML4, mapped by the
+/// directmap, whose tables no other CPU walks or changes while this runs,
+/// and `c_bit_mask` is the validated C-bit of this machine.
 pub(super) unsafe fn walk_pml4_entry(pml4_phys: u64, index: usize, c_bit_mask: u64) -> u64 {
     if index >= PAGE_TABLE_ENTRIES {
         return 0;
     }
     let table_va = DIRECTMAP_BASE + (pml4_phys & !c_bit_mask);
-    let table = &*(table_va as *const [u64; PAGE_TABLE_ENTRIES]);
+    // SAFETY: the live PML4, mapped by the directmap (the contract of this
+    // function); only read here.
+    let table = unsafe { &*(table_va as *const [u64; PAGE_TABLE_ENTRIES]) };
     let entry = table[index];
     if !pte_is_present(entry) {
         return 0;
     }
     let pdpt_phys = pte_address(entry);
-    walk_pdpt(pdpt_phys, c_bit_mask)
+    // SAFETY: a present PML4 entry names a PDPT of the same live tables,
+    // under the same contract.
+    unsafe { walk_pdpt(pdpt_phys, c_bit_mask) }
 }

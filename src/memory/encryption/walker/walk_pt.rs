@@ -21,9 +21,16 @@ use super::set_cbit_on_pte::set_cbit_on_pte;
 use crate::memory::layout::DIRECTMAP_BASE;
 use crate::memory::paging::constants::{pte_address, pte_is_present, PAGE_TABLE_ENTRIES};
 
+/// # Safety
+/// `pt_phys` is the physical address of a live page table of the kernel tables,
+/// mapped by the directmap, which no other CPU walks or changes while this
+/// runs, and `c_bit_mask` is the validated C-bit of this machine.
 pub(super) unsafe fn walk_pt(pt_phys: u64, c_bit_mask: u64) -> u64 {
     let table_va = DIRECTMAP_BASE + (pt_phys & !c_bit_mask);
-    let table = &mut *(table_va as *mut [u64; PAGE_TABLE_ENTRIES]);
+    // SAFETY: the table this address names is live and mapped by the
+    // directmap, and nothing else holds it while this walks (the contract
+    // of this function), so the one mutable reference is unaliased.
+    let table = unsafe { &mut *(table_va as *mut [u64; PAGE_TABLE_ENTRIES]) };
     let mut touched = 0u64;
     for slot in table.iter_mut() {
         if !pte_is_present(*slot) {
