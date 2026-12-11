@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_libc::{
-    mk_mmap, slice::service::service_lookup_into, slice::surface::surface_register, mk_surface_share, SurfaceDescriptor,
+    slice::service::mmap_fresh, slice::service::service_lookup_into, slice::surface::surface_register, mk_surface_share, SurfaceDescriptor,
     SURFACE_FORMAT_ARGB8888,
 };
 
@@ -25,7 +25,7 @@ const MAP_PRIVATE_ANON: i32 = 0x22;
 pub(crate) fn setup(w: u32, h: u32, stride: u32) -> Option<(u64, u64)> {
     let byte_len = (stride as u64).checked_mul(h as u64)?;
     let base =
-        mk_mmap(core::ptr::null_mut(), byte_len as usize, PROT_READ_WRITE, MAP_PRIVATE_ANON, -1, 0);
+        mmap_fresh(byte_len as usize, (PROT_READ_WRITE) as u32).unwrap_or_else(|e| e as *mut u8);
     // A refused map answers a negative errno, never null (sys_mmap).
     if (base as isize) <= 0 {
         return None;
