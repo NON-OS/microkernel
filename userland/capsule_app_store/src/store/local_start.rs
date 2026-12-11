@@ -30,13 +30,23 @@ const LOCAL: &[u8] = b"community.";
 
 pub const WAITING: &[u8] = b"asking the Terminal to start it";
 pub const NO_TERMINAL: &[u8] = b"the Terminal is not running: open it, then press Enter";
+pub const SILENT: &[u8] = b"the Terminal did not answer: press Enter to ask again";
 
-/// A request sent and the answer awaited: its sequence, and the pid that
-/// owned the Terminal service when it was sent.
+/// How long an answer is awaited before the window stops saying it waits.
+pub const ANSWER_MS: u64 = 10_000;
+
+/// A request sent and the answer awaited: its sequence, the pid that owned
+/// the Terminal service when it was sent, and when it was sent.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Pending {
     pub seq: u32,
     pub terminal: u32,
+    pub sent_ms: u64,
+}
+
+/// Whether the answer to `pending` is past its time at `now_ms`.
+pub fn silent(pending: Option<Pending>, now_ms: u64) -> bool {
+    pending.is_some_and(|p| now_ms.saturating_sub(p.sent_ms) >= ANSWER_MS)
 }
 
 /// What Enter means for a listing, as far as the Terminal is concerned.

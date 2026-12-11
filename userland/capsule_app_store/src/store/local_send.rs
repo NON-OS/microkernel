@@ -56,7 +56,8 @@ impl State {
         if ipc_send(port as u64, &frame) < 0 {
             return Asked::NoTerminal;
         }
-        self.starting = Some(Pending { seq, terminal: pid });
+        let sent_ms = super::fill_step::now_ms();
+        self.starting = Some(Pending { seq, terminal: pid, sent_ms });
         Asked::Starting
     }
 

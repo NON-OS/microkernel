@@ -59,4 +59,6 @@ pub enum Asked {
     NoTerminal,
     /// The Terminal answered, with a nonos_terminal_start status.
     Terminal(i32),
+    /// The Terminal was asked and did not answer in time.
+    TerminalSilent,
 }
