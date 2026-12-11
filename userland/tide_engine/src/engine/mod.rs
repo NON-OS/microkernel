@@ -32,6 +32,7 @@ mod receipts;
 mod record;
 mod request;
 mod runner;
+mod sampled;
 mod session;
 mod sessions;
 mod state;
