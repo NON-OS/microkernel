@@ -16,7 +16,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_ipc_recv_from, mk_service_lookup};
+use nonos_libc::{ipc_recv_from, slice::service::service_lookup_into};
 
 use crate::protocol::{
     E_BAD_OP, E_PERM, OP_HEALTHCHECK, OP_LEASE_RELEASE, OP_LEASE_RENEW, OP_LEASE_REQUEST,
@@ -37,7 +37,7 @@ pub fn run() -> ! {
     let mut tx = vec![0u8; TX_LEN];
     loop {
         let mut sender_pid: u32 = 0;
-        let n = mk_ipc_recv_from(SERVICE_INBOX, rx.as_mut_ptr(), RX_LEN, 0, &mut sender_pid);
+        let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..RX_LEN], 0, &mut sender_pid, None);
         if n <= 0 || sender_pid == 0 {
             continue;
         }
@@ -72,6 +72,6 @@ pub fn run() -> ! {
 /// request so a restarted service is recognised at once.
 fn service_pid(name: &[u8]) -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid));
     (rc >= 0 && pid != 0).then_some(pid)
 }

@@ -55,7 +55,7 @@ impl Global {
 
 fn rand_u32() -> Option<u32> {
     let mut b = [0u8; 4];
-    let n = nonos_libc::crypto_random(b.as_mut_ptr(), 4);
+    let n = nonos_libc::random_fill(&mut b[..4]);
     if n != 4i64 {
         return None;
     }
