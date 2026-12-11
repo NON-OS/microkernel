@@ -1,0 +1,70 @@
+# zig-test, Zig std over the NONOS C library, on a development image built
+# with nonos-capsule-zig-test (tools/nonos-dev-image), driven with
+# tools/nonos-drive. Setup, the unlock, the Terminal and its console are the
+# steps of userland/nonos_musl/test/libc-test.steps, with the same throwaway
+# passphrase that only this disposable image ever sees. The console then runs
+# `zig-test` once: seven checks, one PASS or FAIL line each, then the total
+# line `zig-test: N/7` on the Terminal and in serial.log
+# (userland/capsule_zig_test/src/zig_test.expected).
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+type:libctest1
+key:ret
+wait:40
+key:esc
+wait:5
+shot:desktop
+key:ctrl+alt+t
+wait:40
+shot:terminal
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
+shot:console
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:zig-test
+key:ret
+until:zig-test: 7/7:300
+wait:5
+shot:zig-test

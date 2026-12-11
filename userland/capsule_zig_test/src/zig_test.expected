@@ -1,0 +1,8 @@
+PASS alloc
+PASS file
+PASS length
+PASS thread
+PASS clock
+PASS args
+PASS environ
+zig-test: 7/7

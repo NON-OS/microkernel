@@ -45,6 +45,16 @@ pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
             "../../../target/upstream-libcxx-test/bin/libcxx-test",
             "libcxx-test"
         ),
+        // zig-test, Zig std over the NONOS C library (userland/capsule_zig_test).
+        #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-zig-test"))]
+        tool_capsule!(
+            "tool.zig-test",
+            5224,
+            "endpoint.tool.zig-test.reply",
+            5225,
+            "../../../target/upstream-zig-test/bin/zig-test",
+            "zig-test"
+        ),
     ]);
 }
 

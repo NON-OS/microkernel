@@ -525,9 +525,35 @@ let
     installPhase = "install -D -m 0755 $TMPDIR/lt/libcxx-test $out/bin/libcxx-test";
   };
 
+  # Zig 0.17.1 for x86_64-linux, the release tools/nonos_zig/pins.py pins and checks.
+  zigTarball = pkgs.fetchurl {
+    url = "https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz";
+    sha256 = "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a";
+  };
+
+  # Zig std checks over the NONOS C library (userland/capsule_zig_test): the C
+  # library, the Zig toolchain on it, then the program through nonos-zig.
+  zigTest = pkgs.stdenvNoCC.mkDerivation {
+    name = "nonos-upstream-zig-test";
+    src = src.paths [ "userland/nonos_musl" "userland/nonos_zig" "userland/capsule_zig_test"
+                      "tools/nonos_zig" "tools/nonos_rust_musl" ];
+    nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.binutils pkgs.gnumake pins.python ];
+    dontConfigure = true;
+    dontFixup = true;
+    buildPhase = ''
+      export HOME=$TMPDIR
+      MUSL_CC=clang MUSL_TARBALL=${pkgs.musl.src} bash userland/nonos_musl/build.sh $TMPDIR/musl
+      mkdir -p $TMPDIR/dl && ln -s ${zigTarball} $TMPDIR/dl/zig-x86_64-linux-0.17.1.tar.xz
+      NONOS_SRC_CACHE=$TMPDIR/dl NONOS_MUSL=$TMPDIR/musl bash userland/nonos_zig/build.sh $TMPDIR/zig
+      $TMPDIR/zig/nonos-zig userland/capsule_zig_test/src/zig_test.zig -o $TMPDIR/zig-test
+    '';
+    installPhase = "install -D -m 0755 $TMPDIR/zig-test $out/bin/zig-test";
+  };
+
   upstream = {
     libc-test = libcTest;
     libcxx-test = libcxxTest;
+    zig-test = zigTest;
     # wasm, the WebAssembly runtime, a development tool capsule.
     wasm = pkgs.stdenv.mkDerivation {
       name = "nonos-upstream-wasm";
