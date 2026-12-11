@@ -24,4 +24,6 @@ pub struct Store {
     pub(super) accepted: Option<Accepted>,
     /* Indexes published on this machine (local.rs). */
     pub(super) local: Vec<Accepted>,
+    /* Local developer keys the person trusts (trust.rs). */
+    pub(super) trusted: Vec<[u8; 32]>,
 }

@@ -30,37 +30,45 @@ fn refused(blob: &[u8]) -> Option<IngestError> {
 
 #[test]
 fn a_local_index_signed_by_its_key_is_read_but_not_as_the_operator() {
-    let v = load_local(&local_blob(local_index("dev.hello", DEV)), &Signer).ok().expect("read");
+    let v =
+        load_local(&local_blob(local_index("community.hello", DEV)), &Signer).ok().expect("read");
     assert!(!v.signature_verified, "a local index never passes the operator gate");
     let releases = v.index.entries[0].releases.len();
     assert_eq!(v.publisher_signature_verified, vec![true; releases]);
-    assert_eq!(v.index.entries[0].listing_id, "dev.hello");
+    assert_eq!(v.index.entries[0].listing_id, "community.hello");
 }
 
 #[test]
 fn a_local_index_claiming_operator_validation_is_refused() {
-    let mut index = local_index("dev.hello", DEV);
+    let mut index = local_index("community.hello", DEV);
     index.entries[0].releases[0].validation.status = ValidationStatus::Validated;
     assert!(refused(&local_blob(index)) == Some(IngestError::Malformed));
 }
 
 #[test]
 fn two_entries_or_a_publisher_other_than_the_signer_is_refused() {
-    let mut two = local_index("dev.hello", DEV);
+    let mut two = local_index("community.hello", DEV);
     let mut second = two.entries[0].clone();
-    second.listing_id = String::from("dev.other");
+    second.listing_id = String::from("community.other");
     two.entries.push(second);
     assert!(refused(&local_blob(two)) == Some(IngestError::Malformed));
-    let mut other = local_index("dev.hello", DEV);
+    let mut other = local_index("community.hello", DEV);
     other.entries[0].publisher_pubkey = [9; 32];
     assert!(refused(&local_blob(other)) == Some(IngestError::Malformed));
 }
 
 #[test]
 fn a_damaged_or_foreign_signature_is_refused() {
-    let mut blob = local_blob(local_index("dev.hello", DEV));
+    let mut blob = local_blob(local_index("community.hello", DEV));
     let last = blob.len() - 1;
     blob[last] ^= 1;
     assert!(refused(&blob) == Some(IngestError::SignatureRefused));
     assert!(refused(b"not an index") == Some(IngestError::Malformed));
+}
+
+#[test]
+fn a_local_listing_outside_the_community_namespace_is_refused() {
+    for id in ["system.files", "linux.age", "communityx.app"] {
+        assert!(refused(&local_blob(local_index(id, DEV))) == Some(IngestError::Malformed), "{id}");
+    }
 }

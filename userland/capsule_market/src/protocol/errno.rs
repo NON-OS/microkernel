@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+/* A request only the desktop shell may send. */
+pub(in super::super) const E_PERM: i32 = -1;
 /* A listing id another source already holds. */
 pub(in super::super) const E_EXIST: i32 = -17;
 pub(in super::super) const E_INVAL: i32 = -22;

@@ -20,6 +20,7 @@
 pub const SERVICE: &[u8] = b"market.index";
 
 /// As `capsule_market` `protocol/errno.rs` defines them.
+pub const E_PERM: i32 = -1;
 pub const E_EXIST: i32 = -17;
 pub const E_INVAL: i32 = -22;
 pub const E_NODATA: i32 = -61;
@@ -27,7 +28,8 @@ pub const E_MSGSIZE: i32 = -90;
 pub const E_STALE: i32 = -116;
 pub const E_KEYREJECTED: i32 = -129;
 
-const NAMES: [(i32, &str); 6] = [
+const NAMES: [(i32, &str); 7] = [
+    (E_PERM, "EPERM"),
     (E_EXIST, "EEXIST"),
     (E_INVAL, "EINVAL"),
     (E_NODATA, "ENODATA"),

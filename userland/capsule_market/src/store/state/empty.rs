@@ -22,6 +22,6 @@ use super::Store;
 
 impl Store {
     pub const fn empty() -> Self {
-        Self { accepted: None, local: Vec::new() }
+        Self { accepted: None, local: Vec::new(), trusted: Vec::new() }
     }
 }
