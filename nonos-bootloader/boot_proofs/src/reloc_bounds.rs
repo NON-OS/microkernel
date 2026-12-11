@@ -45,7 +45,13 @@ mod tests {
 
     #[test]
     fn each_applied_type_writes_its_own_width() {
-        for t in [R_X86_64_RELATIVE, R_X86_64_64, R_X86_64_GLOB_DAT, R_X86_64_JUMP_SLOT, R_X86_64_IRELATIVE] {
+        for t in [
+            R_X86_64_RELATIVE,
+            R_X86_64_64,
+            R_X86_64_GLOB_DAT,
+            R_X86_64_JUMP_SLOT,
+            R_X86_64_IRELATIVE,
+        ] {
             assert_eq!(width(t), Some(8));
         }
         assert_eq!(width(R_X86_64_32), Some(4));
@@ -73,6 +79,7 @@ mod tests {
     }
 }
 
+#[cfg(test)]
 const PROCESS: &str = include_str!("../../src/loader/reloc/process.rs");
 
 /// Every table and every target is held to the image before it is touched.
@@ -80,11 +87,17 @@ const PROCESS: &str = include_str!("../../src/loader/reloc/process.rs");
 fn the_walk_checks_before_it_reads_or_writes() {
     let t = PROCESS.find("fn table(").expect("the table walk");
     let short = PROCESS[t..].find("if ctx.rela_ent < entry {").expect("a short stride refused") + t;
-    let span = PROCESS[t..].find("if !within(ctx.base_addr, ctx.image_len, at, size as u64) {").expect("the table's span") + t;
+    let span = PROCESS[t..]
+        .find("if !within(ctx.base_addr, ctx.image_len, at, size as u64) {")
+        .expect("the table's span")
+        + t;
     let read = PROCESS[t..].find("read_unaligned((at as *const u8)").expect("the entry read") + t;
     assert!(short < read && span < read);
     let a = PROCESS.find("fn apply_relocation(").expect("apply");
-    let target = PROCESS[a..].find("if !within(ctx.base_addr, ctx.image_len, target, w) {").expect("the target") + a;
+    let target = PROCESS[a..]
+        .find("if !within(ctx.base_addr, ctx.image_len, target, w) {")
+        .expect("the target")
+        + a;
     let write = PROCESS[a..].find("unsafe {").expect("the write") + a;
     assert!(target < write);
     assert!(!PROCESS.contains("*target_ptr"), "a plain (aligned) dereference of a target");
