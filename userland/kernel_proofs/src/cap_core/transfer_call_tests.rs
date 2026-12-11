@@ -34,6 +34,9 @@ const CT: u32 = 11;
 const S: u32 = 2;
 const KS: usize = 0x5000;
 const ST: u32 = 21;
+const R2: u32 = 3;
+const KR2: usize = 0x3000;
+const R2T: u32 = 31;
 /// The endpoint of S at its slot 1; C grant-and-send copy at its slot 1; a
 /// notification C will hand over, at its slot 2.
 const NOTE: u32 = 2;
@@ -102,4 +105,21 @@ fn a_message_without_a_capability_reports_none_landed() {
     send(&mut h, C, KC, CT, 1, Msg::EMPTY, false, 0).unwrap();
     assert!(matches!(poll(&mut h, S, KS, ST), Polled::Done(Some(g)) if g.landed == 0));
     assert!(h.tables[S as usize].slots[4].is_none());
+}
+
+#[test]
+fn the_capability_and_its_message_reach_the_same_receiver_of_several() {
+    let mut h = world(1 | 4);
+    open(&mut h, R2, KR2, 1 << CLASS_IPC, 8);
+    join(&mut h, R2, KR2, R2T);
+    let ep = h.tables[S as usize].slots[1].unwrap();
+    h.tables[R2 as usize].slots[1] = Some(ep);
+    receive(&mut h, S, KS, ST, 1, 4).unwrap();
+    receive(&mut h, R2, KR2, R2T, 1, 6).unwrap();
+    let went = send(&mut h, C, KC, CT, 1, Msg::EMPTY, false, NOTE).unwrap();
+    assert_eq!(went.wake, Some(ST), "the message to the first waiter");
+    assert!(h.tables[S as usize].slots[4].is_some(), "the capability to the same one");
+    assert!(h.tables[R2 as usize].slots[6].is_none());
+    assert!(matches!(poll(&mut h, S, KS, ST), Polled::Done(Some(g)) if g.landed == 4));
+    assert_eq!(poll(&mut h, R2, KR2, R2T), Polled::Pending, "the second still waits");
 }

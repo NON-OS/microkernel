@@ -78,10 +78,18 @@ fn enter(h: &mut Held, group: Pid, key: usize, tid: Pid) -> Result<(), Refused> 
 /// carrying the capability at `cap` unless it is 0.
 pub fn send(h: &mut Held, group: Pid, key: usize, tid: Pid, ep: Handle, msg: Msg, call: bool, cap: Handle) -> Result<Went, Refused> {
     enter(h, group, key, tid)?;
-    if cap != 0 {
-        carry(h, group, ep, cap)?;
-    }
+    let carried = if cap != 0 { Some(carry(h, group, ep, cap)?) } else { None };
     let sent = ipc::send(&h.tables, &mut h.ipc, &mut h.clock, group, ep, msg, call).map_err(Refused::Ipc)?;
+    /*
+     * A carried capability and its message reach one receiver: transfer
+     * peeked the head of the queue of the endpoint and the send takes it, in the
+     * same step under the lock of the core, and the checks of the send are the ones
+     * transfer passed. A later edit that broke this would hand the message
+     * to one thread and the capability to another.
+     */
+    if let Some(r) = carried {
+        debug_assert_eq!(sent, Sent::Delivered { to: r }, "a carried capability's message went elsewhere");
+    }
     let wake = match sent {
         Sent::Delivered { to } => h.waits.thread(to),
         Sent::Blocked => None,
@@ -99,7 +107,8 @@ pub fn send(h: &mut Held, group: Pid, key: usize, tid: Pid, ep: Handle, msg: Msg
 /// receiver already blocked, so a send carrying one never blocks with it.
 /// The message follows in the same step, to that receiver; the clock has
 /// room for both, so the transfer is never left without its message.
-fn carry(h: &mut Held, group: Pid, ep: Handle, cap: Handle) -> Result<(), Refused> {
+/// Returns the receiver, the one the message must reach.
+fn carry(h: &mut Held, group: Pid, ep: Handle, cap: Handle) -> Result<Pid, Refused> {
     if h.clock > u64::MAX - 2 {
         return Err(Refused::Ipc(IpcError::ClockExhausted));
     }
@@ -110,7 +119,7 @@ fn carry(h: &mut Held, group: Pid, ep: Handle, cap: Handle) -> Result<(), Refuse
     };
     h.waits.reach(r);
     h.waits.landed[r as usize] = land;
-    Ok(())
+    Ok(r)
 }
 
 /// `receive` through `ep` by thread `tid`; a capability sent with the
