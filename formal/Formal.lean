@@ -49,6 +49,8 @@ import Formal.Crypto.Ed25519Verify
 import Formal.Crypto.MlDsaHint
 import Formal.Crypto.MlDsaVerify
 import Formal.Crypto.MlDsaVerify.Accepted
+import Formal.Thought.Grant
+import Formal.Thought.Recall
 import Formal.Cap.FileRoot
 import Formal.Cap.RelocPlace
 import Formal.Cap.Quota
