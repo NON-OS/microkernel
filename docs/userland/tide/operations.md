@@ -50,9 +50,11 @@ and `tide-replay` (deterministic receipts and their jury), `tide-agents`
 Machine: an x86-64 KVM guest, Xeon at 2.1 GHz with AVX-512, VNNI and AMX,
 4 vCPUs, Linux 6.18. Model: `qwen2.5-coder-1.5b-instruct-q4_k_m.gguf`,
 SHA-256 `cc324af0...` as `userland/tide_engine/MODELS.md` pins it.
-llama.cpp at commit `00af635`, built three ways so each Tide class meets
+llama.cpp at commit `00af635`, built four ways so each Tide class meets
 the build for the same instructions: AVX2 alone (`GGML_NATIVE=OFF`, AVX,
-AVX2, FMA, F16C), AVX-512 with VNNI and no AMX, and native with AMX.
+AVX2, FMA, F16C), AVX-512 without VNNI (`GGML_AVX512=ON`,
+`GGML_AVX512_VNNI=OFF`), AVX-512 with VNNI and no AMX, and native with
+AMX.
 
 | Commands | |
 |---|---|
