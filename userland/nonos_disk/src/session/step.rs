@@ -45,7 +45,11 @@ pub struct Session<'a> {
 pub enum Attempt {
     /// A write of `sectors` from `lba`.
     Write { lba: u64, sectors: u64 },
-    /// The flush after the table.
+    /// The cleared boot records must be durable before replacing payload.
+    FlushUpdateInvalidation,
+    /// The replacement payload must be durable before publishing the boot volume.
+    FlushUpdatePayload,
+    /// The final flush after publishing the table or boot volume.
     Flush,
 }
 
@@ -60,6 +64,7 @@ impl<'a> Session<'a> {
         if self.plan.keep && self.done == 0 {
             self.plan.check_update_target(sink)?;
         }
+        self.flush_update_boundary(sink)?;
         let Some(job) = self.jobs.get(self.next) else { return self.finish(sink) };
         let remaining = job.len() - self.offset;
         let n = remaining.min((budget / SECTOR_SIZE).max(1) * SECTOR_SIZE);
@@ -76,5 +81,19 @@ impl<'a> Session<'a> {
             }
         }
         Ok(Progress::Writing { done: self.done, total: self.total })
+    }
+
+    fn flush_update_boundary(&mut self, sink: &mut dyn BlockSink) -> Result<(), WriteError> {
+        if !self.plan.keep || self.offset != 0 {
+            return Ok(());
+        }
+        let attempt = match self.next {
+            next if next == self.kept_from => Attempt::FlushUpdateInvalidation,
+            next if next == self.table_from => Attempt::FlushUpdatePayload,
+            _ => return Ok(()),
+        };
+        self.last = Some(attempt);
+        sink.flush()?;
+        Ok(())
     }
 }

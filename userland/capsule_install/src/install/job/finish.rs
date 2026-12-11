@@ -68,7 +68,9 @@ fn attempt_text(a: Attempt, layout: &Layout) -> String {
         Attempt::Write { lba, sectors } => {
             alloc::format!("write of {sectors} sectors at LBA {lba}, in {}", layout.what_is_at(lba))
         }
-        Attempt::Flush => String::from("the flush after the partition table"),
+        Attempt::FlushUpdateInvalidation => String::from("the flush after clearing boot records"),
+        Attempt::FlushUpdatePayload => String::from("the flush before publishing the boot volume"),
+        Attempt::Flush => String::from("the final flush"),
     }
 }
 
