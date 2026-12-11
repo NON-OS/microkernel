@@ -9,7 +9,8 @@ a fact the kernel enforces, records and can have a TPM sign. A boxed run is seal
 (`src/process/foreign/seal/record.rs`), an AgentProof receipt carries that record under a TPM quote of a
 measured release kernel (`docs/agentproof/receipt.md`), a STARK can show that no call outside the declared
 set succeeded without revealing what the program did (`userland/isolation_stark`), and a machine can prove
-it is an enrolled NØNOS device without saying which one (`userland/capsule_prove`). This proposal is a
+it is an enrolled NØNOS device without saying which one (`userland/capsule_prove`); the NOX contracts in
+`nox/vyper` do not use it yet and identify each machine by its bond id and operator signatures (row E-7a). This proposal is a
 market whose goods are work done under those guarantees: jobs run in a declared box with a receipt, time
 on an attested host, and proofs. NOX settles them through the contract suite the project is already
 redeploying.

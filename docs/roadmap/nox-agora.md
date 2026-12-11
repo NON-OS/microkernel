@@ -43,16 +43,19 @@ how a machine puts money behind what it signs so a stranger can rely on it.
 3. Juries. Five bonded machines, drawn at random weighted by bond, re-run
    the hidden tests or a receipt locally. The majority decides, and the
    loser of a dispute pays.
-4. Anonymous proofs. A machine proves what a payment or a seat depends on
-   without saying which machine it is: that it is bonded, runs a published
-   release, passed the sealed tests, or did the work. Each proof is a STARK
-   from the provers in the tree (`stark-attest/` and the zk policy-root
-   prover). The contracts verify it on chain with a Vyper STARK verifier
-   whose gas per proof is measured and published. A bonded machine is one
-   leaf of a commitment the bond contract keeps; the proof shows membership
-   and a one-time tag for the statement, so a machine cannot claim twice
-   for one piece of work and is not named by the claim. What each proof
-   statement means is specified in Lean (`formal/Formal/Nox`).
+4. Anonymous proofs, planned and not built. The design: a machine proves
+   what a payment or a seat depends on without saying which machine it is:
+   that it is bonded, runs a published release, passed the sealed tests, or
+   did the work. A bonded machine would be one leaf of a commitment the bond
+   contract keeps, and the proof would show membership and a one-time tag
+   for the statement, so a machine cannot claim twice for one piece of work
+   and is not named by the claim (`formal/Formal/Nox/Anon.lean`). The
+   contracts would verify each proof on chain with a Vyper STARK verifier for
+   `nox_verify` v4, whose gas is measured and published. The statement this
+   needs, a private bonded leaf with a per-context tag, is a new circuit in
+   NON-OS/STARKs, not started (row E-7a). Until it exists, the contracts
+   identify each machine by its bond id and the signatures of its operator, and
+   nothing in NOX is anonymous.
 
 There is no shielded payment pool: payments themselves are not anonymous.
 
@@ -64,8 +67,9 @@ them with no further party.
 
 What a direct submitter reveals on chain: the address that sends the
 transaction and pays for it, the amount, the time and the listing or bounty
-it concerns. A STARK hides which bonded machine made a claim; it does not
-hide the address that submits it. A user limits that linkage without a
+it concerns, and, until the anonymous statement exists, the machine bond
+id. Once it exists, a STARK will hide which bonded machine made a claim; it
+will not hide the address that submits it. A user limits that linkage without a
 relayer by funding a fresh address for each use. Funding that address from
 an address already linked to the user links the two again. The contracts
 offer no anonymity beyond this.
@@ -116,5 +120,5 @@ machines re-running, and other machines on a map reached over Nym.
 | E10 | no owner, timelock, guardian, pause or proxy in any contract: a check fails the build on any privileged function, and the symbolic suite proves no caller changes a parameter |
 | E11 | the fee split proved: every fee is exactly 50% work, 20% creators, 30% team, to the wei, under fuzz and symbolic runs |
 | E12 | releases accepted only by reproduced builds and withdrawn only by a proven challenge, end to end on the fork |
-| E13 | anonymous STARK proofs verified on chain (bonded, running a published release, sealed tests passed, work done); each statement specified in Lean; verifier gas published |
+| E13 | anonymous STARK proofs verified on chain (bonded, running a published release, sealed tests passed, work done); each statement specified in Lean; verifier gas published. Not started: the statement circuit (E-7a) |
 | E14 | no relayer: users and machines submit their own transactions; what a direct submitter reveals documented |
