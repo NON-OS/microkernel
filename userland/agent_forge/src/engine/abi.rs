@@ -51,6 +51,10 @@ impl Message {
     pub fn user(text: impl Into<String>) -> Message {
         Message { speaker: Speaker::User, text: text.into() }
     }
+
+    pub fn assistant(text: impl Into<String>) -> Message {
+        Message { speaker: Speaker::Assistant, text: text.into() }
+    }
 }
 
 #[derive(Clone, Debug)]

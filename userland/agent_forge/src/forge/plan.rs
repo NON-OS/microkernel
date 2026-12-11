@@ -65,8 +65,10 @@ pub fn plan<E: Engine>(
         match parse(text.as_bytes()) {
             Ok(graph) => return Ok(Plan { graph, text, tokens, planned: true }),
             Err(e) => {
-                let line = text.lines().nth(e.line.saturating_sub(1)).unwrap_or("");
-                refused = Some(format!("{} (in the line `{line}`)", e.why));
+                refused = Some(match text.lines().nth(e.line.wrapping_sub(1)) {
+                    Some(line) => format!("{} (in the line `{line}`)", e.why),
+                    None => e.why.to_string(),
+                });
             }
         }
     }

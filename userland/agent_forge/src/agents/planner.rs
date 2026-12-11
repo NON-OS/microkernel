@@ -20,35 +20,43 @@
 
 use crate::engine::Message;
 
-const RULES: &str = "You are a planning agent. Split the project into a few small tasks \
-(one to four) that together make every sealed test pass. Answer only with lines of these forms:\n\
+const RULES: &str = "You are a planning agent. Split the project into one to four small tasks \
+that together make every sealed test pass, and answer with nothing but lines of these forms:\n\
 task <id> <title>\n\
 writes <id> <folder>\n\
 proves <id> <sealed test path>\n\
 after <id> <id of a task that must be done first>\n\
-Ids are lower-case letters, digits and -. A folder is a relative path such as src or \
-src/app; no task may write the tests/sealed folder. Every sealed test must be proved by \
-exactly one task. Python code goes under src/. For example, for sealed tests \
-tests/sealed/test_store.py and tests/sealed/test_api.py an answer is:\n\
-task store the storage module\n\
+An id is lower-case letters, digits and - only, and every line names a task by its id. A folder \
+is a relative path such as src or src/app; no task may write tests/sealed. Every sealed test is \
+proved by exactly one task. Python code goes under src/. A small project is one task.";
+
+/// A worked exchange shown before the real one: a model follows a format it
+/// has seen answered far more closely than one it has only been told of.
+const EXAMPLE_ASKED: &str = "Project: a key-value store module and an HTTP API over it.\n\n\
+Sealed tests: tests/sealed/test_store.py, tests/sealed/test_api.py";
+const EXAMPLE_ANSWER: &str = "task store the key-value store module\n\
 writes store src/store\n\
 proves store tests/sealed/test_store.py\n\
 task api the HTTP API over the store\n\
 after api store\n\
 writes api src/api\n\
-proves api tests/sealed/test_api.py\n\
-A small project is one task:\n\
-task build the whole project\n\
-writes build src\n\
-proves build tests/sealed/test_x.py";
+proves api tests/sealed/test_api.py";
 
 pub fn planner(prompt: &str, sealed: &[(String, String)], refused: Option<&str>) -> Vec<Message> {
-    let mut u = format!("Project: {prompt}\n");
+    let paths: Vec<&str> = sealed.iter().map(|(p, _)| p.as_str()).collect();
+    let mut u = format!("Project: {prompt}\n\nSealed tests: {}\n", paths.join(", "));
     for (path, text) in sealed {
-        u.push_str(&format!("\nSealed test {path}:\n```\n{text}```\n"));
+        u.push_str(&format!("\n{path}:\n```\n{text}```\n"));
     }
     if let Some(why) = refused {
-        u.push_str(&format!("\nYour last plan was refused: {why}\nWrite it again.\n"));
+        u.push_str(&format!(
+            "\nYour last plan was refused: {why}\nWrite it again, as lines only.\n"
+        ));
     }
-    vec![Message::system(RULES), Message::user(u)]
+    vec![
+        Message::system(RULES),
+        Message::user(EXAMPLE_ASKED),
+        Message::assistant(EXAMPLE_ANSWER),
+        Message::user(u),
+    ]
 }
