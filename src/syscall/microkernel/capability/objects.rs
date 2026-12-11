@@ -97,6 +97,14 @@ pub fn sys_obj_revoke(slot: u64) -> i64 {
 
 /// `cap_identify(h, out)`: writes kind (u8), rights (u16) and badge (u64),
 /// little-endian, 11 bytes, at `out`.
+///
+/// It reads the slot of the caller and is not a `step`: Formal.Cap states
+/// "`cap_identify` changes no state and is not a step"
+/// (formal/Formal/Cap/Spec.lean). Knowing a badge gives its holder nothing
+/// more: `mint` takes only a source with `k.badge = 0` (Spec.lean,
+/// `Step.mint`; the core AlreadyBadged), so a badge cannot be set again,
+/// and every IPC step takes the badge from the capability, never from the
+/// sender. So no right gates it beyond holding the slot.
 pub fn sys_obj_identify(slot: u64, out: u64) -> i64 {
     let (Some(slot), Some((c, key))) = (h(slot), caller()) else {
         return ERRNO_INVAL;
