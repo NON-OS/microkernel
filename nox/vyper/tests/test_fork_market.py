@@ -5,7 +5,7 @@
 only when NOX_FORK_RPC names an RPC endpoint (read-only: every transaction
 here is executed in the local EVM over the fork, none is sent).
 
-The seven contracts are deployed exactly as tools/deploy_plan.py plans them,
+The ten contracts are deployed exactly as tools/deploy_plan.py plans them,
 on the live $NOX token, and the plan self-check passes on the fork. The
 buyer and the operator of the machine are paid real $NOX from a holder (the
 listed the balance of the pair; nothing is minted). $NOX has run its final
@@ -18,7 +18,11 @@ registers with a TPM quote (the P-256 check runs on tests/p256.py EIP-7951
 stand-in at 0x100: the Python EVM executing the fork has no P256VERIFY,
 which mainnet answers), warms, and
 lists a paid package. The buyer buys it, the payment arrives whole, the
-seller withdraws the price less the 10% fee, and the supply is unchanged."""
+seller withdraws the price less the 10% fee, and the supply is unchanged.
+The buyer then funds a chunk escrow order through its CREATE2 deposit
+address, the payee delivers the key and, after the dispute window, is paid
+the amount less the fee; and a proof bounty posted with $NOX and judged
+with nothing revealed returns the reward and the fee to its poster."""
 
 import hashlib
 import json
@@ -30,7 +34,9 @@ import pytest
 from eth_hash.auto import keccak
 from eth_keys import keys
 
+import escrow_kit as ek
 import p256
+from bounty_kit import bounty_id
 from bond_kit import CAPSULES, DIGEST, MIN_BOND, Kit, leaf, tree
 from test_bond_tpm import quote, selection
 from test_nox_access import PAID, listed, withdrawn
@@ -125,6 +131,7 @@ def test_a_listing_is_bought_and_paid_on_a_mainnet_fork(final):
         "min_bond": MIN_BOND, "bond_cap_start": 10**25, "bond_cap_ceiling": 10**26,
         "cap_start": 10**24, "cap_ceiling": 10**27, "jury_fee": 10**17,
         "registry_jury_fee": 10**17, "registry_stake": 10**18,
+        "bounty_jury_fee": 10**17, "escrow_cap_start": 10**24, "escrow_cap_ceiling": 10**27,
     }
     p = deploy_plan.plan(cfg)
     assert p["genesis_releases"] == ["0x" + k.release.hex()]
@@ -132,7 +139,7 @@ def test_a_listing_is_bought_and_paid_on_a_mainnet_fork(final):
         with boa.env.prank(p["deployer"]):
             addr, _ = boa.env.deploy_code(bytecode=bytes.fromhex(tx["data"][2:]))
         assert str(addr) == tx["address"]
-    assert len(deploy_plan.self_check(p)) == 23
+    assert len(deploy_plan.self_check(p)) == 37
     at = {tx["contract"]: tx["address"] for tx in p["transactions"]}
     assert nox.balanceOf(buyer) == 1000 * 10**18
 
@@ -154,4 +161,34 @@ def test_a_listing_is_bought_and_paid_on_a_mainnet_fork(final):
     fee = price // 10
     assert withdrawn(k, k.s, seller, "withdraw_credit") == price - fee
     assert nox.balanceOf(k.s.address) >= k.s.held() + k.s.total_credit()
+    assert nox.totalSupply() == supply
+
+    e = deploy_plan._at("NoxChunkEscrow", at["NoxChunkEscrow"])
+    pkg = ek.Package(b"package" * 300, keccak(b"fork-key"))
+    payee, refund_to = boa.env.generate_address("payee"), boa.env.generate_address("refund")
+    amount = 5 * 10**18 + 1
+    t = ek.terms(pkg, payee, NOX, amount, ek.now() + ek.DAY, refund_to)
+    oid = e.orderId(t)
+    with boa.env.prank(buyer):
+        nox.transfer(e.depositAddress(oid), amount)
+    e.fundFrom(t, amount)
+    assert nox.balanceOf(e.address) == amount and e.held() == amount
+    with boa.env.prank(payee):
+        e.deliver(t, pkg.key)
+    boa.env.time_travel(seconds=ek.DISPUTE_WINDOW + 1)
+    e.release(t)
+    assert withdrawn(k, e, payee, "withdrawCredit") == amount - amount // 10
+    assert nox.balanceOf(e.address) == e.total_credit() + e.held() + e.pooled()
+
+    q = deploy_plan._at("NoxProofBounty", at["NoxProofBounty"])
+    reward, fee = 3 * 10**18, q.juryFee()
+    now = boa.env.evm.patch.timestamp
+    with boa.env.prank(buyer):
+        nox.approve(q.address, reward + fee)
+        q.post(keccak(b"statement"), reward, now + 86400, now + 2 * 86400)
+    boa.env.time_travel(seconds=2 * 86400)
+    bid = bounty_id(q.address, buyer, 0)
+    assert q.judge(bid) == b"\x00" * 32
+    assert withdrawn(k, q, buyer, "withdrawCredit") == reward + fee
+    assert nox.balanceOf(q.address) == q.totalCredit() + q.held() == 0
     assert nox.totalSupply() == supply

@@ -10,7 +10,10 @@ argument forms, a view or pure function), market/topics.rs (each event
 signature, topic0 and indexed parameters, on the contract whose decoder
 reads it). An OS contract slot is served by a contract here, has no source
 here, or is exempt with its reason; a slot in none of these fails, so a new
-one is classified. The bond of the Listing market shares the Bond slot with
+one is classified. A call whose ABI type Vyper cannot declare is served by
+a twin of the same calldata and the fallback of the contract (DISPATCHED), and
+the Delivered log of the escrow, which settle_proto reads outside the market
+feed, is held to NoxChunkEscrow too. The bond of the Listing market shares the Bond slot with
 NoxMachineBond (capsule_wallet_nonos publisher/market.rs); its kinds and
 views are listed below and must stay absent from NoxMachineBond."""
 
@@ -34,6 +37,8 @@ SERVED = {
     "PublisherBond": "NoxMachineBond",
     "Jury": "NoxJury",
     "ReleaseRegistry": "NoxReleaseRegistry",
+    "Escrow": "NoxChunkEscrow",
+    "ProofBounty": "NoxProofBounty",
 }
 # Slots a contract here would serve whose OS entries follow another contract.
 EXEMPT = {
@@ -41,17 +46,25 @@ EXEMPT = {
                   "is aligned separately",
 }
 # The slots no contract in src/ serves: the deployed token, the Listing
-# market escrow, registry and anchors, the amount policy of the Solidity pool,
-# and the Solidity proof bounty (docs/nox/os-contracts.md).
-NO_SOURCE = {"NoxToken", "Escrow", "ListingRegistry", "ProofAnchor", "AmountPolicy",
-             "ProofBounty"}
+# market registry and anchors, and the Solidity pool amount policy
+# (docs/nox/os-contracts.md).
+NO_SOURCE = {"NoxToken", "ListingRegistry", "ProofAnchor", "AmountPolicy"}
+# Calls whose ABI type Vyper has no form for, by the signature of the OS: the
+# contract, and the twin it declares instead, whose calldata is the same
+# bytes (a static array of dynamic values encodes as a tuple of them). The
+# the fallback of the contract serves the selector of the OS (tests/test_bounty.py
+# test_the_os_seal_call_reaches_seal).
+DISPATCHED = {
+    "seal(bytes32,bytes32,bytes[5])": ("NoxProofBounty",
+                                       "seal(bytes32,bytes32,(bytes,bytes,bytes,bytes,bytes))"),
+}
 # The bond of the Listing market, in the Bond slot: kinds and views by number.
 # No Vyper source: the Listing bond is not built.
 LISTING_BOND_KINDS = {2, 3, 4, 5}
 LISTING_BOND_VIEWS = {30, 32, 33}
 # Which market decoder reads the logs of which contract.
 DECODERS = {"settle.rs": "NoxWorkSettlement", "jury.rs": "NoxJury",
-            "bond.rs": "NoxMachineBond", "proof.rs": None}
+            "bond.rs": "NoxMachineBond", "proof.rs": "NoxProofBounty"}
 # A view argument form (settle_proto view.rs Arg) and the ABI types it fits.
 FORMS = {"A": {"address"}, "W": {"bytes32", "uint256"}, "U8": {"uint8"}, "U64": {"uint64"},
          "Bool": {"bool"}}
@@ -92,6 +105,7 @@ def abis():
         out[name] = {
             "functions": {signature(e): e for e in abi if e["type"] == "function"},
             "events": {signature(e): e for e in abi if e["type"] == "event"},
+            "fallback": [e for e in abi if e["type"] == "fallback"],
         }
     return out
 
@@ -201,10 +215,17 @@ def test_every_kind_is_a_call_its_contract_has(abis):
         if slot in NO_SOURCE or slot in EXEMPT or kid in LISTING_BOND_KINDS:
             continue
         fns = abis[SERVED[slot]]["functions"]
+        if full in DISPATCHED:
+            contract, twin = DISPATCHED[full]
+            assert contract == SERVED[slot] and twin in fns, f"kind {kid} {sig}: no twin {twin}"
+            assert fns[twin]["stateMutability"] == "nonpayable", f"kind {kid} {sig}"
+            assert [f["stateMutability"] for f in abis[contract]["fallback"]] == ["nonpayable"]
+            checked += 1
+            continue
         assert full in fns, f"kind {kid} {sig}: {SERVED[slot]} has no {full}"
         assert fns[full]["stateMutability"] in ("nonpayable", "payable"), f"kind {kid} {sig}"
         checked += 1
-    assert checked >= 40, "the work calls are checked"
+    assert checked >= 54, "the work, escrow and proof bounty calls are checked"
 
 
 def test_every_view_is_a_view_its_contract_has(abis):
@@ -222,7 +243,7 @@ def test_every_view_is_a_view_its_contract_has(abis):
         for form, t in zip(args, types):
             assert t in FORMS[form], f"view {vid} {sig}: a {t} read as {form}"
         checked += 1
-    assert checked >= 14, "the work views are checked"
+    assert checked >= 22, "the work and escrow views are checked"
 
 
 def test_every_market_event_is_an_event_its_contract_emits(abis):
@@ -236,7 +257,19 @@ def test_every_market_event_is_an_event_its_contract_emits(abis):
         flags = [i for i, p in enumerate(evs[sig]["inputs"]) if p["indexed"]]
         assert flags == indexed, f"{name}: {contract} indexes {flags}, the OS reads {indexed}"
         checked += 1
-    assert checked == 15, "the settlement's, jury's and bond's fifteen"
+    assert checked == 18, "the settlement's, jury's, bond's and proof bounty's eighteen"
+
+
+def test_the_escrows_delivered_log_is_what_settle_reads(abis):
+    """settle_proto/src/delivered_log.rs reads Delivered(bytes32,bytes32)
+    with orderId its one indexed topic and the key its one data word."""
+    source = read(PROTO, "delivered_log.rs")
+    sig = string_consts(source)["DELIVERED"]
+    topic = bytes(int(b, 16) for b in re.findall(
+        r"0x([0-9a-fA-F]{2})", re.search(r"DELIVERED_TOPIC: \[u8; 32\] = \[(.*?)\];", source, re.S).group(1)))
+    assert topic == keccak(sig.encode())
+    ev = abis["NoxChunkEscrow"]["events"][sig]
+    assert [p["indexed"] for p in ev["inputs"]] == [True, False]
 
 
 def test_the_listing_bonds_entries_are_not_the_machine_bonds(abis):

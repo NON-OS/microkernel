@@ -13,14 +13,24 @@ release images and the amounts), the deployer address and its next
 nonce, it:
 
 - compiles every contract with the pinned vyper and checks the pinned code
-  hashes (NoxV4Openings in NoxV4Verifier, NoxQuoteCheck in the bond);
+  hashes (NoxV4Openings in NoxV4Verifier, NoxQuoteCheck in the bond,
+  NoxDepositForwarder in NoxChunkEscrow);
 - computes each genesis release id from its published image (PCR selection
   hash and PCR digest), so anyone can recompute it;
 - predicts every address from the nonces of the deployer and builds each
   the arguments of the constructor, the pairings included;
-- sends the seven transactions in a local EVM from the same deployer and
+- sends the ten transactions in a local EVM from the same deployer and
   nonces, the pairing check of every constructor included, and runs the
   self-check on the result.
+
+The proof bounty is a client of the bond and the jury, each of which fixes
+its clients at construction: the bond names the predicted address of the bounty,
+the jury names it after the registry, and the bounty, deployed after both,
+refuses to deploy unless both name it. The chunk escrow is no client of
+either; its deposit forwarder is deployed first naming the escrow
+predicted address, and the escrow refuses any forwarder but that one, byte
+for byte. The new contracts come after the first seven, so the seven keep
+their nonces and addresses.
 
 The token must have 18 decimals and a total supply below 2**61 * 10**9 base
 units, the records of the bound NOX Shield need (values in units of 10**9, each
@@ -45,6 +55,7 @@ deployment time and so is read back through the getters), and every
 pairing and parameter reads back. Usage:
   deploy_plan.py CONFIG.json > PLAN.json"""
 
+import functools
 import json
 import os
 import subprocess
@@ -60,7 +71,14 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SRC = os.path.join(ROOT, "src")
 IMAGE_TAG = keccak(b"NONOS.nox.image.v1")
 ORDER = ["NoxV4Openings", "NoxV4Verifier", "NoxQuoteCheck",
-         "NoxMachineBond", "NoxWorkSettlement", "NoxJury", "NoxReleaseRegistry"]
+         "NoxMachineBond", "NoxWorkSettlement", "NoxJury", "NoxReleaseRegistry",
+         "NoxProofBounty", "NoxDepositForwarder", "NoxChunkEscrow"]
+# The create_minimal_proxy_to initcode of Vyper around the address of the forwarder:
+# what the deposit addresses of the escrow are CREATE2 of.
+CLONE_HEAD = bytes.fromhex("602d3d8160093d39f3363d3d373d3d3d363d73")
+CLONE_TAIL = bytes.fromhex("5af43d82803e903d91602b57fd5bf3")
+# The escrow constants of the OS (userland/nonos_nox_config/src/escrow.rs).
+OS_MAX_DELIVERY, OS_DISPUTE_WINDOW = 7 * 86400, 3 * 86400
 NOX_MAINNET = "0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA"
 SUPPLY_BOUND = 2**61 * 10**9
 FINAL_VERSION = "NONOS_NOX_FINAL"
@@ -71,7 +89,10 @@ with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "final_token_
     FINAL_PIN = json.load(_f)
 
 
+@functools.lru_cache(maxsize=None)
 def compiled(name, fmt):
+    """The output of the pinned compiler for one contract, once per process: the
+    sources do not change while a plan is made and checked."""
     return subprocess.run(["vyper", "-p", SRC, "-f", fmt, os.path.join(SRC, name + ".vy")],
                           capture_output=True, text=True, check=True).stdout.strip()
 
@@ -117,7 +138,8 @@ def pinned(name, const):
 def plan(cfg):
     """The ordered transactions and what each address must hold after."""
     for name, const, target in (("NoxV4Verifier.vy", "OPENINGS_CODEHASH", "NoxV4Openings"),
-                                ("bond_state.vy", "QUOTE_CHECK_CODEHASH", "NoxQuoteCheck")):
+                                ("bond_state.vy", "QUOTE_CHECK_CODEHASH", "NoxQuoteCheck"),
+                                ("NoxChunkEscrow.vy", "FORWARDER_CODEHASH", "NoxDepositForwarder")):
         got = keccak(bytes.fromhex(compiled(target, "bytecode_runtime")[2:])).hex()
         if got != pinned(name, const):
             raise SystemExit(f"{target}'s code hash {got} is not the {const} pinned in {name}")
@@ -132,17 +154,26 @@ def plan(cfg):
         "NoxQuoteCheck": ([], []),
         "NoxMachineBond": (["address"] * 6 + ["address[]", "bytes32[]", "bytes32[]"] + ["uint256"] * 3,
                            [token, cfg["treasury"], at["NoxWorkSettlement"], at["NoxJury"],
-                            at["NoxReleaseRegistry"], at["NoxQuoteCheck"], [], roots, genesis,
+                            at["NoxReleaseRegistry"], at["NoxQuoteCheck"], [at["NoxProofBounty"]],
+                            roots, genesis,
                             int(cfg["min_bond"]), int(cfg["bond_cap_start"]),
                             int(cfg["bond_cap_ceiling"])]),
         "NoxWorkSettlement": (["address"] * 4 + ["uint256"] * 3,
                               [token, at["NoxMachineBond"], at["NoxJury"], cfg["team"],
                                int(cfg["cap_start"]), int(cfg["cap_ceiling"]), int(cfg["jury_fee"])]),
         "NoxJury": (["address", "address", "address[]"],
-                    [at["NoxMachineBond"], at["NoxWorkSettlement"], [at["NoxReleaseRegistry"]]]),
+                    [at["NoxMachineBond"], at["NoxWorkSettlement"],
+                     [at["NoxReleaseRegistry"], at["NoxProofBounty"]]]),
         "NoxReleaseRegistry": (["address"] * 3 + ["uint256"] * 2,
                                [at["NoxMachineBond"], at["NoxJury"], cfg["treasury"],
                                 int(cfg["registry_jury_fee"]), int(cfg["registry_stake"])]),
+        "NoxProofBounty": (["address"] * 3 + ["uint256"],
+                           [at["NoxMachineBond"], at["NoxJury"], cfg["treasury"],
+                            int(cfg["bounty_jury_fee"])]),
+        "NoxDepositForwarder": (["address"], [at["NoxChunkEscrow"]]),
+        "NoxChunkEscrow": (["address"] * 3 + ["uint256"] * 2,
+                           [token, at["NoxDepositForwarder"], cfg["team"],
+                            int(cfg["escrow_cap_start"]), int(cfg["escrow_cap_ceiling"])]),
     }
     txs = []
     for i, name in enumerate(ORDER):
@@ -242,6 +273,8 @@ def self_check(p):
     v, b = _at("NoxV4Verifier", a["NoxV4Verifier"]), _at("NoxMachineBond", a["NoxMachineBond"])
     s, j = _at("NoxWorkSettlement", a["NoxWorkSettlement"]), _at("NoxJury", a["NoxJury"])
     r = _at("NoxReleaseRegistry", a["NoxReleaseRegistry"])
+    q, e = _at("NoxProofBounty", a["NoxProofBounty"]), _at("NoxChunkEscrow", a["NoxChunkEscrow"])
+    f = _at("NoxDepositForwarder", a["NoxDepositForwarder"])
     t = token_ok(c["token"], c.get("token_final_required", True))
     eq = lambda x, y: str(x).lower() == str(y).lower()
     checks = [
@@ -270,6 +303,25 @@ def self_check(p):
         ("registry jury", eq(r.jury(), a["NoxJury"])),
         ("registry fee and stake", (r.juryFee(), r.stake())
          == (int(c["registry_jury_fee"]), int(c["registry_stake"]))),
+        ("bounty is the bond's client", b.isClient(a["NoxProofBounty"])),
+        ("jury clients", [j.clients(i) for i in range(4)] == [
+            to_checksum_address(a["NoxReleaseRegistry"]), to_checksum_address(a["NoxProofBounty"]),
+            "0x" + "00" * 20, "0x" + "00" * 20]),
+        ("bounty bond", eq(q.bond(), a["NoxMachineBond"])),
+        ("bounty jury", eq(q.jury(), a["NoxJury"])),
+        ("bounty token", eq(q.nox(), c["token"])),
+        ("bounty treasury", eq(q.treasury(), c["treasury"])),
+        ("bounty jury fee", q.juryFee() == int(c["bounty_jury_fee"])),
+        ("forwarder escrow", eq(f.escrow(), a["NoxChunkEscrow"])),
+        ("escrow forwarder", eq(e.forwarder(), a["NoxDepositForwarder"])),
+        ("escrow deposit initcode", bytes(e.FORWARDER_INITCODE_HASH()) == keccak(
+            CLONE_HEAD + bytes.fromhex(a["NoxDepositForwarder"][2:]) + CLONE_TAIL)),
+        ("escrow token", eq(e.nox(), c["token"])),
+        ("escrow team", eq(e.team(), c["team"])),
+        ("escrow cap", (e.cap_start(), e.cap_ceiling())
+         == (int(c["escrow_cap_start"]), int(c["escrow_cap_ceiling"]))),
+        ("escrow times are the OS's", (e.MAX_DELIVERY(), e.DISPUTE_WINDOW())
+         == (OS_MAX_DELIVERY, OS_DISPUTE_WINDOW)),
     ]
     bad = [n for n, ok in checks if not ok]
     assert not bad, f"self-check failed: {bad}"

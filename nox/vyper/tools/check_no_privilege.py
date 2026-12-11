@@ -12,14 +12,22 @@ Each file is parsed by the parser of the pinned compiler and refused when:
   integer literal or as a module constant whose value is one, and no
   delegate or variable static flag: the only call of Vyper that cannot make its
   caller revert), or a builtin that deploys code (create_minimal_proxy_to,
-  create_forwarder_to, create_copy_of, create_from_blueprint);
+  create_forwarder_to, create_copy_of, create_from_blueprint), except an
+  EIP-1167 clone of a paired immutable (below) with a salt and no value:
+  its code is fixed at deployment and checked by the constructor, so no
+  call chooses what it runs;
 - it reads tx.origin;
 - it compares msg.sender with a contract-wide value (a storage variable,
   immutable or constant, its own or those of a module). Comparing msg.sender with a
   field of one stored object (the buyer of one order) is a role in that
   object, not a privilege, and passes;
 - an external function or a contract-wide variable carries a governance
-  name (owner, admin, guardian, timelock, pause, upgrade, set_..., ...).
+  name (owner, admin, guardian, timelock, pause, upgrade, set_..., ...). A
+  setter name alone (set_x, setX) passes on an external function whose def
+  line says `# own record:` and whose body compares msg.sender with a
+  value that is not contract-wide: a record of one object written by the
+  holder of its role (the key of a machine by its operator), as an ABI the OS
+  fixes may name it.
 Usage: check_no_privilege.py FILE.vy... ; exit 1 on any finding."""
 
 import re
@@ -80,12 +88,14 @@ BANNED_CALLS = {
 }
 # The word list matches in any case; a setter is set_x or setX (an upper-case
 # letter after "set"), so settle, setup and settled are not setters.
-GOVERNANCE = re.compile(
-    r"(?i:(^|_)(owner|admin|governor|governance|guardian|timelock|operator|pause|"
-    r"unpause|paused|upgrade|implementation|migrate|kill|destroy|whitelist|"
-    r"allowlist|blacklist|denylist)(_|$|s$))|(?i:^set_)|^set[A-Z]|^Set[A-Z]|"
-    r"(?i:^renounce|^transfer_own)"
-)
+WORDS = (r"(?i:(^|_)(owner|admin|governor|governance|guardian|timelock|operator|pause|"
+         r"unpause|paused|upgrade|implementation|migrate|kill|destroy|whitelist|"
+         r"allowlist|blacklist|denylist)(_|$|s$))|(?i:^renounce|^transfer_own)")
+SETTER = r"(?i:^set_)|^set[A-Z]|^Set[A-Z]"
+GOVERNANCE = re.compile(WORDS + "|" + SETTER)
+GOVERNANCE_WORDS = re.compile(WORDS)
+OWN_RECORD = "# own record:"
+CLONE = "create_minimal_proxy_to"
 
 
 def _is_sender(n):
@@ -100,6 +110,28 @@ def _is_global(n, globals_, modules):
         return n.id in globals_
     if isinstance(n, nodes.Attribute) and isinstance(n.value, nodes.Name):
         return n.value.id == "self" or n.value.id in modules
+    return False
+
+
+def _paired_clone(call, paired):
+    """create_minimal_proxy_to(T, salt=...) with T a paired immutable named
+    directly, a salt, and no other keyword (so no value and no
+    revert_on_failure=False)."""
+    kw = {k.arg for k in call.keywords}
+    target = call.args[0] if call.args else None
+    return (len(call.args) == 1 and isinstance(target, nodes.Name) and target.id in paired
+            and kw == {"salt"})
+
+
+def _own_record(fn, lines, globals_, modules):
+    """A setter name alone, `# own record:` on the def line, and a msg.sender
+    comparison with a value that is not contract-wide in the body."""
+    if GOVERNANCE_WORDS.search(fn.name) or OWN_RECORD not in lines[fn.lineno - 1]:
+        return False
+    for cmp in fn.get_descendants(nodes.Compare):
+        for x, y in ((cmp.left, cmp.right), (cmp.right, cmp.left)):
+            if _is_sender(x) and not _is_global(y, globals_, modules):
+                return True
     return False
 
 
@@ -121,11 +153,14 @@ def findings(source, name="<source>"):
         external = any(isinstance(x, nodes.Name) and x.id == "external"
                        for x in fn.decorator_list)
         if external and GOVERNANCE.search(fn.name):
-            out.append(f"{name}:{fn.lineno}: governance function {fn.name}")
+            if not _own_record(fn, lines, globals_, modules):
+                out.append(f"{name}:{fn.lineno}: governance function {fn.name}")
     constants = _constants(tree)
     for c in tree.get_descendants(nodes.Call):
         if isinstance(c.func, nodes.Name) and c.func.id in BANNED_CALLS:
             if c.func.id == "raw_call" and (_static(c) or _bounded(c, constants)):
+                continue
+            if c.func.id == CLONE and _paired_clone(c, paired):
                 continue
             out.append(f"{name}:{c.lineno}: banned call {c.func.id}")
     for a in tree.get_descendants(nodes.Attribute):

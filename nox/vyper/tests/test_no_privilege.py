@@ -60,6 +60,29 @@ REFUSED = {
     "pause var": "paused: public(bool)\n",
     "upgrade": "@external\ndef upgrade_to(v: address):\n    pass\n",
     "admins": "admins: HashMap[address, bool]\n",
+    "clone of an argument": "k: immutable(address)  # paired: the code\n@deploy\ndef __init__(a: address):\n"
+                            "    k = a\n@external\ndef f(t: address, s: bytes32):\n"
+                            "    x: address = create_minimal_proxy_to(t, salt=s)\n",
+    "clone of an unpaired immutable": "k: immutable(address)\n@deploy\ndef __init__(a: address):\n"
+                                      "    k = a\n@external\ndef f(s: bytes32):\n"
+                                      "    x: address = create_minimal_proxy_to(k, salt=s)\n",
+    "clone with value": "k: immutable(address)  # paired: the code\n@deploy\ndef __init__(a: address):\n"
+                        "    k = a\n@external\n@payable\ndef f(s: bytes32):\n"
+                        "    x: address = create_minimal_proxy_to(k, value=1, salt=s)\n",
+    "clone without salt": "k: immutable(address)  # paired: the code\n@deploy\ndef __init__(a: address):\n"
+                          "    k = a\n@external\ndef f():\n    x: address = create_minimal_proxy_to(k)\n",
+    "own record without a role": "keys: HashMap[bytes32, bytes32]\n@external\n"
+                                 "def setKey(m: bytes32, v: bytes32):  # own record: a key\n"
+                                 "    self.keys[m] = v\n",
+    "own record gated by storage": "boss: address\nkeys: HashMap[bytes32, bytes32]\n@external\n"
+                                   "def setKey(m: bytes32, v: bytes32):  # own record: a key\n"
+                                   "    assert msg.sender == self.boss\n    self.keys[m] = v\n",
+    "own record with a governance word": "o: HashMap[bytes32, address]\n@external\n"
+                                         "def set_owner(m: bytes32, v: address):  # own record: x\n"
+                                         "    assert msg.sender == self.o[m]\n    self.o[m] = v\n",
+    "setter role without the mark": "o: HashMap[bytes32, address]\nkeys: HashMap[bytes32, bytes32]\n"
+                                    "@external\ndef setKey(m: bytes32, v: bytes32):\n"
+                                    "    assert msg.sender == self.o[m]\n    self.keys[m] = v\n",
 }
 ALLOWED = {
     "object role": "struct O:\n    buyer: address\nos: HashMap[uint256, O]\n"
@@ -77,6 +100,13 @@ ALLOWED = {
     "bounded payout": "G: constant(uint256) = 60000\n@external\ndef f(t: address) -> bool:\n"
                       "    a: bool = raw_call(t, b'', value=1, gas=2300, revert_on_failure=False)\n"
                       "    b: bool = raw_call(t, b'', gas=G, revert_on_failure=False)\n    return a and b\n",
+    "clone of paired code": "k: immutable(address)  # paired: the code every clone runs\n"
+                            "@deploy\ndef __init__(a: address):\n    k = a\n"
+                            "@external\ndef f(s: bytes32) -> address:\n"
+                            "    return create_minimal_proxy_to(k, salt=s)\n",
+    "own record": "o: HashMap[bytes32, address]\nkeys: HashMap[bytes32, bytes32]\n@external\n"
+                  "def setKey(m: bytes32, v: bytes32):  # own record: the caller's machine's key\n"
+                  "    assert msg.sender == self.o[m]\n    self.keys[m] = v\n",
     "settle names": "@external\ndef settle():\n    pass\n@external\ndef settled() -> bool:\n"
                     "    return True\n",
 }
