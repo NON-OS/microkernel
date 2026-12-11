@@ -1,4 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! The M5 tree of the writer read back by the parser of the kernel, property names
+//! written once, and short buffers and unbalanced trees refused.
 
 use super::*;
 

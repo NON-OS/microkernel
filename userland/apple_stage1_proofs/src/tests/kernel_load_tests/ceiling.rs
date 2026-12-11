@@ -1,4 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! Load refusals: a span or header past `MAX_KERNEL_SIZE`, a segment end that
+//! overflows, an entry outside file bytes, and no image header.
 
 use super::*;
 

@@ -1,4 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! A real ADT, when `NONOS_APPLE_ADT` names one: it parses, and its RAM, AIC
+//! and CPU nodes read and translate.
 
 use super::*;
 

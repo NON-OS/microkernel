@@ -1,4 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! The kernel Apple silicon modules (AIC, RTKit, SMC, DockChannel HID and
+//! others), with the CPU hwcap and SME layout files, mounted by path so the
+//! proofs test the source of the kernel.
 
 #[path = "../../../../src/arch/aarch64/apple/aic.rs"]
 pub mod aic;

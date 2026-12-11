@@ -1,4 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! Heap grains: a fresh arena as one free block, trimmed to whole 16-byte
+//! grains, small sizes rounded up, and alignment splitting off a free front.
 
 use super::*;
 

@@ -1,4 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! Arena placement: stepping past the stage and framebuffer ranges it would
+//! overlap, and refusing an arena that runs past RAM.
 
 use super::*;
 

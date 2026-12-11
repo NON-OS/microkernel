@@ -1,4 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! Block placement from the top address: rounding to a block, starting at
+//! RAM, stepping past ranges in use, and refusing when RAM ends too soon.
 
 use super::*;
 

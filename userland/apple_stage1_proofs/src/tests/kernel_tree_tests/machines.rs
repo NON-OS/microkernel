@@ -1,4 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! The tree of the M5 read back by the kernel: RAM, AIC3, CPUs and spin tables,
+//! timer, no-map reserved memory and console; an AIC1 and a UART-less machine.
 
 use super::*;
 

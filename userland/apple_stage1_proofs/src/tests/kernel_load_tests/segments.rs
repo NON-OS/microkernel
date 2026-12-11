@@ -1,4 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! Segment rules: no write with execute, no overlap though adjacency is
+//! allowed, and the target taken from p_paddr when set.
 
 use super::*;
 

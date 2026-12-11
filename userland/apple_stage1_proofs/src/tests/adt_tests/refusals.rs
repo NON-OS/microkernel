@@ -1,4 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! ADT refusals: nesting past `MAX_DEPTH` and counts past the blob, and
+//! thousands of randomly corrupted trees read without a panic.
 
 use super::*;
 

@@ -1,4 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! Placement and reading edges: no room above top, overflow, segment writes
+//! inside the footprint, single bit flips, and the rule order of the loader.
 
 use super::*;
 

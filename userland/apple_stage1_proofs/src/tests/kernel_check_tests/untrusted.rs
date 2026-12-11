@@ -1,4 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! Refusal of keys the stage was not built to trust, of a bundle forging the
+//! trusted ids, and of footers and images the loader would not read.
 
 use super::*;
 

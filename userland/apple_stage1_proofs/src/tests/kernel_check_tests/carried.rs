@@ -1,4 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! The header of the carried image: found only by its exact magic, with a length
+//! inside what iBoot loaded and no wrap.
 
 use super::*;
 

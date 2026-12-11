@@ -1,4 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! Core start plans: RVBAR, then cluster and core start bits; a locked RVBAR
+//! left alone, shared system bits, and bad entries, dies, cores, SoCs refused.
 
 use super::*;
 

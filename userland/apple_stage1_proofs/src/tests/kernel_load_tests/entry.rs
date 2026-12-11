@@ -1,4 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! The entry point keeps its offset from the lowest segment once placed.
 
 use super::*;
 

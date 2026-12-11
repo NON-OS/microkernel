@@ -1,4 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! Program header rules: the table inside the image, one to 32 loads, memsz
+//! not below filesz, and file bytes inside the image.
 
 use super::*;
 

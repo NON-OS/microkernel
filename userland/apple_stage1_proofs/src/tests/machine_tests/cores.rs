@@ -1,4 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! Core rules: exactly one running core, at most `MAX_CPUS`, a named SoC, and
+//! a real machine when `NONOS_APPLE_ADT` names one.
 
 use super::*;
 

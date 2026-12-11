@@ -1,4 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! ELF header rules: the good kernel layout and footprint, and refusal of
+//! non-ELF files, other machines, ET_EXEC, high links and other file types.
 
 use super::*;
 

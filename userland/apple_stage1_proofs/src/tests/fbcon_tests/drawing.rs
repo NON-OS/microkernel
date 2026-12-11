@@ -1,4 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! Console drawing: a glyph at twice its size, the white of each depth, text
+//! wrapping and stopping at the last row, and numbers drawn as their digits.
 
 use super::*;
 

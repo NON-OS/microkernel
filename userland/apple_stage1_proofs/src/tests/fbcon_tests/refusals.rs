@@ -1,4 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! Console refusals of framebuffers it cannot draw or whose sizes do not fit,
+//! and the drawn byte count staying inside the framebuffer.
 
 use super::*;
 

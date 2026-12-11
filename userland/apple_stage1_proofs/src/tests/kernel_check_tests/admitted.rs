@@ -1,4 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! A well signed image admitted with its hash, rollback index and proof, and
+//! refused when a kernel byte, the rollback index, a signature or a signer id
+//! changes.
 
 use super::*;
 

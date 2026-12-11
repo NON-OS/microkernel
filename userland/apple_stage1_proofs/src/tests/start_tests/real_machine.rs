@@ -1,4 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! A start plan for every secondary core of a real machine, when
+//! `NONOS_APPLE_ADT` names one.
 
 use super::*;
 

@@ -1,4 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! An M5-shaped ADT read by path, `reg` carried through `/arm-io` ranges
+//! only when one window holds the whole range, a placeholder length read
+//! without its flag, and every truncation refused.
 
 use super::*;
 

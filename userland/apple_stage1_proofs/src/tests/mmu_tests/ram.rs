@@ -1,4 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! The identity map of the stage: RAM as Normal inner shareable 1 GiB blocks, the
+//! rest Device and execute-never, and the alignment of RAM and reach checked.
 
 use super::*;
 

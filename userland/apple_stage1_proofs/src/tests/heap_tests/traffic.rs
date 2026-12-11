@@ -1,4 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! Random allocation traffic: no overlap, contents kept, use counted, and the
+//! arena whole again after; and the arena placed on the page above iBoot
+//! data.
 
 use super::*;
 

@@ -1,4 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! TCR values for the EL2 and VHE layouts, PS or IPS capped at 48 bits, and
+//! the MAIR value.
 
 use super::*;
 

@@ -1,4 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! Heap refusals: a request no free block holds, fragmentation included, and
+//! a size too large to round up.
 
 use super::*;
 

@@ -1,4 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! An M5 read whole, and refusal of missing RAM and of an unknown AIC or one
+//! whose event register lies outside its window.
 
 use super::*;
 

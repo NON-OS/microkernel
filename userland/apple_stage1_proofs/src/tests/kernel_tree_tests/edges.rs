@@ -1,4 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! Kernel tree edges: short buffers refused, and the tree of a real machine, when
+//! `NONOS_APPLE_ADT` names one, read back by the finders of the kernel.
 
 use super::*;
 
