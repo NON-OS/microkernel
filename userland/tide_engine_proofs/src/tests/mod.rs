@@ -32,6 +32,7 @@ mod config;
 mod copy;
 mod deepseek;
 mod deepseek3;
+mod deepseek3_absorb;
 mod deepseek3_query;
 mod deepseek3_split;
 mod direct;

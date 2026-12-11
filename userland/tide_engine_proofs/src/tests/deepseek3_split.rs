@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The tiny DeepSeek-V3 with its latent expansion split into `attn_k_b`
 //! and `attn_v_b`, as newer conversions write it: it reads back split,
-//! gives the logits of the whole expansion within f32 rounding, gives the
-//! same bits on four threads as on one, and its batch equals its steps and
-//! a streamed wave gives the resident bits.
+//! gives the same bits on four threads as on one, and its batch equals its
+//! steps and a streamed wave gives the resident bits. Its attention
+//! against the whole expansion is in `deepseek3_absorb`.
 
 use super::deepseek3::{agree, open, open_file};
 use super::forward::Open;
@@ -45,11 +45,7 @@ impl Pool for Four {
     }
 }
 
-/// The logits of the last of `tokens`, run as one batch.
-fn last_logits(m: &Open, tokens: &[u32]) -> Vec<f32> {
-    on(&Serial, m, tokens)
-}
-
+/// The logits of the last of `tokens`, run as one batch on `pool`.
 fn on(pool: &dyn Pool, m: &Open, tokens: &[u32]) -> Vec<f32> {
     let store = Resident { file: &m.file };
     let cx = Ctx { pool, kernels: &SCALAR, store: &store, cfg: &m.cfg, refs: &m.refs };
@@ -65,16 +61,6 @@ fn reads_back_split() {
         assert!(matches!(l.attn, Attn::Mla { kv_b: Expand::Split { .. }, .. }));
     }
     assert!(matches!(open().refs.layers[0].attn, Attn::Mla { kv_b: Expand::Whole(_), .. }));
-}
-
-#[test]
-fn split_matches_whole() {
-    let tokens: Vec<u32> = (0..20u32).map(|i| (i * 11 + 5) % 64).collect();
-    let whole = last_logits(&open(), &tokens);
-    let parts = last_logits(&open_file(split(11)), &tokens);
-    let scale = whole.iter().fold(0f32, |a, v| a.max(v.abs()));
-    let worst = whole.iter().zip(&parts).fold(0f32, |a, (x, y)| a.max((x - y).abs()));
-    assert!(scale > 0.1 && worst < 1e-3 * scale, "worst {worst} of {scale}");
 }
 
 #[test]

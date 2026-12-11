@@ -34,9 +34,9 @@ pub fn attend(cx: Ctx, layer: usize, rows: &[Row], q: &[f32], kvs: &[KvCache]) -
         return super::attention_rows::attend_rows(cx, layer, rows, q, kvs);
     }
     let c = cx.cfg;
-    let (hd, hv) = (c.head_dim, c.head_dim_v);
-    let group = c.n_head / c.n_head_kv;
-    let mut out = vec![0f32; rows.len() * c.out_dim()];
+    let (kv_heads, hd, hv) = c.cache();
+    let group = c.n_head / kv_heads;
+    let mut out = vec![0f32; rows.len() * c.n_head * hv];
     cx.pool.chunks(&mut out, hv, &|i, o| {
         let (row, head) = (&rows[i / c.n_head], i % c.n_head);
         let kv = &kvs[row.slot];

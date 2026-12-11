@@ -48,6 +48,10 @@ pub struct Config {
     pub kv_rank: usize,
     /// The low-rank query width of DeepSeek-V3; 0 for a whole Q.
     pub q_rank: usize,
+    /// Latent attention computed absorbed, as llama.cpp does for files with
+    /// a split expansion (`attn_k_b`, `attn_v_b`): the cache keeps one head
+    /// of the normed latent and its turned part, not every expanded head.
+    pub absorbed: bool,
     /// Layers before the first mixture of experts, dense.
     pub dense_lead: usize,
 }
@@ -66,6 +70,15 @@ impl Config {
     /// Width of the output of the attention: every head V.
     pub fn out_dim(&self) -> usize {
         self.n_head * self.head_dim_v
+    }
+
+    /// The cache shape: KV heads, then the width of one key head and of
+    /// one value head.
+    pub fn cache(&self) -> (usize, usize, usize) {
+        match self.absorbed {
+            true => (1, self.kv_rank + self.n_rot, self.kv_rank),
+            false => (self.n_head_kv, self.head_dim, self.head_dim_v),
+        }
     }
 
     pub fn q_dim(&self) -> usize {
