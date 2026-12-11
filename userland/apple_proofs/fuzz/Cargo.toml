@@ -138,4 +138,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "dchid_pump"
+path = "fuzz_targets/dchid_pump.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]

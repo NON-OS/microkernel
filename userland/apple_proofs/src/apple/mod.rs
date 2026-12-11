@@ -16,6 +16,8 @@ pub mod dchid_event;
 mod dchid_event_blocks;
 #[path = "../../../../src/arch/aarch64/apple/dchid_frame.rs"]
 pub mod dchid_frame;
+#[path = "../../../../src/arch/aarch64/apple/dchid_pump.rs"]
+pub mod dchid_pump;
 #[path = "../../../../src/arch/aarch64/apple/dchid_start.rs"]
 pub mod dchid_start;
 #[path = "../../../../src/arch/aarch64/apple/dchid_start_cmd.rs"]

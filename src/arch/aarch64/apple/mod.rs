@@ -32,6 +32,7 @@ pub mod coproc_memory_types;
 pub mod dchid_event;
 mod dchid_event_blocks;
 pub mod dchid_frame;
+pub mod dchid_pump;
 pub mod dchid_start;
 mod dchid_start_cmd;
 pub mod dchid_start_types;

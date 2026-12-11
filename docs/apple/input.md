@@ -14,6 +14,7 @@ covers the DockChannel; MTP itself is started as every coprocessor is
 | `src/arch/aarch64/apple/dchid_frame.rs` | the packets of the HID transport: header, checksum, commands | no |
 | `src/arch/aarch64/apple/dchid_event.rs`, `dchid_event_blocks.rs` | What a packet says: events about the transport, or the report of a device | no |
 | `src/arch/aarch64/apple/dchid_start.rs`, `dchid_start_cmd.rs`, `dchid_start_types.rs` | the start of the transport: interfaces enabled, commands sent and answered, GPIO commands | no |
+| `src/arch/aarch64/apple/dchid_pump.rs` | The transport run over the DockChannel: packets in and out, routed | no |
 
 ## From the ADT to the kernel
 
@@ -38,6 +39,18 @@ The kernel reads them back with `arch::fdt::find::mtp`: one node of each,
 windows large enough for the registers the drivers reach, a FIFO of 1 to
 0x10000 bytes, and one `iommus` entry, the same DART and stream on both;
 anything else is refused.
+
+## Running the transport
+
+`Pump::step` (`dchid_pump.rs`) runs one round. It sends what the start has
+queued, a packet at a time, resumed where the FIFO filled. It takes in
+what the FIFO holds, a header and then the rest that header says, into a
+buffer of the largest packet a header can describe (8 + 0xfffc + 4
+bytes). A whole packet is decoded: a reply closes the command it answers,
+an event goes to the start, the report of a device to the caller. A packet
+refused, a header out of form or a wrong sum, is counted and dropped, and
+reading goes on from the next byte. A command unanswered for a second,
+Linux `COMMAND_TIMEOUT_MS`, fails.
 
 ## Bringing MTP up
 
@@ -144,12 +157,14 @@ an acknowledgement says only what was done.
 | A command framed as Linux frames it reads back whole; a packet not whole and right is refused | `dchid_frame_tests.rs`; fuzz target `dchid_frame` |
 | Events on interface 0 and reports on the others; init blocks to the terminator, each inside the packet; interfaces below 16 | `dchid_event_tests.rs`; fuzz target `dchid_event` |
 | STM enabled first and the rest after it is ready; one command out at a time, closed only by its own reply or a timeout; GPIO pulsed only when asked for | `dchid_start_tests.rs`; fuzz target `dchid_start` |
+| Packets taken whole a few bytes at a time; STM enabled and its reply closing the command; reports to the caller; a refused packet counted and the next read; a command failing after a second; only whole command packets written | `dchid_pump_tests.rs`; fuzz target `dchid_pump` |
 | Bring-up keeps its buffers mapped once RTKit runs; a crash injected after buffers were given, or a timeout, leaves no device address mapped and no memory held; only the runs said kept stay mapped | `mtp_bring_up_tests.rs`; fuzz target `mtp_bring_up` |
 
 Fuzz runs with `cargo fuzz run <target> -- -max_total_time=60` in
 `userland/apple_proofs/fuzz`: `dockchannel` 5.4 million inputs and
 `dchid_frame` 10.3 million, `dchid_event` 8 million, `dchid_start` 2
-million and `mtp_bring_up` 7.6 million, none failing.
+million, `mtp_bring_up` 7.6 million and `dchid_pump` 3 million, none
+failing.
 
 Not yet shown:
 
