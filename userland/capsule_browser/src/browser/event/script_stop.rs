@@ -49,7 +49,7 @@ pub fn script_stop(state: &mut State) {
         Stop::Memory => "A script on this page ran out of memory and was stopped.",
     };
     let trace = alloc::format!("[BROWSER] script stopped: {:?}\n", stop);
-    nonos_libc::mk_debug(trace.as_ptr(), trace.len());
+    nonos_libc::slice::bytes::debug_line(trace.as_ref());
     state.status = String::from(line);
     state.ui.notice = Some((String::from(line), now + NOTICE_MS));
     state.mark(Change::Bubble);

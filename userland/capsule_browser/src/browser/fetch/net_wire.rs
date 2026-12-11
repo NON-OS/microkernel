@@ -16,7 +16,7 @@
 
 //! The calls of the fetch machine, carried out by net.sockets.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use super::wire::{HostFail, Refused, Resolved, Wire};
 use crate::browser::net::mixnet::Way;
@@ -85,6 +85,6 @@ impl Wire for NetWire {
         net::mixnet::broke(handle).map(super::proxy_fault::code)
     }
     fn trace(&mut self, line: &[u8]) {
-        mk_debug(line.as_ptr(), line.len());
+        debug_line(line.as_ref());
     }
 }
