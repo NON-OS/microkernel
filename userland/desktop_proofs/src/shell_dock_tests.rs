@@ -39,6 +39,8 @@ fn boxes() -> Vec<Rect> {
 fn painted(under: u32, p: &Pointer) -> Vec<u32> {
     let (w, h) = (LAYER.w, LAYER.h);
     let mut words = vec![under; (w * h) as usize];
+    // SAFETY: `words` is this test Vec of at least stride by height
+    // words, mutably held and read by nothing else while the layer draws.
     draw(&mut unsafe { layer(words.as_mut_ptr() as u64, w * 4, w, h) }, &TILES, &boxes(), 21, p);
     words
 }

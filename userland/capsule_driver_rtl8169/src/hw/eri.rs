@@ -42,7 +42,7 @@ pub fn eri_write(regs: &Regs, addr: u32, mask: u32, val: u32) -> Result<(), &'st
         regs.w32(REG_ERIDR, val);
         regs.w32(REG_ERIAR, ERIAR_FLAG | mask | addr);
     }
-    // SAFETY: as above.
+    // SAFETY: as above: a register inside every mapped window, at its width.
     let done = wait_for(ERI_MS, false, || unsafe { regs.r32(REG_ERIAR) } & ERIAR_FLAG != 0);
     done.then_some(()).ok_or_else(|| timed_out(addr))
 }
@@ -50,14 +50,14 @@ pub fn eri_write(regs: &Regs, addr: u32, mask: u32, val: u32) -> Result<(), &'st
 /// Linux rtl_eri_read: the command with FLAG clear; the part sets FLAG
 /// once ERIDR holds the dword.
 pub fn eri_read(regs: &Regs, addr: u32) -> Result<u32, &'static str> {
-    // SAFETY: as above.
+    // SAFETY: as above: a register inside every mapped window, at its width.
     unsafe { regs.w32(REG_ERIAR, ERIAR_MASK_1111 | addr) };
-    // SAFETY: as above.
+    // SAFETY: as above: a register inside every mapped window, at its width.
     let done = wait_for(ERI_MS, true, || unsafe { regs.r32(REG_ERIAR) } & ERIAR_FLAG != 0);
     if !done {
         return Err(timed_out(addr));
     }
-    // SAFETY: as above.
+    // SAFETY: as above: a register inside every mapped window, at its width.
     Ok(unsafe { regs.r32(REG_ERIDR) })
 }
 

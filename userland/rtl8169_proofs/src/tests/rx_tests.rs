@@ -45,6 +45,8 @@ fn a_slot_the_part_still_owns_is_not_read() {
     let bar = window();
     let mut mem = Memory::new();
     let mut d = mem.driver(&bar);
+    // SAFETY: the slot named is inside the ring `mem` holds for this
+    // driver, its descriptor count long; nothing else touches it now.
     unsafe { desc_mut(d.rx.desc_va, 0, written(DESC_OWN | WHOLE | 64)) };
     let mut out = [0u8; 2048];
     assert_eq!(recv_one(&mut d, &mut out), Ok(None));
@@ -59,12 +61,16 @@ fn a_whole_frame_is_copied_without_its_crc_and_the_slot_handed_back() {
         *b = i as u8;
     }
     let mut d = mem.driver(&bar);
+    // SAFETY: the slot named is inside the ring `mem` holds for this
+    // driver, its descriptor count long; nothing else touches it now.
     unsafe { desc_mut(d.rx.desc_va, 0, written(WHOLE | 64)) };
     let mut out = [0xEEu8; 2048];
     assert_eq!(recv_one(&mut d, &mut out), Ok(Some(60)));
     assert!(out[..60].iter().enumerate().all(|(i, b)| *b == i as u8));
     assert_eq!(out[60], 0xEE, "the CRC was not copied");
     assert_eq!(d.rx.cur, 1);
+    // SAFETY: the slot named is inside the ring `mem` holds for this
+    // driver, its descriptor count long; nothing else touches it now.
     assert!(rearmed(unsafe { desc(d.rx.desc_va, 0) }, 0));
 }
 
@@ -82,11 +88,15 @@ fn hostile_lengths_are_dropped_without_a_copy_and_the_ring_moves_on() {
         let bar = window();
         let mut mem = Memory::new();
         let mut d = mem.driver(&bar);
+        // SAFETY: the slot named is inside the ring `mem` holds for this
+        // driver, its descriptor count long; nothing else touches it now.
         unsafe { desc_mut(d.rx.desc_va, 0, written(WHOLE | len)) };
         let mut out = [0xEEu8; 2048];
         assert!(recv_one(&mut d, &mut out).is_err(), "length {len} was trusted");
         assert!(out.iter().all(|b| *b == 0xEE), "length {len} copied something");
         assert_eq!(d.rx.cur, 1, "length {len} left the cursor behind the part");
+        // SAFETY: the slot named is inside the ring `mem` holds for this
+        // driver, its descriptor count long; nothing else touches it now.
         assert!(rearmed(unsafe { desc(d.rx.desc_va, 0) }, 0), "length {len} lost its slot");
     }
 }
@@ -97,6 +107,8 @@ fn a_fragment_is_dropped_not_reassembled() {
         let bar = window();
         let mut mem = Memory::new();
         let mut d = mem.driver(&bar);
+        // SAFETY: the slot named is inside the ring `mem` holds for this
+        // driver, its descriptor count long; nothing else touches it now.
         unsafe { desc_mut(d.rx.desc_va, 0, written(flags | 64)) };
         let mut out = [0xEEu8; 2048];
         assert!(recv_one(&mut d, &mut out).is_err());
@@ -110,6 +122,8 @@ fn a_frame_longer_than_the_callers_buffer_is_dropped_not_truncated_into_it() {
     let bar = window();
     let mut mem = Memory::new();
     let mut d = mem.driver(&bar);
+    // SAFETY: the slot named is inside the ring `mem` holds for this
+    // driver, its descriptor count long; nothing else touches it now.
     unsafe { desc_mut(d.rx.desc_va, 0, written(WHOLE | 1004)) };
     let mut out = [0xEEu8; 64];
     assert!(recv_one(&mut d, &mut out).is_err());
@@ -123,9 +137,13 @@ fn the_last_slot_is_handed_back_with_the_ring_closed() {
     let mut d = mem.driver(&bar);
     let last = RX_DESC_COUNT - 1;
     d.rx.cur = last;
+    // SAFETY: the slot named is inside the ring `mem` holds for this
+    // driver, its descriptor count long; nothing else touches it now.
     unsafe { desc_mut(d.rx.desc_va, last, written(WHOLE | 64)) };
     let mut out = [0u8; 2048];
     assert_eq!(recv_one(&mut d, &mut out), Ok(Some(60)));
     assert_eq!(d.rx.cur, 0, "the cursor wraps");
+    // SAFETY: the slot named is inside the ring `mem` holds for this
+    // driver, its descriptor count long; nothing else touches it now.
     assert!(rearmed(unsafe { desc(d.rx.desc_va, last) }, last));
 }

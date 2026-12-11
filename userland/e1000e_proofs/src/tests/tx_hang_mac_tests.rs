@@ -41,7 +41,7 @@ fn a_recovery_keeps_the_station_address_drawn_at_bring_up() {
     let first = rar0(&d.regs);
     let factory = (0x5634_1200, RAH_AV | 0x9A78);
     assert_ne!(first, factory, "the bring-up drew its own address");
-    // SAFETY: as above.
+    // SAFETY: as above: RAL0 lies in the register window of the test part.
     unsafe {
         d.regs.w32(REG_RAL0, factory.0);
         d.regs.w32(REG_RAH0, factory.1);

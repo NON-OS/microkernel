@@ -43,7 +43,7 @@ fn a_frame_with_its_error_summary_set_is_dropped_and_the_ring_moves_on() {
         assert_eq!(recv_one(&mut d, &mut out), Err("rtl8169 rx descriptor error"), "{err:#x}");
         assert!(out.iter().all(|b| *b == 0xEE), "nothing copied");
         assert_eq!(d.rx.cur, 1);
-        // SAFETY: as above.
+        // SAFETY: as above: a slot inside the ring `mem` holds.
         let back = unsafe { desc(d.rx.desc_va, 0) };
         assert_eq!(back.opts1, DESC_OWN | BUFFER_SIZE as u32, "handed back");
         assert_eq!((back.addr_lo, back.addr_hi), (RX_BUF_DA as u32, (RX_BUF_DA >> 32) as u32));

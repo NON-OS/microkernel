@@ -38,19 +38,19 @@ pub fn run(regs: &Regs) {
     // SAFETY: `regs` is the broker-mapped BAR0 window; RCTL, RXDCTL and
     // STATUS are 4-byte registers inside it.
     let rctl = unsafe { regs.r32(REG_RCTL) };
-    // SAFETY: as above.
+    // SAFETY: as above: a 4-byte register of the broker-mapped BAR0 window, volatile.
     unsafe {
         regs.w32(REG_RCTL, rctl & !RCTL_EN);
         let _ = regs.r32(REG_STATUS);
     }
     sleep_ms(SHORT_MS);
-    // SAFETY: as above.
+    // SAFETY: as above: a 4-byte register of the broker-mapped BAR0 window, volatile.
     unsafe {
         regs.modify(REG_RXDCTL, THRESH_BITS, THRESH_FLUSH | RXDCTL_THRESH_UNIT_DESC);
         regs.w32(REG_RCTL, rctl | RCTL_EN);
         let _ = regs.r32(REG_STATUS);
     }
     sleep_ms(SHORT_MS);
-    // SAFETY: as above.
+    // SAFETY: as above: a 4-byte register of the broker-mapped BAR0 window, volatile.
     unsafe { regs.w32(REG_RCTL, rctl & !RCTL_EN) };
 }

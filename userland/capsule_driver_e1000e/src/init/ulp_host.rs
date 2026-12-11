@@ -51,7 +51,7 @@ pub fn run(regs: &Regs, family: Family) -> Result<(), &'static str> {
     };
     // Switching the link ends this write in an MDI error; Linux ignores it.
     let _ = write_once(regs, family, CV_SMB_CTRL, smb & !CV_SMB_CTRL_FORCE_SMBUS);
-    // SAFETY: as above.
+    // SAFETY: as above: a 4-byte register of the broker-mapped BAR0 window, volatile.
     unsafe { regs.modify(REG_CTRL_EXT, CTRL_EXT_FORCE_SMBUS, 0) };
     // ULP entry turned K1 off in the PHY; it is turned back on on the way out.
     let pm = read(regs, family, HV_PM_CTRL).map_err(|_| "HV_PM_CTRL read failed in ULP exit")?;
@@ -61,7 +61,7 @@ pub fn run(regs: &Regs, family: Family) -> Result<(), &'static str> {
         & !I218_ULP_CONFIG1_CLEAR;
     let _ = write(regs, family, I218_ULP_CONFIG1, ulp);
     let _ = write(regs, family, I218_ULP_CONFIG1, ulp | I218_ULP_CONFIG1_START);
-    // SAFETY: as above.
+    // SAFETY: as above: a 4-byte register of the broker-mapped BAR0 window, volatile.
     unsafe { regs.modify(REG_FEXTNVM7, FEXTNVM7_DISABLE_SMB_PERST, 0) };
     Ok(())
 }

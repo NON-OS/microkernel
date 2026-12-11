@@ -34,10 +34,14 @@ fn the_surface_is_untouched_until_the_frame_is_whole() {
     let mut back = Vec::new();
     let mut during = Vec::new();
     draw_whole(&mut back, target, None, W * H, W, |va| {
+        // SAFETY: draw_whole hands the painter its back frame of W * H words,
+        // a Vec it owns and no other reference reaches while this runs.
         let px = unsafe { core::slice::from_raw_parts_mut(va as *mut u32, W * H) };
         px.fill(TRANSPARENT);
         // The compositor reads the surface now, between the clear and the
         // dock being drawn again.
+        // SAFETY: `target` is `surface`, W * H words this test owns; nothing
+        // writes it during this read, which copies it out at once.
         during = unsafe { core::slice::from_raw_parts(target as *const u32, W * H) }.to_vec();
         for p in px[(H - 2) * W..].iter_mut() {
             *p = DOCK_LIT;
@@ -57,12 +61,16 @@ fn only_changed_rows_are_written_and_the_frame_is_reused() {
     let target = surface.as_mut_ptr() as u64;
     let mut back = Vec::new();
     draw_whole(&mut back, target, None, W * H, W, |va| {
+        // SAFETY: draw_whole hands the painter its back frame of W * H words,
+        // a Vec it owns and no other reference reaches while this runs.
         let px = unsafe { core::slice::from_raw_parts_mut(va as *mut u32, W * H) };
         px.fill(DOCK);
     });
     let kept = back.as_ptr();
     // A clock tick: only the top row changes.
     draw_whole(&mut back, target, None, W * H, W, |va| {
+        // SAFETY: draw_whole hands the painter its back frame of W * H words,
+        // a Vec it owns and no other reference reaches while this runs.
         let px = unsafe { core::slice::from_raw_parts_mut(va as *mut u32, W * H) };
         px.fill(DOCK);
         px[3] = DOCK_LIT;
@@ -91,6 +99,8 @@ fn va(b: &mut [u32]) -> u64 {
 /// Draw a frame of `fill` with its first row `top`.
 fn frame(top: u32, fill: u32) -> impl FnOnce(u64) {
     move |at| {
+        // SAFETY: as above: the back frame draw_whole hands over, WORDS long
+        // and reached by nothing else while the painter runs.
         let px = unsafe { core::slice::from_raw_parts_mut(at as *mut u32, WORDS) };
         px.fill(fill);
         px[..W].fill(top);

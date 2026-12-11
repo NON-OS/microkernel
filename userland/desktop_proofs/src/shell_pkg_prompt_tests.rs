@@ -90,6 +90,8 @@ fn on(d: &Dialog, at: Rect, b: usize) -> (i32, i32) {
 /// `draw` painted into a `w` by `h` buffer of the panel `surface`.
 fn pixels(w: u32, h: u32, draw: impl FnOnce(&mut nonos_toolkit::paint::PaintBuffer)) -> Vec<u32> {
     let mut words = vec![roles().surface.argb(); (w * h) as usize];
+    // SAFETY: `words` is this test Vec of at least stride by height
+    // words, mutably held and read by nothing else while the layer draws.
     draw(&mut unsafe { layer(words.as_mut_ptr() as u64, w * 4, w, h) });
     words
 }

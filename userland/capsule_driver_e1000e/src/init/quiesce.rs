@@ -47,9 +47,9 @@ pub fn run(d: &Driver) -> bool {
 /// out (e1000e_disable_pcie_master), every cause masked, both units stopped,
 /// the DMA in flight drained. On the bare window, for a setup with no Driver.
 pub fn stop_dma(regs: &Regs, family: Family) {
-    // SAFETY: as above.
+    // SAFETY: as above: a 4-byte register of the broker-mapped BAR0 window, volatile.
     unsafe { regs.modify(REG_CTRL, 0, CTRL_GIO_MASTER_DISABLE) };
-    // SAFETY: as above.
+    // SAFETY: as above: a 4-byte register of the broker-mapped BAR0 window, volatile.
     let idle = || unsafe { regs.r32(REG_STATUS) } & STATUS_GIO_MASTER_ENABLE == 0;
     if !idle_until(MASTER_DISABLE_MS, idle) {
         // Linux logs this and resets anyway; so does this driver.
@@ -61,7 +61,7 @@ pub fn stop_dma(regs: &Regs, family: Family) {
 
 /// Every cause masked and both units stopped, the writes posted with a read.
 pub fn stop_units(regs: &Regs, family: Family) {
-    // SAFETY: as above.
+    // SAFETY: as above: a 4-byte register of the broker-mapped BAR0 window, volatile.
     unsafe {
         regs.w32(REG_IMC, 0xFFFF_FFFF);
         regs.w32(REG_RCTL, 0);

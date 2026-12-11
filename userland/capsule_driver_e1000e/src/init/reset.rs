@@ -43,7 +43,7 @@ pub fn run(regs: &Regs, family: Family) -> Result<(), &'static str> {
     unsafe { regs.modify(REG_CTRL, 0, CTRL_RST | if phy_too { CTRL_PHY_RST } else { 0 }) };
     // Nothing may touch the part while it resets: Linux does not even flush.
     sleep_ms(if family.is_pch() { PCH_RESET_SETTLE_MS } else { RESET_SETTLE_MS });
-    // SAFETY: as above.
+    // SAFETY: as above: a 4-byte register of the broker-mapped BAR0 window, volatile.
     let cleared = idle_until(RESET_CLEAR_MS, || unsafe { regs.r32(REG_CTRL) } & CTRL_RST == 0);
     if flag.is_ok() {
         swflag::release(regs);

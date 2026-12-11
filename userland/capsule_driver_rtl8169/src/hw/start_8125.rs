@@ -46,8 +46,9 @@ pub fn start_8125(regs: &Regs, ver: MacVersion) {
             regs.w16(0x7A, 0); // INT_CFG1_8125
         }
     }
-    and_not8(regs, 0x54, 1 << 1); // Config3 Rdy_to_L23
-                                  // SAFETY: as above.
+    // Config3 Rdy_to_L23.
+    and_not8(regs, 0x54, 1 << 1);
+    // SAFETY: as above: a register inside every mapped window, at its width.
     unsafe {
         regs.w16(0x382, 0x221B);
         regs.w32(0x4500, 0);
@@ -63,7 +64,7 @@ pub fn start_8125(regs: &Regs, ver: MacVersion) {
     mac_ocp_modify(regs, 0xEB54, 0, 1);
     hold_ms(1);
     mac_ocp_modify(regs, 0xEB54, 1, 0);
-    // SAFETY: as above.
+    // SAFETY: as above: a register inside every mapped window, at its width.
     unsafe { regs.w16(0x1880, regs.r16(0x1880) & !0x0030) };
     mac_ocp_write(regs, 0xE098, 0xC302);
     if !wait_for(10, false, || mac_ocp_read(regs, 0xE00E) & (1 << 13) != 0) {

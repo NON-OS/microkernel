@@ -43,7 +43,7 @@ fn pch(regs: &Regs) -> Result<(), &'static str> {
     if !idle_until(SWFLAG_FREE_MS, || read() & EXTCNF_CTRL_SWFLAG == 0) {
         return Err("swflag held by firmware for 100 ms");
     }
-    // SAFETY: as above.
+    // SAFETY: as above: a register of the broker-mapped BAR0 window, volatile.
     unsafe { regs.w32(REG_EXTCNF_CTRL, read() | EXTCNF_CTRL_SWFLAG) };
     if !idle_until(SWFLAG_GRANT_MS, || read() & EXTCNF_CTRL_SWFLAG != 0) {
         super::release(regs);
@@ -55,7 +55,7 @@ fn pch(regs: &Regs) -> Result<(), &'static str> {
 /// e1000_get_hw_semaphore_82573: set ownership and read it back, again and
 /// again until it sticks or the budget runs out.
 fn mdio_ownership(regs: &Regs) -> Result<(), &'static str> {
-    // SAFETY: as in `pch`.
+    // SAFETY: as in `pch`: EXTCNF_CTRL, a register of the mapped BAR0 window.
     let granted = idle_until(MDIO_OWNERSHIP_MS, || unsafe {
         regs.w32(REG_EXTCNF_CTRL, regs.r32(REG_EXTCNF_CTRL) | EXTCNF_CTRL_SWFLAG);
         regs.r32(REG_EXTCNF_CTRL) & EXTCNF_CTRL_SWFLAG != 0

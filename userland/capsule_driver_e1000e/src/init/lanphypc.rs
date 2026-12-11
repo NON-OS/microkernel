@@ -40,12 +40,12 @@ pub fn toggle(regs: &Regs) {
     };
     // Linux holds the pin 10 to 20 us; a millisecond is this clock shortest.
     sleep_ms(SHORT_MS);
-    // SAFETY: as above.
+    // SAFETY: as above: a 4-byte register of the broker-mapped BAR0 window, volatile.
     unsafe {
         regs.w32(REG_CTRL, ctrl & !CTRL_LANPHYPC_OVERRIDE);
         let _ = regs.r32(REG_STATUS);
     }
-    // SAFETY: as above.
+    // SAFETY: as above: a 4-byte register of the broker-mapped BAR0 window, volatile.
     let done = || unsafe { regs.r32(REG_CTRL_EXT) } & CTRL_EXT_LPCD != 0;
     if !idle_until(LPCD_MS, done) {
         // Linux waits the same and goes on without it.

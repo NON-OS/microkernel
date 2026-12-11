@@ -39,7 +39,7 @@ pub fn pch(regs: &Regs) {
     if !idle_until(LAN_INIT_DONE_MS, done) {
         say("STATUS.LAN_INIT_DONE not set in 300 ms, continuing");
     }
-    // SAFETY: as above.
+    // SAFETY: as above: a 4-byte register of the broker-mapped BAR0 window, volatile.
     unsafe {
         regs.modify(REG_STATUS, STATUS_LAN_INIT_DONE, 0);
         let status = regs.r32(REG_STATUS);

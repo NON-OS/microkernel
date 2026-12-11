@@ -34,6 +34,8 @@ pub(crate) const NAME: &str = "Files";
 /// painted on through the shell view of a layer.
 pub(crate) fn painted(paint: impl FnOnce(&mut PaintBuffer)) -> Vec<u32> {
     let mut words = vec![roles().bg.argb(); (STRIDE * (H + 1)) as usize];
+    // SAFETY: `words` is this test Vec of at least stride by height
+    // words, mutably held and read by nothing else while the layer draws.
     paint(&mut unsafe { layer(words.as_mut_ptr() as u64, STRIDE * 4, W, H) });
     words
 }

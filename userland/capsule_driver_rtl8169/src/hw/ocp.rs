@@ -45,7 +45,7 @@ pub fn mac_ocp_read(regs: &Regs, reg: u32) -> u16 {
     if bad(reg) {
         return 0;
     }
-    // SAFETY: as above.
+    // SAFETY: as above: a register inside every mapped window, at its width.
     unsafe {
         regs.w32(REG_OCPDR, reg << 15);
         regs.r32(REG_OCPDR) as u16

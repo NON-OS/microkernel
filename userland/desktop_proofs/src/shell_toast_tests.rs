@@ -27,6 +27,8 @@ const LONG: &str = "The capsule store could not be read, so no Linux programs th
 fn painted(toasts: &[Toast], boxes: &[Rect]) -> Vec<u32> {
     let (w, h) = (LAYER.w, LAYER.h);
     let mut words = vec![roles().bg.argb(); (w * h) as usize];
+    // SAFETY: `words` is this test Vec of at least stride by height
+    // words, mutably held and read by nothing else while the layer draws.
     draw(&mut unsafe { layer(words.as_mut_ptr() as u64, w * 4, w, h) }, toasts, boxes);
     words
 }

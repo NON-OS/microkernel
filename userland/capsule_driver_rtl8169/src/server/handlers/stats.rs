@@ -35,6 +35,10 @@ pub fn handle(sender: u32, driver: &Driver, req: &Request, tx: &mut [u8]) {
 }
 
 fn live_regs(driver: &Driver) -> [u32; 12] {
+    // SAFETY: `driver.regs` is the broker-mapped register window of the chip
+    // this driver claimed; every offset read is a register of it, at the
+    // width the register has; reads change no device state (the event bits
+    // clear only when written back).
     unsafe {
         [
             driver.regs.r8(REG_CMD) as u32,

@@ -43,7 +43,7 @@ pub fn init_shared(regs: &Regs, ver: MacVersion) {
     // SAFETY (each block): ChipCmd and MCU lie inside every mapped window.
     unsafe { regs.w8(REG_CMD, regs.r8(REG_CMD) & !(CMD_TX_ENABLE | CMD_RX_ENABLE)) };
     hold_ms(1);
-    // SAFETY: as above.
+    // SAFETY: as above: a register inside every mapped window, at its width.
     unsafe { regs.w8(REG_MCU, regs.r8(REG_MCU) & !MCU_NOW_IS_OOB) };
     mac_ocp_modify(regs, 0xE8DE, 1 << 14, 0);
     wait_ll_share_fifo_ready(regs);

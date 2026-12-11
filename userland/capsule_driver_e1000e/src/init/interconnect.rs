@@ -54,7 +54,7 @@ pub fn run(regs: &Regs, family: Family) -> Result<(), &'static str> {
         return Ok(());
     }
     // The toggle took the PHY out of SMBus; the MAC follows.
-    // SAFETY: as above.
+    // SAFETY: as above: a 4-byte register of the broker-mapped BAR0 window, volatile.
     unsafe { regs.modify(REG_CTRL_EXT, CTRL_EXT_FORCE_SMBUS, 0) };
     if accessible(regs, family) {
         return Ok(());

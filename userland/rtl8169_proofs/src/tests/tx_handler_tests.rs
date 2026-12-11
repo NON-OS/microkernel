@@ -51,7 +51,7 @@ fn bodies_at_and_past_every_bound_and_short_ones_padded() {
     assert!(mem.tx_buf[14..60].iter().all(|b| *b == 0), "and padded with zeros");
     // The part still holding the next slot, with the link down, is a full ring.
     let owned = Descriptor { opts1: DESC_OWN, opts2: 0, addr_lo: 0, addr_hi: 0 };
-    // SAFETY: as above.
+    // SAFETY: as above: a slot inside the ring `mem` holds.
     unsafe { desc_mut(d.tx.desc_va, 2, owned) };
     let full = serve(&mut d, &[ask(OP_TX_PACKET, &[1; 60])]);
     assert_eq!((status(&full[0].1), d.tx.cur), (E_AGAIN, 2));

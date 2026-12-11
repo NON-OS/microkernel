@@ -51,14 +51,14 @@ pub fn disable(d: &Driver) -> Result<(), &'static str> {
 }
 
 fn by_me(regs: &Regs) -> Result<(), &'static str> {
-    // SAFETY: as in `disable`.
+    // SAFETY: as in `disable`: a 4-byte register of the mapped BAR0 window, volatile.
     unsafe { regs.modify(REG_H2ME, H2ME_ULP, H2ME_ENFORCE_SETTINGS) };
-    // SAFETY: as in `disable`.
+    // SAFETY: as in `disable`: a 4-byte register of the mapped BAR0 window, volatile.
     let cleared = || unsafe { regs.r32(REG_FWSM) } & FWSM_ULP_CFG_DONE == 0;
     if !idle_until(ULP_ME_MS, cleared) {
         return Err("ME did not clear ULP_CFG_DONE in 2500 ms");
     }
-    // SAFETY: as in `disable`.
+    // SAFETY: as in `disable`: a 4-byte register of the mapped BAR0 window, volatile.
     unsafe { regs.modify(REG_H2ME, H2ME_ENFORCE_SETTINGS, 0) };
     Ok(())
 }

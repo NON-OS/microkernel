@@ -38,6 +38,8 @@ fn receive_descriptors_are_owned_by_the_part_with_the_ring_closed_at_the_end() {
     let d = mem.driver(&bar);
     rx_program(&d.regs, &d.rx);
     for i in 0..RX_DESC_COUNT {
+        // SAFETY: the slot named is inside the ring `mem` holds for this
+        // driver, its descriptor count long; nothing else touches it now.
         let e = unsafe { desc(d.rx.desc_va, i) };
         assert_ne!(e.opts1 & DESC_OWN, 0, "descriptor {i} belongs to the part");
         assert_eq!(e.opts1 & DESC_EOR != 0, i == RX_DESC_COUNT - 1, "EOR only on the last");
@@ -57,6 +59,8 @@ fn transmit_descriptors_stay_with_the_driver_until_a_frame_is_queued() {
     let d = mem.driver(&bar);
     tx_program(&d.regs, &d.tx);
     for i in 0..TX_DESC_COUNT {
+        // SAFETY: the slot named is inside the ring `mem` holds for this
+        // driver, its descriptor count long; nothing else touches it now.
         let e = unsafe { desc(d.tx.desc_va, i) };
         assert_eq!(e.opts1 & DESC_OWN, 0, "descriptor {i} is not handed over empty");
         assert_eq!(e.opts1 & DESC_EOR != 0, i == TX_DESC_COUNT - 1);

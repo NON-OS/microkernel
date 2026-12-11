@@ -48,11 +48,11 @@ pub fn start(regs: &Regs, ver: MacVersion, program_rings: impl FnOnce()) {
     }
     if !ver.is_8125() {
         // Linux: "disable interrupt coalescing"; the 8125 moved it.
-        // SAFETY: as above.
+        // SAFETY: as above: a register inside every mapped window, at its width.
         unsafe { regs.w16(REG_INTR_MITIGATE, 0) };
     }
     program_rings();
-    // SAFETY: as above.
+    // SAFETY: as above: a register inside every mapped window, at its width.
     unsafe {
         regs.w8(REG_CFG9346, CFG9346_LOCK);
         let _ = regs.r8(REG_CMD);

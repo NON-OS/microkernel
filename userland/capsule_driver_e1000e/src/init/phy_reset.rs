@@ -39,14 +39,14 @@ pub fn run(regs: &Regs, family: Family) -> Result<(), &'static str> {
     // SAFETY: `regs` is the broker-mapped BAR0 window; CTRL and STATUS are
     // 4-byte registers inside it.
     let ctrl = unsafe { regs.r32(REG_CTRL) };
-    // SAFETY: as above.
+    // SAFETY: as above: a 4-byte register of the broker-mapped BAR0 window, volatile.
     unsafe {
         regs.w32(REG_CTRL, ctrl | CTRL_PHY_RST);
         let _ = regs.r32(REG_STATUS);
     }
     // Linux holds it reset_delay_us (100 us), then 150 to 300 us after.
     sleep_ms(SHORT_MS);
-    // SAFETY: as above.
+    // SAFETY: as above: a 4-byte register of the broker-mapped BAR0 window, volatile.
     unsafe {
         regs.w32(REG_CTRL, ctrl & !CTRL_PHY_RST);
         let _ = regs.r32(REG_STATUS);

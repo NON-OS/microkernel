@@ -43,7 +43,7 @@ fn hostile_descriptors_answer_io_and_a_held_one_answers_again() {
         let got = serve(&mut d, &[ask(OP_RX_PACKET, &[])]);
         assert_eq!((status(&got[0].1), got[0].1.len()), (E_IO, RESP_HDR_LEN + STATUS_LEN));
     }
-    // SAFETY: as above.
+    // SAFETY: as above: a slot inside the ring `mem` holds.
     unsafe { desc_mut(d.rx.desc_va, cases.len(), written(DESC_OWN | 64)) };
     assert_eq!(status(&serve(&mut d, &[ask(OP_RX_PACKET, &[])])[0].1), E_AGAIN);
 }

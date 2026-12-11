@@ -35,9 +35,9 @@ pub fn start_8169(regs: &Regs, ver: MacVersion) {
         6 => 0x00FF_FF00,
         _ => return,
     };
-    // SAFETY: as above.
+    // SAFETY: as above: a register inside every mapped window, at its width.
     let clock_66 = unsafe { regs.r8(REG_CONFIG2) } & PCI_CLOCK_66MHZ != 0;
     let magic = if clock_66 { magic | 0xFF } else { magic };
-    // SAFETY: as above.
+    // SAFETY: as above: a register inside every mapped window, at its width.
     unsafe { regs.w32(REG_MAGIC, magic) };
 }

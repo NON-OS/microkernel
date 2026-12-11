@@ -42,7 +42,7 @@ pub fn accessible(regs: &Regs, family: Family) -> bool {
         if let Ok(v) = read_once(regs, family, CV_SMB_CTRL) {
             let _ = write_once(regs, family, CV_SMB_CTRL, v & !CV_SMB_CTRL_FORCE_SMBUS);
         }
-        // SAFETY: as above.
+        // SAFETY: as above: a register of the broker-mapped BAR0 window, volatile.
         unsafe {
             let ext = regs.r32(REG_CTRL_EXT);
             regs.w32(REG_CTRL_EXT, ext & !CTRL_EXT_FORCE_SMBUS);

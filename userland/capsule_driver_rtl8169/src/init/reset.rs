@@ -41,12 +41,12 @@ pub fn part(regs: &Regs, ver: MacVersion) -> Result<(), &'static str> {
     // SAFETY: ChipCmd (0x37) lies inside every mapped window, and the driver
     // owns the part.
     unsafe { regs.w8(REG_CMD, CMD_RESET) };
-    // SAFETY: as above.
+    // SAFETY: as above: a register inside every mapped window, at its width.
     let done = wait_for(RESET_MS, false, || unsafe { regs.r8(REG_CMD) } & CMD_RESET != 0);
     if !done {
         return Err("rtl8169 reset timeout");
     }
-    // SAFETY: as above.
+    // SAFETY: as above: a register inside every mapped window, at its width.
     if unsafe { regs.r8(REG_CMD) } & (CMD_RX_ENABLE | CMD_TX_ENABLE) != 0 {
         return Err("rtl8169 engines still on after reset");
     }

@@ -65,7 +65,7 @@ pub fn transact(
     // register inside it on every family this driver claims.
     unsafe { regs.w32(REG_MDIC, encode(write, phy, reg, data)) };
     spin_until(MDIC_MS, || {
-        // SAFETY: as above.
+        // SAFETY: as above: a register of the broker-mapped BAR0 window, volatile.
         word = unsafe { regs.r32(REG_MDIC) };
         word & MDIC_READY != 0
     });
