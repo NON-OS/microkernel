@@ -106,8 +106,11 @@ reports.
 `AppleSMCSensorDispatcher`; four `AppleSPMIController`s carry eight SPMI
 devices (the two PMUs, three port controllers, `btm`, `spmi-wifibt`,
 `stockholm-spmi`); 109 DART mappers on the 29 DARTs (A-DART). Nodes: `pmgr@70700000`, `smc@7C600000`, `smc-gpio@7C820000`,
-`smctempsensor0`, `wdt@782B0000`, `nub-spmi0@78714000`. Today: stage 1
-reads the windows of the power manager. Missing: power domains, SMC keys
+`smctempsensor0`, `wdt@782B0000` (`wdt,t8142`), `nub-spmi0@78714000`.
+Today: stage 1 reads the windows of the power manager; the watchdog driver
+(`src/arch/aarch64/apple/wdt.rs`, Asahi Linux `apple_wdt.c` at 201be96:
+arm, feed, disarm and restart on its second timer at 24 MHz) is tested on
+the host, not yet handed its window by the stage nor called. Missing: power domains, SMC keys
 (battery, thermals, lid, power button) through RTKit, sleep, and the
 watchdog.
 

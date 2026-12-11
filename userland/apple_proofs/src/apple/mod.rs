@@ -56,3 +56,5 @@ mod rtkit_session_system;
 pub mod rtkit_session_types;
 #[path = "../../../../src/arch/aarch64/apple/rtkit_system.rs"]
 pub mod rtkit_system;
+#[path = "../../../../src/arch/aarch64/apple/wdt.rs"]
+pub mod wdt;

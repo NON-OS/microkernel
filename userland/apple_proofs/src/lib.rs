@@ -44,3 +44,5 @@ mod rtkit_boot_tests;
 mod rtkit_session_tests;
 #[cfg(test)]
 mod rtkit_tests;
+#[cfg(test)]
+mod wdt_tests;
