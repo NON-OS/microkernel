@@ -40,12 +40,13 @@ mod flow_partition;
 #[cfg(feature = "partition")]
 mod flow_unpartition;
 
-// A release build that can resize the container of macOS is made only once the
-// partition code has been reviewed and signed off; the sign-off is the cfg,
-// given by hand: RUSTFLAGS="--cfg release_partition_reviewed".
-#[cfg(all(feature = "partition", not(debug_assertions), not(release_partition_reviewed)))]
+// No build that can resize macOS container, debug or release, is made
+// before the partition code has been reviewed and signed off; the sign-off
+// is the cfg, given by hand: RUSTFLAGS="--cfg release_partition_reviewed".
+// The tests build it, as they drive only the recorded Mac (src/tests).
+#[cfg(all(feature = "partition", not(test), not(release_partition_reviewed)))]
 compile_error!(
-    "a release build with the partition feature needs --cfg release_partition_reviewed, \
+    "a build with the partition feature needs --cfg release_partition_reviewed, \
      given only once the partition code is signed off"
 );
 mod flow_stage;

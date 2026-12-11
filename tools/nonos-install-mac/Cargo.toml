@@ -33,8 +33,9 @@ dev-trust = []
 # `partition`: shrink the container of macOS and add the NONOS boot and data
 # partitions (src/flow_partition.rs), and erase them again at uninstall
 # (src/flow_unpartition.rs). Without it neither is compiled. Off until
-# reviewed; a release build with it also needs
-# RUSTFLAGS="--cfg release_partition_reviewed", given only after sign-off.
+# reviewed; any build with it, debug or release, also needs
+# RUSTFLAGS="--cfg release_partition_reviewed", given only after sign-off
+# (the tests excepted: they drive a recorded Mac).
 partition = []
 
 [build-dependencies]
