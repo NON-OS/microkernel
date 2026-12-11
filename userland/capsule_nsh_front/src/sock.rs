@@ -24,7 +24,7 @@
 
 use alloc::vec;
 use alloc::vec::Vec;
-use nonos_libc::{mk_ipc_call, slice::service::service_lookup_into};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
 use crate::accepted::accepted;
 pub use crate::accepted::Accept;
@@ -85,13 +85,7 @@ impl Net {
         req[16..20].copy_from_slice(&(body.len() as u32).to_le_bytes());
         req[HDR..].copy_from_slice(body);
         self.rid = self.rid.wrapping_add(1).max(1);
-        let n = mk_ipc_call(
-            self.port,
-            req.as_ptr(),
-            req.len(),
-            self.resp.as_mut_ptr(),
-            self.resp.len(),
-        );
+        let n = ipc_call(self.port, &req, &mut self.resp[..], 0);
         if n < HDR as i64 {
             return None;
         }
