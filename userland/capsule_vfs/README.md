@@ -42,13 +42,15 @@ capsule store on the NONOS disk (NONOSTR1 container at LBA 256)
 
 ## Interface contract
 
-ops 1 to 28, in `src/protocol/types.rs`: open, close, read, write, stat,
+ops 1 to 30, in `src/protocol/types.rs`: open, close, read, write, stat,
 list, healthcheck, mkdir, unlink, rename, rmdir, copy, truncate, usage,
 chmod, seek, the five store ops (`OP_STORE_PERSIST`, `OP_STORE_REMOVE`,
 `OP_STORE_STATUS`, `OP_STORE_INSTALL`, `OP_STORE_UNINSTALL`), dirstat,
-journal touch and list, search, generation, and settimes (a file access
+journal touch and list, search, generation, settimes (the file access
 and modification times; stat replies with modified, accessed and birth times),
-and lock (flock(2) advisory locks, held by an open handle).
+lock (the advisory locks of flock(2), held by an open handle), and pread and
+pwrite (a read or write at a named offset that leaves the handle position
+where it was).
 
 every request carries the pid of the caller first; it is kept only when it matches
 the sender the kernel stamped, or when the sender is pid 0, the client of the kernel. ordinary writes refuse the `/capsules` tree.

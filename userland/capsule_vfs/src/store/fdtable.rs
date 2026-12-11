@@ -31,6 +31,7 @@ mod open;
 mod open_mode;
 mod packages;
 mod persist;
+mod positioned;
 mod query;
 mod read;
 mod reap;

@@ -52,6 +52,8 @@ mod open;
 mod open_mode;
 #[path = "../../../capsule_vfs/src/store/fdtable/persist.rs"]
 mod persist;
+#[path = "../../../capsule_vfs/src/store/fdtable/positioned.rs"]
+mod positioned;
 #[path = "../../../capsule_vfs/src/store/fdtable/query.rs"]
 mod query;
 #[path = "../../../capsule_vfs/src/store/fdtable/read.rs"]
