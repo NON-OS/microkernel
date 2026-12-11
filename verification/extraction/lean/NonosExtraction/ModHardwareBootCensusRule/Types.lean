@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_hardware_boot_census_rule
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Class]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 25:0-37:1
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 27:0-39:1
     Visibility: public -/
 @[discriminant isize]
 inductive hardware.boot_census.rule.Class where
@@ -32,7 +32,7 @@ inductive hardware.boot_census.rule.Class where
 | Audio : hardware.boot_census.rule.Class
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Seen]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 72:0-77:1
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 56:0-61:1
     Visibility: public -/
 @[discriminant isize]
 inductive hardware.boot_census.rule.Seen where
@@ -41,8 +41,32 @@ inductive hardware.boot_census.rule.Seen where
 | Missing : hardware.boot_census.rule.Seen
 | Held : hardware.boot_census.rule.Seen
 
+/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Why]
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 66:0-85:1
+    Visibility: public -/
+@[discriminant isize]
+inductive hardware.boot_census.rule.Why where
+| NoAcpi : hardware.boot_census.rule.Why
+| NotDeclared : hardware.boot_census.rule.Why
+| NoCapsule : hardware.boot_census.rule.Why
+| NoReport : hardware.boot_census.rule.Why
+| ChargeUnread : hardware.boot_census.rule.Why
+| SlotEmpty : hardware.boot_census.rule.Why
+| AdapterUnread : hardware.boot_census.rule.Why
+| LidUnread : hardware.boot_census.rule.Why
+| ZonesHeld : hardware.boot_census.rule.Why
+| NoKeyboard : hardware.boot_census.rule.Why
+| NoPointer : hardware.boot_census.rule.Why
+| NoDisplay : hardware.boot_census.rule.Why
+| NoStorage : hardware.boot_census.rule.Why
+| NoNetwork : hardware.boot_census.rule.Why
+| NoUsb : hardware.boot_census.rule.Why
+| NoAudio : hardware.boot_census.rule.Why
+| Held : hardware.boot_census.rule.Why
+| Unclaimed : hardware.boot_census.rule.Why
+
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 93:0-98:1
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 90:0-95:1
     Visibility: public -/
 structure hardware.boot_census.rule.Row where
   «class» : hardware.boot_census.rule.Class
@@ -51,14 +75,14 @@ structure hardware.boot_census.rule.Row where
   seen : hardware.boot_census.rule.Seen
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Census]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 102:0-105:1
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 99:0-102:1
     Visibility: public -/
 structure hardware.boot_census.rule.Census where
   rows : Array hardware.boot_census.rule.Row 11#usize
-  why : Array (Option Str) 11#usize
+  why : Array (Option hardware.boot_census.rule.Why) 11#usize
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Battery]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 109:0-119:1
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 106:0-116:1
     Visibility: public -/
 @[discriminant isize]
 inductive hardware.boot_census.rule.Battery where
@@ -68,7 +92,7 @@ inductive hardware.boot_census.rule.Battery where
 | Charged : hardware.boot_census.rule.Battery
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Count]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 125:0-131:1
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 122:0-128:1
     Visibility: public -/
 structure hardware.boot_census.rule.Count where
   expected : Std.U8
@@ -78,7 +102,7 @@ structure hardware.boot_census.rule.Count where
   unclaimed_by : Option Str
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Declared]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 135:0-140:1
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 132:0-137:1
     Visibility: public -/
 structure hardware.boot_census.rule.Declared where
   battery : Bool
@@ -87,7 +111,7 @@ structure hardware.boot_census.rule.Declared where
   thermal_zones : Std.U16
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Facts]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 143:0-160:1
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 140:0-157:1
     Visibility: public -/
 structure hardware.boot_census.rule.Facts where
   acpi : Option hardware.boot_census.rule.Declared
@@ -105,12 +129,12 @@ structure hardware.boot_census.rule.Facts where
   audio : hardware.boot_census.rule.Count
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::closure#1]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 248:52-248:59 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 247:52-247:59 -/
 @[reducible]
 def hardware.boot_census.rule.census.closure_1 := Unit
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::closure]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 248:28-248:35 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 247:28-247:35 -/
 @[reducible]
 def hardware.boot_census.rule.census.closure := Unit
 

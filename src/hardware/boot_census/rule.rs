@@ -19,7 +19,9 @@
 //! hardware, and why), missing (the platform has it and it did not come up,
 //! and why) or held (the platform has it and this build does not bring it
 //! up by design, and why). The census is green when nothing is missing.
-//! `kernel_proofs` and `hwreport_proofs` mount this file.
+//! The rule holds codes, not text: Aeneas translates no string literal in a
+//! function body and no match on a `&'static str`, so the words are
+//! those of rule_words.rs, outside the extraction. `hwreport_proofs` mounts both.
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Class {
@@ -50,24 +52,6 @@ pub const CLASSES: [Class; 11] = [
     Class::Audio,
 ];
 
-impl Class {
-    pub fn name(self) -> &'static str {
-        match self {
-            Class::Battery => "battery",
-            Class::Ac => "ac",
-            Class::Lid => "lid",
-            Class::Thermal => "thermal",
-            Class::Keyboard => "keyboard",
-            Class::Pointer => "pointer",
-            Class::Display => "display",
-            Class::Storage => "storage",
-            Class::Network => "network",
-            Class::Usb => "usb",
-            Class::Audio => "audio",
-        }
-    }
-}
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Seen {
     Up,
@@ -76,15 +60,28 @@ pub enum Seen {
     Held,
 }
 
-impl Seen {
-    pub fn word(self) -> &'static str {
-        match self {
-            Seen::Up => "up",
-            Seen::Absent => "absent",
-            Seen::Missing => "missing",
-            Seen::Held => "held",
-        }
-    }
+/// Why a row is not up. `Held` and `Unclaimed` stand for the device
+/// the reason of table, the row `Count` text, which the rule never reads.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Why {
+    NoAcpi,
+    NotDeclared,
+    NoCapsule,
+    NoReport,
+    ChargeUnread,
+    SlotEmpty,
+    AdapterUnread,
+    LidUnread,
+    ZonesHeld,
+    NoKeyboard,
+    NoPointer,
+    NoDisplay,
+    NoStorage,
+    NoNetwork,
+    NoUsb,
+    NoAudio,
+    Held,
+    Unclaimed,
 }
 
 /// A row holds no text: the extraction takes no `&'static str` in a struct
@@ -101,7 +98,7 @@ pub struct Row {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Census {
     pub rows: [Row; 11],
-    pub why: [Option<&'static str>; 11],
+    pub why: [Option<Why>; 11],
 }
 
 /// What the ACPI capsule last said of the battery, from its fresh report.
@@ -159,19 +156,14 @@ pub struct Facts {
     pub audio: Count,
 }
 
-const NO_ACPI: &str = "no ACPI tables";
-const NOT_DECLARED: &str = "firmware declares none";
-const NO_CAPSULE: &str = "the ACPI capsule is not running";
-const NO_REPORT: &str = "no report from the ACPI capsule yet";
-
 /// A row and its reason.
-type Said = (Row, Option<&'static str>);
+type Said = (Row, Option<Why>);
 
-fn row(class: Class, expected: u8, up: u8, seen: Seen, why: Option<&'static str>) -> Said {
+fn row(class: Class, expected: u8, up: u8, seen: Seen, why: Option<Why>) -> Said {
     (Row { class, expected, up, seen }, why)
 }
 
-fn up_or(b: bool, seen: Seen, why: &'static str) -> (Seen, Option<&'static str>) {
+fn up_or(b: bool, seen: Seen, why: Why) -> (Seen, Option<Why>) {
     if b {
         (Seen::Up, None)
     } else {
@@ -180,77 +172,81 @@ fn up_or(b: bool, seen: Seen, why: &'static str) -> (Seen, Option<&'static str>)
 }
 
 /// A row from what the capsule reports, for a device the tables declare.
-fn acpi_row(f: &Facts, class: Class, declared: bool, up: (Seen, Option<&'static str>)) -> Said {
+fn acpi_row(f: &Facts, class: Class, declared: bool, up: (Seen, Option<Why>)) -> Said {
     match f.acpi {
-        None => row(class, 0, 0, Seen::Absent, Some(NO_ACPI)),
-        Some(_) if !declared => row(class, 0, 0, Seen::Absent, Some(NOT_DECLARED)),
-        Some(_) if !f.acpi_capsule => row(class, 1, 0, Seen::Missing, Some(NO_CAPSULE)),
+        None => row(class, 0, 0, Seen::Absent, Some(Why::NoAcpi)),
+        Some(_) if !declared => row(class, 0, 0, Seen::Absent, Some(Why::NotDeclared)),
+        Some(_) if !f.acpi_capsule => row(class, 1, 0, Seen::Missing, Some(Why::NoCapsule)),
         Some(_) => row(class, 1, u8::from(up.0 == Seen::Up), up.0, up.1),
     }
 }
 
-fn battery(f: &Facts) -> Said {
-    let seen = match f.battery {
+/// The state of the battery, apart from whether the tables declare one.
+fn charge(b: Battery) -> (Seen, Option<Why>) {
+    match b {
         Battery::Charged => (Seen::Up, None),
-        Battery::Unreported => (Seen::Missing, Some(NO_REPORT)),
-        Battery::Unread => (Seen::Missing, Some("present, its charge not read")),
-        Battery::Empty => (Seen::Absent, Some("the battery slot is empty")),
-    };
-    acpi_row(f, Class::Battery, f.acpi.unwrap_or_default().battery, seen)
+        Battery::Unreported => (Seen::Missing, Some(Why::NoReport)),
+        Battery::Unread => (Seen::Missing, Some(Why::ChargeUnread)),
+        Battery::Empty => (Seen::Absent, Some(Why::SlotEmpty)),
+    }
 }
 
-fn from_table(class: Class, c: &Count, none: &'static str) -> Said {
+fn battery(f: &Facts) -> Said {
+    acpi_row(f, Class::Battery, f.acpi.unwrap_or_default().battery, charge(f.battery))
+}
+
+fn from_table(class: Class, c: &Count, none: Why) -> Said {
     match (c.expected, c.up >= c.expected) {
-        (0, _) if c.held > 0 => {
-            row(class, 0, 0, Seen::Held, Some(c.held_why.unwrap_or("no driver here")))
-        }
+        (0, _) if c.held > 0 => row(class, 0, 0, Seen::Held, Some(Why::Held)),
         (0, _) => row(class, 0, 0, Seen::Absent, Some(none)),
         (n, true) => row(class, n, c.up, Seen::Up, None),
-        (n, false) => {
-            row(class, n, c.up, Seen::Missing, Some(c.unclaimed_by.unwrap_or("not claimed")))
+        (n, false) => row(class, n, c.up, Seen::Missing, Some(Why::Unclaimed)),
+    }
+}
+
+/// A function of its own, as `display` and `charge` are: inside `census`,
+/// Aeneas could not join the branches (Interp.ml, line 609).
+fn thermal(acpi: Option<Declared>) -> Said {
+    match acpi {
+        None => row(Class::Thermal, 0, 0, Seen::Absent, Some(Why::NoAcpi)),
+        Some(d) if d.thermal_zones == 0 => {
+            row(Class::Thermal, 0, 0, Seen::Absent, Some(Why::NotDeclared))
         }
+        Some(d) => {
+            row(Class::Thermal, d.thermal_zones.min(255) as u8, 0, Seen::Held, Some(Why::ZonesHeld))
+        }
+    }
+}
+
+/// The firmware framebuffer is a display that came up, whatever the
+/// device table says.
+fn display(boot_framebuffer: bool, table: Said) -> Said {
+    if boot_framebuffer && table.0.seen != Seen::Up {
+        let (e, u) = (table.0.expected.max(1), table.0.up.max(1));
+        row(Class::Display, e, u, Seen::Up, None)
+    } else {
+        table
     }
 }
 
 pub fn census(f: &Facts) -> Census {
     let d = f.acpi.unwrap_or_default();
-    let thermal = match f.acpi {
-        None => row(Class::Thermal, 0, 0, Seen::Absent, Some(NO_ACPI)),
-        Some(d) if d.thermal_zones == 0 => {
-            row(Class::Thermal, 0, 0, Seen::Absent, Some(NOT_DECLARED))
-        }
-        Some(d) => row(
-            Class::Thermal,
-            d.thermal_zones.min(255) as u8,
-            0,
-            Seen::Held,
-            Some("zones declared; their temperatures are the ACPI capsule's own"),
-        ),
-    };
-    let mut display = from_table(Class::Display, &f.display, "no display device");
-    if f.boot_framebuffer && display.0.seen != Seen::Up {
-        let (e, u) = (display.0.expected.max(1), display.0.up.max(1));
-        display = row(Class::Display, e, u, Seen::Up, None);
-    }
     let said = [
         battery(f),
-        acpi_row(f, Class::Ac, d.ac, up_or(f.ac_known, Seen::Missing, "adapter state not read")),
-        acpi_row(f, Class::Lid, d.lid, up_or(f.lid_known, Seen::Missing, "lid state not read")),
-        thermal,
-        from_table(Class::Keyboard, &f.keyboard, "no PS/2 or virtual keyboard; USB ones are usb's"),
-        from_table(Class::Pointer, &f.pointer, "no touchpad declared"),
-        display,
-        from_table(Class::Storage, &f.storage, "no storage controller"),
-        from_table(Class::Network, &f.network, "no network device"),
-        from_table(Class::Usb, &f.usb, "no USB host"),
-        from_table(Class::Audio, &f.audio, "no audio device"),
+        acpi_row(f, Class::Ac, d.ac, up_or(f.ac_known, Seen::Missing, Why::AdapterUnread)),
+        acpi_row(f, Class::Lid, d.lid, up_or(f.lid_known, Seen::Missing, Why::LidUnread)),
+        thermal(f.acpi),
+        from_table(Class::Keyboard, &f.keyboard, Why::NoKeyboard),
+        from_table(Class::Pointer, &f.pointer, Why::NoPointer),
+        display(f.boot_framebuffer, from_table(Class::Display, &f.display, Why::NoDisplay)),
+        from_table(Class::Storage, &f.storage, Why::NoStorage),
+        from_table(Class::Network, &f.network, Why::NoNetwork),
+        from_table(Class::Usb, &f.usb, Why::NoUsb),
+        from_table(Class::Audio, &f.audio, Why::NoAudio),
     ];
     Census { rows: said.map(|s| s.0), why: said.map(|s| s.1) }
 }
 
-#[path = "rule_render.rs"]
-mod render;
-pub use render::{render, render_summary};
 #[path = "rule_tally.rs"]
 mod tally;
 pub use tally::Tally;

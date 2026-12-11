@@ -22,6 +22,8 @@
 
 mod gather;
 pub mod rule;
+mod rule_render;
+mod rule_words;
 mod run;
 pub mod when;
 

@@ -17,14 +17,20 @@
 //! The census looked at on the tick of the init, once a second, and said when
 //! `when::say_now` says so.
 
-use super::rule::{census, render, render_summary, Census, Tally};
+use super::rule::{census, Census, Tally};
+use super::rule_render::{render, render_summary};
+use super::rule_words::reasons;
 use super::when::{say_now, Look};
 use crate::sys::serial::Line;
 use spin::Mutex;
 
+/// A census and the reason of each row as printed: the census holds codes, and a
+/// change in the text of the device table is a change to say.
+type Said = (Census, [Option<&'static str>; 11]);
+
 struct State {
     from: Option<u64>,
-    said: Option<Census>,
+    said: Option<Said>,
 }
 
 static STATE: Mutex<State> = Mutex::new(State { from: None, said: None });
@@ -38,11 +44,12 @@ pub fn tick(now_ms: u64) {
     let mut s = STATE.lock();
     let Some(from) = s.from else { return };
     let facts = super::gather::facts(now_ms);
-    let now = census(&facts);
+    let c = census(&facts);
+    let now = (c, reasons(&facts, &c));
     let look = Look {
         said: s.said.is_some(),
         changed: s.said.as_ref() != Some(&now),
-        green: Tally::of(&now.rows).green(),
+        green: Tally::of(&c.rows).green(),
         pass_done: crate::hardware::broker::acpi::first_pass::done() || !facts.acpi_capsule,
         waited_ms: now_ms.saturating_sub(from),
     };
@@ -55,8 +62,8 @@ pub fn tick(now_ms: u64) {
 /// The census last said, as its lines (`MkBootCensus`); empty before it is.
 pub fn text() -> alloc::vec::Vec<u8> {
     let mut v = alloc::vec::Vec::new();
-    let Some(c) = STATE.lock().said else { return v };
-    for (r, why) in c.rows.iter().zip(c.why) {
+    let Some((c, why)) = STATE.lock().said else { return v };
+    for (r, why) in c.rows.iter().zip(why) {
         render(r, why, &mut |b| v.extend_from_slice(b));
         v.push(b'\n');
     }
@@ -65,9 +72,9 @@ pub fn text() -> alloc::vec::Vec<u8> {
     v
 }
 
-fn say(c: &Census, after_ms: u64) {
+fn say((c, why): &Said, after_ms: u64) {
     Line::new().str(b"[CENSUS] taken ").dec(after_ms).str(b" ms after init's spawns").end();
-    for (r, why) in c.rows.iter().zip(c.why) {
+    for (r, why) in c.rows.iter().zip(*why) {
         let mut l = Line::new();
         render(r, why, &mut |b| {
             l.str(b);

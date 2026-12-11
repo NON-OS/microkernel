@@ -11,11 +11,6 @@ ModArchX8664SyscallManagerInit/Funs arch.x86_64.syscall.msr_star.setup_star
 ModArchX8664SyscallManagerProgram/Funs arch.x86_64.syscall.manager.program.program_this_cpu
 ModArchX8664SyscallManagerProgram/Funs arch.x86_64.syscall.msr_star.setup_star
 ModCapabilitiesTokenSigningKey/Funs capabilities.token.signing_key.set_signing_key
-ModHardwareBootCensusRule/Funs hardware.boot_census.rule.Class.name
-ModHardwareBootCensusRule/Funs hardware.boot_census.rule.Seen.word
-ModHardwareBootCensusRule/Funs hardware.boot_census.rule.battery
-ModHardwareBootCensusRule/Funs hardware.boot_census.rule.census
-ModHardwareBootCensusRule/Funs hardware.boot_census.rule.census.closure_1.Insts.CoreOpsFunctionFnMutTuplePairRowOptionSharedStrOptionSharedStr.call_mut
 ModHardwareBrokerAcpiCpuStore/Funs hardware.broker.acpi.cpu_store.thermal_limit.set
 ModInterruptsTimerHooks/Funs interrupts.timer.hooks.clear_tick_hook
 ModInterruptsTimerHooks/Funs interrupts.timer.hooks.invoke_hook

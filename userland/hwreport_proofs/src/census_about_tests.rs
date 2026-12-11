@@ -17,7 +17,7 @@
 //! The Devices card of About, built from the census lines the kernel rule
 //! writes (census_tests.rs holds the rule and its sets).
 
-use super::{census, laptop, line, summary, vm, Battery, Facts};
+use super::{census, laptop, line, reasons, summary, vm, when, Battery, Facts};
 
 #[path = "../../capsule_about/src/about/data/census.rs"]
 mod about;
@@ -25,7 +25,7 @@ mod about;
 fn about_rows(f: &Facts) -> Vec<(String, String)> {
     let mut text = Vec::new();
     let c = census(f);
-    for (r, why) in c.rows.iter().zip(c.why) {
+    for (r, why) in c.rows.iter().zip(reasons(f, &c)) {
         text.extend(line(r, why));
         text.push(b'\n');
     }
@@ -61,4 +61,14 @@ fn about_shows_each_class_and_why_from_the_kernels_lines() {
     assert_eq!(red[11], ("Census".into(), "1 device missing".into()));
     let vm = about_rows(&vm());
     assert_eq!(vm[0], ("Battery".into(), "None".into()));
+}
+
+/// MkBootCensus hands back whole lines only: a buffer too small for all of
+/// them takes those that fit, never half of one.
+#[test]
+fn a_short_buffer_takes_whole_lines() {
+    let text = b"[CENSUS] battery up expected=1 up=1\n[CENSUS] ac up expected=1 up=1\n";
+    assert_eq!(when::whole_lines(text, 1_000), text.len());
+    assert_eq!(when::whole_lines(text, 40), 36, "the first line and its newline");
+    assert_eq!(when::whole_lines(text, 10), 0);
 }

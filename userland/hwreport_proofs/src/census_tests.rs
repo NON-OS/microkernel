@@ -23,11 +23,14 @@
 mod rule;
 #[path = "../../../src/hardware/boot_census/when.rs"]
 mod when;
+#[path = "census_words_tests.rs"]
+mod words;
 
 use nonos_hwreport::census::{parse, Census, State};
 use nonos_hwreport::parse::check;
 use nonos_hwreport::report::Report;
 use rule::{census, Battery, Count, Declared, Facts, Row, Seen, Tally};
+use words::{class_name, reasons, render, render_summary};
 
 fn one(up: u8) -> Count {
     Count { expected: 1, up, ..Count::default() }
@@ -85,19 +88,19 @@ fn rows(f: &Facts) -> [Row; 11] {
 /// The row of a class as it was seen, with its reason.
 fn seen(f: &Facts, name: &str) -> (Seen, Option<&'static str>) {
     let c = census(f);
-    let i = c.rows.iter().position(|r| r.class.name() == name).expect("a row");
-    (c.rows[i].seen, c.why[i])
+    let i = c.rows.iter().position(|r| class_name(r.class) == name).expect("a row");
+    (c.rows[i].seen, reasons(f, &c)[i])
 }
 
 fn line(r: &Row, why: Option<&str>) -> Vec<u8> {
     let mut v = Vec::new();
-    rule::render(r, why, &mut |b| v.extend_from_slice(b));
+    render(r, why, &mut |b| v.extend_from_slice(b));
     v
 }
 
 fn summary(f: &Facts) -> Vec<u8> {
     let mut v = Vec::new();
-    rule::render_summary(&Tally::of(&rows(f)), &mut |b| v.extend_from_slice(b));
+    render_summary(&Tally::of(&rows(f)), &mut |b| v.extend_from_slice(b));
     v
 }
 
@@ -178,12 +181,12 @@ fn each_line_reads_back_and_rides_in_a_report() {
     let mut carried = 0;
     for f in [laptop(), desktop(), vm(), Facts { battery: Battery::Unread, ..laptop() }] {
         let c = census(&f);
-        for (row, why) in c.rows.into_iter().zip(c.why) {
+        for (row, why) in c.rows.into_iter().zip(reasons(&f, &c)) {
             let l = line(&row, why);
             let Some(Census::Row(p)) = parse(&l) else { panic!("{}", String::from_utf8_lossy(&l)) };
             assert_eq!(
                 (p.class, p.expected, p.up),
-                (row.class.name().as_bytes(), row.expected, row.up)
+                (class_name(row.class).as_bytes(), row.expected, row.up)
             );
             assert_eq!(p.why, why.map(str::as_bytes));
             assert_eq!(p.state == State::Up, row.seen == Seen::Up);
@@ -257,7 +260,10 @@ fn a_touchpad_whose_host_is_published_at_7_s_is_up_in_the_census() {
     assert_eq!(said.len(), 1, "said once");
     let (t, rows) = said[0];
     assert_eq!(t, 8_000);
-    assert_eq!(rows.iter().find(|r| r.class.name() == "pointer").map(|r| r.seen), Some(Seen::Up));
+    assert_eq!(
+        rows.iter().find(|r| class_name(r.class) == "pointer").map(|r| r.seen),
+        Some(Seen::Up)
+    );
     assert!(Tally::of(&rows).green());
 }
 
@@ -278,13 +284,3 @@ fn a_pass_that_never_comes_holds_the_census_until_its_wait() {
 
 #[path = "census_about_tests.rs"]
 mod about_tests;
-
-/// MkBootCensus hands back whole lines only: a buffer too small for all of
-/// them takes those that fit, never half of one.
-#[test]
-fn a_short_buffer_takes_whole_lines() {
-    let text = b"[CENSUS] battery up expected=1 up=1\n[CENSUS] ac up expected=1 up=1\n";
-    assert_eq!(when::whole_lines(text, 1_000), text.len());
-    assert_eq!(when::whole_lines(text, 40), 36, "the first line and its newline");
-    assert_eq!(when::whole_lines(text, 10), 0);
-}

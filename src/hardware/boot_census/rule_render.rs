@@ -17,7 +17,8 @@
 //! A census row and its summary as the serial lines the boot matrix and
 //! tools/nonos-bringup-gate read.
 
-use super::{Row, Tally};
+use super::rule::{Row, Tally};
+use super::rule_words::{class_name, seen_word};
 
 fn dec(n: u8, put: &mut dyn FnMut(&[u8])) {
     let digits = [b'0' + n / 100, b'0' + n / 10 % 10, b'0' + n % 10];
@@ -32,11 +33,11 @@ fn dec(n: u8, put: &mut dyn FnMut(&[u8])) {
 }
 
 /// `[CENSUS] <class> <up|absent|missing|held> expected=<n> up=<n>[ why=<reason>]`
-pub fn render(r: &Row, why: Option<&str>, put: &mut dyn FnMut(&[u8])) {
+pub(crate) fn render(r: &Row, why: Option<&str>, put: &mut dyn FnMut(&[u8])) {
     put(b"[CENSUS] ");
-    put(r.class.name().as_bytes());
+    put(class_name(r.class).as_bytes());
     put(b" ");
-    put(r.seen.word().as_bytes());
+    put(seen_word(r.seen).as_bytes());
     put(b" expected=");
     dec(r.expected, put);
     put(b" up=");
@@ -49,7 +50,7 @@ pub fn render(r: &Row, why: Option<&str>, put: &mut dyn FnMut(&[u8])) {
 
 /// `[CENSUS] summary up=<n> absent=<n> held=<n> missing=<n> verdict=<green|red>`:
 /// the line the boot matrix and tools/nonos-bringup-gate read.
-pub fn render_summary(t: &Tally, put: &mut dyn FnMut(&[u8])) {
+pub(crate) fn render_summary(t: &Tally, put: &mut dyn FnMut(&[u8])) {
     put(b"[CENSUS] summary up=");
     dec(t.up, put);
     put(b" absent=");

@@ -20,7 +20,7 @@ noncomputable section
 namespace nonos_m_hardware_boot_census_rule
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::clone::Clone for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Class}::clone]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 24:9-24:14
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 26:9-26:14
     Visibility: public -/
 def hardware.boot_census.rule.Class.Insts.CoreCloneClone.clone
   (self : hardware.boot_census.rule.Class) :
@@ -29,7 +29,7 @@ def hardware.boot_census.rule.Class.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::clone::Clone for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Class}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 24:9-24:14 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 26:9-26:14 -/
 @[reducible]
 def hardware.boot_census.rule.Class.Insts.CoreCloneClone : core.clone.Clone
   hardware.boot_census.rule.Class := {
@@ -37,7 +37,7 @@ def hardware.boot_census.rule.Class.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::marker::Copy for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Class}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 24:16-24:20 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 26:16-26:20 -/
 @[reducible]
 def hardware.boot_census.rule.Class.Insts.CoreMarkerCopy : core.marker.Copy
   hardware.boot_census.rule.Class := {
@@ -45,7 +45,7 @@ def hardware.boot_census.rule.Class.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::fmt::Debug for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Class}::fmt]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 24:22-24:27
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 26:22-26:27
     Visibility: public -/
 def hardware.boot_census.rule.Class.Insts.CoreFmtDebug.fmt
   (self : hardware.boot_census.rule.Class) (f : core.fmt.Formatter) :
@@ -76,7 +76,7 @@ def hardware.boot_census.rule.Class.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter.write_str f (toStr "Audio")
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::fmt::Debug for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Class}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 24:22-24:27 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 26:22-26:27 -/
 @[reducible]
 def hardware.boot_census.rule.Class.Insts.CoreFmtDebug : core.fmt.Debug
   hardware.boot_census.rule.Class := {
@@ -84,14 +84,14 @@ def hardware.boot_census.rule.Class.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::marker::StructuralPartialEq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Class}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 24:29-24:38 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 26:29-26:38 -/
 @[reducible]
 def hardware.boot_census.rule.Class.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq hardware.boot_census.rule.Class := {
 }
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Class> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Class}::eq]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 24:29-24:38
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 26:29-26:38
     Visibility: public -/
 def hardware.boot_census.rule.Class.Insts.CoreCmpPartialEqClass.eq
   (self : hardware.boot_census.rule.Class)
@@ -103,7 +103,7 @@ def hardware.boot_census.rule.Class.Insts.CoreCmpPartialEqClass.eq
   ok (self1 = other1)
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Class> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Class}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 24:29-24:38 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 26:29-26:38 -/
 @[reducible]
 def hardware.boot_census.rule.Class.Insts.CoreCmpPartialEqClass :
   core.cmp.PartialEq hardware.boot_census.rule.Class
@@ -113,14 +113,14 @@ def hardware.boot_census.rule.Class.Insts.CoreCmpPartialEqClass :
 }
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::Eq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Class}::assert_fields_are_eq]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 24:40-24:42
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 26:40-26:42
     Visibility: public -/
 def hardware.boot_census.rule.Class.Insts.CoreCmpEq.assert_fields_are_eq
   (self : hardware.boot_census.rule.Class) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::Eq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Class}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 24:40-24:42 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 26:40-26:42 -/
 @[reducible]
 def hardware.boot_census.rule.Class.Insts.CoreCmpEq : core.cmp.Eq
   hardware.boot_census.rule.Class := {
@@ -130,7 +130,7 @@ def hardware.boot_census.rule.Class.Insts.CoreCmpEq : core.cmp.Eq
 }
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::CLASSES]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 39:0-51:2
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 41:0-53:2
     Visibility: public -/
 @[global_simps, irreducible]
 def hardware.boot_census.rule.CLASSES
@@ -147,15 +147,8 @@ def hardware.boot_census.rule.CLASSES
     hardware.boot_census.rule.Class.Usb, hardware.boot_census.rule.Class.Audio
     ]
 
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Class}::name]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 54:4-68:5
-    Visibility: public -/
-def hardware.boot_census.rule.Class.name
-  (self : hardware.boot_census.rule.Class) : Result Str := do
-  sorry
-
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::clone::Clone for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Seen}::clone]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 71:9-71:14
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 55:9-55:14
     Visibility: public -/
 def hardware.boot_census.rule.Seen.Insts.CoreCloneClone.clone
   (self : hardware.boot_census.rule.Seen) :
@@ -164,7 +157,7 @@ def hardware.boot_census.rule.Seen.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::clone::Clone for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Seen}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 71:9-71:14 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 55:9-55:14 -/
 @[reducible]
 def hardware.boot_census.rule.Seen.Insts.CoreCloneClone : core.clone.Clone
   hardware.boot_census.rule.Seen := {
@@ -172,7 +165,7 @@ def hardware.boot_census.rule.Seen.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::marker::Copy for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Seen}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 71:16-71:20 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 55:16-55:20 -/
 @[reducible]
 def hardware.boot_census.rule.Seen.Insts.CoreMarkerCopy : core.marker.Copy
   hardware.boot_census.rule.Seen := {
@@ -180,7 +173,7 @@ def hardware.boot_census.rule.Seen.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::fmt::Debug for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Seen}::fmt]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 71:22-71:27
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 55:22-55:27
     Visibility: public -/
 def hardware.boot_census.rule.Seen.Insts.CoreFmtDebug.fmt
   (self : hardware.boot_census.rule.Seen) (f : core.fmt.Formatter) :
@@ -197,7 +190,7 @@ def hardware.boot_census.rule.Seen.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter.write_str f (toStr "Held")
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::fmt::Debug for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Seen}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 71:22-71:27 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 55:22-55:27 -/
 @[reducible]
 def hardware.boot_census.rule.Seen.Insts.CoreFmtDebug : core.fmt.Debug
   hardware.boot_census.rule.Seen := {
@@ -205,14 +198,14 @@ def hardware.boot_census.rule.Seen.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::marker::StructuralPartialEq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Seen}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 71:29-71:38 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 55:29-55:38 -/
 @[reducible]
 def hardware.boot_census.rule.Seen.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq hardware.boot_census.rule.Seen := {
 }
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Seen> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Seen}::eq]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 71:29-71:38
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 55:29-55:38
     Visibility: public -/
 def hardware.boot_census.rule.Seen.Insts.CoreCmpPartialEqSeen.eq
   (self : hardware.boot_census.rule.Seen)
@@ -224,7 +217,7 @@ def hardware.boot_census.rule.Seen.Insts.CoreCmpPartialEqSeen.eq
   ok (self1 = other1)
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Seen> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Seen}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 71:29-71:38 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 55:29-55:38 -/
 @[reducible]
 def hardware.boot_census.rule.Seen.Insts.CoreCmpPartialEqSeen :
   core.cmp.PartialEq hardware.boot_census.rule.Seen
@@ -234,14 +227,14 @@ def hardware.boot_census.rule.Seen.Insts.CoreCmpPartialEqSeen :
 }
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::Eq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Seen}::assert_fields_are_eq]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 71:40-71:42
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 55:40-55:42
     Visibility: public -/
 def hardware.boot_census.rule.Seen.Insts.CoreCmpEq.assert_fields_are_eq
   (self : hardware.boot_census.rule.Seen) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::Eq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Seen}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 71:40-71:42 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 55:40-55:42 -/
 @[reducible]
 def hardware.boot_census.rule.Seen.Insts.CoreCmpEq : core.cmp.Eq
   hardware.boot_census.rule.Seen := {
@@ -250,15 +243,132 @@ def hardware.boot_census.rule.Seen.Insts.CoreCmpEq : core.cmp.Eq
     hardware.boot_census.rule.Seen.Insts.CoreCmpEq.assert_fields_are_eq
 }
 
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Seen}::word]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 80:4-87:5
+/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::clone::Clone for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Why}::clone]:
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 65:9-65:14
     Visibility: public -/
-def hardware.boot_census.rule.Seen.word
-  (self : hardware.boot_census.rule.Seen) : Result Str := do
-  sorry
+def hardware.boot_census.rule.Why.Insts.CoreCloneClone.clone
+  (self : hardware.boot_census.rule.Why) :
+  Result hardware.boot_census.rule.Why
+  := do
+  ok self
+
+/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::clone::Clone for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Why}]
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 65:9-65:14 -/
+@[reducible]
+def hardware.boot_census.rule.Why.Insts.CoreCloneClone : core.clone.Clone
+  hardware.boot_census.rule.Why := {
+  clone := hardware.boot_census.rule.Why.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::marker::Copy for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Why}]
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 65:16-65:20 -/
+@[reducible]
+def hardware.boot_census.rule.Why.Insts.CoreMarkerCopy : core.marker.Copy
+  hardware.boot_census.rule.Why := {
+  cloneInst := hardware.boot_census.rule.Why.Insts.CoreCloneClone
+}
+
+/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::fmt::Debug for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Why}::fmt]:
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 65:22-65:27
+    Visibility: public -/
+def hardware.boot_census.rule.Why.Insts.CoreFmtDebug.fmt
+  (self : hardware.boot_census.rule.Why) (f : core.fmt.Formatter) :
+  Result ((core.result.Result Unit core.fmt.Error) × core.fmt.Formatter)
+  := do
+  match self with
+  | hardware.boot_census.rule.Why.NoAcpi =>
+    core.fmt.Formatter.write_str f (toStr "NoAcpi")
+  | hardware.boot_census.rule.Why.NotDeclared =>
+    core.fmt.Formatter.write_str f (toStr "NotDeclared")
+  | hardware.boot_census.rule.Why.NoCapsule =>
+    core.fmt.Formatter.write_str f (toStr "NoCapsule")
+  | hardware.boot_census.rule.Why.NoReport =>
+    core.fmt.Formatter.write_str f (toStr "NoReport")
+  | hardware.boot_census.rule.Why.ChargeUnread =>
+    core.fmt.Formatter.write_str f (toStr "ChargeUnread")
+  | hardware.boot_census.rule.Why.SlotEmpty =>
+    core.fmt.Formatter.write_str f (toStr "SlotEmpty")
+  | hardware.boot_census.rule.Why.AdapterUnread =>
+    core.fmt.Formatter.write_str f (toStr "AdapterUnread")
+  | hardware.boot_census.rule.Why.LidUnread =>
+    core.fmt.Formatter.write_str f (toStr "LidUnread")
+  | hardware.boot_census.rule.Why.ZonesHeld =>
+    core.fmt.Formatter.write_str f (toStr "ZonesHeld")
+  | hardware.boot_census.rule.Why.NoKeyboard =>
+    core.fmt.Formatter.write_str f (toStr "NoKeyboard")
+  | hardware.boot_census.rule.Why.NoPointer =>
+    core.fmt.Formatter.write_str f (toStr "NoPointer")
+  | hardware.boot_census.rule.Why.NoDisplay =>
+    core.fmt.Formatter.write_str f (toStr "NoDisplay")
+  | hardware.boot_census.rule.Why.NoStorage =>
+    core.fmt.Formatter.write_str f (toStr "NoStorage")
+  | hardware.boot_census.rule.Why.NoNetwork =>
+    core.fmt.Formatter.write_str f (toStr "NoNetwork")
+  | hardware.boot_census.rule.Why.NoUsb =>
+    core.fmt.Formatter.write_str f (toStr "NoUsb")
+  | hardware.boot_census.rule.Why.NoAudio =>
+    core.fmt.Formatter.write_str f (toStr "NoAudio")
+  | hardware.boot_census.rule.Why.Held =>
+    core.fmt.Formatter.write_str f (toStr "Held")
+  | hardware.boot_census.rule.Why.Unclaimed =>
+    core.fmt.Formatter.write_str f (toStr "Unclaimed")
+
+/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::fmt::Debug for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Why}]
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 65:22-65:27 -/
+@[reducible]
+def hardware.boot_census.rule.Why.Insts.CoreFmtDebug : core.fmt.Debug
+  hardware.boot_census.rule.Why := {
+  fmt := hardware.boot_census.rule.Why.Insts.CoreFmtDebug.fmt
+}
+
+/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::marker::StructuralPartialEq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Why}]
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 65:29-65:38 -/
+@[reducible]
+def hardware.boot_census.rule.Why.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq hardware.boot_census.rule.Why := {
+}
+
+/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Why> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Why}::eq]:
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 65:29-65:38
+    Visibility: public -/
+def hardware.boot_census.rule.Why.Insts.CoreCmpPartialEqWhy.eq
+  (self : hardware.boot_census.rule.Why)
+  (other : hardware.boot_census.rule.Why) :
+  Result Bool
+  := do
+  let self1 := read_discriminant self
+  let other1 := read_discriminant other
+  ok (self1 = other1)
+
+/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Why> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Why}]
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 65:29-65:38 -/
+@[reducible]
+def hardware.boot_census.rule.Why.Insts.CoreCmpPartialEqWhy :
+  core.cmp.PartialEq hardware.boot_census.rule.Why
+  hardware.boot_census.rule.Why := {
+  eq := hardware.boot_census.rule.Why.Insts.CoreCmpPartialEqWhy.eq
+  ne := hardware.boot_census.rule.Why.Insts.CoreCmpPartialEqWhy.ne
+}
+
+/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::Eq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Why}::assert_fields_are_eq]:
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 65:40-65:42
+    Visibility: public -/
+def hardware.boot_census.rule.Why.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : hardware.boot_census.rule.Why) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::Eq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Why}]
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 65:40-65:42 -/
+@[reducible]
+def hardware.boot_census.rule.Why.Insts.CoreCmpEq : core.cmp.Eq
+  hardware.boot_census.rule.Why := {
+  partialEqInst := hardware.boot_census.rule.Why.Insts.CoreCmpPartialEqWhy
+  assert_fields_are_eq :=
+    hardware.boot_census.rule.Why.Insts.CoreCmpEq.assert_fields_are_eq
+}
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::clone::Clone for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row}::clone]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 92:9-92:14
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 89:9-89:14
     Visibility: public -/
 def hardware.boot_census.rule.Row.Insts.CoreCloneClone.clone
   (self : hardware.boot_census.rule.Row) :
@@ -267,7 +377,7 @@ def hardware.boot_census.rule.Row.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::clone::Clone for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 92:9-92:14 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 89:9-89:14 -/
 @[reducible]
 def hardware.boot_census.rule.Row.Insts.CoreCloneClone : core.clone.Clone
   hardware.boot_census.rule.Row := {
@@ -275,7 +385,7 @@ def hardware.boot_census.rule.Row.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::marker::Copy for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 92:16-92:20 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 89:16-89:20 -/
 @[reducible]
 def hardware.boot_census.rule.Row.Insts.CoreMarkerCopy : core.marker.Copy
   hardware.boot_census.rule.Row := {
@@ -283,7 +393,7 @@ def hardware.boot_census.rule.Row.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::fmt::Debug for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row}::fmt]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 92:22-92:27
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 89:22-89:27
     Visibility: public -/
 def hardware.boot_census.rule.Row.Insts.CoreFmtDebug.fmt
   (self : hardware.boot_census.rule.Row) (f : core.fmt.Formatter) :
@@ -300,7 +410,7 @@ def hardware.boot_census.rule.Row.Insts.CoreFmtDebug.fmt
     dyn (toStr "expected") dyn1 (toStr "up") dyn2 (toStr "seen") dyn3
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::fmt::Debug for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 92:22-92:27 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 89:22-89:27 -/
 @[reducible]
 def hardware.boot_census.rule.Row.Insts.CoreFmtDebug : core.fmt.Debug
   hardware.boot_census.rule.Row := {
@@ -308,14 +418,14 @@ def hardware.boot_census.rule.Row.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::marker::StructuralPartialEq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 92:29-92:38 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 89:29-89:38 -/
 @[reducible]
 def hardware.boot_census.rule.Row.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq hardware.boot_census.rule.Row := {
 }
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row}::eq]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 92:29-92:38
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 89:29-89:38
     Visibility: public -/
 def hardware.boot_census.rule.Row.Insts.CoreCmpPartialEqRow.eq
   (self : hardware.boot_census.rule.Row)
@@ -338,7 +448,7 @@ def hardware.boot_census.rule.Row.Insts.CoreCmpPartialEqRow.eq
   else ok false
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 92:29-92:38 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 89:29-89:38 -/
 @[reducible]
 def hardware.boot_census.rule.Row.Insts.CoreCmpPartialEqRow :
   core.cmp.PartialEq hardware.boot_census.rule.Row
@@ -348,14 +458,14 @@ def hardware.boot_census.rule.Row.Insts.CoreCmpPartialEqRow :
 }
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::Eq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row}::assert_fields_are_eq]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 92:40-92:42
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 89:40-89:42
     Visibility: public -/
 def hardware.boot_census.rule.Row.Insts.CoreCmpEq.assert_fields_are_eq
   (self : hardware.boot_census.rule.Row) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::Eq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 92:40-92:42 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 89:40-89:42 -/
 @[reducible]
 def hardware.boot_census.rule.Row.Insts.CoreCmpEq : core.cmp.Eq
   hardware.boot_census.rule.Row := {
@@ -365,7 +475,7 @@ def hardware.boot_census.rule.Row.Insts.CoreCmpEq : core.cmp.Eq
 }
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::clone::Clone for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Census}::clone]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 101:9-101:14
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 98:9-98:14
     Visibility: public -/
 def hardware.boot_census.rule.Census.Insts.CoreCloneClone.clone
   (self : hardware.boot_census.rule.Census) :
@@ -374,7 +484,7 @@ def hardware.boot_census.rule.Census.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::clone::Clone for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Census}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 101:9-101:14 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 98:9-98:14 -/
 @[reducible]
 def hardware.boot_census.rule.Census.Insts.CoreCloneClone : core.clone.Clone
   hardware.boot_census.rule.Census := {
@@ -382,7 +492,7 @@ def hardware.boot_census.rule.Census.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::marker::Copy for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Census}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 101:16-101:20 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 98:16-98:20 -/
 @[reducible]
 def hardware.boot_census.rule.Census.Insts.CoreMarkerCopy : core.marker.Copy
   hardware.boot_census.rule.Census := {
@@ -390,7 +500,7 @@ def hardware.boot_census.rule.Census.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::clone::Clone for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Battery}::clone]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 108:9-108:14
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 105:9-105:14
     Visibility: public -/
 def hardware.boot_census.rule.Battery.Insts.CoreCloneClone.clone
   (self : hardware.boot_census.rule.Battery) :
@@ -399,7 +509,7 @@ def hardware.boot_census.rule.Battery.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::clone::Clone for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Battery}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 108:9-108:14 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 105:9-105:14 -/
 @[reducible]
 def hardware.boot_census.rule.Battery.Insts.CoreCloneClone : core.clone.Clone
   hardware.boot_census.rule.Battery := {
@@ -407,7 +517,7 @@ def hardware.boot_census.rule.Battery.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::marker::Copy for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Battery}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 108:16-108:20 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 105:16-105:20 -/
 @[reducible]
 def hardware.boot_census.rule.Battery.Insts.CoreMarkerCopy : core.marker.Copy
   hardware.boot_census.rule.Battery := {
@@ -415,7 +525,7 @@ def hardware.boot_census.rule.Battery.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::fmt::Debug for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Battery}::fmt]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 108:22-108:27
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 105:22-105:27
     Visibility: public -/
 def hardware.boot_census.rule.Battery.Insts.CoreFmtDebug.fmt
   (self : hardware.boot_census.rule.Battery) (f : core.fmt.Formatter) :
@@ -432,7 +542,7 @@ def hardware.boot_census.rule.Battery.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter.write_str f (toStr "Charged")
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::fmt::Debug for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Battery}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 108:22-108:27 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 105:22-105:27 -/
 @[reducible]
 def hardware.boot_census.rule.Battery.Insts.CoreFmtDebug : core.fmt.Debug
   hardware.boot_census.rule.Battery := {
@@ -440,14 +550,14 @@ def hardware.boot_census.rule.Battery.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::default::Default for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Battery}::default]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 108:29-108:36
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 105:29-105:36
     Visibility: public -/
 def hardware.boot_census.rule.Battery.Insts.CoreDefaultDefault.default
   : Result hardware.boot_census.rule.Battery := do
   ok hardware.boot_census.rule.Battery.Unreported
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::default::Default for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Battery}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 108:29-108:36 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 105:29-105:36 -/
 @[reducible]
 def hardware.boot_census.rule.Battery.Insts.CoreDefaultDefault :
   core.default.Default hardware.boot_census.rule.Battery := {
@@ -455,14 +565,14 @@ def hardware.boot_census.rule.Battery.Insts.CoreDefaultDefault :
 }
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::marker::StructuralPartialEq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Battery}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 108:38-108:47 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 105:38-105:47 -/
 @[reducible]
 def hardware.boot_census.rule.Battery.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq hardware.boot_census.rule.Battery := {
 }
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Battery> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Battery}::eq]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 108:38-108:47
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 105:38-105:47
     Visibility: public -/
 def hardware.boot_census.rule.Battery.Insts.CoreCmpPartialEqBattery.eq
   (self : hardware.boot_census.rule.Battery)
@@ -474,7 +584,7 @@ def hardware.boot_census.rule.Battery.Insts.CoreCmpPartialEqBattery.eq
   ok (self1 = other1)
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Battery> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Battery}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 108:38-108:47 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 105:38-105:47 -/
 @[reducible]
 def hardware.boot_census.rule.Battery.Insts.CoreCmpPartialEqBattery :
   core.cmp.PartialEq hardware.boot_census.rule.Battery
@@ -484,14 +594,14 @@ def hardware.boot_census.rule.Battery.Insts.CoreCmpPartialEqBattery :
 }
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::Eq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Battery}::assert_fields_are_eq]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 108:49-108:51
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 105:49-105:51
     Visibility: public -/
 def hardware.boot_census.rule.Battery.Insts.CoreCmpEq.assert_fields_are_eq
   (self : hardware.boot_census.rule.Battery) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::Eq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Battery}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 108:49-108:51 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 105:49-105:51 -/
 @[reducible]
 def hardware.boot_census.rule.Battery.Insts.CoreCmpEq : core.cmp.Eq
   hardware.boot_census.rule.Battery := {
@@ -502,7 +612,7 @@ def hardware.boot_census.rule.Battery.Insts.CoreCmpEq : core.cmp.Eq
 }
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::clone::Clone for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Count}::clone]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 124:9-124:14
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 121:9-121:14
     Visibility: public -/
 def hardware.boot_census.rule.Count.Insts.CoreCloneClone.clone
   (self : hardware.boot_census.rule.Count) :
@@ -511,7 +621,7 @@ def hardware.boot_census.rule.Count.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::clone::Clone for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Count}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 124:9-124:14 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 121:9-121:14 -/
 @[reducible]
 def hardware.boot_census.rule.Count.Insts.CoreCloneClone : core.clone.Clone
   hardware.boot_census.rule.Count := {
@@ -519,7 +629,7 @@ def hardware.boot_census.rule.Count.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::marker::Copy for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Count}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 124:16-124:20 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 121:16-121:20 -/
 @[reducible]
 def hardware.boot_census.rule.Count.Insts.CoreMarkerCopy : core.marker.Copy
   hardware.boot_census.rule.Count := {
@@ -527,7 +637,7 @@ def hardware.boot_census.rule.Count.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::default::Default for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Count}::default]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 124:29-124:36
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 121:29-121:36
     Visibility: public -/
 def hardware.boot_census.rule.Count.Insts.CoreDefaultDefault.default
   : Result hardware.boot_census.rule.Count := do
@@ -542,7 +652,7 @@ def hardware.boot_census.rule.Count.Insts.CoreDefaultDefault.default
     }
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::default::Default for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Count}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 124:29-124:36 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 121:29-121:36 -/
 @[reducible]
 def hardware.boot_census.rule.Count.Insts.CoreDefaultDefault :
   core.default.Default hardware.boot_census.rule.Count := {
@@ -550,7 +660,7 @@ def hardware.boot_census.rule.Count.Insts.CoreDefaultDefault :
 }
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::clone::Clone for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Declared}::clone]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 134:9-134:14
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 131:9-131:14
     Visibility: public -/
 def hardware.boot_census.rule.Declared.Insts.CoreCloneClone.clone
   (self : hardware.boot_census.rule.Declared) :
@@ -559,7 +669,7 @@ def hardware.boot_census.rule.Declared.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::clone::Clone for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Declared}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 134:9-134:14 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 131:9-131:14 -/
 @[reducible]
 def hardware.boot_census.rule.Declared.Insts.CoreCloneClone : core.clone.Clone
   hardware.boot_census.rule.Declared := {
@@ -567,7 +677,7 @@ def hardware.boot_census.rule.Declared.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::marker::Copy for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Declared}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 134:16-134:20 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 131:16-131:20 -/
 @[reducible]
 def hardware.boot_census.rule.Declared.Insts.CoreMarkerCopy : core.marker.Copy
   hardware.boot_census.rule.Declared := {
@@ -575,7 +685,7 @@ def hardware.boot_census.rule.Declared.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::fmt::Debug for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Declared}::fmt]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 134:22-134:27
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 131:22-131:27
     Visibility: public -/
 def hardware.boot_census.rule.Declared.Insts.CoreFmtDebug.fmt
   (self : hardware.boot_census.rule.Declared) (f : core.fmt.Formatter) :
@@ -591,7 +701,7 @@ def hardware.boot_census.rule.Declared.Insts.CoreFmtDebug.fmt
     dyn3
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::fmt::Debug for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Declared}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 134:22-134:27 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 131:22-131:27 -/
 @[reducible]
 def hardware.boot_census.rule.Declared.Insts.CoreFmtDebug : core.fmt.Debug
   hardware.boot_census.rule.Declared := {
@@ -599,7 +709,7 @@ def hardware.boot_census.rule.Declared.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::default::Default for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Declared}::default]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 134:29-134:36
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 131:29-131:36
     Visibility: public -/
 def hardware.boot_census.rule.Declared.Insts.CoreDefaultDefault.default
   : Result hardware.boot_census.rule.Declared := do
@@ -613,7 +723,7 @@ def hardware.boot_census.rule.Declared.Insts.CoreDefaultDefault.default
     }
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::default::Default for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Declared}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 134:29-134:36 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 131:29-131:36 -/
 @[reducible]
 def hardware.boot_census.rule.Declared.Insts.CoreDefaultDefault :
   core.default.Default hardware.boot_census.rule.Declared := {
@@ -622,14 +732,14 @@ def hardware.boot_census.rule.Declared.Insts.CoreDefaultDefault :
 }
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::marker::StructuralPartialEq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Declared}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 134:38-134:47 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 131:38-131:47 -/
 @[reducible]
 def hardware.boot_census.rule.Declared.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq hardware.boot_census.rule.Declared := {
 }
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Declared> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Declared}::eq]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 134:38-134:47
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 131:38-131:47
     Visibility: public -/
 def hardware.boot_census.rule.Declared.Insts.CoreCmpPartialEqDeclared.eq
   (self : hardware.boot_census.rule.Declared)
@@ -647,7 +757,7 @@ def hardware.boot_census.rule.Declared.Insts.CoreCmpPartialEqDeclared.eq
   else ok false
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Declared> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Declared}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 134:38-134:47 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 131:38-131:47 -/
 @[reducible]
 def hardware.boot_census.rule.Declared.Insts.CoreCmpPartialEqDeclared :
   core.cmp.PartialEq hardware.boot_census.rule.Declared
@@ -657,14 +767,14 @@ def hardware.boot_census.rule.Declared.Insts.CoreCmpPartialEqDeclared :
 }
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::Eq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Declared}::assert_fields_are_eq]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 134:49-134:51
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 131:49-131:51
     Visibility: public -/
 def hardware.boot_census.rule.Declared.Insts.CoreCmpEq.assert_fields_are_eq
   (self : hardware.boot_census.rule.Declared) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::Eq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Declared}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 134:49-134:51 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 131:49-131:51 -/
 @[reducible]
 def hardware.boot_census.rule.Declared.Insts.CoreCmpEq : core.cmp.Eq
   hardware.boot_census.rule.Declared := {
@@ -675,7 +785,7 @@ def hardware.boot_census.rule.Declared.Insts.CoreCmpEq : core.cmp.Eq
 }
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::clone::Clone for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Facts}::clone]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 142:9-142:14
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 139:9-139:14
     Visibility: public -/
 def hardware.boot_census.rule.Facts.Insts.CoreCloneClone.clone
   (self : hardware.boot_census.rule.Facts) :
@@ -684,7 +794,7 @@ def hardware.boot_census.rule.Facts.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::clone::Clone for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Facts}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 142:9-142:14 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 139:9-139:14 -/
 @[reducible]
 def hardware.boot_census.rule.Facts.Insts.CoreCloneClone : core.clone.Clone
   hardware.boot_census.rule.Facts := {
@@ -692,7 +802,7 @@ def hardware.boot_census.rule.Facts.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::marker::Copy for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Facts}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 142:16-142:20 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 139:16-139:20 -/
 @[reducible]
 def hardware.boot_census.rule.Facts.Insts.CoreMarkerCopy : core.marker.Copy
   hardware.boot_census.rule.Facts := {
@@ -700,7 +810,7 @@ def hardware.boot_census.rule.Facts.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::default::Default for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Facts}::default]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 142:29-142:36
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 139:29-139:36
     Visibility: public -/
 def hardware.boot_census.rule.Facts.Insts.CoreDefaultDefault.default
   : Result hardware.boot_census.rule.Facts := do
@@ -728,157 +838,353 @@ def hardware.boot_census.rule.Facts.Insts.CoreDefaultDefault.default
     }
 
 /-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::default::Default for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Facts}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 142:29-142:36 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 139:29-139:36 -/
 @[reducible]
 def hardware.boot_census.rule.Facts.Insts.CoreDefaultDefault :
   core.default.Default hardware.boot_census.rule.Facts := {
   default := hardware.boot_census.rule.Facts.Insts.CoreDefaultDefault.default
 }
 
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::NO_ACPI]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 162:0-162:39 -/
-@[global_simps, irreducible]
-def hardware.boot_census.rule.NO_ACPI : Str := toStr "no ACPI tables"
+/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::row]:
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 162:0-164:1 -/
+def hardware.boot_census.rule.row
+  (class1 : hardware.boot_census.rule.Class) (expected : Std.U8) (up : Std.U8)
+  (seen : hardware.boot_census.rule.Seen)
+  (why : Option hardware.boot_census.rule.Why) :
+  Result (hardware.boot_census.rule.Row × (Option
+    hardware.boot_census.rule.Why))
+  := do
+  ok ({ «class» := class1, expected, up, seen }, why)
 
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::NOT_DECLARED]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 163:0-163:52 -/
-@[global_simps, irreducible]
-def hardware.boot_census.rule.NOT_DECLARED : Str :=
-  toStr "firmware declares none"
+/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::up_or]:
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 166:0-172:1 -/
+def hardware.boot_census.rule.up_or
+  (b : Bool) (seen : hardware.boot_census.rule.Seen)
+  (why : hardware.boot_census.rule.Why) :
+  Result (hardware.boot_census.rule.Seen × (Option
+    hardware.boot_census.rule.Why))
+  := do
+  if b
+  then ok (hardware.boot_census.rule.Seen.Up, none)
+  else ok (seen, some why)
 
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::NO_CAPSULE]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 164:0-164:59 -/
-@[global_simps, irreducible]
-def hardware.boot_census.rule.NO_CAPSULE : Str :=
-  toStr "the ACPI capsule is not running"
+/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::acpi_row]:
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 175:0-182:1 -/
+def hardware.boot_census.rule.acpi_row
+  (f : hardware.boot_census.rule.Facts)
+  (class1 : hardware.boot_census.rule.Class) (declared : Bool)
+  (up : (hardware.boot_census.rule.Seen × (Option
+  hardware.boot_census.rule.Why))) :
+  Result (hardware.boot_census.rule.Row × (Option
+    hardware.boot_census.rule.Why))
+  := do
+  match f.acpi with
+  | none =>
+    hardware.boot_census.rule.row class1 0#u8 0#u8
+      hardware.boot_census.rule.Seen.Absent (some
+      hardware.boot_census.rule.Why.NoAcpi)
+  | some _ =>
+    if declared
+    then
+      if f.acpi_capsule
+      then
+        let (s, o) := up
+        let b ←
+          hardware.boot_census.rule.Seen.Insts.CoreCmpPartialEqSeen.eq s
+            hardware.boot_census.rule.Seen.Up
+        let i ← lift (core.convert.num.FromU8Bool.from b)
+        hardware.boot_census.rule.row class1 1#u8 i s o
+      else
+        hardware.boot_census.rule.row class1 1#u8 0#u8
+          hardware.boot_census.rule.Seen.Missing (some
+          hardware.boot_census.rule.Why.NoCapsule)
+    else
+      hardware.boot_census.rule.row class1 0#u8 0#u8
+        hardware.boot_census.rule.Seen.Absent (some
+        hardware.boot_census.rule.Why.NotDeclared)
 
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::NO_REPORT]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 165:0-165:62 -/
-@[global_simps, irreducible]
-def hardware.boot_census.rule.NO_REPORT : Str :=
-  toStr "no report from the ACPI capsule yet"
+/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::charge]:
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 185:0-192:1 -/
+def hardware.boot_census.rule.charge
+  (b : hardware.boot_census.rule.Battery) :
+  Result (hardware.boot_census.rule.Seen × (Option
+    hardware.boot_census.rule.Why))
+  := do
+  match b with
+  | hardware.boot_census.rule.Battery.Unreported =>
+    ok (hardware.boot_census.rule.Seen.Missing, some
+      hardware.boot_census.rule.Why.NoReport)
+  | hardware.boot_census.rule.Battery.Empty =>
+    ok (hardware.boot_census.rule.Seen.Absent, some
+      hardware.boot_census.rule.Why.SlotEmpty)
+  | hardware.boot_census.rule.Battery.Unread =>
+    ok (hardware.boot_census.rule.Seen.Missing, some
+      hardware.boot_census.rule.Why.ChargeUnread)
+  | hardware.boot_census.rule.Battery.Charged =>
+    ok (hardware.boot_census.rule.Seen.Up, none)
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::battery]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 192:0-200:1 -/
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 194:0-196:1 -/
 def hardware.boot_census.rule.battery
   (f : hardware.boot_census.rule.Facts) :
-  Result (hardware.boot_census.rule.Row × (Option Str))
+  Result (hardware.boot_census.rule.Row × (Option
+    hardware.boot_census.rule.Why))
   := do
-  sorry
+  let d ←
+    core.option.Option.unwrap_or_default
+      hardware.boot_census.rule.Declared.Insts.CoreDefaultDefault f.acpi
+  let p ← hardware.boot_census.rule.charge f.battery
+  hardware.boot_census.rule.acpi_row f hardware.boot_census.rule.Class.Battery
+    d.battery p
 
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::{impl core::ops::function::FnMut<((nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row, core::option::Option<&'_ str>),), core::option::Option<&'_ str>> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::closure#1}::call_mut]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 248:52-248:59 -/
-def
-  hardware.boot_census.rule.census.closure_1.Insts.CoreOpsFunctionFnMutTuplePairRowOptionSharedStrOptionSharedStr.call_mut
-  (c : hardware.boot_census.rule.census.closure_1)
-  (tupled_args : (hardware.boot_census.rule.Row × (Option Str))) :
-  Result ((Option Str) × hardware.boot_census.rule.census.closure_1)
+/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::from_table]:
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 198:0-205:1 -/
+def hardware.boot_census.rule.from_table
+  (class1 : hardware.boot_census.rule.Class)
+  (c : hardware.boot_census.rule.Count) (none1 : hardware.boot_census.rule.Why)
+  :
+  Result (hardware.boot_census.rule.Row × (Option
+    hardware.boot_census.rule.Why))
   := do
-  sorry
+  match c.expected with
+  | 0#uscalar =>
+    if c.held > 0#u8
+    then
+      hardware.boot_census.rule.row class1 0#u8 0#u8
+        hardware.boot_census.rule.Seen.Held (some
+        hardware.boot_census.rule.Why.Held)
+    else
+      hardware.boot_census.rule.row class1 0#u8 0#u8
+        hardware.boot_census.rule.Seen.Absent (some none1)
+  | _ =>
+    if c.up >= c.expected
+    then
+      hardware.boot_census.rule.row class1 c.expected c.up
+        hardware.boot_census.rule.Seen.Up none
+    else
+      hardware.boot_census.rule.row class1 c.expected c.up
+        hardware.boot_census.rule.Seen.Missing (some
+        hardware.boot_census.rule.Why.Unclaimed)
 
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::{impl core::ops::function::FnOnce<((nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row, core::option::Option<&'_ str>),), core::option::Option<&'_ str>> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::closure#1}::call_once]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 248:52-248:59 -/
+/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::thermal]:
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 209:0-219:1 -/
+def hardware.boot_census.rule.thermal
+  (acpi : Option hardware.boot_census.rule.Declared) :
+  Result (hardware.boot_census.rule.Row × (Option
+    hardware.boot_census.rule.Why))
+  := do
+  match acpi with
+  | none =>
+    hardware.boot_census.rule.row hardware.boot_census.rule.Class.Thermal 0#u8
+      0#u8 hardware.boot_census.rule.Seen.Absent (some
+      hardware.boot_census.rule.Why.NoAcpi)
+  | some d =>
+    if d.thermal_zones = 0#u16
+    then
+      hardware.boot_census.rule.row hardware.boot_census.rule.Class.Thermal
+        0#u8 0#u8 hardware.boot_census.rule.Seen.Absent (some
+        hardware.boot_census.rule.Why.NotDeclared)
+    else
+      let i ← lift (core.cmp.impls.OrdU16.min d.thermal_zones 255#u16)
+      let i1 ← lift (UScalar.cast .U8 i)
+      hardware.boot_census.rule.row hardware.boot_census.rule.Class.Thermal i1
+        0#u8 hardware.boot_census.rule.Seen.Held (some
+        hardware.boot_census.rule.Why.ZonesHeld)
+
+/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::display]:
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 223:0-230:1 -/
+def hardware.boot_census.rule.display
+  (boot_framebuffer : Bool)
+  (table : (hardware.boot_census.rule.Row × (Option
+  hardware.boot_census.rule.Why))) :
+  Result (hardware.boot_census.rule.Row × (Option
+    hardware.boot_census.rule.Why))
+  := do
+  if boot_framebuffer
+  then
+    let (r, _) := table
+    let b ←
+      hardware.boot_census.rule.Seen.Insts.CoreCmpPartialEqSeen.ne r.seen
+        hardware.boot_census.rule.Seen.Up
+    if b
+    then
+      let e ← lift (core.cmp.impls.OrdU8.max r.expected 1#u8)
+      let u ← lift (core.cmp.impls.OrdU8.max r.up 1#u8)
+      hardware.boot_census.rule.row hardware.boot_census.rule.Class.Display e u
+        hardware.boot_census.rule.Seen.Up none
+    else ok table
+  else ok table
+
+/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::{impl core::ops::function::FnMut<((nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row, core::option::Option<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Why>),), core::option::Option<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Why>> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::closure#1}::call_mut]:
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 247:52-247:59 -/
 def
-  hardware.boot_census.rule.census.closure_1.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionSharedStrOptionSharedStr.call_once
+  hardware.boot_census.rule.census.closure_1.Insts.CoreOpsFunctionFnMutTuplePairRowOptionWhyOptionWhy.call_mut
   (c : hardware.boot_census.rule.census.closure_1)
-  (p : (hardware.boot_census.rule.Row × (Option Str))) :
-  Result (Option Str)
+  (tupled_args : (hardware.boot_census.rule.Row × (Option
+  hardware.boot_census.rule.Why))) :
+  Result ((Option hardware.boot_census.rule.Why) ×
+    hardware.boot_census.rule.census.closure_1)
+  := do
+  let (_, o) := tupled_args
+  ok (o, c)
+
+/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::{impl core::ops::function::FnOnce<((nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row, core::option::Option<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Why>),), core::option::Option<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Why>> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::closure#1}::call_once]:
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 247:52-247:59 -/
+def
+  hardware.boot_census.rule.census.closure_1.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionWhyOptionWhy.call_once
+  (c : hardware.boot_census.rule.census.closure_1)
+  (p : (hardware.boot_census.rule.Row × (Option
+  hardware.boot_census.rule.Why))) :
+  Result (Option hardware.boot_census.rule.Why)
   := do
   let (o, _) ←
-    hardware.boot_census.rule.census.closure_1.Insts.CoreOpsFunctionFnMutTuplePairRowOptionSharedStrOptionSharedStr.call_mut
+    hardware.boot_census.rule.census.closure_1.Insts.CoreOpsFunctionFnMutTuplePairRowOptionWhyOptionWhy.call_mut
       c p
   ok o
 
-/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::{impl core::ops::function::FnOnce<((nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row, core::option::Option<&'_ str>),), core::option::Option<&'_ str>> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::closure#1}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 248:52-248:59 -/
+/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::{impl core::ops::function::FnOnce<((nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row, core::option::Option<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Why>),), core::option::Option<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Why>> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::closure#1}]
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 247:52-247:59 -/
 @[reducible]
 def
-  hardware.boot_census.rule.census.closure_1.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionSharedStrOptionSharedStr
+  hardware.boot_census.rule.census.closure_1.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionWhyOptionWhy
   : core.ops.function.FnOnce hardware.boot_census.rule.census.closure_1
-  (hardware.boot_census.rule.Row × (Option Str)) (Option Str) := {
+  (hardware.boot_census.rule.Row × (Option hardware.boot_census.rule.Why))
+  (Option hardware.boot_census.rule.Why) := {
   call_once :=
-    hardware.boot_census.rule.census.closure_1.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionSharedStrOptionSharedStr.call_once
+    hardware.boot_census.rule.census.closure_1.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionWhyOptionWhy.call_once
 }
 
-/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::{impl core::ops::function::FnMut<((nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row, core::option::Option<&'_ str>),), core::option::Option<&'_ str>> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::closure#1}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 248:52-248:59 -/
+/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::{impl core::ops::function::FnMut<((nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row, core::option::Option<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Why>),), core::option::Option<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Why>> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::closure#1}]
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 247:52-247:59 -/
 @[reducible]
 def
-  hardware.boot_census.rule.census.closure_1.Insts.CoreOpsFunctionFnMutTuplePairRowOptionSharedStrOptionSharedStr
+  hardware.boot_census.rule.census.closure_1.Insts.CoreOpsFunctionFnMutTuplePairRowOptionWhyOptionWhy
   : core.ops.function.FnMut hardware.boot_census.rule.census.closure_1
-  (hardware.boot_census.rule.Row × (Option Str)) (Option Str) := {
+  (hardware.boot_census.rule.Row × (Option hardware.boot_census.rule.Why))
+  (Option hardware.boot_census.rule.Why) := {
   FnOnceInst :=
-    hardware.boot_census.rule.census.closure_1.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionSharedStrOptionSharedStr
+    hardware.boot_census.rule.census.closure_1.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionWhyOptionWhy
   call_mut :=
-    hardware.boot_census.rule.census.closure_1.Insts.CoreOpsFunctionFnMutTuplePairRowOptionSharedStrOptionSharedStr.call_mut
+    hardware.boot_census.rule.census.closure_1.Insts.CoreOpsFunctionFnMutTuplePairRowOptionWhyOptionWhy.call_mut
 }
 
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::{impl core::ops::function::FnMut<((nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row, core::option::Option<&'_ str>),), nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::closure}::call_mut]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 248:28-248:35 -/
+/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::{impl core::ops::function::FnMut<((nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row, core::option::Option<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Why>),), nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::closure}::call_mut]:
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 247:28-247:35 -/
 def
-  hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionSharedStrRow.call_mut
+  hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionWhyRow.call_mut
   (c : hardware.boot_census.rule.census.closure)
-  (tupled_args : (hardware.boot_census.rule.Row × (Option Str))) :
+  (tupled_args : (hardware.boot_census.rule.Row × (Option
+  hardware.boot_census.rule.Why))) :
   Result (hardware.boot_census.rule.Row ×
     hardware.boot_census.rule.census.closure)
   := do
   let (r, _) := tupled_args
   ok (r, c)
 
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::{impl core::ops::function::FnOnce<((nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row, core::option::Option<&'_ str>),), nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::closure}::call_once]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 248:28-248:35 -/
+/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::{impl core::ops::function::FnOnce<((nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row, core::option::Option<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Why>),), nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::closure}::call_once]:
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 247:28-247:35 -/
 def
-  hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionSharedStrRow.call_once
+  hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionWhyRow.call_once
   (c : hardware.boot_census.rule.census.closure)
-  (p : (hardware.boot_census.rule.Row × (Option Str))) :
+  (p : (hardware.boot_census.rule.Row × (Option
+  hardware.boot_census.rule.Why))) :
   Result hardware.boot_census.rule.Row
   := do
   let (r, _) ←
-    hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionSharedStrRow.call_mut
+    hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionWhyRow.call_mut
       c p
   ok r
 
-/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::{impl core::ops::function::FnOnce<((nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row, core::option::Option<&'_ str>),), nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::closure}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 248:28-248:35 -/
+/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::{impl core::ops::function::FnOnce<((nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row, core::option::Option<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Why>),), nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::closure}]
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 247:28-247:35 -/
 @[reducible]
 def
-  hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionSharedStrRow
+  hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionWhyRow
   : core.ops.function.FnOnce hardware.boot_census.rule.census.closure
-  (hardware.boot_census.rule.Row × (Option Str)) hardware.boot_census.rule.Row
-  := {
+  (hardware.boot_census.rule.Row × (Option hardware.boot_census.rule.Why))
+  hardware.boot_census.rule.Row := {
   call_once :=
-    hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionSharedStrRow.call_once
+    hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionWhyRow.call_once
 }
 
-/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::{impl core::ops::function::FnMut<((nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row, core::option::Option<&'_ str>),), nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::closure}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 248:28-248:35 -/
+/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::{impl core::ops::function::FnMut<((nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row, core::option::Option<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Why>),), nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::closure}]
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 247:28-247:35 -/
 @[reducible]
 def
-  hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionSharedStrRow
+  hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionWhyRow
   : core.ops.function.FnMut hardware.boot_census.rule.census.closure
-  (hardware.boot_census.rule.Row × (Option Str)) hardware.boot_census.rule.Row
-  := {
+  (hardware.boot_census.rule.Row × (Option hardware.boot_census.rule.Why))
+  hardware.boot_census.rule.Row := {
   FnOnceInst :=
-    hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionSharedStrRow
+    hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionWhyRow
   call_mut :=
-    hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionSharedStrRow.call_mut
+    hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionWhyRow.call_mut
 }
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 215:0-249:1
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 232:0-248:1
     Visibility: public -/
 def hardware.boot_census.rule.census
   (f : hardware.boot_census.rule.Facts) :
   Result hardware.boot_census.rule.Census
   := do
-  sorry
-
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::{nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::Tally}::green]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule_tally.rs', lines 46:4-48:5
-    Visibility: public -/
-def hardware.boot_census.rule.tally.Tally.green
-  (self : hardware.boot_census.rule.tally.Tally) : Result Bool := do
-  ok (self.missing = 0#u8)
+  let d ←
+    core.option.Option.unwrap_or_default
+      hardware.boot_census.rule.Declared.Insts.CoreDefaultDefault f.acpi
+  let p ← hardware.boot_census.rule.battery f
+  let p1 ←
+    hardware.boot_census.rule.up_or f.ac_known
+      hardware.boot_census.rule.Seen.Missing
+      hardware.boot_census.rule.Why.AdapterUnread
+  let p2 ←
+    hardware.boot_census.rule.acpi_row f hardware.boot_census.rule.Class.Ac
+      d.ac p1
+  let p3 ←
+    hardware.boot_census.rule.up_or f.lid_known
+      hardware.boot_census.rule.Seen.Missing
+      hardware.boot_census.rule.Why.LidUnread
+  let p4 ←
+    hardware.boot_census.rule.acpi_row f hardware.boot_census.rule.Class.Lid
+      d.lid p3
+  let p5 ← hardware.boot_census.rule.thermal f.acpi
+  let p6 ←
+    hardware.boot_census.rule.from_table
+      hardware.boot_census.rule.Class.Keyboard f.keyboard
+      hardware.boot_census.rule.Why.NoKeyboard
+  let p7 ←
+    hardware.boot_census.rule.from_table
+      hardware.boot_census.rule.Class.Pointer f.pointer
+      hardware.boot_census.rule.Why.NoPointer
+  let p8 ←
+    hardware.boot_census.rule.from_table
+      hardware.boot_census.rule.Class.Display f.display
+      hardware.boot_census.rule.Why.NoDisplay
+  let p9 ← hardware.boot_census.rule.display f.boot_framebuffer p8
+  let p10 ←
+    hardware.boot_census.rule.from_table
+      hardware.boot_census.rule.Class.Storage f.storage
+      hardware.boot_census.rule.Why.NoStorage
+  let p11 ←
+    hardware.boot_census.rule.from_table
+      hardware.boot_census.rule.Class.Network f.network
+      hardware.boot_census.rule.Why.NoNetwork
+  let p12 ←
+    hardware.boot_census.rule.from_table hardware.boot_census.rule.Class.Usb
+      f.usb hardware.boot_census.rule.Why.NoUsb
+  let p13 ←
+    hardware.boot_census.rule.from_table hardware.boot_census.rule.Class.Audio
+      f.audio hardware.boot_census.rule.Why.NoAudio
+  let a ←
+    core.array.Array.map
+      hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionWhyRow
+      (Array.make 11#usize [ p, p2, p4, p5, p6, p7, p9, p10, p11, p12, p13 ])
+      ()
+  let a1 ←
+    core.array.Array.map
+      hardware.boot_census.rule.census.closure_1.Insts.CoreOpsFunctionFnMutTuplePairRowOptionWhyOptionWhy
+      (Array.make 11#usize [ p, p2, p4, p5, p6, p7, p9, p10, p11, p12, p13 ])
+      ()
+  ok { rows := a, why := a1 }
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::{impl core::clone::Clone for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::Tally}::clone]:
     Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule_tally.rs', lines 22:9-22:14
@@ -1062,5 +1368,12 @@ def hardware.boot_census.rule.tally.Tally.of
   let t ←
     hardware.boot_census.rule.tally.Tally.Insts.CoreDefaultDefault.default
   hardware.boot_census.rule.tally.Tally.of_loop rows t 0#usize
+
+/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::{nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::Tally}::green]:
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule_tally.rs', lines 46:4-48:5
+    Visibility: public -/
+def hardware.boot_census.rule.tally.Tally.green
+  (self : hardware.boot_census.rule.tally.Tally) : Result Bool := do
+  ok (self.missing = 0#u8)
 
 end nonos_m_hardware_boot_census_rule

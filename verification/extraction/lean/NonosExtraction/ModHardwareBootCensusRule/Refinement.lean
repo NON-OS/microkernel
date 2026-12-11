@@ -24,7 +24,7 @@ theorem hardware_boot_census_rule_Class_Insts_CoreCloneClone_clone_never_fails (
   | no_sorry (unfold hardware.boot_census.rule.Class.Insts.CoreCloneClone.clone; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.boot_census.rule.Class.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.boot_census.rule.Class.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionSharedStrRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionSharedStrRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.boot_census.rule.Class.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionWhyRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionWhyRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `eq` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -40,7 +40,7 @@ theorem hardware_boot_census_rule_Class_Insts_CoreCmpPartialEqClass_eq_never_fai
   | no_sorry (unfold hardware.boot_census.rule.Class.Insts.CoreCmpPartialEqClass.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.boot_census.rule.Class.Insts.CoreCmpPartialEqClass.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.boot_census.rule.Class.Insts.CoreCmpPartialEqClass.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionSharedStrRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionSharedStrRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.boot_census.rule.Class.Insts.CoreCmpPartialEqClass.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionWhyRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionWhyRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -56,7 +56,7 @@ theorem hardware_boot_census_rule_Class_Insts_CoreCmpEq_assert_fields_are_eq_nev
   | no_sorry (unfold hardware.boot_census.rule.Class.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.boot_census.rule.Class.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.boot_census.rule.Class.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionSharedStrRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionSharedStrRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.boot_census.rule.Class.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionWhyRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionWhyRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `clone` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -72,7 +72,7 @@ theorem hardware_boot_census_rule_Seen_Insts_CoreCloneClone_clone_never_fails (s
   | no_sorry (unfold hardware.boot_census.rule.Seen.Insts.CoreCloneClone.clone; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.boot_census.rule.Seen.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.boot_census.rule.Seen.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionSharedStrRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionSharedStrRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.boot_census.rule.Seen.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionWhyRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionWhyRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `eq` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -88,7 +88,7 @@ theorem hardware_boot_census_rule_Seen_Insts_CoreCmpPartialEqSeen_eq_never_fails
   | no_sorry (unfold hardware.boot_census.rule.Seen.Insts.CoreCmpPartialEqSeen.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.boot_census.rule.Seen.Insts.CoreCmpPartialEqSeen.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.boot_census.rule.Seen.Insts.CoreCmpPartialEqSeen.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionSharedStrRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionSharedStrRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.boot_census.rule.Seen.Insts.CoreCmpPartialEqSeen.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionWhyRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionWhyRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -104,7 +104,7 @@ theorem hardware_boot_census_rule_Seen_Insts_CoreCmpEq_assert_fields_are_eq_neve
   | no_sorry (unfold hardware.boot_census.rule.Seen.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.boot_census.rule.Seen.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.boot_census.rule.Seen.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionSharedStrRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionSharedStrRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.boot_census.rule.Seen.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionWhyRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionWhyRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `clone` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -120,7 +120,7 @@ theorem hardware_boot_census_rule_Row_Insts_CoreCloneClone_clone_never_fails (se
   | no_sorry (unfold hardware.boot_census.rule.Row.Insts.CoreCloneClone.clone; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.boot_census.rule.Row.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.boot_census.rule.Row.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionSharedStrRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionSharedStrRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.boot_census.rule.Row.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionWhyRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionWhyRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `eq` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -136,7 +136,7 @@ theorem hardware_boot_census_rule_Row_Insts_CoreCmpPartialEqRow_eq_never_fails (
   | no_sorry (unfold hardware.boot_census.rule.Row.Insts.CoreCmpPartialEqRow.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.boot_census.rule.Row.Insts.CoreCmpPartialEqRow.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.boot_census.rule.Row.Insts.CoreCmpPartialEqRow.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionSharedStrRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionSharedStrRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.boot_census.rule.Row.Insts.CoreCmpPartialEqRow.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionWhyRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionWhyRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -152,7 +152,7 @@ theorem hardware_boot_census_rule_Row_Insts_CoreCmpEq_assert_fields_are_eq_never
   | no_sorry (unfold hardware.boot_census.rule.Row.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.boot_census.rule.Row.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.boot_census.rule.Row.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionSharedStrRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionSharedStrRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.boot_census.rule.Row.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionWhyRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionWhyRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `clone` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -168,7 +168,7 @@ theorem hardware_boot_census_rule_Census_Insts_CoreCloneClone_clone_never_fails 
   | no_sorry (unfold hardware.boot_census.rule.Census.Insts.CoreCloneClone.clone; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.boot_census.rule.Census.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.boot_census.rule.Census.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionSharedStrRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionSharedStrRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.boot_census.rule.Census.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionWhyRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionWhyRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `clone` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -184,7 +184,7 @@ theorem hardware_boot_census_rule_Battery_Insts_CoreCloneClone_clone_never_fails
   | no_sorry (unfold hardware.boot_census.rule.Battery.Insts.CoreCloneClone.clone; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.boot_census.rule.Battery.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.boot_census.rule.Battery.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionSharedStrRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionSharedStrRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.boot_census.rule.Battery.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionWhyRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionWhyRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `default` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -200,7 +200,7 @@ theorem hardware_boot_census_rule_Battery_Insts_CoreDefaultDefault_default_never
   | no_sorry (unfold hardware.boot_census.rule.Battery.Insts.CoreDefaultDefault.default; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.boot_census.rule.Battery.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.boot_census.rule.Battery.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionSharedStrRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionSharedStrRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.boot_census.rule.Battery.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionWhyRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionWhyRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `eq` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -216,7 +216,7 @@ theorem hardware_boot_census_rule_Battery_Insts_CoreCmpPartialEqBattery_eq_never
   | no_sorry (unfold hardware.boot_census.rule.Battery.Insts.CoreCmpPartialEqBattery.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.boot_census.rule.Battery.Insts.CoreCmpPartialEqBattery.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.boot_census.rule.Battery.Insts.CoreCmpPartialEqBattery.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionSharedStrRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionSharedStrRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.boot_census.rule.Battery.Insts.CoreCmpPartialEqBattery.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionWhyRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionWhyRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -232,7 +232,7 @@ theorem hardware_boot_census_rule_Battery_Insts_CoreCmpEq_assert_fields_are_eq_n
   | no_sorry (unfold hardware.boot_census.rule.Battery.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.boot_census.rule.Battery.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.boot_census.rule.Battery.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionSharedStrRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionSharedStrRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.boot_census.rule.Battery.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionWhyRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionWhyRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `clone` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -248,7 +248,7 @@ theorem hardware_boot_census_rule_Count_Insts_CoreCloneClone_clone_never_fails (
   | no_sorry (unfold hardware.boot_census.rule.Count.Insts.CoreCloneClone.clone; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.boot_census.rule.Count.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.boot_census.rule.Count.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionSharedStrRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionSharedStrRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.boot_census.rule.Count.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionWhyRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionWhyRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `default` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -264,7 +264,7 @@ theorem hardware_boot_census_rule_Count_Insts_CoreDefaultDefault_default_never_f
   | no_sorry (unfold hardware.boot_census.rule.Count.Insts.CoreDefaultDefault.default; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.boot_census.rule.Count.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.boot_census.rule.Count.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionSharedStrRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionSharedStrRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.boot_census.rule.Count.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionWhyRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionWhyRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `clone` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -280,7 +280,7 @@ theorem hardware_boot_census_rule_Declared_Insts_CoreCloneClone_clone_never_fail
   | no_sorry (unfold hardware.boot_census.rule.Declared.Insts.CoreCloneClone.clone; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.boot_census.rule.Declared.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.boot_census.rule.Declared.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionSharedStrRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionSharedStrRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.boot_census.rule.Declared.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionWhyRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionWhyRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `eq` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -296,7 +296,7 @@ theorem hardware_boot_census_rule_Declared_Insts_CoreCmpPartialEqDeclared_eq_nev
   | no_sorry (unfold hardware.boot_census.rule.Declared.Insts.CoreCmpPartialEqDeclared.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.boot_census.rule.Declared.Insts.CoreCmpPartialEqDeclared.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.boot_census.rule.Declared.Insts.CoreCmpPartialEqDeclared.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionSharedStrRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionSharedStrRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.boot_census.rule.Declared.Insts.CoreCmpPartialEqDeclared.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionWhyRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionWhyRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -312,7 +312,7 @@ theorem hardware_boot_census_rule_Declared_Insts_CoreCmpEq_assert_fields_are_eq_
   | no_sorry (unfold hardware.boot_census.rule.Declared.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.boot_census.rule.Declared.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.boot_census.rule.Declared.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionSharedStrRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionSharedStrRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.boot_census.rule.Declared.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionWhyRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionWhyRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `clone` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -328,7 +328,7 @@ theorem hardware_boot_census_rule_Facts_Insts_CoreCloneClone_clone_never_fails (
   | no_sorry (unfold hardware.boot_census.rule.Facts.Insts.CoreCloneClone.clone; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.boot_census.rule.Facts.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.boot_census.rule.Facts.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionSharedStrRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionSharedStrRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.boot_census.rule.Facts.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnMutTuplePairRowOptionWhyRow.call_mut, hardware.boot_census.rule.census.closure.Insts.CoreOpsFunctionFnOnceTuplePairRowOptionWhyRow.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 #print axioms NonosExtraction.ModHardwareBootCensusRuleRefinement.hardware_boot_census_rule_Class_Insts_CoreCloneClone_clone_never_fails
 #print axioms NonosExtraction.ModHardwareBootCensusRuleRefinement.hardware_boot_census_rule_Class_Insts_CoreCmpPartialEqClass_eq_never_fails

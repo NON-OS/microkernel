@@ -24,7 +24,7 @@ every entry in it, in the same order.
   pointer, an atomic or a mutable global. These stay holes. Each is part of
   the trusted base, listed here so that no claim leans on it unawares.
 
-Totals: 21 trusted and stated, 7 awaiting Aeneas support, none awaiting a
+Totals: 21 trusted and stated, 2 awaiting Aeneas support, none awaiting a
 subsystem rewrite. `program_this_cpu` and `setup_star` appear twice because two
 modules include them.
 
@@ -58,7 +58,13 @@ of an array of enums does not translate, so `RamBufferBackend` reads an
 entry through `at`, which returns a copy; a `break` out of a loop that
 pushes does not join, so `get_recent` stops with a flag. A loop that holds
 a reference returned by an external `&mut` method has no fixed point, so
-`table_measure::digest` hashes in a function of its own, `feed`.
+`table_measure::digest` hashes in a function of its own, `feed`. A match
+on a `&'static str` does not translate, so the boot census rule keeps no
+text: the reason of a row is a `Why` code, and the reason of the device table
+stays in its `Count` for `why_text` to print. Inside `census` the
+branches of the state of the battery, the thermal row and the display row did
+not join (`Interp.ml`, line 609), so each is a function of its own:
+`charge`, `thermal`, `display`.
 
 ## Not extracted
 
@@ -71,6 +77,9 @@ translate that no module includes.
 | `capabilities::types::Capability::all` | `src/capabilities/types/table.rs` | borrow of a constant slice; `bits_to_caps` walks the 64 bits through `from_bit`, so no module reaches it |
 | `drivers::pci::types::class_display::class_name` | `src/drivers/pci/types/class_display.rs:29` | string; display only, the extracted `ClassCode` carries the class code it names |
 | `drivers::pci::types::device_display` `PciDevice` Display `fmt` | `src/drivers/pci/types/device_display.rs:26` | fmt; display only, outside `device.rs` |
+| `hardware::boot_census::rule_words::class_name` | `src/hardware/boot_census/rule_words.rs:23` | string; display only, the census row carries its `Class` |
+| `hardware::boot_census::rule_words::seen_word` | `src/hardware/boot_census/rule_words.rs:39` | string; display only, the census row carries its `Seen` |
+| `hardware::boot_census::rule_words::why_text` | `src/hardware/boot_census/rule_words.rs:50` | string; display only, the census carries each row `Why` |
 
 A display-only function holds the text for a code an extracted type
 carries, in a file of its own that no module includes, so the extracted
@@ -92,11 +101,6 @@ the match it replaced by a host test in the proofs crate that mounts it.
 | `arch.x86_64.syscall.manager.program.program_this_cpu` | `src/arch/x86_64/syscall/manager/program.rs:24` | asm, static | trusted, stated |
 | `arch.x86_64.syscall.msr_star.setup_star` | `src/arch/x86_64/syscall/msr_star.rs:39` | asm, static | trusted, stated |
 | `capabilities.token.signing_key.set_signing_key` | `src/capabilities/token/signing_key.rs:21` | static | trusted, stated |
-| `hardware.boot_census.rule.Class.name` | `src/hardware/boot_census/rule.rs:54` | string | Aeneas support |
-| `hardware.boot_census.rule.Seen.word` | `src/hardware/boot_census/rule.rs:80` | string | Aeneas support |
-| `hardware.boot_census.rule.battery` | `src/hardware/boot_census/rule.rs:192` | string | Aeneas support |
-| `hardware.boot_census.rule.census` | `src/hardware/boot_census/rule.rs:215` | string | Aeneas support |
-| `hardware.boot_census.rule.census.closure_1` | `src/hardware/boot_census/rule.rs:215` | closure, string | Aeneas support |
 | `hardware.broker.acpi.cpu_store.thermal_limit.set` | `src/hardware/broker/acpi/thermal_limit.rs:33` | static, atomic | trusted, stated |
 | `interrupts.timer.hooks.clear_tick_hook` | `src/interrupts/timer/hooks.rs:33` | static | trusted, stated |
 | `interrupts.timer.hooks.invoke_hook` | `src/interrupts/timer/hooks.rs:39` | fn pointer | trusted, stated |
