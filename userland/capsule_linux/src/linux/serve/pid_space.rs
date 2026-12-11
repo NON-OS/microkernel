@@ -21,7 +21,11 @@ use alloc::vec::Vec;
 use core::cell::RefCell;
 
 pub(super) struct Space(pub(super) RefCell<(Vec<(u32, u32)>, u32)>);
-/* SAFETY: eKisNonos <ekisanon@proton.me> - the single serve loop of only the personality touches it. */
+/* SAFETY: the capsule has one thread: _start (main.rs) runs linux::run into
+ * serve() loop and starts no thread of its own (mk_foreign_spawn starts
+ * guest processes, which trap into that loop and never run this code), so
+ * SPACE and its RefCell are only reached from that thread, one trap at a
+ * time. */
 unsafe impl Sync for Space {}
 pub(super) static SPACE: Space = Space(RefCell::new((Vec::new(), 0)));
 

@@ -34,7 +34,10 @@ const NAME_LEN: usize = 16;
 // Per thread in this family, so a name set on one thread is not another.
 // The personality answers one trap at a time on one thread, so a RefCell.
 struct Names(RefCell<BTreeMap<u32, [u8; NAME_LEN]>>);
-// SAFETY: eKisNonos <ekisanon@proton.me> - the single serve loop of only the personality touches it.
+// SAFETY: the capsule has one thread: _start (main.rs) runs linux::run into
+// serve() loop and starts no thread of its own (mk_foreign_spawn starts
+// guest processes, which trap into that loop and never run this code), so
+// NAMES and its RefCell are only reached from that thread, one trap at a time.
 unsafe impl Sync for Names {}
 static NAMES: Names = Names(RefCell::new(BTreeMap::new()));
 
