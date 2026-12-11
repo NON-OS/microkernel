@@ -19,10 +19,12 @@
 # is built from (userland/nonos_js/build.sh, v0.15.1), over the test262
 # commit that release pins, laid out for a packages drive.
 #
-#   userland/nonos_js/test262/build.sh OUT
+#   userland/nonos_js/test262/build.sh OUT [arch]
 #
-# OUT/bin/run-test262 is built with CC (default target/nonos_musl/nonos-cc;
-# the Linux baseline sets those of the host). OUT/drive is the tree of the drive:
+# OUT/bin/run-test262 is built with CC (default target/nonos_musl/nonos-cc,
+# or for aarch64 target/nonos_musl-aarch64/nonos-cc; the Linux baseline sets
+# the host compiler). Built by a nonos-cc it is held to tools/nonos-native-check: a
+# static PIE for arch, every trap in the C library. OUT/drive is the tree of the drive:
 # test262/harness and test262/test, and test262.conf as the release ships
 # it without its errorfile, so every failure is printed, never only the
 # ones the release did not expect. Pack it with tools/nonos-drive-pack.
@@ -38,7 +40,11 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
 OUT="$(mkdir -p "${1:?OUT}" && cd "$1" && pwd)"
-CC="${CC:-$ROOT/target/nonos_musl/nonos-cc}"
+ARCH="${2:-x86_64}"
+CC="${CC:-$ROOT/target/nonos_musl$([ "$ARCH" = x86_64 ] || echo "-$ARCH")/nonos-cc}"
+# Made absolute: the compile runs from the source directory, and make names
+# the compiler from the root of the tree.
+case "$CC" in /*) ;; */*) CC="$PWD/$CC" ;; esac
 V=0.15.1
 REL="https://github.com/quickjs-ng/quickjs/releases/download/v$V"
 TAG="https://raw.githubusercontent.com/quickjs-ng/quickjs/v$V"
@@ -65,8 +71,14 @@ SRC="$OUT/src"
 rm -rf "$SRC"; mkdir -p "$SRC" "$OUT/bin"
 unzip -q -o "$DL/quickjs-amalgam.zip" -d "$SRC"
 cp "$DL/run-test262.c" "$DL/cutils.h" "$DL/list.h" "$DL/quickjs-c-atomics.h" "$SRC/"
-(cd "$SRC" && $CC -O2 -D_GNU_SOURCE -DQJS_BUILD_LIBC -I. -o "$OUT/bin/run-test262" \
+rm -f "$OUT/bin/run-test262"
+(cd "$SRC" && $CC -O2 -D_GNU_SOURCE -DQJS_BUILD_LIBC -I. -o "$SRC/run-test262" \
 	run-test262.c quickjs-amalgam.c -lm -lpthread)
+# Native or not built: the runner reaches OUT/bin only past the check.
+case "$CC" in */nonos-cc)
+	bash "$ROOT/tools/nonos-native-check" program "$ARCH" "$SRC/run-test262" "$(dirname "$CC")" ;;
+esac
+mv "$SRC/run-test262" "$OUT/bin/run-test262"
 
 [ "${TEST262_DRIVE:-1}" = 0 ] && exit 0
 T262="$DL/test262"

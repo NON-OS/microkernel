@@ -19,6 +19,17 @@ userland/nonos_js/build.sh target/nonos_js                 # or target/nonos_js-
 names a directory that already holds them), applies `patches/`, and links
 `$OUT/bin/js`: a static PIE whose only relocations are relative.
 
+Before it strips the program, `build.sh` holds `$OUT/js.full`, the program
+with its symbols, to `tools/nonos-native-check program`: a static PIE for
+the machine, no loader, only `R_X86_64_RELATIVE` or `R_AARCH64_RELATIVE`
+relocations, and every trap into the kernel (`syscall` on x86_64, `svc` on
+aarch64, read with `llvm-objdump`) in a function of the NONOS C library. A
+program that fails it is not built. `test/check-native.sh [out [arch]]`
+checks the same again, that `bin/js` is `js.full` stripped, the test262
+runner built for that machine, and that a C file which traps by itself is
+refused. Nothing is run, so it is the same check for both machines; the
+build machine runs no aarch64 program.
+
 ## What maps, and onto what
 
 | Module | On NONOS |
@@ -64,7 +75,7 @@ any locally built program is: it starts under a LocalSign vouch.
 
 ## test262
 
-`test262/build.sh OUT` builds the test262 runner of QuickJS-ng, `run-test262` from the same
+`test262/build.sh OUT [arch]` builds the test262 runner of QuickJS-ng, `run-test262` from the same
 v0.15.1 release, against the NONOS C library (`CC` gives the host for the Linux baseline), and
 lays out the test262 commit that release pins as a packages drive tree in `OUT/drive`: 53463
 test files, 234 MB, more than the store carries. Every download is held to its sha256, and the

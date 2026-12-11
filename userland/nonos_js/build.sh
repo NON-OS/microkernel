@@ -5,25 +5,26 @@
 # embeds (userland/nonos_qjs) is the same release, built there without a C
 # library; this is the command a terminal or an agent runs scripts with.
 #
-#   userland/nonos_js/build.sh [out-dir [arch]]  (default target/nonos_js, x86_64)
-#
+#   userland/nonos_js/build.sh [out-dir [arch]]
+# arch is x86_64 (the default, out-dir target/nonos_js) or aarch64
+# (target/nonos_js-aarch64).
 # It needs userland/nonos_musl/build.sh to have run for the same arch
 # (target/nonos_musl, or target/nonos_musl-<arch> past x86_64), or NONOS_CC
 # naming its nonos-cc. QJS_DIR names a directory already holding the pinned
 # files instead of fetching them.
-# Output: $OUT/bin/js.
+# Output: $OUT/bin/js, stripped, and $OUT/js.full, the same with its symbols.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-OUT="${1:-$ROOT/target/nonos_js}"
 ARCH="${2:-x86_64}"
 case "$ARCH" in
-	x86_64) MUSL_DIR=nonos_musl ;;
-	aarch64) MUSL_DIR=nonos_musl-aarch64 ;;
+	x86_64) SUFFIX="" ;;
+	aarch64) SUFFIX="-aarch64" ;;
 	*) echo "build.sh: no port for $ARCH (x86_64, aarch64)" >&2; exit 2 ;;
 esac
-CC_NONOS="${NONOS_CC:-$ROOT/target/$MUSL_DIR/nonos-cc}"
+OUT="${1:-$ROOT/target/nonos_js$SUFFIX}"
+CC_NONOS="${NONOS_CC:-$ROOT/target/nonos_musl$SUFFIX/nonos-cc}"
 # Both made absolute: the compile runs from the source directory.
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
@@ -65,7 +66,11 @@ for p in "$HERE"/patches/*.patch; do
 done
 # QJS_BUILD_LIBC brings in the std and os modules the amalgam carries.
 cd "$SRC"
-"$CC_NONOS" -O2 -D_GNU_SOURCE -D__NONOS__ -DQJS_BUILD_LIBC -I. -o "$OUT/bin/js" \
+"$CC_NONOS" -O2 -D_GNU_SOURCE -D__NONOS__ -DQJS_BUILD_LIBC -I. -o "$OUT/js.full" \
 	quickjs-amalgam.c qjs.c gen/repl.c gen/standalone.c
-llvm-strip "$OUT/bin/js"
+# Native or not built: a static PIE for $ARCH with only relative relocations,
+# every trap into the kernel (syscall, or svc on aarch64) in the C library.
+rm -f "$OUT/bin/js"
+bash "$ROOT/tools/nonos-native-check" program "$ARCH" "$OUT/js.full" "$(dirname "$CC_NONOS")"
+llvm-strip -o "$OUT/bin/js" "$OUT/js.full"
 echo "nonos_js: $OUT/bin/js ($ARCH)"

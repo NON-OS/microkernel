@@ -608,7 +608,7 @@ let
     test262 = pkgs.stdenv.mkDerivation {
       name = "nonos-upstream-test262";
       dontFixup = true;
-      src = src.paths [ "userland/nonos_musl" "userland/nonos_js/test262" ];
+      src = src.paths [ "userland/nonos_musl" "userland/nonos_js/test262" "tools/nonos-native-check" "tools/nonos_native_check" ];
       nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.gnumake pkgs.perl pkgs.gnupatch pkgs.unzip ];
       dontConfigure = true;
       buildPhase = ''
