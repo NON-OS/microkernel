@@ -23,6 +23,8 @@ use super::verdict::Verdict;
 /// How often the gates are asked again while the bond is read, and how far apart.
 pub const RECHECKS: u8 = 6;
 pub const RECHECK_MS: u64 = 5_000;
+/// How often while the wallet buys a work sale: three minutes of asking.
+pub const BUY_RECHECKS: u8 = 36;
 
 /// Which listing to ask about next, and whether it is the selection: the
 /// selection first, until its release and gates are known or its recheck is
@@ -37,9 +39,13 @@ pub fn next(listings: &[Listing], selected: Option<usize>, now_ms: u64) -> Optio
 }
 
 /// Ask the gates again in RECHECK_MS while only the bond is unread, at most
-/// RECHECKS times; never once the gates are settled either way.
+/// RECHECKS times, or while the wallet buys a work sale, at most
+/// BUY_RECHECKS times; never once the gates are settled either way.
 pub fn recheck(k: &mut Known, now: u64) {
-    let checking = k.readiness.is_some_and(|r| Verdict::of(&r) == Verdict::Checking);
-    k.recheck_at = (checking && k.rechecks < RECHECKS).then(|| now + RECHECK_MS);
+    let v = k.readiness.map(|r| Verdict::of(&r));
+    let buying = k.buying && v == Some(Verdict::ToBuy);
+    let checking = v == Some(Verdict::Checking) || buying;
+    let most = if k.buying { BUY_RECHECKS } else { RECHECKS };
+    k.recheck_at = (checking && k.rechecks < most).then(|| now + RECHECK_MS);
     k.rechecks += u8::from(k.recheck_at.is_some());
 }

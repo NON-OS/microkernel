@@ -17,20 +17,30 @@
 //! Which listings the wallet buys, and what the store says once it asked
 //! (B8, the plan, v1.4.40): an escrow listing whose price its publisher and
 //! payee both stand behind goes to the wallet by name, through the meter
-//! mailbox; the wallet reads the terms from the market itself.
+//! mailbox; the wallet reads the terms from the market itself. So does a
+//! work sale the market says this machine has not bought yet.
 
 use nonos_payment_proto::{Names, Ready};
 
 use super::asked::Asked;
 use super::listing::Listing;
-use super::price::{ESCROW, VOUCHER};
+use super::price::{ESCROW, VOUCHER, WORK};
+use super::verdict::Verdict;
 
 /// Whether Enter on `l` hands its purchase to the wallet: a trusted escrow
 /// price, or a trusted voucher price not installed yet, whose channel the
-/// wallet opens (v1.4.43).
+/// wallet opens (v1.4.43), or a trusted work sale not bought yet.
 pub fn by_wallet(l: &Listing) -> bool {
     let voucher = |mode| mode == VOUCHER && l.progress.uninstalled();
-    l.known.price.is_some_and(|p| p.trusted && (p.mode == ESCROW || voucher(p.mode)))
+    let work = |mode| mode == WORK && to_buy(l);
+    l.known
+        .price
+        .is_some_and(|p| p.trusted && (p.mode == ESCROW || voucher(p.mode) || work(p.mode)))
+}
+
+/// Whether the market says `l` is a work sale this machine has yet to buy.
+pub fn to_buy(l: &Listing) -> bool {
+    l.known.readiness.is_some_and(|r| Verdict::of(&r) == Verdict::ToBuy)
 }
 
 /// Whether a purchase of `l` becomes an order the store then follows.

@@ -62,6 +62,9 @@ pub struct Known {
     /// When to ask the gates again while the market reads the bond, and
     /// how many times it has been asked so (fill_order::RECHECKS at most).
     pub recheck_at: Option<u64>,
+    /// A work sale handed to the wallet: its gates are asked again until
+    /// the market reads the purchase (fill_order::BUY_RECHECKS at most).
+    pub buying: bool,
     pub rechecks: u8,
 }
 

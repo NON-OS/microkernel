@@ -22,7 +22,7 @@ use super::install::{ask, open, remove, Asked};
 use super::meter_call::funded;
 use super::next_step::{on_enter, Enter};
 use super::purchase::{names_of, post};
-use super::purchase_said::ordered;
+use super::purchase_said::{ordered, to_buy};
 use super::state::State;
 
 /// What Enter means for the selected listing, as far as it has got.
@@ -52,6 +52,10 @@ fn buy(state: &mut State) -> Asked {
     if asked == Asked::InWallet && state.current().is_some_and(ordered) {
         state.orders.posted = state.current().map(names_of);
         state.orders.order = None;
+    }
+    // A work sale: the gates are asked again now, then while the wallet buys.
+    if let Some(k) = state.current_mut().filter(|l| to_buy(l)).map(|l| &mut l.known) {
+        (k.buying, k.rechecks, k.recheck_at) = (asked == Asked::InWallet, 0, Some(0));
     }
     asked
 }

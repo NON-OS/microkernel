@@ -23,6 +23,8 @@ use alloc::vec::Vec;
 pub const FREE: u8 = 0;
 pub const VOUCHER: u8 = 1;
 pub const ESCROW: u8 = 2;
+/// Bought once, outright, on the work settlement, by the meter (SettleMode::Work).
+pub const WORK: u8 = 3;
 const WEI: u128 = 1_000_000_000_000_000_000;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -47,6 +49,7 @@ pub fn price_line(p: &Price) -> Vec<u8> {
     let how: &[u8] = match p.mode {
         VOUCHER => b", paid by voucher",
         ESCROW => b", bought through escrow",
+        WORK => b", bought once from the meter",
         _ => b"",
     };
     [&nox_amount(p.unit_price)[..], b" NOX per ", p.unit, how].concat()

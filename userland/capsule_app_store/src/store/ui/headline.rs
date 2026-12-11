@@ -38,7 +38,7 @@ pub(super) fn headline(state: &State, listing: &Listing, r: &Readiness) -> (Vec<
     let checking = listing.known.recheck_at.is_some();
     let hue = match v {
         Verdict::Ready => Tone::Ok,
-        Verdict::Installed => Tone::Accent,
+        Verdict::Installed | Verdict::ToBuy => Tone::Accent,
         Verdict::Checking if checking => Tone::Accent,
         Verdict::Checking | Verdict::Blocked => Tone::Danger,
     };

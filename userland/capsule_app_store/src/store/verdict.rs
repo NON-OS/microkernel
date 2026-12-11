@@ -34,6 +34,8 @@ pub enum Verdict {
     Installed,
     /// Every gate passes but the bond, which the market has not read yet.
     Checking,
+    /// A work sale every gate passes but this machine purchase of it.
+    ToBuy,
     Blocked,
 }
 
@@ -48,6 +50,7 @@ impl Verdict {
         match (only(PACKAGE_GATE), only(BOND_GATE)) {
             (true, _) => Verdict::Installed,
             (_, true) if r.bond == BondCode::Unread => Verdict::Checking,
+            (_, true) if r.bond == BondCode::NotBought => Verdict::ToBuy,
             _ => Verdict::Blocked,
         }
     }
@@ -58,6 +61,7 @@ impl Verdict {
             Verdict::Ready => b"Ready to install on this machine",
             Verdict::Installed => b"Already in this image, nothing to fetch",
             Verdict::Checking => b"Checking the seller's bond on chain",
+            Verdict::ToBuy => b"For sale: Enter buys it in the wallet, then it installs",
             Verdict::Blocked => b"This machine will not run it yet",
         }
     }
