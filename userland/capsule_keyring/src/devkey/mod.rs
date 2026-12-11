@@ -18,10 +18,16 @@
 
 mod audit;
 mod callers;
+mod consent;
 mod derive;
+mod flow;
 mod handle;
+mod handle_publish;
+mod pending;
 mod publish;
+mod release;
 mod serial;
+mod table;
 
 pub use handle::handle;
 pub use nonos_devkey::wire::OPS;

@@ -22,13 +22,20 @@
 //! | op | request body | reply body |
 //! |---|---|---|
 //! | 60 DEV_KEY | none | public key, 32 bytes |
-//! | 61 DEV_PUBLISH | proposal length u32, proposal | index length u32, sealed index |
+//! | 61 DEV_PUBLISH | proposal length u32, proposal | status EINPROGRESS: ticket u64 |
+//! | 62 DEV_PUBLISH_DONE | ticket u64 | EINPROGRESS: ticket; 0: index length u32, sealed index |
+//!
+//! The keyring asks the person on the kernel strip when a publish comes,
+//! and seals only once that ask is approved; the caller polls DONE.
 //!
 //! The serial of the index is the keyring own, never the caller.
 
 pub const OP_DEV_KEY: u16 = 60;
 pub const OP_DEV_PUBLISH: u16 = 61;
-pub const OPS: [u16; 2] = [OP_DEV_KEY, OP_DEV_PUBLISH];
+pub const OP_DEV_PUBLISH_DONE: u16 = 62;
+pub const OPS: [u16; 3] = [OP_DEV_KEY, OP_DEV_PUBLISH, OP_DEV_PUBLISH_DONE];
+/// The status of a reply whose ask still waits on the person.
+pub const EINPROGRESS: i32 = -115;
 
 pub const HDR_LEN: usize = 8;
 
@@ -50,7 +57,14 @@ pub fn parse_publish(payload: &[u8]) -> Option<(u32, &[u8])> {
     (rest.len() == len as usize).then_some((pid, rest))
 }
 
-/// The DEV_PUBLISH reply body for `index`, or None past a u32 length.
+/// The pid and the ticket of a DEV_PUBLISH_DONE request.
+pub fn parse_done(payload: &[u8]) -> Option<(u32, u64)> {
+    let (pid, rest) = pid_and_rest(payload)?;
+    let ticket: [u8; 8] = rest.try_into().ok()?;
+    Some((pid, u64::from_le_bytes(ticket)))
+}
+
+/// The sealed reply body for `index`, or None past a u32 length.
 pub fn put_index(index: &[u8]) -> Option<alloc::vec::Vec<u8>> {
     let len = u32::try_from(index.len()).ok()?;
     let mut out = alloc::vec::Vec::with_capacity(4 + index.len());

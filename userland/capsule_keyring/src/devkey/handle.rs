@@ -15,21 +15,25 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The two ops, framed as nonos_devkey says. A Terminal alone may ask. The
 //! module is built only with the dev-publish feature (main.rs), so a
-//! release keyring has no signing path and answers 60 and 61 as any op it
-//! does not know. A publish is refused after its proposal is checked and
-//! before anything is signed: it waits for the kernel to ask the person on
-//! its own strip (README, Developer key).
+//! release keyring has no signing path and answers 60, 61 and 62 as any op
+//! it does not know. A publish is sealed only once the kernel has asked the
+//! person on its own strip and they approved (handle_publish.rs).
 
 use alloc::vec::Vec;
 
-use nonos_devkey::wire::{parse_key, parse_publish, put_index, OP_DEV_KEY, OP_DEV_PUBLISH};
-use nonos_libc::mk_time_millis;
+use nonos_devkey::wire::{parse_done, parse_key, parse_publish, OP_DEV_KEY, OP_DEV_PUBLISH};
 
 use super::audit::line;
 use super::callers::terminal_of;
 use super::derive::{key_id, keypair};
-use super::publish::{publish, Why};
+use super::handle_publish::{ask, done, Who};
 use crate::protocol::{encode_response, Request, EACCES, EINVAL};
+
+enum Body<'a> {
+    Key,
+    Proposal(&'a [u8]),
+    Ticket(u64),
+}
 
 fn say(text: &str) {
     let _ = nonos_libc::slice::debug_held::debug_line_if_held(text.as_bytes());
@@ -40,10 +44,11 @@ pub fn handle(req: Request<'_>, sender: u32) -> Vec<u8> {
         return encode_response(req.seq, EACCES, &[]);
     };
     let parsed = match req.op {
-        OP_DEV_KEY => parse_key(req.payload).map(|pid| (pid, &[][..])),
-        _ => parse_publish(req.payload),
+        OP_DEV_KEY => parse_key(req.payload).map(|pid| (pid, Body::Key)),
+        OP_DEV_PUBLISH => parse_publish(req.payload).map(|(pid, p)| (pid, Body::Proposal(p))),
+        _ => parse_done(req.payload).map(|(pid, t)| (pid, Body::Ticket(t))),
     };
-    let Some((pid, proposal)) = parsed else {
+    let Some((pid, body)) = parsed else {
         return encode_response(req.seq, EINVAL, &[]);
     };
     if crate::server::resolve_caller(pid, sender).is_none() {
@@ -55,24 +60,13 @@ pub fn handle(req: Request<'_>, sender: u32) -> Vec<u8> {
     let key = keypair(&root);
     crate::wipe::wipe(&mut root);
     let id = key_id(&key.public);
-    match req.op {
-        OP_DEV_KEY => {
+    let who = Who { id, name, pid: sender };
+    match body {
+        Body::Key => {
             say(&line(&id, None, name, sender, "public key given"));
             encode_response(req.seq, 0, &key.public)
         }
-        OP_DEV_PUBLISH => {
-            let at = mk_time_millis().max(0) as u64;
-            let (asked, result) = publish(proposal, &key, super::serial::take(at), at, |_| false);
-            let what = asked.as_ref().map(|a| (a.app.as_str(), a.release.as_str(), &a.digest));
-            let (status, said) = match &result {
-                Ok(_) => (0, "sealed"),
-                Err(Why::Consent) => (EACCES, "refused: waits for the kernel consent"),
-                Err(Why::Listing(_)) => (EINVAL, "refused: not a listing of this key"),
-            };
-            say(&line(&id, what, name, sender, said));
-            let body = result.ok().and_then(|blob| put_index(&blob)).unwrap_or_default();
-            encode_response(req.seq, status, &body)
-        }
-        _ => encode_response(req.seq, EINVAL, &[]),
+        Body::Proposal(proposal) => ask(req.seq, &key, &who, proposal),
+        Body::Ticket(ticket) => done(req.seq, &key, &who, ticket),
     }
 }

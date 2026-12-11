@@ -19,9 +19,10 @@
 use devkey_proofs::audit::line;
 use devkey_proofs::callers::{terminal_of, TERMINALS};
 use devkey_proofs::serial::next;
-use nonos_devkey::wire::{OPS, OP_DEV_KEY, OP_DEV_PUBLISH};
+use nonos_devkey::wire::{OPS, OP_DEV_KEY, OP_DEV_PUBLISH, OP_DEV_PUBLISH_DONE};
 
 const HANDLE: &str = include_str!("../../capsule_keyring/src/devkey/handle.rs");
+const ASKED: &str = include_str!("../../capsule_keyring/src/devkey/handle_publish.rs");
 const DISPATCH: &str = include_str!("../../capsule_keyring/src/server/dispatch.rs");
 const ALL: &str = include_str!("../../capsule_keyring/src/protocol/ops.rs");
 const CARGO: &str = include_str!("../../capsule_keyring/Cargo.toml");
@@ -56,11 +57,12 @@ fn only_a_terminal_may_ask() {
 
 #[test]
 fn the_ops_are_their_own_and_routed_before_the_key_store() {
-    assert_eq!((OP_DEV_KEY, OP_DEV_PUBLISH), (60, 61));
-    assert_eq!(OPS, [60, 61]);
+    assert_eq!((OP_DEV_KEY, OP_DEV_PUBLISH, OP_DEV_PUBLISH_DONE), (60, 61, 62));
+    assert_eq!(OPS, [60, 61, 62]);
     assert!(
         ALL.contains("nonos_devkey::wire::OP_DEV_KEY,")
             && ALL.contains("nonos_devkey::wire::OP_DEV_PUBLISH,")
+            && ALL.contains("nonos_devkey::wire::OP_DEV_PUBLISH_DONE,")
     );
     assert!(at(DISPATCH, "crate::devkey::OPS.contains") < at(DISPATCH, "key_gate::allowed"));
     assert!(at(DISPATCH, "gitcred_may_ask") < at(DISPATCH, "crate::devkey::OPS.contains"));
@@ -77,7 +79,7 @@ fn the_caller_and_the_build_are_checked_before_the_root_is_touched() {
 #[test]
 fn a_release_build_has_no_signing_path() {
     let feature =
-        "dev-publish = [\"dep:nonos_ed25519\", \"dep:nonos_dev_listing\", \"dep:blake3\"]";
+        "dev-publish = [\"dep:nonos_ed25519\", \"dep:nonos_dev_listing\", \"dep:blake3\", \"dep:spin\"]";
     assert!(CARGO.contains(feature), "the key code is only linked with the feature");
     assert!(!CARGO.contains("default ="), "no default feature turns it on");
     assert!(MK.contains("CAPSULE_DEV_CARGO_FEATURES := dev-publish"));
@@ -90,14 +92,8 @@ fn a_release_build_has_no_signing_path() {
     );
     assert!(
         DISPATCH.contains("_ => encode_response(req.seq, EINVAL, &[]),"),
-        "60 and 61 as unknown ops"
+        "60, 61 and 62 as unknown ops"
     );
-}
-
-#[test]
-fn a_publish_waits_for_the_kernel_consent_and_signs_nothing() {
-    assert!(HANDLE.contains("publish(proposal, &key, super::serial::take(at), at, |_| false)"));
-    assert!(!HANDLE.contains("mk_workbench_of"), "no consent but the kernel strip one");
 }
 
 #[test]
@@ -118,5 +114,5 @@ fn each_publish_gets_a_serial_past_the_last() {
     assert_eq!(next(1_000, 1_000), 1_001, "the same millisecond");
     assert_eq!(next(5_000, 1_000), 5_001, "a clock that stepped back");
     assert_eq!(next(u64::MAX, 1), u64::MAX, "no wrap to a smaller one");
-    assert!(HANDLE.contains("super::serial::take(at)"), "the serial is the keyring own");
+    assert!(ASKED.contains("super::serial::take(at)"), "the serial is the keyring own");
 }

@@ -24,7 +24,13 @@ pub mod audit;
 pub mod callers;
 #[path = "../../capsule_keyring/src/devkey/derive.rs"]
 pub mod derive;
+#[path = "../../capsule_keyring/src/devkey/flow.rs"]
+pub mod flow;
+#[path = "../../capsule_keyring/src/devkey/pending.rs"]
+pub mod pending;
 #[path = "../../capsule_keyring/src/devkey/publish.rs"]
 pub mod publish;
+#[path = "../../capsule_keyring/src/devkey/release.rs"]
+pub mod release;
 #[path = "../../capsule_keyring/src/devkey/serial.rs"]
 pub mod serial;

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Stepping a job's work by one bounded slice, or ending it on Ctrl+C.
+//! Stepping the work of a job by one bounded slice, or ending it on Ctrl+C.
 
 use crate::command::builtin::ping::emit_probe;
 use crate::command::output::Output;
@@ -22,7 +22,7 @@ use crate::command::output::Output;
 use super::JobWork;
 use crate::jobs::table::{JobProgress, JobRecord};
 
-// Step a job's work by one bounded slice. A cancelled job is finished
+// Step the work of a job by one bounded slice. A cancelled job is finished
 // unconditionally, regardless of variant: the terminal reports it as
 // interrupted rather than letting the underlying poll run to completion.
 pub fn step(job: &mut JobRecord, out: &mut Output<'_>, held: bool) -> JobProgress {
@@ -37,6 +37,10 @@ pub fn step(job: &mut JobRecord, out: &mut Output<'_>, held: bool) -> JobProgres
                 out,
                 leave_modes,
             );
+        }
+        if let JobWork::Publish(p) = &job.work {
+            p.stopped(out);
+            return JobProgress::Done(super::super::box_wait::STOPPED);
         }
         out.writeln(b"interrupted");
         return JobProgress::Done(super::super::box_wait::STOPPED);
@@ -64,6 +68,7 @@ pub fn step(job: &mut JobRecord, out: &mut Output<'_>, held: bool) -> JobProgres
         JobWork::Http(job) => job.step_once(out),
         JobWork::GitClone(job) => job.step_once(out),
         JobWork::Pkg(job) => job.step_once(out),
+        JobWork::Publish(job) => job.step_once(out),
         JobWork::PipelineStages(_) => JobProgress::Running,
     }
 }

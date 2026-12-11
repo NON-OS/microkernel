@@ -20,7 +20,6 @@
 use super::confirm::confirm;
 use super::grant::grant;
 use super::new::new;
-use super::publish::publish;
 use crate::command::output::Output;
 use crate::term::state::State;
 
@@ -32,12 +31,11 @@ pub fn run(state: &mut State, args: &[&[u8]]) -> bool {
         Some([b"dev", b"new"]) => new(state, &args[3..]),
         Some([b"dev", b"grant"]) => grant(state, &args[3..]),
         Some([b"dev", b"confirm"]) => confirm(state, &args[3..]),
-        Some([b"dev", b"publish"]) => publish(state, &args[3..]),
-        /* A build and a run are jobs (jobs/dev_build.rs, dev_run.rs); here only when the
-         * line is more than the command, as in a pipe. */
-        Some([b"dev", b"build" | b"run"]) => {
+        /* A build, a run and a publish are jobs (jobs/classify_builtin.rs);
+         * here only when the line is more than the command, as in a pipe. */
+        Some([b"dev", b"build" | b"run" | b"publish"]) => {
             Output::new(&mut state.scrollback)
-                .writeln(b"nonos dev: build and run each take a line of their own");
+                .writeln(b"nonos dev: build, run and publish each take a line of their own");
             false
         }
         _ => {

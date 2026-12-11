@@ -15,27 +15,30 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! `nonos dev publish NAME [DESCRIPTION]` lists what `nonos dev build` made
 //! in the Agora, under Community, as built on this machine: the Terminal
-//! makes the proposal (nonos_dev_listing), the keyring seals it with the
-//! developer key once the person says yes (devkey.rs), and the market keeps
-//! it (OP_PUBLISH_LOCAL). The listing waits in the Marketplace window until
-//! the person approves the key there.
+//! makes the proposal (nonos_dev_listing) and the keyring asks the person on
+//! the kernel strip (devkey.rs); the wait for that answer is a job
+//! (publish_job.rs), which hands the sealed index to the market. The listing
+//! waits in the Marketplace window until the person approves the key there.
 
 use alloc::format;
 use alloc::string::String;
 
-use nonos_dev_listing::{key_id, proposal, Built, APP_PREFIX};
-use nonos_market_proto::OP_PUBLISH_LOCAL;
+use nonos_dev_listing::{proposal, Built};
+use nonos_devkey::Answer;
 
-use super::super::market::call as market;
+use super::publish_job::{listed, PublishJob};
 use crate::command::output::Output;
 use crate::term::state::State;
 
-fn say(state: &mut State, line: &str) -> bool {
+fn say<T>(state: &mut State, line: &str) -> Option<T> {
     Output::new(&mut state.scrollback).writeln(line.as_bytes());
-    false
+    state.last_status = 1;
+    None
 }
 
-pub(super) fn publish(state: &mut State, args: &[&[u8]]) -> bool {
+/// The wait for the person, once the keyring has asked them; None when the
+/// line said why not.
+pub fn prepare(state: &mut State, args: &[&[u8]]) -> Option<PublishJob> {
     let Some((name, rest)) = args.split_first() else {
         return say(state, "usage: nonos dev publish NAME [DESCRIPTION]");
     };
@@ -70,29 +73,23 @@ pub(super) fn publish(state: &mut State, args: &[&[u8]]) -> bool {
             )
         }
     };
-    let index = match super::devkey::seal(&proposal(&built, key)) {
-        Ok(blob) => blob,
-        Err(-13) => {
-            return say(
-                state,
-                &format!("nonos dev publish: not approved; nothing of {name} was signed"),
-            )
+    let ticket = match super::devkey::ask(&proposal(&built, key)) {
+        Ok(Answer::Pending(ticket)) => ticket,
+        Ok(Answer::Sealed(index)) => {
+            state.last_status = listed(&mut Output::new(&mut state.scrollback), name, &key, &index);
+            return None;
+        }
+        Err(-16) => {
+            return say(state, "nonos dev publish: four publishes wait already; try shortly")
+        }
+        Err(-19) => {
+            return say(state, "nonos dev publish: no screen strip to ask on; nothing signed")
         }
         Err(_) => return say(state, "nonos dev publish: the keyring refused the listing"),
     };
-    match market(OP_PUBLISH_LOCAL, &index) {
-        Ok(_) => {
-            let id: String = key_id(&key)[..8].iter().map(|b| format!("{b:02x}")).collect();
-            let line = format!(
-                "published {APP_PREFIX}{name} under Community, key {id}...; \
-                 approve the key in the Marketplace window to install it"
-            );
-            say(state, &line);
-            true
-        }
-        Err(why) => {
-            why.say(&mut Output::new(&mut state.scrollback), "the market keeps no such listing");
-            false
-        }
-    }
+    let line = format!(
+        "nonos dev publish: approve on the screen strip: Publish {name} to the Agora (Ctrl+C stops)"
+    );
+    Output::new(&mut state.scrollback).writeln(line.as_bytes());
+    Some(PublishJob::new(name, key, ticket))
 }

@@ -16,9 +16,12 @@
 //! The developer key frames, both ways: what a Terminal sends is what the
 //! keyring parses, and each reply reads back or is refused whole.
 
-use nonos_devkey::client::{key, key_request, publish_request, published, EINVAL};
+use nonos_devkey::client::{
+    answer, done_request, key, key_request, publish_request, Answer, EINVAL,
+};
 use nonos_devkey::wire::{
-    parse_key, parse_publish, put_index, HDR_LEN, OP_DEV_KEY, OP_DEV_PUBLISH,
+    parse_done, parse_key, parse_publish, put_index, EINPROGRESS, HDR_LEN, OP_DEV_KEY,
+    OP_DEV_PUBLISH, OP_DEV_PUBLISH_DONE,
 };
 
 fn op(frame: &[u8]) -> u16 {
@@ -66,13 +69,29 @@ fn the_key_reply_is_32_bytes_for_this_request() {
 }
 
 #[test]
-fn the_publish_reply_is_the_sealed_index_whole() {
+fn a_done_request_carries_exactly_its_ticket() {
+    let f = done_request(5, 77, 0x0102_0304_0506_0708);
+    assert_eq!(op(&f), OP_DEV_PUBLISH_DONE);
+    assert_eq!(parse_done(&f[HDR_LEN..]), Some((77, 0x0102_0304_0506_0708)));
+    let mut trailing = f[HDR_LEN..].to_vec();
+    trailing.push(0);
+    assert_eq!(parse_done(&trailing), None);
+    assert_eq!(parse_done(&f[HDR_LEN..f.len() - 1]), None, "a cut ticket");
+}
+
+#[test]
+fn an_answer_is_pending_with_its_ticket_or_the_sealed_index_whole() {
+    let pending = reply(4, EINPROGRESS, &7u64.to_le_bytes());
+    assert_eq!(answer(&pending, 4), Ok(Answer::Pending(7)));
+    assert_eq!(answer(&reply(4, EINPROGRESS, &[7; 7]), 4), Err(EINVAL), "a cut ticket");
+    assert_eq!(answer(&reply(3, EINPROGRESS, &7u64.to_le_bytes()), 4), Err(EINVAL), "another");
     let body = put_index(b"index").unwrap();
-    assert_eq!(published(&reply(4, 0, &body), 4), Ok(b"index".to_vec()));
+    assert_eq!(answer(&reply(4, 0, &body), 4), Ok(Answer::Sealed(b"index".to_vec())));
     let mut extra = body.clone();
     extra.push(0);
-    assert_eq!(published(&reply(4, 0, &extra), 4), Err(EINVAL));
-    assert_eq!(published(&reply(4, 0, &body[..6]), 4), Err(EINVAL));
-    assert_eq!(published(&reply(4, 0, &put_index(b"").unwrap()), 4), Err(EINVAL), "empty");
-    assert_eq!(published(&reply(4, 3, &body), 4), Err(EINVAL), "a positive status");
+    assert_eq!(answer(&reply(4, 0, &extra), 4), Err(EINVAL));
+    assert_eq!(answer(&reply(4, 0, &body[..6]), 4), Err(EINVAL));
+    assert_eq!(answer(&reply(4, 0, &put_index(b"").unwrap()), 4), Err(EINVAL), "empty");
+    assert_eq!(answer(&reply(4, 3, &body), 4), Err(EINVAL), "a positive status");
+    assert_eq!(answer(&reply(4, -13, &[]), 4), Err(-13), "a refusal keeps its status");
 }
