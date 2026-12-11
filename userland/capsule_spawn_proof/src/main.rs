@@ -24,6 +24,7 @@ mod by_name;
 mod child;
 mod flood;
 mod job_stop;
+mod local_peer;
 mod local_build;
 mod overflow;
 mod parent;

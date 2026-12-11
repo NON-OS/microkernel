@@ -41,7 +41,7 @@ pub(super) fn run() -> Result<Option<String>, String> {
     let sock = match dial(&peer) {
         Ok(s) => s,
         Err(e) => {
-            println!("NONOS spawn proof SKIP tls handshake: no server at {PEER}: {e}");
+            println!("NONOS spawn proof SKIP tls handshake: {}", crate::local_peer::why(peer, &e));
             return Ok(None);
         }
     };

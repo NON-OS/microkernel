@@ -611,7 +611,7 @@ fn tcp_stream_intact() {
     let mut s = match std::net::TcpStream::connect_timeout(&peer, std::time::Duration::from_secs(5)) {
         Ok(s) => s,
         Err(e) => {
-            println!("NONOS spawn proof SKIP tcp stream intact: no peer at {peer}: {e}");
+            println!("NONOS spawn proof SKIP tcp stream intact: {}", super::local_peer::why(peer, &e));
             return;
         }
     };
@@ -754,7 +754,7 @@ fn tcp_across_threads() {
     let s = match std::net::TcpStream::connect_timeout(&peer, std::time::Duration::from_secs(5)) {
         Ok(s) => s,
         Err(e) => {
-            println!("NONOS spawn proof SKIP tcp stream across threads: no peer at {peer}: {e}");
+            println!("NONOS spawn proof SKIP tcp stream across threads: {}", super::local_peer::why(peer, &e));
             return;
         }
     };
