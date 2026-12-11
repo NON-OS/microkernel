@@ -30,13 +30,13 @@ Guest memory is read and written through the kernel, by pid, with `mk_peer_read`
 
 ## Which calls are served
 
-The personality answers 230 of the 373 x86_64 Linux system calls, 61.7%. The count comes from this tool, which only reads the source:
+The personality answers 231 of the 373 x86_64 Linux system calls, 61.9%. The count comes from this tool, which only reads the source:
 
 ```sh
 python3 tools/nonos-linux-coverage --list
 ```
 
-It prints `[syscalls] 230 of 373 served (61.7%)` on this tree, then names the 143 unserved calls. The denominator is `userland/capsule_linux/abi/x86_64-syscalls.txt`. The flake check `static-abi` runs the same tool with `--baseline` and fails when fewer than 107 calls are served, the number in `scripts/baselines/linux-syscalls.txt` (`tools/nix/checks.nix:230`, `baseline`).
+It prints `[syscalls] 231 of 373 served (61.9%)` on this tree, then names the 142 unserved calls. The denominator is `userland/capsule_linux/abi/x86_64-syscalls.txt`. The flake check `static-abi` runs the same tool with `--baseline` and fails when fewer than 107 calls are served, the number in `scripts/baselines/linux-syscalls.txt` (`tools/nix/checks.nix:230`, `baseline`).
 
 The calls are routed in two stages. Process, futex, sleep and blocking calls go first, because they can leave the caller parked (`userland/capsule_linux/src/linux/serve/dispatch.rs:40-75`, `route`). The rest go through the file, link, network, memory, process and signal tables and a short list of single calls (`userland/capsule_linux/src/linux/serve/table.rs:30-71`, `plain`). Served, by family:
 

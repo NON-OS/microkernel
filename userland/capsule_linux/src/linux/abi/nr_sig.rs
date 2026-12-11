@@ -27,6 +27,7 @@ pub const RT_SIGTIMEDWAIT: u64 = 128;
 pub const RT_SIGQUEUEINFO: u64 = 129;
 pub const RT_SIGSUSPEND: u64 = 130;
 pub const TKILL: u64 = 200;
+pub const RESTART_SYSCALL: u64 = 219;
 pub const TIMER_CREATE: u64 = 222;
 pub const TIMER_SETTIME: u64 = 223;
 pub const TIMER_GETTIME: u64 = 224;

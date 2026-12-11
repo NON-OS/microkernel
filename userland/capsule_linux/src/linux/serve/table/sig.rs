@@ -17,7 +17,7 @@
 //! Signal dispositions, masks and stacks, and the timers that end in a
 //! signal: the calls of that family that answer at once.
 
-use crate::linux::abi::{nr, nr_sig as ns};
+use crate::linux::abi::{errno, nr, nr_sig as ns};
 use crate::linux::call;
 use crate::linux::guest::Guest;
 
@@ -35,6 +35,10 @@ pub fn sig_ops(guest: &mut Guest, tid: u32, nr: u64, a: [u64; 6]) -> Option<u64>
         ns::TIMER_GETTIME => call::timer_gettime(guest, a[0], a[1]),
         ns::TIMER_GETOVERRUN => call::timer_getoverrun(guest, a[0]),
         ns::TIMER_DELETE => call::timer_delete(guest, a[0]),
+        // The answer of Linux with no restart block to resume: the personality never
+        // ends a wait with ERESTART_RESTARTBLOCK, so a guest that calls it has
+        // nothing to resume (strace shows it in the runs of the cargo on Linux).
+        ns::RESTART_SYSCALL => errno::fail(errno::EINTR),
         _ => return None,
     })
 }
