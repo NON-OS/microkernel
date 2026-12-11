@@ -29,6 +29,8 @@ use crate::city::mode::Mode;
 pub struct Hud {
     pub mode: Mode,
     pub legend: bool,
+    /// The art direction shown, by name (looks.rs).
+    pub look: &'static str,
     pub picked: usize,
     /// The recordings listed and the one picked, while the list is open.
     pub recordings: Option<(Vec<String>, usize)>,
@@ -60,6 +62,7 @@ impl Hud {
         Hud {
             mode: Mode::Watch,
             legend: false,
+            look: "Model city",
             picked: 0,
             recordings: None,
             receipt: None,

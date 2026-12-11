@@ -39,6 +39,8 @@ pub enum Action {
     Nothing,
     Switch(Mode),
     Legend,
+    /// Show the next art direction.
+    Look,
     /// Move the pick by this many places: the recording picked while the
     /// list is open, else the agent picked in Command.
     Pick(i32),
@@ -92,6 +94,7 @@ pub fn on_key(mode: Mode, code: u32) -> Action {
         (_, Some('e')) => Action::Switch(Mode::Street),
         (KEY_TAB, _) if mode == Mode::Street => Action::NextAgent,
         (_, Some('l')) => Action::Legend,
+        (_, Some('d')) => Action::Look,
         (KEY_LEFT, _) => Action::Seek(-SEEK_MS),
         (KEY_RIGHT, _) => Action::Seek(SEEK_MS),
         (KEY_END, _) => Action::Live,

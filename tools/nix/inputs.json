@@ -2431,6 +2431,7 @@
    "userland/capsule_linux/src/linux/boxed/line.rs",
    "userland/capsule_net_nym/src/protocol/errno.rs",
    "userland/city_agora",
+   "userland/city_neon",
    "userland/city_proofs/vectors",
    "userland/city_scene",
    "userland/city_sense",

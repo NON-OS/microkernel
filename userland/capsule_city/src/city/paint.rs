@@ -23,7 +23,7 @@ use city_scene::scene::BELOW;
 use city_scene::{Owner, Scene};
 use nonos_app_skeleton::PaintBuffer;
 use nonos_city::recorder::Bounds;
-use nonos_city::{City, Frame, Stats};
+use nonos_city::{City, Stats};
 
 use alloc::vec::Vec;
 
@@ -31,11 +31,6 @@ use super::app::CityApp;
 use super::fault::Fault;
 use super::hud::{self, AgoraView, PeerLine, Slider};
 use super::mode::Mode;
-
-/// Why a frame was refused: the window handed over fewer pixels than its size.
-const TOO_FEW_PIXELS: &str = "the window's pixels are fewer than its size";
-/// Why a frame was not drawn: its backdrop layer did not fit in the heap.
-const NO_ROOM: &str = "a frame this size does not fit in the City's memory";
 
 pub fn paint(app: &mut CityApp, fb: &mut PaintBuffer) {
     let (w, h, stride) = (fb.width, fb.height, fb.stride_words as usize);
@@ -80,13 +75,8 @@ pub fn paint(app: &mut CityApp, fb: &mut PaintBuffer) {
         let (scene, owner) = (&mut app.scene, &app.feet.owner);
         marks = Some(street(scene, owner, city, at, fb.pixels, stride, (w as usize, h as usize)));
     } else {
-        match Frame::new(fb.pixels, stride, w, h) {
-            Some(mut frame) => {
-                if app.renderer.render(city, at, &mut frame).is_err() {
-                    app.hud.faults.raise(now, Fault::Paint(NO_ROOM));
-                }
-            }
-            None => app.hud.faults.raise(now, Fault::Paint(TOO_FEW_PIXELS)),
+        if let Err(why) = app.looks.draw(app.look, city, at, (fb.pixels, stride), (w, h)) {
+            app.hud.faults.raise(now, Fault::Paint(why));
         }
     }
     let slider = Slider { playhead, bounds, label };

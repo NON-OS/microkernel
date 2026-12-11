@@ -18,7 +18,7 @@
 //! time slider stands at, from the live tape or from a recording being
 //! replayed, with the heads-up display over it.
 
-use nonos_city::{City, Renderer, Tape};
+use nonos_city::{City, Tape};
 use nonos_eventlog::{LogHeader, LogWriter};
 use nonos_libc::crypto_random;
 
@@ -47,7 +47,9 @@ pub struct CityApp {
     pub(super) replay: Option<(Replay, Timeline)>,
     pub(super) square: Square,
     pub(super) eyes: Eyes,
-    pub(super) renderer: Renderer,
+    /// The art direction shown, and the renderers behind each.
+    pub(super) look: super::looks::Look,
+    pub(super) looks: super::looks::Looks,
     /// The owner on foot in Street, and the street they walk, drawn in the
     /// the art of the terminal.
     pub(super) feet: Feet,
@@ -75,7 +77,8 @@ impl CityApp {
             replay: None,
             square: Square::new(),
             eyes: Eyes::new(),
-            renderer: Renderer::new(),
+            look: super::looks::Look::Model,
+            looks: super::looks::Looks::default(),
             feet: Feet::new(),
             scene: Scene::new(),
             clock,

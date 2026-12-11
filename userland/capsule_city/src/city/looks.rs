@@ -1,0 +1,98 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The three art directions the owner picks from (City v2 brief, section
+//! 5), each drawn from the same city: the model city, the neon megacity
+//! (city_neon, its art bible) and the Blueprint schematic. D steps through
+//! them; the HUD names the one shown.
+
+use city_neon::iso::TILE;
+use city_neon::Neon;
+use nonos_city::render::blueprint;
+use nonos_city::render::iso::Camera;
+use nonos_city::world::layout::FIRST_DISTRICT;
+use nonos_city::{City, Frame, Renderer};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Look {
+    Model,
+    Neon,
+    Blueprint,
+}
+
+impl Look {
+    pub fn next(self) -> Look {
+        match self {
+            Look::Model => Look::Neon,
+            Look::Neon => Look::Blueprint,
+            Look::Blueprint => Look::Model,
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Look::Model => "Model city",
+            Look::Neon => "Neon megacity",
+            Look::Blueprint => "Blueprint",
+        }
+    }
+}
+
+/// Why a frame was refused: the window handed over fewer pixels than its size.
+pub const TOO_FEW_PIXELS: &str = "the window's pixels are fewer than its size";
+/// Why a frame was not drawn: the layer of the model look did not fit in the heap.
+pub const NO_ROOM: &str = "a frame this size does not fit in the City's memory";
+
+/// The renderers behind the looks, each kept with what it caches.
+#[derive(Default)]
+pub struct Looks {
+    pub model: Renderer,
+    pub neon: Neon,
+}
+
+/// The scale of the neon picture: whole screen pixels to one of its pixels,
+/// so its picture is at most 540 rows.
+fn neon_scale(h: u32) -> usize {
+    (h as usize).div_ceil(540).max(2)
+}
+
+impl Looks {
+    /// Draws `city` at `at` in `look` into the `w` by `h` pixels of `px`,
+    /// rows `stride` apart, or says why it could not.
+    pub fn draw(
+        &mut self,
+        look: Look,
+        city: &City,
+        at: u64,
+        (px, stride): (&mut [u32], usize),
+        (w, h): (u32, u32),
+    ) -> Result<(), &'static str> {
+        if look == Look::Neon {
+            let k = neon_scale(h);
+            let (w, h) = (w as usize, h as usize);
+            self.neon.render(city, at, (TILE * 4, TILE * 4), 2, w / k, h / k);
+            let off = ((w - w / k * k) / 2, (h - h / k * k) / 2);
+            self.neon.present(px, stride, (w, h), off, k);
+            return Ok(());
+        }
+        let mut f = Frame::new(px, stride, w, h).ok_or(TOO_FEW_PIXELS)?;
+        if look == Look::Model {
+            return self.model.render(city, at, &mut f).map(|_| ()).map_err(|_| NO_ROOM);
+        }
+        let cam = Camera::fit(city.next_block.max(FIRST_DISTRICT), w as i32, h as i32);
+        blueprint::draw(city, at, &mut f, &cam);
+        Ok(())
+    }
+}

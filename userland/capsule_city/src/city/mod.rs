@@ -29,6 +29,7 @@ mod feet;
 mod frametime;
 mod hud;
 mod look;
+mod looks;
 mod manifest;
 mod mode;
 mod paint;

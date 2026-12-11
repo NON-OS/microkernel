@@ -62,6 +62,7 @@ pub fn paint(
         fault::paint(fb, f, hud.faults.count);
     }
     let keys = "W Watch   C Command   S Spectate   A Agora   K Receipt   L Legend   R Recordings   Esc Close";
+    let keys = alloc::format!("{keys}   D Look: {}", hud.look);
     let y = fb.height.saturating_sub(margin() + px(14)) as i32;
-    fb.text_ttf(margin() as i32, y, keys, MUTED, small());
+    fb.text_ttf(margin() as i32, y, &keys, MUTED, small());
 }

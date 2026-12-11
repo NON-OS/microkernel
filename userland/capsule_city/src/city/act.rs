@@ -50,6 +50,10 @@ pub fn on_key(app: &mut CityApp, code: u32) -> EventOutcome {
             }
         }
         Action::Legend => app.hud.legend = !app.hud.legend,
+        Action::Look => {
+            app.look = app.look.next();
+            app.hud.look = app.look.name();
+        }
         Action::Receipt => app.hud.receipt = app.hud.receipt.xor(Some(0)),
         Action::Recordings => {
             app.hud.recordings = match app.hud.recordings {
