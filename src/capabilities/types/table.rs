@@ -39,15 +39,22 @@ macro_rules! capability_table {
                 None
             }
 
+            /// How many there are, counted from the list itself, so it
+            /// cannot report a count the list does not have (it once
+            /// reported 23 against 27).
+            pub const COUNT: usize = 0 $(+ { let _ = stringify!($name); 1 })+;
+
+            /// Every capability there is, in bit order: an owned array, so
+            /// the extraction sees an array and no slice literal.
+            pub const ALL: [Capability; Self::COUNT] = [$(Self::$name,)+];
+
             /// Every capability there is, in bit order.
             pub const fn all() -> &'static [Capability] {
-                &[$(Self::$name,)+]
+                &Self::ALL
             }
 
-            /// Derived from the list, so it cannot report a count the
-            /// list does not have. It once reported 23 against 27.
             pub const fn count() -> usize {
-                Self::all().len()
+                Self::COUNT
             }
         }
     };

@@ -45,3 +45,6 @@ pub mod token;
 pub fn bit_of(cap: Capability) -> u64 {
     cap.bit()
 }
+
+#[cfg(test)]
+mod table_tests;
