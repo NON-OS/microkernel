@@ -44,7 +44,7 @@ impl<S: Scopes> Parser<'_, S> {
             Arg::Data => return self.term(c, Pos::Data),
             Arg::Terms => return self.terms(c),
             Arg::Fields => return self.fields(c),
-            Arg::Elements => return self.elements(c),
+            Arg::Elements => return self.elements(c, imms[0]),
             Arg::Scope => return self.scoped(c, *name),
             Arg::Name => {
                 let (node, path) = self.name_only(c)?;

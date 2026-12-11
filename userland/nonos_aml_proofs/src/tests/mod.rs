@@ -34,6 +34,7 @@ mod host_tests;
 mod hotplug;
 mod limit_tests;
 mod load_arity_tests;
+mod pkg_overrun_tests;
 mod load_exec_tests;
 mod load_op_tests;
 mod load_order_tests;
