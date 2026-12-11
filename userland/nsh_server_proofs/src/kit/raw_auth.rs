@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The raw client's login: a USER_AUTH body signed over the transcript, and
+//! The raw client login: a USER_AUTH body signed over the transcript, and
 //! the session keys once AUTH_OK is in.
 
 use super::raw::Raw;
@@ -42,5 +42,6 @@ impl Raw {
         self.th.push(Kind::AuthOk, auth_ok);
         let Keys { c2s, s2c } = session_keys(self.hs.take().expect("hs"), &self.th.digest());
         (self.sealer, self.opener) = (Some(Sealer::new(c2s)), Some(Opener::new(s2c)));
+        self.session = true;
     }
 }

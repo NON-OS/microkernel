@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! An encoder's length field is one its peer's reader takes, and a body
+//! The length field of an encoder is one the reader of its peer takes, and a body
 //! one byte too long for the peer is refused before it is sent.
 
 use super::stages::ALL;
@@ -23,8 +23,10 @@ use nsh_wire::{len_field, wire_len, WireError};
 #[test]
 fn len_field_agrees_with_wire_len() {
     for e in ALL {
-        let field = len_field(e.cap() - 1, e).expect("largest body");
+        // The type byte, and on a padded stage the body length, come first.
+        let head = if e.padded() { nsh_wire::pad::HEAD } else { 1 };
+        let field = len_field(e.cap() - head, e).expect("largest body");
         assert!(wire_len(field, e).is_ok(), "{e:?}");
-        assert_eq!(len_field(e.cap(), e), Err(WireError::Oversize), "{e:?}");
+        assert_eq!(len_field(e.cap() - head + 1, e), Err(WireError::Oversize), "{e:?}");
     }
 }

@@ -16,8 +16,9 @@
 
 //! The frames the client sends once the session runs: terminal input, the
 //! window, a signal, an escalation, `CLOSE` and `ABORT`. Each is held to
-//! its body's rules. After `CLOSE` the client sends nothing more, and
-//! anything it does send is a broken session.
+//! the rules of its body, and each of input, window, signal and `KEEPALIVE` is
+//! answered with one frame (`pace`). After `CLOSE` the client sends
+//! nothing more, and anything it does send is a broken session.
 
 use super::Server;
 use crate::{Attestation, EndReason, Event, HostSigner, Rand, Roles, Why};
@@ -52,6 +53,12 @@ impl<A: Attestation, S: HostSigner, R: Roles> Server<A, S, R> {
                 self.stop(EndReason::Close);
                 return Ok(());
             }
+            // A KEEPALIVE keeps the connection and is answered, but is not
+            // input: it does not hold off the idle limit.
+            Kind::Keepalive => {
+                empty(body).map_err(wire)?;
+                return self.answer_paced(now_ms);
+            }
             Kind::Abort => return self.peer_abort(body),
             _ => return Err(wire(WireError::Order)),
         };
@@ -59,7 +66,7 @@ impl<A: Attestation, S: HostSigner, R: Roles> Server<A, S, R> {
             l.last_input_ms = now_ms;
         }
         self.events.push(event);
-        Ok(())
+        self.answer_paced(now_ms)
     }
 }
 

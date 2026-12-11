@@ -16,7 +16,7 @@
 
 //! Time, which only the host can read. Before `AUTH_OK` the handshake is
 //! held to its deadline. While the session runs, the shell is stopped at
-//! the grant's end, the role's longest session or the idle timeout, and
+//! the grant end, the role longest session or the idle timeout, and
 //! at once if the grant is revoked; a running escalation ends at its own
 //! end or when its grant is revoked.
 
@@ -33,7 +33,13 @@ impl<A: Attestation, S: HostSigner, R: Roles> Server<A, S, R> {
                     self.refuse(Why::HandshakeTime, now_ms, rand);
                 }
             }
-            Stage::Session => self.session_tick(now_ms, rand),
+            Stage::Session => {
+                if let Err(why) = self.flush_quiet(now_ms) {
+                    self.refuse(why, now_ms, rand);
+                    return;
+                }
+                self.session_tick(now_ms, rand)
+            }
             Stage::Over => {}
         }
     }

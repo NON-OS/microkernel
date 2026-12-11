@@ -41,7 +41,7 @@ fn each_stage_takes_its_cap_and_refuses_one_more() {
 
 #[test]
 fn the_caps_are_the_specified_ones() {
-    assert_eq!((HELLO_CAP, AUTH_CAP, SESSION_CAP), (2048, 1_179_648, 16_385));
+    assert_eq!((HELLO_CAP, AUTH_CAP, SESSION_CAP), (2048, 1_179_648, 16_387));
     assert_eq!((USER_AUTH_CAP, AUTH_RESULT_CAP), (11_066, 2_135));
     assert_eq!(Expect::ClientHello.cap(), HELLO_CAP);
     assert_eq!(Expect::HostProof.cap(), AUTH_CAP);
@@ -66,7 +66,9 @@ fn a_frame_must_hold_a_type_and_for_sealed_frames_a_tag() {
 
 #[test]
 fn split_refuses_an_inner_frame_over_the_cap_and_an_empty_one() {
-    let big = vec![Kind::Input.byte(); SESSION_CAP + 1];
+    // A session frame is padded: the largest is the cap exactly.
+    let mut big = vec![0u8; SESSION_CAP + 1];
+    big[0] = Kind::Input.byte();
     assert_eq!(split(&big, Expect::ServerSession), Err(WireError::Oversize));
     assert_eq!(split(&big[..SESSION_CAP], Expect::ServerSession).map(|f| f.0), Ok(Kind::Input));
     assert_eq!(split(&[], Expect::ServerSession), Err(WireError::Short));

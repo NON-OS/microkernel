@@ -16,8 +16,9 @@
 
 //! The frames the server sends once the session runs, in its ending order:
 //! output and escalation answers while the shell runs, then `EXIT`, then
-//! the record's parts up to the last, then `CLOSE`. A frame out of that
-//! order is refused, and so is a record that would pass its cap.
+//! the parts of the record up to the last, then `CLOSE`. `KEEPALIVE`, empty,
+//! may come until the record starts and changes nothing. A frame out of
+//! that order is refused, and so is a record that would pass its cap.
 
 use super::stage::{Ending, Phase, Stage};
 use super::{Client, Event};
@@ -53,6 +54,11 @@ impl<A, S> Client<A, S> {
                 wire(empty(body))?;
                 self.end();
                 self.events.push(Event::Closed);
+                return Ok(());
+            }
+            Kind::Keepalive if answerable(&p) => {
+                wire(empty(body))?;
+                self.stage = Stage::Session(p);
                 return Ok(());
             }
             Kind::Abort => return Err(Refusal::Aborted(wire(abort(body))?)),

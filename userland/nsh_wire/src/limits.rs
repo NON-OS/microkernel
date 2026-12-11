@@ -36,5 +36,6 @@ pub const USER_AUTH_CAP: usize = 1 + MAX_USER_AUTH;
 /// The largest type byte and body the client takes after `USER_AUTH`: the
 /// largest legal `AUTH_OK`. `AUTH_REFUSED` and `ABORT` are far smaller.
 pub const AUTH_RESULT_CAP: usize = 1 + MAX_AUTH_OK;
-/// The largest type byte and body once the session runs.
-pub const SESSION_CAP: usize = 1 + MAX_DATA;
+/// The largest padded session frame before its tag: the type byte, the
+/// body length and the body (`pad`).
+pub const SESSION_CAP: usize = crate::pad::HEAD + MAX_DATA;

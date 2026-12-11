@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The server's half of the login: `USER_AUTH` is checked for what the
+//! The server half of the login: `USER_AUTH` is checked for what the
 //! client is responsible for (the grant parses, it names these keys, the
 //! role authority signed it, and the user signed the transcript), then
 //! `AUTH_OK` is sealed and both directions move to the session keys.
@@ -63,6 +63,7 @@ impl super::server::Server {
         self.th.push(Kind::AuthOk, body);
         let Keys { c2s, s2c } = session_keys(self.hs.take().unwrap(), &self.th.digest());
         (self.sealer, self.opener) = (Some(Sealer::new(s2c)), Some(Opener::new(c2s)));
+        self.session = true;
         wire
     }
 }

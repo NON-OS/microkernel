@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Which frame may arrive when. The admitted set of every stage is written
-//! out here from docs/nsh/nsh-v1-wire*.md, and the parser's set must be
+//! out here from docs/nsh/nsh-v1-wire*.md, and the set of the parser must be
 //! that one exactly: nothing missing, nothing extra.
 
 use super::stages::ALL;
@@ -29,8 +29,8 @@ fn spec(e: Expect) -> &'static [Kind] {
         Expect::HostProof => &[HostProof, Abort],
         Expect::UserAuth => &[UserAuth, Abort],
         Expect::AuthResult => &[AuthOk, AuthRefused, Abort],
-        Expect::ServerSession => &[Input, Window, Signal, Escalate, Close, Abort],
-        Expect::ClientSession => &[Output, EscalateResult, Exit, Record, Close, Abort],
+        Expect::ServerSession => &[Input, Window, Signal, Keepalive, Escalate, Close, Abort],
+        Expect::ClientSession => &[Output, Keepalive, EscalateResult, Exit, Record, Close, Abort],
     }
 }
 
@@ -38,7 +38,9 @@ fn spec(e: Expect) -> &'static [Kind] {
 fn every_stage_admits_exactly_the_specified_kinds() {
     for e in ALL {
         for b in 0..=255u8 {
-            let one = [b];
+            // An empty body: one type byte, or a padded smallest bucket.
+            let mut one = vec![0u8; if e.padded() { 256 } else { 1 }];
+            one[0] = b;
             let got = split(&one, e);
             match Kind::from_byte(b) {
                 Err(_) => assert_eq!(got, Err(WireError::UnknownType), "{e:?} {b:#x}"),
@@ -50,11 +52,14 @@ fn every_stage_admits_exactly_the_specified_kinds() {
 }
 
 #[test]
-fn exactly_sixteen_kinds_are_defined_and_each_byte_round_trips() {
+fn exactly_seventeen_kinds_are_defined_and_each_byte_round_trips() {
     let known: Vec<u8> = (0..=255u8).filter(|b| Kind::from_byte(*b).is_ok()).collect();
     assert_eq!(
         known,
-        [1, 2, 0x10, 0x20, 0x21, 0x22, 0x30, 0x31, 0x32, 0x33, 0x40, 0x41, 0x50, 0x51, 0x52, 0x7F]
+        [
+            1, 2, 0x10, 0x20, 0x21, 0x22, 0x30, 0x31, 0x32, 0x33, 0x34, 0x40, 0x41, 0x50, 0x51,
+            0x52, 0x7F
+        ]
     );
     known.iter().for_each(|b| assert_eq!(Kind::from_byte(*b).map(Kind::byte), Ok(*b)));
 }

@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The end of a session that ran its course: the shell's exit status as
+//! The end of a session that ran its course: the shell exit status as
 //! `EXIT`, then the signed record in `RECORD` parts, the last flagged, then
-//! `CLOSE`. The footer says why: the client's `CLOSE`, the reason the host
+//! `CLOSE`. The footer says why: the client `CLOSE`, the reason the host
 //! was asked to stop the shell, or the shell exiting on its own.
 
 use super::Server;
@@ -38,6 +38,13 @@ impl<A: Attestation, S: HostSigner, R: Roles> Server<A, S, R> {
             let _ = self.esc_ended(&esc.hash, EscEnd::SessionEnded, now_ms, rand);
         }
         let _ = self.entry(EntryKind::Exit, now_ms, &status.to_le_bytes(), true, rand);
+        let held = self.take_held();
+        if !held.is_empty() {
+            if let Err(why) = self.send(Kind::Output, &held, Expect::ClientSession) {
+                self.refuse(why, now_ms, rand);
+                return Ok(());
+            }
+        }
         if let Err(why) = self.send(Kind::Exit, &status.to_le_bytes(), Expect::ClientSession) {
             self.refuse(why, now_ms, rand);
             return Ok(());

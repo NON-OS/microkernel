@@ -44,8 +44,9 @@ fn each_preamble_byte_is_judged() {
 #[test]
 fn another_version_is_told_version_whatever_its_size() {
     // Version 1, whose cap could not take a document with a full event log,
-    // is told VERSION at the hello, before any proof is sent.
-    for (v, size) in [(1, 2000), (3, 600)] {
+    // and version 2, which pads nothing, are told VERSION at the hello,
+    // before any proof is sent.
+    for (v, size) in [(1, 2000), (2, 600), (4, 600)] {
         let mut other = client();
         other[4] = v;
         other.truncate(size);

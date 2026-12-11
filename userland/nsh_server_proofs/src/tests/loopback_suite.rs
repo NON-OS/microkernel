@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The hybrid suite as the wire shows it: the hellos' suite and sizes, and
-//! each half of the record's signature.
+//! each half of the signature of the record.
 
 use super::loopback_wire::Got;
 use crate::kit::attest_build::keys::{hybrid, HOST};
@@ -25,20 +25,20 @@ use nsh_client::{verify_record, Bound, Event as C, RecordRefusal};
 use nsh_crypto::{labelled, Label};
 use nsh_wire::keys::HYBRID_SIG_LEN;
 
-/// The hellos as the wire carries them: `NSH1`, version 2, suite 1, flags
+/// The hellos as the wire carries them: `NSH1`, version 3, suite 1, flags
 /// 0, a 32-byte random, then the X-Wing key or ciphertext.
 pub fn hellos(c2s: &[u8], s2c: &[u8]) {
     let ch = &c2s[..4 + 1 + 10 + 32 + 1216];
     assert_eq!(u32::from_le_bytes(ch[..4].try_into().expect("len")), 1 + 10 + 32 + 1216);
-    assert_eq!(&ch[4..15], &[0x01, b'N', b'S', b'H', b'1', 2, 0, 1, 0, 0, 0]);
+    assert_eq!(&ch[4..15], &[0x01, b'N', b'S', b'H', b'1', 3, 0, 1, 0, 0, 0]);
     let sh = &s2c[..4 + 1 + 10 + 32 + 1120];
     assert_eq!(u32::from_le_bytes(sh[..4].try_into().expect("len")), 1 + 10 + 32 + 1120);
-    assert_eq!(&sh[4..15], &[0x02, b'N', b'S', b'H', b'1', 2, 0, 1, 0, 0, 0]);
+    assert_eq!(&sh[4..15], &[0x02, b'N', b'S', b'H', b'1', 3, 0, 1, 0, 0, 0]);
     assert_eq!(nsh_crypto::EK_LEN, 1184 + 32, "ML-KEM-768 then X25519");
     assert_eq!(nsh_crypto::CT_LEN, 1088 + 32, "ML-KEM-768 then X25519");
 }
 
-/// Each half of the record's signature verifies alone under the host keys,
+/// Each half of the signature verifies of the record alone under the host keys,
 /// and spoiling either one makes the record fail its check.
 pub fn record_halves(got: &Got) {
     let rec = got.events.iter().find_map(|e| match e {

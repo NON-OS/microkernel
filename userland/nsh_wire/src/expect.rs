@@ -45,6 +45,11 @@ impl Expect {
         !matches!(self, Expect::ClientHello | Expect::ServerHello)
     }
 
+    /// Once the session runs, every frame is padded to a bucket (`pad`).
+    pub const fn padded(self) -> bool {
+        matches!(self, Expect::ServerSession | Expect::ClientSession)
+    }
+
     pub const fn cap(self) -> usize {
         match self {
             Expect::ClientHello | Expect::ServerHello => HELLO_CAP,
@@ -64,10 +69,10 @@ impl Expect {
             Expect::UserAuth => matches!(kind, UserAuth | Abort),
             Expect::AuthResult => matches!(kind, AuthOk | AuthRefused | Abort),
             Expect::ServerSession => {
-                matches!(kind, Input | Window | Signal | Escalate | Close | Abort)
+                matches!(kind, Input | Window | Signal | Keepalive | Escalate | Close | Abort)
             }
             Expect::ClientSession => {
-                matches!(kind, Output | EscalateResult | Exit | Record | Close | Abort)
+                matches!(kind, Output | Keepalive | EscalateResult | Exit | Record | Close | Abort)
             }
         }
     }

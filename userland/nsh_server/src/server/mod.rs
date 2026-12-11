@@ -36,6 +36,7 @@ mod live;
 mod log;
 mod log_ckpt;
 mod new;
+mod pace;
 mod proof;
 mod record_parts;
 mod send;

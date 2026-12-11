@@ -32,6 +32,7 @@ pub mod kernel;
 pub mod noise;
 pub mod noise_check;
 pub mod noise_plain;
+pub mod paced;
 pub mod raw;
 pub mod raw_auth;
 pub mod raw_frames;

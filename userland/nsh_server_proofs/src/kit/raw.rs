@@ -29,8 +29,11 @@ pub struct Raw {
     pub(super) hs: Option<Secret<64>>,
     pub(super) sealer: Option<Sealer>,
     pub(super) opener: Option<Opener>,
-    /// The client's hello, whole.
+    /// The hello of the client, whole.
     pub hello: Vec<u8>,
+    /// Set once the session keys are in use: from then on both
+    /// directions pad.
+    pub session: bool,
 }
 
 impl Default for Raw {
@@ -50,10 +53,10 @@ impl Raw {
         let mut hello = len_field(n, Expect::ClientHello).expect("len").to_vec();
         hello.push(Kind::ClientHello.byte());
         hello.extend_from_slice(&body[..n]);
-        Raw { th, kem: Some(kem), hs: None, sealer: None, opener: None, hello }
+        Raw { th, kem: Some(kem), hs: None, sealer: None, opener: None, hello, session: false }
     }
 
-    /// Take `SERVER_HELLO` and `HOST_PROOF` from the server's first bytes.
+    /// Take `SERVER_HELLO` and `HOST_PROOF` from the first bytes of the server.
     pub fn handshake(&mut self, wire: &[u8]) -> Vec<(u8, Vec<u8>)> {
         let n = u32::from_le_bytes(wire[..4].try_into().expect("len")) as usize;
         assert_eq!(wire[4], Kind::ServerHello.byte());

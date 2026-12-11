@@ -41,7 +41,10 @@ fn output_is_held_to_its_size() {
     assert_eq!(gets(&mut p, Kind::Output, &[]), Err(Refusal::Wire(WireError::Value)));
     aborted_with(&mut p, Reason::Protocol);
     let mut p = logged_in();
-    let f = p.server.seal_inner(&[&[Kind::Output.byte()][..], &[0; 16_385]].concat());
+    // One byte past the largest bucket is refused by its length field.
+    let mut inner = vec![0u8; nsh_wire::SESSION_CAP + 1];
+    inner[0] = Kind::Output.byte();
+    let f = p.server.seal_inner(&inner);
     assert_eq!(p.feed(&f), Err(Refusal::Wire(WireError::Oversize)));
     let mut p = logged_in();
     assert_eq!(gets(&mut p, Kind::Output, &[7; 16_384]), Ok(()));

@@ -59,6 +59,7 @@ mod loopback_users;
 mod loopback_wire;
 mod noise;
 mod noise_flipped;
+mod pace_signal;
 mod probe;
 mod record;
 mod record_cap;

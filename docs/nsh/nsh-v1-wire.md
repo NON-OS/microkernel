@@ -70,7 +70,11 @@ Implemented in: `userland/nsh_wire/src/cap_names.rs`, `userland/nsh_wire/src/cap
 | `tag` | 16 | Poly1305 tag. Sealed frames only. |
 
 - The two hellos are plaintext: `len = 1 + body length`.
-- Every frame after the hellos is sealed: `len = 1 + body length + 16`.
+- Every frame after the hellos is sealed: `len = 1 + body length + 16`
+  until `AUTH_OK`. Once the session runs the plaintext is padded to a
+  fixed bucket and `len` is that bucket plus 16; a session frame whose
+  `len` less 16 is not a bucket is refused as short
+  ([nsh-v1-wire-pace.md](nsh-v1-wire-pace.md)).
 - The receiver judges `len` against the cap of its stage as soon as the four
   bytes arrive, before it keeps any body byte. It refuses `len > cap + t`
   (oversize) and `len < 1 + t` (short), where `t` is 16 for a sealed stage
@@ -98,6 +102,7 @@ Implemented in: `userland/nsh_wire/src/frame.rs`, `userland/nsh_client/src/frame
 | `0x31` | `OUTPUT` | server |
 | `0x32` | `WINDOW` | client |
 | `0x33` | `SIGNAL` | client |
+| `0x34` | `KEEPALIVE` | both |
 | `0x40` | `ESCALATE` | client |
 | `0x41` | `ESCALATE_RESULT` | server |
 | `0x50` | `EXIT` | server |
@@ -118,10 +123,10 @@ The cap counts the type byte and the body, not the length field or the tag.
 | `HostProof` | client, after `SERVER_HELLO` | `HOST_PROOF`, `ABORT` | `AUTH_CAP` = 1 179 648 (1152 KiB) | yes |
 | `UserAuth` | server, after `HOST_PROOF` | `USER_AUTH`, `ABORT` | `USER_AUTH_CAP` = 11 066 | yes |
 | `AuthResult` | client, after `USER_AUTH` | `AUTH_OK`, `AUTH_REFUSED`, `ABORT` | `AUTH_RESULT_CAP` = 2 135 | yes |
-| `ServerSession` | server, after `AUTH_OK` | `INPUT`, `WINDOW`, `SIGNAL`, `ESCALATE`, `CLOSE`, `ABORT` | `SESSION_CAP` = 16 385 | yes |
-| `ClientSession` | client, after `AUTH_OK` | `OUTPUT`, `ESCALATE_RESULT`, `EXIT`, `RECORD`, `CLOSE`, `ABORT` | `SESSION_CAP` = 16 385 | yes |
+| `ServerSession` | server, after `AUTH_OK` | `INPUT`, `WINDOW`, `SIGNAL`, `KEEPALIVE`, `ESCALATE`, `CLOSE`, `ABORT` | `SESSION_CAP` = 16 387 | yes |
+| `ClientSession` | client, after `AUTH_OK` | `OUTPUT`, `KEEPALIVE`, `ESCALATE_RESULT`, `EXIT`, `RECORD`, `CLOSE`, `ABORT` | `SESSION_CAP` = 16 387 | yes |
 
-`SESSION_CAP` is 1 + `MAX_DATA`, where `MAX_DATA` = 16 384.
+`SESSION_CAP` is 3 + `MAX_DATA`, where `MAX_DATA` = 16 384: the type byte, the `u16` body length and the body of a padded session frame.
 
 `USER_AUTH_CAP` is 1 + the largest legal `USER_AUTH` body: the user
 hybrid key (1984), the grant `u16` length (2), the largest base grant
@@ -162,8 +167,8 @@ Both hellos share a 10-byte preamble.
 | 42 | X-Wing ciphertext | 1120 |
 
 - The preamble is judged first. A wrong magic is `PROTOCOL`. A version
-  other than 2 or a suite other than 1 is `VERSION`, whatever the hello
-  size. Non-zero flags are `PROTOCOL`.
+  other than 3 or a suite other than 1 is `VERSION`, whatever the size of
+  the hello. Non-zero flags are `PROTOCOL`.
 - After the preamble, the body must be exactly the random and the key or
   ciphertext: nothing short, nothing more.
 - The client makes its X-Wing key pair from 32 fresh random bytes made for
@@ -212,7 +217,7 @@ Keys, labels and sealed frames are in [nsh-v1-wire-keys.md](nsh-v1-wire-keys.md)
 | `MAX_DATA` | 16 384 |
 | `HELLO_CAP` | 2048 |
 | `AUTH_CAP` | 1 179 648 |
-| `SESSION_CAP` | 16 385 |
+| `SESSION_CAP` | 16 387 |
 | `CLIENT_HELLO_LEN` | 1258 |
 | `SERVER_HELLO_LEN` | 1162 |
 | `MAX_ENROL` | 4205 |

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What the host tells the server while the session runs: the shell's
+//! What the host tells the server while the session runs: the shell
 //! output, each command line, each call the kernel refused, and the
 //! answer to an escalation. Each is written to the record as it happens.
 
@@ -25,9 +25,17 @@ use nsh_wire::record::MAX_COMMAND;
 use nsh_wire::{Expect, Kind, MAX_DATA};
 
 impl<A: Attestation, S: HostSigner, R: Roles> Server<A, S, R> {
-    /// The shell's output, sent in frames of at most 16384 bytes.
+    /// The output of the shell, sent in frames of at most 16384 bytes, or held
+    /// for the next answer to the client when it is small (`pace`).
     pub fn output(&mut self, bytes: &[u8], now_ms: u64, rand: Rand<'_>) -> Result<(), CallError> {
         self.running()?;
+        if self.hold(bytes, now_ms) {
+            if let Some(l) = self.live.as_mut() {
+                l.record.output(bytes);
+            }
+            return Ok(());
+        }
+        let bytes = [self.take_held().as_slice(), bytes].concat();
         for chunk in bytes.chunks(MAX_DATA) {
             if let Err(why) = self.send(Kind::Output, chunk, Expect::ClientSession) {
                 self.refuse(why, now_ms, rand);
