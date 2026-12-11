@@ -1,0 +1,4 @@
+# The test tools of nox/vyper/tests, by exact version.
+titanoboa==0.2.8
+hypothesis==6.170.29
+pytest==9.1.1

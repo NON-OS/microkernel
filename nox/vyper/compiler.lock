@@ -1,0 +1,4 @@
+# The Vyper compiler every NOX contract is built with, pinned by the
+# SHA-256 of its wheel. Install with:
+#   pip install --require-hashes -r compiler.lock
+vyper==0.4.3 --hash=sha256:3b9671727c888363740dc678e60336759871487d0e4e9fdd973048fa9635c4fd
