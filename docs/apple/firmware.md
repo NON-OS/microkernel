@@ -19,9 +19,14 @@ The way of the Asahi installer (AsahiLinux/asahi-installer at 0259acb983e7,
 2. The build manifest of the bundle has one identity for this machine; its
    entries marked `IsFUDFirmware`, loaded by neither iBoot stage and
    ending `.im4p`, are the device firmware images.
-3. An image whose key begins `C1FD` is the multi-touch firmware of a trackpad.
-   Its payload is a property list, which is serialised into a `HIDF` file
-   as `multitouch.py` does (`plist_to_bin_trackpad`).
+3. On the M5 (MacBook Air, `Mac17,3`, target `j813`, macOS 26.6 build
+   25G72) the image of the trackpad is the manifest `Multitouch` entry,
+   `Firmware/J813_Multitouch.im4p`: marked `IsFUDFirmware`, loaded by
+   neither iBoot stage. Inside it, the firmware is keyed by the device
+   personality, `C1FD1,4` for this trackpad (the ADT `multi-touch`
+   interface carries the same `hid-merge-personality`); a key beginning
+   `C1FD` is a trackpad. Its payload is a property list, serialised into a
+   `HIDF` file as `multitouch.py` does (`plist_to_bin_trackpad`).
 
 Nothing else is read, and nothing on the macOS volumes is written.
 
@@ -29,10 +34,7 @@ Nothing else is read, and nothing on the macOS volumes is written.
 
 | File | From | Used by |
 |---|---|---|
-| `tpmtfw-<machine>.bin` | the `C1FD` image for this machine | the interface of the trackpad on MTP ([input.md](input.md)) |
-
-The M5 image key and machine name are taken from its build manifest at
-the M5 run, and recorded here then.
+| `tpmtfw-j813.bin` | `J813_Multitouch.im4p`, its `C1FD1,4` payload | the interface of the trackpad on MTP ([input.md](input.md)) |
 
 A `HIDF` file is five le32 words (magic `HIDF`, version 1, the header
 length, the payload length, and the offset of the byte that names the
@@ -74,5 +76,5 @@ so what a machine ran its trackpad with can be shown.
 |---|---|
 | The manifest form and the check of a file against it | `firmware_manifest.rs`, tested (`firmware_tests.rs`) and fuzzed (`firmware`) |
 | The `HIDF` header and payload | `firmware_hidf.rs`, tested and fuzzed likewise |
-| The installer step that reads the images and writes the files and manifest | waits for the M5 run, which gives the image key |
+| The installer step that reads the image and writes the file and manifest | not yet; the image name and key are known (above) |
 | Reading the manifest and files from the boot partition at boot, and measuring the manifest | not yet |

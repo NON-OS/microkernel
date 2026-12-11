@@ -34,7 +34,9 @@ row 1, A-AIC row 2, A-RTK row 3, A-NVMe row 4, A-FB and A-DCP row 5, A-IN
 row 6, A-PWR row 7, A-USB row 8 and A-NET row 9; A-DART is under every
 row that does DMA.
 
-**A-CPU.** Nodes: `cpus/cpu0@0` to `cpu9@103`; `pmgr@70700000`
+**A-CPU.** Ten cores: four performance (macOS: "Super") and six
+efficiency; 24 GiB; cache line 128 bytes; SME, SME2 and SME2p1, with a
+streaming vector of at most 64 bytes (row A-11). Nodes: `cpus/cpu0@0` to `cpu9@103`; `pmgr@70700000`
 (`pmgr1,t8142`). Today: stage 1 reads every core from `cpus`, starts the
 waiting ones through `cpu-impl-reg` and parks them for the kernel, and
 writes them into the FDT of the kernel by MPIDR; the kernel brings up every core
@@ -90,7 +92,11 @@ Reserved in the memory map of the handoff. Missing: a panel left at depth 30,
 10 bits a channel, which the console of the kernel does not draw.
 
 **A-IN.** Nodes: `mtp@84600000`, `dockchannel-mtp@84B00000`
-(`dockchannel,t8002`), `dart-mtp@84800000`, `mtp-aop-mux`. Today: the
+(`dockchannel,t8002`, six windows of 0x1000, `fifo-size` 0x800),
+`dart-mtp@84800000` (four windows, the first 0xc000 long; `mapper-mtp`
+stream 0, which both `mtp` and `mtp-transport` name as `iommu-parent`),
+`mtp-aop-mux`. Interfaces under `mtp-transport` include `multi-touch`
+(`C1FD1,4`). Today: the
 The FIFOs of DockChannel, tested and fuzzed on the host ([input.md](input.md)).
 Missing: MTP started through RTKit on the M5, the DockChannel
 interrupts, and the HID transport with the keyboard and trackpad
