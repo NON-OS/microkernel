@@ -17,7 +17,7 @@
 //! indicator shows it (driver.uvc0 indicator.rs, kind 2). Whether it
 //! answered that the indicator is shown is OP_START to act on.
 
-use nonos_libc::{mk_ipc_call, slice::service::service_lookup_into};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
 use crate::indicator::{notice, shown};
 
@@ -34,6 +34,6 @@ pub fn capture(on: bool) -> bool {
     }
     let req = notice(MICROPHONE, on);
     let mut resp = [0u8; 32];
-    let rc = mk_ipc_call(port as u64, req.as_ptr(), req.len(), resp.as_mut_ptr(), resp.len());
+    let rc = ipc_call(port as u64, &req, &mut resp[..], 0);
     shown(rc, &resp)
 }
