@@ -32,7 +32,7 @@ mod syscall;
 mod time;
 
 mod admission;
-mod audit;
+#[cfg(target_arch = "x86_64")]
 mod clock;
 mod gate;
 mod image;
@@ -58,9 +58,13 @@ fn main() {
     admission::run(&inputs);
     stark::run(&root, &inputs.capsules);
     image::run(&root);
-    let gate_ns = gate::run();
-    clock::run(gate_ns);
+    #[cfg(target_arch = "x86_64")]
+    clock::run(gate::run());
+    #[cfg(not(target_arch = "x86_64"))]
+    {
+        gate::run();
+        println!("# clock page: the libc fast path requires x86_64");
+    }
     ring::run();
-    audit::run();
     ipc::run();
 }

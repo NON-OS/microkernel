@@ -555,12 +555,14 @@
  },
  "tools/nonos-launch-bench": {
   "exclude": [
-   "nonos-attest-path/fuzz"
+   "nonos-attest-path/fuzz",
+   "nonos-boot-measure/fuzz"
   ],
   "include": [
    ".cargo",
    "build_cross_tools.rs",
    "nonos-attest-path",
+   "nonos-boot-measure",
    "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
    "nonos-data/trust/policy/zk_capsule_policy_root.bin",
    "nonos-mldsa65",

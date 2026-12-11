@@ -16,9 +16,8 @@ median and p90 over the repeats. Every figure is labelled `host`.
 | stark | `capsule_attest::path::verify_against` on the committed STARK fixture |
 | image | the whole-image hash a spawn takes, on BusyBox and catalogue sizes |
 | gate | the syscall gate host-side checks |
-| clock | libc clock-page read against the host parts of MkTimeMonotonic |
+| clock | x86_64 libc clock-page read against the host portions of MkTimeMonotonic |
 | ring | a `nonos_surface` record sent and received, and bells per stream |
-| audit | the syscall audit record from four threads, shared ring against per-CPU |
 | ipc | an endpoint call and reply, and a one-way send, through the capability core (`src/capabilities/core`) |
 
 It mounts the kernel and the sources of libc for each phase (`src/crypto`,
@@ -34,8 +33,8 @@ cargo build --release --manifest-path tools/nonos-launch-bench/Cargo.toml
 cargo test --manifest-path tools/nonos-launch-bench/Cargo.toml
 ```
 
-The CI lane is `tools/nonos-launch-bench`. The bench has no tests of its
-own: the lane proves it builds, and runs no timings.
+The `tools/nonos-launch-bench` lane builds the host tool and checks that
+missing capsule inputs stop the run before timing begins.
 
 ## Limits
 
