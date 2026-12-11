@@ -69,20 +69,4 @@ impl Chunks {
         let used = |dx: i64, dy: i64| self.used.contains(&(kx + dx, ky + dy));
         used(0, 0) || (east && used(1, 0)) || (south && used(0, 1)) || (east && south && used(1, 1))
     }
-
-    /// Whether chunk `k` can show in a `w` by `h` picture through `view`.
-    pub fn near(&self, view: &super::iso::View, k: Key, w: usize, h: usize) -> bool {
-        let side = BLOCK as i64 * super::iso::TILE;
-        let corners = [(0, 0), (side, 0), (0, side), (side, side)]
-            .map(|(a, b)| view.at(k.0 * side + a, k.1 * side + b, 0));
-        let (x0, x1) = (
-            corners.iter().map(|c| c.0).min().unwrap_or(0),
-            corners.iter().map(|c| c.0).max().unwrap_or(0),
-        );
-        let (y0, y1) = (
-            corners.iter().map(|c| c.1).min().unwrap_or(0),
-            corners.iter().map(|c| c.1).max().unwrap_or(0),
-        );
-        x1 >= 0 && x0 < w as i64 && y1 >= -200 && y0 < h as i64 + 40
-    }
 }

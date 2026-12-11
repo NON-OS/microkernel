@@ -44,7 +44,6 @@ pub mod hall;
 pub mod harbour;
 pub mod iso;
 pub mod lamps;
-pub mod lanes;
 pub mod light;
 pub mod palette;
 pub mod paths;
@@ -61,7 +60,6 @@ pub mod shape;
 pub mod sign;
 pub mod style;
 pub mod tower;
-pub mod traffic;
 pub mod wet;
 
 pub use render::Neon;
