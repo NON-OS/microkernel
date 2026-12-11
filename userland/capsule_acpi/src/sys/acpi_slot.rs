@@ -22,14 +22,16 @@ use super::acpi::{ok, tag4, Errno};
 use crate::hotplug::native::slot_wire::SECONDARY_BUS;
 use crate::hotplug::native::slot_wire::{pack, unpack, Bdf, BELOW_AT, DLL_REPORTING, PORT_AT};
 use alloc::vec::Vec;
-use nonos_libc::mk_syscall_raw;
+use nonos_libc::syscall_raw;
 
 const SLOT: i64 = tag4(b"MRSL");
 /// Past this many, the list of a port is cut; a slot holds the functions of one device.
 const MOST_BELOW: u64 = 256;
 
 fn call(port: u64, which: u64, write: u64, value: u64) -> Result<u64, Errno> {
-    ok(mk_syscall_raw(SLOT, [port, which, write, value, 0, 0]))
+    // SAFETY: SLOT reads every argument as a number (ids, flags, ports, firmware addresses), none
+    // as an address in this process.
+    ok(unsafe { syscall_raw(SLOT, [port, which, write, value, 0, 0]) })
 }
 
 pub fn slot_read(f: Bdf, which: u64) -> Result<u32, Errno> {

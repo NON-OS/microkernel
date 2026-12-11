@@ -18,11 +18,13 @@
 //! the kernel frequency and idle control.
 
 use super::acpi::{ok, tag4, Errno};
-use nonos_libc::mk_syscall_raw;
+use nonos_libc::syscall_raw;
 
 const CPU: i64 = tag4(b"MACP");
 
 pub fn acpi_cpu(record: &[u8]) -> Result<(), Errno> {
     let args = [record.as_ptr() as u64, record.len() as u64, 0, 0, 0, 0];
-    ok(mk_syscall_raw(CPU, args)).map(|_| ())
+    // SAFETY: the kernel reads `record`, a slice borrowed for the call, within the length beside
+    // its address.
+    ok(unsafe { syscall_raw(CPU, args) }).map(|_| ())
 }

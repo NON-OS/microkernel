@@ -21,7 +21,7 @@
 
 use super::acpi::{ok, tag4, Errno};
 use core::sync::atomic::{AtomicU8, Ordering};
-use nonos_libc::mk_syscall_raw;
+use nonos_libc::syscall_raw;
 
 const RESTORE: i64 = tag4(b"MARF");
 const ENOSYS: Errno = -38;
@@ -29,7 +29,9 @@ const ENOSYS: Errno = -38;
 static PRESENT: AtomicU8 = AtomicU8::new(0);
 
 pub fn restore(device_id: u64) -> Result<(), Errno> {
-    ok(mk_syscall_raw(RESTORE, [device_id, 0, 0, 0, 0, 0])).map(|_| ())
+    // SAFETY: RESTORE reads every argument as a number (ids, flags, ports, firmware addresses),
+    // none as an address in this process.
+    ok(unsafe { syscall_raw(RESTORE, [device_id, 0, 0, 0, 0, 0]) }).map(|_| ())
 }
 
 /// Whether the kernel has the call: device id 0 names no function, so any

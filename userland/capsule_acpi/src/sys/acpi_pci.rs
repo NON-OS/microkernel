@@ -17,7 +17,7 @@
 //! MkAcpiPci: one configuration access.
 
 use super::acpi::{ok, Errno, PCI};
-use nonos_libc::mk_syscall_raw;
+use nonos_libc::syscall_raw;
 
 /// (segment, bus, device, function) and register, laid out as the call
 /// takes them: the ECAM offset with the segment above it.
@@ -27,9 +27,13 @@ pub fn pci_address(f: (u16, u8, u8, u8), reg: u16) -> u64 {
 }
 
 pub fn pci_read(f: (u16, u8, u8, u8), reg: u16, width: u8) -> Result<u32, Errno> {
-    ok(mk_syscall_raw(PCI, [pci_address(f, reg), width as u64, 0, 0, 0, 0])).map(|v| v as u32)
+    // SAFETY: PCI reads every argument as a number (ids, flags, ports, firmware addresses), none as
+    // an address in this process.
+    ok(unsafe { syscall_raw(PCI, [pci_address(f, reg), width as u64, 0, 0, 0, 0]) }).map(|v| v as u32)
 }
 
 pub fn pci_write(f: (u16, u8, u8, u8), reg: u16, width: u8, v: u32) -> Result<(), Errno> {
-    ok(mk_syscall_raw(PCI, [pci_address(f, reg), width as u64, 1, v as u64, 0, 0])).map(|_| ())
+    // SAFETY: PCI reads every argument as a number (ids, flags, ports, firmware addresses), none as
+    // an address in this process.
+    ok(unsafe { syscall_raw(PCI, [pci_address(f, reg), width as u64, 1, v as u64, 0, 0]) }).map(|_| ())
 }

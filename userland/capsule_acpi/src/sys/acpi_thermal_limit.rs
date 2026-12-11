@@ -18,10 +18,12 @@
 //! by its ACPI processor UID, in percent of full performance; 100 lifts it.
 
 use super::acpi::{ok, tag4, Errno};
-use nonos_libc::mk_syscall_raw;
+use nonos_libc::syscall_raw;
 
 const THERMAL_LIMIT: i64 = tag4(b"MATL");
 
 pub fn acpi_thermal_limit(uid: u64, percent: u8) -> Result<(), Errno> {
-    ok(mk_syscall_raw(THERMAL_LIMIT, [uid, u64::from(percent), 0, 0, 0, 0])).map(|_| ())
+    // SAFETY: THERMAL_LIMIT reads every argument as a number (ids, flags, ports, firmware
+    // addresses), none as an address in this process.
+    ok(unsafe { syscall_raw(THERMAL_LIMIT, [uid, u64::from(percent), 0, 0, 0, 0]) }).map(|_| ())
 }

@@ -19,7 +19,7 @@
 //! (mode 1), which the kernel answers only if that pid holds the claim.
 
 use super::acpi::{ok, tag4, Errno};
-use nonos_libc::mk_syscall_raw;
+use nonos_libc::syscall_raw;
 
 const FUNCTION_OF: i64 = tag4(b"MAFO");
 
@@ -36,7 +36,9 @@ pub fn function_of(asker: Asker, device_id: u64) -> Result<(u16, u8, u8, u8), Er
         Asker::Capsule => (0, 0),
         Asker::Holder(pid) => (1, u64::from(pid)),
     };
-    let v = ok(mk_syscall_raw(FUNCTION_OF, [mode, pid, device_id, 0, 0, 0]))?;
+    // SAFETY: FUNCTION_OF reads every argument as a number (ids, flags, ports, firmware addresses),
+    // none as an address in this process.
+    let v = ok(unsafe { syscall_raw(FUNCTION_OF, [mode, pid, device_id, 0, 0, 0]) })?;
     let devfn = (v & 0xFF) as u8;
     Ok(((v >> 16) as u16, (v >> 8) as u8, devfn >> 3, devfn & 7))
 }

@@ -17,9 +17,11 @@
 //! MkAcpiPower: the battery and AC word, for MkBatteryStatus.
 
 use super::acpi::{ok, Errno, POWER};
-use nonos_libc::mk_syscall_raw;
+use nonos_libc::syscall_raw;
 
 /// The battery and AC word MkAcpiPower takes (power_report.rs layout).
 pub fn power_report(word: u64) -> Result<(), Errno> {
-    ok(mk_syscall_raw(POWER, [word, 0, 0, 0, 0, 0])).map(|_| ())
+    // SAFETY: POWER reads every argument as a number (ids, flags, ports, firmware addresses), none
+    // as an address in this process.
+    ok(unsafe { syscall_raw(POWER, [word, 0, 0, 0, 0, 0]) }).map(|_| ())
 }

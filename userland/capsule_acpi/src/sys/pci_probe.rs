@@ -18,12 +18,14 @@
 //! one function and add it to the device table if it now answers.
 
 use super::acpi::{ok, tag4, Errno};
-use nonos_libc::mk_syscall_raw;
+use nonos_libc::syscall_raw;
 
 const PROBE: i64 = tag4(b"MPPF");
 
 /// Segment 0 only; the device id the kernel gave it.
 pub fn probe_function(bus: u8, dev: u8, func: u8) -> Result<u64, Errno> {
     let devfn = u64::from(dev) << 3 | u64::from(func);
-    ok(mk_syscall_raw(PROBE, [u64::from(bus), devfn, 0, 0, 0, 0]))
+    // SAFETY: PROBE reads every argument as a number (ids, flags, ports, firmware addresses), none
+    // as an address in this process.
+    ok(unsafe { syscall_raw(PROBE, [u64::from(bus), devfn, 0, 0, 0, 0]) })
 }

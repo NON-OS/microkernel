@@ -18,7 +18,7 @@
 
 use super::acpi::{ok, tag4, Errno};
 use nonos_aml::sleep::SleepTypes;
-use nonos_libc::mk_syscall_raw;
+use nonos_libc::syscall_raw;
 
 const SLEEP: i64 = tag4(b"MASL");
 
@@ -26,5 +26,7 @@ pub const SOFT_OFF: u8 = 5;
 
 pub fn acpi_sleep(state: u8, t: SleepTypes) -> Result<(), Errno> {
     let args = [u64::from(state), u64::from(t.a), u64::from(t.b), 0, 0, 0];
-    ok(mk_syscall_raw(SLEEP, args)).map(|_| ())
+    // SAFETY: SLEEP reads every argument as a number (ids, flags, ports, firmware addresses), none
+    // as an address in this process.
+    ok(unsafe { syscall_raw(SLEEP, args) }).map(|_| ())
 }

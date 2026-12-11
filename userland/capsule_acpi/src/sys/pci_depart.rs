@@ -20,7 +20,7 @@
 //! while anyone holds the function.
 
 use super::acpi::{ok, tag4, Errno};
-use nonos_libc::mk_syscall_raw;
+use nonos_libc::syscall_raw;
 
 const DEPART: i64 = tag4(b"MPDP");
 pub const EBUSY: Errno = -16;
@@ -33,11 +33,15 @@ pub enum Why {
 
 /// An ACPI platform record, by its device id (modes 2 and 3).
 pub fn depart_record(device_id: u64, why: Why) -> Result<u64, Errno> {
-    ok(mk_syscall_raw(DEPART, [device_id, 0, why as u64 + 2, 0, 0, 0]))
+    // SAFETY: DEPART reads every argument as a number (ids, flags, ports, firmware addresses), none
+    // as an address in this process.
+    ok(unsafe { syscall_raw(DEPART, [device_id, 0, why as u64 + 2, 0, 0, 0]) })
 }
 
 /// Segment 0 only; the device id the function had.
 pub fn depart(bus: u8, dev: u8, func: u8, why: Why) -> Result<u64, Errno> {
     let devfn = u64::from(dev) << 3 | u64::from(func);
-    ok(mk_syscall_raw(DEPART, [u64::from(bus), devfn, why as u64, 0, 0, 0]))
+    // SAFETY: DEPART reads every argument as a number (ids, flags, ports, firmware addresses), none
+    // as an address in this process.
+    ok(unsafe { syscall_raw(DEPART, [u64::from(bus), devfn, why as u64, 0, 0, 0]) })
 }

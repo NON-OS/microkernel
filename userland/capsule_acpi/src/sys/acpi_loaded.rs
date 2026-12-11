@@ -19,10 +19,12 @@
 //! the measured list covers it and the attested root moves with it.
 
 use super::acpi::{ok, tag4, Errno};
-use nonos_libc::mk_syscall_raw;
+use nonos_libc::syscall_raw;
 
 const LOADED: i64 = tag4(b"MALD");
 
 pub fn acpi_loaded(bytes: &[u8]) -> Result<(), Errno> {
-    ok(mk_syscall_raw(LOADED, [bytes.as_ptr() as u64, bytes.len() as u64, 0, 0, 0, 0])).map(|_| ())
+    // SAFETY: the kernel reads `bytes`, a slice borrowed for the call, within the length beside its
+    // address.
+    ok(unsafe { syscall_raw(LOADED, [bytes.as_ptr() as u64, bytes.len() as u64, 0, 0, 0, 0]) }).map(|_| ())
 }

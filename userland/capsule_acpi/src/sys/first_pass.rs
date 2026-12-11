@@ -18,10 +18,12 @@
 //! the thread group of capsule may say so; saying it again changes nothing.
 
 use super::acpi::{ok, tag4, Errno};
-use nonos_libc::mk_syscall_raw;
+use nonos_libc::syscall_raw;
 
 const FIRST_PASS: i64 = tag4(b"MAFP");
 
 pub fn first_pass_done() -> Result<(), Errno> {
-    ok(mk_syscall_raw(FIRST_PASS, [0; 6])).map(|_| ())
+    // SAFETY: FIRST_PASS reads every argument as a number (ids, flags, ports, firmware addresses),
+    // none as an address in this process.
+    ok(unsafe { syscall_raw(FIRST_PASS, [0; 6]) }).map(|_| ())
 }

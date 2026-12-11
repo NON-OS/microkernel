@@ -18,12 +18,14 @@
 //! for the broker to answer which domain a function lies in.
 
 use super::acpi::{ok, tag4, Errno};
-use nonos_libc::mk_syscall_raw;
+use nonos_libc::syscall_raw;
 
 const PROXIMITY: i64 = tag4(b"MAPX");
 
 pub fn proximity(segment: u16, first: u8, last: u8, domain: u32) -> Result<(), Errno> {
     let buses = u64::from(first) << 8 | u64::from(last);
     let args = [u64::from(segment), buses, u64::from(domain), 0, 0, 0];
-    ok(mk_syscall_raw(PROXIMITY, args)).map(|_| ())
+    // SAFETY: PROXIMITY reads every argument as a number (ids, flags, ports, firmware addresses),
+    // none as an address in this process.
+    ok(unsafe { syscall_raw(PROXIMITY, args) }).map(|_| ())
 }

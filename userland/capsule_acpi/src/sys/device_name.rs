@@ -21,7 +21,7 @@
 use super::acpi::{ok, tag4, Errno};
 use super::function_of::Asker;
 use alloc::vec::Vec;
-use nonos_libc::mk_syscall_raw;
+use nonos_libc::syscall_raw;
 
 const DEVICE_NAME: i64 = tag4(b"MADN");
 const NAME_MAX: usize = 8 + 8 + 1 + 127;
@@ -40,7 +40,9 @@ pub fn device_name(asker: Asker, device_id: u64) -> Result<Name, Errno> {
     };
     let mut b = [0u8; NAME_MAX];
     let out = b.as_mut_ptr() as u64;
-    let n = ok(mk_syscall_raw(DEVICE_NAME, [mode, pid, device_id, out, 0, 0]))? as usize;
+    // SAFETY: the kernel writes at most NAME_MAX bytes, its longest name record, at `out`, the
+    // start of `b`, a local array of exactly NAME_MAX.
+    let n = ok(unsafe { syscall_raw(DEVICE_NAME, [mode, pid, device_id, out, 0, 0]) })? as usize;
     let b = &b[..n.min(NAME_MAX)];
     let (head, rest) = b.split_at_checked(17).ok_or(-22i64)?;
     let mut hid = [0u8; 8];

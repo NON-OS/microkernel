@@ -18,12 +18,14 @@
 //! out of every grant.
 
 use super::acpi::{ok, tag4, Errno};
-use nonos_libc::mk_syscall_raw;
+use nonos_libc::syscall_raw;
 
 const RESERVED: i64 = tag4(b"MAMR");
 
 /// How many ranges the broker keeps in all.
 pub fn reserved(ranges: &[u8]) -> Result<u64, Errno> {
     let (ptr, len) = (ranges.as_ptr() as u64, ranges.len() as u64);
-    ok(mk_syscall_raw(RESERVED, [ptr, len, 0, 0, 0, 0]))
+    // SAFETY: the kernel reads `len` bytes at `ptr`, both taken from `ranges`, a slice borrowed for
+    // the call.
+    ok(unsafe { syscall_raw(RESERVED, [ptr, len, 0, 0, 0, 0]) })
 }

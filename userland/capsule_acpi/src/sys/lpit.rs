@@ -18,7 +18,7 @@
 //! the residency counter of each one now (`src/syscall/microkernel/acpi/lpit.rs`).
 
 use super::acpi::{ok, tag4, Errno};
-use nonos_libc::mk_syscall_raw;
+use nonos_libc::syscall_raw;
 
 const LPIT: i64 = tag4(b"MALP");
 
@@ -30,5 +30,7 @@ pub const FREQUENCY: u64 = 3;
 pub const COUNTER: u64 = 4;
 
 pub fn lpit(index: u32, field: u64) -> Result<u64, Errno> {
-    ok(mk_syscall_raw(LPIT, [u64::from(index), field, 0, 0, 0, 0]))
+    // SAFETY: LPIT reads every argument as a number (ids, flags, ports, firmware addresses), none
+    // as an address in this process.
+    ok(unsafe { syscall_raw(LPIT, [u64::from(index), field, 0, 0, 0, 0]) })
 }

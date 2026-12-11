@@ -18,10 +18,12 @@
 //! the posture line of the kernel.
 
 use super::acpi::{ok, tag4, Errno};
-use nonos_libc::mk_syscall_raw;
+use nonos_libc::syscall_raw;
 
 const HW_ERROR: i64 = tag4(b"MAHE");
 
 pub fn hw_error(severity: u32) -> Result<(), Errno> {
-    ok(mk_syscall_raw(HW_ERROR, [u64::from(severity), 0, 0, 0, 0, 0])).map(|_| ())
+    // SAFETY: HW_ERROR reads every argument as a number (ids, flags, ports, firmware addresses),
+    // none as an address in this process.
+    ok(unsafe { syscall_raw(HW_ERROR, [u64::from(severity), 0, 0, 0, 0, 0]) }).map(|_| ())
 }

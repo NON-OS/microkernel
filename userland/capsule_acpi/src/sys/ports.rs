@@ -18,7 +18,7 @@
 //! PCIe port firmware calls external-facing, each named by its function.
 
 use super::acpi::{ok, tag4, Errno};
-use nonos_libc::mk_syscall_raw;
+use nonos_libc::syscall_raw;
 
 const USB_PORTS: i64 = tag4(b"MAUP");
 const EXTERNAL_PORT: i64 = tag4(b"MAXP");
@@ -32,11 +32,15 @@ fn bus_devfn(f: Bdf) -> u64 {
 /// The host broker device id.
 pub fn usb_ports(f: Bdf, facts: &[u8]) -> Result<u64, Errno> {
     let (ptr, len) = (facts.as_ptr() as u64, facts.len() as u64);
-    ok(mk_syscall_raw(USB_PORTS, [u64::from(f.0), bus_devfn(f), ptr, len, 0, 0]))
+    // SAFETY: the kernel reads `len` bytes at `ptr`, both taken from `facts`, a slice borrowed for
+    // the call.
+    ok(unsafe { syscall_raw(USB_PORTS, [u64::from(f.0), bus_devfn(f), ptr, len, 0, 0]) })
 }
 
 /// How many functions the kernel flagged, the port among them.
 pub fn external_port(f: Bdf, dma_property: bool) -> Result<u64, Errno> {
     let flags = 1 | u64::from(dma_property) << 1;
-    ok(mk_syscall_raw(EXTERNAL_PORT, [u64::from(f.0), bus_devfn(f), flags, 0, 0, 0]))
+    // SAFETY: EXTERNAL_PORT reads every argument as a number (ids, flags, ports, firmware
+    // addresses), none as an address in this process.
+    ok(unsafe { syscall_raw(EXTERNAL_PORT, [u64::from(f.0), bus_devfn(f), flags, 0, 0, 0]) })
 }

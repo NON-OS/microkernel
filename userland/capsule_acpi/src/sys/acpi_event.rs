@@ -19,7 +19,7 @@
 //! (`broker::acpi::platform_event`).
 
 use super::acpi::{ok, tag4, Errno};
-use nonos_libc::mk_syscall_raw;
+use nonos_libc::syscall_raw;
 
 const EVENT: i64 = tag4(b"MAEV");
 
@@ -42,13 +42,17 @@ pub const CRITICAL: u64 = 1 << 18;
 pub const AGAIN: Errno = -11;
 
 pub fn acpi_event(kind: u64, value: u64) -> Result<(), Errno> {
-    ok(mk_syscall_raw(EVENT, [kind, value, 0, 0, 0, 0])).map(|_| ())
+    // SAFETY: EVENT reads every argument as a number (ids, flags, ports, firmware addresses), none
+    // as an address in this process.
+    ok(unsafe { syscall_raw(EVENT, [kind, value, 0, 0, 0, 0]) }).map(|_| ())
 }
 
 /// BUTTON_TAKEN: true when a capsule served the button before this one,
 /// which is then a restart.
 pub fn button_taken() -> Result<bool, Errno> {
-    ok(mk_syscall_raw(EVENT, [BUTTON_TAKEN, 0, 0, 0, 0, 0])).map(|v| v == 1)
+    // SAFETY: EVENT reads every argument as a number (ids, flags, ports, firmware addresses), none
+    // as an address in this process.
+    ok(unsafe { syscall_raw(EVENT, [BUTTON_TAKEN, 0, 0, 0, 0, 0]) }).map(|v| v == 1)
 }
 
 /// The Global Lock held, or about to be given back. A refusal costs only

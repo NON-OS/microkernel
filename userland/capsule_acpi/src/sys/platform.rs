@@ -19,11 +19,13 @@
 //! table; the answer is the broker device id, new or already there.
 
 use super::acpi::{ok, tag4, Errno};
-use nonos_libc::mk_syscall_raw;
+use nonos_libc::syscall_raw;
 
 const PLATFORM: i64 = tag4(b"MAPD");
 
 pub fn platform_device(record: &[u8]) -> Result<u64, Errno> {
     let (ptr, len) = (record.as_ptr() as u64, record.len() as u64);
-    ok(mk_syscall_raw(PLATFORM, [ptr, len, 0, 0, 0, 0]))
+    // SAFETY: the kernel reads `len` bytes at `ptr`, both taken from `record`, a slice borrowed for
+    // the call.
+    ok(unsafe { syscall_raw(PLATFORM, [ptr, len, 0, 0, 0, 0]) })
 }

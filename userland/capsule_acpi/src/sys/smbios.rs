@@ -20,16 +20,19 @@
 use super::acpi::{ok, tag4, Errno};
 use alloc::vec;
 use alloc::vec::Vec;
-use nonos_libc::mk_syscall_raw;
+use nonos_libc::syscall_raw;
 
 const SMBIOS: i64 = tag4(b"MSMB");
 pub const ENTRY_POINT: u64 = 0;
 pub const STRUCTURES: u64 = 1;
 
 pub fn smbios(which: u64) -> Result<Vec<u8>, Errno> {
-    let len = ok(mk_syscall_raw(SMBIOS, [which, 0, 0, 0, 0, 0]))? as usize;
+    // SAFETY: SMBIOS with address 0 only says the length of the record; nothing is read or written.
+    let len = ok(unsafe { syscall_raw(SMBIOS, [which, 0, 0, 0, 0, 0]) })? as usize;
     let mut buf = vec![0u8; len];
-    let got = ok(mk_syscall_raw(SMBIOS, [which, buf.as_mut_ptr() as u64, len as u64, 0, 0, 0]))?;
+    // SAFETY: the kernel writes at most the length beside the address (it refuses a buffer shorter
+    // than the record) into `buf`, a vector of exactly that length owned here.
+    let got = ok(unsafe { syscall_raw(SMBIOS, [which, buf.as_mut_ptr() as u64, len as u64, 0, 0, 0]) })?;
     buf.truncate(got as usize);
     Ok(buf)
 }

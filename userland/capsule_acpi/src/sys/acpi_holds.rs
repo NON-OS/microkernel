@@ -19,12 +19,14 @@
 //! HOLDER asks by device id instead (`holder.rs`).
 
 use super::acpi::{ok, tag4, Errno};
-use nonos_libc::mk_syscall_raw;
+use nonos_libc::syscall_raw;
 
 const HOLDS: i64 = tag4(b"MAHO");
 const LOOK: u64 = 0;
 
 pub fn claimed_by_anyone((seg, bus, dev, func): (u16, u8, u8, u8)) -> Result<bool, Errno> {
     let bus_devfn = u64::from(bus) << 8 | u64::from(dev) << 3 | u64::from(func);
-    ok(mk_syscall_raw(HOLDS, [LOOK, 0, u64::from(seg), bus_devfn, 0, 0])).map(|r| r == 1)
+    // SAFETY: HOLDS reads every argument as a number (ids, flags, ports, firmware addresses), none
+    // as an address in this process.
+    ok(unsafe { syscall_raw(HOLDS, [LOOK, 0, u64::from(seg), bus_devfn, 0, 0]) }).map(|r| r == 1)
 }
