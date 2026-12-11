@@ -106,32 +106,32 @@ Pictures do not open in this release. Image Viewer, the gallery and picture view
 The source behind the facts above, at the commit in the footer.
 
 - How sound travels
-  - The audio service: `audio_server` in `userland/capsule_audio/README.md:3-6`.
-  - Four streams, two per program: `MAX_STREAMS` and `PER_OWNER` in `userland/capsule_audio/src/server/streams.rs:19-21`.
+  - The audio service: `audio_server` in [`userland/capsule_audio/README.md:3-6`](../../userland/capsule_audio/README.md#L3-L6 "audio_server").
+  - Four streams, two per program: `MAX_STREAMS` and `PER_OWNER` in [`userland/capsule_audio/src/server/streams.rs:21-23`](../../userland/capsule_audio/src/server/streams.rs#L21-L23 "PER_OWNER").
   - Only `audio.server` may send to `driver.hda0`: `src/services/registry/held_table.rs:35`.
-  - The controllers the driver runs: `hda_controller` in `userland/capsule_driver_hda/src/controller/intel.rs:65-67`.
+  - The controllers the driver runs: `hda_controller` in [`userland/capsule_driver_hda/src/controller/intel/identity.rs:48-50`](../../userland/capsule_driver_hda/src/controller/intel/identity.rs#L48-L50 "hda_controller").
 - The volume
-  - One gain over every sample, tones included: `MasterVolume` in `userland/capsule_audio/src/volume.rs:17-30`.
-  - Steps of 5: `VOLUME_STEP` in `userland/capsule_desktop_shell/src/state/volume.rs:32`.
+  - One gain over every sample, tones included: `MasterVolume` in [`userland/capsule_audio/src/volume.rs:30-43`](../../userland/capsule_audio/src/volume.rs#L30-L43 "MasterVolume").
+  - Steps of 5: `VOLUME_STEP` in [`userland/capsule_desktop_shell/src/state/volume/keys.rs:25`](../../userland/capsule_desktop_shell/src/state/volume/keys.rs#L25 "VOLUME_STEP").
   - The level applied as its square: `gain` in `userland/capsule_audio/src/volume.rs:20-37`.
 - Where the sound comes out
-  - Every output, on the codec with speakers: the walk over each codec `STATESTS` names, `userland/capsule_driver_hda/README.md:106-110`.
-  - The jack read twice a second: `POLL_MS` in `userland/capsule_driver_hda/src/server/runner/jack_poll.rs:18-29`.
-  - The `Output device` row: `playing_through` in `userland/capsule_settings/src/settings/state/audio_output.rs:53-57`.
+  - Every output, on the codec with speakers: the walk over each codec `STATESTS` names, [`userland/capsule_driver_hda/src/constants/regs.rs:26-30`](../../userland/capsule_driver_hda/src/constants/regs.rs#L26-L30 "STATESTS").
+  - The jack read twice a second: `POLL_MS` in [`userland/capsule_driver_hda/src/server/runner/jack_schedule.rs:24-35`](../../userland/capsule_driver_hda/src/server/runner/jack_schedule.rs#L24-L35 "POLL_MS").
+  - The `Output device` row: `playing_through` in [`userland/capsule_settings/src/settings/state/audio_output.rs:53-57`](../../userland/capsule_settings/src/settings/state/audio_output.rs#L53-L57 "playing_through").
 - When nothing plays
-  - The short forms and sentences: `MESSAGES` and `SHORT` in `userland/audio_proto/src/output.rs:49-62`.
-  - The SST engines: `SST` in `userland/capsule_driver_hda/src/controller/sst.rs:33`.
+  - The short forms and sentences: `MESSAGES` and `SHORT` in [`userland/audio_proto/src/output.rs:60-73`](../../userland/audio_proto/src/output.rs#L60-L73 "SHORT").
+  - The SST engines: `SST` in [`userland/capsule_driver_hda/src/controller/sst.rs:38`](../../userland/capsule_driver_hda/src/controller/sst.rs#L38 "SST").
 - Music
-  - The `Resonare` window: `audio_player` in `userland/capsule_audio_player/README.md:3`.
-  - The formats: `DECODERS` in `userland/capsule_audio_player/src/decode/sniff.rs:26`, and 8, 16 or 24-bit WAV in `parse_riff`, `userland/capsule_audio_player/src/decode/wav_pcm.rs:17-51`.
-  - 32 MiB per track: `MAX_FILE` in `userland/capsule_audio_player/src/track_limit.rs:26`.
-  - The keys: `shortcut` in `userland/capsule_audio_player/src/ui/shortcut.rs:36`, and `key` in `userland/capsule_audio_player/src/ui/event.rs:47`.
+  - The `Resonare` window: `audio_player` in [`userland/capsule_audio_player/README.md:3`](../../userland/capsule_audio_player/README.md#L3 "audio_player").
+  - The formats: `DECODERS` in [`userland/capsule_audio_player/src/decode/sniff.rs:26`](../../userland/capsule_audio_player/src/decode/sniff.rs#L26 "DECODERS"), and 8, 16 or 24-bit WAV in `parse_riff`, [`userland/capsule_audio_player/src/decode/wav_pcm.rs:17-51`](../../userland/capsule_audio_player/src/decode/wav_pcm.rs#L17-L51 "parse_riff").
+  - 32 MiB per track: `MAX_FILE` in [`userland/capsule_audio_player/src/track_limit.rs:26`](../../userland/capsule_audio_player/src/track_limit.rs#L26 "MAX_FILE").
+  - The keys: `shortcut` in [`userland/capsule_audio_player/src/ui/shortcut.rs:36`](../../userland/capsule_audio_player/src/ui/shortcut.rs#L36 "shortcut"), and `key` in [`userland/capsule_audio_player/src/ui/event.rs:47`](../../userland/capsule_audio_player/src/ui/event.rs#L47 "key").
 - Video
-  - Motion-JPEG AVI only: `video_player` in `userland/capsule_video_player/README.md:3-4`.
-  - No sound: `NO_SOUND` in `userland/capsule_video_player/src/ui/player/paint.rs:29`.
-  - The folders listed: `ROOTS` in `userland/capsule_video_player/src/catalog/folders.rs:23`.
+  - Motion-JPEG AVI only: `video_player` in [`userland/capsule_video_player/README.md:3-4`](../../userland/capsule_video_player/README.md#L3-L4 "video_player").
+  - No sound: `NO_SOUND` in [`userland/capsule_video_player/src/ui/player/paint.rs:33`](../../userland/capsule_video_player/src/ui/player/paint.rs#L33 "NO_SOUND").
+  - The folders listed: `ROOTS` in [`userland/capsule_video_player/src/catalog/folders.rs:23`](../../userland/capsule_video_player/src/catalog/folders.rs#L23 "ROOTS").
   - The sample films: `NONOS_STORE_MEDIA_ENTRIES` in `mk/40-run.mk:39-45`.
-  - The keys: `from_key` in `userland/capsule_video_player/src/event/key.rs:43`.
+  - The keys: `from_key` in [`userland/capsule_video_player/src/event/key.rs:43`](../../userland/capsule_video_player/src/event/key.rs#L43 "from_key").
 - Pictures
   - Image Viewer is in `userland/capsule_image_viewer`, and no profile in `tools/nix/config.nix` turns on its `nonos-capsule-image-viewer` feature from `Cargo.toml`.
 

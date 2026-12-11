@@ -89,26 +89,26 @@ The PS/2 keyboard with its layouts: Works on an x86_64 laptop (Intel Gemini Lake
 The code behind each section, at the commit in the footer.
 
 - The six layouts
-  - The six layouts: `Layout` in `userland/nonos_keymap/src/layout.rs:21-28`.
-  - The six setup rows: `POLICY_LAYOUTS` in `userland/nonos_keymap/src/policy.rs:28`.
-  - Right `Alt` as AltGr: `MOD_ALTGR` in `userland/capsule_driver_ps2_input/src/keymap/modifiers.rs:37-39`, and `ALTGR_MASK` in `userland/capsule_driver_usb_hid/src/hid/keymap/resolve.rs:22-24`.
-  - The labels with no key table: `KEYBOARD_LAYOUT_LABELS` in `userland/policy_proto/src/keyboard_layout_labels.rs:17-28`.
-  - Caps Lock leaves an umlaut lowercase: the note above `letter` in `userland/nonos_keymap/src/tables/de.rs:19-21`.
+  - The six layouts: `Layout` in [`userland/nonos_keymap/src/layout.rs:21-28`](../../userland/nonos_keymap/src/layout.rs#L21-L28 "Layout").
+  - The six setup rows: `POLICY_LAYOUTS` in [`userland/nonos_keymap/src/policy.rs:28`](../../userland/nonos_keymap/src/policy.rs#L28 "POLICY_LAYOUTS").
+  - Right `Alt` as AltGr: `MOD_ALTGR` in [`userland/capsule_driver_ps2_input/src/keymap/modifiers.rs:29-31`](../../userland/capsule_driver_ps2_input/src/keymap/modifiers.rs#L29-L31 "MOD_ALTGR"), and `ALTGR_MASK` in [`userland/capsule_driver_usb_hid/src/hid/keymap/resolve.rs:24-26`](../../userland/capsule_driver_usb_hid/src/hid/keymap/resolve.rs#L24-L26 "ALTGR_MASK").
+  - The labels with no key table: `KEYBOARD_LAYOUT_LABELS` in [`userland/policy_proto/src/keyboard_layout_labels.rs:17-28`](../../userland/policy_proto/src/keyboard_layout_labels.rs#L17-L28 "KEYBOARD_LAYOUT_LABELS").
+  - Caps Lock leaves an umlaut lowercase: the note above `letter` in [`userland/nonos_keymap/src/tables/de.rs:27-29`](../../userland/nonos_keymap/src/tables/de.rs#L27-L29 "letter").
 - Accents
   - The accent keys: `dead(Accent::...)` in the `symbol` tables of `userland/nonos_keymap/src/tables/de.rs`, `fr.rs` and `es.rs`.
   - The letters each accent makes, and Space: `compose` in `userland/nonos_keymap/src/dead.rs`.
   - The accent held for the next key, Shift waited through, a repeat of the letter: `dead_press` and `accented` in `userland/nonos_keymap/src/held.rs`.
 - Choosing a layout at first boot
-  - The step keys: `on_key` in `userland/capsule_setup_wizard/src/render/screens/keyboard.rs:45-46`, and `list_nav` in `userland/capsule_setup_wizard/src/server/step.rs:32`.
-  - The layout written as you leave the step: `write_on_advance` in `userland/capsule_setup_wizard/src/render/screens/keyboard_live.rs:13-22`.
+  - The keys of the step: `on_key` in [`userland/capsule_setup_wizard/src/render/screens/keyboard.rs:43-44`](../../userland/capsule_setup_wizard/src/render/screens/keyboard.rs#L43-L44 "on_key"), and `list_nav` in [`userland/capsule_setup_wizard/src/server/step.rs:32`](../../userland/capsule_setup_wizard/src/server/step.rs#L32 "list_nav").
+  - The layout written as you leave the step: `write_on_advance` in [`userland/capsule_setup_wizard/src/render/screens/keyboard_live.rs:13-22`](../../userland/capsule_setup_wizard/src/render/screens/keyboard_live.rs#L13-L22 "write_on_advance").
 - Switching while you type
-  - The cycle order: `Layout::next` in `userland/nonos_keymap/src/layout.rs:55-57`.
-  - The switch of each driver, and the debug line: `LAYOUT_INDEX` and `cycle` in `userland/capsule_driver_usb_hid/src/hid/active.rs:28-52`.
-  - No keyboard layout row in Settings: `ALL_FIELDS` in `userland/capsule_settings/src/settings/schema/all_fields.rs:24-41`.
+  - The cycle order: `Layout::next` in [`userland/nonos_keymap/src/layout.rs:55-57`](../../userland/nonos_keymap/src/layout.rs#L55-L57 "next").
+  - The switch of each driver, and the debug line: `LAYOUT_INDEX` and `cycle` in [`userland/capsule_driver_usb_hid/src/hid/active.rs:43-52`](../../userland/capsule_driver_usb_hid/src/hid/active.rs#L43-L52 "cycle").
+  - No keyboard layout row in Settings: `ALL_FIELDS` in [`userland/capsule_settings/src/settings/schema/all_fields.rs:24-41`](../../userland/capsule_settings/src/settings/schema/all_fields.rs#L24-L41 "ALL_FIELDS").
 - How keyboards apply the layout
-  - USB interface class 0x03: `CLASS_HID` in `userland/capsule_driver_usb_hid/src/descriptors/types.rs:20`.
-  - The policy store asked at most once a second: `POLICY` in `userland/capsule_driver_ps2_input/src/keymap/active.rs:31`.
-  - A release sent with the code of its press: `HeldKeys` in `userland/nonos_keymap/src/held.rs:32`.
+  - USB interface class 0x03: `CLASS_HID` in [`userland/capsule_driver_usb_hid/src/descriptors/types.rs:24`](../../userland/capsule_driver_usb_hid/src/descriptors/types.rs#L24 "CLASS_HID").
+  - The policy store asked at most once a second: `POLICY` in [`userland/capsule_driver_ps2_input/src/keymap/active.rs:31`](../../userland/capsule_driver_ps2_input/src/keymap/active.rs#L31 "POLICY").
+  - A release sent with the code of its press: `HeldKeys` in [`userland/nonos_keymap/src/held.rs:38`](../../userland/nonos_keymap/src/held.rs#L38 "HeldKeys").
   - Host tests that check the tables and the held-key rule, and pass on this commit: `userland/input_proofs` (`layout_tests.rs`, `held_keys_tests.rs`), 96 tests, and `userland/ps2_input_proofs`, 38 tests.
 
 ## See also

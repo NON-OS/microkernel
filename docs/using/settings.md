@@ -127,7 +127,7 @@ The note under the row says `Files and installed apps are kept between boots`. O
 | `Volume` | How loud the tones of the desktop are. |
 | `Alert sounds` | A tone for warnings and errors. |
 
-`Volume` here is the tones' level only. The master volume, which every sound passes through, is set with the volume keys or the slider in Music. The notes under `System sound` and `Volume` still say Music has its own volume; in this release the slider of Music is the master volume. See [Sound and media](audio.md).
+`Volume` here is the tones' level only. The master volume, which every sound passes through, is set with the volume keys or the slider in Music. The notes under `System sound` and `Volume` still say Music has its own volume; in this release The Music slider is the master volume. See [Sound and media](audio.md).
 
 ### Updates
 
@@ -161,41 +161,41 @@ The policy store keeps its values in memory.
 The source behind the facts above, at the commit in the footer.
 
 - How Settings works
-  - An editor for the policy store: `capsule_settings` in `userland/capsule_settings/README.md:5-6`.
-  - The `settings applied` notice: `notify_applied` in `userland/capsule_settings/src/settings/ipc/notify_shell.rs:29-32`.
-  - The status strip when the policy store does not answer: `message` in `userland/capsule_settings/src/settings/ui/status_bar.rs:51-53`.
-  - The build checks rows against the list of fields: `all_placed` in `userland/capsule_settings/src/settings/schema/coverage.rs:50-61`, and `all_listed` in `userland/capsule_settings/src/settings/schema/coverage_listed.rs:38-60`.
+  - An editor for the policy store: `capsule_settings` in [`userland/capsule_settings/README.md:5-6`](../../userland/capsule_settings/README.md#L5-L6 "capsule_settings").
+  - The `settings applied` notice: `notify_applied` in [`userland/capsule_settings/src/settings/ipc/notify_shell.rs:32-35`](../../userland/capsule_settings/src/settings/ipc/notify_shell.rs#L32-L35 "notify_applied").
+  - The status strip when the policy store does not answer: `message` in [`userland/capsule_settings/src/settings/ui/status_bar.rs:54-56`](../../userland/capsule_settings/src/settings/ui/status_bar.rs#L54-L56 "message").
+  - The build checks rows against the list of fields: `all_placed` in [`userland/capsule_settings/src/settings/schema/coverage.rs:50-61`](../../userland/capsule_settings/src/settings/schema/coverage.rs#L50-L61 "all_placed"), and `all_listed` in [`userland/capsule_settings/src/settings/schema/coverage_listed.rs:38-60`](../../userland/capsule_settings/src/settings/schema/coverage_listed.rs#L38-L60 "all_listed").
 - Moving around
-  - The keys: `on_event_browsing` in `userland/capsule_settings/src/settings/event/on_event_browsing.rs:30`.
+  - The keys: `on_event_browsing` in [`userland/capsule_settings/src/settings/event/on_event_browsing.rs:30`](../../userland/capsule_settings/src/settings/event/on_event_browsing.rs#L30 "on_event_browsing").
 - The ten panels
-  - Sidebar order: `SECTIONS` in `userland/capsule_settings/src/settings/section.rs:31`.
-  - The rows of each panel are in `userland/capsule_settings/src/settings/schema/blocks/`, and the labels come from `label_of` in `userland/policy_proto/src/field_label.rs:19`.
+  - Sidebar order: `SECTIONS` in [`userland/capsule_settings/src/settings/section.rs:32`](../../userland/capsule_settings/src/settings/section.rs#L32 "SECTIONS").
+  - The rows of each panel are in `userland/capsule_settings/src/settings/schema/blocks/`, and the labels come from `label_of` in [`userland/policy_proto/src/field_label.rs:19`](../../userland/policy_proto/src/field_label.rs#L19 "label_of").
 - Network
-  - The three route names: `ROUTE_LABELS` in `userland/policy_proto/src/route.rs:35`.
-  - The adapter is named, never driven: `PCI_CLASS_NETWORK` in `userland/capsule_settings/src/wifi/interface.rs:17-27`.
-  - Downloads take Tor and the wallet never goes direct: `for_installs` and `for_wallet` in `userland/nonos_route_link/src/chosen.rs:45-53`.
+  - The three route names: `ROUTE_LABELS` in [`userland/policy_proto/src/route.rs:35`](../../userland/policy_proto/src/route.rs#L35 "ROUTE_LABELS").
+  - The adapter is named, never driven: `PCI_CLASS_NETWORK` in [`userland/capsule_settings/src/wifi/wifi_class.rs:25-35`](../../userland/capsule_settings/src/wifi/wifi_class.rs#L25-L35 "PCI_CLASS_NETWORK").
+  - Downloads take Tor and the wallet never goes direct: `for_installs` and `for_wallet` in [`userland/nonos_route_link/src/chosen.rs:41-49`](../../userland/nonos_route_link/src/chosen.rs#L41-L49 "for_wallet").
 - Wi-Fi
   - Saved only when data is kept: `put` in `userland/nonos_wifi_client/src/saved/write.rs:17-22`.
   - Open networks refused: `OpenNetwork` in `userland/nonos_wifi_core/src/mlme/beacon.rs:50-51`.
-  - The keys of the panel: `wifi_key` in `userland/capsule_settings/src/settings/event/wifi_key.rs:42-55`.
+  - The panel keys: `wifi_key` in [`userland/capsule_settings/src/settings/event/wifi_key.rs:42-55`](../../userland/capsule_settings/src/settings/event/wifi_key.rs#L42-L55 "wifi_key").
 - Bluetooth
-  - The keys of the panel: `bt_key` in `userland/capsule_settings/src/bluetooth/panel/key.rs:46-67`.
-  - What each key asks of the driver: `act` in `userland/capsule_settings/src/bluetooth/panel/act.rs:31-50`.
+  - The panel keys: `bt_key` in [`userland/capsule_settings/src/bluetooth/panel/key.rs:46-67`](../../userland/capsule_settings/src/bluetooth/panel/key.rs#L46-L67 "bt_key").
+  - What each key asks of the driver: `act` in [`userland/capsule_settings/src/bluetooth/panel/act.rs:31-50`](../../userland/capsule_settings/src/bluetooth/panel/act.rs#L31-L50 "act").
   - Six digits must be typed: `value` in `userland/capsule_settings/src/bluetooth/panel/digits.rs`.
   - Bonds last for the boot only: `Not yet` in `userland/capsule_driver_bt_usb/README.md`.
 - Privacy
-  - `Keep data across reboots` is read only: `read_only` in `userland/capsule_settings/src/settings/schema/read_only.rs:27-29`.
+  - `Keep data across reboots` is read only: `read_only` in [`userland/capsule_settings/src/settings/schema/read_only.rs:27-29`](../../userland/capsule_settings/src/settings/schema/read_only.rs#L27-L29 "read_only").
 - Sound
-  the slider of - Music is the master volume: `MasterVolume` in `userland/capsule_audio_player/src/audio_client/master.rs:17-23`.
+  - The Music slider is the master volume: `MasterVolume` in [`userland/capsule_audio_player/src/audio_client/master.rs:23-29`](../../userland/capsule_audio_player/src/audio_client/master.rs#L23-L29 "MasterVolume").
 - Updates
-  - No signed badge: `UPDATES` in `userland/capsule_settings/src/settings/schema/blocks/updates.rs:19-22`.
+  - No signed badge: `UPDATES` in [`userland/capsule_settings/src/settings/schema/blocks/updates.rs:19-22`](../../userland/capsule_settings/src/settings/schema/blocks/updates.rs#L19-L22 "UPDATES").
 - Developer
-  - The change goes to the kernel: `on_bool_set` in `userland/capsule_policy/src/push/on_bool_set.rs:22`.
+  - The change goes to the kernel: `on_bool_set` in [`userland/capsule_policy/src/push/on_bool_set.rs:22`](../../userland/capsule_policy/src/push/on_bool_set.rs#L22 "on_bool_set").
 - What Settings does not have
-  - The fields Settings lists: `ALL_FIELDS` in `userland/capsule_settings/src/settings/schema/all_fields.rs:24`.
+  - The fields Settings lists: `ALL_FIELDS` in [`userland/capsule_settings/src/settings/schema/all_fields.rs:24`](../../userland/capsule_settings/src/settings/schema/all_fields.rs#L24 "ALL_FIELDS").
 - How long a change lasts
-  - Written about a second after the last change: `QUIET_MS` in `userland/capsule_policy/src/keep/tick.rs:29-31`.
-  - The kept fields and `/nonos/settings/values`: `KEPT` in `userland/policy_proto/src/settings_record.rs:41-47`.
+  - Written about a second after the last change: `QUIET_MS` in [`userland/capsule_policy/src/keep/tick.rs:30-32`](../../userland/capsule_policy/src/keep/tick.rs#L30-L32 "QUIET_MS").
+  - The kept fields and `/nonos/settings/values`: `KEPT` in [`userland/policy_proto/src/settings_record.rs:47-53`](../../userland/policy_proto/src/settings_record.rs#L47-L53 "VALUES_PATH").
 
 ## See also
 

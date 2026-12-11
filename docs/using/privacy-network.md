@@ -117,24 +117,24 @@ The host tests of this path pass on this commit: `route_link_proofs` (73 tests),
 ## Where this comes from
 
 - The three choices
-  - The labels: `ROUTE_LABELS` in `userland/policy_proto/src/route.rs:35`; Nym listed first at setup: `ROUTES` in `userland/capsule_setup_wizard/src/render/screens/route.rs:12`; the words of the setup: `WHY` in `userland/capsule_setup_wizard/src/render/screens/route.rs:14-30`.
-  - A missing or unknown value read as Nym: `pick` in `userland/nonos_route_link/src/pick.rs:130-138`.
+  - The labels: `ROUTE_LABELS` in [`userland/policy_proto/src/route.rs:35`](../../userland/policy_proto/src/route.rs#L35 "ROUTE_LABELS"); Nym listed first at setup: `ROUTES` in [`userland/capsule_setup_wizard/src/render/screens/route.rs:17`](../../userland/capsule_setup_wizard/src/render/screens/route.rs#L17 "ROUTES"); the words of setup: `WHY` in [`userland/capsule_setup_wizard/src/render/screens/route.rs:21-37`](../../userland/capsule_setup_wizard/src/render/screens/route.rs#L21-L37 "WHY").
+  - A missing or unknown value read as Nym: `pick` in [`userland/nonos_route_link/src/pick.rs:116-124`](../../userland/nonos_route_link/src/pick.rs#L116-L124 "pick").
 - Switch networks
-  - Read again for each connection: `chosen` in `userland/nonos_route_link/src/chosen.rs:40-43`; read once by the browser: `from_system_default` in `userland/capsule_browser/src/browser/net/mixnet/system_default.rs`.
-  - The refusal when Nym is down: `NYM_DOWN` in `userland/nonos_route_link/src/pick.rs:43`.
+  - Read again for each connection: `chosen` in [`userland/nonos_route_link/src/chosen.rs:30-33`](../../userland/nonos_route_link/src/chosen.rs#L30-L33 "chosen"); read once by the browser: `from_system_default` in `userland/capsule_browser/src/browser/net/mixnet/system_default.rs`.
+  - The refusal when Nym is down: `NYM_DOWN` in [`userland/nonos_route_link/src/pick.rs:43`](../../userland/nonos_route_link/src/pick.rs#L43 "NYM_DOWN").
 - How a connection finds its way
   - `net.socks5` resolves only `net.nym`: `run` in `userland/capsule_socks5/src/setup.rs:27-38`.
 - Which programs follow the choice
-  - The direct-only commands: `direct_refused` in `userland/nonos_route_link/src/direct_only.rs:33-41`; the wallet: `for_wallet` and `private_only` in `userland/nonos_route_link/src/pick.rs:93-100`.
-  - The shield: `anonymous_route` in `userland/shield_core/src/net/tor/stream.rs`; installs over Tor: `for_installs` and `install_route` in `userland/nonos_route_link/src/pick.rs:58-63`.
+  - The direct-only commands: `direct_refused` in [`userland/nonos_route_link/src/direct_only.rs:33-41`](../../userland/nonos_route_link/src/direct_only.rs#L33-L41 "direct_refused"); the wallet: `for_wallet` and `private_only` in [`userland/nonos_route_link/src/pick.rs:84-91`](../../userland/nonos_route_link/src/pick.rs#L84-L91 "private_only").
+  - The shield: `anonymous_route` in `userland/shield_core/src/net/tor/stream.rs`; installs over Tor: `for_installs` and `install_route` in [`userland/nonos_route_link/src/pick.rs:58-63`](../../userland/nonos_route_link/src/pick.rs#L58-L63 "install_route").
   - Mirrors on a private address: `is_local` in `userland/capsule_linux/src/linux/net/route.rs`; the older comment on installs: `userland/policy_proto/src/route.rs`.
 - How names are looked up
-  - The `.onion` addresses: `is_onion` and `for_host` in `userland/nonos_route_link/src/pick.rs:71-109`; the pinned directory address: `API_HOST` and `API_ADDRESSES` in `userland/capsule_net_nym/src/directory_sync/live.rs:24-30`.
+  - The `.onion` addresses: `is_onion` and `for_host` in [`userland/nonos_route_link/src/pick.rs:103-126`](../../userland/nonos_route_link/src/pick.rs#L103-L126 "for_host"); the pinned directory address: `API_HOST` and `API_ADDRESSES` in [`userland/capsule_net_nym/src/directory_sync/live.rs:33-39`](../../userland/capsule_net_nym/src/directory_sync/live.rs#L33-L39 "API_ADDRESSES").
 - What each network protects, and what it does not
-  - Three hops: `HOPS` in `userland/capsule_net_anon/src/protocol/limits.rs:61`; the nine authorities: `AUTHORITIES` in `userland/capsule_net_anon/src/directory/authority/list.rs`; five of nine signatures: `REQUIRED_SIGNATURES` in `userland/capsule_net_anon/src/directory/authority/types.rs`; one guard: `GUARD_ATTEMPTS` in `userland/capsule_net_anon/src/manager/guard.rs:27`.
-  - Nym and Tor run under every choice: `spawn` in `src/userspace/init/spawn_plan/network/spawn.rs`, `idle` in `userland/capsule_net_anon/src/server/idle.rs`; the longer read waits: `patience_ms` in `userland/nonos_route_link/src/describe.rs:54-60`.
+  - Three hops: `HOPS` in [`userland/capsule_net_anon/src/protocol/limits.rs:61`](../../userland/capsule_net_anon/src/protocol/limits.rs#L61 "CIRCUIT_FAILURES_MAX"); the nine authorities: `AUTHORITIES` in `userland/capsule_net_anon/src/directory/authority/list.rs`; five of nine signatures: `REQUIRED_SIGNATURES` in `userland/capsule_net_anon/src/directory/authority/types.rs`; one guard: `GUARD_ATTEMPTS` in [`userland/capsule_net_anon/src/manager/guard.rs:27`](../../userland/capsule_net_anon/src/manager/guard.rs#L27 "GUARD_ATTEMPTS").
+  - Nym and Tor run under every choice: `spawn` in `src/userspace/init/spawn_plan/network/spawn.rs`, `idle` in `userland/capsule_net_anon/src/server/idle.rs`; the longer read waits: `patience_ms` in [`userland/nonos_route_link/src/patience.rs:43-49`](../../userland/nonos_route_link/src/patience.rs#L43-L49 "patience_ms").
 - What the kernel does not do
-  - The Network capability for the network services: `NETWORK_SERVICES` in `src/services/registry/policy.rs:26-38`.
+  - The Network capability for the network services: `NETWORK_SERVICES` in [`src/services/registry/policy.rs:26-38`](../../src/services/registry/policy.rs#L26-L38 "NETWORK_SERVICES").
 
 ## See also
 
