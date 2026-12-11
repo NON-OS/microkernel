@@ -104,3 +104,25 @@ ones 24 blocks ahead, from 12, which took Q4_K from 66% to 74% to the
 figures above; the Q8_0 ones 24 groups of eight blocks, without which
 they read at 43% to 50%.
 
+## Streaming from the drive (B-7)
+
+B-7 asks Tide to stream weights at 90% of the rated sequential read of the
+drive they sit on. Two runs on the same host and file give the two sides.
+The rate Tide reads while it decodes a model streamed, nothing held:
+
+    cargo run --release --manifest-path userland/tide_bench/Cargo.toml \
+      --bin tide-run -- MODEL TOKENS 64 THREADS best streamed
+
+`tide-run` reads the model with O_DIRECT (`userland/tide_bench/src/direct.rs`)
+and ends its keeping line with the GB/s it read over the run. What the
+drive itself reads, and which drive it is:
+
+    cargo run --release --manifest-path userland/tide_bench/Cargo.toml \
+      --bin tide-drive -- MODEL 8
+
+`tide-drive` reads the whole file with O_DIRECT in 8 MiB spans, eight at a
+time, and names the block device and its model from sysfs, whose data sheet
+gives the rated read. A virtio disk in a KVM guest names no model and its
+rate is that of the host, so B-7 is measured on a machine with the NVMe drive
+itself. Not yet measured.
+
