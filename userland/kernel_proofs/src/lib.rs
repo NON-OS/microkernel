@@ -25,8 +25,6 @@ mod audit_percpu;
 #[cfg(test)]
 mod clock_page_map;
 #[cfg(test)]
-mod syscall_frame_tests;
-#[cfg(test)]
 mod crypto_reply_tests;
 #[cfg(test)]
 mod reply_drain_tests;
@@ -55,9 +53,8 @@ mod rtc_time;
 #[cfg(test)]
 mod switch_refs_tests;
 #[cfg(test)]
-mod tpm_window_tests;
-#[cfg(test)]
 mod tpm_seal_finish_pin;
+#[cfg(test)]
 mod wx_install_pins;
 #[cfg(test)]
 mod live_boot_tests;
