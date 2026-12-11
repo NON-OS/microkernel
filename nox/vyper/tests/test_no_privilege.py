@@ -18,6 +18,10 @@ from check_no_privilege import findings  # noqa: E402
 HEAD = "# pragma version 0.4.3\n"
 REFUSED = {
     "owner gate": "keeper: address\n@external\ndef f():\n    assert msg.sender == self.keeper\n",
+    "unannotated immutable": "k: immutable(address)  # paired\n@deploy\ndef __init__():\n"
+                             "    k = msg.sender\n@external\ndef f():\n    assert msg.sender == k\n",
+    "paired storage": "k: address  # paired: not immutable\n@external\ndef f():\n"
+                      "    assert msg.sender == self.k\n",
     "immutable gate": "k: immutable(address)\n@deploy\ndef __init__():\n    k = msg.sender\n"
                       "@external\ndef f():\n    assert k == msg.sender\n",
     "module gate": "import m\n@external\ndef f():\n    assert msg.sender != m.boss\n",
@@ -39,6 +43,9 @@ ALLOWED = {
     "own credit": "credit: HashMap[address, uint256]\n@external\ndef f():\n"
                   "    self.credit[msg.sender] = 0\n",
     "local": "@external\ndef f(who: address):\n    assert msg.sender == who\n",
+    "paired contract": "settlement: immutable(address)  # paired: the settlement it serves\n"
+                       "@deploy\ndef __init__(s: address):\n    settlement = s\n"
+                       "@external\ndef f():\n    assert msg.sender == settlement\n",
     "settle names": "@external\ndef settle():\n    pass\n@external\ndef settled() -> bool:\n"
                     "    return True\n",
 }

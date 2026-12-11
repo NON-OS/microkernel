@@ -56,7 +56,10 @@ def findings(source, name="<source>"):
     """Every privileged or upgrade path in one Vyper source, as messages."""
     tree = va.parse_to_ast(source)
     out = []
-    globals_ = {d.target.id for d in tree.get_children(nodes.VariableDecl)}
+    lines = source.splitlines()
+    paired = {d.target.id for d in tree.get_children(nodes.VariableDecl)
+              if d.is_immutable and "# paired:" in lines[d.lineno - 1]}
+    globals_ = {d.target.id for d in tree.get_children(nodes.VariableDecl)} - paired
     modules = set()
     for imp in tree.get_children((nodes.Import, nodes.ImportFrom)):
         modules.add(imp.alias or imp.name.split(".")[-1])
