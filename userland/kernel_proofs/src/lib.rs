@@ -80,6 +80,8 @@ pub mod fb_frame;
 pub mod fs;
 #[cfg(test)]
 pub mod hardware;
+// Copies of admitted programs, found by the measurement of the gate.
+pub mod admitted_copies;
 #[cfg(test)]
 pub mod idt_vectors;
 // Capsule against capsule over the surface rules: a standing regression.
