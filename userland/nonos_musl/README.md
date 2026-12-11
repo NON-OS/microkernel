@@ -49,6 +49,12 @@ the code of - musl asks for Linux-numbered system calls through
 | pipes, `AF_UNIX` socketpairs | buffers in this process (`pipe.c`, `unix.c`) |
 | poll, ppoll, select, pselect | the readiness of each descriptor (`poll.c`) |
 | timerfd | counted from the clock in this process (`timer.c`); poll sleeps no later than the next expiry of a timer |
+| epoll: create, create1, ctl, wait, pwait, pwait2 | a set kept in this process and waited on by the library poll (`epoll.c`, `epoll_wait.c`): pipes, sockets, timerfds and the console; one-shot entries kept; EPOLLET answered as level-triggered, so no edge is lost and an undrained reader is told again; an entry whose descriptor was closed or reused is dropped |
+| futex_wake (futex2) | the futex wake above, for 32-bit words with a non-empty mask (`sys.c`, futex2_wake) |
+| fadvise64 | a hint: the store keeps files whole, so a valid advice answers 0 (`hints.c`) |
+| fallocate, mode 0 | grows the file to the range end through the vfs_pool TRUNCATE, which fills zero bytes the store really holds; a range inside the file is already held (`hints.c`) |
+| mlock, mlock2, munlock, mlockall, munlockall | checked as Linux checks them, then 0: NONOS never pages a process out, so its memory is always resident (`memlock.c`); a range not mapped is not refused, as the library keeps no map of what is |
+| sysinfo | MkProcStat: time since boot, load averages (11 fractional bits shifted to 16), the memory and free memory in bytes, the process count; swap, shared, buffer and high memory are 0, as NONOS keeps none (`sysinfo.c`) |
 | futex for programs that wait on a word themselves (libc++'s atomic wait): `syscall(SYS_futex)` with the operations `<linux/futex.h>` names | the same futex the locks use of the library, over MFTW/MFTK |
 | advisory locks: fcntl record and OFD locks, flock | the table of the process (`locks.c`): exact within the process, blind to other processes (below) |
 | file times: utimensat, futimens, utimes, utime, futimesat; stat st_atime and st_mtime | vfs_pool SETTIMES and STAT: access and modification set to the millisecond, UTIME_NOW and UTIME_OMIT as Linux reads them; a time before 1970 is EINVAL. The store keeps no change time, so st_ctime is the modification time |
@@ -92,6 +98,11 @@ the code of - musl asks for Linux-numbered system calls through
 | popen, system without a shell | EPERM, or ENOENT with ProcessSpawn | they run a command by `/bin/sh`, which the store of only a development image carries (`userland/capsule_sh`); elsewhere there is no shell to start |
 | timerfd on CLOCK_REALTIME_ALARM or CLOCK_BOOTTIME_ALARM | EPERM | as Linux without CAP_WAKE_ALARM: NONOS does not suspend, so there is nothing to wake |
 | TFD_TIMER_CANCEL_ON_SET | EOPNOTSUPP | NONOS tells a process of no step of the wall clock, so the timer could not be cancelled by one |
+| epoll_ctl on a regular file, a directory, a memory device or another epoll set | EPERM | nothing to watch, as Linux refuses a file with no poll; a set inside a set is not looked into here |
+| fallocate with any mode but 0 (keep size, punch a hole, zero, collapse, insert, unshare) | EOPNOTSUPP | the store cannot set space aside past the end or make holes |
+| futex_wake of 8, 16 or 64-bit words, or with FUTEX2_NUMA | EINVAL | as a kernel with 32-bit futex2 words only and no NUMA futexes |
+| futex_waitv | ENOSYS | a waiter here sleeps on one word |
+| io_uring_setup | ENOSYS | as a kernel built without io_uring: callers fall back to plain calls |
 
 ## Known limits that are not the library to fix
 
@@ -242,7 +253,8 @@ the LIST of - vfs_pool carries at most 64 KiB and leaves out what does not fit,
 
 ## Tests
 
-`test/fake/run.sh` builds fd.c, statx.c, sock.c, pipe.c, unix.c, poll.c and crt1.c on the host under
+`test/fake/run.sh` builds fd.c, statx.c, sock.c, pipe.c, unix.c, poll.c, the epoll, hint, memory lock
+and sysinfo files and crt1.c on the host under
 AddressSanitizer and UndefinedBehaviorSanitizer against fake vfs_pool and
 net.sockets services that can be made to lie, runs every test, and then
 takes each fix back out (`test/fake/reverts.py`) to show its test fails

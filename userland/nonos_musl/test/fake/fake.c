@@ -94,6 +94,7 @@ void fake_reset(void)
 	nfiles = 0;
 	nlies = 0;
 	fake_identity = FAKE_BY_THREAD;
+	fake_procstat_on = 0;
 	list_len = (size_t)-1;
 	memset(&fake_child, 0, sizeof fake_child);
 	fake_names = 0;
@@ -827,6 +828,22 @@ static long child_call(long n, long a, long b, long c)
 }
 
 long fake_redirect_sets, fake_redirect_marks, fake_redirect_tid;
+int fake_procstat_on;
+
+/* MkProcStat (procstat_header.rs, version 4): known numbers, so sysinfo can
+ * be held to them; 7 processes, a header word count of 22. */
+static long fake_procstat(uint64_t *h, long max)
+{
+	if (!fake_procstat_on) return -ENOSYS;
+	if (!h || !max) return 7;
+	memset(h, 0, 22 * sizeof *h);
+	h[1] = (uint64_t)4 << 32 | 1;
+	h[2] = 1024;                  /* mem_total_kb */
+	h[3] = 2048; h[4] = 1024;     /* load 1.00 and 0.50, 11 fractional bits */
+	h[7] = 512;                   /* mem_free_kb */
+	h[10] = 5500;                 /* uptime_ms */
+	return 1;
+}
 
 long __nonos_trap(long n, long a, long b, long c, long d, long e, long f)
 {
@@ -843,6 +860,7 @@ long __nonos_trap(long n, long a, long b, long c, long d, long e, long f)
 	if (n == MK_STDIN_READ && con_on) return con_read((char *)a, b);
 	if (n == MK_STDOUT_WRITE && con_on) return con_write((const char *)a, b);
 	if (n == MK_GETPID) return tid();
+	if (n == MK_PROC_STAT) return fake_procstat((uint64_t *)a, b);
 	if (n == MK_THREAD_REDIRECT) {
 		/* Set and mark are counted; a resume is never reached here. */
 		if (a == 0) __atomic_fetch_add(&fake_redirect_sets, 1, __ATOMIC_SEQ_CST);

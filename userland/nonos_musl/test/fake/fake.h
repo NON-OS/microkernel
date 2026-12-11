@@ -150,5 +150,7 @@ extern long fake_calls;
 /* MkThreadRedirect calls the library made: sets of the handler, marks,
  * and the last thread marked. */
 extern long fake_redirect_sets, fake_redirect_marks, fake_redirect_tid;
+/* MkProcStat answers with fixed numbers when set (fake.c, fake_procstat). */
+extern int fake_procstat_on;
 
 #endif
