@@ -12,7 +12,7 @@
 # spec/format8/params.txt of NON-OS/STARKs. Exits 1 on any difference.
 #   python3 -I formal/scripts/check_format8.py <params.txt>
 # With no params.txt at that path (a revision older than format 8), prints
-# so and exits 0: there is nothing yet to hold the Lean constants to.
+# SKIPPED and exits 0: there is nothing at that revision to hold them to.
 
 import os
 import re
@@ -53,7 +53,7 @@ def lean_values():
 def main():
     path = sys.argv[1]
     if not os.path.exists(path):
-        print("check_format8: no %s at this revision; nothing to check" % path)
+        print("SKIPPED: pinned STARKs revision has no format 8 constants (%s)" % path)
         return 0
     spec = {}
     for line in open(path, encoding="utf-8"):

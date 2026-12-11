@@ -153,6 +153,14 @@ jobs:
           git -C "$RUNNER_TEMP/starks" fetch -q --depth 1 https://github.com/NON-OS/STARKs.git "$rev"
           git -C "$RUNNER_TEMP/starks" checkout -q FETCH_HEAD
           python3 -I formal/scripts/check_format8.py "$RUNNER_TEMP/starks/spec/format8/params.txt"
+      - name: Format 8 constants match NON-OS/STARKs a612765
+        run: |
+          set -euo pipefail
+          git init -q "$RUNNER_TEMP/starks8"
+          git -C "$RUNNER_TEMP/starks8" fetch -q --depth 1 https://github.com/NON-OS/STARKs.git a6127654b44cb37f5b15887ac05c2bcadedb8218
+          git -C "$RUNNER_TEMP/starks8" checkout -q FETCH_HEAD
+          test -f "$RUNNER_TEMP/starks8/spec/format8/params.txt"
+          python3 -I formal/scripts/check_format8.py "$RUNNER_TEMP/starks8/spec/format8/params.txt"
       - name: Install elan
         run: |
           set -euo pipefail
