@@ -22,6 +22,11 @@ use super::value::{Value, ValueKind};
 use alloc::vec::Vec;
 
 impl Gguf {
+    /// Whether the metadata holds `key`, of any type.
+    pub fn has(&self, key: &[u8]) -> bool {
+        self.get(key).is_some()
+    }
+
     pub fn int(&self, key: &[u8]) -> Result<i128, GgufError> {
         match self.get(key) {
             Some(Value::Int(v)) => Ok(*v),

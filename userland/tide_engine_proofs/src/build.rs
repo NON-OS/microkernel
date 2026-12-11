@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! GGUF files written field by field, as the format describes them.
 
+#[derive(Clone)]
 pub enum Meta {
     Str(&'static str),
     U32(u32),

@@ -18,6 +18,7 @@
 
 mod arch;
 mod config;
+mod config_read;
 mod experts;
 mod layer;
 mod layer_read;
