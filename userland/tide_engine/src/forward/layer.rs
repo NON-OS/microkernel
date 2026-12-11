@@ -74,7 +74,10 @@ pub fn attention_block(cx: Ctx, layer: usize, rows: &[Row], h: &mut [f32], kvs: 
         Attn::Gqa { .. } => gqa(cx, layer, rows, &x, kvs),
         Attn::Mla { .. } => super::mla::project(cx, layer, rows, &x, kvs),
     };
-    let attended = attend(cx, layer, rows, &q, kvs);
+    let mut attended = attend(cx, layer, rows, &q, kvs);
+    if cx.cfg.absorbed {
+        attended = super::mla_absorb::values(cx, layer, &attended);
+    }
     let o = matmul(cx, &l.o, &attended);
     h.iter_mut().zip(&o).for_each(|(a, b)| *a += b);
 }

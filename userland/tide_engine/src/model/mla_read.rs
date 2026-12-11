@@ -39,13 +39,12 @@ pub(super) fn mla(
         },
         kv_a: t("attn_kv_a_mqa.weight")?.shaped(e, rank + c.n_rot)?,
         kv_norm: t("attn_kv_a_norm.weight")?.shaped(rank, 1)?,
-        kv_b: match t("attn_kv_b.weight") {
-            Ok(w) => Expand::Whole(w.shaped(rank, heads * (nope + hv))?),
-            Err(GgufError::Missing) => Expand::Split {
+        kv_b: match c.absorbed {
+            false => Expand::Whole(t("attn_kv_b.weight")?.shaped(rank, heads * (nope + hv))?),
+            true => Expand::Split {
                 k: t("attn_k_b.weight")?.shaped(nope, heads * rank)?,
                 v: t("attn_v_b.weight")?.shaped(rank, heads * hv)?,
             },
-            Err(err) => return Err(err),
         },
     })
 }

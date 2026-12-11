@@ -42,8 +42,8 @@ pub(super) fn attend_rows(
     kvs: &[KvCache],
 ) -> Vec<f32> {
     let c = cx.cfg;
-    let (hd, hv, heads) = (c.head_dim, c.head_dim_v, c.n_head);
-    let group = heads / c.n_head_kv;
+    let ((kv_heads, hd, hv), heads) = (c.cache(), c.n_head);
+    let group = heads / kv_heads;
     let per_row = heads * hv;
     let mut out = vec![0f32; rows.len() * per_row];
     cx.pool.chunks(&mut out, ROWS * per_row, &|task, o| {
@@ -56,7 +56,7 @@ pub(super) fn attend_rows(
             let kv = &kvs[slot];
             let n = mine.iter().filter(|r| r.slot == slot).map(|r| r.pos + 1).max().unwrap_or(0);
             let (mut ks, mut vs) = (vec![0f32; n * hd], vec![0f32; n * hv]);
-            for g in 0..c.n_head_kv {
+            for g in 0..kv_heads {
                 for t in 0..n {
                     kv.key(cx.kernels, layer, t, g, &mut ks[t * hd..(t + 1) * hd]);
                     kv.value(cx.kernels, layer, t, g, &mut vs[t * hv..(t + 1) * hv]);

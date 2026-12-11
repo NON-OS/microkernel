@@ -74,7 +74,8 @@ fn main() {
         .map(|i| [151645, 198, 151644, 872, 198, prompts::WORDS[i % 8] + (i / 8) as u32])
         .collect();
     let per_position = |bits| {
-        let f = tide_engine::kv::KvFormat::new(bits, m.cfg.kv_dim(), m.cfg.head_dim);
+        let (heads, key, value) = m.cfg.cache();
+        let f = tide_engine::kv::KvFormat::split(bits, (heads * key, key), (heads * value, value));
         m.cfg.n_layer * f.map_or(0, |f| f.keys().row_bytes() + f.row_bytes())
     };
     let mut reference: Vec<Vec<u32>> = Vec::new();
