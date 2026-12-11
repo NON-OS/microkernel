@@ -48,6 +48,8 @@ pub mod meter_topup;
 pub mod order;
 #[path = "../../capsule_wallet_nonos/src/wallet/publisher/mod.rs"]
 pub mod publisher;
+#[path = "../../capsule_wallet_nonos/src/wallet/act/review_gate.rs"]
+pub mod review_gate;
 #[path = "../../capsule_wallet_nonos/src/wallet/send/sent.rs"]
 pub mod sent;
 #[path = "../../capsule_wallet_nonos/src/wallet/settle/heard.rs"]
