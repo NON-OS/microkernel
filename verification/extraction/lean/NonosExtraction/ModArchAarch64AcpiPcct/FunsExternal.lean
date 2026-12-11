@@ -39,16 +39,6 @@ axiom core.option.Option.Insts.CoreFmtDebug.fmt
   Option T → core.fmt.Formatter → Result ((core.result.Result Unit
     core.fmt.Error) × core.fmt.Formatter)
 
-/-- [core::tuple::{impl core::cmp::PartialEq<(U, T)> for (U, T)}::ne]:
-    Source: '/rustc/library/core/src/tuple.rs', lines 34:16-34:55
-    Name pattern: [core::tuple::{core::cmp::PartialEq<(@U, @T), (@U, @T)>}::ne]
-    Visibility: public -/
-@[rust_fun "core::tuple::{core::cmp::PartialEq<(@U, @T), (@U, @T)>}::ne"]
-axiom Pair.Insts.CoreCmpPartialEqPair.ne
-  {U : Type} {T : Type} (cmpPartialEqInst : core.cmp.PartialEq U U)
-  (cmpPartialEqInst1 : core.cmp.PartialEq T T) :
-  (U × T) → (U × T) → Result Bool
-
 /-- [nonos_m_arch_aarch64_acpi_pcct::arch::aarch64::acpi::pcct::{impl core::cmp::PartialEq<nonos_m_arch_aarch64_acpi_pcct::arch::aarch64::acpi::pcct::Pcct> for nonos_m_arch_aarch64_acpi_pcct::arch::aarch64::acpi::pcct::Pcct}::ne]:
     Source: 'src/arch/aarch64/acpi/../../../../../../../../src/arch/aarch64/acpi/pcct.rs', lines 34:32-34:41
     Visibility: public -/

@@ -28,15 +28,6 @@ axiom alloc.vec.Vec.try_reserve
   alloc.vec.Vec T → Std.Usize → Result ((core.result.Result Unit
     alloc.collections.TryReserveError) × (alloc.vec.Vec T))
 
-/-- [alloc::vec::{alloc::vec::Vec<T>}::swap_remove]:
-    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 2257:4-2257:52
-    Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::swap_remove]
-    Visibility: public -/
-@[rust_fun "alloc::vec::{alloc::vec::Vec<@T>}::swap_remove"]
-axiom alloc.vec.Vec.swap_remove
-  {T : Type} (A : Type) :
-  alloc.vec.Vec T → Std.Usize → Result (T × (alloc.vec.Vec T))
-
 /-- [nonos_m_hardware_broker_acpi_thermal_limit_rule::hardware::broker::acpi::thermal_limit_rule::ceiling]:
     Source: 'src/hardware/broker/acpi/../../../../../../../../src/hardware/broker/acpi/thermal_limit_rule.rs', lines 64:0-66:1
     Visibility: public -/

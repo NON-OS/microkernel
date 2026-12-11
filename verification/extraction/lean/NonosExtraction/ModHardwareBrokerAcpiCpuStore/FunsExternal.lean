@@ -68,15 +68,6 @@ axiom core.iter.traits.iterator.Iterator.position.default
   Clause0_Item Bool) :
   Self → P → Result ((Option Std.Usize) × Self)
 
-/-- [core::option::{core::option::Option<&'_0 T>}::cloned]:
-    Source: '/rustc/library/core/src/option.rs', lines 2161:4-2163:17
-    Name pattern: [core::option::{core::option::Option<&'0 @T>}::cloned]
-    Visibility: public -/
-@[rust_fun "core::option::{core::option::Option<&'0 @T>}::cloned"]
-axiom core.option.OptionShared0T.cloned
-  {T : Type} (cloneCloneInst : core.clone.Clone T) :
-  Option T → Result (Option T)
-
 /-- [core::slice::iter::{impl core::iter::traits::iterator::Iterator<&'a T> for core::slice::iter::Iter<'a, T>}::collect]:
     Source: '/rustc/library/core/src/slice/iter/macros.rs', lines 153:8-153:45
     Name pattern: [core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}::collect]
@@ -109,15 +100,6 @@ axiom alloc.vec.Vec.try_reserve
   {T : Type} (A : Type) :
   alloc.vec.Vec T → Std.Usize → Result ((core.result.Result Unit
     alloc.collections.TryReserveError) × (alloc.vec.Vec T))
-
-/-- [alloc::vec::{alloc::vec::Vec<T>}::swap_remove]:
-    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 2257:4-2257:52
-    Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::swap_remove]
-    Visibility: public -/
-@[rust_fun "alloc::vec::{alloc::vec::Vec<@T>}::swap_remove"]
-axiom alloc.vec.Vec.swap_remove
-  {T : Type} (A : Type) :
-  alloc.vec.Vec T → Std.Usize → Result (T × (alloc.vec.Vec T))
 
 /-- [spin::mutex::{spin::mutex::Mutex<T, R>}::new]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/spin-0.9.9/src/mutex.rs', lines 148:4-148:38

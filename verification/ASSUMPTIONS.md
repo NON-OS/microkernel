@@ -105,7 +105,6 @@ have no detector. This file is one list by design, so it is longer than the
 | `lean-axiom:alloc.vec.Vec.Insts.CoreHashHash.hash` | lean-axiom | the Aeneas opaque model of `alloc.vec.Vec.Insts.CoreHashHash.hash`, an axiom of the extracted module ModServicesLifecycleTripRows. |
 | `lean-axiom:alloc.vec.Vec.is_empty` | lean-axiom | the Aeneas opaque model of `Vec::is_empty`, an axiom of the extracted modules CapabilitiesChainChain, X8664UefiSignatureTypes, X8664UefiVariableVariable. |
 | `lean-axiom:alloc.vec.Vec.retain` | lean-axiom | the Aeneas opaque model of `alloc.vec.Vec.retain`, an axiom of the extracted modules ModHardwareBrokerAcpiPlatformPaths, ModKernelCoreSurfaceRegistryPinDmaRule, ModKernelCoreSurfaceRegistryShareRightsRule and 2 more. |
-| `lean-axiom:alloc.vec.Vec.swap_remove` | lean-axiom | the Aeneas opaque model of `alloc.vec.Vec.swap_remove`, an axiom of the extracted modules ModHardwareBrokerAcpiCpuStore, ModHardwareBrokerAcpiThermalLimitRule. |
 | `lean-axiom:alloc.vec.Vec.try_reserve` | lean-axiom | the Aeneas opaque model of `alloc.vec.Vec.try_reserve`, an axiom of the extracted modules ModHardwareBrokerAcpiCpuStore, ModHardwareBrokerAcpiThermalLimitRule. |
 | `lean-axiom:alloc.vec.Vec.try_reserve_exact` | lean-axiom | the Aeneas opaque model of `alloc.vec.Vec.try_reserve_exact`, an axiom of the extracted module ModCryptoUtilArgon2Memory. |
 | `lean-axiom:arch.aarch64.acpi.pcct.Pcct.Insts.CoreCmpPartialEqPcct.ne` | lean-axiom | the Aeneas opaque model of `arch.aarch64.acpi.pcct.Pcct.Insts.CoreCmpPartialEqPcct.ne`, an axiom of the extracted module ModArchAarch64AcpiPcct. |
@@ -223,7 +222,6 @@ have no detector. This file is one list by design, so it is longer than the
 | `lean-axiom:core.mem.take` | lean-axiom | the Aeneas opaque model of `core.mem.take`, an axiom of the extracted modules ModKernelCoreSurfaceRegistryInputRingTake, ModServicesLifecycleTripTurn. |
 | `lean-axiom:core.num.U32.is_power_of_two` | lean-axiom | the Aeneas opaque model of `u32::is_power_of_two`, an axiom of the extracted modules ClientLbaMap, GptArray. |
 | `lean-axiom:core.num.U32.is_power_of_two` | lean-axiom | the Aeneas opaque model of `u32::is_power_of_two`, an axiom of the extracted modules ClientLbaMap, GptArray. |
-| `lean-axiom:core.num.U64.count_ones` | lean-axiom | the Aeneas opaque model of `u64::count_ones`, an axiom of the extracted module ProcessSignalSetBits. |
 | `lean-axiom:core.num.U64.div_ceil` | lean-axiom | the Aeneas opaque model of `u64::div_ceil`, an axiom of the extracted module GptArray. |
 | `lean-axiom:core.num.U64.div_ceil` | lean-axiom | the Aeneas opaque model of `u64::div_ceil`, an axiom of the extracted module GptArray. |
 | `lean-axiom:core.num.U64.saturating_mul` | lean-axiom | the Aeneas opaque model of `u64::saturating_mul`, an axiom of the extracted module SmpBootBudget. |
@@ -255,7 +253,6 @@ have no detector. This file is one list by design, so it is longer than the
 | `lean-axiom:core.option.Option.map_or` | lean-axiom | Aeneas template stub in CapTable/FunsExternal_Template.lean, which is never compiled; the compiled module defines it by `Option::map_or` documented behaviour in CapTable/FunsExternal.lean. |
 | `lean-axiom:core.option.Option.ok_or` | lean-axiom | the Aeneas opaque model of `Option::ok_or`, in the closure of the extracted IRQ and policy theorems. |
 | `lean-axiom:core.option.Option.or_else` | lean-axiom | Aeneas template stub in CapTable/FunsExternal_Template.lean, which is never compiled; the compiled module defines it by `Option::or_else` documented behaviour in CapTable/FunsExternal.lean. |
-| `lean-axiom:core.option.OptionShared0T.cloned` | lean-axiom | the Aeneas opaque model of `core.option.OptionShared0T.cloned`, an axiom of the extracted module ModHardwareBrokerAcpiCpuStore. |
 | `lean-axiom:core.ptr.const_ptr.RawPtrConstT.read` | lean-axiom | the Aeneas opaque model of `core.ptr.const_ptr.RawPtrConstT.read`, an axiom of the extracted module ModMemoryHeapTypesFront. |
 | `lean-axiom:core.ptr.mut_ptr.RawPtrMutT.add` | lean-axiom | the Aeneas opaque model of `core.ptr.mut_ptr.RawPtrMutT.add`, an axiom of the extracted modules ModKernelCoreInitFramebufferMarker, ModLogBackendRamBuffer, ModMemoryHeapTypesFront. |
 | `lean-axiom:core.ptr.mut_ptr.RawPtrMutT.cast` | lean-axiom | the Aeneas opaque model of `core.ptr.mut_ptr.RawPtrMutT.cast`, an axiom of the extracted module ModLogBackendRamBuffer. |
@@ -298,7 +295,6 @@ have no detector. This file is one list by design, so it is longer than the
 | `lean-axiom:core.slice.Slice.sort_unstable` | lean-axiom | the Aeneas opaque model of `core.slice.Slice.sort_unstable`, an axiom of the extracted module ModFsBlockfsReclaimRuns. |
 | `lean-axiom:core.slice.Slice.split` | lean-axiom | the Aeneas opaque model of `core.slice.Slice.split`, an axiom of the extracted modules ModArchAarch64AcpiSdevEntry, ModArchX8664AcpiParserOtherDmarNamespaceLookup. |
 | `lean-axiom:core.slice.Slice.split_first_chunk` | lean-axiom | the Aeneas opaque model of `core.slice.Slice.split_first_chunk`, an axiom of the extracted module ModSecurityMarketCapsuleClientLinuxPolicyWire. |
-| `lean-axiom:core.slice.Slice.split_last` | lean-axiom | the Aeneas opaque model of `core.slice.Slice.split_last`, an axiom of the extracted modules ModSecurityTpmFifoSend, ModSecurityTpmFifoSession. |
 | `lean-axiom:core.slice.Slice.strip_prefix` | lean-axiom | the Aeneas opaque model of `core.slice.Slice.strip_prefix`, an axiom of the extracted module ModArchX8664AcpiParserOtherDmarNamespaceLookup. |
 | `lean-axiom:core.slice.Slice.windows` | lean-axiom | the Aeneas opaque model of `core.slice.Slice.windows`, an axiom of the extracted module ModArchX8664AcpiDevicesI2cWalk. |
 | `lean-axiom:core.str.converts.from_utf8` | lean-axiom | the Aeneas opaque model of `core.str.converts.from_utf8`, an axiom of the extracted module ModProcessCoreInboxName. |
@@ -411,7 +407,6 @@ have no detector. This file is one list by design, so it is longer than the
 | `lean-axiom:Pair.Insts.CoreCmpOrd.cmp` | lean-axiom | the Aeneas opaque model of `Pair.Insts.CoreCmpOrd.cmp`, an axiom of the extracted module ModFsBlockfsReclaimRuns. |
 | `lean-axiom:Pair.Insts.CoreCmpOrd.max` | lean-axiom | the Aeneas opaque model of `Pair.Insts.CoreCmpOrd.max`, an axiom of the extracted module ModFsBlockfsReclaimRuns. |
 | `lean-axiom:Pair.Insts.CoreCmpOrd.min` | lean-axiom | the Aeneas opaque model of `Pair.Insts.CoreCmpOrd.min`, an axiom of the extracted module ModFsBlockfsReclaimRuns. |
-| `lean-axiom:Pair.Insts.CoreCmpPartialEqPair.ne` | lean-axiom | the Aeneas opaque model of `Pair.Insts.CoreCmpPartialEqPair.ne`, an axiom of the extracted module ModArchAarch64AcpiPcct. |
 | `lean-axiom:Pair.Insts.CoreCmpPartialOrdPair.partial_cmp` | lean-axiom | the Aeneas opaque model of `Pair.Insts.CoreCmpPartialOrdPair.partial_cmp`, an axiom of the extracted module ModFsBlockfsReclaimRuns. |
 | `lean-axiom:Pair.Insts.CoreFmtDebug.fmt` | lean-axiom | the Aeneas opaque model of `Pair.Insts.CoreFmtDebug.fmt`, an axiom of the extracted modules ModArchAarch64AcpiPcct, ModArchAarch64AcpiPcctTypes, ModArchAarch64AcpiSdevEntry and 8 more. |
 | `lean-axiom:Pair.Insts.CoreHashHash.hash` | lean-axiom | the Aeneas opaque model of `Pair.Insts.CoreHashHash.hash`, an axiom of the extracted module ModServicesLifecycleTripRows. |

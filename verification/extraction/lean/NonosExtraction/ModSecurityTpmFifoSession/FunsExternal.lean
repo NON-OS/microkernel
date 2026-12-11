@@ -28,12 +28,3 @@ axiom MutASlice.Insts.CoreIterTraitsCollectIntoIteratorMutATIterMut.into_iter
   {T : Type} :
   Slice T → Result ((core.slice.iter.IterMut T) × (core.slice.iter.IterMut T
     → Slice T))
-
-/-- [core::slice::{[T]}::split_last]:
-    Source: '/rustc/library/core/src/slice/mod.rs', lines 240:4-240:56
-    Name pattern: [core::slice::{[@T]}::split_last]
-    Visibility: public -/
-@[rust_fun "core::slice::{[@T]}::split_last"]
-axiom core.slice.Slice.split_last
-  {T : Type} : Slice T → Result (Option (T × (Slice T)))
-

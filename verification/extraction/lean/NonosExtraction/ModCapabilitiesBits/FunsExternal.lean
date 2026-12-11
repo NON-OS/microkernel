@@ -18,10 +18,3 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_capabilities_bits
 
-/-- [core::num::{u64}::count_ones]:
-    Source: '/rustc/library/core/src/num/uint_macros.rs', lines 84:8-84:44
-    Name pattern: [core::num::{u64}::count_ones]
-    Visibility: public -/
-@[rust_fun "core::num::{u64}::count_ones"]
-axiom core.num.U64.count_ones : Std.U64 → Result Std.U32
-

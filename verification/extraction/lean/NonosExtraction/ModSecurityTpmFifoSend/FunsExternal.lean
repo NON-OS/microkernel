@@ -18,11 +18,3 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_security_tpm_fifo_send
 
-/-- [core::slice::{[T]}::split_last]:
-    Source: '/rustc/library/core/src/slice/mod.rs', lines 240:4-240:56
-    Name pattern: [core::slice::{[@T]}::split_last]
-    Visibility: public -/
-@[rust_fun "core::slice::{[@T]}::split_last"]
-axiom core.slice.Slice.split_last
-  {T : Type} : Slice T → Result (Option (T × (Slice T)))
-

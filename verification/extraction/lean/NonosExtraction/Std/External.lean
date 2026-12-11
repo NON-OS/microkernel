@@ -1062,6 +1062,39 @@ def alloc.vec.Vec.remove {T : Type} (_A : Type) (v : alloc.vec.Vec T) (i : Std.U
       ⟨v.val.eraseIdx i.val, by have := v.property; simp [List.length_eraseIdx, h]; omega⟩)
   else .fail .panic
 
+def Pair.Insts.CoreCmpPartialEqPair.ne {U T : Type} (i1 : core.cmp.PartialEq U U)
+    (i2 : core.cmp.PartialEq T T) (a b : U × T) : Result Bool := do
+  let e ← Pair.Insts.CoreCmpPartialEqPair.eq i1 i2 a b
+  Aeneas.Std.Result.ok (!e)
+
+def core.option.OptionShared0T.cloned {T : Type} (inst : core.clone.Clone T) (o : Option T) :
+    Result (Option T) :=
+  match o with
+  | none => Aeneas.Std.Result.ok none
+  | some t => do let c ← inst.clone t; Aeneas.Std.Result.ok (some c)
+
+/-- `split_last`: the last element and the slice before it, if any. -/
+def core.slice.Slice.split_last {T : Type} (s : Slice T) : Result (Option (T × (Slice T))) :=
+  match h : s.val.getLast? with
+  | none => Aeneas.Std.Result.ok none
+  | some t => Aeneas.Std.Result.ok (some (t, ⟨s.val.dropLast, by
+      have := s.property; simp only [List.length_dropLast]; omega⟩))
+
+/-- `Vec::swap_remove`: the element at `i`, with the last element moved into its
+    place; Rust panics when `i` is not below the length. -/
+def alloc.vec.Vec.swap_remove {T : Type} (_A : Type) (v : alloc.vec.Vec T) (i : Std.Usize) :
+    Result (T × (alloc.vec.Vec T)) :=
+  if h : i.val < v.val.length then
+    let last := v.val[v.val.length - 1]'(by omega)
+    Aeneas.Std.Result.ok (v.val[i.val]'h,
+      ⟨((v.val.set i.val last).dropLast), by
+        have := v.property; simp only [List.length_dropLast, List.length_set]; omega⟩)
+  else .fail .panic
+
+/-- `u64::count_ones`: the number of set bits. -/
+def core.num.U64.count_ones (x : Std.U64) : Result Std.U32 :=
+  Aeneas.Std.Result.ok ⟨BitVec.ofNat 32 ((List.range 64).countP (fun i => x.val.testBit i))⟩
+
 @[rust_fun "core::hint::must_use"]
 def core.hint.must_use {T : Type} (x : T) : Result T := Aeneas.Std.Result.ok x
 
