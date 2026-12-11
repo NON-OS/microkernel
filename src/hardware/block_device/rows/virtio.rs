@@ -35,4 +35,5 @@ pub(in super::super) static VIRTIO_BLK: Disk = Disk {
     said: |_| &SAID,
     copy_answers: false,
     report: None,
+    lent: None,
 };

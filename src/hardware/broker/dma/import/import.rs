@@ -18,7 +18,9 @@
 //! the registry gate -> map read only -> record -> caches written out.
 
 use super::records::{allocate_id, RECORDS};
-use super::rule::{admit, admit_surface, Facts, ImportError, ImportResult};
+use super::rule::{
+    admit, admit_surface, Facts, ImportError, ImportResult, DEVICE_READS, DEVICE_WRITES,
+};
 use super::runs::{runs, PAGE};
 use super::table_rule::{held_by, Import};
 use crate::hardware::broker::claim;
@@ -42,7 +44,7 @@ pub fn import_surface(
         admit_surface(attached, frames.len(), held)?;
         let runs = runs(frames.iter().map(|f| f.as_u64()));
         let length = (frames.len() as u64).saturating_mul(PAGE);
-        let iova = match map_import(pid, device_id, &runs, length) {
+        let iova = match map_import(pid, device_id, &runs, length, (DEVICE_READS, DEVICE_WRITES)) {
             Ok(iova) => iova,
             Err(NoAddress::Unconfined) => return Err(ImportError::Unconfined),
             Err(NoAddress::Failed) => return Err(ImportError::Failed),

@@ -17,8 +17,8 @@
 //! The machine data volume, by names of a slash and 1 to 63 [A-Za-z0-9._-]; errnos negative.
 
 use crate::syscall::{
-    call_raw, N_MK_DATA_FEED, N_MK_DATA_FEED_BEGIN, N_MK_DATA_IMPORT, N_MK_DATA_PASSPHRASE,
-    N_MK_DATA_READ, N_MK_DATA_REMOVE, N_MK_DATA_STAT,
+    call_raw, N_MK_DATA_FEED, N_MK_DATA_FEED_BEGIN, N_MK_DATA_IMPORT, N_MK_DATA_IMPORT_READ,
+    N_MK_DATA_PASSPHRASE, N_MK_DATA_READ, N_MK_DATA_REMOVE, N_MK_DATA_STAT,
 };
 
 /// Import the file of the disk plan as `name`, kept only if it is `bytes` long
@@ -45,6 +45,16 @@ pub fn mk_data_read(name: &[u8], offset: u64, buf: &mut [u8]) -> i64 {
 pub fn mk_data_read_peer(name: &[u8], offset: u64, pid: u32, addr: u64, len: u64) -> i64 {
     let (p, n) = (name.as_ptr() as u64, name.len() as u64);
     call_raw(N_MK_DATA_READ, [p, n, offset, addr, len, pid as u64])
+}
+
+/// Bytes `offset..offset + len` of the disk plan plaintext import that is
+/// `import_bytes` long, written by the drive straight into the caller
+/// attached surface `handle` from its first byte (Tide direct reads).
+/// Needs FileSystem. `len`; ENODEV when the kept disk cannot be lent to or
+/// no IOMMU confines it (read with `mk_data_read` then), ENOENT with no one
+/// import of that length, EINVAL off a sector or past the surface.
+pub fn mk_data_import_read(handle: u64, import_bytes: u64, offset: u64, len: u64) -> i64 {
+    call_raw(N_MK_DATA_IMPORT_READ, [handle, import_bytes, offset, len, 0, 0])
 }
 
 /// Key the data volume with `passphrase`, 1 to 256 bytes (8 to `create` one over a ring never

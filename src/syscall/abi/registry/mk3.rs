@@ -73,4 +73,5 @@ pub(super) const ENTRIES: &[AbiEntry] = &[
     e(b"MSRR", SyscallNumber::MkStoreRead, "MkStoreRead"),
     e(b"MKEP", SyscallNumber::MkKeeping, "MkKeeping"),
     e(b"MDIM", SyscallNumber::MkDataImport, "MkDataImport"),
+    e(b"MDIR", SyscallNumber::MkDataImportRead, "MkDataImportRead"),
 ];

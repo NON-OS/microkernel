@@ -39,7 +39,7 @@ checks it instead.
 | 3 | `0x8` | `IPC` | `IPC` | Send and receive messages, and start and drive child processes. | `MISD`, `MIRC`, `MICL`, `MIRF`, `MIRY`, `MIRQ`, `MIRT`, `MISP`, `MSVL`, `MSVR`, `MCLD`, `MWAT`, `MKIL`, `MTSP`, `MOUT`, `MERR`, `MPIN`, `MSRD`, `MTRN`, `MTTY`, `MSOW`, `MSEW`, `MPVW`, `MCVF`, `MPJB` |
 | 4 | `0x10` | `Memory` | `MEMORY` | Map and unmap pages. | `MMAP`, `MUMP`, `MCLD`, `MCVF` |
 | 5 | `0x20` | `Crypto` | `CRYPTO` | Use the crypto calls (random bytes need none). | `CHSH`, `CENC`, `CDEC`, `CEAD`, `CDAD`, `CXPK`, `CXSH`, `CHMC`, `CHKF`, `CKEC`, `CMKY` |
-| 6 | `0x40` | `FileSystem` | `FILE_SYSTEM` | Read the data volume, and reach the VFS service. | `MDIM`, `MDST`, `MDRD`, `MDPW`, `MDHO` |
+| 6 | `0x40` | `FileSystem` | `FILE_SYSTEM` | Read the data volume, and reach the VFS service. | `MDIM`, `MDST`, `MDRD`, `MDIR`, `MDPW`, `MDHO` |
 | 7 | `0x80` | `Hardware` | `HARDWARE` | Enforces nothing. | none |
 | 8 | `0x100` | `Debug` | `DEBUG` | Write diagnostic lines to the boot serial. | `MDBG` |
 | 9 | `0x200` | `Admin` | `ADMIN` | Grant capabilities, and revoke them from another process (the revoke handler asks it). No capsule holds it. Accepted in place of `ProcessControl` in `MkKill` and of `RegisterService`; never of the window right, of `DeviceEnum`, or of a [broker](../overview/glossary-hardware-broker.md#broker) or input right. | `MCGT` |

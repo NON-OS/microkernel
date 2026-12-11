@@ -34,6 +34,8 @@ pub const SYS_KEEPING: u64 = tag4(b"MKEP");
 pub const SYS_DATA_IMPORT: u64 = tag4(b"MDIM");
 pub const SYS_DATA_STAT: u64 = tag4(b"MDST");
 pub const SYS_DATA_READ: u64 = tag4(b"MDRD");
+/// A range of a plan import, written by the drive into a lent surface (Tide direct reads).
+pub const SYS_DATA_IMPORT_READ: u64 = tag4(b"MDIR");
 pub const SYS_DATA_PASSPHRASE: u64 = tag4(b"MDPW");
 /// The data volume key sealed once more for the first boot of the next release.
 pub const SYS_DATA_HANDOVER: u64 = tag4(b"MDHO");

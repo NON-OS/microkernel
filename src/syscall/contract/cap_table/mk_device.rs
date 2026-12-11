@@ -49,7 +49,9 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
         SyscallNumber::MkDataImport
         | SyscallNumber::MkDataPassphrase
         | SyscallNumber::MkDataHandover => caps.can_store_write() && caps.can_open_files(),
-        SyscallNumber::MkDataStat | SyscallNumber::MkDataRead => caps.can_open_files(),
+        SyscallNumber::MkDataStat
+        | SyscallNumber::MkDataRead
+        | SyscallNumber::MkDataImportRead => caps.can_open_files(),
         SyscallNumber::MkDataFeedBegin
         | SyscallNumber::MkDataFeed
         | SyscallNumber::MkDataRemove => caps.can_stream_import(),

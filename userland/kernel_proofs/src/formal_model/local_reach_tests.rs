@@ -31,6 +31,7 @@ use crate::security::local_build_rules::rules;
 /// Each FileSystem-gated call inside the ceiling, and its handler, which
 /// must refuse a local build before anything else.
 const GUARDED: &[(&str, &str)] = &[
+    ("MkDataImportRead", include_str!("../../../../src/syscall/microkernel/data/import_read.rs")),
     ("MkDataRead", include_str!("../../../../src/syscall/microkernel/data/read.rs")),
     ("MkDataStat", include_str!("../../../../src/syscall/microkernel/data/stat.rs")),
 ];

@@ -31,9 +31,19 @@
 //! Invariant (formal model name `scanout_import_read_only`): a frame is in a
 //! the domain of the device through an import only while a live record names it, only
 //! read only, and only while its importer holds the surface attached.
+//!
+//! A block lend (`lend`, docs/kernel/tide-direct-read.md) is the other kind:
+//! the kernel puts a surface the reader holds attached into the domain of the
+//! the driver of drive, write only, for one read, and gives it back before the
+//! the call returns of read. Its record names the driver as the device holder
+//! and the reader as the lender, so every drain above takes it out too. The
+//! formal model splits in two for it: read only for a scanout import, write
+//! only and bounded by one call for a lend.
 
 mod drop;
 mod import;
+mod lend;
+pub(crate) mod lend_rule;
 mod records;
 pub(crate) mod rule;
 pub(crate) mod runs;
@@ -43,6 +53,8 @@ mod unimport;
 pub(in crate::hardware::broker) use drop::drop_for_device;
 pub use drop::{drop_for_attach, drop_for_handle, drop_for_pid};
 pub use import::import_surface;
+pub(crate) use lend::{give_back, lend_surface};
+pub(crate) use lend_rule::{LendRefusal, LEND_PAGES_MAX};
 pub use rule::{ImportError, ImportResult};
 pub use table_rule::UnimportError;
 pub use unimport::unimport_surface;

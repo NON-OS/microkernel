@@ -21,21 +21,23 @@
 use super::iova;
 use super::map::NoAddress;
 use super::table::CAPSULES;
-use crate::hardware::broker::dma::import::rule::{DEVICE_READS, DEVICE_WRITES};
 use crate::hardware::broker::dma::import::runs::{map_runs, Mapped, Space, Step};
 use crate::memory::addr::PhysAddr;
 use crate::memory::iommu::{IommuDomain, IommuError, IommuProtection};
 
-struct InDomain<'a>(&'a IommuDomain);
+/// The domain, and the device access as (reads, writes): a scanout import
+/// is read only, a block lend write only.
+struct InDomain<'a>(&'a IommuDomain, (bool, bool));
 
 impl Space for InDomain<'_> {
     fn map(&mut self, iova: u64, phys: u64, len: u64) -> Step {
         // SAFETY: eKisNonos <ekisanon@proton.me> - `[phys, phys+len)` is a run of a surface
-        // frames, which the attach of the importer keeps allocated until the import
+        // frames, which the attach of the lender keeps allocated until the import
         // is taken out (dma/import drops it before the attach goes), and which
         // are quarantined if that unmap fails. `[iova, iova+len)` is fresh from
-        // the allocator of this domain; both are page aligned. The device reads only.
-        let access = IommuProtection { read: DEVICE_READS, write: DEVICE_WRITES, mmio: false };
+        // the allocator of this domain; both are page aligned. The device reads
+        // only, or for a block lend writes only.
+        let access = IommuProtection { read: self.1 .0, write: self.1 .1, mmio: false };
         match unsafe { self.0.map(iova, PhysAddr::new(phys), len as usize, access) } {
             Ok(()) => Step::Mapped,
             Err(IommuError::Uncommitted) => Step::Uncommitted,
@@ -50,12 +52,14 @@ impl Space for InDomain<'_> {
 }
 
 /// The IOVA `runs` (`length` bytes in all) now sit at in the domain of the
-/// capsule `pid` that holds `device_id`.
+/// capsule `pid` that holds `device_id`, with the device `access` as
+/// (reads, writes).
 pub(in crate::hardware::broker) fn map_import(
     pid: u32,
     device_id: u64,
     runs: &[(u64, u64)],
     length: u64,
+    access: (bool, bool),
 ) -> Result<u64, NoAddress> {
     let mut all = CAPSULES.lock();
     let held = |c: &&mut super::table::Capsule| c.devices.iter().any(|(d, _)| *d == device_id);
@@ -63,7 +67,7 @@ pub(in crate::hardware::broker) fn map_import(
         return Err(NoAddress::Unconfined);
     };
     let at = iova::take(c, length).ok_or(NoAddress::Failed)?;
-    match map_runs(&mut InDomain(&c.domain), at, runs) {
+    match map_runs(&mut InDomain(&c.domain, access), at, runs) {
         Mapped::All => Ok(at),
         Mapped::Undone => {
             iova::give_back(c, at, length);

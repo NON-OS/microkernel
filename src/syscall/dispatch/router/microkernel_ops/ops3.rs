@@ -62,5 +62,6 @@ pub(super) fn matches(nr: SyscallNumber) -> bool {
             | MkDataImport
             | MkDataStat
             | MkDataRead
+            | MkDataImportRead
     )
 }

@@ -25,3 +25,6 @@ pub(in super::super) const OP_WRITE_BLOCKS: u16 = 0x0008;
 /// Before power goes, the kernel alone (block_device::leave).
 pub(in super::super) const OP_POWER_OFF: u16 = 0x000A;
 pub(in super::super) const OP_FLUSH: u16 = 0x0009;
+/// A read to an IOVA the kernel lent the domain of the capsule for the call
+/// (docs/kernel/tide-direct-read.md); the kernel alone.
+pub(in super::super) const OP_READ_AT: u16 = 0x000B;

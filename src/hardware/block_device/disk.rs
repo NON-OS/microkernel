@@ -42,4 +42,17 @@ pub(super) struct Disk {
     pub copy_answers: bool,
     /// A line of the driver the layer says for it, if it has one.
     pub report: Option<fn() -> Option<String>>,
+    /// A read whose data the drive writes to an IOVA the kernel lent the
+    /// the domain of the driver, for a disk whose driver can be lent to.
+    pub lent: Option<LentRead>,
+}
+
+/// How a disk reads to a lent IOVA (docs/kernel/tide-direct-read.md): the
+/// driver whose domain is lent to, and the read.
+#[derive(Clone, Copy)]
+pub struct LentRead {
+    /// The pid of the driver, while one is alive.
+    pub driver: fn() -> Option<u32>,
+    /// `bytes` from 512-byte sector `sector` to `iova`.
+    pub read: fn(u64, usize, u64) -> Result<(), BlockDeviceError>,
 }

@@ -38,4 +38,5 @@ pub(in super::super) static USB_MSC: Disk = Disk {
     said: |_| &SAID,
     copy_answers: true,
     report: Some(c::report_line),
+    lent: None,
 };

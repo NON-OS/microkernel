@@ -59,6 +59,21 @@ pub(crate) fn lookup(device_id: u64) -> Option<InUse> {
     Some(InUse(*c))
 }
 
+/// The one ready claim `pid` holds: the drive a block driver serves, for a
+/// lend to it. None when it holds no ready claim, or more than one, since a
+/// lend must name exactly the drive the read goes to.
+pub(crate) fn lookup_held(pid: u32) -> Option<InUse> {
+    let mut claims = claims();
+    let mut ready = claims.iter().enumerate().filter(|(_, c)| c.pid == pid && grantable(c.stage));
+    let (at, _) = ready.next()?;
+    if ready.next().is_some() {
+        return None;
+    }
+    let c = &mut claims[at];
+    c.inflight = c.inflight.checked_add(1)?;
+    Some(InUse(*c))
+}
+
 /// The claim a grant was made under, held by an unmap of that grant until its
 /// pages are gone, whatever its release has reached: a release waits it
 /// out and the entry outlasts it, so neither the device next holder nor a

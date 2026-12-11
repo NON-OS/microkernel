@@ -62,7 +62,7 @@ pub use exit::{exit_begin, exit_end};
 pub(in crate::hardware::broker) use hold_rule::FIRMWARE_BOOT_FRAMEBUFFER;
 pub(crate) use leave::retire;
 pub(crate) use live::{live, while_live};
-pub(crate) use lookup::{inside, lookup, InUse};
+pub(crate) use lookup::{inside, lookup, lookup_held, InUse};
 pub use quiesce_all::quiesce_all;
 pub use release::{quiesce_held, release};
 pub use types::{Claim, ClaimError};

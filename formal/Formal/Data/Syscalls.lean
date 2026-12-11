@@ -85,6 +85,7 @@ def abiSyscalls : List (Nat × String × String) := [
   (1296647245, "MDIM", "MkDataImport"),
   (1414743117, "MDST", "MkDataStat"),
   (1146242125, "MDRD", "MkDataRead"),
+  (1380533325, "MDIR", "MkDataImportRead"),
   (1464878157, "MDPW", "MkDataPassphrase"),
   (1330136141, "MDHO", "MkDataHandover"),
   (1111901261, "MDFB", "MkDataFeedBegin"),
@@ -296,6 +297,7 @@ def capTable : List (Nat × Req) := [
   (1296647245, (.and (.and (.has 26) .valid) (.and (.has 6) .valid))), -- MkDataImport (mk_device)
   (1414743117, (.and (.has 6) .valid)), -- MkDataStat (mk_device)
   (1146242125, (.and (.has 6) .valid)), -- MkDataRead (mk_device)
+  (1380533325, (.and (.has 6) .valid)), -- MkDataImportRead (mk_device)
   (1464878157, (.and (.and (.has 26) .valid) (.and (.has 6) .valid))), -- MkDataPassphrase (mk_device)
   (1330136141, (.and (.and (.has 26) .valid) (.and (.has 6) .valid))), -- MkDataHandover (mk_device)
   (1111901261, (.and (.has 34) .valid)), -- MkDataFeedBegin (mk_device)
@@ -504,6 +506,7 @@ def sysMkKeeping : Nat := 1346718541 -- MKEP
 def sysMkDataImport : Nat := 1296647245 -- MDIM
 def sysMkDataStat : Nat := 1414743117 -- MDST
 def sysMkDataRead : Nat := 1146242125 -- MDRD
+def sysMkDataImportRead : Nat := 1380533325 -- MDIR
 def sysMkDataPassphrase : Nat := 1464878157 -- MDPW
 def sysMkDataHandover : Nat := 1330136141 -- MDHO
 def sysMkDataFeedBegin : Nat := 1111901261 -- MDFB
@@ -645,8 +648,8 @@ def sysMkAcpiMeasured : Nat := 1414349133 -- MAMT
 def sysMkAcpiLoaded : Nat := 1145848141 -- MALD
 def sysMkAcpiThermalLimit : Nat := 1280590157 -- MATL
 
-/-- Syscalls in the ABI: 205; claimed by the table: 205. -/
-def abiCount : Nat := 205
-def claimedCount : Nat := 205
+/-- Syscalls in the ABI: 206; claimed by the table: 206. -/
+def abiCount : Nat := 206
+def claimedCount : Nat := 206
 
 end Formal.Data

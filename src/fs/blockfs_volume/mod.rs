@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod create;
+mod direct_read;
 mod error;
 mod floor_shadow;
 mod format_volume;
@@ -64,6 +65,7 @@ mod write;
 mod write_or_create;
 
 pub use create::create;
+pub(crate) use direct_read::{direct_read, DirectError};
 pub use error::VolumeError;
 pub use format_volume::format_volume;
 pub use handover::{prepare_handover, HandoverRefusal};

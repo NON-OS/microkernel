@@ -46,6 +46,7 @@ pub(in super::super) static WIRE: Disk = Disk {
     said: |k| table::said(index(k), unit(k)),
     copy_answers: false,
     report: None,
+    lent: None,
 };
 
 /// The endpoint a row of the block wire asks; `None` for any other row.

@@ -13,8 +13,8 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The kernel lend of the buffer of a caller to a block device for one read
-//! (src/hardware/broker/dma/import): which pages may be lent, held
+//! The kernel lend of the surface of a reader to a block device for one read
+//! (src/hardware/broker/dma/import): what a lend is refused for, held
 //! exhaustively.
 
 #[path = "../../../../src/hardware/broker/dma/import/lend_rule.rs"]

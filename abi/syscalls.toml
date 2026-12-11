@@ -87,6 +87,7 @@ MDFB = 0x4246444D
 MDFD = 0x4446444D
 MDHO = 0x4F48444D
 MDIM = 0x4D49444D
+MDIR = 0x5249444D
 MDPW = 0x5750444D
 MDRC = 0x4352444D
 MDRD = 0x4452444D
@@ -1064,6 +1065,11 @@ ret  = {type="i64"}
 nr   = 0x4D49444D
 caps = ["StoreWrite", "FileSystem"]
 args = [{name="name_ptr",type="u64",dir="in"},{name="name_len",type="u64",dir="in"},{name="sha256_ptr",type="u64",dir="in"},{name="bytes",type="u64",dir="in"}]
+ret  = {type="i64"}
+[desc.MDIR]
+nr   = 0x5249444D
+caps = ["FileSystem"]
+args = [{name="handle",type="u64",dir="in"},{name="import_bytes",type="u64",dir="in"},{name="offset",type="u64",dir="in"},{name="len",type="u64",dir="in"}]
 ret  = {type="i64"}
 [desc.MDPW]
 nr   = 0x5750444D

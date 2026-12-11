@@ -1,0 +1,70 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! Tide direct read of a plan import (docs/kernel/tide-direct-read.md):
+//! bytes of a model file laid on the disk as a plaintext import, read by the
+//! drive straight into a surface the reader holds attached, which the
+//! kernel lends the driver of the drive write only for this one call.
+//!
+//! The import is the plan one file of the length the reader names; the
+//! kernel vouches for nothing of its bytes, which the reader checks against
+//! the digests it pins. The drive is reached only inside the volume
+//! I/O and only for sectors of that import (the bounds rule), and the lend
+//! is given back on every path out.
+
+use super::error::VolumeError;
+use super::plan_read::read_plan;
+use crate::hardware::block_device::import_read_rule::{plan, Ask, Extent, Refusal, SECTOR};
+use crate::hardware::block_device::{lent_reader, BlockDeviceError};
+use crate::hardware::broker::dma::import::{give_back, lend_surface, LendRefusal, LEND_PAGES_MAX};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum DirectError {
+    /// The plan has no file of that length, or more than one.
+    NoImport,
+    Volume(VolumeError),
+    Device(BlockDeviceError),
+    Lend(LendRefusal),
+    Bounds(Refusal),
+}
+
+/// Bytes `offset..offset + len` of the plan import of `import_bytes`
+/// bytes, into `lender` surface `handle` from its first byte. Returns `len`.
+pub(crate) fn direct_read(
+    lender: u32,
+    handle: u64,
+    import_bytes: u64,
+    offset: u64,
+    len: u64,
+) -> Result<u64, DirectError> {
+    let laid = read_plan().map_err(DirectError::Volume)?;
+    let mut fits = laid.imports().iter().filter(|&&(_, b)| b == import_bytes);
+    let (Some(&(lba, bytes)), None) = (fits.next(), fits.next()) else {
+        return Err(DirectError::NoImport);
+    };
+    let _io = crate::fs::cryptoblock::volume_scope().map_err(DirectError::Device)?;
+    let (lent_read, driver) = lent_reader().map_err(DirectError::Device)?;
+    let lent = lend_surface(lender, handle, driver).map_err(DirectError::Lend)?;
+    let ask = Ask { offset, len, buf: 0, buf_len: lent.length };
+    let done = plan(Extent { lba, bytes }, ask, LEND_PAGES_MAX as u64)
+        .map_err(DirectError::Bounds)
+        .and_then(|r| {
+            let span = usize::try_from(r.sectors * SECTOR)
+                .map_err(|_| DirectError::Bounds(Refusal::Overflow))?;
+            (lent_read.read)(r.lba, span, lent.iova).map_err(DirectError::Device)
+        });
+    give_back(driver, lent.id);
+    done.map(|()| len)
+}

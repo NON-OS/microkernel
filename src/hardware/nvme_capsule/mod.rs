@@ -33,7 +33,7 @@ mod state;
 
 pub use client::{
     capacity, controller_info, flush, healthcheck, identify_controller, identify_namespace,
-    lba_size_addressable, read_blocks, smart_health, write_blocks, NvmeControllerIdentity,
+    lba_size_addressable, read_at, read_blocks, smart_health, write_blocks, NvmeControllerIdentity,
     NvmeControllerInfo, NvmeNamespaceIdentity, NvmeSmartHealth,
 };
 pub(crate) use client::leave_leg;

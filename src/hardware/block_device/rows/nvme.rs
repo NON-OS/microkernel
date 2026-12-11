@@ -19,7 +19,7 @@
 
 use core::sync::atomic::AtomicU64;
 
-use super::super::disk::Disk;
+use super::super::disk::{Disk, LentRead};
 use super::super::map_nvme::map_nvme_error;
 use super::nvme_fit::nvme_sectors_fit;
 use crate::hardware::nvme_capsule as c;
@@ -37,4 +37,11 @@ pub(in super::super) static NVME: Disk = Disk {
     said: |_| &SAID,
     copy_answers: false,
     report: None,
+    lent: Some(LentRead {
+        driver: || {
+            let s = c::shared_state();
+            s.is_alive().then(|| s.pid())
+        },
+        read: |sector, bytes, iova| c::read_at(sector, bytes, iova).map_err(map_nvme_error),
+    }),
 };
