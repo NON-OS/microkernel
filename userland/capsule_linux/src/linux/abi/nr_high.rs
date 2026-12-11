@@ -25,6 +25,7 @@ pub const SIGALTSTACK: u64 = 131;
 pub const ARCH_PRCTL: u64 = 158;
 pub const GETTID: u64 = 186;
 pub const FUTEX: u64 = 202;
+pub const FUTEX_WAITV: u64 = 449;
 pub const FUTEX_WAKE: u64 = 454;
 pub const FUTEX_WAIT: u64 = 455;
 pub const FUTEX_REQUEUE: u64 = 456;

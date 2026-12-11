@@ -44,3 +44,33 @@ pub fn pick(
     }
     out
 }
+
+/// What the waiter at `at` in `waits` is answered when woken: the place of
+/// that word among the words its thread is parked on, in the order it gave
+/// them. A thread in a plain wait is parked on one word, so its answer is
+/// 0; one in futex_waitv is answered the index of the word that was woken.
+pub fn place(waits: &[(u32, u64)], at: usize) -> u64 {
+    let Some(&(tid, _)) = waits.get(at) else {
+        return 0;
+    };
+    waits[..at].iter().filter(|&&(t, _)| t == tid).count() as u64
+}
+
+/// The threads the waiters at `picked` belong to, oldest first, each with
+/// what it is answered and how many of the waiters are its own. Linux queues
+/// one waiter for each word of a futex_waitv, a word named twice twice, and
+/// a wake counts each one it takes; the thread then answers the place of the
+/// last of its words that was woken.
+pub fn answers(waits: &[(u32, u64)], picked: &[usize]) -> Vec<(u32, u64, u64)> {
+    let mut out: Vec<(u32, u64, u64)> = Vec::new();
+    for &at in picked {
+        let Some(&(tid, _)) = waits.get(at) else {
+            continue;
+        };
+        match out.iter_mut().find(|(t, _, _)| *t == tid) {
+            Some(seen) => (seen.1, seen.2) = (place(waits, at), seen.2 + 1),
+            None => out.push((tid, place(waits, at), 1)),
+        }
+    }
+    out
+}

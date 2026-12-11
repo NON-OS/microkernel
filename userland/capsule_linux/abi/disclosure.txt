@@ -27,6 +27,7 @@ mlockall | success for any flags Linux takes | a constant
 munlockall | 0 | a constant
 get_mempolicy | the default policy, node 0, or a mask of node 0 alone | a constant: one node, the one getcpu names
 set_mempolicy | 0 | a constant; on one node every policy places a page the same way
+move_pages | node 0 for each of its own backed pages, from its own region list | its own state, and the one node getcpu names
 mbind | as set_mempolicy | a constant
 rt_sigaction | the previous handler it set | its own state
 rt_sigprocmask | the mask it set | its own state
@@ -132,10 +133,13 @@ tgkill | as kill | as kill
 pidfd_send_signal | as kill, for the child its pidfd names | as kill
 pidfd_open | whether a number names a process of its own family, and whether it has ended | as kill with signal 0, inside the family's own pid namespace
 time | the wall clock in seconds | as gettimeofday
+futex_waitv | wakes among its own threads, and which of its own words was woken | its own state
 futex | wakes among its own threads | its own state
 getdents64 | names in the Linux tree or its private dirs | as open
 set_tid_address | the calling thread's number in the family | family numbering
 clock_gettime | wall clocks at 1 ms; other clocks since the family started | as nanosleep and gettimeofday
+adjtimex | the wall time clock_gettime gives, and the fixed figures of a clock nothing disciplines | the time is already its to read; the rest are constants
+clock_adjtime | as adjtimex | as adjtimex
 clock_getres | 1 ms for every clock | a constant
 clock_nanosleep | as nanosleep | as nanosleep
 exit_group | nothing | none

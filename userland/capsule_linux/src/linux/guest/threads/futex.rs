@@ -16,11 +16,9 @@
 
 //! The guest's threads parked on a futex: woken by a reply, and forgotten.
 
-use alloc::vec::Vec;
-
 use nonos_libc::mk_foreign_reply;
 
-use super::super::futex_pick::{pick, MATCH_ANY};
+use super::super::futex_pick::{answers, pick, MATCH_ANY};
 use super::super::handle::Guest;
 
 impl Guest {
@@ -31,24 +29,26 @@ impl Guest {
     }
 
     /// `wake`, taking only waiters whose bitset meets `bits` (futex_pick).
-    /// One whose reply fails has gone and does not count.
+    /// Each word a thread waits on is a waiter of its own and counts as one,
+    /// as on Linux; the thread is answered once (futex_pick::answers) and
+    /// leaves every word it was on. One whose reply fails has gone: it does
+    /// not count, and what it would have used goes to the waiters after it.
     pub fn wake_bits(&mut self, uaddr: u64, count: u64, bits: u32) -> u64 {
-        let matching = pick(&self.waits, |t| self.futex_bits_of(t), uaddr, bits, u64::MAX);
-        let mut taken = Vec::new();
         let mut woken = 0;
-        for at in matching {
-            if woken >= count {
+        while woken < count {
+            let left = count - woken;
+            let picked = pick(&self.waits, |t| self.futex_bits_of(t), uaddr, bits, left);
+            let turn = answers(&self.waits, &picked);
+            if turn.is_empty() {
                 break;
             }
-            let tid = self.waits[at].0;
-            taken.push(tid);
-            if mk_foreign_reply(tid, 0) >= 0 {
-                woken += 1;
-                self.rearm(tid);
+            for (tid, place, waiters) in turn {
+                if mk_foreign_reply(tid, place) >= 0 {
+                    woken += waiters;
+                    self.rearm(tid);
+                }
+                self.forget_futex(tid);
             }
-        }
-        for tid in taken {
-            self.forget_futex(tid);
         }
         woken
     }

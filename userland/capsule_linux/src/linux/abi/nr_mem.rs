@@ -27,6 +27,7 @@ pub const SET_MEMPOLICY: u64 = 238;
 pub const GET_MEMPOLICY: u64 = 239;
 pub const PROCESS_MADVISE: u64 = 440;
 pub const MIGRATE_PAGES: u64 = 256;
+pub const MOVE_PAGES: u64 = 279;
 pub const PKEY_MPROTECT: u64 = 329;
 pub const PKEY_ALLOC: u64 = 330;
 pub const PKEY_FREE: u64 = 331;

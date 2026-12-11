@@ -86,7 +86,7 @@ def refusals_hold(table, have, barred):
         if n in have or code not in ("EPERM", "ENOSYS") or table.get(n) != name
     ]
     for w in wrong:
-        print(f"::error::refused.rs: {w}", file=sys.stderr)
+        print(f"::error::serve/refused*.rs: {w}", file=sys.stderr)
     return not wrong
 
 

@@ -42,6 +42,7 @@ pub fn mem_ops(guest: &mut Guest, nr: u64, a: [u64; 6]) -> Option<u64> {
         nr::MIGRATE_PAGES => {
             call::mem::migrate_pages(guest, guest.pid as u64, [a[0], a[1], a[2], a[3]])
         }
+        nr::MOVE_PAGES => call::mem::move_pages(guest, &guest.regions, guest.pid as u64, a),
         nr::PKEY_ALLOC => call::mem::pkey_alloc(a[0], a[1]),
         nr::PKEY_FREE => call::mem::pkey_free(a[0]),
         nr::PKEY_MPROTECT => {

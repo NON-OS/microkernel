@@ -55,6 +55,8 @@ fn args_in(ns: &PidNs, call: u64, a: &mut [u64; 6]) -> Result<(), u64> {
         | nr::SCHED_GETSCHEDULER
         | nr::SCHED_SETAFFINITY
         | nr::SCHED_GETAFFINITY => (&[0], errno::ESRCH),
+        // The process whose pages are asked about.
+        nr::MOVE_PAGES | nr::MIGRATE_PAGES => (&[0], errno::ESRCH),
         np::SETPGID => (&[0, 1], errno::ESRCH),
         _ => return Ok(()),
     };

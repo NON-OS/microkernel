@@ -27,5 +27,7 @@ mod decode;
 mod futex2;
 mod requeue;
 mod robust_list;
+mod waitv;
+mod waitv_refused;
 mod wake;
 mod wake_op;

@@ -21,9 +21,11 @@
 mod cmd;
 mod counts;
 mod futex2;
+mod waitv;
 mod wake_op;
 
 pub use cmd::{decode, Cmd};
 pub use counts::{requeue_counts, wake_count};
 pub use futex2::{wait_args, waitv, wake_args, WAITV_LEN};
+pub use waitv::{waitv_args, waitv_words};
 pub use wake_op::{decode_op, named as is_wake_op};

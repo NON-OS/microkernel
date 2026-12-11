@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The serve loop answer to a call, and its ending of futex waits whose
-//! timeout has passed, mounted as they ship over the family double.
+//! The answer of the serve loop to a call, its ending of futex waits whose
+//! timeout has passed, and the calls it refuses on purpose, mounted as
+//! they ship over the family double.
 
 #[path = "../../../capsule_linux/src/linux/serve/answer.rs"]
 mod answer;
@@ -23,6 +24,23 @@ mod answer;
 mod deliver;
 #[path = "../../../capsule_linux/src/linux/serve/family_futex.rs"]
 mod family_futex;
+
+/* Where a pid crosses between a guest and the kernel, and the numbering
+ * of the family: one static, so one test alone may use it. */
+#[path = "../../../capsule_linux/src/linux/serve/pid_map.rs"]
+pub mod pid_map;
+#[path = "../../../capsule_linux/src/linux/serve/pid_ns.rs"]
+pub mod pid_ns;
+#[path = "../../../capsule_linux/src/linux/serve/pid_space.rs"]
+mod pid_space;
+
+/* The calls refused on purpose, each table as it ships. */
+#[path = "../../../capsule_linux/src/linux/serve/refused_absent.rs"]
+mod refused_absent;
+#[path = "../../../capsule_linux/src/linux/serve/refused_gone.rs"]
+mod refused_gone;
+#[path = "../../../capsule_linux/src/linux/serve/refused_own.rs"]
+pub mod refused_own;
 
 pub use answer::Answer;
 pub use deliver::Family;
