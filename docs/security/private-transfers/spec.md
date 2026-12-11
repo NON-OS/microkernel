@@ -5,24 +5,28 @@ words, and what `settle` checks and does.
 
 ## The record
 
-A transfer is a fixed 1,826-byte record: fourteen big-endian 32-byte words,
-then 1,378 bytes of note ciphertext (`src/shield_record.vy`).
+A transfer is a fixed 1,506-byte record: a 272-byte header of fourteen
+big-endian fields packed with no padding, then 1,234 bytes of note
+ciphertext (`src/shield_record.vy`).
 
-| Word | Field | Rule |
-|---:|---|---|
-| 0 | insert index `n` | below 2^30; must equal the count of the pool |
-| 1 | root index `i` | below 2^30; within the last 8,192 roots |
-| 2 | new root `R'` | Goldilocks word |
-| 3, 4 | nullifiers `nf0`, `nf1` | Goldilocks words, each unspent |
-| 5, 6, 7 | commitments `cm0`, `cm1`, `cm2` | Goldilocks words |
-| 8, 9 | fee, tip | units, below 2^62 |
-| 10 | asset | address word: ETH (zero) or the NOX token |
-| 11, 12 | amount in, amount out | units, below 2^62; at most one nonzero |
-| 13 | counterparty | address word |
+| Bytes | Field | Rule |
+|---|---|---|
+| 0-3 | insert index `n` | below 2^30; must equal the count of the pool |
+| 4-7 | root index `i` | below 2^30; within the last 8,192 roots |
+| 8-39 | new root `R'` | Goldilocks word |
+| 40-103 | nullifiers `nf0`, `nf1` | Goldilocks words, each unspent |
+| 104-199 | commitments `cm0`, `cm1`, `cm2` | Goldilocks words |
+| 200-215 | fee, tip, 8 bytes each | units, below 2^61 |
+| 216-235 | asset | ETH (zero) or the NOX token |
+| 236-251 | amount in, amount out, 8 bytes each | units, below 2^61; at most one nonzero |
+| 252-271 | counterparty | address |
 
 A Goldilocks word is four 64-bit limbs, each below p = 2^64 - 2^32 + 1, so no
-value has two encodings. An address word has its top 12 bytes zero. A unit
-is 10^9 base units of the asset.
+value has two encodings. Every header byte belongs to a field and every
+field is a public word, so no byte of the record is unbound. A unit is 10^9
+base units of the asset. The ciphertext is the payment note sealed to its
+recipient (1,186 bytes) and the outgoing seal of the sender (48 bytes); see
+[notes](notes.md).
 
 ## The public words
 
@@ -43,14 +47,13 @@ are `tests/shield_record.py` and `tests/vectors/shield_record.json`.
 
 In this order; any failure reverts the whole transaction:
 
-1. The record is exactly 1,826 bytes.
+1. The record is exactly 1,506 bytes.
 2. `n` equals the count of the pool, else "stale". A transfer that lost a race
    reverts here, before anything costly.
 3. `i` is within the window: `count - 8191 <= i <= count`. `R_mem` is
    `root_i`; `R_old` is `root_count`.
-4. Every Goldilocks limb is canonical, values are below 2^62, indices below
-   2^30, address words clean, at most one amount nonzero, and the asset ETH
-   or NOX.
+4. Every Goldilocks limb is canonical, values are below 2^61, indices below
+   2^30, at most one amount nonzero, and the asset ETH or NOX.
 5. The counterparty of a deposit is the sender. `msg.value` equals the ETH
    deposited, else "value".
 6. Both nullifiers are unspent, and are marked spent. A record naming one

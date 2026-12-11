@@ -79,11 +79,12 @@ def test_honest_roots_rebuild_from_the_records_alone():
     for _ in range(5):
         cms = [K.word() for _ in range(3)]
         raw = bytearray(K.record(pool))
-        raw[160:256] = b"".join(cms)
-        raw[64:96] = honest.insert(*cms)
+        for j in range(3):
+            raw[sr.span(f"cm{j}")] = cms[j]
+        raw[sr.span("new_root")] = honest.insert(*cms)
         K.settle(pool, bytes(raw))
         sent.append(bytes(raw))
     tree = pos.Tree()
     assert pool.root(0) == tree.root()
     for i, raw in enumerate(sent):
-        assert pool.root(i + 1) == tree.insert(raw[160:192], raw[192:224], raw[224:256])
+        assert pool.root(i + 1) == tree.insert(*(raw[sr.span(f"cm{j}")] for j in range(3)))

@@ -8,7 +8,7 @@ builds on `verification/lean/Nonos/Stark/Pool.lean` and `NullifierSet.lean`.
 Every statement is closed without placeholders or new axioms.
 
 1. Conservation: for any witness satisfying the relation with values below
-   2^62, per-asset input value equals output value plus withdrawal plus fee
+   2^61, per-asset input value equals output value plus withdrawal plus fee
    and tip minus deposit, as integers.
 2. No double spend: over every trace of the operations of the pool, each
    nullifier is accepted at most once. Taking the nullifier as

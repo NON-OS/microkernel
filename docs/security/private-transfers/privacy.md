@@ -8,7 +8,7 @@ submitting reveals, and what no way reveals.
 Which notes a transfer spends, who owns them, the asset of the transfer, value
 and recipient inside the pool: the proof is zero knowledge, nullifiers are
 unlinkable to the notes they spend, and every record has one shape (two
-inputs, three outputs, 1,378 bytes of ciphertext in one layout). Note
+inputs, three outputs, 1,234 bytes of ciphertext in one layout). Payment
 ciphertexts use X-Wing (ML-KEM-768 with X25519), so they stay sealed while
 either holds.
 

@@ -10,7 +10,8 @@ numbered, with what bounds it.
 | P-1 | The transfer proof is not zero knowledge | NON-OS/STARKs' format 8 salts every Merkle leaf (2e2563f); its zero-knowledge argument is NON-OS/STARKs' to show |
 | P-2 | A sender account or network address links its transfers ([privacy](privacy.md)) | Tor or Nym; any account may send; a self-sender is told what it reveals |
 | P-3 | Timing and amounts link a deposit to a withdrawal | wallet delays, rounding, split withdrawals |
-| G-1 | The single-transfer total exceeds 600,000 gas | holds only with proof and record together under about 14.4 KB and a verifier of about 280,000 ([gas](gas.md)); NON-OS/STARKs measures 52 to 78 KB today and puts the floor at 25 to 30 KB, which the calldata floor alone prices at 1.1 to 1.3M gas |
+| P-4 | A wallet reuses a payment blinding with other values, so one seal key encrypts two plaintexts under the zero nonce | the wallet draws the payment blinding afresh for every proof attempt ([notes](notes.md)); only attempts that both reach the public mempool expose anything |
+| G-1 | The single-transfer total exceeds 600,000 gas | holds only with proof and record together under about 14.4 KB and a verifier of about 250,000 ([gas](gas.md)); NON-OS/STARKs measures 52 to 78 KB today and puts the floor at 25 to 30 KB, which the calldata floor alone prices at 1.1 to 1.3M gas |
 | G-2 | A fork reprices gas past the payout bounds | the bounds' margin; a refused payout is credited, not lost |
 | L-1 | Racing senders make transfers revert as stale on a busy pool | the stale check runs first and is cheap; the wallet re-proves against the new root |
 | L-2 | A root leaves the window before the proof lands | 8,191 transfers of window, visible before proving; re-prove |

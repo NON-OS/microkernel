@@ -90,38 +90,44 @@ def _refused(raw, reason):
         h.words(bytes(raw), "0x" + "00" * 20, bytes(32), bytes(32))
 
 
-@pytest.mark.parametrize("word", [8, 9, 11, 12])
-def test_values_at_the_limit_are_refused(word):
+def _put(raw, name, value):
+    at = sr.span(name)
+    raw[at] = value.to_bytes(at.stop - at.start, "big")
+
+
+@pytest.mark.parametrize("name", sr.VALUES)
+def test_values_at_the_limit_are_refused(name):
     raw = bytearray(record("v"))
-    raw[32 * word : 32 * word + 32] = sr.VALUE_LIMIT.to_bytes(32, "big")
+    _put(raw, name, sr.VALUE_LIMIT)
     _refused(raw, "value range")
 
 
-@pytest.mark.parametrize("word", [0, 1])
-def test_indices_past_the_tree_are_refused(word):
+@pytest.mark.parametrize("name", sr.INDICES)
+def test_indices_past_the_tree_are_refused(name):
     raw = bytearray(record("i"))
-    raw[32 * word : 32 * word + 32] = (2**30).to_bytes(32, "big")
+    _put(raw, name, 2**30)
     _refused(raw, "index range")
 
 
-@pytest.mark.parametrize("word,limb", [(w, l) for w in range(2, 8) for l in range(4)])
-def test_non_canonical_limbs_are_refused(word, limb):
+@pytest.mark.parametrize("name,limb", [(n, l) for n in ("new_root", "nf0", "nf1", "cm0", "cm1", "cm2") for l in range(4)])
+def test_non_canonical_limbs_are_refused(name, limb):
     raw = bytearray(record("f"))
-    at = 32 * word + 24 - 8 * limb
+    at = sr.span(name).start + 24 - 8 * limb
     raw[at : at + 8] = sr.P.to_bytes(8, "big")
     _refused(raw, "field word")
 
 
-@pytest.mark.parametrize("word", [10, 13])
-def test_dirty_address_words_are_refused(word):
-    raw = bytearray(record("a"))
-    raw[32 * word] = 1
-    _refused(raw, "address word")
+def test_the_header_has_no_padding():
+    """Every header byte belongs to a field, so no byte can be changed
+    without changing a public word."""
+    assert sr.HEADER == 272 and sr.RECORD == 1506
+    covered = sorted(i for n in sr.WORDS for i in range(sr.span(n).start, sr.span(n).stop))
+    assert covered == list(range(sr.HEADER))
 
 
 def test_both_ways_is_refused():
     raw = bytearray(record("w", amount_in=1))
-    raw[32 * 12 : 32 * 13] = (1).to_bytes(32, "big")
+    _put(raw, "amount_out", 1)
     _refused(raw, "both ways")
 
 

@@ -31,8 +31,8 @@ symbol: public(immutable(String[16]))
 decimals: public(immutable(uint8))
 totalSupply: public(immutable(uint256))
 # Below 2^61 units of 1e9 base units: a shielded note whose 1e9-unit value
-# is range-checked below 2^62 holds the whole supply, and two such values
-# sum below 2^63 (tools/snapshot_root.py refuses the same).
+# is range-checked below 2^61 holds the whole supply, and six such values
+# sum below the field modulus (tools/snapshot_root.py refuses the same).
 MAX_SUPPLY: public(constant(uint256)) = 2**61 * 10**9
 
 balanceOf: public(HashMap[address, uint256])

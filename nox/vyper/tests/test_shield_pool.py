@@ -67,7 +67,7 @@ def test_eth_deposit_transfer_withdrawal(env):
     rec = K.record(pool, fee=2, tip=1)
     payee = boa.env.generate_address("payee")
     K.settle(pool, rec, payee=payee)
-    assert boa.env.get_balance(payee) == 3 * U and pool.spent(rec[96:128]) and pool.spent(rec[128:160])
+    assert boa.env.get_balance(payee) == 3 * U and pool.spent(rec[sr.span("nf0")]) and pool.spent(rec[sr.span("nf1")])
     out = os.urandom(20)
     K.settle(pool, K.record(pool, amount_out=4, to=out))
     assert boa.env.get_balance("0x" + out.hex()) == 4 * U and pool.count() == 3
@@ -90,7 +90,7 @@ def test_new_root_is_recorded_and_used(env):
     _, pool = env
     rec = K.record(pool)
     K.settle(pool, rec)
-    assert pool.root(1) == rec[64:96]
+    assert pool.root(1) == rec[sr.span("new_root")]
     K.settle(pool, K.record(pool, root_index=1))
     K.settle(pool, K.record(pool, root_index=0))
 
@@ -100,10 +100,10 @@ def test_refusals(env):
     r = K.record(pool)
     K.settle(pool, r)
     again = bytearray(K.record(pool))
-    again[96:128] = r[96:128]
+    again[sr.span("nf0")] = r[sr.span("nf0")]
     bad(pool, bytes(again), "spent")
     twin = bytearray(K.record(pool))
-    twin[128:160] = twin[96:128]
+    twin[sr.span("nf1")] = twin[sr.span("nf0")]
     bad(pool, bytes(twin), "spent")
     bad(pool, K.record(pool, insert_index=0), "stale")
     bad(pool, K.record(pool, root_index=2), "root window", proof_bytes=b"\0" * 32)
@@ -115,9 +115,9 @@ def test_refusals(env):
     bad(pool, good, "proof", payee=boa.env.generate_address("other"), proof_bytes=K.proof(pool, good, boa.env.eoa))
     tampered = good[:-1] + bytes([good[-1] ^ 1])
     bad(pool, tampered, "proof", proof_bytes=K.proof(pool, good, boa.env.eoa))
-    for word in (2, 3, 8, 13):
+    for name in ("new_root", "nf0", "fee", "counterparty"):
         t = bytearray(good)
-        t[32 * word + 31] ^= 1
+        t[sr.span(name).stop - 1] ^= 1
         bad(pool, bytes(t), "proof", proof_bytes=K.proof(pool, good, boa.env.eoa))
     with boa.reverts("record shape"):
         pool.settle(good[:-1], K.proof(pool, good, boa.env.eoa), boa.env.eoa)
@@ -164,7 +164,7 @@ def __default__():
     K.settle(pool, K.record(pool, amount_in=10, to=me()), value=10 * U)
     rec = K.record(pool, amount_out=4, to=bytes.fromhex(rejecter.address[2:]))
     K.settle(pool, rec)
-    assert pool.spent(rec[96:128]) and pool.owed(rejecter.address, K.EMPTY) == 4 * U
+    assert pool.spent(rec[sr.span("nf0")]) and pool.owed(rejecter.address, K.EMPTY) == 4 * U
     rejecter.open()
     pool.claim(rejecter.address, K.EMPTY)
     assert boa.env.get_balance(rejecter.address) == 4 * U

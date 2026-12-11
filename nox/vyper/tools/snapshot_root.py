@@ -34,8 +34,8 @@ from eth_abi import encode
 from eth_utils import keccak, to_checksum_address
 
 # NoxToken.MAX_SUPPLY: below 2^61 units of 1e9 base units, so a shielded
-# note of 1e9-unit values range-checked below 2^62 holds the whole supply,
-# and two such notes sum below 2^63.
+# note of 1e9-unit values range-checked below 2^61 holds the whole supply,
+# and six such values sum below the field modulus.
 MAX_SUPPLY = 2**61 * 10**9
 
 

@@ -12,7 +12,8 @@ nullifiers and roots as 32-byte words.
 
 **Keys.** A spending secret `sk` gives `nk = H_nk(sk)` and the holder tag
 `pk = H_pk(nk)`. A separate X-Wing key pair receives ciphertexts. A full
-viewing key is `nk` together with that key pair.
+viewing key is `nk` together with that key pair; the outgoing key derives
+from `nk`, so a viewing key also finds every change note.
 
 **Note.** `(v, a, pk, rho)`: value `v` in units, asset `a` (0 for ETH,
 otherwise the token address), holder tag, random blinding `rho`.
@@ -20,7 +21,8 @@ otherwise the token address), holder tag, random blinding `rho`.
 encoding.
 
 **Values.** Every value, fee, tip and public amount is range-checked below
-2^62 in the AIR. Two inputs then sum below 2^63, below the field modulus, so
+2^61 in the AIR and the pool. The longest side of any balance equation has
+six terms, below 6 · 2^61 = 0.75 · 2^64, under the field modulus, so
 conservation in the field is conservation in the integers. Amounts are
 counted in a unit fixed per pool at deployment: 10^9 base units for ETH and
 NOX. A note then holds up to about 4.6 * 10^9 tokens, at a precision of one
@@ -52,19 +54,41 @@ of the [specification](spec.md):
   outputs.
 - Inserting the subtree `[cm0, cm1, cm2, 0]` at position `n` takes the tree
   from `R_old` to `R'`.
-- At most two assets, the transfer asset and ETH. For each, the inputs plus
-  any deposit equal the outputs plus any payout, plus for ETH the fee and
-  the tip.
+- At most two assets, the transfer asset A and ETH. Input 0 and outputs 0
+  and 1 are in A; input 1 and output 2 are in ETH. For a token transfer,
+  `v_in0 + amount_in = v_out0 + v_out1 + amount_out` and
+  `v_in1 = v_out2 + fee + tip`. For an ETH transfer the two are summed into
+  one, so a single ETH note can pay its own fee.
+- Either input, or both, may be a dummy: a first deposit spends nothing.
 - `c` is keccak256 of the ciphertext the outputs were sealed into; the pool
   computes it, and the AIR takes it as a public word.
 
 A NOX payment spends a NOX note and an ETH note. It creates the payment, NOX
 change and ETH change after fee and tip. An ETH payment uses the third output
 as a zero note. The payment ciphertext is a 1,186-byte X-Wing blob
-(ML-KEM-768 with X25519; `userland/shield_core/src/notes/README.md`). Each
-change output is sealed to the outgoing key of the sender with
-ChaCha20-Poly1305, 96 bytes, so every record carries 1,378 bytes of
-ciphertext in one layout.
+(ML-KEM-768 with X25519; `userland/shield_core/src/notes/README.md`).
+
+**Change and the outgoing seal.** The change notes are not sealed; the
+sender derives their secrets (`tests/shield_change.py`):
+
+- `ovk = HKDF-SHA256(nk)`; per transfer, `HKDF-SHA256(ovk, salt nf0 || nf1
+  || cm0)` gives the seal key and the two change blindings.
+- One 48-byte seal, ChaCha20-Poly1305 under that key with a zero nonce,
+  holds the three output values. Every record carries 1,234 bytes of
+  ciphertext in one layout.
+- A wallet holding only `sk` scans every record, opens the seals that are
+  its own, recomputes both change commitments, and so finds each change
+  note, its position `4n + 1` or `4n + 2`, and its nullifier.
+- Nothing the recipient holds enters the derivation: no key it can derive
+  opens the seal, and no blinding it can derive confirms a guess of a
+  change value.
+- The key is unique per proof attempt: a transfer re-proved after "stale"
+  spends the same inputs but draws a fresh payment blinding, so `cm0`
+  differs. Reusing `cm0` with other values would reuse the key; the wallet
+  never does.
+
+`tests/test_shield_change.py` shows each point, and `tests/test_shield_fork.py`
+recovers the change from the calldata of a local node alone.
 
 **The tree.** Poseidon2, height 32, of 4-leaf subtrees, so 2^30 transfers.
 The pool keeps the last 8,192 roots in a ring and computes no hash; each

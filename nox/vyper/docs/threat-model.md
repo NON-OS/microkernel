@@ -46,8 +46,9 @@ the script at a later block.
 
 **Supply bound.** `NoxToken` refuses a supply of `2^61 · 10^9` base units
 or more (`MAX_SUPPLY`), and the snapshot tool refuses the same. A shielded
-note, counted in units of 10^9 base units and range-checked below 2^62,
-therefore holds the whole supply, and two such values sum below 2^63.
+note, counted in units of 10^9 base units and range-checked below 2^61,
+therefore holds the whole supply, and six such values sum below the field
+modulus.
 
 No relayer exists. Users and machines submit their own transactions, so a
 direct submitter address and timing are public on chain, as for any

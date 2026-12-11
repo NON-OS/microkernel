@@ -4,22 +4,24 @@
 # Copyright (C) 2026 NONOS Contributors
 """
 @title A shielded transfer record and its checks
-@notice A transfer is a fixed 1,826-byte record: fourteen 32-byte words, then
-        1,378 bytes of note ciphertext (docs/security/private-transfers.md).
-        Words: the insert index n (the pool count it inserts at), the index
-        of the root its memberships use, the new root R' its insert yields,
-        two nullifiers, three commitments, fee, tip, asset, amount in,
-        amount out and counterparty. Values are in units of 10**9 base
-        units, each below 2**62; a record moves value in (a deposit from its
-        counterparty) or out (a payout to it), never both. Roots, nullifiers
-        and commitments are Goldilocks words: four 64-bit limbs, each below
-        the modulus, so no value has two encodings.
+@notice A transfer is a fixed 1,506-byte record: a 272-byte packed header of
+        fourteen big-endian fields, then 1,234 bytes of note ciphertext
+        (docs/security/private-transfers/spec.md). Fields, with their sizes:
+        the insert index n (4), the index of the root its memberships use
+        (4), the new root R' its insert yields (32), two nullifiers and
+        three commitments (32 each), fee and tip (8 each), asset (20),
+        amount in and amount out (8 each), counterparty (20). No byte is
+        padding, so the header has one encoding. Values are in units of
+        10**9 base units, each below 2**61; a record moves value in (a
+        deposit from its counterparty) or out (a payout to it), never both.
+        Roots, nullifiers and commitments are Goldilocks words: four 64-bit
+        limbs, each below the modulus, so no value has two encodings.
 """
 
 WORDS: constant(uint256) = 14
-NOTES: constant(uint256) = 1378
-RECORD: constant(uint256) = 1826
-VALUE_LIMIT: constant(uint256) = 2**62
+NOTES: constant(uint256) = 1234
+RECORD: constant(uint256) = 1506
+VALUE_LIMIT: constant(uint256) = 2**61
 UNIT: constant(uint256) = 10**9
 P: constant(uint256) = 18446744069414584321
 
@@ -37,13 +39,16 @@ ASSET: constant(uint256) = 10
 AMOUNT_IN: constant(uint256) = 11
 AMOUNT_OUT: constant(uint256) = 12
 COUNTERPARTY: constant(uint256) = 13
-CIPHER: constant(uint256) = 448
+CIPHER: constant(uint256) = 272
+# Each field offset in the header and its size in bytes, in field order.
+OFFSET: constant(uint256[WORDS]) = [0, 4, 8, 40, 72, 104, 136, 168, 200, 208, 216, 236, 244, 252]
+SIZE: constant(uint256[WORDS]) = [4, 4, 32, 32, 32, 32, 32, 32, 8, 8, 20, 8, 8, 20]
 
 
 @internal
 @pure
 def value_ok(v: bytes32) -> uint256:
-    """A fee, tip or amount, refused at or above 2**62 units."""
+    """A fee, tip or amount, refused at or above 2**61 units."""
     x: uint256 = convert(v, uint256)
     assert x < VALUE_LIMIT, "value range"
     return x
@@ -69,9 +74,8 @@ def field_ok(w: bytes32):
 
 @internal
 @pure
-def address_ok(w: bytes32) -> address:
-    """An address word, refused unless its top 12 bytes are zero."""
-    assert convert(w, uint256) < 2**160, "address word"
+def address_of(w: bytes32) -> address:
+    """An address field: 20 bytes, so every value is an address."""
     return convert(convert(w, uint256), address)
 
 

@@ -57,8 +57,22 @@ def settle(record: Bytes[sr.RECORD], proof: Bytes[PROOF_MAX], payee: address):
     counterparty, or is credited to it if refused."""
     assert len(record) == sr.RECORD, "record shape"
     w: bytes32[14] = empty(bytes32[14])
-    for k: uint256 in range(14):
-        w[k] = extract32(record, 32 * k)
+    # The packed header (sr.OFFSET, sr.SIZE), unrolled: a loop over the
+    # constant tables costs about 5,000 gas more.
+    w[0] = convert(convert(extract32(record, 0), uint256) >> 224, bytes32)
+    w[1] = convert(convert(extract32(record, 4), uint256) >> 224, bytes32)
+    w[2] = extract32(record, 8)
+    w[3] = extract32(record, 40)
+    w[4] = extract32(record, 72)
+    w[5] = extract32(record, 104)
+    w[6] = extract32(record, 136)
+    w[7] = extract32(record, 168)
+    w[8] = convert(convert(extract32(record, 200), uint256) >> 192, bytes32)
+    w[9] = convert(convert(extract32(record, 208), uint256) >> 192, bytes32)
+    w[10] = convert(convert(extract32(record, 216), uint256) >> 96, bytes32)
+    w[11] = convert(convert(extract32(record, 236), uint256) >> 192, bytes32)
+    w[12] = convert(convert(extract32(record, 244), uint256) >> 192, bytes32)
+    w[13] = convert(convert(extract32(record, 252), uint256) >> 96, bytes32)
     n: uint256 = sr.index_ok(w[sr.INSERT_INDEX])
     assert n == ring.count, "stale"
     r_mem: bytes32 = ring.root_at(sr.index_ok(w[sr.ROOT_INDEX]))
@@ -70,9 +84,9 @@ def settle(record: Bytes[sr.RECORD], proof: Bytes[PROOF_MAX], payee: address):
     a_in: uint256 = sr.value_ok(w[sr.AMOUNT_IN]) * sr.UNIT
     a_out: uint256 = sr.value_ok(w[sr.AMOUNT_OUT]) * sr.UNIT
     sr.one_way(a_in, a_out)
-    asset: address = sr.address_ok(w[sr.ASSET])
+    asset: address = sr.address_of(w[sr.ASSET])
     assert asset == empty(address) or asset == TOKEN, "asset"
-    who: address = sr.address_ok(w[sr.COUNTERPARTY])
+    who: address = sr.address_of(w[sr.COUNTERPARTY])
     if a_in > 0:
         assert who == msg.sender, "depositor"
     assert msg.value == (a_in if asset == empty(address) else 0), "value"

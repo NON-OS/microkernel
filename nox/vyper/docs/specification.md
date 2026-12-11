@@ -127,7 +127,7 @@ remainder:
   shows the user the remainder that stays in the public balance before
   they sign.
 
-Each value is range-checked below 2^62 units. the supply of v2 is below 2^61
-units (`MAX_SUPPLY`), so one note can hold the whole supply, and two
-inputs sum below 2^63. The supply of the old token at block 26,571,166 is
+Each value is range-checked below 2^61 units. the supply of v2 is below 2^61
+units (`MAX_SUPPLY`), so one note can hold the whole supply, and the six
+terms of the longest balance equation sum below the field modulus. The supply of the old token at block 26,571,166 is
 795,461,437,198,953,677 units, a 60-bit number (`economics.md`).

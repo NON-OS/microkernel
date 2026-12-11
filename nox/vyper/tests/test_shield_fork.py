@@ -11,90 +11,30 @@ anvil is found (NOX_ANVIL, or anvil on PATH). The verifier is the stand-in
 that accepts keccak256 of the 66 public words, until NON-OS/STARKs ships
 it. Run with -s to print the gas table."""
 
-import json
 import os
-import shutil
-import socket
-import subprocess
-import time
-import urllib.request
 
-import boa
 import pytest
-from eth_abi import decode, encode
-from eth_account import Account
+from eth_abi import decode
 from eth_hash.auto import keccak
-from eth_utils import to_checksum_address
 
+import shield_change as ch
 import shield_kit as K
 import shield_poseidon as pos
 import shield_record as sr
 from conftest import HERE
+from shield_node import ANVIL, spawn
 
-ANVIL = os.environ.get("NOX_ANVIL") or shutil.which("anvil")
-# the published development key of anvil (its default mnemonic), never funded anywhere real.
-DEV_KEY = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
 SUPPLY = 795_461_437_198_953_677_663_408_004  # the supply of the old token at the snapshot block
 U = sr.UNIT
 
 pytestmark = pytest.mark.skipif(not ANVIL, reason="anvil not installed")
 
 
-class Node:
-    def __init__(self, url, key):
-        self.url, self.acct, self.id = url, Account.from_key(key), 0
-        self.chain_id = int(self.rpc("eth_chainId"), 16)
-
-    def rpc(self, method, *params):
-        self.id += 1
-        body = json.dumps({"jsonrpc": "2.0", "id": self.id, "method": method, "params": list(params)}).encode()
-        req = urllib.request.Request(self.url, body, {"Content-Type": "application/json"})
-        out = json.loads(urllib.request.urlopen(req).read())
-        if "error" in out:
-            raise RuntimeError(out["error"])
-        return out["result"]
-
-    def send(self, to, data, value=0):
-        nonce = int(self.rpc("eth_getTransactionCount", self.acct.address, "pending"), 16)
-        tx = {"chainId": self.chain_id, "nonce": nonce, "to": to and to_checksum_address(to), "data": data, "value": value, "gas": 10_000_000,
-              "maxFeePerGas": 10**10, "maxPriorityFeePerGas": 10**9, "type": 2}
-        h = self.rpc("eth_sendRawTransaction", "0x" + self.acct.sign_transaction(tx).raw_transaction.hex())
-        receipt = None
-        for _ in range(200):  # the local node mines at once; its receipt lands within milliseconds
-            receipt = self.rpc("eth_getTransactionReceipt", h)
-            if receipt:
-                break
-            time.sleep(0.01)
-        assert receipt and receipt["status"] == "0x1", receipt
-        return receipt
-
-    def deploy(self, path, types, args):
-        c = boa.load_partial(path)
-        code = c.compiler_data.bytecode + encode(types, args)
-        return self.send(None, "0x" + code.hex())["contractAddress"]
-
-    def call(self, to, sig, types, args, out):
-        data = "0x" + keccak(sig.encode())[:4].hex() + encode(types, args).hex()
-        return decode(out, bytes.fromhex(self.rpc("eth_call", {"to": to, "data": data}, "latest")[2:]))
-
-    def tx(self, to, sig, types, args, value=0):
-        return self.send(to, "0x" + keccak(sig.encode())[:4].hex() + encode(types, args).hex(), value)
-
-
 @pytest.fixture(scope="module")
 def node():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    proc = subprocess.Popen([ANVIL, "--port", str(port), "--hardfork", "prague", "--silent"])
-    for _ in range(100):
-        try:
-            socket.create_connection(("127.0.0.1", port), timeout=0.1).close()
-            break
-        except OSError:
-            time.sleep(0.1)
+    proc, client = spawn()
     try:
-        yield Node(f"http://127.0.0.1:{port}", DEV_KEY)
+        yield client
     finally:
         proc.terminate()
         proc.wait()
@@ -122,7 +62,7 @@ def test_lone_transfer_end_to_end(node):
         words = sr.public_words(rec, node.chain_id, pool_b, me_b, roots[n], roots[i])
         receipt = node.tx(pool, "settle(bytes,bytes,address)", ["bytes", "bytes", "address"],
                           [rec, sr.stand_in_proof(words), me], value)
-        roots.append(rec[64:96])
+        roots.append(rec[sr.span("new_root")])
         return int(receipt["gasUsed"], 16)
 
     table = {}
@@ -145,7 +85,8 @@ def test_fresh_sync_from_chain_data_alone(node):
     """A wallet with nothing but the node rebuilds every record, the spent set
     and the Poseidon2 note tree itself from the pool logs and the
     transactions' calldata, each record checked against the hash its event
-    carries, and every root it computes equal to those of the pool."""
+    carries, and every root it computes equal to those of the pool; and the sender,
+    holding only its spending secret, finds every change note it made."""
     me = node.acct.address
     v = node.deploy(os.path.join(HERE, "harness", "shield_verifier_stub.vy"), [], [])
     codehash = keccak(bytes.fromhex(node.rpc("eth_getCode", v, "latest")[2:]))
@@ -154,20 +95,22 @@ def test_fresh_sync_from_chain_data_alone(node):
     pool = node.deploy(os.path.join(K.SRC, "NoxShieldPool.vy"), ["address", "bytes32", "address"],
                        [v, codehash, nox])
     pool_b, me_b, roots, sent = bytes.fromhex(pool[2:]), bytes.fromhex(me[2:]), [K.EMPTY_ROOT], []
-    honest = pos.Tree()
+    honest, sk = pos.Tree(), [int.from_bytes(os.urandom(8), "big") % sr.P for _ in range(4)]
+    nk, pk = ch.keys(sk)
     for k in range(6):
         n = len(roots) - 1
         kw = {"amount_in": 10**9, "counterparty": me_b} if k == 0 else {}
-        cms = [K.word(), K.word(), K.word()]
+        nf0, nf1, rho0 = K.word(), K.word(), [k + 1] * 4
+        *cms, seal = ch.outputs(nk, pk, [9] * 4, nf0, nf1, [k, 100 + k, 200 + k], bytes(20), rho0)
         rec = sr.encode({"insert_index": n, "root_index": max(0, n - 2), "new_root": honest.insert(*cms),
-                         "nf0": K.word(), "nf1": K.word(), "cm0": cms[0], "cm1": cms[1], "cm2": cms[2],
+                         "nf0": nf0, "nf1": nf1, "cm0": cms[0], "cm1": cms[1], "cm2": cms[2],
                          "fee": 0, "tip": 0,
                          "amount_in": 0, "amount_out": 0, "asset": bytes(20), "counterparty": bytes(20),
-                         "notes": os.urandom(sr.NOTES), **kw})
+                         "notes": os.urandom(sr.PAYMENT) + seal, **kw})
         words = sr.public_words(rec, node.chain_id, pool_b, me_b, roots[n], roots[max(0, n - 2)])
         node.tx(pool, "settle(bytes,bytes,address)", ["bytes", "bytes", "address"],
                 [rec, sr.stand_in_proof(words), me], 10**9 * U if k == 0 else 0)
-        roots.append(rec[64:96])
+        roots.append(rec[sr.span("new_root")])
         sent.append(rec)
 
     # A fresh wallet: only the node logs and transactions from here on.
@@ -180,16 +123,19 @@ def test_fresh_sync_from_chain_data_alone(node):
         assert int(log["topics"][1], 16) == len(rebuilt), "events arrive in index order"
         assert keccak(record) == bytes.fromhex(log["data"][2:]), "calldata is the record the pool accepted"
         rebuilt.append(record)
-        rebuilt_roots.append(record[64:96])
+        rebuilt_roots.append(record[sr.span("new_root")])
     assert rebuilt == sent
     tree = pos.Tree()
     assert tree.root() == rebuilt_roots[0]
     for i, record in enumerate(rebuilt):
-        assert tree.insert(record[160:192], record[192:224], record[224:256]) == rebuilt_roots[i + 1]
+        assert tree.insert(*(record[sr.span(f"cm{j}")] for j in range(3))) == rebuilt_roots[i + 1]
     count = node.call(pool, "count()", [], [], ["uint256"])[0]
     assert count == len(rebuilt)
     for i in range(count + 1):
         assert node.call(pool, "root(uint256)", ["uint256"], [i], ["bytes32"])[0] == rebuilt_roots[i]
     for record in rebuilt:
-        for nf in (record[96:128], record[128:160]):
+        for nf in (record[sr.span("nf0")], record[sr.span("nf1")]):
             assert node.call(pool, "spent(bytes32)", ["bytes32"], [nf], ["bool"])[0]
+    found = ch.scan(sk, rebuilt)
+    assert [f["value"] for f in found] == [v for k in range(6) for v in (100 + k, 200 + k)]
+    assert [f["position"] for f in found] == [4 * k + j for k in range(6) for j in (1, 2)]

@@ -18,6 +18,7 @@ from hypothesis import settings, strategies as st
 from hypothesis.stateful import RuleBasedStateMachine, initialize, invariant, precondition, rule
 
 import shield_kit as K
+import shield_record as sr
 from conftest import load
 
 U = 10**9
@@ -58,7 +59,7 @@ class Conservation(RuleBasedStateMachine):
     def _record(self, ins, outs, asset, fee=0, tip=0, a_in=0, a_out=0, to=bytes(20)):
         nfs = [n for n, _ in ins] + [self._nf() for _ in range(2 - len(ins))]
         raw = bytearray(K.record(self.pool, fee=fee, tip=tip, amount_in=a_in, amount_out=a_out, asset=asset, to=to))
-        raw[96:128], raw[128:160] = nfs[0], nfs[1]
+        raw[sr.span("nf0")], raw[sr.span("nf1")] = nfs[0], nfs[1]
         return bytes(raw), nfs
 
     def _settle(self, raw, value=0, payee=None):
@@ -136,7 +137,7 @@ class Conservation(RuleBasedStateMachine):
     @rule()
     def stale_insert(self):
         raw = bytearray(self._record([], [], ETH)[0])
-        raw[0:32] = (self.pool.count() + 1).to_bytes(32, "big")
+        raw[sr.span("insert_index")] = (self.pool.count() + 1).to_bytes(4, "big")
         with boa.reverts("stale"):
             self.pool.settle(bytes(raw), b"\0" * 32, self.me)
         K.new_tx()

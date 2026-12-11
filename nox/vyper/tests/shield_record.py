@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
-"""Reference model of the record of a shielded transfer and of the 54 public
+"""Reference model of the record of a shielded transfer and of the 66 public
 words its proof is checked against (docs/security/private-transfers.md;
 src/shield_record.vy, src/shield_statement.vy). NON-OS/STARKs' transfer AIR
 takes exactly these words as its public input."""
@@ -10,9 +10,13 @@ from eth_hash.auto import keccak
 
 WORDS = ("insert_index", "root_index", "new_root", "nf0", "nf1", "cm0", "cm1", "cm2",
          "fee", "tip", "asset", "amount_in", "amount_out", "counterparty")
-NOTES = 1378
-RECORD = 32 * len(WORDS) + NOTES
-VALUE_LIMIT = 2**62
+SIZES = (4, 4, 32, 32, 32, 32, 32, 32, 8, 8, 20, 8, 8, 20)
+HEADER = sum(SIZES)
+PAYMENT = 1186  # the payment note sealed to its recipient with X-Wing
+SEAL = 48  # the sender outgoing seal of the output values (shield_change.py)
+NOTES = PAYMENT + SEAL
+RECORD = HEADER + NOTES
+VALUE_LIMIT = 2**61
 INDEX_LIMIT = 2**30
 UNIT = 10**9
 P = 2**64 - 2**32 + 1
@@ -20,6 +24,17 @@ VALUES = ("fee", "tip", "amount_in", "amount_out")
 INDICES = ("insert_index", "root_index")
 ADDRESSES = ("asset", "counterparty")
 PUB = 66
+
+
+OFFSETS = {n: sum(SIZES[:i]) for i, n in enumerate(WORDS)}
+
+
+def span(name):
+    """The slice of a record that holds a field: span("cm0"), span("notes")."""
+    if name == "notes":
+        return slice(HEADER, RECORD)
+    at = OFFSETS[name]
+    return slice(at, at + SIZES[WORDS.index(name)])
 
 
 class RecordError(ValueError):
@@ -32,21 +47,21 @@ def field_ok(w):
 
 
 def encode(rec):
-    """A record as the pool reads it: 14 big-endian words, then the ciphertext."""
+    """A record as the pool reads it: the packed header, then the ciphertext."""
     if rec["amount_in"] and rec["amount_out"]:
         raise RecordError("both ways")
     out = b""
-    for name in WORDS:
+    for name, size in zip(WORDS, SIZES):
         v = rec[name]
         if name in VALUES + INDICES:
             limit = VALUE_LIMIT if name in VALUES else INDEX_LIMIT
             if not 0 <= v < limit:
                 raise RecordError(f"{name} out of range")
-            out += v.to_bytes(32, "big")
+            out += v.to_bytes(size, "big")
         elif name in ADDRESSES:
             if len(v) != 20:
                 raise RecordError(f"{name} is not 20 bytes")
-            out += bytes(12) + v
+            out += v
         else:
             if len(v) != 32 or not field_ok(v):
                 raise RecordError(f"{name} is not a field word")
@@ -61,17 +76,10 @@ def decode(raw):
     if len(raw) != RECORD:
         raise RecordError("record length")
     rec = {}
-    for i, name in enumerate(WORDS):
-        w = raw[32 * i : 32 * i + 32]
-        if name in VALUES + INDICES:
-            rec[name] = int.from_bytes(w, "big")
-        elif name in ADDRESSES:
-            if any(w[:12]):
-                raise RecordError(f"{name} word")
-            rec[name] = w[12:]
-        else:
-            rec[name] = w
-    rec["notes"] = raw[32 * len(WORDS) :]
+    for name in WORDS:
+        w = raw[span(name)]
+        rec[name] = int.from_bytes(w, "big") if name in VALUES + INDICES else w
+    rec["notes"] = raw[span("notes")]
     if encode(rec) != raw:
         raise RecordError("not canonical")
     return rec
