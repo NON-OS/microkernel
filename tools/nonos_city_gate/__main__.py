@@ -63,6 +63,8 @@ def main(argv=None):
     gate.add_argument("--direction", help="one art direction booted: neon-noir, phosphor or glacier; --out is a directory")
     gate.add_argument("--showcase", action="store_true", help="every base app and City panel; --out is a directory")
     gate.add_argument("--latency", action="store_true", help="input posted to frame flipped, the pointer moved")
+    p.add_argument("--frame-trace", action="store_true",
+                   help="with --showcase: the compositor's frame trace on, its input lines kept")
     p.add_argument("--peer-at", help="with --agora: a second worktree the other guest runs from")
     p.add_argument("--live", type=int, default=90, help="seconds on the live city before rewinding")
     args = p.parse_args(argv)

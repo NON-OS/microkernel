@@ -18,7 +18,7 @@
 import os
 import unittest
 
-from .latency import LINE, spread
+from .input_lines import LINE, spread
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TRACE_LINE = os.path.join(HERE, "../../userland/compositor/src/frame_pacer/trace/line.rs")

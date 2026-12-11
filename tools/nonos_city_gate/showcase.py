@@ -16,11 +16,15 @@
 """The showcase: the desktop, each base app opened from the Terminal by its
 name, then the City with its Agora and receipt panels, one screendump each.
 Every shot is judged non-uniform (shots.judge) and carries the mean frame
-time of the line that advanced while it was up (showcase_lines)."""
+time of the line that advanced while it was up (showcase_lines). With
+--frame-trace the frame trace of the compositor is turned on first (its chord,
+Ctrl+Alt+Shift+F), and the frames that showed input are kept beside the
+shots as ftrace-input-<size>.txt, their spread in the JSON (latency.py)."""
 
 import os
 import time
 
+from .input_lines import LINE, spread as input_spread
 from .lines import readings
 from .qmp import Qmp
 from .run import DESKTOP, City
@@ -76,6 +80,8 @@ def run_showcase(args):
     args.out = os.path.join(out_dir, f"showcase-{args.size}.json")
     shots = []
     with Desktop(args) as desk:
+        if args.frame_trace:
+            desk.qmp.key("ctrl+alt+shift+f", 3)
         for screen, steps in SCREENS:
             for s in steps:
                 step(desk, s)
@@ -97,4 +103,11 @@ def run_showcase(args):
                           "ms": ms, "p50": p50, "p99": p99, "verdict": verdict})
             print(f"[SHOWCASE] {args.size} {screen}: {verdict}; frame {ms if ms is not None else '-'} ms "
                   f"from {source or 'no line'}, p50 {p50} p99 {p99}", flush=True)
-        return desk.keep({"size": args.size, "shots": shots}, "-F")
+        out = {"size": args.size, "shots": shots}
+        if args.frame_trace:
+            log = desk.serial.text()
+            lines = [l for l in log.splitlines() if LINE.search(l)]
+            with open(os.path.join(out_dir, f"ftrace-input-{args.size}.txt"), "w") as f:
+                f.write("".join(l + "\n" for l in lines))
+            out["input"] = input_spread(log)
+        return desk.keep(out, "-F")

@@ -6,7 +6,7 @@
 # The City showcase for one commit, run on the KVM build host from a clean
 # checkout of the repository:
 #
-#     tools/kvm-host/city-showcase.sh <commit>
+#     tools/kvm-host/city-showcase.sh <commit> [--frame-trace]
 #
 # Builds the development image of the city profile, boots it under KVM at
 # 1920x1080 and again at 3840x2160, and takes one screendump of each screen
@@ -16,12 +16,21 @@
 # $NONOS_GATE_RESULTS/<commit>/showcase/ (default ~/gate-results): the PNGs,
 # a JSON and serial log per size, and index.md with the commit, the image
 # sha256, the machine and the commands, one row per shot with its mean frame
-# time. The exit status is 0 only when the image built, both boots reached
-# every screen and every shot shows a picture.
+# time. With --frame-trace (off by default) the frame trace of the compositor is
+# on through each boot and the frames that showed input are kept beside
+# index.md as ftrace-input-<size>.txt, with their spread in each JSON. The
+# exit status is 0 only when the image built, both boots reached every
+# screen and every shot shows a picture.
 
 set -uo pipefail
 
-commit="${1:?usage: tools/kvm-host/city-showcase.sh <commit>}"
+commit="${1:?usage: tools/kvm-host/city-showcase.sh <commit> [--frame-trace]}"
+trace=()
+case "${2:-}" in
+    "") ;;
+    --frame-trace) trace=(--frame-trace) ;;
+    *) echo "city-showcase: unknown option ${2}" >&2; exit 2 ;;
+esac
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$root"
 smp="${NONOS_GATE_SMP:-4}"
@@ -52,7 +61,7 @@ failed=0
 commands=()
 for size in 1920x1080 3840x2160; do
     cmd=(tools/nonos-city-gate --showcase --smp "$smp" --size "$size" --warm "$warm"
-         --window "$window" --image "$image" --out "$out")
+         --window "$window" --image "$image" --out "$out" "${trace[@]}")
     commands+=("${cmd[*]}")
     "${cmd[@]}" > "$out/showcase-$size.log" 2>&1 || failed=1
     grep '\[SHOWCASE\]\|\[CITY-PATH\]' "$out/showcase-$size.log"

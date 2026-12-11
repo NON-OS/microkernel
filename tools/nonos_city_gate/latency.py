@@ -21,23 +21,13 @@ compositor frame_pacer/trace); the gate keeps their spread. This is the
 software share of input to photon; the display scan-out and the panel
 response are a camera to measure."""
 
-import re
 import time
 
+from .input_lines import spread
 from .qmp import Qmp
 from .showcase import Desktop
 
 MOVES = 240
-LINE = re.compile(r"\[FTRACE\] # input frame=\d+ posted_to_flip_ms=(\d+)")
-
-
-def spread(log):
-    """The posted-to-flip times in `log`, as count, p50, p99 and max (ms)."""
-    ms = sorted(int(m) for m in LINE.findall(log))
-    if not ms:
-        return None
-    at = lambda q: ms[min(len(ms) - 1, len(ms) * q // 100)]
-    return {"frames": len(ms), "p50_ms": at(50), "p99_ms": at(99), "max_ms": ms[-1]}
 
 
 def move(qmp: Qmp, dx, dy):
