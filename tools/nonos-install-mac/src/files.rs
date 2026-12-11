@@ -23,9 +23,21 @@ fn name(part: &std::ffi::OsStr) -> Option<CString> {
     CString::new(part.as_bytes()).ok()
 }
 
+/// Who a folder or file the installer creates in the home of a person belongs
+/// to: that person (sudo SUDO_UID and SUDO_GID), not root.
+pub type Owner = Option<(u32, u32)>;
+
+/// Hand `fd` to `owner`, if any.
+fn give(fd: &impl AsRawFd, owner: Owner) -> bool {
+    let Some((uid, gid)) = owner else { return true };
+    // SAFETY: `fd` is an open descriptor this process holds.
+    unsafe { libc::fchown(fd.as_raw_fd(), uid, gid) == 0 }
+}
+
 /// The folder `path` names, opened without following a link anywhere along
-/// it; made, a component at a time, where absent and `make`.
-fn open_dir(path: &Path, make: bool) -> Option<OwnedFd> {
+/// it; made, a component at a time, where absent and `make` is given, for
+/// whom it names: folders made for a person are theirs, mode 0700.
+fn open_dir(path: &Path, make: Option<Owner>) -> Option<OwnedFd> {
     let root = CString::new("/").ok()?;
     // SAFETY: `root` is a NUL-terminated path; a negative result is checked
     // before the descriptor is owned.
@@ -43,12 +55,19 @@ fn open_dir(path: &Path, make: bool) -> Option<OwnedFd> {
         // SAFETY: `at` is an open folder descriptor and `part` a
         // NUL-terminated single component.
         let mut next = unsafe { libc::openat(at.as_raw_fd(), part.as_ptr(), DIR) };
-        if next < 0 && make && std::io::Error::last_os_error().raw_os_error() == Some(libc::ENOENT)
-        {
+        let missing = std::io::Error::last_os_error().raw_os_error() == Some(libc::ENOENT);
+        if let (true, true, Some(owner)) = (next < 0, missing, make) {
+            let mode = if owner.is_some() { 0o700 } else { 0o755 };
             // SAFETY: as above; mkdirat makes the component inside `at`.
-            unsafe { libc::mkdirat(at.as_raw_fd(), part.as_ptr(), 0o755) };
+            unsafe { libc::mkdirat(at.as_raw_fd(), part.as_ptr(), mode) };
             // SAFETY: as above.
             next = unsafe { libc::openat(at.as_raw_fd(), part.as_ptr(), DIR) };
+            // SAFETY: `next`, when not negative, was just returned by openat.
+            if next >= 0 && !give(&unsafe { std::os::fd::BorrowedFd::borrow_raw(next) }, owner) {
+                // SAFETY: `next` is open and owned by nothing else.
+                unsafe { libc::close(next) };
+                return None;
+            }
         }
         // SAFETY: `next` was just returned by openat and is owned by nothing else.
         at = (next >= 0).then(|| unsafe { OwnedFd::from_raw_fd(next) })?;
@@ -61,7 +80,7 @@ fn split(path: &Path) -> Option<(OwnedFd, CString)> {
     if !path.is_absolute() {
         return None;
     }
-    Some((open_dir(path.parent()?, false)?, name(path.file_name()?)?))
+    Some((open_dir(path.parent()?, None)?, name(path.file_name()?)?))
 }
 
 fn open_in(dir: &OwnedFd, file: &CString, flags: libc::c_int, mode: libc::c_uint) -> Option<File> {
@@ -86,21 +105,23 @@ fn is_link(dir: &OwnedFd, file: &CString) -> bool {
     r == 0 && (st.st_mode & libc::S_IFMT) == libc::S_IFLNK
 }
 
-/// Make the folder `dir`, and those above it, never through a link.
-pub fn make_dir(dir: &Path) -> bool {
-    dir.is_absolute() && open_dir(dir, true).is_some()
+/// Make the folder `dir`, and those above it, never through a link; those
+/// made are `owner`, mode 0700, when given.
+pub fn make_dir(dir: &Path, owner: Owner) -> bool {
+    dir.is_absolute() && open_dir(dir, Some(owner)).is_some()
 }
 
-/// Replace `path` with `bytes`, mode 0755 when `exec` else 0644.
-pub fn write(path: &Path, bytes: &[u8], exec: bool) -> bool {
-    write_in(path, bytes, exec, None)
+/// Replace `path` with `bytes`, mode 0755 when `exec` else 0644, the file
+/// `owner` when given.
+pub fn write(path: &Path, bytes: &[u8], exec: bool, owner: Owner) -> bool {
+    write_in(path, bytes, exec, None, owner)
 }
 
 /// As `write`, only if the folder, as held open, is on the volume
 /// `/dev/<device>` (fstatfs f_mntfromname): a mount put in its place
 /// between choosing the volume and writing is refused.
 pub fn write_on(device: &str, path: &Path, bytes: &[u8], exec: bool) -> bool {
-    write_in(path, bytes, exec, Some(device))
+    write_in(path, bytes, exec, Some(device), None)
 }
 
 #[cfg(target_os = "macos")]
@@ -123,7 +144,7 @@ fn mounted_from(_dir: &OwnedFd) -> Option<String> {
     None
 }
 
-fn write_in(path: &Path, bytes: &[u8], exec: bool, device: Option<&str>) -> bool {
+fn write_in(path: &Path, bytes: &[u8], exec: bool, device: Option<&str>, owner: Owner) -> bool {
     let Some((dir, file)) = split(path) else { return false };
     if let Some(device) = device {
         if mounted_from(&dir).as_deref() != Some(format!("/dev/{device}").as_str()) {
@@ -140,9 +161,12 @@ fn write_in(path: &Path, bytes: &[u8], exec: bool, device: Option<&str>) -> bool
     };
     let mode = if exec { 0o755 } else { 0o644 };
     let flags = libc::O_WRONLY | libc::O_CREAT | libc::O_EXCL;
+    // sync_all is fcntl(F_FULLFSYNC) on macOS (Rust std), through to the
+    // SSD rather than its cache.
     let made = open_in(&dir, &fresh, flags, mode).is_some_and(|mut f| {
         f.write_all(bytes).is_ok()
             && f.set_permissions(std::fs::Permissions::from_mode(mode)).is_ok()
+            && give(&f, owner)
             && f.sync_all().is_ok()
     });
     // SAFETY: both names are NUL-terminated single components inside `dir`.
@@ -153,8 +177,11 @@ fn write_in(path: &Path, bytes: &[u8], exec: bool, device: Option<&str>) -> bool
     if !moved {
         // SAFETY: as above; removes only the new file, never the target.
         unsafe { libc::unlinkat(dir.as_raw_fd(), fresh.as_ptr(), 0) };
+        return false;
     }
-    moved
+    // The rename itself to the disk, so the new name survives a power loss.
+    // SAFETY: `dir` is an open folder descriptor.
+    unsafe { libc::fsync(dir.as_raw_fd()) == 0 }
 }
 
 /// The bytes of `path`, never through a link.
@@ -165,8 +192,10 @@ pub fn read(path: &Path) -> Option<Vec<u8>> {
     Some(out)
 }
 
-/// `path` opened to append, created if absent, never through a link.
-pub fn append(path: &Path) -> Option<File> {
+/// `path` opened to append, created if absent and then those of `owner`, never
+/// through a link.
+pub fn append(path: &Path, owner: Owner) -> Option<File> {
     let (dir, file) = split(path)?;
-    open_in(&dir, &file, libc::O_WRONLY | libc::O_CREAT | libc::O_APPEND, 0o644)
+    let f = open_in(&dir, &file, libc::O_WRONLY | libc::O_CREAT | libc::O_APPEND, 0o644)?;
+    give(&f, owner).then_some(f)
 }

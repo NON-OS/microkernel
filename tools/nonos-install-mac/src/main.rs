@@ -118,12 +118,16 @@ fn main() {
     let state = format!("{home}/Library/Application Support/NONOS");
     let record_at = format!("{state}/install-record.txt");
     // Run as root under sudo, into the Library of the user: no link is followed.
-    let dirs = files::make_dir(Path::new(&logs)) && files::make_dir(Path::new(&state));
-    let Some(log) = files::append(Path::new(&path)).filter(|_| dirs) else {
+    // Under sudo, what is made in the home of the person is theirs, not that of root.
+    let id = |k: &str| std::env::var(k).ok().and_then(|v| v.parse::<u32>().ok());
+    let owner = id("SUDO_UID").zip(id("SUDO_GID"));
+    let dirs =
+        files::make_dir(Path::new(&logs), owner) && files::make_dir(Path::new(&state), owner);
+    let Some(log) = files::append(Path::new(&path), owner).filter(|_| dirs) else {
         eprintln!("cannot open the log {path} or the record's folder, or a link is on the way");
         std::process::exit(2);
     };
-    let mut mac = System { log };
+    let mut mac = System { log, home: home.clone(), owner };
     let made_by = format!("nonos-install-mac {}", env!("CARGO_PKG_VERSION"));
     mac.log(&format!("{made_by}: {}", args.join(" ")));
     let trust = choose_trust(&mut mac, &args);

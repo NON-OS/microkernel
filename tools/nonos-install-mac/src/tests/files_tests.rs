@@ -20,7 +20,7 @@ fn scratch(tag: &str) -> PathBuf {
 fn a_plain_path_is_written_whole_and_read_back() {
     let d = scratch("plain");
     let f = d.join("record.txt");
-    assert!(write(&f, b"one", false) && write(&f, b"two", true));
+    assert!(write(&f, b"one", false, None) && write(&f, b"two", true, None));
     assert_eq!(read(&f).unwrap(), b"two");
     assert_eq!(std::fs::metadata(&f).unwrap().permissions().mode() & 0o777, 0o755);
     let left: Vec<_> = std::fs::read_dir(&d).unwrap().map(|e| e.unwrap().file_name()).collect();
@@ -35,13 +35,13 @@ fn a_link_as_the_file_or_above_it_is_never_followed() {
     std::fs::create_dir_all(&elsewhere).unwrap();
     std::fs::write(elsewhere.join("victim"), b"keep").unwrap();
     symlink(elsewhere.join("victim"), d.join("record.txt")).unwrap();
-    assert!(!write(&d.join("record.txt"), b"evil", false));
+    assert!(!write(&d.join("record.txt"), b"evil", false, None));
     assert!(read(&d.join("record.txt")).is_none());
-    assert!(append(&d.join("record.txt")).is_none());
+    assert!(append(&d.join("record.txt"), None).is_none());
     symlink(&elsewhere, d.join("Logs")).unwrap();
-    assert!(!write(&d.join("Logs/new.log"), b"evil", false));
-    assert!(append(&d.join("Logs/new.log")).is_none());
-    assert!(!make_dir(&d.join("Logs/sub")));
+    assert!(!write(&d.join("Logs/new.log"), b"evil", false, None));
+    assert!(append(&d.join("Logs/new.log"), None).is_none());
+    assert!(!make_dir(&d.join("Logs/sub"), None));
     assert_eq!(std::fs::read(elsewhere.join("victim")).unwrap(), b"keep");
     assert!(!elsewhere.join("new.log").exists());
     std::fs::remove_dir_all(&d).unwrap();
@@ -50,11 +50,40 @@ fn a_link_as_the_file_or_above_it_is_never_followed() {
 #[test]
 fn folders_are_made_and_a_relative_or_dotted_path_is_refused() {
     let d = scratch("dirs");
-    assert!(make_dir(&d.join("Library/Logs")) && d.join("Library/Logs").is_dir());
-    assert!(write(&d.join("Library/Logs/x.log"), b"1", false));
-    assert!(!write(std::path::Path::new("relative/x"), b"1", false));
-    assert!(!write(&d.join("Library/../Library/Logs/y.log"), b"1", false));
+    assert!(make_dir(&d.join("Library/Logs"), None) && d.join("Library/Logs").is_dir());
+    assert!(write(&d.join("Library/Logs/x.log"), b"1", false, None));
+    assert!(!write(std::path::Path::new("relative/x"), b"1", false, None));
+    assert!(!write(&d.join("Library/../Library/Logs/y.log"), b"1", false, None));
     assert!(read(&d.join("Library/Logs/x.log")).is_some());
+    std::fs::remove_dir_all(&d).unwrap();
+}
+
+/// Under sudo, folders and files made in the home of the person are theirs, and
+/// the folders are closed to others (0700); without a person, folders are
+/// 0755 as before. Run as root, as the installer is, the person is uid 501
+/// gid 20 (the first account of macOS and staff); unprivileged, this process
+/// own ids, the one owner fchown lets it give.
+#[test]
+fn what_is_made_for_a_person_is_theirs_and_closed_to_others() {
+    use std::os::unix::fs::MetadataExt;
+    let d = scratch("owner");
+    // SAFETY: getuid and getgid only read the ids of this process.
+    let ids = unsafe { (libc::getuid(), libc::getgid()) };
+    let me = Some(if ids.0 == 0 { (501, 20) } else { ids });
+    assert!(make_dir(&d.join("Library/Logs"), me));
+    for dir in ["Library", "Library/Logs"] {
+        let m = std::fs::metadata(d.join(dir)).unwrap();
+        assert_eq!(m.mode() & 0o777, 0o700, "{dir}");
+        assert_eq!((m.uid(), m.gid()), me.unwrap(), "{dir}");
+    }
+    assert!(write(&d.join("Library/Logs/r.txt"), b"1", false, me));
+    assert!(append(&d.join("Library/Logs/n.log"), me).is_some());
+    for f in ["Library/Logs/r.txt", "Library/Logs/n.log"] {
+        let m = std::fs::metadata(d.join(f)).unwrap();
+        assert_eq!((m.uid(), m.gid()), me.unwrap(), "{f}");
+    }
+    assert!(make_dir(&d.join("Shared/x"), None));
+    assert_eq!(std::fs::metadata(d.join("Shared")).unwrap().mode() & 0o777, 0o755);
     std::fs::remove_dir_all(&d).unwrap();
 }
 

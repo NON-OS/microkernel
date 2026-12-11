@@ -31,6 +31,16 @@ pub trait Mac {
 /// The real Mac, logging to `log` and to the terminal.
 pub struct System {
     pub log: std::fs::File,
+    /// The invoking person home and, under sudo, who they are: what the
+    /// installer makes there is theirs (files.rs `Owner`).
+    pub home: String,
+    pub owner: crate::files::Owner,
+}
+
+impl System {
+    fn owner_of(&self, path: &str) -> crate::files::Owner {
+        self.owner.filter(|_| path.starts_with(&format!("{}/", self.home)))
+    }
 }
 
 impl System {
@@ -72,7 +82,7 @@ impl Mac for System {
     }
 
     fn write(&mut self, path: &str, bytes: &[u8], exec: bool) -> bool {
-        let ok = crate::files::write(std::path::Path::new(path), bytes, exec);
+        let ok = crate::files::write(std::path::Path::new(path), bytes, exec, self.owner_of(path));
         let said = if ok { "ok" } else { "failed (a link on the path, or the write)" };
         self.log(&format!("write {path} ({} bytes): {said}", bytes.len()));
         ok
@@ -91,7 +101,7 @@ impl Mac for System {
     }
 
     fn make_dir(&mut self, path: &str) -> bool {
-        let ok = crate::files::make_dir(std::path::Path::new(path));
+        let ok = crate::files::make_dir(std::path::Path::new(path), self.owner_of(path));
         self.log(&format!(
             "make folder {path}: {}",
             if ok { "ok" } else { "failed (a link on the path?)" }
