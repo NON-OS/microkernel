@@ -23,6 +23,8 @@ mod keccak256;
 mod machine_key;
 mod prf;
 mod random;
+mod slice;
+mod slice_aead;
 mod x25519;
 
 pub use decrypt::crypto_decrypt;
@@ -37,4 +39,11 @@ pub use machine_key::{
 };
 pub use prf::{crypto_hkdf_sha256, crypto_hmac_sha256};
 pub use random::crypto_random;
+pub use slice::{
+    hash_into, hkdf_sha256_into, hmac_sha256, keccak256, random_fill, x25519_public, x25519_shared,
+};
+pub use slice_aead::{
+    aad_frame_body, decrypt_aad_into, decrypt_into, encrypt_aad_into, encrypt_into, AEAD_MAX_AAD,
+    AEAD_TAG,
+};
 pub use x25519::{crypto_x25519_public, crypto_x25519_shared};

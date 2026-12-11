@@ -116,6 +116,11 @@ pub use crypto::{
     crypto_x25519_public, crypto_x25519_shared, machine_key, MACHINE_KEY_LABEL_MAX,
     MACHINE_KEY_NO_TPM, MACHINE_KEY_WRONG_STATE,
 };
+pub use crypto::{
+    aad_frame_body, decrypt_aad_into, decrypt_into, encrypt_aad_into, encrypt_into, hash_into,
+    hkdf_sha256_into, hmac_sha256, keccak256, random_fill, x25519_public, x25519_shared,
+    AEAD_MAX_AAD, AEAD_TAG,
+};
 pub use data::{
     mk_data_import, mk_data_import_read, mk_drive_read, mk_drive_proof, mk_data_read, mk_data_read_peer, mk_data_remove,
     mk_data_stat, mk_data_volume_passphrase,
