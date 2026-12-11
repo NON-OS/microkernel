@@ -17,7 +17,7 @@
 //! What a bring-up holds from the broker, each given back when dropped:
 //! the claim, the register window, and the DMA regions.
 
-use nonos_libc::{mk_device_release, mk_dma_map, mk_dma_unmap, mk_mmio_unmap, DmaMapOut};
+use nonos_libc::{mk_device_release, slice::into::dma_map_into, mk_dma_unmap, mk_mmio_unmap, DmaMapOut};
 
 use super::say::refused;
 use crate::ufs::env::DmaBuf;
@@ -48,7 +48,7 @@ pub struct DmaRegion {
 impl DmaRegion {
     pub fn map(c: &Claim, length: u64, what: &[u8]) -> Option<Self> {
         let mut out = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
-        let r = mk_dma_map(c.device_id, c.epoch, length, 0, &mut out);
+        let r = dma_map_into(c.device_id, c.epoch, length, 0, &mut out);
         if r < 0 {
             refused(what, r);
             return None;

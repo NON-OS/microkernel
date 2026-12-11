@@ -19,7 +19,7 @@
 //! regions. A refusal anywhere drops what was taken, which gives it back.
 
 use nonos_libc::{
-    mk_device_claim, mk_mmio_map, mk_pci_config_write, MmioMapOut, MK_PCI_CFG_COMMAND,
+    mk_device_claim, slice::into::mmio_map_into, mk_pci_config_write, MmioMapOut, MK_PCI_CFG_COMMAND,
     MK_PCI_CMD_BUS_MASTER, MK_PCI_CMD_INTX_DISABLE, MK_PCI_CMD_MEMORY_SPACE,
 };
 
@@ -52,7 +52,7 @@ pub fn take(dev: &Found) -> Option<(HostEnv, Held)> {
         return None;
     }
     let mut out = MmioMapOut { user_va: 0, length: 0, grant_id: 0 };
-    let r = mk_mmio_map(dev.device_id, claim.epoch, 0, 0, 0, dev.bar0_len, &mut out);
+    let r = mmio_map_into(dev.device_id, claim.epoch, 0, 0, 0, dev.bar0_len, &mut out);
     if r < 0 {
         refused(b"BAR0 map", r);
         return None;

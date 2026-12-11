@@ -18,7 +18,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_device_list, DeviceRecord, BAR_KIND_MMIO, BUS_KIND_PCI};
+use nonos_libc::{mk_device_list, slice::broker::device_list, DeviceRecord, BAR_KIND_MMIO, BUS_KIND_PCI};
 
 use super::hosts::{is_host, is_ufs_class};
 use super::say::unlisted;
@@ -40,7 +40,7 @@ pub fn find() -> Option<Found> {
     let total = mk_device_list(0, core::ptr::null_mut(), 0);
     let room = core::cmp::min(total.max(0) as usize, MAX_RECORDS);
     let mut buf = vec![DeviceRecord::empty(); room];
-    let n = mk_device_list(0, buf.as_mut_ptr(), room as u64);
+    let n = device_list(0, &mut buf[..room as usize]);
     let n = core::cmp::min(n.max(0) as usize, room);
     for r in buf[..n].iter().filter(|r| r.bus_kind == BUS_KIND_PCI) {
         if !is_ufs_class(r.pci_class, r.pci_subclass) {

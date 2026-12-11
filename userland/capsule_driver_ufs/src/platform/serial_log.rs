@@ -16,7 +16,7 @@
 
 //! The serial console as the log of the engine.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use crate::ufs::env::Log;
 
@@ -31,6 +31,6 @@ impl Log for SerialLog {
         let n = core::cmp::min(text.len(), 160);
         buf[..n].copy_from_slice(&text[..n]);
         buf[n] = b'\n';
-        let _ = mk_debug(buf.as_ptr(), n + 1);
+        let _ = debug_line(&buf[..n + 1]);
     }
 }

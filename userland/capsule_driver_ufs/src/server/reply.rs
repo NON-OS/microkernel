@@ -16,7 +16,7 @@
 
 //! Sending a reply: a status alone, or a success carrying a payload.
 
-use nonos_libc::mk_ipc_send;
+use nonos_libc::ipc_send;
 
 use crate::protocol::{
     encode_response_header, write_status, Request, KERNEL_REPLY_ENDPOINT, RESP_HDR_LEN, STATUS_LEN,
@@ -25,7 +25,7 @@ use crate::protocol::{
 pub fn status(tx: &mut [u8], req: &Request, status: i32) {
     encode_response_header(tx, req, STATUS_LEN as u32);
     write_status(&mut tx[RESP_HDR_LEN..], status);
-    let _ = mk_ipc_send(KERNEL_REPLY_ENDPOINT, tx.as_ptr(), RESP_HDR_LEN + STATUS_LEN);
+    let _ = ipc_send(KERNEL_REPLY_ENDPOINT, &tx[..RESP_HDR_LEN + STATUS_LEN]);
 }
 
 /// A header that did not decode is answered with a request of zeros.
@@ -45,5 +45,5 @@ pub fn body(tx: &mut [u8], req: &Request, payload: &[u8]) {
 pub fn finish(tx: &mut [u8], req: &Request, len: usize) {
     encode_response_header(tx, req, (STATUS_LEN + len) as u32);
     write_status(&mut tx[RESP_HDR_LEN..], 0);
-    let _ = mk_ipc_send(KERNEL_REPLY_ENDPOINT, tx.as_ptr(), RESP_HDR_LEN + STATUS_LEN + len);
+    let _ = ipc_send(KERNEL_REPLY_ENDPOINT, &tx[..(RESP_HDR_LEN + STATUS_LEN + len)]);
 }
