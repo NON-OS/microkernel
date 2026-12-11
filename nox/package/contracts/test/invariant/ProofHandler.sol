@@ -2,16 +2,16 @@
 // NONOS Operating System
 // Copyright (C) 2026 NONOS Contributors
 pragma solidity 0.8.31;
-import {Test} from "forge-std/Test.sol";
 import {NoxJury} from "../../src/NoxJury.sol";
 import {NoxMachineBond} from "../../src/NoxMachineBond.sol";
 import {NoxProofBounty} from "../../src/NoxProofBounty.sol";
 import {INoxJury} from "../../src/interfaces/INoxJury.sol";
 import {Ids} from "../../src/lib/Ids.sol";
+import {AppealWait} from "../helpers/AppealWait.sol";
 
 /// @notice Random posts, commits, reveals, judgements with random votes,
 /// withdrawals and time against NoxProofBounty.
-contract ProofHandler is Test {
+contract ProofHandler is AppealWait {
     NoxProofBounty internal proofs;
     NoxJury internal jury;
     NoxMachineBond internal bond;
@@ -90,6 +90,7 @@ contract ProofHandler is Test {
         }
         vm.warp(p.revealEnd);
         jury.resolve(id);
+        settleAppeal(jury, id);
     }
 
     function wait(uint32 s) external {

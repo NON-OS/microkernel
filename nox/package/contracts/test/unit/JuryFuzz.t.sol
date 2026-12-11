@@ -91,5 +91,6 @@ contract JuryFuzzTest is WorkFixture {
         }
         vm.warp(p.revealEnd);
         jury.resolve(juryId);
+        settleAppeal(jury, juryId);
     }
 }

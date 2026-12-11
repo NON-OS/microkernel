@@ -2,17 +2,17 @@
 // NONOS Operating System
 // Copyright (C) 2026 NONOS Contributors
 pragma solidity 0.8.31;
-import {Test} from "forge-std/Test.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {NoxJury} from "../../src/NoxJury.sol";
 import {NoxMachineBond} from "../../src/NoxMachineBond.sol";
 import {NoxReleaseRegistry} from "../../src/NoxReleaseRegistry.sol";
 import {INoxJury} from "../../src/interfaces/INoxJury.sol";
 import {Ids} from "../../src/lib/Ids.sol";
+import {AppealWait} from "../helpers/AppealWait.sol";
 
 /// @notice Random attestations, challenges, jury votes, lock releases,
 /// withdrawals and time against one anchored release with two digests.
-contract RegistryHandler is Test {
+contract RegistryHandler is AppealWait {
     NoxReleaseRegistry internal registry;
     NoxJury internal jury;
     NoxMachineBond internal bond;
@@ -71,6 +71,7 @@ contract RegistryHandler is Test {
         }
         vm.warp(p.revealEnd);
         jury.resolve(id);
+        settleAppeal(jury, id);
         INoxJury.PanelState s = jury.panelOf(id).state;
         if (s == INoxJury.PanelState.Resolved || s == INoxJury.PanelState.Failed) {
             pending.pop();

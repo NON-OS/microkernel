@@ -11,12 +11,13 @@ import {INoxJury} from "../../src/interfaces/INoxJury.sol";
 import {IWorkTypes} from "../../src/interfaces/IWorkTypes.sol";
 import {Ids} from "../../src/lib/Ids.sol";
 import {Statements} from "../../src/lib/Statements.sol";
+import {AppealWait} from "./AppealWait.sol";
 import {BondFixture} from "./BondFixture.sol";
 
 /// @notice Every contract, paired the way a deployment pairs them: the bond
 /// is built with the addresses the settlement, jury and registry will be
 /// created at, and each refuses to deploy unless the others name it back.
-abstract contract WorkFixture is BondFixture {
+abstract contract WorkFixture is BondFixture, AppealWait {
     uint16 internal constant FEE_BPS = 500;
     uint256 internal constant JURY_FEE = 50 ether;
     uint256 internal constant CAP = 10_000_000 ether;
@@ -101,9 +102,15 @@ abstract contract WorkFixture is BondFixture {
         }
     }
 
+    /// @dev decide(), then lets the appeal window pass unappealed.
+    function judge(bytes32 juryId, uint256[5] memory votes) internal {
+        decide(juryId, votes);
+        settleAppeal(jury, juryId);
+    }
+
     /// @dev Draws the panel, has juror i commit and reveal votes[i] (a vote
     /// of type(uint256).max abstains), and resolves.
-    function judge(bytes32 juryId, uint256[5] memory votes) internal {
+    function decide(bytes32 juryId, uint256[5] memory votes) internal {
         vm.roll(block.number + 6);
         jury.draw(juryId);
         INoxJury.Panel memory p = jury.panelOf(juryId);

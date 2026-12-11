@@ -19,7 +19,7 @@ contract ForkFlowsTest is ForkFixture {
     function setUp() public override {
         super.setUp();
         exempt();
-        grow(7);
+        grow(12);
         seller = city[0];
         funded(buyer, 50_000 ether);
     }
@@ -82,6 +82,33 @@ contract ForkFlowsTest is ForkFixture {
         vm.prank(buyer);
         bond.withdrawCredit(buyer);
         assertEq(NOX.balanceOf(buyer) - before, MIN_BOND / 2);
+        assertTrue(balanceSheet());
+    }
+
+    /// The appeal deposit moves on the live token whole, once the jury is
+    /// exempt like the other contracts; a reversal refunds it.
+    function test_anAppealReversesAVerdictOnTheLiveToken() public {
+        bytes32 id = listed(seller, listing(2, 3, 900 ether, creator, bytes32(0)));
+        vm.startPrank(buyer);
+        bytes32 orderId = work.buyEscrowed(id, 900 ether);
+        work.contest(orderId);
+        vm.stopPrank();
+        bytes32 juryId = Ids.jury(address(jury), 2, orderId, 0);
+        decide(juryId, all(1));
+        address appellant = funded(makeAddr("appellant"), 1_000 ether);
+        uint256 deposit = jury.APPEAL_SEATS() * bond.seatLock();
+        vm.startPrank(appellant);
+        NOX.approve(address(jury), deposit);
+        bytes32 appealId = jury.appeal(juryId);
+        vm.stopPrank();
+        assertEq(NOX.balanceOf(address(jury)), deposit);
+        decide(appealId, all(0));
+        assertEq(_withdraw(buyer), 900 ether);
+        uint256 before = NOX.balanceOf(appellant);
+        vm.prank(appellant);
+        jury.withdrawCredit(appellant);
+        assertEq(NOX.balanceOf(appellant) - before, deposit);
+        assertEq(NOX.balanceOf(address(jury)), 0);
         assertTrue(balanceSheet());
     }
 
