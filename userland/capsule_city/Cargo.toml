@@ -26,6 +26,11 @@ city_scene = { path = "../city_scene" }
 city_sense = { path = "../city_sense" }
 city_agora = { path = "../city_agora" }
 
+[features]
+# Replays the 16-agent recorded log built in and says its paint times on the
+# serial line (src/city/frametime.rs). A development image takes it.
+city-frametime = []
+
 [profile.release]
 panic = "abort"
 opt-level = 3

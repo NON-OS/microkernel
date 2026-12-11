@@ -69,6 +69,8 @@ impl App for CityApp {
     }
 
     fn paint(&mut self, fb: &mut PaintBuffer) {
+        let start = super::frametime::begin();
         super::paint::paint(self, fb);
+        super::frametime::end(start, (fb.width, fb.height));
     }
 }

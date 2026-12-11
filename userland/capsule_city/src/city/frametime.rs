@@ -1,0 +1,90 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The frame time of the City, for its release gate. It compiles to nothing
+//! without `city-frametime`. With it, the capsule opens a recorded log of 16
+//! agents built into it as a recording, held at its end, and every 60 frames
+//! says on the serial line how long its paints took. The log is the 16-agent
+//! load fixture userland/city_proofs/vectors/terminal16.nevl: capsule_terminal
+//! own files dealt to 16 builders by city_feed, not a record of who wrote them.
+//!
+//! Timing comes from the monotonic uptime clock, never the wall clock.
+
+#[cfg(feature = "city-frametime")]
+mod on {
+    use core::sync::atomic::{AtomicU64, Ordering};
+
+    use nonos_city::recorder::Playhead;
+    use nonos_libc::debug::mk_debug;
+    use nonos_libc::time::mk_uptime_ms;
+
+    use crate::city::recordings::{from_logs, Replay};
+    use crate::city::timeline::Timeline;
+
+    const RECORDED: &[u8] = include_bytes!("../../../city_proofs/vectors/terminal16.nevl");
+    const WINDOW: u64 = 60;
+    static FRAMES: AtomicU64 = AtomicU64::new(0);
+    static TOTAL_MS: AtomicU64 = AtomicU64::new(0);
+
+    /// The recorded log as a recording, held at its last record.
+    pub fn recorded() -> Option<Result<(Replay, Timeline), &'static str>> {
+        Some(from_logs(alloc::vec![RECORDED.to_vec()], "terminal16.nevl").map(|replay| {
+            let mut timeline = Timeline::new();
+            timeline.playhead = Playhead::Held { at: replay.tape.span().1 };
+            (replay, timeline)
+        }))
+    }
+
+    pub fn begin() -> u64 {
+        mk_uptime_ms() as u64
+    }
+
+    /// One paint of `w` by `h` ended; every 60th says the sum of the window.
+    pub fn end(start: u64, (w, h): (u32, u32)) {
+        let took = (mk_uptime_ms() as u64).saturating_sub(start);
+        let total = TOTAL_MS.fetch_add(took, Ordering::Relaxed) + took;
+        let n = FRAMES.fetch_add(1, Ordering::Relaxed) + 1;
+        if !n.is_multiple_of(WINDOW) {
+            return;
+        }
+        // Paints all under the millisecond of the clock have no rate to say.
+        let fps = match (n * 1000).checked_div(total) {
+            Some(fps) => alloc::format!("{fps}"),
+            None => alloc::string::String::from("not measured, every paint under 1 ms"),
+        };
+        let line = alloc::format!(
+            "[CITY-FT] 16 agents, recorded log: frames={n} total_ms={total} paint_fps={fps} at {w}x{h}\n"
+        );
+        mk_debug(line.as_ptr(), line.len());
+    }
+}
+
+#[cfg(not(feature = "city-frametime"))]
+mod on {
+    use crate::city::recordings::Replay;
+    use crate::city::timeline::Timeline;
+
+    pub fn recorded() -> Option<Result<(Replay, Timeline), &'static str>> {
+        None
+    }
+
+    pub fn begin() -> u64 {
+        0
+    }
+
+    pub fn end(_start: u64, _size: (u32, u32)) {}
+}
+
+pub use on::{begin, end, recorded};

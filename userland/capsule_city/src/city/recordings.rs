@@ -77,6 +77,11 @@ pub fn open(name: &str) -> Result<Replay, &'static str> {
         logs.push(vfs::read_file(pid, &path_of(&parent), MAX_LOG)?);
     }
     logs.reverse();
+    from_logs(logs, name)
+}
+
+/// A recording made of `logs`, root first, named `name`.
+pub fn from_logs(logs: Vec<Vec<u8>>, name: &str) -> Result<Replay, &'static str> {
     // A file is not trusted as the log of the city is: each is read whole,
     // its chain and seals checked, before a tape folds it unchecked.
     for log in &logs {

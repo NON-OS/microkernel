@@ -26,5 +26,9 @@
  {
   "slug": "tide",
   "dev_cargo_features": "gate"
+ },
+ {
+  "slug": "city",
+  "dev_cargo_features": "city-frametime,city-recorder,city-agora"
  }
 ]

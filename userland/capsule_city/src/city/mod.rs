@@ -25,6 +25,7 @@ mod clock;
 mod command;
 mod fault;
 mod feet;
+mod frametime;
 mod hud;
 mod look;
 mod manifest;

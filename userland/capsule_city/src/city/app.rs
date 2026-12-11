@@ -24,6 +24,7 @@ use nonos_libc::crypto_random;
 
 use super::agora::Square;
 use super::clock::Clock;
+use super::fault::Fault;
 use super::feet::Feet;
 use super::hud::Hud;
 use super::look::Eyes;
@@ -65,7 +66,7 @@ pub fn new_id() -> [u8; 16] {
 impl CityApp {
     pub fn new() -> CityApp {
         let (clock, wall) = Clock::start();
-        CityApp {
+        let mut app = CityApp {
             log: LogWriter::new(LogHeader { log_id: new_id(), start_ms: wall }),
             tape: Tape::new(City::new(), 0),
             timeline: Timeline::new(),
@@ -80,7 +81,16 @@ impl CityApp {
             clock,
             last_look: None,
             now: 0,
+        };
+        match super::frametime::recorded() {
+            Some(Ok((replay, timeline))) => {
+                app.hud.replaying = Some(replay.name.clone());
+                app.replay = Some((replay, timeline));
+            }
+            Some(Err(why)) => app.hud.faults.raise(0, Fault::Recordings(why)),
+            None => {}
         }
+        app
     }
 }
 
