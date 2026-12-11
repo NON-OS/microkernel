@@ -37,6 +37,7 @@ mod kept;
 mod kept_alloc;
 #[cfg(test)]
 mod kept_tests;
+mod l2;
 mod load;
 pub mod parts;
 #[cfg(test)]

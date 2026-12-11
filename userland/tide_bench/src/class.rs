@@ -46,6 +46,7 @@ fn declare() {
     }
     #[cfg(target_arch = "aarch64")]
     grant_sme();
+    kernels::declare_l2(crate::l2::linux_l2().unwrap_or(0));
 }
 
 pub fn table(class: CpuClass) -> Option<&'static Kernels> {

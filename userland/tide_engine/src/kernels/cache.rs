@@ -13,9 +13,11 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The L2 cache size of a core, read once from the CPU where it says: on x86-64
+//! The L2 cache size of a core: what the host declares (`declare_l2`, on
+//! aarch64 from what Linux reports, since EL0 cannot read the cache size
+//! registers), else read once from the CPU where it says, on x86-64
 //! The deterministic cache leaves of CPUID (4 on Intel, 0x8000001D on AMD).
-//! Elsewhere, or where neither leaf describes an L2, 2 MiB is assumed.
+//! Where neither says, 2 MiB is assumed.
 
 use core::sync::atomic::{AtomicUsize, Ordering};
 
@@ -24,6 +26,13 @@ const ASSUMED: usize = 2 << 20;
 
 /// The size found, once looked up; 0 before.
 static L2: AtomicUsize = AtomicUsize::new(0);
+
+/// Records the L2 size the host read for this machine; 0 is ignored.
+pub fn declare_l2(bytes: usize) {
+    if bytes != 0 {
+        L2.store(bytes, Ordering::Relaxed);
+    }
+}
 
 /// Bytes in the L2 cache of one core.
 pub fn l2_bytes() -> usize {
