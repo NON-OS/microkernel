@@ -1,0 +1,195 @@
+Subject: [PATCH] syscall, cmd/go: whole-file locks over the vfs service on
+ nonos
+
+syscall.Flock takes, shares and releases the whole-file lock vfs_pool
+keeps against an open handle (OP_LOCK, 28): shared by any number of
+handles or exclusive to one, across processes, and gone at an unlock,
+when the handle closes or when its process ends. The service never
+waits and answers EAGAIN for a lock another handle holds, so a blocking
+Flock asks again, 1 ms apart at first and backing off to 10 ms; with
+LOCK_NB it answers EWOULDBLOCK at once. A descriptor that is not a file
+of the store answers EINVAL.
+
+cmd/go/internal/lockedfile builds its flock implementation on nonos, so
+the trim file of the build cache, the go.mod of a module and the
+download cache are locked between go processes and not left to the unlocked fallback.
+
+diff --git a/src/cmd/go/internal/lockedfile/internal/filelock/filelock_other.go b/src/cmd/go/internal/lockedfile/internal/filelock/filelock_other.go
+--- a/src/cmd/go/internal/lockedfile/internal/filelock/filelock_other.go
++++ b/src/cmd/go/internal/lockedfile/internal/filelock/filelock_other.go
+@@ -5 +5 @@
+-//go:build !unix && !windows
++//go:build !unix && !windows && !nonos
+diff --git a/src/cmd/go/internal/lockedfile/internal/filelock/filelock_unix.go b/src/cmd/go/internal/lockedfile/internal/filelock/filelock_unix.go
+--- a/src/cmd/go/internal/lockedfile/internal/filelock/filelock_unix.go
++++ b/src/cmd/go/internal/lockedfile/internal/filelock/filelock_unix.go
+@@ -5 +5 @@
+-//go:build darwin || dragonfly || freebsd || illumos || linux || netbsd || openbsd
++//go:build darwin || dragonfly || freebsd || illumos || linux || netbsd || nonos || openbsd
+diff --git a/src/syscall/flock_nonos.go b/src/syscall/flock_nonos.go
+new file mode 100644
+--- /dev/null
++++ b/src/syscall/flock_nonos.go
+@@ -0,0 +1,61 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package syscall
++
++// Whole-file advisory locks, as flock(2) keeps them. vfs_pool holds a lock
++// against the handle that took it: shared by any number of handles or
++// exclusive to one, across processes, and lets it go at an unlock, when
++// the handle closes or when its process ends. The service never waits: a
++// lock another handle holds answers EAGAIN, so a blocking Flock asks
++// again, 1 ms apart at first and backing off to 10 ms, as the Rust std
++// layer does.
++
++const (
++	LOCK_SH = 0x1
++	LOCK_EX = 0x2
++	LOCK_NB = 0x4
++	LOCK_UN = 0x8
++)
++
++const (
++	vfsOpLock = 28
++
++	vfsLockUn = 0
++	vfsLockSh = 1
++	vfsLockEx = 2
++)
++
++// Flock sets the lock of the file open at fd: LOCK_SH, LOCK_EX or
++// LOCK_UN, with LOCK_NB to answer EWOULDBLOCK and not wait. Only a file
++// of the store takes a lock; any other descriptor answers EINVAL.
++func Flock(fd int, how int) error {
++	f, err := lookup(fd)
++	if err != nil {
++		return err
++	}
++	if f.kind != kindFile {
++		return EINVAL
++	}
++	var mode byte
++	switch how &^ LOCK_NB {
++	case LOCK_SH:
++		mode = vfsLockSh
++	case LOCK_EX:
++		mode = vfsLockEx
++	case LOCK_UN:
++		mode = vfsLockUn
++	default:
++		return EINVAL
++	}
++	pause := int64(1)
++	for {
++		_, err := vfsCall(vfsOpLock, append(handleBody(f.handle, 1), mode), 0)
++		if err != EAGAIN || how&LOCK_NB != 0 {
++			return err
++		}
++		sleepMs(pause)
++		pause = min(pause*2, 10)
++	}
++}
+diff --git a/src/syscall/flock_nonos_test.go b/src/syscall/flock_nonos_test.go
+new file mode 100644
+--- /dev/null
++++ b/src/syscall/flock_nonos_test.go
+@@ -0,0 +1,96 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package syscall_test
++
++import (
++	"os"
++	"path/filepath"
++	"syscall"
++	"testing"
++	"time"
++)
++
++func openForLock(t *testing.T, name string) *os.File {
++	t.Helper()
++	f, err := os.OpenFile(name, os.O_RDWR|os.O_CREATE, 0o666)
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { f.Close() })
++	return f
++}
++
++func TestFlockExclusiveKeepsOthersOut(t *testing.T) {
++	name := filepath.Join(t.TempDir(), "lock")
++	a, b := openForLock(t, name), openForLock(t, name)
++	if err := syscall.Flock(int(a.Fd()), syscall.LOCK_EX); err != nil {
++		t.Fatalf("LOCK_EX on a free file: %v", err)
++	}
++	for _, how := range []int{syscall.LOCK_EX, syscall.LOCK_SH} {
++		if err := syscall.Flock(int(b.Fd()), how|syscall.LOCK_NB); err != syscall.EWOULDBLOCK {
++			t.Fatalf("Flock(%#x|LOCK_NB) on a locked file = %v, want EWOULDBLOCK", how, err)
++		}
++	}
++	if err := syscall.Flock(int(a.Fd()), syscall.LOCK_UN); err != nil {
++		t.Fatalf("LOCK_UN: %v", err)
++	}
++	if err := syscall.Flock(int(b.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
++		t.Fatalf("LOCK_EX after the unlock: %v", err)
++	}
++}
++
++func TestFlockSharedIsShared(t *testing.T) {
++	name := filepath.Join(t.TempDir(), "lock")
++	a, b, c := openForLock(t, name), openForLock(t, name), openForLock(t, name)
++	for _, f := range []*os.File{a, b} {
++		if err := syscall.Flock(int(f.Fd()), syscall.LOCK_SH|syscall.LOCK_NB); err != nil {
++			t.Fatalf("LOCK_SH: %v", err)
++		}
++	}
++	if err := syscall.Flock(int(c.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != syscall.EWOULDBLOCK {
++		t.Fatalf("LOCK_EX beside two shared locks = %v, want EWOULDBLOCK", err)
++	}
++}
++
++func TestFlockWaitsForTheHolder(t *testing.T) {
++	name := filepath.Join(t.TempDir(), "lock")
++	a, b := openForLock(t, name), openForLock(t, name)
++	if err := syscall.Flock(int(a.Fd()), syscall.LOCK_EX); err != nil {
++		t.Fatal(err)
++	}
++	got := make(chan error, 1)
++	go func() { got <- syscall.Flock(int(b.Fd()), syscall.LOCK_EX) }()
++	select {
++	case err := <-got:
++		t.Fatalf("a blocking LOCK_EX returned %v while the file was locked", err)
++	case <-time.After(50 * time.Millisecond):
++	}
++	// A closed handle lets its lock go.
++	a.Close()
++	select {
++	case err := <-got:
++		if err != nil {
++			t.Fatalf("LOCK_EX after the holder closed: %v", err)
++		}
++	case <-time.After(5 * time.Second):
++		t.Fatal("LOCK_EX still waits after the holder closed")
++	}
++}
++
++func TestFlockRefusesWhatIsNotAFile(t *testing.T) {
++	r, w, err := os.Pipe()
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer r.Close()
++	defer w.Close()
++	if err := syscall.Flock(int(r.Fd()), syscall.LOCK_EX); err != syscall.EINVAL {
++		t.Fatalf("Flock on a pipe = %v, want EINVAL", err)
++	}
++	f := openForLock(t, filepath.Join(t.TempDir(), "lock"))
++	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_NB); err != syscall.EINVAL {
++		t.Fatalf("Flock with no operation = %v, want EINVAL", err)
++	}
++}

@@ -1,0 +1,126 @@
+Subject: [PATCH] cmd: the go tool, compiler and linker build for nonos
+
+cmd/go, cmd/compile, cmd/asm and cmd/link did not compile for
+GOOS=nonos: cmd/go and the telemetry it vendors map files into memory,
+cmd/go asks for signals to ignore and replaces itself with another
+toolchain by exec, and cmd/link starts over by exec when an archive
+needs more stack. NONOS has none of the three, so on nonos the files
+that already serve the systems without them are built: a cache file is
+read, no signal is named, a toolchain switch is refused as on js and
+wasip1, and the linker goes on in its own process.
+
+A NONOS program is its image, <name>.elf, beside its certificate,
+manifest and attestation trailer, so the go tool looks for compile.elf,
+asm.elf and link.elf in the tool directory, and a tool started as
+compile.elf still names itself compile in its -V=full line, which the
+go tool reads the build ID from.
+
+The kernel bounds what a child is started with, its working directory,
+environment and arguments together, to 4096 bytes. The go tool passes
+a tool more than 1024 bytes of arguments in a response file on nonos,
+which the compiler, assembler and linker already read.
+
+Telemetry is off on nonos, by the files a bootstrap build uses: its
+counters are files mapped into memory and its uploader is a child the
+go tool starts at every run.
+
+diff --git a/src/cmd/go/internal/base/signal_notunix.go b/src/cmd/go/internal/base/signal_notunix.go
+--- a/src/cmd/go/internal/base/signal_notunix.go
++++ b/src/cmd/go/internal/base/signal_notunix.go
+@@ -5 +5 @@
+-//go:build plan9 || windows
++//go:build plan9 || windows || nonos
+diff --git a/src/cmd/go/internal/cfg/cfg.go b/src/cmd/go/internal/cfg/cfg.go
+--- a/src/cmd/go/internal/cfg/cfg.go
++++ b/src/cmd/go/internal/cfg/cfg.go
+@@ -65,0 +66,5 @@ func ToolExeSuffix() string {
++	if installedGOOS == "nonos" {
++		// A NONOS program is its image, <name>.elf, and the three signed
++		// files beside it; syscall.StartProcess reads all four.
++		return ".elf"
++	}
+diff --git a/src/cmd/go/internal/mmap/mmap_other.go b/src/cmd/go/internal/mmap/mmap_other.go
+--- a/src/cmd/go/internal/mmap/mmap_other.go
++++ b/src/cmd/go/internal/mmap/mmap_other.go
+@@ -5 +5 @@
+-//go:build (js && wasm) || wasip1 || plan9
++//go:build (js && wasm) || wasip1 || plan9 || nonos
+diff --git a/src/cmd/go/internal/toolchain/exec.go b/src/cmd/go/internal/toolchain/exec.go
+--- a/src/cmd/go/internal/toolchain/exec.go
++++ b/src/cmd/go/internal/toolchain/exec.go
+@@ -5 +5 @@
+-//go:build !js && !wasip1
++//go:build !js && !wasip1 && !nonos
+diff --git a/src/cmd/go/internal/toolchain/exec_stub.go b/src/cmd/go/internal/toolchain/exec_stub.go
+--- a/src/cmd/go/internal/toolchain/exec_stub.go
++++ b/src/cmd/go/internal/toolchain/exec_stub.go
+@@ -5 +5 @@
+-//go:build js || wasip1
++//go:build js || wasip1 || nonos
+diff --git a/src/cmd/go/internal/work/exec.go b/src/cmd/go/internal/work/exec.go
+--- a/src/cmd/go/internal/work/exec.go
++++ b/src/cmd/go/internal/work/exec.go
+@@ -3702,0 +3703,5 @@ func passLongArgsInResponseFiles(cmd *exec.Cmd) (cleanup func()) {
++// nonosArgLengthLimit is how many bytes of arguments a tool is started
++// with on NONOS before they go in a response file: a quarter of the
++// kernel bound, which leaves the rest to the environment.
++const nonosArgLengthLimit = 1 << 10
++
+@@ -3707 +3712 @@ func useResponseFile(path string, argLen int) bool {
+-	prog := strings.TrimSuffix(filepath.Base(path), ".exe")
++	prog := strings.TrimSuffix(filepath.Base(path), cfg.ToolExeSuffix())
+@@ -3717,0 +3723,6 @@ func useResponseFile(path string, argLen int) bool {
++	// The NONOS kernel bounds what a child is started with, its working
++	// directory, environment and arguments together, to 4096 bytes.
++	if runtime.GOOS == "nonos" && argLen > nonosArgLengthLimit {
++		return true
++	}
++
+diff --git a/src/cmd/internal/objabi/flag.go b/src/cmd/internal/objabi/flag.go
+--- a/src/cmd/internal/objabi/flag.go
++++ b/src/cmd/internal/objabi/flag.go
+@@ -216,0 +217,2 @@ func (versionFlag) Set(s string) error {
++	// A NONOS program is started by the name of its image, <name>.elf.
++	name = strings.TrimSuffix(name, ".elf")
+diff --git a/src/cmd/internal/telemetry/counter/counter.go b/src/cmd/internal/telemetry/counter/counter.go
+--- a/src/cmd/internal/telemetry/counter/counter.go
++++ b/src/cmd/internal/telemetry/counter/counter.go
+@@ -5 +5 @@
+-//go:build !cmd_go_bootstrap && !compiler_bootstrap
++//go:build !cmd_go_bootstrap && !compiler_bootstrap && !nonos
+diff --git a/src/cmd/internal/telemetry/counter/counter_bootstrap.go b/src/cmd/internal/telemetry/counter/counter_bootstrap.go
+--- a/src/cmd/internal/telemetry/counter/counter_bootstrap.go
++++ b/src/cmd/internal/telemetry/counter/counter_bootstrap.go
+@@ -5 +5 @@
+-//go:build cmd_go_bootstrap || compiler_bootstrap
++//go:build cmd_go_bootstrap || compiler_bootstrap || nonos
+diff --git a/src/cmd/internal/telemetry/telemetry.go b/src/cmd/internal/telemetry/telemetry.go
+--- a/src/cmd/internal/telemetry/telemetry.go
++++ b/src/cmd/internal/telemetry/telemetry.go
+@@ -5 +5 @@
+-//go:build !cmd_go_bootstrap && !compiler_bootstrap
++//go:build !cmd_go_bootstrap && !compiler_bootstrap && !nonos
+diff --git a/src/cmd/internal/telemetry/telemetry_bootstrap.go b/src/cmd/internal/telemetry/telemetry_bootstrap.go
+--- a/src/cmd/internal/telemetry/telemetry_bootstrap.go
++++ b/src/cmd/internal/telemetry/telemetry_bootstrap.go
+@@ -5 +5 @@
+-//go:build cmd_go_bootstrap || compiler_bootstrap
++//go:build cmd_go_bootstrap || compiler_bootstrap || nonos
+diff --git a/src/cmd/link/internal/ld/execarchive.go b/src/cmd/link/internal/ld/execarchive.go
+--- a/src/cmd/link/internal/ld/execarchive.go
++++ b/src/cmd/link/internal/ld/execarchive.go
+@@ -5 +5 @@
+-//go:build !wasm && !windows
++//go:build !wasm && !windows && !nonos
+diff --git a/src/cmd/link/internal/ld/execarchive_noexec.go b/src/cmd/link/internal/ld/execarchive_noexec.go
+--- a/src/cmd/link/internal/ld/execarchive_noexec.go
++++ b/src/cmd/link/internal/ld/execarchive_noexec.go
+@@ -5 +5 @@
+-//go:build wasm || windows
++//go:build wasm || windows || nonos
+diff --git a/src/cmd/vendor/golang.org/x/telemetry/internal/mmap/mmap_other.go b/src/cmd/vendor/golang.org/x/telemetry/internal/mmap/mmap_other.go
+--- a/src/cmd/vendor/golang.org/x/telemetry/internal/mmap/mmap_other.go
++++ b/src/cmd/vendor/golang.org/x/telemetry/internal/mmap/mmap_other.go
+@@ -5 +5 @@
+-//go:build (js && wasm) || wasip1 || plan9
++//go:build (js && wasm) || wasip1 || plan9 || nonos
