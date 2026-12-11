@@ -94,6 +94,7 @@ pub mod procstat_redact;
 pub mod prove_job;
 pub mod retired;
 pub mod spawn_instance;
+mod stdout_deliver;
 pub mod stdout_write;
 mod store_errno;
 pub mod store_read;
