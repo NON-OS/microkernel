@@ -72,6 +72,8 @@ def args():
     ap.add_argument("--stick", action="store_true", help="boot the sealed stick alone, with no data volume")
     ap.add_argument("--usb", action="store_true",
                     help="with --stick, plug the stick into the xHCI controller as a USB mass-storage device")
+    ap.add_argument("--usb-data", action="store_true",
+                    help="the data disk on the xHCI controller as USB mass storage, in place of virtio-blk")
     ap.add_argument("--model", action="append", default=[], metavar="TIER",
                     help="lay a Qwen tier on a new data disk: a tier nonos-qwen-tier.py list names, "
                          "or auto for the one setup picks for --mem")
@@ -173,12 +175,16 @@ def main():
             f.truncate(machine.INSTALL_TARGET_GB << 30)
     if a.installed and not os.path.exists(target):
         sys.exit("no install target yet: boot with --install-target and install first")
+    if a.usb_data and (a.stick or a.installed):
+        sys.exit("--usb-data moves the data disk: not with --stick or --installed, which have none")
     if a.usb and (not a.stick or a.installed):
         sys.exit("--usb plugs in the sealed stick: give it with --stick")
     try:
         lane = lanes.plan(a.lane, TARGET, machine.audio())
     except lanes.LaneError as e:
         sys.exit(str(e))
+    if a.usb_data and "data" in lane.swaps:
+        sys.exit("--usb-data and a data= lane both place the data disk: give one")
     if a.keep_machine and (a.fresh or a.stick or a.installed):
         sys.exit("--keep-machine boots on the last boot's data disk, partition and variables: not with --fresh, --stick or --installed")
     forwards = [machine.forward(f) for f in a.forward]
@@ -214,9 +220,10 @@ def main():
            "-k", a.keymap,
            *machine.firmware(os.environ["OVMF"], vars_copy),
            *machine.disks(boot, target if (a.install_target or a.installed) else None, a.installed, a.usb,
-                          lane.swaps.get("data", "virtio-blk-pci")),
+                          lane.swaps.get("data", "virtio-blk-pci"), a.usb_data),
            *machine.devices(a.net, sock, os.path.join(TARGET, "qmp.sock"), lane.swaps, forwards, screen(a), a.lab), *capture, *lane.args,
            *(machine.usb_stick(stick) if a.usb else []),
+           *(machine.usb_data_disk() if a.usb_data else []),
            *machine.serial(a.serial, to_file), *vnc_secret, *machine.display(a.headless, a.shown, a.vnc),
            "-no-reboot", *extra.words()]
     print(" ".join(cmd := iommu.apply(siblings.apply(cmd, lane.swaps), lane.swaps.get("iommu"))), flush=True)

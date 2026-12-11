@@ -84,24 +84,34 @@ def firmware(code, vars_copy):
             "-drive", f"if=pflash,format=raw,unit=1,file={vars_copy}"]
 
 
-def disks(boot, target, installed, usb=False, data="virtio-blk-pci"):
+def disks(boot, target, installed, usb=False, data="virtio-blk-pci", usb_data=False):
     """What the image boots from: the stick alone, or (a pair) the ESP as a
     FAT drive with the virtio data disk; and the NVMe disk the installer
     writes to. A boot of the installed system attaches the NVMe disk alone.
     With `usb` the stick is left to `usb_stick`, plugged into the xHCI
     controller as real hardware sees it. `data` is the device of the data disk:
-    virtio-blk, or those of a data= lane."""
+    virtio-blk, or those of a data= lane. With `usb_data` the data disk gets no
+    device here: `usb_data_disk` gives it one on the xHCI controller, and
+    must follow `devices`, which makes that controller."""
     if installed or (usb and not isinstance(boot, tuple)):
         args = []
     elif isinstance(boot, tuple):
         esp_dir, data_disk = boot
-        args = ["-drive", f"format=raw,file=fat:rw:{esp_dir}",
-                "-drive", f"file={data_disk},if=none,id=vd0,format=raw", "-device", f"{data},drive=vd0"]
+        args = ["-drive", f"format=raw,file=fat:rw:{esp_dir}", "-drive", f"file={data_disk},if=none,id=vd0,format=raw"]
+        if not usb_data:
+            args += ["-device", f"{data},drive=vd0"]
     else:
         args = ["-drive", f"format=raw,file={boot}"]
     if target:
         args += ["-drive", f"file={target},if=none,id=tgt,format=raw", "-device", "nvme,drive=tgt,serial=NONOS-TARGET"]
     return args
+
+
+def usb_data_disk():
+    """The data disk (drive vd0) as USB mass storage on the xHCI controller,
+    so the store is served by driver.xhci0 and driver.usb_msc0. QEMU wants
+    the controller made first, so this goes after `devices`."""
+    return ["-device", "usb-storage,bus=xhci.0,drive=vd0,removable=on"]
 
 
 def usb_stick(path, block_size=512):
