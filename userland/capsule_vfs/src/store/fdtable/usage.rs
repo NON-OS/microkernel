@@ -22,6 +22,14 @@ use super::types::{Store, MAX_FILES};
 /// high, and their size is told to that step only.
 pub const HIDDEN_FILES_STEP: u64 = 256;
 pub const HIDDEN_BYTES_STEP: u64 = 16 << 20;
+/// The step other files are counted to when a request is held to the
+/// budget (NKA-2026-076), rounded down: a refusal moves in this step only.
+pub const FULL_STEP: usize = HIDDEN_BYTES_STEP as usize;
+
+/// `others` bytes as the budget counts them, rounded down to FULL_STEP.
+pub(super) fn counted(others: usize) -> usize {
+    others - others % FULL_STEP
+}
 
 impl Store {
     // Store occupancy: current entry count, total bytes held, and the entry

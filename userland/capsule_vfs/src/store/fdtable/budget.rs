@@ -33,8 +33,8 @@
 
 use alloc::vec::Vec;
 
-use super::budget_size::limit;
 use super::types::{Store, StoreError, StoreResult, MAX_FILES, MAX_FILE_BYTES};
+use super::{budget_size::limit, usage::counted};
 
 /// The least every machine gives client files together (budget_size.rs).
 pub const DATA_BYTES_MAX: usize = 160 << 20;
@@ -66,7 +66,8 @@ impl Store {
 /// Make room in `data` for `new_len` bytes, with `others` bytes held by every
 /// other file. Grows by doubling where the budget and the heap allow it, so a
 /// file written in small pieces is not copied on every piece, and to the
-/// exact length where only that fits; Full where neither does.
+/// exact length where only that fits; Full where neither does. Other files
+/// count rounded down to FULL_STEP (usage.rs): a refusal shows them no finer.
 pub(super) fn grow(data: &mut Vec<u8>, new_len: usize, others: usize) -> StoreResult<()> {
     if new_len <= data.capacity() {
         return Ok(());
@@ -76,7 +77,7 @@ pub(super) fn grow(data: &mut Vec<u8>, new_len: usize, others: usize) -> StoreRe
     }
     let doubled = data.capacity().saturating_mul(2).clamp(new_len, MAX_FILE_BYTES);
     for want in [doubled, new_len] {
-        let fits = others.checked_add(want).is_some_and(|total| total <= limit());
+        let fits = counted(others).checked_add(want).is_some_and(|total| total <= limit());
         if fits && moved(data, want) {
             return Ok(());
         }
@@ -108,9 +109,8 @@ const TRIM_SLACK: usize = 64 << 10;
 /// again as it holds stays allocated, and the budget counts what is
 /// allocated: packs written 60 KiB at a time, 1.4 GiB of them, held the
 /// whole 2 GiB of an 8 GiB machine, and the next install was refused as
-/// Full. The bytes move to an allocation of their length, made fallibly;
-/// when the heap has no such room the file keeps the one it has. The old
-/// bytes are cleared before they go, as a removed file are.
+/// Full. The bytes move, cleared behind them, to an allocation of their
+/// length made fallibly; with no such room the file keeps the one it has.
 pub(super) fn trim(data: &mut Vec<u8>) {
     if data.capacity() - data.len() < TRIM_SLACK {
         return;

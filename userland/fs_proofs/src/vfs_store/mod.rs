@@ -101,3 +101,4 @@ pub use lock::{conflicts, Lock};
 pub use open_mode::OpenMode;
 pub use times::{relatime_due, Times};
 pub use types::{SeekWhence, Store, StoreError, PER_OWNER_FDS};
+pub use usage::FULL_STEP;
