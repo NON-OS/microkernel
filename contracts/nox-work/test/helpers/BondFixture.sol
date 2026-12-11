@@ -1,0 +1,125 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+pragma solidity 0.8.31;
+import {Test} from "forge-std/Test.sol";
+import {NoxMachineBond} from "../../src/NoxMachineBond.sol";
+import {INoxMachineBondTypes} from "../../src/interfaces/INoxMachineBondTypes.sol";
+import {Ids} from "../../src/lib/Ids.sol";
+import {Statements} from "../../src/lib/Statements.sol";
+import {MockNox} from "./MockNox.sol";
+import {QuoteBuilder} from "./QuoteBuilder.sol";
+import {StatementSigner} from "./StatementSigner.sol";
+
+/// @notice A bond on a mock NOX with one published release, and helpers to
+/// make TPM-backed machines and sign their statements.
+abstract contract BondFixture is Test, StatementSigner {
+    struct Rig {
+        uint256 akKey;
+        uint256 opKey;
+        address operator;
+        address owner;
+        bytes32 ekHash;
+        bytes32 machineId;
+    }
+
+    uint256 internal constant MIN_BOND = 1_000 ether;
+    bytes32 internal constant DIGEST = keccak256("pcr digest of release 0.9.3");
+
+    MockNox internal nox;
+    NoxMachineBond internal bond;
+    address internal timelock = makeAddr("timelock");
+    address internal guardian = makeAddr("guardian");
+    address internal treasury = makeAddr("treasury");
+    address internal settlementAddr = makeAddr("settlement");
+    address internal juryAddr = makeAddr("jury");
+    bytes32 internal release;
+    uint256 internal rigs;
+
+    function setUp() public virtual {
+        vm.roll(1_000);
+        vm.warp(1_800_000_000);
+        nox = new MockNox();
+        bond = new NoxMachineBond(
+            nox, treasury, settlementAddr, juryAddr, timelock, guardian, MIN_BOND, 1_000_000 ether
+        );
+        bytes32 selectHash = sha256(QuoteBuilder.selection());
+        vm.prank(timelock);
+        release = bond.publishRelease(selectHash, DIGEST, keccak256("manifest"));
+    }
+
+    function newRig() internal returns (Rig memory g) {
+        ++rigs;
+        g.akKey = uint256(keccak256(abi.encode("ak", rigs))) % 1e70 + 1;
+        (g.operator, g.opKey) = makeAddrAndKey(string.concat("operator", vm.toString(rigs)));
+        g.owner = makeAddr(string.concat("owner", vm.toString(rigs)));
+        g.ekHash = keccak256(abi.encode("ek", rigs));
+        g.machineId = Ids.machine(g.ekHash);
+    }
+
+    function registration(Rig memory g)
+        internal
+        view
+        returns (INoxMachineBondTypes.Registration memory r)
+    {
+        (uint256 x, uint256 y) = vm.publicKeyP256(g.akKey);
+        r = INoxMachineBondTypes.Registration({
+            ekHash: g.ekHash,
+            akX: bytes32(x),
+            akY: bytes32(y),
+            operator: g.operator,
+            owner: g.owner,
+            release: release,
+            refBlock: uint64(block.number - 1)
+        });
+    }
+
+    function quoteFor(Rig memory g, bytes32 digest)
+        internal
+        view
+        returns (bytes memory q, bytes32 r, bytes32 s)
+    {
+        uint64 refBlock = uint64(block.number - 1);
+        bytes32 nonce =
+            Ids.quoteNonce(address(bond), g.machineId, g.operator, refBlock, blockhash(refBlock));
+        q = QuoteBuilder.standard(nonce, digest);
+        (r, s) = vm.signP256(g.akKey, sha256(q));
+    }
+
+    function enrol(Rig memory g) internal {
+        INoxMachineBondTypes.Registration memory r = registration(g);
+        vm.prank(timelock);
+        bond.setEnrolRoot(Ids.enrolLeaf(g.ekHash, r.akX, r.akY), true);
+    }
+
+    function register(Rig memory g, uint256 amount) internal {
+        enrol(g);
+        (bytes memory q, bytes32 r, bytes32 s) = quoteFor(g, DIGEST);
+        nox.mint(g.owner, amount);
+        vm.startPrank(g.owner);
+        nox.approve(address(bond), amount);
+        bond.register(registration(g), q, r, s, new bytes32[](0), amount);
+        vm.stopPrank();
+    }
+
+    function registered(uint256 amount) internal returns (Rig memory g) {
+        g = newRig();
+        register(g, amount);
+    }
+
+    function statement(Rig memory g, uint8 kind, bytes32 subject, uint64 seq, bytes32 body)
+        internal
+        view
+        returns (Statements.Statement memory s)
+    {
+        s = Statements.Statement(g.machineId, kind, subject, seq, body, release, 0);
+    }
+
+    function sign(Rig memory g, Statements.Statement memory st)
+        internal
+        view
+        returns (bytes memory)
+    {
+        return signTyped(g.opKey, address(bond), st);
+    }
+}
