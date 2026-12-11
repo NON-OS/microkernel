@@ -34,7 +34,8 @@ pub fn debug_held() -> bool {
     if HELD.load(Ordering::Relaxed) == 0 {
         // SAFETY: neither call takes a pointer; each argument is a plain word.
         let pid = unsafe { call_raw(N_MK_GETPID, [0; 6]) } as u64;
-        // SAFETY: as above.
+        // SAFETY: MkCapCheck takes the pid and a capability bit as plain
+        // words; no pointer goes in or out.
         let held = unsafe { call_raw(N_MK_CAP_CHECK, [pid, CAP_DEBUG, 0, 0, 0, 0]) } == 1;
         HELD.store(if held { 2 } else { 1 }, Ordering::Relaxed);
     }

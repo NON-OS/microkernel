@@ -33,6 +33,9 @@ pub fn verify_raw(pubkey: &[u8], msg: &[u8], sig: &[u8]) -> Result<bool, SignErr
             actual: sig.len(),
         });
     }
+    // SAFETY: The verify of PQClean reads `sig` and `msg` for the lengths passed
+    // beside them and `pubkey` for PUBLIC_KEY_BYTES, checked above; all three
+    // are borrowed slices, live for the call, and nothing is written.
     let rc = unsafe {
         ffi::PQCLEAN_MLDSA65_CLEAN_crypto_sign_verify(
             sig.as_ptr(),

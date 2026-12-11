@@ -1,4 +1,3 @@
 # Rust files and how many unsafe blocks without a SAFETY comment (bare),
 # SAFETY comments under 20 characters (short) and ones naming an address
 # (email) each held. May only go down: tools/ratchets/safety_comments.py.
-bare 1 nonos-sign/src/algs/mldsa65/verify.rs
