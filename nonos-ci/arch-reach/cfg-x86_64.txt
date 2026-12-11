@@ -312,6 +312,11 @@ src/sys/timer/tsc/init.rs 2
 src/syscall/microkernel/pio/mod.rs 12
     port-I/O syscalls. Elsewhere: fallback refuses with ENOSYS (unsupported.rs)
 
+src/userspace/capsule_proof_io/spawn.rs 1
+    proof_io's spawn with no argv, the fallback. Elsewhere: aarch64 starts it with an empty
+    nonos-start/1 header the kernel fills with its hwcap words, for its Tide class check
+    (capsule_proof_io/src/tide_class.rs)
+
 src/userspace/capsule_tide/spawn.rs 1
     engine.tide's spawn with no argv, the fallback. Elsewhere: aarch64 starts it with an empty
     nonos-start/1 header the kernel fills with its hwcap words (cpu/start_words.rs)
