@@ -16,7 +16,7 @@
 //! The SwiGLU feed-forward: the gate and up projections, the gate SiLU
 //! times up, and the down projection.
 
-use super::{matmul, Ctx};
+use super::{matmul, multiply, prepare, Ctx};
 use crate::model::TensorRef;
 use alloc::vec;
 use alloc::vec::Vec;
@@ -26,7 +26,13 @@ const SWIGLU_CHUNK: usize = 4096;
 
 /// One SwiGLU feed-forward over every row of `x`.
 pub fn swiglu(cx: Ctx, gate: &TensorRef, up: &TensorRef, down: &TensorRef, x: &[f32]) -> Vec<f32> {
-    let (g, u) = (matmul(cx, gate, x), matmul(cx, up, x));
+    // The gate and up read the same rows: made ready once when they share a type.
+    let (g, u) = if gate.ty == up.ty && gate.row_len == up.row_len {
+        let p = prepare(cx, gate.ty, gate.row_len, x);
+        (multiply(cx, gate, &p), multiply(cx, up, &p))
+    } else {
+        (matmul(cx, gate, x), matmul(cx, up, x))
+    };
     let mut act = vec![0f32; g.len()];
     let gated = |c: usize, o: &mut [f32]| {
         let at = c * SWIGLU_CHUNK;

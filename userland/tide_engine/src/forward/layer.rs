@@ -85,7 +85,7 @@ fn gqa(cx: Ctx, layer: usize, rows: &[Row], x: &[f32], kvs: &mut [KvCache]) -> V
     let (store, c) = (cx.store, cx.cfg);
     let l = &cx.refs.layers[layer];
     let Attn::Gqa { q, k, v, bias, norm } = &l.attn else { return Vec::new() };
-    let (mut q, mut k, mut v) = (matmul(cx, q, x), matmul(cx, k, x), matmul(cx, v, x));
+    let (mut q, mut k, mut v) = super::prepared::shared3(cx, [q, k, v], x);
     if let Some([qb, kb, vb]) = bias {
         add_rows(&mut q, &store.f32s(qb));
         add_rows(&mut k, &store.f32s(kb));

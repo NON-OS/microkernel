@@ -17,10 +17,10 @@
 //! each weight row read once and met by every row of the batch. This is the
 //! heart of a wave: the cost of reading a row is shared by all who ride it.
 
+use super::prepared::{prepare, Prepared};
 use super::Ctx;
-use crate::kernels::{pack, tile_from, TILE_ROWS};
+use crate::kernels::TILE_ROWS;
 use crate::model::TensorRef;
-use crate::pool::each;
 use crate::quant::Act;
 use alloc::vec;
 use alloc::vec::Vec;
@@ -39,29 +39,22 @@ const TRANSPOSE_ACTS: usize = 16;
 /// `xs` holds `xs.len() / t.row_len` activation rows; the result holds, for
 /// each of them in order, `t.rows` outputs.
 pub fn matmul(cx: Ctx, t: &TensorRef, xs: &[f32]) -> Vec<f32> {
+    multiply(cx, t, &prepare(cx, t.ty, t.row_len, xs))
+}
+
+/// `matmul` of rows already made ready for `t` type (`prepare`).
+pub fn multiply(cx: Ctx, t: &TensorRef, p: &Prepared) -> Vec<f32> {
     let (pool, store, k) = (cx.pool, cx.store, cx.kernels);
-    if xs.is_empty() {
+    debug_assert!(p.ty == t.ty && p.row_len == t.row_len, "prepared for another type");
+    let acts = &p.acts;
+    if acts.is_empty() {
         return Vec::new();
     }
-    let mut acts: Vec<Act> = xs.chunks_exact(t.row_len).map(|_| Act::F32(Vec::new())).collect();
-    let quantize = |i: usize, a: &mut Act| {
-        *a = Act::quantize(t.ty, &xs[i * t.row_len..(i + 1) * t.row_len]);
-    };
-    // One row, a decoding step, is not worth handing out.
-    match acts.as_mut_slice() {
-        [one] => quantize(0, one),
-        many => each(pool, many, &quantize),
-    }
     let batch = acts.len();
-    let quantized = Act::rows(&acts);
+    let quantized = Act::rows(acts);
     let (w, row_bytes) = (store.bytes(t), t.row_bytes());
     // Laid out weight row by weight row, so each task owns a contiguous run.
-    let tiled = match &quantized {
-        Some((kind, rows)) if k.tiled(*kind) && batch >= tile_from(*kind) => {
-            Some(pack(rows, t.row_len))
-        }
-        _ => None,
-    };
+    let tiled = p.packed(cx);
     let mut by_row = vec![0f32; t.rows * batch];
     pool.chunks(&mut by_row, ROWS_PER_TASK * batch, &|task, out| {
         if let (Some(packed), Some((kind, rows))) = (&tiled, &quantized) {
