@@ -33,6 +33,8 @@ mod runtime_glue_tests;
 #[path = "../../../../src/boot/panic/stage.rs"]
 mod stage;
 #[cfg(test)]
+mod signalling_tests;
+#[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod tests_orders;

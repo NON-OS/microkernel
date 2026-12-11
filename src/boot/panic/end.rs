@@ -22,7 +22,7 @@
 
 use core::sync::atomic::{AtomicU64, Ordering};
 
-use super::stage::{next, word, Next, IDLE, STOPPING, WIPING};
+use super::stage::{next, word, Next, IDLE, SIGNALLING, STOPPING, WIPING};
 
 static STAGE: AtomicU64 = AtomicU64::new(IDLE);
 
@@ -39,6 +39,10 @@ pub(crate) fn end(paint: impl FnOnce()) -> ! {
             wipe_and_off(me)
         }
         Next::Wipe => wipe_and_off(me),
+        Next::WipeOnly => {
+            say(b"[ZEROSTATE] panic: a fault while stopping the cpus; wiping, powering off\r\n");
+            wipe(me)
+        }
         Next::Park => crate::arch::halt_loop(),
     }
 }
@@ -55,12 +59,17 @@ pub(crate) fn fatal() -> ! {
 }
 
 fn wipe_and_off(me: u64) -> ! {
+    STAGE.store(word(SIGNALLING, me), Ordering::Release);
     crate::smp::send_panic_ipi();
     if crate::smp::others_halted() {
         say(b"[ZEROSTATE] panic: cpus halted, wiping, powering off\r\n");
     } else {
         say(b"[ZEROSTATE] panic: a cpu did not halt; wiping, powering off\r\n");
     }
+    wipe(me)
+}
+
+fn wipe(me: u64) -> ! {
     STAGE.store(word(WIPING, me), Ordering::Release);
     crate::security::zerostate::panic_wipe_and_off()
 }

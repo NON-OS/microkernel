@@ -18,7 +18,7 @@
 //! packing of stage and owner.
 
 use super::helpers::enter;
-use super::stage::{word, Next, IDLE, STOPPING, WIPING};
+use super::stage::{word, Next, IDLE, SIGNALLING, STOPPING, WIPING};
 
 #[test]
 fn every_order_of_entries_has_one_full_and_wipes_only_for_its_owner() {
@@ -33,7 +33,7 @@ fn every_order_of_entries_has_one_full_and_wipes_only_for_its_owner() {
                     assert!(full.is_none(), "{code}: a second Full");
                     full = Some(me);
                 }
-                Next::Wipe => {
+                Next::Wipe | Next::WipeOnly => {
                     assert_eq!(full, Some(me), "{code}: a Wipe for a cpu that is not the project")
                 }
                 Next::Park => assert!(
@@ -47,7 +47,7 @@ fn every_order_of_entries_has_one_full_and_wipes_only_for_its_owner() {
 
 #[test]
 fn the_word_keeps_the_stage_and_the_owner_apart() {
-    for stage in [IDLE, STOPPING, WIPING] {
+    for stage in [IDLE, STOPPING, WIPING, SIGNALLING] {
         for cpu in [1u64, 2, 255, 256, 0xFFFF_FFFF + 1] {
             let w = word(stage, cpu);
             assert_eq!((w & 0xFF, w >> 8), (stage, cpu));

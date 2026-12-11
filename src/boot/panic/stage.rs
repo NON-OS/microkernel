@@ -25,6 +25,11 @@ pub(super) const IDLE: u64 = 0;
 pub(super) const STOPPING: u64 = 1;
 /// the project has begun the wipe: nothing is safe to start again.
 pub(super) const WIPING: u64 = 2;
+/// The owner is sending the stop to the other CPUs. A fault in the send
+/// came back as STOPPING and sent it again, and a send that faults every
+/// time never reached the wipe (NKA-2026-045); from here a fault goes to
+/// the wipe and sends nothing.
+pub(super) const SIGNALLING: u64 = 3;
 
 /// What a CPU entering the panic path does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -33,6 +38,8 @@ pub(super) enum Next {
     Full,
     /// the project faulted before its wipe: stop the others, wipe, off.
     Wipe,
+    /// the project faulted while it stopped the others: wipe, off.
+    WipeOnly,
     /// Another CPU owns the path and stops this one, or the wipe has begun.
     Park,
 }
@@ -47,6 +54,7 @@ pub(super) fn next(found: u64, me: u64) -> Next {
     match (found & 0xFF, found >> 8) {
         (IDLE, _) => Next::Full,
         (STOPPING, owner) if owner == me => Next::Wipe,
+        (SIGNALLING, owner) if owner == me => Next::WipeOnly,
         _ => Next::Park,
     }
 }

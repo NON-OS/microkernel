@@ -27,15 +27,19 @@ namespace nonos_m_boot_panic_stage
     Source: 'src/boot/panic/../../../../../../../src/boot/panic/stage.rs', lines 27:0-27:33 -/
 @[global_simps, irreducible] def boot.panic.stage.WIPING : Std.U64 := 2#u64
 
+/-- [nonos_m_boot_panic_stage::boot::panic::stage::SIGNALLING]
+    Source: 'src/boot/panic/../../../../../../../src/boot/panic/stage.rs', lines 32:0-32:37 -/
+@[global_simps, irreducible] def boot.panic.stage.SIGNALLING : Std.U64 := 3#u64
+
 /-- [nonos_m_boot_panic_stage::boot::panic::stage::{impl core::clone::Clone for nonos_m_boot_panic_stage::boot::panic::stage::Next}::clone]:
-    Source: 'src/boot/panic/../../../../../../../src/boot/panic/stage.rs', lines 30:9-30:14
+    Source: 'src/boot/panic/../../../../../../../src/boot/panic/stage.rs', lines 35:9-35:14
     Visibility: public -/
 def boot.panic.stage.Next.Insts.CoreCloneClone.clone
   (self : boot.panic.stage.Next) : Result boot.panic.stage.Next := do
   ok self
 
 /-- Trait implementation: [nonos_m_boot_panic_stage::boot::panic::stage::{impl core::clone::Clone for nonos_m_boot_panic_stage::boot::panic::stage::Next}]
-    Source: 'src/boot/panic/../../../../../../../src/boot/panic/stage.rs', lines 30:9-30:14 -/
+    Source: 'src/boot/panic/../../../../../../../src/boot/panic/stage.rs', lines 35:9-35:14 -/
 @[reducible]
 def boot.panic.stage.Next.Insts.CoreCloneClone : core.clone.Clone
   boot.panic.stage.Next := {
@@ -43,7 +47,7 @@ def boot.panic.stage.Next.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [nonos_m_boot_panic_stage::boot::panic::stage::{impl core::marker::Copy for nonos_m_boot_panic_stage::boot::panic::stage::Next}]
-    Source: 'src/boot/panic/../../../../../../../src/boot/panic/stage.rs', lines 30:16-30:20 -/
+    Source: 'src/boot/panic/../../../../../../../src/boot/panic/stage.rs', lines 35:16-35:20 -/
 @[reducible]
 def boot.panic.stage.Next.Insts.CoreMarkerCopy : core.marker.Copy
   boot.panic.stage.Next := {
@@ -51,7 +55,7 @@ def boot.panic.stage.Next.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- [nonos_m_boot_panic_stage::boot::panic::stage::{impl core::fmt::Debug for nonos_m_boot_panic_stage::boot::panic::stage::Next}::fmt]:
-    Source: 'src/boot/panic/../../../../../../../src/boot/panic/stage.rs', lines 30:22-30:27
+    Source: 'src/boot/panic/../../../../../../../src/boot/panic/stage.rs', lines 35:22-35:27
     Visibility: public -/
 def boot.panic.stage.Next.Insts.CoreFmtDebug.fmt
   (self : boot.panic.stage.Next) (f : core.fmt.Formatter) :
@@ -60,10 +64,12 @@ def boot.panic.stage.Next.Insts.CoreFmtDebug.fmt
   match self with
   | boot.panic.stage.Next.Full => core.fmt.Formatter.write_str f (toStr "Full")
   | boot.panic.stage.Next.Wipe => core.fmt.Formatter.write_str f (toStr "Wipe")
+  | boot.panic.stage.Next.WipeOnly =>
+    core.fmt.Formatter.write_str f (toStr "WipeOnly")
   | boot.panic.stage.Next.Park => core.fmt.Formatter.write_str f (toStr "Park")
 
 /-- Trait implementation: [nonos_m_boot_panic_stage::boot::panic::stage::{impl core::fmt::Debug for nonos_m_boot_panic_stage::boot::panic::stage::Next}]
-    Source: 'src/boot/panic/../../../../../../../src/boot/panic/stage.rs', lines 30:22-30:27 -/
+    Source: 'src/boot/panic/../../../../../../../src/boot/panic/stage.rs', lines 35:22-35:27 -/
 @[reducible]
 def boot.panic.stage.Next.Insts.CoreFmtDebug : core.fmt.Debug
   boot.panic.stage.Next := {
@@ -71,14 +77,14 @@ def boot.panic.stage.Next.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- Trait implementation: [nonos_m_boot_panic_stage::boot::panic::stage::{impl core::marker::StructuralPartialEq for nonos_m_boot_panic_stage::boot::panic::stage::Next}]
-    Source: 'src/boot/panic/../../../../../../../src/boot/panic/stage.rs', lines 30:29-30:38 -/
+    Source: 'src/boot/panic/../../../../../../../src/boot/panic/stage.rs', lines 35:29-35:38 -/
 @[reducible]
 def boot.panic.stage.Next.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq boot.panic.stage.Next := {
 }
 
 /-- [nonos_m_boot_panic_stage::boot::panic::stage::{impl core::cmp::PartialEq<nonos_m_boot_panic_stage::boot::panic::stage::Next> for nonos_m_boot_panic_stage::boot::panic::stage::Next}::eq]:
-    Source: 'src/boot/panic/../../../../../../../src/boot/panic/stage.rs', lines 30:29-30:38
+    Source: 'src/boot/panic/../../../../../../../src/boot/panic/stage.rs', lines 35:29-35:38
     Visibility: public -/
 def boot.panic.stage.Next.Insts.CoreCmpPartialEqNext.eq
   (self : boot.panic.stage.Next) (other : boot.panic.stage.Next) :
@@ -89,7 +95,7 @@ def boot.panic.stage.Next.Insts.CoreCmpPartialEqNext.eq
   ok (self1 = other1)
 
 /-- Trait implementation: [nonos_m_boot_panic_stage::boot::panic::stage::{impl core::cmp::PartialEq<nonos_m_boot_panic_stage::boot::panic::stage::Next> for nonos_m_boot_panic_stage::boot::panic::stage::Next}]
-    Source: 'src/boot/panic/../../../../../../../src/boot/panic/stage.rs', lines 30:29-30:38 -/
+    Source: 'src/boot/panic/../../../../../../../src/boot/panic/stage.rs', lines 35:29-35:38 -/
 @[reducible]
 def boot.panic.stage.Next.Insts.CoreCmpPartialEqNext : core.cmp.PartialEq
   boot.panic.stage.Next boot.panic.stage.Next := {
@@ -97,14 +103,14 @@ def boot.panic.stage.Next.Insts.CoreCmpPartialEqNext : core.cmp.PartialEq
 }
 
 /-- [nonos_m_boot_panic_stage::boot::panic::stage::{impl core::cmp::Eq for nonos_m_boot_panic_stage::boot::panic::stage::Next}::assert_fields_are_eq]:
-    Source: 'src/boot/panic/../../../../../../../src/boot/panic/stage.rs', lines 30:40-30:42
+    Source: 'src/boot/panic/../../../../../../../src/boot/panic/stage.rs', lines 35:40-35:42
     Visibility: public -/
 def boot.panic.stage.Next.Insts.CoreCmpEq.assert_fields_are_eq
   (self : boot.panic.stage.Next) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [nonos_m_boot_panic_stage::boot::panic::stage::{impl core::cmp::Eq for nonos_m_boot_panic_stage::boot::panic::stage::Next}]
-    Source: 'src/boot/panic/../../../../../../../src/boot/panic/stage.rs', lines 30:40-30:42 -/
+    Source: 'src/boot/panic/../../../../../../../src/boot/panic/stage.rs', lines 35:40-35:42 -/
 @[reducible]
 def boot.panic.stage.Next.Insts.CoreCmpEq : core.cmp.Eq boot.panic.stage.Next
   := {
@@ -114,14 +120,14 @@ def boot.panic.stage.Next.Insts.CoreCmpEq : core.cmp.Eq boot.panic.stage.Next
 }
 
 /-- [nonos_m_boot_panic_stage::boot::panic::stage::word]:
-    Source: 'src/boot/panic/../../../../../../../src/boot/panic/stage.rs', lines 41:0-43:1 -/
+    Source: 'src/boot/panic/../../../../../../../src/boot/panic/stage.rs', lines 48:0-50:1 -/
 def boot.panic.stage.word
   (stage : Std.U64) (cpu : Std.U64) : Result Std.U64 := do
   let i ← cpu <<< 8#i32
   ok (i ||| stage)
 
 /-- [nonos_m_boot_panic_stage::boot::panic::stage::next]:
-    Source: 'src/boot/panic/../../../../../../../src/boot/panic/stage.rs', lines 46:0-52:1 -/
+    Source: 'src/boot/panic/../../../../../../../src/boot/panic/stage.rs', lines 53:0-60:1 -/
 def boot.panic.stage.next
   (found : Std.U64) (me : Std.U64) : Result boot.panic.stage.Next := do
   let i ← lift (found &&& 255#u64)
@@ -132,10 +138,14 @@ def boot.panic.stage.next
     if owner = me
     then ok boot.panic.stage.Next.Wipe
     else ok boot.panic.stage.Next.Park
+  | 3#uscalar =>
+    if owner = me
+    then ok boot.panic.stage.Next.WipeOnly
+    else ok boot.panic.stage.Next.Park
   | _ => ok boot.panic.stage.Next.Park
 
 /-- [nonos_m_boot_panic_stage::boot::panic::stage::taken]:
-    Source: 'src/boot/panic/../../../../../../../src/boot/panic/stage.rs', lines 56:0-58:1 -/
+    Source: 'src/boot/panic/../../../../../../../src/boot/panic/stage.rs', lines 64:0-66:1 -/
 def boot.panic.stage.taken (word : Std.U64) : Result Bool := do
   let i ← lift (word &&& 255#u64)
   ok (i != boot.panic.stage.IDLE)

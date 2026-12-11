@@ -15,11 +15,12 @@ set_option maxRecDepth 2048
 namespace nonos_m_boot_panic_stage
 
 /-- [nonos_m_boot_panic_stage::boot::panic::stage::Next]
-    Source: 'src/boot/panic/../../../../../../../src/boot/panic/stage.rs', lines 31:0-38:1 -/
+    Source: 'src/boot/panic/../../../../../../../src/boot/panic/stage.rs', lines 36:0-45:1 -/
 @[discriminant isize]
 inductive boot.panic.stage.Next where
 | Full : boot.panic.stage.Next
 | Wipe : boot.panic.stage.Next
+| WipeOnly : boot.panic.stage.Next
 | Park : boot.panic.stage.Next
 
 end nonos_m_boot_panic_stage
