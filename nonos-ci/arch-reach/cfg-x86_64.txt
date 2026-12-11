@@ -312,6 +312,10 @@ src/sys/timer/tsc/init.rs 2
 src/syscall/microkernel/pio/mod.rs 12
     port-I/O syscalls. Elsewhere: fallback refuses with ENOSYS (unsupported.rs)
 
+src/userspace/capsule_tide/spawn.rs 1
+    engine.tide's spawn with no argv, the fallback. Elsewhere: aarch64 starts it with an empty
+    nonos-start/1 header the kernel fills with its hwcap words (cpu/start_words.rs)
+
 src/userspace/init/injected.rs 1
     the nonos-fault-proof image's ud2 in the kernel, an x86 instruction. Elsewhere: the proof is
     x86_64's; aarch64 has its own trap proofs (boot/trap_proof.rs)
