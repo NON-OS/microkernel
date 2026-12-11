@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod again_tests;
+mod allow_order_tests;
 mod audit_tests;
 mod base_tests;
 mod box_escape_tests;

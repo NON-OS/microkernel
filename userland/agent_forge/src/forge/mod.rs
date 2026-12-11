@@ -18,6 +18,7 @@
 //! every step recorded as an NTGE event the replay has accepted.
 
 mod again;
+mod allowances;
 mod apply;
 mod attempt;
 mod audit;

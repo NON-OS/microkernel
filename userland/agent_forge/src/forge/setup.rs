@@ -19,11 +19,10 @@
 use std::path::Path;
 
 use agent_graph::state::State;
-use agent_graph::Unit;
 
+use super::allowances::agents;
 use super::config::Config;
 use super::error::ForgeError;
-use super::pay::allow;
 use super::recorder::Recorder;
 use super::run::Order;
 use super::steps::Work;
@@ -41,9 +40,9 @@ pub fn start(order: &Order) -> Tree {
     tree
 }
 
-/// What every step shares, from the log of the run as it stands: each agent
-/// allowed what its task may still spend, and the sealed tests its merged
-/// tasks proved counted as passing.
+/// What every step shares, from the log of the run as it stands: each task
+/// agent (allowed to pay when its task starts), and the sealed tests its
+/// merged tasks proved counted as passing.
 pub fn work<'g, 'e, E: Engine>(
     engine: &'e mut E,
     keyring: &'e mut dyn Keyring,
@@ -55,8 +54,7 @@ pub fn work<'g, 'e, E: Engine>(
 ) -> Result<Work<'g, 'e, E>, ForgeError> {
     let p = rec.project();
     let graph = p.graph;
-    let spent: Vec<u64> = p.runs.iter().map(|r| r.used.get(Unit::Nox)).collect();
-    let agents = allow(keyring, graph, cfg, &spent)?;
+    let agents = agents(graph);
     // The seal order of the graph is path order; the run must match it.
     let mut sealed = order.seals.to_vec();
     sealed.sort();

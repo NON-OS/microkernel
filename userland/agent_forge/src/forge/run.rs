@@ -25,10 +25,10 @@ use agent_graph::replay::Status;
 use agent_graph::state::State;
 use agent_graph::PROJECT;
 
+use super::allowances::revoke_all;
 use super::config::Config;
 use super::error::ForgeError;
 use super::feed_run::begun;
-use super::pay::revoke_all;
 use super::plan::{plan, Plan};
 use super::recorder::Recorder;
 use super::schedule::build_all;

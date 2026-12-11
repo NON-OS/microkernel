@@ -23,6 +23,7 @@ use agent_graph::event::{Event, Spent};
 use agent_graph::state::State;
 use agent_graph::Unit;
 
+use super::allowances::{allow_task, revoke_task};
 use super::attempt::attempt;
 use super::error::ForgeError;
 use super::guard::{Failed, Next};
@@ -66,7 +67,15 @@ fn block<E: Engine>(w: &mut Work<E>) -> Result<(), ForgeError> {
     }
 }
 
+/// Task `i` from its start to its merge or end, its agent allowed to pay
+/// only for that while.
 fn task<E: Engine>(w: &mut Work<E>, i: u16) -> Result<(), ForgeError> {
+    allow_task(w, i)?;
+    attempts(w, i)?;
+    revoke_task(w, i)
+}
+
+fn attempts<E: Engine>(w: &mut Work<E>, i: u16) -> Result<(), ForgeError> {
     let limit = w.graph.tasks[usize::from(i)].limit.get(Unit::Attempts);
     let mut told = told_of(&w.dir, i)?;
     let mut failed: Failed = Vec::new();
