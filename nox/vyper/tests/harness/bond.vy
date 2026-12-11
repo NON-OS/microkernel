@@ -5,7 +5,9 @@
 """
 @notice Test bond only: machines enrolled directly by the test, statements
         checked by ecrecover over keccak256(abi_encode(statement)) against
-        the machine operator, and locked stake counted. Never deployed.
+        the operator of the machine, locked stake counted, jurors sampled by bond
+        weight in enrolment order, and forfeits moved to winners' credit.
+        Never deployed.
 """
 
 struct Statement:
@@ -33,8 +35,12 @@ struct Machine:
 
 settlement: public(address)
 jury: public(address)
+nox: public(address)
 seatLock: public(uint256)
 machines: HashMap[bytes32, Machine]
+order: DynArray[bytes32, 64]
+isClient: public(HashMap[address, bool])
+credit: public(HashMap[address, uint256])
 
 
 @deploy
@@ -45,8 +51,71 @@ def __init__(settlement_: address, seat_lock: uint256):
 
 @external
 def enrol(machine_id: bytes32, operator: address, release: bytes32, bond: uint256):
+    if self.machines[machine_id].operator == empty(address):
+        self.order.append(machine_id)
     self.machines[machine_id] = Machine(operator=operator, slot=0, attestations=1, status=1, exitAt=0,
         owner=operator, akX=empty(bytes32), akY=empty(bytes32), release=release, bond=bond, locked=0, rewardDebt=0)
+
+
+@external
+def pair_jury(jury_: address, nox_: address):
+    self.jury = jury_
+    self.nox = nox_
+
+
+@external
+def set_client(who: address, yes: bool):
+    self.isClient[who] = yes
+
+
+@external
+@view
+def drawWeight() -> uint256:
+    w: uint256 = 0
+    for m: bytes32 in self.order:
+        if self.machines[m].status == 1:
+            w += self.machines[m].bond
+    return w
+
+
+@external
+@view
+def sample(target: uint256) -> bytes32:
+    acc: uint256 = 0
+    for m: bytes32 in self.order:
+        if self.machines[m].status == 1:
+            acc += self.machines[m].bond
+            if target < acc:
+                return m
+    return empty(bytes32)
+
+
+@external
+@view
+def freeBond(machine_id: bytes32) -> uint256:
+    return self.machines[machine_id].bond - self.machines[machine_id].locked
+
+
+@external
+@view
+def ownerOf(machine_id: bytes32) -> address:
+    return self.machines[machine_id].owner
+
+
+@external
+def forfeit(losers: DynArray[bytes32, 5], each: uint256, winners: DynArray[address, 5]) -> uint256:
+    assert msg.sender == self.jury
+    taken: uint256 = 0
+    for m: bytes32 in losers:
+        free: uint256 = self.machines[m].bond - self.machines[m].locked
+        amount: uint256 = min(each, free)
+        self.machines[m].bond -= amount
+        taken += amount
+    if taken != 0 and len(winners) != 0:
+        share: uint256 = taken // len(winners)
+        for w: address in winners:
+            self.credit[w] += share
+    return taken
 
 
 @external
@@ -86,7 +155,7 @@ def verifyStatement(s: Statement, sig: Bytes[96]) -> bool:
 
 @external
 def lock(machine_id: bytes32, amount: uint256):
-    assert msg.sender == self.settlement
+    assert msg.sender == self.settlement or msg.sender == self.jury
     m: Machine = self.machines[machine_id]
     assert m.bond - m.locked >= amount, "bond too small"
     self.machines[machine_id].locked += amount
@@ -94,5 +163,5 @@ def lock(machine_id: bytes32, amount: uint256):
 
 @external
 def unlock(machine_id: bytes32, amount: uint256):
-    assert msg.sender == self.settlement
+    assert msg.sender == self.settlement or msg.sender == self.jury
     self.machines[machine_id].locked -= amount

@@ -34,13 +34,21 @@ Nothing here is deployed on any network, and nothing here has been audited.
 | `src/settle_channel_views.vy` | the channel reads the OS makes, under the reference names |
 | `src/channel_vouchers.vy` | the meter voucher, its EIP-712 hash and signer |
 | `src/eip712_sig.vy` | EIP-712 domain and signature recovery, high s refused |
+| `src/NoxJury.vy` | juries of five bonded machines: the modules below, initialised once |
+| `src/jury_state.vy` | panels, decisions, appeal deposits; the paired settlement and clients |
+| `src/jury_draw.vy` | opening a panel; drawing five distinct jurors by bond weight |
+| `src/jury_votes.vy` | commit-reveal votes by the operator of each juror |
+| `src/jury_seats.vy` | the three-vote outcome; losers forfeit seat locks to keepers |
+| `src/jury_verdict.vy` | draw, resolve, redraw without quorum, report the verdict |
+| `src/jury_appeal.vy` | appeal with five seat locks, finalise, withdraw credit |
+| `src/INoxJuryBond.vyi`, `src/IVerdictSink.vyi` | what the jury calls on the bond and on its opener |
 | `src/INoxMachineBond.vyi` | the bond functions the settlement calls |
 | `src/NoxWorkSettlement.vy` | the settlement contract: the modules above, initialised once |
 | `tools/gen_bytecode.py` | writes the bytecode of the symbolic suite from the pinned compiler; `--check` in CI |
 | `symbolic/` | halmos checks of the compiled bytecode (forge project, no dependencies) |
 | `tools/check_no_privilege.py` | fails on any privileged or upgrade path |
 | `tools/check_reentrancy.py` | fails on an external that reaches an external call without `@nonreentrant` |
-| `tests/harness/` | test-only contracts: the modules initialised, a token, a bond |
+| `tests/harness/` | test-only contracts: the modules initialised, a token, a bond, a verdict sink |
 | `tests/spec.py` | the Lean specification as a Python oracle |
 | `tests/vouchers.py` | signs vouchers as the meter does (EIP-712) |
 | `tests/reference.py` | the Solidity reference deployed from its forge artifact, fee fixed at 10% |
@@ -121,5 +129,6 @@ they do; each new echidna and medusa release is retried against `src/`.
 | `test_orders.py` | pairing with the bond, signed listings and refused statements, a paid install settled with the exact split, escrow by confirmation and by window, stake freed after delisting | `settle_pays` |
 | `test_channels.py` | cumulative vouchers settled with the fixed split, a replay skipped, forged, overdrawn and high-s signatures refused, top-ups, expiry, the rest refunded on close; a settle and a close in the block at expiry plus grace, in either order and either second, lose no wei | `settle_pays` |
 | `test_differential.py` | 200 random sequences of 30 calls run on the Vyper contract and on the Solidity reference: the same calls revert, and held funds, every non-team credit, the creator pool and weights, listings, orders, channels and locked stake agree; vouchers signed for each contract are accepted by both, so their EIP-712 hashing matches. The fee split is not compared: the reference splits 10/20/70 by design, the product 30/20/50 | `split_sum` pins the split |
+| `test_jury.py` | pairing; only the paired opener; five distinct jurors drawn and locked, exclusions kept; a 3-2 verdict and the two losers' forfeit; a redraw without quorum, then failure; appeals upheld (deposit to the majority) and reversed (deposit refunded); 60 fuzzed vote sets whose verdict equals `Jury.lean` | `majority_decides`, `no_quorum_no_verdict` |
 | `test_reentrancy_check.py` | the reentrancy check passes `src/` and finds unguarded external calls directly, through an internal function and through a module | |
 | `test_ledger_invariant.py` | 300 random sequences of 40 calls: balance equals credit plus held plus pooled, held under the cap, team credit falls only on its own withdrawal | `reachable_solvent`, `reachable_held_le_cap`, `team_only_receives` |

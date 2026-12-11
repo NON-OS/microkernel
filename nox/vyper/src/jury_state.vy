@@ -1,0 +1,160 @@
+# pragma version 0.4.3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+"""
+@title jury_state
+@notice The jury panels, decisions and appeal deposits. Panels of five
+        bonded machines are drawn by bond weight; the contracts that may
+        open one (the settlement and up to four clients the bond also
+        names) are fixed at construction. The only NOX the jury holds is
+        appeal deposits and the credit they become.
+        Specification: formal/Formal/Nox/Jury.lean, BondPair.lean.
+"""
+
+from . import INoxJuryBond
+
+SIZE: constant(uint256) = 5
+MAJORITY: constant(uint256) = 3
+MAX_TRIES: constant(uint256) = 64
+MAX_EXCLUDE: constant(uint256) = 9
+MAX_CLIENTS: constant(uint256) = 4
+BITS: constant(uint256) = 8
+DRAW_DELAY: constant(uint256) = 5
+COMMIT_WINDOW: constant(uint256) = 172800
+REVEAL_WINDOW: constant(uint256) = 172800
+APPEAL_WINDOW: constant(uint256) = 172800
+APPEAL_SEATS: constant(uint256) = 5
+ROUND_APPEAL: constant(uint8) = 2
+TAG_JURY: constant(bytes32) = keccak256("NONOS.nox.jury.v1")
+
+# PanelState: None, Open, Drawn, Resolved, Failed.
+OPEN: constant(uint8) = 1
+DRAWN: constant(uint8) = 2
+RESOLVED: constant(uint8) = 3
+FAILED: constant(uint8) = 4
+# DecisionState: None, Appealable, Appealed, Final.
+APPEALABLE: constant(uint8) = 1
+APPEALED: constant(uint8) = 2
+FINAL: constant(uint8) = 3
+
+
+struct Panel:
+    subjectKind: uint8
+    round: uint8
+    state: uint8
+    seated: uint8
+    revealed: uint8
+    drawBlock: uint64
+    commitEnd: uint64
+    revealEnd: uint64
+    subjectId: bytes32
+    seat: uint256
+    jurors: bytes32[5]
+    commits: bytes32[5]
+    votes: uint256[5]
+    exclude: DynArray[bytes32, 14]
+
+
+struct Decision:
+    state: uint8
+    appealEnd: uint64
+    appellant: address
+    outcome: uint256
+    deposit: uint256
+    appealId: bytes32
+    winners: DynArray[address, 5]
+
+
+event JuryOpened:
+    juryId: indexed(bytes32)
+    subjectKind: uint8
+    subjectId: indexed(bytes32)
+    drawBlock: uint64
+
+event VerdictFinal:
+    juryId: indexed(bytes32)
+    outcome: uint256
+    reversed: bool
+
+bond: public(immutable(INoxJuryBond))  # paired: the bond that names this jury
+settlement: public(immutable(address))  # paired: the settlement the bond names
+clients: public(immutable(address[MAX_CLIENTS]))  # paired: contracts the bond names
+
+panels: HashMap[bytes32, Panel]
+clientOf: public(HashMap[bytes32, address])
+decisions: HashMap[bytes32, Decision]
+appealOf: public(HashMap[bytes32, bytes32])
+credit: public(HashMap[address, uint256])
+held: public(uint256)
+totalCredit: public(uint256)
+
+
+@deploy
+def __init__(bond_: INoxJuryBond, settlement_: address, clients_: DynArray[address, MAX_CLIENTS]):
+    assert staticcall bond_.jury() == self and staticcall bond_.settlement() == settlement_, "not paired"
+    fixed: address[MAX_CLIENTS] = empty(address[MAX_CLIENTS])
+    for i: uint256 in range(MAX_CLIENTS):
+        if i == len(clients_):
+            break
+        assert clients_[i] != empty(address) and staticcall bond_.isClient(clients_[i]), "not paired"
+        fixed[i] = clients_[i]
+    bond = bond_
+    settlement = settlement_
+    clients = fixed
+
+
+@internal
+@view
+def _may_open(who: address) -> bool:
+    if who == settlement:
+        return True
+    return who != empty(address) and who in clients
+
+
+@internal
+@view
+def _panel(jid: bytes32) -> Panel:
+    p: Panel = self.panels[jid]
+    assert p.state != 0, "unknown jury"
+    return p
+
+
+@internal
+@view
+def _jury_id(kind: uint8, subject: bytes32, round: uint8) -> bytes32:
+    return keccak256(abi_encode(TAG_JURY, chain.id, self, kind, subject, round))
+
+
+@internal
+@view
+def _seat_of(p: Panel, m: bytes32) -> uint256:
+    for i: uint256 in range(SIZE):
+        if i < convert(p.seated, uint256) and p.jurors[i] == m:
+            return i
+    raise "not juror"
+
+
+@internal
+@pure
+def _excluded(p: Panel, m: bytes32) -> bool:
+    if m in p.exclude:
+        return True
+    for i: uint256 in range(SIZE):
+        if i < convert(p.seated, uint256) and p.jurors[i] == m:
+            return True
+    return False
+
+
+@internal
+def _unseat(jid: bytes32):
+    p: Panel = self.panels[jid]
+    for i: uint256 in range(SIZE):
+        if i < convert(p.seated, uint256):
+            extcall bond.unlock(p.jurors[i], p.seat)
+
+
+@internal
+def _credit(to: address, amount: uint256):
+    self.credit[to] += amount
+    self.totalCredit += amount

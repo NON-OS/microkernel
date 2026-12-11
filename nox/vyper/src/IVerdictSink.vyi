@@ -1,0 +1,14 @@
+# pragma version 0.4.3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# What a contract that opens a jury panel exposes to it: the verdict.
+
+@view
+@external
+def jury() -> address:
+    ...
+
+@external
+def onVerdict(juryId: bytes32, outcome: uint256, failed: bool, winners: DynArray[address, 5]):
+    ...

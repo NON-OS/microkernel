@@ -1,0 +1,74 @@
+# pragma version 0.4.3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# The machine bond functions the jury calls (abi/NOX_WORK_V1.md).
+
+from ethereum.ercs import IERC20
+
+@view
+@external
+def jury() -> address:
+    ...
+
+@view
+@external
+def settlement() -> address:
+    ...
+
+@view
+@external
+def nox() -> IERC20:
+    ...
+
+@view
+@external
+def isClient(who: address) -> bool:
+    ...
+
+@view
+@external
+def seatLock() -> uint256:
+    ...
+
+@view
+@external
+def drawWeight() -> uint256:
+    ...
+
+@view
+@external
+def sample(target: uint256) -> bytes32:
+    ...
+
+@view
+@external
+def isActive(machineId: bytes32) -> bool:
+    ...
+
+@view
+@external
+def freeBond(machineId: bytes32) -> uint256:
+    ...
+
+@view
+@external
+def ownerOf(machineId: bytes32) -> address:
+    ...
+
+@view
+@external
+def operatorOf(machineId: bytes32) -> address:
+    ...
+
+@external
+def lock(machineId: bytes32, amount: uint256):
+    ...
+
+@external
+def unlock(machineId: bytes32, amount: uint256):
+    ...
+
+@external
+def forfeit(losers: DynArray[bytes32, 5], each: uint256, winners: DynArray[address, 5]) -> uint256:
+    ...
