@@ -173,9 +173,8 @@ No function unlocks the stake.
 
 1. refuses any caller but the EntryPoint fixed at deployment;
 2. requires the nonce key to be the top 192 bits of the first nullifier;
-3. requires `callGasLimit` to be at least a constant per batch plus a
-   constant per transfer. The constants are set from measured worst cases,
-   so execution cannot run out of gas;
+3. requires `callGasLimit` to be at least 95,000 plus 175,000 per transfer,
+   the floor derived below, so execution cannot run out of gas;
 4. requires the fees of the batch to cover the gas limits at `maxFeePerGas`;
 5. checks every root is known, every nullifier is unspent and not already
    claimed in this transaction, and claims each in transient storage
@@ -199,25 +198,67 @@ proof is its only authorisation. A bundler could otherwise lower
 `callGasLimit` so that execution fails after the fee was taken. The prototype
 refuses an operation whose gas word changed after proving.
 
+**The invariant: the execution of a validated operation cannot fail.** This
+matters because validation consumes the nonce of the operation, key `nf0` at
+sequence 0. If execution then failed, the notes would keep their value, but
+the first note could never again lead a UserOperation. It would stay
+spendable directly or in another position of a batch. Letting it retry at a
+later sequence would instead let one proof replay and draw a prefund from the
+reserve each time. So execution is made unable to fail:
+
+- Every way execution can spend gas is bounded:
+  - two nullifier writes, one frontier insertion, one log of the record and
+    one payout per transfer;
+  - one root per batch;
+  - a payout forwards at most 2,300 gas for ETH and 60,000 for the token.
+    An ERC-20 transfer to a new holder measured 23,207. A payout that fails
+    is credited to the recipient, at most one more storage write.
+- The floor comes from the worst cases measured over every combination of:
+  - tree states that make insertion walk the full frontier, or the root read
+    all 30 nodes;
+  - ETH payouts that create accounts;
+  - a token that burns its whole 60,000 and fails.
+
+  Worst execution measured 240,823 at N = 1, 409,187 at N = 2, 555,019 at
+  N = 3, 1,331,371 at N = 8 and 4,888,069 at N = 32. The floor,
+  95,000 + 175,000 N, is at least 10% above each.
+- The test of the prototype runs those worst cases through the real EntryPoint
+  with `callGasLimit` exactly at the floor, for N = 1, 2, 3, 8 and 32. Every
+  batch executes: all nullifiers are spent and every output is inserted. One
+  gas below the floor is refused at validation.
+
+The assets of the pool are fixed at deployment (ETH and NOX), so the token bound
+is a margin, not a defence against an unknown token. A future fork that
+reprices storage or calls by more than the margin of the floor could break the
+invariant. Since the pool is immutable, that is a risk to watch (R-8).
+
 **The gas reserve.** Prefunds are paid from a reserve tracked apart from
 shielded value. The deployer seeds it, each executed batch adds its fees, and
-EntryPoint refunds return to it. If an execution ever reverted despite rule
-3, the reserve would pay the gas of that operation. Shielded value, nullifiers and
-the tree would stay as they were, and the user could spend the notes again.
-The reserve has no owner and no withdrawal path.
+EntryPoint refunds return to it. The reserve has no owner and no withdrawal
+path. If an execution failed in a misconfigured pool, the reserve would pay
+that operation gas once. Shielded value, nullifiers and the tree would stay
+as they were.
 
 The prototype tests this through the real EntryPoint, in three cases:
 
 - **Normal operation.** The nullifiers are spent, and the fee moves from
   shielded value to the reserve.
-- **Forced revert.** A pool built with a call-gas floor too low to cover
-  execution runs out of gas inside `execute`. Neither nullifier is spent, the
-  tree count is unchanged, and shielded ETH (balance less reserve) is
-  unchanged. The reserve alone paid, 3,160,001 gwei.
+- **Misconfigured pool.** A pool built with a floor too low to cover
+  execution is unreachable for the deployed floor. It runs out of gas inside
+  `execute`. Neither nullifier is spent, the tree count is unchanged, and
+  shielded ETH (balance less reserve) is unchanged. The reserve alone paid,
+  3,160,001 gwei.
 - **Refused payout.** A payout to a contract that refuses ETH is credited, and
   the batch executes.
 
-The test lands with the pool as `nox/vyper/tests/test_shield_reserve.py`.
+These tests land with the pool as `nox/vyper/tests/test_shield_reserve.py` and
+`test_shield_floor.py`.
+
+**What the floor costs a user.** the fees of a batch must cover its gas limits,
+floor included, at `maxFeePerGas`. The EntryPoint charges only the gas used,
+plus its penalty on unused execution gas, and refunds the rest to the
+reserve. On this path a user therefore pays for the floor, not for typical
+use; the difference funds later prefunds.
 
 **The limit this path has today.** ERC-7562 caps a UserOperation validation
 at 500,000 gas (`MAX_VERIFICATION_GAS`). Validation includes the proof check.
@@ -441,6 +482,7 @@ The harness lands with the pool as `nox/vyper/tests/test_shield_gas.py`.
 | R-5 | A relation, proof layer or pool bug cannot be patched | audits (E-10), differential vectors, the Lean model; a new pool otherwise |
 | R-6 | Network and timing correlation | Tor or Nym, wallet delays, the deadline grid |
 | R-7 | Bundler throttling after double-spend races | paths 2 and 3 |
+| R-8 | A fork reprices gas beyond the margin of the execution floor, so an execution can fail and lock a note out of the bundler path | the floor 10% margin; the note stays spendable by paths 2 and 3; the reserve pays at most once per operation |
 
 ## Building it
 
