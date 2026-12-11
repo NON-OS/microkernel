@@ -5635,6 +5635,7 @@
    "userland/assets/icons",
    "userland/capsule_city/src/city/hud",
    "userland/capsule_city/src/city/mode.rs",
+   "userland/capsule_city/src/city/timeline.rs",
    "userland/capsule_install/brand/src/scale_rule.rs",
    "userland/city_proofs",
    "userland/demo_screen_proofs/tests/screens/png.rs",

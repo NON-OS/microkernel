@@ -14,13 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The keys: W, C and S move between the modes in either case, L opens the
-//! legend, Esc closes; Up, Down and H act only in Command; the picked agent
-//! stays among the agents there are.
+//! legend, R the recordings, Esc closes; Up and Down pick in every mode and
+//! H halts only in Command; the keys work of the time slider everywhere; the
+//! picked agent stays among the agents there are.
 
-use nonos_app_skeleton::{KEY_DOWN, KEY_ESC, KEY_UP};
+use nonos_app_skeleton::{KEY_DOWN, KEY_END, KEY_ENTER, KEY_ESC, KEY_LEFT, KEY_RIGHT, KEY_UP};
 
 use super::city::hud::Hud;
-use super::city::mode::{on_key, Action, Mode};
+use super::city::mode::{on_key, Action, Mode, SEEK_MS};
 
 #[test]
 fn letters_switch_modes_in_either_case() {
@@ -33,12 +34,27 @@ fn letters_switch_modes_in_either_case() {
 }
 
 #[test]
-fn picking_and_halting_belong_to_command() {
-    assert_eq!(on_key(Mode::Command, KEY_UP), Action::Pick(-1));
-    assert_eq!(on_key(Mode::Command, KEY_DOWN), Action::Pick(1));
+fn picking_is_everywhere_and_halting_belongs_to_command() {
+    for mode in [Mode::Watch, Mode::Command, Mode::Spectate] {
+        assert_eq!(on_key(mode, KEY_UP), Action::Pick(-1));
+        assert_eq!(on_key(mode, KEY_DOWN), Action::Pick(1));
+        assert_eq!(on_key(mode, KEY_ENTER), Action::Open);
+        assert_eq!(on_key(mode, 'r' as u32), Action::Recordings);
+    }
     assert_eq!(on_key(Mode::Command, 'h' as u32), Action::Toggle);
-    for key in [KEY_UP, KEY_DOWN, 'h' as u32] {
-        assert_eq!(on_key(Mode::Watch, key), Action::Nothing);
+    assert_eq!(on_key(Mode::Watch, 'h' as u32), Action::Nothing);
+}
+
+#[test]
+fn the_time_sliders_keys_work_in_every_mode() {
+    for mode in [Mode::Watch, Mode::Command, Mode::Spectate] {
+        assert_eq!(on_key(mode, KEY_LEFT), Action::Seek(-SEEK_MS));
+        assert_eq!(on_key(mode, KEY_RIGHT), Action::Seek(SEEK_MS));
+        assert_eq!(on_key(mode, KEY_END), Action::Live);
+        assert_eq!(on_key(mode, ' ' as u32), Action::PlayPause);
+        assert_eq!(on_key(mode, ']' as u32), Action::Speed(true));
+        assert_eq!(on_key(mode, '[' as u32), Action::Speed(false));
+        assert_eq!(on_key(mode, 'f' as u32), Action::Fork);
     }
 }
 

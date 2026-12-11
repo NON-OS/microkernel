@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The capsule heads-up display, mounted whole and painted over the
+//! The capsule heads-up display and timeline, mounted whole and painted over the
 //! city as the capsule paints it: in each mode, with the legend, at the
 //! sizes the window opens at, inside the frame, and written as pictures
 //! when DEMO_SHOTS names a directory.
@@ -25,3 +25,4 @@ mod keys;
 #[path = "../../../demo_screen_proofs/tests/screens/png.rs"]
 mod png;
 mod shots;
+mod timeline;
