@@ -21,6 +21,9 @@ roadmap page, the row here names it and does not repeat it.
 | [privacy.md](privacy.md) | Privacy, decentralisation, NOX and the Agora | 31 |
 | [security.md](security.md) | Security, supply chain, release | 21 |
 | [design.md](design.md) | Design | 8 |
+| [public.md](public.md) | Website, public source, documentation, films | 20 |
+
+The carrier board is outside 0.9.4.
 
 Areas: **kernel** (kernel core, capabilities, IPC, the thought, boot chain,
 formal), **engine** (Tide, CPU kernels, agents, the Mesh, the bot agent
