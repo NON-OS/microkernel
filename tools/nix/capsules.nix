@@ -550,10 +550,42 @@ let
     installPhase = "install -D -m 0755 $TMPDIR/zig-test $out/bin/zig-test";
   };
 
+  # Lua 5.5.1 and its official test suite, the two tarballs tools/nonos_lua/pins.py
+  # pins and checks.
+  luaTarball = pkgs.fetchurl {
+    url = "https://www.lua.org/ftp/lua-5.5.1.tar.gz";
+    sha256 = "1c4b4068d67061f2a2231ad2b5422e77acea1487ea9890f6320af614f4373dce";
+  };
+  luaTestsTarball = pkgs.fetchurl {
+    url = "https://www.lua.org/tests/lua-5.5.1-tests.tar.gz";
+    sha256 = "da07b543872dc0bb2ff12aabd0c248578d78df3eb6b67efdc537a46d455c7f31";
+  };
+
+  # Lua with its test suite carried inside, on the NONOS C library
+  # (userland/capsule_lua_test): the C library, then Lua and the runner, kept
+  # only once check-built.sh holds the program.
+  luaTest = pkgs.stdenvNoCC.mkDerivation {
+    name = "nonos-upstream-lua-test";
+    src = src.paths [ "userland/nonos_musl" "userland/nonos_lua" "tools/nonos_lua" "tools/nonos_zig" "tools/nonos_rust_musl" ];
+    nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.binutils pkgs.file pkgs.gnumake pins.python ];
+    dontConfigure = true;
+    dontFixup = true;
+    buildPhase = ''
+      export HOME=$TMPDIR
+      MUSL_CC=clang MUSL_TARBALL=${pkgs.musl.src} bash userland/nonos_musl/build.sh $TMPDIR/musl
+      mkdir -p $TMPDIR/dl
+      ln -s ${luaTarball} $TMPDIR/dl/lua-5.5.1.tar.gz
+      ln -s ${luaTestsTarball} $TMPDIR/dl/lua-5.5.1-tests.tar.gz
+      NONOS_SRC_CACHE=$TMPDIR/dl NONOS_MUSL=$TMPDIR/musl bash userland/nonos_lua/build.sh $TMPDIR/lua
+    '';
+    installPhase = "install -D -m 0755 $TMPDIR/lua/lua-test $out/bin/lua-test";
+  };
+
   upstream = {
     libc-test = libcTest;
     libcxx-test = libcxxTest;
     zig-test = zigTest;
+    lua-test = luaTest;
     # wasm, the WebAssembly runtime, a development tool capsule.
     wasm = pkgs.stdenv.mkDerivation {
       name = "nonos-upstream-wasm";

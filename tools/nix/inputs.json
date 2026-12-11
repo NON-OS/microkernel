@@ -8760,6 +8760,7 @@
    "userland/capsule_linux/src/linux/image",
    "userland/capsule_linux/src/linux/install/tcg.rs",
    "userland/capsule_login/Capsule.mk",
+   "userland/capsule_lua_test/Capsule.mk",
    "userland/capsule_market/Capsule.mk",
    "userland/capsule_mdview/Capsule.mk",
    "userland/capsule_model_fetch/Capsule.mk",

@@ -13,7 +13,7 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""Compare libc, libc++ or CPython test verdicts against completed Linux results."""
+"""Compare libc, libc++, Lua or CPython test verdicts against completed Linux results."""
 
 import argparse
 from collections import Counter
@@ -23,6 +23,9 @@ from pathlib import Path
 
 from . import compare, parse
 
+# The suites whose Linux log ends in a runner summary the counts are held to.
+REFERENCE = {"libc-test": "Linux libc-test", "libcxx-test": "Linux libc++", "lua": "Linux Lua"}
+
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="nonos_libc_compare", description=__doc__.split("\n\n")[0])
@@ -30,7 +33,7 @@ def main(argv=None):
     ap.add_argument("nonos_log", type=Path)
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--suite", default="libc-test",
-                    help="the suite's name in the report: libc-test, libcxx-test or regrtest")
+                    help="the name of the suite in the report: libc-test, libcxx-test, lua or regrtest")
     a = ap.parse_args(argv)
     linux, summary = parse.report(a.linux_log.read_text(encoding="utf-8", errors="replace"))
     nonos, _ = parse.verdicts(a.nonos_log.read_text(encoding="utf-8", errors="replace"))
@@ -42,8 +45,8 @@ def main(argv=None):
     if unfinished:
         print(f"nonos_libc_compare: Linux tests without a verdict: {', '.join(unfinished)}", file=sys.stderr)
         return 1
-    if a.suite in ("libc-test", "libcxx-test"):
-        reference = "Linux libc++" if a.suite == "libcxx-test" else "Linux libc-test"
+    if a.suite in REFERENCE:
+        reference = REFERENCE[a.suite]
         if summary is None:
             print(f"nonos_libc_compare: {reference} reference has no final summary", file=sys.stderr)
             return 1

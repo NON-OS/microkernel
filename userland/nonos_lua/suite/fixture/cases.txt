@@ -1,0 +1,11 @@
+# The cases of check.sh: each verdict of the runner once, and each thing
+# driver.lua holds a file to.
+skip left.lua a file the list leaves out
+run passes.lua plain -
+run fails.lua dump -
+run wrong.lua strip 5
+run debugs.lua plain -
+run shallow.lua dump deep
+run ends.lua plain -
+run after.lua dump 7
+run stripped.lua strip -
