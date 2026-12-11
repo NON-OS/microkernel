@@ -47,29 +47,33 @@ pub fn populate(dtb_ptr: u64, info: &mut BootInfo) -> Outcome {
     let Some(blob) = ram::<u8>(dtb_ptr) else {
         return Outcome::Broken(b"the device tree lies past the direct map");
     };
-    // SAFETY: x0 is the physical address the loader left the blob at, zero
-    // was turned away above, and `ram` reaches it. A pointer to nothing
-    // takes an external abort, which the vectors already installed report.
-    let fdt = match unsafe { Fdt::from_ptr(blob) } {
-        Ok(f) => f,
-        Err(e) => return Outcome::Broken(describe(e)),
+    // The parser borrows the blob; it ends with this block, before the
+    // seed is erased from the blob below.
+    let (steps, seed) = {
+        // SAFETY: x0 is the physical address the loader left the blob at, zero
+        // was turned away above, and `ram` reaches it. A pointer to nothing
+        // takes an external abort, which the vectors already installed report.
+        let fdt = match unsafe { Fdt::from_ptr(blob) } {
+            Ok(f) => f,
+            Err(e) => return Outcome::Broken(describe(e)),
+        };
+        info.dtb_base = dtb_ptr;
+        info.dtb_size = fdt.header.totalsize as u64;
+        announce::model(&fdt);
+        let steps = acpi::populate(&fdt)
+            .and_then(|()| memory::populate(&fdt, info))
+            .and_then(|()| devices::populate(&fdt, info))
+            .and_then(|()| platform::populate(&fdt))
+            .and_then(|()| psci::populate(&fdt))
+            .and_then(|()| processors::populate(&fdt, info))
+            .and_then(|()| idle::populate(&fdt))
+            .and_then(|()| reserved::populate(&fdt, info))
+            .and_then(|()| reserved_dma::populate(&fdt));
+        let seed = entropy::keep(&fdt, blob as u64);
+        (steps, seed)
     };
-    info.dtb_base = dtb_ptr;
-    info.dtb_size = fdt.header.totalsize as u64;
-    announce::model(&fdt);
-    let steps = acpi::populate(&fdt)
-        .and_then(|()| memory::populate(&fdt, info))
-        .and_then(|()| devices::populate(&fdt, info))
-        .and_then(|()| platform::populate(&fdt))
-        .and_then(|()| psci::populate(&fdt))
-        .and_then(|()| processors::populate(&fdt, info))
-        .and_then(|()| idle::populate(&fdt))
-        .and_then(|()| reserved::populate(&fdt, info))
-        .and_then(|()| reserved_dma::populate(&fdt));
-    let seed = entropy::keep(&fdt, blob as u64);
-    drop(fdt);
     if let Some(at) = seed {
-        // SAFETY: the parser dropped above, `at` from this blob.
+        // SAFETY: the block of the parser ended above, `at` from this blob.
         unsafe { entropy::erase(blob, at) };
     }
     match steps {
