@@ -16,10 +16,12 @@
 
 //! Worktrees: a tree files and its hash, and what changed between two.
 
+mod clear;
 mod diff;
 mod lines;
 mod snapshot;
 
+pub use clear::clear;
 pub use diff::{changes, diff_hash, Change};
 pub use lines::{counts, unified};
 pub use snapshot::Tree;

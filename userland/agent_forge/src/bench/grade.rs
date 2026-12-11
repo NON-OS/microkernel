@@ -29,7 +29,7 @@ use agent_graph::{parse, Unit};
 
 use crate::check::run_tests;
 use crate::jail::Boxed;
-use crate::tree::Tree;
+use crate::tree::{clear, Tree};
 
 /// How many of the sealed tests pass on the package in `run`, and how many
 /// there are. A run with no package passes none.
@@ -48,7 +48,7 @@ pub fn grade(
     });
     let (wt, stage) = (run.join("grade/tree"), run.join("grade/box"));
     // A grade from an earlier pass is replaced whole.
-    let _ = fs::remove_dir_all(run.join("grade"));
+    clear(&run.join("grade")).map_err(|e| e.to_string())?;
     tree.write(&wt).map_err(|e| e.to_string())?;
     fs::create_dir_all(&stage).map_err(|e| e.to_string())?;
     let paths: Vec<String> = seals.iter().map(|(p, _)| p.clone()).collect();

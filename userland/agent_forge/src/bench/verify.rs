@@ -23,7 +23,7 @@ use std::path::{Path, PathBuf};
 
 use crate::check::run_tests;
 use crate::jail::Boxed;
-use crate::tree::Tree;
+use crate::tree::{clear, Tree};
 
 use super::suite::BenchProject;
 
@@ -45,7 +45,7 @@ pub fn verify(
     let run = |t: &Tree, name: &str| -> Result<Vec<bool>, String> {
         let (wt, stage) = (scratch.join(name).join("tree"), scratch.join(name).join("box"));
         // A check from an earlier pass is replaced whole.
-        let _ = fs::remove_dir_all(scratch.join(name));
+        clear(&scratch.join(name)).map_err(|e| e.to_string())?;
         t.write(&wt).map_err(|e| e.to_string())?;
         fs::create_dir_all(&stage).map_err(|e| e.to_string())?;
         let b = Boxed { stage: &stage, worktree: &wt, writes: &[], added: None, tools };

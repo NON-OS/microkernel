@@ -40,7 +40,7 @@ pub fn apply<E: Engine>(
     answer: &str,
 ) -> Result<Vec<String>, ForgeError> {
     let task = &w.graph.tasks[usize::from(i)];
-    let sealed: Vec<&[u8]> = w.sealed.iter().map(|(p, _)| p.as_bytes()).collect();
+    let sealed: Vec<Vec<u8>> = w.sealed.iter().map(|(p, _)| p.clone().into_bytes()).collect();
     let mut refused = Vec::new();
     for e in edits(answer) {
         let path = e.path.as_bytes();

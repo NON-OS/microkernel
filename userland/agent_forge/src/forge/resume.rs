@@ -36,7 +36,7 @@ use super::setup::{start, work};
 use crate::cli::seal_root_of;
 use crate::engine::Engine;
 use crate::purse::Keyring;
-use crate::tree::Tree;
+use crate::tree::{clear, Tree};
 
 /// Takes up the run of `order` in `dir`; a run that shipped stays shipped.
 pub fn resume_project<E: Engine>(
@@ -101,11 +101,4 @@ pub fn stage_green(dir: &Path, tree: &Tree) -> io::Result<()> {
 pub fn settle_green(dir: &Path) -> io::Result<()> {
     clear(&dir.join("green"))?;
     fs::rename(dir.join("green.new"), dir.join("green"))
-}
-
-fn clear(at: &Path) -> io::Result<()> {
-    match fs::remove_dir_all(at) {
-        Err(e) if e.kind() != io::ErrorKind::NotFound => Err(e),
-        _ => Ok(()),
-    }
 }

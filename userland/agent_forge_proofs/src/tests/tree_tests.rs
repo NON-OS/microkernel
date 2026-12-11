@@ -17,7 +17,9 @@
 //! The hash of a worktree is the tree hash of the ABI, a tree reads back as written,
 //! and a change has one diff hash however it came about.
 
-use agent_forge::tree::{changes, diff_hash, unified, Tree};
+use std::fs;
+
+use agent_forge::tree::{changes, clear, diff_hash, unified, Tree};
 use agent_graph::hash::{file, tree};
 
 use crate::scratch::Scratch;
@@ -59,4 +61,19 @@ fn a_reviewer_reads_a_line_diff() {
     let after = t(&[("src/a", "one\n2\nthree\n"), ("src/n", "new\n")]);
     let text = unified(&changes(&base, &after));
     assert_eq!(text, "--- a/src/a\n+++ b/src/a\n@@\n one\n-two\n+2\n three\n--- /dev/null\n+++ b/src/n\n@@\n+new\n");
+}
+
+#[test]
+fn a_folder_is_cleared_and_a_failure_to_clear_it_is_named() {
+    let s = Scratch::new("clear");
+    let gone = s.path().join("never-made");
+    assert!(clear(&gone).is_ok());
+    let made = s.path().join("made/deep");
+    fs::create_dir_all(&made).unwrap_or_else(|e| panic!("{e}"));
+    clear(&s.path().join("made")).unwrap_or_else(|e| panic!("{e}"));
+    assert!(!s.path().join("made").exists());
+    // A file where a folder is expected cannot be cleared as a folder.
+    let file = s.path().join("file");
+    fs::write(&file, "x").unwrap_or_else(|e| panic!("{e}"));
+    assert!(clear(&file).is_err());
 }

@@ -25,6 +25,7 @@ use super::base::read_base;
 use super::project::read_project;
 use crate::check::run_tests;
 use crate::jail::Boxed;
+use crate::tree::clear;
 
 pub fn check(
     project: &Path,
@@ -39,7 +40,7 @@ pub fn check(
     });
     let (wt, stage) = (scratch.join("tree"), scratch.join("box"));
     // A check from an earlier pass is replaced whole.
-    let _ = fs::remove_dir_all(scratch);
+    clear(scratch).map_err(|e| e.to_string())?;
     tree.write(&wt).map_err(|e| e.to_string())?;
     fs::create_dir_all(&stage).map_err(|e| e.to_string())?;
     let paths: Vec<String> = seals.iter().map(|(p, _)| p.clone()).collect();

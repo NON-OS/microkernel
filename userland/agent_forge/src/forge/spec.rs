@@ -32,7 +32,7 @@ use crate::check::run_tests;
 use crate::cli::seal_root_of;
 use crate::engine::{Ask, Engine};
 use crate::jail::{run, Boxed};
-use crate::tree::Tree;
+use crate::tree::{clear, Tree};
 
 /// Writes the project at `project` from `prompt`, and returns the sealed
 /// tests and their seal root for the owner to read.
@@ -81,7 +81,7 @@ fn judge(files: &[Edit], work: &Path, tools: &[PathBuf]) -> Result<(), String> {
     });
     let (wt, stage) = (work.join("check/tree"), work.join("check/box"));
     // A check from an earlier try is replaced whole.
-    let _ = fs::remove_dir_all(work.join("check"));
+    clear(&work.join("check")).map_err(|e| e.to_string())?;
     tree.write(&wt).map_err(|e| e.to_string())?;
     fs::create_dir_all(&stage).map_err(|e| e.to_string())?;
     let b = Boxed { stage: &stage, worktree: &wt, writes: &[], added: None, tools };

@@ -29,7 +29,7 @@ use crate::bench::{grade, projects, summary, tokens, BenchProject, Entry};
 use crate::engine::Engines;
 use crate::forge::{resume_project, run_project, Config, Order};
 use crate::purse::HostKeyring;
-use crate::tree::Tree;
+use crate::tree::{clear, Tree};
 
 pub fn bench(a: &Args, suite: &Path, runs: &Path) -> Result<String, String> {
     let approver = agent_graph::hash::unhex(a.need("approver")?.as_bytes())
@@ -88,7 +88,7 @@ fn one(
     // is replaced whole.
     let resume = resume && dir.join("log.ntge").exists();
     if !resume {
-        let _ = fs::remove_dir_all(dir);
+        clear(dir).map_err(|e| e.to_string())?;
     }
     let since = Instant::now();
     let order = Order {
