@@ -14,11 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The install gate against the answers of the chain: listingOf and orderOf
-//! as the devnet returned them after a paid install (fixtures/
-//! devnet_work_reads.txt, written by nox/package/contracts/tools/work_reads.sh
-//! after tools/devnet.sh and tools/paid_install.sh, on an anvil fork of
-//! mainnet with the live NOX). Nothing here was typed by hand but the values
-//! PaidInstallDevnet.s.sol listed and bought with.
+//! as a local anvil fork of mainnet returned them after a paid install
+//! (fixtures/devnet_work_reads.txt), recorded against the Solidity reference
+//! in nox/package/contracts. That reference is never deployed, and the
+//! devnet scripts that produced the fixture are no longer in the tree; the
+//! deployable set is planned by nox/vyper/tools/deploy_plan.py. Nothing here
+//! was typed by hand but the values the recorded run listed and bought with.
 
 use nonos_marketplace_abi::{work_verdict, MarketplaceEntry as E, Ownership, SettleMode};
 use nonos_marketplace_abi::{WorkListing, WorkOrder, WorkVerdict, ORDER_PAID, WORK_PAID};
@@ -27,9 +28,9 @@ use super::fixtures::sold;
 
 const READS: &str = include_str!("fixtures/devnet_work_reads.txt");
 const NOW: u64 = 1_800_000_000;
-/// The PRICE of PaidInstallDevnet, 25 NOX.
+/// The price of the recorded listing, 25 NOX.
 const PRICE: u128 = 25_000_000_000_000_000_000;
-/// keccak256("install"), the unit PaidInstallDevnet listed under.
+/// keccak256("install"), the unit the recorded listing used.
 const UNIT: &str = "a664b566d5222344936e9116a24fc8f22ccb3fe87041e4fcddb461709eb5c6f3";
 /// The second local account, the listing owner and payout.
 const PAYOUT: &str = "70997970c51812dc3a010c7d01b50e0d17dc79c8";

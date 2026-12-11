@@ -131,8 +131,7 @@ Each test is under `test/`; `forge test --match-test <name>` runs it, and
   `test_aSealGoesOnceToTheDrawnPanelFromThePoster`,
   `test_anUnsealedPanelPaysTheRevealedClaimants`,
   `test_aSealTheJuryCannotOpenPaysTheRevealedClaimants`,
-  `test_anAppealPanelIsSealedLikeTheFirst`,
-  `test_aSealedBountyIsPaidWholeOnTheLiveToken`.
+  `test_anAppealPanelIsSealedLikeTheFirst`.
 - Left: a juror can leak the tests it was sealed. A settlement bounty
   key is public once its vault opens.
 

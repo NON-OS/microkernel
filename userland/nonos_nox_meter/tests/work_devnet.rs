@@ -18,8 +18,9 @@
 //! approve, open and settle calldata the meter sends for one channel on the
 //! local devnet (chain 31337), with the voucher signed by the keyring
 //! signer and v biased by 27 as op 30 returns it. It holds them equal to
-//! tests/fixtures/meter_devnet.txt, which nox/package/contracts fork suite
-//! replays verbatim against the deployed contracts (ForkMeter.t.sol).
+//! tests/fixtures/meter_devnet.txt, the calldata a mainnet fork run of the
+//! Solidity reference in nox/package/contracts once replayed verbatim. That
+//! reference is never deployed and its fork suite is no longer in the tree.
 
 mod host;
 

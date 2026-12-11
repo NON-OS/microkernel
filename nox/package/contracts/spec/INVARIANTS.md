@@ -18,19 +18,19 @@ which call the external functions at random and move time.
 | I6 Fee change | `feeBps` and the parameters of the bond change only by a call from the timelock | `testFuzz_onlyTheTimelockChangesTheFee`, `invariant_theFeeNeverMovesWithoutTheTimelock`, `invariant_bondParametersNeverMoveWithoutTheTimelock`, `test_onlyTheTimelockSetsTheSettlementsFees`, `test_theGuardianCannotChangeParametersOrTakeFunds` |
 | I7 Pool exhaustion | per epoch and pool, the sum claimed is at most the pot, and no account claims twice | `testFuzz_aPoolPaysAtMostItsPotInAnyClaimOrder`, `test_creatorsShareTheirPoolByFeesPaidOnceTheEpochEnds`, `test_washBuyingRecoversAtMostAFifthOfTheFee` |
 | I8 Lock bound | for every machine, `locked <= bond` | `invariant_bondSolvencyAndLocks`, `invariant_bondSolventUnderForfeits`, `invariant_bondSolventUnderSlashesAndForfeits`, `test_locksNeedFreeBondAnActiveMachineAndALocker` |
-| I9 Exit | no withdrawal before `exitAt` or while `locked > 0`; `exitAt` is the request time plus 21 days | `test_lockedBondCannotLeave`, `test_exitWaitsTwentyOneDaysThenPaysTheOwner`, `test_aBondLeavesTwentyOneDaysAfterExit` |
+| I9 Exit | no withdrawal before `exitAt` or while `locked > 0`; `exitAt` is the request time plus 21 days | `test_lockedBondCannotLeave`, `test_exitWaitsTwentyOneDaysThenPaysTheOwner` |
 | I10 Slash once | a machine is slashed at most once; afterwards its bond, weight and locks are zero and its EK cannot register again | `test_aMachineIsSlashedOnceAndItsTpmNeverReturns`, `test_slashVoidsLocksAndLaterUnlocksAreHarmless` |
 | I11 Draw weight | the total of the draw tree equals the bond of Active machines less their warming bond, and every prefix sum agrees with a naive recomputation | `invariant_bondSolvencyAndLocks`, `check_findReturnsTheSlotHoldingTheTarget`, `testFuzz_findAndPrefixMatchNaive` |
 | I12 One TPM | no two machines share an EK hash | `test_oneTpmIsOneMachine` |
 | I13 Monotone settle | `settled` never decreases or exceeds `deposited`; neither changes after `close` | `invariant_channelsNeverOverSettle`, `test_settlePaysTheDifferenceAndSkipsStaleVouchers` |
-| I14 Voucher authority | the signature of only the payer moves `settled` | `test_refusesAVoucherAboveTheDepositOrNotByThePayer`, `test_payPerUseThroughTheMetersVoucher` |
+| I14 Voucher authority | only a signature by the payer moves `settled` | `test_refusesAVoucherAboveTheDepositOrNotByThePayer` |
 | I15 Five distinct jurors | a panel is five distinct, non-excluded machines, each with its seat locked until its seats are settled | `testFuzz_aPanelIsFiveDistinctLockedJurorsNotTheSeller`, `test_theSellerNeverSitsOnItsOwnJury` |
 | I16 Verdict determinism | the outcome is a function of the revealed votes, and a reveal equals its commit | `testFuzz_theVerdictIsTheMajorityAndRepeats`, `test_tooFewRevealsRedrawsOnceThenFailsAndRefunds` |
 | I17 Guardian powerlessness | no guardian call changes a balance, credit, bond or lock; a pause never blocks `withdrawCredit`, `withdrawBond`, `settle`, `close`, `confirm`, `collect`, `lapseBounty`, `resolve` or `claimPool` | `test_theGuardianMovesNothing`, `test_pauseStopsInflowsButNeverExits` |
 | I18 Caps | no inflow raises the bond `totalBonded` or the settlement `held` above the cap in force; the jury, registry and proof bounty have no cap | `test_heldFundsNeverPassTheCap`, `test_refusesASmallBondAndOneOverTheCap` |
 | I19 Warm-up | bond registered or topped up less than `WARMUP` ago has no draw weight; draw weight plus warming equals active bond | `invariant_warmingBondIsNeverDrawn`, `invariant_bondSolvencyAndLocks`, `test_newBondWeighsInTheDrawOnlyAfterItsWarmUp`, `test_anExitTakesOutWarmAndWarmingBondAlike`, `test_registersAMachineFromItsQuote` |
 | I20 Kept seats | when a panel is final, or fails for want of reveals, each juror that did not reveal the final outcome loses `min(seat, free bond)` to those that did; total bond falls by exactly what is taken, and every seat is released | `test_theMinorityForfeitsItsSeatsToTheMajority`, `test_tooFewRevealsChargesTheSilentAndRedraws`, `test_aReversalRefundsTheAppellantAndChargesTheFirstMajority`, `test_aForfeitTakesWarmingBondFirst`, `test_aSlashedJurorGivesNothing`, `testFuzz_anAppealEndsFinalSolventAndUnlocked` |
-| I21 Appeal custody | the NOX of the jury equals its held deposits plus its credit; a verdict reaches its client exactly once, when final | `invariant_juryHoldsItsDepositsAndCredit`, `invariant_juryHoldsItsDepositsAndCreditUnderAppeals`, `testFuzz_anAppealEndsFinalSolventAndUnlocked`, `test_theClientHearsTheVerdictOnlyAfterTheWindow`, `test_anAppealReversesAVerdictOnTheLiveToken` |
+| I21 Appeal custody | the NOX the jury holds equals its held deposits plus its credit; a verdict reaches its client exactly once, when final | `invariant_juryHoldsItsDepositsAndCredit`, `invariant_juryHoldsItsDepositsAndCreditUnderAppeals`, `testFuzz_anAppealEndsFinalSolventAndUnlocked`, `test_theClientHearsTheVerdictOnlyAfterTheWindow` |
 
 halmos also proves that the quote parser refuses any other magic
 (`check_quoteRefusesAnyOtherMagic`) and that equivocation is exactly one
@@ -87,7 +87,7 @@ slot with two bodies (`check_equivocationIsExactlyOneSlotTwoBodies`).
 
 | Command | Result |
 |---|---|
-| `forge test --no-match-path 'test/fork/*'` | 229 tests in 60 suites pass, including the 16 invariant tests |
+| `forge test` | 224 tests in 58 suites pass, including the 16 invariant tests |
 | `halmos --match-contract SymbolicTest --loop 24 --solver-timeout-assertion 0` | 4 properties pass |
 | `halmos --match-contract FeeCapProof --solver bitwuzla --solver-timeout-assertion 0` | `check_theFeeIsAtMostATenthUnderTheCap` passes for every 64-bit amount |
 | `python3 tools/fee_cap_proof.py` | unsat at 1000 bps; at 1001 bps z3 finds a counterexample |
@@ -97,11 +97,3 @@ Fuzz tests run 1000 runs; each invariant test runs 256 runs of depth 64
 (`foundry.toml`). The results above are from forge 1.8.6, halmos 0.3.3
 (with `FOUNDRY_LINT_LINT_ON_BUILD=false`, see the contracts README) and z3
 4.12.6.
-
-The fork suite, `NOX_FORK_RPC=<mainnet archive rpc> forge test
---match-path 'test/fork/*'`, forks Ethereum mainnet at block 26,550,773
-(`test/fork/ForkFixture.sol`), before the token current implementation
-took effect at block 26,574,147. It runs against the implementation in
-place at that block, and its tests call `setExemptions`, `setFees` and
-`setBlacklist`, which the current implementation does not have
-(`cast selectors $(cast code 0x961df76e76c4455fb7580A5E0330F03e4C07d409)`).

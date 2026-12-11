@@ -4,6 +4,15 @@ This page covers deployment and the release check. The repository never
 sends a transaction: the tools print unsigned transactions, and the
 deployer sends them.
 
+The Vyper set in `nox/vyper/src` is the only deployable set, and
+`tools/deploy_plan.py` (with `tools/shield_plan.py` for the shielded
+pool) is the only deploy path. The Solidity contracts in
+`nox/package/contracts` are a test reference for the differential fuzz in
+`tests/`, are never deployed, and have no deploy script; their timelock
+and guardian roles exist only in that reference.
+`nonos-ci/check-deploy-set.sh` fails if a deploy script names that
+reference.
+
 ## Deploying the set
 
 `tools/deploy_plan.py` plans the twelve contracts of the set on an
@@ -110,7 +119,8 @@ with the result recorded in `release-check.md`.
 ## Continuous integration
 
 `.github/workflows/nox-vyper.yml` installs the compiler from
-`compiler.lock`, builds the Solidity reference, checks the symbolic
+`compiler.lock`, builds the Solidity reference for the differential
+tests (`forge build --no-lint`), checks the symbolic
 the bytecode of suite (`tools/gen_bytecode.py --check`), runs
 `tools/run_halmos.sh`, both checkers and `tools/run_tests.sh` with
 `NOX_REQUIRE_REFERENCE=1`, and fails on any skip other than the node-gated

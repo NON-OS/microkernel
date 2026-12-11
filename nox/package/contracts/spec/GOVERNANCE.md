@@ -1,6 +1,8 @@
 # Governance
 
 Who can change what in the reference contracts, as the code allows it.
+These contracts are a test reference and are never deployed (see The
+timelock, below).
 The roles are in `src/common/Guarded.sol`; each guarded contract checks
 `msg.sender` against two immutable addresses, `timelock` and `guardian`.
 
@@ -45,14 +47,15 @@ or shorten an exit (I6, I17). What the roles can do indirectly:
 ## The timelock
 
 The contracts trust whatever address they are given as `timelock`; its
-delay is a property of that contract, not of these. `script/Deploy.s.sol`
-refuses to deploy unless the timelock is an OpenZeppelin
-`TimelockController` with `getMinDelay()` of at least 7 days, the
-configured Safe is a proposer and either the Safe or everyone is an
-executor, and the deploying address holds none of its roles; it refuses a
-guardian equal to the timelock or the deployer ([DEPLOY.md](DEPLOY.md)).
-These checks hold only at deployment: a TimelockController can change its
-own delay through a proposal.
+delay is a property of that contract, not of these, and nothing in this
+reference checks it. Tests construct the contracts with test addresses
+in both roles.
+
+This reference set is never deployed. It exists as the reference
+implementation for the differential fuzz in `nox/vyper/tests`. The only
+deployable set is the Vyper set in `nox/vyper`, deployed by
+`nox/vyper/tools/deploy_plan.py`, which has no owner, admin, timelock,
+guardian or pause.
 
 ## The token
 

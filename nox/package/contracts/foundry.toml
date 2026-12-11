@@ -12,7 +12,6 @@ bytecode_hash = "none"
 # The storage layout is kept in every artifact, for tools/export.py.
 extra_output = ["storageLayout"]
 fs_permissions = [
-    { access = "read", path = "../../../userland/nonos_nox_meter/tests/fixtures" },
     { access = "read", path = "../../../userland/nonos_nox_work/tests/fixtures" },
     { access = "read-write", path = "../../../userland/settle_proto/tests/fixtures" },
 ]
@@ -33,9 +32,6 @@ runs = 1000
 runs = 256
 depth = 64
 fail_on_revert = false
-
-[rpc_endpoints]
-mainnet = "${NOX_FORK_RPC}"
 
 [fmt]
 line_length = 100

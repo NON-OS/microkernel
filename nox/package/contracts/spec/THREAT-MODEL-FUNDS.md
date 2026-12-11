@@ -9,8 +9,7 @@ Attacks X10 to X15 on the funds the contracts hold. Assets and attackers (A1 to 
 - Tests: `test_aDigestTakesAtMostNineAttesters`,
   `test_aDigestCountsWithThreeAttestersOnceEveryWindowPassed`,
   `test_aRefutedDigestSlashesEveryAttesterAndRefundsTheStake`,
-  `invariant_aRefutedDigestLeavesNoAttesterBonded`,
-  `test_aRefutedDigestPaysTheChallengerOnTheLiveToken`.
+  `invariant_aRefutedDigestLeavesNoAttesterBonded`.
 - Left: if no one challenges within the window, the digest counts.
 
 ## X11 Reentrancy (A1)
@@ -35,8 +34,6 @@ Attacks X10 to X15 on the funds the contracts hold. Assets and attackers (A1 to 
 - Tests: `check_feePartsSumExactlyToTheFee`,
   `testFuzz_feePartsSumAndStayUnderTheCap`,
   `test_aPullThatArrivesShortIsRefused`,
-  `test_aTransferFeeIsRefusedUntilTheContractIsExempt`,
-  `test_theTokenRefusesZeroAndAFreeSaleSendsNone`,
   `test_aChannelOfZeroIsRefused`, `test_aTopUpOfZeroIsRefused`,
   `test_aBondTopUpOfZeroIsRefused`, `test_aBountyOfZeroIsRefused`,
   `test_theFlowItselfMovesNoZero`.
@@ -49,9 +46,7 @@ Attacks X10 to X15 on the funds the contracts hold. Assets and attackers (A1 to 
   timed exit (lapse, close, collect, refund, withdraw); loops are bounded
   by 8 claims, 5 jurors, 64 draw tries, 9 exclusions at open, 9 attesters
   and a draw tree of depth 20.
-- Tests: `test_aBlacklistedPayoutBlocksOnlyItself`,
-  `test_creditOfABlacklistedAccountLeavesToAnotherAddress`,
-  `test_closeReturnsTheRestAfterExpiryAndGrace`,
+- Tests: `test_closeReturnsTheRestAfterExpiryAndGrace`,
   `test_anUnopenedVaultLapsesToTheClaimants`,
   `test_atMostEightClaimsAndNoneAfterTheDeadline`,
   `test_attack_anOverlongExclusionIsRefused`,
@@ -74,9 +69,10 @@ Attacks X10 to X15 on the funds the contracts hold. Assets and attackers (A1 to 
   `test_theGuardianPausesNewWorkButNeverALockRelease`,
   `test_theFeeNeverExceedsTenPercent`,
   `test_pauseStopsRegistrationOnlyTheTimelockLiftsIt`.
-- Left: the delay lives in the timelock contract, not here; the deploy
-  script checks it only at deployment. An accepted bad enrolment root
-  admits fake machines.
+- Left: the delay lives in the timelock contract, not here, and nothing
+  in this reference checks it. An accepted bad enrolment root admits fake
+  machines. This reference is never deployed; the deployable Vyper set in
+  `nox/vyper` has no timelock, guardian or pause.
 
 ## X15 Token-level action (A6)
 - At implementation `0x961df76e76c4455fb7580A5E0330F03e4C07d409`, active
@@ -84,7 +80,3 @@ Attacks X10 to X15 on the funds the contracts hold. Assets and attackers (A1 to 
   function, and its Safe can only lower the 0% buy and 3% sell tax on the
   listed pair. A tax on a transfer into one of these contracts would make
   that call revert (`FeeCharged`) rather than under-record it (X12).
-- The fork tests that blacklist an address through the Safe
-  (`test_theSafeCanFreezeTheSettlementAndNothingHereStopsIt`,
-  `test_aBlacklistedPayoutBlocksOnlyItself`) run at block 26,550,773,
-  before that implementation ([INVARIANTS.md](INVARIANTS.md)).

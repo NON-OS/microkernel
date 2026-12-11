@@ -143,7 +143,8 @@ are refused, and a further kind is a new deployment. Deployed last by
 
 Fixed at deployment: bond, jury, treasury, jury fee. The Vyper port has no
 timelock, guardian, pause or `setJuryFee` of the Solidity reference
-(`nox/package/contracts/src/NoxProofBounty.sol`); its money is
+(`nox/package/contracts/src/NoxProofBounty.sol`, a test reference for the
+differential fuzz that is never deployed); its money is
 `formal/Formal/Nox/Bounty*.lean` (P8, P14 and P15 of `PROOF-BOUNTY.md`,
 every closing paying exactly reward and fee, a default paying only
 claimants, jurors and the treasury), and

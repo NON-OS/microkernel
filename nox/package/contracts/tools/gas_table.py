@@ -9,12 +9,10 @@ makes into another (the onVerdict of the jury, the lock of the settlement) is pa
 of the gas of its caller, so a function only ever reached that way shows no
 direct test call; that is not the same as untested.
 
-The unit, fuzz and invariant suites run against MockNox; the fork suite,
-when NOX_FORK_RPC is set, against the live NOX bytecode, whose transfers
-cost more. A function no test calls directly is listed as such, never left out.
+The unit, fuzz and invariant suites run against MockNox. A function no
+test calls directly is listed as such, never left out.
 """
 import json
-import os
 import pathlib
 import platform
 import subprocess
@@ -23,8 +21,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CONTRACTS = ["NoxMachineBond", "NoxWorkSettlement", "NoxJury",
              "NoxReleaseRegistry", "NoxProofBounty"]
-LOCAL = ["forge", "test", "--no-match-path", "test/fork/*", "--gas-report", "--json"]
-FORK = ["forge", "test", "--match-path", "test/fork/*", "--gas-report", "--json"]
+LOCAL = ["forge", "test", "--gas-report", "--json"]
 
 
 def report(cmd):
@@ -34,8 +31,8 @@ def report(cmd):
 
 
 def sizes():
-    out = subprocess.run(["forge", "build", "--sizes", "--json", "--skip", "test", "--skip",
-                          "script"], cwd=ROOT, check=True, capture_output=True, text=True).stdout
+    out = subprocess.run(["forge", "build", "--sizes", "--json", "--skip", "test"],
+                         cwd=ROOT, check=True, capture_output=True, text=True).stdout
     return json.loads(out[out.index("{"):])
 
 
@@ -70,32 +67,28 @@ def cell(row, key):
     return f"{row[key]:,}" if row else "n/a"
 
 
-def table(name, local, fork, size):
+def table(name, local, size):
     lines = [f"## {name}", ""]
     dep = local[name]["deployment"]
     lines += [f"Deployment: {dep['gas']:,} gas. Runtime code {size['runtime_size']:,} bytes,"
               f" {size['runtime_margin']:,} under the EIP-170 limit of 24,576.", ""]
-    lines += ["| function | kind | calls | min | median | max | fork median |",
-              "|---|---|---:|---:|---:|---:|---:|"]
+    lines += ["| function | kind | calls | min | median | max |",
+              "|---|---|---:|---:|---:|---:|"]
     uncalled = {"write": 0, "view": 0}
     for sig, view in sorted(functions(name)):
         row = local[name]["functions"].get(sig)
-        frow = fork.get(name, {}).get("functions", {}).get(sig) if fork else None
         kind = "view" if view else "write"
-        if row is None and frow is None:
+        if row is None:
             uncalled[kind] += 1
-            lines.append(f"| `{sig}` | {kind} | 0 | no direct test call | | | |")
+            lines.append(f"| `{sig}` | {kind} | 0 | no direct test call | | |")
             continue
-        calls = (row or {}).get("calls", 0)
-        lines.append(f"| `{sig}` | {kind} | {calls:,} | "
-                     f"{cell(row, 'min')} | {cell(row, 'median')} | {cell(row, 'max')} | "
-                     f"{cell(frow, 'median')} |")
+        lines.append(f"| `{sig}` | {kind} | {row.get('calls', 0):,} | "
+                     f"{cell(row, 'min')} | {cell(row, 'median')} | {cell(row, 'max')} |")
     return lines + [""], uncalled
 
 
 def main() -> int:
     local = report(LOCAL)
-    fork = report(FORK) if os.environ.get("NOX_FORK_RPC") else {}
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT,
                             check=True, capture_output=True, text=True).stdout.strip()
     dirty = subprocess.run(["git", "status", "--porcelain", "src"], cwd=ROOT, check=True,
@@ -107,7 +100,7 @@ def main() -> int:
     body, uncalled = [], {"write": 0, "view": 0}
     size = sizes()
     for name in CONTRACTS:
-        lines, n = table(name, local, fork, size[name])
+        lines, n = table(name, local, size[name])
         body += lines
         for k in n:
             uncalled[k] += n[k]
@@ -118,10 +111,7 @@ def main() -> int:
         f"commit {commit} on {machine()}, with {forge}, solc 0.8.31",
         "(via-IR, 200 optimizer runs, osaka). Columns min, median and max come from",
         f"`{' '.join(LOCAL)}`: every call the unit, fuzz and invariant",
-        "suites make, against MockNox. The fork median comes from",
-        f"`NOX_FORK_RPC=https://rpc.flashbots.net {' '.join(FORK)}`, against the",
-        "live NOX V3_1 bytecode at block 26550773, where a fee-exempt transfer",
-        "costs more than MockNox's; a dash means the fork suite does not call it.",
+        "suites make, against MockNox.",
         "Gas varies with state (a first write costs more than a later one), so",
         "the spread between min and max is real, not noise.",
         "",

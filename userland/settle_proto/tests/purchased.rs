@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! PURCHASED: the Purchased event of the settlement, read strictly from the log
-//! the buy of the devnet really emitted (nox/package/contracts/tools/paid_install.sh).
+//! PURCHASED: the settlement Purchased event, read strictly from the log a
+//! devnet buy against the Solidity reference in nox/package/contracts really
+//! emitted. The devnet scripts that recorded it are no longer in the tree.
 
 use nonos_settle_proto::{callers, Purchased, OP_PURCHASED, PURCHASED, PURCHASED_TOPIC};
 use sha3::{Digest, Keccak256};

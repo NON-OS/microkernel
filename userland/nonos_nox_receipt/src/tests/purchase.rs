@@ -14,15 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A paid install proved from the receipt a chain really returned: the buy
-//! on the devnet (nox/package/contracts/tools/paid_install.sh, an anvil fork
-//! of mainnet with the live NOX), saved verbatim as
-//! fixtures/devnet_buy.json.
+//! A paid install proved from the receipt a chain really returned: a buy
+//! on a local anvil fork of mainnet against the Solidity reference in
+//! nox/package/contracts, saved verbatim as fixtures/devnet_buy.json. That
+//! reference is never deployed, and the devnet scripts that produced the
+//! receipt are no longer in the tree.
 
 use crate::{verify_payment, verify_purchase, Purchase, ReceiptError};
 
 const RECEIPT: &str = include_str!("fixtures/devnet_buy.json");
-/// NoxWorkSettlement where tools/devnet.sh always deploys it.
+/// NoxWorkSettlement at the address of the recorded devnet run.
 const SETTLEMENT: [u8; 20] = [
     0xe7, 0xf1, 0x72, 0x5e, 0x77, 0x34, 0xce, 0x28, 0x8f, 0x83, 0x67, 0xe1, 0xbb, 0x14, 0x3e, 0x90,
     0xbb, 0x3f, 0x05, 0x12,

@@ -26,8 +26,11 @@ yet. The wallet and NOX are described in
 15 host tests in `src/tests/` and three Kani harnesses in
 `src/kani_proofs.rs`. Four tests check purchases against
 `src/tests/fixtures/devnet_buy.json`. That is the receipt a local anvil
-fork of mainnet returned for the buy in
-`nox/package/contracts/tools/paid_install.sh`, saved verbatim.
+fork of mainnet returned for a buy against the Solidity reference in
+`nox/package/contracts`, saved verbatim. That reference is never deployed,
+and the devnet scripts that produced the receipt are no longer in the
+tree; the deployable Vyper set is planned by
+`nox/vyper/tools/deploy_plan.py`.
 
 ```sh
 cd userland/nonos_nox_receipt

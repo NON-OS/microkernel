@@ -6,6 +6,12 @@ an assumption rather than code, the page says so. Behaviour is specified
 in `specification.md`; what a transaction makes public is in
 `submitters.md`.
 
+The Solidity contracts in `nox/package/contracts`, with their timelock
+and guardian roles, are outside this model: they are a test reference for
+the differential fuzz in `tests/` and are never deployed. No deploy path
+in the repository names them (`nonos-ci/check-deploy-set.sh`); the only
+deploy path is `tools/deploy_plan.py` and `tools/shield_plan.py`.
+
 ## Trust assumptions
 
 | Assumption | Why the set needs it | What bounds it |

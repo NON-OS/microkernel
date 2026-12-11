@@ -15,10 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The local test chain (P5, development images only): an anvil fork of
-//! mainnet at block 26,550,773, run as chain 31337 by
-//! nox/package/contracts/tools/devnet.sh. NOX is the forked live V3_1 token. The
-//! work contracts are the first three deployments of the first local account, so
-//! the same script always puts them here: the bond in the PublisherBond slot,
+//! mainnet at block 26,550,773, run as chain 31337. NOX is the forked V3_1
+//! token. The addresses are those of the Solidity reference in
+//! nox/package/contracts as a devnet script, no longer in the tree, placed
+//! it; that reference is never deployed on a real chain, and the deployable
+//! Vyper set is planned by nox/vyper/tools/deploy_plan.py. The work
+//! contracts are the first three deployments of the first local account:
+//! the bond in the PublisherBond slot,
 //! the settlement in the Settlement slot, the jury in its own
 //! (abi/NOX_WORK_V1.md section 1), then the release registry and the proof
 //! bounty, the two clients of the jury (abi/NOX_WORK_V1_2.md). Version 1 keeps listings in the

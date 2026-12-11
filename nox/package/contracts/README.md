@@ -1,19 +1,23 @@
 # NØNOS work contracts: Solidity reference
 
-The Solidity reference implementation of the NØNOS work contracts: how
-NØNOS machines pay each other for what they build and check, and how a
-machine puts NOX behind what it signs. The Vyper set in `nox/vyper/src` is
-the version intended for deployment; its differential tests
-(`nox/vyper/tests/test_differential.py`, `test_differential_jury.py`,
-`test_registry.py`, `test_bond_tpm.py`) deploy the forge artifacts built
-here and compare behaviour call by call. The two sets differ by design
-where `nox/vyper/README.md` says so, for example in the fee split and in
-having no timelock or guardian.
+These Solidity contracts are a test reference for the differential fuzz
+against the Vyper set, and they are never deployed. They implement the
+NØNOS work contracts: how NØNOS machines pay each other for what they
+build and check, and how a machine puts NOX behind what it signs.
 
-Neither set is deployed on any network, and neither has been audited. Both
-use $NOX, the existing ERC-20 at
-`0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA`, through constructor
-immutables.
+The only deployable set is the Vyper set in `nox/vyper`, deployed by
+`nox/vyper/tools/deploy_plan.py`. That set has no owner, admin, timelock
+or guardian. The differential tests in `nox/vyper/tests`
+(`test_differential.py`, `test_differential_bounty.py`,
+`test_differential_jury.py`, `test_registry.py`, `test_bond_tpm.py`, with
+`reference.py` and `bounty_kit.py`) load the forge artifacts built here
+into an in-process EVM and compare behaviour call by call. The two sets
+differ by design where `nox/vyper/README.md` says so, for example in the
+fee split and in the timelock and guardian roles this reference keeps.
+
+There is no deploy script here. The reference contracts take $NOX, the
+existing ERC-20 at `0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA`, as a
+constructor immutable; the tests construct them against mock tokens.
 
 ## Contracts
 
@@ -38,8 +42,7 @@ immutables.
 | [THREAT-MODEL.md](spec/THREAT-MODEL.md) | attackers, attacks X1 to X15, their tests and what is left |
 | [ECONOMICS.md](spec/ECONOMICS.md) | where NOX is held, the fee, the share of the treasury, capture odds |
 | [GAS.md](spec/GAS.md) | gas of every external function and code sizes, generated |
-| [GOVERNANCE.md](spec/GOVERNANCE.md) | the timelock and guardian powers |
-| [DEPLOY.md](spec/DEPLOY.md) | the deploy script, its refusals, the devnet |
+| [GOVERNANCE.md](spec/GOVERNANCE.md) | the powers of the timelock and guardian roles in this reference |
 | [INSTALL-GATE.md](spec/INSTALL-GATE.md) | how the OS installs an entry sold through a listing |
 | [LEGAL-QUESTIONS.md](spec/LEGAL-QUESTIONS.md) | legal questions the code raises, and the facts they depend on |
 
@@ -61,14 +64,10 @@ The generated ABI and storage layout of each contract are in
 - `test/attack`: one or more tests per attack in THREAT-MODEL.
 - `test/invariant`: stateful fuzzing through handlers.
 - `test/symbolic`: halmos properties.
-- `test/deploy`, `test/fork`: the deploy script, and flows on a mainnet
-  fork.
 - `test/helpers`: quote builder, mock tokens, fixtures, signers, a jury
   driver.
-- `script/`: `Deploy.s.sol` and its checks; `DeployDevnet.s.sol` and
-  `PaidInstallDevnet.s.sol` for the local devnet.
-- `tools/`: the checks below, `gas_table.py` (writes GAS.md),
-  `capture_sim.py`, and the devnet scripts.
+- `tools/`: the checks below, `gas_table.py` (writes GAS.md) and
+  `capture_sim.py`.
 
 ## Build and test
 
@@ -82,8 +81,7 @@ into `lib/` and refuses any other tree.
 cd nox/package/contracts
 python3 tools/fetch_deps.py
 forge build --no-lint
-forge test --no-match-path 'test/fork/*'
-NOX_FORK_RPC=<mainnet archive rpc> forge test --match-path 'test/fork/*'
+forge test
 ./tools/check.sh
 ```
 
@@ -91,9 +89,9 @@ NOX_FORK_RPC=<mainnet archive rpc> forge test --match-path 'test/fork/*'
 `forge build --deny warnings`, the ABI and layout drift check
 (`tools/export.py --check`), the static checks (`named_tests.py`,
 `pull_only.py`, `errors_tested.py`, `events_tested.py`, `kinds_parity.py`,
-`doc_numbers.py`, `capture_sim.py --check`), the unit, fuzz and invariant
-suites, halmos when installed, `fee_cap_proof.py` when the z3 of python is
-installed, and the fork suite when `NOX_FORK_RPC` is set.
+`capture_sim.py --check`), the unit, fuzz and invariant suites, halmos
+when installed, and `fee_cap_proof.py` when the z3 Python module is
+installed.
 
 With forge 1.8.6, the version `.github/workflows/nox-vyper.yml` installs
 to build this reference, `forge build` stops with "aborting due to 112
@@ -107,8 +105,9 @@ halmos, which calls `forge build`, needs the environment variable. `tools/kinds_
 `spec/GAS.md` is written by `tools/gas_table.py`. Its deployment gas
 and code sizes reproduce with forge 1.7.1 (forge 1.8.6 reports deployment
 gas as 0). Call counts, and some medians and maxima, differ between runs
-because the fuzz seed is not fixed; the fork column needs
-`NOX_FORK_RPC` set to an archive endpoint.
+because the fuzz seed is not fixed. The page as committed still carries a
+fork median column from a run at commit d5c1da2dc, when a mainnet fork
+suite existed; the next regeneration drops it.
 
 The Vyper tests need the artifacts in `out/`; build them with
 `forge build --no-lint` before running `nox/vyper/tools/run_tests.sh`.

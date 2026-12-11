@@ -2,7 +2,10 @@
 
 This page lists each on-chain record or payment the operating system
 expects, the contract in `nox/vyper/src` that serves it, and what that
-contract does with NOX. None of the contracts is deployed. The contracts are
+contract does with NOX. None of the contracts is deployed yet. This Vyper
+set, deployed by `nox/vyper/tools/deploy_plan.py`, is the only deployable
+set; the Solidity contracts in `nox/package/contracts` are a test reference
+for the differential fuzz and are never deployed. The contracts are
 specified in `nox/vyper/docs/specification.md`, their trust in
 `nox/vyper/docs/threat-model.md`, their money in `nox/vyper/docs/economics.md`,
 and their interface to the OS in `abi/NOX_WORK_V1.md` and

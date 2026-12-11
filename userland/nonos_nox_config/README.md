@@ -34,10 +34,12 @@ receipt settlement.
     (`abi/NOX_WORK_V1.md`), not the NoxPublisherBond of the retired suite.
   - ShieldPool: the ACTIVE pool names of the Sepolia pool shield_core; `None` on
     mainnet until Shield L1 deploys there (O3).
-- Devnet (31337, a `devnet` build only): the local anvil fork that
-  `nox/package/contracts/tools/devnet.sh` brings up. It carries the forked
-  mainnet NOX and the work contracts at the addresses that script always
-  deploys to: NoxMachineBond in the PublisherBond slot, NoxWorkSettlement
+- Devnet (31337, a `devnet` build only): a local anvil fork of mainnet. It
+  carries the forked mainnet NOX and the Solidity reference contracts at
+  the addresses a devnet script, no longer in the tree, deployed them to.
+  That reference is never deployed on a real chain; the deployable Vyper
+  set is planned by `nox/vyper/tools/deploy_plan.py`. The slots:
+  NoxMachineBond in the PublisherBond slot, NoxWorkSettlement
   in the Settlement slot and NoxJury in the Jury slot. Version 1 keeps
   listings in the settlement and serves none of the calls of the ListingRegistry, so that slot, with Escrow, ProofAnchor and Shield, stays empty.
 - Each contract is `Deployed { address, block }`: `block` is where a log read
