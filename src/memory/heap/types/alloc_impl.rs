@@ -20,6 +20,7 @@
 
 use super::super::constants::MIN_ALIGNMENT;
 use super::allocator::SecureHeapAllocator;
+use super::canary;
 use super::header::{data_offset, AllocationHeader};
 use core::alloc::Layout;
 use core::mem;
@@ -66,11 +67,11 @@ pub(super) unsafe fn alloc_impl(allocator: &SecureHeapAllocator, layout: Layout)
 
         let data_ptr = raw_ptr.add(offset);
         let header_ptr = data_ptr.sub(header_size) as *mut AllocationHeader;
-        let canary_ptr = data_ptr.add(layout.size()) as *mut u64;
+        let canary_ptr = data_ptr.add(layout.size());
 
         let header = AllocationHeader::new(layout.size(), super::super::manager::get_timestamp());
         ptr::write_volatile(header_ptr, header);
-        ptr::write_volatile(canary_ptr, allocator.canary_value);
+        canary::write(canary_ptr, allocator.canary_value);
 
         super::super::manager::HEAP_STATS.record_allocation(layout.size());
 

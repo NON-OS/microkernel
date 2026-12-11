@@ -20,6 +20,7 @@
 
 use super::super::constants::MIN_ALIGNMENT;
 use super::allocator::SecureHeapAllocator;
+use super::canary;
 use super::header::{data_offset, AllocationHeader};
 use core::alloc::Layout;
 use core::mem;
@@ -61,8 +62,8 @@ pub(super) unsafe fn dealloc_impl(allocator: &SecureHeapAllocator, ptr: *mut u8,
             return;
         }
 
-        let canary_ptr = ptr.add(header.canary_offset) as *const u64;
-        let canary = ptr::read_volatile(canary_ptr);
+        let canary_ptr = ptr.add(header.canary_offset);
+        let canary = canary::read(canary_ptr);
         if canary != allocator.canary_value {
             // The trailing redzone was overwritten: a write ran past the end of
             // this allocation. Report it; the block is intentionally not

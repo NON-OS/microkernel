@@ -19,7 +19,7 @@
 //! the heap window; without the feature the walk is a no-op.
 
 #[cfg(feature = "heap-track")]
-use super::super::types::AllocationHeader;
+use super::super::types::{canary, AllocationHeader};
 #[cfg(feature = "heap-track")]
 use super::globals::get_timestamp;
 use super::globals::KERNEL_HEAP;
@@ -69,8 +69,8 @@ fn verify_tracked_allocations() -> bool {
                 if !header.is_valid() {
                     return false;
                 }
-                let canary_ptr = (ptr_addr + header.canary_offset) as *const u64;
-                let canary = ptr::read_volatile(canary_ptr);
+                let canary_ptr = (ptr_addr + header.canary_offset) as *const u8;
+                let canary = canary::read(canary_ptr);
                 if canary != KERNEL_HEAP.canary_value {
                     return false;
                 }

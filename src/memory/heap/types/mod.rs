@@ -21,6 +21,7 @@ mod alloc_impl;
 mod allocator;
 mod bins;
 mod bootstrap;
+pub(super) mod canary;
 mod dealloc_impl;
 mod front;
 mod global_alloc;
