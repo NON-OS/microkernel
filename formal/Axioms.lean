@@ -202,3 +202,8 @@ import Formal
 #print axioms Formal.Nox.locked_le_bond
 #print axioms Formal.Nox.paired_unique
 #print axioms Formal.Nox.unpaired_cannot_lock
+#print axioms Formal.Nox.Jury.majority_decides_bit
+#print axioms Formal.Nox.Jury.bits_sum
+#print axioms Formal.Nox.Jury.majority_decides
+#print axioms Formal.Nox.Jury.no_quorum_no_verdict
+#print axioms Formal.Nox.Jury.jury_fee_conserved

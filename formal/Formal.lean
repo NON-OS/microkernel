@@ -43,3 +43,4 @@ import Formal.Cap.RelocPlace
 import Formal.Nox.Privilege
 import Formal.Nox.Cap
 import Formal.Nox.BondPair
+import Formal.Nox.Jury

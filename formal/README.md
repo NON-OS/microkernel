@@ -142,6 +142,12 @@ that hold, settle, refund, pay a pool share and withdraw.
   they are, locked stake never exceeds the bond, and since the settlement
   constructor refuses a bond that does not name it, a bond pairs with one
   settlement only.
+- `majority_decides_bit`, `majority_decides`, `no_quorum_no_verdict`,
+  `bits_sum`, `jury_fee_conserved` (`Jury.lean`): bit `b` of a verdict is
+  set when at least three of the five revealed votes set it; three equal
+  votes are the verdict whatever the other two say; fewer than three
+  revealed votes give none; the jury fee shared among the winners loses
+  nothing, the remainder under one wei per winner going to the team.
 - `caller_irrelevant`, `team_no_power`, `withdraw_own`, `team_only_receives`,
   `settle_pays`: parameters are fixed at deployment and no call returns new
   ones; every call but a withdrawal has the same outcome whoever makes it; a
