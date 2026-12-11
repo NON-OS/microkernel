@@ -17,7 +17,7 @@
 //! The boot line: the VirtualBox version of the host and that the pointer now
 //! follows those of the host.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use crate::req::HostVersion;
 
@@ -38,7 +38,7 @@ pub fn up(v: &HostVersion) {
     push(&dec(v.build));
     push(b", mouse integration on");
     line[n] = b'\n';
-    let _ = mk_debug(line.as_ptr(), n + 1);
+    let _ = debug_line(&line[..n + 1]);
 }
 
 fn dec(v: u32) -> alloc::vec::Vec<u8> {
