@@ -20,7 +20,14 @@
 use crate::store::price::{gas_line, nox_amount, price_line, Price, ESCROW, FREE, VOUCHER};
 
 fn price(mode: u8, unit_price: u128, trusted: bool) -> Price {
-    Price { mode, unit: b"install", unit_price, payee: [0; 20], trusted }
+    Price {
+        mode,
+        unit: b"install",
+        unit_price,
+        payee: [0; 20],
+        trusted,
+        chain_id: nonos_nox_config::SEPOLIA,
+    }
 }
 
 #[test]

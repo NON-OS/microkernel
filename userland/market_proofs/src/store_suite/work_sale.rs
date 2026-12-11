@@ -35,7 +35,14 @@ fn gates(failing: &[usize], bond: BondCode) -> Readiness {
 
 fn sale(trusted: bool, r: Readiness) -> Listing {
     let mut l = listing(b"linux.tool", b"Tool");
-    let p = Price { mode: WORK, unit: b"install", unit_price: 5, payee: [0; 20], trusted };
+    let p = Price {
+        mode: WORK,
+        unit: b"install",
+        unit_price: 5,
+        payee: [0; 20],
+        trusted,
+        chain_id: nonos_nox_config::SEPOLIA,
+    };
     (l.known.price, l.known.readiness) = (Some(p), Some(r));
     l
 }

@@ -22,7 +22,8 @@ use super::channel_held::{queued, reads_channels, route, Route};
 use super::install::{ask, open, remove, Asked};
 use super::meter_call::funded;
 use super::next_step::{on_enter, Enter};
-use super::purchase::{names_of, post};
+use super::purchase::post;
+use super::purchase_names::names_of;
 use super::purchase_said::{ordered, to_buy};
 use super::state::State;
 
