@@ -57,6 +57,6 @@ impl Mux {
             tx[RESP_HDR_LEN + STATUS_LEN] = v;
             tx[RESP_HDR_LEN + STATUS_LEN + 1] = port;
         }
-        send(tx.as_ptr(), len);
+        send(&tx[..len]);
     }
 }

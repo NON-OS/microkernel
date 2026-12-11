@@ -25,5 +25,5 @@ pub(super) fn send_reply(tx: &mut [u8], req: &Request, dci: u8) {
     let o = RESP_HDR_LEN + STATUS_LEN;
     tx[o] = dci;
     tx[o + 1..o + ALLOC_TRANSFER_RING_REPLY_LEN].fill(0);
-    crate::server::reply::send(tx.as_ptr(), RESP_HDR_LEN + plen as usize);
+    crate::server::reply::send(&tx[..RESP_HDR_LEN + plen as usize]);
 }

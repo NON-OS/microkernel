@@ -28,5 +28,5 @@ pub(super) fn reply_config(tx: &mut [u8], req: &Request, out: &DmaRegion, actual
     tx[o + 2..o + CONFIG_DESCRIPTOR_REPLY_PREFIX].fill(0);
     let at = o + CONFIG_DESCRIPTOR_REPLY_PREFIX;
     out.copy_to(&mut tx[at..at + actual]);
-    crate::server::reply::send(tx.as_ptr(), RESP_HDR_LEN + payload_len as usize);
+    crate::server::reply::send(&tx[..RESP_HDR_LEN + payload_len as usize]);
 }

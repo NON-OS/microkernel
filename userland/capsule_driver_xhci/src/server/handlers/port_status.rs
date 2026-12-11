@@ -41,7 +41,7 @@ pub fn handle(ctx: &Context, req: &Request, tx: &mut [u8]) {
         tx[o + 4..o + 8].copy_from_slice(&portsc.to_le_bytes());
         o += PORT_ENTRY_BYTES;
     }
-    crate::server::reply::send(tx.as_ptr(), RESP_HDR_LEN + payload_bytes);
+    crate::server::reply::send(&tx[..RESP_HDR_LEN + payload_bytes]);
 }
 
 /// PORTSC of `port`, its change bits acknowledged. A failed controller

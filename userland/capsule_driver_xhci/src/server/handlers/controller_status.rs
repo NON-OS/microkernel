@@ -65,5 +65,5 @@ pub fn handle(ctx: &Context, req: &Request, tx: &mut [u8]) {
     tx[o..o + 8].copy_from_slice(&scratchpads_present.to_le_bytes());
     o += 8;
     tx[o..o + 4].copy_from_slice(&allocated_slots.to_le_bytes());
-    crate::server::reply::send(tx.as_ptr(), RESP_HDR_LEN + (payload_len as usize));
+    crate::server::reply::send(&tx[..RESP_HDR_LEN + (payload_len as usize)]);
 }

@@ -24,7 +24,7 @@
 
 use core::sync::atomic::Ordering;
 
-use nonos_libc::{mk_ipc_reply, mk_ipc_send};
+use nonos_libc::{ipc_reply, ipc_send};
 
 use super::served::served;
 use crate::protocol::KERNEL_REPLY_ENDPOINT;
@@ -57,15 +57,15 @@ pub fn captured(f: impl FnOnce()) -> usize {
     })
 }
 
-pub fn send(tx: *const u8, len: usize) {
+pub fn send(msg: &[u8]) {
     if served(|s| s.capture.load(Ordering::Relaxed)) {
-        served(|s| s.captured_len.store(len, Ordering::Relaxed));
+        served(|s| s.captured_len.store(msg.len(), Ordering::Relaxed));
         return;
     }
     let pid = sender();
     if pid != 0 {
-        let _ = mk_ipc_reply(pid, tx, len);
+        let _ = ipc_reply(pid, msg);
     } else {
-        let _ = mk_ipc_send(KERNEL_REPLY_ENDPOINT, tx, len);
+        let _ = ipc_send(KERNEL_REPLY_ENDPOINT, msg);
     }
 }

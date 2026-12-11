@@ -30,6 +30,6 @@ impl Mux {
             // A new device on the slot is judged afresh before it is bound.
             self.share.auth.forget(tx[at]);
         }
-        send(tx.as_ptr(), len);
+        send(&tx[..len]);
     }
 }

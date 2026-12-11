@@ -29,5 +29,5 @@ pub(super) fn send_reply(tx: &mut [u8], req: &Request, actual: u16, region: Opti
         let at = o + CONTROL_TRANSFER_REPLY_PREFIX;
         r.copy_to(&mut tx[at..at + actual as usize]);
     }
-    crate::server::reply::send(tx.as_ptr(), RESP_HDR_LEN + plen as usize);
+    crate::server::reply::send(&tx[..RESP_HDR_LEN + plen as usize]);
 }

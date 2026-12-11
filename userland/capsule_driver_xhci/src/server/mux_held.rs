@@ -34,6 +34,6 @@ pub(super) fn held(list: impl Iterator<Item = (u8, u32)>, req: &Request, tx: &mu
     tx[at] = n as u8;
     encode_response_header(tx, req, (STATUS_LEN + 1 + 5 * n) as u32);
     write_status(&mut tx[RESP_HDR_LEN..], 0);
-    send(tx.as_ptr(), at + 1 + 5 * n);
+    send(&tx[..at + 1 + 5 * n]);
     true
 }

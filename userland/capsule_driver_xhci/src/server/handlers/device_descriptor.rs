@@ -65,5 +65,5 @@ fn reply_descriptor(tx: &mut [u8], req: &Request, out: &crate::dma::DmaRegion, n
     write_status(&mut tx[RESP_HDR_LEN..], 0);
     let offset = RESP_HDR_LEN + STATUS_LEN;
     out.copy_to(&mut tx[offset..offset + n]);
-    crate::server::reply::send(tx.as_ptr(), RESP_HDR_LEN + payload_len as usize);
+    crate::server::reply::send(&tx[..RESP_HDR_LEN + payload_len as usize]);
 }

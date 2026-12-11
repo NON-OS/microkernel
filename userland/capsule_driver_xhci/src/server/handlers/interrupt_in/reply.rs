@@ -26,7 +26,7 @@ pub fn reply_pending(tx: &mut [u8], req: &Request) {
     write_status(&mut tx[RESP_HDR_LEN..], E_AGAIN);
     let o = RESP_HDR_LEN + STATUS_LEN;
     tx[o..o + INTERRUPT_IN_REPLY_PREFIX].fill(0);
-    crate::server::reply::send(tx.as_ptr(), RESP_HDR_LEN + plen as usize);
+    crate::server::reply::send(&tx[..RESP_HDR_LEN + plen as usize]);
 }
 pub fn reply_report(ctx: &mut Context, req: &Request, slot: u8, dci: u8, tx: &mut [u8], n: u16) {
     let max_slots = ctx.driver.layout.max_slots;
@@ -48,5 +48,5 @@ fn emit_report(tx: &mut [u8], req: &Request, buf: &DmaRegion, n: u16) {
     tx[o..o + 2].copy_from_slice(&n.to_le_bytes());
     let at = o + INTERRUPT_IN_REPLY_PREFIX;
     buf.copy_to(&mut tx[at..at + count]);
-    crate::server::reply::send(tx.as_ptr(), RESP_HDR_LEN + plen as usize);
+    crate::server::reply::send(&tx[..RESP_HDR_LEN + plen as usize]);
 }

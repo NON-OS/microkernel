@@ -48,7 +48,7 @@ impl Mux {
     pub(super) fn list(&mut self, req: &Request, tx: &mut [u8]) {
         let len = captured(|| self.inner(req, &[], tx));
         if status(tx, len) != Some(0) {
-            return send(tx.as_ptr(), len);
+            return send(&tx[..len]);
         }
         let head = RESP_HDR_LEN + STATUS_LEN;
         let (mut end, mut count) = (len, tx[head] as usize);
@@ -65,6 +65,6 @@ impl Mux {
         self.virt.reported();
         (tx[head], tx[head + 1]) = (count as u8, virtual_n);
         encode_response_header(tx, req, (end - RESP_HDR_LEN) as u32);
-        send(tx.as_ptr(), end);
+        send(&tx[..end]);
     }
 }

@@ -50,5 +50,5 @@ pub fn handle(ctx: &mut Context, req: &Request, tx: &mut [u8]) {
     write_status(&mut tx[RESP_HDR_LEN..], 0);
     tx[RESP_HDR_LEN + STATUS_LEN] = slot_id;
     tx[RESP_HDR_LEN + STATUS_LEN + 1..RESP_HDR_LEN + STATUS_LEN + 4].fill(0);
-    crate::server::reply::send(tx.as_ptr(), RESP_HDR_LEN + payload_len as usize);
+    crate::server::reply::send(&tx[..RESP_HDR_LEN + payload_len as usize]);
 }

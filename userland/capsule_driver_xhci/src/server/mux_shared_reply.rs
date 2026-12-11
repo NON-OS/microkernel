@@ -25,5 +25,5 @@ pub(super) fn slot_of_port(tx: &mut [u8], req: &Request, slot: u8, held: u32) {
     let o = RESP_HDR_LEN + STATUS_LEN;
     tx[o..o + 4].copy_from_slice(&[slot, 0, 0, 0]);
     tx[o + 4..o + 8].copy_from_slice(&held.to_le_bytes());
-    send(tx.as_ptr(), RESP_HDR_LEN + plen as usize);
+    send(&tx[..RESP_HDR_LEN + plen as usize]);
 }

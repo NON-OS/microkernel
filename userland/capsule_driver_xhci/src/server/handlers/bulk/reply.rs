@@ -27,7 +27,7 @@ pub(crate) fn send_with_data(tx: &mut [u8], req: &Request, prefix: [u8; 4], data
     write_status(&mut tx[RESP_HDR_LEN..], 0);
     let o = RESP_HDR_LEN + STATUS_LEN;
     tx[o..o + prefix.len()].copy_from_slice(&prefix);
-    crate::server::reply::send(tx.as_ptr(), RESP_HDR_LEN + plen);
+    crate::server::reply::send(&tx[..RESP_HDR_LEN + plen]);
 }
 /// Where the data of a bulk IN reply starts in `tx`.
 pub(crate) const DATA_AT: usize = RESP_HDR_LEN + STATUS_LEN + 4;

@@ -46,6 +46,6 @@ impl Mux {
                 o += PORT_ENTRY_BYTES;
             }
         }
-        send(tx.as_ptr(), RESP_HDR_LEN + payload_bytes);
+        send(&tx[..RESP_HDR_LEN + payload_bytes]);
     }
 }
