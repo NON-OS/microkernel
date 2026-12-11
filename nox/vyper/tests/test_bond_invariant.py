@@ -3,7 +3,8 @@
 # Copyright (C) 2026 NONOS Contributors
 """NoxMachineBond under fuzzed runs of every state change it has: top-ups,
 warming, exits, withdrawals, locks and unlocks by a client, equivocation
-proved by anyone, slashes by a locker, forfeits by the jury, harvests,
+proved by anyone, slashes by a locker, cycles of a lock that takes the weight and gives it
+back, forfeits by the jury, harvests,
 credit withdrawals, a release that stops or starts counting, the end of the
 genesis period, prunes and the passage of time. After every step: every token
 the bond holds is a bond, a credit, reserved or carried, to the wei; the
@@ -12,11 +13,13 @@ the active bond, the bonded total and the draw weight are each the sum of
 what they count, and each draw weight follows the capped rule of review J2:
 the stored weight and its genesis bit, every leaf of the draw tree, and the
 count and genesis count of slots with weight, with genesis count at most the
-count (review J2)."""
+count (review J2); and the losses the epoch holds never exceed the machines
+that lost weight in it, with the count the jury works out from them at
+most the machines with weight in both regimes (review J9)."""
 
 import boa
 from hypothesis import settings, strategies as st
-from hypothesis.stateful import invariant, rule
+from hypothesis.stateful import initialize, invariant, rule
 
 from bond_kit import ANCHOR, Kit, MIN_BOND, drawn, drawn_raw
 from conftest import Fresh, load, runs
@@ -37,6 +40,18 @@ class Bond(Fresh):
                                      anchor=ZERO if i % 2 == 0 else ANCHOR) for i in range(N)]
         self.live = True
         self.owners = [self.k.b.ownerOf(m) for m in self.mids]
+        self.tag, self.changed = 0, set()
+        self.raw = [drawn_raw(self.k.b, mid) for mid in self.mids]
+
+    @initialize(warmed=st.booleans())
+    def start(self, warmed):
+        """Half the runs start a week on with every bond warmed, so the
+        rules meet machines with draw weight from the first step; the
+        others start as registration leaves them, all bond warming."""
+        if warmed:
+            boa.env.time_travel(seconds=7 * 86400)
+            for mid in self.mids:
+                self.k.b.warm(mid)
 
     def m(self, i):
         return self.k.b.machineOf(self.mids[i])
@@ -73,6 +88,21 @@ class Bond(Fresh):
     def lock(self, i, amount, lock):
         f = self.k.reg.lock if lock else self.k.reg.unlock
         self.ok(lambda: f(self.k.b.address, self.mids[i], amount))
+
+    @rule(i=st.integers(0, N - 1), times=st.integers(1, 3))
+    def cycle(self, i, times):
+        """A client locks all but less than a seat lock of the free bond of
+        a machine and frees it again: the weight goes and comes back, as a
+        listing made and removed does (review J9)."""
+        b, mid = self.k.b, self.mids[i]
+        for _ in range(times):
+            amount = b.freeBond(mid) - MIN_BOND // 10 + 1
+            if drawn(b, mid) == 0 or amount <= 0:
+                return
+            self.k.reg.lock(b.address, mid, amount)
+            assert drawn(b, mid) == 0
+            self.k.reg.unlock(b.address, mid, amount)
+            self.changed.add(i)
 
     @rule(i=st.integers(0, N - 1))
     def equivocate(self, i):
@@ -173,6 +203,31 @@ class Bond(Fresh):
             patch.block_number = now
         assert nxt == sum(want) and a == sum(1 for w in want if w) and g == sum(gen)
         assert g <= a
+
+    @invariant()
+    def losses(self):
+        """The bond records a machine once an epoch (review J9): the losses
+        of the epoch are at most the machines that lost weight in it, however
+        often each did, and the epoch start less the losses is at most the machines with
+        weight now, all of them while the genesis releases count and the
+        other class alone after."""
+        b = self.k.b
+        tag = boa.env.evm.patch.block_number // EPOCH_BLOCKS + 1
+        raw = [drawn_raw(b, mid) for mid in self.mids]
+        if tag != self.tag:
+            self.tag, self.changed = tag, set()
+        # A loss: weight that went to zero, or moved into the genesis class.
+        self.changed |= {i for i, (was, now) in enumerate(zip(self.raw, raw))
+                         if was >> 1 and (not now >> 1 or (now & 1 and not was & 1))}
+        self.raw = raw
+        cw, gw, dw = b.drawCounts()
+        mask = 2**112 - 1
+        dn, dg = (dw & mask, (dw >> 112) & mask) if dw >> 224 >= tag else (0, 0)
+        assert dn + dg <= len(self.changed), "a machine is recorded once an epoch"
+        a = (cw >> 112) & mask if cw >> 224 >= tag else cw & mask
+        g = (gw >> 112) & mask if gw >> 224 >= tag else gw & mask
+        assert a - dn - dg <= sum(1 for w in raw if w >> 1)
+        assert a - g - dn <= sum(1 for w in raw if w >> 1 and not w & 1)
 
 
 def weight(b, m, mid):
