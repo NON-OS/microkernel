@@ -17,6 +17,10 @@ the M5 has no RNDR, so that seed keys its pointer authentication. The panel
 must hold the kernel console under the stage lines (boot/panel.rs): a
 MacBook has no UART in reach, so those rows are all a person sees.
 
+The kernel must write nothing to the PL011 QEMU virt has at 0x9000000:
+under a NONOS loader it drives only the UART the tree names, since on an
+Apple machine nothing answers there and a write stops the core.
+
 QEMU has no Apple IPI registers, so the kernel stops at its first, with a
 fatal trap on the panel; everything up to it is what this holds.
 """
@@ -109,8 +113,14 @@ def main():
     c.AIC_LEN = AIC_WINDOW
     real = subprocess.run
 
+    pl011 = Path(a.stage).resolve().parent / "virt-pl011.txt"
+    pl011.unlink(missing_ok=True)
+
     def run(cmd, **kw):
         if cmd[0] == a.qemu:
+            # The UART of virt itself, which an Apple machine lacks: the
+            # kernel under a NONOS loader must never write it.
+            cmd[cmd.index("-serial") + 1] = f"file:{pl011}"
             cmd = cmd + ["-device", f"loader,addr={c.AIC + 4:#x},data={AIC_INFO1:#x},data-len=4",
                          "-device", f"loader,addr={c.AIC + 0xC:#x},data={AIC_INFO3:#x},data-len=4"]
         return real(cmd, **kw)
@@ -158,6 +168,8 @@ def main():
     cursor = struct.unpack_from("<I", handoff.read_bytes(), HANDOFF_CURSOR_Y)[0] if handoff.exists() else HEIGHT
     if not any(y > cursor for y in lit_rows(tmp / "ram.img")):
         bad.append(f"nothing drawn on the panel under the stage lines (row {cursor})")
+    if pl011.exists() and pl011.stat().st_size:
+        bad.append(f"the kernel wrote {pl011.stat().st_size} bytes to the virt PL011, which a Mac lacks")
     for b in bad:
         print("apple-kernel: " + b)
     if bad:

@@ -39,9 +39,33 @@ static ROW: AtomicU32 = AtomicU32::new(0);
 static COL: AtomicU32 = AtomicU32::new(0);
 static BUSY: AtomicBool = AtomicBool::new(false);
 
+/// At kernel entry, before the tree is read: the framebuffer the loader
+/// handoff at `phys` names, when one is there (magic, version and size
+/// whole), read with the MMU off, so the first line the kernel says shows.
+pub(crate) fn start_early(phys: u64) {
+    use crate::boot::handoff::{BootHandoffV1, HANDOFF_MAGIC, HANDOFF_VERSION};
+    if phys == 0 || !phys.is_multiple_of(8) {
+        return;
+    }
+    let Some(at) = crate::arch::aarch64::mmu::pointer::ram::<BootHandoffV1>(phys) else {
+        return;
+    };
+    // SAFETY: entry runs with the MMU off, so `at` is `phys`; x1 is the
+    // handoff the loader placed in RAM it keeps, cleaned to the point of
+    // coherency before the jump.
+    let h = unsafe { core::ptr::read_volatile(at) };
+    let size = core::mem::size_of::<BootHandoffV1>();
+    if h.magic == HANDOFF_MAGIC && h.version == HANDOFF_VERSION && usize::from(h.size) == size {
+        start(&h.fb);
+    }
+}
+
 /// Draw from here on, on the framebuffer `fb` names; nothing when it names
-/// none or a format with no 32-bit pixel.
+/// none or a format with no 32-bit pixel, or once already drawing.
 pub(crate) fn start(fb: &FramebufferInfo) {
+    if BASE.load(Ordering::Acquire) != 0 {
+        return;
+    }
     let white = match fb.pixel_format {
         pixel_format::XRGB2101010 => 0x3fff_ffff,
         pixel_format::BGRX | pixel_format::RGBX => 0x00ff_ffff,

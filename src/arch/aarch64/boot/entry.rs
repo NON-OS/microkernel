@@ -36,9 +36,16 @@ pub extern "C" fn kernel_entry(dtb_ptr: u64, handoff_phys: u64) -> ! {
     crate::arch::aarch64::cpu::init_cpu();
 
     let mut info = BootInfo::default();
-    // Console next, on virt's PL011, so what follows can report its failure;
-    // `init` moves it to the tree's UART. A wrong guess beats a silent boot.
-    if let Err(reason) = crate::arch::aarch64::uart::init_uart(&info.uart) {
+    // The loader panel first, when a NONOS loader handed one over: on a Mac
+    // it is the one console a person sees (panel.rs).
+    super::panel::start_early(handoff_phys);
+    // Console next, on the virt PL011, so what follows can report its
+    // failure; `init` moves it to the UART the tree names. With a loader
+    // handoff no guess is made: on an Apple machine nothing answers at the
+    // virt address, and a write there stops the core.
+    if handoff_phys != 0 {
+        crate::arch::aarch64::uart::no_console_yet();
+    } else if let Err(reason) = crate::arch::aarch64::uart::init_uart(&info.uart) {
         super::refuse(b"console", reason.as_bytes());
     }
     let mut l = serial::Line::new();

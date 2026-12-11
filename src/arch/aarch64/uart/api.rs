@@ -41,6 +41,12 @@ pub fn init_uart(info: &UartInfo) -> Result<(), &'static str> {
 /// it and marks the port stalled, after which bytes are dropped without
 /// waiting until it is seen to have room again: a console no one drains
 /// must not turn every line of boot output into a pause.
+/// Forget the virt PL011 the console starts on, so nothing is written
+/// anywhere until `init_uart` selects the UART the device tree names.
+pub fn no_console_yet() {
+    state::deselect();
+}
+
 pub fn write_byte(byte: u8) {
     let Some(uart) = Active::current() else {
         return;
