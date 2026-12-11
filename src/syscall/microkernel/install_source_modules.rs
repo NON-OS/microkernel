@@ -23,8 +23,8 @@
 
 use crate::boot::handoff::get_handoff;
 use crate::boot::handoff::types::{
-    floor_approval_shaped, Module, BOOT_MEDIA_LEN, MODULE_KIND_BOOT_MEDIA, MODULE_KIND_FLOOR_APPROVAL,
-    MODULE_KIND_ROLLBACK, ROLLBACK_LEN,
+    floor_approval_shaped, Module, BOOT_MEDIA_LEN, MODULE_KIND_BOOT_MEDIA,
+    MODULE_KIND_FLOOR_APPROVAL, MODULE_KIND_ROLLBACK, ROLLBACK_LEN,
 };
 use crate::memory::addr::PhysAddr;
 use crate::memory::unified::phys_to_virt;
@@ -35,7 +35,8 @@ use crate::memory::unified::phys_to_virt;
 pub fn find(kind: u64) -> Option<Module> {
     let handoff = get_handoff()?;
     let count = handoff.modules.count as usize;
-    let bytes = (count * core::mem::size_of::<Module>()) as u64;
+    // The count of the loader, multiplied checked: a corrupt one is no record.
+    let bytes = count.checked_mul(core::mem::size_of::<Module>())? as u64;
     if bytes == 0 {
         return None;
     }
