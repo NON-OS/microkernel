@@ -17,7 +17,7 @@
 //! The order tasks run in: the first ready task in task order, one at a
 //! time, each until it merges or ends; a task whose dependency ended is
 //! blocked rather than run. A task a resumed run finds started goes on from
-//! the attempt after its last.
+//! the attempt after its last, told why its last attempt failed.
 
 use agent_graph::event::{Event, Spent};
 use agent_graph::state::State;
@@ -27,6 +27,7 @@ use super::attempt::attempt;
 use super::error::ForgeError;
 use super::guard::{Failed, Next};
 use super::steps::Work;
+use super::told::{keep_told, told_of};
 use crate::engine::Engine;
 
 pub fn build_all<E: Engine>(w: &mut Work<E>) -> Result<(), ForgeError> {
@@ -67,7 +68,7 @@ fn block<E: Engine>(w: &mut Work<E>) -> Result<(), ForgeError> {
 
 fn task<E: Engine>(w: &mut Work<E>, i: u16) -> Result<(), ForgeError> {
     let limit = w.graph.tasks[usize::from(i)].limit.get(Unit::Attempts);
-    let mut told: Option<String> = None;
+    let mut told = told_of(&w.dir, i)?;
     let mut failed: Failed = Vec::new();
     let run = &w.rec.project().runs[usize::from(i)];
     let mut ready = run.state == State::Ready;
@@ -81,7 +82,10 @@ fn task<E: Engine>(w: &mut Work<E>, i: u16) -> Result<(), ForgeError> {
         }
         match attempt(w, i, n, told.as_deref(), &mut failed)? {
             Next::Merged | Next::Ended => return Ok(()),
-            Next::Retry(t) => told = Some(t),
+            Next::Retry(t) => {
+                keep_told(&w.dir, i, &t)?;
+                told = Some(t);
+            }
         }
         n += 1;
     }

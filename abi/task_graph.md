@@ -179,8 +179,10 @@ taken up from this log, with no new record kind. Its records are replayed; a
 last record cut short by the interruption is dropped, and a log the fold
 refuses is not resumed. An attempt the run stopped in, `building`, `testing`
 or `reviewing`, is rewound to its base as `stuck` (4), and its task goes on
-from the next attempt within the same limits; a task stopped `ready` goes on
-with the attempt it was ready for. The NEVL log goes on in the same log, its
+from the next attempt within the same limits, so the stopped attempt counts
+against the task `attempts`; a task stopped `ready` goes on with the
+attempt it was ready for. What the coder was told after the last failed attempt of the task is kept in the folder of the run (`told/<task>.txt`, not part of
+this ABI) and told again to the next attempt. The NEVL log goes on in the same log, its
 chain rebuilt from its records.
 
 ## 6. What this does not claim

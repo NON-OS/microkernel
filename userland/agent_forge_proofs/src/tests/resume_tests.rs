@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A run interrupted mid-attempt, its logs cut short as a crash leaves them,
 //! taken up from its flight recorder: the attempt it stopped in is rewound
-//! as stuck, the task goes on from the next attempt, and the run ships with
+//! as stuck, the task goes on from the next attempt, told why the last
+//! failed attempt failed, and the run ships with
 //! both logs whole. A shipped run stays shipped; a log that does not
 //! replay is not resumed.
 
@@ -96,6 +97,10 @@ fn an_interrupted_run_goes_on_from_its_log_and_ships() {
     let o = go(&mut second, s.path(), true).unwrap_or_else(|e| panic!("{e}"));
     assert!(o.shipped && o.merged == 1 && o.planned, "{o:?}");
     assert!(second.shown("planner").is_empty(), "the plan is not asked again");
+    assert!(
+        second.shown("coder").first().is_some_and(|c| c.contains("The tests failed")),
+        "the resumed attempt is told why the last one failed"
+    );
     let records = log(s.path());
     let at = |e: &dyn Fn(&Event) -> bool| {
         records.iter().filter(|r| e(&r.event)).map(|r| r.attempt).collect::<Vec<_>>()

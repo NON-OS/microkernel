@@ -39,6 +39,7 @@ mod spec;
 mod steps;
 mod talk;
 mod tidy;
+mod told;
 mod trace;
 mod verify;
 
