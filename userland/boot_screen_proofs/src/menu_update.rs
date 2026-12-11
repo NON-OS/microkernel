@@ -16,6 +16,12 @@ pub fn paint_updates(sec: &SecurityContext, selected: usize, seconds: u32) {
     render::render(&frame, state::Dirty::Timer);
 }
 
+/// Draw the first menu frame with the current accessibility preferences.
+pub fn paint_initial(sec: &SecurityContext) {
+    let frame = state::Frame::new(default_entry(), 10, sec, BootDevice::UsbStick, false);
+    render::render(&frame, state::Dirty::All);
+}
+
 /// Apply one decoded key. Return the new row and whether it activates an entry.
 /// An initial row outside the menu has no valid transition.
 pub fn navigate(selected: usize, key: Nav) -> Option<(usize, bool)> {

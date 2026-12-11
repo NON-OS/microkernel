@@ -31,6 +31,7 @@ mod menu_contrast;
 mod menu_frame;
 mod menu_update;
 mod modes;
+mod motion;
 mod png;
 mod quiet;
 mod refusal;

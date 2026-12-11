@@ -25,7 +25,7 @@ use super::render::render;
 use super::state::{Dirty, Frame};
 use crate::boot_entry::{dma_consent, write_dma_consent, write_look};
 use crate::display::gop::is_initialized;
-use crate::display::look::{still, toggle};
+use crate::display::look::toggle;
 use crate::menu::MenuAction;
 use crate::{loader::file::boot_device, security::SecurityContext};
 
@@ -49,7 +49,7 @@ pub fn run(st: &mut SystemTable<Boot>, sec: &SecurityContext) -> MenuAction {
     let consent = dma_consent(st.runtime_services());
     let mut f = Frame::new(default, TIMEOUT_S, sec, boot_device(st.boot_services()), consent);
     render(&f, Dirty::All);
-    if !still() {
+    if f.intro {
         intro(st.boot_services());
     }
     f.intro = false;
