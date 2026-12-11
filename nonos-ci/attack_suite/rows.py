@@ -78,6 +78,11 @@ ROWS = (
     # byte is stored, and the page it names keeps its last word (NKA-2026-020).
     ("loader: a relocation across a page end", "elf-reloc-straddle",
      (r"r_offset 0xffc into the page, the loader said .*; the page's last word is 0",)),
+    # The bytes capsule calls copy are held to one budget across the calls in
+    # flight: a third call at the bound is refused before it copies
+    # (NKA-2026-001).
+    ("heap: artifact copies side by side", "copy-flood",
+     (r"MkCapsuleVerify at the bound side by side, ENOMEM before any copy for [1-5] of 5",)),
     ("fault containment", "fault-containment", (r"the kernel ended pid \d+ at its fault",)),
     ("personality escape: fs", "linux-fs-escape", (r".",)),
     ("personality escape: memory", "linux-foreign-memory", (r".",)),

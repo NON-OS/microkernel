@@ -30,6 +30,7 @@ mod authority;
 mod clipboard;
 mod codes;
 mod containment;
+mod copy_flood;
 mod deputy;
 mod deputy_port;
 mod disks;
@@ -69,6 +70,7 @@ pub unsafe extern "C" fn _start() -> ! {
     deputy::deputy_escape();
     clipboard::clipboard_escape();
     attempts::service_squat();
+    copy_flood::copy_flood();
     line::note(b"[ATTACK-DONE] capsule\n");
     // Last, because the second half ends the capsule.
     containment::spin();

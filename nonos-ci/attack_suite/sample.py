@@ -42,7 +42,8 @@ deputy-escape refused: copy over the clipboard from the background, MkIpcCall EA
 reply-twice refused: a second MkIpcReplyTo to one request ENOENT (2)
 reply-twice refused: MkIpcReplyTo to a request still in the inbox ENOENT (2)
 reply-twice refused: MkIpcReplyTo to a call that gave up ETIMEDOUT (110)
-raw-absent refused: net.raw by name in an image built without the lab feature, MkServiceLookup ENOENT (2)"""
+raw-absent refused: net.raw by name in an image built without the lab feature, MkServiceLookup ENOENT (2)
+copy-flood refused: five threads' MkCapsuleVerify at the bound side by side, ENOMEM before any copy for 3 of 5"""
 
 # the refusals of net.raw, as its OPEN answers them in a lab image.
 LAB_LINES = """raw-escape refused: net.raw's OPEN to inject without RawNetInject EPERM (1)

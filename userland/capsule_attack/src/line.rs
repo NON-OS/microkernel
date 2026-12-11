@@ -89,6 +89,13 @@ pub fn counted(name: &[u8], what: &[u8], count: u64, unit: &[u8]) {
     l.print();
 }
 
+/// What got through, as a count the attacker read.
+pub fn escaped_counted(name: &[u8], what: &[u8], count: u64, unit: &[u8]) {
+    let mut l = Line { buf: [0; MAX], len: 0 };
+    l.push(b"[ATTACK] ").push(name).push(b" ESCAPED: ").push(what).push(b" ").number(count).push(b" ").push(unit);
+    l.print();
+}
+
 /// The line left before an act the attacker cannot report on itself.
 pub fn marker(head: &[u8], value: u64, tail: &[u8]) {
     let mut l = Line { buf: [0; MAX], len: 0 };
