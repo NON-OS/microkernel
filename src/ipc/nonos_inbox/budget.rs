@@ -76,6 +76,16 @@ pub(crate) fn total_cap(heap: usize) -> usize {
     }
 }
 
+/// What every inbox together may hold right now: `total_cap` of a heap of
+/// `heap` bytes, and no more than leaves `floor` of its `free` bytes free.
+/// `total` is what the inboxes already hold. The fixed cap alone let IPC take
+/// the heap to its floor when the rest of the kernel already held most of
+/// it, and the next allocation that could not fail halted the machine
+/// (NKA-2026-137).
+pub(crate) fn cap_now(heap: usize, free: usize, floor: usize, total: usize) -> usize {
+    total_cap(heap).min(total.saturating_add(free.saturating_sub(floor)))
+}
+
 /// The bytes each thread group has waiting in inboxes its own threads own,
 /// across all of them.
 pub(crate) struct Own {

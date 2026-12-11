@@ -41,9 +41,16 @@ struct Books {
     own: Own,
 }
 
-/// What every inbox together may hold on the kernel heap of this machine.
-fn total_cap() -> usize {
-    budget::total_cap(crate::memory::heap::heap_total_size())
+/// What every inbox together may hold now, beside the `total` they hold:
+/// half this machine kernel heap at most, and never so much that the
+/// heap free bytes fall under USER_MAP_FLOOR.
+fn cap_now(total: usize) -> usize {
+    budget::cap_now(
+        crate::memory::heap::heap_total_size(),
+        crate::memory::heap::get_allocator().free_bytes(),
+        crate::memory::heap::constants::USER_MAP_FLOOR,
+        total,
+    )
 }
 
 /// What `msg` is charged while it waits: its payload, both names, and the
@@ -133,11 +140,11 @@ impl Inbox {
         // A message into an inbox the group of the sender owns: a thread
         // inbox, or the service inbox of the group.
         let own = sender != 0 && sender == group_of(self.owner);
-        let cap = total_cap();
         let mut q = self.queue.lock();
         let admitted = q.msgs.len() < self.capacity && {
             let mut books = TOTAL.lock();
             let Books { bytes, own: groups } = &mut *books;
+            let cap = cap_now(*bytes);
             q.held.admit_with(bytes, cap, groups, sender, own, charge(&msg))
         };
         if admitted {
