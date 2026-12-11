@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use alloc::vec;
-use nonos_libc::{mk_ipc_recv_from, ipc_reply, mk_time_millis, mk_yield};
+use nonos_libc::{ipc_recv_from, ipc_reply, mk_time_millis, mk_yield};
 
 use super::handlers::{at_hand, route, Caller};
 use super::sender::{focused_owner, group_of, shell_pid};
@@ -33,13 +33,7 @@ pub fn run() -> ! {
     loop {
         clipboard.expire_if_idle(read_time());
         let mut sender_pid = 0u32;
-        let received = mk_ipc_recv_from(
-            SERVICE_PORT,
-            in_buf.as_mut_ptr(),
-            in_buf.len(),
-            RECV_TIMEOUT_MS,
-            &mut sender_pid,
-        );
+        let received = ipc_recv_from(SERVICE_PORT, &mut in_buf[..], RECV_TIMEOUT_MS, &mut sender_pid, None);
         if received <= 0 || sender_pid == 0 {
             mk_yield();
             continue;
