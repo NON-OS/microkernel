@@ -153,27 +153,40 @@ City runs on a development image, signed with the scratch keys of that image:
 
 With `city-frametime`, the City opens the 16-agent recorded log
 (`city_proofs/vectors/terminal16.nevl`) held at its last record. Every 60
-paints it writes `[CITY-FT]` to the serial line: the paints so far, the
-milliseconds they took and paints per second, from the uptime clock. This
-is the time the City spends painting a frame, not the rate the compositor
-shows frames at.
+paints it writes `[CITY-FT]` to the serial line: the paints so far and the
+milliseconds spent painting them, by the uptime clock.
 
-| | |
-|---|---|
-| Commit | - |
-| Image | `tools/nonos-dev-image --profile city` (city-dev) |
-| Boot | `nix run .#qemu -- --image target/dev/tree/target/release/city-dev/nonos.img --fresh --headless --smp 1 --net isolated --serial <log>` |
-| Machine | QEMU 11.1.1, TCG (no KVM), one vCPU (`-cpu max,-avx2`), 8 GB, on 4 cores of an Intel Xeon at 2.30 GHz |
-| Opened | from the console of the Terminal, by typing `city` |
-| Window | 1918 x 976 |
-| Result | 1500 paints in 63,206 ms: 23.7 paints per second; each window of 60 read 23 or 24 |
+### The 0.9.4 gate
 
-The City as it was timed, from the screen of QEMU on that boot:
-[docs/booted_city_1920x1080.png](docs/booted_city_1920x1080.png).
+Measured on the city development image built (SHA-256
+`71c08cec0106…`), booted with
+`nix run .#qemu -- --image target/dev/tree/target/release/city-dev/nonos.img --fresh --headless --smp 1 --net isolated --size <W>x<H> --serial <log>`
+on QEMU 11.1.1 under TCG (no KVM), one vCPU (`-cpu max,-avx2`), 8 GB, on 4
+cores of an Intel Xeon at 2.30 GHz, with nothing else running on the host.
+The City was opened from the Terminal (`city`) and left on Watch: no key,
+no picture. After two minutes, the paints of the next five minutes were
+counted from the `[CITY-FT]` lines: the difference between the last line
+before the window and the last line in it.
 
-This is a QEMU figure under software emulation, not a hardware one. A boot
-of a later change read the same: 2280 paints in 95,933 ms, 23.8 per second.
-A boot, where the City first holds Network and its Agora
-reaches net.nym (whose directory sync fails, as the boot has no network),
-read 1920 paints in 87,311 ms: 22.0 per second, on the same one vCPU the
-Nym client now shares.
+| Screen | Window | Paints | ms painting | Paint rate | Shown |
+|---|---|---|---|---|---|
+| 1920x1080 | 1918x976 | 4020 | 171,488 | 23.4 per second | about 13.4 per second |
+| 3840x2160 | 3836x1994 | 1500 | 111,304 | 13.5 per second | about 5.0 per second |
+
+The paint rate is paints over the time spent painting: how fast the City
+draws a frame. "Shown" is paints over the five minutes of the window: how
+often a new frame reached the screen, since the City paints when the
+compositor takes a frame, not as fast as it can. It is "about" because the
+lines come every 60 paints. The readings and every line are kept in
+`docs/gate_<size>-71c08cec0106.json` and `.lines.txt`.
+
+These are QEMU figures under software emulation, not hardware ones. The
+Agora ran with no network, its Nym client unable to reach a gateway; a run
+with it online needs a host whose QEMU user network reaches the internet.
+Earlier boots, a later change and a later change read 23.7, 23.8
+and 22.0 paints per second at 1918x976.
+
+The City as it was drawn on a boot:
+[docs/booted_city_1920x1080.png](docs/booted_city_1920x1080.png). The
+design review set, at both sizes, is in `docs/arcology/design-shots/`.
+
