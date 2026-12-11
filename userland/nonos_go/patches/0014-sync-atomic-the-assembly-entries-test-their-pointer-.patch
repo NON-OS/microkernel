@@ -1,0 +1,288 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: eKisNonos <ekisanon@proton.me>
+Date: Mon, 7 Dec 2026 12:11:15 +0000
+Subject: [PATCH] sync/atomic: the assembly entries test their pointer for nil
+ on nonos
+
+A sync/atomic operation the compiler does not substitute inline runs its
+assembly body, which jumps straight to internal/runtime/atomic: with
+intrinsics off, or from a caller in assembly. NONOS delivers no fault to
+a native program, so a nil pointer there ended the thread. On nonos each
+entry in asm.s now tests the pointer first, on amd64 and arm64, and on
+nil goes to nilPanic, whose load carries the compiler's explicit nil
+check and so panics with the nil pointer error.
+
+A func value takes the compiler's wrapper when intrinsics are on, which
+carries the check the previous change adds. The new test in
+cmd/compile/internal/test builds a call through a func value for
+nonos/amd64 and nonos/arm64, with intrinsics on and off, and checks
+that the test of the pointer comes before the atomic instruction.
+---
+ .../internal/test/nonos_atomic_test.go        | 64 +++++++++++++++++++
+ src/sync/atomic/asm.s                         | 53 +++++++++++++++
+ src/sync/atomic/nilpanic_nonos.go             | 17 +++++
+ 3 files changed, 134 insertions(+)
+ create mode 100644 src/cmd/compile/internal/test/nonos_atomic_test.go
+ create mode 100644 src/sync/atomic/nilpanic_nonos.go
+
+diff --git a/src/cmd/compile/internal/test/nonos_atomic_test.go b/src/cmd/compile/internal/test/nonos_atomic_test.go
+new file mode 100644
+index 00000000..16f05ca3
+--- /dev/null
++++ b/src/cmd/compile/internal/test/nonos_atomic_test.go
+@@ -0,0 +1,64 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package test
++
++import (
++	"internal/testenv"
++	"os"
++	"path/filepath"
++	"regexp"
++	"testing"
++)
++
++// NONOS delivers no fault to a native program, so a sync/atomic operation
++// on nil must test its pointer before the atomic instruction. A func value
++// reaches the operation through the compiler's wrapper with intrinsics on,
++// and through the assembly body with them off; both must hold the test.
++func TestNonosAtomicFuncValueChecksNil(t *testing.T) {
++	testenv.MustHaveGoBuild(t)
++	t.Parallel()
++
++	dir := t.TempDir()
++	src := filepath.Join(dir, "main.go")
++	prog := "package main\n\nimport \"sync/atomic\"\n\nvar add = atomic.AddInt64\n\nfunc main() { add(nil, 1) }\n"
++	if err := os.WriteFile(src, []byte(prog), 0o644); err != nil {
++		t.Fatal(err)
++	}
++
++	cases := []struct {
++		arch, flags string
++		want        []string
++	}{
++		{"amd64", "", []string{`TESTQ AX, AX`, `JNE `, `CALL runtime\.sigpanic\(SB\)`, `LOCK XADDQ`}},
++		{"arm64", "", []string{`CBNZ R0, `, `CALL runtime\.sigpanic\(SB\)`, `LDADDALD|LDAXR`}},
++		{"amd64", "all=-d=ssa/intrinsics/off", []string{`MOVQ 0x8\(SP\), AX`, `TESTQ AX, AX`, `JNE `, `JMP sync/atomic\.nilPanic`, `JMP internal/runtime/atomic\.Xadd64`}},
++		{"arm64", "all=-d=ssa/intrinsics/off", []string{`MOVD 8\(RSP\), R0`, `CBNZ R0, `, `JMP sync/atomic\.nilPanic`, `JMP internal/runtime/atomic\.Xadd64`}},
++	}
++	for _, c := range cases {
++		exe := filepath.Join(dir, c.arch+"-"+filepath.Base(c.flags))
++		args := []string{"build", "-o", exe}
++		if c.flags != "" {
++			args = append(args, "-gcflags="+c.flags)
++		}
++		cmd := testenv.Command(t, testenv.GoToolPath(t), append(args, src)...)
++		cmd.Env = append(os.Environ(), "GOOS=nonos", "GOARCH="+c.arch, "GO111MODULE=off")
++		if out, err := cmd.CombinedOutput(); err != nil {
++			t.Fatalf("nonos/%s %s: build: %v\n%s", c.arch, c.flags, err, out)
++		}
++		dis, err := testenv.Command(t, testenv.GoToolPath(t), "tool", "objdump", "-s", `^sync/atomic\.AddInt64`, exe).CombinedOutput()
++		if err != nil {
++			t.Fatalf("nonos/%s %s: objdump: %v\n%s", c.arch, c.flags, err, dis)
++		}
++		// The test comes first: each pattern after the previous one.
++		rest := dis
++		for _, w := range c.want {
++			loc := regexp.MustCompile(w).FindIndex(rest)
++			if loc == nil {
++				t.Fatalf("nonos/%s %s: no %q in order in sync/atomic.AddInt64:\n%s", c.arch, c.flags, w, dis)
++			}
++			rest = rest[loc[1]:]
++		}
++	}
++}
+diff --git a/src/sync/atomic/asm.s b/src/sync/atomic/asm.s
+index c46869ed..3b6a7e8f 100644
+--- a/src/sync/atomic/asm.s
++++ b/src/sync/atomic/asm.s
+@@ -6,110 +6,163 @@
+ 
+ #include "textflag.h"
+ 
++// NONOS delivers no fault to a native program, so a nil pointer handed to
++// one of these functions, called through a func value rather than
++// substituted inline by the compiler, would end the thread instead of
++// panicking. On nonos each entry first tests the pointer and, on nil,
++// goes to nilPanic, which panics as a nil dereference does.
++#ifdef GOOS_nonos
++#ifdef GOARCH_amd64
++#define CHECK_NIL	MOVQ addr+0(FP), AX; TESTQ AX, AX; JNE 2(PC); JMP ·nilPanic(SB)
++#endif
++#ifdef GOARCH_arm64
++#define CHECK_NIL	MOVD addr+0(FP), R0; CBNZ R0, 2(PC); JMP ·nilPanic(SB)
++#endif
++#endif
++#ifndef CHECK_NIL
++#define CHECK_NIL
++#endif
++
+ TEXT ·SwapInt32(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Xchg(SB)
+ 
+ TEXT ·SwapUint32(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Xchg(SB)
+ 
+ TEXT ·SwapInt64(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Xchg64(SB)
+ 
+ TEXT ·SwapUint64(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Xchg64(SB)
+ 
+ TEXT ·SwapUintptr(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Xchguintptr(SB)
+ 
+ TEXT ·CompareAndSwapInt32(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Cas(SB)
+ 
+ TEXT ·CompareAndSwapUint32(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Cas(SB)
+ 
+ TEXT ·CompareAndSwapUintptr(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Casuintptr(SB)
+ 
+ TEXT ·CompareAndSwapInt64(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Cas64(SB)
+ 
+ TEXT ·CompareAndSwapUint64(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Cas64(SB)
+ 
+ TEXT ·AddInt32(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Xadd(SB)
+ 
+ TEXT ·AddUint32(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Xadd(SB)
+ 
+ TEXT ·AddUintptr(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Xadduintptr(SB)
+ 
+ TEXT ·AddInt64(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Xadd64(SB)
+ 
+ TEXT ·AddUint64(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Xadd64(SB)
+ 
+ TEXT ·LoadInt32(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Load(SB)
+ 
+ TEXT ·LoadUint32(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Load(SB)
+ 
+ TEXT ·LoadInt64(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Load64(SB)
+ 
+ TEXT ·LoadUint64(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Load64(SB)
+ 
+ TEXT ·LoadUintptr(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Loaduintptr(SB)
+ 
+ TEXT ·LoadPointer(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Loadp(SB)
+ 
+ TEXT ·StoreInt32(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Store(SB)
+ 
+ TEXT ·StoreUint32(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Store(SB)
+ 
+ TEXT ·StoreInt64(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Store64(SB)
+ 
+ TEXT ·StoreUint64(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Store64(SB)
+ 
+ TEXT ·StoreUintptr(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Storeuintptr(SB)
+ 
+ TEXT ·AndInt32(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·And32(SB)
+ 
+ TEXT ·AndUint32(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·And32(SB)
+ 
+ TEXT ·AndUintptr(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Anduintptr(SB)
+ 
+ TEXT ·AndInt64(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·And64(SB)
+ 
+ TEXT ·AndUint64(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·And64(SB)
+ 
+ TEXT ·OrInt32(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Or32(SB)
+ 
+ TEXT ·OrUint32(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Or32(SB)
+ 
+ TEXT ·OrUintptr(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Oruintptr(SB)
+ 
+ TEXT ·OrInt64(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Or64(SB)
+ 
+ TEXT ·OrUint64(SB),NOSPLIT,$0
++	CHECK_NIL
+ 	JMP	internal∕runtime∕atomic·Or64(SB)
+diff --git a/src/sync/atomic/nilpanic_nonos.go b/src/sync/atomic/nilpanic_nonos.go
+new file mode 100644
+index 00000000..b788adc3
+--- /dev/null
++++ b/src/sync/atomic/nilpanic_nonos.go
+@@ -0,0 +1,17 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build nonos && !race
++
++package atomic
++
++// nilPanic is where asm.s sends a nil pointer on nonos. The load below
++// carries the explicit nil check the compiler emits for nonos, so it
++// panics with the runtime error a nil dereference gives.
++//
++//go:noinline
++func nilPanic() {
++	var p *uint32
++	_ = *p
++}
