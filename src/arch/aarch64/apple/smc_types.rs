@@ -48,6 +48,8 @@ pub enum SmcError {
     /// A command is already out.
     Busy,
     Size,
+    /// No answer came in time.
+    TimedOut,
     /// The SMC refused, with this result.
     Refused(u8),
 }

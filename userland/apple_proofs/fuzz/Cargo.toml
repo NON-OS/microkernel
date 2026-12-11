@@ -160,3 +160,10 @@ doc = false
 bench = false
 
 [workspace]
+
+[[bin]]
+name = "smc_power"
+path = "fuzz_targets/smc_power.rs"
+test = false
+doc = false
+bench = false

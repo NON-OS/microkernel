@@ -58,6 +58,10 @@ pub mod rtkit_session_types;
 pub mod rtkit_system;
 #[path = "../../../../src/arch/aarch64/apple/smc.rs"]
 pub mod smc;
+#[path = "../../../../src/arch/aarch64/apple/smc_power.rs"]
+pub mod smc_power;
+#[path = "../../../../src/arch/aarch64/apple/smc_power_types.rs"]
+pub mod smc_power_types;
 #[path = "../../../../src/arch/aarch64/apple/smc_types.rs"]
 pub mod smc_types;
 #[path = "../../../../src/arch/aarch64/apple/wdt.rs"]

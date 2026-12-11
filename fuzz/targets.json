@@ -593,6 +593,10 @@
       "target": "smc"
     },
     {
+      "crate": "userland/apple_proofs",
+      "target": "smc_power"
+    },
+    {
       "crate": "userland/nonos_pkg_drive",
       "target": "pkg_header"
     },
