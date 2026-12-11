@@ -102,9 +102,10 @@ pub fn spec(city: &City, id: usize, (now, deco): (u64, u64), styles: usize) -> S
         failing: task.is_some_and(|t| t.failed > 0),
         risen: (floors * now.saturating_sub(b.born_ms).min(RISE_MS) as i64 / RISE_MS as i64).max(1),
         warm: (256 - now.saturating_sub(b.edited_ms).min(WARM_MS) * 256 / WARM_MS) as u32,
-        // The quarter of each building seconds start at its own moment, so the
-        // the flickers of the city change a few at a frame, not all at once.
-        tick: ((deco + (seed % 250) as u64) / 250) as u32,
+        // The quarter seconds start at one moment for every building, each
+        // at a phase of its own: the flickers all change on one frame, and
+        // the frames between relight nothing a flicker moved.
+        tick: (deco / 250 + (seed % 7) as u64) as u32,
     };
     let sign = super::sign::letters(&b.path);
     Spec { id, seed, floors, half, tiers, style, age, state, sign, crown, steps }

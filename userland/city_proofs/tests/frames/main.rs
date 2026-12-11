@@ -35,6 +35,7 @@ mod budget;
 mod counted;
 mod drone_glow;
 mod egress;
+mod flicker_beat;
 mod grade;
 mod heap_4k;
 mod layer_part;
