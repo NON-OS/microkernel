@@ -1087,6 +1087,7 @@
   ],
   "include": [
    ".cargo",
+   "nonos-apple-stage1/src/admitted.rs",
    "nonos-apple-stage1/src/adt.rs",
    "nonos-apple-stage1/src/boot_args.rs",
    "nonos-apple-stage1/src/carry.rs",
