@@ -26,6 +26,7 @@ theorem join_shape (h h' : Held) (group : Std.U32) (key : Std.Usize) (tid : Std.
       tid.val < i2.space.val.length ∧
       (∀ q, i2.space.val[q]? = grown h.ipc.space.val (tid.val + 1)
         capabilities.core.ipc.types.NO_TABLE q) ∧
+      capabilities.core.ipc.types.Ipc.reset h.ipc tid = ok i2 ∧
       h' = joinHeld h (h.members.set (UScalar.cast .Usize group) v2) w1 i2
         (i2.space.set (UScalar.cast .Usize tid) group) := by
   unfold capabilities.core.member.join at hstep
@@ -111,7 +112,7 @@ theorem join_shape (h h' : Held) (group : Std.U32) (key : Std.Usize) (tid : Std.
   cases hstep
   have hgv : (UScalar.cast .Usize group).val = group.val := cast_u32_usize group
   have htv : (UScalar.cast .Usize tid).val = tid.val := cast_u32_usize tid
-  refine Or.inr ⟨by rw [← hgv]; exact hm', v2, i2, w1, ?_, by rw [← htv]; exact hts, hsp, rfl⟩
+  refine Or.inr ⟨by rw [← hgv]; exact hm', v2, i2, w1, ?_, by rw [← htv]; exact hts, hsp, rfl, rfl⟩
   rw [hv2, hm1]; simp only [hgv]
 
 end NonosExtraction.SpaceMember
