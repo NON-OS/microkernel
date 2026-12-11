@@ -39,6 +39,13 @@ pub(super) unsafe fn map_devices(boot_info: &BootInfo) {
             map_device_range(event, size, &attrs);
         }
     }
+    // MTP mailbox and DockChannel, on an Apple machine whose tree names
+    // it: the keyboard and the coprocessor of the trackpad, driven by the kernel.
+    if let Ok(Some(mtp)) = &boot_info.mtp {
+        for (base, size) in [mtp.mailbox, mtp.config, mtp.data] {
+            map_device_range(base, size, &attrs);
+        }
+    }
     // The MSI controller is the third part of the interrupt controller: an ITS
     // is two 64 KiB frames, which can straddle a block boundary.
     if let Some((msi, _)) = boot_info.msi {

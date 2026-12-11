@@ -32,6 +32,8 @@ pub mod firmware_hidf;
 pub mod firmware_manifest;
 #[path = "../../../../src/arch/aarch64/apple/firmware_manifest_types.rs"]
 pub mod firmware_manifest_types;
+#[path = "../../../../src/arch/aarch64/apple/mtp_bring_up.rs"]
+pub mod mtp_bring_up;
 #[path = "../../../../src/arch/aarch64/apple/rtkit.rs"]
 pub mod rtkit;
 #[path = "../../../../src/arch/aarch64/apple/rtkit_boot.rs"]

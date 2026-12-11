@@ -39,7 +39,23 @@ windows large enough for the registers the drivers reach, a FIFO of 1 to
 0x10000 bytes, and one `iommus` entry, the same DART and stream on both;
 anything else is refused.
 
-## The DockChannel
+## Bringing MTP up
+
+`mtp::start` (`src/arch/aarch64/apple/mtp/driver.rs`) gives MTP its own
+IOMMU domain, attached to the DART and stream the tree names, and every
+buffer its RTKit asks for is mapped there (`coproc_memory.rs`); nothing
+is mapped one to one or bypasses the DART. MTP mailbox and DockChannel windows
+are mapped as device memory by the boot, with the interrupt controller
+(`mmu::boot_devices`), and the driver reaches them at their device alias. On the M5 the stream is 0, as
+the ADT `mapper-mtp` gives it; the M2 tree of Asahi Linux uses 1. The stage
+takes the stream from the ADT of the machine.
+
+`mtp_bring_up.rs` wakes RTKit and polls until it runs, for at most 2
+seconds by the monotonic clock and at most 2^20 polls, so the wait always
+ends. On a crash, a refused message or a timeout every run is unmapped,
+then freed, and then the domain is dropped, which turns the stream off and
+frees its tables. A run whose unmap failed is never freed.
+
 
 The layout is that of the driver of Asahi Linux (AsahiLinux/linux at 201be96,
 `drivers/soc/apple/dockchannel.c`). A DockChannel has a config window and
@@ -126,11 +142,12 @@ answers it.
 | A command framed as Linux frames it reads back whole; a packet not whole and right is refused | `dchid_frame_tests.rs`; fuzz target `dchid_frame` |
 | Events on interface 0 and reports on the others; init blocks to the terminator, each inside the packet; interfaces below 16 | `dchid_event_tests.rs`; fuzz target `dchid_event` |
 | STM enabled first and the rest after it is ready; one command out at a time, closed only by its own reply or a timeout; GPIO pulsed only when asked for | `dchid_start_tests.rs`; fuzz target `dchid_start` |
+| Bring-up keeps its buffers mapped once RTKit runs; a crash injected after buffers were given, or a timeout, leaves no device address mapped and no memory held; only the runs said kept stay mapped | `mtp_bring_up_tests.rs`; fuzz target `mtp_bring_up` |
 
 Fuzz runs with `cargo fuzz run <target> -- -max_total_time=60` in
 `userland/apple_proofs/fuzz`: `dockchannel` 5.4 million inputs and
-`dchid_frame` 10.3 million, `dchid_event` 8 million and `dchid_start` 2
-million, none failing.
+`dchid_frame` 10.3 million, `dchid_event` 8 million, `dchid_start` 2
+million and `mtp_bring_up` 7.6 million, none failing.
 
 Not yet shown:
 

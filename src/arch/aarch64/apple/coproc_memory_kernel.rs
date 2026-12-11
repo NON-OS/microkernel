@@ -27,9 +27,11 @@ use super::coproc_memory_types::{DmaFrames, DmaSpace, Mapped, RUN};
 
 const FRAME: u64 = 4096;
 
-pub struct DomainSpace<'a>(pub &'a IommuDomain);
+/// The domain of the coprocessor, owned: dropping it (after `CoprocMemory::stop`
+/// unmapped and freed every run) turns its streams off and frees its tables.
+pub struct DomainSpace(pub IommuDomain);
 
-impl DmaSpace for DomainSpace<'_> {
+impl DmaSpace for DomainSpace {
     fn map(&mut self, iova: u64, pa: u64, len: u64) -> Mapped {
         // SAFETY: `[pa, pa + len)` is a run `RunFrames::take` handed to
         // the memory of the coprocessor, which holds it until `stop` has unmapped

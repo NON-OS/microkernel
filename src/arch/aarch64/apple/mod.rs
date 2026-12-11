@@ -42,6 +42,7 @@ pub mod firmware_manifest;
 pub mod firmware_manifest_types;
 pub mod fiq_sources;
 pub mod mtp;
+pub mod mtp_bring_up;
 pub mod rtkit;
 pub mod rtkit_boot;
 pub mod rtkit_endpoints;

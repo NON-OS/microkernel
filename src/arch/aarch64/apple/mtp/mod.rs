@@ -18,5 +18,7 @@
 //! (docs/apple/input.md).
 
 mod described;
+mod driver;
 
 pub use described::{describe, described};
+pub use driver::{start, Mtp, BRING_UP_NS};

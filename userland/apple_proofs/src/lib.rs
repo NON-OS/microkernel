@@ -33,6 +33,8 @@ mod fiq_sources_tests;
 #[cfg(test)]
 mod firmware_tests;
 #[cfg(test)]
+mod mtp_bring_up_tests;
+#[cfg(test)]
 mod rtkit_boot_tests;
 #[cfg(test)]
 mod rtkit_session_tests;

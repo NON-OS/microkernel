@@ -131,4 +131,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "mtp_bring_up"
+path = "fuzz_targets/mtp_bring_up.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]

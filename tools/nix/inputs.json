@@ -1209,6 +1209,7 @@
    "src/arch/aarch64/apple/firmware_hidf.rs",
    "src/arch/aarch64/apple/firmware_manifest.rs",
    "src/arch/aarch64/apple/firmware_manifest_types.rs",
+   "src/arch/aarch64/apple/mtp_bring_up.rs",
    "src/arch/aarch64/apple/rtkit.rs",
    "src/arch/aarch64/apple/rtkit_boot.rs",
    "src/arch/aarch64/apple/rtkit_endpoints.rs",
