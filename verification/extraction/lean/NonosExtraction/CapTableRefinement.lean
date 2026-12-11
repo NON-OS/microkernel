@@ -131,10 +131,6 @@ theorem is_allowed_is_the_model (t : Token) (h : t.expires_at_ms = none) (n : Sy
   | .MkAttestEntries => row_MkAttestEntries t h l
   | .MkLogTail => row_MkLogTail t h l
   | .MkBootCensus => row_MkBootCensus t h l
-  | .MkTpmVendor => row_MkTpmVendor t h l
-  | .MkSendConsentAsk => row_MkSendConsentAsk t h l
-  | .MkSendConsentRedeem => row_MkSendConsentRedeem t h l
-  | .MkSendConsentTake => row_MkSendConsentTake t h l
   | .MkAttestPolicy => row_MkAttestPolicy t h l
   | .MkBootAttest => row_MkBootAttest t h l
   | .MkDeviceSecret => row_MkDeviceSecret t h l
@@ -262,6 +258,10 @@ theorem is_allowed_is_the_model (t : Token) (h : t.expires_at_ms = none) (n : Sy
   | .MkAcpiMeasured => row_MkAcpiMeasured t h l
   | .MkAcpiLoaded => row_MkAcpiLoaded t h l
   | .MkAcpiThermalLimit => row_MkAcpiThermalLimit t h l
+  | .MkTpmVendor => row_MkTpmVendor t h l
+  | .MkSendConsentAsk => row_MkSendConsentAsk t h l
+  | .MkSendConsentRedeem => row_MkSendConsentRedeem t h l
+  | .MkSendConsentTake => row_MkSendConsentTake t h l
 
 end NonosExtraction.CapTable
 

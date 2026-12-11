@@ -68,4 +68,8 @@ pub(super) const ENTRIES: &[AbiEntry] = &[
     e(b"MAMT", SyscallNumber::MkAcpiMeasured, "MkAcpiMeasured"),
     e(b"MALD", SyscallNumber::MkAcpiLoaded, "MkAcpiLoaded"),
     e(b"MATL", SyscallNumber::MkAcpiThermalLimit, "MkAcpiThermalLimit"),
+    e(b"MTPV", SyscallNumber::MkTpmVendor, "MkTpmVendor"),
+    e(b"MSCA", SyscallNumber::MkSendConsentAsk, "MkSendConsentAsk"),
+    e(b"MSCR", SyscallNumber::MkSendConsentRedeem, "MkSendConsentRedeem"),
+    e(b"MSCT", SyscallNumber::MkSendConsentTake, "MkSendConsentTake"),
 ];
