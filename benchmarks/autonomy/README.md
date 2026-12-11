@@ -101,3 +101,20 @@ tier 4 on a build with them measures them, and is published beside bench8, not m
   `def sections`).
 - a red attempt is told which of its files were outside its folders and refused
   (39-cronmatch, 40-eventlog lost `__init__.py` and `store.py` on every attempt, unsaid).
+
+bench8 misses through 44, grouped by what their logs show (a project can be in more than
+one group):
+
+- Lost files on a retry, the rest of a multi-file package not sent again: 31, 32, 33, 38, 41,
+  42, 43. Agent-side.
+- Writes outside the folders of the task refused without a word: 39, 40. Agent-side.
+- The tasks of a plan named after a part, or split in name only: 31, 35, 36. Agent-side.
+- An attribute hiding a method: 12, 34. The mistake of the coder, made easier to see.
+- The same error again after a change: in 15 projects. A note on the retry.
+- A correct change rejected on a tester test of behaviour the prompt does not ask for: 21.
+  The tester model (Qwen3 1.7B); its tests stay evidence, not a gate.
+- The logic of the coder, with every file present and nothing refused: 04, 08, 09, 15, 16, 17,
+  18, 19, 20, 22, 23, 24, 25, 26, 27, 28, 29, 30, 37, and the last attempts of 41, 43 and 44
+  (servers that reset the connection). No agent-side cause found; this is the models.
+
+No coder answer of the 146 was cut short by the answer limit (every code fence closes).
