@@ -28,6 +28,8 @@ mod exact;
 mod io;
 mod measure;
 mod native;
+#[cfg(test)]
+mod native_boot_tests;
 mod policy;
 mod selftest;
 mod selftest_derive;
@@ -44,6 +46,8 @@ fn usage() -> ! {
          nonos-stark-enroll selftest\n  \
          nonos-stark-enroll kernel <kernel-image> <root.bin> <trailer.bin>\n  \
          nonos-stark-enroll bootloader <bootloader.efi> <root.bin> <trailer.bin>\n  \
+         nonos-stark-enroll kernel-native <kernel-image> <root.bin> <trailer.bin> (development)\n  \
+         nonos-stark-enroll bootloader-native <bootloader.efi> <root.bin> <trailer.bin> (development)\n  \
          nonos-stark-enroll capsules <root.bin> <CAPS:image:trailer-out> ...\n  \
          nonos-stark-enroll verify <root.bin> <CAPS:image:trailer> ...\n  \
          nonos-stark-enroll verify-exact <root.bin> <CAPS:image:trailer> ...\n  \
@@ -59,8 +63,10 @@ fn main() {
     let a: Vec<String> = std::env::args().collect();
     match (a.get(1).map(String::as_str), a.len()) {
         (Some("selftest"), 2) => selftest::run(),
-        (Some("kernel"), 5) => commands::kernel(&a[2], &a[3], &a[4]),
-        (Some("bootloader"), 5) => commands::bootloader(&a[2], &a[3], &a[4]),
+        (Some("kernel"), 5) => commands::kernel(&a[2], &a[3], &a[4], false),
+        (Some("bootloader"), 5) => commands::bootloader(&a[2], &a[3], &a[4], false),
+        (Some("kernel-native"), 5) => commands::kernel(&a[2], &a[3], &a[4], true),
+        (Some("bootloader-native"), 5) => commands::bootloader(&a[2], &a[3], &a[4], true),
         (Some("capsules"), n) if n >= 4 => commands::capsules(&a[2], &a[3..]),
         (Some("verify"), n) if n >= 4 => verify::verify_capsules(&a[2], &a[3..]),
         (Some("verify-exact"), n) if n >= 4 => verify::verify_exact(&a[2], &a[3..]),
