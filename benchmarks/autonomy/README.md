@@ -71,4 +71,13 @@ logs with `forge testers <runs>`. On the seven runs of bench3 it was 6 of 7 such
 with Qwen3 1.7B as the tester: a weakness of the tester, published as it is, and the reason its
 tests are evidence and not a gate.
 
+On bench8 (projects 01 to 14, 15 on; the same four models; a
+4-core Intel Xeon at 2.30 GHz, CPU only), read with `forge testers` over its
+first 35 project folders: 12 attempts passed every sealed test with a tester asked. In 7 of
+them every tester test was dropped as never reaching the code, so they judge nothing. Of the
+5 whose tests ran, the test of a tester failed on 2 (40.0%). In one of those two, 21-todo-cli, the
+tests asked for behaviour the prompt does not (several texts to one `add`, an exact file
+layout), and the reviewer rejected the correct change on them. The share is measured on 5
+attempts and is not a stable rate.
+
 Neither stopped the rate of the run is that of the benchmark: the rate is the one a run to the end publishes.
