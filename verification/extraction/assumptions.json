@@ -35088,6 +35088,30 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.ProcListed.listed_in_table",
+  "file": "NonosExtraction/ProcListedRefinement.lean",
+  "area": "Proc",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.ProcListed.step_good",
+  "file": "NonosExtraction/ProcListedRefinement.lean",
+  "area": "Proc",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.ProcessMmapVa.mmapva_new_admits_exactly_this_many_bump_pages",
   "file": "NonosExtraction/ProcessMmapVaRefinement.lean",
   "area": "Process",
