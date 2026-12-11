@@ -1652,7 +1652,7 @@ def syscall.contract.cap_table.mk.check
   | syscall.numbers.defs.SyscallNumber.MkAcpiThermalLimit => ok none
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk_device::check]:
-    Source: 'src/../../../../../src/syscall/contract/cap_table/mk_device.rs', lines 22:0-99:1 -/
+    Source: 'src/../../../../../src/syscall/contract/cap_table/mk_device.rs', lines 22:0-100:1 -/
 def syscall.contract.cap_table.mk_device.check
   (caps : capabilities.token.types.defs.CapabilityToken)
   (number : syscall.numbers.defs.SyscallNumber) :
@@ -1745,8 +1745,12 @@ def syscall.contract.cap_table.mk_device.check
     let b ← syscall.caps.checks.fs.CapabilityToken.can_open_files caps
     ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkDataImportRead =>
-    let b ← syscall.caps.checks.fs.CapabilityToken.can_open_files caps
-    ok (some b)
+    let b ← syscall.caps.checks.system.CapabilityToken.can_store_write caps
+    if b
+    then
+      let b1 ← syscall.caps.checks.fs.CapabilityToken.can_open_files caps
+      ok (some b1)
+    else ok (some false)
   | syscall.numbers.defs.SyscallNumber.MkDataPassphrase =>
     let b ← syscall.caps.checks.system.CapabilityToken.can_store_write caps
     if b

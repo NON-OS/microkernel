@@ -59,7 +59,7 @@ theorem row_MkDataRead (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
 theorem row_MkDataImportRead (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkDataImportRead l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkDataImportRead)) := by
-  have e : Formal.lookupReq (tag .MkDataImportRead) = some ((.and (.has 6) .valid) : Formal.Req) := rfl
+  have e : Formal.lookupReq (tag .MkDataImportRead) = some ((.and (.and (.has 26) .valid) (.and (.has 6) .valid)) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

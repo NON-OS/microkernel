@@ -54,6 +54,9 @@ mod deny_tests;
 #[cfg(test)]
 mod admin_split_tests;
 
+#[cfg(test)]
+mod import_read_cap_tests;
+
 use crate::capabilities::CapabilityToken;
 use crate::syscall::numbers::SyscallNumber;
 

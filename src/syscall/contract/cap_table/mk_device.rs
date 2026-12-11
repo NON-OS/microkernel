@@ -46,12 +46,13 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
         SyscallNumber::MkStdoutWrite | SyscallNumber::MkPrivateWrite => caps.can_ipc(),
         SyscallNumber::MkStderrWrite => caps.can_ipc(),
         SyscallNumber::MkStoreWrite | SyscallNumber::MkStoreRead => caps.can_store_write(),
+        /* A direct read has the drive write the surface of the caller from the
+         * disk plan: it asks what an import asks. */
         SyscallNumber::MkDataImport
+        | SyscallNumber::MkDataImportRead
         | SyscallNumber::MkDataPassphrase
         | SyscallNumber::MkDataHandover => caps.can_store_write() && caps.can_open_files(),
-        SyscallNumber::MkDataStat
-        | SyscallNumber::MkDataRead
-        | SyscallNumber::MkDataImportRead => caps.can_open_files(),
+        SyscallNumber::MkDataStat | SyscallNumber::MkDataRead => caps.can_open_files(),
         SyscallNumber::MkDataFeedBegin
         | SyscallNumber::MkDataFeed
         | SyscallNumber::MkDataRemove => caps.can_stream_import(),
