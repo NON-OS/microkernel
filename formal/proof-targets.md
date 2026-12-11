@@ -168,6 +168,17 @@ theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
 --   (closed → ∃ m, Step P (abs .. t) m ∧ Step P m (abs .. t')).
 ```
 
+### E7. Integrity and confinement of `life::run`: proved
+
+`NonosExtraction/CapCoreLifeIntegrityRefinement.lean`. Through
+`run_refines`, the specification `slot_integrity` and
+`authority_confinement` hold of the extracted `life::run`: a successful call
+that changes a capability slot of an existing object was made possible by
+an acting process holding a capability to it (`run_slot_integrity`, under
+`Formal.Cap.Inv` of the state before), and a call keeps every holding inside
+a transfer-closed policy that covered the holdings before it
+(`run_confined`, under `IpcInv`). Axioms as for `run_refines`.
+
 ## Spec (formal/Formal/Cap)
 
 The specification targets, F1 to F5, are on [their own page](proof-targets-spec.md).
