@@ -1,0 +1,40 @@
+# NONOS userland: nonos_pkg_drive
+#
+# A read-only package drive: a toolchain or a model set laid on a drive of
+# its own, read in pieces, every 64 KiB chunk checked against a BLAKE3 tree
+# whose root the header of the drive carries. The format, its parse and checks,
+# and (feature `pack`, on the host) the writer of an image.
+
+[package]
+name = "nonos_pkg_drive"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+description = "The read-only package drive's format, checks and packer"
+
+[package.metadata.nonos]
+test-lane = true
+# The tests pack their images, so they run with the packer on.
+feature-lanes = ["pack"]
+
+[lib]
+
+[features]
+pack = ["std"]
+std = []
+
+[dependencies]
+blake3 = { version = "1", default-features = false, features = ["pure"] }
+
+[[test]]
+name = "roundtrip"
+required-features = ["pack"]
+
+[[test]]
+name = "refusals"
+required-features = ["pack"]
+
+[[test]]
+name = "groups"
+required-features = ["pack"]
