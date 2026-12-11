@@ -80,9 +80,10 @@ class Capsule:
         self.required = _int(fields.get("CAPSULE_REQUIRED_CAPS"))
         self.optional = _int(fields.get("CAPSULE_OPTIONAL_CAPS"))
         # Bits a development seal alone adds (tools/nonos_seal/capsules.py,
-        # dev_caps): a call that needs one is granted on a development image
-        # and refused, as the code expects, on a release one.
+        # dev_caps), granted only while a development audit reads them
+        # (cap_audit_dev).
         self.dev_optional = _int(fields.get("CAPSULE_DEV_OPTIONAL_CAPS"))
+        self.development = False
         ceiling = fields.get("CAPSULE_CAPS_CEILING")
         self.ceiling = _int(ceiling) if ceiling else None
         self.mirror = fields.get("CAPSULE_KERNEL_MIRROR") or None
@@ -101,7 +102,7 @@ class Capsule:
 
     @property
     def granted(self):
-        return self.required | self.optional | self.dev_optional
+        return self.required | self.optional | (self.dev_optional if self.development else 0)
 
 
 def _int(text):

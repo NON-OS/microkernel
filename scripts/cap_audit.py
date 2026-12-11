@@ -57,6 +57,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import cap_audit_dev as dev  # noqa: E402
 import cap_audit_kernel as kern  # noqa: E402
 import cap_audit_launch as launch  # noqa: E402
 import cap_audit_userland as user  # noqa: E402
@@ -229,10 +230,16 @@ def _best(findings, root_crate):
     return out
 
 
-def audit_one(root, capsule, kernel, wrappers, cache):
+def audit_one(root, capsule, kernel, wrappers, cache, development=False):
     linked = user.link(root, capsule, wrappers, cache)
     root_crate = (root / capsule.dir).resolve().name
+    capsule.development = development
     credit, missing, refused, notes = assess(capsule, linked.uses, kernel, root_crate)
+    capsule.development = False
+    dev_needs = set() if development else dev.release_only_needs(
+        assess, capsule, linked.uses, kernel, root_crate, missing)
+    degrade = dev.proof(root, capsule.slug)
+    capsule.development = development
     bits_out = []
     for name in kernel.names(capsule.granted):
         found = _best(credit.get(name, []), root_crate)
@@ -251,6 +258,8 @@ def audit_one(root, capsule, kernel, wrappers, cache):
     for needs, fs in sorted(grouped.items()):
         best = _best(fs, root_crate)
         missing_out.append({"needs": needs, "strength": best[0].strength,
+                            "dev_only": needs in dev_needs,
+                            "degrades": degrade if needs in dev_needs else None,
                             "evidence_count": len(best),
                             "evidence": [f.as_dict() for f in best[:KEEP]]})
     refused_out = [{"holds": n, **f.as_dict()} for n, f in refused]
@@ -327,7 +336,15 @@ def strict_failures(reports):
             out.append(f"{r['capsule']}: a crates.io tool spawned without "
                        f"{', '.join(box['vfs_unheld'])}, which vfs asks of every request, "
                        f"cannot open a file")
-        hard = [m["needs"] for m in r["missing"] if m["strength"] == kern.HARD]
+        hard = [m["needs"] for m in r["missing"]
+                if m["strength"] == kern.HARD and not (m.get("dev_only") and m.get("degrades"))]
+        unproved = [m["needs"] for m in r["missing"]
+                    if m["strength"] == kern.HARD and m.get("dev_only") and not m.get("degrades")]
+        hard = [n for n in hard if n not in unproved]
+        if unproved:
+            out.append(f"{r['capsule']}: a release image lacks {'; '.join(unproved)}, which only "
+                       f"the development seal grants; name the host test proving the code goes "
+                       f"on without it in cap_audit_dev.DEV_DEGRADES")
         if hard:
             out.append(f"{r['capsule']}: would fail without {'; '.join(hard)}")
         if r["capsule"] not in DEBUG_REQUIRED and any(
@@ -337,14 +354,14 @@ def strict_failures(reports):
     return out
 
 
-def audit(root, only=()):
+def audit(root, only=(), development=False):
     root = root.resolve()
     caps = user.capsules(root)
     handle_of = {c.slug: c.handle for c in caps}
     kernel = Kernel(root, handle_of)
     wrappers = user.Wrappers(root)
     cache = {}
-    return [audit_one(root, c, kernel, wrappers, cache) for c in caps
+    return [audit_one(root, c, kernel, wrappers, cache, development) for c in caps
             if not only or c.slug in only or c.dir.name in only]
 
 
@@ -438,6 +455,10 @@ def main() -> int:
                     help="exit 1 when a capsule lacks a bit a call it makes needs, requires "
                          "Debug outside DEBUG_REQUIRED, or is a crates.io tool outside the "
                          "sandbox or without what vfs asks (EXEMPT capsules aside)")
+    ap.add_argument("--development", action="store_true",
+                    help="audit a development image: CAPSULE_DEV_OPTIONAL_CAPS count as granted "
+                         "(without it, a call only they satisfy needs a test in "
+                         "cap_audit_dev.DEV_DEGRADES)")
     ap.add_argument("--selftest", action="store_true", help="run the parser self-test")
     args = ap.parse_args()
 
@@ -445,7 +466,7 @@ def main() -> int:
         from cap_audit_selftest import self_test
         return self_test(args.root)
     try:
-        reports = audit(args.root, set(args.capsule))
+        reports = audit(args.root, set(args.capsule), args.development)
     except kern.SourceMoved as e:
         print(f"cap-audit: {e}; update cap_audit_kernel before trusting the audit",
               file=sys.stderr)

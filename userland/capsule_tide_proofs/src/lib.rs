@@ -42,6 +42,7 @@ mod text;
 mod crew_tests;
 mod direct_checked_tests;
 mod direct_tests;
+mod drive_refused_tests;
 mod drive_tests;
 mod fitted_tests;
 mod offline_tests;

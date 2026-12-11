@@ -17,13 +17,13 @@
 //! /pkg through the vfs store, as the capsule serves it
 //! (capsule_vfs/src/pkg): stat, open, read, seek and close under /pkg; the
 //! listing of /pkg, and /pkg/ in a listing of /; no drive, no /pkg, tried
-//! again a second later; and a chunk changed on the drive after the mount
-//! refused, never served.
+//! again a second later; without the drive right (a release image vfs),
+//! no /pkg and the rest of the store served; a chunk changed after the
+//! mount refused, never served.
 
-use nonos_libc::drive::{flip_drive_byte, set_drive, set_time_ms};
+use nonos_libc::drive::{flip_drive_byte, set_drive, set_drive_right, set_time_ms};
 use nonos_pkg_drive::pack::{Item, Source};
-use nonos_pkg_drive::testing::Anchor;
-use nonos_pkg_drive::Role;
+use nonos_pkg_drive::{testing::Anchor, Role};
 
 use crate::pkg::FD_BASE;
 use crate::store::{SeekWhence, Store, StoreError};
@@ -92,6 +92,22 @@ fn with_no_drive_pkg_is_absent_and_is_tried_again_a_second_later() {
     assert_eq!(s.stat("/pkg/bin/rustc").err(), Some(StoreError::NotFound), "not yet tried again");
     set_time_ms(1_001_000);
     assert!(s.stat("/pkg/bin/rustc").is_ok(), "attached on the next try");
+}
+
+#[test]
+fn without_the_drive_right_pkg_is_absent_and_the_store_serves() {
+    set_drive(Some(image()));
+    set_drive_right(false);
+    set_time_ms(2_000_000);
+    let mut s = Store::new();
+    assert_eq!(s.stat("/pkg/bin/rustc").err(), Some(StoreError::NotFound));
+    assert_eq!(s.stat("/pkg").err(), Some(StoreError::NotFound));
+    let fd = s.open("/f", 7, true, true, false, false, true).unwrap();
+    s.write(fd, 7, b"kept").unwrap();
+    s.seek(fd, 7, SeekWhence::Set, 0).unwrap();
+    assert_eq!(s.read(fd, 7, 16).unwrap(), b"kept", "the rest of the store serves");
+    let root = names(&s.list("/", 4096, 1));
+    assert!(root.contains(&"/f".to_string()) && !root.contains(&"/pkg/".to_string()), "{root:?}");
 }
 
 #[test]
