@@ -36,6 +36,7 @@ mod counted;
 mod drone_glow;
 mod egress;
 mod grade;
+mod heap_4k;
 mod layer_part;
 mod lit_cache;
 mod look_switch;

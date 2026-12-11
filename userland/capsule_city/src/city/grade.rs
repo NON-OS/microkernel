@@ -53,6 +53,11 @@ pub struct Grade {
     pub room: Option<usize>,
 }
 
+/// The room a trail is taken with beyond its own size, and short of which
+/// a trail held is let go, so a look that needs the heap back (the neon
+/// city buffers, after the model look) finds it rather than the reserve.
+const SPARE: usize = 8 << 20;
+
 impl Grade {
     /// Grade the `w` by `h` pixels of `px`, rows `stride` apart, in `theme`.
     /// The trail is drawn only while `moving`: a still city leaves none, and
@@ -97,13 +102,14 @@ impl Grade {
         }
     }
 
-    /// Whether the buffer of the trail is the size of the frame, made so if the heap
-    /// has room; without room the theme is drawn with no trail.
+    /// Whether the buffer of the trail is the size of the frame, made so with room for
+    /// it and SPARE; held, let go under SPARE. Without it, no trail.
     fn ready(&mut self, w: usize, h: usize) -> bool {
-        if self.size == (w, h) {
+        let short = |need: usize| self.room.is_some_and(|r| r < need);
+        if self.size == (w, h) && !short(SPARE) {
             return true;
         }
-        if self.room.is_some_and(|r| r < w * h * 4) {
+        if short(w * h * 4 + SPARE) {
             (self.last, self.size) = (Vec::new(), (0, 0));
             return false;
         }

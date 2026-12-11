@@ -76,3 +76,29 @@ fn a_grade_with_no_room_keeps_no_trail() {
         assert_eq!(a, b, "a trail was drawn with no room for it");
     }
 }
+
+#[test]
+fn a_trail_is_taken_with_room_to_spare_and_let_go_short_of_it() {
+    let (w, h) = (64u32, 32u32);
+    let need = (w * h * 4) as usize;
+    let spare = 8 << 20;
+    let theme = &CITY_THEMES[2];
+    let lit = vec![0x00FF_FFFFu32; (w * h) as usize];
+    let dark = vec![0u32; (w * h) as usize];
+    // Whether a lit frame then a dark one leaves a trail at `rooms`.
+    let trails = |rooms: [Option<usize>; 2]| {
+        let mut g = Grade::default();
+        let mut out = Vec::new();
+        for (frame, room) in [lit.clone(), dark.clone()].into_iter().zip(rooms) {
+            g.room = room;
+            let mut px = frame;
+            g.apply(theme, (&mut px, w as usize), (w, h), true);
+            out = px;
+        }
+        out.iter().any(|&p| p & 0x00FF_FFFF != 0)
+    };
+    assert!(!trails([Some(need + spare - 1); 2]), "taken without its spare");
+    assert!(trails([Some(need + spare); 2]), "not taken with its spare");
+    assert!(trails([Some(need + spare), Some(spare)]), "let go with its spare left");
+    assert!(!trails([Some(need + spare), Some(spare - 1)]), "kept short of its spare");
+}

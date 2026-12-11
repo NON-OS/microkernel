@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The heap a test thread holds: every allocation this binary makes goes
 //! through the system allocator and is counted on the thread that made it,
-//! so a test reads what its own frames keep, whatever runs beside it.
+//! so a test reads what its own frames keep, whatever runs beside it, and
+//! the most they held at once.
 
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
@@ -24,10 +25,14 @@ struct Counted;
 
 thread_local! {
     static LIVE: Cell<isize> = const { Cell::new(0) };
+    static PEAK: Cell<isize> = const { Cell::new(0) };
 }
 
 fn count(by: isize) {
-    let _ = LIVE.try_with(|l| l.set(l.get() + by));
+    let _ = LIVE.try_with(|l| {
+        l.set(l.get() + by);
+        let _ = PEAK.try_with(|p| p.set(p.get().max(l.get())));
+    });
 }
 
 // SAFETY: every call is passed straight to `System` with the caller
@@ -59,4 +64,14 @@ static COUNTED: Counted = Counted;
 /// The bytes this thread holds now.
 pub fn live() -> isize {
     LIVE.with(Cell::get)
+}
+
+/// The most this thread has held since `from_now` was last called.
+pub fn peak() -> isize {
+    PEAK.with(Cell::get)
+}
+
+/// Start the high-water mark again from what the thread holds now.
+pub fn from_now() {
+    PEAK.with(|p| p.set(live()));
 }
