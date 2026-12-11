@@ -376,6 +376,15 @@ theorem syscall_caps_checks_system_CapabilityToken_can_store_write_never_fails (
   all_goals first | (simp [hb]; done) | (step*; done) | (simp [hb]; cases b <;> simp <;> step*)
 
 @[step]
+theorem syscall_caps_checks_drive_CapabilityToken_can_drive_read_never_fails (t : Token) (clock : Clock) :
+    syscall.caps.checks.drive.CapabilityToken.can_drive_read t ⦃ _ => True ⦄ := by
+  obtain ⟨b, hb⟩ := is_valid_ok t clock
+  unfold syscall.caps.checks.drive.CapabilityToken.can_drive_read
+  simp only [grants_spec, bind_tc_ok]
+  repeat' split
+  all_goals first | (simp [hb]; done) | (step*; done) | (simp [hb]; cases b <;> simp <;> step*)
+
+@[step]
 theorem syscall_caps_checks_system_CapabilityToken_can_foreign_exec_never_fails (t : Token) (clock : Clock) :
     syscall.caps.checks.system.CapabilityToken.can_foreign_exec t ⦃ _ => True ⦄ := by
   obtain ⟨b, hb⟩ := is_valid_ok t clock
@@ -604,6 +613,7 @@ theorem is_allowed_never_fails (t : Token) (n : Sys) (launcher : Bool) (clock : 
 #print axioms syscall_caps_checks_system_CapabilityToken_can_attest_read_never_fails
 #print axioms syscall_caps_checks_system_CapabilityToken_can_attest_doc_never_fails
 #print axioms syscall_caps_checks_system_CapabilityToken_can_store_write_never_fails
+#print axioms syscall_caps_checks_drive_CapabilityToken_can_drive_read_never_fails
 #print axioms syscall_caps_checks_system_CapabilityToken_can_foreign_exec_never_fails
 #print axioms syscall_caps_checks_system_CapabilityToken_can_stream_import_never_fails
 #print axioms syscall_caps_checks_system_CapabilityToken_can_user_files_never_fails

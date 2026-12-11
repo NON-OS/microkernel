@@ -359,6 +359,8 @@ def capabilities.types.defs.Capability.bit
   | capabilities.types.defs.Capability.Workbench => 1#u64 <<< 45#i32
   | capabilities.types.defs.Capability.RawNetInject => 1#u64 <<< 46#i32
   | capabilities.types.defs.Capability.RawNetCapture => 1#u64 <<< 47#i32
+  | capabilities.types.defs.Capability.DrivePackages => 1#u64 <<< 48#i32
+  | capabilities.types.defs.Capability.DriveModels => 1#u64 <<< 49#i32
 
 /-- [nonos_x_cap_table::syscall::caps::checks::core_exec::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::can_getpid]:
     Source: 'src/../../../../../src/syscall/caps/checks/core_exec.rs', lines 21:4-23:5
@@ -371,6 +373,24 @@ def syscall.caps.checks.core_exec.CapabilityToken.can_getpid
   if b
   then capabilities.token.types.query.CapabilityToken.is_valid self
   else ok false
+
+/-- [nonos_x_cap_table::syscall::caps::checks::drive::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::can_drive_read]:
+    Source: 'src/../../../../../src/syscall/caps/checks/drive.rs', lines 35:4-37:5
+    Visibility: public -/
+def syscall.caps.checks.drive.CapabilityToken.can_drive_read
+  (self : capabilities.token.types.defs.CapabilityToken) : Result Bool := do
+  let b ←
+    capabilities.token.types.query.CapabilityToken.grants self
+      capabilities.types.defs.Capability.DrivePackages
+  if b
+  then capabilities.token.types.query.CapabilityToken.is_valid self
+  else
+    let b1 ←
+      capabilities.token.types.query.CapabilityToken.grants self
+        capabilities.types.defs.Capability.DriveModels
+    if b1
+    then capabilities.token.types.query.CapabilityToken.is_valid self
+    else ok false
 
 /-- [nonos_x_cap_table::syscall::caps::checks::fs::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::can_open_files]:
     Source: 'src/../../../../../src/syscall/caps/checks/fs.rs', lines 29:4-31:5
@@ -785,6 +805,7 @@ def syscall.contract.cap_table.admin.check
   | syscall.numbers.defs.SyscallNumber.MkDataStat => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataImportRead => ok none
+  | syscall.numbers.defs.SyscallNumber.MkDriveRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataPassphrase => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataHandover => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataFeedBegin => ok none
@@ -820,6 +841,13 @@ def syscall.contract.cap_table.admin.check
   | syscall.numbers.defs.SyscallNumber.MkObjDelete => ok none
   | syscall.numbers.defs.SyscallNumber.MkObjRevoke => ok none
   | syscall.numbers.defs.SyscallNumber.MkObjIdentify => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjNew => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpSend => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpCall => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpReceive => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpReplyReceive => ok none
+  | syscall.numbers.defs.SyscallNumber.MkNtfSignal => ok none
+  | syscall.numbers.defs.SyscallNumber.MkNtfWait => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceList => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceClaim => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceRelease => ok none
@@ -1034,6 +1062,7 @@ def syscall.contract.cap_table.crypto.check
   | syscall.numbers.defs.SyscallNumber.MkDataStat => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataImportRead => ok none
+  | syscall.numbers.defs.SyscallNumber.MkDriveRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataPassphrase => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataHandover => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataFeedBegin => ok none
@@ -1069,6 +1098,13 @@ def syscall.contract.cap_table.crypto.check
   | syscall.numbers.defs.SyscallNumber.MkObjDelete => ok none
   | syscall.numbers.defs.SyscallNumber.MkObjRevoke => ok none
   | syscall.numbers.defs.SyscallNumber.MkObjIdentify => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjNew => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpSend => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpCall => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpReceive => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpReplyReceive => ok none
+  | syscall.numbers.defs.SyscallNumber.MkNtfSignal => ok none
+  | syscall.numbers.defs.SyscallNumber.MkNtfWait => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceList => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceClaim => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceRelease => ok none
@@ -1268,6 +1304,7 @@ def syscall.contract.cap_table.graphics.check
     | syscall.numbers.defs.SyscallNumber.MkDataStat => ok none
     | syscall.numbers.defs.SyscallNumber.MkDataRead => ok none
     | syscall.numbers.defs.SyscallNumber.MkDataImportRead => ok none
+    | syscall.numbers.defs.SyscallNumber.MkDriveRead => ok none
     | syscall.numbers.defs.SyscallNumber.MkDataPassphrase => ok none
     | syscall.numbers.defs.SyscallNumber.MkDataHandover => ok none
     | syscall.numbers.defs.SyscallNumber.MkDataFeedBegin => ok none
@@ -1303,6 +1340,13 @@ def syscall.contract.cap_table.graphics.check
     | syscall.numbers.defs.SyscallNumber.MkObjDelete => ok none
     | syscall.numbers.defs.SyscallNumber.MkObjRevoke => ok none
     | syscall.numbers.defs.SyscallNumber.MkObjIdentify => ok none
+    | syscall.numbers.defs.SyscallNumber.MkObjNew => ok none
+    | syscall.numbers.defs.SyscallNumber.MkEpSend => ok none
+    | syscall.numbers.defs.SyscallNumber.MkEpCall => ok none
+    | syscall.numbers.defs.SyscallNumber.MkEpReceive => ok none
+    | syscall.numbers.defs.SyscallNumber.MkEpReplyReceive => ok none
+    | syscall.numbers.defs.SyscallNumber.MkNtfSignal => ok none
+    | syscall.numbers.defs.SyscallNumber.MkNtfWait => ok none
     | syscall.numbers.defs.SyscallNumber.MkDeviceList => ok none
     | syscall.numbers.defs.SyscallNumber.MkDeviceClaim => ok none
     | syscall.numbers.defs.SyscallNumber.MkDeviceRelease => ok none
@@ -1422,7 +1466,7 @@ def syscall.contract.cap_table.graphics.check
   else ok (some false)
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk::check]:
-    Source: 'src/../../../../../src/syscall/contract/cap_table/mk.rs', lines 23:0-88:1 -/
+    Source: 'src/../../../../../src/syscall/contract/cap_table/mk.rs', lines 23:0-95:1 -/
 def syscall.contract.cap_table.mk.check
   (caps : capabilities.token.types.defs.CapabilityToken)
   (number : syscall.numbers.defs.SyscallNumber) :
@@ -1520,6 +1564,7 @@ def syscall.contract.cap_table.mk.check
   | syscall.numbers.defs.SyscallNumber.MkDataStat => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataImportRead => ok none
+  | syscall.numbers.defs.SyscallNumber.MkDriveRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataPassphrase => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataHandover => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataFeedBegin => ok none
@@ -1590,6 +1635,27 @@ def syscall.contract.cap_table.mk.check
     let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
     ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkObjIdentify =>
+    let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
+    ok (some b)
+  | syscall.numbers.defs.SyscallNumber.MkObjNew =>
+    let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
+    ok (some b)
+  | syscall.numbers.defs.SyscallNumber.MkEpSend =>
+    let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
+    ok (some b)
+  | syscall.numbers.defs.SyscallNumber.MkEpCall =>
+    let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
+    ok (some b)
+  | syscall.numbers.defs.SyscallNumber.MkEpReceive =>
+    let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
+    ok (some b)
+  | syscall.numbers.defs.SyscallNumber.MkEpReplyReceive =>
+    let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
+    ok (some b)
+  | syscall.numbers.defs.SyscallNumber.MkNtfSignal =>
+    let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
+    ok (some b)
+  | syscall.numbers.defs.SyscallNumber.MkNtfWait =>
     let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
     ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkDeviceList => ok none
@@ -1720,7 +1786,7 @@ def syscall.contract.cap_table.mk.check
     ok (some b)
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk_device::check]:
-    Source: 'src/../../../../../src/syscall/contract/cap_table/mk_device.rs', lines 22:0-100:1 -/
+    Source: 'src/../../../../../src/syscall/contract/cap_table/mk_device.rs', lines 22:0-102:1 -/
 def syscall.contract.cap_table.mk_device.check
   (caps : capabilities.token.types.defs.CapabilityToken)
   (number : syscall.numbers.defs.SyscallNumber) :
@@ -1820,6 +1886,9 @@ def syscall.contract.cap_table.mk_device.check
       let b1 ← syscall.caps.checks.fs.CapabilityToken.can_open_files caps
       ok (some b1)
     else ok (some false)
+  | syscall.numbers.defs.SyscallNumber.MkDriveRead =>
+    let b ← syscall.caps.checks.drive.CapabilityToken.can_drive_read caps
+    ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkDataPassphrase =>
     let b ← syscall.caps.checks.system.CapabilityToken.can_store_write caps
     if b
@@ -1881,6 +1950,13 @@ def syscall.contract.cap_table.mk_device.check
   | syscall.numbers.defs.SyscallNumber.MkObjDelete => ok none
   | syscall.numbers.defs.SyscallNumber.MkObjRevoke => ok none
   | syscall.numbers.defs.SyscallNumber.MkObjIdentify => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjNew => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpSend => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpCall => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpReceive => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpReplyReceive => ok none
+  | syscall.numbers.defs.SyscallNumber.MkNtfSignal => ok none
+  | syscall.numbers.defs.SyscallNumber.MkNtfWait => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceList =>
     let b ←
       capabilities.token.types.authority_admin.CapabilityToken.can_device_enum
@@ -2245,6 +2321,7 @@ def syscall.contract.cap_table.mk_ipc.check
   | syscall.numbers.defs.SyscallNumber.MkDataStat => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataImportRead => ok none
+  | syscall.numbers.defs.SyscallNumber.MkDriveRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataPassphrase => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataHandover => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataFeedBegin => ok none
@@ -2284,6 +2361,13 @@ def syscall.contract.cap_table.mk_ipc.check
   | syscall.numbers.defs.SyscallNumber.MkObjDelete => ok none
   | syscall.numbers.defs.SyscallNumber.MkObjRevoke => ok none
   | syscall.numbers.defs.SyscallNumber.MkObjIdentify => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjNew => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpSend => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpCall => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpReceive => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpReplyReceive => ok none
+  | syscall.numbers.defs.SyscallNumber.MkNtfSignal => ok none
+  | syscall.numbers.defs.SyscallNumber.MkNtfWait => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceList => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceClaim => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceRelease => ok none
@@ -2478,6 +2562,7 @@ def syscall.contract.cap_table.mk_platform.check
   | syscall.numbers.defs.SyscallNumber.MkDataStat => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataImportRead => ok none
+  | syscall.numbers.defs.SyscallNumber.MkDriveRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataPassphrase => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataHandover => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataFeedBegin => ok none
@@ -2513,6 +2598,13 @@ def syscall.contract.cap_table.mk_platform.check
   | syscall.numbers.defs.SyscallNumber.MkObjDelete => ok none
   | syscall.numbers.defs.SyscallNumber.MkObjRevoke => ok none
   | syscall.numbers.defs.SyscallNumber.MkObjIdentify => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjNew => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpSend => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpCall => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpReceive => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpReplyReceive => ok none
+  | syscall.numbers.defs.SyscallNumber.MkNtfSignal => ok none
+  | syscall.numbers.defs.SyscallNumber.MkNtfWait => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceList => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceClaim => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceRelease => ok none
@@ -2858,6 +2950,7 @@ def syscall.contract.cap_table.mk_proc.check
   | syscall.numbers.defs.SyscallNumber.MkDataStat => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataImportRead => ok none
+  | syscall.numbers.defs.SyscallNumber.MkDriveRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataPassphrase => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataHandover => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataFeedBegin => ok none
@@ -2909,6 +3002,13 @@ def syscall.contract.cap_table.mk_proc.check
   | syscall.numbers.defs.SyscallNumber.MkObjDelete => ok none
   | syscall.numbers.defs.SyscallNumber.MkObjRevoke => ok none
   | syscall.numbers.defs.SyscallNumber.MkObjIdentify => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjNew => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpSend => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpCall => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpReceive => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpReplyReceive => ok none
+  | syscall.numbers.defs.SyscallNumber.MkNtfSignal => ok none
+  | syscall.numbers.defs.SyscallNumber.MkNtfWait => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceList => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceClaim => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceRelease => ok none
@@ -3119,6 +3219,7 @@ def syscall.contract.cap_table.mk_surface.check
   | syscall.numbers.defs.SyscallNumber.MkDataStat => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataImportRead => ok none
+  | syscall.numbers.defs.SyscallNumber.MkDriveRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataPassphrase => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataHandover => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataFeedBegin => ok none
@@ -3158,6 +3259,13 @@ def syscall.contract.cap_table.mk_surface.check
   | syscall.numbers.defs.SyscallNumber.MkObjDelete => ok none
   | syscall.numbers.defs.SyscallNumber.MkObjRevoke => ok none
   | syscall.numbers.defs.SyscallNumber.MkObjIdentify => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjNew => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpSend => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpCall => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpReceive => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpReplyReceive => ok none
+  | syscall.numbers.defs.SyscallNumber.MkNtfSignal => ok none
+  | syscall.numbers.defs.SyscallNumber.MkNtfWait => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceList => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceClaim => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceRelease => ok none
@@ -3389,6 +3497,7 @@ def syscall.contract.cap_table.mk_trust.check
   | syscall.numbers.defs.SyscallNumber.MkDataStat => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataImportRead => ok none
+  | syscall.numbers.defs.SyscallNumber.MkDriveRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataPassphrase => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataHandover => ok none
   | syscall.numbers.defs.SyscallNumber.MkDataFeedBegin => ok none
@@ -3424,6 +3533,13 @@ def syscall.contract.cap_table.mk_trust.check
   | syscall.numbers.defs.SyscallNumber.MkObjDelete => ok none
   | syscall.numbers.defs.SyscallNumber.MkObjRevoke => ok none
   | syscall.numbers.defs.SyscallNumber.MkObjIdentify => ok none
+  | syscall.numbers.defs.SyscallNumber.MkObjNew => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpSend => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpCall => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpReceive => ok none
+  | syscall.numbers.defs.SyscallNumber.MkEpReplyReceive => ok none
+  | syscall.numbers.defs.SyscallNumber.MkNtfSignal => ok none
+  | syscall.numbers.defs.SyscallNumber.MkNtfWait => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceList => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceClaim => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceRelease => ok none
