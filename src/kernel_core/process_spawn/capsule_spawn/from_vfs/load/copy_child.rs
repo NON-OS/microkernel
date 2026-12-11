@@ -81,6 +81,9 @@ pub(crate) fn spawn_copy_child(
         stdio,
         parent,
     };
+    // The authoritative count: a slot taken under the same lock as the count,
+    // held until the spawn returns, so concurrent copies cannot overrun it.
+    let _slot = copies::take(&measured).ok_or(LoadError::Limit)?;
     spawn_copy_install(&params).map_err(LoadError::Spawn)
 }
 

@@ -20,7 +20,45 @@
 //! so. A copy is a process under the reserved `copy.` label, attested under
 //! the measurement of that program; the original is not one.
 
+use alloc::collections::BTreeMap;
+use spin::Mutex;
+
+use super::copy_rule::take_slot;
 use crate::process::{ProcessState, PROCESS_TABLE};
+
+/// Slots taken by copy spawns not yet returned, per measurement. A copy is
+/// counted by its slot from before its process exists until its spawn
+/// returns, and by its attest record from the end of its install: for a
+/// moment both, never neither, so the count only ever errs high.
+static IN_FLIGHT: Mutex<BTreeMap<[u8; 32], usize>> = Mutex::new(BTreeMap::new());
+
+/// A slot for one copy of the program `measured` measures, held while it is
+/// spawned and given back when this is dropped.
+pub(crate) struct Slot([u8; 32]);
+
+/// A slot when fewer than MAX_LIVE_COPIES copies are alive or being
+/// spawned, counted and taken under one lock.
+pub(crate) fn take(measured: &[u8; 32]) -> Option<Slot> {
+    let mut in_flight = IN_FLIGHT.lock();
+    let taken = in_flight.get(measured).copied().unwrap_or(0);
+    if !take_slot(live_copies(measured), taken) {
+        return None;
+    }
+    *in_flight.entry(*measured).or_insert(0) += 1;
+    Some(Slot(*measured))
+}
+
+impl Drop for Slot {
+    fn drop(&mut self) {
+        let mut in_flight = IN_FLIGHT.lock();
+        if let Some(n) = in_flight.get_mut(&self.0) {
+            *n -= 1;
+            if *n == 0 {
+                in_flight.remove(&self.0);
+            }
+        }
+    }
+}
 
 /// The label every copy is created under (from_vfs/load/copy_child.rs).
 pub(crate) const COPY_PREFIX: &str = "copy.";

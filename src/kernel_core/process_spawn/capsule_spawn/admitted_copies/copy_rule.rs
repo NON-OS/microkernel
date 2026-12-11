@@ -77,3 +77,12 @@ pub(crate) fn admit_copy(
     }
     Ok(CopyGrant { caps, endpoint: parent.registers_service })
 }
+
+/// Whether a copy may take a slot, with `attested` copies of its program
+/// alive and attested and `in_flight` slots taken by spawns not yet done.
+/// Taken under one lock with the count (admitted_copies/live.rs, take), so
+/// two spawns at MAX_LIVE_COPIES - 1 cannot both pass: the second sees the
+/// the slot of first.
+pub(crate) fn take_slot(attested: usize, in_flight: usize) -> bool {
+    attested + in_flight < MAX_LIVE_COPIES
+}

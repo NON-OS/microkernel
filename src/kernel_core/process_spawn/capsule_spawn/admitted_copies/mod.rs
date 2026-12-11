@@ -29,7 +29,7 @@ use alloc::sync::Arc;
 use spin::Mutex;
 
 pub(crate) use copy_rule::{admit_copy, Parent, Refused};
-pub(crate) use live::{live_copies, COPY_PREFIX};
+pub(crate) use live::{live_copies, take, COPY_PREFIX};
 use table::{Recorded, Table};
 
 /// What a proved admission granted, kept for its copies.

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::copy_rule::{admit_copy, CopyGrant, Parent, Refused, MAX_LIVE_COPIES};
+use super::copy_rule::{admit_copy, take_slot, CopyGrant, Parent, Refused, MAX_LIVE_COPIES};
 
 fn measure(elf: &[u8]) -> [u8; 32] {
     *blake3::hash(elf).as_bytes()
@@ -66,3 +66,24 @@ fn copies_starting_copies_stop_at_the_live_limit() {
     assert_eq!(admit_copy(&full, &measure(SERVICE), admitted), Err(Refused::NotSelf));
 }
 
+
+
+#[test]
+fn two_copy_spawns_racing_at_the_last_slot_take_it_once() {
+    // The kernel counts and takes under one lock (live.rs, take): what each
+    // spawn sees is the attested copies and the slots taken before it.
+    let attested = MAX_LIVE_COPIES - 1;
+    let mut in_flight = 0;
+    let first = take_slot(attested, in_flight);
+    if first {
+        in_flight += 1;
+    }
+    let second = take_slot(attested, in_flight);
+    assert!(first && !second, "one of the two takes the last slot");
+    // The first lands: attested and its slot not yet given back, counted twice
+    // for a moment, never less; then the slot is given back.
+    assert!(!take_slot(attested + 1, in_flight));
+    assert!(!take_slot(attested + 1, 0));
+    // One ends: a slot is free again.
+    assert!(take_slot(attested, 0));
+}
