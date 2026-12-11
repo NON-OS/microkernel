@@ -12,7 +12,7 @@
 use std::fs::File;
 use std::io::{Read, Write};
 use std::os::fd::AsRawFd;
-use std::os::unix::fs::PermissionsExt;
+use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::Path;
 
 use crate::files_at::{give, is_link, mounted_from, name, open_dir, open_in, split};
@@ -93,10 +93,21 @@ pub fn read(path: &Path) -> Option<Vec<u8>> {
     Some(out)
 }
 
-/// `path` opened to append, created if absent and then those of `owner`, never
-/// through a link.
+/// `path` opened to append, never through a symbolic link. A file this
+/// run creates (O_EXCL) is given to `owner`. One already there is used
+/// only if it is a regular file with one name, already `owner` (this
+//those of / process, with no owner): a hard link the person made to a file of
+//those of / root, such as /private/etc/sudoers, is refused, never written or
+/// given away.
 pub fn append(path: &Path, owner: Owner) -> Option<File> {
     let (dir, file) = split(path)?;
-    let f = open_in(&dir, &file, libc::O_WRONLY | libc::O_CREAT | libc::O_APPEND, 0o644)?;
-    give(&f, owner).then_some(f)
+    let flags = libc::O_WRONLY | libc::O_APPEND;
+    if let Some(f) = open_in(&dir, &file, flags | libc::O_CREAT | libc::O_EXCL, 0o644) {
+        return give(&f, owner).then_some(f);
+    }
+    let f = open_in(&dir, &file, flags, 0)?;
+    let m = f.metadata().ok()?;
+    // SAFETY: geteuid and getegid only read the ids of this process.
+    let (uid, _) = owner.unwrap_or_else(|| unsafe { (libc::geteuid(), libc::getegid()) });
+    (m.file_type().is_file() && m.nlink() == 1 && m.uid() == uid).then_some(f)
 }

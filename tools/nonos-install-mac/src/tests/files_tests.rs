@@ -5,6 +5,7 @@
 //! it; a relative path or one with .. is refused.
 
 use crate::files::{append, make_dir, read, write, write_private};
+use std::io::Write;
 use std::os::unix::fs::{symlink, PermissionsExt};
 use std::path::PathBuf;
 
@@ -134,5 +135,58 @@ fn roots_record_path_holds_on_a_mac_whose_var_is_a_link() {
     assert_eq!(back.as_deref(), Some(&b"volume x\n"[..]));
     assert!(!through, "a path through /var never is");
     assert!(d.join("private/var/db/nonos-install/install-record.txt").is_file());
+    std::fs::remove_dir_all(&d).unwrap();
+}
+
+/// The log, opened by root in the Library of the person: a hard link the person
+/// put there to a file of root is refused, and that file is neither
+/// written nor given to the person. A log the person already owns, with one
+/// name, is appended to; one this run makes is theirs.
+#[test]
+fn a_hard_link_to_a_file_of_roots_is_never_appended_to_or_given_away() {
+    use std::os::unix::fs::MetadataExt;
+    let d = scratch("hardlink");
+    // SAFETY: getuid and getgid only read the ids of this process.
+    let ids = unsafe { (libc::getuid(), libc::getgid()) };
+    let person = if ids.0 == 0 { (501, 20) } else { (ids.0 + 1, ids.1) };
+    let victim = d.join("sudoers");
+    std::fs::write(&victim, b"root ALL\n").unwrap();
+    std::fs::create_dir_all(d.join("Logs")).unwrap();
+    let log = d.join("Logs/nonos-install-mac.log");
+    std::fs::hard_link(&victim, &log).unwrap();
+    assert!(append(&log, Some(person)).is_none());
+    let v = std::fs::metadata(&victim).unwrap();
+    assert_eq!(std::fs::read(&victim).unwrap(), b"root ALL\n");
+    assert_eq!((v.uid(), v.gid()), ids, "never given away");
+    // A log this run creates is that of the person; reopened, it is appended to
+    // only while it is still theirs with one name.
+    std::fs::remove_file(&log).unwrap();
+    let me = Some(ids);
+    assert!(append(&log, me).is_some_and(|mut f| f.write_all(b"one\n").is_ok()));
+    assert!(append(&log, me).is_some_and(|mut f| f.write_all(b"two\n").is_ok()));
+    assert_eq!(std::fs::read(&log).unwrap(), b"one\ntwo\n");
+    std::fs::remove_dir_all(&d).unwrap();
+}
+
+/// The record and every other file root writes in the home of the person go
+/// through a new file renamed over the name: a hard link put there to a
+/// file of root is replaced, and that file is neither written nor given
+/// to the person.
+#[test]
+fn a_write_over_a_hard_link_replaces_the_name_and_leaves_roots_file() {
+    use std::os::unix::fs::MetadataExt;
+    let d = scratch("hardwrite");
+    // SAFETY: getuid and getgid only read the ids of this process.
+    let ids = unsafe { (libc::getuid(), libc::getgid()) };
+    let victim = d.join("sudoers");
+    std::fs::write(&victim, b"root ALL\n").unwrap();
+    let record = d.join("install-record.txt");
+    std::fs::hard_link(&victim, &record).unwrap();
+    assert!(write(&record, b"volume x\n", false, Some(ids)));
+    assert_eq!(std::fs::read(&victim).unwrap(), b"root ALL\n");
+    assert_eq!(std::fs::read(&record).unwrap(), b"volume x\n");
+    let (v, r) = (std::fs::metadata(&victim).unwrap(), std::fs::metadata(&record).unwrap());
+    assert_eq!((v.nlink(), r.nlink()), (1, 1));
+    assert_ne!(v.ino(), r.ino());
     std::fs::remove_dir_all(&d).unwrap();
 }
