@@ -113,22 +113,28 @@ impl Neon {
             }
         }
         super::ascii_over::over(&mut types, cols, &self.names, &self.agents);
+        // Which glyph bit each screen column of a cell shows, and each
+        // the glyph row of screen row: worked once, not once a pixel.
+        let shift: alloc::vec::Vec<u32> = (0..cw * k).map(|dx| (7 - dx * 8 / (cw * k)) as u32).collect();
         for (i, t) in types.iter().enumerate() {
             let (cx, cy) = (i % cols * cw, i / cols * ch);
             let glyph = rows_of(t.face);
             let (sw, sh) = (((cx + cw).min(pw) - cx) * k, ((cy + ch).min(ph) - cy) * k);
+            let x = ox + cx * k;
+            if x >= w {
+                continue;
+            }
+            let sw = sw.min(w - x);
+            let (ink, ground) = (0xFF00_0000 | t.ink, 0xFF00_0000 | t.ground);
             for dy in 0..sh {
                 let y = oy + cy * k + dy;
                 if y >= h {
                     break;
                 }
-                let bits = glyph[dy * 16 / (ch * k)];
-                for dx in 0..sw {
-                    let x = ox + cx * k + dx;
-                    let lit = bits >> (7 - dx * 8 / (cw * k)) & 1 == 1;
-                    if let Some(p) = px.get_mut(y * stride + x).filter(|_| x < w) {
-                        *p = 0xFF00_0000 | if lit { t.ink } else { t.ground };
-                    }
+                let bits = glyph[dy * 16 / (ch * k)] as u32;
+                let Some(row) = px.get_mut(y * stride + x..y * stride + x + sw) else { break };
+                for (p, s) in row.iter_mut().zip(&shift) {
+                    *p = if bits >> s & 1 == 1 { ink } else { ground };
                 }
             }
         }
