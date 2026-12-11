@@ -96,6 +96,7 @@ the set is measured as received (`nox_flow.vy`).
 | `src/INoxMachineBond.vyi` | the bond functions the settlement calls |
 | `src/NoxWorkSettlement.vy` | the settlement contract: the modules above, initialised once |
 | `tools/gen_bytecode.py` | writes the bytecode of the symbolic suite from the pinned compiler; `--check` in CI |
+| `tools/run_halmos.sh` | the halmos checks that finish in seconds, each required to pass; run in CI |
 | `symbolic/` | halmos checks of the compiled bytecode (forge project, no dependencies) |
 | `tools/check_no_privilege.py` | fails on any privileged or upgrade path |
 | `tools/check_reentrancy.py` | fails on an external that reaches an external call without `@nonreentrant` |
@@ -208,7 +209,11 @@ explores real inputs. Vyper dispatches through a jump table, so the last
 check enumerates selectors concretely and leaves the arguments symbolic;
 it needs `--storage-layout generic` because Vyper hashes mapping slots in a
 different order from Solidity. CI regenerates the bytecode and fails on any
-difference; it does not run halmos yet.
+difference, then runs `tools/run_halmos.sh`: the ten checks that finish in
+seconds on the default of the halmos solver (every row above marked passed, except
+`check_split_team` and `check_split_creators`, which need bitwuzla), about
+10 s in all, each required to pass. The bitwuzla checks and the two slash
+coverage checks are run by hand.
 
 The fuzzers echidna (2.2.7, 2.3.1) and medusa (1.3.1) do not run Vyper
 0.4.3 contracts here: echidna crashes on any immutable and medusa fails to
