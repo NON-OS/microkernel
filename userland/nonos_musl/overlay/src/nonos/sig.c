@@ -21,6 +21,7 @@
 #include <ucontext.h>
 #include "lock.h"
 #include "nonos.h"
+#include "sig_sme.h"
 
 struct k_sigaction { void *handler; unsigned long flags; void *restorer; unsigned mask[2]; };
 typedef void (*plain_fn)(int);
@@ -87,6 +88,7 @@ static void deliver(int sig)
 	si.si_code = SI_TKILL;
 	si.si_pid = __nonos_pid;
 	si.si_uid = 1000;
+	not_streaming();
 	struct call c = { a.handler, sig, !!(a.flags & SA_SIGINFO), &si, &uc };
 	if ((a.flags & SA_ONSTACK) && !(alt.ss_flags & SS_DISABLE) && !on_alt())
 		__nonos_call_on_stack((char *)alt.ss_sp + alt.ss_size, call, &c);
