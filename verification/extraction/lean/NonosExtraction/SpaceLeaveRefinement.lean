@@ -27,7 +27,7 @@ theorem leave_member (h h' : Held) (group : Std.U32) (key : Std.Usize) (tid : St
     (hm : SpaceListed h) (b : Bool)
     (hstep : capabilities.core.member.leave h group key tid = ok (b, h')) : SpaceListed h' := by
   rcases leave_shape h h' group key tid S ht hempty b hstep with
-    ⟨-, rfl⟩ | ⟨hg, v2, h1, w, i2, hkeep, hmem, hsp, hth, hcase⟩
+    ⟨-, rfl⟩ | ⟨hg, v2, h1, w, i2, hkeep, hmem, -, hsp, hth, hcase⟩
   · exact hm
   have hgv : (UScalar.cast .Usize group).val = group.val := cast_u32_usize group
   have htv : (UScalar.cast .Usize tid).val = tid.val := cast_u32_usize tid

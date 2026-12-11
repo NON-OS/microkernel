@@ -172,8 +172,8 @@ theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
   member lists and space slots keeps `SpaceListed`. Join, open, run,
   close and `set_mask` (under the premises of their refinements) keep
   that length premise, `SameLen` (`LenRunRefinement.lean`,
-  `LenCloseRefinement.lean`, `LenMaskRefinement.lean`). Open: leave
-  keeping it, and thread create meeting the two facts.
+  `LenCloseRefinement.lean`, `LenMaskRefinement.lean`), and so does leave
+  (`LenLeaveRefinement.lean`). Open: thread create meeting the two facts.
 - `leave` of a thread that is not the last refines `Step.threadLeave`;
   of the last, `threadLeave` then `exit` (two steps). The kernel sets the
   the space of the leaver to `NO_TABLE` where `threadLeavePost` sets it to the thread
