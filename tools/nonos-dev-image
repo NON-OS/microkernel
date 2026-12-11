@@ -199,8 +199,9 @@ def in_copy(names):
 
 def commit():
     """The copy is its own repository, so the seal can stage what it writes and
-    the flake can build it, with no history of the real one."""
+    the flake build it, dated at the release epoch as the kernel names it."""
     git = ["git", "-c", "user.name=nonos-dev", "-c", "user.email=dev@localhost"]
+    at = "@" + (ROOT / "tools/nix/source-date-epoch").read_text().strip() + " +0000"
     if not (TREE / ".git").is_dir():
         sh("git", "init", "-q")
     sh("git", "add", "-A")
@@ -212,7 +213,8 @@ def commit():
     if r.returncode != 0:
         sys.exit("nonos-dev-image: git add of the tracked files failed")
     if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=TREE).returncode != 0:
-        sh(*git, "commit", "-q", "--no-gpg-sign", "-m", "development image source")
+        sh(*git, "commit", "-q", "--no-gpg-sign", "-m", "development image source",
+           env={"GIT_AUTHOR_DATE": at, "GIT_COMMITTER_DATE": at})
 
 
 def keys(host_tools):
@@ -220,13 +222,11 @@ def keys(host_tools):
     if not (TREE / ".keys/signing_key_v1.bin").is_file():
         print("nonos-dev-image: making throwaway keys in target/dev/tree, as CI does")
         sh("bash", "nonos-ci/setup-signing-key.sh")
-    # Every build, not only the first: a capsule added to the tree since the
-    # copy's keys were made needs its own, or the seal stops at it. The script
-    # makes the publishers' keys afresh each time and keeps the device policy
-    # key once made, so an image sealed again opens the data volume an earlier
-    # one made, as a release does.
+    # Every build: a capsule new since the copy's keys were made needs its own.
+    # Pairs already made are kept (NONOS_SCRATCH_KEEP), so a copy sealed again
+    # builds the same capsules and kernel and opens an earlier data volume.
     sh("nix", "develop", "--command", "bash", "nonos-ci/scratch-trust-bootstrap.sh",
-       env={"NONOS_HOST_TOOLS": host_tools, "NONOS_SCRATCH_KEYS_ONLY": "1"})
+       env={"NONOS_HOST_TOOLS": host_tools, "NONOS_SCRATCH_KEYS_ONLY": "1", "NONOS_SCRATCH_KEEP": "1"})
     # The market capsule embeds the market operator's public key, and the seal
     # signs the market index and the model catalogue with it; CI's set has
     # none, so the copy gets a throwaway one of its own.

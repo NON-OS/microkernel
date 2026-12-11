@@ -94,6 +94,27 @@ Not tested in this release.
 - The older make build in `mk/` is outside these guarantees. It takes its time from git (`SOURCE_DATE_EPOCH`, `mk/00-config.mk:20`) and signs with local keys; its one reproducibility check builds the loader twice on one machine and compares the bytes (`nonos-mk-verify-reproducible-boot`, `mk/20-build.mk:159-172`).
 - A comparison of the artifacts of this commit built on two machines is not tested in this release.
 
+## A development image built twice
+
+A development image (`make dev-image`, [Seal](seal.md)) is sealed too, so it
+falls past the boundary, but three of its differences came from the tooling
+rather than from signing, and are gone:
+
+- the GPT of the stick drew a fresh disk and ESP GUID on each run; each is now a
+  name-based UUID over the files of the ESP (`tools/nonos_seal/gpt_ids.py`);
+- the copy trust anchor and publisher keys were made anew on each run; a
+  pair already made is now kept (`NONOS_SCRATCH_KEEP` in
+  `nonos-ci/scratch-trust-bootstrap.sh`);
+- the copy was committed at the time of the clock, and the kernel names that
+  commit; it is now dated at `tools/nix/source-date-epoch`.
+
+What still differs by design is the randomness of the seal: hedged ML-DSA-65
+signatures on capsule manifests and the fresh draws of the enrollment.
+`tools/nonos-image-twice` builds the development image of a profile twice and,
+when the two differ, names each region that does (the GPT, a partition by
+name, or the space outside them); `--compare A B` does the same for two
+images already built.
+
 ## See also
 
 - [The seal](seal.md)

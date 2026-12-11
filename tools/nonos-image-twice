@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""Build a development image twice from one checkout and say whether the two
+are the same bytes; when not, name each region that differs.
+
+    tools/nonos-image-twice [--profile city]       build twice, then compare
+    tools/nonos-image-twice --compare A.img B.img  compare two images
+
+A region is the GPT's primary header or entry array, a partition by its
+name, or "outside every partition" (the store at LBA 256 and the backup
+table among it). Exit 0 when the images match, 1 when they do not."""
+
+import argparse
+import hashlib
+import shutil
+import struct
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SECTOR, BLOCK = 512, 4096
+
+
+def sha(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        while block := f.read(1 << 20):
+            h.update(block)
+    return h.hexdigest()
+
+
+def layout(path):
+    """(name, first byte, end byte): the primary GPT header and entries, then
+    each partition in use; [] when the image holds no GPT."""
+    with open(path, "rb") as f:
+        f.seek(SECTOR)
+        hdr = f.read(92)
+        if hdr[:8] != b"EFI PART":
+            return []
+        lba, count, size = struct.unpack_from("<QII", hdr, 72)
+        f.seek(lba * SECTOR)
+        table = f.read(count * size)
+    out = [("GPT header", SECTOR, 2 * SECTOR), ("GPT entries", lba * SECTOR, lba * SECTOR + count * size)]
+    for i in range(count):
+        e = table[i * size:(i + 1) * size]
+        if e[:16] != bytes(16):
+            first, last = struct.unpack_from("<QQ", e, 32)
+            name = e[56:128].decode("utf-16-le").rstrip("\0") or f"partition {i + 1}"
+            out.append((name, first * SECTOR, (last + 1) * SECTOR))
+    return out
+
+
+def differing(a, b):
+    """Each run of 4 KiB blocks that differ, as [first byte, end byte]."""
+    runs, at = [], 0
+    with open(a, "rb") as fa, open(b, "rb") as fb:
+        while True:
+            x, y = fa.read(BLOCK), fb.read(BLOCK)
+            if not x and not y:
+                return runs
+            if x != y:
+                if runs and runs[-1][1] == at:
+                    runs[-1][1] = at + BLOCK
+                else:
+                    runs.append([at, at + BLOCK])
+            at += BLOCK
+
+
+def compare(a, b):
+    if sha(a) == sha(b):
+        print(f"image-twice: the same bytes, sha256 {sha(a)}")
+        return 0
+    print(f"image-twice: DIFFER\n  {a}: {sha(a)}\n  {b}: {sha(b)}")
+    parts = layout(a)
+    for first, end in differing(a, b):
+        where = [n for n, s, e in parts if s < end and first < e] or ["outside every partition"]
+        print(f"  bytes {first:#x}..{end:#x} ({end - first} B): {', '.join(where)}")
+    return 1
+
+
+def build(profile):
+    """One development image; its path, copied out of the copy's tree."""
+    subprocess.run(["make", "dev-image", f"PROFILE={profile}"], cwd=ROOT, check=True)
+    return ROOT / f"target/dev/tree/target/release/{profile}-dev/nonos.img"
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--profile", default="city")
+    ap.add_argument("--compare", nargs=2, metavar="IMG")
+    a = ap.parse_args(argv)
+    if a.compare:
+        return compare(*a.compare)
+    keep = ROOT / "target/image-twice"
+    keep.mkdir(parents=True, exist_ok=True)
+    for n in ("first", "second"):
+        shutil.copyfile(build(a.profile), keep / f"{n}.img")
+    return compare(keep / "first.img", keep / "second.img")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

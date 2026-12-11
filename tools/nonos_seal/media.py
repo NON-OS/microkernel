@@ -25,7 +25,7 @@ import shutil
 import subprocess
 import sys
 
-from . import capsules
+from . import capsules, gpt_ids
 
 ESP_FILES = "EFI/nonos"
 BOOT_CFG = b"timeout=0\ndefault=nonos\n"
@@ -148,7 +148,8 @@ def usb(step, out, esp_root, entries):
     img = os.path.join(out, "nonos.img")
     with open(img, "wb") as f:
         f.truncate(USB_MB << 20)
-    step.run("sgdisk", "-o", "-n", f"1:{ESP_MB * 2048}:0", "-t", "1:EF00", "-c", "1:NONOS-ESP", img)
+    step.run("sgdisk", "-o", *gpt_ids.flags(esp_root), "-n", f"1:{ESP_MB * 2048}:0", "-t", "1:EF00",
+             "-c", "1:NONOS-ESP", img)
     part = f"{img}@@{ESP_MB}M"
     step.run("mformat", "-i", part, "-N", FAT_SERIAL, "-F", "::")
     step.run("python3", "tools/nonos-fat-fill", "--image", part, "--to", "::/EFI", os.path.join(esp_root, "EFI"))
@@ -190,8 +191,7 @@ def iso(step, out, esp_root):
     shutil.rmtree(os.path.join(work, "EFI"))
     step.run("touch", "-t", IMAGE_TOUCH, boot, work)
     target = os.path.join(out, "nonos.iso")
-    # xorriso dates what it synthesizes (the boot catalog) from the clock
-    # unless SOURCE_DATE_EPOCH is set; a seal run outside the flake had none.
+    # xorriso dates what it makes (the boot catalog) by SOURCE_DATE_EPOCH, else the clock.
     step.run("xorriso", "-as", "mkisofs", "-R", "-J", "-V", "NONOS", "-e", "efiboot.img", "-no-emul-boot",
              f"--modification-date={IMAGE_DATE}", "-o", target, work, env={"SOURCE_DATE_EPOCH": IMAGE_EPOCH})
     shutil.rmtree(work)

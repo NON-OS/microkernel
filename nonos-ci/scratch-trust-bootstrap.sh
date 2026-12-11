@@ -13,8 +13,8 @@
 #   CAPSULE_SLUGS           dash-form slug list, default from Makefile includes
 #   CAPSULE_KEY_PREFIXES    publisher key prefixes, default from Capsule.mk names
 #
-# Idempotent: calling twice produces a different scratch chain. Safe
-# only inside an ephemeral CI workspace.
+# A new scratch chain each call; NONOS_SCRATCH_KEEP=1 (nonos-dev-image) keeps
+# each pair already made. Safe only in a scratch workspace.
 
 set -euo pipefail
 
@@ -71,13 +71,17 @@ else
 fi
 [ -x "${CS}" ] || { echo "::error::capsule-sign not built at ${CS}"; exit 1; }
 
-echo "[scratch-trust-bootstrap] generating scratch trust-anchor keypair"
-"${CS}" keygen --alg ed25519 --out .keys/nonos_trust_anchor_ed25519
-"${CS}" keygen --alg mldsa65 --out .keys/nonos_trust_anchor_mldsa65
-chmod 600 .keys/nonos_trust_anchor_ed25519.seed \
-          .keys/nonos_trust_anchor_mldsa65.seed
-mv .keys/nonos_trust_anchor_ed25519.pub nonos-data/trust/keys/
-mv .keys/nonos_trust_anchor_mldsa65.pub nonos-data/trust/keys/
+# .keys/NAME.seed and nonos-data/trust/keys/NAME.pub, kept under NONOS_SCRATCH_KEEP=1.
+pair() { # ALG NAME
+    [ "${NONOS_SCRATCH_KEEP:-0}" = "1" ] && [ -f ".keys/$2.seed" ] \
+        && [ -f "nonos-data/trust/keys/$2.pub" ] && return 0
+    "${CS}" keygen --alg "$1" --out ".keys/$2"
+    chmod 600 ".keys/$2.seed"
+    mv ".keys/$2.pub" nonos-data/trust/keys/
+}
+
+pair ed25519 nonos_trust_anchor_ed25519
+pair mldsa65 nonos_trust_anchor_mldsa65
 
 # The device policy key signs the boot-root record the kernel checks the loader
 # against, and kernel.approval. The kernel compiles in its public point, x || y,
@@ -95,14 +99,10 @@ chmod 600 .keys/device_policy_p256.pem
 openssl ec -in .keys/device_policy_p256.pem -pubout -outform DER 2>/dev/null | tail -c 64 \
     > nonos-data/trust/policy/device_policy_p256.pub
 
-echo "[scratch-trust-bootstrap] generating publisher keypairs: ${CAPSULE_KEY_PREFIXES}"
+echo "[scratch-trust-bootstrap] publisher keypairs: ${CAPSULE_KEY_PREFIXES}"
 for prefix in ${CAPSULE_KEY_PREFIXES}; do
-    "${CS}" keygen --alg ed25519 --out ".keys/${prefix}_publisher_ed25519"
-    "${CS}" keygen --alg mldsa65 --out ".keys/${prefix}_publisher_mldsa65"
-    chmod 600 ".keys/${prefix}_publisher_ed25519.seed" \
-              ".keys/${prefix}_publisher_mldsa65.seed"
-    mv ".keys/${prefix}_publisher_ed25519.pub" nonos-data/trust/keys/
-    mv ".keys/${prefix}_publisher_mldsa65.pub" nonos-data/trust/keys/
+    pair ed25519 "${prefix}_publisher_ed25519"
+    pair mldsa65 "${prefix}_publisher_mldsa65"
 done
 
 # Every publisher the catalogue names, the Linux userland included,
