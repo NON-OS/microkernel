@@ -1,0 +1,25 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Host proofs for the shielded pool core the shield capsule moves onto:
+# NON-OS/shielded-pool core at a pinned commit, held to the vectors of that
+# commit (fixtures/, each by SHA-256 as spec/vectors/README.md of the pool
+# lists it): keys, owner tags, commitments and nullifiers of the transfer
+# statement, the records and their public words, and the tree at depth 26.
+[package]
+name = "shield_pool_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+shielded-pool-core = { git = "https://github.com/NON-OS/shielded-pool.git", rev = "a34169137cc6a090f3427d0a72e961328aab0d20" }
+
+[dev-dependencies]
+serde_json = "=1.0.151"
+sha2 = "=0.10.9"
+
