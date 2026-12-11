@@ -38,4 +38,7 @@ pub struct Plan {
     /// Apple range bounds no kernel mapping may cross, CTRR C first (zero:
     /// none); the kernel pages each 2 MiB block one falls inside.
     pub cuts: [u64; 12],
+    /// `/chosen` `rng-seed` for the kernel, all zero for none: the M5 has no
+    /// RNDR, and the kernel keys its pointer authentication from this.
+    pub seed: [u8; 32],
 }

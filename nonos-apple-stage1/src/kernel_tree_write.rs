@@ -54,6 +54,9 @@ pub fn write(
     if n > 0 {
         w.prop("nonos,mmu-cuts", &cuts[..n * 8])?;
     }
+    if plan.seed != [0; 32] {
+        w.prop("rng-seed", &plan.seed)?;
+    }
     w.end_node()?;
 
     w.begin_node(Name::new("memory", Some(m.dram_base)).as_str())?;
