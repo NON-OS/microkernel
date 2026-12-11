@@ -50,7 +50,10 @@ for crash in "${artifacts}"/crash-* "${artifacts}"/leak-* "${artifacts}"/timeout
     echo "::error file=${crate}/fuzz/${crash}::${target} crashed; reproduce with: cd ${crate}/fuzz && cargo fuzz run ${target} ${crash}"
 done
 if [ "${found}" -eq 1 ] && [ "${status}" -eq 0 ]; then status=1; fi
-if [ "${status}" -ne 0 ] && [ "${found}" -eq 0 ]; then
+# libFuzzer exits 72 (-interrupted_exitcode) when SIGINT ends a run early.
+if [ "${status}" -eq 72 ] && [ "${found}" -eq 0 ]; then
+    echo "::warning::${crate} ${target}: interrupted before ${seconds}s; no crash input; see ${slug}.log"
+elif [ "${status}" -ne 0 ] && [ "${found}" -eq 0 ]; then
     echo "::error::${crate} ${target}: cargo fuzz exited ${status} without a crash input (build or harness failure); see ${slug}.log"
 fi
 exit "${status}"
