@@ -42,7 +42,8 @@ fn every_view_selector_is_its_signatures_and_ids_are_unique() {
     assert_eq!(view(75).unwrap().contract, Contract::AmountPolicy);
     assert_eq!(view(80).unwrap().contract, Contract::Settlement, "the work listing");
     assert_eq!(view(81).unwrap().contract, Contract::PublisherBond, "the work machine");
-    for id in [0, 5, 19, 28, 38, 42, 51, 52, 62, 69, 76, 0xffff] {
+    assert_eq!(view(82).unwrap().contract, Contract::Settlement, "the work order");
+    for id in [0, 5, 19, 28, 38, 42, 51, 52, 62, 69, 76, 83, 0xffff] {
         assert_eq!(view(id), None, "{id}");
     }
 }
