@@ -70,8 +70,8 @@ pub fn generate_and_store_ed25519_keypair() -> CryptoResult<u32> {
 pub fn delete_vault_key(key_id: u32) -> CryptoResult<()> {
     let mut vault = KEY_VAULT.write();
     if let Some(mut entry) = vault.remove(&key_id) {
-        crate::crypto::util::misc::secure_zero(&mut entry.private_key[..]);
-        crate::crypto::util::misc::secure_zero(&mut entry.public_key[..]);
+        crate::crypto::util::constant_time::secure_zero(&mut entry.private_key[..]);
+        crate::crypto::util::constant_time::secure_zero(&mut entry.public_key[..]);
         core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
     }
     Ok(())

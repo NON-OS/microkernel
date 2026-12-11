@@ -109,7 +109,7 @@ impl Aes256Gcm {
 }
 
 fn secure_zero_slice(data: &mut [u8]) {
-    crate::crypto::util::misc::secure_zero(&mut data[..]);
+    crate::crypto::util::constant_time::secure_zero(&mut data[..]);
     core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
 }
 

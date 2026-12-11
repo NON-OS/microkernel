@@ -36,7 +36,7 @@ pub struct SphincsSecretKey {
 
 impl Drop for SphincsSecretKey {
     fn drop(&mut self) {
-        use crate::crypto::util::misc::secure_zero;
+        use crate::crypto::util::constant_time::secure_zero;
         secure_zero(&mut self.sk_seed);
         secure_zero(&mut self.sk_prf);
         secure_zero(&mut self.pk_seed);

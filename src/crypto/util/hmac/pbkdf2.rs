@@ -42,7 +42,7 @@ pub fn pbkdf2_hmac_sha512(password: &[u8], salt: &[u8], iterations: u32, dk_len:
 
         derived_key.extend_from_slice(&f);
 
-        crate::crypto::util::misc::secure_zero(&mut f[..]);
+        crate::crypto::util::constant_time::secure_zero(&mut f[..]);
     }
 
     derived_key.truncate(dk_len);

@@ -62,7 +62,7 @@ pub fn init_rng() -> RngResult<()> {
             GLOBAL_STATE.store(STATE_INITIALIZED, Ordering::Release);
 
             let mut seed_erase = seed;
-            crate::crypto::util::misc::secure_zero(&mut seed_erase[..]);
+            crate::crypto::util::constant_time::secure_zero(&mut seed_erase[..]);
             compiler_fence();
             memory_fence();
 

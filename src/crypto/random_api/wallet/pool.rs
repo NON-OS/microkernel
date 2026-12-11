@@ -50,7 +50,7 @@ impl EntropyPool {
     }
 
     pub(super) fn zeroize(&mut self) {
-        crate::crypto::util::misc::secure_zero(&mut self.bytes[..]);
+        crate::crypto::util::constant_time::secure_zero(&mut self.bytes[..]);
         core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
     }
 }

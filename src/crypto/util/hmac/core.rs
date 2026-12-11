@@ -60,14 +60,14 @@ where
     inner_message.extend_from_slice(message);
     let inner_hash = hash_fn(&inner_message);
 
-    crate::crypto::util::misc::secure_zero(&mut inner_pad[..]);
+    crate::crypto::util::constant_time::secure_zero(&mut inner_pad[..]);
 
     let mut outer_message = Vec::with_capacity(block_size + inner_hash.as_ref().len());
     outer_message.extend_from_slice(&outer_pad);
     outer_message.extend_from_slice(inner_hash.as_ref());
     let result = hash_fn(&outer_message);
 
-    crate::crypto::util::misc::secure_zero(&mut outer_pad[..]);
+    crate::crypto::util::constant_time::secure_zero(&mut outer_pad[..]);
 
     result
 }

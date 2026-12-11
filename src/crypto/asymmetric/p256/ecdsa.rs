@@ -172,7 +172,7 @@ pub struct P256KeyPair {
 
 impl Drop for P256KeyPair {
     fn drop(&mut self) {
-        crate::crypto::util::misc::secure_zero(&mut self.secret_key[..]);
+        crate::crypto::util::constant_time::secure_zero(&mut self.secret_key[..]);
         core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
     }
 }

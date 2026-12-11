@@ -44,7 +44,7 @@ pub fn hkdf_expand_sha384(prk: &[u8], info: &[u8], okm: &mut [u8]) -> Result<(),
         let take = core::cmp::min(okm.len() - generated, 48);
         okm[generated..generated + take].copy_from_slice(&t[..take]);
 
-        crate::crypto::util::misc::secure_zero(&mut hmac_in[..]);
+        crate::crypto::util::constant_time::secure_zero(&mut hmac_in[..]);
 
         previous.clear();
         previous.extend_from_slice(&t);
@@ -52,8 +52,8 @@ pub fn hkdf_expand_sha384(prk: &[u8], info: &[u8], okm: &mut [u8]) -> Result<(),
         counter = counter.wrapping_add(1);
     }
 
-    crate::crypto::util::misc::secure_zero(&mut t[..]);
-    crate::crypto::util::misc::secure_zero(&mut previous[..]);
+    crate::crypto::util::constant_time::secure_zero(&mut t[..]);
+    crate::crypto::util::constant_time::secure_zero(&mut previous[..]);
 
     Ok(())
 }

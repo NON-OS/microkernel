@@ -32,8 +32,8 @@ pub struct NtruSecretKey {
 
 impl Drop for NtruSecretKey {
     fn drop(&mut self) {
-        crate::crypto::util::misc::secure_zero(&mut self.f[..]);
-        crate::crypto::util::misc::secure_zero(&mut self.fp[..]);
+        crate::crypto::util::constant_time::secure_zero(&mut self.f[..]);
+        crate::crypto::util::constant_time::secure_zero(&mut self.fp[..]);
         core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
     }
 }

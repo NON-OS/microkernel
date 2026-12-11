@@ -49,7 +49,7 @@ pub fn hkdf_expand(prk: &Hash256, info: &[u8], length: usize) -> Result<Vec<u8>,
         }
     }
 
-    crate::crypto::util::misc::secure_zero(&mut t[..]);
+    crate::crypto::util::constant_time::secure_zero(&mut t[..]);
 
     output.truncate(length);
     Ok(output)

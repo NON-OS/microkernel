@@ -23,7 +23,7 @@ pub struct HmacSha256 {
 
 impl Drop for HmacSha256 {
     fn drop(&mut self) {
-        crate::crypto::util::misc::secure_zero(&mut self.outer_key[..]);
+        crate::crypto::util::constant_time::secure_zero(&mut self.outer_key[..]);
         core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
     }
 }
