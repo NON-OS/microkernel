@@ -32,10 +32,14 @@ fn the_page_fault_guard_drops_before_the_user_kill() {
     assert!(take < drop && drop < kill, "the guard must drop before the kill");
 }
 
-/// The guard lives in a block that closes before on_timer_interrupt.
-fn scoped_before_the_tick(src: &str) {
+/// The guard lives in a block that closes before `tick_call`, the tick
+/// work that can switch away: on_timer_fire from the trampoline (the one
+/// entry for a timer interrupt, which re-arms the one-shot
+/// timer, then runs the tick or the sleepers' sweep, either of which can
+/// switch), on_timer_interrupt from the IRQ 0 handler.
+fn scoped_before_the_tick(src: &str, tick_call: &str) {
     let take = at(src, "set_interrupt_context();");
-    let tick = at(src, "timer::on_timer_interrupt();");
+    let tick = at(src, tick_call);
     assert!(take < usize::MAX && tick < usize::MAX, "a call is missing");
     let between = &src[take..tick];
     let opens = between.matches('{').count();
@@ -46,6 +50,6 @@ fn scoped_before_the_tick(src: &str) {
 
 #[test]
 fn the_timer_guards_end_before_the_tick_can_switch() {
-    scoped_before_the_tick(TRAMPOLINE);
-    scoped_before_the_tick(IRQ_TIMER);
+    scoped_before_the_tick(TRAMPOLINE, "timer::on_timer_fire();");
+    scoped_before_the_tick(IRQ_TIMER, "timer::on_timer_interrupt();");
 }
