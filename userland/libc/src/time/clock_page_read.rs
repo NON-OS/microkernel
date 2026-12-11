@@ -79,3 +79,11 @@ pub fn counter_hz() -> Option<u64> {
 pub fn counter_hz() -> Option<u64> {
     None
 }
+
+/// The cycle counter now, where `counter_hz` gives its rate; None otherwise.
+pub fn counter_now() -> Option<u64> {
+    #[cfg(target_arch = "x86_64")]
+    return counter_hz().map(|_| counter());
+    #[cfg(not(target_arch = "x86_64"))]
+    None
+}

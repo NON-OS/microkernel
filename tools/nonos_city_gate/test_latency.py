@@ -37,5 +37,16 @@ class Latency(unittest.TestCase):
         self.assertIsNone(spread("[FTRACE] # direct frame=1 handle=0x1\n"))
 
 
+    def test_the_counter_span_is_read_beside_the_milliseconds(self):
+        with open(TRACE_LINE) as f:
+            self.assertIn("posted_to_flip_ms={ms} posted_to_flip_ns={ns}\\n", f.read())
+        line = "[FTRACE] # input frame={} posted_to_flip_ms={} posted_to_flip_ns={}\n"
+        log = "".join(line.format(i, ns // 1_000_000 + 1, ns) for i, ns in enumerate(range(100_000, 10_100_000, 100_000)))
+        log += "[FTRACE] # input frame=200 posted_to_flip_ms=9\n"
+        got = spread(log)
+        self.assertEqual((got["frames"], got["ns_frames"]), (101, 100))
+        self.assertEqual((got["p50_ns"], got["p99_ns"], got["max_ns"]), (5_100_000, 10_000_000, 10_000_000))
+
+
 if __name__ == "__main__":
     unittest.main()

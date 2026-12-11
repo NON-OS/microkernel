@@ -40,7 +40,7 @@ pub fn handle(
         return Ok(());
     }
     if c.posted_ms != 0 {
-        ctx.trace.input(c.posted_ms);
+        ctx.trace.input(c.posted_ms, c.posted_ticks);
     }
     let (x, y, visible) = (c.x, c.y, c.visible);
     let prev = ctx.cursor.update(x, y, visible);

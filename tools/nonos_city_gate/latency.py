@@ -50,4 +50,7 @@ def run_latency(args):
             raise RuntimeError("no [FTRACE] input line: the trace did not turn on, or no frame showed a move")
         print(f"[LATENCY] posted to flip over {got['frames']} frames: p50 {got['p50_ms']} ms, "
               f"p99 {got['p99_ms']} ms, max {got['max_ms']} ms", flush=True)
+        if "p50_ns" in got:
+            print(f"[LATENCY] router to flip over {got['ns_frames']} frames: p50 {got['p50_ns']} ns, "
+                  f"p99 {got['p99_ns']} ns, max {got['max_ns']} ns", flush=True)
         return desk.keep(got, "[FTRACE]")

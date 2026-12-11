@@ -18,4 +18,5 @@
 
 mod clock_tests;
 mod harness_tests;
+mod input_stamp_tests;
 mod record_tests;

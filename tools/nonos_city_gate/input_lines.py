@@ -19,12 +19,19 @@ after the input was posted it was handed out (frame_pacer/trace/line.rs)."""
 import re
 
 LINE = re.compile(r"\[FTRACE\] # input frame=\d+ posted_to_flip_ms=(\d+)")
+# The same span from the counter stamp of the router, where the line has it.
+NS = re.compile(r"\[FTRACE\] # input frame=\d+ posted_to_flip_ms=\d+ posted_to_flip_ns=(\d+)")
 
 
 def spread(log):
-    """The posted-to-flip times in `log`, as count, p50, p99 and max (ms)."""
+    """The posted-to-flip times in `log`, as count, p50, p99 and max in ms,
+    and in ns from the frames that carry the counter stamp."""
     ms = sorted(int(m) for m in LINE.findall(log))
     if not ms:
         return None
-    at = lambda q: ms[min(len(ms) - 1, len(ms) * q // 100)]
-    return {"frames": len(ms), "p50_ms": at(50), "p99_ms": at(99), "max_ms": ms[-1]}
+    at = lambda xs, q: xs[min(len(xs) - 1, len(xs) * q // 100)]
+    out = {"frames": len(ms), "p50_ms": at(ms, 50), "p99_ms": at(ms, 99), "max_ms": ms[-1]}
+    ns = sorted(int(n) for n in NS.findall(log))
+    if ns:
+        out.update({"ns_frames": len(ns), "p50_ns": at(ns, 50), "p99_ns": at(ns, 99), "max_ns": ns[-1]})
+    return out

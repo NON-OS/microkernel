@@ -50,12 +50,29 @@ fn both_handlers_ask_before_they_touch_the_canvas() {
 fn the_posted_time_feeds_the_frame_trace_alone() {
     let allowed = [
         ("requests/pointer.rs", "pub posted_ms: u32,"),
-        ("requests/pointer.rs", "let [x, y, visible, posted_ms] = words::<4, CURSOR_UPDATE_REQ_LEN>(body)?;"),
-        ("requests/pointer.rs", "Some(Cursor { x, y, visible: visible != 0, posted_ms })"),
+        (
+            "requests/pointer.rs",
+            "let [x, y, visible, posted_ms, lo, hi] = words::<6, CURSOR_UPDATE_V2_LEN>(body)?;",
+        ),
+        (
+            "requests/pointer.rs",
+            "return Some(Cursor { x, y, visible: visible != 0, posted_ms, posted_ticks });",
+        ),
+        (
+            "requests/pointer.rs",
+            "let [x, y, visible, posted_ms] = words::<4, CURSOR_UPDATE_REQ_LEN>(body)?;",
+        ),
+        (
+            "requests/pointer.rs",
+            "Some(Cursor { x, y, visible: visible != 0, posted_ms, posted_ticks: 0 })",
+        ),
         ("server/handlers/cursor_update.rs", "if c.posted_ms != 0 {"),
-        ("server/handlers/cursor_update.rs", "ctx.trace.input(c.posted_ms);"),
-        ("frame_pacer/trace/tracer.rs", "pub fn input(&mut self, posted_ms: u32) {"),
-        ("frame_pacer/trace/tracer.rs", "self.posted = Some(posted_ms);"),
+        ("server/handlers/cursor_update.rs", "ctx.trace.input(c.posted_ms, c.posted_ticks);"),
+        (
+            "frame_pacer/trace/tracer.rs",
+            "pub fn input(&mut self, posted_ms: u32, posted_ticks: u64) {",
+        ),
+        ("frame_pacer/trace/tracer.rs", "self.posted = Some((posted_ms, posted_ticks));"),
     ];
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../compositor/src");
     let mut found = Vec::new();
@@ -68,8 +85,12 @@ fn the_posted_time_feeds_the_frame_trace_alone() {
                 continue;
             }
             let text = std::fs::read_to_string(&path).unwrap_or_default();
-            let rel = path.strip_prefix(&root).expect("under src").to_string_lossy().replace('\\', "/");
-            for line in text.lines().filter(|l| l.contains("posted_ms") && !l.trim_start().starts_with("//")) {
+            let rel =
+                path.strip_prefix(&root).expect("under src").to_string_lossy().replace('\\', "/");
+            for line in text
+                .lines()
+                .filter(|l| l.contains("posted_ms") && !l.trim_start().starts_with("//"))
+            {
                 found.push((rel.clone(), line.trim().to_string()));
             }
         }

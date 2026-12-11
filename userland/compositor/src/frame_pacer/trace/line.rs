@@ -55,8 +55,14 @@ pub fn row(frame: u32, s: &Stages, rects: u32, pixels: u64, per_ms: u64) -> Stri
 /// Under the row of a frame: the frame shows input posted `ms` milliseconds
 /// before it ended, on the uptime clock of the kernel: the software share of
 /// input to photon, from the arrival of the event to the frame handed out.
-pub fn input(frame: u32, ms: u32) -> String {
-    format!("{TAG} # input frame={frame} posted_to_flip_ms={ms}\n")
+/// With the counter stamp of the router, the same span in nanoseconds beside it.
+pub fn input(frame: u32, ms: u32, ns: Option<u64>) -> String {
+    match ns {
+        Some(ns) => {
+            format!("{TAG} # input frame={frame} posted_to_flip_ms={ms} posted_to_flip_ns={ns}\n")
+        }
+        None => format!("{TAG} # input frame={frame} posted_to_flip_ms={ms}\n"),
+    }
 }
 
 /// Under the row of a frame: the plane scanned a client buffer out, and the

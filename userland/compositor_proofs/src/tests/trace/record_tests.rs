@@ -155,6 +155,6 @@ fn the_header_names_the_clock_and_the_columns() {
 /// the input posting to the end of the frame.
 #[test]
 fn a_frame_that_shows_input_says_how_long_after_it_was_posted() {
-    assert_eq!(input(7, 12), "[FTRACE] # input frame=7 posted_to_flip_ms=12\n");
-    assert!(input(0, 0).starts_with("[FTRACE] # "), "a comment, not a row");
+    assert_eq!(input(7, 12, None), "[FTRACE] # input frame=7 posted_to_flip_ms=12\n");
+    assert!(input(0, 0, None).starts_with("[FTRACE] # "), "a comment, not a row");
 }

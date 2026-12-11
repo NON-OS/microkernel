@@ -22,7 +22,7 @@ use nonos_libc::{mk_uptime_ms, InputEvent};
 use crate::clients::compositor;
 use crate::protocol::{HDR_LEN, IPC_PAYLOAD_MAX};
 use crate::route::route_event;
-use crate::sources::{drain_batch, kernel_ring::MAX_BATCH, stamp};
+use crate::sources::{drain_batch, first_posted_ms, kernel_ring::MAX_BATCH, stamp};
 use crate::state::policy_turn::Step;
 use crate::state::Context;
 
@@ -48,10 +48,10 @@ pub fn run() -> ! {
         if sweep_ticks & 0x3f == 0 {
             ctx.purge_dead();
         }
-        let n = drain_batch(&mut batch);
+        let (n, taken) = (drain_batch(&mut batch), nonos_libc::time::counter_now().unwrap_or(0));
         stamp(&mut batch[..n], mk_uptime_ms());
-        // When the first input of the batch was posted, for the frame trace.
-        let posted_ms = batch.iter().take(n).map(|e| (e.timestamp_ns / 1_000_000) as u32).find(|&ms| ms != 0).unwrap_or(0);
+        // The first posted ms of the batch, and the counter as it was taken, for the trace.
+        let posted = (first_posted_ms(&batch[..n]), taken);
         for ev in batch.iter().take(n) {
             route_event(&mut ctx, ev);
         }
@@ -64,7 +64,7 @@ pub fn run() -> ! {
                 x,
                 y,
             );
-            let _ = compositor::cursor_update(&mut ctx.compositor_port, rid, (x, y), shown, posted_ms);
+            let _ = compositor::cursor_update(&mut ctx.compositor_port, rid, (x, y), shown, posted);
             ctx.cursor_dirty = false;
         }
         read_policy(&mut ctx, n > 0);

@@ -198,7 +198,7 @@ fn the_lock_op_is_0x0008_and_the_router_serves_it() {
     assert!(handler.contains("if !accept(sender_pid, lookup_pid(SHELL))"), "the shell only");
     assert!(handler.contains("const SHELL: &[u8] = b\"desktop_shell\";"));
     let dispatch = include_str!("../../capsule_input_router/src/route/dispatch.rs");
-    let locked = dispatch.find("if ctx.session_locked || posted_locked {").expect("dispatch checks the lock");
+    let locked = dispatch.find("if ctx.session_locked || posted_locked {").expect("the lock");
     let grab = dispatch.find("ctx.grabs.holder_for").expect("grab routing");
     let held = dispatch.find("Route::Held(h) if key.is_some()").expect("hold routing");
     assert!(locked < grab && locked < held, "the lock is asked before any grab or hold");
@@ -249,7 +249,7 @@ fn while_locked_the_pointer_shows_over_the_fields_only() {
 fn the_router_sends_the_pointers_visibility_from_the_lock() {
     let runner = include_str!("../../capsule_input_router/src/server/runner.rs");
     assert!(runner.contains("crate::route::session_lock::pointer_shown("));
-    assert!(
-        runner.contains("compositor::cursor_update(&mut ctx.compositor_port, rid, (x, y), shown, posted_ms)")
-    );
+    assert!(runner.contains(
+        "compositor::cursor_update(&mut ctx.compositor_port, rid, (x, y), shown, posted)"
+    ));
 }

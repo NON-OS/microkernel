@@ -19,7 +19,9 @@
 
 use super::read::wide;
 use super::read::words;
-use crate::protocol::{CURSOR_SHAPE_REQ_LEN, CURSOR_UPDATE_REQ_LEN, FOCUS_SET_REQ_LEN};
+use crate::protocol::{
+    CURSOR_SHAPE_REQ_LEN, CURSOR_UPDATE_REQ_LEN, CURSOR_UPDATE_V2_LEN, FOCUS_SET_REQ_LEN,
+};
 
 /// FOCUS_SET: the pid now focused; the padding word must be zero.
 pub fn focus_set(body: &[u8]) -> Option<u32> {
@@ -36,13 +38,22 @@ pub struct Cursor {
     /// milliseconds, kept to 32 bits; 0 for none. The frame tracer measures
     /// from it to the frame that shows the move.
     pub posted_ms: u32,
+    /// The cycle counter of the router when it took that input from the kernel
+    /// ring; 0 for none or a first-version body.
+    pub posted_ticks: u64,
 }
 
 /// CURSOR_UPDATE: any non-zero third word shows the pointer; the fourth is
-/// when the input that moved it was posted (0 for none).
+/// when the input that moved it was posted (0 for none). A second-version
+/// body adds the counter stamp of the router after them.
 pub fn cursor_update(body: &[u8]) -> Option<Cursor> {
+    if body.len() == CURSOR_UPDATE_V2_LEN {
+        let [x, y, visible, posted_ms, lo, hi] = words::<6, CURSOR_UPDATE_V2_LEN>(body)?;
+        let posted_ticks = u64::from(lo) | u64::from(hi) << 32;
+        return Some(Cursor { x, y, visible: visible != 0, posted_ms, posted_ticks });
+    }
     let [x, y, visible, posted_ms] = words::<4, CURSOR_UPDATE_REQ_LEN>(body)?;
-    Some(Cursor { x, y, visible: visible != 0, posted_ms })
+    Some(Cursor { x, y, visible: visible != 0, posted_ms, posted_ticks: 0 })
 }
 
 /// The code that withdraws the say of a surface in the shape: the pointer over it

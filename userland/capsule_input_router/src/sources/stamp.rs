@@ -37,3 +37,10 @@ pub fn stamp(events: &mut [InputEvent], now_ms: i64) {
         ev.timestamp_ns = ns;
     }
 }
+
+/// When the first of `events` that is dated was posted, in uptime
+/// milliseconds kept to 32 bits, for the frame trace of the compositor; 0 for none.
+pub fn first_posted_ms(events: &[InputEvent]) -> u32 {
+    let ms = events.iter().map(|e| (e.timestamp_ns / NS_PER_MS) as u32);
+    ms.into_iter().find(|&ms| ms != 0).unwrap_or(0)
+}

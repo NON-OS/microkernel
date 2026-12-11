@@ -23,7 +23,7 @@ use nonos_libc::InputEvent;
 
 use crate::libc_frame::delivery::decode_delivery;
 use crate::protocol::{encode_delivery, DELIVERY_LEN};
-use crate::router_stamp::stamp;
+use crate::router_stamp::{first_posted_ms, stamp};
 
 const BUTTON_DOWN: u16 = 5;
 /// The Terminal and the Text Editor double-click span.
@@ -88,4 +88,12 @@ fn presses_on_one_spot_two_seconds_apart_are_not_one_double_click() {
     let mut quick = [press(40, 50)];
     stamp(&mut quick, 10_250);
     assert!(gap(&a, &delivered(&quick[0])) < MULTI_CLICK_NS, "250 ms apart still is");
+}
+
+#[test]
+fn the_traced_post_is_the_first_dated_event_of_the_batch() {
+    let dated = |ns| InputEvent { timestamp_ns: ns, ..press(0, 0) };
+    assert_eq!(first_posted_ms(&[]), 0, "an empty batch dates nothing");
+    assert_eq!(first_posted_ms(&[dated(0), dated(7_400_000), dated(9_000_000)]), 7);
+    assert_eq!(first_posted_ms(&[dated(500_000), dated(3_000_000)]), 3, "under a ms is undated");
 }

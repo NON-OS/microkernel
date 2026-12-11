@@ -21,10 +21,19 @@ use super::constants::{MAGIC, OP_CURSOR_UPDATE, SERVICE};
 
 static COMPOSITOR_PID: AtomicU32 = AtomicU32::new(0);
 
-/// Move the drawn pointer to (x, y), shown or not; `posted_ms` is when the
-/// input that moved it was posted (uptime ms, kept to 32 bits; 0 for none),
-/// for the frame trace of the compositor.
-pub fn cursor_update(_port_slot: &mut u32, request_id: u32, (x, y): (u32, u32), visible: bool, posted_ms: u32) -> bool {
+/// Move the drawn pointer to (x, y), shown or not, for the compositor
+/// frame trace with when the input that moved it was posted (uptime ms, kept
+/// to 32 bits; 0 for none) and the cycle counter when this router took it
+/// from the input ring of the kernel, its earliest reading of it (0 where the
+/// clock page gives no counter). The 24-byte body is the second version;
+/// a compositor that reads 16 takes the first four words.
+pub fn cursor_update(
+    _port_slot: &mut u32,
+    request_id: u32,
+    (x, y): (u32, u32),
+    visible: bool,
+    (posted_ms, ticks): (u32, u64),
+) -> bool {
     let mut pid = COMPOSITOR_PID.load(Ordering::Relaxed);
     if pid == 0 {
         match lookup_pid(SERVICE) {
@@ -35,10 +44,11 @@ pub fn cursor_update(_port_slot: &mut u32, request_id: u32, (x, y): (u32, u32), 
             None => return false,
         }
     }
-    let mut payload = [0u8; 16];
+    let mut payload = [0u8; 24];
     payload[0..4].copy_from_slice(&x.to_le_bytes());
     payload[4..8].copy_from_slice(&y.to_le_bytes());
     payload[8..12].copy_from_slice(&(visible as u32).to_le_bytes());
     payload[12..16].copy_from_slice(&posted_ms.to_le_bytes());
+    payload[16..24].copy_from_slice(&ticks.to_le_bytes());
     send_to(pid, MAGIC, OP_CURSOR_UPDATE, request_id, &payload)
 }
