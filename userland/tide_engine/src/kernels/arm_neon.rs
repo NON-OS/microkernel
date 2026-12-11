@@ -27,4 +27,4 @@ fn dot(acc: int32x4_t, w: int8x16_t, a: int8x16_t) -> int32x4_t {
     vpadalq_s16(vpadalq_s16(acc, lo), vmull_high_s8(w, a))
 }
 
-super::arm_table::arm_table!(NEON, tide_abi::CpuClass::ArmNeon, "neon", dot);
+super::arm_table::arm_table!(NEON, tide_abi::CpuClass::ArmNeon, "neon", dot, None);

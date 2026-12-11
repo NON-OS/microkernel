@@ -92,7 +92,9 @@ pub fn available(class: CpuClass) -> bool {
         #[cfg(target_arch = "x86_64")]
         CpuClass::X86Amx => x86::amx(),
         #[cfg(target_arch = "aarch64")]
-        CpuClass::ArmNeon | CpuClass::ArmDot => super::class_arm::available(class),
+        CpuClass::ArmNeon | CpuClass::ArmDot | CpuClass::ArmSme => {
+            super::class_arm::available(class)
+        }
         _ => false,
     }
 }
@@ -102,12 +104,15 @@ pub fn available(class: CpuClass) -> bool {
 /// every machine measured so far (tide_engine/README.md); the 512-bit ones
 /// remain for any session that names them. AMX, where granted, comes last:
 /// its rows one at a time are those of AVX2, and its batches are tile products.
+/// SME comes before dot until a machine with the unit measures it: its
+/// bits are those of dot, and only its speed is unmeasured.
 const BUILT: &[CpuClass] = &[
     CpuClass::Scalar,
     CpuClass::X86Avx512,
     CpuClass::X86Vnni,
     CpuClass::X86V3,
     CpuClass::X86Amx,
+    CpuClass::ArmSme,
     CpuClass::ArmNeon,
     CpuClass::ArmDot,
 ];
@@ -131,6 +136,8 @@ pub fn kernels(class: CpuClass) -> Option<&'static Kernels> {
         CpuClass::ArmNeon => Some(&super::arm_neon::NEON),
         #[cfg(target_arch = "aarch64")]
         CpuClass::ArmDot => Some(&super::arm_dot::DOT),
+        #[cfg(target_arch = "aarch64")]
+        CpuClass::ArmSme => Some(&super::arm_sme_table::SME),
         _ => None,
     }
 }

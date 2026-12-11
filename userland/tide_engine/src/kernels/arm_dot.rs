@@ -20,7 +20,7 @@ use core::arch::aarch64::{int32x4_t, int8x16_t};
 
 #[target_feature(enable = "neon,dotprod")]
 #[inline]
-fn dot(mut acc: int32x4_t, w: int8x16_t, a: int8x16_t) -> int32x4_t {
+pub(super) fn dot(mut acc: int32x4_t, w: int8x16_t, a: int8x16_t) -> int32x4_t {
     // SAFETY: SDOT reads two vectors and adds into a third, nothing else.
     // This is inlined only into the functions of this table, compiled with the
     // extension and reached once `kernels` knows the CPU has it.
@@ -31,4 +31,4 @@ fn dot(mut acc: int32x4_t, w: int8x16_t, a: int8x16_t) -> int32x4_t {
     acc
 }
 
-super::arm_table::arm_table!(DOT, tide_abi::CpuClass::ArmDot, "neon,dotprod", dot);
+super::arm_table::arm_table!(DOT, tide_abi::CpuClass::ArmDot, "neon,dotprod", dot, None);

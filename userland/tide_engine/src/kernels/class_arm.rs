@@ -17,7 +17,8 @@
 //! built for. Whether the dot-product extension is there lives in a system
 //! register that user code may not read on every OS, so the engine takes it
 //! from the build, or from the host, which asks its OS (the hwcaps of Linux, the
-//! NONOS kernel CPU record) and declares it (`declared`).
+//! NONOS kernel CPU record) and declares it (`declared`). So too SME,
+//! whose streaming state Linux manages and reports in its hwcaps.
 
 use super::declared::declared;
 use tide_abi::CpuClass;
@@ -27,6 +28,14 @@ pub fn available(class: CpuClass) -> bool {
         CpuClass::ArmNeon => cfg!(target_feature = "neon"),
         CpuClass::ArmDot => {
             cfg!(target_feature = "neon") && (cfg!(target_feature = "dotprod") || declared(class))
+        }
+        // The products of SME need the streaming vector to hold a pass 64
+        // bytes; shorter ones (128 or 256 bits) leave the class off.
+        CpuClass::ArmSme => {
+            available(CpuClass::ArmDot)
+                && declared(class)
+                // SAFETY: declared, so the OS of the host reported SME.
+                && unsafe { super::arm_sme::svl() } >= super::arm_sme::PASS_BYTES
         }
         _ => false,
     }

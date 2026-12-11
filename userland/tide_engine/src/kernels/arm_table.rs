@@ -18,7 +18,7 @@
 //! turns them into the bits of the scalar table.
 
 macro_rules! arm_table {
-    ($name:ident, $class:expr, $feat:literal, $dot:ident) => {
+    ($name:ident, $class:expr, $feat:literal, $dot:ident, $tiles:expr) => {
         use super::arm::{load, load_i8, q4_k_values, q5_0_values, q6_k_values};
         use super::batch::{one_by_one, ActRow, BatchKind};
         use super::fold::{fold_q5_0, fold_q8_0, q4_k_step, q6_k_step};
@@ -131,7 +131,7 @@ macro_rules! arm_table {
             dot8: super::arm_float::dot8,
             widen: super::arm_float::widen,
             batch,
-            tiles: None,
+            tiles: $tiles,
         };
     };
 }

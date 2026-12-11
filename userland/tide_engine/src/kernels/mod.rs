@@ -28,6 +28,14 @@ mod arm_float;
 #[cfg(target_arch = "aarch64")]
 mod arm_neon;
 #[cfg(target_arch = "aarch64")]
+mod arm_sme;
+#[cfg(target_arch = "aarch64")]
+mod arm_sme_k;
+#[cfg(target_arch = "aarch64")]
+mod arm_sme_rows;
+#[cfg(target_arch = "aarch64")]
+mod arm_sme_table;
+#[cfg(target_arch = "aarch64")]
 mod arm_table;
 mod batch;
 mod class;

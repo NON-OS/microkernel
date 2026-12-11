@@ -16,7 +16,8 @@
 //! The tables this CPU runs. The host asks Linux what the engine cannot
 //! read for itself, and declares it, as a NONOS host declares what the
 //! the CPU record of kernel shows: on AArch64 whether the CPU has the
-//! dot-product extension, on x86-64 whether this process has AMX tiles.
+//! dot-product extension and SME, on x86-64 whether this process has AMX
+//! tiles.
 
 use tide_engine::kernels::{self, Kernels};
 use tide_engine::CpuClass;
@@ -26,6 +27,8 @@ pub fn table(class: CpuClass) -> Option<&'static Kernels> {
     if std::arch::is_aarch64_feature_detected!("dotprod") {
         kernels::declare(CpuClass::ArmDot);
     }
+    #[cfg(target_arch = "aarch64")]
+    grant_sme();
     #[cfg(target_arch = "x86_64")]
     grant_amx();
     kernels::kernels(class)
@@ -54,4 +57,22 @@ fn grant_amx() {
             kernels::declare(CpuClass::X86Amx);
         }
     });
+}
+
+/// Declares SME when the hwcaps of Linux (AT_HWCAP2, read from the process
+/// auxiliary vector) report the unit and its int8 outer products.
+#[cfg(target_arch = "aarch64")]
+fn grant_sme() {
+    const AT_HWCAP2: u64 = 26;
+    const SME: u64 = 1 << 23;
+    const SME_I8I32: u64 = 1 << 26;
+    let Ok(auxv) = std::fs::read("/proc/self/auxv") else { return };
+    let caps = auxv.chunks_exact(16).find_map(|e| {
+        let (key, value) = e.split_at(8);
+        let key = u64::from_le_bytes(key.try_into().ok()?);
+        (key == AT_HWCAP2).then(|| value.try_into().ok().map(u64::from_le_bytes))?
+    });
+    if caps.is_some_and(|c| c & (SME | SME_I8I32) == SME | SME_I8I32) {
+        kernels::declare(CpuClass::ArmSme);
+    }
 }

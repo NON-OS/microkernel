@@ -71,6 +71,6 @@ fn sixteen_rows_equal_the_row_kernels() {
             }
         }
     }
-    let amx = crate::cpu::table(CpuClass::X86Amx).is_some();
-    assert_eq!(tiled > 0, amx, "the tile path ran exactly where AMX is granted");
+    let units = [CpuClass::X86Amx, CpuClass::ArmSme].map(|c| crate::cpu::table(c).is_some());
+    assert_eq!(tiled > 0, units.contains(&true), "tiles ran exactly where a unit is granted");
 }
