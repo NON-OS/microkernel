@@ -23,7 +23,13 @@ shared by settle and its callers, the meter first. `no_std`, alloc only.
     times 6/5;
   - 9 FETCH (`Fetch`, `Page`): 0 RELEASE (an https url, `https_target`, and
     the releaseHash), 2 PAGE (the releaseHash and an offset), 1 ESCROW.
-    A page is at most 60 KiB, a release at most 1 MiB;
+    A page is at most 60 KiB, a release at most 1 MiB. `HeldEscrow` and
+    `escrow_page` hold the sealed escrow answer for the pid and buyer_pk
+    that asked alone, and drop it once fully paged or idle past
+    ESCROW_IDLE_MS; one shorter than SEALED_MIN is EPROTO;
+  - 12 DELIVERED: `delivered` reads a Delivered log, `DeliveredKeys` keeps a
+    chain, and `keep` holds one scan to MAX_KEYS + 2 pairs whatever a node
+    sends, the asked order still kept;
   - 13 PURCHASED (`Purchased`): the Purchased event of a transaction on
     NoxWorkSettlement, the proof of a paid install, EAGAIN while unmined
     and ENOENT without one. `Purchased::from_log` reads it strictly: an
