@@ -35,8 +35,32 @@ namespace NonosExtraction.PendingReplyShare
 theorem the_admits_wrapper_is_its_method (a : Std.Usize) (b : Std.Usize) :
     admits a b = share.admits a b := rfl
 
+/-! ### The admission rule for a service reply queue
+
+`pending_reply::push` asks `admits` before a call joins a service queue of
+calls waiting for a reply. The theorem below says the extracted rule admits a
+call exactly when the queue holds fewer than 64 entries and fewer than 8 of
+them are those of this caller, and that it never fails. So a caller that keeps 8 calls
+outstanding is refused, and the other 56 places stay open to everyone else. -/
+
+theorem admits_is_below_both_limits (queued mine : Std.Usize) :
+    share.admits queued mine = ok (decide (queued.val < 64 ∧ mine.val < 8)) := by
+  unfold share.admits
+  simp only [share.MAX_PER_SERVICE, share.MAX_PER_CALLER]
+  by_cases hq : queued.val < 64 <;> by_cases hm : mine.val < 8 <;>
+    simp [hq, hm, UScalar.lt_equiv]
+
+/-- One caller can never hold a ninth place, whatever the length of the queue. -/
+theorem admits_refuses_a_ninth_call (queued mine : Std.Usize) (h : 8 ≤ mine.val) :
+    share.admits queued mine = ok false := by
+  rw [admits_is_below_both_limits]
+  simp
+  omega
+
 /-! ### Axiom profile -/
 
 #print axioms NonosExtraction.PendingReplyShare.the_admits_wrapper_is_its_method
+#print axioms NonosExtraction.PendingReplyShare.admits_is_below_both_limits
+#print axioms NonosExtraction.PendingReplyShare.admits_refuses_a_ninth_call
 
 end NonosExtraction.PendingReplyShare
