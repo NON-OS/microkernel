@@ -38,7 +38,11 @@ TESTS = re.compile(r"test result: (ok|FAILED)\. (\d+) passed; (\d+) failed")
 
 
 def nix(*args, check=True):
-    return subprocess.run(["nix", *args], capture_output=True, text=True, check=check)
+    r = subprocess.run(["nix", *args], capture_output=True, text=True)
+    if check and r.returncode != 0:
+        # What nix said is the cause (a check that does not evaluate names itself there).
+        sys.exit(f"nonos-check-report: nix {args[0]} failed, status {r.returncode}:\n{r.stderr.rstrip()}")
+    return r
 
 
 def system():
@@ -94,11 +98,8 @@ def main():
     if sbom_out:
         doc = json.loads(Path(sbom_out).read_text())
         comps = doc.get("components", [])
-        sbom = {
-            "components": len(comps),
-            "pinned_by_hash": sum(1 for c in comps if c.get("hashes")),
-            "path": sbom_out,
-        }
+        pinned = sum(1 for c in comps if c.get("hashes"))
+        sbom = {"components": len(comps), "pinned_by_hash": pinned, "path": sbom_out}
 
     passed = [r for r in rows if r["passed"]]
     proofs = [r for r in passed if r["check"].startswith("proofs-")]
