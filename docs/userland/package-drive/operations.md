@@ -51,7 +51,11 @@ nix run .#qemu -- --package-drive target/rust.img --model-drive target/models.im
 ```
 
 An image whose header is not a package drive of that role is refused before
-QEMU starts (`tools/nonos_qemu/pkg_drive.py`). The kernel keeps a drive only
+QEMU starts (`tools/nonos_qemu/pkg_drive.py`). A drive is a second storage
+controller, and with no IOMMU in service the kernel lets only the boot disk
+reach memory (`src/memory/iommu/no_iommu_rule.rs`), so a boot with a drive
+runs behind the Intel IOMMU (`--lane iommu=intel`) unless another
+`iommu=` lane is asked for. The kernel keeps a drive only
 once its header verifies against the release anchor, so a drive packed
 unsigned, as `nonos-drive-pack` writes it, is not mounted.
 
