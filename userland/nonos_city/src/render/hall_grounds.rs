@@ -77,13 +77,12 @@ pub fn vault(f: &mut Frame, cam: &Camera, city: &City) {
     }
 }
 
-pub fn waiting(f: &mut Frame, cam: &Camera, city: &City, now: u64) {
+pub fn waiting(f: &mut Frame, cam: &Camera, city: &City) {
     let (bx, by) = block_origin(HALL_BLOCK);
     let idle = city.agents.iter().filter(|a| a.building.is_none() || a.halted);
     for (n, a) in idle.enumerate() {
         let (x, y) = cam.centre(bx + 1 + (n as i32 % 5), by + 5 + (n as i32 / 5) % 2);
-        let sway = ((now / 400 + n as u64) % 3) as i32 - 1;
         let c = if a.halted { mix(agent(a.id), 0xFF00_0000, 140) } else { agent(a.id) };
-        figure(f, x + sway + (n as i32 / 10) * 3, y, cam.hw, c);
+        figure(f, x + (n as i32 / 10) * 3, y, cam.hw, c);
     }
 }

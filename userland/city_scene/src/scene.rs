@@ -103,7 +103,7 @@ impl Scene {
         backdrop(c, &self.art, city, &self.street, v);
         figures(c, &self.art, city, &self.figures, owner, now, v);
         lamps(c, &self.art, &self.street, v);
-        markers(c, city, &self.figures, now, v);
+        markers(c, city, &self.figures, v);
     }
 
     /// Where each agent in the picture shows its marker, in street pixels

@@ -103,7 +103,7 @@ pub fn objects(city: &City, now: u64, f: &mut Frame, cam: &Camera) {
     let light = if brownout { 190 } else { 256 };
     for item in items {
         match item {
-            Item::Landmark(HALL_BLOCK) => hall::draw(f, &cam, city, now),
+            Item::Landmark(HALL_BLOCK) => hall::draw(f, &cam, city),
             Item::Landmark(PLANT_BLOCK) => plant::draw(f, &cam, city, now),
             Item::Landmark(KERNEL_BLOCK) => kernel::draw(f, &cam, city, now),
             Item::Landmark(HARBOUR_BLOCK) => harbour::draw(f, &cam, city, now),

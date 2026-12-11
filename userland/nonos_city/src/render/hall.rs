@@ -51,7 +51,7 @@ pub fn shadows(f: &mut Frame, cam: &Camera) {
     cast(f, cx, cy, cam.hw * 5 / 2, cam.hw * 3);
 }
 
-pub fn draw(f: &mut Frame, cam: &Camera, city: &City, now: u64) {
+pub fn draw(f: &mut Frame, cam: &Camera, city: &City) {
     let hw = cam.hw;
     let (cx, cy) = centre(cam);
     let step = (hw / 4).max(1);
@@ -98,5 +98,5 @@ pub fn draw(f: &mut Frame, cam: &Camera, city: &City, now: u64) {
     f.glow(cx, top - hw / 2, (hw / 4).max(2), GOLD, 200, 256);
     super::hall_grounds::obelisks(f, cam, city);
     super::hall_grounds::vault(f, cam, city);
-    super::hall_grounds::waiting(f, cam, city, now);
+    super::hall_grounds::waiting(f, cam, city);
 }

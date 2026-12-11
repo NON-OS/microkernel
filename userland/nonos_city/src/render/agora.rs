@@ -32,7 +32,7 @@ pub const BEACON_MS: u64 = 1500;
 /// The stalls stand along the two far edges of the plaza.
 const STALL_PLOTS: [(i32, i32); STALLS] =
     [(0, 0), (2, 0), (4, 0), (6, 0), (0, 2), (0, 4), (0, 6), (6, 6)];
-/// The loop visitors walk, round the fountain.
+/// The loop round the fountain where visitors stand, spaced along it.
 const LOOP: (i32, i32, i32, i32) = (1, 1, 5, 5);
 
 /// The plot `step` steps along the loop.
@@ -85,7 +85,7 @@ pub fn draw(f: &mut Frame, cam: &Camera, city: &City, now: u64) {
     fountain(f, cam);
     let (bx, by) = block_origin(AGORA_BLOCK);
     for i in 0..shown {
-        let (tx, ty) = walk((now / 500) as u32 + i as u32 * 5);
+        let (tx, ty) = walk(i as u32 * 5);
         let (x, y) = cam.centre(bx + tx, by + ty);
         figure(f, x, y, hw, AGENTS[i % AGENTS.len()]);
     }

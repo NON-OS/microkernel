@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The people on the catwalk: the keeper breathing of the hall on its square,
+//! The people on the catwalk: the keeper of the hall standing on its square,
 //! every agent in its own dress, running or at rest by its door, greyed
 //! while the owner has it halted, a marker of its colour over its head,
 //! and the owner, the shinobi of the terminal, among them.
@@ -48,8 +48,7 @@ pub fn figures(
     v: View,
 ) {
     let View { cam, ground } = v;
-    let breath = Pen { frame: (now / 1500 % 2) as usize, flip: true, ..PLAIN };
-    stand(c, &art.keeper, KEEPER - cam, ground, breath);
+    stand(c, &art.keeper, KEEPER - cam, ground, Pen { flip: true, ..PLAIN });
     for f in figs {
         let a = &city.agents[f.agent];
         let builder = a.role == Role::Builder;
@@ -57,7 +56,7 @@ pub fn figures(
         let beat = now / 90 + f.agent as u64 * 3;
         let (img, frame) = match f.running {
             true => (&moves.run, beat % 8),
-            false => (&moves.idle, (now / 240 + f.agent as u64) % 4),
+            false => (&moves.idle, 0),
         };
         let colour = if a.halted { mix(agent(a.id), 0xFF60_6470, 200) } else { agent(a.id) };
         let clothes = dress(colour, a.id as u32, builder);
@@ -66,22 +65,20 @@ pub fn figures(
     }
     let (img, frame) = match owner.moving {
         true => (&art.owner.run, owner.x / 16 / 6 % 8),
-        false => (&art.owner.idle, (now / 240 % 4) as i64),
+        false => (&art.owner.idle, 0),
     };
     let pen = Pen { frame: frame as usize, flip: owner.west, ..PLAIN };
     stand(c, img, owner.at() - cam, ground, pen);
 }
 
-/// Over every agent, a diamond of its colour bobbing in its own glow.
-pub fn markers(c: &mut Canvas, city: &City, figs: &[Figure], now: u64, View { cam, ground }: View) {
+/// Over every agent, a diamond of its colour in its own glow.
+pub fn markers(c: &mut Canvas, city: &City, figs: &[Figure], View { cam, ground }: View) {
     for f in figs {
         let a = &city.agents[f.agent];
         if a.halted {
             continue;
         }
-        let bob = ((now / 160 + f.agent as u64) % 4) as i64;
-        let bob = if bob == 3 { 1 } else { bob };
-        let (x, y) = (f.x - cam, ground - MARK - bob);
+        let (x, y) = (f.x - cam, ground - MARK);
         let colour = agent(a.id);
         c.glow((x, y), 7, colour, 110);
         for (dy, w) in [(-2i64, 0i64), (-1, 1), (0, 2), (1, 1), (2, 0)] {
