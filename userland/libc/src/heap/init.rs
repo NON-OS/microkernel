@@ -56,8 +56,12 @@ pub fn init_sized(bytes: usize) -> Result<(), HeapError> {
         INITIALIZED.store(false, Ordering::SeqCst);
         return Err(HeapError::MmapFailed);
     };
-    /* SAFETY: ek@nonos.systems: `span::map` returned userspace VA mapped
-     * writable and contiguous, so `[base, base + bytes)` is that of this process. */
+    /* SAFETY: ZeroOnFree::init wants `bytes` at `base` writable, unaliased
+     * and living the whole run. span::map returned fresh private anonymous
+     * memory (PROT read|write) of exactly `bytes`, each piece checked to
+     * follow the last; nothing else holds a pointer into it, and nothing
+     * unmaps it (grow gives back only a piece that landed elsewhere). The
+     * INITIALIZED swap above makes this the one init. */
     unsafe {
         ALLOCATOR.init(base, bytes);
     }
