@@ -7,24 +7,18 @@ the terms of the GNU Affero General Public License as published by the
 Free Software Foundation, either version 3 of the License, or (at your option)
 any later version. See <https://www.gnu.org/licenses/>.
 
-**Runs of the core entries stay inside the reachable states (F-6).** `Runs`
-is any sequence of `life::run` calls with any answers, class mask changes
-(`mask::set_mask`, the mask within the ceiling, the clock with room) and
-thread joins (`member::join` of a thread no table holds with an idle space
-slot, `joinBase` on the ghost base), each by a caller that acts
-(`Formal.Cap.Acts`); a join that changes nothing leaves the run where it was.
+**Runs of the core entries stay inside the reachable states (F-6).**
 `runs_reachable`: from a `Ready` kernel state whose abstraction is
-`Formal.Cap.Reachable`, every state such a sequence reaches is `Ready` and
-its abstraction is reachable. A successful call is one step (`run_refines`),
-a refused one changes nothing, a mask change is a chain of steps
-(`set_mask_refines`), a join one step (`join_refines_held`), and
-`run_ready`, `set_mask_ready` and `join_ready` carry `Ready` to the next
-call. `runs_inv`: the invariants of the specification hold of each state.
+`Formal.Cap.Reachable`, every state a run of core entries (`Runs`,
+CapCoreRunsRefinement.lean) reaches is `Ready` and its abstraction is
+reachable. A successful call is one step (`run_refines`), a refused one
+changes nothing, a mask change is a chain of steps (`set_mask_refines`), a
+join or a leave one step, and `run_ready`, `set_mask_ready`, `join_ready`
+and `leave_ready` carry `Ready` on. `runs_inv`: the invariants of the
+specification hold of each state.
 -/
 
-import NonosExtraction.CapCoreMaskReadyRefinement
-import NonosExtraction.JoinReadyRefinement
-import NonosExtraction.JoinFreshRefinement
+import NonosExtraction.CapCoreRunsRefinement
 
 open Aeneas Aeneas.Std Result ControlFlow
 open nonos_m_capabilities_core_step
@@ -32,27 +26,6 @@ open nonos_m_capabilities_core_step
 set_option linter.hashCommand false
 
 namespace NonosExtraction.CapCoreView
-
-/-- A sequence of core entries, each by a caller that acts, with the ghost base. -/
-inductive Runs (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St)
-    (h : Held) : Formal.Cap.St → Held → Prop
-  | refl : Runs P kd base h base h
-  | call {b1 : Formal.Cap.St} {h1 h2 : Held} {pid : Std.U32} {key : Std.Usize}
-      {call : capabilities.core.types.Call}
-      {res : core.result.Result Unit capabilities.core.waits.Refused} :
-      Runs P kd base h b1 h1 → Formal.Cap.Acts (absI kd b1 (tabs h1) h1.ipc h1.clock) pid.val →
-      capabilities.core.life.run h1 pid key call = ok (res, h2) → Runs P kd base h b1 h2
-  | mask {b1 : Formal.Cap.St} {h1 h2 : Held} {pid : Std.U32} {key gone : Std.Usize}
-      {m : Std.U64} : Runs P kd base h b1 h1 →
-      Formal.Cap.Acts (absI kd b1 (tabs h1) h1.ipc h1.clock) pid.val →
-      h1.clock.val + 4096 ≤ U64.max → Formal.Within m.val P.ceiling →
-      capabilities.core.mask.set_mask h1 pid key m = ok (gone, h2) → Runs P kd base h b1 h2
-  | join {b1 : Formal.Cap.St} {h1 h2 : Held} {group tid : Std.U32} {key : Std.Usize} :
-      Runs P kd base h b1 h1 →
-      Formal.Cap.Acts (absI kd b1 (tabs h1) h1.ipc h1.clock) group.val →
-      ¬ PidFresh.Holds h1.tables tid → JoinFresh.SpaceIdle h1.ipc tid →
-      capabilities.core.member.join h1 group key tid = ok h2 → h2 ≠ h1 →
-      Runs P kd base h (joinBase b1 tid.val) h2
 
 section
 variable (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St)
@@ -91,6 +64,22 @@ theorem runs_reachable : Ready P kd b' (tabs h') h'.ipc ∧
       (fun q hq => ⟨R1.past q hq, R1.rest q hq⟩) R1.room hfree hidle hacts e with heq | hst
     · exact absurd heq hne
     · exact Formal.Cap.Reachable.step hr1 hst
+  | @leave b1 h1 h2 group tid key _ ht hwho e hne ih =>
+    obtain ⟨R1, hr1⟩ := ih
+    have J := Formal.Cap.ipcinv_reachable hr1
+    refine ⟨ready_base (leave_ready P kd b1 h1 h2 group key tid R1 ht
+      (replyPair_of_ipcInv J _) e) rfl rfl rfl rfl, ?_⟩
+    have hp := fun q hq => (⟨R1.past q hq, (R1.rest q hq).2.2⟩ :
+      b1.ipc.th q = .running ∧ b1.ipc.replyTo q = none)
+    rcases hwho with hsp | ⟨hl, hlv⟩
+    · rcases leave_refines_inv P kd b1 h1 h2 group key tid R1.shape ht R1.room hp hsp J e
+        with heq | hst
+      · exact absurd heq hne
+      · exact Formal.Cap.Reachable.step hr1 hst
+    · rcases leave_leader_refines_inv P kd b1 h1 h2 group key tid R1.shape ht R1.room hp hl hlv J
+        e with heq | hst
+      · exact absurd heq hne
+      · exact Formal.Cap.Reachable.step hr1 hst
 
 include h64 hslots hkd R hr r in
 /-- **The invariants of the specification hold along every such run.** -/
