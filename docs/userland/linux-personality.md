@@ -65,6 +65,10 @@ Fifty-three calls are refused on purpose. Each one logs `[LINUX] refused` with i
 | `unshare`, `setns` | `EPERM` | namespaces are the personality |
 | `io_uring_setup`, `io_uring_enter`, `io_uring_register` | `ENOSYS` | a second call path around the gate |
 | `inotify_init`, `inotify_init1`, `inotify_add_watch`, `inotify_rm_watch` | `ENOSYS` | the store sends no change events to watch |
+| `io_setup`, `io_destroy`, `io_getevents`, `io_submit`, `io_cancel`, `io_pgetevents` | `ENOSYS` | a second call path around the gate |
+| `add_key`, `request_key`, `keyctl` | `ENOSYS` | the keys of this machine are the keyring capsule |
+| `landlock_create_ruleset`, `landlock_add_rule`, `landlock_restrict_self` | `ENOSYS` | the box confines the family |
+| `modify_ldt` | `ENOSYS` | no guest edits the segment tables |
 | `syslog` | `EPERM` | no guest reads or clears the kernel log |
 | `vhangup` | `EPERM` | the personality keeps the terminals |
 | `pivot_root` | `EPERM` | the tree is laid out by the personality |
@@ -77,10 +81,12 @@ Fifty-three calls are refused on purpose. Each one logs `[LINUX] refused` with i
 | `init_module`, `finit_module`, `delete_module` | `EPERM` | no guest loads code into the kernel |
 | `quotactl` | `EPERM` | the store keeps its own budget |
 | `kexec_load`, `kexec_file_load` | `EPERM` | no guest replaces the kernel |
+| `move_mount`, `fsopen`, `fsmount`, `fspick` | `EPERM` | the tree is laid out by the personality |
+| `bpf` | `EPERM` | no guest loads code into the kernel |
 | `uselib`, `ustat`, `sysfs`, `_sysctl`, `create_module`, `get_kernel_syms`, `query_module`, `nfsservctl`, `lookup_dcookie` | `ENOSYS` | removed from Linux, which answers `ENOSYS` too |
 | `getpmsg`, `putpmsg`, `afs_syscall`, `tuxcall`, `security`, `epoll_ctl_old`, `epoll_wait_old`, `vserver` | `ENOSYS` | numbers Linux reserves and never served |
 
-That is twenty-nine `EPERM` refusals and twenty-four `ENOSYS` ones. The privileged ones answer what Linux answers a program without the capability, and the removed ones what Linux itself answers. `tools/nonos-linux-coverage` counts them apart from the served calls and fails when a refusal names a call that is also served, names a number by another name, or answers anything but `EPERM` or `ENOSYS`. Of the 373 calls, 244 are served, 53 are refused on purpose and 76 get the plain `ENOSYS` above. System V shared memory and semaphores, for example, are unserved.
+That is thirty-four `EPERM` refusals and thirty-seven `ENOSYS` ones. The privileged ones answer what Linux answers a program without the capability, and the removed ones what Linux itself answers. `tools/nonos-linux-coverage` counts them apart from the served calls and fails when a refusal names a call that is also served, names a number by another name, or answers anything but `EPERM` or `ENOSYS`. Of the 373 calls, 244 are served, 71 are refused on purpose and 58 get the plain `ENOSYS` above. System V shared memory and semaphores, for example, are unserved.
 
 ## What it runs
 

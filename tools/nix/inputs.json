@@ -4460,6 +4460,7 @@
   ],
   "include": [
    ".cargo",
+   "docs/userland/linux-personality.md",
    "nonos-data/market/catalogue",
    "src/arch/x86_64/interrupt/apic/preemption/install.rs",
    "src/hardware/broker/acpi/dgon_wire.rs",
@@ -4534,6 +4535,7 @@
    "userland/zstd"
   ],
   "md": [
+   "docs/userland/linux-personality.md",
    "userland/capsule_linux_proofs/fuzz/regressions"
   ],
   "signed": []
@@ -6491,6 +6493,7 @@
    "VERSION",
    "abi/caps.toml",
    "abi/receipt_chain.toml",
+   "docs/userland/linux-personality.md",
    "docs/using/build-an-app.md",
    "nonos-bench",
    "nonos-bootloader/firmware/intel/ibt-0041-0041.ddc",
@@ -6859,6 +6862,7 @@
    "userland/upstream-src/tools-2048"
   ],
   "md": [
+   "docs/userland/linux-personality.md",
    "docs/using/build-an-app.md",
    "userland/nonos_dev/templates/rust/Cargo.toml",
    "userland/nonos_dev/templates/rust/app.manifest",
