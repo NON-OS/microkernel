@@ -2,8 +2,8 @@
 # mk/20-build.mk.
 
 # The riscv64 kernel, for the RV64GC bare-metal target of rustc. It boots
-# under QEMU virt with OpenSBI as far as the VM layer, which is not ported
-# yet, and stops there by name; nonos-mk-riscv-boot-check holds it to that.
+# under QEMU virt with OpenSBI to Core ready and stops at the check of the
+# loader; nonos-mk-riscv-boot-check holds it to that.
 RISCV_KERNEL := $(TARGET_DIR)/riscv64gc-unknown-none-elf/release/nonos-kernel
 .PHONY: nonos-mk-riscv nonos-mk-riscv-check nonos-mk-riscv-boot-check
 nonos-mk-riscv: | $(SIGNING_KEY)
