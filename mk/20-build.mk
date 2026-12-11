@@ -883,7 +883,7 @@ else
 # verifies, else takes one proved before for the same inputs from
 # NONOS_ZK_CACHE (keyed by the enroll tool and the caps of each capsule and
 # binary) and keeps it only if it verifies, else proves and stores it.
-# Proving the whole set takes over an hour on the KVM host; a selftest lane
+# Proving the whole set takes over an hour; a selftest lane
 # shares the cache of the checkout, so it proves once per input set and then
 # only verifies.
 NONOS_ZK_CACHE ?= $(CURDIR)/target/zk-cache

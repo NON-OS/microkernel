@@ -19,7 +19,7 @@
 
 The root and the trailers prove each capsule bytes and capabilities, so
 the same binaries and capabilities give a root that verifies whoever proves
-it. Proving the whole set takes over an hour on the KVM host, which once
+it. Proving the whole set takes over an hour, which once
 ran inside a selftest lane bound and ended it before its guest booted.
 So, in order:
   1. ROOT and the trailers already in place and verifying: kept.
