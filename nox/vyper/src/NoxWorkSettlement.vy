@@ -18,7 +18,11 @@ import settle_listings
 import settle_orders
 import settle_channels
 import settle_channel_views
+import settle_disputes
+import settle_bounties
+import settle_bounty_close
 from . import INoxMachineBond
+from . import INoxJuryOpen
 
 initializes: nox_flow
 initializes: settle_ledger
@@ -27,6 +31,9 @@ initializes: settle_listings
 initializes: settle_orders[nox_flow := nox_flow, settle_ledger := settle_ledger, settle_listings := settle_listings]
 initializes: settle_channels[nox_flow := nox_flow, settle_ledger := settle_ledger, settle_listings := settle_listings]
 initializes: settle_channel_views[settle_channels := settle_channels]
+initializes: settle_disputes[nox_flow := nox_flow, settle_ledger := settle_ledger, settle_listings := settle_listings, settle_orders := settle_orders]
+initializes: settle_bounties[nox_flow := nox_flow, settle_ledger := settle_ledger, settle_listings := settle_listings, settle_disputes := settle_disputes]
+initializes: settle_bounty_close[settle_ledger := settle_ledger, settle_listings := settle_listings, settle_disputes := settle_disputes, settle_bounties := settle_bounties]
 
 exports: (
     nox_flow.nox,
@@ -67,12 +74,25 @@ exports: (
     settle_channel_views.settled,
     settle_channel_views.expiryOf,
     settle_channel_views.closed,
+    settle_disputes.jury,
+    settle_disputes.juryFee,
+    settle_disputes.contest,
+    settle_disputes.challengeScore,
+    settle_bounties.post,
+    settle_bounties.claimBounty,
+    settle_bounties.openVault,
+    settle_bounties.bountyOf,
+    settle_bounty_close.lapseBounty,
+    settle_bounty_close.onVerdict,
 )
 
 
 @deploy
-def __init__(token: IERC20, bond_: INoxMachineBond, team: address, cap_start: uint256, cap_ceiling: uint256):
+def __init__(token: IERC20, bond_: INoxMachineBond, jury_: INoxJuryOpen, team: address,
+             cap_start: uint256, cap_ceiling: uint256, jury_fee: uint256):
     assert staticcall bond_.settlement() == self, "not paired"
+    assert staticcall bond_.jury() == jury_.address, "not paired"
     nox_flow.__init__(token)
     settle_ledger.__init__(team, cap_start, cap_ceiling)
     settle_listings.__init__(bond_)
+    settle_disputes.__init__(jury_, jury_fee)

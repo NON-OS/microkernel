@@ -36,14 +36,24 @@ class Market:
     team: str
 
 
+JURY_FEE = 10**17
+
+
 def build(token, team):
+    """Bond, settlement and jury, each paired with the others at deployment."""
     eoa = str(boa.env.eoa)
     planned = next_address(eoa, 1)
+    planned_jury = next_address(eoa, 2)
     bond = boa.load(os.path.join(HERE, "harness", "bond.vy"), planned, SEAT)
+    bond.pair_jury(planned_jury, token.address)
     s = boa.load(os.path.join(SRC, "NoxWorkSettlement.vy"), token.address, bond.address,
-                 team, CAP_START, CAP_CEILING)
+                 planned_jury, team, CAP_START, CAP_CEILING, JURY_FEE)
     assert s.address == planned
-    return Market(token, bond, s, team)
+    jury = boa.load(os.path.join(SRC, "NoxJury.vy"), bond.address, s.address, [])
+    assert jury.address == planned_jury
+    m = Market(token, bond, s, team)
+    m.jury = jury
+    return m
 
 
 class Operator:
@@ -63,6 +73,12 @@ class Operator:
         body = keccak(encode(LISTING_T, list(listing)))
         st = (self.machine, 1, lid, 0, body, RELEASE, attestation)
         sig = (key or self.key).sign_msg_hash(keccak(encode(STATEMENT_T, list(st))))
+        return st, sig.to_bytes()[:64] + bytes([sig.v + 27])
+
+    def statement(self, kind, subject, body, attestation=0):
+        """A statement of any kind signed by this operator, with its signature."""
+        st = (self.machine, kind, subject, 0, body, RELEASE, attestation)
+        sig = self.key.sign_msg_hash(keccak(encode(STATEMENT_T, list(st))))
         return st, sig.to_bytes()[:64] + bytes([sig.v + 27])
 
     def list(self, market, listing, **kw):

@@ -35,7 +35,8 @@ def op(m):
 def test_pairing_required(token, team):
     bond = boa.load(os.path.join(HERE, "harness", "bond.vy"), PAYOUT, SEAT)
     with boa.reverts("not paired"):
-        boa.load(os.path.join(SRC, "NoxWorkSettlement.vy"), token.address, bond.address, team, 1, 2)
+        boa.load(os.path.join(SRC, "NoxWorkSettlement.vy"), token.address, bond.address, PAYOUT,
+                 team, 1, 2, 0)
 
 
 def test_list_locks_stake_and_refuses_bad_statements(m, op):

@@ -165,3 +165,14 @@ def lock(machine_id: bytes32, amount: uint256):
 def unlock(machine_id: bytes32, amount: uint256):
     assert msg.sender == self.settlement or msg.sender == self.jury
     self.machines[machine_id].locked -= amount
+
+
+@external
+def slashFor(machine_id: bytes32, prover: address) -> uint256:
+    assert msg.sender == self.settlement or msg.sender == self.jury
+    amount: uint256 = self.machines[machine_id].bond
+    self.machines[machine_id].bond = 0
+    self.machines[machine_id].locked = 0
+    self.machines[machine_id].status = 4
+    self.credit[prover] += amount // 2
+    return amount

@@ -24,7 +24,9 @@ ORDER_REFUNDED: constant(uint8) = 2
 
 # OrderState: None, Held, Contested, Paid, Refunded (abi/NOX_WORK_V1.md).
 HELD: constant(uint8) = 1
+CONTESTED: constant(uint8) = 2
 PAID: constant(uint8) = 3
+REFUNDED: constant(uint8) = 4
 
 
 struct Order:
@@ -117,3 +119,13 @@ def _pay_order(oid: bytes32):
         settle_ledger._settle(oid, o.price, payout, payout, empty(address))
     settle_listings._settle_open(o.listingId)
     log OrderClosed(orderId=oid, outcome=ORDER_PAID)
+
+
+@internal
+def _refund_order(oid: bytes32):
+    o: Order = self.orders[oid]
+    self.orders[oid].state = REFUNDED
+    if o.price != 0:
+        settle_ledger._refund(o.buyer, o.price)
+    settle_listings._settle_open(o.listingId)
+    log OrderClosed(orderId=oid, outcome=ORDER_REFUNDED)

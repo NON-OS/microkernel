@@ -141,3 +141,13 @@ def _settle_open(lid: bytes32):
     self.listings[lid].open -= 1
     if not self.listings[lid].active:
         self._close(lid)
+
+
+@internal
+def _forfeit_listing(lid: bytes32):
+    # A lost score challenge: the stake went with the slash, the listing ends.
+    self.listings[lid].open -= 1
+    self.listings[lid].stakeLocked = False
+    if self.listings[lid].active:
+        self.listings[lid].active = False
+        log Delisted(listingId=lid)

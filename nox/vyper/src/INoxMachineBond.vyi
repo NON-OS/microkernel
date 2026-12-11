@@ -69,3 +69,12 @@ def lock(machineId: bytes32, amount: uint256):
 @external
 def unlock(machineId: bytes32, amount: uint256):
     ...
+
+@view
+@external
+def ownerOf(machineId: bytes32) -> address:
+    ...
+
+@external
+def slashFor(machineId: bytes32, prover: address) -> uint256:
+    ...

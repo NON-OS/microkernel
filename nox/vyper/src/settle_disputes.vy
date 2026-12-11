@@ -1,0 +1,144 @@
+# pragma version 0.4.3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+"""
+@title settle_disputes
+@notice Contested deliveries and challenged scores. Whoever opens a dispute
+        pays the jury fee, fixed at construction; the jurors who voted with
+        the verdict share it, each also earning one unit of the work pool,
+        and the side the jury rules against loses its stake or bond. A jury
+        that fails refunds the disputer.
+"""
+
+import nox_flow
+import settle_ledger
+import settle_listings
+import settle_orders
+from . import INoxJuryOpen
+
+uses: nox_flow
+uses: settle_ledger
+uses: settle_listings
+uses: settle_orders
+
+SUBJECT_BOUNTY: constant(uint8) = 1
+SUBJECT_ORDER: constant(uint8) = 2
+SUBJECT_SCORE: constant(uint8) = 3
+# Bit 0 of an order or score verdict: the claim of the machine holds.
+HOLDS: constant(uint256) = 1
+
+
+struct Dispute:
+    kind: uint8
+    subjectId: bytes32
+    disputer: address
+    fee: uint256
+    deposit: uint256
+
+
+jury: public(immutable(INoxJuryOpen))  # paired: the jury the bond names
+juryFee: public(immutable(uint256))
+disputes: HashMap[bytes32, Dispute]
+
+event ScoreChallenged:
+    listingId: indexed(bytes32)
+    challenger: indexed(address)
+    juryId: bytes32
+
+
+@deploy
+def __init__(jury_: INoxJuryOpen, jury_fee: uint256):
+    assert jury_.address != empty(address), "zero address"
+    jury = jury_
+    juryFee = jury_fee
+
+
+@external
+@nonreentrant
+def contest(oid: bytes32):
+    o: settle_orders.Order = settle_orders.orders[oid]
+    assert msg.sender == o.buyer, "not buyer"
+    assert o.state == settle_orders.HELD, "wrong state"
+    assert block.timestamp < convert(o.heldUntil, uint256), "too late"
+    settle_orders.orders[oid].state = settle_orders.CONTESTED
+    m: bytes32 = settle_listings.listings[o.listingId].machineId
+    self._open_dispute(SUBJECT_ORDER, oid, m, 0)
+
+
+@external
+@nonreentrant
+def challengeScore(lid: bytes32) -> bytes32:
+    e: settle_listings.Entry = settle_listings._entry(lid)
+    assert e.active and e.listing.claimHash != empty(bytes32), "wrong state"
+    settle_listings._open(lid)
+    jid: bytes32 = self._open_dispute(SUBJECT_SCORE, lid, e.machineId, e.listing.stake)
+    log ScoreChallenged(listingId=lid, challenger=msg.sender, juryId=jid)
+    return jid
+
+
+@internal
+def _open_dispute(kind: uint8, subject: bytes32, m: bytes32, deposit: uint256) -> bytes32:
+    jid: bytes32 = extcall jury.open(kind, subject, [m])
+    self.disputes[jid] = Dispute(kind=kind, subjectId=subject, disputer=msg.sender, fee=juryFee, deposit=deposit)
+    total: uint256 = juryFee + deposit
+    if total != 0:
+        settle_ledger._hold(total)
+        nox_flow.pull(msg.sender, total)
+    return jid
+
+
+@internal
+def _pay_jurors(fee: uint256, winners: DynArray[address, 5]):
+    # jury_fee_conserved: each winner fee // n and one work unit; the
+    # remainder, or the whole fee with no winner, to the team.
+    settle_ledger.held -= fee
+    n: uint256 = len(winners)
+    if n == 0:
+        settle_ledger._credit(settle_ledger.team, fee)
+        return
+    share: uint256 = fee // n
+    e: uint256 = settle_ledger._epoch_now()
+    for w: address in winners:
+        settle_ledger._credit(w, share)
+        settle_ledger._weigh(e, settle_ledger.POOL_WORK, w, 1)
+    if fee > share * n:
+        settle_ledger._credit(settle_ledger.team, fee - share * n)
+
+
+@internal
+def _dispute_verdict(jid: bytes32, outcome: uint256, failed: bool, winners: DynArray[address, 5]):
+    d: Dispute = self.disputes[jid]
+    if failed:
+        settle_ledger._refund(d.disputer, d.fee + d.deposit)
+    else:
+        self._pay_jurors(d.fee, winners)
+    holds: bool = outcome & HOLDS != 0
+    if d.kind == SUBJECT_ORDER:
+        if failed or not holds:
+            if not failed:
+                self._slash(settle_listings.listings[settle_orders.orders[d.subjectId].listingId].machineId,
+                    settle_orders.orders[d.subjectId].buyer)
+            settle_orders._refund_order(d.subjectId)
+        else:
+            settle_orders._pay_order(d.subjectId)
+    elif failed:
+        settle_listings._settle_open(d.subjectId)
+    elif holds:
+        if d.deposit != 0:
+            settle_ledger._refund(settle_listings.listings[d.subjectId].listing.payout, d.deposit)
+        settle_listings._settle_open(d.subjectId)
+    else:
+        if d.deposit != 0:
+            settle_ledger._refund(d.disputer, d.deposit)
+        self._slash(settle_listings.listings[d.subjectId].machineId, d.disputer)
+        settle_listings._forfeit_listing(d.subjectId)
+    self.disputes[jid] = empty(Dispute)
+
+
+@internal
+def _slash(m: bytes32, prover: address):
+    # A machine already slashed for something else has nothing left; the
+    # verdict still stands for the order or listing.
+    if (staticcall settle_listings.bond.machineOf(m)).bond != 0:
+        extcall settle_listings.bond.slashFor(m, prover)

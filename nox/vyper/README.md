@@ -7,6 +7,12 @@ reference behaviour and test oracle; the specification is the Lean module
 
 Nothing here is deployed on any network, and nothing here has been audited.
 
+## Contract size
+
+The runtime code of NoxWorkSettlement is 23,836 bytes with vyper 0.4.3 default
+optimiser, under the 24,576-byte limit of EIP-170 by 740 bytes. NoxJury is
+16,437 bytes.
+
 ## What the contracts fix in code
 
 - No owner, admin, timelock, guardian, pause, proxy, `selfdestruct` or
@@ -42,6 +48,10 @@ Nothing here is deployed on any network, and nothing here has been audited.
 | `src/jury_verdict.vy` | draw, resolve, redraw without quorum, report the verdict |
 | `src/jury_appeal.vy` | appeal with five seat locks, finalise, withdraw credit |
 | `src/INoxJuryBond.vyi`, `src/IVerdictSink.vyi` | what the jury calls on the bond and on its opener |
+| `src/settle_disputes.vy` | contested deliveries and score challenges; the jury fee paid to the winning jurors |
+| `src/settle_bounties.vy` | bounties with a hidden test vault: post, claim, open the vault |
+| `src/settle_bounty_close.vy` | the verdict callback, a won, unmet, void or lapsed bounty |
+| `src/INoxJuryOpen.vyi` | the jury function the settlement calls |
 | `src/INoxMachineBond.vyi` | the bond functions the settlement calls |
 | `src/NoxWorkSettlement.vy` | the settlement contract: the modules above, initialised once |
 | `tools/gen_bytecode.py` | writes the bytecode of the symbolic suite from the pinned compiler; `--check` in CI |
@@ -130,5 +140,6 @@ they do; each new echidna and medusa release is retried against `src/`.
 | `test_channels.py` | cumulative vouchers settled with the fixed split, a replay skipped, forged, overdrawn and high-s signatures refused, top-ups, expiry, the rest refunded on close; a settle and a close in the block at expiry plus grace, in either order and either second, lose no wei | `settle_pays` |
 | `test_differential.py` | 200 random sequences of 30 calls run on the Vyper contract and on the Solidity reference: the same calls revert, and held funds, every non-team credit, the creator pool and weights, listings, orders, channels and locked stake agree; vouchers signed for each contract are accepted by both, so their EIP-712 hashing matches. The fee split is not compared: the reference splits 10/20/70 by design, the product 30/20/50 | `split_sum` pins the split |
 | `test_jury.py` | pairing; only the paired opener; five distinct jurors drawn and locked, exclusions kept; a 3-2 verdict and the two losers' forfeit; a redraw without quorum, then failure; appeals upheld (deposit to the majority) and reversed (deposit refunded); 60 fuzzed vote sets whose verdict equals `Jury.lean` | `majority_decides`, `no_quorum_no_verdict` |
+| `test_disputes.py` | with the real NoxJury: a contested delivery upheld (seller paid) or refunded (seller slashed); a lost score challenge slashes and delists, refunding the challenger; a bounty won by its earliest passing claim with the fixed split, claimants excluded from the panel; a lapsed bounty shared by the claimants; a failed jury voids a bounty and refunds the poster | `settle_pays`, `majority_decides` |
 | `test_reentrancy_check.py` | the reentrancy check passes `src/` and finds unguarded external calls directly, through an internal function and through a module | |
 | `test_ledger_invariant.py` | 300 random sequences of 40 calls: balance equals credit plus held plus pooled, held under the cap, team credit falls only on its own withdrawal | `reachable_solvent`, `reachable_held_le_cap`, `team_only_receives` |

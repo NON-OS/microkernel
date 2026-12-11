@@ -1,0 +1,9 @@
+# pragma version 0.4.3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# The jury function the settlement calls to open a panel.
+
+@external
+def open(kind: uint8, subject: bytes32, exclude: DynArray[bytes32, 9]) -> bytes32:
+    ...
