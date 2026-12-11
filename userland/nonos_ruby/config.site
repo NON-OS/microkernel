@@ -1,0 +1,29 @@
+# Answers for NONOS that configure, cross-compiling, cannot find by running
+# a program, or finds wrongly because musl declares the function.
+
+# No fork: NONOS starts a program from its signed files and never copies a
+# running one, and the C library answers fork and vfork ENOSYS. Told so,
+# CRuby builds without HAVE_WORKING_FORK: Kernel#fork and Process.daemon
+# raise NotImplementedError, and Kernel#system goes to system() of the C
+# library.
+ac_cv_func_fork=no
+ac_cv_func_vfork=no
+ac_cv_func_fork_works=no
+ac_cv_func_vfork_works=no
+ac_cv_func_daemon=no
+# No M:N threads. CRuby builds its M:N scheduler wherever <sys/epoll.h> is
+# found, and that scheduler reserves the stacks of its threads 512 MiB at a
+# time with mmap(PROT_NONE) (thread_pthread_mn.c, MSTACK_CHUNK_SIZE). The
+# NONOS kernel maps every page of a mapping as it makes it
+# (src/syscall/microkernel/memory/va/map_fresh.rs), so the first Ractor
+# would take that much memory. Told the header is absent, every Ruby thread
+# is a thread of the C library and the timer thread waits with poll.
+ac_cv_header_sys_epoll_h=no
+# No dynamic loader: nothing is loaded at run time (--disable-dln), so
+# dlopen is not looked for either.
+ac_cv_func_dlopen=no
+ac_cv_lib_dl_dlopen=no
+# No eventfd: the C library has no case for eventfd2. CRuby would ask for
+# one for its timer thread and fall back to a pipe each time; told there is
+# none, it makes the pipe at once.
+ac_cv_func_eventfd=no

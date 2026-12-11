@@ -1,0 +1,80 @@
+utime: ok
+lutime: ok
+chmod 0755: ok
+chmod 0600: Errno::EPERM
+lchmod: ok
+chown: Errno::EPERM
+flock: ok
+fsync: ok
+truncate: ok
+symlink: Errno::EPERM
+readlink: Errno::EINVAL
+realpath: ok
+link: Errno::EPERM
+rename: ok
+mkfifo: Errno::EPERM
+stat: ok
+pread: ok
+pwrite: ok
+copy_stream: ok
+glob: ok
+chdir: ok
+fchdir: ok
+chroot: Errno::ENOSYS
+umask: ok
+getpriority: Errno::ENOSYS
+setpriority: Errno::ENOSYS
+times: ok
+getrlimit: ok
+setrlimit: ok
+ids: ok
+getpgid: ok
+setsid: Errno::EPERM
+setuid: Errno::EAGAIN
+kill 0: ok
+clock_getres: ok
+process cpu clock: Errno::EINVAL
+thread cpu clock: Errno::EINVAL
+select: ok
+wait_readable: ok
+nonblock: ok
+fcntl: ok
+dup: ok
+socketpair: ok
+unix socket: Errno::ENOTSUP
+tcp: ok
+udp: ok
+sendmsg: ok
+send_io: Errno::ENOTSUP
+sockopt: ok
+shutdown: ok
+getpeereid: ok
+getaddrinfo: ok
+getifaddrs: Errno::EAFNOSUPPORT
+hostname: ok
+passwd: ok
+nprocessors: ok
+uname: ok
+sysconf: ok
+sleep: ok
+trap: ok
+condition wait: ok
+queue timeout: ok
+kill a sleeping thread?: true
+kill a thread blocked in read?: false
+timeout of a sleep?: Timeout::Error
+thread name: ok
+waitpid: Errno::ECHILD
+urandom: ok
+map a file: Errno::ENODEV
+map memory: ok
+time zone?: "UTC"
+ractor?: 42
+compact: NotImplementedError
+fork: NotImplementedError
+daemon: NotImplementedError
+exec: Errno::ENOSYS
+system of a command that did not run?: [true, 0]
+spawn?: nil
+backquote: Errno::ENOSYS
+popen: Errno::ENOSYS

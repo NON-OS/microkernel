@@ -1,0 +1,5 @@
+getpriority
+setpriority
+chroot
+pwritev2
+fchmodat2

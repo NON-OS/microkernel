@@ -1,0 +1,39 @@
+Fiber stacks on NONOS. CRuby maps a pool of fiber stacks readable and
+writable and then turns one page of each into a guard with
+mprotect(PROT_NONE). The NONOS C library has no mprotect of a mapped page
+(userland/nonos_musl/overlay/src/nonos/sys.c do_mprotect): it changes
+protection only inside a range it mapped PROT_NONE, by mapping that part
+afresh. So under __NONOS__ the pool is mapped PROT_NONE and each stack is
+opened for reading and writing, which leaves the same guard page between
+stacks. Without this every Fiber.new and Enumerator#next fails with
+FiberError.
+
+--- a/cont.c
++++ b/cont.c
+@@ -482,7 +482,14 @@
+ #else
+         errno = 0;
+         size_t mmap_size = (*count)*stride;
++#if defined(__NONOS__)
++        // The NONOS C library changes protection only inside a range mapped
++        // PROT_NONE: the pool is mapped so, and fiber_pool_expand opens each
++        // stack, which leaves its guard page as it was mapped.
++        void * base = mmap(NULL, mmap_size, PROT_NONE, FIBER_STACK_FLAGS, -1, 0);
++#else
+         void * base = mmap(NULL, mmap_size, PROT_READ | PROT_WRITE, FIBER_STACK_FLAGS, -1, 0);
++#endif
+ 
+         if (base == MAP_FAILED) {
+             // If the allocation fails, count = count / 2, and try again.
+@@ -570,6 +577,11 @@
+         (void)page;
+ #else
++#if defined(__NONOS__)
++        (void)page;
++        if (mprotect((char*)base + STACK_DIR_UPPER(0, RB_PAGE_SIZE), size, PROT_READ | PROT_WRITE) < 0) {
++#else
+         if (mprotect(page, RB_PAGE_SIZE, PROT_NONE) < 0) {
++#endif
+             int error = errno;
+             if (!error) error = ENOMEM;
+             munmap(allocation->base, count*stride);

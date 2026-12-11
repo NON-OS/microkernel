@@ -1,0 +1,88 @@
+#!@BASH@
+# The C compiler of the CRuby build for NONOS: nonos-cc (userland/nonos_musl)
+# with one check and two records added at each link. Only the NONOS C
+# library, which nonos-cc adds, may reach the kernel, so everything else a
+# link takes in is disassembled first, and a file that holds a trap of its
+# own (@TRAP@) stops the link before anything is linked:
+#   an object or archive named on the line, or inside a -Wl, option;
+#   the archive a -l name stands for, looked for where the linker looks:
+#     the directory of the C library first (that one is not read: it is the
+#     C library), then each -L directory in turn;
+#   a source file named on the line, compiled here to an object first, and
+#     that object is what is linked.
+# A link line this cannot read is refused: -x, a source on standard input,
+# or an @file of arguments. Where the link names its program (-o OUT), the
+# link line is then written beside it (OUT.link, one argument a line), which
+# test/probe.sh links again over the probe C library, and the linker writes
+# its map there (OUT.map), from which test/run.sh reads which file each trap
+# of the program came from.
+set -euo pipefail
+refuse() { echo "nonos-ruby-cc: $*" >&2; exit 1; }
+link=1 out="" prev="" odd="" srcs=0
+dirs=() libs=() objs=() flags=() kind=()
+for a in "$@"; do
+	k=flag
+	case "$prev" in
+	-o) out="$a" k=out ;;
+	-L) dirs+=("$a") ;;
+	-l) libs+=("$a") k=lib ;;
+	*) case "$a" in
+		-c|-S|-E|-M|-MM|-fsyntax-only) link=0 ;;
+		-o) k=out ;;
+		-l) k=lib ;;
+		-L) ;;
+		-L*) dirs+=("${a#-L}") ;;
+		-l*) libs+=("${a#-l}") k=lib ;;
+		-Wl,*)
+			IFS=, read -ra parts <<< "${a#-Wl,}"
+			for p in "${parts[@]}"; do case "$p" in *.o|*.a) objs+=("$p") ;; esac; done ;;
+		-x|-|@*) odd="$a" ;;
+		-*) ;;
+		*.o|*.a) objs+=("$a") k=obj ;;
+		*.c|*.s|*.S|*.cc|*.cpp|*.cxx) k=src ;;
+		esac ;;
+	esac
+	[ $k != flag ] || flags+=("$a")
+	[ $k != src ] || srcs=1
+	kind+=("$k")
+	prev="$a"
+done
+[ $link = 1 ] || exec "@CC@" "$@"
+[ -z "$odd" ] || refuse "a link line with $odd is not checked for traps: compile to an object first"
+# Nothing to link (a question to the compiler, as --version is).
+[ $srcs = 1 ] || [ ${#objs[@]} -gt 0 ] || [ ${#libs[@]} -gt 0 ] || exec "@CC@" "$@"
+
+# Stops the link when FILE holds a trap of its own.
+check() { # FILE
+	local traps
+	[ -f "$1" ] || return 0
+	traps="$("${OBJDUMP:-@OBJDUMP@}" -d "$1" | awk '/>:$/ {f = $2} /\t@TRAP@/ {print f}' | sort -u)"
+	[ -z "$traps" ] || refuse "$1 traps into the kernel itself in:" $traps
+}
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+line=() i=0
+for a in "$@"; do
+	if [ "${kind[$i]}" = src ]; then
+		"@CC@" "${flags[@]}" -Wno-unused-command-line-argument -c "$a" -o "$tmp/$i.o"
+		objs+=("$tmp/$i.o")
+		a="$tmp/$i.o"
+	fi
+	line+=("$a")
+	i=$((i + 1))
+done
+for l in "${libs[@]}"; do
+	case "$l" in :*) f="${l#:}" ;; *) f="lib$l.a" ;; esac
+	for d in "@SYSROOT@/lib" "${dirs[@]}"; do
+		[ -f "$d/$f" ] || continue
+		[ "$d" = "@SYSROOT@/lib" ] || objs+=("$d/$f")
+		break
+	done
+done
+for f in "${objs[@]}"; do check "$f"; done
+if [ -n "$out" ]; then
+	printf '%s\n' "$@" > "$out.link"
+	line+=(-Wl,-Map="$out.map")
+fi
+"@CC@" "${line[@]}"
