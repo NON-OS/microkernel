@@ -22,6 +22,7 @@ PINNED = {
     "capsule": "1cb0a2cb60ec50d2ccfe2071a2d11d3e2da43ea4f371ac3dddd82a0e9778ec60",
     "bootloader": "d61d18245d842ce8f0011aa3996ce4de6246577e5da0918c349781e10a87010b",
 }
+PROGRAM = "a74b431badf6a9abaa818977b89d2571d2695239aba636464cfcebf0e94b08c1"
 PARAMS = bytes.fromhex("ca819110ed337eeeb9dfa3282d9c0a6c37e5e6eabb45170c2158be0c12117f89")
 
 
@@ -42,6 +43,12 @@ def h():
 def test_vectors_are_the_pinned_proofs(kind):
     proof, _ = vector(kind)
     assert keccak(proof).hex() == PINNED[kind]
+
+
+def test_the_program_image_is_the_pinned_one():
+    with open(os.path.join(VEC, "attest-program.bin"), "rb") as f:
+        image = f.read()
+    assert len(image) == 3780 and keccak(image).hex() == PROGRAM
 
 
 @pytest.mark.parametrize("kind", sorted(PINNED))

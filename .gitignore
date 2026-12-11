@@ -15,6 +15,7 @@ target/
 !nonos-bootloader/firmware/**/*.bin
 # Captured proof vectors are source, not build output.
 !userland/*_proofs/vectors/*.bin
+!nox/vyper/tests/vectors/v4/*.bin
 # Register tables generated from rtw89 under BSD-3-Clause (tables/README.md).
 !userland/capsule_driver_rtl8852be/tables/*.bin
 # The RTL8821C Bluetooth patch, those of linux-firmware, pinned (firmware/README.md).
