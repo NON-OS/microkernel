@@ -228,34 +228,9 @@ pub fn rows(f: &Facts) -> [Row; 11] {
     ]
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct Tally {
-    pub up: u8,
-    pub absent: u8,
-    pub missing: u8,
-    pub held: u8,
-}
-
-impl Tally {
-    pub fn of(rows: &[Row]) -> Tally {
-        let mut t = Tally::default();
-        let mut i = 0;
-        while i < rows.len() {
-            match rows[i].seen {
-                Seen::Up => t.up += 1,
-                Seen::Absent(_) => t.absent += 1,
-                Seen::Missing(_) => t.missing += 1,
-                Seen::Held(_) => t.held += 1,
-            }
-            i += 1;
-        }
-        t
-    }
-
-    pub fn green(&self) -> bool {
-        self.missing == 0
-    }
-}
+#[path = "rule_tally.rs"]
+mod tally;
+pub use tally::Tally;
 
 fn dec(n: u8, put: &mut dyn FnMut(&[u8])) {
     let digits = [b'0' + n / 100, b'0' + n / 10 % 10, b'0' + n % 10];
