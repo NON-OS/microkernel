@@ -21,7 +21,7 @@
  * carrier for a named stream names it in every frame it carries (`frame_on`).
  */
 
-use nonos_libc::{mk_idle_ms, mk_ipc_call_timeout, mk_uptime_ms};
+use nonos_libc::{mk_idle_ms, ipc_call, mk_uptime_ms};
 
 use crate::carrier::Carrier;
 
@@ -45,14 +45,7 @@ impl Carrier for Ipc {
     fn call(&mut self, frame: &[u8], wait_ms: u64, into: &mut [u8]) -> i64 {
         let named = crate::frame_on::on(self.stream, frame);
         let frame = named.as_deref().unwrap_or(frame);
-        mk_ipc_call_timeout(
-            self.port as u64,
-            frame.as_ptr(),
-            frame.len(),
-            into.as_mut_ptr(),
-            into.len(),
-            wait_ms,
-        )
+        ipc_call(self.port as u64, &frame, &mut into[..], wait_ms)
     }
 
     fn now_ms(&self) -> i64 {
