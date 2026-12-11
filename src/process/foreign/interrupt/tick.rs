@@ -17,14 +17,14 @@
 //! Stopping a marked guest thread at a timer tick that interrupted it.
 
 use super::marks::{any, take};
-use super::tick_frame::{to_user, to_words, WORDS};
+use crate::arch::guest::{tick_to_user as to_user, tick_to_words as to_words, TICK_WORDS as WORDS};
 use crate::process::foreign::frame::{ForeignFrame, NR_INTERRUPTED};
 use crate::process::foreign::trap_table::{park, Answer};
 use crate::process::foreign::{registry, signal_fpu, trap_frame, trap_wait};
 
 /// Called by the timer trampoline, after the tick, for a tick that
 /// interrupted user mode. `frame` is the interrupted register file the
-/// trampoline restores (`tick_frame`), `fx` the FXSAVE area it reloads.
+/// trampoline restores (`arch::guest`, `tick_frame.rs`), `fx` the FXSAVE area it reloads.
 pub fn on_user_tick(frame: &mut [u64; WORDS], fx: *mut u8) {
     if !any() || !crate::smp::preempt_enabled() {
         return;

@@ -28,9 +28,8 @@
 mod call;
 mod marks;
 mod tick;
-mod tick_frame;
 
 pub use call::sys_foreign_interrupt;
 pub(super) use marks::forget;
 pub use tick::on_user_tick;
-pub use tick_frame::WORDS as TICK_FRAME_WORDS;
+pub use crate::arch::guest::TICK_WORDS as TICK_FRAME_WORDS;

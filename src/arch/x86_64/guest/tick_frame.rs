@@ -35,7 +35,7 @@ const _: () = assert!(offset_of!(SavedUser, rax) == 14 * 8);
 const _: () = assert!(offset_of!(SavedUser, rip) == 15 * 8);
 const _: () = assert!(offset_of!(SavedUser, ss) == 19 * 8);
 
-pub(super) fn to_user(w: &[u64; WORDS], fs_base: u64) -> SavedUser {
+pub fn to_user(w: &[u64; WORDS], fs_base: u64) -> SavedUser {
     SavedUser {
         r15: w[0],
         r14: w[1],
@@ -62,7 +62,7 @@ pub(super) fn to_user(w: &[u64; WORDS], fs_base: u64) -> SavedUser {
     }
 }
 
-pub(super) fn to_words(c: &SavedUser) -> [u64; WORDS] {
+pub fn to_words(c: &SavedUser) -> [u64; WORDS] {
     [
         c.r15, c.r14, c.r13, c.r12, c.r11, c.r10, c.r9, c.r8, c.rdi, c.rsi, c.rbp, c.rbx, c.rdx,
         c.rcx, c.rax, c.rip, c.cs, c.rflags, c.rsp, c.ss,
