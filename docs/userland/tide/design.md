@@ -1,0 +1,126 @@
+# Tide design
+
+This page is for someone changing the engine. It describes how one wave
+runs a model and how each step keeps its result the same whatever shares
+the wave, however many threads run it and whichever CPU class computes
+it. The code is in `userland/tide_engine/src`.
+
+## A wave
+
+`engine::Engine::step` gathers every session with work into one batch of
+rows (wave and interactive sessions, background ones while slots are
+free, in session order) and hands it to the model `Runner`. The runner
+applies each layer to every row before the next layer is needed, then
+the output matrix, and the engine samples the logits of each row.
+
+```mermaid
+sequenceDiagram
+    participant E as Engine::step
+    participant R as Runner
+    participant T as tide::wave
+    participant K as kernels
+    E->>R: rows, tokens, caches
+    loop each unit (a layer, then output chunks)
+        R->>T: unit i
+        T-->>T: start reading unit i+1
+        T->>K: matmul of unit i over every row
+        K-->>T: outputs
+    end
+    R-->>E: logits of the rows asked for
+    E->>E: sample each row at its position
+```
+
+- **`Resident`** holds the whole model in memory (`Store`).
+- **`Streamed`** reads the model a unit at a time: each layer, then the
+  output matrix in row chunks no larger than a layer. `tide::wave` starts
+  the read of unit i+1 while unit i computes, and holds at most two
+  units. A mixture-of-experts layer reads its router first and then only
+  the experts some row chose (`tide::moe_layer`).
+- **`Held`** and **`Riding`** are the owning forms the capsule uses, on
+  the same forward pass.
+
+## A matmul
+
+`forward::matmul` multiplies one weight tensor by every row of the wave.
+The rows are quantized once (Q8_0 or Q8_K, `quant::act`), each worker
+takes 16 weight rows at a time (`ROWS_PER_TASK`), and each weight row
+meets every activation. On a class with a tile unit and enough rows
+(`kernels::tile_from`), the batch is packed once and the tile kernels
+form 16 rows by 16 activations per product. The quantization, the
+transpose of the outputs and the SwiGLU gate are split over the pool by
+output too; a single decoding row stays on the calling thread.
+
+## Why results do not depend on the batch
+
+Every output element is computed whole by one worker, from the same
+inputs, in the same order. A quantized dot product sums its integer
+products exactly and adds one float term per block, in block order, with
+the steps in `kernels::fold`, which every class expands from one
+definition. A SIMD kernel that forms the integer sums exactly therefore
+gives the bits of the scalar kernel. The f32 dot product of the attention has one
+fixed order too (`forward::dot8`: eight running sums, multiply then add,
+never fused, added pairwise).
+
+`tide_engine_proofs` shows it: a row beside the row of another session, or
+computed by 1, 2, 3 or 8 threads, has the bits of the row alone; a prompt
+run as one batch equals the prompt run a token at a time; and every class
+this CPU has equals scalar on rows with every kind of tail.
+
+## Kernel classes
+
+| Class | ISA | Rows one at a time | the batch of a wave |
+|---|---|---|---|
+| `Scalar` | any | portable Rust | row by row |
+| `X86V3` | AVX2, F16C | 256-bit byte products | AVX2 batch, blocks unpacked once |
+| `X86Avx512` | AVX-512BW | 512-bit steps | AVX2 batch |
+| `X86Vnni` | AVX-512 VNNI | VNNI for Q8_0 | AVX2 batch |
+| `X86Amx` | AMX-TILE, AMX-INT8 | VNNI and AVX-512BW rows | TDPBSSD tiles |
+| `ArmNeon` | NEON | widened byte products | row by row |
+| `ArmDot` | SDOT | four byte products per lane | row by row |
+| `ArmSme` | SME, SME_I8I32 | dot rows | SMOPA tiles |
+
+`kernels::best` takes the last class in `BUILT` the CPU and its OS run.
+AMX needs the OS grant of the tile state; on a Linux host
+`tide_bench` asks for it (`arch_prctl(ARCH_REQ_XCOMP_PERM)`), and the
+The XCR0 of NØNOS kernel does not enable it, so there the class stays off.
+
+On x86-64 the K-quant row kernels ask for every cache line of the block
+twelve blocks ahead (`kernels::x86::ahead`). One thread does not keep
+enough loads in flight to read at the rate of the memory on its own; without
+the prefetch, Q4_K decoding spent 18% of its kernel time waiting on a
+the last load of block (perf on the bench host).
+
+The AMX kernels issue four tile products, each into its own sum tile,
+before storing any (`kernels::x86_amx_four`), so the unit does not wait on
+a store it would read straight back.
+
+## Sampling
+
+`sample::sample` ranks candidates by logit, the lower id first among
+equals, keeps `top_k`, weighs them by `exp((l - max) / T)`, cuts at
+`top_p` of the total and draws with SplitMix64 keyed by the seed and the
+absolute position. The draw depends on nothing else, so a speculative
+wave, a hibernated session and a replay all draw the same tokens.
+Candidates whose weight is below 2^-24 cannot change a running sum that
+starts at 1, so they are dropped before ranking; a test holds the result
+to the full ranking of the spec.
+
+## Caches
+
+The KV cache of a session holds 16, 8 or 4 bits a value (`kv`). The 4-bit
+width keeps keys at 8 bits (Q8_0) and values at 4 (Q4_0): 4-bit keys
+agreed with the top of f16 token at 58% of positions, against 95.3% for this
+form (`tide-kv`, gate M5). A shared prefix is run once; sessions on it
+read its positions from its cache and hold only their own.
+
+## Why
+
+- **One read for every session.** A decoding step on a CPU is bound by
+  reading the weights, so sharing the read is what makes many agents
+  cheap.
+- **Bit-identical classes.** Receipts are checked by re-running a request
+  on another machine; that works only if every class gives the same
+  bits.
+- **No threads in the engine.** The capsule and the host bench run the
+  same code with different pools, so a host measurement is a measurement
+  of the engine the capsule runs.
