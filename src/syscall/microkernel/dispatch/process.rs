@@ -83,7 +83,7 @@ pub(super) fn handle(nr: u64, a: Args) -> Option<i64> {
         SYS_CAPSULE_VERIFY => sys_capsule_verify(a.a0, a.a1),
         SYS_PROC_SPAWN => sys_proc_spawn(a.a0),
         SYS_FILE_ROOT => sys_file_root(a.a0, a.a1, a.a2),
-        SYS_EXIT => sys_exit(a.a0 as i32),
+        SYS_EXIT | SYS_EXIT_GROUP => sys_exit(a.a0 as i32, nr == SYS_EXIT_GROUP),
         SYS_PID_ALIVE => u32_arg(a.a0).map_or(ERRNO_INVAL, sys_pid_alive),
         SYS_WAIT => sys_wait(a.a0, a.a1),
         SYS_KILL => sys_kill(a.a0, a.a1),

@@ -76,7 +76,7 @@ there is no ACPI, as on aarch64 and riscv64, each answers ENOSYS.
 | `MALP` | `0x504C414D` | `MkAcpiLpit` | AcpiOwner | `can_acpi_owner` `src/syscall/contract/cap_table/mk_platform.rs:61` | One field of LPIT indexed low-power idle state, for suspend-to-idle. |
 | `MAFP` | `0x5046414D` | `MkAcpiFirstPass` | AcpiOwner | `can_acpi_owner` `src/syscall/contract/cap_table/mk_platform.rs:61` | the first publish pass of the capsule is done; nothing clears it. |
 | `MRSL` | `0x4C53524D` | `MkAcpiSlot` | AcpiOwner | `can_acpi_owner` `src/syscall/contract/cap_table/mk_platform.rs:61` | The four registers of a native hot-plug slot, and what is below it. |
-| `MAMT` | `0x544D414D` | `MkAcpiMeasured` | AttestRead | `can_attest_read` `src/syscall/contract/cap_table/mk.rs:64` | The measured firmware tables, 44 bytes each, for the About screen and a verifier; a short buffer is refused unwritten. |
+| `MAMT` | `0x544D414D` | `MkAcpiMeasured` | AttestRead | `can_attest_read` `src/syscall/contract/cap_table/mk.rs:65` | The measured firmware tables, 44 bytes each, for the About screen and a verifier; a short buffer is refused unwritten. |
 | `MALD` | `0x444C414D` | `MkAcpiLoaded` | AcpiOwner | `can_acpi_owner` `src/syscall/contract/cap_table/mk_platform.rs:61` | A table AML loads at run time, copied, checked whole and measured before it loads. |
 | `MATL` | `0x4C54414D` | `MkAcpiThermalLimit` | AcpiOwner | `can_acpi_owner` `src/syscall/contract/cap_table/mk_platform.rs:61` | The ceiling passive cooling allows one processor, in percent; 100 lifts it. |
 

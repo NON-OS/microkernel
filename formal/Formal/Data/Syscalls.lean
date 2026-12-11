@@ -54,6 +54,7 @@ def abiSyscalls : List (Nat × String × String) := [
   (1313887053, "MSPN", "MkProcSpawn"),
   (1414678093, "MFRT", "MkFileRoot"),
   (1415071053, "MEXT", "MkExit"),
+  (1196967245, "MEXG", "MkExitGroup"),
   (1279348813, "MPAL", "MkPidAlive"),
   (1413568333, "MWAT", "MkWait"),
   (1279871821, "MKIL", "MkKill"),
@@ -288,6 +289,7 @@ def capTable : List (Nat × Req) := [
   (1313887053, (.and .valid (.and (.and (.and (.has 0) (.has 3)) (.has 4)) (.has 44)))), -- MkProcSpawn (mk_proc)
   (1414678093, (.and .valid (.has 3))), -- MkFileRoot (mk_proc)
   (1415071053, .valid), -- MkExit (mk)
+  (1196967245, .valid), -- MkExitGroup (mk)
   (1279348813, .valid), -- MkPidAlive (mk)
   (1413568333, (.and (.has 3) .valid)), -- MkWait (mk_ipc)
   (1279871821, (.and (.has 3) .valid)), -- MkKill (mk_ipc)
@@ -519,6 +521,7 @@ def sysMkCapsuleVerify : Nat := 1180058445 -- MCVF
 def sysMkProcSpawn : Nat := 1313887053 -- MSPN
 def sysMkFileRoot : Nat := 1414678093 -- MFRT
 def sysMkExit : Nat := 1415071053 -- MEXT
+def sysMkExitGroup : Nat := 1196967245 -- MEXG
 def sysMkPidAlive : Nat := 1279348813 -- MPAL
 def sysMkWait : Nat := 1413568333 -- MWAT
 def sysMkKill : Nat := 1279871821 -- MKIL
@@ -714,8 +717,8 @@ def sysMkSendConsentAsk : Nat := 1094931277 -- MSCA
 def sysMkSendConsentRedeem : Nat := 1380143949 -- MSCR
 def sysMkSendConsentTake : Nat := 1413698381 -- MSCT
 
-/-- Syscalls in the ABI: 228; claimed by the table: 228. -/
-def abiCount : Nat := 228
-def claimedCount : Nat := 228
+/-- Syscalls in the ABI: 229; claimed by the table: 229. -/
+def abiCount : Nat := 229
+def claimedCount : Nat := 229
 
 end Formal.Data

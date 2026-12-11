@@ -49,6 +49,14 @@ pub(super) const HANDLERS_A: &[(&str, &[&str])] = &[
             include_str!("../../../../../src/process/core/api.rs"),
         ],
     ),
+    (
+        "MkExitGroup",
+        &[
+            include_str!("../../../../../src/syscall/microkernel/process.rs"),
+            include_str!("../../../../../src/process/exit/group_exit.rs"),
+            include_str!("../../../../../src/process/exit/fault_group.rs"),
+        ],
+    ),
     ("MkPidAlive", &[include_str!("../../../../../src/syscall/microkernel/process/alive.rs")]),
     ("MkWait", &[include_str!("../../../../../src/syscall/microkernel/wait.rs")]),
     ("MkKill", &[include_str!("../../../../../src/syscall/microkernel/kill.rs")]),

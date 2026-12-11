@@ -37,7 +37,7 @@ pub(super) fn id_sites() -> Vec<(&'static str, &'static str, Vec<&'static str>)>
              */
             vec![
                 "SYS_MMAP => sys_mmap(a.a0, a.a1 as usize, a.a2 as u32, a.a3 as u32),",
-                "SYS_EXIT => sys_exit(a.a0 as i32),",
+                "SYS_EXIT | SYS_EXIT_GROUP => sys_exit(a.a0 as i32, nr == SYS_EXIT_GROUP),",
                 "SYS_FUTEX_WAIT => sys_futex_wait(a.a0, a.a1 as u32, a.a2),",
             ],
         ),

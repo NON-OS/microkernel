@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkSurfaceRegister (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkSurfaceRegister l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSurfaceRegister)) := by
+  have e : Formal.lookupReq (tag .MkSurfaceRegister) = some ((.and (.has 12) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkSurfaceShare (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkSurfaceShare l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSurfaceShare)) := by
@@ -81,13 +88,6 @@ theorem row_MkInputEventDrain (t : Token) (h : t.expires_at_ms = none) (l : Bool
     syscall.contract.is_allowed t .MkInputEventDrain l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkInputEventDrain)) := by
   have e : Formal.lookupReq (tag .MkInputEventDrain) = some ((.has 36) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkInputEventWait (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkInputEventWait l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkInputEventWait)) := by
-  have e : Formal.lookupReq (tag .MkInputEventWait) = some ((.has 36) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

@@ -361,6 +361,7 @@ def capabilities.types.defs.Capability.bit
   | capabilities.types.defs.Capability.RawNetCapture => 1#u64 <<< 47#i32
   | capabilities.types.defs.Capability.DrivePackages => 1#u64 <<< 48#i32
   | capabilities.types.defs.Capability.DriveModels => 1#u64 <<< 49#i32
+  | capabilities.types.defs.Capability.ThreadRedirect => 1#u64 <<< 50#i32
 
 /-- [nonos_x_cap_table::syscall::caps::checks::drive::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::can_drive_read]:
     Source: 'src/../../../../../src/syscall/caps/checks/drive.rs', lines 35:4-37:5
@@ -730,6 +731,18 @@ def syscall.caps.checks.system.CapabilityToken.can_device_secret
   then capabilities.token.types.query.CapabilityToken.is_valid self
   else ok false
 
+/-- [nonos_x_cap_table::syscall::caps::checks::thread_redirect::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::can_thread_redirect]:
+    Source: 'src/../../../../../src/syscall/caps/checks/thread_redirect.rs', lines 24:4-26:5
+    Visibility: public -/
+def syscall.caps.checks.thread_redirect.CapabilityToken.can_thread_redirect
+  (self : capabilities.token.types.defs.CapabilityToken) : Result Bool := do
+  let b ←
+    capabilities.token.types.query.CapabilityToken.grants self
+      capabilities.types.defs.Capability.ThreadRedirect
+  if b
+  then capabilities.token.types.query.CapabilityToken.is_valid self
+  else ok false
+
 /-- [nonos_x_cap_table::syscall::contract::cap_table::admin::check]:
     Source: 'src/../../../../../src/syscall/contract/cap_table/admin.rs', lines 20:0-27:1 -/
 def syscall.contract.cap_table.admin.check
@@ -778,6 +791,7 @@ def syscall.contract.cap_table.admin.check
   | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
   | syscall.numbers.defs.SyscallNumber.MkFileRoot => ok none
   | syscall.numbers.defs.SyscallNumber.MkExit => ok none
+  | syscall.numbers.defs.SyscallNumber.MkExitGroup => ok none
   | syscall.numbers.defs.SyscallNumber.MkPidAlive => ok none
   | syscall.numbers.defs.SyscallNumber.MkWait => ok none
   | syscall.numbers.defs.SyscallNumber.MkKill => ok none
@@ -902,6 +916,7 @@ def syscall.contract.cap_table.admin.check
   | syscall.numbers.defs.SyscallNumber.MkForeignContext => ok none
   | syscall.numbers.defs.SyscallNumber.MkForeignSignal => ok none
   | syscall.numbers.defs.SyscallNumber.MkForeignInterrupt => ok none
+  | syscall.numbers.defs.SyscallNumber.MkThreadRedirect => ok none
   | syscall.numbers.defs.SyscallNumber.MkPeerMap => ok none
   | syscall.numbers.defs.SyscallNumber.MkPeerCopy => ok none
   | syscall.numbers.defs.SyscallNumber.MkPeerProtect => ok none
@@ -1036,6 +1051,7 @@ def syscall.contract.cap_table.crypto.check
   | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
   | syscall.numbers.defs.SyscallNumber.MkFileRoot => ok none
   | syscall.numbers.defs.SyscallNumber.MkExit => ok none
+  | syscall.numbers.defs.SyscallNumber.MkExitGroup => ok none
   | syscall.numbers.defs.SyscallNumber.MkPidAlive => ok none
   | syscall.numbers.defs.SyscallNumber.MkWait => ok none
   | syscall.numbers.defs.SyscallNumber.MkKill => ok none
@@ -1160,6 +1176,7 @@ def syscall.contract.cap_table.crypto.check
   | syscall.numbers.defs.SyscallNumber.MkForeignContext => ok none
   | syscall.numbers.defs.SyscallNumber.MkForeignSignal => ok none
   | syscall.numbers.defs.SyscallNumber.MkForeignInterrupt => ok none
+  | syscall.numbers.defs.SyscallNumber.MkThreadRedirect => ok none
   | syscall.numbers.defs.SyscallNumber.MkPeerMap => ok none
   | syscall.numbers.defs.SyscallNumber.MkPeerCopy => ok none
   | syscall.numbers.defs.SyscallNumber.MkPeerProtect => ok none
@@ -1279,6 +1296,7 @@ def syscall.contract.cap_table.graphics.check
     | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
     | syscall.numbers.defs.SyscallNumber.MkFileRoot => ok none
     | syscall.numbers.defs.SyscallNumber.MkExit => ok none
+    | syscall.numbers.defs.SyscallNumber.MkExitGroup => ok none
     | syscall.numbers.defs.SyscallNumber.MkPidAlive => ok none
     | syscall.numbers.defs.SyscallNumber.MkWait => ok none
     | syscall.numbers.defs.SyscallNumber.MkKill => ok none
@@ -1403,6 +1421,7 @@ def syscall.contract.cap_table.graphics.check
     | syscall.numbers.defs.SyscallNumber.MkForeignContext => ok none
     | syscall.numbers.defs.SyscallNumber.MkForeignSignal => ok none
     | syscall.numbers.defs.SyscallNumber.MkForeignInterrupt => ok none
+    | syscall.numbers.defs.SyscallNumber.MkThreadRedirect => ok none
     | syscall.numbers.defs.SyscallNumber.MkPeerMap => ok none
     | syscall.numbers.defs.SyscallNumber.MkPeerCopy => ok none
     | syscall.numbers.defs.SyscallNumber.MkPeerProtect => ok none
@@ -1475,7 +1494,7 @@ def syscall.contract.cap_table.graphics.check
   else ok (some false)
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk::check]:
-    Source: 'src/../../../../../src/syscall/contract/cap_table/mk.rs', lines 23:0-95:1 -/
+    Source: 'src/../../../../../src/syscall/contract/cap_table/mk.rs', lines 23:0-94:1 -/
 def syscall.contract.cap_table.mk.check
   (caps : capabilities.token.types.defs.CapabilityToken)
   (number : syscall.numbers.defs.SyscallNumber) :
@@ -1516,6 +1535,9 @@ def syscall.contract.cap_table.mk.check
   | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
   | syscall.numbers.defs.SyscallNumber.MkFileRoot => ok none
   | syscall.numbers.defs.SyscallNumber.MkExit =>
+    let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
+    ok (some b)
+  | syscall.numbers.defs.SyscallNumber.MkExitGroup =>
     let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
     ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkPidAlive =>
@@ -1715,6 +1737,7 @@ def syscall.contract.cap_table.mk.check
   | syscall.numbers.defs.SyscallNumber.MkForeignContext => ok none
   | syscall.numbers.defs.SyscallNumber.MkForeignSignal => ok none
   | syscall.numbers.defs.SyscallNumber.MkForeignInterrupt => ok none
+  | syscall.numbers.defs.SyscallNumber.MkThreadRedirect => ok none
   | syscall.numbers.defs.SyscallNumber.MkPeerMap => ok none
   | syscall.numbers.defs.SyscallNumber.MkPeerCopy => ok none
   | syscall.numbers.defs.SyscallNumber.MkPeerProtect => ok none
@@ -1796,7 +1819,7 @@ def syscall.contract.cap_table.mk.check
     ok (some b)
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk_device::check]:
-    Source: 'src/../../../../../src/syscall/contract/cap_table/mk_device.rs', lines 22:0-106:1 -/
+    Source: 'src/../../../../../src/syscall/contract/cap_table/mk_device.rs', lines 22:0-109:1 -/
 def syscall.contract.cap_table.mk_device.check
   (caps : capabilities.token.types.defs.CapabilityToken)
   (number : syscall.numbers.defs.SyscallNumber) :
@@ -1837,6 +1860,7 @@ def syscall.contract.cap_table.mk_device.check
   | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
   | syscall.numbers.defs.SyscallNumber.MkFileRoot => ok none
   | syscall.numbers.defs.SyscallNumber.MkExit => ok none
+  | syscall.numbers.defs.SyscallNumber.MkExitGroup => ok none
   | syscall.numbers.defs.SyscallNumber.MkPidAlive => ok none
   | syscall.numbers.defs.SyscallNumber.MkWait => ok none
   | syscall.numbers.defs.SyscallNumber.MkKill => ok none
@@ -2107,6 +2131,11 @@ def syscall.contract.cap_table.mk_device.check
   | syscall.numbers.defs.SyscallNumber.MkForeignInterrupt =>
     let b ← syscall.caps.checks.system.CapabilityToken.can_foreign_exec caps
     ok (some b)
+  | syscall.numbers.defs.SyscallNumber.MkThreadRedirect =>
+    let b ←
+      syscall.caps.checks.thread_redirect.CapabilityToken.can_thread_redirect
+        caps
+    ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkPeerMap =>
     let b ← syscall.caps.checks.system.CapabilityToken.can_foreign_exec caps
     ok (some b)
@@ -2277,6 +2306,7 @@ def syscall.contract.cap_table.mk_ipc.check
   | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
   | syscall.numbers.defs.SyscallNumber.MkFileRoot => ok none
   | syscall.numbers.defs.SyscallNumber.MkExit => ok none
+  | syscall.numbers.defs.SyscallNumber.MkExitGroup => ok none
   | syscall.numbers.defs.SyscallNumber.MkPidAlive => ok none
   | syscall.numbers.defs.SyscallNumber.MkWait =>
     let b ← syscall.caps.checks.ipc.CapabilityToken.can_ipc caps
@@ -2429,6 +2459,7 @@ def syscall.contract.cap_table.mk_ipc.check
   | syscall.numbers.defs.SyscallNumber.MkForeignContext => ok none
   | syscall.numbers.defs.SyscallNumber.MkForeignSignal => ok none
   | syscall.numbers.defs.SyscallNumber.MkForeignInterrupt => ok none
+  | syscall.numbers.defs.SyscallNumber.MkThreadRedirect => ok none
   | syscall.numbers.defs.SyscallNumber.MkPeerMap => ok none
   | syscall.numbers.defs.SyscallNumber.MkPeerCopy => ok none
   | syscall.numbers.defs.SyscallNumber.MkPeerProtect => ok none
@@ -2543,6 +2574,7 @@ def syscall.contract.cap_table.mk_platform.check
   | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
   | syscall.numbers.defs.SyscallNumber.MkFileRoot => ok none
   | syscall.numbers.defs.SyscallNumber.MkExit => ok none
+  | syscall.numbers.defs.SyscallNumber.MkExitGroup => ok none
   | syscall.numbers.defs.SyscallNumber.MkPidAlive => ok none
   | syscall.numbers.defs.SyscallNumber.MkWait => ok none
   | syscall.numbers.defs.SyscallNumber.MkKill => ok none
@@ -2685,6 +2717,7 @@ def syscall.contract.cap_table.mk_platform.check
   | syscall.numbers.defs.SyscallNumber.MkForeignContext => ok none
   | syscall.numbers.defs.SyscallNumber.MkForeignSignal => ok none
   | syscall.numbers.defs.SyscallNumber.MkForeignInterrupt => ok none
+  | syscall.numbers.defs.SyscallNumber.MkThreadRedirect => ok none
   | syscall.numbers.defs.SyscallNumber.MkPeerMap => ok none
   | syscall.numbers.defs.SyscallNumber.MkPeerCopy => ok none
   | syscall.numbers.defs.SyscallNumber.MkPeerProtect => ok none
@@ -2928,6 +2961,7 @@ def syscall.contract.cap_table.mk_proc.check
       ok (some b1)
     else ok (some false)
   | syscall.numbers.defs.SyscallNumber.MkExit => ok none
+  | syscall.numbers.defs.SyscallNumber.MkExitGroup => ok none
   | syscall.numbers.defs.SyscallNumber.MkPidAlive => ok none
   | syscall.numbers.defs.SyscallNumber.MkWait => ok none
   | syscall.numbers.defs.SyscallNumber.MkKill => ok none
@@ -3072,6 +3106,7 @@ def syscall.contract.cap_table.mk_proc.check
   | syscall.numbers.defs.SyscallNumber.MkForeignContext => ok none
   | syscall.numbers.defs.SyscallNumber.MkForeignSignal => ok none
   | syscall.numbers.defs.SyscallNumber.MkForeignInterrupt => ok none
+  | syscall.numbers.defs.SyscallNumber.MkThreadRedirect => ok none
   | syscall.numbers.defs.SyscallNumber.MkPeerMap => ok none
   | syscall.numbers.defs.SyscallNumber.MkPeerCopy => ok none
   | syscall.numbers.defs.SyscallNumber.MkPeerProtect => ok none
@@ -3202,6 +3237,7 @@ def syscall.contract.cap_table.mk_surface.check
   | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
   | syscall.numbers.defs.SyscallNumber.MkFileRoot => ok none
   | syscall.numbers.defs.SyscallNumber.MkExit => ok none
+  | syscall.numbers.defs.SyscallNumber.MkExitGroup => ok none
   | syscall.numbers.defs.SyscallNumber.MkPidAlive => ok none
   | syscall.numbers.defs.SyscallNumber.MkWait => ok none
   | syscall.numbers.defs.SyscallNumber.MkKill => ok none
@@ -3367,6 +3403,7 @@ def syscall.contract.cap_table.mk_surface.check
   | syscall.numbers.defs.SyscallNumber.MkForeignContext => ok none
   | syscall.numbers.defs.SyscallNumber.MkForeignSignal => ok none
   | syscall.numbers.defs.SyscallNumber.MkForeignInterrupt => ok none
+  | syscall.numbers.defs.SyscallNumber.MkThreadRedirect => ok none
   | syscall.numbers.defs.SyscallNumber.MkPeerMap => ok none
   | syscall.numbers.defs.SyscallNumber.MkPeerCopy => ok none
   | syscall.numbers.defs.SyscallNumber.MkPeerProtect => ok none
@@ -3481,6 +3518,7 @@ def syscall.contract.cap_table.mk_trust.check
   | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
   | syscall.numbers.defs.SyscallNumber.MkFileRoot => ok none
   | syscall.numbers.defs.SyscallNumber.MkExit => ok none
+  | syscall.numbers.defs.SyscallNumber.MkExitGroup => ok none
   | syscall.numbers.defs.SyscallNumber.MkPidAlive => ok none
   | syscall.numbers.defs.SyscallNumber.MkWait => ok none
   | syscall.numbers.defs.SyscallNumber.MkKill => ok none
@@ -3605,6 +3643,7 @@ def syscall.contract.cap_table.mk_trust.check
   | syscall.numbers.defs.SyscallNumber.MkForeignContext => ok none
   | syscall.numbers.defs.SyscallNumber.MkForeignSignal => ok none
   | syscall.numbers.defs.SyscallNumber.MkForeignInterrupt => ok none
+  | syscall.numbers.defs.SyscallNumber.MkThreadRedirect => ok none
   | syscall.numbers.defs.SyscallNumber.MkPeerMap => ok none
   | syscall.numbers.defs.SyscallNumber.MkPeerCopy => ok none
   | syscall.numbers.defs.SyscallNumber.MkPeerProtect => ok none

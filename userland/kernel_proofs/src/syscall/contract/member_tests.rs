@@ -33,8 +33,7 @@ fn allowed() -> Vec<&'static str> {
     names
 }
 
-/// The whole list, written out: widening it is an edit to this test as well
-/// as to the table, so it is seen in review.
+/// The whole list, written out: widening it edits this test, seen in review.
 #[test]
 fn the_member_list_is_exactly_these_calls() {
     let mut expected = vec![
@@ -44,6 +43,7 @@ fn the_member_list_is_exactly_these_calls() {
         "MkCapsOf",
         "MkClockPage",
         "MkExit",
+        "MkExitGroup",
         "MkForeignContext",
         "MkForeignExec",
         "MkForeignFork",

@@ -172,6 +172,7 @@ syscalls.numbers MDVS 1398162509
 syscalls.numbers MDVW 1465271373
 syscalls.numbers MENR 1380861261
 syscalls.numbers MERR 1381123405
+syscalls.numbers MEXG 1196967245
 syscalls.numbers MEXT 1415071053
 syscalls.numbers MFAF 1178682957
 syscalls.numbers MFCX 1480803917

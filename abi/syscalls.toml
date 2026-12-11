@@ -184,6 +184,7 @@ MSVL = 0x4C56534D
 MMAP = 0x50414D4D
 MUMP = 0x504D554D
 MEXT = 0x5458454D
+MEXG = 0x4758454D
 MPAL = 0x4C41504D
 MYLD = 0x444C594D
 MCGT = 0x5447434D
@@ -396,6 +397,12 @@ ret  = {type="i64"}
 
 [desc.MEXT]
 nr   = 0x5458454D
+caps = ["valid_token"]
+args = [{name="code",type="u32",dir="in"}]
+ret  = {type="!"}
+
+[desc.MEXG]
+nr   = 0x4758454D
 caps = ["valid_token"]
 args = [{name="code",type="u32",dir="in"}]
 ret  = {type="!"}

@@ -37,6 +37,7 @@ pub(super) const ENTRIES: &[AbiEntry] = &[
     e(b"MUMP", SyscallNumber::MkMunmap, "MkMunmap"),
     e(b"MCLD", SyscallNumber::MkCapsuleLoad, "MkCapsuleLoad"),
     e(b"MEXT", SyscallNumber::MkExit, "MkExit"),
+    e(b"MEXG", SyscallNumber::MkExitGroup, "MkExitGroup"),
     e(b"MPAL", SyscallNumber::MkPidAlive, "MkPidAlive"),
     e(b"MWAT", SyscallNumber::MkWait, "MkWait"),
     e(b"MKIL", SyscallNumber::MkKill, "MkKill"),

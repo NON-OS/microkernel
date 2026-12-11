@@ -29,6 +29,8 @@ pub const N_SERVICE_REGISTER: i64 = tag4(b"MSVR");
 pub const N_MMAP: i64 = tag4(b"MMAP");
 pub const N_MUNMAP: i64 = tag4(b"MUMP");
 pub const N_EXIT: i64 = tag4(b"MEXT");
+/// Ends the whole process of the calling thread, from any of its threads.
+pub const N_EXIT_GROUP: i64 = tag4(b"MEXG");
 pub const N_YIELD: i64 = tag4(b"MYLD");
 pub const N_TIME_MILLIS: i64 = tag4(b"MTMS");
 pub const N_CRYPTO_RANDOM: i64 = tag4(b"CRND");

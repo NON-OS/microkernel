@@ -18,7 +18,9 @@ stateDiagram-v2
     Terminated --> [*]
 ```
 
-A process ends in one of three ways, all through `exit_and_yield` or `teardown`: it calls `MkExit` (`src/syscall/microkernel/process.rs`, `fn sys_exit`), a fault in ring 3 or a signal kills it (`src/process/exit/exit_and_yield.rs`, `fn exit_and_yield`), or another process ends it with `MkKill`.
+A process ends in one of three ways, all through `exit_and_yield` or `teardown`: it calls `MkExit` or `MkExitGroup` (`src/syscall/microkernel/process.rs`, `fn sys_exit`), a fault in ring 3 or a signal kills it (`src/process/exit/exit_and_yield.rs`, `fn exit_and_yield`), or another process ends it with `MkKill`.
+
+`MkExit` ends the calling thread alone; the process ends when its first thread, the leader, ends. `MkExitGroup` ends the whole process from any of its threads: every other live member of the thread group, the leader among them, is torn down with the given code, and then the caller, so the `MkWait` of the parent reads that code (`end_group_on_exit`, `src/process/exit/group_exit.rs:45-47`). The teardown is the one a fault in ring 3 uses (`end_group`, `src/process/exit/fault_group.rs:55-91`), so a leader blocked in a long call ends as a thread on a fault does. A thread of a foreign guest ends alone, since its supervisor owns the process of the guest.
 
 `teardown` runs at once (`src/process/exit/teardown.rs`, `fn teardown`):
 

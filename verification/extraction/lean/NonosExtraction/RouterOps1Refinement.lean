@@ -47,6 +47,7 @@ def Part1 : List syscall.numbers.defs.SyscallNumber := [
     syscall.numbers.defs.SyscallNumber.MkProcSpawn,
     syscall.numbers.defs.SyscallNumber.MkFileRoot,
     syscall.numbers.defs.SyscallNumber.MkExit,
+    syscall.numbers.defs.SyscallNumber.MkExitGroup,
     syscall.numbers.defs.SyscallNumber.MkPidAlive,
     syscall.numbers.defs.SyscallNumber.MkWait,
     syscall.numbers.defs.SyscallNumber.MkKill,

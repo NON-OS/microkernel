@@ -33,7 +33,9 @@ pub use file_root::sys_file_root;
 pub use thread::{sys_set_tls, sys_thread_spawn};
 pub use thread_name::sys_thread_name;
 
-pub fn sys_exit(code: i32) -> i64 {
+/// MkExit ends the calling thread; MkExitGroup (`group`) its whole process,
+/// from any of its threads (`process::exit::end_group_on_exit`).
+pub fn sys_exit(code: i32, group: bool) -> i64 {
     let Some(pid) = current_pid() else {
         return ERRNO_INVAL;
     };
@@ -45,6 +47,9 @@ pub fn sys_exit(code: i32) -> i64 {
             l.who(pcb.name.lock().as_bytes());
         });
         l.end();
+    }
+    if group {
+        crate::process::exit::end_group_on_exit(code)
     }
     crate::process::exit::exit_and_yield(code, false)
 }

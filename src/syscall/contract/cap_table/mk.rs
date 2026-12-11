@@ -23,6 +23,7 @@ use crate::syscall::numbers::SyscallNumber;
 pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<bool> {
     Some(match number {
         SyscallNumber::MkExit
+        | SyscallNumber::MkExitGroup
         | SyscallNumber::MkPidAlive
         | SyscallNumber::MkYield
         | SyscallNumber::MkFutexWait
@@ -73,9 +74,7 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
         | SyscallNumber::MkBootCensus
         | SyscallNumber::MkTpmVendor
         | SyscallNumber::MkSendConsentAsk
-        | SyscallNumber::MkSendConsentRedeem => {
-            caps.can_attest_read()
-        }
+        | SyscallNumber::MkSendConsentRedeem => caps.can_attest_read(),
         SyscallNumber::MkSendConsentTake => caps.can_network(),
         /* The witness of the anonymous device proof, for nonos.prove alone. */
         SyscallNumber::MkDeviceSecret => caps.can_device_secret(),

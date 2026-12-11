@@ -38,6 +38,7 @@ pub const SYS_CAPSULE_VERIFY: u64 = tag4(b"MCVF");
 pub const SYS_PROC_SPAWN: u64 = tag4(b"MSPN");
 pub const SYS_FILE_ROOT: u64 = tag4(b"MFRT");
 pub const SYS_EXIT: u64 = tag4(b"MEXT");
+pub const SYS_EXIT_GROUP: u64 = tag4(b"MEXG");
 pub const SYS_PID_ALIVE: u64 = tag4(b"MPAL");
 pub const SYS_WAIT: u64 = tag4(b"MWAT");
 pub const SYS_KILL: u64 = tag4(b"MKIL");

@@ -17,6 +17,8 @@
 #[allow(dead_code)]
 #[path = "../../../../../src/syscall/microkernel/errnos.rs"]
 pub mod errnos;
+#[cfg(test)]
+mod exit_group_tests;
 // The decision of MkJob, beside the errnos it reads as it is in the kernel; its
 // tests and harnesses are in crate::job_control.
 #[path = "../../../../../src/syscall/microkernel/job_decide.rs"]

@@ -21,6 +21,20 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkAppInstallStatus (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkAppInstallStatus l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAppInstallStatus)) := by
+  have e : Formal.lookupReq (tag .MkAppInstallStatus) = some ((.and (.or (.has 30) (.has 33)) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
+theorem row_MkAppUninstall (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkAppUninstall l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAppUninstall)) := by
+  have e : Formal.lookupReq (tag .MkAppUninstall) = some ((.and (.has 30) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkAcpiTable (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkAcpiTable l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAcpiTable)) := by
@@ -74,20 +88,6 @@ theorem row_MkSmbiosTable (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkSmbiosTable l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSmbiosTable)) := by
   have e : Formal.lookupReq (tag .MkSmbiosTable) = some ((.and (.has 41) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkAcpiCpu (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkAcpiCpu l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAcpiCpu)) := by
-  have e : Formal.lookupReq (tag .MkAcpiCpu) = some ((.and (.has 41) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkAcpiHolds (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkAcpiHolds l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAcpiHolds)) := by
-  have e : Formal.lookupReq (tag .MkAcpiHolds) = some ((.and (.has 41) .valid) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

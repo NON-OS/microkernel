@@ -60,6 +60,7 @@ pub(crate) const fn member_may_call(n: N) -> bool {
             | N::MkMmap
             | N::MkMunmap
             | N::MkExit
+            | N::MkExitGroup
             | N::MkPidAlive
             | N::MkWait
             | N::MkKill

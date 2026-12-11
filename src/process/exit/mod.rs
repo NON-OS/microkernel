@@ -27,6 +27,7 @@ pub mod fault_select;
 mod finalize;
 mod forget;
 mod group;
+mod group_exit;
 #[cfg(feature = "microkernel-setup-wizard")]
 mod kept;
 #[cfg(feature = "microkernel-setup-wizard")]
@@ -44,7 +45,7 @@ mod surfaces;
 mod teardown;
 
 pub use exit_and_yield::exit_and_yield;
-pub use fault_group::{end_group_on_exception, end_group_on_fault};
+pub use group_exit::{end_group_on_exception, end_group_on_exit, end_group_on_fault};
 #[cfg(feature = "microkernel-setup-wizard")]
 pub(crate) use kept::{keep_status_of, kept_status};
 pub(crate) use park::park as park_dead;

@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! A fault ends the whole process, not only the thread that took it.
 //!
 //! The process is the thread group (`tgid`). A thread that faults, calls
@@ -49,23 +48,17 @@ use crate::process::core::{Pid, ProcessState, PROCESS_TABLE};
 /// The groups a fault is ending now: (tgid, the thread ending it).
 static ENDING: Mutex<Vec<(Pid, Pid)>> = Mutex::new(Vec::new());
 
-/// End the process of the calling thread on a fault, with `128 + signo`.
-pub fn end_group_on_fault(signo: u8) -> ! {
-    end_group_on_exception(signo, signo as i32 + 128)
-}
-
-/// The same, from an x86 exception handler: a native process ends whole
-/// with `128 + signo`; the thread of a foreign guest ends alone with `guest_code`,
-/// the code that handler has always given it, which its supervisor reads
-/// (capsule_linux `signo_of`).
-pub fn end_group_on_exception(signo: u8, guest_code: i32) -> ! {
-    let status = signo as i32 + 128;
+/// End the whole thread group of the calling thread with `status`, the
+/// caller last; `by_signal` is how teardown records each end. A thread of a
+/// foreign guest, or one with no group, ends alone with `guest_code`
+/// (`group_exit.rs` holds the callers).
+pub(super) fn end_group(status: i32, by_signal: bool, guest_code: i32) -> ! {
     let Some(pid) = crate::process::current_pid() else {
-        super::exit_and_yield(guest_code, true)
+        super::exit_and_yield(guest_code, by_signal)
     };
     let tgid = crate::process::with_process(pid, |p| p.thread_group_id()).unwrap_or(pid);
     if tgid == 0 || crate::process::foreign::supervisor_of(pid).is_some() {
-        super::exit_and_yield(guest_code, true)
+        super::exit_and_yield(guest_code, by_signal)
     }
     // Wait for the claim of the group, or for the claimant to end this thread.
     while !claim(tgid, pid) {
@@ -90,11 +83,11 @@ pub fn end_group_on_exception(signo: u8, guest_code: i32) -> ! {
             break;
         }
         for t in rest {
-            super::teardown::teardown(t, status, true);
+            super::teardown::teardown(t, status, by_signal);
         }
     }
     crate::smp::lock_responsive(&ENDING).retain(|&(g, c)| !(g == tgid && c == pid));
-    super::exit_and_yield(status, true)
+    super::exit_and_yield(status, by_signal)
 }
 
 /// Whether `me` now holds the claim on `tgid`: free, or held by a thread

@@ -73,6 +73,7 @@ open nonos_x_cap_table
 @[simp] theorem idx_RawNetCapture : idx .RawNetCapture = 47 := rfl
 @[simp] theorem idx_DrivePackages : idx .DrivePackages = 48 := rfl
 @[simp] theorem idx_DriveModels : idx .DriveModels = 49 := rfl
+@[simp] theorem idx_ThreadRedirect : idx .ThreadRedirect = 50 := rfl
 
 /-- One row: the extracted table against the entry of the model, for a token
     whose validity is `is_valid_spec`. The row hands it the entry, checked
@@ -118,6 +119,7 @@ macro "cap_row" h:term "," hp:term : tactic =>
       syscall.caps.checks.system.CapabilityToken.can_stream_import,
       syscall.caps.checks.system.CapabilityToken.can_user_files,
       syscall.caps.checks.system.CapabilityToken.can_device_secret,
+      syscall.caps.checks.thread_redirect.CapabilityToken.can_thread_redirect,
       syscall.contract.cap_table.admin.check,
       syscall.contract.cap_table.crypto.check,
       syscall.contract.cap_table.graphics.check,

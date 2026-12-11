@@ -37,6 +37,7 @@ pub enum SyscallNumber {
     MkProcSpawn = crate::syscall::abi::tag4(b"MSPN"),
     MkFileRoot = crate::syscall::abi::tag4(b"MFRT"),
     MkExit = crate::syscall::abi::tag4(b"MEXT"),
+    MkExitGroup = crate::syscall::abi::tag4(b"MEXG"),
     MkPidAlive = crate::syscall::abi::tag4(b"MPAL"),
     MkWait = crate::syscall::abi::tag4(b"MWAT"),
     MkKill = crate::syscall::abi::tag4(b"MKIL"),
@@ -188,8 +189,7 @@ pub enum SyscallNumber {
     MkDevRootLocal = crate::syscall::abi::tag4(b"MDRO"),
     MkLocalConsent = crate::syscall::abi::tag4(b"MLCG"),
     MkLocalRestore = crate::syscall::abi::tag4(b"MLCR"),
-    /// Interim (NKA-2026-006): the TPM owner seal, removed with step 3.
-    MkTpmOwner = crate::syscall::abi::tag4(b"MTOW"),
+    MkTpmOwner = crate::syscall::abi::tag4(b"MTOW"), // Interim (NKA-2026-006), until step 3.
     /// What the keyring needs to release a forge credential to a workbench member.
     MkWorkbenchOf = crate::syscall::abi::tag4(b"MWBO"),
     /// The desktop shell asks the person, on the consent strip of the kernel, for a workbench widening.

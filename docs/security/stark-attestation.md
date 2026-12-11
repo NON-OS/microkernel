@@ -126,7 +126,7 @@ The loader check of the kernel trailer is in its verification module, which thes
 
 ### From userspace
 
-`MkAttestPolicy` returns the kernel tree root, epoch and depth when the handoff marks them as checked, and the capsule tree (`sys_attest_policy`, `src/syscall/microkernel/attest_policy.rs:27-46`). Any caller with a valid token may ask (`MkAttestPolicy`, `src/syscall/contract/cap_table/mk.rs:35-39`).
+`MkAttestPolicy` returns the root, epoch and depth of the kernel tree when the handoff marks them as checked, and those of the capsule tree (`sys_attest_policy`, `src/syscall/microkernel/attest_policy.rs:27-46`). Any caller with a valid token may ask (`MkAttestPolicy`, `src/syscall/contract/cap_table/mk.rs:36-40`).
 
 ## The anonymous device proof
 

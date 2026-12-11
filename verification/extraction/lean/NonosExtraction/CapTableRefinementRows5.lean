@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkTimeRtc (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkTimeRtc l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkTimeRtc)) := by
+  have e : Formal.lookupReq (tag .MkTimeRtc) = some (.valid : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkTimeAdjust (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkTimeAdjust l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkTimeAdjust)) := by
@@ -81,13 +88,6 @@ theorem row_MkStderrWrite (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkStderrWrite l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkStderrWrite)) := by
   have e : Formal.lookupReq (tag .MkStderrWrite) = some ((.and (.has 3) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkPrivateWrite (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkPrivateWrite l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkPrivateWrite)) := by
-  have e : Formal.lookupReq (tag .MkPrivateWrite) = some ((.and (.has 3) .valid) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

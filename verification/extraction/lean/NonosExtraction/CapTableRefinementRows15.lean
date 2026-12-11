@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkInputEventWait (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkInputEventWait l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkInputEventWait)) := by
+  have e : Formal.lookupReq (tag .MkInputEventWait) = some ((.has 36) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkSpawnInstance (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkSpawnInstance l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSpawnInstance)) := by
@@ -77,17 +84,10 @@ theorem row_MkForeignInterrupt (t : Token) (h : t.expires_at_ms = none) (l : Boo
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 
-theorem row_MkPeerMap (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkPeerMap l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkPeerMap)) := by
-  have e : Formal.lookupReq (tag .MkPeerMap) = some ((.and (.has 32) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkPeerCopy (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkPeerCopy l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkPeerCopy)) := by
-  have e : Formal.lookupReq (tag .MkPeerCopy) = some ((.and (.has 32) .valid) : Formal.Req) := rfl
+theorem row_MkThreadRedirect (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkThreadRedirect l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkThreadRedirect)) := by
+  have e : Formal.lookupReq (tag .MkThreadRedirect) = some ((.and (.has 50) .valid) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

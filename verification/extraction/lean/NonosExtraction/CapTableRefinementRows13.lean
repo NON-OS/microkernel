@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkPioRead (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkPioRead l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkPioRead)) := by
+  have e : Formal.lookupReq (tag .MkPioRead) = some ((.has 20) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkPioWrite (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkPioWrite l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkPioWrite)) := by
@@ -81,13 +88,6 @@ theorem row_MkDebug (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkDebug l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkDebug)) := by
   have e : Formal.lookupReq (tag .MkDebug) = some ((.and (.has 8) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkSurfaceRegister (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkSurfaceRegister l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSurfaceRegister)) := by
-  have e : Formal.lookupReq (tag .MkSurfaceRegister) = some ((.and (.has 12) .valid) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

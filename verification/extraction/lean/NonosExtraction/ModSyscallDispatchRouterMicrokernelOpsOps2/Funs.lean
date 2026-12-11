@@ -54,6 +54,7 @@ def syscall.dispatch.router.microkernel_ops.ops2.matches
   | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok false
   | syscall.numbers.defs.SyscallNumber.MkFileRoot => ok false
   | syscall.numbers.defs.SyscallNumber.MkExit => ok false
+  | syscall.numbers.defs.SyscallNumber.MkExitGroup => ok false
   | syscall.numbers.defs.SyscallNumber.MkPidAlive => ok false
   | syscall.numbers.defs.SyscallNumber.MkWait => ok false
   | syscall.numbers.defs.SyscallNumber.MkKill => ok false
