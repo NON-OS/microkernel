@@ -1,7 +1,7 @@
 use super::mapped::{mapped, shape_ok};
 use super::{discover, fill};
 use nonos_libc::{
-    mk_mmap, slice::surface::surface_register, mk_surface_release, mk_surface_share, SurfaceDescriptor,
+    slice::service::mmap_fresh, slice::surface::surface_register, mk_surface_release, mk_surface_share, SurfaceDescriptor,
     SURFACE_FORMAT_ARGB8888,
 };
 
@@ -28,7 +28,7 @@ pub fn run() -> Result<Context, &'static str> {
     }
     let byte_len = (stride as u64).checked_mul(height as u64).ok_or("surface size overflow")?;
     let base =
-        mk_mmap(core::ptr::null_mut(), byte_len as usize, PROT_READ_WRITE, MAP_PRIVATE_ANON, -1, 0);
+        mmap_fresh(byte_len as usize, (PROT_READ_WRITE) as u32).unwrap_or_else(|e| e as *mut u8);
     let Some(backing_va) = mapped(base) else {
         return Err("backing mmap failed");
     };
@@ -67,7 +67,7 @@ pub fn run() -> Result<Context, &'static str> {
     // The frame each screen is drawn in before what changed goes on screen;
     // without one, screens draw on the surface and commit it whole.
     let back =
-        mk_mmap(core::ptr::null_mut(), byte_len as usize, PROT_READ_WRITE, MAP_PRIVATE_ANON, -1, 0);
+        mmap_fresh(byte_len as usize, (PROT_READ_WRITE) as u32).unwrap_or_else(|e| e as *mut u8);
     ctx.back = mapped(back).unwrap_or(0);
     Ok(ctx)
 }
