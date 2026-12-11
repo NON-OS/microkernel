@@ -47,7 +47,7 @@ def topUpBond(machineId: bytes32, amount: uint256):
          bonded would exceed the cap, or if the contract is insolvent.
     """
     m: bond_state.Machine = bond_state._machine(machineId)
-    assert m.status == bond_state.ACTIVE, "not active"
+    self._r_not_active(m.status == bond_state.ACTIVE)
     bond_state._within_cap(amount)
     assert bond_state._solvent(nox_flow.nox.address), "insolvent"
     bond_state._touch(machineId)
@@ -71,7 +71,7 @@ def warm(machineId: bytes32):
          warming, or if the warmup has not passed.
     """
     m: bond_state.Machine = bond_state._machine(machineId)
-    assert m.status == bond_state.ACTIVE, "not active"
+    self._r_not_active(m.status == bond_state.ACTIVE)
     w: uint256 = bond_state.warming[machineId]
     assert w != 0, "nothing warming"
     assert block.timestamp >= convert(bond_state.warmAt[machineId], uint256), "not warm"
@@ -90,8 +90,8 @@ def requestExit(machineId: bytes32):
          or if it is not active.
     """
     m: bond_state.Machine = bond_state._machine(machineId)
-    assert msg.sender == m.owner, "not owner"
-    assert m.status == bond_state.ACTIVE, "not active"
+    self._r_not_owner(msg.sender == m.owner)
+    self._r_not_active(m.status == bond_state.ACTIVE)
     bond_state._touch(machineId)
     bond_state._harvest(machineId)
     bond_state._weigh_out(machineId)
@@ -115,7 +115,7 @@ def withdrawBond(machineId: bytes32):
          (`settleOwing` pays it from free bond).
     """
     m: bond_state.Machine = bond_state._machine(machineId)
-    assert msg.sender == m.owner, "not owner"
+    self._r_not_owner(msg.sender == m.owner)
     assert m.status == bond_state.EXITING, "not exiting"
     assert block.timestamp >= convert(m.exitAt, uint256), "exit pending"
     assert m.locked == 0, "still locked"
@@ -154,3 +154,21 @@ def withdrawCredit(to: address):
     assert amount != 0, "nothing to withdraw"
     nox_flow.send(to, amount)
     log CreditWithdrawn(account=msg.sender, to=to, amount=amount)
+
+
+@internal
+@pure
+def _r_not_active(ok: bool):
+    """
+    @dev Reverts with "not active" unless ok.
+    """
+    assert ok, "not active"
+
+
+@internal
+@pure
+def _r_not_owner(ok: bool):
+    """
+    @dev Reverts with "not owner" unless ok.
+    """
+    assert ok, "not owner"

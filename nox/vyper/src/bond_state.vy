@@ -114,8 +114,8 @@ def __init__(settlement_: address, jury_: address, registry_: address,
              clients_: DynArray[address, MAX_CLIENTS - 1], roots: DynArray[bytes32, MAX_ROOTS],
              genesis_releases: DynArray[bytes32, MAX_GENESIS], min_bond: uint256,
              cap_start: uint256, cap_ceiling: uint256):
-    assert settlement_ != empty(address), "zero address"
-    assert jury_ != empty(address) and registry_ != empty(address), "zero address"
+    self._r_zero_address(settlement_ != empty(address))
+    self._r_zero_address(jury_ != empty(address) and registry_ != empty(address))
     assert min_bond != 0 and cap_start != 0 and cap_start <= cap_ceiling, "bad parameters"
     assert len(roots) != 0, "no roots"
     # The bond trusts the answer of the quote check, so it takes only the
@@ -129,7 +129,7 @@ def __init__(settlement_: address, jury_: address, registry_: address,
     for i: uint256 in range(MAX_CLIENTS - 1):
         if i == len(clients_):
             break
-        assert clients_[i] != empty(address), "zero address"
+        self._r_zero_address(clients_[i] != empty(address))
         c[i + 1] = clients_[i]
     clients = c
     r: bytes32[MAX_ROOTS] = empty(bytes32[MAX_ROOTS])
@@ -287,7 +287,7 @@ def _seat_debt(mid: bytes32) -> uint256:
 
 @internal
 def _set_owing(mid: bytes32, owed: uint256, debt: uint256):
-    assert owed <= AMOUNT_MAX and debt <= AMOUNT_MAX, "amount"
+    self._r_amount(owed <= AMOUNT_MAX and debt <= AMOUNT_MAX)
     self.owing[mid] = owed | (debt << 96)
 
 
@@ -309,7 +309,7 @@ def _touch(mid: bytes32):
     t: uint256 = bond_draw._tag()
     if (w >> 192) & TAG_MAX < t:
         free: uint256 = self._free_now(mid)
-        assert free <= AMOUNT_MAX, "amount"
+        self._r_amount(free <= AMOUNT_MAX)
         status: uint256 = convert(self.machines[mid].status, uint256)
         self.start[mid] = free | (t << 192) | (status << 224)
 
@@ -400,5 +400,23 @@ def _reserve(mid: bytes32, seat: uint256):
     self._touch(mid)
     w: uint256 = self.start[mid]
     seated: uint256 = ((w >> 96) & AMOUNT_MAX) + seat
-    assert seated <= AMOUNT_MAX, "amount"
+    self._r_amount(seated <= AMOUNT_MAX)
     self.start[mid] = (w & ~(AMOUNT_MAX << 96)) | (seated << 96)
+
+
+@internal
+@pure
+def _r_amount(ok: bool):
+    """
+    @dev Reverts with "amount" unless ok.
+    """
+    assert ok, "amount"
+
+
+@internal
+@pure
+def _r_zero_address(ok: bool):
+    """
+    @dev Reverts with "zero address" unless ok.
+    """
+    assert ok, "zero address"

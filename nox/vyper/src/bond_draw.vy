@@ -159,7 +159,7 @@ def _low(i: uint256) -> uint256:
 
 @internal
 def _add(slot: uint256, amount: uint256):
-    assert slot != 0 and slot <= CAPACITY, "slot"
+    self._r_slot(slot != 0 and slot <= CAPACITY)
     self.total = self._write(self.total, (self.total & VALUE_MAX) + amount)
     i: uint256 = slot
     for _: uint256 in range(DEPTH + 1):
@@ -172,7 +172,7 @@ def _add(slot: uint256, amount: uint256):
 
 @internal
 def _sub(slot: uint256, amount: uint256):
-    assert slot != 0 and slot <= CAPACITY, "slot"
+    self._r_slot(slot != 0 and slot <= CAPACITY)
     self.total = self._write(self.total, (self.total & VALUE_MAX) - amount)
     i: uint256 = slot
     for _: uint256 in range(DEPTH + 1):
@@ -206,7 +206,7 @@ def _find(target: uint256) -> uint256:
 @view
 def _prefix(slot: uint256) -> uint256:
     """The weight of slots 1..slot at the current epoch start."""
-    assert slot != 0 and slot <= CAPACITY, "slot"
+    self._r_slot(slot != 0 and slot <= CAPACITY)
     acc: uint256 = 0
     i: uint256 = slot
     for _: uint256 in range(DEPTH + 1):
@@ -215,3 +215,12 @@ def _prefix(slot: uint256) -> uint256:
         acc += self._read(self.node[i])
         i -= self._low(i)
     return acc
+
+
+@internal
+@pure
+def _r_slot(ok: bool):
+    """
+    @dev Reverts with "slot" unless ok.
+    """
+    assert ok, "slot"

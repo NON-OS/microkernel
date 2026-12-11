@@ -191,7 +191,7 @@ def proveEquivocation(a: Statement, sigA: Bytes[96], b: Statement, sigB: Bytes[9
          conflict, if the machine is unknown, or if it is neither active nor
          exiting.
     """
-    assert self._signed(a, sigA) and self._signed(b, sigB), "bad signature"
+    self._r_bad_signature(self._signed(a, sigA) and self._signed(b, sigB))
     assert (a.machineId == b.machineId and a.kind == b.kind and a.subject == b.subject
             and a.seq == b.seq and a.body != b.body), "not lying"
     self._slash(a.machineId, 1, msg.sender)
@@ -211,7 +211,7 @@ def proveContradiction(s: Statement, sig: Bytes[96]):
          machine attestation record, if the machine is unknown, or if it
          is neither active nor exiting.
     """
-    assert self._signed(s, sig), "bad signature"
+    self._r_bad_signature(self._signed(s, sig))
     m: bond_state.Machine = bond_state._machine(s.machineId)
     made: bool = s.attestation < m.attestations
     assert not made or bond_state.attestedRelease[s.machineId][s.attestation] != s.release, "not lying"
@@ -280,3 +280,12 @@ def settleOwing(machineId: bytes32):
     taken: uint256 = self._settle(machineId)
     if taken != 0:
         bond_reward._distribute(taken)
+
+
+@internal
+@pure
+def _r_bad_signature(ok: bool):
+    """
+    @dev Reverts with "bad signature" unless ok.
+    """
+    assert ok, "bad signature"

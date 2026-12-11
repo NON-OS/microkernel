@@ -90,7 +90,7 @@ def contest(oid: bytes32):
     """
     o: settle_orders.Order = settle_orders.orders[oid]
     assert msg.sender == o.buyer, "not buyer"
-    assert o.state == settle_orders.HELD, "wrong state"
+    self._r_wrong_state(o.state == settle_orders.HELD)
     assert block.timestamp < convert(o.heldUntil, uint256), "too late"
     settle_orders.orders[oid].state = settle_orders.CONTESTED
     m: bytes32 = settle_listings.listings[o.listingId].machineId
@@ -111,7 +111,7 @@ def challengeScore(lid: bytes32) -> bytes32:
     """
     settle_listings._jury_ready()
     e: settle_listings.Entry = settle_listings._entry(lid)
-    assert e.active and e.listing.claimHash != empty(bytes32), "wrong state"
+    self._r_wrong_state(e.active and e.listing.claimHash != empty(bytes32))
     assert not self.scoreOpen[lid], "challenge open"
     n: uint256 = self.scoreChallenges[lid]
     assert n < MAX_CHALLENGES, "too many challenges"
@@ -196,3 +196,12 @@ def _slash(m: bytes32, prover: address):
     # verdict still stands for the order or listing.
     if (staticcall settle_listings.bond.machineOf(m)).bond != 0:
         extcall settle_listings.bond.slashFor(m, prover)
+
+
+@internal
+@pure
+def _r_wrong_state(ok: bool):
+    """
+    @dev Reverts with "wrong state" unless ok.
+    """
+    assert ok, "wrong state"

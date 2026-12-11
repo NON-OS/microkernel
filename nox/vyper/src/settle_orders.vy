@@ -109,7 +109,7 @@ def confirm(oid: bytes32):
     @dev Reverts if the caller is not the buyer or the order is not held.
     """
     assert msg.sender == self.orders[oid].buyer, "not buyer"
-    assert self.orders[oid].state == HELD, "wrong state"
+    self._r_wrong_state(self.orders[oid].state == HELD)
     self._pay_order(oid)
 
 
@@ -122,7 +122,7 @@ def collect(oid: bytes32):
     @param oid The order id.
     @dev Reverts if the order is not held or the delivery window has not passed.
     """
-    assert self.orders[oid].state == HELD, "wrong state"
+    self._r_wrong_state(self.orders[oid].state == HELD)
     assert block.timestamp >= convert(self.orders[oid].heldUntil, uint256), "too early"
     self._pay_order(oid)
 
@@ -170,3 +170,12 @@ def _refund_order(oid: bytes32):
         settle_ledger._refund(o.buyer, o.price)
     settle_listings._settle_open(o.listingId)
     log OrderClosed(orderId=oid, outcome=ORDER_REFUNDED)
+
+
+@internal
+@pure
+def _r_wrong_state(ok: bool):
+    """
+    @dev Reverts with "wrong state" unless ok.
+    """
+    assert ok, "wrong state"

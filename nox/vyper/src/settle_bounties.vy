@@ -99,8 +99,8 @@ def post(vault_commit: bytes32, reward: uint256, claim_end: uint64, reveal_end: 
          (review J2).
     """
     settle_listings._jury_ready()
-    assert convert(claim_end, uint256) > block.timestamp, "bad windows"
-    assert convert(reveal_end, uint256) >= convert(claim_end, uint256) + REVEAL_MIN, "bad windows"
+    self._r_bad_windows(convert(claim_end, uint256) > block.timestamp)
+    self._r_bad_windows(convert(reveal_end, uint256) >= convert(claim_end, uint256) + REVEAL_MIN)
     assert reward != 0, "zero amount"
     nonce: uint256 = self.postNonce[msg.sender]
     self.postNonce[msg.sender] = nonce + 1
@@ -136,8 +136,8 @@ def claimBounty(bid: bytes32, s: settle_listings.INoxMachineBond.Statement, sig:
          statement is invalid.
     """
     b: Bounty = self.bounties[bid]
-    assert b.state == B_OPEN, "wrong state"
-    assert block.timestamp < convert(b.claimEnd, uint256), "too late"
+    self._r_wrong_state(b.state == B_OPEN)
+    self._r_too_late(block.timestamp < convert(b.claimEnd, uint256))
     n: uint256 = convert(b.claims, uint256)
     assert n < MAX_CLAIMS, "too many claims"
     for i: uint256 in range(MAX_CLAIMS):
@@ -166,9 +166,9 @@ def openVault(bid: bytes32, vault_hash: bytes32, vault_key: bytes32):
     """
     b: Bounty = self.bounties[bid]
     assert msg.sender == b.poster, "not poster"
-    assert b.state == B_OPEN, "wrong state"
+    self._r_wrong_state(b.state == B_OPEN)
     assert block.timestamp >= convert(b.claimEnd, uint256), "too early"
-    assert block.timestamp < convert(b.revealEnd, uint256), "too late"
+    self._r_too_late(block.timestamp < convert(b.revealEnd, uint256))
     assert keccak256(abi_encode(TAG_VAULT, bid, vault_hash, vault_key)) == b.vaultCommit, "vault mismatch"
     log VaultOpened(bountyId=bid, vaultHash=vault_hash, vaultKey=vault_key)
     if b.claims == 0:
@@ -210,3 +210,30 @@ def _close(bid: bytes32, to: address, outcome: uint8, winner: bytes32):
     self._release_claims(bid)
     self.bounties[bid].state = B_CLOSED
     log BountyClosed(bountyId=bid, outcome=outcome, winner=winner)
+
+
+@internal
+@pure
+def _r_bad_windows(ok: bool):
+    """
+    @dev Reverts with "bad windows" unless ok.
+    """
+    assert ok, "bad windows"
+
+
+@internal
+@pure
+def _r_too_late(ok: bool):
+    """
+    @dev Reverts with "too late" unless ok.
+    """
+    assert ok, "too late"
+
+
+@internal
+@pure
+def _r_wrong_state(ok: bool):
+    """
+    @dev Reverts with "wrong state" unless ok.
+    """
+    assert ok, "wrong state"

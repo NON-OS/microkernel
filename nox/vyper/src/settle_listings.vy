@@ -58,7 +58,7 @@ event Delisted:
 
 @deploy
 def __init__(bond_: INoxMachineBond):
-    assert bond_.address != empty(address), "zero address"
+    self._r_zero_address(bond_.address != empty(address))
     bond = bond_
 
 
@@ -83,7 +83,7 @@ def list(l: Listing, s: INoxMachineBond.Statement, sig: Bytes[96]) -> bytes32:
     lid: bytes32 = keccak256(abi_encode(TAG_LISTING, chain.id, self, s.machineId, l.contentHash, l.salt))
     assert self.listings[lid].machineId == empty(bytes32), "listing exists"
     assert l.priceModel <= ESCROWED and l.kind != 0 and l.kind <= 4, "bad listing"
-    assert l.payout != empty(address), "zero address"
+    self._r_zero_address(l.payout != empty(address))
     assert l.stake >= staticcall bond.seatLock(), "stake too small"
     self._check_statement(s, sig, STATEMENT_LISTING, lid, keccak256(abi_encode(l)))
     extcall bond.lock(s.machineId, l.stake)
@@ -124,11 +124,11 @@ def listingOf(lid: bytes32) -> Entry:
 def _check_statement(s: INoxMachineBond.Statement, sig: Bytes[96], kind: uint8, subject: bytes32, body: bytes32):
     # The machine must be active and say it runs the release it is attested
     # to now, under its newest attestation.
-    assert s.kind == kind and s.subject == subject and s.body == body, "bad statement"
-    assert staticcall bond.isActive(s.machineId), "machine inactive"
+    self._r_bad_statement(s.kind == kind and s.subject == subject and s.body == body)
+    self._r_machine_inactive(staticcall bond.isActive(s.machineId))
     m: INoxMachineBond.Machine = staticcall bond.machineOf(s.machineId)
-    assert s.release == m.release and convert(s.attestation, uint256) + 1 == convert(m.attestations, uint256), "bad statement"
-    assert staticcall bond.verifyStatement(s, sig), "bad statement"
+    self._r_bad_statement(s.release == m.release and convert(s.attestation, uint256) + 1 == convert(m.attestations, uint256))
+    self._r_bad_statement(staticcall bond.verifyStatement(s, sig))
 
 
 @internal
@@ -143,7 +143,7 @@ def _entry(lid: bytes32) -> Entry:
 @view
 def _usable(lid: bytes32, price_model: uint8) -> Entry:
     e: Entry = self._entry(lid)
-    assert e.active and staticcall bond.isActive(e.machineId), "machine inactive"
+    self._r_machine_inactive(e.active and staticcall bond.isActive(e.machineId))
     assert e.listing.priceModel == price_model, "wrong price model"
     return e
 
@@ -187,3 +187,30 @@ def _forfeit_listing(lid: bytes32):
 def _jury_ready():
     """New jury work starts only while the jury minimum holds (review J2)."""
     assert staticcall bond.juryReady(), "too few machines"
+
+
+@internal
+@pure
+def _r_bad_statement(ok: bool):
+    """
+    @dev Reverts with "bad statement" unless ok.
+    """
+    assert ok, "bad statement"
+
+
+@internal
+@pure
+def _r_machine_inactive(ok: bool):
+    """
+    @dev Reverts with "machine inactive" unless ok.
+    """
+    assert ok, "machine inactive"
+
+
+@internal
+@pure
+def _r_zero_address(ok: bool):
+    """
+    @dev Reverts with "zero address" unless ok.
+    """
+    assert ok, "zero address"
