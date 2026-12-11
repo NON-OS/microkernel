@@ -44,8 +44,9 @@ impl MmioRegion {
 
     pub fn contains(&self, addr: VirtAddr) -> bool {
         let start = self.va.as_u64();
-        let end = start + self.size as u64;
         let a = addr.as_u64();
+        // A region whose end would overflow contains nothing past u64::MAX.
+        let end = start.checked_add(self.size as u64).unwrap_or(u64::MAX);
         a >= start && a < end
     }
 

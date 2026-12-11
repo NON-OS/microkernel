@@ -79,3 +79,7 @@ mod class_mask_follow_tests;
 /// The frame allocator keeps its own frames and those of the image, and inits once.
 #[path = "phys_own_frames_tests.rs"]
 mod phys_own_frames_tests;
+
+/// An MMIO access is made under the lock it was checked under.
+#[path = "mmio_hold_tests.rs"]
+mod mmio_hold_tests;
