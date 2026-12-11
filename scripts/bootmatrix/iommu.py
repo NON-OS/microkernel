@@ -34,9 +34,11 @@ AMD_VI_NAMED = "[AMD-VI] IVRS present"
 POSTURE = re.compile(r"\[IOMMU\] (\S+) present, enforcing=(\d), unconfined grants=(\d+)([^\n]*)")
 # The posture each IOMMU QEMU can present must produce: (vendor, enforcing).
 EXPECTED_POSTURE = {"": ("none", "0"), "intel-iommu": ("intel-vt-d", "1"), "amd-iommu": ("amd-vi", "0")}
-# The line of the no-IOMMU posture, said once when the boot takes it.
-TAKEN = re.compile(r"\[IOMMU\] posture=dma-unconfined reason=(\S+) profile=")
-TAIL = ", posture=dma-unconfined"
+# The own line of the no-IOMMU posture, said once when the boot takes it:
+# dma-unconfined with the no DMA protection consent (an emulation loader
+# gives it), dma-allowlist without it (NKA-2026-030).
+TAKEN = re.compile(r"\[IOMMU\] posture=dma-(?:unconfined|allowlist) reason=(\S+) profile=")
+TAILS = (", posture=dma-unconfined", ", posture=dma-allowlist")
 
 
 def judge(cell, text, reached):
@@ -52,7 +54,7 @@ def judge(cell, text, reached):
             break
     taken = TAKEN.search(text)
     if enforcing == "1":
-        if taken or any(TAIL in p[3] for p in postures):
+        if taken or any(t in p[3] for p in postures for t in TAILS):
             bad.append("the no-IOMMU posture was taken with a unit in service")
         if UNRESTRICTED in text:
             bad.append("kernel reports DMA is unrestricted with an IOMMU present")
@@ -60,9 +62,9 @@ def judge(cell, text, reached):
             bad.append("VT-d never reported devices remapped")
     elif reached:
         if not taken:
-            bad.append("no IOMMU in service and no posture=dma-unconfined line")
-        if postures and TAIL not in postures[-1][3]:
-            bad.append("the last posture line does not name posture=dma-unconfined")
+            bad.append("no IOMMU in service and no no-IOMMU posture line")
+        if postures and not any(t in postures[-1][3] for t in TAILS):
+            bad.append("the last posture line does not name the no-IOMMU posture")
     if cell.iommu == "amd-iommu" and AMD_VI_NAMED not in text:
         bad.append("kernel never named the AMD-Vi hardware it does not drive")
     return bad

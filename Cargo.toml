@@ -428,13 +428,6 @@ nonos-dma-unconfined-posture = []
 # group_share.rs). It rides microkernel-desktop-gui, as the posture above
 # does, so the hardened and airgapped profiles drop it and refuse.
 nonos-shared-group-posture = []
-# Narrows the no-IOMMU posture above to one mass-storage controller a boot
-# (src/hardware/broker/confine/unconfined_rule.rs): the disk the machine boots
-# and installs from may go unconfined, no other bus master may. The standard
-# and server profiles build it (tools/nix/config.nix); the hardened and
-# airgapped profiles drop the posture itself, and the qemu and development
-# images, whose host sees everything anyway, keep the posture whole.
-nonos-unconfined-storage-only = []
 # The kernel keeps the last of its own console lines in memory
 # (src/sys/serial/tail.rs) for the Terminal `log`, on a laptop with no
 # serial port: the lines a serial cable would show, which name no app and

@@ -111,7 +111,7 @@ let
       about = "the full system for real hardware: every driver, the desktop, first-boot setup, the installer and the nsh/1 host";
       for = "a person's own machine, every day";
       privacy = "amnesic until the person chooses to install; only a program granted the network capability can open a socket, and the Nym mixnet client is there for those that use it; no capsule can write to the serial console (a development image can); the kernel keeps its own console lines in memory for the Terminal's log; nsh.front listens on TCP 2222 only while the route is Direct, never through Nym or Tor, and serves no one on a machine with no TPM or no enrolment";
-      kernel = [ "microkernel-full-gui" "nonos-server" "nonos-unconfined-storage-only" ];
+      kernel = [ "microkernel-full-gui" "nonos-server" ];
       loader = "standard";
       drop = debugFeatures ++ sharedGroupFeatures;
     };
@@ -119,7 +119,7 @@ let
       about = "the standard system with the nsh/1 host: nsh.front serves attested logins on TCP 2222 over the Direct route, and nsh.attest holds the host keys the machine makes at its first boot, sealed to its TPM";
       for = "a machine with a TPM that its operator logs in to over nsh";
       privacy = "standard, and nsh.front listens on TCP 2222 while the route is Direct, never through Nym or Tor; it admits only the users the machine's own role table grants, once the client has checked the machine's attestation; with no TPM it serves no one";
-      kernel = [ "microkernel-full-gui" "nonos-server" "nonos-unconfined-storage-only" ];
+      kernel = [ "microkernel-full-gui" "nonos-server" ];
       loader = "standard";
       drop = debugFeatures ++ sharedGroupFeatures;
     };
@@ -205,7 +205,7 @@ let
       # probe, and the launch trace, whose exit line times the terminal
       # `linux true` from spawn to exit: nothing else, so no record comes from
       # a tuned build.
-      kernel = [ "microkernel-full-gui" "nonos-server" "nonos-unconfined-storage-only" "nonos-dev-attest" "nonos-capsule-records" "nonos-launch-trace" ];
+      kernel = [ "microkernel-full-gui" "nonos-server" "nonos-dev-attest" "nonos-capsule-records" "nonos-launch-trace" ];
       loader = "dev-qemu";
       drop = sharedGroupFeatures;
     };

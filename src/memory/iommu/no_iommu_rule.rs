@@ -19,13 +19,16 @@
 //! Many machines leave the firmware VT-d or AMD-Vi switch off. With no
 //! remapping unit in service a device reaches all of memory whatever the
 //! kernel does, so refusing every claim only leaves the machine at its splash.
-//! A build that carries the posture lets those claims go ahead, but only
-//! with the consent of the person, and says so in every place a person or a
-//! verifier looks. The consent is the Device memory setting of the boot menu,
-//! which the loader keeps in a boot-service-only firmware variable and
-//! hands over as DMA_CONSENT: nothing a running system does can grant it
-//! (NKA-2026-030). A Hardened or Air-Gapped boot never takes it, and a
-//! build without the feature has no way to.
+//! A build that carries the posture boots, and by default lets only the
+//! allowlist go unconfined: one storage controller to read its own disk and
+//! one display controller to show anything (unconfined_rule.rs); every other
+//! bus-master claim is refused, with its reason on the posture line. Every
+//! claim goes ahead only with the person consent, the red "no DMA
+//! protection" entry of the boot menu, which the loader keeps in a
+//! boot-service-only firmware variable and hands over as DMA_CONSENT:
+//! nothing a running system does can grant it (NKA-2026-030). A Hardened or
+//! Air-Gapped boot never takes the posture, and a build without the feature
+//! has no way to.
 
 /// Why no unit is in service, as the posture line names it.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -45,27 +48,16 @@ impl Reason {
     }
 }
 
-/// Whether this boot takes the posture: built in, no unit in service, a boot
-/// that does not refuse it, and the consent of the person.
-pub(crate) const fn enters(
-    built: bool,
-    unit_in_service: bool,
-    refusing_boot: bool,
-    consent: bool,
-) -> bool {
-    built && !unit_in_service && !refusing_boot && consent
+/// Whether this boot takes the posture: built in, no unit in service and a
+/// boot that does not refuse it. The consent decides only how wide it is:
+/// the allowlist without it, every claim with it (`wide`).
+pub(crate) const fn enters(built: bool, unit_in_service: bool, refusing_boot: bool) -> bool {
+    built && !unit_in_service && !refusing_boot
 }
 
-/// Whether this boot would take the posture but for the consent: it stops,
-/// saying how to give it or how to avoid needing it, rather than going on
-/// to a machine whose every bus-master claim is refused.
-pub(crate) const fn wants_consent(
-    built: bool,
-    unit_in_service: bool,
-    refusing_boot: bool,
-    consent: bool,
-) -> bool {
-    built && !unit_in_service && !refusing_boot && !consent
+/// Whether the posture, once taken, lets every claim go: only with consent.
+pub(crate) const fn wide(taken: bool, consent: bool) -> bool {
+    taken && consent
 }
 
 /// The boot menu postures that refuse it: Hardened and Air-Gapped promise
