@@ -19,39 +19,8 @@
 
 mod endpoints;
 mod header;
+pub(crate) mod parse;
 mod peers;
 mod publisher_sigs;
 
-use super::cursor::Cursor;
-use super::error::ManifestDecodeError;
-use super::schema::{CapsuleManifest, MANIFEST_SCHEMA_VERSION};
-
-/// The version decoded, then the peer list, which only v4 carries.
-pub fn decode(bytes: &[u8]) -> Result<CapsuleManifest, ManifestDecodeError> {
-    let mut c = Cursor::new(bytes);
-    let h = header::decode(&mut c)?;
-    let endpoints_vec = endpoints::decode(&mut c)?;
-    let ipc_peers = match h.schema_version {
-        MANIFEST_SCHEMA_VERSION => Some(peers::decode(&mut c)?),
-        _ => None,
-    };
-    let publisher_signatures = publisher_sigs::decode(&mut c)?;
-    if c.pos != bytes.len() {
-        return Err(ManifestDecodeError::TrailingBytes);
-    }
-    Ok(CapsuleManifest {
-        schema_version: h.schema_version,
-        nonos_id_cert_id: h.nonos_id_cert_id,
-        namespace: h.namespace,
-        namespace_len: h.namespace_len,
-        version: h.version,
-        target_triple: h.target_triple,
-        target_triple_len: h.target_triple_len,
-        payload_hash: h.payload_hash,
-        required_caps: h.required_caps,
-        optional_caps: h.optional_caps,
-        endpoints: endpoints_vec,
-        ipc_peers,
-        publisher_signatures,
-    })
-}
+pub use parse::decode;
