@@ -20,8 +20,7 @@
 use core::sync::atomic::{AtomicBool, Ordering};
 
 use super::no_iommu_refusal::stops;
-use super::no_iommu_refusal::Needs;
-use super::no_iommu_rule::{enters, reason, refusing_boot, wants_consent};
+use super::no_iommu_rule::{enters, reason, refusing_boot, wide};
 use super::query::capabilities;
 use super::vendor::IommuVendor;
 use crate::boot::handoff::{boot_profile, flags, get_handoff, BootProfile};
@@ -31,6 +30,8 @@ pub(crate) const BUILT: bool = cfg!(feature = "nonos-dma-unconfined-posture");
 const AGENTPROOF: bool = cfg!(feature = "nonos-agentproof");
 
 static ACTIVE: AtomicBool = AtomicBool::new(false);
+/// The person consented, from the boot menu, to every claim going ahead.
+static WIDE: AtomicBool = AtomicBool::new(false);
 
 /// Take the posture if the rule says so, and say which way it went when no
 /// unit is in service, so a refused boot reads as plainly as a taken one.
@@ -44,22 +45,27 @@ pub fn decide(vendor: IommuVendor) {
     let refusing = refusing_boot(hardened, air_gapped) || AGENTPROOF;
     let why = reason(vendor != IommuVendor::Absent);
     let consent = get_handoff().is_some_and(|h| h.has_flag(flags::DMA_CONSENT));
-    let taken = enters(BUILT, false, refusing, consent);
+    let taken = enters(BUILT, false, refusing);
+    let all = wide(taken, consent);
+    WIDE.store(all, Ordering::Release);
     ACTIVE.store(taken, Ordering::Release);
     let mut line = Line::new();
-    line.str(if taken { b"[IOMMU] posture=dma-unconfined" } else { b"[IOMMU] posture=refused" });
+    line.str(match (taken, all) {
+        (true, true) => b"[IOMMU] posture=dma-unconfined" as &[u8],
+        (true, false) => b"[IOMMU] posture=dma-allowlist",
+        _ => b"[IOMMU] posture=refused",
+    });
     line.str(b" reason=").str(why.name());
     line.str(b" profile=").str(profile.name().as_bytes());
     line.str(b" built=").str(if BUILT { b"1" } else { b"0" });
     line.str(b" consent=").str(if consent { b"1" } else { b"0" });
-    line.str(if taken {
-        b"; a claimed device may reach all of memory"
-    } else {
-        b"; every bus-master claim is refused"
+    line.str(match (taken, all) {
+        (true, true) => b"; no DMA protection: a claimed device may reach all of memory" as &[u8],
+        (true, false) => b"; one storage and one display controller may reach all of memory, every other bus master is refused",
+        _ => b"; every bus-master claim is refused",
     })
     .end();
-    let unconsented = wants_consent(BUILT, false, refusing, consent).then_some(Needs::Consent);
-    if let Some(needs) = stops(false, AGENTPROOF, hardened, air_gapped).or(unconsented) {
+    if let Some(needs) = stops(false, AGENTPROOF, hardened, air_gapped) {
         super::no_iommu_stop::hold(needs);
     }
 }
@@ -69,10 +75,15 @@ pub(crate) fn holds() -> bool {
     ACTIVE.load(Ordering::Acquire)
 }
 
+/// Whether every claim goes ahead, not only the allowlist: the consent.
+pub(crate) fn wide_open() -> bool {
+    WIDE.load(Ordering::Acquire)
+}
+
 pub(crate) fn posture_tail() -> &'static [u8] {
-    if holds() {
-        b", posture=dma-unconfined"
-    } else {
-        b""
+    match (holds(), wide_open()) {
+        (true, true) => b", posture=dma-unconfined",
+        (true, false) => b", posture=dma-allowlist",
+        _ => b"",
     }
 }

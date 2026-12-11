@@ -19,7 +19,7 @@
 //! service, never a Hardened or Air-Gapped boot, never a build without it.
 
 use super::decide::{verdict, Verdict};
-use super::no_iommu_rule::{enters, reason, refusing_boot, wants_consent, Reason};
+use super::no_iommu_rule::{enters, reason, refusing_boot, wide, Reason};
 
 const B: [bool; 2] = [false, true];
 
@@ -28,41 +28,31 @@ fn domains() -> [Result<(), bool>; 3] {
 }
 
 #[test]
-fn the_posture_is_taken_only_built_with_no_unit_an_open_boot_and_consent() {
+fn the_posture_is_taken_built_with_no_unit_and_an_open_boot_and_widened_only_by_consent() {
     for built in B {
         for unit in B {
             for refusing in B {
+                let taken = enters(built, unit, refusing);
+                assert_eq!(taken, built && !unit && !refusing);
                 for consent in B {
-                    let want = built && !unit && !refusing && consent;
-                    assert_eq!(enters(built, unit, refusing, consent), want);
+                    assert_eq!(
+                        wide(taken, consent),
+                        taken && consent,
+                        "consent widens, never takes"
+                    );
                 }
             }
         }
     }
-    assert!(enters(true, false, false, true));
-    assert!(!enters(true, true, false, true), "a unit in service always confines");
-    assert!(!enters(false, false, false, true), "a hardened build has no posture");
-    assert!(!enters(true, false, true, true), "a Hardened boot refuses");
-    assert!(!enters(true, false, false, false), "nor without the person's consent (NKA-2026-030)");
-}
-
-/// Without consent, exactly the boots that would have taken the posture
-/// stop instead: never one with a unit in service, never one that refuses
-/// anyway, never a build without the posture, and never both at once.
-#[test]
-fn a_boot_that_would_take_the_posture_without_consent_stops() {
-    for built in B {
-        for unit in B {
-            for refusing in B {
-                for consent in B {
-                    let stops = wants_consent(built, unit, refusing, consent);
-                    assert_eq!(stops, built && !unit && !refusing && !consent);
-                    assert!(!(stops && enters(built, unit, refusing, consent)));
-                    assert_eq!(stops || enters(built, unit, refusing, consent), built && !unit && !refusing);
-                }
-            }
-        }
-    }
+    assert!(
+        enters(true, false, false),
+        "with no consent the boot goes on, to the allowlist (NKA-2026-030)"
+    );
+    assert!(!enters(true, true, false), "a unit in service always confines");
+    assert!(!enters(false, false, false), "a hardened build has no posture");
+    assert!(!enters(true, false, true), "a Hardened boot refuses");
+    assert!(!wide(true, false), "without the no DMA protection entry, the allowlist alone");
+    assert!(!wide(false, true), "consent opens nothing on a boot that refuses the posture");
 }
 
 #[test]

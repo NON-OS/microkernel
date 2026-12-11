@@ -14,20 +14,21 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The no-IOMMU posture narrowed to one storage controller
-//! (unconfined_rule.rs): with no unit in service, a network, USB, Wi-Fi,
-//! audio or display controller is never handed all of memory; the first
-//! mass-storage controller claimed is, and only it, again after its driver
-//! restarts.
+//! The no-IOMMU posture without the consent, narrowed to the allowlist
+//! (unconfined_rule.rs, NKA-2026-030): with no unit in service, a network,
+//! USB, Wi-Fi or audio controller is never handed all of memory; the first
+//! mass-storage controller and the first display controller claimed are,
+//! each only it, again after its driver restarts. The consent widens it.
 
-use super::unconfined_rule::{admits, MASS_STORAGE};
+use super::unconfined_rule::{admits, slot_of, DISPLAY, MASS_STORAGE};
 
 const NVME: u64 = 7;
 const AHCI: u64 = 9;
 const NETWORK: u8 = 0x02;
 const SERIAL_BUS: u8 = 0x0C;
 const MULTIMEDIA: u8 = 0x04;
-const DISPLAY: u8 = 0x03;
+const GPU: u64 = 11;
+const GPU2: u64 = 13;
 
 #[test]
 fn the_first_storage_controller_goes_unconfined_and_keeps_its_slot() {
@@ -37,8 +38,17 @@ fn the_first_storage_controller_goes_unconfined_and_keeps_its_slot() {
 }
 
 #[test]
+fn the_first_display_controller_goes_unconfined_in_its_own_slot() {
+    assert_ne!(slot_of(Some(DISPLAY)), slot_of(Some(MASS_STORAGE)), "one slot each");
+    assert!(admits(true, Some(DISPLAY), None, GPU), "the first one, a storage slot taken or not");
+    assert!(admits(true, Some(DISPLAY), Some(GPU), GPU), "its driver restarted");
+    assert!(!admits(true, Some(DISPLAY), Some(GPU), GPU2), "a second one");
+}
+
+#[test]
 fn no_other_bus_master_goes_unconfined() {
-    for class in [NETWORK, SERIAL_BUS, MULTIMEDIA, DISPLAY, 0x00, 0x06, 0x0D, 0xFF] {
+    for class in [NETWORK, SERIAL_BUS, MULTIMEDIA, 0x00, 0x06, 0x0D, 0xFF] {
+        assert_eq!(slot_of(Some(class)), None, "class {class:#04x} has no slot");
         assert!(!admits(true, Some(class), None, NVME), "class {class:#04x}, slot free");
         assert!(!admits(true, Some(class), Some(NVME), NVME), "class {class:#04x}, its own id");
     }
@@ -46,7 +56,7 @@ fn no_other_bus_master_goes_unconfined() {
 }
 
 #[test]
-fn an_image_that_does_not_narrow_keeps_the_posture_whole() {
+fn the_no_dma_protection_consent_keeps_the_posture_whole() {
     for class in [Some(MASS_STORAGE), Some(NETWORK), None] {
         assert!(admits(false, class, None, NVME));
         assert!(admits(false, class, Some(AHCI), NVME));

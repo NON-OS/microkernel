@@ -36,11 +36,13 @@ fn decide() -> &'static str {
 #[test]
 fn the_posture_decision_holds_the_refusal() {
     let d = decide();
-    assert!(d.contains("stops(false, AGENTPROOF, hardened, air_gapped).or(unconsented)"));
-    assert!(d.contains("wants_consent(BUILT, false, refusing, consent).then_some(Needs::Consent)"));
-    // The consent is the loader flag and nothing else (NKA-2026-030).
+    assert!(d.contains("if let Some(needs) = stops(false, AGENTPROOF, hardened, air_gapped) {"));
+    // The consent is the flag of the loader and nothing else, and it only
+    // widens the posture; no consent stops a boot (NKA-2026-030).
     assert!(d.contains("get_handoff().is_some_and(|h| h.has_flag(flags::DMA_CONSENT))"));
-    assert!(d.contains("enters(BUILT, false, refusing, consent)"));
+    assert!(d.contains("let taken = enters(BUILT, false, refusing);"));
+    assert!(d.contains("let all = wide(taken, consent);"));
+    assert!(!d.contains("Needs::Consent"), "no consent stop");
     assert!(d.contains("super::no_iommu_stop::hold(needs);"));
     assert!(d.find("[IOMMU] posture=").unwrap() < d.find("hold(needs)").unwrap());
     assert!(d.contains("refusing_boot(hardened, air_gapped) || AGENTPROOF"), "never taken first");
