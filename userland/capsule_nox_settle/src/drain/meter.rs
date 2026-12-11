@@ -20,7 +20,7 @@
 
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into, mk_time_millis};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into, mk_time_millis};
 use nonos_payment_proto::{reply_body, request, Drain, DrainRequest, DrainSign, ReplyError};
 use nonos_payment_proto::{VoucherRecord, DRAIN_ROWS_MAX, HDR_LEN, OP_DRAIN, SERVICE};
 use nonos_payment_proto::{STATUS_LEN, VOUCHER_RECORD_LEN};
@@ -39,8 +39,7 @@ fn call(body: &[u8], max: usize) -> Result<Vec<u8>, i32> {
     let id = u32::try_from(mk_time_millis() & i64::from(u32::MAX)).unwrap_or(0);
     let tx = request(OP_DRAIN, id, body).ok_or(EINVAL)?;
     let mut rx = alloc::vec![0u8; (HDR_LEN + STATUS_LEN).checked_add(max).ok_or(EINVAL)?];
-    let (out, cap) = (rx.as_mut_ptr(), rx.len());
-    let n = mk_ipc_call_timeout(port as u64, tx.as_ptr(), tx.len(), out, cap, TIMEOUT_MS);
+    let n = ipc_call(port as u64, &tx, &mut rx[..], TIMEOUT_MS);
     if n <= 0 {
         return Err(EAGAIN);
     }
