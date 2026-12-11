@@ -45,6 +45,7 @@ pub fn check(
         _ => return Err(R::KeyKind),
     };
     let product = endorse(&cert, kind, policy.products)?;
+    super::revoke::not_revoked(policy, product, kind, &cert)?;
     let Key::P384(q) = cert.key else { return Err(R::KeyType) };
     let digest: [u8; 48] = Sha384::digest(&rep.bytes[..SIGNED_LEN]).into();
     if !verify_p384(q, &digest, &rep.r, &rep.s) {

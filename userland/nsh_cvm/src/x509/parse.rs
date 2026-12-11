@@ -45,7 +45,7 @@ pub fn parse(der: &[u8]) -> Option<Cert<'_>> {
     if version != [2] {
         return None;
     }
-    t.body(INTEGER)?;
+    let serial = t.body(INTEGER)?;
     if t.take(SEQUENCE)?.whole != alg {
         return None;
     }
@@ -62,5 +62,5 @@ pub fn parse(der: &[u8]) -> Option<Cert<'_>> {
     if !t.is_empty() {
         return None;
     }
-    Some(Cert { tbs: tbs.whole, alg, sig, issuer, subject, key, ext })
+    Some(Cert { tbs: tbs.whole, serial, alg, sig, issuer, subject, key, ext })
 }

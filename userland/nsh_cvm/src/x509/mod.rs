@@ -18,11 +18,14 @@
 //! algorithm, RSA and P-384 subject keys, and the vendor extensions. A
 //! certificate in any other shape is refused, never read around.
 
+mod crl;
 mod ext;
 mod key;
 mod parse;
 mod sig;
+pub mod time;
 
+pub use crl::{parse_crl, Crl, MAX_CRL};
 pub use ext::Extensions;
 pub use key::Key;
 pub use parse::parse;
@@ -62,6 +65,8 @@ pub const ECDSA_SHA256: [u8; 12] =
 pub struct Cert<'a> {
     /// The TBSCertificate whole: what the issuer signed.
     pub tbs: &'a [u8],
+    /// The serialNumber INTEGER content, as a revocation list names it.
+    pub serial: &'a [u8],
     /// The AlgorithmIdentifier whole, the same inside and outside the TBS.
     pub alg: &'a [u8],
     /// The signature bits.

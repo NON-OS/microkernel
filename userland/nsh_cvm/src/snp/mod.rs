@@ -25,8 +25,10 @@ mod policy;
 mod product;
 mod refusal;
 pub mod report;
+mod revoke;
 
 pub use check::check;
 pub use policy::{ct_eq, KeyKind, SnpPolicy, SnpVerdict};
 pub use product::{Product, Tcb, PRODUCTS};
 pub use refusal::SnpRefusal;
+pub use revoke::judge as revocation;

@@ -26,6 +26,20 @@ pub const MILAN_B_VCEK: &[u8] = include_bytes!("../vectors/snp/milan-b.vcek.der"
 pub const OTHER_CHIP_VCEK: &[u8] = include_bytes!("../vectors/snp/milan-other-chip.vcek.der");
 pub const TURIN_VCEK: &[u8] = include_bytes!("../vectors/snp/turin.vcek.der");
 
+/// The AMD revocation lists of each generation, as the Key Distribution
+/// Service served them (vectors/snp/SOURCES.md).
+pub const CRLS: [&[u8]; 3] = [
+    include_bytes!("../vectors/snp/crl/milan.crl"),
+    include_bytes!("../vectors/snp/crl/genoa.crl"),
+    include_bytes!("../vectors/snp/crl/turin.crl"),
+];
+
+/// 2026-12-09 00:00:00 UTC, inside every list: from 2026-11-24 to
+/// 2027-01-09 01:00:00 UTC.
+pub const NOW: u64 = 1_796_774_400;
+/// 2027-01-09 01:00:00 UTC, the nextUpdate of every list.
+pub const NEXT_UPDATE: u64 = 1_799_456_400;
+
 /// Every generation, each at the lowest TCB.
 pub const ALL: [(Product, Tcb); 3] = [
     (Product::Milan, Tcb { fmc: 0, boot_loader: 0, tee: 0, snp: 0, microcode: 0 }),
@@ -50,5 +64,5 @@ pub fn policy_for<'a>(
     measurements: &'a [[u8; 48]],
     products: &'a [(Product, Tcb)],
 ) -> SnpPolicy<'a> {
-    SnpPolicy { products, measurements, vmpl: 0, min_guest_svn: 0 }
+    SnpPolicy { products, measurements, vmpl: 0, min_guest_svn: 0, crls: &CRLS, now: NOW }
 }
