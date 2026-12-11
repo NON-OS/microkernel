@@ -358,6 +358,8 @@ pub mod mark {
 /// resolves.
 #[path = "."]
 pub mod library {
+    #[path = "../../capsule_audio_player/src/library/cover_plan.rs"]
+    pub mod cover_plan;
     #[path = "../../capsule_audio_player/src/library/handed.rs"]
     pub mod handed;
     #[path = "../../capsule_audio_player/src/library/order.rs"]
@@ -383,6 +385,8 @@ pub mod transport {
     pub mod pump;
 }
 
+#[cfg(test)]
+mod audio_cover_tests;
 #[cfg(test)]
 mod audio_format_tests;
 #[cfg(test)]

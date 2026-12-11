@@ -16,6 +16,7 @@
 
 mod catalog;
 pub mod cover_art;
+pub mod cover_plan;
 mod handed;
 mod order;
 mod playable;

@@ -21,21 +21,19 @@
 extern crate alloc;
 
 use alloc::vec;
+use alloc::vec::Vec;
 
 use nonos_app_skeleton::clients::vfs::VfsStream;
 use nonos_toolkit::image::jpeg::coef::{cost, decode_scaled};
 use nonos_toolkit::image::png::decoder::decode_png_argb8888;
 use nonos_toolkit::image::png::png_dimensions;
 
+use super::cover_plan::{plan, MAX_COEF, TARGET};
 use super::tags::{read_tags, CoverKind};
 use crate::ui::art::picture::Picture;
 
 /// The longest tag read for its cover. Album art is usually 50 to 500 KB.
 const MAX_TAG: u32 = 2 * 1024 * 1024;
-/// The side a cover is decoded to at least: the largest the window draws.
-const TARGET: u32 = 320;
-/// Coefficient storage one JPEG decode may hold.
-const MAX_COEF: usize = 8 * 1024 * 1024;
 /// The largest PNG decoded whole before it is shrunk.
 const MAX_PNG_PIXELS: u64 = 2048 * 2048;
 
@@ -64,19 +62,11 @@ pub fn decode(kind: CoverKind, bytes: &[u8]) -> Option<Picture> {
 
 fn jpeg(bytes: &[u8]) -> Option<Picture> {
     let c = cost(bytes).ok()?;
-    // Read only as many coefficients as a 1/2, 1/4 or 1/8 decode needs
-    // while that still covers the target.
-    let mut shift = 0u32;
-    while shift < 3 && (c.w >> (shift + 1)) >= TARGET && (c.h >> (shift + 1)) >= TARGET {
-        shift += 1;
-    }
-    while shift < 3 && c.coef[shift as usize] > MAX_COEF {
-        shift += 1;
-    }
-    let k = 8 >> shift;
-    let w = (c.w * k).div_ceil(8) as usize;
-    let h = (c.h * k).div_ceil(8) as usize;
-    let mut px = vec![0u32; w.checked_mul(h)?];
+    let p = plan(c.w, c.h, &c.coef)?;
+    let (w, h, shift) = (p.w, p.h, p.shift);
+    let mut px = Vec::new();
+    px.try_reserve_exact(w * h).ok()?;
+    px.resize(w * h, 0u32);
     let (ow, oh) = decode_scaled(bytes, shift, MAX_COEF, &mut |y, row| {
         if let Some(out) = px.get_mut(y * w..y * w + row.len().min(w)) {
             out.copy_from_slice(&row[..out.len()]);
