@@ -52,17 +52,44 @@ fn a_field_that_is_not_a_uuid_or_a_plain_word_is_refused() {
 /// A recoveryOS of stand-ins in `dir`: diskutil answers `info` for the two
 /// UUIDs with the given groups and names, mounted under `dir`; every
 /// bputil -nc and kmutil call is written to `dir/calls`.
-fn stand_ins(dir: &Path, sys: (&str, &str, &str), data: (&str, &str, &str)) {
+/// How the stand-in diskutil shows the system volume.
+#[derive(Clone, Copy)]
+enum Show {
+    Mounted,
+    Unmounted,
+    /// Mounted, but at a path that is not a directory: a snapshot mount
+    /// recoveryOS left elsewhere.
+    Elsewhere,
+    /// Its Volume Name line twice.
+    DoubledLabel,
+    /// Mounted, then elsewhere once bputil -nc has run.
+    Moves,
+}
+
+fn stand_ins(dir: &Path, sys: (&str, &str, &str), data: (&str, &str, &str), show: Show) {
     let bin = dir.join("bin");
     std::fs::create_dir_all(&bin).unwrap();
     std::fs::create_dir_all(dir.join("data/nonos-install")).unwrap();
+    std::fs::create_dir_all(dir.join("sys")).unwrap();
+    std::fs::create_dir_all(dir.join("moved")).unwrap();
     std::fs::write(dir.join("data/nonos-install/boot.bin"), b"stage").unwrap();
     let d = dir.display();
-    let info = |(u, g, n): (&str, &str, &str), m: &str| {
-        format!("  {u}) printf '   Volume Name:   {n}\\n   APFS Volume Group:   {g}\\n   Mount Point:   {d}/{m}\\n   Locked:   No\\n' ;;\n")
+    let info = |(u, g, n): (&str, &str, &str), m: &str, show: Show| {
+        let (mounted, point, extra) = match show {
+            Show::Mounted => ("Yes", format!("{d}/{m}"), String::new()),
+            Show::Unmounted => ("No", String::new(), String::new()),
+            Show::Elsewhere => ("Yes", format!("{d}/snapshot-mount"), String::new()),
+            Show::DoubledLabel => ("Yes", format!("{d}/{m}"), format!("   Volume Name:   {n}\\n")),
+            Show::Moves => (
+                "Yes",
+                format!("$([ -f {d}/calls ] && echo {d}/moved || echo {d}/{m})"),
+                String::new(),
+            ),
+        };
+        format!("  {u}) printf '   Volume Name:   {n}\\n{extra}   APFS Volume Group:   {g}\\n   Mounted:   {mounted}\\n   Mount Point:   %s\\n   Locked:   No\\n' \"{point}\" ;;\n")
     };
     let tools = [
-        ("diskutil", format!("case \"$1\" in info) case \"$2\" in\n{}{}  *) exit 1 ;; esac ;; *) exit 0 ;; esac\n", info(sys, "sys"), info(data, "data"))),
+        ("diskutil", format!("case \"$1\" in info) case \"$2\" in\n{}{}  *) exit 1 ;; esac ;; *) exit 0 ;; esac\n", info(sys, "sys", show), info(data, "data", Show::Mounted))),
         ("bputil", format!("case \"$1\" in -d) printf 'Paired: Paired\\nOS environment: one true recoveryOS\\n' ;; *) echo \"bputil $*\" >>{d}/calls ;; esac\n")),
         ("shasum", format!("echo \"{SHA}  $3\"\n")),
         ("kmutil", format!("echo \"kmutil $*\" >>{d}/calls\n")),
@@ -74,10 +101,24 @@ fn stand_ins(dir: &Path, sys: (&str, &str, &str), data: (&str, &str, &str)) {
     }
 }
 
+static RUNS: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 fn run(sys: (&str, &str, &str), data: (&str, &str, &str), tag: &str) -> (bool, String) {
+    run_shown(sys, data, tag, Show::Mounted)
+}
+
+fn run_shown(
+    sys: (&str, &str, &str),
+    data: (&str, &str, &str),
+    tag: &str,
+    show: Show,
+) -> (bool, String) {
+    // One at a time: a stand-in written while another test forks can be
+    // held open by that child, and exec then fails with ETXTBSY.
+    let _one = RUNS.lock().unwrap_or_else(|e| e.into_inner());
     let dir: PathBuf = std::env::temp_dir().join(format!("nonos-rec-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
-    stand_ins(&dir, sys, data);
+    stand_ins(&dir, sys, data, show);
     let s = script(&target(NONOS_GROUP, sys.0, data.0), "test").unwrap();
     let path = std::env::var("PATH").unwrap_or_default();
     let ok = std::process::Command::new("sh")
@@ -129,4 +170,26 @@ fn the_script_is_valid_sh() {
     let ok =
         std::process::Command::new("sh").arg("-n").arg("-c").arg(s).status().unwrap().success();
     assert!(ok, "sh -n refused the script");
+}
+
+#[test]
+fn an_unmounted_misplaced_or_doubly_labelled_system_volume_stops_before_either_command() {
+    let (sys, data) = (uuid_of("disk3s8"), uuid_of("disk3s7"));
+    let nonos = (sys.as_str(), NONOS_GROUP, "NONOS");
+    let nonos_data = (data.as_str(), NONOS_GROUP, "NONOS - Data");
+    for (i, show) in [Show::Unmounted, Show::Elsewhere, Show::DoubledLabel].into_iter().enumerate()
+    {
+        let (ok, calls) = run_shown(nonos, nonos_data, &format!("show{i}"), show);
+        assert!(!ok && calls.is_empty(), "case {i}: {calls}");
+    }
+}
+
+#[test]
+fn a_system_volume_that_moves_after_bputil_is_never_given_to_kmutil() {
+    let (sys, data) = (uuid_of("disk3s8"), uuid_of("disk3s7"));
+    let nonos = (sys.as_str(), NONOS_GROUP, "NONOS");
+    let nonos_data = (data.as_str(), NONOS_GROUP, "NONOS - Data");
+    let (ok, calls) = run_shown(nonos, nonos_data, "moves", Show::Moves);
+    assert!(!ok, "{calls}");
+    assert_eq!(calls.lines().collect::<Vec<_>>(), [format!("bputil -nc -v {NONOS_GROUP}")]);
 }

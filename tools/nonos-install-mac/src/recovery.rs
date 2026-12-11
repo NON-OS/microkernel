@@ -95,7 +95,9 @@ diskutil mount "$DATA_UUID" >/dev/null 2>&1 || true
 diskutil mount "$SYSTEM_UUID" >/dev/null 2>&1 || true
 DATA="$(field "$DATA_UUID" 'Mount Point')"
 SYSTEM="$(field "$SYSTEM_UUID" 'Mount Point')"
-[ -n "$DATA" ] && [ -n "$SYSTEM" ] || {{ say "the NONOS volumes did not mount"; exit 1; }}
+mounted() {{ [ "$(field "$1" 'Mounted')" = "Yes" ] && [ -n "$2" ] && [ -d "$2" ]; }}
+mounted "$DATA_UUID" "$DATA" || {{ say "the NONOS data volume is not mounted ('$DATA')"; exit 1; }}
+mounted "$SYSTEM_UUID" "$SYSTEM" || {{ say "the NONOS system volume is not mounted ('$SYSTEM'): nothing changed"; exit 1; }}
 OBJECT="$DATA/{dir}/boot.bin"
 GOT="$(shasum -a 256 "$OBJECT" | cut -d' ' -f1)"
 [ "$GOT" = "$SHA256" ] || {{ say "boot.bin is not the one the installer verified ($GOT)"; exit 1; }}
@@ -104,6 +106,7 @@ say "boot.bin $SHA256 as verified"
 say "lowering NONOS's boot policy: bputil -nc -v $VGID (macOS credentials)"
 bputil -nc -v "$VGID"
 ours "$SYSTEM_UUID" "NONOS"
+[ "$(field "$SYSTEM_UUID" 'Mount Point')" = "$SYSTEM" ] && [ -d "$SYSTEM" ] || {{ say "the NONOS system volume moved from $SYSTEM: stopping before kmutil"; exit 1; }}
 say "registering the first stage: kmutil configure-boot -v $SYSTEM"
 kmutil configure-boot -c "$OBJECT" --raw --entry-point {entry} --lowest-virtual-address {low} -v "$SYSTEM"
 cp "$LOG" "$DATA/{dir}/recovery.log" 2>/dev/null || true
