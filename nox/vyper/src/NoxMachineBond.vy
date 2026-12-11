@@ -286,6 +286,19 @@ def freeBond(machineId: bytes32) -> uint256:
 
 @external
 @view
+def machineIdOf(ekHash: bytes32) -> bytes32:
+    """
+    @notice Returns the id the endorsement key hash `ekHash` registers under
+            now: it changes each time a TPM jury finds a key registered
+            under it not genuine (review B10).
+    @param ekHash The endorsement key hash.
+    @return The machine id.
+    """
+    return bond_admit._machine_id(ekHash)
+
+
+@external
+@view
 def ownerOf(machineId: bytes32) -> address:
     """
     @notice Returns the owner of the bond of a machine.

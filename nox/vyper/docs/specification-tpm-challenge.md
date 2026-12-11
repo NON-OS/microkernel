@@ -8,7 +8,9 @@ and the deployment order, are in [`specification.md`](specification.md).
 Purpose: machines join `NoxMachineBond` with no list and no founders; this
 contract checks them after. Anyone may pay a fee to have a jury of bonded
 machines decide whether a machine runs in a genuine TPM, and a machine
-found not genuine, or silent, is slashed out.
+found not genuine, or silent, is slashed out. Its endorsement key may
+then register again under a fresh id (`specification-bond.md`), so a
+fake that took the key of a real TPM first does not shut that TPM out.
 
 State: the open challenge per machine (challenger, fee, jury), the number
 of challenges per machine, the machine of each open jury, `held`,
@@ -29,6 +31,15 @@ the one the machine id was derived from, and that the machine answers
 attestation key the bond holds, so that key lives in that TPM
 (`userland/nsh_ek`). A contract cannot make the challenge itself: every
 value it computes is public, so the answer would be.
+
+The answer window is the commit window of the jury, 172,800 seconds from
+the draw. A juror keeps sending its credential to the machine at the
+endpoint its operator publishes, with retries, through that window, and
+votes not genuine only on a wrong answer, a certificate that does not
+chain, or no answer by the end of it. An appeal seats five more jurors
+for another full window. Staying reachable is the duty of a bonded
+machine: one down for more than two days when drawn loses its bond, and
+its key may register again under a fresh id.
 
 Verdict: bit 0 (`GENUINE`) set clears the machine; clear slashes it with
 `slashFor`, half its bond to the challenger and half to the bonded

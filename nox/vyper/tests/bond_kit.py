@@ -123,7 +123,8 @@ class Kit:
         self.ops = [keys.PrivateKey(keccak(b"op%d" % i)) for i in range(n)]
 
     def mid(self, i):
-        return keccak(encode(["bytes32", "bytes32"], [TAG["machine"], self.eks[i]]))
+        """The id key i registers under now (review B10)."""
+        return self.b.machineIdOf(self.eks[i])
 
     def image_of(self, digest):
         """The image id of the test quote layout with PCR digest `digest`."""

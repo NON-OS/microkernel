@@ -141,7 +141,7 @@ pinned quote check. Tests:
 `test_the_bond_takes_only_the_pinned_quote_check`,
 `test_a_machine_registers_and_every_refusal_holds`.
 
-### B10 (Medium) A fake can take the machine id of a real TPM for good
+### B10 (Medium, fixed) A fake could take the machine id of a real TPM for good
 
 The machine id is the hash of `ekHash`, and `ekHash` is a field of the
 registration that nothing on chain ties to the attestation key. With no
@@ -156,14 +156,20 @@ the minimum bond, and half of it comes back if the attacker is the
 challenger of its own fake. An endorsement key hash is not secret once a
 machine has tried to register. No test covers it.
 
-Recommended: a not-genuine TPM verdict frees the machine id for a later
-registration (back to UNREGISTERED once the bond is taken), or the
-registration proves the endorsement key on chain. Either needs a
-contract change.
+Fixed: a `slashFor` from the TPM challenge counts a not-genuine verdict
+against the endorsement key hash, and the key then registers under
+`keccak256(abi_encode(MACHINE_TAG, ekHash, n))` (`bond_admit._machine_id`,
+`machineIdOf`). The fake id stays SLASHED, so nothing recorded under it
+comes back. One key still holds one live id. Every other slash keeps the
+id closed, as B5 requires. Each round costs a griefer half the minimum
+bond and a jury fee, and the real owner may be the challenger who takes
+the other half. Tests: `test_a_fake_found_not_genuine_frees_the_key_for_its_tpm`,
+`test_any_other_slash_keeps_the_id_closed`,
+`test_the_first_id_is_the_hash_of_the_key_hash_alone`.
 
 ## Open
 
-- B10 needs a contract change and an owner decision before deployment.
+- None in this review that needs a contract change.
 
 ## Residual assumptions
 

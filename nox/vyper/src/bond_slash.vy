@@ -228,11 +228,18 @@ def slashFor(machineId: bytes32, prover: address) -> uint256:
     @param machineId The machine slashed.
     @param prover The account credited with half the bond.
     @return The bond slashed.
-    @dev Reverts if the caller is not the settlement or the registry, if the
+    @dev From the TPM challenge, the endorsement key of the machine then
+         registers under a new id. Reverts if the caller is not the
+         settlement, the registry or the TPM challenge, if the
          machine is unknown or neither active nor exiting, or if `prover` is
          the zero address.
     """
     assert bond_state._slasher(msg.sender), "not slasher"
+    if bond_state._tpm_verdict(msg.sender):
+        # Not genuine: the key under this id was never its TPM, so the
+        # endorsement key moves on to a fresh id (review B10).
+        ek: bytes32 = bond_state.ekOf[machineId]
+        bond_state.ekGeneration[ek] += 1
     return self._slash(machineId, 3, prover)
 
 

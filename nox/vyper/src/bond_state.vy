@@ -92,6 +92,10 @@ capCeiling: public(immutable(uint256))
 totalBonded: public(uint256)
 slots: public(uint32)
 machines: HashMap[bytes32, Machine]
+# The endorsement key hash each machine id was derived from, and how many
+# times a TPM jury found the key registered under it not genuine (B10).
+ekOf: HashMap[bytes32, bytes32]
+ekGeneration: HashMap[bytes32, uint256]
 machineAtSlot: public(HashMap[uint32, bytes32])
 attestedRelease: public(HashMap[bytes32, HashMap[uint32, bytes32]])
 anchorOf: public(HashMap[bytes32, HashMap[uint32, bytes32]])
@@ -162,6 +166,13 @@ def _slasher(who: address) -> bool:
     code exercises is not granted."""
     return who != empty(address) and (who == settlement or who == registry.address
                                       or who == tpmChallenge)
+
+
+@internal
+@view
+def _tpm_verdict(who: address) -> bool:
+    """A slash from `who` carries a not-genuine TPM verdict (review B10)."""
+    return who != empty(address) and who == tpmChallenge
 
 
 @internal
