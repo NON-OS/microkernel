@@ -18,7 +18,7 @@
 //! time, until one is a HID-over-SPI device on spi0 bus this driver can
 //! run.
 
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};
+use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
 
 use super::parse::parse;
 use super::pick::{choose, Choice};
@@ -59,6 +59,6 @@ fn serial(port: u64, index: u32) -> Option<Result<Serial, i32>> {
 
 fn lookup() -> Option<u64> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let r = mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port, &mut pid);
+    let r = service_lookup_into(&SERVICE, Some(&mut port), Some(&mut pid));
     (r >= 0 && port != 0 && pid != 0).then_some(port as u64)
 }

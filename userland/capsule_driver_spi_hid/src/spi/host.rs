@@ -19,7 +19,7 @@
 
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_idle_ms, mk_service_lookup};
+use nonos_libc::{mk_idle_ms, slice::service::service_lookup_into};
 
 use super::wire::{call, OP_DOORBELL, OP_OPEN, OP_TRANSFER, TRANSFER_MAX};
 
@@ -67,6 +67,6 @@ pub fn doorbell(port: u32, uid: u16, pin: u16) -> Option<bool> {
 
 fn lookup() -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let r = mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port, &mut pid);
+    let r = service_lookup_into(&SERVICE, Some(&mut port), Some(&mut pid));
     (r >= 0 && port != 0 && pid != 0).then_some(port)
 }
