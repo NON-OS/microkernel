@@ -17,6 +17,7 @@
 mod alarm;
 pub mod bcd;
 pub mod calendar;
+mod checked;
 mod checksum;
 pub mod cmos;
 pub mod constants;
@@ -33,6 +34,7 @@ mod write;
 
 pub use alarm::{disable_alarm, enable_alarm, is_alarm_enabled, set_alarm};
 pub use bcd::is_valid_bcd;
+pub use checked::read_valid_unix_timestamp;
 pub use calendar::day_of_year;
 pub use checksum::{
     calculate_checksum, read_checksum, update_checksum, verify_checksum, write_checksum,

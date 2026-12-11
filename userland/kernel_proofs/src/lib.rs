@@ -35,6 +35,8 @@ mod group_end_tests;
 #[cfg(test)]
 mod mapping_records_tests;
 #[cfg(test)]
+mod rtc_time;
+#[cfg(test)]
 mod switch_refs_tests;
 #[cfg(test)]
 mod tpm_window_tests;

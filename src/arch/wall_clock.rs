@@ -28,7 +28,7 @@
 /// Seconds since the Unix epoch, straight off the hardware.
 pub(crate) fn unix_timestamp() -> Option<u64> {
     #[cfg(target_arch = "x86_64")]
-    return Some(crate::arch::x86_64::time::rtc::read_unix_timestamp());
+    return crate::arch::x86_64::time::rtc::read_valid_unix_timestamp();
     #[cfg(target_arch = "aarch64")]
     return crate::arch::aarch64::rtc::unix_timestamp();
     #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]

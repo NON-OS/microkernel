@@ -26,7 +26,8 @@ pub fn datetime_to_unix(year: u16, month: u8, day: u8, hour: u8, minute: u8, sec
     for m in 1..month {
         days += days_in_month(year, m) as u64;
     }
-    days += (day - 1) as u64;
+    // A day of 0 is no date; saturating, it can never abort the kernel.
+    days += u64::from(day.saturating_sub(1));
     days * SECS_PER_DAY
         + (hour as u64) * SECS_PER_HOUR
         + (minute as u64) * SECS_PER_MIN
