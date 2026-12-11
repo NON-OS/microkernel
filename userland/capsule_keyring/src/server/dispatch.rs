@@ -61,6 +61,10 @@ pub fn dispatch(
         }
         return handlers::agent(agents, store, req, sender_pid);
     }
+    #[cfg(feature = "dev-publish")]
+    if crate::devkey::OPS.contains(&req.op) {
+        return crate::devkey::handle(req, sender_pid);
+    }
     if !super::key_gate::allowed(req.op, sender_pid) {
         return encode_response(req.seq, EACCES, &[]);
     }

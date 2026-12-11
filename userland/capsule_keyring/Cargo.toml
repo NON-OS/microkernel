@@ -31,6 +31,16 @@ nonos_allowance = { path = "../nonos_allowance" }
 nonos_hd = { path = "../nonos_hd" }
 # The typed-data table structs, domains and verifying contracts (D12).
 nonos_nox_config = { path = "../nonos_nox_config" }
+# The developer key (src/devkey): Ed25519, its seed derived with BLAKE3, and
+# the local listing it seals for the Agora.
+nonos_ed25519 = { path = "../nonos_ed25519", optional = true }
+nonos_dev_listing = { path = "../nonos_dev_listing", optional = true }
+nonos_devkey = { path = "../nonos_devkey" }
+blake3 = { version = "=1.8.7", default-features = false, features = ["pure"], optional = true }
+
+[features]
+# The developer key ops answer only in a development seal (Capsule.mk).
+dev-publish = ["dep:nonos_ed25519", "dep:nonos_dev_listing", "dep:blake3"]
 
 [profile.release]
 panic = "abort"

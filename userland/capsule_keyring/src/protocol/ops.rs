@@ -29,7 +29,7 @@
 use super::distinct::all_distinct;
 use super::types::*;
 
-pub const ALL: [u16; 39] = [
+pub const ALL: [u16; 41] = [
     OP_STORE,
     OP_RETRIEVE,
     OP_DELETE,
@@ -69,6 +69,8 @@ pub const ALL: [u16; 39] = [
     nonos_allowance::wire::OP_SPEND,
     nonos_allowance::wire::OP_REFUSED,
     nonos_allowance::wire::OP_REVOKE,
+    nonos_devkey::wire::OP_DEV_KEY,
+    nonos_devkey::wire::OP_DEV_PUBLISH,
 ];
 
 const _: () = assert!(all_distinct(&ALL), "two operations share a code");

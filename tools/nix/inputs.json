@@ -4325,15 +4325,27 @@
   "signed": []
  },
  "userland/capsule_keyring": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_dev/templates/rust"
+  ],
   "include": [
    ".cargo",
+   "abi/receipt_chain.toml",
+   "docs/using/build-an-app.md",
    "src/crypto/util/argon2",
    "src/crypto/util/constant_time/barriers.rs",
    "src/hardware/broker/acpi/dgon_wire.rs",
+   "src/security/local_build/rules_admit.rs",
    "userland/capsule_keyring",
    "userland/libc",
+   "userland/marketplace_abi",
    "userland/nonos_allowance",
+   "userland/nonos_dev",
+   "userland/nonos_dev/templates/rust/app.manifest",
+   "userland/nonos_dev/templates/rust/cargo-config.toml",
+   "userland/nonos_dev_listing",
+   "userland/nonos_devkey",
+   "userland/nonos_ed25519",
    "userland/nonos_gitcred",
    "userland/nonos_hash",
    "userland/nonos_hd",
@@ -4343,7 +4355,11 @@
    "userland/nonos_secp256k1",
    "userland/nonos_vault"
   ],
-  "md": [],
+  "md": [
+   "docs/using/build-an-app.md",
+   "userland/nonos_dev/templates/rust/app.manifest",
+   "userland/nonos_dev/templates/rust/cargo-config.toml"
+  ],
   "signed": []
  },
  "userland/capsule_lab_probe": {
@@ -6906,6 +6922,36 @@
    "userland/wm_proofs/src/window_table.rs"
   ],
   "md": [],
+  "signed": []
+ },
+ "userland/devkey_proofs": {
+  "exclude": [
+   "userland/nonos_dev/templates/rust"
+  ],
+  "include": [
+   ".cargo",
+   "abi/receipt_chain.toml",
+   "docs/using/build-an-app.md",
+   "src/security/local_build/rules_admit.rs",
+   "userland/capsule_keyring/Capsule.mk",
+   "userland/capsule_keyring/Cargo.toml",
+   "userland/capsule_keyring/src",
+   "userland/devkey_proofs",
+   "userland/marketplace_abi",
+   "userland/nonos_dev",
+   "userland/nonos_dev/templates/rust/app.manifest",
+   "userland/nonos_dev/templates/rust/cargo-config.toml",
+   "userland/nonos_dev_listing",
+   "userland/nonos_devkey",
+   "userland/nonos_ed25519",
+   "userland/nonos_hash",
+   "userland/nonos_nox_config"
+  ],
+  "md": [
+   "docs/using/build-an-app.md",
+   "userland/nonos_dev/templates/rust/app.manifest",
+   "userland/nonos_dev/templates/rust/cargo-config.toml"
+  ],
   "signed": []
  },
  "userland/dhcp_proofs": {
@@ -9584,6 +9630,15 @@
   ],
   "signed": []
  },
+ "userland/nonos_devkey": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "userland/nonos_devkey"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/nonos_devmodel": {
   "exclude": [],
   "include": [
@@ -11570,6 +11625,7 @@
    "userland/capsule_keyring/src/protocol",
    "userland/capsule_ramfs/src/protocol",
    "userland/nonos_allowance",
+   "userland/nonos_devkey",
    "userland/nonos_gitcred",
    "userland/nonos_lock",
    "userland/seq_wire_proofs"
