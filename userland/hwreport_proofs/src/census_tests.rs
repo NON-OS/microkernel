@@ -276,49 +276,8 @@ fn a_pass_that_never_comes_holds_the_census_until_its_wait() {
     assert!(when::say_now(look(when::WAIT_MS)));
 }
 
-#[path = "../../capsule_about/src/about/data/census.rs"]
-mod about;
-
-fn about_rows(f: &Facts) -> Vec<(String, String)> {
-    let mut text = Vec::new();
-    let c = census(f);
-    for (r, why) in c.rows.iter().zip(c.why) {
-        text.extend(line(r, why));
-        text.push(b'\n');
-    }
-    text.extend(summary(f));
-    text.push(b'\n');
-    let mut buf = [0u8; about::VALUE];
-    text.split(|b| *b == b'\n')
-        .filter_map(|l| {
-            let (label, n) = about::row(l, &mut buf)?;
-            Some((String::from_utf8_lossy(label).into(), String::from_utf8_lossy(&buf[..n]).into()))
-        })
-        .collect()
-}
-
-/// The Devices card of About, from the lines of the kernel: one row a class and
-/// the verdict, a missing one with its reason, a held one as present.
-#[test]
-fn about_shows_each_class_and_why_from_the_kernels_lines() {
-    let green = about_rows(&laptop());
-    assert_eq!(green.len(), about::ROWS);
-    assert_eq!(green[0], ("Battery".into(), "Up".into()));
-    assert_eq!(
-        green[3],
-        (
-            "Thermal zones".into(),
-            "Present, not read: zones declared; their temperatures are the ACPI capsule's own"
-                .into()
-        )
-    );
-    assert_eq!(green[11], ("Census".into(), "Every device up".into()));
-    let red = about_rows(&Facts { battery: Battery::Unread, ..laptop() });
-    assert_eq!(red[0], ("Battery".into(), "Missing: present, its charge not read".into()));
-    assert_eq!(red[11], ("Census".into(), "1 device missing".into()));
-    let vm = about_rows(&vm());
-    assert_eq!(vm[0], ("Battery".into(), "None".into()));
-}
+#[path = "census_about_tests.rs"]
+mod about_tests;
 
 /// MkBootCensus hands back whole lines only: a buffer too small for all of
 /// them takes those that fit, never half of one.
