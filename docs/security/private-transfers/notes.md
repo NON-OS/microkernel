@@ -15,10 +15,14 @@ nullifiers and roots as 32-byte words.
 viewing key is `nk` together with that key pair; the outgoing key derives
 from `nk`, so a viewing key also finds every change note.
 
-**Note.** `(v, a, pk, rho)`: value `v` in units, asset `a` (0 for ETH,
+**Note.** `(v, a, pk, rho)`: value `v` in units, asset `a` (zero for ETH,
 otherwise the token address), holder tag, random blinding `rho`.
-`cm = H_cm(v, a, pk, rho)`, written on chain as 32 bytes in canonical
-encoding.
+`cm = H_cm(pk, v, a, rho)`, the address as five 32-bit limbs, low first,
+written on chain as 32 bytes in canonical encoding. Every hash is a tagged
+Poseidon2 sponge, lane 6 the tag and lane 7 the input length, exactly as
+NON-OS/STARKs' transfer AIR computes it; the wallet hashes
+(`tests/shield_notes.py`) are held to its vectors
+(`tests/vectors/shield`).
 
 **Values.** Every value, fee, tip and public amount is range-checked below
 2^61 in the AIR and the pool. The longest side of any balance equation has
@@ -35,8 +39,8 @@ the supply of v2 is fixed at deployment, and its constructor refuses a supply of
 So the whole supply is below 2^61 units, and one note can hold all of it.
 
 **Nullifier.** `nf = H_nf(nk, cm, position)`, the leaf position included.
-The nullifier of a dummy input is `H_nf_dummy(seed)` under its own tag, so it can
-never equal those of a real note.
+The nullifier of a dummy input is `H_nf_dummy(seed, 0, 0, 0, 0, 0)`, nf shape
+under its own tag, so it can never equal those of a real note.
 Two notes with equal commitments at different positions have different
 nullifiers, so a sender who repeats a commitment cannot make the second
 unspendable. Each leaf has exactly one nullifier, which only the holder of
@@ -49,7 +53,7 @@ of the [specification](spec.md):
 
 - 2 inputs. Each is either a note with a valid Poseidon2 path to `R_mem`, a
   holder tag matching `nk`, and its nullifier as computed; or a dummy of
-  value 0 whose nullifier is `H_nf_dummy(seed)`.
+  value 0 whose nullifier is `H_nf_dummy(seed, 0^5)`.
 - 3 outputs with their commitments: a payment output and two change
   outputs.
 - Inserting the subtree `[cm0, cm1, cm2, 0]` at position `n` takes the tree

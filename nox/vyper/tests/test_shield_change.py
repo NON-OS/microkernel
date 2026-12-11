@@ -84,10 +84,10 @@ def test_the_recipient_learns_nothing_new_about_the_change():
     for o in (ch.ovk(b_nk), ch._hkdf(pos.to_word(b_pk), b"", b"NONOS shield ovk v1", 32), bytes(32)):
         assert ch.open_seal(ch.seal_key(o, sr.encode(rec)[: sr.HEADER]), seal) is None
         rho1, _ = ch.blindings(o, rec["nf0"], rec["nf1"], rec["cm0"])
-        assert all(ch.commit(a_pk, v, 0, rho1) != rec["cm1"] for v in range(200))
+        assert all(ch.commit(a_pk, v, bytes(20), rho1) != rec["cm1"] for v in range(200))
     assert ch.open_seal(key_of(alice, sr.encode(rec)), seal) == [500, 37, 2]
     rho1, _ = ch.blindings(ch.ovk(a_nk), rec["nf0"], rec["nf1"], rec["cm0"])
-    assert [v for v in range(200) if ch.commit(a_pk, v, 0, rho1) == rec["cm1"]] == [37]
+    assert [v for v in range(200) if ch.commit(a_pk, v, bytes(20), rho1) == rec["cm1"]] == [37]
     assert ch.scan(bob, [sr.encode(rec)]) == []
 
 

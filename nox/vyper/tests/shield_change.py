@@ -15,8 +15,7 @@ change notes whose secrets the sender derives instead of sealing them
 The header binds every output through cm0, cm1 and cm2, so a seal key can
 repeat only with the same outputs, that is, the same plaintext.
 
-The note hashes are NON-OS/STARKs' (ref/shield.py): the holder tag first in
-the commitment, the asset one element (0 for ETH, 1 for the pool token)."""
+The note hashes are those of shield_notes.py."""
 
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
@@ -25,33 +24,11 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 import shield_poseidon as pos
 import shield_record as sr
+from shield_notes import commit, keys, nullifier
 
-CM, NF, NF_DUMMY, NK, PK = 1, 2, 3, 4, 5
 P = pos.P
 SEAL = 48
 NONCE = bytes(12)
-
-
-def sponge(tag, x):
-    """Lane 6 the tag, lane 7 the input length; chunks of four into lanes 0..3."""
-    s = [0] * 6 + [tag, len(x)]
-    for i in range(0, len(x), 4):
-        chunk = list(x[i : i + 4]) + [0] * (4 - len(x[i : i + 4]))
-        s = pos.permute(chunk + s[4:])
-    return s[:4]
-
-
-def keys(sk):
-    nk = sponge(NK, sk)
-    return nk, sponge(PK, nk)
-
-
-def commit(pk, v, asset_id, rho):
-    return pos.to_word(sponge(CM, list(pk) + [v, asset_id] + list(rho)))
-
-
-def nullifier(nk, cm, position):
-    return pos.to_word(sponge(NF, list(nk) + pos.from_word(cm) + [position]))
 
 
 def _hkdf(ikm, salt, info, n):
@@ -87,17 +64,13 @@ def open_seal(key, blob):
     return None if body[24:] != bytes(8) else [int.from_bytes(body[8 * i : 8 * i + 8], "big") for i in range(3)]
 
 
-def asset_id(asset):
-    return 0 if asset == bytes(20) else 1
-
-
 def outputs(nk, pk, pk_to, nf0, nf1, values, asset, rho0):
     """The three commitments of a transfer: the payment of values[0] to pk_to with
     the blinding rho0 of the recipient, change values[1] in the transfer asset
     and values[2] in ETH back to the sender."""
-    cm0 = commit(pk_to, values[0], asset_id(asset), rho0)
+    cm0 = commit(pk_to, values[0], asset, rho0)
     rho1, rho2 = blindings(ovk(nk), nf0, nf1, cm0)
-    return cm0, commit(pk, values[1], asset_id(asset), rho1), commit(pk, values[2], 0, rho2)
+    return cm0, commit(pk, values[1], asset, rho1), commit(pk, values[2], bytes(20), rho2)
 
 
 def sealed(nk, header, values):
@@ -117,8 +90,8 @@ def scan(sk, records):
         if values is None:
             continue
         rho1, rho2 = blindings(o, rec["nf0"], rec["nf1"], rec["cm0"])
-        a, n = asset_id(rec["asset"]), rec["insert_index"]
-        notes = [(rec["cm1"], values[1], a, rho1, 4 * n + 1), (rec["cm2"], values[2], 0, rho2, 4 * n + 2)]
+        a, n = rec["asset"], rec["insert_index"]
+        notes = [(rec["cm1"], values[1], a, rho1, 4 * n + 1), (rec["cm2"], values[2], bytes(20), rho2, 4 * n + 2)]
         for cm, v, aid, rho, position in notes:
             if commit(pk, v, aid, rho) != cm:
                 raise ValueError("a seal under this key whose change does not match its commitment")

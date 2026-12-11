@@ -34,6 +34,7 @@ Run from `nox/vyper` with the pinned tools (`tests/requirements.txt`):
 | `pytest tests/test_shield_pool.py` | every path and refusal, the ring window at 8,191 and 8,192, races, credits |
 | `pytest tests/test_shield_record.py` | the record and words against the model, pinned vectors, refusals, the parser fuzzed |
 | `pytest tests/test_shield_conservation.py` | money conserved over random sequences (`SHIELD_EXAMPLES` raises the count) |
+| `pytest tests/test_shield_notes.py` | the wallet note hashes against NON-OS/STARKs' vectors |
 | `pytest tests/test_shield_change.py` | a sender recovers its change from records alone; the recipient learns nothing new; a seal key repeats only with its plaintext |
 | `pytest tests/test_shield_gas.py -s` | E in total and by part, whole transactions |
 | `NOX_ANVIL=<anvil> pytest tests/test_shield_fork.py -s` | end to end on a local node; the tree and the change of the sender rebuilt from calldata alone |
