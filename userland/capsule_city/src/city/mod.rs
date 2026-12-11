@@ -16,6 +16,7 @@
 //! The city capsule: the window, its clock, its look at the machine, its
 //! modes and the display drawn over the city.
 
+mod act;
 mod app;
 mod clock;
 mod command;
@@ -23,5 +24,9 @@ mod hud;
 mod look;
 mod manifest;
 mod mode;
+mod paint;
+mod recordings;
+mod store;
+mod timeline;
 
 pub use app::CityApp;

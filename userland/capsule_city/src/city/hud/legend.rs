@@ -34,7 +34,7 @@ pub const LINES: [(u32, &str, &str); 9] = [
 pub fn paint(fb: &mut PaintBuffer) {
     let (w, h) = (380u32, PAD * 2 + 26 + 20 * LINES.len() as u32);
     let x = MARGIN;
-    let y = fb.height.saturating_sub(h + MARGIN + 34);
+    let y = fb.height.saturating_sub(h + MARGIN + 34 + super::slider::HEIGHT + 8);
     glass(fb, x, y, w, h);
     fb.text_ttf((x + PAD) as i32, (y + PAD) as i32, "What you are seeing", INK, BODY);
     for (i, (c, name, says)) in LINES.iter().enumerate() {

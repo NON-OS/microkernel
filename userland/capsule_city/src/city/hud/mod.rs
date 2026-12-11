@@ -19,11 +19,17 @@
 mod agents;
 mod legend;
 mod numbers;
+mod recordings;
+mod slider;
 mod spectate;
 mod style;
 mod top;
 
+use alloc::string::String;
+use alloc::vec::Vec;
+
 use nonos_app_skeleton::PaintBuffer;
+use nonos_city::recorder::{Bounds, Playhead};
 use nonos_city::{City, Stats};
 
 use super::mode::Mode;
@@ -33,11 +39,23 @@ pub struct Hud {
     pub mode: Mode,
     pub legend: bool,
     pub picked: usize,
+    /// The recordings listed and the one picked, while the list is open.
+    pub recordings: Option<(Vec<String>, usize)>,
+    /// The recording being replayed, by file name.
+    pub replaying: Option<String>,
+}
+
+/// What the time slider shows: the playhead, the bounds of the tape, and what
+/// is on the tape.
+pub struct Slider<'a> {
+    pub playhead: Playhead,
+    pub bounds: Bounds,
+    pub label: &'a str,
 }
 
 impl Hud {
     pub fn new() -> Hud {
-        Hud { mode: Mode::Watch, legend: false, picked: 0 }
+        Hud { mode: Mode::Watch, legend: false, picked: 0, recordings: None, replaying: None }
     }
 
     /// Moves the picked agent by `by`, kept among `agents`.
@@ -53,8 +71,9 @@ impl Default for Hud {
     }
 }
 
-pub fn paint(fb: &mut PaintBuffer, hud: &Hud, stats: &Stats, city: &City) {
+pub fn paint(fb: &mut PaintBuffer, hud: &Hud, stats: &Stats, city: &City, slider: &Slider) {
     top::paint(fb, hud.mode);
+    slider::paint(fb, slider.playhead, slider.bounds, slider.label);
     numbers::paint(fb, stats);
     match hud.mode {
         Mode::Watch => {}
@@ -64,7 +83,13 @@ pub fn paint(fb: &mut PaintBuffer, hud: &Hud, stats: &Stats, city: &City) {
     if hud.legend {
         legend::paint(fb);
     }
-    let keys = "W Watch   C Command   S Spectate   L Legend   Esc Close";
+    if let Some((names, picked)) = &hud.recordings {
+        recordings::list(fb, names, *picked);
+    }
+    if let Some(name) = &hud.replaying {
+        recordings::banner(fb, name);
+    }
+    let keys = "W Watch   C Command   S Spectate   L Legend   R Recordings   Esc Close";
     let y = fb.height.saturating_sub(MARGIN + 14) as i32;
     fb.text_ttf(MARGIN as i32, y, keys, MUTED, SMALL);
 }

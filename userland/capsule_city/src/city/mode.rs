@@ -16,9 +16,10 @@
 //! The three ways to play and the keys that move between them. Watch: one
 //! prompt, hands off, the city as it happens. Command: the owner at the
 //! town hall, choosing an agent and halting or resuming it. Spectate:
-//! walking the city of another person, read-only.
+//! walking the city of another person, read-only. In every mode the time
+//! the keys rewind of slider, play back and fork, and R lists the recordings.
 
-use nonos_app_skeleton::{KEY_DOWN, KEY_ESC, KEY_UP};
+use nonos_app_skeleton::{KEY_DOWN, KEY_END, KEY_ENTER, KEY_ESC, KEY_LEFT, KEY_RIGHT, KEY_UP};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mode {
@@ -32,12 +33,26 @@ pub enum Action {
     Nothing,
     Switch(Mode),
     Legend,
-    /// Move the agent picked in Command by this many places.
+    /// Move the pick by this many places: the recording picked while the
+    /// list is open, else the agent picked in Command.
     Pick(i32),
+    /// Open or close the list of recordings, and open the one picked.
+    Recordings,
+    Open,
     /// Halt the picked agent, or set it back to its task if halted.
     Toggle,
+    /// The time slider: seek by this many ms, play or pause, a speed up or
+    /// down, back to live, fork from the moment shown.
+    Seek(i64),
+    PlayPause,
+    Speed(bool),
+    Live,
+    Fork,
     Close,
 }
+
+/// How far a press of Left or Right moves the playhead.
+pub const SEEK_MS: i64 = 10_000;
 
 pub fn on_key(mode: Mode, code: u32) -> Action {
     let letter = char::from_u32(code).map(|c| c.to_ascii_lowercase());
@@ -47,8 +62,17 @@ pub fn on_key(mode: Mode, code: u32) -> Action {
         (_, Some('c')) => Action::Switch(Mode::Command),
         (_, Some('s')) => Action::Switch(Mode::Spectate),
         (_, Some('l')) => Action::Legend,
-        (KEY_UP, _) if mode == Mode::Command => Action::Pick(-1),
-        (KEY_DOWN, _) if mode == Mode::Command => Action::Pick(1),
+        (KEY_LEFT, _) => Action::Seek(-SEEK_MS),
+        (KEY_RIGHT, _) => Action::Seek(SEEK_MS),
+        (KEY_END, _) => Action::Live,
+        (_, Some(' ')) => Action::PlayPause,
+        (_, Some(']')) => Action::Speed(true),
+        (_, Some('[')) => Action::Speed(false),
+        (_, Some('f')) => Action::Fork,
+        (KEY_UP, _) => Action::Pick(-1),
+        (KEY_DOWN, _) => Action::Pick(1),
+        (KEY_ENTER, _) => Action::Open,
+        (_, Some('r')) => Action::Recordings,
         (_, Some('h')) if mode == Mode::Command => Action::Toggle,
         _ => Action::Nothing,
     }

@@ -3,9 +3,10 @@
 `city` is the city: the software the agents of the owner build, drawn as a city
 that grows only from the NEVL event log (`abi/event_log.md`). It opens full
 screen on the compositor. Once a second it looks at the machine and writes
-what changed into its own log. It folds that log into the city
-(`nonos_city::Follow`) and draws a frame on every 16 ms tick through
-`nonos_city::Renderer`, with the heads-up display over it.
+what changed into its own log. It folds that log onto the flight
+the tape of the recorder (`nonos_city::Tape`). On every 16 ms tick it draws, through
+`nonos_city::Renderer`, the moment the time slider stands at, with the
+heads-up display over it.
 
 ## Role
 
@@ -25,18 +26,36 @@ A `no_std` application on `nonos_app_skeleton`. `src/main.rs` calls
   - **Command**: the owner picks an agent with Up and Down, and H halts it
     or sets it back to its task. Each act is a `command` record in the log.
   - **Spectate**: cities visited over Nym, read-only.
+- `src/city/timeline.rs`: the time slider. It is live, held or playing at
+  1, 4, 16 or 64 times.
+  - Left and Right seek by 10 s; Space plays or pauses; `[` and `]` change
+    the speed; End goes back to live.
+  - F forks the live city at the moment shown. A new log begins with a
+    `fork` record naming the chain of its parent. The city goes on from there
+    at the present, and the parent is saved.
+- `src/city/store.rs`: every log is written whole to
+  `/home/.city/<id>.nevl` every half minute it has grown, and when it
+  becomes the parent of a fork, then persisted.
+- `src/city/recordings.rs`: R lists the kept logs, and Enter replays one.
+  - The forks it was cut from are opened too.
+  - Each file chain and seals are checked whole before a tape folds it.
+  - Each fork is checked against its parent.
+  - The replay has its own slider, and Esc returns to the live city.
 - `src/city/hud`: glass panels.
   - The mode chips.
   - The city in numbers (`nonos_city::Stats`).
   - The agents panel in Command.
   - The legend of what each thing is, on L.
+  - The time slider.
+  - The recordings list and the replay banner.
   - The key line.
 
 ## Capabilities
 
-`CAPSULE_REQUIRED_CAPS := 0x80001819`:
+`CAPSULE_REQUIRED_CAPS := 0x80001859`:
 - CoreExec, IPC, Memory, GraphicsDisplayQuery and GraphicsSurfaceCreate for
   the window.
+- FileSystem for the flight recorder logs under `/home/.city`.
 - AttestRead for an unredacted process table, the attestation registry
   and the log tail.
 
@@ -45,8 +64,14 @@ Endpoints: service `service:5230:app.city`, reply
 
 ## State and privacy
 
-The log is kept in memory, and so is everything the city shows. It reads
-no files and holds no FileSystem, Network or Debug bit.
+The live log is kept in memory and saved under `/home/.city`, and so are
+the logs it was forked from. A log holds:
+- the names, pids, capability words and measurements of the capsules that
+  ran;
+- the refusals of the kernel;
+- the commands of the owner.
+
+It holds no Network or Debug bit.
 
 ## Build and test
 
@@ -58,8 +83,9 @@ cargo build --release --target ../<target>.json \
     -Zbuild-std=core,alloc -Zbuild-std-features=compiler-builtins-mem
 ```
 
-`userland/city_proofs/tests/hud` mounts the modes and the display whole and
-paints them over the city on the host. `city_proofs`' benchmark measures
+`userland/city_proofs/tests/hud` mounts the modes, the display and the
+timeline whole. It paints them over the city on the host and checks
+seeking and forking against the recorder. `city_proofs`' benchmark measures
 the renderer the window draws through.
 
 ## Not enrolled yet

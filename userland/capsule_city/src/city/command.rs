@@ -23,14 +23,15 @@ use nonos_eventlog::{Command, CommandOp, Event};
 use super::app::CityApp;
 
 pub fn toggle(app: &mut CityApp) {
-    let Some(agent) = app.follow.city.agents.get(app.hud.picked) else { return };
+    let Some(agent) = app.tape.head().agents.get(app.hud.picked) else { return };
     let (op, task) = match (agent.halted, agent.task) {
         (false, task) => (CommandOp::Halt, task.unwrap_or(0)),
         (true, Some(task)) => (CommandOp::Assign, task),
         (true, None) => return,
     };
     let command = Command { op, agent: agent.id, task, arg: "" };
-    if app.log.append(app.now, &Event::Command(command)).is_ok() {
-        let _ = app.follow.catch_up(app.log.bytes());
+    let t = app.log_time();
+    if app.log.append(t, &Event::Command(command)).is_ok() {
+        let _ = app.tape.catch_up(app.log.bytes());
     }
 }

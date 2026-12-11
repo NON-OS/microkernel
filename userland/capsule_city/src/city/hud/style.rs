@@ -45,8 +45,7 @@ pub fn glass(fb: &mut PaintBuffer, x: u32, y: u32, w: u32, h: u32) {
 pub fn chip(fb: &mut PaintBuffer, x: u32, y: u32, label: &str, on: bool) -> u32 {
     let w = fb.measure_ttf(label, SMALL).max(0) as u32 + 20;
     if on {
-        fb.fill_round(x, y, w, 24, 12, 0xFF4F_D8E8);
-        fb.text_ttf(x as i32 + 10, y as i32 + 5, label, 0xFF06_1018, SMALL);
+        chip_filled(fb, x, y, label, ACCENT);
     } else {
         fb.stroke_round(x, y, w, 24, 12, 1, 0x60A0_B8FF);
         fb.text_ttf(x as i32 + 10, y as i32 + 5, label, MUTED, SMALL);
@@ -57,4 +56,12 @@ pub fn chip(fb: &mut PaintBuffer, x: u32, y: u32, label: &str, on: bool) -> u32 
 /// A dot of colour `c` before a figure, as the city draws that thing.
 pub fn dot(fb: &mut PaintBuffer, x: u32, y: u32, c: u32) {
     fb.fill_round(x, y, 8, 8, 4, c);
+}
+
+/// A filled chip in colour `c`, its label dark on it; its width.
+pub fn chip_filled(fb: &mut PaintBuffer, x: u32, y: u32, label: &str, c: u32) -> u32 {
+    let w = fb.measure_ttf(label, SMALL).max(0) as u32 + 20;
+    fb.fill_round(x, y, w, 24, 12, c);
+    fb.text_ttf(x as i32 + 10, y as i32 + 5, label, 0xFF06_1018, SMALL);
+    w
 }
