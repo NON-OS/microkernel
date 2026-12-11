@@ -1254,6 +1254,7 @@
    "src/arch/aarch64/apple/wdt.rs",
    "src/arch/aarch64/cpu/hwcap.rs",
    "src/arch/aarch64/cpu/hwcap_rules.rs",
+   "src/arch/aarch64/cpu/start_words.rs",
    "src/arch/aarch64/fpu/sme_layout.rs",
    "src/arch/aarch64/iommu/dart/geometry.rs",
    "src/arch/aarch64/iommu/dart/pte.rs",

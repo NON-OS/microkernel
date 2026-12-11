@@ -76,5 +76,7 @@ pub mod smc_sram;
 pub mod smc_types;
 #[path = "../../../../src/arch/aarch64/fpu/sme_layout.rs"]
 pub mod sme_layout;
+#[path = "../../../../src/arch/aarch64/cpu/start_words.rs"]
+pub mod start_words;
 #[path = "../../../../src/arch/aarch64/apple/wdt.rs"]
 pub mod wdt;

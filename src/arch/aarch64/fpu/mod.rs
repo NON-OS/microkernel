@@ -29,7 +29,7 @@ pub mod sme_open;
 #[cfg(feature = "nonos-proof-sme")]
 pub mod sme_proof;
 mod sme_slot;
-mod sme_switch;
+pub mod sme_switch;
 #[cfg(feature = "nonos-proof-sme")]
 mod sme_switch_proof;
 mod switch;

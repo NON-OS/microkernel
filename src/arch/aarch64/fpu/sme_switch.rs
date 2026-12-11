@@ -43,6 +43,11 @@ use crate::arch::aarch64::cpu::features::{has_feature, CpuFeature};
 /// EL0 takes SIGILL, as before this switch existed.
 pub(super) const OFFERED_TO_TASKS: bool = false;
 
+/// Whether tasks are offered SME, which their HWCAP2 then names.
+pub fn offered() -> bool {
+    OFFERED_TO_TASKS
+}
+
 static SVL: AtomicUsize = AtomicUsize::new(0);
 
 /// Open SME here; the layout, if this core grants the kept vector length.

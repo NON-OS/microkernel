@@ -1,6 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! Host tests for src/arch/aarch64/apple, mounted by #[path].
 
+extern crate alloc;
+
 pub mod apple;
 pub mod dart;
 
@@ -54,5 +56,7 @@ mod smc_probe_tests;
 mod smc_tests;
 #[cfg(test)]
 mod sme_layout_tests;
+#[cfg(test)]
+mod start_words_tests;
 #[cfg(test)]
 mod wdt_tests;

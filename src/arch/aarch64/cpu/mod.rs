@@ -27,6 +27,7 @@ mod init;
 mod irq;
 pub mod percpu;
 mod sctlr;
+pub mod start_words;
 pub mod state;
 mod wait;
 

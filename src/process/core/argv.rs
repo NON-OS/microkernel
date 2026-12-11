@@ -24,12 +24,23 @@ use alloc::vec::Vec;
 use super::argv_bound::{fits, joined_len, ARGV_BYTES_MAX};
 
 /// Sets `pid` argv to `words`, or refuses them: false when they pass the
-/// bound or the pid is gone.
+/// bound or the pid is gone. On aarch64 a native start header gets the
+/// kernel hwcap words first (cpu/start_words.rs), counted in the bound.
 pub fn set_argv(pid: u32, words: Vec<String>) -> bool {
+    #[cfg(target_arch = "aarch64")]
+    let words = with_hwcaps(words);
     if !fits(&words) {
         let n = joined_len(&words);
         crate::log_warn!("[SPAWN] argv of {n} bytes passes {ARGV_BYTES_MAX}: refused");
         return false;
     }
     crate::process::with_process(pid, |pcb| *pcb.argv.lock() = words).is_some()
+}
+
+#[cfg(target_arch = "aarch64")]
+fn with_hwcaps(mut words: Vec<String>) -> Vec<String> {
+    use crate::arch::aarch64::cpu::{hwcap, hwcap_read, start_words};
+    let offered = crate::arch::aarch64::fpu::sme_switch::offered();
+    start_words::put(&mut words, hwcap::hwcaps(&hwcap_read::read(), offered));
+    words
 }
