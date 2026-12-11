@@ -1,0 +1,5 @@
+// NONOS: a SYN to a port no one listens on is refused with a reset that
+// acknowledges it, and nothing is left behind.
+
+    0 < S 0:0(0) win 65535 <mss 1460>
+   +0 > R. 0:0(0) ack 1

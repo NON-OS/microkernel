@@ -1,0 +1,8 @@
+// NONOS: a connection the peer refuses with a reset is gone at once; the
+// stack sends nothing more for it.
+
+    0 socket(..., SOCK_STREAM, IPPROTO_TCP) = 3
+   +0 connect(3, ..., ...) = -1 EINPROGRESS (Operation now in progress)
+   +0 > S 0:0(0) <...>
+ +.01 < R. 0:0(0) ack 1 win 0
+   +1 read(3, ..., 1000) = -1 ECONNREFUSED (Connection refused)

@@ -45,4 +45,6 @@ pub mod tcp;
 #[allow(dead_code)]
 mod peer;
 #[cfg(test)]
+mod drill;
+#[cfg(test)]
 mod tests;

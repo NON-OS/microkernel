@@ -1,0 +1,24 @@
+// NONOS: a listener accepts, the peer sends data and closes, the
+// application reads it all, sees the end and closes: every segment as
+// RFC 9293 has it, with net.tcp's own options (MSS only).
+
+    0 socket(..., SOCK_STREAM, IPPROTO_TCP) = 3
+   +0 bind(3, ..., ...) = 0
+   +0 listen(3, 1) = 0
+
+   +0 < S 0:0(0) win 65535 <mss 1460>
+   +0 > S. 0:0(0) ack 1 <...>
+   +0 < . 1:1(0) ack 1 win 65535
+   +0 accept(3, ..., ...) = 4
+
+ +.01 < P. 1:101(100) ack 1 win 65535
+   +0 > . 1:1(0) ack 101
+   +0 read(4, ..., 1000) = 100
+
+ +.01 < F. 101:101(0) ack 1 win 65535
+   +0 > . 1:1(0) ack 102
+   +0 read(4, ..., 1000) = 0
+
+ +.01 close(4) = 0
+   +0 > F. 1:1(0) ack 102
+ +.01 < . 102:102(0) ack 2 win 65535
