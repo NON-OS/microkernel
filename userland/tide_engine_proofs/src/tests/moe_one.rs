@@ -51,7 +51,7 @@ fn one_rows_experts_are_each_experts_swiglu_summed() {
     let classes: [&Kernels; 2] = [&SCALAR, tide_bench::best()];
     for seed in 0..4u32 {
         let x: Vec<f32> = (0..m.cfg.n_embd)
-            .map(|i| (((i as u32 * 2654435761) ^ seed) % 1000) as f32 / 500.0 - 1.0)
+            .map(|i| (((i as u32).wrapping_mul(2654435761) ^ seed) % 1000) as f32 / 500.0 - 1.0)
             .collect();
         for pool in pools {
             for kernels in classes {
