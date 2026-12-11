@@ -41,7 +41,9 @@ fn values_and_dot() {
     }
     let x = r.floats(128, 2.0);
     let act = Act::quantize(GgmlType::Q5_0, &x);
-    let Act::Q8_0 { five: true, d: da, qs } = &act else { panic!("a Q8_0 activation for Q5_0") };
+    let Act::Q8_0 { ty: GgmlType::Q5_0, d: da, qs } = &act else {
+        panic!("a Q8_0 activation for Q5_0")
+    };
     let mut want = 0f32;
     for b in 0..4 {
         let isum: i32 =

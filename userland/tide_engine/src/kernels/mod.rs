@@ -45,6 +45,7 @@ mod class_arm;
 mod class_x86;
 mod declared;
 mod fold;
+pub(crate) mod plain;
 mod scalar;
 mod set;
 mod tiles;

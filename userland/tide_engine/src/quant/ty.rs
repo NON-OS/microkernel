@@ -20,8 +20,11 @@ pub enum GgmlType {
     F32,
     F16,
     Q8_0,
+    Q4_0,
     Q5_0,
+    Q5_1,
     Q4K,
+    Q5K,
     Q6K,
 }
 
@@ -30,9 +33,12 @@ impl GgmlType {
         Some(match v {
             0 => GgmlType::F32,
             1 => GgmlType::F16,
+            2 => GgmlType::Q4_0,
             6 => GgmlType::Q5_0,
+            7 => GgmlType::Q5_1,
             8 => GgmlType::Q8_0,
             12 => GgmlType::Q4K,
+            13 => GgmlType::Q5K,
             14 => GgmlType::Q6K,
             _ => return None,
         })
@@ -43,9 +49,12 @@ impl GgmlType {
         match self {
             GgmlType::F32 => 0,
             GgmlType::F16 => 1,
+            GgmlType::Q4_0 => 2,
             GgmlType::Q5_0 => 6,
+            GgmlType::Q5_1 => 7,
             GgmlType::Q8_0 => 8,
             GgmlType::Q4K => 12,
+            GgmlType::Q5K => 13,
             GgmlType::Q6K => 14,
         }
     }
@@ -56,8 +65,11 @@ impl GgmlType {
             GgmlType::F32 => (1, 4),
             GgmlType::F16 => (1, 2),
             GgmlType::Q8_0 => (32, 34),
+            GgmlType::Q4_0 => (32, 18),
             GgmlType::Q5_0 => (32, 22),
+            GgmlType::Q5_1 => (32, 24),
             GgmlType::Q4K => (256, 144),
+            GgmlType::Q5K => (256, 176),
             GgmlType::Q6K => (256, 210),
         }
     }
