@@ -436,7 +436,7 @@
 					<key>Locked</key>
 					<false/>
 					<key>Name</key>
-					<string>Nix Store</string>
+					<string>UserVolume</string>
 					<key>Roles</key>
 					<array/>
 				</dict>

@@ -2,7 +2,7 @@
 //! The NONOS partitions on the M5 of the owner: the container shrunk of macOS only by
 //! resizeContainer and only with a backup from today or yesterday and 60 GB
 //! left free; the boot area (and a data area when asked) added after it and
-//! recorded by GPT UUID; every volume, the decoy and the Nix store among
+//! recorded by GPT UUID; every volume, the decoy and the user volume among
 //! them, as it was; a resize diskutil refuses changes nothing; uninstall
 //! erases exactly the recorded partitions, each still of the type of NONOS, and
 //! grows macOS back to its full size.
@@ -75,7 +75,7 @@ fn partition_shrinks_macos_adds_and_records_the_areas_and_touches_no_volume() {
     );
     assert_eq!(r.boot.as_deref(), Some(mac.parts[2].uuid.as_str()));
     assert_eq!(r.data.as_deref(), Some(mac.parts[3].uuid.as_str()));
-    assert_eq!(mac.vols, vols, "every volume, the decoy and the Nix store among them, as it was");
+    assert_eq!(mac.vols, vols, "every volume, the decoy and the user volume among them, as it was");
 }
 
 #[test]

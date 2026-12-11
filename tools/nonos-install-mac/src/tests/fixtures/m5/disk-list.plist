@@ -422,7 +422,7 @@
 					<key>DiskUUID</key>
 					<string>00000000-0000-4000-8000-000000000021</string>
 					<key>MountPoint</key>
-					<string>/nix</string>
+					<string>/Volumes/UserVolume</string>
 					<key>MountedSnapshots</key>
 					<array/>
 					<key>OSInternal</key>
@@ -430,7 +430,7 @@
 					<key>Size</key>
 					<integer>994610155520</integer>
 					<key>VolumeName</key>
-					<string>Nix Store</string>
+					<string>UserVolume</string>
 					<key>VolumeUUID</key>
 					<string>00000000-0000-4000-8000-000000000021</string>
 				</dict>
@@ -503,7 +503,7 @@
 		<string>Data</string>
 		<string>VM</string>
 		<string>NONOS-DECOY</string>
-		<string>Nix Store</string>
+		<string>UserVolume</string>
 		<string>External</string>
 	</array>
 	<key>WholeDisks</key>

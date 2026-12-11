@@ -2,7 +2,7 @@
 //! The installer on the M5 of the owner, from its recorded diskutil output: the
 //! recordings read as they are; the NONOS volume goes only into macOS
 //! container; and the two group-less volumes beside macOS, one named
-//! NONOS-DECOY (its real name begins with NONOS) and the Nix store, are
+//! NONOS-DECOY (its real name begins with NONOS) and another user volume, are
 //! never selected, by prepare or by either branch of uninstall.
 
 use super::fixture::*;
@@ -13,7 +13,7 @@ use crate::flow_stage::uninstall;
 use crate::guard::Refusal;
 
 const DECOY: &str = "disk3s7";
-const NIX: &str = "disk3s8";
+const USER: &str = "disk3s8";
 
 #[test]
 fn the_recordings_read_as_they_are() {
@@ -39,7 +39,7 @@ fn the_recordings_read_as_they_are() {
 }
 
 #[test]
-fn prepare_adds_nonos_to_macos_container_and_leaves_the_decoy_and_the_nix_store() {
+fn prepare_adds_nonos_to_macos_container_and_leaves_the_decoy_and_the_user_volume() {
     let mut mac = Recorded::m5();
     let before = mac.vols.clone();
     assert_eq!(prepare(&mut mac, false, REC), Ok(()));
@@ -50,12 +50,12 @@ fn prepare_adds_nonos_to_macos_container_and_leaves_the_decoy_and_the_nix_store(
     let r = crate::record::parse(&mac.files[REC]).unwrap();
     assert_eq!(r.volume, Some(uuid_of("disk3s9")));
     for c in &mac.ran {
-        assert!(!c.contains(DECOY) && !c.contains(NIX) || c.starts_with("diskutil info"), "{c}");
+        assert!(!c.contains(DECOY) && !c.contains(USER) || c.starts_with("diskutil info"), "{c}");
     }
 }
 
 #[test]
-fn uninstall_of_the_added_volume_leaves_the_decoy_and_the_nix_store() {
+fn uninstall_of_the_added_volume_leaves_the_decoy_and_the_user_volume() {
     let mut mac = Recorded::m5();
     let before = mac.vols.clone();
     prepare(&mut mac, false, REC).unwrap();
@@ -66,7 +66,7 @@ fn uninstall_of_the_added_volume_leaves_the_decoy_and_the_nix_store() {
 }
 
 #[test]
-fn uninstall_of_the_nonos_group_leaves_the_decoy_and_the_nix_store() {
+fn uninstall_of_the_nonos_group_leaves_the_decoy_and_the_user_volume() {
     let mut mac = Recorded::m5();
     let before = mac.vols.clone();
     mac.vols.push(("disk3s9", "NONOS - Data", &["Data"], Some(NONOS_GROUP), None));
