@@ -50,6 +50,7 @@ def lapseBounty(bid: bytes32):
 def onVerdict(jid: bytes32, outcome: uint256, failed: bool, winners: DynArray[address, 5]):
     assert msg.sender == settle_disputes.jury.address, "not jury"
     d: settle_disputes.Dispute = settle_disputes.disputes[jid]
+    assert d.kind != 0, "unknown dispute"
     if d.kind != settle_disputes.SUBJECT_BOUNTY:
         settle_disputes._dispute_verdict(jid, outcome, failed, winners)
         return

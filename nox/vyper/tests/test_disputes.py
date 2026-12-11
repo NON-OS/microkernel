@@ -174,3 +174,10 @@ def test_failed_jury_voids_bounty(m):
     assert m.s.credit(poster) == reward + JURY_FEE
     assert m.s.bountyOf(bid)[3] == 3 and m.s.held() == 0
     assert m.bond.machineOf(m.ops[0].machine)[10] == 0
+
+
+def test_verdict_for_unknown_dispute_refused(m):
+    with boa.env.prank(m.jury.address), boa.reverts("unknown dispute"):
+        m.s.onVerdict(b"\x09" * 32, 1, False, [])
+    with boa.reverts("not jury"):
+        m.s.onVerdict(b"\x09" * 32, 1, False, [])
