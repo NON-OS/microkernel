@@ -60,7 +60,9 @@ pub(super) unsafe fn bring_up(cpu_id: u32) -> super::user_setup::Prepared {
         let _ = crate::arch::x86_64::cpu::init_ap(cpu_id as u16, apic_id);
     }
     checkpoint(cpu_id);
-    crate::arch::set_percpu_base(crate::smp::percpu::current().self_ptr);
+    // SAFETY: init_ap above made the per-CPU block of `cpu_id`, which lives
+    // for the whole run, and this is that CPU.
+    unsafe { crate::arch::set_percpu_base(crate::smp::percpu::current().self_ptr) };
     checkpoint(cpu_id);
 
     // SAFETY: finish asks to run once per AP from bring_up with interrupts

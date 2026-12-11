@@ -20,7 +20,7 @@
 #![feature(c_variadic)]
 #![feature(thread_local)]
 #![feature(strict_provenance_lints)]
-#![allow(unsafe_op_in_unsafe_fn)]
+#![cfg_attr(not(target_arch = "x86_64"), allow(unsafe_op_in_unsafe_fn))]
 #![allow(clippy::declare_interior_mutable_const)]
 
 // x86_64 is the production release target. Any other architecture builds only

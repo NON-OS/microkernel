@@ -47,7 +47,9 @@ impl TableHeader {
             return Err(UefiError::InvalidParameter { param: "header_size" });
         }
 
-        let header_bytes = core::slice::from_raw_parts(base, self.header_size as usize);
+        // SAFETY: `base` is valid for `header_size` readable bytes (the
+        // contract of this function), and the slice lives only for this call.
+        let header_bytes = unsafe { core::slice::from_raw_parts(base, self.header_size as usize) };
         let computed = crc::compute_table_crc(header_bytes, 16);
 
         if computed != self.crc32 {
