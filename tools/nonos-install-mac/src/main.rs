@@ -43,6 +43,8 @@ mod flow_partition;
 #[cfg(feature = "partition")]
 mod flow_unpartition;
 #[cfg(feature = "partition")]
+mod flow_unrecorded;
+#[cfg(feature = "partition")]
 mod layout;
 
 // No build that can resize macOS container, debug or release, is made

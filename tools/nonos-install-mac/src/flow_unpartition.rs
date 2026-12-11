@@ -10,8 +10,8 @@
 //! afterwards is held against the size recorded before the shrink.
 
 use crate::disks::{whole, Partition, BOOT_TYPE, DATA_TYPE};
-use crate::flow_areas::disks;
 use crate::flow::Stop;
+use crate::flow_areas::disks;
 use crate::guard::Refusal;
 use crate::mac::Mac;
 use crate::record::Record;
@@ -65,6 +65,8 @@ pub fn remove_partitions<M: Mac>(mac: &mut M, record: &mut Record) -> Result<(),
         (record.boot, record.data, record.store_size) = (None, None, None);
         return Ok(());
     };
+    let parts = disks(mac)?;
+    crate::flow_unrecorded::adopt_unrecorded(mac, &parts, &store_uuid, record);
     let recorded = [(record.boot.clone(), BOOT_TYPE), (record.data.clone(), DATA_TYPE)];
     let ours: Vec<(String, &'static str)> =
         recorded.into_iter().filter_map(|(u, k)| u.map(|u| (u, k))).collect();

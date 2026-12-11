@@ -20,4 +20,6 @@ mod root_tests;
 mod uninstall_tests;
 #[cfg(feature = "partition")]
 mod unpartition_tests;
+#[cfg(feature = "partition")]
+mod unrecorded_tests;
 mod verify_tests;
