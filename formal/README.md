@@ -112,6 +112,29 @@ These hold under either grant rule unless stated, in every reachable state.
   MkTtyQuery and CryptoRandom. Only MkAppLaunch reads the launcher question. Every ABI number
   is claimed by a table group. Only MkAttestDoc has a negated requirement.
 
+### NOX settlement (`Formal/Nox/`)
+
+The money of `nox/vyper` as one ledger state machine (`Ledger.lean`): credit,
+held funds, the work and creator pools and the token balance, under calls
+that hold, settle, refund, pay a pool share and withdraw.
+
+- `split_sum`, `team_bounds`, `creators_bounds`, `work_bounds`, `split_exact`:
+  the fee is 10% of a payment rounded down, and its parts are 50% work, 20%
+  creators and 30% team, each within one wei of the exact share (work within
+  1.8 wei, from the rounding of the other two), summing to the fee exactly.
+  `no_overflow`: the contract `uint256` arithmetic does not overflow.
+- `step_solvent`, `reachable_solvent`: for every set of distinct addresses,
+  their credit plus everything held and pooled is covered by the balance,
+  after every call from deployment.
+- `capAt_mono`, `capAt_eq`, `reachable_held_le_cap`: the cap on held funds
+  doubles every whole year up to a ceiling and never shrinks, the contract
+  overflow-free formula equals it, and held funds never exceed it.
+- `caller_irrelevant`, `team_no_power`, `withdraw_own`, `team_only_receives`,
+  `settle_pays`: parameters are fixed at deployment and no call returns new
+  ones; every call but a withdrawal has the same outcome whoever makes it; a
+  withdrawal reaches the credit of only the caller; the credit of the team only grows
+  unless it withdraws; a settlement credits the team exactly its 30%.
+
 ## What is assumed
 
 `scripts/check_axioms.sh` prints the axiom closure of each headline theorem.

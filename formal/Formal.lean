@@ -40,3 +40,4 @@ import Formal.RawNet
 import Formal.Cap.DmaConsent
 import Formal.Cap.FileRoot
 import Formal.Cap.RelocPlace
+import Formal.Nox.Privilege
