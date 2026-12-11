@@ -35,7 +35,9 @@ pub(crate) fn entries() -> Vec<Entry<'static>> {
 pub(crate) fn typed(needle: &str) -> Palette {
     let mut pal = Palette::new();
     pal.show();
-    needle.bytes().for_each(|b| pal.push(b));
+    for byte in needle.bytes() {
+        pal.push(byte);
+    }
     pal
 }
 
