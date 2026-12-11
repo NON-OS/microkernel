@@ -29,7 +29,7 @@ mod wallet;
 mod work;
 
 pub use agent::{Edit, Outcome, Role, TaskClose, TaskOpen};
-pub use engine::EngineStats;
+pub use engine::{EngineReplay, EngineStats, EngineWave};
 pub use kernel::{CapsuleExit, CapsuleStart, Refusal};
 pub use log::Fork;
 pub use machine::{BoxRun, ComputeLoad, BOX_KINDS, BOX_KIND_NAMES};

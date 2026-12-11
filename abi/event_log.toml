@@ -101,6 +101,14 @@ body = "busy_permille u16 (0..=1000), processes u32, mem_kb u64"
 number = 0x0401
 body = "load_permille u16 (0..=1000), tokens_per_s_milli u32, ctx_used u32, ctx_max u32, mem_mib u32, model text"
 
+[kinds.engine_wave]
+number = 0x0402
+body = "wave u64, sessions u32, rows u32, tokens u32"
+
+[kinds.engine_replay]
+number = 0x0403
+body = "record u8[32], cpu_class u32, kernel_set u32, tokens u32, matched flag, first_diverging u32"
+
 [kinds.build_done]
 number = 0x0501
 body = "task u32, ok flag, duration_ms u32, artifact u8[32], receipt u8[32], target text"

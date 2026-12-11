@@ -32,6 +32,7 @@
  "userland/nonos_disk_map": "",
  "userland/nonos_ed25519": "",
  "userland/nonos_eth_rpc": "",
+ "userland/nonos_eventlog": "",
  "userland/nonos_gguf": "",
  "userland/nonos_git": "",
  "userland/nonos_hash": "",

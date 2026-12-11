@@ -48,6 +48,8 @@ pub enum Kind {
     BoxRun = 0x0304,
     ComputeLoad = 0x0305,
     EngineStats = 0x0401,
+    EngineWave = 0x0402,
+    EngineReplay = 0x0403,
     BuildDone = 0x0501,
     Receipt = 0x0502,
     Wallet = 0x0601,
@@ -58,7 +60,7 @@ pub enum Kind {
     Message = 0x0802,
 }
 
-pub const KINDS: [Kind; 21] = [
+pub const KINDS: [Kind; 23] = [
     Kind::Seal,
     Kind::Fork,
     Kind::TaskOpen,
@@ -72,6 +74,8 @@ pub const KINDS: [Kind; 21] = [
     Kind::BoxRun,
     Kind::ComputeLoad,
     Kind::EngineStats,
+    Kind::EngineWave,
+    Kind::EngineReplay,
     Kind::BuildDone,
     Kind::Receipt,
     Kind::Wallet,

@@ -72,6 +72,15 @@ pub fn every_kind() -> Vec<Event<'static>> {
             mem_mib: 5100,
             model: "planner",
         }),
+        Event::EngineWave(EngineWave { wave: 7, sessions: 32, rows: 40, tokens: 32 }),
+        Event::EngineReplay(EngineReplay {
+            record: [5; 32],
+            cpu_class: 4,
+            kernel_set: 1,
+            tokens: 24,
+            matched: true,
+            first_diverging: 24,
+        }),
         Event::BuildDone(BuildDone {
             task: 3,
             ok: true,

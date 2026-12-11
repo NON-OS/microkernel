@@ -37,6 +37,8 @@ macro_rules! each {
             Event::BoxRun($b) => $body,
             Event::ComputeLoad($b) => $body,
             Event::EngineStats($b) => $body,
+            Event::EngineWave($b) => $body,
+            Event::EngineReplay($b) => $body,
             Event::BuildDone($b) => $body,
             Event::Receipt($b) => $body,
             Event::Wallet($b) => $body,
