@@ -21,7 +21,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 use nonos_market_proto::{reply_body, request};
 
 use super::failure::Failure;
@@ -42,14 +42,7 @@ pub fn exchange(port: u32, op: u16, request_id: u32, body: &[u8]) -> Result<Vec<
     }
     let tx = request(op, request_id, body).ok_or(Failure::Malformed)?;
     let mut rx = vec![0u8; RX_CAP];
-    let rc = mk_ipc_call_timeout(
-        port as u64,
-        tx.as_ptr(),
-        tx.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        TIMEOUT_MS,
-    );
+    let rc = ipc_call(port as u64, &tx, &mut rx[..], TIMEOUT_MS);
     let got = usize::try_from(rc).map_err(|_| Failure::NoReply)?.min(rx.len());
     reply_body(&rx[..got], op, request_id).map(<[u8]>::to_vec).map_err(Failure::from)
 }

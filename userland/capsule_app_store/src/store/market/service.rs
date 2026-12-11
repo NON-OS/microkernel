@@ -18,7 +18,7 @@
 
 use core::sync::atomic::{AtomicU32, Ordering};
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 use nonos_market_proto::SERVICE;
 
 /// Request ids only have to differ from this process other in-flight
@@ -33,12 +33,7 @@ pub fn next_id() -> u32 {
 pub fn port() -> u32 {
     let mut pid: u32 = 0;
     let mut port: u32 = 0;
-    let rc = mk_service_lookup(
-        SERVICE.as_ptr(),
-        SERVICE.len(),
-        &mut port as *mut u32,
-        &mut pid as *mut u32,
-    );
+    let rc = service_lookup_into(&SERVICE, Some(&mut port), Some(&mut pid));
     if rc < 0 || pid == 0 {
         return 0;
     }

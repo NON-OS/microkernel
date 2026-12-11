@@ -16,7 +16,7 @@
 
 //! One ask on the endpoint of the fetcher, waiting up to a given time.
 
-use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
 use crate::status_wire::{Status, ASK, LEN};
 
@@ -29,14 +29,7 @@ pub(super) fn call(wait_ms: u64) -> Option<Status> {
         return None;
     }
     let mut buf = [0u8; LEN];
-    let n = mk_ipc_call_timeout(
-        port as u64,
-        ASK.as_ptr(),
-        ASK.len(),
-        buf.as_mut_ptr(),
-        buf.len(),
-        wait_ms,
-    );
+    let n = ipc_call(port as u64, &ASK, &mut buf[..], wait_ms);
     if n < LEN as i64 {
         return None;
     }
