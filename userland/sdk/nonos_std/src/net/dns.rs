@@ -41,7 +41,7 @@ pub(crate) fn resolve_host(host: &str) -> Result<Ipv4Addr> {
     }
     let tx = frame(host.as_bytes());
     let mut rx = [0u8; HDR_LEN + 4];
-    let n = nonos_libc::mk_ipc_call(port as u64, tx.as_ptr(), tx.len(), rx.as_mut_ptr(), rx.len());
+    let n = nonos_libc::ipc_call(port as u64, &tx, &mut rx[..], 0);
     if n < (HDR_LEN + 4) as i64 {
         return Err(Error::new(ErrorKind::Other, "dns resolve failed"));
     }

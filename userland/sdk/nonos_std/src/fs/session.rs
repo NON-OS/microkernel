@@ -54,7 +54,7 @@ pub(super) fn connect() -> Result<Vfs> {
 pub(super) fn call(port: u32, op: u16, body: &[u8], reply_cap: usize) -> Result<Vec<u8>> {
     let tx = frame(op, body);
     let mut rx = vec![0u8; BODY_OFF + reply_cap];
-    let rc = nonos_libc::mk_ipc_call(port as u64, tx.as_ptr(), tx.len(), rx.as_mut_ptr(), rx.len());
+    let rc = nonos_libc::ipc_call(port as u64, &tx, &mut rx[..], 0);
     if rc < (STATUS_OFF + 4) as i64 {
         return Err(Error::new(ErrorKind::Other, "vfs ipc failed"));
     }
