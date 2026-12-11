@@ -18,6 +18,8 @@ let
     (capsules.mkRustStd pins.rustShell)
     userland.zig
     pins.cmake
+    # The generator userland/nonos_libcxx/build.sh hands cmake.
+    pkgs.ninja
     pins.pythonTools
     pins.llvm.clang-unwrapped
     pins.llvm.llvm
