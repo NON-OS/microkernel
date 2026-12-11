@@ -16,7 +16,7 @@
 //! Bring-up takeover: every scanout the host enabled, up to the
 //! the outputs of wire, gets a surface at the size the host asked for, zeroed
 //! and sent to the host whole, then set on its scanout and flushed. A
-//! scanout whose surface cannot be made is left as the host has it.
+//! scanout is published only after the host accepts its first flush.
 
 use alloc::vec::Vec;
 
@@ -59,22 +59,38 @@ pub fn take(
         if g.outputs as usize == MAX_OUTPUTS {
             break;
         }
-        let Ok(shown) = g.make(s.width, s.height) else { continue };
-        let whole = [Rect { x: 0, y: 0, width: s.width, height: s.height }];
-        // The kernel zeroed the pages: the copy of the host is made zero too.
-        let lit = g.send(&shown, &whole).is_ok()
-            && set_scanout(&g.q, g.fences.issue(), id, shown.id, area(&whole[0])).is_ok();
-        if !lit {
-            g.give_back(shown);
-            continue;
-        }
-        let _ = g.flush_rects(&shown, &whole);
-        g.heads[g.outputs as usize] =
-            Some(Head { scanout: id, shown, hint: (s.width, s.height), plug: Plug::In });
+        let Some(head) = take_head(&mut g, id, s.width, s.height)? else { continue };
+        g.heads[g.outputs as usize] = Some(head);
         g.outputs += 1;
     }
     if g.outputs == 0 {
         return Err("virtio-gpu: no scanout could be taken");
     }
     Ok(g)
+}
+
+fn take_head(
+    gpu: &mut Gpu,
+    scanout: u32,
+    width: u32,
+    height: u32,
+) -> Result<Option<Head>, &'static str> {
+    let Ok(shown) = gpu.make(width, height) else { return Ok(None) };
+    // Flush the zeroed guest pages to the host before publishing the scanout.
+    let whole = [Rect { x: 0, y: 0, width, height }];
+    let rect = area(&whole[0]);
+    let lit = gpu.send(&shown, &whole).is_ok()
+        && set_scanout(&gpu.q, gpu.fences.issue(), scanout, shown.id, rect).is_ok();
+    if !lit {
+        gpu.give_back(shown);
+        return Ok(None);
+    }
+    if gpu.flush_rects(&shown, &whole).is_err() {
+        // The scanout already names this resource. A failed detach
+        // leaves it for the bring-up reset, with the backing still mapped.
+        set_scanout(&gpu.q, gpu.fences.issue(), scanout, 0, rect)?;
+        gpu.give_back(shown);
+        return Ok(None);
+    }
+    Ok(Some(Head { scanout, shown, hint: (width, height), plug: Plug::In }))
 }
