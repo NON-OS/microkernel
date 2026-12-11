@@ -28,6 +28,12 @@ translates them through arm-io `ranges`, which the dump does not include.
 
 ## Rows
 
+The program these rows serve, in order and with the evidence each needs,
+is in [the Apple roadmap](../roadmap/apple.md): A-CPU and A-SME are its
+row 1, A-AIC row 2, A-RTK row 3, A-NVMe row 4, A-FB and A-DCP row 5, A-IN
+row 6, A-PWR row 7, A-USB row 8 and A-NET row 9; A-DART is under every
+row that does DMA.
+
 **A-CPU.** Nodes: `cpus/cpu0@0` to `cpu9@103`; `pmgr@70700000`
 (`pmgr1,t8142`). Today: stage 1 reads every core from `cpus`, starts the
 waiting ones through `cpu-impl-reg` and parks them for the kernel, and
