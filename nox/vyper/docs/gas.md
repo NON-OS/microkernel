@@ -44,13 +44,13 @@ later one. The figures are those of this scenario, not bounds.
 | NoxWorkSettlement | `close` | 74,391 | 4,800 | 91,167 |
 | NoxWorkSettlement | `post` | 273,122 | 9,600 | 285,662 |
 | NoxWorkSettlement | `claimBounty` | 146,293 | 0 | 171,757 |
-| NoxWorkSettlement | `openVault` | 364,323 | 0 | 386,923 |
+| NoxWorkSettlement | `openVault` | 317,786 | 0 | 340,386 |
 | NoxJury | `draw` | 611,574 | 0 | 633,138 |
 | NoxJury | `commitVote` | 89,321 | 0 | 111,897 |
 | NoxJury | `revealVote` | 109,864 | 0 | 132,580 |
 | NoxJury | `resolve` | 298,681 | 0 | 320,245 |
 | NoxJury | `finalize` | 617,214 | 52,800 | 585,978 |
-| NoxReleaseRegistry | `challenge` | 448,175 | 9,600 | 460,663 |
+| NoxReleaseRegistry | `challenge` | 401,855 | 9,600 | 414,343 |
 | NoxMachineBond | `proveEquivocation` | 275,844 | 4,800 | 299,896 |
 | NoxMachineBond | `withdrawCredit` | 48,775 | 9,600 | 60,607 |
 | NoxMachineBond | `claimRewards` | 102,966 | 0 | 124,542 |
