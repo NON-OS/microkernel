@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Every refusal of `parse`, one test each: short input, wrong magic, wrong
+//! version or count, a repeated or out-of-order kind, an extent past the end,
+//! and a missing section.
+
 mod common;
 
 use common::{canonical, pack, ELF, IDCERT, MANIFEST, ZKTR};
@@ -64,7 +68,10 @@ fn descending_kind_is_out_of_order() {
 
 #[test]
 fn unknown_kind_is_missing_section() {
-    assert_eq!(err(&pack(&[(1, MANIFEST), (2, ELF), (3, IDCERT), (5, ZKTR)])), PkgErr::MissingSection);
+    assert_eq!(
+        err(&pack(&[(1, MANIFEST), (2, ELF), (3, IDCERT), (5, ZKTR)])),
+        PkgErr::MissingSection
+    );
 }
 
 #[test]

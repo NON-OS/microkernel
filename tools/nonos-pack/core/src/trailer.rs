@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `check_trailer`: the trailer after the signed region holds exactly two
+//! signatures, Ed25519 (tag 1) then ML-DSA-65 (tag 2), each a tag, a big-endian
+//! u16 length and its bytes, and nothing after them.
+
 use crate::types::PkgErr;
 
 const TAGS: [u8; 2] = [1, 2];

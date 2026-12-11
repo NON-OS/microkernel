@@ -14,6 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse`: the header (magic `NOS1`, version 1, four entries), then each
+//! entry kind, offset and length. Kinds rise strictly, every extent stays
+//! inside the input, and all four sections must be present. Returns the
+//! sections as borrowed slices and the offset where the signed region ends.
+
 use crate::types::{PkgErr, Sections, ENTRY_LEN, HEADER_LEN, MAGIC};
 
 pub fn parse(bytes: &[u8]) -> Result<(Sections<'_>, usize), PkgErr> {

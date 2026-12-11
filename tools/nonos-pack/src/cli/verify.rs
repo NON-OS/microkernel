@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `nonos-pack verify`: checks the two publisher signatures of a package and
+//! prints the refusal when one fails.
+
 use std::fs;
 
 use super::args::flag;

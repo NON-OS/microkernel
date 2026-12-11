@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The no_std reader of the `.nonos` package format: `parse` splits a
+//! package into its four sections and `check_trailer` checks the signature
+//! the shape of the trailer. No keys and no signature checks live here.
+
 #![no_std]
 
 mod parse;

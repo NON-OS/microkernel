@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Reading the flags of a subcommand: one named value, and the two publisher
+//! seeds given as `--seed ed25519=FILE --seed mldsa65=FILE`.
+
 use std::path::Path;
 
 use nonos_capsule_sign::algs::{parse_alg, AlgId};

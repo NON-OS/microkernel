@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! nonos-pack: packs, unpacks and verifies `.nonos` capsule packages.
+//! Exits 1 with the reason on any failure.
+
 mod cli;
 
 fn main() {

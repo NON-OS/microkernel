@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The constants of the format (`MAGIC`, header and entry sizes), the four
+//! borrowed `Sections`, and `PkgErr`, one variant per refusal.
+
 pub const MAGIC: &[u8; 4] = b"NOS1";
 
 pub(crate) const HEADER_LEN: usize = 8;

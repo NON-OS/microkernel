@@ -1,5 +1,5 @@
-// A lock taken twice on one path, and a reader-writer lock taken for writing
-// then reading: both never end.
+//! A lock taken twice on one path, and a reader-writer lock taken for writing
+//! then reading: both never end.
 static GATE: Mutex<u32> = Mutex::new(0);
 static VOLUME: RwLock<u32> = RwLock::new(0);
 

@@ -1,6 +1,6 @@
-// What the check does not follow, by design: a name two functions share, a
-// lock name two statics share, a method call, and words in comments and
-// strings ("GATE.lock()" here, or "{" which is not a brace).
+//! What the check does not follow, by design: a name two functions share, a
+//! lock name two statics share, a method call, and words in comments and
+//! strings ("GATE.lock()" here, or "{" which is not a brace).
 static GATE: Mutex<u32> = Mutex::new(0);
 static STATE: Mutex<u32> = Mutex::new(0);
 static STATE: RwLock<u32> = RwLock::new(0);

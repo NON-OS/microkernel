@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `seal`: encodes the container, hashes it with BLAKE3, signs the digest
+//! with the Ed25519 and ML-DSA-65 seeds and appends the trailer.
+
 use nonos_capsule_sign::algs::AlgId;
 use nonos_capsule_sign::sign::sign_with;
 

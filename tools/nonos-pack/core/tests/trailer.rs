@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `check_trailer` on the canonical two-signature trailer, and its refusal of
+//! a missing trailer, a single signature, swapped tags, a truncated signature,
+//! bytes after the last one and an offset past the end.
+
 mod common;
 mod sigs;
 

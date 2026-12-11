@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Builds a signature trailer by hand from (tag, bytes) pairs.
+
 pub fn trailer(sigs: &[(u8, &[u8])]) -> Vec<u8> {
     let mut t = vec![sigs.len() as u8];
     for (tag, sig) in sigs {

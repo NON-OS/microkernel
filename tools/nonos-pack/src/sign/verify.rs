@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `verify`: both signatures over the BLAKE3 digest of the signed region,
+//! each against the publisher key of its algorithm in the ID of the package
+//! certificate. The certificate is not checked against the trust anchor here.
+
 use nonos_capsule_sign::sign::verify_with;
 use nonos_capsule_sign::verify::decode::decode_cert;
 

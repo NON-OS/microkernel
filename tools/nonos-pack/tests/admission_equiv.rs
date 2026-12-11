@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A package packed then unpacked still passes admission, and core
+//! `parse` and the container `decode` agree byte for byte.
+
 mod fixtures;
 
 static SCRATCH_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());

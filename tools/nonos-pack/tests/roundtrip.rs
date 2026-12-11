@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Pack, decode, seal and verify round trips, and the refusal of a bad magic,
+//! a tampered ELF, a missing or damaged ML-DSA-65 signature, an extra trailer
+//! entry and a second Ed25519 entry.
+
 mod fixtures;
 
 use nonos_pack::container::{decode, encode_unsigned, Container, PackErr, Section, SectionKind};
@@ -43,16 +47,9 @@ fn roundtrip_preserves_all_four_sections() {
     let bytes = encode_unsigned(&c);
     let (back, trailer_off) = decode(&bytes).unwrap();
     assert_eq!(trailer_off, bytes.len());
-    for k in [
-        SectionKind::Manifest,
-        SectionKind::Elf,
-        SectionKind::IdCert,
-        SectionKind::ZkTrailer,
-    ] {
-        assert_eq!(
-            nonos_pack::container::section(&back, k),
-            nonos_pack::container::section(&c, k)
-        );
+    for k in [SectionKind::Manifest, SectionKind::Elf, SectionKind::IdCert, SectionKind::ZkTrailer]
+    {
+        assert_eq!(nonos_pack::container::section(&back, k), nonos_pack::container::section(&c, k));
     }
 }
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Decoding a package through nonos-pack-core `parse`, its errors mapped to
+//! `PackErr`, and finding one section by kind.
+
 use super::types::{Container, PackErr, Section, SectionKind};
 
 pub fn decode(bytes: &[u8]) -> Result<(Container, usize), PackErr> {

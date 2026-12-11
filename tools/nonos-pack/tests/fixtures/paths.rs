@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Where the committed gui demo capsule parts and seeds are; none when
+//! any is absent.
+
 use std::path::PathBuf;
 
 pub struct GuiDemoPaths {

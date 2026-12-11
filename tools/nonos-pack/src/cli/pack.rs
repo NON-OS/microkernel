@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `nonos-pack pack`: reads the four section files, builds the container and
+//! seals it with both publisher seeds.
+
 use std::fs;
 
 use nonos_pack::container::{Container, Section, SectionKind};

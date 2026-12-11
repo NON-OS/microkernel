@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Encoding a container header, entry table and sections: the signed
+//! region, before any trailer.
+
 use super::types::{Container, ENTRY_LEN, HEADER_LEN, MAGIC};
 
 pub fn encode_unsigned(c: &Container) -> Vec<u8> {

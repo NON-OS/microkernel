@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Sealing a container with both publisher signatures, and verifying them.
+
 mod seal;
 mod trailer;
 mod verify;

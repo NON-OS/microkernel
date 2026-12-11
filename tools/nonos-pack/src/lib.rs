@@ -14,5 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The `.nonos` package: the container format and its two publisher
+//! signatures, as the nonos-pack command line uses them.
+
 pub mod container;
 pub mod sign;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The usage text and the dispatch from the first argument to `pack`,
+//! `unpack` or `verify`.
+
 use super::{pack, unpack, verify};
 
 pub const USAGE: &str = "usage: nonos-pack <command> [args]

@@ -1,4 +1,4 @@
-// Every guard here is gone before the next take: no finding.
+//! Every guard here is gone before the next take: no finding.
 static GATE: Mutex<u32> = Mutex::new(0);
 
 fn temporaries() {

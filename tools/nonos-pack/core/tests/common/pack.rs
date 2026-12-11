@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Builds packages by hand for the core tests: fixed section bytes, a
+//! package from any list of (kind, bytes) entries, and the canonical
+//! four-section one.
+
 pub const MANIFEST: &[u8] = b"manifest-bytes";
 pub const ELF: &[u8] = b"\x7fELF-fake-payload";
 pub const IDCERT: &[u8] = b"id-cert-bytes";

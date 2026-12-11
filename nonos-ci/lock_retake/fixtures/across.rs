@@ -1,4 +1,4 @@
-// Held across a call that takes it, two calls down: the shape GATE had.
+//! Held across a call that takes it, two calls down: the shape GATE had.
 static GATE: Mutex<u32> = Mutex::new(0);
 
 fn reclaim() {

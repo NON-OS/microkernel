@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Loads the gui demo capsule as a container with its committed development
+//! seeds, and seals with the Ed25519 seed alone for the refusal tests.
+
 use std::fs;
 
 use nonos_capsule_sign::algs::AlgId;

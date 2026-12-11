@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The signature trailer: its tags, the two signatures every package must
+//! carry, and writing and reading its entries.
+
 use nonos_capsule_sign::algs::AlgId;
 
 use crate::container::PackErr;

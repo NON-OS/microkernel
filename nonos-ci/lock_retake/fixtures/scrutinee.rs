@@ -1,4 +1,4 @@
-// A match or if-let on a take keeps its guard through the whole body (2021).
+//! A match or if-let on a take keeps its guard through the whole body (2021).
 static GATE: Mutex<Option<u32>> = Mutex::new(None);
 
 fn matched() {

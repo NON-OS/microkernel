@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Damages a sealed package: an extra trailer entry, or one signature
+//! bytes flipped.
+
 use nonos_pack::container::decode;
 
 fn trailer_start(sealed: &[u8]) -> usize {

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! What `parse` accepts: the four sections of the canonical package, the signed
+//! region end, and an empty attestation trailer section.
+
 mod common;
 mod sigs;
 
