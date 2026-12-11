@@ -62,8 +62,6 @@ reads this page with the register.
 | `lean-axiom:core.iter.traits.iterator.Iterator.rposition.default` | lean-axiom | the Aeneas opaque model of `core.iter.traits.iterator.Iterator.rposition.default`, an axiom of the extracted modules ModHardwareBootCensusWhen, ModUserspaceCapsuleLinuxTerminalTier. |
 | `lean-axiom:core.mem.size_of` | lean-axiom | the Aeneas opaque model of `size_of`, an axiom of the extracted modules AcpiTablesMadtHeader, Elf, X8664AcpiTablesMcfgTypes and 1 more. |
 | `lean-axiom:core.mem.size_of_val` | lean-axiom | the Aeneas opaque model of `core.mem.size_of_val`, an axiom of the extracted module ModLogBackendRamBuffer. |
-| `lean-axiom:core.num.U64.wrapping_neg` | lean-axiom | the Aeneas opaque model of `u64::wrapping_neg`, an axiom of the extracted module Ct. |
-| `lean-axiom:core.num.U8.wrapping_neg` | lean-axiom | the Aeneas opaque model of `u8::wrapping_neg`, an axiom of the extracted module Ct. |
 | `lean-axiom:core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.all` | lean-axiom | the Aeneas opaque model of `core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.all`, an axiom of the extracted module ModHardwareBrokerDmaPoolRunTaken. |
 | `lean-axiom:core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.collect` | lean-axiom | the Aeneas opaque model of `Range::collect`, an axiom of the extracted module SchedulerTaskTypesAffinity. |
 | `lean-axiom:core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.find` | lean-axiom | the Aeneas opaque model of `core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.find`, an axiom of the extracted module ModFsBlockfsDirBlock. |

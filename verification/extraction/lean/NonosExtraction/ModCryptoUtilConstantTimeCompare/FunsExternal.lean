@@ -18,9 +18,3 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_crypto_util_constant_time_compare
 
-/-- [core::num::{u64}::wrapping_neg]:
-    Source: '/rustc/library/core/src/num/uint_macros.rs', lines 2792:8-2792:47
-    Name pattern: [core::num::{u64}::wrapping_neg]
-    Visibility: public -/
-@[rust_fun "core::num::{u64}::wrapping_neg"]
-axiom core.num.U64.wrapping_neg : Std.U64 → Result Std.U64

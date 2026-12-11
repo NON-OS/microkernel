@@ -9129,12 +9129,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "core.num.U64.wrapping_neg"
+   "Quot.sound"
   ],
-  "externals": [
-   "core.num.U64.wrapping_neg"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {
@@ -9145,12 +9142,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "core.num.U64.wrapping_neg"
+   "Quot.sound"
   ],
-  "externals": [
-   "core.num.U64.wrapping_neg"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {
@@ -45350,12 +45344,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "core.num.U8.wrapping_neg"
+   "Quot.sound"
   ],
-  "externals": [
-   "core.num.U8.wrapping_neg"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {
@@ -45587,12 +45578,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "core.num.U8.wrapping_neg"
+   "Quot.sound"
   ],
-  "externals": [
-   "core.num.U8.wrapping_neg"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {

@@ -16,6 +16,7 @@ behaviour in core, and each carries the specification `step` uses.
 import Aeneas
 import NonosExtraction.Std.Volatile
 import NonosExtraction.Std.VecOps
+import NonosExtraction.Std.NumOps
 open Aeneas Aeneas.Std Result
 
 namespace NonosExtraction.Std
@@ -539,10 +540,6 @@ def core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.fold {T B 
     (f : F) : Result B :=
   iterFold inst (it.slice.val.drop it.i) init f
 
-@[rust_fun "core::num::{u32}::wrapping_neg"]
-def core.num.U32.wrapping_neg (x : Std.U32) : Result Std.U32 :=
-  Aeneas.Std.Result.ok (UScalar.wrapping_sub 0#u32 x)
-
 /-- `checked_shl`: `None` once the shift reaches the width; bits shifted past
     the top are discarded, as in Rust. -/
 @[rust_fun "core::num::{u64}::checked_shl"]
@@ -571,8 +568,6 @@ def U16.Insts.CoreConvertTryFromU64TryFromIntError.try_from (x : Std.U64) :
 /-! Specifications. The conversions, defaults and arithmetic never fail; each
 combinator never fails when its closure never fails. -/
 
-@[step] theorem core.num.U32.wrapping_neg_spec (x : Std.U32) :
-    core.num.U32.wrapping_neg x ⦃ _ => True ⦄ := by simp [core.num.U32.wrapping_neg]
 @[step] theorem core.num.U64.checked_shl_spec (x : Std.U64) (s : Std.U32) :
     core.num.U64.checked_shl x s ⦃ _ => True ⦄ := by
   unfold core.num.U64.checked_shl; split <;> simp
