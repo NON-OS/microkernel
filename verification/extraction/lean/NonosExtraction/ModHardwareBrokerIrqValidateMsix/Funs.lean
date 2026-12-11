@@ -41,7 +41,7 @@ def hardware.broker.irq.types.FLAGS_KNOWN : Result Std.U32 := do
   ok (i ||| i1)
 
 /-- [nonos_m_hardware_broker_irq_validate_msix::hardware::broker::irq::validate::msix_view::{nonos_m_hardware_broker_irq_validate_msix::hardware::broker::irq::validate::msix_view::MsixHandleView}::check]:
-    Source: 'src/hardware/broker/irq/../../../../../../../../src/hardware/broker/irq/validate/msix_view.rs', lines 50:4-65:5 -/
+    Source: 'src/hardware/broker/irq/validate/../../../../../../../../../src/hardware/broker/irq/validate/msix_view.rs', lines 50:4-65:5 -/
 def hardware.broker.irq.validate.msix_view.MsixHandleView.check
   (self : hardware.broker.irq.validate.msix_view.MsixHandleView)
   (n : Std.Usize) :
@@ -80,7 +80,7 @@ def hardware.broker.irq.validate.msix_view.MsixHandleView.check
       hardware.broker.irq.errors.IrqBindError.NoMsixCap)
 
 /-- [nonos_m_hardware_broker_irq_validate_msix::hardware::broker::irq::validate::msix::validate_msix_request]:
-    Source: 'src/hardware/broker/irq/../../../../../../../../src/hardware/broker/irq/validate/msix.rs', lines 46:0-72:1 -/
+    Source: 'src/hardware/broker/irq/validate/../../../../../../../../../src/hardware/broker/irq/validate/msix.rs', lines 46:0-72:1 -/
 def hardware.broker.irq.validate.msix.validate_msix_request
   (req : hardware.broker.irq.types.IrqBindRequest) (pool_capacity : Std.Usize)
   (handle : Option hardware.broker.irq.validate.msix_view.MsixHandleView)

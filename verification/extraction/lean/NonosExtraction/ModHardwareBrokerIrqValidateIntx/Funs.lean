@@ -37,7 +37,7 @@ def hardware.broker.irq.types.FLAGS_KNOWN : Result Std.U32 := do
   ok (i ||| i1)
 
 /-- [nonos_m_hardware_broker_irq_validate_intx::hardware::broker::irq::validate::intx::validate_intx_request]:
-    Source: 'src/hardware/broker/irq/../../../../../../../../src/hardware/broker/irq/validate/intx.rs', lines 21:0-42:1 -/
+    Source: 'src/hardware/broker/irq/validate/../../../../../../../../../src/hardware/broker/irq/validate/intx.rs', lines 21:0-42:1 -/
 def hardware.broker.irq.validate.intx.validate_intx_request
   (req : hardware.broker.irq.types.IrqBindRequest) (irq_pin : Std.U8)
   (irq_line : Std.U8) :

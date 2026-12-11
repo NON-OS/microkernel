@@ -49,7 +49,7 @@ structure hardware.broker.irq.types.IrqBindRequest where
   vector_count : Std.U32
 
 /-- [nonos_m_hardware_broker_irq_validate_msix::hardware::broker::irq::validate::msix_view::MsixHandleView]
-    Source: 'src/hardware/broker/irq/../../../../../../../../src/hardware/broker/irq/validate/msix_view.rs', lines 27:0-34:1 -/
+    Source: 'src/hardware/broker/irq/validate/../../../../../../../../../src/hardware/broker/irq/validate/msix_view.rs', lines 27:0-34:1 -/
 structure hardware.broker.irq.validate.msix_view.MsixHandleView where
   msix_present : Bool
   msix_table_size : Std.U16

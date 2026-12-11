@@ -198,7 +198,10 @@ def refs(path):
     text = expand(text)
     me = module_of(path)
     out = set()
-    for m in REF.finditer(text):
+    # A `pub(in path)` names an ancestor of this module, mounted already; read
+    # as a reference it would pull that whole module in.
+    scan = re.sub(r'pub\(in\s+[\w:]+\)', 'pub', text)
+    for m in REF.finditer(scan):
         head, tail = m.group(1), [x for x in m.group(2).split('::') if x]
         if head == 'crate':
             out.add(tuple(tail))

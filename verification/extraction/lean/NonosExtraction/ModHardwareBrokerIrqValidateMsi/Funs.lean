@@ -26,7 +26,7 @@ namespace nonos_m_hardware_broker_irq_validate_msi
 def hardware.broker.irq.types.BIND_MSI : Result Std.U32 := 1#u32 <<< 1#i32
 
 /-- [nonos_m_hardware_broker_irq_validate_msi::hardware::broker::irq::validate::msi::validate_msi_request]:
-    Source: 'src/hardware/broker/irq/../../../../../../../../src/hardware/broker/irq/validate/msi.rs', lines 26:0-47:1 -/
+    Source: 'src/hardware/broker/irq/validate/../../../../../../../../../src/hardware/broker/irq/validate/msi.rs', lines 26:0-47:1 -/
 def hardware.broker.irq.validate.msi.validate_msi_request
   (req : hardware.broker.irq.types.IrqBindRequest) (msi_present : Option Bool)
   (has_message_grant : Bool) :

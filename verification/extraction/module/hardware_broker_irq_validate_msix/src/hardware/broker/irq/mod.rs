@@ -6,7 +6,6 @@ pub mod errors;
 #[path = "../../../../../../../../src/hardware/broker/irq/types.rs"]
 pub mod types;
 
-#[path = "../../../../../../../../src/hardware/broker/irq/validate/mod.rs"]
 pub mod validate;
 
 pub use errors::{IrqBindError, IrqError, IrqPollResult};
