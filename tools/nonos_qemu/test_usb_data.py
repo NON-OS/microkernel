@@ -16,11 +16,12 @@
 
 """--usb-data puts the data disk on the xHCI controller as USB mass storage
 and nothing else moves: the ESP stays the FAT drive, the disk keeps its id,
-and no virtio-blk device is left behind."""
+no virtio-blk device is left behind, and its USB device comes after the
+controller it plugs into."""
 
 import unittest
 
-from nonos_qemu.machine import disks
+from nonos_qemu.machine import devices, disks, usb_data_disk
 
 
 class UsbData(unittest.TestCase):
@@ -28,10 +29,14 @@ class UsbData(unittest.TestCase):
 
     def test_the_data_disk_moves_to_usb(self):
         args = disks(self.BOOT, None, False, usb_data=True)
-        self.assertIn("usb-storage,bus=xhci.0,drive=vd0,removable=on", args)
-        self.assertNotIn("virtio-blk-pci,drive=vd0", args)
-        self.assertIn("format=raw,file=fat:rw:/esp", args)
-        self.assertIn("file=/data.img,if=none,id=vd0,format=raw", args)
+        self.assertEqual(args, ["-drive", "format=raw,file=fat:rw:/esp",
+                                "-drive", "file=/data.img,if=none,id=vd0,format=raw"])
+        self.assertEqual(usb_data_disk(), ["-device", "usb-storage,bus=xhci.0,drive=vd0,removable=on"])
+
+    def test_the_controller_it_needs_is_made_by_devices(self):
+        # QEMU refuses a device whose bus does not exist yet ("Bus 'xhci.0'
+        # not found"), so the launcher puts usb_data_disk after devices().
+        self.assertIn("qemu-xhci,id=xhci", devices("off", None, None))
 
     def test_without_it_nothing_changes(self):
         args = disks(self.BOOT, None, False)
