@@ -61,8 +61,9 @@ from pathlib import Path
 
 LIMIT = 125
 GENERATED = re.compile(r"Written by tools/.*do not|do not\s*\n//\s*edit\.", re.I)
-# The extraction crates tools/extraction/closure_crate.py writes, as it writes them.
-GENERATED_TREES = ("verification/extraction/tree/",)
+# The extraction crates tools/extraction/closure_crate.py and module_crate.py
+# write, as they write them.
+GENERATED_TREES = ("verification/extraction/tree/", "verification/extraction/module/")
 ALLOW = re.compile(r"^\+.*#!?\[\s*allow\s*\(")
 # Built from parts, so this file's own lines are not key material to itself.
 KEY = re.compile(r"^\+.*(BEGIN (EC |OPENSSH |)PRIVATE KEY|NONOS_SIGNING_" + r"KEY=)", re.I)
