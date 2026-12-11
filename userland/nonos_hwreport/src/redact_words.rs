@@ -46,9 +46,28 @@ const WORDS: [&[u8]; 27] = [
     b"tz",
     b"locale",
 ];
-/// Starts of words: "password", "passphrase", "/home/...", and the armour of
-/// a PEM block, as the endorsement certificate of a TPM is written.
-const PREFIXES: [&[u8]; 5] = [b"passw", b"passphrase", b"/home", b"psk", b"-----"];
+/// Starts of words: "password", "passphrase", "/home/...", the armour of a
+/// PEM block, as the endorsement certificate of a TPM is written, and the
+/// long names of a unit identity run into the next word ("serialnumber",
+/// "uuidvalue", "macaddr"), where a short one could be an ordinary word.
+const PREFIXES: [&[u8]; 16] = [
+    b"passw",
+    b"passphrase",
+    b"/home",
+    b"psk",
+    b"-----",
+    b"serial",
+    b"uuid",
+    b"guid",
+    b"nguid",
+    b"hwaddr",
+    b"macaddr",
+    b"hostname",
+    b"username",
+    b"imei",
+    b"iccid",
+    b"bssid",
+];
 
 fn lower(b: u8) -> u8 {
     b.to_ascii_lowercase()
@@ -63,12 +82,22 @@ fn letter(b: Option<&u8>) -> bool {
     b.is_some_and(|b| b.is_ascii_alphanumeric())
 }
 
+/// Whether a word ends at `i`: no letter follows, or the next word of a
+/// joined name starts there, a capital before a small letter ("MACAddress",
+/// "SerialNumber"), so a name written that way is no way around the list.
+fn ends(line: &[u8], i: usize) -> bool {
+    let capital = line.get(i).is_some_and(|b| b.is_ascii_uppercase());
+    let small = line.get(i + 1).is_some_and(|b| b.is_ascii_lowercase());
+    !letter(line.get(i)) || (capital && small)
+}
+
 /// Whether the line names a word that puts it out.
 pub(crate) fn names_private(line: &[u8]) -> bool {
     (0..line.len()).any(|i| {
-        let starts = i == 0 || !letter(line.get(i - 1));
+        let joined = i > 0 && line[i - 1].is_ascii_lowercase() && line[i].is_ascii_uppercase();
+        let starts = i == 0 || !letter(line.get(i - 1)) || joined;
         starts
-            && (WORDS.iter().any(|w| at(line, i, w) && !letter(line.get(i + w.len())))
+            && (WORDS.iter().any(|w| at(line, i, w) && ends(line, i + w.len()))
                 || PREFIXES.iter().any(|p| at(line, i, p)))
     })
 }
