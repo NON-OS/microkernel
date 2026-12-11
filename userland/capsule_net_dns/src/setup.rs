@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `run`: finds net.udp, binds the local port, and takes the upstream from the
+//! DHCP lease if there is one.
+
 use nonos_libc::slice::service::service_lookup_into;
 
 use crate::state::{local_port, set_udp_port};

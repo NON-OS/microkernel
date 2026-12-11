@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Socket kinds (stream, datagram, mixnet), `SocketKey` (owning process and
+//! handle) and the local and remote IPv4 addresses.
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
     Stream,

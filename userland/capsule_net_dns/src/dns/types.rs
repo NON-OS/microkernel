@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! DNS limits and codes: 255-byte names, 63-byte labels, the pointer bits, A,
+//! AAAA and class IN.
+
 pub const NAME_MAX: usize = 255;
 pub const LABEL_MAX: usize = 63;
 pub const POINTER_MASK: u8 = 0xC0;

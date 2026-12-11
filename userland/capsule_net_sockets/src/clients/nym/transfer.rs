@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.nym transfer on a session: `send` a packet, `recv` one, `cover` traffic.
+
 use alloc::vec;
 
 use super::constants::*;

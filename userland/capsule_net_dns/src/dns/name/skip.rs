@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `skip`: the offset just past a name, stopping at the first pointer; a label
+//! over 63 bytes or a name of 255 bytes or more is refused.
+
 use super::error::NameError;
 use crate::dns::{LABEL_MAX, NAME_MAX, POINTER_MASK};
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `write_header`: the 20-byte net.l2 reply header; `None` if the buffer is
+//! shorter.
+
 use super::header::{HDR_LEN, MAGIC, VERSION};
 
 pub fn write_header(

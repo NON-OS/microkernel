@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `room`: whether a read may pull a mixnet frame; `slot_for` picks the slot for
+//! a remainder within the PER_PID_MAX share of a process.
+
 use super::types::{Slot, PER_PID_MAX, RESIDUAL};
 use crate::server::handlers::mixnet_frame::MAX_BODY;
 use crate::sockets::SocketKey;

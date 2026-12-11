@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Table::open`: a new socket with the next handle, refused once a process
+//! holds PER_PID_MAX sockets or no slot is free.
+
 use core::sync::atomic::Ordering;
 
 use crate::sockets::{Kind, SocketKey};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GETSOCKOPT: 16 bytes of kind, flags (bound, listening, remote set,
+//! connected) and transport handle.
+
 use crate::protocol::{E_NO_HANDLE, E_OK, OP_GETSOCKOPT};
 use crate::server::handlers::io::u32_at;
 use crate::server::parse_req::Request;

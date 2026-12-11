@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Client for net.ip: installs or clears the leased address with OP_SET_CONFIG.
+
 mod header;
 mod seq;
 mod set_config;

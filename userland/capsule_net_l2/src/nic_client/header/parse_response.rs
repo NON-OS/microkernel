@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse_response`: checks a NIC driver reply magic and version and returns
+//! op, request id and payload length.
+
 use super::super::wire::{NIC_HDR_LEN, NIC_MAGIC, NIC_VERSION};
 
 pub fn parse_response(buf: &[u8]) -> Option<(u16, u32, u32)> {

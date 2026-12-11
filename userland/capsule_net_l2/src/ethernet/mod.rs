@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Ethernet header, MAC type and the ARP ethertype for net.l2.
+
 mod frame;
 mod types;
 

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Start-up for net.dhcp: find its two services and read the MAC.
+
 mod discover;
 mod run;
 

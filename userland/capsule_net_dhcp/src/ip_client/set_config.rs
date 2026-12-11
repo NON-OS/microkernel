@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `apply_lease`: sends net.ip OP_SET_CONFIG with a 9-byte body (address,
+//! prefix, gateway); `clear_lease` sends the same body all zero.
+
 use nonos_libc::ipc_call;
 
 use super::header::{parse_response, write_request};

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Answer`: the record type, TTL and the IPv4 or IPv6 address a response gave.
+
 #[derive(Clone, Copy)]
 pub struct Answer {
     pub rtype: u16,

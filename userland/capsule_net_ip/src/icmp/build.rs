@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `build`: an ICMP message of an 8-byte header (type, code, checksum, rest)
+//! and the payload, with the checksum sealed over the whole message.
+
 use crate::ipv4::seal_at;
 
 use super::types::{CHECKSUM_OFFSET, HDR_LEN};

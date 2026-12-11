@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! DHCP message format: the `Message` struct, its builder, parser and constants.
+
 mod build;
 mod client_state;
 mod constants;

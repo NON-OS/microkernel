@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.dns entry: retries setup until net.udp is bound, then serves lookups.
+
 #![no_std]
 #![no_main]
 

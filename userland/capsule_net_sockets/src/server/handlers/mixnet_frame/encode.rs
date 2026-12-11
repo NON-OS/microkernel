@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `encode`: a 16-byte mixnet frame header (magic, version, address, port,
+//! length) and the body; `None` past MAX_BODY.
+
 use alloc::vec::Vec;
 
 use super::types::{HEADER, MAGIC, MAX_BODY, VERSION};

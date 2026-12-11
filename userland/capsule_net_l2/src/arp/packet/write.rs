@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ArpPacket::write`: the 28-byte Ethernet/IPv4 ARP packet; false if the
+//! buffer is shorter.
+
 use super::constants::{HLEN_MAC, HW_ETHERNET, PACKET_LEN, PLEN_IPV4, PROTO_IPV4};
 use super::packet_type::ArpPacket;
 

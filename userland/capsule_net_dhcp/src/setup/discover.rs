@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Looks up the net.l2 and net.ip service ports in the registry.
+
 use nonos_libc::slice::service::service_lookup_into;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

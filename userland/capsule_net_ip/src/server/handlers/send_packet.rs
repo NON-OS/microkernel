@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_SEND_PACKET: a body of destination, protocol and payload; the caller
+//! must be allowed to carry that protocol, and egress errors map to errnos.
+
 use crate::egress::{send as egress_send, EgressError};
 use crate::protocol::{
     E_BAD_LEN, E_L2_FAULT, E_NO_CONFIG, E_NO_NEIGHBOUR, E_NO_ROUTE, E_OK, E_PERM, OP_SEND_PACKET,

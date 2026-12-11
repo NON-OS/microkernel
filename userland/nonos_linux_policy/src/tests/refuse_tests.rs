@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Shows `decode` refuses a wrong magic or version, any set reserved byte,
+//! unnamed mask bits and syscall bits past the last bucket.
+
 use super::sample::policy;
 use crate::{decode, PolicyError, LEN};
 

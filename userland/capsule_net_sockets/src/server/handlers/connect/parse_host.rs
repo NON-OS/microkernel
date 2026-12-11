@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse`: a CONNECT_HOST body of handle, port, name length (1 to 253) and name.
+
 use crate::server::handlers::io::{u16_at, u32_at};
 
 pub fn parse(body: &[u8]) -> Option<(u32, u16, &[u8])> {

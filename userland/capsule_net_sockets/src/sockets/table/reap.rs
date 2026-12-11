@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `take_dead`: removes and returns every socket whose owning process has ended.
+
 /*
  * A client that ends without closing its sockets leaves them here, and each
  * holds a slot and whatever stream, port or mixnet connection it opened.

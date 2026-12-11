@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SEND: a shut write half refuses; loopback and tunnel streams may hold the
+//! reply; a datagram to a loopback address is delivered here, never sent.
+
 use crate::clients::{tcp, udp};
 use crate::protocol::{E_NOT_CONNECTED, E_NO_HANDLE, E_NO_TRANSPORT, E_OK, OP_SEND};
 use crate::server::handlers::io::u32_at;

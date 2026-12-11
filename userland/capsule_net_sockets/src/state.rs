@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Service ports net.sockets uses: net.tcp, net.udp and net.dns must be found;
+//! net.nym is optional and looked up again on use.
+
 use core::sync::atomic::{AtomicU32, Ordering};
 
 use nonos_libc::slice::service::service_lookup_into;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! LISTEN: a capsule other than nsh.front gets a loopback-only listener; for
+//! nsh.front the route is asked before net.tcp opens the port.
+
 use nonos_libc::slice::service::service_lookup_into;
 
 use crate::clients::tcp;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `on_inbound`: learns from a request or reply by the learn rule and builds
+//! the reply to a request for this host; `build_request` makes a broadcast.
+
 use super::cache::Cache;
 use super::packet::{ArpPacket, OPER_REPLY, OPER_REQUEST, PACKET_LEN};
 use super::sender::{is_neighbour_ip, is_station};

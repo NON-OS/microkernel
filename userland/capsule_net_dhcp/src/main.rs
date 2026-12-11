@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.dhcp entry: finds net.l2 and net.ip, tries up to 16 times for a first
+//! lease, then serves lease requests.
+
 #![no_std]
 #![no_main]
 

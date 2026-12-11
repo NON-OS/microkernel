@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `wait_for`: polls net.l2 for up to 4000 frames until a BOOTP reply with the
+//! expected xid and an accepted message type arrives; other frames are dropped.
+
 use nonos_libc::mk_yield;
 
 use crate::dhcp::{parse as parse_bootp, Message};

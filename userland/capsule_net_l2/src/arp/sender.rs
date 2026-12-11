@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `is_station` refuses a zero or group MAC; `is_neighbour_ip` refuses 0/8,
+//! 127/8, 224 and above and the address of the host.
+
 use crate::ethernet::MacAddress;
 
 /// Whether `mac` can be that of one host: not zero, and not a group address (the

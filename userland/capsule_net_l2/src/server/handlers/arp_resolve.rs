@@ -14,12 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_ARP_RESOLVE: a cached MAC is returned; on a miss net.l2 notes the address,
+//! broadcasts an ARP request and answers E_NO_NEIGHBOUR.
+
 use crate::arp::{build_request, Iface};
 use crate::nic_client::send_frame as nic_send;
-use crate::sent::flow::By;
 use crate::protocol::{
     Request, E_BAD_LEN, E_NO_LINK, E_NO_NEIGHBOUR, E_OK, HDR_LEN, OP_ARP_RESOLVE,
 };
+use crate::sent::flow::By;
 use crate::server::respond::respond;
 use crate::state::STATE;
 

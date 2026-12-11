@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse`: checks a net.dns request 20-byte header (magic, version 1, payload
+//! length); `refused` recovers op and request id so a bad request is answered.
+
 use crate::protocol::{E_BAD_LEN, E_BAD_MAGIC, E_BAD_VERSION, MAGIC};
 
 pub const HDR_LEN: usize = 20;

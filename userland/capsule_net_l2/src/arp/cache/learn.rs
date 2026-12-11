@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `decide`: the same MAC refreshes, a different MAC is rejected, and a new
+//! address is inserted only when the packet was solicited.
+
 #[derive(PartialEq, Eq, Clone, Copy)]
 pub enum Learn {
     Insert,

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `resolve`: asks net.l2 for a MAC with OP_ARP_RESOLVE; errno 6 means net.l2
+//! sent an ARP request and has no answer yet, errno 5 means no link.
+
 use nonos_libc::ipc_call;
 
 use super::header::{parse_response, write_request};

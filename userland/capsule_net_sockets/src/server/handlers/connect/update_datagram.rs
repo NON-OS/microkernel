@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `update_datagram`: a datagram connect only records the remote address.
+
 use crate::protocol::{E_NO_HANDLE, E_OK};
 use crate::server::parse_req::Request;
 use crate::sockets::{RemoteAddr4, SocketKey, SOCKETS};

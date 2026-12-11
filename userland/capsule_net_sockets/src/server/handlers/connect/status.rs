@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `status`: a CONNECT reply carrying only an errno.
+
 use crate::protocol::OP_CONNECT;
 use crate::server::parse_req::Request;
 use crate::server::respond::respond;

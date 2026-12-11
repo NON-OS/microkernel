@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `RxError`: the call failed, the reply was malformed, or no frame was ready.
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum RxError {
     SendFailed,

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! UDP for the DHCP client: `write` fills ports, length and the pseudo-header
+//! checksum; `parse` checks the length and any non-zero checksum.
+
 use super::checksum::fold_with_pseudo;
 use super::ipv4::PROTO_UDP;
 

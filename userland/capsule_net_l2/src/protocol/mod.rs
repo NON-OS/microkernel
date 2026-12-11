@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The net.l2 wire protocol: header encode and decode, ops, errnos and limits.
+
 mod decode;
 mod encode;
 mod errno;

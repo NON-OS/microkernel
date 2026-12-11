@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.l2 request handlers, one per op.
+
 pub mod arp_resolve;
 pub mod get_link;
 pub mod get_mac;

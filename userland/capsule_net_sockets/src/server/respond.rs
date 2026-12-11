@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `respond` answers the request being handled; `respond_to` answers a held
+//! request by its kernel id, and a call that gave up gets nothing.
+
 use nonos_libc::ipc::ipc_reply_to;
 use nonos_libc::ipc_reply;
 

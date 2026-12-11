@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `dispatch`: sends each net.sockets op to its handler; false for an unknown op.
+
 use super::{
     accept, bind, close, connect, getsockopt, health, listen, peek, poll, recv, send, setsockopt,
     shutdown, socket, watch,

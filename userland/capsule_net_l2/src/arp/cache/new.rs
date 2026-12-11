@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Cache::new`: an empty cache with no outstanding requests.
+
 use super::cache_type::Cache;
 use super::constants::{ENTRY_CAP, PENDING_CAP};
 

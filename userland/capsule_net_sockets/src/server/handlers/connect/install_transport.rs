@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `install_transport` records the remote and transport handle on a socket of
+//! the expected kind; `uninstall_transport` clears them again.
+
 use crate::protocol::{E_NO_HANDLE, E_OK};
 use crate::sockets::{Kind, RemoteAddr4, SocketKey, SOCKETS};
 

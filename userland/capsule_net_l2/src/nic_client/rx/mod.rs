@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Receive from the NIC driver: one frame per OP_RX_PACKET call.
+
 mod constants;
 mod error;
 mod parse_payload;

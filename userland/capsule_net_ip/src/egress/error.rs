@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `EgressError`: no address configured, no route, no ARP answer yet, net.l2
+//! refused the frame, or the IPv4 build failed.
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum EgressError {
     NoConfig,

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The 28-byte Ethernet/IPv4 ARP packet: its type, parse and write.
+
 mod constants;
 mod packet_type;
 mod parse;

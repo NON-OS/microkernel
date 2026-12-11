@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Client for net.nym: open and close a session, send, receive, send cover.
+
 mod constants;
 mod session;
 mod transfer;

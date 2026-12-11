@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_LEASE_REQUEST: runs a full DHCP acquire and maps its error to an errno.
+
 use crate::dora::{acquire, AcquireError};
 use crate::protocol::{E_NAK, E_NO_LINK, E_OK, E_TIMEOUT, OP_LEASE_REQUEST};
 use crate::server::parse_req::Request;

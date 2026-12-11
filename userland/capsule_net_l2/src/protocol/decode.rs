@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse`: checks a net.l2 request 20-byte header (magic, version, payload
+//! length); `refused` recovers op and request id so a bad request is answered.
+
 use super::errno::{E_BAD_LEN, E_BAD_MAGIC, E_BAD_VERSION};
 use super::header::{Request, HDR_LEN, MAGIC, VERSION};
 

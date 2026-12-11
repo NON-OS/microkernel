@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `open` returns a new net.nym session id; `close` ends one.
+
 use super::constants::*;
 use crate::clients::envelope::call;
 

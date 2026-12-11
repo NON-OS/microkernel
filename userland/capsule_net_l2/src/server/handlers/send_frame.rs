@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_SEND_FRAME: only net.ip and net.dhcp.client may send; the frame goes to
+//! the NIC tagged with which of them sent it.
+
 use crate::nic_client::send_frame as nic_send;
 use crate::protocol::{Request, E_NO_LINK, E_OK, E_PERM, E_TX_BUSY, OP_SEND_FRAME};
 use crate::sent::flow::By;

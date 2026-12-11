@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `send_to`: sends one datagram from the local port to an address and port via
+//! net.udp.
+
 use alloc::vec;
 
 use nonos_libc::ipc_call;

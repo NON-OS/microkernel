@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! IPv4 address rules: `source_ok` refuses 0/8, 127/8, 224 and above and the
+//! the address of host as a source; `same_subnet` compares under a prefix.
+
 pub type Ipv4Addr = [u8; 4];
 
 // Apply a /N prefix to an address. `prefix > 32` saturates to 32.

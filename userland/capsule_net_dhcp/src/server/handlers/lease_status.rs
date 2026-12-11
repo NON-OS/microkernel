@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_LEASE_STATUS: an 18-byte body of state code, address, prefix, gateway,
+//! DNS and lease seconds (little-endian).
+
 use crate::dhcp::State as ClientState;
 use crate::protocol::{E_OK, OP_LEASE_STATUS};
 use crate::server::parse_req::Request;

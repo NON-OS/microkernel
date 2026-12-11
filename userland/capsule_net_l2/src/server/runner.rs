@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.l2 service loop: malformed requests get their errno, each op goes to its
+//! handler, an unknown op gets E_BAD_OP.
+
 use alloc::vec;
 
 use nonos_libc::ipc_recv_from;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `send`: replies with source, destination, protocol and payload of one queued
+//! packet; a packet too large for the reply buffer is answered E_RX_EMPTY.
+
 use crate::protocol::{E_OK, E_RX_EMPTY, OP_POLL_PACKET};
 use crate::server::parse_req::Request;
 use crate::server::respond::respond;

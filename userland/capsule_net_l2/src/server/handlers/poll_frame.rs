@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_POLL_FRAME: only net.ip and net.dhcp.client may poll; each frame passes
+//! the ARP observer before it is handed over.
+
 use crate::ingress::observe;
 use crate::nic_client::{poll_frame as nic_poll, RxError};
 use crate::protocol::{Request, E_NO_LINK, E_OK, E_PERM, E_RX_EMPTY, HDR_LEN, OP_POLL_FRAME};

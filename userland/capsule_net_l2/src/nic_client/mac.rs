@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `read_mac`: asks the NIC driver with OP_MAC_ADDRESS and takes the MAC after
+//! a 4-byte status in a 10-byte payload.
+
 use nonos_libc::ipc_call;
 
 use super::header::{parse_response, write_request};

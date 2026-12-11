@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.l2 setup: finds the first wired card and reads its MAC; the address
+//! stays zero until net.dhcp sets it.
+
 mod discover;
 
 pub use discover::{first_available, DiscoverError};

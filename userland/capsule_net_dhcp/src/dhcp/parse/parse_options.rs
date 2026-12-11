@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse_options`: walks the tag-length-value options up to END, skipping PAD,
+//! and keeps message type, mask, router, DNS, lease time and server id.
+
 use super::error::ParseError;
 use crate::dhcp::constants::*;
 use crate::dhcp::message::Message;

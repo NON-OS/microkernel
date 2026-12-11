@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Client for net.tcp: listen, connect (9 s limit), accept, recv, close and
+//! shutdown; `read` tells an empty queue from the FIN of the peer by the TCP state.
+
 use super::envelope::{call, call_t};
 
 const MAGIC: u32 = 0x4E54_4350;

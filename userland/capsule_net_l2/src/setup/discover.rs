@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `first_available`: the first wired card in the NIC table of the kernel that the
+//! service registry knows.
+
 use nonos_libc::slice::service::service_lookup_into;
 
 // The kernel table of the cards it starts; net.l2 is held to the wired

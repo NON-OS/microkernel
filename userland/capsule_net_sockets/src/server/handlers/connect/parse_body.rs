@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse_body`: a CONNECT body of handle, IPv4 address and port.
+
 use crate::server::handlers::io::{ip4_at, u16_at, u32_at};
 
 pub fn parse_body(body: &[u8]) -> Result<(u32, [u8; 4], u16), u16> {

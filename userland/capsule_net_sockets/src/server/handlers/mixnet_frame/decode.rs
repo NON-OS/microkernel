@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `decode`: checks a mixnet frame magic, version and type byte, and returns its
+//! address, port and body.
+
 use super::types::{Frame, HEADER, MAGIC, VERSION};
 
 pub fn decode(bytes: &[u8]) -> Option<Frame<'_>> {

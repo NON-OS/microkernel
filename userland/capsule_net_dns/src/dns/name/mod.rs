@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! DNS names: encode a dotted name, read one with pointers, skip one.
+
 mod encode;
 mod error;
 mod read;

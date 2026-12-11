@@ -1,4 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+
+//! Mounts net.dhcp message, constants, parser and request builder.
+
 #[path = "../../../capsule_net_dhcp/src/dhcp/constants.rs"]
 pub mod constants;
 #[path = "../../../capsule_net_dhcp/src/dhcp/message.rs"]

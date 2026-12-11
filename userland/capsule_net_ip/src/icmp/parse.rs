@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse`: checks the ICMP checksum over the whole message and returns the
+//! header and payload.
+
 use crate::ipv4::fold;
 
 use super::types::{IcmpHeader, HDR_LEN};

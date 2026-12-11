@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse_payload`: an OP_RX_PACKET reply holds a status (non-zero is empty),
+//! a frame length, and a frame that must fit in the reply.
+
 use alloc::vec::Vec;
 
 use super::super::header::parse_response;

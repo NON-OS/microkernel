@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `dhcp_payload`: strips Ethernet, IPv4 and UDP and returns the BOOTP body only
+//! for a UDP datagram from port 67 to port 68.
+
 use super::ethernet::{self, ETHERTYPE_IPV4};
 use super::ipv4::{self, PROTO_UDP};
 use super::udp;

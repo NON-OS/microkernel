@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.dns service loop: malformed requests get their errno, the route check
+//! runs before any handler, then the op is dispatched.
+
 use alloc::vec;
 
 use nonos_libc::ipc_recv_from;

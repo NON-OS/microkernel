@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `send_frame`: passes a frame that already carries its Ethernet header to
+//! net.l2 with OP_SEND_FRAME.
+
 use alloc::vec;
 
 use nonos_libc::ipc_call;

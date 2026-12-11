@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `take`: serves a read from the bytes held for the socket, freeing the slot
+//! once drained.
+
 use super::types::RESIDUAL;
 use crate::sockets::SocketKey;
 

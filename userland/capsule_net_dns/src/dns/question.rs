@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `matches`: the first question of a response has the name of the query (ASCII case
+//! folded) and the same type; a compressed question name never matches.
+
 use crate::dns::{HDR_LEN, LABEL_MAX, NAME_MAX, POINTER_MASK};
 
 pub fn matches(query: &[u8], response: &[u8]) -> bool {
@@ -53,8 +56,7 @@ fn name_end(message: &[u8], start: usize) -> Option<usize> {
 }
 
 fn names_equal(a: &[u8], b: &[u8]) -> bool {
-    a.len() == b.len()
-        && a.iter().zip(b.iter()).all(|(x, y)| fold(*x) == fold(*y))
+    a.len() == b.len() && a.iter().zip(b.iter()).all(|(x, y)| fold(*x) == fold(*y))
 }
 
 fn fold(b: u8) -> u8 {

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SOCKET: family 4 and kind stream, datagram or mixnet; a full table is reaped
+//! of dead owners' sockets once before E_TABLE_FULL.
+
 use crate::protocol::{E_BAD_FAMILY, E_BAD_KIND, E_OK, E_TABLE_FULL, OP_SOCKET};
 use crate::server::handlers::io::u16_at;
 use crate::server::parse_req::Request;

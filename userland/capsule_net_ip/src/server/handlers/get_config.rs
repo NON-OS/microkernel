@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_GET_CONFIG: a 17-byte body of MAC, IPv4, prefix, gateway and MTU.
+
 use core::sync::atomic::Ordering;
 
 use crate::protocol::{E_OK, OP_GET_CONFIG};

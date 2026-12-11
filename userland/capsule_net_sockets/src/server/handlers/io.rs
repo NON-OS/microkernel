@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Bounds-checked little-endian reads of u16, u32 and IPv4 from a request body.
+
 use crate::protocol::E_BAD_LEN;
 
 pub fn u16_at(body: &[u8], off: usize) -> Result<u16, u16> {

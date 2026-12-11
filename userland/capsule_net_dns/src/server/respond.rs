@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `respond`: writes the 20-byte net.dns reply header and replies to the caller.
+
 use nonos_libc::ipc_reply;
 
 use crate::protocol::MAGIC;

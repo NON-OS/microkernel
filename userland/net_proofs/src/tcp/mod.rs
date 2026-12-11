@@ -1,4 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+
+//! Mounts net.tcp segment checksum, header, options, parser and sequence math.
+
 #[path = "../../../capsule_net_tcp/src/tcp/checksum.rs"]
 pub mod checksum;
 #[path = "../../../capsule_net_tcp/src/tcp/header.rs"]

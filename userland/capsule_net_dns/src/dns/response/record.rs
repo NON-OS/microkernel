@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `read_record`: a record type, class, TTL and data bounds; a TTL with the top
+//! bit set reads as 0; `answer_from` keeps only 4-byte A and 16-byte AAAA data.
+
 use super::answer::Answer;
 use super::error::ParseError;
 use crate::dns::{TYPE_A, TYPE_AAAA};
@@ -33,7 +36,9 @@ pub(super) struct Record {
 /// The record whose fixed part starts at `pos`, its data bounded by the
 /// message.
 pub(super) fn read_record(message: &[u8], pos: usize) -> Result<Record, ParseError> {
-    let fixed = message.get(pos..pos.checked_add(10).ok_or(ParseError::Truncated)?).ok_or(ParseError::Truncated)?;
+    let fixed = message
+        .get(pos..pos.checked_add(10).ok_or(ParseError::Truncated)?)
+        .ok_or(ParseError::Truncated)?;
     let rdlen = usize::from(u16::from_be_bytes([fixed[8], fixed[9]]));
     let rdata = pos + 10;
     let next = rdata + rdlen;
@@ -61,7 +66,8 @@ fn sane_ttl(raw: u32) -> u32 {
 
 /// The address an A or AAAA record carries, if its data has the size of that type.
 pub(super) fn answer_from(rtype: u16, ttl: u32, rdata: &[u8]) -> Option<Answer> {
-    let answer = Answer { rtype, ttl, ipv4: ipv4_from(rtype, rdata), ipv6: ipv6_from(rtype, rdata) };
+    let answer =
+        Answer { rtype, ttl, ipv4: ipv4_from(rtype, rdata), ipv6: ipv6_from(rtype, rdata) };
     let whole = match answer.rtype {
         TYPE_A => answer.ipv4.is_some(),
         TYPE_AAAA => answer.ipv6.is_some(),

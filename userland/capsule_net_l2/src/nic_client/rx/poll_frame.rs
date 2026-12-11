@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `poll_frame`: one OP_RX_PACKET call to the NIC driver and the frame it
+//! returns.
+
 use alloc::vec;
 
 use nonos_libc::ipc_call;

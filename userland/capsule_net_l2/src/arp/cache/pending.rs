@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Outstanding ARP requests: `note_pending` records one in an 8-slot ring,
+//! `is_pending` matches and clears it so a reply counts as solicited once.
+
 use super::cache_type::Cache;
 use super::constants::PENDING_CAP;
 

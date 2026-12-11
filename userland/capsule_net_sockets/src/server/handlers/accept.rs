@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ACCEPT: a loopback listener hands over its next pair; otherwise net.tcp
+//! next connection becomes a new stream socket of the process of the listener.
+
 use crate::clients::tcp;
 use crate::protocol::{E_NO_HANDLE, E_OK, E_TABLE_FULL, OP_ACCEPT};
 use crate::server::handlers::io::u32_at;

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The DHCP exchange: discover, request, install and release over net.l2.
+
 mod acquire;
 mod announce;
 mod discover;

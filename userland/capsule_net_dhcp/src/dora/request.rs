@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `run`: sends a DHCPREQUEST for the offered address and server id, then waits
+//! for ACK or NAK; a NAK returns `RequestError::Nak`.
+
 use crate::dhcp::{Message, DHCPACK, DHCPNAK, DHCPREQUEST};
 
 use super::send_bootp::{send as send_bootp, SendError};

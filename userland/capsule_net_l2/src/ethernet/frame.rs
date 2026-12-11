@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `EthHeader`: parse and write the 14-byte Ethernet header; `payload_of`
+//! returns what follows it.
+
 use super::types::MacAddress;
 
 pub const HDR_LEN: usize = 14;

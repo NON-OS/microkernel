@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `send`: writes to net.tcp in chunks of at most 1460 bytes, offering again
+//! what was not taken, for up to 10 s before E_SHORT_WRITE.
+
 use alloc::vec;
 
 use nonos_libc::{mk_uptime_ms, mk_yield};

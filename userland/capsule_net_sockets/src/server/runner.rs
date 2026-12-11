@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.sockets loop: waits as long as pending connects, tunnels and doorbells
+//! allow, advances them, takes the readiness notes of the net.core, then dispatches.
+
 use alloc::vec;
 
 use crate::protocol::E_BAD_OP;

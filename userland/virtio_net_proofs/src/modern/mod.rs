@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Mounts the modern config of the virtio-net driver, queue programming and spec.
+
 // The modern transport read of struct virtio_net_config, and the queues it
 // asks the device for and programs, as they ship.
 #[path = "../../../capsule_driver_virtio_net/src/setup/modern/config.rs"]

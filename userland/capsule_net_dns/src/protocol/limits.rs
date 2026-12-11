@@ -14,5 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `IPC_PAYLOAD_MAX`: a 512-byte DNS response plus 64 bytes of room.
+
 const RESPONSE_MAX: usize = 512;
 pub const IPC_PAYLOAD_MAX: usize = RESPONSE_MAX + 64;

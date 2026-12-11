@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.nym magic and op codes: open, send, recv, cover and close.
+
 pub const MAGIC: u32 = 0x4E59_4D31;
 pub const OPEN: u16 = 3;
 pub const SEND: u16 = 4;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `write_request`: the 20-byte NIC driver request header; `None` if the
+//! buffer is shorter.
+
 use super::super::wire::{NIC_HDR_LEN, NIC_MAGIC, NIC_VERSION};
 
 pub fn write_request(out: &mut [u8], op: u16, request_id: u32, payload_len: u32) -> Option<usize> {

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Cache`: 128 slots of name (up to 64 bytes), its hash, an IPv4 address and an
+//! expiry time, plus the epoch that picks the next slot to overwrite.
+
 use core::sync::atomic::AtomicU32;
 
 pub const ENTRY_CAP: usize = 128;

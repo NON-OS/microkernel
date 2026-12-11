@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `call` and `call_t`: one request in the shared 20-byte service header and the
+//! reply checked for magic, op, errno and a length that fits what arrived.
+
 use alloc::vec;
 
 use nonos_libc::ipc_call;

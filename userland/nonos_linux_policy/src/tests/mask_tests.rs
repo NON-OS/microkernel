@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Shows the ten named mask bits, that an exec only narrows the mask, and the
+//! default an unlisted program gets.
+
 use crate::mask::*;
 use crate::{decode, unlisted, SyscallSet, UNLISTED_MASK};
 

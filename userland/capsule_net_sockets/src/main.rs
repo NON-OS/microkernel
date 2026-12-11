@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.sockets entry: waits, parked on a 250 ms timed receive, until net.tcp,
+//! net.udp and net.dns are found, then serves sockets.
+
 #![no_std]
 #![no_main]
 

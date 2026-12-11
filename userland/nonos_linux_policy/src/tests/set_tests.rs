@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Shows syscall numbers above 511 share bucket 512, ALL and NONE, `with`
+//! adding one bucket, and `from_bytes` refusing bits past the last bucket.
+
 use crate::{bucket, PolicyError, SyscallSet, BUCKETS, SET_LEN};
 
 #[test]

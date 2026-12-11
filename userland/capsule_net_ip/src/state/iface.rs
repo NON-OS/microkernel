@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `IFACE`: the MAC of the interface, address, prefix, gateway, MTU (1500), net.l2
+//! port and the IPv4 identification counter, which skips 0.
+
 use core::sync::atomic::{AtomicU16, AtomicU32, Ordering};
 use spin::Mutex;
 

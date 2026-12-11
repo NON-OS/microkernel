@@ -14,5 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The install module tree the resume tests need: `http_reply` and http/part.rs.
+
 pub use crate::install::http_reply;
 pub mod http;

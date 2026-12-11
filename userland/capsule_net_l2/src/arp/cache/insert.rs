@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `insert`: updates an address already held, else fills a free slot, else
+//! evicts the oldest entry first.
+
 use super::cache_type::Cache;
 use super::entry::Entry;
 use crate::ethernet::MacAddress;

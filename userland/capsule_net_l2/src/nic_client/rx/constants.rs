@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! RX sizes: 1514-byte frames, an 8-byte status and length prefix, and the
+//! reply buffer that holds both.
+
 use super::super::wire::NIC_HDR_LEN;
 
 pub const MAX_FRAME: usize = 1514;

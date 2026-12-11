@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `build_request`: writes the BOOTP fixed region and the options for a DISCOVER
+//! or REQUEST (message type, requested IP, server id, a parameter list asking for
+//! mask, router and DNS, then END) and returns the byte count.
+
 use super::constants::*;
 use super::message::Message;
 

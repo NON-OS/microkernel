@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ArpPacket::parse`: accepts only Ethernet hardware, IPv4 protocol and
+//! lengths 6 and 4, then reads the four addresses.
+
 use super::constants::{HLEN_MAC, HW_ETHERNET, PACKET_LEN, PLEN_IPV4, PROTO_IPV4};
 use super::packet_type::ArpPacket;
 

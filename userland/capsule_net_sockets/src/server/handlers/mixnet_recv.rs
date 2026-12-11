@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `recv_mixnet`: serves held bytes first, checks room before pulling a frame,
+//! drops frames from other peers and keeps what the reader cannot take.
+
 use super::{mixnet_frame, mixnet_residual};
 use crate::clients::nym;
 use crate::protocol::{E_BAD_LEN, E_NOT_CONNECTED, E_NO_TRANSPORT, E_TABLE_FULL};

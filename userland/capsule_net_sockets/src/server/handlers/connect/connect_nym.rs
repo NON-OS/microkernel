@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `connect_nym`: opens a net.nym session, or E_NO_TRANSPORT if net.nym is absent.
+
 use crate::protocol::E_NO_TRANSPORT;
 use crate::{clients::nym, state};
 

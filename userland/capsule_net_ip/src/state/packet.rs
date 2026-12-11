@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Packet`: an inbound IPv4 packet source, destination, protocol and payload.
+
 use alloc::vec::Vec;
 
 use crate::ipv4::Ipv4Addr;

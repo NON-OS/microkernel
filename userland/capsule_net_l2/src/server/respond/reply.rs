@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `respond`: writes the net.l2 reply header and replies to the caller; a reply
+//! larger than the buffer returns EMSGSIZE.
+
 use nonos_libc::ipc_reply;
 
 use crate::protocol::write_header;

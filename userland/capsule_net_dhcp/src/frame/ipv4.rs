@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! IPv4 header for the DHCP client: `write` builds a 20-byte header with DF and
+//! TTL 64; `parse` checks version, checksum, total length and refuses fragments.
+
 use super::checksum::fold;
 
 pub const HDR_LEN: usize = 20;

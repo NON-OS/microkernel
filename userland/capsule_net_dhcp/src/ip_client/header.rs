@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The 20-byte net.ip request header (magic, version, op, request id, payload
+//! length) and the parse of the reply header of net.ip.
+
 use super::wire::{IP_HDR_LEN, IP_MAGIC, IP_VERSION};
 
 pub fn write_request(out: &mut [u8], op: u16, request_id: u32, payload_len: u32) -> usize {

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Cache`: the ARP entries, their count and age counter, and a ring of
+//! addresses with an ARP request outstanding.
+
 use super::constants::{ENTRY_CAP, PENDING_CAP};
 use super::entry::Entry;
 

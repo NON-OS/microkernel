@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_GET_LINK: one byte, 1 when a NIC is attached; E_NO_LINK otherwise.
+
 use crate::protocol::{Request, E_NO_LINK, E_OK, HDR_LEN, OP_GET_LINK};
 use crate::server::respond::respond;
 use crate::state::STATE;

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The net.sockets service: request parsing, replies and the loop.
+
 pub mod handlers;
 pub(crate) mod parse_req;
 mod request;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `read`: a name from a message with compression pointers followed, lowercased;
+//! each pointer must land before its run began, at most 32 jumps, 255 bytes.
+
 use super::error::NameError;
 use crate::dns::{NAME_MAX, POINTER_MASK};
 

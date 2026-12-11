@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_HEALTHCHECK: replies E_OK with an empty body.
+
 use crate::protocol::{Request, E_OK, OP_HEALTHCHECK};
 use crate::server::respond::respond_status_only;
 

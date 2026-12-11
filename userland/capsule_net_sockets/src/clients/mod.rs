@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Clients net.sockets calls: net.dns, net.nym, net.tcp and net.udp.
+
 pub mod dns;
 mod envelope;
 pub mod nym;

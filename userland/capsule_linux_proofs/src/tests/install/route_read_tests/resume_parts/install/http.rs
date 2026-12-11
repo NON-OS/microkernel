@@ -14,5 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Mounts the capsule install/http/part.rs for the resume tests.
+
 #[path = "../../../../../../../capsule_linux/src/linux/install/http/part.rs"]
 pub mod part;

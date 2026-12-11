@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CONNECT_NB: as CONNECT, but a stream replies once its handshake has started
+//! and the caller sees completion as the writable bit of POLL.
+
 use crate::protocol::{E_BAD_ADDR, E_NO_HANDLE, OP_CONNECT_NB};
 use crate::server::parse_req::Request;
 use crate::server::respond::respond;

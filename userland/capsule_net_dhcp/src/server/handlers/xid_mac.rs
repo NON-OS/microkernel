@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `current`: the net.l2 port, net.ip port and MAC together, or `None` until
+//! setup has filled all three.
+
 use crate::state::STATE;
 
 // Pull the current (l2_port, ip_port, mac) trio in one shot.

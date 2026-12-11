@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Shows the load averages follow the decay of Linux: 0.63, 0.18, 0.06 after a busy
+//! minute, ticks of exited processes still count, reads within 5 s repeat.
+
 /*
  * A family whose threads run all the time reads as Linux reads one task
  * that never sleeps: after a minute from idle, 1 - (1884/2048)^12 on the

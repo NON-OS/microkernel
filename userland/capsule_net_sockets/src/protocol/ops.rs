@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.sockets op codes 1 to 20: socket calls, the non-blocking connects, POLL,
+//! WATCH, UNWATCH, ARM, PEEK and SHUTDOWN.
+
 pub const OP_HEALTHCHECK: u16 = 1;
 pub const OP_SOCKET: u16 = 2;
 pub const OP_BIND: u16 = 3;

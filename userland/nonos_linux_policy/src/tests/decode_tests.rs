@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Shows a policy round-trips through `decode`, each field sits at its offset,
+//! and any length but `LEN` is refused.
+
 use super::sample::policy;
 use crate::{decode, PolicyError, LEN};
 

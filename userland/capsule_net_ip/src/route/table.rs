@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ROUTES`: 16 route slots; `lookup` takes the longest matching prefix and
+//! falls back to a prefix-0 default route.
+
 use spin::RwLock;
 
 use crate::ipv4::{same_subnet, Ipv4Addr};

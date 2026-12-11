@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `mask_to_prefix`: a contiguous subnet mask gives its CIDR prefix; a zero or
+//! discontiguous mask gives `None`.
+
 // Convert a contiguous DHCP `subnet_mask` option into a CIDR
 // prefix length. A discontiguous mask is rejected: that is a
 // malformed server reply.

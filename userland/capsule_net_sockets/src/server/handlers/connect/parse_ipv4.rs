@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse_ipv4`: a dotted-quad name read as an address, else `None`.
+
 pub fn parse_ipv4(host: &[u8]) -> Option<[u8; 4]> {
     let s = core::str::from_utf8(host).ok()?;
     let mut out = [0u8; 4];

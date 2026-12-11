@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `acquire`: one DISCOVER/OFFER/REQUEST/ACK round with a fresh xid; on ACK it
+//! installs the lease in net.ip, tells net.l2 the address and records it as Bound.
+
 use crate::dhcp::{Message, State as ClientState};
 use crate::state::{Lease, STATE};
 

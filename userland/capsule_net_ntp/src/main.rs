@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.ntp entry: sets up the heap and hands over to the run loop.
+
 #![no_std]
 #![no_main]
 

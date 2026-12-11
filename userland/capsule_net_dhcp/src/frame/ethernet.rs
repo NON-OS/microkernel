@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Ethernet header for the DHCP client: `write` puts destination, source and
+//! ethertype in 14 bytes, `parse` reads them back.
+
 pub const HDR_LEN: usize = 14;
 pub const ETHERTYPE_IPV4: u16 = 0x0800;
 pub const BROADCAST: [u8; 6] = [0xFF; 6];

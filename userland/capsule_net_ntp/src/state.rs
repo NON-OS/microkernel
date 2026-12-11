@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.ntp state: the fixed local port 50123 and the net.udp service port.
+
 use core::sync::atomic::{AtomicU32, Ordering};
 
 pub const LOCAL_PORT: u16 = 50123;

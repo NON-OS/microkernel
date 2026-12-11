@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `set_ip`: hands the leased IPv4 to net.l2 with OP_SET_IP (4-byte body) so
+//! ARP is sourced from and answered for that address.
+
 use nonos_libc::ipc_call;
 
 use super::header::{parse_response, write_request};

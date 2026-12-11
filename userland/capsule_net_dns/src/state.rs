@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.dns state: cache, net.udp port, a random local port in 49152..65535 and
+//! the upstream resolver (1.1.1.1 until set).
+
 use core::sync::atomic::{AtomicU16, AtomicU32, Ordering};
 use spin::Mutex;
 

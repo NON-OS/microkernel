@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `run`: sends one DHCPDISCOVER and waits for an OFFER with the same xid;
+//! retries are left to the caller.
+
 use crate::dhcp::{Message, DHCPDISCOVER, DHCPOFFER};
 
 use super::send_bootp::{send as send_bootp, SendError};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `build_frame`: an Ethernet header (ethertype 0x0800) from the interface MAC
+//! to the resolved MAC, then an IPv4 packet with the next identification.
+
 use alloc::vec;
 use alloc::vec::Vec;
 

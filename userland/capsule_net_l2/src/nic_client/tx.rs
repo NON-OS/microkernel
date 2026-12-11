@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `send_frame`: records the frame in the sent ledger, then sends it with
+//! OP_TX_PACKET; a negative driver status is `Refused`.
+
 use alloc::vec;
 
 use nonos_libc::ipc_call;

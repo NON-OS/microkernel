@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `lookup`: the MAC cached for an IPv4 address, if any.
+
 use super::cache_type::Cache;
 use crate::ethernet::MacAddress;
 

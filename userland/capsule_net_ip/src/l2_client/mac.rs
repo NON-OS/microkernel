@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `read_mac`: asks net.l2 for the MAC of the card with OP_GET_MAC and expects
+//! exactly 6 bytes back.
+
 use nonos_libc::ipc_call;
 
 use super::header::{parse_response, write_request};

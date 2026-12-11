@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Route`: a network, its prefix and an optional gateway (`None` is on-link).
+
 use crate::ipv4::Ipv4Addr;
 
 #[derive(Clone, Copy)]

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The 20-byte net.l2 request header (magic, version, op, request id, payload
+//! length) and the parse of the reply header of the net.l2.
+
 use super::wire::{L2_HDR_LEN, L2_MAGIC, L2_VERSION};
 
 pub fn write_request(out: &mut [u8], op: u16, request_id: u32, payload_len: u32) -> usize {

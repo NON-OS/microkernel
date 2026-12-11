@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Shows the modern MAC read takes the first six bytes of the device region, gives
+//! zero without the MAC feature, and refuses a region too short.
+
 // The MAC of a modern virtio-net comes out of its device configuration region,
 // which the device sizes. These run the shipping read against regions in
 // host memory: the common configuration (for the config generation) and a

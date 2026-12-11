@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The connect handlers: by address or name, blocking or not, and their steps.
+
 mod connect_nym;
 mod finish_host;
 mod handle;

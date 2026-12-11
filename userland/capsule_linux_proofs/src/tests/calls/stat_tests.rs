@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Shows the fstat buffer has x86_64 the field offsets of Linux, times split into
+//! seconds and nanoseconds, blocks in whole pages, and no inode 0.
+
 /* The struct a libc reads out of fstat. */
 
 use crate::statbuf::{blocks, build, inode, Meta, STAT_LEN};

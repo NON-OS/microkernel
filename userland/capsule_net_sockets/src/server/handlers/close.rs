@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CLOSE: releases what the socket holds at its transport, then frees its slot.
+
 use crate::protocol::{E_NO_HANDLE, E_OK, OP_CLOSE};
 use crate::server::handlers::io::u32_at;
 use crate::server::parse_req::Request;

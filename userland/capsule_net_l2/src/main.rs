@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.l2 entry: retries setup until a wired card is found, then serves
+//! requests.
+
 #![no_std]
 #![no_main]
 

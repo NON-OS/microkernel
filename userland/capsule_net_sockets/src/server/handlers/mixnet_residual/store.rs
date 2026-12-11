@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `store`: keeps the part of a frame a read could not take, at most MAX_BODY
+//! bytes; false when no slot is free.
+
 use super::room::slot_for;
 use super::types::RESIDUAL;
 use crate::server::handlers::mixnet_frame::MAX_BODY;

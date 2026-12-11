@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.tcp one-byte queries: `state` gives the TCP state code, `poll` the
+//! readiness bits, without taking any data.
+
 use super::envelope::call;
 
 const MAGIC: u32 = 0x4E54_4350;

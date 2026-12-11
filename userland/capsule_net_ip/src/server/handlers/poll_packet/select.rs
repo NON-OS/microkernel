@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The poll body names one protocol byte or none; `queued` pops the first
+//! packet of that protocol, or of any.
+
 use crate::protocol::E_BAD_PACKET;
 use crate::state::{pop_any, pop_for_protocol, Packet};
 

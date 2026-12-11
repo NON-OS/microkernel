@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_RESOLVE_AAAA: asks upstream every time (no cache) and replies with the
+//! 16-byte address.
+
 use crate::dns::build_aaaa_query;
 use crate::protocol::{E_NAME_INVALID, E_OK, E_SERVFAIL, OP_RESOLVE_AAAA};
 use crate::server::handlers::resolve_common::{address, exchange, name, xid};

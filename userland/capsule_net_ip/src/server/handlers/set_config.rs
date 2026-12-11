@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_SET_CONFIG: only net.dhcp.client may set address, prefix and gateway
+//! (9 bytes); a non-zero gateway also installs a default route.
+
 use core::sync::atomic::Ordering;
 
 use crate::protocol::{E_BAD_LEN, E_OK, E_PERM, OP_SET_CONFIG};

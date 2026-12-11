@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `install`: turns the subnet mask of the ACK into a prefix and pushes address,
+//! prefix and gateway to net.ip with OP_SET_CONFIG.
+
 use crate::dhcp::Message;
 use crate::ip_client::{apply_lease, ApplyError};
 

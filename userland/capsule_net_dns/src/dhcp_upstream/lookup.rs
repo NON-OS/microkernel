@@ -14,11 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `lookup`: the registry port of net.dhcp.client, or `None` if it is not up.
+
 use nonos_libc::slice::service::service_lookup_into;
 
 pub fn lookup() -> Option<u32> {
     let mut port = 0u32;
     let mut pid = 0u32;
     let rc = service_lookup_into(&super::SERVICE, Some(&mut port), Some(&mut pid));
-    if rc == 0 && port != 0 { Some(port) } else { None }
+    if rc == 0 && port != 0 {
+        Some(port)
+    } else {
+        None
+    }
 }

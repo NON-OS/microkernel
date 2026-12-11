@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Shows ARP parse never panics on random bytes around 28 bytes long and
+//! refuses every packet shorter than 28.
+
 use crate::arp::packet::ArpPacket;
 
 extern crate alloc;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `build`: a 20-byte IPv4 header with DF set and TTL 64 unless given, then
+//! the payload; refuses a packet over 65535 bytes.
+
 use super::addr::Ipv4Addr;
 use super::checksum::seal_at;
 use super::header::{CHECKSUM_OFFSET, DEFAULT_TTL, HDR_LEN_MIN, VERSION_4};

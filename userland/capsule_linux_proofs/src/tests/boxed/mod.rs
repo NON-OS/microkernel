@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Tests of the boxed Linux program: policy, seals, launch, reports and sites.
+
 mod allow_fuzz_tests;
 mod app_line_tests;
 mod bound_line_tests;

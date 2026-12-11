@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `encode`: writes a dotted name as length-prefixed labels ending in the root;
+//! a label over 63 bytes or a name over 255 is refused.
+
 use super::error::NameError;
 use crate::dns::{LABEL_MAX, NAME_MAX};
 

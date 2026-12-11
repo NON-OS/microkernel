@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CONNECT_HOST and CONNECT_HOST_NB: the route is asked before any lookup; off
+//! Direct a stream goes to the tunnel by name and net.dns is never asked.
+
 use nonos_libc::slice::bytes::debug_line;
 
 use crate::protocol::{

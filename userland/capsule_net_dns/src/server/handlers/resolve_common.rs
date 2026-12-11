@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The upstream exchange: resends the query every 400 ms for up to 3 s and takes
+//! only replies from the upstream address and port 53.
+
 use core::str;
 
 use nonos_libc::{mk_time_millis, mk_yield};

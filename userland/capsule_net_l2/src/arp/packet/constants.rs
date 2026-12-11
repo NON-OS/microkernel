@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ARP packet constants: 28 bytes, Ethernet and IPv4 types and lengths,
+//! request 1 and reply 2.
+
 pub const PACKET_LEN: usize = 28;
 pub(super) const HW_ETHERNET: u16 = 1;
 pub(super) const PROTO_IPV4: u16 = 0x0800;

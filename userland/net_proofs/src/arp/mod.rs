@@ -1,4 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+
+//! The ARP cache of Mounts net.l2, inbound handler and sender rules for the proofs.
+
 pub mod packet;
 // The real neighbour cache and inbound handler; the style lints of the cache are
 // its own choices.

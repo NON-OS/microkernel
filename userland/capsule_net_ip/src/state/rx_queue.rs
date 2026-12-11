@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The inbound packet queue, at most 64 deep: `push` refuses when full, pops
+//! take the oldest packet or the oldest of one protocol.
+
 use alloc::collections::VecDeque;
 use spin::Mutex;
 

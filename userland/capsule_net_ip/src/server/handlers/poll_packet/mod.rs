@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_POLL_PACKET: hand a caller the next inbound packet it may receive.
+
 mod deliver;
 mod poll;
 mod route;

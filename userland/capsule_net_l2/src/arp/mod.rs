@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ARP in net.l2: packet format, cache, and inbound and outbound handling.
+
 mod cache;
 mod handle;
 mod packet;

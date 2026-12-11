@@ -1,4 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+
+//! Mounts net.l2 ARP packet constants, type, parse and write.
+
 #[path = "../../../../capsule_net_l2/src/arp/packet/constants.rs"]
 pub mod constants;
 #[path = "../../../../capsule_net_l2/src/arp/packet/packet_type.rs"]

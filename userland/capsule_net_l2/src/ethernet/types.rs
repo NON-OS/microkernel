@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MacAddress`, the broadcast MAC and the ARP ethertype 0x0806.
+
 pub type MacAddress = [u8; 6];
 
 pub const MAC_BROADCAST: MacAddress = [0xFF; 6];

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse_fixed`: reads op, xid, flags, ciaddr, yiaddr and chaddr from the BOOTP
+//! fixed region; the caller has already checked its length.
+
 use crate::dhcp::constants::*;
 use crate::dhcp::message::Message;
 

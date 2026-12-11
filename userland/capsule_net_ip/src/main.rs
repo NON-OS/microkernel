@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.ip entry: retries setup until net.l2 is found, then serves requests.
+
 #![no_std]
 #![no_main]
 

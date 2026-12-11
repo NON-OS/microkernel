@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_GET_MAC: replies with the card 6-byte MAC.
+
 use crate::protocol::{Request, E_OK, HDR_LEN, OP_GET_MAC};
 use crate::server::respond::respond;
 use crate::state::STATE;

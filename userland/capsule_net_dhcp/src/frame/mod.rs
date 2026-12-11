@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Frame layers the DHCP client composes and strips itself: Ethernet, IPv4, UDP.
+
 mod checksum;
 mod compose;
 mod ethernet;

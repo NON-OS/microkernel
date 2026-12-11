@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `poll_frame`: takes one inbound frame (up to 1514 bytes) from net.l2 with
+//! OP_POLL_FRAME; errno 8 means empty and errno 5 means no link.
+
 use alloc::vec;
 use alloc::vec::Vec;
 

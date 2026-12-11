@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.l2 ARP cache and the rule for what it learns.
+
 mod cache_type;
 mod constants;
 mod entry;

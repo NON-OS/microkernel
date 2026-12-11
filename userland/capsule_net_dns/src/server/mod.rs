@@ -14,8 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-pub mod handlers;
+//! The net.dns service: request parsing, route check, handlers and replies.
+
 mod authz;
+pub mod handlers;
 pub mod lookup_route;
 mod parse_req;
 mod respond;

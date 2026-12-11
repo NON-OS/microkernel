@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_LEASE_RENEW: sends a DHCPREQUEST for the bound address to the same server
+//! and reinstalls the ACK; a NAK drops the client back to Init.
+
 use crate::dhcp::{Message, State as ClientState};
 use crate::dora::{install, request, InstallError, RequestError};
 use crate::protocol::{E_NAK, E_NO_LINK, E_OK, E_TIMEOUT, OP_LEASE_RENEW};

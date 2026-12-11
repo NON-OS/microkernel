@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_SET_IP: only net.dhcp.client may set the 4-byte address ARP uses and
+//! answers for.
+
 use crate::protocol::{Request, E_BAD_LEN, E_OK, E_PERM, OP_SET_IP};
 use crate::server::authz::authorized;
 use crate::server::respond::respond;

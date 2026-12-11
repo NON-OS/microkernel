@@ -14,4 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The magic that opens every net.sockets request and reply: "NSKT".
+
 pub const MAGIC: u32 = 0x4E53_4B54;

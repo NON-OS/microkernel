@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `status`: sends net.dhcp OP_LEASE_STATUS and returns the lease DNS address
+//! only when the reply is whole, errno 0 and the client is Bound (state 3).
+
 use nonos_libc::ipc_call;
 
 pub fn status(port: u32) -> Option<[u8; 4]> {

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CONNECT by address: the route is asked first; loopback and tunnel ways are
+//! taken there, otherwise the transport connects of the socket.
+
 use crate::protocol::{E_BAD_ADDR, E_NO_HANDLE};
 use crate::server::parse_req::Request;
 use crate::sockets::{Kind, SocketKey, SOCKETS};

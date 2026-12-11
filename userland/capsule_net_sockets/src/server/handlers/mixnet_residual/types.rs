@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `RESIDUAL`: 16 slots of held mixnet bytes, at most 8 holding bytes for one
+//! process.
+
 use spin::Mutex;
 
 use crate::server::handlers::mixnet_frame::MAX_BODY;

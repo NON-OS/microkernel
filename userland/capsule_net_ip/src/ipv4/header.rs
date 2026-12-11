@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! IPv4 header constants and `Ipv4Header`, the protocol, source and destination
+//! a parsed packet keeps.
+
 use super::addr::Ipv4Addr;
 
 pub const HDR_LEN_MIN: usize = 20;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_POLL_PACKET: checks the caller may carry the protocol before taking
+//! anything, serves from the queue, else pulls up to 8 frames from net.l2.
+
 use core::sync::atomic::Ordering;
 
 use crate::protocol::{E_NO_CONFIG, E_PERM, E_RX_EMPTY, OP_POLL_PACKET};

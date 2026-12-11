@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.sockets request handlers and the rules they share.
+
 mod accept;
 mod addr_route;
 mod app_route;
@@ -21,8 +23,8 @@ mod app_service;
 mod bind;
 mod close;
 mod connect;
-mod ephemeral;
 mod dispatch;
+mod ephemeral;
 mod getsockopt;
 mod health;
 pub(crate) mod held;

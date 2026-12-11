@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! RECV: a numbered read may be replayed; a shut read half is the end; bytes a
+//! peek held come first, then the transport of the socket is read.
+
 use crate::clients::{tcp, udp};
 use crate::protocol::{E_NOT_CONNECTED, E_NO_HANDLE, E_NO_TRANSPORT, E_OK, E_RX_EMPTY, OP_RECV};
 use crate::server::handlers::held;

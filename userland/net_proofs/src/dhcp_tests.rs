@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Shows DHCP parse never panics, never reads an option past the packet, and
+//! reads a real OFFER address, router, DNS and lease correctly.
+
 use crate::dhcp::constants::{HEADER_LEN, MAGIC_COOKIE};
 use crate::dhcp::parse;
 

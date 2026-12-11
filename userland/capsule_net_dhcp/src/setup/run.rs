@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `run`: stores the net.l2 and net.ip ports and reads the MAC of the card from
+//! net.l2; any failure returns a `SetupError`.
+
 use core::sync::atomic::Ordering;
 
 use super::discover;

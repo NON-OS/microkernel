@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_LEASE_RELEASE: sends a DHCPRELEASE for a bound lease, clears it in net.ip
+//! and resets to Init; with no lease it still answers E_OK.
+
 use crate::dhcp::{Message, State as ClientState};
 use crate::dora::release;
 use crate::ip_client::clear_lease;

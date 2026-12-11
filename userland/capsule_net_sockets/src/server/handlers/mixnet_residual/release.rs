@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `release`: drops the bytes held for a socket that is closing.
+
 use super::types::RESIDUAL;
 use crate::sockets::SocketKey;
 

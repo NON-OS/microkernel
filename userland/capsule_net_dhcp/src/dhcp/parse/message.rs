@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse`: checks the BOOTP length and magic cookie, then reads the fixed
+//! fields and the options into one `Message`.
+
 use super::error::ParseError;
 use super::parse_fixed::parse_fixed;
 use super::parse_options::parse_options;

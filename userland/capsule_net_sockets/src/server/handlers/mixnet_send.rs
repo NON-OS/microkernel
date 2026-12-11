@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `send_mixnet`: splits a write into frames of at most MAX_BODY bytes and sends
+//! each over net.nym; an empty write is still one frame.
+
 use super::mixnet_frame::{self, MAX_BODY};
 use crate::clients::nym;
 use crate::protocol::{E_BAD_LEN, E_NO_TRANSPORT, E_OK};

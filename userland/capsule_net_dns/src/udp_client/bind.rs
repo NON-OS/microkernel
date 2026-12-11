@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `bind`: binds the local port at net.udp; errno 6 (already bound) counts as
+//! success.
+
 use nonos_libc::ipc_call;
 
 use super::header::{parse, write, HDR_LEN, OP_BIND};

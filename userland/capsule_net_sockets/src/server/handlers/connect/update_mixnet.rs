@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `update_mixnet`: opens a net.nym session and installs it; the session is
+//! closed again if the socket is gone.
+
 use crate::clients::nym;
 use crate::protocol::{E_NO_TRANSPORT, E_OK};
 use crate::server::parse_req::Request;

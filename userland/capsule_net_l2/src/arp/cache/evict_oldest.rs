@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `evict_oldest`: frees the ARP entry with the lowest sequence number.
+
 use super::cache_type::Cache;
 
 impl Cache {

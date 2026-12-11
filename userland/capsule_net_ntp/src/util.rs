@@ -14,7 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{slice::bytes::debug_line, mk_time_millis, mk_yield};
+//! `sleep_ms` yields until the uptime clock passes a deadline; `log` writes one
+//! debug line.
+
+use nonos_libc::{mk_time_millis, mk_yield, slice::bytes::debug_line};
 
 pub fn sleep_ms(ms: u64) {
     let deadline = mk_time_millis() + ms as i64;

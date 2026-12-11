@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `update_stream_nb`: starts a net.tcp connect, installs it and replies at
+//! once without waiting for the handshake.
+
 use crate::clients::tcp;
 use crate::protocol::{E_NO_TRANSPORT, E_OK};
 use crate::server::parse_req::Request;

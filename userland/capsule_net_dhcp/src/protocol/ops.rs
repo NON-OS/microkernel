@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.dhcp op codes: health check, then lease request, status, release, renew.
+
 pub const OP_HEALTHCHECK: u16 = 1;
 pub const OP_LEASE_REQUEST: u16 = 2;
 pub const OP_LEASE_STATUS: u16 = 3;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Socket` and `SOCKETS`: 256 slots, at most 128 per process, each with kind,
+//! addresses, transport handle and tunnel or loopback state.
+
 use core::sync::atomic::AtomicU32;
 use spin::Mutex;
 

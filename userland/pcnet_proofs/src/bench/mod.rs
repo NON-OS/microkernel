@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The host bench for the PCnet driver: memory standing in for its three DMA
+//! grants, and the driver glue.
+
 mod driver;
 mod memory;
 

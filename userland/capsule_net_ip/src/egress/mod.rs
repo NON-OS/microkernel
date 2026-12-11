@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The outbound path of net.ip: route, ARP, frame build and hand-off to net.l2.
+
 mod error;
 mod frame;
 mod send;

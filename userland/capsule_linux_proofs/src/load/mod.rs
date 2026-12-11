@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Mounts the capsule system/declared and system/load modules beside the
+//! machine and space stand-ins they read.
+
 /*
  * The module shape of the load average: system/load/ reads its constants from a
  * sibling `declared`, as it does in the capsule, and so does system/space/'s

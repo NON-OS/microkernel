@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Tests of the Linux policy format, masks, syscall sets and lists.
+
 mod args_frame_tests;
 mod args_tests;
 mod canonical_tests;

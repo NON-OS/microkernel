@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ICMP echo: reads identifier and sequence from the header, tests for an echo
+//! request (type 8, code 0) and builds the type 0 reply with the same payload.
+
 use super::build::{build as icmp_build, BuildError};
 use super::types::{IcmpHeader, TYPE_ECHO_REPLY, TYPE_ECHO_REQUEST};
 

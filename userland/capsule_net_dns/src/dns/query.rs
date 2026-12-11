@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `build_a_query` and `build_aaaa_query`: a recursion-desired query with one
+//! question of type A or AAAA, class IN.
+
 use super::header::{FLAG_RD, HDR_LEN};
 use super::name::{encode as encode_name, NameError};
 use super::types::{CLASS_IN, TYPE_A, TYPE_AAAA};

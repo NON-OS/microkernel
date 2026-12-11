@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `send`: needs a configured address and net.l2 port, picks the next hop from
+//! the route table (gateway or the destination), resolves its MAC and sends.
+
 use core::sync::atomic::Ordering;
 
 use super::error::EgressError;

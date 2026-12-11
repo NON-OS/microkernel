@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ArpPacket`: operation, sender MAC and IPv4, target MAC and IPv4.
+
 use crate::ethernet::MacAddress;
 
 #[derive(Clone, Copy)]

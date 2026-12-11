@@ -14,7 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{slice::service::service_lookup_into, mk_yield};
+//! `run` finds net.udp and binds local port 50123; `wait` retries it, yielding
+//! between tries, until it succeeds.
+
+use nonos_libc::{mk_yield, slice::service::service_lookup_into};
 
 use crate::state::{set_udp_port, LOCAL_PORT};
 use crate::udp_client;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `resolve_a`: asks net.dns for an A record with a 4 s limit; after no answer or
+//! a DNS timeout, lookups are refused at once for 5 s.
+
 use core::sync::atomic::{AtomicI64, Ordering};
 
 use nonos_libc::mk_uptime_ms;

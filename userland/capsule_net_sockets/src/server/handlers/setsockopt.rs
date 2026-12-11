@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SETSOCKOPT: only level 3 option 1 exists, a cover-traffic tick on a
+//! connected mixnet socket.
+
 use crate::clients::nym;
 use crate::protocol::{E_BAD_LEN, E_NO_HANDLE, E_NO_TRANSPORT, E_OK, OP_SETSOCKOPT};
 use crate::server::handlers::io::{u16_at, u32_at};

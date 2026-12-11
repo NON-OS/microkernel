@@ -14,5 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ARP cache sizes: 64 entries and 8 outstanding requests.
+
 pub(super) const ENTRY_CAP: usize = 64;
 pub(super) const PENDING_CAP: usize = 8;

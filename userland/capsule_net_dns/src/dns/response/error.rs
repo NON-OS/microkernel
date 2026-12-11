@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ParseError`: a truncated message, a bad name, or a message that is not a
+//! response.
+
 use crate::dns::NameError;
 
 #[derive(Clone, Copy, PartialEq, Eq)]

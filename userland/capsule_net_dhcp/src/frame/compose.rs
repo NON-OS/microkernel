@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `broadcast_request`: wraps a BOOTP payload in UDP 68 to 67, IPv4 from 0.0.0.0
+//! to 255.255.255.255, and an Ethernet broadcast frame.
+
 use alloc::vec;
 use alloc::vec::Vec;
 

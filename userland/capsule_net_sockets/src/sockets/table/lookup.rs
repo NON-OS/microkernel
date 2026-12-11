@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Socket table queries: `with` runs a closure on one socket, `first` and
+//! `count` select by a predicate.
+
 use crate::sockets::SocketKey;
 
 use super::types::{Socket, Table};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `send`: builds a BOOTP message (at most 576 bytes), wraps it in broadcast
+//! UDP, IPv4 and Ethernet headers and hands the frame to net.l2.
+
 use crate::dhcp::{build_request, Message};
 use crate::frame::{broadcast_request, ComposeInput};
 use crate::l2_client::{send_frame, TxError};

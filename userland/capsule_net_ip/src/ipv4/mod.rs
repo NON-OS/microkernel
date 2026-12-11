@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! IPv4 in net.ip: addresses, header build and parse, and the checksum.
+
 mod addr;
 mod build;
 mod checksum;

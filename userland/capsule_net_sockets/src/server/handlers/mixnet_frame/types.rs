@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Mixnet frame layout: a 16-byte header in a 1024-byte packet, so a body is at
+//! most 1008 bytes.
+
 pub const MAGIC: u32 = 0x314D_584E;
 pub const VERSION: u8 = 1;
 pub const HEADER: usize = 16;

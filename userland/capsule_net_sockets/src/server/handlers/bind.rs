@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! BIND: port 0 picks an ephemeral port; a stream port already bound by any
+//! socket is refused; a datagram port is bound at net.udp too.
+
 use crate::clients::udp;
 use crate::protocol::{E_ALREADY_BOUND, E_BAD_ADDR, E_NO_HANDLE, E_NO_TRANSPORT, E_OK, OP_BIND};
 use crate::server::handlers::io::{ip4_at, u16_at, u32_at};

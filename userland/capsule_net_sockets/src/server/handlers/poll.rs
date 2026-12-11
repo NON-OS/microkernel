@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! POLL: one byte of readiness (bit0 readable, bit1 writable, bit2 finished)
+//! without draining; a shut read half or held bytes read as readable.
+
 use crate::clients::{tcp, udp};
 use crate::protocol::{E_NOT_CONNECTED, E_NO_HANDLE, E_NO_TRANSPORT, E_OK, OP_POLL};
 use crate::server::handlers::io::u32_at;

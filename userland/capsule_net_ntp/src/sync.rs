@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sync_once`: one SNTP exchange with 162.159.200.1:123, resent every 400 ms for
+//! up to 3 s; a reply that passes the checks sets the clock with `mk_time_adjust`.
+
 use nonos_libc::{mk_time_adjust, mk_time_millis, mk_yield};
 
 use crate::{sntp, state, udp_client};

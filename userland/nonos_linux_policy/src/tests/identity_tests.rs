@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Shows `policy_hash` and `app_id` are domain-separated BLAKE3 hashes and pins
+//! their values for the sample policy.
+
 use super::sample::policy;
 use crate::{app_id, policy_hash};
 

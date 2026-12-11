@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_RESOLVE_A: answers from the cache, or asks upstream, caches the address
+//! for its TTL and replies with 4 bytes.
+
 use crate::dns::build_a_query;
 use crate::protocol::{E_NAME_INVALID, E_OK, E_SERVFAIL, OP_RESOLVE_A};
 use crate::server::handlers::resolve_common::{address, exchange, name, xid};

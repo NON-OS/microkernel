@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Error codes net.dns puts in a reply header, including E_NOT_DIRECT for a
+//! lookup off the Direct route.
+
 pub const E_OK: u16 = 0;
 pub const E_BAD_MAGIC: u16 = 1;
 pub const E_BAD_VERSION: u16 = 2;

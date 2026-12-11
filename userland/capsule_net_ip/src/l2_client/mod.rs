@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Client for net.l2: ARP resolve, read the MAC, send and poll frames.
+
 mod arp;
 mod header;
 mod mac;

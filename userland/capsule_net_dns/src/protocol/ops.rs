@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.dns op codes: health check, resolve A, resolve AAAA, flush, set upstream.
+
 pub const OP_HEALTHCHECK: u16 = 1;
 pub const OP_RESOLVE_A: u16 = 2;
 pub const OP_RESOLVE_AAAA: u16 = 3;

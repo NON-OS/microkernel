@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `NameError`: why a DNS name could not be read or written.
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum NameError {
     Truncated,

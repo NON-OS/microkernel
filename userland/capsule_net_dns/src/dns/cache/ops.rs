@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Cache lookup, insert and expiry: a hit needs the same name and an unexpired
+//! entry; a TTL is capped at one day; a full cache overwrites in turn.
+
 use core::sync::atomic::Ordering;
 
 use super::entry::{Cache, CacheEntry, ENTRY_CAP, NAME_BYTES};

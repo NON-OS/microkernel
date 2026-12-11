@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_ROUTE_CLEAR: an admin caller empties the route table.
+
 use crate::protocol::{E_OK, E_PERM, OP_ROUTE_CLEAR};
 use crate::route::ROUTES;
 use crate::server::authz::admin;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `STATE`: net.dhcp service ports, MAC, client state and lease; `next_xid`
+//! draws a non-zero xid from `random_fill`.
+
 use core::sync::atomic::{AtomicU32, Ordering};
 use spin::Mutex;
 

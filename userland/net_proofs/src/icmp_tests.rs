@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Shows ICMP parse never panics and its payload always lies inside the input.
+
 use crate::icmp::parse::parse;
 
 extern crate alloc;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The 12-byte DNS header: id, flags, question and answer counts, with the QR
+//! bit and the RCODE read from the flags.
+
 pub const HDR_LEN: usize = 12;
 
 pub const FLAG_QR: u16 = 0x8000;

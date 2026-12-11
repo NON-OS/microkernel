@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.dhcp service loop: answers malformed requests with their errno, refuses
+//! lease-changing ops with E_PERM to callers `may_change_lease` rejects.
+
 use alloc::vec;
 
 use nonos_libc::{ipc_recv_from, slice::service::service_lookup_into};

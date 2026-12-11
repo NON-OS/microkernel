@@ -1,3 +1,6 @@
+//! The socket types the framing test mounts, with an owner stub that takes a
+//! sender to be its own process.
+
 #[path = "../../../src/sockets/types.rs"]
 pub mod types;
 

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `respond_status_only`: a net.l2 reply with an errno and no body.
+
 use super::respond;
 
 pub fn respond_status_only(

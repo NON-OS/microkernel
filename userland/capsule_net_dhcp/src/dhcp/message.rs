@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Message`: the BOOTP fields and DHCP options the client reads and sends;
+//! `new_request` stamps the client MAC into chaddr and sets the broadcast flag.
+
 use super::constants::*;
 
 #[derive(Clone, Copy, Debug, Default)]

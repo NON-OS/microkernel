@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_ROUTE_ADD: an admin caller adds a 9-byte route (network, prefix,
+//! gateway; a zero gateway is on-link); a full table gives E_TABLE_FULL.
+
 use crate::protocol::{E_BAD_LEN, E_OK, E_PERM, E_TABLE_FULL, OP_ROUTE_ADD};
 use crate::route::{Route, ROUTES};
 use crate::server::authz::admin;

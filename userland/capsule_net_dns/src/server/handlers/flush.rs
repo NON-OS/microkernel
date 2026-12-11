@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_FLUSH_CACHE: an admin caller empties the cache; anyone else gets E_PERM.
+
 use crate::protocol::{E_OK, E_PERM, OP_FLUSH_CACHE};
 use crate::server::authz::admin;
 use crate::server::parse_req::Request;

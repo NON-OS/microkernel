@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `recv_from`: takes one datagram for the local port from net.udp, with source
+//! address and port; errno 8 means none is queued.
+
 use alloc::vec;
 use alloc::vec::Vec;
 

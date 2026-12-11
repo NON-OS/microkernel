@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `poll_and_route`: takes one frame from net.l2 and queues it if it is an
+//! IPv4 packet for this host; any other frame is dropped and polling goes on.
+
 use crate::ingress::{from_frame, Inbound, IngressError};
 use crate::l2_client::{poll_frame, RxError};
 use crate::protocol::E_L2_FAULT;

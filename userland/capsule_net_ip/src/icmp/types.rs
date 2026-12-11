@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ICMP constants (8-byte header, echo request 8, echo reply 0, checksum at
+//! offset 2) and the `IcmpHeader` struct.
+
 pub const HDR_LEN: usize = 8;
 
 pub const TYPE_ECHO_REPLY: u8 = 0;
