@@ -28,8 +28,9 @@ use crate::memory::addr::PhysAddr;
 use crate::memory::iommu::IommuError;
 use crate::sys::serial::Line;
 
-use super::super::regs::WINDOW_LEN;
+use super::super::regs::{PARAMS3, PARAMS4, PROTECT, WINDOW_LEN};
 use super::super::set::{DartSet, Unit};
+use super::super::unit::{DartError, DartRegs};
 use super::super::window::DartWindow;
 
 pub(super) static SET: Mutex<Option<DartSet<DartWindow>>> = Mutex::new(None);
@@ -44,31 +45,66 @@ pub(super) fn with<T>(
 pub fn bring_up() -> Result<usize, &'static str> {
     let described = super::super::described().ok_or("the device tree names no DART")?;
     let darts = described.as_ref().map_err(|_| "the device tree's DARTs were read wrongly")?;
-    let mut units = Vec::new();
+    let (mut units, mut tally) = (Vec::new(), Tally::default());
     for d in darts.iter() {
         let Ok(va) =
             crate::memory::mmio::map_device_memory(PhysAddr::new(d.base), WINDOW_LEN as usize)
         else {
-            Line::new().str(b"[DART] ").hex(d.base).str(b": window not mapped; left out").end();
+            tally.unmapped += 1;
             continue;
         };
         // SAFETY: `map_device_memory` returned a live device mapping of
         // WINDOW_LEN bytes of the registers of the DART, never unmapped.
         let Some(window) = (unsafe { DartWindow::new(va.as_u64(), WINDOW_LEN) }) else {
+            tally.unmapped += 1;
             continue;
         };
+        let words = [PARAMS3, PARAMS4, PROTECT].map(|r| window.read32(r));
         match Unit::probe(d.phandle, window) {
             Ok(unit) => units.push(unit),
-            Err(_) => {
-                let why = b": locked by firmware or of a geometry not served; left out";
-                Line::new().str(b"[DART] ").hex(d.base).str(why).end();
-            }
+            Err(e) => tally.refused(d.base, words, matches!(e, DartError::Locked)),
         }
     }
+    tally.say(darts.count, units.len());
     if units.is_empty() {
         return Err("no described DART the driver can use");
     }
     let count = units.len();
     *SET.lock() = Some(DartSet::new(units));
     Ok(count)
+}
+
+/// Why described DARTs were left out, on one line however many there are,
+/// with the raw PARAMS3, PARAMS4 and PROTECT words of the first two refused:
+/// all zero is a DART not powered, a nonzero width one the driver refuses.
+#[derive(Default)]
+struct Tally {
+    unmapped: u64,
+    locked: u64,
+    geometry: u64,
+    first: [Option<(u64, [u32; 3])>; 2],
+}
+
+impl Tally {
+    fn refused(&mut self, base: u64, words: [u32; 3], locked: bool) {
+        *(if locked { &mut self.locked } else { &mut self.geometry }) += 1;
+        if let Some(slot) = self.first.iter_mut().find(|s| s.is_none()) {
+            *slot = Some((base, words));
+        }
+    }
+
+    fn say(&self, described: usize, kept: usize) {
+        let mut l = Line::new();
+        l.str(b"[DART] ").dec(described as u64).str(b" described, ").dec(kept as u64);
+        l.str(b" usable; locked ").dec(self.locked).str(b", geometry refused ");
+        l.dec(self.geometry).str(b", window not mapped ").dec(self.unmapped);
+        l.end();
+        for (base, [p3, p4, protect]) in self.first.iter().flatten() {
+            let mut l = Line::new();
+            l.str(b"[DART] refused ").hex(*base).str(b" PARAMS3 ").hex(u64::from(*p3));
+            l.str(b" (oas ").dec(u64::from(p3 >> 24 & 0x3f)).str(b" ias ");
+            l.dec(u64::from(p3 >> 16 & 0x3f)).str(b") PARAMS4 ").hex(u64::from(*p4));
+            l.str(b" PROTECT ").hex(u64::from(*protect)).end();
+        }
+    }
 }
