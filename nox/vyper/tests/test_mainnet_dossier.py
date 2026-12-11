@@ -49,3 +49,19 @@ def test_only_the_deploy_time_contracts_wait_for_their_block(both):
     assert waiting == {"NoxMachineBond", "NoxWorkSettlement", "NoxChunkEscrow"}
     for r in rows.values():
         assert r["compiled_runtime_keccak"].startswith("0x") and len(r["initcode_keccak"]) == 66
+
+
+EIP_170 = 24_576
+OSAKA_TX_CAP = 2**24  # EIP-7825
+
+
+def test_every_contract_fits_eip_170_and_every_creation_the_osaka_cap(both):
+    """Each runtime at most 24,576 bytes (EIP-170), each creation under
+    the Osaka per-transaction gas cap of 2^24 (EIP-7825); the margins
+    print with -s."""
+    rows, _, _ = both
+    for name, r in rows.items():
+        print(f"{name:20s} {r['bytes']:>6,} B, margin {EIP_170 - r['bytes']:>6,}; "
+              f"creation {r['creation_gas']:>10,} gas, margin {OSAKA_TX_CAP - r['creation_gas']:>10,}")
+        assert r["bytes"] <= EIP_170, name
+        assert r["creation_gas"] < OSAKA_TX_CAP, name
