@@ -72,8 +72,11 @@ to be proved of `add`.
   `Formal.Cap.cancelled (abs …) (abs …)`, the specification post-state
   with the waiters of every emptied slot woken, and assume nothing about it.
   That the kernel `cancel_gone`, run by `life::run` after Delete, Move and
-  Revoke, performs `Formal.Cap.cancelled` is the open half below. No release
-  row claims E4 complete until it is proved.
+  Revoke, performs `Formal.Cap.cancelled` is proved in
+  `CapCoreCancelAbsRefinement.lean` (`cancel_gone_abs`), for an IPC state
+  whose blocked threads act on a table index. Composing it with each table
+  step through `life::run` is still open; no release row claims E4 complete
+  until it is.
 - The IPC half of Revoke, waking a thread blocked through a slot it
   cleared, is kernel state outside the tables of the core. `hipc` takes it as
   given here. Its code is `cancel_gone` (`src/capabilities/core/ipc`),
@@ -137,12 +140,15 @@ theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
   invariant in its place).
   The leader leaving while threads remain refines the separate step
   `Step.threadLeaveLeader` (`leave_leader_refines`), which keeps the table
-  live for them. Open: the leave of the last member (`close`, the `exit` row).
-  Done there so far: `close_loop_spec`, the Delete loop as a chain of
-  `Step.delete`, and `delete_succeeds`, by which `close` spent-clock
-  fallback (reparent and clear by hand) is unreachable while
+  live for them. `close` refines `exit` (`CapCoreCloseExitRefinement.lean`,
+  `close_refines`): its Delete loop is a chain of `Step.delete`
+  (`close_loop_spec`), and what it writes after is `exitPost` of the state
+  the chain reached, read with `closeBase`, under `IpcInv` of the start and
+  the named shape premises. `delete_succeeds` makes `close` spent-clock
+  fallback (reparent and clear by hand) unreachable while
   clock + slots ≤ u64::MAX, so it is dead code in every state the theorem
-  covers. `cancel_gone_ok` states the cancel `close` runs after the loop.
+  covers. Open: the whole `leave` of the last member, its own reset composed
+  with `close_refines`.
 - Caller: thread create and thread exit, through `capabilities::held`
   (`join` and `leave`), and spawn and the last exit (`open` and `close`).
 - `join` refines `Step.threadJoin` when the thread is `Fresh` and the
