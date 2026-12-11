@@ -32,17 +32,20 @@ fn word(i: usize) -> u32 {
     u32::from_le_bytes([TXPWR[4 * i], TXPWR[4 * i + 1], TXPWR[4 * i + 2], TXPWR[4 * i + 3]])
 }
 
-/// `rtw89_channel_to_idx` over both bands, 2 GHz first.
-pub const fn ch_index(c: Chan) -> usize {
+/// `rtw89_channel_to_idx` over both bands, 2 GHz first; `None` for a number
+/// the table has no row for, which once wrapped below channel 149.
+pub const fn ch_index(c: Chan) -> Option<usize> {
     match (c.five, c.ch) {
-        (false, ch) => ch as usize - 1,
-        (true, ch @ 36..=64) => 14 + (ch as usize - 36) / 2,
-        (true, ch @ 100..=144) => 14 + 15 + (ch as usize - 100) / 2,
-        (true, ch) => 14 + 38 + (ch as usize - 149) / 2,
+        (false, ch @ 1..=14) => Some(ch as usize - 1),
+        (true, ch @ 36..=64) => Some(14 + (ch as usize - 36) / 2),
+        (true, ch @ 100..=144) => Some(14 + 15 + (ch as usize - 100) / 2),
+        (true, ch @ 149..=177) => Some(14 + 38 + (ch as usize - 149) / 2),
+        _ => None,
     }
 }
 
 pub fn set_txpwr(r: &impl Mmio, c: Chan) {
+    let Some(index) = ch_index(c) else { return };
     let band = c.five as usize;
     for i in 0..BYRATE_WORDS {
         r.write32(R_AX_PWR_BY_RATE + 4 * i as u32, word(band * BYRATE_WORDS + i));
@@ -55,7 +58,7 @@ pub fn set_txpwr(r: &impl Mmio, c: Chan) {
         }
     }
     Bb(r).mask(0x4494, 0x300_0000, 0); // R_DCFO_OPT B_TXSHAPE_TRIANGULAR_CFG
-    let base = 2 * BYRATE_WORDS + 2 + ch_index(c) * CH_WORDS;
+    let base = 2 * BYRATE_WORDS + 2 + index * CH_WORDS;
     // Limits then RU limits: contiguous from R_AX_PWR_LMT to 0xd36c.
     for i in 0..CH_WORDS {
         r.write32(R_AX_PWR_LMT + 4 * i as u32, word(base + i));

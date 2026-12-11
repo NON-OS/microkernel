@@ -16,11 +16,15 @@ pub struct Chan {
 const BASE_5G: [u8; 4] = [36, 100, 132, 149];
 
 impl Chan {
-    /// A channel this driver tunes, or `None`.
+    /// A channel this driver tunes, or `None`: 1 to 14, or a 20 MHz 5 GHz
+    /// channel (36 to 64 and 100 to 144 in fours, 149 to 177 in fours). Any
+    /// number from 36 to 177 was taken, so a beacon naming 65 to 99 or 145
+    /// to 148 tuned there and read another channel power limits
+    /// (NKA-2026-113).
     pub const fn new(five: bool, ch: u8) -> Option<Chan> {
         let ok = match five {
             false => ch >= 1 && ch <= 14,
-            true => ch >= 36 && ch <= 177,
+            true => matches!(ch, 36..=64 | 100..=144) && ch % 4 == 0 || matches!(ch, 149..=177) && ch % 4 == 1,
         };
         if ok {
             Some(Chan { five, ch })

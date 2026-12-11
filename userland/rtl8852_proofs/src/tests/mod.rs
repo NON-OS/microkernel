@@ -23,3 +23,4 @@ mod stage_tests;
 pub mod station;
 mod tune_tests;
 mod wpa3_tests;
+mod chan_list_tests;

@@ -21,7 +21,7 @@ use alloc::vec::Vec;
 
 use super::listen::{listen, Heard};
 use crate::dot11::mgmt::probe_request;
-use crate::regdom::Band;
+use crate::regdom::{join_channel, Band};
 use crate::softmac::radio::{Env, Radio};
 
 /// The 802.11b/g rates a probe offers, the CCK ones basic.
@@ -56,6 +56,9 @@ pub(super) fn visit<R: Radio, E: Env>(
     listen(r, env, h, dwell).map(|(beacon, named)| Found {
         beacon,
         band,
-        channel: named.unwrap_or(channel),
+        // The channel of the beacon, only as the world table and the channel
+        // it was heard on allow, as the other drivers' joins ask
+        // (NKA-2026-113).
+        channel: named.and_then(|n| join_channel(channel, n)).unwrap_or(channel),
     })
 }
