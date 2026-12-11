@@ -23,5 +23,8 @@ use crate::arch::aarch64::timer::broadcast;
 
 /// What roster CPU `cpu` may enter now (`select::allowance`).
 pub(super) fn allow(cpu: usize) -> Allow {
-    allowance(cpu, broadcast::owner(), broadcast::ready(), powerdown::available())
+    // A powerdown keeps no SME streaming state or ZA (suspend.S), so none
+    // while a task is live on this CPU.
+    let resume = powerdown::available() && !crate::arch::aarch64::fpu::sme_open::live_here();
+    allowance(cpu, broadcast::owner(), broadcast::ready(), resume)
 }

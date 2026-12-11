@@ -59,3 +59,14 @@ pub unsafe fn close() {
             t = out(reg) _, s = in(reg) CPACR_SMEN, options(nostack));
     }
 }
+
+/// Whether SME holds live state on this CPU: open, with streaming mode or
+/// ZA on. A powerdown keeps neither ZA nor the streaming registers, so an
+/// idle state that loses them is not entered then (idle_states/allow.rs).
+pub(crate) fn live_here() -> bool {
+    let cpacr: u64;
+    // SAFETY: EL1 reads its own CPACR_EL1; the read changes no state.
+    unsafe { asm!("mrs {}, cpacr_el1", out(reg) cpacr, options(nomem, nostack)) };
+    // SAFETY: SMEN is open (checked first), so reading SVCR does not trap.
+    cpacr & CPACR_SMEN == CPACR_SMEN && unsafe { super::sme::svcr() } & 0b11 != 0
+}

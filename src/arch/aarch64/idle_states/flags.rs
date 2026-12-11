@@ -16,7 +16,7 @@
 
 //! Which optional parts of a suspend context this CPU has (asm/suspend.h).
 
-use super::layout::{FLAG_GICV3, FLAG_MTE2, FLAG_PAN, FLAG_SSBS, FLAG_SVE};
+use super::layout::{FLAG_GICV3, FLAG_MTE2, FLAG_PAN, FLAG_SME, FLAG_SSBS, FLAG_SVE};
 use crate::arch::aarch64::cpu::{has_feature, CpuFeature};
 use crate::arch::aarch64::gic::{chosen_version, GicVersion};
 
@@ -29,6 +29,7 @@ pub(super) fn flags() -> u64 {
         (has_feature(CpuFeature::Sve), FLAG_SVE),
         (has_feature(CpuFeature::Mte2), FLAG_MTE2),
         (has_feature(CpuFeature::Ssbs), FLAG_SSBS),
+        (has_feature(CpuFeature::Sme), FLAG_SME),
     ];
     for (present, bit) in parts {
         if present {

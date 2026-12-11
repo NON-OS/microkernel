@@ -28,6 +28,9 @@
  *   MDSCR_EL1, OS lock  debug state as it was, whatever firmware left
  *   PAN             PSTATE.PAN, set in the kernel (security/pan.rs)
  *   ZCR_EL1         with SVE, EL1 vector length
+ *   TPIDR2_EL0, SMCR_EL1  with SME, the lazy ZA of the running task save
+ *                   pointer and the streaming vector length; ZA and the
+ *                   streaming registers are never live here (allow.rs)
  *   GCR_EL1         with MTE2, the tags IRG may pick (security/mte)
  *   ICC_*_EL1       with GICv3, the CPU interface, which is in the core
  *   FPCR, FPSR, Q0-Q31  when FP/SIMD was live: lazy FP leaves a thread
@@ -114,7 +117,12 @@ aarch64_cpu_suspend:
     SAVE    S3_0_C4_C2_3, CTX_PAN       /* PAN */
 2:  tbz     x10, #FLAG_SVE, 3f
     SAVE    S3_0_C1_C2_0, CTX_ZCR       /* ZCR_EL1 */
-3:  tbz     x10, #FLAG_MTE2, 4f
+3:  tbz     x10, #FLAG_SME, 31f
+    SAVE    S3_3_C13_C0_5, CTX_TPIDR2   /* TPIDR2_EL0 */
+    ldr     x11, [x0, #CTX_CPACR]       /* SMCR_EL1 only while SMEN is */
+    tbz     x11, #24, 31f               /* open: shut, it traps, and the */
+    SAVE    S3_0_C1_C2_6, CTX_SMCR      /* next open writes it anyway */
+31: tbz     x10, #FLAG_MTE2, 4f
     SAVE    S3_0_C1_C6_6, CTX_GCR       /* GCR_EL1 */
 4:  tbz     x10, #FLAG_GICV3, 5f
     SAVE    S3_0_C12_C12_5, CTX_ICC_SRE /* ICC_SRE_EL1 */
@@ -275,7 +283,13 @@ aarch64_resume_high:
     LOAD    S3_0_C4_C2_3, CTX_PAN       /* PAN */
 11: tbz     x10, #FLAG_SVE, 12f
     LOAD    S3_0_C1_C2_0, CTX_ZCR       /* ZCR_EL1 */
-12: tbz     x10, #FLAG_MTE2, 13f
+12: tbz     x10, #FLAG_SME, 121f
+    LOAD    S3_3_C13_C0_5, CTX_TPIDR2   /* TPIDR2_EL0 */
+    ldr     x11, [x0, #CTX_CPACR]       /* restored above, with its ISB */
+    tbz     x11, #24, 121f
+    LOAD    S3_0_C1_C2_6, CTX_SMCR      /* SMCR_EL1 */
+    isb
+121: tbz    x10, #FLAG_MTE2, 13f
     LOAD    S3_0_C1_C6_6, CTX_GCR       /* GCR_EL1 */
 13: tbz     x10, #FLAG_GICV3, 14f
     LOAD    S3_0_C12_C12_5, CTX_ICC_SRE /* ICC_SRE_EL1 */

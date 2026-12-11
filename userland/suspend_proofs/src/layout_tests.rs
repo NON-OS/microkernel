@@ -38,6 +38,7 @@ fn rust_and_the_header_agree() {
         (layout::FLAG_SVE, "FLAG_SVE"),
         (layout::FLAG_MTE2, "FLAG_MTE2"),
         (layout::FLAG_SSBS, "FLAG_SSBS"),
+        (layout::FLAG_SME, "FLAG_SME"),
     ];
     for (bit, name) in flags {
         assert_eq!(bit, 1 << value(name), "{name}");

@@ -56,8 +56,10 @@
 #define CTX_FPCR 344
 #define CTX_FPSR 352
 /* Q0-Q31, 16-aligned, after one pad word. */
-#define CTX_Q 368
-#define CTX_SIZE 880
+#define CTX_TPIDR2 368
+#define CTX_SMCR 376
+#define CTX_Q 384
+#define CTX_SIZE 896
 
 /* "NONOSRSM": an armed context, built 16 bits at a time (ARMED_INTO). */
 #define CTX_ARMED 0x4e4f4e4f5352534d
@@ -85,6 +87,7 @@
 #define FLAG_SVE 3
 #define FLAG_MTE2 4
 #define FLAG_SSBS 5
+#define FLAG_SME 6
 
 /* What the call returns when the core powered down and came back. PSCI
  * own answers are 0 and negative. */

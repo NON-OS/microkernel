@@ -18,7 +18,7 @@
 //! `asm/suspend.h`; the asserts below and the proofs hold the two equal.
 
 /// Words before the vector registers: through FPSR, then one pad word.
-pub const WORDS: usize = 46;
+pub const WORDS: usize = 48;
 
 /// Word indices, each `CTX_*` / 8.
 pub const MAGIC: usize = 0;
@@ -34,10 +34,11 @@ pub const FLAG_PAN: u64 = 1 << 2;
 pub const FLAG_SVE: u64 = 1 << 3;
 pub const FLAG_MTE2: u64 = 1 << 4;
 pub const FLAG_SSBS: u64 = 1 << 5;
+pub const FLAG_SME: u64 = 1 << 6;
 
 /// `SUSPEND_RESUMED`: the core powered down and came back.
 pub const RESUMED: i64 = 1;
 
 /// `CTX_Q` and `CTX_SIZE`.
-pub const Q_OFFSET: usize = 368;
-pub const SIZE: usize = 880;
+pub const Q_OFFSET: usize = 384;
+pub const SIZE: usize = 896;
