@@ -27,6 +27,7 @@ pub(crate) mod hibernate;
 mod interactive;
 mod kv;
 mod kv_formats;
+mod kv_widths;
 mod models;
 mod moe;
 mod prefix;

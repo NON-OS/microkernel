@@ -79,7 +79,7 @@ pub fn attention_block(cx: Ctx, layer: usize, rows: &[Row], h: &mut [f32], kvs: 
         norm_heads(&mut q, &store.f32s(qn), c.rms_eps);
         norm_heads(&mut k, &store.f32s(kn), c.rms_eps);
     }
-    let (qd, kd) = (c.q_dim(), c.kv_dim());
+    let (qd, kd, vd) = (c.q_dim(), c.kv_dim(), c.kv_dim_v());
     let factors = l.rope_freqs.map(|t| store.f32s(&t));
     for (i, row) in rows.iter().enumerate() {
         rope(
@@ -98,7 +98,7 @@ pub fn attention_block(cx: Ctx, layer: usize, rows: &[Row], h: &mut [f32], kvs: 
             c.rope,
             factors.as_deref(),
         );
-        kvs[row.slot].write(layer, row.pos, &k[i * kd..(i + 1) * kd], &v[i * kd..(i + 1) * kd]);
+        kvs[row.slot].write(layer, row.pos, &k[i * kd..(i + 1) * kd], &v[i * vd..(i + 1) * vd]);
     }
     let attended = attend(cx, layer, rows, &q, kvs);
     let o = matmul(cx, &l.o, &attended);

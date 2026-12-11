@@ -60,7 +60,10 @@ pub struct Config {
     pub n_ff: usize,
     pub n_head: usize,
     pub n_head_kv: usize,
+    /// The width of a head in Q and K.
     pub head_dim: usize,
+    /// The width of a head in V: the same but for DeepSeek-V2.
+    pub head_dim_v: usize,
     pub n_vocab: usize,
     pub n_ctx: usize,
     pub rope_base: f32,
@@ -90,6 +93,9 @@ impl Config {
             n_head,
             n_head_kv: u(b"attention.head_count_kv").unwrap_or(n_head),
             head_dim: u(b"attention.key_length").unwrap_or(n_embd / n_head.max(1)),
+            head_dim_v: u(b"attention.value_length")
+                .or_else(|_| u(b"attention.key_length"))
+                .unwrap_or(n_embd / n_head.max(1)),
             n_vocab: embd.rows(),
             n_ctx: u(b"context_length")?,
             rope_base: g.arch_key(b"rope.freq_base").and_then(|k| g.f32(&k)).unwrap_or(10_000.0),
@@ -112,6 +118,7 @@ impl Config {
             || !even_heads
             || !cfg.head_dim.is_multiple_of(2)
             || cfg.head_dim > MAX_HEAD_DIM
+            || cfg.head_dim_v > MAX_HEAD_DIM
             || embd.row_len() != n_embd
         {
             return Err(GgufError::Malformed);
@@ -122,6 +129,16 @@ impl Config {
     /// Width of K and V for one position: every KV head.
     pub fn kv_dim(&self) -> usize {
         self.n_head_kv * self.head_dim
+    }
+
+    /// Width of V for one position.
+    pub fn kv_dim_v(&self) -> usize {
+        self.n_head_kv * self.head_dim_v
+    }
+
+    /// Width of the output of the attention: every head V.
+    pub fn out_dim(&self) -> usize {
+        self.n_head * self.head_dim_v
     }
 
     pub fn q_dim(&self) -> usize {

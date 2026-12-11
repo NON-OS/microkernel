@@ -29,14 +29,24 @@ pub struct KvFormat {
     pub bits: KvBits,
     /// Values per row: every KV head of one position.
     pub width: usize,
+    /// Values per row of keys, wider than the values' where a head key
+    /// carries more than its value (the 192 against 128 of DeepSeek-V2).
+    pub key_width: usize,
 }
 
 impl KvFormat {
     /// The quantized formats need whole blocks per head, so that a head
     /// values decode on their own.
     pub fn new(bits: KvBits, width: usize, head_dim: usize) -> Option<KvFormat> {
-        let blocks = head_dim.is_multiple_of(BLOCK) && width.is_multiple_of(BLOCK);
-        (bits == KvBits::F16 || blocks).then_some(KvFormat { bits, width })
+        KvFormat::split(bits, (width, head_dim), (width, head_dim))
+    }
+
+    /// A format whose keys and values differ in width: (row, head) each.
+    pub fn split(bits: KvBits, keys: (usize, usize), values: (usize, usize)) -> Option<KvFormat> {
+        let whole =
+            |(row, head): (usize, usize)| row.is_multiple_of(BLOCK) && head.is_multiple_of(BLOCK);
+        let format = KvFormat { bits, width: values.0, key_width: keys.0 };
+        (bits == KvBits::F16 || (whole(keys) && whole(values))).then_some(format)
     }
 
     /// The format keys are kept in: 4-bit keys lose too much (a quarter of
@@ -44,8 +54,8 @@ impl KvFormat {
     /// at 8 bits and only its values at 4.
     pub fn keys(&self) -> KvFormat {
         match self.bits {
-            KvBits::Q4 => KvFormat { bits: KvBits::Q8, ..*self },
-            _ => *self,
+            KvBits::Q4 => KvFormat { bits: KvBits::Q8, width: self.key_width, ..*self },
+            _ => KvFormat { width: self.key_width, ..*self },
         }
     }
 

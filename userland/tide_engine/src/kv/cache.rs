@@ -43,13 +43,15 @@ impl KvCache {
 
     /// An f16 cache for a model, the format ggml keeps by default.
     pub fn f16(cfg: &Config) -> KvCache {
-        KvCache::new(KvFormat { bits: KvBits::F16, width: cfg.kv_dim() }, cfg.n_layer)
+        let format = KvFormat { bits: KvBits::F16, width: cfg.kv_dim_v(), key_width: cfg.kv_dim() };
+        KvCache::new(format, cfg.n_layer)
     }
 
     /// A cache of `bits` for a model; None when its heads are not whole
     /// blocks of the quantized formats.
     pub fn for_model(cfg: &Config, bits: KvBits) -> Option<KvCache> {
-        KvFormat::new(bits, cfg.kv_dim(), cfg.head_dim).map(|f| KvCache::new(f, cfg.n_layer))
+        let (keys, values) = ((cfg.kv_dim(), cfg.head_dim), (cfg.kv_dim_v(), cfg.head_dim_v));
+        KvFormat::split(bits, keys, values).map(|f| KvCache::new(f, cfg.n_layer))
     }
 
     /// A cache that starts where `prefix` ends and shares its positions.

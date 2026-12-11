@@ -27,11 +27,11 @@ use super::{Ctx, Row};
 /// Every row keys and values are already in the cache of its session.
 pub fn attend(cx: Ctx, layer: usize, rows: &[Row], q: &[f32], kvs: &[KvCache]) -> Vec<f32> {
     let c = cx.cfg;
-    let hd = c.head_dim;
+    let (hd, hv) = (c.head_dim, c.head_dim_v);
     let group = c.n_head / c.n_head_kv;
     let scale = 1.0 / libm::sqrtf(hd as f32);
-    let mut out = vec![0f32; rows.len() * c.q_dim()];
-    cx.pool.chunks(&mut out, hd, &|i, o| {
+    let mut out = vec![0f32; rows.len() * c.out_dim()];
+    cx.pool.chunks(&mut out, hv, &|i, o| {
         let (row, head) = (&rows[i / c.n_head], i % c.n_head);
         let kv = &kvs[row.slot];
         // The query meets f16 keys in f16, as ggml rounds it.
@@ -51,7 +51,7 @@ pub fn attend(cx: Ctx, layer: usize, rows: &[Row], q: &[f32], kvs: &[KvCache]) -
             sum += *s;
         }
         let inv = 1.0 / sum;
-        let mut v = vec![0f32; hd];
+        let mut v = vec![0f32; hv];
         for (t, s) in scores.iter().enumerate() {
             kv.value(cx.kernels, layer, t, head / group, &mut v);
             let p = s * inv;

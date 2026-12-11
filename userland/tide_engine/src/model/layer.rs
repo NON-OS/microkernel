@@ -84,7 +84,7 @@ impl LayerRefs {
             attn_norm: t("attn_norm.weight")?.shaped(e, 1)?,
             q: t("attn_q.weight")?.shaped(e, q)?,
             k: t("attn_k.weight")?.shaped(e, kv)?,
-            v: t("attn_v.weight")?.shaped(e, kv)?,
+            v: t("attn_v.weight")?.shaped(e, c.kv_dim_v())?,
             qkv_bias: match c.arch {
                 Arch::Qwen2 => Some([
                     t("attn_q.bias")?.shaped(q, 1)?,
@@ -100,7 +100,7 @@ impl LayerRefs {
                 ]),
                 _ => None,
             },
-            o: t("attn_output.weight")?.shaped(q, e)?,
+            o: t("attn_output.weight")?.shaped(c.out_dim(), e)?,
             ffn_norm: t("ffn_norm.weight")?.shaped(e, 1)?,
             rope_freqs,
             ffn: match c.experts {

@@ -27,7 +27,7 @@ use nonos_hash::sha256;
 use tide_abi::KvBits;
 
 const MAGIC: u32 = 0x4B45_4454; // "TDEK"
-const HEADER: usize = 32;
+const HEADER: usize = 40;
 
 fn word(b: &[u8], at: usize) -> u64 {
     let mut w = [0u8; 8];
@@ -42,7 +42,8 @@ impl KvCache {
         let mut out = Vec::with_capacity(HEADER + self.bytes());
         out.extend_from_slice(&MAGIC.to_le_bytes());
         out.extend_from_slice(&(self.format.bits as u32).to_le_bytes());
-        for v in [self.format.width as u64, self.k.len() as u64, self.base_len as u64] {
+        let f = self.format;
+        for v in [f.width as u64, f.key_width as u64, self.k.len() as u64, self.base_len as u64] {
             out.extend_from_slice(&v.to_le_bytes());
         }
         for rows in self.k.iter().chain(self.v.iter()) {
@@ -66,9 +67,9 @@ impl KvCache {
         }
         let bits =
             KvBits::from_u32(u32::from_le_bytes([bytes[4], bytes[5], bytes[6], bytes[7]])).ok()?;
-        let (width, layers, base_len) =
-            (word(bytes, 8) as usize, word(bytes, 16) as usize, word(bytes, 24) as usize);
-        let format = KvFormat { bits, width };
+        let [width, key_width, layers, base_len] =
+            [8, 16, 24, 32].map(|at| word(bytes, at) as usize);
+        let format = KvFormat { bits, width, key_width };
         if base.as_ref().map_or(0, |b| b.len()) != base_len
             || base.as_ref().is_some_and(|b| b.format != format)
         {
