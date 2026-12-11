@@ -3,7 +3,7 @@
 //! The serving loop: one request answered per pass (answer.rs), then the
 //! link clock and a step of the background scan (after.rs).
 
-use nonos_libc::{mk_ipc_recv_from, ipc_reply};
+use nonos_libc::{ipc_recv_from, ipc_reply};
 use nonos_wifi_core::netif::{wire, MAX_RESPONSE};
 
 use crate::setup::Mapped;
@@ -45,13 +45,7 @@ pub fn run(mapped: Option<Mapped>, stage: Stage) -> ! {
         // FIFO that crosses under concurrent callers, so net_core link-status
         // reply could land in the inbox of the panel.
         let mut sender_pid = 0u32;
-        let n = mk_ipc_recv_from(
-            SERVICE_INBOX,
-            rx.as_mut_ptr(),
-            rx.len(),
-            IDLE_TIMEOUT_MS,
-            &mut sender_pid,
-        );
+        let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], IDLE_TIMEOUT_MS, &mut sender_pid, None);
         if n > 0 && sender_pid != 0 {
             let req = &mut rx[..n as usize];
             let len = answer(req, sender_pid, &mut radio, &mut session, &scanner, stage, &mut tx);
