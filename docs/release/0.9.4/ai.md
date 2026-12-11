@@ -70,7 +70,7 @@ before it runs.
 | B-R2 | R2: DeepSeek 671B on 16 GB, 2 tokens per second | engine | open |
 | B-R1 | R1: a 1T mixture-of-experts model on 16 GB, 1 token per second | engine | open |
 | B-R3 | R3: 405B dense serving 64 agents | engine | open |
-| B-R8 | R8: a 30B MoE on 8 GB faster than llama.cpp with 32 GB | engine | open |
+| B-R8 | R8: a 30B MoE on 8 GB faster than llama.cpp with 32 GB. Run as `--r8` in [0.9.4-tide-ladder.md](../0.9.4-tide-ladder.md): Qwen3-30B-A3B streamed with its pinned fit in an 8 GB KVM guest, llama.cpp on the same file in a 32 GB KVM guest (`nonos-llama-guest.py --record r8`), both reading the model with O_DIRECT. Open: the run, its numbers and receipt | engine | open |
 
 The evidence of B-R4, run 009, both sides in a 16 GB KVM guest with the model
 read past the page cache of the host (`cache=none`, O_DIRECT):

@@ -35,13 +35,14 @@ LINE = re.compile(r"\[TIDE-FIT\] (\S+) fitted to (\d+) MiB: full (\S+) tokens/s,
                   r"wave; fitted (\S+) tokens/s, (\d+) MiB read a wave; (the same|different) tokens")
 
 
-def argv(fitted, pinned, set_files, models_dir, image, serial, smp, timeout):
-    """the arguments of nonos-qemu: the argv of the class at 32 GB, the fitted file
-    laid beside the model, the boot ended at DONE."""
+def argv(fitted, pinned, set_files, models_dir, image, serial, smp, timeout, cls=CLASS,
+         memory=MEMORY):
+    """nonos-qemu arguments: the class argv at 32 GB, or `cls` at
+    `memory`, the fitted file laid beside the model, the boot ended at DONE."""
     if not os.path.basename(fitted).startswith("tide-fitted-"):
         raise ValueError(f"{fitted}: tide-fit names its file tide-fitted-<digest>")
-    args = class_argv(CLASS, pinned, set_files, models_dir, image, serial, smp, timeout,
-                      memory=MEMORY)
+    args = class_argv(cls, pinned, set_files, models_dir, image, serial, smp, timeout,
+                      memory=memory)
     args[-1] = re.escape(DONE)
     return args + ["--with", os.path.abspath(fitted)]
 
