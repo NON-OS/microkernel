@@ -6,6 +6,8 @@ Every file here is public data. None is a secret.
 |---|---|---|
 | `v4-td10.quote` | A TDX quote, version 4, TDX 1.0 TD report. | The `dcap-qvl` crate 0.7.1 on crates.io, `sample/tdx_quote`, its first 4936 bytes: the file ends in 70 zero bytes after the signature data, which a quote does not hold. |
 | `v5-td15.quote` | A TDX quote, version 5, body type 3 (TDX 1.5 TD report). | The same crate, `sample/tdx_quote_outdated`. |
+| `crl/root.crl` | The Intel SGX Root CA revocation list. | `certificates.trustedservices.intel.com/IntelSGXRootCA.der`, fetched 2026-12-09; it verifies under the pinned root with `openssl crl -CAfile`. |
+| `crl/pck-platform.crl`, `crl/pck-processor.crl` | The PCK Platform CA and Processor CA revocation lists, 57 and 13 entries. | `api.trustedservices.intel.com/sgx/certification/v4/pckcrl?ca=platform&encoding=der` and `ca=processor`, fetched 2026-12-09. The Platform CA list verifies with `openssl crl -CAfile` under the Platform CA certificate the quotes carry; none of the three PCK certificates of the quotes is on it. |
 | `v5-body4.quote` | A TDX quote, version 5, body type 4, which the check does not read. | The same crate, `sample/tdx_quote_td15ex`. |
 
 The pinned Intel SGX Root CA (`userland/nsh_cvm/roots/tdx/intel-sgx-root.der`)

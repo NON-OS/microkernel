@@ -39,7 +39,7 @@ fn each_pck_chain_names_a_platform_and_its_tcb() {
     for q in [V4, V5] {
         let sd = sigdata::parse(quote::parse(q).unwrap().sig_data).expect("signature data");
         assert_eq!(pem::certificates(sd.pem).unwrap().len(), 3);
-        let p = pck::check(sd.pem).expect("chain");
+        let p = pck::check(sd.pem, &INTEL_CRLS, TDX_NOW).expect("chain");
         assert_ne!(p.fmspc, [0; 6]);
         assert!(p.tcb.pce_svn > 0);
     }

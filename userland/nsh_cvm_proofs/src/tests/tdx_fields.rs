@@ -24,7 +24,7 @@ use nsh_cvm::tdx::{pck, quote, sigdata, TdxRefusal as R};
 
 fn judged(change: impl FnOnce(&mut [u8])) -> Option<R> {
     let q = quote::parse(V4).unwrap();
-    let pck = pck::check(sigdata::parse(q.sig_data).unwrap().pem).unwrap();
+    let pck = pck::check(sigdata::parse(q.sig_data).unwrap().pem, &INTEL_CRLS, TDX_NOW).unwrap();
     let mut body = q.body.to_vec();
     change(&mut body);
     let r = [release(V4)];

@@ -24,6 +24,17 @@ pub const V4: &[u8] = include_bytes!("../vectors/tdx/v4-td10.quote");
 pub const V5: &[u8] = include_bytes!("../vectors/tdx/v5-td15.quote");
 pub const V5_BODY4: &[u8] = include_bytes!("../vectors/tdx/v5-body4.quote");
 
+/// The Intel SGX Root CA list and the PCK Platform and Processor CA lists,
+/// as Intel served them (vectors/tdx/SOURCES.md).
+pub const ROOT_CRL: &[u8] = include_bytes!("../vectors/tdx/crl/root.crl");
+pub const PLATFORM_CRL: &[u8] = include_bytes!("../vectors/tdx/crl/pck-platform.crl");
+pub const PROCESSOR_CRL: &[u8] = include_bytes!("../vectors/tdx/crl/pck-processor.crl");
+pub const INTEL_CRLS: [&[u8]; 3] = [ROOT_CRL, PLATFORM_CRL, PROCESSOR_CRL];
+/// 2026-12-10 00:00:00 UTC: inside every list.
+pub const TDX_NOW: u64 = 1_796_860_800;
+/// 2027-01-08 22:27:03 UTC, the nextUpdate of the Platform CA list.
+pub const PLATFORM_NEXT: u64 = 1_799_447_223;
+
 /// Where the TD report starts in a quote of each version.
 pub fn body_at(quote: &[u8]) -> usize {
     if quote[0] == 4 {
@@ -59,5 +70,7 @@ pub fn policy<'a>(releases: &'a [TdxRelease], q: &[u8]) -> TdxPolicy<'a> {
         min_tee_tcb_svn: [0; 16],
         min_sgx_tcb: SgxTcb::default(),
         min_qe_svn: 0,
+        crls: &INTEL_CRLS,
+        now: TDX_NOW,
     }
 }

@@ -22,6 +22,7 @@ mod crl;
 mod ext;
 mod key;
 mod parse;
+mod revocation;
 mod sig;
 pub mod time;
 
@@ -29,6 +30,7 @@ pub use crl::{parse_crl, Crl, MAX_CRL};
 pub use ext::Extensions;
 pub use key::Key;
 pub use parse::parse;
+pub use revocation::revoked_under;
 pub use sig::{verify_p256, verify_p384, verify_pkcs1_sha256, verify_pss_sha384};
 
 /// RSASSA-PSS with SHA-384, MGF1 with SHA-384, a 48-byte salt and trailer

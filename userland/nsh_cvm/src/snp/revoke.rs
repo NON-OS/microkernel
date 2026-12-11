@@ -25,7 +25,7 @@
 use super::policy::{KeyKind, SnpPolicy};
 use super::product::Product;
 use super::refusal::SnpRefusal;
-use crate::x509::{parse, parse_crl, Cert};
+use crate::x509::{parse, revoked_under, Cert};
 
 /// The judgement of `crls` at `now` for a certificate `cert` under the
 /// intermediate `pinned` of the root `ark`: refused unless one list `ark`
@@ -39,14 +39,10 @@ pub fn judge(
     pinned: &Cert<'_>,
     cert: &Cert<'_>,
 ) -> Result<(), SnpRefusal> {
-    let lists = crls.iter().filter_map(|d| parse_crl(d));
-    let mut lists = lists.filter(|c| c.current(now) && c.signed_by(ark)).peekable();
-    if lists.peek().is_none() {
-        return Err(SnpRefusal::Revocation);
-    }
-    match lists.any(|l| l.revokes(pinned.serial) || l.revokes(cert.serial)) {
-        true => Err(SnpRefusal::Revoked),
-        false => Ok(()),
+    match revoked_under(crls, now, ark, &[pinned.serial, cert.serial]) {
+        None => Err(SnpRefusal::Revocation),
+        Some(true) => Err(SnpRefusal::Revoked),
+        Some(false) => Ok(()),
     }
 }
 
