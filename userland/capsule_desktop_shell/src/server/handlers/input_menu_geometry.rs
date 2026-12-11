@@ -23,9 +23,6 @@ use crate::render::ui_font;
 use crate::state::input_menu::InputMenu;
 
 const PANEL_W: u32 = 520;
-/// The title and the note above the rows.
-const HEAD_H: u32 = 92;
-const ROW_H: u32 = 32;
 const FOOT_H: u32 = 20;
 pub(crate) const VISIBLE: usize = 8;
 
@@ -35,8 +32,8 @@ pub(crate) fn first_row(at: usize) -> usize {
 }
 
 pub(crate) fn panel_rect(w: u32, h: u32, rows: usize) -> Rect {
-    let tall = HEAD_H + rows.min(VISIBLE) as u32 * ROW_H + FOOT_H;
-    let (pw, ph) = (ui_font::px(PANEL_W).min(w), ui_font::px(tall).min(h));
+    let tall = ui_font::input_head_h() + rows.min(VISIBLE) as u32 * ui_font::input_row_h();
+    let (pw, ph) = (ui_font::px(PANEL_W).min(w), (tall + ui_font::px(FOOT_H)).min(h));
     Rect { x: w.saturating_sub(pw) / 2, y: h.saturating_sub(ph) / 2, w: pw, h: ph }
 }
 
@@ -44,8 +41,10 @@ pub(crate) fn panel_rect(w: u32, h: u32, rows: usize) -> Rect {
 pub(crate) fn row_rect(w: u32, h: u32, rows: usize, i: usize) -> Rect {
     let p = panel_rect(w, h, rows);
     let side = ui_font::px(20);
-    let y = p.y + ui_font::px(HEAD_H + i as u32 * ROW_H);
-    Rect { x: p.x + side, y, w: p.w.saturating_sub(2 * side), h: ui_font::px(ROW_H - 4) }
+    let row = ui_font::input_row_h();
+    let y = p.y + ui_font::input_head_h() + i as u32 * row;
+    let h = row.saturating_sub(ui_font::px(4));
+    Rect { x: p.x + side, y, w: p.w.saturating_sub(2 * side), h }
 }
 
 /// The row under the press, None for one outside every row shown.

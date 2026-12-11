@@ -23,10 +23,9 @@ use super::super::ui_font;
 #[cfg(feature = "desktop-dock")]
 use super::dock::{bottom_dock_bottom_inset, bottom_dock_height, bottom_dock_width};
 
-const MENUBAR_H_LOGICAL: u32 = 46;
-
+/// The height of the menu bar: its line of titles and status, `ui_font::menubar_h`.
 pub fn menubar_height() -> u32 {
-    ui_font::px(MENUBAR_H_LOGICAL)
+    ui_font::menubar_h()
 }
 
 pub fn menubar_rect(display_width: u32) -> Rect {

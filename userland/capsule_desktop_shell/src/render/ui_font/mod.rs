@@ -18,10 +18,12 @@
 //! a box. `ttf` clamps every draw and measure to its floor, so every size here
 //! is at or above it rather than a smaller size that would be silently raised.
 
+mod bands;
 mod lines;
 mod scale;
 mod sizes;
 
+pub use bands::{input_head_h, input_row_h, menubar_h};
 pub use lines::{line_h, top_y_centered, valid_str};
 pub use scale::{px, scale, scaled, set_scale};
 pub use sizes::{BRAND_PX, LABEL_PX, MENU_PX, META_PX, STATUS_PX, TITLE_PX, UI_PX};
