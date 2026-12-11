@@ -142,7 +142,7 @@ def threadJoinPost (s : St) (c t : Pid) : St :=
       th := setF s.ipc.th t TState.running
       inbox := setF s.ipc.inbox t none
       replyTo := setF s.ipc.replyTo t none
-      got := setF s.ipc.got t none } }.tick
+      got := setF s.ipc.got t none } }
 
 /-- Thread `t` ends: it acts on no table again, whatever it was blocked in is
     over, a caller waiting on a reply it owed is released, and a server that
@@ -153,7 +153,7 @@ def threadLeavePost (s : St) (t : Pid) : St :=
       th := fun q => if q = t ∨ s.ipc.th q = TState.replyWait t then TState.running else s.ipc.th q
       inbox := setF s.ipc.inbox t none
       replyTo := fun q => if q = t ∨ s.ipc.replyTo q = some t then none else s.ipc.replyTo q
-      got := setF s.ipc.got t none } }.tick
+      got := setF s.ipc.got t none } }
 
 /-- `thread_set_priority(t, lvl)`: the level of the thread object becomes `l`. -/
 def setPrioPost (s : St) (t : ObjRef) (l : Nat) : St :=
