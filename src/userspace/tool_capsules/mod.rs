@@ -10,7 +10,8 @@
 
 #[cfg(any(
     feature = "nonos-tool-capsules",
-    all(feature = "nonos-dev-attest", feature = "nonos-capsule-wasm")
+    all(feature = "nonos-dev-attest", feature = "nonos-capsule-wasm"),
+    all(feature = "nonos-dev-attest", feature = "nonos-capsule-test262")
 ))]
 #[macro_use]
 mod embed_macro;

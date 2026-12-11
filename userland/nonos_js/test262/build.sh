@@ -30,7 +30,9 @@
 # stdout and stderr in one log; on Linux the same over OUT/drive. Then
 # `cd tools && python3 -m nonos_test262 compare LINUX_LOG NONOS_LOG`.
 # Each file is held to its sha256; test262 is fetched by git at the pinned
-# commit and held to tools/nonos_test262 tree digest.
+# commit and held to the tree digest of tools/nonos_test262. TEST262_DRIVE=0
+# builds the runner alone, without the suite: the form the image build
+# takes, with QJS_DIR filled beforehand (tools/nix/capsules.nix, test262).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -59,6 +61,14 @@ for f in "${FILES[@]}"; do
 	[ -f "$DL/$name" ] || { curl -fsSL -o "$DL/$name.part" "$url"; mv "$DL/$name.part" "$DL/$name"; }
 	echo "$sum  $DL/$name" | sha256sum -c --quiet -
 done
+SRC="$OUT/src"
+rm -rf "$SRC"; mkdir -p "$SRC" "$OUT/bin"
+unzip -q -o "$DL/quickjs-amalgam.zip" -d "$SRC"
+cp "$DL/run-test262.c" "$DL/cutils.h" "$DL/list.h" "$DL/quickjs-c-atomics.h" "$SRC/"
+(cd "$SRC" && $CC -O2 -D_GNU_SOURCE -DQJS_BUILD_LIBC -I. -o "$OUT/bin/run-test262" \
+	run-test262.c quickjs-amalgam.c -lm -lpthread)
+
+[ "${TEST262_DRIVE:-1}" = 0 ] && exit 0
 T262="$DL/test262"
 if [ "$(git -C "$T262" rev-parse HEAD 2>/dev/null || true)" != "$T262_COMMIT" ]; then
 	rm -rf "$T262"; mkdir -p "$T262"
@@ -68,13 +78,6 @@ if [ "$(git -C "$T262" rev-parse HEAD 2>/dev/null || true)" != "$T262_COMMIT" ];
 fi
 got="$(cd "$ROOT/tools" && python3 -m nonos_test262 digest "$T262")"
 [ "$got" = "$T262_DIGEST" ] || { echo "build.sh: test262 tree digest $got, not the pinned $T262_DIGEST" >&2; exit 1; }
-
-SRC="$OUT/src"
-rm -rf "$SRC"; mkdir -p "$SRC" "$OUT/bin"
-unzip -q -o "$DL/quickjs-amalgam.zip" -d "$SRC"
-cp "$DL/run-test262.c" "$DL/cutils.h" "$DL/list.h" "$DL/quickjs-c-atomics.h" "$SRC/"
-(cd "$SRC" && $CC -O2 -D_GNU_SOURCE -DQJS_BUILD_LIBC -I. -o "$OUT/bin/run-test262" \
-	run-test262.c quickjs-amalgam.c -lm -lpthread)
 
 DRIVE="$OUT/drive"
 rm -rf "$DRIVE"; mkdir -p "$DRIVE/test262"

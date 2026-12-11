@@ -8684,6 +8684,7 @@
    "userland/capsule_std_proof/Capsule.mk",
    "userland/capsule_std_tests/Capsule.mk",
    "userland/capsule_terminal/Capsule.mk",
+   "userland/capsule_test262/Capsule.mk",
    "userland/capsule_text_editor/Capsule.mk",
    "userland/capsule_tide/Capsule.mk",
    "userland/capsule_tide/src/direct/blocks.rs",

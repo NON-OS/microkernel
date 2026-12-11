@@ -10,25 +10,32 @@ use alloc::vec::Vec;
 
 use super::spec::ToolCapsule;
 
-/// Add the development tools this build enables. A release build, or a kernel
-/// without the feature of the tool, adds none.
-#[cfg(not(all(feature = "nonos-dev-attest", feature = "nonos-capsule-wasm")))]
-pub(super) fn push(_tools: &mut Vec<ToolCapsule>) {}
-
-/// wasm, the WebAssembly runtime (userland/nonos_wasm): a development image
-/// alone. Its signed artifacts exist only where a development seal signed the
-/// dev set, so neither a release build nor a kernel without
-/// nonos-capsule-wasm names them.
-#[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-wasm"))]
+/// Add the development tools this build enables. Each signed artifact exists
+/// only where a development seal signed the dev set, so neither a release
+/// build nor a kernel without the feature of the tool names it.
 pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
-    tools.push(tool_capsule!(
-        "tool.wasm",
-        5218,
-        "endpoint.tool.wasm.reply",
-        5219,
-        "../../../target/upstream-wasm/bin/wasm",
-        "wasm"
-    ));
+    tools.extend([
+        // wasm, the WebAssembly runtime (userland/nonos_wasm).
+        #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-wasm"))]
+        tool_capsule!(
+            "tool.wasm",
+            5218,
+            "endpoint.tool.wasm.reply",
+            5219,
+            "../../../target/upstream-wasm/bin/wasm",
+            "wasm"
+        ),
+        // test262, QuickJS-ng run-test262 (userland/nonos_js/test262).
+        #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-test262"))]
+        tool_capsule!(
+            "tool.test262",
+            5220,
+            "endpoint.tool.test262.reply",
+            5221,
+            "../../../target/upstream-test262/bin/test262",
+            "test262"
+        ),
+    ]);
 }
 
 /// The development store carries the signed child used by the libc spawn test.

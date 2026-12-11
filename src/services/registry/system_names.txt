@@ -340,6 +340,7 @@ endpoint.tool.recon-probe.reply
 endpoint.tool.ripgrep.reply
 endpoint.tool.sd.reply
 endpoint.tool.sh.reply
+endpoint.tool.test262.reply
 endpoint.tool.tokei.reply
 endpoint.tool.wasm.reply
 endpoint.toolkit.reply
@@ -416,6 +417,7 @@ tool.recon-probe
 tool.ripgrep
 tool.sd
 tool.sh
+tool.test262
 tool.tokei
 tool.wasm
 toolkit

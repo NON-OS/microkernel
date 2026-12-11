@@ -17,13 +17,15 @@
 held against Linux; refused when either log has no Result line, so a run
 that never finished is not read as one that passed.
 nonos_test262 digest DIR [--part P]...: the tree digest of a checkout (test262
-harness and test, or the parts named)."""
+harness and test, or the parts named).
+nonos_test262 steps: the tools/nonos-drive steps that run it on a development
+image (steps.py)."""
 
 import argparse
 import json
 import sys
 
-from . import compare, parse, tree
+from . import compare, parse, steps, tree
 
 
 def main(argv=None):
@@ -36,7 +38,11 @@ def main(argv=None):
     d = sub.add_parser("digest")
     d.add_argument("dir")
     d.add_argument("--part", action="append", help="a directory to digest (default harness and test)")
+    sub.add_parser("steps")
     a = ap.parse_args(argv)
+    if a.cmd == "steps":
+        print("\n".join(steps.steps()))
+        return 0
     if a.cmd == "digest":
         print(tree.digest(a.dir, tuple(a.part) if a.part else tree.PARTS))
         return 0

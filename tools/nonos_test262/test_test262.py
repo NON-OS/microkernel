@@ -24,7 +24,9 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
-from nonos_test262 import __main__ as cli, compare, parse, tree
+from nonos_libc_compare import rounds
+from nonos_libc_compare.suites import SUITES
+from nonos_test262 import __main__ as cli, compare, parse, steps, tree
 
 LINUX = """test262/test/a/x.js:27: SyntaxError: no
 test262/test/a/y.js:3: strict mode: TypeError: no
@@ -80,6 +82,17 @@ class Test262(unittest.TestCase):
             self.assertNotEqual(second, first)
             (root / "test/a/x.js").rename(root / "test/a/w.js")
             self.assertNotEqual(tree.digest(root), second)
+
+class Steps(unittest.TestCase):
+    def test_setup_is_the_libc_test_walk_then_the_runner_on_the_drive(self):
+        got = steps.steps()
+        suite = SUITES["libc-test"]
+        setup, _ = rounds.split(rounds.lines_of(suite), suite.resume)
+        self.assertEqual(got[: len(setup)], setup)
+        run = got[len(setup):]
+        self.assertIn("type:test262 -c /pkg/test262.conf -d /pkg/test262/test", run)
+        self.assertEqual(run[-2:], ["until:Result::14400", "shot:result"])
+        self.assertEqual(sum(l.startswith("type:test262") for l in got), 1)
 
 
 if __name__ == "__main__":
