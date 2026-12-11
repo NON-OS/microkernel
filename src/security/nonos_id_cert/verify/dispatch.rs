@@ -20,6 +20,7 @@ use crate::security::nonos_trust_anchor::NonosTrustAnchorPolicy;
 
 use super::super::error::IdCertVerifyError;
 use super::super::schema::NonosIdCertificate;
+use super::key_window::key_in_window;
 
 pub(super) fn run(
     alg: AlgId,
@@ -33,10 +34,8 @@ pub(super) fn run(
         None => return Err(IdCertVerifyError::TrustAnchorPolicy),
     };
     for key in policy.keys_for(alg) {
-        if let Some(ts) = now_ms {
-            if ts < key.valid_from_ms || ts >= key.valid_until_ms {
-                continue;
-            }
+        if !key_in_window(key.valid_from_ms, key.valid_until_ms, now_ms) {
+            continue;
         }
         if let Ok(true) = alg_verify(alg, key.pubkey_bytes(), signed_region, sig.sig_bytes()) {
             return Ok(());

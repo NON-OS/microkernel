@@ -111,3 +111,7 @@ pub mod irq_depth_glue;
 /// Every CPU carries CR4.MCE and CR4.DE alike (NKA-2026-153).
 #[path = "cr4_baseline/mod.rs"]
 pub mod cr4_baseline;
+
+/// A trust-anchor key with valid_until_ms 0 does not expire (NKA-2026-158).
+#[path = "ta_key_window/mod.rs"]
+pub mod ta_key_window;

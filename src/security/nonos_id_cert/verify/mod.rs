@@ -17,6 +17,7 @@
 mod checks;
 mod dispatch;
 mod entries;
+pub(crate) mod key_window;
 mod signed_region;
 
 use alloc::vec::Vec;
