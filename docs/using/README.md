@@ -22,6 +22,7 @@ The guide for a person who uses NONOS every day: what each part of the desktop d
 | [Settings](settings.md) | see every Settings panel and what each row changes |
 | [Keyboard layouts](keyboard-layouts.md) | choose a layout at first boot and switch it while you type |
 | [Sound and media](audio.md) | play music and video, set the volume, and learn why a machine may be silent |
+| [Media formats](media-formats.md) | which image, audio and video formats each app opens |
 | [Wi-Fi and networking](wifi-and-networking.md) | join a wireless network and read the network status |
 | [Privacy networks](privacy-network.md) | choose between Nym, Tor and Direct |
 | [The Browser](browser.md) | open pages and search, switch the network of a window, and see what a site learns |
