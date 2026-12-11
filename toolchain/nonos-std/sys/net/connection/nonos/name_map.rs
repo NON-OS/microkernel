@@ -51,6 +51,7 @@ pub fn index_of(ip: [u8; 4]) -> Option<usize> {
     n.checked_sub(1)
 }
 
+#[derive(Default)]
 pub struct NameMap {
     /// The names in the order they were given addresses.
     names: Vec<String>,
