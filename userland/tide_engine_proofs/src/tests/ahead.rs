@@ -137,3 +137,17 @@ fn the_next_span_is_read_while_this_one_computes() {
     drop(io);
     thread.join().unwrap();
 }
+
+#[test]
+fn a_read_across_parts_zeroes_only_the_gap_between_them() {
+    let (a, b): (Vec<u8>, Vec<u8>) = ((0..5000u32).map(|i| i as u8 | 1).collect(), vec![7; 3000]);
+    let starts = Gguf::part_starts(&[a.len() as u64, b.len() as u64]);
+    assert!(starts[1] > a.len() as u64, "the split leaves a gap to align the second part");
+    let (mut parts, _) = opened(vec![a.clone(), b.clone()], Duration::ZERO);
+    let mut out = vec![0xaau8; (starts[1] + 100) as usize - 4000];
+    parts.read_into(4000, &mut out).unwrap();
+    let gap = (5000 - 4000)..(starts[1] as usize - 4000);
+    assert_eq!(&out[..1000], &a[4000..]);
+    assert!(out[gap.clone()].iter().all(|v| *v == 0), "the gap reads as zeros");
+    assert_eq!(&out[gap.end..], &b[..100]);
+}

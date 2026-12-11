@@ -72,9 +72,15 @@ impl<R: PartRead> Parts<R> {
         if self.parts.last().is_none_or(|(s, l)| end > s + l) {
             return Err(IoError::Range);
         }
-        out.fill(0);
+        // The bytes of each part are read; only the gaps between parts, where
+        // the split aligns the start of each part, are zeroed.
+        let mut filled = start;
         for (k, (s, l)) in self.parts.clone().into_iter().enumerate() {
             let (from, to) = (start.max(s), end.min(s + l));
+            if from > filled && filled < end {
+                out[(filled - start) as usize..(from.min(end) - start) as usize].fill(0);
+            }
+            filled = filled.max(to);
             let mut at = from;
             while at < to {
                 let into = &mut out[(at - start) as usize..(to - start) as usize];
