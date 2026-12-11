@@ -18,6 +18,7 @@ mod attest_gate;
 pub(crate) mod built_gate;
 mod install;
 mod lab_net;
+mod peers_gate;
 pub(crate) mod preflight;
 mod preflighted;
 mod profile_gate;

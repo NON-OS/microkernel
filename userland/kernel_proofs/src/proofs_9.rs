@@ -127,3 +127,7 @@ pub mod munmap_books;
 /// The boot hold runs only with the log on screen (NKA-2026-164).
 #[path = "boot_hold/mod.rs"]
 pub mod boot_hold;
+
+/// The signed IPC peer list of a capsule, at spawn and at every send.
+#[path = "ipc_peer_list/mod.rs"]
+pub mod ipc_peer_list;

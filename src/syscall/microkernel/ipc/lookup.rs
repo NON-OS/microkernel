@@ -55,6 +55,9 @@ pub fn sys_service_lookup(name_ptr: u64, name_len: usize, port_out: u64, pid_out
     if crate::services::registry::caller_peers().is_some_and(|peers| !peers.contains(&name)) {
         return ERRNO_NOENT;
     }
+    if !crate::services::registry::signed_list_names(name) {
+        return ERRNO_NOENT;
+    }
     let Some(ep) = lookup_service(name) else {
         return ERRNO_NOENT;
     };

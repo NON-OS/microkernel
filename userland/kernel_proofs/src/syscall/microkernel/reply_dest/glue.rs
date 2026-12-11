@@ -49,7 +49,7 @@ fn the_facts_are_the_kernel_s_own() {
         "Some(KERNEL_OWNER)=>Owner::Kernel,",
         "recorded:inbox,",
         "named:pcb.as_ref().and_then(|p|p.reply_inbox()).is_some(),",
-        "reachable:crate::services::registry::caller_may_reach_pid(caller),",
+        "reachable:crate::services::registry::caller_may_answer_pid(caller),",
         "letErr(refused)=admit(&facts)else{returntrue};",
         "REFUSED.reply_refused(&name,why(refused));",
     ] {

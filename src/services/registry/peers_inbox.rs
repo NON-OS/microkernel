@@ -50,8 +50,16 @@ pub fn caller_may_write_inbox(dest: u32, held: u64) -> bool {
 }
 
 /// Whether the caller may send straight to `dest` inbox: only when
-/// `dest` serves one of the endpoints on the list of the caller.
+/// `dest` serves one of the endpoints on the lists of the caller, the kernel
+/// and its signed one.
 pub fn caller_may_reach_pid(dest: u32) -> bool {
+    caller_may_answer_pid(dest) && super::peers_signed::admits_pid(dest)
+}
+
+/// Whether the caller may answer a call from `dest`: the kernel lists
+/// alone. A signed list bounds the sends a capsule starts, not its replies
+/// to the callers it serves, whose inbox the pending call already fixes.
+pub fn caller_may_answer_pid(dest: u32) -> bool {
     if let Some(from) = super::peers_check::caller_group() {
         if !crate::security::workbench::gate::may_reach_pid(from, dest) {
             return false;

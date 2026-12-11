@@ -65,4 +65,18 @@ pub fn mark_local_build(pid: u32, root: Option<String>) {
 pub(super) fn inherit(thread: &ProcessControlBlock, parent: &ProcessControlBlock) {
     thread.local_build.store(parent.local_build.load(Ordering::Acquire), Ordering::Release);
     *thread.file_root.lock() = parent.file_root.lock().clone();
+    *thread.ipc_peers.lock() = parent.ipc_peers.lock().clone();
+}
+
+/// Hold `pid` to the services its signed manifest names.
+/// Only the spawn path calls this, before the process first runs.
+pub fn set_ipc_peers(pid: u32, peers: alloc::sync::Arc<[String]>) {
+    if let Some(p) = PROCESS_TABLE.find_by_pid(pid) {
+        *p.ipc_peers.lock() = Some(peers);
+    }
+}
+
+/// The signed peer list `pid` is held to, or None when it has none.
+pub fn ipc_peers_of(pid: u32) -> Option<alloc::sync::Arc<[String]>> {
+    PROCESS_TABLE.find_by_pid(pid).and_then(|p| p.ipc_peers.lock().clone())
 }

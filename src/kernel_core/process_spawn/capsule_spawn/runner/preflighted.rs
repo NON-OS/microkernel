@@ -36,6 +36,9 @@ pub(crate) struct Preflighted {
     pub namespace_hash: [u8; 32],
     /// Spawned from the namespace of the system.
     pub system: bool,
+    /// The services its signed manifest lets it send to; None for a v3
+    /// manifest a development kernel admitted.
+    pub ipc_peers: Option<alloc::sync::Arc<[alloc::string::String]>>,
 }
 
 impl Preflighted {
@@ -56,6 +59,9 @@ impl Preflighted {
         record_namespace(pid, self.namespace_hash);
         if self.system {
             crate::process::core::spawn_tier::mark_system(pid);
+        }
+        if let Some(peers) = &self.ipc_peers {
+            crate::process::set_ipc_peers(pid, peers.clone());
         }
     }
 }

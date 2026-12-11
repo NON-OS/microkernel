@@ -89,6 +89,7 @@ pub(super) fn build_pcb(
         stdio_route: core::sync::atomic::AtomicU8::new(0),
         local_build: core::sync::atomic::AtomicBool::new(false),
         file_root: spin::Mutex::new(None),
+        ipc_peers: spin::Mutex::new(None),
         exit_code: AtomicI32::new(0),
         zk_proofs_generated: AtomicU64::new(0),
         zk_proving_time_ms: AtomicU64::new(0),

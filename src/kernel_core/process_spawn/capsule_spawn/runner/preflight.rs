@@ -72,6 +72,7 @@ pub(crate) fn run(
         crate::security::image_ceiling::report(spec.name, install_caps);
         return Err(SpawnError::ImageCeiling);
     }
+    let ipc_peers = super::peers_gate::peers(&verification.0.manifest, spec.name)?;
     let capsule_id = verification.0.capsule_id;
     let required_caps = verification.0.manifest.required_caps;
     let envelope = (required_caps | verification.0.manifest.optional_caps) & ceiling;
@@ -84,5 +85,5 @@ pub(crate) fn run(
         }
     };
     trace.mark(Phase::Attested);
-    Ok(Preflighted { install_caps, envelope, proved, capsule_id, namespace_hash, system })
+    Ok(Preflighted { install_caps, envelope, proved, capsule_id, namespace_hash, system, ipc_peers })
 }

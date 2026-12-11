@@ -41,6 +41,9 @@ pub(super) fn message(prefix: &str, err: SpawnError) -> alloc::string::String {
         SpawnError::ImageCeiling => {
             alloc::format!("{}: refused, its caps exceed the image ceiling", prefix)
         }
+        SpawnError::NoPeerList => {
+            alloc::format!("{}: refused, its manifest names no IPC peers (schema v3)", prefix)
+        }
         SpawnError::Killed => alloc::format!("{}: killed while it was being installed", prefix),
         SpawnError::WorkbenchStopped => {
             alloc::format!("{}: the developer workbench it runs in is stopped", prefix)

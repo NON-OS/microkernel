@@ -43,7 +43,7 @@ pub(super) fn admits(server: u32, inbox: &str, caller: u32) -> bool {
         owner,
         caller,
         alive,
-        reachable: crate::services::registry::caller_may_reach_pid(caller),
+        reachable: crate::services::registry::caller_may_answer_pid(caller),
     };
     let Err(refused) = admit(&facts) else { return true };
     let name = crate::process::with_process(server, |p| p.name()).unwrap_or_default();

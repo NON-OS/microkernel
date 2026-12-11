@@ -132,6 +132,13 @@ pub struct ProcessControlBlock {
      * to each thread. The file service asks it per request.
      */
     pub file_root: Mutex<Option<String>>,
+    /*
+     * The services this process may send to, from its signed manifest.
+     * , or None when it has no list: a kernel-started
+     * process, or a v3 manifest a development kernel admitted. Set once, at
+     * admission, before the first instruction, and copied to each thread.
+     */
+    pub ipc_peers: Mutex<Option<alloc::sync::Arc<[String]>>>,
     pub exit_code: AtomicI32,
     pub zk_proofs_generated: AtomicU64,
     pub zk_proving_time_ms: AtomicU64,

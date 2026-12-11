@@ -59,6 +59,9 @@ pub fn caller_may_reach(target: &str) -> bool {
     if peers_local::held_from(target) {
         return false;
     }
+    if !super::peers_signed::admits_send(target) {
+        return false;
+    }
     let ep = lookup_service(target);
     if let (Some(from), Some(ep)) = (caller_group(), ep.as_ref()) {
         if !crate::security::workbench::gate::may_reach(from, ep.pid, &[ep.port]) {

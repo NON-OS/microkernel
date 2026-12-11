@@ -33,6 +33,9 @@ pub enum SpawnError {
     ProfileRefused,
     /// The installed caps go past the image ceiling.
     ImageCeiling,
+    /// A manifest without an IPC peer list (schema v3), refused outside a
+    /// development kernel.
+    NoPeerList,
     /// The process was killed while its spawn installed it. What the spawn
     /// had published is taken back and the capsule never runs; a caller
     /// that retries on a failed creation must not take this for one.
