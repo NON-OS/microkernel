@@ -50,6 +50,8 @@ impl DmaMem for Grant {
         }
         let base = (self.user_va as usize + offset) as *mut u8;
         for (i, b) in src.iter().enumerate() {
+            // SAFETY: `inside` checked `offset + src.len()` against the grant
+            // length, so each byte lies in the grant.
             unsafe { core::ptr::write_volatile(base.add(i), *b) }
         }
     }
@@ -59,6 +61,8 @@ impl DmaMem for Grant {
         }
         let base = (self.user_va as usize + offset) as *const u8;
         for (i, b) in dst.iter_mut().enumerate() {
+            // SAFETY: `inside` checked `offset + dst.len()` against the grant
+            // length, so each byte lies in the grant.
             *b = unsafe { core::ptr::read_volatile(base.add(i)) };
         }
         true

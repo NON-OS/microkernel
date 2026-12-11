@@ -28,6 +28,9 @@ impl Pool {
             return 0;
         }
         self.requests.fetch_add(1, Ordering::Relaxed);
+        // SAFETY: on x86_64 `fill` checks CPUID for RDRAND before issuing it, so
+        // its target feature is present when used; elsewhere it is a kernel
+        // call writing only into `out`.
         if !unsafe { source::fill(&mut out[..want]) } {
             self.source_failures.fetch_add(1, Ordering::Relaxed);
             return -5;

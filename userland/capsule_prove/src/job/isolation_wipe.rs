@@ -19,7 +19,10 @@
 use isolation_stark::Witness;
 
 pub fn clear(w: &mut Witness) {
-    // SAFETY: valid, aligned fields of `w`, borrowed mutably.
+    // SAFETY: each is a valid, aligned element of `w.hist`, borrowed
+    // mutably; volatile only so the store is not removed as dead.
     w.hist.iter_mut().for_each(|h| unsafe { core::ptr::write_volatile(h, 0) });
+    // SAFETY: each is a valid, aligned element of `w.salt`, borrowed
+    // mutably; volatile only so the store is not removed as dead.
     w.salt.iter_mut().for_each(|x| unsafe { core::ptr::write_volatile(x, 0) });
 }

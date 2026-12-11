@@ -46,7 +46,10 @@ fn draw_bar(ctx: &Context, argb: u32) {
     let end_x = ctx.width.saturating_sub(16);
     for y in BAR_TOP..BAR_TOP + BAR_H {
         for x in start_x..end_x {
+            // SAFETY: the guard above keeps x below width and y below
+            // BAR_TOP + 16, past the BAR_H rows of the bar, inside the backing.
             let px = unsafe { pixel_mut(ctx.backing_va, ctx.stride, x, y) };
+            // SAFETY: `px` lies inside the backing, as just shown, 4-byte aligned.
             unsafe {
                 core::ptr::write_volatile(px, argb);
             }
@@ -57,7 +60,10 @@ fn draw_bar(ctx: &Context, argb: u32) {
 fn fill(base: u64, width: u32, height: u32, stride: u32, argb: u32) {
     for y in 0..height {
         for x in 0..width {
+            // SAFETY: x is below `width` and y below `height`, and the backing
+            // `base` names is `stride * height` bytes (setup::backing).
             let px = unsafe { pixel_mut(base, stride, x, y) };
+            // SAFETY: `px` lies inside the backing, as just shown, 4-byte aligned.
             unsafe {
                 core::ptr::write_volatile(px, argb);
             }

@@ -35,7 +35,8 @@ pub fn header() -> Option<ProcStatHeader> {
     if mk_proc_stat(buf.as_mut_ptr(), 1) < 0 {
         return None;
     }
-    /* The buffer holds a whole header at its start, read unaligned. */
+    // SAFETY: `buf` is at least a header long and the kernel wrote one at
+    // its start; read unaligned, and every field is an integer.
     Some(unsafe { core::ptr::read_unaligned(buf.as_ptr() as *const ProcStatHeader) })
 }
 

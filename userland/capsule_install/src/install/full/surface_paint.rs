@@ -24,6 +24,8 @@ use super::surface::Surface;
 impl Surface {
     pub(super) fn buffer(&self) -> PaintBuffer<'static> {
         let words = self.width as usize * self.height as usize;
+        // SAFETY: `open` mapped `width * 4 * height` bytes at `base`, which is
+        // `words` u32s, kept for the run of the installer.
         let pixels = unsafe { core::slice::from_raw_parts_mut(self.base as *mut u32, words) };
         PaintBuffer { pixels, stride_words: self.width, width: self.width, height: self.height }
     }

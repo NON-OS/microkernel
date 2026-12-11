@@ -30,6 +30,8 @@ use core::sync::atomic::{compiler_fence, Ordering};
 /// through a raw pointer only so the store is volatile.
 pub(crate) fn wipe(buf: &mut [u8]) {
     for byte in buf.iter_mut() {
+        // SAFETY: `byte` is a byte of `buf`, which this call holds mutably;
+        // volatile only so the store is not removed as dead.
         unsafe { core::ptr::write_volatile(byte, 0) };
     }
     compiler_fence(Ordering::SeqCst);

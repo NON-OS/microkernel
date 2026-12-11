@@ -26,8 +26,10 @@ pub fn opaque_row(row: &mut [u8]) {
     // SAFETY: the level says the processor runs these instructions.
     let done = match level() {
         #[cfg(target_arch = "x86_64")]
+        // SAFETY: `level` found AVX2 on this processor.
         Level::Avx2 => unsafe { crate::avx2::opaque(row) },
         #[cfg(target_arch = "x86_64")]
+        // SAFETY: `level` found SSE2 on this processor.
         Level::Sse2 => unsafe { crate::sse2::opaque(row) },
         _ => 0,
     };

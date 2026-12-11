@@ -66,8 +66,11 @@ pub fn split(b: &[u8]) -> Option<Sealed> {
 /// H and the salt are the private witness: cleared, not left to the allocator.
 impl Drop for Sealed {
     fn drop(&mut self) {
-        // SAFETY: valid, aligned fields of `self`, borrowed mutably.
-        self.hist.iter_mut().for_each(|h| unsafe { core::ptr::write_volatile(h, 0) });
+            // SAFETY: each is a valid, aligned element of `self.hist`, borrowed
+            // mutably; volatile only so the store is not removed as dead.
+            self.hist.iter_mut().for_each(|h| unsafe { core::ptr::write_volatile(h, 0) });
+        // SAFETY: each is a valid, aligned element of `self.salt`, borrowed
+        // mutably; volatile only so the store is not removed as dead.
         self.salt.iter_mut().for_each(|s| unsafe { core::ptr::write_volatile(s, 0) });
     }
 }

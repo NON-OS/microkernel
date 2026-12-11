@@ -34,12 +34,16 @@ pub fn composite_row(dst: &mut [u8], src: &[u8]) {
         #[cfg(target_arch = "x86_64")]
         Level::Avx2 => {
             let k = n / 32 * 32;
+            // SAFETY: `level` found AVX2 on this processor, and both rows hold at
+            // least `k` bytes (32-byte blocks), and `&mut` and `&` rows cannot overlap.
             unsafe { crate::avx2::composite(dst.as_mut_ptr(), src.as_ptr(), k) };
             k
         }
         #[cfg(target_arch = "x86_64")]
         Level::Sse2 => {
             let k = n / 16 * 16;
+            // SAFETY: `level` found SSE2 on this processor, and both rows hold at
+            // least `k` bytes (16-byte blocks), and `&mut` and `&` rows cannot overlap.
             unsafe { crate::sse2::composite(dst.as_mut_ptr(), src.as_ptr(), k) };
             k
         }

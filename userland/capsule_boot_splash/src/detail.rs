@@ -32,6 +32,8 @@ fn hex32(src: &[u8; 32], out: &mut [u8; 64]) {
 
 pub(crate) fn detail(base: u64, w: u32, h: u32, stride: u32, att: &AttestStatus) {
     let spx = stride as usize / 4;
+    // SAFETY: the surface at `base` is `stride * h` bytes, mapped read-write
+    // by surface::setup for this drawing, and nothing else writes it.
     let buf = unsafe { core::slice::from_raw_parts_mut(base as *mut u32, spx * h as usize) };
     crate::vignette::fill(buf, spx, w, h);
     let (px, py, pw) = (40u32, 60u32, w.saturating_sub(80));

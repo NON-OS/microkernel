@@ -37,6 +37,8 @@ impl Tpm {
         match machine_key(PROBE_LABEL) {
             Ok(mut key) => {
                 for b in key.iter_mut() {
+                    // SAFETY: `b` is a byte of `key`, borrowed mutably; volatile only so the
+                    // store is not removed as dead.
                     unsafe { core::ptr::write_volatile(b, 0) };
                 }
                 Tpm::Answers

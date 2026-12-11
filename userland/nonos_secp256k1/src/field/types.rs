@@ -25,6 +25,8 @@ pub struct FieldElement(pub(crate) [u64; 4]);
 
 impl Drop for FieldElement {
     fn drop(&mut self) {
+        // SAFETY: each target is a limb of `self.0`, borrowed mutably through
+        // `&mut self`; volatile only so the stores are not removed as dead.
         unsafe {
             core::ptr::write_volatile(&mut self.0[0], 0);
             core::ptr::write_volatile(&mut self.0[1], 0);

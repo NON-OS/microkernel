@@ -28,10 +28,8 @@ pub fn memory() -> Option<u64> {
     if mk_proc_stat(buf.as_mut_ptr(), 1) < 0 {
         return None;
     }
-    /*
-     * The kernel wrote a whole header at the start of the buffer, which is
-     * as long as one; it is read unaligned, as the Terminal reads it.
-     */
+    // SAFETY: the kernel wrote a whole header at the start of the buffer,
+    // which is as long as one; read unaligned, and every field is an integer.
     let header = unsafe { core::ptr::read_unaligned(buf.as_ptr() as *const ProcStatHeader) };
     (header.mem_total_kb > 0).then(|| header.mem_total_kb * 1024)
 }

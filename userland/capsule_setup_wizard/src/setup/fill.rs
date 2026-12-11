@@ -18,6 +18,8 @@ pub fn fill(base: u64, width: u32, height: u32, stride: u32, argb: u32) {
     for y in 0..height {
         for x in 0..width {
             let cell = (base + (y as u64 * stride as u64 + x as u64 * 4)) as *mut u32;
+            // SAFETY: the one caller passes the backing it mapped, `stride * height`
+            // bytes with `stride >= width * 4` (shape_ok), so the cell lies inside.
             unsafe { core::ptr::write_volatile(cell, argb) };
         }
     }

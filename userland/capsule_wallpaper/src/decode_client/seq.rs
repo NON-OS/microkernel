@@ -54,6 +54,9 @@ fn paint_stretch(
             let sx = (x * src_w) / dst_w;
             let px = src[sy * src_w + sx];
             let addr = (base_va as usize + y * stride + x * 4) as *mut u32;
+            // SAFETY: x is below `dst_w` and y below `dst_h`, the width of the context and
+            // height, and its backing is `stride * height` bytes, so the pixel
+            // lies inside.
             unsafe { core::ptr::write_volatile(addr, px) };
         }
     }

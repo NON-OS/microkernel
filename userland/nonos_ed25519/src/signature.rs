@@ -36,6 +36,8 @@ pub struct KeyPair {
 impl Drop for KeyPair {
     fn drop(&mut self) {
         for b in &mut self.private {
+            // SAFETY: `b` is a byte of `self.private`, borrowed mutably; volatile only
+            // so the store is not removed as dead.
             unsafe { ptr::write_volatile(b, 0) };
         }
         core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);

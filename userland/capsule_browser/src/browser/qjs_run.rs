@@ -85,9 +85,9 @@ pub fn page_engine(dom: &mut Dom) -> Option<Engine> {
         wall: wall_ms,
     };
     let engine = Engine::with_limits(limits)?;
-    /* The DOM sits in State::page_dom for the life of the page, and the engine is
-     * dropped before it is replaced (commit_doc), so the pointer stays good
-     * for every call the code of the page makes. */
+    // SAFETY: the DOM sits in State::page_dom for the life of the page, and the
+    // engine is dropped before it is replaced (commit_doc), so the pointer
+    // stays good for every call the code of the page makes.
     unsafe { engine.install_dom(dom as *mut Dom as *mut c_void) };
     Some(engine)
 }

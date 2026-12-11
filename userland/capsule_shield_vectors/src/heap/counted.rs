@@ -26,6 +26,8 @@ struct Counted;
 #[global_allocator]
 static HEAP: Counted = Counted;
 
+// SAFETY: every call is passed to System unchanged; the counting only
+// reads sizes, so the contract of System is the whole of this one.
 unsafe impl GlobalAlloc for Counted {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
         // SAFETY: the contract of the caller is that of System.

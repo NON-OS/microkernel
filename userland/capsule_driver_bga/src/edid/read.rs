@@ -24,6 +24,8 @@ use crate::constants::EDID_WINDOW;
 /// # Safety
 /// `window` must map at least `EDID_WINDOW` readable bytes.
 pub unsafe fn read(window: u64, out: &mut [u8; EDID_WINDOW]) -> usize {
+    // SAFETY: the caller vouched for EDID_WINDOW bytes at `window`, and every
+    // `i` passed is below `out` length, which is EDID_WINDOW.
     let byte = |i: usize| unsafe { core::ptr::read_volatile((window as *const u8).add(i)) };
     for (i, b) in out.iter_mut().take(128).enumerate() {
         *b = byte(i);

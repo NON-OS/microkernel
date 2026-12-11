@@ -32,6 +32,8 @@ pub const DNS_SERVERS: usize = 3;
 /// One DNS socket per server the lease named, in the order of the lease.
 pub type DnsSockets = [Option<SocketHandle>; DNS_SERVERS];
 
+// SAFETY: net_core is single threaded (device/budget.rs): the NET Mutex
+// is only ever taken by its one thread, so the state never crosses.
 unsafe impl Send for NetState {}
 
 pub struct Lease {

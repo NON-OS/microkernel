@@ -42,9 +42,13 @@ impl HostEnv {
 
 impl Mmio for HostEnv {
     fn r32(&self, off: u32) -> u32 {
+        // SAFETY: the engine passes only UFSHCI register offsets, the last below
+        // 0xA0, inside the grant `new` caller vouched for; aligned dwords.
         unsafe { read_volatile((self.base + off as u64) as *const u32) }
     }
     fn w32(&self, off: u32, v: u32) {
+        // SAFETY: the engine passes only UFSHCI register offsets, the last below
+        // 0xA0, inside the grant `new` caller vouched for; aligned dwords.
         unsafe { write_volatile((self.base + off as u64) as *mut u32, v) }
     }
 }

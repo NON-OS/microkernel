@@ -23,6 +23,8 @@ pub fn fill(desc: &SurfaceDescriptor, argb: u32) {
     let pixels = (desc.byte_len / 4) as usize;
     let base = desc.base_va as *mut u32;
     for i in 0..pixels {
+        // SAFETY: `i` is below `byte_len / 4`, and the surface maps `byte_len`
+        // bytes at the non-null `base_va` it was created with.
         unsafe {
             core::ptr::write_volatile(base.add(i), argb);
         }

@@ -42,6 +42,9 @@ pub fn register_argb_surface(
     }
     let words = (byte_len / 4) as usize;
     let dst = base as *mut u32;
+    // SAFETY: `dst` is a fresh mapping of `byte_len` bytes, `words` of them,
+    // and the one caller passes exactly `size.pixel_count()` pixels, the
+    // same count.
     unsafe { core::ptr::copy_nonoverlapping(pixels.as_ptr(), dst, words) };
     let desc = SurfaceDescriptor {
         width: size.width,

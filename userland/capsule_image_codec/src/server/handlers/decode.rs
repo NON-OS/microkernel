@@ -35,6 +35,8 @@ pub fn handle(outputs: &mut Outputs, sender_pid: u32, req: &Request, body: &[u8]
         if va > 0 { let _ = mk_surface_release(in_handle); }
         return fail(sender_pid, req, E_BAD_LEN, tx);
     }
+    // SAFETY: the attach mapped `desc.byte_len` bytes at `va`, checked to
+    // cover `byte_len`, and the mapping is released only after the decode.
     let img = unsafe { core::slice::from_raw_parts(va as usize as *const u8, byte_len) };
     let result = decode_sized(req.op, img);
     let _ = mk_surface_release(in_handle);

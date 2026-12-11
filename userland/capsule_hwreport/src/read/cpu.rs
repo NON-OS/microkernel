@@ -22,17 +22,14 @@ use nonos_hwreport::cpu::Cpu;
 #[cfg(target_arch = "x86_64")]
 pub fn cpu() -> Option<Cpu> {
     use core::arch::x86_64::__cpuid_count as id;
-    // SAFETY: CPUID exists on every x86_64 processor and only reads.
-    #[allow(unused_unsafe)]
-    let (l0, l1, l7, x0) = unsafe { (id(0, 0), id(1, 0), id(7, 0), id(0x8000_0000, 0)) };
+    let (l0, l1, l7, x0) = (id(0, 0), id(1, 0), id(7, 0), id(0x8000_0000, 0));
     let mut vendor = [0u8; 12];
     vendor[..4].copy_from_slice(&l0.ebx.to_le_bytes());
     vendor[4..8].copy_from_slice(&l0.edx.to_le_bytes());
     vendor[8..].copy_from_slice(&l0.ecx.to_le_bytes());
     let leaf7 = if l0.eax >= 7 { [l7.ebx, l7.ecx, l7.edx] } else { [0; 3] };
     let ext1 = if x0.eax >= 0x8000_0001 {
-        #[allow(unused_unsafe)]
-        let x1 = unsafe { id(0x8000_0001, 0) };
+        let x1 = id(0x8000_0001, 0);
         [x1.ecx, x1.edx]
     } else {
         [0; 2]

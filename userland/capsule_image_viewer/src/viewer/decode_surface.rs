@@ -17,6 +17,9 @@ pub(super) fn share_input(
     if (base as isize) <= 0 {
         return Err("input mmap failed");
     }
+    // SAFETY: `base` is a fresh mapping of `padded` bytes, at least
+    // `bytes.len()` and rounded to whole words, so the copy and the
+    // padding stay inside it.
     unsafe {
         core::ptr::copy_nonoverlapping(bytes.as_ptr(), base, bytes.len());
         if padded > bytes.len() {
@@ -55,6 +58,9 @@ pub(super) fn copy_surface(base_va: usize, stride_bytes: u32, w: u32, h: u32) ->
         let row = (base_va + y * stride_bytes as usize) as *const u32;
         let mut x = 0usize;
         while x < w as usize {
+            // SAFETY: the one caller checked `stride >= width * 4` and
+            // `stride * height <= byte_len` for the attached surface, so pixel
+            // (x, y) lies inside it.
             out[y * w as usize + x] = unsafe { core::ptr::read_volatile(row.add(x)) };
             x += 1;
         }

@@ -46,6 +46,9 @@ pub fn init() -> Result<(), AllocError> {
         INITIALIZED.store(false, Ordering::SeqCst);
         return Err(AllocError::MmapFailed);
     }
+    // SAFETY: `base` is a fresh private anonymous mapping of INITIAL_HEAP_SIZE
+    // writable bytes, checked non-null and below USERSPACE_MAX, never
+    // unmapped, and handed out once: INITIALIZED stops a second call.
     unsafe {
         ALLOCATOR.init(base, INITIAL_HEAP_SIZE);
     }

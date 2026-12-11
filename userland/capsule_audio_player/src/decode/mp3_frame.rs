@@ -25,7 +25,11 @@ use super::minimp3_sys::{
 pub const MAX_SAMPLES: usize = MINIMP3_MAX_SAMPLES_PER_FRAME;
 
 pub fn new_decoder() -> Box<mp3dec_t> {
+    // SAFETY: mp3dec_t is a C struct of integers and arrays of them, for
+    // which all-zero bytes are a valid value, as minimp3 itself assumes.
     let mut dec: Box<mp3dec_t> = unsafe { Box::<mp3dec_t>::new_zeroed().assume_init() };
+    // SAFETY: `dec` is a live, exclusively borrowed decoder for minimp3 to
+    // initialise in place.
     unsafe {
         mp3dec_init(&mut *dec);
     }
@@ -49,6 +53,9 @@ pub fn decode_frame(
     pcm: &mut [i16; MAX_SAMPLES],
     fi: &mut mp3dec_frame_info_t,
 ) -> c_int {
+    // SAFETY: `dec` and `fi` are exclusive borrows, `input` is passed with its
+    // length, and `pcm` holds MINIMP3_MAX_SAMPLES_PER_FRAME samples,
+    // the most one frame writes.
     unsafe {
         mp3dec_decode_frame(dec, input.as_ptr(), input.len() as c_int, pcm.as_mut_ptr(), fi)
     }

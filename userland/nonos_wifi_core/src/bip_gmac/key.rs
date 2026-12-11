@@ -45,7 +45,8 @@ impl BipGmacKey {
 impl Drop for BipGmacKey {
     fn drop(&mut self) {
         for b in self.key.iter_mut() {
-            // Volatile so the compiler cannot drop the store as dead.
+            // SAFETY: `b` is a byte of `self.key`, borrowed mutably; volatile
+            // so the compiler cannot drop the store as dead.
             unsafe { write_volatile(b, 0) };
         }
         compiler_fence(Ordering::SeqCst);
