@@ -13,7 +13,9 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""One runner log as the last verdict of each test. A line may carry the
+"""One runner log as the last verdict of each test: the runner of libc-test and
+libcxx-test (PASS name, FAIL name, ...) or CPython regrtest runner
+(RESULT name WORD). A line may carry the
 the bracketed prefixes of serial console; the verdict words are the runner. A test
 that a resume reports again keeps the later verdict; one that started and
 reported nothing is "unfinished"."""
@@ -24,16 +26,26 @@ import re
 # the message of test that says FAIL is not read as a verdict.
 PREFIX = r"^(?:\[[^\]]*\]\s*)*"
 VERDICT = re.compile(PREFIX + r"(PASS|FAIL|CRASH|TIMEOUT|SKIP) ([^\s:]+)(.*)$")
+# The regrtest runner of CPython (userland/nonos_cpython/nonos_regrtest.py): one
+# RESULT line a module. NO_TESTS is a skip; ENV_CHANGED, INTERRUPTED and
+# ERROR are failures of their own name; HUNG is a timeout.
+RESULT = re.compile(PREFIX + r"RESULT (\S+) (PASS|FAIL|SKIP|ENV_CHANGED|NO_TESTS|INTERRUPTED|ERROR|HUNG|CRASH)\b")
+RESULT_KIND = {"NO_TESTS": "skip", "HUNG": "timeout"}
 STARTED = re.compile(PREFIX + r"RUN \d+ (\S+)\s*$")
 SUMMARY = re.compile(PREFIX + r"SUMMARY total (\d+)")
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 
 
 def verdicts(text):
-    """{test: pass|fail|crash|timeout|skip|unfinished}, and the SUMMARY total or None."""
+    """{test: pass|fail|crash|timeout|skip|unfinished, or regrtest
+    env_changed|interrupted|error}, and the SUMMARY total or None."""
     out, total = {}, None
     for raw in text.splitlines():
         line = ANSI.sub("", raw).rstrip("\r")
+        m = RESULT.search(line)
+        if m:
+            out[m.group(1)] = RESULT_KIND.get(m.group(2), m.group(2).lower())
+            continue
         m = VERDICT.search(line)
         if m:
             word, name, rest = m.groups()

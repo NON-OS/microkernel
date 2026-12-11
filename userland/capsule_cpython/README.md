@@ -28,3 +28,16 @@ The prefix of the interpreter is `/usr`. The image store carries `/usr/lib/pytho
 library, and the three files getpath looks for under `/usr/lib/python3.14`: `os.py`,
 `lib-dynload/README` and `build-details.json` (`mk/40-run.mk`). The test-suite zip and
 `nonos_regrtest.py` are not in the image.
+
+## The test suite against Linux
+
+A development image built with nonos.toml `[store] cpython_tests` carries the zip of the suite and
+`/usr/lib/nonos_regrtest.py`, which runs it a module at a time
+(`userland/nonos_cpython/test/regrtest.steps`), one `RESULT <module> <word>` line each. The
+same file on Linux, on the same CPython 3.14.10, is the baseline: `NONOS_REGRTEST_ZIP` names
+the suite zip and `NONOS_REGRTEST_DIR` a directory of its own for what NONOS keeps under
+`/tmp`; it runs `resume` until its `SUMMARY`, as the boot lane does. `cd tools && python3 -m
+nonos_libc_compare --suite regrtest LINUX_LOG NONOS_LOG` holds the two module by module: its
+first line is the count of the row, and each module that passes on Linux and not on NONOS follows by
+name with its NONOS result.
+

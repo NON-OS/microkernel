@@ -42,12 +42,17 @@ import os
 import sys
 import time
 
-TESTS_ZIP = "/usr/lib/python%d%d-tests.zip" % sys.version_info[:2]
-UNPACKED = "/tmp/p"   # also named by build.sh nonos-regrtest.pth
-AT = "/tmp/regrtest.at"
-DONE = "/tmp/regrtest.done"
+# The Linux baseline runs this same file on the same CPython with
+# NONOS_REGRTEST_ZIP (the zip of the suite, as the store carries it) and
+# NONOS_REGRTEST_DIR (a directory of its own for /tmp files); on NONOS
+# neither is set.
+TESTS_ZIP = os.environ.get("NONOS_REGRTEST_ZIP", "/usr/lib/python%d%d-tests.zip" % sys.version_info[:2])
+WORK = os.environ.get("NONOS_REGRTEST_DIR", "/tmp")
+UNPACKED = WORK + "/p"   # /tmp/p on NONOS, also named by build.sh nonos-regrtest.pth
+AT = WORK + "/regrtest.at"
+DONE = WORK + "/regrtest.done"
 BATCH_SECONDS = 240
-BEAT = "/tmp/regrtest.beat"
+BEAT = WORK + "/regrtest.beat"
 BEAT_SECONDS = 10
 # A module still running this long has the stack of every thread written to the
 # Terminal under "Timeout (0:03:00)!" (the watchdog of the faulthandler, which only

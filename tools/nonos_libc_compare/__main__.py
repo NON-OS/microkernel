@@ -30,7 +30,7 @@ def main(argv=None):
     ap.add_argument("nonos_log")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--suite", default="libc-test",
-                    help="the suite's name in the report: libc-test, or libcxx-test, whose runner is the same")
+                    help="the suite's name in the report: libc-test, libcxx-test or regrtest")
     a = ap.parse_args(argv)
     read = lambda p: open(p, encoding="utf-8", errors="replace").read()
     linux, _ = parse.verdicts(read(a.linux_log))

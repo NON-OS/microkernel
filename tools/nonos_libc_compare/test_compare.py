@@ -59,6 +59,13 @@ class Compare(unittest.TestCase):
         self.assertEqual(parse.verdicts(LINUX)[1], 5)
         self.assertEqual(parse.verdicts("FAIL a (timed out after 30 s)\n")[0], {"a": "timeout"})
 
+    def test_regrtest_result_lines_read_as_verdicts(self):
+        log = ("RUN 0 test_os\n[cpython] RESULT test_os PASS (code 0)\nRUN 1 test_socket\n"
+               "RESULT test_socket HUNG (alive until the round ended)\nRESULT test_tk SKIP (NONOS: no Tk)\n"
+               "RESULT test_x NO_TESTS (code 4)\nRESULT test_env ENV_CHANGED (code 3)\n")
+        self.assertEqual(parse.verdicts(log)[0], {"test_os": "pass", "test_socket": "timeout", "test_tk": "skip",
+                                                  "test_x": "skip", "test_env": "env_changed"})
+
     def test_nonos_is_held_against_linux_by_name(self):
         r = compare.compare(parse.verdicts(LINUX)[0], parse.verdicts(NONOS)[0])
         self.assertEqual(r["both_pass"], 1)
