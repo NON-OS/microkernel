@@ -65,7 +65,7 @@ There is no manager-wide "active table": on more than one CPU it would name whic
 
 ## Proofs
 
-`userland/kernel_proofs/src/spin_watch` compiles `src/smp/spin_watch.rs` and `src/smp/spin_verdict.rs` and checks: the report comes once and only at the mark, a clock read behind the start is no wait, a holder anywhere on the stack of the waiter is a re-take whichever frame is higher, a hold on any other stack never is, the take of a reader is at most "likely", a waiter off its known stack says only "likely", the window is one process kernel stack, and neighbouring locks get their own slots.
+`userland/kernel_proofs/src/spin_watch` compiles `src/smp/spin_watch.rs` and `src/smp/spin_verdict.rs` and checks: the report comes once and only at the mark, a clock read behind the start is no wait, a holder anywhere on the stack of the waiter itself is a re-take whichever frame is higher, a hold on any other stack never is, the take of a reader is at most "likely", a waiter off its known stack says only "likely", the window is one process kernel stack, and neighbouring locks get their own slots.
 
 ## See also
 

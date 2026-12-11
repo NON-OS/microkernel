@@ -47,7 +47,7 @@ The `flags` word uses these bits, as listed in the `flags` module ([`src/boot/ha
 | 12 to 15 | `PROFILE_HARDENED`, `PROFILE_SAFE`, `PROFILE_AIR_GAPPED`, `PROFILE_RECOVERY` | the [boot profile](../overview/glossary-amnesic-boot.md#boot-profile); Standard sets none |
 | 16 | `FB_REFUSED` | no framebuffer, and `fb.pixel_format` says why (below); never with `FB_AVAILABLE` |
 | 17 | `DMA_CONSENT` | the person chose No DMA protection in the boot menu, or the loader is the development emulation build `dev-qemu`: with no IOMMU in service, one storage and one display controller may reach all memory and every other claim is refused; without it such a boot stops (`src/memory/iommu/no_iommu.rs`) |
-| 18 | `RNG_FIRMWARE` | the handed-over `rng.seed32` holds the EFI_RNG_PROTOCOL output of the firmware: the loader collection that made the seed had the generator answer of the firmware. Without it the kernel mixes the seed in and never counts it toward a seed (`src/crypto/util/rng/entropy/vouched.rs`) |
+| 18 | `RNG_FIRMWARE` | the handed-over `rng.seed32` holds the firmware EFI_RNG_PROTOCOL output: the loader collection that made the seed had the firmware generator answer. Without it the kernel mixes the seed in and never counts it toward a seed (`src/crypto/util/rng/entropy/vouched.rs`) |
 
 The loader `build_handoff_flags` sets the framebuffer, ACPI, Secure Boot, attestation, TPM, SMEP, SMAP and UMIP bits from what it found, and sets `WX`, `NXE` and `IDMAP_PRESERVED` on every boot ([`nonos-bootloader/src/handoff/prepare/flags.rs:20-57`](../../nonos-bootloader/src/handoff/prepare/flags.rs#L20-L57 "build_handoff_flags")). The install bit and the profile bits come from the boot menu: `handoff_flag` adds `INSTALL_REQUESTED` ([`nonos-bootloader/src/handoff/types/constants.rs:37-38`](../../nonos-bootloader/src/handoff/types/constants.rs#L37-L38 "INSTALL_REQUESTED")), and the chosen mode adds its `PROFILE_*` bit ([`nonos-bootloader/src/menu/types/mode.rs:61-64`](../../nonos-bootloader/src/menu/types/mode.rs#L61-L64 "handoff_flag")). `DMA_CONSENT` comes from the No DMA protection setting of the menu, which the loader keeps in a boot-service-only firmware variable and reads at handoff (`nonos-bootloader/src/boot_entry/vars.rs`, `nonos-bootloader/src/handoff/exit/gather.rs`); an emulation build sets it itself. Like `FB_REFUSED` it is additive in handoff version 2, and other loaders must leave bit 17 clear. `RNG_FIRMWARE` is additive in the same way: the loader keeps whether EFI_RNG_PROTOCOL answered in the collection that made the seed (`nonos-bootloader/src/entropy/vouch.rs`), and a loader that predates it leaves bit 18 clear, which the kernel reads as a seed no device vouched for.
 
@@ -101,7 +101,7 @@ The breadcrumbs are a strip of segments along the top of the framebuffer, each 1
 | 0 | `0xFF00FFFF` | the handoff was accepted |
 | 1 | `0xFFFFD000` | `init_core_systems` returned and the security status was printed |
 
-`paint` writes the value as it is, without converting it to the pixel format of the panel, so the colour seen depends on that format. Read the position of the segment, then its colour.
+`paint` writes the value as it is, without converting it to the panel pixel format, so the colour seen depends on that format. Read the position of the segment, then its colour.
 
 Inside `init_core_systems`, just before `init_platform_baseline` draws the boot session nonce and the token signing key, `apply_boot_seed` feeds the 32-byte seed to the kernel random generator through `seed_from_bootloader`, then `wipe_boot_seed` overwrites the seed in the handoff page ([`src/entry/security.rs:50-68`](../../src/entry/security.rs#L50-L68 "seed_from_bootloader"), [`src/boot/handoff/api/cleanup.rs:35-49`](../../src/boot/handoff/api/cleanup.rs#L35-L49 "wipe_boot_seed")). After `init_core_systems`, `log_security_status` prints whether the kernel signature was verified and whether Secure Boot is on. The seed itself is never printed. The measurements stay readable for the life of the system; only the seed is secret.
 
@@ -150,7 +150,7 @@ The boot profile changes what starts. `network` is true only for Standard and Ha
 
 - The handoff is x86_64 and UEFI only. The aarch64 `kernel_entry` takes a device tree pointer instead ([`src/arch/aarch64/boot/entry.rs:33-34`](../../src/arch/aarch64/boot/entry.rs#L33-L34 "kernel_entry")); see [aarch64](../architectures/aarch64.md).
 - The CPU count in the summary of the kernel itself of the handoff is fixed at one by `cpus` ([`src/boot/handoff/kernel_handoff/x86_64/builders.rs:47-49`](../../src/boot/handoff/kernel_handoff/x86_64/builders.rs#L47-L49 "cpus")). The real count comes from the ACPI MADT during SMP bring-up.
-- The checks above are about structure. Whether the kernel image was signed and attested is decided by the loader, which also measures it into PCR 9 when it finds a TPM measuring; the later check of the kernel covers the loader, not the kernel. See [boot chain and signatures](../security/boot-chain-and-signatures.md).
+- The checks above are about structure. Whether the kernel image was signed and attested is decided by the loader, which also measures it into PCR 9 when it finds a TPM measuring; the kernel later check covers the loader, not the kernel. See [boot chain and signatures](../security/boot-chain-and-signatures.md).
 
 ## See also
 

@@ -32,7 +32,7 @@ IOMMU domains refused; DMA is unrestricted` and selects `IommuVendor::Absent`
 ## Before the kernel tables
 
 From kernel entry until DMA protection is brought up, after paging
-(`src/kernel_core/init/entry/microkernel_init.rs:52`), the tables of the kernel
+(`src/kernel_core/init/entry/microkernel_init.rs:52`), the tables of the kernel itself
 confine nothing. In that window:
 
 - PCI is enumerated and interrupts are on (`init_core_systems.rs:49-53`).
@@ -47,7 +47,7 @@ confine nothing. In that window:
 
 What covers the window is the pre-boot DMA protection of the firmware: VT-d
 protected memory regions or translation, or the tables of an AMD-Vi unit, kept
-until the tables of the kernel are live (`src/arch/x86_64/iommu/handover.rs`). On
+until the kernel tables are live (`src/arch/x86_64/iommu/handover.rs`). On
 firmware that leaves none, the window is open to a device that masters on its
 own (NKA-2026-140).
 

@@ -43,7 +43,7 @@ On [the revocation page](hardware-broker-revocation.md#revocation).
 ## See also
 
 - [Broker ABI](../abi/broker.md): the request and result layouts.
-- [Driver model](../drivers/README.md) and [Broker API](../drivers/broker-api.md): the broker from the side of the driver.
-- [IOMMU](iommu.md): when a device is confined to the domain of its capsule.
+- [Driver model](../drivers/README.md) and [Broker API](../drivers/broker-api.md): the broker from the driver side.
+- [IOMMU](iommu.md): when a device is confined to its capsule domain.
 - [PCI and ACPI](pci-and-acpi.md): where the device table comes from.
 - [Capabilities](capabilities.md): `Driver`, `Mmio`, `Irq`, `Dma`, `Pio` and `DeviceEnum`.

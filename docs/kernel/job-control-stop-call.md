@@ -28,7 +28,7 @@ decides from them alone, with no kernel state touched:
 | no caller (kernel context) | `ERRNO_PERM` |
 | the target is not the child of the caller: it never existed, was reaped, or is another | `ERRNO_PERM` |
 | the target is in the thread group of the caller | `ERRNO_PERM` |
-| the target is the thread of a foreign guest | `ERRNO_PERM` |
+| the target is a foreign guest thread | `ERRNO_PERM` |
 | the target is the child of the caller and has ended | `0`, nothing done |
 | otherwise | stop or continue the thread group of the target |
 
@@ -41,7 +41,7 @@ line `MkKill` draws.
 
 ## Who may call it
 
-The parent of Only the target. No capability widens that: job control is a
+Only the parent of the target. No capability widens that: job control is a
 the business of the parent, not those of a supervisor. A thread of the group of the caller
 is refused, since the parent of a thread is the thread that created it and a
 group that stopped itself would have nothing left to continue it. A foreign
@@ -63,7 +63,7 @@ decision stays in userland.
 ## Proofs
 
 `JobDecideRefinement.lean` holds the extracted `authorize` to the table
-above on every input (`authorize_eq`), proves that only the target parent
+above on every input (`authorize_eq`), proves that only the parent of the target
 is ever told to act (`authorize_stop_continue`) and that every pid not the
 the child of caller gets one answer (`authorize_not_child`), and pins `decode`
 (`decode_spec`). The host tests in `userland/kernel_proofs/src/job_control`

@@ -12,7 +12,7 @@ A system call number is four ASCII letters packed into a `u64` by `tag4`, first 
 
 The `[wire]` table of [abi/syscalls.toml](../../abi/syscalls.toml) states it: the `syscall` instruction, the number in `rax`, up to six arguments in `rdi`, `rsi`, `rdx`, `r10`, `r8` and `r9`, and the result in `rax`, under the key `reg_abi` ([`abi/syscalls.toml:11-17`](../../abi/syscalls.toml#L11-L17 "reg_abi")). A result from -4095 to -1 is a negative errno, as `errno_range` says ([`abi/syscalls.toml:17-19`](../../abi/syscalls.toml#L17-L19 "errno_range")); anything else is success.
 
-The CPU itself overwrites `rcx` and `r11`. The entry code saves the caller `rdi`, `rsi` and `rdx` and writes them back on return, so a caller may keep values there across a call (`src/arch/x86_64/asm/syscall.S:36-41`). It also saves `rbx` and `r12` to `r15` and returns them unchanged (`src/arch/x86_64/asm/syscall.S:42-54`).
+The CPU itself overwrites `rcx` and `r11`. The entry code saves the `rdi` of the caller, `rsi` and `rdx` and writes them back on return, so a caller may keep values there across a call (`src/arch/x86_64/asm/syscall.S:36-41`). It also saves `rbx` and `r12` to `r15` and returns them unchanged (`src/arch/x86_64/asm/syscall.S:42-54`).
 
 ## How many there are
 
@@ -36,7 +36,7 @@ syscall-abi: 229 published syscalls reach a handler
 | Admin | 3 | `ARBT`, `ASDN`, `APPS` | the admin router |
 | Graphics | 1 | `GDIM` | `graphics_backend` |
 
-The full list, with each call arguments and the capability it needs, is on [Syscall ABI](../abi/syscalls.md).
+The full list, with the arguments of each call and the capability it needs, is on [Syscall ABI](../abi/syscalls.md).
 
 ## The entry path on x86_64
 

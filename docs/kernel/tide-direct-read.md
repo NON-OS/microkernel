@@ -2,13 +2,13 @@
 
 Status: part of the Tide engine, landing stage by stage with its tests. Built: the
 bounds rule, the lend rule and the lend (a write-only surface import kind),
-the read of the NVMe driver at a lent IOVA, the client of the kernel for it, and the
+the NVMe driver read at a lent IOVA, the kernel client for it, and the
 call `MkDataImportRead` (`MDIR`), and the direct reader of engine.tide with its
 block digests. Booted under QEMU (source ee75c6810, TCG, 4 vCPU, 4096M,
 the data disk on NVMe with `--lane data=nvme --lane iommu=intel`, the
 IOMMU enforcing): the kernel granted the lend, the drive wrote all of
 the 5,027,783,488 bytes of Qwen3-8B through the read surface, engine.tide
-checked them against the SHA-256 of the catalogue, and the gate opened the
+checked them against the catalogue SHA-256, and the gate opened the
 model on a machine with 3,529 MiB, streamed, with no copy on the volume. Direct reads cover models laid
 on the disk as plaintext plan imports (release sticks, development data
 disks); a model fetched into the encrypted volume is read through
@@ -28,7 +28,7 @@ copies and the decryption are the cost of the wave.
 The weights need neither. A model file laid on the disk is a plaintext
 *import*: an extent the disk plan names (`src/fs/blockfs_volume/plan_types.rs`),
 whose digest comes from the signed set (`tide_engine::catalogue`), never
-from the disk. Public weights gain nothing from the encryption of the volume,
+from the disk. Public weights gain nothing from the volume encryption,
 and their integrity comes from their digest.
 
 ## The path
@@ -45,14 +45,14 @@ and their integrity comes from their digest.
    the read, and the wave that needed it fails as a read fails today
    (`IoError::Device`).
 3. **The kernel part.** A new call, `MkDataImportRead(handle,
-   import_bytes, offset, len)` (FileSystem), names the one import of the plan, of
+   import_bytes, offset, len)` (FileSystem), names the plan one import of
    that length and the attached surface of the caller, checks the range against
-   the import extent and the surface (the bounds rule below), and lends
+   the extent of the import and the surface (the bounds rule below), and lends
    the surface **write-only** to the driver of the drive through the broker
    existing IOMMU path: an import into
-   the domain of the device at one IOVA run, as `MkDmaImportSurface` lends a
+   the device domain at one IOVA run, as `MkDmaImportSurface` lends a
    surface to a display, bounded by the ceiling of the block class (1024 pages
-   a call). It asks the driver of the drive to read the sectors to that IOVA,
+   a call). It asks the drive driver to read the sectors to that IOVA,
    waits, and takes the import out with the IOTLB invalidation waited on.
    The driver never maps the frames of the engine; it sees an IOVA the
    kernel lent for this one request. The IOVA run goes back to the
@@ -84,7 +84,7 @@ with the lend rule (`verification/extraction/lean/ImportRead`) and proved
 on the extracted code in
 `verification/extraction/lean/NonosExtraction/ImportReadRefinement.lean`:
 every sector the drive reads holds a byte of the import and its number does
-not wrap, every byte it writes lies in the caller buffer and the pages
+not wrap, every byte it writes lies in the buffer of the caller and the pages
 lent, which are within the ceiling, and a lend is made only to a confined
 drive of an attached surface of one to 1024 pages; on Lean standard
 axioms alone. It is also held by an exhaustive host test over small
@@ -134,7 +134,7 @@ reach without a confining domain; this path lends nothing without one.
 1. The bounds rule, its exhaustive test and its Lean theorem.
 2. The block import kind and the kernel call, with kernel_proofs for every
    refusal and the unimport on every exit path.
-3. The IOVA of the NVMe driver read, under the NVMe of QEMU with the IOMMU on.
+3. The NVMe driver IOVA read, under the QEMU NVMe with the IOMMU on.
 4. engine.tide on direct reads: the same tokens and receipts as through
    `MkDataRead`, a changed byte on the disk refused by the digest of its unit,
    and the bytes the copies no longer move. Speeds wait for hardware.
