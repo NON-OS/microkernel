@@ -142,7 +142,7 @@ The full ABI is `nox/package/abi/NoxProofBounty.json`.
 them at the deployer fourth and fifth nonces,
 `0xcf7ed3acca5a467e9e704c703e8d87f634fb0fc9` and
 `0xdc64a140aa3e981100a9beca4e685f962f0cf6c9`; mainnet and Sepolia have
-neither until the owner deploys. The wallet INTENT kinds
+neither until the deployer deploys. The wallet INTENT kinds
 (`settle_proto/src/kinds.rs`) gain:
 
     30  ReleaseRegistry  publish, attest, challenge, releaseLock, withdrawCredit

@@ -28,7 +28,7 @@ cannot accept that quote, because it requires the raw nonce, so
 `registerBound` is how a NØNOS machine registers. settle_proto kind 27
 admits both.
 
-    claimRewards(bytes32 machineId)          [anyone; credits the owner]
+    claimRewards(bytes32 machineId)          [anyone; credits the owner of the machine]
     pendingRewards(bytes32 machineId) -> uint256
     ownerOf(bytes32 machineId) -> address
     operatorOf(bytes32 machineId) -> address
