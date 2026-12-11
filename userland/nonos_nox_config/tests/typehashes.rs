@@ -61,5 +61,5 @@ fn every_domain_name_hash() {
 #[test]
 fn each_struct_signs_under_the_plan_domain() {
     let names: Vec<&str> = TYPED.iter().map(|t| t.domain.name).collect();
-    assert_eq!(names, ["NONOS Settlement", "NONOS Bond", "NONOS Bond"]);
+    assert_eq!(names, ["NONOS Settlement", "NONOS Bond", "NONOS Bond", "NONOS Bond"]);
 }

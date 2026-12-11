@@ -17,9 +17,12 @@
 mod attest;
 mod binding;
 mod data;
+mod statement;
 mod voucher;
 
 pub use attest::RELEASE_ATTEST;
 pub use binding::PUBLISHER_BINDING;
 pub use data::{TypedData, TYPED};
+pub use statement::{STATEMENT, STATEMENT_CLAIM, STATEMENT_LISTING, STATEMENT_RECEIPT};
+pub use statement::{STATEMENT_SCORE, STATEMENT_VOTE};
 pub use voucher::VOUCHER;

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::{PUBLISHER_BINDING, RELEASE_ATTEST, VOUCHER};
+use super::{PUBLISHER_BINDING, RELEASE_ATTEST, STATEMENT, VOUCHER};
 use crate::domain::Domain;
 
 /// One EIP-712 struct the OS signs: its type string, the typehash pinned from
@@ -28,4 +28,4 @@ pub struct TypedData {
 }
 
 /// Every struct the OS signs, in the order of the table of the keyring.
-pub const TYPED: [&TypedData; 3] = [&VOUCHER, &PUBLISHER_BINDING, &RELEASE_ATTEST];
+pub const TYPED: [&TypedData; 4] = [&VOUCHER, &PUBLISHER_BINDING, &RELEASE_ATTEST, &STATEMENT];

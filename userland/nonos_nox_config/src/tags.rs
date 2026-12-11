@@ -25,6 +25,10 @@
 //!   listingId = keccak256(abi.encode(LISTING_TAG, publisherKey, keccak256(appId)))
 //!   releaseId = keccak256(abi.encode(RELEASE_TAG, listingId, keccak256(version)))
 //!   refundCommit = keccak256(abi.encode(REFUND_TAG, refundTo, refundSalt))
+//!
+//! The work contracts (abi/NOX_WORK_V1.md section 3) add seven more: a
+//! machine from its EK, its enrolment leaf, the TPM quote nonce, a measured
+//! image, a bounty, its test vault and a jury.
 
 use crate::hex::hex32;
 
@@ -41,12 +45,34 @@ pub const RELEASE_TAG: [u8; 32] =
 pub const REFUND_TAG: [u8; 32] =
     hex32("f23dc5c999ebe275791128a480cc83d5d50ebc78da4c4e0cff83cd63f76d2524");
 
+pub const MACHINE_TAG: [u8; 32] =
+    hex32("4b0a8e28678f37468eeb6687c2b93321e34a74f2d2789605f6df2d99223be52b");
+pub const ENROL_TAG: [u8; 32] =
+    hex32("0b9e3c14506040646d7cf8f48669e70031be8ddcec9bead906afca9b14559884");
+pub const QUOTE_TAG: [u8; 32] =
+    hex32("ac44bbffc7dc33d58ff88cdbe74f0d695aca0114cb9100c9c7fb74a789d93d3d");
+pub const IMAGE_TAG: [u8; 32] =
+    hex32("633228099b7191b82bcf3ed5de7a0609f5d002adc3fcc10e9afb7fc069691331");
+pub const BOUNTY_TAG: [u8; 32] =
+    hex32("3b936c1c4de2bda4dcaa3d14dfcd2a8dbce6edc880cccc9273b3d1334eac8ba2");
+pub const VAULT_TAG: [u8; 32] =
+    hex32("73d3a317a97622bc1487af80d9eec9f89c80c314e4a80b88c938767317050bd6");
+pub const JURY_TAG: [u8; 32] =
+    hex32("00be27992531df99da948e024070dff3d3b8760f85f0dc7f1907117a15720ed4");
+
 /// Each tag beside the label it hashes, for the tests and for anyone checking.
-pub const TAGS: [(&str, [u8; 32]); 6] = [
+pub const TAGS: [(&str, [u8; 32]); 13] = [
     ("NONOS.nox.channel.v1", CHANNEL_TAG),
     ("NONOS.nox.order.v1", ORDER_TAG),
     ("NONOS.nox.bond.v1", BOND_TAG),
     ("NONOS.nox.listing.v1", LISTING_TAG),
     ("NONOS.nox.release.v1", RELEASE_TAG),
     ("NONOS.nox.refund.v1", REFUND_TAG),
+    ("NONOS.nox.machine.v1", MACHINE_TAG),
+    ("NONOS.nox.enrol.v1", ENROL_TAG),
+    ("NONOS.nox.quote.v1", QUOTE_TAG),
+    ("NONOS.nox.image.v1", IMAGE_TAG),
+    ("NONOS.nox.bounty.v1", BOUNTY_TAG),
+    ("NONOS.nox.vault.v1", VAULT_TAG),
+    ("NONOS.nox.jury.v1", JURY_TAG),
 ];
