@@ -150,9 +150,12 @@ theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
   the extraction of `src/process/core/table/pid_alloc.rs`) proves that the
   allocator returns only a nonzero id for which its predicate answered
   false. `allocate_tid` passes `pid_taken`, which is true when `held::holds`
-  finds a live table at the id (src/capabilities/held.rs). Open: the link
-  from that read of `Held` to `maskOf t = none` of `absI`, and the space
-  half of `Fresh`.
+  finds a live table at the id (src/capabilities/held.rs).
+  `choose_pid_fresh` (`PidFreshRefinement.lean`) proves that the id it
+  returns has `maskOf t = none` in `absI` of the tables read, under the
+  named premise `htaken` that the predicate answers true on a live table.
+  Open: the space half of `Fresh`, and the tables staying as read from
+  the allocation to the join.
 - `leave` of a thread that is not the last refines `Step.threadLeave`;
   of the last, `threadLeave` then `exit` (two steps). The kernel sets the
   the space of the leaver to `NO_TABLE` where `threadLeavePost` sets it to the thread
