@@ -87,6 +87,7 @@ pub(super) fn boot(args_at: u64, base: u64) -> Booted {
         c.dec(m.cpu_count as u64);
         c.write(b" cores\n");
         crate::survey::say(c, &args, &adt);
+        crate::survey::darts(c, &m.darts);
     }
     let (started, up) = start_cores(&mut m, base);
     status(2);
