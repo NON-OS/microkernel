@@ -24,7 +24,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use nonos_dev::{layout, run_refused, start_blob, ARGV_MAX};
-use nonos_libc::{mk_proc_spawn, ProcSpawnRequest};
+use nonos_libc::slice::spawn::{proc_spawn, Signed};
 
 use super::super::fs::abspath;
 use super::app::{file, manifest, PROGRAM_MAX};
@@ -53,21 +53,10 @@ pub fn start(state: &mut State, args: &[&[u8]]) -> Result<u32, String> {
             "nonos dev run: the arguments pass what a program is given (4096 bytes)",
         ));
     };
-    let req = ProcSpawnRequest {
-        elf_ptr: elf.as_ptr() as u64,
-        cert_ptr: 0,
-        manifest_ptr: root.as_ptr() as u64,
-        trailer_ptr: tag.as_ptr() as u64,
-        requested_caps: caps,
-        args_ptr: blob.as_ptr() as u64,
-        elf_len: elf.len() as u32,
-        cert_len: 0,
-        manifest_len: root.len() as u32,
-        trailer_len: tag.len() as u32,
-        args_len: blob.len() as u32,
-        reserved: ROUTE,
-    };
-    match mk_proc_spawn(&req) {
+    // The local form: no certificate, the file root where the manifest goes,
+    // the start tag where the trailer goes.
+    let program = Signed { elf: &elf, cert: &[], manifest: &root, trailer: &tag };
+    match proc_spawn(&program, caps, &blob, ROUTE) {
         pid if pid > 0 => Ok(pid as u32),
         rc => Err(run_refused(name, rc)),
     }
