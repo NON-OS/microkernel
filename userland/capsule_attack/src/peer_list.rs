@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A send to a service the capabilities of the capsule admit but its signed IPC
-//! peer list leaves out. The window manager takes IPC alone,
+//! peer list leaves out (INT-2026-001). The window manager takes IPC alone,
 //! which this capsule holds, so only the list can refuse it. It is addressed
 //! by its port, which its Capsule.mk fixes: a lookup of a name off the list
 //! answers ENOENT, and this capsule code names no service it may not reach

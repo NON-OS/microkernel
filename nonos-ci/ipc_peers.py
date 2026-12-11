@@ -17,7 +17,7 @@
 """Each capsule IPC peer list, and the check that holds its code to it.
 
 A capsule manifest names the services it may send to (CAPSULE_IPC_PEERS in
-its Capsule.mk, signed as ipc_peers), and the kernel refuses a
+its Capsule.mk, signed as ipc_peers; INT-2026-001), and the kernel refuses a
 send outside it. The list is derived from the code: every registered service
 name (src/services/registry/system_names.txt) that appears as a string
 literal in the capsule crate or a crate it reaches by path dependency, and

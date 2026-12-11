@@ -37,7 +37,7 @@ pub(crate) struct Preflighted {
     /// Spawned from the namespace of the system.
     pub system: bool,
     /// The services its signed manifest lets it send to; None for a v3
-    /// manifest a development kernel admitted.
+    /// manifest a development kernel admitted (INT-2026-001).
     pub ipc_peers: Option<alloc::sync::Arc<[alloc::string::String]>>,
 }
 

@@ -68,7 +68,7 @@ pub(super) fn inherit(thread: &ProcessControlBlock, parent: &ProcessControlBlock
     *thread.ipc_peers.lock() = parent.ipc_peers.lock().clone();
 }
 
-/// Hold `pid` to the services its signed manifest names.
+/// Hold `pid` to the services its signed manifest names (INT-2026-001).
 /// Only the spawn path calls this, before the process first runs.
 pub fn set_ipc_peers(pid: u32, peers: alloc::sync::Arc<[String]>) {
     if let Some(p) = PROCESS_TABLE.find_by_pid(pid) {

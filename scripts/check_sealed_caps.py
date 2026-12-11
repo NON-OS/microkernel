@@ -33,7 +33,7 @@ from pathlib import Path
 
 CAPSULES = Path("tools/nix/capsules.json")
 # The versions whose head this reads: 3, and 4, which adds the IPC peer list
-# after the endpoints and keeps the head.
+# after the endpoints and keeps the head (INT-2026-001).
 SCHEMAS = (3, 4)
 SCHEMA = 4
 

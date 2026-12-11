@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The IPC peer list of the v4 manifest, read by the decoder of the kernel.
-//! Each case is a committed v3 manifest made v4: the
+//! The IPC peer list of the v4 manifest, read by the decoder of the kernel
+//! (INT-2026-001). Each case is a committed v3 manifest made v4: the
 //! version word set to 4 and a peer section put before the signature
 //! trailer, so everything else is the bytes of a real manifest.
 

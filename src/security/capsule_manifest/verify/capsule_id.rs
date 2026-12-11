@@ -21,7 +21,7 @@ pub(super) fn derive(manifest: &CapsuleManifest) -> [u8; 32] {
     let mut hasher = Hasher::new();
     hasher.update(b"nonos.capsule.id.v3");
     // Fixed at v3, the version ids were first derived under: adding the
-    // peer list in v4 did not change the id of any capsule.
+    // peer list in v4 did not change the id of any capsule (INT-2026-001).
     hasher.update(&MANIFEST_SCHEMA_V3.to_be_bytes());
     hasher.update(&manifest.nonos_id_cert_id);
     hasher.update(&manifest.payload_hash);

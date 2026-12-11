@@ -16,7 +16,7 @@
 
 //! The IPC peer list of a v4 manifest: a count, then each service name as
 //! a length and its bytes. Every name is UTF-8, 1 to 48 bytes, and named
-//! once.
+//! once (INT-2026-001).
 
 extern crate alloc;
 

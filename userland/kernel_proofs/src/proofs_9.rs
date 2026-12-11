@@ -128,6 +128,6 @@ pub mod munmap_books;
 #[path = "boot_hold/mod.rs"]
 pub mod boot_hold;
 
-/// The signed IPC peer list of a capsule, at spawn and at every send.
+/// The signed IPC peer list of a capsule, at spawn and at every send (INT-2026-001).
 #[path = "ipc_peer_list/mod.rs"]
 pub mod ipc_peer_list;

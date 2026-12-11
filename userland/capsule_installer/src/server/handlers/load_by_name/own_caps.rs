@@ -22,8 +22,8 @@
 //! spawn, and a request beyond the signed manifest is refused.
 
 /* The head as `security/capsule_manifest/decode/header.rs` reads it: v4, and
- * v3, whose head is the same; v4 adds the IPC peer list after the endpoints.
- * */
+ * v3, whose head is the same; v4 adds the IPC peer list after the endpoints
+ * (INT-2026-001). */
 const SCHEMA: u16 = 4;
 const SCHEMA_V3: u16 = 3;
 const CERT_ID: usize = 32;

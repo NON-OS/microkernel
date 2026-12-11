@@ -6,7 +6,7 @@ The kernel serves the network services only to a capsule holding the Network
 capability (`NETWORK_SERVICES` in `src/services/registry/policy.rs`). These are
 the capsules whose `Capsule.mk` asks for it. Network alone would let a capsule
 send to every network service; the signed manifest of each capsule also names the
-services it may send to (`CAPSULE_IPC_PEERS`), and the kernel
+services it may send to (`CAPSULE_IPC_PEERS`, INT-2026-001), and the kernel
 refuses a send to any other with a `[CAP-DENY]` line
 (`src/services/registry/peers_signed.rs`). The last column is that list
 network services, which the kernel enforces. `nonos-ci/ipc_peers.py` derives

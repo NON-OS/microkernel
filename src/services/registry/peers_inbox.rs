@@ -51,7 +51,7 @@ pub fn caller_may_write_inbox(dest: u32, held: u64) -> bool {
 
 /// Whether the caller may send straight to `dest` inbox: only when
 /// `dest` serves one of the endpoints on the lists of the caller, the kernel
-/// and its signed one.
+/// and its signed one (INT-2026-001).
 pub fn caller_may_reach_pid(dest: u32) -> bool {
     caller_may_answer_pid(dest) && super::peers_signed::admits_pid(dest)
 }

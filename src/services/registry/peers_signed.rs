@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The signed IPC peer list of a capsule, applied to the calling
+//! The signed IPC peer list of a capsule (INT-2026-001), applied to the calling
 //! process beside the lists of the kernel (peers.rs). The spawn gate took it
 //! from the verified manifest; a process with none, started by the kernel
 //! or from a v3 manifest a development kernel admitted, is not held to one.

@@ -36,7 +36,7 @@ fn every_way_to_name_a_peer_asks_the_mark_first() {
     let peers = body(HELD, "pub(crate) fn caller_peers(");
     assert!(at(peers, "is_local_build(group)") < at(peers, "peers_of(&name)"));
     // By pid: held to the same list, through the check a reply also takes,
-    // and then to the signed list.
+    // and then to the signed list (INT-2026-001).
     assert!(body(INBOX, "pub fn caller_may_reach_pid(").contains("caller_may_answer_pid(dest)"));
     assert!(body(INBOX, "pub fn caller_may_answer_pid(").contains("caller_peers()"));
     assert!(TO_PID.contains("caller_may_reach_pid(dest_pid as u32)"));

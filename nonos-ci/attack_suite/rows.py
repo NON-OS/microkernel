@@ -24,7 +24,7 @@ only."""
 ROWS = (
     ("cap-escape: Network", "cap-escape", (r"net\.sockets without Network, MkIpcSend EPERM",)),
     # A service the capabilities admit and the signed IPC peer list leaves
-    # out: only the list can refuse it.
+    # out: only the list can refuse it (INT-2026-001).
     ("cap-escape: the signed peer list", "cap-escape",
      (r"a service off its signed peer list, by port with IPC alone, MkIpcSend EPERM",)),
     # A call outside the signed manifest of the attacker ends it (SIGSYS), which

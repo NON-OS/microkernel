@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The rule of the signed IPC peer list of a capsule. Pure, so
+//! The rule of the signed IPC peer list of a capsule (INT-2026-001). Pure, so
 //! kernel_proofs checks it by path.
 //!
 //! The manifest names the services a capsule may send to. An entry is a

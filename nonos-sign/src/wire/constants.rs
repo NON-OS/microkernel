@@ -16,7 +16,7 @@
 
 pub const SCHEMA_TRUST_ANCHOR_POLICY: u16 = 1;
 pub const SCHEMA_NONOS_ID_CERT: u16 = 2;
-/// v4 carries the IPC peer list after the endpoints.
+/// v4 carries the IPC peer list after the endpoints (INT-2026-001).
 pub const SCHEMA_CAPSULE_MANIFEST: u16 = 4;
 /// The version before the peer list, still read by verify.
 pub const SCHEMA_CAPSULE_MANIFEST_V3: u16 = 3;

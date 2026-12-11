@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The IPC peer list a capsule is held to, taken from its verified manifest.
-//! A v3 manifest carries none; only a development kernel
+//! The IPC peer list a capsule is held to, taken from its verified manifest
+//! (INT-2026-001). A v3 manifest carries none; only a development kernel
 //! spawns one, and outside it the capsule is refused rather than given every
 //! service its capabilities admit.
 

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The signed IPC peer list of a capsule: the rule of the kernel,
+//! The signed IPC peer list of a capsule (INT-2026-001): the rule of the kernel,
 //! included by path, and the glue that applies it at spawn and at every send.
 
 #[path = "../../../../src/services/registry/peer_rule.rs"]

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The v4 signed region ends with the IPC peer list, and verify reads it
-//! back through the decoder of the kernel. No key: one
+//! back through the decoder of the kernel (INT-2026-001). No key: one
 //! Ed25519 signature of zero bytes stands in, which decoding does not check.
 
 use super::encode_signed_region;

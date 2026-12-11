@@ -127,7 +127,7 @@ $(CAPSULE_SLUG)_REPLY_ENDPOINT   := $(CAPSULE_REPLY_ENDPOINT)
 # manifest so a runtime-spawned instance can register its own window.
 $(CAPSULE_SLUG)_INSTANCE_ENDPOINT_FLAGS := $(foreach ep,$(CAPSULE_INSTANCE_ENDPOINTS),--endpoint $(ep))
 # The services the capsule may send to, signed into its manifest; the kernel
-# refuses a send outside them. nonos-ci/ipc_peers.py derives
+# refuses a send outside them (INT-2026-001). nonos-ci/ipc_peers.py derives
 # them from the code and holds the code to them.
 $(CAPSULE_SLUG)_IPC_PEERS        := $(CAPSULE_IPC_PEERS)
 $(CAPSULE_SLUG)_IPC_PEER_FLAGS   := $(foreach p,$(CAPSULE_IPC_PEERS),--ipc-peer $(p))

@@ -45,7 +45,7 @@ to any service outside it and logs `[CAP-DENY]`
 (`src/services/registry/peers_check.rs`). A version 3 manifest carries no
 list; a production kernel refuses to spawn it, and only a development kernel
 (`nonos-dev-attest`) admits it, its sends then bounded by its capabilities
-alone. The capsule id is derived under schema word 3 for both
+alone (INT-2026-001). The capsule id is derived under schema word 3 for both
 versions (`verify/capsule_id.rs`), so adding the list changed no id.
 
 The schema in `abi/capsule_manifest.schema.json` names the same fields as a JSON

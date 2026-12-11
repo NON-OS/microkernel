@@ -52,6 +52,6 @@ pub struct CapsuleManifestInputs {
     pub optional_caps: u64,
     pub endpoints: Vec<EndpointInput>,
     /// The services this capsule may send to; the kernel refuses a send to
-    /// any other.
+    /// any other (INT-2026-001).
     pub ipc_peers: Vec<String>,
 }

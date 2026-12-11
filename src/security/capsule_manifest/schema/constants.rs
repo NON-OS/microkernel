@@ -17,7 +17,7 @@
 /// The version the signer of this kernel writes: v3 with the IPC peer list.
 pub const MANIFEST_SCHEMA_VERSION: u16 = 4;
 /// The version before the peer list. Decoded as carrying no list, and
-/// admitted at spawn only in a development build.
+/// admitted at spawn only in a development build (INT-2026-001).
 pub const MANIFEST_SCHEMA_V3: u16 = 3;
 pub const NONOS_ID_CERT_ID_LEN: usize = 32;
 pub const PAYLOAD_HASH_LEN: usize = 32;

@@ -34,7 +34,7 @@ pub(super) fn compute<'a>(
     for e in &manifest.endpoints {
         off += 1 + 4 + 1 + e.name_len as usize;
     }
-    // v4: the peer list is signed with the rest.
+    // v4: the peer list is signed with the rest (INT-2026-001).
     if let Some(peers) = &manifest.ipc_peers {
         off += 1;
         for p in peers {

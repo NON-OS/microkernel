@@ -133,8 +133,8 @@ pub struct ProcessControlBlock {
      */
     pub file_root: Mutex<Option<String>>,
     /*
-     * The services this process may send to, from its signed manifest.
-     * , or None when it has no list: a kernel-started
+     * The services this process may send to, from its signed manifest
+     * (INT-2026-001), or None when it has no list: a kernel-started
      * process, or a v3 manifest a development kernel admitted. Set once, at
      * admission, before the first instruction, and copied to each thread.
      */
