@@ -1,13 +1,13 @@
 # Marketplace
 
-What the Marketplace and the Terminal `market` command can install on NONOS, how a listing is checked before anything is installed, what needs a network, and how to install a signed `.nonos` package file without the Marketplace.
+What the Marketplace and the Terminal command `market` can install on NONOS, how a listing is checked before anything is installed, what needs a network, and how to install a signed `.nonos` package file without the Marketplace.
 
 ## What you can install
 
 | Tab | What it lists | In 0.9.3 |
 |---|---|---|
 | `Models` | The Qwen tiers | 20 tiers. Installing one puts its model files on the [data volume](../overview/glossary-claim-epoch.md#data-volume); the chat program is part of the image. See [Local AI](local-ai.md). |
-| `Linux` | Linux apps the signed catalogue lists | the apps of the catalogue from Alpine (editors, git, age, minisign, Monero, KeePassXC, Telegram, zathura and more; `docs/userland/marketplace-catalogue.md`). 25 come from Alpine and six are built from source or pinned: SimpleX Chat terminal client and its core, and DarkFi `drk`, `darkirc`, `darkfid` and chat app. The six list only on an image built with a NONOS package mirror. |
+| `Linux` | Linux apps the signed catalogue lists | The apps of the catalogue from Alpine (editors, git, age, minisign, Monero, KeePassXC, Telegram, zathura and more; `docs/userland/marketplace-catalogue.md`). 25 come from Alpine and six are built from source or pinned: the SimpleX Chat terminal client and its core, and the DarkFi `drk`, `darkirc`, `darkfid` and chat app. The six list only on an image built with a NONOS package mirror. |
 | `NONOS` | NONOS apps | None. NONOS apps ship in the image, so the catalogue lists none and the tab says `this catalogue lists no NONOS apps`. A NONOS app from elsewhere comes as a package file; see [Install a package file](marketplace-install-a-package-file.md). |
 | `Community` | Apps from other publishers | None yet: `this catalogue lists no community apps yet`. |
 | `All` | Everything above | |
@@ -20,11 +20,11 @@ Nothing costs money. A payment [capsule](../overview/glossary-boot-root-record.m
 
 ## Programs with a window
 
-Seven of the 31 programs have a box that grants `WAYLAND`: swayimg, Telegram Desktop, KeePassXC, foot, mpv, zathura and the chat app of DarkFi. Each opens in its own window inside the NØNOS frame, with a title bar, and gets no other right from that. The rest run in the Terminal. [Linux programs](linux-programs.md#programs-with-a-window) says how a window is drawn and what it can reach.
+Seven of the 31 programs have a box that grants `WAYLAND`: swayimg, Telegram Desktop, KeePassXC, foot, mpv, zathura and the DarkFi chat app. Each opens in its own window inside the NØNOS frame, with a title bar, and gets no other right from that. The rest run in the Terminal. [Linux programs](linux-programs.md#programs-with-a-window) says how a window is drawn and what it can reach.
 
 ## Use the Marketplace window
 
-Open `Marketplace` from the dock (the app list of the setup calls it `App store`). The window asks the market for its catalogue, then for each listing details one at a time, the selected one first.
+Open `Marketplace` from the dock (the app list of setup calls it `App store`). The window asks the market for its catalogue, then for the details of each listing one at a time, the selected one first.
 
 | Key | What it does |
 |---|---|
@@ -92,9 +92,9 @@ Such an app is not fetched or installed: it was built in `/home/nonos/NAME` and 
 Passing the gates in the window decides nothing on its own. The Marketplace window only queues a request with the kernel install queue. The kernel asks `market.index` for its verdict again, refuses the install when setup turned `Linux and Qwen` off, and hands the release package hash to the installer, `app.linux.install`. Then:
 
 - A Qwen tier: the chat program must be the one in the store, by the BLAKE3 the catalogue pins, and each model file must have its pinned SHA-256. The model fetcher, `tool.model-fetch`, streams the files to the kernel, which links a file on the data volume only when its SHA-256 is the pin.
-- A Linux package: the package chosen is held to the BLAKE3 the catalogue pins, and what it depends on to the signed index of the distribution.
+- A Linux package: the package chosen is held to the BLAKE3 the catalogue pins, and what it depends on to the signed index of the distribution itself.
 
-The proof of a Linux package is made on this machine after its bytes check out. Such a program runs only if setup `Installed software` step was answered `Also software installed here`; the other answer is `Only NONOS software`. A Qwen tier installs only model files, and its chat program is part of the image.
+The proof of a Linux package is made on this machine after its bytes check out. Such a program runs only if the `Installed software` step of setup was answered `Also software installed here`; the other answer is `Only NONOS software`. A Qwen tier installs only model files, and its chat program is part of the image.
 
 ## What needs a network
 

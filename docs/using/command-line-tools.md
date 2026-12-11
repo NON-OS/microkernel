@@ -27,7 +27,7 @@ Type the name of the tool and its arguments, as in any shell. The Terminal looks
 - `help` shows a `tools` row that names every installed tool.
 - `help jsonxf` prints `an installed tool; run it with --help for its own options`.
 - `type jsonxf` prints `jsonxf is an installed tool, spawned as capsule tool.jsonxf`.
-- `--help` after any tool name prints all of its options.
+- `--help` after the name of any tool prints all of its options.
 - `Tab` completes the name of a tool as it completes a command.
 
 The same table holds `linux`, which runs a Linux program through the [Linux personality](../overview/glossary-linux-personality.md#linux-personality). It is described on [Linux programs](linux-programs.md).
@@ -59,7 +59,7 @@ The Terminal prints the name of the tool and one reason:
 | `one is already running` | Another copy of the same tool is running. |
 | `the kernel refused to start it` | Any other refusal, such as a capsule the spawn gate did not accept. |
 
-Each tool owns two fixed [endpoints](../overview/glossary-dma-pool.md#endpoint), a service port and a reply port, so one copy of a tool runs at a time. A second `jsonxf`, in another tab or in the background, is refused with `jsonxf: one is already running`. The kernel frees a tool endpoints a little after it ends, and the Terminal asks again only for `linux`, so a tool started straight after its last run ended can get the same answer for a moment. Run it again.
+Each tool owns two fixed [endpoints](../overview/glossary-dma-pool.md#endpoint), a service port and a reply port, so one copy of a tool runs at a time. A second `jsonxf`, in another tab or in the background, is refused with `jsonxf: one is already running`. The kernel frees the endpoints of a tool a little after it ends, and the Terminal asks again only for `linux`, so a tool started straight after its last run ended can get the same answer for a moment. Run it again.
 
 ## How a tool runs
 
@@ -95,7 +95,7 @@ Each run is a new process that ends when the program does. The tool keeps nothin
 Name every file by its full path, starting with `/`. `cd` moves only the Terminal. A tool reports `/` as its working directory, and a name without a leading `/` is not looked up in the directory of the Terminal.
 
 - Files live in the file store, in memory, and are gone at power off unless kept. [Files](files.md) says what survives and when `keep` works.
-- Only the process that created a file may keep it. A file the Terminal wrote for you with `>` is that of the Terminal, so `keep` can take it. A file the tool wrote itself, as with `jsonxf -o`, is that of the tool, and `keep` refuses it. Copy it with `cp` to a new name first: the copy is that of the Terminal.
+- Only the process that created a file may keep it. A file the Terminal wrote for you with `>` belongs to the Terminal, so `keep` can take it. A file the tool wrote itself, as with `jsonxf -o`, belongs to the tool, and `keep` refuses it. Copy it with `cp` to a new name first: the copy belongs to the Terminal.
 - Writes under `/capsules` are refused.
 - A path may be at most 255 bytes long, or the tool gets `bad path`.
 
@@ -124,7 +124,7 @@ The keyboard input of a tool has no end in this release. `Ctrl+D` on an empty li
 jsonxf: < is not taken: this program has no end of input to be given after a file
 ```
 
-The Terminal could only hand the file over as keyboard input, and the input of a tool has no end to follow it. `< /dev/null` is refused the same way. Use the file option of the tool from the table at the top of this page.
+The Terminal could only hand the file over as keyboard input, and the input of a tool has no end to follow it. `< /dev/null` is refused the same way. Use the file option of the tool itself from the table at the top of this page.
 
 ### Pipes
 

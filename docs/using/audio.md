@@ -48,11 +48,11 @@ When a machine cannot play, the driver says why rather than staying silent. Sett
 | Short form | Sentence |
 |---|---|
 | `No sound hardware` | No sound hardware was found on this computer. |
-| `Needs Intel SOF firmware` | the audio of this laptop needs the DSP firmware of Intel (SOF), which NONOS does not support. |
+| `Needs Intel SOF firmware` | Audio on this laptop needs the Intel DSP firmware (SOF), which NONOS does not support. |
 | `No sound chip found` | The sound controller answered, but no sound chip (codec) is connected to it. |
 | `HDMI audio only` | Only HDMI or DisplayPort audio was found; NONOS plays through speakers, headphones and line out only. |
 | `No usable output` | The sound chip has no speaker, headphone or line output NONOS can drive. |
-| `Needs AMD ACP driver` | the audio of this computer runs through the audio coprocessor of AMD (ACP), which NONOS does not support. |
+| `Needs AMD ACP driver` | Audio on this computer runs through the AMD audio coprocessor (ACP), which NONOS does not support. |
 | `Driver not answering` | The sound driver is not answering. |
 
 Some machines wire their speakers to an audio DSP rather than to an HD Audio codec. Running that DSP needs firmware NONOS does not load: The Intel Sound Open Firmware, or the Intel older Smart Sound Technology engines (PCI 8086:9c36, 8086:9cb6, 8086:0f28, 8086:22a8 and 8086:119a), which the driver never runs as HD Audio controllers. The reasons are on [Audio drivers](../drivers/audio.md).

@@ -24,7 +24,7 @@ The words derive the account at `m/44'/60'/0'/0/0`, the standard Ethereum path, 
 
 `Add account` opens further accounts of the same phrase, `m/44'/60'/0'/0/1` to `m/44'/60'/0'/0/7`: eight accounts in all.
 
-The wallet `Settings` screen picks the network (`Ethereum mainnet` or `Sepolia`), says whether the key is `sealed to this machine` or `RAM only, gone at reboot`, and offers `Show the private key`, `Restore from recovery words`, `Import a private key` and `Lock the screen`.
+The `Settings` screen of the wallet itself picks the network (`Ethereum mainnet` or `Sepolia`), says whether the key is `sealed to this machine` or `RAM only, gone at reboot`, and offers `Show the private key`, `Restore from recovery words`, `Import a private key` and `Lock the screen`.
 
 ## Networks and assets
 
@@ -53,7 +53,7 @@ Sepolia is the Ethereum test network, and the wallet says so: nothing on it has 
 
 The result reads `Sent. Waiting for the network to put it in a block.`, then `Confirmed: the payment is in a block, and twelve blocks hold it.` A transfer that reverts says `In a block, and the transfer reverted. Only the fee was spent.`
 
-The wallet refuses to sign when the node gives no fee, a fee of zero, or a fee above 1000 gwei. A plain transfer to an account is signed at 21,000 gas; a contract call gets the node estimate plus 20 percent.
+The wallet refuses to sign when the node gives no fee, a fee of zero, or a fee above 1000 gwei. A plain transfer to an account is signed at 21,000 gas; a contract call gets the estimate of the node plus 20 percent.
 
 ## Where keys live and how signing works
 
@@ -113,7 +113,7 @@ The RPC node sees which addresses are asked about. Through Nym or Tor it does no
 - No shield on mainnet.
 - No recovery of an account whose words and key are both lost.
 
-The app list of Setup has a `Wallet` switch. When it is turned off, the wallet does not start, and Safe Mode and Recovery boots do not start it either.
+The app list of setup has a `Wallet` switch. When it is turned off, the wallet does not start, and Safe Mode and Recovery boots do not start it either.
 
 ## Where this comes from
 

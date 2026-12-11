@@ -19,7 +19,7 @@ The Terminal takes at most 64 words on a line, so after `linux --box <box>` a pr
 
 | Box | Network | What it may write |
 |---|---|---|
-| `strict` | none | only `/tmp`, the scratch folder of the run |
+| `strict` | none | only `/tmp`, the scratch folder of the run itself |
 | `offline` | none | the folders of the run itself: `/tmp`, `/home`, `/root`, `/run`, `/var/tmp`, `/dev/shm` |
 | `allow:<folder>,...` | none | only the folders named |
 | `allow:<folder>,...,net:<host>:<port>,...` | TCP to the destinations named, and no other | only the folders named |
@@ -65,7 +65,7 @@ Its report ends with the tightest `nonos-box 1` file that would let a run do wha
     connect api.example.com:443
 ```
 
-- A `write` line for the folder of each path, or the path itself when its folder is one of the run: `mkdir /tmp/out` then writing `/tmp/out/b` learns `write /tmp/out`, not all of `/tmp`. Past 16 folders, or more than the box word holds, they widen to the folder just under the run, then to the folders of the run.
+- A `write` line for the folder of each path, or the path itself when its folder is one of those of the run itself: `mkdir /tmp/out` then writing `/tmp/out/b` learns `write /tmp/out`, not all of `/tmp`. Past 16 folders, or more than the box word holds, they widen to the folder just under one of the run itself, then to the folders of the run itself.
 - A `connect` line for each destination it tried, or `network none`.
 - `base strict` and `network none` for a run that wrote nothing and connected nowhere.
 - Comments for what no file can name or allow: a path with a byte no folder may have, and what it was refused that no line allows (such as `exec 1`). If the destinations are too many for one box word, the file says so.
@@ -74,7 +74,7 @@ Read the file before you use it: it is what one run did, not what the program ma
 
 ## The report
 
-When the program has ended, the Terminal shows its report. The report comes from `capsule_linux` on frames that carry a key the Terminal made for this run and the program is never told, so nothing the program prints is taken for the report. It is drawn only after the output of the program has ended, on a screen put back to its defaults first (the main screen, the whole screen as the scroll region, normal video, plain characters, no insert mode), on a fresh line just below what the program printed, with everything below that line cleared. So the output of the program stays in view above the report, and nothing the program left behind can hide or bend it. A program can scroll the screen but cannot write, hide or change its own report.
+When the program has ended, the Terminal shows its report. The report comes from `capsule_linux` on frames that carry a key the Terminal made for this run and the program is never told, so nothing the program prints is taken for the report. It is drawn only after the output of the program has ended, on a screen put back to its defaults first (the main screen, the whole screen as the scroll region, normal video, plain characters, no insert mode), on a fresh line just below what the program printed, with everything below that line cleared. So the output of the program itself stays in view above the report, and nothing the program left behind can hide or bend it. A program can scroll the screen but cannot write, hide or change its own report.
 
 ```
 BOX REPORT v1
@@ -92,9 +92,9 @@ BOX REPORT v1
 
 - `policy` is the box and its hash. Each box has one hash, whatever program runs in it and whatever order its items were named in; `strict` and `offline` always hash the same.
 - `refused` is how many actions the box refused, then one line for each kind refused at least once: its count and the first three it refused.
-- The kinds: `write` (a file written, made, renamed or removed outside the folders), `network` (a socket, a connection, a bind or a datagram the box does not allow), `exec`, `jit` (executable memory), `display`, `models`, `call` (a system call outside the program declared calls), `barred` (calls no Linux program is ever given, such as `ptrace` and `mount`) and `unserved` (calls NONOS does not provide).
+- The kinds: `write` (a file written, made, renamed or removed outside the folders), `network` (a socket, a connection, a bind or a datagram the box does not allow), `exec`, `jit` (executable memory), `display`, `models`, `call` (a system call outside the declared calls of the program), `barred` (calls no Linux program is ever given, such as `ptrace` and `mount`) and `unserved` (calls NONOS does not provide).
 - One system call counts once for each kind it was refused as. Asking whether a file could be written, as `access` does, is not a refused action.
-- `allowed` is what the program actually had: the box, narrowed by the policy of the program. A folder in `/home` or `/root` is listed only if the policy of the program gives it a home. `allowed  network <host:port> ...` lists the destinations it could connect to.
+- `allowed` is what the program actually had: the box, narrowed by the policy of the program itself. A folder in `/home` or `/root` is listed only if the policy of the program gives it a home. `allowed  network <host:port> ...` lists the destinations it could connect to.
 - `connected` appears in the report of a box naming destinations: each destination the network took a stream to, once, in the order first reached, or `none`.
 - `started  no: <reason>` appears when the program never started (it was not found, or its proof was refused); nothing ran, so nothing was refused.
 - `exit` is the exit status of the program.
@@ -113,7 +113,7 @@ The Terminal also writes the same summary to the serial log as one line, in a bu
 [BOX] v=1 preset=strict policy=<hash> refused=2 write=1 network=1 exec=0 jit=0 display=0 models=0 call=0 barred=0 unserved=0 started=yes exit=0 source=capsule_linux
 ```
 
-Every kind is always present. `v=1` is the format; a reader should refuse any other number. The line is written whole, in pieces the log joins, however long the box hash and counts make it; if the log refuses it, the Terminal says `linux: the [BOX] line could not be written to the log`. A build without `capsule-serial-debug`, such as a hardened release, has no such log: no line is written, and the Terminal says nothing of it. Only the Terminal writes this line, from the keyed frames of the report: a `[BOX]` line the program prints itself never reaches the log.
+Every kind is always present. `v=1` is the format; a reader should refuse any other number. The line is written whole, in pieces the log joins, however long the hash and counts of the box make it; if the log refuses it, the Terminal says `linux: the [BOX] line could not be written to the log`. A build without `capsule-serial-debug`, such as a hardened release, has no such log: no line is written, and the Terminal says nothing of it. Only the Terminal writes this line, from the keyed frames of the report: a `[BOX]` line the program prints itself never reaches the log.
 
 A box naming destinations also has one `[BOX-NET]` line, written just before its `[BOX]` line:
 

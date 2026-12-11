@@ -14,7 +14,7 @@ The `Last join` row shows the driver answer:
 | `The network security is not supported (open, TKIP or Enterprise)` | -8 | See the list of refused networks above. |
 | `A passphrase is 8 to 63 characters, or 64 hex digits` | -9 | Fix the passphrase length. |
 | `WPA3: the access point did not accept the password` | -10 | A wrong WPA3 password. |
-| `The handshake did not match the beacon of the network; not joined` | -11 | the security of the access point changed during the handshake, a possible downgrade attempt. |
+| `The handshake did not match the beacon of the network; not joined` | -11 | The security of the access point changed during the handshake, a possible downgrade attempt. |
 | `No randomness for the handshake; not joined` | -12 | The kernel gave the driver no random bytes. |
 | `Saved networks not opened, so WPA3 only; this one offers WPA2` | -16 | The saved list could not be opened (below), so every join is held to WPA3, and this network offers only WPA2. |
 | `This driver cannot join networks yet` | -38 | The Intel driver cannot run a join on this card, or has no randomness for one. |
