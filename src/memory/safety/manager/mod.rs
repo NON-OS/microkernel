@@ -25,7 +25,7 @@ mod state;
 mod stats;
 mod validate;
 
-pub use api::{init, set_protection_level, validate_execute, validate_read, validate_write};
+pub use api::{init, set_protection_level, validate_execute};
 pub use guards::get_guard_regions;
 pub use stack_verify::verify_stack_integrity;
 pub use state::REGIONS;

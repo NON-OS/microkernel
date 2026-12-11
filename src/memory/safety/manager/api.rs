@@ -30,14 +30,6 @@ pub fn set_protection_level(level: ProtectionLevel) -> Result<(), &'static str> 
     Ok(())
 }
 
-pub fn validate_read(addr: u64, size: usize) -> SafetyResult<()> {
-    MEMORY_SAFETY.validate_access(addr, size, AccessType::Read)
-}
-
-pub fn validate_write(addr: u64, size: usize) -> SafetyResult<()> {
-    MEMORY_SAFETY.validate_access(addr, size, AccessType::Write)
-}
-
 pub fn validate_execute(addr: u64, size: usize) -> SafetyResult<()> {
     MEMORY_SAFETY.validate_access(addr, size, AccessType::Execute)
 }

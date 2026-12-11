@@ -38,10 +38,6 @@ impl MmioRegion {
         Self { va, pa, size, flags, region_id }
     }
 
-    pub fn end_va(&self) -> VirtAddr {
-        VirtAddr::new(self.va.as_u64() + self.size as u64)
-    }
-
     pub fn contains(&self, addr: VirtAddr) -> bool {
         let start = self.va.as_u64();
         let a = addr.as_u64();
