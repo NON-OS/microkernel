@@ -80,7 +80,7 @@ theorem reply_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
   rw [e1, e2, e3]; simp only [bind_tc_ok]
   refine ⟨fun _ _ => ?_, fun e h => by cases h⟩
   have hth : (absI kd base t ipc clock).ipc.th c.val = .running := by
-    rw [absI_ipc]; exact (ipcRel_abs base.ipc S).run c hrun
+    rw [absI_ipc]; exact (ipcRel_abs base.ipc _ S).run c hrun
   have hto : (absI kd base t ipc clock).ipc.replyTo c.val = some q.val := by
     rw [absI_ipc]; simp only [ipcAbs, hrep]; rfl
   have e : absI kd base t { ipc with

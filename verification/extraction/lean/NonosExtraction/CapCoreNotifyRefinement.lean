@@ -125,14 +125,14 @@ theorem signal_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
   simp only [core.option.Option.ok_or, bind_tc_ok, ix_spec]
   step as ⟨x, f, hx, hf⟩
   refine ⟨fun _ => ⟨k, hk, ?_, ?_⟩, fun e h => by cases h⟩
-  · have R2 := ipcRel_abs base.ipc S
+  · have R2 := ipcRel_abs base.ipc t.length S
     have hc := runB_lt hrun
     have hthc : (absI kd base t ipc clock).ipc.th c.val = .running := R2.run c hrun
     have hsp : (absI kd base t ipc clock).ipc.space c.val = (spaceV ipc c).val :=
-      R2.space c (by rw [← S.space]; exact hc)
+      R2.space c (by rw [← S.space]; exact hc) (lt_of_cell hk)
     have hlook : (absI kd base t ipc clock).lookup
         ⟨(absI kd base t ipc clock).ipc.space c.val, h.val⟩ = some (absCap kd k) := by
-      rw [hsp]; have := lookup_abs_slot kd { base with ipc := ipcAbs base.ipc ipc } t clock
+      rw [hsp]; have := lookup_abs_slot kd { base with ipc := ipcAbs base.ipc ipc t.length } t clock
         ⟨spaceV ipc c, h⟩
       rw [hk] at this; exact this
     have hkd' : (absCap kd k).kind = .notification := by simp only [absCap]; rw [hkind]; exact hkd.2
@@ -209,14 +209,14 @@ theorem wait_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
   step as ⟨x, f, hx, hf⟩
   refine ⟨fun w hw => ⟨k, hk, ?_, ?_, ?_⟩, fun e h => by cases h⟩
   · simp only at hw; cases hw; rw [R _ k hk hkind hq]
-  · have R2 := ipcRel_abs base.ipc S
+  · have R2 := ipcRel_abs base.ipc t.length S
     have hc := runB_lt hrun
     have hthc : (absI kd base t ipc clock).ipc.th c.val = .running := R2.run c hrun
     have hsp : (absI kd base t ipc clock).ipc.space c.val = (spaceV ipc c).val :=
-      R2.space c (by rw [← S.space]; exact hc)
+      R2.space c (by rw [← S.space]; exact hc) (lt_of_cell hk)
     have hlook : (absI kd base t ipc clock).lookup
         ⟨(absI kd base t ipc clock).ipc.space c.val, h.val⟩ = some (absCap kd k) := by
-      rw [hsp]; have := lookup_abs_slot kd { base with ipc := ipcAbs base.ipc ipc } t clock
+      rw [hsp]; have := lookup_abs_slot kd { base with ipc := ipcAbs base.ipc ipc t.length } t clock
         ⟨spaceV ipc c, h⟩
       rw [hk] at this; exact this
     have hkd' : (absCap kd k).kind = .notification := by simp only [absCap]; rw [hkind]; exact hkd.2

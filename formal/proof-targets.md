@@ -139,8 +139,10 @@ theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
 - `leave` of a thread that is not the last refines `Step.threadLeave`;
   of the last, `threadLeave` then `exit` (two steps). The kernel sets the
   the space of the leaver to `NO_TABLE` where `threadLeavePost` sets it to the thread
-  itself: `abs` must read `NO_TABLE` as the pid of the thread, or the
-  specification changes first, reviewed.
+  itself. `ipcAbs` reads `NO_TABLE` as the pid of the thread when no table
+  sits at that index (`spaceAbs`, with the kernel lines cited there): a
+  lookup through it then finds nothing, as one through a pid no process
+  lives at does.
 - Ghost state, like `created` in E5: `ipc.got` lives in the base state and
   the kernel never stores it. Its single writer is the wait refinement
   (`CapCoreNotifyRefinement`, which records the word a wait took); `join`

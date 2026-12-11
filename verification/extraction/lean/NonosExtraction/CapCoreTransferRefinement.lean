@@ -15,7 +15,8 @@ changes neither the tables nor the clock.
 Two facts about the IPC state are premises. `IpcRel` says the specification
 threads are the extracted ones: a running thread runs, a thread blocked in a
 receive is blocked on the same endpoint through the same handle, each acts on
-the same table, and the head of a queue is a thread. `QueuesNamed` says the
+the same table when the index of that table is below the number of tables, and a
+the head of queue is a thread. `QueuesNamed` says the
 receiver at the head of the queue of an endpoint is blocked on that endpoint and
 not on an older object that had the same queue index.
 -/
@@ -30,10 +31,11 @@ set_option linter.hashCommand false
 namespace NonosExtraction.CapCoreView
 
 /-- The extracted IPC state as those of the specification. -/
-structure IpcRel (ipc : Ipc) (s : Formal.Cap.Ipc) : Prop where
+structure IpcRel (ipc : Ipc) (n : Nat) (s : Formal.Cap.Ipc) : Prop where
   len : ipc.th.length ≤ ipc.space.length
   run : ∀ p : Std.U32, runB ipc p = true → s.th p.val = .running
-  space : ∀ p : Std.U32, p.val < ipc.space.length → s.space p.val = (spaceV ipc p).val
+  space : ∀ p : Std.U32, p.val < ipc.space.length → (spaceV ipc p).val < n →
+    s.space p.val = (spaceV ipc p).val
   recv : ∀ (p : Std.U32) e h l, ipc.th.val[p.val]? = some (.RecvBlocked e h l) →
     s.th p.val = .recvBlocked e.val h.val
   heads : ∀ o x, headV ipc o = some x → x.val < ipc.th.length
@@ -60,11 +62,32 @@ theorem testBit_of_and {x : Std.U16} {n : Nat} {m : Std.U16} (hm : m.val = 2 ^ n
 theorem liveN_of_liveB {t : Tables} {p : Std.U32} (h : liveB t p = true) : liveN t p.val = true := by
   unfold liveN; rw [if_pos (by scalar_tac)]; exact h
 
+theorem lt_of_liveB {t : Tables} {p : Std.U32} (h : liveB t p = true) : p.val < t.length := by
+  unfold liveB at h
+  cases e : t.val[p.val]? with
+  | none => rw [e] at h; cases h
+  | some _ => exact (List.getElem?_eq_some_iff.mp e).1
+
+theorem lt_of_liveN {t : Tables} {p : Nat} (h : liveN t p = true) : p < t.length := by
+  unfold liveN at h
+  split at h
+  · cases e : t.val[p]? with
+    | none => rw [e] at h; cases h
+    | some _ => exact (List.getElem?_eq_some_iff.mp e).1
+  · cases h
+
+theorem lt_of_cell {t : Tables} {s : SlotRef} {k : Cap} (h : cell t s = some k) :
+    s.pid.val < t.length := by
+  unfold cell at h
+  cases e : t.val[s.pid.val]? with
+  | none => rw [e] at h; cases h
+  | some _ => exact (List.getElem?_eq_some_iff.mp e).1
+
 theorem transfer_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (t : Tables) (ipc : Ipc) (clock : Std.U64) (c ep src : Std.U32)
     (hslots : P.slots = 4096) (hsend : P.sendRight = 0) (hgrant : P.grantRight = 2)
     (hrow : ∀ T ∈ t.val, T.slots.length ≤ 4096) (hcls : ClassesNamed P kd t)
-    (hkd : KindsNamed kd) (R : IpcRel ipc base.ipc) (Q : QueuesNamed t ipc) :
+    (hkd : KindsNamed kd) (R : IpcRel ipc t.length base.ipc) (Q : QueuesNamed t ipc) :
     capabilities.core.ipc.transfer.transfer t ipc clock c ep src ⦃ r =>
       (∀ x, r.1 = .Ok x → Formal.Cap.Step P (abs kd base t clock) (abs kd base r.2.1 r.2.2)) ∧
       (∀ e, r.1 = .Err e → r.2 = (t, clock)) ⦄ := by
@@ -134,7 +157,7 @@ theorem transfer_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     | none => rw [e] at hrun; cases hrun
     | some _ => exact (List.getElem?_eq_some_iff.mp e).1
   have hacts : Formal.Cap.Acts (abs kd base t clock) (spaceV ipc c).val := by
-    refine ⟨?_, c.val, R.run c hrun, R.space c (Nat.lt_of_lt_of_le hc R.len)⟩
+    refine ⟨?_, c.val, R.run c hrun, R.space c (Nat.lt_of_lt_of_le hc R.len) (lt_of_liveB hlive)⟩
     rw [maskOf_abs kd base t clock _ (liveN_of_liveB hlive)]; simp
   have hlook_e : (abs kd base t clock).lookup ⟨(spaceV ipc c).val, ep.val⟩ = some (absCap kd ke) := by
     have := lookup_abs_slot kd base t clock ⟨spaceV ipc c, ep⟩; rw [hke] at this; exact this
@@ -154,7 +177,7 @@ theorem transfer_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     rw [hsend]; exact testBit_of_and (m := 1#u16) (by rfl) hsr
   have hrecv : ∃ r, (abs kd base t clock).ipc.th r = .recvBlocked (absCap kd ke).obj h'.val ∧
       (abs kd base t clock).ipc.space r = (spaceV ipc r2).val :=
-    ⟨r2.val, by have := R.recv r2 e' h' land hth; rw [he'] at this; exact this, R.space r2 (Nat.lt_of_lt_of_le hr2 R.len)⟩
+    ⟨r2.val, by have := R.recv r2 e' h' land hth; rw [he'] at this; exact this, R.space r2 (Nat.lt_of_lt_of_le hr2 R.len) (lt_of_liveN hA.1)⟩
   have e := abs_derive kd base t clock n ⟨spaceV ipc c, src⟩ ⟨spaceV ipc r2, land⟩ k k.rights
     k.badge hod (checked_add_some hn)
   have hx : derived k k.rights k.badge ⟨spaceV ipc c, src⟩ clock =

@@ -28,27 +28,27 @@ namespace NonosExtraction.CapCoreView
 theorem absI_tick (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St) (t : Tables)
     (ipc ipc' : Ipc) (clock n : Std.U64) (hn : n.val = clock.val + 1) :
     absI kd base t ipc' n =
-      { absI kd base t ipc clock with ipc := ipcAbs base.ipc ipc' }.tick := by
+      { absI kd base t ipc clock with ipc := ipcAbs base.ipc ipc' t.length }.tick := by
   unfold absI abs Formal.Cap.St.tick; simp only [hn]
 
-theorem ipcAbs_th (b : Formal.Cap.Ipc) (ipc : Ipc) (i : Std.Usize) (x : TSt)
+theorem ipcAbs_th (b : Formal.Cap.Ipc) (ipc : Ipc) (m : Nat) (i : Std.Usize) (x : TSt)
     (hi : i.val < ipc.th.length) :
-    ipcAbs b { ipc with th := ipc.th.set i x } =
-      { ipcAbs b ipc with th := Formal.Cap.setF (ipcAbs b ipc).th i.val (tAbs x) } := by
+    ipcAbs b { ipc with th := ipc.th.set i x } m =
+      { ipcAbs b ipc m with th := Formal.Cap.setF (ipcAbs b ipc m).th i.val (tAbs x) } := by
   unfold ipcAbs; simp only [alloc.vec.Vec.set]; congr 1; funext p
   unfold Formal.Cap.setF; rw [getElem?_set_nat _ _ _ _ hi]; by_cases hp : p = i.val <;> simp [hp]
 
-theorem ipcAbs_inbox (b : Formal.Cap.Ipc) (ipc : Ipc) (i : Std.Usize)
+theorem ipcAbs_inbox (b : Formal.Cap.Ipc) (ipc : Ipc) (m : Nat) (i : Std.Usize)
     (x : Option capabilities.core.ipc.types.Delivered) (hi : i.val < ipc.inbox.length) :
-    ipcAbs b { ipc with inbox := ipc.inbox.set i x } =
-      { ipcAbs b ipc with inbox := Formal.Cap.setF (ipcAbs b ipc).inbox i.val (x.map dAbs) } := by
+    ipcAbs b { ipc with inbox := ipc.inbox.set i x } m =
+      { ipcAbs b ipc m with inbox := Formal.Cap.setF (ipcAbs b ipc m).inbox i.val (x.map dAbs) } := by
   unfold ipcAbs; simp only [alloc.vec.Vec.set]; congr 1; funext p
   unfold Formal.Cap.setF; rw [getElem?_set_nat _ _ _ _ hi]; by_cases hp : p = i.val <;> simp [hp]
 
-theorem ipcAbs_reply (b : Formal.Cap.Ipc) (ipc : Ipc) (i : Std.Usize) (x : Option Std.U32)
+theorem ipcAbs_reply (b : Formal.Cap.Ipc) (ipc : Ipc) (m : Nat) (i : Std.Usize) (x : Option Std.U32)
     (hi : i.val < ipc.reply_to.length) :
-    ipcAbs b { ipc with reply_to := ipc.reply_to.set i x } =
-      { ipcAbs b ipc with replyTo := Formal.Cap.setF (ipcAbs b ipc).replyTo i.val (x.map (·.val)) } := by
+    ipcAbs b { ipc with reply_to := ipc.reply_to.set i x } m =
+      { ipcAbs b ipc m with replyTo := Formal.Cap.setF (ipcAbs b ipc m).replyTo i.val (x.map (·.val)) } := by
   unfold ipcAbs; simp only [alloc.vec.Vec.set]; congr 1; funext p
   unfold Formal.Cap.setF; rw [getElem?_set_nat _ _ _ _ hi]; by_cases hp : p = i.val <;> simp [hp]
 
@@ -97,13 +97,13 @@ theorem send_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     | none => rw [e] at hrun; cases hrun
     | some _ => exact (List.getElem?_eq_some_iff.mp e).1
   have hc' : (UScalar.cast .Usize c).val < ipc.th.length := by rw [cast_u32_usize]; exact hc
-  have R := ipcRel_abs base.ipc S
+  have R := ipcRel_abs base.ipc t.length S
   have hthc : (absI kd base t ipc clock).ipc.th c.val = .running := R.run c hrun
   have hsp : (absI kd base t ipc clock).ipc.space c.val = (spaceV ipc c).val :=
-    R.space c (by rw [← S.space]; exact hc)
+    R.space c (by rw [← S.space]; exact hc) (lt_of_cell hke)
   have hlook : (absI kd base t ipc clock).lookup
       ⟨(absI kd base t ipc clock).ipc.space c.val, h.val⟩ = some (absCap kd ke) := by
-    rw [hsp]; have := lookup_abs_slot kd { base with ipc := ipcAbs base.ipc ipc } t clock
+    rw [hsp]; have := lookup_abs_slot kd { base with ipc := ipcAbs base.ipc ipc t.length } t clock
       ⟨spaceV ipc c, h⟩
     rw [hke] at this; exact this
   have hkd' : (absCap kd ke).kind = .endpoint := by simp only [absCap]; rw [hkind]; exact hkd.1
@@ -121,7 +121,7 @@ theorem send_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     refine ⟨fun _ _ => ?_, fun e h => by cases h⟩
     have e : absI kd base t ipc2 n = Formal.Cap.sendBlockPost (absI kd base t ipc clock) c.val
         (absCap kd ke).obj h.val (absCap kd ke).badge (msgAbs msg) call := by
-      rw [absI_tick _ _ _ ipc _ clock n hn', qonly_abs _ hQ, hf, ipcAbs_th _ _ _ _ hc']
+      rw [absI_tick _ _ _ ipc _ clock n hn', qonly_abs _ hQ, hf, ipcAbs_th _ _ _ _ _ hc']
       simp only [cast_u32_usize]; rfl
     rw [e]
     exact Formal.Cap.Step.sendBlock _ c.val h.val _ (msgAbs msg) call hthc hlook hkd' hs

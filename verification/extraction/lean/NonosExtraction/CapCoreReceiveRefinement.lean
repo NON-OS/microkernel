@@ -57,13 +57,13 @@ theorem receive_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     | some _ => exact (List.getElem?_eq_some_iff.mp e).1
   have hc' : (UScalar.cast .Usize c).val < ipc.th.length := by rw [cast_u32_usize]; exact hc
   have hcr : (UScalar.cast .Usize c).val < ipc.reply_to.length := by rw [← S.reply]; exact hc'
-  have R := ipcRel_abs base.ipc S
+  have R := ipcRel_abs base.ipc t.length S
   have hthc : (absI kd base t ipc clock).ipc.th c.val = .running := R.run c hrun
   have hsp : (absI kd base t ipc clock).ipc.space c.val = (spaceV ipc c).val :=
-    R.space c (by rw [← S.space]; exact hc)
+    R.space c (by rw [← S.space]; exact hc) (lt_of_cell hke)
   have hlook : (absI kd base t ipc clock).lookup
       ⟨(absI kd base t ipc clock).ipc.space c.val, h.val⟩ = some (absCap kd ke) := by
-    rw [hsp]; have := lookup_abs_slot kd { base with ipc := ipcAbs base.ipc ipc } t clock
+    rw [hsp]; have := lookup_abs_slot kd { base with ipc := ipcAbs base.ipc ipc t.length } t clock
       ⟨spaceV ipc c, h⟩
     rw [hke] at this; exact this
   have hkd' : (absCap kd ke).kind = .endpoint := by simp only [absCap]; rw [hkind]; exact hkd.1
@@ -101,7 +101,7 @@ theorem receive_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     refine ⟨fun _ _ => ?_, fun e h => by cases h⟩
     have e : absI kd base t ipc2 n = Formal.Cap.recvBlockPost (absI kd base t ipc clock) c.val
         (absCap kd ke).obj h.val := by
-      rw [absI_tick _ _ _ ipc _ clock n hn', qonly_abs _ hQ, hf, ipcAbs_th _ _ _ _ hc']
+      rw [absI_tick _ _ _ ipc _ clock n hn', qonly_abs _ hQ, hf, ipcAbs_th _ _ _ _ _ hc']
       simp only [cast_u32_usize]; rfl
     rw [e]
     exact Formal.Cap.Step.recvBlock _ c.val h.val _ hthc hlook hkd' hs hnone
