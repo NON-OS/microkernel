@@ -114,6 +114,10 @@ shows the file address dialled for a name no resolver knows and its
 serial kept; an older file refused and never dialled; another signer, a
 changed byte, an unnamed host and a kept serial of 3 bytes each refused
 with no connection; and each mixed or cut command line refused.
+`userland/nsh_server_proofs/src/tests/cli_policy.rs` runs the real client
+against the loopback nsh/1 host: with only the signed policy it dials the
+address the policy names, passes every check, logs in and runs a command;
+with a policy signed by another key it exits 255 and dials nothing.
 
 ## What the file does not protect
 
