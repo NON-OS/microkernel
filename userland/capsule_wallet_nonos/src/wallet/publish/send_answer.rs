@@ -25,16 +25,15 @@
 use alloc::vec::Vec;
 
 use nonos_nox_config::address;
-use nonos_settle_proto::{parse_read_reply, Gas, Quote};
+use nonos_settle_proto::{parse_read_reply, Gas, Quote, EINVAL};
 
+use super::estimate_refusal::quote_refusal;
 use super::send_drive::EVERY_MS;
 use super::sending::Asked;
 use super::views::Views;
 use crate::wallet::intent::{after_gas, after_quote, landed, may_land, IntentStep};
 use crate::wallet::settle::broadcast::sent;
 use crate::wallet::state::State;
-
-const NO_QUOTE: &str = "settle did not quote the transaction; try again";
 
 /// Whether the screen changed. The views of the screen are those of views_poll.rs.
 pub fn answered(state: &mut State, a: Asked, r: Result<Vec<u8>, i32>, now_ms: u64) -> bool {
@@ -50,10 +49,12 @@ pub fn answered(state: &mut State, a: Asked, r: Result<Vec<u8>, i32>, now_ms: u6
     let chain_id = s.send.chain_id;
     let at = |c| address(chain_id, c).ok();
     s.step = match (a, s.step) {
-        (Asked::Intent, IntentStep::Quoting) => match r.ok().and_then(|b| Quote::parse(&b)) {
-            Some(q) => after_quote(&s.send, &q, &at),
-            None => IntentStep::Failed(NO_QUOTE),
-        },
+        (Asked::Intent, IntentStep::Quoting) => {
+            match r.and_then(|b| Quote::parse(&b).ok_or(EINVAL)) {
+                Ok(q) => after_quote(&s.send, &q, &at),
+                Err(status) => IntentStep::Failed(quote_refusal(s.send.kind, status)),
+            }
+        }
         (Asked::Gas, step @ IntentStep::Funds(_)) => {
             s.next_ms = now_ms + EVERY_MS;
             gas(r).map_or(step, |g| after_gas(&state.broadcast.sent, &s.send, step, &g))

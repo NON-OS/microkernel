@@ -32,6 +32,7 @@ mod callers;
 mod chain;
 mod channel_state;
 mod delivered_log;
+mod estimate;
 mod fetch;
 mod frame;
 mod gas;
@@ -59,6 +60,7 @@ mod views;
 
 pub use callers::*;
 pub use delivered_log::{delivered, DeliveredKeys, DELIVERED, DELIVERED_TOPIC, MAX_KEYS};
+pub use estimate::{intent_estimate, is_credit_withdrawal};
 pub use fetch::*;
 pub use frame::{reply, reply_body, request, status_reply, ReplyError};
 pub use head::{Head, HEAD_DEPTH, HEAD_LEN};

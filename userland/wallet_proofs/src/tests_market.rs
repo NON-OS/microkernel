@@ -68,3 +68,5 @@ mod swap_curve_tests;
 mod swap_limits_tests;
 #[path = "typed_tests/mod.rs"]
 mod typed_tests;
+#[path = "withdrawal_refusal_tests.rs"]
+mod withdrawal_refusal_tests;

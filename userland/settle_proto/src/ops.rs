@@ -65,3 +65,8 @@ pub const EPROTO: i32 = -71;
 pub const EFBIG: i32 = -27;
 /// The anonymous route is down; settle never falls back to Direct.
 pub const ENETDOWN: i32 = -100;
+
+/// A creator credit withdrawal reverted because the caller has no credit.
+pub const WITHDRAW_NO_CREDIT: i32 = -1010;
+/// A creator credit withdrawal reverted because the token charged a fee.
+pub const WITHDRAW_FEE_CHARGED: i32 = -1011;

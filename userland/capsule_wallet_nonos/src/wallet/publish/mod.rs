@@ -16,6 +16,7 @@
 
 mod attest_flow;
 mod binding_flow;
+mod estimate_refusal;
 mod files;
 mod kec;
 mod send_answer;
