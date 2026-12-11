@@ -43,8 +43,12 @@ pub fn pay<E: Engine>(w: &mut Work<E>, i: u16, n: u16, answer: &str) -> Result<(
 }
 
 /// The agent of each task, allowed by the owner to pay whom `cfg.pay` names up
-/// to the NOX limit of its task, `spent` of it already paid. With no one to pay,
-/// no agent is allowed at all.
+/// to what is left of the NOX limit of its task once `spent`, the payments its
+/// log granted, are taken off. A keyring keeps what an agent spent only for
+/// as long as it lives, and the host lives as long as the forge: a run
+/// taken up again would otherwise give its agents the whole limit twice. A
+/// keyring that does remember counts the payments twice and refuses early,
+/// never late. With no one to pay, no agent is allowed at all.
 pub fn allow(
     keyring: &mut dyn Keyring,
     graph: &Graph,
@@ -56,13 +60,14 @@ pub fn allow(
     for (i, t) in graph.tasks.iter().enumerate() {
         let agent = agent_id(&hash, i as u16);
         if !cfg.pay.is_empty() {
-            let limit = u128::from(t.limit.get(Unit::Nox));
+            let paid = spent.get(i).copied().unwrap_or(0);
+            let limit = u128::from(t.limit.get(Unit::Nox).saturating_sub(paid));
             let a = Allowance {
                 agent,
                 key: 0,
                 owner_pid: 0,
                 limit,
-                spent: u128::from(spent.get(i).copied().unwrap_or(0)),
+                spent: 0,
                 recipients: cfg.pay.clone(),
             };
             keyring.allow(a).map_err(|why| {

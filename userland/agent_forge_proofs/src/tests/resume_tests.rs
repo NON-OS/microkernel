@@ -25,10 +25,11 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::Path;
 
 use agent_forge::engine::{Answer, Ask, Engine, EngineError};
-use agent_forge::forge::{resume_project, run_project, ForgeError, Order, Outcome};
+use agent_forge::forge::{resume_project, run_project, Config, ForgeError, Order, Outcome};
 use agent_forge::purse::HostKeyring;
 use agent_forge::tree::Tree;
 use agent_graph::event::{Event, Why};
+use agent_graph::Unit;
 
 use crate::nevl_read::read;
 use crate::project::{config, log, script, BAD, GOOD, KEY, PROMPT, SEALED, TEST};
@@ -50,11 +51,20 @@ impl Engine for Crash<'_> {
 }
 
 fn go<E: Engine>(engine: &mut E, dir: &Path, resume: bool) -> Result<Outcome, ForgeError> {
+    go_paying(engine, dir, resume, &config(false), &mut HostKeyring::default())
+}
+
+fn go_paying<E: Engine>(
+    engine: &mut E,
+    dir: &Path,
+    resume: bool,
+    cfg: &Config,
+    keyring: &mut HostKeyring,
+) -> Result<Outcome, ForgeError> {
     let seals = vec![(SEALED.to_string(), TEST.to_string())];
     let base = Tree::default();
     let order =
         Order { project: "adder", prompt: PROMPT, seals: &seals, approver: KEY, base: &base };
-    let (keyring, cfg) = (&mut HostKeyring::default(), &config(false));
     match resume {
         true => resume_project(engine, keyring, cfg, &dir.join("run"), &order),
         false => run_project(engine, keyring, cfg, &dir.join("run"), &order),
@@ -130,4 +140,38 @@ fn a_run_without_its_plan_record_is_not_resumed() {
         matches!(&refused, Err(ForgeError::Resume(w)) if w.starts_with("plan.txt")),
         "{refused:?}"
     );
+}
+
+#[test]
+fn a_resumed_agent_may_pay_only_what_its_log_left_it() {
+    let s = Scratch::new("resume-pay");
+    let mut cfg = config(false);
+    cfg.limit.set(Unit::Nox, 40);
+    cfg.pay = vec![[0xA1; 20]];
+    let shop = "a1".repeat(20);
+    let pays = |n: u32| format!("SPEND {n} {shop}\n{BAD}");
+    let mut first = script(&[&pays(30), GOOD]);
+    let crashed = catch_unwind(AssertUnwindSafe(|| {
+        go_paying(
+            &mut Crash { inner: &mut first, left: 3 },
+            s.path(),
+            false,
+            &cfg,
+            &mut HostKeyring::default(),
+        )
+    }));
+    assert!(crashed.is_err());
+    // A new forge process: its keyring has never heard of the 30 paid.
+    let mut second = script(&[&format!("SPEND 20 {shop}\nSPEND 10 {shop}\n{GOOD}")]);
+    let o = go_paying(&mut second, s.path(), true, &cfg, &mut HostKeyring::default())
+        .unwrap_or_else(|e| panic!("{e}"));
+    assert!(o.shipped);
+    let spends: Vec<(u64, bool)> = log(s.path())
+        .iter()
+        .filter_map(|r| match r.event {
+            Event::Spend { amount, granted, .. } => Some((amount, granted)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(spends, [(30, true), (20, false), (10, true)]);
 }
