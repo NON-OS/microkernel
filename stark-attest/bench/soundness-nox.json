@@ -1,0 +1,16 @@
+{
+  "schema": "stark-attest.soundness-nox.v1",
+  "note": "derived from nox_params, the NOX profile's compiled constants",
+  "parameters": {"queries": 32, "log_blowup": 6, "grind_bits": 16, "challenge_field_bits": 255, "max_log_domain": 24, "johnson_m": 3},
+  "bits": {
+    "per_query_johnson": 2.778,
+    "queries_without_grinding": 88.883,
+    "queries_with_grinding": 104.883,
+    "commit_phase_cap": 186.349,
+    "provable": 104.883,
+    "provable_without_grinding": 88.883,
+    "conjectured": 208.000
+  },
+  "targets": {"provable": 100, "conjectured": 128},
+  "reading": "provable meets the target only with grinding: 104.9 bits with, 88.9 without"
+}

@@ -124,12 +124,15 @@ square in `Fp2`. The existing `Ext2` tower (`X^2 = 7`) cannot serve, since
 | Quantity | Bits |
 |---|---|
 | per query, Johnson | 2.78 |
+| query phase without grinding, `32 * 2.78` | 88.9, below the target |
 | query phase, `32 * 2.78 + 16` | 104.9 |
 | commit phase at `n = 2^24`, `Fp4` | 186.3 |
-| provable, the smaller | 104.9 |
+| provable, the smaller | 104.9 (88.9 without grinding) |
 | conjectured, `32 * 6 + 16` | 208 |
 
-The tests of the module recompute these from its constants and fail the build
+The target is met only with the 16 grinding bits, which the target allows;
+`bench/soundness-nox.json` records both figures. The module tests
+recompute these from its constants and fail the build
 below 100 provable or 128 conjectured; they run on every push. The cost in
 proof size and gas is measured once the profile prover and the on-chain
 verifier exist, on a build within the 24,576-byte limit, calldata included.
