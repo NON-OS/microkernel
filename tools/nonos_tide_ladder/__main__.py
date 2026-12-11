@@ -21,7 +21,7 @@ import sys
 from nonos_qwen_tier.pins import pins
 
 from .plan import argv, missing
-from . import energy, fit, r4
+from . import energy, fit, r4, r8
 from .against import against_llama
 from .copies import copy_table
 from .draft import draft_table
@@ -65,16 +65,18 @@ def main():
                     "and only it unless --class names classes too")
     ap.add_argument("--r4", action="store_true", help="R4: boots 16g-r4, the 70B for 32 agents at "
                     "16 GB (r4.md), and only it unless --class names classes too")
+    ap.add_argument("--r8", help="R8: a tide-fitted-<digest> file of the 30B MoE; boots 8g-r8 at "
+                    "8 GB (r8.md), and only it unless --class names classes too")
     a = ap.parse_args()
     if a.no_boot and not a.llama_bench:
         ap.error("--no-boot needs --llama-bench")
     a.image, a.models, a.out = (os.path.abspath(p) for p in (a.image, a.models, a.out))
-    every = [] if (a.fit or a.r4) and not a.only else classes()
+    every = [] if (a.fit or a.r4 or a.r8) and not a.only else classes()
     ladder = [c for c in every if not a.only or c[0] in a.only]
     if a.only and len(ladder) != len(set(a.only)):
         sys.exit(f"nonos_tide_ladder: classes are {' '.join(c[0] for c in classes())}")
     pinned, set_files = set(pins()), files()
-    booted = ladder + ([r4.BOOTED] if a.r4 else [])
+    booted = ladder + ([r4.BOOTED] if a.r4 else []) + ([r8.CLASS] if a.r8 else [])
     needed = (p for c in booted for p in missing(c[3], pinned, set_files, a.models))
     lacking = list(dict.fromkeys(needed))
     if lacking:
@@ -90,6 +92,10 @@ def main():
         if a.llama_bench:
             against_llama(a, [r4.CLASS], pinned, set_files)
         if not a.only:
+            return None
+    if a.r8:
+        print(r8.run(a, pinned, set_files, boot), end="", flush=True)
+        if not a.only and not a.fit:
             return None
     if a.fit:
         print(fit.run(a, pinned, set_files, boot), end="")
