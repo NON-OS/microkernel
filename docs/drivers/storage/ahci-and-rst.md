@@ -34,7 +34,7 @@ The capsule sends four ATA commands: IDENTIFY DEVICE, READ DMA EXT, WRITE DMA EX
 
 ## Intel RST
 
-With Intel Rapid Storage Technology (RST) on in firmware, the disks of a machine reach NONOS in one of three arrangements.
+With Intel Rapid Storage Technology (RST) on in firmware, a machine disks reach NONOS in one of three arrangements.
 
 ### RAID On with SATA disks
 

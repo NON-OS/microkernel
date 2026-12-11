@@ -15,8 +15,8 @@ Boot and admission:
   refused.
 - [STARK attestation](stark-attestation.md): the proofs a capsule, the kernel
   and the bootloader carry, and the anonymous device proof.
-- [STARK transcripts](stark-transcripts.md): why the kernel profile separate
-  FRI transcript is sound, its error with two query sets, and the grinding bound.
+- [STARK transcripts](stark-transcripts.md): why the separate FRI transcript of the
+  kernel profile is sound, its error with two query sets, and the grinding bound.
 - [Kernel attestation profile v2](kernel-profile-v2.md): the design that brings the
   kernel and bootloader gates to 100 provable bits, and the move to it.
 - [Private NOX transfers without a relayer](private-transfers.md): one

@@ -20,4 +20,4 @@ IQK, DPK, TX gain calibration, DIG, thermal power tracking, the power-by-rate an
 
 ## Licence
 
-The register values and the PHY tables come from rtw88 (Linux v6.12), taken under its BSD-3-Clause option; the tables carry the notice of Realtek (`userland/capsule_driver_rtl8822ce/README.md`). The firmware, `rtw8822c_fw.bin` from linux-firmware, is Realtek redistributable binary (`userland/capsule_driver_rtl8822ce/firmware/README.md`).
+The register values and the PHY tables come from rtw88 (Linux v6.12), taken under its BSD-3-Clause option; the tables carry the Realtek notice (`userland/capsule_driver_rtl8822ce/README.md`). The firmware, `rtw8822c_fw.bin` from linux-firmware, is the Realtek redistributable binary (`userland/capsule_driver_rtl8822ce/firmware/README.md`).

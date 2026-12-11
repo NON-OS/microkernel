@@ -8,7 +8,7 @@ Part of [Broker API](broker-api.md).
 of three kinds, and `mk_irq_bind` documents them
 ([`userland/libc/src/broker/irq.rs:39-73`](../../userland/libc/src/broker/irq.rs#L39-L73 "mk_irq_bind")):
 
-- `flags` 0 is legacy INTx: `irq_source` is the record line and `vector_count`
+- `flags` 0 is legacy INTx: `irq_source` is the line of the record and `vector_count`
   is 0.
 - `MK_IRQ_BIND_MSIX` takes a run of 1 to 64 vectors, no more than the device
   MSI-X table holds, programmed from entry 0; `irq_source` is 0. Grant ids and

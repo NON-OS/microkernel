@@ -39,12 +39,11 @@ clean. Hover and press come with each app move, not as a separate pass.
   and step back, undoing the click; a release should count as a swipe only when it ends a drag.
   Leaving the window mid-drag also pans by `-1 - drag_x`.
 - File manager: below about 968 px wide the columns of the list overlap, and at the default 860 by
-  560 the name column is zero wide, so list-view names are cut to nothing; the column of the grid
-  count comes from the width of the manifest, not those of the window; below about 762 px the selection
+  560 the name column is zero wide, so list-view names are cut to nothing; the column count of the grid
+  comes from the width in the manifest, not the width of the window; below about 762 px the selection
   the last action of band runs past the band. `header_nav::can_fwd` and `paint_toolbar` still say
   there is no forward stack, though there is one.
-- App Store: the highlight of each tab was drawn 4 pixels narrower than its click area; fixed in
-  a later change.
+- App Store: the highlight of each tab was drawn 4 pixels narrower than its click area; fixed.
 - Process Manager: the protected-process note was a disabled button with no contrast floor; it is
   a muted Label now. Clicks and hover still pass through the open help overlay to the table under
   it, and below a 560 px pane the fixed columns of the table squeeze the name column to nothing. Its
@@ -62,7 +61,7 @@ clean. Hover and press come with each app move, not as a separate pass.
   `toolkit/src/design/color.rs`.
 - The toolkit service `TOOLKIT_OP_THEME_GET` and `TOOLKIT_OP_THEME_APPLY`, which nothing calls.
   Removing them is a wire change.
-- `app_skeleton` `component_render`, which had no caller before this branch.
+- `app_skeleton` `component_render`, which had no caller before this migration.
 - Apps still look the toolkit service up at start and wait for it. Ending that wait changes boot
   order, so it is the maintainers' call.
 - 13 icon files under `capsule_desktop_shell/src/render/icons/` that are not in the module tree.

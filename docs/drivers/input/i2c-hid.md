@@ -27,7 +27,7 @@ flowchart LR
   runs bounded bus transfers. It parses no HID report.
 - `capsule_driver_i2c_hid` serves `driver.i2c_hid0`. It holds no hardware grant
   at all. It asks `driver.i2c_pci0` for transfers with `OP_TRANSFER`, decodes
-  the touchpad reports and posts pointer, wheel and button events to the
+  the reports of the touchpad and posts pointer, wheel and button events to the
   kernel input ring.
 
 Only `driver.i2c_hid0` may send to `driver.i2c_pci0` (`HELD`,

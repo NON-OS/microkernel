@@ -110,7 +110,7 @@ The list also names a storage controller that should be serving a disk and is no
 
 ## How each driver is verified
 
-Each [proof crate](../../overview/glossary-peer-list.md#proof-crate) runs the source of the driver on the host. The counts are the flake check results for this commit. The QEMU column names the device each setup attaches; none of these QEMU setups has a run reported for this commit.
+Each [proof crate](../../overview/glossary-peer-list.md#proof-crate) runs the source of the driver itself on the host. The counts are the flake check results for this commit. The QEMU column names the device each setup attaches; none of these QEMU setups has a run reported for this commit.
 
 | Driver | Host proofs | QEMU | Real hardware |
 |---|---|---|---|

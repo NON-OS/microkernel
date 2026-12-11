@@ -33,12 +33,12 @@ register, which the kernel reads without AML
 (`src/arch/x86_64/acpi/hw/power_button.rs`). `init` takes the button only when
 firmware has handed ACPI to the OS (SCI_EN set) and clears a press left from
 before boot ([`src/arch/x86_64/acpi/power_button/init.rs:31-62`](../../src/arch/x86_64/acpi/power_button/init.rs#L31-L62 "init")). `poll` runs
-every tenth tick of the 100 Hz clock of the boot CPU, so every 100 ms
+every tenth tick of the boot CPU 100 Hz clock, so every 100 ms
 (`power_button/poll.rs:29-64`); a press counts once per `DEBOUNCE_MS` (1000 ms,
 `power_button/gate.rs`) and becomes a `KEYCODE_POWER` (0x1304) press and release
 in the input ring (`power_button/deliver.rs`).
 
-The PM1 of QEMU latches `PWRBTN_STS` only while `PWRBTN_EN` is set
+The QEMU PM1 latches `PWRBTN_STS` only while `PWRBTN_EN` is set
 (`acpi_pm1_evt_power_down`, QEMU `hw/acpi/core.c`), where ACPI 6.5 4.8.1.1 has
 a status bit latch whatever its enable says. So once device interrupt routing
 is up, `arm` masks the SCI IO-APIC line and then sets `PWRBTN_EN`, keeping
@@ -50,13 +50,13 @@ capsule holds the SCI. Booted on q35 under QEMU 11.1: a QMP `system_powerdown`
 reached the desktop ([P-05](../security/privacy-evidence/2026-10-25/p05-2/README.md)). On hardware the enable is not needed by the spec,
 and is harmless with the line masked; not hardware-verified.
 
-From the monitor of QEMU, read and write the PM1 registers 16 bits wide: `i/h 0x602`,
+From the QEMU monitor, read and write the PM1 registers 16 bits wide: `i/h 0x602`,
 `o/h 0x602 0x0100`. In HMP `/w` is 32 bits, the PM1 regions take 1 or 2 bytes,
 and a 32-bit access is dropped: writes do not stick and reads return 0.
 
 A `ControlMethod` button (PNP0C0C), a hardware-reduced platform or a status
 register outside port I/O gets one log line and stays with the firmware
-(`power_button/init.rs:58-60`), pointing to Power Off in the menu of the desktop.
+(`power_button/init.rs:58-60`), pointing to Power Off in the desktop menu.
 
 The shell answers the Power key, and that menu item, with "Power off and wipe
 memory?" (`userland/capsule_desktop_shell/src/server/handlers/system_keys.rs:40`).

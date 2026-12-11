@@ -4,7 +4,7 @@ Which page covers each kind of device, how NONOS finds a device and starts and c
 
 ## Pages in this section
 
-To check the devices of one machine, look them up in the [support matrix](../hardware/MATRIX.md) first. These pages explain the drivers behind each row.
+To check one machine devices, look them up in the [support matrix](../hardware/MATRIX.md) first. These pages explain the drivers behind each row.
 
 | Page | What it covers |
 |---|---|
@@ -38,7 +38,7 @@ To check the devices of one machine, look them up in the [support matrix](../har
 
 A device driver in NONOS is a [driver capsule](../overview/glossary-dma-pool.md#driver-capsule): a signed, unprivileged program under `userland/capsule_driver_<name>`, started by the kernel like any other [capsule](../overview/glossary-boot-root-record.md#capsule). The few platform pieces that stay in the kernel are listed under [Drivers inside the kernel](#drivers-inside-the-kernel). A driver capsule never maps physical memory and never runs `in` or `out` itself. It asks the [hardware broker](../overview/glossary-hardware-broker.md#hardware-broker) in `src/hardware/broker` for each window it needs, and the broker records every [grant](../overview/glossary-dma-pool.md#grant) so it can take it back.
 
-The life of a driver has five steps. It lists the devices the broker knows, claims one, takes MMIO, DMA, IRQ and PIO grants for its registers, buffers, interrupts and ports, serves the device to its clients over IPC on a named service [endpoint](../overview/glossary-dma-pool.md#endpoint), and releases everything when it stops or exits.
+A driver life has five steps. It lists the devices the broker knows, claims one, takes MMIO, DMA, IRQ and PIO grants for its registers, buffers, interrupts and ports, serves the device to its clients over IPC on a named service [endpoint](../overview/glossary-dma-pool.md#endpoint), and releases everything when it stops or exits.
 
 ```mermaid
 flowchart TD

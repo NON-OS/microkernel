@@ -17,13 +17,13 @@ request. It names, by SHA-256:
 | `prefix` | The shared prefix the session opened on |
 | `input_sha256` | The session whole context with the new input, prefix included |
 | `output_sha256` | The tokens produced, as u32 little-endian |
-| `digest` | SHA-256 of the receipt first 288 bytes |
+| `digest` | SHA-256 of the first 288 bytes of the receipt |
 
 It also holds the CPU class, the engine version, the seed, the sampling
 settings, the cache width, the token counts, the start position and how
 the request ended. Nothing in it depends on time or on which other
-sessions shared a wave. The engine signs nothing; a machine signed
-statement carries these digests.
+sessions shared a wave. The engine signs nothing; the signed
+statement of a machine carries these digests.
 
 ## What a record adds
 

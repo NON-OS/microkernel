@@ -7,7 +7,7 @@ pad](i2c-hid-finding.md).
 
 ## The controller sweep
 
-The reference firmware of Intel declares its pad as TPD0 with
+The Intel reference firmware declares its pad as TPD0 with
 I2cSerialBusV2(0x0000, ...) and patches the address in from NVS in its `_INI`
 method, which the kernel cannot run, so the record names the controller and
 no more. On that controller alone, `driver.i2c_pci0` reads the three

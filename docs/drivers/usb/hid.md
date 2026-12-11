@@ -60,7 +60,7 @@ The lines of the driver, such as `[USB-HID-ENUM] HID device bound`, are written 
 ## How it was verified
 
 - `userland/usb_proofs` is the [proof crate](../../overview/glossary-peer-list.md#proof-crate). It runs the descriptor walk, every report decoder, hub descriptors and routing, unplugging, and a fuzz over device data on the host: 83 tests pass on this commit.
-- `userland/input_proofs` covers, among the other input drivers, this driver usage to key code map and key repeat, and the routing of the input router: 96 tests pass.
+- `userland/input_proofs` covers, among the other input drivers, this driver usage to key code map and key repeat, and the input router routing: 96 tests pass.
 - The `nonos-mk-plan-a-runtime` target hands its `QEMU_BLK_IMG` disk to `nonos-ci/plan-a-runtime.sh` (`mk/40-run.mk:330-334`), which boots QEMU with that disk and a `usb-tablet` on the xHCI controller ([`nonos-ci/plan-a-runtime.sh:22-26`](../../../nonos-ci/plan-a-runtime.sh#L22-L26 "QEMU_BLK_IMG"), `QEMU_BLK_IMG`). No run of it is reported for this commit. The other make targets boot QEMU with a PS/2 keyboard and mouse. The comment on `QEMU_USB` says USB HID interrupt-IN transfers were not serviced under the macOS hvf accelerator ([`mk/10-qemu.mk:107-110`](../../../mk/10-qemu.mk#L107-L110 "QEMU_USB"), `QEMU_USB`); that host behaviour is not tested in this release.
 - USB keyboards and mice have not been tested on hardware in this release.
 

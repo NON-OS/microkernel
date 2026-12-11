@@ -12,7 +12,7 @@ Without Debug those lines are dropped, and the Settings Wi-Fi panel stage line i
 
 ## Tests
 
-`rtl8821ce_proofs` compiles the source of the driver with `#[path]` and runs it against a modelled register file: power sequence, efuse, firmware staging and download, MAC and PHY tables, the rings, the scan, the hidden-network probe, association, key install and the refusal of unknown frames. The flake check `proofs-rtl8821ce_proofs` passed with 171 tests on this commit, and `proofs-nonos_wifi_core_proofs` with 70.
+`rtl8821ce_proofs` compiles the source of the driver itself with `#[path]` and runs it against a modelled register file: power sequence, efuse, firmware staging and download, MAC and PHY tables, the rings, the scan, the hidden-network probe, association, key install and the refusal of unknown frames. The flake check `proofs-rtl8821ce_proofs` passed with 171 tests on this commit, and `proofs-nonos_wifi_core_proofs` with 70.
 
 ```sh
 cd userland/rtl8821ce_proofs && cargo test --release --config profile.release.overflow-checks=true
