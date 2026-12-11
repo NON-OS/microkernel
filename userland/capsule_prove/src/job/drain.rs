@@ -16,7 +16,7 @@
 
 //! Between the stages of a job: the frames queued up, answered.
 
-use nonos_libc::ipc::{mk_ipc_recv_req, mk_ipc_reply_to, IpcReqMeta, MK_IPC_NO_WAIT};
+use nonos_libc::ipc::{mk_ipc_recv_req, ipc_reply_to, IpcReqMeta, MK_IPC_NO_WAIT};
 use nonos_proof_abi::wire::{Header, PROVE_MAGIC};
 
 use super::answer::answer;
@@ -32,7 +32,7 @@ pub fn drain(job: &mut Job, buf: &mut [u8]) {
         };
         if let Some((h, body)) = Header::parse(&buf[..n], PROVE_MAGIC) {
             let tx = answer(Some(job), m.sender, &h, body);
-            job.replied(mk_ipc_reply_to(m.request, tx.as_ptr(), tx.len()));
+            job.replied(ipc_reply_to(m.request, &tx));
         }
     }
 }

@@ -21,7 +21,7 @@
 
 use alloc::vec::Vec;
 
-use nonos_libc::ipc::{mk_ipc_reply_to, IpcReqMeta};
+use nonos_libc::ipc::{ipc_reply_to, IpcReqMeta};
 use nonos_proof_abi::wire::{Header, PROVE_MAGIC};
 
 use super::answer::answer;
@@ -46,7 +46,7 @@ pub fn frame(
     };
     if s.job.is_some() || Some((h.op, sender)) != bound {
         let tx = answer(s.job.as_mut(), sender, &h, body);
-        let rc = mk_ipc_reply_to(m.request, tx.as_ptr(), tx.len());
+        let rc = ipc_reply_to(m.request, &tx);
         if let Some(j) = s.job.as_mut() {
             j.replied(rc);
         }

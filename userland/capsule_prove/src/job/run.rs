@@ -22,7 +22,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_debug, mk_seal_read, mk_time_millis};
+use nonos_libc::{slice::bytes::debug_line, mk_seal_read, mk_time_millis};
 use nonos_proof_abi::wire::{ProveRequest, Stage, PROVER};
 use nonos_proof_abi::{app_id, RECORD_BYTES};
 
@@ -41,7 +41,7 @@ pub fn prove(req: &ProveRequest, stage: &mut dyn FnMut(Stage)) -> Result<(Work, 
     let s = sealed(req)?;
     let said = line(&s.hist);
     // Heard only on a kernel that grants this capsule Debug.
-    let _ = mk_debug(said.as_ptr(), said.len());
+    let _ = debug_line(&said);
     check(req.policy, req.listing_id, &s.record)?;
     let day = today()?;
     stage(Stage::Device);

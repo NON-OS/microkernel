@@ -19,7 +19,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_debug, mk_exit, mk_ipc_recv_from, mk_ipc_reply, mk_seal_drop, mk_yield};
+use nonos_libc::{slice::bytes::debug_line, mk_exit, ipc_recv_from, ipc_reply, mk_seal_drop, mk_yield};
 use nonos_proof_abi::wire::{reply, Header, FRAME_MAX, PROVE_MAGIC};
 
 use super::receipt::{make, Receipt};
@@ -37,7 +37,7 @@ pub fn serve(pid: u32, held: bool) -> ! {
             mk_exit(0);
         }
         let mut sender = 0u32;
-        let n = mk_ipc_recv_from(0, buf.as_mut_ptr(), buf.len(), 0, &mut sender);
+        let n = ipc_recv_from(0, &mut buf[..], 0, &mut sender, None);
         let Some(n) = usize::try_from(n).ok().filter(|&n| n > 0 && sender != 0) else {
             mk_yield();
             continue;
@@ -46,7 +46,7 @@ pub fn serve(pid: u32, held: bool) -> ! {
         last = now();
         let say = |status: i32, out: &[u8]| {
             let tx = reply(PROVE_MAGIC, &h, status, out);
-            let _ = mk_ipc_reply(sender, tx.as_ptr(), tx.len());
+            let _ = ipc_reply(sender, &tx);
         };
         let m = made.as_ref().map(|r| Made { seal_no: r.seal_no, asked: &r.asked });
         match step(sender == pid, h.op, body, held, m) {
@@ -60,7 +60,7 @@ pub fn serve(pid: u32, held: bool) -> ! {
                 let r = made.as_ref().expect("a drop follows a made receipt");
                 let rc = mk_seal_drop(&r.slot, r.seal_no);
                 if rc < 0 {
-                    let _ = mk_debug(BROKEN.as_ptr(), BROKEN.len());
+                    let _ = debug_line(&BROKEN);
                 }
                 say(rc as i32, &[]);
                 mk_exit(0);

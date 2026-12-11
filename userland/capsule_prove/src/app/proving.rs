@@ -23,7 +23,7 @@
 use alloc::string::String;
 
 use nonos_device_attest::{prove, verify};
-use nonos_libc::crypto_random;
+use nonos_libc::random_fill;
 
 use super::state::{Outcome, Step, Work};
 use super::text::{hex, prover};
@@ -40,7 +40,7 @@ pub fn proof(w: &mut Work) -> Outcome {
     let st = w.statement.as_ref().ok_or_else(missing)?;
     let mut witness = w.witness.take().ok_or_else(missing)?;
     let mut entropy = [0u8; ENTROPY];
-    let got = crypto_random(entropy.as_mut_ptr(), ENTROPY);
+    let got = random_fill(&mut entropy[..ENTROPY]);
     let made = if got == ENTROPY as i64 {
         prove(st, &witness, &entropy).map_err(|e| alloc::format!("Proof: {}", prover(&e)))
     } else {

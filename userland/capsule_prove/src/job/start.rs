@@ -19,7 +19,7 @@
 //! then the worker started on them (worker.rs). EINVAL for a body that does
 //! not decode; ENOMEM, and exit, when the heap was not had.
 
-use nonos_libc::{mk_exit, mk_ipc_reply};
+use nonos_libc::{mk_exit, ipc_reply};
 use nonos_proof_abi::wire::{reply, Header, Stage, PROVE_MAGIC};
 
 use super::ask::{ask, Ask};
@@ -41,7 +41,7 @@ pub fn start(
 ) -> Option<(Job, Option<Finish>)> {
     let say = |status: i32, out: &[u8]| {
         let tx = reply(PROVE_MAGIC, h, status, out);
-        let _ = mk_ipc_reply(sender, tx.as_ptr(), tx.len());
+        let _ = ipc_reply(sender, &tx);
     };
     let Some(a) = ask(h.op, body).filter(|_| held) else {
         say(if held { EINVAL } else { ENOMEM }, &[]);

@@ -20,5 +20,5 @@
 /// 64 bytes from the pool of the kernel, or None when it refuses.
 pub fn drawn() -> Option<[u8; 64]> {
     let mut e = [0u8; 64];
-    (nonos_libc::crypto_random(e.as_mut_ptr(), e.len()) >= 0).then_some(e)
+    (nonos_libc::random_fill(&mut e[..]) >= 0).then_some(e)
 }

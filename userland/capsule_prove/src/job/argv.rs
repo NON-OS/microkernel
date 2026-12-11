@@ -21,7 +21,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::mk_args;
+use nonos_libc::{mk_args, slice::bytes::args_into};
 
 const JOB_ARG: &[u8] = b"--nonos-prove-job";
 /// More argv than this is not the three words of init: no job is bound.
@@ -34,7 +34,7 @@ fn args() -> Vec<Vec<u8>> {
         return Vec::new();
     };
     let mut buf = vec![0u8; len];
-    let n = usize::try_from(mk_args(buf.as_mut_ptr(), buf.len())).unwrap_or(0);
+    let n = usize::try_from(args_into(&mut buf[..])).unwrap_or(0);
     buf[..n.min(len)].split(|&b| b == 0).map(<[u8]>::to_vec).collect()
 }
 
@@ -52,7 +52,7 @@ pub fn bound() -> Option<(u16, u32)> {
 /// is three short words; a longer one is that of no receipt job.
 pub fn is_receipt() -> bool {
     let mut buf = [0u8; 128];
-    let n = mk_args(buf.as_mut_ptr(), buf.len());
+    let n = args_into(&mut buf[..]);
     usize::try_from(n)
         .ok()
         .filter(|&n| n <= buf.len())
