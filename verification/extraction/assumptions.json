@@ -37131,6 +37131,22 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.SpaceMember.chosen_join_integrity",
+  "file": "NonosExtraction/JoinLeaveIntegrityRefinement.lean",
+  "area": "Join",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "externals": [
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.SpaceMember.chosen_join_refines",
   "file": "NonosExtraction/ThreadJoinRefinement.lean",
   "area": "Thread",
@@ -37211,6 +37227,32 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.SpaceMember.create_confined",
+  "file": "NonosExtraction/EntriesIntegrityRefinement.lean",
+  "area": "Entries",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpaceMember.create_slot_integrity",
+  "file": "NonosExtraction/EntriesIntegrityRefinement.lean",
+  "area": "Entries",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.SpaceMember.join_len",
   "file": "NonosExtraction/LenRunRefinement.lean",
   "area": "Len",
@@ -37255,6 +37297,28 @@
   ],
   "externals": [
    "alloc.collections.btree.map.BTreeMap"
+  ],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpaceMember.leave_integrity",
+  "file": "NonosExtraction/JoinLeaveIntegrityRefinement.lean",
+  "area": "Join",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "alloc.vec.Vec.is_empty",
+   "alloc.collections.btree.map.BTreeMap",
+   "core.borrow.Borrow.Blanket.borrow",
+   "alloc.collections.btree.map.BTreeMap.remove"
+  ],
+  "externals": [
+   "alloc.collections.btree.map.BTreeMap",
+   "alloc.collections.btree.map.BTreeMap.remove",
+   "alloc.vec.Vec.is_empty",
+   "core.borrow.Borrow.Blanket.borrow"
   ],
   "bv_decide": []
  },
@@ -37445,6 +37509,31 @@
   "externals": [
    "alloc.collections.btree.map.BTreeMap"
   ],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpaceMember.same_or_step_confined",
+  "file": "NonosExtraction/EntriesIntegrityRefinement.lean",
+  "area": "Entries",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpaceMember.same_or_step_integrity",
+  "file": "NonosExtraction/EntriesIntegrityRefinement.lean",
+  "area": "Entries",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
   "bv_decide": []
  },
  {
