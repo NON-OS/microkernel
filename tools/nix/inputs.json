@@ -5200,6 +5200,7 @@
    "userland/capsule_settings/src/settings/ui/metrics.rs",
    "userland/capsule_settings/src/settings/ui/nav_geom.rs",
    "userland/capsule_settings/src/settings/ui/note_wrap.rs",
+   "userland/capsule_settings/src/settings/ui/results.rs",
    "userland/capsule_settings/src/settings/ui/results_geom.rs",
    "userland/capsule_settings/src/settings/ui/target.rs",
    "userland/capsule_settings/src/settings/ui/valbuf.rs",

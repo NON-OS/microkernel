@@ -15,7 +15,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_app_skeleton::PaintBuffer;
-use nonos_policy_proto::{label_of, Field};
 use nonos_toolkit::widgets::{Ink, Rect, Row, Scrolled, State as Look};
 
 use crate::settings::section::Section;
@@ -28,12 +27,12 @@ use super::bytes::as_str;
 /// it goes there. `look` carries the keyboard cursor and the pointer.
 pub fn paint(
     fb: &mut PaintBuffer,
-    field: Field,
+    label: &[u8],
     section: Section,
     scroll: u32,
     at: Rect,
     look: Look,
 ) {
-    let line = Row::new(as_str(label_of(field))).value(nav(section)).value_ink(Ink::Muted);
+    let line = Row::new(as_str(label)).value(nav(section)).value_ink(Ink::Muted);
     line.chevron().state(look).draw(&mut Scrolled::new(fb, scroll), at);
 }

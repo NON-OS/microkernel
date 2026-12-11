@@ -34,6 +34,8 @@ pub mod hover;
 pub mod metrics;
 #[path = "../../capsule_settings/src/settings/ui/nav_geom.rs"]
 pub mod nav_geom;
+#[path = "../../capsule_settings/src/settings/ui/results.rs"]
+pub mod results;
 #[path = "../../capsule_settings/src/settings/ui/results_geom.rs"]
 pub mod results_geom;
 #[path = "../../capsule_settings/src/settings/ui/target.rs"]

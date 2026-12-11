@@ -101,3 +101,6 @@ mod sent_tests;
 pub mod nym_cover;
 #[cfg(test)]
 mod nym_cover_tests;
+
+#[cfg(test)]
+mod search_tests;

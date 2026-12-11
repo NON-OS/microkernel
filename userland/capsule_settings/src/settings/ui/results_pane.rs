@@ -54,10 +54,10 @@ pub fn paint(fb: &mut PaintBuffer, state: &State, scroll: u32, view_w: u32, view
         if sy >= view_h as i32 || sy + row_h as i32 <= 0 {
             continue;
         }
-        let Some((section, _, field)) = results::at(query, i) else { continue };
+        let Some((section, _, label)) = results::at(query, i) else { continue };
         let at = Rect { x: card_x, y: row_y(i), w: card_w, h: row_h };
         let look = look(state, |t| t == Target::Result(i), i == state.search.cursor);
-        results_row::paint(fb, field, section, scroll, at, look);
+        results_row::paint(fb, label, section, scroll, at, look);
         if i + 1 < n {
             row::hairline(fb, scroll, card_x, card_w, row_y(i), row_h);
         }
