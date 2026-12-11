@@ -41,6 +41,8 @@ pub fn may_be_ending(name: &[u8], rc: i64) -> bool {
 pub fn running_said(name: &[u8]) -> &'static [u8] {
     match name {
         b"linux" => b": a Linux program is already running in a terminal; one runs at a time, so end it (Ctrl-C) first",
-        _ => b": one is already running",
+        /* Another program may hold it (NKA-2026-139): the kernel log names
+         * it, and the run ends when that program does. */
+        _ => b": one is already running; the system log names the program that started it, and it ends when that program ends (find it with ps)",
     }
 }

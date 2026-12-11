@@ -82,4 +82,5 @@ pub(super) fn release_names(pid: Pid, pcb: &crate::process::nonos_core::ProcessC
      * endpoints gone, or that run would collide on them.
      */
     crate::userspace::capsule_linux::terminal_run_gone(pid);
+    crate::userspace::tool_capsules::tool_run_gone(pid);
 }

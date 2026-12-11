@@ -93,4 +93,5 @@ pub fn teardown(pid: Pid, exit_code: i32, by_signal: bool) {
      * is a zombie already, so the teardown of a run cannot come back for it.
      */
     crate::userspace::capsule_linux::end_runs_of(pid);
+    crate::userspace::tool_capsules::end_tool_runs_of(pid);
 }

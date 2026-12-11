@@ -43,5 +43,7 @@ fn the_wait_is_short_and_asks_often() {
 fn a_running_linux_says_one_runs_at_a_time_and_how_to_end_it() {
     let said = core::str::from_utf8(running_said(b"linux")).unwrap();
     assert!(said.contains("one runs at a time") && said.contains("Ctrl-C"), "{said}");
-    assert_eq!(running_said(b"tokei"), b": one is already running");
+    let other = core::str::from_utf8(running_said(b"tokei")).unwrap();
+    assert!(other.starts_with(": one is already running;"));
+    assert!(other.contains("ends when that program ends") && other.contains("ps"));
 }

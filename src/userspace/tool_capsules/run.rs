@@ -7,7 +7,7 @@
 use super::linux_terminal::spawn_errno;
 use super::registry::{embedded_tools, LINUX_TOOL};
 use crate::sys::boot_log;
-use crate::syscall::microkernel::errnos::{ERRNO_ACCES, ERRNO_NOENT};
+use crate::syscall::microkernel::errnos::{ERRNO_ACCES, ERRNO_EXIST, ERRNO_NOENT};
 use crate::userspace::capsule_linux::{LINUX_CAPS, LINUX_MANIFEST_BYTES};
 
 /// The name a terminal starts a Qwen tier by. It names no embedded tool: it
@@ -47,7 +47,14 @@ pub fn run_named(name: &[u8], argv: &[u8]) -> Result<u32, i64> {
     }
     let tool = embedded(name)?;
     super::bound::check(tool.manifest, tool.caps, name)?;
-    let pid = spawn(&tool, argv)?;
+    let pid = spawn(&tool, argv).inspect_err(|&e| {
+        if e == ERRNO_EXIST {
+            super::runs::note_busy(name);
+        }
+    })?;
+    /* The run ends with its caller, and its unfed stdin after a bound
+     * (runs_rule.rs, NKA-2026-139). */
+    super::runs::record(tool.name, pid, crate::process::current_process_id().unwrap_or(0));
     /* The command-line installer writes disks: its pid is kept for
      * The installer check of MkTpmOwner (capsule_install/identity.rs). */
     if name == INSTALL_CLI_TOOL {

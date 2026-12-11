@@ -16,8 +16,11 @@ mod linux_terminal;
 mod model_fetch;
 mod registry;
 mod run;
+mod runs;
+pub mod runs_rule;
 mod spec;
 
 #[cfg(feature = "nonos-tool-selftest")]
 pub use run::run_embedded_for_kernel;
 pub use run::{embedded_elf, run_named};
+pub use runs::{end_tool_runs_of, stdin_ended, stdin_fed, tool_run_gone};

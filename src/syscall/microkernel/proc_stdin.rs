@@ -69,7 +69,10 @@ pub fn sys_proc_input(pid: u64, buf_ptr: u64, buf_len: usize) -> i64 {
         return ERRNO_INVAL;
     };
     match crate::ipc::nonos_inbox::try_enqueue_strict(&name, msg) {
-        Ok(()) => len,
+        Ok(()) => {
+            crate::userspace::tool_capsules::stdin_fed(target);
+            len
+        }
         Err(StrictEnqueueError::MissingInbox) | Err(StrictEnqueueError::DeadOwner) => ERRNO_NOENT,
         Err(StrictEnqueueError::QueueFull(mut refused)) => {
             crate::crypto::secure_zero(&mut refused.data);

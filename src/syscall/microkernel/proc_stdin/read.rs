@@ -49,6 +49,11 @@ pub fn sys_stdin_read(buf_ptr: u64, buf_len: usize) -> i64 {
     }
     let name = alloc::format!("stdin.{}", source);
     let Some(mut bytes) = crate::ipc::nonos_inbox::take_front(&name, buf_len) else {
+        /* A tool stdin its parent never fed ends after a bound, so the
+         * tool exits and frees its slot (NKA-2026-139). */
+        if crate::userspace::tool_capsules::stdin_ended(caller) {
+            return ERRNO_NOENT;
+        }
         return 0;
     };
     if bytes.is_empty() {

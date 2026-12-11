@@ -26,3 +26,6 @@ mod syscall_frame_tests;
 /// The MMIO window of the TPM, kept from every driver.
 #[path = "tpm_window_tests.rs"]
 mod tpm_window_tests;
+/// The slot of a tool ends with the program that started it (NKA-2026-139).
+#[path = "tool_slot/mod.rs"]
+pub mod tool_slot;
