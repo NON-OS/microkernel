@@ -15,6 +15,7 @@ NONOS is an operating system for x86_64 computers, built on a capability microke
 5. [Glossary](glossary.md): the terms these pages use, each with the file that defines it.
 6. [FAQ](faq.md): short answers to the questions people ask first.
 7. [Proving the kernel core in Lean](proving-the-kernel.md): what Lean proves about capsules, the syscall gate, W^X and isolation, how the proofs track the code, and what they found.
+8. [The NONOS 0.9.4 kernel](kernel-0.9.4.md): the boot chain, capsule admission, system calls and IPC, the proof surface, and what changed against 0.9.3.5.
 
 ## Where to go next
 
