@@ -34,6 +34,8 @@
 
 pub mod bundle;
 pub mod challenge;
+pub mod digest;
 
 pub use bundle::{read, write, Refused, Sealed};
 pub use challenge::challenge;
+pub use digest::{digest, SEND_DOMAIN};

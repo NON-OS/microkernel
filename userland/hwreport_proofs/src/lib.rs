@@ -27,6 +27,8 @@ mod census_tests;
 #[cfg(test)]
 mod cpu_bench_tests;
 #[cfg(test)]
+mod digest_tests;
+#[cfg(test)]
 mod parse_sweep_tests;
 #[cfg(test)]
 mod parse_tests;
