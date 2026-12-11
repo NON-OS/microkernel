@@ -19,7 +19,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_device_list, slice::broker::device_list, DeviceRecord};
+use nonos_libc::{slice::broker::device_list, DeviceRecord};
 
 use super::super::super::pci::host;
 use super::Found;
@@ -36,7 +36,7 @@ const MAX_RECORDS: usize = 512;
 /// under OTHER, so the whole list is read (class 0) and matched on the PCI
 /// class codes.
 pub fn discover() -> Vec<Found> {
-    let total = mk_device_list(0, core::ptr::null_mut(), 0);
+    let total = device_list(0, &mut []);
     if total <= 0 {
         return Vec::new();
     }
