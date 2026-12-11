@@ -18,7 +18,7 @@
 
 use crate::boot::handoff::types::{
     MODULE_KIND_BOOT_ROOT_RECORD, MODULE_KIND_BOOT_TRAILER, MODULE_KIND_LOADER_IMAGE,
-    MODULE_KIND_TCG_LOG,
+    MODULE_KIND_LOADER_MEASUREMENT, MODULE_KIND_TCG_LOG,
 };
 use crate::security::boot::modules::module_bytes;
 
@@ -34,6 +34,8 @@ pub(super) struct Evidence {
     pub trailer: Option<&'static [u8]>,
     pub record: Option<&'static [u8]>,
     pub loader: Option<&'static [u8]>,
+    /// What a loader the kernel cannot hash took of itself, 32 bytes.
+    pub measurement: Option<[u8; 32]>,
 }
 
 pub(super) fn gather() -> Evidence {
@@ -42,6 +44,7 @@ pub(super) fn gather() -> Evidence {
         trailer: bytes(MODULE_KIND_BOOT_TRAILER),
         record: bytes(MODULE_KIND_BOOT_ROOT_RECORD),
         loader: module_bytes(MODULE_KIND_LOADER_IMAGE, MAX_LOADER_IMAGE),
+        measurement: bytes(MODULE_KIND_LOADER_MEASUREMENT).and_then(|b| b.try_into().ok()),
     }
 }
 
