@@ -15,10 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Mitigation hooks for transitions: kernel entry fills the RSB, kernel exit
-//! clears MDS buffers, and a context switch issues IBPB and refills the RSB.
+//! clears MDS buffers.
 
 use super::cpu_apply::entry_rewrite;
-use super::ibpb::ibpb;
 use super::mds::mds_clear;
 use super::rsb::rsb_fill;
 
@@ -31,10 +30,4 @@ pub fn kernel_entry_mitigations() {
 #[inline(always)]
 pub fn kernel_exit_mitigations() {
     mds_clear();
-}
-
-#[inline(always)]
-pub fn context_switch_mitigations() {
-    ibpb();
-    rsb_fill();
 }

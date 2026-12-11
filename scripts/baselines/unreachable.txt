@@ -446,11 +446,6 @@ src/security/hardening/memory_sanitization/api.rs:95 set_level
 src/security/hardening/memory_sanitization/canary.rs:38 verify_stack_canary
 src/security/hardening/memory_sanitization/canary.rs:45 stack_canary_failed
 src/security/hardening/memory_sanitization/types.rs:101 get_level
-src/security/hardening/spectre_mitigations/barriers.rs:56 array_access_nospec
-src/security/hardening/spectre_mitigations/hooks.rs:37 context_switch_mitigations
-src/security/hardening/spectre_mitigations/init.rs:55 get_vulnerabilities
-src/security/hardening/spectre_mitigations/init.rs:60 get_mitigation_status
-src/security/hardening/spectre_mitigations/init.rs:65 are_mitigations_enabled
 src/security/hardening/spectre_mitigations/l1d.rs:25 l1d_flush
 src/security/hardening/spectre_mitigations/rsb.rs:65 rsb_clear
 src/security/image_ceiling/admits.rs:50 report_pid

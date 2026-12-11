@@ -15,15 +15,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Bring-up: find out what this part is exposed to, turn on what it offers,
-//! and latch both so the rest of the kernel can ask later.
+//! and log both.
 
 use core::sync::atomic::Ordering;
 
 use super::detect::detect_vulnerabilities;
 use super::enable::enable_mitigations;
 use super::report;
-use super::state::{CPU_VULNERABILITIES, INITIALIZED, MITIGATIONS_ENABLED, MITIGATION_STATUS};
-use super::types::{CpuVulnerabilities, MitigationStatus};
+use super::state::INITIALIZED;
 
 pub fn init() -> Result<(), &'static str> {
     if INITIALIZED.swap(true, Ordering::SeqCst) {
@@ -32,36 +31,7 @@ pub fn init() -> Result<(), &'static str> {
 
     crate::log::info!("[SECURITY] Initializing side-channel mitigations...");
 
-    let vulns = detect_vulnerabilities();
-    // SAFETY: the swap above makes this the only path that
-    // ever reaches here, and it runs before any other CPU is started.
-    unsafe {
-        CPU_VULNERABILITIES = vulns;
-    }
-    report::vulnerabilities(vulns);
-
-    let status = enable_mitigations();
-    // SAFETY: the swap above makes this the only path that ever writes
-    // MITIGATION_STATUS, before any other CPU is started.
-    unsafe {
-        MITIGATION_STATUS = status;
-    }
-    report::mitigations(status);
-
-    MITIGATIONS_ENABLED.store(true, Ordering::SeqCst);
+    report::vulnerabilities(detect_vulnerabilities());
+    report::mitigations(enable_mitigations());
     Ok(())
-}
-
-pub fn get_vulnerabilities() -> CpuVulnerabilities {
-    // SAFETY: written once during init, read-only after.
-    unsafe { CPU_VULNERABILITIES }
-}
-
-pub fn get_mitigation_status() -> MitigationStatus {
-    // SAFETY: written once during init, read-only after.
-    unsafe { MITIGATION_STATUS }
-}
-
-pub fn are_mitigations_enabled() -> bool {
-    MITIGATIONS_ENABLED.load(Ordering::SeqCst)
 }
