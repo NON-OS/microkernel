@@ -19,11 +19,13 @@
 //! so ZA row 1 must read 4 in each of its sixteen columns and row 0 must
 //! read 0. QEMU 8.2 puts the products in row 0 odd columns instead, and
 //! no comparison of tile products against another class means anything
-//! there.
+//! there. The fixture, as QEMU 8.2 runs it: expected row 0 all 0 and row 1
+//! all 4; observed row 0 0,4,0,4,... and row 1 all 0.
 
 use core::arch::asm;
 
-pub fn architectural() -> bool {
+/// ZA rows 0 and 1 after the one SMOPA of the probe.
+pub fn rows() -> ([i32; 16], [i32; 16]) {
     let mut w = [0i8; 64];
     w[4..8].copy_from_slice(&[1, 1, 1, 1]);
     let a = [1i8; 64];
@@ -59,5 +61,13 @@ pub fn architectural() -> bool {
             options(nostack),
         );
     }
-    c[..16].iter().all(|v| *v == 0) && c[16..].iter().all(|v| *v == 4)
+    let (mut r0, mut r1) = ([0i32; 16], [0i32; 16]);
+    r0.copy_from_slice(&c[..16]);
+    r1.copy_from_slice(&c[16..]);
+    (r0, r1)
+}
+
+/// Whether `rows` are those of the architecture: row 0 all 0, row 1 all 4.
+pub fn architectural((r0, r1): &([i32; 16], [i32; 16])) -> bool {
+    r0.iter().all(|v| *v == 0) && r1.iter().all(|v| *v == 4)
 }

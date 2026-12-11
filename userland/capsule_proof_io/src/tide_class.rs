@@ -36,6 +36,14 @@ mod batches;
 mod hwcap_words;
 mod probe;
 
+/// The first four words of a ZA row, as "a,b,c,d,..".
+fn say_row(line: &mut Vec<u8>, row: &[i32; 16]) {
+    for v in &row[..4] {
+        line.extend_from_slice(alloc::format!("{v},").as_bytes());
+    }
+    line.extend_from_slice(b"..");
+}
+
 fn name(class: CpuClass) -> &'static [u8] {
     match class {
         CpuClass::ArmSme => b"sme",
@@ -82,8 +90,14 @@ pub fn run() {
         let _ = debug_line(b"[TIDE-CLASS] FAIL sme declared but not available (no dot, or a streaming vector under 64 bytes)\n");
         return;
     }
-    if !probe::architectural() {
-        let _ = debug_line(b"[TIDE-CLASS] sme against dot: waits for hardware, this unit's SMOPA is not the architecture's\n");
+    let rows = probe::rows();
+    if !probe::architectural(&rows) {
+        let mut line = Vec::from(&b"[TIDE-CLASS] sme against dot: waits for hardware, this unit's SMOPA is not the architecture's: row 0 "[..]);
+        say_row(&mut line, &rows.0);
+        line.extend_from_slice(b", row 1 ");
+        say_row(&mut line, &rows.1);
+        line.extend_from_slice(b"; expected row 0 all 0, row 1 all 4\n");
+        let _ = debug_line(&line);
     } else if [GgmlType::Q8_0, GgmlType::Q4K, GgmlType::Q6K].into_iter().all(batches::same) {
         let _ =
             debug_line(b"[TIDE-CLASS] sme against dot: PASS, Q8_0, Q4_K and Q6_K bit-identical\n");
