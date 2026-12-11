@@ -54,23 +54,27 @@ build proves nothing: the records of the capsules and the loader are
 current, and the proof of the kernel comes from `target/proof-cache` in 3 ms
 (`proof: slot 0 kind Kernel format 8 3 ms peak 7512 KiB cache`).
 
-## Proving at the size of the x86_64 set
+## The proofs a machine makes
 
-`tools/nonos-proving-bench` proves N capsule slots cold, on N distinct
-4 KiB inputs under a throwaway enroll key: a slot depends only on the hash
-of its binary and its capabilities, so the cost is that of N capsules. On
-the same 4-core host, for the 170 slots the x86_64 image carries:
-
-```
-tools/nonos-proving-bench --slots 170
-```
+`tools/nonos-proving-bench` times, on the machine it runs on, the T1
+transfer (stark8, in a STARKs checkout), the anonymous device proof
+(`nonos-device-attest`), each at 1 and 4 threads, and capsule slots as a
+comparison: N distinct 4 KiB inputs cost what N capsules cost, since a
+slot depends only on the hash of its binary and its capabilities. On the
+same 4-core host, the transfer at STARKs 472ebd1:
 
 ```
-proofs: 170 total, 0 from the cache, 170 proved, 3 workers, 100.1 s wall, peak RSS 32112 KiB
+tools/nonos-proving-bench --starks ../STARKs
+tools/nonos-proving-bench --only capsules --slots 170
 ```
 
-A proof took 1.75 s on average, 0.27 to 4.97 s. The same command is step
-7 of [the M5 runs](../apple/m5-runs.md).
+| Proof | 1 thread | 4 threads | Check | Size |
+|---|---|---|---|---|
+| T1 transfer | 1.70 s | 0.69 s | 2.2 ms | 61432 bytes |
+| anonymous device proof | 293 s | 85 to 91 s | 14 s at 4 threads, 49 s at 1 | |
+| 170 capsule slots, cold | | 100.1 s, three at a time | | 31 MiB peak |
+
+The same commands are step 7 of [the M5 runs](../apple/m5-runs.md).
 
 ## See also
 
