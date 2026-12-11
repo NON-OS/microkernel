@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::space::{
-    after_give_back, place, touches_interrupt_window, INTERRUPT_WINDOW_END,
-    INTERRUPT_WINDOW_START, IOVA_BASE, IOVA_LIMIT,
+    after_give_back, place, touches_interrupt_window, INTERRUPT_WINDOW_END, INTERRUPT_WINDOW_START,
+    IOVA_BASE, IOVA_LIMIT,
 };
 
 const PAGE: u64 = 4096;
@@ -78,7 +78,11 @@ fn a_bump_allocator_run_to_exhaustion_never_hands_out_the_window() {
     }
     // Everything below 4 GiB but the window and the first megabyte was used.
     assert!(next <= IOVA_LIMIT);
-    assert!(count >= (IOVA_LIMIT - IOVA_BASE - (INTERRUPT_WINDOW_END - INTERRUPT_WINDOW_START)) / length - 1);
+    assert!(
+        count
+            >= (IOVA_LIMIT - IOVA_BASE - (INTERRUPT_WINDOW_END - INTERRUPT_WINDOW_START)) / length
+                - 1
+    );
 }
 
 #[test]

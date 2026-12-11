@@ -548,4 +548,10 @@ def hardware.broker.dma.import.table_rule.take_where
     coreopsfunctionFnT0TupleShared0ImportBoolInst list pick (alloc.vec.Vec.new
     hardware.broker.dma.import.table_rule.Import) 0#usize
 
+/-- [nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::drain_gives_run_back]:
+    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 101:0-103:1 -/
+def hardware.broker.dma.import.table_rule.drain_gives_run_back
+  (i : hardware.broker.dma.import.table_rule.Import) : Result Bool := do
+  ok (¬ i.device_writes)
+
 end nonos_m_hardware_broker_dma_import_table_rule

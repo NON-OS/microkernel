@@ -23,7 +23,8 @@ extern crate alloc;
 use alloc::vec::Vec;
 
 use super::records::RECORDS;
-use super::table_rule::{for_attach, for_device, for_pid, take_where, Import};
+use super::table_rule::Import;
+use super::table_rule::{drain_gives_run_back, for_attach, for_device, for_pid, take_where};
 
 /// `pid` lets its attach of `handle` go: under the gate of the registry.
 pub fn drop_for_attach(pid: u32, handle: u64) {
@@ -56,8 +57,23 @@ fn take_all(gone: Vec<Import>) {
 }
 
 /// Out of the domain of the device, the invalidation waited on; or, if the unit
-/// will not confirm that, the frames kept from the allocator for good.
+/// will not confirm that, the frames kept from the allocator for good. A
+/// the run of block lend is held rather than given back (`drain_gives_run_back`).
 pub(super) fn take_out(i: &Import) {
+    use crate::hardware::broker::confine::{unmap, unmap_held};
+    let out = if drain_gives_run_back(i) {
+        unmap(i.pid, i.iova, i.length, true)
+    } else {
+        unmap_held(i.pid, i.iova, i.length)
+    };
+    if !out {
+        quarantine(&i.runs);
+    }
+}
+
+/// A lend whose read the driver answered: the read is over, so its run
+/// goes back as the does of a scanout.
+pub(super) fn take_out_answered(i: &Import) {
     if !crate::hardware::broker::confine::unmap(i.pid, i.iova, i.length, true) {
         quarantine(&i.runs);
     }

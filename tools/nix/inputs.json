@@ -5210,6 +5210,7 @@
   "exclude": [],
   "include": [
    ".cargo",
+   "userland/capsule_tide/Capsule.mk",
    "userland/capsule_tide/src/crew",
    "userland/capsule_tide/src/direct/blocks.rs",
    "userland/capsule_tide/src/direct/checked.rs",
@@ -6121,6 +6122,7 @@
    "userland/capsule_std_tests",
    "userland/capsule_terminal/src",
    "userland/capsule_text_editor/src",
+   "userland/capsule_tide/Capsule.mk",
    "userland/capsule_tide/src",
    "userland/capsule_tide_proofs/src",
    "userland/capsule_user_files/src",

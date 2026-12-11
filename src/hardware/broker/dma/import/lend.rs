@@ -89,7 +89,7 @@ pub(crate) fn lend_surface(
 /// there is nothing left to give back.
 pub(crate) fn give_back(driver: u32, id: u64) {
     if let Ok(gone) = take_one(&mut RECORDS.lock(), driver, id) {
-        super::drop::take_out(&gone);
+        super::drop::take_out_answered(&gone);
     }
 }
 

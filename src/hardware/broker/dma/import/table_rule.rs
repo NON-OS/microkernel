@@ -92,3 +92,12 @@ pub(crate) fn take_where(list: &mut Vec<Import>, pick: impl Fn(&Import) -> bool)
     }
     out
 }
+
+/// Whether a drain gives the IOVA of the import run back. A scanout goes back.
+/// A block lend is drained while its read may still be in flight (the
+/// reader lets the surface go, or exits, while the drive works), so its run
+/// is held as `hold_back` holds one, until the domain of the driver goes: a late
+/// write then faults and never lands in the frames of a later lend.
+pub(crate) fn drain_gives_run_back(i: &Import) -> bool {
+    !i.device_writes
+}
