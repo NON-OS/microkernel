@@ -20,13 +20,16 @@ reported. The runner keeps its place in the store, so a boot lane resumes it rou
 
 ## Capabilities
 
-`CAPSULE_REQUIRED_CAPS := 0x5D`, `CAPSULE_OPTIONAL_CAPS := 0x100`, `CAPSULE_CAPS_CEILING := 0x15D`:
+`CAPSULE_REQUIRED_CAPS := 0x5D`, `CAPSULE_OPTIONAL_CAPS := 0x100000000100`,
+`CAPSULE_CAPS_CEILING := 0x10000000015D`:
 
 - `0x01` CoreExec, `0x10` Memory: run, and the heap.
 - `0x08` IPC, `0x40` FileSystem: the vfs service, for the file tests and the place of the runner.
 - `0x04` Network: the socket tests, over net.sockets (MkIpc calls through the C library).
 - `0x100` Debug, optional: lets the result lines reach the serial console, where a boot lane
   reads them. Nothing fails without it.
+- `1 << 44` ProcessSpawn, optional: `functional/spawn` starts `echo` (`userland/capsule_echo`)
+  with `posix_spawnp`. Without it that test fails with EPERM, and nothing else.
 
 Endpoints: service `service:5214:tool.libc-test`, reply `reply:5215:endpoint.tool.libc-test.reply`.
 

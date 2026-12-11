@@ -320,6 +320,7 @@ endpoint.tokio_smoke.reply
 endpoint.tool.cpython.reply
 endpoint.tool.csview.reply
 endpoint.tool.dotenv-linter.reply
+endpoint.tool.echo.reply
 endpoint.tool.grex.reply
 endpoint.tool.huniq.reply
 endpoint.tool.install.reply
@@ -393,6 +394,7 @@ tokio_smoke
 tool.cpython
 tool.csview
 tool.dotenv-linter
+tool.echo
 tool.grex
 tool.huniq
 tool.install

@@ -17,6 +17,7 @@
  "tools/nsh-roles": "",
  "userland/attest_receipt": "",
  "userland/capsule_browser_proofs+direct-route": "--features direct-route",
+ "userland/capsule_echo": "",
  "userland/capsule_linux_proofs+direct-route": "--features direct-route",
  "userland/capsule_net_core/tests/ipc_framing": "",
  "userland/capsule_net_sockets/tests/connect_pending": "",

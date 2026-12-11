@@ -21,9 +21,10 @@ CAPSULE_REPLY_ENDPOINT     := reply:5215:endpoint.tool.libc-test.reply
 # CoreExec | Network | IPC | Memory | FileSystem: the sandbox set, with
 # Network for the socket tests.
 CAPSULE_REQUIRED_CAPS      := 0x5D
-# Debug, for the serial console: nothing fails without it.
-CAPSULE_OPTIONAL_CAPS      := 0x100
-CAPSULE_CAPS_CEILING       := 0x15D
+# Debug, for the serial console, and ProcessSpawn (1 << 44), for the spawn
+# the echo of the test (userland/capsule_echo): without either only those fail.
+CAPSULE_OPTIONAL_CAPS      := 0x100000000100
+CAPSULE_CAPS_CEILING       := 0x10000000015D
 # Built for the machine the user target names: the C library and the suite
 # both, each into a directory of its own.
 # A machine the C library has no port for stops build.sh, so this capsule is

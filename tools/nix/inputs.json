@@ -3861,6 +3861,15 @@
   "md": [],
   "signed": []
  },
+ "userland/capsule_echo": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "userland/capsule_echo"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/capsule_egui_proof": {
   "exclude": [
    "userland/toolkit/image_tests"
@@ -6460,6 +6469,7 @@
    "userland/capsule_driver_vmware_svga/src",
    "userland/capsule_driver_vmxnet3/src",
    "userland/capsule_driver_xhci/src",
+   "userland/capsule_echo/src",
    "userland/capsule_egui_proof/src",
    "userland/capsule_entropy/src",
    "userland/capsule_file_manager/src",
@@ -8467,6 +8477,7 @@
    "userland/capsule_driver_vmware_svga/Capsule.mk",
    "userland/capsule_driver_vmxnet3/Capsule.mk",
    "userland/capsule_driver_xhci/Capsule.mk",
+   "userland/capsule_echo/Capsule.mk",
    "userland/capsule_egui_proof/Capsule.mk",
    "userland/capsule_entropy/Capsule.mk",
    "userland/capsule_file_manager/Capsule.mk",

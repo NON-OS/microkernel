@@ -1,0 +1,24 @@
+[package]
+name = "nonos_capsule_echo"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+description = "Development capsule: echo, the program posix_spawnp starts in libc-test"
+
+[package.metadata.nonos]
+test-lane = true
+
+[[bin]]
+name = "echo"
+path = "src/main.rs"
+
+[dependencies]
+
+[profile.release]
+panic = "abort"
+opt-level = "z"
+lto = true
+codegen-units = 1
+debug = false
+strip = true
