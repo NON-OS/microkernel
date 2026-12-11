@@ -33,7 +33,7 @@ pub fn class_named(name: &str) -> Option<CpuClass> {
     NAMES.iter().find(|(n, _)| *n == name).map(|(_, c)| *c)
 }
 
-/// Tells the engine what Linux says the CPU has that the engine cannot
+/// Tells the engine what the OS (Linux or macOS) says the CPU has that the engine cannot
 /// read for itself.
 fn declare() {
     #[cfg(target_arch = "x86_64")]
@@ -46,6 +46,9 @@ fn declare() {
     }
     #[cfg(target_arch = "aarch64")]
     grant_sme();
+    #[cfg(target_os = "macos")]
+    kernels::declare_l2(crate::macos::l2().unwrap_or(0));
+    #[cfg(not(target_os = "macos"))]
     kernels::declare_l2(crate::l2::linux_l2().unwrap_or(0));
 }
 
@@ -91,9 +94,17 @@ fn narrow_wanted() -> bool {
     std::env::var("TIDE_NARROW").as_deref() == Ok("1")
 }
 
+/// Declares SME when macOS reports the unit and its int8 outer products.
+#[cfg(all(target_arch = "aarch64", target_os = "macos"))]
+fn grant_sme() {
+    if crate::macos::sme() {
+        kernels::declare(CpuClass::ArmSme);
+    }
+}
+
 /// Declares SME when the hwcaps of Linux (AT_HWCAP2, read from the process
 /// auxiliary vector) report the unit and its int8 outer products.
-#[cfg(target_arch = "aarch64")]
+#[cfg(all(target_arch = "aarch64", not(target_os = "macos")))]
 fn grant_sme() {
     const AT_HWCAP2: u64 = 26;
     const SME: u64 = 1 << 23;

@@ -37,8 +37,11 @@ mod kept;
 mod kept_alloc;
 #[cfg(test)]
 mod kept_tests;
+#[cfg(not(target_os = "macos"))]
 mod l2;
 mod load;
+#[cfg(target_os = "macos")]
+mod macos;
 pub mod parts;
 #[cfg(test)]
 mod parts_tests;
