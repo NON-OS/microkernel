@@ -31,6 +31,14 @@ macro_rules! capability_table {
                 }
             }
 
+            /// The capability whose mask bit is `bit`, if any.
+            pub(crate) const fn from_bit(bit: u64) -> Option<Capability> {
+                $(if bit == $bit {
+                    return Some(Self::$name);
+                })+
+                None
+            }
+
             /// Every capability there is, in bit order.
             pub const fn all() -> &'static [Capability] {
                 &[$(Self::$name,)+]

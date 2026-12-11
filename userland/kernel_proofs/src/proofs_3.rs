@@ -21,6 +21,9 @@
 mod align_tests;
 #[path = "authorization_tests/mod.rs"]
 pub(crate) mod authorization_tests;
+#[cfg(test)]
+#[path = "bits_order_tests.rs"]
+mod bits_order_tests;
 #[path = "elf_tests.rs"]
 mod elf_tests;
 #[path = "handover_tests.rs"]

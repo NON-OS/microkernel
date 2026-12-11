@@ -67,7 +67,15 @@ pub fn caps_to_bits(caps: &[Capability]) -> u64 {
 
 #[inline]
 pub fn bits_to_caps(bits: u64) -> Vec<Capability> {
-    select_caps(Capability::all(), bits)
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < 64 {
+        if let Some(cap) = Capability::from_bit(bits & (1u64 << i)) {
+            out.push(cap);
+        }
+        i += 1;
+    }
+    out
 }
 
 #[inline]

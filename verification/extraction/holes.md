@@ -24,9 +24,13 @@ every entry in it, in the same order.
   pointer, an atomic or a mutable global. These stay holes. Each is part of
   the trusted base, listed here so that no claim leans on it unawares.
 
-Totals: 21 trusted and stated, 20 awaiting Aeneas support, 10 awaiting a
+Totals: 21 trusted and stated, 20 awaiting Aeneas support, 8 awaiting a
 subsystem rewrite. `program_this_cpu` and `setup_star` appear twice because two
 modules include them.
+
+`Capability::all`, a borrow of a constant slice, left the hole list without
+being translated: `bits_to_caps` walks the 64 bits through `from_bit` now,
+so no extracted module reaches `all` and nothing about it is proved.
 
 ## The holes
 
@@ -43,8 +47,6 @@ modules include them.
 | `arch.x86_64.syscall.msr_star.setup_star` | `src/arch/x86_64/syscall/msr_star.rs:39` | asm, static | trusted, stated |
 | `arch.x86_64.syscall.manager.program.program_this_cpu` | `src/arch/x86_64/syscall/manager/program.rs:24` | asm, static | trusted, stated |
 | `arch.x86_64.syscall.msr_star.setup_star` | `src/arch/x86_64/syscall/msr_star.rs:39` | asm, static | trusted, stated |
-| `capabilities.bits.bits_to_caps` | `src/capabilities/bits.rs:69` | static slice | subsystem rewrite |
-| `capabilities.types.defs.Capability.all` | `src/capabilities/types/table.rs:35` | static slice | subsystem rewrite |
 | `capabilities.token.signing_key.set_signing_key` | `src/capabilities/token/signing_key.rs:21` | static | trusted, stated |
 | `crypto.util.argon2.fill.fill_all` | `src/crypto/util/argon2/fill.rs:30` | iterator | subsystem rewrite |
 | `drivers.pci.constants.helpers.class_name` | `src/drivers/pci/constants/helpers.rs:26` | string | Aeneas support |

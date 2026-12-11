@@ -167,24 +167,403 @@ def capabilities.bits.caps_to_bits
   (caps : Slice capabilities.types.defs.Capability) : Result Std.U64 := do
   capabilities.bits.fold_caps caps 0#u64
 
-/-- [nonos_m_capabilities_bits::capabilities::types::defs::{nonos_m_capabilities_bits::capabilities::types::defs::Capability}::all]:
-    Source: 'src/capabilities/types/../../../../../../../src/capabilities/types/table.rs', lines 35:12-37:13
+/-- [nonos_m_capabilities_bits::capabilities::types::defs::{nonos_m_capabilities_bits::capabilities::types::defs::Capability}::from_bit]:
+    Source: 'src/capabilities/types/../../../../../../../src/capabilities/types/table.rs', lines 35:12-40:13 -/
+def capabilities.types.defs.Capability.from_bit
+  (bit : Std.U64) : Result (Option capabilities.types.defs.Capability) := do
+  let i ← 1#u64 <<< 0#i32
+  if bit = i
+  then ok (some capabilities.types.defs.Capability.CoreExec)
+  else
+    let i1 ← 1#u64 <<< 1#i32
+    if bit = i1
+    then ok (some capabilities.types.defs.Capability.IO)
+    else
+      let i2 ← 1#u64 <<< 2#i32
+      if bit = i2
+      then ok (some capabilities.types.defs.Capability.Network)
+      else
+        let i3 ← 1#u64 <<< 3#i32
+        if bit = i3
+        then ok (some capabilities.types.defs.Capability.IPC)
+        else
+          let i4 ← 1#u64 <<< 4#i32
+          if bit = i4
+          then ok (some capabilities.types.defs.Capability.Memory)
+          else
+            let i5 ← 1#u64 <<< 5#i32
+            if bit = i5
+            then ok (some capabilities.types.defs.Capability.Crypto)
+            else
+              let i6 ← 1#u64 <<< 6#i32
+              if bit = i6
+              then ok (some capabilities.types.defs.Capability.FileSystem)
+              else
+                let i7 ← 1#u64 <<< 7#i32
+                if bit = i7
+                then ok (some capabilities.types.defs.Capability.Hardware)
+                else
+                  let i8 ← 1#u64 <<< 8#i32
+                  if bit = i8
+                  then ok (some capabilities.types.defs.Capability.Debug)
+                  else
+                    let i9 ← 1#u64 <<< 9#i32
+                    if bit = i9
+                    then ok (some capabilities.types.defs.Capability.Admin)
+                    else
+                      let i10 ← 1#u64 <<< 10#i32
+                      if bit = i10
+                      then
+                        ok (some
+                          capabilities.types.defs.Capability.RegisterService)
+                      else
+                        let i11 ← 1#u64 <<< 11#i32
+                        if bit = i11
+                        then
+                          ok (some
+                            capabilities.types.defs.Capability.GraphicsDisplayQuery)
+                        else
+                          let i12 ← 1#u64 <<< 12#i32
+                          if bit = i12
+                          then
+                            ok (some
+                              capabilities.types.defs.Capability.GraphicsSurfaceCreate)
+                          else
+                            let i13 ← 1#u64 <<< 13#i32
+                            if bit = i13
+                            then
+                              ok (some
+                                capabilities.types.defs.Capability.GraphicsSurfaceMap)
+                            else
+                              let i14 ← 1#u64 <<< 14#i32
+                              if bit = i14
+                              then
+                                ok (some
+                                  capabilities.types.defs.Capability.GraphicsPresent)
+                              else
+                                let i15 ← 1#u64 <<< 15#i32
+                                if bit = i15
+                                then
+                                  ok (some
+                                    capabilities.types.defs.Capability.DeviceEnum)
+                                else
+                                  let i16 ← 1#u64 <<< 16#i32
+                                  if bit = i16
+                                  then
+                                    ok (some
+                                      capabilities.types.defs.Capability.Driver)
+                                  else
+                                    let i17 ← 1#u64 <<< 17#i32
+                                    if bit = i17
+                                    then
+                                      ok (some
+                                        capabilities.types.defs.Capability.Mmio)
+                                    else
+                                      let i18 ← 1#u64 <<< 18#i32
+                                      if bit = i18
+                                      then
+                                        ok (some
+                                          capabilities.types.defs.Capability.Irq)
+                                      else
+                                        let i19 ← 1#u64 <<< 19#i32
+                                        if bit = i19
+                                        then
+                                          ok (some
+                                            capabilities.types.defs.Capability.Dma)
+                                        else
+                                          let i20 ← 1#u64 <<< 20#i32
+                                          if bit = i20
+                                          then
+                                            ok (some
+                                              capabilities.types.defs.Capability.Pio)
+                                          else
+                                            let i21 ← 1#u64 <<< 21#i32
+                                            if bit = i21
+                                            then
+                                              ok (some
+                                                capabilities.types.defs.Capability.InputSource)
+                                            else
+                                              let i22 ← 1#u64 <<< 22#i32
+                                              if bit = i22
+                                              then
+                                                ok (some
+                                                  capabilities.types.defs.Capability.TimeSet)
+                                              else
+                                                let i23 ← 1#u64 <<< 23#i32
+                                                if bit = i23
+                                                then
+                                                  ok (some
+                                                    capabilities.types.defs.Capability.SpawnBroker)
+                                                else
+                                                  let i24 ← 1#u64 <<< 24#i32
+                                                  if bit = i24
+                                                  then
+                                                    ok (some
+                                                      capabilities.types.defs.Capability.SpawnWindow)
+                                                  else
+                                                    let i25 ←
+                                                      1#u64 <<< 25#i32
+                                                    if bit = i25
+                                                    then
+                                                      ok (some
+                                                        capabilities.types.defs.Capability.ProcessControl)
+                                                    else
+                                                      let i26 ←
+                                                        1#u64 <<< 26#i32
+                                                      if bit = i26
+                                                      then
+                                                        ok (some
+                                                          capabilities.types.defs.Capability.StoreWrite)
+                                                      else
+                                                        let i27 ←
+                                                          1#u64 <<< 27#i32
+                                                        if bit = i27
+                                                        then
+                                                          ok (some
+                                                            capabilities.types.defs.Capability.EnrolDevRoot)
+                                                        else
+                                                          let i28 ←
+                                                            1#u64 <<< 28#i32
+                                                          if bit = i28
+                                                          then
+                                                            ok (some
+                                                              capabilities.types.defs.Capability.Keyring)
+                                                          else
+                                                            let i29 ←
+                                                              1#u64 <<< 29#i32
+                                                            if bit = i29
+                                                            then
+                                                              ok (some
+                                                                capabilities.types.defs.Capability.Entropy)
+                                                            else
+                                                              let i30 ←
+                                                                1#u64 <<<
+                                                                  30#i32
+                                                              if bit = i30
+                                                              then
+                                                                ok (some
+                                                                  capabilities.types.defs.Capability.AppInstall)
+                                                              else
+                                                                let i31 ←
+                                                                  1#u64 <<<
+                                                                    31#i32
+                                                                if bit = i31
+                                                                then
+                                                                  ok (some
+                                                                    capabilities.types.defs.Capability.AttestRead)
+                                                                else
+                                                                  let i32 ←
+                                                                    1#u64 <<<
+                                                                    32#i32
+                                                                  if bit = i32
+                                                                  then
+                                                                    ok (some
+                                                                    capabilities.types.defs.Capability.ForeignExec)
+                                                                  else
+                                                                    let i33 ←
+                                                                    1#u64 <<<
+                                                                    33#i32
+                                                                    if bit =
+                                                                    i33
+                                                                    then
+                                                                    ok (some
+                                                                    capabilities.types.defs.Capability.LocalSign)
+                                                                    else
+                                                                    let i34 ←
+                                                                    1#u64 <<<
+                                                                    34#i32
+                                                                    if bit =
+                                                                    i34
+                                                                    then
+                                                                    ok (some
+                                                                    capabilities.types.defs.Capability.StreamImport)
+                                                                    else
+                                                                    let i35 ←
+                                                                    1#u64 <<<
+                                                                    35#i32
+                                                                    if bit =
+                                                                    i35
+                                                                    then
+                                                                    ok (some
+                                                                    capabilities.types.defs.Capability.DeviceSecret)
+                                                                    else
+                                                                    let i36 ←
+                                                                    1#u64 <<<
+                                                                    36#i32
+                                                                    if bit =
+                                                                    i36
+                                                                    then
+                                                                    ok (some
+                                                                    capabilities.types.defs.Capability.InputConsumer)
+                                                                    else
+                                                                    let i37 ←
+                                                                    1#u64 <<<
+                                                                    37#i32
+                                                                    if bit =
+                                                                    i37
+                                                                    then
+                                                                    ok (some
+                                                                    capabilities.types.defs.Capability.CameraCapture)
+                                                                    else
+                                                                    let i38 ←
+                                                                    1#u64 <<<
+                                                                    38#i32
+                                                                    if bit =
+                                                                    i38
+                                                                    then
+                                                                    ok (some
+                                                                    capabilities.types.defs.Capability.MicrophoneCapture)
+                                                                    else
+                                                                    let i39 ←
+                                                                    1#u64 <<<
+                                                                    39#i32
+                                                                    if bit =
+                                                                    i39
+                                                                    then
+                                                                    ok (some
+                                                                    capabilities.types.defs.Capability.ScreenCapture)
+                                                                    else
+                                                                    let i40 ←
+                                                                    1#u64 <<<
+                                                                    40#i32
+                                                                    if bit =
+                                                                    i40
+                                                                    then
+                                                                    ok (some
+                                                                    capabilities.types.defs.Capability.UserFiles)
+                                                                    else
+                                                                    let i41 ←
+                                                                    1#u64 <<<
+                                                                    41#i32
+                                                                    if bit =
+                                                                    i41
+                                                                    then
+                                                                    ok (some
+                                                                    capabilities.types.defs.Capability.AcpiOwner)
+                                                                    else
+                                                                    let i42 ←
+                                                                    1#u64 <<<
+                                                                    42#i32
+                                                                    if bit =
+                                                                    i42
+                                                                    then
+                                                                    ok (some
+                                                                    capabilities.types.defs.Capability.PolicyPush)
+                                                                    else
+                                                                    let i43 ←
+                                                                    1#u64 <<<
+                                                                    43#i32
+                                                                    if bit =
+                                                                    i43
+                                                                    then
+                                                                    ok (some
+                                                                    capabilities.types.defs.Capability.PowerControl)
+                                                                    else
+                                                                    let i44 ←
+                                                                    1#u64 <<<
+                                                                    44#i32
+                                                                    if bit =
+                                                                    i44
+                                                                    then
+                                                                    ok (some
+                                                                    capabilities.types.defs.Capability.ProcessSpawn)
+                                                                    else
+                                                                    let i45 ←
+                                                                    1#u64 <<<
+                                                                    45#i32
+                                                                    if bit =
+                                                                    i45
+                                                                    then
+                                                                    ok (some
+                                                                    capabilities.types.defs.Capability.Workbench)
+                                                                    else
+                                                                    let i46 ←
+                                                                    1#u64 <<<
+                                                                    46#i32
+                                                                    if bit =
+                                                                    i46
+                                                                    then
+                                                                    ok (some
+                                                                    capabilities.types.defs.Capability.RawNetInject)
+                                                                    else
+                                                                    let i47 ←
+                                                                    1#u64 <<<
+                                                                    47#i32
+                                                                    if bit =
+                                                                    i47
+                                                                    then
+                                                                    ok (some
+                                                                    capabilities.types.defs.Capability.RawNetCapture)
+                                                                    else
+                                                                    let i48 ←
+                                                                    1#u64 <<<
+                                                                    48#i32
+                                                                    if bit =
+                                                                    i48
+                                                                    then
+                                                                    ok (some
+                                                                    capabilities.types.defs.Capability.DrivePackages)
+                                                                    else
+                                                                    let i49 ←
+                                                                    1#u64 <<<
+                                                                    49#i32
+                                                                    if bit =
+                                                                    i49
+                                                                    then
+                                                                    ok (some
+                                                                    capabilities.types.defs.Capability.DriveModels)
+                                                                    else
+                                                                    ok none
+
+/-- [nonos_m_capabilities_bits::capabilities::bits::bits_to_caps]: loop body 0:
+    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 72:4-77:5
     Visibility: public -/
-def capabilities.types.defs.Capability.all
-  : Result (Slice capabilities.types.defs.Capability) := do
-  sorry
+@[rust_loop_body]
+def capabilities.bits.bits_to_caps_loop.body
+  (bits : Std.U64) (out : alloc.vec.Vec capabilities.types.defs.Capability)
+  (i : Std.I32) :
+  Result (ControlFlow ((alloc.vec.Vec capabilities.types.defs.Capability) ×
+    Std.I32) (alloc.vec.Vec capabilities.types.defs.Capability))
+  := do
+  if i < 64#i32
+  then
+    let i1 ← 1#u64 <<< i
+    let i2 ← lift (bits &&& i1)
+    let o ← capabilities.types.defs.Capability.from_bit i2
+    let out1 ←
+      match o with
+      | none => ok out
+      | some cap => alloc.vec.Vec.push out cap
+    let i3 ← i + 1#i32
+    ok (cont (out1, i3))
+  else ok (done out)
+
+/-- [nonos_m_capabilities_bits::capabilities::bits::bits_to_caps]: loop 0:
+    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 72:4-77:5
+    Visibility: public -/
+@[rust_loop]
+def capabilities.bits.bits_to_caps_loop
+  (bits : Std.U64) (out : alloc.vec.Vec capabilities.types.defs.Capability)
+  (i : Std.I32) :
+  Result (alloc.vec.Vec capabilities.types.defs.Capability)
+  := do
+  loop
+    (fun (out1, i1) => capabilities.bits.bits_to_caps_loop.body bits out1 i1)
+    (out, i)
 
 /-- [nonos_m_capabilities_bits::capabilities::bits::bits_to_caps]:
-    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 69:0-71:1
+    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 69:0-79:1
     Visibility: public -/
+@[reducible]
 def capabilities.bits.bits_to_caps
   (bits : Std.U64) :
   Result (alloc.vec.Vec capabilities.types.defs.Capability)
   := do
-  sorry
+  capabilities.bits.bits_to_caps_loop bits (alloc.vec.Vec.new
+    capabilities.types.defs.Capability) 0#i32
 
 /-- [nonos_m_capabilities_bits::capabilities::bits::has_capability]:
-    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 74:0-76:1
+    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 82:0-84:1
     Visibility: public -/
 def capabilities.bits.has_capability
   (bits : Std.U64) (cap : capabilities.types.defs.Capability) :
@@ -195,7 +574,7 @@ def capabilities.bits.has_capability
   ok (i1 != 0#u64)
 
 /-- [nonos_m_capabilities_bits::capabilities::bits::add_capability]:
-    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 79:0-81:1
+    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 87:0-89:1
     Visibility: public -/
 def capabilities.bits.add_capability
   (bits : Std.U64) (cap : capabilities.types.defs.Capability) :
@@ -205,7 +584,7 @@ def capabilities.bits.add_capability
   ok (bits ||| i)
 
 /-- [nonos_m_capabilities_bits::capabilities::bits::remove_capability]:
-    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 84:0-86:1
+    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 92:0-94:1
     Visibility: public -/
 def capabilities.bits.remove_capability
   (bits : Std.U64) (cap : capabilities.types.defs.Capability) :
@@ -216,7 +595,7 @@ def capabilities.bits.remove_capability
   ok (bits &&& i1)
 
 /-- [nonos_m_capabilities_bits::capabilities::bits::capability_count]:
-    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 89:0-91:1
+    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 97:0-99:1
     Visibility: public -/
 def capabilities.bits.capability_count
   (bits : Std.U64) : Result Std.Usize := do
