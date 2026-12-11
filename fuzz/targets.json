@@ -330,6 +330,14 @@
     },
     {
       "crate": "userland/capsule_browser_proofs",
+      "target": "html"
+    },
+    {
+      "crate": "userland/capsule_browser_proofs",
+      "target": "url"
+    },
+    {
+      "crate": "userland/capsule_browser_proofs",
       "target": "page_image"
     },
     {
