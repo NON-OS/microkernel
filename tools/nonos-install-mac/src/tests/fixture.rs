@@ -251,7 +251,7 @@ impl Recorded {
     pub fn m5() -> Self {
         let leak = |s: &str| -> &'static str { Box::leak(s.to_owned().into_boxed_str()) };
         let list = crate::apfs::containers(M5_APFS_LIST).unwrap();
-        let groups = crate::apfs::members(M5_GROUPS).unwrap();
+        let groups = crate::apfs_groups::members(M5_GROUPS).unwrap();
         let vols: Vec<Vol> = list
             .iter()
             .flat_map(|c| &c.volumes)

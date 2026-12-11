@@ -12,7 +12,7 @@ use super::flow_tests::REC;
 use crate::disks::{fresh_backup, local_seconds, plan, Partition, ALIGN, BOOT_SIZE, BOOT_TYPE, DATA_TYPE};
 use crate::flow::Stop;
 use crate::flow_partition::partition;
-use crate::flow_stage::uninstall;
+use crate::flow_uninstall::uninstall;
 use crate::guard::{Refusal, MIN_FREE};
 use crate::record::{parse, render, Record};
 

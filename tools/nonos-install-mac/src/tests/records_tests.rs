@@ -6,8 +6,9 @@
 
 use super::fixture::*;
 use super::flow_tests::{record, NONOS, REC};
-use crate::flow::{prepare, Stop};
-use crate::flow_stage::uninstall;
+use crate::flow::Stop;
+use crate::flow_prepare::prepare;
+use crate::flow_uninstall::uninstall;
 use crate::guard::{Refusal, MIN_FREE};
 use crate::record::{render, Record};
 use crate::records::ROOT_RECORD;

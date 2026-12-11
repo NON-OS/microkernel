@@ -7,9 +7,11 @@
 
 use super::fixture::*;
 use super::flow_tests::REC;
-use crate::apfs::{containers, info, members};
-use crate::flow::{prepare, Stop};
-use crate::flow_stage::uninstall;
+use crate::apfs::{containers, info};
+use crate::apfs_groups::members;
+use crate::flow::Stop;
+use crate::flow_prepare::prepare;
+use crate::flow_uninstall::uninstall;
 use crate::guard::Refusal;
 
 const DECOY: &str = "disk3s7";

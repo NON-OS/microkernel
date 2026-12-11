@@ -44,13 +44,13 @@ pub struct Info {
 #[derive(Debug, PartialEq, Eq)]
 pub struct Unreadable(pub &'static str);
 
-fn dict(bytes: &[u8]) -> Result<Dictionary, Unreadable> {
+pub(crate) fn dict(bytes: &[u8]) -> Result<Dictionary, Unreadable> {
     let v =
         Value::from_reader(std::io::Cursor::new(bytes)).map_err(|_| Unreadable("not a plist"))?;
     v.into_dictionary().ok_or(Unreadable("not a dictionary"))
 }
 
-fn text(d: &Dictionary, key: &'static str) -> Result<String, Unreadable> {
+pub(crate) fn text(d: &Dictionary, key: &'static str) -> Result<String, Unreadable> {
     d.get(key).and_then(Value::as_string).map(str::to_owned).ok_or(Unreadable(key))
 }
 
@@ -119,46 +119,4 @@ pub fn info(bytes: &[u8]) -> Result<Info, Unreadable> {
             .filter(|m| !m.is_empty())
             .map(str::to_owned),
     })
-}
-
-/// The place of a volume in a volume group, from `diskutil apfs
-/// listVolumeGroups -plist`: the one list that says which volumes belong
-/// to which group (`diskutil apfs list` does not).
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Member {
-    pub device: String,
-    /// The UUID of the volume (DiskUUID).
-    pub uuid: String,
-    pub group: String,
-    pub role: String,
-}
-
-/// Every group member `diskutil apfs listVolumeGroups -plist` names.
-pub fn members(bytes: &[u8]) -> Result<Vec<Member>, Unreadable> {
-    let top = dict(bytes)?;
-    let list = top.get("Containers").and_then(Value::as_array).ok_or(Unreadable("Containers"))?;
-    let mut out = Vec::new();
-    for c in list {
-        let c = c.as_dictionary().ok_or(Unreadable("a container"))?;
-        let groups =
-            c.get("VolumeGroups").and_then(Value::as_array).ok_or(Unreadable("VolumeGroups"))?;
-        for g in groups {
-            let g = g.as_dictionary().ok_or(Unreadable("a group"))?;
-            let group = text(g, "APFSVolumeGroupUUID")?;
-            let vols = g
-                .get("Volumes")
-                .and_then(Value::as_array)
-                .ok_or(Unreadable("a group's Volumes"))?;
-            for v in vols {
-                let v = v.as_dictionary().ok_or(Unreadable("a group's volume"))?;
-                out.push(Member {
-                    device: text(v, "DeviceIdentifier")?,
-                    uuid: text(v, "DiskUUID")?,
-                    group: group.clone(),
-                    role: text(v, "Role")?,
-                });
-            }
-        }
-    }
-    Ok(out)
 }

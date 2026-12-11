@@ -8,7 +8,7 @@
 use super::fixture::*;
 use super::flow_tests::{never_names_default, record, NONOS, REC};
 use crate::flow::Stop;
-use crate::flow_stage::uninstall;
+use crate::flow_uninstall::uninstall;
 use crate::guard::{Refusal, MIN_FREE};
 
 const DECOY: [Vol; 1] = [("disk3s9", "NONOS - Data", &["Data"], Some(DEFAULT_GROUP), None)];

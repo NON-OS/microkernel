@@ -7,7 +7,8 @@
 
 use super::fixture::*;
 use super::verify_tests::{object, test_keys};
-use crate::flow::{prepare, Stop, DIR};
+use crate::flow::{Stop, DIR};
+use crate::flow_prepare::prepare;
 use crate::flow_stage::stage;
 use crate::guard::{Refusal, MIN_FREE};
 use crate::record::{parse, Record};
@@ -82,7 +83,7 @@ fn prepare_records_the_volume_before_it_stops_on_a_changed_macos_group() {
     assert_eq!(prepare(&mut mac, false, REC), Err(Stop::Refused(Refusal::DefaultChanged)));
     let r = parse(&mac.files[REC]).unwrap();
     assert_eq!(r.volume, Some(uuid_of("disk3s7")), "recorded, so uninstall can remove it");
-    assert_eq!(crate::flow_stage::uninstall(&mut mac, REC), Ok(()));
+    assert_eq!(crate::flow_uninstall::uninstall(&mut mac, REC), Ok(()));
     assert!(!mac.vols.iter().any(|v| v.1 == "NONOS"));
 }
 
@@ -166,7 +167,7 @@ fn an_add_that_fails_yet_made_the_volume_records_it_and_says_how_to_remove_it() 
     assert_eq!(parse(&mac.files[REC]).unwrap().volume, Some(uuid_of("disk3s7")));
     let want = format!("diskutil apfs deleteVolume {}", uuid_of("disk3s7"));
     assert!(mac.logged.iter().any(|l| l.contains(&want)), "{:?}", mac.logged);
-    assert_eq!(crate::flow_stage::uninstall(&mut mac, REC), Ok(()));
+    assert_eq!(crate::flow_uninstall::uninstall(&mut mac, REC), Ok(()));
     assert_eq!(mac.vols, MACOS.to_vec());
     let mut none = Recorded::new(&MACOS, MIN_FREE, true);
     none.add_fails = Some(false);

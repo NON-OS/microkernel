@@ -6,8 +6,9 @@
 
 use super::fixture::*;
 use super::flow_tests::REC;
-use crate::flow::{prepare, running, snapshot_parent, Stop};
-use crate::flow_stage::uninstall;
+use crate::flow::{running, snapshot_parent, Stop};
+use crate::flow_prepare::prepare;
+use crate::flow_uninstall::uninstall;
 use crate::guard::MIN_FREE;
 
 const OTHER_GROUP: &str = "77777777-6666-4555-8444-333333333333";

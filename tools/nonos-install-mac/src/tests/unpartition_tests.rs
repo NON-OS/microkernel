@@ -10,7 +10,7 @@ use super::fixture::*;
 use super::flow_tests::REC;
 use crate::flow::Stop;
 use crate::flow_partition::partition;
-use crate::flow_stage::uninstall;
+use crate::flow_uninstall::uninstall;
 use crate::guard::Refusal;
 use crate::record::{parse, Record};
 
