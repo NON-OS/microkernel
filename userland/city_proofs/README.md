@@ -22,11 +22,24 @@ The city drawn on the host through the shipping code (`nonos_city`).
 - `tests/frames/shots.rs`: writes PNGs when `DEMO_SHOTS` names a directory.
   It uses `demo_screen_proofs`' `png.rs`. One shot shows the fixture with
   the trace proofs' records applied, so every landmark appears at work.
+- `tests/frames/street.rs`: the fixture from the street, written as PNGs
+  when `DEMO_SHOTS` names a directory.
+  - Views stand only where a walker could.
+  - One view is in the alley before an agent at work, one behind an agent
+    on its way to its next file.
 - `tests/hud`: the capsule modes and heads-up display, mounted whole and
   painted over the fixture in Watch, Command and Spectate, with the legend,
-  and with the Agora panel open, closed and while a message is written. The keys are tested, and so is the pick staying among the agents.
+  and with the Agora panel open, closed and while a message is written.
+  - The keys are tested, and so is the pick staying among the agents.
+  - `street.rs` covers Street:
+    - its keys;
+    the walk of - a second at two tick rates, turning and letting go;
+    - standing behind an agent;
+    - the street drawn with its tags, radar and display.
 - `examples/bench.rs`: frame cost at the 16-agent fixture. Run it with
   `cargo run --release --example bench [WxH]`.
+- `examples/street_bench.rs`: the cost of walking the street for 600
+  frames. Run it with `cargo run --release --example street_bench [WxH]`.
 
 `vectors/terminal16.nevl` is the 16-agent load fixture: real files, dealt
 to builders by `city_feed tree` (see `userland/city_feed`).

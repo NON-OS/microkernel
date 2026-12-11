@@ -21,11 +21,22 @@ A `no_std` application on `nonos_app_skeleton`. `src/main.rs` calls
 - `src/city/clock.rs`: log time is monotonic milliseconds since the log
   opened. The header holds the wall-clock moment it opened. The log id
   comes from `crypto_random`.
-- `src/city/mode.rs`: three modes.
+- `src/city/mode.rs`: four modes.
   - **Watch**: the city as it happens.
   - **Command**: the owner picks an agent with Up and Down, and H halts it
     or sets it back to its task. Each act is a `command` record in the log.
   - **Spectate**: cities visited over Nym, read-only.
+  - **Street**: the owner on foot among the agents, entered and left with
+    E (Esc also leaves). It is drawn by `nonos_city::street`.
+    - The arrows or W, A, S and D walk and turn while held, paced by the
+      clock (`src/city/feet.rs`). Towers and solid landmarks stop the owner.
+    - Tab goes to stand just behind the next agent.
+    - The agent within the reach of arm is picked as the owner walks, and H
+      halts it or sets it back to its task. On the hall plaza, Y and N
+      approve or refuse the oldest sealed suite. These are the same records
+      Command writes.
+    - Each agent in sight has a name tag with the file it is writing. A
+      round radar at the bottom left turns with the owner.
 - `src/city/timeline.rs`: the time slider. It is live, held or playing at
   1, 4, 16 or 64 times.
   - Left and Right seek by 10 s; Space plays or pauses; `[` and `]` change
@@ -65,6 +76,9 @@ A `no_std` application on `nonos_app_skeleton`. `src/main.rs` calls
   - The mode chips.
   - The city in numbers (`nonos_city::Stats`).
   - The agents panel in Command.
+  - In Street: the walking keys and what the hand of the owner can do where
+    they stand (`street.rs`), name tags (`tags.rs`) and the radar
+    (`radar.rs`).
   - The legend of what each thing is, on L.
   - The time slider.
   - The recordings list and the replay banner.
