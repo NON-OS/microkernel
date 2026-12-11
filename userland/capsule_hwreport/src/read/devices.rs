@@ -20,14 +20,14 @@ use alloc::vec;
 use alloc::vec::Vec;
 
 use nonos_hwreport::pci::Function;
-use nonos_libc::{mk_device_list, slice::broker::device_list, DeviceRecord};
+use nonos_libc::{slice::broker::device_list, DeviceRecord};
 
 use crate::pure::pci::{function, Record};
 
 /// Asks the count first, then that many records. A device that appeared
 /// between the two calls is in the next report.
 pub fn pci() -> Result<Vec<Function>, i64> {
-    let total = mk_device_list(0, core::ptr::null_mut(), 0);
+    let total = device_list(0, &mut []);
     let total = usize::try_from(total).map_err(|_| total)?;
     let mut buf = vec![DeviceRecord::empty(); total];
     let n = device_list(0, &mut buf[..total as usize]);
