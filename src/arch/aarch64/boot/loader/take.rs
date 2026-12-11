@@ -18,13 +18,13 @@
 //! CPU reads: copied into the memory of the kernel, which moves with it to the
 //! high half, where the page of the loader would not be mapped.
 
-use core::mem::size_of;
+use core::mem::{offset_of, size_of};
 
 use spin::Once;
 
 use super::place::placed;
 use crate::arch::aarch64::boot::info::BootInfo;
-use crate::boot::handoff::{BootHandoffV1, HANDOFF_MAGIC, HANDOFF_VERSION};
+use crate::boot::handoff::{BootHandoffV1, RngSeed, HANDOFF_MAGIC, HANDOFF_VERSION};
 
 pub(super) static COPY: Once<BootHandoffV1> = Once::new();
 
@@ -58,7 +58,22 @@ pub(in crate::arch::aarch64::boot) fn take(
         return Err(b"the handoff is another version or size than this kernel's");
     }
     COPY.call_once(|| handoff);
+    wipe_source_seed(at);
     Ok(())
+}
+
+/// Zero the seed in the record of the loader now the copy holds it. The copy
+/// seed is wiped once the CSPRNG has it (`boot::handoff::wipe_boot_seed`),
+/// but the page of the loader stays reserved for the life of the system, and its
+/// seed with it otherwise.
+fn wipe_source_seed(at: *mut BootHandoffV1) {
+    let seed = offset_of!(BootHandoffV1, rng) + offset_of!(RngSeed, seed32);
+    for i in seed..seed + 32 {
+        // SAFETY: as the read in `take`: `at` is the whole handoff, RAM the
+        // tree names, with the MMU off, so the write goes to memory, where
+        // the page of the loader is; `i` lies inside the seed field of the handoff.
+        unsafe { core::ptr::write_volatile(at.cast::<u8>().add(i), 0) };
+    }
 }
 
 /// The handoff taken at entry, if a NONOS loader left one.
