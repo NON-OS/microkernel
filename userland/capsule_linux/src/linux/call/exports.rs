@@ -42,8 +42,8 @@ pub use super::pipe::pair::pipe_pair;
 pub use super::pipe::poll::bits as pipe_bits;
 pub use super::process::*;
 pub use super::sched::{
-    priority_bound, sched_getparam, sched_getscheduler, sched_setaffinity, sched_setparam,
-    sched_setscheduler,
+    priority_bound, sched_getparam, sched_getscheduler, sched_rr_get_interval, sched_setaffinity,
+    sched_setparam, sched_setscheduler,
 };
 pub use super::session::{getpgid, getsid, setpgid, setsid};
 pub use super::signal::rt_sigaction;

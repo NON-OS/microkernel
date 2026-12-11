@@ -15,12 +15,15 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The scheduler calls, answered as Linux answers an unprivileged process
-//! on the one CPU the guest is shown. Scheduling is the kernel's: a policy a
+//! on the one CPU the guest is shown. Scheduling is that of the kernel: a policy a
 //! guest names changes nothing, and a real-time one is refused, since no
 //! guest holds the privilege Linux asks for it.
 
+mod interval;
+mod interval_value;
 mod param;
 mod policy;
 
+pub use interval::sched_rr_get_interval;
 pub use param::{priority_bound, sched_getparam, sched_setaffinity, sched_setparam};
 pub use policy::{sched_getscheduler, sched_setscheduler};

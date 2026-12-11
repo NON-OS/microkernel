@@ -25,10 +25,10 @@ pub mod sigframe;
 #[path = "../../capsule_linux/src/linux/call/sigframe_build.rs"]
 pub mod sigframe_build;
 
-#[path = "../../capsule_linux/src/linux/call/sigframe_read.rs"]
-pub mod sigframe_read;
 #[path = "../../capsule_linux/src/linux/call/sigframe_arm64.rs"]
 pub mod sigframe_arm64;
+#[path = "../../capsule_linux/src/linux/call/sigframe_read.rs"]
+pub mod sigframe_read;
 
 #[path = "../../capsule_linux/src/linux/guest/sigtimer.rs"]
 pub mod sigtimer;
@@ -41,6 +41,9 @@ pub mod exec_shebang;
 
 #[path = "../../capsule_linux/src/linux/call/limits/same.rs"]
 pub mod rlimit_same;
+
+#[path = "../../capsule_linux/src/linux/call/sched/interval_value.rs"]
+pub mod rr_interval;
 
 /* The load average arithmetic: file code, not a call, but as pure. */
 #[path = "load/mod.rs"]

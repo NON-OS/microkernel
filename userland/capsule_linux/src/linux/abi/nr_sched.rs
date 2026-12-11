@@ -23,6 +23,7 @@ pub const SCHED_SETSCHEDULER: u64 = 144;
 pub const SCHED_GETSCHEDULER: u64 = 145;
 pub const SCHED_GET_PRIORITY_MAX: u64 = 146;
 pub const SCHED_GET_PRIORITY_MIN: u64 = 147;
+pub const SCHED_RR_GET_INTERVAL: u64 = 148;
 pub const SCHED_SETAFFINITY: u64 = 203;
 pub const EPOLL_CREATE: u64 = 213;
 pub const EPOLL_PWAIT2: u64 = 441;
