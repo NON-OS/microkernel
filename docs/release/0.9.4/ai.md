@@ -111,7 +111,7 @@ read past the host page cache (`cache=none`, O_DIRECT):
 | C-7 | five times the finished tasks per hour of the best agent stacks (C3, CMP-AGT) | engine | open |
 | C-8 | persistent agents across reboots | engine | open |
 | C-9 | the autonomy rate rises week over week (I4) | engine | open |
-| C-10 | the morning report: every claim with a receipt (I6) | engine | open |
+| C-10 | the morning report: every claim with a receipt (I6). `forge report <runs>` (`userland/agent_forge/src/cli/overnight.rs`, `overnight_run.rs`) tells every run under a folder: the approval, each task as it ended, the tokens and time used, and the package, each beside the number and link hash of the record of the log that says it. A log that does not read back or replay is refused whole, and a run counts as shipped only when its package is recomputed from its files as `forge verify` does. Host proof: `overnight_tests.rs` in `userland/agent_forge_proofs`, five tests (`cargo test --release`). Open: the report made on a booted image after a night of runs, and a signed receipt on each run (a run signs one only when it names a machine) | engine | built |
 
 ## Memory
 
