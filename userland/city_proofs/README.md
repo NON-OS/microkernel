@@ -8,6 +8,7 @@ The city drawn on the host through the shipping code (`nonos_city`).
   - A rewind to record n is the city as it stood at n.
   - The 1280x720 frame of the fixture has one SHA-256, held in the test.
     Integer-only rendering keeps that hash the same on every architecture.
+  - The cached `Renderer` draws exactly what `render` draws.
 - `tests/frames/trace.rs`: every pixel traces to a record.
   - An empty city is one frame at every moment.
   - Each kind the city draws changes the frame.
@@ -15,7 +16,8 @@ The city drawn on the host through the shipping code (`nonos_city`).
 - `tests/frames/bounds.rs`: frames down to 1x1 and padded strides draw
   without touching the padding. A frame that does not fit is refused.
 - `tests/frames/shots.rs`: writes PNGs when `DEMO_SHOTS` names a directory.
-  It uses `demo_screen_proofs`' `png.rs`.
+  It uses `demo_screen_proofs`' `png.rs`. One shot shows the fixture with
+  the trace proofs' records applied, so every landmark appears at work.
 - `examples/bench.rs`: frame cost at the 16-agent fixture. Run it with
   `cargo run --release --example bench [WxH]`.
 

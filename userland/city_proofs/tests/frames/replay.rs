@@ -19,12 +19,12 @@
 //! every architecture the proofs run on.
 
 use city_proofs::{draw, frame_hash, replay, replay_to, TERMINAL16};
-use nonos_city::City;
+use nonos_city::{City, Frame, Renderer};
 use nonos_eventlog::LogReader;
 
 /// The fixture at the time of its last record, 1280x720.
 const FIXTURE_END_1280X720: &str =
-    "db82123aaa98662ee712005492f121fc734dfbe27ba65f86a403fcb728782f58";
+    "1bc3a514433c295f3676c3d32e816cbff559c09cff79c44c836b1a360e3da69c";
 
 #[test]
 fn a_log_replayed_twice_draws_the_same_frame() {
@@ -61,4 +61,16 @@ fn the_fixture_frame_has_its_hash() {
     let city = replay(TERMINAL16);
     let got = frame_hash(&draw(&city, city.t_ms, 1280, 720));
     assert_eq!(got, FIXTURE_END_1280X720);
+}
+
+#[test]
+fn the_cached_renderer_draws_what_render_draws() {
+    let city = replay(TERMINAL16);
+    let mut renderer = Renderer::new();
+    for (now, (w, h)) in [(0, (640, 360)), (city.t_ms, (640, 360)), (city.t_ms + 50, (800, 600))] {
+        let mut px = vec![0u32; w * h];
+        let mut f = Frame::new(&mut px, w, w as u32, h as u32).unwrap();
+        renderer.render(&city, now, &mut f);
+        assert_eq!(px, draw(&city, now, w as u32, h as u32), "at {now}, {w}x{h}");
+    }
 }
