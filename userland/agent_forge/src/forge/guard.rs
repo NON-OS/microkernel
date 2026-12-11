@@ -18,6 +18,7 @@
 //! task already failed with from the same base, which the loop guard counts.
 
 use agent_graph::event::{Event, Spent, Why};
+use agent_graph::rules::{loop_ended, repeats};
 
 use super::error::ForgeError;
 use super::steps::Work;
@@ -60,11 +61,12 @@ pub fn guard<E: Engine>(
         };
         return rewind(w, (i, n, base), why, told).map(Some);
     }
-    if !failed.contains(&(base, diff)) {
+    let (bases, diffs): (Vec<[u8; 32]>, Vec<[u8; 32]>) = failed.iter().copied().unzip();
+    if !repeats(&bases, &diffs, &base, &diff) {
         return Ok(None);
     }
     w.rec.emit(i, n, Event::Repeat { diff })?;
-    if w.rec.project().runs[usize::from(i)].repeats >= 2 {
+    if loop_ended(w.rec.project().runs[usize::from(i)].repeats) {
         w.rec.emit(i, n, Event::Exhausted { spent: Spent::Loop })?;
         return Ok(Some(Next::Ended));
     }

@@ -13,15 +13,18 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The two rules the agent loop is held to, as plain functions of what they
+//! The rules the agent loop is held to, as plain functions of what they
 //! decide on, so the code that runs is the code the Lean proofs are about
-//! (verification/extraction/agent_rules includes this file as it is):
+//! (verification/extraction/sweep/agent_rules includes this file as it is):
 //!
 //! - a write the box allows is still refused when its path is a sealed test
 //!   or lies inside one, whatever folders the task was given;
 //! - a change merges only when every sealed test it binds passed (each one
 //!   its task proves, and each one that passed before it) and a reviewer
-//!   approved it. Nothing else, the test of a tester included, takes part.
+//!   approved it. Nothing else, the test of a tester included, takes part;
+//! - an attempt that repeats a failed change from the same base is a repeat,
+//!   and the loop guard ends a task at its second;
+//! - a rewind puts back exactly the base of the attempt, for a cause the run shows.
 //!
 //! Written with indices and loops only, which the extraction lowers.
 
@@ -81,4 +84,44 @@ pub fn bound_green(proves: &[bool], before: &[bool], now: &[bool]) -> bool {
 /// Whether the change merges.
 pub fn may_merge(proves: &[bool], before: &[bool], now: &[bool], approved: bool) -> bool {
     approved && bound_green(proves, before, now)
+}
+
+/// Repeats of a failed change after which the loop guard ends the task.
+pub const LOOP_LIMIT: u8 = 2;
+
+/// The two hashes are the same.
+pub fn same(a: &[u8; 32], b: &[u8; 32]) -> bool {
+    let mut i = 0;
+    while i < 32 {
+        if a[i] != b[i] {
+            return false;
+        }
+        i += 1;
+    }
+    true
+}
+
+/// The attempt makes a change the task already failed with from the same
+/// base: entry `k` of `bases` and `diffs` is the base and change of the
+/// `k`-th failed attempt.
+pub fn repeats(bases: &[[u8; 32]], diffs: &[[u8; 32]], base: &[u8; 32], diff: &[u8; 32]) -> bool {
+    let mut k = 0;
+    while k < bases.len() && k < diffs.len() {
+        if same(&bases[k], base) && same(&diffs[k], diff) {
+            return true;
+        }
+        k += 1;
+    }
+    false
+}
+
+/// The loop guard ends a task once it has repeated a failure LOOP_LIMIT times.
+pub fn loop_ended(repeats: u8) -> bool {
+    repeats >= LOOP_LIMIT
+}
+
+/// A rewind puts back exactly the base of the attempt, and names a cause the run
+/// shows.
+pub fn rewind_allowed(base: &[u8; 32], tree: &[u8; 32], cause_shown: bool) -> bool {
+    cause_shown && same(base, tree)
 }

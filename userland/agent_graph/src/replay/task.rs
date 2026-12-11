@@ -23,11 +23,12 @@ use super::status::Status;
 use super::usage::{add, over, reached};
 use crate::event::{Event, Record, Spent, Verdict, Why};
 use crate::graph::Unit;
+use crate::rules::{loop_ended, rewind_allowed};
 use crate::state::State;
 
 pub fn apply(p: &mut Project, r: &Record) -> Result<(), &'static str> {
     if p.status() == Status::Unapproved {
-        return Err("no task moves before the owner approves the sealed tests");
+        return Err("no task moves before the sealed tests are approved");
     }
     if p.shipped.is_some() {
         return Err("the project has shipped");
@@ -90,7 +91,7 @@ pub fn apply(p: &mut Project, r: &Record) -> Result<(), &'static str> {
         }
         Event::Exhausted { spent } => {
             let ran_out = match spent {
-                Spent::Loop => run.repeats >= 2,
+                Spent::Loop => loop_ended(run.repeats),
                 Spent::Unit(u) => reached(&run.used, &task.limit, u),
             };
             if !ran_out {
@@ -125,7 +126,7 @@ pub fn apply(p: &mut Project, r: &Record) -> Result<(), &'static str> {
                 Why::Rejected => run.reviewed.is_some_and(|(_, ok)| !ok),
                 Why::Outside | Why::Stuck => true,
             };
-            if !fits || run.base != Some(tree) {
+            if !run.base.is_some_and(|b| rewind_allowed(&b, &tree, fits)) {
                 return Err("a rewind names its cause and puts back the attempt's base");
             }
             run.go(State::Rewound)?;

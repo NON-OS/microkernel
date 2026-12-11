@@ -20,7 +20,9 @@
 //! to four tests with and without approval. Each is checked against what it
 //! promises, stated in the plain terms of task_graph.md.
 
-use agent_graph::rules::{bound_green, may_merge, under, write_allowed};
+use agent_graph::rules::{
+    bound_green, loop_ended, may_merge, repeats, rewind_allowed, same, under, write_allowed,
+};
 
 fn paths(max: usize) -> Vec<Vec<u8>> {
     let mut all = vec![Vec::new()];
@@ -95,4 +97,55 @@ fn lists_of_different_lengths_merge_nothing() {
     assert!(!may_merge(&t, &t, &f, true));
     assert!(!may_merge(&t, &f, &t, true));
     assert!(!may_merge(&f, &t, &t, true));
+}
+
+fn hash(b: u8) -> [u8; 32] {
+    let mut h = [0u8; 32];
+    h[31] = b;
+    h[0] = b / 2;
+    h
+}
+
+#[test]
+fn a_repeat_is_the_same_change_from_the_same_base_and_the_guard_ends_the_second() {
+    // Every list of up to three failed attempts over three bases and three
+    // diffs, against every base and diff.
+    let pairs: Vec<(u8, u8)> = (0..3).flat_map(|b| (0..3).map(move |d| (b, d))).collect();
+    let mut lists: Vec<Vec<(u8, u8)>> = vec![Vec::new()];
+    for _ in 0..3 {
+        let longer: Vec<Vec<(u8, u8)>> = lists
+            .iter()
+            .filter(|l| l.len() == lists.iter().map(Vec::len).max().unwrap_or(0))
+            .flat_map(|l| pairs.iter().map(move |p| [l.as_slice(), &[*p]].concat()))
+            .collect();
+        lists.extend(longer);
+    }
+    let mut checked = 0u32;
+    for l in &lists {
+        let bases: Vec<[u8; 32]> = l.iter().map(|(b, _)| hash(*b)).collect();
+        let diffs: Vec<[u8; 32]> = l.iter().map(|(_, d)| hash(*d)).collect();
+        for (b, d) in &pairs {
+            assert_eq!(repeats(&bases, &diffs, &hash(*b), &hash(*d)), l.contains(&(*b, *d)));
+            checked += 1;
+        }
+    }
+    assert_eq!(checked, 9 * (1 + 9 + 81 + 729));
+    for r in 0..=u8::MAX {
+        assert_eq!(loop_ended(r), r >= 2);
+    }
+}
+
+#[test]
+fn a_rewind_puts_back_exactly_the_base_for_a_shown_cause() {
+    for (a, b) in [(0u8, 0u8), (0, 1), (5, 5), (5, 4)] {
+        for shown in [false, true] {
+            assert_eq!(rewind_allowed(&hash(a), &hash(b), shown), shown && a == b);
+        }
+    }
+    let mut h = hash(7);
+    for i in 0..32 {
+        h[i] ^= 1;
+        assert!(!same(&hash(7), &h), "byte {i}");
+        h[i] ^= 1;
+    }
 }
