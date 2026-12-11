@@ -20,7 +20,7 @@ import os
 import struct
 import sys
 
-from .image import PLAN_LBA, SECTOR, kept_sectors, write, write_live
+from .image import ALIGN, PLAN_LBA, SECTOR, kept_sectors, write, write_live
 
 DATA_FLOOR = 262_144
 MAX_IMPORTS = 30
@@ -55,6 +55,8 @@ def main():
         size = os.path.getsize(path)
         if size == 0:
             ap.error(f"{path} is empty")
+        # On a filesystem block, so the blocks of the file can be shared (image.lay).
+        end = -(-end // ALIGN) * ALIGN
         entries.append((path, end, size))
         end += (size + SECTOR - 1) // SECTOR
     plan = b"NONOSDP1" + struct.pack("<3Q", base, a.volume_sectors, len(entries))
