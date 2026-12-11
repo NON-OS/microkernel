@@ -1,4 +1,10 @@
 {"format": "nonos.linux-images.v1", "apps": [
   {"package": "libreoffice", "licence": "MPL-2.0", "mask": "WAYLAND FILES_HOME FILES_USER EXEC", "name": "LibreOffice",
-   "text": "Writer, Calc and Impress in their own windows, with the Liberation and Noto fonts, so documents render with no network. It has no network at all. It opens and saves in your Documents and Downloads, through the system's file broker, and starts in Documents. No other app's files are open to it. It runs in its own box."}
+   "text": "Writer, Calc and Impress in their own windows, with the Liberation and Noto fonts, so documents render with no network. It has no network at all. It opens and saves in your Documents and Downloads, through the system's file broker, and starts in Documents. No other app's files are open to it. It runs in its own box."},
+  {"package": "gcc", "licence": "GPL-2.0-or-later AND LGPL-2.1-or-later", "mask": "FILES_HOME EXEC TTY", "name": "GCC",
+   "text": "The GNU C and C++ compilers with binutils, make and the musl C library's headers: build C and C++ programs from source in your home, on this machine, with no network. It runs in its own box, which reaches your home and starts the compiler's own stages; it has no network and no other files."},
+  {"package": "python3", "licence": "PSF-2.0", "mask": "FILES_HOME EXEC TTY", "name": "Python",
+   "text": "The Python 3 interpreter and its standard library, with pip for installing wheels you already have. Run scripts and build projects in your home. It runs in its own box, with no network, so pip installs only from files on this machine."},
+  {"package": "nodejs", "licence": "MIT", "mask": "FILES_HOME EXEC TTY JIT", "name": "Node.js",
+   "text": "The Node.js JavaScript runtime with npm: run scripts and build projects in your home. Its engine compiles JavaScript as it runs, so its box allows that; it has no network, so npm installs only from packages already on this machine, and no other files."}
 ]}

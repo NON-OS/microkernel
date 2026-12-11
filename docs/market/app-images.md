@@ -112,3 +112,33 @@ its closure holds none of the files of the image.
 | image | 225047900 bytes | 225048892 bytes |
 | members | 252 | 252 |
 | chunk list | 1760 bytes | 1760 bytes |
+
+## Toolchains
+
+The language toolchains an agent builds with ship as app images, each in a
+box with the home folder, the right to start its own programs and a
+terminal, and no network: a build fetches nothing, so pip and npm install
+only what is already on the machine. The box of Node adds JIT, which V8 needs.
+Each is built as above, from `tools`, with b3sum on the PATH:
+
+```
+python3 -m nonos_linux_pack image --package gcc --with g++ --with musl-dev \
+  --with binutils --with make --mask 'FILES_HOME EXEC TTY' --program /usr/bin/gcc \
+  --out OUT --cache CACHE
+python3 -m nonos_linux_pack image --package python3 --with py3-pip \
+  --mask 'FILES_HOME EXEC TTY' --program /usr/bin/python3.12 --out OUT --cache CACHE
+python3 -m nonos_linux_pack image --package nodejs --with npm \
+  --mask 'FILES_HOME EXEC TTY JIT' --program /usr/bin/node --out OUT --cache CACHE
+```
+
+| Listing | Release | Image | Packages |
+|---|---|---|---|
+| `linux.nonos-image-gcc` | 13.2.1_git20240309-r1 | 38904643 bytes | 18 |
+| `linux.nonos-image-python3` | 3.12.13-r0 | 18175691 bytes | 29 |
+| `linux.nonos-image-nodejs` | 20.15.1-r0 | 18112733 bytes | 16 |
+
+Go, Rust and Clang do not fit the image format yet, and are not listed:
+`go` is one package larger than a pack holds ("the listed package needs
+more than one pack"), and `cargo` with `rust`, and `clang17`, each carry a
+single file larger than a member holds (librustc_driver, libclang-cpp).
+Listing them needs the format to carry a file across members.

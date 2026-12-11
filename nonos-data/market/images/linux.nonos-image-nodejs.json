@@ -1,0 +1,142 @@
+{
+  "format": "nonos.app-image-entry.v1",
+  "listing_id": "linux.nonos-image-nodejs",
+  "name": "nodejs",
+  "version": "20.15.1-r0",
+  "release_id": "nonos-image-nodejs@20.15.1-r0",
+  "measurement": "d374fa8b91ec303c82bb9b775c2a53baba3f4c8b727156b9e1caa15e6da0faaa",
+  "package_hash": "d374fa8b91ec303c82bb9b775c2a53baba3f4c8b727156b9e1caa15e6da0faaa",
+  "package_url": "http://mirror.nonos.software:80/linux/d374fa8b91ec303c82bb9b775c2a53baba3f4c8b727156b9e1caa15e6da0faaa.chunks",
+  "image_url": "http://mirror.nonos.software:80/linux/d374fa8b91ec303c82bb9b775c2a53baba3f4c8b727156b9e1caa15e6da0faaa.image",
+  "image_size": 18112733,
+  "list_size": 192,
+  "chunk": 4194304,
+  "publisher_signature": "",
+  "packages": [
+    "nodejs-20.15.1-r0",
+    "zlib-1.3.2-r0",
+    "musl-1.2.5-r4",
+    "libstdc++-13.2.1_git20240309-r1",
+    "libgcc-13.2.1_git20240309-r1",
+    "libssl3-3.3.7-r0",
+    "libcrypto3-3.3.7-r0",
+    "nghttp2-libs-1.62.1-r0",
+    "icu-libs-74.2-r1",
+    "c-ares-1.33.1-r0",
+    "brotli-libs-1.1.0-r2",
+    "libbase64-0.5.2-r0",
+    "ada-libs-2.7.8-r0",
+    "ca-certificates-20261020-r0",
+    "npm-10.9.1-r0",
+    "icu-data-en-74.2-r1"
+  ],
+  "members": [
+    {
+      "name": "nodejs",
+      "codec": "xz",
+      "stored": 11037900,
+      "raw": 43489280
+    },
+    {
+      "name": "zlib",
+      "codec": "xz",
+      "stored": 48108,
+      "raw": 112640
+    },
+    {
+      "name": "musl",
+      "codec": "xz",
+      "stored": 354544,
+      "raw": 665600
+    },
+    {
+      "name": "libstdc++",
+      "codec": "xz",
+      "stored": 698576,
+      "raw": 2713600
+    },
+    {
+      "name": "libgcc",
+      "codec": "xz",
+      "stored": 53608,
+      "raw": 153600
+    },
+    {
+      "name": "libssl3",
+      "codec": "xz",
+      "stored": 294472,
+      "raw": 819200
+    },
+    {
+      "name": "libcrypto3",
+      "codec": "xz",
+      "stored": 1440240,
+      "raw": 4741120
+    },
+    {
+      "name": "nghttp2-libs",
+      "codec": "xz",
+      "stored": 51212,
+      "raw": 153600
+    },
+    {
+      "name": "icu-libs",
+      "codec": "xz",
+      "stored": 1455072,
+      "raw": 4515840
+    },
+    {
+      "name": "c-ares",
+      "codec": "xz",
+      "stored": 65552,
+      "raw": 174080
+    },
+    {
+      "name": "brotli-libs",
+      "codec": "xz",
+      "stored": 315864,
+      "raw": 952320
+    },
+    {
+      "name": "libbase64",
+      "codec": "xz",
+      "stored": 15256,
+      "raw": 92160
+    },
+    {
+      "name": "ada-libs",
+      "codec": "xz",
+      "stored": 104476,
+      "raw": 491520
+    },
+    {
+      "name": "ca-certificates",
+      "codec": "xz",
+      "stored": 121308,
+      "raw": 460800
+    },
+    {
+      "name": "npm",
+      "codec": "xz",
+      "stored": 1422720,
+      "raw": 11816960
+    },
+    {
+      "name": "icu-data-en",
+      "codec": "xz",
+      "stored": 632608,
+      "raw": 2816000
+    }
+  ],
+  "box": {
+    "mask": [
+      "FILES_HOME",
+      "EXEC",
+      "JIT",
+      "TTY"
+    ],
+    "mask_bits": "0x1c8",
+    "program": "/usr/bin/node",
+    "program_blake3": "50d451403ddb25d8f96b0503f19491311f8ce3af5760dca297795a72b62170d9"
+  }
+}

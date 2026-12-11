@@ -35,7 +35,13 @@ class ImageIndex(unittest.TestCase):
     def test_every_committed_entry_makes_an_operator_listing_left_to_the_seal_to_sign(self):
         listed = entries(IMAGES, KEY, 1000, ROOT)
         ids = sorted(e["listing_id"] for e in listed)
-        self.assertEqual(ids, ["linux.nonos-image-libreoffice", "linux.nonos-image-telegram-desktop"])
+        self.assertEqual(ids, [
+            "linux.nonos-image-gcc",
+            "linux.nonos-image-libreoffice",
+            "linux.nonos-image-nodejs",
+            "linux.nonos-image-python3",
+            "linux.nonos-image-telegram-desktop",
+        ])
         for e in listed:
             self.assertEqual(e["publisher_pubkey"], KEY)
             self.assertEqual(e["releases"][0]["publisher_signature"], "", "the seal's sign-releases signs it")
@@ -44,7 +50,7 @@ class ImageIndex(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             cat = Path(d) / "catalogue.json"
             cat.write_text(json.dumps({"schema_version": 4, "entries": []}))
-            self.assertEqual(add(cat, IMAGES, KEY, 1000, ROOT), 2)
+            self.assertEqual(add(cat, IMAGES, KEY, 1000, ROOT), 5)
             with self.assertRaises(ValueError):
                 add(cat, IMAGES, KEY, 1000, ROOT)
 

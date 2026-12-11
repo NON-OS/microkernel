@@ -1,0 +1,155 @@
+{
+  "format": "nonos.app-image-entry.v1",
+  "listing_id": "linux.nonos-image-gcc",
+  "name": "gcc",
+  "version": "13.2.1_git20240309-r1",
+  "release_id": "nonos-image-gcc@13.2.1_git20240309-r1",
+  "measurement": "72f4a5e03ed9f114f86d16bc82f4d350dffe1588d33d5886220efaa89e1b896b",
+  "package_hash": "72f4a5e03ed9f114f86d16bc82f4d350dffe1588d33d5886220efaa89e1b896b",
+  "package_url": "http://mirror.nonos.software:80/linux/72f4a5e03ed9f114f86d16bc82f4d350dffe1588d33d5886220efaa89e1b896b.chunks",
+  "image_url": "http://mirror.nonos.software:80/linux/72f4a5e03ed9f114f86d16bc82f4d350dffe1588d33d5886220efaa89e1b896b.image",
+  "image_size": 38904643,
+  "list_size": 352,
+  "chunk": 4194304,
+  "publisher_signature": "",
+  "packages": [
+    "gcc-13.2.1_git20240309-r1",
+    "zlib-1.3.2-r0",
+    "musl-1.2.5-r4",
+    "libstdc++-13.2.1_git20240309-r1",
+    "libgcc-13.2.1_git20240309-r1",
+    "mpfr4-4.2.1-r0",
+    "gmp-6.3.0-r1",
+    "mpc1-1.3.1-r1",
+    "isl25-0.25-r2",
+    "libgomp-13.2.1_git20240309-r1",
+    "libatomic-13.2.1_git20240309-r1",
+    "binutils-2.42-r1",
+    "zstd-libs-1.5.6-r0",
+    "jansson-2.14-r4",
+    "g++-13.2.1_git20240309-r1",
+    "libstdc++-dev-13.2.1_git20240309-r1",
+    "musl-dev-1.2.5-r4",
+    "make-4.4.1-r2"
+  ],
+  "members": [
+    {
+      "name": "gcc",
+      "codec": "xz",
+      "stored": 18500888,
+      "raw": 128645120
+    },
+    {
+      "name": "zlib",
+      "codec": "xz",
+      "stored": 48108,
+      "raw": 112640
+    },
+    {
+      "name": "musl",
+      "codec": "xz",
+      "stored": 354544,
+      "raw": 665600
+    },
+    {
+      "name": "libstdc++",
+      "codec": "xz",
+      "stored": 698576,
+      "raw": 2713600
+    },
+    {
+      "name": "libgcc",
+      "codec": "xz",
+      "stored": 53608,
+      "raw": 153600
+    },
+    {
+      "name": "mpfr4",
+      "codec": "xz",
+      "stored": 255800,
+      "raw": 675840
+    },
+    {
+      "name": "gmp",
+      "codec": "xz",
+      "stored": 190568,
+      "raw": 440320
+    },
+    {
+      "name": "mpc1",
+      "codec": "xz",
+      "stored": 40764,
+      "raw": 133120
+    },
+    {
+      "name": "isl25",
+      "codec": "xz",
+      "stored": 653864,
+      "raw": 2129920
+    },
+    {
+      "name": "libgomp",
+      "codec": "xz",
+      "stored": 119928,
+      "raw": 327680
+    },
+    {
+      "name": "libatomic",
+      "codec": "xz",
+      "stored": 7356,
+      "raw": 40960
+    },
+    {
+      "name": "binutils",
+      "codec": "xz",
+      "stored": 2054244,
+      "raw": 9728000
+    },
+    {
+      "name": "zstd-libs",
+      "codec": "xz",
+      "stored": 307440,
+      "raw": 727040
+    },
+    {
+      "name": "jansson",
+      "codec": "xz",
+      "stored": 20420,
+      "raw": 61440
+    },
+    {
+      "name": "g++",
+      "codec": "xz",
+      "stored": 10719816,
+      "raw": 38246400
+    },
+    {
+      "name": "libstdc++-dev",
+      "codec": "xz",
+      "stored": 2235356,
+      "raw": 22128640
+    },
+    {
+      "name": "musl-dev",
+      "codec": "xz",
+      "stored": 2640212,
+      "raw": 10383360
+    },
+    {
+      "name": "make",
+      "codec": "xz",
+      "stored": 1824,
+      "raw": 11776
+    }
+  ],
+  "box": {
+    "mask": [
+      "FILES_HOME",
+      "EXEC",
+      "TTY"
+    ],
+    "mask_bits": "0x148",
+    "program": "/usr/bin/gcc",
+    "program_blake3": "a1d0c896c94f4f1b7b251a7b1a243ea50d33db69d56613eef777772fe0b544c5"
+  }
+}

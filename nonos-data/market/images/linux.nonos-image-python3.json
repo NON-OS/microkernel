@@ -1,0 +1,232 @@
+{
+  "format": "nonos.app-image-entry.v1",
+  "listing_id": "linux.nonos-image-python3",
+  "name": "python3",
+  "version": "3.12.13-r0",
+  "release_id": "nonos-image-python3@3.12.13-r0",
+  "measurement": "031dcec1eb74a1ca93d04579081aaffd3e140a0b62204df62fc937e40526f214",
+  "package_hash": "031dcec1eb74a1ca93d04579081aaffd3e140a0b62204df62fc937e40526f214",
+  "package_url": "http://mirror.nonos.software:80/linux/031dcec1eb74a1ca93d04579081aaffd3e140a0b62204df62fc937e40526f214.chunks",
+  "image_url": "http://mirror.nonos.software:80/linux/031dcec1eb74a1ca93d04579081aaffd3e140a0b62204df62fc937e40526f214.image",
+  "image_size": 18175691,
+  "list_size": 192,
+  "chunk": 4194304,
+  "publisher_signature": "",
+  "packages": [
+    "python3-3.12.13-r0",
+    "zlib-1.3.2-r0",
+    "musl-1.2.5-r4",
+    "libssl3-3.3.7-r0",
+    "libcrypto3-3.3.7-r0",
+    "sqlite-libs-3.45.3-r3",
+    "readline-8.2.10-r0",
+    "libncursesw-6.4_p20240420-r2",
+    "ncurses-terminfo-base-6.4_p20240420-r2",
+    "libpanelw-6.4_p20240420-r2",
+    "mpdecimal-4.0.0-r0",
+    "libstdc++-13.2.1_git20240309-r1",
+    "libgcc-13.2.1_git20240309-r1",
+    "xz-libs-5.8.3-r0",
+    "gdbm-1.23-r1",
+    "libffi-3.4.6-r0",
+    "libexpat-2.8.1-r0",
+    "libbz2-1.0.8-r6",
+    "py3-pip-24.0-r2",
+    "py3-setuptools-70.3.0-r0",
+    "py3-packaging-24.0-r1",
+    "py3-parsing-3.1.2-r1",
+    "python3-pyc-3.12.13-r0",
+    "pyc-3.12.13-r0",
+    "python3-pycache-pyc0-3.12.13-r0",
+    "py3-packaging-pyc-24.0-r1",
+    "py3-parsing-pyc-3.1.2-r1",
+    "py3-setuptools-pyc-70.3.0-r0",
+    "py3-pip-pyc-24.0-r2"
+  ],
+  "members": [
+    {
+      "name": "python3",
+      "codec": "xz",
+      "stored": 6374392,
+      "raw": 24966144
+    },
+    {
+      "name": "zlib",
+      "codec": "xz",
+      "stored": 48108,
+      "raw": 112640
+    },
+    {
+      "name": "musl",
+      "codec": "xz",
+      "stored": 354544,
+      "raw": 665600
+    },
+    {
+      "name": "libssl3",
+      "codec": "xz",
+      "stored": 294472,
+      "raw": 819200
+    },
+    {
+      "name": "libcrypto3",
+      "codec": "xz",
+      "stored": 1440240,
+      "raw": 4741120
+    },
+    {
+      "name": "sqlite-libs",
+      "codec": "xz",
+      "stored": 658192,
+      "raw": 1464320
+    },
+    {
+      "name": "readline",
+      "codec": "xz",
+      "stored": 101624,
+      "raw": 307200
+    },
+    {
+      "name": "libncursesw",
+      "codec": "xz",
+      "stored": 129128,
+      "raw": 348160
+    },
+    {
+      "name": "ncurses-terminfo-base",
+      "codec": "xz",
+      "stored": 15256,
+      "raw": 194560
+    },
+    {
+      "name": "libpanelw",
+      "codec": "xz",
+      "stored": 3852,
+      "raw": 30720
+    },
+    {
+      "name": "mpdecimal",
+      "codec": "xz",
+      "stored": 61084,
+      "raw": 204800
+    },
+    {
+      "name": "libstdc++",
+      "codec": "xz",
+      "stored": 698576,
+      "raw": 2713600
+    },
+    {
+      "name": "libgcc",
+      "codec": "xz",
+      "stored": 53608,
+      "raw": 153600
+    },
+    {
+      "name": "xz-libs",
+      "codec": "xz",
+      "stored": 102696,
+      "raw": 235520
+    },
+    {
+      "name": "gdbm",
+      "codec": "xz",
+      "stored": 24944,
+      "raw": 81920
+    },
+    {
+      "name": "libffi",
+      "codec": "xz",
+      "stored": 14740,
+      "raw": 51200
+    },
+    {
+      "name": "libexpat",
+      "codec": "xz",
+      "stored": 50780,
+      "raw": 153600
+    },
+    {
+      "name": "libbz2",
+      "codec": "xz",
+      "stored": 28100,
+      "raw": 81920
+    },
+    {
+      "name": "py3-pip",
+      "codec": "xz",
+      "stored": 1326220,
+      "raw": 8181760
+    },
+    {
+      "name": "py3-setuptools",
+      "codec": "xz",
+      "stored": 465820,
+      "raw": 3665920
+    },
+    {
+      "name": "py3-packaging",
+      "codec": "xz",
+      "stored": 42940,
+      "raw": 225280
+    },
+    {
+      "name": "py3-parsing",
+      "codec": "xz",
+      "stored": 81808,
+      "raw": 440320
+    },
+    {
+      "name": "python3-pyc",
+      "codec": "xz",
+      "stored": 308,
+      "raw": 10240
+    },
+    {
+      "name": "pyc",
+      "codec": "xz",
+      "stored": 308,
+      "raw": 10240
+    },
+    {
+      "name": "python3-pycache-pyc0",
+      "codec": "xz",
+      "stored": 2943244,
+      "raw": 12001280
+    },
+    {
+      "name": "py3-packaging-pyc",
+      "codec": "xz",
+      "stored": 61612,
+      "raw": 215040
+    },
+    {
+      "name": "py3-parsing-pyc",
+      "codec": "xz",
+      "stored": 148772,
+      "raw": 501760
+    },
+    {
+      "name": "py3-setuptools-pyc",
+      "codec": "xz",
+      "stored": 852072,
+      "raw": 4065280
+    },
+    {
+      "name": "py3-pip-pyc",
+      "codec": "xz",
+      "stored": 1796044,
+      "raw": 7833600
+    }
+  ],
+  "box": {
+    "mask": [
+      "FILES_HOME",
+      "EXEC",
+      "TTY"
+    ],
+    "mask_bits": "0x148",
+    "program": "/usr/bin/python3.12",
+    "program_blake3": "7e2dd4b8612f475576705d691ee8121f9e0353b3b9cb3fb384c8ac2da02389af"
+  }
+}
