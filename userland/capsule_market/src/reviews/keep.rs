@@ -102,6 +102,7 @@ pub fn restore<P: Pool>(pool: &mut P, f: &File) -> bool {
             NotPut::Refused(r) => r.said().as_bytes(),
             NotPut::Held => b"another review of its key and app is kept",
             NotPut::Unlisted => b"its app is not listed",
+            NotPut::Foreign => b"it was not written by the review key of this machine",
         };
         say(&[b"[MARKET] one of ", f.what, b" was refused: ", said, b"\n"].concat());
     }

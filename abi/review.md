@@ -165,6 +165,10 @@ shown.
   reader asks. A review the disk does not take is not kept: the answer
   is `EIO` (-5), and nothing is written before the kept reviews are read
   back (`ESTALE`).
+- A review kept as written here must be signed by the review key of this
+  machine and name a receipt made with its receipt key; a review planted
+  in `reviews.mine.nrvs` is refused when the file is read, so it is never
+  shared as written here.
 - A kept key file that is not 32 bytes is set aside to `review.key.bad`
   before a new key is made, never written over; a new key that did not
   reach the disk is taken back, so no review is signed by a key the next

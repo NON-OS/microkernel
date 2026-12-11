@@ -40,8 +40,17 @@ pub enum NotWritten {
 }
 
 pub fn receipt(seed: &[u8; 32], listing: &[u8], package: &[u8; 32]) -> [u8; 32] {
-    let key = blake3::derive_key(RECEIPT_KEY_CONTEXT, seed);
-    let mut h = blake3::Hasher::new_keyed(&key);
+    receipt_by(&receipt_key(seed), listing, package)
+}
+
+/// The secret the receipts of this machine are keyed by.
+pub fn receipt_key(seed: &[u8; 32]) -> [u8; 32] {
+    blake3::derive_key(RECEIPT_KEY_CONTEXT, seed)
+}
+
+/// The receipt for `listing` and `package` under a receipt key.
+pub fn receipt_by(key: &[u8; 32], listing: &[u8], package: &[u8; 32]) -> [u8; 32] {
+    let mut h = blake3::Hasher::new_keyed(key);
     h.update(RECEIPT_CONTEXT.as_bytes());
     h.update(&(listing.len() as u64).to_le_bytes());
     h.update(listing);

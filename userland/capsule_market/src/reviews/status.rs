@@ -36,5 +36,6 @@ pub fn status(put: Result<(), NotPut>) -> i32 {
         Err(NotPut::Refused(_)) => E_INVAL,
         Err(NotPut::Unlisted) => E_NODATA,
         Err(NotPut::Held) => E_EXIST,
+        Err(NotPut::Foreign) => E_PERM,
     }
 }
