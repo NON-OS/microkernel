@@ -24,6 +24,7 @@ use nonos_settle_proto::Gas;
 use super::ask::Contracts;
 use super::words::first_u128;
 use super::work::Work;
+use crate::buy::buy_plan;
 use crate::error::MeterError;
 use crate::open::{open_plan, TxRequest};
 use crate::settle::{claim_plan, close_plan, topup_plan};
@@ -42,6 +43,10 @@ pub(super) fn txs(
         Work::Open(o) => {
             let p = open_plan(o, &c.nox, &c.settlement, g)?;
             Vec::from([p.approve, p.open])
+        }
+        Work::Buy(b) => {
+            let p = buy_plan(b, &c.nox, &c.settlement, g)?;
+            Vec::from([p.approve, p.buy])
         }
         Work::TopUp(t) => Vec::from(topup_plan(s, t, (&c.nox, &c.settlement), g, now)?),
         Work::Close(cl) => {

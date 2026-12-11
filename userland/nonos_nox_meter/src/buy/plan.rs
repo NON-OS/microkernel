@@ -22,20 +22,12 @@
 use alloc::vec::Vec;
 
 use nonos_nox_config::{APPROVE_GAS, BUY_GAS};
+use nonos_payment_proto::BuyStart;
 use nonos_settle_proto::Gas;
 
 use crate::error::MeterError;
 use crate::fees::{covers, fees_ok};
 use crate::open::{approve_data, TxRequest};
-
-/// What the store asked to buy: a PAID listing at its listed price, which
-/// the contract refuses to exceed.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub struct BuyStart {
-    pub chain_id: u64,
-    pub listing_id: [u8; 32],
-    pub price: u128,
-}
 
 pub struct BuyPlan {
     pub approve: TxRequest,

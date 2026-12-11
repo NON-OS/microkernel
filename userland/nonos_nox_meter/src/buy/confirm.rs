@@ -16,9 +16,9 @@
 //! The CONFIRM of the buy: settle PURCHASED for the buy transaction, kept only
 //! when it is the purchase this meter asked for, paid and not held.
 
+use nonos_payment_proto::BuyStart;
 use nonos_settle_proto::Purchased;
 
-use super::plan::BuyStart;
 use crate::error::MeterError;
 
 /// A paid install the chain recorded for this meter.

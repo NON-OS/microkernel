@@ -23,6 +23,7 @@ mod channel_tx;
 mod fixture;
 mod flow;
 mod flow_claim;
+mod flow_buy;
 mod flow_open;
 mod plan;
 mod ret;

@@ -18,7 +18,7 @@
 //! first is in reads.rs.
 
 use nonos_nox_config::Contract;
-use nonos_payment_proto::{Close, OpenStart, TopUp};
+use nonos_payment_proto::{BuyStart, Close, OpenStart, TopUp};
 
 use crate::escrow::OfferWork;
 use crate::orders::Order;
@@ -26,6 +26,8 @@ use crate::orders::Order;
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Work {
     Open(OpenStart),
+    /// BUY: a paid install on NoxWorkSettlement.
+    Buy(BuyStart),
     TopUp(TopUp),
     Close(Close),
     /// The NOX the Shield pool credited `meter` (v1.4.17).
@@ -48,6 +50,7 @@ impl Work {
     pub fn chain_id(&self) -> u64 {
         match self {
             Work::Open(s) => s.chain_id,
+            Work::Buy(b) => b.chain_id,
             Work::TopUp(t) => t.chain_id,
             Work::Close(c) => c.chain_id,
             Work::Claim { chain_id, .. } => *chain_id,
@@ -59,7 +62,9 @@ impl Work {
     /// The config contracts the job needs deployed on its chain.
     pub fn needs(&self) -> &'static [Contract] {
         match self {
-            Work::Open(_) | Work::TopUp(_) => &[Contract::NoxToken, Contract::Settlement],
+            Work::Open(_) | Work::Buy(_) | Work::TopUp(_) => {
+                &[Contract::NoxToken, Contract::Settlement]
+            }
             Work::Close(_) => &[Contract::Settlement],
             Work::Claim { .. } => &[Contract::ShieldPool],
             Work::OrderNew(_) => &[Contract::NoxToken, Contract::Escrow],

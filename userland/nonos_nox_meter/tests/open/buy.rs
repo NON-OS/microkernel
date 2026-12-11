@@ -19,8 +19,9 @@
 //! only when it is this meter purchase of this listing, paid outright.
 
 use super::host::keccak;
-use nonos_nox_meter::buy::{bought, buy_plan, BuyStart};
+use nonos_nox_meter::buy::{bought, buy_plan};
 use nonos_nox_meter::MeterError;
+use nonos_payment_proto::BuyStart;
 use nonos_settle_proto::{Gas, Purchased};
 
 const NOX: [u8; 20] = [0x0a; 20];

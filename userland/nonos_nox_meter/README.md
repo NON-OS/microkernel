@@ -38,7 +38,8 @@ meter, the plan) links it.
   `buy` at the next two nonces of the meter, under the same fee and gas caps as
   OPEN, with the calldata of the buy taken from `nonos_nox_work`. `bought` keeps
   settle PURCHASED only when it is this meter purchase of the listing
-  at the asked price, paid outright rather than held in escrow.
+  at the asked price, paid outright rather than held in escrow. BUY
+  (op 22) is a wallet op; its START runs as `flow::Work::Buy`.
 - `settle`: DRAIN SIGN `settle_plan`, the settle() calldata, and the
   TOPUP and CLOSE plans. Another settle() is signed only for a newer voucher
   than the last one carried, at the nonce of that one, or, once the account

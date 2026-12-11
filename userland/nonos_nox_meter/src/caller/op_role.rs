@@ -18,6 +18,7 @@
 //! the body is: the dispatch of the capsule asks here, then `Role::admits`. Op 7
 //! (NXL1) is not in v1; it and any op not listed are None, EINVAL.
 
+use nonos_payment_proto::OP_BUY;
 use nonos_payment_proto::{OP_ACCOUNT, OP_DRAIN, OP_FUNDED, OP_HEALTHCHECK, OP_LIST_TOKENS};
 use nonos_payment_proto::{OP_CLAIM, OP_CLOSE, OP_JOB, OP_OPEN, OP_PAY, OP_SET_BUDGET, OP_TOPUP};
 use nonos_payment_proto::{OP_LISTING_CAP, OP_ORDER_PLAINTEXT, OP_ORDER_REFUND, OP_ORDER_STATUS};
@@ -33,6 +34,7 @@ pub fn op_role(op: u16, body: &[u8]) -> Option<Role> {
         OP_PAY | OP_ORDER_STATUS | OP_JOB => Role::Payer,
         OP_DRAIN => Role::Settle,
         OP_ACCOUNT | OP_SET_BUDGET | OP_OPEN | OP_TOPUP | OP_CLOSE | OP_CLAIM => Role::Wallet,
+        OP_BUY => Role::Wallet,
         OP_ORDER_NEW | OP_ORDER_REFUND | OP_ORDER_OFFER | OP_LISTING_CAP => Role::Wallet,
         OP_ORDER_DELIVERED => Role::Deliverer,
         OP_ORDER_PLAINTEXT => Role::Install,

@@ -17,4 +17,4 @@ mod confirm;
 mod plan;
 
 pub use confirm::{bought, Bought};
-pub use plan::{buy_plan, BuyPlan, BuyStart};
+pub use plan::{buy_plan, BuyPlan};

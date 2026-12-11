@@ -31,7 +31,7 @@ fn registry(name: &[u8]) -> Option<u32> {
 #[test]
 fn each_op_has_the_role_plan_21_gives_it() {
     use Role::*;
-    let wallet: &[u16] = &[5, 6, 8, 11, 12, 13, 14, 16, 17, 20];
+    let wallet: &[u16] = &[5, 6, 8, 11, 12, 13, 14, 16, 17, 20, 22];
     let roles = [(Anyone, &[1, 4][..]), (Payer, &[2, 9, 15]), (Settle, &[3]), (Wallet, wallet)];
     // 19 with the body [0] is the POST of the store; 21 is its FUNDED.
     let roles =

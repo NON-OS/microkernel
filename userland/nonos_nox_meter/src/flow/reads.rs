@@ -35,7 +35,7 @@ impl Work {
         let nox = word(&NOX_ASSET.to_be_bytes());
         let mut out = Vec::new();
         match self {
-            Work::Open(_) | Work::TopUp(_) | Work::Offer(_) | Work::Deliver(_) => {}
+            Work::Open(_) | Work::Buy(_) | Work::TopUp(_) | Work::Offer(_) | Work::Deliver(_) => {}
             Work::Close(_) => out.push((16, Vec::new())),
             Work::Claim { meter, .. } => out.push((60, Vec::from([nox, word(meter)]))),
             Work::OrderNew(o) => {
