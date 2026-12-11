@@ -12,7 +12,7 @@ userland/nonos_eventlog (abi/event_log.md §1): the same files the City reads
 every log with, mounted by path into verification/extraction/nevl.
 -/
 
-import NonosExtraction.Nevl
+import NonosExtraction.NevlCursor
 
 open Aeneas Aeneas.Std Result
 open nonos_nevl
@@ -40,45 +40,6 @@ theorem a_log_shorter_than_its_header_is_truncated (input : Slice Std.U8)
   have : ¬ (32 ≤ input.val.length) := by
     have := h; simp only [Slice.length] at this; omega
   simp [this]
-
-/-! ### The cursor reads what it is asked for -/
-
-/-- With `n` bytes left, the cursor `take n` hands back exactly the next
-    `n` bytes and moves on by `n`. -/
-theorem take_enough (c : bytes.Cursor) (n : Std.Usize)
-    (h : c.«at».val + n.val ≤ c.bytes.length) :
-    ∃ (e : Std.Usize) (s : Slice Std.U8), e.val = c.«at».val + n.val ∧
-      s.val = c.bytes.val.slice c.«at».val e.val ∧
-      bytes.Cursor.take c n = ok (core.result.Result.Ok s, { c with «at» := e }) := by
-  have spec := core.num.checked_add_UScalar_bv_spec c.«at» n
-  unfold bytes.Cursor.take
-  cases hco : core.num.checked_add_UScalar c.«at» n with
-  | none =>
-    simp only [hco] at spec
-    have : c.bytes.length ≤ UScalar.max UScalarTy.Usize := by scalar_tac
-    omega
-  | some z =>
-    simp only [hco] at spec
-    have hz : c.«at».val ≤ z.val := by scalar_tac
-    have hz' : z.val ≤ c.bytes.val.length := by have := c.bytes.length; simp only [Slice.length] at h; omega
-    refine ⟨z, ⟨c.bytes.val.slice c.«at».val z.val, by scalar_tac⟩, spec.2.1, rfl, ?_⟩
-    simp [lift, Usize.checked_add, hco, core.slice.Slice.get,
-      core.slice.index.SliceIndexRangeUsizeSlice.get, hz, hz']
-
-/-- With `N` bytes left, the cursor `array N` reads exactly the next `N`
-    bytes, in order, and moves on by `N`. -/
-theorem array_enough (N : Std.Usize) (c : bytes.Cursor)
-    (h : c.«at».val + N.val ≤ c.bytes.length) :
-    ∃ (e : Std.Usize) (a : Std.Array Std.U8 N), e.val = c.«at».val + N.val ∧
-      a.val = c.bytes.val.slice c.«at».val e.val ∧
-      bytes.Cursor.array N c = ok (core.result.Result.Ok a, { c with «at» := e }) := by
-  obtain ⟨e, s, he, hs, ht⟩ := take_enough c N h
-  have hlen : s.val.length = N.val := by
-    rw [hs]; simp only [Slice.length] at h; rw [List.slice_length]; omega
-  refine ⟨e, ⟨s.val, by simp [hlen]⟩, he, hs, ?_⟩
-  unfold bytes.Cursor.array
-  simp [ht, lift, Array.to_slice_mut, Array.repeat, Array.to_slice, core.slice.Slice.copy_from_slice,
-    core.result.Result.Insts.CoreOpsTry.branch, Array.from_slice, Slice.len, hlen]
 
 /-! ### A log that does not start with NEVL is refused as bad magic -/
 
@@ -186,14 +147,73 @@ theorem a_log_whose_header_is_not_32_bytes_is_bad_header_len (b4 b5 b6 b7 : Std.
     ha2v, lift, header.VERSION, hv, harr3, ha3v]
   intro hx; exact absurd hx hn
 
+set_option maxRecDepth 100000 in
+/-! ### A well-formed header is read back exactly -/
+
+/-- A log that starts with `NEVL`, version 1 and header length 32, then 16
+    bytes of log id and 8 bytes of start time, decodes to exactly that id and
+    that time, whatever follows the header. -/
+theorem a_well_formed_header_reads_back (id st rest : List Std.U8) (hid : id.length = 16) (hst : st.length = 8)
+    (hl : ([78#u8, 69#u8, 86#u8, 76#u8, 1#u8, 0#u8, 32#u8, 0#u8] ++ id ++ st ++ rest).length ≤ Usize.max) :
+    header_decode ⟨[78#u8, 69#u8, 86#u8, 76#u8, 1#u8, 0#u8, 32#u8, 0#u8] ++ id ++ st ++ rest, hl⟩ =
+      ok (core.result.Result.Ok
+        { log_id := ⟨id, by simp [hid]⟩,
+          start_ms := core.num.U64.from_le_bytes ⟨st, by simp [hst]⟩ }) := by
+  let L := [78#u8, 69#u8, 86#u8, 76#u8, 1#u8, 0#u8, 32#u8, 0#u8] ++ id ++ st ++ rest
+  let head : Slice Std.U8 := ⟨L.slice 0 (32#usize : Std.Usize).val, by
+    simp [L]; scalar_tac⟩
+  have hhead : head.val = [78#u8, 69#u8, 86#u8, 76#u8, 1#u8, 0#u8, 32#u8, 0#u8] ++ id ++ st := by
+    simp [head, L, List.slice]
+    have h24 : 24 = id.length + st.length := by omega
+    rw [h24, List.take_length_add_append, List.take_append_of_le_length (by omega), List.take_length]
+  have hlen : head.val.length = 32 := by rw [hhead]; simp [hid, hst]
+  obtain ⟨e1, a1, he1, ha1, harr1⟩ := array_enough 4#usize { bytes := head, «at» := 0#usize }
+    (by simp [Slice.length, hlen])
+  obtain ⟨e2, a2, he2, ha2, harr2⟩ := array_enough 2#usize { bytes := head, «at» := e1 }
+    (by simp [Slice.length, hlen] at he1 ⊢; omega)
+  obtain ⟨e3, a3, he3, ha3, harr3⟩ := array_enough 2#usize { bytes := head, «at» := e2 }
+    (by simp [Slice.length, hlen] at he1 he2 ⊢; omega)
+  obtain ⟨e4, a4, he4, ha4, harr4⟩ := array_enough 16#usize { bytes := head, «at» := e3 }
+    (by simp [Slice.length, hlen] at he1 he2 he3 ⊢; omega)
+  obtain ⟨e5, a5, he5, ha5, harr5⟩ := array_enough 8#usize { bytes := head, «at» := e4 }
+    (by simp [Slice.length, hlen] at he1 he2 he3 he4 ⊢; omega)
+  simp only at he1 he2 he3 he4 he5 ha1 ha2 ha3 ha4 ha5
+  have v1 : a1.val = [78#u8, 69#u8, 86#u8, 76#u8] := by rw [ha1, he1, hhead]; simp [List.slice]
+  have v2 : a2 = ⟨[1#u8, 0#u8], rfl⟩ := by
+    apply Subtype.ext; rw [ha2, he2, he1, hhead]; simp [List.slice]
+  have v3 : a3 = ⟨[32#u8, 0#u8], rfl⟩ := by
+    apply Subtype.ext; rw [ha3, he3, he2, he1, hhead]; simp [List.slice]
+  have v4 : a4 = ⟨id, by simp [hid]⟩ := by
+    apply Subtype.ext; rw [ha4, he4, he3, he2, he1, hhead]; simp [List.slice, hid]
+  have v5 : a5 = ⟨st, by simp [hst]⟩ := by
+    apply Subtype.ext; rw [ha5, he5, he4, he3, he2, he1, hhead]; simp [List.slice, hid, hst]
+  have e5v : e5.val = 32 := by rw [he5, he4, he3, he2, he1]; simp
+  have ver : core.num.U16.from_le_bytes ⟨[1#u8, 0#u8], rfl⟩ = 1#u16 := by decide
+  have hlv : (core.num.U16.from_le_bytes ⟨[32#u8, 0#u8], rfl⟩).val = 32 := by decide
+  have h32 : ((32#usize : Std.Usize).val) ≤
+      Slice.length (⟨[78#u8, 69#u8, 86#u8, 76#u8, 1#u8, 0#u8, 32#u8, 0#u8] ++ id ++ st ++ rest, hl⟩ : Slice Std.U8) := by
+    simp [Slice.length, hid, hst]; omega
+  unfold header_decode header.LogHeader.decode
+  simp only [core.slice.Slice.get, core.slice.index.SliceIndexRangeToUsizeSlice.get, header.HEADER_LEN,
+    bytes.Cursor.new]
+  simp only [h32, if_true, bind_tc_ok]
+  rw [harr1]
+  simp [core.result.Result.Insts.CoreOpsTry.branch, core.array.equality.PartialEqArray.ne,
+    core.array.equality.PartialEqArray.eq, header.MAGIC, Array.make, v1, bytes.Cursor.u16, bytes.Cursor.u64,
+    harr2, v2, harr3, v3, harr4, v4, harr5, v5, lift, header.VERSION, ver, hlv, bytes.Cursor.finish,
+    Slice.len, hlen]
+  have hfin : ∀ h, e5 = Usize.ofNatCore 32 h := fun h => by
+    apply UScalar.eq_of_val_eq; simp [e5v]
+  rw [hfin]; simp
+  cases System.Platform.numBits_eq <;> simp [UScalarTy.numBits, *]
+
 /-! ### Axiom profile -/
 
 #print axioms NonosExtraction.Nevl.the_header_decode_wrapper_is_its_method
 #print axioms NonosExtraction.Nevl.a_log_shorter_than_its_header_is_truncated
-#print axioms NonosExtraction.Nevl.take_enough
-#print axioms NonosExtraction.Nevl.array_enough
 #print axioms NonosExtraction.Nevl.a_log_not_starting_nevl_is_bad_magic
 #print axioms NonosExtraction.Nevl.a_log_of_another_version_is_bad_version
 #print axioms NonosExtraction.Nevl.a_log_whose_header_is_not_32_bytes_is_bad_header_len
+#print axioms NonosExtraction.Nevl.a_well_formed_header_reads_back
 
 end NonosExtraction.Nevl

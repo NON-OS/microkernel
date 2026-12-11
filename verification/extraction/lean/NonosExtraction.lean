@@ -48,4 +48,5 @@ import NonosExtraction.UefiRefinement
 import NonosExtraction.Vectors
 import NonosExtraction.VectorsRefinement
 import NonosExtraction.Nevl
+import NonosExtraction.NevlCursor
 import NonosExtraction.NevlRefinement
