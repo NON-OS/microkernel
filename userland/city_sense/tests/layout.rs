@@ -18,8 +18,6 @@
 //! the structures of kernel mounted whole, and a table written through them
 //! reads back field for field.
 
-#![allow(dead_code)]
-
 #[path = "../../../src/syscall/microkernel/procstat_entry.rs"]
 mod entry;
 #[path = "../../../src/syscall/microkernel/procstat_header.rs"]
@@ -85,4 +83,19 @@ fn a_short_or_old_table_is_not_read() {
         0,
         "a cut entry is not read"
     );
+}
+
+#[test]
+fn the_boot_words_flags_are_single_bits_that_never_overlap() {
+    let flags = [
+        header::BOOT_INSTALL_REQUESTED,
+        header::BOOT_PROFILE_HARDENED,
+        header::BOOT_PROFILE_SAFE,
+        header::BOOT_PROFILE_AIR_GAPPED,
+        header::BOOT_PROFILE_RECOVERY,
+        header::BOOT_DMA_UNCONFINED,
+        header::BOOT_GROUPS_SHARED,
+    ];
+    assert!(flags.iter().all(|f| f.count_ones() == 1));
+    assert_eq!(flags.iter().fold(0, |a, f| a | f).count_ones() as usize, flags.len());
 }

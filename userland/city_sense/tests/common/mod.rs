@@ -15,8 +15,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A process table as the kernel writes it, for the tests to read.
 
-#![allow(dead_code)]
-
 use city_sense::procstat::{ENTRY_LEN, HEADER_LEN, VERSION};
 
 /// A table as the kernel would write it: the header, then the entries.
