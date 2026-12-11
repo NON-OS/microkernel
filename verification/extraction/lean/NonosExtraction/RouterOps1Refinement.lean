@@ -13,7 +13,7 @@ The first part of the table of the microkernel router, on the extracted code of
 `dispatch_fn` sends a call to `microkernel_ops::handle` when
 `microkernel_ops::matches` holds, and that is `ops1::matches` or one of the
 other three parts. The theorem below says `ops1::matches` holds of exactly the
-49 numbers it lists, IPC, memory, process, time and attestation, and of
+50 numbers it lists, IPC, memory, process, time and attestation, and of
 no other syscall number, and never fails.
 -/
 

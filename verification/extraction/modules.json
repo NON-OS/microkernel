@@ -444,6 +444,7 @@
   "src/syscall/dispatch/crypto/machine_key_errno.rs",
   "src/syscall/dispatch/router/admin/policy_push/map_err.rs",
   "src/syscall/dispatch/router/microkernel_ops/ops1.rs",
+  "src/syscall/dispatch/router/microkernel_ops/ops2.rs",
   "src/syscall/dispatch/router/surface_handlers/cap.rs",
   "src/syscall/microkernel/acpi/owner_gate.rs",
   "src/syscall/microkernel/app_launch_rule.rs",
