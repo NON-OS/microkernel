@@ -21,13 +21,13 @@ use super::bus_key::Known;
 use crate::sys::device_name::device_name;
 use crate::sys::function_of::{function_of, Asker};
 use alloc::vec::Vec;
-use nonos_libc::{mk_device_list, DeviceRecord};
+use nonos_libc::{slice::broker::device_list, DeviceRecord};
 
 const MAX_DEVICES: usize = 256;
 
 pub fn known() -> Vec<Known> {
     let mut buf = alloc::vec![DeviceRecord::empty(); MAX_DEVICES];
-    let n = mk_device_list(0, buf.as_mut_ptr(), MAX_DEVICES as u64);
+    let n = device_list(0, &mut buf[..MAX_DEVICES as usize]);
     let count = if n > 0 { (n as usize).min(MAX_DEVICES) } else { 0 };
     let each = buf[..count].iter().map(|r| Known {
         device_id: r.device_id,

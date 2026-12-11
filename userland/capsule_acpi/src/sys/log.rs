@@ -8,7 +8,7 @@
 
 use super::line_frame::framed;
 use alloc::vec::Vec;
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 /// The kernel takes 256 bytes a call; a longer line is cut.
 const MAX: usize = 256;
@@ -59,6 +59,6 @@ impl Line {
 
     pub fn end(self) {
         let line = framed(self.0, MAX);
-        let _ = mk_debug(line.as_ptr(), line.len());
+        let _ = debug_line(&line);
     }
 }

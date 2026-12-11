@@ -17,13 +17,13 @@
 //! Who is asking: the pid that owns a service now, from the registry, and
 //! the process the thread of a pid belongs to, from the kernel.
 
-use nonos_libc::{mk_service_lookup, mk_syscall_raw};
+use nonos_libc::{slice::service::service_lookup_into, mk_syscall_raw};
 
 const THREAD_GROUP: i64 = u32::from_le_bytes(*b"MTGR") as i64;
 
 pub fn owner(name: &[u8]) -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(&name, Some(&mut port), Some(&mut pid));
     (rc >= 0 && pid != 0).then_some(pid)
 }
 

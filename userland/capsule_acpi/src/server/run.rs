@@ -23,7 +23,7 @@ use super::reply::answer;
 use super::sci::serve;
 use crate::boot::Acpi;
 use alloc::vec;
-use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply, recv_ready};
+use nonos_libc::{ipc_recv_from, ipc_reply, recv_ready};
 
 const SERVICE_PORT: u64 = 4530;
 const RECV_MS: u64 = 10;
@@ -32,10 +32,10 @@ pub fn run(mut acpi: Acpi) -> ! {
     let mut buf = vec![0u8; MAX];
     loop {
         let mut sender = 0u32;
-        let got = mk_ipc_recv_from(SERVICE_PORT, buf.as_mut_ptr(), buf.len(), RECV_MS, &mut sender);
+        let got = ipc_recv_from(SERVICE_PORT, &mut buf[..], RECV_MS, &mut sender, None);
         if recv_ready(got) && sender != 0 {
             let out = answer(&mut acpi, &buf[..got as usize], sender);
-            let _ = mk_ipc_reply(sender, out.as_ptr(), out.len());
+            let _ = ipc_reply(sender, &out);
         }
         serve(&mut acpi);
         crate::ec::retry(&mut acpi);

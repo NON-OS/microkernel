@@ -22,7 +22,7 @@ use crate::events_io::PortIo;
 use crate::sys::clock::now_ms;
 use crate::sys::log::Line;
 use nonos_aml::events::{SciReport, PWRBTN};
-use nonos_libc::{mk_irq_poll, IrqPollOut};
+use nonos_libc::{slice::into::irq_poll_into, IrqPollOut};
 
 pub fn said(r: &SciReport) {
     for (n, off) in &r.disabled {
@@ -54,7 +54,7 @@ pub fn rearm(acpi: &mut Acpi) {
 pub fn fired(acpi: &mut Acpi) -> bool {
     let Some(sci) = acpi.sci.as_mut() else { return false };
     let mut out = IrqPollOut { seq: 0, overflow: 0 };
-    if mk_irq_poll(sci.grant, &mut out) < 0 || out.seq == sci.seq {
+    if irq_poll_into(sci.grant, &mut out) < 0 || out.seq == sci.seq {
         return false;
     }
     sci.seq = out.seq;

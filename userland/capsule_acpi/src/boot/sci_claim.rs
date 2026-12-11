@@ -22,7 +22,7 @@ use crate::sys::acpi::ports;
 use crate::sys::log::Line;
 use nonos_aml::events::{Events, Fadt};
 use nonos_libc::{
-    mk_device_claim, mk_device_list, mk_irq_ack, mk_irq_bind, DeviceRecord, IrqBindOut,
+    mk_device_claim, slice::broker::device_list, mk_irq_ack, slice::into::irq_bind_into, DeviceRecord, IrqBindOut,
 };
 
 /// The SCI record of the kernel (src/hardware/broker/acpi/sci.rs).
@@ -32,7 +32,7 @@ const PNP0C08: u16 = 0x0C08;
 
 pub(super) fn claim_and_bind() -> Option<Sci> {
     let mut recs = [DeviceRecord::empty(); 16];
-    let n = mk_device_list(CLASS_OTHER, recs.as_mut_ptr(), recs.len() as u64).max(0) as usize;
+    let n = device_list(CLASS_OTHER, &mut recs[..]).max(0) as usize;
     let rec =
         recs[..n.min(recs.len())].iter().find(|r| r.vendor == PNP_VENDOR && r.device == PNP0C08)?;
     let epoch = mk_device_claim(rec.device_id);
@@ -40,7 +40,7 @@ pub(super) fn claim_and_bind() -> Option<Sci> {
         return None;
     }
     let mut out = IrqBindOut { grant_id: 0, vector: 0 };
-    if mk_irq_bind(rec.device_id, epoch as u64, rec.irq_line as u32, 0, 0, &mut out) < 0 {
+    if irq_bind_into(rec.device_id, epoch as u64, rec.irq_line as u32, 0, 0, &mut out) < 0 {
         return None;
     }
     // A bound line starts masked; the first ack opens it, as every driver does.
