@@ -28,6 +28,8 @@ use nonos_city::City;
 pub const FLOOR: i64 = 6;
 pub const MOST: i64 = 40;
 pub const RISE_MS: u64 = 4000;
+/// How long rooms stay lit after their file was last written.
+pub const WARM_MS: u64 = 600_000;
 
 /// How a building stands right now.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -38,6 +40,11 @@ pub struct State {
     pub failing: bool,
     /// Floors standing so far, while it rises.
     pub risen: i64,
+    /// How recently its file was written, 256 just now to 0 after WARM_MS:
+    /// the share of its rooms still lit warm from the work.
+    pub warm: u32,
+    /// The clock in quarter seconds, for the flicker of a failing tube.
+    pub tick: u32,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -91,6 +98,8 @@ pub fn spec(city: &City, id: usize, now: u64, styles: usize) -> Spec {
         busy: city.agents.iter().any(|a| a.building == Some(id) && !a.halted),
         failing: task.is_some_and(|t| t.failed > 0),
         risen: (floors * now.saturating_sub(b.born_ms).min(RISE_MS) as i64 / RISE_MS as i64).max(1),
+        warm: (256 - now.saturating_sub(b.edited_ms).min(WARM_MS) * 256 / WARM_MS) as u32,
+        tick: (now / 250) as u32,
     };
     Spec { id, seed, floors, half, tiers, style, age, state, sign: super::sign::letters(&b.path) }
 }

@@ -54,7 +54,10 @@ pub fn wall(s: &Spec, st: &Style, p: Spot) -> Texel {
     }
     let (floor, row) = (p.up / FLOOR, p.up % FLOOR);
     let grain = scramble(s.seed, p.across as u32, p.up as u32);
-    let mut base = mix(st.wall, VOID, (grain % 24) + 8);
+    // Each building value within the material of its style, so a street
+    // of one style is not one colour.
+    let own = mix(st.wall, MIST, s.seed % 70);
+    let mut base = mix(own, VOID, (grain % 24) + 8);
     if st.ribs > 0 && p.across % st.ribs == 0 {
         base = mix(base, MIST, 50);
     }
@@ -102,6 +105,11 @@ pub fn wall(s: &Spec, st: &Style, p: Spot) -> Texel {
         TESTED
     } else if s.state.failing && floor >= s.state.lit && cell.is_multiple_of(3) {
         ramp(RED).glow
+    } else if cell % 256 < s.state.warm * 3 / 5
+        && !(cell % 19 == 0 && (s.state.tick + cell) % 7 == 0)
+    {
+        // Rooms still lit from recent work, warm, some a little cooler.
+        mix(WORKED, INK, cell % 90)
     } else {
         // Dark glass holds a little of the sky, brightest at the top of the pane.
         let sky = mix(DUSK, STEEL, (2 + wh - row).max(0) as u32 * 70 + cell % 40);
