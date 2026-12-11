@@ -151,32 +151,32 @@ Why a download stopped, in the words of the Marketplace, is listed on the [Marke
 The code behind each section, at the commit in the footer.
 
 - Start a chat
-  - The `qwen` rules: `HELP` in `userland/capsule_terminal/src/command/builtin/qwen/help.rs:20-53`.
+  - The `qwen` rules: `HELP` in [`userland/capsule_terminal/src/command/builtin/qwen/help.rs:20-53`](../../userland/capsule_terminal/src/command/builtin/qwen/help.rs#L20-L53 "HELP").
   - The dock and Launchpad window: `open` in `userland/capsule_desktop_shell/src/apps_off/qwen.rs`.
-  - The default tier order: `resolve` in `userland/capsule_model_fetch/src/default_tier.rs:68-70`, the rule itself `resolve_in` in `userland/capsule_model_fetch/src/default_tier/rule.rs:23-46`.
+  - The default tier order: `resolve` in [`userland/capsule_model_fetch/src/default_tier.rs:68-70`](../../userland/capsule_model_fetch/src/default_tier.rs#L68-L70 "resolve"), the rule itself `resolve_in` in [`userland/capsule_model_fetch/src/default_tier/rule.rs:23-46`](../../userland/capsule_model_fetch/src/default_tier/rule.rs#L23-L46 "resolve_in").
 - How it runs, and why it is offline
   - The three `qwenchat` builds: `userland/linux_userland/Userland.mk`.
-  - The two Terminal slots and their capabilities: `TERMINAL` in `src/userspace/capsule_linux/terminal/roles.rs:25-42`.
+  - The two Terminal slots and their capabilities: `TERMINAL` in [`src/userspace/capsule_linux/terminal/roles.rs:25-42`](../../src/userspace/capsule_linux/terminal/roles.rs#L25-L42 "TERMINAL").
   - The window role `app.linux.run`: `src/userspace/capsule_linux/roles.rs`.
-  - No internet socket once a model is open: `refuse_inet` in `userland/capsule_linux/src/linux/net/offline.rs:37-39`.
-  - Console output kept off the serial log: `held` in `userland/capsule_linux/src/linux/file/models/held.rs:31-33`.
+  - No internet socket once a model is open: `refuse_inet` in [`userland/capsule_linux/src/linux/net/offline.rs:40-42`](../../userland/capsule_linux/src/linux/net/offline.rs#L40-L42 "refuse_inet").
+  - Console output kept off the serial log: `held` in [`userland/capsule_linux/src/linux/file/models/held.rs:34-36`](../../userland/capsule_linux/src/linux/file/models/held.rs#L34-L36 "held").
 - The tiers
-  - Name, length and SHA-256 pins: `Pinned` in `userland/capsule_linux/src/linux/file/models/pinned.rs:35-40`, with the pins in `userland/capsule_linux/src/linux/file/models/pinned_qwen25.rs`, `userland/capsule_linux/src/linux/file/models/pinned_qwen25_big.rs`, `userland/capsule_linux/src/linux/file/models/pinned_qwen3.rs`, `userland/capsule_linux/src/linux/file/models/pinned_qwen35.rs` and `userland/capsule_linux/src/linux/file/models/pinned_coder.rs`.
-  - The "To run" rule: `memory` in `userland/capsule_model_fetch/src/need.rs:37-42`, with the shape of each tier in `userland/capsule_model_fetch/src/need/shapes.rs`.
-  - The live-boot fit: `fits` in `userland/capsule_model_fetch/src/need.rs:76-81`.
+  - Name, length and SHA-256 pins: `Pinned` in [`userland/capsule_linux/src/linux/file/models/pinned.rs:39-44`](../../userland/capsule_linux/src/linux/file/models/pinned.rs#L39-L44 "Pinned"), with the pins in `userland/capsule_linux/src/linux/file/models/pinned_qwen25.rs`, `userland/capsule_linux/src/linux/file/models/pinned_qwen25_big.rs`, `userland/capsule_linux/src/linux/file/models/pinned_qwen3.rs`, `userland/capsule_linux/src/linux/file/models/pinned_qwen35.rs` and `userland/capsule_linux/src/linux/file/models/pinned_coder.rs`.
+  - The "To run" rule: `memory` in [`userland/capsule_model_fetch/src/need.rs:37-42`](../../userland/capsule_model_fetch/src/need.rs#L37-L42 "memory"), with the shape of each tier in `userland/capsule_model_fetch/src/need/shapes.rs`.
+  - The live-boot fit: `fits` in [`userland/capsule_model_fetch/src/need.rs:75-80`](../../userland/capsule_model_fetch/src/need.rs#L75-L80 "fits").
 - Install a model
   - The signed model catalogue and the mirror: `NONOS_MODEL_MIRROR` in `mk/22-models.mk`.
-  - Exit status 3: `NO_CATALOGUE` in `userland/capsule_model_fetch/src/exit.rs:35`, with its message in `userland/capsule_model_fetch/src/catalogue/embed.rs`.
-  - `qwen get --direct`: `DIRECT` in `userland/capsule_terminal/src/command/builtin/qwen/fetch_words.rs:29-36`.
+  - Exit status 3: `NO_CATALOGUE` in [`userland/capsule_model_fetch/src/exit.rs:35`](../../userland/capsule_model_fetch/src/exit.rs#L35 "NO_CATALOGUE"), with its message in `userland/capsule_model_fetch/src/catalogue/embed.rs`.
+  - `qwen get --direct`: `DIRECT` in [`userland/capsule_terminal/src/command/builtin/qwen/fetch_words.rs:36-43`](../../userland/capsule_terminal/src/command/builtin/qwen/fetch_words.rs#L36-L43 "DIRECT").
 - Where models are kept
-  - Sealed sectors: `seal` in `src/fs/cryptoblock/seal.rs:26-50`.
+  - Sealed sectors: `seal` in [`src/fs/cryptoblock/seal.rs:26-50`](../../src/fs/cryptoblock/seal.rs#L26-L50 "seal").
   - The pin check before a file is linked: `src/fs/blockfs_volume/import_feed/finish.rs`.
-  - A `.partial` mark every 64 MiB: `MARK_EVERY` in `src/fs/blockfs_volume/import_feed/live.rs:35`.
-  - The growth of the live-boot volume: `reserve` in `src/fs/cryptoblock/ram.rs:55-59`.
+  - A `.partial` mark every 64 MiB: `MARK_EVERY` in [`src/fs/blockfs_volume/import_feed/live.rs:35`](../../src/fs/blockfs_volume/import_feed/live.rs#L35 "MARK_EVERY").
+  - The growth of the live-boot volume: `reserve` in [`src/fs/cryptoblock/ram.rs:58-62`](../../src/fs/cryptoblock/ram.rs#L58-L62 "reserve").
 - What reads a model file
   - The unused GGUF header reader: `userland/nonos_gguf`.
 - When it does not start
-  - The reasons: `REASONS` in `userland/capsule_terminal/src/command/builtin/qwen/refused.rs:25-35`.
+  - The reasons: `REASONS` in [`userland/capsule_terminal/src/command/builtin/qwen/refused.rs:25-35`](../../userland/capsule_terminal/src/command/builtin/qwen/refused.rs#L25-L35 "REASONS").
 
 ## See also
 

@@ -57,8 +57,8 @@ The guide for a person who uses NONOS every day: what each part of the desktop d
 The source behind the facts above, at the commit in the footer.
 
 - Read this first
-  - A route fails rather than fall back, for the traffic that goes through `nonos_route_link`: `userland/policy_proto/src/route.rs:17-23`.
-  - The wallet never goes direct, and install downloads take Tor: `for_wallet` and `for_installs` in `userland/nonos_route_link/src/chosen.rs:45-53`.
+  - A route fails rather than fall back, for the traffic that goes through `nonos_route_link`: [`userland/policy_proto/src/route.rs:19-25`](../../userland/policy_proto/src/route.rs#L19-L25 "nonos_route_link").
+  - The wallet never goes direct, and install downloads take Tor: `for_wallet` and `for_installs` in [`userland/nonos_route_link/src/chosen.rs:46-54`](../../userland/nonos_route_link/src/chosen.rs#L46-L54 "for_installs").
 
 ## See also
 

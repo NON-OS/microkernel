@@ -138,32 +138,32 @@ The source behind the facts above, at the commit in the footer.
 
 - Run a program
   - The commands of the tour, `zstd` among them: `userland/linux_userland/tour/README:5-16`.
-  - PATH lookup and the usage line: `requested` in `userland/capsule_linux/src/linux/terminal.rs:52-65`.
+  - PATH lookup and the usage line: `requested` in [`userland/capsule_linux/src/linux/terminal.rs:51-64`](../../userland/capsule_linux/src/linux/terminal.rs#L51-L64 "requested").
   - Ctrl+C three times: `Presses` in `userland/capsule_linux/src/linux/console/intr_press.rs`, sent by `settle_tty_interrupt` in `userland/capsule_linux/src/linux/serve/family_tty.rs`.
-  - Store programs signed under the Linux userland publisher: `LINUX_USERLAND_CAPSULE` in `userland/linux_userland/Userland.mk:104-107`.
+  - Store programs signed under the Linux userland publisher: `LINUX_USERLAND_CAPSULE` in [`userland/linux_userland/Userland.mk:107-110`](../../userland/linux_userland/Userland.mk#L107-L110 "LINUX_USERLAND_CAPSULE").
 - What is installed
   - The Linux programs of the store: `linux` in `tools/nix/store.json:100`.
-  - Sources pinned by `sha256`: `tools/nix/sources.txt:1-5`; `mruby` by commit at `tools/nix/sources.txt:32`.
+  - Sources pinned by `sha256`: [`tools/nix/sources.txt:1-5`](../../tools/nix/sources.txt#L1-L5 "sha256"); `mruby` by commit at [`tools/nix/sources.txt:32`](../../tools/nix/sources.txt#L32 "mruby").
   - Static, non-PIE x86-64 musl: `LDFLAGS` in `tools/nonos-linux-userland-build:67-72`.
   - The other names of `python3` and `tclsh`: `userland/linux_userland/nonos-links:1-3`.
-  - BusyBox built in: `BUILT_IN` in `userland/capsule_linux/src/linux/built_in.rs:24-27`. The 305 names are read from the shipped binary, `userland/capsule_linux/guests/busybox.elf`.
-  - No incremental-mode charset files: `LINUX_USERLAND_STORE_DEPS` in `userland/linux_userland/Userland.mk:195-198`.
+  - BusyBox built in: `BUILT_IN` in [`userland/capsule_linux/src/linux/built_in.rs:27-30`](../../userland/capsule_linux/src/linux/built_in.rs#L27-L30 "BUILT_IN"). The 305 names are read from the shipped binary, `userland/capsule_linux/guests/busybox.elf`.
+  - No incremental-mode charset files: `LINUX_USERLAND_STORE_DEPS` in [`userland/linux_userland/Userland.mk:198-201`](../../userland/linux_userland/Userland.mk#L198-L201 "LINUX_USERLAND_STORE_DEPS").
 - Files: what a program sees, and how to share them
   - The tree is read-only: `writable` in `userland/capsule_linux/src/linux/file/root.rs:59-65`.
-  - The private directories: `PRIVATE` in `userland/capsule_linux/src/linux/file/private/names.rs:28`.
-  - 16 MiB and 1536 names: `PRIVATE` and `PRIVATE_NAMES` in `userland/capsule_linux/src/linux/file/system/declared/sizes.rs:71-72`.
+  - The private directories: `PRIVATE` in [`userland/capsule_linux/src/linux/file/private/names.rs:28`](../../userland/capsule_linux/src/linux/file/private/names.rs#L28 "PRIVATE").
+  - 16 MiB and 1536 names: `PRIVATE` and `PRIVATE_NAMES` in [`userland/capsule_linux/src/linux/file/system/declared/sizes.rs:75`](../../userland/capsule_linux/src/linux/file/system/declared/sizes.rs#L75 "PRIVATE_NAMES").
   - Input under 1 MiB: `read_input` in `userland/capsule_terminal/src/jobs/tool_redirect.rs:91-103`.
   - Output kept up to 1 MiB: `finish` in `userland/capsule_terminal/src/jobs/capture.rs:83-99`.
   - A pipe is refused: `admit` in `userland/capsule_terminal/src/command/dispatch/tool_admit.rs:32-43`.
 - Network
-  - The terminal role asks for no optional capability: `TERMINAL` in `src/userspace/capsule_linux/roles.rs:60-67`.
-  - Loopback only: `not_loopback` in `userland/capsule_linux/src/linux/net/policy.rs:33-41`.
-  - No internet once a model is open: `refuse_inet` in `userland/capsule_linux/src/linux/net/offline.rs:37-39`.
+  - The terminal role asks for no optional capability: `TERMINAL` in [`src/userspace/capsule_linux/roles.rs:65-72`](../../src/userspace/capsule_linux/roles.rs#L65-L72 "TERMINAL").
+  - Loopback only: `not_loopback` in [`userland/capsule_linux/src/linux/net/policy.rs:33-41`](../../userland/capsule_linux/src/linux/net/policy.rs#L33-L41 "not_loopback").
+  - No internet once a model is open: `refuse_inet` in [`userland/capsule_linux/src/linux/net/offline.rs:40-42`](../../userland/capsule_linux/src/linux/net/offline.rs#L40-L42 "refuse_inet").
 - What does not work
-  - One CPU reported: `CPUS` in `userland/capsule_linux/src/linux/file/system/declared/sizes.rs:23`.
+  - One CPU reported: `CPUS` in [`userland/capsule_linux/src/linux/file/system/declared/sizes.rs:26`](../../userland/capsule_linux/src/linux/file/system/declared/sizes.rs#L26 "CPUS").
 - When `linux` does not start
-  - The `Linux and Qwen` switch: `tool_off` in `src/userspace/init/app_choice/names.rs:57-58`.
-  - Safe Mode and Recovery: `BootProfile` in `src/userspace/init/app_choice/profile.rs:41-42`.
+  - The `Linux and Qwen` switch: `tool_off` in [`src/userspace/init/app_choice/names.rs:57-58`](../../src/userspace/init/app_choice/names.rs#L57-L58 "tool_off").
+  - Safe Mode and Recovery: `BootProfile` in [`src/userspace/init/app_choice/profile.rs:41-42`](../../src/userspace/init/app_choice/profile.rs#L41-L42 "BootProfile").
 
 ## See also
 

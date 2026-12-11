@@ -42,7 +42,7 @@ One address serves two networks. You switch between them in the wallet; every si
 
 The hosts and contracts are fixed in the code; the wallet has no field to add a network, a token or an RPC host.
 
-Sepolia is the test network of Ethereum, and the wallet says so: nothing on it has value. The NOX Shield is a private pool that runs only on Sepolia in this release. The `Receive` screen puts the difference this way: paid at the private address, "the sender, the amount, your balance and the notes you hold stay out of sight"; at the `0x` address, "anyone can see what this address holds and sends". The shield keys and notes are kept by a separate capsule, `capsule_shield`. `Receive` shows the `0x` address, and on Sepolia the private address once the shield has opened for the account. `Copy address` puts the address shown on the clipboard every app shares, where any running program can read it until the clipboard clears, ten minutes after the last copy or paste. The wallet copies only a whole address, `0x` and 40 hex digits or a whole `nox1` private address, and refuses anything else with `only an address is ever copied`, so it never copies a key or the recovery words. See [Copy and paste](desktop.md#copy-and-paste).
+Sepolia is the Ethereum test network, and the wallet says so: nothing on it has value. The NOX Shield is a private pool that runs only on Sepolia in this release. The `Receive` screen puts the difference this way: paid at the private address, "the sender, the amount, your balance and the notes you hold stay out of sight"; at the `0x` address, "anyone can see what this address holds and sends". The keys of the shield and notes are kept by a separate capsule, `capsule_shield`. `Receive` shows the `0x` address, and on Sepolia the private address once the shield has opened for the account. `Copy address` puts the address shown on the clipboard every app shares, where any running program can read it until the clipboard clears, ten minutes after the last copy or paste. The wallet copies only a whole address, `0x` and 40 hex digits or a whole `nox1` private address, and refuses anything else with `only an address is ever copied`, so it never copies a key or the recovery words. See [Copy and paste](desktop-copy-and-paste.md).
 
 ## Send
 
@@ -120,31 +120,31 @@ The app list of Setup has a `Wallet` switch. When it is turned off, the wallet d
 The code behind each section, at the commit in the footer.
 
 - Create, restore or import
-  - The three buttons: `welcome` in `userland/capsule_wallet_nonos/src/wallet/screen/welcome.rs:37-44`.
-  - 128 bits of entropy, 12 words: `WORDS` in `userland/capsule_keyring/src/server/handlers/wallet_generate_hd.rs:32`.
-  - The checksum checked before anything is derived: `wallet_recover` in `userland/capsule_keyring/src/server/handlers/wallet_recover.rs:32-66`.
-  - The path `m/44'/60'/0'/0/0` and the empty passphrase: `account_key_at` in `userland/capsule_keyring/src/server/hd.rs:46-60`.
-  - Eight accounts: `MAX_ACCOUNT_INDEX` in `userland/capsule_keyring/src/server/words_own.rs:24`.
-  - The wallet `Settings` rows: `ROWS` in `userland/capsule_wallet_nonos/src/wallet/screen/settings/mod.rs:42-47`.
+  - The three buttons: `welcome` in [`userland/capsule_wallet_nonos/src/wallet/screen/welcome.rs:37-44`](../../userland/capsule_wallet_nonos/src/wallet/screen/welcome.rs#L37-L44 "welcome").
+  - 128 bits of entropy, 12 words: `WORDS` in [`userland/capsule_keyring/src/server/handlers/wallet_generate_hd.rs:32`](../../userland/capsule_keyring/src/server/handlers/wallet_generate_hd.rs#L32 "WORDS").
+  - The checksum checked before anything is derived: `wallet_recover` in [`userland/capsule_keyring/src/server/handlers/wallet_recover.rs:32-66`](../../userland/capsule_keyring/src/server/handlers/wallet_recover.rs#L32-L66 "wallet_recover").
+  - The path `m/44'/60'/0'/0/0` and the empty passphrase: `account_key_at` in [`userland/capsule_keyring/src/server/hd.rs:46-60`](../../userland/capsule_keyring/src/server/hd.rs#L46-L60 "account_key_at").
+  - Eight accounts: `MAX_ACCOUNT_INDEX` in [`userland/capsule_keyring/src/server/words_own.rs:24`](../../userland/capsule_keyring/src/server/words_own.rs#L24 "MAX_ACCOUNT_INDEX").
+  - The wallet `Settings` rows: `ROWS` in [`userland/capsule_wallet_nonos/src/wallet/screen/settings/mod.rs:25`](../../userland/capsule_wallet_nonos/src/wallet/screen/settings/mod.rs#L25 "ROWS").
 - Networks and assets
-  - Chain ids, contracts and RPC hosts: `MAINNET` and `SEPOLIA` in `userland/capsule_wallet_nonos/src/wallet/chain.rs:73-97`.
-  - The words of the `Receive` screen: `PUBLIC` and `PRIVATE` in `userland/capsule_wallet_nonos/src/wallet/screen/receive.rs:39-43`.
+  - Chain ids, contracts and RPC hosts: `MAINNET` and `SEPOLIA` in [`userland/capsule_wallet_nonos/src/wallet/chain.rs:46-70`](../../userland/capsule_wallet_nonos/src/wallet/chain.rs#L46-L70 "SEPOLIA").
+  - The words of the `Receive` screen: `PUBLIC` and `PRIVATE` in [`userland/capsule_wallet_nonos/src/wallet/screen/receive.rs:42-46`](../../userland/capsule_wallet_nonos/src/wallet/screen/receive.rs#L42-L46 "Receive").
   - Only an address is copied: `copy_address` in `userland/capsule_wallet_nonos/src/wallet/copy/mod.rs`, by `copyable` in `copy/rule.rs`; `wallet_proofs` checks that no other wallet, keyring or shield code writes the clipboard.
 - Send
-  - The 1000 gwei fee ceiling: `FEE_CEILING_WEI` in `userland/capsule_wallet_nonos/src/wallet/send/gas.rs:34`.
+  - The 1000 gwei fee ceiling: `FEE_CEILING_WEI` in [`userland/capsule_wallet_nonos/src/wallet/send/gas.rs:34`](../../userland/capsule_wallet_nonos/src/wallet/send/gas.rs#L34 "FEE_CEILING_WEI").
 - Where keys live and how signing works
-  - The shown key wiped when hidden: `toggle_export` in `userland/capsule_wallet_nonos/src/wallet/event/custody/export_key.rs:30`.
-  - 128 keys, 16 for one program: `MAX_KEYS` and `MAX_KEYS_PER_OWNER` in `userland/capsule_keyring/src/store/types/constants.rs:17-21`.
+  - The shown key wiped when hidden: `toggle_export` in [`userland/capsule_wallet_nonos/src/wallet/event/custody/export_key.rs:30`](../../userland/capsule_wallet_nonos/src/wallet/event/custody/export_key.rs#L30 "toggle_export").
+  - 128 keys, 16 for one program: `MAX_KEYS` and `MAX_KEYS_PER_OWNER` in [`userland/capsule_keyring/src/store/types/constants.rs:21`](../../userland/capsule_keyring/src/store/types/constants.rs#L21 "MAX_KEYS_PER_OWNER").
 - What NONOS keeps, and the TPM
-  - The five files under `/data`: `VAULT_PATH` and the paths beside it in `userland/capsule_wallet_nonos/src/wallet/vault/path.rs:23-42`.
-  - PCRs 0, 4, 7 and 9: `BOUND_PCRS` in `src/security/tpm/machine_key/pcrs.rs:24`.
-  - The status lines when nothing can be kept: `kept_status` in `userland/capsule_wallet_nonos/src/wallet/event/locking/kept_status.rs:23-42`.
+  - The five files under `/data`: `VAULT_PATH` and the paths beside it in [`userland/capsule_wallet_nonos/src/wallet/vault/path.rs:23-42`](../../userland/capsule_wallet_nonos/src/wallet/vault/path.rs#L23-L42 "VAULT_PATH").
+  - PCRs 0, 4, 7 and 9: `BOUND_PCRS` in [`src/security/tpm/machine_key/pcrs.rs:24`](../../src/security/tpm/machine_key/pcrs.rs#L24 "BOUND_PCRS").
+  - The status lines when nothing can be kept: `kept_status` in [`userland/capsule_wallet_nonos/src/wallet/event/locking/kept_status.rs:23-42`](../../userland/capsule_wallet_nonos/src/wallet/event/locking/kept_status.rs#L23-L42 "kept_status").
 - Network use
-  - Nym or Tor for the wallet, never direct: `for_wallet` in `userland/nonos_route_link/src/chosen.rs:46-48`.
-  - No shield connection under a Direct default: `anonymous_route` in `userland/shield_core/src/net/tor/stream.rs:15-19`.
+  - Nym or Tor for the wallet, never direct: `for_wallet` in [`userland/nonos_route_link/src/chosen.rs:41-43`](../../userland/nonos_route_link/src/chosen.rs#L41-L43 "for_wallet").
+  - No shield connection under a Direct default: `anonymous_route` in [`userland/shield_core/src/net/tor/route.rs:24-28`](../../userland/shield_core/src/net/tor/route.rs#L24-L28 "anonymous_route").
 - What the wallet does not do
-  - Swap hidden: `SWAP_OFFERED` in `userland/capsule_wallet_nonos/src/wallet/screen/home_actions.rs:38`.
-  - The `Wallet` switch, and no wallet on Safe Mode or Recovery boots: `BootProfile` in `src/userspace/init/app_choice/profile.rs:41-42`.
+  - Swap hidden: `SWAP_OFFERED` in [`userland/capsule_wallet_nonos/src/wallet/screen/home_actions.rs:38`](../../userland/capsule_wallet_nonos/src/wallet/screen/home_actions.rs#L38 "SWAP_OFFERED").
+  - The `Wallet` switch, and no wallet on Safe Mode or Recovery boots: `BootProfile` in [`src/userspace/init/app_choice/profile.rs:41-42`](../../src/userspace/init/app_choice/profile.rs#L41-L42 "BootProfile").
   - Host tests that pass on this commit: `wallet_proofs` (428 tests), `nonos_secp256k1` (12), `shield_wire_proofs` (12) and `tpm_key_proofs` (42).
 
 ## See also
