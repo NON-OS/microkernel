@@ -14,8 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Endpoint calls for a thread: `send`, `call`, `receive` and `reply`
-//! run the IPC rules of the core for the process of the thread, record the thread
-//! that blocks, and name the thread a delivery wakes. `poll` tells a woken
+//! run the IPC rules of the core for the thread, on the table of its process, record
+//! the thread that blocks, and name the thread a delivery wakes. Each
+//! thread has its own IPC state: threads of one process block, send and
+//! receive at once. `poll` tells a woken
 //! thread how its call ended; `abandon` takes it out of a call it will not
 //! finish. None of them sleeps or wakes: the kernel does, with the threads
 //! these return.
@@ -60,15 +62,15 @@ pub enum Polled {
     Cancelled,
 }
 
-/// The thread may make an endpoint call: its process holds the table and
-/// it is one of the running pids of the process, and no other thread of the
-/// process is inside one.
-fn enter(h: &mut Held, group: Pid, key: usize, tid: Pid) -> Result<(), Refused> {
+/// The thread may make an endpoint call: its process holds the table, it
+/// is one of the running pids of the process, and it is inside no other call.
+pub(super) fn enter(h: &mut Held, group: Pid, key: usize, tid: Pid) -> Result<(), Refused> {
     if !h.owned(group, key) || !h.members[group as usize].contains(&tid) {
         return Err(Refused::Ipc(ipc::IpcError::NoCaller));
     }
-    h.waits.reach(group);
-    match h.waits.actor[group as usize] {
+    h.waits.reach(tid);
+    h.ipc.reach(tid);
+    match h.waits.actor[tid as usize] {
         Some(_) => Err(Refused::Busy),
         None => Ok(()),
     }
@@ -78,8 +80,8 @@ fn enter(h: &mut Held, group: Pid, key: usize, tid: Pid) -> Result<(), Refused> 
 /// carrying the capability at `cap` unless it is 0.
 pub fn send(h: &mut Held, group: Pid, key: usize, tid: Pid, ep: Handle, msg: Msg, call: bool, cap: Handle) -> Result<Went, Refused> {
     enter(h, group, key, tid)?;
-    let carried = if cap != 0 { Some(carry(h, group, ep, cap)?) } else { None };
-    let sent = ipc::send(&h.tables, &mut h.ipc, &mut h.clock, group, ep, msg, call).map_err(Refused::Ipc)?;
+    let carried = if cap != 0 { Some(carry(h, tid, ep, cap)?) } else { None };
+    let sent = ipc::send(&h.tables, &mut h.ipc, &mut h.clock, tid, ep, msg, call).map_err(Refused::Ipc)?;
     /*
      * A carried capability and its message reach one receiver: transfer
      * peeked the head of the queue of the endpoint and the send takes it, in the
@@ -97,8 +99,8 @@ pub fn send(h: &mut Held, group: Pid, key: usize, tid: Pid, ep: Handle, msg: Msg
     if !call && sent != Sent::Blocked {
         return Ok(Went { now: Now::Done(None), wake });
     }
-    h.waits.actor[group as usize] = Some((tid, if call { Op::Call } else { Op::Send }));
-    h.waits.taken[group as usize] = false;
+    h.waits.actor[tid as usize] = Some((tid, if call { Op::Call } else { Op::Send }));
+    h.waits.taken[tid as usize] = false;
     Ok(Went { now: Now::Wait, wake })
 }
 
@@ -108,11 +110,11 @@ pub fn send(h: &mut Held, group: Pid, key: usize, tid: Pid, ep: Handle, msg: Msg
 /// The message follows in the same step, to that receiver; the clock has
 /// room for both, so the transfer is never left without its message.
 /// Returns the receiver, the one the message must reach.
-fn carry(h: &mut Held, group: Pid, ep: Handle, cap: Handle) -> Result<Pid, Refused> {
+fn carry(h: &mut Held, tid: Pid, ep: Handle, cap: Handle) -> Result<Pid, Refused> {
     if h.clock > u64::MAX - 2 {
         return Err(Refused::Ipc(IpcError::ClockExhausted));
     }
-    let r = ipc::transfer(&mut h.tables, &h.ipc, &mut h.clock, group, ep, cap).map_err(Refused::Ipc)?;
+    let r = ipc::transfer(&mut h.tables, &h.ipc, &mut h.clock, tid, ep, cap).map_err(Refused::Ipc)?;
     let land = match h.ipc.th[r as usize] {
         TState::RecvBlocked { land, .. } => land,
         _ => 0,
@@ -126,9 +128,9 @@ fn carry(h: &mut Held, group: Pid, ep: Handle, cap: Handle) -> Result<Pid, Refus
 /// message lands in the empty slot `land` (0 takes none).
 pub fn receive(h: &mut Held, group: Pid, key: usize, tid: Pid, ep: Handle, land: Handle) -> Result<Went, Refused> {
     enter(h, group, key, tid)?;
-    match ipc::receive(&h.tables, &mut h.ipc, &mut h.clock, group, ep, land).map_err(Refused::Ipc)? {
+    match ipc::receive(&h.tables, &mut h.ipc, &mut h.clock, tid, ep, land).map_err(Refused::Ipc)? {
         Received::Took { from } => {
-            let d = h.ipc.inbox[group as usize].take().map(|d| Got { d, landed: 0 });
+            let d = h.ipc.inbox[tid as usize].take().map(|d| Got { d, landed: 0 });
             let mut wake = None;
             if h.ipc.th[from as usize] == TState::Running {
                 h.waits.reach(from);
@@ -138,17 +140,15 @@ pub fn receive(h: &mut Held, group: Pid, key: usize, tid: Pid, ep: Handle, land:
             Ok(Went { now: Now::Done(d), wake })
         }
         Received::Blocked => {
-            h.waits.actor[group as usize] = Some((tid, Op::Receive));
+            h.waits.actor[tid as usize] = Some((tid, Op::Receive));
             Ok(Went { now: Now::Wait, wake: None })
         }
     }
 }
 
-/// `reply` with `msg` to the call the process took; the thread of the caller.
-pub fn reply(h: &mut Held, group: Pid, key: usize, msg: Msg) -> Result<Option<Pid>, Refused> {
-    if !h.owned(group, key) {
-        return Err(Refused::Ipc(ipc::IpcError::NoCaller));
-    }
-    let q = ipc::reply(&mut h.ipc, &mut h.clock, group, msg).map_err(Refused::Ipc)?;
+/// `reply` with `msg` to the call thread `tid` took; the thread of the caller.
+pub fn reply(h: &mut Held, group: Pid, key: usize, tid: Pid, msg: Msg) -> Result<Option<Pid>, Refused> {
+    enter(h, group, key, tid)?;
+    let q = ipc::reply(&mut h.ipc, &mut h.clock, tid, msg).map_err(Refused::Ipc)?;
     Ok(h.waits.thread(q))
 }

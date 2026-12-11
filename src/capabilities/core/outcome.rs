@@ -26,64 +26,68 @@ use super::waits::Op;
 
 /// How the blocked call of `tid` stands; a finished one is no longer recorded.
 pub fn poll(h: &mut Held, group: Pid, key: usize, tid: Pid) -> Polled {
-    let op = match h.waits.actor.get(group as usize).copied().flatten() {
-        Some((t, op)) if t == tid && h.owned(group, key) => op,
+    let op = match h.waits.actor.get(tid as usize).copied().flatten() {
+        Some((_, op)) if h.owned(group, key) && h.ipc.space_of(tid) == group => op,
         _ => return Polled::Cancelled,
     };
-    let g = group as usize;
-    if h.ipc.th[g] != TState::Running {
+    let t = tid as usize;
+    if h.ipc.th[t] != TState::Running {
         return Polled::Pending;
     }
-    let (taken, landed) = (h.waits.taken[g], h.waits.landed[g]);
-    h.waits.clear(group);
+    let (taken, landed) = (h.waits.taken[t], h.waits.landed[t]);
+    h.waits.clear(tid);
     let got = match op {
         Op::Send if taken => return Polled::Done(None),
         Op::Send => None,
-        Op::Call | Op::Receive => h.ipc.inbox[g].take(),
+        Op::Call | Op::Receive => h.ipc.inbox[t].take(),
     };
     got.map_or(Polled::Cancelled, |d| Polled::Done(Some(Got { d, landed })))
 }
 
-/// Take `tid` out of the call it is inside, if it is: off its endpoint
-/// queue, and a server it waits on owes it nothing. The process runs again.
-pub fn abandon(h: &mut Held, group: Pid, tid: Pid) {
-    if h.waits.thread(group) != Some(tid) {
+/// Take `tid` out of what it is inside: off the queue of its endpoint, the reply
+/// it waited for owed it no longer, and a caller whose call it took and
+/// never answered released, to find its call cancelled. It runs again.
+pub fn abandon(h: &mut Held, tid: Pid) {
+    let t = tid as usize;
+    if t >= h.ipc.th.len() {
         return;
     }
-    let g = group as usize;
-    match h.ipc.th[g] {
-        TState::SendBlocked { ep, .. } | TState::RecvBlocked { ep, .. } => ipc::unlink(&mut h.ipc, ep, group),
+    match h.ipc.th[t] {
+        TState::SendBlocked { ep, .. } | TState::RecvBlocked { ep, .. } => ipc::unlink(&mut h.ipc, ep, tid),
         TState::ReplyWait { server } => {
-            if h.ipc.reply_to.get(server as usize) == Some(&Some(group)) {
+            if h.ipc.reply_to.get(server as usize) == Some(&Some(tid)) {
                 h.ipc.reply_to[server as usize] = None;
             }
         }
         TState::Running => {}
     }
-    h.ipc.th[g] = TState::Running;
-    h.ipc.inbox[g] = None;
-    h.waits.clear(group);
+    if let Some(c) = h.ipc.reply_to[t].take() {
+        h.ipc.th[c as usize] = TState::Running;
+    }
+    h.ipc.th[t] = TState::Running;
+    h.ipc.inbox[t] = None;
+    h.waits.clear(tid);
 }
 
-/// The threads inside an endpoint call whose process runs again, so that
-/// a revoke or a process end that released them wakes them.
+/// The threads inside an endpoint call that run again, so that a revoke or
+/// an end that released them wakes them.
 pub fn stirred(h: &Held) -> alloc::vec::Vec<Pid> {
     let mut out = alloc::vec::Vec::new();
-    for (g, a) in h.waits.actor.iter().enumerate() {
-        if let Some((t, _)) = a {
-            if h.ipc.th.get(g) == Some(&TState::Running) {
-                out.push(*t);
-            }
+    for (t, a) in h.waits.actor.iter().enumerate() {
+        if a.is_some() && h.ipc.th.get(t) == Some(&TState::Running) {
+            out.push(t as Pid);
         }
     }
     out
 }
 
 /// `tid` stops waiting (its deadline passed, or it is ending): its call as
-/// `poll` finds it, then abandoned if still recorded, in one step, so a
-/// delivery that landed after the thread last looked is returned, not lost.
+/// `poll` finds it, then abandoned, in one step, so a delivery that landed
+/// after the thread last looked is returned, not lost.
 pub fn give_up(h: &mut Held, group: Pid, key: usize, tid: Pid) -> Polled {
     let now = poll(h, group, key, tid);
-    abandon(h, group, tid);
+    if h.waits.thread(tid).is_some() {
+        abandon(h, tid);
+    }
     now
 }

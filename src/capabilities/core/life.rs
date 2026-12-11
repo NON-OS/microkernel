@@ -65,23 +65,25 @@ impl Held {
 
 /// `call` for `pid`, if `key` is the process that opened its table; a
 /// thread whose process has ended, its pid since reused, is NoCaller.
-/// Refused as Busy while a thread of the process is blocked in IPC: every
-/// table step of `Formal.Cap` asks its caller to be running. A revoke that
-/// emptied a slot some thread blocked through cancels that the call of the thread,
-/// as `Formal.Cap.cancelGone` does after `revoke`.
+/// The caller is a running thread, as every table step of `Formal.Cap` asks
+/// of its caller. A step that empties slots (delete, move, revoke) cancels
+/// the call of every thread blocked through one, as `Formal.Cap.cancelGone`
+/// does after `revoke`: with IPC state per thread, the slot may be the one
+/// another thread of the same process is blocked through.
 pub fn run(h: &mut Held, pid: Pid, key: usize, call: Call) -> Result<(), Refused> {
     if !h.owned(pid, key) {
         return Err(Refused::Cap(CapError::NoCaller));
     }
-    h.ipc.reach(pid);
-    if h.ipc.th[pid as usize] != TState::Running {
-        return Err(Refused::Busy);
-    }
     step(&mut h.tables, &mut h.clock, pid, call).map_err(Refused::Cap)?;
-    if let Call::Revoke { .. } = call {
+    if empties(call) {
         cancel_gone(&h.tables, &mut h.ipc);
     }
     Ok(())
+}
+
+/// Whether `call` may leave a slot empty that held a capability.
+pub fn empties(call: Call) -> bool {
+    matches!(call, Call::Delete { .. } | Call::Move { .. } | Call::Revoke { .. })
 }
 
 /// Open `pid` table for the process `key`: `capacity` slots (at most

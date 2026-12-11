@@ -78,10 +78,13 @@ pub struct Queue {
     pub tail: Option<Pid>,
 }
 
-/// Every pid IPC state and the queue of every endpoint, by endpoint object id.
-/// A send or receive does the same work however many threads exist.
+/// Every thread IPC state and the queue of every endpoint, by endpoint object
+/// id. A thread acts on the table of its process: `space[t]` is the table thread
+/// `t` uses, its own pid for the first thread of a process. A send or receive
+/// does the same work however many threads exist.
 pub struct Ipc {
     pub th: Vec<TState>,
+    pub space: Vec<Pid>,
     pub next: Vec<Option<Pid>>,
     pub queues: Vec<Queue>,
     pub inbox: Vec<Option<Delivered>>,
@@ -93,6 +96,7 @@ impl Ipc {
     pub fn new(pids: usize, endpoints: usize) -> Ipc {
         Ipc {
             th: vec![TState::Running; pids],
+            space: (0..pids as Pid).collect(),
             next: vec![None; pids],
             queues: vec![Queue { head: None, tail: None }; endpoints],
             inbox: vec![None; pids],
@@ -105,6 +109,9 @@ impl Ipc {
     pub fn reach(&mut self, p: Pid) {
         let n = p as usize + 1;
         if self.th.len() < n {
+            while self.space.len() < n {
+                self.space.push(self.space.len() as Pid);
+            }
             self.th.resize(n, TState::Running);
             self.next.resize(n, None);
             self.inbox.resize(n, None);
@@ -112,15 +119,21 @@ impl Ipc {
         }
     }
 
-    /// `p` as a new process finds it: running, nothing delivered, no reply
-    /// owed, on no queue.
+    /// `p` as the first thread of a new process finds it: running, nothing
+    /// delivered, no reply owed, on no queue, acting on its own table.
     pub fn reset(&mut self, p: Pid) {
         self.reach(p);
         let i = p as usize;
+        self.space[i] = p;
         self.th[i] = TState::Running;
         self.next[i] = None;
         self.inbox[i] = None;
         self.reply_to[i] = None;
+    }
+
+    /// The table thread `t` acts on.
+    pub fn space_of(&self, t: Pid) -> Pid {
+        self.space.get(t as usize).copied().unwrap_or(t)
     }
 
     pub(super) fn running(&self, p: Pid) -> bool {

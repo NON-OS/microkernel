@@ -22,18 +22,18 @@ use alloc::vec::Vec;
 use super::ipc::{self, ix};
 use super::life::Held;
 use super::types::{Handle, Pid};
+use super::rendezvous::enter;
 use super::waits::Refused;
 
 fn object(h: &Held, group: Pid, n: Handle) -> usize {
     h.tables[group as usize].slots.get(n as usize).copied().flatten().map_or(0, |k| ix(k.object))
 }
 
-/// `signal` `bits` on the notification at `n`; the threads to wake.
-pub fn signal(h: &mut Held, group: Pid, key: usize, n: Handle, bits: u64) -> Result<Vec<Pid>, Refused> {
-    if !h.owned(group, key) {
-        return Err(Refused::Ipc(ipc::IpcError::NoCaller));
-    }
-    ipc::signal(&h.tables, &h.ipc, &mut h.notes, &mut h.clock, group, n, bits).map_err(Refused::Ipc)?;
+/// `signal` `bits` on the notification at `n` by thread `tid`; the threads
+/// to wake.
+pub fn signal(h: &mut Held, group: Pid, key: usize, tid: Pid, n: Handle, bits: u64) -> Result<Vec<Pid>, Refused> {
+    enter(h, group, key, tid)?;
+    ipc::signal(&h.tables, &h.ipc, &mut h.notes, &mut h.clock, tid, n, bits).map_err(Refused::Ipc)?;
     let i = object(h, group, n);
     Ok(h.waits.take_note(i))
 }
@@ -42,10 +42,8 @@ pub fn signal(h: &mut Held, group: Pid, key: usize, n: Handle, bits: u64) -> Res
 /// cleared. With none pending and `list` set, `tid` is listed for the
 /// next signal on it.
 pub fn wait(h: &mut Held, group: Pid, key: usize, tid: Pid, n: Handle, list: bool) -> Result<u64, Refused> {
-    if !h.owned(group, key) || !h.members[group as usize].contains(&tid) {
-        return Err(Refused::Ipc(ipc::IpcError::NoCaller));
-    }
-    let bits = ipc::wait(&h.tables, &h.ipc, &mut h.notes, &mut h.clock, group, n).map_err(Refused::Ipc)?;
+    enter(h, group, key, tid)?;
+    let bits = ipc::wait(&h.tables, &h.ipc, &mut h.notes, &mut h.clock, tid, n).map_err(Refused::Ipc)?;
     if bits == 0 && list {
         let i = object(h, group, n);
         h.waits.list(i, tid);

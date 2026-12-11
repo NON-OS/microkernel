@@ -110,7 +110,7 @@ fn step(w: &mut World, r: &mut Rng) {
             let _ = receive(h, p, k, t, [1, slot][r.next(2)], [0, 1 + r.next(SLOTS - 1) as u32][r.next(2)]);
         }
         5 => {
-            let _ = reply(h, p, k, m);
+            let _ = reply(h, p, k, t, m);
         }
         6 | 7 => {
             let _ = poll(h, p, k, t);
@@ -119,7 +119,7 @@ fn step(w: &mut World, r: &mut Rng) {
             let _ = give_up(h, p, k, t);
         }
         9 => {
-            let _ = signal(h, p, k, 2, 1 << r.next(64));
+            let _ = signal(h, p, k, t, 2, 1 << r.next(64));
         }
         10 => {
             let _ = wait(h, p, k, t, 2, true);
@@ -152,8 +152,9 @@ fn revoke_under_a_waiter(w: &mut World) {
     let mut target = None;
     for (pid, t) in h.ipc.th.iter().enumerate() {
         if let TState::SendBlocked { h: slot, .. } | TState::RecvBlocked { h: slot, .. } = t {
-            if let Some(Some(k)) = h.tables[pid].slots.get(*slot as usize) {
-                target = k.parent.filter(|q| q.pid as usize != pid).or(target);
+            let space = h.ipc.space_of(pid as u32);
+            if let Some(Some(k)) = h.tables[space as usize].slots.get(*slot as usize) {
+                target = k.parent.filter(|q| q.pid != space).or(target);
             }
         }
     }

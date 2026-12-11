@@ -18,7 +18,7 @@
 //! `core::create`.
 
 use super::create::{create, lands};
-use super::ipc::{ix, Queue, TState, RIGHT_GRANT, RIGHT_RECV, RIGHT_SEND, RIGHT_SIGNAL, RIGHT_WAIT};
+use super::ipc::{ix, Queue, RIGHT_GRANT, RIGHT_RECV, RIGHT_SEND, RIGHT_SIGNAL, RIGHT_WAIT};
 use super::life::Held;
 use super::objects::sweep;
 use super::types::{CapError, Handle, Pid, KIND_ENDPOINT, KIND_NOTIFICATION};
@@ -34,15 +34,13 @@ pub enum MakeError {
     Cap(CapError),
     /// Not a kind made this way.
     NotMade,
-    /// The process is inside an IPC call (`Formal.Cap`: a process creates
-    /// only while running).
-    Busy,
     /// Every object index names a live object.
     Full,
 }
 
 /// Make an object of `kind` for the process `key` at `pid`, its root
 /// capability with every right of the kind in slot `dst`. Returns the id.
+/// The calling thread is running, as `Step.create` asks.
 pub fn make(h: &mut Held, pid: Pid, key: usize, kind: u8, dst: Handle) -> Result<u64, MakeError> {
     if !h.owned(pid, key) {
         return Err(MakeError::Cap(CapError::NoCaller));
@@ -52,9 +50,6 @@ pub fn make(h: &mut Held, pid: Pid, key: usize, kind: u8, dst: Handle) -> Result
         KIND_NOTIFICATION => RIGHT_SIGNAL | RIGHT_WAIT,
         _ => return Err(MakeError::NotMade),
     };
-    if h.ipc.th.get(pid as usize) != Some(&TState::Running) {
-        return Err(MakeError::Busy);
-    }
     lands(&h.tables, pid, dst, CLASS_IPC).map_err(MakeError::Cap)?;
     if h.clock == u64::MAX {
         return Err(MakeError::Cap(CapError::ClockExhausted));

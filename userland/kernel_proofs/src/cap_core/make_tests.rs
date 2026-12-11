@@ -74,10 +74,10 @@ fn a_refused_make_takes_no_object_and_changes_nothing() {
 }
 
 #[test]
-fn a_process_inside_an_ipc_call_makes_nothing() {
+fn a_process_with_a_thread_blocked_in_ipc_still_makes() {
     let mut h = held(IPC_MASK);
     h.ipc.th[A as usize] = TState::ReplyWait { server: 2 };
-    assert_eq!(make(&mut h, A, KEY, KIND_ENDPOINT, 1), Err(MakeError::Busy));
+    assert!(make(&mut h, A, KEY, KIND_ENDPOINT, 1).is_ok(), "another thread makes; IPC state is per thread");
 }
 
 #[test]

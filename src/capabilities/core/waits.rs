@@ -13,12 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Which thread of a process is inside an endpoint call, and which threads
-//! wait on a notification. The IPC state of the core is per process, as
-//! `Formal.Cap` is (`Ipc.th : Pid → TState`): one thread of a process at
-//! a time sends, calls or receives, and while it is blocked the process
-//! makes no other call the specification would refuse a blocked process.
-//! The kernel wakes the thread recorded here.
+//! Which threads are inside an endpoint call, and which wait on a
+//! notification. Each thread has its own IPC state, so any number of a
+//! the threads of the process may be blocked at once. The kernel wakes the threads
+//! recorded here.
 
 use alloc::collections::BTreeMap;
 use alloc::vec::Vec;
@@ -31,7 +29,7 @@ use super::types::{CapError, Handle, Pid};
 pub enum Refused {
     Cap(CapError),
     Ipc(IpcError),
-    /// Another thread of the process is inside an endpoint call.
+    /// The thread is inside another call already.
     Busy,
 }
 
@@ -44,13 +42,13 @@ pub enum Op {
 }
 
 pub struct Waits {
-    /// For each process, the thread inside an endpoint call and the call.
+    /// For each thread inside an endpoint call, itself and the call.
     pub actor: Vec<Option<(Pid, Op)>>,
-    /// For each process blocked in a send: a receiver took the message.
+    /// For each thread blocked in a send: a receiver took the message.
     /// A send that runs again without it was cancelled.
     pub taken: Vec<bool>,
-    /// For each process, the slot a capability carried with the message it
-    /// was handed landed in, 0 for none.
+    /// For each thread, the slot of its process table a capability carried
+    /// with the message it was handed landed in, 0 for none.
     pub landed: Vec<Handle>,
     /// The threads waiting on each notification, by object index.
     pub note: Vec<Vec<Pid>>,
@@ -73,7 +71,7 @@ impl Waits {
         }
     }
 
-    /// The thread inside an endpoint call for process `p`, if any.
+    /// `p` if thread `p` is inside an endpoint call.
     pub fn thread(&self, p: Pid) -> Option<Pid> {
         self.actor.get(p as usize).copied().flatten().map(|(t, _)| t)
     }

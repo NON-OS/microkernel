@@ -88,20 +88,26 @@ fn a_call_gets_the_one_reply() {
     assert_eq!(send(&mut h, C, KC, CT, 1, msg(1), true, 0), Ok(Went { now: Now::Wait, wake: Some(ST) }));
     assert!(matches!(poll(&mut h, S, KS, ST), Polled::Done(Some(_))));
     assert_eq!(poll(&mut h, C, KC, CT), Polled::Pending, "taken, not yet answered");
-    assert_eq!(reply(&mut h, S, KS, msg(2)), Ok(Some(CT)));
+    assert_eq!(reply(&mut h, S, KS, ST, msg(2)), Ok(Some(CT)));
     match poll(&mut h, C, KC, CT) {
         Polled::Done(Some(g)) => assert_eq!((g.d.badge, g.d.msg), (0, msg(2))),
         other => panic!("{other:?}"),
     }
-    assert_eq!(reply(&mut h, S, KS, msg(3)), Err(Refused::Ipc(IpcError::NoRight)), "one reply");
+    assert_eq!(reply(&mut h, S, KS, ST, msg(3)), Err(Refused::Ipc(IpcError::NoRight)), "one reply");
 }
 
 #[test]
-fn one_thread_of_a_process_is_inside_an_endpoint_call() {
+fn threads_of_one_process_block_at_once_and_its_table_steps_go_on() {
     let mut h = world();
     send(&mut h, C, KC, CT, 1, msg(1), false, 0).unwrap();
-    assert_eq!(send(&mut h, C, KC, CT2, 1, msg(2), false, 0), Err(Refused::Busy));
-    assert_eq!(run(&mut h, C, KC, Call::Delete { slot: 1 }), Err(Refused::Busy), "a blocked process steps nothing");
+    assert_eq!(send(&mut h, C, KC, CT2, 1, msg(2), false, 0).unwrap().now, Now::Wait, "a second thread blocks too");
+    assert_eq!(send(&mut h, C, KC, CT, 1, msg(3), false, 0), Err(Refused::Busy), "a thread is in one call at a time");
+    assert_eq!(run(&mut h, C, KC, Call::Copy { src: 1, dst: 2, rights: 1 }), Ok(()), "the leader steps its table");
+    let first = receive(&mut h, S, KS, ST, 1, 0).unwrap();
+    assert_eq!(first.wake, Some(CT), "first come, first served");
+    let second = receive(&mut h, S, KS, ST, 1, 0).unwrap();
+    assert_eq!(second.wake, Some(CT2));
+    assert_eq!((poll(&mut h, C, KC, CT), poll(&mut h, C, KC, CT2)), (Polled::Done(None), Polled::Done(None)));
 }
 
 #[test]
@@ -160,7 +166,7 @@ fn a_thread_ending_with_a_message_it_never_read_leaves_none_behind() {
     receive(&mut h, S, KS, ST, 1, 0).unwrap();
     send(&mut h, C, KC, CT, 1, msg(6), false, 0).unwrap();
     leave(&mut h, S, KS, ST);
-    assert!(h.ipc.inbox[S as usize].is_none());
+    assert!(h.ipc.inbox[ST as usize].is_none());
     assert_eq!(poll(&mut h, S, KS, ST), Polled::Cancelled);
 }
 
@@ -171,6 +177,40 @@ fn a_caller_ending_spends_the_reply_owed_to_it() {
     send(&mut h, C, KC, CT, 1, msg(1), true, 0).unwrap();
     poll(&mut h, S, KS, ST);
     leave(&mut h, C, KC, CT);
-    assert_eq!(reply(&mut h, S, KS, msg(2)), Err(Refused::Ipc(IpcError::NoRight)));
-    assert!(h.ipc.inbox[C as usize].is_none(), "no stale reply for the next receive");
+    assert_eq!(reply(&mut h, S, KS, ST, msg(2)), Err(Refused::Ipc(IpcError::NoRight)));
+    assert!(h.ipc.inbox[CT as usize].is_none(), "no stale reply for the next receive");
+}
+
+#[test]
+fn a_sibling_deleting_the_slot_a_thread_waits_through_cancels_its_call() {
+    let mut h = world();
+    send(&mut h, C, KC, CT, 1, msg(1), false, 0).unwrap();
+    assert_eq!(run(&mut h, C, KC, Call::Delete { slot: 1 }), Ok(()));
+    assert_eq!(stirred(&h), vec![CT]);
+    assert_eq!(poll(&mut h, C, KC, CT), Polled::Cancelled);
+    assert!(h.ipc.queues.iter().all(|q| q.head.is_none()), "off the queue");
+}
+
+#[test]
+fn a_server_thread_ending_with_a_call_it_took_releases_the_caller() {
+    let mut h = world();
+    join(&mut h, S, KS, 22);
+    receive(&mut h, S, KS, ST, 1, 0).unwrap();
+    send(&mut h, C, KC, CT, 1, msg(1), true, 0).unwrap();
+    poll(&mut h, S, KS, ST);
+    assert!(!leave(&mut h, S, KS, ST), "the process runs on in its other threads");
+    assert_eq!(stirred(&h), vec![CT]);
+    assert_eq!(poll(&mut h, C, KC, CT), Polled::Cancelled);
+    assert_eq!(reply(&mut h, S, KS, 22, msg(2)), Err(Refused::Ipc(IpcError::NoRight)), "another thread owes it nothing");
+}
+
+#[test]
+fn a_delete_elsewhere_cancels_no_thread_whose_slot_still_holds() {
+    let mut h = world();
+    send(&mut h, C, KC, CT, 1, msg(1), false, 0).unwrap();
+    assert_eq!(run(&mut h, S, KS, Call::Copy { src: 1, dst: 3, rights: 1 }), Ok(()));
+    assert_eq!(run(&mut h, S, KS, Call::Delete { slot: 3 }), Ok(()));
+    assert!(run(&mut h, C, KC, Call::Move { src: 1, dst: 1 }).is_err(), "a refused step cancels nothing");
+    assert_eq!(stirred(&h), Vec::<u32>::new());
+    assert_eq!(poll(&mut h, C, KC, CT), Polled::Pending, "still waits through its slot");
 }

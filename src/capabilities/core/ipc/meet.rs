@@ -21,19 +21,20 @@ use super::super::slot::{get, handle_ok, live};
 use super::super::types::{Cap, Handle, Pid, SlotRef, Table, KIND_ENDPOINT};
 use super::types::{ix, Ipc, IpcError, Msg, TState};
 
-/// The endpoint capability at `caller` handle `h`, holding `right`, for
-/// an endpoint this table of queues has.
+/// The endpoint capability at handle `h` of the table thread `caller` acts
+/// on, holding `right`, for an endpoint this table of queues has.
 pub(super) fn endpoint(tables: &[Table], ipc: &Ipc, caller: Pid, h: Handle, right: u16) -> Result<Cap, IpcError> {
-    if !live(tables, caller) {
+    let s = ipc.space_of(caller);
+    if !live(tables, s) {
         return Err(IpcError::NoCaller);
     }
     if !ipc.running(caller) {
         return Err(IpcError::NotRunning);
     }
-    if !handle_ok(tables, caller, h) {
+    if !handle_ok(tables, s, h) {
         return Err(IpcError::BadHandle);
     }
-    let k = match get(tables, SlotRef { pid: caller, handle: h }) {
+    let k = match get(tables, SlotRef { pid: s, handle: h }) {
         Some(k) => k,
         None => return Err(IpcError::Empty),
     };

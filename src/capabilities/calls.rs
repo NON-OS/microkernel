@@ -113,14 +113,14 @@ pub fn receive(c: Caller, ep: Handle, land: Handle, deadline: Option<u64>) -> Re
 
 /// `reply` to the call the process took.
 pub fn reply(c: Caller, msg: Msg) -> Result<(), Fail> {
-    let to = with(|h| rendezvous::reply(h, c.group, c.key, msg)).ok_or_else(no_table)?;
+    let to = with(|h| rendezvous::reply(h, c.group, c.key, c.tid, msg)).ok_or_else(no_table)?;
     wake(to.map_err(Fail::Refused)?.into_iter().collect());
     Ok(())
 }
 
 /// `signal` bits on a notification.
 pub fn signal(c: Caller, n: Handle, bits: u64) -> Result<(), Fail> {
-    let woken = with(|h| notice::signal(h, c.group, c.key, n, bits)).ok_or_else(no_table)?;
+    let woken = with(|h| notice::signal(h, c.group, c.key, c.tid, n, bits)).ok_or_else(no_table)?;
     wake(woken.map_err(Fail::Refused)?);
     Ok(())
 }

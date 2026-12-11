@@ -45,16 +45,17 @@ impl Notes {
 
 /// The notification capability at `caller` handle `h`, holding `right`.
 fn notification(tables: &[Table], ipc: &Ipc, notes: &Notes, caller: Pid, h: Handle, right: u16) -> Result<Cap, IpcError> {
-    if !live(tables, caller) {
+    let s = ipc.space_of(caller);
+    if !live(tables, s) {
         return Err(IpcError::NoCaller);
     }
     if !ipc.running(caller) {
         return Err(IpcError::NotRunning);
     }
-    if !handle_ok(tables, caller, h) {
+    if !handle_ok(tables, s, h) {
         return Err(IpcError::BadHandle);
     }
-    let k = get(tables, SlotRef { pid: caller, handle: h }).ok_or(IpcError::Empty)?;
+    let k = get(tables, SlotRef { pid: s, handle: h }).ok_or(IpcError::Empty)?;
     if k.kind != KIND_NOTIFICATION || ix(k.object) >= notes.word.len() {
         return Err(IpcError::NotNotification);
     }

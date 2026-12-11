@@ -34,5 +34,9 @@ pub fn members(pid: Pid) -> Vec<Pid> {
 
 /// Whether a thread of the process at `pid` is inside an endpoint call.
 pub fn in_call(pid: Pid) -> bool {
-    with(|h| h.waits.thread(pid).is_some()).unwrap_or(false)
+    with(|h| {
+        let live = h.tables.get(pid as usize).is_some_and(|t| t.live);
+        live && h.members[pid as usize].iter().any(|&t| h.waits.thread(t).is_some())
+    })
+    .unwrap_or(false)
 }

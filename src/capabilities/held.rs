@@ -25,7 +25,7 @@ use spin::Mutex;
 
 use alloc::vec::Vec;
 
-use super::core::life::{open, run as run_as, Held};
+use super::core::life::{empties, open, run as run_as, Held};
 use super::core::member::{join, leave};
 use super::core::rendezvous::stirred;
 use super::core::waits::Refused;
@@ -77,11 +77,11 @@ pub fn leave_process(group: Pid, key: usize, pid: Pid) {
 
 /// Carry out `call` on `caller` table for the process `key`, through the
 /// the one entry of core. NoCaller when that process holds no open table. A
-/// thread whose call a revoke cancelled is woken.
+/// thread whose call a delete, move or revoke cancelled is woken.
 pub fn run(caller: Pid, key: usize, call: Call) -> Result<(), Refused> {
     let (done, woken) = with(|h| {
         let done = run_as(h, caller, key, call);
-        let woken = if done.is_ok() && matches!(call, Call::Revoke { .. }) { stirred(h) } else { Vec::new() };
+        let woken = if done.is_ok() && empties(call) { stirred(h) } else { Vec::new() };
         (done, woken)
     })
     .unwrap_or((Err(Refused::Cap(CapError::NoCaller)), Vec::new()));

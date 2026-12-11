@@ -33,7 +33,7 @@ pub fn cancel_gone(tables: &[Table], ipc: &mut Ipc) -> usize {
             _ => None,
         };
         if let Some((ep, h)) = through {
-            if get(tables, SlotRef { pid: p as Pid, handle: h }).is_none() {
+            if get(tables, SlotRef { pid: ipc.space_of(p as Pid), handle: h }).is_none() {
                 unlink(ipc, ep, p as Pid);
                 ipc.th[p] = TState::Running;
                 woken += 1;

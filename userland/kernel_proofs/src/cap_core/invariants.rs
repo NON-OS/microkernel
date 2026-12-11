@@ -67,7 +67,8 @@ fn queues(h: &Held, out: &mut Vec<String>) {
         // Formal.Cap.cancelGone: no thread stays blocked through a slot
         // that no longer holds a capability.
         if let TState::SendBlocked { h: slot, .. } | TState::RecvBlocked { h: slot, .. } = t {
-            let held = h.tables.get(p).and_then(|x| x.slots.get(*slot as usize)).is_some_and(|k| k.is_some());
+            let s = h.ipc.space_of(p as u32) as usize;
+            let held = h.tables.get(s).and_then(|x| x.slots.get(*slot as usize)).is_some_and(|k| k.is_some());
             if !held {
                 out.push(format!("pid {p} blocked through its slot {slot}, which is empty"));
             }
@@ -94,13 +95,14 @@ fn replies(h: &Held, out: &mut Vec<String>) {
     }
 }
 
-/// A thread recorded inside an endpoint call is a member of its process,
-/// and the process is not running unless it was handed its answer.
+/// A thread recorded inside an endpoint call is recorded at its own index
+/// and is a member of the process whose table it acts on.
 fn actors(h: &Held, out: &mut Vec<String>) {
-    for (g, a) in h.waits.actor.iter().enumerate() {
+    for (i, a) in h.waits.actor.iter().enumerate() {
         if let Some((t, _)) = a {
-            if !h.members.get(g).is_some_and(|m| m.contains(t)) {
-                out.push(format!("thread {t} inside a call for process {g}, not a member"));
+            let g = h.ipc.space_of(*t) as usize;
+            if *t as usize != i || !h.members.get(g).is_some_and(|m| m.contains(t)) {
+                out.push(format!("thread {t} (at {i}) inside a call for process {g}, not a member"));
             }
         }
     }

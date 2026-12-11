@@ -36,17 +36,19 @@ pub fn transfer(tables: &mut [Table], ipc: &Ipc, clock: &mut u64, caller: Pid, e
     if e.rights & RIGHT_GRANT == 0 {
         return Err(IpcError::NoRight);
     }
-    if !handle_ok(tables, caller, src) {
+    let s = ipc.space_of(caller);
+    if !handle_ok(tables, s, src) {
         return Err(IpcError::BadHandle);
     }
-    let from = SlotRef { pid: caller, handle: src };
+    let from = SlotRef { pid: s, handle: src };
     let k = match get(tables, from) {
         Some(k) => k,
         None => return Err(IpcError::Empty),
     };
     let (r, land) = peek_receiver(ipc, e.object).ok_or(IpcError::NoReceiver)?;
-    let to = SlotRef { pid: r, handle: land };
-    if land == 0 || !handle_ok(tables, r, land) || get(tables, to).is_some() || !admits(tables, r, k.class) {
+    let rs = ipc.space_of(r);
+    let to = SlotRef { pid: rs, handle: land };
+    if land == 0 || !handle_ok(tables, rs, land) || get(tables, to).is_some() || !admits(tables, rs, k.class) {
         return Err(IpcError::NoLanding);
     }
     let next = tick(clock)?;

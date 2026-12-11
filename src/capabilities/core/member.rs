@@ -23,10 +23,15 @@ use super::life::{close, Held};
 use super::rendezvous::abandon;
 use super::types::Pid;
 
-/// Thread `tid` joins the process `key` whose table is at `group`.
+/// Thread `tid` joins the process `key` whose table is at `group`: it acts
+/// on that table, with IPC state of its own.
 pub fn join(h: &mut Held, group: Pid, key: usize, tid: Pid) {
     if h.owned(group, key) && !h.members[group as usize].contains(&tid) {
         h.members[group as usize].push(tid);
+        h.ipc.reset(tid);
+        h.ipc.space[tid as usize] = group;
+        h.waits.reach(tid);
+        h.waits.clear(tid);
     }
 }
 
@@ -39,9 +44,15 @@ pub fn leave(h: &mut Held, group: Pid, key: usize, tid: Pid) -> bool {
     if !h.owned(group, key) {
         return false;
     }
+    if !h.members[group as usize].contains(&tid) {
+        return false;
+    }
     h.members[group as usize].retain(|&t| t != tid);
-    abandon(h, group, tid);
+    abandon(h, tid);
     h.waits.unlist(tid);
+    if tid != group {
+        h.ipc.reset(tid);
+    }
     if !h.members[group as usize].is_empty() {
         return false;
     }

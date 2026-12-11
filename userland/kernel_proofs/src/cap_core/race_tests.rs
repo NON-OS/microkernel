@@ -48,7 +48,7 @@ fn a_signal_racing_a_wait_at_its_deadline_loses_no_bit() {
         thread::spawn(move || {
             for r in 0..ROUNDS {
                 start.wait();
-                signal(&mut held.lock().unwrap(), P, K, 1, 1 << (r % 64)).unwrap();
+                signal(&mut held.lock().unwrap(), P, K, P, 1, 1 << (r % 64)).unwrap();
                 start.wait();
             }
         })

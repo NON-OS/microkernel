@@ -48,11 +48,12 @@ ways, each to be closed, not kept: a message is the 64 bytes of
 length and use a 16-byte `info` in place of `caps_out`: in, the slot a
 capability may land in at offset 8; out, the badge at 0 and the slot where
 one landed at 8; `KWAI` writes the bits at a third argument, since a
-64-bit word does not fit beside a negative errno. The IPC state of
-`Formal.Cap` is per process, so one thread of a process is inside an
-endpoint call at a time, and a process with a thread blocked in one is
-refused every table call (`EBUSY`); a state per thread is the next change to
-the specification.
+64-bit word does not fit beside a negative errno. IPC state is per thread in
+the kernel: any number of the threads of a process may be blocked at once, each
+acting on the table of its process, and a delete, move or revoke that empties
+the slot a thread waits through cancels that the call of the thread. `Formal.Cap`
+still keeps IPC state per process; moving it to threads is the next change
+to the specification.
 
 ### Memory and address spaces (7)
 

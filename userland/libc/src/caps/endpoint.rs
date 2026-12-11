@@ -15,11 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Endpoints and notifications through the capability core. A handle names
 //! a slot of the table of the calling process. A message is at most 64 bytes.
-//! One thread of a process is inside an endpoint call at a time; another
-//! gets EBUSY. Each call returns a negative errno on refusal: EPIPE when a
-//! call was cancelled (its capability revoked, or the process that owed
-//! the reply ended), ETIMEDOUT when a wait ran out, EAGAIN when a wait with
-//! no time to wait found nothing.
+//! Every thread has its own IPC state: threads of one process block in
+//! calls at once. Each call returns a negative errno on refusal: EPIPE when
+//! a call was cancelled (the slot it waited through emptied, or the thread
+//! that owed the reply ended), ETIMEDOUT when a wait ran out, EAGAIN when a
+//! wait with no time to wait found nothing.
 
 use crate::syscall::{call_raw, N_EP_CALL, N_EP_RECEIVE, N_EP_REPLY_RECEIVE, N_EP_SEND, N_NTF_SIGNAL, N_NTF_WAIT, N_OBJ_NEW};
 

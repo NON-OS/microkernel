@@ -48,7 +48,7 @@ fn ipc(e: IpcError) -> i64 {
     }
 }
 
-/// Busy: another thread of the process is inside an endpoint call.
+/// Busy: the thread is inside another call.
 pub(super) fn refused(e: Refused) -> i64 {
     match e {
         Refused::Cap(e) => cap(e),
@@ -61,7 +61,6 @@ pub(super) fn make(e: MakeError) -> i64 {
     match e {
         MakeError::Cap(e) => cap(e),
         MakeError::NotMade => ERRNO_INVAL,
-        MakeError::Busy => ERRNO_BUSY,
         MakeError::Full => ERRNO_NOSPC,
     }
 }
