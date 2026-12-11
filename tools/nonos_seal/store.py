@@ -1,0 +1,79 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+"""Resolve image store entries from the selected profile and build outputs."""
+
+import json
+import os
+import subprocess
+import sys
+
+from . import capsules
+
+
+def store_entries(store, capsules_out, linux_out, catalogue, enabled, out):
+    """Resolve the selected store groups to files used by the image packer.
+
+    Refuse development-only suites in a release profile and propagate packing
+    errors. Include the wallpaper collection when its capsule is enabled.
+    """
+    by_bin = {f"{e['dir']}/target/{e['target']}/release/{e['bin']}": os.path.join(capsules_out, e["slug"], e["bin"])
+              for e in catalogue}
+    with open("tools/nix/store.json") as f:
+        groups = json.load(f)
+    entries = []
+    wanted = [g for g in ("demo", "media", "linux") if store.get(g, True)]
+    # Include development test files only where their capsules were enrolled.
+    if capsules.DEVELOPMENT:
+        wanted.append("dev")
+    # Include the CPython suite only when the profile requests it.
+    if store.get("cpython_tests", False):
+        wanted.append("cpython_tests")
+    # The std test suite likewise, and only where its capsule was enrolled: a
+    # release that asks for it is refused, never sealed without it.
+    if store.get("std_tests", False):
+        if not capsules.DEVELOPMENT:
+            sys.exit("  nonos.toml: [store] std_tests is for development images only; "
+                     "a release seal refuses it")
+        wanted.append("std_tests")
+    # The wasm spec tests, wasm and the suite likewise (userland/capsule_wasm_spec).
+    if store.get("wasm_spec", False):
+        if not capsules.DEVELOPMENT:
+            sys.exit("  nonos.toml: [store] wasm_spec is for development images only; "
+                     "a release seal refuses it")
+        wanted.append("wasm_spec")
+    if "nonos-capsule-wallpaper-catalog" in enabled:
+        wanted.append("wallpapers")
+    for group in wanted:
+        for entry in groups[group]:
+            src = entry["file"]
+            if src in by_bin:
+                src = by_bin[src]
+            elif src.startswith("target/upstream-"):
+                src = upstream_file(capsules_out, src)
+            elif src.startswith("target/linux-userland/"):
+                src = os.path.join(linux_out, os.path.relpath(src, "target/linux-userland"))
+            elif src == "target/wallpapers/collection":
+                src = os.path.join(out, "wallpapers", "collection")
+                subprocess.run(["python3", "tools/nonos-wallpaper-pack", "pack", src], check=True)
+            entries += ["--entry", f"{entry['path']}={src}"]
+    return entries
+
+
+def upstream_file(capsules_out, src):
+    """Resolve a target/upstream path within the corresponding capsule output."""
+    slug, rest = src[len("target/upstream-"):].split("/", 1)
+    return os.path.join(capsules_out, slug, rest)
