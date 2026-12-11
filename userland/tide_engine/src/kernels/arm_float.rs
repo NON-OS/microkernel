@@ -76,6 +76,7 @@ pub fn dot8(a: &[f32], b: &[f32]) -> f32 {
 }
 
 pub fn widen(h: &[u16], out: &mut [f32]) {
-    // SAFETY: as dot8.
+    // SAFETY: widen_simd needs NEON; reached only through the NEON
+    // tables, which `kernels` hands out on builds whose target has NEON.
     unsafe { widen_simd(h, out) }
 }

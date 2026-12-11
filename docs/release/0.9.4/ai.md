@@ -30,6 +30,7 @@ model file and quantisation. Last host measurement, Qwen3-30B-A3B in 15 GB,
 | B-16 | Q4_K blocks fuzzed against ggml decode and the scalar class on every class the CPU runs, tiles included (`q4k_block`) | engine | built |
 | B-17 | a models drive read by its pins fuzzed with a bit flipped anywhere: refused, or the bytes of the file (`pkg_models`) | engine | built |
 | B-18 | the tile kernels read only inside the packed batch: a batch whose activations are not the rows' length is not tiled | engine | built |
+| B-19 | every unsafe block and unsafe fn in the tide crates names its invariant, checked by `tide_unsafe` | engine | built |
 
 ## The records
 

@@ -77,22 +77,26 @@ pub(super) fn q8_0_row(row: &[u8], d: &[f32], qs: &[i8]) -> f32 {
 }
 
 pub(super) fn q4_k_row(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
-    // SAFETY: as q8_0_row.
+    // SAFETY: q4_k_simd needs AVX2 and F16C; only tables `kernels` hands
+    // out after CPUID shows both name this function.
     unsafe { q4_k_simd(row, d, qs, bsums) }
 }
 
 pub(super) fn q6_k_row(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
-    // SAFETY: as q8_0_row.
+    // SAFETY: q6_k_simd needs AVX2 and F16C; only tables `kernels` hands
+    // out after CPUID shows both name this function.
     unsafe { q6_k_simd(row, d, qs, bsums) }
 }
 
 pub fn dot8(a: &[f32], b: &[f32]) -> f32 {
-    // SAFETY: as q8_0_row.
+    // SAFETY: x86::dot8 needs AVX2; only tables `kernels` hands out after
+    // CPUID shows it name this function.
     unsafe { super::x86::dot8(a, b) }
 }
 
 pub(super) fn widen(h: &[u16], out: &mut [f32]) {
-    // SAFETY: as q8_0_row; `kernels` checked F16C with AVX2.
+    // SAFETY: x86::widen needs AVX2 and F16C; only tables `kernels` hands
+    // out after CPUID shows both name this function.
     unsafe { super::x86::widen(h, out) }
 }
 

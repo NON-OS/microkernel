@@ -464,11 +464,6 @@ short 1 userland/rtl8169_proofs/src/tests/rx_handler_tests.rs
 short 1 userland/rtl8169_proofs/src/tests/tx_handler_tests.rs
 short 1 userland/rtsx_proofs/libc_shim/src/reach.rs
 short 1 userland/storvsc_proofs/src/model/pages.rs
-short 1 userland/tide_engine/src/kernels/arm.rs
-short 1 userland/tide_engine/src/kernels/arm_float.rs
-short 5 userland/tide_engine/src/kernels/arm_table.rs
-short 3 userland/tide_engine/src/kernels/x86_avx2.rs
-short 1 userland/tide_engine/src/kernels/x86_avx2_batch.rs
 short 1 userland/upstream-src/ring-0.17.14/src/aead/aes/bs.rs
 short 2 userland/upstream-src/ring-0.17.14/src/aead/aes/ffi.rs
 short 2 userland/upstream-src/ring-0.17.14/src/aead/gcm/ffi.rs

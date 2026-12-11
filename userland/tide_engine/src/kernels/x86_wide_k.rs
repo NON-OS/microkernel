@@ -73,8 +73,7 @@ pub(super) fn tree(s: [__m512i; 4]) -> __m512i {
 fn q4_k_isums(w: &[u8], a: &[i8], bsums: &[i16]) -> (i32, i32) {
     super::x86::ahead(w);
     let (sc, mn) = q4_k::scales_mins(&w[4..16]);
-    // SAFETY: `sc` is eight readable bytes, as the 64-bit load reads.
-    let eight = unsafe { _mm_loadl_epi64(sc.as_ptr().cast()) };
+    let eight = _mm_cvtsi64_si128(i64::from_le_bytes(sc));
     let scales = _mm512_castsi128_si512(_mm_cvtepu8_epi16(eight));
     let mask = _mm512_set1_epi8(0x0f);
     let mut steps = [_mm512_setzero_si512(); 4];
@@ -86,11 +85,10 @@ fn q4_k_isums(w: &[u8], a: &[i8], bsums: &[i16]) -> (i32, i32) {
     }
     // The minimums' sum in one multiply: each minimum widened twice over,
     // group g beside its activation sum, the pairs summed in i32 lanes.
-    // SAFETY: `mn` is eight readable bytes and `bsums[..16]` sixteen
-    // readable i16; neither load has an alignment rule.
-    let (mins, sums) = unsafe {
-        (_mm_loadl_epi64(mn.as_ptr().cast()), _mm256_loadu_si256(bsums[..16].as_ptr().cast()))
-    };
+    let mins = _mm_cvtsi64_si128(i64::from_le_bytes(mn));
+    // SAFETY: `bsums[..16]` is sixteen readable i16, as the 256-bit load
+    // reads, and the load has no alignment rule.
+    let sums = unsafe { _mm256_loadu_si256(bsums[..16].as_ptr().cast()) };
     let mins = _mm256_cvtepu8_epi16(_mm_unpacklo_epi8(mins, mins));
     let imin = super::x86::hsum256(_mm256_madd_epi16(sums, mins));
     (_mm512_reduce_add_epi32(tree(steps)), imin)

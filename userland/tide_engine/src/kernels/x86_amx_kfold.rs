@@ -48,7 +48,8 @@ pub(super) fn fold_block(
                 (s(2 * q) & 0xffff) | (s(2 * q + 1) << 16)
             })
         });
-        // SAFETY: sixteen readable i32; no alignment rule.
+        // SAFETY: `v` is an array of sixteen i32, as the 512-bit load
+        // reads, and the load has no alignment rule.
         unsafe { _mm512_loadu_si512(v.as_ptr().cast()) }
     });
     let da = per_act(group, |a| a.d[b]);
@@ -60,7 +61,8 @@ pub(super) fn fold_block(
             imin = _mm512_add_epi32(imin, _mm512_madd_epi16(*quad, _mm512_set1_epi32(m2)));
         }
         let taken = _mm512_mul_ps(_mm512_cvtepi32_ps(imin), _mm512_mul_ps(_mm512_set1_ps(mw), da));
-        // SAFETY: the sixteen i32 lie of row m at 16 m in each sum tile.
+        // SAFETY: m < 16 and each sum tile is 256 i32, so the sixteen
+        // from 16 m are inside it; the loads have no alignment rule.
         let (h, l) = unsafe {
             (
                 _mm512_loadu_si512(hi[T * m..].as_ptr().cast()),

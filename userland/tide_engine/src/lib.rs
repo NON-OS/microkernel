@@ -18,6 +18,7 @@
 //! is needed, so one read of the weights advances them all.
 
 #![no_std]
+#![deny(unsafe_op_in_unsafe_fn)]
 
 extern crate alloc;
 

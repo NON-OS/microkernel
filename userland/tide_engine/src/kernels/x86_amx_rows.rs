@@ -79,7 +79,8 @@ pub(super) unsafe fn q8_0(
 ) {
     let blocks = row_bytes / q8_0::BLOCK;
     let len = q8_0::QK * blocks;
-    // SAFETY: the contract of the caller.
+    // SAFETY: the contract of the caller gives what `begin` asks: AMX-TILE and
+    // AMX-INT8 present and the tile state granted to this process.
     let tiles = unsafe { Tiles::begin(32) };
     let mut c = [0i32; T * T];
     for (g, group) in acts.chunks(T).enumerate() {

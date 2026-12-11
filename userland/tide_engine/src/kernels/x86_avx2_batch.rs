@@ -89,7 +89,8 @@ pub fn batch(k: &super::Kernels, kind: BatchKind, row: &[u8], acts: &[ActRow], o
         // SAFETY: only the AVX2 and 512-bit tables name this function, and
         // `kernels` hands those out after CPUID shows AVX2 and F16C.
         BatchKind::Q4K => unsafe { q4_k(row, acts, out) },
-        // SAFETY: as above.
+        // SAFETY: q6_k needs AVX2 and F16C, as q4_k does, and is named only
+        // in the same tables.
         BatchKind::Q6K => unsafe { q6_k(row, acts, out) },
     }
 }

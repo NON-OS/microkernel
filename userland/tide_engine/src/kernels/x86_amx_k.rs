@@ -50,7 +50,8 @@ pub(super) unsafe fn q4_k(
             (q4_k::scales_mins(&blk[4..16]), q4_k::multipliers(blk))
         })
         .collect();
-    // SAFETY: the contract of the caller.
+    // SAFETY: the contract of the caller gives what `begin` asks: AMX-TILE and
+    // AMX-INT8 present and the tile state granted to this process.
     let tiles = unsafe { Tiles::begin(64) };
     let groups: Vec<&[ActRow]> = acts.chunks(T).collect();
     let (mut c2, mut c4): (HiLo, Pair) = ([[0; T * T]; 2], [[0; T * T]; 4]);

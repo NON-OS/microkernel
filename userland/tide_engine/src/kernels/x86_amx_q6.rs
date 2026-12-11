@@ -58,7 +58,8 @@ fn split(w: &[u8], row_bytes: usize) -> (Vec<i8>, Vec<i8>, Vec<f32>) {
 fn fold(acc: &mut Acc, c: (&[i32; 256], &[i32; 256]), dw: &[f32], group: &[ActRow], b: usize) {
     let da = per_act(group, |a| a.d[b]);
     for (m, row) in acc.iter_mut().enumerate() {
-        // SAFETY: the sixteen i32 lie of row m at 16 m in each sum tile.
+        // SAFETY: m < 16 and each sum tile is 256 i32, so the sixteen
+        // from 16 m are inside it; the loads have no alignment rule.
         let (h, l) = unsafe {
             let at = |t: &[i32; 256]| _mm512_loadu_si512(t[T * m..].as_ptr().cast());
             (at(c.0), at(c.1))
@@ -81,7 +82,8 @@ pub(super) unsafe fn q6_k(
     let blocks = row_bytes / q6_k::BLOCK;
     let len = 256 * blocks;
     let (hi, lo, dw) = split(w, row_bytes);
-    // SAFETY: the contract of the caller.
+    // SAFETY: the contract of the caller gives what `begin` asks: AMX-TILE and
+    // AMX-INT8 present and the tile state granted to this process.
     let tiles = unsafe { Tiles::begin(64) };
     let groups: Vec<&[ActRow]> = acts.chunks(T).collect();
     let (mut c2, mut c4): (HiLo, Pair) = ([[0; T * T]; 2], [[0; T * T]; 4]);

@@ -55,20 +55,23 @@ macro_rules! arm_table {
         }
 
         fn q5_0_row(row: &[u8], d: &[f32], qs: &[i8]) -> f32 {
-            // SAFETY: as q8_0_row.
+            // SAFETY: q5_0_simd needs the features of this table; the table is
+            // handed out only once the CPU has them.
             unsafe { q5_0_simd(row, d, qs) }
         }
 
         fn q4_k_row(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
             let mut out = [0f32];
-            // SAFETY: as q8_0_row.
+            // SAFETY: q4_k_batch needs the features of this table; the table is
+            // handed out only once the CPU has them.
             unsafe { q4_k_batch(row, &[ActRow { d, qs, bsums }], &mut out) };
             out[0]
         }
 
         fn q6_k_row(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
             let mut out = [0f32];
-            // SAFETY: as q8_0_row.
+            // SAFETY: q6_k_batch needs the features of this table; the table is
+            // handed out only once the CPU has them.
             unsafe { q6_k_batch(row, &[ActRow { d, qs, bsums }], &mut out) };
             out[0]
         }
@@ -76,9 +79,11 @@ macro_rules! arm_table {
         fn batch(k: &Kernels, kind: BatchKind, row: &[u8], acts: &[ActRow], out: &mut [f32]) {
             match kind {
                 BatchKind::Q8_0 | BatchKind::Q5_0 => one_by_one(k, kind, row, acts, out),
-                // SAFETY: as q8_0_row.
+                // SAFETY: q4_k_batch needs the features of this table, which
+                // the CPU has: the table is handed out only then.
                 BatchKind::Q4K => unsafe { q4_k_batch(row, acts, out) },
-                // SAFETY: as q8_0_row.
+                // SAFETY: q6_k_batch needs the features of this table, which
+                // the CPU has: the table is handed out only then.
                 BatchKind::Q6K => unsafe { q6_k_batch(row, acts, out) },
             }
         }

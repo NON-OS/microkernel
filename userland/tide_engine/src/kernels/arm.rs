@@ -29,7 +29,8 @@ pub fn load(b: &[u8]) -> uint8x16_t {
 #[target_feature(enable = "neon")]
 pub fn load_i8(a: &[i8]) -> int8x16_t {
     let a = &a[..16];
-    // SAFETY: as `load`.
+    // SAFETY: `a` is 16 readable i8 (sliced above), and the load has no
+    // alignment rule.
     unsafe { vld1q_s8(a.as_ptr()) }
 }
 
@@ -51,9 +52,8 @@ pub fn q4_k_values(w: &[u8]) -> [int8x16_t; 16] {
 pub fn q5_0_values(w: &[u8]) -> [int8x16_t; 2] {
     let nibbles = load(&w[6..]);
     let qh = u32::from_le_bytes([w[2], w[3], w[4], w[5]]);
-    let bits: [u8; 8] = [1, 2, 4, 8, 16, 32, 64, 128];
-    // SAFETY: `bits` is eight readable bytes.
-    let bit = vcombine_u8(unsafe { vld1_u8(bits.as_ptr()) }, unsafe { vld1_u8(bits.as_ptr()) });
+    // Lane i holds 1 << (i % 8).
+    let bit = vreinterpretq_u8_u64(vdupq_n_u64(0x8040_2010_0804_0201));
     let fifth = |half: u32| {
         let b = ((qh >> (16 * half)) & 0xffff) as u16;
         let bytes = vcombine_u8(vdup_n_u8(b as u8), vdup_n_u8((b >> 8) as u8));
