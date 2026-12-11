@@ -132,8 +132,10 @@ a magic (`NONOSBTR`, `NONOSBRR`), a length and the bytes, eight-aligned
 measurement. The stage hands both over where iBoot loaded them, as
 modules 5 and 6, and keeps them out of the memory the kernel may reuse.
 
-Without a record the object carries no evidence and the kernel stops at
-its check of the stage: `The bootloader could not be checked`. The stage
+Without a record the target stops: an object with no evidence boots to
+the check of the stage and no further (`The bootloader could not be
+checked`). `APPLE_NO_EVIDENCE=1` builds one anyway, for a lab run that
+means to show that stop. The stage
 measurement changes with every byte of the stage, its baked-in keys,
 root and floor among them, so a new stage needs a new enrolment and a new
 record.
