@@ -15,7 +15,7 @@ holds `Admin`.
 
 | Bit | Kernel name | What it admits |
 |---:|---|---|
-| 0 | `CoreExec` | `MkArgs`; with `IPC` and `Memory`, `MkCapsuleVerify`, and `MkCapsuleLoad` for a caller that also holds `SpawnBroker` or `ProcessSpawn`. |
+| 0 | `CoreExec` | With `IPC` and `Memory`, `MkCapsuleVerify`, and `MkCapsuleLoad` for a caller that also holds `SpawnBroker` or `ProcessSpawn`. |
 | 1 | `IO` | Nothing. The kernel list marks it as enforcing nothing. |
 | 2 | `Network` | Reaching the network services, and `MkSendConsentTake`. Removed on offline boots. A holder is refused `MkAttestDoc`. |
 | 3 | `IPC` | The eight IPC calls, `MkThreadSpawn`, `MkWait`, `MkKill`, `MkJob`, `MkProcOutput`, `MkProcError`, `MkProcInput`, `MkStdinRead`, `MkStdoutWrite`, `MkStderrWrite`, `MkPrivateWrite`, `MkToolRun`, `MkTtySet`. |

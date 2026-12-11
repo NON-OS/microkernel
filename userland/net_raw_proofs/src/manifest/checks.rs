@@ -17,7 +17,7 @@
 //! The calls of each raw capsule, held against its manifest.
 
 use super::scan::calls;
-use super::{granted, CAPSULES, CORE_EXEC, GATES};
+use super::{granted, CAPSULES, DEBUG, GATES};
 
 #[test]
 fn a_raw_capsule_asks_for_every_bit_its_calls_need() {
@@ -39,8 +39,9 @@ fn a_raw_capsule_asks_for_every_bit_its_calls_need() {
 
 #[test]
 fn a_call_outside_the_manifest_is_caught() {
-    // net.raw as it first booted: IPC|Memory and the raw bits, no CoreExec.
+    // net.raw as it first booted: IPC|Memory and the raw bits, no Debug,
+    // which its debug_line needs.
     let first = 0xC000_0000_0018u64;
-    assert_ne!(first & CORE_EXEC, CORE_EXEC);
-    assert!(calls("../capsule_net_raw").iter().any(|c| c == "args_into"));
+    assert_ne!(first & DEBUG, DEBUG);
+    assert!(calls("../capsule_net_raw").iter().any(|c| c == "debug_line"));
 }

@@ -17,7 +17,8 @@
 //! Every syscall a raw capsule makes, against the bits its manifest asks for.
 //! The kernel ends a capsule whose call is outside its signed manifest
 //! (SIGSYS, `[CAP-KILL]`), and only a boot shows it: the first lab boot of net.raw
-//! died at its first MkArgs, for want of CoreExec. The gate of each call is the
+//! died at its first MkArgs, for want of CoreExec, which MkArgs no longer
+//! needs: a valid token reads its own arguments. The gate of each call is the
 //! the cap table of kernel (src/syscall/contract/cap_table); a call this table
 //! does not know fails, so a new one is looked up before it ships.
 
@@ -26,13 +27,12 @@ mod scan;
 
 use std::path::{Path, PathBuf};
 
-const CORE_EXEC: u64 = 1 << 0;
 const IPC: u64 = 1 << 3;
-const DEBUG: u64 = 1 << 8;
+pub(super) const DEBUG: u64 = 1 << 8;
 
 /// libc call -> the bits the gate needs of its syscall (0: a valid token alone).
 const GATES: &[(&str, u64)] = &[
-    ("mk_args", CORE_EXEC),       // MkArgs: can_getpid
+    ("mk_args", 0),               // MkArgs: a valid token
     ("mk_debug", DEBUG),          // MkDebug: can_debug
     ("mk_ipc_call", IPC),         // MkIpcCall: can_ipc
     ("mk_ipc_call_timeout", IPC), // MkIpcCall: can_ipc
@@ -44,12 +44,12 @@ const GATES: &[(&str, u64)] = &[
     ("mk_time_millis", 0),
     ("mk_cap_check", 0),
     // the safe forms of libc (H-57): the same calls, the same gates.
-    ("args_into", CORE_EXEC),        // MkArgs: can_getpid
-    ("debug_line", DEBUG),           // MkDebug: can_debug
-    ("ipc_call", IPC),               // MkIpcCall: can_ipc
-    ("ipc_recv_from", IPC),          // MkIpcRecvFrom: can_ipc
-    ("ipc_reply", IPC),              // MkIpcReply: can_ipc
-    ("service_lookup_into", IPC),    // MkServiceLookup: can_ipc
+    ("args_into", 0),             // MkArgs: a valid token
+    ("debug_line", DEBUG),        // MkDebug: can_debug
+    ("ipc_call", IPC),            // MkIpcCall: can_ipc
+    ("ipc_recv_from", IPC),       // MkIpcRecvFrom: can_ipc
+    ("ipc_reply", IPC),           // MkIpcReply: can_ipc
+    ("service_lookup_into", IPC), // MkServiceLookup: can_ipc
 ];
 
 /// The safe forms the scan finds besides every `mk_` call.

@@ -87,7 +87,7 @@ theorem row_MkGetPid (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
 theorem row_MkArgs (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkArgs l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkArgs)) := by
-  have e : Formal.lookupReq (tag .MkArgs) = some ((.and (.has 0) .valid) : Formal.Req) := rfl
+  have e : Formal.lookupReq (tag .MkArgs) = some (.valid : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

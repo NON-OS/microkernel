@@ -2303,7 +2303,7 @@ def syscall.contract.cap_table.mk_ipc.check
     let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
     ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkArgs =>
-    let b ← syscall.caps.checks.core_exec.CapabilityToken.can_getpid caps
+    let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
     ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkThreadSpawn =>
     let b ← syscall.caps.checks.ipc.CapabilityToken.can_ipc caps

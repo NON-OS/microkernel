@@ -292,7 +292,7 @@ def capTable : List (Nat × Req) := [
   (1279871821, (.and (.has 3) .valid)), -- MkKill (mk_ipc)
   (1112492621, (.and (.has 3) .valid)), -- MkJob (mk_ipc)
   (1146111821, .valid), -- MkGetPid (mk_ipc)
-  (1380010829, (.and (.has 0) .valid)), -- MkArgs (mk_ipc)
+  (1380010829, .valid), -- MkArgs (mk_ipc)
   (1347638349, (.and (.has 3) .valid)), -- MkThreadSpawn (mk_ipc)
   (1112822605, .valid), -- MkSetTls (mk_ipc)
   (1296979021, .valid), -- MkThreadName (mk_ipc)

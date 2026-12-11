@@ -13,10 +13,11 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! A capsule may always learn its own pid. MkGetPid needs only a valid
-//! token, as MkProcStat does, which shows every pid to any valid caller.
-//! CoreExec still gates the rest: whatever a token holds, CoreExec adds its
-//! spawn args, and never its pid any more.
+//! A capsule may always learn its own pid and read the arguments it was
+//! started with. MkGetPid and MkArgs need only a valid token: the pid is one
+//! MkProcStat shows any valid caller, the arguments are the caller,
+//! and neither grants a right. Whatever a token holds, CoreExec adds
+//! neither; an invalid token gets neither.
 
 use super::token::{registered_syscalls, token};
 use crate::capabilities::Capability;
@@ -32,12 +33,19 @@ fn a_display_driver_s_token_may_ask_its_own_pid() {
     // driver.virtio_gpu0 holds hardware and IPC caps, and no CoreExec.
     let driver = token(vec![Capability::Hardware, Capability::IPC]);
     assert!(is_allowed(&driver, SyscallNumber::MkGetPid));
-    assert!(!is_allowed(&driver, SyscallNumber::MkArgs), "args stay behind CoreExec");
     assert!(!is_allowed(&token(vec![]), SyscallNumber::MkGetPid), "an empty token is not valid");
 }
 
 #[test]
-fn core_exec_adds_args_and_never_getpid() {
+fn a_valid_token_without_core_exec_may_read_its_args() {
+    // engine.tide holds IPC, Memory and storage caps, and no CoreExec.
+    let tide = token(vec![Capability::IPC, Capability::Memory, Capability::FileSystem]);
+    assert!(is_allowed(&tide, SyscallNumber::MkArgs));
+    assert!(!is_allowed(&token(vec![]), SyscallNumber::MkArgs), "an empty token is not valid");
+}
+
+#[test]
+fn core_exec_adds_neither_args_nor_getpid() {
     let bases = [
         vec![Capability::Hardware],
         vec![Capability::IPC, Capability::Memory],
@@ -52,7 +60,7 @@ fn core_exec_adds_args_and_never_getpid() {
             .into_iter()
             .filter(|&n| is_allowed(&with, n) && !is_allowed(&without, n))
             .collect();
-        assert!(added.contains(&SyscallNumber::MkArgs), "{added:?}");
+        assert!(!added.contains(&SyscallNumber::MkArgs), "{added:?}");
         assert!(!added.contains(&SyscallNumber::MkGetPid), "{added:?}");
     }
 }

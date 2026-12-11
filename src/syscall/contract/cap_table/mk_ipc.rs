@@ -26,7 +26,12 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
          * every pid to any valid caller, and nothing else comes with it.
          */
         SyscallNumber::MkGetPid => caps.is_valid(),
-        SyscallNumber::MkArgs => caps.can_getpid(),
+        /*
+         * A capsule may always read the arguments it was started with: they
+         * are its own, it learns nothing about anything else, and it gains
+         * no right by them.
+         */
+        SyscallNumber::MkArgs => caps.is_valid(),
         SyscallNumber::MkThreadSpawn => caps.can_ipc(),
         /*
          * A capsule may only move its own fs base; that mutates nothing

@@ -38,7 +38,7 @@ the ports.
 | `MKIL` | `0x4C494B4D` | `MkKill` | IPC | `can_ipc` `src/syscall/contract/cap_table/mk_ipc.rs:36` | Send SIGINT, SIGTERM or SIGKILL to a child, a supervised guest, or, with ProcessControl or Admin, any process. |
 | `MGPD` | `0x4450474D` | `MkGetPid` | valid token | `is_valid` `src/syscall/contract/cap_table/mk_ipc.rs:28` | the pid of the caller. |
 | `MTGR` | `0x5247544D` | `MkThreadGroup` | IPC | `can_ipc` `src/syscall/contract/cap_table/mk_ipc.rs:52` | The process the thread of a pid belongs to, so a service can tell its own workers' messages; a thread of no other process answers its own pid. ENOENT for a pid that names no process. |
-| `MKAR` | `0x52414B4D` | `MkArgs` | CoreExec | `can_getpid` `src/syscall/contract/cap_table/mk_ipc.rs:25` | Copy the arguments of the caller, NUL separated. |
+| `MKAR` | `0x52414B4D` | `MkArgs` | valid token | `is_valid` `src/syscall/contract/cap_table/mk_ipc.rs:34` | Copy the arguments of the caller, NUL separated. |
 | `MTSP` | `0x5053544D` | `MkThreadSpawn` | IPC | `can_ipc` `src/syscall/contract/cap_table/mk_ipc.rs:26` | Start a thread in the address space of the caller; returns its id. |
 | `MSTB` | `0x4254534D` | `MkSetTls` | valid token | `is_valid` `src/syscall/contract/cap_table/mk_ipc.rs:31` | Set the thread pointer base of the caller. |
 | `MTNM` | `0x4D4E544D` | `MkThreadName` | valid token | `is_valid` `src/syscall/contract/cap_table/mk_ipc.rs:80` | Op 0 sets the label of the calling thread, up to 16 bytes of text cut at a whole character; op 1 copies the label of a thread out and returns its length, for its own process, its supervisor, or a holder of AttestRead or ProcessControl (any other caller is answered ESRCH). The label is for a person to read: nothing looks a process up by it. |
