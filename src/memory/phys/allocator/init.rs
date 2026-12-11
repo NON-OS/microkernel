@@ -18,9 +18,17 @@ use super::super::error::{PhysAllocError, PhysAllocResult};
 use super::super::types::AllocatorState;
 use super::random::derive_seed;
 use crate::memory::addr::PhysAddr;
-use core::ptr;
 
-pub fn init_with_bitmap(
+/// Take `[managed_start, managed_end)` under management, every frame free,
+/// with its bitmap at `bitmap_ptr`.
+///
+/// # Safety
+///
+/// `bitmap_ptr` is valid for reads and writes of `bitmap_bytes` bytes for
+/// the rest of the life of the kernel, and nothing but this allocator reads or
+/// writes them from now on. The bytes needed are checked against
+/// `bitmap_bytes` below; the pointer cannot be.
+pub unsafe fn init_with_bitmap(
     state: &mut AllocatorState,
     managed_start: PhysAddr,
     managed_end: PhysAddr,
@@ -51,8 +59,8 @@ pub fn init_with_bitmap(
     state.bitmap_bytes = bitmap_bytes;
     state.next_hint = 0;
     state.random_seed = derive_seed();
-    unsafe {
-        ptr::write_bytes(bitmap_ptr, 0, required_bytes);
+    if let Some(mut bits) = state.bits() {
+        bits.zero();
     }
     Ok(())
 }

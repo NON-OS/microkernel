@@ -28,7 +28,7 @@ fn the_allocator_checks_then_zeroes_then_frees() {
     let double = at("return Err(PhysAllocError::DoubleFree);");
     let quarantine = at("quarantine::holds(frame.addr(), PAGE_SIZE_U64)");
     let zero = at("zero_frame(frame);");
-    let clear = at("bitmap::bit_clear(bptr, idx)");
+    let clear = at("bits.clear(idx);");
     assert!(double < quarantine && quarantine < zero && zero < clear && clear < usize::MAX);
 }
 

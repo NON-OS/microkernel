@@ -14,48 +14,33 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::bit_ops::{bit_clear, bit_set, bit_test};
+//! A run of frames marked or cleared together. A run that overflows or
+//! reaches past the map is refused whole, with no bit changed.
 
-pub(in crate::memory::phys) unsafe fn set_bit_range(
-    ptr: *mut u8,
-    start: usize,
-    count: usize,
-) -> bool {
-    let Some(end) = start.checked_add(count) else { return false };
-    unsafe {
-        for i in start..end {
-            bit_set(ptr, i);
-        }
-    }
+use super::view::Bits;
+
+fn run(bits: &Bits, start: usize, count: usize) -> Option<core::ops::Range<usize>> {
+    let end = start.checked_add(count)?;
+    (end <= bits.len()).then_some(start..end)
+}
+
+pub(in super::super) fn set_bit_range(bits: &mut Bits, start: usize, count: usize) -> bool {
+    let Some(r) = run(bits, start, count) else { return false };
+    r.for_each(|i| bits.set(i));
     true
 }
 
-pub(in crate::memory::phys) unsafe fn clear_bit_range(
-    ptr: *mut u8,
-    start: usize,
-    count: usize,
-) -> bool {
-    let Some(end) = start.checked_add(count) else { return false };
-    unsafe {
-        for i in start..end {
-            bit_clear(ptr, i);
-        }
-    }
+pub(in super::super) fn clear_bit_range(bits: &mut Bits, start: usize, count: usize) -> bool {
+    let Some(r) = run(bits, start, count) else { return false };
+    r.for_each(|i| bits.clear(i));
     true
 }
 
-pub(in crate::memory::phys) unsafe fn is_range_allocated(
-    ptr: *mut u8,
+/// Whether every frame of the run is in use; None for a run off the map.
+pub(in super::super) fn is_range_allocated(
+    bits: &Bits,
     start: usize,
     count: usize,
 ) -> Option<bool> {
-    let end = start.checked_add(count)?;
-    unsafe {
-        for i in start..end {
-            if !bit_test(ptr, i) {
-                return Some(false);
-            }
-        }
-        Some(true)
-    }
+    Some(run(bits, start, count)?.all(|i| bits.test(i)))
 }

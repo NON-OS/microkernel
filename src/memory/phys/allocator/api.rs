@@ -26,13 +26,22 @@ use spin::Mutex;
 
 pub(super) static ALLOCATOR: Mutex<AllocatorState> = Mutex::new(AllocatorState::new());
 
-pub fn phys_init_with_bitmap(
+/// `init_with_bitmap` on the allocator of the kernel.
+///
+/// # Safety
+///
+/// As `init_with_bitmap`: `bitmap_ptr` is valid for reads and writes of
+/// `bitmap_bytes` bytes for the rest of the life of the kernel, and only the
+/// allocator uses them from now on.
+pub unsafe fn phys_init_with_bitmap(
     managed_start: PhysAddr,
     managed_end: PhysAddr,
     bitmap_ptr: *mut u8,
     bitmap_bytes: usize,
 ) -> PhysAllocResult<()> {
-    init_with_bitmap(&mut ALLOCATOR.lock(), managed_start, managed_end, bitmap_ptr, bitmap_bytes)
+    let mut state = ALLOCATOR.lock();
+    // SAFETY: the contract of this function is that of init_with_bitmap, passed on.
+    unsafe { init_with_bitmap(&mut state, managed_start, managed_end, bitmap_ptr, bitmap_bytes) }
 }
 
 pub fn phys_init(managed_start: PhysAddr, managed_end: PhysAddr) -> PhysAllocResult<()> {
@@ -41,7 +50,9 @@ pub fn phys_init(managed_start: PhysAddr, managed_end: PhysAddr) -> PhysAllocRes
     let bytes = bitmap_bytes_for_frames(size);
     let mut v = alloc::vec::Vec::new();
     v.resize(bytes, 0u8);
-    phys_init_with_bitmap(managed_start, managed_end, v.leak().as_mut_ptr(), bytes)
+    // SAFETY: the leaked vector is `bytes` bytes that nothing frees and
+    // nothing else names: the allocator for the life of the kernel.
+    unsafe { phys_init_with_bitmap(managed_start, managed_end, v.leak().as_mut_ptr(), bytes) }
 }
 
 pub fn phys_allocate_frame(flags: AllocFlags) -> Option<Frame> {
@@ -70,16 +81,16 @@ pub fn phys_free(frame: Frame) -> PhysAllocResult<()> {
     phys_deallocate_frame(frame)
 }
 pub fn phys_zone_stats() -> alloc::vec::Vec<(u32, ZoneStats)> {
-    alloc::vec![(0, get_zone_stats(&ALLOCATOR.lock()))]
+    alloc::vec![(0, get_zone_stats(&mut ALLOCATOR.lock()))]
 }
 pub fn phys_total_free_frames() -> usize {
-    get_zone_stats(&ALLOCATOR.lock()).frames_free
+    get_zone_stats(&mut ALLOCATOR.lock()).frames_free
 }
 pub fn phys_total_memory() -> u64 {
     total_memory(&ALLOCATOR.lock())
 }
 pub fn phys_largest_free_run() -> usize {
-    largest_free_run(&ALLOCATOR.lock())
+    largest_free_run(&mut ALLOCATOR.lock())
 }
 pub fn phys_managed_range() -> (u64, u64) {
     managed_range(&ALLOCATOR.lock())
@@ -89,9 +100,6 @@ pub fn phys_is_initialized() -> bool {
 }
 
 pub fn phys_find_first_free(start_from: usize) -> Option<usize> {
-    let state = ALLOCATOR.lock();
-    if !state.is_initialized() {
-        return None;
-    }
-    unsafe { bitmap::find_first_free(state.bitmap_ptr, state.frame_count, start_from) }
+    let mut state = ALLOCATOR.lock();
+    bitmap::find_first_free(&state.bits()?, start_from)
 }

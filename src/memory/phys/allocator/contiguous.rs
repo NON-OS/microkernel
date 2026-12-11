@@ -29,15 +29,12 @@ pub fn allocate_contiguous(
     if frame_count == 0 || !state.is_initialized() {
         return None;
     }
-    let total = state.frame_count;
-    if frame_count > total {
-        return None;
-    }
-    let (bptr, start) = (state.bitmap_ptr, state.frame_start);
+    let start = state.frame_start;
+    let mut bits = state.bits()?;
     let run_start = if flags.contains(AllocFlags::HIGH) {
-        unsafe { find_contiguous_high(bptr, total, frame_count)? }
+        bitmap::find_contiguous_high(&bits, frame_count)?
     } else {
-        unsafe { bitmap::find_contiguous_free(bptr, total, frame_count)? }
+        bitmap::find_contiguous_free(&bits, frame_count)?
     };
     let offset = (run_start as u64).checked_mul(PAGE_SIZE_U64)?;
     let phys_addr = start.checked_add(offset)?;
@@ -54,7 +51,7 @@ pub fn allocate_contiguous(
             return None;
         }
     }
-    if !unsafe { bitmap::set_bit_range(bptr, run_start, frame_count) } {
+    if !bitmap::set_bit_range(&mut bits, run_start, frame_count) {
         return None;
     }
     if flags.contains(AllocFlags::ZERO) {
@@ -63,21 +60,6 @@ pub fn allocate_contiguous(
         }
     }
     Some(phys_addr)
-}
-
-unsafe fn find_contiguous_high(ptr: *mut u8, total: usize, count: usize) -> Option<usize> {
-    let mut run_length = 0usize;
-    for i in (0..total).rev() {
-        if unsafe { !bitmap::bit_test(ptr, i) } {
-            run_length += 1;
-            if run_length >= count {
-                return Some(i);
-            }
-        } else {
-            run_length = 0;
-        }
-    }
-    None
 }
 
 pub fn free_contiguous(
@@ -91,7 +73,8 @@ pub fn free_contiguous(
     if !state.is_initialized() {
         return Err(PhysAllocError::NotInitialized);
     }
-    let (start, total) = (state.frame_start, state.frame_count);
+    let start = state.frame_start;
+    let mut bits = state.bits().ok_or(PhysAllocError::NotInitialized)?;
     if phys_addr < start {
         return Err(PhysAllocError::AddressBelowRange);
     }
@@ -101,11 +84,10 @@ pub fn free_contiguous(
     }
     let start_idx = (offset / PAGE_SIZE_U64) as usize;
     let end_idx = start_idx.checked_add(frame_count).ok_or(PhysAllocError::RangeBeyondManaged)?;
-    if end_idx > total {
+    if end_idx > bits.len() {
         return Err(PhysAllocError::RangeBeyondManaged);
     }
-    let bptr = state.bitmap_ptr;
-    let allocated = unsafe { bitmap::is_range_allocated(bptr, start_idx, frame_count) };
+    let allocated = bitmap::is_range_allocated(&bits, start_idx, frame_count);
     if allocated != Some(true) {
         return Err(PhysAllocError::DoubleFree);
     }
@@ -113,7 +95,7 @@ pub fn free_contiguous(
     if super::super::quarantine::holds(phys_addr, (frame_count as u64).saturating_mul(PAGE_SIZE_U64)) {
         return Ok(());
     }
-    if !unsafe { bitmap::clear_bit_range(bptr, start_idx, frame_count) } {
+    if !bitmap::clear_bit_range(&mut bits, start_idx, frame_count) {
         return Err(PhysAllocError::RangeBeyondManaged);
     }
     Ok(())

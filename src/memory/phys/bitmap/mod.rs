@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-mod bit_ops;
 mod contiguous;
 mod count;
 mod index;
 mod range;
+mod view;
 
-pub(super) use bit_ops::{bit_clear, bit_set, bit_test};
-pub(super) use contiguous::find_contiguous_free;
-pub(super) use count::{count_free_bits, find_first_free};
+pub(super) use contiguous::{find_contiguous_free, find_contiguous_high};
+pub(super) use count::{count_free_bits, find_first_free, largest_free_run};
 pub(super) use range::{clear_bit_range, is_range_allocated, set_bit_range};
+pub(super) use view::Bits;

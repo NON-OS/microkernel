@@ -15,12 +15,12 @@ use super::super::bitmap;
 use super::super::constants::PAGE_SIZE_U64;
 use super::super::types::{AllocatorState, ZoneStats};
 
-pub fn get_zone_stats(state: &AllocatorState) -> ZoneStats {
-    if !state.is_initialized() {
-        return ZoneStats::new(0, 0);
+pub fn get_zone_stats(state: &mut AllocatorState) -> ZoneStats {
+    let usable = state.usable_frames;
+    match state.bits() {
+        Some(bits) => ZoneStats::new(usable, bitmap::count_free_bits(&bits)),
+        None => ZoneStats::new(0, 0),
     }
-    let free = unsafe { bitmap::count_free_bits(state.bitmap_ptr, state.frame_count) };
-    ZoneStats::new(state.usable_frames, free)
 }
 
 pub fn managed_range(state: &AllocatorState) -> (u64, u64) {
@@ -35,21 +35,6 @@ pub fn total_memory(state: &AllocatorState) -> u64 {
     (state.usable_frames as u64).saturating_mul(PAGE_SIZE_U64)
 }
 
-pub fn largest_free_run(state: &AllocatorState) -> usize {
-    if !state.is_initialized() {
-        return 0;
-    }
-    let mut best = 0usize;
-    let mut run = 0usize;
-    for i in 0..state.frame_count {
-        if unsafe { !bitmap::bit_test(state.bitmap_ptr, i) } {
-            run += 1;
-            if run > best {
-                best = run;
-            }
-        } else {
-            run = 0;
-        }
-    }
-    best
+pub fn largest_free_run(state: &mut AllocatorState) -> usize {
+    state.bits().map_or(0, |bits| bitmap::largest_free_run(&bits))
 }

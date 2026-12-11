@@ -353,17 +353,6 @@ bare 2 src/memory/paging/manager/address_space/teardown.rs
 bare 1 src/memory/paging/manager/api/tlb_ops.rs
 bare 1 src/memory/paging/manager/faults/cow.rs
 bare 1 src/memory/paging/manager/faults/demand.rs
-bare 6 src/memory/phys/allocator/alloc.rs
-bare 1 src/memory/phys/allocator/api.rs
-bare 6 src/memory/phys/allocator/contiguous.rs
-bare 1 src/memory/phys/allocator/init.rs
-bare 2 src/memory/phys/allocator/query.rs
-bare 1 src/memory/phys/allocator/zeroing.rs
-bare 3 src/memory/phys/bitmap/bit_ops.rs
-bare 1 src/memory/phys/bitmap/contiguous.rs
-bare 2 src/memory/phys/bitmap/count.rs
-bare 3 src/memory/phys/bitmap/range.rs
-bare 2 src/memory/phys/types/allocator_state.rs
 bare 1 src/memory/safety/manager/corruption.rs
 bare 2 src/memory/safety/manager/safe_ops.rs
 bare 1 src/memory/safety/manager/stack_verify.rs

@@ -14,8 +14,26 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// The real bit-index arithmetic the frame bitmap runs. `bit_ops.rs` in the
-// kernel calls exactly these. Exercised only by the test and kani targets.
+// The real bit-index arithmetic the frame bitmap runs. The kernel bounds-
+// checked view (`view.rs`) calls exactly these. Exercised only by the test
+// and kani targets.
 #[allow(dead_code)]
 #[path = "../../../../../src/memory/phys/bitmap/index.rs"]
 pub mod index;
+
+// The kernel bitmap view and the scans over it, run against a heap buffer
+// with a guard byte after the map (tests.rs).
+#[allow(dead_code)]
+#[path = "../../../../../src/memory/phys/bitmap/view.rs"]
+pub mod view;
+#[allow(dead_code)]
+#[path = "../../../../../src/memory/phys/bitmap/range.rs"]
+pub mod range;
+#[allow(dead_code)]
+#[path = "../../../../../src/memory/phys/bitmap/count.rs"]
+pub mod count;
+#[allow(dead_code)]
+#[path = "../../../../../src/memory/phys/bitmap/contiguous.rs"]
+pub mod contiguous;
+#[cfg(test)]
+mod tests;

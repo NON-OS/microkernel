@@ -11,45 +11,31 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::super::bitmap;
 use super::super::constants::PAGE_SIZE_U64;
 use super::super::error::{PhysAllocError, PhysAllocResult};
 use super::super::types::{AllocFlags, AllocatorState, Frame};
 use super::zeroing::zero_frame;
 
 pub fn allocate_frame(state: &mut AllocatorState, flags: AllocFlags) -> Option<Frame> {
-    if !state.is_initialized() {
-        return None;
+    let (start, hint) = (state.frame_start, state.next_hint as usize);
+    let mut bits = state.bits()?;
+    let total = bits.len();
+    let found = if flags.contains(AllocFlags::HIGH) {
+        (0..total).rev().find(|&i| !bits.test(i))
+    } else {
+        (0..total).map(|offset| (hint % total + offset) % total).find(|&i| !bits.test(i))
+    }?;
+    bits.set(found);
+    state.next_hint = if flags.contains(AllocFlags::HIGH) {
+        found.saturating_sub(1) as u64
+    } else {
+        (found.saturating_add(1) % total) as u64
+    };
+    let frame = Frame::new(start.wrapping_add((found as u64).wrapping_mul(PAGE_SIZE_U64)));
+    if flags.contains(AllocFlags::ZERO) {
+        zero_frame(frame);
     }
-    let (bptr, total, start) = (state.bitmap_ptr, state.frame_count, state.frame_start);
-    if flags.contains(AllocFlags::HIGH) {
-        for i in (0..total).rev() {
-            if unsafe { !bitmap::bit_test(bptr, i) } {
-                unsafe { bitmap::bit_set(bptr, i) };
-                state.next_hint = i.saturating_sub(1) as u64;
-                let frame = Frame::new(start.wrapping_add((i as u64).wrapping_mul(PAGE_SIZE_U64)));
-                if flags.contains(AllocFlags::ZERO) {
-                    zero_frame(frame);
-                }
-                return Some(frame);
-            }
-        }
-        return None;
-    }
-    let idx0 = state.next_hint as usize % total;
-    for offset in 0..total {
-        let i = (idx0 + offset) % total;
-        if unsafe { !bitmap::bit_test(bptr, i) } {
-            unsafe { bitmap::bit_set(bptr, i) };
-            state.next_hint = (i.saturating_add(1) % total) as u64;
-            let frame = Frame::new(start.wrapping_add((i as u64).wrapping_mul(PAGE_SIZE_U64)));
-            if flags.contains(AllocFlags::ZERO) {
-                zero_frame(frame);
-            }
-            return Some(frame);
-        }
-    }
-    None
+    Some(frame)
 }
 
 pub fn deallocate_frame(state: &mut AllocatorState, frame: Frame) -> PhysAllocResult<()> {
@@ -68,7 +54,8 @@ fn deallocate_checked(state: &mut AllocatorState, frame: Frame, zero: bool) -> P
     if !state.is_initialized() {
         return Err(PhysAllocError::NotInitialized);
     }
-    let (start, total, bptr) = (state.frame_start, state.frame_count, state.bitmap_ptr);
+    let start = state.frame_start;
+    let mut bits = state.bits().ok_or(PhysAllocError::NotInitialized)?;
     if frame.addr() < start {
         return Err(PhysAllocError::AddressBelowRange);
     }
@@ -77,10 +64,10 @@ fn deallocate_checked(state: &mut AllocatorState, frame: Frame, zero: bool) -> P
         return Err(PhysAllocError::AddressNotAligned);
     }
     let idx = (offset / PAGE_SIZE_U64) as usize;
-    if idx >= total {
+    if idx >= bits.len() {
         return Err(PhysAllocError::AddressAboveRange);
     }
-    if unsafe { !bitmap::bit_test(bptr, idx) } {
+    if !bits.test(idx) {
         return Err(PhysAllocError::DoubleFree);
     }
     // A device may still read it: it stays allocated, never handed out again.
@@ -90,6 +77,6 @@ fn deallocate_checked(state: &mut AllocatorState, frame: Frame, zero: bool) -> P
     if zero {
         zero_frame(frame);
     }
-    unsafe { bitmap::bit_clear(bptr, idx) };
+    bits.clear(idx);
     Ok(())
 }

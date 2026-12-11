@@ -14,14 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use super::super::bitmap::Bits;
+
 #[derive(Debug)]
 pub struct AllocatorState {
     pub frame_start: u64,
-    pub frame_count: usize,
+    /* The bits of the bitmap: set only by init_with_bitmap, with bitmap_ptr. */
+    pub(in crate::memory::phys) frame_count: usize,
     /* Frames of usable RAM in the span: the span less its holes. */
     pub usable_frames: usize,
-    pub bitmap_ptr: *mut u8,
-    pub bitmap_bytes: usize,
+    pub(in crate::memory::phys) bitmap_ptr: *mut u8,
+    pub(in crate::memory::phys) bitmap_bytes: usize,
     pub next_hint: u64,
     pub random_seed: u64,
 }
@@ -42,6 +45,24 @@ impl AllocatorState {
     pub fn is_initialized(&self) -> bool {
         self.frame_count > 0 && !self.bitmap_ptr.is_null()
     }
+
+    /// Frames in the managed span.
+    pub fn frame_count(&self) -> usize {
+        self.frame_count
+    }
+
+    /// The bitmap, or None before init. &mut self keeps it the only view.
+    pub(in crate::memory::phys) fn bits(&mut self) -> Option<Bits<'_>> {
+        if !self.is_initialized() {
+            return None;
+        }
+        // SAFETY: bitmap_ptr and frame_count are private to memory::phys and
+        // set together only by init_with_bitmap, whose caller promised
+        // bitmap_bytes >= frame_count.div_ceil(8) bytes at bitmap_ptr, kept
+        // for the life of the kernel and used by nothing else (checked there);
+        // &mut self keeps every other view away while this one lives.
+        Some(unsafe { Bits::new(self.bitmap_ptr, self.frame_count) })
+    }
 }
 
 impl Default for AllocatorState {
@@ -50,5 +71,11 @@ impl Default for AllocatorState {
     }
 }
 
+// SAFETY: the raw bitmap pointer is the only field that is not Send. The
+// bytes it names belong to this state alone (the contract of init_with_bitmap)
+// and are reached only through `bits`, which takes &mut self, so moving the
+// state moves the only way to them.
 unsafe impl Send for AllocatorState {}
+// SAFETY: through &self nothing reaches the bitmap (`bits` takes &mut self);
+// the shared methods read plain fields.
 unsafe impl Sync for AllocatorState {}

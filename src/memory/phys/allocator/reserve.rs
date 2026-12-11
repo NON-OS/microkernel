@@ -14,7 +14,6 @@
 //! Taking frames out of the hands of the allocator for good: the holes between
 //! the firmware usable regions, and pools other allocators own.
 
-use super::super::bitmap;
 use super::super::constants::PAGE_SIZE_U64;
 use super::super::types::AllocatorState;
 use super::super::usable_span::walk_usable;
@@ -33,15 +32,10 @@ pub fn reserve_range(state: &mut AllocatorState, start: u64, end: u64) {
     }
     let from = ((first - state.frame_start) / PAGE_SIZE_U64) as usize;
     let count = (last - first).div_ceil(PAGE_SIZE_U64) as usize;
-    /*
-     * SAFETY: first >= frame_start and first < last <= span_end, so
-     * from < frame_count, and the count is cut to frame_count - from: every
-     * bit set is inside the bitmap of frame_count bits at bitmap_ptr, which
-     * the allocator lock held through `state` keeps to this caller.
-     */
-    unsafe {
-        let _ = bitmap::set_bit_range(state.bitmap_ptr, from, count.min(state.frame_count - from));
-    }
+    let Some(mut bits) = state.bits() else { return };
+    // first >= frame_start and first < last <= span_end, so from < len.
+    let to = from.saturating_add(count).min(bits.len());
+    (from..to).for_each(|i| bits.set(i));
 }
 
 /// Frames in `[start, end)` are never handed out.

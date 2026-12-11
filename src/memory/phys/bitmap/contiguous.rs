@@ -14,36 +14,46 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::bit_ops::bit_test;
+use super::view::Bits;
 
-pub(in crate::memory::phys) unsafe fn find_contiguous_free(
-    ptr: *mut u8,
-    total: usize,
-    count: usize,
-) -> Option<usize> {
-    unsafe {
-        if count == 0 || count > total {
-            return None;
-        }
-
-        let mut run_start = 0usize;
-        let mut run_length = 0usize;
-
-        for i in 0..total {
-            if !bit_test(ptr, i) {
-                if run_length == 0 {
-                    run_start = i;
-                }
-                run_length += 1;
-
-                if run_length >= count {
-                    return Some(run_start);
-                }
-            } else {
-                run_length = 0;
-            }
-        }
-
-        None
+/// The first index of `count` free frames in a row, lowest first.
+pub(in super::super) fn find_contiguous_free(bits: &Bits, count: usize) -> Option<usize> {
+    if count == 0 || count > bits.len() {
+        return None;
     }
+    let mut run_start = 0usize;
+    let mut run_length = 0usize;
+    for i in 0..bits.len() {
+        if bits.test(i) {
+            run_length = 0;
+            continue;
+        }
+        if run_length == 0 {
+            run_start = i;
+        }
+        run_length += 1;
+        if run_length >= count {
+            return Some(run_start);
+        }
+    }
+    None
+}
+
+/// The first index of `count` free frames in a row, highest first.
+pub(in super::super) fn find_contiguous_high(bits: &Bits, count: usize) -> Option<usize> {
+    if count == 0 || count > bits.len() {
+        return None;
+    }
+    let mut run_length = 0usize;
+    for i in (0..bits.len()).rev() {
+        if bits.test(i) {
+            run_length = 0;
+            continue;
+        }
+        run_length += 1;
+        if run_length >= count {
+            return Some(i);
+        }
+    }
+    None
 }
