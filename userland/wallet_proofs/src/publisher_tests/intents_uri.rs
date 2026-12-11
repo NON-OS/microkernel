@@ -27,7 +27,7 @@ use crate::intent::{publish_of, Why};
 #[test]
 fn the_uri_is_https_whole_and_without_a_user() {
     let e = entry(SettleMode::Escrow);
-    let uri = |u: &str| publish_of(&K, &e, &ME, 0, u).err();
+    let uri = |u: &str| publish_of(&K, &e, &ME, 0, u, None).err();
     let mut long = String::from("https://h.org/");
     long.extend(std::iter::repeat_n('a', MAX_URL - long.len()));
     assert_eq!((uri(URI), uri(&long)), (None, None), "an @ in the path, and MAX_URL, taken");

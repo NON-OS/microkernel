@@ -19,7 +19,10 @@
  * marketplace_abi, appIdHash keccak of the app id so the registry
  * recomputed listingId is that of the entry, and the uri typed for
  * this release: https, at most MAX_URL, no user, password or port
- * (https_target takes only a DNS name before the path).
+ * (https_target takes only a DNS name before the path). The bondId of the
+ * row is the commerce bond of the entry on the Listing market; on the work market,
+ * `machine`, the bonded machine whose operator this account is
+ * (machine.rs).
  */
 
 use alloc::vec::Vec;
@@ -30,6 +33,7 @@ use nonos_settle_proto::{https_target, MAX_URL};
 use super::call::Publisher;
 use super::entry::Calls;
 use super::entry_release::{listed, Listed};
+use super::machine::{operated, Machine};
 use super::why::Why;
 
 pub fn publish_of(
@@ -38,8 +42,13 @@ pub fn publish_of(
     me: &[u8; 20],
     i: usize,
     uri: &str,
+    machine: Option<&Machine>,
 ) -> Calls {
     let Listed { bond_id, rel, release_id, .. } = listed(k, e, me, i)?;
+    let bond_id = match machine {
+        Some(m) => operated(m, me)?,
+        None => bond_id,
+    };
     let release_hash = release_hash(k, rel).ok_or(Why::Schema2)?;
     let uri = uri.as_bytes();
     if uri.len() > MAX_URL || https_target(uri).is_none() {

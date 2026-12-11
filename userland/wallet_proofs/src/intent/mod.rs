@@ -32,6 +32,8 @@ pub mod followed;
 mod landed;
 #[path = "../../../capsule_wallet_nonos/src/wallet/intent/landed_read.rs"]
 mod landed_read;
+#[path = "../../../capsule_wallet_nonos/src/wallet/intent/machine.rs"]
+mod machine;
 #[path = "../../../capsule_wallet_nonos/src/wallet/intent/nonce.rs"]
 pub mod nonce;
 #[path = "../../../capsule_wallet_nonos/src/wallet/intent/page.rs"]
@@ -72,6 +74,7 @@ pub use entry_release::{anchors_of, withdraw_of};
 pub use entry_work::{list_of, Behind};
 pub use landed::landed;
 pub use landed_read::{landed_read, listing_of};
+pub use machine::{active, Machine};
 pub use page::{head_rows, rows};
 pub use quote::{fee_rows, gwei, held, max_cost, quote_refusal, PUBLISHER_GAS_MAX};
 pub use ready::{ready, CHAIN_MOVED, NOT_READ_BACK};

@@ -34,5 +34,9 @@ pub fn why(w: Why) -> &'static str {
         Why::Schema2 => "this is a schema 2 release, which is never signed under v3",
         Why::Unpriced => UNPRICED,
         Why::NotItsListing => NOT_ITS_LISTING,
+        Why::NoMachine => "type the bonded machine the release is published under",
+        Why::MachineUnread => "the machine is not read yet",
+        Why::MachineInactive => "that machine is not active in the bond",
+        Why::NotOperator => "the operator of that machine is another account; only it publishes",
     }
 }

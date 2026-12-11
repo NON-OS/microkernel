@@ -35,7 +35,7 @@ fn refusals(e: &MarketplaceEntry, me: &[u8; 20]) -> Vec<Option<Why>> {
         agent_of(&K, e, me, &format!("0x{}", "ab".repeat(20))).err(),
         unbond_of(&K, e, me).err(),
         withdraw_bond_of(&K, e, me, &unlocked, 2).err(),
-        publish_of(&K, e, me, 0, URI).err(),
+        publish_of(&K, e, me, 0, URI, None).err(),
         withdraw_of(&K, e, me, 0).err(),
         anchors_of(&K, e, me, 0).err(),
     ]
@@ -54,6 +54,9 @@ fn nothing_is_built_off_the_binding_plans_checks() {
     unsold.commerce = None;
     assert_eq!(refusals(&unsold, &ME), all(Refused::NotSold));
     let no = Err(Why::Entry(Refused::NoRelease));
-    assert_eq!((publish_of(&K, &e, &ME, 2, URI), withdraw_of(&K, &e, &ME, 2)), (no.clone(), no));
+    assert_eq!(
+        (publish_of(&K, &e, &ME, 2, URI, None), withdraw_of(&K, &e, &ME, 2)),
+        (no.clone(), no)
+    );
     assert_eq!(anchors_of(&K, &e, &ME, 2), Err(Why::Entry(Refused::NoRelease)));
 }

@@ -18,7 +18,7 @@
 //! settle for a quote, and its review signs. Withdraw the bond waits on
 //! bondOf (Q6), the credit on credit (Q7), the bond on MIN_BOND and the
 //! allowance: greyed until each is read, none guessed. Only the acts the
-//! the market serves of the network are drawn (publisher::market_of).
+//! market of the network serves are drawn (publisher::Market, from acts.rs).
 
 use alloc::format;
 use alloc::string::String;
@@ -27,18 +27,13 @@ use alloc::vec::Vec;
 use nonos_marketplace_abi::MarketplaceEntry;
 
 use crate::wallet::arm::rows::{ROW_INTENT, ROW_RELEASE};
-use crate::wallet::intent::{credit_of, may_withdraw};
-use crate::wallet::publisher::market_of;
+use crate::wallet::intent::{active, credit_of, may_withdraw};
+use crate::wallet::publisher::Market;
 use crate::wallet::send::amount_text;
 use crate::wallet::state::State;
 
-/// the status word of machineOf (the fourth) says Active.
-fn active(m: &[[u8; 32]]) -> bool {
-    m.get(3).is_some_and(|w| w[..31] == [0; 31] && w[31] == 1)
-}
-
 /// Each row text, whether it is lit, and its row number.
-pub fn rows(state: &State, e: &MarketplaceEntry) -> Vec<(String, bool, u8)> {
+pub fn rows(state: &State, e: &MarketplaceEntry, market: Market) -> Vec<(String, bool, u8)> {
     let (p, me) = (&state.publisher, &state.acct.address);
     let v = &p.views;
     let n = Some(amount_text(&p.amount)).filter(|t| !t.is_empty()).unwrap_or("0".into());
@@ -47,7 +42,6 @@ pub fn rows(state: &State, e: &MarketplaceEntry) -> Vec<(String, bool, u8)> {
         v.bond.as_deref().is_some_and(|b| may_withdraw(b, crate::wallet::clock::now_s()));
     let credit = v.credit.is_some_and(|c| credit_of(me, &c).is_ok());
     let work = !p.amount.is_zero() && v.machine.as_deref().is_some_and(active);
-    let market = market_of(crate::wallet::chain::current().id);
     let acts = [
         (format!("Bond {n} NOX for this publisher key"), bond, ROW_INTENT),
         ("Name the delivery agent".into(), !p.agent.is_empty(), ROW_INTENT + 1),
@@ -63,7 +57,9 @@ pub fn rows(state: &State, e: &MarketplaceEntry) -> Vec<(String, bool, u8)> {
         let anchors = rel.ext.as_ref().map_or(0, |x| x.proof_anchors.len());
         out.push((format!("Publish {id}"), !p.uri.is_empty(), r));
         out.push((format!("Withdraw {id}"), true, r + 1));
-        out.push((format!("Anchor {anchors} proofs of {id}"), anchors > 0, r + 2));
+        if market.anchors() {
+            out.push((format!("Anchor {anchors} proofs of {id}"), anchors > 0, r + 2));
+        }
     }
     out
 }

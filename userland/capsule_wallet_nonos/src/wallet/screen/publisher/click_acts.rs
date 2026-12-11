@@ -16,14 +16,18 @@
 
 //! A Bond or the row of a release pressed: its calls built from the entry and
 //! what was typed and read (intent entry builders), then the first of
-//! them quoted. Nothing is signed here: the Sign of the review does that.
+//! them quoted. Nothing is signed here: Sign on the review does that. On
+//! the work market the publish of a release is bound to the machine typed and
+//! read for the work listing (intent::Machine).
 
 use crate::wallet::arm::rows::{ROW_INTENT, ROW_RELEASE};
 use crate::wallet::intent::{agent_of, anchors_of, bond_of, credit_of, publish_of};
-use crate::wallet::intent::{unbond_of, withdraw_bond_of, withdraw_of};
+use crate::wallet::intent::{unbond_of, withdraw_bond_of, withdraw_of, Machine};
 use crate::wallet::nox::NOX_DECIMALS;
 use crate::wallet::publish::send_start::start;
+use crate::wallet::publish::views::Views;
 use crate::wallet::publish::{list_call, Kec};
+use crate::wallet::publisher::market_of;
 use crate::wallet::state::State;
 
 const NOT_READ: &str = "the Bond's minimum and this account's allowance are not read yet";
@@ -32,6 +36,12 @@ const NOT_READ: &str = "the Bond's minimum and this account's allowance are not 
 fn amount(w: &[u8; 32]) -> Option<u128> {
     let (high, low) = w.split_at(16);
     high.iter().all(|b| *b == 0).then(|| u128::from_be_bytes(low.try_into().unwrap_or([0; 16])))
+}
+
+/// The machine typed and its machineOf words, on the work market only.
+fn machine(v: &Views) -> Option<Machine<'_>> {
+    let work = market_of(crate::wallet::chain::current().id).work();
+    work.then_some(Machine { id: v.machine_id, words: v.machine.as_deref() })
 }
 
 pub fn press(state: &mut State, r: u8) {
@@ -64,7 +74,7 @@ pub fn press(state: &mut State, r: u8) {
         x if x >= ROW_RELEASE => {
             let (i, which) = (usize::from((x - ROW_RELEASE) / 3), (x - ROW_RELEASE) % 3);
             match which {
-                0 => publish_of(&Kec, e, me, i, &p.uri),
+                0 => publish_of(&Kec, e, me, i, &p.uri, machine(v).as_ref()),
                 1 => withdraw_of(&Kec, e, me, i),
                 _ => anchors_of(&Kec, e, me, i),
             }

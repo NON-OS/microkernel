@@ -52,6 +52,15 @@ pub enum Why {
     /// A work sale whose commerce block names another work listing than
     /// the one this call would list.
     NotItsListing,
+    /// On the work market, no bonded machine typed for the row of the release.
+    NoMachine,
+    /// machineOf for the typed machine is not read yet.
+    MachineUnread,
+    /// machineOf shows the machine not active: unknown, exiting, closed or
+    /// slashed.
+    MachineInactive,
+    /// The operator of the machine is another account, which alone may publish.
+    NotOperator,
 }
 
 impl From<Refused> for Why {

@@ -30,7 +30,7 @@ pub(super) const URI: &str = "https://example.org/r/qwen-small@1";
 fn publish_carries_the_entrys_ids() {
     let e = entry(SettleMode::Escrow);
     let listing = listing_id(&K, &KEY, "linux.qwen-small");
-    let calls = publish_of(&K, &e, &ME, 1, URI).unwrap();
+    let calls = publish_of(&K, &e, &ME, 1, URI, None).unwrap();
     let Publisher::Publish {
         publisher_key,
         app_id_hash,
@@ -62,7 +62,7 @@ fn a_schema_2_release_is_refused_and_each_anchor_is_one_call() {
     let one = |anchor| Publisher::Anchor { anchor, kind: 1, listing_id };
     assert_eq!(anchors_of(&K, &e, &ME, 0), Ok(vec![one([0xA1; 32]), one([0xA2; 32])]));
     e.releases[0].ext = None;
-    assert_eq!(publish_of(&K, &e, &ME, 0, URI), Err(Why::Schema2));
+    assert_eq!(publish_of(&K, &e, &ME, 0, URI, None), Err(Why::Schema2));
     assert_eq!(anchors_of(&K, &e, &ME, 0), Err(Why::Schema2));
     assert!(withdraw_of(&K, &e, &ME, 0).is_ok(), "nothing in withdraw reads the release body");
 }
