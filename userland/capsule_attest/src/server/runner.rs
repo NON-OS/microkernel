@@ -16,7 +16,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply, mk_yield};
+use nonos_libc::{mk_ipc_recv_from, ipc_reply, mk_yield};
 use nonos_route_proof::Board;
 
 use super::handlers::route;
@@ -44,7 +44,7 @@ pub fn run() -> ! {
         }
         let n = route(&in_buf[..received as usize], &mut out_buf, sender_pid, &mut board);
         if n > 0 {
-            let _ = mk_ipc_reply(sender_pid, out_buf.as_ptr(), n);
+            let _ = ipc_reply(sender_pid, &out_buf[..n]);
         }
     }
 }
