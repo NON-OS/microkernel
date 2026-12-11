@@ -1,0 +1,73 @@
+# nonos_zig: Zig programs for NONOS
+
+Zig 0.17.1 (`tools/nonos_zig/pins.py`) building native NONOS programs on
+the NONOS C library (`userland/nonos_musl`): `nonos-zig` compiles a Zig
+program against the C library and links it with `nonos-cc`, into the same
+static PIE a C program is. Nothing here runs under the Linux personality.
+x86_64 only so far.
+
+## Building
+
+```
+userland/nonos_musl/build.sh target/nonos_musl
+userland/nonos_zig/build.sh target/nonos_zig
+target/nonos_zig/nonos-zig app.zig -o app
+```
+
+`build.sh` takes the pinned compiler from `python3 -m nonos_zig` (run in
+`tools/`), which fetches the release tarball into `target/src-cache`
+(`NONOS_SRC_CACHE`), refuses it unless its sha256 is the pinned one, and
+unpacks it under `target/zig`. It copies the compiler library into
+`$OUT/lib`, applies `std-syscall.patch` there with no fuzz, writes
+`$OUT/libc.txt`, which names the NONOS sysroot as the C library, and
+writes `$OUT/nonos-zig` from `nonos-zig.in`.
+
+## How it runs
+
+Zig std on a Linux target goes to the C library for most of its work when
+`-lc` is given: the heap (`std.heap.c_allocator`), files, threads
+(`pthread_create`), clocks. Some calls it still makes itself, as raw
+Linux system calls: futex waits in `std.Io.Threaded`, `statx`,
+`getdents64`, `mprotect`, `close` and others. On NONOS a raw Linux trap
+reaches nothing that understands it, so the patch replaces the bodies of
+`syscall0` to `syscall6` in `lib/std/os/linux/x86_64.zig` with calls to
+`__nonos_syscall`, the function the C library sends its own Linux-numbered
+calls to (`userland/nonos_musl/overlay/src/nonos/sys.c`). That function
+answers each call from NONOS calls and services or refuses it with a fixed
+errno, so a Zig program and a C program get the same answers.
+
+`nonos-zig` builds the program as an object for `x86_64-linux-musl`
+(`-fPIE`, Zig compiler-rt built in for stack probes and the integer
+helpers), refuses an object that still holds a `syscall` instruction, and
+hands it to `nonos-cc`, which links crt1, the C library and nothing else.
+
+| Part | On NONOS |
+|---|---|
+| allocator (`init.gpa`, `std.heap.c_allocator`) | malloc in the C library, over MkMmap |
+| files, directories (`std.Io.Dir`) | the C library: vfs_pool |
+| `std.Thread` | pthreads over MkThreadSpawn |
+| clocks (`std.Io.Clock`) | clock_gettime in the C library |
+| the calls std makes itself | `__nonos_syscall`, through the patched `syscallN` |
+| shared libraries | none: a static PIE, as for C |
+
+`statx` has no case in `__nonos_syscall` and is answered ENOSYS. Zig std
+asks it directly with no fallback for a file length (`fileLength`) and a
+path kind, so those fail on NONOS until the C library answers it.
+
+## Tests
+
+`test/run.sh` checks, on the build machine:
+- `test/std_libc.zig` (the allocator, a file under /tmp written, read back
+  and removed, a thread joined, two clock readings) built for the host
+  prints `test/std_libc.expected`;
+- the same file built with the patched library and linked with a
+  `__nonos_syscall` that forwards only the calls the C library has a case
+  for (`test/probe.sh`) prints the same and leaves no call unanswered;
+- `nonos-zig` makes a static PIE of it with only relative relocations, and
+  every function in it that traps is from the C library or its start files;
+- `test/trap.zig`, which traps by itself, is refused and nothing is linked.
+
+`tools/nonos_zig/test_zig.py` checks the pin and the unpack.
+
+The program has not yet run on a booted NONOS: that needs it as a
+development tool capsule, as `userland/capsule_libc_test` is for C.

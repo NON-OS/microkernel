@@ -1,0 +1,119 @@
+--- a/lib/std/os/linux/x86_64.zig
++++ b/lib/std/os/linux/x86_64.zig
+@@ -4,24 +4,27 @@
+ 
+ pub const syscall_arg_t = u64;
+ 
++/// NONOS: no system call traps from here. Each goes to the C library,
++/// whose __nonos_syscall answers it from NONOS calls and services or
++/// refuses it with a fixed errno, as for C (userland/nonos_zig).
++extern fn __nonos_syscall(n: c_long, a: c_long, b: c_long, c: c_long, d: c_long, e: c_long, f: c_long) c_long;
++
++inline fn nonos(number: SYS, a: u64, b: u64, c: u64, d: u64, e: u64, f: u64) u64 {
++    const r = __nonos_syscall(@intCast(@backingInt(number)), @bitCast(a), @bitCast(b), @bitCast(c), @bitCast(d), @bitCast(e), @bitCast(f));
++    return @bitCast(@as(i64, r));
++}
++
+ pub fn syscall0(
+     number: SYS,
+ ) u64 {
+-    return asm volatile ("syscall"
+-        : [ret] "={rax}" (-> u64),
+-        : [number] "{rax}" (@backingInt(number)),
+-        : .{ .rcx = true, .r11 = true, .memory = true });
++    return nonos(number, 0, 0, 0, 0, 0, 0);
+ }
+ 
+ pub fn syscall1(
+     number: SYS,
+     arg1: syscall_arg_t,
+ ) u64 {
+-    return asm volatile ("syscall"
+-        : [ret] "={rax}" (-> u64),
+-        : [number] "{rax}" (@backingInt(number)),
+-          [arg1] "{rdi}" (arg1),
+-        : .{ .rcx = true, .r11 = true, .memory = true });
++    return nonos(number, arg1, 0, 0, 0, 0, 0);
+ }
+ 
+ pub fn syscall2(
+@@ -29,12 +32,7 @@
+     arg1: syscall_arg_t,
+     arg2: syscall_arg_t,
+ ) u64 {
+-    return asm volatile ("syscall"
+-        : [ret] "={rax}" (-> u64),
+-        : [number] "{rax}" (@backingInt(number)),
+-          [arg1] "{rdi}" (arg1),
+-          [arg2] "{rsi}" (arg2),
+-        : .{ .rcx = true, .r11 = true, .memory = true });
++    return nonos(number, arg1, arg2, 0, 0, 0, 0);
+ }
+ 
+ pub fn syscall3(
+@@ -43,13 +41,7 @@
+     arg2: syscall_arg_t,
+     arg3: syscall_arg_t,
+ ) u64 {
+-    return asm volatile ("syscall"
+-        : [ret] "={rax}" (-> u64),
+-        : [number] "{rax}" (@backingInt(number)),
+-          [arg1] "{rdi}" (arg1),
+-          [arg2] "{rsi}" (arg2),
+-          [arg3] "{rdx}" (arg3),
+-        : .{ .rcx = true, .r11 = true, .memory = true });
++    return nonos(number, arg1, arg2, arg3, 0, 0, 0);
+ }
+ 
+ pub fn syscall4(
+@@ -59,14 +51,7 @@
+     arg3: syscall_arg_t,
+     arg4: syscall_arg_t,
+ ) u64 {
+-    return asm volatile ("syscall"
+-        : [ret] "={rax}" (-> u64),
+-        : [number] "{rax}" (@backingInt(number)),
+-          [arg1] "{rdi}" (arg1),
+-          [arg2] "{rsi}" (arg2),
+-          [arg3] "{rdx}" (arg3),
+-          [arg4] "{r10}" (arg4),
+-        : .{ .rcx = true, .r11 = true, .memory = true });
++    return nonos(number, arg1, arg2, arg3, arg4, 0, 0);
+ }
+ 
+ pub fn syscall5(
+@@ -77,15 +62,7 @@
+     arg4: syscall_arg_t,
+     arg5: syscall_arg_t,
+ ) u64 {
+-    return asm volatile ("syscall"
+-        : [ret] "={rax}" (-> u64),
+-        : [number] "{rax}" (@backingInt(number)),
+-          [arg1] "{rdi}" (arg1),
+-          [arg2] "{rsi}" (arg2),
+-          [arg3] "{rdx}" (arg3),
+-          [arg4] "{r10}" (arg4),
+-          [arg5] "{r8}" (arg5),
+-        : .{ .rcx = true, .r11 = true, .memory = true });
++    return nonos(number, arg1, arg2, arg3, arg4, arg5, 0);
+ }
+ 
+ pub fn syscall6(
+@@ -97,16 +74,7 @@
+     arg5: syscall_arg_t,
+     arg6: syscall_arg_t,
+ ) u64 {
+-    return asm volatile ("syscall"
+-        : [ret] "={rax}" (-> u64),
+-        : [number] "{rax}" (@backingInt(number)),
+-          [arg1] "{rdi}" (arg1),
+-          [arg2] "{rsi}" (arg2),
+-          [arg3] "{rdx}" (arg3),
+-          [arg4] "{r10}" (arg4),
+-          [arg5] "{r8}" (arg5),
+-          [arg6] "{r9}" (arg6),
+-        : .{ .rcx = true, .r11 = true, .memory = true });
++    return nonos(number, arg1, arg2, arg3, arg4, arg5, arg6);
+ }
+ 
+ pub fn clone() callconv(.naked) u64 {
