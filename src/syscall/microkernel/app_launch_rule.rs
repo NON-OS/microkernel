@@ -42,7 +42,16 @@ pub(crate) fn admit_launch(
     if free {
         return Launch::Free;
     }
-    match listings.iter().any(|&(capsule, own)| owns(capsule) && own == listing) {
+    let mut found = false;
+    let mut i = 0;
+    while i < listings.len() && !found {
+        let (capsule, own) = listings[i];
+        if owns(capsule) && own == listing {
+            found = true;
+        }
+        i += 1;
+    }
+    match found {
         true => Launch::Served,
         false => Launch::Refused,
     }
