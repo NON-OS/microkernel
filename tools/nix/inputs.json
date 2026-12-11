@@ -12091,6 +12091,15 @@
   "md": [],
   "signed": []
  },
+ "userland/shield_pool_chain": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "userland/shield_pool_chain"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/shield_pool_proofs": {
   "exclude": [],
   "include": [
