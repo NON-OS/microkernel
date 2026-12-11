@@ -44,6 +44,14 @@ class Expr(unittest.TestCase):
 
 
 class Choose(unittest.TestCase):
+    def test_module_dependencies_are_kept_with_the_compile_flags(self):
+        for deps, module in (("std", "std"), ("std std.compat", "std.compat")):
+            with self.subTest(deps=deps):
+                source = f"// MODULE_DEPENDENCIES: {deps}\n// ADDITIONAL_COMPILE_FLAGS: -DX=1\n"
+                self.assertEqual(select.decide(source, "libcxx"), ("run", (module, ["-DX=1"])))
+        with self.assertRaisesRegex(Error, r"unknown C\+\+ module dependencies: other"):
+            select.decide("// MODULE_DEPENDENCIES: other", "libcxx")
+
     def test_each_test_runs_or_is_left_out_with_why(self):
         tests = {
             "plain": "int main(int, char**) { return 0; }\n",
@@ -63,7 +71,7 @@ class Choose(unittest.TestCase):
                 (std / f"{name}.pass.cpp").write_text(text)
             (std / "only.compile.pass.cpp").write_text("// compiled, never run\n")
             run, skip = select.choose(d)
-        self.assertEqual([(n, t, f) for n, _, t, f in run],
+        self.assertEqual([(n, t, f) for n, _, t, _, f in run],
                          [("std/x/flags", 1, ["-DX=1", "-fconstexpr-steps=9"]), ("std/x/plain", 0, [])])
         self.assertEqual(run[1][1], "t_std_x_plain")
         why = dict(skip)

@@ -54,7 +54,9 @@ a test that ends the process.
 - A test that does not compile is a `SKIP` line, "does not build"
   (`OUT/build-failures.txt`, its compiler output beside its object).
 - `CXX` and `CC` default to `nonos-c++` and `nonos-cc`; the Linux baseline sets both to the
-  those of host, with a libc++ of the same release. `ONLY`, a regular expression over the names,
+  host compiler with a libc++ of the same release. Tests that import `std` or `std.compat`
+  use module sources installed beside the matching runtime. Set `TEST_MODULES` to that
+  directory when the baseline runtime lives elsewhere. `ONLY`, a regular expression over the names,
   builds one part (`std/containers`, `std/strings`, ...); `JOBS` compiles in parallel.
 - `cd tools && python3 -m nonos_libc_compare --suite libcxx-test LINUX_LOG NONOS_LOG` holds a
   booted run against the baseline test by test.

@@ -23,6 +23,7 @@ from collections import Counter
 from pathlib import Path
 
 from . import select
+from .lit_expr import Error
 
 
 def main(argv=None):
@@ -30,10 +31,13 @@ def main(argv=None):
     ap.add_argument("libcxx")
     ap.add_argument("out")
     a = ap.parse_args(argv)
-    run, skip = select.choose(a.libcxx)
+    try:
+        run, skip = select.choose(a.libcxx)
+    except Error as e:
+        ap.error(str(e))
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "tests.txt").write_text("".join(f"{n}\t{i}\t{t}\t{' '.join(f)}\n" for n, i, t, f in run))
+    (out / "tests.txt").write_text("".join(f"{n}\t{i}\t{t}\t{m}\t{' '.join(f)}\n" for n, i, t, m, f in run))
     (out / "skips.txt").write_text("".join(f"{n}\t{w}\n" for n, w in skip))
     why = Counter(w.split(":")[0].split(" ")[0] for _, w in skip)
     print(f"nonos_libcxx_tests: {len(run)} to run, {len(skip)} left out "
