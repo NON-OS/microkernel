@@ -315,6 +315,7 @@ let
       "-m unittest discover -s tools/nonos_tide_ladder -t tools -p 'test_*.py'"
       # Flat modules (test_serves imports test_features), so no -t.
       "-m unittest discover -s tools/nonos_dev_image_tests -p 'test_*.py'"
+      "-m unittest discover -s tools/nonos_receipt_tests -p 'test_*.py'"
       "scripts/check_tool_suites.py --self-test" "scripts/check_tool_suites.py"
     ]);
     # The mutants of the catalogue: the suite once a mutant, so a lane of its own.
