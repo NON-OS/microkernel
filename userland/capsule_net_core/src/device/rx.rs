@@ -20,7 +20,7 @@ use alloc::vec;
 use alloc::vec::Vec;
 use core::sync::atomic::{AtomicU32, Ordering};
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use super::learned_bound::SINGLE;
 use super::rx_learned::{timed, SINGLE_MS};
@@ -43,9 +43,8 @@ pub fn poll_frame(port: u32) -> Option<Vec<u8>> {
     write_request(&mut req, OP_RX_PACKET, next_rid(), 4)?;
     req[HDR_LEN..].copy_from_slice(&seq.to_le_bytes());
     let mut resp = vec![0u8; RESP_CAP];
-    let (rp, rl) = (resp.as_mut_ptr(), resp.len());
     let n = timed(&SINGLE_MS, &SINGLE, |ms| {
-        mk_ipc_call_timeout(port as u64, req.as_ptr(), req.len(), rp, rl, ms)
+        ipc_call(port as u64, &req, &mut resp[..], ms)
     });
     let frame = frame_of(resp.get(..usize::try_from(n).ok()?)?)?.to_vec();
     FRAME_SEQ.store(seq.wrapping_add(1).max(1), Ordering::Relaxed);

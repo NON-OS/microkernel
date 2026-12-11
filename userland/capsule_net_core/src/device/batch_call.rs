@@ -21,7 +21,7 @@ extern crate alloc;
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use super::learned_bound::BATCH;
 use super::rx_learned::{timed, BATCH_MS};
@@ -48,9 +48,8 @@ pub fn call(port: u32, seq: Option<u32>) -> Option<Vec<u8>> {
         req[HDR_LEN..HDR_LEN + 4].copy_from_slice(&b);
     }
     let mut resp = vec![0u8; RESP_CAP];
-    let (rp, rl) = (resp.as_mut_ptr(), resp.len());
     let n = timed(&BATCH_MS, &BATCH, |ms| {
-        mk_ipc_call_timeout(port as u64, req.as_ptr(), HDR_LEN + len, rp, rl, ms)
+        ipc_call(port as u64, &req[..HDR_LEN + len], &mut resp[..], ms)
     });
     let view = resp.get(..usize::try_from(n).ok()?)?;
     let (op, _, _) = parse_response(view)?;
