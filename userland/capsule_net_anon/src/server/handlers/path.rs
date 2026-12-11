@@ -19,6 +19,7 @@
 use crate::circuit::CircuitStage;
 use crate::manager::Manager;
 use crate::protocol::{E_NO_CIRCUIT, E_OK, HDR_LEN};
+use crate::stream::carries_own;
 
 const PER_HOP: usize = 6;
 
@@ -27,8 +28,15 @@ const PER_HOP: usize = 6;
  * a user can recognise, and handing out identity keys over IPC would put the
  * material a circuit is authenticated with in reach of every caller.
  */
-/// Body: circuit id, hop count, then the hops. `E_NO_CIRCUIT` if it is not open.
-pub fn circuit_path(state: &Manager, body: &[u8], tx: &mut [u8]) -> (u16, u32) {
+/*
+ * Only to a caller with a stream on the circuit. Path entry 0 is this
+ * the guard of the machine, which the status board keeps from every local caller
+ * (report/build.rs); ids are sequential, so without this any caller could
+ * read it off any open circuit (NKA-2026-126).
+ */
+/// Body: circuit id, hop count, then the hops. `E_NO_CIRCUIT` if it is not
+/// open, or carries no stream of `sender`.
+pub fn circuit_path(state: &Manager, sender: u32, body: &[u8], tx: &mut [u8]) -> (u16, u32) {
     if body.len() < 4 {
         return (E_NO_CIRCUIT, 0);
     }
@@ -36,7 +44,7 @@ pub fn circuit_path(state: &Manager, body: &[u8], tx: &mut [u8]) -> (u16, u32) {
     let Some(circuit) = state.circuits.iter().find(|c| c.id == id) else {
         return (E_NO_CIRCUIT, 0);
     };
-    if circuit.stage != CircuitStage::Open {
+    if circuit.stage != CircuitStage::Open || !carries_own(&state.streams, sender, id) {
         return (E_NO_CIRCUIT, 0);
     }
     tx[HDR_LEN..HDR_LEN + 4].copy_from_slice(&id.to_le_bytes());

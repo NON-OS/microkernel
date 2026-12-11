@@ -70,6 +70,11 @@ pub fn carries_others(streams: &[Stream], owner: u32, circuit: u32) -> bool {
 //those of / caller, and ids are sequential, so without the first half any caller
 /// could close every circuit no one else had a stream on (NKA-2026-125).
 pub fn may_close(streams: &[Stream], owner: u32, circuit: u32) -> bool {
-    let carries_own = streams.iter().any(|s| s.circuit == circuit && s.owner == owner);
-    carries_own && !carries_others(streams, owner, circuit)
+    carries_own(streams, owner, circuit) && !carries_others(streams, owner, circuit)
+}
+
+/// True when circuit `circuit` carries a stream `owner` opened: the only
+/// circuits whose relays `owner` may be told (NKA-2026-126).
+pub fn carries_own(streams: &[Stream], owner: u32, circuit: u32) -> bool {
+    streams.iter().any(|s| s.circuit == circuit && s.owner == owner)
 }

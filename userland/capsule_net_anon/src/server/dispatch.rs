@@ -53,7 +53,7 @@ pub fn dispatch(
          * already in hand rather than a second fetch on top of the first.
          */
         OP_SYNC_DIRECTORY | OP_BUILD_CIRCUIT => (E_OK, 0),
-        OP_CIRCUIT_PATH => circuit_path(state, body, tx),
+        OP_CIRCUIT_PATH => circuit_path(state, sender, body, tx),
         OP_CLIENT_AUTH => (client_auth(state, sender, body), 0),
         _ => (E_BAD_OP, 0),
     }

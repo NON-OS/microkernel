@@ -39,7 +39,7 @@ pub use end::{is_clean, needs_another_exit, reason, REASON_DONE, REASON_NOROUTE}
 pub use find::find_on;
 pub use held::{keep, Held, WAIT_SECONDS};
 pub use ids::next as next_id;
-pub use owned::{may_close, may_open, orphaned, owned, FRONT, ONION};
+pub use owned::{carries_own, may_close, may_open, orphaned, owned, FRONT, ONION};
 pub use sendme::body as sendme_body;
 pub use stage::StreamStage;
 pub use table::Stream;
