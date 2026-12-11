@@ -16,4 +16,6 @@
 
 pub use super::timer_mask::{timer_mask, timer_unmask};
 pub use super::timer_mode::{calibrate_timer, divider_to_code, TimerMode};
-pub use super::timer_ops::{timer_current, timer_deadline_tsc, timer_enable, timer_oneshot};
+pub use super::timer_ops::{
+    timer_current, timer_deadline_tsc, timer_enable, timer_oneshot, timer_rearm,
+};

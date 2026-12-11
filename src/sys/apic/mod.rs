@@ -24,8 +24,8 @@ pub mod vectors;
 pub use api::{init, is_init, setup_keyboard_irq, setup_mouse_irq};
 pub use ioapic::{disable_irq, enable_irq, init_ioapic, ioapic_set_irq};
 pub use local::{
-    ack_error, arm_oneshot, eoi, init_ap_local_apic, init_local_apic, lapic_phys_base, lapic_state,
-    local_apic_id, rebind_to_virt, report_local_timer, setup_oneshot, setup_timer, stop_timer,
-    LAPIC_PHYS_BASE, TIMER_VECTOR,
+    ack_error, eoi, init_ap_local_apic, init_local_apic, lapic_phys_base, lapic_state,
+    local_apic_id, rebind_to_virt, report_local_timer, setup_timer, stop_timer, LAPIC_PHYS_BASE,
+    TIMER_VECTOR,
 };
 pub use vectors::*;
