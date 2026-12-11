@@ -141,7 +141,7 @@ def arch.x86_64.time.rtc.unix.datetime_to_unix_loop1
     (iter, days)
 
 /-- [nonos_x_x86_64_time_rtc_unix::arch::x86_64::time::rtc::unix::datetime_to_unix]:
-    Source: 'src/arch/x86_64/time/rtc/../../../../../../../../../src/arch/x86_64/time/rtc/unix.rs', lines 21:0-34:1
+    Source: 'src/arch/x86_64/time/rtc/../../../../../../../../../src/arch/x86_64/time/rtc/unix.rs', lines 21:0-35:1
     Visibility: public -/
 def arch.x86_64.time.rtc.unix.datetime_to_unix
   (year : Std.U16) (month : Std.U8) (day : Std.U8) (hour : Std.U8)
@@ -157,8 +157,8 @@ def arch.x86_64.time.rtc.unix.datetime_to_unix
   let days1 ←
     arch.x86_64.time.rtc.unix.datetime_to_unix_loop1
       { start := 1#u8, «end» := month } year days
-  let i ← day - 1#u8
-  let i1 ← lift (UScalar.cast .U64 i)
+  let i ← lift (core.num.U8.saturating_sub day 1#u8)
+  let i1 ← lift (core.convert.num.FromU64U8.from i)
   let days2 ← days1 + i1
   let i2 ← days2 * arch.x86_64.time.rtc.constants.SECS_PER_DAY
   let i3 ← lift (UScalar.cast .U64 hour)

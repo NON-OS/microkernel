@@ -175,7 +175,7 @@ def arch.x86_64.time.rtc.unix.datetime_to_unix_loop1
     (iter, days)
 
 /-- [nonos_x_time_rtc_types_time::arch::x86_64::time::rtc::unix::datetime_to_unix]:
-    Source: 'src/arch/x86_64/time/rtc/../../../../../../../../../src/arch/x86_64/time/rtc/unix.rs', lines 21:0-34:1
+    Source: 'src/arch/x86_64/time/rtc/../../../../../../../../../src/arch/x86_64/time/rtc/unix.rs', lines 21:0-35:1
     Visibility: public -/
 def arch.x86_64.time.rtc.unix.datetime_to_unix
   (year : Std.U16) (month : Std.U8) (day : Std.U8) (hour : Std.U8)
@@ -191,8 +191,8 @@ def arch.x86_64.time.rtc.unix.datetime_to_unix
   let days1 ←
     arch.x86_64.time.rtc.unix.datetime_to_unix_loop1
       { start := 1#u8, «end» := month } year days
-  let i ← day - 1#u8
-  let i1 ← lift (UScalar.cast .U64 i)
+  let i ← lift (core.num.U8.saturating_sub day 1#u8)
+  let i1 ← lift (core.convert.num.FromU64U8.from i)
   let days2 ← days1 + i1
   let i2 ← days2 * arch.x86_64.time.rtc.constants.SECS_PER_DAY
   let i3 ← lift (UScalar.cast .U64 hour)
@@ -217,7 +217,7 @@ structure arch.x86_64.time.rtc.types.time.RtcTime where
   day_of_week : Std.U8
 
 /-- [nonos_x_time_rtc_types_time::arch::x86_64::time::rtc::unix::unix_to_datetime]: loop body 0:
-    Source: 'src/arch/x86_64/time/rtc/../../../../../../../../../src/arch/x86_64/time/rtc/unix.rs', lines 45:4-52:5
+    Source: 'src/arch/x86_64/time/rtc/../../../../../../../../../src/arch/x86_64/time/rtc/unix.rs', lines 46:4-53:5
     Visibility: public -/
 @[rust_loop_body]
 def arch.x86_64.time.rtc.unix.unix_to_datetime_loop0.body
@@ -238,7 +238,7 @@ def arch.x86_64.time.rtc.unix.unix_to_datetime_loop0.body
     ok (cont (remaining1, year1))
 
 /-- [nonos_x_time_rtc_types_time::arch::x86_64::time::rtc::unix::unix_to_datetime]: loop 0:
-    Source: 'src/arch/x86_64/time/rtc/../../../../../../../../../src/arch/x86_64/time/rtc/unix.rs', lines 45:4-52:5
+    Source: 'src/arch/x86_64/time/rtc/../../../../../../../../../src/arch/x86_64/time/rtc/unix.rs', lines 46:4-53:5
     Visibility: public -/
 @[rust_loop]
 def arch.x86_64.time.rtc.unix.unix_to_datetime_loop0
@@ -249,7 +249,7 @@ def arch.x86_64.time.rtc.unix.unix_to_datetime_loop0
     (remaining, year)
 
 /-- [nonos_x_time_rtc_types_time::arch::x86_64::time::rtc::unix::unix_to_datetime]: loop body 1:
-    Source: 'src/arch/x86_64/time/rtc/../../../../../../../../../src/arch/x86_64/time/rtc/unix.rs', lines 54:4-61:5
+    Source: 'src/arch/x86_64/time/rtc/../../../../../../../../../src/arch/x86_64/time/rtc/unix.rs', lines 55:4-62:5
     Visibility: public -/
 @[rust_loop_body]
 def arch.x86_64.time.rtc.unix.unix_to_datetime_loop1.body
@@ -266,7 +266,7 @@ def arch.x86_64.time.rtc.unix.unix_to_datetime_loop1.body
     ok (cont (remaining1, month1))
 
 /-- [nonos_x_time_rtc_types_time::arch::x86_64::time::rtc::unix::unix_to_datetime]: loop 1:
-    Source: 'src/arch/x86_64/time/rtc/../../../../../../../../../src/arch/x86_64/time/rtc/unix.rs', lines 54:4-61:5
+    Source: 'src/arch/x86_64/time/rtc/../../../../../../../../../src/arch/x86_64/time/rtc/unix.rs', lines 55:4-62:5
     Visibility: public -/
 @[rust_loop]
 def arch.x86_64.time.rtc.unix.unix_to_datetime_loop1
@@ -280,7 +280,7 @@ def arch.x86_64.time.rtc.unix.unix_to_datetime_loop1
     (remaining, month)
 
 /-- [nonos_x_time_rtc_types_time::arch::x86_64::time::rtc::unix::unix_to_datetime]:
-    Source: 'src/arch/x86_64/time/rtc/../../../../../../../../../src/arch/x86_64/time/rtc/unix.rs', lines 36:0-64:1
+    Source: 'src/arch/x86_64/time/rtc/../../../../../../../../../src/arch/x86_64/time/rtc/unix.rs', lines 37:0-65:1
     Visibility: public -/
 def arch.x86_64.time.rtc.unix.unix_to_datetime
   (timestamp : Std.U64) : Result arch.x86_64.time.rtc.types.time.RtcTime := do
