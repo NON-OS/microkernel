@@ -2428,6 +2428,36 @@ else
     fail_with "a boot check passes a boot whose capsules did not all spawn"
 fi
 unset spawn_out
+# The network choice of the person is read and mapped in userland/route_choice
+# alone, so no fallback from one route to another can be written elsewhere
+# (G-18); --selftest shows a planted reader, by name and by number, caught.
+if route_out="$(python3 -I nonos-ci/check-route-choice.py --selftest 2>&1)"; then
+    note ok "only nonos_route_choice reads the person's network choice"
+else
+    tail -n 20 <<< "${route_out}" >&2
+    fail_with "something other than nonos_route_choice reads the person's network choice"
+fi
+unset route_out
+# The certificate store is nonos_tls compiled-in table, changed only by a
+# signed build (O-N6): pinned by digest, nothing mutable or read at run time,
+# no second root store; --selftest shows each planted break caught.
+if trust_out="$(python3 -I scripts/check_trust_store.py --selftest 2>&1)"; then
+    note ok "the certificate store changes only with a build"
+else
+    tail -n 20 <<< "${trust_out}" >&2
+    fail_with "the certificate store can change outside a signed build"
+fi
+unset trust_out
+# The anonymity transports dial only the nodes of their network, never a
+# the destination of the client (G-18): every dial in net.anon and net.nym is listed
+# with where its address comes from, and a new one fails.
+if dials_out="$(python3 -I nonos-ci/check-transport-dials.py --selftest 2>&1)"; then
+    note ok "net.anon and net.nym dial only their network's own nodes"
+else
+    tail -n 20 <<< "${dials_out}" >&2
+    fail_with "an anonymity transport dials something other than its network's nodes"
+fi
+unset dials_out
 # The kernel embeds its trust set only through baked_trust!, so a build pointed
 # at a test set (NONOS_BAKED_TRUST_DIR) replaces every file of it; a trust file
 # included by its literal path would keep the copy of the tree in that build.
@@ -3083,8 +3113,7 @@ unset about_main
 
 note ok "app ui exit/cleanup source markers replace removed test harness files"
 
-# Phase-10 reintroduction guard: removed legacy frontend paths must
-# stay absent on this branch.
+# Removed legacy frontend paths must stay absent.
 legacy_frontend_paths='src/graphics src/display src/input src/userspace/display_service src/userspace/input_service src/userspace/gpu_service src/userspace/desktop_service src/userspace/capsule_display userland/capsule_display tools/ci/run-static-checks.sh'
 legacy_frontend_submodules="$( { [ -f .gitmodules ] && git config -f .gitmodules --get-regexp '^submodule\..*\.path$' || true; } | awk '{print $2}')"
 legacy_frontend_hits=''
@@ -5111,12 +5140,26 @@ fi
 # The mask of every capsule held to what its code calls, the vfs gate to the
 # grants that reach it, and the tool sandbox to both
 # (docs/release/0.9.2/capabilities.md). The attack capsule and toolkit
-# unused render op are the documented exemptions of the tool.
-if cap_audit_out="$(python3 scripts/cap_audit.py --strict 2>&1)"; then
-    note ok "capability masks held to their code (cap_audit --strict)"
+# unused render op are the documented exemptions of the tool. A release
+# audit takes a call the bits satisfy of only a development seal when a host test
+# proves the code goes on without them (scripts/cap_audit_dev.py); a
+# development audit counts those bits as granted.
+for cap_audit_mode in "" --development; do
+    if cap_audit_out="$(python3 scripts/cap_audit.py --strict ${cap_audit_mode} 2>&1)"; then
+        note ok "capability masks held to their code (cap_audit --strict ${cap_audit_mode:-release})"
+    else
+        tail -n 5 <<< "${cap_audit_out}" >&2
+        fail_with "cap_audit --strict ${cap_audit_mode:-release}: a capsule's mask and its code disagree"
+    fi
+done
+unset cap_audit_out cap_audit_mode
+# The audit parsers against planted cases and the real gates of the kernel:
+# a gate the kernel changes without the audit learning it fails here.
+if cap_audit_out="$(python3 scripts/cap_audit.py --selftest 2>&1)"; then
+    note ok "cap_audit's parsers read the planted cases and the kernel's gates (--selftest)"
 else
     tail -n 5 <<< "${cap_audit_out}" >&2
-    fail_with "cap_audit --strict: a capsule's mask and its code disagree"
+    fail_with "cap_audit --selftest: a parser no longer reads what the kernel says"
 fi
 unset cap_audit_out
 
@@ -5142,6 +5185,30 @@ else
 fi
 unset pub_out
 
+# Every unsafe block says why it holds. The Rust files that hold a block with
+# no SAFETY comment, a reason under 20 characters, or an address in place of
+# one are listed with their counts, which may only go down.
+if safety_out="$(python3 -I tools/ratchets/safety_comments.py --self-test 2>&1 &&
+                 python3 -I tools/ratchets/safety_comments.py 2>&1)"; then
+    note ok "no file holds more unexplained unsafe blocks than listed (safety_comments)"
+else
+    tail -n 5 <<< "${safety_out}" >&2
+    fail_with "safety_comments: an unsafe block without a reason, or a listed count that fell (--shrink)"
+fi
+unset safety_out
+
+# The tide crates hold no unexplained unsafe code at all: every block and
+# impl gives its reason, every unsafe fn says what its caller must hold, and
+# the engine denies unsafe operations outside an unsafe block (tide_unsafe).
+if tide_unsafe_out="$(python3 -I tools/ratchets/tide_unsafe.py --self-test 2>&1 &&
+                      python3 -I tools/ratchets/tide_unsafe.py 2>&1)"; then
+    note ok "the tide crates explain every unsafe block and unsafe fn (tide_unsafe)"
+else
+    tail -n 5 <<< "${tide_unsafe_out}" >&2
+    fail_with "tide_unsafe: an unsafe block or unsafe fn in the tide crates without its reason"
+fi
+unset tide_unsafe_out
+
 # Draining the raw input ring reads every key typed. Its bit belongs to the
 # input router and to no driver; the seal refuses it elsewhere too.
 # capsule_linux dials a local-network mirror directly, past nonos_route_link,
@@ -5155,6 +5222,40 @@ else
     fail_with "check_dev_mirror: capsule_linux's direct dial reaches a release build"
 fi
 unset dev_mirror_out
+
+# Under NONOS_CAPSULE_BINS the kernel still embeds each tool from
+# target/upstream-<bin>/bin/<bin>: the kernel build copies the flake binary
+# there first (nonos-mk/capsule.mk, mk/20-build.mk).
+if embeds_out="$(python3 scripts/check_prebuilt_embeds.py 2>&1)" \
+    && python3 scripts/check_prebuilt_embeds.py --self-test >/dev/null 2>&1; then
+    note ok "every embedded tool is there under the flake's prebuilt set (check_prebuilt_embeds)"
+else
+    printf '%s\n' "${embeds_out}" >&2
+    fail_with "check_prebuilt_embeds: a tool the kernel embeds is missing under NONOS_CAPSULE_BINS"
+fi
+unset embeds_out
+
+# Two builds of an Apple boot object must be the same bytes outside their
+# hedged ML-DSA-65 signatures (docs/apple/release-signing.md); the checker
+# self-test shows it masks only those and fails on any other byte.
+if repro_out="$(python3 -I scripts/check_boot_object_repro.py --self-test 2>&1)"; then
+    note ok "a boot object build differs only in its ML-DSA-65 signatures (check_boot_object_repro)"
+else
+    printf '%s\n' "${repro_out}" >&2
+    fail_with "check_boot_object_repro: the reproducibility check no longer bites"
+fi
+unset repro_out
+
+# The local CI runner reads the workflows' expressions and step choices; its
+# self-test shows it evaluates the forms they use and skips root-only steps.
+if cilocal_out="$(python3 -I nonos-ci/ci-local.py --self-test 2>&1 &&
+    python3 scripts/check_allows.py --self-test 2>&1)"; then
+    note ok "ci-local reads the workflows, and the lint-switch gate bites (--self-test)"
+else
+    printf '%s\n' "${cilocal_out}" >&2
+    fail_with "ci-local or check_allows: a self-test failed"
+fi
+unset cilocal_out
 
 if drain_out="$(python3 scripts/check_input_drain_cap.py 2>&1)"; then
     note ok "InputDrain is held by the input router alone (check_input_drain_cap)"
@@ -5209,6 +5310,30 @@ else
     bash nonos-ci/check-pqc-unvetted.sh >&2 || true
     fail_with "pqc-unvetted is turned on by a build: those schemes do not ship"
 fi
+
+# The Vyper set in nox/vyper is the only deployable set of NOX contracts: no
+# deploy script imports or names the Solidity reference in nox/package.
+if deploy_out="$(bash nonos-ci/check-deploy-set.sh 2>&1)"; then
+    note ok "no deploy script names the Solidity reference set (check-deploy-set)"
+else
+    printf '%s\n' "${deploy_out}" >&2
+    fail_with "check-deploy-set: a deploy script names the Solidity reference in nox/package, which is never deployed"
+fi
+unset deploy_out
+
+# The kind and view tables of the OS name functions the Vyper set has,
+# under their exact signatures (nox/vyper/tools/kinds_parity.py). It
+# compiles the set with vyper, which the nox-vyper workflow pins; where no
+# vyper is installed the check is skipped, said so.
+if ! command -v vyper >/dev/null 2>&1; then
+    note skip "kinds_parity not run: no vyper (pip install -r nox/vyper/compiler.lock)"
+elif kinds_out="$(python3 -I nox/vyper/tools/kinds_parity.py 2>&1)"; then
+    note ok "the OS kind and view tables match the Vyper set (kinds_parity)"
+else
+    printf '%s\n' "${kinds_out}" >&2
+    fail_with "kinds_parity: an OS kind or view names a function the Vyper set lacks"
+fi
+unset kinds_out
 
 # The vendored PQClean tree is the one its provenance pins (NKA-2026-017).
 if pq_out="$(bash nonos-ci/check-pqclean-pin.sh 2>&1)"; then
@@ -5277,9 +5402,21 @@ else
     fail_with "one make of libc-test and CPython builds the C library ${musl_runs} times, not once"
 fi
 
+# The STARK policy root is proved once per input set and verified before any
+# copy of it is used (tools/zk_root_cache).
+if zkc_out="$(python3 -m unittest discover -s tools/zk_root_cache -t tools -p 'test_*.py' 2>&1)"; then
+    note ok "the policy root is proved once per input set and verified before use (zk_root_cache)"
+else
+    printf '%s\n' "${zkc_out}" >&2
+    fail_with "zk_root_cache: a cached enrollment is used unverified, or proved again for the same inputs"
+fi
+unset zkc_out
+
 # The boot-root record both ways: a build takes the release record only for
 # its own root, and a selftest test image signs a scratch one.
-if brt_out="$(python3 nonos-ci/boot_root_test_image_check.py 2>&1)"; then
+# NONOS_IN_FLAKE=1 lets make read mk/ outside the shell of the flake, as the
+# musl check above does, so this runs in and out of nix develop alike.
+if brt_out="$(NONOS_IN_FLAKE=1 python3 nonos-ci/boot_root_test_image_check.py 2>&1)"; then
     note ok "the release boot-root record refuses another root, and a test image signs scratch (boot_root_test_image_check)"
 else
     printf '%s\n' "${brt_out}" >&2
@@ -5288,12 +5425,33 @@ fi
 
 # The attest lane extra-cap fixture is one capsule-sign accepts, so the
 # kernel is the one that refuses its extra cap.
-if arf_out="$(python3 nonos-ci/attest_refusal_fixture_check.py 2>&1)"; then
-    note ok "the attest lane's extra-cap fixture signs, and still asks for one cap more (attest_refusal_fixture_check)"
+if arf_out="$(python3 -m unittest -q nonos-ci/test_attest_refusal_fixture_check.py 2>&1 && NONOS_IN_FLAKE=1 python3 nonos-ci/attest_refusal_fixture_check.py 2>&1)"; then
+    note ok "the attest lane's extra-cap fixture signs with its peer list, and still asks for one cap more (attest_refusal_fixture_check)"
 else
     printf '%s\n' "${arf_out}" >&2
-    fail_with "the attest lane's extra-cap fixture is refused at signing or adds no cap"
+    fail_with "the attest lane's extra-cap fixture is refused at signing, carries no peer list or adds no cap"
 fi
+
+# The configuration of every image (tools/nonos-preflight): the store, the sealed
+# manifests, the grants and ceilings, the lanes' capsules. inputs.json is
+# held by its own check here.
+if preflight_out="$(python3 tools/nonos-preflight --skip-inputs 2>&1)"; then
+    note ok "every image's configuration passes the preflight (nonos-preflight)"
+else
+    printf '%s\n' "${preflight_out}" >&2
+    fail_with "nonos-preflight: an image's configuration would fail its build or boot"
+fi
+unset preflight_out
+
+# Its probes ask for what reaches the attestation gate: inside proof_io
+# grant, the caps of the fixture, and the committed image ceiling.
+if aprobe_out="$(python3 scripts/check_attest_probe_caps.py --self-test 2>&1 && python3 scripts/check_attest_probe_caps.py 2>&1)"; then
+    note ok "the attest probes reach the gate: inside the grant and the image ceiling (check_attest_probe_caps)"
+else
+    printf '%s\n' "${aprobe_out}" >&2
+    fail_with "an attest probe is refused before the attestation gate"
+fi
+unset aprobe_out
 
 if lapic_out="$(python3 -m unittest -q nonos-ci/test_lapic_timer_writers.py 2>&1 && python3 nonos-ci/lapic_timer_writers.py 2>&1)"; then
     note ok "only wake_timer arms a running CPU's one-shot timer (lapic_timer_writers)"
@@ -5772,33 +5930,40 @@ else
     fail_with "agentproof_gauntlet: the verdict or the receipt check is wrong"
 fi
 unset gauntlet_out
-# The market catalogue tool (tools/nonos_market_catalogue): the listings it
-# writes, the lock it seals against and its hostile-input refusals. It ran in
-# no lane once, and two failures sat unseen; now a failure stops the checks.
-if catalogue_out="$(python3 -m unittest discover -s tools/nonos_market_catalogue -t tools \
-    -p 'test_[!m]*.py' 2>&1)"; then
-    note ok "the market catalogue tool's suite passes (nonos_market_catalogue)"
+# Its digests are BLAKE3 from b3sum, which the dev shell and the static
+# lanes carry (tools/nix/shell.nix, checks.nix). Under nix a missing b3sum
+# fails; in a plain shell the two blocks are skipped, said so.
+if ! command -v b3sum >/dev/null 2>&1 && [ -z "${IN_NIX_SHELL:-}${NIX_BUILD_TOP:-}" ]; then
+    note skip "nonos_market_catalogue and its mutants not run: no b3sum outside nix (nix develop carries it; or cargo install b3sum)"
 else
-    tail -n 8 <<< "${catalogue_out}" >&2
-    fail_with "nonos_market_catalogue: its suite fails"
-fi
-unset catalogue_out
+    # The market catalogue tool (tools/nonos_market_catalogue): the listings it
+    # writes, the lock it seals against and its hostile-input refusals. It ran in
+    # no lane once, and two failures sat unseen; now a failure stops the checks.
+    if catalogue_out="$(python3 -m unittest discover -s tools/nonos_market_catalogue -t tools \
+        -p 'test_[!m]*.py' 2>&1)"; then
+        note ok "the market catalogue tool's suite passes (nonos_market_catalogue)"
+    else
+        tail -n 8 <<< "${catalogue_out}" >&2
+        fail_with "nonos_market_catalogue: its suite fails"
+    fi
+    unset catalogue_out
 
-# Its mutants, each a refusal removed that the suite must then catch: the
-# suite once a mutant, so its own block, as market-catalogue-mutants is its
-# own lane in checks.nix.
-if mutants_out="$(python3 -m unittest discover -s tools/nonos_market_catalogue -t tools \
-    -p 'test_mutants.py' 2>&1)"; then
-    note ok "every catalogue mutant is caught by its suite (nonos_market_catalogue mutants)"
-else
-    tail -n 8 <<< "${mutants_out}" >&2
-    fail_with "nonos_market_catalogue: a mutant survives its suite"
+    # Its mutants, each a refusal removed that the suite must then catch: the
+    # suite once a mutant, so its own block, as market-catalogue-mutants is its
+    # own lane in checks.nix.
+    if mutants_out="$(python3 -m unittest discover -s tools/nonos_market_catalogue -t tools \
+        -p 'test_mutants.py' 2>&1)"; then
+        note ok "every catalogue mutant is caught by its suite (nonos_market_catalogue mutants)"
+    else
+        tail -n 8 <<< "${mutants_out}" >&2
+        fail_with "nonos_market_catalogue: a mutant survives its suite"
+    fi
+    unset mutants_out
 fi
-unset mutants_out
 
 # The other tools' suites, as static-hygiene runs them, and the guard that no
 # tools/ test file runs in no lane (check_tool_suites, its self-test first).
-for suite in nonos_city_gate nonos_data_plan nonos_linux_pack nonos_linux_sources nonos_office_roundtrip nonos_qemu nonos_qwen_tier nonos_zero_state; do
+for suite in nonos_city_gate nonos_data_plan nonos_go_compare nonos_linux_pack nonos_linux_sources nonos_office_roundtrip nonos_preflight nonos_qemu nonos_records nonos_libc_compare nonos_libcxx_tests nonos_qwen_tier nonos_rust_musl nonos_test262 nonos_wasm_spec nonos_zero_state; do
     if suite_out="$(python3 -m unittest discover -s "tools/${suite}" -t tools -p 'test_*.py' 2>&1)"; then
         note ok "tools/${suite}: its suite passes"
     else
@@ -5822,7 +5987,7 @@ unset suites_out
 # QEMU, then Xvfb, and the steps of the tutorial are all steps it knows
 # (tools/nonos_drive).
 if drive_out="$( (cd tools && python3 -m unittest -q nonos_drive.test_drive \
-    nonos_drive.test_plug nonos_drive.test_record) 2>&1)"; then
+    nonos_drive.test_plug nonos_drive.test_record nonos_drive.test_steps_files) 2>&1)"; then
     note ok "a drive that stops at a step leaves every CPU's state, and unplugs (nonos_drive)"
 else
     tail -n 8 <<< "${drive_out}" >&2
@@ -5908,6 +6073,17 @@ else
     fail_with "check_devnet_feature: a release profile or capsule can turn the local test chain on"
 fi
 unset devnet_out
+# The eight Solidity contracts NOX deployed before the Vyper set are not the
+# system: no tracked file names one, in hex text, a byte array or raw bytes.
+# The self-test first, so a scan that stopped seeing a form cannot pass.
+if oldnox_out="$(python3 scripts/check_old_nox_addresses.py --self-test 2>&1 \
+    && python3 scripts/check_old_nox_addresses.py 2>&1)"; then
+    note ok "no tracked file names a contract of the earlier NOX set (check_old_nox_addresses)"
+else
+    tail -n 8 <<< "${oldnox_out}" >&2
+    fail_with "check_old_nox_addresses: a tracked file names a contract of the earlier NOX set"
+fi
+unset oldnox_out
 
 # Only the broker turns an MSI or MSI-X message on, through interrupt
 # remapping; the compat builders that wrote one straight to the local APIC are
@@ -5921,9 +6097,31 @@ else
 fi
 unset msib_out
 
+# What is new on this branch, against its merge base with main (or
+# NONOS_STATIC_BASE): every changed page meets
+# docs/contributing/writing-documentation.md (check-docs.sh). On main itself
+# the merge base is HEAD and there is nothing new to check.
+static_base="${NONOS_STATIC_BASE:-}"
+if [ -z "${static_base}" ] && git rev-parse -q --verify origin/main >/dev/null; then
+    static_base="$(git merge-base HEAD origin/main)"
+fi
+if [ -n "${static_base}" ]; then
+    static_base="$(git rev-parse "${static_base}")"
+    if docs_out="$(bash nonos-ci/check-docs.sh "${static_base}" 2>&1)"; then
+        note ok "every page changed since ${static_base:0:10} meets the documentation standard (check-docs)"
+    else
+        tail -n 8 <<< "${docs_out}" >&2
+        fail_with "check-docs: a page changed since ${static_base:0:10} breaks docs/contributing/writing-documentation.md"
+    fi
+    unset docs_out
+else
+    note skip "changed pages: no origin/main and no NONOS_STATIC_BASE to compare with"
+fi
+
 echo
 echo "static-checks: the slowest checks (ms, verdict, check); all in ${static_times}"
-sort -t "$(printf '\t')" -k1,1nr "${static_times}" | head -n 15 | cut -c1-160
+# sed reads all of the output of the sort, so sort never dies of SIGPIPE under pipefail.
+sort -t "$(printf '\t')" -k1,1nr "${static_times}" | sed -n 1,15p | cut -c1-160
 
 if [ "${fail}" -ne 0 ]; then
     echo
