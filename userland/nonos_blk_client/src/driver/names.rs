@@ -20,16 +20,14 @@ use super::table::Driver;
 
 impl Driver {
     /// The service name of instance `n` of this driver, `None` past the
-    /// last one known. Each driver serves one controller under its `0`
-    /// name today; the next names are looked up as well, so a kernel that
+    /// last one known. virtio-blk serves one function per instance; the
+    /// others serve one controller under their `0` name, and the next names
+    /// are looked up as well, so a kernel that
     /// registers a second NVMe or SATA instance has its disks listed with
     /// no change here, and a name nobody registered costs one lookup.
     pub fn service(self, n: u8) -> Option<&'static [u8]> {
         let names: &[&'static [u8]] = match self {
-            /* Written as a call site, not an array entry: the capability
-             * audit reads this name as the evidence that a client of this
-             * crate needs StoreWrite. */
-            Driver::VirtioBlk => return (n == 0).then_some(&b"driver.virtio_blk0"[..]),
+            Driver::VirtioBlk => return virtio_blk(n),
             Driver::Nvme => &[b"driver.nvme0", b"driver.nvme1", b"driver.nvme2", b"driver.nvme3"],
             Driver::Ahci => &[b"driver.ahci0", b"driver.ahci1", b"driver.ahci2", b"driver.ahci3"],
             Driver::Wire => &[b"driver.sdhci0"],
@@ -50,8 +48,8 @@ impl Driver {
     /// How many instance names [`Driver::service`] knows.
     pub fn instances(self) -> u8 {
         match self {
-            Driver::VirtioBlk | Driver::Wire | Driver::Ufs | Driver::Rtsx | Driver::Ide => 1,
-            Driver::Nvme | Driver::Ahci => 4,
+            Driver::Wire | Driver::Ufs | Driver::Rtsx | Driver::Ide => 1,
+            Driver::VirtioBlk | Driver::Nvme | Driver::Ahci => 4,
             Driver::Scsi => 5,
         }
     }
@@ -66,4 +64,18 @@ impl Driver {
             _ => 1,
         }
     }
+}
+
+/// The kernel starts one virtio-blk instance per PCI function, in the order
+/// the broker lists them, up to four (virtio_blk_capsule/instances.rs).
+/// Written as match arms, not array entries: the capability audit reads each
+/// name as the evidence that a client of this crate needs StoreWrite.
+fn virtio_blk(n: u8) -> Option<&'static [u8]> {
+    Some(match n {
+        0 => &b"driver.virtio_blk0"[..],
+        1 => &b"driver.virtio_blk1"[..],
+        2 => &b"driver.virtio_blk2"[..],
+        3 => &b"driver.virtio_blk3"[..],
+        _ => return None,
+    })
 }

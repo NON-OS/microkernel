@@ -60,6 +60,12 @@ def table(root):
     arm = r"Driver::(\w+)\s*=>(?:[^\n]*?|\s*&\[\s*)b\"(driver\.\w+)\""
     for d, name in re.findall(arm, text):
         rows.setdefault(d, {}).setdefault("service", name)
+    # An arm that hands the index to a function of its own (the virtio-blk
+    # instances): the first name that function writes.
+    for d, fn in re.findall(r"Driver::(\w+)\s*=>\s*return\s+(\w+)\(n\)", text):
+        first = re.search(rf"fn {fn}\b.*?b\"(driver\.\w+)\"", text, re.S)
+        if first:
+            rows.setdefault(d, {}).setdefault("service", first.group(1))
     return rows
 
 

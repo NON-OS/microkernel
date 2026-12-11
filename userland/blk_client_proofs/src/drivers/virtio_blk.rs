@@ -18,6 +18,8 @@
 
 #[path = "../../../capsule_driver_virtio_blk/src/protocol/endpoint.rs"]
 pub mod endpoint;
+#[path = "../../../capsule_driver_virtio_blk/src/protocol/instance.rs"]
+pub mod instance;
 #[path = "../../../capsule_driver_virtio_blk/src/protocol/errno.rs"]
 pub mod errno;
 #[path = "../../../capsule_driver_virtio_blk/src/protocol/header.rs"]

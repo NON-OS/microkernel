@@ -17,6 +17,7 @@
 mod decode_tests;
 mod disk;
 mod hostile_tests;
+mod instance_names_tests;
 mod span_tests;
 mod status_tests;
 mod table_tests;
