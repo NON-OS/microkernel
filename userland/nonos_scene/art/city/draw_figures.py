@@ -24,6 +24,9 @@ skeleton strokes of city_scene/art/people.py:
 - vendor: the keeper of the hall, a stocky android at its counter, at rest and
   breathing out.
 
+Each is outlined in a pixel of near black, so it stands in front of the
+lit windows behind it.
+
 Run from this directory: python3 -I draw_figures.py
 """
 
@@ -48,6 +51,7 @@ dot, limb, bend = people.dot, people.limb, people.bend
 NAVY, NAVY_SH, SLATE, SLATE_SH = (34, 40, 74), (20, 24, 48), (92, 104, 128), (60, 70, 92)
 HOOD, HOOD_LIT, EYES, SCARF, SCARF_SH = (26, 30, 56), (54, 62, 104), (70, 230, 255), (226, 48, 64), (150, 24, 40)
 WRAP, BOOT = (176, 182, 196), (18, 20, 30)
+OUTLINE = (6, 8, 14)
 METAL, METAL_LIT, METAL_SH, HEART = (150, 160, 178), (210, 218, 230), (84, 92, 110), (255, 190, 72)
 
 
@@ -82,7 +86,7 @@ def shinobi(phase, running):
         p.set(round(x), round(y), SCARF if i > 1 else SCARF_SH)
         p.set(round(x), round(y) + 1, SCARF_SH)
     p.rect(round(head[0] - 4), round(head[1] + 4), round(head[0] + 5), round(head[1] + 6), SCARF)
-    return p
+    return npx.outline(p, OUTLINE)
 
 
 def keeper(out):
@@ -104,7 +108,7 @@ def keeper(out):
     p.rect(24, 13 + y, 37, 16 + y, EYES)
     p.rect(29, 3 + y, 31, 8 + y, METAL_SH)
     p.set(30, 2 + y, HEART)
-    return p
+    return npx.outline(p, OUTLINE)
 
 
 def main():

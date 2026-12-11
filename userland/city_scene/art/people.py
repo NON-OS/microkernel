@@ -41,6 +41,8 @@ JACKET, JACKET_SH, LEGS, LEGS_SH, HAIR, HAIR_SH = ROLES
 SKIN, SKIN_SH = (214, 160, 128), (160, 108, 88)
 VISOR, BOOT, BELT, BUCKLE = (120, 232, 255), (24, 26, 36), (40, 34, 30), (200, 176, 96)
 FRAME, GROUND = 80, 79
+# Round each figure, so it stands in front of the lit windows behind it.
+OUTLINE = (6, 8, 14)
 
 
 def dot(p, x, y, r, c):
@@ -115,7 +117,7 @@ def figure(phase, running, hat):
                 if (x * x) / 36 + (y * y) / 36 <= 1.1:
                     p.set(round(head[0] + x), round(head[1] + y), HAIR if y < -3 else HAIR_SH)
     p.rect(round(head[0]), round(head[1] - 1), round(head[0] + 6), round(head[1] + 1), VISOR)
-    return p
+    return npx.outline(p, OUTLINE)
 
 
 def main():

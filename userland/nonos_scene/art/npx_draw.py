@@ -53,6 +53,16 @@ class Pic:
                     self.set(ox + x, oy + y, c)
 
 
+def outline(pic, c):
+    """A pixel of `c` round everything drawn, where the pic is clear: a
+    figure set apart from whatever stands behind it."""
+    edge = [(x, y) for y in range(pic.h) for x in range(pic.w) if pic.px[y][x] is None and any(
+        pic.get(x + dx, y + dy) not in (None, c) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+    for x, y in edge:
+        pic.px[y][x] = c
+    return pic
+
+
 def strip(frames):
     """Frames of one size, side by side."""
     out = Pic(frames[0].w * len(frames), frames[0].h)
