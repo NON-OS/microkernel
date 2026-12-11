@@ -57,7 +57,11 @@ fn every_row_leads_with_its_entry_kind() {
                 firsts.push((top, text));
             }
         }
-        let want: Vec<&str> = m[..v.rows].iter().map(|e| spelled(e.kind)).collect();
+        let want: Vec<&str> = if m.is_empty() {
+            vec!["No matches"]
+        } else {
+            m[..v.rows].iter().map(|e| spelled(e.kind)).collect()
+        };
         let got: Vec<&str> = firsts.iter().map(|(_, t)| t.as_str()).collect();
         assert_eq!(got, want, "{needle:?} in {body:?} at {q}/4");
     }
