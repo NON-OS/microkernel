@@ -17,7 +17,7 @@
 //! Taking a request off the service inbox, and the id of the kernel for it.
 
 use core::sync::atomic::{AtomicU64, Ordering};
-use nonos_libc::ipc::{mk_ipc_recv_req, IpcReqMeta};
+use nonos_libc::ipc::{ipc_recv_req, IpcReqMeta};
 
 const SERVICE_INBOX: u64 = 0;
 
@@ -29,7 +29,7 @@ static REQUEST: AtomicU64 = AtomicU64::new(0);
 /// sender goes to `sender`, 0 when the kernel sent it.
 pub fn receive(rx: &mut [u8], wait: u64, sender: &mut u32) -> i64 {
     let mut meta = IpcReqMeta::default();
-    let n = mk_ipc_recv_req(SERVICE_INBOX, rx.as_mut_ptr(), rx.len(), wait, &mut meta);
+    let n = ipc_recv_req(SERVICE_INBOX, &mut rx[..], wait, &mut meta);
     *sender = meta.sender;
     REQUEST.store(if n > 0 { meta.request } else { 0 }, Ordering::Relaxed);
     n
