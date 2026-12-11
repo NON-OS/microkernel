@@ -57,6 +57,8 @@ pub mod stat_size;
 pub mod dir_children;
 #[path = "../../capsule_linux/src/linux/file/dirent.rs"]
 pub mod dirent;
+#[path = "../../capsule_linux/src/linux/file/dirent_old.rs"]
+pub mod dirent_old;
 #[path = "../../capsule_linux/src/linux/file/meta/statbuf/mod.rs"]
 pub mod statbuf;
 #[path = "../../capsule_linux/src/linux/store_why.rs"]

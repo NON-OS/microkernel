@@ -26,6 +26,7 @@ pub const ARCH_PRCTL: u64 = 158;
 pub const GETTID: u64 = 186;
 pub const FUTEX: u64 = 202;
 pub const GETDENTS64: u64 = 217;
+pub const GETDENTS: u64 = 78;
 pub const WAIT4: u64 = 61;
 pub const EPOLL_CTL: u64 = 233;
 pub const DUP3: u64 = 292;
