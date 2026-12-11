@@ -36,6 +36,16 @@ into `nonos_libc` through a shim (`libc_shim/`) that records them.
 - the answer to a request whose header the driver refuses
  (`request_refusal_tests`).
 
+A libFuzzer target, `iwlwifi_rx` (`fuzz/`, built with the `fuzzing`
+feature, which mounts `gen3_model/mem.rs` as the DMA memory), runs
+`Dev::drain` in each CSR layout over a used ring, closed index and receive
+buffers taken from the input, and each frame notification it hands on
+through `rx_data::parse` and `rx_frame::parse`. The packets handed on, the
+bad ids counted, the buffers wiped and every frame read are held to the
+documented reading (Linux v6.12 pcie/rx.c and mvm/rxmq.c) written out in
+`fuzz/fuzz_targets/iwlwifi_rx_model.rs`, `iwlwifi_rx_packet_model.rs` and
+`iwlwifi_rx_frame_model.rs`.
+
 The layouts the join commands encode were also compiled against Linux the headers of v6.12 with gcc:, 133
 sizes and offsets, all matching.
 
@@ -51,5 +61,5 @@ committed.
 cd userland/iwlwifi_proofs && cargo test --release
 ```
 
-See [drivers](../../docs/handbook/drivers.md) and
-[proofs](../../docs/handbook/verification/proofs.md).
+See [drivers](../../docs/drivers/README.md) and
+[proofs](../../docs/overview/proving-the-kernel.md).

@@ -1,0 +1,29 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Fuzz target for the iwlwifi receive path: what the firmware writes into the
+# used ring, the closed index and the receive buffers, read by the driver
+# own drain and receive queue, and the frames its MPDU readers hand up.
+[package]
+name = "iwlwifi_proofs-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+iwlwifi_proofs = { path = "..", features = ["fuzzing"] }
+nonos_libc = { package = "iwlwifi_proofs_libc_shim", path = "../libc_shim" }
+nonos_wifi_core = { path = "../../nonos_wifi_core" }
+
+[[bin]]
+name = "iwlwifi_rx"
+path = "fuzz_targets/iwlwifi_rx.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]

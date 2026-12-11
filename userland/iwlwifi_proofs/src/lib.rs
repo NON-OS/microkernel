@@ -19,6 +19,11 @@ pub use mounts_radio::*;
 pub use mounts_setup::*;
 pub use mounts_wire::*;
 
+/// DMA regions as plain memory with a device address, for the fuzz target.
+#[cfg(all(feature = "fuzzing", not(test)))]
+#[path = "gen3_model/mem.rs"]
+pub mod mem;
+
 #[cfg(test)]
 #[path = "tests_gen3.rs"]
 mod tests_gen3;

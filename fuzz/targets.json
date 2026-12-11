@@ -231,6 +231,10 @@
       "target": "xhci_event_ring"
     },
     {
+      "crate": "userland/iwlwifi_proofs",
+      "target": "iwlwifi_rx"
+    },
+    {
       "crate": "userland/mio_ready_proofs",
       "target": "mio_ready_parse"
     },

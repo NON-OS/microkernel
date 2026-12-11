@@ -8175,7 +8175,9 @@
   "signed": []
  },
  "userland/iwlwifi_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/iwlwifi_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "nonos-bootloader/firmware/intel",
