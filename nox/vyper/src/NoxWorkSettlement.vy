@@ -1,4 +1,5 @@
 # pragma version 0.4.3
+# pragma optimize codesize
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
