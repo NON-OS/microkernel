@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 /// The step about to run, printed before it. A step that returns an error is
 /// reported by the bring-up loop in main once it gives up; a step that never
@@ -26,5 +26,5 @@ pub(super) fn step(name: &str) {
     line[..n].copy_from_slice(tag);
     let m = name.len().min(line.len() - n);
     line[n..n + m].copy_from_slice(&name.as_bytes()[..m]);
-    let _ = mk_debug(line.as_ptr(), n + m);
+    let _ = debug_line(&line[..n + m]);
 }

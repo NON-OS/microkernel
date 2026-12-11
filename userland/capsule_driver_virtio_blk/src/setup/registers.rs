@@ -17,7 +17,7 @@
 //! The legacy register window, granted by the broker. A failure leaves
 //! the release to `sequence::run`, which takes every grant with the claim.
 
-use nonos_libc::{mk_mmio_map, mk_pio_grant, MmioMapOut, PioGrantOut, BAR_KIND_MMIO, BAR_KIND_PIO};
+use nonos_libc::{slice::into::mmio_map_into, slice::into::pio_grant_into, MmioMapOut, PioGrantOut, BAR_KIND_MMIO, BAR_KIND_PIO};
 use nonos_virtio::Mmio;
 
 use crate::discover::Found;
@@ -37,7 +37,7 @@ fn grant_mmio(dev: Found, epoch: u64) -> Result<Regs, &'static str> {
     let refused = "virtio-blk: mmio map failed";
     let mut out = MmioMapOut { user_va: 0, length: 0, grant_id: 0 };
     let length = dev.register_size.checked_add(PAGE_MASK).ok_or(refused)? & !PAGE_MASK;
-    let rc = mk_mmio_map(dev.device_id, epoch, dev.register_bar as u32, 0, 0, length, &mut out);
+    let rc = mmio_map_into(dev.device_id, epoch, dev.register_bar as u32, 0, 0, length, &mut out);
     let base = usize::try_from(out.user_va).map_err(|_| refused)?;
     let len = usize::try_from(out.length.min(length)).map_err(|_| refused)?;
     if rc < 0 || base == 0 {
@@ -51,7 +51,7 @@ fn grant_mmio(dev: Found, epoch: u64) -> Result<Regs, &'static str> {
 
 fn grant_pio(dev: Found, epoch: u64) -> Result<Regs, &'static str> {
     let mut out = PioGrantOut { port_base: 0, port_count: 0, _pad: 0, grant_id: 0 };
-    if mk_pio_grant(dev.device_id, epoch, dev.register_bar, 0, &mut out) < 0 {
+    if pio_grant_into(dev.device_id, epoch, dev.register_bar, 0, &mut out) < 0 {
         return Err("virtio-blk: pio grant failed");
     }
     Ok(Regs::pio(out.grant_id))

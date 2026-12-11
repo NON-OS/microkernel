@@ -20,7 +20,7 @@ use crate::protocol::{
 };
 use crate::server::error::reply_with_status;
 use crate::setup::Driver;
-use nonos_libc::mk_ipc_send;
+use nonos_libc::ipc_send;
 
 const DATA_AT: usize = RESP_HDR_LEN + STATUS_LEN;
 
@@ -36,5 +36,5 @@ pub(super) fn reply_read(driver: &mut Driver, req: &Request, tx: &mut [u8], byte
     }
     encode_response_header(tx, req, (STATUS_LEN + bytes_n) as u32);
     write_status(&mut tx[RESP_HDR_LEN..], 0);
-    let _ = mk_ipc_send(KERNEL_REPLY_ENDPOINT, tx.as_ptr(), end);
+    let _ = ipc_send(KERNEL_REPLY_ENDPOINT, &tx[..end]);
 }

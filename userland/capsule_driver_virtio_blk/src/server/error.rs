@@ -16,11 +16,11 @@
 use crate::protocol::{
     encode_response_header, write_status, Request, KERNEL_REPLY_ENDPOINT, RESP_HDR_LEN, STATUS_LEN,
 };
-use nonos_libc::mk_ipc_send;
+use nonos_libc::ipc_send;
 pub fn reply_with_status(tx: &mut [u8], req: &Request, status: i32) -> bool {
     encode_response_header(tx, req, STATUS_LEN as u32);
     write_status(&mut tx[RESP_HDR_LEN..], status);
-    mk_ipc_send(KERNEL_REPLY_ENDPOINT, tx.as_ptr(), RESP_HDR_LEN + STATUS_LEN) >= 0
+    ipc_send(KERNEL_REPLY_ENDPOINT, &tx[..RESP_HDR_LEN + STATUS_LEN]) >= 0
 }
 pub fn reply_decode_failed(tx: &mut [u8], status: i32) {
     let req = Request { op: 0, flags: 0, request_id: 0, payload_len: 0 };

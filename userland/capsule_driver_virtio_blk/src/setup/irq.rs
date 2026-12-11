@@ -20,7 +20,7 @@
 //! in `io::rearm`) chosen over a dedicated vector; and a function with no
 //! routed line was never found at all, so MSI-X was never reached for it.
 
-use nonos_libc::{mk_irq_bind, IrqBindOut, MK_IRQ_BIND_MSIX};
+use nonos_libc::{slice::into::irq_bind_into, IrqBindOut, MK_IRQ_BIND_MSIX};
 
 use crate::discover::Found;
 
@@ -33,11 +33,11 @@ pub struct Bound {
 
 pub fn bind(dev: &Found, claim_epoch: u64) -> Result<Bound, &'static str> {
     let mut out = IrqBindOut { grant_id: 0, vector: 0 };
-    if mk_irq_bind(dev.device_id, claim_epoch, 0, MK_IRQ_BIND_MSIX, 1, &mut out) >= 0 {
+    if irq_bind_into(dev.device_id, claim_epoch, 0, MK_IRQ_BIND_MSIX, 1, &mut out) >= 0 {
         return Ok(Bound { grant: out.grant_id, msix: true });
     }
     let line = dev.intx.ok_or("virtio-blk: no MSI-X vector and no routed INTx line")?;
-    if mk_irq_bind(dev.device_id, claim_epoch, u32::from(line), 0, 0, &mut out) < 0 {
+    if irq_bind_into(dev.device_id, claim_epoch, u32::from(line), 0, 0, &mut out) < 0 {
         return Err("virtio-blk: irq bind failed");
     }
     Ok(Bound { grant: out.grant_id, msix: false })

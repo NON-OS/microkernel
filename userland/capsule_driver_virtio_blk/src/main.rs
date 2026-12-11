@@ -28,7 +28,7 @@ mod server;
 mod setup;
 mod transport;
 mod vectors;
-use nonos_libc::{bring_up, heap_init, mk_debug, mk_exit, EXIT_ABSENT, EXIT_GAVE_UP};
+use nonos_libc::{bring_up, heap_init, slice::bytes::debug_line, mk_exit, EXIT_ABSENT, EXIT_GAVE_UP};
 /// # Safety
 ///
 /// The entry point of the capsule: the kernel calls it once, on a fresh stack,
@@ -63,5 +63,5 @@ fn say_stuck(step: &str) {
     line[..n].copy_from_slice(tag);
     let m = step.len().min(line.len() - n);
     line[n..n + m].copy_from_slice(&step.as_bytes()[..m]);
-    let _ = mk_debug(line.as_ptr(), n + m);
+    let _ = debug_line(&line[..n + m]);
 }

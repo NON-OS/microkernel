@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_device_list, DeviceRecord};
+use nonos_libc::{slice::broker::device_list, DeviceRecord};
 
 use super::found::Found;
 
@@ -29,7 +29,7 @@ const MAX_DEVICES: usize = 128;
 /// the functions that need it.
 pub fn find_virtio_blk() -> Option<Found> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = mk_device_list(0, buf.as_mut_ptr(), MAX_DEVICES as u64);
+    let n = device_list(0, &mut buf[..MAX_DEVICES as usize]);
     let count = usize::try_from(n).ok()?.min(MAX_DEVICES);
     buf.iter().take(count).find_map(Found::of)
 }

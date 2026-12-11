@@ -23,7 +23,7 @@
 //! configuration changes at no vector: a resize is not handled. A refusal reads back as NO_VECTOR; requests
 //! then complete by the slices of the wait.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 use nonos_virtio::common::{set_config_vector, setup_queue, NotifyArea, QueueSpec, NO_VECTOR};
 use nonos_virtio::{Mmio, VirtioError};
 
@@ -66,7 +66,7 @@ pub fn setup(
     let ready = setup_queue(c, &spec, notify).map_err(VirtioError::message)?;
     if msix && !ready.vector_taken {
         let line = b"[BLK] device refused MSI-X entry 0; completions are found by timeout\n";
-        let _ = mk_debug(line.as_ptr(), line.len());
+        let _ = debug_line(line.as_ref());
     }
     Ok(Ready { queue, doorbell: ready.notify_offset })
 }

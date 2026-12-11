@@ -22,7 +22,7 @@
 //! and releases the claim, and the broker stops bus mastering before it
 //! tears any of them down. Nothing is unmapped here.
 
-use nonos_libc::{mk_dma_map, DmaMapOut, MK_DMA_MAP_COHERENT};
+use nonos_libc::{slice::into::dma_map_into, DmaMapOut, MK_DMA_MAP_COHERENT};
 use nonos_virtio::Mmio;
 
 use crate::constants::{DATA_BUF_LEN, HEADER_BUF_LEN};
@@ -58,7 +58,7 @@ fn map(
     what: &'static str,
 ) -> Result<Buffer, &'static str> {
     let mut out = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
-    let rc = mk_dma_map(id, epoch, len as u64, flags, &mut out);
+    let rc = dma_map_into(id, epoch, len as u64, flags, &mut out);
     let base = usize::try_from(out.user_va).map_err(|_| what)?;
     let whole = out.length >= len as u64 && out.device_addr.checked_add(len as u64).is_some();
     let aligned = (out.user_va | out.device_addr) & PAGE_MASK == 0;

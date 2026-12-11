@@ -18,7 +18,7 @@ use crate::protocol::{
     RESP_HDR_LEN, STATUS_LEN,
 };
 use crate::setup::Driver;
-use nonos_libc::mk_ipc_send;
+use nonos_libc::ipc_send;
 pub fn handle(driver: &Driver, req: &Request, tx: &mut [u8]) {
     let payload_len = STATUS_LEN as u32 + CAPACITY_PAYLOAD_LEN as u32;
     encode_response_header(tx, req, payload_len);
@@ -27,5 +27,5 @@ pub fn handle(driver: &Driver, req: &Request, tx: &mut [u8]) {
     tx[RESP_HDR_LEN + STATUS_LEN..RESP_HDR_LEN + STATUS_LEN + CAPACITY_PAYLOAD_LEN]
         .copy_from_slice(&cap_le);
     let len = RESP_HDR_LEN + STATUS_LEN + CAPACITY_PAYLOAD_LEN;
-    let _ = mk_ipc_send(KERNEL_REPLY_ENDPOINT, tx.as_ptr(), len);
+    let _ = ipc_send(KERNEL_REPLY_ENDPOINT, &tx[..len]);
 }

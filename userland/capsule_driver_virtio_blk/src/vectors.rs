@@ -21,7 +21,7 @@
 //! 100 ms later. The request queue is pointed at table entry 0, the one the
 //! kernel bound, and configuration changes at no vector.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use super::regs::Regs;
 
@@ -35,6 +35,6 @@ pub fn assign(regs: Regs) {
     regs.w16(LEG_MSIX_QUEUE_VECTOR, 0);
     if regs.r16(LEG_MSIX_QUEUE_VECTOR) != 0 {
         let line = b"[BLK] device refused MSI-X entry 0; completions are found by timeout\n";
-        let _ = mk_debug(line.as_ptr(), line.len());
+        let _ = debug_line(line.as_ref());
     }
 }

@@ -25,7 +25,7 @@ use crate::server::settle::settle;
 use crate::server::streak::Streak;
 use crate::setup::Driver;
 use alloc::vec;
-use nonos_libc::{mk_getpid, mk_ipc_recv_from, mk_yield};
+use nonos_libc::{mk_getpid, ipc_recv_from, mk_yield};
 
 pub fn run(driver: &mut Driver) -> ! {
     let rx_len = HDR_LEN + RW_HEADER_LEN + MAX_RW_PAYLOAD_BYTES as usize;
@@ -41,7 +41,7 @@ pub fn run(driver: &mut Driver) -> ! {
     let mut streak = Streak::default();
     loop {
         let mut sender_pid: u32 = 0;
-        let n = mk_ipc_recv_from(0, rx.as_mut_ptr(), rx_len, 0, &mut sender_pid);
+        let n = ipc_recv_from(0, &mut rx[..rx_len], 0, &mut sender_pid, None);
         if !nonos_libc::recv_ready(n) {
             mk_yield();
             continue;

@@ -16,7 +16,7 @@
 
 //! One wait on the device interrupt.
 
-use nonos_libc::{mk_irq_wait, MK_IRQ_WAIT_TIMED_OUT};
+use nonos_libc::{slice::into::irq_wait_into, MK_IRQ_WAIT_TIMED_OUT};
 
 use super::rearm::rearm;
 use crate::queue::Fault;
@@ -31,7 +31,7 @@ use crate::transport::Transport;
 /// completion the status read swallowed is still seen.
 pub(super) fn slice(transport: Transport, irq: u64, seq: &mut u64, ms: u64) -> Result<(), Fault> {
     let mut out = *seq;
-    let rc = mk_irq_wait(irq, *seq, ms, &mut out);
+    let rc = irq_wait_into(irq, *seq, ms, &mut out);
     if rc < 0 {
         return Err(Fault::Wait);
     }

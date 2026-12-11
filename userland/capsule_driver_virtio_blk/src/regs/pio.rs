@@ -18,14 +18,14 @@
 //! the 16 bits of syscall reaches no port: a read answers zero and a write is
 //! dropped, as when the broker refuses one past the grant.
 
-use nonos_libc::{mk_pio_read, mk_pio_write};
+use nonos_libc::{slice::into::pio_read_into, mk_pio_write};
 
 pub fn read(grant: u64, offset: usize, width: u8) -> u32 {
     let mut value = 0u32;
     let Ok(port) = u16::try_from(offset) else {
         return 0;
     };
-    if mk_pio_read(grant, port, width, &mut value) < 0 {
+    if pio_read_into(grant, port, width, &mut value) < 0 {
         return 0;
     }
     value

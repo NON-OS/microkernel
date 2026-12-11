@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_irq_poll, IrqPollOut};
+use nonos_libc::{slice::into::irq_poll_into, IrqPollOut};
 
 use crate::queue::Fault;
 
 /// The interrupt sequence as it stands, for a wait to start from.
 pub(super) fn read_seq(grant: u64) -> Result<u64, Fault> {
     let mut out = IrqPollOut { seq: 0, overflow: 0 };
-    if mk_irq_poll(grant, &mut out as *mut _) < 0 {
+    if irq_poll_into(grant, &mut out) < 0 {
         return Err(Fault::Wait);
     }
     Ok(out.seq)
