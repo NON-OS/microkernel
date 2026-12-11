@@ -64,6 +64,7 @@ pub fn show(state: &State, fb: &mut PaintBuffer) {
     if let Some(news) = &p.news {
         y += fact(fb, c.x, y, c.w, "last signed", news);
     }
+    y += super::pool_shares::show(state, fb, c, y);
     if let Some(e) = &p.entry {
         y += super::rows::entry(state, e, fb, c, y);
         y += super::acts::acts(state, e, fb, c, y);

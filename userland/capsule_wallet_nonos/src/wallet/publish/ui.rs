@@ -26,6 +26,7 @@ use alloc::string::String;
 
 use nonos_marketplace_abi::MarketplaceEntry;
 
+use super::pool_page::PoolPage;
 use super::sending::{Asked, Sending};
 use super::views::Views;
 use crate::wallet::num::Amount;
@@ -52,6 +53,7 @@ pub struct PublisherUi {
     pub machine: String,
     pub sending: Option<Sending>,
     pub views: Views,
+    pub(crate) pool_pages: [Option<PoolPage>; 2],
     pub asked: Option<Asked>,
     /// The release whose attest is up for review, before it is signed.
     pub attest_ask: Option<usize>,

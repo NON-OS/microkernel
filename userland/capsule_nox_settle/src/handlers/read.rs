@@ -19,7 +19,9 @@
 
 use alloc::vec::Vec;
 
-use nonos_settle_proto::{read_reply, view, view_calldata, Read, EFBIG, EINVAL, EPROTO};
+use nonos_settle_proto::{
+    read_reply, view, view_calldata, PoolSource, Read, EFBIG, EINVAL, ENOENT, EPROTO,
+};
 
 use crate::chain::eth_call;
 use crate::settle::Settle;
@@ -28,8 +30,15 @@ pub fn read(s: &mut Settle, body: &[u8]) -> Result<Vec<u8>, i32> {
     let r = Read::parse(body).ok_or(EINVAL)?;
     let v = view(r.view).ok_or(EINVAL)?;
     let data = view_calldata(v, &r.args).ok_or(EINVAL)?;
+    let pool = PoolSource::for_view(r.view);
+    if pool.is_some_and(|source| source.pin(r.chain_id).is_none()) {
+        return Err(ENOENT);
+    }
     let at = s.live.usable(&mut s.rpc, r.chain_id, v.contract)?;
     let ret = eth_call(&mut s.rpc, r.chain_id, &at, data)?;
     let (words, []) = ret.as_chunks::<32>() else { return Err(EPROTO) };
+    if pool.is_some() && words.len() != 1 {
+        return Err(EPROTO);
+    }
     read_reply(words).ok_or(EFBIG)
 }

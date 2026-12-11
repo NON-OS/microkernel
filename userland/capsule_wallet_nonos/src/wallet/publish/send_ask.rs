@@ -38,7 +38,7 @@ use crate::wallet::state::State;
 /// The request to send now and its body, or None.
 pub fn ask(state: &mut State, now_ms: u64) -> Option<(Asked, Vec<u8>)> {
     let Some(s) = state.publisher.sending.as_mut() else {
-        return super::views_poll::ask(state, now_ms);
+        return super::pool_poll::ask(state).or_else(|| super::views_poll::ask(state, now_ms));
     };
     let (chain_id, from) = (s.send.chain_id, s.send.from);
     let due = now_ms >= s.next_ms;

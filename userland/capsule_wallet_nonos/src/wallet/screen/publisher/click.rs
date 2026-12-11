@@ -15,6 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_app_skeleton::EventOutcome;
+use nonos_settle_proto::PoolSource;
+
+use super::pool_shares::{ROW_ESCROW_POOLS, ROW_SETTLEMENT_POOLS};
+use crate::wallet::publish::pool_poll;
 
 use super::rows::{ROW_BINDING, ROW_CONFIRM, ROW_INTENT};
 use super::sign_row::sign;
@@ -23,6 +27,7 @@ use crate::wallet::screen::hits::Press;
 use crate::wallet::state::{State, VIEW_PUBLISHER, VIEW_SETTINGS};
 
 pub fn open(state: &mut State) -> EventOutcome {
+    state.publisher.pool_pages = [None, None];
     state.view = VIEW_PUBLISHER;
     state.scroll = 0;
     EventOutcome::Repaint
@@ -54,6 +59,8 @@ pub fn click(state: &mut State, press: Press) -> EventOutcome {
         Press::Field(n) => state.publisher.focus = n,
         Press::Row(ROW_CONFIRM) => state.publisher.confirmed = !state.publisher.confirmed,
         Press::Row(ROW_BINDING) if state.publisher.confirmed => sign(state, ROW_BINDING),
+        Press::Row(ROW_SETTLEMENT_POOLS) => pool_poll::press(state, PoolSource::Settlement),
+        Press::Row(ROW_ESCROW_POOLS) => pool_poll::press(state, PoolSource::Escrow),
         Press::Row(r) if r >= ROW_INTENT => super::click_acts::press(state, r),
         _ => return EventOutcome::Idle,
     }
