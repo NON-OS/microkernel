@@ -110,6 +110,16 @@ which hold by `rfl` whatever the opaque function computes.
   **`alloc.collections.btree.map.BTreeMapKVGlobal.Insts.CoreDefaultDefault.default`**,
   1 use. The map type and its constructors, opaque for the same reason as
   `String::new`: the allocator is not in the extracted set.
+- **`alloc.collections.btree.map.BTreeMap.remove`**, 5 uses, with
+  **`core.borrow.Borrow.Blanket.borrow`**, 5 uses. `BTreeMap::remove` and
+  the blanket `Borrow` it takes the key through, called by
+  `Waits::unlist` (src/capabilities/core/waits.rs) when a thread leaves.
+  The five are the thread-leave refinements of CapCoreLeaveRefinement,
+  CapCoreLeaveInvRefinement and CapCoreLeaveLastRefinement
+  (`leave_refines`, `leave_leader_refines`, `leave_refines_inv`,
+  `leave_leader_refines_inv`, `leave_last_refines`). Their proofs use no
+  equation for either function, so each holds whatever `remove` returns:
+  the abstract state they refine to does not read the wait index.
 
 Each only declares that the function exists, with no equation about what it
 returns, so a theorem that reaches one says nothing about the result of that call.
