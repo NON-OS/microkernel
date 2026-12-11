@@ -24,7 +24,7 @@ use alloc::string::String;
 
 use nonos_app_skeleton::clients::vfs;
 use nonos_disk::{gather, Plan, ENTROPY_BYTES};
-use nonos_libc::crypto_random;
+use nonos_libc::random_fill;
 
 use super::plan_keep::keep_plan;
 use super::start::describe;
@@ -46,7 +46,7 @@ pub(super) fn plan_for(state: &State) -> Result<Prepared, String> {
         return Err(String::from("this boot's store is still loading; choose the disk again"));
     }
     let mut entropy = [0u8; ENTROPY_BYTES];
-    let rc = crypto_random(entropy.as_mut_ptr(), entropy.len());
+    let rc = random_fill(&mut entropy[..]);
     if rc < 0 {
         return Err(alloc::format!("the kernel gave no entropy for the identifiers (errno {rc})"));
     }

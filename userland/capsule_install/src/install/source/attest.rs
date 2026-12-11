@@ -20,7 +20,7 @@
 //! proofs they have read, in the same words the boot log used.
 
 use nonos_libc::boot_attest::{boot_attest, BootAttest};
-use nonos_libc::{mk_attest_policy, mk_attest_status, AttestPolicy, AttestStatus, ZK_PATH_ONLY};
+use nonos_libc::{mk_attest_policy, attest_status_into, AttestPolicy, AttestStatus, ZK_PATH_ONLY};
 
 use super::census::{census, Census};
 use super::tpm::Tpm;
@@ -46,7 +46,7 @@ pub struct Boot {
 impl Boot {
     pub fn read() -> Boot {
         let mut s = AttestStatus::default();
-        let rc = mk_attest_status(&mut s as *mut AttestStatus);
+        let rc = attest_status_into(&mut s);
         Boot {
             available: rc >= 0,
             signature_ok: s.kernel_sig_ok != 0,
