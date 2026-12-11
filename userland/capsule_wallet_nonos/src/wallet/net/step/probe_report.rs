@@ -57,5 +57,5 @@ pub(super) const OTHER_CHAIN: &str = "the RPC host answered, but not with this n
 pub(super) fn serial(route: &str, ended: &str, answer_len: usize) {
     let line =
         alloc::format!("[wallet] rpc probe over {route}: {ended} ({answer_len} answer bytes)\n");
-    let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+    let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
 }

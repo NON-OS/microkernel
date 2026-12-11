@@ -25,7 +25,7 @@ use alloc::string::String;
 use alloc::vec;
 use core::sync::atomic::{AtomicU32, Ordering};
 
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};
+use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
 use shield_wire::{decode_reply, encode_request, SERVICE};
 use zeroize::Zeroize;
 
@@ -49,7 +49,7 @@ pub struct Answer {
 
 fn port() -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(SERVICE.as_ref(), Some(&mut port), Some(&mut pid));
     (rc >= 0 && port != 0 && pid != 0).then_some(port)
 }
 

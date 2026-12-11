@@ -17,7 +17,7 @@
 //! One ASYNC frame to settle port (v1.4.53): the registry pid of the settle, the
 //! only sender whose answer is believed, once it is sent.
 
-use nonos_libc::{mk_ipc_send, mk_service_lookup};
+use nonos_libc::{ipc_send, slice::service::service_lookup_into};
 use nonos_payment_proto::{EAGAIN, EINVAL};
 use nonos_settle_proto::{request_async, SERVICE};
 
@@ -29,11 +29,11 @@ pub const PUBLISHER: u8 = 3;
 
 pub(super) fn send(op: u16, id: u32, body: &[u8]) -> Result<u32, i32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    if mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port, &mut pid) != 0 || pid == 0 {
+    if service_lookup_into(SERVICE.as_ref(), Some(&mut port), Some(&mut pid)) != 0 || pid == 0 {
         return Err(EAGAIN);
     }
     let tx = request_async(op, id, body).ok_or(EINVAL)?;
-    match mk_ipc_send(port as u64, tx.as_ptr(), tx.len()) {
+    match ipc_send(port as u64, tx.as_ref()) {
         n if n < 0 => Err(EAGAIN),
         _ => Ok(pid),
     }

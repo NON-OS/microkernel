@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_time_rtc, RtcTime};
+use nonos_libc::{time_rtc_into, RtcTime};
 
 pub fn rtc_stamp() -> Option<u64> {
     let mut t = RtcTime::default();
-    if mk_time_rtc(&mut t as *mut RtcTime) != 0 {
+    if time_rtc_into(&mut t) != 0 {
         return None;
     }
     Some(

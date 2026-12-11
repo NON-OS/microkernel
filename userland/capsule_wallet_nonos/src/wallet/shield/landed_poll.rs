@@ -18,7 +18,7 @@
 //! dispute or refund holds the call. The address of the scan goes first while
 //! one runs, those of then the due list; nothing else is ever read.
 
-use nonos_libc::{crypto_random, mk_uptime_ms};
+use nonos_libc::{random_fill, mk_uptime_ms};
 use nonos_nox_config::{address, Contract};
 
 use super::landed::spacing;
@@ -31,7 +31,7 @@ use crate::wallet::state::State;
 
 fn draw() -> u16 {
     let mut b = [0u8; 2];
-    let _ = crypto_random(b.as_mut_ptr(), b.len());
+    let _ = random_fill(&mut b[..]);
     u16::from_le_bytes(b)
 }
 

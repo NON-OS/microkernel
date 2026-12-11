@@ -23,7 +23,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup, mk_time_millis};
+use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into, mk_time_millis};
 use nonos_payment_proto::{parse_job_id, reply_body, request, Account, ReplyError};
 use nonos_payment_proto::{ACCOUNT_ROWS_MAX, ACCOUNT_ROW_LEN, EAGAIN, EINVAL, EIO, HDR_LEN};
 use nonos_payment_proto::{OP_ACCOUNT, OP_JOB, OP_SET_BUDGET, SERVICE, STATUS_LEN};
@@ -36,7 +36,7 @@ const JOB_MAX: usize = 64;
 
 pub(super) fn call(op: u16, body: &[u8], max: usize) -> Result<Vec<u8>, i32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    if mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port, &mut pid) != 0 || pid == 0 {
+    if service_lookup_into(SERVICE.as_ref(), Some(&mut port), Some(&mut pid)) != 0 || pid == 0 {
         return Err(EAGAIN);
     }
     let id = mk_time_millis() as u32;

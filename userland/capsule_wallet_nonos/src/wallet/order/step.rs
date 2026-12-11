@@ -22,7 +22,7 @@
  * Ordering keeps it with the order until deposit_check has its reply.
  */
 
-use nonos_libc::crypto_random;
+use nonos_libc::random_fill;
 use nonos_payment_proto::OP_ORDER_NEW;
 
 use super::deposit_check::pinned;
@@ -66,6 +66,6 @@ pub fn poll(state: &mut State) -> bool {
 /// randomness from; None on a short or all-zero draw.
 fn salt() -> Option<[u8; 32]> {
     let mut s = [0u8; 32];
-    let short = crypto_random(s.as_mut_ptr(), s.len()) < s.len() as i64;
+    let short = random_fill(&mut s[..]) < s.len() as i64;
     (!short && s != [0; 32]).then_some(s)
 }

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 use super::constants::KEYRING_SERVICE;
 
@@ -22,7 +22,7 @@ pub fn lookup_keyring() -> Result<u32, i32> {
     let mut port = 0u32;
     let mut pid = 0u32;
     let rc =
-        mk_service_lookup(KEYRING_SERVICE.as_ptr(), KEYRING_SERVICE.len(), &mut port, &mut pid);
+        service_lookup_into(KEYRING_SERVICE.as_ref(), Some(&mut port), Some(&mut pid));
     if rc < 0 || port == 0 || pid == 0 {
         return Err(-11);
     }

@@ -22,7 +22,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup, mk_time_millis};
+use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into, mk_time_millis};
 use nonos_market_proto::{reply_body, request, SERVICE};
 
 use super::reading_step::{TOO_LONG, UNREAD};
@@ -33,7 +33,7 @@ const SILENT: &str = "The market did not answer, so nothing can be shown to conf
 
 pub(super) fn ask(op: u16, body: &[u8]) -> Result<Vec<u8>, &'static str> {
     let (mut port, mut pid) = (0u32, 0u32);
-    if mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port, &mut pid) != 0 || pid == 0 {
+    if service_lookup_into(SERVICE.as_ref(), Some(&mut port), Some(&mut pid)) != 0 || pid == 0 {
         return Err(SILENT);
     }
     let id = mk_time_millis() as u32;
