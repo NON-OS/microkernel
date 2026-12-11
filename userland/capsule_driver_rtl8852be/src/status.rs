@@ -10,7 +10,7 @@ pub const LINE_MAX: usize = 120;
 
 /// Write `msg`, a complete line ending in `\n`.
 pub fn line(msg: &[u8]) {
-    let _ = nonos_libc::mk_debug(msg.as_ptr(), msg.len());
+    let _ = nonos_libc::slice::bytes::debug_line(&msg);
 }
 
 /// A line under construction.
