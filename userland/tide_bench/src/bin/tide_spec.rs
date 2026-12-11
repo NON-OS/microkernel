@@ -26,7 +26,6 @@ use tide_abi::{token_digest, KvBits};
 use tide_bench::{asks, prompts, Loaded, Streamed as Open, Threads};
 use tide_engine::engine::{Engine, ModelId, Resident, Runner, Streamed};
 use tide_engine::forward::Ctx;
-use tide_engine::kernels;
 use tide_engine::model::Resident as Whole;
 use tide_engine::tide::{Hooks, Tide};
 
@@ -49,7 +48,7 @@ fn main() {
     let (n, want, k, threads) =
         (arg(&args, 3, 1), arg(&args, 4, 1), arg(&args, 5, 0), arg(&args, 6, 4));
     let pool = Threads::new(threads).unwrap_or_else(|e| fail(e));
-    let kern = kernels::best();
+    let kern = tide_bench::best();
     let (cfg, refs, plan, mut io) = Open::open(Path::new(&args[1])).unwrap_or_else(|e| fail(e));
     let d = Loaded::open(Path::new(&args[2])).unwrap_or_else(|e| fail(e));
     let dstore = Whole { file: &d.file };

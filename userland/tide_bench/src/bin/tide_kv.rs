@@ -27,7 +27,6 @@ use tide_abi::KvBits;
 use tide_bench::{asks, forced, prompts, Loaded, Threads};
 use tide_engine::engine::{Engine, ModelId, Resident};
 use tide_engine::forward::Ctx;
-use tide_engine::kernels;
 use tide_engine::model::Resident as Whole;
 
 fn fail(why: String) -> ! {
@@ -50,12 +49,12 @@ fn main() {
     let store = Whole { file: &m.file };
     let mut run = Resident::new(Ctx {
         pool: &pool,
-        kernels: kernels::best(),
+        kernels: tide_bench::best(),
         store: &store,
         cfg: &m.cfg,
         refs: &m.refs,
     });
-    let id = ModelId { sha256: [0; 32], cpu_class: kernels::best().class, engine_version: 1 };
+    let id = ModelId { sha256: [0; 32], cpu_class: tide_bench::best().class, engine_version: 1 };
 
     let mut e = Engine::new(m.cfg, id);
     let s = e

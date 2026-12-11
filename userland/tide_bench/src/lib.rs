@@ -28,7 +28,7 @@ mod threads;
 pub mod vault;
 mod workload;
 
-pub use class::class_named;
+pub use class::{best, class_named, table};
 pub use load::Loaded;
 pub use rss::peak_rss_kib;
 pub use streamed::Streamed;

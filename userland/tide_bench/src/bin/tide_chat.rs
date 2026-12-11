@@ -29,7 +29,6 @@ use tide_abi::{KvBits, Priority};
 use tide_bench::{asks, prompts, Loaded, Streamed as Open, Threads};
 use tide_engine::engine::{Engine, ModelId, Resident, Runner, Streamed};
 use tide_engine::forward::Ctx;
-use tide_engine::kernels;
 use tide_engine::model::Resident as Whole;
 use tide_engine::tide::{Hooks, Tide};
 
@@ -68,7 +67,7 @@ fn main() {
     }
     let (n, want): (usize, u32) = (args[3].parse().unwrap_or(32), args[4].parse().unwrap_or(16));
     let pool = Threads::new(4).unwrap_or_else(|e| fail(e));
-    let k = kernels::best();
+    let k = tide_bench::best();
     let id = ModelId { sha256: [0; 32], cpu_class: k.class, engine_version: 1 };
     let chat_model = Loaded::open(Path::new(&args[2])).unwrap_or_else(|e| fail(e));
     let chat_store = Whole { file: &chat_model.file };

@@ -22,7 +22,6 @@ use std::path::Path;
 use std::time::Instant;
 use tide_bench::{class_named, Loaded, Threads};
 use tide_engine::forward::{forward, logits, Ctx, Row};
-use tide_engine::kernels;
 use tide_engine::kv::KvCache;
 use tide_engine::model::Resident;
 use tide_engine::sample::{sample, Sampling};
@@ -51,9 +50,9 @@ fn main() {
         fail("an empty prompt or a count of 0".into());
     }
     let kernels = match args.get(5) {
-        None => kernels::best(),
+        None => tide_bench::best(),
         Some(name) => class_named(name)
-            .and_then(kernels::kernels)
+            .and_then(tide_bench::table)
             .unwrap_or_else(|| fail(format!("{name}: no such class on this CPU"))),
     };
     let store = Resident { file: &m.file };

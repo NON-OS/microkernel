@@ -104,8 +104,20 @@ The machine is shared and the figures move by up to a third between runs;
 the order does not. On this host the 512-bit classes are slower than AVX2
 for one row at a time, so AVX2 is the default (`kernels::best`); their
 place is the batched kernels a wave runs. What remains for a hardware run:
-the same table on a desktop CPU without frequency limits, and AMX, NEON and
-SME, which need their own kernels and a machine to measure them on.
+the same table on a desktop CPU without frequency limits, and AMX and SME,
+which need their own kernels and a machine to measure them on.
+
+On AArch64 two tables: NEON (byte products widened to 16 bits and added in
+pairs) and dot (SDOT, four byte products into each 32-bit lane), with f16
+widened by FCVTL, which is exact. NEON is in every AArch64 build; whether
+the CPU has SDOT is in a system register user code may not read on every
+OS, so the host declares it (`kernels::declare`) from what its OS reports:
+The hwcaps of Linux on a host, the CPU record of the kernel in NONOS. Under QEMU user
+mode (`-cpu max`, which has SDOT, and `-cpu cortex-a53`, which lacks it)
+the proofs pass on both tables, the preferred table is dot exactly when the
+CPU has it, and `tide-det` prints the outputs every x86 class prints (gate
+M11). QEMU translates the instructions, so its timings say nothing about a
+real core; NEON and dot throughput on an Arm machine are pending hardware.
 
 ## Gate M3: a model larger than memory, a wave at a time
 
@@ -251,6 +263,8 @@ four output digests:
 | x86-64, AVX-512BW | ea11ff8372bcaa13 | dcea91cd748018a2 |
 | x86-64, scalar | 7b23be9cc0d098ef | dcea91cd748018a2 |
 | aarch64 (QEMU user mode), scalar | 7b23be9cc0d098ef | dcea91cd748018a2 |
+| aarch64 (QEMU user mode), NEON | 66754eccc0b38b68 | dcea91cd748018a2 |
+| aarch64 (QEMU user mode), dot, resident and streamed | 296aea37dbfec21a | dcea91cd748018a2 |
 
 Two processes of one class give identical receipts, resident or
 streamed. Every class gives the same tokens, its receipts differing only

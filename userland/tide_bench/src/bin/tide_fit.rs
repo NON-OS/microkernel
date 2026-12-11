@@ -25,7 +25,6 @@ use core::cell::RefCell;
 use std::path::Path;
 use tide_bench::{workload, Streamed as Open, Threads};
 use tide_engine::engine::Streamed;
-use tide_engine::kernels;
 use tide_engine::model::Ffn;
 use tide_engine::tide::{ExpertCache, Hooks, Profile, Tide};
 
@@ -49,7 +48,7 @@ fn main() {
     let x = cfg.experts.unwrap_or_else(|| fail("not a mixture of experts".into()));
     let tide = |hooks| Tide {
         pool: &pool,
-        kernels: kernels::best(),
+        kernels: tide_bench::best(),
         cfg: &cfg,
         refs: &refs,
         plan: &plan,

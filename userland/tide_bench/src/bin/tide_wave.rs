@@ -24,7 +24,6 @@ use std::path::Path;
 use std::time::Instant;
 use tide_bench::{peak_rss_kib, prompts, Streamed, Threads};
 use tide_engine::forward::Row;
-use tide_engine::kernels;
 use tide_engine::kv::KvCache;
 use tide_engine::sample::{sample, Sampling};
 use tide_engine::tide::{wave, Hooks, Prefetch, Tide};
@@ -51,7 +50,7 @@ fn main() {
     let pool = Threads::new(threads).unwrap_or_else(|e| fail(e));
     let t = Tide {
         pool: &pool,
-        kernels: kernels::best(),
+        kernels: tide_bench::best(),
         cfg: &cfg,
         refs: &refs,
         plan: &plan,

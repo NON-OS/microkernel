@@ -21,7 +21,7 @@
 
 use std::time::Instant;
 use tide_bench::class_named;
-use tide_engine::kernels::{self, Kernels};
+use tide_engine::kernels::Kernels;
 use tide_engine::quant::{f32_to_f16, Act, GgmlType};
 
 const COLS: usize = 1024;
@@ -70,8 +70,8 @@ fn time(k: &Kernels, ty: GgmlType) -> f64 {
 
 fn main() {
     println!("class      Q8_0 Mw/s   Q4_K Mw/s   Q6_K Mw/s   (one thread)");
-    for name in ["scalar", "avx2", "avx512", "vnni"] {
-        let Some(k) = class_named(name).and_then(kernels::kernels) else {
+    for name in ["scalar", "avx2", "avx512", "vnni", "neon", "dot"] {
+        let Some(k) = class_named(name).and_then(tide_bench::table) else {
             println!("{name:<10} not on this CPU");
             continue;
         };

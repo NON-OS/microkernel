@@ -15,15 +15,37 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! CPU classes by the names the bench programs take.
 
+use tide_engine::kernels::{self, Kernels};
 use tide_engine::CpuClass;
 
-const NAMES: [(&str, CpuClass); 4] = [
+const NAMES: [(&str, CpuClass); 6] = [
     ("scalar", CpuClass::Scalar),
     ("avx2", CpuClass::X86V3),
     ("avx512", CpuClass::X86Avx512),
     ("vnni", CpuClass::X86Vnni),
+    ("neon", CpuClass::ArmNeon),
+    ("dot", CpuClass::ArmDot),
 ];
 
 pub fn class_named(name: &str) -> Option<CpuClass> {
     NAMES.iter().find(|(n, _)| *n == name).map(|(_, c)| *c)
+}
+
+/// Tells the engine what Linux says the CPU has that the engine cannot
+/// read for itself.
+fn declare() {
+    #[cfg(target_arch = "aarch64")]
+    if std::arch::is_aarch64_feature_detected!("dotprod") {
+        kernels::declare(CpuClass::ArmDot);
+    }
+}
+
+pub fn table(class: CpuClass) -> Option<&'static Kernels> {
+    declare();
+    kernels::kernels(class)
+}
+
+pub fn best() -> &'static Kernels {
+    declare();
+    kernels::best()
 }

@@ -29,7 +29,6 @@ use tide_bench::vault::Directory;
 use tide_bench::{asks, peak_rss_kib, prompts, Loaded, Threads};
 use tide_engine::engine::{Engine, ModelId, Resident};
 use tide_engine::forward::Ctx;
-use tide_engine::kernels;
 use tide_engine::model::Resident as Whole;
 
 fn fail(why: String) -> ! {
@@ -52,14 +51,14 @@ fn main() {
     let store = Whole { file: &m.file };
     let mut run = Resident::new(Ctx {
         pool: &pool,
-        kernels: kernels::best(),
+        kernels: tide_bench::best(),
         store: &store,
         cfg: &m.cfg,
         refs: &m.refs,
     });
     let mut e = Engine::new(
         m.cfg,
-        ModelId { sha256: [0; 32], cpu_class: kernels::best().class, engine_version: 1 },
+        ModelId { sha256: [0; 32], cpu_class: tide_bench::best().class, engine_version: 1 },
     );
     let (prefix, _) = e
         .put_prefix(&mut run, &prompts::PROMPT, KvBits::Q4)

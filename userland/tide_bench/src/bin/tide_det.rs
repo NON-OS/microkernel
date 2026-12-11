@@ -28,7 +28,7 @@ use tide_abi::{KvBits, Mode, Priority, Receipt};
 use tide_bench::{class_named, prompts, Loaded, Streamed as Open, Threads};
 use tide_engine::engine::{Engine, ModelId, Resident, Runner, SessionSpec, Streamed, Submission};
 use tide_engine::forward::Ctx;
-use tide_engine::kernels::{self, Kernels};
+use tide_engine::kernels::Kernels;
 use tide_engine::model::Resident as Whole;
 use tide_engine::tide::{Hooks, Tide};
 
@@ -92,9 +92,9 @@ fn main() {
     let n: usize = args[2].parse().unwrap_or_else(|_| fail(format!("{}: not a number", args[2])));
     let want: u32 = args[3].parse().unwrap_or_else(|_| fail(format!("{}: not a number", args[3])));
     let k: &Kernels = match args.get(4) {
-        None => kernels::best(),
+        None => tide_bench::best(),
         Some(c) => class_named(c)
-            .and_then(kernels::kernels)
+            .and_then(tide_bench::table)
             .unwrap_or_else(|| fail(format!("{c}: no such class here"))),
     };
     let sha = file_sha256(path);
