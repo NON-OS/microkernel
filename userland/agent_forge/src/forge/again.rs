@@ -20,15 +20,22 @@
 //! without reading the code for it.
 
 use super::apply::Applied;
+use super::posix::bashisms;
 use super::shadow::shadows;
 use crate::agents::written;
 use crate::tree::Change;
 
 /// What the next attempt is told of a red one: what it wrote, the files it
-/// wrote outside its folders that were refused, the report, and what the
-/// forge can add to it.
-pub fn red(change: &[Change], applied: &Applied, report: &str, told: Option<&str>) -> String {
-    let (again, hidden) = (again(told, report), shadows(change));
+/// wrote outside its folders that were refused, the files that do not
+/// parse (`unparsed`), the report, and what the forge can add to it.
+pub fn red(
+    change: &[Change],
+    applied: &Applied,
+    unparsed: &str,
+    report: &str,
+    told: Option<&str>,
+) -> String {
+    let (again, hidden, bash) = (again(told, report), shadows(change), bashisms(change));
     let refused = match applied.refused.is_empty() {
         true => String::new(),
         false => format!(
@@ -38,7 +45,10 @@ pub fn red(change: &[Change], applied: &Applied, report: &str, told: Option<&str
         ),
     };
     let missed = applied.told();
-    format!("{}{refused}{missed}\nThe tests failed:\n{report}{again}{hidden}", written(change))
+    format!(
+        "{}{refused}{missed}{unparsed}\nThe tests failed:\n{report}{again}{hidden}{bash}",
+        written(change)
+    )
 }
 
 /// The lines of a test report that name its errors: pytest `E` lines, the

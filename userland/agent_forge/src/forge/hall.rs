@@ -55,11 +55,13 @@ pub fn hall<E: Engine>(
 ) -> Result<String, String> {
     let name = (project.file_name().map(|n| n.to_string_lossy().into_owned()))
         .ok_or(format!("{} names no folder for the project", project.display()))?;
+    cfg.tell("writing the specification and the tests");
     let tests = write_spec(engine, cfg, goal, project)?;
     let (prompt, seals) = read_project(project)?;
     let dir = project.join(HALL);
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let order = (name.as_str(), prompt.as_str(), seals.as_slice());
+    cfg.tell("planning the build");
     Ok(blueprint(engine, cfg, &dir, order).map_err(|e| e.to_string())? + &tests)
 }
 

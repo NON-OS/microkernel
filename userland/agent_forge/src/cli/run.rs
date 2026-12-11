@@ -16,25 +16,27 @@
 
 //! `forge run <project> <run>`: the engine the flags name, and the run.
 
-use std::fs;
 use std::path::{Path, PathBuf};
 
 use agent_graph::hash::{hex, unhex};
 
+use super::approver::approver;
 use super::args::Args;
 use super::base::read_base;
 use super::config::config;
 use super::machine::keyring;
+use super::models::models_list;
 use super::pins::{lock, pins};
 use super::project::{read_project, seal_root_of};
+use super::watch::watched;
 use crate::engine::{Engines, Llama, ModelFile, Tide};
 use crate::forge::{resume_project, run_project, run_shown, shown, Order, Outcome};
 
-/// The engines over the models a `--models` file lists, one per line:
+/// The engines over the models the run lists (`models_list`), one per line:
 /// `<name> <gguf>` or `<name> <gguf> <lora gguf>` for the server of llama.cpp, and
 /// `<name> tide <gguf>` for Tide, the NONOS engine, in process.
 pub fn engine(a: &Args) -> Result<Engines, String> {
-    let list = fs::read_to_string(a.need("models")?).map_err(|e| e.to_string())?;
+    let list = models_list(a)?;
     let (mut served, mut tide) = (Vec::new(), Vec::new());
     for l in list.lines().filter(|l| !l.trim().is_empty() && !l.starts_with('#')) {
         let file = |name: &str, path: &str, lora: Option<&str>| ModelFile {
@@ -56,7 +58,8 @@ pub fn engine(a: &Args) -> Result<Engines, String> {
     let num = |k: &str, d: u32| {
         a.get(k).map_or(Ok(d), |v| v.parse().map_err(|_| format!("--{k} is a number")))
     };
-    let threads = num("threads", 4)?;
+    let cores = std::thread::available_parallelism().map_or(4, |n| n.get() as u32);
+    let threads = num("threads", cores)?;
     let llama = Llama::new(
         PathBuf::from(a.get("server").unwrap_or("llama-server")),
         served,
@@ -82,10 +85,9 @@ pub fn run(a: &Args, project: &Path, dir: &Path) -> Result<Outcome, String> {
             String::from_utf8_lossy(&hex(&root))
         ));
     }
-    let approver =
-        unhex(a.need("approver")?.as_bytes()).ok_or("--approver is a 64-digit hex key")?;
+    let approver = approver(a)?;
     let name = project.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-    let cfg = config(a)?;
+    let cfg = watched(a, config(a)?);
     let mut engine = engine(a)?;
     let order = Order { project: &name, prompt: &prompt, seals: &seals, approver, base: &base };
     let keyring = &mut keyring(a)?;

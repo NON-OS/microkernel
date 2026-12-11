@@ -19,16 +19,17 @@
 //! NEVL log. The logs a run leaves therefore always replay, and a forge
 //! fault that would break a rule stops the run instead of being written.
 
-use std::fs::{self, File, OpenOptions};
+use std::fs::File;
 use std::io::Write;
 use std::path::Path;
 
 use agent_graph::boxed::compile;
-use agent_graph::event::{Event, Record};
-use agent_graph::replay::{Project, Refusal};
+use agent_graph::event::Event;
+use agent_graph::replay::Project;
 use agent_graph::Graph;
 
 use super::error::ForgeError;
+use super::progress::{event_line, feed_line};
 use crate::nevl::{mirror, Feed, Mirror, Nevl};
 
 pub struct Recorder<'g> {
@@ -39,6 +40,8 @@ pub struct Recorder<'g> {
     name: String,
     /// Each task box hash and word, as the box of NEVL runs name them.
     boxes: Vec<([u8; 32], String)>,
+    /// Who is told each step as it is recorded, for a person watching.
+    say: Option<fn(&str)>,
 }
 
 impl<'g> Recorder<'g> {
@@ -50,32 +53,7 @@ impl<'g> Recorder<'g> {
         Recorder::open(project, file, nevl, name)
     }
 
-    /// The logs of an interrupted run of `graph` in `dir`, replayed and
-    /// opened to go on. A record cut short by the interruption is dropped;
-    /// a log the replay refuses is not resumed.
-    pub fn resume(graph: &'g Graph, dir: &Path, name: &str) -> Result<Recorder<'g>, ForgeError> {
-        let mut project = Project::new(graph).map_err(|why| ForgeError::Plan(why.into()))?;
-        let path = dir.join("log.ntge");
-        let bytes = fs::read(&path)?;
-        let mut at = 0;
-        while at < bytes.len() {
-            match Record::read(&bytes[at..]) {
-                Ok((r, used)) => {
-                    project.apply(&r).map_err(ForgeError::Refused)?;
-                    at += used;
-                }
-                Err(why) if why.starts_with("a record is cut short") => break,
-                Err(why) => {
-                    return Err(ForgeError::Refused(Refusal { seq: project.log.next, why }))
-                }
-            }
-        }
-        let file = OpenOptions::new().append(true).open(&path)?;
-        file.set_len(at as u64)?;
-        Recorder::open(project, file, Nevl::reopen(&dir.join("log.nevl"))?, name)
-    }
-
-    fn open(
+    pub(super) fn open(
         project: Project<'g>,
         file: File,
         nevl: Nevl,
@@ -88,7 +66,8 @@ impl<'g> Recorder<'g> {
             .map(|t| compile(t).map(|c| (c.hash, String::from_utf8_lossy(&c.word).into_owned())))
             .collect::<Result<_, _>>()
             .map_err(|why| ForgeError::Plan(why.into()))?;
-        Ok(Recorder { project, file, nevl, mirror: Mirror::default(), name: name.into(), boxes })
+        let (mirror, name) = (Mirror::default(), name.into());
+        Ok(Recorder { project, file, nevl, mirror, name, boxes, say: None })
     }
 
     pub fn emit(&mut self, task: u16, attempt: u16, event: Event) -> Result<(), ForgeError> {
@@ -104,7 +83,20 @@ impl<'g> Recorder<'g> {
             &self.boxes,
             &record,
         )?;
+        self.tell(event_line(task, attempt, &record.event));
         Ok(())
+    }
+
+    /// The same recorder, telling `say` each step a person would watch.
+    pub fn heard_by(mut self, say: Option<fn(&str)>) -> Self {
+        self.say = say;
+        self
+    }
+
+    fn tell(&self, line: Option<String>) {
+        if let (Some(say), Some(line)) = (self.say, line) {
+            say(&line);
+        }
     }
 
     pub fn project(&self) -> &Project<'g> {
@@ -118,7 +110,9 @@ impl<'g> Recorder<'g> {
 
     /// Appends a record of the agent feed (abi/event_log_agents.md).
     pub fn feed(&mut self, f: &Feed) -> Result<(), ForgeError> {
-        Ok(self.nevl.append(f.kind(), &f.body())?)
+        self.nevl.append(f.kind(), &f.body())?;
+        self.tell(feed_line(f));
+        Ok(())
     }
 
     /// Seals the NEVL log over everything the run recorded.

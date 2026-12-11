@@ -61,6 +61,62 @@ on the final tree, and stopped when any task ended exhausted or blocked.
   so does a Rust file with no test in it. Each build is a `build_done`
   record in `log.nevl`.
 
+## What a failed attempt is told
+
+A red attempt is rewound and the next one is told why (`forge/again.rs`,
+`red`), in this order:
+
+- what it wrote, and any file refused for being outside its folders;
+- each file it wrote that does not parse, in the words of its own
+  language, asked in the box (`check/syntax.rs`: `sh -n`, the Python
+  `ast.parse`, `node --check`), since a script no shell can read fails
+  every test with the same buried error;
+- the report of the failed tests;
+- that the error is one it was already told of, when it is;
+- a Python attribute that hides a method of its class (`forge/shadow.rs`);
+- each form of bash in a shell script, with its line and the POSIX form
+  to write in its place (`forge/posix.rs`, the forms in
+  `forge/posix_rules.rs`): the box runs a strict POSIX `sh`, whose error
+  for `for ((`, `[[` or `${var:i:1}` names no remedy.
+
+An attempt that changes nothing (no file, or an edit that applies to
+nothing) is told so, and what the attempt before it was told is passed on
+beneath, once (`forge/guard.rs`, `standing`; `standing_tests.rs`): the
+failure it was to fix is still the one to fix.
+
+The proofs are `posix_tests.rs`, `posix_clean_tests.rs` and
+`syntax_tests.rs` in `userland/agent_forge_proofs/src/tests`.
+
+## An edit of a file that was put back
+
+A failed attempt is put back to the last green tree and the next one is
+asked for its files whole (`forge/again.rs`). A model that answers with
+an `EDIT:` of the file it last wrote, which the worktree no longer has,
+means that file with the edit. Where the hunks do not apply to the
+worktree and do apply to the file as an earlier attempt of the task left
+it, the latest such file with the edit is what is written
+(`forge/apply_last.rs`): the same bytes as if the model had sent the file
+whole, and held to the same folders. An edit that applies to no attempt
+is no edit, and the coder is told so. The proofs are
+`edit_last_tests.rs`.
+
+## The tester speaks once
+
+A tester writes extra tests only for a change that already passes its
+sealed tests, and its failing test is evidence for the reviewer, never a
+veto (`forge/verify.rs`, `forge/review.rs`). The tester is asked once for
+a task; its file is kept in `added/<task>/` and run again on every later
+change the sealed tests pass (`forge/extra.rs`). The coder is so held to
+one set of extra tests, where a tester asked afresh each attempt may ask
+for a different thing each time; how often a tester fails a change the
+sealed tests pass is in `benchmarks/autonomy/README.md`. A kept file whose failure the coder was told of, and that
+fails the next such change too, is set aside for that change: it is run
+and counted in the `tested` event, and the reviewer reads the diff alone.
+The sealed tests are the specification; a tester costs a task at most one
+attempt. A file that judges nothing (it does not parse, or never reaches
+the code) is not kept, and the tester is asked again. The proofs are
+`tester_tests.rs` and `tester_kept_tests.rs`.
+
 ## Engines
 
 Roles ask through one trait, `engine::Engine::ask` (`engine/abi.rs`).

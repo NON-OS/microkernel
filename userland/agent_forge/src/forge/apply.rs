@@ -18,7 +18,8 @@
 //! box lets them be (the folder rule capsule_linux holds every write in a
 //! box to) and no sealed test is touched (agent_graph::rules), and refused,
 //! with a `refused` event each, where not. An edit (`EDIT:`, agents::patch)
-//! applies to the file as the worktree has it, or not at all.
+//! applies to the file as the worktree has it, or as an earlier attempt of
+//! the task left it (apply_last), or not at all.
 
 use std::fs;
 use std::path::Path;
@@ -27,6 +28,7 @@ use agent_graph::boxed::{inside, writable};
 use agent_graph::event::{Event, What};
 use agent_graph::rules::write_allowed;
 
+use super::apply_last::on_last;
 use super::error::ForgeError;
 use super::feed_steps::wrote;
 use super::steps::Work;
@@ -90,13 +92,15 @@ pub fn apply<E: Engine>(
         }
         let at = wt.join(&p.path);
         let old = fs::read(&at).ok().and_then(|b| String::from_utf8(b).ok());
-        match old.as_deref().map(|old| patched(old, &p.hunks)) {
-            Some(Ok(new)) => {
+        let here = old.as_deref().map_or(Err(0), |old| patched(old, &p.hunks));
+        let id = String::from_utf8_lossy(&w.graph.tasks[usize::from(i)].id).into_owned();
+        match here.or_else(|k| on_last(&w.dir, (&id, n), &p.path, &p.hunks).ok_or(k)) {
+            Ok(new) => {
+                at.parent().map(fs::create_dir_all).transpose()?;
                 wrote(w, (i, n), &p.path, None)?;
                 fs::write(at, new)?;
             }
-            Some(Err(k)) => done.missed.push((p.path, k)),
-            None => done.missed.push((p.path, 0)),
+            Err(k) => done.missed.push((p.path, k)),
         }
     }
     Ok(done)

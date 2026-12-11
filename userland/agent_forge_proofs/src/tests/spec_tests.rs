@@ -47,7 +47,7 @@ fn a_suite_that_asks_for_nothing_goes_back_and_a_real_one_is_written() {
         .unwrap_or_else(|e| panic!("{e}"));
     let asked = engine.shown("planner");
     assert_eq!(asked.len(), 3);
-    assert!(asked[1].contains("is not valid Python"), "{}", asked[1]);
+    assert!(asked[1].contains("test_double.py does not parse: "), "{}", asked[1]);
     assert!(asked[2].contains("passes with no code at all"), "{}", asked[2]);
     let (prompt, seals) = read_project(s.path()).unwrap_or_else(|e| panic!("{e}"));
     assert!(prompt.starts_with("double a number\n\nsrc/double.py"), "{prompt}");

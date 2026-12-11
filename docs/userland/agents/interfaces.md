@@ -8,6 +8,8 @@ the full use of command, with its flags, is in the person guide
 
 | Command | What it does |
 |---|---|
+| `forge new <prompt> [<folder>]` | `hall` from the prompt alone, one approval asked at the terminal, then the build laid out in the folder (`cli/new.rs`, `forge/new.rs`) |
+| `forge run <folder>` | The folder built again from the code it holds; a seal root that is not the approved one is asked again (`forge/build.rs`) |
 | `forge spec <prompt> <project>` | the model of the planner writes `PROMPT` and `tests/sealed/`, kept only if the tests parse and fail with no code |
 | `forge hall <goal> <project>` | `spec`, then the plan, kept in `<project>/hall/` for approval |
 | `forge check <project> <scratch>` | The sealed tests, run on the code the project starts from |
@@ -24,7 +26,9 @@ the full use of command, with its flags, is in the person guide
 
 A folder with its prompt in `PROMPT` and its sealed tests in
 `tests/sealed/`. A benchmark project adds `GRADE`, its tier from 1 to 5
-(`bench/suite.rs`).
+(`bench/suite.rs`). A folder made by `forge new` also holds
+its code, `hall/`, and `.forge/` with each run in `run-N` and the seal
+root its user approved in `approved` (`forge/folder.rs`).
 
 ## The engine trait
 

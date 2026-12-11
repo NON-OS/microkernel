@@ -218,3 +218,22 @@ within a heap of a quarter of what is free, and otherwise streamed. A class
 forced on a machine without room for it is refused rather than paged, and a
 streamed member whose two largest units do not fit its window is refused
 when it is opened (`ENOMEM`).
+
+## Agents
+
+`[agents_v1]` (added to version 1 with nothing before it changed) is the set
+of models the roles of the forge ask on each machine class when its user
+names none (`userland/agent_forge/src/cli/shipped.rs`, held equal to the
+file by `agents_tests.rs` in `userland/agent_forge_proofs`). A class is
+chosen by the free memory at start against the `free_mib` of the tier of
+its name, and a machine above the largest listed class takes that one.
+
+| Class | Every role | A coder that repeats a failure moves to |
+|---|---|---|
+| 4 GB | Qwen2.5-Coder-1.5B | stays |
+| 8 GB | Qwen2.5-Coder-7B | stays |
+| 16 GB | Qwen2.5-Coder-7B | Qwen2.5-Coder-14B |
+
+The forge holds one model in memory at a time, so a class needs its largest
+model whole, `kv_mib` for one session and `reserve_mib`. `attempts` is the
+most attempts a task gets when its user sets no limit.

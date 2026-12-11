@@ -73,6 +73,7 @@ pub fn run_project<E: Engine>(
     order: &Order,
 ) -> Result<Outcome, ForgeError> {
     fs::create_dir_all(dir)?;
+    cfg.tell("planning the build");
     let made = plan(engine, dir, cfg, order.project, order.prompt, order.seals, order.base)?;
     go(engine, keyring, cfg, dir, order, made)
 }
@@ -89,7 +90,7 @@ pub(super) fn go<E: Engine>(
     let Plan { graph, text, tokens, planned } = made;
     fs::write(dir.join("graph.txt"), &text)?;
     fs::write(dir.join("plan.txt"), format!("planned {planned}\ntokens {tokens}\n"))?;
-    let mut rec = Recorder::create(&graph, dir, order.project)?;
+    let mut rec = Recorder::create(&graph, dir, order.project)?.heard_by(cfg.say);
     begun(&mut rec, dir, cfg, order.prompt, planned)?;
     let root = rec.project().seal_root;
     rec.emit(PROJECT, 0, Event::Sealed { root })?;
