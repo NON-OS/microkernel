@@ -22,4 +22,4 @@ extern crate alloc;
 
 mod tree;
 
-pub use tree::{app_proof, AppProof, EPOCH, PAD_CONTEXT};
+pub use tree::{app_proof, app_proof_of, AppProof, EPOCH, PAD_CONTEXT};

@@ -15,9 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The entry and its one release for an app built on this machine. The id
 //! is `community.` and the name, which puts it under Community; the hashes
-//! are BLAKE3-256 of the program and of the manifest file; its proof
-//! anchors are the recipe digest (0) and BLAKE3-256 of the start tag (1);
-//! it has no trailer, since no prover has measured it, and it is free.
+//! are BLAKE3-256 of the program and of the manifest file; its trailer
+//! hash is BLAKE3-256 of the v5 trailer of nonos_dev_root; its proof
+//! anchors are the recipe digest (0), BLAKE3-256 of the start tag (1) and
+//! the developer root the trailer folds to (2); and it is free.
 
 use alloc::format;
 use alloc::string::String;
@@ -44,6 +45,10 @@ pub struct Built<'a> {
     /// The start tag `nonos dev build` wrote, which the kernel checks at
     /// every start on this machine.
     pub tag: &'a [u8],
+    /// The v5 trailer and developer root nonos dev build wrote for the
+    /// program and its required capabilities (nonos_dev_root).
+    pub trailer: &'a [u8],
+    pub root: [u8; 32],
     pub publisher_name: &'a str,
     pub description: &'a str,
 }
@@ -62,13 +67,13 @@ pub fn release(p: &Parts) -> CapsuleRelease {
         supported_arches: vec![String::from(ARCH)],
         kernel_abi_min: 1,
         required_capabilities: p.capabilities.clone(),
-        zk_trailer_hash: [0; 32],
+        zk_trailer_hash: p.trailer_hash,
         ext: Some(ReleaseExt {
             commerce_hash: *blake3::hash(&commerce_hash_input(&free())).as_bytes(),
             guest_policy: Vec::new(),
             chunk_root: [0; 32],
             content_len: 0,
-            proof_anchors: vec![p.recipe, p.tag_hash],
+            proof_anchors: vec![p.recipe, p.tag_hash, p.root],
             release_attest_sig: [0; 65],
         }),
         validation: ValidationReport {

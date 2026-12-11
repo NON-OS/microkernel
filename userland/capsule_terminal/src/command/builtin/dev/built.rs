@@ -14,9 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! What `nonos dev build` keeps when its run ends: the program it wrote, in
-//! out/NAME, with this machine two tags (MkLocalSign) and the recipe
-//! digest beside it (nonos_dev::layout). Whether anything is kept is
-//! those of nonos_dev::judge: a failed run, no program, or a tag refused (a release
+//! out/NAME, with the trailer and developer root that prove it on another
+//! machine (nonos_dev_root), the two tags of this machine (MkLocalSign) and
+//! the recipe digest beside it (nonos_dev::layout). Whether anything is kept
+//! is for nonos_dev::judge: a failed run, no program, or a tag refused (a release
 //! terminal holds no LocalSign) keeps nothing, out/ left as it was.
 
 use alloc::{boxed::Box, string::String, vec::Vec};
@@ -46,12 +47,17 @@ impl After for Built {
             Ok(tags) => tags,
             Err(why) => return fail(out, why.says(name)),
         };
+        let Some(proof) = nonos_dev_root::app_proof_of(&held, self.required) else {
+            return fail(out, alloc::format!("{name}: no trailer folds for this program"));
+        };
         let hex: String = self.recipe.iter().map(|b| alloc::format!("{b:02x}")).collect();
         let files = [
             (layout::program(name), held.as_slice()),
             (layout::start_tag(name), start.as_slice()),
             (layout::ceiling_tag(name), ceiling.as_slice()),
             (alloc::format!("{}/{name}.recipe", layout::OUT), hex.as_bytes()),
+            (layout::trailer(name), proof.trailer.as_slice()),
+            (layout::root(name), proof.root.as_slice()),
         ];
         if let Err(why) = super::out::write(owner, &self.dir, name, &files) {
             return fail(out, why);

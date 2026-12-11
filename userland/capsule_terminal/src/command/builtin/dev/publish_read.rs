@@ -31,6 +31,8 @@ pub(super) struct Read {
     pub program: Vec<u8>,
     pub recipe: [u8; 32],
     pub tag: Vec<u8>,
+    pub trailer: Vec<u8>,
+    pub root: [u8; 32],
 }
 
 fn recipe(hex: &[u8]) -> Option<[u8; 32]> {
@@ -57,12 +59,17 @@ pub(super) fn read(state: &mut State, name: &str) -> Result<Read, String> {
         file(state, &layout::program(name), super::app::PROGRAM_MAX),
         file(state, &format!("{}/{name}.recipe", layout::OUT), 130),
         file(state, &layout::start_tag(name), nonos_libc::DEV_TAG_LEN as u32 + 1),
+        file(state, &layout::trailer(name), 4096),
+        file(state, &layout::root(name), 33),
     );
-    let (Ok(text), Ok(program), Ok(hex), Ok(tag)) = built else {
+    let (Ok(text), Ok(program), Ok(hex), Ok(tag), Ok(trailer), Ok(root)) = built else {
         return Err(format!("nonos dev publish: {name} is not built; run nonos dev build {name}"));
     };
     let recipe = recipe(&hex).ok_or_else(|| {
         format!("nonos dev publish: {name}/out/{name}.recipe does not read; build it again")
     })?;
-    Ok(Read { manifest, text, program, recipe, tag })
+    let root = <[u8; 32]>::try_from(root.as_slice()).map_err(|_| {
+        format!("nonos dev publish: {name}/out/{name}.root does not read; build it again")
+    })?;
+    Ok(Read { manifest, text, program, recipe, tag, trailer, root })
 }
