@@ -17,14 +17,14 @@
 //! The VMBus root in the device table: the record the kernel registers
 //! once the Hyper-V SynIC is up.
 
-use nonos_libc::{mk_device_list, DeviceRecord, BUS_KIND_VIRT, MK_VMBUS_DEVICE, MK_VMBUS_VENDOR};
+use nonos_libc::{slice::broker::device_list, DeviceRecord, BUS_KIND_VIRT, MK_VMBUS_DEVICE, MK_VMBUS_VENDOR};
 
 /// The device list holds ACPI and fabricated records beside PCI functions.
 const MAX_DEVICES: usize = 128;
 
 pub fn find() -> Option<u64> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = mk_device_list(0, buf.as_mut_ptr(), MAX_DEVICES as u64);
+    let n = device_list(0, &mut buf[..MAX_DEVICES as usize]);
     if n <= 0 {
         return None;
     }

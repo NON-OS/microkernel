@@ -20,7 +20,7 @@
 //! it first.
 
 use nonos_libc::{
-    mk_device_claim, mk_device_release, mk_dma_map, mk_dma_unmap, DmaMapOut, MK_DMA_MAP_COHERENT,
+    mk_device_claim, mk_device_release, slice::into::dma_map_into, mk_dma_unmap, DmaMapOut, MK_DMA_MAP_COHERENT,
 };
 
 use super::driver::Driver;
@@ -40,7 +40,7 @@ pub fn run(device_id: u64) -> Result<Driver, &'static str> {
         e
     };
     let mut dma = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
-    if mk_dma_map(device_id, epoch, GRANT_BYTES, MK_DMA_MAP_COHERENT, &mut dma) < 0 {
+    if dma_map_into(device_id, epoch, GRANT_BYTES, MK_DMA_MAP_COHERENT, &mut dma) < 0 {
         return Err(release("dma map failed"));
     }
     let give_back = |e: &'static str| {
