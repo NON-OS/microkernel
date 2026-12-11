@@ -40,12 +40,18 @@ abstract contract BondFixture is Test, StatementSigner {
         vm.roll(1_000);
         vm.warp(1_800_000_000);
         nox = new MockNox();
-        bond = new NoxMachineBond(
-            nox, treasury, settlementAddr, juryAddr, timelock, guardian, MIN_BOND, 1_000_000 ether
-        );
+        deploy();
         bytes32 selectHash = sha256(QuoteBuilder.selection());
         vm.prank(timelock);
         release = bond.publishRelease(selectHash, DIGEST, keccak256("manifest"));
+    }
+
+    /// @dev The bond alone, with stand-in addresses as its settlement and
+    /// jury so tests can act as them.
+    function deploy() internal virtual {
+        bond = new NoxMachineBond(
+            nox, treasury, settlementAddr, juryAddr, timelock, guardian, MIN_BOND, 1_000_000 ether
+        );
     }
 
     function newRig() internal returns (Rig memory g) {
