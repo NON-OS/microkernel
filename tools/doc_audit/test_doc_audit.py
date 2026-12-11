@@ -90,6 +90,13 @@ class Family(unittest.TestCase):
         files["other/b/Cargo.toml"] = ""
         self.assertEqual(self.audit(files)["no-readme"], ["other/b"])
 
+    def test_generator_outside_the_audited_area_counts(self):
+        files = self.base()
+        root, paths = self.tree(files)
+        audited = [p for p in paths if p.startswith("fam/")]
+        self.assertEqual(doc_audit.findings(audited, root, everything=paths)["no-readme"], [])
+        self.assertEqual(doc_audit.findings(audited, root)["no-readme"], ["fam/a"])
+
     def test_family_still_fails_no_header(self):
         files = self.base()
         files["fam/a/src/lib.rs"] = BARE
