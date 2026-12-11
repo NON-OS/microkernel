@@ -77,7 +77,7 @@ fn vent(g: &mut Gbuf, view: &View, (u, v): (i64, i64), load: u16, now: u64) {
     });
     let puffs = 1 + load as u64 * 4 / 1000;
     for k in 0..puffs {
-        let age = (now / 45 + k * 11 + (u * 7 + v) as u64) % 36;
+        let age = ((now / 45 + k * 11) as i64 + u * 7 + v).rem_euclid(36) as u64;
         let (x, y) = view.at(u + 2, v + 2, age as i64);
         let r = 1 + age as i64 / 9;
         let k_light = (36 - age as u32) * 3;
