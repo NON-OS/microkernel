@@ -5630,6 +5630,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.run_sep",
+  "file": "NonosExtraction/CapCoreLifeSepRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.run_slot_integrity",
   "file": "NonosExtraction/CapCoreLifeIntegrityRefinement.lean",
   "area": "Cap",

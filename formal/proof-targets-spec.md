@@ -25,8 +25,11 @@ objects and mappings: `formal/Formal/Cap/Integrity.lean`, `slot_integrity`,
 `slot_integrity_policy`, `obj_integrity` and `maps_integrity` (axioms propext,
 Classical.choice, Quot.sound or fewer). `mem_seal` may remove a writable
 mapping of the sealed object from any address space; `maps_integrity` states
-that exception. Open: the statement below, with the acting process named per
-call (`StepBy`) rather than shown to exist.
+that exception. `StepBy st a` (`formal/Formal/Cap/Actor.lean`) names the
+process a step is taken by, read off each constructor; a class mask change is
+taken by the process whose mask changes. With it, `obj_by` and `maps_by`
+(`ObjBy.lean`) are `obj_integrity` and `maps_integrity` with the actor named.
+Open: capability slots with the actor named, and the statement below.
 
 - Module: a new `formal/Formal/Cap/Integrity.lean`.
 - `Pas` is the policy: which subject may change which object.
@@ -133,3 +136,42 @@ limit of its mask and adds one; `spawn` and `exit` reset the count of a pid.
 above, bounded by the limit of the *current* mask, does not hold: a mask
 change can remove RegisterService from a process holding 1,024 objects.
 The kernel checks the limit at each make only, which is `create` premise.
+
+### F6. Noninterference between capsules, the frame half: proved
+
+The policy (`formal/Formal/Cap/Domain.lean`): process `a` may interfere with
+a set of processes `D` when it is a member, holds a capability to an object a
+member also holds, or has a reply owed between one of its threads and a
+thread of a member. `Apart s D a` says none holds. `Kept D s s'` says
+everything of `D` in `s` is the same in `s'`: every slot of every member; the
+class mask, scheduling maximum and object count of a live member; what a
+thread of a live member is doing, its inbox, reply right, wait bits and table;
+the notification word, thread level, frames and seal of an object only
+members hold; the mappings of an address space only members hold that maps
+only such memory objects. The ghost clock and derivation times are global
+and are no part of it.
+
+```lean
+theorem local_respect {P : Plat} {s s' : St} (I : Inv P s) (J : IpcInv P s) (K : SpaceInv s)
+    {st : Step P s s'} {a : Pid} (hb : StepBy st a) {D : Pid → Prop} (A : Apart s D a) :
+    Kept D s s'
+theorem sep_step {P : Plat} {s s' : St} (I : Inv P s) (J : IpcInv P s) (st : Step P s s')
+    {D : Pid → Prop} (S : Sep s D) : Sep s' D
+theorem outside_run_kept {P : Plat} {D : Pid → Prop} {s s' : St} (hr : Reachable P s)
+    (S : Sep s D) (r : OutRun P D s s') : Kept D s s' ∧ Sep s' D
+```
+
+Proved: `local_respect` (`LocalRespect.lean`), the first unwinding condition,
+from the locality theorems with the actor named: `table_by`, `thread_by`,
+`rest_by`, `proc_by`, `obj_by`, `maps_by`. `Sep s D` (`Sep.lean`): no outsider
+may interfere with `D`; `sep_step` (`SepStep.lean`): every step, by a member
+or an outsider, keeps it. `outside_run_kept` (`OutRun.lean`): from a reachable
+state where `D` is separated, any run of steps each taken by a process outside
+`D` keeps everything of `D`. Axioms: propext, Classical.choice, Quot.sound.
+
+Open: step consistency (what a member does next depends on the part of `D`
+alone), and with it the theorem that purges outsider steps from a run with
+member steps in it. Which fresh object, pid and frame a step may take is
+global, so whether a call succeeds can depend on outsiders; the statement of
+step consistency has to leave that out. Outside the model: timing and
+scheduling channels, DMA (release row F-10) and multicore (F-8).

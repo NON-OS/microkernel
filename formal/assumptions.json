@@ -1171,6 +1171,148 @@
   ]
  },
  {
+  "theorem": "Formal.Cap.table_by",
+  "file": "Formal/Cap/TableBy.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Acts",
+   "Inv",
+   "Shares",
+   "TableChanged"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.thread_by",
+  "file": "Formal/Cap/ThreadBy.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Inv",
+   "Shares",
+   "SpaceInv"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.rest_by",
+  "file": "Formal/Cap/RestBy.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "RestChanged",
+   "Shares",
+   "SpaceInv"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.proc_by",
+  "file": "Formal/Cap/ProcBy.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "ProcChanged"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.obj_by",
+  "file": "Formal/Cap/ObjBy.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Holds",
+   "ObjChanged"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.maps_by",
+  "file": "Formal/Cap/ObjBy.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Holds"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.local_respect",
+  "file": "Formal/Cap/LocalRespect.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Inv",
+   "SpaceInv"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.sep_step",
+  "file": "Formal/Cap/SepStep.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Inv"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.outside_run_kept",
+  "file": "Formal/Cap/OutRun.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
   "theorem": "Formal.Cap.fresh_unique",
   "file": "Formal/Cap/Label.lean",
   "tier": "model",

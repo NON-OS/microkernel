@@ -90,6 +90,15 @@ import Formal
 #print axioms Formal.Cap.slot_integrity_policy
 #print axioms Formal.Cap.obj_integrity
 #print axioms Formal.Cap.maps_integrity
+#print axioms Formal.Cap.table_by
+#print axioms Formal.Cap.thread_by
+#print axioms Formal.Cap.rest_by
+#print axioms Formal.Cap.proc_by
+#print axioms Formal.Cap.obj_by
+#print axioms Formal.Cap.maps_by
+#print axioms Formal.Cap.local_respect
+#print axioms Formal.Cap.sep_step
+#print axioms Formal.Cap.outside_run_kept
 #print axioms Formal.Cap.fresh_unique
 #print axioms Formal.Cap.fresh_one_holder
 #print axioms Formal.Cap.label_confinement
