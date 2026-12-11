@@ -25,22 +25,7 @@ open nonos_m_crypto_util_constant_time_barriers
 @[rust_fun "core::hint::black_box"]
 axiom core.hint.black_box {T : Type} : T → Result T
 
-/-- [core::ptr::read_volatile]:
-    Source: '/rustc/library/core/src/ptr/mod.rs', lines 2111:0-2111:50
-    Name pattern: [core::ptr::read_volatile]
-    Visibility: public -/
-@[rust_fun "core::ptr::read_volatile"]
-axiom core.ptr.read_volatile {T : Type} : ConstRawPtr T → Result T
-
-/-- [core::ptr::write_volatile]:
-    Source: '/rustc/library/core/src/ptr/mod.rs', lines 2213:0-2213:52
-    Name pattern: [core::ptr::write_volatile]
-    Visibility: public -/
-@[rust_fun "core::ptr::write_volatile"]
-axiom core.ptr.write_volatile {T : Type} : MutRawPtr T → T → Result Unit
-
 /-- [nonos_m_crypto_util_constant_time_barriers::crypto::util::constant_time::barriers::serialize_execution]:
     Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/barriers.rs', lines 43:0-58:1
     Visibility: public -/
 axiom crypto.util.constant_time.barriers.serialize_execution : Result Unit
-

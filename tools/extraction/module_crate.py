@@ -48,14 +48,25 @@ ROOT = cc.ROOT
 OUT = ROOT / 'verification/extraction/module'
 LEANDIR = ROOT / 'verification/extraction/lean/NonosExtraction'
 SHARED = LEANDIR / 'Std/External.lean'
+# Files the shared library imports, whose definitions it supplies as well.
+SHARED_PARTS = [LEANDIR / 'Std/Volatile.lean']
 
 
 def shared_names():
     """The external functions and types the shared library defines for real."""
     if not SHARED.exists():
         return set()
-    return set(re.findall(r'^(?:@\[[^\]]*\]\s*)?(?:noncomputable )?(?:def|inductive|structure|abbrev) ([\w.]+)',
-                          SHARED.read_text(), re.M))
+    text = '\n'.join(p.read_text() for p in [SHARED] + SHARED_PARTS if p.exists())
+    return set(re.findall(r'^(?:@\[[^\]]*\]\s*)?(?:noncomputable )?(?:def|inductive|structure|abbrev)\s+([\w.]+)',
+                          text, re.M))
+
+
+def opaque_args():
+    """`--opaque` for each kernel item every module crate leaves untranslated:
+    the manifest `opaque` list, items whose bodies are outside what Aeneas
+    translates and which the shared library defines instead."""
+    items = json.loads(MANIFEST.read_text()).get('opaque', [])
+    return [a for item in items for a in ('--opaque', 'crate::' + item)]
 
 
 DECL = re.compile(r'^(?:@\[[^\]]*\]\s*\n?)?(?:noncomputable )?(?:axiom|def|inductive|structure)\s+([\w.]+)', re.M)
@@ -165,8 +176,8 @@ def build(source, max_files=200, keep=False, out=None, leandir=None, holes_pinne
         errs = [l for l in out.splitlines() if l.startswith('error')][:1]
         return fail('cargo check: %s' % errs)
     start = 'crate::' + '::'.join(comps)
-    rc, out = cc.run(['charon', 'cargo', '--preset=aeneas', '--start-from', start,
-                      '--dest-file', '%s.llbc' % name], cdir)
+    rc, out = cc.run(['charon', 'cargo', '--preset=aeneas', '--start-from', start]
+                     + opaque_args() + ['--dest-file', '%s.llbc' % name], cdir)
     if rc != 0:
         return fail('charon: %s' % out.strip().splitlines()[-1:])
     import tempfile

@@ -27,11 +27,3 @@ axiom core.array.from_fn
   {T : Type} {F : Type} (N : Std.Usize) (opsfunctionFnMutFTupleUsizeTInst :
   core.ops.function.FnMut F Std.Usize T) :
   F → Result (Array T N)
-
-/-- [core::ptr::write_volatile]:
-    Source: '/rustc/library/core/src/ptr/mod.rs', lines 2213:0-2213:52
-    Name pattern: [core::ptr::write_volatile]
-    Visibility: public -/
-@[rust_fun "core::ptr::write_volatile"]
-axiom core.ptr.write_volatile {T : Type} : MutRawPtr T → T → Result Unit
-

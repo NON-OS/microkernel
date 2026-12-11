@@ -31,23 +31,85 @@ def crypto.util.constant_time.barriers.compiler_fence : Result Unit := do
 def crypto.util.constant_time.barriers.memory_fence : Result Unit := do
   core.sync.atomic.fence core.sync.atomic.Ordering.SeqCst
 
+/-- [nonos_m_crypto_util_rng_csprng::crypto::util::constant_time::copy::volatile_fill]: loop body 0:
+    Source: 'src/crypto/util/../../../../../../../src/crypto/util/constant_time/copy.rs', lines 77:4-80:5
+    Visibility: public -/
+@[rust_loop_body]
+def crypto.util.constant_time.copy.volatile_fill_loop.body
+  {T : Type} (val : T) (data : Slice T) (i : Std.Usize) :
+  Result (ControlFlow ((Slice T) × Std.Usize) (Slice T))
+  := do
+  let i1 := Slice.len data
+  if i < i1
+  then
+    let (t, index_mut_back) ← Slice.index_mut_usize data i
+    let t1 ← crypto.util.constant_time.barriers.volatile_write t val
+    let i2 ← i + 1#usize
+    let s := index_mut_back t1
+    ok (cont (s, i2))
+  else ok (done data)
+
+/-- [nonos_m_crypto_util_rng_csprng::crypto::util::constant_time::copy::volatile_fill]: loop 0:
+    Source: 'src/crypto/util/../../../../../../../src/crypto/util/constant_time/copy.rs', lines 77:4-80:5
+    Visibility: public -/
+@[rust_loop]
+def crypto.util.constant_time.copy.volatile_fill_loop
+  {T : Type} (data : Slice T) (val : T) (i : Std.Usize) :
+  Result (Slice T)
+  := do
+  loop
+    (fun (data1, i1) => crypto.util.constant_time.copy.volatile_fill_loop.body
+      val data1 i1)
+    (data, i)
+
+/-- [nonos_m_crypto_util_rng_csprng::crypto::util::constant_time::copy::volatile_fill]:
+    Source: 'src/crypto/util/../../../../../../../src/crypto/util/constant_time/copy.rs', lines 75:0-81:1
+    Visibility: public -/
+@[reducible]
+def crypto.util.constant_time.copy.volatile_fill
+  {T : Type} (coremarkerCopyInst : core.marker.Copy T) (data : Slice T)
+  (val : T) :
+  Result (Slice T)
+  := do
+  crypto.util.constant_time.copy.volatile_fill_loop data val 0#usize
+
 /-- [nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::{impl core::ops::drop::Drop for nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::ChaChaRng}::drop]:
-    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 200:4-217:5
+    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 197:4-208:5
     Visibility: public -/
 def crypto.util.rng.csprng.ChaChaRng.Insts.CoreOpsDropDrop.drop
   (self : crypto.util.rng.csprng.ChaChaRng) :
   Result crypto.util.rng.csprng.ChaChaRng
   := do
-  sorry
+  let (s, to_slice_mut_back) ← lift (Array.to_slice_mut self.key)
+  let s1 ←
+    crypto.util.constant_time.copy.volatile_fill core.marker.CopyU8 s 0#u8
+  let (s2, to_slice_mut_back1) ← lift (Array.to_slice_mut self.state)
+  let s3 ←
+    crypto.util.constant_time.copy.volatile_fill core.marker.CopyU32 s2 0#u32
+  let (s4, to_slice_mut_back2) ← lift (Array.to_slice_mut self.output)
+  let s5 ←
+    crypto.util.constant_time.copy.volatile_fill core.marker.CopyU8 s4 0#u8
+  let i ←
+    crypto.util.constant_time.barriers.volatile_write self.index 0#usize
+  let i1 ←
+    crypto.util.constant_time.barriers.volatile_write self.blocks_generated
+      0#u64
+  crypto.util.constant_time.barriers.compiler_fence
+  crypto.util.constant_time.barriers.memory_fence
+  let a := to_slice_mut_back s1
+  let a1 := to_slice_mut_back1 s3
+  let a2 := to_slice_mut_back2 s5
+  ok
+    { key := a, state := a1, output := a2, index := i, blocks_generated := i1 }
 
 /-- [nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::RESEED_INTERVAL]
-    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 40:0-40:41
+    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 39:0-39:41
     Visibility: public -/
 @[global_simps, irreducible]
 def crypto.util.rng.csprng.RESEED_INTERVAL : Result Std.U64 := 1#u64 <<< 20#i32
 
 /-- [nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::{nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::ChaChaRng}::initialize_state]: loop body 0:
-    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 67:8-71:9 -/
+    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 66:8-70:9 -/
 @[rust_loop_body]
 def crypto.util.rng.csprng.ChaChaRng.initialize_state_loop.body
   (seed : Array Std.U8 32#usize) (iter : core.ops.range.Range Std.Usize)
@@ -75,7 +137,7 @@ def crypto.util.rng.csprng.ChaChaRng.initialize_state_loop.body
     ok (cont (iter1, a1))
 
 /-- [nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::{nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::ChaChaRng}::initialize_state]: loop 0:
-    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 67:8-71:9 -/
+    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 66:8-70:9 -/
 @[rust_loop]
 def crypto.util.rng.csprng.ChaChaRng.initialize_state_loop
   (iter : core.ops.range.Range Std.Usize) (a : Array Std.U32 16#usize)
@@ -89,7 +151,7 @@ def crypto.util.rng.csprng.ChaChaRng.initialize_state_loop
     (iter, a)
 
 /-- [nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::{nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::ChaChaRng}::initialize_state]:
-    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 57:4-81:5 -/
+    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 56:4-80:5 -/
 def crypto.util.rng.csprng.ChaChaRng.initialize_state
   (self : crypto.util.rng.csprng.ChaChaRng) (seed : Array Std.U8 32#usize) :
   Result crypto.util.rng.csprng.ChaChaRng
@@ -113,7 +175,7 @@ def crypto.util.rng.csprng.ChaChaRng.initialize_state
     }
 
 /-- [nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::{nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::ChaChaRng}::new]:
-    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 44:4-54:5
+    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 43:4-53:5
     Visibility: public -/
 def crypto.util.rng.csprng.ChaChaRng.new
   (seed : Array Std.U8 32#usize) :
@@ -131,7 +193,7 @@ def crypto.util.rng.csprng.ChaChaRng.new
     } seed
 
 /-- [nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::{nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::ChaChaRng}::quarter_round]:
-    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 85:4-101:5 -/
+    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 84:4-100:5 -/
 def crypto.util.rng.csprng.ChaChaRng.quarter_round
   (s : Array Std.U32 16#usize) (a : Std.Usize) (b : Std.Usize) (c : Std.Usize)
   (d : Std.Usize) :
@@ -183,7 +245,7 @@ def crypto.util.rng.csprng.ChaChaRng.quarter_round
   Array.update s11 b i31
 
 /-- [nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::{nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::ChaChaRng}::generate_block]: loop body 0:
-    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 108:8-119:9 -/
+    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 107:8-118:9 -/
 @[rust_loop_body]
 def crypto.util.rng.csprng.ChaChaRng.generate_block_loop0.body
   (iter : core.ops.range.Range Std.I32) (working : Array Std.U32 16#usize) :
@@ -222,7 +284,7 @@ def crypto.util.rng.csprng.ChaChaRng.generate_block_loop0.body
     ok (cont (iter1, working8))
 
 /-- [nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::{nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::ChaChaRng}::generate_block]: loop 0:
-    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 108:8-119:9 -/
+    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 107:8-118:9 -/
 @[rust_loop]
 def crypto.util.rng.csprng.ChaChaRng.generate_block_loop0
   (iter : core.ops.range.Range Std.I32) (working : Array Std.U32 16#usize) :
@@ -235,7 +297,7 @@ def crypto.util.rng.csprng.ChaChaRng.generate_block_loop0
     (iter, working)
 
 /-- [nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::{nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::ChaChaRng}::generate_block]: loop body 1:
-    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 122:8-124:9 -/
+    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 121:8-123:9 -/
 @[rust_loop_body]
 def crypto.util.rng.csprng.ChaChaRng.generate_block_loop1.body
   (a : Array Std.U32 16#usize) (iter : core.ops.range.Range Std.Usize)
@@ -255,7 +317,7 @@ def crypto.util.rng.csprng.ChaChaRng.generate_block_loop1.body
     ok (cont (iter1, a1))
 
 /-- [nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::{nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::ChaChaRng}::generate_block]: loop 1:
-    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 122:8-124:9 -/
+    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 121:8-123:9 -/
 @[rust_loop]
 def crypto.util.rng.csprng.ChaChaRng.generate_block_loop1
   (iter : core.ops.range.Range Std.Usize) (a : Array Std.U32 16#usize)
@@ -269,7 +331,7 @@ def crypto.util.rng.csprng.ChaChaRng.generate_block_loop1
     (iter, working)
 
 /-- [nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::{nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::ChaChaRng}::generate_block]: loop body 2:
-    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 127:8-131:9 -/
+    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 126:8-130:9 -/
 @[rust_loop_body]
 def crypto.util.rng.csprng.ChaChaRng.generate_block_loop2.body
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.Iter
@@ -298,7 +360,7 @@ def crypto.util.rng.csprng.ChaChaRng.generate_block_loop2.body
     ok (cont (iter1, a1))
 
 /-- [nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::{nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::ChaChaRng}::generate_block]: loop 2:
-    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 127:8-131:9 -/
+    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 126:8-130:9 -/
 @[rust_loop]
 def crypto.util.rng.csprng.ChaChaRng.generate_block_loop2
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.Iter
@@ -311,7 +373,7 @@ def crypto.util.rng.csprng.ChaChaRng.generate_block_loop2
     (iter, a)
 
 /-- [nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::{nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::ChaChaRng}::generate_block]:
-    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 104:4-141:5 -/
+    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 103:4-140:5 -/
 def crypto.util.rng.csprng.ChaChaRng.generate_block
   (self : crypto.util.rng.csprng.ChaChaRng) :
   Result crypto.util.rng.csprng.ChaChaRng
@@ -353,7 +415,7 @@ def crypto.util.rng.csprng.ChaChaRng.generate_block
       }
 
 /-- [nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::{nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::ChaChaRng}::fill_bytes]: loop body 0:
-    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 146:8-155:9
+    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 145:8-154:9
     Visibility: public -/
 @[rust_loop_body]
 def crypto.util.rng.csprng.ChaChaRng.fill_bytes_loop.body
@@ -389,7 +451,7 @@ def crypto.util.rng.csprng.ChaChaRng.fill_bytes_loop.body
   else ok (done (self, out))
 
 /-- [nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::{nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::ChaChaRng}::fill_bytes]: loop 0:
-    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 146:8-155:9
+    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 145:8-154:9
     Visibility: public -/
 @[rust_loop]
 def crypto.util.rng.csprng.ChaChaRng.fill_bytes_loop
@@ -404,7 +466,7 @@ def crypto.util.rng.csprng.ChaChaRng.fill_bytes_loop
     (self, out, written)
 
 /-- [nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::{nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::ChaChaRng}::fill_bytes]:
-    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 144:4-156:5
+    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 143:4-155:5
     Visibility: public -/
 @[reducible]
 def crypto.util.rng.csprng.ChaChaRng.fill_bytes
@@ -414,7 +476,7 @@ def crypto.util.rng.csprng.ChaChaRng.fill_bytes
   crypto.util.rng.csprng.ChaChaRng.fill_bytes_loop self out 0#usize
 
 /-- [nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::{nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::ChaChaRng}::next_u64]:
-    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 159:4-163:5
+    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 158:4-162:5
     Visibility: public -/
 def crypto.util.rng.csprng.ChaChaRng.next_u64
   (self : crypto.util.rng.csprng.ChaChaRng) :
@@ -428,7 +490,7 @@ def crypto.util.rng.csprng.ChaChaRng.next_u64
   ok (i, self1)
 
 /-- [nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::{nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::ChaChaRng}::next_u32]:
-    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 166:4-170:5
+    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 165:4-169:5
     Visibility: public -/
 def crypto.util.rng.csprng.ChaChaRng.next_u32
   (self : crypto.util.rng.csprng.ChaChaRng) :
@@ -442,16 +504,23 @@ def crypto.util.rng.csprng.ChaChaRng.next_u32
   ok (i, self1)
 
 /-- [nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::{nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::ChaChaRng}::reseed]:
-    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 176:4-186:5
+    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 175:4-183:5
     Visibility: public -/
 def crypto.util.rng.csprng.ChaChaRng.reseed
   (self : crypto.util.rng.csprng.ChaChaRng) (seed : Array Std.U8 32#usize) :
   Result crypto.util.rng.csprng.ChaChaRng
   := do
-  sorry
+  let (s, to_slice_mut_back) ← lift (Array.to_slice_mut self.output)
+  let s1 ←
+    crypto.util.constant_time.copy.volatile_fill core.marker.CopyU8 s 0#u8
+  crypto.util.constant_time.barriers.compiler_fence
+  crypto.util.constant_time.barriers.memory_fence
+  let a := to_slice_mut_back s1
+  crypto.util.rng.csprng.ChaChaRng.initialize_state { self with output := a }
+    seed
 
 /-- [nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::{nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::ChaChaRng}::needs_reseed]:
-    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 189:4-191:5
+    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 186:4-188:5
     Visibility: public -/
 def crypto.util.rng.csprng.ChaChaRng.needs_reseed
   (self : crypto.util.rng.csprng.ChaChaRng) : Result Bool := do
@@ -459,14 +528,14 @@ def crypto.util.rng.csprng.ChaChaRng.needs_reseed
   ok (self.blocks_generated >= i)
 
 /-- [nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::{nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::ChaChaRng}::blocks_generated]:
-    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 194:4-196:5
+    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 191:4-193:5
     Visibility: public -/
 def crypto.util.rng.csprng.ChaChaRng.impl.blocks_generated
   (self : crypto.util.rng.csprng.ChaChaRng) : Result Std.U64 := do
   ok self.blocks_generated
 
 /-- Trait implementation: [nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::{impl core::ops::drop::Drop for nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::ChaChaRng}]
-    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 199:0-218:1 -/
+    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 196:0-209:1 -/
 @[reducible]
 def crypto.util.rng.csprng.ChaChaRng.Insts.CoreOpsDropDrop : core.ops.drop.Drop
   crypto.util.rng.csprng.ChaChaRng := {

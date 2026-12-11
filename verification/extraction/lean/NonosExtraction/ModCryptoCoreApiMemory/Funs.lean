@@ -19,11 +19,40 @@ noncomputable section
 
 namespace nonos_m_crypto_core_api_memory
 
-/-- [nonos_m_crypto_core_api_memory::crypto::core::api::memory::secure_zero]:
-    Source: 'src/crypto/core/api/../../../../../../../../src/crypto/core/api/memory.rs', lines 17:0-22:1
+/-- [nonos_m_crypto_core_api_memory::crypto::core::api::memory::secure_zero]: loop body 0:
+    Source: 'src/crypto/core/api/../../../../../../../../src/crypto/core/api/memory.rs', lines 22:4-25:5
     Visibility: public -/
+@[rust_loop_body]
+def crypto.core.api.memory.secure_zero_loop.body
+  (data : Slice Std.U8) (i : Std.Usize) :
+  Result (ControlFlow ((Slice Std.U8) × Std.Usize) (Slice Std.U8))
+  := do
+  let i1 := Slice.len data
+  if i < i1
+  then
+    let (i2, index_mut_back) ← Slice.index_mut_usize data i
+    let i3 ← crypto.util.constant_time.barriers.volatile_write i2 0#u8
+    let i4 ← i + 1#usize
+    let s := index_mut_back i3
+    ok (cont (s, i4))
+  else ok (done data)
+
+/-- [nonos_m_crypto_core_api_memory::crypto::core::api::memory::secure_zero]: loop 0:
+    Source: 'src/crypto/core/api/../../../../../../../../src/crypto/core/api/memory.rs', lines 22:4-25:5
+    Visibility: public -/
+@[rust_loop]
+def crypto.core.api.memory.secure_zero_loop
+  (data : Slice Std.U8) (i : Std.Usize) : Result (Slice Std.U8) := do
+  loop
+    (fun (data1, i1) => crypto.core.api.memory.secure_zero_loop.body data1 i1)
+    (data, i)
+
+/-- [nonos_m_crypto_core_api_memory::crypto::core::api::memory::secure_zero]:
+    Source: 'src/crypto/core/api/../../../../../../../../src/crypto/core/api/memory.rs', lines 19:0-26:1
+    Visibility: public -/
+@[reducible]
 def crypto.core.api.memory.secure_zero
   (data : Slice Std.U8) : Result (Slice Std.U8) := do
-  sorry
+  crypto.core.api.memory.secure_zero_loop data 0#usize
 
 end nonos_m_crypto_core_api_memory

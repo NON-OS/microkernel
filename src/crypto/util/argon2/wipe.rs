@@ -16,12 +16,13 @@
 
 //! Wiping words that held password-derived state.
 
+use crate::crypto::constant_time::volatile_write;
+
 /// Zero `words` with stores the compiler may not drop.
 pub(super) fn wipe(words: &mut [u64]) {
-    for w in words.iter_mut() {
-        /*
-         * SAFETY: `w` is a valid, aligned and exclusive reference.
-         */
-        unsafe { core::ptr::write_volatile(w, 0) };
+    let mut i = 0;
+    while i < words.len() {
+        volatile_write(&mut words[i], 0);
+        i += 1;
     }
 }

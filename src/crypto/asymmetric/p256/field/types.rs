@@ -16,18 +16,18 @@
 
 use super::super::P256_P;
 
+use crate::crypto::constant_time::volatile_write;
+
 #[derive(Clone, PartialEq, Eq)]
 pub struct FieldElement(pub(crate) [u64; 4]);
 
 impl Drop for FieldElement {
     fn drop(&mut self) {
-        // SAFETY: Volatile writes prevent compiler optimization of zeroization.
-        unsafe {
-            core::ptr::write_volatile(&mut self.0[0], 0);
-            core::ptr::write_volatile(&mut self.0[1], 0);
-            core::ptr::write_volatile(&mut self.0[2], 0);
-            core::ptr::write_volatile(&mut self.0[3], 0);
-        }
+        // Volatile stores, so the zeroing is not removed as dead.
+        volatile_write(&mut self.0[0], 0);
+        volatile_write(&mut self.0[1], 0);
+        volatile_write(&mut self.0[2], 0);
+        volatile_write(&mut self.0[3], 0);
         core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
     }
 }

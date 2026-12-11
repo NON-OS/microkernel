@@ -28,7 +28,7 @@ structure crypto.hash.blake3.output.OutputReader where
   buffer_offset : Std.Usize
 
 /-- [nonos_m_crypto_hash_blake3_output::crypto::hash::blake3::output::Output]
-    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/output.rs', lines 100:0-106:1 -/
+    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/output.rs', lines 90:0-96:1 -/
 structure crypto.hash.blake3.output.Output where
   cv : Array Std.U32 8#usize
   block : Array Std.U32 16#usize

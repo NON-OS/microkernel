@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use core::ptr;
 use core::sync::atomic::{compiler_fence, Ordering};
 
 use super::constants::{INITIAL_STATE, K};
 use super::Hash512;
+use crate::crypto::constant_time::{volatile_fill, volatile_write};
 
 pub struct Sha512 {
     state: [u64; 8],
@@ -40,16 +40,9 @@ impl Sha512 {
     }
 
     pub fn reset(&mut self) {
-        for v in &mut self.state {
-            // SAFETY: volatile write ensures zeroization isn't optimized out
-            unsafe { ptr::write_volatile(v, 0) };
-        }
-        for b in &mut self.buffer {
-            // SAFETY: volatile write ensures zeroization isn't optimized out
-            unsafe { ptr::write_volatile(b, 0) };
-        }
-        // SAFETY: volatile write ensures zeroization isn't optimized out
-        unsafe { ptr::write_volatile(&mut self.bit_len, 0) };
+        volatile_fill(&mut self.state, 0);
+        volatile_fill(&mut self.buffer, 0);
+        volatile_write(&mut self.bit_len, 0);
         compiler_fence(Ordering::SeqCst);
 
         self.state = INITIAL_STATE;
@@ -116,16 +109,9 @@ impl Sha512 {
             out[i * 8..(i + 1) * 8].copy_from_slice(&v.to_be_bytes());
         }
 
-        for v in &mut self.state {
-            // SAFETY: volatile write ensures zeroization isn't optimized out
-            unsafe { ptr::write_volatile(v, 0) };
-        }
-        for b in &mut self.buffer {
-            // SAFETY: volatile write ensures zeroization isn't optimized out
-            unsafe { ptr::write_volatile(b, 0) };
-        }
-        // SAFETY: volatile write ensures zeroization isn't optimized out
-        unsafe { ptr::write_volatile(&mut self.bit_len, 0) };
+        volatile_fill(&mut self.state, 0);
+        volatile_fill(&mut self.buffer, 0);
+        volatile_write(&mut self.bit_len, 0);
         self.buffer_len = 0;
         compiler_fence(Ordering::SeqCst);
 
@@ -193,16 +179,9 @@ impl Default for Sha512 {
 
 impl Drop for Sha512 {
     fn drop(&mut self) {
-        for v in &mut self.state {
-            // SAFETY: volatile write ensures zeroization isn't optimized out
-            unsafe { ptr::write_volatile(v, 0) };
-        }
-        for b in &mut self.buffer {
-            // SAFETY: volatile write ensures zeroization isn't optimized out
-            unsafe { ptr::write_volatile(b, 0) };
-        }
-        // SAFETY: volatile write ensures zeroization isn't optimized out
-        unsafe { ptr::write_volatile(&mut self.bit_len, 0) };
+        volatile_fill(&mut self.state, 0);
+        volatile_fill(&mut self.buffer, 0);
+        volatile_write(&mut self.bit_len, 0);
         self.buffer_len = 0;
         compiler_fence(Ordering::SeqCst);
     }

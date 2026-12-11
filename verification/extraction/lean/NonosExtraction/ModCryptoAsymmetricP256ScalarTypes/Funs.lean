@@ -29,7 +29,7 @@ def crypto.asymmetric.p256.constants.P256_N : Array Std.U64 4#usize :=
     ]
 
 /-- [nonos_m_crypto_asymmetric_p256_scalar_types::crypto::asymmetric::p256::scalar::types::{impl core::clone::Clone for nonos_m_crypto_asymmetric_p256_scalar_types::crypto::asymmetric::p256::scalar::types::Scalar}::clone]:
-    Source: 'src/crypto/asymmetric/p256/scalar/../../../../../../../../../src/crypto/asymmetric/p256/scalar/types.rs', lines 19:9-19:14
+    Source: 'src/crypto/asymmetric/p256/scalar/../../../../../../../../../src/crypto/asymmetric/p256/scalar/types.rs', lines 21:9-21:14
     Visibility: public -/
 def crypto.asymmetric.p256.scalar.types.Scalar.Insts.CoreCloneClone.clone
   (self : crypto.asymmetric.p256.scalar.types.Scalar) :
@@ -39,7 +39,7 @@ def crypto.asymmetric.p256.scalar.types.Scalar.Insts.CoreCloneClone.clone
   ok a
 
 /-- Trait implementation: [nonos_m_crypto_asymmetric_p256_scalar_types::crypto::asymmetric::p256::scalar::types::{impl core::clone::Clone for nonos_m_crypto_asymmetric_p256_scalar_types::crypto::asymmetric::p256::scalar::types::Scalar}]
-    Source: 'src/crypto/asymmetric/p256/scalar/../../../../../../../../../src/crypto/asymmetric/p256/scalar/types.rs', lines 19:9-19:14 -/
+    Source: 'src/crypto/asymmetric/p256/scalar/../../../../../../../../../src/crypto/asymmetric/p256/scalar/types.rs', lines 21:9-21:14 -/
 @[reducible]
 def crypto.asymmetric.p256.scalar.types.Scalar.Insts.CoreCloneClone :
   core.clone.Clone crypto.asymmetric.p256.scalar.types.Scalar := {
@@ -48,7 +48,7 @@ def crypto.asymmetric.p256.scalar.types.Scalar.Insts.CoreCloneClone :
 }
 
 /-- Trait implementation: [nonos_m_crypto_asymmetric_p256_scalar_types::crypto::asymmetric::p256::scalar::types::{impl core::marker::StructuralPartialEq for nonos_m_crypto_asymmetric_p256_scalar_types::crypto::asymmetric::p256::scalar::types::Scalar}]
-    Source: 'src/crypto/asymmetric/p256/scalar/../../../../../../../../../src/crypto/asymmetric/p256/scalar/types.rs', lines 19:16-19:25 -/
+    Source: 'src/crypto/asymmetric/p256/scalar/../../../../../../../../../src/crypto/asymmetric/p256/scalar/types.rs', lines 21:16-21:25 -/
 @[reducible]
 def
   crypto.asymmetric.p256.scalar.types.Scalar.Insts.CoreMarkerStructuralPartialEq
@@ -57,7 +57,7 @@ def
 }
 
 /-- [nonos_m_crypto_asymmetric_p256_scalar_types::crypto::asymmetric::p256::scalar::types::{impl core::cmp::PartialEq<nonos_m_crypto_asymmetric_p256_scalar_types::crypto::asymmetric::p256::scalar::types::Scalar> for nonos_m_crypto_asymmetric_p256_scalar_types::crypto::asymmetric::p256::scalar::types::Scalar}::eq]:
-    Source: 'src/crypto/asymmetric/p256/scalar/../../../../../../../../../src/crypto/asymmetric/p256/scalar/types.rs', lines 19:16-19:25
+    Source: 'src/crypto/asymmetric/p256/scalar/../../../../../../../../../src/crypto/asymmetric/p256/scalar/types.rs', lines 21:16-21:25
     Visibility: public -/
 def crypto.asymmetric.p256.scalar.types.Scalar.Insts.CoreCmpPartialEqScalar.eq
   (self : crypto.asymmetric.p256.scalar.types.Scalar)
@@ -67,7 +67,7 @@ def crypto.asymmetric.p256.scalar.types.Scalar.Insts.CoreCmpPartialEqScalar.eq
   core.array.equality.PartialEqArray.eq core.cmp.PartialEqU64 self other
 
 /-- Trait implementation: [nonos_m_crypto_asymmetric_p256_scalar_types::crypto::asymmetric::p256::scalar::types::{impl core::cmp::PartialEq<nonos_m_crypto_asymmetric_p256_scalar_types::crypto::asymmetric::p256::scalar::types::Scalar> for nonos_m_crypto_asymmetric_p256_scalar_types::crypto::asymmetric::p256::scalar::types::Scalar}]
-    Source: 'src/crypto/asymmetric/p256/scalar/../../../../../../../../../src/crypto/asymmetric/p256/scalar/types.rs', lines 19:16-19:25 -/
+    Source: 'src/crypto/asymmetric/p256/scalar/../../../../../../../../../src/crypto/asymmetric/p256/scalar/types.rs', lines 21:16-21:25 -/
 @[reducible]
 def crypto.asymmetric.p256.scalar.types.Scalar.Insts.CoreCmpPartialEqScalar :
   core.cmp.PartialEq crypto.asymmetric.p256.scalar.types.Scalar
@@ -77,7 +77,7 @@ def crypto.asymmetric.p256.scalar.types.Scalar.Insts.CoreCmpPartialEqScalar :
 }
 
 /-- [nonos_m_crypto_asymmetric_p256_scalar_types::crypto::asymmetric::p256::scalar::types::{impl core::cmp::Eq for nonos_m_crypto_asymmetric_p256_scalar_types::crypto::asymmetric::p256::scalar::types::Scalar}::assert_fields_are_eq]:
-    Source: 'src/crypto/asymmetric/p256/scalar/../../../../../../../../../src/crypto/asymmetric/p256/scalar/types.rs', lines 19:27-19:29
+    Source: 'src/crypto/asymmetric/p256/scalar/../../../../../../../../../src/crypto/asymmetric/p256/scalar/types.rs', lines 21:27-21:29
     Visibility: public -/
 def
   crypto.asymmetric.p256.scalar.types.Scalar.Insts.CoreCmpEq.assert_fields_are_eq
@@ -85,7 +85,7 @@ def
   ok ()
 
 /-- Trait implementation: [nonos_m_crypto_asymmetric_p256_scalar_types::crypto::asymmetric::p256::scalar::types::{impl core::cmp::Eq for nonos_m_crypto_asymmetric_p256_scalar_types::crypto::asymmetric::p256::scalar::types::Scalar}]
-    Source: 'src/crypto/asymmetric/p256/scalar/../../../../../../../../../src/crypto/asymmetric/p256/scalar/types.rs', lines 19:27-19:29 -/
+    Source: 'src/crypto/asymmetric/p256/scalar/../../../../../../../../../src/crypto/asymmetric/p256/scalar/types.rs', lines 21:27-21:29 -/
 @[reducible]
 def crypto.asymmetric.p256.scalar.types.Scalar.Insts.CoreCmpEq : core.cmp.Eq
   crypto.asymmetric.p256.scalar.types.Scalar := {
@@ -96,7 +96,7 @@ def crypto.asymmetric.p256.scalar.types.Scalar.Insts.CoreCmpEq : core.cmp.Eq
 }
 
 /-- [nonos_m_crypto_asymmetric_p256_scalar_types::crypto::asymmetric::p256::scalar::types::{nonos_m_crypto_asymmetric_p256_scalar_types::crypto::asymmetric::p256::scalar::types::Scalar}::ZERO]
-    Source: 'src/crypto/asymmetric/p256/scalar/../../../../../../../../../src/crypto/asymmetric/p256/scalar/types.rs', lines 23:4-23:46
+    Source: 'src/crypto/asymmetric/p256/scalar/../../../../../../../../../src/crypto/asymmetric/p256/scalar/types.rs', lines 25:4-25:46
     Visibility: public -/
 @[global_simps, irreducible]
 def crypto.asymmetric.p256.scalar.types.Scalar.ZERO
@@ -105,7 +105,7 @@ def crypto.asymmetric.p256.scalar.types.Scalar.ZERO
   a
 
 /-- [nonos_m_crypto_asymmetric_p256_scalar_types::crypto::asymmetric::p256::scalar::types::{nonos_m_crypto_asymmetric_p256_scalar_types::crypto::asymmetric::p256::scalar::types::Scalar}::ONE]
-    Source: 'src/crypto/asymmetric/p256/scalar/../../../../../../../../../src/crypto/asymmetric/p256/scalar/types.rs', lines 24:4-24:45
+    Source: 'src/crypto/asymmetric/p256/scalar/../../../../../../../../../src/crypto/asymmetric/p256/scalar/types.rs', lines 26:4-26:45
     Visibility: public -/
 @[global_simps, irreducible]
 def crypto.asymmetric.p256.scalar.types.Scalar.ONE
@@ -113,22 +113,35 @@ def crypto.asymmetric.p256.scalar.types.Scalar.ONE
   Array.make 4#usize [ 1#u64, 0#u64, 0#u64, 0#u64 ]
 
 /-- [nonos_m_crypto_asymmetric_p256_scalar_types::crypto::asymmetric::p256::scalar::types::{nonos_m_crypto_asymmetric_p256_scalar_types::crypto::asymmetric::p256::scalar::types::Scalar}::N]
-    Source: 'src/crypto/asymmetric/p256/scalar/../../../../../../../../../src/crypto/asymmetric/p256/scalar/types.rs', lines 25:4-25:42 -/
+    Source: 'src/crypto/asymmetric/p256/scalar/../../../../../../../../../src/crypto/asymmetric/p256/scalar/types.rs', lines 27:4-27:42 -/
 @[global_simps, irreducible]
 def crypto.asymmetric.p256.scalar.types.Scalar.N : Array Std.U64 4#usize :=
   crypto.asymmetric.p256.constants.P256_N
 
 /-- [nonos_m_crypto_asymmetric_p256_scalar_types::crypto::asymmetric::p256::scalar::types::{impl core::ops::drop::Drop for nonos_m_crypto_asymmetric_p256_scalar_types::crypto::asymmetric::p256::scalar::types::Scalar}::drop]:
-    Source: 'src/crypto/asymmetric/p256/scalar/../../../../../../../../../src/crypto/asymmetric/p256/scalar/types.rs', lines 29:4-38:5
+    Source: 'src/crypto/asymmetric/p256/scalar/../../../../../../../../../src/crypto/asymmetric/p256/scalar/types.rs', lines 31:4-38:5
     Visibility: public -/
 def crypto.asymmetric.p256.scalar.types.Scalar.Insts.CoreOpsDropDrop.drop
   (self : crypto.asymmetric.p256.scalar.types.Scalar) :
   Result crypto.asymmetric.p256.scalar.types.Scalar
   := do
-  sorry
+  let (i, index_mut_back) ← Array.index_mut_usize self 0#usize
+  let i1 ← crypto.util.constant_time.barriers.volatile_write i 0#u64
+  let a := index_mut_back i1
+  let (i2, index_mut_back1) ← Array.index_mut_usize a 1#usize
+  let i3 ← crypto.util.constant_time.barriers.volatile_write i2 0#u64
+  let a1 := index_mut_back1 i3
+  let (i4, index_mut_back2) ← Array.index_mut_usize a1 2#usize
+  let i5 ← crypto.util.constant_time.barriers.volatile_write i4 0#u64
+  let a2 := index_mut_back2 i5
+  let (i6, index_mut_back3) ← Array.index_mut_usize a2 3#usize
+  let i7 ← crypto.util.constant_time.barriers.volatile_write i6 0#u64
+  core.sync.atomic.compiler_fence core.sync.atomic.Ordering.SeqCst
+  let a3 := index_mut_back3 i7
+  ok a3
 
 /-- Trait implementation: [nonos_m_crypto_asymmetric_p256_scalar_types::crypto::asymmetric::p256::scalar::types::{impl core::ops::drop::Drop for nonos_m_crypto_asymmetric_p256_scalar_types::crypto::asymmetric::p256::scalar::types::Scalar}]
-    Source: 'src/crypto/asymmetric/p256/scalar/../../../../../../../../../src/crypto/asymmetric/p256/scalar/types.rs', lines 28:0-39:1 -/
+    Source: 'src/crypto/asymmetric/p256/scalar/../../../../../../../../../src/crypto/asymmetric/p256/scalar/types.rs', lines 30:0-39:1 -/
 @[reducible]
 def crypto.asymmetric.p256.scalar.types.Scalar.Insts.CoreOpsDropDrop :
   core.ops.drop.Drop crypto.asymmetric.p256.scalar.types.Scalar := {

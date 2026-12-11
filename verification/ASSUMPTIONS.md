@@ -17,6 +17,7 @@ have no detector. This file is one list by design, so it is longer than the
 | `stated:fri-soundness` | stated | The FRI proximity bound the STARK soundness figures use holds at these parameters. |
 | `stated:lean-kernel` | stated | Lean kernel and its three standard axioms (propext, Classical.choice, Quot.sound) are sound. |
 | `stated:extraction` | stated | Charon and Aeneas lower MIR faithfully, so an extracted definition is the kernel function. |
+| `stated:volatile` | stated | `volatile_read` and `volatile_write` (src/crypto/util/constant_time/barriers.rs) are untranslated in every module crate and defined in verification/extraction/lean/NonosExtraction/Std/Volatile.lean by their effect on the value: the read returns it, the write leaves it. That the compiler keeps every such access, so that key-dependent state really is overwritten, is a property of the machine code and is trusted. |
 | `stated:debian-musl` | stated | The musl loader and libc the Tier 2 test image carries are the musl of Debian 1.2.4 build, trusted as packaged. |
 | `stated:alpine-busybox` | stated | The busybox guest test images carry is the static build of Alpine, trusted as built by Alpine. |
 | `crate:bitflags` | crate | Third-party code linked into ring 0. |
@@ -341,7 +342,6 @@ have no detector. This file is one list by design, so it is longer than the
 | `lean-axiom:memory.paging.manager.address_space.leaf_release.Leaf.Insts.CoreCmpPartialEqLeaf.ne` | lean-axiom | the Aeneas opaque model of `memory.paging.manager.address_space.leaf_release.Leaf.Insts.CoreCmpPartialEqLeaf.ne`, an axiom of the extracted module ModMemoryPagingManagerAddressSpaceLeafRelease. |
 | `lean-axiom:MutAArray.Insts.CoreIterTraitsCollectIntoIteratorMutATIterMut.into_iter` | lean-axiom | the Aeneas opaque model of `MutAArray.Insts.CoreIterTraitsCollectIntoIteratorMutATIterMut.into_iter`, an axiom of the extracted modules ModCryptoHashBlake3Chunk, ModCryptoHashBlake3Hasher, ModCryptoHashBlake3Output and 3 more. |
 | `lean-axiom:MutASlice.Insts.CoreIterTraitsCollectIntoIteratorMutATIterMut.into_iter` | lean-axiom | the Aeneas opaque model of `MutASlice.Insts.CoreIterTraitsCollectIntoIteratorMutATIterMut.into_iter`, an axiom of the extracted modules ModCryptoHashBlake3Hasher, ModCryptoUtilConstantTimeCopy, ModSecurityTpmFifoRecv and 1 more. |
-| `lean-axiom:MutAVec.Insts.CoreIterTraitsCollectIntoIteratorMutATIterMut.into_iter` | lean-axiom | the Aeneas opaque model of `MutAVec.Insts.CoreIterTraitsCollectIntoIteratorMutATIterMut.into_iter`, an axiom of the extracted module ModCryptoHashSha3Keccak. |
 | `lean-axiom:Pair.Insts.CoreCmpOrd.cmp` | lean-axiom | the Aeneas opaque model of `Pair.Insts.CoreCmpOrd.cmp`, an axiom of the extracted module ModFsBlockfsReclaimRuns. |
 | `lean-axiom:Pair.Insts.CoreCmpOrd.max` | lean-axiom | the Aeneas opaque model of `Pair.Insts.CoreCmpOrd.max`, an axiom of the extracted module ModFsBlockfsReclaimRuns. |
 | `lean-axiom:Pair.Insts.CoreCmpOrd.min` | lean-axiom | the Aeneas opaque model of `Pair.Insts.CoreCmpOrd.min`, an axiom of the extracted module ModFsBlockfsReclaimRuns. |

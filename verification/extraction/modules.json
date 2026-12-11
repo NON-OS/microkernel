@@ -1,5 +1,9 @@
 {
  "note": "Kernel files extracted whole by tools/extraction/module_crate.py; --check rebuilds each and fails on drift.",
+ "opaque": [
+  "crypto::util::constant_time::barriers::volatile_read",
+  "crypto::util::constant_time::barriers::volatile_write"
+ ],
  "modules": [
   "src/arch/aarch64/acpi/le.rs",
   "src/arch/aarch64/acpi/pcct.rs",

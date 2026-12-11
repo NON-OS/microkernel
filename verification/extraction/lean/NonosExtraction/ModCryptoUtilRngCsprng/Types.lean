@@ -16,7 +16,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_crypto_util_rng_csprng
 
 /-- [nonos_m_crypto_util_rng_csprng::crypto::util::rng::csprng::ChaChaRng]
-    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 26:0-37:1
+    Source: 'src/crypto/util/rng/../../../../../../../../src/crypto/util/rng/csprng.rs', lines 25:0-36:1
     Visibility: public -/
 structure crypto.util.rng.csprng.ChaChaRng where
   key : Array Std.U8 32#usize

@@ -42,11 +42,38 @@ def crypto.util.argon2.address.Addresses.new
   let a := Array.repeat 128#usize 0#u64
   ok { input := input6, out := a }
 
+/-- [nonos_m_crypto_util_argon2_fill::crypto::util::argon2::wipe::wipe]: loop body 0:
+    Source: 'src/crypto/util/argon2/../../../../../../../../src/crypto/util/argon2/wipe.rs', lines 24:4-27:5 -/
+@[rust_loop_body]
+def crypto.util.argon2.wipe.wipe_loop.body
+  (words : Slice Std.U64) (i : Std.Usize) :
+  Result (ControlFlow ((Slice Std.U64) × Std.Usize) (Slice Std.U64))
+  := do
+  let i1 := Slice.len words
+  if i < i1
+  then
+    let (i2, index_mut_back) ← Slice.index_mut_usize words i
+    let i3 ← crypto.util.constant_time.barriers.volatile_write i2 0#u64
+    let i4 ← i + 1#usize
+    let s := index_mut_back i3
+    ok (cont (s, i4))
+  else ok (done words)
+
+/-- [nonos_m_crypto_util_argon2_fill::crypto::util::argon2::wipe::wipe]: loop 0:
+    Source: 'src/crypto/util/argon2/../../../../../../../../src/crypto/util/argon2/wipe.rs', lines 24:4-27:5 -/
+@[rust_loop]
+def crypto.util.argon2.wipe.wipe_loop
+  (words : Slice Std.U64) (i : Std.Usize) : Result (Slice Std.U64) := do
+  loop
+    (fun (words1, i1) => crypto.util.argon2.wipe.wipe_loop.body words1 i1)
+    (words, i)
+
 /-- [nonos_m_crypto_util_argon2_fill::crypto::util::argon2::wipe::wipe]:
-    Source: 'src/crypto/util/argon2/../../../../../../../../src/crypto/util/argon2/wipe.rs', lines 20:0-27:1 -/
+    Source: 'src/crypto/util/argon2/../../../../../../../../src/crypto/util/argon2/wipe.rs', lines 22:0-28:1 -/
+@[reducible]
 def crypto.util.argon2.wipe.wipe
   (words : Slice Std.U64) : Result (Slice Std.U64) := do
-  sorry
+  crypto.util.argon2.wipe.wipe_loop words 0#usize
 
 /-- [nonos_m_crypto_util_argon2_fill::crypto::util::argon2::block::compress::{impl core::ops::function::FnMut<(usize,), usize> for nonos_m_crypto_util_argon2_fill::crypto::util::argon2::block::compress::closure#2<'_0>}::call_mut]:
     Source: 'src/crypto/util/argon2/../../../../../../../../src/crypto/util/argon2/block.rs', lines 64:45-64:81 -/

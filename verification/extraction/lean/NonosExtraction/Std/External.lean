@@ -14,6 +14,7 @@ standard axiom closure. Each definition follows the function documented
 behaviour in core, and each carries the specification `step` uses.
 -/
 import Aeneas
+import NonosExtraction.Std.Volatile
 open Aeneas Aeneas.Std Result
 
 namespace NonosExtraction.Std

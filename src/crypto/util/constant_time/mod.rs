@@ -33,7 +33,7 @@ pub use compare::{
 
 pub use copy::{
     ct_conditional_move, ct_conditional_swap, ct_conditional_swap_32, ct_copy, secure_erase,
-    secure_zero,
+    secure_zero, volatile_fill,
 };
 
 pub use lookup::{

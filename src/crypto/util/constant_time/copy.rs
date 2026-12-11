@@ -14,8 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use core::ptr;
-
 use super::{compiler_fence, volatile_write};
 
 #[inline(never)]
@@ -57,34 +55,29 @@ pub fn ct_conditional_swap_32(a: &mut [u8; 32], b: &mut [u8; 32], cond: bool) {
 
 #[inline(never)]
 pub fn secure_zero(data: &mut [u8]) {
-    for byte in data.iter_mut() {
-        // SAFETY: write_volatile ensures the compiler cannot optimize away this
-        // write. The pointer is valid because it comes from a mutable reference.
-        unsafe { ptr::write_volatile(byte, 0) };
-    }
+    volatile_fill(data, 0x00);
     compiler_fence();
 }
 
 #[inline(never)]
 pub fn secure_erase(data: &mut [u8]) {
-    for byte in data.iter_mut() {
-        // SAFETY: write_volatile prevents optimization. Pointer validity guaranteed
-        // by mutable reference from slice iteration.
-        unsafe { ptr::write_volatile(byte, 0x00) };
-    }
+    volatile_fill(data, 0x00);
     compiler_fence();
+    volatile_fill(data, 0xFF);
+    compiler_fence();
+    volatile_fill(data, 0x00);
+    compiler_fence();
+}
 
-    for byte in data.iter_mut() {
-        // SAFETY: Same as above - volatile write to valid mutable reference.
-        unsafe { ptr::write_volatile(byte, 0xFF) };
+/// Every element of `data` set to `val`, one volatile store each, so the
+/// stores are not removed as dead; through the one primitive the extraction
+/// models (`volatile_write`), in an indexed loop it translates.
+pub fn volatile_fill<T: Copy>(data: &mut [T], val: T) {
+    let mut i = 0;
+    while i < data.len() {
+        volatile_write(&mut data[i], val);
+        i += 1;
     }
-    compiler_fence();
-
-    for byte in data.iter_mut() {
-        // SAFETY: Same as above - volatile write to valid mutable reference.
-        unsafe { ptr::write_volatile(byte, 0x00) };
-    }
-    compiler_fence();
 }
 
 #[inline(never)]

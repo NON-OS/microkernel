@@ -16,6 +16,8 @@
 
 use super::super::P256_N;
 
+use crate::crypto::constant_time::volatile_write;
+
 #[derive(Clone, PartialEq, Eq)]
 pub struct Scalar(pub(crate) [u64; 4]);
 
@@ -27,13 +29,11 @@ impl Scalar {
 
 impl Drop for Scalar {
     fn drop(&mut self) {
-        // SAFETY: volatile writes ensure zeroization isn't optimized out
-        unsafe {
-            core::ptr::write_volatile(&mut self.0[0], 0);
-            core::ptr::write_volatile(&mut self.0[1], 0);
-            core::ptr::write_volatile(&mut self.0[2], 0);
-            core::ptr::write_volatile(&mut self.0[3], 0);
-        }
+        // Volatile stores, so the zeroing is not removed as dead.
+        volatile_write(&mut self.0[0], 0);
+        volatile_write(&mut self.0[1], 0);
+        volatile_write(&mut self.0[2], 0);
+        volatile_write(&mut self.0[3], 0);
         core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
     }
 }

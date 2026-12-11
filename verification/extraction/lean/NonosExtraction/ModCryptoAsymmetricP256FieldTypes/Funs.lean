@@ -28,7 +28,7 @@ def crypto.asymmetric.p256.constants.P256_P : Array Std.U64 4#usize :=
     ]
 
 /-- [nonos_m_crypto_asymmetric_p256_field_types::crypto::asymmetric::p256::field::types::{impl core::clone::Clone for nonos_m_crypto_asymmetric_p256_field_types::crypto::asymmetric::p256::field::types::FieldElement}::clone]:
-    Source: 'src/crypto/asymmetric/p256/field/../../../../../../../../../src/crypto/asymmetric/p256/field/types.rs', lines 19:9-19:14
+    Source: 'src/crypto/asymmetric/p256/field/../../../../../../../../../src/crypto/asymmetric/p256/field/types.rs', lines 21:9-21:14
     Visibility: public -/
 def crypto.asymmetric.p256.field.types.FieldElement.Insts.CoreCloneClone.clone
   (self : crypto.asymmetric.p256.field.types.FieldElement) :
@@ -38,7 +38,7 @@ def crypto.asymmetric.p256.field.types.FieldElement.Insts.CoreCloneClone.clone
   ok a
 
 /-- Trait implementation: [nonos_m_crypto_asymmetric_p256_field_types::crypto::asymmetric::p256::field::types::{impl core::clone::Clone for nonos_m_crypto_asymmetric_p256_field_types::crypto::asymmetric::p256::field::types::FieldElement}]
-    Source: 'src/crypto/asymmetric/p256/field/../../../../../../../../../src/crypto/asymmetric/p256/field/types.rs', lines 19:9-19:14 -/
+    Source: 'src/crypto/asymmetric/p256/field/../../../../../../../../../src/crypto/asymmetric/p256/field/types.rs', lines 21:9-21:14 -/
 @[reducible]
 def crypto.asymmetric.p256.field.types.FieldElement.Insts.CoreCloneClone :
   core.clone.Clone crypto.asymmetric.p256.field.types.FieldElement := {
@@ -47,7 +47,7 @@ def crypto.asymmetric.p256.field.types.FieldElement.Insts.CoreCloneClone :
 }
 
 /-- Trait implementation: [nonos_m_crypto_asymmetric_p256_field_types::crypto::asymmetric::p256::field::types::{impl core::marker::StructuralPartialEq for nonos_m_crypto_asymmetric_p256_field_types::crypto::asymmetric::p256::field::types::FieldElement}]
-    Source: 'src/crypto/asymmetric/p256/field/../../../../../../../../../src/crypto/asymmetric/p256/field/types.rs', lines 19:16-19:25 -/
+    Source: 'src/crypto/asymmetric/p256/field/../../../../../../../../../src/crypto/asymmetric/p256/field/types.rs', lines 21:16-21:25 -/
 @[reducible]
 def
   crypto.asymmetric.p256.field.types.FieldElement.Insts.CoreMarkerStructuralPartialEq
@@ -56,7 +56,7 @@ def
 }
 
 /-- [nonos_m_crypto_asymmetric_p256_field_types::crypto::asymmetric::p256::field::types::{impl core::cmp::PartialEq<nonos_m_crypto_asymmetric_p256_field_types::crypto::asymmetric::p256::field::types::FieldElement> for nonos_m_crypto_asymmetric_p256_field_types::crypto::asymmetric::p256::field::types::FieldElement}::eq]:
-    Source: 'src/crypto/asymmetric/p256/field/../../../../../../../../../src/crypto/asymmetric/p256/field/types.rs', lines 19:16-19:25
+    Source: 'src/crypto/asymmetric/p256/field/../../../../../../../../../src/crypto/asymmetric/p256/field/types.rs', lines 21:16-21:25
     Visibility: public -/
 def
   crypto.asymmetric.p256.field.types.FieldElement.Insts.CoreCmpPartialEqFieldElement.eq
@@ -67,7 +67,7 @@ def
   core.array.equality.PartialEqArray.eq core.cmp.PartialEqU64 self other
 
 /-- Trait implementation: [nonos_m_crypto_asymmetric_p256_field_types::crypto::asymmetric::p256::field::types::{impl core::cmp::PartialEq<nonos_m_crypto_asymmetric_p256_field_types::crypto::asymmetric::p256::field::types::FieldElement> for nonos_m_crypto_asymmetric_p256_field_types::crypto::asymmetric::p256::field::types::FieldElement}]
-    Source: 'src/crypto/asymmetric/p256/field/../../../../../../../../../src/crypto/asymmetric/p256/field/types.rs', lines 19:16-19:25 -/
+    Source: 'src/crypto/asymmetric/p256/field/../../../../../../../../../src/crypto/asymmetric/p256/field/types.rs', lines 21:16-21:25 -/
 @[reducible]
 def
   crypto.asymmetric.p256.field.types.FieldElement.Insts.CoreCmpPartialEqFieldElement
@@ -78,7 +78,7 @@ def
 }
 
 /-- [nonos_m_crypto_asymmetric_p256_field_types::crypto::asymmetric::p256::field::types::{impl core::cmp::Eq for nonos_m_crypto_asymmetric_p256_field_types::crypto::asymmetric::p256::field::types::FieldElement}::assert_fields_are_eq]:
-    Source: 'src/crypto/asymmetric/p256/field/../../../../../../../../../src/crypto/asymmetric/p256/field/types.rs', lines 19:27-19:29
+    Source: 'src/crypto/asymmetric/p256/field/../../../../../../../../../src/crypto/asymmetric/p256/field/types.rs', lines 21:27-21:29
     Visibility: public -/
 def
   crypto.asymmetric.p256.field.types.FieldElement.Insts.CoreCmpEq.assert_fields_are_eq
@@ -86,7 +86,7 @@ def
   ok ()
 
 /-- Trait implementation: [nonos_m_crypto_asymmetric_p256_field_types::crypto::asymmetric::p256::field::types::{impl core::cmp::Eq for nonos_m_crypto_asymmetric_p256_field_types::crypto::asymmetric::p256::field::types::FieldElement}]
-    Source: 'src/crypto/asymmetric/p256/field/../../../../../../../../../src/crypto/asymmetric/p256/field/types.rs', lines 19:27-19:29 -/
+    Source: 'src/crypto/asymmetric/p256/field/../../../../../../../../../src/crypto/asymmetric/p256/field/types.rs', lines 21:27-21:29 -/
 @[reducible]
 def crypto.asymmetric.p256.field.types.FieldElement.Insts.CoreCmpEq :
   core.cmp.Eq crypto.asymmetric.p256.field.types.FieldElement := {
@@ -97,16 +97,29 @@ def crypto.asymmetric.p256.field.types.FieldElement.Insts.CoreCmpEq :
 }
 
 /-- [nonos_m_crypto_asymmetric_p256_field_types::crypto::asymmetric::p256::field::types::{impl core::ops::drop::Drop for nonos_m_crypto_asymmetric_p256_field_types::crypto::asymmetric::p256::field::types::FieldElement}::drop]:
-    Source: 'src/crypto/asymmetric/p256/field/../../../../../../../../../src/crypto/asymmetric/p256/field/types.rs', lines 23:4-32:5
+    Source: 'src/crypto/asymmetric/p256/field/../../../../../../../../../src/crypto/asymmetric/p256/field/types.rs', lines 25:4-32:5
     Visibility: public -/
 def crypto.asymmetric.p256.field.types.FieldElement.Insts.CoreOpsDropDrop.drop
   (self : crypto.asymmetric.p256.field.types.FieldElement) :
   Result crypto.asymmetric.p256.field.types.FieldElement
   := do
-  sorry
+  let (i, index_mut_back) ← Array.index_mut_usize self 0#usize
+  let i1 ← crypto.util.constant_time.barriers.volatile_write i 0#u64
+  let a := index_mut_back i1
+  let (i2, index_mut_back1) ← Array.index_mut_usize a 1#usize
+  let i3 ← crypto.util.constant_time.barriers.volatile_write i2 0#u64
+  let a1 := index_mut_back1 i3
+  let (i4, index_mut_back2) ← Array.index_mut_usize a1 2#usize
+  let i5 ← crypto.util.constant_time.barriers.volatile_write i4 0#u64
+  let a2 := index_mut_back2 i5
+  let (i6, index_mut_back3) ← Array.index_mut_usize a2 3#usize
+  let i7 ← crypto.util.constant_time.barriers.volatile_write i6 0#u64
+  core.sync.atomic.compiler_fence core.sync.atomic.Ordering.SeqCst
+  let a3 := index_mut_back3 i7
+  ok a3
 
 /-- Trait implementation: [nonos_m_crypto_asymmetric_p256_field_types::crypto::asymmetric::p256::field::types::{impl core::ops::drop::Drop for nonos_m_crypto_asymmetric_p256_field_types::crypto::asymmetric::p256::field::types::FieldElement}]
-    Source: 'src/crypto/asymmetric/p256/field/../../../../../../../../../src/crypto/asymmetric/p256/field/types.rs', lines 22:0-33:1 -/
+    Source: 'src/crypto/asymmetric/p256/field/../../../../../../../../../src/crypto/asymmetric/p256/field/types.rs', lines 24:0-33:1 -/
 @[reducible]
 def crypto.asymmetric.p256.field.types.FieldElement.Insts.CoreOpsDropDrop :
   core.ops.drop.Drop crypto.asymmetric.p256.field.types.FieldElement := {

@@ -17,7 +17,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_crypto_hash_sha3_keccak
 
 /-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::Keccak]
-    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 65:0-71:1
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 67:0-73:1
     Visibility: public -/
 structure crypto.hash.sha3.keccak.Keccak where
   state : Array Std.U64 25#usize

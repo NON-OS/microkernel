@@ -19,6 +19,48 @@ noncomputable section
 
 namespace nonos_m_crypto_hash_blake3_hasher
 
+/-- [nonos_m_crypto_hash_blake3_hasher::crypto::util::constant_time::copy::volatile_fill]: loop body 0:
+    Source: 'src/crypto/util/../../../../../../../src/crypto/util/constant_time/copy.rs', lines 77:4-80:5
+    Visibility: public -/
+@[rust_loop_body]
+def crypto.util.constant_time.copy.volatile_fill_loop.body
+  {T : Type} (val : T) (data : Slice T) (i : Std.Usize) :
+  Result (ControlFlow ((Slice T) × Std.Usize) (Slice T))
+  := do
+  let i1 := Slice.len data
+  if i < i1
+  then
+    let (t, index_mut_back) ← Slice.index_mut_usize data i
+    let t1 ← crypto.util.constant_time.barriers.volatile_write t val
+    let i2 ← i + 1#usize
+    let s := index_mut_back t1
+    ok (cont (s, i2))
+  else ok (done data)
+
+/-- [nonos_m_crypto_hash_blake3_hasher::crypto::util::constant_time::copy::volatile_fill]: loop 0:
+    Source: 'src/crypto/util/../../../../../../../src/crypto/util/constant_time/copy.rs', lines 77:4-80:5
+    Visibility: public -/
+@[rust_loop]
+def crypto.util.constant_time.copy.volatile_fill_loop
+  {T : Type} (data : Slice T) (val : T) (i : Std.Usize) :
+  Result (Slice T)
+  := do
+  loop
+    (fun (data1, i1) => crypto.util.constant_time.copy.volatile_fill_loop.body
+      val data1 i1)
+    (data, i)
+
+/-- [nonos_m_crypto_hash_blake3_hasher::crypto::util::constant_time::copy::volatile_fill]:
+    Source: 'src/crypto/util/../../../../../../../src/crypto/util/constant_time/copy.rs', lines 75:0-81:1
+    Visibility: public -/
+@[reducible]
+def crypto.util.constant_time.copy.volatile_fill
+  {T : Type} (coremarkerCopyInst : core.marker.Copy T) (data : Slice T)
+  (val : T) :
+  Result (Slice T)
+  := do
+  crypto.util.constant_time.copy.volatile_fill_loop data val 0#usize
+
 /-- [nonos_m_crypto_hash_blake3_hasher::crypto::util::constant_time::barriers::compiler_fence]:
     Source: 'src/crypto/util/../../../../../../../src/crypto/util/constant_time/barriers.rs', lines 23:0-25:1
     Visibility: public -/
@@ -26,20 +68,31 @@ def crypto.util.constant_time.barriers.compiler_fence : Result Unit := do
   core.sync.atomic.compiler_fence core.sync.atomic.Ordering.SeqCst
 
 /-- [nonos_m_crypto_hash_blake3_hasher::crypto::util::constant_time::copy::secure_zero]:
-    Source: 'src/crypto/util/../../../../../../../src/crypto/util/constant_time/copy.rs', lines 59:0-66:1
+    Source: 'src/crypto/util/../../../../../../../src/crypto/util/constant_time/copy.rs', lines 57:0-60:1
     Visibility: public -/
 def crypto.util.constant_time.copy.secure_zero
   (data : Slice Std.U8) : Result (Slice Std.U8) := do
-  sorry
+  let data1 ←
+    crypto.util.constant_time.copy.volatile_fill core.marker.CopyU8 data 0#u8
+  crypto.util.constant_time.barriers.compiler_fence
+  ok data1
 
 /-- [nonos_m_crypto_hash_blake3_hasher::crypto::hash::blake3::chunk::{impl core::ops::drop::Drop for nonos_m_crypto_hash_blake3_hasher::crypto::hash::blake3::chunk::ChunkState}::drop]:
-    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/chunk.rs', lines 97:4-107:5
+    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/chunk.rs', lines 97:4-101:5
     Visibility: public -/
 def crypto.hash.blake3.chunk.ChunkState.Insts.CoreOpsDropDrop.drop
   (self : crypto.hash.blake3.chunk.ChunkState) :
   Result crypto.hash.blake3.chunk.ChunkState
   := do
-  sorry
+  let (s, to_slice_mut_back) ← lift (Array.to_slice_mut self.cv)
+  let s1 ←
+    crypto.util.constant_time.copy.volatile_fill core.marker.CopyU32 s 0#u32
+  let (s2, to_slice_mut_back1) ← lift (Array.to_slice_mut self.block)
+  let s3 ← crypto.util.constant_time.copy.secure_zero s2
+  crypto.util.constant_time.barriers.compiler_fence
+  let a := to_slice_mut_back s1
+  let a1 := to_slice_mut_back1 s3
+  ok { self with cv := a, block := a1 }
 
 /-- [nonos_m_crypto_hash_blake3_hasher::crypto::hash::blake3::chunk::{nonos_m_crypto_hash_blake3_hasher::crypto::hash::blake3::chunk::ChunkState}::new]:
     Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/chunk.rs', lines 32:4-41:5 -/
@@ -520,14 +573,59 @@ def crypto.hash.blake3.constants.DERIVE_KEY_CONTEXT : Result Std.U8 :=
 def crypto.hash.blake3.constants.DERIVE_KEY_MATERIAL : Result Std.U8 :=
   1#u8 <<< 6#i32
 
+/-- [nonos_m_crypto_hash_blake3_hasher::crypto::hash::blake3::hasher::{impl core::ops::drop::Drop for nonos_m_crypto_hash_blake3_hasher::crypto::hash::blake3::hasher::Hasher}::drop]: loop body 0:
+    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/hasher.rs', lines 147:8-150:9
+    Visibility: public -/
+@[rust_loop_body]
+def crypto.hash.blake3.hasher.Hasher.Insts.CoreOpsDropDrop.drop_loop.body
+  (i : Std.Usize) (a : Array (Array Std.U32 8#usize) 54#usize) (j : Std.Usize)
+  :
+  Result (ControlFlow ((Array (Array Std.U32 8#usize) 54#usize) × Std.Usize)
+    (Array (Array Std.U32 8#usize) 54#usize))
+  := do
+  if j < i
+  then
+    let (a1, index_mut_back) ← Array.index_mut_usize a j
+    let (s, to_slice_mut_back) ← lift (Array.to_slice_mut a1)
+    let s1 ←
+      crypto.util.constant_time.copy.volatile_fill core.marker.CopyU32 s 0#u32
+    let j1 ← j + 1#usize
+    let a2 := to_slice_mut_back s1
+    let a3 := index_mut_back a2
+    ok (cont (a3, j1))
+  else ok (done a)
+
+/-- [nonos_m_crypto_hash_blake3_hasher::crypto::hash::blake3::hasher::{impl core::ops::drop::Drop for nonos_m_crypto_hash_blake3_hasher::crypto::hash::blake3::hasher::Hasher}::drop]: loop 0:
+    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/hasher.rs', lines 147:8-150:9
+    Visibility: public -/
+@[rust_loop]
+def crypto.hash.blake3.hasher.Hasher.Insts.CoreOpsDropDrop.drop_loop
+  (a : Array (Array Std.U32 8#usize) 54#usize) (i : Std.Usize) (j : Std.Usize)
+  :
+  Result (Array (Array Std.U32 8#usize) 54#usize)
+  := do
+  loop
+    (fun (a1, j1) =>
+      crypto.hash.blake3.hasher.Hasher.Insts.CoreOpsDropDrop.drop_loop.body i
+      a1 j1)
+    (a, j)
+
 /-- [nonos_m_crypto_hash_blake3_hasher::crypto::hash::blake3::hasher::{impl core::ops::drop::Drop for nonos_m_crypto_hash_blake3_hasher::crypto::hash::blake3::hasher::Hasher}::drop]:
-    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/hasher.rs', lines 139:4-160:5
+    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/hasher.rs', lines 139:4-152:5
     Visibility: public -/
 def crypto.hash.blake3.hasher.Hasher.Insts.CoreOpsDropDrop.drop
   (self : crypto.hash.blake3.hasher.Hasher) :
   Result crypto.hash.blake3.hasher.Hasher
   := do
-  sorry
+  let (s, to_slice_mut_back) ← lift (Array.to_slice_mut self.key_words)
+  let s1 ←
+    crypto.util.constant_time.copy.volatile_fill core.marker.CopyU32 s 0#u32
+  let a := to_slice_mut_back s1
+  let a1 ←
+    crypto.hash.blake3.hasher.Hasher.Insts.CoreOpsDropDrop.drop_loop
+      self.cv_stack self.cv_stack_high 0#usize
+  crypto.util.constant_time.barriers.compiler_fence
+  ok { self with key_words := a, cv_stack := a1 }
 
 /-- [nonos_m_crypto_hash_blake3_hasher::crypto::hash::blake3::hasher::{nonos_m_crypto_hash_blake3_hasher::crypto::hash::blake3::hasher::Hasher}::new_internal]:
     Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/hasher.rs', lines 54:4-63:5 -/
@@ -557,7 +655,7 @@ def crypto.hash.blake3.hasher.Hasher.new
     0#u8
 
 /-- [nonos_m_crypto_hash_blake3_hasher::crypto::hash::blake3::hasher::key_words_from_bytes]: loop body 0:
-    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/hasher.rs', lines 165:4-167:5 -/
+    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/hasher.rs', lines 157:4-159:5 -/
 @[rust_loop_body]
 def crypto.hash.blake3.hasher.key_words_from_bytes_loop.body
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.ChunksExact
@@ -583,7 +681,7 @@ def crypto.hash.blake3.hasher.key_words_from_bytes_loop.body
     ok (cont (iter1, a))
 
 /-- [nonos_m_crypto_hash_blake3_hasher::crypto::hash::blake3::hasher::key_words_from_bytes]: loop 0:
-    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/hasher.rs', lines 165:4-167:5 -/
+    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/hasher.rs', lines 157:4-159:5 -/
 @[rust_loop]
 def crypto.hash.blake3.hasher.key_words_from_bytes_loop
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.ChunksExact
@@ -596,7 +694,7 @@ def crypto.hash.blake3.hasher.key_words_from_bytes_loop
     (iter, words)
 
 /-- [nonos_m_crypto_hash_blake3_hasher::crypto::hash::blake3::hasher::key_words_from_bytes]:
-    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/hasher.rs', lines 163:0-169:1 -/
+    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/hasher.rs', lines 155:0-161:1 -/
 def crypto.hash.blake3.hasher.key_words_from_bytes
   (key : Array Std.U8 32#usize) : Result (Array Std.U32 8#usize) := do
   let words := Array.repeat 8#usize 0#u32
@@ -771,16 +869,28 @@ def crypto.hash.blake3.output.OutputReader.new
     }
 
 /-- [nonos_m_crypto_hash_blake3_hasher::crypto::hash::blake3::output::{impl core::ops::drop::Drop for nonos_m_crypto_hash_blake3_hasher::crypto::hash::blake3::output::OutputReader}::drop]:
-    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/output.rs', lines 80:4-95:5
+    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/output.rs', lines 80:4-85:5
     Visibility: public -/
 def crypto.hash.blake3.output.OutputReader.Insts.CoreOpsDropDrop.drop
   (self : crypto.hash.blake3.output.OutputReader) :
   Result crypto.hash.blake3.output.OutputReader
   := do
-  sorry
+  let (s, to_slice_mut_back) ← lift (Array.to_slice_mut self.cv)
+  let s1 ←
+    crypto.util.constant_time.copy.volatile_fill core.marker.CopyU32 s 0#u32
+  let (s2, to_slice_mut_back1) ← lift (Array.to_slice_mut self.block)
+  let s3 ←
+    crypto.util.constant_time.copy.volatile_fill core.marker.CopyU32 s2 0#u32
+  let (s4, to_slice_mut_back2) ← lift (Array.to_slice_mut self.buffer)
+  let s5 ← crypto.util.constant_time.copy.secure_zero s4
+  crypto.util.constant_time.barriers.compiler_fence
+  let a := to_slice_mut_back s1
+  let a1 := to_slice_mut_back1 s3
+  let a2 := to_slice_mut_back2 s5
+  ok { self with cv := a, block := a1, buffer := a2 }
 
 /-- [nonos_m_crypto_hash_blake3_hasher::crypto::hash::blake3::output::{nonos_m_crypto_hash_blake3_hasher::crypto::hash::blake3::output::Output}::root_output_bytes]:
-    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/output.rs', lines 133:4-136:5 -/
+    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/output.rs', lines 113:4-116:5 -/
 def crypto.hash.blake3.output.Output.root_output_bytes
   (self : crypto.hash.blake3.output.Output) (out : Slice Std.U8) :
   Result (Slice Std.U8)
@@ -792,7 +902,7 @@ def crypto.hash.blake3.output.Output.root_output_bytes
   ok out1
 
 /-- [nonos_m_crypto_hash_blake3_hasher::crypto::hash::blake3::output::{nonos_m_crypto_hash_blake3_hasher::crypto::hash::blake3::output::Output}::root_hash]:
-    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/output.rs', lines 138:4-142:5 -/
+    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/output.rs', lines 118:4-122:5 -/
 def crypto.hash.blake3.output.Output.root_hash
   (self : crypto.hash.blake3.output.Output) :
   Result (Array Std.U8 32#usize)
@@ -803,16 +913,25 @@ def crypto.hash.blake3.output.Output.root_hash
   ok (to_slice_mut_back s1)
 
 /-- [nonos_m_crypto_hash_blake3_hasher::crypto::hash::blake3::output::{impl core::ops::drop::Drop for nonos_m_crypto_hash_blake3_hasher::crypto::hash::blake3::output::Output}::drop]:
-    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/output.rs', lines 109:4-123:5
+    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/output.rs', lines 99:4-103:5
     Visibility: public -/
 def crypto.hash.blake3.output.Output.Insts.CoreOpsDropDrop.drop
   (self : crypto.hash.blake3.output.Output) :
   Result crypto.hash.blake3.output.Output
   := do
-  sorry
+  let (s, to_slice_mut_back) ← lift (Array.to_slice_mut self.cv)
+  let s1 ←
+    crypto.util.constant_time.copy.volatile_fill core.marker.CopyU32 s 0#u32
+  let (s2, to_slice_mut_back1) ← lift (Array.to_slice_mut self.block)
+  let s3 ←
+    crypto.util.constant_time.copy.volatile_fill core.marker.CopyU32 s2 0#u32
+  crypto.util.constant_time.barriers.compiler_fence
+  let a := to_slice_mut_back s1
+  let a1 := to_slice_mut_back1 s3
+  ok { self with cv := a, block := a1 }
 
 /-- [nonos_m_crypto_hash_blake3_hasher::crypto::hash::blake3::output::parent_output]:
-    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/output.rs', lines 145:0-155:1 -/
+    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/output.rs', lines 125:0-135:1 -/
 def crypto.hash.blake3.output.parent_output
   (left_cv : Array Std.U32 8#usize) (right_cv : Array Std.U32 8#usize)
   (key_words : Array Std.U32 8#usize) (flags : Std.U8) :
@@ -846,7 +965,7 @@ def crypto.hash.blake3.output.parent_output
     }
 
 /-- [nonos_m_crypto_hash_blake3_hasher::crypto::hash::blake3::output::{nonos_m_crypto_hash_blake3_hasher::crypto::hash::blake3::output::Output}::chaining_value]:
-    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/output.rs', lines 127:4-131:5 -/
+    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/output.rs', lines 107:4-111:5 -/
 def crypto.hash.blake3.output.Output.chaining_value
   (self : crypto.hash.blake3.output.Output) :
   Result (Array Std.U32 8#usize)
@@ -1100,7 +1219,7 @@ def crypto.hash.blake3.hasher.Hasher.Insts.CoreDefaultDefault :
 }
 
 /-- Trait implementation: [nonos_m_crypto_hash_blake3_hasher::crypto::hash::blake3::hasher::{impl core::ops::drop::Drop for nonos_m_crypto_hash_blake3_hasher::crypto::hash::blake3::hasher::Hasher}]
-    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/hasher.rs', lines 138:0-161:1 -/
+    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/hasher.rs', lines 138:0-153:1 -/
 @[reducible]
 def crypto.hash.blake3.hasher.Hasher.Insts.CoreOpsDropDrop : core.ops.drop.Drop
   crypto.hash.blake3.hasher.Hasher := {

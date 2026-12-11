@@ -25,15 +25,8 @@ namespace nonos_m_crypto_util_constant_time_copy
 def crypto.util.constant_time.barriers.compiler_fence : Result Unit := do
   core.sync.atomic.compiler_fence core.sync.atomic.Ordering.SeqCst
 
-/-- [nonos_m_crypto_util_constant_time_copy::crypto::util::constant_time::barriers::volatile_write]:
-    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/barriers.rs', lines 67:0-70:1
-    Visibility: public -/
-def crypto.util.constant_time.barriers.volatile_write
-  {T : Type} (dst : T) (val : T) : Result T := do
-  sorry
-
 /-- [nonos_m_crypto_util_constant_time_copy::crypto::util::constant_time::copy::ct_conditional_move]: loop body 0:
-    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 27:4-29:5
+    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 25:4-27:5
     Visibility: public -/
 @[rust_loop_body]
 def crypto.util.constant_time.copy.ct_conditional_move_loop.body
@@ -57,7 +50,7 @@ def crypto.util.constant_time.copy.ct_conditional_move_loop.body
     ok (cont (iter1, s))
 
 /-- [nonos_m_crypto_util_constant_time_copy::crypto::util::constant_time::copy::ct_conditional_move]: loop 0:
-    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 27:4-29:5
+    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 25:4-27:5
     Visibility: public -/
 @[rust_loop]
 def crypto.util.constant_time.copy.ct_conditional_move_loop
@@ -72,7 +65,7 @@ def crypto.util.constant_time.copy.ct_conditional_move_loop
     (iter, dst)
 
 /-- [nonos_m_crypto_util_constant_time_copy::crypto::util::constant_time::copy::ct_conditional_move]:
-    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 22:0-31:1
+    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 20:0-29:1
     Visibility: public -/
 def crypto.util.constant_time.copy.ct_conditional_move
   (dst : Slice Std.U8) (src : Slice Std.U8) (cond : Bool) :
@@ -94,7 +87,7 @@ def crypto.util.constant_time.copy.ct_conditional_move
     ok dst1
 
 /-- [nonos_m_crypto_util_constant_time_copy::crypto::util::constant_time::copy::ct_conditional_swap]: loop body 0:
-    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 39:4-43:5
+    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 37:4-41:5
     Visibility: public -/
 @[rust_loop_body]
 def crypto.util.constant_time.copy.ct_conditional_swap_loop.body
@@ -119,7 +112,7 @@ def crypto.util.constant_time.copy.ct_conditional_swap_loop.body
     ok (cont (iter1, s, s1))
 
 /-- [nonos_m_crypto_util_constant_time_copy::crypto::util::constant_time::copy::ct_conditional_swap]: loop 0:
-    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 39:4-43:5
+    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 37:4-41:5
     Visibility: public -/
 @[rust_loop]
 def crypto.util.constant_time.copy.ct_conditional_swap_loop
@@ -134,7 +127,7 @@ def crypto.util.constant_time.copy.ct_conditional_swap_loop
     (iter, a, b)
 
 /-- [nonos_m_crypto_util_constant_time_copy::crypto::util::constant_time::copy::ct_conditional_swap]:
-    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 34:0-45:1
+    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 32:0-43:1
     Visibility: public -/
 def crypto.util.constant_time.copy.ct_conditional_swap
   (a : Slice Std.U8) (b : Slice Std.U8) (cond : Bool) :
@@ -156,7 +149,7 @@ def crypto.util.constant_time.copy.ct_conditional_swap
     ok (a1, b1)
 
 /-- [nonos_m_crypto_util_constant_time_copy::crypto::util::constant_time::copy::ct_conditional_swap_32]: loop body 0:
-    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 50:4-54:5
+    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 48:4-52:5
     Visibility: public -/
 @[rust_loop_body]
 def crypto.util.constant_time.copy.ct_conditional_swap_32_loop.body
@@ -182,7 +175,7 @@ def crypto.util.constant_time.copy.ct_conditional_swap_32_loop.body
     ok (cont (iter1, a1, a2))
 
 /-- [nonos_m_crypto_util_constant_time_copy::crypto::util::constant_time::copy::ct_conditional_swap_32]: loop 0:
-    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 50:4-54:5
+    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 48:4-52:5
     Visibility: public -/
 @[rust_loop]
 def crypto.util.constant_time.copy.ct_conditional_swap_32_loop
@@ -197,7 +190,7 @@ def crypto.util.constant_time.copy.ct_conditional_swap_32_loop
     (iter, a, b)
 
 /-- [nonos_m_crypto_util_constant_time_copy::crypto::util::constant_time::copy::ct_conditional_swap_32]:
-    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 48:0-56:1
+    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 46:0-54:1
     Visibility: public -/
 def crypto.util.constant_time.copy.ct_conditional_swap_32
   (a : Array Std.U8 32#usize) (b : Array Std.U8 32#usize) (cond : Bool) :
@@ -212,22 +205,77 @@ def crypto.util.constant_time.copy.ct_conditional_swap_32
   crypto.util.constant_time.barriers.compiler_fence
   ok (a1, b1)
 
+/-- [nonos_m_crypto_util_constant_time_copy::crypto::util::constant_time::copy::volatile_fill]: loop body 0:
+    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 77:4-80:5
+    Visibility: public -/
+@[rust_loop_body]
+def crypto.util.constant_time.copy.volatile_fill_loop.body
+  {T : Type} (val : T) (data : Slice T) (i : Std.Usize) :
+  Result (ControlFlow ((Slice T) × Std.Usize) (Slice T))
+  := do
+  let i1 := Slice.len data
+  if i < i1
+  then
+    let (t, index_mut_back) ← Slice.index_mut_usize data i
+    let t1 ← crypto.util.constant_time.barriers.volatile_write t val
+    let i2 ← i + 1#usize
+    let s := index_mut_back t1
+    ok (cont (s, i2))
+  else ok (done data)
+
+/-- [nonos_m_crypto_util_constant_time_copy::crypto::util::constant_time::copy::volatile_fill]: loop 0:
+    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 77:4-80:5
+    Visibility: public -/
+@[rust_loop]
+def crypto.util.constant_time.copy.volatile_fill_loop
+  {T : Type} (data : Slice T) (val : T) (i : Std.Usize) :
+  Result (Slice T)
+  := do
+  loop
+    (fun (data1, i1) => crypto.util.constant_time.copy.volatile_fill_loop.body
+      val data1 i1)
+    (data, i)
+
+/-- [nonos_m_crypto_util_constant_time_copy::crypto::util::constant_time::copy::volatile_fill]:
+    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 75:0-81:1
+    Visibility: public -/
+@[reducible]
+def crypto.util.constant_time.copy.volatile_fill
+  {T : Type} (coremarkerCopyInst : core.marker.Copy T) (data : Slice T)
+  (val : T) :
+  Result (Slice T)
+  := do
+  crypto.util.constant_time.copy.volatile_fill_loop data val 0#usize
+
 /-- [nonos_m_crypto_util_constant_time_copy::crypto::util::constant_time::copy::secure_zero]:
-    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 59:0-66:1
+    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 57:0-60:1
     Visibility: public -/
 def crypto.util.constant_time.copy.secure_zero
   (data : Slice Std.U8) : Result (Slice Std.U8) := do
-  sorry
+  let data1 ←
+    crypto.util.constant_time.copy.volatile_fill core.marker.CopyU8 data 0#u8
+  crypto.util.constant_time.barriers.compiler_fence
+  ok data1
 
 /-- [nonos_m_crypto_util_constant_time_copy::crypto::util::constant_time::copy::secure_erase]:
-    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 69:0-88:1
+    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 63:0-70:1
     Visibility: public -/
 def crypto.util.constant_time.copy.secure_erase
   (data : Slice Std.U8) : Result (Slice Std.U8) := do
-  sorry
+  let data1 ←
+    crypto.util.constant_time.copy.volatile_fill core.marker.CopyU8 data 0#u8
+  crypto.util.constant_time.barriers.compiler_fence
+  let data2 ←
+    crypto.util.constant_time.copy.volatile_fill core.marker.CopyU8 data1
+      255#u8
+  crypto.util.constant_time.barriers.compiler_fence
+  let data3 ←
+    crypto.util.constant_time.copy.volatile_fill core.marker.CopyU8 data2 0#u8
+  crypto.util.constant_time.barriers.compiler_fence
+  ok data3
 
 /-- [nonos_m_crypto_util_constant_time_copy::crypto::util::constant_time::copy::ct_copy]: loop body 0:
-    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 94:4-97:5
+    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 87:4-90:5
     Visibility: public -/
 @[rust_loop_body]
 def crypto.util.constant_time.copy.ct_copy_loop.body
@@ -247,7 +295,7 @@ def crypto.util.constant_time.copy.ct_copy_loop.body
                                back im1))
 
 /-- [nonos_m_crypto_util_constant_time_copy::crypto::util::constant_time::copy::ct_copy]: loop 0:
-    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 94:4-97:5
+    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 87:4-90:5
     Visibility: public -/
 @[rust_loop]
 def crypto.util.constant_time.copy.ct_copy_loop
@@ -261,7 +309,7 @@ def crypto.util.constant_time.copy.ct_copy_loop
     (iter, back)
 
 /-- [nonos_m_crypto_util_constant_time_copy::crypto::util::constant_time::copy::ct_copy]:
-    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 91:0-99:1
+    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/copy.rs', lines 84:0-92:1
     Visibility: public -/
 def crypto.util.constant_time.copy.ct_copy
   (dst : Slice Std.U8) (src : Slice Std.U8) : Result (Slice Std.U8) := do

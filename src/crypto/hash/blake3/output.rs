@@ -16,7 +16,7 @@
 
 use super::compress::{compress, first_8_words};
 use super::{BLOCK_LEN, OUT_LEN, PARENT, ROOT};
-use crate::crypto::constant_time::{compiler_fence, secure_zero};
+use crate::crypto::constant_time::{compiler_fence, secure_zero, volatile_fill};
 
 pub struct OutputReader {
     cv: [u32; 8],
@@ -78,18 +78,8 @@ impl OutputReader {
 
 impl Drop for OutputReader {
     fn drop(&mut self) {
-        // SAFETY: Using volatile writes to prevent the compiler from optimizing
-        // away the zeroing of sensitive cryptographic state.
-        for w in &mut self.cv {
-            unsafe {
-                core::ptr::write_volatile(w, 0);
-            }
-        }
-        for w in &mut self.block {
-            unsafe {
-                core::ptr::write_volatile(w, 0);
-            }
-        }
+        volatile_fill(&mut self.cv, 0);
+        volatile_fill(&mut self.block, 0);
         secure_zero(&mut self.buffer);
         compiler_fence();
     }
@@ -107,18 +97,8 @@ pub(crate) struct Output {
 
 impl Drop for Output {
     fn drop(&mut self) {
-        // SAFETY: Using volatile writes to prevent the compiler from optimizing
-        // away the zeroing of sensitive cryptographic state.
-        for w in &mut self.cv {
-            unsafe {
-                core::ptr::write_volatile(w, 0);
-            }
-        }
-        for w in &mut self.block {
-            unsafe {
-                core::ptr::write_volatile(w, 0);
-            }
-        }
+        volatile_fill(&mut self.cv, 0);
+        volatile_fill(&mut self.block, 0);
         compiler_fence();
     }
 }

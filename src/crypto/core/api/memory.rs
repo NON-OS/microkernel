@@ -14,9 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use crate::crypto::constant_time::volatile_write;
+
 pub fn secure_zero(data: &mut [u8]) {
-    for byte in data.iter_mut() {
-        // SAFETY: Volatile write prevents optimizer from removing zeroing.
-        unsafe { core::ptr::write_volatile(byte, 0) };
+    // Volatile stores, so the zeroing is not removed as dead.
+    let mut i = 0;
+    while i < data.len() {
+        volatile_write(&mut data[i], 0);
+        i += 1;
     }
 }

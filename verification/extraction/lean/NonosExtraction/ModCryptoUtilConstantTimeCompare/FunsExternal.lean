@@ -24,10 +24,3 @@ open nonos_m_crypto_util_constant_time_compare
     Visibility: public -/
 @[rust_fun "core::num::{u64}::wrapping_neg"]
 axiom core.num.U64.wrapping_neg : Std.U64 → Result Std.U64
-
-/-- [core::ptr::read_volatile]:
-    Source: '/rustc/library/core/src/ptr/mod.rs', lines 2111:0-2111:50
-    Name pattern: [core::ptr::read_volatile]
-    Visibility: public -/
-@[rust_fun "core::ptr::read_volatile"]
-axiom core.ptr.read_volatile {T : Type} : ConstRawPtr T → Result T

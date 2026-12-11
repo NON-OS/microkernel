@@ -18,13 +18,6 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_crypto_util_constant_time_copy
 
-/-- [core::ptr::write_volatile]:
-    Source: '/rustc/library/core/src/ptr/mod.rs', lines 2213:0-2213:52
-    Name pattern: [core::ptr::write_volatile]
-    Visibility: public -/
-@[rust_fun "core::ptr::write_volatile"]
-axiom core.ptr.write_volatile {T : Type} : MutRawPtr T → T → Result Unit
-
 /-- [core::slice::iter::{impl core::iter::traits::collect::IntoIterator<&'a mut T, core::slice::iter::IterMut<'a, T>> for &'a mut [T]}::into_iter]:
     Source: '/rustc/library/core/src/slice/iter.rs', lines 33:4-33:40
     Name pattern: [core::slice::iter::{core::iter::traits::collect::IntoIterator<&'a mut [@T], &'a mut @T, core::slice::iter::IterMut<'a, @T>>}::into_iter]

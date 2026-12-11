@@ -25,15 +25,6 @@ namespace nonos_m_crypto_util_constant_time_compare
 def crypto.util.constant_time.barriers.compiler_fence : Result Unit := do
   core.sync.atomic.compiler_fence core.sync.atomic.Ordering.SeqCst
 
-/-- [nonos_m_crypto_util_constant_time_compare::crypto::util::constant_time::barriers::volatile_read]:
-    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/barriers.rs', lines 61:0-64:1
-    Visibility: public -/
-def crypto.util.constant_time.barriers.volatile_read
-  {T : Type} (coremarkerCopyInst : core.marker.Copy T) (val : T) :
-  Result T
-  := do
-  sorry
-
 /-- [nonos_m_crypto_util_constant_time_compare::crypto::util::constant_time::compare::ct_eq]: loop body 0:
     Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/compare.rs', lines 23:8-27:9
     Visibility: public -/

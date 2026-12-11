@@ -466,6 +466,48 @@ def crypto.hash.blake3.chunk.ChunkState.output
       flags := i3
     }
 
+/-- [nonos_m_crypto_hash_blake3_chunk::crypto::util::constant_time::copy::volatile_fill]: loop body 0:
+    Source: 'src/crypto/util/../../../../../../../src/crypto/util/constant_time/copy.rs', lines 77:4-80:5
+    Visibility: public -/
+@[rust_loop_body]
+def crypto.util.constant_time.copy.volatile_fill_loop.body
+  {T : Type} (val : T) (data : Slice T) (i : Std.Usize) :
+  Result (ControlFlow ((Slice T) × Std.Usize) (Slice T))
+  := do
+  let i1 := Slice.len data
+  if i < i1
+  then
+    let (t, index_mut_back) ← Slice.index_mut_usize data i
+    let t1 ← crypto.util.constant_time.barriers.volatile_write t val
+    let i2 ← i + 1#usize
+    let s := index_mut_back t1
+    ok (cont (s, i2))
+  else ok (done data)
+
+/-- [nonos_m_crypto_hash_blake3_chunk::crypto::util::constant_time::copy::volatile_fill]: loop 0:
+    Source: 'src/crypto/util/../../../../../../../src/crypto/util/constant_time/copy.rs', lines 77:4-80:5
+    Visibility: public -/
+@[rust_loop]
+def crypto.util.constant_time.copy.volatile_fill_loop
+  {T : Type} (data : Slice T) (val : T) (i : Std.Usize) :
+  Result (Slice T)
+  := do
+  loop
+    (fun (data1, i1) => crypto.util.constant_time.copy.volatile_fill_loop.body
+      val data1 i1)
+    (data, i)
+
+/-- [nonos_m_crypto_hash_blake3_chunk::crypto::util::constant_time::copy::volatile_fill]:
+    Source: 'src/crypto/util/../../../../../../../src/crypto/util/constant_time/copy.rs', lines 75:0-81:1
+    Visibility: public -/
+@[reducible]
+def crypto.util.constant_time.copy.volatile_fill
+  {T : Type} (coremarkerCopyInst : core.marker.Copy T) (data : Slice T)
+  (val : T) :
+  Result (Slice T)
+  := do
+  crypto.util.constant_time.copy.volatile_fill_loop data val 0#usize
+
 /-- [nonos_m_crypto_hash_blake3_chunk::crypto::util::constant_time::barriers::compiler_fence]:
     Source: 'src/crypto/util/../../../../../../../src/crypto/util/constant_time/barriers.rs', lines 23:0-25:1
     Visibility: public -/
@@ -473,23 +515,34 @@ def crypto.util.constant_time.barriers.compiler_fence : Result Unit := do
   core.sync.atomic.compiler_fence core.sync.atomic.Ordering.SeqCst
 
 /-- [nonos_m_crypto_hash_blake3_chunk::crypto::util::constant_time::copy::secure_zero]:
-    Source: 'src/crypto/util/../../../../../../../src/crypto/util/constant_time/copy.rs', lines 59:0-66:1
+    Source: 'src/crypto/util/../../../../../../../src/crypto/util/constant_time/copy.rs', lines 57:0-60:1
     Visibility: public -/
 def crypto.util.constant_time.copy.secure_zero
   (data : Slice Std.U8) : Result (Slice Std.U8) := do
-  sorry
+  let data1 ←
+    crypto.util.constant_time.copy.volatile_fill core.marker.CopyU8 data 0#u8
+  crypto.util.constant_time.barriers.compiler_fence
+  ok data1
 
 /-- [nonos_m_crypto_hash_blake3_chunk::crypto::hash::blake3::chunk::{impl core::ops::drop::Drop for nonos_m_crypto_hash_blake3_chunk::crypto::hash::blake3::chunk::ChunkState}::drop]:
-    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/chunk.rs', lines 97:4-107:5
+    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/chunk.rs', lines 97:4-101:5
     Visibility: public -/
 def crypto.hash.blake3.chunk.ChunkState.Insts.CoreOpsDropDrop.drop
   (self : crypto.hash.blake3.chunk.ChunkState) :
   Result crypto.hash.blake3.chunk.ChunkState
   := do
-  sorry
+  let (s, to_slice_mut_back) ← lift (Array.to_slice_mut self.cv)
+  let s1 ←
+    crypto.util.constant_time.copy.volatile_fill core.marker.CopyU32 s 0#u32
+  let (s2, to_slice_mut_back1) ← lift (Array.to_slice_mut self.block)
+  let s3 ← crypto.util.constant_time.copy.secure_zero s2
+  crypto.util.constant_time.barriers.compiler_fence
+  let a := to_slice_mut_back s1
+  let a1 := to_slice_mut_back1 s3
+  ok { self with cv := a, block := a1 }
 
 /-- Trait implementation: [nonos_m_crypto_hash_blake3_chunk::crypto::hash::blake3::chunk::{impl core::ops::drop::Drop for nonos_m_crypto_hash_blake3_chunk::crypto::hash::blake3::chunk::ChunkState}]
-    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/chunk.rs', lines 96:0-108:1 -/
+    Source: 'src/crypto/hash/blake3/../../../../../../../../src/crypto/hash/blake3/chunk.rs', lines 96:0-102:1 -/
 @[reducible]
 def crypto.hash.blake3.chunk.ChunkState.Insts.CoreOpsDropDrop :
   core.ops.drop.Drop crypto.hash.blake3.chunk.ChunkState := {

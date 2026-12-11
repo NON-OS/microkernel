@@ -19,6 +19,48 @@ noncomputable section
 
 namespace nonos_m_crypto_hash_unified_hmac
 
+/-- [nonos_m_crypto_hash_unified_hmac::crypto::util::constant_time::copy::volatile_fill]: loop body 0:
+    Source: 'src/crypto/util/../../../../../../../src/crypto/util/constant_time/copy.rs', lines 77:4-80:5
+    Visibility: public -/
+@[rust_loop_body]
+def crypto.util.constant_time.copy.volatile_fill_loop.body
+  {T : Type} (val : T) (data : Slice T) (i : Std.Usize) :
+  Result (ControlFlow ((Slice T) × Std.Usize) (Slice T))
+  := do
+  let i1 := Slice.len data
+  if i < i1
+  then
+    let (t, index_mut_back) ← Slice.index_mut_usize data i
+    let t1 ← crypto.util.constant_time.barriers.volatile_write t val
+    let i2 ← i + 1#usize
+    let s := index_mut_back t1
+    ok (cont (s, i2))
+  else ok (done data)
+
+/-- [nonos_m_crypto_hash_unified_hmac::crypto::util::constant_time::copy::volatile_fill]: loop 0:
+    Source: 'src/crypto/util/../../../../../../../src/crypto/util/constant_time/copy.rs', lines 77:4-80:5
+    Visibility: public -/
+@[rust_loop]
+def crypto.util.constant_time.copy.volatile_fill_loop
+  {T : Type} (data : Slice T) (val : T) (i : Std.Usize) :
+  Result (Slice T)
+  := do
+  loop
+    (fun (data1, i1) => crypto.util.constant_time.copy.volatile_fill_loop.body
+      val data1 i1)
+    (data, i)
+
+/-- [nonos_m_crypto_hash_unified_hmac::crypto::util::constant_time::copy::volatile_fill]:
+    Source: 'src/crypto/util/../../../../../../../src/crypto/util/constant_time/copy.rs', lines 75:0-81:1
+    Visibility: public -/
+@[reducible]
+def crypto.util.constant_time.copy.volatile_fill
+  {T : Type} (coremarkerCopyInst : core.marker.Copy T) (data : Slice T)
+  (val : T) :
+  Result (Slice T)
+  := do
+  crypto.util.constant_time.copy.volatile_fill_loop data val 0#usize
+
 /-- [nonos_m_crypto_hash_unified_hmac::crypto::util::constant_time::barriers::compiler_fence]:
     Source: 'src/crypto/util/../../../../../../../src/crypto/util/constant_time/barriers.rs', lines 23:0-25:1
     Visibility: public -/
@@ -26,11 +68,14 @@ def crypto.util.constant_time.barriers.compiler_fence : Result Unit := do
   core.sync.atomic.compiler_fence core.sync.atomic.Ordering.SeqCst
 
 /-- [nonos_m_crypto_hash_unified_hmac::crypto::util::constant_time::copy::secure_zero]:
-    Source: 'src/crypto/util/../../../../../../../src/crypto/util/constant_time/copy.rs', lines 59:0-66:1
+    Source: 'src/crypto/util/../../../../../../../src/crypto/util/constant_time/copy.rs', lines 57:0-60:1
     Visibility: public -/
 def crypto.util.constant_time.copy.secure_zero
   (data : Slice Std.U8) : Result (Slice Std.U8) := do
-  sorry
+  let data1 ←
+    crypto.util.constant_time.copy.volatile_fill core.marker.CopyU8 data 0#u8
+  crypto.util.constant_time.barriers.compiler_fence
+  ok data1
 
 /-- [nonos_m_crypto_hash_unified_hmac::crypto::hash::unified::sha256::sha256::K]
     Source: 'src/crypto/hash/../../../../../../../src/crypto/hash/unified/sha256.rs', lines 37:4-48:6 -/
@@ -483,15 +528,6 @@ def crypto.hash.unified.hmac.hmac_sha256
   let (s7, _) ← lift (Array.to_slice_mut opad1)
   let _ ← crypto.util.constant_time.copy.secure_zero s7
   ok result
-
-/-- [nonos_m_crypto_hash_unified_hmac::crypto::util::constant_time::barriers::volatile_read]:
-    Source: 'src/crypto/util/../../../../../../../src/crypto/util/constant_time/barriers.rs', lines 61:0-64:1
-    Visibility: public -/
-def crypto.util.constant_time.barriers.volatile_read
-  {T : Type} (coremarkerCopyInst : core.marker.Copy T) (val : T) :
-  Result T
-  := do
-  sorry
 
 /-- [nonos_m_crypto_hash_unified_hmac::crypto::util::constant_time::compare::ct_eq]: loop body 0:
     Source: 'src/crypto/util/../../../../../../../src/crypto/util/constant_time/compare.rs', lines 23:8-27:9

@@ -18,16 +18,3 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_crypto_hash_unified_hmac
 
-/-- [core::ptr::read_volatile]:
-    Source: '/rustc/library/core/src/ptr/mod.rs', lines 2111:0-2111:50
-    Name pattern: [core::ptr::read_volatile]
-    Visibility: public -/
-@[rust_fun "core::ptr::read_volatile"]
-axiom core.ptr.read_volatile {T : Type} : ConstRawPtr T → Result T
-
-/-- [core::ptr::write_volatile]:
-    Source: '/rustc/library/core/src/ptr/mod.rs', lines 2213:0-2213:52
-    Name pattern: [core::ptr::write_volatile]
-    Visibility: public -/
-@[rust_fun "core::ptr::write_volatile"]
-axiom core.ptr.write_volatile {T : Type} : MutRawPtr T → T → Result Unit

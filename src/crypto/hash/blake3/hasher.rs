@@ -19,7 +19,7 @@ use super::output::{parent_output, Output, OutputReader};
 use super::{
     CHUNK_LEN, DERIVE_KEY_CONTEXT, DERIVE_KEY_MATERIAL, IV, KEYED_HASH, KEY_LEN, MAX_DEPTH, OUT_LEN,
 };
-use crate::crypto::constant_time::compiler_fence;
+use crate::crypto::constant_time::{compiler_fence, volatile_fill};
 
 pub struct Hasher {
     key_words: [u32; 8],
@@ -137,24 +137,16 @@ impl Default for Hasher {
 
 impl Drop for Hasher {
     fn drop(&mut self) {
-        // SAFETY: Using volatile writes to prevent the compiler from optimizing
-        // away the zeroing of sensitive cryptographic key material.
-        for w in &mut self.key_words {
-            unsafe {
-                core::ptr::write_volatile(w, 0);
-            }
-        }
+        volatile_fill(&mut self.key_words, 0);
         /*
          * Entries above the high-water mark were never written and still
          * hold the zeros they were built with; clearing all 54 on every
          * drop cost more than hashing a short message.
          */
-        for cv in &mut self.cv_stack[..self.cv_stack_high] {
-            for w in cv {
-                unsafe {
-                    core::ptr::write_volatile(w, 0);
-                }
-            }
+        let mut j = 0;
+        while j < self.cv_stack_high {
+            volatile_fill(&mut self.cv_stack[j], 0);
+            j += 1;
         }
         compiler_fence();
     }

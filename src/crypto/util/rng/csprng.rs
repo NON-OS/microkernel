@@ -16,8 +16,7 @@
 
 //! ChaCha20-based cryptographically secure pseudo-random number generator.
 
-use crate::crypto::util::constant_time::{compiler_fence, memory_fence};
-use core::ptr;
+use crate::crypto::constant_time::{compiler_fence, memory_fence, volatile_fill, volatile_write};
 
 /// ChaCha20-based CSPRNG.
 ///
@@ -175,9 +174,7 @@ impl ChaChaRng {
     /// providing forward secrecy.
     pub fn reseed(&mut self, seed: [u8; 32]) {
         // Securely erase output buffer
-        for b in &mut self.output {
-            unsafe { ptr::write_volatile(b, 0) };
-        }
+        volatile_fill(&mut self.output, 0);
         compiler_fence();
         memory_fence();
 
@@ -199,17 +196,11 @@ impl ChaChaRng {
 impl Drop for ChaChaRng {
     fn drop(&mut self) {
         // Securely erase all sensitive state using volatile writes
-        for b in &mut self.key {
-            unsafe { ptr::write_volatile(b, 0) };
-        }
-        for w in &mut self.state {
-            unsafe { ptr::write_volatile(w, 0) };
-        }
-        for b in &mut self.output {
-            unsafe { ptr::write_volatile(b, 0) };
-        }
-        unsafe { ptr::write_volatile(&mut self.index, 0) };
-        unsafe { ptr::write_volatile(&mut self.blocks_generated, 0) };
+        volatile_fill(&mut self.key, 0);
+        volatile_fill(&mut self.state, 0);
+        volatile_fill(&mut self.output, 0);
+        volatile_write(&mut self.index, 0);
+        volatile_write(&mut self.blocks_generated, 0);
 
         // Memory barriers to ensure erasure is complete and visible
         compiler_fence();

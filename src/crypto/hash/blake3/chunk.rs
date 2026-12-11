@@ -17,7 +17,7 @@
 use super::compress::{compress, first_8_words, words_from_le_bytes};
 use super::output::Output;
 use super::{BLOCK_LEN, CHUNK_END, CHUNK_START};
-use crate::crypto::constant_time::{compiler_fence, secure_zero};
+use crate::crypto::constant_time::{compiler_fence, secure_zero, volatile_fill};
 
 pub(crate) struct ChunkState {
     cv: [u32; 8],
@@ -95,13 +95,7 @@ impl ChunkState {
 
 impl Drop for ChunkState {
     fn drop(&mut self) {
-        // SAFETY: Using volatile writes to prevent the compiler from optimizing
-        // away the zeroing of sensitive cryptographic state.
-        for w in &mut self.cv {
-            unsafe {
-                core::ptr::write_volatile(w, 0);
-            }
-        }
+        volatile_fill(&mut self.cv, 0);
         secure_zero(&mut self.block);
         compiler_fence();
     }

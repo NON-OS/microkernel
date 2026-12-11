@@ -31,22 +31,6 @@ def crypto.util.constant_time.barriers.compiler_fence : Result Unit := do
 def crypto.util.constant_time.barriers.memory_fence : Result Unit := do
   core.sync.atomic.fence core.sync.atomic.Ordering.SeqCst
 
-/-- [nonos_m_crypto_util_constant_time_barriers::crypto::util::constant_time::barriers::volatile_read]:
-    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/barriers.rs', lines 61:0-64:1
-    Visibility: public -/
-def crypto.util.constant_time.barriers.volatile_read
-  {T : Type} (coremarkerCopyInst : core.marker.Copy T) (val : T) :
-  Result T
-  := do
-  sorry
-
-/-- [nonos_m_crypto_util_constant_time_barriers::crypto::util::constant_time::barriers::volatile_write]:
-    Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/barriers.rs', lines 67:0-70:1
-    Visibility: public -/
-def crypto.util.constant_time.barriers.volatile_write
-  {T : Type} (dst : T) (val : T) : Result T := do
-  sorry
-
 /-- [nonos_m_crypto_util_constant_time_barriers::crypto::util::constant_time::barriers::black_box]:
     Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/barriers.rs', lines 73:0-77:1
     Visibility: public -/

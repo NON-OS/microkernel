@@ -18,13 +18,6 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_crypto_util_argon2_memory
 
-/-- [core::ptr::write_volatile]:
-    Source: '/rustc/library/core/src/ptr/mod.rs', lines 2213:0-2213:52
-    Name pattern: [core::ptr::write_volatile]
-    Visibility: public -/
-@[rust_fun "core::ptr::write_volatile"]
-axiom core.ptr.write_volatile {T : Type} : MutRawPtr T → T → Result Unit
-
 /-- [alloc::vec::{alloc::vec::Vec<T>}::try_reserve_exact]:
     Source: '/rustc/library/alloc/src/vec/mod.rs', lines 1580:4-1580:89
     Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::try_reserve_exact]
@@ -34,4 +27,3 @@ axiom alloc.vec.Vec.try_reserve_exact
   {T : Type} (A : Type) :
   alloc.vec.Vec T → Std.Usize → Result ((core.result.Result Unit
     alloc.collections.TryReserveError) × (alloc.vec.Vec T))
-

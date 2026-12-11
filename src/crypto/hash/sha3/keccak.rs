@@ -17,6 +17,8 @@
 extern crate alloc;
 use alloc::vec::Vec;
 
+use crate::crypto::constant_time::volatile_fill;
+
 use super::constants::{PI_LANE, RHO_OFFSETS, ROUND_CONSTANTS};
 
 pub(crate) fn keccak_f(state: &mut [u64; 25]) {
@@ -143,14 +145,8 @@ impl Keccak {
 
 impl Drop for Keccak {
     fn drop(&mut self) {
-        for lane in &mut self.state {
-            // SAFETY: volatile write ensures zeroization isn't optimized out
-            unsafe { core::ptr::write_volatile(lane, 0) };
-        }
-        for byte in &mut self.buffer {
-            // SAFETY: volatile write ensures zeroization isn't optimized out
-            unsafe { core::ptr::write_volatile(byte, 0) };
-        }
+        volatile_fill(&mut self.state, 0);
+        volatile_fill(&mut self.buffer, 0);
         core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
     }
 }
