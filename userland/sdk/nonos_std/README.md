@@ -11,10 +11,10 @@ and `core` modules and adds `collections` (on `hashbrown`), `env`, `fs`, `io`,
   for each connection (`src/net/way.rs`). On Direct a stream is a direct
   `net.sockets` socket and a name is looked up with `net.dns`. On Nym it is a
   mixnet socket on `net.sockets`, which takes an address only and refuses a
-  name. On Anyone it is one stream through `net.anon` at a time per app. A
+  name. On Tor it is one stream through `net.anon` at a time per app. A
   chosen network that is not running gives an error, not another network. Name
   lookups, UDP and listening sockets are refused unless Direct is chosen.
 
 The only user is `userland/capsule_gui_proof`, which has no `Capsule.mk`. This
 is a different library from `toolchain/nonos-std`, which patches real `std`.
-See [the libc and std page](../../../docs/handbook/userland/libc-and-std.md).
+See [the libc and std page](../../../docs/userland/libc.md).

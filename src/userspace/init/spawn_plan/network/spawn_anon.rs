@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Spawning the Anyone onion transport, after nym and before the SOCKS front end.
+//! Spawning the Tor onion transport, after nym and before the SOCKS front end.
 
 #[cfg(feature = "nonos-capsule-net-anon")]
 pub(super) fn spawn_anon() {

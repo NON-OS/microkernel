@@ -58,7 +58,7 @@ impl MmapVa {
     /// could then be handed a range another thread was fixed-mapping, after
     /// that thread check and before its map, and both mapped it.
     pub fn reserve_at(&mut self, base: u64, pages: u64) -> bool {
-        if pages == 0 || base % PAGE_SIZE != 0 {
+        if pages == 0 || !base.is_multiple_of(PAGE_SIZE) {
             return false;
         }
         let Some(end) = pages.checked_mul(PAGE_SIZE).and_then(|b| base.checked_add(b)) else {

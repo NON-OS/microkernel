@@ -17,7 +17,7 @@
 //! The route the user chose, held in net.core and not left to the client
 //! library (ledger H-17): off the Direct route a TCP connect or a UDP send
 //! to an address the caller names is the anonymity transports' alone, so an
-//! app holding Network cannot reach the clearnet around Nym or Anyone.
+//! app holding Network cannot reach the clearnet around Nym or Tor.
 
 use super::listeners::gate::{connect_allowed, connect_allowed_to};
 use nonos_policy_proto::route;

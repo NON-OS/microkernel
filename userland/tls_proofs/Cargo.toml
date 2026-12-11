@@ -3,8 +3,9 @@
 #
 # Host-runnable proofs for the TLS client. Builds for the host so `cargo test`
 # runs the real nonos_tls source (included via #[path]) against bytes captured
-# from a live Anyone relay, the RFC 8448 handshake trace, and the certificate
-# chain a re-signing gateway served. The crate had no tests of any kind before
+# from a live relay of the Anyone network (which net.anon joined before Tor),
+# the RFC 8448 handshake trace, and the certificate chain a re-signing gateway
+# served. The crate had no tests of any kind before
 # this, and five capsules depend on it.
 #
 # nonos_libc is a host stand-in that answers every crypto call with the crypto

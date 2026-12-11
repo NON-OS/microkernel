@@ -54,7 +54,7 @@ impl MmapVa {
         let Some(end) = pages.checked_mul(PAGE_SIZE).and_then(|b| base.checked_add(b)) else {
             return false;
         };
-        if base % PAGE_SIZE != 0 {
+        if !base.is_multiple_of(PAGE_SIZE) {
             return false;
         }
         let hit: Vec<usize> = (0..self.allocated.len())

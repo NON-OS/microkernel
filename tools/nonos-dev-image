@@ -384,7 +384,7 @@ def to_relay(text):
 
 def go_relay():
     """The copy's guest fetches the package mirror's content from the host's
-    relay: a mirror on the internet is reached only over Anyone, which a
+    relay: a mirror on the internet is reached only over Tor, which a
     development guest under QEMU may have no way to. The copy only."""
     toml = TREE / "nonos.toml"
     was = toml.read_text()

@@ -1,6 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 #![cfg(test)]
-//! The route pills of the History page: All, Mixnet, Anyone, and Direct, which
+//! The route pills of the History page: All, Mixnet, Tor, and Direct, which
 //! holds the SOCKS proxy as it rides the direct network.
 
 use crate::browser::shell::route::Route;
