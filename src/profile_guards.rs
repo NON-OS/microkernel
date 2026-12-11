@@ -63,3 +63,24 @@ compile_error!(
     "nonos-dev-attest beside nonos-production admits capsules without their STARK \
      proof; only the development twin pairs them, with nonos-dev-twin."
 );
+
+// Test-only features never reach a release image (NKA-2026-146): each one
+// injects input, traces to the serial line, or runs a self-test from the
+// kernel. tools/nix/config.nix (testOnlyFeatures) refuses the same list for
+// every profile resolved with a release loader, before anything is built.
+#[cfg(all(
+    feature = "nonos-release",
+    any(
+        feature = "input-probe-inject",
+        feature = "dbg-ring",
+        feature = "heap-track",
+        feature = "nonos-user-entry-proof",
+        feature = "nonos-capsule-input-probe",
+        feature = "nonos-tool-selftest"
+    )
+))]
+compile_error!(
+    "a test-only feature (input-probe-inject, dbg-ring, heap-track, \
+     nonos-user-entry-proof, nonos-capsule-input-probe, nonos-tool-selftest) \
+     is never part of a release build."
+);

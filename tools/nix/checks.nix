@@ -492,6 +492,14 @@ let
         "config: the dev profile refused a Go port capsule";
       assert lib.assertMsg (!(resolves (nsh "selftest" "nonos-capsule-go-tests" false)))
         "config: the selftest profile resolved with nonos-capsule-go-tests";
+      # No release profile resolves with a test-only feature; each its
+      # development twin does (NKA-2026-146). The lab twin resolves only with
+      # its [lab] settings named, so it is given some.
+      assert lib.assertMsg (!(lib.any (f: lib.any (p: resolves (nsh p f false)) release) config.testOnlyFeatures))
+        "config: a release profile resolved with a test-only feature";
+      assert lib.assertMsg (lib.all (f: lib.all (p: resolves (nsh p f true // lib.optionalAttrs (p == "lab")
+          { lab = { nic = "0000:00:03.0"; addr = "10.0.2.15"; nets = "10.0.2.0/24"; }; })) names) config.testOnlyFeatures)
+        "config: a development twin refused a test-only feature";
       pkgs.writeText "config" (builtins.toJSON (map (p: (config.resolve (config.file // { profile = p; })).features) (builtins.attrNames config.profiles)));
     # Capsule serial output: the development twin of a profile keeps it, and no
     # profile a release loader boots may carry it. The last assertion is the

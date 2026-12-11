@@ -75,6 +75,13 @@ let
   # must not (Cargo.toml says why).
   debugFeatures = [ "capsule-serial-debug" ];
 
+  # Kernel features for tests alone: they inject input, trace to the serial
+  # line or run a self-test from the kernel. No release resolve carries one,
+  # and src/profile_guards.rs refuses the same list beside nonos-release
+  # (NKA-2026-146).
+  testOnlyFeatures = [ "input-probe-inject" "dbg-ring" "heap-track" "nonos-user-entry-proof"
+    "nonos-capsule-input-probe" "nonos-tool-selftest" ];
+
   # Lets a machine with no IOMMU in service boot with its devices unconfined,
   # said everywhere; a hardened image must refuse those claims instead.
   # Would let a boot share an isolation group between two vendor drivers when
@@ -254,6 +261,8 @@ let
     assert lib.assertMsg (missing == [ ]) "nonos.toml: Cargo.toml has no feature ${toString missing}";
     assert lib.assertMsg (leaked == [ ]) "nonos.toml: profile ${c.profile} cannot carry ${toString leaked}";
     assert lib.assertMsg (c.dev || level loader >= level p.loader) "nonos.toml: profile ${c.profile} needs at least loader ${p.loader}, not ${loader}";
+    assert lib.assertMsg (!(builtins.elem "nonos-release" features) || !(lib.any (f: builtins.elem f enabled) testOnlyFeatures))
+      "nonos.toml: a release build of profile ${c.profile} cannot carry ${toString (builtins.filter (f: builtins.elem f enabled) testOnlyFeatures)}";
     # Capsule lines on the serial console leak what a shipped image does: no
     # image a release loader (standard, production) boots may carry them.
     assert lib.assertMsg (!(lib.any (f: builtins.elem f enabled) debugFeatures) || level loader < level "standard")
@@ -325,7 +334,7 @@ let
     };
 in
 {
-  inherit profiles resolve closure;
+  inherit profiles resolve closure testOnlyFeatures;
 
   # What `make profiles` prints: each profile, what it is for, and what it
   # promises about privacy, from the definitions above.
