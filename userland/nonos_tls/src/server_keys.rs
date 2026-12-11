@@ -51,8 +51,7 @@ fn agree(client: &ClientFlight, peer: &ServerShare, shared: &mut [u8; 32]) -> bo
         ServerShare::X25519(key) => super::crypto_inproc::x25519_shared(&client.private, key, shared),
         #[cfg(not(feature = "inproc-crypto"))]
         ServerShare::X25519(key) => {
-            let (private, out) = (client.private.as_ptr(), shared.as_mut_ptr());
-            nonos_libc::crypto_x25519_shared(private, key.as_ptr(), out) == 32
+            nonos_libc::x25519_shared_into(&client.private, key, shared) == 32
         }
         ServerShare::Secp256r1(point) => {
             super::p256_share::shared(&client.p256_private, point, shared)
