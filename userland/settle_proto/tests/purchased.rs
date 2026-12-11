@@ -19,6 +19,7 @@
 //! devnet, recorded by nox/vyper/tools/devnet.py (the Purchased log in
 //! nonos_nox_receipt src/tests/fixtures/devnet_buy.json).
 
+use nonos_eth_rpc::Log;
 use nonos_settle_proto::{callers, Purchased, OP_PURCHASED, PURCHASED, PURCHASED_TOPIC};
 use sha3::{Digest, Keccak256};
 
@@ -75,6 +76,25 @@ fn every_word_is_read_strictly() {
     enc[100] = 2;
     assert_eq!(Purchased::parse(&enc), None);
 }
+
+#[test]
+fn only_the_settlement_proves_a_paid_install() {
+    let (topics, data) = devnet_log();
+    let log = |address: [u8; 20]| Log {
+        address,
+        topics: topics.clone(),
+        data: data.clone(),
+        block: 1,
+        tx: [3; 32],
+    };
+    let paid = Purchased::from_log(&topics, &data);
+    assert_eq!(Purchased::in_receipt(&[log(SETTLEMENT)], &SETTLEMENT), paid);
+    assert_eq!(Purchased::in_receipt(&[log([9; 20])], &SETTLEMENT), None, "a look-alike contract");
+    assert_eq!(Purchased::in_receipt(&[log([9; 20]), log(SETTLEMENT)], &SETTLEMENT), paid);
+    assert_eq!(Purchased::in_receipt(&[], &SETTLEMENT), None, "no event");
+}
+
+const SETTLEMENT: [u8; 20] = [0x5e; 20];
 
 #[test]
 fn app_store_and_the_installer_may_ask() {

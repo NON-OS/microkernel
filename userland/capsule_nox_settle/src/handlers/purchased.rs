@@ -38,9 +38,5 @@ pub fn purchased(s: &mut Settle, body: &[u8]) -> Result<Vec<u8>, i32> {
         Some(true) => {}
     }
     let logs = parse_receipt_logs(&resp).ok_or(EPROTO)?;
-    logs.iter()
-        .filter(|l| l.address == settlement)
-        .find_map(|l| Purchased::from_log(&l.topics, &l.data))
-        .map(|p| p.encode().to_vec())
-        .ok_or(ENOENT)
+    Purchased::in_receipt(&logs, &settlement).map(|p| p.encode().to_vec()).ok_or(ENOENT)
 }

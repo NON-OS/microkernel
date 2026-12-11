@@ -19,6 +19,8 @@
 //! of a paid install: order_id[32] | listing_id[32] | buyer[20] | price u128
 //! | escrowed u8. EAGAIN while unmined; ENOENT if it reverted or emitted none.
 
+use nonos_eth_rpc::Log;
+
 use crate::bytes::fixed;
 use crate::opened_log::{addr, num};
 
@@ -60,6 +62,15 @@ impl Purchased {
                 _ => return None,
             },
         })
+    }
+
+    /// The paid install a receipt proves: the first Purchased log the
+    /// Settlement at `settlement` emitted. A Purchased log of any other
+    /// contract, which anyone can deploy and make emit, proves nothing.
+    pub fn in_receipt(logs: &[Log], settlement: &[u8; 20]) -> Option<Purchased> {
+        logs.iter()
+            .filter(|l| l.address == *settlement)
+            .find_map(|l| Purchased::from_log(&l.topics, &l.data))
     }
 
     pub fn encode(&self) -> [u8; PURCHASED_LEN] {
