@@ -18,13 +18,14 @@
 //! held in memory when they fit what is left of the heap, or streamed.
 
 use super::Opened;
+use crate::fitted::Asked;
 use crate::volume::{self, Volume};
 use crate::workers::Hands;
 use alloc::boxed::Box;
 use alloc::vec;
 use alloc::vec::Vec;
 use nonos_hash::Sha256;
-use tide_abi::{errno, ModelInfo, OpenModel};
+use tide_abi::{errno, ModelInfo, OpenModel, ALLOW_FITTED};
 use tide_engine::catalogue;
 use tide_engine::engine::{Engine, Held, ModelId, Riding};
 use tide_engine::gguf::Gguf;
@@ -43,11 +44,22 @@ fn vocab_digest(g: &Gguf) -> [u8; 32] {
     h.finalize()
 }
 
+fn asked<'a>(req: &'a OpenModel, cfg: &Config) -> Asked<'a> {
+    Asked {
+        model: &req.model_sha256,
+        fitted: &req.fitted_sha256,
+        allowed: req.flags & ALLOW_FITTED != 0,
+        layers: cfg.n_layer,
+        experts: cfg.experts.map_or(0, |x| x.count),
+    }
+}
+
 /// The model, its info and its engine; `room` is the bytes still free for
 /// models held in memory.
 pub fn open(handle: u32, req: &OpenModel, room: u64) -> Result<(Opened, ModelInfo, Engine), i32> {
-    // This host keeps no fitted models or adapters; a request naming one
-    // gets the full model only if it allows that.
+    // This host keeps no adapters. A fitted model is served for a mixture
+    // streamed from the drive (`fit`); otherwise the full model.
+    let mut fitted = [0u8; 32];
     if req.adapter_sha256 != [0; 32] {
         return Err(errno::EINVAL);
     }
@@ -100,12 +112,16 @@ pub fn open(handle: u32, req: &OpenModel, room: u64) -> Result<(Opened, ModelInf
         info.layer_bytes_max = plan.max_unit;
         (info.resident_bytes, info.streamed) = (0, true);
         let mib = (plan.max_unit >> 20) as u32;
-        (
-            Box::new(Riding { pool: Hands, kernels, cfg, refs, plan, io: parts, experts: None }),
-            0,
-            mib,
-        )
+        let experts = super::fit::kept(&asked(req, &cfg), &cfg, &refs, &mut parts, room);
+        let kept = experts.as_ref().map_or(0, |c| c.bytes());
+        if kept > 0 {
+            fitted = req.fitted_sha256;
+        }
+        let riding = Riding { pool: Hands, kernels, cfg, refs, plan, io: parts, experts };
+        (Box::new(riding), kept, mib)
     };
     let id = ModelId { sha256: req.model_sha256, cpu_class: kernels.class, engine_version: 1 };
-    Ok((Opened { handle, tier, held, mib, vocab, runner }, info, Engine::new(cfg, id)))
+    let mut engine = Engine::new(cfg, id);
+    engine.set_fitted(fitted);
+    Ok((Opened { handle, tier, held, mib, vocab, runner }, info, engine))
 }

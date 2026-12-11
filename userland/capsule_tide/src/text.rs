@@ -36,6 +36,13 @@ pub fn sleep_name(key: u64) -> Vec<u8> {
     n
 }
 
+/// The volume name of the fitted model whose digest is `sha256`.
+pub fn fitted_name(sha256: &[u8; 32]) -> Vec<u8> {
+    let mut n = b"/tide-fitted-".to_vec();
+    sha256.iter().for_each(|b| n.extend([HEX[(b >> 4) as usize], HEX[(b & 15) as usize]]));
+    n
+}
+
 /// `[TIDE] nevl <kind> <source> <body>`, each in hex, and a newline.
 pub fn stats_line(kind: u16, source: u16, body: &[u8]) -> Vec<u8> {
     let mut l = Vec::with_capacity(24 + 2 * body.len());

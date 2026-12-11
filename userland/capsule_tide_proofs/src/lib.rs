@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! the names of capsule_tide, its stats line and its heap sizes, held to what
 //! the data volume accepts, what the event log reads and what the machine
-//! has; and the blocks its direct reads cover and check.
+//! has; the blocks its direct reads cover and check; and which requests
+//! it serves a fitted model.
 
 #![cfg(test)]
 
@@ -27,10 +28,13 @@ mod blocks;
 mod checked;
 #[path = "../../capsule_tide/src/crew/mod.rs"]
 mod crew;
+#[path = "../../capsule_tide/src/fitted/rule.rs"]
+mod fitted_rule;
 #[path = "../../capsule_tide/src/text.rs"]
 mod text;
 
 mod crew_tests;
 mod direct_checked_tests;
 mod direct_tests;
+mod fitted_tests;
 mod tests;

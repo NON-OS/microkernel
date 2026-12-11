@@ -16,6 +16,7 @@
 //! The host of the engine service in the capsule: models opened from the data
 //! volume and kept with their runners, the vault, the clock and the log.
 
+mod fit;
 mod open;
 
 use crate::vault::VolumeVault;
