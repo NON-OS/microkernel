@@ -382,6 +382,7 @@
   "src/security/capsule_manifest/verify/caps_bits.rs",
   "src/security/capsule_measure/kind.rs",
   "src/security/crypto_capsule/client/aead_op/status.rs",
+  "src/security/dev_roots/pending_rule.rs",
   "src/security/entropy_capsule/client/ask_rule.rs",
   "src/security/hardening/memory_sanitization/primitives.rs",
   "src/security/hardening/spectre_mitigations/cpu_apply.rs",
