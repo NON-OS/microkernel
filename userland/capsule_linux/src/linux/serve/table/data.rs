@@ -58,6 +58,7 @@ pub fn data_ops(guest: &mut Guest, nr: u64, a: [u64; 6]) -> Option<u64> {
         np::CLOSE_RANGE => file::close_range(guest, a[0], a[1], a[2]),
         np::SYNC => file::sync(),
         np::SYNCFS => file::syncfs(guest, a[0]),
+        np::SYNC_FILE_RANGE => file::sync_file_range(guest, a[0], a[1], a[2], a[3]),
         np::CREAT => file::openat(guest, AT_FDCWD, a[0], CREAT_FLAGS, a[1]),
         np::OPENAT2 => file::openat2(guest, a[0], a[1], a[2], a[3]),
         np::GETXATTR => xattr::by_path(guest, a[0], xattr::Op::Get, args(a), true),

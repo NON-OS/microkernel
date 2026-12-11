@@ -13,10 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Getting a descriptor's buffered bytes onto the store.
+//! Getting a descriptor buffered bytes onto the store.
 
 use crate::linux::abi::errno;
-use crate::linux::guest::{Guest, Kind};
+use crate::linux::guest::{Fd, Guest, Kind};
 
 /*
  * fsync and fdatasync: the store keeps no metadata apart from the bytes,
@@ -30,6 +30,29 @@ pub fn fsync(guest: &Guest, fd: u64) -> u64 {
     if !matches!(entry.kind, Kind::File | Kind::Dir) {
         return errno::fail(errno::EINVAL);
     }
+    flush(entry)
+}
+
+/*
+ * sync_file_range: EBADF, then the range, then ESPIPE for what is not a
+ * file or directory. A store write is of the whole file, which holds the
+ * range asked for.
+ */
+pub fn sync_file_range(guest: &Guest, fd: u64, offset: u64, nbytes: u64, flags: u64) -> u64 {
+    let Some(entry) = guest.fds.get(fd as usize).filter(|f| f.is_open()) else {
+        return errno::fail(errno::EBADF);
+    };
+    let Some(write) = super::sync_range::writes(offset, nbytes, flags) else {
+        return errno::fail(errno::EINVAL);
+    };
+    match entry.kind {
+        Kind::File | Kind::Dir if write => flush(entry),
+        Kind::File | Kind::Dir => errno::ok(0),
+        _ => errno::fail(errno::ESPIPE),
+    }
+}
+
+fn flush(entry: &Fd) -> u64 {
     if let Some(done) = super::user::fsync(entry) {
         return done;
     }
@@ -43,8 +66,8 @@ pub fn fsync(guest: &Guest, fd: u64) -> u64 {
 }
 
 /*
- * One file's copy to the store, with what its shared maps changed: fsync's
- * and fdatasync's, and msync's for each file a span maps.
+ * The copy of one file to the store, with what its shared maps changed: fsync
+ * and those of fdatasync, and msync for each file a span maps.
  */
 pub(super) fn sync_path(path: &[u8]) -> Result<(), i64> {
     super::cache::flush(path, true)

@@ -72,6 +72,7 @@ mod slot;
 mod store;
 mod store_found;
 mod store_name;
+mod sync_range;
 mod system;
 mod timerfd;
 mod user;

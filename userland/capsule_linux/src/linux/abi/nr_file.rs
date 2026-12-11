@@ -47,6 +47,7 @@ pub const FALLOCATE: u64 = 285;
 pub const PREADV: u64 = 295;
 pub const PWRITEV: u64 = 296;
 pub const SYNCFS: u64 = 306;
+pub const SYNC_FILE_RANGE: u64 = 277;
 pub const COPY_FILE_RANGE: u64 = 326;
 pub const PREADV2: u64 = 327;
 pub const PWRITEV2: u64 = 328;
