@@ -279,7 +279,9 @@ kv_bytes          = {offset = 56, type = "u64"}
 # (the cache of the largest member at 4096 tokens, Q8); reserve_mib is left to
 # the rest of the system. Agents beyond agents_resident sleep on the
 # volume between turns. A member is "tier:role:held" or
-# "tier:role:streamed:window_mib", the tier as the model set names it.
+# "tier:role:streamed:window_mib", the tier as the model set names it. A
+# member whose role is "draft" runs no agents: it is held and proposes
+# tokens for the members whose vocabulary it shares.
 [tiers_v1]
 classes = "4g 8g 16g 32g 64g"
 reserve_mib = 384
@@ -303,7 +305,7 @@ free_mib = 12800
 agents = 32
 agents_resident = 12
 kv_mib = 704
-members = "coder-32b:coder:streamed:768 r1-llama-70b:planner:streamed:1280"
+members = "coder-32b:coder:streamed:768 r1-llama-70b:planner:streamed:1280 coder-0.5b:draft:held"
 
 [tier_32g]
 free_mib = 27500

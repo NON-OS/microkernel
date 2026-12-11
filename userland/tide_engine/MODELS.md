@@ -84,7 +84,10 @@ Always resident, they propose tokens the wave then checks.
 | qwen3-0.6b | Qwen3-0.6B-Q8_0.gguf | 639446688 | 9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031 | Qwen/Qwen3-0.6B-GGUF |
 | qwen3-1.7b | Qwen3-1.7B-Q8_0.gguf | 1834426016 | 061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a | Qwen/Qwen3-1.7B-GGUF |
 
-A draft must share the vocabulary of its target: the Qwen3 drafts serve the
+The coders' draft is coder-0.5b (in the coders' table above): it shares
+Qwen2.5-Coder vocabulary id for id, and the 16 GB class holds it
+(`abi/engine.toml`, role `draft`) to propose for coder-32b. A draft must
+share the vocabulary of its target: the Qwen3 drafts serve the
 Qwen3 reviewers and, since Qwen2.5 and the R1 Qwen distillations share the
 The ids of Qwen2 tokenizer for ordinary text, are checked against each target
 vocabulary before a session pairs them.

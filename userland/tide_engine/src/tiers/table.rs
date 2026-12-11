@@ -80,7 +80,11 @@ pub static CLASSES: [Class; 5] = [
         agents: 32,
         agents_resident: 12,
         kv_mib: 704,
-        members: &[streamed("coder-32b", "coder", 768), streamed("r1-llama-70b", "planner", 1280)],
+        members: &[
+            streamed("coder-32b", "coder", 768),
+            streamed("r1-llama-70b", "planner", 1280),
+            held("coder-0.5b", "draft"),
+        ],
     },
     Class {
         name: "32g",

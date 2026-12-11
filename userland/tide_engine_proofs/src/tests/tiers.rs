@@ -94,7 +94,7 @@ fn each_machine_class_gets_its_set() {
     assert_eq!(set(1831), ["coder-1.5b"]);
     assert_eq!(set(5631), ["coder-1.5b"]);
     assert_eq!(set(5927), ["coder-7b", "r1-qwen-7b"]);
-    assert_eq!(set(14119), ["coder-32b", "r1-llama-70b"]);
+    assert_eq!(set(14119), ["coder-32b", "r1-llama-70b", "coder-0.5b"], "16 GB holds a draft");
     assert_eq!(set(30503), ["coder-32b", "r1-llama-70b", "qwen3-30b-a3b"]);
     assert_eq!(set(63271), ["coder-32b", "qwen3-30b-a3b", "r1-llama-70b"]);
     assert_eq!(
