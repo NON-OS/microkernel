@@ -50,6 +50,7 @@ mod serves_key;
 mod signing;
 mod wire;
 mod wire_cut;
+mod work_devnet;
 mod work_gate;
 mod work_reading;
 
