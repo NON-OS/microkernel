@@ -93,6 +93,7 @@ pub fn width(ty: &str) -> usize {
         "u32" | "i32" => 4,
         "u64" => 8,
         "[u8;32]" => 32,
+        "receipt_v1" => 320,
         other => panic!("no width for {other}"),
     }
 }

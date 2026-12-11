@@ -52,5 +52,5 @@ fn unknown_values_are_refused() {
     assert!(KvBits::from_u32(2).is_err());
     assert!(EndState::from_u32(5).is_err());
     assert_eq!(Op::from_u16(0), None);
-    assert_eq!(Op::from_u16(13), None);
+    assert_eq!(Op::from_u16(14), None);
 }

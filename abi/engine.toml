@@ -39,6 +39,7 @@ resume        = 9
 close_session = 10
 receipt       = 11
 status        = 12
+record        = 13
 
 # Interactive sessions are served between waves (one stays fast while the
 # tide runs); wave sessions ride every wave; background sessions ride only
@@ -199,6 +200,22 @@ start_position = {offset = 272, type = "u64"}
 end_state      = {offset = 280, type = "u32"}
 draft_k        = {offset = 284, type = "u32"}
 digest         = {offset = 288, type = "[u8;32]"}
+
+# record: [handle_v1], a request id. The reply is the request inference
+# record: this head, then n_context then n_output u32 tokens. The context is
+# the whole context of the session before the output of the request, prefix included;
+# its digest is the receipt input_sha256, the output its output_sha256,
+# and n_context is start_position + n_input. A machine of the receipt CPU
+# class re-runs the record to check it (abi/receipt_chain.md, link 3); a
+# the digest of the record is the digest of its receipt. Added to version 1; the ops and
+# bodies above are unchanged.
+[inference_record_v1]
+size_bytes = 336
+format    = {offset = 0,  type = "u32", value = 1}
+n_context = {offset = 4,  type = "u32"}
+n_output  = {offset = 8,  type = "u32"}
+reserved  = {offset = 12, type = "u32", value = 0}
+receipt   = {offset = 16, type = "receipt_v1"}
 
 # status: no body. The counters of the engine since it started.
 [status_v1]

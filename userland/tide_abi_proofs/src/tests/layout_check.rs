@@ -22,12 +22,14 @@ use tide_abi::{Body, Writer};
 pub enum V {
     N(u64),
     D([u8; 32]),
+    Bytes(Vec<u8>),
 }
 
 fn bytes_of(v: &V, width: usize) -> Vec<u8> {
     match v {
         V::N(n) => n.to_le_bytes()[..width].to_vec(),
         V::D(d) => d.to_vec(),
+        V::Bytes(b) => b.clone(),
     }
 }
 

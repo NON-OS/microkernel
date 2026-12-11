@@ -30,10 +30,11 @@ pub enum Op {
     CloseSession = 10,
     Receipt = 11,
     Status = 12,
+    Record = 13,
 }
 
 impl Op {
-    pub const ALL: [Op; 12] = [
+    pub const ALL: [Op; 13] = [
         Op::OpenModel,
         Op::CloseModel,
         Op::PutPrefix,
@@ -46,6 +47,7 @@ impl Op {
         Op::CloseSession,
         Op::Receipt,
         Op::Status,
+        Op::Record,
     ];
 
     pub fn from_u16(v: u16) -> Option<Op> {

@@ -121,6 +121,24 @@ other sessions shared a wave, so in deterministic mode two runs on two
 machines of one class give byte-identical receipts. The machine signed
 statement carries these digests; the engine itself signs nothing.
 
+## Inference records
+
+`record` (op 13, added to version 1 with nothing before it changed) takes a
+request id and returns the inference record of the request: `inference_record_v1`,
+which holds the receipt, then the whole context of the session before the
+the output of the request (prefix included, `start_position + n_input` tokens) and
+the output. The streams' SHA-256s are the receipt `input_sha256` and
+`output_sha256`. A record is the receipt chain evidence of AI work (link 3,
+`abi/receipt_chain.md`): its digest is its receipt `digest`, and a machine
+checks it by re-execution, running the context as one request of a fresh
+deterministic session with the receipt seed, sampling and cache width, for
+`n_output` tokens with no stop tokens, and comparing the output token for
+token. That holds because the result of a row is the same alone or in a batch,
+and the draw of the sampler depends only on the seed and the position; every
+class computes the same bits, so a record re-runs on any class. A record of
+a fast-mode request is not checkable this way. The engine holds a request
+record until the next submit of the session, and replies `ENOENT` after that.
+
 ## Status
 
 `status` returns `status_v1`: waves run, tokens produced, draft tokens
