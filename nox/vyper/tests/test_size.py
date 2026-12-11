@@ -14,7 +14,7 @@ from conftest import SRC
 LIMIT = 24576
 
 
-@pytest.mark.parametrize("name", ["NoxWorkSettlement", "NoxJury", "NoxV4Verifier", "NoxV4Openings", "NoxReleaseRegistry"])
+@pytest.mark.parametrize("name", ["NoxWorkSettlement", "NoxJury", "NoxV4Verifier", "NoxV4Openings", "NoxReleaseRegistry", "NoxMachineBond"])
 def test_runtime_fits(name):
     out = subprocess.run(["vyper", "-p", SRC, "-f", "bytecode_runtime",
                           os.path.join(SRC, name + ".vy")],

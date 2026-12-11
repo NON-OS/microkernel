@@ -1,0 +1,168 @@
+# pragma version 0.4.3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+"""
+@title Provable lying and its price
+the operator of @notice A machine signs statements under EIP-712 (domain "NONOS
+        Bond", version "1"). Anyone holding two of its statements for one
+        slot that say different things, or one naming an attestation the
+        machine never made or a release it did not attest, takes the whole
+        bond: half to the prover, half to every other active bond. A locker
+        slashes a machine a jury found did not reproduce; the jury takes up
+        to a fixed amount of the free bond of each loser. No slash follows from a
+        The answer of STARK verifier.
+"""
+
+uses: (bond_state, bond_reward, bond_draw)
+import bond_state
+import bond_reward
+import bond_draw
+
+TYPEHASH: constant(bytes32) = keccak256(
+    "Statement(bytes32 machineId,uint8 kind,bytes32 subject,uint64 seq,bytes32 body,bytes32 release,uint32 attestation)"
+)
+DOMAIN_TYPEHASH: constant(bytes32) = keccak256(
+    "EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"
+)
+NAME_HASH: constant(bytes32) = keccak256("NONOS Bond")
+VERSION_HASH: constant(bytes32) = keccak256("1")
+HALF_N: constant(uint256) = 57896044618658097711785492504343953926418782139537452191302581570759080747168
+
+struct Statement:
+    machineId: bytes32
+    kind: uint8
+    subject: bytes32
+    seq: uint64
+    body: bytes32
+    release: bytes32
+    attestation: uint32
+
+event Slashed:
+    machineId: indexed(bytes32)
+    reason: uint8
+    prover: indexed(address)
+    amount: uint256
+
+event Forfeited:
+    machineId: indexed(bytes32)
+    amount: uint256
+
+
+@internal
+@view
+def _signed(s: Statement, sig: Bytes[96]) -> bool:
+    """The operator of the machine signed `s`; a high s or a v other than 27 or
+    28 is refused, so no signature has a second valid form."""
+    operator: address = bond_state.machines[s.machineId].operator
+    if operator == empty(address) or len(sig) != 65:
+        return False
+    r: uint256 = extract32(sig, 0, output_type=uint256)
+    t: uint256 = extract32(sig, 32, output_type=uint256)
+    v: uint256 = convert(slice(sig, 64, 1), uint256)
+    if t > HALF_N or (v != 27 and v != 28):
+        return False
+    domain: bytes32 = keccak256(abi_encode(DOMAIN_TYPEHASH, NAME_HASH, VERSION_HASH, chain.id, self))
+    sh: bytes32 = keccak256(abi_encode(TYPEHASH, s.machineId, s.kind, s.subject, s.seq, s.body,
+                                       s.release, s.attestation))
+    return ecrecover(keccak256(concat(b"\x19\x01", domain, sh)), v, r, t) == operator
+
+
+@internal
+def _slash(mid: bytes32, reason: uint8, prover: address) -> uint256:
+    m: bond_state.Machine = bond_state._machine(mid)
+    assert m.status == bond_state.ACTIVE or m.status == bond_state.EXITING, "nothing to slash"
+    assert prover != empty(address), "zero address"
+    bond_state._harvest(mid)
+    if m.status == bond_state.ACTIVE:
+        bond_state._weigh_out(mid)
+    bond_state.machines[mid].bond = 0
+    bond_state.machines[mid].locked = 0
+    bond_state.machines[mid].status = bond_state.SLASHED
+    bond_state.machines[mid].rewardDebt = 0
+    bond_state.totalBonded -= m.bond
+    half: uint256 = m.bond // 2
+    bond_reward.credit[prover] += half
+    bond_reward._distribute(m.bond - half, bond_state.treasury)
+    log Slashed(machineId=mid, reason=reason, prover=prover, amount=m.bond)
+    log bond_state.BondChanged(machineId=mid, bond=0, locked=0)
+    return m.bond
+
+
+@internal
+def _take(mid: bytes32, want: uint256) -> uint256:
+    """Up to `want` of the free bond of a machine; nothing from one slashed,
+    closed or fully locked, and never a revert."""
+    m: bond_state.Machine = bond_state.machines[mid]
+    if m.status != bond_state.ACTIVE and m.status != bond_state.EXITING:
+        return 0
+    amount: uint256 = min(want, m.bond - m.locked)
+    if amount == 0:
+        return 0
+    bond_state._harvest(mid)
+    if m.status == bond_state.ACTIVE:
+        w: uint256 = bond_state.warming[mid]
+        cold: uint256 = min(amount, w)
+        bond_state.warming[mid] = w - cold
+        bond_draw._sub(convert(m.slot, uint256), amount - cold)
+        bond_reward.totalActiveBond -= amount
+    bond_state.machines[mid].bond = m.bond - amount
+    bond_state.totalBonded -= amount
+    bond_state._rebase(mid)
+    log Forfeited(machineId=mid, amount=amount)
+    log bond_state.BondChanged(machineId=mid, bond=m.bond - amount, locked=m.locked)
+    return amount
+
+
+@external
+@view
+def verifyStatement(s: Statement, sig: Bytes[96]) -> bool:
+    return self._signed(s, sig)
+
+
+@external
+@nonreentrant
+def proveEquivocation(a: Statement, sigA: Bytes[96], b: Statement, sigB: Bytes[96]):
+    assert self._signed(a, sigA) and self._signed(b, sigB), "bad signature"
+    assert (a.machineId == b.machineId and a.kind == b.kind and a.subject == b.subject
+            and a.seq == b.seq and a.body != b.body), "not lying"
+    self._slash(a.machineId, 1, msg.sender)
+
+
+@external
+@nonreentrant
+def proveContradiction(s: Statement, sig: Bytes[96]):
+    """A statement naming an attestation the machine never made, or a
+    release other than the one that attestation recorded."""
+    assert self._signed(s, sig), "bad signature"
+    m: bond_state.Machine = bond_state._machine(s.machineId)
+    made: bool = s.attestation < m.attestations
+    assert not made or bond_state.attestedRelease[s.machineId][s.attestation] != s.release, "not lying"
+    self._slash(s.machineId, 2, msg.sender)
+
+
+@external
+@nonreentrant
+def slashFor(machineId: bytes32, prover: address) -> uint256:
+    assert bond_state._locker(msg.sender), "not locker"
+    return self._slash(machineId, 3, prover)
+
+
+@external
+@nonreentrant
+def forfeit(losers: DynArray[bytes32, 5], each: uint256, winners: DynArray[address, 5]) -> uint256:
+    """Only the jury: up to `each` from the free bond of every loser, an equal
+    share of the total to every winner, the remainder over every active bond."""
+    assert bond_state._is_jury(msg.sender), "not locker"
+    taken: uint256 = 0
+    for m: bytes32 in losers:
+        taken += self._take(m, each)
+    if taken == 0:
+        return 0
+    share: uint256 = 0
+    if len(winners) != 0:
+        share = taken // len(winners)
+    for w: address in winners:
+        bond_reward.credit[w] += share
+    bond_reward._distribute(taken - share * len(winners), bond_state.treasury)
+    return taken

@@ -1,0 +1,125 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+"""NoxMachineBond, path by path: registration with a TPM quote signed by an
+enrolled P-256 attestation key and every reason it is refused; exit and
+withdrawal; equivocation and contradiction proved by anyone; slashing and
+locking by lockers only; forfeit by the jury only; the cap."""
+
+import boa
+import pytest
+from eth_hash.auto import keccak
+
+import p256
+from bond_kit import ANCHOR, CAP_START, MIN_BOND, Kit, proof
+from conftest import load
+
+DAY = 86400
+
+
+@pytest.fixture
+def k(token):
+    return Kit(token)
+
+
+def test_a_machine_registers_and_every_refusal_holds(k):
+    op = k.ops[0].public_key.to_checksum_address()
+    ref = boa.env.evm.patch.block_number - 1
+    q, r, s = k.signed_quote(0, op, ref)
+    reg = k.registration(0, op, op, ref)
+    k.token.mint(op, 10 * MIN_BOND)
+    with boa.env.prank(op):
+        k.token.approve(k.b.address, 10 * MIN_BOND)
+        with boa.reverts("not enrolled"):
+            k.b.register(reg, q, r, s, proof(k.levels, 1), MIN_BOND)
+        with boa.reverts("bond too small"):
+            k.b.register(reg, q, r, s, proof(k.levels, 0), MIN_BOND - 1)
+        with boa.reverts("quote signature"):
+            k.b.register(reg, q, s, r, proof(k.levels, 0), MIN_BOND)
+        bad = reg[:3] + (k.ops[1].public_key.to_checksum_address(),) + reg[4:]
+        with boa.reverts("quote"):
+            k.b.register(bad, q, r, s, proof(k.levels, 0), MIN_BOND)
+        k.reg.set_live(ANCHOR, k.release, False)
+        with boa.reverts("release not live"):
+            k.b.register(reg, q, r, s, proof(k.levels, 0), MIN_BOND)
+        k.reg.set_live(ANCHOR, k.release, True)
+        mid = k.b.register(reg, q, r, s, proof(k.levels, 0), MIN_BOND)
+        with boa.reverts("already registered"):
+            k.b.register(reg, q, r, s, proof(k.levels, 0), MIN_BOND)
+    assert mid == k.mid(0) and k.b.machineOf(mid)[3] == 1
+    # A reference block that is the current one or older than 256 is
+    # refused before the quote is read.
+    for stale in (boa.env.evm.patch.block_number, boa.env.evm.patch.block_number - 257):
+        with boa.env.prank(op), boa.reverts("stale ref block"):
+            k.b.register(k.registration(1, op, op, stale), q, r, s, proof(k.levels, 1), MIN_BOND)
+
+
+def test_exit_takes_21_days_and_nothing_locked(k):
+    mid = k.register(0)
+    owner = k.b.ownerOf(mid)
+    with boa.reverts("not owner"):
+        k.b.requestExit(mid)
+    k.reg.lock(k.b.address, mid, MIN_BOND // 10)
+    with boa.env.prank(owner):
+        k.b.requestExit(mid)
+        with boa.reverts("exit pending"):
+            k.b.withdrawBond(mid)
+    boa.env.time_travel(seconds=21 * DAY)
+    with boa.env.prank(owner), boa.reverts("still locked"):
+        k.b.withdrawBond(mid)
+    k.reg.unlock(k.b.address, mid, MIN_BOND // 10)
+    with boa.env.prank(owner):
+        k.b.withdrawBond(mid)
+        k.b.withdrawCredit(owner)
+    assert k.token.balanceOf(owner) == MIN_BOND and k.b.totalBonded() == 0
+
+
+def test_equivocation_and_contradiction_take_the_whole_bond(k):
+    a, b, c = k.register(0, 4 * MIN_BOND), k.register(1, 4 * MIN_BOND), k.register(2, 2 * MIN_BOND)
+    prover = boa.env.generate_address("prover")
+    s1, g1 = k.statement(0, body=b"\x01" * 32)
+    s2, g2 = k.statement(0, body=b"\x02" * 32)
+    assert k.b.verifyStatement(s1, g1)
+    with boa.reverts("not lying"):
+        k.b.proveEquivocation(s1, g1, s1, g1)
+    with boa.reverts("bad signature"):
+        k.b.proveEquivocation(s1, g2, s2, g2)
+    with boa.env.prank(prover):
+        k.b.proveEquivocation(s1, g1, s2, g2)
+    assert k.b.machineOf(a)[3] == 4 and k.b.credit(prover) == 2 * MIN_BOND
+    st, sig = k.statement(1, attestation=0)
+    with boa.reverts("not lying"):
+        k.b.proveContradiction(st, sig)
+    st, sig = k.statement(1, attestation=5)
+    with boa.env.prank(prover):
+        k.b.proveContradiction(st, sig)
+    assert k.b.machineOf(b)[3] == 4
+    owner = k.b.ownerOf(c)
+    k.b.claimRewards(c)
+    assert k.b.credit(owner) <= 2 * MIN_BOND + 2 * MIN_BOND
+
+
+def test_only_lockers_lock_and_slash_and_only_the_jury_forfeits(k):
+    mid = k.register(0, 2 * MIN_BOND)
+    with boa.reverts("not locker"):
+        k.b.lock(mid, 1)
+    with boa.reverts("not locker"):
+        k.b.slashFor(mid, k.treasury)
+    with boa.reverts("not locker"):
+        k.b.forfeit([mid], 1, [])
+    k.reg.set_live(ANCHOR, k.release, False)
+    with boa.reverts("not active"):
+        k.reg.lock(k.b.address, mid, 1)
+    k.reg.set_live(ANCHOR, k.release, True)
+    with boa.env.prank(k.jury):
+        assert k.b.forfeit([mid], MIN_BOND, [k.treasury]) == MIN_BOND
+    assert k.b.machineOf(mid)[9] == MIN_BOND
+    k.reg.slash(k.b.address, mid, k.treasury)
+    k.reg.unlock(k.b.address, mid, 5)
+    assert k.b.machineOf(mid)[9] == 0 and k.b.machineOf(mid)[3] == 4
+
+
+def test_the_cap_holds(k):
+    k.register(0, CAP_START)
+    with boa.reverts("over cap"):
+        k.register(1, MIN_BOND)
