@@ -26,6 +26,7 @@ use super::types::{pair_leaf, NoxFriProof};
 use crate::field::{Fp, Fp4};
 use crate::fri::root_of_unity;
 use crate::merkle::verify_path_digest;
+use crate::nox_params::N_QUERIES;
 use crate::nox_transcript::NoxTranscript;
 use alloc::vec::Vec;
 
@@ -38,7 +39,10 @@ pub struct Begun {
 /// Absorb the commitments and check the proof-of-work; `None` refuses.
 pub fn begin(p: &NoxFriProof, log_n: u32, log_blowup: u32, t: &mut NoxTranscript) -> Option<Begun> {
     let n_folds = log_n.checked_sub(log_blowup)? as usize;
-    if p.roots.len() != n_folds || p.final_layer.len() != 1usize << log_blowup {
+    if t.domain() != 1usize << log_n
+        || p.roots.len() != n_folds
+        || p.final_layer.len() != 1usize << log_blowup
+    {
         return None;
     }
     let mut betas = Vec::with_capacity(n_folds);
@@ -60,8 +64,10 @@ pub fn begin(p: &NoxFriProof, log_n: u32, log_blowup: u32, t: &mut NoxTranscript
 }
 
 /// Verify every query at its position; on success, the layer-0 values there.
+/// Exactly `N_QUERIES` positions and queries, each path exactly as deep as
+/// the tree of its layer: fewer queries are refused even if all of them check.
 pub fn check(b: &Begun, p: &NoxFriProof, shift: Fp, positions: &[usize]) -> Option<Vec<Fp4>> {
-    if p.queries.len() != positions.len() {
+    if positions.len() != N_QUERIES || p.queries.len() != N_QUERIES {
         return None;
     }
     let inv2 = Fp::from_u64(2).inv();
@@ -76,6 +82,9 @@ pub fn check(b: &Begun, p: &NoxFriProof, shift: Fp, positions: &[usize]) -> Opti
         for (m, open) in query.layers.iter().enumerate() {
             let half = n / 2;
             let i = q % half;
+            if open.path.len() != half.trailing_zeros() as usize {
+                return None;
+            }
             if !verify_path_digest(&p.roots[m], i, pair_leaf(open.a, open.b), &open.path) {
                 return None;
             }
