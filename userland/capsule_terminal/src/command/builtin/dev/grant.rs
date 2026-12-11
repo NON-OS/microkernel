@@ -22,11 +22,9 @@
 
 use alloc::string::String;
 
-use nonos_app_skeleton::clients::vfs::read_file;
-use nonos_dev::{bits_of, layout, parse, tag_bits, WORDS};
+use nonos_dev::{bits_of, layout, tag_bits, WORDS};
 use nonos_libc::{mk_dev_grant_request, DEV_TAG_LEN};
 
-use super::super::fs::{abspath, pid};
 use crate::command::output::Output;
 use crate::term::state::State;
 
@@ -43,18 +41,8 @@ pub(super) fn grant(state: &mut State, args: &[&[u8]]) -> bool {
     let Ok(name) = core::str::from_utf8(name) else {
         return say(state, b"nonos dev grant: no such app");
     };
-    let manifest = match file(state, name, "app.manifest", nonos_dev::MAX_MANIFEST as u32)
-        .map(|m| parse(&m))
-    {
-        Ok(Ok(m)) => m,
-        Ok(Err(r)) => {
-            let at = if r.line == 0 { String::new() } else { alloc::format!(", line {}", r.line) };
-            let line = alloc::format!(
-                "nonos dev grant: {name}/app.manifest does not read{at}: {}",
-                r.why.says()
-            );
-            return say(state, line.as_bytes());
-        }
+    let manifest = match super::app::manifest(state, "grant", name) {
+        Ok(m) => m,
         Err(why) => return say(state, why.as_bytes()),
     };
     let Some(unit) = bits_of(&phrase).filter(|u| manifest.optional & u == *u) else {
@@ -72,14 +60,20 @@ pub(super) fn grant(state: &mut State, args: &[&[u8]]) -> bool {
         };
         return say(state, line.as_bytes());
     };
-    let elf = match file(state, name, &layout::program(name), PROGRAM_MAX) {
+    let elf = match super::app::file(state, "grant", name, &layout::program(name), PROGRAM_MAX) {
         Ok(e) => e,
         Err(why) => {
             return say(state, alloc::format!("{why}; run nonos dev build {name}").as_bytes())
         }
     };
-    let tag = match file(state, name, &layout::ceiling_tag(name), DEV_TAG_LEN as u32 + 1)
-        .map(<[u8; DEV_TAG_LEN]>::try_from)
+    let tag = match super::app::file(
+        state,
+        "grant",
+        name,
+        &layout::ceiling_tag(name),
+        DEV_TAG_LEN as u32 + 1,
+    )
+    .map(<[u8; DEV_TAG_LEN]>::try_from)
     {
         Ok(Ok(t)) => t,
         _ => {
@@ -108,14 +102,6 @@ pub(super) fn grant(state: &mut State, args: &[&[u8]]) -> bool {
         ),
         e => say(state, alloc::format!("nonos dev grant: refused ({e})").as_bytes()),
     }
-}
-
-/// The file `rel` in the app folder `name`, at most `max` bytes.
-fn file(state: &mut State, name: &str, rel: &str, max: u32) -> Result<alloc::vec::Vec<u8>, String> {
-    let at = abspath(state, alloc::format!("{name}/{rel}").as_bytes());
-    let owner = pid(state);
-    read_file(owner, &at, max)
-        .map_err(|_| alloc::format!("nonos dev grant: {name}/{rel} cannot be read"))
 }
 
 /// The words after the name, as one phrase.

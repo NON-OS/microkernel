@@ -23,7 +23,7 @@ use super::new::new;
 use crate::command::output::Output;
 use crate::term::state::State;
 
-const USAGE: &[u8] = b"usage: nonos dev new NAME LANGUAGE   (rust, c, go or python)\n       nonos dev grant NAME PHRASE   (one the manifest may ask for)\n       nonos dev confirm CODE   (the code the console shows)";
+const USAGE: &[u8] = b"usage: nonos dev new NAME LANGUAGE   (rust, c, go or python)\n       nonos dev build NAME   (compile it here, then tag it)\n       nonos dev grant NAME PHRASE   (one the manifest may ask for)\n       nonos dev confirm CODE   (the code the console shows)";
 
 /// Run `nonos ...` as typed; false when it did not do what was asked.
 pub fn run(state: &mut State, args: &[&[u8]]) -> bool {
@@ -31,6 +31,13 @@ pub fn run(state: &mut State, args: &[&[u8]]) -> bool {
         Some([b"dev", b"new"]) => new(state, &args[3..]),
         Some([b"dev", b"grant"]) => grant(state, &args[3..]),
         Some([b"dev", b"confirm"]) => confirm(state, &args[3..]),
+        /* A build runs as a job (jobs/dev_build.rs); here only when the
+         * line is more than the command, as in a pipe. */
+        Some([b"dev", b"build"]) => {
+            Output::new(&mut state.scrollback)
+                .writeln(b"nonos dev build: give it a line of its own");
+            false
+        }
         _ => {
             Output::new(&mut state.scrollback).writeln(USAGE);
             false

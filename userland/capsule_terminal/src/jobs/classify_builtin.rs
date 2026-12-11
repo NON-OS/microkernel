@@ -52,6 +52,9 @@ pub(super) fn builtin_job(state: &mut State, args: &[&[u8]]) -> Verdict {
             Some(work) => Verdict::Job(work),
             None => Verdict::Handled,
         },
+        b"nonos" if matches!(args.get(1..3), Some([b"dev", b"build"])) => {
+            crate::jobs::dev_build::job(state, &args[3..])
+        }
         _ => tool_job(state, args),
     }
 }

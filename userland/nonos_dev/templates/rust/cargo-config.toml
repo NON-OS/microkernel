@@ -1,0 +1,8 @@
+# .cargo/config.toml in the folder of the app; the tree keeps it under this
+# name, .cargo/ being ignored here. The NONOS target, whose std the
+# toolchain on the packages drive carries in its own sysroot
+# (tools/nonos_rust_sysroot). rustc reads a target spec from its sysroot
+# only with -Zunstable-options.
+[build]
+target = "x86_64-nonos-user"
+rustflags = ["-Zunstable-options"]

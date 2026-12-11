@@ -81,3 +81,17 @@ but the one output the terminal reads. The toolchain sits in the image
 store under the Linux tree, and each program it runs or maps executable
 (rustc, cargo, rust-lld, librustc_driver) carries a trailer the personality
 proves before its first instruction, as every store program does.
+
+`nonos dev build NAME` does this in the Terminal: `userland/nonos_dev` holds
+the archive (`tar.rs`: ustar, mode 0644, owner and date 0, so the same
+sources make the same bytes), which files go into it (every one but `out/`
+and `target/`), and the script of the run (`build.rs`: the sources unpacked under
+`/tmp/build`, the recipe with `/pkg/bin` first on the path and its messages
+on stderr, then the program alone on stdout). The Terminal runs it as a job
+(`jobs/dev_build.rs`) and keeps the program only when the run ends with 0
+and wrote an ELF image. It makes both tags before it writes anything, so a
+failed build leaves `out/` as it was (`command/builtin/dev/built.rs`). The
+Rust template carries `.cargo/config.toml`, naming the target and
+`-Zunstable-options`. Rust builds today; the other languages say they are
+not built on the machine yet. The tags need the Terminal to hold
+LocalSign, which it does not yet.

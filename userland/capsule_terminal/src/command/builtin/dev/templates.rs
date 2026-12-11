@@ -31,6 +31,7 @@ macro_rules! file {
 }
 
 const RUST: Files = &[
+    file!(".cargo/config.toml", "../../../../../nonos_dev/templates/rust/cargo-config.toml"),
     file!("app.manifest", "../../../../../nonos_dev/templates/rust/app.manifest"),
     file!("Cargo.toml", "../../../../../nonos_dev/templates/rust/Cargo.toml"),
     file!("src/main.rs", "../../../../../nonos_dev/templates/rust/src/main.rs"),

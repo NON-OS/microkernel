@@ -22,9 +22,17 @@ use crate::command::output::Output;
 use super::Capture;
 
 impl Capture {
-    /// The program ended: write the file and say how that went. False when
-    /// the file does not hold all the program wrote.
-    pub fn finish(&mut self, out: &mut Output<'_>) -> bool {
+    /// The program ended with `status`: write the file, or hand the output
+    /// to what takes it, and say how that went. False when the file does not
+    /// hold all the program wrote, or what took it did not do its part.
+    pub fn finish(&mut self, out: &mut Output<'_>, status: i32) -> bool {
+        if let Some(after) = self.after.take() {
+            if self.over > 0 {
+                out.writeln_error(b"the program wrote past 1 MiB, which is not kept");
+                return false;
+            }
+            return after.done(self.owner, core::mem::take(&mut self.held), status, out);
+        }
         if self.path.is_empty() {
             return true;
         }

@@ -35,3 +35,10 @@ fn each_template_manifest_reads_and_asks_for_nothing_more() {
         assert_eq!((m.required, m.optional), (least, 0), "{}", lang.word());
     }
 }
+
+#[test]
+fn the_rust_template_builds_for_the_nonos_target() {
+    let config = include_str!("../templates/rust/cargo-config.toml");
+    assert!(config.contains(&format!("target = \"{}\"", nonos_dev::TARGET)));
+    assert!(config.contains("rustflags = [\"-Zunstable-options\"]"));
+}

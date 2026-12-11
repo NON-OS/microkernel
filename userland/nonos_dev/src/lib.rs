@@ -27,17 +27,21 @@
 
 extern crate alloc;
 
+mod build;
 mod lang;
 pub mod layout;
 mod local;
 mod manifest;
 mod recipe;
 mod refused;
+mod tar;
 mod words;
 
+pub use build::{is_source, script, SOURCES_MAX, TARGET, TOOLCHAIN_BIN, WORK};
 pub use lang::Language;
 pub use local::{beyond_local, local_tag, tag_bits, LOCAL_CEILING};
 pub use manifest::{parse, Manifest, MAX_MANIFEST, NAME_MAX};
 pub use recipe::{Recipe, Unwritten, MAX_TEXT, RECIPE_DOMAIN};
 pub use refused::{Refused, Why};
+pub use tar::{tar, TarRefused};
 pub use words::{bits_of, word_of, WORDS};

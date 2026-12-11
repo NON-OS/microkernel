@@ -65,7 +65,7 @@ pub fn step_external(
     /* The program did its part; a file that could not take its output is
      * still a failed command. */
     if let Some(capture) = capture {
-        if !capture.finish(out) && status == 0 {
+        if !capture.finish(out, status) && status == 0 {
             status = 1;
         }
     }

@@ -5468,6 +5468,7 @@
    "userland/nonos_dev",
    "userland/nonos_dev/templates/rust/Cargo.toml",
    "userland/nonos_dev/templates/rust/app.manifest",
+   "userland/nonos_dev/templates/rust/cargo-config.toml",
    "userland/nonos_dev/templates/rust/src",
    "userland/nonos_ed25519",
    "userland/nonos_git",
@@ -5496,6 +5497,7 @@
   "md": [
    "userland/nonos_dev/templates/rust/Cargo.toml",
    "userland/nonos_dev/templates/rust/app.manifest",
+   "userland/nonos_dev/templates/rust/cargo-config.toml",
    "userland/nonos_dev/templates/rust/src"
   ],
   "signed": []
@@ -9513,10 +9515,12 @@
    "abi/receipt_chain.toml",
    "src/security/local_build/rules_admit.rs",
    "userland/nonos_dev",
-   "userland/nonos_dev/templates/rust/app.manifest"
+   "userland/nonos_dev/templates/rust/app.manifest",
+   "userland/nonos_dev/templates/rust/cargo-config.toml"
   ],
   "md": [
-   "userland/nonos_dev/templates/rust/app.manifest"
+   "userland/nonos_dev/templates/rust/app.manifest",
+   "userland/nonos_dev/templates/rust/cargo-config.toml"
   ],
   "signed": []
  },

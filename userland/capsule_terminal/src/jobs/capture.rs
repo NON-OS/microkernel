@@ -17,9 +17,14 @@
 //! The output of a running program sent to a file (`> f`, `>> f`) or dropped
 //! (`> /dev/null`) instead of the screen. It is held as it arrives and
 //! written when the program ends, so the file holds what the program wrote,
-//! byte for byte, and a write that fails is said.
+//! byte for byte, and a write that fails is said. A command that does more
+//! with the output than keep it (`nonos dev build`) is given it whole, with
+//! the program status, instead of a file (`After`).
 
+use alloc::boxed::Box;
 use alloc::vec::Vec;
+
+use crate::command::output::Output;
 
 #[path = "capture_end.rs"]
 mod capture_end;
@@ -39,15 +44,37 @@ pub struct Capture {
     /// The program tags each message with its stream (`TAG_STDOUT`,
     /// `TAG_STDERR`): the Linux personality, whose stderr is on the screen.
     split: bool,
+    /// What takes the output when the program ends, in place of a file.
+    after: Option<Box<dyn After>>,
+}
+
+/// What a command does with all a program wrote, once it has ended.
+pub trait After {
+    /// `held` is everything the program wrote, `status` how it ended; false
+    /// when what was asked was not done.
+    fn done(self: Box<Self>, owner: u32, held: Vec<u8>, status: i32, out: &mut Output<'_>) -> bool;
 }
 
 impl Capture {
     pub fn to_file(owner: u32, path: Vec<u8>, append: bool) -> Self {
-        Self { owner, path, append, held: Vec::new(), over: 0, split: false }
+        Self { owner, path, append, held: Vec::new(), over: 0, split: false, after: None }
     }
 
     pub fn discard() -> Self {
-        Self { owner: 0, path: Vec::new(), append: false, held: Vec::new(), over: 0, split: false }
+        Self {
+            owner: 0,
+            path: Vec::new(),
+            append: false,
+            held: Vec::new(),
+            over: 0,
+            split: false,
+            after: None,
+        }
+    }
+
+    /// The output held whole for `after`, which takes it when the program ends.
+    pub fn then(owner: u32, after: Box<dyn After>) -> Self {
+        Self { after: Some(after), ..Self::to_file(owner, Vec::new(), false) }
     }
 
     /// Output from `tool`, which tags its streams when it is the Linux
