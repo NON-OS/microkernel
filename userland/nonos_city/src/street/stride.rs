@@ -30,7 +30,7 @@ pub const BODY: i64 = 120;
 /// Where the owner first stands: on the crossing of the hall, facing the hall
 /// and whoever waits there.
 pub fn start() -> Walker {
-    Walker { at: crossing(HALL_BLOCK).plus(v3(0, 0, 2400)), yaw: TURN / 2 }
+    Walker::new(crossing(HALL_BLOCK).plus(v3(0, 0, 2400)), TURN / 2)
 }
 
 fn inside(p: V3, at: V3, half: i64) -> bool {
@@ -63,7 +63,7 @@ pub fn step(city: &City, w: Walker, ahead: i64, turn: i32) -> Walker {
         .map(|d| w.at.plus(d))
         .find(|&p| !blocked(city, p))
         .unwrap_or(w.at);
-    Walker { at, yaw }
+    Walker { at, yaw, moving: at != w.at }
 }
 
 /// How far behind `w` the camera can ride, up to `back`, with nothing

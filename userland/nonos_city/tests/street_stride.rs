@@ -45,7 +45,7 @@ fn the_owner_starts_in_the_open_with_the_camera_fully_out() {
 fn walking_at_a_tower_stops_at_its_wall_and_never_enters() {
     let c = city();
     let (at, half) = building_base(&c, 0);
-    let mut w = Walker { at: spot(&c, Some(0), 0), yaw: TURN / 2 };
+    let mut w = Walker::new(spot(&c, Some(0), 0), TURN / 2);
     for _ in 0..40 {
         w = step(&c, w, 100, 0);
         assert!(!blocked(&c, w.at));
@@ -60,8 +60,8 @@ fn walking_at_a_tower_stops_at_its_wall_and_never_enters() {
 fn with_a_wall_behind_the_camera_comes_in() {
     let c = city();
     let door = spot(&c, Some(0), 0);
-    let facing_out = Walker { at: door.plus(v3(0, 0, 200)), yaw: 0 };
+    let facing_out = Walker::new(door.plus(v3(0, 0, 200)), 0);
     assert!(boom(&c, &facing_out, BACK) < 600);
-    let facing_in = Walker { at: door.plus(v3(0, 0, 200)), yaw: TURN / 2 };
+    let facing_in = Walker::new(door.plus(v3(0, 0, 200)), TURN / 2);
     assert_eq!(boom(&c, &facing_in, BACK), BACK);
 }

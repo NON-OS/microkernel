@@ -75,7 +75,7 @@ fn a_street_frame_is_the_same_each_time_and_shows_who_is_there() {
     let mut c = City::new();
     edit(1_000, &mut c, 0, "src/a.rs");
     let at = spot(&c, Some(0), 0);
-    let owner = Walker { at: at.plus(v3(700, 0, 2400)), yaw: 2048 };
+    let owner = Walker::new(at.plus(v3(700, 0, 2400)), 2048);
     let seen = draw(&c, &owner);
     assert!(seen == draw(&c, &owner), "drawn twice, the same");
     let mut empty = City::new();

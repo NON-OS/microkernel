@@ -37,27 +37,34 @@ pub const REACH: i64 = 30 * TILE;
 pub const BACK: i64 = 1500;
 pub const UP: i64 = 700;
 pub const PITCH: i32 = 90;
-/// The camera never comes nearer the owner back than this.
-pub const NEAREST: i64 = 420;
+/// How far over the owner head the camera rides at its nearest.
+pub const EYES: i64 = 60;
 
 /// The owner walking the street: where they stand and which way they face.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Walker {
     pub at: V3,
     pub yaw: i32,
+    /// Whether their last step went anywhere, so they are drawn striding.
+    pub moving: bool,
 }
 
-/// The camera riding behind `w`. Where a wall stands behind them it is
-/// drawn in, and rises and looks down as it comes, so the owner stays in
-/// sight over their own shoulder.
+impl Walker {
+    pub fn new(at: V3, yaw: i32) -> Walker {
+        Walker { at, yaw, moving: false }
+    }
+}
+
+/// The camera riding behind `w`. Where a wall stands behind them it comes
+/// in only as far as the space is clear, and drops toward their eyes as it
+/// does, so in an alley too narrow to stand back in the view is nearly
+/// their own and never from inside a wall.
 pub fn camera(city: &City, w: &Walker, width: i32, height: i32) -> Camera {
     let back = super::stride::boom(city, w, BACK);
-    let short = BACK - back;
     let (s, c) = (sin(w.yaw), cos(w.yaw));
-    let up = avatar::HEIGHT + UP + short / 3;
-    let ride = back.max(NEAREST);
-    let eye = w.at.plus(v3(-s * ride / ONE, up, -c * ride / ONE));
-    Camera::new(eye, w.yaw, PITCH + (short * 600 / BACK) as i32, width, height)
+    let up = avatar::HEIGHT + EYES + (UP - EYES) * back / BACK;
+    let eye = w.at.plus(v3(-s * back / ONE, up, -c * back / ONE));
+    Camera::new(eye, w.yaw, PITCH + ((BACK - back) * 40 / BACK) as i32, width, height)
 }
 
 fn near(cam: &Camera, p: V3) -> bool {
@@ -97,13 +104,8 @@ pub fn render_street(
             avatar::draw(&mut t, &cam, &p, now);
         }
     }
-    let me = Person {
-        at: owner.at,
-        yaw: owner.yaw,
-        colour: 0xFFE8_E4F0,
-        builder: false,
-        pose: Pose::Standing,
-    };
+    let pose = if owner.moving { Pose::Walking } else { Pose::Standing };
+    let me = Person { at: owner.at, yaw: owner.yaw, colour: 0xFFE8_E4F0, builder: false, pose };
     avatar::draw(&mut t, &cam, &me, now);
     cam
 }

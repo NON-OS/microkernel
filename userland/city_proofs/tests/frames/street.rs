@@ -42,10 +42,10 @@ fn the_street_by_the_hall_and_among_the_towers() {
     let door = spot(&city, city.agents[0].building, city.agents[0].id);
     let views = [
         ("street_start", start()),
-        ("street_hall", Walker { at: hall.plus(v3(0, 0, -4 * TILE)), yaw: 0 }),
+        ("street_hall", Walker::new(hall.plus(v3(0, 0, -4 * TILE)), 0)),
         ("street_avenue", step(&city, start(), 0, 1024)),
         ("street_back", step(&city, start(), 0, -1024)),
-        ("street_agents", Walker { at: door.plus(v3(450, 0, 450)), yaw: 2048 }),
+        ("street_agents", Walker::new(door.plus(v3(450, 0, 450)), 2048)),
     ];
     for (name, w) in views {
         assert!(!blocked(&city, w.at), "{name} stands in the open");
