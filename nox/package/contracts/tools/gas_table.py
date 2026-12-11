@@ -67,7 +67,7 @@ def machine():
 
 
 def cell(row, key):
-    return f"{row[key]:,}" if row else "—"
+    return f"{row[key]:,}" if row else "n/a"
 
 
 def table(name, local, fork, size):
