@@ -16,7 +16,7 @@
 use super::constants::{
     PNP_DEVICE_PS2_AUX, PNP_DEVICE_PS2_KBD, PNP_VENDOR_PS2_AUX, PNP_VENDOR_PS2_KBD,
 };
-use nonos_libc::{mk_device_list, DeviceRecord, BUS_KIND_ACPI};
+use nonos_libc::{slice::broker::device_list, DeviceRecord, BUS_KIND_ACPI};
 // The fabricated PS/2 records are appended after every PCI and ACPI record in
 // the broker table, and mk_device_list truncates silently to the caller
 // buffer. A device-rich board can exceed 32 records, which would make the
@@ -35,7 +35,7 @@ pub fn find_ps2_aux() -> Option<Found> {
 }
 fn find_platform(vendor: u16, device: u16, require_bar: bool) -> Option<Found> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = mk_device_list(0, buf.as_mut_ptr(), MAX_DEVICES as u64);
+    let n = device_list(0, &mut buf[..MAX_DEVICES as usize]);
     if n <= 0 {
         return None;
     }

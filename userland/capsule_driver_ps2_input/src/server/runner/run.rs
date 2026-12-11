@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 use alloc::vec;
 
-use nonos_libc::{mk_ipc_recv, mk_irq_wait};
+use nonos_libc::{ipc_recv, slice::into::irq_wait_into};
 
 use crate::protocol::{
     decode_request, E_INVAL, HDR_LEN, OP_CONTROLLER_STATUS, OP_GET_STATE, OP_HEALTHCHECK,
@@ -40,11 +40,11 @@ pub fn run(driver: Driver) -> ! {
         pump(&mut ctx, &mut prev_buttons);
         reinit_mouse(&mut ctx);
         sync_leds(&mut ctx);
-        let n = mk_ipc_recv(0, rx.as_mut_ptr(), HDR_LEN, POLL_IDLE_MS);
+        let n = ipc_recv(0, &mut rx[..HDR_LEN], POLL_IDLE_MS);
         if !nonos_libc::recv_ready(n) {
             // A port read by polling is drained on the next pass, not in 100 ms.
             let wait = if ctx.driver.polled() { POLL_IDLE_MS } else { IRQ_WAIT_MS };
-            let _ = mk_irq_wait(0, wait_seq, wait, &mut wait_seq);
+            let _ = irq_wait_into(0, wait_seq, wait, &mut wait_seq);
             continue;
         }
         let len = (n as usize).min(HDR_LEN);

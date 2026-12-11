@@ -13,10 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-use nonos_libc::mk_pio_read;
+use nonos_libc::slice::into::pio_read_into;
 pub fn read_port(grant_id: u64, offset: u16) -> Option<u8> {
     let mut value: u32 = 0;
-    let r = mk_pio_read(grant_id, offset, 1, &mut value);
+    let r = pio_read_into(grant_id, offset, 1, &mut value);
     if r < 0 {
         return None;
     }

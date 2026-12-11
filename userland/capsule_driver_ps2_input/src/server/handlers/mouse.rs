@@ -19,7 +19,7 @@ use crate::protocol::{
     MOUSE_EVENT_WIRE_LEN, MOUSE_POLL_PAYLOAD_PREFIX_LEN, RESP_HDR_LEN,
 };
 use crate::server::context::Context;
-use nonos_libc::{mk_ipc_send, mk_irq_ack};
+use nonos_libc::{ipc_send, mk_irq_ack};
 pub fn handle(ctx: &mut Context, req: &Request, tx: &mut [u8]) {
     drain(
         ctx.driver.pio_grant_id,
@@ -49,5 +49,5 @@ pub fn handle(ctx: &mut Context, req: &Request, tx: &mut [u8]) {
     encode_response_header(tx, req, payload_len);
     write_status(&mut tx[RESP_HDR_LEN..], 0);
     tx[RESP_HDR_LEN + 4..RESP_HDR_LEN + 8].copy_from_slice(&count.to_le_bytes());
-    let _ = mk_ipc_send(KERNEL_REPLY_ENDPOINT, tx.as_ptr(), RESP_HDR_LEN + payload_len as usize);
+    let _ = ipc_send(KERNEL_REPLY_ENDPOINT, &tx[..(RESP_HDR_LEN + payload_len as usize)]);
 }

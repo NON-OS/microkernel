@@ -18,7 +18,7 @@ use crate::protocol::{
     STATE_PAYLOAD_LEN, STATUS_LEN,
 };
 use crate::server::context::Context;
-use nonos_libc::mk_ipc_send;
+use nonos_libc::ipc_send;
 pub fn handle(ctx: &mut Context, req: &Request, tx: &mut [u8]) {
     let payload_len = (STATUS_LEN + STATE_PAYLOAD_LEN) as u32;
     encode_response_header(tx, req, payload_len);
@@ -38,5 +38,5 @@ pub fn handle(ctx: &mut Context, req: &Request, tx: &mut [u8]) {
     tx[off..off + 8].copy_from_slice(&ctx.mouse_ring.events_dropped.to_le_bytes());
     off += 8;
     tx[off..off + 8].copy_from_slice(&ctx.mouse_ring.sync_errors.to_le_bytes());
-    let _ = mk_ipc_send(KERNEL_REPLY_ENDPOINT, tx.as_ptr(), RESP_HDR_LEN + (payload_len as usize));
+    let _ = ipc_send(KERNEL_REPLY_ENDPOINT, &tx[..(RESP_HDR_LEN + (payload_len as usize))]);
 }

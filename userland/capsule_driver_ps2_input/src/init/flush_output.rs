@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 use crate::constants::{DATA_OFFSET, STATUS_AUX_DATA, STATUS_OFFSET, STATUS_OUTPUT_FULL};
-use nonos_libc::mk_pio_read;
+use nonos_libc::slice::into::pio_read_into;
 const MAX_FLUSH_BYTES: u32 = 16;
 
 /// Drain stale bytes from the output buffer, at most `MAX_FLUSH_BYTES`.
@@ -33,14 +33,14 @@ pub fn flush_output(grant_id: u64) -> bool {
 pub(super) fn flush_keys(grant_id: u64, keys: &mut dyn FnMut(u8)) -> bool {
     for _ in 0..MAX_FLUSH_BYTES {
         let mut status: u32 = 0;
-        if mk_pio_read(grant_id, STATUS_OFFSET, 1, &mut status) < 0 {
+        if pio_read_into(grant_id, STATUS_OFFSET, 1, &mut status) < 0 {
             return true;
         }
         if (status as u8) & STATUS_OUTPUT_FULL == 0 {
             return true;
         }
         let mut byte: u32 = 0;
-        let read = mk_pio_read(grant_id, DATA_OFFSET, 1, &mut byte) >= 0;
+        let read = pio_read_into(grant_id, DATA_OFFSET, 1, &mut byte) >= 0;
         if read && (status as u8) & STATUS_AUX_DATA == 0 {
             keys(byte as u8);
         }

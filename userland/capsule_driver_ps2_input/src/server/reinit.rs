@@ -22,7 +22,7 @@
 //! (a failing cable, an EC in a loop), is turned off as at start, and the
 //! console says so once.
 
-use nonos_libc::{mk_debug, mk_uptime_ms};
+use nonos_libc::{slice::bytes::debug_line, mk_uptime_ms};
 
 use crate::init::{disable_aux, reenable_mouse, restore_keyboard};
 use crate::mouse::MouseParser;
@@ -50,7 +50,7 @@ pub fn reinit_mouse(ctx: &mut Context) {
             }
         }
     };
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(&line);
 }
 
 /// The aux port off and the keyboard port on, as when the mouse fails at

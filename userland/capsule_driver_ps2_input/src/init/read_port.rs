@@ -24,7 +24,7 @@
 //! before anything serves the keyboard, it is dropped and counted; when the
 //! serve loop brings a mouse up again, a key goes to the decode of the keyboard.
 
-use nonos_libc::{mk_pio_read, Deadline};
+use nonos_libc::{slice::into::pio_read_into, Deadline};
 
 use super::dropped::drop_byte;
 use super::pause::Pause;
@@ -49,12 +49,12 @@ pub fn read_routed(
     let mut pause = Pause::new();
     loop {
         let mut status = 0u32;
-        if mk_pio_read(grant_id, STATUS_OFFSET, 1, &mut status) < 0 {
+        if pio_read_into(grant_id, STATUS_OFFSET, 1, &mut status) < 0 {
             return Err(WaitError::Read);
         }
         if status as u8 & STATUS_OUTPUT_FULL != 0 {
             let mut data = 0u32;
-            if mk_pio_read(grant_id, DATA_OFFSET, 1, &mut data) < 0 {
+            if pio_read_into(grant_id, DATA_OFFSET, 1, &mut data) < 0 {
                 return Err(WaitError::Read);
             }
             if (status as u8 & STATUS_AUX_DATA != 0) == aux {

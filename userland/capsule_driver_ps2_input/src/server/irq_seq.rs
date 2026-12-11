@@ -13,14 +13,14 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-use nonos_libc::{mk_irq_poll, IrqPollOut};
+use nonos_libc::{slice::into::irq_poll_into, IrqPollOut};
 
 pub(super) fn poll_seq(grant_id: u64) -> u64 {
     if grant_id == 0 {
         return 0;
     }
     let mut out = IrqPollOut { seq: 0, overflow: 0 };
-    if mk_irq_poll(grant_id, &mut out) < 0 {
+    if irq_poll_into(grant_id, &mut out) < 0 {
         return 0;
     }
     out.seq

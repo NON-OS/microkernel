@@ -22,7 +22,7 @@
 //! second, libps2 gives a device 200 ms to acknowledge a byte and longer to
 //! answer a command.
 
-use nonos_libc::{mk_pio_read, Deadline};
+use nonos_libc::{slice::into::pio_read_into, Deadline};
 
 use super::pause::Pause;
 use crate::constants::{STATUS_INPUT_FULL, STATUS_OFFSET};
@@ -50,7 +50,7 @@ fn wait(grant_id: u64, timeout_ms: u64, done: impl Fn(u8) -> bool) -> Result<(),
     let mut pause = Pause::new();
     loop {
         let mut status = 0u32;
-        if mk_pio_read(grant_id, STATUS_OFFSET, 1, &mut status) < 0 {
+        if pio_read_into(grant_id, STATUS_OFFSET, 1, &mut status) < 0 {
             return Err(WaitError::Read);
         }
         if done(status as u8) {
