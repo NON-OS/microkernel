@@ -56,6 +56,18 @@ impl<S: Sectors> Drive<S> {
         let mut block = vec![0u8; HEADER_BYTES];
         read_bytes(&dev, 0, &mut block)?;
         let header = verify_header(&block, keys, floor)?;
+        Self::with(dev, capacity, header, cache)
+    }
+
+    /// The drive from the header block the kernel verified when it kept the
+    /// drive (signatures and floor included), never from sector 0, which
+    /// may have changed since. The block is still parsed, and the group list
+    /// and table are checked against its roots, as `open` does.
+    pub fn from_kept_header(dev: S, capacity: u64, block: &[u8], cache: usize) -> Result<Self, Error> {
+        Self::with(dev, capacity, Header::parse(block)?, cache)
+    }
+
+    fn with(dev: S, capacity: u64, header: Header, cache: usize) -> Result<Self, Error> {
         if !header.fits(capacity) {
             return Err(Error::Geometry);
         }

@@ -54,3 +54,7 @@ required-features = ["testing"]
 [[test]]
 name = "reader"
 required-features = ["testing"]
+
+[[test]]
+name = "kept"
+required-features = ["testing"]
