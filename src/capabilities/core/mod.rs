@@ -24,6 +24,7 @@ mod derive;
 pub mod ipc;
 pub mod life;
 pub mod make;
+pub mod mask;
 pub mod member;
 pub mod notice;
 pub mod objects;

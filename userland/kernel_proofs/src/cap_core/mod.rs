@@ -40,6 +40,8 @@ mod member_tests;
 #[cfg(test)]
 mod make_tests;
 #[cfg(test)]
+mod mask_tests;
+#[cfg(test)]
 mod rendezvous_tests;
 #[cfg(test)]
 mod notice_tests;

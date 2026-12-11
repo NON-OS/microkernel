@@ -71,3 +71,7 @@ mod mmu_block_tests;
 /// The local APIC accessors take only register-shaped offsets.
 #[path = "lapic_shape/mod.rs"]
 pub mod lapic_shape;
+
+/// The capability table follows the word of the process on every change.
+#[path = "class_mask_follow_tests.rs"]
+mod class_mask_follow_tests;

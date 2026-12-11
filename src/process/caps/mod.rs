@@ -94,7 +94,19 @@ fn group(pid: u32) -> Option<Vec<Arc<ProcessControlBlock>>> {
 
 fn apply(pcbs: &[Arc<ProcessControlBlock>], from: u64, change: Change) -> Result<(), Refusal> {
     let members: Option<Vec<Member>> = pcbs.iter().map(|p| member(p)).collect();
-    reissue(&members.ok_or(Refusal::Unsigned)?, from, change)
+    let done = reissue(&members.ok_or(Refusal::Unsigned)?, from, change);
+    // Whatever reissue left (a refusal can withdraw everything), the table.
+    if let Some(pcb) = pcbs.first() {
+        follow_table(pcb);
+    }
+    done
+}
+
+/// Bring the capability table of `pcb` process to the word it holds now.
+fn follow_table(pcb: &ProcessControlBlock) {
+    let key = crate::capabilities::held::key_of(pcb);
+    let bits = pcb.caps_bits.load(Ordering::Acquire);
+    crate::capabilities::held::set_class_mask(pcb.thread_group_id(), key, bits);
 }
 
 /// Refresh the stored token after the address space of the PCB has been
@@ -203,7 +215,10 @@ pub fn install_spawn(pid: u32, mask: u64) -> Option<()> {
         pcb.caps_manifest_installed
             .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
             .ok()
-            .map(|_| publish(&pcb.authority_cells(), fresh))
+            .map(|_| {
+                publish(&pcb.authority_cells(), fresh);
+                follow_table(pcb);
+            })
     })
     .flatten()
 }

@@ -55,6 +55,19 @@ pub fn open_process(pid: Pid, key: usize, classes: u64) {
     open(held, pid, key, classes, OPEN_SLOTS);
 }
 
+/// The process `key`, whose table is at `group`, now holds the capability
+/// word `classes`: the class mask of its table follows, and a class it no longer
+/// holds leaves the table (core::mask). Taken under caps' MUTATE: HELD is a
+/// leaf, so that order is the only one. A thread whose call went with a
+/// removed slot is woken.
+pub fn set_class_mask(group: Pid, key: usize, classes: u64) {
+    let woken = with(|h| {
+        let gone = super::core::mask::set_mask(h, group, key, classes);
+        if gone > 0 { stirred(h) } else { Vec::new() }
+    });
+    wake(woken.unwrap_or_default());
+}
+
 /// Thread `tid` joins its process `key`, whose table is at `group`.
 pub fn join_thread(group: Pid, key: usize, tid: Pid) {
     if let Some(held) = HELD.lock().as_mut() {
