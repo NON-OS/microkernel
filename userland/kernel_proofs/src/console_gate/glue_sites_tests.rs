@@ -27,8 +27,9 @@ struct Site(&'static str, &'static str, &'static str, &'static str, &'static [&'
 
 const HEART: &str = "let Some(fb) = crate::kernel_core::init::framebuffer::drawable() else {";
 const PIXELS: &[&str] = &[
+    "let native = fb.packing.pack(color);",
     "let base = (fb.base_va.as_u64() + fb.offset as u64) as *mut u32;",
-    "core::ptr::write_volatile(base.add(off as usize), color)",
+    "core::ptr::write_volatile(base.add(off as usize), native)",
 ];
 const LOG_BIND: &str = "let Some(draw) = drawable() else {";
 const LOG: &[&str] = &["let fb: &KernelFramebuffer = &draw;", "fill_rect(fb,", "draw_char(fb,"];

@@ -56,7 +56,10 @@ fn the_held_refusal_stops_the_boot_once_the_panel_is_mapped() {
     assert!(STOP.contains("Needs::Consent if !super::no_iommu::BUILT"));
     assert!(STOP.contains("Enable it in firmware to boot this image."));
     assert!(STOP.contains("_ => needs.line()"));
-    assert!(STOP.contains("crate::boot::stop(\"IOMMU\", line);"));
+    // The band carries the DART summary on aarch64 and nothing more elsewhere;
+    // stop_with ends in the halt loop (glue_screens_tests.rs).
+    assert!(STOP.contains("crate::boot::stop_with(\"IOMMU\", line, more);"));
+    assert!(STOP.contains("let more: &[u8] = b\"\";"));
     let mapped = FB.rfind("ArchSpecificHandoff::Riscv64").expect("the last arm");
     let stop = FB.find("crate::memory::iommu::stop_if_no_iommu_refused();").expect("stop");
     assert!(mapped < stop, "after the mapping, so the band is drawn");
@@ -75,10 +78,35 @@ fn the_gauntlet_is_the_agentproof_build_and_runs_with_an_iommu() {
     assert!(GAUNTLET.contains("\"--lane\", \"iommu=intel\""));
 }
 
+fn show() -> &'static str {
+    let at = NOTICE.find("pub fn show_notice(").expect("show_notice");
+    &NOTICE[at..at + NOTICE[at..].find("\n}\n").expect("end")]
+}
+
 #[test]
 fn the_stop_is_the_only_thing_on_the_panel() {
-    let band = NOTICE.find("fill_rect(fb, 0, 0, fb.width, band, BAND_COLOR);").expect("band");
-    let blank = NOTICE.find("fill_rect(fb, 0, band, fb.width, fb.height - band, BLANK);");
+    let s = show();
+    let band = s.find("fill_rect(fb, 0, at, fb.width, band, BAND_COLOR);").expect("band");
+    let blank =
+        s.find("if at == 0 {\n        fill_rect(fb, 0, band, fb.width, fb.height - band, BLANK);");
     assert!(blank.is_some_and(|b| b > band), "what the loader drew is cleared under the band");
-    assert!(NOTICE.contains(".min(fb.height);"), "the band never runs past the panel");
+    assert!(
+        s.contains("let at = if keeps_log() { room(fb, band) } else { 0 };"),
+        "else at the head"
+    );
+    assert!(s.contains(".min(fb.height);"), "the band never runs past the panel");
+}
+
+#[test]
+fn over_a_console_log_the_band_is_drawn_last_at_the_foot() {
+    let r = &NOTICE[NOTICE.find("fn room(").expect("room")..];
+    let r = &r[..r.find("\n}\n").expect("end")];
+    assert!(r.contains("let floor = fb.height - band;"), "the band ends at the foot");
+    assert!(r.ends_with("\n    floor"), "drawn from the floor down");
+    let quiet = r.find("super::disable_display();").expect("the boot log stops drawing");
+    let loader = r.find("panel_rows::release();").expect("the panel console stops drawing");
+    assert!(r.find("scroll_up(").is_some_and(|m| m < quiet && quiet < loader));
+    let k = &NOTICE[NOTICE.find("fn keeps_log(").expect("keeps_log")..];
+    let k = &k[..k.find("\n}\n").expect("end")];
+    assert!(k.contains("panel_rows::rows().is_some()") && k.ends_with("super::on_screen()"));
 }

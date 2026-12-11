@@ -20,7 +20,7 @@
 //! strip ask the gate.
 
 use super::glue_sites_tests::BLIT_RS;
-use super::text_items::naming;
+use super::text_items::{flat_body, naming};
 
 const HEART: &str = "interrupts/timer/heartbeat/";
 
@@ -37,4 +37,12 @@ fn only_the_gated_draws_and_the_pixel_helper_touch_the_address() {
     let strip = "security/workbench/ask/screen.rs";
     let asking = [bar, tick, blip, gate, shown, strip, "sys/boot_log/render.rs", BLIT_RS];
     assert_eq!(naming("drawable("), asking);
+}
+
+#[test]
+fn the_boot_log_learns_the_mapping_as_a_yes_or_no() {
+    let asks = flat_body("sys/boot_log/init.rs", "pub fn init_after_fb(");
+    assert!(asks.contains("ifcrate::kernel_core::init::framebuffer::is_mapped(){take_screen();}"));
+    let says = flat_body("kernel_core/init/framebuffer/state.rs", "pub(crate) fn is_mapped(");
+    assert_eq!(says, "FRAMEBUFFER.get().is_some()", "the answer carries no more");
 }
