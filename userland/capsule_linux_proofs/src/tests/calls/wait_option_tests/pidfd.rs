@@ -18,7 +18,7 @@
 //! reaps that child and no other, from the lists of its parent.
 
 use crate::linux::abi::errno::EBADF;
-use crate::linux::call::pidfd_life::{bits, kept, life, wait_for, Life, POLLHUP, POLLIN};
+use crate::linux::call::pidfd::life::{bits, kept, life, wait_for, Life, POLLHUP, POLLIN};
 use crate::linux::call::wait_opts::{WALL, WEXITED, WNOHANG, WNOWAIT};
 use crate::linux::call::wait_take::{take, Found};
 

@@ -61,6 +61,7 @@ impl Guest {
             umask: crate::linux::call::DEFAULT_UMASK,
             forked: Vec::new(),
             tasks: 0,
+            pidfd_found: crate::linux::call::pidfd::Found::Nowhere,
             ended: Vec::new(),
             sleepers: Vec::new(),
             blocked: Vec::new(),

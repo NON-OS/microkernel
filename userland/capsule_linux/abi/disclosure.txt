@@ -130,6 +130,7 @@ gettid | the calling thread's number in the family | family numbering
 tkill | as kill | as kill
 tgkill | as kill | as kill
 pidfd_send_signal | as kill, for the child its pidfd names | as kill
+pidfd_open | whether a number names a process of its own family, and whether it has ended | as kill with signal 0, inside the family's own pid namespace
 time | the wall clock in seconds | as gettimeofday
 futex | wakes among its own threads | its own state
 getdents64 | names in the Linux tree or its private dirs | as open

@@ -27,8 +27,7 @@ pub mod ioctl_req;
 #[path = "../../../../capsule_linux/src/linux/call/iovec.rs"]
 pub mod iovec;
 pub mod mem;
-#[path = "../../../../capsule_linux/src/linux/call/spawn/pidfd/life.rs"]
-pub mod pidfd_life;
+pub mod pidfd;
 #[path = "../../../../capsule_linux/src/linux/call/random_flags.rs"]
 pub mod random_flags;
 #[path = "../../../../capsule_linux/src/linux/call/signal_act/mod.rs"]

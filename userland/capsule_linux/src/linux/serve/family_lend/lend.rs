@@ -58,5 +58,6 @@ impl Family {
         g.pipe_ends = Vec::new();
         g.event_used = Vec::new();
         g.timer_used = Vec::new();
+        g.pidfd_found = crate::linux::call::pidfd::Found::Nowhere;
     }
 }

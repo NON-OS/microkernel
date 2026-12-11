@@ -69,6 +69,7 @@ fn first(guest: &mut Guest, frame: &ForeignFrame) -> Option<Answer> {
         ns::RT_SIGSUSPEND => call::rt_sigsuspend(guest, tid, a[0], a[1]),
         ns::RT_SIGTIMEDWAIT => call::rt_sigtimedwait(guest, tid, a[0], a[1], a[2], a[3]),
         ns::PIDFD_SEND_SIGNAL => call::pidfd::send_signal(guest, tid, a),
+        ns::PIDFD_OPEN => Answer::value(call::pidfd::open(guest, a)),
         _ => return None,
     })
 }

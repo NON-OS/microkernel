@@ -90,6 +90,9 @@ pub struct Guest {
     /// the family lends this guest its pipes, which fork and clone are
     /// refused past.
     pub tasks: usize,
+    /// What the family holds under the pid a pidfd_open names, lent for
+    /// that one call; `Nowhere` for every other.
+    pub pidfd_found: crate::linux::call::pidfd::Found,
     /// Children that have ended, with their exit codes, until waited for.
     pub ended: Vec<(u32, i32)>,
     /// Threads parked in a sleep: the monotonic deadline, and who.

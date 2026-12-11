@@ -23,6 +23,7 @@
 use nonos_libc::ForeignFrame;
 
 use crate::linux::abi::{errno, nr, nr_path as np, nr_sig as ns};
+use crate::linux::call::pidfd::open_rule::names_a_pid;
 
 use super::pid_ns::PidNs;
 
@@ -44,6 +45,7 @@ fn args_in(ns: &PidNs, call: u64, a: &mut [u64; 6]) -> Result<(), u64> {
         /* waitid names a pid or a group only for P_PID and P_PGID. */
         ns::WAITID if matches!(a[0], 1 | 2) && a[1] != 0 => (&[1], errno::ECHILD),
         ns::RT_SIGQUEUEINFO => (&[0], errno::ESRCH),
+        ns::PIDFD_OPEN if names_a_pid(a[0] as i32, a[1] as u32) => (&[0], errno::ESRCH),
         np::KILL | np::TKILL | np::GETPGID | np::GETSID => (&[0], errno::ESRCH),
         // The thread group, then the thread: both are numbers the guest was given.
         np::TGKILL | ns::RT_TGSIGQUEUEINFO => (&[0, 1], errno::ESRCH),

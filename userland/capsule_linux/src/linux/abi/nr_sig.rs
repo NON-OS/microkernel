@@ -38,3 +38,4 @@ pub const RT_TGSIGQUEUEINFO: u64 = 297;
 pub const SIGNALFD: u64 = 282;
 pub const SIGNALFD4: u64 = 289;
 pub const PIDFD_SEND_SIGNAL: u64 = 424;
+pub const PIDFD_OPEN: u64 = 434;
