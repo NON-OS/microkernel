@@ -126,3 +126,33 @@ gives the rated read. A virtio disk in a KVM guest names no model and its
 rate is that of the host, so B-7 is measured on a machine with the NVMe drive
 itself. Not yet measured.
 
+
+## A DeepSeek-V3 shaped file end to end (B-R1, B-R2)
+
+Before the 671B and 1T runs, Tide opened a real file of the same shape:
+Moonlight-16B-A3B-Instruct Q2_K (gabriellarson/Moonlight-16B-A3B-Instruct-GGUF,
+6,582,288,992 bytes, SHA-256 `9acf7c0b7af7d21efc56c70e8bf989fc796184bfb771115726b3ebb0aa4c3934`).
+It is a July 2025 conversion: the latent expansion split into `attn_k_b`
+and `attn_v_b`, the head widths in the `_mla` keys, sigmoid routing with
+a selection bias, IQ4_NL tensors beside the K-quants, and the `kimi-k2`
+pre-tokenizer. It has no low-rank query and no expert groups, which only
+the tiny model in `tide_engine_proofs` covers.
+
+Host run, not booted, on 4187eba46 (KVM guest, Xeon @ 2.10GHz, 4 threads,
+class X86Amx). The prompt is the Kimi template around "What is the
+capital of France? Answer in one sentence.", 19 tokens by `tide-tok`:
+
+```
+tide-run MODEL 163587,2482,163601,5376,387,276,10484,318,15383,30,61982,306,1101,23819,13,163586,163588,69702,163601 24 4
+tide-run MODEL <same ids> 24 4 best streamed held=1024 cache=1024 predict
+```
+
+Both print the same 24 greedy tokens. Decoded by `tide_text`, they read
+"The capital of France is Paris." followed by `<|im_end|>`; tide-run does
+not stop at the end of a turn, so the tokens after it are a continuation.
+Resident: prefill 19 tokens in 7.304 s, decode 23 tokens in 10.311 s
+(2.23 tok/s), log SHA-256 `587059848b83c4e88dc6bd293ac29df28040c363c3540d3df4932dd9f44a10c8`.
+Streamed with 1 GiB held and 1 GiB of experts kept: 11,990 MiB read,
+decode 1.77 tok/s, log SHA-256 `53f0191479d52dc72cd410485c81bc523b8b5f7dbe3f3799f489b851d13c92f4`.
+The run checks that the file opens and answers; the speeds are this
+guest, not a record.
