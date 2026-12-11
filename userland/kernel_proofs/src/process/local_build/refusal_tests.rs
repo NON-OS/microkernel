@@ -36,5 +36,5 @@ fn an_image_the_loader_refuses_is_enoexec_and_a_refused_tag_stays_eacces() {
     let rest = at(map, "| LoadError::Spawn(_) => ERRNO_ACCES,");
     assert!(elf < rest, "the ElfLoad arm comes before the arm that takes every other spawn error");
     let tag = at(map, "| LoadError::NotLocalBuild");
-    assert!(tag < rest, "a tag that is not this machine's is still a refusal of authority");
+    assert!(tag < rest, "a tag made on another machine is still a refusal of authority");
 }
