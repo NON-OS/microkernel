@@ -18,6 +18,7 @@ use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::widgets::Rect;
 
 use crate::ui::layout::top;
+use crate::ui::text::body_band;
 
 pub const SIDEBAR_W: u32 = 208;
 pub const SIDEBAR_MIN: u32 = 62;
@@ -50,9 +51,9 @@ pub fn nav_item(w: u32, index: usize) -> Rect {
     let inner = sidebar_w(w).saturating_sub(pad * 2);
     Rect {
         x: pad,
-        y: top() + s.px(NAV_TOP) + index as u32 * (s.px(NAV_H) + s.px(NAV_GAP)),
+        y: top() + s.px(NAV_TOP) + index as u32 * (body_band(NAV_H) + s.px(NAV_GAP)),
         w: inner,
-        h: s.px(NAV_H),
+        h: body_band(NAV_H),
     }
 }
 

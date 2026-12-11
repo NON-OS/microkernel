@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_toolkit::design::scale::scale;
+use nonos_toolkit::font::ttf::{band, line_height};
 
 const BODY_PX: f32 = 17.0;
 const TITLE_PX: f32 = 20.0;
@@ -36,9 +37,18 @@ pub fn head_px() -> f32 {
     scale().font(HEAD_PX)
 }
 
-/// The height of a line box at the display scale in force, in drawing pixels.
+/// A line box height at the display scale in force, in drawing pixels: the
+/// usual one, or the line of the body text when the chosen text size draws it
+/// taller, so what is centred in a line box stays centred.
 pub fn line_h() -> u32 {
-    scale().px(LINE_H)
+    scale().px(LINE_H).max(line_height(body_px()).max(0) as u32)
+}
+
+/// A band holding one line of body text: `base` logical pixels, or the line
+/// and a little air when the chosen text size draws it taller.
+pub fn body_band(base: u32) -> u32 {
+    let s = scale();
+    band(s.px(base), body_px(), 1, s.px(8))
 }
 
 pub fn center_y(y: u32, h: u32) -> i32 {

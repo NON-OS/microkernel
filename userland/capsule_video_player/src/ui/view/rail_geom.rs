@@ -21,6 +21,7 @@ use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::widgets::Rect;
 
 use crate::catalog::folders::LABELS;
+use crate::ui::text::body_band;
 
 /// The rows of the rail: every folder, then one per root.
 pub const RAIL_ROWS: usize = LABELS.len() + 1;
@@ -36,7 +37,7 @@ const BTN_H: u32 = 38;
 
 /// Row `i` of the rail: 0 is every folder, then one row per root.
 pub fn rail_row(body: Rect, i: usize) -> Rect {
-    let (s, row_h) = (scale(), scale().px(ROW_H));
+    let (s, row_h) = (scale(), body_band(ROW_H));
     Rect { x: body.x, y: body.y + s.px(RAIL_TOP) + i as u32 * row_h, w: s.px(RAIL_W), h: row_h }
 }
 

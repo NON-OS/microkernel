@@ -26,7 +26,7 @@ use crate::catalog::entry::parent_dir;
 use crate::ui::format::{duration, resolution, size};
 use crate::ui::icon;
 use crate::ui::target::Target;
-use crate::ui::text::{body_px, head_px, line_h};
+use crate::ui::text::{body_band, body_px, head_px, line_h};
 use crate::ui::widget::poster::paint_poster;
 
 const POSTER_W: u32 = 260;
@@ -108,7 +108,8 @@ pub fn paint(fb: &mut PaintBuffer, app: &VideoApp, outer: Rect) {
     let value_x = col_x + s.px(150);
     let value_w = (col_x + col_w).saturating_sub(value_x);
     for (i, (key, value)) in rows.iter().enumerate() {
-        let y = (info_y + s.px(26) + i as u32 * s.px(ROW_H)) as i32;
+        let first = s.px(26).max(line_h() + s.px(5));
+        let y = (info_y + first + i as u32 * body_band(ROW_H)) as i32;
         text::left(fb, col_x, y, key, theme.muted, body_px());
         let shown = text::truncate(value, value_w, body_px());
         text::left(fb, value_x, y, &shown, theme.text, body_px());
