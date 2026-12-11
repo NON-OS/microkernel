@@ -15,19 +15,25 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The raw stage padded to `__image_end`, the carry header, then the
-//! kernel (nonos-apple-stage1/src/carry.rs). The kernel is checked before
-//! it is appended, and the whole object is read back as the stage reads it
-//! before it is returned.
+//! kernel (nonos-apple-stage1/src/carry.rs). The kernel is admitted as the
+//! stage admits it before it is appended (stage.rs): its signatures
+//! (`kernel_check::signed`), then the floor and its self-attestation under
+//! the enrolled root (`admitted::admit`). The whole object is then read back
+//! as the stage reads it before it is returned.
 
+use crate::admitted::{self, NotAdmitted};
 use crate::carry::{self, CarryError, HEADER_LEN, MAGIC};
 use crate::kernel_check::{self, Anchors, Refused};
 use crate::public_key::ed25519_id;
+use crate::self_attest_check::attests_under;
 use nonos_mldsa65::PUBLIC_LEN;
 
-/// The keys and rollback floor the stage was built with.
+/// The keys, kernel attestation root and rollback floor the stage was
+/// built with.
 pub struct Trust {
     pub ed25519: [u8; 32],
     pub mldsa65: Box<[u8; PUBLIC_LEN]>,
+    pub attest_root: [u8; 32],
     pub floor: u32,
 }
 
@@ -45,10 +51,8 @@ pub enum Refusal {
     TrailingBytes,
     /// The signature check of the stage refuses the kernel.
     Kernel(Refused),
-    /// The kernel has no self-attestation trailer.
-    Unattested,
-    /// The rollback index of the kernel is below the floor of the stage.
-    BelowFloor { index: u32, floor: u32 },
+    /// The stage floor or self-attestation check refuses the kernel.
+    NotAdmitted(NotAdmitted),
 }
 
 /// What the stage would find carried.
@@ -62,17 +66,14 @@ fn admit(kernel: &[u8], trust: &Trust) -> Result<u32, Refusal> {
     let id = ed25519_id(&trust.ed25519);
     let anchors = Anchors { ed25519: &trust.ed25519, ed25519_id: &id, mldsa65: &trust.mldsa65 };
     let signed = kernel_check::signed(kernel, &anchors).map_err(Refusal::Kernel)?;
-    if signed.proof.is_none() {
-        return Err(Refusal::Unattested);
-    }
-    if signed.rollback_index < trust.floor {
-        return Err(Refusal::BelowFloor { index: signed.rollback_index, floor: trust.floor });
-    }
-    Ok(signed.rollback_index)
+    let index = signed.rollback_index;
+    let attests = |k: &[u8], p: &[u8]| attests_under(&trust.attest_root, k, p);
+    admitted::admit(signed, trust.floor, attests).map_err(Refusal::NotAdmitted)?;
+    Ok(index)
 }
 
 /// Read `object` as the stage does: the header at `image_end`, the kernel
-/// after it, then the kernel signatures, trailer and index.
+/// after it, then the kernel signatures, floor and self-attestation.
 pub fn check(object: &[u8], image_end: u64, trust: &Trust) -> Result<Carried, Refusal> {
     let at = usize::try_from(image_end).map_err(|_| Refusal::NoHeader)?;
     let header = at

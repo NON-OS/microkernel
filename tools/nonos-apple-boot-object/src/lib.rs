@@ -21,14 +21,19 @@ pub mod compose;
 pub mod elf_symbol;
 pub mod public_key;
 
-// The stage reading of the carried kernel and of its signatures,
-// mounted as they are, with the image format of the loader and signed message
-// that the stage mounts in turn. kernel_check names them `crate::...`.
+// The stage reading of the carried kernel, its signatures and its
+// admission, mounted as they are, with the image format of the loader, signed
+// message and self-attestation check that the stage mounts in turn.
+// kernel_check and admitted name them `crate::...`.
+#[path = "../../../nonos-apple-stage1/src/admitted.rs"]
+pub mod admitted;
 #[path = "../../../nonos-apple-stage1/src/carry.rs"]
 pub mod carry;
 #[allow(dead_code, unused_imports, clippy::op_ref)]
 #[path = "../../../nonos-bootloader/src/image_format/mod.rs"]
 pub mod image_format;
+#[path = "../../../nonos-bootloader/src/kernel_verify/self_attest_check.rs"]
+pub mod self_attest_check;
 #[path = "../../../nonos-bootloader/src/kernel_verify/signature_message.rs"]
 pub mod signature_message;
 // Signed is sealed by a private field, as the stage wants it.

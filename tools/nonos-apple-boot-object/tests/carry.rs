@@ -20,7 +20,8 @@
 #[path = "support/fixture.rs"]
 mod fixture;
 
-use fixture::{stage_elf, Keys};
+use fixture::{stage_elf, Keys, Trailer};
+use nonos_apple_boot_object::admitted::NotAdmitted;
 use nonos_apple_boot_object::carry::{self, CarryError, HEADER_LEN, MAGIC};
 use nonos_apple_boot_object::kernel_check::Refused;
 use nonos_apple_boot_object::{check, compose, elf_symbol, Carried, Refusal};
@@ -31,7 +32,7 @@ static RAW: [u8; 0x1_8000] = [0x11; 0x1_8000];
 #[test]
 fn the_stage_reads_what_compose_writes() {
     let keys = Keys::new(7);
-    let kernel = keys.kernel(9, true);
+    let kernel = keys.kernel(9, Trailer::Enrolled);
     let object = compose(&RAW, IMAGE_END, &kernel, &keys.trust(9)).unwrap();
     let at = IMAGE_END as usize;
     assert_eq!(&object[..RAW.len()], &RAW[..]);
@@ -49,7 +50,8 @@ fn the_stage_reads_what_compose_writes() {
 #[test]
 fn a_truncated_carry_is_refused() {
     let keys = Keys::new(7);
-    let object = compose(&RAW, IMAGE_END, &keys.kernel(3, true), &keys.trust(0)).unwrap();
+    let object =
+        compose(&RAW, IMAGE_END, &keys.kernel(3, Trailer::Enrolled), &keys.trust(0)).unwrap();
     for cut in [1, 64, object.len() - IMAGE_END as usize - 17] {
         let short = &object[..object.len() - cut];
         let got = check(short, IMAGE_END, &keys.trust(0));
@@ -65,12 +67,13 @@ fn a_truncated_carry_is_refused() {
 #[test]
 fn a_mis_signed_carry_is_refused() {
     let (keys, other) = (Keys::new(7), Keys::new(8));
-    let kernel = other.kernel(3, true);
+    let kernel = other.kernel(3, Trailer::Enrolled);
     assert_eq!(
         compose(&RAW, IMAGE_END, &kernel, &keys.trust(0)),
         Err(Refusal::Kernel(Refused::Signer))
     );
-    let mut object = compose(&RAW, IMAGE_END, &keys.kernel(3, true), &keys.trust(0)).unwrap();
+    let mut object =
+        compose(&RAW, IMAGE_END, &keys.kernel(3, Trailer::Enrolled), &keys.trust(0)).unwrap();
     object[IMAGE_END as usize + 16 + 100] ^= 1;
     let got = check(&object, IMAGE_END, &keys.trust(0));
     let both = Refused::Signature { ed25519: false, mldsa65: false };
@@ -80,16 +83,32 @@ fn a_mis_signed_carry_is_refused() {
 #[test]
 fn the_floor_and_the_trailer_are_required() {
     let keys = Keys::new(7);
-    let low = compose(&RAW, IMAGE_END, &keys.kernel(4, true), &keys.trust(5));
-    assert_eq!(low, Err(Refusal::BelowFloor { index: 4, floor: 5 }));
-    let bare = compose(&RAW, IMAGE_END, &keys.kernel(5, false), &keys.trust(5));
-    assert_eq!(bare, Err(Refusal::Unattested));
+    let low = compose(&RAW, IMAGE_END, &keys.kernel(4, Trailer::Enrolled), &keys.trust(5));
+    assert_eq!(low, Err(Refusal::NotAdmitted(NotAdmitted::BelowFloor { index: 4, floor: 5 })));
+    let bare = compose(&RAW, IMAGE_END, &keys.kernel(5, Trailer::Absent), &keys.trust(5));
+    assert_eq!(bare, Err(Refusal::NotAdmitted(NotAdmitted::NoProof)));
+}
+
+#[test]
+fn a_forged_trailer_or_another_root_is_refused() {
+    let keys = Keys::new(7);
+    let attestation = Err(Refusal::NotAdmitted(NotAdmitted::Attestation));
+    let forged = compose(&RAW, IMAGE_END, &keys.kernel(5, Trailer::Forged), &keys.trust(5));
+    assert_eq!(forged, attestation);
+    let mut elsewhere = keys.trust(5);
+    elsewhere.attest_root[0] ^= 1;
+    let got = compose(&RAW, IMAGE_END, &keys.kernel(5, Trailer::Enrolled), &elsewhere);
+    assert_eq!(got, attestation);
+    // The stage checks the floor first, so the proof of an older kernel is never run.
+    let old = compose(&RAW, IMAGE_END, &keys.kernel(4, Trailer::Forged), &keys.trust(5));
+    assert_eq!(old, Err(Refusal::NotAdmitted(NotAdmitted::BelowFloor { index: 4, floor: 5 })));
 }
 
 #[test]
 fn a_stage_longer_than_its_image_is_refused() {
     let keys = Keys::new(7);
-    let got = compose(&RAW, RAW.len() as u64 - 1, &keys.kernel(1, true), &keys.trust(0));
+    let got =
+        compose(&RAW, RAW.len() as u64 - 1, &keys.kernel(1, Trailer::Enrolled), &keys.trust(0));
     assert_eq!(got, Err(Refusal::StageLongerThanImage));
 }
 

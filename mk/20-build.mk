@@ -1848,8 +1848,10 @@ APPLE_BOOT_OBJECT_TOOL := $(APPLE_BOOT_OBJECT_DIR)/target/$(HOST_TARGET)/release
 APPLE_BOOT_OBJECT_OUT := $(APPLE_STAGE1_OUT)/boot-object
 
 $(APPLE_BOOT_OBJECT_TOOL): $(shell find $(APPLE_BOOT_OBJECT_DIR)/src -name '*.rs' 2>/dev/null) \
-		$(APPLE_BOOT_OBJECT_DIR)/Cargo.toml nonos-apple-stage1/src/carry.rs \
-		nonos-apple-stage1/src/kernel_check.rs
+		$(APPLE_BOOT_OBJECT_DIR)/Cargo.toml $(APPLE_BOOT_OBJECT_DIR)/Cargo.lock \
+		$(addprefix nonos-apple-stage1/src/,carry.rs kernel_check.rs admitted.rs) \
+		$(shell find $(BOOTLOADER_DIR)/src/image_format -name '*.rs' 2>/dev/null) \
+		$(addprefix $(BOOTLOADER_DIR)/src/kernel_verify/,signature_message.rs self_attest_check.rs)
 	@cd $(APPLE_BOOT_OBJECT_DIR) && RUSTFLAGS="" RUSTUP_TOOLCHAIN=$(TOOLCHAIN) \
 		$(CARGO) build --release --locked --target $(HOST_TARGET)
 
@@ -1857,11 +1859,13 @@ $(APPLE_BOOT_OBJECT_TOOL): $(shell find $(APPLE_BOOT_OBJECT_DIR)/src -name '*.rs
 nonos-mk-apple-boot-object: $(APPLE_BOOT_OBJECT_TOOL)
 	@test -n "$(APPLE_KERNEL)" || { echo "APPLE_KERNEL is unset: name the signed, attested kernel"; exit 1; }
 	@test -n "$(NONOS_TRUST_ANCHOR_PUBKEY)" || { echo "NONOS_TRUST_ANCHOR_PUBKEY is unset: name the release Ed25519 public key"; exit 1; }
+	@test -n "$(ARM_KERNEL_ATTEST_ROOT_BIN)" || { echo "ARM_KERNEL_ATTEST_ROOT_BIN is unset: name the kernel's enrolled root"; exit 1; }
 	@$(MAKE) --no-print-directory nonos-mk-apple-stage1
 	@mkdir -p $(APPLE_BOOT_OBJECT_OUT)
 	@$(APPLE_BOOT_OBJECT_TOOL) --stage-raw $(APPLE_STAGE1_OUT)/boot.bin \
 		--stage-elf $(APPLE_STAGE1_ELF) --kernel $(APPLE_KERNEL) \
 		--ed25519-pub $(NONOS_TRUST_ANCHOR_PUBKEY) --mldsa65-pub $(KERNEL_MLDSA65_PUB) \
+		--attest-root $(ARM_KERNEL_ATTEST_ROOT_BIN) \
 		--floor $(APPLE_ROLLBACK_FLOOR) --output $(APPLE_BOOT_OBJECT_OUT)/boot.bin
 
 # Throwaway keys and two test kernels (scripts/apple_stage1_test_kernel.py),

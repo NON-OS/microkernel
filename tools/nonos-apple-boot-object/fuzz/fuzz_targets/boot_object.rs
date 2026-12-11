@@ -26,6 +26,11 @@ use nonos_apple_boot_object::{check, Trust, PUBLIC_LEN};
 
 fuzz_target!(|data: &[u8]| {
     let Some((&at, object)) = data.split_first() else { return };
-    let trust = Trust { ed25519: [0x42; 32], mldsa65: Box::new([0x24; PUBLIC_LEN]), floor: 0 };
+    let trust = Trust {
+        ed25519: [0x42; 32],
+        mldsa65: Box::new([0x24; PUBLIC_LEN]),
+        attest_root: [0x33; 32],
+        floor: 0,
+    };
     assert!(check(object, u64::from(at) * 16, &trust).is_err());
 });

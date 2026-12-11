@@ -16,25 +16,26 @@
 
 //! nonos-apple-boot-object --stage-raw <boot.bin> --stage-elf <elf>
 //!     --kernel <kernel_attested.bin> --ed25519-pub <file>
-//!     --mldsa65-pub <file> --floor <n> --output <file>
+//!     --mldsa65-pub <file> --attest-root <file> --floor <n> --output <file>
 
 use std::process::ExitCode;
 
 use nonos_apple_boot_object::{compose, elf_symbol, public_key, Trust};
 use sha2::{Digest, Sha256};
 
-const FLAGS: [&str; 7] = [
+const FLAGS: [&str; 8] = [
     "--stage-raw",
     "--stage-elf",
     "--kernel",
     "--ed25519-pub",
     "--mldsa65-pub",
+    "--attest-root",
     "--floor",
     "--output",
 ];
 
-fn flags(args: &[String]) -> Result<[String; 7], String> {
-    let mut found: [Option<String>; 7] = Default::default();
+fn flags(args: &[String]) -> Result<[String; 8], String> {
+    let mut found: [Option<String>; 8] = Default::default();
     let mut it = args.iter();
     while let Some(flag) = it.next() {
         let i = FLAGS.iter().position(|f| f == flag).ok_or(format!("unknown argument {flag}"))?;
@@ -43,7 +44,7 @@ fn flags(args: &[String]) -> Result<[String; 7], String> {
             return Err(format!("{flag} given twice"));
         }
     }
-    let mut out: [String; 7] = Default::default();
+    let mut out: [String; 8] = Default::default();
     for (i, v) in found.into_iter().enumerate() {
         out[i] = v.ok_or(format!("{} is required", FLAGS[i]))?;
     }
@@ -54,8 +55,14 @@ fn read(path: &str) -> Result<Vec<u8>, String> {
     std::fs::read(path).map_err(|e| format!("{path}: {e}"))
 }
 
+/// The enrolled root as nonos-stark-enroll writes it: 32 bytes, never zero.
+fn attest_root(data: &[u8]) -> Option<[u8; 32]> {
+    let root: [u8; 32] = data.try_into().ok()?;
+    (root != [0u8; 32]).then_some(root)
+}
+
 fn run(args: &[String]) -> Result<(), String> {
-    let [raw, elf, kernel, ed, pq, floor, output] = flags(args)?;
+    let [raw, elf, kernel, ed, pq, root, floor, output] = flags(args)?;
     let image_end = elf_symbol::symbol(&read(&elf)?, "__image_end")
         .map_err(|e| format!("{elf}: __image_end: {e:?}"))?;
     let trust = Trust {
@@ -63,6 +70,9 @@ fn run(args: &[String]) -> Result<(), String> {
             .ok_or(format!("{ed}: neither a raw Ed25519 key nor its envelope"))?,
         mldsa65: public_key::mldsa65(&read(&pq)?)
             .ok_or(format!("{pq}: neither a raw ML-DSA-65 key nor its envelope"))?,
+        attest_root: attest_root(&read(&root)?).ok_or(format!(
+            "{root}: not a 32-byte enrolled root (nonos-stark-enroll kernel), or zero"
+        ))?,
         floor: floor.trim().parse().map_err(|_| format!("--floor {floor}: not a u32"))?,
     };
     let object = compose(&read(&raw)?, image_end, &read(&kernel)?, &trust)

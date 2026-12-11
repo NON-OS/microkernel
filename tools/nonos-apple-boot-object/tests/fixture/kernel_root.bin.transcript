@@ -1,0 +1,9 @@
+nonos-policy-transcript v2
+tool nonos-stark-enroll 0.2.0
+source unrecorded
+depth 8
+policy_epoch 1
+boot_epoch 1
+pad_seed 9dd5404e3302d6e3da74bd72043bed3522a6bc6d4aa87b9b61b5827654f1883e
+slot 0 kernel e7111fc11f97b34f7bd44064ab4c81e80de9d0472e8cd41aa8f51966bb6d9ab8
+root e69b2da07314786bf746f08aa44c8793a348ee50a823cf704adb8c8fefc7b3e4

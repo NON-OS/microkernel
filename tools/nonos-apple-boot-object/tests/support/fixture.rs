@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A kernel signed and attested by the tools' own library code under
-//! throwaway keys, and a stage ELF that holds one symbol.
+//! The enrolled test kernel (tests/fixture) signed under throwaway keys
+//! and given its trailer by the tools' own library code, and a stage ELF
+//! that holds one symbol.
 
 use ed25519_dalek_signer::{Signer as _, SigningKey};
 use embed_trailer::{assemble_attested_image, SignedKernel};
@@ -24,6 +25,21 @@ use nonos_capsule_sign::algs::mldsa65::MlDsa65;
 use nonos_capsule_sign::algs::Signer as _;
 use nonos_sign_kernel::constants::SIG_ALG_ED25519_MLDSA65;
 use nonos_sign_kernel::{release_signature_blob, signed_message};
+
+const KERNEL: &[u8] = include_bytes!("../fixture/kernel.elf");
+const TRAILER: &[u8] = include_bytes!("../fixture/kernel.trailer");
+pub const ROOT: &[u8; 32] = include_bytes!("../fixture/kernel_root.bin");
+
+/// What follows the signature in the image.
+#[derive(Clone, Copy)]
+pub enum Trailer {
+    /// The trailer of the enrolment.
+    Enrolled,
+    /// The trailer of the enrolment with one byte of its proof changed.
+    Forged,
+    /// None at all.
+    Absent,
+}
 
 pub struct Keys {
     ed: SigningKey,
@@ -41,14 +57,14 @@ impl Keys {
         Trust {
             ed25519: self.ed.verifying_key().to_bytes(),
             mldsa65: Box::new(self.pq_pub.as_slice().try_into().expect("ML-DSA-65 key length")),
+            attest_root: *ROOT,
             floor,
         }
     }
 
-    /// An ELF-shaped kernel signed at `index`, with a trailer when `attested`.
-    pub fn kernel(&self, index: u32, attested: bool) -> Vec<u8> {
-        let mut elf = vec![0x5Au8; 4096];
-        elf[..4].copy_from_slice(b"\x7fELF");
+    /// The enrolled kernel signed at `index`, followed by `trailer`.
+    pub fn kernel(&self, index: u32, trailer: Trailer) -> Vec<u8> {
+        let elf = KERNEL.to_vec();
         let message = signed_message(&elf, index);
         let ed_sig = self.ed.sign(&message).to_bytes();
         let pq_sig = MlDsa65::sign(&self.pq_seed, &message).expect("ML-DSA-65 signature");
@@ -61,11 +77,16 @@ impl Keys {
             signature_algorithm: SIG_ALG_ED25519_MLDSA65,
             rollback_index: index,
         };
-        let mut trailer = nonos_attest_path::MAGIC_V4.to_vec();
-        trailer.resize(256, 0xA5);
-        if !attested {
-            trailer.clear();
-        }
+        let trailer = match trailer {
+            Trailer::Enrolled => TRAILER.to_vec(),
+            Trailer::Forged => {
+                let mut t = TRAILER.to_vec();
+                let last = t.len() - 1;
+                t[last - 64] ^= 0x01;
+                t
+            }
+            Trailer::Absent => Vec::new(),
+        };
         assemble_attested_image(&signed, trailer).data
     }
 }
