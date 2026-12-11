@@ -19,15 +19,19 @@
 //! compiles it here and tags it (build.rs, built.rs, run as a job by
 //! jobs/dev_build.rs); `nonos dev run NAME` starts what it built (start.rs,
 //! jobs/dev_run.rs); `nonos dev grant` and `nonos dev confirm` give it a
-//! capability at the console (grant.rs, confirm.rs).
+//! capability at the console (grant.rs, confirm.rs); `nonos dev publish`
+//! lists it in the Agora (publish.rs, devkey.rs).
 
 mod app;
 mod build;
 mod built;
 mod confirm;
+mod devkey;
 mod grant;
 mod new;
 mod out;
+mod publish;
+mod publish_read;
 mod run;
 mod sources;
 mod start;

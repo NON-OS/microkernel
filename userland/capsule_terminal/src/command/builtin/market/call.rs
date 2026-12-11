@@ -38,7 +38,7 @@ const TIMEOUT_MS: u64 = 1500;
 static NEXT_ID: AtomicU32 = AtomicU32::new(1);
 
 /// The body of the reply after its status word.
-pub(super) fn call(op: u16, body: &[u8]) -> Result<Vec<u8>, Failure> {
+pub(in crate::command::builtin) fn call(op: u16, body: &[u8]) -> Result<Vec<u8>, Failure> {
     let port = port().ok_or(Failure::NotAnnounced)?;
     let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
     let tx = request(op, id, body).ok_or(Failure::Malformed)?;

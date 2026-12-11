@@ -25,4 +25,4 @@ mod fields;
 mod seal;
 
 pub use fields::{capabilities, entry, free, release, Built, APP_PREFIX, ARCH};
-pub use seal::{proposal, seal, summary, Refusal, OPERATOR_ID, PROPOSAL_MAX};
+pub use seal::{key_id, proposal, seal, summary, Refusal, OPERATOR_ID, PROPOSAL_MAX};

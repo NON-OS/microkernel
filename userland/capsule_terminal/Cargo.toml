@@ -43,6 +43,9 @@ nonos_user_agent = { path = "../nonos_user_agent" }
 # so both run the same shell. The capsule keeps the GUI pieces and the builtins.
 nonos_shell = { path = "../nonos_shell" }
 nonos_dev = { path = "../nonos_dev" }
+# nonos dev publish: the listing, and the keyring framing that seals it.
+nonos_dev_listing = { path = "../nonos_dev_listing" }
+nonos_devkey = { path = "../nonos_devkey" }
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nonos_app_skeleton = { path = "../app_skeleton" }
 nonos_inflate = { path = "../inflate" }

@@ -35,5 +35,6 @@ mod uninstall;
 mod watch;
 mod wrap;
 
+pub(super) use call::call;
 pub use follow::tick as follow_installs;
 pub use run::run;
