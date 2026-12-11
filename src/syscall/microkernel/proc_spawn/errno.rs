@@ -21,6 +21,11 @@ use super::super::errnos::{
 };
 use crate::kernel_core::process_spawn::capsule_spawn::{LoadError, SpawnError};
 
+/// ENOEXEC, the Linux value: the program is not an image the ELF loader
+/// maps and runs. MkProcSpawn alone answers it, so it is kept beside its
+/// one use rather than in errnos.rs, which the extracted modules read.
+pub(super) const ERRNO_NOEXEC: i64 = -8;
+
 pub(super) fn errno(e: LoadError) -> i64 {
     match e {
         LoadError::Manifest | LoadError::EmptyImage | LoadError::FileRoot => ERRNO_INVAL,
@@ -29,6 +34,10 @@ pub(super) fn errno(e: LoadError) -> i64 {
         LoadError::Limit => ERRNO_AGAIN,
         // Killed while it was being installed: no such process is left.
         LoadError::Spawn(SpawnError::Killed) => ERRNO_SRCH,
+        // Proved and admitted, but not an image the loader maps (its reason
+        // is on the serial log): no rebuild of the proof can change that, so
+        // it is not told as a refusal of authority.
+        LoadError::Spawn(SpawnError::ElfLoad) => ERRNO_NOEXEC,
         LoadError::CopyEndpoint => ERRNO_NOTSUP,
         LoadError::TrustAnchor
         | LoadError::NotLocalBuild

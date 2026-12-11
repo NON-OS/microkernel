@@ -38,15 +38,20 @@ pub fn start_blob(cwd: &[u8], args: &[&[u8]]) -> Option<Vec<u8>> {
 }
 
 /// The line `nonos dev run` says when the kernel refuses to start `name`
-/// with `rc`: a release Terminal holds no ProcessSpawn (EPERM); a tag that
-/// is not this machine for this build (EACCES) asks for a build again.
+/// with `rc`: a release Terminal holds no ProcessSpawn (EPERM); a program
+/// the ELF loader does not map (ENOEXEC) is named as such, since a new tag
+/// cannot change it; a start the kernel does not admit (EACCES), most often
+/// a tag made by another build or on another machine, asks for a build again.
 pub fn run_refused(name: &str, rc: i64) -> alloc::string::String {
     match rc {
         -1 => alloc::string::String::from(
             "nonos dev run: the Terminal holds no ProcessSpawn on this image",
         ),
+        -8 => alloc::format!(
+            "nonos dev run: the kernel cannot load out/{name} as a program; its reason is on the boot log"
+        ),
         -13 => alloc::format!(
-            "nonos dev run: {name}'s tag is not this machine's for this build; run nonos dev build {name}"
+            "nonos dev run: the kernel did not admit {name}, most often a start tag not of this build or machine; run nonos dev build {name}"
         ),
         -11 => alloc::string::String::from("nonos dev run: too many programs of this Terminal are running"),
         e => alloc::format!("nonos dev run: refused ({e})"),

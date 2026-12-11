@@ -16,7 +16,7 @@
 
 //! A program this machine built is held to the local-build peer list, the
 //! file service alone, on every thread and at every IPC entry point. These
-//! hold the kernel's source to that: the mark is set once and copied to a
+//! hold the source of the kernel to that: the mark is set once and copied to a
 //! thread before it is published, and each way a process names another to
 //! talk to asks the mark first.
 
@@ -24,6 +24,7 @@ mod form_tests;
 mod mark_tests;
 mod peer_tests;
 mod reach_tests;
+mod refusal_tests;
 mod root_tests;
 mod sign_tests;
 mod spawn_tests;
