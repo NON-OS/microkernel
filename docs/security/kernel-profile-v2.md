@@ -13,7 +13,7 @@ The kernel capsule and self-attestation gates and the bootloader check
 verify with `nox_verify` from NON-OS/STARKs, pinned at commit
 `a41bb8bb0dacfea614acc6fb500d0b96abd78d2b` in `Cargo.lock`. Figures in this
 section are from that commit `PARAMS.md` (section 3),
-`docs/12-soundness.md` (sections 1 and 2) and its `spec/attest/` proofs.
+`12-soundness.md` in its `docs` directory (sections 1 and 2) and its `spec/attest/` proofs.
 
 | | attestation point |
 |---|---|
@@ -85,7 +85,7 @@ calldata excluded. Of that, about 4.0M is the Merkle openings, 4.3M the FRI
 folds, 2.5M DEEP, 1.4M the composition and 1.8M decoding. Fp4 adds field
 arithmetic to the DEEP, fold and composition checks, measured once the v2
 prover exists. v4
-`docs/verify.md` (section 5 at that commit) describes a pool verifier that
+`verify.md` in the STARKs `docs` directory (section 5 at that commit) describes a pool verifier that
 pins a v4 statement image; its source is in neither repository this work can
 read, so its existence is not assumed here, and the Vyper verifier is
 measured on its own.
@@ -126,7 +126,7 @@ In the NON-OS/STARKs repository, where these changes are made:
 - the attestation point and its identity (`nonos-stark/src/fri_ext/grind.rs`
   `ATTEST_SHAPE`, `nox_verify/src/statements.rs`);
 - the soundness statements (`lean/`, `Shield.RoundByRound`, `Shield.Launch`)
-  restated for `p^4`, and `docs/12-soundness.md`, `PARAMS.md`;
+  restated for `p^4`, and `12-soundness.md` in `docs`, `PARAMS.md`;
 - the attestation proofs in `spec/attest/`, regenerated.
 
 In this repository, once STARKs carries v2:

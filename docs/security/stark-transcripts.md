@@ -8,10 +8,10 @@ hand. Part (a) is also stated and proved in Lean, with the hash as a
 parameter: `formal/Formal/Stark/Transcript.lean`.
 
 Code: `stark-attest/crates/stark-core/src/air/verify_ext.rs` (the STARK
-transcript, `"NONOS-STARK-EXT"`), `src/fri_ext/prove.rs` and
-`src/fri_ext/verify.rs` (the FRI transcript, `"NONOS-STARK-FRI-EXT"`),
-`src/transcript.rs` (absorb, squeeze, grind). Parameters:
-`src/attest_params.rs`. Numbers: `bench/soundness.json` and
+transcript, `"NONOS-STARK-EXT"`), [`stark-attest/crates/stark-core/src/fri_ext/prove.rs:46`](../../stark-attest/crates/stark-core/src/fri_ext/prove.rs#L46 "transcript") and
+[`stark-attest/crates/stark-core/src/fri_ext/verify.rs:54`](../../stark-attest/crates/stark-core/src/fri_ext/verify.rs#L54 "transcript") (the FRI transcript, `"NONOS-STARK-FRI-EXT"`),
+[`stark-attest/crates/stark-core/src/transcript.rs`](../../stark-attest/crates/stark-core/src/transcript.rs) (absorb, squeeze, grind). Parameters:
+[`stark-attest/crates/stark-core/src/attest_params.rs`](../../stark-attest/crates/stark-core/src/attest_params.rs). Numbers: `bench/soundness.json` and
 `examples/soundness_table.rs`.
 
 ## The two transcripts
@@ -128,12 +128,12 @@ query positions, `g` grinding bits and the Johnson parameter `m = 3`:
 With `Fp2` challenges (`|F| ~ 2^128`) the commit phase caps the provable
 figure near 78 bits at any query count (`examples/soundness_table.rs`), so
 the target is out of reach. The NOX profile draws its challenges from `Fp4 =
-Fp2[Y]/(Y^2 - u)` (`src/field/fp4.rs`), about `2^255` elements. `Y^2 - u` is
+Fp2[Y]/(Y^2 - u)` ([`stark-attest/crates/stark-core/src/field/fp4.rs:17`](../../stark-attest/crates/stark-core/src/field/fp4.rs#L17 "Fp4")), about `2^255` elements. `Y^2 - u` is
 irreducible because `N(u) = -7` is a non-residue modulo `p`, so `u` is not a
 square in `Fp2`. The existing `Ext2` tower (`X^2 = 7`) cannot serve, since
 `7` is a square in `Fp2`.
 
-`src/nox_params.rs` takes `q = 32`, `b = 6`, `g = 16`, domains up to `2^24`:
+[`stark-attest/crates/stark-core/src/nox_params.rs:29-37`](../../stark-attest/crates/stark-core/src/nox_params.rs#L29-L37 "N_QUERIES") takes `q = 32`, `b = 6`, `g = 16`, domains up to `2^24`:
 
 | Quantity | Bits |
 |---|---|

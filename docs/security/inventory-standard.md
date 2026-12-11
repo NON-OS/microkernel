@@ -135,7 +135,7 @@ publisher keys in `nonos-data/trust/keys/key-manifest.json`.
 | `capsule_snake` | a game | embedded (`nonos-capsule-snake` via `microkernel-desktop-offline`), signed | kernel: `src/userspace/capsule_snake/`, `apps.rs`, `init/spawn_plan/apps.rs`, `init/instance_spawn/{apps_desk,named,service}.rs`, `from_vfs/load/baked_apps.rs`, `runner/profile_refuse.rs`, `services/registry/system_names.txt` (`app.snake`, `.1`, `.2` and their reply endpoints); desktop: `capsule_desktop_shell/src/state/apps/table.rs`, toolkit icons; proofs: `apps_proofs/src/snake_tests.rs`, `spawn_bound_proofs/src/tests/instance.rs`, `desktop_proofs/.../openers.rs`, `demo_screen_proofs/.../app_census.rs`; `tools/nonos-config`, `scripts/baselines/untested-crates.txt`; 63 doc pages. Reported removed from public main today; at 551bbd3470 the capsule is still present on public main |
 | `capsule_game_2048` (`com.example`) | a game | on every disk, signed | `mk/20-build.mk`, `mk/40-run.mk`, `tools/nix/{capsules,store,inputs}.json`; proofs: `demo_screen_proofs` (`app_windows.rs`, `game_2048_palette.rs`, `main.rs`), `kernel_proofs/src/name_rule/tests.rs` |
 | `capsule_gui_demo` (`com.example`) | a demo app | on every disk, signed | as 2048, and it is the reference package of the `.nonos` format: `tools/nonos-pack/tests/{admission_equiv,roundtrip}.rs` and `fixtures/`, `capsule_installer/.../pkg_verify.rs`, `capsule_desktop_shell/.../pkg_decode.rs`, `capsule_terminal/.../nox/pkg/summary.rs`, `tools/nonos-market-catalogue`. Removing it needs a production package to stand in as the fixture first |
-| `capsule_hello` | hello-world app | signed; `nonos-capsule-hello` is in no image profile | `src/userspace/capsule_hello/`, `apps.rs`, `docs/handbook/desktop/app-model.md` cites it as the example app |
+| `capsule_hello` | hello-world app | signed; `nonos-capsule-hello` is in no image profile | `src/userspace/capsule_hello/`, `apps.rs`, `docs/userland/writing-an-app.md` uses it as the example app |
 | `capsule_mdview` (`com.example`) | markdown viewer, a port showcase | signed, not on the disk or embedded | `apps_proofs/src/mdview*_tests.rs`, `demo_screen_proofs`, `policy_client/Cargo.toml` |
 | `capsule_qrgen` (`com.example`) | QR generator, a port showcase | signed, not on the disk or embedded | `kernel_proofs/src/registry_names/form_tests.rs`, `demo_screen_proofs`, `policy_client/Cargo.toml` |
 | `capsule_egui_proof`, `capsule_std_proof` | proofs that unmodified crates run | on every disk, signed | `mk/40-run.mk`, `tools/nix/store.json`; legitimate as tests, questionable on install media |
@@ -146,27 +146,27 @@ publisher keys in `nonos-data/trust/keys/key-manifest.json`.
 ## Evidence that points at nothing
 
 - 14 kernel, ABI and security doc pages cite kernel files that do not exist
-  at 551bbd3470 (the directory exists, the file does not): `src/process/caps.rs`
+  at 551bbd3470 (the directory exists, the file does not; each named as `kernel:path`, a path in the tree at that commit): `kernel:src/process/caps.rs`
   (3 pages: `docs/abi/capabilities-changing-capabilities-at.md`,
   `docs/abi/syscalls-the-capability-check.md`,
   `docs/kernel/capabilities-granting-and-revoking.md`);
-  `src/syscall/microkernel/dma.rs` (`docs/abi/broker-the-calls-dma-pio.md`,
-  `driver_broker_abi.md`, `errors.md`); `src/syscall/microkernel/time.rs`
+  `kernel:src/syscall/microkernel/dma.rs` (`docs/abi/broker-the-calls-dma-pio.md`,
+  `driver_broker_abi.md`, `errors.md`); `kernel:src/syscall/microkernel/time.rs`
   (`docs/abi/errors.md`, `docs/kernel/timers.md`,
   `docs/security/tls-and-certificates.md`);
-  `src/syscall/microkernel/device_release.rs` and
-  `src/hardware/broker/claim/retire.rs` (`docs/kernel/hardware-broker-revocation.md`,
-  `docs/internals/hardware-broker-gate.md`); `src/hardware/broker/claim/still_held.rs`
+  `kernel:src/syscall/microkernel/device_release.rs` and
+  `kernel:src/hardware/broker/claim/retire.rs` (`docs/kernel/hardware-broker-revocation.md`,
+  `docs/internals/hardware-broker-gate.md`); `kernel:src/hardware/broker/claim/still_held.rs`
   (`docs/kernel/hardware-broker-mmio-dma.md`);
-  `src/kernel_core/surface_registry/pin/dma_held.rs` (`docs/kernel/smp-lock-waits.md`);
-  `src/arch/x86_64/iommu/amd_vi/intr.rs` (`docs/kernel/iommu-the-posture-line.md`);
-  `src/arch/x86_64/amd_vi/dte.rs` (`docs/security/checking-the-claims-every-capability-and.md`);
-  `src/arch/x86_64/acpi/power_button.rs` (`docs/hardware/matrix-sources.md`,
-  `docs/security/device-secrets-and-keys.md`); `src/arch/aarch64/security/pac/init.rs`
-  (`docs/architectures/aarch64.md`); `src/security/entropy_capsule/capability.rs`
-  (`docs/security/randomness-services.md`); `src/drivers/virtio_rng`
+  `kernel:src/kernel_core/surface_registry/pin/dma_held.rs` (`docs/kernel/smp-lock-waits.md`);
+  `kernel:src/arch/x86_64/iommu/amd_vi/intr.rs` (`docs/kernel/iommu-the-posture-line.md`);
+  `kernel:src/arch/x86_64/amd_vi/dte.rs` (`docs/security/checking-the-claims-every-capability-and.md`);
+  `kernel:src/arch/x86_64/acpi/power_button.rs` (`docs/hardware/matrix-sources.md`,
+  `docs/security/device-secrets-and-keys.md`); `kernel:src/arch/aarch64/security/pac/init.rs`
+  (`docs/architectures/aarch64.md`); `kernel:src/security/entropy_capsule/capability.rs`
+  (`docs/security/randomness-services.md`); `kernel:src/drivers/virtio_rng`
   (`docs/security/audits/drivers/media.md`);
-  `src/userspace/capsule_driver_usb_hid/client/probe.rs`
+  `kernel:src/userspace/capsule_driver_usb_hid/client/probe.rs`
   (`docs/security/audits/drivers/usb-hid-and-input.md`). A claim checked
   against a file that is not there is not checked. Found by resolving every
   path in every `.md` against the tree and against the directory of the citing file; crate-relative and upstream paths were set aside by hand, so

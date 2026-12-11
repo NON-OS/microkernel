@@ -154,7 +154,7 @@ What it does not reach:
 - Kernel statics outside the heap. The data volume key is one: `VOLUME` holds it ([`src/fs/blockfs_volume/state.rs:35-40`](../../src/fs/blockfs_volume/state.rs#L35-L40 "VOLUME")), and the wipe does not name it. The token MAC key in `SIGNING_KEY` is another ([`src/capabilities/token/signing_key.rs:19`](../../src/capabilities/token/signing_key.rs#L19 "SIGNING_KEY")), and so is the copy of the serial console that `FIRST` and `TAIL` keep on standard, qemu and dev images ([`src/sys/serial/tail.rs:39-47`](../../src/sys/serial/tail.rs#L39-L47 "FIRST")).
 - On a live boot, the in-memory volume. `Ram` keeps its sectors in frames taken as they are first written, outside the heap ([`src/fs/cryptoblock/ram.rs:40-46`](../../src/fs/cryptoblock/ram.rs#L40-L46 "Ram")), and its key stays in `VOLUME`.
 - A kernel panic. It erases the kernel heap, but it does not reach process memory ([`src/fs/blockfs_volume/state.rs:35-52`](../../src/fs/blockfs_volume/state.rs#L35-L52 "VOLUME")).
-- A forced power-off or a power cut. Neither runs any code. The power button module notes that holding the button for four seconds still forces the machine off in hardware (`src/arch/x86_64/acpi/power_button.rs`). Memory contents then fade on their own time.
+- A forced power-off or a power cut. Neither runs any code. The power button module notes that holding the button for four seconds still forces the machine off in hardware ([`src/arch/x86_64/acpi/power_button/mod.rs`](../../src/arch/x86_64/acpi/power_button/mod.rs)). Memory contents then fade on their own time.
 
 ## See also
 

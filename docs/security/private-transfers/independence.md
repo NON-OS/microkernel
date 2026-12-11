@@ -8,7 +8,7 @@ server or other user is ever required, and the test that shows each.
 stored address, there is no keeper, oracle, guardian, pause, setter or
 upgrade path, and nothing it holds can change after deployment
 (`tests/test_shield_trust.py`, `test_only_settle_and_claim_change_state`,
-`test_no_entry_is_restricted_to_a_caller`; `tools/check_no_privilege.py`).
+`test_no_entry_is_restricted_to_a_caller`; `nox/vyper/tools/check_no_privilege.py`).
 
 **No server.** The wallet builds the proof of the transfer on the machine of the user and sends the transaction itself, from any account, to any Ethereum
 node. No prover service, relayer, bundler, indexer or coordinator is in the

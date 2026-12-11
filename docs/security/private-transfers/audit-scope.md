@@ -40,7 +40,7 @@ Run from `nox/vyper` with the pinned tools (`tests/requirements.txt`):
 | `pytest tests/test_shield_change.py` | a sender recovers its change from records alone; the recipient learns nothing new; a seal key repeats only with its plaintext |
 | `pytest tests/test_shield_gas.py -s` | E in total and by part, whole transactions |
 | `NOX_ANVIL=<anvil> pytest tests/test_shield_fork.py -s` | end to end on a local node; the tree and the change of the sender rebuilt from calldata alone |
-| `NOX_SHIELD_NODE=http://127.0.0.1:8545 pytest tests/test_shield_fork.py` | the same, on the devnet node after `tools/devnet.py` (`operations.md`) |
+| `NOX_SHIELD_NODE=http://127.0.0.1:8545 pytest tests/test_shield_fork.py` | the same, on the devnet node after `nox/vyper/tools/devnet.py` (`operations.md`) |
 | `pytest tests/test_shield_trust.py` | no state-changing entry but settle and claim; one user alone; the Poseidon2 tree rebuilt from records to every root |
 | `pytest tests/test_shield_plan.py` | the deployment plan lands where it predicts, with the planned code |
 | `python3 tools/check_no_privilege.py src/*.vy` | no privileged or upgrade path; bounded payouts only |

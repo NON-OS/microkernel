@@ -146,9 +146,9 @@ Not tested in this release.
 
 `Ctrl+C` sends SIGINT (2) to the tool in front and ends its job. The kernel ends a child its parent signals this way. The Terminal prints `^C` and `interrupted`, and `$?` becomes 130. With a redirect, nothing is written: the Terminal prints `<path>: not written: the program was interrupted`, and the file stays as it was before the command, empty after `>` and unchanged after `>>`.
 
-### Eight words per command
+### 64 words per command
 
-The Terminal reads at most eight words per command, counting the name of the tool, its options, `>` and the file name. Words past the eighth are dropped without a message. Put a long list in a file instead. Quote a word that holds a space, or a `<`, `>`, `|` or `;`, with `'` or `"`. An empty word such as `''` never reaches the tool: the kernel drops empty arguments.
+The Terminal reads at most 64 words per command, counting the name of the tool, its options, `>` and the file name ([`userland/nonos_shell/src/parse/types.rs:19`](../../userland/nonos_shell/src/parse/types.rs#L19 "MAX_ARGS")). A line with more runs nothing and prints `too many words on one line, 64 at most, so nothing ran` ([`userland/capsule_terminal/src/event/run_line.rs:41-45`](../../userland/capsule_terminal/src/event/run_line.rs#L41-L45 "TOO_MANY")). Put a long list in a file instead. Quote a word that holds a space, or a `<`, `>`, `|` or `;`, with `'` or `"`. An empty word such as `''` never reaches the tool: the kernel drops empty arguments.
 
 Continued in [Command-line tools: Each tool, with an example](command-line-tools-examples.md).
 

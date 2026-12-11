@@ -152,9 +152,9 @@ The source behind the facts above, at the commit in the footer.
   - The tree is read-only: `writable` in `userland/capsule_linux/src/linux/file/root.rs:59-65`.
   - The private directories: `PRIVATE` in [`userland/capsule_linux/src/linux/file/private/names.rs:28`](../../userland/capsule_linux/src/linux/file/private/names.rs#L28 "PRIVATE").
   - 16 MiB and 1536 names: `PRIVATE` and `PRIVATE_NAMES` in [`userland/capsule_linux/src/linux/file/system/declared/sizes.rs:75`](../../userland/capsule_linux/src/linux/file/system/declared/sizes.rs#L75 "PRIVATE_NAMES").
-  - Input under 1 MiB: `read_input` in `userland/capsule_terminal/src/jobs/tool_redirect.rs:91-103`.
-  - Output kept up to 1 MiB: `finish` in `userland/capsule_terminal/src/jobs/capture.rs:83-99`.
-  - A pipe is refused: `admit` in `userland/capsule_terminal/src/command/dispatch/tool_admit.rs:32-43`.
+  - Input under 1 MiB: `read_input` in [`userland/capsule_terminal/src/jobs/tool_redirect_input.rs:28-38`](../../userland/capsule_terminal/src/jobs/tool_redirect_input.rs#L28-L38 "read_input").
+  - Output kept up to 1 MiB: `finish` in [`userland/capsule_terminal/src/jobs/capture_end.rs:28-50`](../../userland/capsule_terminal/src/jobs/capture_end.rs#L28-L50 "finish").
+  - A pipe is refused: `admit` in [`userland/nonos_shell/src/tool_admit.rs:32-43`](../../userland/nonos_shell/src/tool_admit.rs#L32-L43 "admit").
 - Network
   - The terminal role asks for no optional capability: `TERMINAL` in [`src/userspace/capsule_linux/roles.rs:65-72`](../../src/userspace/capsule_linux/roles.rs#L65-L72 "TERMINAL").
   - Loopback only: `not_loopback` in [`userland/capsule_linux/src/linux/net/policy.rs:33-41`](../../userland/capsule_linux/src/linux/net/policy.rs#L33-L41 "not_loopback").
