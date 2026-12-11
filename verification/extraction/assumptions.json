@@ -5022,6 +5022,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.cancel_gone_shape",
+  "file": "NonosExtraction/CancelShapeRefinement.lean",
+  "area": "Cancel",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.cellsBack_set_empty",
   "file": "NonosExtraction/CloseHoldsRefinement.lean",
   "area": "Close",
@@ -5708,6 +5721,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.run_ready",
+  "file": "NonosExtraction/CapCoreLifeReadyRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.run_refines",
   "file": "NonosExtraction/CapCoreLifeRunRefinement.lean",
   "area": "Cap",
@@ -5801,6 +5827,32 @@
  {
   "theorem": "NonosExtraction.CapCoreView.run_view_out",
   "file": "NonosExtraction/CapCoreLifeViewRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.runs_inv",
+  "file": "NonosExtraction/CapCoreLifeRunsRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.runs_reachable",
+  "file": "NonosExtraction/CapCoreLifeRunsRefinement.lean",
   "area": "Cap",
   "tier": "extracted",
   "axioms": [
