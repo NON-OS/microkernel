@@ -46,11 +46,24 @@ IMAGE_ENV = {"SOURCE_DATE_EPOCH": IMAGE_EPOCH, "TZ": "UTC"}
 FAT_FORMAT = ("-N", FAT_SERIAL, "-d", "2", "-F", "::")
 
 
+def usb_size_mb(esp_root):
+    """Size the disk for the packed files, FAT tables and directory entries."""
+    mib = 1 << 20
+    # Reserve one maximum FAT32 cluster per file and directory for rounding
+    # and long names. Two four-byte FAT entries per 512 bytes cost at most 1/64.
+    allocated = 0
+    for directory, _, names in os.walk(esp_root):
+        allocated += (len(names) + 1) * 32768
+        allocated += sum(os.path.getsize(os.path.join(directory, name)) for name in names)
+    needed = allocated + (allocated + 63) // 64 + mib
+    return max(USB_MB, ESP_MB + (needed + mib - 1) // mib)
+
+
 def usb(step, out, esp_root, entries):
     """Pack a GPT image from the ESP and store entries, or propagate a packing error."""
     img = os.path.join(out, "nonos.img")
     with open(img, "wb") as f:
-        f.truncate(USB_MB << 20)
+        f.truncate(usb_size_mb(esp_root) << 20)
     step.run("sgdisk", *gpt_ids.table(esp_root, ESP_MB * 2048, "NONOS-ESP"), img)
     part = f"{img}@@{ESP_MB}M"
     # Every ESP file carries the image date, and mtools dates what it makes
@@ -73,7 +86,7 @@ def stick_tier(step, img):
     from nonos_qwen_tier.upstream import upstream
     step.run("python3", "tools/nonos-qwen-tier.py", "fetch", STICK_TIER, "--dir", MODELS)
     files = [os.path.join(MODELS, upstream(name)) for name, _, _ in pins()[STICK_TIER]]
-    step.run("python3", "tools/nonos-data-plan.py", img, "--live-at", str(USB_MB * 2048),
+    step.run("python3", "tools/nonos-data-plan.py", img, "--live-at", str(os.path.getsize(img) // 512),
              *[x for f in files for x in ("--import", f)])
     with open(img, "r+b") as f:
         f.truncate(f.seek(0, os.SEEK_END) + GPT_TAIL * 512)
