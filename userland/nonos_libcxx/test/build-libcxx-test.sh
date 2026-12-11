@@ -8,9 +8,10 @@
 # its test and the run goes on (assert_glue.c).
 #
 #   build-libcxx-test.sh <libcxx source tree> <out-dir>
-# CXX and CC default to target/nonos_libcxx/nonos-c++ and
+# TEST_CXX and TEST_CC default to target/nonos_libcxx/nonos-c++ and
 # target/nonos_musl/nonos-cc (userland/nonos_libcxx/build.sh first); the
 # Linux baseline sets both to those of the host, with a libc++ of the same release.
+# CXX and CC are not read: `nix develop` sets them to the compilers of the host.
 # JOBS compiles in parallel; ONLY, a regular expression, keeps the tests
 # whose names match it.
 set -euo pipefail
@@ -18,8 +19,8 @@ LCX="$(cd "$1" && pwd)"
 OUT="$(mkdir -p "$2" && cd "$2" && pwd)"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
-CXX="${CXX:-$ROOT/target/nonos_libcxx/nonos-c++}"
-CC="${CC:-$ROOT/target/nonos_musl/nonos-cc}"
+CXX="${TEST_CXX:-$ROOT/target/nonos_libcxx/nonos-c++}"
+CC="${TEST_CC:-$ROOT/target/nonos_musl/nonos-cc}"
 OBJ="$OUT/obj"
 rm -rf "$OBJ"; mkdir -p "$OBJ"
 : > "$OUT/build-failures.txt"
