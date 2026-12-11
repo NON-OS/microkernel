@@ -355,15 +355,25 @@ fn hex_digit(nibble: u8) -> u8 {
 /// Otherwise the low four bits of the lead byte are the low nibble and each
 /// following byte contributes the next eight bits, little-endian.
 pub fn read_pkg_length(data: &[u8], at: usize) -> Option<(usize, usize)> {
-    let lead = *data.get(at)?;
+    if at >= data.len() {
+        return None;
+    }
+    let lead = data[at];
     let follow = (lead >> 6) as usize;
     if follow == 0 {
         return Some(((lead & 0x3F) as usize, 1));
     }
+    // Every following byte is there exactly when the last one is; checking
+    // that first keeps the loop free of early returns.
+    if at + follow >= data.len() {
+        return None;
+    }
     let mut len = (lead & 0x0F) as usize;
-    for k in 0..follow {
-        let byte = *data.get(at + 1 + k)? as usize;
+    let mut k = 0;
+    while k < follow {
+        let byte = data[at + 1 + k] as usize;
         len |= byte << (4 + 8 * k);
+        k += 1;
     }
     Some((len, 1 + follow))
 }

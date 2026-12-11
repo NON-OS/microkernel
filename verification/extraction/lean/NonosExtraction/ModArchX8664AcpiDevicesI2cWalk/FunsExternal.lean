@@ -18,30 +18,6 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_arch_x86_64_acpi_devices_i2c_walk
 
-/-- [core::iter::traits::iterator::Iterator::all]:
-    Source: '/rustc/library/core/src/iter/traits/iterator.rs', lines 2831:4-2834:37
-    Name pattern: [core::iter::traits::iterator::Iterator::all]
-    Visibility: public -/
-@[rust_fun "core::iter::traits::iterator::Iterator::all"]
-axiom core.iter.traits.iterator.Iterator.all.default
-  {Self : Type} {F : Type} {Clause0_Item : Type} (IteratorInst :
-  core.iter.traits.iterator.Iterator Self Clause0_Item)
-  (opsfunctionFnMutFTupleClause0_ItemBoolInst : core.ops.function.FnMut F
-  Clause0_Item Bool) :
-  Self → F → Result (Bool × Self)
-
-/-- [core::iter::traits::iterator::Iterator::position]:
-    Source: '/rustc/library/core/src/iter/traits/iterator.rs', lines 3134:4-3137:37
-    Name pattern: [core::iter::traits::iterator::Iterator::position]
-    Visibility: public -/
-@[rust_fun "core::iter::traits::iterator::Iterator::position"]
-axiom core.iter.traits.iterator.Iterator.position.default
-  {Self : Type} {P : Type} {Clause0_Item : Type} (IteratorInst :
-  core.iter.traits.iterator.Iterator Self Clause0_Item)
-  (opsfunctionFnMutPTupleClause0_ItemBoolInst : core.ops.function.FnMut P
-  Clause0_Item Bool) :
-  Self → P → Result ((Option Std.Usize) × Self)
-
 /-- [core::slice::iter::{impl core::iter::traits::iterator::Iterator<&'a [T]> for core::slice::iter::Windows<'a, T>}::position]:
     Source: '/rustc/library/core/src/slice/iter.rs', lines 1350:0-1350:39
     Name pattern: [core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Windows<'a, @T>, &'a [@T]>}::position]
@@ -55,19 +31,6 @@ axiom
   core.slice.iter.Windows T → P → Result ((Option Std.Usize) ×
     (core.slice.iter.Windows T))
 
-/-- [core::slice::iter::{impl core::iter::traits::iterator::Iterator<&'a [T]> for core::slice::iter::Chunks<'a, T>}::all]:
-    Source: '/rustc/library/core/src/slice/iter.rs', lines 1499:0-1499:38
-    Name pattern: [core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Chunks<'a, @T>, &'a [@T]>}::all]
-    Visibility: public -/
-@[rust_fun
-  "core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Chunks<'a, @T>, &'a [@T]>}::all"]
-axiom
-  core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.all
-  {T : Type} {F : Type} (opsfunctionFnMutFTupleSharedASliceBoolInst :
-  core.ops.function.FnMut F (Slice T) Bool) :
-  core.slice.iter.Chunks T → F → Result (Bool × (core.slice.iter.Chunks
-    T))
-
 /-- [core::slice::{[T]}::windows]:
     Source: '/rustc/library/core/src/slice/mod.rs', lines 1116:4-1116:62
     Name pattern: [core::slice::{[@T]}::windows]
@@ -75,11 +38,3 @@ axiom
 @[rust_fun "core::slice::{[@T]}::windows"]
 axiom core.slice.Slice.windows
   {T : Type} : Slice T → Std.Usize → Result (core.slice.iter.Windows T)
-
-/-- [core::slice::{[T]}::chunks]:
-    Source: '/rustc/library/core/src/slice/mod.rs', lines 1156:4-1156:66
-    Name pattern: [core::slice::{[@T]}::chunks]
-    Visibility: public -/
-@[rust_fun "core::slice::{[@T]}::chunks"]
-axiom core.slice.Slice.chunks
-  {T : Type} : Slice T → Std.Usize → Result (core.slice.iter.Chunks T)

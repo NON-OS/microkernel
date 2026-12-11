@@ -58,7 +58,18 @@ fn valid_name_string(bytes: &[u8]) -> bool {
         Some(_) => &bytes[i..],
         None => return false,
     };
-    !segs.is_empty() && segs.len() % 4 == 0 && segs.chunks(4).all(is_name_seg)
+    if segs.is_empty() || segs.len() % 4 != 0 {
+        return false;
+    }
+    // Four bytes at a time by index; `chunks` is outside the fragment the
+    // extraction translates.
+    let mut all = true;
+    let mut j = 0;
+    while j < segs.len() {
+        all = all && is_name_seg(&segs[j..j + 4]);
+        j += 4;
+    }
+    all
 }
 
 fn first_nested_device(body: &[u8]) -> usize {

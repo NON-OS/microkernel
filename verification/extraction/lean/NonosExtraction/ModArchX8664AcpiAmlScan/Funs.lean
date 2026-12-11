@@ -80,7 +80,7 @@ def arch.x86_64.acpi.aml.scan.STRING_PREFIX : Std.U8 := 13#u8
 def arch.x86_64.acpi.aml.scan.MAX_STEPS : Std.Usize := 1000000#usize
 
 /-- [nonos_m_arch_x86_64_acpi_aml_scan::arch::x86_64::acpi::aml::scan::skip_name_string]: loop body 0:
-    Source: 'src/arch/x86_64/acpi/aml/../../../../../../../../../src/arch/x86_64/acpi/aml/scan.rs', lines 384:14-384:48
+    Source: 'src/arch/x86_64/acpi/aml/../../../../../../../../../src/arch/x86_64/acpi/aml/scan.rs', lines 394:14-394:48
     Visibility: public -/
 @[rust_loop_body]
 def arch.x86_64.acpi.aml.scan.skip_name_string_loop.body
@@ -99,7 +99,7 @@ def arch.x86_64.acpi.aml.scan.skip_name_string_loop.body
   else ok (done i)
 
 /-- [nonos_m_arch_x86_64_acpi_aml_scan::arch::x86_64::acpi::aml::scan::skip_name_string]: loop 0:
-    Source: 'src/arch/x86_64/acpi/aml/../../../../../../../../../src/arch/x86_64/acpi/aml/scan.rs', lines 384:14-384:48
+    Source: 'src/arch/x86_64/acpi/aml/../../../../../../../../../src/arch/x86_64/acpi/aml/scan.rs', lines 394:14-394:48
     Visibility: public -/
 @[rust_loop]
 def arch.x86_64.acpi.aml.scan.skip_name_string_loop
@@ -109,7 +109,7 @@ def arch.x86_64.acpi.aml.scan.skip_name_string_loop
     i
 
 /-- [nonos_m_arch_x86_64_acpi_aml_scan::arch::x86_64::acpi::aml::scan::skip_name_string]:
-    Source: 'src/arch/x86_64/acpi/aml/../../../../../../../../../src/arch/x86_64/acpi/aml/scan.rs', lines 378:0-423:1
+    Source: 'src/arch/x86_64/acpi/aml/../../../../../../../../../src/arch/x86_64/acpi/aml/scan.rs', lines 388:0-433:1
     Visibility: public -/
 def arch.x86_64.acpi.aml.scan.skip_name_string
   (data : Slice Std.U8) (at1 : Std.Usize) : Result (Option Std.Usize) := do
@@ -233,14 +233,75 @@ def arch.x86_64.acpi.aml.scan.skip_name_string
     core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual
       Std.Usize residual
 
+/-- [nonos_m_arch_x86_64_acpi_aml_scan::arch::x86_64::acpi::aml::scan::read_pkg_length]: loop body 0:
+    Source: 'src/arch/x86_64/acpi/aml/../../../../../../../../../src/arch/x86_64/acpi/aml/scan.rs', lines 373:4-377:5
+    Visibility: public -/
+@[rust_loop_body]
+def arch.x86_64.acpi.aml.scan.read_pkg_length_loop.body
+  (data : Slice Std.U8) (at1 : Std.Usize) (follow : Std.Usize)
+  (len : Std.Usize) (k : Std.Usize) :
+  Result (ControlFlow (Std.Usize × Std.Usize) Std.Usize)
+  := do
+  if k < follow
+  then
+    let i ← at1 + 1#usize
+    let i1 ← i + k
+    let i2 ← Slice.index_usize data i1
+    let byte ← lift (UScalar.cast .Usize i2)
+    let i3 ← 8#usize * k
+    let i4 ← 4#usize + i3
+    let i5 ← byte <<< i4
+    let len1 ← lift (len ||| i5)
+    let k1 ← k + 1#usize
+    ok (cont (len1, k1))
+  else ok (done len)
+
+/-- [nonos_m_arch_x86_64_acpi_aml_scan::arch::x86_64::acpi::aml::scan::read_pkg_length]: loop 0:
+    Source: 'src/arch/x86_64/acpi/aml/../../../../../../../../../src/arch/x86_64/acpi/aml/scan.rs', lines 373:4-377:5
+    Visibility: public -/
+@[rust_loop]
+def arch.x86_64.acpi.aml.scan.read_pkg_length_loop
+  (data : Slice Std.U8) (at1 : Std.Usize) (follow : Std.Usize)
+  (len : Std.Usize) (k : Std.Usize) :
+  Result Std.Usize
+  := do
+  loop
+    (fun (len1, k1) => arch.x86_64.acpi.aml.scan.read_pkg_length_loop.body data
+      at1 follow len1 k1)
+    (len, k)
+
 /-- [nonos_m_arch_x86_64_acpi_aml_scan::arch::x86_64::acpi::aml::scan::read_pkg_length]:
-    Source: 'src/arch/x86_64/acpi/aml/../../../../../../../../../src/arch/x86_64/acpi/aml/scan.rs', lines 357:0-369:1
+    Source: 'src/arch/x86_64/acpi/aml/../../../../../../../../../src/arch/x86_64/acpi/aml/scan.rs', lines 357:0-379:1
     Visibility: public -/
 def arch.x86_64.acpi.aml.scan.read_pkg_length
   (data : Slice Std.U8) (at1 : Std.Usize) :
   Result (Option (Std.Usize × Std.Usize))
   := do
-  sorry
+  let i := Slice.len data
+  if at1 >= i
+  then ok none
+  else
+    let lead ← Slice.index_usize data at1
+    let i1 ← lead >>> 6#i32
+    let follow ← lift (UScalar.cast .Usize i1)
+    if follow = 0#usize
+    then
+      let i2 ← lift (lead &&& 63#u8)
+      let i3 ← lift (UScalar.cast .Usize i2)
+      ok (some (i3, 1#usize))
+    else
+      let i2 ← at1 + follow
+      let i3 := Slice.len data
+      if i2 >= i3
+      then ok none
+      else
+        let i4 ← lift (lead &&& 15#u8)
+        let len ← lift (UScalar.cast .Usize i4)
+        let len1 ←
+          arch.x86_64.acpi.aml.scan.read_pkg_length_loop data at1 follow len
+            0#usize
+        let i5 ← 1#usize + follow
+        ok (some (len1, i5))
 
 /-- [nonos_m_arch_x86_64_acpi_aml_scan::arch::x86_64::acpi::aml::scan::trailing_name_seg]:
     Source: 'src/arch/x86_64/acpi/aml/../../../../../../../../../src/arch/x86_64/acpi/aml/scan.rs', lines 144:0-150:1 -/

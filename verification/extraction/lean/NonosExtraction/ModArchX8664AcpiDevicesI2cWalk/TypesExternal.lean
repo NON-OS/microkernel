@@ -20,10 +20,3 @@ set_option maxRecDepth 2048
 @[rust_type "core::slice::iter::Windows"]
 axiom core.slice.iter.Windows (T : Type) : Type
 
-/-- [core::slice::iter::Chunks]
-    Source: '/rustc/library/core/src/slice/iter.rs', lines 1478:0-1478:28
-    Name pattern: [core::slice::iter::Chunks]
-    Visibility: public -/
-@[rust_type "core::slice::iter::Chunks"]
-axiom core.slice.iter.Chunks (T : Type) : Type
-
