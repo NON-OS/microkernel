@@ -20,8 +20,6 @@
 use crate::nonce::{current_nonce_counter, default_nonce};
 use crate::stand_in::{sources, SEEDED_TAG};
 
-
-
 // The only test that moves the shared count.
 #[test]
 fn the_64_bit_nonce_counts_when_it_cannot_draw() {

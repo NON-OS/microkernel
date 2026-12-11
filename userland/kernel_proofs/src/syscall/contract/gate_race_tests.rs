@@ -100,8 +100,13 @@ impl Table {
 
     fn group(&self, pid: u32) -> Vec<Arc<Pcb>> {
         let Some(target) = self.find(pid) else { return Vec::new() };
-        let mut all: Vec<_> =
-            self.pcbs.read().iter().filter(|p| p.pid != pid && p.tgid == target.tgid).cloned().collect();
+        let mut all: Vec<_> = self
+            .pcbs
+            .read()
+            .iter()
+            .filter(|p| p.pid != pid && p.tgid == target.tgid)
+            .cloned()
+            .collect();
         all.insert(0, target);
         all
     }
@@ -302,7 +307,8 @@ fn grants_racing_calls_never_allow_what_was_never_granted() {
     }
     stop.store(true, Ordering::Release);
     caller.join().expect("caller");
-    assert_ne!(bit(withheld) & table.find(pid).expect("pcb").bits.load(Ordering::Acquire), bit(withheld));
+    let held = table.find(pid).expect("pcb").bits.load(Ordering::Acquire);
+    assert_ne!(bit(withheld) & held, bit(withheld));
 }
 
 #[test]

@@ -32,7 +32,6 @@ pub fn default_nonce() -> u64 {
     }
 }
 
-
 #[inline]
 pub fn current_nonce_counter() -> u64 {
     NONCE_COUNTER.load(Ordering::SeqCst)
