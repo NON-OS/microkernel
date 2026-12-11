@@ -22,8 +22,13 @@ use super::info::BootInfo;
 use crate::arch::aarch64::{cpu, exceptions, interrupt_controller, mmu, security, uart};
 
 pub fn init(boot_info: &BootInfo) {
-    if let Err(reason) = uart::init_uart(&boot_info.uart) {
-        super::refuse(b"console", reason.as_bytes());
+    // Under a NONOS loader only a UART the tree names is driven: the virt
+    // guess stops an Apple core at its first write (entry.rs).
+    let guessed = boot_info.uart == BootInfo::default().uart;
+    if !(guessed && super::loader::taken().is_some()) {
+        if let Err(reason) = uart::init_uart(&boot_info.uart) {
+            super::refuse(b"console", reason.as_bytes());
+        }
     }
     cpu::init_cpu();
     // Latch the CPU list before anything asks which CPU it is running on. The

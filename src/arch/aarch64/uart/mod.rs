@@ -33,6 +33,6 @@ mod state;
 mod transfer;
 mod wait;
 
-pub use api::{getc, init_uart, putc, puts, write_byte};
+pub use api::{getc, init_uart, no_console_yet, putc, puts, write_byte};
 pub use interrupt::handle_uart_interrupt;
 pub use state::uart_base;

@@ -46,6 +46,11 @@ pub(super) fn select(info: &UartInfo) {
     STALLED.store(false, Ordering::Relaxed);
 }
 
+/// No console until the tree names one: `Active::current` is then `None`.
+pub(super) fn deselect() {
+    BASE.store(0, Ordering::Release);
+}
+
 pub fn uart_base() -> u64 {
     BASE.load(Ordering::Acquire)
 }
