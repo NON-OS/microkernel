@@ -45,7 +45,15 @@ pub enum Attn {
     /// The latent attention of DeepSeek-V2: Q, a compressed latent with the
     /// rotary part of the K of every head beside it (`kv_a`), the norm of the latent,
     /// and its expansion to each head unturned K and its V (`kv_b`).
-    Mla { q: TensorRef, kv_a: TensorRef, kv_norm: TensorRef, kv_b: TensorRef },
+    /// DeepSeek-V3 makes Q low rank: `q` then applies to the input through
+    /// `q_a` and its norm.
+    Mla {
+        q: TensorRef,
+        q_a: Option<[TensorRef; 2]>,
+        kv_a: TensorRef,
+        kv_norm: TensorRef,
+        kv_b: TensorRef,
+    },
 }
 
 #[derive(Clone, Debug)]
@@ -81,7 +89,10 @@ impl LayerRefs {
                 all.extend(bias.iter().flatten());
                 all.extend(norm.iter().flatten());
             }
-            Attn::Mla { q, kv_a, kv_norm, kv_b } => all.extend([*q, *kv_a, *kv_norm, *kv_b]),
+            Attn::Mla { q, q_a, kv_a, kv_norm, kv_b } => {
+                all.extend([*q, *kv_a, *kv_norm, *kv_b]);
+                all.extend(q_a.iter().flatten());
+            }
         }
         all.extend(self.rope_freqs);
         match &self.ffn {

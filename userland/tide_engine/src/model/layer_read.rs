@@ -23,8 +23,19 @@ fn attn(t: &dyn Fn(&str) -> Result<TensorRef, GgufError>, c: &Config) -> Result<
     let (e, q, kv, hd) = (c.n_embd, c.q_dim(), c.kv_dim(), c.head_dim);
     if c.arch == Arch::DeepSeek2 {
         let (rank, nope) = (c.kv_rank, c.head_dim - c.n_rot);
+        let qr = c.q_rank;
         return Ok(Attn::Mla {
-            q: t("attn_q.weight")?.shaped(e, q)?,
+            q: match qr {
+                0 => t("attn_q.weight")?.shaped(e, q)?,
+                _ => t("attn_q_b.weight")?.shaped(qr, q)?,
+            },
+            q_a: match qr {
+                0 => None,
+                _ => Some([
+                    t("attn_q_a.weight")?.shaped(e, qr)?,
+                    t("attn_q_a_norm.weight")?.shaped(qr, 1)?,
+                ]),
+            },
             kv_a: t("attn_kv_a_mqa.weight")?.shaped(e, rank + c.n_rot)?,
             kv_norm: t("attn_kv_a_norm.weight")?.shaped(rank, 1)?,
             kv_b: t("attn_kv_b.weight")?.shaped(rank, c.n_head * (nope + c.head_dim_v))?,

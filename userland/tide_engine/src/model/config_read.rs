@@ -81,6 +81,7 @@ impl Config {
             },
             experts: Experts::read(g, arch)?,
             kv_rank: ou(b"attention.kv_lora_rank")?.unwrap_or(0),
+            q_rank: ou(b"attention.q_lora_rank")?.unwrap_or(0),
             dense_lead: ou(b"leading_dense_block_count")?.unwrap_or(0),
         };
         if arch == Arch::DeepSeek2 && (cfg.kv_rank == 0 || cfg.n_rot >= cfg.head_dim) {

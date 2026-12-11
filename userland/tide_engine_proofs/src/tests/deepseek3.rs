@@ -29,7 +29,7 @@ use tide_engine::model::{Config, Ffn, ModelRefs, Resident, Store};
 use tide_engine::pool::Serial;
 use tide_engine::tide::{wave, Hooks, Plan, Tide};
 
-fn open() -> Open {
+pub(crate) fn open() -> Open {
     let file = model(11);
     let g = Gguf::parse(&file).unwrap();
     let cfg = Config::read(&g).unwrap();

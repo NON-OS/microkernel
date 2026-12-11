@@ -39,6 +39,7 @@ pub use ctx::Ctx;
 pub use layer::{apply_layer, attention_block, ffn_input};
 pub use logits::{logits, normed};
 pub use matmul::{matmul, multiply};
+pub use mla::query;
 pub use moe::{add_shared, apply_experts, route, Routes};
 pub use norm::rms_norm;
 pub use prepared::{prepare, Prepared};
