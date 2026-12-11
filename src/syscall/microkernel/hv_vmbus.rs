@@ -31,21 +31,25 @@
 //! the host has torn its GPADLs down.
 
 use crate::arch::{
-    hv_vmbus_bind, hv_vmbus_channel_device, hv_vmbus_channel_event, hv_vmbus_channel_of,
-    hv_vmbus_events, hv_vmbus_post, hv_vmbus_post_channel, hv_vmbus_recv, hv_vmbus_recv_channel,
-    hv_vmbus_retires, hv_vmbus_signal, HvRetire, HvVmbusError, HV_EVENT_WORDS, HV_MESSAGE_BYTES,
+    hv_vmbus_bind, hv_vmbus_channel_device, hv_vmbus_retires, HvRetire, HvVmbusError,
+    HV_MESSAGE_BYTES,
 };
 use crate::capabilities::Capability;
 use crate::hardware::broker::{
-    dma_covers, register_vmbus_channel, retire_all_vmbus_channels, retire_vmbus_channel,
-    settle_vmbus_channel, vmbus_channel_held_by, vmbus_held_by,
+    register_vmbus_channel, retire_all_vmbus_channels, retire_vmbus_channel, settle_vmbus_channel,
+    vmbus_channel_held_by, vmbus_held_by,
 };
 use crate::process::{caps, current_pid};
 use crate::syscall::microkernel::errnos::{
-    ERRNO_AGAIN, ERRNO_BUSY, ERRNO_FAULT, ERRNO_INVAL, ERRNO_IO, ERRNO_NODEV, ERRNO_NOENT,
-    ERRNO_NOMEM, ERRNO_PERM,
+    ERRNO_AGAIN, ERRNO_BUSY, ERRNO_INVAL, ERRNO_IO, ERRNO_NODEV, ERRNO_NOENT, ERRNO_NOMEM,
+    ERRNO_PERM,
 };
-use crate::usercopy::{copy_from_user, copy_to_user};
+
+mod events;
+mod messages;
+
+pub use events::{sys_hv_events, sys_hv_signal};
+pub use messages::{sys_hv_post, sys_hv_recv};
 
 /// The largest payload a SynIC message carries.
 const PAYLOAD_MAX: usize = HV_MESSAGE_BYTES - 16;
@@ -108,111 +112,6 @@ fn settle_retires() {
             HvRetire::All => retire_all_vmbus_channels(),
             HvRetire::Settle(r) => settle_vmbus_channel(r),
         }
-    }
-}
-
-/// On the root, one of the messages of the bus on `connection`. On a channel
-/// record, one of the messages of its own channel, `connection` 0: the kernel
-/// posts it on the connection of the bus.
-pub fn sys_hv_post(device_id: u64, connection: u64, ty: u64, buf: u64, len: u64) -> i64 {
-    let who = match caller(device_id) {
-        Ok(c) => c,
-        Err(e) => return e,
-    };
-    let (Ok(connection), Ok(ty)) = (u32::try_from(connection), u32::try_from(ty)) else {
-        return ERRNO_INVAL;
-    };
-    let len = match usize::try_from(len) {
-        Ok(n) if n <= PAYLOAD_MAX => n,
-        _ => return ERRNO_INVAL,
-    };
-    let mut payload = [0u8; PAYLOAD_MAX];
-    if copy_from_user(buf, &mut payload[..len]).is_err() {
-        return ERRNO_FAULT;
-    }
-    let payload = &payload[..len];
-    let posted = match who {
-        Caller::Core(pid) => {
-            hv_vmbus_post(connection, ty, payload, |gpa| dma_covers(pid, device_id, gpa))
-        }
-        Caller::Channel(_) if connection != 0 => return ERRNO_INVAL,
-        Caller::Channel(pid) => {
-            hv_vmbus_post_channel(device_id, ty, payload, |gpa| dma_covers(pid, device_id, gpa))
-        }
-    };
-    match posted {
-        Ok(()) => 0,
-        Err(e) => errno(e),
-    }
-}
-
-/// The oldest message for the caller, header and payload, into `out` (256
-/// bytes): its length, or -EAGAIN when none waits. On the root, the core;
-/// on the record of a channel, the answers of the host for that channel.
-pub fn sys_hv_recv(device_id: u64, out: u64) -> i64 {
-    let who = match caller(device_id) {
-        Ok(c) => c,
-        Err(e) => return e,
-    };
-    let mut m = [0u8; HV_MESSAGE_BYTES];
-    let got = match who {
-        Caller::Core(_) => hv_vmbus_recv(&mut m),
-        Caller::Channel(_) => hv_vmbus_recv_channel(device_id, &mut m),
-    };
-    settle_retires();
-    let Some(n) = got else { return ERRNO_AGAIN };
-    if copy_to_user(out, &m[..n]).is_err() {
-        return ERRNO_FAULT;
-    }
-    n as i64
-}
-
-/// On the root: VMBus event flags but for the channels given to drivers,
-/// up to `words` of them, each handed over and cleared. On a channel
-/// record: one word, 1 if the flag of its channel was set, which is cleared.
-/// How many words were written.
-pub fn sys_hv_events(device_id: u64, out: u64, words: u64) -> i64 {
-    let mut flags = [0u64; HV_EVENT_WORDS];
-    let got = match caller(device_id) {
-        Err(e) => return e,
-        Ok(_) if words == 0 => 0,
-        Ok(Caller::Core(_)) => {
-            let n = (words.min(HV_EVENT_WORDS as u64)) as usize;
-            hv_vmbus_events(&mut flags[..n])
-        }
-        Ok(Caller::Channel(_)) => {
-            let Some(c) = hv_vmbus_channel_of(device_id) else { return ERRNO_NODEV };
-            flags[0] = u64::from(hv_vmbus_channel_event(c.relid));
-            1
-        }
-    };
-    let bytes: [u8; HV_EVENT_WORDS * 8] =
-        core::array::from_fn(|i| flags[i / 8].to_le_bytes()[i % 8]);
-    if copy_to_user(out, &bytes[..got * 8]).is_err() {
-        return ERRNO_FAULT;
-    }
-    got as i64
-}
-
-/// On the root: signal the host on `connection`. On the record of a channel:
-/// signal on the connection the offer of the host named, and `connection` must
-/// be 0.
-pub fn sys_hv_signal(device_id: u64, connection: u64) -> i64 {
-    let connection = match caller(device_id) {
-        Err(e) => return e,
-        Ok(Caller::Core(_)) => match u32::try_from(connection) {
-            Ok(c) => c,
-            Err(_) => return ERRNO_INVAL,
-        },
-        Ok(Caller::Channel(_)) if connection != 0 => return ERRNO_INVAL,
-        Ok(Caller::Channel(_)) => match hv_vmbus_channel_of(device_id) {
-            Some(c) => c.connection,
-            None => return ERRNO_NODEV,
-        },
-    };
-    match hv_vmbus_signal(connection) {
-        Ok(()) => 0,
-        Err(e) => errno(e),
     }
 }
 
