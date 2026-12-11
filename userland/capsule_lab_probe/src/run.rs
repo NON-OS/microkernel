@@ -22,7 +22,7 @@ use alloc::format;
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::mk_args;
+use nonos_libc::slice::bytes::args_into;
 use nonos_raw_packet::cidr::Cidr;
 use nonos_raw_wire::*;
 
@@ -34,7 +34,7 @@ use crate::send::send_syns;
 
 fn spawned_lab() -> Option<lab::Config> {
     let mut raw = vec![0u8; 256];
-    let n = usize::try_from(mk_args(raw.as_mut_ptr(), raw.len())).ok()?;
+    let n = usize::try_from(args_into(&mut raw[..])).ok()?;
     lab::from_args(raw.get(..n)?)
 }
 

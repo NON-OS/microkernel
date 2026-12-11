@@ -19,7 +19,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_ipc_call, mk_service_lookup};
+use nonos_libc::{mk_ipc_call, slice::service::service_lookup_into};
 use nonos_raw_wire::*;
 
 use crate::io::pause;
@@ -35,7 +35,7 @@ impl Raw {
         let name = b"net.raw";
         for _ in 0..300 {
             let (mut port, mut pid) = (0u32, 0u32);
-            if mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid) >= 0 && port != 0 {
+            if service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid)) >= 0 && port != 0 {
                 return Some(Raw { port: u64::from(port), rid: 0 });
             }
             pause(100);
