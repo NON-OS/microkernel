@@ -16,7 +16,7 @@
 //! The chosen network of the person, as a lookup asks it (`lookup_route` holds
 //! the rule). A store that does not answer is not Direct.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use super::lookup_route::lookup_route;
 
@@ -32,6 +32,6 @@ fn direct_chosen() -> bool {
 /// Whether a request with `op` may be served, said in the log when refused.
 pub fn lookup_allowed(op: u16) -> Result<(), u16> {
     lookup_route(op, direct_chosen).inspect_err(|_| {
-        mk_debug(REFUSED.as_ptr(), REFUSED.len());
+        debug_line(REFUSED.as_ref());
     })
 }

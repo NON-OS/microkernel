@@ -29,7 +29,7 @@ static UPSTREAM: Mutex<[u8; 4]> = Mutex::new(DEFAULT_UPSTREAM);
 
 fn rand_u16() -> Option<u16> {
     let mut b = [0u8; 2];
-    if nonos_libc::crypto_random(b.as_mut_ptr(), 2) != 2 {
+    if nonos_libc::random_fill(&mut b[..2]) != 2 {
         return None;
     }
     Some(u16::from_le_bytes(b))
