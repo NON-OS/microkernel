@@ -21,6 +21,7 @@ directory read at run time, which counts as nothing."""
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from . import affected, discover
 
@@ -77,3 +78,19 @@ class Reach(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TpmShell(unittest.TestCase):
+    """A TPM crate runs directly only with both swtpm and tpm2-tools."""
+
+    def run_with(self, present):
+        from . import __main__ as runner
+        root, crate = Path("/r"), Path("/r/u/tpm_proofs")
+        with mock.patch.object(runner.shutil, "which", lambda t: t in present or None):
+            return runner.command(root, crate, {crate})[0]
+
+    def test_both_tools_run_cargo_and_either_missing_enters_the_shell(self):
+        self.assertEqual(self.run_with({"swtpm", "tpm2_pcrextend"}), "cargo")
+        self.assertEqual(self.run_with({"swtpm"}), "nix")
+        self.assertEqual(self.run_with({"tpm2_pcrextend"}), "nix")
+        self.assertEqual(self.run_with(set()), "nix")

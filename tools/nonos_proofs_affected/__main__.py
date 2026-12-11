@@ -41,11 +41,16 @@ def needs_tpm(root):
     return {root / p for p in re.findall(r'"([^"]+)"', line)}
 
 
+# The TPM crates start swtpm and drive it with tpm2-tools; a host with one and
+# not the other fails dozens of tests on a missing binary, so both decide.
+TPM_TOOLS = ("swtpm", "tpm2_pcrextend")
+
+
 def command(root, crate, tpm):
     """cargo test, inside the dev shell for a TPM crate on a host without
-    swtpm, which the shell carries on Linux."""
+    swtpm or tpm2-tools, which the shell carries on Linux."""
     test = ["cargo", "test", "--quiet", "--locked"]
-    if crate in tpm and not shutil.which("swtpm"):
+    if crate in tpm and not all(shutil.which(t) for t in TPM_TOOLS):
         return ["nix", "develop", str(root), "--command", *test]
     return test
 
