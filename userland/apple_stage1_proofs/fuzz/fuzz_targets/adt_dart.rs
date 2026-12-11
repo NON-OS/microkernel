@@ -62,6 +62,25 @@ fn seed() -> &'static [u8] {
             dart("dart-usb0", 0x8f00_0000, vec![mapper("mapper-usb0", 0x50, 1)]),
             dart("dart-mtp", 0x7480_0000, vec![mapper("a", 0x51, 0), mapper("b", 0x52, 5)]),
         ]);
+        // The shape of the M5: the DART window named among a DAPF and those of power.
+        let mut inst = Vec::new();
+        for k in [b"DART", b"DAPF", b"PSWR"] {
+            inst.extend(k.iter().rev());
+            inst.extend([0u8; 4]);
+            inst.extend(k.iter());
+            inst.extend([0u8; 4]);
+        }
+        let props = vec![
+            ("compatible", strs(&["dart,t8110"])),
+            ("reg", u64s(&[0x7500_0000, 0x4000, 0x7500_4000, 0x4000, 0x7500_8000, 0x4000])),
+            ("vm-base", u32v(0)),
+            ("instance", inst),
+        ];
+        at(&mut t, &["arm-io"]).children.push(node(
+            "dart-disp0",
+            props,
+            vec![mapper("c", 0x53, 2)],
+        ));
         bytes(&t)
     })
 }

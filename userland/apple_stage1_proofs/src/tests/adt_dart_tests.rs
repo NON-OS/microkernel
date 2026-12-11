@@ -25,9 +25,30 @@ pub(crate) fn mapper(name: &str, phandle: u32, stream: u32) -> N {
 
 /// A DART at child address `at`, one window of `windows` each 0x4000 long.
 pub(crate) fn dart(name: &str, at: u64, windows: usize, mappers: Vec<N>) -> N {
+    dart_named(name, at, windows, None, mappers)
+}
+
+/// As `dart`, with an `instance` naming each window by its fourcc.
+pub(crate) fn dart_named(
+    name: &str,
+    at: u64,
+    windows: usize,
+    kinds: Option<&[&[u8; 4]]>,
+    mappers: Vec<N>,
+) -> N {
     let reg: Vec<u64> = (0..windows as u64).flat_map(|i| [at + i * 0x4000, 0x4000]).collect();
-    let props =
+    let mut props =
         vec![("compatible", strs(&["dart,t8110"])), ("reg", u64s(&reg)), ("vm-base", u32v(0))];
+    if let Some(kinds) = kinds {
+        let mut inst = Vec::new();
+        for k in kinds {
+            inst.extend(k.iter().rev());
+            inst.extend([0u8; 4]);
+            inst.extend(k.iter());
+            inst.extend([0u8; 4]);
+        }
+        props.push(("instance", inst));
+    }
     node(name, props, mappers)
 }
 

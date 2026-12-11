@@ -1,0 +1,65 @@
+// NONOS Operating System (AGPL-3.0-or-later)
+//! A DART node windows as its `instance` names them, in the shapes the
+//! The ADT of M5 has: the one DART window is used whatever its neighbours
+//! (`DAPF`, `SMMU`, `PSWR`), so MTP DART and mapper are kept; a node of
+//! several DART windows is left out with its mappers; an `instance` not 16
+//! bytes a window, or naming no DART, refuses every DART.
+
+use super::adt_dart_tests::{adt_with, dart_named, mapper};
+use crate::adt::Adt;
+use crate::adt_dart::PHANDLE_BASE;
+use crate::adt_dart::{find, Dart, DartError};
+use crate::kernel_tree_dart::iommus;
+
+const DART: &[u8; 4] = b"DART";
+
+#[test]
+fn the_dart_window_is_used_beside_a_dapf_and_power_windows() {
+    let mtp = dart_named(
+        "dart-mtp",
+        0x0_7480_0000,
+        4,
+        Some(&[DART, b"DAPF", b"PSWR", b"PSWR"]),
+        vec![mapper("mapper-mtp", 0xef, 0)],
+    );
+    let disp = dart_named(
+        "dart-disp0",
+        0x0_7500_0000,
+        4,
+        Some(&[b"PSWR", DART, b"SMMU", b"PSWR"]),
+        vec![],
+    );
+    let d = find(&Adt::new(&adt_with(vec![mtp, disp])).unwrap()).unwrap();
+    assert_eq!((d.count, d.left_out), (2, 0));
+    assert_eq!(d.units[0], Some(Dart { base: 0x2_8480_0000, size: 0x4000 }), "window 0");
+    assert_eq!(d.units[1], Some(Dart { base: 0x2_8500_4000, size: 0x4000 }), "the DART window, 1");
+    assert_eq!(iommus(&Ok(d), 0xef), Some([PHANDLE_BASE, 0]), "MTP's devices can name it");
+}
+
+#[test]
+fn several_dart_windows_leave_the_node_and_its_mappers_out() {
+    let usb = dart_named(
+        "dart-usb0",
+        0x0_7480_0000,
+        4,
+        Some(&[DART, DART, b"PSWR", b"PSWR"]),
+        vec![mapper("m", 0x60, 1)],
+    );
+    let d = find(&Adt::new(&adt_with(vec![usb])).unwrap()).unwrap();
+    assert_eq!((d.count, d.left_out, d.resolve(0x60)), (0, 1, None));
+}
+
+#[test]
+fn an_instance_read_wrongly_refuses_every_dart() {
+    let good = || dart_named("dart-mtp", 0x0_7480_0000, 2, Some(&[DART, b"DAPF"]), vec![]);
+    let none = dart_named("dart-x", 0x0_7500_0000, 2, Some(&[b"PSWR", b"DAPF"]), vec![]);
+    assert_eq!(
+        find(&Adt::new(&adt_with(vec![good(), none])).unwrap()).err(),
+        Some(DartError::Instance)
+    );
+    let short = dart_named("dart-x", 0x0_7500_0000, 3, Some(&[DART, b"DAPF"]), vec![]);
+    assert_eq!(
+        find(&Adt::new(&adt_with(vec![good(), short])).unwrap()).err(),
+        Some(DartError::Instance)
+    );
+}

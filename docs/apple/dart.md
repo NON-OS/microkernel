@@ -116,6 +116,21 @@ every stream the unit attached to the space of the token, then returns the
 physical address. A flush that sticks returns the token instead, and the
 page stays out of use. A stream detached since was flushed by its detach.
 
+## From the ADT
+
+The first stage reads each `dart,t8110` node under `/arm-io`
+(`nonos-apple-stage1/src/adt_dart.rs`) and writes the DARTs it keeps into
+the tree of the kernel. Every DART on the M5 has three to eight register
+windows, named by its `instance` property: 16 bytes a window, a fourcc
+stored byte-reversed, an index and an 8-byte name. Beside the DART window
+are power-state windows (`PSWR`) and on some a DMA address filter
+(`DAPF`) or an `SMMU` window. The stage uses the one DART window. A node
+with several DART windows (`dart-usb0` and `-usb1`, `dart-ave`,
+`dart-isp`, `dart-ane`) is left out with its mappers until a device class
+says which instance it uses; so is a node of several windows and no
+`instance`. An `instance` not 16 bytes a window, or naming no DART window,
+refuses every DART.
+
 ## Domains
 
 `DartSet` (`set.rs`, `set_domains.rs`, `set_map.rs`) is what the kernel

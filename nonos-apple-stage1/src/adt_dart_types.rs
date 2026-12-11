@@ -55,6 +55,8 @@ pub enum DartError {
     /// A mapper without a phandle, with one another mapper has, or whose
     /// stream is past that of the DART.
     Mapper,
+    /// An `instance` not 16 bytes a window, or naming no DART window.
+    Instance,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -63,7 +65,8 @@ pub struct Darts {
     pub count: usize,
     pub mappers: [Option<Mapper>; MAX_MAPPERS],
     pub mapper_count: usize,
-    /// DARTs left out for having several windows.
+    /// DARTs left out: several DART windows, or several windows and no
+    /// `instance` to name them.
     pub left_out: usize,
 }
 

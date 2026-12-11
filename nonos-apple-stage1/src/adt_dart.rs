@@ -27,8 +27,16 @@
 //! 256, every window holds 256 streams' registers, and a mapper phandle
 //! names one mapper only. A DART or mapper that
 //! breaks any of these refuses the whole set, so no device is ever
-//! described behind a DART read wrongly. A DART of several windows is left
-//! out: the ADT does not say which window serves which device.
+//! described behind a DART read wrongly.
+//!
+//! The windows of a DART node are named by its `instance` property: 16 bytes a
+//! window, a fourcc stored byte-reversed, an index, and an 8-byte name. On
+//! the M5 every DART has a DART window beside its power-state (`PSWR`)
+//! windows, and some a DMA address filter (`DAPF`, which m1n1 dapf.c
+//! takes as window 1 of `dart-mtp`) or an `SMMU` window. The DART window is
+//! the one used. A node with several DART windows (USB, the video encoder,
+//! ISP, ANE) is left out, since its mappers do not say which serves which
+//! device; so is one of several windows and no `instance`.
 
 use crate::adt::{Adt, AdtError, Lineage, Node};
 pub use crate::adt_dart_types::*;
@@ -73,11 +81,11 @@ pub fn find(adt: &Adt<'_>) -> Result<Darts, DartError> {
         for i in 0..reg / stride {
             lineage.reg(i).map_err(DartError::Adt)?;
         }
-        if reg / stride > 1 {
+        let Some(window) = dart_window(node.prop("instance"), reg / stride)? else {
             darts.left_out += 1;
             continue;
-        }
-        let (base, size) = lineage.reg(0).map_err(DartError::Adt)?;
+        };
+        let (base, size) = lineage.reg(window).map_err(DartError::Adt)?;
         if size < WINDOW_MIN {
             return Err(DartError::Window);
         }
@@ -88,4 +96,22 @@ pub fn find(adt: &Adt<'_>) -> Result<Darts, DartError> {
         mappers(&mut darts, node, index)?;
     }
     Ok(darts)
+}
+
+/// The window of a DART node that is the DART itself, None to leave the
+/// node out, or why its `instance` is read wrongly.
+fn dart_window(instance: Option<&[u8]>, windows: usize) -> Result<Option<usize>, DartError> {
+    let Some(inst) = instance else {
+        return Ok((windows == 1).then_some(0));
+    };
+    if inst.len() != 16 * windows {
+        return Err(DartError::Instance);
+    }
+    let mut darts =
+        inst.chunks_exact(16).enumerate().filter(|(_, e)| e[..4] == *b"TRAD").map(|(i, _)| i);
+    match (darts.next(), darts.next()) {
+        (Some(w), None) => Ok(Some(w)),
+        (Some(_), Some(_)) => Ok(None),
+        (None, _) => Err(DartError::Instance),
+    }
 }
