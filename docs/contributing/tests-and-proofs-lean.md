@@ -22,11 +22,14 @@ The whole procedure, with every tool and pin, is on [Reproduce the proofs](../bu
 ## Extraction and Verus
 
 Charon and Aeneas lower Rust MIR into Lean. At this commit 1174 functions are
-extracted; 533 are `substantive`, with a theorem about their behaviour, and 641
-are `trivial`, with only the theorem that a generated wrapper is the method it
-forwards to (`verification/evidence/EVIDENCE.json:28-32`).
-`tools/ratchets/proven_functions.py` holds the proven count to a floor that may
-only rise, except when the code a proof covered is deleted.
+extracted; 533 are counted `substantive` and 641 `trivial`
+(`verification/evidence/EVIDENCE.json:28-32`). The classes come from names,
+not from what a theorem states (`tools/ratchets/proven_classify.py`): a
+function is counted when a theorem in a file importing its module names it,
+and `substantive` when its name is in the statement of a theorem rather than only
+its proof. Read the counts as "named by a theorem", not "proved correct"
+(NKA-2026-034). `tools/ratchets/proven_functions.py` holds the named count to a
+floor that may only rise, except when the code a theorem named is deleted.
 
 `verification/verus` proves theorems about capability bit operations, page-table
 permission encoding and IPC length guards as restated in its own spec functions.

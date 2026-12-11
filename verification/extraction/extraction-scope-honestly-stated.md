@@ -9,8 +9,9 @@ hand-built crates this pipeline started with. `crates.json` now lists 285 crates
 with 978 entry points: 13 hand-built, 129 made by
 `tools/extraction/closure_crate.py` under `tree/` and 143 made by
 `tools/extraction/sweep.py` under `sweep/`. `tools/ratchets/proven_functions.py`
-counts all 978 as carrying a proof, 492 of them with a property beyond the
-theorem that the forwarding wrapper equals its method. Each crate mirrors the
+counts all 978 as named by a theorem, 492 of them named in a theorem
+statement and not only its proof; it matches names, not what a statement says
+(NKA-2026-034). Each crate mirrors the
 the module paths of kernel with `#[path]` so the included files find each other at
 the paths they already use, and each one holds no lock, no atomic and no
 hardware access.
