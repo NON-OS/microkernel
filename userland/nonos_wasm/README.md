@@ -63,6 +63,16 @@ userland/nonos_wasm/test.sh                                # needs rustup wasm32
 
 `build.sh` fetches the 31 files `sources.sha256` names from the v0.5.0 tag,
 each held to its sum (`WASM3_DIR` names a directory already holding them).
+Built for NONOS, `$OUT/wasm.full`, the program with its symbols, is held to
+`tools/nonos-native-check program` before it is stripped into
+`$OUT/bin/wasm`: a static PIE for the machine, no loader, only
+`R_X86_64_RELATIVE` or `R_AARCH64_RELATIVE` relocations, and every trap
+into the kernel (`syscall` on x86_64, `svc` on aarch64, read with
+`llvm-objdump`) in a function of the NONOS C library. `check-native.sh [out
+[arch]]` checks the same again, that `bin/wasm` is `wasm.full` stripped, and
+that a C file which traps by itself is refused; it runs nothing, so it is
+the same check for both machines, and the build machine runs no aarch64
+program.
 `test.sh` builds the same program for this host (`NONOS_CC=cc`) and runs
 two WASI programs rustc builds: `test/wasi_check.rs`, thirteen checks of
 the layer and of every way out of the preopened directory, and

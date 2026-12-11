@@ -3,25 +3,28 @@
 # and command-line program with this tree WASI preview 1 (wasi/) in place
 # of wasm3, against the NONOS C library (userland/nonos_musl), as one
 # static program.
-#   userland/nonos_wasm/build.sh [out-dir [arch]]  (default target/nonos_wasm, x86_64)
+#   userland/nonos_wasm/build.sh [out-dir [arch]]
+# arch is x86_64 (the default, out-dir target/nonos_wasm) or aarch64
+# (target/nonos_wasm-aarch64).
 # It needs userland/nonos_musl/build.sh to have run for the same arch
 # (target/nonos_musl, or target/nonos_musl-<arch> past x86_64), or NONOS_CC
 # naming a C compiler for it; NONOS_CC=cc builds the same program for this
 # host, which test.sh runs. WASM3_DIR names a directory already holding the
 # pinned files instead of fetching them.
-# Output: $OUT/bin/wasm.
+# Output: $OUT/bin/wasm, stripped when it is for NONOS, and $OUT/wasm.full,
+# the same with its symbols.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-OUT="${1:-$ROOT/target/nonos_wasm}"
 ARCH="${2:-x86_64}"
 case "$ARCH" in
-	x86_64) MUSL_DIR=nonos_musl ;;
-	aarch64) MUSL_DIR=nonos_musl-aarch64 ;;
+	x86_64) SUFFIX="" ;;
+	aarch64) SUFFIX="-aarch64" ;;
 	*) echo "build.sh: no port for $ARCH (x86_64, aarch64)" >&2; exit 2 ;;
 esac
-CC_NONOS="${NONOS_CC:-$ROOT/target/$MUSL_DIR/nonos-cc}"
+OUT="${1:-$ROOT/target/nonos_wasm$SUFFIX}"
+CC_NONOS="${NONOS_CC:-$ROOT/target/nonos_musl$SUFFIX/nonos-cc}"
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 case "$CC_NONOS" in /*) ;; */*) CC_NONOS="$PWD/$CC_NONOS" ;; esac
@@ -51,7 +54,16 @@ done
 # those of layer; the m3_api_wasi.c of wasm3 is not fetched at all.
 cd "$SRC"
 "$CC_NONOS" -std=gnu11 -O2 -D__NONOS__ -Dd_m3HasWASI \
-	-I"$HERE/wasi" -Isource -o "$OUT/bin/wasm" \
+	-I"$HERE/wasi" -Isource -o "$OUT/wasm.full" \
 	source/*.c "$HERE"/wasi/*.c platforms/app/main.c -lm
-case "$CC_NONOS" in */nonos-cc) llvm-strip "$OUT/bin/wasm" ;; esac
+# For NONOS, native or not built: a static PIE for $ARCH with only relative
+# relocations, every trap into the kernel (syscall, or svc on aarch64) in
+# the C library. The host build is an ordinary program of the build machine.
+rm -f "$OUT/bin/wasm"
+case "$CC_NONOS" in
+*/nonos-cc)
+	bash "$ROOT/tools/nonos-native-check" program "$ARCH" "$OUT/wasm.full" "$(dirname "$CC_NONOS")"
+	llvm-strip -o "$OUT/bin/wasm" "$OUT/wasm.full" ;;
+*) cp "$OUT/wasm.full" "$OUT/bin/wasm" ;;
+esac
 echo "nonos_wasm: $OUT/bin/wasm ($ARCH)"
