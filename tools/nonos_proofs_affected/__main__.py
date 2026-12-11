@@ -1,0 +1,91 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""Test the proof crates a unit reaches, or every one.
+
+    python3 -m tools.nonos_proofs_affected [--base origin/main] [--list]
+    python3 -m tools.nonos_proofs_affected --all        (the nightly run)
+
+Each crate runs `cargo test --quiet --locked` in its own directory, all in
+one target directory (NONOS_PROOFS_TARGET, by default target/proofs-host),
+so what they share builds once. Exit 1 when any crate fails."""
+
+import argparse
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from . import affected, discover
+
+
+def needs_tpm(root):
+    """The crates tools/nix/checks.nix runs against a software TPM."""
+    text = (root / "tools/nix/checks.nix").read_text()
+    line = next((l for l in text.splitlines() if l.strip().startswith("needsTpm =")), "")
+    return {root / p for p in re.findall(r'"([^"]+)"', line)}
+
+
+def command(root, crate, tpm):
+    """cargo test, inside the dev shell for a TPM crate on a host without
+    swtpm, which the shell carries on Linux."""
+    test = ["cargo", "test", "--quiet", "--locked"]
+    if crate in tpm and not shutil.which("swtpm"):
+        return ["nix", "develop", str(root), "--command", *test]
+    return test
+
+
+def run(root, crates):
+    env = dict(os.environ)
+    env.setdefault("NONOS_PROOFS_TARGET", str(root / "target" / "proofs-host"))
+    env["CARGO_TARGET_DIR"] = env["NONOS_PROOFS_TARGET"]
+    failed, start, tpm = [], time.monotonic(), needs_tpm(root)
+    for crate in crates:
+        t = time.monotonic()
+        done = subprocess.run(command(root, crate, tpm), cwd=crate, env=env,
+                              stdin=subprocess.DEVNULL, capture_output=True, text=True)
+        name = crate.relative_to(root)
+        print(f"proofs: {'ok  ' if done.returncode == 0 else 'FAIL'} {name} "
+              f"({time.monotonic() - t:.0f} s)")
+        if done.returncode != 0:
+            failed.append(name)
+            print("\n".join((done.stdout + done.stderr).splitlines()[-15:]))
+    print(f"proofs: {len(crates) - len(failed)} of {len(crates)} crates pass "
+          f"in {time.monotonic() - start:.0f} s")
+    return 1 if failed else 0
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--base", default="origin/main")
+    ap.add_argument("--list", action="store_true", help="name the crates, run none")
+    ap.add_argument("--all", action="store_true", help="every proof crate in the tree")
+    a = ap.parse_args(argv)
+    root = Path(__file__).resolve().parents[2]
+    if a.all:
+        crates = discover.crates(root)
+    else:
+        crates = affected.reached(root, affected.changed(root, a.base))
+    if a.list:
+        print("\n".join(str(c.relative_to(root)) for c in crates))
+        return 0
+    return run(root, crates)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

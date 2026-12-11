@@ -43,6 +43,9 @@ jobs:
   reproducible:
     uses: ./.github/workflows/ci-reproducible.yml
 
+  proofs-all:
+    uses: ./.github/workflows/ci-proofs-all.yml
+
   attestation:
     needs: [build, trust-chain, adversarial, supply-chain, evidence, runtime, reproducible]
     if: always()
