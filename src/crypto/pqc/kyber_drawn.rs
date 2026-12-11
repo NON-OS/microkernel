@@ -28,7 +28,7 @@ use crate::crypto::pqclean_support::drew_cleanly;
 pub fn kyber_keygen() -> Result<KyberKeyPair, KyberError> {
     let mut pk = KyberPublicKey { bytes: [0u8; PUBLICKEY_BYTES] };
     let mut sk = KyberSecretKey { bytes: [0u8; SECRETKEY_BYTES] };
-    // SAFETY: eKisNonos <ekisanon@proton.me> - both buffers are the sizes the C writes.
+    // SAFETY: both buffers are the sizes the C writes.
     let (rc, clean) =
         drew_cleanly(|| unsafe { ffi::keypair(pk.bytes.as_mut_ptr(), sk.bytes.as_mut_ptr()) });
     if !clean {
@@ -43,7 +43,7 @@ pub fn kyber_encaps(
 ) -> Result<(KyberCiphertext, [u8; SHAREDSECRET_BYTES]), KyberError> {
     let mut ct = KyberCiphertext { bytes: [0u8; CIPHERTEXT_BYTES] };
     let mut ss = [0u8; SHAREDSECRET_BYTES];
-    // SAFETY: eKisNonos <ekisanon@proton.me> - `ct` and `ss` are the sizes the C writes.
+    // SAFETY: `ct` and `ss` are the sizes the C writes.
     let (rc, clean) = drew_cleanly(|| unsafe {
         ffi::encaps(ct.bytes.as_mut_ptr(), ss.as_mut_ptr(), pk.bytes.as_ptr())
     });
@@ -51,7 +51,7 @@ pub fn kyber_encaps(
         return Ok((ct, ss));
     }
     for b in &mut ss {
-        // SAFETY: eKisNonos <ekisanon@proton.me> - a volatile store to a byte we own, so
+        // SAFETY: a volatile store to a byte we own, so
         // the wipe is not dropped as dead.
         unsafe { core::ptr::write_volatile(b, 0) };
     }

@@ -33,7 +33,7 @@ pub(super) extern "C" fn nonos_randombytes(buf: *mut u8, n: usize) -> i32 {
         FAILURES.fetch_add(1, Ordering::SeqCst);
         return -1;
     }
-    // SAFETY: eKisNonos <ekisanon@proton.me> - the C hands over `n` writable bytes it
+    // SAFETY: the C hands over `n` writable bytes it
     // owns for the length of this call.
     let out = unsafe { core::slice::from_raw_parts_mut(buf, n) };
     match crate::crypto::rng::fill_random_bytes_secure(out) {
