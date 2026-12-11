@@ -34,7 +34,7 @@ fn a_release_build_knows_no_local_chain() {
 #[cfg(feature = "devnet")]
 #[test]
 fn a_devnet_build_knows_it_and_the_work_contracts_there() {
-    use nonos_nox_config::Contract;
+    use nonos_nox_config::{deployed, Contract};
     assert_eq!(nonos_nox_config::DEVNET, LOCAL);
     assert_eq!(Chain::from_id(LOCAL), Some(Chain::Devnet));
     assert_eq!(Chain::Devnet.id(), LOCAL);
@@ -45,26 +45,30 @@ fn a_devnet_build_knows_it_and_the_work_contracts_there() {
     );
     let at = |c| address(LOCAL, c).unwrap();
     assert_eq!(at(Contract::NoxToken), address(1, Contract::NoxToken).unwrap(), "the forked NOX");
-    assert_ne!(at(Contract::Settlement), at(Contract::PublisherBond));
-    assert_ne!(at(Contract::Jury), at(Contract::Settlement));
-    // The fourth and fifth devnet deployments, the two jury clients.
+    // The Vyper set as nox/vyper/tools/devnet.py deploys it: the first local
+    // account from nonce 0, in the order of nox/vyper/tools/deploy_plan.py.
     let hex = |s: &str| -> [u8; 20] {
         core::array::from_fn(|i| u8::from_str_radix(&s[2 * i..2 * i + 2], 16).unwrap())
     };
-    assert_eq!(at(Contract::ReleaseRegistry), hex("cf7ed3acca5a467e9e704c703e8d87f634fb0fc9"));
-    assert_eq!(at(Contract::ProofBounty), hex("dc64a140aa3e981100a9beca4e685f962f0cf6c9"));
-    let rest = [
-        Contract::Escrow,
-        Contract::ListingRegistry,
-        Contract::ProofAnchor,
-        Contract::ShieldPool,
-        Contract::AmountPolicy,
+    let set = [
+        (Contract::PublisherBond, "cf7ed3acca5a467e9e704c703e8d87f634fb0fc9", 26_578_599),
+        (Contract::Settlement, "dc64a140aa3e981100a9beca4e685f962f0cf6c9", 26_578_600),
+        (Contract::Jury, "5fc8d32690cc91d4c39d9d3abcbd16989f875707", 26_578_601),
+        (Contract::ReleaseRegistry, "0165878a594ca255338adfa4d48449f69242eb8f", 26_578_602),
+        (Contract::ProofBounty, "a513e6e4b8f2a923d98304ec87f64353c4d5c853", 26_578_603),
+        (Contract::Escrow, "8a791620dd6260079bf849dc5567adc3f2fdc318", 26_578_605),
+        (Contract::ListingRegistry, "610178da211fef7d417bc0e6fed39f05609ad788", 26_578_606),
+        (Contract::ProofAnchor, "b7f8bc63bbcad18155201308c8f3540b07f84f5e", 26_578_607),
     ];
-    for c in rest {
+    for (c, a, block) in set {
+        assert_eq!(at(c), hex(a), "{c:?}");
+        assert_eq!(deployed(LOCAL, c).unwrap().block, block, "{c:?}");
+    }
+    for c in [Contract::ShieldPool, Contract::AmountPolicy] {
         assert_eq!(
             address(LOCAL, c),
             Err(ConfigError::NotDeployed(c)),
-            "{c:?} is not in version 1"
+            "{c:?} has no Vyper deployment"
         );
     }
 }

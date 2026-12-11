@@ -13,13 +13,13 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The install gate against the answers of the chain: listingOf and orderOf
-//! as a local anvil fork of mainnet returned them after a paid install
-//! (fixtures/devnet_work_reads.txt), recorded against the Solidity reference
-//! in nox/package/contracts. That reference is never deployed, and the
-//! devnet scripts that produced the fixture are no longer in the tree; the
-//! deployable set is planned by nox/vyper/tools/deploy_plan.py. Nothing here
-//! was typed by hand but the values the recorded run listed and bought with.
+//! The install gate against the chain answers: listingOf and orderOf as
+//! the Vyper NoxWorkSettlement on the local devnet (an anvil fork of
+//! mainnet, chain 31337) returned them after a paid install
+//! (fixtures/devnet_work_reads.txt). nox/vyper/tools/devnet.py deploys the
+//! set as nox/vyper/tools/deploy_plan.py plans it, registers a machine,
+//! lists and buys, and writes the fixture. Nothing here was typed by hand
+//! but the values the recorded run listed and bought with.
 
 use nonos_marketplace_abi::{work_verdict, MarketplaceEntry as E, Ownership, SettleMode};
 use nonos_marketplace_abi::{WorkListing, WorkOrder, WorkVerdict, ORDER_PAID, WORK_PAID};

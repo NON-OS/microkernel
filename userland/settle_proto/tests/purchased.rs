@@ -15,8 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! PURCHASED: the settlement Purchased event, read strictly from the log a
-//! devnet buy against the Solidity reference in nox/package/contracts really
-//! emitted. The devnet scripts that recorded it are no longer in the tree.
+//! buy against the Vyper NoxWorkSettlement really emitted on the local
+//! devnet, recorded by nox/vyper/tools/devnet.py (the Purchased log in
+//! nonos_nox_receipt src/tests/fixtures/devnet_buy.json).
 
 use nonos_settle_proto::{callers, Purchased, OP_PURCHASED, PURCHASED, PURCHASED_TOPIC};
 use sha3::{Digest, Keccak256};
@@ -32,8 +33,8 @@ fn h(s: &str) -> [u8; 32] {
 fn devnet_log() -> (Vec<[u8; 32]>, Vec<u8>) {
     let topics = vec![
         PURCHASED_TOPIC,
-        h("476be930a6972357a95bd4c5dddc37b88bc062dc5f64e0ea571f25919764ea53"),
-        h("8bed3aaa782b7708333c02eae958fed2f6caafb2218f1637855b2bd7edaa9df1"),
+        h("6e685f57ecfc59cffedab8f41241e1bb0dc78001c162644009bb5e1274ba6d28"),
+        h("89182603973267f1a52924256082c0fd550ec0ecc6182f2bc612607244851319"),
         h("0000000000000000000000003c44cdddb6a900fa2b585dd299e03d12fa4293bc"),
     ];
     let data =

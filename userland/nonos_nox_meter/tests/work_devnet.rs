@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The bytes against NoxWorkSettlement of the meter. This test builds the
+//! The meter bytes against NoxWorkSettlement. This test builds the
 //! approve, open and settle calldata the meter sends for one channel on the
 //! local devnet (chain 31337), with the voucher signed by the keyring
 //! signer and v biased by 27 as op 30 returns it. It holds them equal to
-//! tests/fixtures/meter_devnet.txt, the calldata a mainnet fork run of the
-//! Solidity reference in nox/package/contracts once replayed verbatim. That
-//! reference is never deployed and its fork suite is no longer in the tree.
+//! tests/fixtures/meter_devnet.txt, the calldata nox/vyper/tools/devnet.py
+//! sent to the Vyper NoxWorkSettlement on that devnet, an anvil fork of
+//! mainnet: the channel opened with the deposit and settled the voucher.
 
 mod host;
 
@@ -33,9 +33,10 @@ use nonos_secp256k1::{public_key_from_secret, sign};
 
 const FIXTURE: &str = include_str!("fixtures/meter_devnet.txt");
 const DEVNET: u64 = 31_337;
-/// Where the local deployment puts NoxWorkSettlement: the first local
-/// the second contract of the account (bond, settlement, jury).
-const SETTLEMENT_AT: [u8; 20] = addr("e7f1725e7734ce288f8367e1bb143e90bb3f0512");
+/// Where the local deployment puts NoxWorkSettlement: the fifth contract
+/// of the first local account (openings, verifier, quote check, bond,
+/// settlement), as nox/vyper/tools/deploy_plan.py orders them.
+const SETTLEMENT_AT: [u8; 20] = addr("dc64a140aa3e981100a9beca4e685f962f0cf6c9");
 const NOX: [u8; 20] = addr("0a26c80be4e060e688d7c23addb92cbb5d2c9eca");
 const PAYEE: [u8; 20] = [0xbb; 20];
 const LISTING: [u8; 32] = [2; 32];
