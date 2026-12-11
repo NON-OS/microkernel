@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! One request and reply against the sockets capsule.
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use super::constants::{HDR_LEN, SOCKETS_MAGIC};
 use super::error::SocketError;
@@ -49,7 +49,7 @@ pub(crate) fn call_t(
     tx[HDR_LEN..len].copy_from_slice(body);
 
     let rc =
-        mk_ipc_call_timeout(port as u64, tx.as_ptr(), len, rx.as_mut_ptr(), rx.len(), timeout_ms);
+        ipc_call(port as u64, &tx[..len], &mut rx[..], timeout_ms);
     if rc < HDR_LEN as i64 || rx.len() < HDR_LEN {
         return Err(SocketError::Protocol);
     }
