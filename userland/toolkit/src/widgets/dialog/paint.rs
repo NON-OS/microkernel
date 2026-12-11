@@ -65,7 +65,7 @@ impl Dialog<'_> {
         if self.state.disabled {
             return None;
         }
-        let i = self.each().zip(self.parts(at).buttons).position(|(b, r)| b.hit(r, x, y));
+        let i = self.each().zip(self.buttons_in(at)).position(|(b, r)| b.hit(r, x, y));
         i.filter(|&i| !self.off(i))
     }
 
@@ -73,7 +73,7 @@ impl Dialog<'_> {
     /// The app closes the dialog, or ignores the press, when a press lands
     /// outside it.
     pub fn panel(&self, at: Rect) -> Rect {
-        self.parts(at).area
+        self.frame(at).0
     }
 
     /// Whether the body drawn at `at` leaves some of itself out: it wraps
