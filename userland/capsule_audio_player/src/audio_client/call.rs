@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 use super::proto::{close_request, feed_request, open_request, pause_request, read_status, read_stream_id, resume_request, E_AGAIN, E_NODEV};
 use nonos_audio_proto::{output_message, output_status_request, read_output_status, OUTPUT_NOT_ANSWERING, OUTPUT_REPLY_LEN};
 
@@ -39,7 +39,7 @@ impl AudioClient {
 
     fn round_trip(&self, req: &[u8]) -> ([u8; 32], i64) {
         let mut resp = [0u8; 32];
-        let rc = mk_ipc_call_timeout(self.port, req.as_ptr(), req.len(), resp.as_mut_ptr(), resp.len(), CALL_TIMEOUT_MS);
+        let rc = ipc_call(self.port, &req, &mut resp[..], CALL_TIMEOUT_MS);
         (resp, rc)
     }
     pub fn open(&mut self, format: u16) -> Result<u32, &'static str> {
@@ -66,7 +66,7 @@ impl AudioClient {
         let mut req = [0u8; nonos_audio_proto::HDR_LEN];
         let n = output_status_request(&mut req, REQUEST_ID);
         let mut resp = [0u8; OUTPUT_REPLY_LEN];
-        let rc = mk_ipc_call_timeout(self.port, req.as_ptr(), n, resp.as_mut_ptr(), resp.len(), CALL_TIMEOUT_MS);
+        let rc = ipc_call(self.port, &req[..n], &mut resp[..], CALL_TIMEOUT_MS);
         if rc <= 0 {
             return (OUTPUT_NOT_ANSWERING, 0);
         }
