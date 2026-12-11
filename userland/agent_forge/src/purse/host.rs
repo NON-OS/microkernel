@@ -14,9 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The keyring on the host: the allowance table of the keyring capsule and
-//! refusal log (nonos_allowance), held in process. It checks and counts a
-//! payment exactly as the capsule does; it pays no chain. It signs a
+//! A stand-in for the keyring on a host, not the keyring: the keyring
+//! capsule allowance table and refusal log (nonos_allowance), held in the
+//! the process of forge. It checks and counts a payment exactly as the
+//! capsule does, but it holds no wallet key, signs no transaction and pays
+//! nothing on any chain; a granted payment here is a count, not a payment. It signs a
 //! Statement as op 30 does, with the operator key it was given, if any.
 
 use std::time::Instant;

@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The bonded machine a run signs its receipt for, from `--machine <id>
 //! --release <imageId> --attestation <n> --chain <id> [--bond <address>]`,
-//! and the host keyring holding its operator key, from `--operator <file>`:
+//! and the host stand-in for the keyring (HostKeyring, which pays nothing)
+//! holding its operator key, from `--operator <file>`:
 //! a file of 64 hex digits, kept outside any repository.
 
 use std::fs;

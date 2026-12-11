@@ -14,8 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What an agent may pay: the keyring each run asks, and the payments its
-//! agents ask for; and the Statements the keyring signs for the machine.
+//! What an agent may pay: the keyring each run asks (on a host, HostKeyring,
+//! which counts payments as the keyring capsule does and pays nothing), and
+//! the payments its agents ask for; and the Statements the keyring signs for
+//! the machine.
 
 mod agent;
 mod asked;
