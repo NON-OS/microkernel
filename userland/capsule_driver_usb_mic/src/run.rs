@@ -21,7 +21,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply, Deadline};
+use nonos_libc::{ipc_recv_from, ipc_reply, Deadline};
 use nonos_usbnet::run::own_pid;
 use nonos_usbnet::say::say;
 use nonos_usbnet::scan::Scanner;
@@ -48,12 +48,12 @@ pub fn run() -> ! {
     loop {
         let wait = if d.streaming { 0 } else { SEARCH_MS };
         let mut from = 0u32;
-        let n = mk_ipc_recv_from(SERVICE_INBOX, rx.as_mut_ptr(), rx.len(), wait, &mut from);
+        let n = ipc_recv_from(SERVICE_INBOX, &mut rx, wait, &mut from, None);
         if n > 0 && from != 0 && from != me {
             let msg = &rx[..(n as usize).min(rx.len())];
             if let Some((req, body)) = decode(msg) {
                 let len = answer(&mut d, from, &req, body, &mut tx);
-                let _ = mk_ipc_reply(from, tx.as_ptr(), len);
+                let _ = ipc_reply(from, &tx[..len]);
             }
         }
         if d.streaming {
