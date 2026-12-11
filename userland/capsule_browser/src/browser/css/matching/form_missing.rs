@@ -16,7 +16,7 @@
 
 use super::cx::Cx;
 use super::form_required::required;
-use super::form_select::{options, selected};
+use super::form_select::{chosen, options};
 use super::form_value::input_suffering;
 
 /* Whether a candidate control suffers from a constraint its markup sets
@@ -43,8 +43,8 @@ pub(super) fn suffering(cx: &Cx, id: usize) -> Option<bool> {
  * with an empty value. */
 fn select_missing(cx: &Cx, id: usize) -> bool {
     let opts = options(cx, id);
-    let mut chosen = opts.iter().copied().filter(|&o| selected(cx, o));
-    let Some(first) = chosen.next() else { return true };
+    let chosen = chosen(cx, id, &opts);
+    let Some(&first) = chosen.first() else { return true };
     let s = &cx.dom.nodes[id];
     let size = s.attr("size").and_then(|v| v.trim().parse::<u32>().ok()).filter(|&v| v > 0);
     let single = s.attr("multiple").is_none() && size.is_none_or(|v| v == 1);
@@ -55,5 +55,5 @@ fn select_missing(cx: &Cx, id: usize) -> bool {
             o.children.iter().all(|&c| cx.dom.nodes.get(c).is_none_or(|t| t.text.trim().is_empty()))
         }
     };
-    single && opts.first() == Some(&first) && o.parent == id && value && chosen.next().is_none()
+    single && opts.first() == Some(&first) && o.parent == id && value && chosen.len() == 1
 }
