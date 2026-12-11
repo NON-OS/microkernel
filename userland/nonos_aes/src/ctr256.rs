@@ -67,7 +67,9 @@ impl Ctr256Be {
 impl Drop for Ctr256Be {
     fn drop(&mut self) {
         for byte in self.held.iter_mut() {
-            /* SAFETY: eKisNonos <ekisanon@proton.me>. Keystream, wiped like the key. */
+            /* SAFETY: `byte` is a `&mut u8` from `held.iter_mut()`, so the
+             * pointer is valid, aligned and exclusively borrowed for this
+             * write; volatile, so the wipe of the keystream is not optimised away. */
             unsafe { core::ptr::write_volatile(byte, 0) };
         }
         core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);

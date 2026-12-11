@@ -74,8 +74,10 @@ impl Drop for Aes256 {
     fn drop(&mut self) {
         for byte in self.round_keys.iter_mut() {
             /*
-             * SAFETY: eKisNonos <ekisanon@proton.me>. A key schedule, wiped as Aes128 is:
-             * a plain store into a value being dropped may be optimised away.
+             * SAFETY: `byte` is a `&mut u8` from `round_keys.iter_mut()`, so
+             * the pointer is valid, aligned and exclusively borrowed for this
+             * write. Volatile, as the wipe of Aes128: a plain store into a value
+             * being dropped may be optimised away, and this is a key schedule.
              */
             unsafe { core::ptr::write_volatile(byte, 0) };
         }

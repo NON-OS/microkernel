@@ -29,10 +29,11 @@ impl Drop for Aes128 {
     fn drop(&mut self) {
         for byte in self.round_keys.iter_mut() {
             /*
-             * SAFETY: eKisNonos <ekisanon@proton.me>. A plain assignment to a field of a
+             * SAFETY: `byte` is a `&mut u8` from `round_keys.iter_mut()`, so
+             * the pointer is valid, aligned and exclusively borrowed for this
+             * write. Volatile because a plain assignment to a field of a
              * value being dropped is dead code the optimiser may remove, and
-             * this is a key schedule. The write must survive, so it goes
-             * through a volatile store to an address that is live here.
+             * this is a key schedule.
              */
             unsafe { core::ptr::write_volatile(byte, 0) };
         }

@@ -72,17 +72,22 @@ fn detect() -> bool {
 }
 
 /// One block under `round_keys` (`rounds + 1` keys of 16 bytes) in place,
-/// with the AES instructions. Only called once `in_use` has said yes. False
-/// when the block was left alone, so the caller runs the software cipher
-/// rather than passing plaintext on as if it were encrypted.
+/// with the AES instructions, if this CPU has them (`in_use`). False when
+/// the block was left alone, so the caller runs the software cipher rather
+/// than passing plaintext on as if it were encrypted.
 #[cfg(target_arch = "x86_64")]
 pub(crate) fn encrypt(round_keys: &[u8], rounds: usize, block: &mut [u8; 16]) -> bool {
-    if rounds == 0 || round_keys.len() < (rounds + 1) * 16 {
+    // Checked here, not left to the caller: the instructions run only on a
+    // CPU that has them.
+    if rounds == 0 || round_keys.len() < (rounds + 1) * 16 || !in_use() {
         return false;
     }
-    // SAFETY: eKisNonos <ekisanon@proton.me>. `in_use` read CPUID and found AES-NI, so the
-    // instructions exist; every load and store is unaligned and within the
-    // slices checked above.
+    // SAFETY: encrypt_aesni needs the `aes` and `sse2` features: in_use()
+    // just returned true, which it does only once detect() found CPUID leaf
+    // 1 ECX bit 25 (AES-NI) set, and SSE2 is in every x86_64 CPU. Its loads
+    // are 16 bytes at r * 16 for r in 0..=rounds, inside `round_keys` by the
+    // length check above, and its one load and store of `block` are 16
+    // bytes of a [u8; 16]; all are unaligned (loadu/storeu).
     unsafe { encrypt_aesni(round_keys, rounds, block) };
     true
 }
@@ -103,4 +108,19 @@ unsafe fn encrypt_aesni(round_keys: &[u8], rounds: usize, block: &mut [u8; 16]) 
     }
     state = _mm_aesenclast_si128(state, key(rounds));
     _mm_storeu_si128(block.as_mut_ptr() as *mut __m128i, state);
+}
+
+#[cfg(test)]
+mod tests {
+    /// encrypt refuses, leaving the block alone, whenever in_use says no:
+    /// the AES instructions are never reached on the word of the caller alone.
+    #[test]
+    fn the_instructions_run_only_when_in_use_says_yes() {
+        super::force_software(true);
+        let mut block = [7u8; 16];
+        let ran = super::encrypt(&[0u8; 176], 10, &mut block);
+        super::force_software(false);
+        assert!(!ran);
+        assert_eq!(block, [7u8; 16]);
+    }
 }
