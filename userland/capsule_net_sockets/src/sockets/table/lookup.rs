@@ -31,4 +31,14 @@ impl Table {
         }
         None
     }
+
+    /// The first socket `f` picks, as it stands.
+    pub fn first(&self, f: impl Fn(&Socket) -> bool) -> Option<Socket> {
+        self.inner.lock().iter().flatten().find(|s| f(s)).copied()
+    }
+
+    /// How many sockets `f` picks.
+    pub fn count(&self, f: impl Fn(&Socket) -> bool) -> usize {
+        self.inner.lock().iter().flatten().filter(|s| f(s)).count()
+    }
 }

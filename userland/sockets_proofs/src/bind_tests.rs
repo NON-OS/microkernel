@@ -16,7 +16,7 @@
 //! BIND through net.sockets' own handler, with net.core UDP service
 //! played by the shim: a datagram socket bound to port 0 gets a free port
 //! from the dynamic range, net.core judging each try; any other port is
-//! asked for as given; a stream socket may not ask for port 0.
+//! asked for as given; a mixnet socket may not ask for port 0.
 
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex};
@@ -55,7 +55,7 @@ fn net_core(taken: HashSet<u16>) -> Arc<Mutex<Vec<u16>>> {
     asked
 }
 
-fn bind_as(pid: u32, handle_no: u32, port: u16) -> u16 {
+pub(crate) fn bind_as(pid: u32, handle_no: u32, port: u16) -> u16 {
     let _ = take_replies();
     let mut body = [0u8; 10];
     body[0..4].copy_from_slice(&handle_no.to_le_bytes());
@@ -67,7 +67,7 @@ fn bind_as(pid: u32, handle_no: u32, port: u16) -> u16 {
     u16::from_le_bytes([r[0].bytes[8], r[0].bytes[9]])
 }
 
-fn local(key: SocketKey) -> Option<u16> {
+pub(crate) fn local(key: SocketKey) -> Option<u16> {
     SOCKETS.with(key, |s| s.local.map(|l| l.port)).flatten()
 }
 
@@ -114,15 +114,15 @@ fn a_full_table_is_given_up_on_after_a_bounded_search() {
 }
 
 #[test]
-fn a_named_port_is_asked_for_as_given_and_a_stream_may_not_ask_for_zero() {
+fn a_named_port_is_asked_for_as_given_and_a_mixnet_may_not_ask_for_zero() {
     let _t = fresh();
     let _s = serial();
     let asked = net_core(HashSet::new());
     let key = SOCKETS.open(83, Kind::Datagram).unwrap();
     assert_eq!(bind_as(83, key.handle, 5353), E_OK);
     assert_eq!(local(key), Some(5353));
-    let stream = SOCKETS.open(83, Kind::Stream).unwrap();
-    assert_eq!(bind_as(83, stream.handle, 0), E_BAD_ADDR);
+    let mixnet = SOCKETS.open(83, Kind::Mixnet).unwrap();
+    assert_eq!(bind_as(83, mixnet.handle, 0), E_BAD_ADDR);
     assert_eq!(asked.lock().unwrap().as_slice(), &[5353]);
 }
 

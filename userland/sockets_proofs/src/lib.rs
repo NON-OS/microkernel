@@ -46,15 +46,17 @@ pub mod state;
 pub mod tunnel_rules;
 
 #[cfg(test)]
+mod bind_stream_tests;
+#[cfg(test)]
+mod bind_tests;
+#[cfg(test)]
+mod connect_route_tests;
+#[cfg(test)]
 mod envelope_tests;
 #[cfg(test)]
 mod fresh_table;
 #[cfg(test)]
 mod held_reply_tests;
-#[cfg(test)]
-mod connect_route_tests;
-#[cfg(test)]
-mod tunnel_rules_tests;
 #[cfg(test)]
 mod passive_tests;
 #[cfg(test)]
@@ -68,6 +70,10 @@ mod residual_tests;
 #[cfg(test)]
 mod table_tests;
 #[cfg(test)]
+mod tcp_read_tests;
+#[cfg(test)]
+mod tunnel_rules_tests;
+#[cfg(test)]
 mod watch_level_tests;
 #[cfg(test)]
 mod watch_model_tests;
@@ -75,10 +81,6 @@ mod watch_model_tests;
 mod watch_serve_tests;
 #[cfg(test)]
 mod watch_tests;
-#[cfg(test)]
-mod bind_tests;
-#[cfg(test)]
-mod tcp_read_tests;
 
 #[cfg(test)]
 mod app_service_tests;

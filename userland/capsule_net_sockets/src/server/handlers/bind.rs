@@ -42,6 +42,13 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
                 None => return status(pid, req, E_NO_TRANSPORT, tx),
             }
         }
+        // A stream port is this service to give: one no bound stream
+        // socket holds, never one still held.
+        (Kind::Stream, 0) => match super::ephemeral::pick(|p| !stream_port_held(p)) {
+            Some(p) => p,
+            None => return status(pid, req, E_NO_TRANSPORT, tx),
+        },
+        (Kind::Stream, p) if stream_port_held(p) => return status(pid, req, E_NO_TRANSPORT, tx),
         (_, 0) => return status(pid, req, E_BAD_ADDR, tx),
         (Kind::Datagram, p) => {
             if udp::bind(state::udp(), p).is_err() {
@@ -59,6 +66,13 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         let _ = udp::unbind(state::udp(), port);
     }
     status(pid, req, updated.map_or(E_NO_HANDLE, |_| E_OK), tx);
+}
+
+/// Whether a bound stream socket, of any process, holds `port`.
+pub fn stream_port_held(port: u16) -> bool {
+    SOCKETS
+        .first(|s| s.kind == Kind::Stream && s.bound && s.local.is_some_and(|l| l.port == port))
+        .is_some()
 }
 
 fn parse_body(body: &[u8]) -> Result<(u32, u16), u16> {
