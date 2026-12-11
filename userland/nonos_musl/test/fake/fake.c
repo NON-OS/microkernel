@@ -66,7 +66,8 @@ static int take_lie(int sockets, int op, struct fake_lie *out)
 
 /* ---------------------------------------------------------------- files */
 
-struct file { char path[256]; unsigned char *data; size_t len; int dir; unsigned mode; };
+struct file { char path[256]; unsigned char *data; size_t len; int dir; unsigned mode;
+	int timed; uint64_t mtime, atime; };   /* timed: SETTIMES has set them */
 struct handle { int used; int file; uint64_t pos; uint32_t owner; };
 static struct file files[64];
 static int nfiles;
@@ -236,7 +237,10 @@ static int32_t vfs(uint16_t op, const unsigned char *pl, size_t plen, unsigned c
 		if (f < 0) return -2;
 		put64(body, files[f].len);
 		put32(body + 8, files[f].dir | (!files[f].dir && (!files[f].mode || files[f].mode & 0200) ? 2 : 0));
-		put64(body + 12, 0);
+		put64(body + 12, files[f].mtime);
+		/* Modified, then accessed, once SETTIMES has kept them; before,
+		 * the 20 bytes of a store that keeps no access time. */
+		if (files[f].timed) { put64(body + 20, files[f].atime); *blen = 28; return 0; }
 		*blen = 20; return 0;
 	}
 	case 6: /* LIST prefix */
@@ -358,10 +362,17 @@ static int32_t vfs(uint16_t op, const unsigned char *pl, size_t plen, unsigned c
 		put64(body + 16, budget); put64(body + 24, held < budget ? budget - held : 0);
 		*blen = 32; return 0;
 	}
-	case 27: { /* SETTIMES path, accessed, modified: the times are not kept
-		    * here, only whether the path is there, as the store answers */
+	case 27: { /* SETTIMES path, accessed, modified: each word all ones is
+		    * left as it is (capsule_vfs handlers/settimes.rs) */
 		getpath(a, path);
-		return find(path) < 0 ? -2 : 0;
+		int f = find(path);
+		if (f < 0) return -2;
+		uint64_t w[2];
+		memcpy(w, a + 1 + a[0], 16);
+		if (w[0] != UINT64_MAX) files[f].atime = w[0];
+		if (w[1] != UINT64_MAX) files[f].mtime = w[1];
+		files[f].timed = 1;
+		return 0;
 	}
 	case 16: { /* SEEK handle, whence, offset */
 		struct handle *h = &handles[get32(a) - 1];

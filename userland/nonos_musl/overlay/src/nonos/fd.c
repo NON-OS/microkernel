@@ -445,10 +445,11 @@ static long vfs_stat(const char *path, struct vstat *st)
 	if (n < 12) return -EIO;
 	memcpy(&st->size, out, 8);
 	memcpy(&st->flags, out + 8, 4);
-	/* Modified, then accessed: a store that sends fewer leaves them 0. */
-	st->mtime_ms = st->atime_ms = 0;
+	/* Modified, then accessed: a store that sends no access time has it
+	 * read as the modification, while a 0 that is sent is 1970, as set. */
+	st->mtime_ms = 0;
 	if (n >= 20) memcpy(&st->mtime_ms, out + 12, 8);
-	if (n >= 28) memcpy(&st->atime_ms, out + 20, 8);
+	if (n >= 28) memcpy(&st->atime_ms, out + 20, 8); else st->atime_ms = st->mtime_ms;
 	return 0;
 }
 
@@ -559,11 +560,10 @@ static long fill_kstat(struct kstat *k, const char *path, const struct vstat *v,
 	k->st_blocks = k->st_size / 512 + (k->st_size % 512 != 0);
 	/* The store keeps no change time: the modification stands for it, as
 	 * nothing but a write or truncate changes a file there. */
-	uint64_t a = v->atime_ms ? v->atime_ms : v->mtime_ms;
 	k->st_mtime_sec = k->st_ctime_sec = v->mtime_ms / 1000;
 	k->st_mtime_nsec = k->st_ctime_nsec = (v->mtime_ms % 1000) * 1000000;
-	k->st_atime_sec = a / 1000;
-	k->st_atime_nsec = (a % 1000) * 1000000;
+	k->st_atime_sec = v->atime_ms / 1000;
+	k->st_atime_nsec = (v->atime_ms % 1000) * 1000000;
 	return 0;
 }
 

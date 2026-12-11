@@ -383,6 +383,15 @@ REVERTS = {
     "statfs-free-past-budget": ("statfs_lies", "tests", [
         (FD, "\tif (free_bytes > budget) return -EIO;\n", ""),
     ]),
+    "utime-zero-access": ("utime_times", "tests", [
+        (FD, "\tk->st_atime_sec = v->atime_ms / 1000;\n\tk->st_atime_nsec = (v->atime_ms % 1000) * 1000000;",
+             "\tuint64_t a = v->atime_ms ? v->atime_ms : v->mtime_ms;\n"
+             "\tk->st_atime_sec = a / 1000;\n\tk->st_atime_nsec = (a % 1000) * 1000000;"),
+    ]),
+    "utime-old-store": ("utime_times", "tests", [
+        (FD, "\tif (n >= 28) memcpy(&st->atime_ms, out + 20, 8); else st->atime_ms = st->mtime_ms;",
+             "\tst->atime_ms = 0;\n\tif (n >= 28) memcpy(&st->atime_ms, out + 20, 8);"),
+    ]),
     "statfs-missing-path": ("statfs_store", "tests", [
         (FD, "\t\tif ((rc = stat_path(path, &k))) return rc;\n", ""),
     ]),
