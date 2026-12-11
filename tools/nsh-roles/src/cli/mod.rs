@@ -40,21 +40,6 @@ mod keygen;
 mod make;
 mod show;
 
-use nsh_roles_tool::Error;
+mod dispatch;
 
-const USAGE: &str =
-    "usage: nsh-roles keygen | table | revoke | grant | approve | show (see the README)";
-
-pub fn run(argv: &[String]) -> Result<(), Error> {
-    let (cmd, rest) = argv.split_first().ok_or(Error::Usage(USAGE.into()))?;
-    let a = args::Args::parse(rest)?;
-    match cmd.as_str() {
-        "keygen" => keygen::run(&a),
-        "table" => make::table(&a),
-        "revoke" => make::revoke(&a),
-        "grant" => grant::grant(&a),
-        "approve" => grant::approve(&a),
-        "show" => show::run(&a),
-        _ => Err(Error::Usage(USAGE.into())),
-    }
-}
+pub use dispatch::run;
