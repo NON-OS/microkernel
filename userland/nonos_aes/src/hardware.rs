@@ -56,8 +56,13 @@ pub fn force_software(on: bool) {
 
 #[cfg(target_arch = "x86_64")]
 fn detect() -> bool {
-    // CPUID leaf 1, ECX bit 25: AES-NI.
-    let leaf = core::arch::x86_64::__cpuid(1);
+    // CPUID leaf 1, ECX bit 25: AES-NI. CPUID is a safe call in the compiler
+    // the tree is built with and an unsafe function in the one Kani carries,
+    // so it sits in an unsafe block, which the first calls unused
+    // (NKA-2026-151).
+    #[allow(unused_unsafe)]
+    // SAFETY: CPUID is in every x86-64.
+    let leaf = unsafe { core::arch::x86_64::__cpuid(1) };
     leaf.ecx & (1 << 25) != 0
 }
 

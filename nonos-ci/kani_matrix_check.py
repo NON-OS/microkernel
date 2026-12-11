@@ -34,7 +34,6 @@ WORKFLOW = ".github/workflows/verify.yml"
 # crate directory: why it is not in the matrix yet
 EXCLUDED = {
     "userland/shield_core": "NKA-2026-148: one harness runs CBMC out of memory",
-    "userland/bt_usb_proofs": "NKA-2026-151: does not build under the pinned Kani",
     "userland/stark_proofs": "does not finish in an hour on one core (NKA-2026-150)",
 }
 

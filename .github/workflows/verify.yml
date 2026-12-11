@@ -126,6 +126,8 @@ jobs:
           - userland/nonos_nox_broker
           - userland/nonos_nox_license
           - userland/nonos_nox_receipt
+          # Its harnesses live in a #![cfg(test)] crate (NKA-2026-151).
+          - userland/bt_usb_proofs
           # The trailer parser every gate shares: parse_v4 and the v3 path.
           - nonos-attest-path
           # The rollback floor of the loader read and its rule.
@@ -145,7 +147,10 @@ jobs:
         working-directory: ${{ matrix.crate }}
         run: |
           set -euo pipefail
-          cargo kani --output-format terse | tee kani.log
+          # A crate compiled only for tests holds its harnesses there.
+          args=()
+          if grep -qx '#!\[cfg(test)\]' src/lib.rs 2>/dev/null; then args=(--tests); fi
+          cargo kani "${args[@]}" --output-format terse | tee kani.log
           if grep -q "No proof harnesses" kani.log; then
             echo "::error::no Kani harness ran in this crate"
             exit 1
