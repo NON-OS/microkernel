@@ -27,7 +27,8 @@ from nonos_linux_pack.blake3 import blake3
 FORMAT = "nonos.hwmatrix.result/1"
 DOMAIN = b"NONOS.hwmatrix.result.v1"
 STATUSES = ("pass", "fail", "needs-kvm", "runner-limit", "missing-tool")
-OUTCOMES = ("pass", "fail", "not-run")
+# not-in-image: the image of the row carries no attack suite; its own lines judge it.
+OUTCOMES = ("pass", "fail", "not-run", "not-in-image")
 FIELDS = ("format", "row", "axis", "config", "commit", "image", "qemu", "runner", "decision",
           "selftest", "status", "failures", "log", "seconds", "date")
 

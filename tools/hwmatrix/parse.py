@@ -74,4 +74,4 @@ def check_shape(body):
     need(isinstance(log, dict) and isinstance(log.get("blake3"), str), "log-shape")
     need(len(log["blake3"]) == 64, "log-digest-length")
     need((status == "pass") == (not failures), "status-disagrees-with-failures")
-    need(status != "pass" or selftest["outcome"] == "pass", "pass-without-selftest")
+    need(status != "pass" or selftest["outcome"] in ("pass", "not-in-image"), "pass-without-selftest")

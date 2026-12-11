@@ -64,6 +64,11 @@ class Parse(unittest.TestCase):
         for body in (booted(), booted("fail", ("HWM-SELFTEST",)), not_run("needs-kvm"), not_run("runner-limit")):
             self.assertEqual(load(record.dumps(body)), body)
 
+    def test_image_without_the_suite(self):
+        lines = {"outcome": "not-in-image", "exit": None, "checker": "the row's expected lines"}
+        for body in (resealed(booted(), selftest=lines), resealed(booted("fail", ("HWM-DEVICE",)), selftest=lines)):
+            self.assertEqual(load(record.dumps(body)), body)
+
     def test_every_field_removed(self):
         for name in (*record.FIELDS, "id"):
             body = dict(booted())
