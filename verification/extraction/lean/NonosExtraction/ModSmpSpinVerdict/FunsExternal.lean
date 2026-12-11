@@ -18,10 +18,3 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_smp_spin_verdict
 
-/-- [core::num::{usize}::abs_diff]:
-    Source: '/rustc/library/core/src/num/uint_macros.rs', lines 3141:8-3141:56
-    Name pattern: [core::num::{usize}::abs_diff]
-    Visibility: public -/
-@[rust_fun "core::num::{usize}::abs_diff"]
-axiom core.num.Usize.abs_diff : Std.Usize → Std.Usize → Result Std.Usize
-

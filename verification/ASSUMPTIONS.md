@@ -230,7 +230,6 @@ have no detector. This file is one list by design, so it is longer than the
 | `lean-axiom:core.num.U64.saturating_mul` | lean-axiom | the Aeneas opaque model of `u64::saturating_mul`, an axiom of the extracted module SmpBootBudget. |
 | `lean-axiom:core.num.U64.wrapping_neg` | lean-axiom | the Aeneas opaque model of `u64::wrapping_neg`, an axiom of the extracted module Ct. |
 | `lean-axiom:core.num.U8.wrapping_neg` | lean-axiom | the Aeneas opaque model of `u8::wrapping_neg`, an axiom of the extracted module Ct. |
-| `lean-axiom:core.num.Usize.abs_diff` | lean-axiom | the Aeneas opaque model of `core.num.Usize.abs_diff`, an axiom of the extracted module ModSmpSpinVerdict. |
 | `lean-axiom:core.num.Usize.div_ceil` | lean-axiom | the Aeneas opaque model of `usize::div_ceil`, an axiom of the extracted module MemoryPagingConstantsAlignFuncs. |
 | `lean-axiom:core.num.Usize.saturating_mul` | lean-axiom | the Aeneas opaque model of `usize::saturating_mul`, an axiom of the extracted module TypesZoneStats. |
 | `lean-axiom:core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.all` | lean-axiom | the Aeneas opaque model of `core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.all`, an axiom of the extracted module ModHardwareBrokerDmaPoolRunTaken. |
@@ -256,7 +255,6 @@ have no detector. This file is one list by design, so it is longer than the
 | `lean-axiom:core.option.Option.map_or` | lean-axiom | Aeneas template stub in CapTable/FunsExternal_Template.lean, which is never compiled; the compiled module defines it by `Option::map_or` documented behaviour in CapTable/FunsExternal.lean. |
 | `lean-axiom:core.option.Option.ok_or` | lean-axiom | the Aeneas opaque model of `Option::ok_or`, in the closure of the extracted IRQ and policy theorems. |
 | `lean-axiom:core.option.Option.or_else` | lean-axiom | Aeneas template stub in CapTable/FunsExternal_Template.lean, which is never compiled; the compiled module defines it by `Option::or_else` documented behaviour in CapTable/FunsExternal.lean. |
-| `lean-axiom:core.option.OptionOption.flatten` | lean-axiom | the Aeneas opaque model of `core.option.OptionOption.flatten`, an axiom of the extracted modules ModArchAarch64AcpiPcct, ModArchAarch64AcpiPcctSubspace. |
 | `lean-axiom:core.option.OptionShared0T.cloned` | lean-axiom | the Aeneas opaque model of `core.option.OptionShared0T.cloned`, an axiom of the extracted module ModHardwareBrokerAcpiCpuStore. |
 | `lean-axiom:core.ptr.const_ptr.RawPtrConstT.read` | lean-axiom | the Aeneas opaque model of `core.ptr.const_ptr.RawPtrConstT.read`, an axiom of the extracted module ModMemoryHeapTypesFront. |
 | `lean-axiom:core.ptr.mut_ptr.RawPtrMutT.add` | lean-axiom | the Aeneas opaque model of `core.ptr.mut_ptr.RawPtrMutT.add`, an axiom of the extracted modules ModKernelCoreInitFramebufferMarker, ModLogBackendRamBuffer, ModMemoryHeapTypesFront. |
@@ -268,7 +266,6 @@ have no detector. This file is one list by design, so it is longer than the
 | `lean-axiom:core.ptr.read_volatile` | lean-axiom | the Aeneas opaque model of `core.ptr.read_volatile`, an axiom of the extracted modules ModArchX8664AcpiParserMadtEntries, ModArchX8664IommuUnitAccess, ModArchX8664IommuUnitEnableRelease and 15 more. |
 | `lean-axiom:core.ptr.write` | lean-axiom | the Aeneas opaque model of `core.ptr.write`, an axiom of the extracted module ModLogBackendRamBuffer. |
 | `lean-axiom:core.ptr.write_volatile` | lean-axiom | the Aeneas opaque model of `core.ptr.write_volatile`, an axiom of the extracted modules ModArchX8664IommuUnitAccess, ModArchX8664IommuUnitEnableRelease, ModArchX8664IommuUnitEnableRootTable and 28 more. |
-| `lean-axiom:core.result.Result.is_err` | lean-axiom | the Aeneas opaque model of `Result::is_err`, an axiom of the extracted module X8664VgaOpsLock. |
 | `lean-axiom:core.result.Result.map_err` | lean-axiom | the Aeneas opaque model of `Result::map_err`, an axiom of the extracted module Elf. |
 | `lean-axiom:core.result.Result.unwrap_or` | lean-axiom | the Aeneas opaque model of `Result::unwrap_or`, an axiom of the extracted module SysTimerTscConvert. |
 | `lean-axiom:core.slice.iter.Chunks` | lean-axiom | the Aeneas opaque model of `core.slice.iter.Chunks`, an axiom of the extracted module ModArchX8664AcpiDevicesI2cWalk. |
@@ -457,7 +454,6 @@ have no detector. This file is one list by design, so it is longer than the
 | `lean-axiom:syscall.microkernel.job_decide.Facts.Insts.CoreCmpPartialEqFacts.ne` | lean-axiom | the Aeneas opaque model of `syscall.microkernel.job_decide.Facts.Insts.CoreCmpPartialEqFacts.ne`, an axiom of the extracted module ModSyscallMicrokernelJobDecide. |
 | `lean-axiom:syscall.microkernel.job_decide.Op.Insts.CoreCmpPartialEqOp.ne` | lean-axiom | the Aeneas opaque model of `syscall.microkernel.job_decide.Op.Insts.CoreCmpPartialEqOp.ne`, an axiom of the extracted module ModSyscallMicrokernelJobDecide. |
 | `lean-axiom:time.timestamp_millis` | lean-axiom | Aeneas template stub in CapTable/FunsExternal_Template.lean, which is never compiled; the compiled module declares the kernel clock as a Lean `opaque` constant, no axiom, in CapTable/FunsExternal.lean. |
-| `lean-axiom:TupleVUT.Insts.CoreCmpPartialEqTupleVUT.ne` | lean-axiom | the Aeneas opaque model of `TupleVUT.Insts.CoreCmpPartialEqTupleVUT.ne`, an axiom of the extracted module ModHardwareBrokerConfineAcsAlias. |
 | `lean-axiom:TupleVUT.Insts.CoreFmtDebug.fmt` | lean-axiom | the Aeneas opaque model of `TupleVUT.Insts.CoreFmtDebug.fmt`, an axiom of the extracted modules ModHardwareBrokerConfinePortOnly, ModHardwareBrokerExternalRange. |
 | `lean-axiom:TupleWVUT.Insts.CoreCmpPartialEqTupleWVUT.eq` | lean-axiom | the Aeneas opaque model of the derived `PartialEq::eq` on a four-element tuple, an axiom of the extracted module BrokerFirmwareFlash. |
 | `lean-axiom:TupleWVUT.Insts.CoreCmpPartialEqTupleWVUT.eq` | lean-axiom | the Aeneas opaque model of the derived `PartialEq::eq` of a four-element tuple, an axiom of the extracted module BrokerFirmwareFlash. |

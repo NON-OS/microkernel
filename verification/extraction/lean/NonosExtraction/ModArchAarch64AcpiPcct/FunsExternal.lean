@@ -39,15 +39,6 @@ axiom core.option.Option.Insts.CoreFmtDebug.fmt
   Option T → core.fmt.Formatter → Result ((core.result.Result Unit
     core.fmt.Error) × core.fmt.Formatter)
 
-/-- [core::option::{core::option::Option<core::option::Option<T>>}::flatten]:
-    Source: '/rustc/library/core/src/option.rs', lines 2845:4-2845:43
-    Name pattern: [core::option::{core::option::Option<core::option::Option<@T>>}::flatten]
-    Visibility: public -/
-@[rust_fun
-  "core::option::{core::option::Option<core::option::Option<@T>>}::flatten"]
-axiom core.option.OptionOption.flatten
-  {T : Type} : Option (Option T) → Result (Option T)
-
 /-- [core::tuple::{impl core::cmp::PartialEq<(U, T)> for (U, T)}::ne]:
     Source: '/rustc/library/core/src/tuple.rs', lines 34:16-34:55
     Name pattern: [core::tuple::{core::cmp::PartialEq<(@U, @T), (@U, @T)>}::ne]

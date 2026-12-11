@@ -18,14 +18,6 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_hardware_broker_acpi_thermal_limit_rule
 
-/-- [core::result::{core::result::Result<T, E>}::is_err]:
-    Source: '/rustc/library/core/src/result.rs', lines 646:4-646:38
-    Name pattern: [core::result::{core::result::Result<@T, @E>}::is_err]
-    Visibility: public -/
-@[rust_fun "core::result::{core::result::Result<@T, @E>}::is_err"]
-axiom core.result.Result.is_err
-  {T : Type} {E : Type} : core.result.Result T E → Result Bool
-
 /-- [alloc::vec::{alloc::vec::Vec<T>}::try_reserve]:
     Source: '/rustc/library/alloc/src/vec/mod.rs', lines 1537:4-1537:83
     Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::try_reserve]

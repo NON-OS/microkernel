@@ -77,14 +77,6 @@ axiom core.option.OptionShared0T.cloned
   {T : Type} (cloneCloneInst : core.clone.Clone T) :
   Option T → Result (Option T)
 
-/-- [core::result::{core::result::Result<T, E>}::is_err]:
-    Source: '/rustc/library/core/src/result.rs', lines 646:4-646:38
-    Name pattern: [core::result::{core::result::Result<@T, @E>}::is_err]
-    Visibility: public -/
-@[rust_fun "core::result::{core::result::Result<@T, @E>}::is_err"]
-axiom core.result.Result.is_err
-  {T : Type} {E : Type} : core.result.Result T E → Result Bool
-
 /-- [core::slice::iter::{impl core::iter::traits::iterator::Iterator<&'a T> for core::slice::iter::Iter<'a, T>}::collect]:
     Source: '/rustc/library/core/src/slice/iter/macros.rs', lines 153:8-153:45
     Name pattern: [core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}::collect]

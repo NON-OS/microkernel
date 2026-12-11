@@ -18,11 +18,3 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_arch_aarch64_acpi_pcct_subspace
 
-/-- [core::option::{core::option::Option<core::option::Option<T>>}::flatten]:
-    Source: '/rustc/library/core/src/option.rs', lines 2845:4-2845:43
-    Name pattern: [core::option::{core::option::Option<core::option::Option<@T>>}::flatten]
-    Visibility: public -/
-@[rust_fun
-  "core::option::{core::option::Option<core::option::Option<@T>>}::flatten"]
-axiom core.option.OptionOption.flatten
-  {T : Type} : Option (Option T) → Result (Option T)

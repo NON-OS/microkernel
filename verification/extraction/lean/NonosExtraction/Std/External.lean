@@ -213,6 +213,29 @@ def TupleVUT.Insts.CoreCmpPartialEqTupleVUT.eq {V U T : Type} (i0 : core.cmp.Par
     if e1 then i2.eq a.2.2 b.2.2 else ok false
   else ok false
 
+/-- `Result::is_err`. -/
+def core.result.Result.is_err {T E : Type} (r : core.result.Result T E) : Result Bool :=
+  match r with
+  | .Ok _ => ok false
+  | .Err _ => ok true
+
+/-- `Option<Option<T>>::flatten`. -/
+def core.option.OptionOption.flatten {T : Type} (o : Option (Option T)) : Result (Option T) :=
+  match o with
+  | some inner => ok inner
+  | none => ok none
+
+/-- `usize::abs_diff`: the distance between the two, which always fits. -/
+def core.num.Usize.abs_diff (x y : Std.Usize) : Result Std.Usize :=
+  ok ⟨BitVec.ofNat _ (if x.val < y.val then y.val - x.val else x.val - y.val)⟩
+
+/-- `PartialEq::ne` for a 3-tuple: the negation of `eq`. -/
+def TupleVUT.Insts.CoreCmpPartialEqTupleVUT.ne {V U T : Type} (i0 : core.cmp.PartialEq V V)
+    (i1 : core.cmp.PartialEq U U) (i2 : core.cmp.PartialEq T T) (a b : V × U × T) :
+    Result Bool := do
+  let e ← TupleVUT.Insts.CoreCmpPartialEqTupleVUT.eq i0 i1 i2 a b
+  ok (!e)
+
 /-- `<u64 as BitAnd<&u64>>::bitand`: the bitwise and, the right operand by
     reference. -/
 def U64.Insts.CoreOpsBitBitAndShared0U64U64.bitand (x y : Std.U64) : Result Std.U64 :=
