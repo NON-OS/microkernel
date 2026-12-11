@@ -138,4 +138,4 @@ def test_the_jury_cannot_slash():
     from test_nox_deploy import deploy
     k = deploy()
     with boa.env.prank(k.jury.address), boa.reverts("not slasher"):
-        k.b.slashFor(b"\x01" * 32, k.treasury)
+        k.b.slashFor(b"\x01" * 32, boa.env.generate_address("prover"))

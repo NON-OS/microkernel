@@ -8,7 +8,7 @@ Run by the deployer only; this repository never deploys or sends a
 transaction. The set runs on the existing $NOX token
 (0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA on Ethereum mainnet): no new
 token is deployed and holders claim nothing. From a configuration (the
-token, the treasury and team addresses, the enrolment roots, the genesis
+token, the team address, the enrolment roots, the genesis
 release images and the amounts), the deployer address and its next
 nonce, it:
 
@@ -151,6 +151,10 @@ def plan(cfg):
         got = keccak(bytes.fromhex(compiled(target, "bytecode_runtime")[2:])).hex()
         if got != pinned(name, const):
             raise SystemExit(f"{target}'s code hash {got} is not the {const} pinned in {name}")
+    if "treasury" in cfg:
+        # Review T1: what went to a treasury is burned; the set names no
+        # recipient but the team, so a configuration naming one is stale.
+        raise SystemExit("treasury: the set burns what a treasury received; remove it")
     me, n = to_checksum_address(cfg["deployer"]), int(cfg["nonce"])
     at = {name: address_at(me, n + i) for i, name in enumerate(ORDER)}
     genesis = [genesis_release(g) for g in cfg["genesis_images"]]
@@ -160,8 +164,8 @@ def plan(cfg):
         "NoxV4Openings": ([], []),
         "NoxV4Verifier": (["address"], [at["NoxV4Openings"]]),
         "NoxQuoteCheck": ([], []),
-        "NoxMachineBond": (["address"] * 6 + ["address[]", "bytes32[]", "bytes32[]"] + ["uint256"] * 3,
-                           [token, cfg["treasury"], at["NoxWorkSettlement"], at["NoxJury"],
+        "NoxMachineBond": (["address"] * 5 + ["address[]", "bytes32[]", "bytes32[]"] + ["uint256"] * 3,
+                           [token, at["NoxWorkSettlement"], at["NoxJury"],
                             at["NoxReleaseRegistry"], at["NoxQuoteCheck"], [at["NoxProofBounty"]],
                             roots, genesis,
                             int(cfg["min_bond"]), int(cfg["bond_cap_start"]),
@@ -172,11 +176,11 @@ def plan(cfg):
         "NoxJury": (["address", "address", "address[]"],
                     [at["NoxMachineBond"], at["NoxWorkSettlement"],
                      [at["NoxReleaseRegistry"], at["NoxProofBounty"]]]),
-        "NoxReleaseRegistry": (["address"] * 3 + ["uint256"] * 2,
-                               [at["NoxMachineBond"], at["NoxJury"], cfg["treasury"],
+        "NoxReleaseRegistry": (["address"] * 2 + ["uint256"] * 2,
+                               [at["NoxMachineBond"], at["NoxJury"],
                                 int(cfg["registry_jury_fee"]), int(cfg["registry_stake"])]),
-        "NoxProofBounty": (["address"] * 3 + ["uint256"],
-                           [at["NoxMachineBond"], at["NoxJury"], cfg["treasury"],
+        "NoxProofBounty": (["address"] * 2 + ["uint256"],
+                           [at["NoxMachineBond"], at["NoxJury"],
                             int(cfg["bounty_jury_fee"])]),
         "NoxDepositForwarder": (["address"], [at["NoxChunkEscrow"]]),
         "NoxChunkEscrow": (["address"] * 3 + ["uint256"] * 2,
@@ -299,7 +303,6 @@ def self_check(p):
         ("token decimals", t.decimals() == 18),
         ("token supply under the shield bound", t.totalSupply() < SUPPLY_BOUND),
         ("bond token", eq(b.nox(), c["token"])),
-        ("bond treasury", eq(b.treasury(), c["treasury"])),
         ("bond minimum", b.minBond() == int(c["min_bond"])),
         ("bond genesis", ["0x" + bytes(b.genesisReleases(i)).hex()
                           for i in range(len(p["genesis_releases"]))] == p["genesis_releases"]),
@@ -322,7 +325,6 @@ def self_check(p):
         ("bounty bond", eq(q.bond(), a["NoxMachineBond"])),
         ("bounty jury", eq(q.jury(), a["NoxJury"])),
         ("bounty token", eq(q.nox(), c["token"])),
-        ("bounty treasury", eq(q.treasury(), c["treasury"])),
         ("bounty jury fee", q.juryFee() == int(c["bounty_jury_fee"])),
         ("forwarder escrow", eq(f.escrow(), a["NoxChunkEscrow"])),
         ("escrow forwarder", eq(e.forwarder(), a["NoxDepositForwarder"])),

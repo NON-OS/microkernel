@@ -19,7 +19,7 @@ contract, poster, nonce))` (poster, statement, reward, jury fee, claim
 lock, commit and reveal ends, state, claim count, revealed bits, up to 8
 claimants, commitments and proof hashes, sealed-tests flag, jury id),
 `postNonce`, `bountyOfJury`, `sealKey` per machine, `sealOf` per panel,
-`held`, `credit`, `totalCredit`. Immutables: token, bond, jury, treasury,
+`held`, `credit`, `totalCredit`. Immutables: token, bond, jury,
 `juryFee`. Bounty states: none, open, judging, closed.
 
 | Function | Caller | Effect |
@@ -35,15 +35,15 @@ claimants, commitments and proof hashes, sealed-tests flag, jury id),
 | `onVerdict(juryId, outcome, failed, winners)` | jury | Applies the verdict, below, and closes the bounty. |
 | `withdrawCredit(to)` | credit holder | Sends all of the credit of the caller. |
 
-A verdict credits exactly the reward and the fee (`payout_whole`). A
+A verdict credits or burns exactly the reward and the fee (`payout_whole`). A
 failed jury returns both to the poster (`Unmet` 3). Otherwise the jury fee
-is shared equally by `winners`, the remainder to the treasury; the
+is shared equally by `winners`, the remainder burned (review T1); the
 earliest revealed claim whose bit is set is credited the reward to its
 the owner of the machine (`Won`); with none, the reward returns to the poster
 (`Unmet` 2). A sealed-tests bounty whose first panel was never sealed, or
 whose verdict sets bit 7, shares the reward equally among the revealed
-claimants' owners, the remainder to the treasury (`Defaulted`); a failed
-jury on such an unsealed bounty does the same, the fee to the treasury.
+claimants (to their owners), the remainder burned (`Defaulted`); a failed jury on
+such an unsealed bounty does the same, and the fee is burned (`Burned`).
 Every closing unlocks each claim lock.
 
 Vyper has no static array of `bytes`, so `seal` takes a tuple of five

@@ -90,7 +90,7 @@ def _slash(mid: bytes32, reason: uint8, prover: address) -> uint256:
     bond_state.totalBonded -= m.bond
     half: uint256 = m.bond // 2
     bond_reward._credit(prover, half)
-    bond_reward._distribute(m.bond - half, bond_state.treasury)
+    bond_reward._distribute(m.bond - half)
     log Slashed(machineId=mid, reason=reason, prover=prover, amount=m.bond)
     log bond_state.BondChanged(machineId=mid, bond=0, locked=0)
     return m.bond
@@ -221,7 +221,7 @@ def slashFor(machineId: bytes32, prover: address) -> uint256:
     """
     @notice Slashes the whole bond of a machine on a verdict the caller received,
             crediting half to `prover` and spreading the rest over the other
-            active bonds, or crediting it to the treasury when there are none.
+            active bonds, or burning it when there are none.
     @param machineId The machine slashed.
     @param prover The account credited with half the bond.
     @return The bond slashed.
@@ -241,7 +241,7 @@ def forfeit(losers: DynArray[bytes32, 5], each: uint256, winners: DynArray[addre
             part it still owes as debt taken when its bond frees (review
             J1). Credits an equal share of what is taken now to every
             winner, and spreads the remainder over the active bonds, or
-            credits it to the treasury if none. A loser that is slashed or
+            burns it if none. A loser that is slashed or
             closed gives nothing. The seats of the losers are released by
             this call, not by `unseat`.
     @param losers The machines that lost.
@@ -261,7 +261,7 @@ def forfeit(losers: DynArray[bytes32, 5], each: uint256, winners: DynArray[addre
         share = taken // len(winners)
     for w: address in winners:
         bond_reward._credit(w, share)
-    bond_reward._distribute(taken - share * len(winners), bond_state.treasury)
+    bond_reward._distribute(taken - share * len(winners))
     return taken
 
 
@@ -276,4 +276,4 @@ def settleOwing(machineId: bytes32):
     """
     taken: uint256 = self._settle(machineId)
     if taken != 0:
-        bond_reward._distribute(taken, bond_state.treasury)
+        bond_reward._distribute(taken)

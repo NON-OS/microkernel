@@ -36,7 +36,6 @@ exports: (
     registry_challenges.onVerdict,
     registry_state.bond,
     registry_state.jury,
-    registry_state.treasury,
     registry_state.juryFee,
     registry_state.stake,
     registry_state.held,
@@ -57,10 +56,9 @@ event CreditWithdrawn:
 
 
 @deploy
-def __init__(bond_: INoxRegistryBond, jury_: INoxJuryOpen, treasury_: address,
-             jury_fee: uint256, stake_: uint256):
+def __init__(bond_: INoxRegistryBond, jury_: INoxJuryOpen, jury_fee: uint256, stake_: uint256):
     nox_flow.__init__(IERC20(staticcall bond_.nox()))
-    registry_state.__init__(bond_, jury_, treasury_, jury_fee, stake_)
+    registry_state.__init__(bond_, jury_, jury_fee, stake_)
 
 
 @external

@@ -89,7 +89,7 @@ class Bond(RuleBasedStateMachine):
 
     @rule(i=st.integers(0, N + 1))
     def withdraw_credit(self, i):
-        who = (self.owners + [PROVER, self.k.treasury])[i]
+        who = (self.owners + [PROVER, self.k.outside])[i]
         with boa.env.prank(who):
             self.ok(lambda: self.k.b.withdrawCredit(who))
 
@@ -101,7 +101,7 @@ class Bond(RuleBasedStateMachine):
     def accounts(self):
         b = self.k.b
         ms = [self.m(i) for i in range(N)]
-        credits = sum(b.credit(a) for a in self.owners + [PROVER, self.k.treasury])
+        credits = sum(b.credit(a) for a in self.owners + [PROVER, self.k.outside])
         assert b.totalCredit() == credits and b.solvent()
         assert self.k.token.balanceOf(b.address) == (b.totalBonded() + credits + b.reserved()
                                                      + b.undistributed())

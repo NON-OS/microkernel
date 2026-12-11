@@ -10,7 +10,7 @@
         reveal it, and a jury re-checks each claim. The reward pays only
         for work that passes. Pull payouts only. No owner, admin, pause,
         guardian, timelock, proxy, setter or upgrade path: the bond, the
-        jury, the treasury and the jury fee are fixed at deployment.
+        jury and the jury fee are fixed at deployment.
         Specification: formal/Formal/Nox/Bounty.lean, BountyInv.lean,
         BountyRun.lean; reference nox/package/contracts/src/NoxProofBounty.sol
         and spec/PROOF-BOUNTY.md, without its timelock, guardian, pause and
@@ -29,14 +29,13 @@ from . import INoxBountyJury
 initializes: nox_flow
 initializes: proof_state
 initializes: proof_claims[proof_state := proof_state, nox_flow := nox_flow]
-initializes: proof_judging[proof_state := proof_state]
+initializes: proof_judging[proof_state := proof_state, nox_flow := nox_flow]
 initializes: proof_seal[proof_state := proof_state]
 
 exports: (
     nox_flow.nox,
     proof_state.bond,
     proof_state.jury,
-    proof_state.treasury,
     proof_state.juryFee,
     proof_state.totalCredit,
     proof_state.held,
@@ -63,10 +62,9 @@ event CreditWithdrawn:
 
 
 @deploy
-def __init__(bond_: INoxBountyBond, jury_: INoxBountyJury, treasury_: address,
-             jury_fee: uint256):
+def __init__(bond_: INoxBountyBond, jury_: INoxBountyJury, jury_fee: uint256):
     nox_flow.__init__(IERC20(staticcall bond_.nox()))
-    proof_state.__init__(bond_, jury_, treasury_, jury_fee)
+    proof_state.__init__(bond_, jury_, jury_fee)
 
 
 @external

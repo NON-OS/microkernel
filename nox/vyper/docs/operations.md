@@ -26,7 +26,6 @@ runs on a fork of the target chain (`boa.fork(RPC)`), as
 |---|---|
 | `deployer`, `nonce` | the sending address and its next nonce |
 | `token` | the token the set holds |
-| `treasury` | receives slash shares with no active bond, and registry remainders |
 | `team` | receives the team 30% of each fee |
 | `enrol_roots` | one to four TPM enrolment roots |
 | `genesis_images` | up to four images, each with `pcr_select_hash`, `pcr_digest` and `capsule_measurements` |

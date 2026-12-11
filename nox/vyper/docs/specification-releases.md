@@ -13,7 +13,7 @@ State: anchors (publisher, source hash, recipe digest, claimed digest,
 time), claims keyed by `keccak256(abi_encode(anchorId, digest))` (state,
 attesters, challenger, fee, stake, jury), attestations per anchor and
 machine, the latest window end per claim, `held`, `credit`,
-`totalCredit`. Immutables: bond, jury, treasury, `juryFee`, `stake`.
+`totalCredit`. Immutables: bond, jury, `juryFee`, `stake`.
 Claim states: unclaimed, open, challenged, refuted, upheld.
 
 | Function | Caller | Effect |

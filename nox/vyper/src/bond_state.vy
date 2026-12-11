@@ -5,7 +5,7 @@
 """
 @title The machine bond state
 @notice Everything the bond is told at deployment stays as it was: the
-        treasury, the settlement, the jury, the registry and up to three other
+        settlement, the jury, the registry and up to three other
         clients that may lock, the TPM enrolment roots, the minimum
         bond, and the cap on bonded NOX, which doubles each year from its
         start to its ceiling by time alone. A release counts while the
@@ -76,7 +76,6 @@ event BondChanged:
     bond: uint256
     locked: uint256
 
-treasury: public(immutable(address))
 settlement: public(immutable(address))  # paired: the settlement that locks and slashes
 jury: public(immutable(address))  # paired: the jury that locks and forfeits
 registry: public(immutable(Registry))  # paired: the release registry, also a client
@@ -110,12 +109,12 @@ owing: HashMap[bytes32, uint256]
 
 
 @deploy
-def __init__(treasury_: address, settlement_: address, jury_: address, registry_: address,
+def __init__(settlement_: address, jury_: address, registry_: address,
              quote_check: address,
              clients_: DynArray[address, MAX_CLIENTS - 1], roots: DynArray[bytes32, MAX_ROOTS],
              genesis_releases: DynArray[bytes32, MAX_GENESIS], min_bond: uint256,
              cap_start: uint256, cap_ceiling: uint256):
-    assert treasury_ != empty(address) and settlement_ != empty(address), "zero address"
+    assert settlement_ != empty(address), "zero address"
     assert jury_ != empty(address) and registry_ != empty(address), "zero address"
     assert min_bond != 0 and cap_start != 0 and cap_start <= cap_ceiling, "bad parameters"
     assert len(roots) != 0, "no roots"
@@ -123,7 +122,6 @@ def __init__(treasury_: address, settlement_: address, jury_: address, registry_
     # contract whose code is NoxQuoteCheck, byte for byte.
     assert quote_check.codehash == QUOTE_CHECK_CODEHASH, "quote check"
     quoteCheck = QuoteCheck(quote_check)
-    treasury = treasury_
     settlement = settlement_
     jury = jury_
     registry = Registry(registry_)

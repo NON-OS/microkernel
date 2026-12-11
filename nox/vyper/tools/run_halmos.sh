@@ -13,7 +13,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../symbolic"
 checks=(check_split_sum check_split_is_lean_parts check_cap_bounds check_cap_monotone
         check_cap_doubles check_slash_two_accounted check_slash_three_accounted
-        check_harvest_two_covered check_harvest_two_accounted)
+        check_harvest_two_covered check_harvest_two_accounted check_slash_last_burns)
 fail=0
 for c in "${checks[@]}"; do
   out=$(halmos --function "$c" 2>&1 || true)

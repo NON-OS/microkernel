@@ -106,11 +106,12 @@ each passes; the three share checks run with `--storage-layout generic
 | `check_cap_doubles` | one more year doubles the cap, up to the ceiling | `capAt_eq` |
 | `check_no_caller_changes_parameters` | no caller, through any ledger function or an unknown selector with any arguments, changes `team` or the cap schedule | `caller_irrelevant` |
 | `check_slash_two_accounted`, `check_slash_three_accounted` | after a slash with two or three stakers, every token is a bond, credit, reserve or carry | `Reward.lean` |
+| `check_slash_last_burns` | slashing the last active staker credits half to the prover and burns the rest; the supply drops by exactly that (review T1) | `Reward.lean` |
 | `check_harvest_two_covered` | after the survivor harvests, what it is still owed is within the reserve | `Reward.lean`, `harvest` |
 | `check_harvest_two_accounted` | the same, every token accounted | `Reward.lean` |
-| `check_shares_whole` | three equal shares and the remainder credit exactly the amount, out of exactly as much held, for any recipients | `Bounty.lean`, `shares_amt` |
-| `check_shares_equal` | two distinct recipients get `amount / 2` each and the treasury the rest, under two wei | `shares`, `evenSplit` |
-| `check_shares_none` | with no recipient the treasury is credited all of it | `evenSplit` |
+| `check_shares_whole` | three equal shares and the remainder make exactly the amount, out of exactly as much held, for any recipients | `Bounty.lean`, `shares_amt` |
+| `check_shares_equal` | two distinct recipients get `amount / 2` each and the remainder, burned by the caller, is the rest, under two wei | `shares`, `evenSplit` |
+| `check_shares_none` | with no recipient all of it is the remainder, burned by the caller | `evenSplit` |
 | `check_first_anchor_kept` | after any caller anchors a nonzero hash under kind 1, any later `anchor` call by any caller with any arguments, at a later block, leaves that the block of triple unchanged | none |
 
 The money moves of the chunk escrow are `settle_ledger.vy`, whose split and

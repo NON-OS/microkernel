@@ -108,7 +108,7 @@ def test_only_lockers_lock_and_slash_and_only_the_jury_forfeits(k):
     with boa.reverts("not locker"):
         k.b.lock(mid, 1)
     with boa.reverts("not slasher"):
-        k.b.slashFor(mid, k.treasury)
+        k.b.slashFor(mid, k.outside)
     with boa.reverts("not locker"):
         k.b.forfeit([mid], 1, [])
     k.reg.set_live(ANCHOR, k.release, False)
@@ -124,11 +124,25 @@ def test_only_lockers_lock_and_slash_and_only_the_jury_forfeits(k):
             k.b.seat(mid, MIN_BOND)
         boa.env.time_travel(blocks=EPOCH)
         k.b.seat(mid, MIN_BOND)
-        assert k.b.forfeit([mid], MIN_BOND, [k.treasury]) == MIN_BOND
+        assert k.b.forfeit([mid], MIN_BOND, [k.outside]) == MIN_BOND
     assert k.b.machineOf(mid)[9] == MIN_BOND
-    k.reg.slash(k.b.address, mid, k.treasury)
+    k.reg.slash(k.b.address, mid, k.outside)
     k.reg.unlock(k.b.address, mid, 5)
     assert k.b.machineOf(mid)[9] == 0 and k.b.machineOf(mid)[3] == 4
+
+
+def test_a_slash_with_no_other_active_bond_burns_the_pot(k):
+    """Half a slashed bond goes to the prover; the other half is spread over
+    the active bonds. With none left it is burned (review T1): the supply
+    drops by it and no address is credited."""
+    mid = k.register(0, 2 * MIN_BOND)
+    supply, held = k.token.totalSupply(), k.token.balanceOf(k.b.address)
+    k.reg.slash(k.b.address, mid, k.outside)
+    assert k.b.totalActiveBond() == 0
+    assert k.b.credit(k.outside) == MIN_BOND
+    assert k.token.totalSupply() == supply - MIN_BOND
+    assert k.token.balanceOf(k.b.address) == held - MIN_BOND
+    assert k.b.totalCredit() == MIN_BOND and k.b.undistributed() == 0
 
 
 def test_the_cap_holds(k):
@@ -229,7 +243,7 @@ def test_the_bond_takes_only_the_pinned_quote_check(token):
     assert keccak(bytes.fromhex(out[2:])).hex() == pinned.group(1)
     yes = boa.loads("@external\n@view\ndef check(a: bytes32) -> bool:\n    return True\n")
     with boa.reverts("quote check"):
-        boa.load(os.path.join(SRC, "NoxMachineBond.vy"), token.address, k_addr(), k_addr(), k_addr(),
+        boa.load(os.path.join(SRC, "NoxMachineBond.vy"), token.address, k_addr(), k_addr(),
                  k_addr(), yes.address, [], [b"\x01" * 32], [], 10**18, 10**22, 10**24)
 
 

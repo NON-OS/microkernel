@@ -6,8 +6,8 @@
 @title proof_state
 @notice The proof bounty state and money. Every NOX it holds is an open
         bounty reward and jury fee (`held`) or a credit (`totalCredit`),
-        paid out by pull only. The bond, the jury, the treasury and the
-        jury fee are fixed at deployment; nothing changes them.
+        paid out by pull only. The bond, the jury and the jury fee are
+        fixed at deployment; nothing changes them.
         Specification: formal/Formal/Nox/Bounty.lean, BountyInv.lean,
         BountyRun.lean.
 """
@@ -68,7 +68,6 @@ event Credited:
 
 bond: public(immutable(INoxBountyBond))  # paired: the bond whose machines claim
 jury: public(immutable(INoxBountyJury))  # paired: the jury that judges claims
-treasury: public(immutable(address))
 juryFee: public(immutable(uint256))
 
 totalCredit: public(uint256)
@@ -82,9 +81,7 @@ sealOf: public(HashMap[bytes32, bytes32])
 
 
 @deploy
-def __init__(bond_: INoxBountyBond, jury_: INoxBountyJury, treasury_: address,
-             jury_fee: uint256):
-    assert treasury_ != empty(address), "zero address"
+def __init__(bond_: INoxBountyBond, jury_: INoxBountyJury, jury_fee: uint256):
     assert staticcall bond_.isClient(self), "not paired"
     assert staticcall bond_.jury() == jury_.address, "not paired"
     named: bool = False
@@ -94,7 +91,6 @@ def __init__(bond_: INoxBountyBond, jury_: INoxBountyJury, treasury_: address,
     assert named, "not paired"
     bond = bond_
     jury = jury_
-    treasury = treasury_
     juryFee = jury_fee
 
 
@@ -122,10 +118,10 @@ def _close(bid: bytes32, to: address, amount: uint256):
 
 
 @internal
-def _share(bid: bytes32, amount: uint256, to: DynArray[address, 8]):
-    """Bounty.lean `shares`: `amount` of held NOX in equal shares to `to`,
-    the remainder to the treasury; all of it to the treasury when `to` is
-    empty."""
+def _share(bid: bytes32, amount: uint256, to: DynArray[address, 8]) -> uint256:
+    """Bounty.lean `shares`: `amount` of held NOX in equal shares to `to`;
+    returns the remainder, all of it when `to` is empty, for the caller to
+    burn (review T1)."""
     self.held -= amount
     n: uint256 = len(to)
     each: uint256 = 0
@@ -133,4 +129,4 @@ def _share(bid: bytes32, amount: uint256, to: DynArray[address, 8]):
         each = amount // n
     for a: address in to:
         self._credit(a, each)
-    self._credit(treasury, amount - each * n)
+    return amount - each * n

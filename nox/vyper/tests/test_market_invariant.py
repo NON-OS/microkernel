@@ -34,7 +34,7 @@ class Market(RuleBasedStateMachine):
         self.paid = listed(self.k, 2, PAID, PRICE, self.seller)
         self.esc = listed(self.k, 3, ESCROWED, PRICE, self.seller, salt=b"\x02" * 32)
         self.orders, self.exiting, self.days, self.bounties = [], set(), 0, 0
-        self.people = [self.seller, self.buyer, self.prover, self.k.treasury] + \
+        self.people = [self.seller, self.buyer, self.prover] + \
             [op(self.k, i) for i in range(N)]
 
     def _try(self, who, fn, *args):

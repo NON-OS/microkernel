@@ -16,7 +16,7 @@ ERC-20 in `tests/harness/token.vy`; transfers of $NOX cost a different
 amount.
 
 Each call is measured as its own transaction: earlier writes are committed
-first, so the first write to a slot costs what it does on chain (EIP-2200), and
+first, so a slot first write costs what it does on chain (EIP-2200), and
 every address and slot starts cold (EIP-2929).
 
 | Column | Meaning |
@@ -42,22 +42,22 @@ cost depends on state.
 | NoxWorkSettlement | `buy` | 404,069 | 19,900 | 405,945 |
 | NoxWorkSettlement | `withdraw_credit` | 48,808 | 4,800 | 65,440 |
 | NoxWorkSettlement | `buyEscrowed` | 227,720 | 0 | 249,508 |
-| NoxWorkSettlement | `confirm` | 92,163 | 9,600 | 104,139 |
-| NoxWorkSettlement | `collect` | 143,463 | 9,600 | 155,427 |
+| NoxWorkSettlement | `confirm` | 92,163 | 9,600 | 104,127 |
+| NoxWorkSettlement | `collect` | 143,463 | 9,600 | 155,439 |
 | NoxWorkSettlement | `open` | 195,055 | 0 | 217,371 |
-| NoxWorkSettlement | `topUp` | 54,459 | 0 | 76,247 |
-| NoxWorkSettlement | `settle` | 129,484 | 0 | 154,712 |
-| NoxWorkSettlement | `close` | 74,391 | 4,800 | 91,167 |
+| NoxWorkSettlement | `topUp` | 54,459 | 0 | 76,235 |
+| NoxWorkSettlement | `settle` | 129,484 | 0 | 154,688 |
+| NoxWorkSettlement | `close` | 74,391 | 4,800 | 91,155 |
 | NoxWorkSettlement | `post` | 273,180 | 9,600 | 285,720 |
-| NoxWorkSettlement | `claimBounty` | 159,198 | 0 | 184,662 |
-| NoxWorkSettlement | `openVault` | 362,321 | 0 | 384,921 |
-| NoxJury | `draw` | 857,414 | 0 | 878,978 |
-| NoxJury | `commitVote` | 89,298 | 0 | 111,874 |
-| NoxJury | `revealVote` | 109,864 | 0 | 132,580 |
-| NoxJury | `resolve` | 298,704 | 0 | 320,268 |
-| NoxJury | `finalize` | 827,096 | 52,800 | 795,860 |
+| NoxWorkSettlement | `claimBounty` | 159,198 | 0 | 184,626 |
+| NoxWorkSettlement | `openVault` | 362,321 | 0 | 384,909 |
+| NoxJury | `draw` | 832,223 | 0 | 853,799 |
+| NoxJury | `commitVote` | 89,298 | 0 | 111,886 |
+| NoxJury | `revealVote` | 109,864 | 0 | 132,604 |
+| NoxJury | `resolve` | 298,704 | 0 | 320,280 |
+| NoxJury | `finalize` | 827,096 | 52,800 | 795,872 |
 | NoxReleaseRegistry | `challenge` | 456,268 | 9,600 | 468,756 |
-| NoxMachineBond | `proveEquivocation` | 285,502 | 4,800 | 309,554 |
+| NoxMachineBond | `proveEquivocation` | 285,487 | 4,800 | 309,539 |
 | NoxMachineBond | `withdrawCredit` | 48,810 | 9,600 | 60,642 |
 | NoxMachineBond | `claimRewards` | 102,966 | 0 | 124,542 |
 | NoxMachineBond | `requestExit` | 191,622 | 4,800 | 208,398 |

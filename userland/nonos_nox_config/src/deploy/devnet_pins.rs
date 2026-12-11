@@ -23,9 +23,9 @@
 //! after deploy_plan deploys it from the devnet inputs of tools/devnet.py at
 //! the blocks and times tools/devnet.py mines it at.
 
-/// NoxMachineBond at 0xcf7ed3acca5a467e9e704c703e8d87f634fb0fc9: 22510 bytes.
+/// NoxMachineBond at 0xcf7ed3acca5a467e9e704c703e8d87f634fb0fc9: 22926 bytes.
 pub(super) const BOND: [u8; 32] =
-    crate::hex::hex32("5562a43af02768b9b9382ba189722eb20891050f1f3a57379078eae6a9a3b9d6");
+    crate::hex::hex32("ee99fbcfdd88ce8eb36168f97ea9b1d1dcf0efdbd511f189eb876373fb03fd55");
 
 /// NoxWorkSettlement at 0xdc64a140aa3e981100a9beca4e685f962f0cf6c9: 24264 bytes.
 pub(super) const SETTLEMENT: [u8; 32] =
@@ -35,13 +35,13 @@ pub(super) const SETTLEMENT: [u8; 32] =
 pub(super) const JURY: [u8; 32] =
     crate::hex::hex32("71c3ebaf2053ec27c0388159b64bca14bbbbefb642839cb4fdebca4182c96842");
 
-/// NoxReleaseRegistry at 0x0165878a594ca255338adfa4d48449f69242eb8f: 9587 bytes.
+/// NoxReleaseRegistry at 0x0165878a594ca255338adfa4d48449f69242eb8f: 9659 bytes.
 pub(super) const REGISTRY: [u8; 32] =
-    crate::hex::hex32("93a2f34c42d848429b7218a9065e7f9a9954f5fbd9957005b97c37f3fccd324b");
+    crate::hex::hex32("abeb3bb81b0878f016eb60cb388e4a516b6417823c600c556d26b99026024be9");
 
-/// NoxProofBounty at 0xa513e6e4b8f2a923d98304ec87f64353c4d5c853: 13852 bytes.
+/// NoxProofBounty at 0xa513e6e4b8f2a923d98304ec87f64353c4d5c853: 14364 bytes.
 pub(super) const PROOFS: [u8; 32] =
-    crate::hex::hex32("cd0b5468cd73d547be167b93cf91672dd77dda15ed493c5c9927d95541a66644");
+    crate::hex::hex32("f238222009ea1122a4d8ce095c16c06917022003f965b7edc698f22ab157a288");
 
 /// NoxChunkEscrow at 0x8a791620dd6260079bf849dc5567adc3f2fdc318: 13738 bytes.
 pub(super) const ESCROW: [u8; 32] =

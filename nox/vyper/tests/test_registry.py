@@ -11,7 +11,8 @@ reproduced; the registry token balance is always what it holds plus what
 it owes, to the wei. Two differences are deliberate (review R1):
 the Vyper registry burns the fee of a failed jury, where the reference
 credits it back, and keeps a claim counted while a challenge of it is
-open if it counted before. The Vyper registry has no fee setter, pause or
+open if it counted before; and it burns the remainder of every split,
+which the reference credits its treasury (review T1). The Vyper registry has no fee setter, pause or
 guardian; the reference are never called."""
 
 import os
@@ -53,7 +54,7 @@ class World:
                                       "NoxReleaseRegistry")
         else:
             self.r = boa.load(os.path.join(SRC, "NoxReleaseRegistry.vy"), self.bond.address,
-                              self.jury.address, TREASURY, FEE, STAKE)
+                              self.jury.address, FEE, STAKE)
         assert self.r.address == planned
         for i, m in enumerate(MACHINES):
             self.bond.enrol(m, PEOPLE[i % 4], b"\x00" * 32, 10 * SEAT)
@@ -82,8 +83,9 @@ class Registry(RuleBasedStateMachine):
     def __init__(self):
         super().__init__()
         self.w = [World(False), World(True)]
-        # Fees the Vyper registry burned on failed juries, by challenger
-        # (review R1): the reference credits them back instead.
+        # What the Vyper registry burned, by the account the reference
+        # credits instead: the fee of a failed jury, by challenger (review
+        # R1), and the remainder of every split, under TREASURY (review T1).
         self.burned = {}
 
     @rule(p=st.integers(0, 3), s=st.integers(0, 1), d=st.integers(0, 1))
@@ -124,19 +126,25 @@ class Registry(RuleBasedStateMachine):
         k = j % len(self.w[0].juries)
         v = self.w[0]
         claim = v.r.claimOf(v.r.claimOfJury(v.juries[k]))
+        supply = v.token.totalSupply()
         for w in self.w:
             jid = w.juries.pop(k)
             w.jury.deliver(jid, outcome, failed, PEOPLE[:n % 5])
+        fee = claim[4] if failed else 0
         if failed:
-            self.burned[claim[3]] = self.burned.get(claim[3], 0) + claim[4]
+            self.burned[claim[3]] = self.burned.get(claim[3], 0) + fee
+        rest = supply - v.token.totalSupply() - fee
+        self.burned[TREASURY] = self.burned.get(TREASURY, 0) + rest
 
     @rule(days=st.integers(0, 9))
     def wait(self, days):
         boa.env.time_travel(seconds=days * 86400)
 
-    @rule(p=st.integers(0, 4))
+    @rule(p=st.integers(0, 3))
     def withdraw(self, p):
-        who = (PEOPLE + [TREASURY])[p]
+        # The Vyper registry credits no treasury (review T1), so only the
+        # people withdraw; the reference treasury credit is compared below.
+        who = PEOPLE[p]
         if both(self.w, lambda w: w.call(who, "withdrawCredit", who))[0][0]:
             self.burned[who] = 0
 
@@ -218,9 +226,13 @@ def test_an_upheld_release_pays_the_stake_to_its_attesters_and_a_failed_jury_ret
     aid = anchored(w)
     with boa.env.prank(PEOPLE[3]):
         jid = w.r.challenge(aid, DIGESTS[0])
+    supply = w.token.totalSupply()
     w.jury.deliver(jid, 1, False, [])
     assert w.r.reproduced(aid, DIGESTS[0])
-    assert w.r.credit(TREASURY) == FEE + STAKE - 3 * (STAKE // 3)
+    # With no juror named, the fee and the remainder of the stake split are
+    # burned (review T1): the supply drops by them and no one is credited.
+    assert w.token.totalSupply() == supply - (FEE + STAKE - 3 * (STAKE // 3))
+    assert w.token.balanceOf(w.r.address) == w.r.held() + w.r.totalCredit()
     aid2 = anchored(w, 1)
     before = w.r.credit(PEOPLE[3])
     with boa.env.prank(PEOPLE[3]):

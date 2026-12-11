@@ -12,8 +12,11 @@ the Vyper port has none (formal/Formal/Nox/Bounty.lean), so the reference
 runs with the jury fee of its constructor throughout, as the port is fixed to.
 Bounty ids, commitments and jury ids bind the address of each contract and
 differ, so they are not compared. Everything else is: whether each call is
-accepted, every party credit, the total credit and held funds, each
-the record of bounty, every claim lock in the bond, and the seal hash."""
+accepted, the credit of every party, the total credit and held funds, the
+record of each bounty, every claim lock in the bond, and the seal hash. What the
+reference credits its treasury the Vyper bounty burns (review T1); the
+two are compared as one figure, and the burned NOX is added back to the
+Vyper total and balance."""
 
 import boa
 import pytest
@@ -34,7 +37,7 @@ WINNERS = [boa.env.generate_address(f"xwin{i}") for i in range(3)]
 
 
 def world(token, treasury, reference_):
-    w = (bk.deploy_reference if reference_ else bk.deploy)(token, treasury)
+    w = bk.deploy_reference(token, treasury) if reference_ else bk.deploy(token)
     for mid, op in zip(MIDS, OPS):
         w.bond.enrol(mid, op, bk.RELEASE, 100 * bk.SEAT)
     for i, j in enumerate(JURORS):
@@ -56,6 +59,7 @@ def run(w, s):
     seen = []
     reward = s["reward"]
     w.token.mint(POSTER, reward + bk.JURY_FEE)
+    supply = w.token.totalSupply()
     with boa.env.prank(POSTER):
         w.token.approve(w.b.address, reward + bk.JURY_FEE)
     t = bk.now()
@@ -93,12 +97,18 @@ def run(w, s):
         seen.append(accepted(POSTER, w.jury.deliver, jid, s["bits"], s["failed"],
                              WINNERS[:s["winners"]]))
     r = tuple(w.b.bountyOf(bid))
-    people = [POSTER, w.treasury] + WINNERS + OPS
+    people = [POSTER] + WINNERS + OPS
+    # The one deliberate difference (review T1): what the reference credits
+    # its treasury, the Vyper bounty burns. "sink" is that amount on each
+    # side, and the burned NOX is added back to the Vyper total and balance,
+    # so every other figure is compared to the wei.
+    burned = 0 if w.treasury else supply - w.token.totalSupply()
     return {
         "accepted": seen,
         "credits": [w.b.credit(a) for a in people],
-        "total": w.b.totalCredit(), "held": w.b.held(),
-        "balance": w.token.balanceOf(w.b.address),
+        "sink": w.b.credit(w.treasury) if w.treasury else burned,
+        "total": w.b.totalCredit() + burned, "held": w.b.held(),
+        "balance": w.token.balanceOf(w.b.address) + burned,
         # poster, statement, reward, fee, claim lock, ends from the post,
         # state, claims, revealed, claimants, proofs, sealedTests (commits
         # and juryId bind the contract address).

@@ -127,7 +127,6 @@ def deployed(final):
     cfg = {
         "deployer": str(me), "nonce": boa.env.evm.vm.state.get_nonce(bytes.fromhex(str(me)[2:])),
         "token": NOX, "token_final_required": final,
-        "treasury": str(boa.env.generate_address("treasury")),
         "team": str(boa.env.generate_address("team")),
         "enrol_roots": [k.levels[-1][0].hex()],
         "genesis_images": [{"pcr_select_hash": hashlib.sha256(selection(k.q)).hexdigest(),

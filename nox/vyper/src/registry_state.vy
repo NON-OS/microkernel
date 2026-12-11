@@ -65,9 +65,14 @@ event FeeBurned:
     claimId: indexed(bytes32)
     amount: uint256
 
+# Emitted when the remainder of a split that pays no one is burned (review
+# T1).
+event RemainderBurned:
+    claimId: indexed(bytes32)
+    amount: uint256
+
 bond: public(immutable(INoxRegistryBond))  # paired: the bond whose machines attest
 jury: public(immutable(INoxJuryOpen))  # paired: the jury that judges challenges
-treasury: public(immutable(address))
 juryFee: public(immutable(uint256))
 stake: public(immutable(uint256))
 
@@ -88,13 +93,10 @@ credit: public(HashMap[address, uint256])
 
 
 @deploy
-def __init__(bond_: INoxRegistryBond, jury_: INoxJuryOpen, treasury_: address,
-             jury_fee: uint256, stake_: uint256):
-    assert treasury_ != empty(address), "zero address"
+def __init__(bond_: INoxRegistryBond, jury_: INoxJuryOpen, jury_fee: uint256, stake_: uint256):
     assert staticcall bond_.isClient(self), "not paired"
     bond = bond_
     jury = jury_
-    treasury = treasury_
     juryFee = jury_fee
     stake = stake_
 
@@ -115,9 +117,9 @@ def _credit(to: address, amount: uint256):
 
 
 @internal
-def _split(amount: uint256, to: DynArray[address, MAX_ATTESTERS]):
-    """`amount` of held NOX in equal shares to `to`, the remainder to the
-    treasury; all of it to the treasury when `to` is empty."""
+def _split(amount: uint256, to: DynArray[address, MAX_ATTESTERS]) -> uint256:
+    """`amount` of held NOX in equal shares to `to`; returns the remainder,
+    all of it when `to` is empty, for the caller to burn (review T1)."""
     self.held -= amount
     n: uint256 = len(to)
     share: uint256 = 0
@@ -125,4 +127,4 @@ def _split(amount: uint256, to: DynArray[address, MAX_ATTESTERS]):
         share = amount // n
     for a: address in to:
         self._credit(a, share)
-    self._credit(treasury, amount - share * n)
+    return amount - share * n
