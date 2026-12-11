@@ -35,7 +35,7 @@ fn every_arch_reaches_the_lock_free_tick_with_its_origin() {
         &x86,
         &[
             "crate::process::accounting::set_tick_origin(from_user);",
-            "timer::on_timer_interrupt();",
+            "timer::on_timer_fire();",
             "crate::process::exit::reclaim_at_tick(from_user);",
         ],
     );
@@ -60,6 +60,9 @@ fn every_arch_reaches_the_lock_free_tick_with_its_origin() {
     let reclaim = code("process/exit/reclaim.rs");
     order(
         &reclaim,
-        &["let idle = crate::process::accounting::is_idle();", "let holds_no_lock = from_user || idle;"],
+        &[
+            "let idle = crate::process::accounting::is_idle();",
+            "let holds_no_lock = from_user || idle;",
+        ],
     );
 }
