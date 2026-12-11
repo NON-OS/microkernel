@@ -155,3 +155,25 @@ bench9, causes read from its logs:
   listener rather than one (count 0, expected 1), the same on all three retries; the note that a
   retry failed the same way never fired, as it read pytest and shell reports but not node TAP
   `not ok` lines; a later change reads them.
+
+## bench9, stopped at 20 of 50: 11 of 20 autonomous
+
+bench9 ran (every loop change, models.lock, model ids on each
+result line, the same-error note matched across indentation, a reviewer given 400 tokens) with
+the same models as bench8, on the same machine, and was stopped after project 20 to save usage;
+21-todo-cli was in progress and is not counted. The models each result line names:
+planner=deepseek-coder-6.7bf coder=qwen2.5-coder-7b
+tester=qwen3-1.7be0 reviewer=deepseek-coder-6.7b.
+
+| tier | bench8 | bench9 |
+|---|---|---|
+| 1 | 7 of 10 | 7 of 10 |
+| 2 | 3 of 10 | 4 of 10 |
+| 1 and 2 | 10 of 20 | 11 of 20 |
+
+The one project that changed is 12-bank-account: its second attempt hid `history()` behind
+`self.history`, the report named it, and the third attempt passed. The same four
+tier 1 and 2 projects that bench8 lost to the models' own code were lost again (04, 08, 09 in
+tier 1; 15 to 20 in tier 2), with 08 and 19 read above. Tiers 3 to 5, where the loop changes
+were aimed (lost files on a retry, refused writes, plans split in name only), were not reached;
+20 projects are not a rate, and this is not one.
