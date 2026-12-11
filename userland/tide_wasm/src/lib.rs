@@ -17,12 +17,32 @@
 //! module gives it (`tide_alloc`), loads it (`tide_load`), sends a user
 //! message (`tide_chat`) or token ids (`tide_ids`), then asks for one
 //! token at a time (`tide_next`) and its text (`tide_piece`). Every step
-//! runs on the calling thread with the class `kernels::best` gives the
-//! build, so its tokens are the native scalar ones bit for bit.
+//! runs on the class `kernels::best` gives the build, on the calling thread
+//! or, in a threaded build, with the workers of `threads` beside it; either
+//! way its tokens are the native scalar ones bit for bit.
+
+// The threaded build waits and wakes on an atomic, which only nightly
+// exposes; the build itself is nightly (build-std for shared memory).
+#![cfg_attr(target_feature = "atomics", feature(stdarch_wasm_atomic_wait))]
 
 mod state;
+#[cfg(target_feature = "atomics")]
+mod threads;
+#[cfg(target_feature = "atomics")]
+mod worker;
 
 use state::{with, State};
+
+/// The pool a step runs on: the parked workers in a threaded build.
+#[cfg(target_feature = "atomics")]
+fn pool() -> &'static dyn tide_engine::pool::Pool {
+    &threads::Workers
+}
+
+#[cfg(not(target_feature = "atomics"))]
+fn pool() -> &'static dyn tide_engine::pool::Pool {
+    &tide_engine::pool::Serial
+}
 
 /// `len` bytes the caller fills, then hands to `tide_load` or frees.
 #[no_mangle]

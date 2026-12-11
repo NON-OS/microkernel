@@ -21,7 +21,6 @@ use tide_engine::forward::{forward, logits, Ctx, Row};
 use tide_engine::gguf::Gguf;
 use tide_engine::kv::KvCache;
 use tide_engine::model::{Config, ModelRefs, Resident};
-use tide_engine::pool::Serial;
 use tide_engine::sample::{sample, Sampling};
 use tide_text::{Message, Template, Tokenizer};
 
@@ -113,7 +112,8 @@ impl State {
     fn step(&mut self, rows: &[Row], ids: &[u32]) -> Vec<f32> {
         let store = Resident { file: &self.file };
         let kernels = tide_engine::kernels::best();
-        let cx = Ctx { pool: &Serial, kernels, store: &store, cfg: &self.cfg, refs: &self.refs };
+        let cx =
+            Ctx { pool: crate::pool(), kernels, store: &store, cfg: &self.cfg, refs: &self.refs };
         let h = forward(cx, rows, ids, &mut self.kv);
         logits(cx, &h[h.len() - self.cfg.n_embd..])
     }
