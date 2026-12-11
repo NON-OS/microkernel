@@ -1,0 +1,15 @@
+Write src/Proof.lean, a Lean 4 file that begins
+
+import NonosExtraction.ModMemoryPhysUsableRuns.Funs
+
+open Aeneas Aeneas.Std Result
+open nonos_m_memory_phys_usable_runs memory.phys.usable_runs
+
+and proves, in namespace Proof, the theorem
+
+theorem touches_is_overlap_or_full (r : Runs) (start end_ : Std.U64) (hlen : r.len.val ≤ 128) :
+    Runs.touches r start end_ =
+      ok (r.full || decide (∃ i < r.len.val, (r.runs[i]!).1.val < end_.val ∧
+        start.val < (r.runs[i]!).2.val))
+
+that is: the usable RAM runs answer `touches` exactly when the set is full or some run among the first `len` overlaps [start, end). This is W7's proof target E3 (docs/arcology/proof-targets.md). The definitions are in NonosExtraction/ModMemoryPhysUsableRuns/Funs.lean, and `Iter::any` has a specification, `core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any_spec`, in NonosExtraction/Std/External.lean. Use no sorry, no admit and no axiom.
