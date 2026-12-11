@@ -52,3 +52,4 @@ import Formal.Nox.Deploy
 import Formal.Nox.Token
 import Formal.Stark.Transcript
 import Formal.Stark.Soundness
+import Formal.Stark.IndexBias

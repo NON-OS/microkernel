@@ -246,3 +246,6 @@ import Formal
 #print axioms Formal.Stark.Soundness.format8_deep_131
 #print axioms Formal.Stark.Soundness.format8_query_tight
 #print axioms Formal.Stark.Soundness.fallback_provable_100
+#print axioms Formal.Stark.IndexBias.count_eq
+#print axioms Formal.Stark.IndexBias.sd_le
+#print axioms Formal.Stark.IndexBias.sd_zero
