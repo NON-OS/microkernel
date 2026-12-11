@@ -34,4 +34,10 @@ pub enum MeshError {
     /// A sealed frame that does not open, or a carried image that is too
     /// long. Nothing after it is trusted.
     Damaged,
+    /// The peer has no room for the backup.
+    Full,
+    /// The peer keeps no backup by that name.
+    Absent,
+    /// The backup the peer gave back is older than the turn asked for.
+    Stale,
 }
