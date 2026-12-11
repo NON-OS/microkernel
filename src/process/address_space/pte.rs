@@ -54,10 +54,6 @@ impl PageTableEntry {
         self.0 & !pte_flags::ADDR_MASK
     }
 
-    pub fn set_flags(&mut self, flags: u64) {
-        self.0 = (self.0 & pte_flags::ADDR_MASK) | flags;
-    }
-
     pub fn clear(&mut self) {
         self.0 = 0;
     }
@@ -95,12 +91,6 @@ impl PageTable {
     pub fn zero(&mut self) {
         for entry in self.entries.iter_mut() {
             entry.clear();
-        }
-    }
-
-    pub fn copy_from(&mut self, other: &PageTable) {
-        for i in 0..512 {
-            self.entries[i] = other.entries[i];
         }
     }
 

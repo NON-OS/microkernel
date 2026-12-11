@@ -14,13 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Process address spaces: switching, fork, frame references, the
+//! Process address spaces: switching, frame references, the
 //! lifecycle, operations, PCID allocation, protection, PTE types and flags,
 //! and TLB flushes.
 
 mod api;
-mod cow;
-mod fork;
 mod frame_ref;
 mod free_tables;
 pub mod lifecycle;
@@ -33,8 +31,6 @@ mod tlb;
 mod types;
 
 pub use api::*;
-pub use cow::*;
-pub use fork::*;
 pub use free_tables::*;
 pub use ops::*;
 pub use pcid::*;

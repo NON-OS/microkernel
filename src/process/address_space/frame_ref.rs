@@ -14,20 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Shared frame reference counts for process address spaces:
-//! `share_frame` counts a frame in `page_info`, and `release_frame` frees it
-//! when the last reference goes, skipping device leaves.
+//! Frame reference counts for process address spaces: `release_frame` frees
+//! a frame when the last reference goes, skipping device leaves.
 
 use super::types::{pte_flags, PageTableEntry};
 use crate::memory::addr::PhysAddr;
-use crate::memory::page_info::{self, PageFlags};
-
-pub(super) fn share_frame(pa: PhysAddr) -> Result<(), &'static str> {
-    if page_info::get_page_info(pa).is_none() {
-        page_info::add_page(pa, None, PageFlags::USER).map_err(|e| e.as_str())?;
-    }
-    page_info::increment_ref_count(pa).map(|_| ()).map_err(|e| e.as_str())
-}
+use crate::memory::page_info;
 
 pub(super) fn is_device_leaf(entry: PageTableEntry, huge: bool) -> bool {
     let pat = if huge { pte_flags::PAT_HUGE } else { pte_flags::PAT_4K };

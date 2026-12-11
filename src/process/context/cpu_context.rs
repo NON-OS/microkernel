@@ -68,13 +68,4 @@ impl CpuContext {
         self.ss = user_ss;
         self.rflags = rflags | 1 << 1; // Bit 1 must be set on x86_64
     }
-
-    #[inline]
-    pub fn prepare_kernel_entry(&mut self, entry: u64, kernel_stack_top: u64, rflags: u64) {
-        self.rip = entry;
-        self.rsp = kernel_stack_top;
-        self.cs = 0;
-        self.ss = 0;
-        self.rflags = rflags | 1 << 1; // reserved bit set
-    }
 }
