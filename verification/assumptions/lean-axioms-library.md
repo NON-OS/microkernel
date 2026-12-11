@@ -25,8 +25,8 @@ reads this page with the register.
 | `lean-axiom:alloc.vec.Vec.try_reserve` | lean-axiom | the Aeneas opaque model of `alloc.vec.Vec.try_reserve`, an axiom of the extracted modules ModHardwareBrokerAcpiCpuStore, ModHardwareBrokerAcpiThermalLimitRule. |
 | `lean-axiom:alloc.vec.Vec.try_reserve_exact` | lean-axiom | the Aeneas opaque model of `alloc.vec.Vec.try_reserve_exact`, an axiom of the extracted module ModCryptoUtilArgon2Memory. |
 | `lean-axiom:Array.Insts.CoreIterTraitsCollectIntoIteratorTIntoIter.into_iter` | lean-axiom | the Aeneas opaque model of `Array.Insts.CoreIterTraitsCollectIntoIteratorTIntoIter.into_iter`, an axiom of the extracted modules ModArchX8664CpuXstate, ModCryptoHashSha3Keccak. |
-| `lean-axiom:blake3.Hash` | lean-axiom | the Aeneas opaque model of `blake3.Hash`, an axiom of the extracted module ModHardwareBrokerAcpiTableMeasure. |
 | `lean-axiom:blake3.hash` | lean-axiom | the Aeneas opaque model of `blake3.hash`, an axiom of the extracted module ModHardwareBrokerAcpiTableMeasure. |
+| `lean-axiom:blake3.Hash` | lean-axiom | the Aeneas opaque model of `blake3.Hash`, an axiom of the extracted module ModHardwareBrokerAcpiTableMeasure. |
 | `lean-axiom:blake3.Hash.as_bytes` | lean-axiom | the Aeneas opaque model of `blake3.Hash.as_bytes`, an axiom of the extracted module ModHardwareBrokerAcpiTableMeasure. |
 | `lean-axiom:blake3.Hasher` | lean-axiom | the Aeneas opaque model of `blake3.Hasher`, an axiom of the extracted module ModHardwareBrokerAcpiTableMeasure. |
 | `lean-axiom:blake3.Hasher.finalize` | lean-axiom | the Aeneas opaque model of `blake3.Hasher.finalize`, an axiom of the extracted module ModHardwareBrokerAcpiTableMeasure. |
@@ -86,6 +86,7 @@ reads this page with the register.
 | `lean-axiom:core.ptr.mut_ptr.RawPtrMutT.write` | lean-axiom | the Aeneas opaque model of `core.ptr.mut_ptr.RawPtrMutT.write`, an axiom of the extracted module ModMemoryHeapTypesFront. |
 | `lean-axiom:core.ptr.null` | lean-axiom | the Aeneas opaque model of `core.ptr.null`, an axiom of the extracted module ModArchX8664IdtState. |
 | `lean-axiom:core.ptr.null_mut` | lean-axiom | the Aeneas opaque model of `core.ptr.null_mut`, an axiom of the extracted module ModMemoryPhysTypesAllocatorState. |
+| `lean-axiom:core.ptr.read_unaligned` | lean-axiom | the Aeneas opaque model of `core.ptr.read_unaligned`, an axiom of the extracted module ModArchX8664AcpiParserMadtEntries. |
 | `lean-axiom:core.ptr.read_volatile` | lean-axiom | the Aeneas opaque model of `core.ptr.read_volatile`, an axiom of the extracted modules ModArchX8664AcpiParserMadtEntries, ModArchX8664IommuUnitAccess, ModArchX8664IommuUnitEnableRelease and 15 more. |
 | `lean-axiom:core.ptr.write` | lean-axiom | the Aeneas opaque model of `core.ptr.write`, an axiom of the extracted module ModLogBackendRamBuffer. |
 | `lean-axiom:core.ptr.write_volatile` | lean-axiom | the Aeneas opaque model of `core.ptr.write_volatile`, an axiom of the extracted modules ModArchX8664IommuUnitAccess, ModArchX8664IommuUnitEnableRelease, ModArchX8664IommuUnitEnableRootTable and 28 more. |

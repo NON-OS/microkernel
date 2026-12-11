@@ -69,6 +69,7 @@ are on two pages of their own, read with this one:
 | `prim:crypto/hash/sha512` | prim | In-tree SHA-512, unproven. |
 | `prim:crypto/hash/unified` | prim | In-tree hash dispatch, unproven. |
 | `prim:crypto/pqc/kyber` | prim | In-tree ML-KEM, unproven. |
+| `prim:crypto/pqc/kyber_ffi` | prim | In-tree wrappers with fixed buffer sizes over PQClean ML-KEM C entry points for the parameter set the build picks, unproven. |
 | `prim:crypto/pqc/kyber_drawn` | prim | In-tree ML-KEM key generation and encapsulation over the C of PQClean, built only with an `mlkem512`, `mlkem768` or `mlkem1024` feature, which no boot profile sets: each draws from the seeded RNG and is refused, its shared secret wiped, when any draw failed (`drew_cleanly`). pqclean_rng_proofs tests the refusal for ML-KEM-768 with the RNG stood in; unproven. |
 | `prim:crypto/pqc/mceliece` | prim | In-tree Classic McEliece, unproven. |
 | `prim:crypto/pqc/ml_dsa_65` | prim | In-tree ML-DSA-65, the post-quantum half of every signature check, unproven. |
