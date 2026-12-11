@@ -21,14 +21,14 @@
 use alloc::format;
 use alloc::string::String;
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use crate::constants::{controller_index, HID_INFO_GPIO};
 use crate::discover::{AcpiTouchpad, Found};
 use crate::driver::Driver;
 
 pub(super) fn line(s: String) {
-    let _ = mk_debug(s.as_ptr(), s.len());
+    let _ = debug_line(s.as_ref());
 }
 
 pub(super) fn name(seg: &[u8; 4]) -> String {

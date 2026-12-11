@@ -21,7 +21,7 @@
 
 use core::sync::atomic::{AtomicU64, Ordering};
 
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup, mk_uptime_ms};
+use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into, mk_uptime_ms};
 
 use super::wire::{events, rang, request, Doorbell, REPLY_MAX};
 
@@ -65,7 +65,7 @@ fn port() -> Option<u64> {
     }
     LOOKED.store(now, Ordering::Relaxed);
     let (mut port, mut pid) = (0u32, 0u32);
-    let r = mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port, &mut pid);
+    let r = service_lookup_into(SERVICE.as_ref(), Some(&mut port), Some(&mut pid));
     (r >= 0 && port != 0 && pid != 0).then(|| {
         PORT.store(port as u64, Ordering::Relaxed);
         port as u64

@@ -27,7 +27,7 @@
 //! report. The bus is then named Stuck, every call still ends at its
 //! deadline, and the reset is tried again after further faults.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use crate::constants::{IC_STATUS, IC_STATUS_MST_ACTIVITY};
 use crate::driver::Driver;
@@ -52,7 +52,7 @@ pub fn after(driver: &Driver, result: &Result<(), TransferError>) {
         other => other,
     };
     if let Some(line) = BusState::news(was, now) {
-        let _ = mk_debug(line.as_ptr(), line.len());
+        let _ = debug_line(line.as_ref());
     }
     driver.bus.set(now);
 }

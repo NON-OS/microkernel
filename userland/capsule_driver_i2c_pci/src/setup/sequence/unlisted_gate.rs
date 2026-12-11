@@ -16,7 +16,7 @@
 
 use alloc::format;
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use crate::constants::device_info;
 use crate::discover::Found;
@@ -36,7 +36,7 @@ pub(super) fn unlisted_gate(dev: &Found, regs: Regs) -> Result<(), &'static str>
             "driver.i2c_pci: Intel {:04x} not listed, left untouched: {}\n",
             dev.pci_device, why
         );
-        let _ = mk_debug(s.as_ptr(), s.len());
+        let _ = debug_line(s.as_ref());
         "i2c-pci: unlisted Intel function is not an LPSS I2C controller"
     })
 }

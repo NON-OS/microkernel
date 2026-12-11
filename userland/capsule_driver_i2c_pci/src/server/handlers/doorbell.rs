@@ -28,7 +28,7 @@
 
 use core::sync::atomic::{AtomicBool, Ordering};
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use crate::driver::Driver;
 use crate::gpio0::look;
@@ -48,7 +48,7 @@ pub fn handle(driver: &Driver, sender_pid: u32, req: &Request, out: &mut [u8]) {
     // no such line after a touch, i2c-hid is reading on its timer.
     if fired == 1 && !RANG.swap(true, Ordering::Relaxed) {
         let line = b"driver.i2c_pci: touchpad interrupt line rang for the first time\n";
-        let _ = mk_debug(line.as_ptr(), line.len());
+        let _ = debug_line(line.as_ref());
     }
     let mut body = [0u8; 8];
     body[0..4].copy_from_slice(&present.to_le_bytes());

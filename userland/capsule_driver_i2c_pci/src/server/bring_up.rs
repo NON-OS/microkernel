@@ -27,7 +27,7 @@
 //! unchanged.
 
 use nonos_libc::bringup::{next, Next};
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use super::busy::answer_busy_for;
 
@@ -60,5 +60,5 @@ fn say_gave_up(driver: &[u8], reason: &str) {
     line.extend_from_slice(b": device present, bring-up failed; not started (");
     line.extend_from_slice(reason.as_bytes());
     line.extend_from_slice(b")\n");
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(line.as_ref());
 }

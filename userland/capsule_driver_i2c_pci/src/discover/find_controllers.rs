@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-use nonos_libc::{mk_device_list, DeviceRecord, BAR_KIND_MMIO};
+use nonos_libc::{slice::broker::device_list, DeviceRecord, BAR_KIND_MMIO};
 
 use super::classify::classify;
 use super::defs::MAX_DEVICES;
@@ -24,7 +24,7 @@ use super::found::Found;
 /// so the caller probes each rather than committing to the first.
 pub fn find_controllers(out: &mut [Found]) -> usize {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = mk_device_list(0, buf.as_mut_ptr(), MAX_DEVICES as u64);
+    let n = device_list(0, &mut buf[..MAX_DEVICES as usize]);
     if n <= 0 {
         return 0;
     }

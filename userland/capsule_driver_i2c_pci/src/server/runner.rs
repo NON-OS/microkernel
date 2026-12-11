@@ -1,6 +1,6 @@
 use alloc::vec;
 
-use nonos_libc::mk_ipc_recv_from;
+use nonos_libc::ipc_recv_from;
 
 use crate::driver::Driver;
 use crate::protocol::{
@@ -17,7 +17,7 @@ pub fn run(driver: Driver) -> ! {
     let mut tx = vec![0u8; HDR_LEN + IPC_PAYLOAD_MAX];
     loop {
         let mut sender_pid = 0u32;
-        let n = mk_ipc_recv_from(SERVICE_INBOX, rx.as_mut_ptr(), rx.len(), 0, &mut sender_pid);
+        let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], 0, &mut sender_pid, None);
         if !nonos_libc::recv_ready(n) {
             continue;
         }
