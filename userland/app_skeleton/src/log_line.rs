@@ -119,5 +119,5 @@ pub fn shown(title: &[u8], (w, h): (u32, u32)) -> Line {
 /// caller holds no Debug), the one case it is not there for `log` to find.
 pub fn say(line: &Line) -> bool {
     let bytes = line.bytes();
-    debug_line(&bytes) >= 0
+    debug_line(bytes) >= 0
 }
