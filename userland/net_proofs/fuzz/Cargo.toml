@@ -31,6 +31,12 @@ cargo-fuzz = true
 libfuzzer-sys = "0.4"
 net_proofs = { path = ".." }
 nonos_policy_proto = { path = "../../policy_proto" }
+# The address type the listener gate names of the net.core (listeners/gate.rs).
+smoltcp = { version = "0.13", default-features = false, features = ["proto-ipv4"] }
+
+[features]
+# The listener gate development-build branch (capsule_net_core listeners/gate.rs).
+dev-mirror = []
 
 [[bin]]
 name = "dns"

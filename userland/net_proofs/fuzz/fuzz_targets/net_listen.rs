@@ -23,6 +23,7 @@ use nonos_policy_proto::route;
 
 // The network choice of the person, mapped once, as the gate names it.
 #[path = "../../../route_choice/src/choice.rs"]
+#[allow(dead_code)]
 mod route_choice;
 #[path = "../../../capsule_net_core/src/listeners/gate.rs"]
 mod gate;
@@ -100,6 +101,14 @@ fn gate_holds(b: &[u8]) {
     assert_eq!(gate::listeners_may_stay(chosen), direct);
     assert_eq!(gate::accept_allowed(chosen), direct);
     assert_eq!(gate::passive_may_stay(chosen), direct);
+    // A connect: anyone on Direct, else only the transports named.
+    let transports = [sockets, None];
+    let via = sockets.is_some_and(|p| p != 0 && p == sender);
+    assert_eq!(gate::connect_allowed(sender, &transports, chosen), direct || via);
+    // Off the dev-mirror build, any address and port is the same connect.
+    let remote = smoltcp::wire::IpAddress::v4(b[0], b[1], b[2], b[0] ^ b[2]);
+    let port = u16::from_le_bytes([b[1], b[2]]);
+    assert_eq!(gate::connect_allowed_to(sender, &transports, chosen, remote, port), direct || via);
 }
 
 fuzz_target!(|data: &[u8]| {
