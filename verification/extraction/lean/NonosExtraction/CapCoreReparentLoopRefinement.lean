@@ -202,4 +202,15 @@ theorem reparent_spec (u : Tables) (fr : SlotRef) (tp : Option SlotRef) (O : Idx
       simp [repoint, this]
   · rw [h3, h1]; simp [repoint, h2]
 
+theorem cellsFrom_repoint {t u : Tables} {fr : SlotRef} {tp : Option SlotRef}
+    (hc : ∀ y, cell u y = (cell t y).map (repoint fr tp)) : CellsFrom t u := by
+  intro y k h
+  rw [hc] at h
+  cases e : cell t y with
+  | none => rw [e] at h; cases h
+  | some k' =>
+    rw [e] at h; simp only [Option.map_some, Option.some.injEq] at h
+    subst h
+    refine ⟨y, k', e, ?_, ?_, ?_⟩ <;> (unfold repoint; split <;> rfl)
+
 end NonosExtraction.CapCoreView

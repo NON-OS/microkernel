@@ -74,20 +74,26 @@ theorem walk_cover (t : Tables) (a : SlotRef) :
 /-- **Revoke keeps the state invariant**, on every outcome. -/
 theorem revoke_inv (t : Tables) (clock : Std.U64) (pid h : Std.U32) (I : CoreInv t)
     (hsz : 2 * total t + 2 ≤ Usize.max) :
-    capabilities.core.revoke.revoke t clock pid h ⦃ r => CoreInv r.2.1 ∧ SameShape t r.2.1 ⦄ := by
+    capabilities.core.revoke.revoke t clock pid h ⦃ r =>
+      CoreInv r.2.1 ∧ SameShape t r.2.1 ∧ CellsFrom t r.2.1 ⦄ := by
   unfold capabilities.core.revoke.revoke
   rw [handle_ok_spec]; simp only [bind_tc_ok]
   split
   · rw [get_spec]; simp only [bind_tc_ok, lift]
     split
-    · simp only [WP.spec_ok]; exact ⟨I, shape_refl t⟩
+    · simp only [WP.spec_ok]; exact ⟨I, shape_refl t, cellsFrom_refl t⟩
     · split
-      · simp only [WP.spec_ok]; exact ⟨I, shape_refl t⟩
+      · simp only [WP.spec_ok]; exact ⟨I, shape_refl t, cellsFrom_refl t⟩
       · step with spec_and (walk_complete t ⟨pid, h⟩ I.idx hsz) (walk_cover t ⟨pid, h⟩)
         simp only [b2_post1, if_true, WP.spec_ok]
         have hc := b2_post3
         have hcv := b2_post4
-        refine ⟨⟨b2_post2, fun y z hy => ?_, fun y hy => ?_⟩, hcv.2.2⟩
+        refine ⟨⟨b2_post2, fun y z hy => ?_, fun y hy => ?_⟩, hcv.2.2,
+          cellsFrom_sub (fun y k hy => by
+            rw [hc] at hy
+            split at hy
+            · cases hy
+            · exact hy)⟩
         · unfold parV at hy
           rw [hc] at hy ⊢
           split at hy
@@ -99,6 +105,6 @@ theorem revoke_inv (t : Tables) (clock : Std.U64) (pid h : Std.U32) (I : CoreInv
               exact absurd (descV_trans (DescV.child hty) hz) hny
             · exact I.held y z hty
         · rw [hcv.2.1]; rw [hcv.1] at hy; exact I.cover y hy
-  · simp only [WP.spec_ok]; exact ⟨I, shape_refl t⟩
+  · simp only [WP.spec_ok]; exact ⟨I, shape_refl t, cellsFrom_refl t⟩
 
 end NonosExtraction.CapCoreView
