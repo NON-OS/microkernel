@@ -16,7 +16,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply};
+use nonos_libc::{mk_ipc_recv_from, ipc_reply};
 
 use super::handlers::route;
 use crate::off::rule::Caller;
@@ -55,7 +55,7 @@ pub fn run() -> ! {
             route(&mut state, req, from, &mut out_buf)
         };
         if n > 0 {
-            let _ = mk_ipc_reply(sender_pid, out_buf.as_ptr(), n);
+            let _ = ipc_reply(sender_pid, &out_buf[..n]);
         }
     }
 }
