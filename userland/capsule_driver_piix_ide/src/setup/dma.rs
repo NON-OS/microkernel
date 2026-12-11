@@ -19,7 +19,7 @@
 //! 32-bit bus addresses, so a grant the broker placed higher, or one shorter
 //! than asked, is given back.
 
-use nonos_libc::{mk_dma_map, mk_dma_unmap, DmaMapOut, MK_DMA_MAP_COHERENT, MK_DMA_MAP_DMA32};
+use nonos_libc::{slice::into::dma_map_into, mk_dma_unmap, DmaMapOut, MK_DMA_MAP_COHERENT, MK_DMA_MAP_DMA32};
 
 use crate::constants::buffer::GRANT_BYTES;
 
@@ -28,7 +28,7 @@ const DMA32_CEILING: u64 = 1 << 32;
 pub fn map(device_id: u64, epoch: u64) -> Option<DmaMapOut> {
     let mut out = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
     let flags = MK_DMA_MAP_DMA32 | MK_DMA_MAP_COHERENT;
-    if mk_dma_map(device_id, epoch, GRANT_BYTES, flags, &mut out) < 0 {
+    if dma_map_into(device_id, epoch, GRANT_BYTES, flags, &mut out) < 0 {
         return None;
     }
     if out.length < GRANT_BYTES || !fits_32(out.device_addr, out.length) {

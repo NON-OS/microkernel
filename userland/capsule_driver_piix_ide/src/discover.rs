@@ -18,7 +18,7 @@
 //! its bus master window and at least one channel whose two windows are
 //! listed.
 
-use nonos_libc::{mk_device_list, DeviceRecord, BAR_KIND_PIO, BUS_KIND_PCI};
+use nonos_libc::{slice::broker::device_list, DeviceRecord, BAR_KIND_PIO, BUS_KIND_PCI};
 
 use crate::constants::pci::{
     command_bar, control_bar, BUS_MASTER_BAR, BUS_MASTER_MIN_PORTS, CHANNELS, CLASS_STORAGE,
@@ -38,7 +38,7 @@ pub struct Found {
 
 pub fn find_ide() -> Option<Found> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = mk_device_list(0, buf.as_mut_ptr(), MAX_DEVICES as u64);
+    let n = device_list(0, &mut buf[..MAX_DEVICES as usize]);
     if n <= 0 {
         return None;
     }

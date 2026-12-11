@@ -18,7 +18,7 @@
 //! step gives back what the earlier ones took.
 
 use nonos_libc::{
-    mk_device_claim, mk_device_release, mk_pio_grant, mk_pio_release, PioGrantOut,
+    mk_device_claim, mk_device_release, slice::into::pio_grant_into, mk_pio_release, PioGrantOut,
 };
 
 use super::grants::{ChannelGrants, Grants};
@@ -70,7 +70,7 @@ pub fn claim(dev: &Found) -> Result<Grants, &'static str> {
 
 fn grant(g: &Grants, bar: u8, min: u16) -> Option<PioGrantOut> {
     let mut out = PioGrantOut { port_base: 0, port_count: 0, _pad: 0, grant_id: 0 };
-    if mk_pio_grant(g.device_id, g.epoch, bar, 0, &mut out) < 0 {
+    if pio_grant_into(g.device_id, g.epoch, bar, 0, &mut out) < 0 {
         return None;
     }
     if out.port_count < min {
