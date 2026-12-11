@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `walk_with`: the walk with the link lookup passed in, reporting each `Step` (At or
-//! Link) to a check, and following at most MAX_HOPS (40) links.
+//! Link) to a check, following at most MAX_HOPS (40) links and bounded in length.
 
 /*
  * The walk itself, a name at a time, with the link lookup handed in: no
@@ -25,10 +25,20 @@
 
 use alloc::vec::Vec;
 
-use super::state::{joined, names, Walk};
+use super::state::Walk;
+use crate::linux::abi::errno;
 
 /* The MAXSYMLINKS of Linux: more links than this in one walk is a loop. */
 pub(super) const MAX_HOPS: usize = 40;
+/* The PATH_MAX of Linux: no walked path or link target is longer. */
+pub const PATH_MAX: usize = 4096;
+/*
+ * Names one walk may take. A path of PATH_MAX holds at most PATH_MAX / 2;
+ * only links can make a walk take more, and links whose targets name links
+ * can make it take forty times that, each step costing the length of the path.
+ * Past this a walk ends as a link loop does.
+ */
+pub const MAX_STEPS: usize = PATH_MAX;
 
 /* One step of a walk, for a caller that limits where a walk may go. */
 pub enum Step<'a> {
@@ -51,26 +61,37 @@ pub fn walk_with(
     mut check: impl FnMut(Step) -> Result<(), i64>,
 ) -> Result<Vec<u8>, i64> {
     let last = last || path.last() == Some(&b'/');
-    let done: Vec<Vec<u8>> = names(root).collect();
-    let mut w = Walk { todo: names(&path).collect(), floor: done.len(), done, hops: 0 };
+    let mut w = Walk::new(root, &path);
     while let Some(name) = w.todo.pop_front() {
+        w.steps += 1;
+        if w.steps > MAX_STEPS {
+            return Err(errno::ELOOP);
+        }
         if name == b".." {
             w.up(&path);
-            check(Step::At(&joined(&w.done)))?;
+            check(Step::At(w.path()))?;
             continue;
         }
-        w.done.push(name);
-        let at = joined(&w.done);
+        w.push(name);
+        if w.path().len() > PATH_MAX {
+            return Err(errno::ENAMETOOLONG);
+        }
         if w.todo.is_empty() && !last {
-            check(Step::At(&at))?;
+            check(Step::At(w.path()))?;
             break;
         }
-        let Some(to) = link(&at).filter(|_| w.hops < MAX_HOPS) else {
-            check(Step::At(&at))?;
+        let Some(to) = link(w.path()).filter(|_| w.hops < MAX_HOPS) else {
+            check(Step::At(w.path()))?;
             continue;
         };
-        check(Step::Link { at: &at, to: &to })?;
+        if to.len() >= PATH_MAX {
+            return Err(errno::ENAMETOOLONG);
+        }
+        check(Step::Link { at: w.path(), to: &to })?;
         w.enter_link(&to);
+        if w.todo.len() > PATH_MAX / 2 {
+            return Err(errno::ENAMETOOLONG);
+        }
     }
-    Ok(joined(&w.done))
+    Ok(w.path().to_vec())
 }

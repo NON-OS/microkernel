@@ -35,4 +35,6 @@ pub use step::{follow, Step};
 pub use walk_core::walk_with;
 
 #[cfg(test)]
+mod walk_bound_tests;
+#[cfg(test)]
 mod walk_tests;
