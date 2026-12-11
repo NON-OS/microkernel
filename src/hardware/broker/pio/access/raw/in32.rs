@@ -21,6 +21,10 @@
 #[inline]
 pub(in super::super::super) unsafe fn raw_in32(port: u16) -> u32 {
     let v: u32;
-    core::arch::asm!("in eax, dx", in("dx") port, out("eax") v, options(nostack, preserves_flags));
+    // SAFETY: one IN or OUT on a port inside the broker grant (the contract of this function);
+    // it touches no memory.
+    unsafe {
+        core::arch::asm!("in eax, dx", in("dx") port, out("eax") v, options(nostack, preserves_flags))
+    };
     v
 }

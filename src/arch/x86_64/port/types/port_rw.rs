@@ -39,31 +39,51 @@ impl<T: PortValue> Port<T> {
         self.port
     }
 
+    /// # Safety
+    /// `port` is one the caller may drive: the access has no effect on memory, or on a device
+    /// another driver owns, that the kernel relies on.
     #[inline]
     pub unsafe fn read(&self) -> T {
         PORT_STATS.read_ops.fetch_add(1, Ordering::Relaxed);
         PORT_STATS.bytes_read.fetch_add(T::size() as u64, Ordering::Relaxed);
-        T::read_from_port(self.port)
+        // SAFETY: the port and what the access does to its device are for the caller to answer
+        // for (the contract of this function).
+        unsafe { T::read_from_port(self.port) }
     }
 
+    /// # Safety
+    /// `port` is one the caller may drive: the access has no effect on memory, or on a device
+    /// another driver owns, that the kernel relies on.
     #[inline]
     pub unsafe fn write(&self, value: T) {
         PORT_STATS.write_ops.fetch_add(1, Ordering::Relaxed);
         PORT_STATS.bytes_written.fetch_add(T::size() as u64, Ordering::Relaxed);
-        T::write_to_port(self.port, value);
+        // SAFETY: the port and what the access does to its device are for the caller to answer
+        // for (the contract of this function).
+        unsafe { T::write_to_port(self.port, value) };
     }
 
+    /// # Safety
+    /// `port` is one the caller may drive: the access has no effect on memory, or on a device
+    /// another driver owns, that the kernel relies on.
     #[inline]
     pub unsafe fn read_string(&self, buffer: &mut [T]) {
         PORT_STATS.string_read_ops.fetch_add(1, Ordering::Relaxed);
         PORT_STATS.bytes_read.fetch_add((buffer.len() * T::size()) as u64, Ordering::Relaxed);
-        T::read_string_from_port(self.port, buffer);
+        // SAFETY: the port and what the access does to its device are for the caller to answer
+        // for (the contract of this function).
+        unsafe { T::read_string_from_port(self.port, buffer) };
     }
 
+    /// # Safety
+    /// `port` is one the caller may drive: the access has no effect on memory, or on a device
+    /// another driver owns, that the kernel relies on.
     #[inline]
     pub unsafe fn write_string(&self, buffer: &[T]) {
         PORT_STATS.string_write_ops.fetch_add(1, Ordering::Relaxed);
         PORT_STATS.bytes_written.fetch_add((buffer.len() * T::size()) as u64, Ordering::Relaxed);
-        T::write_string_to_port(self.port, buffer);
+        // SAFETY: the port and what the access does to its device are for the caller to answer
+        // for (the contract of this function).
+        unsafe { T::write_string_to_port(self.port, buffer) };
     }
 }

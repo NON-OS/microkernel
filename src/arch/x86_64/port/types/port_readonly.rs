@@ -36,13 +36,23 @@ impl<T: PortValue> PortReadOnly<T> {
         self.port.port()
     }
 
+    /// # Safety
+    /// `port` is one the caller may drive: the access has no effect on memory, or on a device
+    /// another driver owns, that the kernel relies on.
     #[inline]
     pub unsafe fn read(&self) -> T {
-        self.port.read()
+        // SAFETY: the port and what the access does to its device are for the caller to answer
+        // for (the contract of this function).
+        unsafe { self.port.read() }
     }
 
+    /// # Safety
+    /// `port` is one the caller may drive: the access has no effect on memory, or on a device
+    /// another driver owns, that the kernel relies on.
     #[inline]
     pub unsafe fn read_string(&self, buffer: &mut [T]) {
-        self.port.read_string(buffer);
+        // SAFETY: the port and what the access does to its device are for the caller to answer
+        // for (the contract of this function).
+        unsafe { self.port.read_string(buffer) };
     }
 }

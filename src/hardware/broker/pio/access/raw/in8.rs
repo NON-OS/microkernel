@@ -21,6 +21,10 @@
 #[inline]
 pub(in super::super::super) unsafe fn raw_in8(port: u16) -> u8 {
     let v: u8;
-    core::arch::asm!("in al, dx", in("dx") port, out("al") v, options(nostack, preserves_flags));
+    // SAFETY: one IN or OUT on a port inside the broker grant (the contract of this function);
+    // it touches no memory.
+    unsafe {
+        core::arch::asm!("in al, dx", in("dx") port, out("al") v, options(nostack, preserves_flags))
+    };
     v
 }

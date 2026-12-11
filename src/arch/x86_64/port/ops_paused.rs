@@ -19,28 +19,52 @@
 
 use super::ops_basic::{inb, inw, io_delay, outb, outw};
 
+/// # Safety
+/// `port` is one the caller may drive: the access has no effect on memory, or on a device
+/// another driver owns, that the kernel relies on.
 #[inline]
 pub unsafe fn inb_p(port: u16) -> u8 {
-    let value = inb(port);
-    io_delay();
+    // SAFETY: the port and what the access does to its device are for the caller to answer for
+    // (the contract of this function).
+    let value = unsafe { inb(port) };
+    // SAFETY: ring 0, and port 0x80 is owned by no driver.
+    unsafe { io_delay() };
     value
 }
 
+/// # Safety
+/// `port` is one the caller may drive: the access has no effect on memory, or on a device
+/// another driver owns, that the kernel relies on.
 #[inline]
 pub unsafe fn outb_p(port: u16, value: u8) {
-    outb(port, value);
-    io_delay();
+    // SAFETY: the port and what the access does to its device are for the caller to answer for
+    // (the contract of this function).
+    unsafe { outb(port, value) };
+    // SAFETY: ring 0, and port 0x80 is owned by no driver.
+    unsafe { io_delay() };
 }
 
+/// # Safety
+/// `port` is one the caller may drive: the access has no effect on memory, or on a device
+/// another driver owns, that the kernel relies on.
 #[inline]
 pub unsafe fn inw_p(port: u16) -> u16 {
-    let value = inw(port);
-    io_delay();
+    // SAFETY: the port and what the access does to its device are for the caller to answer for
+    // (the contract of this function).
+    let value = unsafe { inw(port) };
+    // SAFETY: ring 0, and port 0x80 is owned by no driver.
+    unsafe { io_delay() };
     value
 }
 
+/// # Safety
+/// `port` is one the caller may drive: the access has no effect on memory, or on a device
+/// another driver owns, that the kernel relies on.
 #[inline]
 pub unsafe fn outw_p(port: u16, value: u16) {
-    outw(port, value);
-    io_delay();
+    // SAFETY: the port and what the access does to its device are for the caller to answer for
+    // (the contract of this function).
+    unsafe { outw(port, value) };
+    // SAFETY: ring 0, and port 0x80 is owned by no driver.
+    unsafe { io_delay() };
 }

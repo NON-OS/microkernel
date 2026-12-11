@@ -15,9 +15,21 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub trait PortValue: Copy + Default {
+    /// # Safety
+    /// `port` is one the caller may drive: the access has no effect on memory, or on a device
+    /// another driver owns, that the kernel relies on.
     unsafe fn read_from_port(port: u16) -> Self;
+    /// # Safety
+    /// `port` is one the caller may drive: the access has no effect on memory, or on a device
+    /// another driver owns, that the kernel relies on.
     unsafe fn write_to_port(port: u16, value: Self);
+    /// # Safety
+    /// `port` is one the caller may drive: the access has no effect on memory, or on a device
+    /// another driver owns, that the kernel relies on.
     unsafe fn read_string_from_port(port: u16, buffer: &mut [Self]);
+    /// # Safety
+    /// `port` is one the caller may drive: the access has no effect on memory, or on a device
+    /// another driver owns, that the kernel relies on.
     unsafe fn write_string_to_port(port: u16, buffer: &[Self]);
     fn size() -> usize;
 }

@@ -36,13 +36,23 @@ impl<T: PortValue> PortWriteOnly<T> {
         self.port.port()
     }
 
+    /// # Safety
+    /// `port` is one the caller may drive: the access has no effect on memory, or on a device
+    /// another driver owns, that the kernel relies on.
     #[inline]
     pub unsafe fn write(&self, value: T) {
-        self.port.write(value);
+        // SAFETY: the port and what the access does to its device are for the caller to answer
+        // for (the contract of this function).
+        unsafe { self.port.write(value) };
     }
 
+    /// # Safety
+    /// `port` is one the caller may drive: the access has no effect on memory, or on a device
+    /// another driver owns, that the kernel relies on.
     #[inline]
     pub unsafe fn write_string(&self, buffer: &[T]) {
-        self.port.write_string(buffer);
+        // SAFETY: the port and what the access does to its device are for the caller to answer
+        // for (the contract of this function).
+        unsafe { self.port.write_string(buffer) };
     }
 }

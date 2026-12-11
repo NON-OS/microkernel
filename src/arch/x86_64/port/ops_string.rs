@@ -21,44 +21,74 @@ use super::stats::PORT_STATS;
 use super::types::PortValue;
 use core::sync::atomic::Ordering;
 
+/// # Safety
+/// `port` is one the caller may drive: the access has no effect on memory, or on a device
+/// another driver owns, that the kernel relies on.
 #[inline]
 pub unsafe fn insb(port: u16, buffer: &mut [u8]) {
     PORT_STATS.string_read_ops.fetch_add(1, Ordering::Relaxed);
     PORT_STATS.bytes_read.fetch_add(buffer.len() as u64, Ordering::Relaxed);
-    u8::read_string_from_port(port, buffer);
+    // SAFETY: the port and what the access does to its device are for the caller to answer for
+    // (the contract of this function).
+    unsafe { u8::read_string_from_port(port, buffer) };
 }
 
+/// # Safety
+/// `port` is one the caller may drive: the access has no effect on memory, or on a device
+/// another driver owns, that the kernel relies on.
 #[inline]
 pub unsafe fn insw(port: u16, buffer: &mut [u16]) {
     PORT_STATS.string_read_ops.fetch_add(1, Ordering::Relaxed);
     PORT_STATS.bytes_read.fetch_add((buffer.len() * 2) as u64, Ordering::Relaxed);
-    u16::read_string_from_port(port, buffer);
+    // SAFETY: the port and what the access does to its device are for the caller to answer for
+    // (the contract of this function).
+    unsafe { u16::read_string_from_port(port, buffer) };
 }
 
+/// # Safety
+/// `port` is one the caller may drive: the access has no effect on memory, or on a device
+/// another driver owns, that the kernel relies on.
 #[inline]
 pub unsafe fn insl(port: u16, buffer: &mut [u32]) {
     PORT_STATS.string_read_ops.fetch_add(1, Ordering::Relaxed);
     PORT_STATS.bytes_read.fetch_add((buffer.len() * 4) as u64, Ordering::Relaxed);
-    u32::read_string_from_port(port, buffer);
+    // SAFETY: the port and what the access does to its device are for the caller to answer for
+    // (the contract of this function).
+    unsafe { u32::read_string_from_port(port, buffer) };
 }
 
+/// # Safety
+/// `port` is one the caller may drive: the access has no effect on memory, or on a device
+/// another driver owns, that the kernel relies on.
 #[inline]
 pub unsafe fn outsb(port: u16, buffer: &[u8]) {
     PORT_STATS.string_write_ops.fetch_add(1, Ordering::Relaxed);
     PORT_STATS.bytes_written.fetch_add(buffer.len() as u64, Ordering::Relaxed);
-    u8::write_string_to_port(port, buffer);
+    // SAFETY: the port and what the access does to its device are for the caller to answer for
+    // (the contract of this function).
+    unsafe { u8::write_string_to_port(port, buffer) };
 }
 
+/// # Safety
+/// `port` is one the caller may drive: the access has no effect on memory, or on a device
+/// another driver owns, that the kernel relies on.
 #[inline]
 pub unsafe fn outsw(port: u16, buffer: &[u16]) {
     PORT_STATS.string_write_ops.fetch_add(1, Ordering::Relaxed);
     PORT_STATS.bytes_written.fetch_add((buffer.len() * 2) as u64, Ordering::Relaxed);
-    u16::write_string_to_port(port, buffer);
+    // SAFETY: the port and what the access does to its device are for the caller to answer for
+    // (the contract of this function).
+    unsafe { u16::write_string_to_port(port, buffer) };
 }
 
+/// # Safety
+/// `port` is one the caller may drive: the access has no effect on memory, or on a device
+/// another driver owns, that the kernel relies on.
 #[inline]
 pub unsafe fn outsl(port: u16, buffer: &[u32]) {
     PORT_STATS.string_write_ops.fetch_add(1, Ordering::Relaxed);
     PORT_STATS.bytes_written.fetch_add((buffer.len() * 4) as u64, Ordering::Relaxed);
-    u32::write_string_to_port(port, buffer);
+    // SAFETY: the port and what the access does to its device are for the caller to answer for
+    // (the contract of this function).
+    unsafe { u32::write_string_to_port(port, buffer) };
 }

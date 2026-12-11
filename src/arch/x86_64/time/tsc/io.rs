@@ -16,14 +16,28 @@
 
 //! `inb` and `outb`: raw x86 port I/O used by the PIT calibration.
 
+/// # Safety
+/// `port` belongs to the caller: the PIT and its gate during calibration, nothing another
+/// driver drives.
 #[inline(always)]
 pub unsafe fn inb(port: u16) -> u8 {
     let value: u8;
-    core::arch::asm!("in al, dx", out("al") value, in("dx") port, options(nostack, preserves_flags, nomem));
+    // SAFETY: one IN or OUT on `port`, which the caller owns (the contract of this function);
+    // it touches no memory.
+    unsafe {
+        core::arch::asm!("in al, dx", out("al") value, in("dx") port, options(nostack, preserves_flags, nomem))
+    };
     value
 }
 
+/// # Safety
+/// `port` belongs to the caller: the PIT and its gate during calibration, nothing another
+/// driver drives.
 #[inline(always)]
 pub unsafe fn outb(port: u16, value: u8) {
-    core::arch::asm!("out dx, al", in("al") value, in("dx") port, options(nostack, preserves_flags, nomem));
+    // SAFETY: one IN or OUT on `port`, which the caller owns (the contract of this function);
+    // it touches no memory.
+    unsafe {
+        core::arch::asm!("out dx, al", in("al") value, in("dx") port, options(nostack, preserves_flags, nomem))
+    };
 }

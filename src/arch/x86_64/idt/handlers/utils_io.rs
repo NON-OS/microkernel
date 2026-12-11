@@ -41,15 +41,27 @@ pub(crate) fn send_eoi(irq: u8) {
     }
 }
 
+/// # Safety
+/// `port` belongs to the caller: the 8259 pair or the POST port, nothing another driver drives.
 #[inline]
 pub(crate) unsafe fn outb(port: u16, value: u8) {
-    asm!("out dx, al", in("dx") port, in("al") value, options(nomem, nostack, preserves_flags));
+    // SAFETY: one IN or OUT on `port`, which the caller owns (the contract of this function);
+    // it touches no memory.
+    unsafe {
+        asm!("out dx, al", in("dx") port, in("al") value, options(nomem, nostack, preserves_flags))
+    };
 }
 
+/// # Safety
+/// `port` belongs to the caller: the 8259 pair or the POST port, nothing another driver drives.
 #[inline]
 pub(crate) unsafe fn inb(port: u16) -> u8 {
     let value: u8;
-    asm!("in al, dx", in("dx") port, out("al") value, options(nomem, nostack, preserves_flags));
+    // SAFETY: one IN or OUT on `port`, which the caller owns (the contract of this function);
+    // it touches no memory.
+    unsafe {
+        asm!("in al, dx", in("dx") port, out("al") value, options(nomem, nostack, preserves_flags))
+    };
     value
 }
 
