@@ -20,7 +20,7 @@
 //! out is given up and the next tick asks again; the kernel drops the first
 //! late reply where it lands (recv_reply.rs), so the two never cross.
 
-use nonos_libc::{mk_prove_job, mk_service_lookup, mk_uptime_ms, PROVE_JOB_PROVE};
+use nonos_libc::{mk_prove_job, slice::service::service_lookup_into, mk_uptime_ms, PROVE_JOB_PROVE};
 use nonos_proof_abi::wire::{ProveRequest, GET, PROVE, STATUS};
 
 use super::proof_call::{call, status, ETIMEDOUT};
@@ -49,7 +49,7 @@ pub fn perform(run: &mut Run, c: Call, market: u32) -> Option<Event> {
         }
         Call::Lookup => {
             let (mut port, mut pid) = (0u32, 0u32);
-            let rc = mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port, &mut pid);
+            let rc = service_lookup_into(&SERVICE, Some(&mut port), Some(&mut pid));
             run.port = port;
             return (rc == 0 && pid != 0).then_some(Event::Up);
         }

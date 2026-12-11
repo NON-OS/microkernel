@@ -16,7 +16,7 @@
 
 //! One ask on the endpoint of the fetcher, waiting up to a given time.
 
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};
+use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
 
 use crate::status_wire::{Status, ASK, LEN};
 
@@ -24,7 +24,7 @@ const SERVICE: &[u8] = b"tool.model-fetch";
 
 pub(super) fn call(wait_ms: u64) -> Option<Status> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(&SERVICE, Some(&mut port), Some(&mut pid));
     if rc < 0 || pid == 0 || port == 0 {
         return None;
     }

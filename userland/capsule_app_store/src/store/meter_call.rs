@@ -21,7 +21,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup, mk_time_millis};
+use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into, mk_time_millis};
 use nonos_payment_proto::{reply_body, request, EAGAIN, EINVAL, HDR_LEN, SERVICE, STATUS_LEN};
 use nonos_payment_proto::{FundedAsk, Names, OP_FUNDED};
 
@@ -31,7 +31,7 @@ const TIMEOUT_MS: u64 = 2_000;
 
 pub fn call(op: u16, body: &[u8], max: usize) -> Result<Vec<u8>, i32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    if mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port, &mut pid) != 0 || pid == 0 {
+    if service_lookup_into(&SERVICE, Some(&mut port), Some(&mut pid)) != 0 || pid == 0 {
         return Err(EAGAIN);
     }
     let id = mk_time_millis() as u32;
