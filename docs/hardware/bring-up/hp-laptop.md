@@ -39,7 +39,7 @@ setting changed. F9 at power-on opens the boot menu.
    /sys/class/dmi/id/product_name > model.txt`, `lspci -nn > lspci.txt`,
    `lsusb > lsusb.txt`. No serial numbers: leave out `dmidecode` and `-v`.
 2. Build and write the stick as every plan does ([README](README.md),
-   steps 1 and 2). Record the commit and the sha256 of the image.
+   steps 1 and 2). Record the commit and the image sha256.
 3. Plug in the Ethernet adapter, cabled to the network of the bench. Power on,
    press F9, choose the stick, and choose Standard in the NONOS boot menu.
    Time it from the power button to the desktop.

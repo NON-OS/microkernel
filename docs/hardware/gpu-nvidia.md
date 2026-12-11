@@ -13,7 +13,7 @@ write-combining (`src/arch/x86_64/pat/program.rs`). A card whose option ROM has 
 driver shows nothing. On a laptop whose panel is wired to an iGPU, the desktop is on the
 iGPU and the NVIDIA GPU is unused.
 
-The GOP gives no vertical blank, so the copy of the kernel into the framebuffer is not
+The GOP gives no vertical blank, so the kernel copy into the framebuffer is not
 synchronised to the scan, and fast motion can tear. Nothing on the GOP path can fix
 that: there is no vblank to wait on. How long a whole-frame copy takes on a given card
 is for a real machine to measure; this tree has no figure for it yet.
@@ -40,7 +40,7 @@ licence:
 
 The references read for this page (GA102 display manual and the `C67D` core channel
 header) name registers, fields and methods, with short notes. They give no bring-up
-order, no link training steps and no clock programming procedure like Intel Vol 12.
+order, no link training steps and no clock programming procedure like the Intel Vol 12.
 A native driver for the first realistic target, Turing (NVD_30, RTX 20 and GTX 16,
 with the widest manuals), would need all of this:
 

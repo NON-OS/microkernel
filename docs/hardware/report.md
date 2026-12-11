@@ -115,7 +115,7 @@ Not tested in this release.
 | 0c80, 1180 | Intel LPSS, where the I2C touchpad controller sits | `capsule_driver_i2c_pci` |
 | 03xx | display | none on real hardware: the desktop uses the firmware framebuffer; `capsule_driver_virtio_gpu` in a virtual machine |
 
-The [support matrix](MATRIX.md) lists the ids of each driver. If a device you care about is not there, report it anyway: that is how a driver gets written.
+The [support matrix](MATRIX.md) lists each driver ids. If a device you care about is not there, report it anyway: that is how a driver gets written.
 
 ## What not to include
 
@@ -161,7 +161,7 @@ The source behind the facts above, at the commit in the footer.
   - The `capsules` command: `run` in [`userland/capsule_terminal/src/command/builtin/capsules.rs:33`](../../userland/capsule_terminal/src/command/builtin/capsules.rs#L33 "run").
   - The `display` command: `run` in [`userland/capsule_terminal/src/command/builtin/display.rs:25-39`](../../userland/capsule_terminal/src/command/builtin/display.rs#L25-L39 "display").
 - Where to send it
-  - The form `name`, Hardware or boot bug: `.github/ISSUE_TEMPLATE/hardware-bug.yml:1`.
+  - The `name` of the form, Hardware or boot bug: `.github/ISSUE_TEMPLATE/hardware-bug.yml:1`.
 
 ## See also
 

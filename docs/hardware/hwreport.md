@@ -2,7 +2,7 @@
 
 Tier 3 of the hardware evidence (`docs/roadmap/hardware.md`): on a real
 machine, `nonos hwreport` takes the device inventory, the selftest and the
-benchmarks, and writes a receipt the TPM of the machine signed. The published
+benchmarks, and writes a receipt the machine TPM signed. The published
 compatibility list is made only of these receipts. This page records how
 each part is built from what the tree already has, and names the parts that
 need the maintainers' decision before they can exist.
@@ -17,7 +17,7 @@ need the maintainers' decision before they can exist.
 | The tool that reads the machine and writes the report to a file in the home directory, with `--print` to the launcher, or with `--seal` the receipt | `userland/capsule_hwreport` | builds for x86_64; its argv, boot-flag, device-record, log and bandwidth decisions are tested exhaustively in `hwreport_proofs`; not yet registered as a Terminal tool |
 | The digest a receipt is sent under: BLAKE3 over its own domain and the whole bundle | `userland/hwreport_seal` `digest` | done, `hwreport_proofs` |
 | `hwreport --send`: the code of the person, then the receipt handed to the carrier | `userland/capsule_hwreport` `send`, `carrier`, `typed` | builds for x86_64; the code and the words of the carrier tested in `hwreport_proofs`; not yet run on a machine |
-| The carrier: RECEIPT on nonos.prove.fetch, sent over Nym or Tor only with the approval of the kernel | `userland/capsule_prove_fetch` `desk/receipt.rs`, `carry.rs`; `nonos_proof_abi` `wire::fetch` | done, `proof_abi_proofs`; no relay is pinned, so it answers `NO_RELAY` |
+| The carrier: RECEIPT on nonos.prove.fetch, sent over Nym or Tor only with the kernel approval | `userland/capsule_prove_fetch` `desk/receipt.rs`, `carry.rs`; `nonos_proof_abi` `wire::fetch` | done, `proof_abi_proofs`; no relay is pinned, so it answers `NO_RELAY` |
 
 ## What the tool does
 
@@ -140,7 +140,7 @@ to the same answers, at the same line.
   `census` lines. The attack suite runs only in the selftest profile, and is
   judged on the host, so a receipt from a release image carries the census,
   not the attack suite.
-- **Memory bandwidth.** It is measured in the memory of the capsule:
+- **Memory bandwidth.** It is measured in the memory of the capsule itself:
   `mem-read` and `mem-copy` over a buffer larger than the last-level cache,
   with the run count in the line. The figure is written rounded to two
   significant digits, a half rounded up (`bench::round`), and the parser
@@ -177,13 +177,13 @@ to the same answers, at the same line.
 
 ## Open: these need the maintainers
 
-1. **The person yes before a receipt leaves the machine.** Settled as a
+1. **The yes of the person before a receipt leaves the machine.** Settled as a
    consent call on the trusted console path. Built in the kernel:
    `MkSendConsentAsk` arms a six-digit code for the digest of one receipt and the
    kernel writes it to the console alone, with the first eight of the digest
    bytes; `MkSendConsentRedeem` is one try at it, and a match approves that
    digest once (`src/security/send_consent`). Asks are throttled, which
-   bounds the guesses of a capsule at the code: after a wrong code the next ask waits
+   bounds a capsule guesses at the code: after a wrong code the next ask waits
    1 s, doubling each time to an hour, until an approval clears it, and a
    boot allows 64 asks that did not end in an approval (`src/security/consent_throttle.rs`;
    `kernel_proofs` `send_consent::throttle_tests` runs the loop of a

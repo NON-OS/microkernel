@@ -56,7 +56,7 @@ A native AMD display driver for any current part cannot be written from the docu
 Until one is chosen, the tree holds (c), and no AMD register is written. With (a) or (b), the order would be:
 
 1. a takeover on DCN at the mode of the firmware: surface address and flip, vblank, cursor;
-2. DMCUB firmware, sealed by digest as the DMC of Intel is;
+2. DMCUB firmware, sealed by digest as the Intel DMC is;
 3. mode setting, link training and hot plug.
 
 Each step needs its own proofs against a register model, and a boot on real hardware.

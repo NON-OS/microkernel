@@ -12,9 +12,9 @@ Arrow Lake-H (Core Ultra 200H), Intel I226-V or I226-LM 2.5 GbE, Intel Wi-Fi 7 B
 
 1. Lead a cable from the I226 port to a router that gives DHCP. Boot the stick. Note how long the desktop takes.
 2. Before NONOS, from a Linux live stick: `lspci -nn > lspci.txt` and `lsusb > lsusb.txt` (the device report of NONOS is not built yet). Check the Wi-Fi is 8086:7740 and the NIC 8086:125c or 125b.
-3. Network: `log igc net-core dhcp > igc-1.txt`. Then load any HTTPS page in the browser once on each network: `Nym mixnet`, `Tor`, `Direct, not anonymised`, chosen in the network panel of the browser ([Privacy networks](../../using/privacy-network.md)).
+3. Network: `log igc net-core dhcp > igc-1.txt`. Then load any HTTPS page in the browser once on each network: `Nym mixnet`, `Tor`, `Direct, not anonymised`, chosen in the browser network panel ([Privacy networks](../../using/privacy-network.md)).
 4. Pull the cable for ten seconds, put it back: `log igc net-core dhcp > igc-2.txt`.
-5. Storage: the disk list of the installer (do not install). If firmware had VMD on: `log VMD BLOCK > vmd.txt`, then turn VMD off, boot again, and save the disk list again.
+5. Storage: the installer disk list (do not install). If firmware had VMD on: `log VMD BLOCK > vmd.txt`, then turn VMD off, boot again, and save the disk list again.
 6. Wi-Fi: Settings, Wi-Fi. `log iwlwifi > wifi.txt`. Until the Bz port lands the driver refuses this card by name; the line says why.
 7. Reboot with VT-d off in the firmware: `log IOMMU > iommu-off.txt`, and a photo of the DMA row of About.
 8. Sound: play the test sound in Settings through HDMI or the headphone jack; `log hda audio > audio.txt`.

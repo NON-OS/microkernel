@@ -12,9 +12,9 @@ Gen 5: Meteor Lake (Core Ultra 100U/H); Intel I219-LM or -V Ethernet; Intel AX21
 
 1. Before NONOS, from a Linux live stick: `lspci -nn > lspci.txt`, `lsusb > lsusb.txt`.
 2. Boot the stick with a cable in the Ethernet port (Gen 5 has one; Gen 4 too). Desktop time, roughly.
-3. Network: `log e1000e net-core dhcp > e1000e.txt`; load a page on Nym, Tor and Direct in the network panel of the browser.
+3. Network: `log e1000e net-core dhcp > e1000e.txt`; load a page on Nym, Tor and Direct in the browser network panel.
 4. Wi-Fi: Settings, Wi-Fi; `log iwlwifi > wifi.txt`. AX211 on 51f1 (Gen 4) should list and join; on 7e40 (Gen 5) the driver refuses by name until the Meteor Lake firmware is bundled; a BE200 until the Gl port lands.
-5. Storage: the disk list of the installer. With RAID/RST on: `log VMD BLOCK > vmd.txt`, then switch to AHCI/NVMe and boot again.
+5. Storage: the installer disk list. With RAID/RST on: `log VMD BLOCK > vmd.txt`, then switch to AHCI/NVMe and boot again.
 6. Input: type in the Terminal; move the pointer with the touchpad and the TrackPoint; click. `log i2c ps2 > input.txt`.
 7. Reboot with VT-d off: `log IOMMU > iommu-off.txt`, and a photo of the DMA row of About.
 8. Sound: the test sound in Settings, speakers and headphones; `log hda audio > audio.txt`. The internal microphone is expected silent (no SOF driver).
