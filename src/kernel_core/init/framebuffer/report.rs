@@ -24,10 +24,17 @@ pub(super) fn log_refused(why: &[u8]) {
 }
 
 /// What the desktop scans out through, once mapped.
-pub(super) fn log_mapped(w: u32, h: u32, pitch: u32, bgr: bool, wc: bool, scale: u32) {
+pub(super) fn log_mapped(
+    w: u32,
+    h: u32,
+    pitch: u32,
+    packing: super::packing::Packing,
+    wc: bool,
+    scale: u32,
+) {
     let mut l = Line::new();
     l.str(b"[FB] mapped ").dec(w as u64).str(b"x").dec(h as u64).str(b" pitch=").dec(pitch as u64);
-    l.str(if bgr { b" BGRX" } else { b" RGBX" });
+    l.str(b" ").str(packing.name());
     l.str(if wc { b" write-combining" } else { b" uncached" });
     l.str(b" scale=").dec(scale as u64).end();
 }

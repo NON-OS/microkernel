@@ -11,9 +11,12 @@
 use core::mem::{size_of, MaybeUninit};
 use core::ptr::{addr_of, addr_of_mut};
 
+#[path = "handoff_fb.rs"]
+mod handoff_fb;
+
 use crate::admitted::Admitted;
 use crate::boot_args::Video;
-use crate::handoff::{flags, pixel_format, BootHandoffV1, FramebufferInfo, MemoryMapEntry};
+use crate::handoff::{flags, BootHandoffV1, MemoryMapEntry};
 use crate::ram_map::{self, Kept, MAX_RUNS};
 
 static mut HANDOFF: MaybeUninit<BootHandoffV1> = MaybeUninit::zeroed();
@@ -44,24 +47,6 @@ pub struct Facts<'a> {
     pub drawn_rows: u64,
 }
 
-/// The panel as a 32-bit framebuffer the console of the kernel draws, or none
-/// for another depth (30 is 10 bits a channel, which it does not draw).
-fn framebuffer(v: &Video, drawn_rows: u64) -> Option<FramebufferInfo> {
-    if v.base == 0 || v.depth & 0xff != 32 {
-        return None;
-    }
-    Some(FramebufferInfo {
-        ptr: v.base,
-        size: v.stride.checked_mul(v.height)?,
-        width: u32::try_from(v.width).ok()?,
-        height: u32::try_from(v.height).ok()?,
-        stride: u32::try_from(v.stride).ok()?,
-        pixel_format: pixel_format::BGRX,
-        cursor_y: u32::try_from(drawn_rows.min(v.height)).ok()?,
-        phys_mm: 0,
-    })
-}
-
 /// Write the handoff and its map; the address of the handoff, for x1.
 pub fn write(f: &Facts) -> Result<u64, Refused> {
     let seed = f.seed.filter(|s| s.len() >= MIN_SEED).ok_or(Refused::NoSeed)?;
@@ -69,7 +54,7 @@ pub fn write(f: &Facts) -> Result<u64, Refused> {
     let mut h =
         BootHandoffV1 { entry_point: f.entry, flags: flags::RNG_FIRMWARE, ..Default::default() };
     h.rng.seed32 = blake3::derive_key(SEED_CONTEXT, seed);
-    if let Some(fb) = framebuffer(f.video, f.drawn_rows) {
+    if let Some(fb) = handoff_fb::framebuffer(f.video, f.drawn_rows) {
         h.fb = fb;
         h.flags |= flags::FB_AVAILABLE;
     }

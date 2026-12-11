@@ -119,13 +119,13 @@ pub(super) fn blit(
             }
             // Surface pixels are ARGB8888, stored B,G,R,A in memory, which is
             // exactly what a BGR framebuffer scans out. RGB firmware needs the
-            // red and blue channels exchanged, exactly once: this swap was
-            // duplicated, so it cancelled and RGB displays scanned out with red
-            // and blue reversed. Chunks stay pixel-aligned (row_bytes and the
-            // bounce length are both multiples of four).
-            if !fb.bgr {
+            // red and blue channels exchanged, exactly once (a duplicated swap
+            // once cancelled itself), and a 10-bit panel each pixel repacked.
+            // Chunks stay pixel-aligned (row_bytes and the bounce length are
+            // both multiples of four).
+            if fb.packing != crate::kernel_core::init::framebuffer::Packing::Bgrx {
                 for px in bounce.0[..chunk].chunks_exact_mut(4) {
-                    px.swap(0, 2);
+                    fb.packing.from_bgra(px);
                 }
             }
             let dst_off = dst_row_off + copied;

@@ -82,11 +82,11 @@ mod self_attest;
 mod self_attest_check;
 // The rules of the loader for which kernels it places and how many bytes they
 // take, and its reading of the arm64 Image header (kernel_load).
+#[path = "../../nonos-bootloader/src/arch/aarch64/cpu/image_header.rs"]
+mod image_header;
 #[allow(dead_code)]
 #[path = "../../nonos-bootloader/src/loader/core/exec/image_rules.rs"]
 mod image_rules;
-#[path = "../../nonos-bootloader/src/arch/aarch64/cpu/image_header.rs"]
-mod image_header;
 
 /// The keys the stage was built to trust (build.rs).
 #[allow(dead_code)]

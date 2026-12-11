@@ -17,17 +17,6 @@
 use super::font::get_char_bitmap;
 use crate::kernel_core::init::framebuffer::KernelFramebuffer;
 
-fn to_native(color: u32, bgr: bool) -> u32 {
-    let c = 0xFF00_0000 | (color & 0x00FF_FFFF);
-    if bgr {
-        c
-    } else {
-        let r = (c >> 16) & 0xFF;
-        let b = c & 0xFF;
-        (c & 0xFF00_FF00) | (b << 16) | r
-    }
-}
-
 pub(super) fn put_pixel(fb: &KernelFramebuffer, x: u32, y: u32, native: u32) {
     if x >= fb.width || y >= fb.height {
         return;
@@ -42,7 +31,7 @@ pub(super) fn put_pixel(fb: &KernelFramebuffer, x: u32, y: u32, native: u32) {
 }
 
 pub(crate) fn fill_rect(fb: &KernelFramebuffer, x: u32, y: u32, w: u32, h: u32, color: u32) {
-    let native = to_native(color, fb.bgr);
+    let native = fb.packing.pack(color);
     for dy in 0..h {
         for dx in 0..w {
             put_pixel(fb, x + dx, y + dy, native);
@@ -62,7 +51,7 @@ pub(crate) fn scale(fb: &KernelFramebuffer) -> u32 {
 }
 
 pub(super) fn draw_char(fb: &KernelFramebuffer, x: u32, y: u32, ch: u8, color: u32) {
-    let native = to_native(color, fb.bgr);
+    let native = fb.packing.pack(color);
     let glyph = get_char_bitmap(ch);
     let s = scale(fb);
     for (row, &bits) in glyph.iter().enumerate() {

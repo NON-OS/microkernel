@@ -44,6 +44,9 @@ pub mod hwcap;
 mod hwcap_rules;
 #[path = "../../../../src/arch/aarch64/apple/mtp_bring_up.rs"]
 pub mod mtp_bring_up;
+#[cfg(test)]
+#[path = "../../../../src/kernel_core/init/framebuffer/packing.rs"]
+pub mod packing;
 #[path = "../../../../src/arch/aarch64/apple/rtkit.rs"]
 pub mod rtkit;
 #[path = "../../../../src/arch/aarch64/apple/rtkit_boot.rs"]

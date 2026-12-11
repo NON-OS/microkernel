@@ -24,7 +24,7 @@ pub(crate) struct KernelFramebuffer {
     pub stride: u32,
     pub base_va: VirtAddr,
     pub offset: usize,
-    pub bgr: bool,
+    pub packing: super::packing::Packing,
     /// The panel (width, height) in millimetres from its EDID, if known.
     pub physical_mm: Option<(u32, u32)>,
 }

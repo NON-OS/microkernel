@@ -40,7 +40,7 @@ pub(crate) struct Geometry {
     pub(crate) height: u32,
     /// Bytes from one row to the next.
     pub(crate) stride: u32,
-    /// The code of the loader: 0 RGB, 1 BGR, 2 RGBX, 3 BGRX.
+    /// The code of the loader: 0 RGB, 1 BGR, 2 RGBX, 3 BGRX, 4 XRGB2101010.
     pub(crate) format: u32,
     /// The offset of the first pixel into the window.
     pub(crate) offset: u32,

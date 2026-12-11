@@ -54,19 +54,19 @@ pub(crate) fn init_framebuffer_from(fb: &FramebufferInfo) {
         offset: f.offset as u32,
         format: fb.pixel_format,
     });
-    let bgr = matches!(fb.pixel_format, 1 | 3);
+    let packing = super::packing::Packing::of(fb.pixel_format);
     let kfb = *FRAMEBUFFER.call_once(|| KernelFramebuffer {
         width: fb.width,
         height: fb.height,
         stride: fb.stride,
         base_va,
         offset: f.offset,
-        bgr,
+        packing,
         physical_mm: fb.physical_mm(),
     });
     if let Some(len) = kfb.frame_len() {
         FRAME_PHYS.call_once(|| (fb.ptr, len as u64));
     }
-    log_mapped(kfb.width, kfb.height, kfb.stride, bgr, wc, kfb.hidpi_scale());
+    log_mapped(kfb.width, kfb.height, kfb.stride, packing, wc, kfb.hidpi_scale());
     paint_mapped_marker(base_va, f.offset, fb.stride, fb.width);
 }

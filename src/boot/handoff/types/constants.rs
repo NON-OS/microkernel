@@ -70,4 +70,7 @@ pub mod pixel_format {
     pub const BGR: u32 = 1;
     pub const RGBX: u32 = 2;
     pub const BGRX: u32 = 3;
+    /// 10 bits a channel in a 32-bit word, red in 29:20, green 19:10, blue
+    /// 9:0: an Apple panel left at depth 30.
+    pub const XRGB2101010: u32 = 4;
 }

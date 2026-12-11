@@ -36,7 +36,7 @@ pub(crate) fn early_screen() -> Option<KernelFramebuffer> {
         stride: fb.stride,
         base_va: crate::memory::addr::VirtAddr::new(fb.ptr),
         offset: 0,
-        bgr: matches!(fb.pixel_format, 1 | 3),
+        packing: crate::kernel_core::init::framebuffer::Packing::of(fb.pixel_format),
         physical_mm: fb.physical_mm(),
     })
 }

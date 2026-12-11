@@ -17,10 +17,23 @@ pub mod adt_mtp;
 pub mod boot_args;
 #[path = "../../../nonos-apple-stage1/src/carry.rs"]
 pub mod carry;
+#[path = "../../../src/boot/handoff/types/constants.rs"]
+pub mod constants;
 #[path = "../../../nonos-apple-stage1/src/fbcon.rs"]
 pub mod fbcon;
 #[path = "../../../nonos-apple-stage1/src/fdt_write.rs"]
 pub mod fdt_write;
+#[path = "../../../src/boot/handoff/types/flag_names.rs"]
+pub mod flag_names;
+#[path = "../../../src/boot/handoff/types/framebuffer.rs"]
+pub mod framebuffer;
+/// The handoff pixel formats and framebuffer record, as handoff_fb uses them.
+pub mod handoff {
+    pub use crate::constants::pixel_format;
+    pub use crate::framebuffer::FramebufferInfo;
+}
+#[path = "../../../nonos-apple-stage1/src/handoff_fb.rs"]
+pub mod handoff_fb;
 #[path = "../../../nonos-apple-stage1/src/heap.rs"]
 pub mod heap;
 #[path = "../../../nonos-apple-stage1/src/kernel_check.rs"]
