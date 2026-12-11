@@ -45,6 +45,8 @@ mod proof_ring;
 #[cfg(test)]
 mod id_cert_entries;
 #[cfg(test)]
+mod attest_pace;
+#[cfg(test)]
 mod rtc_time;
 #[cfg(test)]
 mod switch_refs_tests;

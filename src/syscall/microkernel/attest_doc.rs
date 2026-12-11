@@ -24,13 +24,20 @@
 //! The challenge comes from the caller and is never generated here. A nonce
 //! the machine picks for itself proves nothing to anybody else.
 
-use super::errnos::{ERRNO_FAULT, ERRNO_NOMEM, ERRNO_PERM};
+use spin::Mutex;
+
+use super::errnos::{ERRNO_AGAIN, ERRNO_FAULT, ERRNO_NOMEM, ERRNO_PERM};
 use crate::security::attest_doc::attest;
+use crate::security::attest_doc::pace::Pace;
 
 /// Callers must supply exactly this many bytes of challenge. A short challenge
 /// is refused rather than padded, because padding would let a caller narrow
 /// the space an attacker has to precompute.
 const CHALLENGE_LEN: usize = 32;
+
+/// One bucket for every caller (NKA-2026-092). A refusal is not logged: a
+/// line per refused call would cost the serial time the pace saves.
+static PACE: Mutex<Pace> = Mutex::new(Pace::new());
 
 pub fn sys_attest_doc(challenge_ptr: u64, out_ptr: u64, out_len: u64) -> i64 {
     let mut challenge = [0u8; CHALLENGE_LEN];
@@ -38,6 +45,9 @@ pub fn sys_attest_doc(challenge_ptr: u64, out_ptr: u64, out_len: u64) -> i64 {
         return ERRNO_FAULT;
     }
 
+    if !PACE.lock().take(crate::sys::timer::uptime::uptime_ms()) {
+        return ERRNO_AGAIN;
+    }
     let doc = match attest(&challenge) {
         Ok(doc) => doc,
         // The reason is on the console, not in the errno: a caller that could

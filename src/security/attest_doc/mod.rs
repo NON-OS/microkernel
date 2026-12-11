@@ -27,6 +27,7 @@ mod binding;
 mod document;
 mod error;
 mod log;
+pub(crate) mod pace;
 mod posture;
 mod produce;
 mod produce_judge;

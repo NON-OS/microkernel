@@ -58,6 +58,11 @@ pub fn mk_attest_policy() -> Option<AttestPolicy> {
 /// so a caller cannot probe the state of the machine through the failure code.
 pub const ATTEST_DOC_REFUSED: i64 = -1;
 
+/// Errno the kernel returns when documents are being asked for faster than
+/// it makes them (a burst of four, then one a second, for the whole
+/// machine): ask again later.
+pub const ATTEST_DOC_PACED: i64 = -11;
+
 /// Ask the machine for a signed statement of what it is running.
 ///
 /// The challenge is folded into the qualifying data the TPM signs, which is what
