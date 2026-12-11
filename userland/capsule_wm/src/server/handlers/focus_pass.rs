@@ -31,7 +31,7 @@ pub fn handle(ctx: &mut Context, sender_pid: u32, req: &Request, tx: &mut [u8]) 
     let me = asker(sender_pid);
     let rc = match (holder, me.group, me.now_ms) {
         (Some(h), Some(g), Some(now)) if h == g => {
-            ctx.grants.pass(now);
+            ctx.grants.pass(g, now);
             0
         }
         (_, _, None) => E_NOENT,

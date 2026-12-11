@@ -22,6 +22,8 @@ mod focus_grant_rig;
 mod focus_grant_take_tests;
 #[path = "focus_grant_tests.rs"]
 mod focus_grant_tests;
+#[path = "focus_pass_tests.rs"]
+mod focus_pass_tests;
 #[path = "focus_notice_tests.rs"]
 mod focus_notice_tests;
 #[path = "full_screen_tests.rs"]

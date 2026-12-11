@@ -62,7 +62,8 @@ fn is_instance(name: &[u8], base: &[u8]) -> bool {
 #[derive(Default)]
 pub struct Grants {
     held: Option<(Target, u64)>,
-    pass: Option<u64>,
+    /// The passer thread group and when it passed.
+    pass: Option<(u32, u64)>,
 }
 
 impl Grants {
@@ -70,16 +71,25 @@ impl Grants {
         Self { held: None, pass: None }
     }
 
-    /// The focus holder passes the input of the person on, at `now_ms`; a pass
-    /// before it is replaced.
-    pub fn pass(&mut self, now_ms: u64) {
-        self.pass = Some(now_ms);
+    /// The focus holder, thread group `group`, passes the input of the person on,
+    /// at `now_ms`; a pass before it is replaced.
+    pub fn pass(&mut self, group: u32, now_ms: u64) {
+        self.pass = Some((group, now_ms));
     }
 
-    /// The grant of the shell for an open another process asked of it: held only
-    /// when the holder passed within GRANT_MS, and the pass is used by it.
-    pub fn offer_passed(&mut self, target: Target, now_ms: u64) -> bool {
-        let passed = self.pass.take().is_some_and(|at| now_ms >= at && now_ms - at <= GRANT_MS);
+    /// The grant of the shell for an open `requester` (a thread group) asked of
+    /// it: held only when that requester passed within GRANT_MS and still
+    /// holds focus (`holder`). The pass is gone after this either way.
+    pub fn offer_passed(
+        &mut self,
+        target: Target,
+        now_ms: u64,
+        requester: Option<u32>,
+        holder: Option<u32>,
+    ) -> bool {
+        let passed = self.pass.take().is_some_and(|(by, at)| {
+            Some(by) == requester && Some(by) == holder && now_ms >= at && now_ms - at <= GRANT_MS
+        });
         if passed {
             self.offer(target, now_ms);
         }

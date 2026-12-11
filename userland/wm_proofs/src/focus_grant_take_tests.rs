@@ -89,28 +89,3 @@ fn a_starting_grant_names_an_instance_started_after_it() {
     assert!(Target::starting(b"").is_none());
     assert!(Target::starting(&[b'a'; 25]).is_none());
 }
-
-#[test]
-fn an_open_another_process_asked_for_is_granted_only_on_the_holder_s_pass_once() {
-    let mut g = Grants::new();
-    let target = Target::Running { group: APP, started_ms: 1_000 };
-    // A background app open-with: no pass, no grant.
-    assert!(!g.offer_passed(target, T));
-    assert!(!may(app(APP, 1_000, 1, b"app.editor"), &mut g, T + 10));
-    // The holder (the Terminal the person types in) passed: one grant.
-    g.pass(T);
-    assert!(g.offer_passed(target, T + 100));
-    assert!(may(app(APP, 1_000, 1, b"app.editor"), &mut g, T + 150));
-    // The pass was used: a second open on it is refused.
-    assert!(!g.offer_passed(target, T + 200), "a pass used twice");
-}
-
-#[test]
-fn a_pass_older_than_two_seconds_or_from_a_later_clock_reading_is_refused() {
-    let mut g = Grants::new();
-    let target = Target::Running { group: APP, started_ms: 1_000 };
-    g.pass(T);
-    assert!(!g.offer_passed(target, T + 2_001));
-    g.pass(T);
-    assert!(!g.offer_passed(target, T - 1), "the grant read before the pass");
-}

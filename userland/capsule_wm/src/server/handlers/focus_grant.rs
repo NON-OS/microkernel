@@ -25,7 +25,7 @@ use crate::protocol::{Request, E_INVAL, E_NOENT, E_PERM};
 use crate::server::respond;
 use crate::state::Context;
 
-use super::focus_asker::asker;
+use super::focus_asker::{asker, group_of};
 use super::shell_pid::shell_pid;
 use super::u32_at::u32_at;
 
@@ -50,7 +50,8 @@ pub(crate) fn target_of(body: &[u8]) -> Result<(Target, u64), i32> {
 
 /// OP_FOCUS_GRANT, for an open the press of a person caused, and with `passed`
 /// OP_FOCUS_GRANT_PASSED, for an open another process asked of the shell:
-/// held only on the pass of the focus holder (OP_FOCUS_PASS), which it uses.
+/// its body opens with the pid of that requester, and it is held only when the
+/// requester passed (OP_FOCUS_PASS) and still holds focus; the pass is used.
 pub fn handle(
     ctx: &mut Context,
     sender_pid: u32,
@@ -64,9 +65,18 @@ pub fn handle(
         let _ = respond::status(sender_pid, req, E_PERM, tx);
         return;
     }
+    let (requester, body) = match (passed, u32_at(body, 0)) {
+        (true, Some(pid)) => (group_of(pid), &body[4..]),
+        (true, None) => {
+            let _ = respond::status(sender_pid, req, E_INVAL, tx);
+            return;
+        }
+        (false, _) => (None, body),
+    };
     let rc = match target_of(body) {
         Ok((target, now)) if passed => {
-            if ctx.grants.offer_passed(target, now) {
+            let holder = ctx.focus.current().and_then(|f| group_of(f.owner_pid));
+            if ctx.grants.offer_passed(target, now, requester, holder) {
                 0
             } else {
                 E_PERM
