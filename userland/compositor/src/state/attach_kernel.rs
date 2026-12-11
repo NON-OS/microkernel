@@ -14,14 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{slice::into::surface_attach_into, mk_surface_release, mk_syscall_raw, SurfaceDescriptor};
+use nonos_libc::{slice::into::surface_attach_into, mk_surface_release, mk_thread_group, SurfaceDescriptor};
 
 use super::answer_rule::Owners;
 use super::attach::SurfaceKernel;
 use crate::sw_blitter::Surface;
 
-/// MkThreadGroup, as capsule_acpi asks it (server/caller.rs).
-const THREAD_GROUP: i64 = u32::from_le_bytes(*b"MTGR") as i64;
 
 /// The real surface registry, through its two syscalls.
 pub struct Kernel;
@@ -62,7 +60,7 @@ impl Owners for Kernel {
 
     /// MkThreadGroup: the sender itself when the kernel names no group.
     fn process_of(&mut self, sender: u32) -> u32 {
-        let g = mk_syscall_raw(THREAD_GROUP, [u64::from(sender), 0, 0, 0, 0, 0]);
+        let g = mk_thread_group(sender);
         u32::try_from(g).ok().filter(|&g| g != 0).unwrap_or(sender)
     }
 }
