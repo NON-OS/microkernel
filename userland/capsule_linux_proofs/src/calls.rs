@@ -44,6 +44,8 @@ pub mod rlimit_same;
 
 #[path = "../../capsule_linux/src/linux/call/sched/interval_value.rs"]
 pub mod rr_interval;
+#[path = "../../capsule_linux/src/linux/file/owner/timeval.rs"]
+pub mod timeval;
 
 /* The load average arithmetic: file code, not a call, but as pure. */
 #[path = "load/mod.rs"]

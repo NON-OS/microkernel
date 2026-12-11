@@ -46,6 +46,7 @@ mod serve_one;
 mod shared_maps;
 mod sockets_reply_tests;
 mod start_time_tests;
+mod timeval_tests;
 mod wayland;
 mod whole;
 mod window_tile_tests;

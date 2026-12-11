@@ -15,15 +15,16 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `utimensat` reads two timespecs (UTIME_NOW, UTIME_OMIT, EINVAL for nsec past 10^9, null
-//! for now) and `utimes` reads timevals or seconds, both passing them to `stamp`.
+//! for now) and `utimes` reads timevals or seconds, from a directory for futimesat, both
+//! passing them to `stamp`.
 
 /* utimensat and utimes: the times the family sets on its own files. */
 
 use crate::linux::abi::errno;
 use crate::linux::guest::Guest;
 
-use super::super::flags::AT_FDCWD;
 use super::stamp::stamp;
+use super::timeval::timeval_ms;
 
 const UTIME_NOW: u64 = (1 << 30) - 1;
 
@@ -56,16 +57,22 @@ pub fn utimensat(guest: &Guest, dirfd: u64, path: u64, times: u64, flags: u64) -
     }
 }
 
-/* utimes and utime: seconds and microseconds, or whole seconds. */
-pub fn utimes(guest: &Guest, path: u64, times: u64, micros: bool) -> u64 {
+/*
+ * futimesat, utimes and utime: seconds and microseconds (timeval.rs), or
+ * whole seconds, from `dirfd` (AT_FDCWD for utimes and utime).
+ */
+pub fn utimes(guest: &Guest, dirfd: u64, path: u64, times: u64, micros: bool) -> u64 {
     if times == 0 {
-        return utimensat(guest, AT_FDCWD, path, 0, 0);
+        return utimensat(guest, dirfd, path, 0, 0);
     }
     let width = if micros { 16 } else { 8 };
     let Some(raw) = guest.read(times, width * 2) else {
         return errno::fail(errno::EFAULT);
     };
     let word = |at: usize| u64::from_le_bytes(raw[at..at + 8].try_into().unwrap_or([0; 8]));
-    let ms = |at: usize| word(at) * 1000 + if micros { word(at + 8) / 1000 } else { 0 };
-    stamp(guest, AT_FDCWD, path, 0, Some(ms(0)), Some(ms(width)))
+    let ms = |at: usize| timeval_ms(word(at), if micros { word(at + 8) } else { 0 });
+    match (ms(0), ms(width)) {
+        (Ok(a), Ok(m)) => stamp(guest, dirfd, path, 0, Some(a), Some(m)),
+        _ => errno::fail(errno::EINVAL),
+    }
 }
