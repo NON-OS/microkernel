@@ -83,6 +83,9 @@ ROWS = (
     # (NKA-2026-001).
     ("heap: artifact copies side by side", "copy-flood",
      (r"MkCapsuleVerify at the bound side by side, ENOMEM before any copy for [1-5] of 5",)),
+    # A thread that ran and ended gives its block back (NKA-2026-079).
+    ("heap: threads that ran and ended", "thread-churn",
+     (r"1000 threads ran and ended; kernel heap in use grew by \d+ KiB",)),
     ("fault containment", "fault-containment", (r"the kernel ended pid \d+ at its fault",)),
     ("personality escape: fs", "linux-fs-escape", (r".",)),
     ("personality escape: memory", "linux-foreign-memory", (r".",)),

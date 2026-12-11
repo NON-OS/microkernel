@@ -45,6 +45,7 @@ mod reply_escape;
 mod reply_seen;
 mod reply_take;
 mod reply_twice;
+mod thread_churn;
 
 /// # Safety
 /// The kernel enters here once, on a fresh stack.
@@ -71,6 +72,7 @@ pub unsafe extern "C" fn _start() -> ! {
     clipboard::clipboard_escape();
     attempts::service_squat();
     copy_flood::copy_flood();
+    thread_churn::thread_churn();
     line::note(b"[ATTACK-DONE] capsule\n");
     // Last, because the second half ends the capsule.
     containment::spin();

@@ -29,7 +29,7 @@ BOOTS = {
     "attest": ("trailer-flip", "trailer-extra-cap", "trailer-kernel-kind", "trailer-stale-epoch"),
     "capsule": ("cap-escape", "foreign-memory", "service-squat", "held-escape", "deputy-escape",
                 "reply-twice", "fault-containment", "raw-absent", "elf-reloc-straddle",
-                "copy-flood"),
+                "copy-flood", "thread-churn"),
     "linux": ("linux-fs-escape", "linux-foreign-memory", "linux-raw-syscall"),
     "lab": ("raw-escape",),
 }
