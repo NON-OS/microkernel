@@ -27,11 +27,13 @@ from pathlib import Path
 from . import checks, lanes, profiles
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-# Capsules whose Capsule.mk changed since the last release seal, each with
-# why: the next seal of the release signer takes them in (docs/release/next-seal.md).
-# Said on every run, never failed; any other stale manifest fails.
+# Capsules whose Capsule.mk changed since the last release seal: the exact
+# (sealed, wanted) pair of (required, optional) caps each excuses, and why.
+# The next seal of the release signer takes them in (docs/release/next-seal.md,
+# release row REL-9). Said on every run; any other drift of the
+# capsule, or an entry that no longer matches, fails.
 PENDING = {
-    "browser": "FileSystem added; sealed 0x183d, Capsule.mk 0x187d",
+    "browser": ((0x183D, 0x100), (0x187D, 0x100), "FileSystem added"),
 }
 
 
@@ -104,8 +106,9 @@ def main(argv=None):
     failures = run(ap.parse_args(argv))
     for f in failures:
         print(f"preflight: {f}", file=sys.stderr)
-    for slug, why in PENDING.items():
-        print(f"preflight: note: {slug}'s release manifest awaits the next seal: {why}")
+    for slug, (sealed, wanted, why) in PENDING.items():
+        print(f"preflight: note: {slug}'s release manifest awaits the next seal: sealed "
+              f"{sealed[0]:#x}/{sealed[1]:#x}, Capsule.mk {wanted[0]:#x}/{wanted[1]:#x}: {why}")
     if not failures:
         print("preflight: every image's configuration passes")
     return 1 if failures else 0

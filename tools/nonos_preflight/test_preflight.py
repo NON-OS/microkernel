@@ -48,8 +48,17 @@ class Checks(unittest.TestCase):
     def test_a_stale_release_manifest_fails_and_a_pending_one_is_said(self):
         caps = [cap("vfs", 0x18, 0x100, 0x118), cap("browser", 0x183d, 0x100, 0x193d)]
         blobs = {"vfs.bin": (0x18, 0x0), "browser.bin": (0x1800, 0x100)}
-        got = checks.sealed("qemu", caps, {}, False, blobs.get, lambda b: b, pending={"browser"})
+        pend = {"browser": ((0x1800, 0x100), (0x183d, 0x100), "why")}
+        got = checks.sealed("qemu", caps, {}, False, blobs.get, lambda b: b, pending=pend)
         self.assertEqual(got, ["qemu: vfs's sealed manifest grants 0x18/0x0, Capsule.mk says 0x18/0x100: reseal it"])
+        # A second drift of the pending capsule, or a reseal that made the
+        # entry stale, fails: the entry excuses one exact pair.
+        blobs["browser.bin"] = (0x1000, 0x100)
+        self.assertIn("update or remove its PENDING entry",
+                      checks.sealed("q", caps[1:], {}, False, blobs.get, lambda b: b, pending=pend)[0])
+        blobs["browser.bin"] = (0x183d, 0x100)
+        self.assertIn("update or remove its PENDING entry",
+                      checks.sealed("q", caps[1:], {}, False, blobs.get, lambda b: b, pending=pend)[0])
         self.assertEqual(checks.sealed("qemu-dev", caps, {}, True, blobs.get, lambda b: b), [], "a dev seal signs again")
 
     def test_a_grant_outside_its_ceiling_fails(self):

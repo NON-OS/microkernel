@@ -1,14 +1,14 @@
 # What the next seal carries
 
-Changes on `main` since 0.9.3.5 that the next trust seal has to take in. The
-ceremony is in `nonos-data/trust/CEREMONY.md`.
+Changes on `main` since 0.9.3.5 that the next trust seal has to take in.
 
 ## Capsules whose grant changed
 
 A release image ships the committed manifest, and the kernel build refuses one
 that grants other caps than its `Capsule.mk` (`scripts/check_sealed_caps.py`),
-so the next seal signs these again. `tools/nonos-preflight` says each on every
-run (`PENDING`) and fails on any other.
+so the next seal signs these again (release row REL-9). `tools/nonos-preflight`
+says each on every run (`PENDING`, which pins the exact sealed and wanted caps
+it excuses) and fails on any other drift.
 
 | Capsule | Sealed | Capsule.mk | Why |
 |---|---|---|---|

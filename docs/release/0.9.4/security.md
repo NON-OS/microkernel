@@ -39,3 +39,4 @@ Roadmap: [supply-chain.md](../../roadmap/supply-chain.md),
 | REL-6 | the recorded run of the release image | release | open |
 | REL-7 | 24 hours under load with no crash (existing SOAK) | release | open |
 | REL-8 | the full gate (`tools/kvm-host/gate.sh`) passed at the release commit | release | open |
+| REL-9 | every capsule whose grant changed since the last seal resealed by the release signer ([next-seal.md](../next-seal.md#capsules-whose-grant-changed): browser), and `tools/nonos-preflight` `PENDING` empty | release | open |

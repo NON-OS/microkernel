@@ -93,14 +93,13 @@ def image_ceiling(label, caps, dev_rows, dev, extra_requests=()):
             for slug, want in list(asks) + list(extra_requests) if want & ~ceiling]
 
 
-def sealed(label, caps, dev_rows, dev, read_manifest, decode, pending=()):
-    """(2): the sealed manifest of each shipped capsule, as check_sealed_caps holds
-    it. A development seal signs its set again with throwaway keys, so only a
-    release image ships the committed manifests; one the release signer has
-    yet to reseal (pending) is said, not failed."""
-    out = []
+def sealed(label, caps, dev_rows, dev, read_manifest, decode, pending=None):
+    """(2): the committed sealed manifests of a release image, as check_sealed_caps
+    holds them (a dev seal signs again). `pending` maps a slug to the exact
+    (sealed, wanted) pair it excuses; any other drift of it fails."""
+    out, pending = [], pending or {}
     for e in caps:
-        if dev or e["slug"] in pending:
+        if dev:
             continue
         blob = read_manifest(e["manifest"])
         if blob is None:
@@ -111,7 +110,15 @@ def sealed(label, caps, dev_rows, dev, read_manifest, decode, pending=()):
             out.append(f"{label}: {e['slug']}'s sealed manifest cannot be read: {err}")
             continue
         want = (hexint(e["required_caps"]), hexint(e["optional_caps"]))
-        if got != want:
+        excused = pending.get(e["slug"])
+        if excused is not None and (got, want) == tuple(excused[:2]):
+            continue
+        if excused is not None:
+            out.append(f"{label}: {e['slug']} is pending for sealed {excused[0][0]:#x}/{excused[0][1]:#x} and "
+                       f"wanted {excused[1][0]:#x}/{excused[1][1]:#x}, but the manifest grants "
+                       f"{got[0]:#x}/{got[1]:#x} and Capsule.mk says {want[0]:#x}/{want[1]:#x}: "
+                       "update or remove its PENDING entry")
+        elif got != want:
             out.append(f"{label}: {e['slug']}'s sealed manifest grants {got[0]:#x}/{got[1]:#x}, "
                        f"Capsule.mk says {want[0]:#x}/{want[1]:#x}: reseal it")
     return out

@@ -19,7 +19,7 @@ roadmap page, the row here names it and does not repeat it.
 | [m5.md](m5.md) | NØNOS native on the Apple M5 | 16 |
 | [formal.md](formal.md) | Formal verification | 22 |
 | [privacy.md](privacy.md) | Privacy, decentralisation, NOX and the Agora | 31 |
-| [security.md](security.md) | Security, supply chain, release | 20 |
+| [security.md](security.md) | Security, supply chain, release | 21 |
 | [design.md](design.md) | Design | 8 |
 
 Areas: **kernel** (kernel core, capabilities, IPC, the thought, boot chain,
