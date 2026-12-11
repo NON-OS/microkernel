@@ -185,7 +185,7 @@ The drift check rebuilds each crate and fails when its Lean differs from the com
 | `dma_kept_rule` | `src/hardware/broker/dma/kept_rule.rs` | `NonosExtraction.DmaKeptRule` | `DmaKeptRuleRefinement` |
 | `dma_placement` | `src/hardware/broker/dma/placement.rs` | `NonosExtraction.DmaPlacement` | `DmaPlacementRefinement` |
 | `pool_sizing` | `src/hardware/broker/dma/pool/sizing.rs` | `PoolSizing` | `PoolSizingRefinement` |
-| `broker_firmware_flash` | `src/hardware/broker/firmware_flash.rs` | `NonosExtraction.BrokerFirmwareFlash` | `BrokerFirmwareFlashRefinement` |
+| `broker_firmware_flash` | `src/hardware/broker/firmware_flash.rs` | `BrokerFirmwareFlash` | `BrokerFirmwareFlashRefinement` |
 | `holder_rule` | `src/hardware/broker/holder/rule.rs` | `NonosExtraction.HolderRule` | `HolderRuleRefinement` |
 | `bind_msi_layout` | `src/hardware/broker/irq/bind/msi_layout.rs` | `NonosExtraction.BindMsiLayout` | `BindMsiLayoutRefinement`, `MsiOpenFirstRefinement` |
 | `mmio_cache` | `src/hardware/broker/mmio/cache.rs` | `NonosExtraction.MmioCache` | `MmioCacheRefinement` |

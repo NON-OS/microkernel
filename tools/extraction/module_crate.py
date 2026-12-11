@@ -50,7 +50,7 @@ OUT = ROOT / 'verification/extraction/module'
 LEANDIR = ROOT / 'verification/extraction/lean/NonosExtraction'
 SHARED = LEANDIR / 'Std/External.lean'
 # Files the shared library imports, whose definitions it supplies as well.
-SHARED_PARTS = [LEANDIR / 'Std/Volatile.lean', LEANDIR / 'Std/VecOps.lean', LEANDIR / 'Std/NumOps.lean']
+SHARED_PARTS = [LEANDIR / 'Std/Volatile.lean', LEANDIR / 'Std/VecOps.lean', LEANDIR / 'Std/NumOps.lean', LEANDIR / 'Std/TupleOps.lean']
 
 
 def shared_names():

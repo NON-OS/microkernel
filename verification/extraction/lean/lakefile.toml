@@ -71,6 +71,9 @@ name = "AcpiOwnerGate"
 name = "AcpiTablesSlitNeighbors"
 
 [[lean_lib]]
+name = "BrokerFirmwareFlash"
+
+[[lean_lib]]
 name = "ClientLbaMap"
 
 [[lean_lib]]

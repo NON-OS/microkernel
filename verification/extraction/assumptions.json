@@ -4128,12 +4128,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "TupleWVUT.Insts.CoreCmpPartialEqTupleWVUT.eq"
+   "Quot.sound"
   ],
-  "externals": [
-   "TupleWVUT.Insts.CoreCmpPartialEqTupleWVUT.eq"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {
