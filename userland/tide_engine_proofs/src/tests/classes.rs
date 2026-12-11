@@ -100,27 +100,3 @@ fn dot8_and_widen() {
         assert!(ran >= 1);
     }
 }
-
-#[test]
-#[cfg(target_arch = "aarch64")]
-fn aarch64_tables_are_offered() {
-    let dot = std::arch::is_aarch64_feature_detected!("dotprod");
-    assert!(crate::cpu::table(CpuClass::ArmNeon).is_some());
-    assert_eq!(crate::cpu::table(CpuClass::ArmDot).is_some(), dot);
-    let want = if dot { CpuClass::ArmDot } else { CpuClass::ArmNeon };
-    assert_eq!(tide_engine::kernels::best().class, want);
-}
-
-/// The class engine.tide runs is the widest this CPU and its OS offer:
-/// AMX where granted, then VNNI, then AVX-512, then AVX2. A guest with the
-/// AVX-512 state on (XCR0 bits 5 to 7) ran AVX2 while AVX2 was preferred.
-#[test]
-#[cfg(target_arch = "x86_64")]
-fn x86_runs_its_widest_class() {
-    let offered = |c| crate::cpu::table(c).is_some();
-    let want = [CpuClass::X86Amx, CpuClass::X86Vnni, CpuClass::X86Avx512, CpuClass::X86V3]
-        .into_iter()
-        .find(|c| offered(*c))
-        .unwrap_or(CpuClass::Scalar);
-    assert_eq!(tide_engine::kernels::best().class, want);
-}

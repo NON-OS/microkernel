@@ -18,16 +18,17 @@
 
 pub mod asks;
 pub mod beside;
+pub mod beside_rate;
 mod blocks;
 mod class;
 pub mod det;
 pub mod direct;
 mod direct_queue;
+#[cfg(test)]
+mod direct_tests;
 pub mod drafts;
 #[cfg(test)]
 mod drafts_tests;
-#[cfg(test)]
-mod direct_tests;
 pub mod fitted;
 pub mod forced;
 mod header;
@@ -36,6 +37,7 @@ mod load;
 pub mod parts;
 #[cfg(test)]
 mod parts_tests;
+pub mod pieces;
 pub mod prompts;
 pub mod records;
 mod rss;

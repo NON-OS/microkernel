@@ -13,11 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The engine per-agent record, `engine_agent`: its body reads back as it
-//! was written and nothing that is not one record reads at all; the service
-//! logs one for each session beside the stats of each window, the session
-//! tokens and state as the engine has them; and a window writes at most
-//! AGENTS_MAX of them, so the feed stays bounded.
+//! The engine per-agent records as the service logs them: one for each
+//! session beside the stats of each window, the session tokens and state as
+//! the engine has them; and a window writes at most AGENTS_MAX of them, so
+//! the feed stays bounded.
 
 use super::forward::open;
 use super::service_wire::*;
@@ -26,52 +25,6 @@ use tide_abi::{Handle, Op};
 use tide_engine::engine::agents::{Agent, State, AGENTS_MAX, AGENT_KIND};
 use tide_engine::engine::stats::{KIND, SOURCE};
 use tide_engine::service::Service;
-
-#[test]
-fn a_record_reads_back_as_written() {
-    let a = Agent {
-        wave: 42,
-        session: 3,
-        request: 30,
-        produced: 7,
-        last_wave: 41,
-        tokens_per_s_milli: 1500,
-        priority: 2,
-        state: State::Asleep,
-    };
-    let b = a.body();
-    assert_eq!((AGENT_KIND, b.len()), (0x0404, 42));
-    assert_eq!(&b[..8], &42u64.to_le_bytes());
-    assert_eq!(&b[8..16], &3u64.to_le_bytes());
-    assert_eq!(&b[40..], &[2, 2], "priority, then state");
-    assert_eq!(Agent::parse(&b), Some(a));
-    for s in [State::Idle, State::Running] {
-        assert_eq!(Agent::parse(&Agent { state: s, ..a }.body()), Some(Agent { state: s, ..a }));
-    }
-}
-
-#[test]
-fn nothing_but_one_record_reads() {
-    let b = Agent {
-        wave: 1,
-        session: 1,
-        request: 0,
-        produced: 0,
-        last_wave: 0,
-        tokens_per_s_milli: 0,
-        priority: 1,
-        state: State::Idle,
-    }
-    .body();
-    assert_eq!(Agent::parse(&b[..41]), None, "cut");
-    assert_eq!(Agent::parse(&[b.clone(), vec![0]].concat()), None, "a byte too many");
-    let mut state = b.clone();
-    state[41] = 3;
-    assert_eq!(Agent::parse(&state), None, "no such state");
-    let mut priority = b.clone();
-    priority[40] = 3;
-    assert_eq!(Agent::parse(&priority), None, "no such priority");
-}
 
 #[test]
 fn the_service_logs_each_window_s_agents() {

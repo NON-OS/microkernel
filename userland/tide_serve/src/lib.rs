@@ -19,8 +19,11 @@
 
 pub mod args;
 pub mod ask;
+mod ask_finish;
 pub mod chat;
+pub mod chat_reply;
 pub mod http;
+pub mod listen;
 pub mod serve;
 #[cfg(test)]
 mod tests;

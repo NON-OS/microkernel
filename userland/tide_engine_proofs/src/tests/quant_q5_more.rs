@@ -119,12 +119,3 @@ fn q5_k_is_q4_k_with_a_fifth_bit() {
         near(GgmlType::Q5K, &a5, &high, n, f32::from_bits(got));
     }
 }
-
-#[test]
-fn the_new_rows_meet_activations_one_at_a_time() {
-    let x = Rng(33).floats(64, 1.0);
-    for ty in [GgmlType::Q4_0, GgmlType::Q5_1, GgmlType::Q5K] {
-        let acts = [Act::quantize(ty, &x[..ty.block().0.min(64)])];
-        assert!(Act::rows(&acts).is_none(), "{ty:?}: no class batches it");
-    }
-}

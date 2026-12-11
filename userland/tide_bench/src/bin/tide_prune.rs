@@ -24,39 +24,15 @@
 
 use core::cell::RefCell;
 use std::fs::File;
-use std::io::{BufWriter, Write};
-use std::os::unix::fs::FileExt;
 use std::path::Path;
+use tide_bench::pieces::write;
 use tide_bench::{header, prompts, run_prompts, Run, Streamed as Open, Threads};
 use tide_engine::engine::Streamed;
-use tide_engine::gguf::Piece;
 use tide_engine::tide::{Hooks, Profile, Tide};
 
 fn fail(why: String) -> ! {
     eprintln!("tide-prune: {why}");
     std::process::exit(1)
-}
-
-/// Writes `pieces` after `header`, copying from `src`.
-fn write(out: &Path, header: &[u8], pieces: &[Piece], src: &File) -> std::io::Result<()> {
-    let mut w = BufWriter::with_capacity(8 << 20, File::create(out)?);
-    w.write_all(header)?;
-    let mut buf = vec![0u8; 8 << 20];
-    for p in pieces {
-        match p {
-            Piece::Zeros(n) => w.write_all(&vec![0u8; *n as usize])?,
-            Piece::Copy { from, len } => {
-                let mut at = 0u64;
-                while at < *len {
-                    let n = (len - at).min(buf.len() as u64) as usize;
-                    src.read_exact_at(&mut buf[..n], from + at)?;
-                    w.write_all(&buf[..n])?;
-                    at += n as u64;
-                }
-            }
-        }
-    }
-    w.flush()
 }
 
 fn sealed(path: &Path, pool: &Threads, tests: &[Vec<u32>], want: u32) -> Run {

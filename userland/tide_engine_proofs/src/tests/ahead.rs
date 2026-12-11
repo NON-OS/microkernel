@@ -19,11 +19,10 @@
 //! tide still computes on this one; a failed read is the error of the tide; and
 //! dropping the side of the tide ends the reader.
 
+use super::ahead_host::{opened, Sleep};
 use super::forward::bits;
 use super::split::parts;
 use crate::tiny::model;
-use std::sync::atomic::AtomicU32;
-use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 use tide_engine::engine::{Held, Riding, Runner};
 use tide_engine::forward::Row;
@@ -31,45 +30,8 @@ use tide_engine::gguf::Gguf;
 use tide_engine::kernels::SCALAR;
 use tide_engine::kv::KvCache;
 use tide_engine::model::{Config, ModelRefs};
-use tide_engine::pool::{Park, Serial};
-use tide_engine::tide::{ahead, ExpertCache, Fitted, IoError, PartRead, Parts, Plan, Prefetch};
-
-#[derive(Default)]
-struct Sleep(Mutex<()>, Condvar);
-
-impl Park for Sleep {
-    fn wait(&self, word: &AtomicU32, expected: u32) {
-        let mut held = self.0.lock().unwrap();
-        while word.load(std::sync::atomic::Ordering::Acquire) == expected {
-            held = self.1.wait(held).unwrap();
-        }
-    }
-    fn wake_all(&self, _: &AtomicU32) {
-        let _held = self.0.lock().unwrap();
-        self.1.notify_all();
-    }
-}
-
-/// Parts in memory, each read sleeping `delay` and noting when it began.
-struct Files(Vec<Vec<u8>>, Duration, Arc<Mutex<Vec<Instant>>>);
-
-impl PartRead for Files {
-    fn read(&mut self, part: usize, offset: u64, out: &mut [u8]) -> Result<usize, IoError> {
-        self.2.lock().unwrap().push(Instant::now());
-        std::thread::sleep(self.1);
-        let f = self.0.get(part).ok_or(IoError::Device)?;
-        let from = (offset as usize).min(f.len());
-        let n = out.len().min(f.len() - from);
-        out[..n].copy_from_slice(&f[from..from + n]);
-        Ok(n)
-    }
-}
-
-fn opened(p: Vec<Vec<u8>>, delay: Duration) -> (Parts<Files>, Arc<Mutex<Vec<Instant>>>) {
-    let lens: Vec<u64> = p.iter().map(|b| b.len() as u64).collect();
-    let began = Arc::new(Mutex::new(Vec::new()));
-    (Parts::new(Files(p, delay, Arc::clone(&began)), &lens), began)
-}
+use tide_engine::pool::Serial;
+use tide_engine::tide::{ahead, ExpertCache, Fitted, IoError, Plan, Prefetch};
 
 fn run(r: &mut dyn Runner, cfg: &Config) -> Vec<u32> {
     let rows: Vec<Row> = (0..4).map(|pos| Row { slot: 0, pos }).collect();

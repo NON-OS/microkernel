@@ -15,8 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A mixture of experts written smaller: keeping every expert gives back
 //! the model, logit for logit; keeping some copies exactly their router
-//! rows and expert rows and gives a model that runs; a profile top
-//! experts are the most chosen; uneven or out-of-range keeps are refused.
+//! rows and expert rows and gives a model that runs.
 
 use super::forward::bits;
 use crate::tiny::{model, EXPERTS};
@@ -26,9 +25,8 @@ use tide_engine::kernels::SCALAR;
 use tide_engine::kv::KvCache;
 use tide_engine::model::{Config, Ffn, ModelRefs, Resident};
 use tide_engine::pool::Serial;
-use tide_engine::tide::Profile;
 
-fn pruned(full: &[u8], keep: &[Vec<usize>]) -> Result<Vec<u8>, GgufError> {
+pub(super) fn pruned(full: &[u8], keep: &[Vec<usize>]) -> Result<Vec<u8>, GgufError> {
     let g = Gguf::parse(full).unwrap();
     let key = g.arch_key(b"expert_count").unwrap();
     let r = g.without_experts(&key, EXPERTS as usize, keep)?;
@@ -109,19 +107,4 @@ fn some_experts_kept_are_their_bytes() {
         }
     }
     assert_eq!(last_logits(&small), last_logits(&small), "it runs, the same each time");
-}
-
-#[test]
-fn top_experts_and_refusals() {
-    let mut p = Profile::new(3, 4);
-    p.counts = vec![vec![5, 0, 9, 5], vec![0; 4], vec![1, 2, 2, 0]];
-    assert_eq!(p.top(2).keep, vec![vec![0, 2], vec![], vec![1, 2]]);
-    let full = model("qwen3moe", 11);
-    assert_eq!(pruned(&full, &[vec![0, 1], vec![2]]).err(), Some(GgufError::Malformed), "uneven");
-    assert_eq!(
-        pruned(&full, &[vec![0, 4], vec![1, 2]]).err(),
-        Some(GgufError::Malformed),
-        "out of range"
-    );
-    assert_eq!(pruned(&full, &[vec![], vec![]]).err(), Some(GgufError::Malformed), "nothing kept");
 }

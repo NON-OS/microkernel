@@ -26,12 +26,12 @@ use std::cell::RefCell;
 use std::path::Path;
 use std::time::Instant;
 use tide_abi::{KvBits, Priority};
-use tide_bench::beside::{agents, Stamps};
-use tide_bench::{asks, prompts, Loaded, Streamed as Open, Threads};
-use tide_engine::engine::{Engine, ModelId, Resident, Streamed};
+use tide_bench::beside::Stamps;
+use tide_bench::beside_rate::agents_rate;
+use tide_bench::{asks, prompts, Loaded, Threads};
+use tide_engine::engine::{Engine, ModelId, Resident};
 use tide_engine::forward::Ctx;
 use tide_engine::model::Resident as Whole;
-use tide_engine::tide::{Hooks, Tide};
 
 fn fail(why: String) -> ! {
     eprintln!("tide-chat: {why}");
@@ -98,38 +98,9 @@ fn main() {
     let streamed = args.get(6).map(String::as_str) == Some("streamed");
     let rate = |with_chat: bool| -> f64 {
         let between: Option<&dyn Fn()> = if with_chat { Some(&lane) } else { None };
-        let mut e = if streamed {
-            None
-        } else {
-            Some(Loaded::open(Path::new(&args[1])).unwrap_or_else(|e| fail(e)))
-        };
-        match e.as_mut() {
-            Some(m) => {
-                let store = Whole { file: &m.file };
-                let cx = Ctx { pool: &pool, kernels: k, store: &store, cfg: &m.cfg, refs: &m.refs };
-                agents(
-                    &mut Resident { cx, between, head: None },
-                    &mut Engine::new(m.cfg, id),
-                    n,
-                    want,
-                )
-                .unwrap_or_else(|e| fail(e))
-            }
-            None => {
-                let (cfg, refs, plan, mut io) =
-                    Open::open(Path::new(&args[1])).unwrap_or_else(|e| fail(e));
-                let tide = Tide {
-                    pool: &pool,
-                    kernels: k,
-                    cfg: &cfg,
-                    refs: &refs,
-                    plan: &plan,
-                    hooks: Hooks { between, ..Hooks::default() },
-                };
-                agents(&mut Streamed { tide, io: &mut io }, &mut Engine::new(cfg, id), n, want)
-                    .unwrap_or_else(|e| fail(e))
-            }
-        }
+        let agents_model = Path::new(&args[1]);
+        agents_rate(agents_model, streamed, &pool, k, id, between, n, want)
+            .unwrap_or_else(|e| fail(e))
     };
     println!("agents alone: {:.2} tok/s", rate(false));
     open_chat();

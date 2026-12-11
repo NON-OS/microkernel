@@ -18,6 +18,7 @@
 //! the next is read. Memory holds two units, the rows and their caches.
 
 mod ahead;
+mod ahead_reader;
 mod ahead_shared;
 mod buf;
 mod buf_pick;
@@ -39,7 +40,7 @@ mod recent_keep;
 mod wave;
 
 pub use ahead::{ahead, Ahead};
-pub use ahead_shared::Reader;
+pub use ahead_reader::Reader;
 pub use buf::{SpanBuf, Spans};
 pub use cache::{ExpertCache, ReadOrKept};
 pub use fitted::{Fitted, Profile};

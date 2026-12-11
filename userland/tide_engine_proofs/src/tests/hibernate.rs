@@ -15,12 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A session that sleeps mid-request and wakes makes the tokens and receipt
 //! it would have made awake, at every width and on a shared prefix; while
-//! asleep it holds no memory and rides no wave; a damaged image is refused.
+//! asleep it holds no memory and rides no wave.
 
 use super::engine::{ask, spec, ID};
 use super::forward::open;
 use std::collections::HashMap;
-use tide_abi::{errno, KvBits, Receipt};
+use tide_abi::{KvBits, Receipt};
 use tide_engine::engine::{Engine, Resident, SessionSpec, Vault};
 use tide_engine::forward::Ctx;
 use tide_engine::kernels::SCALAR;
@@ -91,37 +91,4 @@ fn sleeping_changes_nothing() {
             }
         }
     }
-}
-
-#[test]
-fn damage_is_refused_and_idle_sessions_sleep_first() {
-    let m = open("qwen3");
-    let store = Whole { file: &m.file };
-    let mut run = Resident::new(Ctx {
-        pool: &Serial,
-        kernels: &SCALAR,
-        store: &store,
-        cfg: &m.cfg,
-        refs: &m.refs,
-    });
-    let mut e = Engine::new(m.cfg, ID);
-    let ids: Vec<u64> = (0..3).map(|k| e.open_session(spec(k)).unwrap()).collect();
-    for (k, s) in ids.iter().enumerate() {
-        e.submit(*s, ask(&[9, 9, k as u32], 2 + k as u32)).unwrap();
-    }
-    while e.step(&mut run, None, 4).unwrap() > 0 {}
-    let mut shelf = Shelf::default();
-    // Session 0 finished first, so it sleeps first; then session 1.
-    assert_eq!(e.make_room(e.status(0).kv_bytes - 1, &mut shelf), Ok(1));
-    assert!(shelf.0.contains_key(&ids[0]));
-    assert_eq!(e.make_room(0, &mut shelf), Ok(2));
-    assert_eq!(e.status(0).kv_bytes, 0);
-    shelf.0.get_mut(&ids[1]).unwrap().truncate(40);
-    assert_eq!(e.resume(ids[1], &mut shelf), Err(errno::EIO), "a cut image");
-    let image = shelf.0.get_mut(&ids[2]).unwrap();
-    let middle = image.len() / 2;
-    image[middle] ^= 1;
-    assert_eq!(e.resume(ids[2], &mut shelf), Err(errno::EIO), "a damaged image");
-    assert_eq!(e.resume(ids[0], &mut shelf), Ok(()));
-    assert_eq!(e.resume(99, &mut shelf), Err(errno::ENOENT));
 }

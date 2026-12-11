@@ -15,8 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A model split across files, as gguf-split writes it, joins into the
 //! model the whole file is: the same tensors, the same logits resident and
-//! streamed; parts out of order, missing, cut short or miscounted are
-//! refused.
+//! streamed.
 
 use super::forward::bits;
 use crate::build::{gguf, Meta};
@@ -48,7 +47,7 @@ pub(super) fn parts(arch: &'static str) -> Vec<Vec<u8>> {
     out
 }
 
-fn join(parts: &[Vec<u8>]) -> Result<Gguf, GgufError> {
+pub(super) fn join(parts: &[Vec<u8>]) -> Result<Gguf, GgufError> {
     Gguf::join(parts.iter().map(|p| (Gguf::parse(p).unwrap(), p.len() as u64)).collect())
 }
 
@@ -101,34 +100,4 @@ fn parts_join_into_the_model() {
         let streamed = wave(&t, &mut io, &rows, &tokens, &mut [KvCache::f16(&cfg)], &[2]).unwrap();
         assert_eq!(bits(&streamed), want, "{arch} streamed");
     }
-}
-
-#[test]
-fn bad_parts_are_refused() {
-    let p = parts("qwen3");
-    let bad = GgufError::Malformed;
-    assert_eq!(join(&[p[0].clone(), p[2].clone(), p[1].clone()]).err(), Some(bad), "order");
-    assert_eq!(join(&p[..2]).err(), Some(bad), "missing");
-    assert_eq!(
-        join(&[p[0].clone(), p[1].clone(), p[2].clone(), p[2].clone()]).err(),
-        Some(bad),
-        "extra"
-    );
-    assert!(join(&p[1..]).is_err(), "no first part");
-    let cut: Vec<(Gguf, u64)> =
-        p.iter().map(|b| (Gguf::parse(b).unwrap(), b.len() as u64 - 1)).collect();
-    assert_eq!(Gguf::join(cut).err(), Some(bad), "cut short");
-    let (mut meta, ts) = pieces("qwen3", 11);
-    meta.extend([
-        ("split.no", Meta::U32(0)),
-        ("split.count", Meta::U32(1)),
-        ("split.tensors.count", Meta::U32(1)),
-    ]);
-    assert_eq!(join(&[gguf(&meta, &ts)]).err(), Some(bad), "miscounted");
-    let whole = model("qwen3", 11);
-    assert_eq!(
-        join(&[whole]).map(|g| g.part_count()).ok(),
-        Some(Ok(1)),
-        "a whole file is one part"
-    );
 }

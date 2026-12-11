@@ -20,9 +20,9 @@
 //! together. A thread reads the request of each connection and hands the engine
 //! the chat requests; the engine answers each when its tokens are done.
 
-use std::net::{TcpListener, TcpStream};
+use std::net::TcpListener;
 use std::path::Path;
-use std::sync::mpsc::{channel, Sender};
+use std::sync::mpsc::channel;
 use tide_bench::{best, header, parts, records, Loaded, Streamed as Open, Threads};
 use tide_engine::engine::{Engine, ModelId, Resident, Runner, Streamed};
 use tide_engine::forward::Ctx;
@@ -30,8 +30,8 @@ use tide_engine::model::Resident as Whole;
 use tide_engine::tide::{Hooks, Tide};
 use tide_serve::args::{parse, Args};
 use tide_serve::ask::Model;
-use tide_serve::serve::{self, Job};
-use tide_serve::{chat, http};
+use tide_serve::listen::read_requests;
+use tide_serve::serve;
 use tide_text::{Template, Tokenizer};
 
 fn fail(why: String) -> ! {
@@ -54,37 +54,6 @@ fn too_large(model: &Path) -> bool {
         None => {
             eprintln!("tide-serve: /proc/meminfo gave no MemTotal; the model rides the tide");
             true
-        }
-    }
-}
-
-/// The reading thread: the request of each connection read and parsed; health
-/// and refusals answered here, chat requests handed to the engine.
-fn read_requests(listener: TcpListener, jobs: Sender<Job<TcpStream>>) {
-    for stream in listener.incoming() {
-        let stream = match stream {
-            Ok(s) => s,
-            Err(e) => {
-                eprintln!("tide-serve: a connection failed before its request: {e}");
-                continue;
-            }
-        };
-        let (status, body) = match http::read(&stream) {
-            Err(why) => (400, chat::error(&why)),
-            Ok(r) => match (r.method.as_str(), r.path.as_str()) {
-                ("GET", "/health") => (200, br#"{"status":"ok"}"#.to_vec()),
-                ("POST", "/v1/chat/completions") => match chat::parse(&r.body) {
-                    Err(why) => (400, chat::error(&why)),
-                    Ok(ask) => match jobs.send(Job { ask, out: stream }) {
-                        Ok(()) => continue,
-                        Err(_) => return,
-                    },
-                },
-                _ => (404, chat::error("no such endpoint")),
-            },
-        };
-        if let Err(e) = http::write(&stream, status, &body) {
-            eprintln!("tide-serve: an answer could not be sent: {e}");
         }
     }
 }

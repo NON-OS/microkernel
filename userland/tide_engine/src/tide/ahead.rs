@@ -19,7 +19,8 @@
 //! this one computes. Waiting, on either side, polls a while and then
 //! sleeps as the host `Park` says.
 
-use super::ahead_shared::{Reader, Shared, Slot, FAILED, NO_MEMORY, WANTED};
+use super::ahead_reader::Reader;
+use super::ahead_shared::{Shared, Slot, FAILED, NO_MEMORY, WANTED};
 use super::{IoError, PartRead, Parts, Prefetch, SpanBuf};
 use crate::pool::{settle, Park};
 use alloc::collections::VecDeque;
@@ -41,13 +42,6 @@ pub fn ahead<R: PartRead, P: Park>(parts: Parts<R>, park: P) -> (Ahead<P>, Reade
     let shared = Arc::new(Shared::new(park));
     let reader = Reader { shared: Arc::clone(&shared), parts };
     (Ahead { shared, pending: VecDeque::new(), free: Vec::new() }, reader)
-}
-
-impl<R: PartRead, P: Park> Reader<R, P> {
-    /// The parts back, for a host that could not start the thread of the reader.
-    pub fn into_parts(self) -> Parts<R> {
-        self.parts
-    }
 }
 
 impl<P: Park> Ahead<P> {

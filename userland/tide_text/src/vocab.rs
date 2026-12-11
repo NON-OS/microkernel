@@ -92,17 +92,7 @@ impl Vocab {
                 return Err(TextError::Malformed);
             }
         }
-        let mut merges = BTreeMap::new();
-        for (rank, m) in
-            g.strings(b"tokenizer.ggml.merges").map_err(|_| TextError::Malformed)?.enumerate()
-        {
-            let m = core::str::from_utf8(m).map_err(|_| TextError::Malformed)?;
-            let (a, b) = m.split_once(' ').ok_or(TextError::Malformed)?;
-            let joined = [a, b].concat();
-            if let (Some(l), Some(r), Some(j)) = (ids.get(a), ids.get(b), ids.get(&joined)) {
-                merges.entry((*l, *r)).or_insert((rank as u32, *j));
-            }
-        }
+        let merges = crate::vocab_merges::read(g, &ids)?;
         let id = |key: &[u8]| g.u32(key).ok().filter(|i| (*i as usize) < texts.len());
         let bos = id(b"tokenizer.ggml.bos_token_id");
         let add_bos = match g.bool(b"tokenizer.ggml.add_bos_token") {

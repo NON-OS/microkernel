@@ -21,15 +21,12 @@
 use super::layout_check::{check_bytes, encoded, V::*};
 use super::samples::receipt;
 use crate::spec::text;
-use tide_abi::{
-    token_digest, Body, Reader, Receipt, RecordHead, ReplayCall, ReplayVerdict, WireError,
-    RECORD_DOMAIN,
-};
+use tide_abi::{token_digest, Body, Reader, Receipt, RecordHead, WireError, RECORD_DOMAIN};
 
 const CONTEXT: [u32; 7] = [7, 8, 9, 10, 11, 12, 13];
 const OUTPUT: [u32; 6] = [1, 2, 3, 4, 5, 6];
 
-fn head() -> RecordHead {
+pub fn head() -> RecordHead {
     let receipt = Receipt {
         start_position: 2,
         n_input: 5,
@@ -101,40 +98,4 @@ fn streams_the_record_names() {
     assert!(!h.holds(&OUTPUT, &CONTEXT));
     let wrong_prompt = RecordHead { prompt_sha256: [0; 32], ..h };
     assert!(!wrong_prompt.holds(&CONTEXT, &OUTPUT));
-}
-
-#[test]
-fn the_jury_call_and_its_verdict() {
-    let call = ReplayCall { model: 3, head: head() };
-    let bytes = encoded(&call);
-    check_bytes(
-        "replay_v1",
-        &bytes,
-        &[("model", N(3)), ("record", Bytes(head().bytes().to_vec()))],
-    );
-    assert_eq!(ReplayCall::get(&mut Reader::new(&bytes)), Ok(call));
-    assert_eq!(call.tails(), [7, 6]);
-    let mut zero = bytes.clone();
-    zero[..8].fill(0);
-    assert_eq!(ReplayCall::get(&mut Reader::new(&zero)).err(), Some(WireError::BadValue));
-    for (matched, first, tokens) in [(true, 6, 6), (false, 2, 6), (false, 0, 6)] {
-        let v = ReplayVerdict { matched, first_diverging: first, tokens };
-        let b = encoded(&v);
-        let fields = [
-            ("matched", N(matched as u64)),
-            ("first_diverging", N(first as u64)),
-            ("tokens", N(tokens as u64)),
-            ("reserved", N(0)),
-        ];
-        check_bytes("replay_verdict_v1", &b, &fields);
-        assert_eq!(ReplayVerdict::get(&mut Reader::new(&b)), Ok(v));
-    }
-    for words in [[1u32, 2, 6, 0], [0, 6, 6, 0], [0, 7, 6, 0], [2, 6, 6, 0], [1, 6, 6, 1]] {
-        let b: Vec<u8> = words.iter().flat_map(|w| w.to_le_bytes()).collect();
-        assert_eq!(
-            ReplayVerdict::get(&mut Reader::new(&b)).err(),
-            Some(WireError::BadValue),
-            "{words:?}"
-        );
-    }
 }

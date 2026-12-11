@@ -20,5 +20,6 @@ mod layout_check;
 mod layout_more;
 mod receipts;
 mod records;
+mod records_replay;
 mod refusals;
 mod samples;

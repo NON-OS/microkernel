@@ -23,9 +23,9 @@
 
 use crate::gate_call::{body, call};
 use crate::gate_steps::{status, steps};
+use crate::gate_timed_spec::spec;
 use crate::host::TideHost;
-use core::sync::atomic::{AtomicU64, Ordering};
-use tide_abi::{Handle, KvBits, Mode, Op, OpenSession, Priority, PutSource, Receipt, Submit};
+use tide_abi::{Handle, Op, Priority, PutSource, Receipt, Submit};
 use tide_engine::service::{Host, Service};
 
 /// What one timed session measured: milliseconds to the first token; the
@@ -55,9 +55,6 @@ pub struct Ask<'a> {
     pub seed: Option<u64>,
 }
 
-/// The seeds given out so far.
-static SEEDS: AtomicU64 = AtomicU64::new(1);
-
 /// The session on `model`, at `priority`, with `draft` proposing `draft_k`
 /// tokens a wave (0 and 0 for none), asked `ask`. The session is closed
 /// whatever the run did, so later counts of sessions alive do not carry it.
@@ -69,16 +66,7 @@ pub fn timed_ask(
     draft: (u32, u32),
     ask: &Ask,
 ) -> Result<Timed, (&'static str, i32)> {
-    let spec = OpenSession {
-        model,
-        draft: draft.0,
-        priority,
-        mode: Mode::Deterministic,
-        seed: ask.seed.unwrap_or_else(|| SEEDS.fetch_add(1, Ordering::Relaxed) << 32),
-        kv_bits: KvBits::Q8,
-        draft_k: draft.1,
-        prefix: [0; 32],
-    };
+    let spec = spec(model, priority, draft, ask.seed);
     let sess: Handle = call(s, host, Op::OpenSession, &spec, &[])
         .and_then(|b| body(&b))
         .map_err(|e| ("session", e))?;

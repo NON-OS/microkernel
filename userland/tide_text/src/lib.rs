@@ -27,10 +27,12 @@ mod bytes;
 pub mod chat;
 pub mod pre;
 mod pre_ds;
+mod pre_ds_classes;
 mod special;
 mod tokenizer;
 mod unicode;
 mod vocab;
+mod vocab_merges;
 
 pub use chat::{Message, Template};
 pub use tokenizer::Tokenizer;

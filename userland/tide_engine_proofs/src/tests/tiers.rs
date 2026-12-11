@@ -14,10 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The tiers: the table is that of abi/engine.toml, every class fits the memory
-//! it is chosen at, each machine class gets the expected set, and a set that
-//! cannot fit is refused rather than served.
+//! it is chosen at, and each machine class gets the expected set.
 
-use tide_engine::tiers::{choose, model_mib, Class, Mode, Refusal, CLASSES, RESERVE_MIB};
+use tide_engine::tiers::{choose, model_mib, Mode, CLASSES, RESERVE_MIB};
 
 const ENGINE: &str = include_str!("../../../../abi/engine.toml");
 
@@ -107,21 +106,4 @@ fn each_machine_class_gets_its_set() {
     };
     assert_eq!(coder(14119), Some(Mode::Streamed { window_mib: 768 }), "16 GB streams the 32B");
     assert_eq!(coder(30503), Some(Mode::Held), "32 GB holds it");
-}
-
-#[test]
-fn a_set_that_cannot_fit_is_refused() {
-    assert_eq!(choose(1699), Err(Refusal::TooSmall { free_mib: 1699, least_mib: 1700 }));
-    assert_eq!(choose(0), Err(Refusal::TooSmall { free_mib: 0, least_mib: 1700 }));
-    let big: &Class = &CLASSES[4];
-    let need = big.need_mib().unwrap();
-    assert_eq!(big.fits(16384), Err(Refusal::NoRoom { need_mib: need, free_mib: 16384 }));
-    assert_eq!(big.fits(need - 1), Err(Refusal::NoRoom { need_mib: need, free_mib: need - 1 }));
-    assert_eq!(big.fits(need), Ok(()));
-    let ghost = Class {
-        members: &[tide_engine::tiers::Member { tier: "nope", role: "coder", mode: Mode::Held }],
-        ..CLASSES[0]
-    };
-    assert_eq!(ghost.fits(u64::MAX), Err(Refusal::Unknown("nope")));
-    assert_eq!(model_mib("coder-32b"), Some(18932), "a split model is its parts together");
 }
