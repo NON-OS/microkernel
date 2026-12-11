@@ -43,7 +43,7 @@ deployed to, or sent on, any network.
 
 | Gate | State | Where |
 |---|---|---|
-| Payment capsules into the image: a paid install end to end on a mainnet fork | EXISTS end to end on the devnet fork: `tools/paid_install.sh` registers a machine from a kernel-bound quote, lists an app and buys it with real transactions. The receipt of the chain proves it through `nonos_nox_receipt::verify_purchase`, and settle answers the same proof to app.store and the installer as op 13 PURCHASED. The calldata of the meter opens and settles a channel there. Development images carry the meter and settle; a release image needs the seal of the owner (`tools/nix/config.nix`), listed for the ceremony of the owner. EXISTS in the OS, tested on the host: a catalogue entry sold under the Work mode (INSTALL-GATE). The store hands it to the wallet, the wallet Buy runs the meter BUY (op 22), the meter keeps the order and answers OWNED (op 23), and the market install gate reads the listing and that order from the chain (views 80 and 82) before init installs. The gate readers and verdict are also tested against the listingOf of the devnet and orderOf answers after that paid install (`tools/work_reads.sh`, `market_proofs` `abi_v3/work_devnet.rs`). Not walked on an image yet: that needs a network whose shipped deployment table names the work contracts, and the devnet table is compiled only into cargo tests. It waits on the owner deployment. License and broker (NXL1) are not on this path: vouchers and Work replace them, and retiring them is the maintainers' call. | `tools/paid_install.sh`, `nonos_nox_receipt` `tests/purchase.rs`, `settle_proto` `tests/purchased.rs`, `ForkMeter`; `market_proofs` `abi_v3/work_gate.rs`, `work/tests/gate.rs`, `store_suite/work_sale.rs`, `abi_v3/work_devnet.rs`, `tools/work_reads.sh`; `wallet_proofs` `order_tests/read_work.rs` |
+| Payment capsules into the image: a paid install end to end on a mainnet fork | EXISTS end to end on the devnet fork: `tools/paid_install.sh` registers a machine from a kernel-bound quote, lists an app and buys it with real transactions. The receipt of the chain proves it through `nonos_nox_receipt::verify_purchase`, and settle answers the same proof to app.store and the installer as op 13 PURCHASED. The calldata of the meter opens and settles a channel there. Development images carry the meter and settle; a release image needs the release seal (`tools/nix/config.nix`), listed for the ceremony of the owner. EXISTS in the OS, tested on the host: a catalogue entry sold under the Work mode (INSTALL-GATE). The store hands it to the wallet, the Buy of the wallet runs the meter BUY (op 22), the meter keeps the order and answers OWNED (op 23), and the market install gate reads the listing and that order from the chain (views 80 and 82) before init installs. The gate readers and verdict are also tested against the listingOf of the devnet and orderOf answers after that paid install (`tools/work_reads.sh`, `market_proofs` `abi_v3/work_devnet.rs`). Not walked on an image yet: that needs a network whose shipped deployment table names the work contracts, and the devnet table is compiled only into cargo tests. It waits on the deployment. License and broker (NXL1) are not on this path: vouchers and Work replace them, and retiring them is the maintainers' call. | `tools/paid_install.sh`, `nonos_nox_receipt` `tests/purchase.rs`, `settle_proto` `tests/purchased.rs`, `ForkMeter`; `market_proofs` `abi_v3/work_gate.rs`, `work/tests/gate.rs`, `store_suite/work_sale.rs`, `abi_v3/work_devnet.rs`, `tools/work_reads.sh`; `wallet_proofs` `order_tests/read_work.rs` |
 | Publisher flow: key in keyring, payout wallet, a creator publishes and is paid | EXISTS for listing: the publish screen takes a bonded machine, reads it back (view 81), signs the LISTING Statement through keyring entry 4, and sends `list` (kind 21). EXISTS for registration on chain and in the call of the wallet set: `registerBound` accepts the quote a NØNOS kernel signs (BLAKE3 binding recomputed on chain), and the wallet Register call encodes, reviews and confirms it. EXISTS for the pieces around the quote: the HEAD of settle (op 14) gives the refBlock and its hash, `Registration::quote_nonce` folds them, and `nonos_nox_work::Quoted` turns the quote of a NONOSATT v5 document, signature, AK point and posture into the arguments of registerBound. TO BUILD: the screen step itself. It needs the document from a capsule holding AttestRead, and capsule_about already holds it for the Verify screen. Whether the wallet gains AttestRead or asks a dedicated capsule is a capability decision for the lead. It also needs the registrar enrolment proof, imported as a file. | `BondBound`, `Blake3`, `WorkParity`; `wallet_proofs` `intent_tests/work.rs`, `publisher_tests/work.rs`, `publisher_tests/market.rs`; `nonos_nox_work` `tests/quoted.rs`; `settle_proto` `tests/head.rs` |
 | Price models free, paid, per use, escrowed, each end to end | EXISTS on the fork | `ForkToken.test_theTokenRefusesZeroAndAFreeSaleSendsNone`, `ForkFlows` |
 | Installs weighted by bond or real use; a device farm earns nothing it did not stake | EXISTS: free installs carry no weight, and a wash purchase recovers at most a fifth of its fee | `WorkPools.test_washBuyingRecoversAtMostAFifthOfTheFee`; ECONOMICS |
@@ -56,14 +56,14 @@ deployed to, or sent on, any network.
 |---|---|---|
 | Legal-question register | EXISTS: 18 questions, all OPEN | LEGAL-QUESTIONS |
 | Specs before code | EXISTS | SPEC, INVARIANTS, THREAT-MODEL, TPM-QUOTE, RELEASES, ECONOMICS, GOVERNANCE, AUDIT-SCOPE, JURY-EVIDENCE |
-| Tests on a mainnet fork with real NOX | EXISTS: 239 unit, fuzz and invariant (16 invariants), symbolic (5) and SMT (1), fork (26), (INVARIANTS.md, Evidence) | `tools/check.sh` |
-| Two audits and a bug bounty | owner action; the scope is prepared | AUDIT-SCOPE |
+| Tests on a mainnet fork with real NOX | EXISTS: 239 unit, fuzz and invariant (16 invariants), symbolic (5) and SMT (1), fork (26), at 70976172a (INVARIANTS.md, Evidence) | `tools/check.sh` |
+| Two audits and a bug bounty | deployer action; the scope is prepared | AUDIT-SCOPE |
 | Guarded launch: timelock caps, a pause guardian that cannot move funds, immutable core | EXISTS | `WorkPools`, `BondGuard`; GOVERNANCE |
 | P256VERIFY on mainnet; TPM vendor ECC attestation keys | P256 confirmed; vendors TO BUILD | TPM-QUOTE |
 
-## For the owner
+## For the deployer
 
-These steps need the owner and are prepared, not done:
+These steps need the deployer and are prepared, not done:
 - **Sealing.** Seal the payment capsule (meter) into a release profile;
   today `tools/nix/config.nix` allows it only in development images.
 - **Deployment.** Deploy the five contracts with `script/Deploy.s.sol`
@@ -76,6 +76,6 @@ These steps need the owner and are prepared, not done:
   LEGAL-QUESTIONS, each entry open until a named lawyer answers for a named
   jurisdiction. Two audits: AUDIT-SCOPE, the brief, the questions and the
   size of the code each auditor quotes against. Bug bounty: AUDIT-SCOPE
-  brief, the owner setting amounts and venue. Guarded launch: GOVERNANCE
+  brief, the deployer setting amounts and venue. Guarded launch: GOVERNANCE
   stages and caps, deployed by DEPLOY. Nothing in E5 is a code task; each
-  part is the owner to commission.
+  part is the deployer to commission.

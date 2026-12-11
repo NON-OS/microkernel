@@ -109,7 +109,7 @@ and chain id there before any image can use it.
 
 `NOX_FORK_RPC=<mainnet archive rpc> tools/rehearse_deploy.sh` runs steps 1
 to 3 on a local anvil fork kept at chain id 1, from an impersonated
-throwaway address, with the live NOX and Safe. On plus
+throwaway address, with the live NOX and Safe. On commit 32e0db198 plus
 this script, on x86_64 (Intel Xeon @ 2.10GHz) with forge 1.7.1, it
 deployed the timelock and the five contracts, passed every check, and left
 the sender at nonce 6. The same `deploy()` is tested both ways:

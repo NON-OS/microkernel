@@ -76,7 +76,7 @@ handler that warps time.
 
 ## Evidence
 
-Measured (main merged), in an x86_64
+Measured (main merged at 6bce09fcf), in an x86_64
 container (Intel Xeon @ 2.10GHz), with forge 1.7.1, halmos 0.3.3 and z3
 4.12.6. `tools/check.sh` ran the static checks (`named_tests.py`,
 `pull_only.py`, `errors_tested.py`, `events_tested.py`, `kinds_parity.py`,

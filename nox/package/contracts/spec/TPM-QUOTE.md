@@ -40,7 +40,7 @@ quote, with the registry root and DMA posture the attest document
 reports. They recompute the fold on chain:
 - BLAKE3 is in `src/lib/Blake3.sol`, one chunk. It measured 153,183 gas
   for the 94 bytes (`forge test --match-test test_gasForTheBinding -vv`,
-  forge 1.7.1, an x86_64 container);
+  forge 1.7.1, commit 0e9d04e30, an x86_64 container);
 - the result must equal `extraData`.
 
 The posture is emitted in `PostureAttested` for buyers and juries to read.

@@ -47,7 +47,7 @@ the tests of the crate run in its `pack` feature lane
 
 | Measure | Value | Source |
 |---|---|---|
-| Rust toolchain packed | 3545 entries, 1,893,494,604 data bytes, 28,893 chunks | nightly-2026-01-16 sysroot, a 4-vCPU x86_64 build container |
+| Rust toolchain packed | 3545 entries, 1,893,494,604 data bytes, 28,893 chunks | nightly-2026-01-16 sysroot, e73b99fe0e, a 4-vCPU x86_64 build container |
 | Image size | 1,894,907,724 bytes: 1.4 MB of table and digests over the data | same run |
 | Pack time | 63 s, about 30 MB/s | same run; the portable code of BLAKE3, as the kernel builds it |
 | Group list held for a 42 GB model | 10 KiB | 32 bytes for every 128 MiB |

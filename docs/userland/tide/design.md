@@ -88,7 +88,7 @@ On x86-64 the K-quant row kernels ask for every cache line of the block
 twelve blocks ahead (`kernels::x86::ahead`). One thread does not keep
 enough loads in flight to read at the rate of the memory on its own; without
 the prefetch, Q4_K decoding spent 18% of its kernel time waiting on a
-the last load of block (perf on the bench host).
+the last load of block (perf on the bench host, commit c87fbea2c).
 
 The AMX kernels issue four tile products, each into its own sum tile,
 before storing any (`kernels::x86_amx_four`), so the unit does not wait on

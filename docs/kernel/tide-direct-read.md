@@ -4,7 +4,7 @@ Status: part of the Tide engine, landing stage by stage with its tests. Built: t
 bounds rule, the lend rule and the lend (a write-only surface import kind),
 the read of the NVMe driver at a lent IOVA, the client of the kernel for it, and the
 call `MkDataImportRead` (`MDIR`), and the direct reader of engine.tide with its
-block digests. Booted under QEMU (source a later change, TCG, 4 vCPU, 4096M,
+block digests. Booted under QEMU (source ee75c6810, TCG, 4 vCPU, 4096M,
 the data disk on NVMe with `--lane data=nvme --lane iommu=intel`, the
 IOMMU enforcing): the kernel granted the lend, the drive wrote all of
 the 5,027,783,488 bytes of Qwen3-8B through the read surface, engine.tide

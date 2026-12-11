@@ -32,7 +32,7 @@ import tempfile
 
 RECORD = "nonos-data/trust/policy/boot_root.approval"
 # The selftest make lanes: boots.py attest lane, and the linux lane,
-# which lives in linux_lane.py.
+# which lives in linux_lane.py since 21f0dd5d1c.
 SETTERS = {"tools/nonos_selftest/boots.py", "tools/nonos_selftest/linux_lane.py", "mk/00-config.mk"}
 READERS = {"nonos-ci/boot_root_test_image_check.py", "tools/nonos_selftest/test_plan.py"}
 

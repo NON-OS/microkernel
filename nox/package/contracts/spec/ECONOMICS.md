@@ -135,7 +135,7 @@ per row, seed 1.
 | 0.50 | 6 | 0.4101 | 0.0265 |
 | 0.50 | 20 | 0.4807 | 0.1904 |
 
-Run on the commit that adds this page and the script (parent a later change),
+Run on the commit that adds this page and the script (parent 13c367150),
 on x86_64 (Intel Xeon @ 2.10GHz) with Python 3: `python3
 tools/capture_sim.py`, which prints every row for k = 3, 6 and 20 and
 gives the same numbers on every run.

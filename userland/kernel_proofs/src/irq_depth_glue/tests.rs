@@ -36,7 +36,7 @@ fn the_page_fault_guard_drops_before_the_user_kill() {
 
 /// The guard lives in a block that closes before `tick_call`, the tick
 /// work that can switch away: on_timer_fire, the one entry for a timer
-/// interrupt, which re-arms the one-shot timer, then runs
+/// interrupt since 176a78dc2, which re-arms the one-shot timer, then runs
 /// the tick or the sleepers' sweep, either of which can switch.
 fn scoped_before_the_tick(src: &str, tick_call: &str) {
     let take = at(src, "set_interrupt_context();");

@@ -66,10 +66,10 @@ Decode, three runs each, class `best` (AMX):
 | 1 | 6.2 to 6.9 | 6.57 |
 | 4 | 16.0 to 17.5 | 19.10 |
 
-On the `avx2` class, Tide decodes 5.0 to 5.7 tok/s on
+On the `avx2` class at commit f3593776a, Tide decodes 5.0 to 5.7 tok/s on
 one thread and 14.5 to 15.4 on four.
 
-Prefill of 128 tokens, four threads: Tide about
+Prefill of 128 tokens at commit 63fb01428, four threads: Tide about
 100 tok/s, llama.cpp 247. On this host prefill is bound by the per-row
 scaling around the AMX tile products and by attention, not by the tile
 unit: from their count at the unit rate of 512 byte products a cycle,

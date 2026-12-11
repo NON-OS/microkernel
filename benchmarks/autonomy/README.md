@@ -1,7 +1,7 @@
 # The autonomy benchmark
 
 Fifty offline projects, from a one-function utility to a server with its client, each a
-prompt and the sealed tests its owner approved. The agents build each one with no human help;
+prompt and the sealed tests its approver signed. The agents build each one with no human help;
 the **autonomy rate** is the share that ship with every sealed test green.
 
 | Tier | Projects | What it asks for |
@@ -37,14 +37,14 @@ testing (Q4_K_M, Q8_0 for Qwen3), through the server of llama.cpp.
   only in the models. The test of No tester ever ran (the forge kept only a file named as it
   expected), a review cut off before its verdict counted as a rejection, the planner copy of its
   worked example was refused three times over, and coders wrote bash into POSIX `sh` scripts.
-- **bench3**, with those fixed, stopped at 1 of 7 autonomous: with testers'
+- **bench3**, at commit d3efd5690 with those fixed, stopped at 1 of 7 autonomous: with testers'
   tests now running, Qwen3 1.7B wrote tests that correct code fails (01-roman-numerals: the change
   passed its sealed test, the failed of the tester, and the correct change of the coder was rewound
   until the loop guard ended the task). The sealed tests are the only binding gate
   (`abi/task_graph.md` section 5); the failing test of a tester is now evidence for the reviewer, shown
   to the coder only when the reviewer rejects.
 
-- **bench4**, with testers' tests as evidence, stopped at 1 of 3: 02-slugify
+- **bench4**, at commit cf7ff17aa with testers' tests as evidence, stopped at 1 of 3: 02-slugify
   ran out of wall time while a full Lean build loaded the machine beside it (its tester call
   took 1,614 s), a run that measures nothing; and in 03-caesar-cipher the answer of the tester ran
   out mid-file, the forge ran the broken file and handed its collection error to the reviewer
@@ -52,17 +52,17 @@ testing (Q4_K_M, Q8_0 for Qwen3), through the server of llama.cpp.
   is now dropped, and testers are asked for at most six short tests. Nothing else runs on the
   machine during a benchmark.
 
-- **bench5**, stopped at 1 of 2: in 02-slugify the test of the tester called the
+- **bench5**, at b243d088b7, stopped at 1 of 2: in 02-slugify the test of the tester called the
   function without importing it, and the reviewer took the NameError as evidence against a
   correct change. A tester test that never reaches the code, when the sealed tests already
   did, is now dropped as the mistake of the tester.
 
-- **bench6**, stopped at 3 of 5: in 05-fizzbuzz the file of the tester held no test
+- **bench6**, at ed7e454384, stopped at 3 of 5: in 05-fizzbuzz the file of the tester held no test
   at all, pytest reported "no tests ran" as a failure, and the reviewer rejected a correct change
   while saying it was correct. The file of a tester with no test is now dropped with the others that
   never reach the code. (04-run-length was a model miss, as in bench2.)
 
-- **bench7**, stopped after a minute: rather than meet the tester mistakes
+- **bench7**, at d3b9ac4a34, stopped after a minute: rather than meet the tester mistakes
   one at a time, a failing Python or JavaScript tester test is now evidence only when it is an
   assertion that ran against the code; anything else is the failure of the tester.
 
@@ -71,8 +71,8 @@ logs with `forge testers <runs>`. On the seven runs of bench3 it was 6 of 7 such
 with Qwen3 1.7B as the tester: a weakness of the tester, published as it is, and the reason its
 tests are evidence and not a gate.
 
-On bench8 (projects 01 to 14, 15 on; the same four models; a
-4-core Intel Xeon at 2.30 GHz, CPU only), read with `forge testers` over its
+On bench8 (projects 01 to 14 at 95ca3d9e99, 15 on at c3df865f7c; the same four models; a
+4-core Intel Xeon at 2.30 GHz, CPU only), read with `forge testers` at 840cd9b328 over its
 first 35 project folders: 12 attempts passed every sealed test with a tester asked. In 7 of
 them every tester test was dropped as never reaching the code, so they judge nothing. Of the
 5 whose tests ran, the test of a tester failed on 2 (40.0%). In one of those two, 21-todo-cli, the
@@ -94,8 +94,8 @@ Neither stopped the rate of the run is that of the benchmark: the rate is the on
 
 bench8 ran all 50 projects to the end, offline, with DeepSeek Coder 6.7B planning and reviewing,
 Qwen2.5 Coder 7B coding and Qwen3 1.7B testing (Q4_K_M and Q8_0 files through llama.cpp
-server, context 6144), on a 4-core Intel Xeon at 2.30 GHz with no GPU. Projects 01 to 14 ran at
-a later change and 15 to 50 (the file-writes fix); the container restarted twice and
+server, context 6144), on a 4-core Intel Xeon at 2.30 GHz with no GPU. Projects 01 to 14 ran on one
+build and 15 to 50 on a build with the file-writes fix; the run stopped twice and
 the run was resumed from its logs both times (16-dotted-path lost an attempt to the second). The
 the plan of the planner was used in 48 of 50 projects; 456,909 tokens in all. Command:
 
@@ -109,24 +109,24 @@ This is the rate the 0.9.4 gate publishes as measured. It is low past tier 2, an
 grouped below: most are the models' own code, the rest are loop causes fixed after this build.
 bench9 runs the same 50 on a build with those fixes and is published beside it.
 
-bench8 runs to the end on the build it was started with (a later change from project 15). Six
+bench8 runs to the end on the build it was started with (the file-writes build from project 15). Six
 changes to the loop came from reading its tier 4 runs and are not in that build; a rerun of
 tier 4 on a build with them measures them, and is published beside bench8, not mixed into it:
 
-- a retry is told the worktree is back where the failed attempt started, and
+- 536e4e9c6a: a retry is told the worktree is back where the failed attempt started, and
   asked for every file the task needs. 3 of the first 64 retries of bench8 sent only the file they
   changed and lost the rest of the package (31-calc, 32-dijkstra, 33-txnstore).
-- a retry whose errors are all ones it was already shown is told the last change
+- a6f3dc0e66: a retry whose errors are all ones it was already shown is told the last change
   did not reach their cause. 17 of 36 consecutive pairs of red reports named the same errors.
-- the only task of a plan is told it is the whole project. 35 of 36 plans were one
+- e5e867cdce: the only task of a plan is told it is the whole project. 35 of 36 plans were one
   task, named after a part ("the lexer module", "the compiler module").
-- a plan whose tasks all prove the same sealed tests goes
+- 47a1ed2b81: a plan whose tasks all prove the same sealed tests goes
   back to the planner: 36-ledger was split into three tasks that each had to turn the whole
   project green alone.
-- after a red attempt, a Python class whose attribute hides a method of the same
+- 6cb169ef27: after a red attempt, a Python class whose attribute hides a method of the same
   name is named to the coder (12-bank-account, 34-iniconf: `self.sections = []` beside
   `def sections`).
-- a red attempt is told which of its files were outside its folders and refused
+- b207122335: a red attempt is told which of its files were outside its folders and refused
   (39-cronmatch, 40-eventlog lost `__init__.py` and `store.py` on every attempt, unsaid).
 
 the misses of bench8, grouped by what their logs show (a project can be in more than
@@ -146,15 +146,15 @@ one group):
 
 No coder answer of the 146 was cut short by the answer limit (every code fence closes).
 
-bench9, causes read from its logs:
+bench9 (775c540b29), causes read from its logs:
 
 - 08-reverse-lines: the model. Three attempts gave the same POSIX `while read` loop, which drops
   a last line that has no newline; the report named the case. The loop asked the same warmth
-  each retry; a later change asks a coder hotter once it repeats a failed change.
+  each retry; c3f036c93a asks a coder hotter once it repeats a failed change.
 - 19-event-emitter: the model, with a loop gap. Its `off()` removed every registration of the
   listener rather than one (count 0, expected 1), the same on all three retries; the note that a
   retry failed the same way never fired, as it read pytest and shell reports but not node TAP
-  `not ok` lines; a later change reads them.
+  `not ok` lines; 19eb0705de reads them.
 
 ## bench9, stopped at 20 of 50: 11 of 20 autonomous
 
@@ -191,8 +191,8 @@ were aimed (lost files on a retry, refused writes, plans split in name only), we
 
 bench10 ran all 50 projects to the end, offline, with one model in every role: Qwen2.5-Coder
 1.5B Instruct, Q4_K_M, through Tide in process (no llama.cpp server), on the same 4-core Intel
-Xeon at 2.30 GHz with no GPU. The build is a later change of this branch with the Tide engine `tide_engine`,
-`tide_abi`, `tide_bench` and `tide_text`, the first Tide that reads stock Q4_K_M
+Xeon at 2.30 GHz with no GPU. The build is 1b3e73e9f4 with the Tide engine `tide_engine`,
+`tide_abi`, `tide_bench` and `tide_text` from the first Tide that reads stock Q4_K_M
 files. Each result line names the model: planner=q15c2 coder=q15c2
 tester=q15c2 reviewer=q15. The plan of the planner was used in 41 of 50
 projects; 435,872 tokens in all. Autonomous: 05-fizzbuzz, 06-palindrome, 07-flatten-list,

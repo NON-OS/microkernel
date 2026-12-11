@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 
 from nonos_selftest import boots, startup  # noqa: E402
 
-# The two lines a boot wrote when the endpoint of the crypto_pool was
+# The two lines a boot of 12ace9519 wrote when the endpoint of the crypto_pool was
 # refused; the image then went dark after the splash.
 CRYPTO_REFUSED = (
     "[BENCH] 4210 capsule_endpoint_collision:crypto_pool\n"

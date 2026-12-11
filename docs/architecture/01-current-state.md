@@ -1,6 +1,6 @@
 # Current state, measured
 
-This is what `src/` holds at `551bbd34`, according to the code: for each top-level module and each subtree over about 1,000 lines, what it does, its size, the privileged operation it actually needs, and who calls it. [method.md](method.md) gives the scripts. The outcome classes (K, R, U, D, X) are argued in [04-classification.md](04-classification.md); they appear here only so the table can be read once.
+This is what `src/` holds, according to the code: for each top-level module and each subtree over about 1,000 lines, what it does, its size, the privileged operation it actually needs, and who calls it. [method.md](method.md) gives the scripts. The outcome classes (K, R, U, D, X) are argued in [04-classification.md](04-classification.md); they appear here only so the table can be read once.
 
 ## Totals
 

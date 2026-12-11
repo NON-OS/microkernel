@@ -24,7 +24,7 @@ listed here with its cause.
 
 The same crate on Linux, as the comparison: `cargo test --release --target
 x86_64-unknown-linux-gnu --bin std_tests -- --test-threads=1` with
-nightly-2026-01-16, on a 4-vCPU x86_64 build container, gives
+nightly-2026-01-16, on a 4-vCPU x86_64 build container at dd2af25c5b, gives
 510 passed, 1 failed, 1 ignored, of 512. The one failure is
 `type_name_unsized::type_name_unsized`, the layout artifact below. Linux has
 8 tests more: the files' `cfg(unix)` tests, which NONOS, not a `unix` target,

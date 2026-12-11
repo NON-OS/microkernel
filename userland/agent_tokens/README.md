@@ -14,7 +14,7 @@ The text of an agent as the tokens of the engine (`abi/engine.toml` speaks token
 
 ## Measured against llama.cpp
 
-On a Linux host (x86_64, 4 cores), not a booted image, against llama.cpp
+On a Linux host (x86_64, 4 cores), not a booted image, at commit 95fe2ef9f, against llama.cpp
 at 9a811bab; the ids of each string from this crate compared with what the server `/tokenize`
 answered. The comparison was a one-off and its script is not in the tree; the proofs below
 are what holds the crate to it from then on. Qwen2.5-Coder-1.5B-Instruct (Q4_K_M), the 50 autonomy benchmark prompts with their sealed tests
