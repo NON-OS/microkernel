@@ -91,6 +91,9 @@ nonos-proof-timer-fiq = []
 # aarch64 boot lane only: the boot CPU moves a pattern through SME Z, P,
 # ZA and ZT0 by the save and restore paths and says whether it came back.
 nonos-proof-sme = []
+# Apple first boot only: wake the SMC and print where its shared buffer and
+# RTKit buffers lie (apple/smc_window.rs), which finds the SMC SRAM of a new SoC.
+nonos-apple-smc-probe = []
 
 # x86_64 SMP boot proofs. No profile enables them. `nonos-shootdown-trace`
 # prints one line per TLB shootdown round (targets, starting targets,

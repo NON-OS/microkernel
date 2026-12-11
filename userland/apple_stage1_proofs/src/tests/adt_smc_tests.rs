@@ -6,6 +6,7 @@
 
 use super::adt_dart_tests::adt_with;
 use crate::adt::Adt;
+use crate::arch::fdt::find::smc::find as kernel_smc;
 use crate::arch::fdt::parser::Fdt;
 use crate::fixture::*;
 use crate::kernel_tree::{self, Plan};
@@ -38,6 +39,11 @@ fn the_smc_is_handed_to_the_kernel_with_its_asc_window() {
     assert!(fdt.property(&n, b"compatible").unwrap().unwrap().compatible_matches(b"apple,smc"));
     assert_eq!(fdt.mmio(&n, 0).unwrap(), Some((IO + 0x7c60_0000, 0x8_8000)));
     assert_eq!(fdt.mmio(&n, 1).unwrap(), None, "the ASC window alone");
+    assert_eq!(
+        kernel_smc(&fdt),
+        Ok(Some((IO + 0x7c60_0000, 0x8_8000))),
+        "the kernel's finder reads it back"
+    );
 }
 
 #[test]

@@ -70,6 +70,7 @@ impl Default for BootInfo {
             darts: Ok(Darts::EMPTY), // the tree of only an Apple machine describes them
             mtp: Ok(None),
             wdt: Ok(None),
+            smc: Ok(None),
             msi: None,               // with no tree there is no msi-map to bind through
             memory_regions: memory_map(),
             memory_region_count: 1,

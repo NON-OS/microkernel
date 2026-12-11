@@ -61,6 +61,7 @@ pub mod smc_probe;
 pub mod smc_sram;
 pub mod smc_power_types;
 pub mod smc_types;
+pub mod smc_window;
 pub mod sysregs;
 pub mod wdt;
 pub mod wdt_window;

@@ -79,6 +79,8 @@ pub struct BootInfo {
     pub mtp: Result<Option<MtpInfo>, FdtError>,
     /// The watchdog window of an Apple machine, which a reboot goes through.
     pub wdt: Result<Option<(u64, u64)>, FdtError>,
+    /// The SMC of an Apple machine: its ASC window, the mailbox at +0x8000.
+    pub smc: Result<Option<(u64, u64)>, FdtError>,
     /// The MSI controller the functions of the host bridge write to, and its map.
     pub msi: Option<(MsiController, IommuMap)>,
     /// Fixed storage: filled in `kernel_entry`, before the heap, so no `Vec`.

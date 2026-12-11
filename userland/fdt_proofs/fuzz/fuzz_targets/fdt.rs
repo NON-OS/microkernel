@@ -25,7 +25,7 @@
 #![no_main]
 
 use fdt_proofs::arch::fdt::find::{
-    cpus, dart, framebuffer, gic, memory, msi, mtp, pci, psci, rtc, smmu, timer, uart, wdt,
+    cpus, dart, framebuffer, gic, memory, msi, mtp, pci, psci, rtc, smc, smmu, timer, uart, wdt,
 };
 use fdt_proofs::arch::fdt::irq::{gic_edge, gic_intid};
 use fdt_proofs::arch::fdt::limits::{MAX_BLOB, MAX_DEPTH};
@@ -97,6 +97,9 @@ fn finders(fdt: &Fdt) {
     if let Ok(Some(m)) = mtp::find(fdt) {
         assert!(m.mailbox.1 >= 0x840 && m.config.1 >= 8 && m.data.1 >= 0x30);
         assert!(m.fifo > 0 && m.fifo <= 0x1_0000 && m.dart != 0);
+    }
+    if let Ok(Some(w)) = smc::find(fdt) {
+        assert!(w.1 >= smc::WINDOW_LEN && w.0.checked_add(w.1).is_some());
     }
     if let Ok(Some(w)) = wdt::find(fdt) {
         assert!(w.1 >= 0x20 && w.0.checked_add(w.1).is_some());

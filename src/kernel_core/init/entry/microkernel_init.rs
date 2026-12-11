@@ -86,6 +86,9 @@ pub fn microkernel_init(handoff: &KernelHandoff) {
     // other CPU runs, so the boot CPU is the proof alone.
     #[cfg(all(target_arch = "aarch64", feature = "nonos-proof-sme"))]
     crate::arch::aarch64::fpu::sme_proof::run();
+    // After the clock, which bounds it; before any other CPU runs.
+    #[cfg(all(target_arch = "aarch64", feature = "nonos-apple-smc-probe"))]
+    crate::arch::aarch64::apple::smc_window::probe_and_report();
 
     super::super::start_secondary::start_secondary_cpus();
 

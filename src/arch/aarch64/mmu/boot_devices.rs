@@ -50,6 +50,11 @@ pub(super) unsafe fn map_devices(boot_info: &BootInfo) {
     if let Ok(Some((base, size))) = boot_info.wdt {
         map_device_range(base, size, &attrs);
     }
+    // The SMC of an Apple machine: the mailbox alone, at +0x8000 in its ASC window.
+    if let Ok(Some((base, _))) = boot_info.smc {
+        let (offset, len) = crate::arch::aarch64::apple::smc_window::MAILBOX;
+        map_device_range(base + offset, len, &attrs);
+    }
     // The MSI controller is the third part of the interrupt controller: an ITS
     // is two 64 KiB frames, which can straddle a block boundary.
     if let Some((msi, _)) = boot_info.msi {

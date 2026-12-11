@@ -118,9 +118,15 @@ reboot on the machine. The protocol of the SMC (`smc.rs`, Asahi Linux
 wholly in the SRAM of the SMC, one command out at a time, an answer taken only
 with the id of that command, notifications told apart) is tested and fuzzed on
 the host; Linux takes any answer as those of the outstanding command, here one of
-another id or with nothing out is set aside. Missing: the SMC started on
-the machine, which of its windows is SRAM on the M5, and the keys
-(battery, lid, power button, power off). Missing: power domains, SMC keys
+another id or with nothing out is set aside. Power off and restart write
+MBSE (`smc_power.rs`: offw then off1, rest then phra). The stage hands the
+SMC ASC window to the kernel as `apple,smc`, and the kernel maps its
+mailbox. The SRAM of the SMC is in none of the three windows of the node on the M5
+(0x88000, 0x4000, 0x100): a first boot built with `nonos-apple-smc-probe`
+wakes the SMC (`smc_probe.rs`) and prints the address of the shared buffer and
+the RTKit buffers the SMC named, which places it. Missing: that boot
+answer, power off wired to it, the shutdown flag of the PMU, and the keys
+(battery, lid, power button). Missing: power domains, SMC keys
 (battery, thermals, lid, power button) through RTKit, sleep, and the
 watchdog.
 
