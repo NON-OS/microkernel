@@ -40,12 +40,16 @@ pub fn eth_calls_at(
     calls: &[([u8; 20], Vec<u8>)],
     second: bool,
 ) -> Result<Vec<Vec<u8>>, i32> {
-    let parts: Vec<Vec<u8>> =
+    let mut parts: Vec<Vec<u8>> =
         calls.iter().zip(1u64..).map(|((to, data), id)| request_eth_call(to, data, id)).collect();
+    let pins = super::read_pins::append(chain_id, calls, &mut parts)?;
     let refs: Vec<&[u8]> = parts.iter().map(Vec::as_slice).collect();
     let batch = request_batch(&refs);
     let resp =
         if second { rpc.call_second(chain_id, &batch)? } else { rpc.call(chain_id, &batch)? };
+    if !pins.iter().all(|pin| pin.matches(&resp, crate::keccak::keccak)) {
+        return Err(EPROTO);
+    }
     (1u64..)
         .take(calls.len())
         .map(|id| {
