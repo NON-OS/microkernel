@@ -27,20 +27,25 @@ use alloc::vec::Vec;
 use nonos_marketplace_abi::MarketplaceEntry;
 
 use crate::wallet::arm::rows::{ROW_INTENT, ROW_RELEASE};
-use crate::wallet::intent::{active, credit_of, may_withdraw};
+use crate::wallet::intent::{active, credit_of, escrow_credit_of, may_withdraw, sale_credit_of};
 use crate::wallet::publisher::Market;
 use crate::wallet::send::amount_text;
 use crate::wallet::state::State;
+use nonos_nox_config::{address, Contract};
 
 /// Each row text, whether it is lit, and its row number.
 pub fn rows(state: &State, e: &MarketplaceEntry, market: Market) -> Vec<(String, bool, u8)> {
     let (p, me) = (&state.publisher, &state.acct.address);
-    let v = &p.views;
+    let unread = Default::default();
+    let v = p.views.for_account(crate::wallet::chain::current().id, me).unwrap_or(&unread);
     let n = Some(amount_text(&p.amount)).filter(|t| !t.is_empty()).unwrap_or("0".into());
     let bond = !p.amount.is_zero() && v.min_bond.is_some() && v.allowance.is_some();
     let unlocked =
         v.bond.as_deref().is_some_and(|b| may_withdraw(b, crate::wallet::clock::now_s()));
     let credit = v.credit.is_some_and(|c| credit_of(me, &c).is_ok());
+    let sale = v.sale_credit.is_some_and(|c| sale_credit_of(me, &c).is_ok());
+    let escrowed = v.escrow_credit.is_some_and(|c| escrow_credit_of(me, &c).is_ok());
+    let escrow_here = address(crate::wallet::chain::current().id, Contract::Escrow).is_ok();
     let work = !p.amount.is_zero() && v.machine.as_deref().is_some_and(active);
     let acts = [
         (format!("Bond {n} NOX for this publisher key"), bond, ROW_INTENT),
@@ -49,8 +54,12 @@ pub fn rows(state: &State, e: &MarketplaceEntry, market: Market) -> Vec<(String,
         ("Withdraw the bond".into(), unlocked, ROW_INTENT + 3),
         ("Withdraw the Bond's credit".into(), credit, ROW_INTENT + 4),
         (format!("List on the work market, {n} NOX staked"), work, ROW_INTENT + 5),
+        ("Withdraw the sale proceeds".into(), sale, ROW_INTENT + 6),
+        ("Withdraw the escrow proceeds".into(), escrowed, ROW_INTENT + 7),
     ];
-    let mut out: Vec<_> = acts.into_iter().filter(|a| market.offers(a.2 - ROW_INTENT)).collect();
+    let shown = |a: &(String, bool, u8)| a.2 != ROW_INTENT + 7 || escrow_here;
+    let mut out: Vec<_> =
+        acts.into_iter().filter(|a| market.offers(a.2 - ROW_INTENT) && shown(a)).collect();
     let releases = e.releases.iter().take(if market.releases() { 16 } else { 0 });
     for (i, rel) in (0u8..).zip(releases) {
         let (r, id) = (ROW_RELEASE + 3 * i, &rel.release_id);

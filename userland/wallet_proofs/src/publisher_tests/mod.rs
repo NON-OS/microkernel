@@ -19,6 +19,7 @@ mod attest_confirm;
 mod attest_guard;
 mod binding;
 mod broadcast;
+mod credit_views;
 mod fixture;
 mod intents;
 mod intents_agent;

@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_nox_config::{Contract, MAINNET, SEPOLIA};
+use nonos_nox_config::Contract;
 use nonos_nox_work::{BondPosture, BondRegistration, Listing, Statement};
 use nonos_settle_proto::kind_of;
 
-use crate::intent::{calldata, encode, to, Publisher};
+use crate::intent::{encode, Publisher};
 
 const AT: [u8; 20] = [0xAA; 20];
 
@@ -51,6 +51,8 @@ pub(crate) fn every() -> Vec<Publisher> {
             enrol_proof: vec![[0xab; 32], [0xcd; 32]],
             amount: 1_000,
         },
+        WithdrawSaleCredit { to: [3; 20] },
+        WithdrawEscrowCredit { to: [3; 20] },
     ]
 }
 
@@ -111,21 +113,4 @@ fn settle_takes_every_publisher_call_as_its_kind() {
         let k = kind_of(p.kind(), &cd).unwrap_or_else(|| panic!("{p:?}"));
         assert_eq!(k.id, p.kind());
     }
-}
-
-#[test]
-fn nothing_is_built_for_a_contract_not_deployed() {
-    let none = |_| None;
-    assert_eq!(encode(&every()[0], none), None, "approve names its spender");
-    for chain in [MAINNET, SEPOLIA] {
-        for p in every().iter().filter(|p| p.kind() != 1) {
-            assert_eq!(to(p, chain), None, "{p:?}");
-        }
-        assert_eq!(calldata(&every()[0], chain), None);
-    }
-    assert_eq!(
-        to(&every()[0], 11155111),
-        Some(nonos_nox_config::address(11155111, Contract::NoxToken).unwrap())
-    );
-    assert_eq!(to(&every()[1], 5), None, "an unknown chain");
 }

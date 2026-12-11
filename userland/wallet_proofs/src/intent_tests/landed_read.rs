@@ -56,4 +56,8 @@ fn each_kind_reads_its_own_view() {
     assert_eq!(landed_read(&K, &e[7], &FROM, &at).unwrap().1, vec![[8; 32], n(1), [7; 32]]);
     let credit = Publisher::WithdrawBondCredit { to: FROM };
     assert_eq!(landed_read(&K, &credit, &FROM, &at).unwrap(), (35, vec![addr(FROM)]));
+    let sale = Publisher::WithdrawSaleCredit { to: FROM };
+    assert_eq!(landed_read(&K, &sale, &FROM, &at).unwrap(), (15, vec![addr(FROM)]));
+    let escrow = Publisher::WithdrawEscrowCredit { to: FROM };
+    assert_eq!(landed_read(&K, &escrow, &FROM, &at).unwrap(), (22, vec![addr(FROM)]));
 }

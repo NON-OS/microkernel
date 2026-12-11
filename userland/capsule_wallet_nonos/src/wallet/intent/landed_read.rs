@@ -58,6 +58,8 @@ pub fn landed_read(
         Anchor { anchor, kind, listing_id } => {
             (50, Vec::from([*anchor, uint(u128::from(*kind)), *listing_id]))
         }
+        WithdrawSaleCredit { to } => (15, Vec::from([addr(to)])),
+        WithdrawEscrowCredit { to } => (22, Vec::from([addr(to)])),
         WithdrawBondCredit { to } => (35, Vec::from([addr(to)])),
         List { statement, .. } => (80, Vec::from([statement.subject])),
         Register { registration, .. } => (81, Vec::from([registration.machine_id(k)])),

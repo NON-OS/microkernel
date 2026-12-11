@@ -38,9 +38,11 @@ pub enum Why {
     Checksum,
     /// The zero address, which delivers nothing.
     ZeroAgent,
+    /// A withdrawal requires a nonzero receiving account.
+    ZeroRecipient,
     /// bondOf unlockAt is 0 or still ahead (READ 30).
     Locked,
-    /// The Bond holds no credit for this account (READ 35).
+    /// The selected contract has no credit for this account.
     NoCredit,
     /// Not https, past MAX_URL, or with a user, password or port.
     Uri,

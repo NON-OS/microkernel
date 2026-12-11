@@ -35,8 +35,13 @@ use crate::wallet::intent::{landed_read, unbond_of, Publisher};
 #[derive(Default)]
 pub struct Views {
     pub chain_id: u64,
+    pub account: [u8; 20],
     pub bond: Option<Vec<[u8; 32]>>,
     pub credit: Option<[u8; 32]>,
+    /// credit(me) on NoxWorkSettlement and on NoxChunkEscrow, read only
+    /// where each is deployed: the sale and escrow proceeds to withdraw.
+    pub sale_credit: Option<[u8; 32]>,
+    pub escrow_credit: Option<[u8; 32]>,
     pub min_bond: Option<[u8; 32]>,
     pub allowance: Option<[u8; 32]>,
     /// The machine typed, and the twelve words once of machineOf read for it.
@@ -46,9 +51,23 @@ pub struct Views {
 }
 
 impl Views {
+    /// Return the cached values only for the account and network that requested them.
+    pub fn for_account(&self, chain: u64, account: &[u8; 20]) -> Option<&Self> {
+        (self.chain_id == chain && self.account == *account).then_some(self)
+    }
+
     /// The first view not yet read, as a READ; None once all are in, or
     /// for an entry that is not that of this account.
-    pub fn next(&self, k: &impl Keccak, e: &MarketplaceEntry, me: &[u8; 20]) -> Option<Read> {
+    pub fn next(
+        &self,
+        k: &impl Keccak,
+        e: &MarketplaceEntry,
+        me: &[u8; 20],
+        now_ms: u64,
+    ) -> Option<Read> {
+        if now_ms < self.next_ms || me != &self.account {
+            return None;
+        }
         let at = |c| address(self.chain_id, c).ok();
         let read = |p: &Publisher| landed_read(k, p, me, &at);
         let (view, args) = match self.machine_id {
@@ -60,6 +79,12 @@ impl Views {
             _ if self.allowance.is_none() => {
                 read(&Publisher::Approve { spender: Contract::PublisherBond, amount: 0 })?
             }
+            _ if self.sale_credit.is_none() && at(Contract::Settlement).is_some() => {
+                read(&Publisher::WithdrawSaleCredit { to: *me })?
+            }
+            _ if self.escrow_credit.is_none() && at(Contract::Escrow).is_some() => {
+                read(&Publisher::WithdrawEscrowCredit { to: *me })?
+            }
             _ => return None,
         };
         Some(Read { chain_id: self.chain_id, view, args })
@@ -69,17 +94,23 @@ impl Views {
     /// Whether they were taken.
     pub fn took(&mut self, view: u16, words: Vec<[u8; 32]>) -> bool {
         let one = <[[u8; 32]; 1]>::try_from(words.as_slice()).ok().map(|[w]| w);
-        if view == 81 {
-            let twelve = words.len() == 12;
-            self.machine = Some(words).filter(|_| twelve);
-            return twelve;
+        let sized = match view {
+            30 => Some((&mut self.bond, 5)),
+            81 => Some((&mut self.machine, 12)),
+            _ => None,
+        };
+        if let Some((field, count)) = sized {
+            *field = (words.len() == count).then_some(words);
+            return field.is_some();
         }
         match view {
-            30 => self.bond = Some(words),
             35 => self.credit = one,
+            15 => self.sale_credit = one,
+            22 => self.escrow_credit = one,
             33 => self.min_bond = one,
-            _ => self.allowance = one,
+            2 => self.allowance = one,
+            _ => return false,
         }
-        view == 30 || one.is_some()
+        one.is_some()
     }
 }

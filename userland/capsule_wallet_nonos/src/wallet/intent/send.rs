@@ -49,6 +49,14 @@ impl PublisherSend {
                 return Err("Only the operator of this machine can register it.");
             }
         }
+        if let Publisher::WithdrawSaleCredit { to }
+        | Publisher::WithdrawEscrowCredit { to }
+        | Publisher::WithdrawBondCredit { to } = p
+        {
+            if *to != from || from == [0; 20] {
+                return Err("Withdrawals go to the current account.");
+            }
+        }
         let calldata = calldata(p, chain_id).ok_or(NOT_HERE)?;
         Ok(Self { kind: p.kind(), chain_id, from, calldata })
     }

@@ -53,6 +53,28 @@ pub fn withdraw_bond_of(
 
 /// Q7: to this account, refused (greyed) while the credit word is 0.
 pub fn credit_of(me: &[u8; 20], credit: &[u8; 32]) -> Calls {
-    let call = Vec::from([Publisher::WithdrawBondCredit { to: *me }]);
-    (*credit != [0; 32]).then_some(call).ok_or(Why::NoCredit)
+    withdraw_credit(me, credit, |to| Publisher::WithdrawBondCredit { to })
+}
+
+/// The sale proceeds the work settlement credited this account, to it;
+/// refused (greyed) while the credit word is 0.
+pub fn sale_credit_of(me: &[u8; 20], credit: &[u8; 32]) -> Calls {
+    withdraw_credit(me, credit, |to| Publisher::WithdrawSaleCredit { to })
+}
+
+/// The proceeds the escrow credited this account, to it; refused
+/// (greyed) while the credit word is 0.
+pub fn escrow_credit_of(me: &[u8; 20], credit: &[u8; 32]) -> Calls {
+    withdraw_credit(me, credit, |to| Publisher::WithdrawEscrowCredit { to })
+}
+
+fn withdraw_credit(
+    me: &[u8; 20],
+    credit: &[u8; 32],
+    call: impl FnOnce([u8; 20]) -> Publisher,
+) -> Calls {
+    if *me == [0; 20] {
+        return Err(Why::ZeroRecipient);
+    }
+    (*credit != [0; 32]).then(|| Vec::from([call(*me)])).ok_or(Why::NoCredit)
 }

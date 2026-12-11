@@ -70,7 +70,12 @@ pub fn encode(p: &Publisher, at: impl Fn(Contract) -> Option<[u8; 20]>) -> Optio
         Anchor { anchor, kind, listing_id } => {
             call(sel, &[*anchor, uint(*kind as u128), *listing_id], None)
         }
-        WithdrawBondCredit { to } => call(sel, &[addr(to)], None),
+        WithdrawSaleCredit { to } | WithdrawEscrowCredit { to } | WithdrawBondCredit { to } => {
+            if *to == [0; 20] {
+                return None;
+            }
+            call(sel, &[addr(to)], None)
+        }
         List { listing, statement, sig } => {
             at(Contract::Settlement)?;
             nonos_nox_work::list(listing, statement, sig)

@@ -22,6 +22,7 @@
 
 use crate::wallet::arm::rows::{ROW_INTENT, ROW_RELEASE};
 use crate::wallet::intent::{agent_of, anchors_of, bond_of, credit_of, publish_of};
+use crate::wallet::intent::{escrow_credit_of, sale_credit_of};
 use crate::wallet::intent::{unbond_of, withdraw_bond_of, withdraw_of, Machine};
 use crate::wallet::nox::NOX_DECIMALS;
 use crate::wallet::publish::send_start::start;
@@ -47,7 +48,9 @@ fn machine(v: &Views) -> Option<Machine<'_>> {
 pub fn press(state: &mut State, r: u8) {
     let Some(e) = state.publisher.entry.as_ref() else { return };
     let (p, me) = (&state.publisher, &state.acct.address);
-    let (v, now) = (&p.views, crate::wallet::clock::now_s());
+    let unread = Views::default();
+    let v = p.views.for_account(crate::wallet::chain::current().id, me).unwrap_or(&unread);
+    let now = crate::wallet::clock::now_s();
     let calls = match r {
         ROW_INTENT => {
             let (Some(min), Some(allowance)) = (v.min_bond.as_ref().and_then(amount), v.allowance)
@@ -71,6 +74,8 @@ pub fn press(state: &mut State, r: u8) {
                 return;
             }
         },
+        x if x == ROW_INTENT + 6 => sale_credit_of(me, &v.sale_credit.unwrap_or([0; 32])),
+        x if x == ROW_INTENT + 7 => escrow_credit_of(me, &v.escrow_credit.unwrap_or([0; 32])),
         x if x >= ROW_RELEASE => {
             let (i, which) = (usize::from((x - ROW_RELEASE) / 3), (x - ROW_RELEASE) % 3);
             match which {
