@@ -41,9 +41,84 @@ theorem a_log_shorter_than_its_header_is_truncated (input : Slice Std.U8)
     have := h; simp only [Slice.length] at this; omega
   simp [this]
 
+/-! ### The cursor reads what it is asked for -/
+
+/-- With `n` bytes left, the cursor `take n` hands back exactly the next
+    `n` bytes and moves on by `n`. -/
+theorem take_enough (c : bytes.Cursor) (n : Std.Usize)
+    (h : c.«at».val + n.val ≤ c.bytes.length) :
+    ∃ (e : Std.Usize) (s : Slice Std.U8), e.val = c.«at».val + n.val ∧
+      s.val = c.bytes.val.slice c.«at».val e.val ∧
+      bytes.Cursor.take c n = ok (core.result.Result.Ok s, { c with «at» := e }) := by
+  have spec := core.num.checked_add_UScalar_bv_spec c.«at» n
+  unfold bytes.Cursor.take
+  cases hco : core.num.checked_add_UScalar c.«at» n with
+  | none =>
+    simp only [hco] at spec
+    have : c.bytes.length ≤ UScalar.max UScalarTy.Usize := by scalar_tac
+    omega
+  | some z =>
+    simp only [hco] at spec
+    have hz : c.«at».val ≤ z.val := by scalar_tac
+    have hz' : z.val ≤ c.bytes.val.length := by have := c.bytes.length; simp only [Slice.length] at h; omega
+    refine ⟨z, ⟨c.bytes.val.slice c.«at».val z.val, by scalar_tac⟩, spec.2.1, rfl, ?_⟩
+    simp [lift, Usize.checked_add, hco, core.slice.Slice.get,
+      core.slice.index.SliceIndexRangeUsizeSlice.get, hz, hz']
+
+/-- With `N` bytes left, the cursor `array N` reads exactly the next `N`
+    bytes, in order, and moves on by `N`. -/
+theorem array_enough (N : Std.Usize) (c : bytes.Cursor)
+    (h : c.«at».val + N.val ≤ c.bytes.length) :
+    ∃ (e : Std.Usize) (a : Std.Array Std.U8 N), e.val = c.«at».val + N.val ∧
+      a.val = c.bytes.val.slice c.«at».val e.val ∧
+      bytes.Cursor.array N c = ok (core.result.Result.Ok a, { c with «at» := e }) := by
+  obtain ⟨e, s, he, hs, ht⟩ := take_enough c N h
+  have hlen : s.val.length = N.val := by
+    rw [hs]; simp only [Slice.length] at h; rw [List.slice_length]; omega
+  refine ⟨e, ⟨s.val, by simp [hlen]⟩, he, hs, ?_⟩
+  unfold bytes.Cursor.array
+  simp [ht, lift, Array.to_slice_mut, Array.repeat, Array.to_slice, core.slice.Slice.copy_from_slice,
+    core.result.Result.Insts.CoreOpsTry.branch, Array.from_slice, Slice.len, hlen]
+
+/-! ### A log that does not start with NEVL is refused as bad magic -/
+
+/-- A log long enough for its header whose first four bytes are not `NEVL`
+    is refused as `BadMagic`, whatever its other bytes. -/
+theorem a_log_not_starting_nevl_is_bad_magic (input : Slice Std.U8) (h : 32 ≤ input.length)
+    (hm : input.val.take 4 ≠ [78#u8, 69#u8, 86#u8, 76#u8]) :
+    header_decode input = ok (core.result.Result.Err error.LogError.BadMagic) := by
+  have h' : 32 ≤ input.val.length := by simpa [Slice.length] using h
+  obtain ⟨e, a, he, ha, harr⟩ :=
+    array_enough 4#usize { bytes := ⟨input.val.slice 0 (32#usize : Std.Usize).val, by simp; scalar_tac⟩, «at» := 0#usize }
+      (by simp [Slice.length]; omega)
+  have h32 : ((32#usize : Std.Usize).val) ≤ input.length := by simpa using h
+  unfold header_decode header.LogHeader.decode
+  simp only [core.slice.Slice.get, core.slice.index.SliceIndexRangeToUsizeSlice.get, header.HEADER_LEN,
+    bytes.Cursor.new]
+  simp only [h32, if_true, bind_tc_ok, harr]
+  have hav : a.val = input.val.take 4 := by
+    rw [ha]; simp only at he ⊢; rw [he]; simp [List.slice, List.take_take]
+  obtain ⟨l, hl⟩ := input
+  simp only at hav hm h'
+  match l, h' with
+  | b0 :: b1 :: b2 :: b3 :: rest, _ =>
+  simp [core.result.Result.Insts.CoreOpsTry.branch, core.array.equality.PartialEqArray.ne,
+    core.array.equality.PartialEqArray.eq, header.MAGIC, Array.make, hav]
+  by_cases h0 : b0.val = 78 <;> by_cases h1 : b1.val = 69 <;> by_cases h2 : b2.val = 86 <;>
+    by_cases h3 : b3.val = 76 <;> simp [h0, h1, h2, h3]
+  exfalso; apply hm
+  have e0 : b0 = 78#u8 := by scalar_tac
+  have e1 : b1 = 69#u8 := by scalar_tac
+  have e2 : b2 = 86#u8 := by scalar_tac
+  have e3 : b3 = 76#u8 := by scalar_tac
+  simp [e0, e1, e2, e3]
+
 /-! ### Axiom profile -/
 
 #print axioms NonosExtraction.Nevl.the_header_decode_wrapper_is_its_method
 #print axioms NonosExtraction.Nevl.a_log_shorter_than_its_header_is_truncated
+#print axioms NonosExtraction.Nevl.take_enough
+#print axioms NonosExtraction.Nevl.array_enough
+#print axioms NonosExtraction.Nevl.a_log_not_starting_nevl_is_bad_magic
 
 end NonosExtraction.Nevl
