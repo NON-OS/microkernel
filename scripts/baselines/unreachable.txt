@@ -559,7 +559,6 @@ src/services/caps/check.rs:21 check_service_cap
 src/services/caps/check.rs:36 verify_caller_cap
 src/smp/ipi/operations.rs:73 call_on_all
 src/smp/ipi/operations.rs:86 call_on_others
-src/smp/trampoline/install.rs:91 ap_signaled_ready
 src/sys/apic/api.rs:33 setup_keyboard_irq
 src/sys/apic/api.rs:45 setup_mouse_irq
 src/sys/apic/vectors.rs:19 irq_to_vector

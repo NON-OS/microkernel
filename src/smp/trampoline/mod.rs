@@ -18,7 +18,5 @@ mod asm;
 mod install;
 mod per_ap;
 
-pub use install::{
-    ap_signaled_ready, install_trampoline_at, write_per_ap_context, TrampolineError,
-};
+pub use install::{install_trampoline_at, write_per_ap_context, TrampolineError};
 pub use per_ap::PerApBootContext;

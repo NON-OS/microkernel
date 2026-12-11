@@ -88,16 +88,6 @@ pub fn write_per_ap_context(addr: PhysAddr, ctx: &PerApBootContext) -> Result<()
     Ok(())
 }
 
-pub fn ap_signaled_ready(addr: PhysAddr) -> bool {
-    let Some(base) = phys_to_virt_checked(addr) else { return false };
-    let Ok(ready) = field_at(base.as_u64(), &raw const nonos_ap_trampoline_ready, 4) else {
-        return false;
-    };
-    // SAFETY: trampoline page is mapped read-write through the directmap, and
-    // `ready` is 4-aligned (`field_at`).
-    unsafe { core::ptr::read_volatile(ready as *const u32) != 0 }
-}
-
 fn trampoline_image() -> (*const u8, usize) {
     let start = &raw const nonos_ap_trampoline_start;
     let end = &raw const nonos_ap_trampoline_end;
