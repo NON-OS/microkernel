@@ -17,6 +17,7 @@ the full use of command, with its flags, is in the person guide
 | `forge run <project> <run> --approve <root> ...` | A run, after the one approval of the user |
 | `forge replay <run> [--events on]` | The log of the run, checked and folded |
 | `forge verify <run>` | A shipped run and its receipt, checked from its files |
+| `forge report <runs>` | The overnight report: every run under a folder, each claim beside the record of its log that says it |
 | `forge bench <suite> <runs>` | Every project of a benchmark, graded on its own, and the summary |
 | `forge bench-check <suite> <scratch>` | the sealed tests of each benchmark project fail on its starting code |
 | `forge examples <runs> <out>`, `forge testers <runs>` | The verified examples and the testers' tests, gathered from runs |

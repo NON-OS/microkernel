@@ -78,6 +78,7 @@ The models file names each model and its engine, one per line: `<name> <gguf>` f
 ```
 forge replay <run> [--events on]         the log of the run, checked and folded, event by event
 forge verify <run>                       a shipped run and its receipt, checked from its files
+forge report <runs>                      every run under a folder, each claim with its record
 ```
 
 `forge verify` takes nothing on the word of the run: the log must replay to `shipped`, the tree on disk must be the one the manifest names, the package hash is recomputed from the graph, the seal root, the tree, the approver and the log before the ship, and the receipt must be a RECEIPT of that package whose signature recovers to the signer it names.
