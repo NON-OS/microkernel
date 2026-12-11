@@ -30,19 +30,25 @@ fn count(by: isize) {
     let _ = LIVE.try_with(|l| l.set(l.get() + by));
 }
 
+// SAFETY: every call is passed straight to `System` with the caller
+// pointer and layout, so `Counted` keeps every contract `System` keeps; the
+// count it adds is a thread-local integer and never touches the memory.
 unsafe impl GlobalAlloc for Counted {
     unsafe fn alloc(&self, l: Layout) -> *mut u8 {
         count(l.size() as isize);
+        // SAFETY: `l` is the layout of the caller, nonzero in size as `alloc` requires.
         unsafe { System.alloc(l) }
     }
 
     unsafe fn dealloc(&self, p: *mut u8, l: Layout) {
         count(-(l.size() as isize));
+        // SAFETY: `p` came from `System` through `alloc` or `realloc` here with `l`.
         unsafe { System.dealloc(p, l) }
     }
 
     unsafe fn realloc(&self, p: *mut u8, l: Layout, size: usize) -> *mut u8 {
         count(size as isize - l.size() as isize);
+        // SAFETY: `p` came from `System` with `l`; `size` is the caller, nonzero.
         unsafe { System.realloc(p, l, size) }
     }
 }
