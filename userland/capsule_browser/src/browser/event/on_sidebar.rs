@@ -45,7 +45,7 @@ pub(super) fn on_sidebar(state: &mut State, shell: &mut Shell, event: InputEvent
             EventOutcome::Repaint
         }
         RowKind::Reader => super::reader_toggle::toggle(state, shell),
-        RowKind::Tabs | RowKind::AllTabs => filter(shell, None),
+        RowKind::Tabs => filter(shell, None),
         RowKind::Group(i) => filter(shell, shell.groups.get(i).map(|g| g.id)),
         RowKind::NewGroup => match tab_groups::create(shell) {
             Some(_) => EventOutcome::Repaint,

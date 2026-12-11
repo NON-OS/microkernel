@@ -47,8 +47,8 @@ fn the_full_sidebar_lists_the_first_groups_that_fit() {
             .collect();
         assert!(shown.len() <= g);
         assert_eq!(shown, (0..shown.len()).collect::<Vec<_>>());
-        let section = r.iter().any(|r| r.kind == RowKind::AllTabs);
-        assert_eq!(section, r.iter().any(|r| r.kind == RowKind::NewGroup));
+        let section = r.iter().any(|r| r.kind == RowKind::NewGroup);
+        assert_eq!(section, groups_head(false, s, g).is_some());
         if let Some(head) = groups_head(false, s, g) {
             assert!(section && inside(head, s));
             assert!(r.iter().all(|o| !overlap(o.rect, head)), "{s:?} {g}");
@@ -56,7 +56,7 @@ fn the_full_sidebar_lists_the_first_groups_that_fit() {
     }
     let tall = side(false, 1400);
     let r = rows(false, tall, 8);
-    assert_eq!(r.len(), ROWS + 8 + 2);
+    assert_eq!(r.len(), ROWS + 8 + 1);
 }
 
 #[test]

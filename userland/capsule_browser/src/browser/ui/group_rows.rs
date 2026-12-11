@@ -34,13 +34,13 @@ fn step() -> i32 {
 }
 
 /// The height of a Tab Groups section that lists `shown` groups: its
-/// heading, the All tabs row, the group rows and the New group row.
+/// heading, the group rows and the New group row.
 pub fn height(shown: usize) -> i32 {
-    head_h() + (shown as i32 + 2) * step()
+    head_h() + (shown as i32 + 1) * step()
 }
 
 /// How many of `groups` a section given `room` pixels can list, or None
-/// when not even its heading and two fixed rows fit.
+/// when its heading and New group row do not fit.
 pub fn fit(room: i32, groups: usize) -> Option<usize> {
     let spare = room - height(0);
     (spare >= 0).then(|| groups.min((spare / step()) as usize))
@@ -51,12 +51,9 @@ pub fn head(x: i32, w: i32, top: i32) -> Rect {
     Rect::new(x, top, w.max(0), head_h())
 }
 
-/// The section rows under its heading: All tabs, groups `0..shown`, then
-/// New group.
+/// The listed groups under the heading, followed by New group.
 pub fn rows(x: i32, w: i32, top: i32, shown: usize) -> Vec<Row> {
-    let kinds = core::iter::once(RowKind::AllTabs)
-        .chain((0..shown).map(RowKind::Group))
-        .chain(core::iter::once(RowKind::NewGroup));
+    let kinds = (0..shown).map(RowKind::Group).chain(core::iter::once(RowKind::NewGroup));
     let (y0, h) = (top + head_h(), row_h());
     let at = |(i, kind): (usize, RowKind)| Row {
         rect: Rect::new(x, y0 + i as i32 * step(), w.max(0), h),
