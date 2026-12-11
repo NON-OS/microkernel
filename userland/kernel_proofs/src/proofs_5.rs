@@ -41,6 +41,8 @@ pub mod boot_cpu_id;
 pub mod device_shown;
 #[path = "entry_ac_tests.rs"]
 mod entry_ac_tests;
+#[path = "entry_spec_tests.rs"]
+mod entry_spec_tests;
 /// The kernel heap grows past its bootstrap array; the mapping of a process leaves it a floor.
 #[path = "heap_growth/mod.rs"]
 mod heap_growth;

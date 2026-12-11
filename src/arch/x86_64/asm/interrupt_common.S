@@ -46,6 +46,14 @@ interrupt_common:
     and     rsp, -16
     fxsave  [rsp]
     mov     rbx, rsp
+    test    byte ptr [rdi + 144], 3
+    jz      3f
+    push    rdi
+    push    rsi
+    call    nonos_user_entry_spec
+    pop     rsi
+    pop     rdi
+3:
     call    interrupt_dispatch
     fxrstor [rbx]
     mov     rsp, rbp
