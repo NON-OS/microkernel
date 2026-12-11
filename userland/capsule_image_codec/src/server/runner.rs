@@ -16,7 +16,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_ipc_recv_from, mk_uptime_ms};
+use nonos_libc::{ipc_recv_from, mk_uptime_ms};
 
 use crate::protocol::{parse, E_BAD_OP, E_INVAL, HDR_LEN, IPC_PAYLOAD_MAX, OP_DECODE_BMP, OP_DECODE_GIF, OP_DECODE_JPEG, OP_DECODE_LZ4_RAW, OP_DECODE_PNG, OP_HEALTHCHECK};
 use crate::server::outputs::Outputs;
@@ -40,7 +40,7 @@ fn drain_ipc(outputs: &mut Outputs, rx: &mut [u8], tx: &mut [u8]) {
     loop {
         let mut sender_pid = 0u32;
         let timeout = if blocking { RECV_BLOCK } else { RECV_NOWAIT };
-        let n = mk_ipc_recv_from(SERVICE_INBOX, rx.as_mut_ptr(), rx.len(), timeout, &mut sender_pid);
+        let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], timeout, &mut sender_pid, None);
         if n <= 0 || sender_pid == 0 {
             return;
         }
