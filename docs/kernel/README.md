@@ -6,7 +6,7 @@ Start here to see what the NONOS kernel does in ring 0, what it leaves to [capsu
 
 NONOS is a [capability](../overview/glossary-boot-root-record.md#capability) microkernel written in Rust. The kernel is the one program that runs in ring 0, and it keeps to these jobs:
 
-- It takes over from the bootloader at `_start`, a few lines of assembly that call `kernel_entry` with a pointer to the [boot handoff](../overview/glossary-amnesic-boot.md#boot-handoff) structure (`src/arch/x86_64/asm/start.S:10-45`, `src/nonos_main.rs:54-99`).
+- It takes over from the bootloader at `_start`, a few lines of assembly that call `kernel_entry` with a pointer to the [boot handoff](../overview/glossary-amnesic-boot.md#boot-handoff) structure ([`src/arch/x86_64/asm/start.S:45-52`](../../src/arch/x86_64/asm/start.S#L45-L52 "kernel_entry"), [`src/nonos_main.rs:56-101`](../../src/nonos_main.rs#L56-L101 "kernel_entry")).
 - It owns physical memory, page tables and the address space of every process.
 - It schedules processes and threads on every CPU.
 - It verifies a capsule before it runs, then creates the process with the [capability word](../overview/glossary-boot-root-record.md#capability-word) its signed [manifest](../overview/glossary-linux-personality.md#manifest) and its spawn site allow. The spawn site is the code that asks for the capsule: its [kernel mirror](../overview/glossary-hardware-broker.md#kernel-mirror) for a capsule built into the image, or the caller of `MkCapsuleLoad` for one installed later ([Processes and capsule spawn](processes-and-spawn.md#where-capsules-come-from)).
@@ -19,9 +19,9 @@ NONOS is a [capability](../overview/glossary-boot-root-record.md#capability) mic
 ## What ring 0 does not do
 
 - Device drivers run as ring 3 capsules: disks, network cards, Wi-Fi, USB, input, audio and the GPU. The kernel side of each, under `src/hardware`, is its spawn site and an IPC client. What stays in ring 0 is platform code: the PCI scan and the virtio-rng entropy probe, `virtio_rng`, in `src/drivers` (`src/drivers/mod.rs:21-31`), the [TPM](../overview/glossary-stark-proof.md#tpm) transport under `src/security/tpm`, the [serial console](../overview/glossary-rollback-index.md#serial-console) under `src/sys/serial`, and the interrupt controllers, clocks and ACPI power button under `src/arch`.
-- Services run as capsules too: the network stack, the file system service, crypto, the keyring. `src/services` keeps only capability bits in `caps`, liveness state in `lifecycle` and the [endpoint](../overview/glossary-dma-pool.md#endpoint) registry (`src/services/mod.rs:17-26`). The kernel is often a client of those services: the hash, cipher, HMAC, HKDF and X25519 system calls are sent on to the `crypto` capsule over IPC by `round_trip` (`src/security/crypto_capsule/client/transport.rs:42-58`). One store stays in ring 0: the encrypted [data volume](../overview/glossary-claim-epoch.md#data-volume), in `src/fs`, as [Architecture](../overview/architecture-kernel-in-ring.md#kernel-in-ring-0) says.
-- The kernel does not speak the Linux system call ABI. The calls of a Linux program reach a supervising capsule, which answers them; unknown numbers from any other process get `ENOSYS` from `syscall_handler` (`src/arch/x86_64/syscall/manager/entry.rs:47-61`).
-- Only x86_64 is a release target. A build for any other architecture, aarch64 and riscv64 included, stops at `compile_error` unless it turns on the `nonos-arch-preview` feature (`src/lib.rs:28-35`).
+- Services run as capsules too: the network stack, the file system service, crypto, the keyring. `src/services` keeps only capability bits in `caps`, liveness state in `lifecycle` and the [endpoint](../overview/glossary-dma-pool.md#endpoint) registry ([`src/services/mod.rs:25-34`](../../src/services/mod.rs#L25-L34 "lifecycle")). The kernel is often a client of those services: the hash, cipher, HMAC, HKDF and X25519 system calls are sent on to the `crypto` capsule over IPC by `round_trip` ([`src/security/crypto_capsule/client/transport.rs:42-58`](../../src/security/crypto_capsule/client/transport.rs#L42-L58 "round_trip")). One store stays in ring 0: the encrypted [data volume](../overview/glossary-claim-epoch.md#data-volume), in `src/fs`, as [Architecture](../overview/architecture-kernel-in-ring.md#kernel-in-ring-0) says.
+- The kernel does not speak the Linux system call ABI. The calls of a Linux program reach a supervising capsule, which answers them; unknown numbers from any other process get `ENOSYS` from `syscall_handler` ([`src/arch/x86_64/syscall/manager/entry.rs:59-73`](../../src/arch/x86_64/syscall/manager/entry.rs#L59-L73 "ENOSYS")).
+- Only x86_64 is a release target. A build for any other architecture, aarch64 and riscv64 included, stops at `compile_error` unless it turns on the `nonos-arch-preview` feature ([`src/lib.rs:33-40`](../../src/lib.rs#L33-L40 "compile_error")).
 
 ```mermaid
 flowchart TD
@@ -68,7 +68,7 @@ Read them in order for the whole story, from the jump of the bootloader to a fat
 
 ## A map of src
 
-`src/` holds 27 folders and two files. `src/lib.rs` declares 26 of the folders as modules, from `arch` to `userspace` (`src/lib.rs:58-83`); `src/nonos_time` is not declared, so it is not compiled. `src/nonos_main.rs` holds `kernel_entry`. The file and line counts are of the `.rs` files in each folder at this commit.
+`src/` holds 27 folders and two files. `src/lib.rs` declares 26 of the folders as modules, from `arch` to `userspace` ([`src/lib.rs:108`](../../src/lib.rs#L108 "userspace")); `src/nonos_time` is not declared, so it is not compiled. `src/nonos_main.rs` holds `kernel_entry`. The file and line counts are of the `.rs` files in each folder at this commit.
 
 | Folder | Files | Lines | What it holds |
 |---|---:|---:|---|

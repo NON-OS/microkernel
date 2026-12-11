@@ -5,7 +5,7 @@ Part of [Capabilities](capabilities.md).
 ## Granting and revoking
 
 - At spawn, `install_spawn` installs the mask from the verified manifest, once;
-  a second call is refused (`src/process/caps.rs:110-122`). The mask never comes
+  a second call is refused ([`src/process/caps/calls.rs:100-112`](../../src/process/caps/calls.rs#L100-L112 "install_spawn")). The mask never comes
   from the spawn site `requested_caps`, which is only an upper bound for
   optional bits
   (`src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs:25-27`). The
@@ -14,21 +14,21 @@ Part of [Capabilities](capabilities.md).
   ceiling](../overview/glossary-boot-root-record.md#capability-ceiling), the
   `allowed_caps_ceiling` of the identity certificate of the publisher, which
   `within_ceiling` checks
-  (`src/security/capsule_manifest/verify/caps_bits.rs:26-47`). A spawn site that
+  ([`src/security/capsule_manifest/verify/caps_bits.rs:29-47`](../../src/security/capsule_manifest/verify/caps_bits.rs#L29-L47 "within_ceiling")). A spawn site that
   asks for a bit the manifest does not declare is refused with
-  `GrantOutsideManifest` (`src/security/capsule_manifest/verify/caps.rs:35-43`).
+  `GrantOutsideManifest` ([`src/security/capsule_manifest/verify/caps.rs:40-43`](../../src/security/capsule_manifest/verify/caps.rs#L40-L43 "GrantOutsideManifest")).
 - The [boot profile](../overview/glossary-amnesic-boot.md#boot-profile) trims that word
   before it is installed: `caps` removes `Network` when the profile runs no
   network
   (`src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs:48-55`).
 - Every new process first inherits the bits of its parent limited to `AMBIENT_CAPS`,
   which is `CoreExec`, `IPC` and `Memory`
-  (`src/process/core/table/ambient.rs:28-29`); a verified capsule then gets its
+  ([`src/process/core/table/ambient.rs:29-30`](../../src/process/core/table/ambient.rs#L29-L30 "Memory")); a verified capsule then gets its
   manifest mask, and a Linux guest an empty one. A compile time assertion
   keeps hardware, `Admin`, `Debug`, graphics, `SpawnBroker`, `DeviceSecret`,
   `InputConsumer`, `CameraCapture`, `MicrophoneCapture`, `ScreenCapture`,
   `UserFiles`, `AcpiOwner`, `PolicyPush` and `PowerControl` out of that set
-  (`src/process/core/table/ambient.rs:34-61`).
+  ([`src/process/core/table/ambient.rs:55-68`](../../src/process/core/table/ambient.rs#L55-L68 "PowerControl")).
 - `MkCapGrant(pid, mask)` needs `Admin`, the caller must hold every bit it
   grants, and every bit must lie inside the envelope of the target, its manifest
   required and optional bits under the image ceiling, recorded at spawn
@@ -40,7 +40,7 @@ Part of [Capabilities](capabilities.md).
   router, policy or a net stack service answers to init alone
   (`grant_rule::revoke_decision`, `capability/revoke_target.rs`). `revoke` raises the target
   revocation epoch and mints a token without the bits, so any copy of the old
-  token fails `check_revocation_epoch` (`src/process/caps.rs:99-108`).
+  token fails `check_revocation_epoch` ([`src/process/caps/calls.rs:52-61`](../../src/process/caps/calls.rs#L52-L61 "revoke")).
 - `MkCapCheck(pid, mask)`, served by `sys_cap_check`, returns 1 when that pid
   holds every bit of the mask and 0 otherwise. It answers a caller only about
   its own thread group, about a process it has taken a message from (a server
@@ -54,9 +54,9 @@ Part of [Capabilities](capabilities.md).
 
 `abi/caps.toml` also names four groups, `BASIC`, `SERVICE`, `OPER` and
 `GRAPHICS_SERVICE`, which the file describes as the masks real capsules in this
-tree are spawned with (`abi/caps.toml:43-56`), and a `[delegation]` table of
+tree are spawned with ([`abi/caps.toml:71-84`](../../abi/caps.toml#L71-L84 "GRAPHICS_SERVICE")), and a `[delegation]` table of
 what one group may hand to another, such as `OPER_to_SERVICE`
-(`abi/caps.toml:72-78`). These are published policy. The kernel does not read
+([`abi/caps.toml:91-93`](../../abi/caps.toml#L91-L93 "OPER_to_SERVICE")). These are published policy. The kernel does not read
 them, and the syscall check calls only the five checks above.
 
 ## What capabilities do not cover
