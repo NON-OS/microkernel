@@ -58,7 +58,9 @@ pub(super) fn move_cap(
     if clock.checked_add(1).is_none() {
         return Err(CapError::ClockExhausted);
     }
-    reparent(tables, from, Some(to));
+    if !reparent(tables, from, Some(to)) {
+        return Err(CapError::IndexBroken);
+    }
     put(tables, from, None);
     put(tables, to, Some(k));
     tick(clock)
@@ -82,7 +84,9 @@ pub(super) fn delete(
     if clock.checked_add(1).is_none() {
         return Err(CapError::ClockExhausted);
     }
-    reparent(tables, at, k.parent);
+    if !reparent(tables, at, k.parent) {
+        return Err(CapError::IndexBroken);
+    }
     put(tables, at, None);
     tick(clock)
 }

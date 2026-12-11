@@ -50,7 +50,7 @@ def capabilities.core.types.KIND_NOTIFICATION : Std.U8 := 4#u8
 def capabilities.core.types.KIND_ENDPOINT : Std.U8 := 3#u8
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::slot::live]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 32:0-34:1 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 33:0-35:1 -/
 def capabilities.core.slot.live
   (tables : Slice capabilities.core.types.Table) (pid : Std.U32) :
   Result Bool
@@ -65,7 +65,7 @@ def capabilities.core.slot.live
   else ok false
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::slot::handle_ok]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 27:0-29:1 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 28:0-30:1 -/
 def capabilities.core.slot.handle_ok
   (tables : Slice capabilities.core.types.Table) (pid : Std.U32) (h : Std.U32)
   :
@@ -297,7 +297,7 @@ def capabilities.core.links.link
     else ok tables
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::slot::put]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 53:0-64:1 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 54:0-65:1 -/
 def capabilities.core.slot.put
   (tables : Slice capabilities.core.types.Table)
   (s : capabilities.core.types.SlotRef)
@@ -336,7 +336,7 @@ def capabilities.core.slot.put
   else ok tables
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::slot::get]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 42:0-47:1 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 43:0-48:1 -/
 def capabilities.core.slot.get
   (tables : Slice capabilities.core.types.Table)
   (s : capabilities.core.types.SlotRef) :
@@ -353,7 +353,7 @@ def capabilities.core.slot.get
   else ok none
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::slot::admits]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 37:0-39:1 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 38:0-40:1 -/
 def capabilities.core.slot.admits
   (tables : Slice capabilities.core.types.Table) (pid : Std.U32)
   (class1 : Std.U8) :
@@ -677,70 +677,137 @@ def capabilities.core.relink.tick
       clock)
   | some n => ok (core.result.Result.Ok (), n)
 
+/-- [nonos_m_capabilities_core_step::capabilities::core::revoke::slot_count]: loop body 0:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/revoke.rs', lines 67:4-70:5 -/
+@[rust_loop_body]
+def capabilities.core.revoke.slot_count_loop.body
+  (tables : Slice capabilities.core.types.Table) (n : Std.Usize)
+  (t : Std.Usize) :
+  Result (ControlFlow (Std.Usize × Std.Usize) Std.Usize)
+  := do
+  let i := Slice.len tables
+  if t < i
+  then
+    let t1 ← Slice.index_usize tables t
+    let i1 := alloc.vec.Vec.len t1.slots
+    let n1 ← lift (core.num.Usize.saturating_add n i1)
+    let t2 ← t + 1#usize
+    ok (cont (n1, t2))
+  else ok (done n)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::revoke::slot_count]: loop 0:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/revoke.rs', lines 67:4-70:5 -/
+@[rust_loop]
+def capabilities.core.revoke.slot_count_loop
+  (tables : Slice capabilities.core.types.Table) (n : Std.Usize)
+  (t : Std.Usize) :
+  Result Std.Usize
+  := do
+  loop
+    (fun (n1, t1) => capabilities.core.revoke.slot_count_loop.body tables n1
+      t1)
+    (n, t)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::revoke::slot_count]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/revoke.rs', lines 64:0-72:1 -/
+@[reducible]
+def capabilities.core.revoke.slot_count
+  (tables : Slice capabilities.core.types.Table) : Result Std.Usize := do
+  capabilities.core.revoke.slot_count_loop tables 0#usize 0#usize
+
 /-- [nonos_m_capabilities_core_step::capabilities::core::slot::reparent]: loop body 0:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 70:4-76:5 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 80:4-100:1 -/
 @[rust_loop_body]
 def capabilities.core.slot.reparent_loop.body
   (from1 : capabilities.core.types.SlotRef)
   (to1 : Option capabilities.core.types.SlotRef)
-  (tables : Slice capabilities.core.types.Table) :
-  Result (ControlFlow (Slice capabilities.core.types.Table) (Slice
-    capabilities.core.types.Table))
+  (tables : Slice capabilities.core.types.Table) (fuel : Std.Usize)
+  (rebuilt : Bool) :
+  Result (ControlFlow ((Slice capabilities.core.types.Table) × Std.Usize ×
+    Bool) (Bool × (Slice capabilities.core.types.Table)))
   := do
   let l ← capabilities.core.links.at tables from1
   match l.first with
-  | none => ok (done tables)
+  | none => ok (done (true, tables))
   | some c =>
-    let tables1 ← capabilities.core.links.unlink tables c
-    let i ← lift (UScalar.cast .Usize c.pid)
-    let t ← Slice.index_usize tables1 i
-    let i1 ← lift (UScalar.cast .Usize c.handle)
-    let o ←
-      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (Option
-        capabilities.core.types.Cap)) t.slots i1
-    match o with
-    | none =>
-      let tables2 ← capabilities.core.links.link tables1 c
-      ok (cont tables2)
-    | some k =>
-      let i2 ← lift (UScalar.cast .Usize c.pid)
-      let (t1, index_mut_back) ← Slice.index_mut_usize tables1 i2
-      let i3 ← lift (UScalar.cast .Usize c.handle)
-      let (_, index_mut_back1) ←
-        alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice (Option
-          capabilities.core.types.Cap)) t1.slots i3
-      let v := index_mut_back1 (some { k with parent := to1 })
-      let tables2 := index_mut_back { t1 with slots := v }
-      let tables3 ← capabilities.core.links.link tables2 c
-      ok (cont tables3)
+    if fuel = 0#usize
+    then ok (done (false, tables))
+    else
+      let fuel1 ← fuel - 1#usize
+      let o ← capabilities.core.links.parent_of tables c
+      let b ←
+        core.option.Option.Insts.CoreCmpPartialEqOption.eq
+          capabilities.core.types.SlotRef.Insts.CoreCmpPartialEqSlotRef o (some
+          from1)
+      if b
+      then
+        let tables1 ← capabilities.core.links.unlink tables c
+        let i ← lift (UScalar.cast .Usize c.pid)
+        let t ← Slice.index_usize tables1 i
+        let i1 ← lift (UScalar.cast .Usize c.handle)
+        let o1 ←
+          alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (Option
+            capabilities.core.types.Cap)) t.slots i1
+        match o1 with
+        | none =>
+          let tables2 ← capabilities.core.links.link tables1 c
+          ok (cont (tables2, fuel1, rebuilt))
+        | some k =>
+          let i2 ← lift (UScalar.cast .Usize c.pid)
+          let (t1, index_mut_back) ← Slice.index_mut_usize tables1 i2
+          let i3 ← lift (UScalar.cast .Usize c.handle)
+          let (_, index_mut_back1) ←
+            alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+              (Option capabilities.core.types.Cap)) t1.slots i3
+          let v := index_mut_back1 (some { k with parent := to1 })
+          let tables2 := index_mut_back { t1 with slots := v }
+          let tables3 ← capabilities.core.links.link tables2 c
+          ok (cont (tables3, fuel1, rebuilt))
+      else
+        if rebuilt
+        then ok (done (false, tables))
+        else
+          let tables1 ← capabilities.core.links.rebuild tables
+          ok (cont (tables1, fuel1, true))
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::slot::reparent]: loop 0:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 70:4-76:5 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 80:4-100:1 -/
 @[rust_loop]
 def capabilities.core.slot.reparent_loop
   (tables : Slice capabilities.core.types.Table)
   (from1 : capabilities.core.types.SlotRef)
-  (to1 : Option capabilities.core.types.SlotRef) :
-  Result (Slice capabilities.core.types.Table)
+  (to1 : Option capabilities.core.types.SlotRef) (fuel : Std.Usize)
+  (rebuilt : Bool) :
+  Result (Bool × (Slice capabilities.core.types.Table))
   := do
   loop
-    (fun tables1 => capabilities.core.slot.reparent_loop.body from1 to1
-      tables1)
-    tables
+    (fun (tables1, fuel1, rebuilt1) =>
+      capabilities.core.slot.reparent_loop.body from1 to1 tables1 fuel1
+      rebuilt1)
+    (tables, fuel, rebuilt)
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::slot::reparent]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 69:0-77:1 -/
-@[reducible]
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 74:0-100:1 -/
 def capabilities.core.slot.reparent
   (tables : Slice capabilities.core.types.Table)
   (from1 : capabilities.core.types.SlotRef)
   (to1 : Option capabilities.core.types.SlotRef) :
-  Result (Slice capabilities.core.types.Table)
+  Result (Bool × (Slice capabilities.core.types.Table))
   := do
-  capabilities.core.slot.reparent_loop tables from1 to1
+  let b ←
+    core.option.Option.Insts.CoreCmpPartialEqOption.eq
+      capabilities.core.types.SlotRef.Insts.CoreCmpPartialEqSlotRef to1 (some
+      from1)
+  if b
+  then ok (true, tables)
+  else
+    let i ← capabilities.core.revoke.slot_count tables
+    let i1 ← core.num.Usize.saturating_mul i 2#usize
+    let fuel ← lift (core.num.Usize.saturating_add i1 2#usize)
+    capabilities.core.slot.reparent_loop tables from1 to1 fuel false
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::relink::move_cap]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/relink.rs', lines 36:0-65:1 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/relink.rs', lines 36:0-67:1 -/
 def capabilities.core.relink.move_cap
   (tables : Slice capabilities.core.types.Table) (clock : Std.U64)
   (caller : Std.U32) (src : Std.U32) (dst : Std.U32) :
@@ -784,18 +851,24 @@ def capabilities.core.relink.move_cap
                   capabilities.core.types.CapError.ClockExhausted, tables,
                   clock)
               else
-                let tables1 ←
+                let (b5, tables1) ←
                   capabilities.core.slot.reparent tables
                     { pid := caller, handle := src } (some
                     { pid := caller, handle := dst })
-                let tables2 ←
-                  capabilities.core.slot.put tables1
-                    { pid := caller, handle := src } none
-                let tables3 ←
-                  capabilities.core.slot.put tables2
-                    { pid := caller, handle := dst } o
-                let (r, clock1) ← capabilities.core.relink.tick clock
-                ok (r, tables3, clock1)
+                if b5
+                then
+                  let tables2 ←
+                    capabilities.core.slot.put tables1
+                      { pid := caller, handle := src } none
+                  let tables3 ←
+                    capabilities.core.slot.put tables2
+                      { pid := caller, handle := dst } o
+                  let (r, clock1) ← capabilities.core.relink.tick clock
+                  ok (r, tables3, clock1)
+                else
+                  ok (core.result.Result.Err
+                    capabilities.core.types.CapError.IndexBroken, tables1,
+                    clock)
             else
               ok (core.result.Result.Err
                 capabilities.core.types.CapError.ClassDenied, tables, clock)
@@ -807,7 +880,7 @@ def capabilities.core.relink.move_cap
       tables, clock)
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::relink::delete]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/relink.rs', lines 68:0-88:1 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/relink.rs', lines 70:0-92:1 -/
 def capabilities.core.relink.delete
   (tables : Slice capabilities.core.types.Table) (clock : Std.U64)
   (caller : Std.U32) (slot : Std.U32) :
@@ -831,14 +904,19 @@ def capabilities.core.relink.delete
         ok (core.result.Result.Err
           capabilities.core.types.CapError.ClockExhausted, tables, clock)
       else
-        let tables1 ←
+        let (b2, tables1) ←
           capabilities.core.slot.reparent tables
             { pid := caller, handle := slot } k.parent
-        let tables2 ←
-          capabilities.core.slot.put tables1 { pid := caller, handle := slot }
-            none
-        let (r, clock1) ← capabilities.core.relink.tick clock
-        ok (r, tables2, clock1)
+        if b2
+        then
+          let tables2 ←
+            capabilities.core.slot.put tables1
+              { pid := caller, handle := slot } none
+          let (r, clock1) ← capabilities.core.relink.tick clock
+          ok (r, tables2, clock1)
+        else
+          ok (core.result.Result.Err
+            capabilities.core.types.CapError.IndexBroken, tables1, clock)
   else
     ok (core.result.Result.Err capabilities.core.types.CapError.BadHandle,
       tables, clock)
@@ -912,44 +990,6 @@ def capabilities.core.revoke.derived
   Result Bool
   := do
   capabilities.core.revoke.derived_loop tables a x bound false false
-
-/-- [nonos_m_capabilities_core_step::capabilities::core::revoke::slot_count]: loop body 0:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/revoke.rs', lines 67:4-70:5 -/
-@[rust_loop_body]
-def capabilities.core.revoke.slot_count_loop.body
-  (tables : Slice capabilities.core.types.Table) (n : Std.Usize)
-  (t : Std.Usize) :
-  Result (ControlFlow (Std.Usize × Std.Usize) Std.Usize)
-  := do
-  let i := Slice.len tables
-  if t < i
-  then
-    let t1 ← Slice.index_usize tables t
-    let i1 := alloc.vec.Vec.len t1.slots
-    let n1 ← lift (core.num.Usize.saturating_add n i1)
-    let t2 ← t + 1#usize
-    ok (cont (n1, t2))
-  else ok (done n)
-
-/-- [nonos_m_capabilities_core_step::capabilities::core::revoke::slot_count]: loop 0:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/revoke.rs', lines 67:4-70:5 -/
-@[rust_loop]
-def capabilities.core.revoke.slot_count_loop
-  (tables : Slice capabilities.core.types.Table) (n : Std.Usize)
-  (t : Std.Usize) :
-  Result Std.Usize
-  := do
-  loop
-    (fun (n1, t1) => capabilities.core.revoke.slot_count_loop.body tables n1
-      t1)
-    (n, t)
-
-/-- [nonos_m_capabilities_core_step::capabilities::core::revoke::slot_count]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/revoke.rs', lines 64:0-72:1 -/
-@[reducible]
-def capabilities.core.revoke.slot_count
-  (tables : Slice capabilities.core.types.Table) : Result Std.Usize := do
-  capabilities.core.revoke.slot_count_loop tables 0#usize 0#usize
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::revoke::walk]: loop body 0:
     Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/revoke.rs', lines 92:4-121:5 -/

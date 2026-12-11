@@ -19,7 +19,8 @@
 //! past the end of the table, or in the table of a dead process holds nothing and
 //! takes no write.
 
-use super::links::{at, link, unlink};
+use super::links::{at, link, parent_of, rebuild, unlink};
+use super::revoke::slot_count;
 use super::types::{Cap, Handle, Pid, SlotRef, Table};
 
 /// Whether `h` indexes a usable slot of `pid` table: a live table, not
@@ -64,14 +65,56 @@ pub(super) fn put(tables: &mut [Table], s: SlotRef, v: Option<Cap>) {
 }
 
 /// Every capability whose parent is `from` hangs off `to` instead: `from`
-/// list is walked, each child re-pointed and put on `to` list. The work is
-/// the number of children.
-pub(super) fn reparent(tables: &mut [Table], from: SlotRef, to: Option<SlotRef>) {
-    while let Some(c) = at(tables, from).first {
-        unlink(tables, c);
-        if let Some(k) = tables[c.pid as usize].slots[c.handle as usize] {
-            tables[c.pid as usize].slots[c.handle as usize] = Some(Cap { parent: to, ..k });
-        }
-        link(tables, c);
+/// list is walked, each child re-pointed and put on `to` list. True once
+/// the list is empty. A listed child not derived from `from` means the index
+/// is wrong: it is made again from the parent fields once, as `revoke` does,
+/// and false is answered if it is still wrong or the fuel, twice the slots,
+/// runs out; some children may then be re-pointed already, nothing else
+/// changed (H-56). `to == Some(from)` moves nothing and answers true.
+pub(super) fn reparent(tables: &mut [Table], from: SlotRef, to: Option<SlotRef>) -> bool {
+    if to == Some(from) {
+        return true;
     }
+    let mut fuel = slot_count(tables).saturating_mul(2).saturating_add(2);
+    let mut rebuilt = false;
+    while let Some(c) = at(tables, from).first {
+        if fuel == 0 {
+            return false;
+        }
+        fuel -= 1;
+        if parent_of(tables, c) == Some(from) {
+            unlink(tables, c);
+            if let Some(k) = tables[c.pid as usize].slots[c.handle as usize] {
+                tables[c.pid as usize].slots[c.handle as usize] = Some(Cap { parent: to, ..k });
+            }
+            link(tables, c);
+        } else {
+            if rebuilt {
+                return false;
+            }
+            rebuild(tables);
+            rebuilt = true;
+        }
+    }
+    true
+}
+
+/// `from` goes whatever its index says (a dead table, a shut-out class):
+/// every capability naming it as parent is found by its parent field and
+/// re-pointed to `to`, then the index is made again. The work is every slot.
+pub(super) fn adopt_all(tables: &mut [Table], from: SlotRef, to: Option<SlotRef>) {
+    let mut p = 0;
+    while p < tables.len() {
+        let mut h = 0;
+        while h < tables[p].slots.len() {
+            if let Some(k) = tables[p].slots[h] {
+                if k.parent == Some(from) {
+                    tables[p].slots[h] = Some(Cap { parent: to, ..k });
+                }
+            }
+            h += 1;
+        }
+        p += 1;
+    }
+    rebuild(tables);
 }

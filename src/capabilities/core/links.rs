@@ -59,7 +59,7 @@ fn put_link(tables: &mut [Table], s: SlotRef, l: Link) {
     }
 }
 
-fn parent_of(tables: &[Table], s: SlotRef) -> Option<SlotRef> {
+pub(super) fn parent_of(tables: &[Table], s: SlotRef) -> Option<SlotRef> {
     if !addressable(tables, s) {
         return None;
     }

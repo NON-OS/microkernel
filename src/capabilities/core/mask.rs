@@ -54,7 +54,10 @@ pub fn set_mask(h: &mut Held, pid: Pid, key: usize, mask: u64) -> usize {
              * Refused only when the step clock is spent; the slot goes all
              * the same, its children on its parent, as close does.
              */
-            reparent(&mut h.tables, SlotRef { pid, handle: slot as u32 }, k.parent);
+            let at = SlotRef { pid, handle: slot as u32 };
+            if !reparent(&mut h.tables, at, k.parent) {
+                super::slot::adopt_all(&mut h.tables, at, k.parent);
+            }
             super::slot::put(&mut h.tables, SlotRef { pid, handle: slot as u32 }, None);
         }
         gone += 1;

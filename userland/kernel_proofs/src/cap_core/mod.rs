@@ -62,6 +62,8 @@ mod index_inv;
 #[cfg(test)]
 mod revoke_index_tests;
 #[cfg(test)]
+mod reparent_index_tests;
+#[cfg(test)]
 mod walk_tests;
 #[cfg(test)]
 mod walk_ops;

@@ -61,7 +61,7 @@ pub(super) fn revoke(
 }
 
 /// Every slot of every table.
-fn slot_count(tables: &[Table]) -> usize {
+pub(super) fn slot_count(tables: &[Table]) -> usize {
     let mut n: usize = 0;
     let mut t = 0;
     while t < tables.len() {

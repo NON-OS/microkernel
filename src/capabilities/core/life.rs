@@ -131,7 +131,10 @@ pub fn close(h: &mut Held, pid: Pid, key: usize) {
              * leave them, so no capability names a slot of a dead table.
              */
             if step(&mut h.tables, &mut h.clock, pid, Call::Delete { slot: slot as u32 }).is_err() {
-                reparent(&mut h.tables, SlotRef { pid, handle: slot as u32 }, k.parent);
+                let at = SlotRef { pid, handle: slot as u32 };
+                if !reparent(&mut h.tables, at, k.parent) {
+                    super::slot::adopt_all(&mut h.tables, at, k.parent);
+                }
                 super::slot::put(&mut h.tables, SlotRef { pid, handle: slot as u32 }, None);
             }
         }
