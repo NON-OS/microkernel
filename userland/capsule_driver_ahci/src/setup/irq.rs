@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_irq_bind, IrqBindOut};
+use nonos_libc::{slice::into::irq_bind_into, IrqBindOut};
 
 use crate::discover::Found;
 
@@ -24,7 +24,7 @@ use crate::discover::Found;
 /// over polling. A zero grant means no interrupt was bound.
 pub fn bind(dev: Found, claim_epoch: u64) -> IrqBindOut {
     let mut out = IrqBindOut { grant_id: 0, vector: 0 };
-    if mk_irq_bind(dev.device_id, claim_epoch, dev.irq_line as u32, 0, 0, &mut out) < 0 {
+    if irq_bind_into(dev.device_id, claim_epoch, dev.irq_line as u32, 0, 0, &mut out) < 0 {
         return IrqBindOut { grant_id: 0, vector: 0 };
     }
     out

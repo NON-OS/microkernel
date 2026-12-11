@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_send;
+use nonos_libc::ipc_send;
 
 use crate::constants::ata::SECTOR_SIZE;
 use crate::engine::transfer;
@@ -50,5 +50,5 @@ pub fn handle(driver: &mut Driver, req: &Request, body: &[u8], tx: &mut [u8]) {
     }
     encode_response_header(tx, req, payload as u32);
     write_status(&mut tx[RESP_HDR_LEN..], 0);
-    let _ = mk_ipc_send(KERNEL_REPLY_ENDPOINT, tx.as_ptr(), RESP_HDR_LEN + payload);
+    let _ = ipc_send(KERNEL_REPLY_ENDPOINT, &tx[..RESP_HDR_LEN + payload]);
 }

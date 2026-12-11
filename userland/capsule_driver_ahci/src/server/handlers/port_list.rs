@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_send;
+use nonos_libc::ipc_send;
 
 use crate::constants::MAX_PORTS;
 use crate::protocol::{
@@ -46,7 +46,7 @@ pub fn handle(driver: &Driver, req: &Request, tx: &mut [u8]) {
         put32(tx, o + 32, p.issued_commands);
         o += PORT_ENTRY_BYTES;
     }
-    let _ = mk_ipc_send(KERNEL_REPLY_ENDPOINT, tx.as_ptr(), RESP_HDR_LEN + 4 + body);
+    let _ = ipc_send(KERNEL_REPLY_ENDPOINT, &tx[..(RESP_HDR_LEN + 4 + body)]);
 }
 
 fn put32(tx: &mut [u8], off: usize, v: u32) {

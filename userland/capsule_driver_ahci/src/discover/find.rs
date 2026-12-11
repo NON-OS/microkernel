@@ -18,7 +18,7 @@
 
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_device_list, DeviceRecord};
+use nonos_libc::{slice::broker::device_list, DeviceRecord};
 
 use super::candidate::is_candidate;
 use super::found::Found;
@@ -33,7 +33,7 @@ const MAX_DEVICES: usize = 128;
 /// driver walks all of them: the NONOS disk need not sit on the first one.
 pub fn find_ahci() -> Vec<Found> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = mk_device_list(CLASS_BLOCK, buf.as_mut_ptr(), MAX_DEVICES as u64);
+    let n = device_list(CLASS_BLOCK, &mut buf[..MAX_DEVICES as usize]);
     if n <= 0 {
         return Vec::new();
     }
