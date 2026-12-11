@@ -19,7 +19,7 @@
 //! slow monitor DDC/CI cannot hold the frames of the compositor for long; and
 //! the output a brightness key is for.
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use crate::display::brightness_rule::{output_at, serves};
 use crate::frame_pacer::lens::focus_centre;
@@ -36,14 +36,7 @@ pub fn brightness_port(ctx: &Context) -> Option<u32> {
 /// The length of the answer in `out`, its status at least; None when the
 /// driver did not answer.
 pub fn call(port: u32, req: &[u8], out: &mut [u8]) -> Option<usize> {
-    let n = mk_ipc_call_timeout(
-        port as u64,
-        req.as_ptr(),
-        req.len(),
-        out.as_mut_ptr(),
-        out.len(),
-        DRIVER_MS,
-    );
+    let n = ipc_call(port as u64, &req, &mut out[..], DRIVER_MS);
     (n >= 4).then(|| (n as usize).min(out.len()))
 }
 
