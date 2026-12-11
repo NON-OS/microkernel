@@ -39,7 +39,7 @@ fn accepted() -> Option<u64> {
     }
     phys_to_virt(PhysAddr::new(m.base.checked_add(m.size - 1)?))?;
     let virt = phys_to_virt(PhysAddr::new(m.base))?;
-    // SAFETY: eKisNonos <ekisanon@proton.me> - the loader wrote this record into loader
+    // SAFETY: the loader wrote this record into loader
     // memory before the jump, the kernel never frees loader memory, both ends
     // were just checked to lie under the directmap, and the read is unaligned.
     let r = unsafe { core::ptr::read_unaligned(virt.as_u64() as *const RollbackRecord) };
