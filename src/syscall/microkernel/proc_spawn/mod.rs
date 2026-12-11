@@ -28,7 +28,7 @@ mod errno;
 mod local;
 mod request;
 
-use super::capsule_load::{read_blob, Artifact};
+use super::capsule_load::{hold, read_blob, Artifact};
 use super::errnos::{ERRNO_FAULT, ERRNO_INVAL};
 use crate::kernel_core::process_spawn::capsule_spawn::{spawn_child, CapsuleArtifacts};
 use errno::errno;
@@ -54,16 +54,24 @@ fn run(req_ptr: u64) -> Result<i64, i64> {
     let Some(stdio) = crate::process::stdio_route::Routes::from_request(req.reserved) else {
         return Err(ERRNO_INVAL);
     };
+    // Held until the spawn returns, on either form, with the image copied
+    // last.
+    let _held = hold(&[
+        (Artifact::Args, req.args_len),
+        (Artifact::Cert, req.cert_len),
+        (Artifact::Manifest, req.manifest_len),
+        (Artifact::Trailer, req.trailer_len),
+        (Artifact::Elf, req.elf_len),
+    ])?;
     let args = read_blob(Artifact::Args, req.args_ptr, req.args_len)?;
     if req.cert_len == 0 {
         return local(&req, &args, stdio);
     }
-    let artifacts = CapsuleArtifacts {
-        elf: read_blob(Artifact::Elf, req.elf_ptr, req.elf_len)?,
-        cert: read_blob(Artifact::Cert, req.cert_ptr, req.cert_len)?,
-        manifest: read_blob(Artifact::Manifest, req.manifest_ptr, req.manifest_len)?,
-        trailer: read_blob(Artifact::Trailer, req.trailer_ptr, req.trailer_len)?,
-    };
+    let cert = read_blob(Artifact::Cert, req.cert_ptr, req.cert_len)?;
+    let manifest = read_blob(Artifact::Manifest, req.manifest_ptr, req.manifest_len)?;
+    let trailer = read_blob(Artifact::Trailer, req.trailer_ptr, req.trailer_len)?;
+    let elf = read_blob(Artifact::Elf, req.elf_ptr, req.elf_len)?;
+    let artifacts = CapsuleArtifacts { elf, cert, manifest, trailer };
     let pid = spawn_child(artifacts, req.requested_caps, &args, stdio).map_err(errno)?;
     Ok(pid as i64)
 }

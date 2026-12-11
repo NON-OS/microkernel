@@ -33,8 +33,8 @@ pub(super) fn local(req: &ProcSpawnRequest, args: &[u8], stdio: Routes) -> Resul
     }
     let root = read_blob(Artifact::Manifest, req.manifest_ptr, req.manifest_len)?;
     let root = core::str::from_utf8(&root).map_err(|_| ERRNO_INVAL)?;
-    let elf = read_blob(Artifact::Elf, req.elf_ptr, req.elf_len)?;
     let trailer = read_blob(Artifact::Trailer, req.trailer_ptr, req.trailer_len)?;
+    let elf = read_blob(Artifact::Elf, req.elf_ptr, req.elf_len)?;
     let pid =
         spawn_local_child(&elf, &trailer, req.requested_caps, root, args, stdio).map_err(errno)?;
     Ok(pid as i64)

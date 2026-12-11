@@ -25,4 +25,6 @@ pub mod bounds;
 #[cfg(test)]
 mod glue_tests;
 #[cfg(test)]
+mod hold_tests;
+#[cfg(test)]
 mod tests;

@@ -16,6 +16,7 @@
 
 use super::bounds::Artifact;
 use super::copy::read_blob;
+use super::hold::hold;
 use super::errno::load_errno;
 use super::request::CapsuleLoadRequest;
 use crate::kernel_core::process_spawn::capsule_spawn::{
@@ -43,17 +44,25 @@ fn run(req_ptr: u64) -> Result<i64, i64> {
     }
     let req: CapsuleLoadRequest =
         crate::usercopy::read_user_value(req_ptr).map_err(|_| ERRNO_FAULT)?;
-    let artifacts = CapsuleArtifacts {
-        elf: read_blob(Artifact::Elf, req.elf_ptr, req.elf_len)?,
-        cert: read_blob(Artifact::Cert, req.cert_ptr, req.cert_len)?,
-        manifest: read_blob(Artifact::Manifest, req.manifest_ptr, req.manifest_len)?,
-        trailer: read_blob(Artifact::Trailer, req.trailer_ptr, req.trailer_len)?,
-    };
+    // Held until the spawn returns, as the copies are; the records first,
+    // so a refused one costs no copy of the image.
+    let _held = hold(&[
+        (Artifact::Cert, req.cert_len),
+        (Artifact::Manifest, req.manifest_len),
+        (Artifact::Trailer, req.trailer_len),
+        (Artifact::Args, req.args_len),
+        (Artifact::Elf, req.elf_len),
+    ])?;
+    let cert = read_blob(Artifact::Cert, req.cert_ptr, req.cert_len)?;
+    let manifest = read_blob(Artifact::Manifest, req.manifest_ptr, req.manifest_len)?;
+    let trailer = read_blob(Artifact::Trailer, req.trailer_ptr, req.trailer_len)?;
     let args = if req.args_len == 0 {
         alloc::vec::Vec::new()
     } else {
         read_blob(Artifact::Args, req.args_ptr, req.args_len)?
     };
+    let elf = read_blob(Artifact::Elf, req.elf_ptr, req.elf_len)?;
+    let artifacts = CapsuleArtifacts { elf, cert, manifest, trailer };
     let on_behalf_of = resolve_on_behalf_of(req.on_behalf_of);
     let pid = load_capsule_from_vfs(artifacts, req.requested_caps, &args, on_behalf_of)
         .map_err(load_errno)?;

@@ -21,6 +21,7 @@
 const COPY: &str = include_str!("../../../../src/syscall/microkernel/capsule_load/copy.rs");
 const LOAD: &str = include_str!("../../../../src/syscall/microkernel/capsule_load/handle.rs");
 const SPAWN: &str = include_str!("../../../../src/syscall/microkernel/proc_spawn/mod.rs");
+const LOCAL: &str = include_str!("../../../../src/syscall/microkernel/proc_spawn/local.rs");
 const VERIFY: &str = include_str!("../../../../src/syscall/microkernel/capsule_verify/handle.rs");
 
 #[test]
@@ -47,4 +48,30 @@ fn every_caller_names_its_artifact() {
             assert!(text.contains(&format!("read_blob(Artifact::{kind}, req.")), "{call} {kind}");
         }
     }
+}
+
+#[test]
+fn every_caller_holds_its_bytes_before_it_copies_and_copies_the_image_last() {
+    // NKA-2026-001: a reservation across the calls in flight, taken before
+    // the first copy and kept to the end of the call, with the image last.
+    for (call, text) in [("MkCapsuleLoad", LOAD), ("MkProcSpawn", SPAWN), ("MkCapsuleVerify", VERIFY)] {
+        let run = body(text, "fn run(");
+        let held = run.find("let _held = hold(&[").unwrap_or_else(|| panic!("{call}: no reservation"));
+        let first = run.find("read_blob(Artifact::").expect("a copy");
+        assert!(held < first, "{call}: copies before it holds");
+        image_last(call, run);
+    }
+    image_last("MkProcSpawn's local form", body(LOCAL, "pub(super) fn local("));
+}
+
+fn body<'a>(text: &'a str, start: &str) -> &'a str {
+    let from = text.find(start).expect("the function");
+    let len = text[from..].find("\n}\n").expect("its end");
+    &text[from..from + len]
+}
+
+fn image_last(call: &str, run: &str) {
+    let image = run.find("read_blob(Artifact::Elf").unwrap_or_else(|| panic!("{call}: no image"));
+    let last = run.rfind("read_blob(Artifact::").expect("a copy");
+    assert_eq!(last, image, "{call}: a record is copied after the image");
 }
