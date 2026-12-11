@@ -33,7 +33,7 @@ fn the_key_is_named_as_the_marketplace_card_names_it() {
     assert_eq!(groups.len(), 16);
     assert!(groups.iter().all(|g| g.len() == 4));
     assert_eq!(groups.concat(), KEY_ID);
-    let said = body("Hello App", &key());
+    let said = body("Hello App", &key(), false);
     assert_eq!(said, format!("Hello App. {RIGHTS} Developer key: {card}"));
     assert_eq!(RIGHTS, "Apps signed by this key run on this machine with the rights they ask for.");
 }
@@ -53,12 +53,12 @@ fn no_key_ever_approves_and_a_click_does_only_after_the_guard() {
 
 #[test]
 fn the_toasts_say_what_happened() {
-    assert_eq!(answered(b"Hello", Some(0)), b"Trusted the developer key of Hello");
-    assert_eq!(answered(b"Hello", Some(-1)), b"The market did not take the key (EPERM)");
-    assert_eq!(answered(b"Hello", Some(-90)), b"The market did not take the key (EMSGSIZE)");
-    assert_eq!(answered(b"Hello", Some(-5)), b"The market did not take the key (EIO)");
-    assert_eq!(answered(b"Hello", Some(-7)), b"The market did not take the key (-7)");
-    assert_eq!(answered(b"Hello", None), b"The market did not take the key (no reply)");
+    assert_eq!(answered(b"Hello", false, Some(0)), b"Trusted the developer key of Hello");
+    assert_eq!(answered(b"Hello", false, Some(-1)), b"The market did not take the key (EPERM)");
+    assert_eq!(answered(b"Hello", false, Some(-90)), b"The market did not take the key (EMSGSIZE)");
+    assert_eq!(answered(b"Hello", false, Some(-5)), b"The market did not take the key (EIO)");
+    assert_eq!(answered(b"Hello", false, Some(-7)), b"The market did not take the key (-7)");
+    assert_eq!(answered(b"Hello", false, None), b"The market did not take the key (no reply)");
     assert_eq!(NOT_TRUSTED, b"Not trusted");
 }
 
@@ -80,6 +80,6 @@ fn keys_and_presses_reach_the_prompt_only_through_the_guard() {
     assert!(ANSWER.contains("if takes(ctx, Via::Click, choice) {"));
     assert!(ANSWER.contains("counts(raised, mk_uptime_ms(), via, choice == Choice::Act)"));
     assert!(ANSWER.contains("let Some(ask) = ctx.pending.trust_ask.take() else"));
-    let route = "OP_ASK_TRUST_KEY => handlers::trust_key::handle(ctx, sender_pid, &req, body, tx),";
-    assert!(DISPATCH.contains(route));
+    assert!(DISPATCH.contains("OP_ASK_TRUST_KEY | OP_ASK_UNTRUST_KEY => {"));
+    assert!(DISPATCH.contains("handlers::trust_key::handle(ctx, sender_pid, &req, body, tx)"));
 }

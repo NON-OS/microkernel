@@ -51,6 +51,9 @@ pub const OP_SHARE_REVIEWS: u16 = 15;
 /// Whether bonded machines rebuilt the package of a release to its exact
 /// bytes, as NoxReleaseRegistry says (rebuilt.rs); the body is `ready_body`.
 pub const OP_GET_REBUILT: u16 = 16;
+/// The person stops trusting a local developer key: taken only from the
+/// desktop shell, which asks the person first, as for OP_TRUST_LOCAL.
+pub const OP_UNTRUST_LOCAL: u16 = 17;
 /// The validator a release of a trusted local key names: the person, on this
 /// machine, not the marketplace operator.
 pub const LOCAL_VALIDATOR: &str = "this machine";

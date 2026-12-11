@@ -43,6 +43,7 @@ Out of scope here: the kernel and the capability check (see
 | An app other than the Marketplace raises the trust prompt | `OP_ASK_TRUST_KEY` only from an `app.store` pid | `userland/capsule_desktop_shell/src/server/handlers/trust_key/` | `userland/shell_trusted_proofs/src/trust_ask_tests.rs` |
 | A key press, or a click as the prompt opens, approves it | Only a click, and only 600 ms after it rose | `userland/capsule_desktop_shell/src/state/ctx/consent_guard.rs` | `userland/shell_trusted_proofs/src/trust_prompt_tests.rs` |
 | A key id cut so two keys look alike | Trust is held while the panel cuts the id; the id is spelt as the card spells it | `userland/capsule_desktop_shell/src/render/trust_prompt.rs` | same |
+| A developer key lost or stolen keeps vouching for its apps | `t` in the Marketplace raises "Stop trusting this developer key?"; Stop trusting sends `OP_UNTRUST_LOCAL`, taken only from `desktop_shell`, and every local index of the key is unvouched and not installed | `userland/capsule_market/src/store/state/trust.rs`, `userland/capsule_market/src/server/handlers/untrust_local.rs` | `userland/market_proofs/src/local_publish_tests/untrust.rs`, `userland/shell_trusted_proofs/src/untrust_ask_tests.rs` |
 
 ## Reviews
 

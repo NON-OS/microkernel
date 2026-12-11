@@ -4,6 +4,7 @@
 
 //! ASK_TRUST_KEY: the Marketplace asks the person to trust a developer key,
 //! and on a click on Trust the shell hands the key to the market.
+//! ASK_UNTRUST_KEY: the same prompt, to stop trusting a key.
 
 mod answer;
 mod ask;

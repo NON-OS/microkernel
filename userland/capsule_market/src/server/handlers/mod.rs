@@ -29,4 +29,5 @@ pub(crate) mod publish_local;
 pub(crate) mod put_review;
 pub(crate) mod share_reviews;
 pub(crate) mod trust_local;
+pub(crate) mod untrust_local;
 pub(crate) mod write_review;

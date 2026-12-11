@@ -13,7 +13,7 @@ use crate::store::trust_ask::await_trust;
 fn asking_sets_a_recheck_a_few_seconds_on() {
     let mut l = listing(b"community.hello", b"Hello");
     (l.known.described, l.known.judged) = (true, true);
-    await_trust(&mut l.known, 1_000);
+    await_trust(&mut l.known, false, 1_000);
     assert!(l.known.trusting);
     assert_eq!((l.known.recheck_at, l.known.rechecks), (Some(1_000 + RECHECK_MS), 0));
     let all = vec![l];
@@ -24,7 +24,7 @@ fn asking_sets_a_recheck_a_few_seconds_on() {
 #[test]
 fn rechecks_go_on_until_vouched_or_the_cap() {
     let mut l = listing(b"community.hello", b"Hello");
-    await_trust(&mut l.known, 0);
+    await_trust(&mut l.known, false, 0);
     for n in 1..=TRUST_RECHECKS {
         recheck(&mut l.known, 0);
         assert_eq!((l.known.recheck_at, l.known.rechecks), (Some(RECHECK_MS), n));
@@ -32,7 +32,7 @@ fn rechecks_go_on_until_vouched_or_the_cap() {
     recheck(&mut l.known, 0);
     assert_eq!((l.known.recheck_at, l.known.trusting), (None, false), "past the cap: press r");
     assert!(TRUST_RECHECKS as u64 * RECHECK_MS <= 120_000);
-    await_trust(&mut l.known, 0);
+    await_trust(&mut l.known, false, 0);
     l.known.vouched = true;
     recheck(&mut l.known, 0);
     assert_eq!((l.known.recheck_at, l.known.trusting), (None, false), "vouched: done");

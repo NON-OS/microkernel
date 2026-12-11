@@ -77,6 +77,9 @@ pub struct Known {
     /// The trust prompt for its developer key is up: the release is read
     /// again on each recheck until it reads as vouched for.
     pub trusting: bool,
+    /// The prompt to stop trusting it is up: read again on each recheck
+    /// until the release no longer reads as vouched for.
+    pub untrusting: bool,
     /// The stars and words of a review the shell was asked to post: the
     /// reviews are read again on each recheck until they show it.
     pub posting: Option<(u8, Vec<u8>)>,

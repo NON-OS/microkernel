@@ -74,7 +74,7 @@ fn every_refusal_and_its_order() {
 
 #[test]
 fn trust_sends_the_market_exactly_the_key() {
-    let tx = trust_frame(&key(), 0x1234).unwrap();
+    let tx = trust_frame(&key(), false, 0x1234).unwrap();
     assert_eq!(tx.len(), HDR_LEN + 32);
     assert_eq!(&tx[0..4], &MAGIC.to_le_bytes());
     assert_eq!(&tx[4..6], &VERSION.to_le_bytes());
@@ -85,8 +85,8 @@ fn trust_sends_the_market_exactly_the_key() {
     assert_eq!(&tx[HDR_LEN..], &key());
 }
 
-fn reply(op: u16, id: u32, status: i32) -> Vec<u8> {
-    let mut rx = trust_frame(&[0; 32], id).unwrap()[..HDR_LEN].to_vec();
+pub(crate) fn reply(op: u16, id: u32, status: i32) -> Vec<u8> {
+    let mut rx = trust_frame(&[0; 32], false, id).unwrap()[..HDR_LEN].to_vec();
     rx[6..8].copy_from_slice(&op.to_le_bytes());
     rx[16..20].copy_from_slice(&4u32.to_le_bytes());
     rx.extend_from_slice(&status.to_le_bytes());
@@ -95,9 +95,9 @@ fn reply(op: u16, id: u32, status: i32) -> Vec<u8> {
 
 #[test]
 fn only_the_answer_to_this_request_is_read() {
-    assert_eq!(trust_status(&reply(OP_TRUST_LOCAL, 9, 0), 9), Some(0));
-    assert_eq!(trust_status(&reply(OP_TRUST_LOCAL, 9, -1), 9), Some(-1));
-    assert_eq!(trust_status(&reply(OP_TRUST_LOCAL, 8, 0), 9), None, "another request");
-    assert_eq!(trust_status(&reply(6, 9, 0), 9), None, "another op");
-    assert_eq!(trust_status(&reply(OP_TRUST_LOCAL, 9, 0)[..20], 9), None, "cut short");
+    assert_eq!(trust_status(&reply(OP_TRUST_LOCAL, 9, 0), false, 9), Some(0));
+    assert_eq!(trust_status(&reply(OP_TRUST_LOCAL, 9, -1), false, 9), Some(-1));
+    assert_eq!(trust_status(&reply(OP_TRUST_LOCAL, 8, 0), false, 9), None, "another request");
+    assert_eq!(trust_status(&reply(6, 9, 0), false, 9), None, "another op");
+    assert_eq!(trust_status(&reply(OP_TRUST_LOCAL, 9, 0)[..20], false, 9), None, "cut short");
 }

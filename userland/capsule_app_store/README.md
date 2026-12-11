@@ -20,6 +20,8 @@ bytes elsewhere, as `reproduced(anchor, package hash)` on NoxReleaseRegistry say
 `OP_GET_REBUILT`: rebuilt, not rebuilt, not read yet, or withdrawn when a jury refuted its claim,
 asked again while unread (`src/store/rebuilt.rs`). A withdrawn release is not installed: the
 market answers `INSTALL_READY` not ready for it, on the path the kernel asks.
+`t` on a listing vouched for asks the shell to raise the prompt that stops trusting its developer
+key (`OP_ASK_UNTRUST_KEY`, `src/store/trust_send.rs`), to rotate a key or one that was lost.
 
 ## Role
 

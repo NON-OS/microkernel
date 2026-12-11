@@ -60,4 +60,28 @@ impl Store {
         self.local.iter_mut().filter(|a| a.index.operator_pubkey == key).for_each(vouch);
         Ok(())
     }
+
+    /// Stops trusting `key`: each local index it published is as if never
+    /// vouched for, listed and not ready to install. False if not trusted.
+    pub fn untrust(&mut self, key: &[u8; 32]) -> bool {
+        let before = self.trusted.len();
+        self.trusted.retain(|k| k != key);
+        self.local.iter_mut().filter(|a| a.index.operator_pubkey == *key).for_each(unvouch);
+        self.trusted.len() < before
+    }
+}
+
+/// What `vouch` gave, taken back: a local index never counts as signed by
+/// the operator, and none of its releases is validated.
+fn unvouch(a: &mut Accepted) {
+    a.signature_verified = false;
+    a.built_here = false;
+    for release in a.index.entries.iter_mut().flat_map(|e| e.releases.iter_mut()) {
+        release.validation = ValidationReport {
+            status: ValidationStatus::Unknown,
+            note: String::from("the person stopped trusting this developer key"),
+            validator_id: String::new(),
+            validated_at_ms: 0,
+        };
+    }
 }

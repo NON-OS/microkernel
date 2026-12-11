@@ -63,6 +63,9 @@ pub fn paint(fb: &mut PaintBuffer, state: &State) {
     if current.is_some_and(|l| l.progress == Progress::Installed) {
         keys.extend_from_slice(b"u remove    w review    ");
     }
+    if current.is_some_and(crate::store::trust_ask::revokes) {
+        keys.extend_from_slice(b"t stop trusting key    ");
+    }
     keys.extend_from_slice(b"/ search    r refresh    Esc close");
     said(fb, state, lane, &keys);
 }

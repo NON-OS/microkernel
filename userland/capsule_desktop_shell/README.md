@@ -73,6 +73,7 @@ wm / wallpaper / market (peer IPC)
 | `OP_LAUNCH_LIST` | 0x0014 | from a Terminal process with a window on this desktop only (E_PERM otherwise, by the pid the kernel stamps and the windows the wm reported): the apps, tools and installed apps that can be opened by name, each with whether it is open, and a generation that moves only when they change; a request holding the generation now is answered "unchanged" (`server/handlers/launch_by_name/`, wire in `userland/launch_proto`) |
 | `OP_LAUNCH` | 0x0015 | from the same Terminal only: open one label exactly as listed, through the menus' paths (an open app raised, else opened; the command of a tool handed to a Terminal; the consent of an installed app asked on screen), answered with opened, raised, awaiting consent or refused and the words of the shell, the same line a refusal shows on screen |
 | `OP_ASK_TRUST_KEY` | 0x0016 | from a window of the Marketplace (`app.store`) only (E_PERM otherwise, by the pid the kernel stamps): ask the person to trust the developer key that signed an app built on this machine. The body is the 32-byte Ed25519 key, one byte giving the length of the app name, the name (1 to 64 bytes of printable ASCII), then the listing id (a `community.` id, at most 64 bytes, no space); anything else is E_INVAL, and a request while any prompt, the hidden screen or the lock is up is E_BUSY. Answered 0 before the prompt opens (`server/handlers/trust_key/`, `state/trust_ask.rs`) |
+| `OP_ASK_UNTRUST_KEY` | 0x0019 | as `OP_ASK_TRUST_KEY`, to raise the prompt that stops trusting the key; Stop trusting sends OP_UNTRUST_LOCAL (17) |
 | `OP_ASK_REVIEW` | 0x0018 | from a window of the Marketplace only (E_PERM otherwise): ask the person to post a review. The body is `u32 len | listing | u8 stars | text`: a listing id the review format takes, 1 to 5 stars, and words the review format takes on one line; anything else is E_INVAL, and a request while any prompt, the hidden screen or the lock is up is E_BUSY. Answered 0 before the prompt opens (`server/handlers/review_ask/`, `state/review_ask.rs`) |
 
 ## Lock screen
@@ -157,7 +158,8 @@ OP_TRUST_LOCAL (11), which the market takes only from the pid that owns
 else "The market did not take the key (<status>)"; a decline says "Not
 trusted" (`state/trust_words.rs`). Host proofs:
 `userland/shell_trusted_proofs` (`trust_ask_tests.rs`,
-`trust_prompt_tests.rs`).
+`trust_prompt_tests.rs`, `untrust_ask_tests.rs`). `OP_ASK_UNTRUST_KEY` raises
+"Stop trusting this developer key?" the same way, with Stop trusting and Keep.
 
 `OP_ASK_REVIEW` raises "Post this review?" the same way, with the same
 answers: the app, the stars, the words in quotes and what posting means.

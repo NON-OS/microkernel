@@ -12,7 +12,7 @@ use crate::render::sync_toast_layer;
 use crate::server::repaint::repaint;
 use crate::state::ctx::consent_guard::{counts, Via};
 use crate::state::dialog_keys::Choice;
-use crate::state::trust_words::{answered, NOT_TRUSTED};
+use crate::state::trust_words::{answered, declined};
 use crate::state::{Context, NotifyLevel};
 
 /// The answer a press gives.
@@ -34,19 +34,19 @@ fn takes(ctx: &Context, via: Via, choice: Choice) -> bool {
     raised.is_some() && counts(raised, mk_uptime_ms(), via, choice == Choice::Act)
 }
 
-/// Trust hands the key to the market and says what it answered; anything
-/// else leaves the key untrusted.
+/// Trust (or Stop trusting) hands the key to the market and says what it
+/// answered; anything else leaves the trust of the key as it was.
 fn answer(ctx: &mut Context, choice: Choice) {
     ctx.dialog_focus.reset();
     let Some(ask) = ctx.pending.trust_ask.take() else {
         return;
     };
     let (line, level) = if choice == Choice::Act {
-        let status = super::market::trust(&ask.key, ctx.issue_request_id());
+        let status = super::market::trust(&ask.key, ask.revoke, ctx.issue_request_id());
         let level = if status == Some(0) { NotifyLevel::Info } else { NotifyLevel::Error };
-        (answered(&ask.name, status), level)
+        (answered(&ask.name, ask.revoke, status), level)
     } else {
-        (NOT_TRUSTED.to_vec(), NotifyLevel::Info)
+        (declined(ask.revoke).to_vec(), NotifyLevel::Info)
     };
     ctx.toasts.push(&line, level, crate::server::toast_clock::now());
     sync_toast_layer(ctx);
